@@ -68,54 +68,70 @@ class Kinds:
                 M[a][b] = M[a].get(b, 0) + n
                 row[a] += n
                 col[b] += n
-        for _ in range(passes):
-            moved = 0
-            for u in order:
-                if count[u] < 2:
-                    break
-                a = kind[u]
-                lk, rk, s = {}, {}, own.get(u, 0)
-                for v, n in left[u].items():
-                    if v != u:
-                        lk[kind[v]] = lk.get(kind[v], 0) + n
-                for v, n in right[u].items():
-                    if v != u:
-                        rk[kind[v]] = rk.get(kind[v], 0) + n
-                nin, nout = sum(lk.values()) + s, sum(rk.values()) + s
-                for k, n in lk.items():                 # u taken out of its kind
-                    M[k][a] -= n
-                for k, n in rk.items():
-                    M[a][k] -= n
-                M[a][a] = M[a].get(a, 0) - s
-                row[a] -= nout
-                col[a] -= nin
-                best, most = a, None
-                for b in range(K):
-                    # what the order gains with u in kind b: lesser is better said, so the gain is in n lg n of the cells less the rows' and columns'
-                    up = down = 0
-                    for k, n in lk.items():
-                        if k != b:
-                            c = M[k].get(b, 0)
-                            up += nlgn(c + n) - nlgn(c)
-                    for k, n in rk.items():
-                        if k != b:
-                            c = M[b].get(k, 0)
-                            up += nlgn(c + n) - nlgn(c)
-                    c = M[b].get(b, 0)
-                    up += nlgn(c + lk.get(b, 0) + rk.get(b, 0) + s) - nlgn(c)
-                    down += nlgn(row[b] + nout) - nlgn(row[b]) + nlgn(col[b] + nin) - nlgn(col[b])
-                    if most is None or up + most[1] > most[0] + down:   # up - down the greater, with no difference taken
-                        best, most = b, (up, down)
+        def beside_kinds(u):
+            lk, rk, s = {}, {}, own.get(u, 0)
+            for v, n in left[u].items():
+                if v != u:
+                    lk[kind[v]] = lk.get(kind[v], 0) + n
+            for v, n in right[u].items():
+                if v != u:
+                    rk[kind[v]] = rk.get(kind[v], 0) + n
+            return lk, rk, s
+
+        def weighed(u):
+            """The kind that leaves the order cheapest with u taken out of its own, the table as the batch began, untouched."""
+            a = kind[u]
+            lk, rk, s = beside_kinds(u)
+            nin, nout = sum(lk.values()) + s, sum(rk.values()) + s
+            best, most = a, None
+            for b in range(K):
+                # what the order gains with u in kind b: lesser is better said, so the gain is in n lg n of the cells less the rows' and columns'
+                up = down = 0
                 for k, n in lk.items():
-                    M[k][best] = M[k].get(best, 0) + n
+                    if k != b:
+                        c = M[k].get(b, 0) - (lk[k] if b == a else 0) - (rk.get(b, 0) if k == a else 0)
+                        up += nlgn(c + n) - nlgn(c)
                 for k, n in rk.items():
-                    M[best][k] = M[best].get(k, 0) + n
-                M[best][best] = M[best].get(best, 0) + s
-                row[best] += nout
-                col[best] += nin
-                if best != a:
-                    kind[u] = best
-                    moved += 1
+                    if k != b:
+                        c = M[b].get(k, 0) - (rk[k] if b == a else 0) - (lk.get(b, 0) if k == a else 0)
+                        up += nlgn(c + n) - nlgn(c)
+                c = M[b].get(b, 0) - (lk.get(b, 0) + rk.get(b, 0) + s if b == a else 0)
+                up += nlgn(c + lk.get(b, 0) + rk.get(b, 0) + s) - nlgn(c)
+                ra, ca = row[b] - (nout if b == a else 0), col[b] - (nin if b == a else 0)
+                down += nlgn(ra + nout) - nlgn(ra) + nlgn(ca + nin) - nlgn(ca)
+                if most is None or up + most[1] > most[0] + down:   # up - down the greater, with no difference taken
+                    best, most = b, (up, down)
+            return best
+
+        def exchanged(u, b):
+            a = kind[u]
+            lk, rk, s = beside_kinds(u)
+            for k, n in lk.items():
+                M[k][a] -= n
+                M[k][b] = M[k].get(b, 0) + n
+            for k, n in rk.items():
+                M[a][k] -= n
+                M[b][k] = M[b].get(k, 0) + n
+            M[a][a] = M[a].get(a, 0) - s
+            M[b][b] = M[b].get(b, 0) + s
+            nin, nout = sum(lk.values()) + s, sum(rk.values()) + s
+            row[a] -= nout
+            col[a] -= nin
+            row[b] += nout
+            col[b] += nin
+            kind[u] = b
+
+        twice = [u for u in order if count[u] >= 2]
+        for _ in range(passes):  # in batches of 1, 2, 4, ... units: each weighed against the table as its batch began, then moved
+            moved, start, size = 0, 0, 1
+            while start < len(twice):
+                batch = twice[start:start + size]
+                best = [weighed(u) for u in batch]
+                for u, b in zip(batch, best):
+                    if b != kind[u]:
+                        exchanged(u, b)
+                        moved += 1
+                start, size = start + size, size * 2
             if not moved:
                 break
         # what it takes to say: each row of the kinds' order over K kinds, and each kind's tokens over its members

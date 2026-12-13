@@ -36,6 +36,7 @@ typedef struct {
     size_t *lgf, n_lgf, lgf_cap;       /* lg n!, as far as it has been asked */
     size_t *nlgn, n_nlgn;              /* n lg n for the least n */
     size_t *expected, expected_cap;    /* what is expected: the units, then their shares */
+    Crew *crew;                        /* the cores a batch of the exchange is weighed on (none: the caller alone) */
 } Kinds;
 
 void kinds_init(Kinds *k);

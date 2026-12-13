@@ -117,6 +117,7 @@ class Lent:
         return self.held
 
 
+NEAR_JUNCTIONS = 7   # the passage's junctions (Medium.near): one a depth's binary places, the deepest together
 TOLD = PLACES // 2   # lent junctions from here on are told (Medium.tell): a level's lendings are fewer
 
 
@@ -139,7 +140,10 @@ class Medium:
         self.here, self.waves = 0, {}       # the place whose wave is the medium's, and the other places' waves
         self.stretch_tubes, self.lent_tubes = [], []  # every place's stretches and lent junctions learn in these tubes
         self.steps = self.heard = self.hits = self.births = self.quotients = self.captured = 0
+        self.moments = 0                    # one a moment however many places hear (steps: one a place)
         self.spent = []                     # the counts writing spent, (vertex, edge), to be given back when she hears
+        self.marks, self.near_said = {}, None  # once the passage is asked for (near): each vertex's last deal, (moment, place, port);
+        self.near_floor, self.saying = 0, {}  # by class, (sayings, right); her passage's start; by place, its sayings, a junction each
         self.ground = self.new_vertex(GROUND, 0)
 
     def new_vertex(self, kind, depth):
@@ -429,8 +433,10 @@ class Medium:
             return None
         drive = [(f >> (PLACES // 4)) ** 2 for f in flow]
         y = self.pick(self.weighed(drive, [self.weigh(p) for p in range(len(drive))]) if self.weigh else drive)
+        self.saying.pop(self.here, None)  # what the passage said is not counted against her own
         self.spend(y)
         self.moved(y)
+        self.moments += 1
         return self.port_sym[y]
 
     @staticmethod
@@ -482,11 +488,13 @@ class Medium:
                 self.count_up(vd, self.edge_made(vd, y))
         for (k, sym), (y, *_) in zip(heard, changes):
             self.enter(k)
+            self.near_marked(y)
             for st in self.stretch:
                 st.push(y)
             self.moved(y)
         self.enter(here)
         self.heard_flow, self.most_flow = out[-1][1], out[-1][2]
+        self.moments += 1
         return out
 
     def moved(self, y):
@@ -503,22 +511,6 @@ class Medium:
         """The lent junctions in the order the wave meets them: those told this moment, the last told first (each was told the flow
         with the ones before it in it, so it holds that flow with its own tilt over it), then those lent."""
         return [self.lent[j] for j in reversed(self.told)] + self.lent[:TOLD]
-
-    def expected(self):
-        """What is expected above the ground: the shares of the wave as it stands that what is lent or told gives, met first as
-        when it flows, and each active context's; by port. Nothing moves."""
-        self.chain = sorted(self.act, key=lambda v: (-self.depth[v], v)) + [self.ground]
-        np = len(self.port_sym)
-        flow, wave = [0] * np, WAVE
-        for v in self.chain:
-            if v == self.chain[0]:
-                for le in self.met():
-                    wave -= le.deal(wave, flow)
-            if v == self.ground:
-                break
-            if self.n[v] and wave:
-                wave -= self.junction(v, wave, flow)
-        return {p: f for p, f in enumerate(flow) if f}
 
     def most(self):
         """The most the flow gives one port as the wave stands, of the ports each active context holds most counts for."""
@@ -583,6 +575,7 @@ class Medium:
     def follow(self, sym):
         """The boundary set by another part of her: the symbol moves the medium on as a heard one would, and nothing learns."""
         self.moved(self.ensure_port(sym))
+        self.moments += 1
 
     def heed(self, sym):
         """The world's symbol as she is asked: read as she hears it, its stretches moved on, and nothing counted, credited,
@@ -594,12 +587,45 @@ class Medium:
         y = self.ensure_port(sym)
         flow += [0] * (len(self.port_sym) - len(flow))
         self.heard_flow, self.most_flow = flow[y], flow[best] if best is not None else 0
+        self.near_marked(y)
         for st in self.stretch:
             st.push(y)
         self.moved(y)
+        self.moments += 1
         return self.port_sym[best] if best is not None else None
 
+    def near(self, j):
+        """What a passage holds at the letters: the deepest active vertex whose last deal is at this place, since her passage
+        began, says its port, lent as a share by the rate such a saying was right, by its depth's and the deal's age's places;
+        each depth's places lend at a junction of their own from j on (the deepest together)."""
+        if self.near_said is None:
+            self.near_said = {}
+        self.near_j = j + 1
+        self.saying[self.here] = {}
+        for v in sorted(self.act, key=lambda v: (-self.depth[v], v)):
+            t, place, port = self.marks.get(v, (0, None, None))
+            if t <= self.near_floor or place != self.here:
+                continue
+            dp = self.depth[v].bit_length()
+            c, k = (dp, (self.moments + 1 - t).bit_length()), min(dp, NEAR_JUNCTIONS - 1)
+            said, right = self.near_said.get(c, (0, 0))
+            self.lend(j + k, {port: ((right + 1) << (PLACES // 4)) // (said + 2)}, True)
+            self.saying[self.here][k] = (port, c)
+            return
+
+    def near_marked(self, y):
+        """The passage's sayings at this place counted against the world's symbol y, and each active vertex's last deal marked."""
+        if self.near_said is None:
+            return
+        for port, c in self.saying.pop(self.here, {}).values():
+            said, right = self.near_said.get(c, (0, 0))
+            self.near_said[c] = (said + 1, right + (port == y))
+        for v in self.act:
+            self.marks[v] = (self.moments + 1, self.here, y)
+
     def reset_wave(self):
+        self.near_floor = self.moments
+        self.saying.pop(self.here, None)
         self.act, self.prev = [], []
         for st in self.stretch:
             st.ring, st.count = [], {}

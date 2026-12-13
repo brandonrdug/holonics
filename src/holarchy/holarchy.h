@@ -17,15 +17,14 @@
  * units and is not lent: after a new start every stretch holds the prompt's few units, and lent once a stretch they were the
  * same evidence as many times as the place had stretches. Plain twin: a word cache over a letter model.
  *
- * Ahead. Level 1 lends down what it expects as well as what it last heard (`expects`): when it has moved on at her place, the
- * units its contexts above the ground give a share of the wave are laid on a tree of level 0's runs, each with that share,
- * and while level 0 hears a run those that begin with it are lent as the symbols that would come next, the last lent
- * junction, whose tube learns its worth as she hears. So what a level above knows of the next unit is in the letters' wave
- * when she hears and when she says. At her place, on the cores.
+ * The passage at the letters. Beside the lendings, at every place and moment, level 0 lends what its passage holds at the letters
+ * (simplex_near): the deepest active context whose last deal was at this place says the letter that came then, as a share by its
+ * rate. On the cores and the card alike.
  *
  * Kinds. Level 1's units are heard by the kinds (src/kind), chosen again each time the units heard at her place double (`kinded`);
  * what the kinds' path and the rings expect next is lent to level 1's wave as a second path, a junction whose tube learns its
- * worth, when she hears and when she says. At her place, on the cores.
+ * worth, when she hears and when she says. At her place, on the cores. (What level 1 expected, lent down to the letters, saved
+ * them 0.2% and cost the `again` rows: it left on December 13.)
  *
  * Knowers. A part of her beside the contexts that keeps a state the bottom's symbols act on (src/ring: what is open, where a
  * sum stands) hears every symbol her place hears and tells the bottom's wave what its state expects (simplex_tell), a junction
@@ -115,68 +114,6 @@ typedef struct {
     size_t rest;                       /* every other unit's tilt, to 2^-16 */
 } Saying;
 
-/* What a passage keeps (`passage`): in place of the lendings, the units said at her place since the prompt, each standing in a
- * class: the shortest of the stretches 1, 4, 16, ... (as many as the lendings have) that holds its last saying, and the binary
- * places of her count of it. A class's rate is how often a unit standing in it came back at the next moment over the moments
- * units stood in it, counted as she hears and read each time what she has heard at her place doubles (a class that has stood
- * fewer moments than the places of what she has heard, squared, reads its rarer neighbour's). Its form is found as she hears:
- * a summand where level 1's belief in its units as they return is below the ground's share of them (the unit before does not
- * know them, so a product would count its doubt), a factor otherwise. Summands are lent to her letters as a share, each
- * standing unit by its rate, held as the chance that the unit being heard is a returning one; factors are told as a tilt, a
- * unit's rate over its share of the ground; and as often as the run so far is a whole unit, the summands' share of a unit begun.
- * As she says, whether the unit begun is a standing one is dealt by its share as it is (a rate is not squared), and the unit is
- * then spelled inside that side, told whole, its first letter the letters' own; the unit she says stands as said, her count of
- * it unmoved. (Spent until she heard
- * again, a standing unit she drew brought rare words back no more often than the lendings.) When she hears again the passage
- * holds what she heard. */
-/* A role as a wire between places (`wired`, one place). Her units at her place fall into stretches between rests: a unit holding
- * the rest's letter ends one. A unit's place in a stretch is counted in its kind, the i-th of its kind, and plainly, the i-th unit
- * of the stretch; a wire says the j-th of a kind (or the j-th unit) in a stretch is the i-th of that kind (or the i-th unit) in
- * the stretch before. Where the kinds are chosen again, every letter her units have held is tried as a rest and the wires counted
- * over the units heard: how often a wire's two places both stood, how often they held one unit, and what its hits save (the
- * places of naming the unit among its kind's, or among all the units heard) over the places of saying hit or miss. A wire is kept
- * where it saves more than its name, the places of the kinds three times and of the units heard, and a rest where its kept wires
- * save more than the places of naming it among the letters tried. A stretch longer than the places of the units heard is passed
- * over, and no unit past them counted; a prompt begins with no stretch before. As level 1 moves on, the kept wires whose second
- * place is the next of their kind take their shares of the kind's flow for the units at their first places, the kind's ring the
- * rest; then the plain ones whose second place is the next of the stretch, theirs of the whole (the steps' law over units, the
- * code a copy in place of a sum). */
-typedef struct {
-    size_t rest;                       /* its letter */
-    size_t *kept, n_kept, kept_cap;    /* its kept wires: (kind, j, i, hits, tries), five a wire, by kind, then j, then i; the
-                                        * plain places are the kind past the last */
-    size_t *prev, n_prev, *cur, n_cur, cur_held, stretch_cap; /* the stretch before and this one: (kind, unit) pairs in order,
-                                                               * this one's units, and how many of them are held */
-    size_t *prev_n, *cur_n, kinds_cap; /* by kind, and the plain places last: how many each stretch holds */
-} WireRest;
-
-typedef struct {
-    WireRest *rests, work;             /* the kept rests, by letter; the counting room */
-    size_t n_rests, rests_cap;
-    size_t *holds, holds_cap;          /* by unit: the letters it holds, four words of binary places and one: known */
-    size_t *stats, stats_cap, saving;  /* the counting room; what the kept rests' wires save */
-    size_t *met, met_cap;              /* the wires met at a moment: (kind, unit, hits, tries) */
-} Wires;
-
-typedef struct {
-    size_t *last, *places_at, *class_of, unit_cap; /* by level-0 unit: its last saying at her place (one on: 0 none), the places
-                                                    * of her count then, and the class it stands in (NONE: it stands in none) */
-    size_t *pop, *came, *stood, *since, *above, *below, *rate; /* by class: the units standing in it, how often one came, the
-                                                                * moments they stood and the units heard when last counted,
-                                                                * level 1's belief in its returns above and below the ground's
-                                                                * share (lg, to 2^-16), and its rate read last, to 2^-32 */
-    size_t *seq, n_seq, seq_cap;       /* the units at her place since the prompt began: heard, then her own */
-    size_t spans;                      /* the stretches a class runs to: 4, 16, ..., the longest of the lendings */
-    Saying stand, summand, factor;     /* the standing units by their rates; the summand classes' by their rates; the factor
-                                        * classes' with their tilts, weighed by their counts */
-    size_t pi;                         /* the unit being heard: its chance so far under the letters' contexts, to 2^-32 */
-    size_t side;                       /* as she says: the unit begun is dealt standing (1) or fresh (2); 0 not dealt */
-    bool said;                         /* she has said since she last heard */
-    size_t dealt[1 + 1], drawn;        /* as she says: the sides dealt, standing and fresh; the standing units she drew */
-    size_t *port, *mass, lend_cap;     /* a share's room: ports and masses */
-    size_t *begins, begins_cap;        /* as she says: by letter, a unit begun with it standing and fresh, to 2^-32 */
-} Kept;
-
 typedef struct {
     Level *lv;
     size_t n, cap;
@@ -204,7 +141,7 @@ typedef struct {
     size_t *wrote_in, wrote_from;      /* for each, the lendings that took it, a binary place each; where her own begin */
     bool kinded;                       /* level 1's units have kinds, lent to its wave as a second path */
     Kinds kinds;
-    size_t *kind_lent, kind_lent_cap;  /* what the kinds lend level 1: the ports, the shares, then the units and shares expected */
+    size_t *kind_lent, kind_lent_cap;  /* what the kinds lend level 1: the ports, then the shares */
     size_t *beside, beside_cap;        /* what a knower lends beside the contexts: the ports, then their masses */
     /* By node of level 0's runs: the units heard that pass through its run and that are its run; and how many it has cut. */
     size_t *through, *ended, counted_cap, units;
@@ -213,14 +150,9 @@ typedef struct {
     size_t said_class, said_units, *said_drawn, said_drawn_cap;
     Saying said;
     size_t *v_ground, *v_held, v_cap;  /* a saying's room: by symbol */
-    bool expects, many;                /* level 1 lends down what it expects; the moment is of many places (nothing is then) */
+    bool many;                         /* the moment is of many places */
     bool asking;                       /* what she hears is heeded: a question, from which nothing is learned (holarchy_ask) */
     size_t asked_from, asked_names;    /* where in what the hold heard the questions began; the units the questions named */
-    Lending ahead;                     /* the units it expects next, their shares on a tree of level 0's runs */
-    bool passage;                      /* what a passage keeps told the letters by class, in place of the lendings (one place) */
-    Kept kept;
-    bool wired;                        /* wires between places in kinds, lent with the kinds (one place) */
-    Wires wires;
 } Holarchy;
 
 void holarchy_init(Holarchy *h, size_t levels);

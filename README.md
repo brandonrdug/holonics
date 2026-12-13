@@ -223,35 +223,22 @@ This section is the one place the state is kept; it is rewritten in place.
   64 units say one thing three times and a product counts it three times. With exponents learned as she hears, it takes
   0.6% fewer bits than she does (her lendings as built are worth 1.5% over none). Her contexts' own junctions multiplied
   the same way take 0.6% fewer. Twin: the logistic mixing of PAQ7 and after.
-- **What a passage keeps, by class** (`passage`, [`holarchy.h`](src/holarchy/holarchy.h)). In place of the lendings, each
-  unit said at her place since the prompt stands in a class, the shortest stretch (1, 4, 16, ...) holding its last saying
-  and the places of her count, with a rate: how often a unit standing in it came back a moment, over the moments units stood
-  in it, counted as she hears. Classes whose returns level 1 believes less than the ground are lent as a share by their
-  rates, the rest told as a tilt. A unit's first letter is told too: the run so far is whole as often as units ended there,
-  and as often the summands' share of a unit begun is lent. As she says, whether the unit begun is a standing one is dealt
-  by its share, and the unit spelled inside that side, its first letter the letters' own. Heard as one place, 32 MB take
-  1.773 bits a letter in the last tenth against the lendings' 1.816. In four samples of her writing the words the world says
-  one to three times come back within a hundred words 6 to 33 times in 1,000 (the lendings 6 to 14, the world 217 to 258),
-  words doubled 3 to 5 in 1,000 (8 or 9 before the unit just said had its own stretch, the world 1). Told whole by the
-  standing units' rates, a first letter glued pieces into a word the world says once ("thas" 159 times in 18,249 words);
-  told as a factor, with a drawn unit spent, the same pieces came back throughout ("ing", "ed").
-- **Wires** (`wired`, [`holarchy.h`](src/holarchy/holarchy.h)). A unit's place in a stretch between rests counted in its kind,
-  and a wire the j-th of a kind copying the i-th of that kind in the stretch before, kept where it saves more than its name,
-  every letter tried as the rest. Over 32 MB of prose (counted apart, a sentence's end the rest) 373 wires are kept and
-  save 26 millibits a unit; the first of the kind of "Alice" copies the sentence before's first 61 times in 100. Heard
-  with kinds and level 1's expectation at one place, 32 MB take 1.822 bits a letter in the second half (1.824 without
-  wires, 2 h 19 min). The bind rows stay 0 of 8 ("Bob thanked " gives "Pakistan"); their letters in place rise from 108
-  to 135 in 1,000. Every rest whose wires pay is now kept, and places are counted plainly beside places in kinds (a name no
-  kind holds can be copied). After 8 MB of prose with 2,000 pairs "X gave the cup to Y. Y thanked X." laid through it
-  (forty names, none the panel's), one bind row comes: "London is north of Paris. Paris is south of " gives "London"
-  (kinds alone none, the lendings none); the giving rows answer with a school's name ("Bob thanked Mason.").
-- **Level 1 lends down what it expects** ([`simplex_expected`](src/simplex/simplex.h)): the units its contexts give as much
-  as one part in 2^8 of its wave, each with its share, lent to the letters as her last units are. Heard so as one place
-  on one core, 32 MB take 0.20% fewer bits a letter, 0.4% in the first third and next to nothing in the last, at two
-  fifths the speed. Four samples of her writing with it read as four without. (One sample read a voice, "I" 0.23 and
-  "he" 0.22; the next read none; a read of one sample of this length moves by a tenth to two tenths.) It is the way
-  what level 1 knows reaches her one writer, kept for the kinds; it is not on the card, so the readings above, heard
-  as 4,096 places, are without it.
+- **Wires** (a unit's place in a stretch between rests, counted in its kind, copying the place before) were struck on
+  December 13: 373 kept over 32 MB saved 26 millibits a unit and bound no row with the passage at the letters (school world,
+  4 MB: 0 of 8 with and without). The giving rows need the name heard and the name to say to be one unit, and her units
+  glue a name to its stop ("Emma_" and "Emma.//"): at 186 "thanked" the ring place 1 of the name's kind held it 5 times.
+- **What a passage holds at the letters** ([`simplex_near`](src/simplex/simplex.h)), lent beside the lendings at every
+  level-0 moment. Each vertex keeps its last deal (the moment, the place, the port); the deepest active vertex dealt at this
+  place says that port as a share, by how often such a saying was right for its depth and age (in moments, one however many
+  places hear), a junction for each depth's binary places. Nothing is searched. 32 MB at 4,096 places on the card, then
+  400,000 letters at one place, bits a letter (lendings; both; the passage alone): 1.766 and 1.952; 1.771 and 1.869; 1.805
+  and 1.867, with `again` 0, 3 and 3 of 4; in four samples her words said one to three times come back within a hundred
+  words 17 to 54 times in 1,000 (the lendings 6 to 32), her windows as distinct. 8 MB at one place: 1.964, 1.931, 1.941.
+  Struck beside it: the passage by class (1.773 against 1.816 at 32 MB at one place, but "thas" and "ing" glued and
+  repeated, and one place only), and the cut read from the lent ports too (rare words cut alike 204 to 291 in 1,000, `again`
+  3 to 1 of 4).
+- **Level 1 lending down what it expects** (the units its contexts give, lent to the letters) left on December 13: 0.2%
+  fewer bits a letter at 32 MB, at one place only, and with the kinds it took the `again` rows from 3 of 4 to none.
 - **Her sound** is judged by ear, and has failed it four times on December 11: loudness shaped like speech over a steady
   noise; with bores, whispers with bare tones through them; then voices, "a radio turned rapidly through people speaking";
   then, a voice held, "tones holding and varying like a voice but none of it is legible". The parts, in
@@ -288,7 +275,7 @@ This section is the one place the state is kept; it is rewritten in place.
   to the eye (`government term system file package error solution problem`; `change install detect need start limit
   execute check fix`; `tion ion ture ence sion`; `government. energy. device. example. file.`), and level 1 spends 1.2%
   fewer bits on the units it knew, tenth after tenth; the second path's tube holds a fifth of its wave. None of it reaches
-  the letters yet: with level 1 lending ahead they spend 1,944 millibits at 2 MB with kinds and 1,942 without, for a
+  the letters: with level 1 lending ahead they spent 1,944 millibits at 2 MB with kinds and 1,942 without, for a
   ring member's share is too small to be passed down. So nothing she writes has changed, no name comes back, and the
   alpha and beta are not asked again. It hears at a quarter of the speed, at her place, on the cores.
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem; of 177 of its strongest theorems

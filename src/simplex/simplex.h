@@ -162,7 +162,7 @@ typedef struct { size_t words, at[M_FIELDS], shift[M_FIELDS], mask[M_FIELDS]; } 
        * a field that may hold none holds it as every place set */
 enum { H_FLOW, H_LO, H_BEST, H_MOST, H_WORDS };              /* what a place heard */
 enum { C_TUBE, C_CARRIED, C_MISSED, C_WORDS };              /* a tube's credit */
-enum { S_VX, S_EX, S_FX, S_TALLY, S_GSUMS, S_PORT_V, S_LENT, S_TELL, S_TOLD, S_SPANS }; /* the arrays that grow where they lie */
+enum { S_VX, S_EX, S_FX, S_TALLY, S_GSUMS, S_PORT_V, S_LENT, S_TELL, S_TOLD, S_NEAR, S_SPANS }; /* the arrays that grow where they lie */
 enum { TELL_K, TELL_ROW, TELL_LEAST, TELL_WORDS }; /* a telling sent to the card: whose, its tilts' row (a tilt a port), the least */
 enum { J_PLACE, J_TUBE, J_LEN, J_TOTAL, J_OFF, J_HELD, J_SHIFT, J_Y, J_LO, J_CREDIT, J_CARRIED, J_MISSED, J_CLAIMS, J_WORDS }; /* a lent
        * junction: its place, tube, ports and mass, where its ports lie; what it holds of the wave, gives the world's symbol, gives
@@ -213,6 +213,9 @@ typedef struct {
     size_t lent_tube, lent_room;                    /* the lent junctions' tubes, and the junctions they have room for */
     size_t n_str, str, str_tube, str_lane;          /* the stretches: how many, where each one's places lie and its span (two
                                                      * words a stretch), their tubes, each lane's stretches this moment */
+    size_t near_j, moments, near_mark, near_said, near_say; /* the passage (simplex_near): its first junction, one on (nought: none),
+                                                     * the moments before this one, each vertex's last deal, the sayings and those
+                                                     * right by class, each lane's saying this moment */
     size_t most_told, told_round;                   /* what is told this moment: the most tellings a lane has (nought: none), the
                                                      * one being told */
     size_t tell_off, tell_n, tell, tell_rows;       /* each lane's first telling and how many, the tellings, their tilt rows */
@@ -296,9 +299,8 @@ typedef struct Simplex {
 
     size_t *spent, n_spent, spent_cap; /* the counts writing spent, as (vertex, edge), given back when she hears (simplex_spend) */
     size_t *told, n_told, told_cap;      /* the junctions told this moment (simplex_tell), in the order told */
-    size_t *expected, expected_cap;      /* what the contexts expect (simplex_expected): the ports, then their shares */
     size_t *by_mass, by_mass_cap, by_mark_cap; /* masses gathered a port each, and the ports met marked a binary place each:
-                                                * nought between gatherings (simplex_lend, simplex_expected) */
+                                                * nought between gatherings (simplex_lend) */
     span *by_mark;
     Tube (*lent_tubes)[SPAN_PLACES + 1]; /* every place's lent junction j learns in lent_tubes[j], by the places of its mass */
     size_t n_lent_tubes, lent_tubes_cap;
@@ -307,7 +309,8 @@ typedef struct Simplex {
     Place *waves;                        /* the places' waves, while another's is the medium's */
     size_t n_waves, waves_cap, here;     /* and the place whose wave it is */
     size_t *changes, n_changes, changes_cap; /* what a moment changes, met at its end: credits, counts, a division */
-    size_t steps, heard, hits, births, quotients;
+    size_t steps, heard, hits, births, quotients; /* steps: a place's moment each; moments: one however many places hear */
+    size_t moments;
     bool folded;                 /* a class has been glued: a face may then join any two classes, and the sweep reads them all */
     bool learns;                 /* writing learns from what she writes, as hearing does */
     size_t heard_flow, most_flow; /* hearing: the world's symbol's flow as it came, and the flow of what she would have said */
@@ -328,6 +331,11 @@ typedef struct Simplex {
     size_t d_f_u0, d_f_u1, d_f_out;
     size_t banded, *band_key, *band_w, band_cap; /* her mouth draws symbols below `banded` a band at a time (the mouth by
                                                   * bands), and the ports' keys and the kinds' weights it lays */
+    size_t *near, near_cap;      /* by vertex, once the passage is asked for (simplex_near): its last deal, the moment, place, port */
+    size_t *near_said, near_said_cap; /* by class (binary places of a vertex's depth, of a deal's age): sayings, then those right */
+    size_t near_j, *near_say, near_say_cap, near_floor; /* its first junction, one on (nought: asked for none); by place, what it
+                                                         * says this moment, a junction each: the port, one on, and its class; her
+                                                         * passage begins after this moment */
     void (*traced)(void *self, struct Simplex *s); /* a reader of the flow she writes from, before the mouth (on the cores), and its self */
     void *trace_self;
 } Simplex;
@@ -384,6 +392,17 @@ void simplex_lend_share(Simplex *s, size_t j, const size_t *port, const size_t *
 /* Lent junction j, just lent, holds the whole wave that reaches it and not what its tube has learned: for a share that is hers to
  * fix as she says (the figure she holds for a turn), where its tube's hold is how far it could be trusted as a guess. */
 void simplex_hold_whole(Simplex *s, size_t j);
+/* What a passage holds at the letters. Each vertex keeps its last deal: the moment it was active, the place, and the port the
+ * world's symbol came by. At a moment the deepest active vertex whose last deal is at this place, since her passage began (a
+ * new prompt begins it), says that port, lent as a share for the moment by the rate at which such a saying was right, counted
+ * as she hears by the binary places of the vertex's depth and of the deal's age; each depth's binary places lend at a junction
+ * of their own, from j on, so each its own tube learns how much of the wave to hold. Nothing is searched: the complex holds the
+ * passage. A deal she heeds marks too; one she says does not. Twin: the match model of context mixing (Mahoney), the recency of
+ * PPM. On the cores, called at a place before its moment; laid on the card, once, and the card forms every lane's saying as
+ * each moment begins and marks each lane's deals as it ends, the latest moment's deal kept where places meet a vertex. */
+enum { NEAR_JUNCTIONS = 1 + 1 + 1 + 1 + 1 + 1 + 1, /* the passage's junctions: one a depth's binary places, the deepest together */
+       NEAR_MARK = 1 + 1 + 1 };                       /* a vertex's last deal: its moment, place and port; a lane's saying, as many */
+void simplex_near(Simplex *s, size_t j);
 /* What lent junction j gives port p of the flow as it stands (nought for one not met this moment): for reading her wave. */
 size_t simplex_lent_gives(const Simplex *s, size_t j, size_t p);
 
@@ -441,10 +460,6 @@ void simplex_flow(Simplex *s);
 /* The most that flow gives one port, of the ports each active context holds most counts for: what a step leaves as its
  * certainty, with nothing moved. */
 size_t simplex_most(Simplex *s);
-/* What is expected above the ground: the shares of the wave as it stands that what is lent or told gives, met first as when it
- * flows, and each active context's; a port once, in the ports' order, into *port and *share (the medium's room, good until it
- * is asked again). Returns how many. Nothing moves. On the cores. */
-size_t simplex_expected(Simplex *s, const size_t **port, const size_t **share);
 
 /* The mouth: one map on her carried remainder x, crossed one way to write and the other to hear. The drives are laid end to end
  * as arcs that tile a circle of exactly W places (each running sum taken to its place in W).
