@@ -409,6 +409,101 @@ class Level:
         return out[::-1]
 
 
+class Wires:
+    """A role as a wire between places (holarchy.h, Wires). Her units at her place, each in its kind, fall into stretches between
+    rests: a unit holding the rest's letter ends one. A unit's place in a stretch is counted in its kind: the i-th of its kind.
+    A wire says the j-th unit of a kind in a stretch is the i-th of that kind in the stretch before. Where the kinds are chosen
+    again, every letter her units have held is tried as the rest and the wires counted over the units heard: how often a
+    wire's two places both stood (tries), how often they held one unit (hits), and what its hits save, the places of naming the
+    unit among its kind's over the places of saying hit or miss. A wire is kept where it saves more than its name (the places of
+    the kinds three times and of the units heard), and the rest is the letter whose kept wires save most. A stretch longer than
+    the places of the units heard is passed over, and no unit past them counted. A prompt begins with no stretch before. As
+    level 1 moves on, a kept wire whose second place is the next of its kind
+    takes its share of that kind's flow for the unit at its first place, and the kind's ring the rest."""
+
+    def __init__(self, h):
+        self.h, self.rest, self.kept, self.prev, self.cur, self.n_cur = h, None, {}, {}, {}, 0
+        self.letters = {}                           # by unit: the letters it holds
+
+    def holds(self, u):
+        if u not in self.letters:
+            self.letters[u] = set(self.h.lv[0].spell(u))
+        return self.letters[u]
+
+    def moved(self, u, places):
+        """One unit more at her place: its stretch, and the stretch before where the rest closes it."""
+        k = self.h.kinds.of(u)
+        if self.n_cur < places + 1:                 # past the places nothing more is held: the stretch is passed over
+            self.cur.setdefault(k, []).append(u)
+        self.n_cur += 1
+        if self.rest in self.holds(u):
+            self.prev = self.cur if self.n_cur <= places else {}
+            self.cur, self.n_cur = {}, 0
+
+    def count(self):
+        """The kinds chosen again: the wires counted over the units heard, every letter tried as the rest."""
+        h, K = self.h, self.h.kinds
+        seq = h.hold.seq
+        places, name = len(seq).bit_length(), lg(K.n) * 3 + lg(len(seq))
+        unit_n, kind_n = {}, {}
+        for u in seq:
+            unit_n[u] = unit_n.get(u, 0) + 1
+            kind_n[K.of(u)] = kind_n.get(K.of(u), 0) + 1
+        best = (0, None, {})
+        for r in sorted({c for u in set(seq) for c in self.holds(u)}):
+            stats, prev, cur, n_cur = {}, {}, {}, 0
+            for u in seq:
+                k = K.of(u)
+                if k != K.n - 1 and n_cur < places:   # not the rest's kind (units no kind holds), nor past the places
+                    j = len(cur.get(k, ()))
+                    for i, v in enumerate(prev.get(k, ())):
+                        st = stats.setdefault((k, i, j), [0, 0, 0])
+                        st[0] += 1
+                        if v == u:
+                            st[1] += 1
+                            st[2] += max(lg(kind_n[k]) - lg(unit_n[u]), 0)
+                if n_cur < places + 1:
+                    cur.setdefault(k, []).append(u)
+                n_cur += 1
+                if r in self.holds(u):
+                    prev = cur if n_cur <= places else {}
+                    cur, n_cur = {}, 0
+            kept, total = {}, 0
+            for (k, i, j), (t, hit, saved) in sorted(stats.items()):
+                miss = t - hit
+                net = saved - (hit * (lg(t) - lg(hit)) if hit else 0) - (miss * (lg(t) - lg(miss)) if miss else 0)
+                if hit and net > name:
+                    kept.setdefault((k, j), []).append((i, hit, t))
+                    total += net - name
+            if total > best[0]:
+                best = (total, r, kept)
+        self.saving, self.rest, self.kept = best
+        self.prev, self.cur, self.n_cur = {}, {}, 0
+        if self.rest is not None:
+            for u in seq:
+                self.moved(u, places)
+
+    def expect(self, out):
+        """The kinds' expectation (unit: share), each kept wire taking its share of its kind's flow for the unit at its first
+        place, its kind's ring members the rest."""
+        K = self.h.kinds
+        if self.rest is None or not out:
+            return out
+        flow = K.path.flow()
+        for port, k in enumerate(K.path.port_sym):
+            wires = [(self.prev[k][i], hit, t) for i, hit, t in self.kept.get((k, len(self.cur.get(k, ()))), ())
+                     if i < len(self.prev.get(k, ()))]
+            if not wires or not flow[port]:
+                continue
+            whole = sum(hit * RATE_ONE // t for _, hit, t in wires)
+            scale = max(whole, RATE_ONE)
+            for u in [u for u in out if K.of(u) == k]:
+                out[u] = out[u] * (scale - whole) // scale
+            for u, hit, t in wires:
+                out[u] = out.get(u, 0) + flow[port] * (hit * RATE_ONE // t) // scale
+        return {u: f for u, f in out.items() if f}
+
+
 class Holarchy:
     def __init__(self, levels):
         self.lv = [Level() for _ in range(max(levels, 1))]
@@ -429,6 +524,7 @@ class Holarchy:
         self.ahead, self.ahead_place = {}, 0        # those units' shares on level 0's runs, and the place they are lent at
         self.asking, self.asked_from, self.asked_names = False, 0, 0   # questions that do not teach (ask)
         self.passage, self.kept = False, Kept(self)   # what a passage keeps, in place of the lendings (one place)
+        self.wired, self.wires = False, Wires(self)   # wires between places in kinds, lent with the kinds (one place)
 
     def enter(self, k):
         """Place k becomes the one she hears and writes from: its run, certainty and wave at every level, its units and what level 1
@@ -479,14 +575,21 @@ class Holarchy:
         """Level 1 has moved on by a unit at her place: the kinds hear it (or follow it, where she said it), are chosen again
         where the units heard have doubled, and what their path and rings expect next is lent to level 1's wave."""
         m1, k = self.lv[1].m, self.kinds
+        n = len(self.hold.seq)
         if heard:
             k.hear(unit)
-            n = len(self.hold.seq)
             if n > 1 and not n & (n - 1):
                 k.grow(self.hold.seq)
+                if self.wired:
+                    self.wires.count()
+            elif self.wired and self.wires.rest is not None:
+                self.wires.moved(unit, n.bit_length())
         else:
             k.follow(unit)
-        mass = {m1.port_sym.index(u): f for u, f in k.expect().items() if u in m1.port_sym}
+            if self.wired and self.wires.rest is not None:
+                self.wires.moved(unit, n.bit_length())
+        expected = self.wires.expect(k.expect()) if self.wired else k.expect()
+        mass = {m1.port_sym.index(u): f for u, f in expected.items() if u in m1.port_sym}
         if mass:
             m1.lend(TOLD - 1, mass)
 
@@ -704,6 +807,7 @@ class Holarchy:
             g[1], g[2] = {}, 0
         self.wrote = []
         self.kept.clear()
+        self.wires.prev, self.wires.cur, self.wires.n_cur = {}, {}, 0
         self.ahead = {}
         self.say_began = False
         self.hold_class(None)
@@ -1048,6 +1152,65 @@ def passage():
         print(f"passage prompt='{prompt}' sides={k.dealt[0]}/{k.dealt[1]} said='{''.join(chr(c) for c in wrote)}'")
 
 
+def gifts():
+    """Two sentences a time: someone handed something to someone, and the second answered the first; after each pair, a sentence
+    both voices say. Names, verbs and things are taken by a golden-section rotor (neighbouring Fibonacci numbers)."""
+    lo, hi = 1, 1
+    while hi < 4000:
+        lo, hi = hi, lo + hi
+    names = ["anna", "ben", "cara", "dan", "eve", "finn", "gina", "hugo", "ida", "jon", "kim", "leo", "mia", "ned", "ola", "pip",
+             "rosa", "sam", "tia", "uma", "vic", "wes", "yan", "zoe"]
+    verbs, answers = ["gave", "sent", "showed", "sold", "lent", "threw"], ["thanked", "paid", "called", "kissed"]
+    things = ["book", "cup", "pen", "hat", "ball", "kite", "lamp", "coat"]
+    both = ["the cow ran.", "a bird sang.", "the sun set.", "it was late.", "rain fell.", "we sat down.", "the bell rang.",
+            "it grew cold."]
+    text = ""
+    for i in range(720):
+        g = i * lo // hi
+        a, b = names[g % 24], names[(g + 1 + i % 23) % 24]
+        text += (f"{a} {verbs[(g + i) % 6]} the {things[(g + 2 * i) % 8]} to {b}. {b} {answers[(g + 3 * i) % 4]} {a}. "
+                 f"{both[(g + i) % 8]} ")
+    return text
+
+
+def wires():
+    """The gifts heard at two levels with level 1's units in kinds, without wires and with: the rest chosen and the wires kept,
+    the places a unit level 1 spent on the units it knew, and what she says after a giving."""
+    text = gifts()
+    spent = []
+    for on in (False, True):
+        h = Holarchy(2)
+        h.kinded = h.expects = True
+        h.wired = on
+        code = known = 0
+        for ch in text:
+            steps = h.lv[1].m.steps
+            h.hear(ord(ch))
+            if h.lv[1].m.steps > steps and steps and h.lv[1].m.heard_flow:
+                code, known = code + WAVE.bit_length() - h.lv[1].m.heard_flow.bit_length(), known + 1
+        spent.append(code * 1000 // known)
+    w, L = h.wires, h.lv[0]
+    shown = []
+    for (k, j), ws in sorted(w.kept.items()):
+        for i, hit, t in ws:
+            shown.append("%d:%d>%d %d/%d" % (k, i, j, hit, t))
+    rest = "none" if w.rest is None else repr(chr(w.rest))
+    print(f"wires heard={len(text)} rest={rest} kept={len(shown)}: {' '.join(shown[:12])}")
+    print(f"wires places a unit in 1000: without={spent[0]} with={spent[1]}")
+    for prompt in ("gina gave the cup to dan. dan thanked ", "eve sold the hat to wes. wes paid "):
+        h.reset()
+        for ch in prompt:
+            h.hear(ord(ch))
+        h.close()
+        wrote = []
+        while len(wrote) < 40:
+            y = h.say()
+            if y is None:
+                break
+            wrote.append(y)
+        print(f"wires prompt='{prompt}' said='{''.join(chr(c) for c in wrote)}'")
+
+
 def places():
     """The three laps of the world as three places heard at once, a moment a letter, each level hearing the units its places cut in
     the next; then the second place written from."""
@@ -1097,3 +1260,4 @@ if __name__ == "__main__":
     kinded()
     voiced()
     passage()
+    wires()

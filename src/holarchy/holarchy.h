@@ -129,6 +129,26 @@ typedef struct {
  * it unmoved. (Spent until she heard
  * again, a standing unit she drew brought rare words back no more often than the lendings.) When she hears again the passage
  * holds what she heard. */
+/* A role as a wire between places (`wired`, one place). Her units at her place, each in its kind, fall into stretches between
+ * rests: a unit holding the rest's letter ends one. A unit's place in a stretch is counted in its kind, the i-th of its kind, and a
+ * wire says the j-th unit of a kind in a stretch is the i-th of that kind in the stretch before. Where the kinds are chosen again,
+ * every letter her units have held is tried as the rest and the wires counted over the units heard: how often a wire's two
+ * places both stood, how often they held one unit, and what its hits save (the places of naming the unit among its kind's) over
+ * the places of saying hit or miss. A wire is kept where it saves more than its name, the places of the kinds three times and of
+ * the units heard; the rest is the letter whose kept wires save most. A stretch longer than the places of the units heard is
+ * passed over, and no unit past them counted; a prompt begins with no stretch before. As level 1 moves on, a kept wire whose
+ * second place is the next of its kind takes its share of the kind's flow for the unit at its first place, and the kind's ring
+ * the rest (the steps' law over units, the code a copy in place of a sum). */
+typedef struct {
+    size_t rest;                       /* the letter chosen as the rest; NONE before one is */
+    size_t *kept, n_kept, kept_cap;    /* the kept wires: (kind, j, i, hits, tries), five a wire, by kind, then j, then i */
+    size_t *prev, n_prev, *cur, n_cur, cur_held, stretch_cap; /* the stretch before and this one: (kind, unit) pairs in order,
+                                                               * this one's units, and how many of them are held */
+    size_t *prev_n, *cur_n, kinds_cap; /* by kind: how many of it each stretch holds */
+    size_t *holds, holds_cap;          /* by unit: the letters it holds, four words of binary places and one: known */
+    size_t *stats, stats_cap, saving;  /* the counting room; what the kept wires save */
+} Wires;
+
 typedef struct {
     size_t *last, *places_at, *class_of, unit_cap; /* by level-0 unit: its last saying at her place (one on: 0 none), the places
                                                     * of her count then, and the class it stands in (NONE: it stands in none) */
@@ -190,6 +210,8 @@ typedef struct {
     Lending ahead;                     /* the units it expects next, their shares on a tree of level 0's runs */
     bool passage;                      /* what a passage keeps told the letters by class, in place of the lendings (one place) */
     Kept kept;
+    bool wired;                        /* wires between places in kinds, lent with the kinds (one place) */
+    Wires wires;
 } Holarchy;
 
 void holarchy_init(Holarchy *h, size_t levels);
