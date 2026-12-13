@@ -67,7 +67,7 @@ void holarchy_init(Holarchy *h, size_t levels) {
     for (size_t k = 0; k < h->n; k++) level_init(&h->lv[k]);
     hold_init(&h->hold);
     h->letters = true;
-    runs_init(&h->ahead.runs, 0), kinds_init(&h->kinds), saying_clear(&h->said, 0);
+    kinds_init(&h->kinds), saying_clear(&h->said, 0);
     h->said_class = NONE;
 }
 
@@ -92,7 +92,7 @@ void holarchy_free(Holarchy *h) {
     for (size_t p = 0; p < h->n_places; p++) lendings_free(h->places[p].lending, h->places[p].n_lending);
     for (size_t c = 0; c < h->n_scratch; c++) free(h->scratch[c].spell), free(h->scratch[c].out);
     free(h->places), free(h->scratch), free(h->knower), free(h->told), free(h->wrote), free(h->wrote_in);
-    runs_free(&h->ahead.runs), kinds_free(&h->kinds), free(h->kind_lent), free(h->beside);
+    kinds_free(&h->kinds), free(h->kind_lent), free(h->beside);
     free(h->through), free(h->ended), free(h->said_drawn), free(h->v_ground), free(h->v_held), saying_free(&h->said);
     hold_free(&h->hold);
     memset(h, 0, sizeof *h);
@@ -203,13 +203,12 @@ static void lend_of(const Holarchy *h, Scratch *sc, const Lending *g, size_t i, 
     r[0] = i, r[1] = j, r[1 + 1] = n, sc->n_out += (n << 1) + 1 + 1 + 1;
 }
 
-/* What lane i's place lends: each of its lendings, and at her place what level 1 expects, the last lent junction. A lending that
+/* What lane i's place lends: each of its lendings. A lending that
  * holds no more units than the one below it holds the same units, and is not lent: after a new start every stretch holds the
  * prompt's few units, and lent once a stretch they are the same evidence as many times as the place has stretches. */
 static void lend_down(const Holarchy *h, Scratch *sc, const Lendings *P, size_t i) {
     for (size_t j = 0; j < P->n_lending; j++)
         if (!j || P->lending[j].held > P->lending[j - 1].held) lend_of(h, sc, &P->lending[j], i, j);
-    if (h->expects && !h->many && P == &h->places[h->here]) lend_of(h, sc, &h->ahead, i, SIMPLEX_TOLD - 1);
 }
 
 static void lendings_on(Lendings *P, size_t sym) { /* level 0's run moved on by sym, or (NONE) begun again: each lending's with it */
@@ -217,27 +216,6 @@ static void lendings_on(Lendings *P, size_t sym) { /* level 0's run moved on by 
         Lending *g = &P->lending[j];
         g->at = sym == NONE ? 0 : g->at != NONE ? runs_find(&g->runs, g->at, sym) : NONE;
     }
-}
-
-/* ---- ahead: what level 1 expects, lent down ----------------------------------------------------------------------------------- */
-
-static void ahead_on(Holarchy *h, size_t place, size_t sym) { /* level 0's run at her place moved on by sym, or (NONE) begun again */
-    Lending *g = &h->ahead;
-    if (!h->expects || h->many || place != h->here) return;
-    g->at = sym == NONE ? 0 : g->at != NONE ? runs_find(&g->runs, g->at, sym) : NONE;
-}
-
-/* Level 1 has moved on at her place: the units its contexts above the ground expect next, laid on a tree of level 0's runs, each
- * with its share of the wave. Level 0's run there has just begun again. */
-static void looked(Holarchy *h) {
-    Simplex *m = &h->lv[1].m;
-    const size_t *port, *share;
-    lending_clear(&h->ahead);
-    if (m->laid.card) return;
-    size_t n = simplex_expected(m, &port, &share);
-    for (size_t i = 0; i < n; i++) /* a share under one part in 2^8 of the wave is not lent: a common context expects thousands
-                                    * of units, nearly all with shares the letters' own contexts hold already */
-        if (share[i] >> ((SPAN_PLACES >> 1) - (SPAN_PLACES >> 1 >> 1 >> 1))) laid(h, &h->scratch[0], &h->ahead, m->port_sym[port[i]], share[i], true);
 }
 
 /* ---- knowers ------------------------------------------------------------------------------------------------------------ */
@@ -399,8 +377,8 @@ static void knowers_tell(Holarchy *h, bool saying, bool placed) { /* placed: onl
     if (!h->n_knowers || !m->n_ports) return;
     size_t n_sym = m->port_of_len;
     h->told = room_for(h->told, &h->told_cap, n_sym + 1, sizeof *h->told);
-    for (size_t i = 0; i < h->n_knowers; i++) { /* first what stands beside the contexts: a share of its own, lent below what
-                                                 * level 1 lends what it expects by, a junction a kind of state (on the cores) */
+    for (size_t i = 0; i < h->n_knowers; i++) { /* first what stands beside the contexts: a share of its own, a junction a kind of
+                                                 * state (on the cores) */
         size_t state = 0, np = 0;
         if (m->laid.card || (placed && !h->knower[i].enter) || !h->knower[i].beside || !h->knower[i].says(h->knower[i].self, h->told, n_sym, &state)) continue;
         h->beside = room_for(h->beside, &h->beside_cap, (m->n_ports << 1) + 1, sizeof *h->beside);
@@ -610,7 +588,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         size_t had = L->n_units;
         L->cut[nc] = place[i], unit[nc++] = unit_of(L, r->at), r->at = 0, L->cuts++;
         h->asked_names += asked && L->n_units > had;
-        if (!k) lendings_on(&h->places[place[i]], NONE), ahead_on(h, place[i], NONE);
+        if (!k) lendings_on(&h->places[place[i]], NONE);
     }
     if (nc && k + 1 < h->n) level_moment(h, k + 1, nc, L->cut, unit);
     crew_run(crew, n, runs_part, &mo); /* the runs found on every core, the new ones made in the places' order */
@@ -621,8 +599,6 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     }
     if (!k) crew_run(crew, n, on_part, &mo);
     if (k == 1 && h->kinded && n == 1 && place[0] == h->here && !h->many) kinded_on(h, sym[0], !asked);
-    if (k == 1 && h->expects && n == 1 && place[0] == h->here && !h->many) looked(h); /* what level 1 expects next is lent down */
-    for (size_t i = 0; !k && i < n; i++) ahead_on(h, place[i], sym[i]);
     for (size_t i = 0; hers && i < h->n_knowers; i++)
         (!asked ? h->knower[i].hear : h->knower[i].heed ? h->knower[i].heed : h->knower[i].follow)(h->knower[i].self, sym[0]);
     if (!k && !hers) knowers_hear_places(h, n, place, sym);
@@ -705,7 +681,7 @@ void holarchy_reset(Holarchy *h) {
     for (size_t j = 0; j < h->n_lending; j++) lending_clear(&h->lending[j]);
     h->n_wrote = 0;
     h->say_began = false, hold_class(h, NONE);
-    lending_clear(&h->ahead), simplex_reset_wave(&h->kinds.path);
+    simplex_reset_wave(&h->kinds.path);
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].rest(h->knower[i].self);
 }
 
@@ -750,7 +726,7 @@ size_t holarchy_say(Holarchy *h) {
         size_t unit = NONE;
         if (r->at && most < r->held - (r->held >> 1)) {
             unit = unit_of(L, r->at), r->at = 0;
-            if (!k) lendings_on(&h->places[here], NONE), ahead_on(h, here, NONE);
+            if (!k) lendings_on(&h->places[here], NONE);
             if (!k && h->n > 1) lend_said(h, &h->places[here], unit);
             if (!k && h->said_class != NONE) { /* the unit she said is drawn from the class's bag, and at a stretch's end the
                                                 * next class is dealt */
@@ -766,13 +742,12 @@ size_t holarchy_say(Holarchy *h) {
         }
         size_t next = runs_find(&L->runs, r->at, sym);
         r->at = next != NONE ? next : runs_child(&L->runs, r->at, sym, NONE), r->held = most;
-        if (!k) lendings_on(&h->places[here], sym), ahead_on(h, here, sym);
+        if (!k) lendings_on(&h->places[here], sym);
         if (unit == NONE || k + 1 == h->n) break;
         Simplex *up = &h->lv[k + 1].m; /* the level above follows the unit, its certainty read before it does */
         most = up->n_ports ? simplex_most(up) : 0, sym = unit;
         (up->learns ? simplex_learn : simplex_follow)(up, unit);
         if (!k && h->kinded) kinded_on(h, unit, false);
-        if (!k && h->expects) looked(h), ahead_on(h, here, said); /* the new unit's first symbol is said already */
     }
     moment_ended(h, was);
     return said;

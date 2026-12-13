@@ -5,8 +5,8 @@ Levels of the medium (reference/simplex.py), each hearing the units of the level
 certainty halves: the most the wave gives one port before a symbol is below half of what it gave before the last. Writing: the top
 level deals a unit, and each level below spells it, following its parts without learning.
 
-Ahead: level 1 lends down what it expects as well as what it last heard: the units its contexts above the ground give a share
-of the wave, each with that share, a junction of the letters whose tube learns its worth as she hears.
+The passage at the letters: beside what level 1 lends, the deepest active context whose last deal was at this place says the
+letter that came then, a share by its rate (Medium.near), at every level-0 moment.
 
 Kinds: level 1's units are heard by the kinds (reference/kinds.py), chosen again each time the units heard at her place double;
 what the kinds' path and the rings expect next is lent to level 1's wave as a second path, a junction whose tube learns its
@@ -194,8 +194,6 @@ class Holarchy:
         self.wrote = []                             # while she says: the units since the prompt began, heard and then her own
         self.wrote_from, self.wrote_in = 0, []      # where her own begin; for each, the lendings that took it (a binary place each)
         self.kinded, self.kinds = False, Kinds()    # level 1's units have kinds, lent to its wave as a second path (kinded_on)
-        self.expects = False                        # level 1 lends down what its contexts expect next (looked)
-        self.ahead, self.ahead_place = {}, 0        # those units' shares on level 0's runs, and the place they are lent at
         self.asking, self.asked_from, self.asked_names = False, 0, 0   # questions that do not teach (ask)
 
     def enter(self, k):
@@ -259,16 +257,6 @@ class Holarchy:
         if mass:
             m1.lend(TOLD - 1, mass)
 
-    def looked(self):
-        """Level 1 has moved on at her place: the units its contexts above the ground expect next are laid on level 0's runs, each
-        with its share of the wave, those with as much as one part in 2^8 of it. (A common context expects thousands of
-        units, nearly all with shares the letters' own contexts hold already; laying them all took four times the hearing.)"""
-        m1 = self.lv[1].m
-        self.ahead, self.ahead_place = {}, self.here
-        for port, share in sorted(m1.expected().items()):
-            if share >> (PLACES // 2 - PLACES // 8):    # a share under one part in 2^8 of the wave is not lent
-                self.lay(self.ahead, m1.port_sym[port], share)
-
     def lend_said(self, unit):
         """She has said a unit: her lendings are her last units and no count of hers, so each lets its oldest go as it does when
         she hears, and takes her own unit only where it holds none that begins so. (Taking every one, a unit she wrote was
@@ -305,18 +293,10 @@ class Holarchy:
                     mass[L.m.port_sym.index(sym)] = count[kid]
             if mass:
                 L.m.lend(j, mass)
-        if self.expects and self.ahead and self.ahead_place == self.here:   # and what level 1 expects, the last lent junction
-            mass = {}
-            for sym in sorted(L.child[L.at]):
-                kid = L.child[L.at][sym]
-                if self.ahead.get(kid, 0) and sym in L.m.port_sym:
-                    mass[L.m.port_sym.index(sym)] = self.ahead[kid]
-            if mass:
-                L.m.lend(TOLD - 1, mass)
 
     def tell(self, saying=False, placed=False):
         """Each knower's saying told to the bottom's wave at her place. First those whose saying is a share of its own
-        (`beside`): each is lent beside the contexts, by the junctions below the one level 1 lends what it expects by, one for
+        (`beside`): each is lent beside the contexts, from the junctions below the last lent one down, one for
         each such knower and kind of state. Then the tilts, in the order the knowers were given: knower i in a state of kind c
         is the told junction that i and c name. A telling holds the flow as it stood when told, so the shares are lent first:
         a tilt told before a share was lent would hold the wave without it. As she says (`saying`), a knower whose state is
@@ -417,8 +397,6 @@ class Holarchy:
         self.enter(here)
         if self.kinded and k == 1 and len(heard) == 1 and heard[0][0] == here:
             self.kinded_on(heard[0][1], not asked)
-        if self.expects and k == 1 and len(heard) == 1 and heard[0][0] == here:
-            self.looked()                           # level 1 has moved on at her place: what it expects next is lent down
         if hers:
             for kn in self.knowers:
                 (kn.hear if not asked else getattr(kn, "heed", kn.follow))(heard[0][1])
@@ -471,7 +449,6 @@ class Holarchy:
         for g in self.lending:
             g[1], g[2] = {}, 0
         self.wrote = []
-        self.ahead = {}
         self.say_began = False
         self.hold_class(None)
         self.kinds.path.reset_wave()
@@ -525,8 +502,6 @@ class Holarchy:
             up.follow(unit)
             if self.kinded and k == 0:
                 self.kinded_on(unit, False)
-            if self.expects and k == 0:
-                self.looked()
         return said
 
     # ---- the class held, told to the letters as she says ---------------------------------------------------------------------
@@ -687,28 +662,6 @@ def voices():
                 break
             wrote += w
         print(f"voices prompt='{prompt}' held={h.held} wrote='{''.join(chr(c) for c in wrote[:200])}'")
-    # The same two voices heard with level 1 lending down what it expects, and what she says from the bottom's wave.
-    h = Holarchy(2)
-    h.expects = True
-    code = heard = 0
-    for ch in text:
-        steps = h.lv[0].m.steps
-        h.hear(ord(ch))
-        if steps and h.lv[0].m.heard_flow:
-            code, heard = code + WAVE.bit_length() - h.lv[0].m.heard_flow.bit_length(), heard + 1
-    tube = h.lv[0].m.lent_tubes[TOLD - 1] if len(h.lv[0].m.lent_tubes) >= TOLD else {}
-    print(f"ahead heard={len(text)} places a letter={code * 1000 // heard} in 1000 tube={','.join('%d:%d-%d' % (c, a >> 16, b >> 16) for c, (a, b) in sorted(tube.items()) if a + b)}")
-    for prompt in ("i fed my cat. ", "she fed her cat. "):
-        h.reset()
-        for ch in prompt:
-            h.hear(ord(ch))
-        wrote = []
-        while len(wrote) < 200:
-            y = h.say()
-            if y is None:
-                break
-            wrote.append(y)
-        print(f"ahead prompt='{prompt}' said='{''.join(chr(c) for c in wrote)}'")
 
 
 def voiced():
@@ -744,7 +697,7 @@ def kinded():
     spent = []
     for on in (False, True):
         h = Holarchy(2)
-        h.kinded = h.expects = on
+        h.kinded = on
         code = known = 0
         for ch in text:
             steps = h.lv[1].m.steps

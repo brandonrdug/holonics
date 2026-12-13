@@ -431,7 +431,7 @@ void simplex_free(Simplex *s) {
     for (size_t j = 0; j < s->n_lent; j++)
         free(s->lent[j].port), free(s->lent[j].mass), free(s->lent[j].before), free(s->lent[j].flowed), free(s->lent[j].then);
     free(s->lent), free(s->stretch), free(s->waves), free(s->lent_tubes), free(s->stretch_tubes), free(s->stretch_spans), free(s->changes);
-    free(s->told), free(s->expected);
+    free(s->told);
     memset(s, 0, sizeof *s);
 }
 
@@ -2807,45 +2807,6 @@ size_t simplex_most(Simplex *s) {
         if (p != NONE && (best == NONE || s->flow[p] > s->flow[best] || (s->flow[p] == s->flow[best] && p < best))) best = p;
     }
     return best != NONE ? s->flow[best] : 0;
-}
-
-/* (port, share) pairs put in the ports' order: a heap, the pair of the greatest port sifted to the end each time. */
-size_t simplex_expected(Simplex *s, const size_t **port, const size_t **share) {
-    if (s->laid.card) refuse("what the contexts expect, asked while the medium is laid on the card");
-    size_t wave = s->wave, n = 0, room = 0;
-    make_chain(s);
-    for (size_t i = 0; i < s->chain_len; i++) room += vf(s, s->chain[i], V_EDGE_LEN);
-    for (size_t j = 0; j < s->n_lent; j++) room += s->lent[j].len;
-    s->expected = room_for(s->expected, &s->expected_cap, (room << 1 << 1) + room + 1, sizeof *s->expected);
-    size_t *pair = s->expected + (room << 1); /* each share's (port, share) as the wave meets it; then a port once, in order */
-    for (size_t i = 0; i < s->chain_len; i++) {
-        size_t v = s->chain[i];
-        Deal d;
-        if (!i) { /* what is lent or told is expected too */
-            lents_meet(s, &wave, NONE, NULL);
-            for (size_t j = 0; j < s->n_lent; j++)
-                for (size_t q = 0; q < s->lent[j].len && s->lent[j].held; q++) {
-                    size_t part = lent_part(&s->lent[j], q);
-                    if (part) pair[n << 1] = s->lent[j].port[q], pair[(n << 1) + 1] = part, n++;
-                }
-        }
-        if (v == s->ground) break;
-        if (!vf(s, v, V_N) || !wave || !deal_of(s, v, wave, &d)) continue;
-        size_t run = 0, done = 0;
-        for (size_t e = vf(s, v, V_EDGES), end = e + vf(s, v, V_EDGE_LEN); e < end; e++) {
-            size_t c = e_count(s, e);
-            if (!c) continue;
-            size_t upto = dealt(&d, run = sum(run, owed(&d, c), "a junction's run"));
-            if (upto > done) pair[n << 1] = e_port(s, e), pair[(n << 1) + 1] = upto - done, n++;
-            done = upto;
-        }
-        wave -= done;
-    }
-    size_t *p = s->expected, *f = p + room, *pp = pair + (room << 1), m = 0;
-    for (size_t i = 0; i < n; i++) pp[i] = pair[(i << 1) + 1], pair[i] = pair[i << 1]; /* the ports, then their parts */
-    m = by_port(s, pair, pp, n, p, f);
-    *port = p, *share = f;
-    return m;
 }
 
 static void told(Simplex *s, size_t k, const size_t *tilt, size_t n_sym, bool whole);

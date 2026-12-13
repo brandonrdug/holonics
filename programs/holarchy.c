@@ -14,8 +14,7 @@ static bool hers;  /* `hers`: the counters' and the steps' states are hers to fi
 static bool voiced; /* `voiced`: the class held tells the letters as she says from the bottom's wave (holarchy_voice) */
 static bool unschooled; /* `unschooled`: the panel without the counters and the steps as knowers */
 static bool sight;  /* `sight`: the rings and their forbidding saying are knowers of the letters too (rings_knower, rings_gate) */
-static bool kinded, ahead; /* `kinded`: level 1's units in kinds, lent to its wave; `ahead`: level 1 lends down what it expects (one
-                            * place, on the cores) */
+static bool kinded; /* `kinded`: level 1's units in kinds, lent to its wave (one place, on the cores) */
 static size_t asks, shown_n;                  /* `asks=N`: each name heard before a raster asked for N times after the panel */
 static const char *asked_out, *shown_path;    /* `asked=OUT.pgm`; `shown=FILE:M`: M lines of FILE kept back, shown for a name */
 static size_t tail;       /* `tail=N`: of a world heard as many places, the last N octets (from a line's start) are heard at one
@@ -42,7 +41,6 @@ static const char *part_name(const Holarchy *h, size_t j, char *buf) {
     size_t n = h->n_knowers ? h->n_knowers : 1;
     const Lendings *P = h->n_places > h->here ? &h->places[h->here] : NULL;
     if (P && j < P->n_lending) return snprintf(buf, 16, "lend%zu", P->lending[j].span), buf;
-    if (j == SIMPLEX_TOLD - 1) return "ahead";
     if (j >= (SIMPLEX_TOLD >> 1 >> 1) + (SIMPLEX_TOLD >> 1 >> 1 >> 1) && j < (SIMPLEX_TOLD >> 1 >> 1) + (SIMPLEX_TOLD >> 1 >> 1 >> 1) + NEAR_JUNCTIONS)
         return snprintf(buf, 16, "near%zu", j - (SIMPLEX_TOLD >> 1 >> 1) - (SIMPLEX_TOLD >> 1 >> 1 >> 1)), buf;
     if (j < SIMPLEX_TOLD - 1 && h->n_knowers) return snprintf(buf, 16, "%s", knower_name[(SIMPLEX_TOLD - 1 - 1 - j) % n]), buf;
@@ -208,34 +206,6 @@ static void run_voices(void) {
         printf("voices prompt='%s' held=%zu wrote='%s'\n", prompt[k], h.held, out);
     }
     holarchy_free(&h);
-    /* The same two voices heard with level 1 lending down what it expects, and what she says from the bottom's wave. */
-    holarchy_init(&h, 2), holarchy_surfaces(&h, crew, card), h.expects = true;
-    size_t code = 0, heard = 0;
-    for (size_t i = 0; i < len; i++) {
-        size_t steps = h.lv[0].m.steps;
-        holarchy_hear(&h, (unsigned char)text[i]);
-        if (steps && h.lv[0].m.heard_flow) code += SPAN_PLACES / 2 + 1 - hold_places(h.lv[0].m.heard_flow), heard++;
-    }
-    printf("ahead heard=%zu places a letter=%zu in 1000 tube=", len, code * 1000 / heard);
-    for (size_t c = 0, any = 0; c <= SPAN_PLACES && h.lv[0].m.n_lent_tubes >= SIMPLEX_TOLD; c++) {
-        const Tube *tb = &h.lv[0].m.lent_tubes[SIMPLEX_TOLD - 1][c];
-        if (tb->carried + tb->missed) printf("%s%zu:%zu-%zu", any++ ? "," : "", c, tb->carried >> 16, tb->missed >> 16);
-    }
-    printf("\n");
-    for (size_t k = 0; k < 2; k++) {
-        char out[201];
-        size_t w = 0;
-        holarchy_reset(&h);
-        for (const char *c = prompt[k]; *c; c++) holarchy_hear(&h, (unsigned char)*c);
-        for (; w < 200; w++) {
-            size_t sym = holarchy_say(&h);
-            if (sym == NONE) break;
-            out[w] = (char)sym;
-        }
-        out[w] = 0;
-        printf("ahead prompt='%s' said='%s'\n", prompt[k], out);
-    }
-    holarchy_free(&h);
     free(text);
 }
 
@@ -321,7 +291,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     size_t got = buf ? fread(buf, 1, n, f) : 0;
     fclose(f);
     Holarchy h;
-    holarchy_init(&h, levels), holarchy_surfaces(&h, crew, card), h.kinded = kinded && levels > 1, h.expects = ahead && levels > 1;
+    holarchy_init(&h, levels), holarchy_surfaces(&h, crew, card), h.kinded = kinded && levels > 1;
     Counters cs;
     Steps st;
     counters_init(&cs, 256), steps_init(&st, 256);
@@ -523,10 +493,9 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
 /* A long free write for the reads (tools/reads.py): she hears the first n bytes, then the prompt "I was " (in capitals if the world
  * has no lowercase), and writes `count` symbols from the top level of `levels`, raw, on standard output; with `hold` nought, writing
  * holds no class; with `noletters`, level 1's writing is not weighed by what the letters expect of each unit's first letter; with
- * `say`, she writes one symbol a moment from the bottom's wave (holarchy_say), from where the prompt stopped; with `ahead`,
- * level 1 lends down what it expects as she hears and as she says (one place, on the cores). Heard as one place, the bits a
- * letter of each tenth of the world are printed. */
-static void run_free(const char *path, size_t n, size_t levels, size_t count, bool hold, bool learn, bool letters, bool say, bool expects) {
+ * `say`, she writes one symbol a moment from the bottom's wave (holarchy_say), from where the prompt stopped. Heard as one place,
+ * the bits a letter of each tenth of the world are printed. */
+static void run_free(const char *path, size_t n, size_t levels, size_t count, bool hold, bool learn, bool letters, bool say) {
     FILE *f = fopen(path, "rb");
     if (!f) fprintf(stderr, "holarchy: cannot open %s\n", path), exit(1);
     unsigned char *buf = malloc(n);
@@ -535,7 +504,7 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count, bo
     bool lower = false;
     for (size_t i = 0; i < got && !lower; i++) lower = buf[i] >= 'a' && buf[i] <= 'z';
     Holarchy h;
-    holarchy_init(&h, levels), holarchy_surfaces(&h, crew, card), h.expects = expects;
+    holarchy_init(&h, levels), holarchy_surfaces(&h, crew, card);
     if (voiced) h.voiced = true, holarchy_know(&h, holarchy_voice(&h));
     size_t t0 = now_ms();
     if (places > 1) { /* place k hears the k-th of `places` stretches of the world, all at once, a moment a symbol */
@@ -560,12 +529,6 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count, bo
             holarchy_hear(&h, buf[i]);
             if (s0) code += h.lv[0].m.heard_flow ? wl - hold_lg(h.lv[0].m.heard_flow) : wl + ((size_t)8 << 16), heard++;
             if ((i + 1) % tenth == 0 && heard) fprintf(stderr, "heard %zu: millibits a letter=%zu\n", i + 1, ((code / heard) * 1000u) >> 16), code = heard = 0;
-        }
-        if (expects && h.lv[0].m.n_lent_tubes >= SIMPLEX_TOLD) { /* what the tube of what level 1 expects has learned to hold */
-            size_t carried = 0, missed = 0;
-            for (size_t c = 0; c <= SPAN_PLACES; c++)
-                carried += h.lv[0].m.lent_tubes[SIMPLEX_TOLD - 1][c].carried >> 16, missed += h.lv[0].m.lent_tubes[SIMPLEX_TOLD - 1][c].missed >> 16;
-            fprintf(stderr, "ahead tube: carried %zu, missed %zu\n", carried, missed);
         }
     }
     size_t classes = h.hold.n_cls, t1 = now_ms();
@@ -649,7 +612,7 @@ static void run_kinded(void) {
     Holarchy h;
     for (size_t on = 0; on < 2; on++) {
         if (on) holarchy_free(&h);
-        holarchy_init(&h, 2), holarchy_surfaces(&h, crew, card), h.kinded = h.expects = on;
+        holarchy_init(&h, 2), holarchy_surfaces(&h, crew, card), h.kinded = on;
         size_t code = 0, known = 0;
         for (size_t i = 0; i < len; i++) {
             size_t steps = h.lv[1].m.steps;
@@ -745,7 +708,6 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "sight")) sight = true;
         else if (!strcmp(argv[i], "unschooled")) unschooled = true;
         else if (!strcmp(argv[i], "kinded")) kinded = true;
-        else if (!strcmp(argv[i], "ahead")) ahead = true;
         else if (!strncmp(argv[i], "asks=", 5)) asks = strtoull(argv[i] + 5, NULL, 10);
         else if (!strncmp(argv[i], "asked=", 6)) asked_out = argv[i] + 6;
         else if (!strncmp(argv[i], "shown=", 6) && strrchr(argv[i], ':')) shown_path = argv[i] + 6, shown_n = strtoull(strrchr(argv[i], ':') + 1, NULL, 10), *strrchr(argv[i], ':') = 0;
@@ -763,7 +725,7 @@ int main(int argc, char **argv) {
     if (argc >= 6 && !strcmp(argv[1], "free")) {
         run_free(argv[2], strtoull(argv[3], NULL, 10), strtoull(argv[4], NULL, 10), strtoull(argv[5], NULL, 10),
                  argc < 7 || !strstr(argv[6], "nohold"), argc >= 7 && strstr(argv[6], "learn"),
-                 argc < 7 || !strstr(argv[6], "noletters"), argc >= 7 && strstr(argv[6], "say"), argc >= 7 && strstr(argv[6], "ahead"));
+                 argc < 7 || !strstr(argv[6], "noletters"), argc >= 7 && strstr(argv[6], "say"));
         crew_close(crew), card_close(card);
         return 0;
     }

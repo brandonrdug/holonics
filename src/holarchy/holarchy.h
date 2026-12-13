@@ -21,15 +21,10 @@
  * (simplex_near): the deepest active context whose last deal was at this place says the letter that came then, as a share by its
  * rate. On the cores and the card alike.
  *
- * Ahead. Level 1 lends down what it expects as well as what it last heard (`expects`): when it has moved on at her place, the
- * units its contexts above the ground give a share of the wave are laid on a tree of level 0's runs, each with that share,
- * and while level 0 hears a run those that begin with it are lent as the symbols that would come next, the last lent
- * junction, whose tube learns its worth as she hears. So what a level above knows of the next unit is in the letters' wave
- * when she hears and when she says. At her place, on the cores.
- *
  * Kinds. Level 1's units are heard by the kinds (src/kind), chosen again each time the units heard at her place double (`kinded`);
  * what the kinds' path and the rings expect next is lent to level 1's wave as a second path, a junction whose tube learns its
- * worth, when she hears and when she says. At her place, on the cores.
+ * worth, when she hears and when she says. At her place, on the cores. (What level 1 expected, lent down to the letters, saved
+ * them 0.2% and cost the `again` rows: it left on December 13.)
  *
  * Knowers. A part of her beside the contexts that keeps a state the bottom's symbols act on (src/ring: what is open, where a
  * sum stands) hears every symbol her place hears and tells the bottom's wave what its state expects (simplex_tell), a junction
@@ -155,10 +150,9 @@ typedef struct {
     size_t said_class, said_units, *said_drawn, said_drawn_cap;
     Saying said;
     size_t *v_ground, *v_held, v_cap;  /* a saying's room: by symbol */
-    bool expects, many;                /* level 1 lends down what it expects; the moment is of many places (nothing is then) */
+    bool many;                         /* the moment is of many places */
     bool asking;                       /* what she hears is heeded: a question, from which nothing is learned (holarchy_ask) */
     size_t asked_from, asked_names;    /* where in what the hold heard the questions began; the units the questions named */
-    Lending ahead;                     /* the units it expects next, their shares on a tree of level 0's runs */
 } Holarchy;
 
 void holarchy_init(Holarchy *h, size_t levels);
