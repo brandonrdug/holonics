@@ -129,24 +129,33 @@ typedef struct {
  * it unmoved. (Spent until she heard
  * again, a standing unit she drew brought rare words back no more often than the lendings.) When she hears again the passage
  * holds what she heard. */
-/* A role as a wire between places (`wired`, one place). Her units at her place, each in its kind, fall into stretches between
- * rests: a unit holding the rest's letter ends one. A unit's place in a stretch is counted in its kind, the i-th of its kind, and a
- * wire says the j-th unit of a kind in a stretch is the i-th of that kind in the stretch before. Where the kinds are chosen again,
- * every letter her units have held is tried as the rest and the wires counted over the units heard: how often a wire's two
- * places both stood, how often they held one unit, and what its hits save (the places of naming the unit among its kind's) over
- * the places of saying hit or miss. A wire is kept where it saves more than its name, the places of the kinds three times and of
- * the units heard; the rest is the letter whose kept wires save most. A stretch longer than the places of the units heard is
- * passed over, and no unit past them counted; a prompt begins with no stretch before. As level 1 moves on, a kept wire whose
- * second place is the next of its kind takes its share of the kind's flow for the unit at its first place, and the kind's ring
- * the rest (the steps' law over units, the code a copy in place of a sum). */
+/* A role as a wire between places (`wired`, one place). Her units at her place fall into stretches between rests: a unit holding
+ * the rest's letter ends one. A unit's place in a stretch is counted in its kind, the i-th of its kind, and plainly, the i-th unit
+ * of the stretch; a wire says the j-th of a kind (or the j-th unit) in a stretch is the i-th of that kind (or the i-th unit) in
+ * the stretch before. Where the kinds are chosen again, every letter her units have held is tried as a rest and the wires counted
+ * over the units heard: how often a wire's two places both stood, how often they held one unit, and what its hits save (the
+ * places of naming the unit among its kind's, or among all the units heard) over the places of saying hit or miss. A wire is kept
+ * where it saves more than its name, the places of the kinds three times and of the units heard, and a rest where its kept wires
+ * save more than the places of naming it among the letters tried. A stretch longer than the places of the units heard is passed
+ * over, and no unit past them counted; a prompt begins with no stretch before. As level 1 moves on, the kept wires whose second
+ * place is the next of their kind take their shares of the kind's flow for the units at their first places, the kind's ring the
+ * rest; then the plain ones whose second place is the next of the stretch, theirs of the whole (the steps' law over units, the
+ * code a copy in place of a sum). */
 typedef struct {
-    size_t rest;                       /* the letter chosen as the rest; NONE before one is */
-    size_t *kept, n_kept, kept_cap;    /* the kept wires: (kind, j, i, hits, tries), five a wire, by kind, then j, then i */
+    size_t rest;                       /* its letter */
+    size_t *kept, n_kept, kept_cap;    /* its kept wires: (kind, j, i, hits, tries), five a wire, by kind, then j, then i; the
+                                        * plain places are the kind past the last */
     size_t *prev, n_prev, *cur, n_cur, cur_held, stretch_cap; /* the stretch before and this one: (kind, unit) pairs in order,
                                                                * this one's units, and how many of them are held */
-    size_t *prev_n, *cur_n, kinds_cap; /* by kind: how many of it each stretch holds */
+    size_t *prev_n, *cur_n, kinds_cap; /* by kind, and the plain places last: how many each stretch holds */
+} WireRest;
+
+typedef struct {
+    WireRest *rests, work;             /* the kept rests, by letter; the counting room */
+    size_t n_rests, rests_cap;
     size_t *holds, holds_cap;          /* by unit: the letters it holds, four words of binary places and one: known */
-    size_t *stats, stats_cap, saving;  /* the counting room; what the kept wires save */
+    size_t *stats, stats_cap, saving;  /* the counting room; what the kept rests' wires save */
+    size_t *met, met_cap;              /* the wires met at a moment: (kind, unit, hits, tries) */
 } Wires;
 
 typedef struct {
