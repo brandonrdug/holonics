@@ -655,7 +655,8 @@ class Holarchy:
         is the told junction that i and c name. A telling holds the flow as it stood when told, so the shares are lent first:
         a tilt told before a share was lent would hold the wave without it. As she says (`saying`), a knower whose state is
         hers to fix (`hers`) is told whole: its junction holds what its tilt moves, where as she hears its tube's hold
-        stands. `placed`: only the knowers with a place each (enter), at the medium's place."""
+        stands; a share that is hers now (`holds`: the rings' figure held for the turn she says) holds the whole wave that
+        reaches it. `placed`: only the knowers with a place each (enter), at the medium's place."""
         m = self.lv[0].m
         if not m.port_sym:
             return
@@ -665,7 +666,10 @@ class Holarchy:
                 continue
             mass = {p: said[0](sym) for p, sym in enumerate(m.port_sym)}
             if any(mass.values()):
-                m.lend(TOLD - 2 - i - len(self.knowers) * said[1], mass, True)
+                j = TOLD - 2 - i - len(self.knowers) * said[1]
+                m.lend(j, mass, True)
+                if saying and getattr(kn, "hers", False) and (not hasattr(kn, "holds") or kn.holds()):
+                    m.lent[j].least = 0                # hers now: the share holds the whole wave that reaches it
         for i, kn in enumerate(self.knowers):
             said = None if getattr(kn, "beside", False) or (placed and not hasattr(kn, "enter")) else kn.says()
             if said is not None:

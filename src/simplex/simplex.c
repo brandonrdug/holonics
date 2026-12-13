@@ -1011,6 +1011,8 @@ void simplex_lend_share(Simplex *s, size_t j, const size_t *port, const size_t *
     s->lent[j].claims = true;
 }
 
+void simplex_hold_whole(Simplex *s, size_t j) { s->lent[j].whole = true, s->lent[j].least = 0; }
+
 static size_t lent_find(const Lent *l, size_t p) { /* the first of its ports not below p */
     size_t lo = 0, hi = l->len;
     while (lo < hi) {

@@ -375,6 +375,9 @@ void simplex_lend(Simplex *s, size_t j, const size_t *port, const size_t *mass, 
  * holds their sum and no more. (As counts, a share that claims a hundredth of the wave is held nearly whole until its tube has
  * learned otherwise.) On the cores. */
 void simplex_lend_share(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n);
+/* Lent junction j, just lent, holds the whole wave that reaches it and not what its tube has learned: for a share that is hers to
+ * fix as she says (the figure she holds for a turn), where its tube's hold is how far it could be trusted as a guess. */
+void simplex_hold_whole(Simplex *s, size_t j);
 
 /* The one door for what the nearest past cannot hold. A knower is a part of her beside the contexts: it hears a medium's
  * symbols, keeps a state they act on (what is open, where a sum stands, the phase of a turn, the class of a passage) and says
@@ -415,6 +418,9 @@ typedef struct {
      * what it has learned is one, and each place has its own state. None: it has one place, hers, and where many places are
      * heard at once it neither hears nor says there. */
     void (*enter)(void *self, size_t k);
+    /* For a knower beside the contexts that is hers: whether its state is hers now (the rings: a figure held for the turn she is
+     * saying). As she says, its share then holds the whole wave that reaches it (simplex_hold_whole). None: whenever she says. */
+    bool (*holds)(void *self);
 } Knower;
 void simplex_tell(Simplex *s, size_t k, const size_t *tilt, size_t n_sym);
 /* The same, told whole: the junction holds what its tilt moves over all, B / (the least tilt + B) of the wave that reaches it,

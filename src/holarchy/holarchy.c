@@ -679,7 +679,7 @@ static bool voice_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     return saying_says(&h->said, h, h->lv[0].places[h->here].at, tilt, n_sym);
 }
 
-Knower holarchy_voice(Holarchy *h) { return (Knower){h, voice_hears, voice_hears, voice_rests, voice_says, false, true, NULL, NULL}; }
+Knower holarchy_voice(Holarchy *h) { return (Knower){h, voice_hears, voice_hears, voice_rests, voice_says, false, true, NULL, NULL, NULL}; }
 
 static void knowers_tell(Holarchy *h, bool saying, bool placed) { /* placed: only those with a place each, at the medium's place */
     Simplex *m = &h->lv[0].m;
@@ -696,7 +696,10 @@ static void knowers_tell(Holarchy *h, bool saying, bool placed) { /* placed: onl
             size_t sym = m->port_sym[p];
             if (sym < n_sym && h->told[sym]) port[np] = p, mass[np++] = h->told[sym];
         }
-        if (np) simplex_lend_share(m, SIMPLEX_TOLD - 1 - 1 - i - h->n_knowers * state, port, mass, np);
+        if (!np) continue;
+        simplex_lend_share(m, SIMPLEX_TOLD - 1 - 1 - i - h->n_knowers * state, port, mass, np);
+        if (saying && h->knower[i].hers && (!h->knower[i].holds || h->knower[i].holds(h->knower[i].self))) /* hers now: whole */
+            simplex_hold_whole(m, SIMPLEX_TOLD - 1 - 1 - i - h->n_knowers * state);
     }
     for (size_t i = 0; i < h->n_knowers; i++) { /* then the tilts, each told the flow with those shares in it: a telling holds
                                                  * the flow as it stood, and one told before a share was lent would hold the
