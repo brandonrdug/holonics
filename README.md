@@ -252,13 +252,15 @@ This section is the one place the state is kept; it is rewritten in place.
   what across them is told to their waves through the one door: a kind with the voice held, a pitch with its kind and with
   the voice, a level with its kind, each tube learning its own trust (from a third to a half of the wave). Before, a
   private dealer of pairs: her loudness then knew the frame 100 ms on by 262 millibits and the frame a second on by 12, where
-  the world's knows them by 534 and 112; through the levels, 717 and 109. (As one stream of the three in turn it was 40
-  and 2: a level's last level stood three symbols back and its contexts lost it.) Beside the world
+  the world's knows them by 534 and 112; through the levels, 717 and 109. Beside the world
   ([`tools/loudness.py`](tools/loudness.py)): loudness within 3 dB at the quiet tenth, the middle and the loud tenth, 33% of
   frames silent (25%), 77% of live frames pitched (70%), a frame's shape knowing the next's by 504 millibits (570). These
   reads are needed and are not enough: four times they passed what the ear did not, and a read of bare tones I leaned on
   finds them in the world's own speech from 1 to 31 frames in 100 by the speaker. No word is claimed; this form has not
-  been heard. Twin: a mixed-excitation linear-predictive vocoder with a speaker state and a context model over its codes.
+  been heard. On the 3,000 spoken digits after the thirty minutes, a table per name of her 32 ms kinds by place names 171
+  of 300 held back (MFCC with time warping, 97 of 100). Cut where the line's certainty halves, every 2 to 3 ms, the
+  stretches' bores name at most 144, the units her levels cut over them (12 and 80 ms) 155 and 171, and less each voice's
+  mean, fewer. Twin: a mixed-excitation linear-predictive vocoder with a speaker state and a context model over its codes.
 - **Kinds** ([`src/kind`](src/kind/kind.h)). She had no nearness between contexts: after "the alpha sat", "the beta sat"
   (20 times each) and "the alpha jumps" (5) she gives "jumps" none in 1,000 after "the beta ". (Interior modes, each context
   joining the mode whose futures agree with its own, gave it 31 and nothing on real text, so they are not in the medium.) A
