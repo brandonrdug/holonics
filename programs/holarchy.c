@@ -577,6 +577,7 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count, bo
     for (size_t i = 0; i < got && !lower; i++) lower = buf[i] >= 'a' && buf[i] <= 'z';
     Holarchy h;
     holarchy_init(&h, levels), holarchy_surfaces(&h, crew, card), h.expects = expects, h.passage = kept && places == 1;
+    h.stops = stops, h.n_stops = n_stops;
     if (voiced) h.voiced = true, holarchy_know(&h, holarchy_voice(&h));
     size_t t0 = now_ms();
     if (places > 1) { /* place k hears the k-th of `places` stretches of the world, all at once, a moment a symbol */
