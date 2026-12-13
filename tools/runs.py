@@ -88,9 +88,9 @@ def save(e):
     (REG / f"{e['name']}.json").write_text(json.dumps(e, indent=1) + "\n")
 
 
-def unit_active(unit):
-    r = subprocess.run(["systemctl", "--user", "is-active", unit], capture_output=True, text=True)
-    return r.stdout.strip() in ("active", "activating", "deactivating")
+def unit_active(unit):  # an entry from the Colab days has no unit
+    r = unit and subprocess.run(["systemctl", "--user", "is-active", unit], capture_output=True, text=True)
+    return bool(r) and r.stdout.strip() in ("active", "activating", "deactivating")
 
 
 def tail_match(path, pattern, lines=4000):
@@ -112,10 +112,10 @@ def state(e):
     """(state, exit text, last progress line, failure lines)."""
     xf = REG / f"{e['name']}.exit"
     ext = xf.read_text().strip() if xf.exists() else "-"
-    if e.get("adopted") and ext == "-" and not unit_active(e["unit"]):
+    if e.get("adopted") and ext == "-" and not unit_active(e.get("unit")):
         m = tail_match(e["out"], r"^MAIN exit|^RUN_EXIT")
         ext = m or "-"
-    st = "running" if unit_active(e["unit"]) else ("exited" if ext != "-" else "gone")
+    st = "running" if unit_active(e.get("unit")) else ("exited" if ext != "-" else "gone")
     fails = []
     try:
         with open(e["log"], errors="replace") as f:

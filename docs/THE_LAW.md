@@ -138,11 +138,12 @@ shares; at the carry the turn joins the figure that scored it best. The mouth's 
 mixture, and writing, the same remainder picks one figure at the carry and it is held for the turn. A ring kept among whole turns
 is weighed against the figures: it lengthens the turn only where its phase saves more a symbol than they do over the ground; else
 it is kept above the turn, and a figure is given, before a turn, its share of the turns held at that place of the rings above. On
-the digits she keeps a ring of 2 above the squares (the file alternates two kinds of digit, 96 lit pixels a square against 110),
+the digits she keeps a ring of 2 above the squares,
 founds 512 figures over 1,916 squares, and spends 0.194 bits a pixel against the ground's 0.204. The counts lie on the card and a
 whole turn is scored there at its carry: a lane a figure runs the turn through that figure's shares, its weight a mantissa and how
-many quarter spans it has been moved up, so no figure waits on another; a lane a symbol lines the weights up and sums the mixture;
-a lane a symbol adds the turn's counts where it joined.
+many quarter spans it has been moved up; a lane a symbol lines the weights up and sums the mixture;
+a lane a symbol adds the turn's counts where it joined. Heard unsaid, whole turns are scored a batch a launch against the figures
+as they stand, a figure founded ending the batch.
 
 The rings are also a knower of the medium's letters ([`rings_knower`](../src/ring/ring.h)), so sight is in her one wave. The
 weights the figures give a turn's symbols at its carry, kept as the turn is heard, are what the figures know before each

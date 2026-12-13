@@ -9,7 +9,7 @@ Brandon works on it with AI agents (Claude, and earlier Codex) that write most o
 work is public so that anyone who finds it can see what we think, how far it has come and where it has failed. Nothing here is for
 sale.
 
-## State (December 12, 2026)
+## State (December 13, 2026)
 
 This section is the one place the state is kept; it is rewritten in place.
 
@@ -74,17 +74,18 @@ This section is the one place the state is kept; it is rewritten in place.
   Bernoulli templates. A kind is said a band at a time, its Gray code's places coarse first, each band's cells two counts:
   two kinds are one band, and the same 2,000 digits in sixteen greys (`kinds=16`) keep the same rings, found on the coarse
   band, 437 figures holding it and the ground the finer bands, a finer band read beside the neighbours' coarse places, and
-  name 376 of 500 kept back as black and white does (371 with each band's neighbours alone), in 49 MB of counts for every
-  figure where one cell of sixteen kinds held 411 MB a figure. Held by the figures too, the finer bands founded a figure on
-  every digit's noise (341). The figure she holds for a turn she says is hers to fix, and its share holds the whole wave as
+  name 376 of 500 kept back as black and white does, in 49 MB of counts for every figure where one cell of sixteen kinds
+  held 411 MB a figure. The figure she holds for a turn she says is hers to fix, and its share holds the whole wave as
   she draws. Her mouth met each grey's flow by itself, so ink spread over fifteen greys lost to nought (123 inked in 1,000,
   the world 179); it now draws a pixel a band at a time, nought or not and then the Gray bands: 186 and 179 over two
   samples, drawn as asked 128 of 160 and 112 of 150 (121, 113), named 376 and 370 (386, 370: naming moves 16 between
-  samples). Black and white is one band and does not move: 133 inked, 118 drawn, 379 named. A whole turn is scored on the card at its carry, a lane a figure, and the card writes the same squares
+  samples). Black and white is one band and does not move: 133 inked, 118 drawn, 379 named. Figures made one within a name
+  named 430 at 2,000 digits but 414 on the whole rung (453): struck. A whole turn is scored on the card at its carry, a lane a figure, and the card writes the same squares
   as the processor standing in for it (2,000 digits heard and 256 written in 11 seconds; 32 standing in). On all 60,000 digits, in 12 minutes on
   the card: the same rings, 2,139 figures (342 holding one square), 0.159 bits a pixel against 0.196 without figures, and her
-  squares a median of 47 pixels from the nearest heard (the world's own 34). The card waits on one square at a time; many
-  squares heard at once, as text's places are, is not built. Sight is in her one wave: the rings are a knower of the
+  squares a median of 47 pixels from the nearest heard (the world's own 34). Heard in order beside the card, whole turns wait
+  and are scored a batch a launch against the figures as they stand: the whole rung's rings 243 to 76 seconds, named 451 and
+  asked 135 (453, 138). Sight is in her one wave: the rings are a knower of the
   medium's letters ([`rings_knower`](src/ring/ring.h)), the figures' weights kept as a turn is heard, their mixture's
   share lent beside the contexts. On the 2,000 digits' second half her letters alone spend 0.223 bits a pixel, the rings
   alone 0.186, her letters with the rings beside them 0.176; and from the one writer, a symbol a moment as she says prose,
@@ -258,11 +259,10 @@ This section is the one place the state is kept; it is rewritten in place.
   frames silent (25%), 77% of live frames pitched (70%), a frame's shape knowing the next's by 504 millibits (570). These
   reads are needed and are not enough: four times they passed what the ear did not, and a read of bare tones I leaned on
   finds them in the world's own speech from 1 to 31 frames in 100 by the speaker. No word is claimed; this form has not
-  been heard. On the 3,000 spoken digits after the thirty minutes, a table per name of her 32 ms kinds by place names 171
-  of 300 held back (MFCC with time warping, 97 of 100). Cut where the line's certainty halves, every 2 to 3 ms, with no more
-  reflections than a quarter of a stretch, its bores name 146 by table and 150 nearest; with the voice's line run over the
-  samples first, 144 and 158, and of three speakers never heard (500 takes each) 137, 113, 304 against 126, 136, 298. Units
-  her levels cut over them name 155 and 171. Twin: a mixed-excitation linear-predictive vocoder with a speaker state and a context model over its codes.
+  been heard. The 3,000 spoken digits after the thirty minutes were laid offset by half their interval where the speech is
+  signed, so every number on them before December 13 was heard wrapped at nought. On the world fixed, her writer given the
+  world's own kinds, pitch and level for 60 of them says digits a classical listener (MFCC with time warping) names 41 times
+  (the world's own 59, chance 6): the words survive her kinds and her writer, and are lost in the order. Twin: a mixed-excitation linear-predictive vocoder with a speaker state and a context model over its codes.
 - **Kinds** ([`src/kind`](src/kind/kind.h)). She had no nearness between contexts: after "the alpha sat", "the beta sat"
   (20 times each) and "the alpha jumps" (5) she gives "jumps" none in 1,000 after "the beta ". (Interior modes, each context
   joining the mode whose futures agree with its own, gave it 31 and nothing on real text, so they are not in the medium.) A

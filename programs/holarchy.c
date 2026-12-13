@@ -316,7 +316,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         size_t t0 = now_ms();
         rings.unsaid = true; /* nothing is told or said of what the many places hear: the figures learn the same without it */
         for (size_t i = 0; i < bulk && sight; i++) sees.hear(sees.self, buf[i]);
-        rings.unsaid = false;
+        rings.unsaid = false, rings_settle(&rings);
         size_t t1 = now_ms();
         size_t *place = malloc(places * sizeof *place), *sym = malloc(places * sizeof *sym), most = 0;
         for (size_t k = 0; k < places; k++) most = (k + 1) * bulk / places - k * bulk / places > most ? (k + 1) * bulk / places - k * bulk / places : most;

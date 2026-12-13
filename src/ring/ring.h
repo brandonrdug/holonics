@@ -68,19 +68,25 @@ typedef struct {
     size_t place, context, kind; /* a symbol of the turn being heard: where it fell, what the rings held there, and what it was */
 } Met;
 
+typedef struct { size_t upper, began, after, then; } Waiting; /* a whole turn heard and not yet scored: the place of the rings
+                                       * above, the symbol it began after and the one that followed it (NONE: none), and whether a pixel followed */
+
 /* The card's operands for the figures' kernels (ring.c and ring.card.c): addresses on the card, and the turn's numbers. */
 typedef struct {
-    size_t kinds, places, contexts, n_turn, n_figure, chosen;
+    size_t kinds, places, contexts, n_turn, n_figure, batch, group; /* a turn's symbols; the turns scored or counted at once; the
+                                                               * figures summed a lane, the least whose square is past them all */
     size_t bands, digits, band_contexts; /* a kind's bands; the symbols a context holds; the contexts a band reads them in */
     size_t ringed;                       /* by node, a binary place each: the figures hold that band */
-    size_t turn;                    /* the turn heard, a Met a symbol */
+    size_t turn;                    /* the turns heard, a Met a symbol */
     size_t g_place, g_context;      /* the ground's counts by (place, kind) and by (place, context, kind) */
     size_t f_place, f_context;      /* the figures', a figure after another */
-    size_t weight;                  /* each figure's weight before the turn, the unfounded one's last: a mantissa and its moves */
-    size_t share, mantissa, moves;  /* by (figure, symbol): its shares of every kind, and its weight before that symbol */
-    size_t work;                    /* a lane's room: four shares */
-    size_t fin;                     /* each figure's weight after the turn */
-    size_t drive, ground;           /* by symbol: the mixture's drive for every kind, and the ground's share of the symbol heard */
+    size_t weight, fin;             /* by (turn, figure), the unfounded one's last: its weight before the turn and after it, a
+                                     * mantissa and its moves */
+    size_t share, below, whole;     /* by (symbol, figure, turn): its share of the kind heard, of those below it, and of all */
+    size_t mantissa, moves;         /* and its weight before that symbol */
+    size_t drive, ground;           /* by turn and symbol: the mixture's drive below the kind heard, of it and of all; the ground's */
+    size_t part, parts;             /* by (symbol, group, turn): the least moves of a group of figures, and its part of the drives */
+    size_t chosen;                  /* by turn: the figure it joined */
 } RingOps;
 
 extern const CardLane ring_lanes[];
@@ -107,6 +113,13 @@ typedef struct {
     size_t fresh, fresh_moves;   /* what a figure not yet founded is given before a turn */
     Met *turn;                   /* the turn being heard */
     size_t n_turn, turn_cap;
+    /* Heard in order with nothing told or said of it (unsaid), whole turns wait and are scored a batch a launch against the
+     * figures as they stand: as many as have closed since a figure was last founded, and no more than a figure holds on the
+     * whole. A turn that founds one ends the batch, and those after it wait to be scored again. */
+    Met *waiting;
+    Waiting *wait;
+    size_t n_wait, wait_cap, waiting_cap, turns, since_founded;
+    bool wait_closed;            /* the last turn waiting has just closed: what follows it is its */
     bool whole;                  /* the turn being heard began at its first place */
     size_t code, ground_code, scored; /* what the symbols heard under the figures cost, and under the ground alone, in 2^-16
                                   * places, and how many they were, since the figures last began */
@@ -138,6 +151,7 @@ void rings_free(Rings *r);
 /* One symbol of the world: every period tried counts it, the rings turn, a whole turn closed is scored and joins its figure, and
  * when what she has heard doubles the period that saves most is kept. */
 void rings_hear(Rings *r, size_t sym);
+void rings_settle(Rings *r); /* every turn waiting scored and joined: to be called once the world heard unsaid has been heard */
 
 size_t rings_places(const Rings *r); /* a whole turn's places */
 size_t rings_place(const Rings *r);  /* the place she is at in it */
@@ -262,9 +276,8 @@ void counters_follow(Counters *c, size_t sym); /* a symbol she wrote: the levels
 void counters_rest(Counters *c);               /* a new prompt: every pair at its start and nothing open */
 void counters_enter(Counters *c, size_t k);    /* place k's word becomes the one heard, followed and told */
 
-/* The word's row: nought with nothing open, else one more than the innermost letter; and the row were sym said next. */
+/* The word's row: nought with nothing open, else one more than the innermost letter. */
 size_t counters_innermost(const Counters *c);
-size_t counters_innermost_after(const Counters *c, size_t sym);
 
 /* Every kind's tilt under the word, to 2^-16, into tilt (room for the kinds): its share after the innermost letter over its
  * share after any. A closer whose letter is not the innermost has next to no share, and the innermost letter's closer more than
@@ -403,10 +416,6 @@ void steps_enter(Steps *s, size_t k);    /* place k's line becomes the one heard
  * foretold most, and NONE where two have foretold as much. */
 size_t steps_said(Steps *s);
 
-/* Every kind's tilt under the kept tries, to 2^-16, into tilt (room for the kinds): where they say what comes next, that kind
- * one and every other nought; one, for every kind, where they say nothing. */
-void steps_tilts(Steps *s, size_t *tilt);
-
 /* The counters and the steps as knowers of a medium's symbols, each through the one door (src/simplex, simplex_tell). The
  * counters' state is the innermost letter open, a kind of state each, and they say every kind's tilt under it, nothing while
  * no pair is kept. The steps say the kind a kept try foretells and no other, nothing where none foretells. A symbol past the
@@ -462,7 +471,8 @@ static inline void ring_figure(const size_t *by_place, const size_t *by_context,
  * what each ring holds there and the symbol before, each read at that band, the node), two counts each, so sixteen greys are
  * four bands whose cells hold two counts where one cell of sixteen kinds held sixteen over every context of sixteen. A kind's
  * share is the product of its bands' along its path. Two kinds are one band, and the cells are the kinds' own. */
-enum { BAND = 1 + 1, NODE_ROOM = BAND + BAND + BAND + (BAND << 1) }; /* a band's two; a node's room: p1, pg, a figure's, and work */
+enum { BAND = 1 + 1, NODE_ROOM = BAND + BAND + BAND + (BAND << 1), DRIVES = BAND + 1 }; /* a band's two; a node's room: p1, pg, a figure's,
+                                                                                 * and work; a symbol's drives: below the kind heard, of it, and of all */
 
 static inline size_t ring_held(size_t held) { /* how many nodes a mask of them names */
     size_t c = 0;
@@ -516,6 +526,21 @@ static inline void ring_cell(const size_t *g_place, const size_t *g_context, con
         if (pg) pg[y] = vg ? vg : 1;
         if (q) q[y] = vq ? vq : 1;
     }
+}
+
+/* One kind's share, its band path walked node by node with a node's room of its own: the figure's where its cells are given (at
+ * the nodes `held` names), else the ground's. */
+static inline size_t ring_kind(const size_t *g_place, const size_t *g_context, const size_t *f_place, const size_t *f_context, size_t kinds,
+                               size_t bands, size_t digits, size_t context, size_t held, size_t y) {
+    size_t nodes = ((size_t)1 << bands) - 1, H = ring_held(held), g = y ^ (y >> 1), n = 0, q = (size_t)1 << HOLD_FRACTION, r[NODE_ROOM];
+    for (size_t band = bands; band-- > 0;) {
+        size_t bit = g >> band & 1, bc = ring_band_context(context, kinds, digits, band, bands), at = ring_held(held & (((size_t)1 << n) - 1));
+        ring_ground(g_place + n * BAND, g_context + (bc * nodes + n) * BAND, BAND, r, r + BAND);
+        if (f_place && held >> n & 1) ring_figure(f_place + at * BAND, f_context + (bc * H + at) * BAND, r, r + BAND, BAND, r + BAND * (1 + 1 + 1), r + (BAND << 1));
+        else r[BAND << 1] = r[BAND], r[(BAND << 1) + 1] = r[BAND + 1];
+        q = q * r[(BAND << 1) + bit] >> HOLD_FRACTION, n = (n << 1) + 1 + bit;
+    }
+    return q ? q : 1;
 }
 
 /* A weight's mantissa beside one moved up `moves` quarter spans fewer, a quarter span of it kept for the product. */

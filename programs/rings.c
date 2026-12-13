@@ -3,8 +3,6 @@
  *
  * `card=here` runs the figures' kernels with the processor standing in for the card, and `card` on the card: the same lines.
  *
- * `rings counters FILE N` hears each of FILE's first N octets as a kind and prints the pairs she keeps as counters.
- *
  * `rings FILE N [TURNS OUT] [card]` hears the top binary place of each of FILE's first N octets (a picture's pixel lit or not), prints the
  * rings it kept and its figures, and then writes TURNS whole turns of her own to OUT as a picture, with what her writes read beside
  * the world's: how much is lit, and how far each turn lies from the nearest turn she heard. */
@@ -186,29 +184,6 @@ static size_t *schooled_both(size_t reps, size_t *len) {
     return out;
 }
 
-/* The school of sums and differences said beside a text that is no school. Before each round of the school come letters (10 to
- * 13) with no rest among them for longer than the places squared, then lines of a text: one in three holds the equals twice. */
-static size_t *beside(size_t reps, size_t *len) {
-    size_t n, m = 0, line = 0, round = 0, *school = schooled_both(reps, &n), *out = malloc((n + reps * (601 + 24 * 6)) * sizeof *out);
-    for (size_t at = 0; at < n; round++) {
-        for (size_t i = 0; i < 600; i++) out[m++] = 10 + (ones(i) + round) % 4;
-        out[m++] = 8;
-        for (size_t i = 0; i < 24; i++) {
-            size_t a = 10 + ones(i + round) % 4, b = 10 + ones(3 * i + round) % 4, c = 10 + ones(5 * i + 1) % 4;
-            out[m++] = a, out[m++] = 7, out[m++] = b;
-            if (i % 3 == 0) out[m++] = 7, out[m++] = c;
-            out[m++] = 8;
-        }
-        for (bool more = true; at < n && more; at++) { /* a round: every pair said once of each sign, sixty lines */
-            out[m++] = school[at];
-            if (school[at] == 8) more = ++line % 60 != 0 || round + 1 == reps;
-        }
-    }
-    free(school);
-    *len = m;
-    return out;
-}
-
 static size_t six(size_t n, size_t *out) { /* a number in six digits, the most significant first, no leading nought */
     size_t len = 1;
     for (size_t m = n; m >= 6; m /= 6) len++;
@@ -366,19 +341,6 @@ static void counters_kept(const Counters *c, bool octets) {
             any = true;
         }
     printf("\n");
-}
-
-static void run_counters(const char *path, size_t n) { /* every octet of a file a kind: which pairs she keeps as counters */
-    FILE *f = fopen(path, "rb");
-    unsigned char *raw = malloc(n);
-    if (!f || !raw || fread(raw, 1, n, f) != n) fprintf(stderr, "rings: cannot read %zu octets of %s\n", n, path), exit(1);
-    fclose(f);
-    Counters c;
-    counters_init(&c, 256);
-    for (size_t i = 0; i < n; i++) counters_hear(&c, raw[i]);
-    counters_kept(&c, true);
-    counters_word(&c, true), printf("\n");
-    counters_free(&c), free(raw);
 }
 
 static size_t apart(const size_t *a, const size_t *b, size_t n) { /* the places where two turns differ */
@@ -557,10 +519,6 @@ int main(int argc, char **argv) {
         if (!(card = card_open(&why))) fprintf(stderr, "rings: no card: %s\n", why), exit(1);
         argc--;
     }
-    if (argc >= 4 && !strcmp(argv[1], "counters")) {
-        run_counters(argv[2], strtoull(argv[3], NULL, 10));
-        return 0;
-    }
     if (argc >= 8 && !strcmp(argv[3], "named")) { /* `kinds=K` after the rest: the rings' kinds, two unless given */
         size_t K = argc >= 9 && !strncmp(argv[8], "kinds=", 6) ? strtoull(argv[8] + 6, NULL, 10) : 1 + 1;
         run_named(argv[1], strtoull(argv[2], NULL, 10), strtoull(argv[4], NULL, 10), argv[5], argv[6], strtoull(argv[7], NULL, 10), K, card);
@@ -725,8 +683,8 @@ int main(int argc, char **argv) {
                gr.places * gr.kinds + gr.places * gr.contexts * gr.kinds);
         holarchy_free(&gh), rings_free(&gr), simplex_free(&gm), free(greys);
     }
-    /* Heard with nothing told or said of it (`unsaid`), as beside the card where a world is heard as many places at once: the
-     * rings learn the same figures and the same names as when every symbol's mixture is stepped. */
+    /* Heard with nothing told or said of it (`unsaid`), as beside the card where a world is heard as many places at once: whole
+     * turns wait and are scored a batch at once against the figures as they stood, beside the rings that score each turn alone. */
     Simplex mouths[2];
     Rings two[2];
     for (size_t k = 0; k < 2; k++) {
@@ -734,6 +692,7 @@ int main(int argc, char **argv) {
         Knower heard = rings_knower(&two[k]);
         two[k].unsaid = k == 1;
         for (size_t i = 0; i < heard_n; i++) heard.hear(heard.self, seq[i]);
+        rings_settle(&two[k]);
     }
     printf("names unsaid figures=%zu followed=", two[1].n_figure);
     for (size_t c = 0; c < two[1].n_figure; c++) {
@@ -891,20 +850,6 @@ int main(int argc, char **argv) {
     printf("known places=4 wrote plus said=%zu/%zu unsaid=%zu/%zu minus said=%zu/%zu unsaid=%zu/%zu\n", right[0], pairs[0], right[1], pairs[1], right[2],
            pairs[0], right[3], pairs[1]);
     holarchy_free(&h), counters_free(&known), steps_free(&st), free(code);
-    steps_init(&st, 14); /* the same school beside a text that is no school: gaps with no rest, lines that hold the equals twice */
-    code = beside(40, &len);
-    for (size_t i = 0; i < len; i++) steps_hear(&st, code[i]);
-    printf("steps beside heard=%zu tried=%zu dead=%zu kept=", st.heard, st.n_tries, st.n_dead);
-    steps_kept(&st), printf("\n");
-    right[0] = right[1] = right[2] = right[3] = 0;
-    for (size_t a = 0; a < 6; a++)
-        for (size_t b = 0; b < 6; b++) {
-            right[kept_back(a, b)] += asked_one(&st, a, 6, b);
-            right[2 + kept_back(a, b)] += asked_one(&st, a, 9, b);
-        }
-    printf("steps beside wrote plus said=%zu/%zu unsaid=%zu/%zu minus said=%zu/%zu unsaid=%zu/%zu\n", right[0], pairs[0], right[1], pairs[1], right[2],
-           pairs[0], right[3], pairs[1]);
-    steps_free(&st), free(code);
     size_t n_said, n_unsaid = 36 * 36, picked = 0, new_answers = 0, got = 0;
     steps_init(&st, 9);
     code = schooled_places(36, 7, NULL, 0, &len, &n_said);

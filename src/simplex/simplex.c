@@ -316,7 +316,6 @@ size_t simplex_canon(const Simplex *s, size_t v) {
     return v;
 }
 
-size_t simplex_depth(const Simplex *s, size_t v) { return vf(s, v, V_DEPTH); }
 
 size_t simplex_kind(const Simplex *s, size_t v) {
     if (v == s->ground) return V_GROUND;
@@ -2713,12 +2712,17 @@ static size_t on_circle(const Simplex *s, size_t run, size_t total, size_t shift
 void simplex_take(Simplex *s, const size_t *drive, size_t y) { simplex_take_of(s, drive, s->n_ports, y); }
 
 void simplex_take_of(Simplex *s, const size_t *drive, size_t n, size_t y) {
-    size_t total = 0, shift = 0, run = 0;
+    size_t total = 0, run = 0;
     for (size_t p = 0; p < n; p++) total = sum(total, drive[p], "the drives");
+    for (size_t p = 0; p < y; p++) run += drive[p];
+    simplex_take_at(s, run, drive[y], total);
+}
+
+void simplex_take_at(Simplex *s, size_t below, size_t at, size_t total) {
+    size_t shift = 0;
     if (!total) return;
     while (total >> shift > s->wave) shift++;
-    for (size_t p = 0; p < y; p++) run += drive[p];
-    size_t lo = on_circle(s, run, total, shift), arc = on_circle(s, run + drive[y], total, shift) - lo;
+    size_t lo = on_circle(s, below, total, shift), arc = on_circle(s, below + at, total, shift) - lo;
     if (arc) push(s, lo, arc);
 }
 
