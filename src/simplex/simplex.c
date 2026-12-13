@@ -1038,12 +1038,12 @@ static size_t lent_find(const Lent *l, size_t p) { /* the first of its ports not
 
 static size_t lent_class(const Lent *l) { return places_of(l->total) < SPAN_PLACES ? places_of(l->total) : SPAN_PLACES; }
 
-static size_t lent_share(const Lent *l, size_t p) {
-    size_t i = l->held ? lent_find(l, p) : l->len;
-    if (i == l->len || l->port[i] != p) return 0;
+static size_t lent_part(const Lent *l, size_t i) { /* its share of its i-th port */
     Deal d = {l->held, 1, 0, l->total, l->shift};
     return dealt(&d, l->before[i] + l->mass[i]) - dealt(&d, l->before[i]);
 }
+
+static size_t lent_share(const Lent *l, size_t p) { size_t i = l->held ? lent_find(l, p) : l->len; return i == l->len || l->port[i] != p ? 0 : lent_part(l, i); }
 
 size_t simplex_lent_gives(const Simplex *s, size_t j, size_t p) { return j < s->n_lent ? lent_share(&s->lent[j], p) : 0; }
 
@@ -1097,7 +1097,7 @@ static void lents_meet(Simplex *s, size_t *wave, size_t y, size_t *lo) {
 static void lents_flow(Simplex *s) {
     for (size_t j = 0; j < s->n_lent; j++)
         for (size_t i = 0; i < s->lent[j].len && s->lent[j].held; i++)
-            s->flow[s->lent[j].port[i]] = sum(s->flow[s->lent[j].port[i]], lent_share(&s->lent[j], s->lent[j].port[i]), "a port's flow");
+            s->flow[s->lent[j].port[i]] = sum(s->flow[s->lent[j].port[i]], lent_part(&s->lent[j], i), "a port's flow");
 }
 
 static size_t lent_share_at(const Lent *l, size_t held, size_t p) { /* its share of port p were it holding `held` */
@@ -2420,7 +2420,7 @@ static void flow_on_card(Simplex *s, WriteOps *o) {
     }
     for (size_t j = 0; j < s->n_lent; j++)
         for (size_t i = 0; i < s->lent[j].len && s->lent[j].held; i++)
-            sparse_give(w, s->lent[j].port[i], lent_share(&s->lent[j], s->lent[j].port[i]));
+            sparse_give(w, s->lent[j].port[i], lent_part(&s->lent[j], i));
     size_t ns = s->n_stretch;
     Deal *deals = nought(ns ? ns : 1, sizeof *deals);
     for (size_t k = 0; k < ns; k++) deals[k] = stretch_as_deal(&s->stretch[k]);
@@ -2751,7 +2751,7 @@ size_t simplex_expected(Simplex *s, const size_t **port, const size_t **share) {
             lents_meet(s, &wave, NONE, NULL);
             for (size_t j = 0; j < s->n_lent; j++)
                 for (size_t q = 0; q < s->lent[j].len && s->lent[j].held; q++) {
-                    size_t part = lent_share(&s->lent[j], s->lent[j].port[q]);
+                    size_t part = lent_part(&s->lent[j], q);
                     if (part) pair[n << 1] = s->lent[j].port[q], pair[(n << 1) + 1] = part, n++;
                 }
         }
