@@ -464,6 +464,12 @@ static inline void ring_figure(const size_t *by_place, const size_t *by_context,
  * share is the product of its bands' along its path. Two kinds are one band, and the cells are the kinds' own. */
 enum { BAND = 1 + 1, NODE_ROOM = BAND + BAND + BAND + (BAND << 1) }; /* a band's two; a node's room: p1, pg, a figure's, and work */
 
+static inline size_t ring_held(size_t held) { /* how many nodes a mask of them names */
+    size_t c = 0;
+    for (; held; held &= held - 1) c++;
+    return c;
+}
+
 static inline size_t ring_band(size_t bands, size_t n) { /* node n's band: the coarse one at the root */
     size_t depth = 0;
     for (size_t m = n + 1; m > 1; m >>= 1) depth++;
@@ -481,15 +487,17 @@ static inline size_t ring_band_context(size_t context, size_t kinds, size_t digi
 }
 
 /* At a place in a context, a band at a time: the ground's shares of every kind into pg (where given) and a figure's into q (where
- * its cells are given), its own at the nodes `held` names (a binary place each) and the ground's at the rest. The place's cells
- * hold two counts a node; the context's two a node for each band context. room: NODE_ROOM counts a node. */
+ * its cells are given), its own at the nodes `held` names (a binary place each) and the ground's at the rest. The ground's place
+ * cells hold two counts a node and its context's two a node for each band context; a figure's, two for each node it holds. room:
+ * NODE_ROOM counts a node. */
 static inline void ring_cell(const size_t *g_place, const size_t *g_context, const size_t *f_place, const size_t *f_context, size_t kinds,
                              size_t bands, size_t digits, size_t context, size_t held, size_t *room, size_t *pg, size_t *q) {
-    size_t nodes = ((size_t)1 << bands) - 1, one = (size_t)1 << HOLD_FRACTION;
+    size_t nodes = ((size_t)1 << bands) - 1, one = (size_t)1 << HOLD_FRACTION, H = ring_held(held);
     for (size_t n = 0; n < nodes; n++) {
         size_t *r = room + n * NODE_ROOM, bc = ring_band_context(context, kinds, digits, ring_band(bands, n));
         ring_ground(g_place + n * BAND, g_context + (bc * nodes + n) * BAND, BAND, r, r + BAND);
-        if (q && held >> n & 1) ring_figure(f_place + n * BAND, f_context + (bc * nodes + n) * BAND, r, r + BAND, BAND, r + BAND * (1 + 1 + 1), r + (BAND << 1));
+        size_t at = ring_held(held & (((size_t)1 << n) - 1)); /* its place among the nodes a figure holds */
+        if (q && held >> n & 1) ring_figure(f_place + at * BAND, f_context + (bc * H + at) * BAND, r, r + BAND, BAND, r + BAND * (1 + 1 + 1), r + (BAND << 1));
         else if (q) r[BAND << 1] = r[BAND], r[(BAND << 1) + 1] = r[BAND + 1]; /* a band no kept ring paid on: the ground's */
     }
     for (size_t y = 0; y < kinds; y++) {
