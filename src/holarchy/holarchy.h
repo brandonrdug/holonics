@@ -17,6 +17,10 @@
  * units and is not lent: after a new start every stretch holds the prompt's few units, and lent once a stretch they were the
  * same evidence as many times as the place had stretches. Plain twin: a word cache over a letter model.
  *
+ * The passage at the letters. Beside the lendings, at every place and moment, level 0 lends what its passage holds at the letters
+ * (simplex_near): the deepest active context whose last deal was at this place says the letter that came then, as a share by its
+ * rate. On the cores and the card alike.
+ *
  * Ahead. Level 1 lends down what it expects as well as what it last heard (`expects`): when it has moved on at her place, the
  * units its contexts above the ground give a share of the wave are laid on a tree of level 0's runs, each with that share,
  * and while level 0 hears a run those that begin with it are lent as the symbols that would come next, the last lent
@@ -115,39 +119,6 @@ typedef struct {
     size_t rest;                       /* every other unit's tilt, to 2^-16 */
 } Saying;
 
-/* What a passage keeps (`passage`): in place of the lendings, the units said at her place since the prompt, each standing in a
- * class: the shortest of the stretches 1, 4, 16, ... (as many as the lendings have) that holds its last saying, and the binary
- * places of her count of it. A class's rate is how often a unit standing in it came back at the next moment over the moments
- * units stood in it, counted as she hears and read each time what she has heard at her place doubles (a class that has stood
- * fewer moments than the places of what she has heard, squared, reads its rarer neighbour's). Its form is found as she hears:
- * a summand where level 1's belief in its units as they return is below the ground's share of them (the unit before does not
- * know them, so a product would count its doubt), a factor otherwise. Summands are lent to her letters as a share, each
- * standing unit by its rate, held as the chance that the unit being heard is a returning one; factors are told as a tilt, a
- * unit's rate over its share of the ground; and as often as the run so far is a whole unit, the summands' share of a unit begun.
- * As she says, whether the unit begun is a standing one is dealt by its share as it is (a rate is not squared), and the unit is
- * then spelled inside that side, told whole, its first letter the letters' own; the unit she says stands as said, her count of
- * it unmoved. (Spent until she heard
- * again, a standing unit she drew brought rare words back no more often than the lendings.) When she hears again the passage
- * holds what she heard. */
-typedef struct {
-    size_t *last, *places_at, *class_of, unit_cap; /* by level-0 unit: its last saying at her place (one on: 0 none), the places
-                                                    * of her count then, and the class it stands in (NONE: it stands in none) */
-    size_t *pop, *came, *stood, *since, *above, *below, *rate; /* by class: the units standing in it, how often one came, the
-                                                                * moments they stood and the units heard when last counted,
-                                                                * level 1's belief in its returns above and below the ground's
-                                                                * share (lg, to 2^-16), and its rate read last, to 2^-32 */
-    size_t *seq, n_seq, seq_cap;       /* the units at her place since the prompt began: heard, then her own */
-    size_t spans;                      /* the stretches a class runs to: 4, 16, ..., the longest of the lendings */
-    Saying stand, summand, factor;     /* the standing units by their rates; the summand classes' by their rates; the factor
-                                        * classes' with their tilts, weighed by their counts */
-    size_t pi;                         /* the unit being heard: its chance so far under the letters' contexts, to 2^-32 */
-    size_t side;                       /* as she says: the unit begun is dealt standing (1) or fresh (2); 0 not dealt */
-    bool said;                         /* she has said since she last heard */
-    size_t dealt[1 + 1], drawn;        /* as she says: the sides dealt, standing and fresh; the standing units she drew */
-    size_t *port, *mass, lend_cap;     /* a share's room: ports and masses */
-    size_t *begins, begins_cap;        /* as she says: by letter, a unit begun with it standing and fresh, to 2^-32 */
-} Kept;
-
 typedef struct {
     Level *lv;
     size_t n, cap;
@@ -188,9 +159,6 @@ typedef struct {
     bool asking;                       /* what she hears is heeded: a question, from which nothing is learned (holarchy_ask) */
     size_t asked_from, asked_names;    /* where in what the hold heard the questions began; the units the questions named */
     Lending ahead;                     /* the units it expects next, their shares on a tree of level 0's runs */
-    bool passage;                      /* what a passage keeps told the letters by class, in place of the lendings (one place) */
-    Kept kept;
-    bool near;                         /* what a passage holds at the letters lent to them (simplex_near) */
 } Holarchy;
 
 void holarchy_init(Holarchy *h, size_t levels);

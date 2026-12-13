@@ -136,247 +136,10 @@ class Saying:
         return lambda sym: tilt.get(sym, one)
 
 
-CLASS_PLACES, CLASS_SPANS = PLACES + 1, PLACES // 2   # a class: a stretch's index times CLASS_PLACES, and the places of a count
-RATE_ONE = 1 << (PLACES // 2)                             # a rate's one: 2^32
-QUARTER = PLACES // 4
-
-
-def span_of(b):
-    return 1 << (b << 1)         # 1, 4, 16, 64, ...: the unit just said, then each stretch four times the last
-
-
 def share16(a, b):
     """a / b to 2^-16, the two moved down until b holds in half a span."""
     down = max(b.bit_length() - PLACES // 2, 0)
     return ((a >> down) << FRACTION) // ((b >> down) or 1)
-
-
-def part_of(a, s, scale):
-    """a·s/scale, s up to a rate's one: a moved down until it holds in half a span, and back up."""
-    down = max(a.bit_length() - PLACES // 2, 0)
-    return ((a >> down) * s // scale) << down
-
-def letter_share(flow):
-    """A flow over the wave, to 2^-32."""
-    sh = max(flow.bit_length() - PLACES // 2, 0)
-    w = WAVE >> sh
-    return ((flow >> sh) << (PLACES // 2)) // w if w else 0
-
-
-class Kept:
-    """What a passage keeps, told to her letters by class in place of the lendings (holarchy.h, Kept). The units said at her
-    place since the prompt each stand in a class: the shortest of the stretches 1, 4, 16, ... (as many as the lendings have)
-    that holds its last saying, and the binary places of her count of it. A class's rate is how often a unit standing in it came
-    back at the next moment over the moments units stood in it, counted as she hears and read each time what she has heard at
-    her place doubles (a class that has stood fewer moments than the places of what she has heard, squared, reads its rarer
-    neighbour's). Its form: a summand where level 1's belief in its units as they return is below the ground's share of them,
-    a factor otherwise. Summands are lent to the letters as a share, each standing unit by its rate, held as the chance that the
-    unit being heard is a returning one; factors are told as a tilt, a unit's rate over its share of the ground. As she says,
-    whether the unit begun is a standing one is dealt by its share as it is, and the unit is spelled inside that side, told
-    whole; the unit she says stands as said, her count of it unmoved."""
-
-    def __init__(self, h):
-        self.h = h
-        n = CLASS_SPANS * CLASS_PLACES
-        self.pop, self.came, self.stood, self.since = [0] * n, [0] * n, [0] * n, [0] * n
-        self.above, self.below, self.rate = [0] * n, [0] * n, [0] * n
-        self.last, self.places_at, self.class_of = {}, {}, {}
-        self.seq, self.spans = [], 0
-        self.stand, self.summand, self.factor = Saying(), Saying(), Saying()
-        self.pi, self.side, self.said = RATE_ONE, 0, False
-        self.dealt, self.drawn = [0, 0], 0
-        self.begins = {}                          # as she says: by letter, a unit beginning with it standing and fresh, to 2^-32
-
-    def moments(self):
-        return len(self.h.hold.seq)
-
-    def stood_now(self, c, heard):
-        self.stood[c] += self.pop[c] * max(heard - self.since[c], 0)
-        self.since[c] = heard
-
-    def class_read(self, c, heard):
-        b, r = divmod(c, CLASS_PLACES)
-        enough = heard.bit_length() ** 2
-        while r:
-            self.stood_now(b * CLASS_PLACES + r, heard)
-            if self.stood[b * CLASS_PLACES + r] >= enough:
-                break
-            r -= 1
-        return b * CLASS_PLACES + r
-
-    def is_summand(self, c, heard):
-        k = self.class_read(c, heard)
-        return self.below[k] > self.above[k]
-
-    def lay(self, u):
-        h, L = self.h, self.h.lv[0]
-        c = self.class_of.get(u)
-        rate = self.rate[c] if c is not None else 0
-        g = L.ended[L.unit_node[u]] if u < len(L.unit_node) else 0
-        if c is None or not rate or not g:
-            for sy in (self.stand, self.summand, self.factor):
-                sy.lift(L, u)
-            return
-        self.stand.lay(L, u, 1 << FRACTION, rate)
-        if self.is_summand(c, self.moments()):
-            self.summand.lay(L, u, 1 << FRACTION, rate)
-            self.factor.lift(L, u)
-        else:
-            tilt = (rate * h.units // g) >> QUARTER
-            self.factor.lay(L, u, min(tilt, 1 << (PLACES // 2)))
-            self.summand.lift(L, u)
-
-    def stands_in(self, u, c):
-        heard, was = self.moments(), self.class_of.get(u)
-        if was is not None:
-            self.stood_now(was, heard)
-            self.pop[was] -= 1
-        if c is not None:
-            self.stood_now(c, heard)
-            self.pop[c] += 1
-        if c is None:
-            self.class_of.pop(u, None)
-        else:
-            self.class_of[u] = c
-        self.lay(u)
-
-    def rates_read(self):
-        heard = self.moments()
-        for c in range(CLASS_SPANS * CLASS_PLACES):
-            k = self.class_read(c, heard)
-            self.rate[c] = self.came[k] * RATE_ONE // self.stood[k] if self.stood[k] else 0
-        for i, u in enumerate(self.seq):
-            if self.class_of.get(u) is not None and self.last.get(u) == i + 1:
-                self.lay(u)
-
-    def unit(self, u, learns, flow1):
-        """A unit at her place, heard (learns: counted) or her own."""
-        h, L = self.h, self.h.lv[0]
-        heard = self.moments()
-        self.seq.append(u)
-        t = len(self.seq)
-        g = L.ended[L.unit_node[u]] if u < len(L.unit_node) else 0
-        while self.spans < CLASS_SPANS - 1 and span_of(self.spans) << 1 <= t + 1:
-            self.spans += 1
-        c = self.class_of.get(u)
-        if learns and c is not None:
-            belief = lg(flow1) + lg(h.units) if flow1 else 0
-            ground = lg(WAVE) + lg(g - 1 if g > 1 else 1)   # level 1's flow over the wave, against her count over all
-            self.stood_now(c, heard)
-            self.came[c] += 1
-            if belief >= ground:
-                self.above[c] += belief - ground
-            else:
-                self.below[c] += ground - belief
-        self.last[u], self.places_at[u] = t, g.bit_length()
-        self.stands_in(u, self.places_at[u] if self.spans else None)
-        for b in range(self.spans):               # a unit last said a stretch ago moves on to the next stretch
-            if t < span_of(b) + 1:
-                break
-            i = t - span_of(b) - 1
-            v = self.seq[i]
-            if self.last.get(v) == i + 1:
-                self.stands_in(v, (b + 1) * CLASS_PLACES + self.places_at[v] if b + 1 < self.spans else None)
-        if learns and heard and not heard & (heard - 1):
-            self.rates_read()
-
-    def clear(self):
-        heard = self.moments()
-        for u in self.seq:
-            c = self.class_of.get(u)
-            if c is not None:
-                self.stood_now(c, heard)
-                self.pop[c] -= 1
-            self.class_of.pop(u, None)
-            self.last.pop(u, None)
-        self.seq, self.spans, self.side, self.pi, self.said = [], 0, 0, RATE_ONE, False
-        self.stand, self.summand, self.factor = Saying(), Saying(), Saying()
-
-    def again(self):
-        """She hears again after saying: the passage holds what she heard since the prompt."""
-        if not self.said:
-            return
-        self.clear()
-        seq = self.h.hold.seq
-        for q in range(min(self.h.prompt_at, len(seq)), len(seq)):
-            self.unit(seq[q], False, 0)
-
-    def tell(self, saying):
-        h, m, L = self.h, self.h.lv[0].m, self.h.lv[0]
-        if not m.port_sym or not self.stand.all[1]:
-            return
-        at, one = L.at, 1 << FRACTION
-        R = min(self.stand.all[1], RATE_ONE - (RATE_ONE >> 4))
-        rest = ((RATE_ONE - R) >> QUARTER) * (self.pi >> QUARTER)
-        kids = sorted(L.child[at].items())
-        close = share16(L.ended[at], L.through[at]) if at else one   # how often the run is a whole unit: the next letter begins one
-        if saying:                                     # a unit begun with each letter: a standing one by its share, or fresh
-            flow, W = m.flow(), self.stand.all[1]
-            self.begins = {}
-            for p, x in enumerate(m.port_sym):
-                ch = L.child[0].get(x)
-                w = self.stand.through.get(ch, [0, 0, 0])[1] if ch is not None else 0
-                stand = w if R == W else (((w >> QUARTER) * (R >> QUARTER)) // ((W >> QUARTER) or 1)) << QUARTER
-                self.begins[x] = (stand, ((RATE_ONE - R) >> QUARTER) * (letter_share(flow[p]) >> QUARTER))
-        if saying and self.side:
-            own = self.stand.own.get(at, [0, 0, 0])[1] if at else 0
-            ws = {x: self.stand.through.get(ch, [0, 0, 0])[1] for x, ch in kids}
-            through = sum(ws.values())
-            if self.side == 1 and not through and not own:
-                self.side = 2                          # no standing unit goes on from here: it is fresh
-            fs = [letter_share(f) for f in flow]
-            if self.side == 1:   # the standing units through the run by their weights, and where one ends, the letters' own
-                mass = [ws.get(x, 0) + (own >> QUARTER) * (f >> QUARTER) for x, f in zip(m.port_sym, fs)]
-            else:                # fresh: each letter by the chance it goes on to no standing unit
-                mass = []
-                for p, x in enumerate(m.port_sym):
-                    w, f = ws.get(x, 0), fs[p]
-                    mean = (rest >> QUARTER) * (f >> QUARTER)
-                    mass.append((f >> QUARTER) * (share16(mean, mean + w) if w else one))
-            whole = sum(mass)
-            P = [share16(a, whole) << FRACTION for a in mass]
-            told = {x: min((a << FRACTION) // f, one << FRACTION) for a, f, x in zip(P, fs, m.port_sym) if f}
-            m.tell(len(h.knowers) << 2, lambda sym: told.get(sym, one), True)
-            return
-        if self.summand.all[1]:                        # the summands: a share, as the chance the unit is a returning one; where
-            mass = {}                                  # the run is whole, the chance a unit begun is one
-
-            def claims(node, denom, part):
-                for p, x in enumerate(m.port_sym):
-                    ch = L.child[node].get(x)
-                    w = self.summand.through.get(ch, [0, 0, 0])[1] if ch is not None else 0
-                    claim = ((w >> QUARTER) * one) // ((denom >> QUARTER) or 1) if w else 0
-                    if claim:
-                        mass[p] = mass.get(p, 0) + ((min(claim, one) * part) >> FRACTION)
-            through = sum(self.summand.through.get(ch, [0, 0, 0])[1] for x, ch in kids) if at else 0
-            if through and close < one:
-                claims(at, rest + through, one - close)
-            if close:
-                claims(0, ((RATE_ONE - R) >> QUARTER) * (RATE_ONE >> QUARTER) + self.summand.all[1], close)
-            mass = {p: min(v, one) for p, v in sorted(mass.items()) if v}
-            if mass:
-                m.lend(0, mass, True)
-        if self.factor.all[2] and h.units:          # the factors: a tilt, every other unit's the rest
-            Rf = R - min(self.summand.all[1], R)
-            share = self.factor.all[2] * RATE_ONE // h.units
-            self.factor.rest = ((((RATE_ONE - Rf) >> QUARTER) << FRACTION) // (((RATE_ONE - share) >> QUARTER) or 1)
-                                if share < RATE_ONE and Rf < RATE_ONE else one)
-            said = self.factor.says(L, h.units)
-            if said is not None:
-                m.tell(len(h.knowers) << 2, said)
-
-    def said_unit(self, unit, said):
-        """As she says, a unit has closed and the next has begun with `said`: the unit stands as said, and the side of the one
-        begun is dealt by its share as it is."""
-        m = self.h.lv[0].m
-        self.said = True
-        self.drawn += self.side == 1 and self.class_of.get(unit) is not None
-        self.unit(unit, False, 0)
-        f = letter_share(m.flow_now[m.port_sym.index(said)]) if said in m.port_sym else 0
-        self.pi = f or 1
-        w, fresh = self.begins.get(said, (0, 0))      # as the letter was told: a unit begun with it standing, and fresh
-        self.side = m.pick([w, fresh or 1]) + 1 if w else 2
-        self.dealt[self.side - 1] += 1
 
 
 class Level:
@@ -434,8 +197,6 @@ class Holarchy:
         self.expects = False                        # level 1 lends down what its contexts expect next (looked)
         self.ahead, self.ahead_place = {}, 0        # those units' shares on level 0's runs, and the place they are lent at
         self.asking, self.asked_from, self.asked_names = False, 0, 0   # questions that do not teach (ask)
-        self.passage, self.kept = False, Kept(self)   # what a passage keeps, in place of the lendings (one place)
-        self.near = False                             # what a passage holds at the letters lent to them (Medium.near; one place)
 
     def enter(self, k):
         """Place k becomes the one she hears and writes from: its run, certainty and wave at every level, its units and what level 1
@@ -600,20 +361,15 @@ class Holarchy:
             self.enter(p)
             if k == 1:
                 (self.hold.heed if asked else self.hold.hear)(sym)
-                if not self.passage:
-                    self.lend_heard()
-                elif len(heard) == 1 and p == here:
-                    self.kept.again()
-            if k == 0 and len(self.lv) > 1 and not self.passage:
+                self.lend_heard()
+            if k == 0 and len(self.lv) > 1:
                 self.lend_down()
         hers = k == 0 and len(heard) == 1 and heard[0][0] == here   # her own place alone: the knowers tell its wave and hear its symbol
-        if k == 0 and self.near:                      # what the passage holds at each place, lent as the lendings are
+        if k == 0 and len(self.lv) > 1:              # what the passage holds at each place, lent as the lendings are
             for p, _ in heard:
                 L.m.enter(p)
                 L.m.near(NEAR_J)
             L.m.enter(here)
-        if hers and self.passage and len(self.lv) > 1:
-            self.kept.tell(False)
         if hers:
             self.tell()
         elif k == 0 and any(hasattr(kn, "enter") for kn in self.knowers):   # many places: each place's knowers with a place
@@ -633,11 +389,6 @@ class Holarchy:
             out = [(said, L.m.heard_flow, L.m.most_flow)]
         else:
             out = L.m.moment(heard)
-        if k == 1 and self.passage and len(heard) == 1 and heard[0][0] == here:
-            self.kept.unit(heard[0][1], not asked, out[0][1])
-        if k == 0 and self.passage and hers:          # the run's chance under the letters' contexts, begun again at a cut
-            f = letter_share(out[0][1])
-            self.kept.pi = (self.kept.pi >> QUARTER) * (f >> QUARTER) if L.at and out[0][2] >= L.held - (L.held >> 1) else f
         cut = []
         for (p, _), (_, _, mx) in zip(heard, out):
             self.enter(p)
@@ -720,7 +471,6 @@ class Holarchy:
         for g in self.lending:
             g[1], g[2] = {}, 0
         self.wrote = []
-        self.kept.clear()
         self.ahead = {}
         self.say_began = False
         self.hold_class(None)
@@ -736,16 +486,14 @@ class Holarchy:
         m = self.lv[0].m
         if not m.port_sym:
             return None
-        if len(self.lv) > 1 and self.passage:
-            self.kept.tell(True)
-        elif len(self.lv) > 1:
+        if len(self.lv) > 1:
             self.lend_down()
         if self.voiced and not self.say_began and len(self.lv) > 1 and len(self.hold.leaves) > 1 and self.hold.span:
             t = self.hold                           # she begins to say: the class her prompt's units score best is held
             recent = t.seq[self.prompt_at:] if self.prompt_at < len(t.seq) else t.seq[max(len(t.seq) - t.span, 0):]
             self.say_began, self.said_units = True, 0
             self.hold_class(t.begin(recent))
-        if self.near:
+        if len(self.lv) > 1:
             m.near(NEAR_J)
         self.saying = True
         self.tell(True)
@@ -754,17 +502,12 @@ class Holarchy:
         most = m.most_flow
         for kn in self.knowers:
             kn.follow(said)
-        if self.passage and len(self.lv) > 1:         # the run's chance, the letter she said in it
-            f = letter_share(m.flow_now[m.port_sym.index(said)])
-            self.kept.pi = (self.kept.pi >> QUARTER) * (f >> QUARTER)
         sym = said
         for k, L in enumerate(self.lv):
             unit = None
             if L.at and most < L.held - (L.held >> 1):
                 unit, L.at = L.unit_of(), 0
-                if k == 0 and len(self.lv) > 1 and self.passage:
-                    self.kept.said_unit(unit, said)
-                elif k == 0 and len(self.lv) > 1:
+                if k == 0 and len(self.lv) > 1:
                     self.lend_said(unit)
                 if k == 0 and self.said_class is not None:   # the unit she said is drawn from the class's bag, and at a
                     self.said_drawn[unit] = self.said_drawn.get(unit, 0) + 1   # stretch's end the next class is dealt
@@ -1029,56 +772,27 @@ def kinded():
         print(f"kinded prompt='{prompt}' said='{''.join(chr(c) for c in wrote)}'")
 
 
-def passage():
-    """The two voices heard at two levels, with the lendings and with what a passage keeps in their place: the places a letter
-    over the second half, each class that a unit came back in (stretch, places of her count: came over stood, S a share and F
-    a tilt), and what she says after each voice's sentence, the sides she dealt."""
+def near():
+    """The two voices heard at two levels, the lendings and what the passage holds at the letters lent to them: the places a
+    letter over the second half, the passage's sayings by its depth's places (right of said), and what she says after the first
+    voice's sentence."""
     text = two_voices()
-    spent = []
-    for on in (False, True):
-        h = Holarchy(2)
-        h.passage = on
-        code = heard = 0
-        for i, ch in enumerate(text):
-            steps = h.lv[0].m.steps
-            h.hear(ord(ch))
-            if i >= len(text) // 2 and steps and h.lv[0].m.heard_flow:
-                code, heard = code + WAVE.bit_length() - h.lv[0].m.heard_flow.bit_length(), heard + 1
-        spent.append(code * 1000 // heard)
-    k = h.kept
-    classes = []
-    for b in range(k.spans):
-        for r in range(1, CLASS_PLACES):
-            c = b * CLASS_PLACES + r
-            if k.came[c]:
-                classes.append("%d.%d:%d/%d%s" % (span_of(b), r, k.came[c], k.stood[c], "S" if k.below[c] > k.above[c] else "F"))
-    print(f"passage heard={len(text)} places a letter in 1000, second half: lendings={spent[0]} passage={spent[1]} classes={' '.join(classes)}")
-    for prompt in ("i fed my cat. ", "she fed her cat. "):
-        h.reset()
-        k.dealt = [0, 0]
-        for ch in prompt:
-            h.hear(ord(ch))
-        wrote = []
-        while len(wrote) < 200:
-            y = h.say()
-            if y is None:
-                break
-            wrote.append(y)
-        print(f"passage prompt='{prompt}' sides={k.dealt[0]}/{k.dealt[1]} said='{''.join(chr(c) for c in wrote)}'")
-    h = Holarchy(2)                                   # and with the lendings, what a passage holds at the letters
-    h.near = True
+    h = Holarchy(2)
     code = heard = 0
     for i, ch in enumerate(text):
         steps = h.lv[0].m.steps
         h.hear(ord(ch))
         if i >= len(text) // 2 and steps and h.lv[0].m.heard_flow:
             code, heard = code + WAVE.bit_length() - h.lv[0].m.heard_flow.bit_length(), heard + 1
+    said = {}
+    for (d, _), (n, right) in h.lv[0].m.near_said.items():
+        said[d] = (said.get(d, (0, 0))[0] + n, said.get(d, (0, 0))[1] + right)
     h.reset()
     for ch in "i fed my cat. ":
         h.hear(ord(ch))
     wrote = [h.say() for _ in range(120)]
-    print(f"near heard={len(text)} places a letter in 1000, second half: lendings={spent[0]} near={code * 1000 // heard} "
-          f"said='{''.join(chr(c) for c in wrote if c is not None)}'")
+    print(f"near heard={len(text)} places a letter in 1000, second half={code * 1000 // heard} said by depth's places:"
+          + "".join(f" {d}:{said[d][1]}/{said[d][0]}" for d in sorted(said)) + f" said='{''.join(chr(c) for c in wrote if c is not None)}'")
 
 
 def places():
@@ -1101,8 +815,7 @@ def places():
         wrote += w
     print(f"places heard={sum(map(len, texts))} L0_units={len(h.lv[0].unit_node)} L1_symbols={len(h.lv[1].m.port_sym)} "
           f"L1_units={len(h.lv[1].unit_node)} wrote='{''.join(chr(c) for c in wrote[:120])}'")
-    h = Holarchy(2)                         # with what a passage holds at the letters, each place's
-    h.near = True
+    h = Holarchy(2)                         # written from the bottom's wave: what the passage holds, each place's
     for t in range(max(len(x) for x in texts)):
         h.moment([(k, ord(x[t])) for k, x in enumerate(texts) if t < len(x)])
     h.enter(1)
@@ -1143,4 +856,4 @@ if __name__ == "__main__":
     places()
     kinded()
     voiced()
-    passage()
+    near()
