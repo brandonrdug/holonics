@@ -1,79 +1,114 @@
-/* ring.card.c: a whole turn scored by every figure on the card, plain C23 for both media (ring.h). A lane a figure and symbol finds
- * that figure's shares of the symbol; a lane a figure runs the turn through them; a lane a symbol sums the mixture's drive; a lane a symbol adds the turn's counts where it joined.
- * No lane reads what another writes in the same launch. */
+/* ring.card.c: whole turns scored by every figure on the card, plain C23 for both media (ring.h). A lane a turn of the batch and figure runs the turn through that figure's shares, then again adding its part of the mixture's
+ * drive; a lane a symbol adds each turn's counts where it joined. No lane reads what another writes in the same launch. */
 #include "card/kernel.h"
 #include "ring/ring.h"
 
 static size_t *word_at(size_t a) { return (size_t *)a; }
 static const Met *met_at(size_t a) { return (const Met *)a; }
 
-/* Lane (f, i), figure f's for the turn's symbol i (the last figure is the one not yet founded, which has the ground's shares):
- * its shares of every kind there. Every figure's every share of the turn at once. */
+/* Figure f's share of kind y at turn b's symbol i (the last figure is the one not yet founded, which has the ground's shares). */
+static size_t share_of(RingOps o, size_t b, size_t f, size_t i, size_t y) {
+    const Met h = met_at(o.turn)[b * o.n_turn + i];
+    size_t N = ((size_t)1 << o.bands) - 1, BC = o.band_contexts, H = ring_held(o.ringed), FC = ring_figure_contexts(o.ringed, BC, o.digits);
+    const size_t *gp = word_at(o.g_place) + h.place * N * BAND, *gc = word_at(o.g_context) + h.place * BC * N * BAND;
+    if (f == o.n_figure) return ring_kind(gp, gc, NULL, NULL, o.kinds, o.bands, o.digits, h.context, 0, y);
+    return ring_kind(gp, gc, word_at(o.f_place) + (f * o.places + h.place) * H * BAND, word_at(o.f_context) + (f * o.places + h.place) * FC * H * BAND,
+                     o.kinds, o.bands, o.digits, h.context, o.ringed, y);
+}
+
+/* Rooms by (symbol i, figure f, turn b), symbol by symbol so that neighbouring lanes meet neighbouring words. */
+static size_t u_of(RingOps o, size_t i, size_t f, size_t b) { return (i * (o.n_figure + 1) + f) * o.batch + b; }
+
+/* Lane (i, f, b): figure f's shares at turn b's symbol i of the kind heard, of the kinds below it, and of every kind. */
 KERNEL ring_shares(RingOps o) {
-    size_t t = thread_index(), K = o.kinds, f = t / (o.n_turn ? o.n_turn : 1), i = t % (o.n_turn ? o.n_turn : 1);
-    if (f > o.n_figure || i >= o.n_turn) return;
-    const Met *turn = met_at(o.turn);
-    size_t N = ((size_t)1 << o.bands) - 1, BC = o.band_contexts, *room = word_at(o.work) + t * N * NODE_ROOM;
-    size_t p = turn[i].place, *q = word_at(o.share) + (f * o.n_turn + i) * K;
-    const size_t *gp = word_at(o.g_place) + p * N * BAND, *gc = word_at(o.g_context) + p * BC * N * BAND;
-    if (f == o.n_figure) ring_cell(gp, gc, NULL, NULL, K, o.bands, o.digits, turn[i].context, 0, room, q, NULL);
-    else
-        ring_cell(gp, gc, word_at(o.f_place) + (f * o.places + p) * ring_held(o.ringed) * BAND,
-                  word_at(o.f_context) + (f * o.places + p) * ring_figure_contexts(o.ringed, BC, o.digits) * ring_held(o.ringed) * BAND, K, o.bands,
-                  o.digits, turn[i].context, o.ringed, room, NULL, q);
-}
-
-/* Figure f's lane: its weight before each symbol of the turn, stepped by its share of the symbol, and its weight after the turn. */
-KERNEL ring_score(RingOps o) {
-    size_t f = thread_index(), K = o.kinds;
-    if (f > o.n_figure) return;
-    const Met *turn = met_at(o.turn);
-    size_t mantissa = word_at(o.weight)[f << 1], moves = word_at(o.weight)[(f << 1) + 1];
-    for (size_t i = 0; i < o.n_turn; i++) {
-        word_at(o.mantissa)[f * o.n_turn + i] = mantissa, word_at(o.moves)[f * o.n_turn + i] = moves;
-        ring_step(&mantissa, &moves, word_at(o.share)[(f * o.n_turn + i) * K + turn[i].kind]);
-    }
-    word_at(o.fin)[f << 1] = mantissa, word_at(o.fin)[(f << 1) + 1] = moves;
-}
-
-/* Symbol i's lane: the figures' weights before it lined up on the least moved, the mixture's drive for every kind, and the
- * ground's share of the symbol heard. */
-KERNEL ring_mix(RingOps o) {
-    size_t i = thread_index(), K = o.kinds;
+    size_t t = thread_index(), b = t % o.batch, f = t / o.batch % (o.n_figure + 1), i = t / o.batch / (o.n_figure + 1);
     if (i >= o.n_turn) return;
-    const size_t *moves = word_at(o.moves), *mantissa = word_at(o.mantissa), *share = word_at(o.share);
-    size_t least = moves[i], *drive = word_at(o.drive) + i * K;
-    for (size_t f = 1; f <= o.n_figure; f++)
-        if (moves[f * o.n_turn + i] < least) least = moves[f * o.n_turn + i];
-    for (size_t x = 0; x < K; x++) drive[x] = 0;
-    for (size_t f = 0; f <= o.n_figure; f++) {
-        size_t at = f * o.n_turn + i, lined = ring_aligned(mantissa[at], moves[at] - least);
-        for (size_t x = 0; x < K; x++) drive[x] = hold_sum(drive[x], lined * share[at * K + x], "a drive");
+    size_t y = met_at(o.turn)[b * o.n_turn + i].kind, below = 0, whole = 0;
+    for (size_t x = 0; x < o.kinds; x++) {
+        size_t q = share_of(o, b, f, i, x);
+        whole += q, below += x < y ? q : 0;
+        if (x == y) word_at(o.share)[t] = q;
     }
-    word_at(o.ground)[i] = share[(o.n_figure * o.n_turn + i) * K + met_at(o.turn)[i].kind];
+    word_at(o.below)[t] = below, word_at(o.whole)[t] = whole;
 }
 
-/* Symbol i's lane: one count more for it in the ground and in the figure the turn joined. A turn's symbols fall at different
- * places, so no two lanes meet in a cell. */
+/* Lane (f, b): the figure's weight before each symbol of turn b, stepped by its share of the symbol, and its weight after the
+ * turn. Turns are scored against the counts as they stood. */
+KERNEL ring_score(RingOps o) {
+    size_t t = thread_index(), b = t % o.batch, f = t / o.batch, lane = (b * (o.n_figure + 1) + f) * BAND;
+    if (f > o.n_figure) return;
+    size_t mantissa = word_at(o.weight)[lane], moves = word_at(o.weight)[lane + 1];
+    for (size_t i = 0; i < o.n_turn; i++) {
+        size_t u = u_of(o, i, f, b);
+        word_at(o.mantissa)[u] = mantissa, word_at(o.moves)[u] = moves;
+        ring_step(&mantissa, &moves, word_at(o.share)[u]);
+    }
+    word_at(o.fin)[lane] = mantissa, word_at(o.fin)[lane + 1] = moves;
+}
+
+/* The figures are summed a group at a time, o.group of them: lane (i, g, b) the least moves of group g's weights before turn b's
+ * symbol i; then lane (i, g, b) the least of all, and group g's part of the mixture's drive below the kind heard, of it and of
+ * all, its weights lined up on that least; then lane (i, b) the parts summed, with the ground's share of the kind heard. */
+static size_t groups(RingOps o) { return o.n_figure / o.group + 1; }
+
+KERNEL ring_least(RingOps o) {
+    size_t t = thread_index(), b = t % o.batch, g = t / o.batch % groups(o), i = t / o.batch / groups(o), least = NONE;
+    if (i >= o.n_turn) return;
+    for (size_t f = g * o.group; f < (g + 1) * o.group && f <= o.n_figure; f++)
+        least = word_at(o.moves)[u_of(o, i, f, b)] < least ? word_at(o.moves)[u_of(o, i, f, b)] : least;
+    word_at(o.part)[t * DRIVES] = least;
+}
+
+KERNEL ring_mix(RingOps o) {
+    size_t t = thread_index(), b = t % o.batch, g = t / o.batch % groups(o), i = t / o.batch / groups(o), least = NONE, d[DRIVES] = {0};
+    if (i >= o.n_turn) return;
+    for (size_t h = 0; h < groups(o); h++) {
+        size_t l = word_at(o.part)[((i * groups(o) + h) * o.batch + b) * DRIVES];
+        least = l < least ? l : least;
+    }
+    for (size_t f = g * o.group; f < (g + 1) * o.group && f <= o.n_figure; f++) {
+        size_t u = u_of(o, i, f, b), lined = ring_aligned(word_at(o.mantissa)[u], word_at(o.moves)[u] - least);
+        d[0] = hold_sum(d[0], lined * word_at(o.below)[u], "a drive"), d[1] = hold_sum(d[1], lined * word_at(o.share)[u], "a drive");
+        d[BAND] = hold_sum(d[BAND], lined * word_at(o.whole)[u], "a drive");
+    }
+    for (size_t k = 0; k < DRIVES; k++) word_at(o.parts)[t * DRIVES + k] = d[k];
+}
+
+KERNEL ring_mixed(RingOps o) {
+    size_t t = thread_index(), b = t % o.batch, i = t / o.batch, *drive = word_at(o.drive) + (b * o.n_turn + i) * DRIVES;
+    if (i >= o.n_turn) return;
+    for (size_t k = 0; k < DRIVES; k++) drive[k] = 0;
+    for (size_t g = 0; g < groups(o); g++)
+        for (size_t k = 0; k < DRIVES; k++) drive[k] = hold_sum(drive[k], word_at(o.parts)[((i * groups(o) + g) * o.batch + b) * DRIVES + k], "a drive");
+    word_at(o.ground)[b * o.n_turn + i] = word_at(o.share)[u_of(o, i, o.n_figure, b)];
+}
+
+/* Symbol i's lane: one count more for it in the ground and in the figure its turn joined, turn by turn of the batch. A turn's
+ * symbols fall at different places, so no two lanes meet in a cell. */
 KERNEL ring_count(RingOps o) {
     size_t i = thread_index(), K = o.kinds;
     if (i >= o.n_turn) return;
-    const Met h = met_at(o.turn)[i];
-    size_t N = ((size_t)1 << o.bands) - 1, BC = o.band_contexts, H = ring_held(o.ringed), g = h.kind ^ (h.kind >> 1), n = 0;
-    for (size_t band = o.bands; band-- > 0;) { /* each band along the kind's path; the figure's only at the nodes it holds */
-        size_t bit = g >> band & 1, bc = ring_band_context(h.context, K, o.digits, band, o.bands), r = ring_held(o.ringed & (((size_t)1 << n) - 1));
-        word_at(o.g_place)[(h.place * N + n) * BAND + bit]++, word_at(o.g_context)[((h.place * BC + bc) * N + n) * BAND + bit]++;
-        if (o.ringed >> n & 1)
-            word_at(o.f_place)[(o.chosen * o.places + h.place) * H * BAND + r * BAND + bit]++,
-                word_at(o.f_context)[((o.chosen * o.places + h.place) * ring_figure_contexts(o.ringed, BC, o.digits) + bc) * H * BAND + r * BAND + bit]++;
-        n = (n << 1) + 1 + bit;
+    for (size_t b = 0; b < o.batch; b++) {
+        const Met h = met_at(o.turn)[b * o.n_turn + i];
+        size_t N = ((size_t)1 << o.bands) - 1, BC = o.band_contexts, H = ring_held(o.ringed), g = h.kind ^ (h.kind >> 1), n = 0;
+        size_t chosen = word_at(o.chosen)[b];
+        for (size_t band = o.bands; band-- > 0;) { /* each band along the kind's path; the figure's only at the nodes it holds */
+            size_t bit = g >> band & 1, bc = ring_band_context(h.context, K, o.digits, band, o.bands), r = ring_held(o.ringed & (((size_t)1 << n) - 1));
+            word_at(o.g_place)[(h.place * N + n) * BAND + bit]++, word_at(o.g_context)[((h.place * BC + bc) * N + n) * BAND + bit]++;
+            if (o.ringed >> n & 1)
+                word_at(o.f_place)[(chosen * o.places + h.place) * H * BAND + r * BAND + bit]++,
+                    word_at(o.f_context)[((chosen * o.places + h.place) * ring_figure_contexts(o.ringed, BC, o.digits) + bc) * H * BAND + r * BAND + bit]++;
+            n = (n << 1) + 1 + bit;
+        }
     }
 }
 
 #ifndef __NVPTX__
 CARD_RUN(ring_shares, RingOps)
 CARD_RUN(ring_score, RingOps)
+CARD_RUN(ring_least, RingOps)
 CARD_RUN(ring_mix, RingOps)
+CARD_RUN(ring_mixed, RingOps)
 CARD_RUN(ring_count, RingOps)
-const CardLane ring_lanes[] = {{"ring_shares", ring_shares_lane}, {"ring_score", ring_score_lane}, {"ring_mix", ring_mix_lane}, {"ring_count", ring_count_lane}, {NULL, NULL}};
+const CardLane ring_lanes[] = {{"ring_shares", ring_shares_lane}, {"ring_score", ring_score_lane}, {"ring_least", ring_least_lane}, {"ring_mix", ring_mix_lane}, {"ring_mixed", ring_mixed_lane}, {"ring_count", ring_count_lane}, {NULL, NULL}};
 #endif

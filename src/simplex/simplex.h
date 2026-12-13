@@ -356,7 +356,6 @@ void simplex_free(Simplex *s);
 void simplex_reset_wave(Simplex *s);
 
 size_t simplex_canon(const Simplex *s, size_t v);
-size_t simplex_depth(const Simplex *s, size_t v);
 size_t simplex_kind(const Simplex *s, size_t v);
 const Face *simplex_faces(Simplex *s); /* the faces as they were born, laid out on first asking and kept from then on */
 size_t simplex_ensure_port(Simplex *s, size_t sym);
@@ -518,5 +517,6 @@ void simplex_lay(Simplex *s, Card *card);
 void simplex_enter(Simplex *s, size_t k);
 void simplex_take(Simplex *s, const size_t *drive, size_t y);
 void simplex_take_of(Simplex *s, const size_t *drive, size_t n, size_t y); /* the same over n drives of the hearer's own */
+void simplex_take_at(Simplex *s, size_t below, size_t at, size_t total); /* the same, given the drives below y, y's, and all */
 
 #endif

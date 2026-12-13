@@ -41,10 +41,6 @@ void card_send(Card *c, size_t at, const void *from, size_t size); /* a copy to 
 void card_fetch(Card *c, void *to, size_t at, size_t size);  /* a copy from the card in the same order: `to` holds it after card_wait */
 void card_run(Card *c, const char *kernel, size_t lanes, void **args); /* the kernel on `lanes` lanes, `thread_index` 0 on; the card
                                                            * sets them in blocks of the size it finds keeps most of it busy */
-size_t card_breadth(Card *c, const char *kernel);            /* how many of the kernel's lanes the card runs at once beside the processor (the stand-in, none) */
 void card_wait(Card *c);                                  /* every launch and copy asked for is done */
-size_t card_mark(Card *c);                                   /* a mark after the launches and copies asked for so far, as many in
-                                                           * flight as are made */
-void card_reached(Card *c, size_t mark);                     /* those before the mark are done; the card goes on with the rest */
 
 #endif

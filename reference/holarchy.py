@@ -79,21 +79,6 @@ class Saying:
             self.through[node] = [a + n - o for a, n, o in zip(t, now, was)]
             node = L.parent[node]
 
-    def lift(self, L, u):
-        """Unit u back among the rest: laid with nothing, where it was laid."""
-        if u >= len(L.unit_node):
-            return
-        node = L.unit_node[u]
-        was = self.own.get(node)
-        if was is None:
-            return
-        self.own[node] = [0, 0, 0]
-        self.all = [a - o for a, o in zip(self.all, was)]
-        while node:
-            t = self.through.get(node, [0, 0, 0])
-            self.through[node] = [a - o for a, o in zip(t, was)]
-            node = L.parent[node]
-
     def weight(self, L, node):                  # the units' weight through a run: those laid as laid, the rest by their counts
         t = self.through.get(node, [0, 0, 0])
         return L.through[node] - t[2] + t[1]
@@ -134,12 +119,6 @@ class Saying:
         if not tilt:
             return None
         return lambda sym: tilt.get(sym, one)
-
-
-def share16(a, b):
-    """a / b to 2^-16, the two moved down until b holds in half a span."""
-    down = max(b.bit_length() - PLACES // 2, 0)
-    return ((a >> down) << FRACTION) // ((b >> down) or 1)
 
 
 class Level:

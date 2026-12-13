@@ -66,32 +66,11 @@ void room_given_back(void);                          /* room freed but still hel
 #define HELD_ADD(z, a, b, what) (ckd_add((z), (a), (b)) ? refuse(what) : (void)0)
 #define NONE SIZE_MAX                                        /* no ring, no place, no contact */
 typedef uint32_t word;                              /* the card's register */
-#ifdef __NVPTX__
-typedef word reg;
-#else
-typedef size_t reg;
-#endif
-static inline word in_word(size_t v, const char *what) { return v > (word)~(word)0 ? refuse(what), 0 : (word)v; } /* a register
-                                                  * of the processor crossing to the card: refused past the card's word */
 
-/* Records. A shape lays the card's records (the wiring, step/wiring.h) in its words, and nothing is counted in one. It lays a record's fields one after another, each in as many binary places as it needs and whole within a word, a field
- * that would pass the word's end starting the next; a field of no places holds nought. A field is read out of its word into the
- * reader's register. A field that may hold none holds it as every one of its places set, and keeps it so as it widens. */
+/* Records. A record's fields lie one after another, each in as many binary places as it needs and whole within a span; a field
+ * of no places holds nought. A field that may hold none holds it as every one of its places set, and keeps it so as it widens. */
 
-enum { WORD_PLACES = sizeof(word) * CHAR_BIT, SHAPE_FIELDS = 8 };
-typedef struct { word words, at[SHAPE_FIELDS], shift[SHAPE_FIELDS], mask[SHAPE_FIELDS]; } Shape; /* a record's words; the word
-                                                  * each field lies in, where in it, and its places */
-
-static inline Shape shape_of(const size_t *width, size_t fields) {
-    Shape s = {1, {0}, {0}, {0}};
-    for (size_t f = 0, used = 0; f < fields; f++) {
-        if (!width[f]) continue;
-        if (used + width[f] > WORD_PLACES) s.words++, used = 0;
-        s.at[f] = s.words - 1, s.shift[f] = (word)used, s.mask[f] = (word)~(word)0 >> (WORD_PLACES - width[f]);
-        used += width[f];
-    }
-    return s;
-}
+enum { SHAPE_FIELDS = 8 };
 
 /* A pool of records on the processor, laid in its widest register, a span: each field as wide as the most it has held needs,
  * whole within a span, in the first with room; widened as a value would pass it (the pool laid out again where it lies), never
@@ -124,15 +103,5 @@ static inline void field_set(Records *p, size_t j, size_t f, size_t v) { /* a va
     *w = (*w & ~((span)p->s.mask[f] << p->s.shift[f])) | (span)v << p->s.shift[f];
 }
 static inline void field_put(Records *p, size_t j, size_t f, size_t v) { field_room(p, f, v), field_set(p, j, f, v); }
-
-static inline size_t ring_on(size_t at, size_t d, Count *turns) { /* one place on round a ring of d places, its turn kept */
-    if (++at < d) return at;
-    count_add_small(turns, 1);
-    return 0;
-}
-
-static inline reg ring_ahead(reg d, reg from, reg to) {  /* how far ahead of `from` `to` lies, counted forward round d places */
-    return to >= from ? to - from : to + (d - from);
-}
 
 #endif

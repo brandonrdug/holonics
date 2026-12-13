@@ -121,6 +121,7 @@ class Rings:
         self.tried = []                 # each period tried, period i + 1 at i: [phase, symbols counted, counts]
         self.heard = self.ticks = self.last = 0
         self.saying = None               # the figure held for the turn she is saying
+        self.unsaid = False              # heard with nothing told or said of it: the figures are not mixed symbol by symbol
         self.ringed = [False] * ((1 << (kinds - 1).bit_length()) - 1)   # by node: the figures hold that band (the coarse one, once a
                                                                          # ring is kept on it)
         self.lay()
@@ -186,6 +187,7 @@ class Rings:
         """Each time what she has heard doubles: the period tried that saves most is kept, where one pays for its name. Among
         whole turns that figures already hold, it lengthens the turn only where its phase saves more a symbol than the figures
         do; else it is kept above the turn, where its phase deals the figures."""
+        self.settle()
         places, best, most, saved = self.places(), None, 0, 0
         name = (len(self.tried).bit_length() + self.heard.bit_length()) << FRACTION
         for i, (_, n, count) in enumerate(self.tried):
@@ -245,25 +247,27 @@ class Rings:
         self.before, self.after, self.then, self.seen_other, self.began_after = {}, [], [], {}, {}   # names (below)
         self.other = self.closed = self.began = self.ended = None
         self.cut = 0
-        self.unsaid = False                        # heard with nothing told or said of it: the figures are not mixed symbol by symbol
+        self.waiting, self.turns, self.since_founded, self.wait_closed = [], 0, 0, False
         self.deal()
 
-    def deal(self):
-        """What each figure is given before a turn: its share of the turns held at this place of the rings above, and below
+    def dealt(self, u, other):
+        """What each figure is given before a turn: its share of the turns held at place u of the rings above, and below
         that its share of all turns, a figure not yet founded counted as one turn. A symbol that is none of the rings' kinds,
-        heard just before the turn, deals them again (names, below)."""
-        total, u = sum(self.held), self.upper_place()
+        heard just before the turn (other), deals them again (names, below). The figures' weights, and the unfounded one's."""
+        total = sum(self.held)
         low, fresh = [(h << FRACTION) // (total + 1) for h in self.held], ONE // (total + 1)
         at = [h[u] for h in self.held_at]
         n, seen = sum(at), sum(1 for a in at if a)
         if n:
             low, fresh = [((a << FRACTION) + seen * b) // (n + seen) for a, b in zip(at, low)], seen * fresh // (n + seen)
-        began = self.before.get(self.other) if self.other is not None else None
+        began = self.before.get(other) if other is not None else None
         if began:   # and above both, its share of the turns that began after the symbol just heard, where that was no kind of hers
             n, seen = sum(began.values()), len(began)
             low, fresh = [((began.get(c, 0) << FRACTION) + seen * b) // (n + seen) for c, b in enumerate(low)], seen * fresh // (n + seen)
-        self.weight = [[min(max(w, 1), ONE - 1) << HALF, 0] for w in low]
-        self.fresh = [min(max(fresh, 1), ONE - 1) << HALF, 0]
+        return [[min(max(w, 1), ONE - 1) << HALF, 0] for w in low], [min(max(fresh, 1), ONE - 1) << HALF, 0]
+
+    def deal(self):
+        self.weight, self.fresh = self.dealt(self.upper_place(), self.other)
         self.live, self.live_fresh = [list(w) for w in self.weight], list(self.fresh)   # the weights as the turn is heard or said
 
     def figure_contexts(self):
@@ -334,46 +338,93 @@ class Rings:
                 self.n2[c][(p * H + r) * 2 + bit] += 1
                 self.n3[c][((p * self.figure_contexts() + bcv) * H + r) * 2 + bit] += 1
 
-    def score(self):
-        """A whole turn heard: every figure scores it symbol by symbol, each on its own, and the mouth takes each symbol by
-        their mixture. A weight is a mantissa of a span's upper half and how many quarter spans it has been moved up."""
-        K = self.kinds
-        for p, k, y in self.turn_heard:
+    def score_turn(self, turn, weight, fresh):
+        """A whole turn scored by every figure, symbol by symbol, from the weights it was dealt (a mantissa of a span's upper
+        half and its moves up a quarter span): by symbol the mixture's drive and the ground's share, and the weights after."""
+        K, drives, grounds = self.kinds, [], []
+        for p, k, y in turn:
             p1, pg = self.shares(p, k)
-            q = [self.figure_shares(c, p, k, p1, pg) for c in range(len(self.held))]
-            low = min([e for _, e in self.weight] + [self.fresh[1]])
-            lined = [aligned(m, e - low) for m, e in self.weight]
-            drive = [sum(a * s[x] for a, s in zip(lined, q)) + aligned(self.fresh[0], self.fresh[1] - low) * pg[x] for x in range(K)]
+            q = [self.figure_shares(c, p, k, p1, pg) for c in range(len(weight))]
+            low = min([e for _, e in weight] + [fresh[1]])
+            lined = [aligned(m, e - low) for m, e in weight]
+            drives.append([sum(a * s[x] for a, s in zip(lined, q)) + aligned(fresh[0], fresh[1] - low) * pg[x] for x in range(K)])
+            grounds.append(pg[y])
+            weight, fresh = [stepped(w, s[y]) for w, s in zip(weight, q)], stepped(fresh, pg[y])
+        return drives, grounds, weight + [fresh]
+
+    def taken(self, turn, drives, grounds):
+        """The mouth takes each symbol by the mixture, and what it cost is kept, beside what the ground alone would cost."""
+        for (_, _, y), drive, g in zip(turn, drives, grounds):
             self.mouth.take(drive, y)
             self.code += lg(sum(drive)) - lg(drive[y])
-            self.ground_code += FRACTION * ONE - lg(pg[y])
+            self.ground_code += FRACTION * ONE - lg(g)
             self.scored += 1
-            self.weight = [stepped(w, s[y]) for w, s in zip(self.weight, q)]
-            self.fresh = stepped(self.fresh, pg[y])
 
-    def close(self):
-        """It joins the figure that scored it best, or founds one where none beat the ground."""
-        K, c = self.kinds, len(self.held)
-        self.ended = [list(w) for w in self.weight]   # what each figure scored the whole turn: they name it together (names)
-        for i, w in enumerate(self.weight):
-            if above(w, self.weight[c]) if c < len(self.held) else not above(self.fresh, w):
+    def chosen(self, fin):
+        """The figure that scored a turn best, or none (the last) where none beat the ground."""
+        F = c = len(fin) - 1
+        for i in range(F):
+            if above(fin[i], fin[c]) if c < F else not above(fin[F], fin[i]):
                 c = i
-        if c == len(self.held):
+        return c
+
+    def close(self, turn, fin, upper, began, after, then):
+        """It joins the figure that scored it best, or founds one where none beat the ground."""
+        F = len(self.held)
+        self.ended = [list(w) for w in fin[:F]]   # what each figure scored the whole turn: they name it together (names)
+        c = self.chosen(fin)
+        self.since_founded = 0 if c == F else self.since_founded + 1
+        if c == F:
             self.n2.append([0] * (self.n_places * len(self.figured) * 2))
             self.n3.append([0] * (self.n_places * self.figure_contexts() * len(self.figured) * 2))
-            self.held.append(0)
             self.held_at.append([0] * self.upper_places())
-            self.after.append({})
-            self.then.append(0)
+            self.held.append(0), self.after.append({}), self.then.append(0)
         self.held[c] += 1
-        self.held_at[c][self.upper_place()] += 1
-        for p, k, y in self.turn_heard:
+        self.held_at[c][upper] += 1
+        self.then[c] += then
+        self.turns += 1
+        for p, k, y in turn:
             self.count(c, p, k, y)
-        self.turn_heard = []
-        if self.began is not None:   # the turn began after a symbol that was none of the rings' kinds
-            self.before.setdefault(self.began, {})[c] = self.before.get(self.began, {}).get(c, 0) + 1
-            self.began_after[self.began] = self.began_after.get(self.began, 0) + 1
+        if began is not None:   # the turn began after a symbol that was none of the rings' kinds
+            self.before.setdefault(began, {})[c] = self.before.get(began, {}).get(c, 0) + 1
+            self.began_after[began] = self.began_after.get(began, 0) + 1
+        if after is not None:
+            self.after[c][after] = self.after[c].get(after, 0) + 1
         self.closed = c
+
+    # Heard in order with nothing told or said of it (unsaid), whole turns wait and are scored a batch at once against the
+    # figures as they stand: as many as have closed since a figure was last founded, and no more than a figure holds on the
+    # whole; one at a time where what is heard is told or said. A turn that founds one ends the batch, and those after it
+    # wait to be scored again.
+
+    def wait_turn(self):
+        batch = min(self.since_founded, self.turns // len(self.held) if self.held and self.unsaid else 1)
+        self.waiting.append((self.turn_heard, [self.upper_place(), self.began, None, 0]))
+        self.closed, self.wait_closed = None, True
+        if len(self.waiting) >= max(batch, 1):
+            self.settle_once()
+
+    def settle_once(self):
+        F, scores = len(self.held), []
+        for turn, (u, began, _, _) in self.waiting:
+            weight, fresh = self.dealt(u, began)
+            scores.append(self.score_turn(turn, weight, fresh))
+        done = 0
+        while done < len(self.waiting) and self.chosen(scores[done][2]) != F:
+            done += 1
+        done += done < len(self.waiting)           # the turn that founds one joins too
+        for b in range(done):                     # each taken by the mouth, then joined
+            self.taken(self.waiting[b][0], scores[b][0], scores[b][1])
+            self.close(self.waiting[b][0], scores[b][2], *self.waiting[b][1])
+        self.waiting = self.waiting[done:]
+        if self.waiting or not self.wait_closed:
+            self.closed = None                     # the last turn heard still waits, or something followed it
+        self.wait_closed = self.wait_closed and bool(self.waiting)
+
+    def settle(self):
+        """Every turn waiting scored and joined."""
+        while self.waiting:
+            self.settle_once()
 
     # ---- as a knower of a medium's symbols ---------------------------------------------------------------------------------
     # The figures score a whole turn at its carry (score), each symbol by the weights the symbols before it left. The same
@@ -403,7 +454,9 @@ class Rings:
             self.cut += bool(self.place())         # it cut a turn short
             if self.closed is not None and self.ended is not None:
                 self.after[self.closed][s] = self.after[self.closed].get(s, 0) + 1
-        self.other, self.closed, self.saying = s, None, None
+            if self.wait_closed:
+                self.waiting[-1][1][2] = s
+        self.other, self.closed, self.saying, self.wait_closed = s, None, None, False
         self.at, self.turn_heard, self.whole = [0] * len(self.at), [], bool(self.period)
         self.deal()
 
@@ -551,7 +604,10 @@ class Rings:
             self.began = self.other                # a turn begins: after the symbol just heard, where that was no kind of hers
         if self.closed is not None and self.ended is not None:
             self.then[self.closed] += 1            # a pixel followed the turn she heard at once
+        if self.wait_closed:
+            self.waiting[-1][1][3] += 1
         self.other = self.closed = None
+        self.wait_closed = False
         if not self.unsaid:                        # the turn's running weights are for what is told or said as it is heard; what
             self.moved(sym)                        # the figures learn is scored of the whole turn, and is the same without them
         self.saying = None
@@ -569,8 +625,8 @@ class Rings:
             t[1] += 1
         if self.turn(sym) == len(self.period) and self.period:  # a whole turn closed
             if self.whole:
-                self.score()
-                self.close()
+                self.wait_turn()
+            self.turn_heard = []
             tick = self.turn_above() == len(self.above)
             self.whole = True
             self.deal()
@@ -663,16 +719,6 @@ class Counters:
     def innermost(self):
         """The word's row: nought with nothing open, else one more than the innermost letter."""
         return self.word[-1][0] + 1 if self.word else 0
-
-    def innermost_after(self, sym):
-        """The word's row were sym said next."""
-        if sym in self.opens:
-            return self.opens[sym] + 1
-        if sym in self.shuts:
-            at = max((k for k, w in enumerate(self.word) if w[0] == self.shuts[sym]), default=None)
-            if at is not None:
-                return self.word[at - 1][0] + 1 if at else 0
-        return self.innermost()
 
     def weigh(self, j):
         """The places a letter of j lasts before it is let go: the first at which the closed that lasted as many are no more
@@ -1638,28 +1684,6 @@ def schooled_both(reps):
     return out, said, held
 
 
-def beside(reps):
-    """The school of sums and differences in six digits said beside a text that is no school. Before each round of the school
-    come letters (10 to 13) with no rest among them for longer than the places squared, then lines of a text: one in three
-    holds the equals twice (a letter, an equals, a letter, an equals, a letter), the others once."""
-    seq, said, held = schooled_both(reps)
-    rounds, line = [[]], 0
-    for y in seq:                                   # a round is every pair said once of each sign: twice the pairs, in lines
-        rounds[-1].append(y)
-        if y == 8:
-            line += 1
-            if line % (2 * len(said)) == 0 and len(rounds) < reps:
-                rounds.append([])
-    out = []
-    for r, school in enumerate(rounds):
-        out += [10 + (ones(i) + r) % 4 for i in range(600)] + [8]
-        for i in range(24):
-            a, b, c = 10 + ones(i + r) % 4, 10 + ones(3 * i + r) % 4, 10 + ones(5 * i + 1) % 4
-            out += [a, 7, b, 7, c, 8] if i % 3 == 0 else [a, 7, b, 8]
-        out += school
-    return out, said, held
-
-
 def named(squares):
     """The squares with names, a line each: a symbol for the square's figure (2 a box, 3 a bar, 4 a slope), the square, the
     same symbol again and a line's end (5); none of the four is a kind of the rings'. Returns the stream, and each square
@@ -1860,13 +1884,14 @@ def main():
     print("grey kinds=16 bands=%d rings=%s figures=%d names shown right=%d/16 the ground's counts=%d a figure's=%d (one cell of sixteen kinds: %d)" % (
         gr.bands, ",".join(map(str, gr.period)), len(gr.held), right, len(gr.g1) + len(gr.g0), len(gr.n2[0]) + len(gr.n3[0]),
         gr.n_places * gr.kinds + gr.n_places * gr.contexts * gr.kinds))
-    # Heard with nothing told or said of it (`unsaid`), as beside the card where a world is heard as many places at once: the
-    # rings learn the same figures and the same names as when every symbol's mixture is stepped.
+    # Heard with nothing told or said of it (`unsaid`), as beside the card where a world is heard as many places at once: whole
+    # turns wait and are scored a batch at once against the figures as they stood, beside the rings that score each turn alone.
     told, mute = Rings(2, Medium()), Rings(2, Medium())
     mute.unsaid = True
     for y in stream[:SQUARES * (SIDE * SIDE + 3)]:
         told.hear(y)
         mute.hear(y)
+    mute.settle()
     def learned(q):
         return (q.held, q.began_after, q.seen_other, q.after, q.then, q.before, q.weight, q.cut)
     print("names unsaid figures=%d followed=%s the same=%s" % (
@@ -1968,16 +1993,6 @@ def main():
             want = lambda a, b: ([a + b] if a + b < 6 else [1, a + b - 6]) if op == 6 else ([a - b] if a >= b else [9, b - a])  # noqa: E731
             right.append(sum(spoken(h, (a, op, b, 7), 8, len(want(a, b)) + 1) == want(a, b) for a, b in pairs))
     print("known places=4 wrote plus said=%d/%d unsaid=%d/%d minus said=%d/%d unsaid=%d/%d" % (right[0], len(said), right[1], len(held), right[2], len(said), right[3], len(held)))
-    s = Steps(14)   # the same school beside a text that is no school: gaps with no rest, lines that hold the equals twice
-    seq, said, held = beside(40)
-    for y in seq:
-        s.hear(y)
-    print("steps beside heard=%d tried=%d dead=%d kept=%s" % (s.heard, len(s.tries), sum(1 for t in s.tries.values() if t["dead"]), show(s, 14)))
-    right = []
-    for op in (6, 9):
-        for pairs in (said, held):
-            right.append(sum(asked(s, (a, op, b, 7), 8, 4) == (([a + b] if a + b < 6 else [1, a + b - 6]) if op == 6 else ([a - b] if a >= b else [9, b - a])) for a, b in pairs))
-    print("steps beside wrote plus said=%d/%d unsaid=%d/%d minus said=%d/%d unsaid=%d/%d" % (right[0], len(said), right[1], len(held), right[2], len(said), right[3], len(held)))
     s = Steps(9)
     seq, said, unsaid = schooled_places(36, 7)
     for y in seq:
