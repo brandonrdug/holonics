@@ -19,7 +19,7 @@ KERNEL ring_shares(RingOps o) {
     if (f == o.n_figure) ring_cell(gp, gc, NULL, NULL, K, o.bands, o.digits, turn[i].context, 0, room, q, NULL);
     else
         ring_cell(gp, gc, word_at(o.f_place) + (f * o.places + p) * ring_held(o.ringed) * BAND,
-                  word_at(o.f_context) + (f * o.places + p) * BC * ring_held(o.ringed) * BAND, K, o.bands,
+                  word_at(o.f_context) + (f * o.places + p) * ring_figure_contexts(o.ringed, BC, o.digits) * ring_held(o.ringed) * BAND, K, o.bands,
                   o.digits, turn[i].context, o.ringed, room, NULL, q);
 }
 
@@ -61,11 +61,11 @@ KERNEL ring_count(RingOps o) {
     const Met h = met_at(o.turn)[i];
     size_t N = ((size_t)1 << o.bands) - 1, BC = o.band_contexts, H = ring_held(o.ringed), g = h.kind ^ (h.kind >> 1), n = 0;
     for (size_t band = o.bands; band-- > 0;) { /* each band along the kind's path; the figure's only at the nodes it holds */
-        size_t bit = g >> band & 1, bc = ring_band_context(h.context, K, o.digits, band), r = ring_held(o.ringed & (((size_t)1 << n) - 1));
+        size_t bit = g >> band & 1, bc = ring_band_context(h.context, K, o.digits, band, o.bands), r = ring_held(o.ringed & (((size_t)1 << n) - 1));
         word_at(o.g_place)[(h.place * N + n) * BAND + bit]++, word_at(o.g_context)[((h.place * BC + bc) * N + n) * BAND + bit]++;
         if (o.ringed >> n & 1)
             word_at(o.f_place)[(o.chosen * o.places + h.place) * H * BAND + r * BAND + bit]++,
-                word_at(o.f_context)[((o.chosen * o.places + h.place) * BC + bc) * H * BAND + r * BAND + bit]++;
+                word_at(o.f_context)[((o.chosen * o.places + h.place) * ring_figure_contexts(o.ringed, BC, o.digits) + bc) * H * BAND + r * BAND + bit]++;
         n = (n << 1) + 1 + bit;
     }
 }

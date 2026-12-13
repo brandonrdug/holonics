@@ -75,9 +75,11 @@ This section is the one place the state is kept; it is rewritten in place.
   order 16 on the second half, pixels packed: 0.194). She also kept a ring of 2 above the squares: the file alternates two kinds of digit. Twin: a mixture of
   Bernoulli templates. A kind is said a band at a time, its Gray code's places coarse first, each band's cells two counts:
   two kinds are one band, and the same 2,000 digits in sixteen greys (`kinds=16`) keep the same rings, found on the coarse
-  band, 433 figures holding it and the ground the finer bands, and name 371 of 500 kept back (376 in black and white), in
-  49 MB of counts for every figure where one cell of sixteen kinds held 411 MB a figure. Held by the figures too, the
-  finer bands founded a figure on every digit's noise (341). A whole turn is scored on the card at its carry, a lane a figure, and the card writes the same squares
+  band, 437 figures holding it and the ground the finer bands, a finer band read beside the neighbours' coarse places, and
+  name 376 of 500 kept back as black and white does (371 with each band's neighbours alone), in 49 MB of counts for every
+  figure where one cell of sixteen kinds held 411 MB a figure. Held by the figures too, the finer bands founded a figure on
+  every digit's noise (341). Her grey drawings are thin: the rings tell the coarse band 10.0% as she draws, black and
+  white 13.3%, the world 13.1%. A whole turn is scored on the card at its carry, a lane a figure, and the card writes the same squares
   as the processor standing in for it (2,000 digits heard and 256 written in 11 seconds; 32 standing in). On all 60,000 digits, in 12 minutes on
   the card: the same rings, 2,139 figures (342 holding one square), 0.159 bits a pixel against 0.196 without figures, and her
   squares a median of 47 pixels from the nearest heard (the world's own 34). The card waits on one square at a time; many

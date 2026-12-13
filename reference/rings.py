@@ -234,6 +234,8 @@ class Rings:
         self.n_places, self.contexts = self.places(), self.kinds ** (len(self.period) + 1)
         self.bands = (self.kinds - 1).bit_length()
         self.nodes, self.band_contexts = (1 << self.bands) - 1, 2 ** (len(self.period) + 1)
+        if self.bands > 1:                         # below the coarse band, the digits' coarse places too
+            self.band_contexts *= self.band_contexts
         self.figured = [n for n in range(self.nodes) if self.ringed[n]]   # the nodes the figures hold, their cells in this order
         self.g1 = [0] * (self.n_places * self.nodes * 2)
         self.g0 = [0] * (self.n_places * self.band_contexts * self.nodes * 2)
@@ -264,12 +266,20 @@ class Rings:
         self.fresh = [min(max(fresh, 1), ONE - 1) << HALF, 0]
         self.live, self.live_fresh = [list(w) for w in self.weight], list(self.fresh)   # the weights as the turn is heard or said
 
+    def figure_contexts(self):
+        """A figure's contexts: the coarse band's alone where it holds no finer band, else every band's."""
+        return self.band_contexts if any(self.ringed[1:]) else 2 ** (len(self.period) + 1)
+
     def band_context(self, k, band):
-        """What each ring holds and the symbol before (k, a number in the kinds' radix), each read at a band."""
-        out = 0
-        for i in range(len(self.period) + 1):
+        """What each ring holds and the symbol before (k, a number in the kinds' radix), each read at a band, and below the
+        coarse band at the coarse band too."""
+        out, digits = 0, len(self.period) + 1
+        for i in range(digits):
             k, digit = divmod(k, self.kinds)
-            out |= ((digit ^ (digit >> 1)) >> band & 1) << i
+            g = digit ^ (digit >> 1)
+            out |= (g >> band & 1) << i
+            if band + 1 < self.bands:
+                out |= (g >> (self.bands - 1) & 1) << (digits + i)
         return out
 
     def path(self, y):
@@ -302,7 +312,7 @@ class Rings:
             p1 = above_nought(share(self.g1[at:at + 2], [ONE // 2] * 2))
             pg = above_nought(share(self.g0[bc * 2:bc * 2 + 2], p1))
             r = self.figured.index(n) if self.ringed[n] else None   # a figure's cells, at the nodes it holds
-            cell.append((p1, pg, None if r is None else (p * H + r) * 2, None if r is None else ((p * self.band_contexts + bcv) * H + r) * 2))
+            cell.append((p1, pg, None if r is None else (p * H + r) * 2, None if r is None else ((p * self.figure_contexts() + bcv) * H + r) * 2))
         return cell, self.by_bands([pg for _, pg, _, _ in cell])
 
     def figure_shares(self, c, p, k, cell, pg):
@@ -322,7 +332,7 @@ class Rings:
             if self.ringed[n]:                         # the figure's cells only at the nodes it holds
                 r = self.figured.index(n)
                 self.n2[c][(p * H + r) * 2 + bit] += 1
-                self.n3[c][((p * self.band_contexts + bcv) * H + r) * 2 + bit] += 1
+                self.n3[c][((p * self.figure_contexts() + bcv) * H + r) * 2 + bit] += 1
 
     def score(self):
         """A whole turn heard: every figure scores it symbol by symbol, each on its own, and the mouth takes each symbol by
@@ -350,7 +360,7 @@ class Rings:
                 c = i
         if c == len(self.held):
             self.n2.append([0] * (self.n_places * len(self.figured) * 2))
-            self.n3.append([0] * (self.n_places * self.band_contexts * len(self.figured) * 2))
+            self.n3.append([0] * (self.n_places * self.figure_contexts() * len(self.figured) * 2))
             self.held.append(0)
             self.held_at.append([0] * self.upper_places())
             self.after.append({})
