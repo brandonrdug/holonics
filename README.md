@@ -225,12 +225,12 @@ This section is the one place the state is kept; it is rewritten in place.
   and the places of her count, with a rate: how often a unit standing in it came back a moment, over the moments units stood
   in it, counted as she hears. Classes whose returns level 1 believes less than the ground are lent as a share by their
   rates, the rest told as a tilt. A unit's first letter is told too: the run so far is whole as often as units ended there,
-  and as often a unit begun is told; as she says, whether it is a standing one is dealt as it was told, and the unit spelled
-  inside that side. Heard as one place, 32 MB take 1.773 bits a letter in the last tenth against the lendings' 1.816. In
-  four samples of her writing the words the world says one to three times come back within a hundred words 139 to 372 times
-  in 1,000 (with the first letter untold 23 to 41, the world 217 to 258), but that is pieces glued into a word the world says
-  once and she says throughout ("thas" 159 times in 18,249 words), told whole as a unit begun by the standing units' rates
-  alone; words doubled 13 to 15 in 1,000 (the world 1; with the unit just said in the stretch of four, 33 to 40).
+  and as often the summands' share of a unit begun is lent. As she says, whether the unit begun is a standing one is dealt
+  by its share, and the unit spelled inside that side, its first letter the letters' own. Heard as one place, 32 MB take
+  1.773 bits a letter in the last tenth against the lendings' 1.816. In four samples of her writing the words the world says
+  one to three times come back within a hundred words 6 to 33 times in 1,000 (the lendings 6 to 14, the world 217 to 258),
+  words doubled 3 to 5 in 1,000 (8 or 9 before the unit just said had its own stretch, the world 1). Told whole by the
+  standing units' rates, a first letter glued pieces into a word the world says once ("thas" 159 times in 18,249 words).
 - **Level 1 lends down what it expects** ([`simplex_expected`](src/simplex/simplex.h)): the units its contexts give as much
   as one part in 2^8 of its wave, each with its share, lent to the letters as her last units are. Heard so as one place
   on one core, 32 MB take 0.20% fewer bits a letter, 0.4% in the first third and next to nothing in the last, at two
