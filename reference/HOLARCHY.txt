@@ -20,3 +20,7 @@ voiced held prompt='she fed her cat. ' own=9 other=5 class=2 said='she fed her d
 passage heard=21503 places a letter in 1000, second half: lendings=1153 passage=1143 classes=4.1:14/851F 4.2:19/517F 4.3:40/485F 4.4:33/414F 4.5:26/336F 4.6:13/145F 16.1:14/2875F 16.2:14/1788F 16.3:23/1406F 16.4:21/1216F 16.5:19/1095F 16.6:7/481F 64.1:5/7818S 64.2:9/5892S 64.3:22/4350F 64.4:53/2829F 64.5:71/1358F 64.6:33/488F 256.1:11/7043F 256.2:29/6312F 256.3:32/3994F 256.4:20/1757F 256.5:7/415F
 passage prompt='i fed my cat. ' sides=0/3 said='it was late. the cow ran. the sun set. it was late. she heard her dog. the sun set. the cow ran. a bird sang. i fed my son. a bird sang. it was late. the cow ran. i fed my fox. i fed my son. i fed my '
 passage prompt='she fed her cat. ' sides=0/7 said='she fed her fox. she saw her cat. it was late. the cow ran. the sun set. it was late. she saw her cat. she met her dog. she fed her son. she fed her fox. the cow ran. a bird sang. it was late. the cow'
+wires heard=40329 rest='r' kept=1: 12:0>0 33/99
+wires places a unit in 1000: without=5743 with=5743
+wires prompt='gina gave the cup to dan. dan thanked ' said='cara. rain fell. it grew cold. eve sent '
+wires prompt='eve sold the hat to wes. wes paid ' said='sam. the sun set. mia showed the book to'
