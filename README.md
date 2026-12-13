@@ -235,6 +235,13 @@ This section is the one place the state is kept; it is rewritten in place.
   words doubled 3 to 5 in 1,000 (8 or 9 before the unit just said had its own stretch, the world 1). Told whole by the
   standing units' rates, a first letter glued pieces into a word the world says once ("thas" 159 times in 18,249 words);
   told as a factor, with a drawn unit spent, the same pieces came back throughout ("ing", "ed").
+- **Wires** (`wired`, [`holarchy.h`](src/holarchy/holarchy.h)). A unit's place in a stretch between rests counted in its kind,
+  and a wire the j-th of a kind copying the i-th of that kind in the stretch before, kept where it saves more than its name,
+  every letter tried as the rest. Over 32 MB of prose (counted apart, a sentence's end the rest) 373 wires are kept and
+  save 26 millibits a unit; the first of the kind of "Alice" copies the sentence before's first 61 times in 100. Heard
+  with kinds and level 1's expectation at one place, 32 MB take 1.822 bits a letter in the second half (1.824 without
+  wires, 2 h 19 min). The bind rows stay 0 of 8 ("Bob thanked " gives "Pakistan"); their letters in place rise from 108
+  to 135 in 1,000, the name rows' from 0 to 105.
 - **Level 1 lends down what it expects** ([`simplex_expected`](src/simplex/simplex.h)): the units its contexts give as much
   as one part in 2^8 of its wave, each with its share, lent to the letters as her last units are. Heard so as one place
   on one core, 32 MB take 0.20% fewer bits a letter, 0.4% in the first third and next to nothing in the last, at two
