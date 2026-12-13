@@ -221,6 +221,8 @@ typedef struct {
     Kept kept;
     bool wired;                        /* wires between places in kinds, lent with the kinds (one place) */
     Wires wires;
+    const size_t *stops;               /* a trial (`stops=`): letters that close level 0's unit before and after them, the cut */
+    size_t n_stops;                    /* by certainty kept between them; none, the cut by certainty alone */
 } Holarchy;
 
 void holarchy_init(Holarchy *h, size_t levels);

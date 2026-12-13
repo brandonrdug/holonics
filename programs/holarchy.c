@@ -19,6 +19,7 @@ static bool unschooled; /* `unschooled`: the panel without the counters and the 
 static bool sight;  /* `sight`: the rings and their forbidding saying are knowers of the letters too (rings_knower, rings_gate) */
 static bool taught; /* `taught`: the panel's questions teach her as they are heard, as the world does (else holarchy_ask) */
 static bool kept; /* `passage`: what a passage keeps told the letters by class, in place of the lendings (holarchy.h, Kept) */
+static size_t stops[256], n_stops; /* `stops=32,46,10`: a trial, letters that close level 0's unit before and after them */
 static bool wired; /* `wired`: wires between places in kinds, lent with the kinds (holarchy.h, Wires; with `kinded`, one place) */
 static bool kinded, ahead; /* `kinded`: level 1's units in kinds, lent to its wave; `ahead`: level 1 lends down what it expects (one
                             * place, on the cores) */
@@ -378,6 +379,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     Holarchy h;
     holarchy_init(&h, levels), holarchy_surfaces(&h, crew, card), h.kinded = kinded && levels > 1, h.expects = ahead && levels > 1;
     h.wired = wired && h.kinded;
+    h.stops = stops, h.n_stops = n_stops;
     h.passage = kept && places == 1;
     Counters cs;
     Steps st;
@@ -882,6 +884,8 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "taught")) taught = true;
         else if (!strcmp(argv[i], "kinded")) kinded = true;
         else if (!strcmp(argv[i], "wired")) wired = true;
+        else if (!strncmp(argv[i], "stops=", 6))
+            for (char *e = argv[i] + 6; *e && n_stops < sizeof stops / sizeof *stops; e += *e == ',') stops[n_stops++] = strtoull(e, &e, 10);
         else if (!strcmp(argv[i], "ahead")) ahead = true;
         else if (!strcmp(argv[i], "passage")) kept = true;
         else if (!strncmp(argv[i], "asks=", 5)) asks = strtoull(argv[i] + 5, NULL, 10);

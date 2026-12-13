@@ -1064,6 +1064,12 @@ static void kinded_on(Holarchy *h, size_t unit, bool heard) {
     if (n) simplex_lend(m, SIMPLEX_TOLD - 1, port, mass, n);
 }
 
+static bool stopped(const Holarchy *h, size_t c) { /* whether a letter is one of the trial's stops (`stops`) */
+    for (size_t s = 0; s < h->n_stops; s++)
+        if (h->stops[s] == c) return true;
+    return false;
+}
+
 /* A moment of level k: each place's (place[i] hearing sym[i]) level 0 lent what level 1 lends it, or its unit heard into the hold;
  * the level hears them at once; the places whose certainty halved close a unit, and those units are the next moment above. */
 static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, const size_t *sym) {
@@ -1126,7 +1132,8 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     size_t nc = 0, *unit = L->cut + n;
     for (size_t i = 0; i < n; i++) {
         Run *r = &L->places[place[i]];
-        if (!r->at || L->out[i].most >= r->held - (r->held >> 1)) continue; /* not below half of what the last wave held */
+        bool stop = !k && r->at && (stopped(h, sym[i]) || stopped(h, L->runs.node[r->at].sym)); /* a stop closes it (`stops`) */
+        if (!r->at || (L->out[i].most >= r->held - (r->held >> 1) && !stop)) continue; /* not below half of what the last wave held */
         if (!k && !asked) { /* the unit's run, and every run it passed through, heard once more */
             counted_room(h);
             h->ended[r->at]++, h->units++;
@@ -1279,7 +1286,7 @@ size_t holarchy_say(Holarchy *h) {
         Level *L = &h->lv[k];
         Run *r = &L->places[here];
         size_t unit = NONE;
-        if (r->at && most < r->held - (r->held >> 1)) {
+        if (r->at && (most < r->held - (r->held >> 1) || (!k && (stopped(h, sym) || stopped(h, L->runs.node[r->at].sym))))) {
             unit = unit_of(L, r->at), r->at = 0;
             if (!k) lendings_on(&h->places[here], NONE), ahead_on(h, here, NONE);
             if (!k && h->n > 1 && h->passage) passage_said(h, unit, said);
