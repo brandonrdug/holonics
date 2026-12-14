@@ -7,6 +7,7 @@
     python3 tools/logic_panel.py cut FILE FROM ROWS OUT.tsv
     python3 tools/logic_panel.py school REPS WORLD.txt OUT.tsv [OPS [TOP ONE_IN]]
     python3 tools/logic_panel.py mix TURNS OUT FILE:OCTETS [FILE:OCTETS ...]
+    python3 tools/logic_panel.py relations LINES OUT.txt
 
 Prose can be read by how it wanders. Arithmetic and code cannot: after `7 * 3 = ` one continuation is right, and after
 `foo(bar(1, 2` what was opened has to be closed, innermost first. Whether she holds such a convention is read here, a row a
@@ -264,6 +265,53 @@ def school(reps, ops="+", top=10, one_in=0):
     return "".join(world), rows
 
 
+GIVERS = ("Emma Liam Olivia Hugo Noah Zoe Grace Victor Ella Oscar Ivy Felix Ruby Leo Nora Max Lucy Sam Rosa Ben Iris Jack Mia "
+          "Paul Clara Owen Lena Theo Ada Hugh Eva Carl Nina Dan Rita Ivan Lily Omar Sara Finn").split()
+ANIMALS = "dog fox hen owl bee rat bat cow pig ant elk yak goat lamb crow wolf bear frog duck mole".split()
+TITLES = "duke duchess baker farmer judge nurse pilot tailor miller sailor painter monk".split()
+CITIES = "Rome Berlin Madrid Oslo Vienna Lisbon Dublin Prague Athens Warsaw Bern Riga Sofia Kyiv".split()
+
+
+def relations(lines):
+    """A school of relations: lines of four shapes, each a name or a noun said once and taken back a sentence later, laid as the
+    sums' school is laid. Held out of it, for the panel's bind rows: every name and noun those rows use (Alice, Bob, Maria, John,
+    Peter, Susan, Hannah, David, cat, mouse, king, queen, Tom, Ann, London, Paris), the relation word "answered" (the spoken shape
+    is learned with other words), and the shape of "X has a red ball. Y has a blue ball. The red ball belongs to X" entirely. The
+    lines step through their choices by numbers that share no factor with how many there are: nothing is drawn."""
+    verbs, thanks, things = "gave lent sent handed showed".split(), "thanked called hugged greeted".split(), "book key map pen cup hat".split()
+    replies = "greeted praised thanked followed".split()
+    def pick(j, *sizes):   # the j-th of every choice of one from each, stepped through by a prime that does not divide their count
+        total = math.prod(sizes)
+        step = next(q for q in (7919, 104729, 1299709) if total % q)
+        at, out_ = j * step % total, []
+        for size in sizes:
+            out_.append(at % size)
+            at //= size
+        return out_
+    def two(pool, x, y):   # two of a pool, the second never the first
+        return pool[x], pool[(x + 1 + y) % len(pool)]
+    out = []
+    for k in range(lines):
+        shape, j = k % 4, k // 4   # the shapes in turn, each stepping through its own lines
+        if shape == 0:   # giving
+            x, y, v, t, w = pick(j, len(GIVERS), len(GIVERS) - 1, len(verbs), len(things), len(thanks))
+            a, b = two(GIVERS, x, y)
+            out.append("%s %s the %s to %s. %s %s %s.\n" % (a, verbs[v], things[t], b, b, thanks[w], a))
+        elif shape == 1: # chasing
+            x, y = pick(j, len(ANIMALS), len(ANIMALS) - 1)
+            a, b = two(ANIMALS, x, y)
+            out.append("The %s chased the %s. The %s ran from the %s.\n" % (a, b, b, a))
+        elif shape == 2: # speaking, the reply's word never "answered"
+            x, y, w = pick(j, len(TITLES), len(TITLES) - 1, len(replies))
+            a, b = two(TITLES, x, y)
+            out.append("The %s spoke to the %s. The %s %s the %s.\n" % (a, b, b, replies[w], a))
+        else:            # where
+            x, y = pick(j, len(CITIES), len(CITIES) - 1)
+            a, b = two(CITIES, x, y)
+            out.append("%s is north of %s. %s is south of %s.\n" % (a, b, b, a))
+    return "".join(out)
+
+
 def read(table):
     kinds, order = {}, []
     for label, prompt, written, reference in table:
@@ -316,6 +364,10 @@ def main(argv):
         with open(argv[3], "w", encoding="utf-8") as f:
             for label, prompt, reference in rows_:
                 f.write("%s\t%s\t%s\n" % (label, prompt, reference))
+        return 0
+    if len(argv) == 3 and argv[0] == "relations":
+        with open(argv[2], "w", encoding="utf-8") as f:
+            f.write(relations(int(argv[1])))
         return 0
     if len(argv) >= 4 and argv[0] == "mix":
         worlds = []

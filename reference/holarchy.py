@@ -150,94 +150,105 @@ class Level:
 
 class Registers:
     """Binding (holarchy_registers): what her passage chose, read at one place. A choice is a letter heard with under half her
-    wave; it begins a register, born after the symbol before it (that symbol's port) with the letters from it on, in reach till
-    that symbol comes again. Where the letters from a choice to the next begin a register in reach again (they agree to the
-    shorter's last letter, which the next choice's context decides), the edge from its symbol's port to each vertex of the
-    choice's own context is hit; wherever a vertex comes with a register in reach born after an edge's port and another letter
-    follows, the edge is broken, and one broken more than hit is let go. An edge is kept while its hits, each worth naming a port,
-    outweigh naming its two vertices and its breaks. At a context with a kept edge whose symbol has a register in reach, the register's letters are told
-    while she follows them: its first by the binary places of the edge's hits, a kind of state each, and the rest as another."""
+    wave, and a run of them is a span, ended by the first letter she was sure of. A span is a register; its role is its place
+    among the spans since the last rest (the prompt's start, or a symbol `rests` says rests), and every register of the passage
+    is in reach till the next rest. Where a span ends having begun a register's letters again (agreeing to the shorter's last),
+    the edge from that register's role to each vertex of the context the span began at is hit; where it began with that
+    register's first letter and went otherwise, the edge is broken where it is; and wherever a vertex comes with a register of an
+    edge's role in reach and another letter follows, the edge is broken. One broken more than hit is let go. An edge is kept
+    while its hits, each worth naming a port, outweigh naming its two ends and its breaks. At a context with a kept edge whose
+    role holds a register, the register's own letters are told while she follows them: its first by the binary places of the
+    edge's hits, a kind of state each, and the rest as another."""
 
-    def __init__(self, h):
-        self.h, self.edges, self.by_now, self.keep = h, {}, {}, {}
+    def __init__(self, h, rests=lambda y: False):
+        self.h, self.rests, self.edges, self.keep = h, rests, {}, set()
         self.rest()
 
     def rest(self):
-        self.ctx, self.latest, self.regs, self.hist, self.seg, self.told, self.at = [], {}, [], [], None, None, 0
+        self.ctx, self.reg, self.hist, self.seg_ctx, self.shut, self.shut_ctx = [], [], [], [], [], []
+        self.open, self.rested, self.told, self.at, self.before = False, False, None, 0, 0
 
-    def kept(self, b, v):
-        return b in self.keep.get(v, ())
+    def reg_len(self, k):
+        start, end = self.reg[k]
+        return (len(self.hist) if end is None else end) - start
 
     def weigh(self, b, v, hit):                     # an edge hit or broken, and kept or not
         m, e = self.h.lv[0].m, self.edges.setdefault((b, v), [0, 0])
         e[0 if hit else 1] += 1
-        self.by_now.setdefault(v, set()).add(b)
+        kept = e[0] > e[1] and (e[0] - e[1]) * len(m.port_sym).bit_length() > 2 * len(m.depth).bit_length()
         if e[1] > e[0]:                             # broken more than hit: let go, to come back fresh at its next hit
             del self.edges[(b, v)]
-            self.by_now[v].discard(b)
-        if (e[0] - e[1]) * len(m.port_sym).bit_length() > 2 * len(m.depth).bit_length():
-            self.keep.setdefault(v, set()).add(b)
+        if kept:
+            self.keep.add((b, v))
         else:
-            self.keep.get(v, set()).discard(b)
+            self.keep.discard((b, v))
 
-    def close(self):
-        """The letters since the last choice end: each register in reach then, begun again or not (one that began with another
-        letter was broken where that letter came)."""
-        start, ctx0, reach = self.seg
-        seg = self.hist[start:]
-        for b, r in sorted(reach.items()):
-            s, _, end = self.regs[r]
-            rs, n = self.hist[s:end], min(end - s, len(seg)) - 1
-            if rs[:1] == seg[:1]:
-                for v in ctx0 if rs[:n] == seg[:n] else sorted(v for v in ctx0 if b in self.by_now.get(v, ())):
-                    self.weigh(b, v, rs[:n] == seg[:n])
+    def reached(self, sym, flow, learn):
+        """The place's own part: a passage rested before lets go; a span that ends is read against every register before it;
+        a choice that follows none begins a span; the letters run on, and what is told follows them while she does."""
+        if self.rested:
+            self.hist, self.reg, self.open, self.rested, self.told = [], [], False, False, None
+        rest = self.rests(sym)
+        choice = not rest and flow * 2 < WAVE
+        self.before, self.shut = len(self.reg), []
+        if self.open and not choice:                # the span ends: each register before it, begun again by it or not
+            k = len(self.reg) - 1
+            start_k = self.reg[k][0]
+            length = len(self.hist) - start_k
+            self.reg[k][1], self.open = len(self.hist), False
+            for q in range(k) if learn else ():
+                start, n = self.reg[q][0], min(self.reg_len(q), length)
+                if n and self.hist[start] == self.hist[start_k]:
+                    self.shut.append((q, self.hist[start:start + n] == self.hist[start_k:start_k + n]))
+            self.shut_ctx, self.seg_ctx = self.seg_ctx, self.shut_ctx
+        if choice and not self.open:                # a span begins, its role the next
+            self.reg.append([len(self.hist), None])
+            self.open, self.seg_ctx = True, list(self.ctx)
+        if self.told is not None:                   # the register told, its own letters while she follows them
+            i = self.reg[self.told][0] + self.at
+            if self.at + 1 < self.reg_len(self.told) and self.hist[i] == sym:
+                self.at += 1
+            else:
+                self.told, self.at = None, 0
+        if rest:
+            self.rested = True
+        else:
+            self.hist.append(sym)
 
-    def heard(self, sym, learn):
+    def heard(self, sym, learn, hers):
         m = self.h.lv[0].m
-        for v in self.ctx if learn else ():         # each edge here whose symbol bore a register in reach that begins otherwise
-            for b in sorted(self.by_now.get(v, ())):
-                if b in self.latest and self.hist[self.regs[self.latest[b]][0]] != sym:
+        self.reached(sym, WAVE if hers else m.heard_flow, learn)
+        for v in self.ctx if learn else ():         # each edge here whose role held a register that begins otherwise
+            for b in sorted(r for (r, u) in self.edges if u == v):
+                if b < self.before and self.hist[self.reg[b][0]] != sym:
                     self.weigh(b, v, False)
-        if m.heard_flow * 2 < WAVE and self.ctx and self.hist:  # a choice, after a symbol
-            if learn and self.seg is not None:
-                self.close()
-            start, born = len(self.hist), m.port_sym.index(self.hist[-1])
-            self.seg = (start, list(self.ctx), dict(self.latest))
-            if self.regs:
-                self.regs[-1][2] = start
-            self.regs.append([start, born, None])
-            self.latest[born] = len(self.regs) - 1
-        self.follow(sym)
+        for v in self.shut_ctx if learn and self.shut else ():
+            for b, again in self.shut:
+                if again or (b, v) in self.edges:
+                    self.weigh(b, v, again)
+        self.ctx = list(m.act)
 
     def hear(self, sym):
-        self.heard(sym, True)
+        self.heard(sym, True, False)
 
     def heed(self, sym):
-        self.heard(sym, False)
+        self.heard(sym, False, False)
 
     def follow(self, sym):
-        self.hist.append(sym)
-        m = self.h.lv[0].m
-        self.ctx = list(m.act)
-        if sym in m.port_sym:
-            self.latest.pop(m.port_sym.index(sym), None)  # its symbol come again: the register born after it is out of reach
-        if self.told is not None:
-            i = self.regs[self.told][0] + self.at
-            self.told, self.at = (self.told, self.at + 1) if i + 1 < len(self.hist) and self.hist[i] == sym else (None, 0)
+        self.heard(sym, False, True)
 
     def says(self):
-        m, best = self.h.lv[0].m, None
+        m, best, closed = self.h.lv[0].m, None, len(self.reg) - self.open
         for i, v in enumerate(self.ctx if self.told is None else ()):  # a context lies shallow to deep
-            for b in self.keep.get(v, ()):
-                if b in self.latest:
-                    hits = self.edges[(b, v)][0]
-                    key = (hits, i, -b)
-                    best = max(best, (key, self.latest[b])) if best else (key, self.latest[b])
+            for (b, u) in sorted(self.keep):
+                if u == v and b < closed:
+                    key = (self.edges[(b, v)][0], i, -b)
+                    best = max(best, (key, b)) if best else (key, b)
         if best:
             self.told, self.at, self.told_hits = best[1], 0, best[0][0]
         if self.told is None:
             return None
-        said = self.hist[self.regs[self.told][0] + self.at]
+        said = self.hist[self.reg[self.told][0] + self.at]
         return (lambda sym: 1 << (PLACES // 2) if sym == said else 0), (0 if self.at else self.told_hits.bit_length())
 
 
@@ -783,23 +794,29 @@ def school(laps):
 
 
 def bound():
-    """A lap of the school heard at one place with the registers a knower and without: the edges kept, and what she says
-    after giving lines asked with a line end first, one of them with names she never heard."""
-    text = school(1)
+    """Four laps of the 56 givings, stepped through by 23 (and five more a lap) so no giver follows from the line before, heard at
+    one place with the registers a knower (a line end rests) and without: the edges kept, and what she says after two giving
+    lines asked from a prompt's start, one of them with names she never heard."""
+    names, verbs, things = ["Emma", "Liam", "Olivia", "Hugo", "Noah", "Zoe", "Grace", "Victor"], ["gave", "lent", "sent", "showed"], ["book", "key", "map", "pen"]
+    text = ""
+    for k in range(56 * 4):
+        p = (k * 23 + k // 56 * 5) % 56
+        i, j = p // 7, p % 7 + (p % 7 >= p // 7)
+        text += f"{names[i]} {verbs[(i * 8 + j) * 5 % 4]} the {things[(i * 8 + j) * 5 // 4 % 4]} to {names[j]}. {names[j]} thanked {names[i]}.\n"
     for on in (False, True):
         h = Holarchy(2)
-        reg = Registers(h)
+        reg = Registers(h, lambda y: y == 10)
         h.knowers = [reg] if on else []
         for ch in text:
             h.hear(ord(ch))
         h.ask(True)
         said = []
-        for prompt in ("\nEmma gave the book to Liam. Liam thanked ", "\nAlice gave the book to Bob. Bob thanked "):
+        for prompt in ("Emma gave the book to Liam. Liam thanked ", "Alice gave the book to Bob. Bob thanked "):
             h.reset()
             for ch in prompt:
                 h.hear(ord(ch))
             said.append("".join("/" if y == 10 else chr(y) for y in (h.say() for _ in range(12)) if y is not None))
-        print(f"bound {'registers' if on else 'plain'} heard={len(text)} edges={len(reg.edges)} kept={sum(map(len, reg.keep.values()))} "
+        print(f"bound {'registers' if on else 'plain'} heard={len(text)} edges={len(reg.edges)} kept={len(reg.keep)} "
               f"hits={sum(e[0] for e in reg.edges.values())} broken={sum(e[1] for e in reg.edges.values())} said='{'|'.join(said)}'")
 
 

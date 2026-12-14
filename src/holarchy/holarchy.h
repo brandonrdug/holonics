@@ -168,35 +168,33 @@ void holarchy_know(Holarchy *h, Knower k);
 Knower holarchy_voice(Holarchy *h);
 
 /* Binding: what her passage chose, read at each place (reference/holarchy.py Registers). A choice is a letter heard with under
- * half her wave; it begins a register, born after the symbol before it (that symbol's port) with the letters from it on, in reach
- * till that symbol comes again. Where the letters from a choice to the next begin a register in reach again (they agree to the
- * shorter's last letter, which the next choice's context decides), the edge from its symbol to each vertex of the choice's own
- * context is hit; wherever a vertex comes with a register in reach born after an edge's symbol and another letter follows, the
- * edge is broken, and one broken more than hit is let go. An edge is kept while its hits, each worth naming a port, outweigh naming
- * its two vertices and its breaks. At a context with a kept edge whose symbol has a register in reach, the register's letters are
- * told while she follows them: its first by the binary places of the edge's hits, a kind of state each, and the rest as another.
- * Each place has registers of its own and every place weighs the one set of edges, in the places' order; where many places hear
- * at once she tells nothing (no told junction's tube learns on the card), and a place's letter is read once its flow has come,
- * beside the card's next moment, with the context it was told at: every place's own part on any core, then the edges, which touch
- * their own vertex's row alone, a class of vertices a core, each through every place in order. Every place but hers lets go the
- * letters no register can be read by again. Symbols another holds (Registers' others: a raster's) are not hers to bind. */
+ * half her wave, and a run of them is a span, ended by the first letter she was sure of: a word she never heard is one span. A
+ * span is a register; its role is its place among the spans since the last rest (the prompt's start, or a symbol the caller says
+ * rests: the steps' rests), and every register of the passage is in reach till the next rest. Where a span ends having begun a
+ * register's letters again (agreeing to the shorter's last), the edge from that register's role to each vertex of the context the
+ * span began at is hit; where it began with that register's first letter and went otherwise, the edge is broken where it is; and
+ * wherever a vertex comes with a register of an edge's role in reach and another letter follows, the edge is broken. One broken
+ * more than hit is let go. An edge is kept while its hits, each worth naming a port, outweigh naming its two ends and its breaks.
+ * At a context with a kept edge whose role holds a register, the register's own letters are told while she follows them: its
+ * first by the binary places of the edge's hits, a kind of state each, and the rest as another. Where many places hear at once
+ * she tells nothing (no told junction's tube learns on the card), and a place's letter is read once its flow has come, beside the
+ * card's next moment, with the context it was told at: every place's own part on any core, then the edges, which touch their own
+ * vertex's row alone, a class of vertices a core, each through every place in order. Symbols another holds (others: a raster's
+ * kinds) are not hers to bind. */
 typedef struct { size_t *at, n, cap; } Row; /* a row of words that grows */
 typedef struct {
-    Row reg, hist, ctx, seg_ctx, seg_reach, latest, first; /* a register: its first letter's place in hist, the port it was born
-                                  * after, where its letters end (NONE: open); the letters; the context now; the last choice's context
-                                  * and the registers in reach then (port, register); by port, the register born after it in reach,
-                                  * and that register's first letter */
-    size_t seg_start, told, at, told_hits; /* where the last choice's letters began (NONE: none since a rest); the register told,
-                                  * how far, and the hits of the edge that told it */
-    Row shut, shut_ctx;          /* the last symbol's: each register its choice read (port, begun again) and the context it is weighed at */
-    Row told_at[1 + 1];          /* where many places hear at once, the context each of the last two moments was told at */
-    size_t own, own_was, born, born_was; /* and the ports whose registers it changed (NONE: none), with the first letter each held */
-    size_t kept;                 /* the letters kept when they were last let go (at a place not hers): let go again at twice */
-    bool apart;                  /* the last symbol was not hers to bind (Registers' others): nothing is told */
+    Row reg, hist, ctx, seg_ctx;   /* by role, each register's first letter's place in hist and where it ends (NONE: open); the
+                                    * letters since the rest; the context now; the context the open span began at */
+    Row shut, shut_ctx;            /* the last symbol's: each register a span it ended was read against (role, begun again), and
+                                    * the context that span began at */
+    Row told_at[1 + 1];            /* where many places hear at once, the context each of the last two moments was told at */
+    size_t before;                 /* the registers in reach before the last symbol */
+    size_t told, at, told_hits;    /* the register told, how far, and the hits of the edge that told it (NONE: none) */
+    bool open, rested, apart;      /* a span is open; a rest came (the passage let go at the next symbol); the last symbol was another's */
 } Reach;
 typedef struct {
     Holarchy *h;
-    Row *live;                 /* by an edge's second vertex, the ports in order, each with its hits, breaks and whether kept */
+    Row *live;                 /* by an edge's vertex, the roles in order, each with its hits, breaks and whether kept */
     size_t n_rows;
     Reach *reach;              /* each place's registers, and the place heard, followed and told */
     size_t n_reach, here;
@@ -206,11 +204,11 @@ typedef struct {
     const Row *settling;       /* the list being read and the moment it was told at */
     size_t settling_at;
     Row *weighs;               /* by core and class, what the core's places weigh at the vertices of the class (turn, vertex, at
-                                * the last choice's context or not): each class met core by core, so in the places' order */
-    size_t n_weighs;
-    size_t classes;            /* the edges weighed in classes of their vertices, a class a part */
-    size_t others, n_others;   /* set by the caller: symbols others to n_others past it are not hers to bind (a raster's kinds,
-                                * which the rings hold): they are not heard, and nothing is told while they come */
+                                * the context a span began at or not): each class met core by core, so in the places' order */
+    size_t n_weighs, classes;
+    size_t others, n_others;   /* set by the caller: symbols others to n_others past it are not hers to bind */
+    bool (*rests)(const void *of, size_t sym); /* set by the caller: whether a symbol rests the passage (none: only a prompt's start) */
+    const void *rests_of;
 } Registers;
 void holarchy_registers_init(Registers *r, Holarchy *h);
 void holarchy_registers_free(Registers *r);

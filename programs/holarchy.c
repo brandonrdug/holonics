@@ -420,6 +420,16 @@ static void steps_kept(const Steps *st, const char *when) { /* the tries the ste
     fprintf(stderr, "\n");
 }
 
+/* A symbol a kept try of the steps rests on: the registers' passages rest there. */
+static bool rests_steps(const void *of, size_t sym) {
+    const Steps *s = of;
+    for (size_t k = 0; k < s->n_kept; k++)
+        if (!s->tries[s->kept[k]].dead && s->tries[s->kept[k]].rest == sym) return true;
+    return false;
+}
+
+static bool line_end(const void *of, size_t sym) { return (void)of, sym == '\n'; } /* the binding test's rest */
+
 typedef struct { Knower sees; Rings *rings; const unsigned char *buf; size_t n, ms; } Seen;
 static void rings_in_order(void *ctx) { /* the world heard by the rings in its order, unsaid, every turn scored */
     Seen *s = ctx;
@@ -479,6 +489,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     knower_name[h.n_knowers] = "opens", holarchy_know(&h, opens), knower_name[h.n_knowers] = "steps", holarchy_know(&h, adds);
     Registers reg;
     holarchy_registers_init(&reg, &h), reg.others = pixel_first, reg.n_others = sight ? pixel_kinds : 0; /* a raster is the rings' */
+    reg.rests = rests_steps, reg.rests_of = &st;
     if (bound) knower_name[h.n_knowers] = "registers", holarchy_know(&h, holarchy_registers(&reg));
     Knower sees = rings_knower(&rings);
     if (sight) h.lv[0].m.banded = rings.kinds, h.lv[0].m.band_first = pixel_first; /* her mouth draws a pixel's kinds a band at a time */
@@ -775,18 +786,18 @@ static void run_voiced(void) {
  * lines asked with a line end first, one of them with names she never heard. */
 static void run_bound(void) {
     const char *names[] = {"Emma", "Liam", "Olivia", "Hugo", "Noah", "Zoe", "Grace", "Victor"}, *verbs[] = {"gave", "lent", "sent", "showed"};
-    const char *things[] = {"book", "key", "map", "pen"}, *prompts[] = {"\nEmma gave the book to Liam. Liam thanked ", "\nAlice gave the book to Bob. Bob thanked "};
-    char text[8192];
+    const char *things[] = {"book", "key", "map", "pen"}, *prompts[] = {"Emma gave the book to Liam. Liam thanked ", "Alice gave the book to Bob. Bob thanked "};
+    char text[65536];
     size_t len = 0;
-    for (size_t i = 0; i < 8; i++)
-        for (size_t j = 0; j < 8; j++)
-            if (i != j)
-                len += (size_t)snprintf(text + len, sizeof text - len, "%s %s the %s to %s. %s thanked %s.\n", names[i], verbs[(i * 8 + j) * 5 % 4],
-                                        things[(i * 8 + j) * 5 / 4 % 4], names[j], names[j], names[i]);
+    for (size_t k = 0; k < 56 * 4; k++) { /* the 56 givings, a pair a line, stepped through by 23 so no giver follows from the last */
+        size_t p = (k * 23 + k / 56 * 5) % 56, i = p / 7, j = p % 7 + (p % 7 >= p / 7);
+        len += (size_t)snprintf(text + len, sizeof text - len, "%s %s the %s to %s. %s thanked %s.\n", names[i], verbs[(i * 8 + j) * 5 % 4],
+                                things[(i * 8 + j) * 5 / 4 % 4], names[j], names[j], names[i]);
+    }
     for (size_t on = 0; on < 2; on++) {
         Holarchy h;
         Registers reg;
-        holarchy_init(&h, 2), holarchy_surfaces(&h, crew, card), holarchy_registers_init(&reg, &h);
+        holarchy_init(&h, 2), holarchy_surfaces(&h, crew, card), holarchy_registers_init(&reg, &h), reg.rests = line_end;
         if (on) holarchy_know(&h, holarchy_registers(&reg));
         for (size_t i = 0; i < len; i++) holarchy_hear(&h, (unsigned char)text[i]);
         holarchy_ask(&h, true);
