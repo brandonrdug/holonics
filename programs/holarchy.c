@@ -25,7 +25,7 @@ static size_t places = 1; /* `places=P`: the world heard as P places at once, ea
 static const char *traced; /* `trace=again,bind`: the panel's rows so labelled are traced (trace_row) */
 static const char *knower_name[8]; /* the knowers' names, in the order known */
 enum { P_START, P_COUNTERS, P_RINGS, P_PLACES, P_TAIL, P_PANEL, P_SIGHT, PARTS }; /* the panel's parts, timed (part[P_START]: when it began) */
-static const char *const parts_named[PARTS] = {"", "counters", "rings in order", "places", "tail", "panel", "sight"};
+static const char *const parts_named[PARTS] = {"", "counters past the places", "rings in order", "places", "tail", "panel", "sight"};
 static size_t part[PARTS];
 
 static size_t now_ms(void) {
@@ -271,6 +271,12 @@ static void run_places(void) {
     free(voices);
 }
 
+typedef struct { Counters *cs; const unsigned char *buf; size_t n; } Counted;
+static void counters_heard(void *ctx) { /* the world heard by the counters in its order */
+    const Counted *c = ctx;
+    for (size_t i = 0; i < c->n; i++) counters_hear(c->cs, c->buf[i]);
+}
+
 /* `holarchy panel WORLD N LEVELS PANEL.tsv`: she hears the first N octets of WORLD and writes after each prompt of a panel
  * (tools/logic_panel.py): a line `label<TAB>prompt<TAB>reference` in, `label<TAB>prompt<TAB>written<TAB>reference` out, with as many
  * symbols written as the reference holds, half as many again, and eight more. The counters and the steps (src/ring) are
@@ -312,12 +318,12 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     if (places > 1) {
         size_t bulk = tail && tail < got ? got - tail : got; /* the octets heard as many places */
         while (bulk < got && bulk && buf[bulk - 1] != '\n') bulk++;
-        /* the steps have a place each: they hear the many places there, and tell each place's wave. The counters and the rings
-         * hear the world here in order, beside the card: the counters' test of a pair's bounds is a test of one long stream (at
-         * a place each, 4,096 places of an 83 MB world, it kept no pair) */
-        for (size_t i = 0; i < bulk && !unschooled; i++) counters_hear(&cs, buf[i]);
+        /* the steps have a place each: they hear the many places there, and tell each place's wave. The counters hear the world
+         * in order on a core of their own, the rings here before the places: the counters' test of a pair's bounds is a test of
+         * one long stream (at a place each, 4,096 places of an 83 MB world, it kept no pair) */
+        Counted heard = {&cs, buf, unschooled ? 0 : bulk};
+        Aside *counting = aside_begin(crew, counters_heard, &heard); /* on a core of their own, beside the places */
         size_t t0 = now_ms();
-        part[P_COUNTERS] = t0 - part[P_START];
         rings.unsaid = true; /* nothing is told or said of what the many places hear: the figures learn the same without it */
         for (size_t i = 0; i < bulk && sight; i++) sees.hear(sees.self, buf[i]);
         rings.unsaid = false, rings_settle(&rings);
@@ -338,7 +344,9 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         free(place), free(sym);
         fprintf(stderr, "heard: the rings in order in %zu ms, %zu places in %zu ms, second half millibits a letter=%zu\n", t1 - t0, places,
                 now_ms() - t1, counted ? (spent / counted * 1000) >> HOLD_FRACTION : 0);
-        part[P_RINGS] = t1 - t0, part[P_PLACES] = now_ms() - t1, part[P_TAIL] = now_ms();
+        part[P_RINGS] = t1 - t0, part[P_PLACES] = now_ms() - t1, part[P_COUNTERS] = now_ms();
+        aside_end(counting), part[P_COUNTERS] = now_ms() - part[P_COUNTERS], part[P_TAIL] = now_ms(); /* what the counters took
+                                                                                                        * past the places */
         if (bulk < got) holarchy_reset(&h); /* the last stretch at one place: the knowers hear it there and are told */
         size_t tail_spent = 0, tail_n = 0;
         for (size_t i = bulk; i < got; i++, tail_n++) {

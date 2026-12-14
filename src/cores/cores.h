@@ -23,4 +23,11 @@ void crew_run(Crew *c, size_t parts, Part *part, void *ctx); /* one phase, ended
 void crew_weighed(Crew *c, size_t parts, Weight *before, Part *part, void *ctx); /* the same, each core a run of equal work */
 void crew_close(Crew *c);
 
+/* Work beside: fn on a thread of its own, free to take any core the crew may use (in practice a sibling its threads leave idle),
+ * while the caller goes on; fn may run phases of the crew, which the caller then leaves alone until it ends. Ended when the
+ * caller waits for it. Where no thread can be had, fn is worked at once. */
+typedef struct Aside Aside;
+Aside *aside_begin(const Crew *c, void (*fn)(void *ctx), void *ctx);
+void aside_end(Aside *a);
+
 #endif

@@ -17,6 +17,7 @@ struct Crew {
     atomic_uint gen, done, sleeping, risen, stop, spin; /* risen: sleepers up this phase; spin: pauses before a core sleeps */
     Part *part; void *ctx; size_t parts;           /* the phase: its parts and what they work on */
     Weight *before;                              /* the weight of the parts before each, or none: every part weighs alike */
+    cpu_set_t may;                               /* the cores the program may use */
 };
 
 typedef struct { Crew *crew; size_t core; } Seat;
@@ -107,6 +108,7 @@ Crew *crew_open(size_t want) {
     cpu_set_t may;
     if (sched_getaffinity(0, sizeof may, &may)) { CPU_ZERO(&may); CPU_SET(0, &may); }
     Crew *c = calloc(1, sizeof *c);
+    c->may = may;
     c->cpu = calloc(CPU_SETSIZE + (size_t)want, sizeof *c->cpu);
     if (!c->cpu) { fputs("cores: out of memory\n", stderr); exit(1); }
     for (size_t cpu = 0; cpu < CPU_SETSIZE && (!want || c->n < want); cpu++)
@@ -159,4 +161,28 @@ void crew_close(Crew *c) {
     pthread_mutex_destroy(&c->lock);
     pthread_cond_destroy(&c->wake);
     free(c->thread), free(c->cpu), free(c);
+}
+
+struct Aside { pthread_t thread; void (*fn)(void *); void *ctx; };
+
+static void *aside_run(void *arg) {
+    Aside *a = arg;
+    a->fn(a->ctx);
+    return NULL;
+}
+
+Aside *aside_begin(const Crew *c, void (*fn)(void *ctx), void *ctx) {
+    Aside *a = malloc(sizeof *a);
+    pthread_attr_t at;
+    bool made = a && !pthread_attr_init(&at);
+    if (made && c) pthread_attr_setaffinity_np(&at, sizeof c->may, &c->may); /* not the caller's core, where it is pinned */
+    if (a) *a = (Aside){.fn = fn, .ctx = ctx};
+    made = made && !pthread_create(&a->thread, &at, aside_run, a);
+    if (a && (pthread_attr_destroy(&at), made)) return a;
+    free(a), fn(ctx);
+    return NULL;
+}
+
+void aside_end(Aside *a) {
+    if (a) pthread_join(a->thread, NULL), free(a);
 }
