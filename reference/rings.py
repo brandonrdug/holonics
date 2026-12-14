@@ -569,21 +569,71 @@ class Rings:
             self.saying = self.mouth.pick([m >> HALF for m, _ in self.weight]) if self.held else None
             self.closed, self.ended = said, None   # the figure she has just said: its name may follow
 
+    def shifted(self, s):
+        """The turn heeded moved by shift s, each ring's place by its own amount within an eighth of its period either way (s
+        names them in the radix of their widths): by place, what it holds there (the turn's commonest kind where nothing moved
+        in) and the context the rings would have held, turned from where they stood as it began."""
+        lines, last, _, kinds = self.heeded
+        lines, at, count, back, out = [list(line) for line in lines], [0] * len(self.period), [0] * self.kinds, 0, []
+        for y in kinds:
+            count[y] += 1
+            back = y if count[y] > count[back] else back
+        for p in range(self.places()):
+            src, radix, q, t, ok = 0, 1, p, s, True
+            for d in self.period:
+                e = d >> 3
+                o, frm = t % (2 * e + 1), q % d + e
+                if frm < o or frm - o >= d:
+                    ok = False
+                else:
+                    src += (frm - o) * radix
+                q, t, radix = q // d, t // (2 * e + 1), radix * d
+            y, k, power = kinds[src] if ok else back, 0, 1
+            for line, a in zip(lines, at):
+                k, power = k + line[a] * power, power * self.kinds
+            out.append((p, k + last * power, y))
+            for i in range(len(self.period)):   # the rings turn on it
+                lines[i][at[i]] = y
+                at[i] += 1
+                if at[i] < self.period[i]:
+                    break
+                at[i] = 0
+            last = y
+        return out
+
     def heed(self, sym):
         """The world's symbol as she is asked: the weights step and the rings turn as when she hears, and a whole turn closed is
-        named by what each figure scored of it and joins none; nothing is counted."""
+        named by what each figure scored of it at its own best shift (the turn as heard, and moved every other way within an
+        eighth of each ring's period, scored from the figure's weight as the turn began) and joins none; nothing is counted."""
         if sym >= self.kinds:
             self.other_heard(sym, False)
             return
         self.other = self.closed = self.saying = None
+        if not self.place():                       # as the turn begins: the rings, the last symbol, the weights
+            self.heeded = ([list(line) for line in self.line], self.last, [tuple(w) for w in self.live], [0] * self.places())
+        self.heeded[3][self.place()] = sym
         self.moved(sym)
         if self.turn(sym) == len(self.period) and self.period:
             if self.whole and self.held:
+                ended, still, radix, shifts = [list(w) for w in self.live], 0, 1, 1
+                for d in self.period:
+                    still, radix, shifts = still + (d >> 3) * radix, radix * (2 * (d >> 3) + 1), shifts * (2 * (d >> 3) + 1)
+                for s in range(shifts):
+                    if s == still:
+                        continue
+                    met = self.shifted(s)
+                    for c in range(len(self.held)):
+                        w = self.heeded[2][c]
+                        for p, k, y in met:
+                            cell, pg = self.shares(p, k)
+                            w = stepped(w, self.figure_shares(c, p, k, cell, pg)[y])
+                        if above(w, ended[c]):
+                            ended[c] = list(w)
                 c = 0
-                for i, w in enumerate(self.live):
-                    if above(w, self.live[c]):
+                for i, w in enumerate(ended):
+                    if above(w, ended[c]):
                         c = i
-                self.closed, self.ended = c, [list(w) for w in self.live]
+                self.closed, self.ended = c, ended
             self.turn_above()
             self.whole = True
             self.deal()
@@ -1901,6 +1951,15 @@ def main():
         right += h.say() == name
     h.ask(False)
     print("names asked shown right=%d/%d named=%d nothing learned=%s" % (right, len(each) - SQUARES, h.asked_names, repr(held(h, r)) == was))
+    right = 0
+    h.ask(True)
+    for name, square in each[SQUARES:]:   # the same squares moved one place right and one down: each figure scores it at its best shift
+        h.reset()
+        for y in [5] + [square[(row - 1) * SIDE + c - 1] if row and c else 0 for row in range(SIDE) for c in range(SIDE)]:
+            h.hear(y)
+        right += h.say() == name
+    h.ask(False)
+    print("names asked moved right=%d/%d" % (right, len(each) - SQUARES))
     right = 0
     for name, square in each[SQUARES:]:   # a square she never heard, with no name before it: the symbol she says after it
         h.reset()
