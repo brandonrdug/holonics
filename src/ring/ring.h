@@ -87,6 +87,7 @@ typedef struct {
     size_t drive, ground;           /* by turn and symbol: the mixture's drive below the kind heard, of it and of all; the ground's */
     size_t part, parts;             /* by (symbol, group, turn): the least moves of a group of figures, and its part of the drives */
     size_t chosen;                  /* by turn: the figure it joined */
+    size_t figures;                 /* by figure lane, the figure whose counts it reads (nought: the lane's own) */
 } RingOps;
 
 extern const CardLane ring_lanes[];
@@ -145,6 +146,8 @@ typedef struct {
                                   * by symbol; what they learn, scored of the whole turn, is the same (a world heard in order
                                   * beside the card) */
     size_t *ended, ended_n, ended_cap;
+    const size_t *shift_best;    /* set by the caller before a whole turn is heeded: each figure's best over the turn's shifts
+                                  * (rings_shifts), which names it where it scored better than the turn as heard */
     size_t *o_seen, *o_began, o_cap, others, cut; /* and how many such symbols were heard, and how many cut a turn short */
 } Rings;
 
@@ -156,6 +159,14 @@ void rings_surface(Rings *r, Card *card); /* the counts moved to another card (N
  * when what she has heard doubles the period that saves most is kept. */
 void rings_hear(Rings *r, size_t sym);
 void rings_settle(Rings *r); /* every turn waiting scored and joined: to be called once the world heard unsaid has been heard */
+
+/* A figure up to a shift: a whole turn (its kinds by place) as it would be heeded after `other`, moved every way within an eighth
+ * of each ring's period (what moves off let go, the turn's commonest kind where nothing moves in, the rings turned on it from where
+ * they stand). The ground alone scores every shift, and every figure scores the turn as it is and at the shift where the ground
+ * says least; then each name's best figures there (by the symbol its turns most often began after), as many as the binary places
+ * of the figures, and each figure with no name score every shift on the card at once, a lane a figure, shift and place, from the weights it is
+ * dealt as the turn begins; into best (two words a figure) each figure's best. */
+void rings_shifts(Rings *r, const size_t *kinds, size_t other, size_t *best);
 
 size_t rings_places(const Rings *r); /* a whole turn's places */
 size_t rings_place(const Rings *r);  /* the place she is at in it */

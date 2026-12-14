@@ -67,6 +67,17 @@ class Panel(unittest.TestCase):
         self.assertEqual(len(unseen), 200)
         self.assertGreater(sum(1 for r in unseen if r not in said_answers), 20)   # numerals she will not have heard
 
+    def test_a_school_in_words_never_says_the_panels_word_pairs(self):
+        text, rows = lp.school(2, "w")
+        asked = [(p, r) for label, p, r in lp.rows() if label.startswith("word")]
+        unseen = [(p, r) for label, p, r in rows if label.startswith("unseen")]
+        self.assertEqual(len(unseen), 11)                                     # six pairs, either way round (five plus five once)
+        for prompt, reference in asked:
+            self.assertIn((prompt, reference), unseen)
+            self.assertNotIn(prompt, text)
+            self.assertIn(" equals %s\n" % reference, text)                  # its answer heard from another pair
+        self.assertEqual(text.split("\n")[0], "zero plus zero equals zero")
+
     def test_labels_are_distinct(self):
         labels = [r[0] for r in lp.rows()]
         self.assertEqual(len(labels), len(set(labels)))

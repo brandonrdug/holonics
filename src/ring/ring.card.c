@@ -12,6 +12,7 @@ static size_t share_of(RingOps o, size_t b, size_t f, size_t i, size_t y) {
     size_t N = ((size_t)1 << o.bands) - 1, BC = o.band_contexts, H = ring_held(o.ringed), FC = ring_figure_contexts(o.ringed, BC, o.digits);
     const size_t *gp = word_at(o.g_place) + h.place * N * BAND, *gc = word_at(o.g_context) + h.place * BC * N * BAND;
     if (f == o.n_figure) return ring_kind(gp, gc, NULL, NULL, o.kinds, o.bands, o.digits, h.context, 0, y);
+    if (o.figures) f = word_at(o.figures)[f];
     return ring_kind(gp, gc, word_at(o.f_place) + (f * o.places + h.place) * H * BAND, word_at(o.f_context) + (f * o.places + h.place) * FC * H * BAND,
                      o.kinds, o.bands, o.digits, h.context, o.ringed, y);
 }

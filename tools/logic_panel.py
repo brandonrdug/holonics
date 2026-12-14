@@ -37,8 +37,9 @@ long as that. `read` reads her write over the same length, and prints the world'
 sum, said REPS times over in orders that differ, with 16 of the 100 pairs never shown (the pairs a, b where a b + a + b leaves 2
 over 5: the same pairs either way round, and every answer still heard from other pairs), and a panel of every pair: the kind
 `seen` for the 84 she heard and `unseen` for the 16 she did not. A table of what she heard gets every seen row and no unseen
-row but by chance; the rule gets all. OPS (`+` unless given, any of `+-*`) says which operations the school holds, their
-lines taken in turn; the kinds are then `seen+`, `unseen+`, `seen-` and so on. A difference below nought is written with a
+row but by chance; the rule gets all. OPS (`+` unless given, any of `+-*w`) says which operations the school holds, their
+lines taken in turn; the kinds are then `seen+`, `unseen+`, `seen-` and so on. `w` is a sum said in words, `two plus four equals
+six`, with the pairs the panel's word rows ask never said, either way round. A difference below nought is written with a
 minus. Products are of 1 to 9: nought times anything is nought, which is no step along a line. With TOP and ONE_IN the
 numbers run below TOP and one pair in ONE_IN is said (those where 7 a + 13 b + a b leaves 3 over it); the panel then asks
 some 200 of the pairs said and some 200 of the pairs never said, taken evenly. Most answers of the unsaid are then numerals
@@ -235,6 +236,21 @@ def kept_back(a, b):
     return (a * b + a + b) % 5 == 2
 
 
+def word_pairs():
+    """The pairs the panel's word rows ask."""
+    return [(1 + k, 2 + (2 * k) % 5) for k in range(6)]
+
+
+def kept_back_words(a, b):
+    """Whether the school's world never says the sum of a and b in words: the panel's pairs, either way round."""
+    return (a, b) in word_pairs() or (b, a) in word_pairs()
+
+
+def said(a, op, b):
+    """A sum's line as the school says it: in numerals, or for `w` in words."""
+    return "%s plus %s equals %s" % (WORDS[a], WORDS[b], WORDS[a + b]) if op == "w" else "%d %s %d = %d" % (a, op, b, answer(a, op, b))
+
+
 def answer(a, op, b):
     return a + b if op == "+" else a - b if op == "-" else a * b
 
@@ -244,7 +260,8 @@ def school(reps, ops="+", top=10, one_in=0):
     shares no factor with their count."""
     digits = {op: range(1, top) if op == "*" else range(top) for op in ops}
     back = (lambda a, b: (7 * a + 13 * b + a * b) % one_in != 3) if one_in else kept_back
-    heard = {op: [(a, b) for a in digits[op] for b in digits[op] if not back(a, b)] for op in ops}
+    backs = {op: kept_back_words if op == "w" else back for op in ops}
+    heard = {op: [(a, b) for a in digits[op] for b in digits[op] if not backs[op](a, b)] for op in ops}
     world = []
     for r in range(reps):
         for i in range(max(len(h) for h in heard.values())):
@@ -254,14 +271,15 @@ def school(reps, ops="+", top=10, one_in=0):
                     continue
                 steps = [k for k in (1, 5, 7, 11, 13, 17, 19, 23, 25, 29, 31, 37, 41) if math.gcd(k, len(h)) == 1][:10]
                 a, b = h[(r + i * steps[(r + at + at + at) % len(steps)]) % len(h)]
-                world.append("%d %s %d = %d\n" % (a, op, b, answer(a, op, b)))
+                world.append(said(a, op, b) + "\n")
     tag = (lambda op: op) if len(ops) > 1 else (lambda op: "")
     rows = []
     for op in ops:
-        unheard = [(a, b) for a in digits[op] for b in digits[op] if back(a, b)]
+        unheard = [(a, b) for a in digits[op] for b in digits[op] if backs[op](a, b)]
         for kind, pairs in (("seen", heard[op]), ("unseen", unheard)):
             asked = pairs[::max(len(pairs) // 200, 1)][:200] if one_in else pairs
-            rows += [("%s%s:%d" % (kind, tag(op), i), "%d %s %d = " % (a, op, b), str(answer(a, op, b))) for i, (a, b) in enumerate(asked)]
+            lines = [said(a, op, b) for a, b in asked]
+            rows += [("%s%s:%d" % (kind, tag(op), i), x[:x.rindex(" ") + 1], x[x.rindex(" ") + 1:]) for i, x in enumerate(lines)]
     return "".join(world), rows
 
 

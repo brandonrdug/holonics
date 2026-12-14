@@ -80,8 +80,10 @@ This section is the one place the state is kept; it is rewritten in place.
   she draws. Her mouth met each grey's flow by itself, so ink spread over fifteen greys lost to nought (123 inked in 1,000,
   the world 179); it now draws a pixel a band at a time, nought or not and then the Gray bands: 186 and 179 over two
   samples, drawn as asked 128 of 160 and 112 of 150 (121, 113), named 376 and 370 (386, 370: naming moves 16 between
-  samples). Black and white is one band and does not move: 133 inked, 118 drawn, 379 named. Figures made one within a name
-  named 430 at 2,000 digits but 414 on the whole rung (453): struck. A whole turn is scored on the card at its carry, a lane a figure, and the card writes the same squares
+  samples). Black and white is one band and does not move: 133 inked, 118 drawn, 379 named. A figure up to a shift (the panel's `shifts`,
+  [`rings_shifts`](src/ring/ring.h)): the ground scores a raster at all 49 shifts, every figure as shown and at the ground's
+  likeliest, each name's best figures every shift, on the card; at 2,000 digits, 0.3 s a raster, 381 of 500 named (353 with
+  no shifts) and moved two right and one down 358; the whole rung's 2,139 figures do not fit. A whole turn is scored on the card at its carry, a lane a figure, and the card writes the same squares
   as the processor standing in for it (2,000 digits heard and 256 written in 11 seconds; 32 standing in). On all 60,000 digits, in 12 minutes on
   the card: the same rings, 2,139 figures (342 holding one square), 0.159 bits a pixel against 0.196 without figures, and her
   squares a median of 47 pixels from the nearest heard (the world's own 34). Heard in order beside the card, whole turns wait
@@ -108,11 +110,8 @@ This section is the one place the state is kept; it is rewritten in place.
   and 0; over this night's hearings 135 to 142); draws each digit when asked and names it as asked 114 times of 160 (114
   to 123); and names 380 of 500 digits kept back: what each world alone gives (119 and 379 from the digits alone through
   this program). A pixel costs 0.177 bits there, 0.182 alone. A digit also begins 15,915 lines of text, so one is asked
-  for by its name and the dark corner every raster has; on the name alone she begins a raster 96 times of 160. Joined
-  first she drew fragments (84 of 160; 326) though she heard as well as apart: the counters tell at every moment once
-  they keep a pair, and were told before the rings lent their share; a telling holds the flow as it stood, so theirs
-  took the wave with no rings in it. Now a share is lent before any tilt is told, and the reference holds it: under the
-  old order her squares come 7 to 18 pixels from any she heard, under the new 1 or 2. The voice in this world is not
+  for by its name and the dark corner every raster has; on the name alone she begins a raster 96 times of 160. A share
+  is lent before any tilt is told (told first, the counters took the wave with no rings in it: fragments, 84 of 160). The voice in this world is not
   settled: in four passages of 3,000 letters she doubled 4 words in 100 with it (1.5 without) and one passage went into
   long division; in sixteen of 1,000 letters, 1.1 against 0.6 and no more mathematics than without it.
   **On the card** the world is heard as 4,096 places, the knowers hearing it in order on a core, their junctions unlearned:
