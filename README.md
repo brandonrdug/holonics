@@ -131,7 +131,9 @@ This section is the one place the state is kept; it is rewritten in place.
   takes 697 seconds: 8 of 8 one-digit products (7 never said) and 8 of 8 quotients (none heard), the sums and differences
   200 of 200, 156 rows closed and none broken, 451 of 500 named. Beside the card the rings score each whole turn on it and mix nothing
   as they hear (`unsaid`), which the reference holds to learn the same: on one core that pass alone took most of 685
-  seconds.
+  seconds. The steps' places now say and hear on every core at once, each place's memory of its sayings its own and the
+  rare learning in place order, the lines unchanged: the 12.1 MB world's places 72.7 to 35.9 seconds. The card is busy a
+  fifth of that, and one thread is still the bound.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
