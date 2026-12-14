@@ -157,8 +157,8 @@ class Registers:
     register's first letter and went otherwise, the edge is broken where it is; and wherever a vertex comes with a register of an
     edge's role in reach and another letter follows, the edge is broken. One broken more than hit is let go. An edge is kept
     while its hits, each worth naming a port, outweigh naming its two ends and its breaks. At a context with a kept edge whose
-    role holds a register, the register's own letters are told while she follows them: its first by the binary places of the
-    edge's hits, a kind of state each, and the rest as another."""
+    role holds a register, the register's own letters and the sure one that ended it are told while she follows them: its
+    first by the binary places of the edge's hits, a kind of state each, and the rest as another."""
 
     def __init__(self, h, rests=lambda y: False):
         self.h, self.rests, self.edges, self.keep = h, rests, {}, set()
@@ -204,9 +204,9 @@ class Registers:
         if choice and not self.open:                # a span begins, its role the next
             self.reg.append([len(self.hist), None])
             self.open, self.seg_ctx = True, list(self.ctx)
-        if self.told is not None:                   # the register told, its own letters while she follows them
+        if self.told is not None:                   # the register told, its own letters and the sure one that ended it
             i = self.reg[self.told][0] + self.at
-            if self.at + 1 < self.reg_len(self.told) and self.hist[i] == sym:
+            if self.at < self.reg_len(self.told) and i + 1 < len(self.hist) and self.hist[i] == sym:
                 self.at += 1
             else:
                 self.told, self.at = None, 0
@@ -238,7 +238,7 @@ class Registers:
         self.heard(sym, False, True)
 
     def says(self):
-        m, best, closed = self.h.lv[0].m, None, len(self.reg) - self.open
+        m, best, closed = self.h.lv[0].m, None, 0 if self.rested else len(self.reg) - self.open  # a rest: none in reach
         for i, v in enumerate(self.ctx if self.told is None else ()):  # a context lies shallow to deep
             for (b, u) in sorted(self.keep):
                 if u == v and b < closed:

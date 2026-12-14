@@ -196,6 +196,8 @@ typedef struct {
     size_t free, freed;                             /* the runs let go, a list a room (edges' rooms, then faces'), and those a
                                                      * moment let go: where, its room, and whether faces */
     size_t y, act, alen, prev, plen;                /* each lane's port and place; each place's active and previous vertices */
+    size_t pack, pack_at, pack_room, packs;         /* each place's active vertices end to end, where each place's begin, the
+                                                     * room, and the places packed */
     size_t chain, chain_len, chain_in, chain_y, heard; /* each lane's wave's path: the junctions, the wave that reached each and
                                                      * what each gave the world's symbol; what the lane heard */
     size_t deal, part, has, tops, topflow, top_order, n_tops, left; /* on the path: how each deals, what it gave the ports before the world's
@@ -232,8 +234,8 @@ typedef struct {
     size_t most_n, widest, deepest, tally_words; /* the most counts a vertex may hold, the most active vertices a place has had,
                                   * the deepest vertex, the tallies laid */
     size_t *h;                   /* the processor's side of what crosses each moment: the ports and places, the lists, the heard */
-    size_t *act_h, act_h_room, act_p, act_cap; /* where a knower asks for them (contexts): how many vertices each place has active
-                                  * as its last moment left it, then each one's, as it crossed, and the places and room then */
+    size_t *act_h, act_h_room, act_p; /* where a knower asks for them (contexts): how many vertices each place has active as its
+                                  * last moment left it, where each place's begin, then them end to end as they crossed; the places */
     size_t *lend, n_lend, lend_cap; /* what is lent for the next moment, a junction J_WORDS */
     size_t *lend_w, n_lend_w, lend_w_cap; /* their ports, then their running masses */
     size_t *lend_h, lend_h_cap;  /* all of it as it goes to the card */

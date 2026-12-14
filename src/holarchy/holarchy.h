@@ -175,8 +175,8 @@ Knower holarchy_voice(Holarchy *h);
  * span began at is hit; where it began with that register's first letter and went otherwise, the edge is broken where it is; and
  * wherever a vertex comes with a register of an edge's role in reach and another letter follows, the edge is broken. One broken
  * more than hit is let go. An edge is kept while its hits, each worth naming a port, outweigh naming its two ends and its breaks.
- * At a context with a kept edge whose role holds a register, the register's own letters are told while she follows them: its
- * first by the binary places of the edge's hits, a kind of state each, and the rest as another. Where many places hear at once
+ * At a context with a kept edge whose role holds a register, the register's own letters and the sure one that ended it are told
+ * while she follows them: its first by the binary places of the edge's hits, a kind of state each, and the rest as another. Where many places hear at once
  * she tells nothing (no told junction's tube learns on the card), and a place's letter is read once its flow has come, beside the
  * card's next moment, with the context it was told at: every place's own part on any core, then the edges, which touch their own
  * vertex's row alone, a class of vertices a core, each through every place in order. Symbols another holds (others: a raster's

@@ -970,9 +970,9 @@ static void reached(Registers *r, Reach *g, const Row *ctx, size_t sym, size_t f
         row_put(&g->reg, g->hist.n), row_put(&g->reg, NONE), g->open = true, g->seg_ctx.n = 0;
         for (size_t i = 0; i < ctx->n; i++) row_put(&g->seg_ctx, ctx->at[i]);
     }
-    if (g->told != NONE) { /* the register told, its own letters while she follows them */
+    if (g->told != NONE) { /* the register told, its own letters and the sure one that ended it, while she follows them */
         size_t i = g->reg.at[g->told << 1] + g->at;
-        if (g->at + 1 < reg_len(g, g->told) && g->hist.at[i] == sym) g->at++;
+        if (g->at < reg_len(g, g->told) && i + 1 < g->hist.n && g->hist.at[i] == sym) g->at++;
         else g->told = NONE, g->at = 0;
     }
     if (rest) g->rested = true;
@@ -1078,7 +1078,7 @@ static void registers_rest(void *self) { /* a prompt's start rests the passage *
 }
 
 static bool says_of(const Registers *r, Reach *g, size_t *tilt, size_t n_sym, size_t *state) {
-    size_t best[1 + 1 + 1] = {0}, found = NONE, closed = g->reg.n / (1 + 1) - g->open;
+    size_t best[1 + 1 + 1] = {0}, found = NONE, closed = g->rested ? 0 : g->reg.n / (1 + 1) - g->open; /* a rest: none in reach */
     for (size_t i = 0; g->told == NONE && i < g->ctx.n; i++) { /* the most hits, then the deepest (a context lies shallow to deep),
                                                                 * then the lesser role */
         size_t v = g->ctx.at[i];
