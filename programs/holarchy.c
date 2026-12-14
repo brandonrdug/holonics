@@ -275,6 +275,7 @@ static void run_places(void) {
 typedef struct { Simplex *m; size_t remainder, n; word *places; } Kept;
 static Kept *kept;
 static size_t n_kept, kept_cap;
+static Rings *panel_rings; /* the panel's rings, whose crew no forked process has */
 
 static void keep(Simplex *m) {
     kept = room_for(kept, &kept_cap, n_kept + 1, sizeof *kept);
@@ -290,6 +291,7 @@ static void afresh(Holarchy *h) { /* a question begins: her remainders as the he
     }
     h->hold.crew = NULL;
     for (size_t k = 0; k < h->n; k++) h->lv[k].m.crew = NULL;
+    if (panel_rings) panel_rings->crew = NULL;
 }
 
 typedef void Ask(void *ctx, size_t i, unsigned char *out);
@@ -450,6 +452,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     Simplex mouth;
     Rings rings;
     simplex_init(&mouth, NULL), rings_init(&rings, pixel_kinds, &mouth, card), rings.first = pixel_first; /* with a card, every figure scores a turn there at once */
+    rings.crew = crew, panel_rings = &rings;
     if (voiced) knower_name[h.n_knowers] = "voice", h.voiced = true, holarchy_know(&h, holarchy_voice(&h)); /* told first, so met last: what forbids is met before it */
     knower_name[h.n_knowers] = "opens", holarchy_know(&h, opens), knower_name[h.n_knowers] = "steps", holarchy_know(&h, adds);
     Knower sees = rings_knower(&rings);
