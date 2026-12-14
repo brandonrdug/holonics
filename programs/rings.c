@@ -654,14 +654,6 @@ int main(int argc, char **argv) {
     holarchy_ask(&sees, false);
     printf("\nnames asked shown right=%zu/%zu named=%zu nothing learned=%s", named_right, (size_t)16, sees.asked_names,
            learned(&sees.lv[0].m, &r) == counted ? "True" : "False");
-    named_right = 0, holarchy_ask(&sees, true);
-    for (size_t q = SQUARES; q < SQUARES + 16; q++) { /* the same squares moved one place right and one down: each figure scores it
-                                                       * at its best shift */
-        holarchy_reset(&sees), holarchy_hear(&sees, 5);
-        for (size_t i = 0; i < SIDE * SIDE; i++) holarchy_hear(&sees, i / SIDE && i % SIDE ? seq[q * line + 1 + i - SIDE - 1] : 0);
-        named_right += holarchy_say(&sees) == seq[q * line];
-    }
-    holarchy_ask(&sees, false), printf("\nnames asked moved right=%zu/%zu", named_right, (size_t)16);
     named_right = 0;
     for (size_t q = SQUARES; q < SQUARES + 16; q++) { /* a square she never heard, with no name before it: the symbol she says after */
         holarchy_reset(&sees), holarchy_hear(&sees, 5);

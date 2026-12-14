@@ -9,7 +9,6 @@ names heard=10720 figures=7 began=2:43,3:44,4:41 followed=3:21,4:29,2:25,3:22,4:
 names asked=2:007e424242427e00:2 3:000c0d0c0c0c0c00:3 4:006030180c060300:4 2:007e424242427e00:2 3:0018181818181800:3 4:38030180406030180:1
 names asked nearest of its name=2,2,2,2,2,14
 names asked shown right=16/16 named=7 nothing learned=True
-names asked moved right=16/16
 names shown right=16/16
 grey kinds=16 bands=4 rings=8,8 figures=8 names shown right=15/16 the ground's counts=124800 a figure's=1152 (one cell of sixteen kinds: 4195328)
 names unsaid figures=6 followed=3:21,4:33,2:25,3:23,4:8,2:18 the same=False

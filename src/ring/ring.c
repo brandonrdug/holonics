@@ -532,77 +532,6 @@ void rings_follow(Rings *r, size_t sym) {
 
 void rings_rest(Rings *r) { r->q_said = false, r->whole = false, r->n_turn = 0, r->saying = NONE, r->other = r->closed = r->began = NONE, deal(r); }
 
-/* ---- a figure up to a shift ------------------------------------------------------------------------------------------- */
-
-static size_t heed_lines(const Rings *r) { /* the words before a heeded turn's kinds: the rings' lines, the last symbol, the weights */
-    size_t w = 1 + (r->n_figure << 1);
-    for (size_t i = 0; i < r->n_ring; i++) w += r->ring[i].period;
-    return w;
-}
-
-/* The turn heeded moved by shift s, each ring's place by its own amount within an eighth of its period either way (s names them
- * in the radix of their widths, s at nought where none moves), into out by place: what it holds there (the turn's commonest
- * kind where nothing moved in), and the context the rings would have held, turned from where they stood as it began. */
-static void shifted_turn(const Rings *r, size_t s, size_t *line, Met *out) {
-    size_t K = r->kinds, R = r->n_ring, *at = line + heed_lines(r), last, back = 0, *count = at + R;
-    const size_t *start = r->heeded, *kinds = r->heeded + heed_lines(r);
-    memcpy(line, start, (heed_lines(r) - 1 - (r->n_figure << 1)) * sizeof *line), last = start[heed_lines(r) - 1 - (r->n_figure << 1)];
-    memset(at, 0, R * sizeof *at), memset(count, 0, K * sizeof *count);
-    for (size_t p = 0; p < r->places; p++) back = ++count[kinds[p]] > count[back] ? kinds[p] : back;
-    for (size_t p = 0; p < r->places; p++) {
-        size_t src = 0, radix = 1, q = p, t = s, in = 1, context = 0, power = 1, off = 0;
-        for (size_t i = 0; i < R; i++) {
-            size_t period = r->ring[i].period, e = period >> 1 >> 1 >> 1, d = q % period, o = t % (e + e + 1), from = d + e;
-            if (from < o || from - o >= period) in = 0;
-            else src += (from - o) * radix;
-            q /= period, t /= e + e + 1, radix *= period;
-        }
-        size_t kind = in ? kinds[src] : back;
-        for (size_t i = 0; i < R; off += r->ring[i++].period) context += line[off + at[i]] * power, power *= K;
-        out[p] = (Met){p, context + last * power, kind};
-        for (size_t i = 0, o = 0; i < R; o += r->ring[i++].period) { /* the rings turn on it */
-            line[o + at[i]] = kind;
-            if (++at[i] < r->ring[i].period) break;
-            at[i] = 0;
-        }
-        last = kind;
-    }
-}
-
-typedef struct { Rings *r; const Met *met; size_t *best; } Shifted;
-
-static void shift_part(void *ctx, size_t core, size_t from, size_t to) { /* a run of figures, each scoring the shifted turn */
-    const Shifted *x = ctx;
-    Rings *r = x->r;
-    size_t K = r->kinds, n = r->places, N = r->nodes, BC = r->band_contexts, F = r->n_figure, H = ring_held(r->ringed);
-    size_t cp = fig_place_room(r) / sizeof(size_t), cc = fig_context_room(r) / sizeof(size_t);
-    const size_t *was = r->heeded + heed_lines(r) - (F << 1);
-    (void)core;
-    for (size_t f = from; f < to; f++) {
-        size_t m = was[f << 1], moves = was[(f << 1) + 1];
-        for (size_t p = 0; p < n; p++)
-            ring_step(&m, &moves, ring_kind(r->k_place + p * N * BAND, r->k_context + p * BC * N * BAND, r->kf_place + f * cp + p * H * BAND,
-                                            r->kf_context + f * cc + p * fig_contexts(r) * H * BAND, K, r->bands, r->n_ring + 1, x->met[p].context, r->ringed, x->met[p].kind));
-        if (above(m, moves, x->best[f << 1], x->best[(f << 1) + 1])) x->best[f << 1] = m, x->best[(f << 1) + 1] = moves;
-    }
-}
-
-/* A whole turn heeded is named by what each figure scored of it at its own best shift: the turn as heard (ended, as it stands)
- * and moved every other way, within an eighth of each ring's period, each figure scoring it from its weight as the turn began. */
-static void heeded_whole(Rings *r) {
-    size_t S = 1, still = 0;
-    for (size_t i = 0, radix = 1; i < r->n_ring; i++) { /* no shift: each ring at the middle of its width */
-        size_t w = (r->ring[i].period >> 1 >> 1 >> 1 << 1) + 1;
-        still += (w >> 1) * radix, radix *= w, S *= w;
-    }
-    size_t *line = nought(heed_lines(r) + r->n_ring + r->kinds, sizeof *line);
-    Met *met = nought(r->places, sizeof *met);
-    Shifted x = {r, met, r->ended};
-    for (size_t s = 0; s < S; s++)
-        if (s != still) shifted_turn(r, s, line, met), crew_run(r->crew, r->n_figure, shift_part, &x);
-    free(line), free(met);
-}
-
 void rings_heed(Rings *r, size_t sym) {
     if (sym >= r->kinds) {
         rings_other(r, sym, false);
@@ -610,21 +539,14 @@ void rings_heed(Rings *r, size_t sym) {
     }
     if (r->undealt) deal(r); /* by the symbol before it, while that is still held */
     r->other = r->closed = NONE, r->saying = NONE;
-    size_t p = rings_place(r), F = r->n_figure, w = heed_lines(r);
-    r->heeded = room_for(r->heeded, &r->heeded_cap, w + r->places, sizeof *r->heeded);
-    for (size_t i = 0, o = 0; !p && i < r->n_ring; o += r->ring[i++].period) /* as the turn begins: the rings, the last, the weights */
-        memcpy(r->heeded + o, r->ring[i].line, r->ring[i].period * sizeof *r->heeded);
-    if (!p) r->heeded[w - 1 - (F << 1)] = r->last, memcpy(r->heeded + w - (F << 1), r->live, (F << 1) * sizeof *r->heeded);
-    r->heeded[w + p] = sym;
     moved(r, sym); /* each figure's weight steps by its share of the symbol, as the card scores a turn heard */
     if (turn(r, sym) != r->n_ring || !r->n_ring) return;
     if (r->whole && r->n_figure) { /* a whole turn closed: what each figure scored of it names it, and it joins none */
-        size_t c = 0;
+        size_t F = r->n_figure, c = 0;
         r->ended = room_for(r->ended, &r->ended_cap, (F << 1) + 1, sizeof *r->ended);
         memcpy(r->ended, r->live, (F << 1) * sizeof *r->ended), r->ended_n = F;
-        heeded_whole(r);
         for (size_t f = 1; f < F; f++)
-            if (above(r->ended[f << 1], r->ended[(f << 1) + 1], r->ended[c << 1], r->ended[(c << 1) + 1])) c = f;
+            if (above(r->live[f << 1], r->live[(f << 1) + 1], r->live[c << 1], r->live[(c << 1) + 1])) c = f;
         r->closed = c, r->heard_close = true;
     }
     (void)turn_above(r), r->whole = true, deal(r);
@@ -788,7 +710,7 @@ void rings_free(Rings *r) {
     for (size_t i = 0; i < r->n_ring; i++) free(r->ring[i].line);
     free(r->ring), free(r->above), free(r->tried), free(r->figure), free(r->factorial.at), free(r->turn), free(r->back), free(r->zeros);
     free(r->k_place), free(r->k_context), free(r->kf_place), free(r->kf_context), free(r->live), free(r->q), free(r->rooms);
-    free(r->ended), free(r->o_seen), free(r->o_began), free(r->waiting), free(r->wait), free(r->heeded);
+    free(r->ended), free(r->o_seen), free(r->o_began), free(r->waiting), free(r->wait);
     memset(r, 0, sizeof *r);
 }
 

@@ -141,8 +141,6 @@ typedef struct {
     bool q_said;                 /* each figure's shares (q) as her saying left them this moment, for her hearing to step on */
     Crew *crew;                  /* the cores the figures' shares are read on at her place (none: the caller alone) */
     size_t *rooms, rooms_cap;    /* a core's room each for them */
-    size_t *heeded, heeded_cap;  /* a turn heeded as it began (each ring's line, the last symbol, each figure's weight), then its
-                                  * kinds by place: it is named at its likeliest shift */
     bool unsaid;                 /* set by the caller: what is heard is neither told nor said, so the figures are not mixed symbol
                                   * by symbol; what they learn, scored of the whole turn, is the same (a world heard in order
                                   * beside the card) */
