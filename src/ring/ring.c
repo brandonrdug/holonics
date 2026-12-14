@@ -577,7 +577,7 @@ static bool gate_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     return true;
 }
 
-Knower rings_gate(Rings *r) { return (Knower){r, gate_hears, gate_hears, gate_rests, gate_says, false, false, NULL, NULL, NULL, NULL, NULL}; }
+Knower rings_gate(Rings *r) { return (Knower){r, gate_hears, gate_hears, gate_rests, gate_says, false, false, NULL, NULL, NULL, NULL, NULL, NULL, NULL}; }
 
 static bool rings_holds(void *self) { /* a figure held for the turn she is saying, the turn not closed */
     const Rings *r = self;
@@ -589,7 +589,7 @@ Knower rings_knower(Rings *r) {
         r->knows = true, r->saying = NONE;
         lay(r); /* nothing heard yet: the mirror laid with the counts */
     }
-    return (Knower){r, rings_heard, rings_followed, rings_rested, rings_says, true, true, rings_heeded, NULL, rings_holds, NULL, NULL};
+    return (Knower){r, rings_heard, rings_followed, rings_rested, rings_says, true, true, rings_heeded, NULL, rings_holds, NULL, NULL, NULL, NULL};
 }
 
 void rings_hear(Rings *r, size_t sym) {
@@ -1109,7 +1109,7 @@ static void pair_ends(Steps *s, size_t z, size_t r) { /* a rest and a reveal are
     Reveals *pair = &s->pair[z * s->kinds + r];
     for (size_t q = 0; q < pair->n_tries; q++) try_dies(s, &s->tries[pair->tries[q]]);
     for (size_t i = 0; i < pair->n_passages; i++) free(pair->passage[i].sym);
-    free(pair->passage), pair->passage = NULL, pair->n_passages = pair->passages_cap = 0, pair->dead = true;
+    free(pair->passage), pair->passage = NULL, pair->n_passages = pair->passages_cap = 0, pair->dead = true, s->ends++;
 }
 
 /* A stretch between two of a rest kind: each kind in it is tried as the reveal, at its first place, with no mark and with each
@@ -1270,6 +1270,102 @@ static void ordered(Steps *s, size_t z, const size_t *seg, size_t n) {
 }
 
 /* A stretch of rest kind z heard at the place: seg, the n symbols since its last. */
+/* Whether a stretch is one of a pair's heard before (the passages in order), and where it lies or would go among them. */
+static bool known_at(const Reveals *pair, const size_t *seg, size_t n, size_t *at) {
+    size_t lo = 0, hi = pair->n_passages;
+    while (lo < hi) {
+        size_t mid = lo + ((hi - lo) >> 1);
+        Way w = passage_order(&pair->passage[mid], seg, n);
+        if (w == SAME) return *at = mid, true;
+        if (w == BELOW) lo = mid + 1;
+        else hi = mid;
+    }
+    return *at = lo, false;
+}
+
+/* Reveal i of a stretch, a stretch of its pair not heard before: kept among the pair's, and its tries learn it. */
+static void reveal_new(Steps *s, size_t z, const size_t *seg, size_t n, size_t i) {
+    size_t K = s->kinds, bound = hold_places(s->heard), first;
+    Reveals *pair = &s->pair[z * K + seg[i]];
+    size_t lo;
+    if (known_at(pair, seg, n, &lo)) return; /* a stretch heard before says nothing new, and her contexts know it too */
+    pair->passage = room_for(pair->passage, &pair->passages_cap, pair->n_passages + 1, sizeof *pair->passage);
+    memmove(pair->passage + lo + 1, pair->passage + lo, (pair->n_passages - lo) * sizeof *pair->passage);
+    pair->passage[lo] = (Passage){nought(n, sizeof *seg), n}, memcpy(pair->passage[lo].sym, seg, n * sizeof *seg), pair->n_passages++;
+    if (pair->n_passages > bound * bound && !foretelling(s, pair, bound)) { /* past the places squared in stretches: some try
+                                                                             * of theirs must be foretelling */
+        pair_ends(s, z, seg[i]);
+        return;
+    }
+    const size_t *label = seg + i + 1;
+    size_t ln = n - i - 1;
+    for (size_t at = 0; at <= i; at++) { /* no mark, then each kind before the reveal at its first place */
+        size_t m = at ? seg[at - 1] : K;
+        first = true;
+        for (size_t q = 0; at && q + 1 < at && first; q++) first = seg[q] != m;
+        if (!first) continue;
+        Vector history;
+        (void)history_of(s, seg, i, m, &history);
+        for (size_t way = READ_WHOLE; way < READ_TURNED + ln; way++) { /* whole, by its places, then turned at each kind of the label */
+            size_t read = way < READ_TURNED ? way : READ_TURNED + label[way - READ_TURNED];
+            first = true;
+            for (size_t q = 0; way >= READ_TURNED && q + READ_TURNED < way && first; q++) first = label[q] != label[way - READ_TURNED];
+            if (!first) continue;
+            size_t which = try_of(s, z, seg[i], m, read); /* found or made first: making one may move the tries */
+            if (!s->tries[which].dead) learn(s, which, &history, label, ln, seg, n);
+        }
+        if (m < K) { /* with a mark, its reading as a product too */
+            size_t which = try_of(s, z, seg[i], m, READ_PRODUCT);
+            if (!s->tries[which].dead) learn_product(s, which, seg, i, label, ln);
+        }
+        pair = &s->pair[z * K + seg[i]];
+        for (size_t q = 0; q < pair->n_tries; q++) { /* a reading with a turn learns every stretch of its mark, a label without
+                                                      * the turn read by its places; it is weighed by the labels that hold
+                                                      * its turn alone (learn) */
+            const Try *t = &s->tries[pair->tries[q]];
+            if (t->mark != m || t->read < READ_TURNED || t->dead) continue;
+            first = true;
+            for (size_t x = 0; x < ln && first; x++) first = label[x] != t->read - READ_TURNED;
+            if (first) learn(s, pair->tries[q], &history, label, ln, seg, n);
+        }
+        vector_free(&history);
+    }
+}
+
+/* What the stretches kept at a place apart learn, place by place in order: each reveal not heard before, then the readings in
+ * another order. */
+static void stretch_learn(Steps *s, size_t z) {
+    Course *c = course_of(s);
+    for (size_t k = 0; k < c->n_news && c->n_news != NONE; k++) {
+        const Reveals *pair = &s->pair[z * s->kinds + c->seg[c->news[k]]];
+        if (!pair->dead && !(pair->n_tries && !pair->live)) reveal_new(s, z, c->seg, c->n_seg, c->news[k]), c = course_of(s);
+    }
+    if (c->n_news != NONE) ordered(s, z, c->seg, c->n_seg);
+}
+
+/* A stretch that ended at place c, what its own place makes of it apart (many places on many cores, the pairs as they stood): the
+ * rest's turns there, each reveal's clean run there (logged, to be undone), and the reveals it holds that are no stretch heard
+ * before, kept in c->news for what they learn together, place by place in order (stretch_learn). */
+static void stretch_own(const Steps *s, Course *c, size_t z, size_t heard) {
+    size_t K = s->kinds, bound = hold_places(heard), turns = ++c->turns[z], n = c->n_seg;
+    const size_t *seg = c->seg;
+    c->n_undo = c->n_news = 0, c->own = true;
+    if (n > bound) return c->n_news = NONE, (void)0; /* a stretch longer than the places is passed over */
+    for (size_t i = 0; i < n; i++) {
+        bool first = true, again = false;
+        for (size_t q = 0; q < i && first; q++) first = seg[q] != seg[i];
+        const Reveals *pair = &s->pair[z * K + seg[i]];
+        if (!first || pair->dead || (pair->n_tries && !pair->live)) continue;
+        for (size_t q = i + 1; q < n && !again; q++) again = seg[q] == seg[i];
+        Clean *run = clean_of(c, z * K + seg[i]);
+        c->undo = room_for(c->undo, &c->undo_cap, c->n_undo + 1, sizeof *c->undo), c->undo[c->n_undo++] = *run;
+        if (again) { run->clean = 0; continue; }
+        run->clean = run->last + 1 == turns ? run->clean + 1 : 1, run->last = turns;
+        size_t at;
+        if (run->clean > bound && !known_at(pair, seg, n, &at)) c->news = room_for(c->news, &c->news_cap, c->n_news + 1, sizeof *c->news), c->news[c->n_news++] = i;
+    }
+}
+
 static void stretch_heard(Steps *s, size_t z, const size_t *seg, size_t n) {
     size_t K = s->kinds, bound = hold_places(s->heard), turns = ++course_of(s)->turns[z];
     if (n > bound) return; /* a stretch longer than the places is passed over */
@@ -1288,57 +1384,7 @@ static void stretch_heard(Steps *s, size_t z, const size_t *seg, size_t n) {
         run->clean = run->last + 1 == turns ? run->clean + 1 : 1, run->last = turns;
         if (run->clean <= bound) continue; /* nor is it where fewer of the rest's stretches in a row than the places have each held
                                              * it once: a school is such a run, a text is not */
-        size_t lo = 0, hi = pair->n_passages;
-        bool known = false;
-        while (lo < hi && !known) { /* a stretch heard before says nothing new, and her contexts know it too */
-            size_t mid = lo + ((hi - lo) >> 1);
-            Way w = passage_order(&pair->passage[mid], seg, n);
-            if (w == SAME) known = true;
-            else if (w == BELOW) lo = mid + 1;
-            else hi = mid;
-        }
-        if (known) continue;
-        pair->passage = room_for(pair->passage, &pair->passages_cap, pair->n_passages + 1, sizeof *pair->passage);
-        memmove(pair->passage + lo + 1, pair->passage + lo, (pair->n_passages - lo) * sizeof *pair->passage);
-        pair->passage[lo] = (Passage){nought(n, sizeof *seg), n}, memcpy(pair->passage[lo].sym, seg, n * sizeof *seg), pair->n_passages++;
-        if (pair->n_passages > bound * bound && !foretelling(s, pair, bound)) { /* past the places squared in stretches: some try
-                                                                                 * of theirs must be foretelling */
-            pair_ends(s, z, seg[i]);
-            continue;
-        }
-        const size_t *label = seg + i + 1;
-        size_t ln = n - i - 1;
-        for (size_t at = 0; at <= i; at++) { /* no mark, then each kind before the reveal at its first place */
-            size_t m = at ? seg[at - 1] : K;
-            first = true;
-            for (size_t q = 0; at && q + 1 < at && first; q++) first = seg[q] != m;
-            if (!first) continue;
-            Vector history;
-            (void)history_of(s, seg, i, m, &history);
-            for (size_t way = READ_WHOLE; way < READ_TURNED + ln; way++) { /* whole, by its places, then turned at each kind of the label */
-                size_t read = way < READ_TURNED ? way : READ_TURNED + label[way - READ_TURNED];
-                first = true;
-                for (size_t q = 0; way >= READ_TURNED && q + READ_TURNED < way && first; q++) first = label[q] != label[way - READ_TURNED];
-                if (!first) continue;
-                size_t which = try_of(s, z, seg[i], m, read); /* found or made first: making one may move the tries */
-                if (!s->tries[which].dead) learn(s, which, &history, label, ln, seg, n);
-            }
-            if (m < K) { /* with a mark, its reading as a product too */
-                size_t which = try_of(s, z, seg[i], m, READ_PRODUCT);
-                if (!s->tries[which].dead) learn_product(s, which, seg, i, label, ln);
-            }
-            pair = &s->pair[z * K + seg[i]];
-            for (size_t q = 0; q < pair->n_tries; q++) { /* a reading with a turn learns every stretch of its mark, a label without
-                                                          * the turn read by its places; it is weighed by the labels that hold
-                                                          * its turn alone (learn) */
-                const Try *t = &s->tries[pair->tries[q]];
-                if (t->mark != m || t->read < READ_TURNED || t->dead) continue;
-                first = true;
-                for (size_t x = 0; x < ln && first; x++) first = label[x] != t->read - READ_TURNED;
-                if (first) learn(s, pair->tries[q], &history, label, ln, seg, n);
-            }
-            vector_free(&history);
-        }
+        reveal_new(s, z, seg, n, i);
     }
     ordered(s, z, seg, n);
 }
@@ -1523,7 +1569,8 @@ void steps_free(Steps *s) {
     for (size_t k = 0; k < s->n_place; k++) {
         Course *c = &s->place[k];
         for (size_t m = 0; m < c->n_named; m++) free(c->named[m].asked), free(c->named[m].answer.sym);
-        free(c->heard), free(c->last), free(c->open), free(c->turns), free(c->clean), free(c->line), free(c->named);
+        free(c->heard), free(c->last), free(c->open), free(c->turns), free(c->clean), free(c->line), free(c->named), free(c->seg);
+        free(c->undo), free(c->news);
     }
     for (size_t at = 0; at < s->kinds * s->kinds; at++) {
         for (size_t i = 0; i < s->pair[at].n_passages; i++) free(s->pair[at].passage[i].sym);
@@ -1545,13 +1592,14 @@ void steps_rest(Steps *s) { /* and every stretch being heard let go: what comes 
     for (size_t z = 0; z < s->kinds; z++) c->open[z] = false;
 }
 
-void steps_hear(Steps *s, size_t sym) {
-    size_t K = s->kinds;
-    if (sym >= K) refuse("a symbol past the kinds the steps were given");
-    s->heard++, s->count[sym]++;
-    size_t bound = hold_places(s->heard);
-    steps_follow(s, sym);
-    Course *c = course_of(s);
+static void heard_rest(Steps *s, size_t sym);
+
+/* Place c's own part of hearing sym when she has heard `heard` symbols: its line and ring, the stretch since sym's last that ends
+ * there (into c->seg, its length in c->n_seg; NONE: none), and the kinds' stretches past the bound let go. It touches place c
+ * alone, so many places hear their own parts on many cores at once. */
+static void heard_own(const Steps *s, Course *c, size_t sym, size_t heard) {
+    size_t K = s->kinds, bound = hold_places(heard), now = c->clock;
+    c->line = room_for(c->line, &c->line_cap, c->n_line + 1, sizeof *c->line), c->line[c->n_line++] = sym;
     if (c->n_line > bound + bound) { /* the kept tries need no more than a stretch */
         size_t drop = c->n_line - bound - bound;
         memmove(c->line, c->line + drop, (c->n_line - drop) * sizeof *c->line), c->n_line -= drop;
@@ -1561,16 +1609,34 @@ void steps_hear(Steps *s, size_t sym) {
         for (size_t i = c->clock > c->heard_cap ? c->clock - c->heard_cap : 0; i < c->clock; i++) ring[i % cap] = c->heard[i % c->heard_cap];
         free(c->heard), c->heard = ring, c->heard_cap = cap;
     }
-    size_t now = c->clock;
+    c->n_seg = NONE;
     if (c->open[sym] && now - c->last[sym] > 1) { /* a stretch since the last of this kind ends */
-        size_t n = now - c->last[sym] - 1, *seg = nought(n, sizeof *seg);
-        for (size_t i = 0; i < n && n <= bound; i++) seg[i] = c->heard[(c->last[sym] + 1 + i) % c->heard_cap];
-        stretch_heard(s, sym, seg, n), c = course_of(s);
-        free(seg);
+        c->n_seg = now - c->last[sym] - 1, c->seg = room_for(c->seg, &c->seg_cap, c->n_seg + 1, sizeof *c->seg);
+        for (size_t i = 0; i < c->n_seg && c->n_seg <= bound; i++) c->seg[i] = c->heard[(c->last[sym] + 1 + i) % c->heard_cap];
     }
     c->open[sym] = true, c->last[sym] = now, c->heard[now % c->heard_cap] = sym, c->clock = now + 1;
     for (size_t z = 0; z < K; z++) /* a gap past the places squared is no stretch of any pair's */
         if (c->open[z] && z != sym && now - c->last[z] > bound * bound) c->open[z] = false, c->turns[z]++;
+}
+
+void steps_hear(Steps *s, size_t sym) {
+    if (sym >= s->kinds) refuse("a symbol past the kinds the steps were given");
+    heard_own(s, course_of(s), sym, s->heard + 1), heard_rest(s, sym);
+}
+
+/* The rest of hearing sym at the place she is at, place by place in order where many hear at once: the stretch that ended there
+ * taught to the tries, and the tries weighed when what she has heard doubles. */
+static void heard_rest(Steps *s, size_t sym) {
+    size_t K = s->kinds;
+    Course *c = course_of(s);
+    s->heard++, s->count[sym]++;
+    if (c->own && c->stood != s->n_dead + s->ends) { /* a pair ended or a try died since the place made its own part: undone */
+        for (size_t k = c->n_undo; k-- > 0;) *clean_of(c, c->undo[k].pair) = c->undo[k];
+        c->turns[sym]--, c->own = false;
+    }
+    if (c->own) stretch_learn(s, sym);
+    else if (c->n_seg != NONE) stretch_heard(s, sym, c->seg, c->n_seg);
+    c->own = false;
     size_t left = 0;
     for (size_t k = 0; k < s->n_kept; k++)
         if (!s->tries[s->kept[k]].dead) s->kept[left++] = s->kept[k];
@@ -1920,7 +1986,7 @@ static bool counters_says(void *self, size_t *tilt, size_t n_sym, size_t *state)
     return true;
 }
 
-Knower counters_knower(Counters *c) { return (Knower){c, counters_heard, counters_followed, counters_rested, counters_says, false, false, NULL, counters_entered, NULL, NULL, NULL}; }
+Knower counters_knower(Counters *c) { return (Knower){c, counters_heard, counters_followed, counters_rested, counters_says, false, false, NULL, counters_entered, NULL, NULL, NULL, NULL, NULL}; }
 
 static void steps_heard(void *self, size_t sym) {
     if (sym < ((Steps *)self)->kinds) steps_hear(self, sym);
@@ -1956,6 +2022,23 @@ static void steps_telling(void *self, bool many) { /* before many places tell at
     s->tellers = many;
 }
 
+static void steps_hear_at(void *self, size_t n, const size_t *place, const size_t *sym, size_t from, size_t to) {
+    Steps *s = self;
+    size_t nth = 0; /* the places before that hear: she will have heard as many more */
+    for (size_t i = 0; i < from && i < n; i++) nth += sym[i] < s->kinds;
+    for (size_t i = from; i < to; i++) {
+        if (sym[i] >= s->kinds) continue;
+        Course *c = &s->place[place[i]];
+        heard_own(s, c, sym[i], s->heard + ++nth), c->own = false, c->stood = s->n_dead + s->ends;
+        if (c->n_seg != NONE) stretch_own(s, c, sym[i], s->heard + nth);
+    }
+}
+
+static void steps_hear_rest(void *self, size_t sym) {
+    if (sym < ((Steps *)self)->kinds) heard_rest(self, sym);
+}
+
 Knower steps_knower(Steps *s) {
-    return (Knower){s, steps_heard, steps_followed, steps_rested, steps_says, false, false, NULL, steps_entered, NULL, steps_telling, steps_says_at};
+    return (Knower){s, steps_heard, steps_followed, steps_rested, steps_says, false, false, NULL, steps_entered, NULL, steps_telling, steps_says_at,
+                    steps_hear_at, steps_hear_rest};
 }

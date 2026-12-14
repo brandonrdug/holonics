@@ -370,7 +370,7 @@ static bool voice_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     return saying_says(&h->said, h, h->lv[0].places[h->here].at, tilt, n_sym);
 }
 
-Knower holarchy_voice(Holarchy *h) { return (Knower){h, voice_hears, voice_hears, voice_rests, voice_says, false, true, NULL, NULL, NULL, NULL, NULL}; }
+Knower holarchy_voice(Holarchy *h) { return (Knower){h, voice_hears, voice_hears, voice_rests, voice_says, false, true, NULL, NULL, NULL, NULL, NULL, NULL, NULL}; }
 
 static void knowers_tell(Holarchy *h, bool saying, bool placed) { /* placed: only those with a place each, at the medium's place */
     Simplex *m = &h->lv[0].m;
@@ -406,18 +406,21 @@ static void knowers_enter(Holarchy *h, size_t k) { /* place k's state in every k
         if (h->knower[i].enter) h->knower[i].enter(h->knower[i].self, k);
 }
 
-typedef struct { Holarchy *h; const size_t *place; size_t n_sym, n_placed; } Tellers;
+typedef struct { Holarchy *h; const size_t *place; size_t n_sym, n_placed, n, ways; } Tellers;
 
-static void tell_part(void *ctx, size_t core, size_t from, size_t to) { /* a run of places, their knowers saying where each stands */
+/* The places a way apart, their knowers saying where each stands: the world's places lie in order, so a stretch of it that holds
+ * all the saying (a school) is shared over every core and not left to one. */
+static void tell_part(void *ctx, size_t core, size_t from, size_t to) {
     const Tellers *t = ctx;
     Holarchy *h = t->h;
     (void)core;
-    for (size_t i = from; i < to; i++)
-        for (size_t j = 0, q = 0; j < h->n_knowers; j++)
-            if (h->knower[j].enter) {
-                size_t at = i * t->n_placed + q++;
-                h->said_at[at] = h->knower[j].says_at(h->knower[j].self, t->place[i], h->tilts + at * t->n_sym, t->n_sym, &h->said_state[at]);
-            }
+    for (size_t way = from; way < to; way++)
+        for (size_t i = way; i < t->n; i += t->ways)
+            for (size_t j = 0, q = 0; j < h->n_knowers; j++)
+                if (h->knower[j].enter) {
+                    size_t at = i * t->n_placed + q++;
+                    h->said_at[at] = h->knower[j].says_at(h->knower[j].self, t->place[i], h->tilts + at * t->n_sym, t->n_sym, &h->said_state[at]);
+                }
 }
 
 /* Many places at once: each place's knowers (those with a place each) tell its wave, the places in order. Where each of them can
@@ -432,13 +435,13 @@ static void knowers_tell_places(Holarchy *h, size_t n, const size_t *place) {
         knowers_enter(h, h->here), simplex_enter(m, h->here);
         return;
     }
-    Tellers t = {h, place, m->port_of_len, placed};
+    Tellers t = {h, place, m->port_of_len, placed, n, crew_size(h->hold.crew)};
     h->tilts = room_for(h->tilts, &h->tilts_cap, n * placed * t.n_sym + 1, sizeof *h->tilts);
     h->said_at = room_for(h->said_at, &h->said_cap, n * placed + 1, sizeof *h->said_at);
     h->said_state = resized(h->said_state, h->said_cap, sizeof *h->said_state);
     for (size_t j = 0; j < h->n_knowers; j++)
         if (h->knower[j].enter && h->knower[j].telling) h->knower[j].telling(h->knower[j].self, true);
-    crew_run(h->hold.crew, n, tell_part, &t);
+    crew_run(h->hold.crew, t.ways, tell_part, &t);
     for (size_t j = 0; j < h->n_knowers; j++)
         if (h->knower[j].enter && h->knower[j].telling) h->knower[j].telling(h->knower[j].self, false);
     for (size_t i = 0; i < n; i++) {
@@ -450,12 +453,30 @@ static void knowers_tell_places(Holarchy *h, size_t n, const size_t *place) {
     simplex_enter(m, h->here);
 }
 
-/* And each hears its place's symbol, the places in order: what they learn meets in that order. */
+typedef struct { Holarchy *h; size_t n; const size_t *place, *sym; } Hearers;
+
+static void hear_part(void *ctx, size_t core, size_t from, size_t to) { /* a run of places, each its own part of hearing */
+    const Hearers *e = ctx;
+    (void)core;
+    for (size_t j = 0; j < e->h->n_knowers; j++)
+        if (e->h->knower[j].enter) e->h->knower[j].hear_at(e->h->knower[j].self, e->n, e->place, e->sym, from, to);
+}
+
+/* And each hears its place's symbol, the places in order: what they learn meets in that order. Where each such knower's places
+ * can hear their own parts apart (hear_at), they do so on every core at once first. */
 static void knowers_hear_places(Holarchy *h, size_t n, const size_t *place, const size_t *sym) {
-    for (size_t i = 0; i < n; i++) {
+    bool at_once = true, any = false;
+    for (size_t j = 0; j < h->n_knowers; j++)
+        if (h->knower[j].enter) any = true, at_once &= h->knower[j].hear_at && h->knower[j].hear_rest;
+    if (any && at_once) {
+        Hearers e = {h, n, place, sym};
+        for (size_t i = 0; i < n; i++) knowers_enter(h, place[i]); /* each place's state made, on this core */
+        crew_run(h->hold.crew, n, hear_part, &e);
+    }
+    for (size_t i = 0; i < n && any; i++) {
         knowers_enter(h, place[i]);
         for (size_t j = 0; j < h->n_knowers; j++)
-            if (h->knower[j].enter) h->knower[j].hear(h->knower[j].self, sym[i]);
+            if (h->knower[j].enter) (at_once ? h->knower[j].hear_rest : h->knower[j].hear)(h->knower[j].self, sym[i]);
     }
     knowers_enter(h, h->here);
 }

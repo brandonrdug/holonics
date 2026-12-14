@@ -451,6 +451,10 @@ typedef struct {
      * place k's saying, on any core and many places at once, its states and tables held still. None: one place at a time. */
     void (*telling)(void *self, bool many);
     bool (*says_at)(void *self, size_t k, size_t *tilt, size_t n_sym, size_t *state);
+    /* And where many places hear at once: `hear_at`, places from to to of the moment's n hearing their symbols, each place's own
+     * part, on any core; then, place by place in order, `enter` and `hear_rest`, what they learn together. None: `hear`. */
+    void (*hear_at)(void *self, size_t n, const size_t *place, const size_t *sym, size_t from, size_t to);
+    void (*hear_rest)(void *self, size_t sym);
 } Knower;
 void simplex_tell(Simplex *s, size_t k, const size_t *tilt, size_t n_sym);
 /* The same, told whole: the junction holds what its tilt moves over all, B / (the least tilt + B) of the wave that reaches it,
