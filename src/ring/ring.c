@@ -430,7 +430,7 @@ static void moved(Rings *r, size_t y) { /* the weights step on a symbol of the t
 
 static bool rings_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     Rings *r = self;
-    size_t K = r->kinds, total = 0, down = 0;
+    size_t K = r->kinds, P = r->first, total = 0, down = 0; /* the kinds are the symbols P to P + K - 1 */
     if (!r->n_ring || !r->n_figure) return false; /* nothing before a ring is kept and a figure founded */
     if (r->closed == NONE && r->other != NONE && !rings_place(r) && !(r->other < r->o_cap && r->o_began[r->other]))
         return false; /* after a symbol no turn ever began after: no pixel, and no share to lend */
@@ -440,7 +440,7 @@ static bool rings_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     for (size_t x = 0; x < K; x++) total = hold_sum(total, drive[x], "the drives");
     while (hold_places(total >> down) > SPAN_PLACES - HOLD_FRACTION) down++; /* until one times 2^16 holds in a span */
     for (size_t x = 0; x < n_sym; x++) /* each kind's share, to 2^-16; nothing yet of a symbol past the kinds */
-        tilt[x] = x < K ? ((drive[x] >> down) << HOLD_FRACTION) / (total >> down ? total >> down : 1) : 0;
+        tilt[x] = x - P < K ? ((drive[x - P] >> down) << HOLD_FRACTION) / (total >> down ? total >> down : 1) : 0;
     free(drive);
     *state = 0;
     size_t one = (size_t)1 << HOLD_FRACTION;
@@ -462,15 +462,16 @@ static bool rings_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
             if (!given[f] || !met) continue;
             whole += given[f];
             for (size_t i = 0; i < a->len; i++)
-                if (a->sym[i] >= K && a->sym[i] < n_sym) tilt[a->sym[i]] += hold_product(given[f], a->n[i], "a name's share") / met;
+                if (a->sym[i] - P >= K && a->sym[i] < n_sym) tilt[a->sym[i]] += hold_product(given[f], a->n[i], "a name's share") / met;
         }
-        for (size_t x = K; x < n_sym; x++) tilt[x] = whole ? (tilt[x] << HOLD_FRACTION) / whole : 0, followed += tilt[x];
-        for (size_t x = 0; x < K && followed; x++) tilt[x] = followed < one ? tilt[x] * (one - followed) / one : 0;
+        for (size_t x = 0; x < n_sym; x++)
+            if (x - P >= K) tilt[x] = whole ? (tilt[x] << HOLD_FRACTION) / whole : 0, followed += tilt[x];
+        for (size_t x = P; x - P < K && x < n_sym && followed; x++) tilt[x] = followed < one ? tilt[x] * (one - followed) / one : 0;
         if (followed) *state = 1;
         free(given);
     } else if (r->other != NONE && !rings_place(r)) { /* a symbol that is no pixel: a turn begins as often as one did after it */
         size_t began = r->other < r->o_cap ? r->o_began[r->other] : 0, seen = r->other < r->o_cap && r->o_seen[r->other] ? r->o_seen[r->other] : 1;
-        for (size_t x = 0; x < K; x++) tilt[x] = tilt[x] * began / seen;
+        for (size_t x = P; x - P < K && x < n_sym; x++) tilt[x] = tilt[x] * began / seen;
         *state = 1 + 1;
     }
     return true;
@@ -538,13 +539,21 @@ void rings_heed(Rings *r, size_t sym) {
     (void)turn_above(r), r->whole = true, deal(r);
 }
 
-static void rings_heard(void *self, size_t sym) {
-    if (sym < ((Rings *)self)->kinds) rings_hear(self, sym);
-    else rings_other(self, sym, true);
+static void rings_heard(void *self, size_t sym) { /* the medium's symbols: P to P + K - 1 are the kinds */
+    Rings *r = self;
+    if (sym - r->first < r->kinds) rings_hear(r, sym - r->first);
+    else rings_other(r, sym, true);
 }
 
-static void rings_followed(void *self, size_t sym) { rings_follow(self, sym); }
-static void rings_heeded(void *self, size_t sym) { rings_heed(self, sym); }
+static void rings_followed(void *self, size_t sym) {
+    Rings *r = self;
+    sym - r->first < r->kinds ? rings_follow(r, sym - r->first) : rings_other(r, sym, false);
+}
+
+static void rings_heeded(void *self, size_t sym) {
+    Rings *r = self;
+    sym - r->first < r->kinds ? rings_heed(r, sym - r->first) : rings_other(r, sym, false);
+}
 static void rings_rested(void *self) { rings_rest(self); }
 
 static void gate_hears(void *self, size_t sym) { (void)self, (void)sym; }
@@ -564,7 +573,7 @@ static bool gate_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     else
         pixel = r->cut ? NONE : 0, *state = 0;
     if (pixel == NONE) return false;
-    for (size_t x = 0; x < n_sym; x++) tilt[x] = (x < r->kinds) == (pixel == 1) ? 0 : (size_t)1 << HOLD_FRACTION;
+    for (size_t x = 0; x < n_sym; x++) tilt[x] = (x - r->first < r->kinds) == (pixel == 1) ? 0 : (size_t)1 << HOLD_FRACTION;
     return true;
 }
 

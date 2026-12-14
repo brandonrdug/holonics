@@ -9,7 +9,7 @@ that launched it.
 Each run has a registry entry `.local/dispatch/<name>.json`, its output `<cwd>/<name>.out`, and on exit `.local/dispatch/<name>.exit`
 (`<code> <UTC time>`). A run that is gone with no exit file was killed.
 
-  runs.py start NAME SCRIPT --seconds S --surface card|cores|both [--cores N] [--memory M] [--log FILE] [--progress REGEX]
+  runs.py start NAME SCRIPT --seconds S --surface card|cores|both [--cores N | --arms K] [--memory M] [--log FILE] [--progress REGEX]
                                                                launch `bash SCRIPT` in its own directory as a service
   runs.py adopt NAME UNIT --out FILE [--log FILE]              register a service already running
   runs.py status [NAME ...]                                    one line a run: state, elapsed, last progress line
@@ -18,9 +18,14 @@ Each run has a registry entry `.local/dispatch/<name>.json`, its output `<cwd>/<
                                                                a heartbeat with the UTC time every SECONDS (1800)
 
 A local run is sized before it starts (Brandon, December 13: no exploratory run over five minutes on the cores alone). `start`
-refuses `--surface cores` over 300 seconds, gives the arm N cores no running arm holds (`taskset`: the crew pins its threads
-within them, so two arms never share cores and run at half speed), caps its memory at M, prints its expected end in Pacific
-time, and stops it at twice its seconds (exit 124).
+refuses `--surface cores` over 300 seconds, gives the arm every core no running arm holds, or its share of them where `--arms K`
+arms start together (`taskset`: the crew pins its threads within them, so two arms never share cores), caps its memory at M,
+prints its expected end in Pacific time, and stops it at twice its seconds (exit 124).
+
+A run's surface is measured, not declared (the revised plan, December 13 evening): beside it `runs.py sample NAME` reads each
+second the run's share of the card (`nvidia-smi pmon`, its processes' streaming multiprocessors) and its threads' load (all its
+threads in cores, and its busiest thread), and writes their means into the run's entry; `status` shows them. Past 300 seconds a
+run whose share of the card is under half is stopped.
 
 `watch` exits once every run it watches has ended. Under the Monitor tool, its 30-minute expiry also wakes the agent,
 so a waiting agent always gets the time and every run's state at least every half hour (Brandon, November 7 18:23).
@@ -138,13 +143,16 @@ def line(e, st):
     m = re.findall(r"\b(?:n|sections|ms)=[\d/]+", p)
     short = " ".join(m) if m else p[:120]
     due = f" of {e['seconds'] // 60}m{e['seconds'] % 60:02d}s ({e['surface']})" if e.get("seconds") else ""
-    return f"{e['name']} [{e['backend']}] {s}{'' if ext == '-' else ' (' + ext + ')'} elapsed {el // 3600}h{el % 3600 // 60:02d}m{due}  {short}"
+    m = e.get("measured")
+    meas = f" card {m['card']}% cores {m['cores']} busiest thread {m['busiest']}%{' STOPPED: ' + m['stopped'] if m.get('stopped') else ''}" if m else ""
+    return f"{e['name']} [{e['backend']}] {s}{'' if ext == '-' else ' (' + ext + ')'} elapsed {el // 3600}h{el % 3600 // 60:02d}m{due}{meas}  {short}"
 
 
 def cmd_start(a):
     if a.surface == "cores" and a.seconds > CORES_ALONE:
         sys.exit(f"refused: {a.seconds} s on the cores alone; over {CORES_ALONE} s a run is made fast or put on the card first")
-    cpus = free_cpus(a.cores, held_cpus(), sorted(os.sched_getaffinity(0)))
+    every, held = sorted(os.sched_getaffinity(0)), held_cpus()
+    cpus = free_cpus(a.cores or max(1, len(every) // a.arms), held, every) or (None if a.cores else [c for c in every if c not in held] or None)
     if cpus is None:
         sys.exit(f"refused: fewer than {a.cores} cores free of running arms")
     script = Path(a.script).resolve()
@@ -166,8 +174,58 @@ def cmd_start(a):
     save({"name": a.name, "backend": "local", "unit": unit, "script": str(script), "cwd": str(cwd), "out": str(out),
           "log": str(Path(a.log).resolve()) if a.log else str(out), "progress": a.progress, "started": utc(now), "started_epoch": now,
           "seconds": a.seconds, "surface": a.surface, "cpus": cpus, "memory": a.memory})
+    subprocess.run(["systemd-run", "--user", "--quiet", f"--unit=holonics-sample-{a.name}", "--collect", sys.executable, str(Path(__file__).resolve()),
+                    "sample", a.name], check=True)
     print(f"started {unit} on {a.surface}, cores {cpu_list}, memory {a.memory}; expected end {pacific(now + a.seconds)}, "
           f"stopped at {pacific(now + 2 * a.seconds)}; output {out}")
+
+
+def card_share(pids):
+    """The run's processes' share of the card's streaming multiprocessors, in percent, over one second."""
+    r = subprocess.run(["nvidia-smi", "pmon", "-c", "1", "-s", "u"], capture_output=True, text=True)
+    share = 0
+    for row in r.stdout.splitlines():
+        f = row.split()
+        if len(f) > 3 and not row.startswith("#") and f[1].isdigit() and int(f[1]) in pids and f[3].isdigit():
+            share += int(f[3])
+    return share
+
+
+def ticks(pids):
+    """Each of the run's threads' time on the cores so far, in clock ticks."""
+    t = {}
+    for p in pids:
+        for task in Path(f"/proc/{p}/task").glob("*"):
+            try:
+                f = (task / "stat").read_text().rsplit(")", 1)[1].split()
+                t[task.name] = int(f[11]) + int(f[12])
+            except (OSError, IndexError):
+                pass
+    return t
+
+
+def cmd_sample(a):
+    e = entry(a.name)
+    cg = subprocess.run(["systemctl", "--user", "show", e["unit"], "-p", "ControlGroup", "--value"], capture_output=True, text=True).stdout.strip()
+    hz, sums, n, last, t_last = os.sysconf("SC_CLK_TCK"), [0, 0.0, 0.0], 0, {}, time.time()
+    while unit_active(e["unit"]):
+        try:
+            pids = {int(x) for x in Path(f"/sys/fs/cgroup{cg}/cgroup.procs").read_text().split()}
+        except OSError:
+            break
+        time.sleep(max(0.0, 1 - (time.time() - t_last)))
+        card, now, t = card_share(pids), time.time(), ticks(pids)
+        busy = [(t[k] - last.get(k, t[k])) / hz / (now - t_last) for k in t]
+        last, t_last = t, now
+        sums, n = [sums[0] + card, sums[1] + sum(busy), sums[2] + max(busy, default=0.0)], n + 1
+        e = entry(a.name)
+        e["measured"] = {"card": round(sums[0] / n), "cores": round(sums[1] / n, 1), "busiest": round(100 * sums[2] / n), "seconds": n}
+        if now - e["started_epoch"] > CORES_ALONE and e["measured"]["card"] * 2 < 100:
+            e["measured"]["stopped"] = f"the card's share {e['measured']['card']}% under half past {CORES_ALONE} s"
+            save(e)
+            subprocess.run(["systemctl", "--user", "stop", e["unit"]])
+            break
+        save(e)
 
 
 def cmd_adopt(a):
@@ -232,13 +290,14 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("start"); s.add_argument("name"); s.add_argument("script"); s.add_argument("--log"); s.add_argument("--progress", default=DEFAULT_PROGRESS)
     s.add_argument("--seconds", type=int, required=True); s.add_argument("--surface", choices=("card", "cores", "both"), required=True)
-    s.add_argument("--cores", type=int, default=4); s.add_argument("--memory", default="12G")
+    s.add_argument("--cores", type=int); s.add_argument("--arms", type=int, default=1); s.add_argument("--memory", default="12G")
     s = sub.add_parser("adopt"); s.add_argument("name"); s.add_argument("unit"); s.add_argument("--out", required=True); s.add_argument("--log"); s.add_argument("--progress", default=DEFAULT_PROGRESS)
     s = sub.add_parser("status"); s.add_argument("names", nargs="*")
     s = sub.add_parser("stop"); s.add_argument("name")
+    s = sub.add_parser("sample"); s.add_argument("name")
     s = sub.add_parser("watch"); s.add_argument("names", nargs="*"); s.add_argument("--every", type=int, default=1800)
     a = ap.parse_args()
-    {"start": cmd_start, "adopt": cmd_adopt, "status": cmd_status, "stop": cmd_stop, "watch": cmd_watch}[a.cmd](a)
+    {"start": cmd_start, "adopt": cmd_adopt, "status": cmd_status, "stop": cmd_stop, "watch": cmd_watch, "sample": cmd_sample}[a.cmd](a)
 
 
 if __name__ == "__main__":

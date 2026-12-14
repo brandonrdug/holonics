@@ -92,7 +92,7 @@ typedef struct {
 extern const CardLane ring_lanes[];
 
 typedef struct {
-    size_t kinds;                /* the kinds a symbol can be */
+    size_t kinds, first;         /* the kinds a symbol can be; as a knower, the medium's symbols first to first + kinds - 1 are they */
     Simplex *mouth;              /* whose carried remainder takes what she hears under the figures and picks what she writes */
     Card *card;                  /* where the counts lie and a turn is scored; the processor standing in where none was given */
     bool stands_in;

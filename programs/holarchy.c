@@ -14,7 +14,8 @@ static bool hers;  /* `hers`: the counters' and the steps' states are hers to fi
 static bool voiced; /* `voiced`: the class held tells the letters as she says from the bottom's wave (holarchy_voice) */
 static bool unschooled; /* `unschooled`: the panel without the counters and the steps as knowers */
 static bool sight;  /* `sight`: the rings and their forbidding saying are knowers of the letters too (rings_knower, rings_gate) */
-static size_t pixel_kinds = 2; /* `kinds=K`: a pixel is one of K kinds, octets 0 to K - 1 (two: lit or not) */
+static size_t pixel_kinds = 2, pixel_first; /* `kinds=K`, `first=P`: a pixel is one of K kinds, the octets P to P + K - 1 (two from
+                                             * nought: lit or not; sixteen greys from 16, octets the world's text never holds) */
 static bool kinded; /* `kinded`: level 1's units in kinds, lent to its wave (one place, on the cores) */
 static size_t asks, shown_n;                  /* `asks=N`: each name heard before a raster asked for N times after the panel */
 static const char *asked_out, *shown_path;    /* `asked=OUT.pgm`; `shown=FILE:M`: M lines of FILE kept back, shown for a name */
@@ -24,6 +25,9 @@ static size_t places = 1; /* `places=P`: the world heard as P places at once, ea
                            * card when there is one */
 static const char *traced; /* `trace=again,bind`: the panel's rows so labelled are traced (trace_row) */
 static const char *knower_name[8]; /* the knowers' names, in the order known */
+enum { P_START, P_COUNTERS, P_RINGS, P_PLACES, P_TAIL, P_PANEL, P_SIGHT, PARTS }; /* the panel's parts, timed (part[P_START]: when it began) */
+static const char *const parts_named[PARTS] = {"", "counters", "rings in order", "places", "tail", "panel", "sight"};
+static size_t part[PARTS];
 
 static size_t now_ms(void) {
     struct timespec ts = {0};
@@ -290,6 +294,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     unsigned char *buf = malloc(n);
     size_t got = buf ? fread(buf, 1, n, f) : 0;
     fclose(f);
+    part[P_START] = now_ms();
     Holarchy h;
     holarchy_init(&h, levels), holarchy_surfaces(&h, crew, card), h.kinded = kinded && levels > 1;
     Counters cs;
@@ -300,11 +305,11 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     opens.hers = adds.hers = hers;
     Simplex mouth;
     Rings rings;
-    simplex_init(&mouth, NULL), rings_init(&rings, pixel_kinds, &mouth, card); /* with a card, every figure scores a turn there at once */
+    simplex_init(&mouth, NULL), rings_init(&rings, pixel_kinds, &mouth, card), rings.first = pixel_first; /* with a card, every figure scores a turn there at once */
     if (voiced) knower_name[h.n_knowers] = "voice", h.voiced = true, holarchy_know(&h, holarchy_voice(&h)); /* told first, so met last: what forbids is met before it */
     if (!unschooled) knower_name[h.n_knowers] = "opens", holarchy_know(&h, opens), knower_name[h.n_knowers] = "steps", holarchy_know(&h, adds);
     Knower sees = rings_knower(&rings);
-    if (sight) h.lv[0].m.banded = rings.kinds; /* her mouth draws a pixel's kinds a band at a time */
+    if (sight) h.lv[0].m.banded = rings.kinds, h.lv[0].m.band_first = pixel_first; /* her mouth draws a pixel's kinds a band at a time */
     if (sight) knower_name[h.n_knowers] = "rings", holarchy_know(&h, sees), knower_name[h.n_knowers] = "gate", holarchy_know(&h, rings_gate(&rings));
     if (places > 1) {
         size_t bulk = tail && tail < got ? got - tail : got; /* the octets heard as many places */
@@ -314,6 +319,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
          * a place each, 4,096 places of an 83 MB world, it kept no pair) */
         for (size_t i = 0; i < bulk && !unschooled; i++) counters_hear(&cs, buf[i]);
         size_t t0 = now_ms();
+        part[P_COUNTERS] = t0 - part[P_START];
         rings.unsaid = true; /* nothing is told or said of what the many places hear: the figures learn the same without it */
         for (size_t i = 0; i < bulk && sight; i++) sees.hear(sees.self, buf[i]);
         rings.unsaid = false, rings_settle(&rings);
@@ -334,6 +340,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         free(place), free(sym);
         fprintf(stderr, "heard: the rings in order in %zu ms, %zu places in %zu ms, second half millibits a letter=%zu\n", t1 - t0, places,
                 now_ms() - t1, counted ? (spent / counted * 1000) >> HOLD_FRACTION : 0);
+        part[P_RINGS] = t1 - t0, part[P_PLACES] = now_ms() - t1, part[P_TAIL] = now_ms();
         if (bulk < got) holarchy_reset(&h); /* the last stretch at one place: the knowers hear it there and are told */
         size_t tail_spent = 0, tail_n = 0;
         for (size_t i = bulk; i < got; i++, tail_n++) {
@@ -368,6 +375,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     free(buf);
     holarchy_ask(&h, true); /* the questions teach nothing */
     size_t asked_from = now_ms();
+    part[P_TAIL] = part[P_TAIL] ? asked_from - part[P_TAIL] : 0;
     char line[4096], prompt[4096], out[4096];
     while (fgets(line, sizeof line, p)) {
         char *tab1 = strchr(line, '\t'), *tab2 = tab1 ? strchr(tab1 + 1, '\t') : NULL, *end = strchr(line, '\n');
@@ -407,7 +415,8 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         fflush(stdout);
     }
     fclose(p);
-    fprintf(stderr, "asked: nothing taught, units the questions named=%zu, the panel in %zu ms\n", h.asked_names, now_ms() - asked_from);
+    fprintf(stderr, "asked: nothing taught, units the questions named=%zu, the panel in %zu ms\n", h.asked_names, part[P_PANEL] = now_ms() - asked_from);
+    part[P_SIGHT] = now_ms();
     size_t turn = rings_places(&rings), side = 1;
     while (side * side < turn) side++;
     if (sight && asks && side * side == turn) { /* each name a raster began after, asked for: the line begun with the name
@@ -417,15 +426,16 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
                                                          * not: last, for a lone pixel and then a new line is a turn cut short,
                                                          * and she counts those */
         size_t names[256], n_names = 0, as_asked = 0, lit = 0, began = 0;
-        for (size_t x = pixel_kinds; x < 256 && x < rings.o_cap; x++)
+        for (size_t x = 0; x < 256 && x < rings.o_cap; x++)
             if (rings.o_began[x]) names[n_names++] = x;
         unsigned char *drawn = calloc(n_names * asks + 1, turn);
         for (size_t k = 0; k < n_names; k++)
             for (size_t a = 0; a < asks; a++) {
-                holarchy_reset(&h), holarchy_hear(&h, '\n'), holarchy_hear(&h, names[k]), holarchy_hear(&h, 0);
+                holarchy_reset(&h), holarchy_hear(&h, '\n'), holarchy_hear(&h, names[k]), holarchy_hear(&h, pixel_first);
                 for (size_t i = 1; i < turn; i++) {
                     size_t y = holarchy_say(&h);
-                    drawn[(k * asks + a) * turn + i] = (unsigned char)(y < pixel_kinds ? y * 255 / (pixel_kinds - 1) : 128), lit += y && y < pixel_kinds;
+                    drawn[(k * asks + a) * turn + i] = (unsigned char)(y - pixel_first < pixel_kinds ? (y - pixel_first) * 255 / (pixel_kinds - 1) : 128),
+                    lit += y != pixel_first && y - pixel_first < pixel_kinds;
                 }
                 as_asked += holarchy_say(&h) == names[k];
             }
@@ -449,7 +459,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
                     holarchy_reset(&h), holarchy_hear(&h, '\n');
                     for (size_t i = 0; i < turn; i++) holarchy_hear(&h, shown[q * line_n + 1 + i]);
                     size_t said = holarchy_say(&h);
-                    right += said == shown[q * line_n], a_name += said >= pixel_kinds;
+                    right += said == shown[q * line_n], a_name += said - pixel_first >= pixel_kinds;
                 }
                 fprintf(stderr, "names shown %s=%zu right=%zu said a name=%zu\n", way ? "taught" : "asked", shown_n, right, a_name);
             }
@@ -459,22 +469,20 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         for (size_t k = 0; k < n_names; k++)
             for (size_t a = 0; a < asks; a++) {
                 holarchy_reset(&h), holarchy_hear(&h, '\n'), holarchy_hear(&h, names[k]);
-                began += holarchy_say(&h) < pixel_kinds;
+                began += holarchy_say(&h) - pixel_first < pixel_kinds;
             }
         fprintf(stderr, "names began a raster on the name alone=%zu/%zu\n", began, n_names * asks);
     }
-    { /* what each knower's junctions have learned to hold, by the kind of its state and the binary places of the mass
-                 * told; the pairs the counters keep in their word; the tries the steps keep and what each foretold */
-        const Simplex *m = &h.lv[0].m;
-        for (size_t j = SIMPLEX_TOLD; j < m->n_lent_tubes && j - SIMPLEX_TOLD < h.n_knowers << 1 << 1; j++) /* a passage's tilt
-                                                                                   * is no knower's, and with no knower none is */
-            for (size_t c = 0; c <= SPAN_PLACES; c++) {
-                const Tube *tb = &m->lent_tubes[j][c];
-                if ((tb->carried + tb->missed) >> 16)
-                    fprintf(stderr, "knower %zu state %zu places %zu: carried %zu missed %zu\n", (j - SIMPLEX_TOLD) % h.n_knowers,
-                            (j - SIMPLEX_TOLD) / h.n_knowers, c, tb->carried >> 16, tb->missed >> 16);
-            }
-        fprintf(stderr, "counters letters=%zu\nsteps heard=%zu tried=%zu dead=%zu kept=", cs.n_letters, st.heard, st.n_tries, st.n_dead);
+    part[P_SIGHT] = now_ms() - part[P_SIGHT];
+    { /* the pairs the counters keep in their word; the tries the steps keep and what each foretold; where the seconds went */
+        size_t launches = 0, ns = 0, waited = card ? (card_waited(card, &launches, &ns) * 1000000000u + ns) / 1000000u : 0, wall = now_ms() - part[0];
+        fprintf(stderr, "seconds: wall=%zu ms, the cores waiting on the card %zu ms (%zu launches), the cores alone %zu ms; largest:", wall, waited, launches, wall - waited);
+        for (size_t k = 0; k < 3; k++) { /* the three largest parts */
+            size_t b = 1;
+            for (size_t q = 1; q < PARTS; q++) b = part[q] > part[b] ? q : b;
+            fprintf(stderr, " %s=%zu ms", parts_named[b], part[b]), part[b] = 0;
+        }
+        fprintf(stderr, "\ncounters letters=%zu\nsteps heard=%zu tried=%zu dead=%zu kept=", cs.n_letters, st.heard, st.n_tries, st.n_dead);
         for (size_t k = 0; k < st.n_kept; k++) {
             const Try *t = &st.tries[st.kept[k]];
             fprintf(stderr, "%s%zu-%zu", k ? "," : "", t->rest, t->reveal);
@@ -707,6 +715,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "voiced")) voiced = true;
         else if (!strcmp(argv[i], "sight")) sight = true;
         else if (!strncmp(argv[i], "kinds=", 6)) pixel_kinds = strtoull(argv[i] + 6, NULL, 10);
+        else if (!strncmp(argv[i], "first=", 6)) pixel_first = strtoull(argv[i] + 6, NULL, 10);
         else if (!strcmp(argv[i], "unschooled")) unschooled = true;
         else if (!strcmp(argv[i], "kinded")) kinded = true;
         else if (!strncmp(argv[i], "asks=", 5)) asks = strtoull(argv[i] + 5, NULL, 10);
