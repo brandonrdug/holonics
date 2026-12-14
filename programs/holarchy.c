@@ -587,6 +587,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         for (size_t way = 0; way < 1 + 1 && n_shown; way++) { /* asked, each apart (above); then taught, in turn, as she was before
                                                               * questions taught nothing */
             holarchy_ask(&h, !way), right = a_name = 0;
+            if (way && card) rings_surface(&rings, card); /* taught in turn, here: the rings' scoring back on the card */
             for (size_t q = 0, said; q < n_shown; q++) { /* a raster she never heard, with no name before it */
                 if (!way) memcpy(&said, answers + (n_rows + n_names * asks + q) * each, sizeof said);
                 else {
@@ -599,6 +600,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
             fprintf(stderr, "names shown %s=%zu right=%zu said a name=%zu\n", way ? "taught" : "asked", n_shown, right, a_name);
         }
         holarchy_ask(&h, true);
+        if (card) rings_surface(&rings, NULL); /* and off it again for the processes */
         for (size_t i = 0; i < n_kept; i++) free(kept[i].places);
         n_kept = 0; /* what the teaching left her with */
         for (size_t k = 0; k < h.n; k++) keep(&h.lv[k].m);
