@@ -1192,10 +1192,8 @@ static bool value(const Steps *s, const Try *num, const size_t *kind, size_t n, 
     while (from < to && (kind[from] >= s->kinds || num->digit[kind[from]] == NONE)) from++;
     while (to > from && (kind[to - 1] >= s->kinds || num->digit[kind[to - 1]] == NONE)) to--;
     if (from == to) return false;
-    for (size_t i = from; i < to; i++) {
-        if (kind[i] >= s->kinds || num->digit[kind[i]] == NONE) return false;
-        v = hold_sum(hold_product(v, num->base, "a numeral's worth"), num->digit[kind[i]], "a numeral's worth");
-    }
+    for (size_t i = from; i < to; i++) /* none past a word's places: a text's long numerals have no worth here */
+        if (kind[i] >= s->kinds || num->digit[kind[i]] == NONE || ckd_mul(&v, v, num->base) || ckd_add(&v, v, num->digit[kind[i]])) return false;
     return *out = v, true;
 }
 
@@ -1994,11 +1992,56 @@ static size_t foretold(const Steps *s, Course *c, Try *t) {
     return written < mo->answer.n ? mo->answer.sym[written] : t->rest;
 }
 
+/* Three numerals in a row with a rest between are one line of the sum she holds: the first and the third sum to twice the second.
+ * Where the line ends in such a row whose last line held (three numerals in the digits a kept placed reading found, whole, the
+ * rests between them the same), the kind the row says comes next: the rest, the last numeral twice less the one before it, and
+ * the rest again. NONE where none. */
+enum { ROW_BEGUN, ROW_AFTER, ROW_LAST, ROW_REST, ROW_BEFORE, ROW_GAP, ROW_FIRST, ROW_RUNS }; /* a row's runs, from the line's end */
+
+static size_t rowed(const Steps *s, const Course *c) {
+    size_t num = NONE, K = s->kinds, at = c->n_line, from[ROW_RUNS], to[ROW_RUNS], w, x, y, z, xx, yy, nd = 0, rev[SPAN_PLACES + 1];
+    for (size_t k = 0; k < s->n_kept && num == NONE; k++) {
+        Try *t = &s->tries[s->kept[k]];
+        if (t->read == READ_PLACED && !t->dead && digits(s, t)) num = s->kept[k];
+    }
+    if (num == NONE) return NONE;
+    const Try *nt = &s->tries[num];
+    const size_t *line = c->line;
+    for (size_t r = 0; r < ROW_RUNS; r++) { /* the numeral begun (or none), a rest, the last, a rest, the one before, a rest, the first */
+        to[r] = at;
+        while (at && (line[at - 1] < K && nt->digit[line[at - 1]] != NONE) == !(r & 1)) at--;
+        from[r] = at;
+        if (r && at == to[r]) return NONE;
+    }
+    size_t rest = to[ROW_REST] - from[ROW_REST];
+    const size_t *last = line + to[ROW_LAST];
+    if (!at || to[ROW_GAP] - from[ROW_GAP] != rest || memcmp(line + from[ROW_GAP], line + from[ROW_REST], rest * sizeof *line) ||
+        !value(s, nt, line + from[ROW_FIRST], to[ROW_FIRST] - from[ROW_FIRST], &w) ||
+        !value(s, nt, line + from[ROW_BEFORE], to[ROW_BEFORE] - from[ROW_BEFORE], &x) ||
+        !value(s, nt, line + from[ROW_LAST], to[ROW_LAST] - from[ROW_LAST], &y) || ckd_add(&z, w, y) || ckd_add(&xx, x, x) || z != xx ||
+        ckd_add(&yy, y, y) || yy < x)
+        return NONE; /* the first whole (something before it), the rests the same, and the row's last line held */
+    z = yy - x;
+    do { /* the next numeral in the base, the last place first */
+        size_t d = z % nt->base, k = 0;
+        while (k < K && nt->digit[k] != d) k++;
+        rev[nd++] = k, z /= nt->base;
+    } while (z && nd < SPAN_PLACES);
+    size_t written = c->n_line - to[ROW_LAST], said = NONE;
+    for (size_t i = 0; i <= written && i < rest + nd + 1; i++) { /* the rest, the numeral and the rest's first kind */
+        said = i < rest ? line[from[ROW_REST] + i] : i < rest + nd ? rev[nd - 1 - (i - rest)] : line[from[ROW_REST]];
+        if (i < written && last[i] != said) return NONE;
+    }
+    return written < rest + nd + 1 ? said : NONE;
+}
+
 size_t steps_said(Steps *s) { return steps_said_at(s, s->here); }
 
-size_t steps_said_at(const Steps *s, size_t place) {
+/* The kind the kept tries say, or the row (into *row, true): the tries first. */
+static size_t said_how(const Steps *s, size_t place, bool *row) {
     size_t said = NONE, most = 0;
     bool apart = false;
+    *row = false;
     if (place >= s->n_place) return NONE; /* a place that has heard nothing */
     for (size_t k = 0; k < s->n_kept; k++) { /* where they say different kinds, the try that has foretold most: none where two have */
         size_t y = foretold(s, &s->place[place], &s->tries[s->kept[k]]), told = s->tries[s->kept[k]].foretold;
@@ -2006,7 +2049,13 @@ size_t steps_said_at(const Steps *s, size_t place) {
         if (said == NONE || told > most) said = y, most = told, apart = false;
         else if (told == most && y != said) apart = true;
     }
+    if (said == NONE && !apart) said = rowed(s, &s->place[place]), *row = said != NONE;
     return apart ? NONE : said;
+}
+
+size_t steps_said_at(const Steps *s, size_t place) {
+    bool row;
+    return said_how(s, place, &row);
 }
 
 static size_t worth_of(const Steps *s, const Try *t, size_t col, size_t unit, size_t nought_col, bool back) {
@@ -2069,10 +2118,11 @@ static void steps_rested(void *self) { steps_rest(self); }
 static void steps_entered(void *self, size_t k) { steps_enter(self, k); }
 
 static bool steps_says_at(void *self, size_t place, size_t *tilt, size_t n_sym, size_t *state) {
-    size_t said = steps_said_at(self, place);
+    bool row;
+    size_t said = said_how(self, place, &row);
     if (said == NONE) return false;
     for (size_t x = 0; x < n_sym; x++) tilt[x] = x == said ? (size_t)1 << HOLD_FRACTION << HOLD_FRACTION : 0;
-    *state = 0;
+    *state = row; /* a row's saying in a tube of its own: the world's rows are counts less often than a school's lines are sums */
     return true;
 }
 
