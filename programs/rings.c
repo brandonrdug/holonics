@@ -935,6 +935,24 @@ int main(int argc, char **argv) {
         }
         printf("steps orders wrote differences=%zu/40 quotients=%zu/40 3-5=", right[0], right[1]);
         show_written(&st, 3, 10, 5), printf(" 7/2="), show_written(&st, 7, 11, 2), printf(" 1225/35="), show_written(&st, 1225, 11, 35), printf("\n");
+        /* Rows never taught: five numerals a line, each the one before and a step. Three in a row are one line of the sum she
+         * holds, the first and the third twice the second, and where the row's last line held she writes the next. */
+        const size_t counts[8][2] = {{1, 1}, {2, 2}, {10, 10}, {5, 5}, {3, 3}, {100, 100}, {7, 1}, {20, 2}}, others[2][4] = {{30, 25, 20, 15}, {1, 2, 4, 8}};
+        size_t got = 0, prompt[64], answer[8], out[8];
+        for (size_t r = 0; r < 8; r++) {
+            size_t n = 0;
+            for (size_t i = 0; i < 5; i++) n += six(counts[r][0] + counts[r][1] * i, prompt + n), prompt[n++] = 8;
+            got += asked(&st, prompt, n, answer, six(counts[r][0] + counts[r][1] * 5, answer));
+        }
+        printf("steps rows wrote counts=%zu/8", got);
+        for (size_t r = 0; r < 2; r++) {
+            size_t n = 0, k;
+            for (size_t i = 0; i < 4; i++) n += six(others[r][i], prompt + n), prompt[n++] = 8;
+            printf(r ? " 1-2-4-8=" : " 30-25-20-15="), k = written(&st, prompt, n, out, 8);
+            for (size_t i = 0; i < k; i++) printf("%zu", out[i]);
+            if (!k) printf("nothing");
+        }
+        printf("\n");
         steps_free(&st), free(code), free(d), free(qu);
     }
     /* A school of sums with two wrong lines, one before the reading is kept and one after. A wrong label costs a reading a half

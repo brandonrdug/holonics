@@ -1250,10 +1250,10 @@ class Steps:
 
     def says(self):
         """As a knower (Medium.tell): all on the kind a kept try foretells, nothing where none does."""
-        said = self.said()
+        said, row = self.said_how()
         if said is None:
             return None
-        return (lambda sym: 1 << (PLACES // 2) if sym == said else 0), 0
+        return (lambda sym: 1 << (PLACES // 2) if sym == said else 0), int(row)  # a row's saying in a tube of its own
 
     def hear(self, sym):
         K = self.kinds
@@ -1536,7 +1536,36 @@ class Steps:
             return None
         return label[len(written)] if len(written) < len(label) else z
 
-    def said(self):
+    def rowed(self):
+        """Three numerals in a row with a rest between are one line of the sum she holds: the first and the third sum to twice
+        the second. Where the line ends in such a row whose last line held (three numerals in the digits a kept placed reading
+        found, whole, the rests between them the same), the kind the row says comes next: the rest, the last numeral twice
+        less the one before it, and the rest again. None where none."""
+        found = next((self.digits(key) for key in self.kept
+                      if key[3] == PLACED and not self.tries[key]["dead"] and self.digits(key) is not None), None)
+        if found is None:
+            return None
+        line, at, runs = self.line, len(self.line), []
+        for r in range(7):  # from the end: the numeral begun (or none), a rest, the last, a rest, the one before, a rest, the first
+            end = at
+            while at and (found[3].get(line[at - 1]) is not None) == (r % 2 == 0):
+                at -= 1
+            if r and at == end:
+                return None
+            runs.append(tuple(line[at:end]))
+        begun, after, last, rest, before, gap, first = runs
+        if not at or gap != rest:
+            return None
+        w, x, y = (self.value(found, k) for k in (first, before, last))
+        if None in (w, x, y) or w + y != x + x or y + y < x:
+            return None
+        say, written = rest + self.numeral(found, y + y - x) + rest[:1], after + begun
+        if len(written) >= len(say) or say[:len(written)] != written:
+            return None
+        return say[len(written)]
+
+    def said_how(self):
+        """The kind the kept tries say, or the row's, and whether it is the row's: the tries first."""
         said, most, apart = None, 0, False  # where they say different kinds, the try that has foretold most: none where two have
         for key in self.kept:
             y, told = self.foretold(key), self.tries[key]["foretold"]
@@ -1546,7 +1575,15 @@ class Steps:
                 said, most, apart = y, told, False
             elif told == most and y != said:
                 apart = True
-        return None if apart else said
+        if apart:
+            return None, False
+        if said is None:
+            said = self.rowed()
+            return said, said is not None
+        return said, False
+
+    def said(self):
+        return self.said_how()[0]
 
     def tilts(self):
         said = self.said()
@@ -2034,6 +2071,15 @@ def main():
         right[0], right[1], "".join(map(str, asked(s, six(3) + [10] + six(5) + [7], 8, 8))) or "nothing",
         "".join(map(str, asked(s, six(7) + [11] + six(2) + [7], 8, 8))) or "nothing",
         "".join(map(str, asked(s, six(1225) + [11] + six(35) + [7], 8, 8))) or "nothing"))
+    # Rows never taught: five numerals a line, each the one before and a step. Three in a row are one line of the sum she holds,
+    # the first and the third twice the second, and where the row's last line held she writes the next.
+    def row(*numbers):
+        return [y for n in numbers for y in six(n) + [8]]
+    counts = ((1, 1), (2, 2), (10, 10), (5, 5), (3, 3), (100, 100), (7, 1), (20, 2))
+    right = sum(asked(s, row(*(a + d * i for i in range(5))), 8, 8) == six(a + d * 5) for a, d in counts)
+    print("steps rows wrote counts=%d/8 30-25-20-15=%s 1-2-4-8=%s" % (
+        right, "".join(map(str, asked(s, row(30, 25, 20, 15), 8, 8))) or "nothing",
+        "".join(map(str, asked(s, row(1, 2, 4, 8), 8, 8))) or "nothing"))
     # A school of sums with two wrong lines, one before the reading is kept and one after. A wrong label costs a reading a half
     # span; a kept one does not learn it, and one not yet kept is mended by the one line its other lines contradict.
     s = Steps(9)
