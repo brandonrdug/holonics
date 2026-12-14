@@ -262,10 +262,10 @@ This section is the one place the state is kept; it is rewritten in place.
   wrapped at nought. On the world fixed, her writer given the world's own kinds, pitch and level for 60 of them says
   digits a classical listener (MFCC with time warping) names 41 times (the world's own 59, chance 6). Of 300 held back, named by the nearest of 2,700 warped in time: by her frames' own
   reflections 282 (MFCC 97 of 100), by her kinds' forms over each frame 259, by the kinds alone 222, as bare symbols 188,
-  her table by place 209. The word is lost in the classing. Twin: a mixed-excitation linear-predictive vocoder with a speaker state and a context model over its codes.
+  her table by place 209. The word is lost in the classing; bores priced over the stretches each holds named 272 of these
+  but 615 of 1,500 from speakers never heard (672): struck. Twin: a mixed-excitation linear-predictive vocoder with a speaker state and a context model over its codes.
 - **Kinds** ([`src/kind`](src/kind/kind.h)). She had no nearness between contexts: after "the alpha sat", "the beta sat"
-  (20 times each) and "the alpha jumps" (5) she gives "jumps" none in 1,000 after "the beta ". (Interior modes, each context
-  joining the mode whose futures agree with its own, gave it 31 and nothing on real text, so they are not in the medium.) A
+  (20 times each) and "the alpha jumps" (5) she gives "jumps" none in 1,000 after "the beta ". A
   kind is a class of units that stand where one another stand. Neither the kinds nor their number is told: units are dealt
   into kinds by exchange, and the number of kinds doubles while what the kinds' order and their members' names take to say
   falls. Each kind keeps a ring of its last members; a medium of its own hears the kinds; and what that path and the rings
