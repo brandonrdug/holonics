@@ -385,6 +385,58 @@ static void settle_once(Rings *r) {
 
 void rings_settle(Rings *r) { while (r->n_wait) settle_once(r); }
 
+/* The turn's kinds moved by shift s (each ring's place by its own amount, s naming them in the radix of their widths), into out by
+ * place with the context the rings would hold, turned from their lines as they stand (line: room for the lines, R and K more). */
+static void shifted_turn(const Rings *r, const size_t *kinds, size_t s, size_t *line, Met *out) {
+    size_t K = r->kinds, R = r->n_ring, lines = 0, last = r->last, back = 0;
+    for (size_t i = 0; i < R; lines += r->ring[i++].period) memcpy(line + lines, r->ring[i].line, r->ring[i].period * sizeof *line);
+    size_t *at = line + lines, *count = at + R;
+    memset(at, 0, R * sizeof *at), memset(count, 0, K * sizeof *count);
+    for (size_t p = 0; p < r->places; p++) back = ++count[kinds[p]] > count[back] ? kinds[p] : back;
+    for (size_t p = 0; p < r->places; p++) {
+        size_t src = 0, radix = 1, q = p, t = s, in = 1, context = 0, power = 1, off = 0;
+        for (size_t i = 0; i < R; i++) {
+            size_t period = r->ring[i].period, e = period >> 1 >> 1 >> 1, d = q % period, o = t % (e + e + 1), from = d + e;
+            if (from < o || from - o >= period) in = 0;
+            else src += (from - o) * radix;
+            q /= period, t /= e + e + 1, radix *= period;
+        }
+        size_t kind = in ? kinds[src] : back;
+        for (size_t i = 0; i < R; off += r->ring[i++].period) context += line[off + at[i]] * power, power *= K;
+        out[p] = (Met){p, context + last * power, kind};
+        for (size_t i = 0, o = 0; i < R; o += r->ring[i++].period) { /* the rings turn on it */
+            line[o + at[i]] = kind;
+            if (++at[i] < r->ring[i].period) break;
+            at[i] = 0;
+        }
+        last = kind;
+    }
+}
+
+void rings_shifts(Rings *r, const size_t *kinds, size_t other, size_t *best) {
+    size_t F = r->n_figure, n = r->places, S = 1, lines = 0, W = (F + 1) << 1, B;
+    for (size_t f = 0; f < F; f++) best[f << 1] = 0, best[(f << 1) + 1] = NONE;
+    if (!F || !r->n_ring) return;
+    for (size_t i = 0; i < r->n_ring; i++) S *= (r->ring[i].period >> 1 >> 1 >> 1 << 1) + 1, lines += r->ring[i].period;
+    size_t per = hold_product(hold_product(W, n, "a shift's room"), sizeof(size_t) << 1 << 1 << 1, "a shift's room"); /* its arrays on the card */
+    for (B = S; B > 1 && hold_product(B, per, "the shifts' room") > card_spare(r->card) >> 1; B >>= 1) {}
+    size_t *line = nought(lines + r->n_ring + r->kinds, sizeof *line), *w = nought(B * W, sizeof *w);
+    Met *met = nought(B * n, sizeof *met);
+    dealt(r, upper_place(r), other, w);
+    for (size_t b = 1; b < B; b++) memcpy(w + b * W, w, W * sizeof *w);
+    for (size_t s = 0; s < S; s += B) {
+        size_t m = S - s < B ? S - s : B;
+        for (size_t b = 0; b < m; b++) shifted_turn(r, kinds, s + b, line, met + b * n);
+        const size_t *drive = scored(r, m, met, w), *fin = drive + m * n * DRIVES + m * n;
+        for (size_t b = 0; b < m; b++)
+            for (size_t f = 0; f < F; f++) {
+                const size_t *x = fin + b * W + (f << 1);
+                if (above(x[0], x[1], best[f << 1], best[(f << 1) + 1])) best[f << 1] = x[0], best[(f << 1) + 1] = x[1];
+            }
+    }
+    free(line), free(w), free(met);
+}
+
 /* A whole turn heard waits, and the batch is scored once it is as long as the run since a figure was last founded, and no longer
  * than the turns a figure holds on the whole; one at a time where what is heard is told or said. */
 static void wait_turn(Rings *r) {
@@ -545,8 +597,11 @@ void rings_heed(Rings *r, size_t sym) {
         size_t F = r->n_figure, c = 0;
         r->ended = room_for(r->ended, &r->ended_cap, (F << 1) + 1, sizeof *r->ended);
         memcpy(r->ended, r->live, (F << 1) * sizeof *r->ended), r->ended_n = F;
+        for (size_t f = 0; r->shift_best && f < F; f++) /* a figure up to a shift: its best over the turn's shifts */
+            if (above(r->shift_best[f << 1], r->shift_best[(f << 1) + 1], r->ended[f << 1], r->ended[(f << 1) + 1]))
+                r->ended[f << 1] = r->shift_best[f << 1], r->ended[(f << 1) + 1] = r->shift_best[(f << 1) + 1];
         for (size_t f = 1; f < F; f++)
-            if (above(r->live[f << 1], r->live[(f << 1) + 1], r->live[c << 1], r->live[(c << 1) + 1])) c = f;
+            if (above(r->ended[f << 1], r->ended[(f << 1) + 1], r->ended[c << 1], r->ended[(c << 1) + 1])) c = f;
         r->closed = c, r->heard_close = true;
     }
     (void)turn_above(r), r->whole = true, deal(r);

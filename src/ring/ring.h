@@ -145,6 +145,8 @@ typedef struct {
                                   * by symbol; what they learn, scored of the whole turn, is the same (a world heard in order
                                   * beside the card) */
     size_t *ended, ended_n, ended_cap;
+    const size_t *shift_best;    /* set by the caller before a whole turn is heeded: each figure's best over the turn's shifts
+                                  * (rings_shifts), which names it where it scored better than the turn as heard */
     size_t *o_seen, *o_began, o_cap, others, cut; /* and how many such symbols were heard, and how many cut a turn short */
 } Rings;
 
@@ -156,6 +158,12 @@ void rings_surface(Rings *r, Card *card); /* the counts moved to another card (N
  * when what she has heard doubles the period that saves most is kept. */
 void rings_hear(Rings *r, size_t sym);
 void rings_settle(Rings *r); /* every turn waiting scored and joined: to be called once the world heard unsaid has been heard */
+
+/* A figure up to a shift: a whole turn (its kinds by place) as it would be heeded after `other`, moved every way within an eighth
+ * of each ring's period (what moves off let go, the turn's commonest kind where nothing moves in, the rings turned on it from where
+ * they stand), every figure scoring every shift on the card at once, a lane a figure, shift and place, from the weights it is
+ * dealt as the turn begins; into best (two words a figure) each figure's best. */
+void rings_shifts(Rings *r, const size_t *kinds, size_t other, size_t *best);
 
 size_t rings_places(const Rings *r); /* a whole turn's places */
 size_t rings_place(const Rings *r);  /* the place she is at in it */

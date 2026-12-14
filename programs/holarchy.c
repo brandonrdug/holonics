@@ -27,6 +27,7 @@ static size_t places = 1; /* `places=P`: the world heard as P places at once, ea
 static const char *traced; /* `trace=again,bind`: the panel's rows so labelled are traced (trace_row) */
 static size_t forks;       /* `forks=K`: the questions after the hearing asked over K processes at once (nought: every core's) */
 static bool bound;         /* `bound`: the registers a knower of her letters (holarchy_registers), at her place */
+static bool shifting;      /* `shifts`: each raster shown named by every figure at its best shift, scored on the card (rings_shifts) */
 static const char *after;  /* `after=S`: heard at one place, how often she missed the letter after each S in the world */
 static const char *knower_name[8]; /* the knowers' names, in the order known */
 enum { P_START, P_COUNTERS, P_RINGS, P_PLACES, P_TAIL, P_PANEL, P_SIGHT, PARTS }; /* the panel's parts, timed (part[P_START]: when it began) */
@@ -363,7 +364,7 @@ static void ask_row(void *ctx, size_t i, unsigned char *answer) { /* a panel's r
     named = h->asked_names - named, memcpy(answer + cap, &named, sizeof named);
 }
 
-typedef struct { Holarchy *h; const size_t *names; const unsigned char *shown; size_t asks, turn, line_n; } Sight;
+typedef struct { Holarchy *h; const size_t *names; const unsigned char *shown; size_t asks, turn, line_n; const size_t *shifts; } Sight;
 
 static void ask_drawn(void *ctx, size_t i, unsigned char *out) { /* a name asked for: the raster she draws after it, each pixel's
                                                                  * grey, then whether she names it, then its lit pixels */
@@ -383,8 +384,10 @@ static void ask_shown(void *ctx, size_t q, unsigned char *out) { /* a raster she
     const Sight *g = ctx;
     Holarchy *h = g->h;
     afresh(h), holarchy_reset(h), holarchy_hear(h, '\n');
+    if (panel_rings && g->shifts) panel_rings->shift_best = g->shifts + q * (panel_rings->n_figure << 1); /* its figures up to a shift */
     for (size_t k = 0; k < g->turn; k++) holarchy_hear(h, g->shown[q * g->line_n + 1 + k]);
     size_t said = holarchy_say(h);
+    if (panel_rings) panel_rings->shift_best = NULL;
     memcpy(out, &said, sizeof said);
 }
 
@@ -596,7 +599,15 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     for (size_t k = 0; k < h.n; k++) keep(&h.lv[k].m);
     keep(&mouth);
     Rows rows = {&h, line};
-    Sight g = {&h, names, shown, asks, turn, line_n};
+    size_t *shifts = shifting && n_shown && turn == rings_places(&rings) ? malloc(n_shown * (rings.n_figure << 1) * sizeof *shifts + 1) : NULL, t_shift = now_ms();
+    size_t *kinds = shifts ? malloc(turn * sizeof *kinds) : NULL;
+    for (size_t q = 0; shifts && q < n_shown; q++) { /* each raster shown, every figure at every shift, on the card before the questions */
+        for (size_t k = 0; k < turn; k++) kinds[k] = shown[q * line_n + 1 + k] - pixel_first;
+        rings_shifts(&rings, kinds, '\n', shifts + q * (rings.n_figure << 1));
+    }
+    if (shifts) fprintf(stderr, "shifts: %zu rasters shown, every figure at every shift, in %zu ms\n", n_shown, now_ms() - t_shift);
+    free(kinds);
+    Sight g = {&h, names, shown, asks, turn, line_n, shifts};
     Questions qs = {&rows, &g, n_rows, n_names * asks}; /* the rows, the names asked for and the rasters shown, at once */
     size_t each = 4096 + 4096 + 4096, named, lit_one, as_asked = 0, lit = 0, began = 0, right = 0, a_name = 0;
     unsigned char *answers = asked_apart(n_rows + n_names * asks + n_shown, n_rows, each, ask_any, &qs);
@@ -645,7 +656,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         for (size_t i = 0, said; i < n_names * asks; i++) memcpy(&said, after + i * sizeof said, sizeof said), began += said - pixel_first < pixel_kinds;
         fprintf(stderr, "names began a raster on the name alone=%zu/%zu\n", began, n_names * asks);
     }
-    free(shown);
+    free(shown), free(shifts);
     part[P_SIGHT] = now_ms() - part[P_SIGHT];
     { /* the pairs the counters keep in their word; the tries the steps keep and what each foretold; where the seconds went */
         size_t launches = 0, ns = 0, waited = card ? (card_waited(card, &launches, &ns) * 1000000000u + ns) / 1000000u : 0, wall = now_ms() - part[0];
@@ -830,6 +841,7 @@ int main(int argc, char **argv) {
         else if (!strncmp(argv[i], "tail=", 5)) tail = strtoull(argv[i] + 5, NULL, 10);
         else if (!strncmp(argv[i], "trace=", 6)) traced = argv[i] + 6;
         else if (!strcmp(argv[i], "hers")) hers = true;
+        else if (!strcmp(argv[i], "shifts")) shifting = true;
         else if (!strcmp(argv[i], "voiced")) voiced = true;
         else if (!strcmp(argv[i], "bound")) bound = true;
         else if (!strncmp(argv[i], "after=", 6)) after = argv[i] + 6;
