@@ -738,18 +738,16 @@ KERNEL simplex_moment_stretch(MomentOps o) {
     str_count(r, span, y, true);
 }
 
-/* A vertex asked for faces: each lane asking makes its face where no lane before it asked for the face of the same port; every
- * lane notes its face's maker. */
+/* Lane i asking a vertex for a face makes it where no lane before it asked the same vertex for the face of the same port, and
+ * notes its face's maker: a lane each, every lane reading its vertex's asks (where a vertex's lane read them all for each, the
+ * ground asked by thousands of places held one lane for the rest of the moment). */
 KERNEL simplex_moment_faces(MomentOps o) {
-    size_t t = thread_index();
-    if (t >= at(o.lists)[L_FTOUCH]) return;
-    size_t u0 = ftouch(o)[t];
-    for (size_t a = V(u0, M_FACES_ASKED); a != NONE; a = at(o.fnext)[a]) {
-        size_t port = V(at(o.u1)[a], M_LAST), maker = a;
-        for (size_t b = V(u0, M_FACES_ASKED); b != NONE; b = at(o.fnext)[b])
-            if (b < maker && V(at(o.u1)[b], M_LAST) == port) maker = b;
-        at(o.creator)[a] = maker == a, at(o.vid)[a] = maker;
-    }
+    size_t i = thread_index();
+    if (i >= o.places || at(o.u0)[i] == NONE) return;
+    size_t port = V(at(o.u1)[i], M_LAST), maker = i;
+    for (size_t b = V(at(o.u0)[i], M_FACES_ASKED); b != NONE; b = at(o.fnext)[b])
+        if (b < maker && V(at(o.u1)[b], M_LAST) == port) maker = b;
+    at(o.creator)[i] = maker == i, at(o.vid)[i] = maker;
 }
 
 /* The makers numbered in the lanes' order, in blocks of `stride` lanes: each block's makers, */
