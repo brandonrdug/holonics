@@ -265,50 +265,33 @@ def school(reps, ops="+", top=10, one_in=0):
     return "".join(world), rows
 
 
-GIVERS = ("Emma Liam Olivia Hugo Noah Zoe Grace Victor Ella Oscar Ivy Felix Ruby Leo Nora Max Lucy Sam Rosa Ben Iris Jack Mia "
-          "Paul Clara Owen Lena Theo Ada Hugh Eva Carl Nina Dan Rita Ivan Lily Omar Sara Finn").split()
-ANIMALS = "dog fox hen owl bee rat bat cow pig ant elk yak goat lamb crow wolf bear frog duck mole".split()
-TITLES = "duke duchess baker farmer judge nurse pilot tailor miller sailor painter monk".split()
-CITIES = "Rome Berlin Madrid Oslo Vienna Lisbon Dublin Prague Athens Warsaw Bern Riga Sofia Kyiv".split()
+POOLS = {"name": "Emma Liam Olivia Hugo Noah Zoe Grace Victor Ella Oscar Ivy Felix Ruby Leo Nora Max Lucy Sam Rosa Ben Iris Jack Mia "
+         "Paul Clara Owen Lena Theo Ada Hugh Eva Carl Nina Dan Rita Ivan Lily Omar Sara Finn",
+         "animal": "dog fox hen owl bee rat bat cow pig ant elk yak goat lamb crow wolf bear frog duck mole",
+         "title": "duke duchess baker farmer judge nurse pilot tailor miller sailor painter monk",
+         "city": "Rome Berlin Madrid Oslo Vienna Lisbon Dublin Prague Athens Warsaw Bern Riga Sofia Kyiv",
+         "give": "gave lent sent handed showed", "thank": "thanked called hugged greeted", "thing": "book key map pen cup hat",
+         "reply": "greeted praised thanked followed"}
+SHAPES = (("name", "{a} {give} the {thing} to {b}. {b} {thank} {a}.\n"), ("animal", "The {a} chased the {b}. The {b} ran from the {a}.\n"),
+          ("title", "The {a} spoke to the {b}. The {b} {reply} the {a}.\n"), ("city", "{a} is north of {b}. {b} is south of {a}.\n"))
 
 
 def relations(lines):
-    """A school of relations: lines of four shapes, each a name or a noun said once and taken back a sentence later, laid as the
-    sums' school is laid. Held out of it, for the panel's bind rows: every name and noun those rows use (Alice, Bob, Maria, John,
-    Peter, Susan, Hannah, David, cat, mouse, king, queen, Tom, Ann, London, Paris), the relation word "answered" (the spoken shape
-    is learned with other words), and the shape of "X has a red ball. Y has a blue ball. The red ball belongs to X" entirely. The
-    lines step through their choices by numbers that share no factor with how many there are: nothing is drawn."""
-    verbs, thanks, things = "gave lent sent handed showed".split(), "thanked called hugged greeted".split(), "book key map pen cup hat".split()
-    replies = "greeted praised thanked followed".split()
-    def pick(j, *sizes):   # the j-th of every choice of one from each, stepped through by a prime that does not divide their count
-        total = math.prod(sizes)
-        step = next(q for q in (7919, 104729, 1299709) if total % q)
-        at, out_ = j * step % total, []
-        for size in sizes:
-            out_.append(at % size)
-            at //= size
-        return out_
-    def two(pool, x, y):   # two of a pool, the second never the first
-        return pool[x], pool[(x + 1 + y) % len(pool)]
+    """A school of relations, its four shapes in turn: a name or noun said once and taken back a sentence later. Held out for the
+    panel's bind rows: every name and noun they use, the word "answered", and the belongs shape. Each shape steps through every
+    choice of its two (never the same) and its words by a prime that does not divide their count: nothing is drawn."""
     out = []
     for k in range(lines):
-        shape, j = k % 4, k // 4   # the shapes in turn, each stepping through its own lines
-        if shape == 0:   # giving
-            x, y, v, t, w = pick(j, len(GIVERS), len(GIVERS) - 1, len(verbs), len(things), len(thanks))
-            a, b = two(GIVERS, x, y)
-            out.append("%s %s the %s to %s. %s %s %s.\n" % (a, verbs[v], things[t], b, b, thanks[w], a))
-        elif shape == 1: # chasing
-            x, y = pick(j, len(ANIMALS), len(ANIMALS) - 1)
-            a, b = two(ANIMALS, x, y)
-            out.append("The %s chased the %s. The %s ran from the %s.\n" % (a, b, b, a))
-        elif shape == 2: # speaking, the reply's word never "answered"
-            x, y, w = pick(j, len(TITLES), len(TITLES) - 1, len(replies))
-            a, b = two(TITLES, x, y)
-            out.append("The %s spoke to the %s. The %s %s the %s.\n" % (a, b, b, replies[w], a))
-        else:            # where
-            x, y = pick(j, len(CITIES), len(CITIES) - 1)
-            a, b = two(CITIES, x, y)
-            out.append("%s is north of %s. %s is south of %s.\n" % (a, b, b, a))
+        pool, shape = SHAPES[k % len(SHAPES)]
+        words = [w for w in ("give", "thing", "thank", "reply") if "{" + w + "}" in shape]
+        sizes = [len(POOLS[pool].split()), len(POOLS[pool].split()) - 1] + [len(POOLS[w].split()) for w in words]
+        total, at, picks = math.prod(sizes), 0, []
+        at = k // len(SHAPES) * next(q for q in (7919, 104729, 1299709) if total % q) % total
+        for size in sizes:
+            picks.append(at % size)
+            at //= size
+        a, pool_ = picks[0], POOLS[pool].split()
+        out.append(shape.format(a=pool_[a], b=pool_[(a + 1 + picks[1]) % len(pool_)], **{w: POOLS[w].split()[p] for w, p in zip(words, picks[2:])}))
     return "".join(out)
 
 

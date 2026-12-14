@@ -225,16 +225,15 @@ This section is the one place the state is kept; it is rewritten in place.
   four samples, the world's own count of what a word tells the next. Read whole that one is no better. Where the square
   says a thing twice it changes its subject, neither holds a sentence, and of 240 open rows of code it closes 119 where
   the square closes 130. None is kept. A read that matches the world is not her writing well.
-- **A junction that multiplies was measured and not built.** Every second path enters her wave as a share taken in turn
-  before the contexts. Beside her own machine, in scratch, each lent junction's saying was made a tilt multiplied onto the
-  contexts' flow. With every exponent one it doubles her bits (4.33 a letter against 2.06 over 4 MB): her last 4, 16 and
-  64 units say one thing three times and a product counts it three times. With exponents learned as she hears, it takes
-  0.6% fewer bits than she does (her lendings as built are worth 1.5% over none). Her contexts' own junctions multiplied
-  the same way take 0.6% fewer. Twin: the logistic mixing of PAQ7 and after.
-- **Wires** (a unit's place in a stretch between rests, counted in its kind, copying the place before) were struck on
-  December 13: 373 kept over 32 MB saved 26 millibits a unit and bound no row with the passage at the letters (school world,
-  4 MB: 0 of 8 with and without). The giving rows need the name heard and the name to say to be one unit, and her units
-  glue a name to its stop ("Emma_" and "Emma.//"): at 186 "thanked" the ring place 1 of the name's kind held it 5 times.
+- **A junction that multiplies was measured and not built.** A lent junction's saying multiplied onto the contexts' flow,
+  its exponents learned, took 0.6% fewer bits than she does (scratch). Twin: PAQ7's logistic mixing.
+- **Binding** ([`holarchy_registers`](src/holarchy/holarchy.h)): a run of choices is a register by its role, its place
+  since the last rest. On the whole rung with a school of relations laid in (`tools/logic_panel.py relations`, the
+  panel's names, "answered" and the belongs shape held out), prompts with no line end first: bind 4 of 8 (Alice, Maria,
+  Hannah, London; 0 without), again 3 of 4 (0), all else the same; 297 s (278). Fails: "cat", the held-out word and
+  shape, "Peterson", code's names. Twin: a pointer network's copy.
+- **Wires** (a unit's place in a stretch between rests, copying the place before) were struck on December 13: they bound
+  no row (school world, 4 MB: 0 of 8 with and without).
 - **The passage at the letters** (`simplex_near`, last in `53841c419`), the deepest context dealt at a place saying the
   letter that came then, was struck on December 13: on the whole rung she closed 146 open rows of code with it and 156
   without, as the world does, for it echoed the prompt (`def gcd(number1` went on `, number1 + 1`; the world `, number2`).
