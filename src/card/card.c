@@ -354,6 +354,8 @@ void card_run(Card *c, const char *kernel, size_t lanes, void **args) {
         return;
     }
     const Kernel *k = kernel_of(c, kernel);
-    size_t grid = lanes / k->block + (lanes % k->block != 0);     /* the driver counts blocks in its own unsigned */
-    check(grid > ~0u ? 1 : cu.launch(k->f, (unsigned)grid, 1, 1, k->block, 1, 1, 0, NULL, args, NULL), kernel);
+    size_t block = k->block; /* too few lanes to fill every processor at its block: halved till they do, while it halves */
+    while (!(block & 1) && lanes / block < c->processors) block >>= 1;
+    size_t grid = lanes / block + (lanes % block != 0);           /* the driver counts blocks in its own unsigned */
+    check(grid > ~0u ? 1 : cu.launch(k->f, (unsigned)grid, 1, 1, (unsigned)block, 1, 1, 0, NULL, args, NULL), kernel);
 }

@@ -406,9 +406,9 @@ typedef struct {
     size_t n_clean, clean_cap;
     size_t *line, n_line, line_cap;  /* what was heard or written since the prompt began, for the kept tries */
     size_t *seg, n_seg, seg_cap;     /* the stretch that ended at the last symbol heard here (NONE: none), till the tries learn it */
-    Clean *undo;                     /* where many places heard apart: each clean run as it was before (to undo it), */
-    size_t n_undo, undo_cap, *news, n_news, news_cap, stood; /* the reveals not heard before, and the pairs' ends then */
-    bool own;                        /* the stretch's own part made apart */
+    Clean *undo;                     /* heard apart (own): each clean run as it was, the reveals not heard before, the ends then */
+    size_t n_undo, undo_cap, *news, n_news, news_cap, stood;
+    bool own;
     Named_at *named;                 /* what the kept tries last named here: each place's histories are its own (one memory for
                                       * all 4,096 places was named anew at 2,781,912 of 2,789,812 askings, a place's at 871,401) */
     size_t n_named, named_cap;

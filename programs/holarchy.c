@@ -15,7 +15,6 @@ static Crew *crew; /* the cores the hold tries its spans on: every core, or as m
 static Card *card; /* or the card, asked for by `card` (`card=here`: the processor standing in for it) */
 static bool hers;  /* `hers`: the counters' and the steps' states are hers to fix as she says, told whole then (src/simplex) */
 static bool voiced; /* `voiced`: the class held tells the letters as she says from the bottom's wave (holarchy_voice) */
-static bool unschooled; /* `unschooled`: the panel without the counters and the steps as knowers */
 static bool sight;  /* `sight`: the rings and their forbidding saying are knowers of the letters too (rings_knower, rings_gate) */
 static size_t pixel_kinds = 2, pixel_first; /* `kinds=K`, `first=P`: a pixel is one of K kinds, the octets P to P + K - 1 (two from
                                              * nought: lit or not; sixteen greys from 16, octets the world's text never holds) */
@@ -269,11 +268,10 @@ static void run_places(void) {
     free(voices);
 }
 
-/* Questions asked over forked processes, each beginning where the hearing left her: so the answers are the same from one process
- * as from many. `forks` processes at once, each a run of the questions in turn, alone on the cores and off the card; `size`
- * octets an answer, in room they share; nothing a question does comes back but its answer. A row of text carries nothing to the
- * next but her carried remainders, kept (keep) before the processes fork and taken again as a question begins (afresh); a raster
- * carries the rings' phases and the figures' weights too, so from question `alone` on each is forked a process of its own. */
+/* Questions over `forks` forked processes, each a run of them in turn, alone on the cores and off the card, each question beginning
+ * where the hearing left her, so the answers (`size` octets each, shared) are the same from one process as from many. A row of
+ * text carries on only her carried remainders, kept before the forks and taken again as each begins (afresh); a raster carries the
+ * rings' phases and the figures' weights too, so from question `alone` on each is a process of its own. */
 typedef struct { Simplex *m; size_t remainder, n; word *places; } Kept;
 static Kept *kept;
 static size_t n_kept, kept_cap;
@@ -398,6 +396,21 @@ static void ask_any(void *ctx, size_t i, unsigned char *out) { /* a row, a name 
     else ask_shown(q->sight, i - q->n_rows - q->n_drawn, out);
 }
 
+static void steps_kept(const Steps *st, const char *when) { /* the tries the steps keep and what each foretold */
+    fprintf(stderr, "steps%s heard=%zu tried=%zu dead=%zu kept=", when, st->heard, st->n_tries, st->n_dead);
+    for (size_t k = 0; k < st->n_kept; k++) {
+        const Try *t = &st->tries[st->kept[k]];
+        fprintf(stderr, "%s%zu-%zu", k ? "," : "", t->rest, t->reveal);
+        if (t->mark < 256) fprintf(stderr, "-%zu", t->mark);
+        if (t->read == READ_PLACED) fprintf(stderr, ":places");
+        if (t->read == READ_PRODUCT) fprintf(stderr, ":product");
+        if (t->read < READ_PRODUCT) fprintf(stderr, ":%s,first%s", t->read == READ_SUM_BEFORE || t->read == READ_SUM_AFTER ? "sum" : "product", t->read <= READ_SUM_AFTER ? ",after" : "");
+        if (t->read >= READ_TURNED) fprintf(stderr, ":turn%zu", t->read - READ_TURNED);
+        fprintf(stderr, "@%zu(labels=%zu equations=%zu foretold=%zu)", t->kept_at, t->n_labels, t->n_rows, t->foretold);
+    }
+    fprintf(stderr, "\n");
+}
+
 typedef struct { Counters *cs; const unsigned char *buf; size_t n; } Counted;
 static void counters_heard(void *ctx) { /* the world heard by the counters in its order */
     const Counted *c = ctx;
@@ -416,7 +429,7 @@ static void counters_heard(void *ctx) { /* the world heard by the counters in it
  * world's last N octets are heard at one place after the rest, the knowers telling, and their tubes learn there. With `sight` the rings and their forbidding saying
  * are knowers too, for a world with rasters in it (octets 0 and 1 the pixels): after the panel each name a raster began after
  * is asked for `asks=N` times (the drawings to `asked=OUT.pgm`), and `shown=FILE:M` shows M kept-back lines for a name. With
- * `voiced` the class she holds tells her letters as she says; `unschooled` leaves the counters and the steps out. Heard as one
+ * `voiced` the class she holds tells her letters as she says. Heard as one
  * place, it prints what a pixel and another symbol cost her over the second half of each. Every question is asked without
  * teaching her (holarchy_ask): the shown rasters are named so and then again taught as each is shown, as they were before. */
 static void run_panel(const char *path, size_t n, size_t levels, const char *panel) {
@@ -438,7 +451,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     Rings rings;
     simplex_init(&mouth, NULL), rings_init(&rings, pixel_kinds, &mouth, card), rings.first = pixel_first; /* with a card, every figure scores a turn there at once */
     if (voiced) knower_name[h.n_knowers] = "voice", h.voiced = true, holarchy_know(&h, holarchy_voice(&h)); /* told first, so met last: what forbids is met before it */
-    if (!unschooled) knower_name[h.n_knowers] = "opens", holarchy_know(&h, opens), knower_name[h.n_knowers] = "steps", holarchy_know(&h, adds);
+    knower_name[h.n_knowers] = "opens", holarchy_know(&h, opens), knower_name[h.n_knowers] = "steps", holarchy_know(&h, adds);
     Knower sees = rings_knower(&rings);
     if (sight) h.lv[0].m.banded = rings.kinds, h.lv[0].m.band_first = pixel_first; /* her mouth draws a pixel's kinds a band at a time */
     if (sight) knower_name[h.n_knowers] = "rings", holarchy_know(&h, sees), knower_name[h.n_knowers] = "gate", holarchy_know(&h, rings_gate(&rings));
@@ -448,7 +461,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         /* the steps have a place each: they hear the many places there, and tell each place's wave. The counters hear the world
          * in order on a core of their own, the rings here before the places: the counters' test of a pair's bounds is a test of
          * one long stream (at a place each, 4,096 places of an 83 MB world, it kept no pair) */
-        Counted heard = {&cs, buf, unschooled ? 0 : bulk};
+        Counted heard = {&cs, buf, bulk};
         Aside *counting = aside_begin(crew, counters_heard, &heard); /* on a core of their own, beside the places */
         size_t t0 = now_ms();
         rings.unsaid = true; /* nothing is told or said of what the many places hear: the figures learn the same without it */
@@ -506,6 +519,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         fprintf(stderr, " level 1 a known unit=%zu of %zu\n", units ? (unit_spent * 1000 / units) >> HOLD_FRACTION : 0, units);
     }
     free(buf);
+    steps_kept(&st, " after the hearing");
     holarchy_ask(&h, true); /* the questions teach nothing */
     if (card) holarchy_surfaces(&h, crew, NULL), rings_surface(&rings, NULL); /* one place a symbol at a time: on the cores */
     size_t asked_from = now_ms();
@@ -591,18 +605,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
             for (size_t q = 1; q < PARTS; q++) b = part[q] > part[b] ? q : b;
             fprintf(stderr, " %s=%zu ms", parts_named[b], part[b]), part[b] = 0;
         }
-        fprintf(stderr, "\ncounters letters=%zu\nsteps heard=%zu tried=%zu dead=%zu kept=", cs.n_letters, st.heard, st.n_tries, st.n_dead);
-        for (size_t k = 0; k < st.n_kept; k++) {
-            const Try *t = &st.tries[st.kept[k]];
-            fprintf(stderr, "%s%zu-%zu", k ? "," : "", t->rest, t->reveal);
-            if (t->mark < 256) fprintf(stderr, "-%zu", t->mark);
-            if (t->read == READ_PLACED) fprintf(stderr, ":places");
-            if (t->read == READ_PRODUCT) fprintf(stderr, ":product");
-            if (t->read < READ_PRODUCT) fprintf(stderr, ":%s,first%s", t->read == READ_SUM_BEFORE || t->read == READ_SUM_AFTER ? "sum" : "product", t->read <= READ_SUM_AFTER ? ",after" : "");
-            if (t->read >= READ_TURNED) fprintf(stderr, ":turn%zu", t->read - READ_TURNED);
-            fprintf(stderr, "@%zu(labels=%zu equations=%zu foretold=%zu)", t->kept_at, t->n_labels, t->n_rows, t->foretold);
-        }
-        fprintf(stderr, "\n");
+        fprintf(stderr, "\ncounters letters=%zu\n", cs.n_letters), steps_kept(&st, "");
     }
     steps_free(&st), counters_free(&cs), holarchy_free(&h), rings_free(&rings), simplex_free(&mouth);
 }
@@ -741,7 +744,6 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "sight")) sight = true;
         else if (!strncmp(argv[i], "kinds=", 6)) pixel_kinds = strtoull(argv[i] + 6, NULL, 10);
         else if (!strncmp(argv[i], "first=", 6)) pixel_first = strtoull(argv[i] + 6, NULL, 10);
-        else if (!strcmp(argv[i], "unschooled")) unschooled = true;
         else if (!strncmp(argv[i], "asks=", 5)) asks = strtoull(argv[i] + 5, NULL, 10);
         else if (!strncmp(argv[i], "asked=", 6)) asked_out = argv[i] + 6;
         else if (!strncmp(argv[i], "shown=", 6) && strrchr(argv[i], ':')) shown_path = argv[i] + 6, shown_n = strtoull(strrchr(argv[i], ':') + 1, NULL, 10), *strrchr(argv[i], ':') = 0;

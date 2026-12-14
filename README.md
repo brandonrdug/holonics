@@ -134,6 +134,9 @@ This section is the one place the state is kept; it is rewritten in place.
   places take 23.4 seconds (72.7), the whole rung's 229 (527), every row kept; the card a third busy. After the hearing
   each question begins where the hearing left her, over 24 processes (the same answers from one): the whole rung's
   questions and rasters asked take 35 seconds, and she closes 169 open rows of code (the world 156), 452 of 500 named.
+  The card's moment had run a place's whole path on one lane, a moment on three of its 80 processors; spread over lanes
+  of their own and heard as 16,384 places, the whole rung's places take 192 seconds, the steps' readings the same, 461 of
+  500 named and 156 open rows closed.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost

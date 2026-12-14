@@ -17,11 +17,6 @@
  * units and is not lent: after a new start every stretch holds the prompt's few units, and lent once a stretch they were the
  * same evidence as many times as the place had stretches. Plain twin: a word cache over a letter model.
  *
- * (The kinds of level 1's units, lent to its wave as a second path, left on December 13: nothing they gave reached the letters.
- * What level 1 expected, lent down to the letters, saved them 0.2% and cost the `again` rows: it left the same day. So did the
- * passage at the letters, the deepest context last dealt at a place saying the letter that came then: on the whole rung it closed
- * 146 open rows of code where without it she closes 156, as the world does, for it echoed the prompt's own letters.)
- *
  * Knowers. A part of her beside the contexts that keeps a state the bottom's symbols act on (src/ring: what is open, where a
  * sum stands) hears every symbol her place hears and tells the bottom's wave what its state expects (simplex_tell), a junction
  * of its own for each kind of state, when she hears and when she writes.
