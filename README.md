@@ -51,7 +51,8 @@ This section is the one place the state is kept; it is rewritten in place.
   A stretch that holds no more units than the stretch below it is the same units and is not lent (on 12.1 MB her words never
   heard fell from 4.9 to 0.8 in 100, doubled words 1.4 to 0.5). Traced letter by letter (`trace=`), they lend nothing at a
   unit's first letter, whose cut is not yet known, and after "Bob thanked Al" give "i" 4% of the wave.
-- **Fusion** (gluing contexts with one future) glues "th" and "wh" on a small world; on the stream it costs 9 to 17 points.
+- **Fusion** (gluing contexts with one future) glued "th" and "wh" on a small world and cost 9 to 17 points on the stream; it
+  left on December 14 (last in `b747cbd2f`) to pay for binding.
 - **The card** holds the face sweep, the hold's growth, her writing and her hearing at every level. Growing, every count, square,
   test and score of every stretch at every length is a lane. Writing, every port's share is a lane: at 32 MB 100,000 letters take
   36 seconds, where one core took 9 minutes. Hearing, many places of the world are heard at once, each its own wave through the

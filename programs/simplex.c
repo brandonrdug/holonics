@@ -61,54 +61,6 @@ static void run_compound_3hop(Card *card) {
     simplex_free(&s);
 }
 
-/* 3. Fusion + zero-shot compositional transfer to unseen trigram "whe" -> 'n'. */
-static void run_quotient_rg(Card *card) {
-    Simplex s;
-    simplex_init(&s, card);
-    const char *pats[6] = {"the", "whe", "sto", "tha", "wha", "stu"};
-    for (size_t lap = 0; lap < 10; lap++) {
-        for (size_t k = 0; k < 6; k++) {
-            simplex_reset_wave(&s);
-            for (size_t i = 0; i < 3; i++) (void)simplex_step(&s, (unsigned char)pats[k][i]);
-        }
-    }
-    size_t before = 0;
-    for (size_t v = 0; v < s.n_v; v++)
-        if (simplex_kind(&s, v) == V_FACE && simplex_canon(&s, v) == v) before++;
-    size_t merged = simplex_quotient(&s);
-    size_t after = 0;
-    for (size_t v = 0; v < s.n_v; v++)
-        if (simplex_kind(&s, v) == V_FACE && simplex_canon(&s, v) == v) after++;
-
-    size_t pt = s.port_v[simplex_ensure_port(&s, (unsigned char)'t')];
-    size_t ph = s.port_v[simplex_ensure_port(&s, (unsigned char)'h')];
-    size_t pw = s.port_v[simplex_ensure_port(&s, (unsigned char)'w')];
-    size_t ps = s.port_v[simplex_ensure_port(&s, (unsigned char)'s')];
-    size_t v_th = NONE, v_wh = NONE, v_st = NONE;
-    const Face *face = simplex_faces(&s);
-    for (size_t f = 0; f < s.n_faces; f++) {
-        if (face[f].u0 == pt && face[f].u1 == ph) v_th = simplex_canon(&s, face[f].target);
-        if (face[f].u0 == pw && face[f].u1 == ph) v_wh = simplex_canon(&s, face[f].target);
-        if (face[f].u0 == ps && face[f].u1 == pt) v_st = simplex_canon(&s, face[f].target);
-    }
-
-    for (size_t lap = 0; lap < 8; lap++) {
-        simplex_reset_wave(&s);
-        const char *seq = "then";
-        for (size_t i = 0; seq[i]; i++) (void)simplex_step(&s, (unsigned char)seq[i]);
-    }
-    simplex_reset_wave(&s);
-    const char *q = "whe";
-    for (size_t i = 0; q[i]; i++) (void)simplex_step(&s, (unsigned char)q[i]);
-    size_t zs = simplex_step(&s, NONE);
-    int th_eq_wh = (v_th != NONE && v_th == v_wh);
-    int sep_st = (v_th != NONE && v_st != NONE && v_th != v_st);
-    int ok = (th_eq_wh && sep_st && zs == (unsigned char)'n');
-    printf("quotient_rg before=%zu merged=%zu after=%zu th_eq_wh=%d sep_st=%d zero_shot_whe='%c' ok=%d\n",
-           before, merged, after, th_eq_wh, sep_st, (char)zs, ok);
-    simplex_free(&s);
-}
-
 /* 4. Unified boundary-clamped / boundary-free string copy through multi-hop simplicial transport. */
 static void run_copy_stream(Card *card) {
     Simplex s;
@@ -268,8 +220,8 @@ static void run_books(const char *path, size_t n, Card *card) {
             size_t pct = dh ? (dhit * 100u) / dh : 0;
             size_t cap_pm = dh ? dcap / dh : 0, mbits = dh ? ((code - prev_code) * 1000u / dh) >> 16 : 0;
             size_t max_d = s.max_depth;
-            printf("  heard %zu/%zu: hit=%zu%% capture=%zu/1000 millibits=%zu ports=%zu faces=%zu edges=%zu glued=%zu max_depth=%zu (%zu ms)\n",
-                   i + 1, n, pct, cap_pm, mbits, s.n_ports, s.n_faces, s.n_edges, s.quotients, max_d, now_ms() - t0);
+            printf("  heard %zu/%zu: hit=%zu%% capture=%zu/1000 millibits=%zu ports=%zu faces=%zu edges=%zu max_depth=%zu (%zu ms)\n",
+                   i + 1, n, pct, cap_pm, mbits, s.n_ports, s.n_faces, s.n_edges, max_d, now_ms() - t0);
             fflush(stdout);
             prev_heard = s.heard, prev_hits = s.hits, prev_cap = cap, prev_code = code;
         }
@@ -330,7 +282,6 @@ int main(int argc, char **argv) {
     } else {
         run_xor_2hop(card);
         run_compound_3hop(card);
-        run_quotient_rg(card);
         run_copy_stream(card);
         run_tubes(card);
         run_places(card);

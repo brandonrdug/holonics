@@ -148,6 +148,103 @@ class Level:
         return out[::-1]
 
 
+class Registers:
+    """Binding (holarchy_registers): what her passage chose, read at one place. A choice is a letter heard with under half her
+    wave; it begins a register, the bottom's active vertices just before it (its birth context) and the letters from it on, in
+    reach at each of those vertices till another is born there. Where the letters from a choice to the next begin a register's
+    again (they agree to the shorter's last letter, which the next choice's context decides), each edge from a vertex the
+    register is in reach at to a vertex of the choice's own context is hit; where a register in reach at an edge's first vertex
+    is not begun again the edge is broken, and gone for good. An edge is kept when its hits, each worth naming a port, outweigh
+    naming its two vertices. At a context with a kept edge whose first vertex has a register in reach, the register's letters
+    are told while she follows them, its first as one kind of state and the rest as another."""
+
+    def __init__(self, h):
+        self.h, self.hits, self.dead, self.by_now = h, {}, set(), {}
+        self.rest()
+
+    def rest(self):
+        self.ctx, self.latest, self.regs, self.hist, self.firsts, self.seg, self.told, self.at = [], {}, [], [], {}, None, None, 0
+
+    def kept(self, b, v):
+        m = self.h.lv[0].m
+        return self.hits[(b, v)] * len(m.port_sym).bit_length() > 2 * len(m.depth).bit_length()
+
+    def close(self):
+        """The letters since the last choice end: each register in reach where the choice's context was, begun again or not."""
+        start, ctx0, snap = self.seg
+        seg, own = self.hist[start:], len(self.regs) - 1
+        at = lambda b: snap[b] if b in snap else self.latest.get(b)   # noqa: E731
+        begun = {}
+        def again(r):                               # noqa: E306
+            if r not in begun:
+                s, _, end = self.regs[r]
+                rs, n = self.hist[s:end], min(end - s, len(seg)) - 1
+                begun[r] = rs[:1] == seg[:1] and rs[:n] == seg[:n]
+            return begun[r]
+        cand = set(self.firsts.get(seg[0], {})) | {r for r in snap.values() if r is not None and self.hist[self.regs[r][0]] == seg[0]}
+        for r in sorted(cand - {own}):
+            for b in self.regs[r][1] if again(r) else ():
+                for v in ctx0 if at(b) == r else ():
+                    if (b, v) not in self.dead:
+                        self.hits[(b, v)] = self.hits.get((b, v), 0) + 1
+                        self.by_now.setdefault(v, set()).add(b)
+        for v in ctx0:
+            for b in sorted(self.by_now.get(v, ())):
+                if at(b) is not None and not again(at(b)):
+                    del self.hits[(b, v)]
+                    self.dead.add((b, v))
+                    self.by_now[v].discard(b)
+
+    def heard(self, sym, learn):
+        m = self.h.lv[0].m
+        if m.heard_flow * 2 < WAVE:                 # a choice
+            if learn and self.seg is not None:
+                self.close()
+            start = len(self.hist)
+            self.seg = (start, list(self.ctx), {v: self.latest.get(v) for v in self.ctx})
+            if self.regs:
+                self.regs[-1][2] = start
+            self.regs.append([start, list(self.ctx), None])
+            for v in self.ctx:
+                old = self.latest.get(v)
+                if old is not None:
+                    f = self.firsts[self.hist[self.regs[old][0]]]
+                    f[old] -= 1
+                    if not f[old]:
+                        del f[old]
+                self.latest[v] = len(self.regs) - 1
+                f = self.firsts.setdefault(sym, {})
+                f[len(self.regs) - 1] = f.get(len(self.regs) - 1, 0) + 1
+        self.follow(sym)
+
+    def hear(self, sym):
+        self.heard(sym, True)
+
+    def heed(self, sym):
+        self.heard(sym, False)
+
+    def follow(self, sym):
+        self.hist.append(sym)
+        self.ctx = list(self.h.lv[0].m.act)
+        if self.told is not None:
+            i = self.regs[self.told][0] + self.at
+            self.told, self.at = (self.told, self.at + 1) if i + 1 < len(self.hist) and self.hist[i] == sym else (None, 0)
+
+    def says(self):
+        m, best = self.h.lv[0].m, None
+        for v in self.ctx if self.told is None else ():
+            for b in self.by_now.get(v, ()):
+                if b in self.latest and self.kept(b, v):
+                    key = (self.hits[(b, v)], m.depth[v], m.depth[b], -b, -v)
+                    best = max(best, (key, self.latest[b])) if best else (key, self.latest[b])
+        if best:
+            self.told, self.at = best[1], 0
+        if self.told is None:
+            return None
+        said = self.hist[self.regs[self.told][0] + self.at]
+        return (lambda sym: 1 << (PLACES // 2) if sym == said else 0), (1 if self.at else 0)
+
+
 class Holarchy:
     def __init__(self, levels):
         self.lv = [Level() for _ in range(max(levels, 1))]
@@ -682,8 +779,37 @@ def places():
     print(f"places voices held={h.held} wrote='{''.join(chr(c) for c in wrote[:200])}'")
 
 
+def school(laps):
+    """A school of giving: each of eight names gives one of four things to another, who thanks the giver."""
+    names, verbs, things = ["Emma", "Liam", "Olivia", "Hugo", "Noah", "Zoe", "Grace", "Victor"], ["gave", "lent", "sent", "showed"], ["book", "key", "map", "pen"]
+    return "".join(f"{names[i]} {verbs[((i * 8 + j) * 5 + l) % 4]} the {things[((i * 8 + j) * 5 + l) // 4 % 4]} to {names[j]}. {names[j]} thanked {names[i]}.\n"
+                   for l in range(laps) for i in range(8) for j in range(8) if i != j)
+
+
+def bound():
+    """A lap of the school heard at one place with the registers a knower and without: the edges kept, and what she says
+    after giving lines asked with a line end first, one of them with names she never heard."""
+    text = school(1)
+    for on in (False, True):
+        h = Holarchy(2)
+        reg = Registers(h)
+        h.knowers = [reg] if on else []
+        for ch in text:
+            h.hear(ord(ch))
+        h.ask(True)
+        said = []
+        for prompt in ("\nEmma gave the book to Liam. Liam thanked ", "\nAlice gave the book to Bob. Bob thanked "):
+            h.reset()
+            for ch in prompt:
+                h.hear(ord(ch))
+            said.append("".join("/" if y == 10 else chr(y) for y in (h.say() for _ in range(12)) if y is not None))
+        print(f"bound {'registers' if on else 'plain'} heard={len(text)} edges={len(reg.hits)} kept={sum(reg.kept(b, v) for b, v in reg.hits)} "
+              f"broken={len(reg.dead)} said='{'|'.join(said)}'")
+
+
 if __name__ == "__main__":
     world()
     voices()
     places()
     voiced()
+    bound()

@@ -167,6 +167,29 @@ void holarchy_know(Holarchy *h, Knower k);
  * cores. */
 Knower holarchy_voice(Holarchy *h);
 
+/* Binding: what her passage chose, read at her place (reference/holarchy.py Registers). A choice is a letter heard with under half
+ * her wave; it begins a register, the bottom's active vertices just before it (its birth context) and the letters from it on, in
+ * reach at each of those vertices till another is born there. Where the letters from a choice to the next begin a register's
+ * again (they agree to the shorter's last letter, which the next choice's context decides), each edge from a vertex the register
+ * is in reach at to a vertex of the choice's own context is hit; where a register in reach at an edge's first vertex is not begun
+ * again the edge is broken, and gone for good. An edge is kept when its hits, each worth naming a port, outweigh naming its two
+ * vertices. At a context with a kept edge whose first vertex has a register in reach, the register's letters are told while she
+ * follows them, its first as one kind of state and the rest as another. */
+typedef struct { size_t *at, n, cap; } Row; /* a row of words that grows */
+typedef struct {
+    Holarchy *h;
+    Row *live, *dead, *firsts; /* by an edge's second vertex, its first vertices in order (live: each with its hits); by a symbol,
+                                * (register, the vertices it is in reach at) pairs of the registers it begins */
+    size_t n_rows, n_firsts, *latest, n_latest; /* by vertex, the register in reach there (NONE: none) */
+    Row reg, pool, hist, ctx, seg_ctx, seg_snap; /* a register: its first letter's place in hist, its context's in pool, its
+                                                  * length, where its letters end (NONE: open); the letters; the context now; the
+                                                  * last choice's context and what was in reach there */
+    size_t seg_start, told, at;  /* where the last choice's letters began (NONE: none since a rest); the register told, how far */
+} Registers;
+void holarchy_registers_init(Registers *r, Holarchy *h);
+void holarchy_registers_free(Registers *r);
+Knower holarchy_registers(Registers *r);
+
 /* A saying's three calls. Cleared, holding no unit, every unit worth `rest`; unit u of level 0 laid, or laid again, with tilt
  * `tilt` (to 2^-16) and weight `weight` (NONE: its count); and what it says of the next letter where level 0's run stands at
  * `at`, a tilt to 2^-16 for each symbol below n_sym (false: nothing). On the cores. */

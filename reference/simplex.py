@@ -4,7 +4,7 @@
 This is not the library. It states the one step the slow, obvious way, as src/simplex/simplex.h describes it: the complex of
 contexts (the ground, a port a symbol, a vertex a face), the counts of counts that return along the active vertices, the wave that
 passes from the deepest active vertex to the ground to every port, one context divided a symbol heard, mouths that fire on a
-coincidence, one a moment by a division of her one carried remainder, and fusion that folds whole futures. Every quantity is a whole number.
+coincidence, one a moment by a division of her one carried remainder. Every quantity is a whole number.
 """
 
 PLACES = 64             # a span's binary places on the processor
@@ -122,7 +122,7 @@ TOLD = PLACES // 2   # lent junctions from here on are told (Medium.tell): a lev
 
 class Medium:
     def __init__(self):
-        self.kind, self.depth, self.merged, self.n, self.last, self.edges, self.faces_of = [], [], [], [], [], [], []
+        self.kind, self.depth, self.n, self.last, self.edges, self.faces_of = [], [], [], [], [], []
         self.faces = []                     # [u0, u1, target]
         self.tally = []                     # per depth: [edges holding one count, edges holding two]
         self.port_sym, self.port_v = [], []
@@ -138,22 +138,17 @@ class Medium:
         self.told = []                      # the junctions told this moment (tell), in the order told: met first, the last told first
         self.here, self.waves = 0, {}       # the place whose wave is the medium's, and the other places' waves
         self.stretch_tubes, self.lent_tubes = [], []  # every place's stretches and lent junctions learn in these tubes
-        self.steps = self.heard = self.hits = self.births = self.quotients = self.captured = 0
+        self.steps = self.heard = self.hits = self.births = self.captured = 0
         self.moments = 0                    # one a moment however many places hear (steps: one a place)
         self.spent = []                     # the counts writing spent, (vertex, edge), to be given back when she hears
         self.ground = self.new_vertex(GROUND, 0)
 
     def new_vertex(self, kind, depth):
         v = len(self.kind)
-        self.kind.append(kind), self.depth.append(depth), self.merged.append(v), self.n.append(0)
+        self.kind.append(kind), self.depth.append(depth), self.n.append(0)
         self.last.append(v if kind == PORT else None), self.edges.append([]), self.faces_of.append([])
         while len(self.tally) <= depth:
             self.tally.append([0, 0])
-        return v
-
-    def canon(self, v):
-        while self.merged[v] != v:
-            v = self.merged[v]
         return v
 
     def ensure_port(self, sym):
@@ -198,15 +193,15 @@ class Medium:
 
     def face_find(self, cu0, cu1):
         for f in self.faces_of[cu0]:                    # newest first
-            if self.canon(self.faces[f][1]) == cu1:
+            if self.faces[f][1] == cu1:
                 return f
         return None
 
     def face_dual(self, u0, u1):
-        cu0, cu1 = self.canon(u0), self.canon(u1)
+        cu0, cu1 = u0, u1
         f = self.face_find(cu0, cu1)
         if f is not None:
-            return self.canon(self.faces[f][2])
+            return self.faces[f][2]
         vd = self.new_vertex(FACE, max(self.depth[cu0], self.depth[cu1]) + 1)
         self.last[vd] = self.last[cu1]
         self.faces.append([cu0, cu1, vd])
@@ -219,12 +214,10 @@ class Medium:
         while changed:
             changed = False
             for p in self.prev:
-                cu0 = self.canon(p)
-                for f in self.faces_of[cu0]:
-                    cu1 = self.canon(self.faces[f][1])
-                    if cu1 not in self.act:
+                for f in self.faces_of[p]:
+                    if self.faces[f][1] not in self.act:
                         continue
-                    cd = self.canon(self.faces[f][2])
+                    cd = self.faces[f][2]
                     if cd not in self.act:
                         self.act.append(cd)
                         changed = True
@@ -498,7 +491,7 @@ class Medium:
             le.mass = {}
         self.told = []
         self.prev = list(self.act)
-        self.act = [self.canon(self.port_v[y])]
+        self.act = [self.port_v[y]]
         self.propagate()
         self.steps += 1
 
@@ -593,107 +586,6 @@ class Medium:
         for st in self.stretch:
             st.ring, st.count = [], {}
 
-    # Fusion.
-
-    def agree(self, u, v, evidenced):
-        su, sv, d, stat = self.n[u], self.n[v], 0, 0
-        for dst, ca in self.edges[u]:
-            eb = self.edge(v, dst)
-            cb = eb[1] if eb else 0
-            d += 1
-            stat += (ca * sv - cb * su) ** 2 // (ca + cb)
-        for dst, cv in self.edges[v]:
-            if self.edge(u, dst):
-                continue
-            d += 1
-            stat += (cv * su) ** 2 // cv
-        places = (su + sv).bit_length()
-        cost = (d - 1) * places
-        if evidenced and (su <= cost or sv <= cost):
-            return False
-        return stat <= su * sv * (d - 1) * places
-
-    def extension(self, u, z):
-        f = self.face_find(u, z)
-        return None if f is None else self.canon(self.faces[f][2])
-
-    def compatible(self, u, v, evidenced, seen):
-        if u == v or u in seen:
-            return True
-        if not self.agree(u, v, evidenced):
-            return False
-        seen.add(u)
-        for f in self.faces_of[u]:
-            z, tu = self.canon(self.faces[f][1]), self.canon(self.faces[f][2])
-            tv = self.extension(v, z)
-            if tv is not None and tu != tv and not self.compatible(tu, tv, False, seen):
-                return False
-        return True
-
-    def glue(self, u, v):
-        for w in (u, v):
-            for dst, c in self.edges[w]:
-                self.tally_count(self.depth[w], c, -1)
-        for dst, c in self.edges[v]:
-            e = self.edge(u, dst)
-            if e is None:
-                e = [dst, 0]
-                self.edges[u].append(e)
-            e[1] += c
-        self.n[u] += self.n[v]
-        self.n[v] = 0
-        for dst, c in self.edges[u]:
-            self.tally_count(self.depth[u], c, 1)
-        self.merged[v] = u
-        for f in self.faces_of[v]:
-            self.faces[f][0] = u
-        self.faces_of[u] = list(reversed(self.faces_of[v])) + self.faces_of[u]
-        self.faces_of[v] = []
-        self.quotients += 1
-
-    def fold(self, u, v):
-        u, v = self.canon(u), self.canon(v)
-        if u == v:
-            return 0
-        pairs = []
-        for f in self.faces_of[v]:
-            z, tv = self.canon(self.faces[f][1]), self.canon(self.faces[f][2])
-            tu = self.extension(u, z)
-            if tu is not None and tu != tv:
-                pairs.append((tu, tv))
-        self.glue(u, v)
-        return 1 + sum(self.fold(a, b) for a, b in pairs)
-
-    def dominant(self, v):
-        best, bc = None, 0
-        for dst, c in self.edges[v]:
-            if c > bc or (c == bc and (best is None or dst < best)):
-                best, bc = dst, c
-        return best
-
-    def quotient(self):
-        cands = []
-        for v in range(len(self.kind)):
-            if self.kind[v] == FACE and self.merged[v] == v and self.n[v] > len(self.edges[v]):
-                cands.append((self.last[v], self.dominant(v), -self.n[v], v))
-        cands.sort()
-        glued, leads, key = 0, [], None
-        for last, top, _, v in cands:
-            if (last, top) != key:
-                key, leads = (last, top), []
-            if self.merged[v] != v:
-                continue
-            for lead in leads:
-                if self.canon(lead) == lead and self.compatible(lead, v, True, set()):
-                    glued += self.fold(lead, v)
-                    break
-            else:
-                leads.append(v)
-        if glued:
-            self.act = list(dict.fromkeys(self.canon(v) for v in self.act))
-            self.prev = list(dict.fromkeys(self.canon(v) for v in self.prev))
-        return glued
-
 
 def hear(m, text):
     m.reset_wave()
@@ -726,34 +618,6 @@ def compound_3hop():
         hits += m.step() == p[3]
     compound = sum(1 for u0, u1, _ in m.faces if m.kind[u0] == FACE or m.kind[u1] == FACE)
     print(f"compound_3hop hits={hits}/4 faces={len(m.faces)} compound_faces={compound}")
-
-
-def quotient_rg():
-    m = Medium()
-    for _ in range(10):
-        for p in ["the", "whe", "sto", "tha", "wha", "stu"]:
-            hear(m, p)
-    live = lambda: sum(1 for v in range(len(m.kind)) if m.kind[v] == FACE and m.merged[v] == v)
-    before = live()
-    merged = m.quotient()
-    after = live()
-    pt, ph, pw, ps = (m.port_v[m.ensure_port(c)] for c in "thws")
-    v_th = v_wh = v_st = None
-    for u0, u1, target in m.faces:
-        if (u0, u1) == (pt, ph):
-            v_th = m.canon(target)
-        if (u0, u1) == (pw, ph):
-            v_wh = m.canon(target)
-        if (u0, u1) == (ps, pt):
-            v_st = m.canon(target)
-    for _ in range(8):
-        hear(m, "then")
-    hear(m, "whe")
-    zs = m.step()
-    th_eq_wh = int(v_th is not None and v_th == v_wh)
-    sep_st = int(v_th is not None and v_st is not None and v_th != v_st)
-    ok = int(th_eq_wh and sep_st and zs == "n")
-    print(f"quotient_rg before={before} merged={merged} after={after} th_eq_wh={th_eq_wh} sep_st={sep_st} zero_shot_whe='{zs}' ok={ok}")
 
 
 def copy_stream():
@@ -830,7 +694,6 @@ def mouth():
 if __name__ == "__main__":
     xor_2hop()
     compound_3hop()
-    quotient_rg()
     copy_stream()
     tubes()
     places()

@@ -51,10 +51,9 @@ never its last, and what she spent comes back when she next hears. A path she ha
 without spending at 32 MB, where her deepest context is all but certain, she copied one block of HTML 252 times and ran
 non-breaking spaces 6,055 long, past the 40 her contexts count to.
 
-**Fusion.** Two vertices are one state where one class describes their futures more cheaply than two: the Pearson statistic of
-their 2 × d table, X² = Σ_w (c_u(w) s_v − c_v(w) s_u)² / (s_u s_v (c_u(w) + c_v(w))), is at most (d − 1) log₂(s_u + s_v), and
-their extensions by each symbol pass the same test, recursively. Gluing folds the extensions together. It is built and checked on
-a small world; it does not run on the stream (README).
+**Fusion** (until December 14; last tree `b747cbd2f`): two vertices are one state where one class describes their futures more
+cheaply than two, by Pearson's statistic against the binary places of their counts, recursively over their extensions. Built and
+checked on a small world, it never ran on the stream.
 
 **Levels.** The medium is stacked ([`src/holarchy`](../src/holarchy/holarchy.h)). A unit ends where its level's certainty halves:
 the most the wave gives one port is below half of what it gave a moment before, one binary place lost. The run since the last cut,
@@ -244,31 +243,26 @@ What a run costs is the first lines of each, as many as the places, and a conven
 is not found. One wrong label still ends a kept try: that bound has yet to become a cost, a try kept by what it foretold
 less what it got wrong. And a product of longer numbers is not a step along a line.
 
-**Kinds.** A context has to be heard itself to say anything, so the medium has no nearness between contexts: after "the
-alpha sat", "the beta sat" and "the alpha jumps" it gives "jumps" nothing after "the beta". A kind
-(`src/kind`, in the tree until December 13; its last tree is `d44798f71`) is a class of a level's units that stand where one another stand: what comes before and
-after them is one table and not a table each. Neither the kinds nor their number is told. The units are dealt into K kinds
-by exchange (the commonest K − 1 a kind each and the rest one; each unit heard twice or more moved to the kind that leaves
-the kinds' order cheapest, Σ n lg n over the cells of the table of which kind followed which, less the same over its rows
-and columns), and K doubles while what the kinds' order and each kind's members take to say falls, said one by one in
-lg of factorials; the K that says it in fewest places is kept. On a small world of sentences it tries 1, 2, 4, 8 and keeps
-the grammar's own classes. A kind says which sort of unit comes; which one of the sort is mostly one of its last. So each
-kind keeps a ring of its last distinct members and counts from which place of the ring each member came, or that it was
-new; a medium of its own hears the kinds as symbols, the kinds' path; and what the path and the rings expect is each ring
-member's share, the flow of its kind by the share of its place. That is a second path beside the level's own contexts,
-lent to its wave as a junction with a tube. It is a second path and not another way to write the stream: on 8 MB of prose
-as words, one small context model run every way, the words take 7.78 bits each, kinds and places in their stead 8.16, and
-the words with kinds and places beside them 7.27 (kinds with each member's share of its kind in place of its ring: 7.45).
-Over her own units, which are words and pieces of words, she keeps 128 kinds after 2 MB of prose and 256 after 8 MB, among
-them nouns (`government term system file package error solution problem`), verbs (`change install detect need start limit
-execute check fix`), endings (`tion ion ture ence sion`) and nouns that end a sentence (`government. energy. device.`),
-and level 1 spends 1.2% fewer bits on the units it knew in every tenth of the 8 MB, the junction's tube holding a fifth of
-its wave. The letters did not gain: a ring member's share of level 1's wave is too small for level 1 to lend down. Nothing
-read the kinds, and they left the tree to pay for the steps heard at every place on every core.
+**Kinds** (`src/kind`, until December 13; last tree `d44798f71`): classes of a level's units dealt by exchange, the number of
+kinds kept where the kinds' order and their members' names take the fewest places, lent to level 1 as a second path. On 8 MB of
+prose as words, kinds and places beside the words took 7.27 bits a word against 7.78; level 1 spent 1.2% fewer bits on the units
+it knew; the letters gained nothing, and nothing read them.
 
 **Wires** (a role as a wire between places, the j-th of a kind copying the i-th of the stretch before) were struck: they
 saved 26 millibits a unit over 32 MB and bound none of the panel's rows, for the name heard and the name to say are not one
 unit when her units glue a name to its stop.
+
+**Binding.** Her units cannot carry a name (a unit ends where her certainty halves, and a name said twice is certain), but her
+choices can. A choice is a letter heard with under half her wave, and it begins a register: the bottom's active vertices just
+before it, its birth context, and the letters from it on, in reach at each of those vertices till another is born there. Where the
+letters from a choice to the next begin a register's again (agreeing to the shorter's last letter, which the next choice's context
+decides), the edge from each vertex the register is in reach at to each vertex of the choice's own context is hit; where a register
+in reach at an edge's first vertex is not begun again, the edge is broken for good. An edge is kept while never broken and while
+its hits, each worth naming a port, outweigh naming its two vertices
+([`holarchy_registers`](../src/holarchy/holarchy.h)). At a context with a kept edge whose first vertex holds a register in reach,
+the register's letters are told through the one door while she follows them, its first and the rest as two kinds of state. On a
+lap of a school of giving, the line end and " thanked " join, and after "Alice gave the book to Bob. Bob thanked " she says
+"Alice", a name she never heard.
 
 **Knowers, and one door.** The medium's state is the nearest past. A ring's phase, a figure, a hold's class, the word of what
 is open and the place a sum stands at are each a state the nearest past cannot hold. The symbols act on it, by turning it,

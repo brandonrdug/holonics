@@ -732,6 +732,46 @@ static void run_voiced(void) {
     free(text);
 }
 
+/* A lap of the school heard at one place with the registers a knower and without: the edges kept, and what she says after giving
+ * lines asked with a line end first, one of them with names she never heard. */
+static void run_bound(void) {
+    const char *names[] = {"Emma", "Liam", "Olivia", "Hugo", "Noah", "Zoe", "Grace", "Victor"}, *verbs[] = {"gave", "lent", "sent", "showed"};
+    const char *things[] = {"book", "key", "map", "pen"}, *prompts[] = {"\nEmma gave the book to Liam. Liam thanked ", "\nAlice gave the book to Bob. Bob thanked "};
+    char text[8192];
+    size_t len = 0;
+    for (size_t i = 0; i < 8; i++)
+        for (size_t j = 0; j < 8; j++)
+            if (i != j)
+                len += (size_t)snprintf(text + len, sizeof text - len, "%s %s the %s to %s. %s thanked %s.\n", names[i], verbs[(i * 8 + j) * 5 % 4],
+                                        things[(i * 8 + j) * 5 / 4 % 4], names[j], names[j], names[i]);
+    for (size_t on = 0; on < 2; on++) {
+        Holarchy h;
+        Registers reg;
+        holarchy_init(&h, 2), holarchy_surfaces(&h, crew, card), holarchy_registers_init(&reg, &h);
+        if (on) holarchy_know(&h, holarchy_registers(&reg));
+        for (size_t i = 0; i < len; i++) holarchy_hear(&h, (unsigned char)text[i]);
+        holarchy_ask(&h, true);
+        char said[2][16];
+        for (size_t q = 0; q < 2; q++) {
+            holarchy_reset(&h);
+            for (const char *c = prompts[q]; *c; c++) holarchy_hear(&h, (unsigned char)*c);
+            size_t w = 0;
+            for (size_t i = 0; i < 12; i++) {
+                size_t y = holarchy_say(&h);
+                if (y != NONE) said[q][w++] = y == '\n' ? '/' : (char)y;
+            }
+            said[q][w] = 0;
+        }
+        size_t edges = 0, kept = 0, broken = 0;
+        for (size_t v = 0; v < reg.n_rows; v++) {
+            broken += reg.dead[v].n, edges += reg.live[v].n >> 1;
+            for (size_t j = 1; j < reg.live[v].n; j += 2) kept += reg.live[v].at[j] * hold_places(h.lv[0].m.n_ports) > hold_places(h.lv[0].m.n_v) << 1;
+        }
+        printf("bound %s heard=%zu edges=%zu kept=%zu broken=%zu said='%s|%s'\n", on ? "registers" : "plain", len, edges, kept, broken, said[0], said[1]);
+        holarchy_registers_free(&reg), holarchy_free(&h);
+    }
+}
+
 int main(int argc, char **argv) {
     size_t cores = 0;
     for (int i = 1; i < argc; i++)
@@ -769,6 +809,7 @@ int main(int argc, char **argv) {
     run_voices();
     run_places();
     run_voiced();
+    run_bound();
     crew_close(crew), card_close(card);
     return 0;
 }
