@@ -1029,14 +1029,24 @@ KERNEL simplex_moment_touched(MomentOps o) {
 }
 
 /* Lane i's place moves on: what was active is what was, the port it heard fires, and each face from what was to that port. */
+/* Lane (i, k): where the k-th of lane i's place's active vertices goes on the port it heard (NONE: nowhere), laid in its path's
+ * room for the place's move (simplex_moment_move). */
+KERNEL simplex_moment_onward(MomentOps o) {
+    size_t t = thread_index(), cap = o.cap, i = cap ? t / cap : o.places, k = cap ? t % cap : 0;
+    if (i >= o.places) return;
+    size_t pl = place_of(o, i);
+    if (k < at(o.alen)[pl]) at(o.chain)[i * (cap + 1) + k] = child_of(o, at(o.act)[pl * cap + k], at(o.port_v)[at(o.y)[i]]);
+}
+
 static void move(MomentOps o, size_t i) {
     size_t pl = place_of(o, i), cap = o.cap, *act = at(o.act) + pl * cap, *pv = at(o.prev) + pl * cap, na = at(o.alen)[pl];
+    const size_t *onward = at(o.chain) + i * (cap + 1);
     for (size_t k = 0; k < na; k++) pv[k] = act[k];
     at(o.plen)[pl] = na;
     size_t port = at(o.port_v)[at(o.y)[i]], n = 0;
     act[n++] = port;
     for (size_t k = 0; k < na; k++) {
-        size_t c = child_of(o, pv[k], port);
+        size_t c = onward[k];
         if (c == NONE) continue;
         if (n >= cap) CARD_STOP();
         act[n++] = c;
@@ -1062,6 +1072,7 @@ KERNEL simplex_moment_move(MomentOps o) {
 
 CARD_RUN(simplex_moment_fresh, MomentOps)
 CARD_RUN(simplex_moment_order, MomentOps)
+CARD_RUN(simplex_moment_onward, MomentOps)
 CARD_RUN(simplex_moment_flows, MomentOps)
 CARD_RUN(simplex_moment_path, MomentOps)
 CARD_RUN(simplex_moment_chunks, MomentOps)
@@ -1094,7 +1105,7 @@ CARD_RUN(simplex_moment_stretch, MomentOps)
 #ifndef __NVPTX__
 const CardLane moment_lanes[] = {
     {"simplex_moment_fresh", simplex_moment_fresh_lane}, {"simplex_moment_path", simplex_moment_path_lane},
-    {"simplex_moment_order", simplex_moment_order_lane}, {"simplex_moment_flows", simplex_moment_flows_lane},
+    {"simplex_moment_order", simplex_moment_order_lane}, {"simplex_moment_onward", simplex_moment_onward_lane}, {"simplex_moment_flows", simplex_moment_flows_lane},
     {"simplex_moment_told", simplex_moment_told_lane},
     {"simplex_moment_chunks", simplex_moment_chunks_lane}, {"simplex_moment_sums", simplex_moment_sums_lane},
     {"simplex_moment_runs", simplex_moment_runs_lane},   {"simplex_moment_deal", simplex_moment_deal_lane},
