@@ -275,6 +275,7 @@ static void run_places(void) {
 typedef struct { Simplex *m; size_t remainder, n; word *places; } Kept;
 static Kept *kept;
 static size_t n_kept, kept_cap;
+static Rings *panel_rings; /* the panel's rings, whose crew no forked process has */
 
 static void keep(Simplex *m) {
     kept = room_for(kept, &kept_cap, n_kept + 1, sizeof *kept);
@@ -290,6 +291,7 @@ static void afresh(Holarchy *h) { /* a question begins: her remainders as the he
     }
     h->hold.crew = NULL;
     for (size_t k = 0; k < h->n; k++) h->lv[k].m.crew = NULL;
+    if (panel_rings) panel_rings->crew = NULL;
 }
 
 typedef void Ask(void *ctx, size_t i, unsigned char *out);
@@ -298,8 +300,9 @@ static unsigned char *asked_apart(size_t n, size_t alone, size_t size, Ask *ask,
     size_t ways = forks ? forks : (size_t)sysconf(_SC_NPROCESSORS_ONLN);
     if (all == MAP_FAILED) fprintf(stderr, "holarchy: no room shared\n"), exit(1);
     fflush(stdout), fflush(stderr);
+    pid_t *worker = calloc(ways + 1, sizeof *worker);
     for (size_t w = 0; w < ways && w < n; w++)
-        if (!fork()) {
+        if (!(worker[w] = fork())) {
             crew_loose(crew); /* not on core 0 with the rest */
             for (size_t i = w; i < n; i += ways) {
                 pid_t c = i < alone ? 0 : fork();
@@ -309,8 +312,12 @@ static unsigned char *asked_apart(size_t n, size_t alone, size_t size, Ask *ask,
             }
             fflush(stderr), _exit(0);
         }
-    for (int status; wait(&status) > 0;)
-        if (!WIFEXITED(status) || WEXITSTATUS(status)) fprintf(stderr, "holarchy: a question's process failed\n"), exit(1);
+    for (size_t w = 0, status = 0; w < ways && w < n; w++) { /* its own workers only: the caller may have children of its own */
+        int got = 0;
+        if (waitpid(worker[w], &got, 0) != worker[w] || !WIFEXITED(got) || WEXITSTATUS(got)) status++;
+        if (status) fprintf(stderr, "holarchy: a question's process failed\n"), exit(1);
+    }
+    free(worker);
     return all;
 }
 
@@ -450,6 +457,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     Simplex mouth;
     Rings rings;
     simplex_init(&mouth, NULL), rings_init(&rings, pixel_kinds, &mouth, card), rings.first = pixel_first; /* with a card, every figure scores a turn there at once */
+    rings.crew = crew, panel_rings = &rings;
     if (voiced) knower_name[h.n_knowers] = "voice", h.voiced = true, holarchy_know(&h, holarchy_voice(&h)); /* told first, so met last: what forbids is met before it */
     knower_name[h.n_knowers] = "opens", holarchy_know(&h, opens), knower_name[h.n_knowers] = "steps", holarchy_know(&h, adds);
     Knower sees = rings_knower(&rings);
@@ -503,7 +511,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
             holarchy_hear(&h, buf[i]);
             if (i >= got / 2 && steps1 && h.lv[1].m.steps > steps1 && h.lv[1].m.heard_flow)
                 unit_spent += hold_lg((size_t)1 << (SPAN_PLACES >> 1)) - hold_lg(h.lv[1].m.heard_flow), units++;
-            size_t flow = h.lv[0].m.heard_flow, k = buf[i] >= 2, is = flow == h.lv[0].m.most_flow;
+            size_t flow = h.lv[0].m.heard_flow, k = buf[i] >= 2, is = flow >= h.lv[0].m.most_flow; /* told whole, the contexts give her best nothing */
             size_t cost = flow ? hold_lg((size_t)1 << (SPAN_PLACES >> 1)) - hold_lg(flow) : (size_t)((SPAN_PLACES >> 1) + 1) << HOLD_FRACTION;
             if (met[k]++ >= all[k] / 2) {
                 spent[k] += cost, counted[k]++, right[k] += is;
@@ -575,6 +583,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         for (size_t way = 0; way < 1 + 1 && n_shown; way++) { /* asked, each apart (above); then taught, in turn, as she was before
                                                               * questions taught nothing */
             holarchy_ask(&h, !way), right = a_name = 0;
+            if (way && card) rings_surface(&rings, card); /* taught in turn, here: the rings' scoring back on the card */
             for (size_t q = 0, said; q < n_shown; q++) { /* a raster she never heard, with no name before it */
                 if (!way) memcpy(&said, answers + (n_rows + n_names * asks + q) * each, sizeof said);
                 else {
@@ -587,6 +596,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
             fprintf(stderr, "names shown %s=%zu right=%zu said a name=%zu\n", way ? "taught" : "asked", n_shown, right, a_name);
         }
         holarchy_ask(&h, true);
+        if (card) rings_surface(&rings, NULL); /* and off it again for the processes */
         for (size_t i = 0; i < n_kept; i++) free(kept[i].places);
         n_kept = 0; /* what the teaching left her with */
         for (size_t k = 0; k < h.n; k++) keep(&h.lv[k].m);
