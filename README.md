@@ -52,7 +52,7 @@ This section is the one place the state is kept; it is rewritten in place.
   heard fell from 4.9 to 0.8 in 100, doubled words 1.4 to 0.5). Traced letter by letter (`trace=`), they lend nothing at a
   unit's first letter, whose cut is not yet known, and after "Bob thanked Al" give "i" 4% of the wave.
 - **Fusion** (gluing contexts with one future) glued "th" and "wh" on a small world and cost 9 to 17 points on the stream; it
-  left on December 14 (last in `b747cbd2f`) to pay for binding.
+  left on December 14 (last in `b747cbd2f`).
 - **The card** holds the face sweep, the hold's growth, her writing and her hearing at every level. Growing, every count, square,
   test and score of every stretch at every length is a lane. Writing, every port's share is a lane: at 32 MB 100,000 letters take
   36 seconds, where one core took 9 minutes. Hearing, many places of the world are heard at once, each its own wave through the
@@ -135,9 +135,9 @@ This section is the one place the state is kept; it is rewritten in place.
   places take 23.4 seconds (72.7), the whole rung's 229 (527), every row kept; the card a third busy. After the hearing
   each question begins where the hearing left her, over 24 processes (the same answers from one): the whole rung's
   questions and rasters asked take 35 seconds, and she closes 169 open rows of code (the world 156), 452 of 500 named.
-  The card's moment had run a place's whole path on one lane, a moment on three of its 80 processors; spread over lanes
-  of their own and heard as 16,384 places, the whole rung's places take 192 seconds, the steps' readings the same, 461 of
-  500 named and 156 open rows closed.
+  With the card's moment over lanes of their own (it ran on three of 80 processors), 16,384 places and the taught pass's
+  rings scored on the card and read over the crew, the whole rung runs in 288 seconds (places 177), the steps' readings
+  the same, 461 of 500 named and 156 open rows closed.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
