@@ -57,6 +57,7 @@ static struct {
     Result (*access)(unsigned long long, size_t, const Access *, size_t);
     Result (*occupancy)(unsigned *, unsigned *, Handle, void *, size_t, unsigned);
     Result (*info)(size_t *, size_t *);
+    Result (*current)(Handle);
 } cu;
 
 enum : unsigned { PROCESSORS = 16 };                     /* CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT */
@@ -88,6 +89,12 @@ static void check(Result r, const char *what) {
     exit(1);
 }
 
+static thread_local Handle current; /* the context this thread last made its own: a card is used by one thread at a time */
+
+static void own(Card *c) { /* the card's context this thread's, where another card's was */
+    if (c->library && current != c->context) check(cu.current(c->context), "cuCtxSetCurrent"), current = c->context;
+}
+
 static bool bind(void *library) {
     struct { void *slot; const char *symbol; } table[] = {
         {&cu.init, "cuInit"}, {&cu.count, "cuDeviceGetCount"}, {&cu.device, "cuDeviceGet"}, {&cu.name, "cuDeviceGetName"},
@@ -100,6 +107,7 @@ static bool bind(void *library) {
         {&cu.total, "cuDeviceTotalMem_v2"}, {&cu.grain, "cuMemGetAllocationGranularity"}, {&cu.reserve, "cuMemAddressReserve"},
         {&cu.unreserve, "cuMemAddressFree"}, {&cu.create, "cuMemCreate"}, {&cu.release, "cuMemRelease"}, {&cu.map, "cuMemMap"},
         {&cu.unmap, "cuMemUnmap"}, {&cu.access, "cuMemSetAccess"}, {&cu.occupancy, "cuOccupancyMaxPotentialBlockSize"}, {&cu.info, "cuMemGetInfo_v2"},
+        {&cu.current, "cuCtxSetCurrent"},
     };
     for (size_t i = 0; i < sizeof table / sizeof *table; i++) {
         void *f = dlsym(library, table[i].symbol);
@@ -127,7 +135,7 @@ Card *card_open(const char **why) {
         if (strlen(c->name) + 1u < len) break;
     }
     check(cu.attribute(&processors, PROCESSORS, device), "cuDeviceGetAttribute");
-    check(cu.context(&c->context, 0, device), "cuCtxCreate");
+    check(cu.context(&c->context, 0, device), "cuCtxCreate"), current = c->context;
     Prop p = {1, 0, {1, device}, NULL, 0, 0, 0, {0}};
     check(cu.grain(&c->grain, &p, 1), "cuMemGetAllocationGranularity"); /* CU_MEM_ALLOC_GRANULARITY_RECOMMENDED */
     c->processors = processors;
@@ -147,6 +155,7 @@ Card *card_here(void) {
 
 void card_close(Card *c) {
     if (!c) return;
+    own(c);
     for (size_t j = 0; j < c->spans; j++)
         if (c->span[j].at) card_unspan(c, c->span[j].at);
     if (c->library) {
@@ -160,6 +169,7 @@ const char *card_name(const Card *c) { return c->name; }
 size_t card_processors(const Card *c) { return c->processors; }
 
 size_t card_spare(Card *c) {
+    own(c);
     if (!c->library) return ~(size_t)0;
     size_t room, total;
     check(cu.info(&room, &total), "cuMemGetInfo");
@@ -167,6 +177,7 @@ size_t card_spare(Card *c) {
 }
 
 void card_load(Card *c, const char *module, const CardLane *lanes) {
+    own(c);
     if (!c->library) {
         for (; lanes && lanes->name; lanes++) c->lane = more(c->lane, c->lanes + 1u, sizeof *c->lane), c->lane[c->lanes++] = lanes;
         return;
@@ -189,6 +200,7 @@ void card_load(Card *c, const char *module, const CardLane *lanes) {
 }
 
 size_t card_alloc(Card *c, size_t size) {
+    own(c);
     unsigned long long at;
     if (!c->library) {
         void *p = calloc(1, size ? size : 1);
@@ -200,6 +212,7 @@ size_t card_alloc(Card *c, size_t size) {
 }
 
 void card_free(Card *c, size_t at) {
+    own(c);
     if (!c->library) free((void *)at);
     else check(cu.free(at), "cuMemFree");
 }
@@ -208,6 +221,7 @@ void card_free(Card *c, size_t at) {
  * of the card's own grain, so it grows where it lies and nothing is copied or held twice. The stand-in reserves the processor's
  * memory and opens its pages as asked. */
 size_t card_span(Card *c) {
+    own(c);
     size_t j = 0;
     while (j < c->spans && c->span[j].at) j++;
     if (j == c->spans) c->span = more(c->span, ++c->spans, sizeof *c->span), c->span[j] = (Span){0};
@@ -232,6 +246,7 @@ static Span *span_at(Card *c, size_t at) {
 }
 
 size_t card_hold(Card *c, size_t at, size_t size) {
+    own(c);
     Span *s = span_at(c, at);
     if (size <= s->held) return s->held;
     size_t step = (size - s->held + c->grain - 1) / c->grain * c->grain;
@@ -253,6 +268,7 @@ size_t card_hold(Card *c, size_t at, size_t size) {
 }
 
 void card_unspan(Card *c, size_t at) {
+    own(c);
     Span *s = span_at(c, at);
     if (!c->library) munmap((void *)s->at, s->reserved);
     else {
@@ -278,6 +294,7 @@ static void spent_since(Card *c, struct timespec t0) {
 size_t card_waited(const Card *c, size_t *launches, size_t *nanoseconds) { return *launches = c->launches, *nanoseconds = c->nanoseconds, c->seconds; }
 
 void card_put(Card *c, size_t at, const void *from, size_t size) {
+    own(c);
     struct timespec t = now();
     if (!size) return;
     if (!c->library) memcpy((void *)at, from, size);
@@ -286,6 +303,7 @@ void card_put(Card *c, size_t at, const void *from, size_t size) {
 }
 
 void card_get(Card *c, void *to, size_t at, size_t size) {
+    own(c);
     struct timespec t = now();
     if (!size) return;
     if (!c->library) memcpy(to, (const void *)at, size);
@@ -294,6 +312,7 @@ void card_get(Card *c, void *to, size_t at, size_t size) {
 }
 
 void *card_host(Card *c, size_t size) {
+    own(c);
     void *p = NULL;
     if (!c->library) p = calloc(1, size ? size : 1);
     else check(cu.host(&p, size ? size : 1), "cuMemAllocHost");
@@ -302,23 +321,27 @@ void *card_host(Card *c, size_t size) {
 }
 
 void card_unhost(Card *c, void *p) {
+    own(c);
     if (!c->library) free(p);
     else if (p) check(cu.unhost(p), "cuMemFreeHost");
 }
 
 void card_send(Card *c, size_t at, const void *from, size_t size) {
+    own(c);
     if (!size) return;
     if (!c->library) memcpy((void *)at, from, size);
     else check(cu.send(at, from, size, NULL), "cuMemcpyHtoDAsync");
 }
 
 void card_fetch(Card *c, void *to, size_t at, size_t size) {
+    own(c);
     if (!size) return;
     if (!c->library) memcpy(to, (const void *)at, size);
     else check(cu.fetch(to, at, size, NULL), "cuMemcpyDtoHAsync");
 }
 
 void card_wait(Card *c) {
+    own(c);
     struct timespec t = now();
     if (c->library) check(cu.wait(), "cuCtxSynchronize");
     spent_since(c, t);
@@ -342,6 +365,7 @@ static const Kernel *kernel_of(Card *c, const char *name) {
 
 
 void card_run(Card *c, const char *kernel, size_t lanes, void **args) {
+    own(c);
     struct timespec t = now();
     if (!lanes) return;
     c->launches++;
