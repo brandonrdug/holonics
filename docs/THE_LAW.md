@@ -253,16 +253,15 @@ saved 26 millibits a unit over 32 MB and bound none of the panel's rows, for the
 unit when her units glue a name to its stop.
 
 **Binding.** Her units cannot carry a name (a unit ends where her certainty halves, and a name said twice is certain), but her
-choices can. A choice is a letter heard with under half her wave, and it begins a register: the bottom's active vertices just
-before it, its birth context, and the letters from it on, in reach at each of those vertices till another is born there. Where the
-letters from a choice to the next begin a register's again (agreeing to the shorter's last letter, which the next choice's context
-decides), the edge from each vertex the register is in reach at to each vertex of the choice's own context is hit; where a register
-in reach at an edge's first vertex is not begun again, the edge is broken for good. An edge is kept while never broken and while
-its hits, each worth naming a port, outweigh naming its two vertices
-([`holarchy_registers`](../src/holarchy/holarchy.h)). At a context with a kept edge whose first vertex holds a register in reach,
-the register's letters are told through the one door while she follows them, its first and the rest as two kinds of state. On a
-lap of a school of giving, the line end and " thanked " join, and after "Alice gave the book to Bob. Bob thanked " she says
-"Alice", a name she never heard.
+choices can. A choice is a letter heard with under half her wave, and it begins a register: born after the symbol before it, with
+the letters from it on, in reach till that symbol comes again. Where the letters from a choice to the next begin a register in
+reach again (agreeing to the shorter's last letter, which the next choice's context decides), the edge from its symbol to each
+vertex of the choice's own context is hit; wherever a vertex comes with such a register in reach and another letter follows, the
+edge is broken. An edge is kept while its hits, each worth naming a port, outweigh naming its two vertices and its breaks
+([`holarchy_registers`](../src/holarchy/holarchy.h)). At a context with a kept edge whose symbol holds a register in reach, the
+register's letters are told through the one door while she follows them, the first by the edge's strength. On 4 MB of the school
+world heard at one place, the line end and " thanked " join: as she hears she misses the giver's first letter 12 times of 201 (174
+without), and after "Alice gave the book to Bob. Bob thanked " she says "Alice", a name she never heard.
 
 **Knowers, and one door.** The medium's state is the nearest past. A ring's phase, a figure, a hold's class, the word of what
 is open and the place a sum stands at are each a state the nearest past cannot hold. The symbols act on it, by turning it,

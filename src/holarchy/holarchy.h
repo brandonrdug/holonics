@@ -169,25 +169,23 @@ Knower holarchy_voice(Holarchy *h);
 
 /* Binding: what her passage chose, read at her place (reference/holarchy.py Registers). A choice is a letter heard with under half
  * her wave; it begins a register, born after the symbol before it (that symbol's port) with the letters from it on, in reach till
- * another is born after the same symbol and among her last choices (the binary places of what the place has heard, squared).
- * Where the letters from a choice to the next begin a register's again (they agree to the shorter's last letter, which the next
- * choice's context decides), the edge from the symbol it was born after to each vertex of the choice's own context is hit; where a
- * register in reach is not begun again, each edge from its symbol to a vertex of that context is broken, and gone for good, as it
- * is wherever its context comes with a register in reach and another letter than the register's first follows. An
- * edge is kept from a hit at which its hits, each worth naming a port, outweigh naming its two vertices, till it breaks. At a
- * context with a kept edge whose symbol has a register in reach, the register's letters are told while she follows them: its
- * first by the binary places of the edge's hits, a kind of state each, and the rest as another. */
+ * that symbol comes again. Where the letters from a choice to the next begin a register in reach again (they agree to the
+ * shorter's last letter, which the next choice's context decides), the edge from its symbol to each vertex of the choice's own
+ * context is hit; wherever a vertex comes with a register in reach born after an edge's symbol and another letter follows, the
+ * edge is broken. An edge is kept while its hits, each worth naming a port, outweigh naming its two vertices and its breaks, each
+ * a port named wrongly. At a context with a kept edge whose symbol has a register in reach, the register's letters are told while
+ * she follows them: its first by the binary places of the edge's hits, a kind of state each, and the rest as another. */
 typedef struct { size_t *at, n, cap; } Row; /* a row of words that grows */
 typedef struct {
     Holarchy *h;
-    Row *live, *keep;          /* by an edge's second vertex, the symbols' ports in order, each with its hits (NONE: broken); and
+    Row *live, *keep;          /* by an edge's second vertex, the symbols' ports in order, each with its hits and breaks; and
                                 * those kept */
-    size_t n_rows, *latest, n_latest, broken; /* by port, the register last born after it (NONE: none); edges broken */
-    Row reg, hist, ctx, seg_ctx; /* a register: its first letter's place in hist, the port it was born after, where its letters
-                                  * end (NONE: open); the letters; the context now; the last choice's context */
-    size_t seg_start, seg_born, seg_was, seg_low, told, at, told_hits; /* where the last choice's letters began (NONE: none since a rest),
-                                  * what it was born after and what was in reach there before, the first register in reach then;
-                                  * the register told, how far, and the hits of the edge that told it */
+    size_t n_rows, *latest;    /* by port, the register born after it in reach (NONE: none) */
+    Row reg, hist, ctx, seg_ctx, seg_reach; /* a register: its first letter's place in hist, the port it was born after, where its
+                                  * letters end (NONE: open); the letters; the context now; the last choice's context and the
+                                  * registers in reach then (port, register) */
+    size_t seg_start, told, at, told_hits; /* where the last choice's letters began (NONE: none since a rest); the register told,
+                                  * how far, and the hits of the edge that told it */
 } Registers;
 void holarchy_registers_init(Registers *r, Holarchy *h);
 void holarchy_registers_free(Registers *r);
