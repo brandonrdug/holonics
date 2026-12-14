@@ -6,7 +6,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
+#include <sys/wait.h>
 #include <time.h>
+#include <unistd.h>
 
 static Crew *crew; /* the cores the hold tries its spans on: every core, or as many as `cores=K` names (1, the caller alone) */
 static Card *card; /* or the card, asked for by `card` (`card=here`: the processor standing in for it) */
@@ -23,6 +26,7 @@ static size_t tail;       /* `tail=N`: of a world heard as many places, the last
 static size_t places = 1; /* `places=P`: the world heard as P places at once, each its own stretch of it, the bottom level on the
                            * card when there is one */
 static const char *traced; /* `trace=again,bind`: the panel's rows so labelled are traced (trace_row) */
+static size_t forks;       /* `forks=K`: the questions after the hearing asked over K processes at once (nought: every core's) */
 static const char *knower_name[8]; /* the knowers' names, in the order known */
 enum { P_START, P_COUNTERS, P_RINGS, P_PLACES, P_TAIL, P_PANEL, P_SIGHT, PARTS }; /* the panel's parts, timed (part[P_START]: when it began) */
 static const char *const parts_named[PARTS] = {"", "counters past the places", "rings in order", "places", "tail", "panel", "sight"};
@@ -265,6 +269,135 @@ static void run_places(void) {
     free(voices);
 }
 
+/* Questions asked over forked processes, each beginning where the hearing left her: so the answers are the same from one process
+ * as from many. `forks` processes at once, each a run of the questions in turn, alone on the cores and off the card; `size`
+ * octets an answer, in room they share; nothing a question does comes back but its answer. A row of text carries nothing to the
+ * next but her carried remainders, kept (keep) before the processes fork and taken again as a question begins (afresh); a raster
+ * carries the rings' phases and the figures' weights too, so from question `alone` on each is forked a process of its own. */
+typedef struct { Simplex *m; size_t remainder, n; word *places; } Kept;
+static Kept *kept;
+static size_t n_kept, kept_cap;
+
+static void keep(Simplex *m) {
+    kept = room_for(kept, &kept_cap, n_kept + 1, sizeof *kept);
+    kept[n_kept] = (Kept){m, m->remainder, m->n_places, malloc(m->n_places * sizeof *m->places + 1)};
+    memcpy(kept[n_kept++].places, m->places, m->n_places * sizeof *m->places);
+}
+
+static void afresh(Holarchy *h) { /* a question begins: her remainders as the hearing left them, and no crew came with the process */
+    for (size_t i = 0; i < n_kept; i++) {
+        Simplex *m = kept[i].m;
+        m->places = room_for(m->places, &m->places_cap, kept[i].n + 1, sizeof *m->places);
+        memcpy(m->places, kept[i].places, kept[i].n * sizeof *m->places), m->n_places = kept[i].n, m->remainder = kept[i].remainder;
+    }
+    h->hold.crew = NULL;
+    for (size_t k = 0; k < h->n; k++) h->lv[k].m.crew = NULL;
+}
+
+typedef void Ask(void *ctx, size_t i, unsigned char *out);
+static unsigned char *asked_apart(size_t n, size_t alone, size_t size, Ask *ask, void *ctx) {
+    unsigned char *all = mmap(NULL, n * size + 1, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+    size_t ways = forks ? forks : (size_t)sysconf(_SC_NPROCESSORS_ONLN);
+    if (all == MAP_FAILED) fprintf(stderr, "holarchy: no room shared\n"), exit(1);
+    fflush(stdout), fflush(stderr);
+    for (size_t w = 0; w < ways && w < n; w++)
+        if (!fork()) {
+            crew_loose(crew); /* not on core 0 with the rest */
+            for (size_t i = w; i < n; i += ways) {
+                pid_t c = i < alone ? 0 : fork();
+                if (i < alone || !c) ask(ctx, i, all + i * size);
+                if (!c && i >= alone) _exit(0);
+                if (c && waitpid(c, NULL, 0) != c) _exit(1);
+            }
+            fflush(stderr), _exit(0);
+        }
+    for (int status; wait(&status) > 0;)
+        if (!WIFEXITED(status) || WEXITSTATUS(status)) fprintf(stderr, "holarchy: a question's process failed\n"), exit(1);
+    return all;
+}
+
+typedef struct { Holarchy *h; char (*line)[4096]; } Rows;
+
+static void ask_row(void *ctx, size_t i, unsigned char *answer) { /* a panel's row: its prompt heard, what she says, the line */
+    const Rows *r = ctx;
+    Holarchy *h = r->h;
+    char *line = r->line[i], prompt[4096], out[4096], *tab1 = strchr(line, '\t'), *tab2 = strchr(tab1 + 1, '\t');
+    afresh(h), *tab1 = *tab2 = 0;
+    size_t w = 0, ref = 0, at = 0, cap = 4096 + 4096 + 4096 - sizeof(size_t), named = h->asked_names; /* the line, then the units
+                                                                                                     * the question named */
+    for (const char *c = tab1 + 1; *c; c++) /* the prompt as she hears it: \n a line end, \t a tab */
+        if (c[0] == '\\' && (c[1] == 'n' || c[1] == 't')) prompt[w++] = c[1] == 'n' ? '\n' : '\t', c++;
+        else prompt[w++] = *c;
+    prompt[w] = 0;
+    for (const char *c = tab2 + 1; *c; c++) ref += !(c[0] == '\\' && (c[1] == 'n' || c[1] == 't'));
+    size_t most = ref + ref / 2 + 8;
+    h->prompt_at = h->hold.n_seq;
+    holarchy_reset(h);
+    Trace tr = {h, tab2 + 1, 0, NONE};
+    bool trace = false;
+    for (const char *t = traced; t && *t && !trace; t = strchr(t, ',') ? strchr(t, ',') + 1 : "")
+        trace = !strncmp(line, t, strcspn(t, ","));
+    if (trace) trace_heard(h, line, prompt), h->lv[0].m.traced = traced_flow, h->lv[0].m.trace_self = &tr;
+    else
+        for (const char *c = prompt; *c; c++) holarchy_hear(h, (unsigned char)*c);
+    for (w = 0; w < most; w++) {
+        size_t sym = holarchy_say(h);
+        if (sym == NONE) break;
+        out[w] = sym < 2 ? (char)(sym + 1 + 1) : (char)sym; /* a pixel she says among letters: kept as octets 2 and 3 */
+    }
+    out[w] = 0;
+    at += (size_t)snprintf((char *)answer, cap, "%s\t%s\t", line, tab1 + 1);
+    for (const char *c = out; *c && at + 4 < cap; c++)
+        if (*c == '\n') answer[at++] = '\\', answer[at++] = 'n';
+        else if (*c == '\t') answer[at++] = '\\', answer[at++] = 't';
+        else if (*c == 2 || *c == 3) answer[at++] = '\\', answer[at++] = (unsigned char)('0' + *c - 2); /* written \0 and \1 */
+        else answer[at++] = (unsigned char)*c;
+    snprintf((char *)answer + at, cap - at, "\t%s\n", tab2 + 1);
+    named = h->asked_names - named, memcpy(answer + cap, &named, sizeof named);
+}
+
+typedef struct { Holarchy *h; const size_t *names; const unsigned char *shown; size_t asks, turn, line_n; } Sight;
+
+static void ask_drawn(void *ctx, size_t i, unsigned char *out) { /* a name asked for: the raster she draws after it, each pixel's
+                                                                 * grey, then whether she names it, then its lit pixels */
+    const Sight *g = ctx;
+    Holarchy *h = g->h;
+    size_t name = g->names[i / g->asks], lit = 0, named;
+    afresh(h), holarchy_reset(h), holarchy_hear(h, '\n'), holarchy_hear(h, name), holarchy_hear(h, pixel_first);
+    for (size_t k = 1; k < g->turn; k++) {
+        size_t y = holarchy_say(h);
+        out[k] = (unsigned char)(y - pixel_first < pixel_kinds ? (y - pixel_first) * 255 / (pixel_kinds - 1) : 128);
+        lit += y != pixel_first && y - pixel_first < pixel_kinds;
+    }
+    named = holarchy_say(h) == name, memcpy(out + g->turn, &named, sizeof named), memcpy(out + g->turn + sizeof named, &lit, sizeof lit);
+}
+
+static void ask_shown(void *ctx, size_t q, unsigned char *out) { /* a raster she never heard, with no name before it: the name she says */
+    const Sight *g = ctx;
+    Holarchy *h = g->h;
+    afresh(h), holarchy_reset(h), holarchy_hear(h, '\n');
+    for (size_t k = 0; k < g->turn; k++) holarchy_hear(h, g->shown[q * g->line_n + 1 + k]);
+    size_t said = holarchy_say(h);
+    memcpy(out, &said, sizeof said);
+}
+
+static void ask_began(void *ctx, size_t i, unsigned char *out) { /* a name alone: what she says after it */
+    const Sight *g = ctx;
+    Holarchy *h = g->h;
+    afresh(h), holarchy_reset(h), holarchy_hear(h, '\n'), holarchy_hear(h, g->names[i / g->asks]);
+    size_t said = holarchy_say(h);
+    memcpy(out, &said, sizeof said);
+}
+
+typedef struct { Rows *rows; Sight *sight; size_t n_rows, n_drawn; } Questions;
+
+static void ask_any(void *ctx, size_t i, unsigned char *out) { /* a row, a name asked for, or a raster shown */
+    const Questions *q = ctx;
+    if (i < q->n_rows) ask_row(q->rows, i, out);
+    else if (i < q->n_rows + q->n_drawn) ask_drawn(q->sight, i - q->n_rows, out);
+    else ask_shown(q->sight, i - q->n_rows - q->n_drawn, out);
+}
+
 typedef struct { Counters *cs; const unsigned char *buf; size_t n; } Counted;
 static void counters_heard(void *ctx) { /* the world heard by the counters in its order */
     const Counted *c = ctx;
@@ -374,105 +507,81 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     }
     free(buf);
     holarchy_ask(&h, true); /* the questions teach nothing */
+    if (card) holarchy_surfaces(&h, crew, NULL), rings_surface(&rings, NULL); /* one place a symbol at a time: on the cores */
     size_t asked_from = now_ms();
     part[P_TAIL] = part[P_TAIL] ? asked_from - part[P_TAIL] : 0;
-    char line[4096], prompt[4096], out[4096];
-    while (fgets(line, sizeof line, p)) {
-        char *tab1 = strchr(line, '\t'), *tab2 = tab1 ? strchr(tab1 + 1, '\t') : NULL, *end = strchr(line, '\n');
-        if (!tab2) continue;
+    char (*line)[4096] = NULL;
+    size_t n_rows = 0, rows_cap = 0, turn = rings_places(&rings), side = 1, names[256], n_names = 0, n_shown = 0, line_n = turn + 3;
+    for (char one[4096]; fgets(one, sizeof one, p);) { /* the rows, each a label, a prompt and the world's own going on */
+        char *tab1 = strchr(one, '\t'), *end = strchr(one, '\n');
+        if (!tab1 || !strchr(tab1 + 1, '\t')) continue;
         if (end) *end = 0;
-        *tab1 = *tab2 = 0;
-        size_t w = 0, ref = 0;
-        for (const char *c = tab1 + 1; *c; c++) /* the prompt as she hears it: \n a line end, \t a tab */
-            if (c[0] == '\\' && (c[1] == 'n' || c[1] == 't')) prompt[w++] = c[1] == 'n' ? '\n' : '\t', c++;
-            else prompt[w++] = *c;
-        prompt[w] = 0;
-        for (const char *c = tab2 + 1; *c; c++) ref += !(c[0] == '\\' && (c[1] == 'n' || c[1] == 't'));
-        size_t most = ref + ref / 2 + 8;
-        h.prompt_at = h.hold.n_seq;
-        holarchy_reset(&h);
-        Trace tr = {&h, tab2 + 1, 0, NONE};
-        bool trace = false;
-        for (const char *at = traced; at && *at && !trace; at = strchr(at, ',') ? strchr(at, ',') + 1 : "")
-            trace = !strncmp(line, at, strcspn(at, ","));
-        if (trace) trace_heard(&h, line, prompt), h.lv[0].m.traced = traced_flow, h.lv[0].m.trace_self = &tr;
-        else
-            for (const char *c = prompt; *c; c++) holarchy_hear(&h, (unsigned char)*c);
-        for (w = 0; w < most; w++) {
-            size_t sym = holarchy_say(&h);
-            if (sym == NONE) break;
-            out[w] = sym < 2 ? (char)(sym + 1 + 1) : (char)sym; /* a pixel she says among letters: kept as octets 2 and 3 */
-        }
-        out[w] = 0;
-        h.lv[0].m.traced = NULL;
-        printf("%s\t%s\t", line, tab1 + 1);
-        for (const char *c = out; *c; c++)
-            if (*c == '\n') printf("\\n");
-            else if (*c == '\t') printf("\\t");
-            else if (*c == 2 || *c == 3) printf("\\%c", '0' + *c - 2); /* written \0 and \1 */
-            else putchar(*c);
-        printf("\t%s\n", tab2 + 1);
-        fflush(stdout);
+        line = room_for(line, &rows_cap, n_rows + 1, sizeof *line), memcpy(line[n_rows++], one, sizeof one);
     }
     fclose(p);
-    fprintf(stderr, "asked: nothing taught, units the questions named=%zu, the panel in %zu ms\n", h.asked_names, part[P_PANEL] = now_ms() - asked_from);
-    part[P_SIGHT] = now_ms();
-    size_t turn = rings_places(&rings), side = 1;
     while (side * side < turn) side++;
-    if (sight && asks && side * side == turn) { /* each name a raster began after, asked for: the line begun with the name
+    bool drawing = sight && asks && side * side == turn; /* each name a raster began after, asked for: the line begun with the name
                                                          * and the dark corner every raster has, the turn she says and the
                                                          * symbol after it. A name may begin other lines too (a digit begins a
                                                          * sum), so last of all what she says after the name alone, a pixel or
                                                          * not: last, for a lone pixel and then a new line is a turn cut short,
                                                          * and she counts those */
-        size_t names[256], n_names = 0, as_asked = 0, lit = 0, began = 0;
-        for (size_t x = 0; x < 256 && x < rings.o_cap; x++)
-            if (rings.o_began[x]) names[n_names++] = x;
-        unsigned char *drawn = calloc(n_names * asks + 1, turn);
-        for (size_t k = 0; k < n_names; k++)
-            for (size_t a = 0; a < asks; a++) {
-                holarchy_reset(&h), holarchy_hear(&h, '\n'), holarchy_hear(&h, names[k]), holarchy_hear(&h, pixel_first);
-                for (size_t i = 1; i < turn; i++) {
-                    size_t y = holarchy_say(&h);
-                    drawn[(k * asks + a) * turn + i] = (unsigned char)(y - pixel_first < pixel_kinds ? (y - pixel_first) * 255 / (pixel_kinds - 1) : 128),
-                    lit += y != pixel_first && y - pixel_first < pixel_kinds;
-                }
-                as_asked += holarchy_say(&h) == names[k];
-            }
+    for (size_t x = 0; drawing && x < 256 && x < rings.o_cap; x++)
+        if (rings.o_began[x]) names[n_names++] = x;
+    FILE *sf = drawing && shown_path ? fopen(shown_path, "rb") : NULL;
+    unsigned char *shown = sf ? malloc(shown_n * line_n + 1) : NULL;
+    if (sf) n_shown = fread(shown, 1, shown_n * line_n, sf) == shown_n * line_n ? shown_n : 0, fclose(sf);
+    for (size_t k = 0; k < h.n; k++) keep(&h.lv[k].m);
+    keep(&mouth);
+    Rows rows = {&h, line};
+    Sight g = {&h, names, shown, asks, turn, line_n};
+    Questions qs = {&rows, &g, n_rows, n_names * asks}; /* the rows, the names asked for and the rasters shown, at once */
+    size_t each = 4096 + 4096 + 4096, named, lit_one, as_asked = 0, lit = 0, began = 0, right = 0, a_name = 0;
+    unsigned char *answers = asked_apart(n_rows + n_names * asks + n_shown, n_rows, each, ask_any, &qs);
+    for (size_t i = 0; i < n_rows; i++)
+        fputs((const char *)answers + i * each, stdout), memcpy(&named, answers + (i + 1) * each - sizeof named, sizeof named), h.asked_names += named;
+    fflush(stdout), free(line);
+    fprintf(stderr, "asked: nothing taught, units the questions named=%zu, the panel and the rasters asked in %zu ms\n", h.asked_names,
+            part[P_PANEL] = now_ms() - asked_from);
+    part[P_SIGHT] = now_ms();
+    if (drawing) {
+        unsigned char *drawn = answers + n_rows * each;
+        for (size_t i = 0; i < n_names * asks; i++)
+            memcpy(&named, drawn + i * each + turn, sizeof named), memcpy(&lit_one, drawn + i * each + turn + sizeof named, sizeof lit_one),
+                as_asked += named, lit += lit_one, drawn[i * each] = 0;
         FILE *o = asked_out ? fopen(asked_out, "wb") : NULL;
         if (o) {
             fprintf(o, "P5\n%zu %zu\n255\n", asks * side, n_names * side);
             for (size_t y = 0; y < n_names * side; y++)
-                for (size_t x = 0; x < asks * side; x++) fputc(drawn[(y / side * asks + x / side) * turn + y % side * side + x % side], o);
+                for (size_t x = 0; x < asks * side; x++) fputc(drawn[(y / side * asks + x / side) * each + y % side * side + x % side], o);
             fclose(o);
         }
         fprintf(stderr, "names=%zu asked=%zu of each: named as asked=%zu/%zu lit_permille=%zu\n", n_names, asks, as_asked, n_names * asks,
                 n_names ? lit * 1000 / (n_names * asks * turn) : 0);
-        free(drawn);
-        FILE *sf = shown_path ? fopen(shown_path, "rb") : NULL;
-        size_t line_n = turn + 3, right = 0, a_name = 0;
-        unsigned char *shown = sf ? malloc(shown_n * line_n + 1) : NULL;
-        if (sf && fread(shown, 1, shown_n * line_n, sf) == shown_n * line_n)
-            for (size_t way = 0; way < 1 + 1; way++) { /* asked, then taught as she was before questions taught nothing */
-                holarchy_ask(&h, !way), right = a_name = 0;
-                for (size_t q = 0; q < shown_n; q++) { /* a raster she never heard, with no name before it */
+        for (size_t way = 0; way < 1 + 1 && n_shown; way++) { /* asked, each apart (above); then taught, in turn, as she was before
+                                                              * questions taught nothing */
+            holarchy_ask(&h, !way), right = a_name = 0;
+            for (size_t q = 0, said; q < n_shown; q++) { /* a raster she never heard, with no name before it */
+                if (!way) memcpy(&said, answers + (n_rows + n_names * asks + q) * each, sizeof said);
+                else {
                     holarchy_reset(&h), holarchy_hear(&h, '\n');
                     for (size_t i = 0; i < turn; i++) holarchy_hear(&h, shown[q * line_n + 1 + i]);
-                    size_t said = holarchy_say(&h);
-                    right += said == shown[q * line_n], a_name += said - pixel_first >= pixel_kinds;
+                    said = holarchy_say(&h);
                 }
-                fprintf(stderr, "names shown %s=%zu right=%zu said a name=%zu\n", way ? "taught" : "asked", shown_n, right, a_name);
+                right += said == shown[q * line_n], a_name += said - pixel_first >= pixel_kinds;
             }
+            fprintf(stderr, "names shown %s=%zu right=%zu said a name=%zu\n", way ? "taught" : "asked", n_shown, right, a_name);
+        }
         holarchy_ask(&h, true);
-        if (sf) fclose(sf);
-        free(shown);
-        for (size_t k = 0; k < n_names; k++)
-            for (size_t a = 0; a < asks; a++) {
-                holarchy_reset(&h), holarchy_hear(&h, '\n'), holarchy_hear(&h, names[k]);
-                began += holarchy_say(&h) - pixel_first < pixel_kinds;
-            }
+        for (size_t i = 0; i < n_kept; i++) free(kept[i].places);
+        n_kept = 0; /* what the teaching left her with */
+        for (size_t k = 0; k < h.n; k++) keep(&h.lv[k].m);
+        keep(&mouth);
+        const unsigned char *after = asked_apart(n_names * asks, 0, sizeof(size_t), ask_began, &g);
+        for (size_t i = 0, said; i < n_names * asks; i++) memcpy(&said, after + i * sizeof said, sizeof said), began += said - pixel_first < pixel_kinds;
         fprintf(stderr, "names began a raster on the name alone=%zu/%zu\n", began, n_names * asks);
     }
+    free(shown);
     part[P_SIGHT] = now_ms() - part[P_SIGHT];
     { /* the pairs the counters keep in their word; the tries the steps keep and what each foretold; where the seconds went */
         size_t launches = 0, ns = 0, waited = card ? (card_waited(card, &launches, &ns) * 1000000000u + ns) / 1000000u : 0, wall = now_ms() - part[0];

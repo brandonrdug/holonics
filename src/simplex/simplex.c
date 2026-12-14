@@ -436,10 +436,16 @@ void simplex_free(Simplex *s) {
 
 static void stretches_clear(Simplex *s);
 
-void simplex_reset_wave(Simplex *s) {
+void simplex_reset_wave(Simplex *s) { /* by the lists, as a hop moves the field: only what is active holds a wave */
     stretches_clear(s);
-    bf_clear(&s->act_v), bf_clear(&s->prev_act_v);
-    if (s->v_wave) memset(s->v_wave, 0, s->wave_cap * sizeof *s->v_wave), memset(s->prev_wave, 0, s->wave_cap * sizeof *s->prev_wave);
+    for (size_t i = 0; i < s->act_len; i++) {
+        bf_unset(&s->act_v, s->act_list[i]);
+        if (s->v_wave) s->v_wave[s->act_list[i]] = 0;
+    }
+    for (size_t i = 0; i < s->prev_len; i++) {
+        bf_unset(&s->prev_act_v, s->prev_list[i]);
+        if (s->prev_wave) s->prev_wave[s->prev_list[i]] = 0;
+    }
     s->act_len = s->prev_len = 0;
 }
 

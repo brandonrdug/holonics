@@ -147,6 +147,7 @@ typedef struct {
 
 void rings_init(Rings *r, size_t kinds, Simplex *mouth, Card *card); /* card NULL: the processor stands in */
 void rings_free(Rings *r);
+void rings_surface(Rings *r, Card *card); /* the counts moved to another card (NULL: the processor standing in), as they stand */
 
 /* One symbol of the world: every period tried counts it, the rings turn, a whole turn closed is scored and joins its figure, and
  * when what she has heard doubles the period that saves most is kept. */

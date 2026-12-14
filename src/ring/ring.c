@@ -668,6 +668,24 @@ void rings_init(Rings *r, size_t kinds, Simplex *mouth, Card *card) {
     lay(r);
 }
 
+void rings_surface(Rings *r, Card *card) {
+    RingOps *o = &r->on;
+    size_t gp = by_place_room(r), gc = by_context_room(r), fp = r->laid * fig_place_room(r), fc = r->laid * fig_context_room(r);
+    unsigned char *b = malloc(gp + gc + fp + fc + 1);
+    card_get(r->card, b, o->g_place, gp), card_get(r->card, b + gp, o->g_context, gc);
+    card_get(r->card, b + gp + gc, o->f_place, fp), card_get(r->card, b + gp + gc + fp, o->f_context, fc);
+    r->stands_in = !card, r->card = card ? card : card_here(); /* where it stood is left to its owner */
+    card_load(r->card, "ring", ring_lanes);
+    size_t *span[] = {&o->turn, &o->weight, &o->chosen, &o->share, &o->below, &o->whole, &o->mantissa, &o->moves, &o->fin, &o->drive,
+                      &o->ground, &o->part, &o->parts, &o->f_place, &o->f_context};
+    for (size_t k = 0; k < sizeof span / sizeof *span; k++) *span[k] = card_span(r->card);
+    o->g_place = card_alloc(r->card, gp), o->g_context = card_alloc(r->card, gc);
+    card_hold(r->card, o->f_place, fp), card_hold(r->card, o->f_context, fc);
+    card_put(r->card, o->g_place, b, gp), card_put(r->card, o->g_context, b + gp, gc);
+    card_put(r->card, o->f_place, b + gp + gc, fp), card_put(r->card, o->f_context, b + gp + gc + fp, fc), card_wait(r->card);
+    free(b);
+}
+
 void rings_free(Rings *r) {
     const RingOps *o = &r->on;
     figures_free(r), tried_free(r), unlay(r);

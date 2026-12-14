@@ -22,6 +22,8 @@ size_t crew_size(const Crew *c);                    /* its cores; a null crew is
 void crew_run(Crew *c, size_t parts, Part *part, void *ctx); /* one phase, ended on every core when it returns */
 void crew_weighed(Crew *c, size_t parts, Weight *before, Part *part, void *ctx); /* the same, each core a run of equal work */
 void crew_close(Crew *c);
+void crew_loose(const Crew *c);                     /* the caller free to take any core the crew may use (a process forked from
+                                                     * core 0 keeps its pin) */
 
 /* Work beside: fn on a thread of its own, free to take any core the crew may use (in practice a sibling its threads leave idle),
  * while the caller goes on; fn may run phases of the crew, which the caller then leaves alone until it ends. Ended when the
