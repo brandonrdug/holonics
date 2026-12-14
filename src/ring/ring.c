@@ -413,28 +413,77 @@ static void shifted_turn(const Rings *r, const size_t *kinds, size_t s, size_t *
     }
 }
 
+static size_t name_of(const Figure *f) { /* the symbol its turns began after most often (NONE: none) */
+    size_t most = 0, name = NONE;
+    for (size_t i = 0; i < f->before.len; i++)
+        if (f->before.n[i] > most || (f->before.n[i] == most && f->before.sym[i] < name)) most = f->before.n[i], name = f->before.sym[i];
+    return name;
+}
+
 void rings_shifts(Rings *r, const size_t *kinds, size_t other, size_t *best) {
-    size_t F = r->n_figure, n = r->places, S = 1, lines = 0, W = (F + 1) << 1, B;
+    size_t F = r->n_figure, n = r->places, S = 1, still = 0, radix = 1, lines = 0, B;
     for (size_t f = 0; f < F; f++) best[f << 1] = 0, best[(f << 1) + 1] = NONE;
     if (!F || !r->n_ring) return;
-    for (size_t i = 0; i < r->n_ring; i++) S *= (r->ring[i].period >> 1 >> 1 >> 1 << 1) + 1, lines += r->ring[i].period;
-    size_t per = hold_product(hold_product(W, n, "a shift's room"), sizeof(size_t) << 1 << 1 << 1, "a shift's room"); /* its arrays on the card */
-    for (B = S; B > 1 && hold_product(B, per, "the shifts' room") > card_spare(r->card) >> 1; B >>= 1) {}
-    size_t *line = nought(lines + r->n_ring + r->kinds, sizeof *line), *w = nought(B * W, sizeof *w);
-    Met *met = nought(B * n, sizeof *met);
+    for (size_t i = 0; i < r->n_ring; i++) { /* each ring moved by as much as an eighth of its period either way; still: by none */
+        size_t e = r->ring[i].period >> 1 >> 1 >> 1;
+        still += e * radix, radix *= e + e + 1, S *= e + e + 1, lines += r->ring[i].period;
+    }
+    size_t *line = nought(lines + r->n_ring + r->kinds, sizeof *line), *w = nought((F + 1) << 1, sizeof *w), *sub = nought(F + 1, sizeof *sub);
+    size_t *wg = nought(S << 1, sizeof *wg), likeliest = still, least = NONE;
+    Met *met = nought(S * n, sizeof *met);
     dealt(r, upper_place(r), other, w);
-    for (size_t b = 1; b < B; b++) memcpy(w + b * W, w, W * sizeof *w);
-    for (size_t s = 0; s < S; s += B) {
+    for (size_t s = 0; s < S; s++) shifted_turn(r, kinds, s, line, met + s * n), wg[s << 1] = w[F << 1], wg[(s << 1) + 1] = w[(F << 1) + 1];
+    r->n_figure = 0; /* the ground alone scores every shift: the likeliest is where it says least */
+    const size_t *ground = scored(r, S, met, wg) + S * n * DRIVES;
+    for (size_t s = 0; s < S; s++) {
+        size_t code = 0;
+        for (size_t i = 0; i < n; i++) code += ((size_t)HOLD_FRACTION << HOLD_FRACTION) - hold_lg(ground[s * n + i]);
+        if (code < least) least = code, likeliest = s;
+    }
+    r->n_figure = F;
+    memcpy(met + n, met + likeliest * n, n * sizeof *met), memcpy(met, met + still * n, n * sizeof *met);
+    w = resized(w, (F + 1) << 1 << 1, sizeof *w), memcpy(w + ((F + 1) << 1), w, ((F + 1) << 1) * sizeof *w);
+    const size_t *fin = scored(r, 1 + 1, met, w) + (n << 1) * DRIVES + (n << 1); /* every figure scores the turn as it is, and at
+                                                                                 * the ground's likeliest shift */
+    for (size_t f = 0; f < F; f++) {
+        const size_t *a = fin + (f << 1), *b = fin + ((F + 1) << 1) + (f << 1);
+        best[f << 1] = above(b[0], b[1], a[0], a[1]) ? b[0] : a[0], best[(f << 1) + 1] = above(b[0], b[1], a[0], a[1]) ? b[1] : a[1];
+    }
+    size_t n_sub = 0; /* each name's best figures, as many as the binary places of the figures, and each figure with no name */
+    bool *took = nought(F + 1, sizeof *took);
+    for (size_t round = 0; round < hold_places(F); round++) {
+        size_t from = n_sub;
+        for (size_t f = 0; f < F; f++) {
+            size_t name = name_of(&r->figure[f]), k = from;
+            if (took[f]) continue;
+            while (k < n_sub && (name == NONE || name_of(&r->figure[sub[k]]) != name)) k++;
+            if (k == n_sub) sub[n_sub++] = f;
+            else if (above(best[f << 1], best[(f << 1) + 1], best[sub[k] << 1], best[(sub[k] << 1) + 1])) sub[k] = f;
+        }
+        for (size_t k = from; k < n_sub; k++) took[sub[k]] = true;
+    }
+    free(took);
+    size_t W = (n_sub + 1) << 1, per = hold_product(hold_product(W, n, "a shift's room"), sizeof(size_t) << 1 << 1 << 1, "a shift's room");
+    for (B = S; B > 1 && hold_product(B, per, "the shifts' room") > card_spare(r->card) >> 1; B >>= 1) {}
+    size_t *ws = nought(B * W, sizeof *ws);
+    met = resized(met, (B > S ? B : S) * n, sizeof *met);
+    for (size_t k = 0; k <= n_sub; k++) ws[k << 1] = w[(k < n_sub ? sub[k] : F) << 1], ws[(k << 1) + 1] = w[((k < n_sub ? sub[k] : F) << 1) + 1];
+    for (size_t b = 1; b < B; b++) memcpy(ws + b * W, ws, W * sizeof *ws);
+    r->on.figures = card_span(r->card); /* a lane each for the chosen figures, each reading its figure's counts */
+    card_hold(r->card, r->on.figures, n_sub * sizeof *sub), card_put(r->card, r->on.figures, sub, n_sub * sizeof *sub);
+    r->n_figure = n_sub;
+    for (size_t s = 0; s < S; s += B) { /* the chosen figures score every shift */
         size_t m = S - s < B ? S - s : B;
         for (size_t b = 0; b < m; b++) shifted_turn(r, kinds, s + b, line, met + b * n);
-        const size_t *drive = scored(r, m, met, w), *fin = drive + m * n * DRIVES + m * n;
+        const size_t *drive = scored(r, m, met, ws), *at = drive + m * n * DRIVES + m * n;
         for (size_t b = 0; b < m; b++)
-            for (size_t f = 0; f < F; f++) {
-                const size_t *x = fin + b * W + (f << 1);
+            for (size_t k = 0; k < n_sub; k++) {
+                const size_t *x = at + b * W + (k << 1), f = sub[k];
                 if (above(x[0], x[1], best[f << 1], best[(f << 1) + 1])) best[f << 1] = x[0], best[(f << 1) + 1] = x[1];
             }
     }
-    free(line), free(w), free(met);
+    r->n_figure = F, card_unspan(r->card, r->on.figures), r->on.figures = 0;
+    free(line), free(w), free(ws), free(wg), free(sub), free(met);
 }
 
 /* A whole turn heard waits, and the batch is scored once it is as long as the run since a figure was last founded, and no longer
