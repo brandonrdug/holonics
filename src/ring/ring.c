@@ -1366,29 +1366,6 @@ static void stretch_own(const Steps *s, Course *c, size_t z, size_t heard) {
     }
 }
 
-static void stretch_heard(Steps *s, size_t z, const size_t *seg, size_t n) {
-    size_t K = s->kinds, bound = hold_places(s->heard), turns = ++course_of(s)->turns[z];
-    if (n > bound) return; /* a stretch longer than the places is passed over */
-    for (size_t i = 0; i < n; i++) {
-        bool first = true, again = false;
-        for (size_t q = 0; q < i && first; q++) first = seg[q] != seg[i];
-        if (!first) continue;
-        Reveals *pair = &s->pair[z * K + seg[i]];
-        if (pair->dead || (pair->n_tries && !pair->live)) continue; /* a pair whose tries have all died is tried no more */
-        for (size_t q = i + 1; q < n && !again; q++) again = seg[q] == seg[i];
-        if (again) { /* a kind heard twice in a stretch is no reveal of that rest here */
-            clean_of(course_of(s), z * K + seg[i])->clean = 0;
-            continue;
-        }
-        Clean *run = clean_of(course_of(s), z * K + seg[i]);
-        run->clean = run->last + 1 == turns ? run->clean + 1 : 1, run->last = turns;
-        if (run->clean <= bound) continue; /* nor is it where fewer of the rest's stretches in a row than the places have each held
-                                             * it once: a school is such a run, a text is not */
-        reveal_new(s, z, seg, n, i);
-    }
-    ordered(s, z, seg, n);
-}
-
 /* Whether a try foretells the label of a stretch heard (its passage, the reveal at its first place): its equations bring the
  * history before the reveal to it. */
 static bool foretells(Steps *s, size_t which, const Passage *p) {
@@ -1634,8 +1611,8 @@ static void heard_rest(Steps *s, size_t sym) {
         for (size_t k = c->n_undo; k-- > 0;) *clean_of(c, c->undo[k].pair) = c->undo[k];
         c->turns[sym]--, c->own = false;
     }
+    if (!c->own && c->n_seg != NONE) stretch_own(s, c, sym, s->heard); /* one place at a time: its own part made now */
     if (c->own) stretch_learn(s, sym);
-    else if (c->n_seg != NONE) stretch_heard(s, sym, c->seg, c->n_seg);
     c->own = false;
     size_t left = 0;
     for (size_t k = 0; k < s->n_kept; k++)

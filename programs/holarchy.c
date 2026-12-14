@@ -16,7 +16,6 @@ static bool unschooled; /* `unschooled`: the panel without the counters and the 
 static bool sight;  /* `sight`: the rings and their forbidding saying are knowers of the letters too (rings_knower, rings_gate) */
 static size_t pixel_kinds = 2, pixel_first; /* `kinds=K`, `first=P`: a pixel is one of K kinds, the octets P to P + K - 1 (two from
                                              * nought: lit or not; sixteen greys from 16, octets the world's text never holds) */
-static bool kinded; /* `kinded`: level 1's units in kinds, lent to its wave (one place, on the cores) */
 static size_t asks, shown_n;                  /* `asks=N`: each name heard before a raster asked for N times after the panel */
 static const char *asked_out, *shown_path;    /* `asked=OUT.pgm`; `shown=FILE:M`: M lines of FILE kept back, shown for a name */
 static size_t tail;       /* `tail=N`: of a world heard as many places, the last N octets (from a line's start) are heard at one
@@ -38,7 +37,7 @@ static char shown(size_t sym) { return sym == '\n' ? '/' : (sym >= 32 && sym < 1
 
 /* A row traced: at each letter she says, the five her wave gives most, each with the part of the wave (to 1,000) each part of
  * her gives it: the contexts (with the medium's stretches), each lent junction by what lends it, each knower; and as a unit
- * begins, the five units level 1's wave gives most, with what the kinds lend of each. On standard error. */
+ * begins, the five units level 1's wave gives most. On standard error. */
 typedef struct { Holarchy *h; const char *want; size_t at, cuts; } Trace;
 
 static const char *part_name(const Holarchy *h, size_t j, char *buf) {
@@ -76,8 +75,7 @@ static void traced_flow(void *self, Simplex *m) {
         simplex_flow(u), top_five(u->flow, u->n_ports, top);
         fprintf(stderr, "    unit next:");
         for (size_t r = 0; r < 5 && top[r] != NONE; r++)
-            spelled(h, u->port_sym[top[r]], 16),
-                fprintf(stderr, " %zu (kinds %zu)", u->flow[top[r]] * 1000 / W, simplex_lent_gives(u, SIMPLEX_TOLD - 1, top[r]) * 1000 / W);
+            spelled(h, u->port_sym[top[r]], 16), fprintf(stderr, " %zu", u->flow[top[r]] * 1000 / W);
         fprintf(stderr, "\n");
     }
     top_five(m->flow, m->n_ports, top);
@@ -296,7 +294,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     fclose(f);
     part[P_START] = now_ms();
     Holarchy h;
-    holarchy_init(&h, levels), holarchy_surfaces(&h, crew, card), h.kinded = kinded && levels > 1;
+    holarchy_init(&h, levels), holarchy_surfaces(&h, crew, card);
     Counters cs;
     Steps st;
     counters_init(&cs, 256), steps_init(&st, 256);
@@ -614,57 +612,6 @@ static void run_near(void) {
     free(text);
 }
 
-static void run_kinded(void) {
-    size_t len, spent[2] = {0, 0};
-    char *text = two_voices(&len);
-    Holarchy h;
-    for (size_t on = 0; on < 2; on++) {
-        if (on) holarchy_free(&h);
-        holarchy_init(&h, 2), holarchy_surfaces(&h, crew, card), h.kinded = on;
-        size_t code = 0, known = 0;
-        for (size_t i = 0; i < len; i++) {
-            size_t steps = h.lv[1].m.steps;
-            holarchy_hear(&h, (unsigned char)text[i]);
-            if (h.lv[1].m.steps > steps && steps && h.lv[1].m.heard_flow) code += SPAN_PLACES / 2 + 1 - hold_places(h.lv[1].m.heard_flow), known++;
-        }
-        spent[on] = code * 1000 / known;
-    }
-    const Kinds *k = &h.kinds;
-    printf("kinded heard=%zu units=%zu kinds=%zu:", len, k->n_units, k->n);
-    for (size_t c = 0, any = 0; c < k->n; c++) {
-        size_t in = 0, part[256];
-        for (size_t u = 0; u < k->n_units; u++) {
-            if (kinds_of(k, u) != c) continue;
-            size_t m = holarchy_spell(&h, 0, u, part, 256);
-            printf("%s", in++ ? "," : any ? " | " : " ");
-            for (size_t i = 0; i < m; i++) putchar((int)part[i]);
-        }
-        any += in != 0;
-    }
-    printf("\nkinded places a unit in 1000: without=%zu with=%zu tube=", spent[0], spent[1]);
-    for (size_t c = 0, any = 0; c <= SPAN_PLACES && h.lv[1].m.n_lent_tubes >= SIMPLEX_TOLD; c++) {
-        const Tube *tb = &h.lv[1].m.lent_tubes[SIMPLEX_TOLD - 1][c];
-        if (tb->carried + tb->missed) printf("%s%zu:%zu-%zu", any++ ? "," : "", c, tb->carried >> 16, tb->missed >> 16);
-    }
-    printf("\n");
-    const char *prompt[2] = {"i fed my cat. ", "she fed her cat. "};
-    for (size_t q = 0; q < 2; q++) {
-        char out[201];
-        size_t w = 0;
-        holarchy_reset(&h);
-        for (const char *c = prompt[q]; *c; c++) holarchy_hear(&h, (unsigned char)*c);
-        for (; w < 200; w++) {
-            size_t sym = holarchy_say(&h);
-            if (sym == NONE) break;
-            out[w] = (char)sym;
-        }
-        out[w] = 0;
-        printf("kinded prompt='%s' said='%s'\n", prompt[q], out);
-    }
-    holarchy_free(&h);
-    free(text);
-}
-
 /* The two voices heard at two levels; then what she says from the bottom's wave after each voice's sentence, with the class
  * held telling the letters (holarchy_voice) and without: the letters, and how many of the voice's own sentences and of the
  * other's she says. */
@@ -717,7 +664,6 @@ int main(int argc, char **argv) {
         else if (!strncmp(argv[i], "kinds=", 6)) pixel_kinds = strtoull(argv[i] + 6, NULL, 10);
         else if (!strncmp(argv[i], "first=", 6)) pixel_first = strtoull(argv[i] + 6, NULL, 10);
         else if (!strcmp(argv[i], "unschooled")) unschooled = true;
-        else if (!strcmp(argv[i], "kinded")) kinded = true;
         else if (!strncmp(argv[i], "asks=", 5)) asks = strtoull(argv[i] + 5, NULL, 10);
         else if (!strncmp(argv[i], "asked=", 6)) asked_out = argv[i] + 6;
         else if (!strncmp(argv[i], "shown=", 6) && strrchr(argv[i], ':')) shown_path = argv[i] + 6, shown_n = strtoull(strrchr(argv[i], ':') + 1, NULL, 10), *strrchr(argv[i], ':') = 0;
@@ -742,7 +688,6 @@ int main(int argc, char **argv) {
     run_world();
     run_voices();
     run_places();
-    run_kinded();
     run_voiced();
     run_near();
     crew_close(crew), card_close(card);

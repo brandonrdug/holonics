@@ -264,20 +264,9 @@ This section is the one place the state is kept; it is rewritten in place.
   reflections 282 (MFCC 97 of 100), by her kinds' forms over each frame 259, by the kinds alone 222, as bare symbols 188,
   her table by place 209. The word is lost in the classing; bores priced over the stretches each holds named 272 of these
   but 615 of 1,500 from speakers never heard (672): struck. Twin: a mixed-excitation linear-predictive vocoder with a speaker state and a context model over its codes.
-- **Kinds** ([`src/kind`](src/kind/kind.h)). She had no nearness between contexts: after "the alpha sat", "the beta sat"
-  (20 times each) and "the alpha jumps" (5) she gives "jumps" none in 1,000 after "the beta ". A
-  kind is a class of units that stand where one another stand. Neither the kinds nor their number is told: units are dealt
-  into kinds by exchange, and the number of kinds doubles while what the kinds' order and their members' names take to say
-  falls. Each kind keeps a ring of its last members; a medium of its own hears the kinds; and what that path and the rings
-  expect is lent to level 1's wave as a second path. Beside the words it pays and in their place it costs: on 8 MB of
-  prose as words, one small model run each way, the words take 7.78 bits each, kinds and places in their stead 8.16, the
-  words with kinds and places beside them 7.27. Over her own units at 8 MB she keeps 256 kinds (128 at 2 MB), some plain
-  to the eye (`government term system file package error solution problem`; `change install detect need start limit
-  execute check fix`; `tion ion ture ence sion`; `government. energy. device. example. file.`), and level 1 spends 1.2%
-  fewer bits on the units it knew, tenth after tenth; the second path's tube holds a fifth of its wave. None of it reaches
-  the letters: with level 1 lending ahead they spent 1,944 millibits at 2 MB with kinds and 1,942 without, for a
-  ring member's share is too small to be passed down. So nothing she writes has changed, no name comes back, and the
-  alpha and beta are not asked again. It hears at a quarter of the speed, at her place, on the cores.
+- **Kinds** (`src/kind`, last in `d44798f71`): units dealt into classes by exchange, lent to level 1 as a second path. Level 1
+  spent 1.2% fewer bits on the units it knew; the letters 1,944 millibits at 2 MB with kinds and 1,942 without. Nothing read
+  them, and they left on December 13.
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem; of 177 of its strongest theorems
   on the machine's mechanisms, 25 carry an argument of their own.
 - **The tree was cut on December 6**; what left is listed in [research/README](research/README.md).
