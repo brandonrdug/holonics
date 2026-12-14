@@ -10,9 +10,8 @@
 #include <time.h>
 
 static size_t now_ms(void) {
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    return (size_t)ts.tv_sec * 1000u + (size_t)(ts.tv_nsec / 1000000L);
+    struct timespec ts = {0};
+    return clock_gettime(CLOCK_MONOTONIC, &ts), (size_t)ts.tv_sec * 1000u + (size_t)(ts.tv_nsec / 1000000L);
 }
 
 /* 1. Contextual XOR ("th","sa"->e; "sh","ta"->o) via anisotropic 2-simplex birth. */
