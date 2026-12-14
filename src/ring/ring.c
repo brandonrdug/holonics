@@ -941,6 +941,7 @@ static void vector_add(Vector *v, size_t col, span val) { /* anywhere: the colum
 
 static Vector vector_copy(const Vector *v) {
     Vector out = {0};
+    out.term = room_for(NULL, &out.cap, v->n, sizeof *out.term);
     for (size_t i = 0; i < v->n; i++) vector_push(&out, v->term[i].col, v->term[i].val);
     return out;
 }
@@ -960,6 +961,7 @@ static bool vector_same(const Vector *a, const Vector *b) {
 
 static void vector_take(Vector *v, span c, const Vector *row) { /* v less c times the row */
     Vector out = {0};
+    out.term = room_for(NULL, &out.cap, v->n + row->n, sizeof *out.term); /* its room at once */
     size_t i = 0, j = 0;
     while (i < v->n || j < row->n) {
         if (j == row->n || (i < v->n && v->term[i].col < row->term[j].col)) vector_push(&out, v->term[i].col, v->term[i].val), i++;
@@ -1014,7 +1016,8 @@ static void try_dies(Steps *s, Try *t) {
     for (size_t r = 0; r < t->n_rows; r++) vector_free(&t->row[r]);
     for (size_t w = 0; w < t->n_wrongs; w++) free(t->wrongs[w].sym);
     for (size_t w = 0; w < t->n_seen; w++) free(t->seen[w].sym);
-    free(t->label), free(t->label_n), free(t->row), free(t->answer.sym), free(t->digit), free(t->worth), free(t->wrongs), free(t->seen);
+    for (size_t i = 0; i < t->n_left; i++) vector_free(&t->left[i]);
+    free(t->left), free(t->label), free(t->label_n), free(t->row), free(t->answer.sym), free(t->digit), free(t->worth), free(t->wrongs), free(t->seen);
     size_t rest = t->rest, reveal = t->reveal, mark = t->mark, read = t->read;
     *t = (Try){.rest = rest, .reveal = reveal, .mark = mark, .read = read, .dead = true};
     s->n_dead++, s->pair[rest * s->kinds + reveal].live--;
@@ -1692,6 +1695,60 @@ static void written_in(const Steps *s, const Try *t, size_t number, Said *out); 
 
 /* First by the equations alone, for a label as long as one heard: the history less a label of its first kind and noughts, in the
  * frame, is a number of ones (the step from the nought to the one) below the first kind's place. */
+/* Whether a + b is nothing: the same columns, each pair of values summing to nought on the ring. */
+static bool cancels(const Vector *a, const Vector *b) {
+    if (a->n != b->n) return false;
+    for (size_t i = 0; i < a->n; i++)
+        if (a->term[i].col != b->term[i].col || ring_closed(a->term[i].val + b->term[i].val)) return false;
+    return true;
+}
+
+static Vector vector_sum(const Vector *a, const Vector *b) { /* a + b */
+    Vector out = {0};
+    out.term = room_for(NULL, &out.cap, a->n + b->n, sizeof *out.term);
+    size_t i = 0, j = 0;
+    while (i < a->n || j < b->n) {
+        if (j == b->n || (i < a->n && a->term[i].col < b->term[j].col)) vector_push(&out, a->term[i].col, a->term[i].val), i++;
+        else if (i == a->n || b->term[j].col < a->term[i].col) vector_push(&out, b->term[j].col, b->term[j].val), j++;
+        else vector_push(&out, a->term[i].col, ring_closed(a->term[i].val + b->term[j].val)), i++, j++;
+    }
+    return out;
+}
+
+/* What the try's equations leave of each heard label's steps and, for a placed reading with numerals, of the step from its
+ * nought to its one and of each number of n places after its frame, a digit first and noughts after. Taking the equations from a
+ * sum takes them from each part (each is a line on the ring), so a history is tried against a label by a sum and a look. Made
+ * before many places tell at once (make), and read while the try stands (false where they are not made). */
+static bool lefts(const Steps *s, Try *t, bool make) {
+    if (t->left_version == t->version + 1 && t->left_labels == t->n_labels) return true;
+    if (!make) return false;
+    size_t K = s->kinds, longest = 0, n_frame = 0, extra = 0;
+    for (size_t i = 0; i < t->n_left; i++) vector_free(&t->left[i]);
+    for (size_t j = 0; j < t->n_labels; j++) longest = t->label_n[j] > longest ? t->label_n[j] : longest;
+    bool placed = t->read == READ_PLACED && digits(s, t);
+    size_t *kinds = nought(longest + 1, sizeof *kinds);
+    if (placed) n_frame = frame(s, t, t, kinds), extra = 1 + (longest > n_frame ? (longest - n_frame) * K : 0);
+    t->n_left = t->n_labels + extra, t->left = resized(t->left, t->n_left + 1, sizeof *t->left);
+    for (size_t j = 0; j < t->n_left; j++) t->left[j] = (Vector){0};
+    for (size_t j = 0; j < t->n_labels; j++) label_less(s, t, t->label[j], t->label_n[j], j, &t->left[j]), reduced(t, &t->left[j]);
+    if (placed) {
+        Vector *one = &t->left[t->n_labels];
+        vector_add(one, steps_column(s, 0, LABEL_PLAIN, t->one), 1), vector_add(one, steps_column(s, 0, LABEL_PLAIN, t->nought), FIELD - 1);
+        reduced(t, one);
+    }
+    for (size_t n = 1; placed && n_frame + n <= longest; n++)
+        for (size_t first = 0; first < K; first++) {
+            if (t->digit[first] == NONE || (n > 1 && first == t->nought)) continue;
+            kinds[n_frame] = first;
+            for (size_t i = 1; i < n; i++) kinds[n_frame + i] = t->nought;
+            Vector *v = &t->left[t->n_labels + 1 + (n - 1) * K + first];
+            label_less(s, t, kinds, n_frame + n, 0, v), reduced(t, v);
+        }
+    free(kinds);
+    t->left_version = t->version + 1, t->left_labels = t->n_labels;
+    return true;
+}
+
 static bool read_exactly(const Steps *s, Try *t, const Vector *history, Said *out) {
     size_t shortest = NONE, longest = 0, n_frame;
     for (size_t j = 0; j < t->n_labels; j++) {
@@ -1700,10 +1757,14 @@ static bool read_exactly(const Steps *s, Try *t, const Vector *history, Said *ou
     }
     size_t *kinds = nought(longest + 1, sizeof *kinds);
     n_frame = frame(s, t, t, kinds);
+    bool made = lefts(s, t, false);
     Vector left = vector_copy(history), one = {0};
     reduced(t, &left);
-    vector_add(&one, steps_column(s, 0, LABEL_PLAIN, t->one), 1), vector_add(&one, steps_column(s, 0, LABEL_PLAIN, t->nought), FIELD - 1);
-    reduced(t, &one);
+    if (made) reduced(t, &left), one = vector_copy(&t->left[t->n_labels]); /* taken twice, as each number below takes it again */
+    else {
+        vector_add(&one, steps_column(s, 0, LABEL_PLAIN, t->one), 1), vector_add(&one, steps_column(s, 0, LABEL_PLAIN, t->nought), FIELD - 1);
+        reduced(t, &one);
+    }
     bool found = false; /* the label's first kind its own, the rest noughts: what is left of the history a number of ones below */
     span inverse = one.n ? ring_inverse(one.term[0].val) : 0;
     for (size_t n = 1, below = 1; one.n && !found && n_frame + n <= longest; n++, below = hold_product(below, t->base, "a place's worth"))
@@ -1711,8 +1772,8 @@ static bool read_exactly(const Steps *s, Try *t, const Vector *history, Said *ou
             if (t->digit[first] == NONE || (n > 1 && first == t->nought)) continue;
             kinds[n_frame] = first;
             for (size_t i = 1; i < n; i++) kinds[n_frame + i] = t->nought;
-            Vector rest = vector_copy(&left);
-            label_less(s, t, kinds, n_frame + n, 0, &rest), reduced(t, &rest);
+            Vector rest = made ? vector_sum(&left, &t->left[t->n_labels + 1 + (n - 1) * s->kinds + first]) : vector_copy(&left);
+            if (!made) label_less(s, t, kinds, n_frame + n, 0, &rest), reduced(t, &rest);
             span number = ring_times(vector_at(&rest, one.term[0].col), inverse);
             vector_take(&rest, number, &one);
             if (!rest.n && number < below) written_in(s, t, hold_sum(hold_product(t->digit[first], below, "a worth"), (size_t)number, "a worth"), out), found = true;
@@ -1813,8 +1874,11 @@ static bool named(const Steps *s, Try *t, const Vector *history, Said *out) {
         vector_free(&left);
         return false;
     }
+    Vector twice = {0};
+    bool made = lefts(s, t, false);
+    if (made) twice = vector_copy(&left), reduced(t, &twice); /* what is left, taken again, as each label's steps take it */
     for (size_t j = 0; j < t->n_labels && !found; j++) {
-        if (!brings_back(s, t, &left, t->label[j], t->label_n[j], j)) continue;
+        if (made ? !cancels(&twice, &t->left[j]) : !brings_back(s, t, &left, t->label[j], t->label_n[j], j)) continue;
         out->sym = room_for(out->sym, &out->cap, t->label_n[j] + 1, sizeof *out->sym);
         memcpy(out->sym, t->label[j], t->label_n[j] * sizeof *out->sym), out->n = t->label_n[j], found = true;
     }
@@ -1843,7 +1907,7 @@ static bool named(const Steps *s, Try *t, const Vector *history, Said *out) {
             else which[at]++;
         }
     }
-    free(seen), free(n_seen), vector_free(&left);
+    free(seen), free(n_seen), vector_free(&left), vector_free(&twice);
     return found;
 }
 
@@ -1995,7 +2059,7 @@ static bool steps_says_at(void *self, size_t place, size_t *tilt, size_t n_sym, 
 static void steps_telling(void *self, bool many) { /* before many places tell at once each kept placed reading's numerals are found */
     Steps *s = self;
     for (size_t k = 0; k < s->n_kept && many; k++)
-        if (s->tries[s->kept[k]].read == READ_PLACED && !s->tries[s->kept[k]].dead) (void)digits(s, &s->tries[s->kept[k]]);
+        if (s->tries[s->kept[k]].read >= READ_WHOLE && !s->tries[s->kept[k]].dead) (void)lefts(s, &s->tries[s->kept[k]], true);
     s->tellers = many;
 }
 

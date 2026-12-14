@@ -370,6 +370,9 @@ typedef struct {
     size_t digit_rows, nought, one, base, *digit; /* a placed reading's numerals as its equations gave them when they were
                                                     * digit_rows (one on; nought: not found): by kind, the worth of a kind its
                                                     * labels end in (NONE for another), the nought, the one and the base */
+    Vector *left;                     /* what its equations leave of each heard label's steps, then of a placed reading's one and
+                                       * of each number its frame begins (lefts), read at left_version (one on) and left_labels */
+    size_t n_left, left_version, left_labels;
     bool dead;
 } Try;
 

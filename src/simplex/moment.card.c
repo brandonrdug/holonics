@@ -378,57 +378,7 @@ KERNEL simplex_moment_fresh(MomentOps o) {
     size_t v = o.from + thread_index();
     if (v >= o.to) return;
     for (size_t k = 0; k < o.vp.words; k++) at(o.vx)[v * o.vp.words + k] = 0;
-    for (size_t k = 0; o.near_j && k < NEAR_MARK; k++) at(o.near_mark)[v * NEAR_MARK + k] = 0; /* no deal yet */
     vput(o, v, M_ASKED, NONE), vput(o, v, M_FACES_ASKED, NONE);
-}
-
-/* Lane i's passage (simplex_near): the deepest active vertex whose last deal was at its place says that port, by the rate such a
- * saying was right, into the junction laid for it, at the junction of its depth's binary places. */
-KERNEL simplex_moment_near(MomentOps o) {
-    size_t i = thread_index();
-    if (i >= o.places || !o.near_j) return;
-    size_t pl = place_of(o, i), cap = o.cap, *act = at(o.act) + pl * cap, na = at(o.alen)[pl], D = SPAN_PLACES + 1, *say = at(o.near_say) + i * NEAR_MARK;
-    size_t *chain = at(o.chain) + i * (cap + 1), *l = lent_of(o, i), *rec = NULL;
-    say[0] = 0;
-    for (size_t r = 0; r < lents(o, i) && !rec; r++)
-        if (l[r * J_WORDS + J_TUBE] == o.near_j - 1 && !l[r * J_WORDS + J_LEN]) rec = l + r * J_WORDS;
-    for (size_t k = 0; k < na; k++) { /* the deepest first, the lesser first among equals */
-        size_t v = act[na - 1 - k], j = k;
-        for (; j && deeper(o, v, chain[j - 1]); j--) chain[j] = chain[j - 1];
-        chain[j] = v;
-    }
-    for (size_t k = 0; rec && k < na; k++) {
-        size_t v = chain[k], *mk = at(o.near_mark) + v * NEAR_MARK;
-        if (!mk[0] || mk[1] != pl) continue;
-        size_t dp = places_of(V(v, M_DEPTH)), c = dp * D + places_of(o.moments + 1 - mk[0]), *sd = at(o.near_said) + (c << 1), *pw = at(o.lent_w) + rec[J_OFF];
-        size_t mass = ((sd[1] + 1) << (SPAN_PLACES >> 1 >> 1)) / (sd[0] + 1 + 1);
-        rec[J_TUBE] = o.near_j - 1 + (dp < NEAR_JUNCTIONS - 1 ? dp : NEAR_JUNCTIONS - 1), rec[J_LEN] = 1, rec[J_TOTAL] = mass, rec[J_CLAIMS] = 1;
-        pw[0] = mk[1 + 1], pw[1] = 0, pw[1 + 1] = mass, say[0] = mk[1 + 1] + 1, say[1] = c;
-        return;
-    }
-}
-
-/* Lane i's saying counted against its symbol, and every vertex on its path claimed for the moment by the last of the places
- * that dealt it (the places' changes meet in their order): the moment and the place in one word, above every moment alone,
- * the greatest kept; then the place that holds it writes the moment, the place and the port. */
-static size_t near_key(MomentOps o, size_t i) { return ((o.moments + 1) << (SPAN_PLACES >> 1)) | place_of(o, i); }
-
-KERNEL simplex_moment_marks(MomentOps o) {
-    size_t i = thread_index();
-    if (i >= o.places || !o.near_j) return;
-    size_t y = at(o.y)[i], *say = at(o.near_say) + i * NEAR_MARK, *chain = at(o.chain) + i * (o.cap + 1), len = at(o.chain_len)[i];
-    if (say[0]) ADD(&at(o.near_said)[say[1] << 1], 1), ADD(&at(o.near_said)[(say[1] << 1) + 1], (size_t)(say[0] == y + 1));
-    for (size_t k = 0; k + 1 < len; k++) __atomic_fetch_max(&at(o.near_mark)[chain[k] * NEAR_MARK], near_key(o, i), __ATOMIC_RELAXED);
-}
-
-KERNEL simplex_moment_marked(MomentOps o) {
-    size_t i = thread_index();
-    if (i >= o.places || !o.near_j) return;
-    size_t *chain = at(o.chain) + i * (o.cap + 1), len = at(o.chain_len)[i];
-    for (size_t k = 0; k + 1 < len; k++) {
-        size_t *mk = at(o.near_mark) + chain[k] * NEAR_MARK;
-        if (mk[0] == near_key(o, i)) mk[0] = o.moments + 1, mk[1] = place_of(o, i), mk[1 + 1] = at(o.y)[i];
-    }
 }
 
 static Deal *deal_at(MomentOps o, size_t b) { return (Deal *)at(o.deal) + b; }
@@ -1094,9 +1044,6 @@ KERNEL simplex_moment_move(MomentOps o) {
 }
 
 CARD_RUN(simplex_moment_fresh, MomentOps)
-CARD_RUN(simplex_moment_near, MomentOps)
-CARD_RUN(simplex_moment_marks, MomentOps)
-CARD_RUN(simplex_moment_marked, MomentOps)
 CARD_RUN(simplex_moment_path, MomentOps)
 CARD_RUN(simplex_moment_chunks, MomentOps)
 CARD_RUN(simplex_moment_sums, MomentOps)
@@ -1128,8 +1075,6 @@ CARD_RUN(simplex_moment_stretch, MomentOps)
 #ifndef __NVPTX__
 const CardLane moment_lanes[] = {
     {"simplex_moment_fresh", simplex_moment_fresh_lane}, {"simplex_moment_path", simplex_moment_path_lane},
-    {"simplex_moment_near", simplex_moment_near_lane}, {"simplex_moment_marks", simplex_moment_marks_lane},
-    {"simplex_moment_marked", simplex_moment_marked_lane},
     {"simplex_moment_told", simplex_moment_told_lane},
     {"simplex_moment_chunks", simplex_moment_chunks_lane}, {"simplex_moment_sums", simplex_moment_sums_lane},
     {"simplex_moment_runs", simplex_moment_runs_lane},   {"simplex_moment_deal", simplex_moment_deal_lane},

@@ -130,8 +130,8 @@ This section is the one place the state is kept; it is rewritten in place.
   With the steps a place each, told on the card, and a school of products and eight quotient lines laid in, that world
   takes 697 seconds: 8 of 8 one-digit products (7 never said) and 8 of 8 quotients (none heard), the sums and differences
   200 of 200, 156 rows closed and none broken, 451 of 500 named. The rings score each whole turn on the card (`unsaid`).
-  The steps' places say and hear on every core, rare learning in place order, the lines kept: the 12.1 MB places
-  72.7 to 35.9 seconds, the card a fifth busy.
+  With the steps on every core, the counters and knowers beside the card and a try's lefts read once, the 12.1 MB
+  places take 23.4 seconds (72.7), the whole rung's 229 (527), every row kept; the card a third busy.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
@@ -228,16 +228,10 @@ This section is the one place the state is kept; it is rewritten in place.
   December 13: 373 kept over 32 MB saved 26 millibits a unit and bound no row with the passage at the letters (school world,
   4 MB: 0 of 8 with and without). The giving rows need the name heard and the name to say to be one unit, and her units
   glue a name to its stop ("Emma_" and "Emma.//"): at 186 "thanked" the ring place 1 of the name's kind held it 5 times.
-- **What a passage holds at the letters** ([`simplex_near`](src/simplex/simplex.h)), lent beside the lendings at every
-  level-0 moment. Each vertex keeps its last deal (the moment, the place, the port); the deepest active vertex dealt at this
-  place says that port as a share, by how often such a saying was right for its depth and age (in moments, one however many
-  places hear), a junction for each depth's binary places. Nothing is searched. 32 MB at 4,096 places on the card, then
-  400,000 letters at one place, bits a letter (lendings; both; the passage alone): 1.766 and 1.952; 1.771 and 1.869; 1.805
-  and 1.867, with `again` 0, 3 and 3 of 4; in four samples her words said one to three times come back within a hundred
-  words 17 to 54 times in 1,000 (the lendings 6 to 32), her windows as distinct. 8 MB at one place: 1.964, 1.931, 1.941.
-  Struck beside it: the passage by class (1.773 against 1.816 at 32 MB at one place, but "thas" and "ing" glued and
-  repeated, and one place only), and the cut read from the lent ports too (rare words cut alike 204 to 291 in 1,000, `again`
-  3 to 1 of 4).
+- **The passage at the letters** (`simplex_near`, last in `53841c419`), the deepest context dealt at a place saying the
+  letter that came then, was struck on December 13: on the whole rung she closed 146 open rows of code with it and 156
+  without, as the world does, for it echoed the prompt (`def gcd(number1` went on `, number1 + 1`; the world `, number2`).
+  With it `again` was 4 of 4, without it 0; the small world's hold finds its classes again without it.
 - **Level 1 lending down what it expects** (the units its contexts give, lent to the letters) left on December 13: 0.2%
   fewer bits a letter at 32 MB, at one place only, and with the kinds it took the `again` rows from 3 of 4 to none.
 - **Her sound** is judged by ear, and has failed it four times on December 11: loudness shaped like speech over a steady
@@ -264,9 +258,8 @@ This section is the one place the state is kept; it is rewritten in place.
   reflections 282 (MFCC 97 of 100), by her kinds' forms over each frame 259, by the kinds alone 222, as bare symbols 188,
   her table by place 209. The word is lost in the classing; bores priced over the stretches each holds named 272 of these
   but 615 of 1,500 from speakers never heard (672): struck. Twin: a mixed-excitation linear-predictive vocoder with a speaker state and a context model over its codes.
-- **Kinds** (`src/kind`, last in `d44798f71`): units dealt into classes by exchange, lent to level 1 as a second path. Level 1
-  spent 1.2% fewer bits on the units it knew; the letters 1,944 millibits at 2 MB with kinds and 1,942 without. Nothing read
-  them; they left on December 13.
+- **Kinds** (`src/kind`, last in `d44798f71`): level 1 spent 1.2% fewer bits with them, the letters none; they left on
+  December 13.
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem; of 177 of its strongest theorems
   on the machine's mechanisms, 25 carry an argument of their own.
 - **The tree was cut on December 6**; what left is listed in [research/README](research/README.md).

@@ -5,10 +5,9 @@ Levels of the medium (reference/simplex.py), each hearing the units of the level
 certainty halves: the most the wave gives one port before a symbol is below half of what it gave before the last. Writing: the top
 level deals a unit, and each level below spells it, following its parts without learning.
 
-The passage at the letters: beside what level 1 lends, the deepest active context whose last deal was at this place says the
-letter that came then, a share by its rate (Medium.near), at every level-0 moment.
-
-(The kinds of level 1's units, lent to its wave as a second path, left on December 13: nothing they gave reached the letters.)
+(The kinds of level 1's units, lent to its wave as a second path, left on December 13: nothing they gave reached the letters.
+The passage at the letters, the deepest context last dealt at a place saying the letter that came then, left the same day: on
+the whole rung it closed 146 open rows of code where she closes 156 without it, as the world does, by echoing the prompt.)
 
 Knowers: a part of her beside the contexts (reference/rings.py: the counters, the steps) hears what her place hears and tells
 the bottom's wave what its state expects (Medium.tell). Saying: one bottom symbol a moment from the bottom's wave, lent and told
@@ -19,7 +18,6 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from simplex import Medium, PLACES, TOLD, WAVE  # noqa: E402
-NEAR_J = TOLD // 4 + TOLD // 8                        # the passage's first junction: past the lendings, below what knowers lend
 from hold import Hold, FRACTION, lg  # noqa: E402
 
 
@@ -304,11 +302,6 @@ class Holarchy:
             if k == 0 and len(self.lv) > 1:
                 self.lend_down()
         hers = k == 0 and len(heard) == 1 and heard[0][0] == here   # her own place alone: the knowers tell its wave and hear its symbol
-        if k == 0 and len(self.lv) > 1:              # what the passage holds at each place, lent as the lendings are
-            for p, _ in heard:
-                L.m.enter(p)
-                L.m.near(NEAR_J)
-            L.m.enter(here)
         if hers:
             self.tell()
         elif k == 0 and any(hasattr(kn, "enter") for kn in self.knowers):   # many places: each place's knowers with a place
@@ -426,8 +419,6 @@ class Holarchy:
             recent = t.seq[self.prompt_at:] if self.prompt_at < len(t.seq) else t.seq[max(len(t.seq) - t.span, 0):]
             self.say_began, self.said_units = True, 0
             self.hold_class(t.begin(recent))
-        if len(self.lv) > 1:
-            m.near(NEAR_J)
         self.saying = True
         self.tell(True)
         self.saying = False
@@ -644,29 +635,6 @@ def voiced():
             print(f"voiced {'held' if on else 'plain'} prompt='{prompt}' own={said.count(own)} other={said.count(other)} class={h.said_class} said='{said[:200]}'")
 
 
-def near():
-    """The two voices heard at two levels, the lendings and what the passage holds at the letters lent to them: the places a
-    letter over the second half, the passage's sayings by its depth's places (right of said), and what she says after the first
-    voice's sentence."""
-    text = two_voices()
-    h = Holarchy(2)
-    code = heard = 0
-    for i, ch in enumerate(text):
-        steps = h.lv[0].m.steps
-        h.hear(ord(ch))
-        if i >= len(text) // 2 and steps and h.lv[0].m.heard_flow:
-            code, heard = code + WAVE.bit_length() - h.lv[0].m.heard_flow.bit_length(), heard + 1
-    said = {}
-    for (d, _), (n, right) in h.lv[0].m.near_said.items():
-        said[d] = (said.get(d, (0, 0))[0] + n, said.get(d, (0, 0))[1] + right)
-    h.reset()
-    for ch in "i fed my cat. ":
-        h.hear(ord(ch))
-    wrote = [h.say() for _ in range(120)]
-    print(f"near heard={len(text)} places a letter in 1000, second half={code * 1000 // heard} said by depth's places:"
-          + "".join(f" {d}:{said[d][1]}/{said[d][0]}" for d in sorted(said)) + f" said='{''.join(chr(c) for c in wrote if c is not None)}'")
-
-
 def places():
     """The three laps of the world as three places heard at once, a moment a letter, each level hearing the units its places cut in
     the next; then the second place written from."""
@@ -687,7 +655,7 @@ def places():
         wrote += w
     print(f"places heard={sum(map(len, texts))} L0_units={len(h.lv[0].unit_node)} L1_symbols={len(h.lv[1].m.port_sym)} "
           f"L1_units={len(h.lv[1].unit_node)} wrote='{''.join(chr(c) for c in wrote[:120])}'")
-    h = Holarchy(2)                         # written from the bottom's wave: what the passage holds, each place's
+    h = Holarchy(2)                         # written from the bottom's wave
     for t in range(max(len(x) for x in texts)):
         h.moment([(k, ord(x[t])) for k, x in enumerate(texts) if t < len(x)])
     h.enter(1)
@@ -695,11 +663,7 @@ def places():
     for ch in "the dog ":
         h.hear(ord(ch))
     wrote = [h.say() for _ in range(120)]
-    m, said = h.lv[0].m, {}
-    for (d, _), (n, right) in m.near_said.items():
-        said[d] = (said.get(d, (0, 0))[0] + n, said.get(d, (0, 0))[1] + right)
-    print(f"places near heard={m.heard} hits={m.hits} said by depth's places:"
-          + "".join(f" {d}:{said[d][1]}/{said[d][0]}" for d in sorted(said)) + f" wrote='{''.join(chr(c) for c in wrote)}'")
+    print(f"places said heard={h.lv[0].m.heard} hits={h.lv[0].m.hits} wrote='{''.join(chr(c) for c in wrote)}'")
     text = two_voices()                     # the two voices' text in three places: the hold's stretches are each place's own
     third = len(text) // 3
     texts = [text[:third], text[third:2 * third], text[2 * third:]]
@@ -727,4 +691,3 @@ if __name__ == "__main__":
     voices()
     places()
     voiced()
-    near()

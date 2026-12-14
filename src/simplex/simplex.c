@@ -407,7 +407,7 @@ static void laid_free(Simplex *s);
 
 void simplex_free(Simplex *s) {
     laid_free(s), card_release_bufs(s), writes_free(s);
-    free(s->port_sym), free(s->port_v), free(s->port_of), free(s->band_key), free(s->band_w), free(s->by_mass), free(s->by_mark), free(s->near), free(s->near_said), free(s->near_say);
+    free(s->port_sym), free(s->port_v), free(s->port_of), free(s->band_key), free(s->band_w), free(s->by_mass), free(s->by_mark);
     records_free(&s->vx), blocks_free(&s->ex), blocks_free(&s->fx);
     free(s->merged), free(s->u0_head), free(s->v_wave), free(s->prev_wave);
     free(s->ground_sums);
@@ -436,11 +436,7 @@ void simplex_free(Simplex *s) {
 
 static void stretches_clear(Simplex *s);
 
-static size_t *near_say_of(Simplex *s, size_t place);
-
 void simplex_reset_wave(Simplex *s) {
-    s->near_floor = s->moments; /* her passage begins */
-    if (s->near_j) memset(near_say_of(s, s->here), 0, (NEAR_JUNCTIONS << 1) * sizeof *s->near_say);
     stretches_clear(s);
     bf_clear(&s->act_v), bf_clear(&s->prev_act_v);
     if (s->v_wave) memset(s->v_wave, 0, s->wave_cap * sizeof *s->v_wave), memset(s->prev_wave, 0, s->wave_cap * sizeof *s->prev_wave);
@@ -1371,41 +1367,7 @@ static size_t meet(Simplex *s, size_t at) {
     return at + 1 + 1;
 }
 
-static size_t *near_say_of(Simplex *s, size_t place) { /* what the passage says at a place this moment */
-    s->near_say = nought_for(s->near_say, &s->near_say_cap, product(place + 1, NEAR_JUNCTIONS << 1, "the passage's sayings"), sizeof *s->near_say);
-    return s->near_say + place * (NEAR_JUNCTIONS << 1);
-}
-
-/* The passage's sayings at this place this moment counted against the world's symbol y, and each active vertex's last deal marked. */
-static void near_marked(Simplex *s, size_t y) {
-    if (!s->near_j) return;
-    size_t *say = near_say_of(s, s->here);
-    for (size_t k = 0; k < NEAR_JUNCTIONS; k++)
-        if (say[k << 1]) s->near_said[say[(k << 1) + 1] << 1] += 1, s->near_said[(say[(k << 1) + 1] << 1) + 1] += say[k << 1] == y + 1, say[k << 1] = 0;
-    make_chain(s), s->near = nought_for(s->near, &s->near_cap, product(s->n_v, NEAR_MARK, "the passage's marks"), sizeof *s->near);
-    for (size_t i = 0; i < s->chain_len; i++)
-        if (s->chain[i] != s->ground) s->near[s->chain[i] * NEAR_MARK] = s->moments + 1, s->near[s->chain[i] * NEAR_MARK + 1] = s->here, s->near[s->chain[i] * NEAR_MARK + 1 + 1] = y;
-}
-
-void simplex_near(Simplex *s, size_t j) {
-    size_t D = SPAN_PLACES + 1;
-    s->near_said = nought_for(s->near_said, &s->near_said_cap, D * D << 1, sizeof *s->near_said), s->near_j = j + 1;
-    if (s->laid.card) return; /* the card forms every lane's saying as the moment begins */
-    size_t *say = near_say_of(s, s->here);
-    memset(say, 0, (NEAR_JUNCTIONS << 1) * sizeof *say);
-    make_chain(s);
-    for (size_t i = 0; i < s->chain_len; i++) { /* the deepest dealt here first */
-        size_t v = s->chain[i], *mk = v != s->ground && v * NEAR_MARK < s->near_cap ? s->near + v * NEAR_MARK : NULL;
-        if (!mk || mk[0] <= s->near_floor || mk[1] != s->here) continue;
-        size_t dp = places_of(vf(s, v, V_DEPTH)), k = dp < NEAR_JUNCTIONS - 1 ? dp : NEAR_JUNCTIONS - 1, c = dp * D + places_of(s->moments + 1 - mk[0]);
-        size_t mass = ((s->near_said[(c << 1) + 1] + 1) << (SPAN_PLACES >> 1 >> 1)) / (s->near_said[c << 1] + 1 + 1), port = mk[1 + 1];
-        simplex_lend_share(s, j + k, &port, &mass, 1), say[k << 1] = port + 1, say[(k << 1) + 1] = c;
-        return;
-    }
-}
-
 static void move_on(Simplex *s, size_t y) {
-    near_marked(s, y);
     stretches_push(s, y);
     hop(s, y);
     s->steps++;
@@ -1472,7 +1434,6 @@ static void vertices_hold(Simplex *s, size_t n) { /* room on the card for n vert
     Laid *L = &s->laid;
     span_holds(L, S_VX, product(n, L->o.vp.words, "the vertices"));
     size_t room = L->held[S_VX] / words(L->o.vp.words);
-    if (L->o.near_j) span_holds(L, S_NEAR, product(room, NEAR_MARK, "the passage's marks")); /* made fresh with the vertices */
     if (room <= L->fresh_v) return;
     L->o.from = L->fresh_v, L->o.to = room;
     laid_run(s, "simplex_moment_fresh", room - L->fresh_v);
@@ -1844,11 +1805,10 @@ static void lanes_room(Simplex *s, size_t n) {
     o->next = carve(&all, asks), o->rv = carve(&all, asks), o->ry = carve(&all, asks), o->rp = carve(&all, asks), o->re = carve(&all, asks);
     o->chunk_at = carve(&all, path), o->face_at = carve(&all, product(lanes, FA_WORDS, "the lanes' room"));
     o->touched = carve(&all, sum(product(asks, 1 + 1 + 1, "the lanes' room"), lanes, "the lanes' room")); /* asked, faces asked, counted */
-    o->near_say = carve(&all, product(lanes, NEAR_MARK, "the lanes' room"));
     L->at_lanes = card_alloc(L->card, all);
     size_t *field[] = {&o->y, &o->heard, &o->n_tops, &o->top_order, &o->chain_len, &o->left, &o->part, &o->has, &o->tops, &o->topflow, &o->deal, &o->chain, &o->chain_in, &o->chain_y, &o->counted, &o->credit, &o->n_credit,
                        &o->n_counted, &o->u0, &o->u1, &o->creator, &o->rank, &o->rank_to, &o->vid, &o->fnext, &o->next, &o->rv,
-                       &o->ry, &o->rp, &o->re, &o->chunk_at, &o->face_at, &o->touched, &o->freed, &o->near_say};
+                       &o->ry, &o->rp, &o->re, &o->chunk_at, &o->face_at, &o->touched, &o->freed};
     for (size_t k = 0; k < sizeof field / sizeof *field; k++) *field[k] += L->at_lanes;
 
     L->h = card_host(L->card, words(sum(lanes << 1, sum(L_WORDS, product(lanes, H_WORDS, "the lanes' room"), "the lanes' room"), "the lanes' room")));
@@ -2122,11 +2082,6 @@ static void take_back(Simplex *s) {
     }
     card_free(card, o->stage_at);
     free(b.vx), free(b.at), free(b.st), free(b.ex), free(b.fx), free(pv), room_given_back();
-    if (o->near_j) { /* the passage's marks and its sayings by class, back */
-        s->near = nought_for(s->near, &s->near_cap, product(n_v, NEAR_MARK, "the passage's marks"), sizeof *s->near);
-        card_get(card, s->near, o->near_mark, words(product(n_v, NEAR_MARK, "the passage's marks")));
-        card_get(card, s->near_said, o->near_said, words((SPAN_PLACES + 1) * (SPAN_PLACES + 1) << 1)), card_free(card, o->near_said), o->near_j = 0;
-    }
     crew_run(s->crew, n_v, ports_part, s);
     s->max_depth = lists[L_DEEPEST];
     (void)tally_at(s, s->max_depth);
@@ -2221,17 +2176,6 @@ static void told_sent(Simplex *s, size_t n, const size_t *place) {
     L->n_tell_h = L->n_rows = 0; /* told for one moment */
 }
 
-/* The passage laid on the card once it is asked for: every vertex's last deal, in the vertices' room, and the sayings by class. */
-static void near_laid(Simplex *s) {
-    Laid *L = &s->laid;
-    size_t D = SPAN_PLACES + 1, all = product(L->fresh_v, NEAR_MARK, "the passage's marks"), *mk = nought(all ? all : 1, sizeof *mk);
-    memcpy(mk, s->near, (s->near_cap < all ? s->near_cap : all) * sizeof *mk);
-    L->o.near_j = s->near_j, L->o.near_mark = L->span[S_NEAR], span_holds(L, S_NEAR, all), card_put(L->card, L->o.near_mark, mk, words(all));
-    L->o.near_said = card_alloc(L->card, words(D * D << 1)), card_put(L->card, L->o.near_said, s->near_said, words(D * D << 1));
-    if (s->n_lent_tubes < s->near_j - 1 + NEAR_JUNCTIONS) lent_tubes_laid(s, s->near_j - 1 + NEAR_JUNCTIONS); /* its junctions' tubes */
-    free(mk);
-}
-
 static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t *sym, Heard *out) {
     Laid *L = &s->laid;
     MomentOps *o = &L->o;
@@ -2256,21 +2200,6 @@ static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t 
         L->tally_words = tw;
     }
     if (tube_side(L->most_n) > o->tube_p || tube_side(sum(L->deepest, 1, "a depth")) > o->tube_d) tubes_down(s), tubes_free(s), tubes_up(s);
-    if (s->near_j && !o->near_j) near_laid(s);
-    if (o->near_j) { /* a junction laid for each lane's passage, its place among the lane's by its first junction, one port's room */
-        size_t R = L->n_lend, W = L->n_lend_w, *rec = nought(product(R + n, J_WORDS, "what is lent"), sizeof *rec), r = 0, q = 0;
-        for (size_t i = 0; i < n; i++) {
-            for (; r < R && L->lend[r * J_WORDS + J_PLACE] == place[i] && L->lend[r * J_WORDS + J_TUBE] < o->near_j - 1; r++, q++)
-                memcpy(rec + q * J_WORDS, L->lend + r * J_WORDS, J_WORDS * sizeof *rec);
-            size_t *z = rec + q++ * J_WORDS;
-            z[J_PLACE] = place[i], z[J_TUBE] = o->near_j - 1, z[J_OFF] = W + i * NEAR_MARK;
-            for (; r < R && L->lend[r * J_WORDS + J_PLACE] == place[i]; r++, q++) memcpy(rec + q * J_WORDS, L->lend + r * J_WORDS, J_WORDS * sizeof *rec);
-        }
-        if (r < R) refuse("a junction lent to a place out of the moment's order");
-        L->lend = room_for(L->lend, &L->lend_cap, q * J_WORDS, sizeof *L->lend), memcpy(L->lend, rec, q * J_WORDS * sizeof *rec);
-        L->lend_w = room_for(L->lend_w, &L->lend_w_cap, W + n * NEAR_MARK, sizeof *L->lend_w), memset(L->lend_w + W, 0, n * NEAR_MARK * sizeof *L->lend_w);
-        L->n_lend = q, L->n_lend_w = W + n * NEAR_MARK, o->moments = s->moments, free(rec);
-    }
     o->places = n, o->np = np, o->ports = s->n_ports, o->n_v = s->n_v, o->n_lent = L->n_lend, o->most_told = 0;
     for (size_t t = 0, i = 0, c = 0; t < L->n_tell_h; t++) { /* the most tellings a lane has */
         while (i < n && place[i] < L->tell_h[t * (TELL_WORDS + 1)]) i++, c = 0;
@@ -2301,7 +2230,6 @@ static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t 
         o->str_lane = card_alloc(card, words(product(L->str_lanes, T_WORDS, "the lanes' stretches")));
     }
     card_send(card, o->y, h, words(n << 1));
-    if (o->near_j) laid_run(s, "simplex_moment_near", n); /* the passage's shares, before anything is told */
     for (o->told_round = 0; o->told_round < o->most_told; o->told_round++) laid_run(s, "simplex_moment_told", n); /* told in turn */
     o->stride = (size_t)1 << (places_of(n) >> 1); /* the ranking's blocks: about as many as the lanes in each */
     laid_run(s, "simplex_moment_path", n);
@@ -2334,7 +2262,6 @@ static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t 
     laid_run(s, "simplex_moment_move", moving > lanes ? moving : lanes);
     laid_run(s, "simplex_moment_tops", sum(product(n, o->cap + 1, "the lanes"), lists[L_REQ], "the counted"));
     laid_run(s, "simplex_moment_touched", sum(lists[L_TOUCHED], lists[L_REQ], "the counted"));
-    if (o->near_j) laid_run(s, "simplex_moment_marks", n), laid_run(s, "simplex_moment_marked", n); /* each lane's deals marked */
     s->n_v = sum(s->n_v, lists[L_BORN], "the vertices"), s->births += lists[L_BORN], s->n_faces += lists[L_BORN];
     L->deepest = lists[L_DEEPEST], L->widest = lists[L_WIDEST];
     card_fetch(card, lists + L_GROW, o->lists + words(L_GROW), words(1)), card_wait(card);
@@ -2670,8 +2597,7 @@ size_t simplex_step(Simplex *s, size_t world_sym) {
     if (world_sym != NONE && s->n_ports && ground_in_order(s)) return hear(s, world_sym, true);
     size_t y = NONE, said = NONE;
     if (world_sym == NONE && s->n_ports) {
-        y = simplex_write(s, NULL, 0, 0); /* what the passage said is not counted against her own */
-        if (s->near_j) memset(near_say_of(s, s->here), 0, (NEAR_JUNCTIONS << 1) * sizeof *s->near_say);
+        y = simplex_write(s, NULL, 0, 0);
         said = s->port_sym[y];
         if (s->learns) tubes_return(s, y), counts_return(s, y), divide(s, y);
         else simplex_spend(s, y);
@@ -2799,7 +2725,7 @@ size_t simplex_heed(Simplex *s, size_t sym) {
         said = best != NONE ? s->port_sym[best] : NONE, s->most_flow = best != NONE ? s->flow[best] : 0;
         s->heard_flow = y < np ? s->flow[y] : 0;
     }
-    near_marked(s, y), stretches_push(s, y), hop(s, y), s->steps++, s->moments++;
+    stretches_push(s, y), hop(s, y), s->steps++, s->moments++;
     return said;
 }
 

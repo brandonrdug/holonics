@@ -7,7 +7,6 @@
 
 /* ---- runs ---------------------------------------------------------------------------------------------------------------- */
 
-enum { NEAR_J = (SIMPLEX_TOLD >> 1 >> 1) + (SIMPLEX_TOLD >> 1 >> 1 >> 1) }; /* the passage's first junction: past the lendings, below what knowers lend */
 
 static size_t new_node(Runs *R, size_t parent, size_t sym, size_t n) {
     R->node = room_for(R->node, &R->node_cap, R->n_nodes + 1, sizeof *R->node);
@@ -480,6 +479,10 @@ static void knowers_hear_places(Holarchy *h, size_t n, const size_t *place, cons
     }
     knowers_enter(h, h->here);
 }
+static void knowers_heard_aside(void *ctx) {
+    const Hearers *e = ctx;
+    knowers_hear_places(e->h, e->n, e->place, e->sym);
+}
 
 /* ---- places ------------------------------------------------------------------------------------------------------------- */
 
@@ -590,9 +593,6 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
             }
         simplex_enter(&L->m, h->here);
     }
-    for (size_t i = 0; !k && h->n > 1 && i < n; i++) /* what the passage holds at each place, lent as the lendings are (laid: once) */
-        simplex_enter(&L->m, place[i]), simplex_near(&L->m, NEAR_J);
-    if (!k && h->n > 1) simplex_enter(&L->m, h->here);
     bool hers = !k && n == 1 && place[0] == h->here; /* her own place alone: the knowers tell its wave and hear its symbol */
     if (hers) knowers_tell(h, false, false);
     else if (!k) knowers_tell_places(h, n, place);
@@ -602,11 +602,15 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
                                                                 * heard two */
     L->out = room_for(L->out, &L->out_cap, n, sizeof *L->out);
     L->cut = room_for(L->cut, &L->cut_cap, n << 1, sizeof *L->cut);
+    Hearers e = {h, n, place, sym};
+    Aside *beside = !k && !hers ? aside_begin(crew, knowers_heard_aside, &e) : NULL; /* the knowers hear the places' symbols on
+                                                                                      * the crew while the card works the moment */
     if (asked) {
         size_t said = simplex_heed(&L->m, sym[0]);
         L->out[0] = (Heard){said, L->m.heard_flow, L->m.most_flow};
     } else
         simplex_moment(&L->m, n, place, sym, L->out);
+    aside_end(beside);
     size_t nc = 0, *unit = L->cut + n;
     for (size_t i = 0; i < n; i++) {
         Run *r = &L->places[place[i]];
@@ -631,7 +635,6 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     if (!k) crew_run(crew, n, on_part, &mo);
     for (size_t i = 0; hers && i < h->n_knowers; i++)
         (!asked ? h->knower[i].hear : h->knower[i].heed ? h->knower[i].heed : h->knower[i].follow)(h->knower[i].self, sym[0]);
-    if (!k && !hers) knowers_hear_places(h, n, place, sym);
 }
 
 /* The place she is at put with the others (or taken back), so that a moment of many places finds every place's state alike. */
@@ -745,7 +748,6 @@ size_t holarchy_say(Holarchy *h) {
         h->say_began = true, h->said_units = 0;
         hold_class(h, hold_begin(t, t->seq + from, t->n_seq - from));
     }
-    if (h->n > 1) simplex_near(m, NEAR_J);
     h->saying = true, knowers_tell(h, true, false), h->saying = false;
     size_t said = simplex_step(m, NONE), most = m->most_flow, sym = said;
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].follow(h->knower[i].self, said);
