@@ -152,10 +152,10 @@ class Registers:
     """Binding (holarchy_registers): what her passage chose, read at one place. A choice is a letter heard with under half her
     wave; it begins a register, born after the symbol before it (that symbol's port) with the letters from it on, in reach till
     that symbol comes again. Where the letters from a choice to the next begin a register in reach again (they agree to the
-    shorter's last letter, which the next choice's context decides), the edge from its symbol to each vertex of the choice's own
-    context is hit; wherever a vertex comes with a register in reach born after an edge's symbol and another letter follows, the
-    edge is broken. An edge is kept while its hits, each worth naming a port, outweigh naming its two vertices and its breaks,
-    each a port named wrongly. At a context with a kept edge whose symbol has a register in reach, the register's letters are told
+    shorter's last letter, which the next choice's context decides), the edge from its symbol's port to each vertex of the
+    choice's own context is hit; wherever a vertex comes with a register in reach born after an edge's port and another letter
+    follows, the edge is broken, and one broken more than hit is let go. An edge is kept while its hits, each worth naming a port,
+    outweigh naming its two vertices and its breaks. At a context with a kept edge whose symbol has a register in reach, the register's letters are told
     while she follows them: its first by the binary places of the edge's hits, a kind of state each, and the rest as another."""
 
     def __init__(self, h):
@@ -198,10 +198,10 @@ class Registers:
             for b in sorted(self.by_now.get(v, ())):
                 if b in self.latest and self.hist[self.regs[self.latest[b]][0]] != sym:
                     self.weigh(b, v, False)
-        if m.heard_flow * 2 < WAVE and self.ctx:    # a choice, after a symbol
+        if m.heard_flow * 2 < WAVE and self.ctx and self.hist:  # a choice, after a symbol
             if learn and self.seg is not None:
                 self.close()
-            start, born = len(self.hist), self.ctx[0]
+            start, born = len(self.hist), m.port_sym.index(self.hist[-1])
             self.seg = (start, list(self.ctx), dict(self.latest))
             if self.regs:
                 self.regs[-1][2] = start
@@ -217,20 +217,21 @@ class Registers:
 
     def follow(self, sym):
         self.hist.append(sym)
-        self.ctx = list(self.h.lv[0].m.act)
-        if self.ctx:
-            self.latest.pop(self.ctx[0], None)      # its symbol come again: the register born after it is out of reach
+        m = self.h.lv[0].m
+        self.ctx = list(m.act)
+        if sym in m.port_sym:
+            self.latest.pop(m.port_sym.index(sym), None)  # its symbol come again: the register born after it is out of reach
         if self.told is not None:
             i = self.regs[self.told][0] + self.at
             self.told, self.at = (self.told, self.at + 1) if i + 1 < len(self.hist) and self.hist[i] == sym else (None, 0)
 
     def says(self):
         m, best = self.h.lv[0].m, None
-        for v in self.ctx if self.told is None else ():
+        for i, v in enumerate(self.ctx if self.told is None else ()):  # a context lies shallow to deep
             for b in self.keep.get(v, ()):
                 if b in self.latest:
                     hits = self.edges[(b, v)][0]
-                    key = (hits, m.depth[v], m.depth[b], -b, -v)
+                    key = (hits, i, -b)
                     best = max(best, (key, self.latest[b])) if best else (key, self.latest[b])
         if best:
             self.told, self.at, self.told_hits = best[1], 0, best[0][0]

@@ -305,7 +305,12 @@ static void active_push(Simplex *s, size_t cv, size_t wave) {
 /* ---- the faces as they were born ---------------------------------------------------------------------------------------- */
 
 
-size_t simplex_depth(const Simplex *s, size_t v) { return vf(s, v, V_DEPTH); }
+const size_t *simplex_active_at(const Simplex *s, size_t k, size_t *n) {
+    const Laid *L = &s->laid;
+    if (L->card) return *n = k < L->act_p ? L->act_h[k] : 0, *n ? L->act_h + L->act_p + k * L->act_cap : NULL;
+    if (k == s->here) return *n = s->act_len, s->act_list;
+    return *n = k < s->n_waves ? s->waves[k].act_len : 0, *n ? s->waves[k].act : NULL;
+}
 
 size_t simplex_kind(const Simplex *s, size_t v) {
     if (v == s->ground) return V_GROUND;
@@ -1817,6 +1822,7 @@ static void laid_free(Simplex *s) {
     free(L->lend), free(L->lend_w), free(L->lend_h), free(L->str), free(L->tell_h), free(L->rows_h), free(L->row_key);
     if (L->places) card_free(L->card, L->at_places);
     if (L->lanes) card_free(L->card, L->at_lanes), card_unhost(L->card, L->h);
+    if (L->act_h_room) card_unhost(L->card, L->act_h);
     Card *loaded = L->loaded;
     *L = (Laid){.loaded = loaded};
 }
@@ -2253,6 +2259,15 @@ static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t 
     laid_run(s, "simplex_moment_touched", sum(lists[L_TOUCHED], lists[L_REQ], "the counted"));
     s->n_v = sum(s->n_v, lists[L_BORN], "the vertices"), s->births += lists[L_BORN], s->n_faces += lists[L_BORN];
     L->deepest = lists[L_DEEPEST], L->widest = lists[L_WIDEST];
+    if (s->contexts) { /* each place's active vertices, for a knower that reads them */
+        size_t need = sum(L->places, product(L->places, o->cap, "the places' room"), "the places' room");
+        if (need > L->act_h_room) {
+            if (L->act_h_room) card_unhost(card, L->act_h);
+            L->act_h_room = room_past(need), L->act_h = card_host(card, words(L->act_h_room));
+        }
+        L->act_p = L->places, L->act_cap = o->cap;
+        card_fetch(card, L->act_h, o->alen, words(L->places)), card_fetch(card, L->act_h + L->places, o->act, words(need - L->places));
+    }
     card_fetch(card, lists + L_GROW, o->lists + words(L_GROW), words(1)), card_wait(card);
     if (lists[L_GROW]) tubes_grown(s); /* a row some junction outgrew, longer before the next moment */
     for (size_t i = 0; i < n; i++) { /* the mouth crossed by each place in turn */

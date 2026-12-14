@@ -167,25 +167,36 @@ void holarchy_know(Holarchy *h, Knower k);
  * cores. */
 Knower holarchy_voice(Holarchy *h);
 
-/* Binding: what her passage chose, read at her place (reference/holarchy.py Registers). A choice is a letter heard with under half
- * her wave; it begins a register, born after the symbol before it (that symbol's port) with the letters from it on, in reach till
- * that symbol comes again. Where the letters from a choice to the next begin a register in reach again (they agree to the
+/* Binding: what her passage chose, read at each place (reference/holarchy.py Registers). A choice is a letter heard with under
+ * half her wave; it begins a register, born after the symbol before it (that symbol's port) with the letters from it on, in reach
+ * till that symbol comes again. Where the letters from a choice to the next begin a register in reach again (they agree to the
  * shorter's last letter, which the next choice's context decides), the edge from its symbol to each vertex of the choice's own
  * context is hit; wherever a vertex comes with a register in reach born after an edge's symbol and another letter follows, the
- * edge is broken. An edge is kept while its hits, each worth naming a port, outweigh naming its two vertices and its breaks, each
- * a port named wrongly. At a context with a kept edge whose symbol has a register in reach, the register's letters are told while
- * she follows them: its first by the binary places of the edge's hits, a kind of state each, and the rest as another. */
+ * edge is broken, and one broken more than hit is let go. An edge is kept while its hits, each worth naming a port, outweigh naming
+ * its two vertices and its breaks. At a context with a kept edge whose symbol has a register in reach, the register's letters are
+ * told while she follows them: its first by the binary places of the edge's hits, a kind of state each, and the rest as another.
+ * Each place has registers of its own and every place weighs the one set of edges, in the places' order; where many places hear
+ * at once a place's letters are read when its flow has come, before the next moment's telling, its context as it was told:
+ * every place's own part on any core, then the edges, which touch their own vertex's row alone, a class of vertices a core, each
+ * through every place in order. */
 typedef struct { size_t *at, n, cap; } Row; /* a row of words that grows */
 typedef struct {
-    Holarchy *h;
-    Row *live, *keep;          /* by an edge's second vertex, the symbols' ports in order, each with its hits and breaks; and
-                                * those kept */
-    size_t n_rows, *latest;    /* by port, the register born after it in reach (NONE: none) */
-    Row reg, hist, ctx, seg_ctx, seg_reach; /* a register: its first letter's place in hist, the port it was born after, where its
-                                  * letters end (NONE: open); the letters; the context now; the last choice's context and the
-                                  * registers in reach then (port, register) */
+    Row reg, hist, ctx, seg_ctx, seg_reach, latest; /* a register: its first letter's place in hist, the port it was born after,
+                                  * where its letters end (NONE: open); the letters; the context now; the last choice's context and
+                                  * the registers in reach then (port, register); by port, the register born after it in reach */
     size_t seg_start, told, at, told_hits; /* where the last choice's letters began (NONE: none since a rest); the register told,
                                   * how far, and the hits of the edge that told it */
+    Row shut, shut_ctx;          /* the last symbol's: each register its choice read (port, begun again) and the context it is weighed at */
+    size_t own, own_was, born, born_was; /* and the ports whose registers it changed (NONE: none), with what each held before */
+} Reach;
+typedef struct {
+    Holarchy *h;
+    Row *live, *keep;          /* by an edge's second vertex, the ports in order, each with its hits and breaks; and those kept */
+    size_t n_rows;
+    Reach *reach;              /* each place's registers, and the place heard, followed and told */
+    size_t n_reach, here;
+    Row waiting;               /* where many places hear at once, each place and its symbol till the moment's flows come */
+    size_t classes;            /* the edges weighed in classes of their vertices, a class a part */
 } Registers;
 void holarchy_registers_init(Registers *r, Holarchy *h);
 void holarchy_registers_free(Registers *r);

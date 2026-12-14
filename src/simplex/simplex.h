@@ -232,6 +232,8 @@ typedef struct {
     size_t most_n, widest, deepest, tally_words; /* the most counts a vertex may hold, the most active vertices a place has had,
                                   * the deepest vertex, the tallies laid */
     size_t *h;                   /* the processor's side of what crosses each moment: the ports and places, the lists, the heard */
+    size_t *act_h, act_h_room, act_p, act_cap; /* where a knower asks for them (contexts): how many vertices each place has active
+                                  * as its last moment left it, then each one's, as it crossed, and the places and room then */
     size_t *lend, n_lend, lend_cap; /* what is lent for the next moment, a junction J_WORDS */
     size_t *lend_w, n_lend_w, lend_w_cap; /* their ports, then their running masses */
     size_t *lend_h, lend_h_cap;  /* all of it as it goes to the card */
@@ -304,6 +306,7 @@ typedef struct Simplex {
     size_t *stretch_spans, n_stretch_tubes, stretch_tubes_cap, stretch_spans_cap;
     Place *waves;                        /* the places' waves, while another's is the medium's */
     size_t n_waves, waves_cap, here;     /* and the place whose wave it is */
+    bool contexts;                       /* a knower reads each place's active vertices (simplex_active_at) */
     size_t *changes, n_changes, changes_cap; /* what a moment changes, met at its end: credits, counts, a division */
     size_t steps, heard, hits, births; /* steps: a place's moment each; moments: one however many places hear */
     size_t moments;
@@ -346,7 +349,9 @@ void simplex_free(Simplex *s);
 void simplex_reset_wave(Simplex *s);
 
 size_t simplex_kind(const Simplex *s, size_t v);
-size_t simplex_depth(const Simplex *s, size_t v); /* how many symbols v's context holds */
+/* Place k's active vertices as its last moment left them, into *n how many: laid on the card, as they crossed at that moment's end
+ * (with `contexts` set). Nothing may move while they are read. */
+const size_t *simplex_active_at(const Simplex *s, size_t k, size_t *n);
 const Face *simplex_faces(Simplex *s); /* the faces as they were born, laid out on first asking and kept from then on */
 size_t simplex_ensure_port(Simplex *s, size_t sym);
 
