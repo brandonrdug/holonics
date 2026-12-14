@@ -1041,6 +1041,13 @@ KERNEL simplex_moment_onward(MomentOps o) {
     if (k < at(o.alen)[pl]) at(o.chain)[i * (cap + 1) + k] = child_of(o, at(o.act)[pl * cap + k], at(o.port_v)[at(o.y)[i]]);
 }
 
+/* Lane k: place k's active vertices laid end to end from pack_at[k], for the processor to read (contexts). */
+KERNEL simplex_moment_pack(MomentOps o) {
+    size_t k = thread_index();
+    if (k >= o.packs) return;
+    for (size_t i = 0, n = at(o.alen)[k], to = at(o.pack_at)[k]; i < n; i++) at(o.pack)[to + i] = at(o.act)[k * o.cap + i];
+}
+
 /* Lane i's place moves on: what was active is what was, the port it heard fires, and each face from what was to that port. */
 static void move(MomentOps o, size_t i) {
     size_t pl = place_of(o, i), cap = o.cap, *act = at(o.act) + pl * cap, *pv = at(o.prev) + pl * cap, na = at(o.alen)[pl];
@@ -1078,6 +1085,7 @@ CARD_RUN(simplex_moment_fresh, MomentOps)
 CARD_RUN(simplex_moment_order, MomentOps)
 CARD_RUN(simplex_moment_ranks, MomentOps)
 CARD_RUN(simplex_moment_onward, MomentOps)
+CARD_RUN(simplex_moment_pack, MomentOps)
 CARD_RUN(simplex_moment_flows, MomentOps)
 CARD_RUN(simplex_moment_path, MomentOps)
 CARD_RUN(simplex_moment_chunks, MomentOps)
@@ -1111,7 +1119,7 @@ CARD_RUN(simplex_moment_stretch, MomentOps)
 const CardLane moment_lanes[] = {
     {"simplex_moment_fresh", simplex_moment_fresh_lane}, {"simplex_moment_path", simplex_moment_path_lane},
     {"simplex_moment_order", simplex_moment_order_lane},
-    {"simplex_moment_ranks", simplex_moment_ranks_lane}, {"simplex_moment_onward", simplex_moment_onward_lane}, {"simplex_moment_flows", simplex_moment_flows_lane},
+    {"simplex_moment_ranks", simplex_moment_ranks_lane}, {"simplex_moment_onward", simplex_moment_onward_lane}, {"simplex_moment_pack", simplex_moment_pack_lane}, {"simplex_moment_flows", simplex_moment_flows_lane},
     {"simplex_moment_told", simplex_moment_told_lane},
     {"simplex_moment_chunks", simplex_moment_chunks_lane}, {"simplex_moment_sums", simplex_moment_sums_lane},
     {"simplex_moment_runs", simplex_moment_runs_lane},   {"simplex_moment_deal", simplex_moment_deal_lane},

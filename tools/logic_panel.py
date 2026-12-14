@@ -7,6 +7,7 @@
     python3 tools/logic_panel.py cut FILE FROM ROWS OUT.tsv
     python3 tools/logic_panel.py school REPS WORLD.txt OUT.tsv [OPS [TOP ONE_IN]]
     python3 tools/logic_panel.py mix TURNS OUT FILE:OCTETS [FILE:OCTETS ...]
+    python3 tools/logic_panel.py relations LINES OUT.txt
 
 Prose can be read by how it wanders. Arithmetic and code cannot: after `7 * 3 = ` one continuation is right, and after
 `foo(bar(1, 2` what was opened has to be closed, innermost first. Whether she holds such a convention is read here, a row a
@@ -264,6 +265,36 @@ def school(reps, ops="+", top=10, one_in=0):
     return "".join(world), rows
 
 
+POOLS = {"name": "Emma Liam Olivia Hugo Noah Zoe Grace Victor Ella Oscar Ivy Felix Ruby Leo Nora Max Lucy Sam Rosa Ben Iris Jack Mia "
+         "Paul Clara Owen Lena Theo Ada Hugh Eva Carl Nina Dan Rita Ivan Lily Omar Sara Finn",
+         "animal": "dog fox hen owl bee rat bat cow pig ant elk yak goat lamb crow wolf bear frog duck mole",
+         "title": "duke duchess baker farmer judge nurse pilot tailor miller sailor painter monk",
+         "city": "Rome Berlin Madrid Oslo Vienna Lisbon Dublin Prague Athens Warsaw Bern Riga Sofia Kyiv",
+         "give": "gave lent sent handed showed", "thank": "thanked called hugged greeted", "thing": "book key map pen cup hat",
+         "reply": "greeted praised thanked followed"}
+SHAPES = (("name", "{a} {give} the {thing} to {b}. {b} {thank} {a}.\n"), ("animal", "The {a} chased the {b}. The {b} ran from the {a}.\n"),
+          ("title", "The {a} spoke to the {b}. The {b} {reply} the {a}.\n"), ("city", "{a} is north of {b}. {b} is south of {a}.\n"))
+
+
+def relations(lines):
+    """A school of relations, its four shapes in turn: a name or noun said once and taken back a sentence later. Held out for the
+    panel's bind rows: every name and noun they use, the word "answered", and the belongs shape. Each shape steps through every
+    choice of its two (never the same) and its words by a prime that does not divide their count: nothing is drawn."""
+    out = []
+    for k in range(lines):
+        pool, shape = SHAPES[k % len(SHAPES)]
+        words = [w for w in ("give", "thing", "thank", "reply") if "{" + w + "}" in shape]
+        sizes = [len(POOLS[pool].split()), len(POOLS[pool].split()) - 1] + [len(POOLS[w].split()) for w in words]
+        total, at, picks = math.prod(sizes), 0, []
+        at = k // len(SHAPES) * next(q for q in (7919, 104729, 1299709) if total % q) % total
+        for size in sizes:
+            picks.append(at % size)
+            at //= size
+        a, pool_ = picks[0], POOLS[pool].split()
+        out.append(shape.format(a=pool_[a], b=pool_[(a + 1 + picks[1]) % len(pool_)], **{w: POOLS[w].split()[p] for w, p in zip(words, picks[2:])}))
+    return "".join(out)
+
+
 def read(table):
     kinds, order = {}, []
     for label, prompt, written, reference in table:
@@ -316,6 +347,10 @@ def main(argv):
         with open(argv[3], "w", encoding="utf-8") as f:
             for label, prompt, reference in rows_:
                 f.write("%s\t%s\t%s\n" % (label, prompt, reference))
+        return 0
+    if len(argv) == 3 and argv[0] == "relations":
+        with open(argv[2], "w", encoding="utf-8") as f:
+            f.write(relations(int(argv[1])))
         return 0
     if len(argv) >= 4 and argv[0] == "mix":
         worlds = []

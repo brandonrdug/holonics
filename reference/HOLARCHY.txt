@@ -11,3 +11,5 @@ voiced plain prompt='i fed my cat. ' own=9 other=5 class=None said='i fed my fox
 voiced plain prompt='she fed her cat. ' own=5 other=6 class=None said='it was late. the cow ran. the sun set. she fed her dog. the sun set. it was late. a bird sang. i heard my son. a bird sang. the sun set. the cow ran. a bird sang. she fed her son. a bird sang. the sun'
 voiced held prompt='i fed my cat. ' own=11 other=0 class=2 said='i fed my dog. the sun set. it was late. a bird sang. the sun set. i saw my dog. i saw my cat. i saw my fox. the cow ran. a bird sang. it was late. i heard my cat. it was late. a bird sang. the sun set'
 voiced held prompt='she fed her cat. ' own=9 other=5 class=2 said='she fed her dog. the sun set. it was late. a bird sang. she fed her son. she fed her fox. she fed her she fed my fox. she fed her cat. it was late. the cow ran. the sun set. it was late. she heard her'
+bound plain heard=10920 edges=0 kept=0 hits=0 broken=0 said='Noah./Emma l|Victor./Oliv'
+bound registers heard=10920 edges=65 kept=2 hits=123 broken=43 said='Emma./Hugo s|Victor./Oliv'

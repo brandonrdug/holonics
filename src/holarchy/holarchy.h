@@ -167,6 +167,53 @@ void holarchy_know(Holarchy *h, Knower k);
  * cores. */
 Knower holarchy_voice(Holarchy *h);
 
+/* Binding: what her passage chose, read at each place (reference/holarchy.py Registers). A choice is a letter heard with under
+ * half her wave, and a run of them is a span, ended by the first letter she was sure of: a word she never heard is one span. A
+ * span is a register; its role is its place among the spans since the last rest (the prompt's start, or a symbol the caller says
+ * rests: the steps' rests), and every register of the passage is in reach till the next rest. Where a span ends having begun a
+ * register's letters again (agreeing to the shorter's last), the edge from that register's role to each vertex of the context the
+ * span began at is hit; where it began with that register's first letter and went otherwise, the edge is broken where it is; and
+ * wherever a vertex comes with a register of an edge's role in reach and another letter follows, the edge is broken. One broken
+ * more than hit is let go. An edge is kept while its hits, each worth naming a port, outweigh naming its two ends and its breaks.
+ * At a context with a kept edge whose role holds a register, the register's own letters and the sure one that ended it are told
+ * while she follows them: its first by the binary places of the edge's hits, a kind of state each, and the rest as another. Where many places hear at once
+ * she tells nothing (no told junction's tube learns on the card), and a place's letter is read once its flow has come, beside the
+ * card's next moment, with the context it was told at: every place's own part on any core, then the edges, which touch their own
+ * vertex's row alone, a class of vertices a core, each through every place in order. Symbols another holds (others: a raster's
+ * kinds) are not hers to bind. */
+typedef struct { size_t *at, n, cap; } Row; /* a row of words that grows */
+typedef struct {
+    Row reg, hist, ctx, seg_ctx;   /* by role, each register's first letter's place in hist and where it ends (NONE: open); the
+                                    * letters since the rest; the context now; the context the open span began at */
+    Row shut, shut_ctx;            /* the last symbol's: each register a span it ended was read against (role, begun again), and
+                                    * the context that span began at */
+    Row told_at[1 + 1];            /* where many places hear at once, the context each of the last two moments was told at */
+    size_t before;                 /* the registers in reach before the last symbol */
+    size_t told, at, told_hits;    /* the register told, how far, and the hits of the edge that told it (NONE: none) */
+    bool open, rested, apart;      /* a span is open; a rest came (the passage let go at the next symbol); the last symbol was another's */
+} Reach;
+typedef struct {
+    Holarchy *h;
+    Row *live;                 /* by an edge's vertex, the roles in order, each with its hits, breaks and whether kept */
+    size_t n_rows;
+    Reach *reach;              /* each place's registers, and the place heard, followed and told */
+    size_t n_reach, here;
+    Row waiting, ready;        /* where many places hear at once, each place and its symbol till the moment's flows come; and the
+                                * moment before's with its flows (place, symbol, flow), read beside the card's next moment */
+    size_t moment, ready_at;   /* the moments told, and the one ready was told at */
+    const Row *settling;       /* the list being read and the moment it was told at */
+    size_t settling_at;
+    Row *weighs;               /* by core and class, what the core's places weigh at the vertices of the class (turn, vertex, at
+                                * the context a span began at or not): each class met core by core, so in the places' order */
+    size_t n_weighs, classes;
+    size_t others, n_others;   /* set by the caller: symbols others to n_others past it are not hers to bind */
+    bool (*rests)(const void *of, size_t sym); /* set by the caller: whether a symbol rests the passage (none: only a prompt's start) */
+    const void *rests_of;
+} Registers;
+void holarchy_registers_init(Registers *r, Holarchy *h);
+void holarchy_registers_free(Registers *r);
+Knower holarchy_registers(Registers *r);
+
 /* A saying's three calls. Cleared, holding no unit, every unit worth `rest`; unit u of level 0 laid, or laid again, with tilt
  * `tilt` (to 2^-16) and weight `weight` (NONE: its count); and what it says of the next letter where level 0's run stands at
  * `at`, a tilt to 2^-16 for each symbol below n_sym (false: nothing). On the cores. */

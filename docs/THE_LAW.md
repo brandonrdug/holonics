@@ -252,6 +252,20 @@ it knew; the letters gained nothing, and nothing read them.
 saved 26 millibits a unit over 32 MB and bound none of the panel's rows, for the name heard and the name to say are not one
 unit when her units glue a name to its stop.
 
+**Binding.** Her units cannot carry a name (a unit ends where her certainty halves, and a name said twice is certain), but her
+choices can. A choice is a letter heard with under half her wave; a run of them is a span, ended by the first letter she is
+sure of, so a name she never heard is one span. A span is a register, and its role is its place among the spans since the last
+rest (a prompt's start, or a kind the steps rest on): in "Alice gave the book to Bob. Bob thanked " the giver is the first span
+whatever her name. Every register of the passage is in reach till the next rest. Where a span ends having begun a register's
+letters again, the edge from that register's role to each vertex of the context the span began at is hit; wherever a vertex
+comes with a register of an edge's role in reach and another letter follows, the edge is broken. An edge is kept while its
+hits, each worth naming a port, outweigh naming its two ends and its breaks ([`holarchy_registers`](../src/holarchy/holarchy.h)).
+At a context with a kept edge whose role holds a register, the register's own letters and the sure one that ended it are told
+through the one door while she follows them. Many places learn the edges and only her own place tells (no tube learns on the
+card). On the whole rung with a school of relations laid through it she names the giver after "thanked " for names she never
+heard (Alice, Maria, Hannah) and the city after "south of " (London), 4 of 8 bind rows where she had none; a register born by
+its symbol, as first built, lived one word after a space and bound only after a line end.
+
 **Knowers, and one door.** The medium's state is the nearest past. A ring's phase, a figure, a hold's class, the word of what
 is open and the place a sum stands at are each a state the nearest past cannot hold. The symbols act on it, by turning it,
 setting and holding it, stepping it, or opening and closing it, and it has a table of what followed it. That is one kind of
