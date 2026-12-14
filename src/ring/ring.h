@@ -139,6 +139,8 @@ typedef struct {
     bool heard_close;            /* the turn that closed was heard, not said */
     bool undealt;                /* a symbol that is no pixel was heard since the figures were last dealt */
     bool q_said;                 /* each figure's shares (q) as her saying left them this moment, for her hearing to step on */
+    Crew *crew;                  /* the cores the figures' shares are read on at her place (none: the caller alone) */
+    size_t *rooms, rooms_cap;    /* a core's room each for them */
     bool unsaid;                 /* set by the caller: what is heard is neither told nor said, so the figures are not mixed symbol
                                   * by symbol; what they learn, scored of the whole turn, is the same (a world heard in order
                                   * beside the card) */

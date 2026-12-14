@@ -402,17 +402,27 @@ static void wait_turn(Rings *r) {
 
 /* The figures' mixture at the place she is at, by what each has scored of the turn so far: into r->q each figure's shares of every
  * kind and then the ground's, into drive (room for the kinds) the mixture's drive. */
+typedef struct { Rings *r; size_t p, k; const size_t *gp, *gc; } Mix;
+
+static void mix_part(void *ctx, size_t core, size_t from, size_t to) { /* a run of figures' shares, a room of the core's own */
+    const Mix *x = ctx;
+    Rings *r = x->r;
+    size_t cp = fig_place_room(r) / sizeof(size_t), cc = fig_context_room(r) / sizeof(size_t), H = ring_held(r->ringed);
+    for (size_t f = from; f < to; f++)
+        ring_cell(x->gp, x->gc, r->kf_place + f * cp + x->p * H * BAND, r->kf_context + f * cc + x->p * fig_contexts(r) * H * BAND, r->kinds,
+                  r->bands, r->n_ring + 1, x->k, r->ringed, r->rooms + core * r->nodes * NODE_ROOM, NULL, r->q + f * r->kinds);
+}
+
 static void mixed(Rings *r, size_t *drive) {
     if (r->undealt) deal(r);
     size_t K = r->kinds, F = r->n_figure, p = rings_place(r), k = context(r), least = r->live[(F << 1) + 1], N = r->nodes, BC = r->band_contexts;
-    r->q = room_for(r->q, &r->q_cap, (F + 1) * K + N * NODE_ROOM, sizeof *r->q);
-    size_t *pg = r->q + F * K, *room = pg + K, cp = fig_place_room(r) / sizeof(size_t), cc = fig_context_room(r) / sizeof(size_t), H = ring_held(r->ringed);
-    const size_t *gp = r->k_place + p * N * BAND, *gc = r->k_context + p * BC * N * BAND;
-    ring_cell(gp, gc, NULL, NULL, K, r->bands, r->n_ring + 1, k, 0, room, pg, NULL);
-    for (size_t f = 0; f < F; f++) {
-        ring_cell(gp, gc, r->kf_place + f * cp + p * H * BAND, r->kf_context + f * cc + p * fig_contexts(r) * H * BAND, K, r->bands, r->n_ring + 1, k, r->ringed, room, NULL, r->q + f * K);
+    r->q = room_for(r->q, &r->q_cap, (F + 1) * K, sizeof *r->q);
+    r->rooms = room_for(r->rooms, &r->rooms_cap, crew_size(r->crew) * N * NODE_ROOM, sizeof *r->rooms);
+    Mix x = {r, p, k, r->k_place + p * N * BAND, r->k_context + p * BC * N * BAND};
+    ring_cell(x.gp, x.gc, NULL, NULL, K, r->bands, r->n_ring + 1, k, 0, r->rooms, r->q + F * K, NULL);
+    crew_run(r->crew, F, mix_part, &x); /* each figure apart, on every core */
+    for (size_t f = 0; f < F; f++)
         if (r->live[(f << 1) + 1] < least) least = r->live[(f << 1) + 1];
-    }
     for (size_t x = 0; x < K; x++) drive[x] = 0;
     for (size_t f = 0; f <= F; f++) {
         size_t lined = ring_aligned(r->live[f << 1], r->live[(f << 1) + 1] - least);
@@ -699,7 +709,7 @@ void rings_free(Rings *r) {
     if (r->stands_in) card_close(r->card);
     for (size_t i = 0; i < r->n_ring; i++) free(r->ring[i].line);
     free(r->ring), free(r->above), free(r->tried), free(r->figure), free(r->factorial.at), free(r->turn), free(r->back), free(r->zeros);
-    free(r->k_place), free(r->k_context), free(r->kf_place), free(r->kf_context), free(r->live), free(r->q);
+    free(r->k_place), free(r->k_context), free(r->kf_place), free(r->kf_context), free(r->live), free(r->q), free(r->rooms);
     free(r->ended), free(r->o_seen), free(r->o_began), free(r->waiting), free(r->wait);
     memset(r, 0, sizeof *r);
 }
