@@ -262,10 +262,10 @@ This section is the one place the state is kept; it is rewritten in place.
   wrapped at nought. On the world fixed, her writer given the world's own kinds, pitch and level for 60 of them says
   digits a classical listener (MFCC with time warping) names 41 times (the world's own 59, chance 6). Of 300 held back, named by the nearest of 2,700 warped in time: by her frames' own
   reflections 282 (MFCC 97 of 100), by her kinds' forms over each frame 259, by the kinds alone 222, as bare symbols 188,
-  her table by place 209. The word was lost in the classing: a bore founded at its price shared by the stretches a bore
-  holds (18,083 kinds, not 306), her table names 272, the bare kinds 237, and her writer's digits 51 of 60. Twin: a mixed-excitation linear-predictive vocoder with a speaker state and a context model over its codes.
+  her table by place 209. The word is lost in the classing. Twin: a mixed-excitation linear-predictive vocoder with a speaker state and a context model over its codes.
 - **Kinds** ([`src/kind`](src/kind/kind.h)). She had no nearness between contexts: after "the alpha sat", "the beta sat"
-  (20 times each) and "the alpha jumps" (5) she gives "jumps" none in 1,000 after "the beta ". A
+  (20 times each) and "the alpha jumps" (5) she gives "jumps" none in 1,000 after "the beta ". (Interior modes, each context
+  joining the mode whose futures agree with its own, gave it 31 and nothing on real text, so they are not in the medium.) A
   kind is a class of units that stand where one another stand. Neither the kinds nor their number is told: units are dealt
   into kinds by exchange, and the number of kinds doubles while what the kinds' order and their members' names take to say
   falls. Each kind keeps a ring of its last members; a medium of its own hears the kinds; and what that path and the rings
@@ -273,7 +273,7 @@ This section is the one place the state is kept; it is rewritten in place.
   prose as words, one small model run each way, the words take 7.78 bits each, kinds and places in their stead 8.16, the
   words with kinds and places beside them 7.27. Over her own units at 8 MB she keeps 256 kinds (128 at 2 MB), some plain
   to the eye (`government term system file package error solution problem`; `change install detect need start limit
-  execute check fix`; `tion ion ture ence sion`), and level 1 spends 1.2%
+  execute check fix`; `tion ion ture ence sion`; `government. energy. device. example. file.`), and level 1 spends 1.2%
   fewer bits on the units it knew, tenth after tenth; the second path's tube holds a fifth of its wave. None of it reaches
   the letters: with level 1 lending ahead they spent 1,944 millibits at 2 MB with kinds and 1,942 without, for a
   ring member's share is too small to be passed down. So nothing she writes has changed, no name comes back, and the
