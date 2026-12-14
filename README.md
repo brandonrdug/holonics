@@ -80,10 +80,10 @@ This section is the one place the state is kept; it is rewritten in place.
   she draws. Her mouth met each grey's flow by itself, so ink spread over fifteen greys lost to nought (123 inked in 1,000,
   the world 179); it now draws a pixel a band at a time, nought or not and then the Gray bands: 186 and 179 over two
   samples, drawn as asked 128 of 160 and 112 of 150 (121, 113), named 376 and 370 (386, 370: naming moves 16 between
-  samples). Black and white is one band and does not move: 133 inked, 118 drawn, 379 named. A figure up to a shift (the panel's `shifts`,
-  [`rings_shifts`](src/ring/ring.h)): the ground scores a raster at all 49 shifts, every figure as shown and at the ground's
-  likeliest, each name's best figures every shift, on the card; at 2,000 digits, 0.3 s a raster, 381 of 500 named (353 with
-  no shifts) and moved two right and one down 358; the whole rung's 2,139 figures do not fit. A whole turn is scored on the card at its carry, a lane a figure, and the card writes the same squares
+  samples). Black and white is one band and does not move: 133 inked, 118 drawn, 379 named. A figure up to a shift (`shifts`, [`rings_shifts`](src/ring/ring.h)):
+  each figure's ink in bit planes met with a raster's at 49 shifts (XOR, a count); each name's figures that miss least scored
+  on the card at their shifts: at 2,000 digits 381 of 500 named (353 with none), moved two right and one down 380, 0.05 s a
+  raster; on the whole rung (1,772 figures) 445 (441). A whole turn is scored on the card at its carry, a lane a figure, and the card writes the same squares
   as the processor standing in for it (2,000 digits heard and 256 written in 11 seconds; 32 standing in). On all 60,000 digits, in 12 minutes on
   the card: the same rings, 2,139 figures (342 holding one square), 0.159 bits a pixel against 0.196 without figures, and her
   squares a median of 47 pixels from the nearest heard (the world's own 34). Heard in order beside the card, whole turns wait
