@@ -172,6 +172,9 @@ class Registers:
         m, e = self.h.lv[0].m, self.edges.setdefault((b, v), [0, 0])
         e[0 if hit else 1] += 1
         self.by_now.setdefault(v, set()).add(b)
+        if e[1] > e[0]:                             # broken more than hit: let go, to come back fresh at its next hit
+            del self.edges[(b, v)]
+            self.by_now[v].discard(b)
         if (e[0] - e[1]) * len(m.port_sym).bit_length() > 2 * len(m.depth).bit_length():
             self.keep.setdefault(v, set()).add(b)
         else:

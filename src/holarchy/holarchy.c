@@ -914,6 +914,8 @@ static void registers_weigh(Registers *r, size_t b, size_t v, bool hit) { /* an 
     size_t *e = w->at + at * (1 + 1 + 1) + 1, in = kp < kept->n && kept->at[kp] == b;
     e[!hit]++;
     bool keep = e[0] > e[1] && (e[0] - e[1]) * hold_places(m->n_ports) > hold_places(m->n_v) << 1;
+    if (e[1] > e[0]) /* broken more than hit: let go, to come back fresh at its next hit */
+        memmove(e - 1, e + 1 + 1, (w->n - (at + 1) * (1 + 1 + 1)) * sizeof *e), w->n -= 1 + 1 + 1;
     if (keep && !in) row_into(kept, kp, 1, &b);
     if (!keep && in) memmove(kept->at + kp, kept->at + kp + 1, (kept->n - kp - 1) * sizeof *kept->at), kept->n--;
 }
@@ -951,8 +953,8 @@ static void registers_heard(Registers *r, size_t sym, bool learn) {
     rows_reach(r, m->n_v);
     for (size_t c = 0; learn && c < r->ctx.n; c++) { /* each edge here whose symbol bore a register in reach that begins otherwise */
         Row *w = &r->live[r->ctx.at[c]];
-        for (size_t i = 0, k; i < w->n; i += 1 + 1 + 1)
-            if ((k = r->latest[w->at[i]]) != NONE && r->hist.at[reg_of(r, k)[0]] != sym) registers_weigh(r, w->at[i], r->ctx.at[c], false);
+        for (size_t i = 0, k, n; i < w->n; i += n == w->n ? 1 + 1 + 1 : 0) /* an edge let go: the next stands in its place */
+            if (n = w->n, (k = r->latest[w->at[i]]) != NONE && r->hist.at[reg_of(r, k)[0]] != sym) registers_weigh(r, w->at[i], r->ctx.at[c], false);
     }
     if ((m->heard_flow << 1) < m->wave && r->ctx.n) { /* a choice, after a symbol */
         if (learn && r->seg_start != NONE) registers_close(r);
