@@ -2238,7 +2238,7 @@ static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t 
     card_send(card, o->y, h, words(n << 1));
     for (o->told_round = 0; o->told_round < o->most_told; o->told_round++) laid_run(s, "simplex_moment_told", n); /* told in turn */
     o->stride = (size_t)1 << (places_of(n) >> 1); /* the ranking's blocks: about as many as the lanes in each */
-    laid_run(s, "simplex_moment_path", n);
+    laid_run(s, "simplex_moment_order", product(n, o->cap, "the lanes")), laid_run(s, "simplex_moment_path", n);
     card_fetch(card, lists + L_CHUNKS, o->lists + words(L_CHUNKS), words(1)), card_wait(card);
     if (product(lists[L_CHUNKS], K_WORDS, "the chunks") > L->chunk_room) { /* room for the chunks the paths' junctions deal */
         if (L->chunk_room) card_free(card, o->chunk);
@@ -2247,7 +2247,7 @@ static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t 
     o->n_chunk = lists[L_CHUNKS];
     laid_run(s, "simplex_moment_chunks", product(n, o->cap + 1, "the lanes")), laid_run(s, "simplex_moment_sums", o->n_chunk);
     laid_run(s, "simplex_moment_runs", product(n, o->cap + 1, "the lanes")), laid_run(s, "simplex_moment_deal", o->n_chunk);
-    laid_run(s, "simplex_moment_heard", n), laid_run(s, "simplex_moment_count", n), laid_run(s, "simplex_moment_faces", n);
+    laid_run(s, "simplex_moment_flows", product(n, o->cap + 1, "the lanes")), laid_run(s, "simplex_moment_heard", n), laid_run(s, "simplex_moment_count", n), laid_run(s, "simplex_moment_faces", n);
     if (o->n_str) laid_run(s, "simplex_moment_stretch", product(n, o->n_str, "the lanes' stretches"));
     laid_run(s, "simplex_moment_blocks", n / o->stride + 1), laid_run(s, "simplex_moment_rank", n);
     laid_run(s, "simplex_moment_divide", n);
