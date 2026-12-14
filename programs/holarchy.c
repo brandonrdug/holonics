@@ -44,8 +44,6 @@ static const char *part_name(const Holarchy *h, size_t j, char *buf) {
     size_t n = h->n_knowers ? h->n_knowers : 1;
     const Lendings *P = h->n_places > h->here ? &h->places[h->here] : NULL;
     if (P && j < P->n_lending) return snprintf(buf, 16, "lend%zu", P->lending[j].span), buf;
-    if (j >= (SIMPLEX_TOLD >> 1 >> 1) + (SIMPLEX_TOLD >> 1 >> 1 >> 1) && j < (SIMPLEX_TOLD >> 1 >> 1) + (SIMPLEX_TOLD >> 1 >> 1 >> 1) + NEAR_JUNCTIONS)
-        return snprintf(buf, 16, "near%zu", j - (SIMPLEX_TOLD >> 1 >> 1) - (SIMPLEX_TOLD >> 1 >> 1 >> 1)), buf;
     if (j < SIMPLEX_TOLD - 1 && h->n_knowers) return snprintf(buf, 16, "%s", knower_name[(SIMPLEX_TOLD - 1 - 1 - j) % n]), buf;
     if (j < SIMPLEX_TOLD) return snprintf(buf, 16, "lent%zu", j), buf;
     return snprintf(buf, 16, "%s.%zu", knower_name[(j - SIMPLEX_TOLD) % n], (j - SIMPLEX_TOLD) / n), buf;
@@ -239,20 +237,16 @@ static void run_places(void) {
     printf("places heard=%zu L0_units=%zu L1_symbols=%zu L1_units=%zu wrote='%s'\n", heard, h.lv[0].n_units, h.lv[1].m.n_ports,
            h.lv[1].n_units, out);
     holarchy_free(&h);
-    holarchy_init(&h, 2), holarchy_surfaces(&h, crew, card); /* written from the bottom's wave: what the passage holds, each place's */
+    holarchy_init(&h, 2), holarchy_surfaces(&h, crew, card); /* written from the bottom's wave */
     if (card) holarchy_lay(&h, card);
     moments(&h, text, len, 3);
     if (card) holarchy_lay(&h, NULL);
     holarchy_enter(&h, 1), holarchy_reset(&h);
     for (const char *c = "the dog "; *c; c++) holarchy_hear(&h, (unsigned char)*c);
-    size_t said[(SPAN_PLACES + 1) << 1] = {0}, w = 0;
+    size_t w = 0;
     for (; w < 120; w++) out[w] = (char)holarchy_say(&h);
     out[w] = 0;
-    for (size_t c = 0; c < (SPAN_PLACES + 1) * (SPAN_PLACES + 1); c++) said[c / (SPAN_PLACES + 1) << 1] += h.lv[0].m.near_said[c << 1], said[(c / (SPAN_PLACES + 1) << 1) + 1] += h.lv[0].m.near_said[(c << 1) + 1];
-    printf("places near heard=%zu hits=%zu said by depth's places:", h.lv[0].m.heard, h.lv[0].m.hits);
-    for (size_t d = 0; d <= SPAN_PLACES; d++)
-        if (said[d << 1]) printf(" %zu:%zu/%zu", d, said[(d << 1) + 1], said[d << 1]);
-    printf(" wrote='%s'\n", out);
+    printf("places said heard=%zu hits=%zu wrote='%s'\n", h.lv[0].m.heard, h.lv[0].m.hits, out);
     holarchy_free(&h);
     size_t all;
     char *voices = two_voices(&all);
@@ -587,39 +581,6 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count, bo
     free(buf);
 }
 
-/* The two voices heard at two levels with level 1's units in kinds: the kinds she finds over her own units, what level 1 spends
- * on the units it knew with and without them, and what she says from the bottom's wave with both lendings. */
-/* The two voices heard at two levels, the lendings and what the passage holds at the letters lent to them: the places a letter over
- * the second half, the passage's sayings by its depth's places (right of said), and what she says after the first voice's
- * sentence. */
-static void run_near(void) {
-    size_t len, code = 0, heard = 0, said[(SPAN_PLACES + 1) << 1] = {0};
-    char *text = two_voices(&len), out[121];
-    Holarchy h;
-    holarchy_init(&h, 2), holarchy_surfaces(&h, crew, card);
-    for (size_t i = 0; i < len; i++) {
-        size_t steps = h.lv[0].m.steps;
-        holarchy_hear(&h, (unsigned char)text[i]);
-        if (i >= len / 2 && steps && h.lv[0].m.heard_flow) code += SPAN_PLACES / 2 + 1 - hold_places(h.lv[0].m.heard_flow), heard++;
-    }
-    for (size_t c = 0; c < (SPAN_PLACES + 1) * (SPAN_PLACES + 1); c++)
-        said[c / (SPAN_PLACES + 1) << 1] += h.lv[0].m.near_said[c << 1], said[(c / (SPAN_PLACES + 1) << 1) + 1] += h.lv[0].m.near_said[(c << 1) + 1];
-    holarchy_reset(&h);
-    for (const char *c = "i fed my cat. "; *c; c++) holarchy_hear(&h, (unsigned char)*c);
-    size_t w = 0;
-    for (size_t i = 0; i < 120; i++) {
-        size_t sym = holarchy_say(&h);
-        if (sym != NONE) out[w++] = (char)sym;
-    }
-    out[w] = 0;
-    printf("near heard=%zu places a letter in 1000, second half=%zu said by depth's places:", len, code * 1000 / heard);
-    for (size_t d = 0; d <= SPAN_PLACES; d++)
-        if (said[d << 1]) printf(" %zu:%zu/%zu", d, said[(d << 1) + 1], said[d << 1]);
-    printf(" said='%s'\n", out);
-    holarchy_free(&h);
-    free(text);
-}
-
 /* The two voices heard at two levels; then what she says from the bottom's wave after each voice's sentence, with the class
  * held telling the letters (holarchy_voice) and without: the letters, and how many of the voice's own sentences and of the
  * other's she says. */
@@ -697,7 +658,6 @@ int main(int argc, char **argv) {
     run_voices();
     run_places();
     run_voiced();
-    run_near();
     crew_close(crew), card_close(card);
     return 0;
 }

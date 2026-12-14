@@ -7,7 +7,6 @@
 
 /* ---- runs ---------------------------------------------------------------------------------------------------------------- */
 
-enum { NEAR_J = (SIMPLEX_TOLD >> 1 >> 1) + (SIMPLEX_TOLD >> 1 >> 1 >> 1) }; /* the passage's first junction: past the lendings, below what knowers lend */
 
 static size_t new_node(Runs *R, size_t parent, size_t sym, size_t n) {
     R->node = room_for(R->node, &R->node_cap, R->n_nodes + 1, sizeof *R->node);
@@ -594,9 +593,6 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
             }
         simplex_enter(&L->m, h->here);
     }
-    for (size_t i = 0; !k && h->n > 1 && i < n; i++) /* what the passage holds at each place, lent as the lendings are (laid: once) */
-        simplex_enter(&L->m, place[i]), simplex_near(&L->m, NEAR_J);
-    if (!k && h->n > 1) simplex_enter(&L->m, h->here);
     bool hers = !k && n == 1 && place[0] == h->here; /* her own place alone: the knowers tell its wave and hear its symbol */
     if (hers) knowers_tell(h, false, false);
     else if (!k) knowers_tell_places(h, n, place);
@@ -752,7 +748,6 @@ size_t holarchy_say(Holarchy *h) {
         h->say_began = true, h->said_units = 0;
         hold_class(h, hold_begin(t, t->seq + from, t->n_seq - from));
     }
-    if (h->n > 1) simplex_near(m, NEAR_J);
     h->saying = true, knowers_tell(h, true, false), h->saying = false;
     size_t said = simplex_step(m, NONE), most = m->most_flow, sym = said;
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].follow(h->knower[i].self, said);
