@@ -423,7 +423,8 @@ static void mixed(Rings *r, size_t *drive) {
 static void moved(Rings *r, size_t y) { /* the weights step on a symbol of the turn, heard or her own */
     if (!r->n_ring) return;
     size_t *drive = nought(r->kinds, sizeof *drive);
-    mixed(r, drive);
+    if (!r->q_said) mixed(r, drive); /* the shares her saying read this moment stand: nothing moved between */
+    r->q_said = false;
     for (size_t f = 0; f <= r->n_figure; f++) ring_step(&r->live[f << 1], &r->live[(f << 1) + 1], r->q[f * r->kinds + y]);
     free(drive);
 }
@@ -431,11 +432,12 @@ static void moved(Rings *r, size_t y) { /* the weights step on a symbol of the t
 static bool rings_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     Rings *r = self;
     size_t K = r->kinds, P = r->first, total = 0, down = 0; /* the kinds are the symbols P to P + K - 1 */
+    r->q_said = false;
     if (!r->n_ring || !r->n_figure) return false; /* nothing before a ring is kept and a figure founded */
     if (r->closed == NONE && r->other != NONE && !rings_place(r) && !(r->other < r->o_cap && r->o_began[r->other]))
         return false; /* after a symbol no turn ever began after: no pixel, and no share to lend */
     size_t *drive = nought(K, sizeof *drive);
-    mixed(r, drive);
+    mixed(r, drive), r->q_said = true;
     if (r->saying != NONE) memcpy(drive, r->q + r->saying * K, K * sizeof *drive); /* as she says a turn one figure is held for it */
     for (size_t x = 0; x < K; x++) total = hold_sum(total, drive[x], "the drives");
     while (hold_places(total >> down) > SPAN_PLACES - HOLD_FRACTION) down++; /* until one times 2^16 holds in a span */
@@ -478,6 +480,7 @@ static bool rings_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
 }
 
 void rings_other(Rings *r, size_t sym, bool learns) {
+    r->q_said = false;
     if (learns) {
         others_room(r, sym), r->o_seen[sym]++, r->others++;
         r->cut += rings_place(r) != 0; /* it cut a turn short */
@@ -517,7 +520,7 @@ void rings_follow(Rings *r, size_t sym) {
     free(given);
 }
 
-void rings_rest(Rings *r) { r->whole = false, r->n_turn = 0, r->saying = NONE, r->other = r->closed = r->began = NONE, deal(r); }
+void rings_rest(Rings *r) { r->q_said = false, r->whole = false, r->n_turn = 0, r->saying = NONE, r->other = r->closed = r->began = NONE, deal(r); }
 
 void rings_heed(Rings *r, size_t sym) {
     if (sym >= r->kinds) {
