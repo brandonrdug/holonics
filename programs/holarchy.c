@@ -398,6 +398,21 @@ static void ask_any(void *ctx, size_t i, unsigned char *out) { /* a row, a name 
     else ask_shown(q->sight, i - q->n_rows - q->n_drawn, out);
 }
 
+static void steps_kept(const Steps *st, const char *when) { /* the tries the steps keep and what each foretold */
+    fprintf(stderr, "steps%s heard=%zu tried=%zu dead=%zu kept=", when, st->heard, st->n_tries, st->n_dead);
+    for (size_t k = 0; k < st->n_kept; k++) {
+        const Try *t = &st->tries[st->kept[k]];
+        fprintf(stderr, "%s%zu-%zu", k ? "," : "", t->rest, t->reveal);
+        if (t->mark < 256) fprintf(stderr, "-%zu", t->mark);
+        if (t->read == READ_PLACED) fprintf(stderr, ":places");
+        if (t->read == READ_PRODUCT) fprintf(stderr, ":product");
+        if (t->read < READ_PRODUCT) fprintf(stderr, ":%s,first%s", t->read == READ_SUM_BEFORE || t->read == READ_SUM_AFTER ? "sum" : "product", t->read <= READ_SUM_AFTER ? ",after" : "");
+        if (t->read >= READ_TURNED) fprintf(stderr, ":turn%zu", t->read - READ_TURNED);
+        fprintf(stderr, "@%zu(labels=%zu equations=%zu foretold=%zu)", t->kept_at, t->n_labels, t->n_rows, t->foretold);
+    }
+    fprintf(stderr, "\n");
+}
+
 typedef struct { Counters *cs; const unsigned char *buf; size_t n; } Counted;
 static void counters_heard(void *ctx) { /* the world heard by the counters in its order */
     const Counted *c = ctx;
@@ -506,6 +521,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         fprintf(stderr, " level 1 a known unit=%zu of %zu\n", units ? (unit_spent * 1000 / units) >> HOLD_FRACTION : 0, units);
     }
     free(buf);
+    if (!unschooled) steps_kept(&st, " after the hearing");
     holarchy_ask(&h, true); /* the questions teach nothing */
     if (card) holarchy_surfaces(&h, crew, NULL), rings_surface(&rings, NULL); /* one place a symbol at a time: on the cores */
     size_t asked_from = now_ms();
@@ -591,18 +607,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
             for (size_t q = 1; q < PARTS; q++) b = part[q] > part[b] ? q : b;
             fprintf(stderr, " %s=%zu ms", parts_named[b], part[b]), part[b] = 0;
         }
-        fprintf(stderr, "\ncounters letters=%zu\nsteps heard=%zu tried=%zu dead=%zu kept=", cs.n_letters, st.heard, st.n_tries, st.n_dead);
-        for (size_t k = 0; k < st.n_kept; k++) {
-            const Try *t = &st.tries[st.kept[k]];
-            fprintf(stderr, "%s%zu-%zu", k ? "," : "", t->rest, t->reveal);
-            if (t->mark < 256) fprintf(stderr, "-%zu", t->mark);
-            if (t->read == READ_PLACED) fprintf(stderr, ":places");
-            if (t->read == READ_PRODUCT) fprintf(stderr, ":product");
-            if (t->read < READ_PRODUCT) fprintf(stderr, ":%s,first%s", t->read == READ_SUM_BEFORE || t->read == READ_SUM_AFTER ? "sum" : "product", t->read <= READ_SUM_AFTER ? ",after" : "");
-            if (t->read >= READ_TURNED) fprintf(stderr, ":turn%zu", t->read - READ_TURNED);
-            fprintf(stderr, "@%zu(labels=%zu equations=%zu foretold=%zu)", t->kept_at, t->n_labels, t->n_rows, t->foretold);
-        }
-        fprintf(stderr, "\n");
+        fprintf(stderr, "\ncounters letters=%zu\n", cs.n_letters), steps_kept(&st, "");
     }
     steps_free(&st), counters_free(&cs), holarchy_free(&h), rings_free(&rings), simplex_free(&mouth);
 }
