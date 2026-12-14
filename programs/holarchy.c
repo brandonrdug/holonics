@@ -300,8 +300,9 @@ static unsigned char *asked_apart(size_t n, size_t alone, size_t size, Ask *ask,
     size_t ways = forks ? forks : (size_t)sysconf(_SC_NPROCESSORS_ONLN);
     if (all == MAP_FAILED) fprintf(stderr, "holarchy: no room shared\n"), exit(1);
     fflush(stdout), fflush(stderr);
+    pid_t *worker = calloc(ways + 1, sizeof *worker);
     for (size_t w = 0; w < ways && w < n; w++)
-        if (!fork()) {
+        if (!(worker[w] = fork())) {
             crew_loose(crew); /* not on core 0 with the rest */
             for (size_t i = w; i < n; i += ways) {
                 pid_t c = i < alone ? 0 : fork();
@@ -311,8 +312,12 @@ static unsigned char *asked_apart(size_t n, size_t alone, size_t size, Ask *ask,
             }
             fflush(stderr), _exit(0);
         }
-    for (int status; wait(&status) > 0;)
-        if (!WIFEXITED(status) || WEXITSTATUS(status)) fprintf(stderr, "holarchy: a question's process failed\n"), exit(1);
+    for (size_t w = 0, status = 0; w < ways && w < n; w++) { /* its own workers only: the caller may have children of its own */
+        int got = 0;
+        if (waitpid(worker[w], &got, 0) != worker[w] || !WIFEXITED(got) || WEXITSTATUS(got)) status++;
+        if (status) fprintf(stderr, "holarchy: a question's process failed\n"), exit(1);
+    }
+    free(worker);
     return all;
 }
 
@@ -506,7 +511,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
             holarchy_hear(&h, buf[i]);
             if (i >= got / 2 && steps1 && h.lv[1].m.steps > steps1 && h.lv[1].m.heard_flow)
                 unit_spent += hold_lg((size_t)1 << (SPAN_PLACES >> 1)) - hold_lg(h.lv[1].m.heard_flow), units++;
-            size_t flow = h.lv[0].m.heard_flow, k = buf[i] >= 2, is = flow == h.lv[0].m.most_flow;
+            size_t flow = h.lv[0].m.heard_flow, k = buf[i] >= 2, is = flow >= h.lv[0].m.most_flow; /* told whole, the contexts give her best nothing */
             size_t cost = flow ? hold_lg((size_t)1 << (SPAN_PLACES >> 1)) - hold_lg(flow) : (size_t)((SPAN_PLACES >> 1) + 1) << HOLD_FRACTION;
             if (met[k]++ >= all[k] / 2) {
                 spent[k] += cost, counted[k]++, right[k] += is;

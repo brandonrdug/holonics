@@ -3,8 +3,8 @@
  * Complex. Vertices are contexts: the ground (the empty context), one port a symbol (the context of one symbol), and the dual
  * vertex of each face. A face sigma = (u0, u1) -> v fires at a moment when u0 was active the moment before and u1 is active now,
  * so v holds the context u0's then u1's: the active vertices at a moment are every held context that ends there, each once. A
- * vertex's depth is its context's length. Faces are born where she misses (division) and vertices whose futures agree within their
- * own sampling noise are glued into one class (fusion, `simplex_quotient`), after which the complex is a graph, not a tree.
+ * vertex's depth is its context's length. Faces are born where she misses (division); the complex is a tree. (Fusion, gluing
+ * vertices whose futures agree, never ran on the stream and left on December 14; its last tree is b747cbd2f.)
  *
  * Counts of counts. Each vertex holds, for each port it has been followed by, a count c(w): at the deepest active vertex the times
  * w followed it; at every shallower one the number of distinct deeper vertices through which w first arrived there (a new edge
@@ -263,8 +263,7 @@ typedef struct Simplex {
     size_t n_v, max_depth;
     Records vx;                   /* the vertices */
     Blocks ex, fx;                /* each vertex's edges, and its faces in the order of their ports: found by halving */
-    size_t *merged, merged_cap;   /* each vertex's class, once one has been glued */
-    size_t *u0_head, link_cap;    /* the faces each vertex starts as a list, newest first, once fusion or the card reads them */
+    size_t *u0_head, link_cap;    /* the faces each vertex starts as a list, newest first, once the card or a reader asks */
     size_t *v_wave, *prev_wave, wave_cap; /* the card's waves: every wave is one pulse W, and the cores read only who is active */
 
     size_t n_edges;
@@ -272,7 +271,7 @@ typedef struct Simplex {
     bool ground_unordered;               /* a ground edge was made out of port order: its running sums are not a port's */
 
     size_t n_faces, face_cap;
-    Face *face;                   /* the faces as they were born, kept once fusion, the card or a reader asks (simplex_faces) */
+    Face *face;                   /* the faces as they were born, kept once the card or a reader asks (simplex_faces) */
     size_t *f_u0, *f_u1, f_cap;
 
     Tally *tally;
@@ -306,9 +305,8 @@ typedef struct Simplex {
     Place *waves;                        /* the places' waves, while another's is the medium's */
     size_t n_waves, waves_cap, here;     /* and the place whose wave it is */
     size_t *changes, n_changes, changes_cap; /* what a moment changes, met at its end: credits, counts, a division */
-    size_t steps, heard, hits, births, quotients; /* steps: a place's moment each; moments: one however many places hear */
+    size_t steps, heard, hits, births; /* steps: a place's moment each; moments: one however many places hear */
     size_t moments;
-    bool folded;                 /* a class has been glued: a face may then join any two classes, and the sweep reads them all */
     bool learns;                 /* writing learns from what she writes, as hearing does */
     size_t heard_flow, most_flow; /* hearing: the world's symbol's flow as it came, and the flow of what she would have said */
     size_t remainder;            /* her one carried remainder, a whole number from one pulse up: its top span */
@@ -347,8 +345,8 @@ void simplex_init(Simplex *s, Card *card);
 void simplex_free(Simplex *s);
 void simplex_reset_wave(Simplex *s);
 
-size_t simplex_canon(const Simplex *s, size_t v);
 size_t simplex_kind(const Simplex *s, size_t v);
+size_t simplex_depth(const Simplex *s, size_t v); /* how many symbols v's context holds */
 const Face *simplex_faces(Simplex *s); /* the faces as they were born, laid out on first asking and kept from then on */
 size_t simplex_ensure_port(Simplex *s, size_t sym);
 
@@ -367,9 +365,6 @@ size_t simplex_heed(Simplex *s, size_t sym);
  * learns as hearing does. */
 void simplex_learn(Simplex *s, size_t sym);
 
-/* Fusion: glue face vertices whose futures one class describes more cheaply than two (Pearson's statistic against the description
- * cost of the second class's free counts), recursively over their extensions. Returns how many were glued. */
-size_t simplex_quotient(Simplex *s);
 
 /* A stretch of the last `span` symbols the medium hears, from the next moment on. */
 void simplex_stretch(Simplex *s, size_t span);
@@ -500,7 +495,7 @@ size_t simplex_ground_count(const Simplex *s, size_t p, size_t *all);
  * each wave moves on. One place is one step (simplex_step). */
 void simplex_moment(Simplex *s, size_t n, const size_t *place, const size_t *sym, Heard *out);
 /* The medium laid on the card: moments are heard there, a lane a place, until it is brought back to the cores (card NULL),
- * where she writes. Unfolded, the ground in port order, nothing lent and no stretch. */
+ * where she writes. The ground in port order, nothing lent and no stretch. */
 void simplex_lay(Simplex *s, Card *card);
 /* Place k's wave becomes the medium's: what she writes, follows or is lent goes through it. */
 void simplex_enter(Simplex *s, size_t k);
