@@ -928,14 +928,15 @@ class Steps:
         self.pairs = {}                    # (rest, reveal) -> the stretches heard, each once, and how many of its tries live
         self.turned = {}                   # (rest, reveal, mark) -> the kinds its tries read a label as turned by
         self.tries, self.kept = {}, []     # by (rest, reveal, mark, how the label is read); the kept ones in the order kept
-        self.found = {}                    # by kept try: the history last named, and its label
+        self.found = {}                    # by kept try, at this place: its learning then, the history last named, and its label
+        self.learned = {}                  # by try: how often it has learned
 
     def enter(self, k):
         """Place k's line becomes the one heard, followed and told."""
         if k == self.here:
             return
-        self.places[self.here] = (self.since, self.turns, self.line, self.clean)
-        self.since, self.turns, self.line, self.clean = self.places.pop(k, ([None] * self.kinds, [0] * self.kinds, [], {}))
+        self.places[self.here] = (self.since, self.turns, self.line, self.clean, self.found)
+        self.since, self.turns, self.line, self.clean, self.found = self.places.pop(k, ([None] * self.kinds, [0] * self.kinds, [], {}, {}))
         self.here = k
 
     # a column is (place from the right, segment, kind): segment 0 a history before its mark (or all of it), 1 after the mark,
@@ -1072,11 +1073,11 @@ class Steps:
             if self.sound(t, lam) and self.named(key, self.history(list(seg[:i]), m)) not in (None, tuple(seg[i + 1:])):
                 t["wrongs"].add(heard[b][0])
                 t["wrong"] += 1
-                self.found.pop(key, None)
+                self.learned[key] = self.learned.get(key, 0) + 1
                 return True
         t["rows"] = rows
         t.pop("digits", None)
-        self.found.pop(key, None)
+        self.learned[key] = self.learned.get(key, 0) + 1
         return False
 
     def worth_keeping(self, key, t, name):
@@ -1100,7 +1101,7 @@ class Steps:
         while q < len(t["rows"]) and t["rows"][q][0] < pivot:
             q += 1
         t["rows"].insert(q, (pivot, row))
-        self.found.pop(key, None)
+        self.learned[key] = self.learned.get(key, 0) + 1
         if t["kept_at"] and not self.sound(t, lam):   # a kept try's label that would put two at one place: a label got wrong
             del t["rows"][q]
             if new:
@@ -1528,9 +1529,9 @@ class Steps:
         if history is None:
             return None
         was = self.found.get(key)
-        if was is None or was[0] != tuple(line[:i]):
-            was = self.found[key] = (tuple(line[:i]), self.named(key, history))
-        label, written = was[1], tuple(line[i + 1:])
+        if was is None or was[:2] != (self.learned.get(key, 0), tuple(line[:i])):
+            was = self.found[key] = (self.learned.get(key, 0), tuple(line[:i]), self.named(key, history))
+        label, written = was[2], tuple(line[i + 1:])
         if label is None or written != label[:len(written)]:
             return None
         return label[len(written)] if len(written) < len(label) else z

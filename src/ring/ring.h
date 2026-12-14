@@ -361,14 +361,21 @@ typedef struct {
     size_t n_wrongs, wrongs_cap;
     Passage *seen;                    /* a reading in another order: the stretches it has checked, each once */
     size_t n_seen, seen_cap;
-    size_t *asked, n_asked, asked_cap, *answer, n_answer, answer_cap; /* the history last named, and its label */
+    size_t *answer, n_answer, answer_cap, version; /* the label it last named; and how often it has learned, so a place's
+                                                    * memory of what it named is known to be of the try as it stands */
     size_t *worth, n_worth, worth_cap, worth_rows; /* the worths read off its columns as they stood at worth_rows (one on): (column
                                                     * and way, worth) pairs in order */
     size_t digit_rows, nought, one, base, *digit; /* a placed reading's numerals as its equations gave them when they were
                                                     * digit_rows (one on; nought: not found): by kind, the worth of a kind its
                                                     * labels end in (NONE for another), the nought, the one and the base */
-    bool answered, has_answer, dead;
+    bool dead;
 } Try;
+
+typedef struct {
+    size_t try, version, *asked, n_asked, asked_cap, *answer, n_answer, answer_cap; /* a kept try's last history at a place, its
+                                                                                   * label, and the try's learning then */
+    bool has_answer;
+} Named_at;
 
 typedef struct {
     Passage *passage; /* the stretches heard, each once, in order */
@@ -392,6 +399,9 @@ typedef struct {
     Clean *clean;                    /* by pair, in order */
     size_t n_clean, clean_cap;
     size_t *line, n_line, line_cap;  /* what was heard or written since the prompt began, for the kept tries */
+    Named_at *named;                 /* what the kept tries last named here: each place's histories are its own (one memory for
+                                      * all 4,096 places was named anew at 2,781,912 of 2,789,812 askings, a place's at 871,401) */
+    size_t n_named, named_cap;
 } Course;
 
 typedef struct {

@@ -1014,7 +1014,7 @@ static void try_dies(Steps *s, Try *t) {
     for (size_t r = 0; r < t->n_rows; r++) vector_free(&t->row[r]);
     for (size_t w = 0; w < t->n_wrongs; w++) free(t->wrongs[w].sym);
     for (size_t w = 0; w < t->n_seen; w++) free(t->seen[w].sym);
-    free(t->label), free(t->label_n), free(t->row), free(t->asked), free(t->answer), free(t->digit), free(t->worth), free(t->wrongs), free(t->seen);
+    free(t->label), free(t->label_n), free(t->row), free(t->answer), free(t->digit), free(t->worth), free(t->wrongs), free(t->seen);
     size_t rest = t->rest, reveal = t->reveal, mark = t->mark, read = t->read;
     *t = (Try){.rest = rest, .reveal = reveal, .mark = mark, .read = read, .dead = true};
     s->n_dead++, s->pair[rest * s->kinds + reveal].live--;
@@ -1075,7 +1075,7 @@ static void learn(Steps *s, size_t which, const Vector *history, const size_t *l
     while (at < t->n_rows && t->row[at].term[0].col < v.term[0].col) at++;
     t->row = room_for(t->row, &t->rows_cap, t->n_rows + 1, sizeof *t->row);
     memmove(t->row + at + 1, t->row + at, (t->n_rows - at) * sizeof *t->row);
-    t->row[at] = v, t->n_rows++, t->answered = false;
+    t->row[at] = v, t->n_rows++, t->version++;
     if (t->kept_at && !sound(s, t)) { /* a kept try's label that would put two at one place: a label it got wrong */
         vector_free(&t->row[at]);
         memmove(t->row + at, t->row + at + 1, (t->n_rows - at - 1) * sizeof *t->row), t->n_rows--;
@@ -1424,7 +1424,7 @@ static void rows_become(Try *t, Solved *e) { /* the try's equations become these
     for (size_t r = 0; r < e->n; r++) vector_free(&e->made[r]);
     free(e->made);
     t->row = e->row, t->n_rows = e->n, t->rows_cap = e->cap, *e = (Solved){0};
-    t->digit_rows = t->worth_rows = 0, t->n_worth = 0, t->answered = false;
+    t->digit_rows = t->worth_rows = 0, t->n_worth = 0, t->version++;
 }
 
 static bool named(const Steps *s, Try *t, const Vector *history);
@@ -1466,7 +1466,7 @@ static bool mend(Steps *s, const Reveals *pair, Try *t, size_t a, size_t b) {
         (void)history_of(s, g->sym, i, t->mark, &h);
         mended = sound(s, t) && named(s, t, &h) && !(t->n_answer == g->n - i - 1 && !memcmp(t->answer, g->sym + i + 1, t->n_answer * sizeof *t->answer));
         vector_free(&h);
-        t->answered = false;
+        t->version++;
         if (mended) wrong_label(t, g->sym, g->n);
     }
     if (!mended) {
@@ -1522,7 +1522,8 @@ void steps_free(Steps *s) {
     for (size_t i = 0; i < s->n_tries; i++) try_dies(s, &s->tries[i]);
     for (size_t k = 0; k < s->n_place; k++) {
         Course *c = &s->place[k];
-        free(c->heard), free(c->last), free(c->open), free(c->turns), free(c->clean), free(c->line);
+        for (size_t m = 0; m < c->n_named; m++) free(c->named[m].asked), free(c->named[m].answer);
+        free(c->heard), free(c->last), free(c->open), free(c->turns), free(c->clean), free(c->line), free(c->named);
     }
     for (size_t at = 0; at < s->kinds * s->kinds; at++) {
         for (size_t i = 0; i < s->pair[at].n_passages; i++) free(s->pair[at].passage[i].sym);
@@ -1835,16 +1836,28 @@ static size_t foretold(Steps *s, Try *t) {
         free(say);
         return next;
     }
-    if (!t->answered || t->n_asked != n || memcmp(t->asked, line + from, n * sizeof *line)) { /* a history not the last named */
+    Course *here = course_of(s);
+    size_t which = (size_t)(t - s->tries), k = 0;
+    while (k < here->n_named && here->named[k].try != which) k++;
+    if (k == here->n_named) {
+        here->named = room_for(here->named, &here->named_cap, k + 1, sizeof *here->named);
+        here->named[here->n_named++] = (Named_at){.try = which, .version = NONE};
+    }
+    Named_at *mo = &here->named[k];
+    if (mo->version != t->version || mo->n_asked != n || memcmp(mo->asked, line + from, n * sizeof *line)) { /* a history not the
+                                                                                                        * last named here */
         Vector history;
         bool holds = history_of(s, line + from, n, t->mark, &history);
-        t->asked = room_for(t->asked, &t->asked_cap, n + 1, sizeof *t->asked);
-        memcpy(t->asked, line + from, n * sizeof *line), t->n_asked = n, t->answered = true;
-        t->has_answer = holds && named(s, t, &history);
+        mo->asked = room_for(mo->asked, &mo->asked_cap, n + 1, sizeof *mo->asked);
+        memcpy(mo->asked, line + from, n * sizeof *line), mo->n_asked = n, mo->version = t->version;
+        mo->has_answer = holds && named(s, t, &history), mo->n_answer = mo->has_answer ? t->n_answer : 0;
+        mo->answer = room_for(mo->answer, &mo->answer_cap, mo->n_answer + 1, sizeof *mo->answer);
+        if (mo->n_answer) memcpy(mo->answer, t->answer, mo->n_answer * sizeof *mo->answer);
         vector_free(&history);
     }
-    if (!t->has_answer || written > t->n_answer || memcmp(t->answer, line + at + 1, written * sizeof *line)) return NONE; /* or she has left the label */
-    return written < t->n_answer ? t->answer[written] : t->rest;
+    if (!mo->has_answer || written > mo->n_answer || memcmp(mo->answer, line + at + 1, written * sizeof *line)) return NONE; /* or
+                                                                                                        * she has left the label */
+    return written < mo->n_answer ? mo->answer[written] : t->rest;
 }
 
 size_t steps_said(Steps *s) {
