@@ -257,12 +257,12 @@ This section is the one place the state is kept; it is rewritten in place.
   the world's knows them by 534 and 112; through the levels, 717 and 109. Beside the world
   ([`tools/loudness.py`](tools/loudness.py)): loudness within 3 dB at the quiet tenth, the middle and the loud tenth, 33% of
   frames silent (25%), 77% of live frames pitched (70%), a frame's shape knowing the next's by 504 millibits (570). These
-  reads are needed and are not enough: four times they passed what the ear did not, and a read of bare tones I leaned on
-  finds them in the world's own speech from 1 to 31 frames in 100 by the speaker. No word is claimed; this form has not
-  been heard. The 3,000 spoken digits after the thirty minutes were laid offset by half their interval where the speech is
-  signed, so every number on them before December 13 was heard wrapped at nought. On the world fixed, her writer given the
-  world's own kinds, pitch and level for 60 of them says digits a classical listener (MFCC with time warping) names 41 times
-  (the world's own 59, chance 6): the words survive her kinds and her writer, and are lost in the order. Twin: a mixed-excitation linear-predictive vocoder with a speaker state and a context model over its codes.
+  reads are needed and are not enough: four times they passed what the ear did not. The 3,000 spoken digits after the
+  thirty minutes were laid offset where the speech is signed, so every number on them before December 13 was heard
+  wrapped at nought. On the world fixed, her writer given the world's own kinds, pitch and level for 60 of them says
+  digits a classical listener (MFCC with time warping) names 41 times (the world's own 59, chance 6). Of 300 held back, named by the nearest of 2,700 warped in time: by her frames' own
+  reflections 282 (MFCC 97 of 100), by her kinds' forms over each frame 259, by the kinds alone 222, as bare symbols 188,
+  her table by place 209. The word is lost in the classing. Twin: a mixed-excitation linear-predictive vocoder with a speaker state and a context model over its codes.
 - **Kinds** ([`src/kind`](src/kind/kind.h)). She had no nearness between contexts: after "the alpha sat", "the beta sat"
   (20 times each) and "the alpha jumps" (5) she gives "jumps" none in 1,000 after "the beta ". (Interior modes, each context
   joining the mode whose futures agree with its own, gave it 31 and nothing on real text, so they are not in the medium.) A
