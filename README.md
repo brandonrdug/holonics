@@ -129,9 +129,9 @@ This section is the one place the state is kept; it is rewritten in place.
   now learns nothing from a question ([`holarchy_ask`](src/holarchy/holarchy.h)), and names 458 of the 500 (453 taught).
   With the steps a place each, told on the card, and a school of products and eight quotient lines laid in, that world
   takes 697 seconds: 8 of 8 one-digit products (7 never said) and 8 of 8 quotients (none heard), the sums and differences
-  200 of 200, 156 rows closed and none broken, 451 of 500 named. Beside the card the rings score each whole turn on it and mix nothing
-  as they hear (`unsaid`), which the reference holds to learn the same: on one core that pass alone took most of 685
-  seconds.
+  200 of 200, 156 rows closed and none broken, 451 of 500 named. The rings score each whole turn on the card (`unsaid`).
+  The steps' places say and hear on every core, rare learning in place order, the lines kept: the 12.1 MB places
+  72.7 to 35.9 seconds, the card a fifth busy.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
@@ -257,27 +257,16 @@ This section is the one place the state is kept; it is rewritten in place.
   the world's knows them by 534 and 112; through the levels, 717 and 109. Beside the world
   ([`tools/loudness.py`](tools/loudness.py)): loudness within 3 dB at the quiet tenth, the middle and the loud tenth, 33% of
   frames silent (25%), 77% of live frames pitched (70%), a frame's shape knowing the next's by 504 millibits (570). These
-  reads are needed and are not enough: four times they passed what the ear did not. The 3,000 spoken digits after the
+  reads are not enough: four times they passed what the ear did not. The 3,000 spoken digits after the
   thirty minutes were laid offset where the speech is signed, so every number on them before December 13 was heard
   wrapped at nought. On the world fixed, her writer given the world's own kinds, pitch and level for 60 of them says
   digits a classical listener (MFCC with time warping) names 41 times (the world's own 59, chance 6). Of 300 held back, named by the nearest of 2,700 warped in time: by her frames' own
   reflections 282 (MFCC 97 of 100), by her kinds' forms over each frame 259, by the kinds alone 222, as bare symbols 188,
   her table by place 209. The word is lost in the classing; bores priced over the stretches each holds named 272 of these
   but 615 of 1,500 from speakers never heard (672): struck. Twin: a mixed-excitation linear-predictive vocoder with a speaker state and a context model over its codes.
-- **Kinds** ([`src/kind`](src/kind/kind.h)). She had no nearness between contexts: after "the alpha sat", "the beta sat"
-  (20 times each) and "the alpha jumps" (5) she gives "jumps" none in 1,000 after "the beta ". A
-  kind is a class of units that stand where one another stand. Neither the kinds nor their number is told: units are dealt
-  into kinds by exchange, and the number of kinds doubles while what the kinds' order and their members' names take to say
-  falls. Each kind keeps a ring of its last members; a medium of its own hears the kinds; and what that path and the rings
-  expect is lent to level 1's wave as a second path. Beside the words it pays and in their place it costs: on 8 MB of
-  prose as words, one small model run each way, the words take 7.78 bits each, kinds and places in their stead 8.16, the
-  words with kinds and places beside them 7.27. Over her own units at 8 MB she keeps 256 kinds (128 at 2 MB), some plain
-  to the eye (`government term system file package error solution problem`; `change install detect need start limit
-  execute check fix`; `tion ion ture ence sion`; `government. energy. device. example. file.`), and level 1 spends 1.2%
-  fewer bits on the units it knew, tenth after tenth; the second path's tube holds a fifth of its wave. None of it reaches
-  the letters: with level 1 lending ahead they spent 1,944 millibits at 2 MB with kinds and 1,942 without, for a
-  ring member's share is too small to be passed down. So nothing she writes has changed, no name comes back, and the
-  alpha and beta are not asked again. It hears at a quarter of the speed, at her place, on the cores.
+- **Kinds** (`src/kind`, last in `d44798f71`): units dealt into classes by exchange, lent to level 1 as a second path. Level 1
+  spent 1.2% fewer bits on the units it knew; the letters 1,944 millibits at 2 MB with kinds and 1,942 without. Nothing read
+  them; they left on December 13.
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem; of 177 of its strongest theorems
   on the machine's mechanisms, 25 carry an argument of their own.
 - **The tree was cut on December 6**; what left is listed in [research/README](research/README.md).

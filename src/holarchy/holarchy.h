@@ -21,10 +21,8 @@
  * (simplex_near): the deepest active context whose last deal was at this place says the letter that came then, as a share by its
  * rate. On the cores and the card alike.
  *
- * Kinds. Level 1's units are heard by the kinds (src/kind), chosen again each time the units heard at her place double (`kinded`);
- * what the kinds' path and the rings expect next is lent to level 1's wave as a second path, a junction whose tube learns its
- * worth, when she hears and when she says. At her place, on the cores. (What level 1 expected, lent down to the letters, saved
- * them 0.2% and cost the `again` rows: it left on December 13.)
+ * (The kinds of level 1's units, lent to its wave as a second path, left on December 13: nothing they gave reached the letters.
+ * What level 1 expected, lent down to the letters, saved them 0.2% and cost the `again` rows: it left the same day.)
  *
  * Knowers. A part of her beside the contexts that keeps a state the bottom's symbols act on (src/ring: what is open, where a
  * sum stands) hears every symbol her place hears and tells the bottom's wave what its state expects (simplex_tell), a junction
@@ -46,7 +44,6 @@
 #define HOLARCHY_H
 
 #include "hold/hold.h"
-#include "kind/kind.h"
 #include "simplex/simplex.h"
 
 typedef struct {
@@ -137,11 +134,10 @@ typedef struct {
     Knower *knower;                    /* the knowers of the bottom level, in the order given */
     size_t n_knowers, knower_cap;
     size_t *told, told_cap;            /* a saying: a tilt for each bottom symbol */
+    size_t *tilts, tilts_cap, *said_state, said_cap; /* and many places' at once, a place and placed knower each (said_at: said) */
+    bool *said_at;
     size_t *wrote, n_wrote, wrote_cap; /* while she says: level 1's units since the prompt began, those heard and then her own */
     size_t *wrote_in, wrote_from;      /* for each, the lendings that took it, a binary place each; where her own begin */
-    bool kinded;                       /* level 1's units have kinds, lent to its wave as a second path */
-    Kinds kinds;
-    size_t *kind_lent, kind_lent_cap;  /* what the kinds lend level 1: the ports, then the shares */
     size_t *beside, beside_cap;        /* what a knower lends beside the contexts: the ports, then their masses */
     /* By node of level 0's runs: the units heard that pass through its run and that are its run; and how many it has cut. */
     size_t *through, *ended, counted_cap, units;

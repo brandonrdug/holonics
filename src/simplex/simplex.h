@@ -329,8 +329,8 @@ typedef struct Simplex {
     size_t d_v_cap, d_f_cap, d_bf_cap;
     size_t d_prev_bf, d_act_bf, d_prev_wave, d_v_wave;
     size_t d_f_u0, d_f_u1, d_f_out;
-    size_t banded, *band_key, *band_w, band_cap; /* her mouth draws symbols below `banded` a band at a time (the mouth by
-                                                  * bands), and the ports' keys and the kinds' weights it lays */
+    size_t banded, band_first, *band_key, *band_w, band_cap; /* her mouth draws `banded` symbols from `band_first` a band at a
+                                                  * time (the mouth by bands), and the ports' keys and the kinds' weights it lays */
     size_t *near, near_cap;      /* by vertex, once the passage is asked for (simplex_near): its last deal, the moment, place, port */
     size_t *near_said, near_said_cap; /* by class (binary places of a vertex's depth, of a deal's age): sayings, then those right */
     size_t near_j, *near_say, near_say_cap, near_floor; /* its first junction, one on (nought: asked for none); by place, what it
@@ -447,6 +447,14 @@ typedef struct {
     /* For a knower beside the contexts that is hers: whether its state is hers now (the rings: a figure held for the turn she is
      * saying). As she says, its share then holds the whole wave that reaches it (simplex_hold_whole). None: whenever she says. */
     bool (*holds)(void *self);
+    /* Where many places tell at once (a place each): `telling(self, true)` before, `false` after, and between them `says_at`,
+     * place k's saying, on any core and many places at once, its states and tables held still. None: one place at a time. */
+    void (*telling)(void *self, bool many);
+    bool (*says_at)(void *self, size_t k, size_t *tilt, size_t n_sym, size_t *state);
+    /* And where many places hear at once: `hear_at`, places from to to of the moment's n hearing their symbols, each place's own
+     * part, on any core; then, place by place in order, `enter` and `hear_rest`, what they learn together. None: `hear`. */
+    void (*hear_at)(void *self, size_t n, const size_t *place, const size_t *sym, size_t from, size_t to);
+    void (*hear_rest)(void *self, size_t sym);
 } Knower;
 void simplex_tell(Simplex *s, size_t k, const size_t *tilt, size_t n_sym);
 /* The same, told whole: the junction holds what its tilt moves over all, B / (the least tilt + B) of the wave that reaches it,
@@ -490,7 +498,7 @@ static inline size_t simplex_weighed(size_t t, size_t w) {
     if (a <= half) return z >> (half - a);
     return z >> (SPAN_PLACES - (a - half)) ? ~(size_t)0 : z << (a - half);
 }
-/* The mouth by bands. Symbols below K = `banded` are kinds of one thing (the greys of a pixel), drawn a band at a time: first
+/* The mouth by bands. The K = `banded` symbols from `band_first` are kinds of one thing (the greys of a pixel), drawn a band at a time: first
  * whether the kind is nought, then the Gray code's binary places of the others, the coarse band first. The flow met by itself
  * at a band's two sides weighs them, so nought's drive is its flow's square and an inked kind's is the square of all the ink,
  * then at each band below the square of its side over the squares of both. Met by itself over sixteen kinds at once, a pixel

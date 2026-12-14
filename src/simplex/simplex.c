@@ -2577,7 +2577,7 @@ static void band_weigh(Simplex *s, const size_t *f) {
     }
     s->band_w[0] = (size_t)1 << half; /* the kinds together drive as their flows met by themselves: only how they share it moves */
     for (size_t x = 0; x < K && banded; x++) s->band_w[x + 1] = product(s->band_w[x + 1], met, "a kind's weight") / banded;
-    for (size_t p = 0; p < np; p++) s->band_key[p] = s->port_sym[p] < K ? s->port_sym[p] + 1 : 0;
+    for (size_t p = 0; p < np; p++) s->band_key[p] = s->port_sym[p] - s->band_first < K ? s->port_sym[p] - s->band_first + 1 : 0;
     simplex_weigh(s, s->band_key, np, s->band_w, K + 1);
     free(F);
 }
@@ -2602,7 +2602,7 @@ size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to) {
         size_t v = s->chain[i];
         if (vf(s, v, V_N)) cand[nc++] = top_port(s, v);
     }
-    for (size_t x = 0; x < s->banded; x++) /* and the kinds drawn by bands, gathered with them */
+    for (size_t x = s->band_first; x - s->band_first < s->banded; x++) /* and the kinds drawn by bands, gathered with them */
         if (x < s->port_of_len && s->port_of[x] != NONE) cand[nc + nk++] = s->port_of[x];
     if (card && nc + nk) {
         card_room(w->card, &w->gather, &w->gathered, &w->gathers, nc + nk);
@@ -2614,7 +2614,7 @@ size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to) {
     if (s->banded) {
         size_t *kf = nought(s->banded, sizeof *kf);
         for (size_t x = 0, i = nc; x < s->banded; x++)
-            if (x < s->port_of_len && s->port_of[x] != NONE) kf[x] = cf[i++];
+            if (x + s->band_first < s->port_of_len && s->port_of[x + s->band_first] != NONE) kf[x] = cf[i++];
         band_weigh(s, kf), free(kf);
     }
     for (size_t i = 0; i < nc; i++)

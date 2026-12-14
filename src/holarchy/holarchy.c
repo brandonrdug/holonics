@@ -67,12 +67,12 @@ void holarchy_init(Holarchy *h, size_t levels) {
     for (size_t k = 0; k < h->n; k++) level_init(&h->lv[k]);
     hold_init(&h->hold);
     h->letters = true;
-    kinds_init(&h->kinds), saying_clear(&h->said, 0);
+    saying_clear(&h->said, 0);
     h->said_class = NONE;
 }
 
 void holarchy_surfaces(Holarchy *h, Crew *crew, Card *card) {
-    h->hold.crew = h->kinds.crew = crew, hold_card(&h->hold, card);
+    h->hold.crew = crew, hold_card(&h->hold, card);
     for (size_t k = 0; k < h->n; k++) simplex_write_on(&h->lv[k].m, card), h->lv[k].m.crew = crew;
 }
 
@@ -92,7 +92,7 @@ void holarchy_free(Holarchy *h) {
     for (size_t p = 0; p < h->n_places; p++) lendings_free(h->places[p].lending, h->places[p].n_lending);
     for (size_t c = 0; c < h->n_scratch; c++) free(h->scratch[c].spell), free(h->scratch[c].out);
     free(h->places), free(h->scratch), free(h->knower), free(h->told), free(h->wrote), free(h->wrote_in);
-    kinds_free(&h->kinds), free(h->kind_lent), free(h->beside);
+    free(h->beside), free(h->tilts), free(h->said_at), free(h->said_state);
     free(h->through), free(h->ended), free(h->said_drawn), free(h->v_ground), free(h->v_held), saying_free(&h->said);
     hold_free(&h->hold);
     memset(h, 0, sizeof *h);
@@ -370,7 +370,7 @@ static bool voice_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     return saying_says(&h->said, h, h->lv[0].places[h->here].at, tilt, n_sym);
 }
 
-Knower holarchy_voice(Holarchy *h) { return (Knower){h, voice_hears, voice_hears, voice_rests, voice_says, false, true, NULL, NULL, NULL}; }
+Knower holarchy_voice(Holarchy *h) { return (Knower){h, voice_hears, voice_hears, voice_rests, voice_says, false, true, NULL, NULL, NULL, NULL, NULL, NULL, NULL}; }
 
 static void knowers_tell(Holarchy *h, bool saying, bool placed) { /* placed: only those with a place each, at the medium's place */
     Simplex *m = &h->lv[0].m;
@@ -406,22 +406,77 @@ static void knowers_enter(Holarchy *h, size_t k) { /* place k's state in every k
         if (h->knower[i].enter) h->knower[i].enter(h->knower[i].self, k);
 }
 
-/* Many places at once: each place's knowers (those with a place each) tell its wave, the places in order. */
-static void knowers_tell_places(Holarchy *h, size_t n, const size_t *place) {
-    Simplex *m = &h->lv[0].m;
-    bool any = false;
-    for (size_t i = 0; i < h->n_knowers; i++) any |= h->knower[i].enter != NULL;
-    if (!any) return;
-    for (size_t i = 0; i < n; i++) knowers_enter(h, place[i]), simplex_enter(m, place[i]), knowers_tell(h, false, true);
-    knowers_enter(h, h->here), simplex_enter(m, h->here);
+typedef struct { Holarchy *h; const size_t *place; size_t n_sym, n_placed, n, ways; } Tellers;
+
+/* The places a way apart, their knowers saying where each stands: the world's places lie in order, so a stretch of it that holds
+ * all the saying (a school) is shared over every core and not left to one. */
+static void tell_part(void *ctx, size_t core, size_t from, size_t to) {
+    const Tellers *t = ctx;
+    Holarchy *h = t->h;
+    (void)core;
+    for (size_t way = from; way < to; way++)
+        for (size_t i = way; i < t->n; i += t->ways)
+            for (size_t j = 0, q = 0; j < h->n_knowers; j++)
+                if (h->knower[j].enter) {
+                    size_t at = i * t->n_placed + q++;
+                    h->said_at[at] = h->knower[j].says_at(h->knower[j].self, t->place[i], h->tilts + at * t->n_sym, t->n_sym, &h->said_state[at]);
+                }
 }
 
-/* And each hears its place's symbol, the places in order: what they learn meets in that order. */
-static void knowers_hear_places(Holarchy *h, size_t n, const size_t *place, const size_t *sym) {
+/* Many places at once: each place's knowers (those with a place each) tell its wave, the places in order. Where each of them can
+ * say at any place without moving (says_at), the places say on every core at once, and then tell in order. */
+static void knowers_tell_places(Holarchy *h, size_t n, const size_t *place) {
+    Simplex *m = &h->lv[0].m;
+    size_t placed = 0, at_once = 1;
+    for (size_t i = 0; i < h->n_knowers; i++) placed += h->knower[i].enter != NULL, at_once &= !h->knower[i].enter || (h->knower[i].says_at && !h->knower[i].beside);
+    if (!placed || !m->n_ports) return;
+    if (!at_once) {
+        for (size_t i = 0; i < n; i++) knowers_enter(h, place[i]), simplex_enter(m, place[i]), knowers_tell(h, false, true);
+        knowers_enter(h, h->here), simplex_enter(m, h->here);
+        return;
+    }
+    Tellers t = {h, place, m->port_of_len, placed, n, crew_size(h->hold.crew)};
+    h->tilts = room_for(h->tilts, &h->tilts_cap, n * placed * t.n_sym + 1, sizeof *h->tilts);
+    h->said_at = room_for(h->said_at, &h->said_cap, n * placed + 1, sizeof *h->said_at);
+    h->said_state = resized(h->said_state, h->said_cap, sizeof *h->said_state);
+    for (size_t j = 0; j < h->n_knowers; j++)
+        if (h->knower[j].enter && h->knower[j].telling) h->knower[j].telling(h->knower[j].self, true);
+    crew_run(h->hold.crew, t.ways, tell_part, &t);
+    for (size_t j = 0; j < h->n_knowers; j++)
+        if (h->knower[j].enter && h->knower[j].telling) h->knower[j].telling(h->knower[j].self, false);
     for (size_t i = 0; i < n; i++) {
+        simplex_enter(m, place[i]);
+        for (size_t j = 0, q = 0; j < h->n_knowers; j++)
+            if (h->knower[j].enter && h->said_at[i * placed + q++])
+                simplex_tell(m, j + h->n_knowers * h->said_state[i * placed + q - 1], h->tilts + (i * placed + q - 1) * t.n_sym, t.n_sym);
+    }
+    simplex_enter(m, h->here);
+}
+
+typedef struct { Holarchy *h; size_t n; const size_t *place, *sym; } Hearers;
+
+static void hear_part(void *ctx, size_t core, size_t from, size_t to) { /* a run of places, each its own part of hearing */
+    const Hearers *e = ctx;
+    (void)core;
+    for (size_t j = 0; j < e->h->n_knowers; j++)
+        if (e->h->knower[j].enter) e->h->knower[j].hear_at(e->h->knower[j].self, e->n, e->place, e->sym, from, to);
+}
+
+/* And each hears its place's symbol, the places in order: what they learn meets in that order. Where each such knower's places
+ * can hear their own parts apart (hear_at), they do so on every core at once first. */
+static void knowers_hear_places(Holarchy *h, size_t n, const size_t *place, const size_t *sym) {
+    bool at_once = true, any = false;
+    for (size_t j = 0; j < h->n_knowers; j++)
+        if (h->knower[j].enter) any = true, at_once &= h->knower[j].hear_at && h->knower[j].hear_rest;
+    if (any && at_once) {
+        Hearers e = {h, n, place, sym};
+        for (size_t i = 0; i < n; i++) knowers_enter(h, place[i]); /* each place's state made, on this core */
+        crew_run(h->hold.crew, n, hear_part, &e);
+    }
+    for (size_t i = 0; i < n && any; i++) {
         knowers_enter(h, place[i]);
         for (size_t j = 0; j < h->n_knowers; j++)
-            if (h->knower[j].enter) h->knower[j].hear(h->knower[j].self, sym[i]);
+            if (h->knower[j].enter) (at_once ? h->knower[j].hear_rest : h->knower[j].hear)(h->knower[j].self, sym[i]);
     }
     knowers_enter(h, h->here);
 }
@@ -499,30 +554,6 @@ static void on_part(void *ctx, size_t core, size_t from, size_t to) {
     for (size_t i = from; i < to; i++) lendings_on(&m->h->places[m->place[i]], m->sym[i]);
 }
 
-/* ---- kinds: a second path for level 1 -------------------------------------------------------------------------------------- */
-
-/* Level 1 has moved on by a unit at her place: the kinds hear it (or follow it, where she said it), are chosen again where the
- * units heard have doubled, and what their path and rings expect next is lent to level 1's wave. */
-static void kinded_on(Holarchy *h, size_t unit, bool heard) {
-    Simplex *m = &h->lv[1].m;
-    Kinds *k = &h->kinds;
-    if (m->laid.card) return;
-    size_t n_heard;
-    const size_t *seq = heard_at(&h->hold, h->here, &n_heard);
-    if (heard) {
-        kinds_hear(k, unit);
-        if (n_heard > 1 && !(n_heard & (n_heard - 1))) kinds_grow(k, seq, n_heard);
-    } else
-        kinds_follow(k, unit);
-    const size_t *u, *f;
-    size_t got = kinds_expect(k, &u, &f), n = 0;
-    h->kind_lent = room_for(h->kind_lent, &h->kind_lent_cap, (got << 1) + 1, sizeof *h->kind_lent);
-    size_t *port = h->kind_lent, *mass = port + got;
-    for (size_t i = 0; i < got; i++) /* lent in any order: the medium lays them in the ports' order */
-        if (f[i] && u[i] < m->port_of_len && m->port_of[u[i]] != NONE) port[n] = m->port_of[u[i]], mass[n++] = f[i];
-    if (n) simplex_lend(m, SIMPLEX_TOLD - 1, port, mass, n);
-}
-
 /* A moment of level k: each place's (place[i] hearing sym[i]) level 0 lent what level 1 lends it, or its unit heard into the hold;
  * the level hears them at once; the places whose certainty halved close a unit, and those units are the next moment above. */
 static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, const size_t *sym) {
@@ -598,7 +629,6 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         if (!asked && ++r->heard > L->most) L->most = r->heard;
     }
     if (!k) crew_run(crew, n, on_part, &mo);
-    if (k == 1 && h->kinded && n == 1 && place[0] == h->here && !h->many) kinded_on(h, sym[0], !asked);
     for (size_t i = 0; hers && i < h->n_knowers; i++)
         (!asked ? h->knower[i].hear : h->knower[i].heed ? h->knower[i].heed : h->knower[i].follow)(h->knower[i].self, sym[0]);
     if (!k && !hers) knowers_hear_places(h, n, place, sym);
@@ -681,7 +711,6 @@ void holarchy_reset(Holarchy *h) {
     for (size_t j = 0; j < h->n_lending; j++) lending_clear(&h->lending[j]);
     h->n_wrote = 0;
     h->say_began = false, hold_class(h, NONE);
-    simplex_reset_wave(&h->kinds.path);
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].rest(h->knower[i].self);
 }
 
@@ -747,7 +776,6 @@ size_t holarchy_say(Holarchy *h) {
         Simplex *up = &h->lv[k + 1].m; /* the level above follows the unit, its certainty read before it does */
         most = up->n_ports ? simplex_most(up) : 0, sym = unit;
         (up->learns ? simplex_learn : simplex_follow)(up, unit);
-        if (!k && h->kinded) kinded_on(h, unit, false);
     }
     moment_ended(h, was);
     return said;

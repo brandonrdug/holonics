@@ -48,4 +48,4 @@ A result is reported beside its classical twin and the best baseline on the same
 - A run of minutes starts with `python3 tools/runs.py start NAME SCRIPT`; the card's lock is `.local/gpu.lock` and a memory-heavy
   host job's is `.local/host.lock`.
 - Earlier trees: `13f8c734` (before the September 24 reset), `8d019d50` (the last with the Rust machines), `fd10fe83` (before the
-  December 6 cut), `afa50c33` (the last with the ring step).
+  December 6 cut), `afa50c33` (the last with the ring step), `d44798f71` (the last with the kinds).

@@ -246,7 +246,7 @@ less what it got wrong. And a product of longer numbers is not a step along a li
 
 **Kinds.** A context has to be heard itself to say anything, so the medium has no nearness between contexts: after "the
 alpha sat", "the beta sat" and "the alpha jumps" it gives "jumps" nothing after "the beta". A kind
-([`src/kind`](../src/kind/kind.h)) is a class of a level's units that stand where one another stand: what comes before and
+(`src/kind`, in the tree until December 13; its last tree is `d44798f71`) is a class of a level's units that stand where one another stand: what comes before and
 after them is one table and not a table each. Neither the kinds nor their number is told. The units are dealt into K kinds
 by exchange (the commonest K − 1 a kind each and the rest one; each unit heard twice or more moved to the kind that leaves
 the kinds' order cheapest, Σ n lg n over the cells of the table of which kind followed which, less the same over its rows
@@ -263,7 +263,8 @@ Over her own units, which are words and pieces of words, she keeps 128 kinds aft
 them nouns (`government term system file package error solution problem`), verbs (`change install detect need start limit
 execute check fix`), endings (`tion ion ture ence sion`) and nouns that end a sentence (`government. energy. device.`),
 and level 1 spends 1.2% fewer bits on the units it knew in every tenth of the 8 MB, the junction's tube holding a fifth of
-its wave. The letters do not yet gain: a ring member's share of level 1's wave is too small for level 1 to lend down.
+its wave. The letters did not gain: a ring member's share of level 1's wave is too small for level 1 to lend down. Nothing
+read the kinds, and they left the tree to pay for the steps heard at every place on every core.
 
 **Wires** (a role as a wire between places, the j-th of a kind copying the i-th of the stretch before) were struck: they
 saved 26 millibits a unit over 32 MB and bound none of the panel's rows, for the name heard and the name to say are not one

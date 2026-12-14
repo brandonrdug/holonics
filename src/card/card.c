@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <string.h>
+#include <time.h>
 
 typedef unsigned Result;                                  /* CUresult: nought is success */
 typedef void *Handle;                                     /* CUcontext, CUmodule, CUfunction */
@@ -70,6 +71,8 @@ struct Card {                                             /* every table grows b
     size_t lanes, modules, kernels, spans;
     unsigned device, processors;
     size_t grain;                                         /* the least the card maps at once */
+    size_t seconds, nanoseconds, launches;                /* the cores' time waiting on it (copies, waits, the stand-in's lanes),
+                                                           * its nanoseconds round the word; and its launches */
     Kernel *kernel;
     Span *span;
     char *name;
@@ -262,16 +265,32 @@ void card_unspan(Card *c, size_t at) {
     *s = (Span){0};
 }
 
+static struct timespec now(void) {
+    struct timespec t = {0};
+    return clock_gettime(CLOCK_MONOTONIC, &t), t;
+}
+
+static void spent_since(Card *c, struct timespec t0) {
+    struct timespec t = now();
+    c->seconds += (size_t)(t.tv_sec - t0.tv_sec), c->nanoseconds += (size_t)t.tv_nsec - (size_t)t0.tv_nsec;
+}
+
+size_t card_waited(const Card *c, size_t *launches, size_t *nanoseconds) { return *launches = c->launches, *nanoseconds = c->nanoseconds, c->seconds; }
+
 void card_put(Card *c, size_t at, const void *from, size_t size) {
+    struct timespec t = now();
     if (!size) return;
     if (!c->library) memcpy((void *)at, from, size);
     else check(cu.put(at, from, size), "cuMemcpyHtoD");
+    spent_since(c, t);
 }
 
 void card_get(Card *c, void *to, size_t at, size_t size) {
+    struct timespec t = now();
     if (!size) return;
     if (!c->library) memcpy(to, (const void *)at, size);
     else check(cu.get(to, at, size), "cuMemcpyDtoH");
+    spent_since(c, t);
 }
 
 void *card_host(Card *c, size_t size) {
@@ -300,7 +319,9 @@ void card_fetch(Card *c, void *to, size_t at, size_t size) {
 }
 
 void card_wait(Card *c) {
+    struct timespec t = now();
     if (c->library) check(cu.wait(), "cuCtxSynchronize");
+    spent_since(c, t);
 }
 
 /* A kernel is found the first time it is asked for, and the card is asked then how many of its lanes to a block keep the most of
@@ -321,12 +342,15 @@ static const Kernel *kernel_of(Card *c, const char *name) {
 
 
 void card_run(Card *c, const char *kernel, size_t lanes, void **args) {
+    struct timespec t = now();
     if (!lanes) return;
+    c->launches++;
     if (!c->library) {                                    /* the stand-in: every lane in turn, on this core */
         size_t k = 0;
         while (k < c->lanes && strcmp(c->lane[k]->name, kernel)) k++;
         if (k == c->lanes) { fprintf(stderr, "card: the stand-in holds no kernel %s\n", kernel); exit(1); }
         for (size_t lane = 0; lane < lanes; lane++) card_lane = lane, c->lane[k]->lane(args);
+        spent_since(c, t);
         return;
     }
     const Kernel *k = kernel_of(c, kernel);
