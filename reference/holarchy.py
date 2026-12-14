@@ -150,30 +150,36 @@ class Level:
 
 class Registers:
     """Binding (holarchy_registers): what her passage chose, read at one place. A choice is a letter heard with under half her
-    wave; it begins a register, the bottom's active vertices just before it (its birth context) and the letters from it on, in
-    reach at each of those vertices till another is born there. Where the letters from a choice to the next begin a register's
-    again (they agree to the shorter's last letter, which the next choice's context decides), each edge from a vertex the
-    register is in reach at to a vertex of the choice's own context is hit; where a register in reach at an edge's first vertex
-    is not begun again the edge is broken, and gone for good. An edge is kept when its hits, each worth naming a port, outweigh
-    naming its two vertices. At a context with a kept edge whose first vertex has a register in reach, the register's letters
-    are told while she follows them, its first as one kind of state and the rest as another."""
+    wave; it begins a register, born after the symbol before it (that symbol's port) with the letters from it on, in reach till
+    another is born after the same symbol, and among her last choices (as many as the binary places of what the place has heard,
+    squared). Where the letters from a choice to the next begin a register's again (they agree to the shorter's last letter,
+    which the next choice's context decides), the edge from the symbol it was born after to each vertex of the choice's own
+    context is hit; where a register in reach is not begun again, each edge from its symbol to a vertex of that context is broken,
+    and gone for good, as it is wherever its context comes with a register in reach and another letter than the register's first
+    follows. An edge is kept from a hit at which its hits, each worth naming a port, outweigh naming its two vertices,
+    till it breaks. At a context with a kept edge whose symbol has a register in reach, the register's letters are told while
+    she follows them: its first by the binary places of the edge's hits, a kind of state each, and the rest as another."""
 
     def __init__(self, h):
-        self.h, self.hits, self.dead, self.by_now = h, {}, set(), {}
+        self.h, self.hits, self.dead, self.by_now, self.keep = h, {}, set(), {}, {}
         self.rest()
 
     def rest(self):
-        self.ctx, self.latest, self.regs, self.hist, self.firsts, self.seg, self.told, self.at = [], {}, [], [], {}, None, None, 0
+        self.ctx, self.latest, self.regs, self.hist, self.seg, self.told, self.at = [], {}, [], [], None, None, 0
 
     def kept(self, b, v):
-        m = self.h.lv[0].m
-        return self.hits[(b, v)] * len(m.port_sym).bit_length() > 2 * len(m.depth).bit_length()
+        return b in self.keep.get(v, ())
+
+    def low(self):                                  # the first register still among her last choices
+        return len(self.regs) - len(self.hist).bit_length() ** 2
 
     def close(self):
-        """The letters since the last choice end: each register in reach where the choice's context was, begun again or not."""
-        start, ctx0, snap = self.seg
-        seg, own = self.hist[start:], len(self.regs) - 1
-        at = lambda b: snap[b] if b in snap else self.latest.get(b)   # noqa: E731
+        """The letters since the last choice end: each register in reach, begun again there or not."""
+        start, ctx0, born, was, low = self.seg
+        seg, own, m = self.hist[start:], len(self.regs) - 1, self.h.lv[0].m
+        def at(b):                                  # noqa: E306
+            r = was if b == born else self.latest.get(b)
+            return r if r is not None and r >= low else None
         begun = {}
         def again(r):                               # noqa: E306
             if r not in begun:
@@ -181,40 +187,40 @@ class Registers:
                 rs, n = self.hist[s:end], min(end - s, len(seg)) - 1
                 begun[r] = rs[:1] == seg[:1] and rs[:n] == seg[:n]
             return begun[r]
-        cand = set(self.firsts.get(seg[0], {})) | {r for r in snap.values() if r is not None and self.hist[self.regs[r][0]] == seg[0]}
-        for r in sorted(cand - {own}):
-            for b in self.regs[r][1] if again(r) else ():
-                for v in ctx0 if at(b) == r else ():
-                    if (b, v) not in self.dead:
-                        self.hits[(b, v)] = self.hits.get((b, v), 0) + 1
-                        self.by_now.setdefault(v, set()).add(b)
+        for r in range(max(low, 0), own):
+            b = self.regs[r][1]
+            for v in ctx0 if again(r) and at(b) == r else ():
+                if (b, v) not in self.dead:
+                    self.hits[(b, v)] = self.hits.get((b, v), 0) + 1
+                    self.by_now.setdefault(v, set()).add(b)
+                    if self.hits[(b, v)] * len(m.port_sym).bit_length() > 2 * len(m.depth).bit_length():
+                        self.keep.setdefault(v, set()).add(b)
         for v in ctx0:
             for b in sorted(self.by_now.get(v, ())):
                 if at(b) is not None and not again(at(b)):
-                    del self.hits[(b, v)]
-                    self.dead.add((b, v))
-                    self.by_now[v].discard(b)
+                    self.kill(b, v)
+
+    def kill(self, b, v):
+        del self.hits[(b, v)]
+        self.dead.add((b, v))
+        self.by_now[v].discard(b)
+        self.keep.get(v, set()).discard(b)
 
     def heard(self, sym, learn):
-        m = self.h.lv[0].m
-        if m.heard_flow * 2 < WAVE:                 # a choice
+        m, low = self.h.lv[0].m, self.low()
+        for v in self.ctx if learn else ():         # each edge here whose symbol holds a register in reach that begins otherwise
+            for b in sorted(self.by_now.get(v, ())):
+                if self.latest.get(b, -1) >= max(low, 0) and self.hist[self.regs[self.latest[b]][0]] != sym:
+                    self.kill(b, v)
+        if m.heard_flow * 2 < WAVE and self.ctx:    # a choice, after a symbol
             if learn and self.seg is not None:
                 self.close()
-            start = len(self.hist)
-            self.seg = (start, list(self.ctx), {v: self.latest.get(v) for v in self.ctx})
+            start, born = len(self.hist), self.ctx[0]
+            self.seg = (start, list(self.ctx), born, self.latest.get(born), self.low())
             if self.regs:
                 self.regs[-1][2] = start
-            self.regs.append([start, list(self.ctx), None])
-            for v in self.ctx:
-                old = self.latest.get(v)
-                if old is not None:
-                    f = self.firsts[self.hist[self.regs[old][0]]]
-                    f[old] -= 1
-                    if not f[old]:
-                        del f[old]
-                self.latest[v] = len(self.regs) - 1
-                f = self.firsts.setdefault(sym, {})
-                f[len(self.regs) - 1] = f.get(len(self.regs) - 1, 0) + 1
+            self.regs.append([start, born, None])
+            self.latest[born] = len(self.regs) - 1
         self.follow(sym)
 
     def hear(self, sym):
@@ -231,18 +237,18 @@ class Registers:
             self.told, self.at = (self.told, self.at + 1) if i + 1 < len(self.hist) and self.hist[i] == sym else (None, 0)
 
     def says(self):
-        m, best = self.h.lv[0].m, None
+        m, best, low = self.h.lv[0].m, None, self.low()
         for v in self.ctx if self.told is None else ():
-            for b in self.by_now.get(v, ()):
-                if b in self.latest and self.kept(b, v):
+            for b in self.keep.get(v, ()):
+                if b in self.latest and self.latest[b] >= low:
                     key = (self.hits[(b, v)], m.depth[v], m.depth[b], -b, -v)
                     best = max(best, (key, self.latest[b])) if best else (key, self.latest[b])
         if best:
-            self.told, self.at = best[1], 0
+            self.told, self.at, self.told_hits = best[1], 0, best[0][0]
         if self.told is None:
             return None
         said = self.hist[self.regs[self.told][0] + self.at]
-        return (lambda sym: 1 << (PLACES // 2) if sym == said else 0), (1 if self.at else 0)
+        return (lambda sym: 1 << (PLACES // 2) if sym == said else 0), (0 if self.at else self.told_hits.bit_length())
 
 
 class Holarchy:

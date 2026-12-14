@@ -769,10 +769,10 @@ static void run_bound(void) {
             }
             said[q][w] = 0;
         }
-        size_t edges = 0, kept = 0, broken = 0;
+        size_t edges = 0, kept = 0, broken = reg.broken;
         for (size_t v = 0; v < reg.n_rows; v++) {
-            broken += reg.dead[v].n, edges += reg.live[v].n >> 1;
-            for (size_t j = 1; j < reg.live[v].n; j += 2) kept += reg.live[v].at[j] * hold_places(h.lv[0].m.n_ports) > hold_places(h.lv[0].m.n_v) << 1;
+            kept += reg.keep[v].n;
+            for (size_t j = 1; j < reg.live[v].n; j += 2) edges += reg.live[v].at[j] != NONE;
         }
         printf("bound %s heard=%zu edges=%zu kept=%zu broken=%zu said='%s|%s'\n", on ? "registers" : "plain", len, edges, kept, broken, said[0], said[1]);
         holarchy_registers_free(&reg), holarchy_free(&h);

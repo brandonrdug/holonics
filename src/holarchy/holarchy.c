@@ -898,72 +898,54 @@ static void row_into(Row *w, size_t at, size_t step, const size_t *x) { /* step 
 static void rows_reach(Registers *r, size_t n_v) { /* the rows and what is in reach for every vertex the medium holds */
     if (n_v <= r->n_rows) return;
     size_t cap = room_past(n_v), old = r->n_rows;
-    r->live = resized(r->live, cap, sizeof *r->live), r->dead = resized(r->dead, cap, sizeof *r->dead);
+    r->live = resized(r->live, cap, sizeof *r->live), r->keep = resized(r->keep, cap, sizeof *r->keep);
     r->latest = resized(r->latest, cap, sizeof *r->latest);
-    for (size_t v = old; v < cap; v++) r->live[v] = r->dead[v] = (Row){0}, r->latest[v] = NONE;
+    for (size_t v = old; v < cap; v++) r->live[v] = r->keep[v] = (Row){0}, r->latest[v] = NONE;
     r->n_rows = r->n_latest = cap;
 }
 
-static size_t *reg_of(const Registers *r, size_t k) { return r->reg.at + (k << 1 << 1); } /* start, context, length, end */
+static size_t *reg_of(const Registers *r, size_t k) { return r->reg.at + k * (1 + 1 + 1); } /* start, born after, end */
 
-static void firsts_move(Registers *r, size_t sym, size_t k, bool more) { /* register k in reach at one more (or fewer) vertex */
-    if (sym >= r->n_firsts) {
-        size_t cap = room_past(sym + 1);
-        r->firsts = resized(r->firsts, cap, sizeof *r->firsts);
-        for (size_t x = r->n_firsts; x < cap; x++) r->firsts[x] = (Row){0};
-        r->n_firsts = cap;
-    }
-    Row *f = &r->firsts[sym];
-    size_t i = row_find(f, k, 1 + 1);
-    if (i * (1 + 1) == f->n || f->at[i << 1] != k) row_into(f, i, 1 + 1, (size_t[]){k, 0});
-    if (more) f->at[(i << 1) + 1]++;
-    else if (!--f->at[(i << 1) + 1]) memmove(f->at + (i << 1), f->at + (i << 1) + 1 + 1, (f->n - (i << 1) - 1 - 1) * sizeof *f->at), f->n -= 1 + 1;
+static size_t registers_low(const Registers *r) { /* the first register still among her last choices */
+    size_t n = r->reg.n / (1 + 1 + 1), last = hold_places(r->hist.n) * hold_places(r->hist.n);
+    return n > last ? n - last : 0;
 }
 
-static size_t reached(const Registers *r, size_t b) { /* the register in reach at b as the last choice came */
-    for (size_t i = 0; i < r->seg_ctx.n; i++)
-        if (r->seg_ctx.at[i] == b) return r->seg_snap.at[i];
-    return b < r->n_latest ? r->latest[b] : NONE;
+static size_t reached(const Registers *r, size_t b) { /* the register in reach born after b as the last choice came */
+    size_t k = b == r->seg_born ? r->seg_was : b < r->n_latest ? r->latest[b] : NONE;
+    return k != NONE && k >= r->seg_low ? k : NONE;
 }
 
 static bool again(const Registers *r, size_t k) { /* the last choice's letters begin register k's again */
     const size_t *g = reg_of(r, k), *seg = r->hist.at + r->seg_start, len = r->hist.n - r->seg_start;
-    size_t n = g[1 + 1 + 1] - g[0] < len ? g[1 + 1 + 1] - g[0] : len;
-    return len && g[0] < r->hist.n && r->hist.at[g[0]] == seg[0] && !memcmp(r->hist.at + g[0], seg, (n - 1) * sizeof *seg);
+    size_t n = g[1 + 1] - g[0] < len ? g[1 + 1] - g[0] : len;
+    return len && r->hist.at[g[0]] == seg[0] && !memcmp(r->hist.at + g[0], seg, (n - 1) * sizeof *seg);
+}
+
+static void registers_break(Registers *r, Row *w, size_t i, size_t v) { /* the i-th edge of v's row, broken for good */
+    Row *kept = &r->keep[v];
+    size_t kp = row_find(kept, w->at[i], 1);
+    if (kp < kept->n && kept->at[kp] == w->at[i]) memmove(kept->at + kp, kept->at + kp + 1, (kept->n - kp - 1) * sizeof *kept->at), kept->n--;
+    w->at[i + 1] = NONE, r->broken++;
 }
 
 static void registers_close(Registers *r) { /* the letters since the last choice end: each edge there hit or broken */
-    size_t own = (r->reg.n >> 1 >> 1) - 1, first = r->hist.at[r->seg_start], n_cand = 0, *cand = NULL, cand_cap = 0;
-    const Row *f = first < r->n_firsts ? &r->firsts[first] : &(Row){0};
-    for (size_t i = 0; i < f->n; i += 1 + 1) cand = room_for(cand, &cand_cap, n_cand + 1, sizeof *cand), cand[n_cand++] = f->at[i];
-    for (size_t i = 0; i < r->seg_snap.n; i++) {
-        size_t k = r->seg_snap.at[i];
-        if (k != NONE && r->hist.at[reg_of(r, k)[0]] == first) cand = room_for(cand, &cand_cap, n_cand + 1, sizeof *cand), cand[n_cand++] = k;
-    }
-    for (size_t i = 0; i < n_cand; i++) { /* each candidate once, not her own */
-        size_t k = cand[i], seen = k == own;
-        for (size_t j = 0; j < i && !seen; j++) seen = cand[j] == k;
-        const size_t *g = reg_of(r, k);
-        for (size_t q = 0; !seen && again(r, k) && q < g[1 + 1]; q++) {
-            size_t b = r->pool.at[g[1] + q];
-            for (size_t c = 0; reached(r, b) == k && c < r->seg_ctx.n; c++) {
-                size_t v = r->seg_ctx.at[c], at = row_find(&r->live[v], b, 1 + 1), d = row_find(&r->dead[v], b, 1);
-                if (d < r->dead[v].n && r->dead[v].at[d] == b) continue;
-                if (at * (1 + 1) == r->live[v].n || r->live[v].at[at << 1] != b) row_into(&r->live[v], at, 1 + 1, (size_t[]){b, 0});
-                r->live[v].at[(at << 1) + 1]++;
-            }
+    const Simplex *m = &r->h->lv[0].m;
+    for (size_t k = r->seg_low, own = r->reg.n / (1 + 1 + 1) - 1, b; k < own; k++)
+        for (size_t c = 0; again(r, k) && reached(r, b = reg_of(r, k)[1]) == k && c < r->seg_ctx.n; c++) {
+            size_t v = r->seg_ctx.at[c], at = row_find(&r->live[v], b, 1 + 1);
+            if (at * (1 + 1) == r->live[v].n || r->live[v].at[at << 1] != b) row_into(&r->live[v], at, 1 + 1, (size_t[]){b, 0});
+            size_t *hits = &r->live[v].at[(at << 1) + 1], kp = row_find(&r->keep[v], b, 1);
+            if (*hits == NONE || ++*hits * hold_places(m->n_ports) <= hold_places(m->n_v) << 1) continue; /* NONE: broken for good */
+            if (kp == r->keep[v].n || r->keep[v].at[kp] != b) row_into(&r->keep[v], kp, 1, &b); /* kept from this hit */
         }
-    }
-    for (size_t c = 0; c < r->seg_ctx.n; c++) { /* then each edge here whose first vertex holds a register not begun again */
+    for (size_t c = 0; c < r->seg_ctx.n; c++) { /* then each edge here whose symbol holds a register not begun again */
         Row *w = &r->live[r->seg_ctx.at[c]];
-        for (size_t i = 0; i < w->n;) {
-            size_t b = w->at[i], k = reached(r, b);
-            if (k == NONE || again(r, k)) { i += 1 + 1; continue; }
-            row_into(&r->dead[r->seg_ctx.at[c]], row_find(&r->dead[r->seg_ctx.at[c]], b, 1), 1, &b);
-            memmove(w->at + i, w->at + i + 1 + 1, (w->n - i - 1 - 1) * sizeof *w->at), w->n -= 1 + 1;
+        for (size_t i = 0; i < w->n; i += 1 + 1) {
+            size_t k = w->at[i + 1] == NONE ? NONE : reached(r, w->at[i]);
+            if (k != NONE && !again(r, k)) registers_break(r, w, i, r->seg_ctx.at[c]);
         }
     }
-    free(cand);
 }
 
 static void registers_follow(void *self, size_t sym) {
@@ -978,19 +960,21 @@ static void registers_follow(void *self, size_t sym) {
 
 static void registers_heard(Registers *r, size_t sym, bool learn) {
     const Simplex *m = &r->h->lv[0].m;
-    if ((m->heard_flow << 1) < m->wave) { /* a choice */
+    for (size_t c = 0, low = registers_low(r); learn && c < r->ctx.n; c++) { /* each edge here whose symbol holds a register in
+                                                                                * reach that begins otherwise */
+        Row *w = r->ctx.at[c] < r->n_rows ? &r->live[r->ctx.at[c]] : &(Row){0};
+        for (size_t i = 0, k; i < w->n; i += 1 + 1)
+            if (w->at[i + 1] != NONE && (k = r->latest[w->at[i]]) != NONE && k >= low && r->hist.at[reg_of(r, k)[0]] != sym)
+                registers_break(r, w, i, r->ctx.at[c]);
+    }
+    if ((m->heard_flow << 1) < m->wave && r->ctx.n) { /* a choice, after a symbol */
         rows_reach(r, m->n_v);
         if (learn && r->seg_start != NONE) registers_close(r);
-        size_t k = r->reg.n >> 1 >> 1;
-        r->seg_start = r->hist.n, r->seg_ctx.n = r->seg_snap.n = 0;
-        if (k) reg_of(r, k - 1)[1 + 1 + 1] = r->hist.n;
-        row_put(&r->reg, r->hist.n), row_put(&r->reg, r->pool.n), row_put(&r->reg, r->ctx.n), row_put(&r->reg, NONE);
-        for (size_t i = 0; i < r->ctx.n; i++) {
-            size_t v = r->ctx.at[i], old = r->latest[v];
-            row_put(&r->seg_ctx, v), row_put(&r->seg_snap, old), row_put(&r->pool, v);
-            if (old != NONE) firsts_move(r, r->hist.at[reg_of(r, old)[0]], old, false);
-            r->latest[v] = k, firsts_move(r, sym, k, true);
-        }
+        size_t k = r->reg.n / (1 + 1 + 1), born = r->ctx.at[0];
+        r->seg_start = r->hist.n, r->seg_born = born, r->seg_was = r->latest[born], r->seg_low = registers_low(r), r->seg_ctx.n = 0;
+        if (k) reg_of(r, k - 1)[1 + 1] = r->hist.n;
+        row_put(&r->reg, r->hist.n), row_put(&r->reg, born), row_put(&r->reg, NONE), r->latest[born] = k;
+        for (size_t i = 0; i < r->ctx.n; i++) row_put(&r->seg_ctx, r->ctx.at[i]);
     }
     registers_follow(r, sym);
 }
@@ -1000,41 +984,39 @@ static void registers_heed(void *self, size_t sym) { registers_heard(self, sym, 
 
 static void registers_rest(void *self) {
     Registers *r = self;
-    r->ctx.n = r->reg.n = r->pool.n = r->hist.n = r->seg_ctx.n = r->seg_snap.n = 0, r->seg_start = r->told = NONE, r->at = 0;
+    r->ctx.n = r->reg.n = r->hist.n = r->seg_ctx.n = 0, r->seg_start = r->told = NONE, r->at = 0;
     for (size_t v = 0; v < r->n_latest; v++) r->latest[v] = NONE;
-    for (size_t x = 0; x < r->n_firsts; x++) r->firsts[x].n = 0;
 }
 
 static bool registers_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     Registers *r = self;
     const Simplex *m = &r->h->lv[0].m;
-    size_t best[1 + 1 + 1 + 1 + 1] = {0}, found = NONE; /* hits, the depths, the vertices: the most hits, then the deepest */
-    for (size_t i = 0; r->told == NONE && i < r->ctx.n; i++) {
+    size_t best[1 + 1 + 1 + 1 + 1] = {0}, found = NONE, low = registers_low(r);
+    for (size_t i = 0; r->told == NONE && i < r->ctx.n; i++) { /* the most hits, then the deepest, then the lesser vertices */
         size_t v = r->ctx.at[i];
-        for (size_t j = 0; v < r->n_rows && j < r->live[v].n; j += 1 + 1) {
-            size_t b = r->live[v].at[j], hits = r->live[v].at[j + 1], key[] = {hits, simplex_depth(m, v), simplex_depth(m, b), ~b, ~v};
-            if (r->latest[b] == NONE || hits * hold_places(m->n_ports) <= hold_places(m->n_v) << 1) continue;
-            size_t q = 0;
+        for (size_t j = 0; v < r->n_rows && j < r->keep[v].n; j++) {
+            size_t b = r->keep[v].at[j], hits = r->live[v].at[(row_find(&r->live[v], b, 1 + 1) << 1) + 1];
+            if (r->latest[b] == NONE || r->latest[b] < low) continue;
+            size_t key[] = {hits, simplex_depth(m, v), simplex_depth(m, b), ~b, ~v}, q = 0;
             while (q + 1 < sizeof key / sizeof *key && key[q] == best[q]) q++;
             if (found == NONE || key[q] > best[q]) memcpy(best, key, sizeof best), found = r->latest[b];
         }
     }
-    if (found != NONE) r->told = found, r->at = 0;
+    if (found != NONE) r->told = found, r->at = 0, r->told_hits = best[0];
     if (r->told == NONE) return false;
     size_t said = r->hist.at[reg_of(r, r->told)[0] + r->at];
     for (size_t x = 0; x < n_sym; x++) tilt[x] = x == said ? (size_t)1 << HOLD_FRACTION << HOLD_FRACTION : 0;
-    *state = r->at != 0;
+    *state = r->at ? 0 : hold_places(r->told_hits);
     return true;
 }
 
 void holarchy_registers_init(Registers *r, Holarchy *h) { *r = (Registers){.h = h, .seg_start = NONE, .told = NONE}; }
 
 void holarchy_registers_free(Registers *r) {
-    for (size_t v = 0; v < r->n_rows; v++) free(r->live[v].at), free(r->dead[v].at);
-    for (size_t x = 0; x < r->n_firsts; x++) free(r->firsts[x].at);
-    Row *rows[] = {&r->reg, &r->pool, &r->hist, &r->ctx, &r->seg_ctx, &r->seg_snap};
+    for (size_t v = 0; v < r->n_rows; v++) free(r->live[v].at), free(r->keep[v].at);
+    Row *rows[] = {&r->reg, &r->hist, &r->ctx, &r->seg_ctx};
     for (size_t i = 0; i < sizeof rows / sizeof *rows; i++) free(rows[i]->at);
-    free(r->live), free(r->dead), free(r->firsts), free(r->latest);
+    free(r->live), free(r->keep), free(r->latest);
 }
 
 Knower holarchy_registers(Registers *r) {
