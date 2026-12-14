@@ -156,7 +156,7 @@ static size_t tube_index(MomentOps o, size_t v) { /* v's class's tube in the tab
     return row[0] + t;
 }
 
-static bool deal_of(MomentOps o, size_t v, size_t wave, Deal *d) {
+static bool share_of(MomentOps o, size_t v, Deal *d, size_t *whole) { /* what v deals but for the wave: held over whole of it */
     const size_t *tb = at(o.tube) + (tube_index(o, v) << 1);
     size_t n = V(v, M_N), len = V(v, M_EDGE_LEN), dep = V(v, M_DEPTH);
     size_t den = plus(ONCE(dep), TWICE(dep) << 1), disc = ONCE(dep), shift = 0;
@@ -168,8 +168,15 @@ static bool deal_of(MomentOps o, size_t v, size_t wave, Deal *d) {
     size_t K = (size_t)1 << (SPAN_PLACES >> 1 >> 1), first = times(K, total >> shift) / (all >> shift);
     size_t hc = plus(tb[0], first), ht = plus(plus(tb[0], tb[1]), K), hs = 0;
     while ((ht >> hs) >> (SPAN_PLACES >> 1)) hs++;
-    *d = (Deal){.held = times(wave, hc >> hs) / (ht >> hs), .den = den, .disc = disc, .total = total};
+    *d = (Deal){.held = hc >> hs, .den = den, .disc = disc, .total = total}, *whole = ht >> hs;
     while ((total >> d->shift) >> (SPAN_PLACES >> 1)) d->shift++;
+    return true;
+}
+
+static bool deal_of(MomentOps o, size_t v, size_t wave, Deal *d) {
+    size_t whole;
+    if (!share_of(o, v, d, &whole)) return false;
+    d->held = times(wave, d->held) / whole;
     return true;
 }
 
@@ -457,6 +464,30 @@ KERNEL simplex_moment_order(MomentOps o) {
     at(o.chain)[i * (cap + 1) + r] = act[k];
 }
 
+/* Lane (i, k): what the k-th context on lane i's path (the ground last) deals, but for the wave that meets it, which only the
+ * walk along the path knows: the share's whole laid where the path then lays what the world's symbol is given. */
+KERNEL simplex_moment_shares(MomentOps o) {
+    size_t t = thread_index(), cap = o.cap, i = t / (cap + 1), k = t % (cap + 1);
+    if (i >= o.places) return;
+    size_t na = at(o.alen)[place_of(o, i)], v = k < na ? at(o.chain)[i * (cap + 1) + k] : o.ground;
+    Deal *d = deal_at(o, i * (cap + 1) + k);
+    *d = (Deal){0};
+    if (k <= na && V(v, M_N)) (void)share_of(o, v, d, &at(o.chain_y)[i * (cap + 1) + k]);
+}
+
+/* Lane (i, k): the k-th context's top among lane i's tops in the ports' order, the earlier first among equals. */
+KERNEL simplex_moment_ranks(MomentOps o) {
+    size_t t = thread_index(), cap = o.cap, i = t / (cap + 1), k = t % (cap + 1);
+    if (i >= o.places) return;
+    size_t b = i * (cap + 1), len = at(o.chain_len)[i], p = k < len ? at(o.tops)[b + k] : NONE, r = 0;
+    if (p == NONE) return;
+    for (size_t j = 0; j < len; j++) {
+        size_t q = at(o.tops)[b + j];
+        r += q != NONE && (q < p || (q == p && j < k));
+    }
+    at(o.top_order)[b + r] = k;
+}
+
 KERNEL simplex_moment_path(MomentOps o) {
     size_t i = thread_index(), fresh = o.ports - o.np;
     if (!i)
@@ -464,7 +495,7 @@ KERNEL simplex_moment_path(MomentOps o) {
     if (i < fresh) born(o, o.n_v - fresh + i, 1, o.np + i), at(o.port_v)[o.np + i] = o.n_v - fresh + i; /* the ports first heard */
     if (i >= o.places) return;
     size_t pl = place_of(o, i), cap = o.cap, na = at(o.alen)[pl], y = at(o.y)[i], b = i * (cap + 1);
-    size_t *chain = at(o.chain) + b, *order = at(o.top_order) + b, nt = 0; /* the path in order (simplex_moment_order) */
+    size_t *chain = at(o.chain) + b, nt = 0; /* the path in order (simplex_moment_order) */
     chain[na] = o.ground;
     size_t len = na + 1, wave = o.wave, *l = lent_of(o, i);
     for (size_t r = told_count(o, i); r-- > 0;) lent_meet(o, told_rec(o, i, r), &wave, y); /* what is told meets the wave first, */
@@ -475,19 +506,15 @@ KERNEL simplex_moment_path(MomentOps o) {
         if (k + 1 == len)
             for (size_t s = 0; s < o.n_str; s++) str_meet(o, i, s, pl, &wave, y); /* the stretches, just before the ground */
         Deal *d = deal_at(o, q);
+        size_t whole = at(o.chain_y)[q]; /* laid there with its share (simplex_moment_shares) */
         at(o.chain_in)[q] = wave, at(o.chain_y)[q] = 0, at(o.part)[q] = 0, at(o.has)[q] = 0, at(o.topflow)[q] = 0, at(o.tops)[q] = NONE;
-        if (V(v, M_N)) { /* the port it holds most for, listed among the path's in the ports' order */
-            size_t p = EP(V(v, M_EDGES) + V(v, M_TOP)), r = nt++;
-            at(o.tops)[q] = p;
-            for (; r && at(o.tops)[b + order[r - 1]] > p; r--) order[r] = order[r - 1];
-            order[r] = k;
-        }
-        *d = (Deal){0};
-        if (!V(v, M_N) || !wave || !deal_of(o, v, wave, d)) {
-            d->total = 0;
+        if (V(v, M_N)) at(o.tops)[q] = EP(V(v, M_EDGES) + V(v, M_TOP)), nt++; /* the port it holds most for (in the ports' order:
+                                                                                 * simplex_moment_ranks) */
+        if (!V(v, M_N) || !wave || !d->total) { /* its share read before (simplex_moment_shares) */
+            *d = (Deal){0};
             continue;
         }
-        wave -= d->held;
+        d->held = times(wave, d->held) / whole, wave -= d->held;
         if (v == o.ground) {
             size_t gl = V(v, M_EDGE_LEN);
             at(o.part)[q] = dealt(*d, ground_run(o, *d, y < gl ? y : gl)), at(o.chain_y)[q] = ground_share(o, *d, y);
@@ -1072,6 +1099,8 @@ KERNEL simplex_moment_move(MomentOps o) {
 
 CARD_RUN(simplex_moment_fresh, MomentOps)
 CARD_RUN(simplex_moment_order, MomentOps)
+CARD_RUN(simplex_moment_shares, MomentOps)
+CARD_RUN(simplex_moment_ranks, MomentOps)
 CARD_RUN(simplex_moment_onward, MomentOps)
 CARD_RUN(simplex_moment_flows, MomentOps)
 CARD_RUN(simplex_moment_path, MomentOps)
@@ -1105,7 +1134,8 @@ CARD_RUN(simplex_moment_stretch, MomentOps)
 #ifndef __NVPTX__
 const CardLane moment_lanes[] = {
     {"simplex_moment_fresh", simplex_moment_fresh_lane}, {"simplex_moment_path", simplex_moment_path_lane},
-    {"simplex_moment_order", simplex_moment_order_lane}, {"simplex_moment_onward", simplex_moment_onward_lane}, {"simplex_moment_flows", simplex_moment_flows_lane},
+    {"simplex_moment_order", simplex_moment_order_lane}, {"simplex_moment_shares", simplex_moment_shares_lane},
+    {"simplex_moment_ranks", simplex_moment_ranks_lane}, {"simplex_moment_onward", simplex_moment_onward_lane}, {"simplex_moment_flows", simplex_moment_flows_lane},
     {"simplex_moment_told", simplex_moment_told_lane},
     {"simplex_moment_chunks", simplex_moment_chunks_lane}, {"simplex_moment_sums", simplex_moment_sums_lane},
     {"simplex_moment_runs", simplex_moment_runs_lane},   {"simplex_moment_deal", simplex_moment_deal_lane},
