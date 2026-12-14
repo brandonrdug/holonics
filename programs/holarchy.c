@@ -601,11 +601,11 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     Rows rows = {&h, line};
     size_t *shifts = shifting && n_shown && turn == rings_places(&rings) ? malloc(n_shown * (rings.n_figure << 1) * sizeof *shifts + 1) : NULL, t_shift = now_ms();
     size_t *kinds = shifts ? malloc(turn * sizeof *kinds) : NULL;
-    for (size_t q = 0; shifts && q < n_shown; q++) { /* each raster shown, every figure at every shift, on the card before the questions */
+    for (size_t q = 0; shifts && q < n_shown; q++) { /* each raster shown, scored up to a shift on the card before the questions */
         for (size_t k = 0; k < turn; k++) kinds[k] = shown[q * line_n + 1 + k] - pixel_first;
         rings_shifts(&rings, kinds, '\n', shifts + q * (rings.n_figure << 1));
     }
-    if (shifts) fprintf(stderr, "shifts: %zu rasters shown, every figure at every shift, in %zu ms\n", n_shown, now_ms() - t_shift);
+    if (shifts) fprintf(stderr, "shifts: %zu rasters shown by %zu figures, each name's best at every shift, in %zu ms\n", n_shown, rings.n_figure, now_ms() - t_shift);
     free(kinds);
     Sight g = {&h, names, shown, asks, turn, line_n, shifts};
     Questions qs = {&rows, &g, n_rows, n_names * asks}; /* the rows, the names asked for and the rasters shown, at once */
