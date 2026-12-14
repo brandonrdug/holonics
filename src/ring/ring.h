@@ -351,6 +351,8 @@ typedef struct {
     size_t *sym, n; /* a stretch heard */
 } Passage;
 
+typedef struct { size_t *sym, n, cap; } Said; /* a label a try named */
+
 typedef struct {
     size_t rest, reveal, mark, read; /* the mark: a kind, or as many as the kinds for none */
     size_t **label, *label_n, n_labels, labels_cap; /* the labels heard, in the order first heard */
@@ -361,8 +363,8 @@ typedef struct {
     size_t n_wrongs, wrongs_cap;
     Passage *seen;                    /* a reading in another order: the stretches it has checked, each once */
     size_t n_seen, seen_cap;
-    size_t *answer, n_answer, answer_cap, version; /* the label it last named; and how often it has learned, so a place's
-                                                    * memory of what it named is known to be of the try as it stands */
+    Said answer;                      /* the label it last named in learning */
+    size_t version;                   /* how often it has learned: a place's memory of what it named is of the try as it stands */
     size_t *worth, n_worth, worth_cap, worth_rows; /* the worths read off its columns as they stood at worth_rows (one on): (column
                                                     * and way, worth) pairs in order */
     size_t digit_rows, nought, one, base, *digit; /* a placed reading's numerals as its equations gave them when they were
@@ -372,8 +374,8 @@ typedef struct {
 } Try;
 
 typedef struct {
-    size_t try, version, *asked, n_asked, asked_cap, *answer, n_answer, answer_cap; /* a kept try's last history at a place, its
-                                                                                   * label, and the try's learning then */
+    size_t try, version, *asked, n_asked, asked_cap; /* a kept try's last history at a place, and the try's learning then */
+    Said answer;                                      /* the label it named */
     bool has_answer;
 } Named_at;
 
@@ -413,6 +415,7 @@ typedef struct {
     size_t n_tries, tries_cap, n_dead;
     Reveals *pair;                     /* by (rest, reveal) */
     size_t *kept, n_kept, kept_cap;    /* the tries kept, in the order kept */
+    bool tellers;                      /* many places telling at once: what the tries keep of their worths is read, not grown */
 } Steps;
 
 void steps_init(Steps *s, size_t kinds);
@@ -425,6 +428,7 @@ void steps_enter(Steps *s, size_t k);    /* place k's line becomes the one heard
 /* The kind the kept tries say comes next: NONE where none says. Where they say different kinds, the kind of the try that has
  * foretold most, and NONE where two have foretold as much. */
 size_t steps_said(Steps *s);
+size_t steps_said_at(const Steps *s, size_t place); /* the same at place k, where many places tell at once and nothing moves */
 
 /* The counters and the steps as knowers of a medium's symbols, each through the one door (src/simplex, simplex_tell). The
  * counters' state is the innermost letter open, a kind of state each, and they say every kind's tilt under it, nothing while

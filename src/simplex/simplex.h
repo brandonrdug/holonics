@@ -447,6 +447,10 @@ typedef struct {
     /* For a knower beside the contexts that is hers: whether its state is hers now (the rings: a figure held for the turn she is
      * saying). As she says, its share then holds the whole wave that reaches it (simplex_hold_whole). None: whenever she says. */
     bool (*holds)(void *self);
+    /* Where many places tell at once (a place each): `telling(self, true)` before, `false` after, and between them `says_at`,
+     * place k's saying, on any core and many places at once, its states and tables held still. None: one place at a time. */
+    void (*telling)(void *self, bool many);
+    bool (*says_at)(void *self, size_t k, size_t *tilt, size_t n_sym, size_t *state);
 } Knower;
 void simplex_tell(Simplex *s, size_t k, const size_t *tilt, size_t n_sym);
 /* The same, told whole: the junction holds what its tilt moves over all, B / (the least tilt + B) of the wave that reaches it,

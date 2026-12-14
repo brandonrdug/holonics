@@ -137,6 +137,8 @@ typedef struct {
     Knower *knower;                    /* the knowers of the bottom level, in the order given */
     size_t n_knowers, knower_cap;
     size_t *told, told_cap;            /* a saying: a tilt for each bottom symbol */
+    size_t *tilts, tilts_cap, *said_state, said_cap; /* and many places' at once, a place and placed knower each (said_at: said) */
+    bool *said_at;
     size_t *wrote, n_wrote, wrote_cap; /* while she says: level 1's units since the prompt began, those heard and then her own */
     size_t *wrote_in, wrote_from;      /* for each, the lendings that took it, a binary place each; where her own begin */
     bool kinded;                       /* level 1's units have kinds, lent to its wave as a second path */
