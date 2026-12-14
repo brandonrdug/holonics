@@ -59,7 +59,7 @@ static struct {
     Result (*info)(size_t *, size_t *);
 } cu;
 
-enum : unsigned { PROCESSORS = 16, WARP = 10 };           /* CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT, _WARP_SIZE */
+enum : unsigned { PROCESSORS = 16 };                     /* CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT */
 
 typedef struct { unsigned long long at; size_t reserved, held; unsigned long long *chunk; size_t *size, n; } Span;
 typedef struct { char *name; Handle f; unsigned block; } Kernel; /* a kernel found once: its lanes to a block */
@@ -69,7 +69,7 @@ struct Card {                                             /* every table grows b
     const CardLane **lane;                                /* the stand-in's kernels */
     Handle context, *module;
     size_t lanes, modules, kernels, spans;
-    unsigned device, processors, warp;
+    unsigned device, processors;
     size_t grain;                                         /* the least the card maps at once */
     size_t seconds, nanoseconds, launches;                /* the cores' time waiting on it (copies, waits, the stand-in's lanes),
                                                            * its nanoseconds round the word; and its launches */
@@ -126,7 +126,7 @@ Card *card_open(const char **why) {
         check(cu.name(c->name, len, device), "cuDeviceGetName");
         if (strlen(c->name) + 1u < len) break;
     }
-    check(cu.attribute(&processors, PROCESSORS, device), "cuDeviceGetAttribute"), check(cu.attribute(&c->warp, WARP, device), "cuDeviceGetAttribute");
+    check(cu.attribute(&processors, PROCESSORS, device), "cuDeviceGetAttribute");
     check(cu.context(&c->context, 0, device), "cuCtxCreate");
     Prop p = {1, 0, {1, device}, NULL, 0, 0, 0, {0}};
     check(cu.grain(&c->grain, &p, 1), "cuMemGetAllocationGranularity"); /* CU_MEM_ALLOC_GRANULARITY_RECOMMENDED */
@@ -354,10 +354,8 @@ void card_run(Card *c, const char *kernel, size_t lanes, void **args) {
         return;
     }
     const Kernel *k = kernel_of(c, kernel);
-    size_t block = k->block, each = lanes / c->processors + (lanes % c->processors != 0); /* too few lanes to fill every processor
-                                                                                           * at its block: as many blocks as there
-                                                                                           * are processors, a whole warp at least */
-    if (each < block) block = (each + c->warp - 1) / c->warp * c->warp;
+    size_t block = k->block; /* too few lanes to fill every processor at its block: halved till they do, while it halves */
+    while (!(block & 1) && lanes / block < c->processors) block >>= 1;
     size_t grid = lanes / block + (lanes % block != 0);           /* the driver counts blocks in its own unsigned */
     check(grid > ~0u ? 1 : cu.launch(k->f, (unsigned)grid, 1, 1, (unsigned)block, 1, 1, 0, NULL, args, NULL), kernel);
 }

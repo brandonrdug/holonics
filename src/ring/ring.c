@@ -1353,8 +1353,7 @@ static void reveal_new(Steps *s, size_t z, const size_t *seg, size_t n, size_t i
     }
 }
 
-/* What the stretches kept at a place apart learn, place by place in order: each reveal not heard before, then the readings in
- * another order. */
+/* What a place's stretch kept apart learns, place by place in order: each reveal not heard before, then the other orders. */
 static void stretch_learn(Steps *s, size_t z) {
     Course *c = course_of(s);
     for (size_t k = 0; k < c->n_news && c->n_news != NONE; k++) {
@@ -1364,9 +1363,8 @@ static void stretch_learn(Steps *s, size_t z) {
     if (c->n_news != NONE) ordered(s, z, c->seg, c->n_seg);
 }
 
-/* A stretch that ended at place c, what its own place makes of it apart (many places on many cores, the pairs as they stood): the
- * rest's turns there, each reveal's clean run there (logged, to be undone), and the reveals it holds that are no stretch heard
- * before, kept in c->news for what they learn together, place by place in order (stretch_learn). */
+/* A stretch ended at place c, what its place makes of it apart, the pairs as they stood: the rest's turns, each reveal's clean run
+ * (logged, to be undone), and the reveals no stretch heard before (c->news, learned in place order by stretch_learn). */
 static void stretch_own(const Steps *s, Course *c, size_t z, size_t heard) {
     size_t K = s->kinds, bound = hold_places(heard), turns = ++c->turns[z], n = c->n_seg;
     const size_t *seg = c->seg;
@@ -1733,10 +1731,9 @@ static Vector vector_sum(const Vector *a, const Vector *b) { /* a + b */
     return out;
 }
 
-/* What the try's equations leave of each heard label's steps and, for a placed reading with numerals, of the step from its
- * nought to its one and of each number of n places after its frame, a digit first and noughts after. Taking the equations from a
- * sum takes them from each part (each is a line on the ring), so a history is tried against a label by a sum and a look. Made
- * before many places tell at once (make), and read while the try stands (false where they are not made). */
+/* What the try's equations leave of each heard label's steps, and for a placed reading of the step from nought to one and of each
+ * number after its frame (a digit, then noughts): taken from a sum part by part (each a line on the ring), a history is tried
+ * against a label by a sum and a look. Made before many places tell (make); read while the try stands (false: not made). */
 static bool lefts(const Steps *s, Try *t, bool make) {
     if (t->left_version == t->version + 1 && t->left_labels == t->n_labels) return true;
     if (!make) return false;
@@ -2058,14 +2055,6 @@ static void steps_followed(void *self, size_t sym) {
 static void steps_rested(void *self) { steps_rest(self); }
 static void steps_entered(void *self, size_t k) { steps_enter(self, k); }
 
-static bool steps_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
-    size_t said = steps_said(self);
-    if (said == NONE) return false;
-    for (size_t x = 0; x < n_sym; x++) tilt[x] = x == said ? (size_t)1 << HOLD_FRACTION << HOLD_FRACTION : 0;
-    *state = 0;
-    return true;
-}
-
 static bool steps_says_at(void *self, size_t place, size_t *tilt, size_t n_sym, size_t *state) {
     size_t said = steps_said_at(self, place);
     if (said == NONE) return false;
@@ -2073,6 +2062,8 @@ static bool steps_says_at(void *self, size_t place, size_t *tilt, size_t n_sym, 
     *state = 0;
     return true;
 }
+
+static bool steps_says(void *self, size_t *tilt, size_t n_sym, size_t *state) { return steps_says_at(self, ((Steps *)self)->here, tilt, n_sym, state); }
 
 static void steps_telling(void *self, bool many) { /* before many places tell at once each kept placed reading's numerals are found */
     Steps *s = self;

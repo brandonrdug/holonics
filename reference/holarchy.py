@@ -5,10 +5,6 @@ Levels of the medium (reference/simplex.py), each hearing the units of the level
 certainty halves: the most the wave gives one port before a symbol is below half of what it gave before the last. Writing: the top
 level deals a unit, and each level below spells it, following its parts without learning.
 
-(The kinds of level 1's units, lent to its wave as a second path, left on December 13: nothing they gave reached the letters.
-The passage at the letters, the deepest context last dealt at a place saying the letter that came then, left the same day: on
-the whole rung it closed 146 open rows of code where she closes 156 without it, as the world does, by echoing the prompt.)
-
 Knowers: a part of her beside the contexts (reference/rings.py: the counters, the steps) hears what her place hears and tells
 the bottom's wave what its state expects (Medium.tell). Saying: one bottom symbol a moment from the bottom's wave, lent and told
 as when she hears, every level moving on as when she hears and nothing learning.

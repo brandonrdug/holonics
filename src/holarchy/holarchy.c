@@ -422,8 +422,7 @@ static void tell_part(void *ctx, size_t core, size_t from, size_t to) {
                 }
 }
 
-/* Many places at once: each place's knowers (those with a place each) tell its wave, the places in order. Where each of them can
- * say at any place without moving (says_at), the places say on every core at once, and then tell in order. */
+/* Many places at once: each place's knowers tell its wave in order, having said on every core at once where each can (says_at). */
 static void knowers_tell_places(Holarchy *h, size_t n, const size_t *place) {
     Simplex *m = &h->lv[0].m;
     size_t placed = 0, at_once = 1;
@@ -461,27 +460,21 @@ static void hear_part(void *ctx, size_t core, size_t from, size_t to) { /* a run
         if (e->h->knower[j].enter) e->h->knower[j].hear_at(e->h->knower[j].self, e->n, e->place, e->sym, from, to);
 }
 
-/* And each hears its place's symbol, the places in order: what they learn meets in that order. Where each such knower's places
- * can hear their own parts apart (hear_at), they do so on every core at once first. */
-static void knowers_hear_places(Holarchy *h, size_t n, const size_t *place, const size_t *sym) {
+/* And each hears its place's symbol in the places' order, their own parts heard apart on every core first where each can (hear_at). */
+static void knowers_hear_places(void *ctx) { /* beside the medium's moment (level_moment) */
+    Hearers *e = ctx;
+    Holarchy *h = e->h;
     bool at_once = true, any = false;
     for (size_t j = 0; j < h->n_knowers; j++)
         if (h->knower[j].enter) any = true, at_once &= h->knower[j].hear_at && h->knower[j].hear_rest;
-    if (any && at_once) {
-        Hearers e = {h, n, place, sym};
-        for (size_t i = 0; i < n; i++) knowers_enter(h, place[i]); /* each place's state made, on this core */
-        crew_run(h->hold.crew, n, hear_part, &e);
-    }
-    for (size_t i = 0; i < n && any; i++) {
-        knowers_enter(h, place[i]);
+    for (size_t i = 0; i < e->n && any && at_once; i++) knowers_enter(h, e->place[i]); /* each place's state made, on this core */
+    if (any && at_once) crew_run(h->hold.crew, e->n, hear_part, e);
+    for (size_t i = 0; i < e->n && any; i++) {
+        knowers_enter(h, e->place[i]);
         for (size_t j = 0; j < h->n_knowers; j++)
-            if (h->knower[j].enter) (at_once ? h->knower[j].hear_rest : h->knower[j].hear)(h->knower[j].self, sym[i]);
+            if (h->knower[j].enter) (at_once ? h->knower[j].hear_rest : h->knower[j].hear)(h->knower[j].self, e->sym[i]);
     }
     knowers_enter(h, h->here);
-}
-static void knowers_heard_aside(void *ctx) {
-    const Hearers *e = ctx;
-    knowers_hear_places(e->h, e->n, e->place, e->sym);
 }
 
 /* ---- places ------------------------------------------------------------------------------------------------------------- */
@@ -603,7 +596,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     L->out = room_for(L->out, &L->out_cap, n, sizeof *L->out);
     L->cut = room_for(L->cut, &L->cut_cap, n << 1, sizeof *L->cut);
     Hearers e = {h, n, place, sym};
-    Aside *beside = !k && !hers ? aside_begin(crew, knowers_heard_aside, &e) : NULL; /* the knowers hear the places' symbols on
+    Aside *beside = !k && !hers ? aside_begin(crew, knowers_hear_places, &e) : NULL; /* the knowers hear the places' symbols on
                                                                                       * the crew while the card works the moment */
     if (asked) {
         size_t said = simplex_heed(&L->m, sym[0]);

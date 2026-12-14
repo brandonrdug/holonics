@@ -163,9 +163,7 @@ void crew_close(Crew *c) {
     free(c->thread), free(c->cpu), free(c);
 }
 
-void crew_loose(const Crew *c) {
-    if (c) pthread_setaffinity_np(pthread_self(), sizeof c->may, &c->may);
-}
+void crew_loose(const Crew *c) { if (c) pthread_setaffinity_np(pthread_self(), sizeof c->may, &c->may); }
 
 struct Aside { pthread_t thread; void (*fn)(void *); void *ctx; };
 
