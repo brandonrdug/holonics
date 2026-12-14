@@ -478,7 +478,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     if (voiced) knower_name[h.n_knowers] = "voice", h.voiced = true, holarchy_know(&h, holarchy_voice(&h)); /* told first, so met last: what forbids is met before it */
     knower_name[h.n_knowers] = "opens", holarchy_know(&h, opens), knower_name[h.n_knowers] = "steps", holarchy_know(&h, adds);
     Registers reg;
-    holarchy_registers_init(&reg, &h);
+    holarchy_registers_init(&reg, &h), reg.others = pixel_first, reg.n_others = sight ? pixel_kinds : 0; /* a raster is the rings' */
     if (bound) knower_name[h.n_knowers] = "registers", holarchy_know(&h, holarchy_registers(&reg));
     Knower sees = rings_knower(&rings);
     if (sight) h.lv[0].m.banded = rings.kinds, h.lv[0].m.band_first = pixel_first; /* her mouth draws a pixel's kinds a band at a time */
@@ -803,8 +803,8 @@ static void run_bound(void) {
         }
         size_t edges = 0, kept = 0, hits = 0, broken = 0;
         for (size_t v = 0; v < reg.n_rows; v++) {
-            kept += reg.keep[v].n, edges += reg.live[v].n / 3;
-            for (size_t j = 0; j < reg.live[v].n; j += 3) hits += reg.live[v].at[j + 1], broken += reg.live[v].at[j + 2];
+            edges += reg.live[v].n / 4;
+            for (size_t j = 0; j < reg.live[v].n; j += 4) hits += reg.live[v].at[j + 1], broken += reg.live[v].at[j + 2], kept += reg.live[v].at[j + 3];
         }
         printf("bound %s heard=%zu edges=%zu kept=%zu hits=%zu broken=%zu said='%s|%s'\n", on ? "registers" : "plain", len, edges, kept, hits, broken, said[0], said[1]);
         holarchy_registers_free(&reg), holarchy_free(&h);

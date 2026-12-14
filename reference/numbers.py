@@ -3,7 +3,7 @@
 
 This is not the library. It states each operation the slow, obvious way, on whole numbers with no sign in a result: a difference is
 a size and the way it was crossed, a release keeps its remainder, a closing returns its winding, a ring step keeps its turns. The C in
-src/number and src/planes prints these lines, line for line.
+src/number prints these lines, line for line.
 
   python3 reference/numbers.py        the lines (reference/NUMBERS.txt is this output)
 
@@ -78,25 +78,6 @@ def lines():
         moved = stride * steps
         out.append(f"ring d={d} stride={stride} steps={steps} at={moved % d} turns={moved // d}")
 
-    # Sixty-four lanes, held as planes: lane j holds VALUES[j % 25], and adds VALUES[(7j + 3) % 25].
-    a = [v[j % len(v)] for j in range(64)]
-    b = [v[(7 * j + 3) % len(v)] for j in range(64)]
-    s = [x + y for x, y in zip(a, b)]
-    out.append(f"planes lanes=64 width={max(width(x) for x in a)} sum_width={max(width(x) for x in s)} total={sum(s)}")
-    up = [j for j in range(64) if j % 3 == 0]
-    down = [j for j in range(64) if j % 5 == 0]
-    c = list(a)
-    for j in up:
-        c[j] += 1
-    out.append(f"planes increment lanes={len(up)} total={sum(c)}")
-    refused = [j for j in down if c[j] == 0]
-    for j in down:
-        if c[j]:
-            c[j] -= 1
-    emptied = [j for j in down if j not in refused and c[j] == 0]
-    out.append(f"planes decrement lanes={len(down)} refused={len(refused)} emptied={len(emptied)} total={sum(c)}")
-    out.append(f"planes order same={sum(1 for x, y in zip(a, b) if x == y)} below={sum(1 for x, y in zip(a, b) if x < y)} "
-               f"above={sum(1 for x, y in zip(a, b) if x > y)}")
     out.append(f"sum terms={len(v)} forward={sum(v)} backward={sum(reversed(v))} halves={tree(v)}")
     return out
 
