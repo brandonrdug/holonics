@@ -231,7 +231,7 @@ This section is the one place the state is kept; it is rewritten in place.
   since the last rest. On the whole rung with a school of relations laid in (`tools/logic_panel.py relations`, the
   panel's names, "answered" and the belongs shape held out), prompts with no line end first: bind 4 of 8 (Alice, Maria,
   Hannah, London; 0 without), again 3 of 4 (0), all else the same; 297 s (278). Fails: "cat", the held-out word and
-  shape, "Peterson", code's names. Twin: a pointer network's copy.
+  shape, "Peterson", code's names. Twin: a pointer network's copy. With the card's faces a lane a place, 247 s.
 - **Wires** (a unit's place in a stretch between rests, copying the place before) were struck on December 13: they bound
   no row (school world, 4 MB: 0 of 8 with and without).
 - **The passage at the letters** (`simplex_near`, last in `53841c419`), the deepest context dealt at a place saying the
