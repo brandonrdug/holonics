@@ -131,7 +131,9 @@ This section is the one place the state is kept; it is rewritten in place.
   takes 697 seconds: 8 of 8 one-digit products (7 never said) and 8 of 8 quotients (none heard), the sums and differences
   200 of 200, 156 rows closed and none broken, 451 of 500 named. The rings score each whole turn on the card (`unsaid`).
   With the steps on every core, the counters and knowers beside the card and a try's lefts read once, the 12.1 MB
-  places take 23.4 seconds (72.7), the whole rung's 229 (527), every row kept; the card a third busy.
+  places take 23.4 seconds (72.7), the whole rung's 229 (527), every row kept; the card a third busy. After the hearing
+  each question begins where the hearing left her, over 24 processes (the same answers from one): the whole rung's
+  questions and rasters asked take 35 seconds, and she closes 169 open rows of code (the world 156), 452 of 500 named.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
