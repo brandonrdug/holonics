@@ -539,7 +539,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         rings.unsaid = true, namers.unsaid = true; /* nothing is told or said of what the many places hear: the figures learn the same without it */
         Seen seen = {sees, namer, &rings, naming ? &namers : NULL, buf, sight ? bulk : 0, 0};
         Knower was[8]; /* with a card of their own the rings hear beside the places, and say nothing there till they have heard */
-        memcpy(was, h.knower, h.n_knowers * sizeof *was);
+        if (h.n_knowers) memcpy(was, h.knower, h.n_knowers * sizeof *was); /* bare, there are none */
         for (size_t j = 0; j < h.n_knowers && eye; j++)
             if (h.knower[j].self == &rings || (naming && h.knower[j].self == &namers)) h.knower[j] = (Knower){NULL, inert_hears, inert_hears, inert_rests, inert_says, h.knower[j].beside, h.knower[j].hers,
                                                                    NULL, NULL, NULL, NULL, NULL, NULL, NULL};
@@ -584,7 +584,8 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         }
         if (card) holarchy_lay(&h, NULL);
         free(place), free(sym);
-        aside_end(seeing), memcpy(h.knower, was, h.n_knowers * sizeof *was); /* the rings have heard */
+        aside_end(seeing);
+        if (h.n_knowers) memcpy(h.knower, was, h.n_knowers * sizeof *was); /* the rings have heard */
         fprintf(stderr, "heard: the rings in order in %zu ms%s, %zu places in %zu ms, second half millibits a letter=%zu\n", seen.ms,
                 eye ? " beside the places" : "", places, heard_ms, counted ? (spent / counted * 1000) >> HOLD_FRACTION : 0);
         part[P_RINGS] = t1 - t0, part[P_PLACES] = now_ms() - t1, part[P_COUNTERS] = now_ms();
