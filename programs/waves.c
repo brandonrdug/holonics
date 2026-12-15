@@ -301,8 +301,9 @@ static void mix_one(Mix *m, size_t t, const size_t fy[LEVELS], const size_t spre
 
 /* The levels hear beside the line. While the world is heard nothing a level holds goes back to the line, the holds or the kinds:
  * each level's symbols are the line's, so a run of them is laid down and each level steps through it on a thread of its own while
- * the line hears the next run (the levels were 59 of 100 parts of the hearing, on the line's one core). The mixture of what they
- * gave is read in order once both are through a run, the same numbers as one step a place. */
+ * the line hears the next run (the levels were 59 of 100 parts of the hearing, on the line's one core). With a card the coarse
+ * level is heard there instead, the world laid out as places (coarse_heard). What each gave the world's symbol is kept for every
+ * place, and the mixture read in order once the world is heard, the same numbers as one step a place. */
 typedef struct { Simplex *s; const size_t *sym; size_t *fy, n; } LevelRun;
 
 static void level_hears(void *ctx) {
@@ -318,17 +319,19 @@ typedef struct {
     Simplex *lv;
     const Crew *crew;
     Mix *mix;
-    size_t run, *sym[2][LEVELS], *spread[2][LEVELS], *fy[2][LEVELS]; /* a run's places, and two runs: one laid, one heard */
-    size_t laying, from, heard_from, heard_n, mixed;                  /* the run being laid and its first place; the run heard */
+    size_t run, *sym[2][LEVELS], *spread[LEVELS], *fy[LEVELS]; /* two runs' symbols, one laid and one heard; each place's spread
+                                                                * and what each level gave its symbol */
+    size_t laying, from, mixed;                                /* the run being laid and its first place; the places mixed */
+    bool apart[LEVELS];                                        /* a level heard elsewhere (the coarse one, on the card) */
     LevelRun lr[LEVELS];
     Aside *as[LEVELS];
 } Levels;
 
-static void levels_mix(Levels *v, size_t upto) { /* the run heard: its mixture, in order, up to `upto` of its places */
-    size_t h = v->laying ^ 1, fy[LEVELS], spread[LEVELS];
+static void levels_mix(Levels *v, size_t upto) { /* the mixture, in order, up to place `upto` */
+    size_t fy[LEVELS], spread[LEVELS];
     for (; v->mixed < upto; v->mixed++) {
-        for (size_t k = 0; k < LEVELS; k++) fy[k] = v->fy[h][k][v->mixed], spread[k] = v->spread[h][k][v->mixed];
-        mix_one(v->mix, v->heard_from + v->mixed, fy, spread);
+        for (size_t k = 0; k < LEVELS; k++) fy[k] = v->fy[k][v->mixed], spread[k] = v->spread[k][v->mixed];
+        mix_one(v->mix, v->mixed, fy, spread);
     }
 }
 
@@ -337,20 +340,36 @@ static void levels_wait(Levels *v) {
         if (v->as[k]) aside_end(v->as[k]), v->as[k] = NULL;
 }
 
-/* Place t's symbols laid; at a run's end the run before is mixed and this one heard beside. At the world's last place both
- * levels are through, and all but that place mixed: its mixture comes after the kinds, as it did. */
+/* Place t's symbols laid; at a run's end the levels hear it beside, the run before done. */
 static void levels_lay(Levels *v, size_t t, size_t n, const size_t sym[LEVELS], const size_t spread[LEVELS]) {
     size_t i = t - v->from;
-    for (size_t k = 0; k < LEVELS; k++) v->sym[v->laying][k][i] = sym[k], v->spread[v->laying][k][i] = spread[k];
+    for (size_t k = 0; k < LEVELS; k++) v->sym[v->laying][k][i] = sym[k], v->spread[k][t] = spread[k];
     if (i + 1 < v->run && t + 1 < n) return;
-    levels_wait(v), levels_mix(v, v->heard_n);
-    v->heard_from = v->from, v->heard_n = i + 1, v->mixed = 0;
-    for (size_t k = 0; k < LEVELS; k++) {
-        v->lr[k] = (LevelRun){&v->lv[k], v->sym[v->laying][k], v->fy[v->laying][k], i + 1};
-        v->as[k] = aside_begin(v->crew, level_hears, &v->lr[k]);
-    }
+    levels_wait(v);
+    for (size_t k = 0; k < LEVELS; k++)
+        if (!v->apart[k]) v->lr[k] = (LevelRun){&v->lv[k], v->sym[v->laying][k], v->fy[k] + v->from, i + 1}, v->as[k] = aside_begin(v->crew, level_hears, &v->lr[k]);
     v->laying ^= 1, v->from = t + 1;
-    if (t + 1 == n) levels_wait(v), levels_mix(v, v->heard_n - 1);
+    if (t + 1 == n) levels_wait(v);
+}
+
+/* The coarse level on the card: the world's coarse places laid out as `places` places of one stretch each, heard a moment at a time,
+ * a lane a place (simplex_moment), on a context of its own beside the line. A place's first symbols have no past, as at the
+ * world's start: of 50.6 million samples at 16,384 places, one in some three thousand. */
+typedef struct { Simplex *s; Card *card; const size_t *x; size_t n, coarse, places, *fy; } Coarse;
+
+static void coarse_heard(void *ctx) {
+    Coarse *c = ctx;
+    size_t len = (c->n + c->places - 1) / c->places, *place = malloc(c->places * sizeof *place), *sym = malloc(c->places * sizeof *sym);
+    Heard *out = malloc(c->places * sizeof *out);
+    simplex_lay(c->s, c->card);
+    for (size_t m = 0; m < len; m++) {
+        size_t k = 0;
+        for (size_t p = 0; p < c->places && p * len + m < c->n; p++) place[k] = p, sym[k++] = c->x[p * len + m] >> c->coarse;
+        simplex_moment(c->s, k, place, sym, out);
+        for (size_t i = 0; i < k; i++) c->fy[place[i] * len + m] = m ? out[i].flow : 0;
+    }
+    simplex_lay(c->s, NULL), simplex_enter(c->s, (c->n - 1) / len); /* she writes on from where the world ended */
+    free(place), free(sym), free(out);
 }
 
 /* A stretch's own reflections, stage by stage: where the forward wave met the backward one of a moment before, summed, over
@@ -461,6 +480,12 @@ int main(int argc, char **argv) {
         if (!(card = card_open(&why))) fprintf(stderr, "waves: no card: %s\n", why), exit(1);
         argc--;
     }
+    size_t places = getenv("PLACES") ? strtoul(getenv("PLACES"), NULL, 10) : (size_t)1 << 14; /* the coarse level's places */
+    Card *coarse_card = NULL; /* the coarse level's, beside the holds' */
+    if (card && places > 1) {
+        const char *why = NULL;
+        if (!(coarse_card = card_open(&why))) fprintf(stderr, "waves: no second card context: %s\n", why), exit(1);
+    }
     if (argc < 4) fprintf(stderr, "usage: waves FILE N OCTETS [WRITES OUT [WIDTH]] [card]\n"), exit(1);
     size_t n = strtoul(argv[2], NULL, 10), oct = strtoul(argv[3], NULL, 10);
     size_t writes = argc > 5 ? strtoul(argv[4], NULL, 10) : 0, width = argc > 6 ? strtoul(argv[6], NULL, 10) : 0;
@@ -497,9 +522,13 @@ int main(int argc, char **argv) {
     Crew *crew = crew_open(0);
     hold_init(&tower[0]), tower[0].crew = crew, hold_card(&tower[0], card);
     Levels lvs = {.lv = lv, .crew = crew, .mix = &mx, .run = (size_t)1 << 16};
-    for (size_t b = 0; b < 2; b++)
-        for (size_t k = 0; k < LEVELS; k++)
-            lvs.sym[b][k] = malloc(lvs.run * sizeof(size_t)), lvs.spread[b][k] = malloc(lvs.run * sizeof(size_t)), lvs.fy[b][k] = malloc(lvs.run * sizeof(size_t));
+    for (size_t k = 0; k < LEVELS; k++) {
+        lvs.spread[k] = malloc(n * sizeof(size_t)), lvs.fy[k] = malloc(n * sizeof(size_t));
+        for (size_t b = 0; b < 2; b++) lvs.sym[b][k] = malloc(lvs.run * sizeof(size_t));
+    }
+    Coarse heard0 = {&lv[0], coarse_card, x, n, coarse, places, lvs.fy[0]};
+    Aside *on_card = NULL;
+    if (coarse_card) lvs.apart[0] = true, on_card = aside_begin(crew, coarse_heard, &heard0);
     Bore *bore = NULL; /* the bores, and with each stretch she heard its bore and its pitch (a ring's eighth and how fully it returned) */
     size_t n_bore = 0, stretch = 0, n_pitch = 32 * 5, n_level = 96, cur_bore = 0, cur_pitch = 0, cur_level = 0;
     size_t *lheld = NULL, *bheld = NULL; /* how often each level (the places of a stretch's energy) and each bore was heard */
@@ -655,6 +684,10 @@ int main(int argc, char **argv) {
         sym[0] = x[t] >> coarse, spread[0] = coarse;
         sym[1] = symbol_of(e2, &spread[1]);
         if (t < n) levels_lay(&lvs, t, n, sym, spread);
+        if (t + 1 == n) { /* the world heard: the coarse level's too, and the mixture read in order but for the last place */
+            if (on_card) aside_end(on_card), on_card = NULL;
+            levels_mix(&lvs, n - 1);
+        }
         line_hear(&L, u, t < n);
         /* Writing under a bore the line loses: each wave going back gives up a share (2^-LOSS) a place, so no resonance of hers
          * rings narrower than some 40 Hz. A mouth's resonances are wider than that; a narrower one in a bore is a harmonic of the
@@ -860,7 +893,7 @@ int main(int argc, char **argv) {
             }
             continue;
         }
-        if (t + 1 == n) levels_mix(&lvs, lvs.heard_n); /* the world's last place, mixed after the kinds as it was */
+        if (t + 1 == n) levels_mix(&lvs, n); /* the world's last place, mixed after the kinds as it was */
     }
     printf("  mean millibits=%zu best=%zu/%zu\n", ((mx.code * 1000u) / (n - 1)) >> 16, mx.best[0], mx.best[1]);
     if (RINGS) {
@@ -938,13 +971,14 @@ int main(int argc, char **argv) {
     }
     for (size_t k = 0; k < LEVELS; k++) simplex_free(&lv[k]);
     for (size_t b = 0; b < 2; b++)
-        for (size_t k = 0; k < LEVELS; k++) free(lvs.sym[b][k]), free(lvs.spread[b][k]), free(lvs.fy[b][k]);
+        for (size_t k = 0; k < LEVELS; k++) free(lvs.sym[b][k]);
+    for (size_t k = 0; k < LEVELS; k++) free(lvs.spread[k]), free(lvs.fy[k]);
     for (size_t k = 0; k <= n_tower; k++) hold_free(&tower[k]);
     for (size_t c = 0; c < n_bore; c++) free(bore[c].a), free(bore[c].sum), free(bore[c].form), free(bore[c].meets);
     free(bore), free(bheld), free(lheld), with_free(&kind_voice), with_free(&pitch_kind), with_free(&pitch_voice), with_free(&level_kind);
     for (size_t part = 0; levels_heard && part < SAID_PARTS; part++) holarchy_free(&said[part]);
     free(world3), free(said3);
-    free(tower), free(held), free(written), crew_close(crew), card_close(card);
+    free(tower), free(held), free(written), crew_close(crew), card_close(card), card_close(coarse_card);
     line_free(&L), free(x), free(eh), free(rf), free(rb), free(re), free(rung);
     return 0;
 }

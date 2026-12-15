@@ -66,8 +66,9 @@ This section is the one place the state is kept; it is rewritten in place.
   a pixel (context tree 1.39, xz 1.42), finding the row above with no width given. Since December 15 the two media hear
   beside the line, each on a core of its own a run of 65,536 places at a time (nothing they hold goes back to the line while
   the world is heard), a bore keeps its form's meetings with itself, and the holds' classes are read on every core: ten
-  million samples of speech in 63 seconds (101), every line the same. The whole sound world (50.6 million) is still over five
-  minutes, the coarse medium alone the longest part.
+  million samples of speech in 63 seconds (101), every line the same. With a card the coarse medium hears the world laid out
+  as 16,384 places on a card context of its own: ten million samples in 42 seconds, the whole sound world (50.6 million) in
+  four minutes, its hearing in 187 seconds (638), at 8,251 millibits a sample as before.
 - **Rings and figures** ([`src/ring`](src/ring/ring.h)). State that turns, and a class held across a whole turn. Given 2,000 MNIST
   digits as a bare stream of lit-or-not pixels, with no width, she keeps a ring of 28 after 2,048 pixels and a second ring of
   28, turned by the first one's carry, after 65,536: every period is tried at once and one is kept when its table of counts says
