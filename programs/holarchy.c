@@ -281,7 +281,7 @@ static void run_places(void) {
 typedef struct { Simplex *m; size_t remainder, n; word *places; } Kept;
 static Kept *kept;
 static size_t n_kept, kept_cap;
-static Rings *panel_rings, *panel_names; /* the panel's rings and those that name, whose crew no forked process has */
+static Rings *panel_rings; /* the panel's rings, whose crew no forked process has */
 
 static void keep(Simplex *m) {
     kept = room_for(kept, &kept_cap, n_kept + 1, sizeof *kept);
@@ -299,7 +299,6 @@ static void afresh(Holarchy *h) { /* a question begins: her remainders as the he
     h->hold.crew = NULL;
     for (size_t k = 0; k < h->n; k++) h->lv[k].m.crew = NULL;
     if (panel_rings) panel_rings->crew = NULL;
-    if (panel_names) panel_names->crew = NULL;
 }
 
 typedef void Ask(void *ctx, size_t i, unsigned char *out);
@@ -452,16 +451,12 @@ static size_t brackets_counted(const void *of, size_t sym) { /* the counters' le
     return sym >= c->kinds ? 0 : c->opens[sym] ? 1 : c->shuts[sym] ? 1 + 1 : 0;
 }
 
-typedef struct { Knower sees, names; Rings *rings, *named; const unsigned char *buf; size_t n, ms; } Seen;
+typedef struct { Knower sees; Rings *rings; const unsigned char *buf; size_t n, ms; } Seen;
 static void rings_in_order(void *ctx) { /* the world heard by the rings in its order, unsaid, every turn scored */
     Seen *s = ctx;
     size_t t0 = now_ms();
-    for (size_t i = 0; i < s->n; i++) {
-        s->sees.hear(s->sees.self, s->buf[i]);
-        if (s->named) s->names.hear(s->names.self, s->buf[i]);
-    }
+    for (size_t i = 0; i < s->n; i++) s->sees.hear(s->sees.self, s->buf[i]);
     s->rings->unsaid = false, rings_settle(s->rings), s->ms = now_ms() - t0;
-    if (s->named) s->named->unsaid = false, rings_settle(s->named);
 }
 
 static void inert_hears(void *self, size_t sym) { (void)self, (void)sym; }
@@ -508,15 +503,13 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     opens.enter = NULL; /* the counters have one place, hers (above) */
     opens.hers = adds.hers = hers;
     Simplex mouth;
-    Rings rings, namers;
+    Rings rings;
     const char *why = "";
     Card *eye = sight && places > 1 && card && card_processors(card) > 1 ? card_open(&why) : NULL; /* the rings' own: they hear in
                                                                                                     * order beside the places */
     simplex_init(&mouth, NULL), rings_init(&rings, pixel_kinds, &mouth, eye ? eye : card), rings.first = pixel_first; /* with a card, every figure scores a turn there at once */
     rings.crew = crew, panel_rings = &rings;
-    bool naming = sight; /* beside the rings that draw, rings that name (Rings.names_only): a figure a name, at zones about the centre */
-    if (naming) rings_init(&namers, pixel_kinds, &mouth, eye ? eye : card), namers.first = pixel_first, namers.crew = crew, panel_names = &namers,
-                namers.zoned = namers.by_name = namers.names_only = true, rings.named_beside = true;
+    if (sight) rings_name(&rings); /* the rings name too: a tier over the same rings, a figure a name, at zones about the centre */
     if (voiced) knower_name[h.n_knowers] = "voice", h.voiced = true, holarchy_know(&h, holarchy_voice(&h)); /* told first, so met last: what forbids is met before it */
     if (!bare) knower_name[h.n_knowers] = "opens", holarchy_know(&h, opens), knower_name[h.n_knowers] = "steps", holarchy_know(&h, adds);
     Registers reg;
@@ -526,8 +519,6 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     Knower sees = rings_knower(&rings);
     if (sight) h.lv[0].m.banded = rings.kinds, h.lv[0].m.band_first = pixel_first; /* her mouth draws a pixel's kinds a band at a time */
     if (sight) knower_name[h.n_knowers] = "rings", holarchy_know(&h, sees), knower_name[h.n_knowers] = "gate", holarchy_know(&h, rings_gate(&rings));
-    Knower namer = naming ? rings_knower(&namers) : (Knower){0};
-    if (naming && sight) knower_name[h.n_knowers] = "names", holarchy_know(&h, namer);
     if (places > 1) {
         size_t bulk = tail && tail < got ? got - tail : got; /* the octets heard as many places */
         while (bulk < got && bulk && buf[bulk - 1] != '\n') bulk++;
@@ -537,12 +528,12 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         Counted heard = {&cs, buf, bare ? 0 : bulk};
         Aside *counting = aside_begin(crew, counters_heard, &heard); /* on a core of their own, beside the places */
         size_t t0 = now_ms();
-        rings.unsaid = true, namers.unsaid = true; /* nothing is told or said of what the many places hear: the figures learn the same without it */
-        Seen seen = {sees, namer, &rings, naming ? &namers : NULL, buf, sight ? bulk : 0, 0};
+        rings.unsaid = true; /* nothing is told or said of what the many places hear: the figures learn the same without it */
+        Seen seen = {sees, &rings, buf, sight ? bulk : 0, 0};
         Knower was[8]; /* with a card of their own the rings hear beside the places, and say nothing there till they have heard */
         if (h.n_knowers) memcpy(was, h.knower, h.n_knowers * sizeof *was); /* bare, there are none */
         for (size_t j = 0; j < h.n_knowers && eye; j++)
-            if (h.knower[j].self == &rings || (naming && h.knower[j].self == &namers)) h.knower[j] = (Knower){NULL, inert_hears, inert_hears, inert_rests, inert_says, h.knower[j].beside, h.knower[j].hers,
+            if (h.knower[j].self == &rings) h.knower[j] = (Knower){NULL, inert_hears, inert_hears, inert_rests, inert_says, h.knower[j].beside, h.knower[j].hers,
                                                                    NULL, NULL, NULL, NULL, NULL, NULL, NULL};
         Aside *seeing = eye ? aside_begin(crew, rings_in_order, &seen) : NULL;
         if (!eye) rings_in_order(&seen);
@@ -641,7 +632,6 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     }
     holarchy_ask(&h, true); /* the questions teach nothing */
     if (card) holarchy_surfaces(&h, crew, NULL), rings_surface(&rings, NULL); /* one place a symbol at a time: on the cores */
-    if (card && naming) rings_surface(&namers, NULL);
     size_t asked_from = now_ms();
     part[P_TAIL] = part[P_TAIL] ? asked_from - part[P_TAIL] : 0;
     char (*line)[4096] = NULL;
@@ -697,7 +687,6 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
                                                               * questions taught nothing */
             holarchy_ask(&h, !way), right = a_name = 0;
             if (way && card) rings_surface(&rings, card); /* taught in turn, here: the rings' scoring back on the card */
-            if (way && card && naming) rings_surface(&namers, card);
             for (size_t q = 0, said; q < n_shown; q++) { /* a raster she never heard, with no name before it */
                 if (!way) memcpy(&said, answers + (n_rows + n_names * asks + q) * each, sizeof said);
                 else {
@@ -711,7 +700,6 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         }
         holarchy_ask(&h, true);
         if (card) rings_surface(&rings, NULL); /* and off it again for the processes */
-        if (card && naming) rings_surface(&namers, NULL);
         for (size_t i = 0; i < n_kept; i++) free(kept[i].places);
         n_kept = 0; /* what the teaching left her with */
         for (size_t k = 0; k < h.n; k++) keep(&h.lv[k].m);
@@ -733,7 +721,6 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         fprintf(stderr, "\ncounters letters=%zu\n", cs.n_letters), steps_kept(&st, "");
     }
     steps_free(&st), counters_free(&cs), holarchy_registers_free(&reg), holarchy_free(&h), rings_free(&rings), simplex_free(&mouth);
-    if (naming) rings_free(&namers);
     card_close(eye);
 }
 

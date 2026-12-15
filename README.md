@@ -86,7 +86,8 @@ This section is the one place the state is kept; it is rewritten in place.
   the world 179); it now draws a pixel a band at a time, nought or not and then the Gray bands: 186 and 179 over two
   samples, drawn as asked 128 of 160 and 112 of 150 (121, 113), named 376 and 370 (386, 370: naming moves 16 between
   samples). Black and white is one band and does not move: 133 inked, 118 drawn, 379 named. **Rings that name**
-  (`names_only`, [`Rings`](src/ring/ring.h)) stand beside the rings that draw: a figure a name, each turn joining the figure
+  ([`rings_name`](src/ring/ring.h)) are a tier of the rings that draw, over the same rings (since December 15, Neon's Phase B2;
+  each found its own rings before; on the whole rung drawn as asked 145 of 160, 142 before, named 458 of 500, 459): a figure a name, each turn joining the figure
   of the symbol it began after, its cells counted at zones about the turn's own centre (the place less the centre, the
   centre the mean place weighed by grey, in steps of 4 on a ring of 28), so a figure moved is the same figure; they name a
   whole turn heard, shown or drawn, and the rings that draw then say nothing after a turn. 2,000 labelled digits alone, the
