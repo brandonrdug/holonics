@@ -2,18 +2,18 @@ rings heard=10240 kept=8@256,8@2048 above= places=64
 rings figures=10 held=29,25,13,18,11,8,13,5,4,1 millibits=437 ground_millibits=483
 rings wrote=007e424242427e04 007e426242427e00 81181a1818181800 006030188c060300 006030180e060300 0068301c4c461300 000c0c0c0c0c0810 026010180c060300
 rings nearest=1,1,3,2,1,5,2,2
-sight heard=10240 second half millibits a pixel: letters=445 rings=389 ground=436 letters with the rings=343 tube=16:9514-323,17:4-0
-sight said=007ec24262427e00 006030180c060300 0018181818181800 006030180c060300 007e424242427e00 0018181818181800 007e424246437e40 007e424242427e00
-sight nearest=2,2,2,2,2,2,3,2
+sight heard=10240 second half millibits a pixel: letters=444 rings=389 ground=436 letters with the rings=338 tube=16:9400-437,17:4-0
+sight said=007e424262427e00 006030180c060300 0018181818181800 04e030180c060300 007e424242427e00 0018181818183800 007e424242427e00 007e424242427e00
+sight nearest=1,2,2,2,2,1,2,2
 names heard=10720 figures=7 began=2:43,3:44,4:41 followed=3:21,4:29,2:25,3:22,4:8,2:18,3:1/4:4
-names asked=2:007e424242427e00:2 3:000c0d0c0c0c0c00:3 4:006030180c060300:4 2:007e424242427e00:2 3:0018181818181800:3 4:38030180406030180:1
-names asked nearest of its name=2,2,2,2,2,14
-names asked shown right=16/16 named=7 nothing learned=True
+names asked=2:807e424242427e00:2 3:004c0e0c0c0c0c00:3 4:006030180c060300:4 2:807e424242427e00:2 3:001c181818181800:3 4:38030180c06030180:0
+names asked nearest of its name=1,2,2,1,1,13
+names asked shown right=15/16 named=7 nothing learned=True
 names shown right=16/16
 grey kinds=16 bands=4 rings=8,8 figures=8 names shown right=15/16 the ground's counts=124800 a figure's=1152 (one cell of sixteen kinds: 4195328)
 names unsaid figures=6 followed=3:21,4:33,2:25,3:23,4:8,2:18 the same=False
-door heard=18720 kept=6-7@4096,8-9@4096 figures=7 asked=2:007e424242427e00:2 3:000c0c0c0c0c0c00:3 4:006030180c060300:4 2:007e424042427e00:2 3:0018181818181800:3 4:00c06030180c0600:4
-door asked nearest of its name=2,2,2,1,2,2
+door heard=18720 kept=6-7@4096,8-9@4096 figures=7 asked=2:007e424242427e00:2 3:000c0c0c0c0c0c00:3 4:006030180c060300:4 2:007e425242427e00:2 3:0018181818181800:3 4:00c06030180c0400:4
+door asked nearest of its name=2,2,2,1,2,1
 counters heard=8000 kept=0-1@4096,2-3@4096
 counters tilts=65456 6761 118443 4173 168954 6389 3716 5608 | 89876 154284 58134 760 10478 120312 70483 104239 | 31794 391 23606 215410 40256 47180 119490 71043 | 89876 154284 58134 760 10478 120312 70483 104239 | 31794 391 23606 215410 40256 47180 119490 71043 | 89876 154284 58134 760 10478 120312 70483 104239 | 65456 6761 118443 4173 168954 6389 3716 5608
 counters word heard=16020 letters=0-1,2-3 let_go=29 taken_back=27 seen_through=7 alone=4 open=2 let_go_at=9,9 agree=11134/11925
@@ -24,7 +24,7 @@ steps both heard=15400 tried=172 dead=92 kept=8-7-6:places@512(labels=11 equatio
 steps both mark=6 forth=0,1,2,3,4,5 back=0,None,None,None,None,None
 steps both mark=9 forth=0,None,None,None,None,None back=0,1,2,3,4,5
 steps both wrote plus said=30/30 unsaid=6/6 minus said=30/30 unsaid=6/6
-known levels=2 kept=8-7-6:places@512(labels=11 equations=16 foretold=14),8-7-9@512(labels=11 equations=20 foretold=10),8-7-6@1024(labels=11 equations=20 foretold=10) tubes=0:21:0-1,0:25:0-2,0:29:0-1,0:30:0-1,0:31:4-3,0:32:1265-108,0:33:6938-0,1:30:1-0,1:31:1-0,1:32:3-0,1:40:1-0,1:41:1-0,1:44:4-0,1:45:39-0,1:46:210-0,1:47:444-0,1:48:4904-0,2:23:0-1,2:30:0-1,2:31:1-1,2:32:945-800,2:33:1217-0,2:34:2051-0
+known levels=2 kept=8-7-6:places@512(labels=11 equations=16 foretold=14),8-7-9@512(labels=11 equations=20 foretold=10),8-7-6@1024(labels=11 equations=20 foretold=10) tubes=0:21:0-1,0:25:0-2,0:29:0-1,0:30:0-1,0:31:4-3,0:32:1265-108,0:33:6938-0,1:30:1-0,1:31:1-0,1:32:3-0,1:41:2-0,1:44:4-0,1:45:39-0,1:46:210-0,1:47:444-0,1:48:4904-0,2:23:0-1,2:30:0-1,2:31:1-1,2:32:945-799,2:33:1217-0,2:34:2051-0
 known levels=2 wrote plus said=30/30 unsaid=6/6 minus said=30/30 unsaid=6/6
 known places=4 kept=8-7-6@1024(labels=11 equations=20 foretold=10),8-7-6:places@1024(labels=11 equations=16 foretold=14),8-7-9@1024(labels=11 equations=20 foretold=10) tubes=0:21:0-1,0:24:0-1,0:25:0-1,0:28:0-0,0:29:0-1,0:30:1-4,0:31:7-8,0:32:970-0,0:33:3493-0,1:28:1-0,1:32:7-0,1:45:12-0,1:46:118-0,1:47:294-0,1:48:4987-0,2:25:0-1,2:26:0-1,2:27:0-1,2:29:0-1,2:31:10-0,2:32:647-219,2:33:713-0,2:34:1112-0
 known places=4 wrote plus said=30/30 unsaid=6/6 minus said=30/30 unsaid=6/6

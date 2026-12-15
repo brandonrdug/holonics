@@ -37,8 +37,8 @@ class Stretch:
         once = sum(1 for c in self.count.values() if c == 1)
         twice = sum(1 for c in self.count.values() if c == 2)
         den, disc = once + 2 * twice, once
-        if not den:
-            den, disc = 1, 0
+        if not disc:                        # no edge holding one count: one count held back, not nothing
+            den, disc = 1, 1
         n = len(self.ring)
         total = n * den - disc * len(self.count)
         if not total:
@@ -232,8 +232,8 @@ class Medium:
         carried, missed = self.tube_at(v)
         once, twice = self.tally[self.depth[v]]
         den, disc = once + 2 * twice, once
-        if not den:
-            den, disc = 1, 0
+        if not disc:                        # no edge holding one count: one count held back, not nothing
+            den, disc = 1, 1
         total = sum(c * den - disc for dst, c in self.edges[v] if c)
         if not total:
             return 0

@@ -171,7 +171,8 @@ This section is the one place the state is kept; it is rewritten in place.
   places that heard the same text in the same moment broke her prediction (6,278 millibits a letter where unique prose gives
   1,823). The reference medium does the same with two places: every count then arrives in pairs, no edge holds one count,
   and the discount a depth keeps for what was never seen, its edges holding one count over those holding one and two, falls to
-  nought (two places hearing one megabyte alike: 7,092 millibits a letter; apart, 2,084). A level's runs were let go one
+  nought (two places hearing one megabyte alike: 7,092 millibits a letter; apart, 2,084). Now one count is held back where no
+  edge of a depth holds one (Neon's floor, taken at one count, not his half): 2,164 alike, 2,085 apart. A level's runs were let go one
   child at a time, and level 1's root has a child for each unit it begins with: one pass a parent takes a 64 MB bounded hearing
   from 62 seconds to 45, every bit the same; and the top level, whose units no level hears, keeps no runs (level 1's held a
   node for nearly every unit it heard): 39 seconds, every bit the same. Unique prose, a gigabyte of the web at 16,383 places

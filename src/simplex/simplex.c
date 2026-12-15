@@ -948,7 +948,8 @@ static bool deal_of(Simplex *s, size_t v, size_t wave, Deal *d) {
     size_t n = vf(s, v, V_N), len = vf(s, v, V_EDGE_LEN);
     const Tally *t = &s->tally[vf(s, v, V_DEPTH)];
     size_t den = sum(t->once, t->twice << 1, "a depth's tallies"), disc = t->once, total = 0, shift = 0;
-    if (!den) den = 1, disc = 0;
+    if (!disc) den = 1, disc = 1; /* no edge of the depth holds one count: one count is held back, not nothing (where places hear
+                                   * the same text every count comes in pairs, and nothing was left for what was never seen) */
     total = product(n, den, "a junction's total") - product(disc, len, "a junction's total"); /* every edge holds a count: its counts'
                                                                                                 * less a discount an edge */
     if (!total) return false;
@@ -1199,7 +1200,8 @@ static void stretch_deal(Simplex *s, Stretch *st, size_t wave) {
     size_t n = st->n, types = st->types;
     const Tube *tb = &s->stretch_tubes[st - s->stretch];
     size_t den = sum(st->once, st->twice << 1, "a stretch's tallies"), disc = st->once;
-    if (!den) den = 1, disc = 0;
+    if (!disc) den = 1, disc = 1; /* no edge of the depth holds one count: one count is held back, not nothing (where places hear
+                                   * the same text every count comes in pairs, and nothing was left for what was never seen) */
     size_t total = product(n, den, "a stretch's total") - product(disc, types, "a stretch's total"), shift = 0;
     if (!total) return;
     size_t all = product(n, den, "a stretch's counts");
@@ -2694,7 +2696,7 @@ static void writes_free(Simplex *s) {
 /* A depth's discount, as deal_of reads it. */
 static void discount(size_t once, size_t twice, size_t *den, size_t *disc) {
     *den = sum(once, twice << 1, "a depth's tallies"), *disc = once;
-    if (!*den) *den = 1, *disc = 0;
+    if (!*disc) *den = 1, *disc = 1; /* none holding one count: one count held back */
 }
 
 /* Counts' discounted runs before each of np ports, a port of no count adding nothing, as junction() runs them: into run_h. */
