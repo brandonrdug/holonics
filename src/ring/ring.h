@@ -232,8 +232,6 @@ Knower rings_gate(Rings *r);
  * later letter wait as long. The word's counts are by (the innermost letter, kind), nothing open first, and are laid anew when a
  * pair joins the word. */
 typedef struct {
-    size_t rise, fall;       /* the most it has stood above its start, and below, at any place */
-    size_t most;             /* the most both its kinds have been heard at one place since it rested */
     size_t *table;           /* while tried: counts by (level, kind), its start and above first, then below */
     size_t counted, kept_at; /* the symbols its table holds; how much she had heard when it was kept, nought while it is not */
 } Counter;
@@ -272,6 +270,10 @@ typedef struct {
     size_t kinds, heard, bound; /* the bound: the binary places of what she had heard when the tables were last laid */
     size_t *count;              /* how often each kind was heard */
     Counter *pair;              /* by (lesser kind, greater kind): the lesser raises it */
+    size_t *ahead, *level;      /* by (kind, other kind): the most the kind's count has passed the other's at a place (a pair's rise
+                                 * is its lesser kind's, its fall its greater's), and the most it has been while not past it (a
+                                 * pair's most, the more of its two): a kind's row read at once as it is heard, every other kind
+                                 * beside it */
     size_t *tried, n_tried, tried_cap; /* the pairs whose tables were laid */
     Factorials factorial;
     Letter *letter;             /* the kept pairs that share the word, in the order kept */
@@ -287,6 +289,7 @@ typedef struct {
 } Counters;
 
 void counters_init(Counters *c, size_t kinds);
+size_t counters_reach(const Counters *c, size_t a, size_t b); /* the pair a b (a below b): how far it has stood above and below */
 void counters_free(Counters *c);
 void counters_hear(Counters *c, size_t sym);
 void counters_follow(Counters *c, size_t sym); /* a symbol she wrote: the levels and the word move, and nothing is counted or let go */

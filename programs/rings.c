@@ -337,7 +337,7 @@ static void counters_kept(const Counters *c, bool octets) {
             if (!p->kept_at) continue;
             if (octets && a > 32 && a < 127 && b > 32 && b < 127) printf("%s%c%c@%zu", any ? "," : "", (int)a, (int)b, p->kept_at);
             else printf("%s%zu-%zu@%zu", any ? "," : "", a, b, p->kept_at);
-            if (octets) printf("(span %zu)", p->rise + p->fall);
+            if (octets) printf("(span %zu)", counters_reach(c, a, b));
             any = true;
         }
     printf("\n");
