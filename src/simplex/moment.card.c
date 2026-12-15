@@ -343,12 +343,50 @@ static size_t ground_share(MomentOps o, Deal d, size_t p) {
     return dealt(d, lo + owed(d, EC(V(o.ground, M_EDGES) + p))) - dealt(d, lo);
 }
 
-static size_t edge_find(MomentOps o, size_t v, size_t port) {
-    size_t off = V(v, M_EDGES), len = V(v, M_EDGE_LEN);
+static size_t edge_at(MomentOps o, size_t v, size_t port) { /* where port stands among v's edges in order, by halving */
+    size_t off = V(v, M_EDGES), lo = 0, hi = V(v, M_SORTED);
+    while (lo < hi) {
+        size_t mid = lo + ((hi - lo) >> 1);
+        if (EP(off + mid) < port) lo = mid + 1;
+        else hi = mid;
+    }
+    return lo;
+}
+
+static size_t edge_find(MomentOps o, size_t v, size_t port) { /* v's edge to port, or NONE: in order by halving, the tail whole */
+    size_t off = V(v, M_EDGES), len = V(v, M_EDGE_LEN), sorted = V(v, M_SORTED);
     if (v == o.ground) return port < len ? off + port : NONE;
-    for (size_t e = off; e < off + len; e++)
+    size_t j = edge_at(o, v, port);
+    if (j < sorted && EP(off + j) == port) return off + j;
+    for (size_t e = off + sorted; e < off + len; e++)
         if (EP(e) == port) return e;
     return NONE;
+}
+
+/* A junction's counts on its edges in order before j, read off their running sums (each edge j - 1 holds the counts of the lowest
+ * set binary place of j's edges ending at it). */
+static size_t edge_before(MomentOps o, size_t v, size_t j) {
+    size_t off = V(v, M_EDGES), r = 0;
+    for (; j; j &= j - 1) r = plus(r, eget(o, off + j - 1, X_SUM));
+    return r;
+}
+
+/* What a junction deals before port p, in its ports' order (its discounted counts on the ports below p), and its edge to p or NONE. */
+static size_t edge_look(MomentOps o, Deal d, size_t v, size_t p, size_t *e) {
+    size_t off = V(v, M_EDGES), len = V(v, M_EDGE_LEN), sorted = V(v, M_SORTED), j = edge_at(o, v, p), counts = edge_before(o, v, j), n = j;
+    *e = j < sorted && EP(off + j) == p ? off + j : NONE;
+    for (size_t t = off + sorted; t < off + len; t++) {
+        size_t q = EP(t);
+        if (q < p) counts = plus(counts, EC(t)), n++;
+        else if (q == p) *e = t;
+    }
+    return times(d.den, counts) - times(d.disc, n);
+}
+
+static size_t edge_share(MomentOps o, Deal d, size_t v, size_t p) { /* its share of port p */
+    if (!d.total) return 0;
+    size_t e, lo = edge_look(o, d, v, p, &e);
+    return e == NONE ? 0 : dealt(d, lo + owed(d, EC(e))) - dealt(d, lo);
 }
 
 static size_t child_of(MomentOps o, size_t cu0, size_t cu1) { /* the vertex face (cu0, cu1) leads to, found by halving */
@@ -384,8 +422,6 @@ KERNEL simplex_moment_fresh(MomentOps o) {
 
 static Deal *deal_at(MomentOps o, size_t b) { return (Deal *)at(o.deal) + b; }
 
-static size_t chunks_of(size_t len) { return len / SPAN_PLACES + (len % SPAN_PLACES != 0); } /* a junction's edges, a word's places a
-                                                                                            * chunk */
 
 /* Lane i's telling of this round (told_round), where it has one: the flow over every port as its place's wave stands, with what is
  * told before it met first (the last told first) and what is lent after, as simplex_flow lays it out; then its junction, each
@@ -407,10 +443,7 @@ KERNEL simplex_moment_told(MomentOps o) {
         size_t whole;
         if (!V(v, M_N) || !wave || !share_of(o, v, &d, &whole)) continue;
         d.held = times(wave, d.held) / whole, wave -= d.held;
-        for (size_t e = V(v, M_EDGES), end = e + V(v, M_EDGE_LEN), run = 0, done = 0; e < end; e++) {
-            size_t upto = dealt(d, run = plus(run, owed(d, EC(e))));
-            flow[EP(e)] = plus(flow[EP(e)], upto - done), done = upto;
-        }
+        for (size_t e = V(v, M_EDGES), end = e + V(v, M_EDGE_LEN); e < end; e++) flow[EP(e)] = plus(flow[EP(e)], edge_share(o, d, v, EP(e)));
     }
     for (size_t s = 0; s < o.n_str; s++) { /* each stretch's shares, its ports in order */
         const size_t *t = str_lane(o, i, s), *r = str_of(o, s, pl), span = str_span(o, s), *port = r + R_HEAD + span, *count = port + span;
@@ -503,10 +536,11 @@ KERNEL simplex_moment_path(MomentOps o) {
         if (k + 1 == len)
             for (size_t s = 0; s < o.n_str; s++) str_meet(o, i, s, pl, &wave, y); /* the stretches, just before the ground */
         Deal *d = deal_at(o, q);
-        size_t whole = at(o.chain_y)[q]; /* laid there with its share (simplex_moment_order) */
-        at(o.chain_in)[q] = wave, at(o.chain_y)[q] = 0, at(o.part)[q] = 0, at(o.has)[q] = 0, at(o.topflow)[q] = 0, at(o.tops)[q] = NONE;
-        if (V(v, M_N)) at(o.tops)[q] = EP(V(v, M_EDGES) + V(v, M_TOP)), nt++; /* the port it holds most for (in the ports' order:
-                                                                                 * simplex_moment_ranks) */
+        size_t whole = at(o.chain_y)[q], e = NONE, off = V(v, M_EDGES); /* laid there with its share (simplex_moment_order) */
+        size_t lo = v == o.ground ? 0 : edge_look(o, *d, v, y, &e); /* what it deals the ports below the world's symbol, and its edge */
+        at(o.chain_in)[q] = wave, at(o.chain_y)[q] = 0, at(o.part)[q] = 0, at(o.has)[q] = e != NONE ? e + 1 : 0, at(o.tops)[q] = NONE;
+        if (V(v, M_N)) at(o.tops)[q] = EP(off + V(v, M_TOP)), nt++; /* the port it holds most for (in the ports' order:
+                                                                       * simplex_moment_ranks) */
         if (!V(v, M_N) || !wave || !d->total) { /* its share read before (simplex_moment_order) */
             *d = (Deal){0};
             continue;
@@ -515,78 +549,12 @@ KERNEL simplex_moment_path(MomentOps o) {
         if (v == o.ground) {
             size_t gl = V(v, M_EDGE_LEN);
             at(o.part)[q] = dealt(*d, ground_run(o, *d, y < gl ? y : gl)), at(o.chain_y)[q] = ground_share(o, *d, y);
+            continue;
         }
+        at(o.part)[q] = dealt(*d, lo);
+        if (e != NONE) at(o.chain_y)[q] = dealt(*d, lo + owed(*d, EC(e))) - dealt(*d, lo);
     }
     at(o.left)[i] = wave, at(o.n_tops)[i] = nt;
-    for (size_t k = 0; k + 1 < len; k++) /* each junction's edges, the ground aside, in chunks of a word's places */
-        at(o.chunk_at)[b + k] = ADD(&at(o.lists)[L_CHUNKS], chunks_of(V(chain[k], M_EDGE_LEN)));
-}
-
-/* Lane (i, k): the chunks of the k-th junction on lane i's path, listed; and once each one's discounted counts are summed, the
- * counts before each. */
-KERNEL simplex_moment_chunks(MomentOps o) {
-    size_t i, k, cap = o.cap;
-    if (!path_lane(o, &i, &k) || k + 1 >= at(o.chain_len)[i]) return;
-    size_t q = i * (cap + 1) + k, first = at(o.chunk_at)[q], n = chunks_of(V(at(o.chain)[q], M_EDGE_LEN));
-    for (size_t j = 0; j < n; j++) at(o.chunk)[(first + j) * K_WORDS + K_PAIR] = q, at(o.chunk)[(first + j) * K_WORDS + K_AT] = j;
-}
-
-KERNEL simplex_moment_runs(MomentOps o) {
-    size_t i, k, cap = o.cap;
-    if (!path_lane(o, &i, &k) || k + 1 >= at(o.chain_len)[i]) return;
-    size_t q = i * (cap + 1) + k, first = at(o.chunk_at)[q], n = chunks_of(V(at(o.chain)[q], M_EDGE_LEN)), run = 0;
-    for (size_t j = 0; j < n; j++) {
-        size_t *c = at(o.chunk) + (first + j) * K_WORDS;
-        c[K_RUN] = run, run = plus(run, c[K_SUM]);
-    }
-}
-
-static size_t chunk_edges(MomentOps o, const size_t *c, size_t *end) { /* where a chunk's edges begin, and end */
-    size_t v = at(o.chain)[c[K_PAIR]], e = V(v, M_EDGES) + c[K_AT] * SPAN_PLACES, last = V(v, M_EDGES) + V(v, M_EDGE_LEN);
-    *end = e + SPAN_PLACES < last ? e + SPAN_PLACES : last;
-    return e;
-}
-
-/* Lane c: a chunk's discounted counts. */
-KERNEL simplex_moment_sums(MomentOps o) {
-    size_t t = thread_index();
-    if (t >= o.n_chunk) return;
-    size_t *c = at(o.chunk) + t * K_WORDS, end, run = 0;
-    Deal d = *deal_at(o, c[K_PAIR]);
-    if (d.total)
-        for (size_t e = chunk_edges(o, c, &end); e < end; e++) run = plus(run, owed(d, EC(e)));
-    c[K_SUM] = run;
-}
-
-/* Lane c: a chunk of the edges of a junction on a lane's path, the ground aside, dealt from the counts before it: what it gives
- * the world's symbol, what it gives the ports below it, what it gives each port a junction on the path holds most for, and where
- * the junction has met the symbol (its edge, one on; nought where it has not). */
-KERNEL simplex_moment_deal(MomentOps o) {
-    size_t t = thread_index();
-    if (t >= o.n_chunk) return;
-    const size_t *c = at(o.chunk) + t * K_WORDS;
-    size_t q = c[K_PAIR], cap = o.cap, i = q / (cap + 1), b = i * (cap + 1), y = at(o.y)[i], end;
-    const size_t *order = at(o.top_order) + b, nt = at(o.n_tops)[i];
-    Deal d = *deal_at(o, q);
-    size_t run = c[K_RUN], done = d.total ? dealt(d, run) : 0, part = 0;
-    for (size_t e = chunk_edges(o, c, &end); e < end; e++) {
-        size_t p = EP(e);
-        if (p == y) at(o.has)[q] = e + 1;
-        if (!d.total) continue;
-        size_t upto = dealt(d, run = plus(run, owed(d, EC(e)))), share = upto - done;
-        done = upto;
-        if (p < y) part = plus(part, share);
-        else if (p == y) at(o.chain_y)[q] = share;
-        if (!share) continue;
-        size_t lo = 0, hi = nt; /* the path's junctions holding most for p, found by halving */
-        while (lo < hi) {
-            size_t mid = lo + ((hi - lo) >> 1);
-            if (at(o.tops)[b + order[mid]] < p) lo = mid + 1;
-            else hi = mid;
-        }
-        for (; lo < nt && at(o.tops)[b + order[lo]] == p; lo++) ADD(&at(o.topflow)[b + order[lo]], share);
-    }
-    if (part) ADD(&at(o.part)[q], part);
 }
 
 /* Lane (i, k): the flow given the top of the k-th context on lane i's path: dealt along it, the ground's, each stretch's, each lent's
@@ -599,7 +567,9 @@ KERNEL simplex_moment_flows(MomentOps o) {
     size_t pl = place_of(o, i), np = o.np, wave = at(o.left)[i], base = np ? wave / np : 0, rest = np ? wave % np : 0;
     size_t *l = lent_of(o, i), nl = lents(o, i), nt = told_count(o, i);
     Deal g = *deal_at(o, b + len - 1);
-    size_t f = plus(plus(base + (p < rest ? 1 : 0), at(o.topflow)[b + k]), g.total ? ground_share(o, g, p) : 0);
+    size_t f = plus(base + (p < rest ? 1 : 0), g.total ? ground_share(o, g, p) : 0);
+    for (size_t m = 0; m + 1 < len; m++) f = plus(f, edge_share(o, *deal_at(o, b + m), at(o.chain)[b + m], p)); /* each junction's,
+                                                                                                                 * by halving */
     for (size_t s = 0; s < o.n_str; s++) f = plus(f, str_share(o, i, s, pl, p));
     for (size_t r = 0; r < nl; r++) f = plus(f, lent_share(o, l + r * J_WORDS, p));
     for (size_t r = 0; r < nt; r++) f = plus(f, lent_share(o, told_rec(o, i, r), p));
@@ -699,6 +669,9 @@ static void count_one(MomentOps o, size_t v, size_t e) {
     (void)vadd(o, v, M_N, 1);
     if (v == o.ground)
         for (size_t j = e - V(v, M_EDGES) + 1, len = V(v, M_EDGE_LEN); j <= len; j += j & (~j + 1)) ADD(&at(o.gsums)[j - 1], 1);
+    else /* and its running sums (laid again whole where the moment merges new edges in: simplex_moment_esums) */
+        for (size_t j = e - V(v, M_EDGES) + 1, off = V(v, M_EDGES), sorted = V(v, M_SORTED); j <= sorted; j += j & (~j + 1))
+            (void)eadd(o, off + j - 1, X_SUM, 1);
     touch(o, v);
 }
 
@@ -949,16 +922,37 @@ KERNEL simplex_pack_rooms(MomentOps o) {
     at(o.cbins)[b << 1] = e, at(o.cbins)[(b << 1) + 1] = f;
 }
 
-/* Lane b: run b's vertices' edges and faces copied to cvx (the edges' words, then the faces past cto words of edges) from where
- * cbins says its run begins; each vertex's new places into cmark (edges) and cto (faces). */
+/* Lane b: each of run b's vertices' new places, from where cbins says its run begins, into cmark (edges) and cto (faces). */
 KERNEL simplex_pack_move(MomentOps o) {
-    size_t b = thread_index(), from = b * o.cblock, e = at(o.cbins)[b << 1], f = at(o.cbins)[(b << 1) + 1], *faces = at(o.cvx) + o.cbin;
+    size_t b = thread_index(), from = b * o.cblock, e = at(o.cbins)[b << 1], f = at(o.cbins)[(b << 1) + 1];
     if (from >= o.n_v) return;
-    for (size_t v = from; v < from + o.cblock && v < o.n_v; v++) {
-        size_t le = V(v, M_EDGE_LEN), lf = V(v, M_FACE_LEN), oe = V(v, M_EDGES), of = V(v, M_FACES);
-        for (size_t w = 0; w < le * o.ep.words; w++) at(o.cvx)[e * o.ep.words + w] = at(o.ex)[oe * o.ep.words + w];
-        for (size_t i = 0; i < lf; i++) faces[f + i] = FC(of + i);
-        at(o.cmark)[v] = e, at(o.cto)[v] = f, e += room_held(le), f += room_held(lf);
+    for (size_t v = from; v < from + o.cblock && v < o.n_v; v++)
+        at(o.cmark)[v] = e, at(o.cto)[v] = f, e += room_held(V(v, M_EDGE_LEN)), f += room_held(V(v, M_FACE_LEN));
+}
+
+static size_t packed_of(MomentOps o, size_t room, size_t c) { /* the vertex whose new room (in room, cmark or cto) holds place c */
+    size_t lo = 0, hi = o.n_v;
+    while (lo < hi) {
+        size_t mid = lo + ((hi - lo) >> 1);
+        if (at(room)[mid] <= c) lo = mid + 1;
+        else hi = mid;
+    }
+    return lo - 1;
+}
+
+/* Lane c: the c-th edge of the pools packed anew and the c-th face, each copied to cvx (the edges' words, then the faces past cbin
+ * words of edges) from where its vertex's run lies: a lane an edge, where a run a lane took the gigabyte's level 1 a third of its
+ * time by the last sixteenth, copying every edge its hubs held one after another. */
+KERNEL simplex_pack_copy(MomentOps o) {
+    size_t c = thread_index(), w = o.ep.words;
+    if (c < o.from) {
+        size_t v = packed_of(o, o.cmark, c), j = c - at(o.cmark)[v];
+        if (j < V(v, M_EDGE_LEN))
+            for (size_t k = 0; k < w; k++) at(o.cvx)[c * w + k] = at(o.ex)[(V(v, M_EDGES) + j) * w + k];
+    }
+    if (c < o.to) {
+        size_t v = packed_of(o, o.cto, c), j = c - at(o.cto)[v];
+        if (j < V(v, M_FACE_LEN)) at(o.cvx)[o.cbin + c] = FC(V(v, M_FACES) + j);
     }
 }
 
@@ -988,7 +982,11 @@ static size_t new_faces(MomentOps o, size_t u0) {
 KERNEL simplex_moment_need(MomentOps o) {
     size_t t = thread_index(), ne = at(o.lists)[L_ETOUCH];
     if (t < ne) {
-        size_t v = etouch(o)[t], len = V(v, M_EDGE_LEN), k = asked_edges(o, v);
+        size_t v = etouch(o)[t], len = V(v, M_EDGE_LEN), k = asked_edges(o, v), *a = at(o.edge_at) + t * EA_WORDS;
+        size_t tail = len - V(v, M_SORTED) + k; /* merged where its tail would pass the square root of its run, or the run moves */
+        bool merged = v != o.ground && k && (len + k > room_held(len) || times(tail, tail) > len + k);
+        a[EA_LEN] = len, a[EA_SORTED] = V(v, M_SORTED), a[EA_COUNT] = merged ? len + k : 0; /* each edge of its run with the new
+                                                                                          * ones a lane */
         if (len + k > room_held(len)) ADD(&at(o.lists)[L_NEED_E], room_of(len + k));
         return;
     }
@@ -1016,6 +1014,114 @@ KERNEL simplex_moment_frank(MomentOps o) {
     for (size_t k = j * o.stride; k < t; k++) r = plus(r, at(o.face_at)[k * FA_WORDS + FA_COUNT]);
     at(o.face_at)[t * FA_WORDS + FA_BASE] = r;
     if (t + 1 == nf) at(o.lists)[L_FLANES] = plus(r, at(o.face_at)[t * FA_WORDS + FA_COUNT]);
+}
+
+/* Where each vertex asked for edges has its first lane merging them, as the faces' (simplex_moment_fblocks). */
+KERNEL simplex_moment_eblocks(MomentOps o) {
+    size_t j = thread_index(), from = j * o.stride, ne = at(o.lists)[L_ETOUCH], r = 0;
+    if (from >= ne) return;
+    for (size_t t = from; t < ne && t < from + o.stride; t++) r = plus(r, at(o.edge_at)[t * EA_WORDS + EA_COUNT]);
+    at(o.erank)[j] = r;
+}
+
+KERNEL simplex_moment_erank(MomentOps o) {
+    size_t t = thread_index(), ne = at(o.lists)[L_ETOUCH];
+    if (!t && !ne) at(o.lists)[L_ELANES] = 0;
+    if (t >= ne) return;
+    size_t j = t / o.stride, r = 0;
+    for (size_t k = 0; k < j; k++) r = plus(r, at(o.erank)[k]);
+    for (size_t k = j * o.stride; k < t; k++) r = plus(r, at(o.edge_at)[k * EA_WORDS + EA_COUNT]);
+    at(o.edge_at)[t * EA_WORDS + EA_BASE] = r;
+    if (t + 1 == ne) at(o.lists)[L_ELANES] = plus(r, at(o.edge_at)[t * EA_WORDS + EA_COUNT]);
+}
+
+static const size_t *edges_of(MomentOps o, size_t c, size_t *t) { /* the vertex asked for edges whose lanes hold lane c */
+    size_t lo = 0, hi = at(o.lists)[L_ETOUCH];
+    while (lo < hi) {
+        size_t mid = lo + ((hi - lo) >> 1);
+        if (at(o.edge_at)[mid * EA_WORDS + EA_BASE] <= c) lo = mid + 1;
+        else hi = mid;
+    }
+    return at(o.edge_at) + (*t = lo - 1) * EA_WORDS;
+}
+
+/* Lane c: an old edge of a vertex asked for edges, copied aside whole before its run takes the new ones. */
+KERNEL simplex_moment_ecopy(MomentOps o) {
+    size_t c = thread_index(), t, w = o.ep.words;
+    if (c >= at(o.lists)[L_ELANES]) return;
+    const size_t *a = edges_of(o, c, &t);
+    if (c - a[EA_BASE] < a[EA_LEN])
+        for (size_t k = 0; k < w; k++) at(o.edge_tmp)[c * w + k] = at(o.ex)[(a[EA_OLD] + c - a[EA_BASE]) * w + k];
+}
+
+static size_t ask_port(MomentOps o, size_t v, size_t m) { /* the port of the m-th edge first asked of v */
+    size_t r = V(v, M_ASKED);
+    for (; at(o.rp)[r] == NONE || m--; r = at(o.next)[r]) {}
+    return at(o.ry)[r];
+}
+
+static size_t *tail_ports(MomentOps o) { return at(o.edge_tmp) + times(at(o.lists)[L_ELANES], o.ep.words); }
+
+static size_t ports_below(const size_t *port, size_t n, size_t p) { /* how many of n ports in order are below p, by halving */
+    size_t lo = 0;
+    while (lo < n) {
+        size_t mid = lo + ((n - lo) >> 1);
+        if (port[mid] < p) lo = mid + 1;
+        else n = mid;
+    }
+    return lo;
+}
+
+/* Lane c: a port of a merging vertex's tail or of its new edges, put in order among them: how many of them are below it. */
+KERNEL simplex_moment_etail(MomentOps o) {
+    size_t c = thread_index(), t, w = o.ep.words;
+    if (c >= at(o.lists)[L_ELANES]) return;
+    const size_t *a = edges_of(o, c, &t), *was = at(o.edge_tmp) + a[EA_BASE] * w;
+    size_t v = etouch(o)[t], len = a[EA_LEN], sorted = a[EA_SORTED], j = c - a[EA_BASE], k = a[EA_COUNT] - len, below = 0;
+    if (j < sorted) return;
+    size_t p = j < len ? field_off(&o.ep, was[j * w + o.ep.at[X_PORT]], X_PORT, false) : ask_port(o, v, j - len);
+    for (size_t i = sorted; i < len; i++) below += field_off(&o.ep, was[i * w + o.ep.at[X_PORT]], X_PORT, false) < p;
+    for (size_t m = 0; m < k; m++) below += ask_port(o, v, m) < p;
+    tail_ports(o)[a[EA_BASE] + sorted + below] = p;
+}
+
+/* Lane c: an edge of a vertex's merged run, in its ports' order, as its faces are: one of those in order moved past the tail's and
+ * new ones below it; one of the tail's past those in order below it and the tail's and new ones below it; a new one, holding
+ * nought, likewise. The top's number goes with it. */
+KERNEL simplex_moment_emerge(MomentOps o) {
+    size_t c = thread_index(), t, w = o.ep.words;
+    if (c >= at(o.lists)[L_ELANES]) return;
+    const size_t *a = edges_of(o, c, &t), *was = at(o.edge_tmp) + a[EA_BASE] * w, *tp = tail_ports(o) + a[EA_BASE];
+    size_t v = etouch(o)[t], len = a[EA_LEN], sorted = a[EA_SORTED], n = a[EA_COUNT], j = c - a[EA_BASE], to = a[EA_NEW], at_;
+    size_t p = j < len ? field_off(&o.ep, was[j * w + o.ep.at[X_PORT]], X_PORT, false) : ask_port(o, v, j - len);
+    if (j < sorted) at_ = j + ports_below(tp + sorted, n - sorted, p);
+    else {
+        size_t lo = 0, hi = sorted; /* those in order below it, by halving */
+        while (lo < hi) {
+            size_t mid = lo + ((hi - lo) >> 1);
+            if (field_off(&o.ep, was[mid * w + o.ep.at[X_PORT]], X_PORT, false) < p) lo = mid + 1;
+            else hi = mid;
+        }
+        at_ = lo + ports_below(tp + sorted, n - sorted, p);
+    }
+    if (j < len) {
+        for (size_t q = 0; q < w; q++) at(o.ex)[(to + at_) * w + q] = was[j * w + q];
+        if (p == a[EA_TOP]) vput(o, v, M_TOP, at_);
+    } else eput(o, to + at_, p, 0);
+}
+
+/* Lane c: an edge of a merged run whose node of the run's running sums has its lowest set binary place at elevel, laid again from
+ * its count and the nodes below it (laid at the launches before), once the moment's counts are all in (simplex_moment_move). */
+KERNEL simplex_moment_esums(MomentOps o) {
+    size_t c = thread_index(), t;
+    if (c >= at(o.lists)[L_ELANES]) return;
+    const size_t *a = edges_of(o, c, &t);
+    size_t j = c - a[EA_BASE] + 1, off = a[EA_NEW], low = j & (~j + 1);
+    if (low != (size_t)1 << o.elevel) return;
+    size_t r = EC(off + j - 1);
+    for (size_t i = 1; i < low; i <<= 1) r = plus(r, eget(o, off + j - 1 - i, X_SUM));
+    size_t *word = eword(o, off + j - 1, X_SUM), was = __atomic_load_n(word, __ATOMIC_RELAXED);
+    while (!__atomic_compare_exchange_n(word, &was, field_on(&o.ep, was, X_SUM, r), false, __ATOMIC_RELAXED, __ATOMIC_RELAXED)) {}
 }
 
 /* A vertex asked for faces: room for them with the faces it had (simplex_moment_fmerge), the run moved where it is full. */
@@ -1081,15 +1187,26 @@ KERNEL simplex_moment_fmerge(MomentOps o) {
  * each with its running sum. */
 static void edges_in(MomentOps o, size_t t) {
     size_t v = etouch(o)[t], len = V(v, M_EDGE_LEN), off = V(v, M_EDGES), k = asked_edges(o, v);
+    if (v != o.ground) { /* the new edges put on its tail (simplex_moment_place), or the run merged with them in its ports' order
+                          * (simplex_moment_emerge), moved where it is full */
+        size_t *a = at(o.edge_at) + t * EA_WORDS;
+        if (!a[EA_COUNT]) {
+            vput(o, v, M_EDGE_LEN, len + k);
+            return;
+        }
+        a[EA_OLD] = a[EA_NEW] = off, a[EA_TOP] = len ? EP(off + V(v, M_TOP)) : NONE;
+        if (len + k > room_held(len)) {
+            a[EA_NEW] = room_taken(o, false, room_of(len + k), t);
+            if (len) room_let_go(o, false, off, room_held(len));
+        }
+        vput(o, v, M_EDGES, a[EA_NEW]), vput(o, v, M_EDGE_LEN, len + k), vput(o, v, M_SORTED, len + k);
+        return;
+    }
     if (len + k > room_held(len)) {
         size_t moved = room_taken(o, false, room_of(len + k), t);
         for (size_t j = 0; j < len; j++) ecopy(o, moved + j, off + j);
         if (len) room_let_go(o, false, off, room_held(len));
         vput(o, v, M_EDGES, off = moved);
-    }
-    if (v != o.ground) {
-        vput(o, v, M_EDGE_LEN, len + k); /* each first ask places its edge (simplex_moment_place) */
-        return;
     }
     for (size_t made = 0; made < k; made++) {
         eput(o, off + len, len, 0), vput(o, v, M_EDGE_LEN, ++len);
@@ -1097,14 +1214,14 @@ static void edges_in(MomentOps o, size_t t) {
     }
 }
 
-/* Lane r: an edge asked of a vertex other than the ground goes where the first lane to ask for its port falls among the lanes
- * asking first, after the edges the vertex had; a later ask counts that edge. */
+/* Lane r: the edge an ask made: in a run merged with it, found by halving (simplex_moment_emerge); else put on the vertex's tail
+ * where the first lane to ask for its port falls among the lanes asking first. A later ask counts that edge. */
 KERNEL simplex_moment_place(MomentOps o) {
     size_t r = thread_index();
     if (r >= at(o.lists)[L_REQ]) return;
     size_t v = at(o.rv)[r], a = r, at_ = 0, k = 0;
-    if (v == o.ground) {
-        at(o.re)[r] = V(v, M_EDGES) + at(o.ry)[r];
+    if (v == o.ground || V(v, M_SORTED) == V(v, M_EDGE_LEN)) {
+        at(o.re)[r] = V(v, M_EDGES) + (v == o.ground ? at(o.ry)[r] : edge_at(o, v, at(o.ry)[r]));
         return;
     }
     if (at(o.rp)[r] == NONE)
@@ -1124,19 +1241,19 @@ KERNEL simplex_moment_made(MomentOps o) {
     else if (t - ne < at(o.lists)[L_FTOUCH]) faces_in(o, t - ne);
 }
 
-static bool above(MomentOps o, size_t v, size_t j, size_t top) { /* edge j holds more than the top, or as much made first */
+static bool above(MomentOps o, size_t v, size_t j, size_t top) { /* edge j holds more than the top, or as much at a lesser port */
     size_t off = V(v, M_EDGES);
-    return EC(off + j) > EC(off + top) || (EC(off + j) == EC(off + top) && j < top);
+    return EC(off + j) > EC(off + top) || (EC(off + j) == EC(off + top) && EP(off + j) < EP(off + top));
 }
 
 /* Each count of the moment, its edge against its vertex's top: counts only grow, so a vertex's top is the one it had or an edge
- * the moment counted, the first made among those holding most. */
+ * the moment counted, the least port among those holding most. */
 KERNEL simplex_moment_tops(MomentOps o) {
     size_t t = thread_index(), lanes = times(o.places, o.cap + 1), v, j;
     if (t < lanes) {
         size_t i = t / (o.cap + 1), k = t % (o.cap + 1);
         if (i >= o.places || k >= at(o.n_counted)[i] || !at(o.has)[t]) return;
-        v = at(o.counted)[t], j = at(o.has)[t] - 1;
+        v = at(o.counted)[t], j = edge_find(o, v, at(o.y)[i]) - V(v, M_EDGES); /* where the merge left it */
     } else {
         if ((t -= lanes) >= at(o.lists)[L_REQ]) return;
         v = at(o.rv)[t], j = at(o.re)[t] - V(v, M_EDGES);
@@ -1251,7 +1368,6 @@ KERNEL simplex_moment_move(MomentOps o) {
         if (f[1 + 1]) FC(f[0]) = next;
         else at(o.ex)[f[0] * o.ep.words] = next;
     }
-    if (!t) at(o.lists)[L_CHUNKS] = 0; /* for the next moment's path */
     if (t < at(o.lists)[L_FTOUCH]) vput(o, ftouch(o)[t], M_FACES_ASKED, NONE);
     if (t < at(o.lists)[L_REQ]) count_one(o, at(o.rv)[t], at(o.re)[t]), vput(o, at(o.rv)[t], M_ASKED, NONE);
     if (t < o.places) move(o, t);
@@ -1264,10 +1380,6 @@ CARD_RUN(simplex_moment_onward, MomentOps)
 CARD_RUN(simplex_moment_pack, MomentOps)
 CARD_RUN(simplex_moment_flows, MomentOps)
 CARD_RUN(simplex_moment_path, MomentOps)
-CARD_RUN(simplex_moment_chunks, MomentOps)
-CARD_RUN(simplex_moment_sums, MomentOps)
-CARD_RUN(simplex_moment_runs, MomentOps)
-CARD_RUN(simplex_moment_deal, MomentOps)
 CARD_RUN(simplex_moment_heard, MomentOps)
 CARD_RUN(simplex_moment_count, MomentOps)
 CARD_RUN(simplex_moment_told, MomentOps)
@@ -1281,6 +1393,7 @@ CARD_RUN(simplex_moment_pairs, MomentOps)
 CARD_RUN(simplex_epochs_clear, MomentOps)
 CARD_RUN(simplex_pack_rooms, MomentOps)
 CARD_RUN(simplex_pack_move, MomentOps)
+CARD_RUN(simplex_pack_copy, MomentOps)
 CARD_RUN(simplex_pack_back, MomentOps)
 CARD_RUN(simplex_compact_clear, MomentOps)
 CARD_RUN(simplex_compact_hold, MomentOps)
@@ -1304,6 +1417,12 @@ CARD_RUN(simplex_moment_fblocks, MomentOps)
 CARD_RUN(simplex_moment_frank, MomentOps)
 CARD_RUN(simplex_moment_fcopy, MomentOps)
 CARD_RUN(simplex_moment_fmerge, MomentOps)
+CARD_RUN(simplex_moment_eblocks, MomentOps)
+CARD_RUN(simplex_moment_erank, MomentOps)
+CARD_RUN(simplex_moment_ecopy, MomentOps)
+CARD_RUN(simplex_moment_etail, MomentOps)
+CARD_RUN(simplex_moment_emerge, MomentOps)
+CARD_RUN(simplex_moment_esums, MomentOps)
 CARD_RUN(simplex_moment_stretch, MomentOps)
 
 #ifndef __NVPTX__
@@ -1312,15 +1431,13 @@ const CardLane moment_lanes[] = {
     {"simplex_moment_order", simplex_moment_order_lane},
     {"simplex_moment_ranks", simplex_moment_ranks_lane}, {"simplex_moment_onward", simplex_moment_onward_lane}, {"simplex_moment_pack", simplex_moment_pack_lane}, {"simplex_moment_flows", simplex_moment_flows_lane},
     {"simplex_moment_told", simplex_moment_told_lane},
-    {"simplex_moment_chunks", simplex_moment_chunks_lane}, {"simplex_moment_sums", simplex_moment_sums_lane},
-    {"simplex_moment_runs", simplex_moment_runs_lane},   {"simplex_moment_deal", simplex_moment_deal_lane},
     {"simplex_moment_heard", simplex_moment_heard_lane},
     {"simplex_moment_count", simplex_moment_count_lane}, {"simplex_moment_faces", simplex_moment_faces_lane},
     {"simplex_moment_blocks", simplex_moment_blocks_lane}, {"simplex_moment_rank", simplex_moment_rank_lane},
     {"simplex_moment_divide", simplex_moment_divide_lane}, {"simplex_moment_firsts", simplex_moment_firsts_lane},
     {"simplex_moment_lanes", simplex_moment_lanes_lane}, {"simplex_moment_pairs", simplex_moment_pairs_lane},
     {"simplex_epochs_clear", simplex_epochs_clear_lane}, {"simplex_pack_rooms", simplex_pack_rooms_lane},
-    {"simplex_pack_move", simplex_pack_move_lane}, {"simplex_pack_back", simplex_pack_back_lane}, {"simplex_compact_clear", simplex_compact_clear_lane}, {"simplex_compact_hold", simplex_compact_hold_lane},
+    {"simplex_pack_move", simplex_pack_move_lane}, {"simplex_pack_copy", simplex_pack_copy_lane}, {"simplex_pack_back", simplex_pack_back_lane}, {"simplex_compact_clear", simplex_compact_clear_lane}, {"simplex_compact_hold", simplex_compact_hold_lane},
     {"simplex_compact_bins", simplex_compact_bins_lane}, {"simplex_compact_gone", simplex_compact_gone_lane},
     {"simplex_compact_runs", simplex_compact_runs_lane}, {"simplex_compact_ids", simplex_compact_ids_lane},
     {"simplex_compact_faces", simplex_compact_faces_lane}, {"simplex_compact_back", simplex_compact_back_lane},
@@ -1331,7 +1448,10 @@ const CardLane moment_lanes[] = {
     {"simplex_moment_vpack", simplex_moment_vpack_lane}, {"simplex_moment_epack", simplex_moment_epack_lane},
     {"simplex_moment_stage", simplex_moment_stage_lane},
     {"simplex_moment_fblocks", simplex_moment_fblocks_lane}, {"simplex_moment_frank", simplex_moment_frank_lane},
-    {"simplex_moment_fcopy", simplex_moment_fcopy_lane}, {"simplex_moment_fmerge", simplex_moment_fmerge_lane},   {"simplex_moment_stretch", simplex_moment_stretch_lane},
+    {"simplex_moment_fcopy", simplex_moment_fcopy_lane}, {"simplex_moment_fmerge", simplex_moment_fmerge_lane},
+    {"simplex_moment_eblocks", simplex_moment_eblocks_lane}, {"simplex_moment_erank", simplex_moment_erank_lane},
+    {"simplex_moment_ecopy", simplex_moment_ecopy_lane}, {"simplex_moment_etail", simplex_moment_etail_lane}, {"simplex_moment_emerge", simplex_moment_emerge_lane},
+    {"simplex_moment_esums", simplex_moment_esums_lane},   {"simplex_moment_stretch", simplex_moment_stretch_lane},
     {NULL, NULL},
 };
 #endif
