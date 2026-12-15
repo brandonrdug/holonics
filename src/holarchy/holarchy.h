@@ -56,6 +56,8 @@ typedef struct {
     size_t at, held, heard;
 } Run;
 
+enum { CUT_FREE, CUT_WORD, CUT_SEP };
+
 typedef struct {
     Simplex m;                        /* the level's medium */
     Runs runs;                        /* the runs heard as units */
@@ -112,6 +114,10 @@ typedef struct {
     Level *lv;
     size_t n, cap;
     struct Registers *binder;          /* the binder knowing her letters (holarchy_registers), which reads her medium's counts */
+    unsigned char *cut0;               /* level 0's cut, the separators the binder's last two cuts agree on as the moment began: by
+                                        * symbol below n_cut0, CUT_SEP where a run ends before and after it, CUT_WORD where it does
+                                        * not, CUT_FREE (not the binder's to bind) where a run ends as its certainty halves */
+    size_t n_cut0, cut0_cap, cut0_of;  /* and the binder's reading it was taken from */
     size_t here;                       /* the place she hears and writes from */
     Lendings *places;                  /* every other place's lendings and where its prompt began */
     size_t n_places, places_cap;
@@ -224,6 +230,8 @@ typedef struct Registers {
     bool *sep, *rest, *was_sep, *was_rest; /* by symbol: the separators and the rests, and the last cut's */
     size_t space, was_space;
     bool any, was_any;         /* a cut has been read; the last one was */
+    bool *agreed, any_agreed;  /* by symbol: a separator of this cut and the last, which level 0 cuts at; any such */
+    size_t reads;              /* how often those have moved (level 0 takes them anew) */
     Runs units;                /* the units heard whole, each node's n how often */
     size_t n_units;
     Runs edges;                /* the edges, a tree of their four keys, each leaf's n where its hits and tries lie in tally */

@@ -171,7 +171,7 @@ class Binder:
     def __init__(self, h, rests=lambda y: False, brackets=lambda y: 0):
         self.h, self.rests_of, self.brackets = h, rests, brackets
         self.tri, self.pair, self.count, self.heard, self.text, self.text_from = {}, {}, {}, 0, [], 0
-        self.settled, self.last_cut = False, None
+        self.settled, self.last_cut, self.agreed = False, None, set()
         self.sep, self.rests, self.space = set(), set(), None
         self.units, self.n_units, self.edges, self.y = {}, 0, {}, (None, None)
         self.prefixes = set()                     # every unit learned and the letters that begin one: a unit she has a name for
@@ -273,6 +273,7 @@ class Binder:
                 return
             self.settled = False
         cut = self.cut()
+        self.agreed = cut[0] & self.last_cut[0] if self.last_cut else set()   # level 0's separators: this cut's and the last's
         self.settled, self.last_cut = cut == self.last_cut, cut
         if (cut[0], cut[1]) != (self.sep, self.rests):           # the cut moved: what was bound on the old units is let go
             self.sep, self.rests, self.space = cut
@@ -431,6 +432,16 @@ class Holarchy:
         self.wrote = []                             # while she says: the units since the prompt began, heard and then her own
         self.wrote_from, self.wrote_in = 0, []      # where her own begin; for each, the lendings that took it (a binary place each)
         self.asking, self.asked_from, self.asked_names = False, 0, 0   # questions that do not teach (ask)
+        self.binder, self.cut0 = None, None         # the binder knowing her letters, and the separators it agreed on as the moment began
+
+    def ends(self, k, L, sym, most):
+        """Whether the run at this place ends before sym: at the bottom, once the binder's last two cuts agree on a separator,
+        before and after each they agree on, so level 1 hears words and the marks between them; else where its certainty halved."""
+        if not L.at:
+            return False
+        if k == 0 and self.cut0:
+            return sym in self.cut0 or L.sym[L.at] in self.cut0
+        return most < L.held - (L.held >> 1)
 
     def enter(self, k):
         """Place k becomes the one she hears and writes from: its run, certainty and wave at every level, its units and what level 1
@@ -557,6 +568,7 @@ class Holarchy:
         asked = self.asking and len(heard) == 1 and heard[0][0] == here   # a question at her place: heeded, nothing counted
         if k == 0:
             self.writing = self.say_began = False
+            self.cut0 = set(self.binder.agreed) if self.binder else None
         for p, sym in heard:
             self.enter(p)
             if k == 1:
@@ -585,9 +597,9 @@ class Holarchy:
         else:
             out = L.m.moment(heard)
         cut, top = [], k and k + 1 == len(self.lv)   # the top above the bottom: no level hears its units, so it keeps no runs
-        for (p, _), (_, _, mx) in zip(heard, out):
+        for (p, sym), (_, _, mx) in zip(heard, out):
             self.enter(p)
-            if not top and L.at and mx < L.held - (L.held >> 1):
+            if not top and self.ends(k, L, sym, mx):
                 had = len(L.unit_node)
                 cut.append((p, L.unit_of()))
                 self.asked_names += asked and len(L.unit_node) > had
@@ -691,12 +703,13 @@ class Holarchy:
         for kn in self.knowers:
             kn.follow(said)
         sym = said
+        self.cut0 = set(self.binder.agreed) if self.binder else None
         for k, L in enumerate(self.lv):
             unit = None
             if k and k + 1 == len(self.lv):             # the top keeps no runs
                 L.held = most
                 break
-            if L.at and most < L.held - (L.held >> 1):
+            if self.ends(k, L, sym, most):
                 unit, L.at = L.unit_of(), 0
                 if k == 0 and len(self.lv) > 1:
                     self.lend_said(unit)
@@ -981,7 +994,7 @@ def bound():
     for on in (False, True):
         h = Holarchy(2)
         reg = Binder(h, lambda y: y == 10)
-        h.knowers = [reg] if on else []
+        h.knowers, h.binder = ([reg], reg) if on else ([], None)
         for ch in text:
             h.hear(ord(ch))
         h.ask(True)

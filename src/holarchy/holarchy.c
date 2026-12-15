@@ -88,7 +88,7 @@ void holarchy_free(Holarchy *h) {
         Level *L = &h->lv[k];
         simplex_free(&L->m), runs_free(&L->runs), free(L->unit_node), free(L->unit_gone), free(L->places), free(L->out), free(L->cut);
     }
-    free(h->lv), free(h->tilt), free(h->drawn), free(h->first), free(h->lt);
+    free(h->lv), free(h->tilt), free(h->drawn), free(h->first), free(h->lt), free(h->cut0);
     lendings_free(h->lending, h->n_lending);
     for (size_t p = 0; p < h->n_places; p++) lendings_free(h->places[p].lending, h->places[p].n_lending);
     for (size_t c = 0; c < h->n_scratch; c++) free(h->scratch[c].spell), free(h->scratch[c].out);
@@ -578,6 +578,26 @@ static void on_part(void *ctx, size_t core, size_t from, size_t to) {
     for (size_t i = from; i < to; i++) lendings_on(&m->h->places[m->place[i]], m->sym[i]);
 }
 
+/* Level 0's cut taken from the binder's as a moment of the bottom begins: the separators its last two cuts agreed on, read in the
+ * moments before (a cut read once at a doubling of 16 MB of the rung's world took the vowels as separators; the next let them go). */
+static void cut_taken(Holarchy *h) {
+    const struct Registers *r = h->binder;
+    if (!r || r->reads == h->cut0_of) return;
+    h->cut0_of = r->reads, h->n_cut0 = r->any_agreed ? r->kinds : 0;
+    h->cut0 = room_for(h->cut0, &h->cut0_cap, h->n_cut0 + 1, sizeof *h->cut0);
+    for (size_t b = 0; b < h->n_cut0; b++) h->cut0[b] = b - r->others < r->n_others ? CUT_FREE : r->agreed[b] ? CUT_SEP : CUT_WORD;
+}
+
+/* Whether a place's run ends before `sym`: at the bottom, once the binder has read a cut, before and after each separator, so
+ * level 1 hears words and the marks between them; else where its certainty halved (the most the wave gives one port below half
+ * of what the last wave held). */
+static bool run_ends(const Holarchy *h, size_t k, const Level *L, const Run *r, size_t sym, size_t most) {
+    if (!r->at) return false;
+    size_t last = L->runs.node[r->at].sym;
+    if (!k && sym < h->n_cut0 && last < h->n_cut0 && h->cut0[sym] && h->cut0[last]) return h->cut0[sym] == CUT_SEP || h->cut0[last] == CUT_SEP;
+    return most < r->held - (r->held >> 1);
+}
+
 /* A moment of level k: each place's (place[i] hearing sym[i]) level 0 lent what level 1 lends it, or its unit heard into the hold;
  * the level hears them at once; the places whose certainty halved close a unit, and those units are the next moment above. */
 static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, const size_t *sym) {
@@ -585,6 +605,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     Crew *crew = h->hold.crew;
     Moment mo = {h, place, sym, L};
     bool asked = h->asking && n == 1 && place[0] == h->here; /* a question at her place: heeded, nothing counted */
+    if (!k) cut_taken(h);
     if (k == 1) {
         for (size_t i = 0; i < n; i++) hold_enter(&h->hold, place[i]), (asked ? hold_heed : hold_hear)(&h->hold, sym[i]);
         for (size_t i = 0; i < n && h->n_wrote; i++) { /* she hears again after saying: her lendings hold what she heard */
@@ -637,7 +658,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
                                     * node for nearly every unit it heard, and on 64 MB of 16,384 places took 4.5 of 62 seconds) */
     for (size_t i = 0; i < n && !top; i++) {
         Run *r = &L->places[place[i]];
-        if (!r->at || L->out[i].most >= r->held - (r->held >> 1)) continue; /* not below half of what the last wave held */
+        if (!run_ends(h, k, L, r, sym[i], L->out[i].most)) continue;
         if (!k && !asked) { /* the unit's run, and every run it passed through, heard once more */
             counted_room(h);
             h->ended[r->at]++, h->units++;
@@ -877,7 +898,8 @@ size_t holarchy_say(Holarchy *h) {
     h->saying = true, knowers_tell(h, true, false), h->saying = false;
     size_t said = simplex_step(m, NONE), most = m->most_flow, sym = said;
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].follow(h->knower[i].self, said);
-    for (size_t k = 0; k < h->n; k++) { /* each level's run moves on; where its certainty halved its unit closes and goes up */
+    cut_taken(h);
+    for (size_t k = 0; k < h->n; k++) { /* each level's run moves on; where it ends its unit closes and goes up */
         Level *L = &h->lv[k];
         Run *r = &L->places[here];
         size_t unit = NONE;
@@ -885,7 +907,7 @@ size_t holarchy_say(Holarchy *h) {
             r->held = most;
             break;
         }
-        if (r->at && most < r->held - (r->held >> 1)) {
+        if (run_ends(h, k, L, r, sym, most)) {
             unit = unit_of(L, r->at), r->at = 0;
             if (!k) lendings_on(&h->places[here], NONE);
             if (!k && h->n > 1) lend_said(h, &h->places[here], unit);
@@ -1162,7 +1184,13 @@ static void cut_read(Registers *r) { /* a cut read: two that agree settle it; on
     size_t K = r->kinds, space;
     bool *sep = nought(K + K, sizeof *sep), *rest = sep + K;
     cut_of(r, sep, rest, &space);
-    bool same = r->was_any && space == r->was_space && !memcmp(sep, r->was_sep, K * sizeof *sep) && !memcmp(rest, r->was_rest, K * sizeof *rest);
+    bool same = r->was_any && space == r->was_space && !memcmp(sep, r->was_sep, K * sizeof *sep) && !memcmp(rest, r->was_rest, K * sizeof *rest), moved = false;
+    r->any_agreed = false;
+    for (size_t b = 0; b < K; b++) { /* level 0's separators: those this cut and the last agree on */
+        bool a = r->was_any && r->was_sep[b] && sep[b];
+        moved |= a != r->agreed[b], r->agreed[b] = a, r->any_agreed |= a;
+    }
+    r->reads += moved;
     r->settled = same, r->was_any = true, r->was_space = space;
     memcpy(r->was_sep, sep, K * sizeof *sep), memcpy(r->was_rest, rest, K * sizeof *rest);
     if (memcmp(sep, r->sep, K * sizeof *sep) || memcmp(rest, r->rest, K * sizeof *rest)) {
@@ -1425,13 +1453,13 @@ static void binder_room(Registers *r) { /* its counts and cut, once the kinds ar
     if (r->pair || !K) return;
     r->pair = nought(K * K, sizeof *r->pair), r->tri = nought(hold_product(K * K, K, "the triples"), sizeof *r->tri), r->count = nought(K, sizeof *r->count);
     r->sep = nought(K << 1 << 1, sizeof *r->sep), r->rest = r->sep + K, r->was_sep = r->rest + K, r->was_rest = r->was_sep + K;
-    r->said = nought(K, sizeof *r->said);
+    r->said = nought(K, sizeof *r->said), r->agreed = nought(K, sizeof *r->agreed);
 }
 
 void holarchy_registers_free(Registers *r) {
     for (size_t k = 0; k < r->n_reach; k++) free(r->reach[k].hist.at), free(r->reach[k].regs.at), free(r->reach[k].stretch.at), free(r->reach[k].text.at);
     if (r->h && r->h->binder == r) r->h->binder = NULL;
-    free(r->reach), free(r->pair), free(r->tri), free(r->count), free(r->sep), free(r->said), free(r->tally.at), runs_free(&r->edges), runs_free(&r->units);
+    free(r->reach), free(r->pair), free(r->tri), free(r->count), free(r->sep), free(r->said), free(r->agreed), free(r->tally.at), runs_free(&r->edges), runs_free(&r->units);
 }
 
 size_t holarchy_registers_units(const Registers *r) {
