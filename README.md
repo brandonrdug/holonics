@@ -298,9 +298,11 @@ This section is the one place the state is kept; it is rewritten in place.
   cut reads from, where it held every symbol heard at eight octets each. On the whole rung: name 3 of 4, bind 7 of 8 (8),
   tag 2 of 6 (3), fresh names 10 of 12 (7), second binding 8 of 17 (7), names 8 of 12 (7), named as asked 143 (141); her
   cut on the sample takes two lead octets of UTF-8 as separators too, and does not settle. A school with made-up names (Bana, Belo) cuts at its
-  vowels; with real names, at the space and the stop. Level 0 cut before and after the separators two of its cuts agree on
-  (Neon's Phase B, December 15; on a branch) waits for the whole rung: on its first 2,048 octets at every place, all that fits
-  8 GB, the cut still holds the vowels (950 millibits a letter, 939 without). Twin: Neon's binder on words a regex cuts, which these rules come from.
+  vowels; with real names, at the space and the stop. Since December 15 (Neon's Phase B) level 0 ends a run before and after
+  each separator two of the binder's cuts agree on, so level 1 hears words and the marks between them (else where its
+  certainty halves): on the whole rung 858 millibits a letter (864), names 459 of 500 (463), drawn as asked 142 (143), open
+  rows 139 closed with 7 exact (144, 5), blocks 3 of 4 (2), fresh binding 9 of 16 (11), every other row the same; on the
+  rung's first 2,048 octets at every place the cut still holds the vowels (950, 939). Twin: Neon's binder on words a regex cuts, which these rules come from.
 - **Wires** (a unit's place in a stretch between rests, copying the place before) were struck on December 13: they bound
   no row (school world, 4 MB: 0 of 8 with and without).
 - **The passage at the letters** (`simplex_near`, last in `53841c419`), the deepest context dealt at a place saying the
