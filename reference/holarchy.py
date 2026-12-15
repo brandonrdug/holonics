@@ -174,6 +174,7 @@ class Binder:
         self.settled, self.last_cut = False, None
         self.sep, self.rests, self.space = set(), set(), None
         self.units, self.n_units, self.edges, self.y = {}, 0, {}, (None, None)
+        self.prefixes = set()                     # every unit learned and the letters that begin one: a unit she has a name for
         self.rest()
 
     def rest(self):                             # a prompt's start rests the passage
@@ -273,7 +274,7 @@ class Binder:
         self.settled, self.last_cut = cut == self.last_cut, cut
         if (cut[0], cut[1]) != (self.sep, self.rests):           # the cut moved: what was bound on the old units is let go
             self.sep, self.rests, self.space = cut
-            self.units, self.n_units, self.edges = {}, 0, {}
+            self.units, self.n_units, self.edges, self.prefixes = {}, 0, {}, set()
             self.rest()
 
     def letters(self, r):
@@ -290,6 +291,7 @@ class Binder:
         if learn:
             self.units[u] = self.units.get(u, 0) + 1
             self.n_units += 1
+            self.prefixes.update(u[:i] for i in range(1, len(u) + 1))
         if self.hub(u):
             if self.pending is not None:
                 self.regs[self.pending][5] = u
@@ -297,7 +299,7 @@ class Binder:
             return
         self.pending = len(self.regs)            # start, length, role, the hub before, (its unit), the hub after, bracket open, before one
         self.regs.append([start, len(u), len(self.regs) - self.stretch[-1], self.last, u, None, self.open > 0, False])
-        self.last = WEFT
+        self.last = u if u in self.prefixes else WEFT  # a register, its own unit as the hub the next one follows
 
     def stretch_ends(self, learn):
         s = self.stretch
