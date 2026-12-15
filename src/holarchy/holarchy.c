@@ -9,15 +9,16 @@
 
 
 static size_t new_node(Runs *R, size_t parent, size_t sym, size_t n) {
-    R->node = room_for(R->node, &R->node_cap, R->n_nodes + 1, sizeof *R->node);
-    size_t k = R->n_nodes++;
+    size_t k;
+    if (R->n_gone) k = R->gone[--R->n_gone]; /* a node let go, taken again */
+    else R->node = room_for(R->node, &R->node_cap, R->n_nodes + 1, sizeof *R->node), k = R->n_nodes++;
     R->node[k] = (Spelling){.parent = parent, .sym = sym, .n = n};
     return k;
 }
 
 static void runs_init(Runs *R, size_t n) { memset(R, 0, sizeof *R), (void)new_node(R, NONE, NONE, n); }
 
-static void runs_free(Runs *R) { free(R->node), free(R->kid), memset(R, 0, sizeof *R); }
+static void runs_free(Runs *R) { free(R->node), free(R->kid), free(R->gone), memset(R, 0, sizeof *R); }
 
 static size_t runs_halve(const Runs *R, size_t at, size_t sym, size_t *lo) { /* the child of `at` by sym, or NONE and where it goes */
     size_t hi = R->node[at].kid_len;
@@ -716,8 +717,45 @@ void holarchy_lay(Holarchy *h, Card *card) {
     for (size_t k = 0; k < h->n; k++) simplex_lay(&h->lv[k].m, card);
 }
 
+/* Level k's runs kept to `keep` where they hold more: a run no place is hearing and none goes on from is let go, at the bottom
+ * the runs that ended least first, whole bins of their binary places, the oldest first; its unit's number is not taken again,
+ * and the unit is spelled by nothing from then on (what level 1 lends of it lends nothing).
+ * Its counts at the bottom go with it, and its node is taken again before a new one is made. */
+static void runs_compact(Holarchy *h, size_t k, size_t keep) {
+    Level *L = &h->lv[k];
+    Runs *R = &L->runs;
+    size_t n = R->n_nodes, live = n - R->n_gone;
+    if (live <= keep) return;
+    bool *pin = nought(n, sizeof *pin);
+    size_t *bin_of = nought(n, sizeof *bin_of), bins[SPAN_PLACES + 1 + 1] = {0};
+    pin[0] = true, pin[L->at] = true;
+    for (size_t p = 0; p < L->n_places; p++) pin[L->places[p].at] = true;
+    for (size_t x = 1; x < n; x++) {
+        const Spelling *z = &R->node[x];
+        if (pin[x] || z->parent == NONE || z->kid_len) continue;
+        size_t ended = !k ? counted(h, h->ended, x) : 0;
+        bin_of[x] = hold_places(ended) + 1, bins[bin_of[x] - 1]++;
+    }
+    size_t need = live - keep, b = 0, had = 0;
+    while (b < SPAN_PLACES && had + bins[b] < need) had += bins[b++];
+    for (size_t x = 1; x < n; x++) {
+        if (!bin_of[x] || bin_of[x] - 1 > b) continue;
+        Spelling *z = &R->node[x], *up = &R->node[z->parent];
+        size_t *kid = R->kid + up->kid_off, i = 0;
+        while (i < up->kid_len && kid[i] != x) i++;
+        memmove(kid + i, kid + i + 1, (up->kid_len - i - 1) * sizeof *kid), up->kid_len--;
+        if (z->n != NONE && z->n < L->n_units) L->unit_node[z->n] = 0; /* its unit spelled by nothing from now on */
+        z->parent = NONE, z->kid_len = 0;
+        R->gone = room_for(R->gone, &R->gone_cap, R->n_gone + 1, sizeof *R->gone), R->gone[R->n_gone++] = x;
+        if (!k && x < h->counted_cap) h->ended[x] = h->through[x] = 0;
+    }
+    free(pin), free(bin_of);
+}
+
 void holarchy_compact(Holarchy *h, size_t keep) {
     size_t was = h->lv[0].m.n_v;
+    for (size_t k = 0; k < h->n && was > keep; k++) /* each level's runs by the bottom medium's share */
+        runs_compact(h, k, (size_t)((unsigned __int128)(h->lv[k].runs.n_nodes - h->lv[k].runs.n_gone) * keep / was));
     for (size_t k = 0; k < h->n && was > keep; k++) { /* each level by the bottom's share: the bottom to keep, the levels above alike */
         Simplex *m = &h->lv[k].m;
         size_t n = m->n_v, to = k ? (size_t)((unsigned __int128)n * keep / was) : keep;
