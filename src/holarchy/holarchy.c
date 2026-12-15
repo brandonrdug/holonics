@@ -481,16 +481,21 @@ static void knowers_hear_places(void *ctx) { /* beside the medium's moment (leve
     Holarchy *h = e->h;
     bool any = false;
     for (size_t j = 0; j < h->n_knowers; j++) any |= apart(&h->knower[j]);
-    for (size_t i = 0; i < e->n && any; i++) knowers_enter(h, e->place[i]); /* each place's state made, on this core */
-    if (any) crew_run(h->hold.crew, e->n, hear_part, e);
     Rester rest[h->n_knowers + 1];
     Aside *beside[h->n_knowers + 1];
-    size_t n = 0;
+    size_t n = 0, whole = 0;
+    for (size_t j = 0; j < h->n_knowers; j++) /* a knower with no part apart hears in order at once, beside the parts apart */
+        if (h->knower[j].enter && !apart(&h->knower[j])) rest[n] = (Rester){e, &h->knower[j]}, beside[n] = aside_begin(h->hold.crew, rest_in_order, &rest[n]), n++;
+    whole = n;
+    for (size_t i = 0; i < e->n && any; i++) /* each place's state made, on this core, in the knowers with parts apart */
+        for (size_t j = 0; j < h->n_knowers; j++)
+            if (apart(&h->knower[j])) h->knower[j].enter(h->knower[j].self, e->place[i]);
+    if (any) crew_run(h->hold.crew, e->n, hear_part, e);
     for (size_t j = 0; j < h->n_knowers; j++)
-        if (h->knower[j].enter) rest[n++] = (Rester){e, &h->knower[j]};
-    for (size_t j = 0; j + 1 < n; j++) beside[j] = aside_begin(h->hold.crew, rest_in_order, &rest[j]);
-    if (n) rest_in_order(&rest[n - 1]);
-    for (size_t j = 0; j + 1 < n; j++) aside_end(beside[j]);
+        if (h->knower[j].enter && apart(&h->knower[j])) rest[n++] = (Rester){e, &h->knower[j]};
+    for (size_t j = whole; j + 1 < n; j++) beside[j] = aside_begin(h->hold.crew, rest_in_order, &rest[j]);
+    if (n > whole) rest_in_order(&rest[n - 1]);
+    for (size_t j = 0; j < (n > whole ? n - 1 : n); j++) aside_end(beside[j]);
 }
 
 /* ---- places ------------------------------------------------------------------------------------------------------------- */
@@ -1266,9 +1271,6 @@ static void registers_hear(void *self, size_t sym) { bound_heard(self, sym, true
 static void registers_heed(void *self, size_t sym) { bound_heard(self, sym, false); }
 static void registers_follow(void *self, size_t sym) { bound_heard(self, sym, false); }
 static void registers_enter(void *self, size_t k) { ((Registers *)self)->here = k, (void)reach_at(self, k); }
-static void registers_hear_at(void *self, size_t n, const size_t *place, const size_t *sym, size_t from, size_t to) {
-    (void)self, (void)n, (void)place, (void)sym, (void)from, (void)to; /* nothing apart: the places are read in their order */
-}
 static void registers_hear_rest(void *self, size_t sym) { bound_heard(self, sym, true); }
 static void registers_rest(void *self) { Registers *r = self; passage_rest(reach_at(r, r->here)); }
 static bool registers_says(void *self, size_t *tilt, size_t n_sym, size_t *state) { return bound_says(self, tilt, n_sym, state); }
@@ -1308,5 +1310,6 @@ size_t holarchy_registers_edges(const Registers *r, size_t *hits, size_t *tries)
 Knower holarchy_registers(Registers *r) {
     binder_room(r), r->h->binder = r;
     return (Knower){r, registers_hear, registers_follow, registers_rest, registers_says, false, false, registers_heed, registers_enter, NULL,
-                    registers_telling, registers_says_at, registers_hear_at, registers_hear_rest};
+                    registers_telling, registers_says_at, NULL, registers_hear_rest}; /* nothing apart: it hears in order from the moment's
+                                                                                       * start, beside the steps' parts apart */
 }
