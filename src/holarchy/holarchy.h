@@ -104,9 +104,11 @@ typedef struct {
     size_t rest;                       /* every other unit's tilt, to 2^-16 */
 } Saying;
 
+struct Registers;
 typedef struct {
     Level *lv;
     size_t n, cap;
+    struct Registers *binder;          /* the binder knowing her letters (holarchy_registers), which reads her medium's counts */
     size_t here;                       /* the place she hears and writes from */
     Lendings *places;                  /* every other place's lendings and where its prompt began */
     size_t n_places, places_cap;
@@ -167,55 +169,66 @@ void holarchy_know(Holarchy *h, Knower k);
  * cores. */
 Knower holarchy_voice(Holarchy *h);
 
-/* Binding: what her passage chose, read at each place (reference/holarchy.py Registers). A choice is a letter heard with under
- * half her wave, and a run of them is a span, ended by the first letter she was sure of: a word she never heard is one span. A
- * span is a register; its role is its place among the spans since the last rest (the prompt's start, or a symbol the caller says
- * rests: the steps' rests), and every register of the passage is in reach till the next rest. Where a span ends having begun a
- * register's letters again (agreeing to the shorter's last), the edge from that register's role to each vertex of the context the
- * span began at is hit; where it began with that register's first letter and went otherwise, the edge is broken where it is; and
- * wherever a vertex comes with a register of an edge's role in reach and another letter follows, the edge is broken. One broken
- * more than hit is let go. An edge is kept while its hits, each worth naming a port, outweigh naming its two ends and its breaks.
- * At a context with a kept edge whose role holds a register, the register's own letters and the sure one that ended it are told
- * while she follows them: its first by the binary places of the edge's hits, a kind of state each, and the rest as another. Where many places hear at once
- * she tells nothing (no told junction's tube learns on the card), and a place's letter is read once its flow has come, beside the
- * card's next moment, with the context it was told at: every place's own part on any core, then the edges, which touch their own
- * vertex's row alone, a class of vertices a core, each through every place in order. Symbols another holds (others: a raster's
- * kinds) are not hers to bind. Why by role: registers paired by role cost q across a cut, and q^m in the passage's own order
- * (lean/HolonicsResearch/Coupling/CartographicRealizability.lean, paired_code_good_chart_even_cut, _bad_chart_exponential). */
+/* Binding on units (reference/holarchy.py Binder): a passage's words and the stretches they fall in, and which word of the stretch
+ * before comes again here. Units are cut by separators: the symbols before which her medium's contexts scatter most, read off her
+ * own counts (each context of two symbols, b x, with the contexts y b x deeper than it: how widely their counts spread over y, as
+ * the square of their sum over the sum of their squares), averaged over each pair's occurrences and ranked, the first k of them
+ * taken where the units and their lexicon cost least in binary places; with the brackets the counters hold and the rests the
+ * caller says (the steps'). The cut is read at each doubling of what the binder has heard, from as many symbols as there are pairs
+ * of the kinds heard, till two cuts agree; where many places hear at once on the card, as the moment ends, the medium brought
+ * back to the cores for it. A stretch ends at a rest: the caller's, and each separator after which the next word lies nearer the
+ * rest's than the space's (the space the commonest separator). A unit heard more often than the square root of all units is a
+ * hub; any other is a register, kept with its role in its stretch, the hub before it and the one after (none where a register or a
+ * rest comes next), and whether a bracket is open. Where a stretch ends, each of its registers against each of the stretch
+ * before it is an edge's try, keyed by the hub before this one and that one's role, hubs and bracket, and a hit where their
+ * letters are the same. As she says, a word begun is ended as the stretches before end it, one not said again here first; at a
+ * word's start, the stretch before that shares most with this one, rarer units weighing more, gives its registers not said again
+ * here, and the one whose edge was hit more often than not and most often for its tries is told, its letters and the symbol that
+ * followed them: its first letter in a state by the binary places of the edge's hits, the rest in another. Where many places
+ * hear at once she tells nothing, and each place's symbols are read in the places' order. Symbols another holds (others: a
+ * raster's kinds) are not hers to bind. Why by role: registers paired by role cost q across a cut, and q^m in the passage's own
+ * order (lean/HolonicsResearch/Coupling/CartographicRealizability.lean, paired_code_good_chart_even_cut, _bad_chart_exponential). */
 typedef struct { size_t *at, n, cap; } Row; /* a row of words that grows */
+enum { REG_AT, REG_LEN, REG_ROLE, REG_LEFT, REG_UNIT, REG_RIGHT, REG_OPEN, REG_BEFORE, REG }; /* a register: where its letters begin in
+                                       * the passage and how many, its role, the hub before it, its unit (NONE: none heard whole),
+                                       * the hub after it (NONE: none), whether a bracket was open, whether one opens after it */
+enum { EDGE_KEYS = 1 + 1 + 1 + 1 };  /* an edge's keys: the hub before the register here, and the register before's hub before, hub
+                                     * after, and role (first or not) with its bracket */
 typedef struct {
-    Row reg, hist, ctx, seg_ctx;   /* by role, each register's first letter's place in hist and where it ends (NONE: open); the
-                                    * letters since the rest; the context now; the context the open span began at */
-    Row shut, shut_ctx;            /* the last symbol's: each register a span it ended was read against (role, begun again), and
-                                    * the context that span began at */
-    Row told_at[1 + 1];            /* where many places hear at once, the context each of the last two moments was told at */
-    size_t before;                 /* the registers in reach before the last symbol */
-    size_t told, at, told_hits;    /* the register told, how far, and the hits of the edge that told it (NONE: none) */
-    bool open, rested, apart;      /* a span is open; a rest came (the passage let go at the next symbol); the last symbol was another's */
+    Row hist, regs, stretch;           /* the passage's symbols since its rest; its registers; where each stretch's begin */
+    size_t from, last, open, pending;  /* the unit begun (NONE: none), the hub last, brackets open, the register whose hub after is
+                                        * still to come (NONE: none) */
+    size_t told, at, hits, y1, y2;     /* the register told (NONE: none), how far, its edge's hits; the last two symbols heard */
+    bool apart;                        /* the last symbol was another's */
+    Row text;                          /* every symbol the place has heard, for the cut */
 } Reach;
-typedef struct {
+typedef struct Registers {
     Holarchy *h;
-    Row *live;                 /* by an edge's vertex, the roles in order, each with its hits, breaks and whether kept */
-    size_t n_rows;
-    Reach *reach;              /* each place's registers, and the place heard, followed and told */
+    size_t kinds;              /* set by the caller: the symbols bound are those below it (nought: none bound) */
+    size_t *pair, *tri, *count; /* the binder's own counts of each pair and triple of symbols heard in a row at a place, and of each */
+    size_t heard, seen;        /* the symbols heard, and the kinds heard at least once */
+    bool settled, wants;       /* two cuts have agreed; a cut is to be read as the moment ends */
+    bool *sep, *rest, *was_sep, *was_rest; /* by symbol: the separators and the rests, and the last cut's */
+    size_t space, was_space;
+    bool any, was_any;         /* a cut has been read; the last one was */
+    Runs units;                /* the units heard whole, each node's n how often */
+    size_t n_units;
+    Runs edges;                /* the edges, a tree of their four keys, each leaf's n where its hits and tries lie in tally */
+    Row tally;                 /* by edge: its hits, then its tries */
+    Reach *reach;              /* each place's passage; `here` the one heard, followed and told */
     size_t n_reach, here;
-    Row waiting, ready;        /* where many places hear at once, each place and its symbol till the moment's flows come; and the
-                                * moment before's with its flows (place, symbol, flow), read beside the card's next moment */
-    size_t moment, ready_at;   /* the moments told, and the one ready was told at */
-    const Row *settling;       /* the list being read and the moment it was told at */
-    size_t settling_at;
-    Row *weighs;               /* by core and class, what the core's places weigh at the vertices of the class (turn, vertex, at
-                                * the context a span began at or not): each class met core by core, so in the places' order */
-    size_t n_weighs, classes;
     size_t others, n_others;   /* set by the caller: symbols others to n_others past it are not hers to bind */
     bool (*rests)(const void *of, size_t sym); /* set by the caller: whether a symbol rests the passage (none: only a prompt's start) */
     const void *rests_of;
-    Row resting;               /* where many places hear at once, by symbol, whether it rested the passage when the moment was told:
-                                * the places' letters are read beside the card and beside what the caller's rests learn */
+    size_t (*bracket)(const void *of, size_t sym); /* set by the caller: 1 where a symbol opens a bracket, 2 where it closes one */
+    const void *bracket_of;
+    size_t *said;              /* by symbol, as the last cut asked: 1 opens a bracket, 2 closes one, 3 rests (the caller's) */
 } Registers;
 void holarchy_registers_init(Registers *r, Holarchy *h);
 void holarchy_registers_free(Registers *r);
 Knower holarchy_registers(Registers *r);
+size_t holarchy_registers_edges(const Registers *r, size_t *hits, size_t *tries); /* how many edges, and their hits and tries */
+size_t holarchy_registers_units(const Registers *r); /* how many units it has heard whole */
 
 /* A saying's three calls. Cleared, holding no unit, every unit worth `rest`; unit u of level 0 laid, or laid again, with tilt
  * `tilt` (to 2^-16) and weight `weight` (NONE: its count); and what it says of the next letter where level 0's run stands at

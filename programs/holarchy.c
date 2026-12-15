@@ -442,6 +442,11 @@ static bool rests_steps(const void *of, size_t sym) {
 
 static bool line_end(const void *of, size_t sym) { return (void)of, sym == '\n'; } /* the binding test's rest */
 
+static size_t brackets_counted(const void *of, size_t sym) { /* the counters' letters: 1 opens, 2 closes */
+    const Counters *c = of;
+    return sym >= c->kinds ? 0 : c->opens[sym] ? 1 : c->shuts[sym] ? 1 + 1 : 0;
+}
+
 typedef struct { Knower sees, names; Rings *rings, *named; const unsigned char *buf; size_t n, ms; } Seen;
 static void rings_in_order(void *ctx) { /* the world heard by the rings in its order, unsaid, every turn scored */
     Seen *s = ctx;
@@ -508,7 +513,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     knower_name[h.n_knowers] = "opens", holarchy_know(&h, opens), knower_name[h.n_knowers] = "steps", holarchy_know(&h, adds);
     Registers reg;
     holarchy_registers_init(&reg, &h), reg.others = pixel_first, reg.n_others = sight ? pixel_kinds : 0; /* a raster is the rings' */
-    reg.rests = rests_steps, reg.rests_of = &st;
+    reg.rests = rests_steps, reg.rests_of = &st, reg.bracket = brackets_counted, reg.bracket_of = &cs, reg.kinds = 256;
     if (bound) knower_name[h.n_knowers] = "registers", holarchy_know(&h, holarchy_registers(&reg));
     Knower sees = rings_knower(&rings);
     if (sight) h.lv[0].m.banded = rings.kinds, h.lv[0].m.band_first = pixel_first; /* her mouth draws a pixel's kinds a band at a time */
@@ -589,6 +594,16 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     }
     free(buf);
     steps_kept(&st, " after the hearing");
+    if (bound) { /* the binder's cut and edges */
+        size_t hits, tries, edges = holarchy_registers_edges(&reg, &hits, &tries);
+        fprintf(stderr, "binder heard=%zu settled=%d separators=", reg.heard, reg.settled);
+        for (size_t b = 0; b < reg.kinds && reg.sep; b++)
+            if (reg.sep[b]) fprintf(stderr, "\\%zu", b);
+        fprintf(stderr, " rests=");
+        for (size_t b = 0; b < reg.kinds && reg.rest; b++)
+            if (reg.rest[b]) fprintf(stderr, "\\%zu", b);
+        fprintf(stderr, " units=%zu edges=%zu hits=%zu tries=%zu\n", holarchy_registers_units(&reg), edges, hits, tries);
+    }
     holarchy_ask(&h, true); /* the questions teach nothing */
     if (card) holarchy_surfaces(&h, crew, NULL), rings_surface(&rings, NULL); /* one place a symbol at a time: on the cores */
     if (card && naming) rings_surface(&namers, NULL);
@@ -812,19 +827,26 @@ static void run_voiced(void) {
 /* A lap of the school heard at one place with the registers a knower and without: the edges kept, and what she says after giving
  * lines asked with a line end first, one of them with names she never heard. */
 static void run_bound(void) {
-    const char *names[] = {"Emma", "Liam", "Olivia", "Hugo", "Noah", "Zoe", "Grace", "Victor"}, *verbs[] = {"gave", "lent", "sent", "showed"};
-    const char *things[] = {"book", "key", "map", "pen"}, *prompts[] = {"Emma gave the book to Liam. Liam thanked ", "Alice gave the book to Bob. Bob thanked "};
-    char text[65536];
+    const char *names[] = {"Emma", "Liam", "Olivia", "Hugo", "Noah", "Zoe", "Grace", "Victor", "Ella", "Oscar", "Ivy", "Felix", "Ruby",
+                           "Leo", "Nora", "Max", "Lucy", "Sam", "Rosa", "Ben", "Iris", "Jack", "Mia", "Paul"};
+    const char *beasts[] = {"dog", "fox", "hen", "owl", "bee", "rat", "bat", "cow", "pig", "ant", "elk", "yak", "goat", "lamb", "crow",
+                            "wolf", "bear", "frog", "duck", "mole", "seal", "swan", "moth", "crab"};
+    const char *verbs[] = {"gave", "lent", "sent", "showed"}, *things[] = {"book", "key", "map", "pen"};
+    char text[65536], prompts[2][128];
     size_t len = 0;
-    for (size_t k = 0; k < 56 * 4; k++) { /* the 56 givings, a pair a line, stepped through by 23 so no giver follows from the last */
-        size_t p = (k * 23 + k / 56 * 5) % 56, i = p / 7, j = p % 7 + (p % 7 >= p / 7);
-        len += (size_t)snprintf(text + len, sizeof text - len, "%s %s the %s to %s. %s thanked %s.\n", names[i], verbs[(i * 8 + j) * 5 % 4],
-                                things[(i * 8 + j) * 5 / 4 % 4], names[j], names[j], names[i]);
+    for (size_t k = 0; k < 800; k++) { /* a school of two shapes: a giving among 24 names, a chase among 24 beasts */
+        size_t m = k / 2, i = m * 7 % 24, j = (i + 1 + m * 5 % 23) % 24;
+        if (k % 2 == 0)
+            len += (size_t)snprintf(text + len, sizeof text - len, "%s %s the %s to %s. %s thanked %s.\n", names[i], verbs[m % 4], things[m / 4 % 4],
+                                    names[j], names[j], names[i]);
+        else len += (size_t)snprintf(text + len, sizeof text - len, "The %s chased the %s. The %s ran from the %s.\n", beasts[i], beasts[j], beasts[j], beasts[i]);
     }
+    snprintf(prompts[0], sizeof prompts[0], "%s gave the book to %s. %s thanked ", names[0], names[1], names[1]);
+    snprintf(prompts[1], sizeof prompts[1], "Alice gave the book to Bob. Bob thanked ");
     for (size_t on = 0; on < 2; on++) {
         Holarchy h;
         Registers reg;
-        holarchy_init(&h, 2), holarchy_surfaces(&h, crew, card), holarchy_registers_init(&reg, &h), reg.rests = line_end;
+        holarchy_init(&h, 2), holarchy_surfaces(&h, crew, card), holarchy_registers_init(&reg, &h), reg.rests = line_end, reg.kinds = 256;
         if (on) holarchy_know(&h, holarchy_registers(&reg));
         for (size_t i = 0; i < len; i++) holarchy_hear(&h, (unsigned char)text[i]);
         holarchy_ask(&h, true);
@@ -839,12 +861,15 @@ static void run_bound(void) {
             }
             said[q][w] = 0;
         }
-        size_t edges = 0, kept = 0, hits = 0, broken = 0;
-        for (size_t v = 0; v < reg.n_rows; v++) {
-            edges += reg.live[v].n / 4;
-            for (size_t j = 0; j < reg.live[v].n; j += 4) hits += reg.live[v].at[j + 1], broken += reg.live[v].at[j + 2], kept += reg.live[v].at[j + 3];
+        char seps[257], rests[257];
+        size_t ns = 0, nr = 0, hits, tries, edges = holarchy_registers_edges(&reg, &hits, &tries);
+        for (size_t b = 0; on && b < 256; b++) {
+            if (reg.sep[b]) seps[ns++] = b == '\n' ? '/' : (char)b;
+            if (reg.rest[b]) rests[nr++] = b == '\n' ? '/' : (char)b;
         }
-        printf("bound %s heard=%zu edges=%zu kept=%zu hits=%zu broken=%zu said='%s|%s'\n", on ? "registers" : "plain", len, edges, kept, hits, broken, said[0], said[1]);
+        seps[ns] = rests[nr] = 0;
+        printf("bound %s heard=%zu separators='%s' rests='%s' units=%zu edges=%zu hits=%zu tries=%zu said='%s|%s'\n", on ? "binder" : "plain", len, seps, rests,
+               on ? holarchy_registers_units(&reg) : 0, edges, hits, tries, said[0], said[1]);
         holarchy_registers_free(&reg), holarchy_free(&h);
     }
 }

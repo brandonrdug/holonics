@@ -325,6 +325,19 @@ static void face_kept(Simplex *s, size_t u0, size_t u1, size_t target) { /* a fa
     s->u0_head[u0] = f;
 }
 
+void simplex_pairs_before(const Simplex *s, size_t K, size_t *total, size_t *squares) {
+    if (s->laid.card) refuse("the medium's counts read while it is laid on the card");
+    for (size_t u = 0; u < s->n_v; u++) {
+        if (vf(s, u, V_DEPTH) != 1 + 1) continue;
+        size_t b = s->port_sym[vf(s, u, V_LAST)];
+        for (size_t i = 0, off = vf(s, u, V_FACES), len = vf(s, u, V_FACE_LEN); i < len && b < K; i++) {
+            size_t v = field_of(&s->fx.r, off + i, F_CHILD), x = s->port_sym[field_of(&s->fx.r, off + i, F_PORT)], n = vf(s, v, V_N);
+            if (x < K)
+                total[b * K + x] = sum(total[b * K + x], n, "a pair's counts"), squares[b * K + x] = sum(squares[b * K + x], product(n, n, "a count squared"), "a pair's squares");
+        }
+    }
+}
+
 /* Every face, laid out in the order born (a face's vertex is born with it, so face f's vertex is the f-th face vertex), each at
  * the head of its start's list: kept from here on. */
 const Face *simplex_faces(Simplex *s) {
