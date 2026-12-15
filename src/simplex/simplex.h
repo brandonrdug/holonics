@@ -211,6 +211,8 @@ typedef struct {
     size_t chunk_at, chunk, n_chunk;                /* each junction on a path's first chunk; the chunks, and how many */
     size_t lane_at, lane_first, n_lanes;            /* the lanes of the places' paths, a junction each: each one's place lane,
                                                      * each place lane's first, and how many */
+    size_t pairs;                                   /* by (port, port): the counts of the faces of the contexts of two that
+                                                     * end in the first and lead to the second, and their squares */
     size_t face_at, face_tmp;                       /* each vertex asked for faces, FA_WORDS; its old faces copied aside */
     size_t creator, rank, rank_to, vid;             /* a new face's maker, ranked, and its vertex */
     size_t n_lent, lent_off, lent_n, lent, lent_w;  /* what is lent this moment: how many junctions, each lane's first and how
@@ -360,7 +362,7 @@ const size_t *simplex_active_at(const Simplex *s, size_t k, size_t *n);
 const Face *simplex_faces(Simplex *s); /* the faces as they were born, laid out on first asking and kept from then on */
 /* Each context of two symbols b x held (both below K), with the contexts y b x deeper than it: into total[b K + x] the sum of their
  * counts' totals, into squares[b K + x] the sum of their squares (both added to). Read on the cores: not while laid on the card. */
-void simplex_pairs_before(const Simplex *s, size_t K, size_t *total, size_t *squares);
+void simplex_pairs_before(Simplex *s, size_t K, size_t *total, size_t *squares);
 size_t simplex_ensure_port(Simplex *s, size_t sym);
 
 /* The one step: world_sym clamps the boundary (listening); NONE leaves it free (writing). Returns what she said: her best guess

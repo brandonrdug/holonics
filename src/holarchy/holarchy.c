@@ -1060,10 +1060,7 @@ static void cut_read(Registers *r) { /* a cut read: two that agree settle it; on
 void holarchy_registers_read(Holarchy *h) {
     Registers *r = h->binder;
     if (!r || !r->wants) return;
-    Card *card = h->lv[0].m.laid.card;
-    if (card) simplex_lay(&h->lv[0].m, NULL);
     cut_read(r), r->wants = false;
-    if (card) simplex_lay(&h->lv[0].m, card);
 }
 
 static void bound_counted(Registers *r, size_t sym, size_t y1, size_t y2) {

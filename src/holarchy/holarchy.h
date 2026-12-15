@@ -175,8 +175,8 @@ Knower holarchy_voice(Holarchy *h);
  * the square of their sum over the sum of their squares), averaged over each pair's occurrences and ranked, the first k of them
  * taken where the units and their lexicon cost least in binary places; with the brackets the counters hold and the rests the
  * caller says (the steps'). The cut is read at each doubling of what the binder has heard, from as many symbols as there are pairs
- * of the kinds heard, till two cuts agree; where many places hear at once on the card, as the moment ends, the medium brought
- * back to the cores for it. A stretch ends at a rest: the caller's, and each separator after which the next word lies nearer the
+ * of the kinds heard, till two cuts agree; where many places hear at once on the card, as the moment ends, its counts read
+ * where it is laid. A stretch ends at a rest: the caller's, and each separator after which the next word lies nearer the
  * rest's than the space's (the space the commonest separator). A unit heard more often than the square root of all units is a
  * hub; any other is a register, kept with its role in its stretch, the hub before it and the one after (none where a register or a
  * rest comes next), and whether a bracket is open. Where a stretch ends, each of its registers against each of the stretch

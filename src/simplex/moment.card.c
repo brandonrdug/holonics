@@ -816,6 +816,19 @@ KERNEL simplex_moment_firsts(MomentOps o) {
         }
 }
 
+/* Lane u: a context of two symbols adds each of its faces' counts, and the count's square, to the pair (the port it ends in, the
+ * face's port): the medium's backward spread read where it is laid (simplex_pairs_before), where bringing the medium back to the
+ * cores and laying it again for each read took the binder's cut 2.6 of its 3.8 seconds on the 14.2 MB world. */
+KERNEL simplex_moment_pairs(MomentOps o) {
+    size_t u = thread_index();
+    if (u >= o.n_v || V(u, M_DEPTH) != 1 + 1) return;
+    size_t b = V(u, M_LAST), off = V(u, M_FACES), len = V(u, M_FACE_LEN);
+    for (size_t i = 0; i < len; i++) {
+        size_t v = FC(off + i), n = V(v, M_N), *p = at(o.pairs) + ((b * o.ports + V(v, M_LAST)) << 1);
+        ADD(&p[0], n), ADD(&p[1], n * n);
+    }
+}
+
 static size_t asked_edges(MomentOps o, size_t v) { /* the ports asked of v by no earlier lane (simplex_moment_firsts) */
     if (v == o.ground) return o.ports - V(v, M_EDGE_LEN);
     size_t k = 0;
@@ -1120,6 +1133,7 @@ CARD_RUN(simplex_moment_rank, MomentOps)
 CARD_RUN(simplex_moment_divide, MomentOps)
 CARD_RUN(simplex_moment_firsts, MomentOps)
 CARD_RUN(simplex_moment_lanes, MomentOps)
+CARD_RUN(simplex_moment_pairs, MomentOps)
 CARD_RUN(simplex_moment_need, MomentOps)
 CARD_RUN(simplex_moment_made, MomentOps)
 CARD_RUN(simplex_moment_move, MomentOps)
@@ -1148,7 +1162,7 @@ const CardLane moment_lanes[] = {
     {"simplex_moment_count", simplex_moment_count_lane}, {"simplex_moment_faces", simplex_moment_faces_lane},
     {"simplex_moment_blocks", simplex_moment_blocks_lane}, {"simplex_moment_rank", simplex_moment_rank_lane},
     {"simplex_moment_divide", simplex_moment_divide_lane}, {"simplex_moment_firsts", simplex_moment_firsts_lane},
-    {"simplex_moment_lanes", simplex_moment_lanes_lane},
+    {"simplex_moment_lanes", simplex_moment_lanes_lane}, {"simplex_moment_pairs", simplex_moment_pairs_lane},
     {"simplex_moment_need", simplex_moment_need_lane},
     {"simplex_moment_made", simplex_moment_made_lane},   {"simplex_moment_move", simplex_moment_move_lane},
     {"simplex_moment_place", simplex_moment_place_lane}, {"simplex_moment_tops", simplex_moment_tops_lane},
