@@ -814,6 +814,7 @@ void counters_enter(Counters *c, size_t k) {
 void counters_init(Counters *c, size_t kinds) {
     memset(c, 0, sizeof *c);
     c->kinds = kinds, c->count = nought(kinds, sizeof *c->count), c->pair = nought(hold_product(kinds, kinds, "the pairs"), sizeof *c->pair);
+    c->ahead = nought(hold_product(kinds, kinds, "the pairs"), sizeof *c->ahead), c->level = nought(kinds * kinds, sizeof *c->level);
     c->opens = nought(kinds + kinds, sizeof *c->opens), c->shuts = c->opens + kinds;
     counters_enter(c, 0);
 }
@@ -825,7 +826,7 @@ static void tables_free(Counters *c) {
 
 void counters_free(Counters *c) {
     tables_free(c);
-    free(c->count), free(c->pair), free(c->tried), free(c->factorial.at);
+    free(c->count), free(c->pair), free(c->ahead), free(c->level), free(c->tried), free(c->factorial.at);
     for (size_t k = 0; k < c->n_place; k++) {
         Word *w = &c->place[k];
         for (size_t j = 0; j < w->n_grave; j++) free(w->grave[j].at);
@@ -836,20 +837,21 @@ void counters_free(Counters *c) {
 }
 
 /* Every pair's level moves on a symbol at the place: its kind is heard once more there, and a pair stands as far above its
- * start or below as its two kinds' counts there are apart. */
+ * start or below as its two kinds' counts there are apart. The symbol's own row is read against every other kind's count at
+ * once, the kinds in order beside each other (its row against itself only ever records its own count, read by no pair). */
 static void move(Counters *c, size_t sym) {
-    size_t K = c->kinds, *at = word_of(c)->at, a = ++at[sym];
+    size_t K = c->kinds, *at = word_of(c)->at, a = ++at[sym], *ahead = c->ahead + sym * K, *level = c->level + sym * K;
     for (size_t other = 0; other < K; other++) {
-        if (other == sym) continue;
-        Counter *p = &c->pair[sym < other ? sym * K + other : other * K + sym];
-        if (a <= at[other]) { /* only the side its kind raises can pass its most; and both its kinds heard as often here */
-            if (a > p->most) p->most = a;
-            continue;
-        }
-        if (sym < other) { /* the lesser kind raises the pair, the greater lowers it */
-            if (a - at[other] > p->rise) p->rise = a - at[other];
-        } else if (a - at[other] > p->fall) p->fall = a - at[other];
+        size_t o = at[other], d = a > o ? a - o : 0, l = a > o ? 0 : a;
+        ahead[other] = d > ahead[other] ? d : ahead[other], level[other] = l > level[other] ? l : level[other];
     }
+}
+
+size_t counters_reach(const Counters *c, size_t a, size_t b) { return c->ahead[a * c->kinds + b] + c->ahead[b * c->kinds + a]; }
+
+static size_t pair_most(const Counters *c, size_t a, size_t b) {
+    size_t x = c->level[a * c->kinds + b], y = c->level[b * c->kinds + a];
+    return x > y ? x : y;
 }
 
 size_t counters_innermost(const Counters *c) {
@@ -971,7 +973,7 @@ void counters_hear(Counters *c, size_t sym) {
     say(c, sym, true);
     for (size_t j = 0; j < c->n_tried; j++) { /* a pair past the bound its table was laid over is tried no more */
         Counter *p = &c->pair[c->tried[j]];
-        if (p->table && p->rise + p->fall > c->bound) free(p->table), p->table = NULL;
+        if (p->table && counters_reach(c, c->tried[j] / K, c->tried[j] % K) > c->bound) free(p->table), p->table = NULL;
     }
     if (c->heard & (c->heard - 1)) return;
     /* what she has heard has doubled: the pairs tried are weighed, and the pairs within the new bound are tried */
@@ -997,7 +999,7 @@ void counters_hear(Counters *c, size_t sym) {
     for (size_t a = 0; a < K; a++)
         for (size_t b = a + 1; b < K; b++) {
             Counter *p = &c->pair[a * K + b];
-            if (p->rise + p->fall > c->bound || p->most < c->bound * c->bound) continue;
+            if (counters_reach(c, a, b) > c->bound || pair_most(c, a, b) < c->bound * c->bound) continue;
             p->table = nought((c->bound + c->bound + 1) * K, sizeof *p->table), p->counted = 0;
             c->tried = room_for(c->tried, &c->tried_cap, c->n_tried + 1, sizeof *c->tried);
             c->tried[c->n_tried++] = a * K + b;
