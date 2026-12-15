@@ -439,11 +439,29 @@ KERNEL simplex_moment_told(MomentOps o) {
     *told_flowed(o, i, nt) = flowed, at(o.told_n)[i] = nt + 1;
 }
 
+/* Lane i: its place's path's lanes, a junction each (its active vertices and the ground), laid end to end with the other places'
+ * wherever they fall: a lane (i, k) of a path is then a lane of the moment, and no lane runs for room a place does not fill
+ * (lanes for every place's room ran ten times as many as the paths hold). */
+KERNEL simplex_moment_lanes(MomentOps o) {
+    size_t i = thread_index();
+    if (i >= o.places) return;
+    size_t na = at(o.alen)[place_of(o, i)], first = ADD(&at(o.lists)[L_LANES], na + 1);
+    at(o.lane_first)[i] = first;
+    for (size_t k = 0; k <= na; k++) at(o.lane_at)[first + k] = i;
+}
+
+static bool path_lane(MomentOps o, size_t *i, size_t *k) { /* the moment's lane as (place lane, junction on its path) */
+    size_t t = thread_index();
+    if (t >= o.n_lanes) return false;
+    *i = at(o.lane_at)[t], *k = t - at(o.lane_first)[*i];
+    return true;
+}
+
 /* Lane (i, k): the k-th of a place's active vertices (the ground last) on its path after as many as are deeper (depth, then the
  * lesser vertex, orders them wholly), and what it deals there but for the wave the walk brings (the share's whole in chain_y). */
 KERNEL simplex_moment_order(MomentOps o) {
-    size_t t = thread_index(), cap = o.cap, i = t / (cap + 1), k = t % (cap + 1);
-    if (i >= o.places) return;
+    size_t i, k, cap = o.cap;
+    if (!path_lane(o, &i, &k)) return;
     size_t pl = place_of(o, i), *act = at(o.act) + pl * cap, na = at(o.alen)[pl], r = k < na ? 0 : na, v = k < na ? act[k] : o.ground;
     if (k > na) return;
     for (size_t j = 0; k < na && j < na; j++) r += deeper(o, act[j], v);
@@ -454,8 +472,8 @@ KERNEL simplex_moment_order(MomentOps o) {
 
 /* Lane (i, k): the k-th context's top among lane i's tops in the ports' order, the earlier first among equals. */
 KERNEL simplex_moment_ranks(MomentOps o) {
-    size_t t = thread_index(), cap = o.cap, i = t / (cap + 1), k = t % (cap + 1);
-    if (i >= o.places) return;
+    size_t i, k, cap = o.cap;
+    if (!path_lane(o, &i, &k)) return;
     size_t b = i * (cap + 1), len = at(o.chain_len)[i], p = k < len ? at(o.tops)[b + k] : NONE, r = 0;
     if (p == NONE) return;
     for (size_t j = 0; j < len; j++) {
@@ -506,15 +524,15 @@ KERNEL simplex_moment_path(MomentOps o) {
 /* Lane (i, k): the chunks of the k-th junction on lane i's path, listed; and once each one's discounted counts are summed, the
  * counts before each. */
 KERNEL simplex_moment_chunks(MomentOps o) {
-    size_t t = thread_index(), cap = o.cap, i = t / (cap + 1), k = t % (cap + 1);
-    if (i >= o.places || k + 1 >= at(o.chain_len)[i]) return;
+    size_t i, k, cap = o.cap;
+    if (!path_lane(o, &i, &k) || k + 1 >= at(o.chain_len)[i]) return;
     size_t q = i * (cap + 1) + k, first = at(o.chunk_at)[q], n = chunks_of(V(at(o.chain)[q], M_EDGE_LEN));
     for (size_t j = 0; j < n; j++) at(o.chunk)[(first + j) * K_WORDS + K_PAIR] = q, at(o.chunk)[(first + j) * K_WORDS + K_AT] = j;
 }
 
 KERNEL simplex_moment_runs(MomentOps o) {
-    size_t t = thread_index(), cap = o.cap, i = t / (cap + 1), k = t % (cap + 1);
-    if (i >= o.places || k + 1 >= at(o.chain_len)[i]) return;
+    size_t i, k, cap = o.cap;
+    if (!path_lane(o, &i, &k) || k + 1 >= at(o.chain_len)[i]) return;
     size_t q = i * (cap + 1) + k, first = at(o.chunk_at)[q], n = chunks_of(V(at(o.chain)[q], M_EDGE_LEN)), run = 0;
     for (size_t j = 0; j < n; j++) {
         size_t *c = at(o.chunk) + (first + j) * K_WORDS;
@@ -573,8 +591,8 @@ KERNEL simplex_moment_deal(MomentOps o) {
 /* Lane (i, k): the flow given the top of the k-th context on lane i's path: dealt along it, the ground's, each stretch's, each lent's
  * and each told's, in that order, in place of what the path dealt it. */
 KERNEL simplex_moment_flows(MomentOps o) {
-    size_t t = thread_index(), cap = o.cap, i = t / (cap + 1), k = t % (cap + 1);
-    if (i >= o.places) return;
+    size_t i, k, cap = o.cap;
+    if (!path_lane(o, &i, &k)) return;
     size_t b = i * (cap + 1), len = at(o.chain_len)[i], p = k < len ? at(o.tops)[b + k] : NONE;
     if (p == NONE) return;
     size_t pl = place_of(o, i), np = o.np, wave = at(o.left)[i], base = np ? wave / np : 0, rest = np ? wave % np : 0;
@@ -1101,6 +1119,7 @@ CARD_RUN(simplex_moment_blocks, MomentOps)
 CARD_RUN(simplex_moment_rank, MomentOps)
 CARD_RUN(simplex_moment_divide, MomentOps)
 CARD_RUN(simplex_moment_firsts, MomentOps)
+CARD_RUN(simplex_moment_lanes, MomentOps)
 CARD_RUN(simplex_moment_need, MomentOps)
 CARD_RUN(simplex_moment_made, MomentOps)
 CARD_RUN(simplex_moment_move, MomentOps)
@@ -1129,6 +1148,7 @@ const CardLane moment_lanes[] = {
     {"simplex_moment_count", simplex_moment_count_lane}, {"simplex_moment_faces", simplex_moment_faces_lane},
     {"simplex_moment_blocks", simplex_moment_blocks_lane}, {"simplex_moment_rank", simplex_moment_rank_lane},
     {"simplex_moment_divide", simplex_moment_divide_lane}, {"simplex_moment_firsts", simplex_moment_firsts_lane},
+    {"simplex_moment_lanes", simplex_moment_lanes_lane},
     {"simplex_moment_need", simplex_moment_need_lane},
     {"simplex_moment_made", simplex_moment_made_lane},   {"simplex_moment_move", simplex_moment_move_lane},
     {"simplex_moment_place", simplex_moment_place_lane}, {"simplex_moment_tops", simplex_moment_tops_lane},
