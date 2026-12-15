@@ -1,7 +1,7 @@
 xor_2hop hits=4/4 faces=4 births=4
 compound_3hop hits=4/4 faces=8 compound_faces=4
 copy_stream exact=1 wrote='copy this string whole, please.' faces=281
-tubes heard=287 hits=238 captured=222+3449889725/W classes=54 carried=17522144 missed=12977390
-places heard=443 hits=356 captured=335+1681427124/W faces=279 births=279 wrote='rat. a cat ran to th'
-places shared heard=439 hits=353 captured=322+2419522149/W carried=1451544 missed=25549129
+tubes heard=287 hits=238 captured=222+3449889721/W classes=54 carried=17522144 missed=12977390
+places heard=443 hits=354 captured=335+1681427108/W faces=279 births=279 wrote='rat. a cat ran to th'
+places shared heard=439 hits=351 captured=322+2419522106/W carried=1451544 missed=25549129
 mouth heard=4096 places=395 exact=1 edge=1

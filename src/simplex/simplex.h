@@ -67,7 +67,7 @@ typedef struct {
 } Face;
 
 /* A vertex is a record of the medium's pool `vx`, each field as wide as the most it has held: its depth, its counts' total n, where
- * its edges and its faces lie in their pools and how many, which edge holds the most counts (the first made where several do), and
+ * its edges and its faces lie in their pools and how many, which edge holds the most counts (the least port where several do), and
  * the port of its context's last symbol (none for the ground). A port vertex is the one its port names; every other is a face's. */
 enum { V_DEPTH, V_N, V_EDGES, V_EDGE_LEN, V_FACES, V_FACE_LEN, V_TOP, V_LAST, V_FIELDS };
 enum { E_PORT, E_COUNT, E_FIELDS };  /* an edge: the port it goes to, its count */
@@ -148,15 +148,18 @@ typedef struct {
 typedef struct { size_t said, flow, most; } Heard;
 
 /* The medium laid on the card (simplex_lay), where moments are heard a lane a place: a vertex as M_FIELDS words, its edges' and its
- * faces' pools as runs (a run's room the least Fibonacci number at or above its length, as on the cores), each edge two words and each face one (its vertex, whose last is its port),
+ * faces' pools as runs (a run's room the least Fibonacci number at or above its length, as on the cores), each edge its port, its count and its node of its vertex's running sums, its edges in the order of their ports but for a tail
+ * of new ones no longer than the square root of its run (merged in when it grows past it), and each face one word (its vertex, whose last is its port),
  * a depth's tallies two, the tubes a table whose rows are the places of a junction's counts, of its top successor's and of its
  * depth, each row as long as the most successors a junction of the row has had, and the ground's running sums. Each place keeps its active and previous vertices there; what a place hears and what it
  * changes are kept a lane a place until its changes meet. What the level above lends a place for the moment is sent with it, a
  * junction a record and its ports and running masses after, and the lent junctions' tubes lie in a table of their own. Each
  * place's stretches lie there too, a stretch's ports in order with their counts, met before the ground and moved on as the moment
  * ends. */
-enum { M_DEPTH, M_LAST, M_N, M_TOP, M_EDGES, M_EDGE_LEN, M_FACES, M_FACE_LEN, M_ASKED, M_FACES_ASKED, M_FIELDS };
-enum { X_PORT, X_COUNT, X_FIELDS };                         /* an edge on the card: its port, its count */
+enum { M_DEPTH, M_LAST, M_N, M_TOP, M_EDGES, M_EDGE_LEN, M_SORTED, M_FACES, M_FACE_LEN, M_ASKED, M_FACES_ASKED, M_FIELDS }; /* a
+       * vertex on the card: its run of edges is in its ports' order up to M_SORTED, a tail after it in the order made */
+enum { X_PORT, X_COUNT, X_SUM, X_FIELDS };                 /* an edge on the card: its port, its count, and its node of its
+                                                            * vertex's running sums in the order of its ports (Fenwick) */
 typedef struct { size_t words, at[M_FIELDS], shift[M_FIELDS], mask[M_FIELDS]; } Pack; /* a record's fields packed in its words, each
        * field as many binary places as it may need and whole within a word (one that would pass the word's end starts the next);
        * a field that may hold none holds it as every place set */
@@ -174,13 +177,13 @@ enum { T_HELD, T_SHIFT, T_TOTAL, T_DEN, T_DISC, T_Y, T_LO, T_CREDIT, T_CARRIED, 
        * moment: what it holds of the wave and how it deals, what it gives the world's symbol and the ports below it, its credit */
 enum { L_REQ, L_ETOUCH, L_FTOUCH, L_TOUCHED, L_BORN, L_NEED_E, L_NEED_F, L_GROW, L_FREED, /* a moment's lists and needs,
        * emptied as it begins; whether a tube's row must grow; the runs let go */
-       L_DEEPEST, L_WIDEST, L_USED_E, L_USED_F, L_CHUNKS, L_FLANES, L_LANES, L_GONE_E, L_GONE_V, L_WORDS }; /* the deepest vertex, the most active a
-       * place has had, the pools' use, the chunks of edges the moment deals, the faces its vertices' new runs hold, the lanes of
-       * the places' paths */
+       L_DEEPEST, L_WIDEST, L_USED_E, L_USED_F, L_ELANES, L_FLANES, L_LANES, L_GONE_E, L_GONE_V, L_WORDS }; /* the deepest vertex, the most active a
+       * place has had, the pools' use, the edges and the faces its vertices' new runs hold, the lanes of the places' paths */
 enum { FA_COUNT, FA_BASE, FA_LEN, FA_OLD, FA_NEW, FA_WORDS }; /* a vertex asked for faces: its lanes merging them and the first,
                                                             * its faces before, their run before and after */
-enum { K_PAIR, K_AT, K_SUM, K_RUN, K_WORDS };               /* a chunk of a junction's edges: the junction on a lane's path, which
-                                                            * chunk, its edges' discounted counts, and those before it */
+enum { EA_COUNT, EA_BASE, EA_LEN, EA_SORTED, EA_OLD, EA_NEW, EA_TOP, EA_WORDS }; /* a vertex whose new edges are merged in: its
+                                                            * lanes merging them and the first, its edges before and those in order,
+                                                            * their run before and after, its top's port */
 typedef struct {
     size_t places, np, ports, ground, wave, n_v, cap, stride; /* counts: this moment's places, the ports as it began and
                                                      * once its new ones are made, the ground, W, the vertices once its ports are
@@ -208,7 +211,9 @@ typedef struct {
     size_t credit, n_credit, counted, n_counted, u0, u1; /* each lane's changes: credits, returning contexts, what it divides */
     size_t next, rv, ry, rp, re, fnext, lists, touched; /* the edges asked for (vertex, port, lane, the edge made) and the faces,
                                                      * listed a vertex */
-    size_t chunk_at, chunk, n_chunk;                /* each junction on a path's first chunk; the chunks, and how many */
+    size_t edge_at, edge_tmp, erank, elevel;       /* each vertex asked for edges, EA_WORDS; its old edges copied aside, then
+                                                     * its tail's and new ports in order; the ranking's blocks of their lanes;
+                                                     * the binary place of the running sums laid at this launch */
     size_t lane_at, lane_first, n_lanes;            /* the lanes of the places' paths, a junction each: each one's place lane,
                                                      * each place lane's first, and how many */
     size_t epochs, epoch;                           /* each vertex's last epoch crossed and how many epochs it was crossed in, two
@@ -255,7 +260,7 @@ typedef struct {
                                                      * whose, least and sum, to find one told before */
     size_t *str, str_cap;        /* each stretch's places on the card and its span, as the card's table holds them */
     size_t str_places, str_lanes; /* the places each stretch's room holds, the lanes' stretches the lanes' room holds */
-    size_t chunk_room, face_room; /* the words the chunks' room holds, and the faces copied aside */
+    size_t edge_room, face_room; /* the words the old edges copied aside may take, and the faces */
     size_t vwidth[M_FIELDS], ewidth[X_FIELDS]; /* the places each field of a vertex and of an edge is packed in */
 } Laid;
 

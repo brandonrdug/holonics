@@ -176,12 +176,17 @@ This section is the one place the state is kept; it is rewritten in place.
   child at a time, and level 1's root has a child for each unit it begins with: one pass a parent takes a 64 MB bounded hearing
   from 62 seconds to 45, every bit the same; and the top level, whose units no level hears, keeps no runs (level 1's held a
   node for nearly every unit it heard): 39 seconds, every bit the same. Unique prose, a gigabyte of the web at 16,383 places
-  kept to 7 million vertices, is heard in 25.8 minutes at 1,661 millibits a letter over its second half, the host's memory at
-  most 3.1 GB and the card's 11.9 in all, the desktop's 1.6 with it (14.5 before level 1's stretches were bounded with the
-  medium: at 16,383 places a stretch of 4,096 units held some 2 GB of the card); each sixteenth takes longer than the one
-  before, for level 1's contexts keep every unit that followed them (45 seconds, then 61, ..., 156). A
-  run taken again laid its children at the end of their pool, whose room let go was never taken again: it is packed as runs
-  are let go.
+  kept to 7 million vertices, is heard in 10.3 minutes at 1,661 millibits a letter over its second half, each sixteenth as long
+  as the one before (36, 34, 34, 32 seconds ... 43, 35, 35, 35; the kernels timed one at a time), the host's memory at most 5.4
+  GB and the card's 13.2. It took 25.8 minutes, each sixteenth longer than the one before (45 seconds, then 61, ..., 156): level
+  1's contexts after a frequent unit keep some 100,000 units that followed them, and every place standing there summed them all
+  (1.2 billion edges a sixteenth at first, 5 billion by the fourth). A vertex's edges now lie in their ports' order, each edge
+  holding its node of the running sums (Fenwick), and a place reads what a junction deals below the symbol, the symbol's share
+  and its path's tops' shares by halving (the reference deals them in that order too: the least port is the top among equals);
+  new edges wait on a tail no longer than the square root of the run, read whole, and are merged in past it, the sums laid again
+  a binary place a launch (merged every moment, the merging cost more than the summing had); and the pools are packed an edge a
+  lane (a run a lane, level 1's compaction took 3.5 seconds a sixteenth at first and 29 by the last). A run taken again laid its
+  children at the end of their pool, whose room let go was never taken again: it is packed as runs are let go.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost

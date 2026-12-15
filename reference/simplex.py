@@ -286,7 +286,7 @@ class Medium:
         return [flow[p] + base + (1 if p < rest else 0) for p in range(np)]
 
     def top(self, v):
-        """The port v's most counts go to, the first edge made where several do."""
+        """The port v's most counts go to, the least port where several do."""
         best = None
         for i, (dst, c) in enumerate(self.edges[v]):
             if best is None or c > self.edges[v][best][1]:
@@ -348,9 +348,12 @@ class Medium:
 
     def edge_made(self, v, y):
         e = self.edge(v, y)
-        if e is None:
-            e = [y, 0]
-            self.edges[v].append(e)
+        if e is None:                       # a vertex's edges in the order of their ports: it deals them so, and a hub's running
+            e = [y, 0]                      # sums are read by halving
+            at = len(self.edges[v])
+            while at and self.edges[v][at - 1][0] > y:
+                at -= 1
+            self.edges[v].insert(at, e)
         return e
 
     def divided(self):
