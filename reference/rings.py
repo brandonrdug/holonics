@@ -1540,7 +1540,9 @@ class Steps:
         """Three numerals in a row with a rest between are one line of the sum she holds: the first and the third sum to twice
         the second. Where the line ends in such a row whose last line held (three numerals in the digits a kept placed reading
         found, whole, the rests between them the same), the kind the row says comes next: the rest, the last numeral twice
-        less the one before it, and the rest again. None where none."""
+        less the one before it, and the rest again. With a kept product reading, a row whose last line holds as a product (the
+        first times the third is the second times itself) says the last numeral times itself over the one before it. None
+        where none."""
         found = next((self.digits(key) for key in self.kept
                       if key[3] == PLACED and not self.tries[key]["dead"] and self.digits(key) is not None), None)
         if found is None:
@@ -1557,9 +1559,16 @@ class Steps:
         if not at or gap != rest:
             return None
         w, x, y = (self.value(found, k) for k in (first, before, last))
-        if None in (w, x, y) or w + y != x + x or y + y < x:
+        if None in (w, x, y):
             return None
-        say, written = rest + self.numeral(found, y + y - x) + rest[:1], after + begun
+        product = any(key[3] == PRODUCT and not self.tries[key]["dead"] for key in self.kept)  # the product she holds
+        if w + y == x + x and y + y >= x:
+            z = y + y - x
+        elif product and x and w * y == x * x and (y * y) % x == 0:  # a line of the product: the next is the last squared over the one before
+            z = y * y // x
+        else:
+            return None
+        say, written = rest + self.numeral(found, z) + rest[:1], after + begun
         if len(written) >= len(say) or say[:len(written)] != written:
             return None
         return say[len(written)]

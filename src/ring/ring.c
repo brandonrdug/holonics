@@ -2194,7 +2194,8 @@ static size_t foretold(const Steps *s, Course *c, Try *t) {
 /* Three numerals in a row with a rest between are one line of the sum she holds: the first and the third sum to twice the second.
  * Where the line ends in such a row whose last line held (three numerals in the digits a kept placed reading found, whole, the
  * rests between them the same), the kind the row says comes next: the rest, the last numeral twice less the one before it, and
- * the rest again. NONE where none. */
+ * the rest again. With a kept product reading, a row whose last line holds as the product's twin (the first times the third is
+ * the second times itself) says the last numeral times itself over the one before it. NONE where none. */
 enum { ROW_BEGUN, ROW_AFTER, ROW_LAST, ROW_REST, ROW_BEFORE, ROW_GAP, ROW_FIRST, ROW_RUNS }; /* a row's runs, from the line's end */
 
 static size_t rowed(const Steps *s, const Course *c) {
@@ -2217,10 +2218,15 @@ static size_t rowed(const Steps *s, const Course *c) {
     if (!at || to[ROW_GAP] - from[ROW_GAP] != rest || memcmp(line + from[ROW_GAP], line + from[ROW_REST], rest * sizeof *line) ||
         !value(s, nt, line + from[ROW_FIRST], to[ROW_FIRST] - from[ROW_FIRST], &w) ||
         !value(s, nt, line + from[ROW_BEFORE], to[ROW_BEFORE] - from[ROW_BEFORE], &x) ||
-        !value(s, nt, line + from[ROW_LAST], to[ROW_LAST] - from[ROW_LAST], &y) || ckd_add(&z, w, y) || ckd_add(&xx, x, x) || z != xx ||
-        ckd_add(&yy, y, y) || yy < x)
-        return NONE; /* the first whole (something before it), the rests the same, and the row's last line held */
-    z = yy - x;
+        !value(s, nt, line + from[ROW_LAST], to[ROW_LAST] - from[ROW_LAST], &y))
+        return NONE; /* the first whole (something before it), the rests the same */
+    bool product = false; /* the product she holds: a kept reading of a mark as the ring's product */
+    for (size_t k = 0; k < s->n_kept && !product; k++) product = s->tries[s->kept[k]].read == READ_PRODUCT && !s->tries[s->kept[k]].dead;
+    if (!ckd_add(&z, w, y) && !ckd_add(&xx, x, x) && z == xx && !ckd_add(&yy, y, y) && yy >= x) z = yy - x; /* the row's last line held
+                                                                                                          * as a sum */
+    else if (product && x && !ckd_mul(&z, w, y) && !ckd_mul(&xx, x, x) && z == xx && !ckd_mul(&yy, y, y) && !(yy % x)) z = yy / x; /* or
+                                                     * as the product she holds: the first times the third, the second times itself */
+    else return NONE;
     do { /* the next numeral in the base, the last place first */
         size_t d = z % nt->base, k = 0;
         while (k < K && nt->digit[k] != d) k++;
