@@ -564,7 +564,8 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
                                                                                                     * order beside the places */
     simplex_init(&mouth, NULL), rings_init(&rings, pixel_kinds, &mouth, eye ? eye : card), rings.first = pixel_first; /* with a card, every figure scores a turn there at once */
     rings.crew = crew, panel_rings = &rings;
-    if (sight) rings_name(&rings); /* the rings name too: a tier over the same rings, a figure a name, at zones about the centre */
+    if (sight && getenv("SIGHT_TIER")) rings_name(&rings); /* (scratch) the rings that name as a tier, as merged */
+    else if (sight) rings.zoned = rings.by_name = rings.centred = true; /* one set of centred figures, several a name (Fable's work 2) */
     if (voiced) knower_name[h.n_knowers] = "voice", h.voiced = true, holarchy_know(&h, holarchy_voice(&h)); /* told first, so met last: what forbids is met before it */
     if (!bare) knower_name[h.n_knowers] = "opens", holarchy_know(&h, opens), knower_name[h.n_knowers] = "steps", holarchy_know(&h, adds);
     Registers reg;
@@ -635,6 +636,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         free(place), free(sym);
         aside_end(seeing);
         if (h.n_knowers) memcpy(h.knower, was, h.n_knowers * sizeof *was); /* the rings have heard */
+        if (sight) fprintf(stderr, "rings: %zu figures, %zu rings and %zu above, the turn %zu places\n", rings.n_figure, rings.n_ring, rings.n_above, rings_places(&rings));
         fprintf(stderr, "heard: the rings in order in %zu ms%s, %zu places in %zu ms, second half millibits a letter=%zu\n", seen.ms,
                 eye ? " beside the places" : "", places, heard_ms, counted ? (spent / counted * 1000) >> HOLD_FRACTION : 0);
         part[P_RINGS] = t1 - t0, part[P_PLACES] = now_ms() - t1, part[P_COUNTERS] = now_ms();

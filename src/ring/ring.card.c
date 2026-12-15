@@ -12,9 +12,11 @@ static size_t share_of(RingOps o, size_t b, size_t f, size_t i, size_t y) {
     const Met h = met_at(o.turn)[b * o.n_turn + i];
     size_t N = ((size_t)1 << o.bands) - 1, BC = o.band_contexts, H = ring_held(o.ringed), FC = ring_figure_contexts(o.ringed, BC, o.digits);
     const size_t *gp = word_at(o.g_place) + h.place * N * BAND, *gc = word_at(o.g_context) + h.place * BC * N * BAND;
-    if (f == o.n_figure) return ring_kind(gp, gc, NULL, NULL, o.kinds, o.bands, o.digits, h.context, 0, y);
+    const size_t *gk = o.zones_c ? word_at(o.g_coarse) + h.coarse * N * BAND : NULL;
+    if (f == o.n_figure) return ring_kind(gk, gp, gc, NULL, NULL, NULL, o.kinds, o.bands, o.digits, h.context, 0, y);
     if (o.figures) f = word_at(o.figures)[f];
-    return ring_kind(gp, gc, word_at(o.f_place) + (f * o.places + h.place) * H * BAND, word_at(o.f_context) + (f * o.places + h.place) * FC * H * BAND,
+    return ring_kind(gk, gp, gc, o.zones_c ? word_at(o.f_coarse) + (f * o.zones_c + h.coarse) * H * BAND : NULL,
+                     word_at(o.f_place) + (f * o.places + h.place) * H * BAND, word_at(o.f_context) + (f * o.places + h.place) * FC * H * BAND,
                      o.kinds, o.bands, o.digits, h.context, o.ringed, y);
 }
 
@@ -97,6 +99,8 @@ KERNEL ring_count(RingOps o) {
         for (size_t band = o.bands; band-- > 0;) { /* each band along the kind's path; the figure's only at the nodes it holds */
             size_t bit = g >> band & 1, bc = ring_band_context(h.context, K, o.digits, band, o.bands), r = ring_held(o.ringed & (((size_t)1 << n) - 1));
             ADD(&word_at(o.g_place)[(h.place * N + n) * BAND + bit]), ADD(&word_at(o.g_context)[((h.place * BC + bc) * N + n) * BAND + bit]);
+            if (o.zones_c) ADD(&word_at(o.g_coarse)[(h.coarse * N + n) * BAND + bit]);
+            if (o.zones_c && o.ringed >> n & 1) ADD(&word_at(o.f_coarse)[(chosen * o.zones_c + h.coarse) * H * BAND + r * BAND + bit]);
             if (o.ringed >> n & 1)
                 ADD(&word_at(o.f_place)[(chosen * o.places + h.place) * H * BAND + r * BAND + bit]),
                     ADD(&word_at(o.f_context)[((chosen * o.places + h.place) * ring_figure_contexts(o.ringed, BC, o.digits) + bc) * H * BAND + r * BAND + bit]);
