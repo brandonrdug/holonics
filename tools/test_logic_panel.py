@@ -25,6 +25,22 @@ class Panel(unittest.TestCase):
             if kind == "carry":
                 self.assertTrue(int(a) % 10 + int(b) % 10 >= 10, label)
 
+    def test_orders_hold_no_count_prompt(self):
+        school = lp.orders(2)
+        prompts = [prompt for label, prompt, _ in lp.rows() if label.split(":")[0] == "count" and not prompt[:1].isdigit()]
+        self.assertEqual(len(prompts), 2)
+        self.assertTrue(all(prompt.strip() not in line for prompt in prompts for line in school))
+        self.assertIn("d e f", school)
+        self.assertIn("C, D, E", school)
+        self.assertEqual(len(school), 2 * 376)
+
+    def test_orders_laid_through_a_world(self):
+        world = b"\n".join(b"line %d" % i for i in range(100))
+        out = lp.laid(world, ["a b c", "x y z"]).split(b"\n")
+        self.assertEqual(len(out), 102)
+        self.assertEqual(out[33], b"a b c")
+        self.assertEqual([x for x in out if not x.startswith(b"line")], [b"a b c", b"x y z"])
+
     def test_every_reference_closes_its_prompt(self):
         for label, prompt, reference in lp.rows():
             if label.split(":")[0] in ("close", "quote"):
