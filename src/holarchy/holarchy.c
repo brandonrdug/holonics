@@ -1122,27 +1122,32 @@ static void unit_ends(Registers *r, Reach *g, bool learn) {
                                                 * register left the name rows of code 1 of 4 on the 14.2 MB world, 2 with this) */
 }
 
+/* An edge's keys: the register before's hub, role and bracket (its left, its right, role nought and bracket open) first, the
+ * register's hub last, so a stretch's registers against one before share the walk to all but the last key. */
 static size_t edge_of(const Registers *r, const size_t *key) { /* the edge of these keys, or NONE */
     size_t at = 0;
-    for (size_t q = 0; q < EDGE_KEYS && at != NONE; q++) at = runs_find(&r->edges, at, key[q]);
+    for (size_t q = 1; q <= EDGE_KEYS && at != NONE; q++) at = runs_find(&r->edges, at, key[q % EDGE_KEYS]);
     return at == NONE ? NONE : r->edges.node[at].n;
 }
 
-static size_t edge_made(Registers *r, const size_t *key) { /* the edge of these keys, made if new */
-    size_t at = 0;
-    for (size_t q = 0; q < EDGE_KEYS; q++) at = runs_child(&r->edges, at, key[q], NONE);
+static size_t edge_at(Registers *r, size_t before, size_t hub) { /* the edge past the walk `before` by this hub, made if new */
+    size_t at = runs_child(&r->edges, before, hub, NONE);
     if (r->edges.node[at].n == NONE) r->edges.node[at].n = r->tally.n >> 1, row_put(&r->tally, 0), row_put(&r->tally, 0);
     return r->edges.node[at].n;
 }
 
 static void stretch_ends(Registers *r, Reach *g, bool learn) {
-    size_t ns = g->stretch.n, end = g->regs.n / REG;
-    for (size_t k = learn && ns > 1 ? g->stretch.at[ns - 1] : end; k < end; k++)
-        for (size_t q = g->stretch.at[ns - 1 - 1]; q < g->stretch.at[ns - 1]; q++) {
-            const size_t *a = reg_at(g, k), *b = reg_at(g, q);
-            size_t key[EDGE_KEYS] = {a[REG_LEFT], b[REG_LEFT], b[REG_RIGHT], (b[REG_ROLE] == 0) | (b[REG_OPEN] << 1)}, e = edge_made(r, key);
+    size_t ns = g->stretch.n, end = g->regs.n / REG, from = learn && ns > 1 ? g->stretch.at[ns - 1] : end;
+    for (size_t q = from < end ? g->stretch.at[ns - 1 - 1] : end; q < from; q++) {
+        const size_t *b = reg_at(g, q);
+        size_t before = 0, key[] = {b[REG_LEFT], b[REG_RIGHT], (b[REG_ROLE] == 0) | (b[REG_OPEN] << 1)};
+        for (size_t j = 0; j < EDGE_KEYS - 1; j++) before = runs_child(&r->edges, before, key[j], NONE);
+        for (size_t k = from; k < end; k++) {
+            const size_t *a = reg_at(g, k);
+            size_t e = edge_at(r, before, a[REG_LEFT]);
             r->tally.at[e << 1] += same_letters(g, a, b), r->tally.at[(e << 1) + 1]++;
         }
+    }
     row_put(&g->stretch, end);
 }
 
