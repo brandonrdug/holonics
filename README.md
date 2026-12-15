@@ -170,7 +170,8 @@ This section is the one place the state is kept; it is rewritten in place.
   school: a difference is the sum with its label at the first place, a quotient the product so, checked line by line.
   After four lines of each, 40 of 40 differences and 40 of 40 quotients never said (0 before). Three numerals in a row
   with a rest between are one line of the sum: where a row's last line held she writes the next: on the whole rung 8 of 8
-  count rows (2). A reading with a turn is kept only for what the plain readings do not foretell (16 kept readings fall to 5). Beside prose and code the steps used to keep no try, for a pair of kinds ended at its first line that
+  count rows (2); and, with a kept product reading, one line of the product (the first times the third, the second times
+  itself): 1, 2, 4, 8 and 3, 9, 27, 81 go on 16, 32, 64 and 243, 729. A reading with a turn is kept only for what the plain readings do not foretell (16 kept readings fall to 5). Beside prose and code the steps used to keep no try, for a pair of kinds ended at its first line that
   did not fit, and in one world of 8 MB of prose, 2 MB of code and the school she wrote 0 of 200 unsaid sums. Now a pair
   learns only inside a run, where more of its rest's stretches in a row than the places have each held its second kind
   exactly once, which a school is and a text is not; and a kept try refuses without a search a line that holds a kind

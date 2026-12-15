@@ -54,7 +54,7 @@ An exterior receipt: nothing in the machine consumes it. The kinds:
 
   sum1, sum2, carry   `a + b = `: one digit each, two digits with no carry, two digits with a carry
   product             `a * b = `, one digit each
-  count               a run of numbers or letters with one step, and the next of it
+  count               a run of numbers or letters with one step (or numbers with one factor), and the next of it
   word                a sum said in words
   close               code that left round, square or curly marks open
   quote               code that left a quotation mark open
@@ -92,6 +92,8 @@ def rows():
         out.append(("count:%d" % k, ", ".join(str(v) for v in shown) + ", ", str(start + step * 5)))
     out.append(("count:8", "a b c d e ", "f"))
     out.append(("count:9", "A, B, C, D, ", "E"))
+    out.append(("count:10", "1, 2, 4, 8, ", "16"))  # a row of the product: each the one before times the same
+    out.append(("count:11", "3, 9, 27, 81, ", "243"))
     for k in range(6):
         a, b = 1 + k, 2 + (2 * k) % 5
         out.append(("word:%d" % k, "%s plus %s equals " % (WORDS[a], WORDS[b]), WORDS[a + b]))
