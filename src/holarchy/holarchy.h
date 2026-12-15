@@ -126,6 +126,8 @@ typedef struct {
                                                         * (hold_bag), to 2^-16, and how many of it she has written there */
     size_t tilt_from, tilt_to;         /* the tilts changed since she last wrote */
     Lending *lending;                  /* level 1 lends down 4, 16, 64, ... of its last units while two of the longest are heard */
+    size_t lend_most;                  /* set by the caller: the longest a place's lending may grow (nought: as long as it hears; a
+                                        * bounded medium's budget over its places, so the lendings are bounded with it) */
     size_t n_lending, lending_cap;
     Knower *knower;                    /* the knowers of the bottom level, in the order given */
     size_t n_knowers, knower_cap;

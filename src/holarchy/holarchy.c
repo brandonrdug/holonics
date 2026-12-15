@@ -144,7 +144,7 @@ static void lend_heard(const Holarchy *h, Scratch *sc, Lendings *P, const size_t
             for (size_t i = n - since > g->span ? n - g->span : since; i < n; i++) lay(h, sc, g, seq[i], true);
         }
     }
-    for (size_t span = P->n_lending ? P->lending[P->n_lending - 1].span << 1 << 1 : 1 << 1 << 1; span << 1 <= n + 1 && !h->asking; span <<= 1 << 1) {
+    for (size_t span = P->n_lending ? P->lending[P->n_lending - 1].span << 1 << 1 : 1 << 1 << 1; span << 1 <= n + 1 && !h->asking && (!h->lend_most || span <= h->lend_most); span <<= 1 << 1) {
         P->lending = room_for(P->lending, &P->lending_cap, P->n_lending + 1, sizeof *P->lending);
         Lending *g = &P->lending[P->n_lending++];
         *g = (Lending){.span = span}, runs_init(&g->runs, 0);

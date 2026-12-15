@@ -490,8 +490,11 @@ static void counters_heard(void *ctx) { /* the world heard by the counters in it
 static void run_panel(const char *path, size_t n, size_t levels, const char *panel) {
     FILE *f = fopen(path, "rb"), *p = fopen(panel, "r");
     if (!f || !p) fprintf(stderr, "holarchy: cannot open %s or %s\n", path, panel), exit(1);
-    unsigned char *buf = malloc(n);
-    size_t got = buf ? fread(buf, 1, n, f) : 0;
+    fseek(f, 0, SEEK_END);
+    size_t got = (size_t)ftell(f) < n ? (size_t)ftell(f) : n; /* the world mapped, not copied: its pages the file's, let go as
+                                                                * memory is wanted (a gigabyte held whole was a gigabyte gone) */
+    unsigned char *buf = got ? mmap(NULL, got, PROT_READ, MAP_PRIVATE, fileno(f), 0) : NULL;
+    if (buf == MAP_FAILED) fprintf(stderr, "holarchy: cannot map %s\n", path), exit(1);
     fclose(f);
     part[P_START] = now_ms();
     Holarchy h;
@@ -545,6 +548,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         size_t *place = malloc(places * sizeof *place), *sym = malloc(places * sizeof *sym), most = 0;
         for (size_t k = 0; k < places; k++) most = (k + 1) * bulk / places - k * bulk / places > most ? (k + 1) * bulk / places - k * bulk / places : most;
         if (card) holarchy_lay(&h, card);
+        if (budget) h.lend_most = budget / places; /* the lendings bounded with the medium: its budget shared by the places */
         size_t spent = 0, counted = 0, W = hold_lg((size_t)1 << (SPAN_PLACES >> 1)); /* the bits a letter, the second half of the moments */
         for (size_t t = 0; t < most; t++) {
             size_t m = 0;
@@ -596,7 +600,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
                     counted[k] ? (spent[k] * 1000 / counted[k]) >> HOLD_FRACTION : 0, right[k], counted[k]);
         fprintf(stderr, " level 1 a known unit=%zu of %zu\n", units ? (unit_spent * 1000 / units) >> HOLD_FRACTION : 0, units);
     }
-    free(buf);
+    if (buf) munmap(buf, got);
     steps_kept(&st, " after the hearing");
     if (bound) { /* the binder's cut and edges */
         size_t hits, tries, edges = holarchy_registers_edges(&reg, &hits, &tries);
