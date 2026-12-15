@@ -179,7 +179,7 @@ class Binder:
 
     def rest(self):                             # a prompt's start rests the passage
         self.hist, self.regs, self.stretch, self.unit_from, self.last = [], [], [0], None, START
-        self.open, self.pending, self.told, self.at, self.hits, self.apart = 0, None, None, 0, 0, False
+        self.open, self.pending, self.told, self.at, self.hits, self.tries, self.apart = 0, None, None, 0, 0, 0, False
 
     def cut(self):
         """The separators and the rests, read off her medium's counts and the binder's own (above)."""
@@ -370,7 +370,7 @@ class Binder:
                     if best is None or key < best[0]:
                         best = (key, k)
             if best is not None:
-                self.told, self.at, self.hits = best[1], len(pre), 0
+                self.told, self.at, self.hits, self.tries = best[1], len(pre), 0, 0
             return
         if len(s) < 2:
             return
@@ -383,15 +383,16 @@ class Binder:
             if free and (best is None or (len(shared), weight, j) > best[0]):
                 best = ((len(shared), weight, j), free)
         pick = None
+        after = self.brackets(self.last) == 1 if isinstance(self.last, int) and self.last >= 0 else self.last not in (START, WEFT)
         for k in best[1] if best else ():
             r = regs[k]
             h, t = self.edges.get((self.last, r[3], r[5], (r[2] == 0) | (r[6] << 1)), (0, 0))
-            if h + h <= t:                       # an edge tells where it was hit more often than not
-                continue
+            if not h or (h + h <= t and not after):  # an edge hit at least once tells, how far her tubes learn by its share;
+                continue                                # one hit less often than not, only after a unit or an opening bracket
             if pick is None or h * pick[2] > pick[1] * t or (h * pick[2] == pick[1] * t and r[2] < regs[pick[0]][2]):
                 pick = (k, h, t)
         if pick is not None:
-            self.told, self.at, self.hits = pick[0], 0, pick[1]
+            self.told, self.at, self.hits, self.tries = pick[0], 0, pick[1], pick[2]
 
     def says(self):
         if not self.sep:
@@ -406,7 +407,9 @@ class Binder:
             self.told = None
             return None
         said = self.hist[i]
-        return (lambda sym: 1 << (PLACES // 2) if sym == said else 0), (0 if self.at else 1 + self.hits.bit_length())
+        h, t = self.hits, self.tries
+        state = 0 if self.at else 1 + h.bit_length() if h + h > t else 1 + PLACES + 1 + t.bit_length() - h.bit_length()
+        return (lambda sym: 1 << (PLACES // 2) if sym == said else 0), state
 
 
 class Holarchy:

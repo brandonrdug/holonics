@@ -1204,7 +1204,7 @@ static void choose(Registers *r, Reach *g) {
             if (best == NONE || k3[0] < key[0] || (k3[0] == key[0] && (k3[1] < key[1] || (k3[1] == key[1] && k3[1 + 1] < key[1 + 1]))))
                 best = k, memcpy(key, k3, sizeof key);
         }
-        if (best != NONE) g->told = best, g->at = n, g->hits = 0;
+        if (best != NONE) g->told = best, g->at = n, g->hits = 0, g->tries = 0;
         return;
     }
     if (ns < 1 + 1) return;
@@ -1228,6 +1228,7 @@ static void choose(Registers *r, Reach *g) {
     }
     if (best == NONE) return;
     size_t pick = NONE, ph = 0, pt = 0;
+    bool after = g->last < r->kinds ? is_bracket(r, g->last, 1) : g->last != START && g->last != WEFT;
     for (size_t k = g->stretch.at[b_st]; k < g->stretch.at[b_st + 1]; k++) {
         const size_t *a = reg_at(g, k);
         bool in_cur = false;
@@ -1235,10 +1236,13 @@ static void choose(Registers *r, Reach *g) {
         if (in_cur || a[REG_BEFORE]) continue;
         size_t key[EDGE_KEYS] = {g->last, a[REG_LEFT], a[REG_RIGHT], (a[REG_ROLE] == 0) | (a[REG_OPEN] << 1)}, e = edge_of(r, key), h = 0, t = 0;
         if (e != NONE) h = r->tally.at[e << 1], t = r->tally.at[(e << 1) + 1];
-        if (h + h <= t) continue; /* an edge tells where it was hit more often than not */
+        if (!h || (h + h <= t && !after)) continue; /* an edge hit at least once tells, how far her tubes learn by its share
+                                                     * (bound_says); one hit less often than not, only after a unit or an opening
+                                                     * bracket: at a stretch's start it echoed the line before (blocks closed 1 of 4
+                                                     * where 4), and after a comma or a closer it named where a mark was to close */
         if (pick == NONE || (wide)h * pt > (wide)ph * t || ((wide)h * pt == (wide)ph * t && a[REG_ROLE] < reg_at(g, pick)[REG_ROLE])) pick = k, ph = h, pt = t;
     }
-    if (pick != NONE) g->told = pick, g->at = 0, g->hits = ph;
+    if (pick != NONE) g->told = pick, g->at = 0, g->hits = ph, g->tries = pt;
 }
 
 static bool bound_says(Registers *r, size_t *tilt, size_t n_sym, size_t *state) {
@@ -1251,7 +1255,10 @@ static bool bound_says(Registers *r, size_t *tilt, size_t n_sym, size_t *state) 
     if (i >= g->hist.n) return g->told = NONE, false;
     size_t said = g->hist.at[i];
     for (size_t x = 0; x < n_sym; x++) tilt[x] = x == said ? (size_t)1 << HOLD_FRACTION << HOLD_FRACTION : 0;
-    *state = g->at ? 0 : 1 + hold_places(g->hits);
+    /* Its state: an edge hit more often than not by the places of its hits, one hit less often by how many places its tries pass
+     * its hits; the tubes of each learn their own trust (a majority alone told on the whole rung left 'height' after `width * `,
+     * hit 27 of 66 times, unsaid). */
+    *state = g->at ? 0 : g->hits + g->hits > g->tries ? 1 + hold_places(g->hits) : 1 + SPAN_PLACES + 1 + hold_places(g->tries) - hold_places(g->hits);
     return true;
 }
 

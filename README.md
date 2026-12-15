@@ -264,7 +264,12 @@ This section is the one place the state is kept; it is rewritten in place.
   (4 by role before), again 4 of 4 (3), name 0 of 4 (0), open rows of code 145 closed and none broken (147); 33 binding rows
   written after the panel: again 4 of 4, bind 5 of 17, name 2 of 12. Since December 15 a register is, like a hub, the
   left of the word after it by its own unit (one mark for every register before): with the orders school, the second
-  binding rows 5 of 17 (4), every other row the same; on the 14.2 MB world the name rows of code 2 of 4 (1). A school with made-up names (Bana, Belo) cuts at its
+  binding rows 5 of 17 (4), every other row the same; on the 14.2 MB world the name rows of code 2 of 4 (1). And an edge
+  hit at least once now tells, where only one hit more often than not did, each share its own state so her tubes learn how
+  far to trust it; one hit less often than not tells only after a unit or an opening bracket (at a line's start it echoed
+  the line before, and after a comma or a closer it named where a mark was to close). On the whole rung: name 3 of 4 (0),
+  bind 8 of 8 (7), tag 3 of 6 (2), the binding rows written after the panel fresh 11 of 16 (8), fresh names 7 of 12 (1),
+  second binding 7 of 17 (5), names 7 of 12 (3); open rows 144 closed as before; named as asked 141 of 160 (143). A school with made-up names (Bana, Belo) cuts at its
   vowels; with real names, at the space and the stop. Twin: Neon's binder on words a regex cuts, which these rules come from.
 - **Wires** (a unit's place in a stretch between rests, copying the place before) were struck on December 13: they bound
   no row (school world, 4 MB: 0 of 8 with and without).
