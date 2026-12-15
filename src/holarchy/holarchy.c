@@ -86,7 +86,7 @@ static void lendings_free(Lending *g, size_t n) {
 void holarchy_free(Holarchy *h) {
     for (size_t k = 0; k < h->n; k++) {
         Level *L = &h->lv[k];
-        simplex_free(&L->m), runs_free(&L->runs), free(L->unit_node), free(L->places), free(L->out), free(L->cut);
+        simplex_free(&L->m), runs_free(&L->runs), free(L->unit_node), free(L->unit_gone), free(L->places), free(L->out), free(L->cut);
     }
     free(h->lv), free(h->tilt), free(h->drawn), free(h->first), free(h->lt);
     lendings_free(h->lending, h->n_lending);
@@ -102,6 +102,11 @@ void holarchy_free(Holarchy *h) {
 /* The unit the run at `at` is, named if new. */
 static size_t unit_of(Level *L, size_t at) {
     if (L->runs.node[at].n == NONE) {
+        if (L->n_unit_gone) { /* a unit let go named again */
+            size_t u = L->unit_gone[--L->n_unit_gone];
+            L->unit_node[u] = at, L->runs.node[at].n = u;
+            return u;
+        }
         L->unit_node = room_for(L->unit_node, &L->unit_cap, L->n_units + 1, sizeof *L->unit_node);
         L->unit_node[L->n_units] = at;
         L->runs.node[at].n = L->n_units++;
@@ -731,6 +736,15 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
     size_t *bin_of = nought(n, sizeof *bin_of), bins[SPAN_PLACES + 1 + 1] = {0};
     pin[0] = true, pin[L->at] = true;
     for (size_t p = 0; p < L->n_places; p++) pin[L->places[p].at] = true;
+    if (!k) { /* the units the hold still keeps at any place, which the lendings lay and take out by their letters, are kept */
+        const Hold *t = &h->hold;
+        for (size_t p = 0; p <= t->n_place; p++) {
+            size_t len = p < t->n_place ? t->place[p].n : t->n_seq;
+            const size_t *seq = p < t->n_place ? t->place[p].seq : t->seq;
+            for (size_t i = 0; i < len; i++)
+                if (seq[i] < L->n_units && L->unit_node[seq[i]] < n) pin[L->unit_node[seq[i]]] = true;
+        }
+    }
     for (size_t x = 1; x < n; x++) {
         const Spelling *z = &R->node[x];
         if (pin[x] || z->parent == NONE || z->kid_len) continue;
@@ -745,7 +759,10 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
         size_t *kid = R->kid + up->kid_off, i = 0;
         while (i < up->kid_len && kid[i] != x) i++;
         memmove(kid + i, kid + i + 1, (up->kid_len - i - 1) * sizeof *kid), up->kid_len--;
-        if (z->n != NONE && z->n < L->n_units) L->unit_node[z->n] = 0; /* its unit spelled by nothing from now on */
+        if (z->n != NONE && z->n < L->n_units) { /* its unit spelled by nothing, and its number named again before a new one */
+            L->unit_node[z->n] = 0;
+            L->unit_gone = room_for(L->unit_gone, &L->unit_gone_cap, L->n_unit_gone + 1, sizeof *L->unit_gone), L->unit_gone[L->n_unit_gone++] = z->n;
+        }
         z->parent = NONE, z->kid_len = 0;
         R->gone = room_for(R->gone, &R->gone_cap, R->n_gone + 1, sizeof *R->gone), R->gone[R->n_gone++] = x;
         if (!k && x < h->counted_cap) h->ended[x] = h->through[x] = 0;
@@ -1442,6 +1459,7 @@ void holarchy_save(Holarchy *h, void *file) {
         size_t lh[] = {L->n_units, L->at, L->held, L->heard, L->most, L->n_places, L->cuts, L->stretched};
         put_run(f, lh, sizeof lh / sizeof *lh, sizeof *lh), simplex_save(&L->m, f), runs_saved(f, &L->runs);
         put(f, L->unit_node, L->n_units * sizeof *L->unit_node), put(f, L->places, L->n_places * sizeof *L->places);
+        put_run(f, L->unit_gone, L->n_unit_gone, sizeof *L->unit_gone);
     }
     lendings_saved(f, h->lending, h->n_lending);
     for (size_t p = 0; p < h->n_places; p++) lendings_saved(f, h->places[p].lending, h->places[p].n_lending), put_n(f, h->places[p].prompt_at);
@@ -1470,6 +1488,7 @@ void holarchy_load(Holarchy *h, void *file) {
         free(lh), simplex_load(&L->m, f), runs_loaded(f, &L->runs);
         L->unit_cap = L->n_units + 1, L->unit_node = resized(L->unit_node, L->unit_cap, sizeof *L->unit_node), get(f, L->unit_node, L->n_units * sizeof *L->unit_node);
         L->places_cap = L->n_places + 1, L->places = resized(L->places, L->places_cap, sizeof *L->places), get(f, L->places, L->n_places * sizeof *L->places);
+        free(L->unit_gone), L->unit_gone = get_run(f, &L->n_unit_gone, sizeof *L->unit_gone), L->unit_gone_cap = L->n_unit_gone + 1;
     }
     h->lending = lendings_loaded(f, &h->n_lending, &h->lending_cap);
     h->n_places = n_places, h->places_cap = n_places + 1, h->places = nought(h->places_cap, sizeof *h->places);
