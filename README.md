@@ -168,7 +168,12 @@ This section is the one place the state is kept; it is rewritten in place.
   byte, with the medium letting go after the save and without. A gigabyte of prose is heard in 11.5 minutes at 16,384 places
   kept to 7 million vertices, the host's memory at most 7 GB and the card's 12; on the four copies of web256m that make it, the
   places that heard the same text in the same moment broke her prediction (6,278 millibits a letter where unique prose gives
-  1,823), a fault of the many-places moment still to find.
+  1,823). The reference medium does the same with two places: every count then arrives in pairs, no edge holds one count,
+  and the discount a depth keeps for what was never seen, its edges holding one count over those holding one and two, falls to
+  nought (two places hearing one megabyte alike: 7,092 millibits a letter; apart, 2,084). A level's runs were let go one
+  child at a time, and level 1's root has a child for each unit it begins with: one pass a parent takes a 64 MB bounded hearing
+  from 62 seconds to 45, every bit the same; and the top level, whose units no level hears, keeps no runs (level 1's held a
+  node for nearly every unit it heard): 39 seconds, every bit the same.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
