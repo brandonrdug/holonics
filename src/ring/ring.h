@@ -92,7 +92,7 @@ typedef struct {
 
 extern const CardLane ring_lanes[];
 
-typedef struct {
+typedef struct Rings {
     size_t kinds, first;         /* the kinds a symbol can be; as a knower, the medium's symbols first to first + kinds - 1 are they */
     Simplex *mouth;              /* whose carried remainder takes what she hears under the figures and picks what she writes */
     Card *card;                  /* where the counts lie and a turn is scored; the processor standing in where none was given */
@@ -147,21 +147,24 @@ typedef struct {
                                   * beside the card) */
     size_t *ended, ended_n, ended_cap;
     size_t *o_seen, *o_began, o_cap, others, cut; /* and how many such symbols were heard, and how many cut a turn short */
-    /* Rings that name, set by the caller before they are laid: a figure a name, each turn joining the figure of the symbol it
-     * began after (by_name), and a figure's cell counted at a zone about the turn's own centre (zoned), not at its place, so a
-     * figure moved is the same figure. Along each ring the zone is the place less the centre in steps of two to the binary places
-     * of an eighth of the period (4 of 28), the centre the mean place of the turn weighed by its kinds (a pixel's grey). A whole
-     * turn heard is counted, and a turn heeded or said is named, at zones about its own centre; inside a turn, about the middle
-     * of the rings. As a knower they say only what follows a whole turn (names_only: a turn she says they read as heeded), and
-     * the rings that draw beside them then say nothing there (named_beside). One figure a name draws blocks, its name's turns
-     * averaged at coarse zones; so the rings that draw keep their figures of whole turns at each place. */
-    bool zoned, by_name, names_only, named_beside;
+    /* The rings that name (rings_name): a tier of their own over the same rings, a figure a name, each turn joining the figure of
+     * the symbol it began after (by_name), and a figure's cell counted at a zone about the turn's own centre (zoned), not at its
+     * place, so a figure moved is the same figure. Along each ring the zone is the place less the centre in steps of two to the
+     * binary places of an eighth of the period (4 of 28), the centre the mean place of the turn weighed by its kinds (a pixel's
+     * grey). A whole turn heard is counted, and a turn heeded or said is named, at zones about its own centre; inside a turn,
+     * about the middle of the rings. The tier keeps no ring of its own: it takes each ring the rings that own it keep (follows).
+     * As a knower the rings say what follows a whole turn from the tier, and inside a turn from their own figures of whole turns
+     * at each place: one figure a name draws blocks, its name's turns averaged at coarse zones (December 15, Neon's Phase B2:
+     * these were two rings, each finding its own). */
+    bool zoned, by_name, follows;
+    struct Rings *names;         /* the tier that names, where they name */
     size_t zones;                /* the cells' places: the zones, or the turn's places where not zoned */
     Met *heeded;                 /* a turn being heeded, kept to be named at zones about its centre, and the weights it was dealt */
     size_t heeded_cap, *heed_w, heed_w_cap;
 } Rings;
 
 void rings_init(Rings *r, size_t kinds, Simplex *mouth, Card *card); /* card NULL: the processor stands in */
+void rings_name(Rings *r); /* the rings name too, a tier over the same rings (above): before they are laid as a knower */
 void rings_free(Rings *r);
 void rings_surface(Rings *r, Card *card); /* the counts moved to another card (NULL: the processor standing in), as they stand */
 

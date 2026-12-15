@@ -260,6 +260,8 @@ static void lay(Rings *r) { /* the figures start again over the rings as they no
 
 /* The period tried that saves most is kept, where one pays for its name. Among whole turns that figures already hold, it lengthens
  * the turn only where its phase saves more a symbol than the figures do; else it is kept above the turn. */
+static void adopt(Rings *r, size_t period, size_t phase, bool up);
+
 static void keep(Rings *r) {
     rings_settle(r);
     size_t places = r->places, best = NONE, most = 0, saved = 0;
@@ -284,7 +286,15 @@ static void keep(Rings *r) {
     size_t period = r->tried[best].period, phase = r->tried[best].at, counted = r->tried[best].n;
     size_t figures = r->ground_code > r->code ? r->ground_code - r->code : 0;
     tried_free(r), r->ticks = 0;
-    if (r->n_above || (r->scored && hold_product(saved, r->scored, "what a ring saves") <= hold_product(figures, counted, "what the figures save"))) {
+    bool up = r->n_above || (r->scored && hold_product(saved, r->scored, "what a ring saves") <= hold_product(figures, counted, "what the figures save"));
+    adopt(r, period, phase, up);
+    if (r->names) adopt(r->names, period, phase, up); /* the tier that names takes the same ring */
+}
+
+/* A ring kept: above the turn (up), or of the turn, the figures starting again over the longer one. */
+static void adopt(Rings *r, size_t period, size_t phase, bool up) {
+    rings_settle(r);
+    if (up) {
         r->above = room_for(r->above, &r->above_cap, r->n_above + 1, sizeof *r->above);
         r->above[r->n_above++] = (Ring){period, phase, NULL, r->heard};
         for (size_t c = 0; c < r->n_figure; c++) free(r->figure[c].held_at), r->figure[c].held_at = nought(upper_places(r), sizeof(size_t));
@@ -440,7 +450,10 @@ static void settle_once(Rings *r) {
     free(w);
 }
 
-void rings_settle(Rings *r) { while (r->n_wait) settle_once(r); }
+void rings_settle(Rings *r) {
+    while (r->n_wait) settle_once(r);
+    if (r->names) rings_settle(r->names);
+}
 
 static size_t name_of(const Figure *f) { /* the symbol its turns began after most often (NONE: none) */
     size_t most = 0, name = NONE;
@@ -509,8 +522,8 @@ static bool rings_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     size_t K = r->kinds, P = r->first, total = 0, down = 0; /* the kinds are the symbols P to P + K - 1 */
     r->q_said = false;
     if (!r->n_ring || !r->n_figure) return false; /* nothing before a ring is kept and a figure founded */
-    if (r->names_only && r->closed == NONE) return false; /* it names whole turns and draws none */
-    if (r->named_beside && r->closed != NONE) return false; /* rings that name stand beside it: they say what follows a turn */
+    if (r->follows && r->closed == NONE) return false; /* the tier names whole turns and draws none */
+    if (r->names && r->closed != NONE) return rings_says(r->names, tilt, n_sym, state); /* the tier says what follows a turn */
     if (r->closed == NONE && r->other != NONE && !rings_place(r) && !(r->other < r->o_cap && r->o_began[r->other]))
         return false; /* after a symbol no turn ever began after: no pixel, and no share to lend */
     size_t *drive = nought(K, sizeof *drive);
@@ -545,7 +558,7 @@ static bool rings_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
         }
         for (size_t x = 0; x < n_sym; x++)
             if (x - P >= K) tilt[x] = whole ? (tilt[x] << HOLD_FRACTION) / whole : 0, followed += tilt[x];
-        for (size_t x = P; x - P < K && x < n_sym && followed; x++) tilt[x] = followed < one && !r->names_only ? tilt[x] * (one - followed) / one : 0;
+        for (size_t x = P; x - P < K && x < n_sym && followed; x++) tilt[x] = followed < one && !r->follows ? tilt[x] * (one - followed) / one : 0;
         if (followed) *state = 1;
         free(given);
     } else if (r->other != NONE && !rings_place(r)) { /* a symbol that is no pixel: a turn begins as often as one did after it */
@@ -556,7 +569,12 @@ static bool rings_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     return true;
 }
 
+static void tier_sync(Rings *r) { /* the tier that names where the rings stand: their first kind, their cores, unsaid or not */
+    if (r->names) r->names->first = r->first, r->names->crew = r->crew, r->names->unsaid = r->unsaid;
+}
+
 void rings_other(Rings *r, size_t sym, bool learns) {
+    if (r->names) tier_sync(r), rings_other(r->names, sym, learns);
     r->q_said = false;
     if (learns) {
         others_room(r, sym), r->o_seen[sym]++, r->others++;
@@ -571,7 +589,8 @@ void rings_other(Rings *r, size_t sym, bool learns) {
 }
 
 void rings_follow(Rings *r, size_t sym) {
-    if (r->names_only) { /* rings that name read a turn she says as one heeded, and name it so */
+    if (r->names) tier_sync(r), rings_follow(r->names, sym);
+    if (r->follows) { /* the tier that names reads a turn she says as one heeded, and names it so */
         rings_heed(r, sym);
         return;
     }
@@ -601,9 +620,12 @@ void rings_follow(Rings *r, size_t sym) {
     free(given);
 }
 
-void rings_rest(Rings *r) { r->q_said = false, r->whole = false, r->n_turn = 0, r->saying = NONE, r->other = r->closed = r->began = NONE, deal(r); }
+void rings_rest(Rings *r) {
+    if (r->names) rings_rest(r->names);
+    r->q_said = false, r->whole = false, r->n_turn = 0, r->saying = NONE, r->other = r->closed = r->began = NONE, deal(r); }
 
 void rings_heed(Rings *r, size_t sym) {
+    if (r->names && !r->follows) tier_sync(r), rings_heed(r->names, sym);
     if (sym >= r->kinds) {
         rings_other(r, sym, false);
         return;
@@ -680,6 +702,7 @@ static bool rings_holds(void *self) { /* a figure held for the turn she is sayin
 }
 
 Knower rings_knower(Rings *r) {
+    if (r->names) (void)rings_knower(r->names);
     if (!r->knows) {
         r->knows = true, r->saying = NONE;
         lay(r); /* nothing heard yet: the mirror laid with the counts */
@@ -690,6 +713,7 @@ Knower rings_knower(Rings *r) {
 void rings_hear(Rings *r, size_t sym) {
     size_t K = r->kinds, places = r->places, p = rings_place(r), k = context(r);
     if (sym >= K) refuse("a symbol past the kinds the rings were given");
+    if (r->names) tier_sync(r), rings_hear(r->names, sym); /* the tier hears first: a ring kept now is taken there after it */
     if (r->knows) {
         if (r->n_ring && !p) r->began = r->other; /* a turn begins: after the symbol just heard, where that was no kind of hers */
         if (r->closed != NONE && r->heard_close) r->figure[r->closed].then++; /* a pixel followed the turn she heard at once */
@@ -704,11 +728,11 @@ void rings_hear(Rings *r, size_t sym) {
         r->turn[r->n_turn++] = (Met){p, k, sym};
     }
     r->heard++;
-    bool tick = !r->n_ring;
+    bool tick = !r->n_ring && !r->follows;
     size_t square = hold_places(r->ticks), fill = (r->heard << 1) / (places * BAND); /* the coarse band's two kinds fill a cell */
     square *= square;
     while ((r->root + 1) * (r->root + 1) <= fill) r->root++;
-    for (size_t limit = square < r->root ? square : r->root; r->n_tried < limit; r->n_tried++) { /* the periods tried grow */
+    for (size_t limit = r->follows ? 0 : square < r->root ? square : r->root; r->n_tried < limit; r->n_tried++) { /* the periods tried grow */
         r->tried = room_for(r->tried, &r->tried_cap, r->n_tried + 1, sizeof *r->tried);
         size_t period = r->n_tried + 1;
         r->tried[r->n_tried] = (Tried){period, 0, 0, nought(hold_product(hold_product(period, places, "a table"), BAND, "a table"), sizeof(size_t))};
@@ -717,7 +741,7 @@ void rings_hear(Rings *r, size_t sym) {
         r->tried[i].count[(r->tried[i].at * places + p) * BAND + ((sym ^ (sym >> 1)) >> (r->bands - 1) & 1)]++, r->tried[i].n++;
     if (turn(r, sym) == r->n_ring && r->n_ring) { /* a whole turn closed */
         if (r->whole) wait_turn(r);
-        tick = turn_above(r) == r->n_above;
+        tick = turn_above(r) == r->n_above && !r->follows;
         r->whole = true;
         deal(r);
     }
@@ -725,7 +749,7 @@ void rings_hear(Rings *r, size_t sym) {
         r->ticks++;
         for (size_t i = 0; i < r->n_tried; i++) r->tried[i].at = (r->tried[i].at + 1) % r->tried[i].period;
     }
-    if (!(r->heard & (r->heard - 1))) keep(r);
+    if (!(r->heard & (r->heard - 1)) && !r->follows) keep(r);
 }
 
 size_t rings_write(Rings *r, size_t *out) {
@@ -763,7 +787,15 @@ void rings_init(Rings *r, size_t kinds, Simplex *mouth, Card *card) {
     lay(r);
 }
 
+void rings_name(Rings *r) {
+    Rings *t = r->names = nought(1, sizeof *t);
+    rings_init(t, r->kinds, r->mouth, r->stands_in ? NULL : r->card), t->zoned = t->by_name = t->follows = true, tier_sync(r);
+    for (size_t i = 0; i < r->n_ring; i++) adopt(t, r->ring[i].period, r->ring[i].at, false);
+    for (size_t i = 0; i < r->n_above; i++) adopt(t, r->above[i].period, r->above[i].at, true);
+}
+
 void rings_surface(Rings *r, Card *card) {
+    if (r->names) rings_surface(r->names, card);
     RingOps *o = &r->on;
     size_t gp = by_place_room(r), gc = by_context_room(r), fp = r->laid * fig_place_room(r), fc = r->laid * fig_context_room(r);
     unsigned char *b = malloc(gp + gc + fp + fc + 1);
@@ -782,6 +814,7 @@ void rings_surface(Rings *r, Card *card) {
 }
 
 void rings_free(Rings *r) {
+    if (r->names) rings_free(r->names), free(r->names), r->names = NULL;
     const RingOps *o = &r->on;
     figures_free(r), tried_free(r), unlay(r);
     card_unspan(r->card, o->turn), card_unspan(r->card, o->weight), card_unspan(r->card, o->chosen);
