@@ -25,7 +25,8 @@ prints its expected end in Pacific time, and stops it at twice its seconds (exit
 A run's surface is measured, not declared (the revised plan, December 13 evening): beside it `runs.py sample NAME` reads each
 second the run's share of the card (`nvidia-smi pmon`, its processes' streaming multiprocessors) and its threads' load (all its
 threads in cores, and its busiest thread), and writes their means into the run's entry; `status` shows them. Past 300 seconds a
-run whose share of the card is under half is stopped.
+run whose share of the card is under half is stopped, and says so: a RUN_STOPPED line with the reason in its output and its log,
+and an exit file (143).
 
 `watch` exits once every run it watches has ended. Under the Monitor tool, its 30-minute expiry also wakes the agent,
 so a waiting agent always gets the time and every run's state at least every half hour (Brandon, November 7 18:23).
@@ -43,7 +44,7 @@ def _main_checkout():
 
 
 REG = _main_checkout() / ".local" / "dispatch"
-FAILURE = re.compile(r"error|panic|Killed|refused|Traceback|LOCK_BUSY", re.I)
+FAILURE = re.compile(r"error|panic|Killed|refused|Traceback|LOCK_BUSY|RUN_STOPPED", re.I)
 # [November 11 22:58] A count that reads zero reports no failure: every FIELD_LAP line prints next_refused=0, and the watch
 # flagged each lap line of the P8 laps as a failure. A count above zero still reads as one.
 ZERO_COUNT = re.compile(r"\b\w+=0+(?:\.0+)?(?![\w.])")
@@ -135,7 +136,7 @@ def line(e, st):
     end = time.time()
     if ext != "-":
         try:
-            end = datetime.strptime(ext.split()[-1], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
+            end = datetime.strptime(ext.split()[1], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
         except ValueError:
             pass
     el = int(end - e["started_epoch"])
@@ -204,6 +205,19 @@ def ticks(pids):
     return t
 
 
+def stopped(e, why):
+    """A run stopped by the sampler says so where it is read (December 14: the whole rung was stopped with an empty output): a
+    RUN_STOPPED line in its output and its log, and an exit file, so `status` and `watch` show the stop and its reason."""
+    text = f"RUN_STOPPED {why} {utc()}\n"
+    for path in dict.fromkeys([e["out"], e.get("log") or e["out"]]):
+        try:
+            with open(path, "a") as f:
+                f.write(text)
+        except OSError:
+            pass
+    (REG / f"{e['name']}.exit").write_text(f"143 {utc()} stopped: {why}\n")
+
+
 def cmd_sample(a):
     e = entry(a.name)
     cg = subprocess.run(["systemctl", "--user", "show", e["unit"], "-p", "ControlGroup", "--value"], capture_output=True, text=True).stdout.strip()
@@ -223,6 +237,7 @@ def cmd_sample(a):
         if now - e["started_epoch"] > CORES_ALONE and e["measured"]["card"] * 2 < 100:
             e["measured"]["stopped"] = f"the card's share {e['measured']['card']}% under half past {CORES_ALONE} s"
             save(e)
+            stopped(e, e["measured"]["stopped"])
             subprocess.run(["systemctl", "--user", "stop", e["unit"]])
             break
         save(e)

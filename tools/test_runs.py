@@ -22,6 +22,7 @@ CASES = {
     "Killed": True,
     "Traceback (most recent call last):": True,
     "LOCK_BUSY .local/gpu.lock": True,
+    "RUN_STOPPED the card's share 38% under half past 300 s 2026-12-15T01:00:00Z": True,
 }
 
 
@@ -31,7 +32,19 @@ def main():
     # Arms get cores no running arm holds; none when too few are free.
     assert runs.free_cpus(4, {0, 1, 5}, range(12)) == [2, 3, 4, 6]
     assert runs.free_cpus(4, set(range(10)), range(12)) is None
-    print(f"runs failure lines: {len(CASES)} lines, the controls hold; cores are dealt apart")
+    # A run the sampler stops says so in its output and its log, and its exit file keeps the time where `status` reads it.
+    import tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as d:
+        runs.REG = Path(d)
+        e = {"name": "control", "out": f"{d}/control.out", "log": f"{d}/control.log", "started_epoch": 0, "backend": "local"}
+        runs.stopped(e, "the card's share 38% under half past 300 s")
+        for path in (e["out"], e["log"]):
+            text = Path(path).read_text()
+            assert text.startswith("RUN_STOPPED the card's share 38%") and runs.failure(text), text
+        ext = (Path(d) / "control.exit").read_text().strip()
+        assert ext.startswith("143 ") and "stopped:" in ext and runs.line(e, ("exited", ext, None, [])).startswith("control [local] exited")
+    print(f"runs failure lines: {len(CASES)} lines, the controls hold; cores are dealt apart; a stopped run says so")
 
 
 if __name__ == "__main__":
