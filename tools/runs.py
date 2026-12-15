@@ -20,7 +20,9 @@ Each run has a registry entry `.local/dispatch/<name>.json`, its output `<cwd>/<
 A local run is sized before it starts (Brandon, December 13: no exploratory run over five minutes on the cores alone). `start`
 refuses `--surface cores` over 300 seconds, gives the arm every core no running arm holds, or its share of them where `--arms K`
 arms start together (`taskset`: the crew pins its threads within them, so two arms never share cores), caps its memory at M,
-prints its expected end in Pacific time, and stops it at twice its seconds (exit 124).
+prints its expected end in Pacific time, and stops it at twice its seconds (exit 124). Past its memory cap the sampler stops it
+(SIGTERM, a RUN_STOPPED line) while the kernel holds it back (MemoryHigh); the kernel kills it only well past the cap, for KDE's
+oom_notifier tells Brandon of every kernel kill in a cgroup as the system short of memory (December 15).
 
 A run's surface is measured, not declared (the revised plan, December 13 evening): beside it `runs.py sample NAME` reads each
 second the run's share of the card (`nvidia-smi pmon`, its processes' streaming multiprocessors) and its threads' load (all its
@@ -56,6 +58,13 @@ def failure(text):
     return FAILURE.search(ZERO_COUNT.sub("", text)) is not None
 DEFAULT_PROGRESS = r"^FIELD_\w+ lap="
 CORES_ALONE = 300  # seconds a run on the cores alone may take (Brandon, December 13)
+UNITS = {"K": 1 << 10, "M": 1 << 20, "G": 1 << 30, "T": 1 << 40}
+
+
+def bytes_of(size):
+    """A size as systemd reads it (12G, 800M, or bytes)."""
+    size = size.strip().upper()
+    return int(float(size[:-1]) * UNITS[size[-1]]) if size and size[-1] in UNITS else int(size)
 GATE = 1800        # seconds a gate run of the bounded medium may take before the card's share is asked (Brandon, December 15)
 PACIFIC = ZoneInfo("America/Los_Angeles")
 
@@ -172,8 +181,11 @@ def cmd_start(a):
     cpu_list = ",".join(map(str, cpus))
     wrapper = (f'taskset -c {cpu_list} timeout --kill-after=30 {2 * a.seconds} bash {script}; c=$?; '
                f'echo "$c $(date -u +%FT%TZ)" > {xf}; echo "RUN_EXIT $c $(date -u +%FT%TZ)"')
+    cap = bytes_of(a.memory) # the sampler stops a run that passes it; the kernel holds it back there (MemoryHigh) and kills it
+    backstop = cap + max(cap >> 1, 1 << 31) # only well past it, for every kernel kill in a cgroup KDE's oom_notifier announces to Brandon
+                                            # as the system short of memory (December 15: the runs' own caps raised them all night)
     subprocess.run(["systemd-run", "--user", "--quiet", f"--unit={unit}", "--collect", f"--working-directory={cwd}",
-                    "-p", f"MemoryMax={a.memory}", "-p", "MemorySwapMax=0",
+                    "-p", f"MemoryHigh={cap}", "-p", f"MemoryMax={backstop}", "-p", "MemorySwapMax=0",
                     "-p", f"StandardOutput=append:{out}", "-p", f"StandardError=append:{out}", "bash", "-c", wrapper], check=True)
     now = time.time()
     save({"name": a.name, "backend": "local", "unit": unit, "script": str(script), "cwd": str(cwd), "out": str(out),
@@ -239,9 +251,17 @@ def cmd_sample(a):
         e = entry(a.name)
         e["measured"] = {"card": round(sums[0] / n), "cores": round(sums[1] / n, 1), "busiest": round(100 * sums[2] / n), "seconds": n}
         allowed = GATE if e.get("gate") else CORES_ALONE
-        if (now - e["started_epoch"] > allowed and e["measured"]["card"] * 2 < 100) or (e.get("gate") and now - e["started_epoch"] > GATE):
+        try:
+            held = int(Path(f"/sys/fs/cgroup{cg}/memory.current").read_text())
+        except (OSError, ValueError):
+            held = 0
+        e["measured"]["memory_most"] = max(entry(a.name).get("measured", {}).get("memory_most", 0), held >> 20)
+        if e.get("memory") and held > bytes_of(e["memory"]):
+            e["measured"]["stopped"] = f"its memory {held >> 20} MB past its cap {e['memory']}"
+        elif (now - e["started_epoch"] > allowed and e["measured"]["card"] * 2 < 100) or (e.get("gate") and now - e["started_epoch"] > GATE):
             e["measured"]["stopped"] = (f"the card's share {e['measured']['card']}% under half past {allowed} s" if e["measured"]["card"] * 2 < 100
                                         else f"a gate run past its {GATE} s")
+        if e["measured"].get("stopped"):
             save(e)
             stopped(e, e["measured"]["stopped"])
             subprocess.run(["systemctl", "--user", "stop", e["unit"]])
@@ -311,7 +331,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("start"); s.add_argument("name"); s.add_argument("script"); s.add_argument("--log"); s.add_argument("--progress", default=DEFAULT_PROGRESS)
     s.add_argument("--seconds", type=int, required=True); s.add_argument("--surface", choices=("card", "cores", "both"), required=True)
-    s.add_argument("--cores", type=int); s.add_argument("--arms", type=int, default=1); s.add_argument("--memory", default="10G")
+    s.add_argument("--cores", type=int); s.add_argument("--arms", type=int, default=1); s.add_argument("--memory", default="18G")
     s.add_argument("--gate", action="store_true")  # the bounded medium's gate run: GATE seconds before the card's share is asked
     s = sub.add_parser("adopt"); s.add_argument("name"); s.add_argument("unit"); s.add_argument("--out", required=True); s.add_argument("--log"); s.add_argument("--progress", default=DEFAULT_PROGRESS)
     s = sub.add_parser("status"); s.add_argument("names", nargs="*")
