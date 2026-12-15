@@ -1774,7 +1774,10 @@ static size_t try_name(const Steps *s, const Try *t) {
  * changed), so every try is weighed on every core at once; what is kept is then decided in order, as a kept reading with a turn
  * asks what the others kept before it foretell. */
 enum { WEIGHED = 1 + 1 + 1 + 1 };
-typedef struct { Steps *s; size_t *weighed, n, cap; } Weighing;
+typedef struct { Steps *s; size_t *weighed, n, cap, *before; } Weighing; /* before: the work of the tries before each, guessed by the
+                                                                         * square of its labels (it sets each label against each) */
+
+static size_t weighed_before(void *ctx, size_t part) { return ((const Weighing *)ctx)->before[part]; }
 
 static bool collision(const Steps *s, const Try *t, size_t *a, size_t *b);
 static bool mend(Steps *s, const Reveals *pair, Try *t, size_t a, size_t b);
@@ -1845,7 +1848,7 @@ static void heard_rest(Steps *s, size_t sym) {
         if (!s->tries[s->kept[k]].dead) s->kept[left++] = s->kept[k];
     s->n_kept = left;
     if (s->heard & (s->heard - 1)) return;
-    Weighing w = {s, NULL, 0, 0}; /* what she has heard has doubled: the tries are weighed */
+    Weighing w = {s, NULL, 0, 0, NULL}; /* what she has heard has doubled: the tries are weighed */
     for (size_t at = 0; at < K * K; at++)
         for (size_t q = 0; q < s->pair[at].n_tries; q++) {
             const Try *t = &s->tries[s->pair[at].tries[q]];
@@ -1854,7 +1857,15 @@ static void heard_rest(Steps *s, size_t sym) {
             w.weighed = room_for(w.weighed, &w.cap, (w.n + 1) * WEIGHED, sizeof *w.weighed);
             w.weighed[w.n * WEIGHED] = at, w.weighed[w.n * WEIGHED + 1] = s->pair[at].tries[q], w.n++;
         }
-    crew_run(s->crew, w.n, weigh_tries, &w); /* each try's worth and whether two of its labels meet, read on every core at once */
+    w.before = nought(w.n + 1, sizeof *w.before);
+    for (size_t k = 0; k < w.n; k++) {
+        size_t labels = s->tries[w.weighed[k * WEIGHED + 1]].n_labels;
+        w.before[k + 1] = hold_sum(w.before[k], hold_sum(hold_product(labels, labels, "a try's work"), 1, "a try's work"), "the tries' work");
+    }
+    crew_weighed(s->crew, w.n, weighed_before, weigh_tries, &w); /* each try's worth and whether two of its labels meet, read on
+                                                                  * every core at once, each a run of equal work (by equal counts
+                                                                  * the cores' work was half the weighing's wall, 14.2 MB) */
+    free(w.before);
     for (size_t k = 0; k < w.n; k++) {
         size_t *e = w.weighed + k * WEIGHED, at = e[0], which = e[1];
         Try *t = &s->tries[which];
