@@ -419,6 +419,7 @@ typedef struct {
     size_t *last;                    /* by kind: the clock when it was last heard, while a stretch since it is running */
     bool *open;                      /* by kind: a stretch is running (not before the first of the kind, nor past the bound) */
     size_t *turns;                   /* by kind: how many stretches of it have ended here, of any length */
+    size_t oldest;                   /* no later than the clock of the earliest kind open here: no gap passes the bound before it */
     Clean *clean;                    /* by pair, in order */
     size_t n_clean, clean_cap;
     size_t *line, n_line, line_cap;  /* what was heard or written since the prompt began, for the kept tries */
@@ -442,6 +443,7 @@ typedef struct {
     size_t *kept, n_kept, kept_cap;    /* the tries kept, in the order kept */
     bool tellers;                      /* many places telling at once: what the tries keep of their worths is read, not grown */
     size_t ends;                       /* how many pairs have ended */
+    Crew *crew;                        /* set by the caller: the cores a stretch's tries learn on, each its own (none: hers alone) */
 } Steps;
 
 void steps_init(Steps *s, size_t kinds);

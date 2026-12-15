@@ -477,7 +477,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     holarchy_init(&h, levels), holarchy_surfaces(&h, crew, card);
     Counters cs;
     Steps st;
-    counters_init(&cs, 256), steps_init(&st, 256);
+    counters_init(&cs, 256), steps_init(&st, 256), st.crew = crew; /* a stretch's tries learn on every core */
     Knower opens = counters_knower(&cs), adds = steps_knower(&st);
     opens.enter = NULL; /* the counters have one place, hers (above) */
     opens.hers = adds.hers = hers;

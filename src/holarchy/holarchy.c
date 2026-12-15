@@ -455,28 +455,42 @@ static void knowers_tell_places(Holarchy *h, size_t n, const size_t *place) {
 
 typedef struct { Holarchy *h; size_t n; const size_t *place, *sym; } Hearers;
 
+static bool apart(const Knower *k) { return k->enter && k->hear_at && k->hear_rest; } /* a place each, its own part heard apart */
+
 static void hear_part(void *ctx, size_t core, size_t from, size_t to) { /* a run of places, each its own part of hearing */
     const Hearers *e = ctx;
     (void)core;
     for (size_t j = 0; j < e->h->n_knowers; j++)
-        if (e->h->knower[j].enter) e->h->knower[j].hear_at(e->h->knower[j].self, e->n, e->place, e->sym, from, to);
+        if (apart(&e->h->knower[j])) e->h->knower[j].hear_at(e->h->knower[j].self, e->n, e->place, e->sym, from, to);
 }
 
-/* And each hears its place's symbol in the places' order, their own parts heard apart on every core first where each can (hear_at). */
+typedef struct { const Hearers *e; const Knower *k; } Rester;
+
+static void rest_in_order(void *ctx) { /* a knower hears each place's symbol in the places' order: the rest of it, or all of it */
+    const Rester *r = ctx;
+    const Knower *k = r->k;
+    for (size_t i = 0; i < r->e->n; i++) k->enter(k->self, r->e->place[i]), (apart(k) ? k->hear_rest : k->hear)(k->self, r->e->sym[i]);
+    k->enter(k->self, r->e->h->here);
+}
+
+/* And each hears its place's symbol in the places' order, its own part heard apart on every core first where it can (hear_at). A
+ * knower's state is its own, so each hears in order on a thread of its own, the last told on this one, where it may run the crew's
+ * phases: the steps' rests and the registers' each took the hearing's wall alone (December 15). */
 static void knowers_hear_places(void *ctx) { /* beside the medium's moment (level_moment) */
     Hearers *e = ctx;
     Holarchy *h = e->h;
-    bool at_once = true, any = false;
+    bool any = false;
+    for (size_t j = 0; j < h->n_knowers; j++) any |= apart(&h->knower[j]);
+    for (size_t i = 0; i < e->n && any; i++) knowers_enter(h, e->place[i]); /* each place's state made, on this core */
+    if (any) crew_run(h->hold.crew, e->n, hear_part, e);
+    Rester rest[h->n_knowers + 1];
+    Aside *beside[h->n_knowers + 1];
+    size_t n = 0;
     for (size_t j = 0; j < h->n_knowers; j++)
-        if (h->knower[j].enter) any = true, at_once &= h->knower[j].hear_at && h->knower[j].hear_rest;
-    for (size_t i = 0; i < e->n && any && at_once; i++) knowers_enter(h, e->place[i]); /* each place's state made, on this core */
-    if (any && at_once) crew_run(h->hold.crew, e->n, hear_part, e);
-    for (size_t i = 0; i < e->n && any; i++) {
-        knowers_enter(h, e->place[i]);
-        for (size_t j = 0; j < h->n_knowers; j++)
-            if (h->knower[j].enter) (at_once ? h->knower[j].hear_rest : h->knower[j].hear)(h->knower[j].self, e->sym[i]);
-    }
-    knowers_enter(h, h->here);
+        if (h->knower[j].enter) rest[n++] = (Rester){e, &h->knower[j]};
+    for (size_t j = 0; j + 1 < n; j++) beside[j] = aside_begin(h->hold.crew, rest_in_order, &rest[j]);
+    if (n) rest_in_order(&rest[n - 1]);
+    for (size_t j = 0; j + 1 < n; j++) aside_end(beside[j]);
 }
 
 /* ---- places ------------------------------------------------------------------------------------------------------------- */
@@ -946,7 +960,10 @@ static void context_now(Row *ctx, const Simplex *m, size_t k) { /* the place's c
     for (size_t i = 0; i < n; i++) row_put(ctx, a[i]);
 }
 
-static bool rests(const Registers *r, size_t sym) { return r->rests && r->rests(r->rests_of, sym); }
+static bool rests(const Registers *r, size_t sym) {
+    if (sym < r->resting.n) return r->resting.at[sym];
+    return r->rests && r->rests(r->rests_of, sym);
+}
 
 /* Place g hears sym with `flow` of her wave (ctx the context before it), its own part: a passage rested before lets go; a span
  * that ends is read against every register before it (into shut, with the context it began at into shut_ctx); a choice that
@@ -1040,7 +1057,7 @@ static void readied(Registers *r) { /* the moment just heard given the flows it 
 }
 
 static void settled(Registers *r) { /* every moment heard read, before she is at one place */
-    settle(r, &r->ready, r->ready_at);
+    settle(r, &r->ready, r->ready_at), r->resting.n = 0; /* the moment told read with the rests it was told with */
     if (r->waiting.n) readied(r), settle(r, &r->ready, r->ready_at);
 }
 
@@ -1111,6 +1128,9 @@ static void registers_telling(void *self, bool many) { /* before many places tel
     if (!many) return;
     settle(r, &r->ready, r->ready_at); /* where no moment came between to read it beside */
     if (r->waiting.n) readied(r);
+    size_t n_sym = r->h->lv[0].m.port_of_len;
+    r->resting.n = 0;
+    for (size_t x = 0; x < n_sym; x++) row_put(&r->resting, r->rests && r->rests(r->rests_of, x));
     r->moment++, (void)reach_at(r, r->h->lv[0].m.n_waves > r->h->lv[0].m.laid.places ? r->h->lv[0].m.n_waves : r->h->lv[0].m.laid.places);
 }
 
@@ -1132,7 +1152,7 @@ void holarchy_registers_free(Registers *r) {
         for (size_t i = 0; i < sizeof rows / sizeof *rows; i++) free(rows[i]->at);
     }
     for (size_t i = 0; i < r->n_weighs; i++) free(r->weighs[i].at);
-    free(r->live), free(r->reach), free(r->waiting.at), free(r->ready.at), free(r->weighs);
+    free(r->live), free(r->reach), free(r->waiting.at), free(r->ready.at), free(r->weighs), free(r->resting.at);
 }
 
 Knower holarchy_registers(Registers *r) {
