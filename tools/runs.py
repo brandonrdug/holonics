@@ -26,8 +26,8 @@ A run's surface is measured, not declared (the revised plan, December 13 evening
 second the run's share of the card (`nvidia-smi pmon`, its processes' streaming multiprocessors) and its threads' load (all its
 threads in cores, and its busiest thread), and writes their means into the run's entry; `status` shows them. Past 300 seconds a
 run whose share of the card is under half is stopped, and says so: a RUN_STOPPED line with the reason in its output and its log,
-and an exit file (143). A `--gate` run (the bounded medium's gate, which streams a gigabyte) is asked only past 1,800 seconds
-(Brandon, December 15).
+and an exit file (143). A `--gate` run (the bounded medium's gate, which streams a gigabyte) is asked only past 1,800 seconds, and
+is stopped there whatever its share (Brandon, December 15).
 
 `watch` exits once every run it watches has ended. Under the Monitor tool, its 30-minute expiry also wakes the agent,
 so a waiting agent always gets the time and every run's state at least every half hour (Brandon, November 7 18:23).
@@ -239,8 +239,9 @@ def cmd_sample(a):
         e = entry(a.name)
         e["measured"] = {"card": round(sums[0] / n), "cores": round(sums[1] / n, 1), "busiest": round(100 * sums[2] / n), "seconds": n}
         allowed = GATE if e.get("gate") else CORES_ALONE
-        if now - e["started_epoch"] > allowed and e["measured"]["card"] * 2 < 100:
-            e["measured"]["stopped"] = f"the card's share {e['measured']['card']}% under half past {allowed} s"
+        if (now - e["started_epoch"] > allowed and e["measured"]["card"] * 2 < 100) or (e.get("gate") and now - e["started_epoch"] > GATE):
+            e["measured"]["stopped"] = (f"the card's share {e['measured']['card']}% under half past {allowed} s" if e["measured"]["card"] * 2 < 100
+                                        else f"a gate run past its {GATE} s")
             save(e)
             stopped(e, e["measured"]["stopped"])
             subprocess.run(["systemctl", "--user", "stop", e["unit"]])
