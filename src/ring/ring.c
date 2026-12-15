@@ -1213,6 +1213,8 @@ static bool learned(const Steps *s, size_t which, const Vector *history, const s
     }
     span inverse = ring_inverse(v.term[0].val);
     for (size_t i = 0; i < v.n; i++) v.term[i].val = ring_times(v.term[i].val, inverse);
+    v.term = resized(v.term, v.n, sizeof *v.term), v.cap = v.n; /* kept in its own room: a take left room for both (the tries'
+                                                                 * equations held 0.7 GB on the whole rung's world) */
     size_t at = 0;
     while (at < t->n_rows && t->row[at].term[0].col < v.term[0].col) at++;
     t->row = room_for(t->row, &t->rows_cap, t->n_rows + 1, sizeof *t->row);
