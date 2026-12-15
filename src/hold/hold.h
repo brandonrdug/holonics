@@ -55,6 +55,8 @@ typedef struct {
     size_t *lens, n_regions, lens_cap;      /* how many units each region holds */
     size_t n_sym;                /* every symbol heard is below it */
     size_t span;                 /* the stretch a class is held across: nought while no split pays */
+    size_t window;               /* set by the caller: the most of each place's last units kept (nought: all), a bounded medium's,
+                                  * so what the hold keeps is bounded with it (the classes grow on what is kept) */
     Class *cls;
     size_t n_cls;
     size_t *trans;               /* n_cls x n_cls: how often a class's stretch followed another's */
