@@ -154,7 +154,9 @@ This section is the one place the state is kept; it is rewritten in place.
   that name: 241 seconds (places 149, sight 59, questions 33), 461 of 500 named, drawn and named as asked 145 of 160,
   every other row as before; of the card's 115 seconds of moments a third had gone to one lane reading each vertex's asked
   edges against each other, now a lane an ask. A name's 16 asks are one process, each drawing beginning where the one
-  before left her remainders: begun alike, they had been one drawing 16 times.
+  before left her remainders: begun alike, they had been one drawing 16 times. With the binder (below), whose cut once
+  brought the whole medium back from the card and laid it again for each read, and now reads its pairs where it is laid: the
+  whole rung in 207 seconds (230), places 130 (142), every row and drawing the same.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
