@@ -286,7 +286,8 @@ static Rings *panel_rings, *panel_names; /* the panel's rings and those that nam
 static void keep(Simplex *m) {
     kept = room_for(kept, &kept_cap, n_kept + 1, sizeof *kept);
     kept[n_kept] = (Kept){m, m->remainder, m->n_places, malloc(m->n_places * sizeof *m->places + 1)};
-    memcpy(kept[n_kept++].places, m->places, m->n_places * sizeof *m->places);
+    if (m->n_places) memcpy(kept[n_kept].places, m->places, m->n_places * sizeof *m->places);
+    n_kept++;
 }
 
 static void afresh(Holarchy *h) { /* a question begins: her remainders as the hearing left them, and no crew came with the process */
@@ -549,7 +550,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         size_t *place = malloc(places * sizeof *place), *sym = malloc(places * sizeof *sym), most = 0;
         for (size_t k = 0; k < places; k++) most = (k + 1) * bulk / places - k * bulk / places > most ? (k + 1) * bulk / places - k * bulk / places : most;
         if (card) holarchy_lay(&h, card);
-        if (budget) h.lend_most = budget / places >> 3, h.hold.window = h.stretch_most = h.lend_most << 1 << 1; /* the lendings,
+        if (budget) h.lend_most = budget / places >> 3, h.hold.window = h.stretch_most = h.lend_most << 1 << 1, h.hold.whole = h.here; /* the lendings,
                     * the hold and the stretches bounded with the medium: its budget shared by the places, a lending's units some eight
                     * runs each (on a gigabyte at 16,384 places the lendings to 256 units held 33 million runs at 3,800 moments, and
                     * grew; and level 1's card moment, counting stretches to 16,384 units at every place, took 2 seconds a sixteenth of

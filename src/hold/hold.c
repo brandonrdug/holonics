@@ -551,7 +551,10 @@ static void grow(Hold *h) {
 void hold_hear(Hold *h, size_t sym) {
     h->seq = room_for(h->seq, &h->seq_cap, h->n_seq + 1, sizeof *h->seq);
     h->seq[h->n_seq++] = sym;
-    if (h->window && h->n_seq > h->window + h->window) /* the place's last `window` kept, brought to the start */
+    if (h->window && h->here != h->whole && h->n_seq > h->window + h->window) /* the place's last `window` kept, brought to the
+                                                                                 * start: hers kept whole, for where her prompt began is
+                                                                                 * counted from her first (a lending at a prompt took
+                                                                                 * out a raster it had never laid) */
         memmove(h->seq, h->seq + h->n_seq - h->window, h->window * sizeof *h->seq), h->n_seq = h->window;
     if (sym >= h->n_sym) h->n_sym = sym + 1;
     size_t n = ++h->heard;
