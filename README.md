@@ -270,7 +270,12 @@ This section is the one place the state is kept; it is rewritten in place.
   far to trust it; one hit less often than not tells only after a unit or an opening bracket (at a line's start it echoed
   the line before, and after a comma or a closer it named where a mark was to close). On the whole rung: name 3 of 4 (0),
   bind 8 of 8 (7), tag 3 of 6 (2), the binding rows written after the panel fresh 11 of 16 (8), fresh names 7 of 12 (1),
-  second binding 7 of 17 (5), names 7 of 12 (3); open rows 144 closed as before; named as asked 141 of 160 (143). A school with made-up names (Bana, Belo) cuts at its
+  second binding 7 of 17 (5), names 7 of 12 (3); open rows 144 closed as before; named as asked 141 of 160 (143). Bounded
+  since (Neon's scaling specification, December 15): an edge is born at its first hit (the whole rung's 5.83 million edges,
+  5.74 million never hit, are 12 thousand), and the cut reads a sample of the places' last symbols, at most twice what a
+  cut reads from, where it held every symbol heard at eight octets each. On the whole rung: name 3 of 4, bind 7 of 8 (8),
+  tag 2 of 6 (3), fresh names 10 of 12 (7), second binding 8 of 17 (7), names 8 of 12 (7), named as asked 143 (141); her
+  cut on the sample takes two lead octets of UTF-8 as separators too, and does not settle. A school with made-up names (Bana, Belo) cuts at its
   vowels; with real names, at the space and the stop. Twin: Neon's binder on words a regex cuts, which these rules come from.
 - **Wires** (a unit's place in a stretch between rests, copying the place before) were struck on December 13: they bound
   no row (school world, 4 MB: 0 of 8 with and without).

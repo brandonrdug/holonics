@@ -170,7 +170,7 @@ class Binder:
 
     def __init__(self, h, rests=lambda y: False, brackets=lambda y: 0):
         self.h, self.rests_of, self.brackets = h, rests, brackets
-        self.tri, self.pair, self.count, self.heard, self.text = {}, {}, {}, 0, []
+        self.tri, self.pair, self.count, self.heard, self.text, self.text_from = {}, {}, {}, 0, [], 0
         self.settled, self.last_cut = False, None
         self.sep, self.rests, self.space = set(), set(), None
         self.units, self.n_units, self.edges, self.y = {}, 0, {}, (None, None)
@@ -204,7 +204,7 @@ class Binder:
         places, best, best_k, k = D.bit_length() << FRACTION, None, 0, 1
         while k <= len(order) and k <= D.bit_length() << 1 and (not best_k or k <= best_k << 1 or k <= D.bit_length()):
             seps, units, cur = set(order[:k]), {}, ()
-            for x in self.text:
+            for x in self.text[self.text_from:]:
                 if x in seps:
                     if cur:
                         units[cur] = units.get(cur, 0) + 1
@@ -262,8 +262,10 @@ class Binder:
                 self.tri[(y2, y1, sym)] = self.tri.get((y2, y1, sym), 0) + 1
         self.count[sym] = self.count.get(sym, 0) + 1
         self.heard += 1
-        self.text.append(sym)
         D = len(self.count)
+        self.text.append(sym)                    # its last symbols kept, as many as a cut reads from (one place: always kept)
+        if len(self.text) - self.text_from > D * D * D.bit_length():
+            self.text_from += 1
         if self.heard & (self.heard - 1) or self.heard < D * D * D.bit_length():   # at each doubling, once each pair of the kinds
             return                                                                 # could have been heard as often as a kind takes places
         if self.settled:                         # the caller's brackets and rests asked again: where they moved, the cut is read again
@@ -306,10 +308,11 @@ class Binder:
         if learn and len(s) > 1:
             for r in self.regs[s[-1]:]:
                 for q in self.regs[s[-2]:s[-1]]:
-                    key = (r[3], q[3], q[5], (q[2] == 0) | (q[6] << 1))
-                    e = self.edges.setdefault(key, [0, 0])
-                    e[0] += self.letters(r) == self.letters(q)
-                    e[1] += 1
+                    key, hit = (r[3], q[3], q[5], (q[2] == 0) | (q[6] << 1)), self.letters(r) == self.letters(q)
+                    if key in self.edges or hit:     # an edge is born at its first hit, and tried from then on
+                        e = self.edges.setdefault(key, [0, 0])
+                        e[0] += hit
+                        e[1] += 1
         s.append(len(self.regs))
 
     def heard_sym(self, sym, learn):

@@ -933,7 +933,7 @@ static size_t units_cost(const Registers *r, const bool *seps, size_t places) {
     size_t *depth = NULL, depth_cap = 0, total = 0, cost = 0;
     depth = room_for(depth, &depth_cap, 1, sizeof *depth), depth[0] = 0;
     for (size_t p = 0; p < r->n_reach; p++) {
-        const size_t *text = r->reach[p].text.at, n = r->reach[p].text.n;
+        const size_t *text = r->reach[p].text.at + r->reach[p].text_from, n = r->reach[p].text.n - r->reach[p].text_from;
         for (size_t i = 0, at = 0; i <= n; i++) {
             bool sep = i < n && seps[text[i]];
             if ((i == n || sep) && at) U.node[at].n++, total++, at = 0;
@@ -1068,13 +1068,30 @@ void holarchy_registers_read(Holarchy *h) {
     cut_read(r), r->wants = false;
 }
 
-static void bound_counted(Registers *r, size_t sym, size_t y1, size_t y2) {
+static void text_kept(Registers *r, Reach *g, size_t sym) { /* the place's symbol kept for the cut, if its place is sampled */
+    if (!r->stride) r->stride = 1;
+    if (r->here % r->stride) return;
+    size_t need = r->seen * r->seen * hold_places(r->seen);
+    row_put(&g->text, sym), r->kept++;
+    if (g->text.n - g->text_from > need) g->text_from++, r->kept--;
+    if (g->text_from > need) /* the window brought to the row's start */
+        memmove(g->text.at, g->text.at + g->text_from, (g->text.n - g->text_from) * sizeof *g->text.at), g->text.n -= g->text_from, g->text_from = 0;
+    if (r->kept <= need + need || r->stride >= r->n_reach) return;
+    r->stride <<= 1; /* the sample halved: the places no longer kept let their text go */
+    for (size_t p = r->stride >> 1; p < r->n_reach; p += r->stride) {
+        Reach *q = &r->reach[p];
+        r->kept -= q->text.n - q->text_from, free(q->text.at), q->text = (Row){0}, q->text_from = 0;
+    }
+}
+
+static void bound_counted(Registers *r, Reach *g, size_t sym, size_t y1, size_t y2) {
     size_t K = r->kinds;
     if (y1 != NONE) {
         r->pair[y1 * K + sym]++;
         if (y2 != NONE) r->tri[(y2 * K + y1) * K + sym]++;
     }
     r->seen += !r->count[sym]++, r->heard++;
+    text_kept(r, g, sym);
     if ((r->heard & (r->heard - 1)) || r->heard < r->seen * r->seen * hold_places(r->seen)) return; /* at each doubling, once each
                                                      * pair of the kinds heard could have been heard as often as a kind takes places */
     if (r->settled) { /* settled, the caller's brackets and rests are asked again: where they moved, the cut is read again */
@@ -1141,16 +1158,25 @@ static size_t edge_at(Registers *r, size_t before, size_t hub) { /* the edge pas
     return r->edges.node[at].n;
 }
 
-static void stretch_ends(Registers *r, Reach *g, bool learn) {
+static void stretch_ends(Registers *r, Reach *g, bool learn) { /* an edge is born at its first hit and tried from then on: a miss
+                                                             * makes nothing (of the whole rung's 5.83 million edges, 5.74 million had never
+                                                             * been hit; 87 thousand are born, and the rows are the same but one name row) */
     size_t ns = g->stretch.n, end = g->regs.n / REG, from = learn && ns > 1 ? g->stretch.at[ns - 1] : end;
     for (size_t q = from < end ? g->stretch.at[ns - 1 - 1] : end; q < from; q++) {
         const size_t *b = reg_at(g, q);
         size_t before = 0, key[] = {b[REG_LEFT], b[REG_RIGHT], (b[REG_ROLE] == 0) | (b[REG_OPEN] << 1)};
-        for (size_t j = 0; j < EDGE_KEYS - 1; j++) before = runs_child(&r->edges, before, key[j], NONE);
+        for (size_t j = 0; j < EDGE_KEYS - 1 && before != NONE; j++) before = runs_find(&r->edges, before, key[j]);
         for (size_t k = from; k < end; k++) {
             const size_t *a = reg_at(g, k);
-            size_t e = edge_at(r, before, a[REG_LEFT]);
-            r->tally.at[e << 1] += same_letters(g, a, b), r->tally.at[(e << 1) + 1]++;
+            bool hit = same_letters(g, a, b);
+            size_t at = before != NONE ? runs_find(&r->edges, before, a[REG_LEFT]) : NONE, e;
+            if (at != NONE) e = r->edges.node[at].n;
+            else if (hit) {
+                if (before == NONE)
+                    for (size_t j = before = 0; j < EDGE_KEYS - 1; j++) before = runs_child(&r->edges, before, key[j], NONE);
+                e = edge_at(r, before, a[REG_LEFT]);
+            } else continue;
+            r->tally.at[e << 1] += hit, r->tally.at[(e << 1) + 1]++;
         }
     }
     row_put(&g->stretch, end);
@@ -1191,7 +1217,7 @@ static void bound_heard(Registers *r, size_t sym, bool learn) { /* at the place 
             row_put(&g->hist, sym);
         }
     }
-    if (learn) row_put(&g->text, sym), bound_counted(r, sym, y1, y2);
+    if (learn) bound_counted(r, g, sym, y1, y2);
     g->y2 = y1, g->y1 = sym;
 }
 

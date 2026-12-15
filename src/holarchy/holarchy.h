@@ -201,13 +201,17 @@ typedef struct {
     size_t told, at, hits, tries, y1, y2; /* the register told (NONE: none), how far, its edge's hits and tries; the last two symbols
                                            * heard */
     bool apart;                        /* the last symbol was another's */
-    Row text;                          /* every symbol the place has heard, for the cut */
+    Row text;                          /* the place's last symbols heard, for the cut: from text_from on */
+    size_t text_from;
 } Reach;
 typedef struct Registers {
     Holarchy *h;
     size_t kinds;              /* set by the caller: the symbols bound are those below it (nought: none bound) */
     size_t *pair, *tri, *count; /* the binder's own counts of each pair and triple of symbols heard in a row at a place, and of each */
     size_t heard, seen;        /* the symbols heard, and the kinds heard at least once */
+    size_t stride, kept;       /* the places whose text is kept (every stride-th), and the symbols kept in all: each place keeps
+                                * as many of its last as a cut reads from (seen squared times its places), and the places
+                                * kept halve as they hold twice that, so the cut reads a sample of bounded size, not the corpus */
     bool settled, wants;       /* two cuts have agreed; a cut is to be read as the moment ends */
     bool *sep, *rest, *was_sep, *was_rest; /* by symbol: the separators and the rests, and the last cut's */
     size_t space, was_space;
