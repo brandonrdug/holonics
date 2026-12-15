@@ -147,8 +147,9 @@ This section is the one place the state is kept; it is rewritten in place.
   beside it; each placed knower hears the places in order on a thread of its own; a new stretch's tries learn, and the
   doubling's tries are weighed and mended, on every core. The 14.2 MB world's places at 16,384 take 13.1 seconds (19.5),
   every line the same; on all 24 threads 18.6, for then the work beside shares the crew's. The whole rung with the rings
-  that name: 276 seconds (places 190, sight 53, questions 33), the card 41 to 66% busy, 461 of 500 named, drawn and named
-  as asked 145 of 160, every other row as before. A name's 16 asks are one process, each drawing beginning where the one
+  that name: 241 seconds (places 149, sight 59, questions 33), 461 of 500 named, drawn and named as asked 145 of 160,
+  every other row as before; of the card's 115 seconds of moments a third had gone to one lane reading each vertex's asked
+  edges against each other, now a lane an ask. A name's 16 asks are one process, each drawing beginning where the one
   before left her remainders: begun alike, they had been one drawing 16 times.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and

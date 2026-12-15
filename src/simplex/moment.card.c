@@ -782,20 +782,23 @@ KERNEL simplex_moment_divide(MomentOps o) {
     ask_edge(o, vd, at(o.y)[i], i);
 }
 
-static size_t new_edges(MomentOps o, size_t v) { /* the ports asked of v by no earlier lane; a later ask's lane marked (NONE) */
-    if (v == o.ground) return o.ports - V(v, M_EDGE_LEN); /* the ground's: the ports first heard, in their order */
-    size_t k = 0;
-    for (size_t a = V(v, M_ASKED); a != NONE; a = at(o.next)[a]) {
-        bool first = at(o.rp)[a] != NONE;
-        for (size_t b = V(v, M_ASKED); b != NONE && first; b = at(o.next)[b])
-            if (at(o.ry)[b] == at(o.ry)[a] && at(o.rp)[b] < at(o.rp)[a]) first = false;
-        if (first) k++;
-        else at(o.rp)[a] = NONE;
-    }
-    return k;
+/* Lane r: an edge asked for, its lane let go (NONE) where an earlier lane asked the same port of the same vertex. A vertex's asks
+ * are read by as many lanes as it has, where one lane read them all against each other (the whole rung's moments spent 33 of
+ * their 115 seconds on the card so). The earliest ask of each port is never let go, so what another lane lets go meanwhile
+ * changes no outcome. The ground's asks are its ports first heard, and none is let go. */
+KERNEL simplex_moment_firsts(MomentOps o) {
+    size_t r = thread_index();
+    if (r >= at(o.lists)[L_REQ]) return;
+    size_t v = at(o.rv)[r], y = at(o.ry)[r], p = __atomic_load_n(&at(o.rp)[r], __ATOMIC_RELAXED);
+    if (p == NONE || v == o.ground) return;
+    for (size_t b = V(v, M_ASKED); b != NONE; b = at(o.next)[b])
+        if (at(o.ry)[b] == y && __atomic_load_n(&at(o.rp)[b], __ATOMIC_RELAXED) < p) {
+            __atomic_store_n(&at(o.rp)[r], NONE, __ATOMIC_RELAXED);
+            return;
+        }
 }
 
-static size_t asked_edges(MomentOps o, size_t v) { /* those new_edges marked first */
+static size_t asked_edges(MomentOps o, size_t v) { /* the ports asked of v by no earlier lane (simplex_moment_firsts) */
     if (v == o.ground) return o.ports - V(v, M_EDGE_LEN);
     size_t k = 0;
     for (size_t a = V(v, M_ASKED); a != NONE; a = at(o.next)[a]) k += at(o.rp)[a] != NONE;
@@ -812,7 +815,7 @@ static size_t new_faces(MomentOps o, size_t u0) {
 KERNEL simplex_moment_need(MomentOps o) {
     size_t t = thread_index(), ne = at(o.lists)[L_ETOUCH];
     if (t < ne) {
-        size_t v = etouch(o)[t], len = V(v, M_EDGE_LEN), k = new_edges(o, v);
+        size_t v = etouch(o)[t], len = V(v, M_EDGE_LEN), k = asked_edges(o, v);
         if (len + k > room_held(len)) ADD(&at(o.lists)[L_NEED_E], room_of(len + k));
         return;
     }
@@ -1097,6 +1100,7 @@ CARD_RUN(simplex_moment_faces, MomentOps)
 CARD_RUN(simplex_moment_blocks, MomentOps)
 CARD_RUN(simplex_moment_rank, MomentOps)
 CARD_RUN(simplex_moment_divide, MomentOps)
+CARD_RUN(simplex_moment_firsts, MomentOps)
 CARD_RUN(simplex_moment_need, MomentOps)
 CARD_RUN(simplex_moment_made, MomentOps)
 CARD_RUN(simplex_moment_move, MomentOps)
@@ -1124,7 +1128,8 @@ const CardLane moment_lanes[] = {
     {"simplex_moment_heard", simplex_moment_heard_lane},
     {"simplex_moment_count", simplex_moment_count_lane}, {"simplex_moment_faces", simplex_moment_faces_lane},
     {"simplex_moment_blocks", simplex_moment_blocks_lane}, {"simplex_moment_rank", simplex_moment_rank_lane},
-    {"simplex_moment_divide", simplex_moment_divide_lane}, {"simplex_moment_need", simplex_moment_need_lane},
+    {"simplex_moment_divide", simplex_moment_divide_lane}, {"simplex_moment_firsts", simplex_moment_firsts_lane},
+    {"simplex_moment_need", simplex_moment_need_lane},
     {"simplex_moment_made", simplex_moment_made_lane},   {"simplex_moment_move", simplex_moment_move_lane},
     {"simplex_moment_place", simplex_moment_place_lane}, {"simplex_moment_tops", simplex_moment_tops_lane},
     {"simplex_moment_touched", simplex_moment_touched_lane}, {"simplex_moment_regrow", simplex_moment_regrow_lane},
