@@ -165,8 +165,7 @@ static void run_world(void) {
             shown[k][w++] = *c;
         }
     }
-    printf("units heard=%zu L0_units=%zu L1_symbols=%zu L1_units=%zu cuts='%s' '%s'\n", len, h.lv[0].n_units, h.lv[1].m.n_ports,
-           h.lv[1].n_units, shown[0], shown[1]);
+    printf("units heard=%zu L0_units=%zu L1_symbols=%zu cuts='%s' '%s'\n", len, h.lv[0].n_units, h.lv[1].m.n_ports, shown[0], shown[1]);
     char out[121];
     written(&h, "the dog ", 120, out);
     printf("write prompt='the dog ' wrote='%s'\n", out);
@@ -245,8 +244,7 @@ static void run_places(void) {
     if (card) holarchy_lay(&h, NULL);
     holarchy_enter(&h, 1);
     written(&h, "the dog ", 120, out);
-    printf("places heard=%zu L0_units=%zu L1_symbols=%zu L1_units=%zu wrote='%s'\n", heard, h.lv[0].n_units, h.lv[1].m.n_ports,
-           h.lv[1].n_units, out);
+    printf("places heard=%zu L0_units=%zu L1_symbols=%zu wrote='%s'\n", heard, h.lv[0].n_units, h.lv[1].m.n_ports, out);
     holarchy_free(&h);
     holarchy_init(&h, 2), holarchy_surfaces(&h, crew, card); /* written from the bottom's wave */
     if (card) holarchy_lay(&h, card);
@@ -574,6 +572,8 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
                 exit(0);
             }
             for (size_t i = 0; t >= most / 2 && i < m; i++, counted++) spent += h.lv[0].out[i].flow ? W - hold_lg(h.lv[0].out[i].flow) : W + ((size_t)1 << HOLD_FRACTION);
+            if (bare && budget && (t + 1) % (most / 16 + 1) == 0) /* the bounded gate's way along, a sixteenth at a time */
+                fprintf(stderr, "heard to moment %zu of %zu in %zu ms, vertices %zu and %zu\n", t + 1, most, now_ms() - t1, h.lv[0].m.n_v, h.n > 1 ? h.lv[1].m.n_v : 0);
         }
         holarchy_heard(&h);
         size_t heard_ms = now_ms() - t1;

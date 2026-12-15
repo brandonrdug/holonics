@@ -633,7 +633,9 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         simplex_moment(&L->m, n, place, sym, L->out);
     aside_end(beside);
     size_t nc = 0, *unit = L->cut + n;
-    for (size_t i = 0; i < n; i++) {
+    bool top = k && k + 1 == h->n; /* the top above the bottom: no level hears its units, so it keeps no runs (level 1's held a
+                                    * node for nearly every unit it heard, and on 64 MB of 16,384 places took 4.5 of 62 seconds) */
+    for (size_t i = 0; i < n && !top; i++) {
         Run *r = &L->places[place[i]];
         if (!r->at || L->out[i].most >= r->held - (r->held >> 1)) continue; /* not below half of what the last wave held */
         if (!k && !asked) { /* the unit's run, and every run it passed through, heard once more */
@@ -647,10 +649,11 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         if (!k) lendings_on(&h->places[place[i]], NONE);
     }
     if (nc && k + 1 < h->n) level_moment(h, k + 1, nc, L->cut, unit);
-    crew_run(crew, n, runs_part, &mo); /* the runs found on every core, the new ones made in the places' order */
+    if (!top) crew_run(crew, n, runs_part, &mo); /* the runs found on every core, the new ones made in the places' order */
     for (size_t i = 0; i < n; i++) {
         Run *r = &L->places[place[i]];
-        r->at = L->cut[i] != NONE ? L->cut[i] : runs_child(&L->runs, r->at, sym[i], NONE), r->held = L->out[i].most;
+        if (!top) r->at = L->cut[i] != NONE ? L->cut[i] : runs_child(&L->runs, r->at, sym[i], NONE);
+        r->held = L->out[i].most;
         if (!asked && ++r->heard > L->most) L->most = r->heard;
     }
     if (!k) crew_run(crew, n, on_part, &mo);
@@ -844,6 +847,10 @@ size_t holarchy_say(Holarchy *h) {
         Level *L = &h->lv[k];
         Run *r = &L->places[here];
         size_t unit = NONE;
+        if (k && k + 1 == h->n) { /* the top keeps no runs */
+            r->held = most;
+            break;
+        }
         if (r->at && most < r->held - (r->held >> 1)) {
             unit = unit_of(L, r->at), r->at = 0;
             if (!k) lendings_on(&h->places[here], NONE);

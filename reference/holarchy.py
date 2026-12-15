@@ -584,10 +584,10 @@ class Holarchy:
             out = [(said, L.m.heard_flow, L.m.most_flow)]
         else:
             out = L.m.moment(heard)
-        cut = []
+        cut, top = [], k and k + 1 == len(self.lv)   # the top above the bottom: no level hears its units, so it keeps no runs
         for (p, _), (_, _, mx) in zip(heard, out):
             self.enter(p)
-            if L.at and mx < L.held - (L.held >> 1):
+            if not top and L.at and mx < L.held - (L.held >> 1):
                 had = len(L.unit_node)
                 cut.append((p, L.unit_of()))
                 self.asked_names += asked and len(L.unit_node) > had
@@ -604,7 +604,8 @@ class Holarchy:
             self.moment(cut, k + 1)
         for (p, sym), (_, _, mx) in zip(heard, out):
             self.enter(p)
-            L.at = L.node_past(L.at, sym)
+            if not top:
+                L.at = L.node_past(L.at, sym)
             L.held = mx
             if not asked:
                 L.heard += 1
@@ -692,6 +693,9 @@ class Holarchy:
         sym = said
         for k, L in enumerate(self.lv):
             unit = None
+            if k and k + 1 == len(self.lv):             # the top keeps no runs
+                L.held = most
+                break
             if L.at and most < L.held - (L.held >> 1):
                 unit, L.at = L.unit_of(), 0
                 if k == 0 and len(self.lv) > 1:
@@ -818,7 +822,7 @@ def world():
             line += ("|" if h.lv[0].cuts > before else "") + ch
         shown.append(line)
     print(f"units heard={len(text)} L0_units={len(h.lv[0].unit_node)} L1_symbols={len(h.lv[1].m.port_sym)} "
-          f"L1_units={len(h.lv[1].unit_node)} cuts='{shown[0]}' '{shown[1]}'")
+          f"cuts='{shown[0]}' '{shown[1]}'")
     h.reset()
     for ch in "the dog ":
         h.hear(ord(ch))
@@ -917,7 +921,7 @@ def places():
             break
         wrote += w
     print(f"places heard={sum(map(len, texts))} L0_units={len(h.lv[0].unit_node)} L1_symbols={len(h.lv[1].m.port_sym)} "
-          f"L1_units={len(h.lv[1].unit_node)} wrote='{''.join(chr(c) for c in wrote[:120])}'")
+          f"wrote='{''.join(chr(c) for c in wrote[:120])}'")
     h = Holarchy(2)                         # written from the bottom's wave
     for t in range(max(len(x) for x in texts)):
         h.moment([(k, ord(x[t])) for k, x in enumerate(texts) if t < len(x)])
