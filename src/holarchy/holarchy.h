@@ -198,7 +198,8 @@ typedef struct {
     Row hist, regs, stretch;           /* the passage's symbols since its rest; its registers; where each stretch's begin */
     size_t from, last, open, pending;  /* the unit begun (NONE: none), the hub last, brackets open, the register whose hub after is
                                         * still to come (NONE: none) */
-    size_t told, at, hits, y1, y2;     /* the register told (NONE: none), how far, its edge's hits; the last two symbols heard */
+    size_t told, at, hits, tries, y1, y2; /* the register told (NONE: none), how far, its edge's hits and tries; the last two symbols
+                                           * heard */
     bool apart;                        /* the last symbol was another's */
     Row text;                          /* every symbol the place has heard, for the cut */
 } Reach;
