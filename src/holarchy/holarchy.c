@@ -618,7 +618,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     if (hers) knowers_tell(h, false, false);
     else if (!k) knowers_tell_places(h, n, place);
     if (k && !asked)
-        for (size_t span = L->stretched ? L->stretched << 1 << 1 : 1 << 1 << 1; span << 1 <= L->most + 1; span <<= 1 << 1)
+        for (size_t span = L->stretched ? L->stretched << 1 << 1 : 1 << 1 << 1; span << 1 <= L->most + 1 && (!h->stretch_most || span <= h->stretch_most); span <<= 1 << 1)
             simplex_stretch(&L->m, span), L->stretched = span; /* above the bottom, stretches of 4, 16, 64, ... while a place has
                                                                 * heard two */
     L->out = room_for(L->out, &L->out_cap, n, sizeof *L->out);
@@ -756,7 +756,23 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
     }
     size_t need = live - keep, b = 0, had = 0;
     while (b < SPAN_PLACES && had + bins[b] < need) had += bins[b++];
-    for (size_t x = 1; x < n; x++) pin[x] = bin_of[x] && bin_of[x] - 1 <= b; /* now: let go */
+    bool *out = nought(n, sizeof *out); /* let go: the leaves of the bins taken, and every run before one that no unit ends at, no
+                                         * place stands at and no other kept run passes through (one leaf a time, a 47-long run of
+                                         * the whole rung's hearing took 47 lettings go, and its runs kept 14 million nodes for
+                                         * 300 thousand units) */
+    size_t *left = nought(n, sizeof *left), *up_of = nought(n + 1, sizeof *up_of), n_up = 0;
+    for (size_t x = 0; x < n; x++) left[x] = R->node[x].kid_len;
+    for (size_t x = 1; x < n; x++)
+        if (bin_of[x] && bin_of[x] - 1 <= b) out[x] = true, left[R->node[x].parent]--, up_of[n_up++] = R->node[x].parent;
+    while (n_up) {
+        size_t x = up_of[--n_up];
+        const Spelling *z = &R->node[x];
+        if (!x || pin[x] || out[x] || left[x] || z->parent == NONE || (z->n != NONE && z->n < L->n_units)) continue;
+        out[x] = true, left[z->parent]--, up_of[n_up++] = z->parent;
+    }
+    free(left), free(up_of);
+    for (size_t x = 1; x < n; x++) pin[x] = out[x]; /* now: let go */
+    free(out);
     for (size_t x = 1; x < n; x++) { /* each parent's children kept in one pass (one at a time, level 1's root, a child for each
                                        * unit it begins with, took 18 of the 21 seconds a 64 MB hearing let go) */
         if (!pin[x] || bin_of[R->node[x].parent] == NONE) continue;
@@ -796,8 +812,12 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
 
 void holarchy_compact(Holarchy *h, size_t keep) {
     size_t was = h->lv[0].m.n_v;
-    for (size_t k = 0; k < h->n && was > keep; k++) /* each level's runs by the bottom medium's share */
-        runs_compact(h, k, (size_t)((unsigned __int128)(h->lv[k].runs.n_nodes - h->lv[k].runs.n_gone) * keep / was));
+    for (size_t k = 0; k < h->n && was > keep; k++) { /* each level's runs by the bottom medium's share, and no more runs than
+                                                       * vertices kept (by its share alone, with the knowers of the whole rung, level
+                                                       * 0's runs grew to 2.4 GB) */
+        size_t share = (size_t)((unsigned __int128)(h->lv[k].runs.n_nodes - h->lv[k].runs.n_gone) * keep / was);
+        runs_compact(h, k, share < keep ? share : keep);
+    }
     for (size_t k = 0; k < h->n && was > keep; k++) { /* each level by the bottom's share: the bottom to keep, the levels above alike */
         Simplex *m = &h->lv[k].m;
         size_t n = m->n_v, to = k ? (size_t)((unsigned __int128)n * keep / was) : keep;

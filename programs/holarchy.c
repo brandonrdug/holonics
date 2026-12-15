@@ -549,9 +549,11 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         size_t *place = malloc(places * sizeof *place), *sym = malloc(places * sizeof *sym), most = 0;
         for (size_t k = 0; k < places; k++) most = (k + 1) * bulk / places - k * bulk / places > most ? (k + 1) * bulk / places - k * bulk / places : most;
         if (card) holarchy_lay(&h, card);
-        if (budget) h.lend_most = budget / places >> 3, h.hold.window = h.lend_most << 1 << 1; /* the lendings and the hold bounded with
-                    * the medium: its budget shared by the places, a lending's units some eight runs each (on a gigabyte at 16,384 places
-                    * the lendings to 256 units held 33 million runs at 3,800 moments, and grew) */
+        if (budget) h.lend_most = budget / places >> 3, h.hold.window = h.stretch_most = h.lend_most << 1 << 1; /* the lendings,
+                    * the hold and the stretches bounded with the medium: its budget shared by the places, a lending's units some eight
+                    * runs each (on a gigabyte at 16,384 places the lendings to 256 units held 33 million runs at 3,800 moments, and
+                    * grew; and level 1's card moment, counting stretches to 16,384 units at every place, took 2 seconds a sixteenth of
+                    * 256 MB at first and 9 at last) */
         size_t spent = 0, counted = 0, W = hold_lg((size_t)1 << (SPAN_PLACES >> 1)), from = 0; /* the bits a letter, the second half of the moments */
         if (load_from) {
             FILE *lf = fopen(load_from, "rb");
