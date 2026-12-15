@@ -180,7 +180,8 @@ Knower holarchy_voice(Holarchy *h);
  * she tells nothing (no told junction's tube learns on the card), and a place's letter is read once its flow has come, beside the
  * card's next moment, with the context it was told at: every place's own part on any core, then the edges, which touch their own
  * vertex's row alone, a class of vertices a core, each through every place in order. Symbols another holds (others: a raster's
- * kinds) are not hers to bind. */
+ * kinds) are not hers to bind. Why by role: registers paired by role cost q across a cut, and q^m in the passage's own order
+ * (lean/HolonicsResearch/Coupling/CartographicRealizability.lean, paired_code_good_chart_even_cut, _bad_chart_exponential). */
 typedef struct { size_t *at, n, cap; } Row; /* a row of words that grows */
 typedef struct {
     Row reg, hist, ctx, seg_ctx;   /* by role, each register's first letter's place in hist and where it ends (NONE: open); the
