@@ -2100,7 +2100,10 @@ static void written_in(const Steps *s, const Try *t, size_t number, Said *out) {
  * right of any label. False where there is none. */
 static bool named(const Steps *s, Try *t, const Vector *history, Said *out) {
     if (t->read == READ_PLACED && digits(s, t)) return read_off(s, t, history, out);
-    size_t bound = hold_places(s->heard), most = 0, tried = 0, cap = bound * bound * bound * bound;
+    /* The labels built from the kinds heard at each place of a label: at most the square of the bound tried (at its fourth power a
+     * dash-and-comma try kept in 64 MB of prose tried half a million at each place whose history was new, and the hearing stalled;
+     * the reference lines and the whole rung are the same). */
+    size_t bound = hold_places(s->heard), most = 0, tried = 0, cap = bound * bound;
     Vector left = vector_copy(history);
     reduced(t, &left);
     bool found = false;
