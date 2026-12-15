@@ -1191,15 +1191,20 @@ static void cut_read(Registers *r) { /* a cut read: two that agree settle it; on
         moved |= a != r->agreed[b], r->agreed[b] = a, r->any_agreed |= a;
     }
     r->reads += moved;
+    bool *rests = nought(K, sizeof *rests); /* the binder's own: the separators and rests this cut and the last agree on (one cut
+                                             * alone moved with a few lines more: 712 lines of sums in words in the whole rung's
+                                             * 85 MB took the vowels, and every binding row fell to nought) */
+    for (size_t b = 0; b < K; b++) rests[b] = r->agreed[b] && rest[b] && r->was_any && r->was_rest[b];
+    size_t space_agreed = space != NONE && r->agreed[space] ? space : NONE;
     r->settled = same, r->was_any = true, r->was_space = space;
     memcpy(r->was_sep, sep, K * sizeof *sep), memcpy(r->was_rest, rest, K * sizeof *rest);
-    if (memcmp(sep, r->sep, K * sizeof *sep) || memcmp(rest, r->rest, K * sizeof *rest)) {
-        memcpy(r->sep, sep, K * sizeof *sep), memcpy(r->rest, rest, K * sizeof *rest), r->space = space, r->any = false;
-        for (size_t b = 0; b < K; b++) r->any |= sep[b];
+    if (memcmp(r->agreed, r->sep, K * sizeof *sep) || memcmp(rests, r->rest, K * sizeof *rest)) {
+        memcpy(r->sep, r->agreed, K * sizeof *sep), memcpy(r->rest, rests, K * sizeof *rest), r->space = space_agreed, r->any = false;
+        for (size_t b = 0; b < K; b++) r->any |= r->sep[b];
         runs_free(&r->units), runs_init(&r->units, 0), r->n_units = 0, runs_free(&r->edges), runs_init(&r->edges, NONE), r->tally.n = 0;
         for (size_t k = 0; k < r->n_reach; k++) passage_rest(&r->reach[k]);
     }
-    free(sep);
+    free(sep), free(rests);
 }
 
 /* Read the cut off her medium where a doubling asked for one: as the moment ends, the medium brought back from the card. */

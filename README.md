@@ -304,7 +304,10 @@ This section is the one place the state is kept; it is rewritten in place.
   each separator two of the binder's cuts agree on, so level 1 hears words and the marks between them (else where its
   certainty halves): on the whole rung 858 millibits a letter (864), names 459 of 500 (463), drawn as asked 142 (143), open
   rows 139 closed with 7 exact (144, 5), blocks 3 of 4 (2), fresh binding 9 of 16 (11), every other row the same; on the
-  rung's first 2,048 octets at every place the cut still holds the vowels (950, 939). Twin: Neon's binder on words a regex cuts, which these rules come from.
+  rung's first 2,048 octets at every place the cut still holds the vowels (950, 939). The binder too binds on the separators
+  its last two cuts agree on (Fable's plan, work 3): one cut alone moved with a few lines more, and with the school's sums in
+  words laid through the whole rung (712 lines in 85 MB) it took the vowels and every binding row fell to nought; now space, a
+  line end, ( ) , . [ ] { } and one lead octet of UTF-8 (three before): bind 8 of 8 (7), names 2 of 4 (3), tag 3 of 6 (2). Twin: Neon's binder on words a regex cuts, which these rules come from.
 - **Wires** (a unit's place in a stretch between rests, copying the place before) were struck on December 13: they bound
   no row (school world, 4 MB: 0 of 8 with and without).
 - **The passage at the letters** (`simplex_near`, last in `53841c419`), the deepest context dealt at a place saying the
