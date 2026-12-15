@@ -327,6 +327,8 @@ typedef struct Simplex {
     size_t heard_flow, most_flow; /* hearing: the world's symbol's flow as it came, and the flow of what she would have said */
     size_t remainder;            /* her one carried remainder, a whole number from one pulse up: its top span */
     word *places;                /* and the places below it, a half span each, the latest on top */
+    size_t *epochs, epochs_cap, epochs_n; /* brought back from the card: each of the first epochs_n vertices' last epoch crossed and
+                                  * its epochs, two words (none where it was never laid) */
     size_t n_places, places_cap;
     size_t captured_hi, captured_lo; /* the world's symbol's flow summed over what she heard, as hi W + lo */
 
@@ -372,6 +374,10 @@ void simplex_pairs_before(Simplex *s, size_t K, size_t *total, size_t *squares);
 /* The medium kept to at most `keep` vertices: its leaves let go, the deepest first, then the fewest counts, then the oldest (on
  * the cores). */
 void simplex_compact(Simplex *s, size_t keep);
+/* The medium on the cores written to f, and read back into a medium made by simplex_init: hearing on from where it was saved is
+ * hearing on without it, word for word (what it can make again, its faces' lists and the card's, is made again as asked). */
+void simplex_save(const Simplex *s, void *file); /* a FILE * */
+void simplex_load(Simplex *s, void *file); /* a FILE * */
 size_t simplex_ensure_port(Simplex *s, size_t sym);
 
 /* The one step: world_sym clamps the boundary (listening); NONE leaves it free (writing). Returns what she said: her best guess

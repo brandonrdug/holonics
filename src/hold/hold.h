@@ -151,4 +151,8 @@ size_t hold_begin(const Hold *h, const size_t *recent, size_t n);
  * each followed the held one, and as many more as classes did shared as the classes hold stretches (all so where none followed). */
 size_t hold_next(const Hold *h, Simplex *mouth, size_t held);
 
+/* The hold written to f between growths, and read back into a hold made by hold_init: hearing on from it is hearing on without it. */
+void hold_save(const Hold *h, void *file); /* a FILE * */
+void hold_load(Hold *h, void *file); /* a FILE * */
+
 #endif

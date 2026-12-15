@@ -1,6 +1,7 @@
 /* simplex.c: the medium (simplex.h). */
 #include "simplex/simplex.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <stdbit.h>
 #include <string.h>
@@ -423,6 +424,12 @@ void simplex_compact(Simplex *s, size_t keep) {
     for (size_t v = 0; v < n; v++) /* the records of those kept moved down, in order */
         if (!gone[v] && to[v] != v) records_move(&s->vx, to[v], v, 1);
     s->vx.n = kept, s->n_v = kept;
+    if (s->epochs) { /* the epochs follow the vertices kept */
+        size_t covered = 0;
+        for (size_t v = 0; v < n && v < s->epochs_n; v++)
+            if (!gone[v]) s->epochs[to[v] << 1] = s->epochs[v << 1], s->epochs[(to[v] << 1) + 1] = s->epochs[(v << 1) + 1], covered = to[v] + 1;
+        s->epochs_n = covered;
+    }
     for (size_t p = 0; p < s->n_ports; p++) s->port_v[p] = to[s->port_v[p]];
     s->ground = to[s->ground];
     for (size_t i = 0; i < s->act_len; i++) s->act_list[i] = to[s->act_list[i]];
@@ -482,6 +489,156 @@ static void compact_laid(Simplex *s, size_t keep) {
     card_free(card, o->cmark), card_free(card, o->cto), card_free(card, o->cbins), card_free(card, o->cvx);
     o->cmark = o->cto = o->cbins = o->cvx = 0;
     free(bins);
+}
+
+/* ---- the medium saved and loaded, on the cores: what it holds, word for word, and nothing it can make again --------------------- */
+
+static void put(FILE *f, const void *p, size_t bytes) {
+    if (bytes && fwrite(p, 1, bytes, f) != bytes) refuse("a medium saved");
+}
+static void get(FILE *f, void *p, size_t bytes) {
+    if (bytes && fread(p, 1, bytes, f) != bytes) refuse("a medium loaded");
+}
+static void put_n(FILE *f, size_t n) { put(f, &n, sizeof n); }
+static size_t get_n(FILE *f) {
+    size_t n;
+    get(f, &n, sizeof n);
+    return n;
+}
+static void put_run(FILE *f, const void *p, size_t n, size_t each) { put_n(f, n), put(f, p, product(n, each, "a run saved")); }
+static void *get_run(FILE *f, size_t *n, size_t each) { /* room for one more than it holds */
+    *n = get_n(f);
+    void *p = nought(*n + 1, each);
+    get(f, p, product(*n, each, "a run loaded"));
+    return p;
+}
+
+static void records_saved(FILE *f, const Records *r) { put(f, &r->s, sizeof r->s), put_run(f, r->w, product(r->n, r->s.spans, "records"), sizeof *r->w); }
+static void records_loaded(FILE *f, Records *r) {
+    size_t n;
+    free(r->w), get(f, &r->s, sizeof r->s), r->w = get_run(f, &n, sizeof *r->w), r->n = r->s.spans ? n / r->s.spans : 0, r->cap = r->n;
+}
+static void blocks_saved(FILE *f, const Blocks *b) {
+    records_saved(f, &b->r), put_n(f, b->used), put_n(f, b->n_spare);
+    for (size_t k = 0; k < b->n_spare; k++) put_run(f, b->spare[k].at, b->spare[k].n, sizeof *b->spare[k].at);
+}
+static void blocks_loaded(FILE *f, Blocks *b) {
+    blocks_free(b), memset(b, 0, sizeof *b);
+    records_loaded(f, &b->r), b->used = get_n(f), b->n_spare = b->spare_cap = get_n(f), b->spare = nought(b->n_spare + 1, sizeof *b->spare);
+    for (size_t k = 0; k < b->n_spare; k++) b->spare[k].at = get_run(f, &b->spare[k].n, sizeof *b->spare[k].at), b->spare[k].cap = b->spare[k].n + 1;
+}
+static void lent_saved(FILE *f, const Lent *l) {
+    put(f, l, sizeof *l), put(f, l->port, l->len * sizeof *l->port), put(f, l->mass, l->len * sizeof *l->mass);
+    put(f, l->before, (l->len + 1) * sizeof *l->before), put(f, l->flowed, l->flowed_cap * sizeof *l->flowed), put(f, l->then, l->then_cap * sizeof *l->then);
+}
+static void lent_loaded(FILE *f, Lent *l) {
+    get(f, l, sizeof *l), l->cap = l->len + 1;
+    l->port = nought(l->cap, sizeof *l->port), l->mass = nought(l->cap, sizeof *l->mass), l->before = nought(l->cap + 1, sizeof *l->before);
+    l->flowed = nought(l->flowed_cap + 1, sizeof *l->flowed), l->then = nought(l->then_cap + 1, sizeof *l->then);
+    get(f, l->port, l->len * sizeof *l->port), get(f, l->mass, l->len * sizeof *l->mass), get(f, l->before, (l->len + 1) * sizeof *l->before);
+    get(f, l->flowed, l->flowed_cap * sizeof *l->flowed), get(f, l->then, l->then_cap * sizeof *l->then);
+}
+static void stretch_saved(FILE *f, const Stretch *t) {
+    put(f, t, sizeof *t), put(f, t->ring, t->ring_cap * sizeof *t->ring), put(f, t->node, t->node_cap * sizeof *t->node);
+}
+static void stretch_loaded(FILE *f, Stretch *t) {
+    get(f, t, sizeof *t);
+    t->ring = nought(t->ring_cap + 1, sizeof *t->ring), t->node = nought(t->node_cap + 1, sizeof *t->node);
+    get(f, t->ring, t->ring_cap * sizeof *t->ring), get(f, t->node, t->node_cap * sizeof *t->node);
+}
+
+void simplex_save(const Simplex *s, void *file) {
+    FILE *f = file;
+    if (s->laid.card) refuse("the medium saved while it is laid on the card");
+    size_t head[] = {s->wave, s->ground, s->n_ports, s->port_of_len, s->n_v, s->max_depth, s->n_edges, s->ground_unordered, s->n_faces,
+                     s->tally_len, s->tube_len, s->act_len, s->prev_len, s->n_lent, s->n_stretch, s->n_spent, s->n_told,
+                     s->n_lent_tubes, s->n_stretch_tubes, s->n_waves, s->here, s->contexts, s->steps, s->heard, s->hits,
+                     s->births, s->moments, s->learns, s->heard_flow, s->most_flow, s->remainder, s->n_places, s->captured_hi,
+                     s->captured_lo, s->banded, s->band_first, s->ground_sums_cap, s->band_cap};
+    put_run(f, head, sizeof head / sizeof *head, sizeof *head);
+    put(f, s->port_sym, s->n_ports * sizeof *s->port_sym), put(f, s->port_v, s->n_ports * sizeof *s->port_v);
+    put(f, s->port_of, s->port_of_len * sizeof *s->port_of);
+    records_saved(f, &s->vx), blocks_saved(f, &s->ex), blocks_saved(f, &s->fx);
+    put(f, s->ground_sums, s->ground_sums_cap * sizeof *s->ground_sums), put(f, s->tally, s->tally_len * sizeof *s->tally);
+    for (size_t r = 0; r < s->tube_len; r++) put_run(f, s->tube[r].at, s->tube[r].len, sizeof *s->tube[r].at);
+    put(f, s->act_list, s->act_len * sizeof *s->act_list), put(f, s->prev_list, s->prev_len * sizeof *s->prev_list);
+    put_run(f, s->seen.w, s->seen.words, sizeof *s->seen.w);
+    for (size_t j = 0; j < s->n_lent; j++) lent_saved(f, &s->lent[j]);
+    for (size_t k = 0; k < s->n_stretch; k++) stretch_saved(f, &s->stretch[k]);
+    put(f, s->spent, s->n_spent * sizeof *s->spent), put(f, s->told, s->n_told * sizeof *s->told);
+    put(f, s->lent_tubes, s->n_lent_tubes * sizeof *s->lent_tubes);
+    put(f, s->stretch_tubes, s->n_stretch_tubes * sizeof *s->stretch_tubes), put_run(f, s->stretch_spans, s->n_stretch_tubes, sizeof *s->stretch_spans);
+    for (size_t w = 0; w < s->n_waves; w++) {
+        const Place *P = &s->waves[w];
+        put_run(f, P->act, P->act_len, sizeof *P->act), put_run(f, P->prev, P->prev_len, sizeof *P->prev), put_n(f, P->n_lent);
+        for (size_t j = 0; j < P->n_lent; j++) lent_saved(f, &P->lent[j]);
+        put_n(f, P->n_stretch);
+        for (size_t k = 0; k < P->n_stretch; k++) stretch_saved(f, &P->stretch[k]);
+        put_run(f, P->told, P->n_told, sizeof *P->told);
+    }
+    put(f, s->places, s->n_places * sizeof *s->places);
+    put(f, s->band_key, s->band_cap * sizeof *s->band_key), put(f, s->band_w, s->band_cap * sizeof *s->band_w);
+    put_run(f, s->epochs, s->epochs ? s->epochs_n << 1 : 0, sizeof *s->epochs);
+}
+
+void simplex_load(Simplex *s, void *file) {
+    FILE *f = file; /* into a medium made (simplex_init) and on the cores, all it held let go */
+    if (s->laid.card) refuse("the medium loaded while it is laid on the card");
+    size_t n_head, *head = get_run(f, &n_head, sizeof(size_t)), k = 0;
+    size_t unordered, contexts, learns; /* the three truths, as words */
+    size_t *fields[] = {&s->wave, &s->ground, &s->n_ports, &s->port_of_len, &s->n_v, &s->max_depth, &s->n_edges, &unordered, &s->n_faces,
+                        &s->tally_len, &s->tube_len, &s->act_len, &s->prev_len, &s->n_lent, &s->n_stretch, &s->n_spent, &s->n_told,
+                        &s->n_lent_tubes, &s->n_stretch_tubes, &s->n_waves, &s->here, &contexts, &s->steps, &s->heard, &s->hits,
+                        &s->births, &s->moments, &learns, &s->heard_flow, &s->most_flow, &s->remainder, &s->n_places, &s->captured_hi,
+                        &s->captured_lo, &s->banded, &s->band_first, &s->ground_sums_cap, &s->band_cap};
+    if (n_head != sizeof fields / sizeof *fields) refuse("a medium saved otherwise");
+    for (k = 0; k < n_head; k++) *fields[k] = head[k];
+    s->ground_unordered = unordered, s->contexts = contexts, s->learns = learns;
+    free(head);
+    s->port_cap = s->n_ports + 1, s->port_sym = resized(s->port_sym, s->port_cap, sizeof *s->port_sym), s->port_v = resized(s->port_v, s->port_cap, sizeof *s->port_v);
+    get(f, s->port_sym, s->n_ports * sizeof *s->port_sym), get(f, s->port_v, s->n_ports * sizeof *s->port_v);
+    s->port_of = resized(s->port_of, s->port_of_len + 1, sizeof *s->port_of), get(f, s->port_of, s->port_of_len * sizeof *s->port_of);
+    records_loaded(f, &s->vx), blocks_loaded(f, &s->ex), blocks_loaded(f, &s->fx);
+    s->ground_sums = resized(s->ground_sums, s->ground_sums_cap + 1, sizeof *s->ground_sums), get(f, s->ground_sums, s->ground_sums_cap * sizeof *s->ground_sums);
+    s->tally_cap = s->tally_len + 1, s->tally = resized(s->tally, s->tally_cap, sizeof *s->tally), get(f, s->tally, s->tally_len * sizeof *s->tally);
+    s->tube_cap = s->tube_len + 1, s->tube = nought(s->tube_cap, sizeof *s->tube);
+    for (size_t r = 0; r < s->tube_len; r++) s->tube[r].at = get_run(f, &s->tube[r].len, sizeof *s->tube[r].at), s->tube[r].cap = s->tube[r].len + 1;
+    s->act_cap = s->act_len + 1, s->act_list = resized(s->act_list, s->act_cap, sizeof *s->act_list), get(f, s->act_list, s->act_len * sizeof *s->act_list);
+    s->prev_cap = s->prev_len + 1, s->prev_list = resized(s->prev_list, s->prev_cap, sizeof *s->prev_list), get(f, s->prev_list, s->prev_len * sizeof *s->prev_list);
+    free(s->seen.w), s->seen.w = get_run(f, &s->seen.words, sizeof *s->seen.w), s->seen.cap = s->seen.words + 1;
+    bf_clear(&s->act_v), bf_clear(&s->prev_act_v);
+    for (size_t i = 0; i < s->act_len; i++) bf_set(&s->act_v, s->act_list[i]);
+    for (size_t i = 0; i < s->prev_len; i++) bf_set(&s->prev_act_v, s->prev_list[i]);
+    s->lent_cap = s->n_lent + 1, s->lent = nought(s->lent_cap, sizeof *s->lent);
+    for (size_t j = 0; j < s->n_lent; j++) lent_loaded(f, &s->lent[j]);
+    s->stretch_cap = s->n_stretch + 1, s->stretch = nought(s->stretch_cap, sizeof *s->stretch);
+    for (size_t j = 0; j < s->n_stretch; j++) stretch_loaded(f, &s->stretch[j]);
+    s->spent_cap = s->n_spent + 1, s->spent = resized(s->spent, s->spent_cap, sizeof *s->spent), get(f, s->spent, s->n_spent * sizeof *s->spent);
+    s->told_cap = s->n_told + 1, s->told = resized(s->told, s->told_cap, sizeof *s->told), get(f, s->told, s->n_told * sizeof *s->told);
+    s->lent_tubes_cap = s->n_lent_tubes + 1, s->lent_tubes = resized(s->lent_tubes, s->lent_tubes_cap, sizeof *s->lent_tubes);
+    get(f, s->lent_tubes, s->n_lent_tubes * sizeof *s->lent_tubes);
+    s->stretch_tubes_cap = s->n_stretch_tubes + 1, s->stretch_tubes = resized(s->stretch_tubes, s->stretch_tubes_cap, sizeof *s->stretch_tubes);
+    get(f, s->stretch_tubes, s->n_stretch_tubes * sizeof *s->stretch_tubes);
+    size_t n_spans;
+    free(s->stretch_spans), s->stretch_spans = get_run(f, &n_spans, sizeof *s->stretch_spans), s->stretch_spans_cap = n_spans + 1;
+    s->waves_cap = s->n_waves + 1, s->waves = nought(s->waves_cap, sizeof *s->waves);
+    for (size_t w = 0; w < s->n_waves; w++) {
+        Place *P = &s->waves[w];
+        P->act = get_run(f, &P->act_len, sizeof *P->act), P->act_cap = P->act_len + 1;
+        P->prev = get_run(f, &P->prev_len, sizeof *P->prev), P->prev_cap = P->prev_len + 1;
+        P->n_lent = get_n(f), P->lent_cap = P->n_lent + 1, P->lent = nought(P->lent_cap, sizeof *P->lent);
+        for (size_t j = 0; j < P->n_lent; j++) lent_loaded(f, &P->lent[j]);
+        P->n_stretch = get_n(f), P->stretch_cap = P->n_stretch + 1, P->stretch = nought(P->stretch_cap, sizeof *P->stretch);
+        for (size_t j = 0; j < P->n_stretch; j++) stretch_loaded(f, &P->stretch[j]);
+        P->told = get_run(f, &P->n_told, sizeof *P->told), P->told_cap = P->n_told + 1;
+    }
+    s->places_cap = s->n_places + 1, s->places = resized(s->places, s->places_cap, sizeof *s->places), get(f, s->places, s->n_places * sizeof *s->places);
+    s->band_key = resized(s->band_key, s->band_cap + 1, sizeof *s->band_key), s->band_w = resized(s->band_w, s->band_cap + 1, sizeof *s->band_w);
+    get(f, s->band_key, s->band_cap * sizeof *s->band_key), get(f, s->band_w, s->band_cap * sizeof *s->band_w);
+    size_t n_ep;
+    free(s->epochs), s->epochs = get_run(f, &n_ep, sizeof *s->epochs), s->epochs_cap = n_ep + 1, s->epochs_n = n_ep >> 1;
+    if (!n_ep) free(s->epochs), s->epochs = NULL, s->epochs_cap = s->epochs_n = 0;
+    free(s->face), free(s->u0_head), s->face = NULL, s->u0_head = NULL, s->face_cap = s->link_cap = 0, s->card_dirty = true;
 }
 
 /* Every face, laid out in the order born (a face's vertex is born with it, so face f's vertex is the f-th face vertex), each at
@@ -571,7 +728,7 @@ void simplex_free(Simplex *s) {
     free(s->tube);
     bf_free(&s->act_v), bf_free(&s->prev_act_v), bf_free(&s->seen);
     free(s->act_list), free(s->prev_list), free(s->chain), free(s->chain_in), free(s->chain_y), free(s->flow);
-    free(s->places), free(s->spent);
+    free(s->places), free(s->spent), free(s->epochs);
     for (size_t p = 0; p < s->n_waves; p++) { /* the waves put away; the medium's own is freed below */
         Place *w = &s->waves[p];
         for (size_t k = 0; k < w->n_stretch; k++)
@@ -2125,7 +2282,13 @@ static void lay(Simplex *s, Card *card) {
     for (size_t v = 0; v < n_v; v++) (void)packed(&o->vp, vx + v * M_FIELDS, M_FIELDS, pv + v * o->vp.words);
     for (size_t e = 0; e < used_e; e++) (void)packed(&o->ep, ex + (e << 1), X_FIELDS, pe + e * o->ep.words);
     L->fresh_v = n_v, vertices_hold(s, n_v), span_holds(L, S_EX, product(used_e, o->ep.words, "the edges")), span_holds(L, S_FX, used_f);
-    o->epochs = L->span[S_EPOCH], o->n_v = n_v, laid_run(s, "simplex_epochs_clear", n_v); /* the vertices laid: no epoch crossed yet */
+    o->epochs = L->span[S_EPOCH], o->n_v = n_v;
+    if (s->epochs) { /* the vertices laid with the epochs they were crossed in, those born since in none */
+        s->epochs = room_for(s->epochs, &s->epochs_cap, (n_v << 1) + 1, sizeof *s->epochs);
+        for (size_t v = s->epochs_n; v < n_v; v++) s->epochs[v << 1] = NONE, s->epochs[(v << 1) + 1] = 0;
+        card_put(card, o->epochs, s->epochs, words(n_v << 1));
+    }
+    else laid_run(s, "simplex_epochs_clear", n_v);
     card_put(card, o->vx, pv, words(n_v * o->vp.words)), card_put(card, o->ex, pe, words(used_e * o->ep.words)), card_put(card, o->fx, fx, words(used_f));
     free(vx), free(ex), free(fx), free(pv), free(pe);
     L->deepest = s->max_depth, L->tally_words = (s->tally_len > L->deepest ? s->tally_len : L->deepest + 1) << 1;
@@ -2242,6 +2405,8 @@ static void take_back(Simplex *s) {
     (void)tally_at(s, s->max_depth);
     size_t *tally = nought(s->tally_len << 1, sizeof *tally);
     card_get(card, tally, o->tally, words(s->tally_len << 1));
+    s->epochs = room_for(s->epochs, &s->epochs_cap, (n_v << 1) + 1, sizeof *s->epochs), card_get(card, s->epochs, o->epochs, words(n_v << 1));
+    s->epochs_n = n_v;
     for (size_t d = 0; d < s->tally_len; d++) s->tally[d] = (Tally){tally[d << 1], tally[(d << 1) + 1]};
     free(tally);
     size_t gl = vf(s, s->ground, V_EDGE_LEN);

@@ -2,6 +2,7 @@
 #include "holarchy/holarchy.h"
 
 #include <stdckdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -1385,4 +1386,96 @@ Knower holarchy_registers(Registers *r) {
     return (Knower){r, registers_hear, registers_follow, registers_rest, registers_says, false, false, registers_heed, registers_enter, NULL,
                     registers_telling, registers_says_at, NULL, registers_hear_rest}; /* nothing apart: it hears in order from the moment's
                                                                                        * start, beside the steps' parts apart */
+}
+
+/* ---- the holarchy saved and loaded, between moments: every level's medium (brought back from the card for it), runs and places,
+ * the places' lendings, the hold and the counts by run; its knowers are the caller's to save ---------------------------------- */
+
+static void put(FILE *f, const void *p, size_t bytes) {
+    if (bytes && fwrite(p, 1, bytes, f) != bytes) refuse("a holarchy saved");
+}
+static void get(FILE *f, void *p, size_t bytes) {
+    if (bytes && fread(p, 1, bytes, f) != bytes) refuse("a holarchy loaded");
+}
+static void put_n(FILE *f, size_t n) { put(f, &n, sizeof n); }
+static size_t get_n(FILE *f) {
+    size_t n;
+    get(f, &n, sizeof n);
+    return n;
+}
+static void put_run(FILE *f, const void *p, size_t n, size_t each) { put_n(f, n), put(f, p, hold_product(n, each, "a run saved")); }
+static void *get_run(FILE *f, size_t *n, size_t each) {
+    *n = get_n(f);
+    void *p = nought(*n + 1, each);
+    get(f, p, hold_product(*n, each, "a run loaded"));
+    return p;
+}
+
+static void runs_saved(FILE *f, const Runs *R) {
+    put_run(f, R->node, R->n_nodes, sizeof *R->node), put_run(f, R->kid, R->n_kid, sizeof *R->kid), put_run(f, R->gone, R->n_gone, sizeof *R->gone);
+}
+static void runs_loaded(FILE *f, Runs *R) {
+    runs_free(R);
+    R->node = get_run(f, &R->n_nodes, sizeof *R->node), R->node_cap = R->n_nodes + 1;
+    R->kid = get_run(f, &R->n_kid, sizeof *R->kid), R->kid_cap = R->n_kid + 1;
+    R->gone = get_run(f, &R->n_gone, sizeof *R->gone), R->gone_cap = R->n_gone + 1;
+}
+static void lendings_saved(FILE *f, const Lending *g, size_t n) {
+    put_n(f, n);
+    for (size_t j = 0; j < n; j++) put(f, &g[j], sizeof g[j]), runs_saved(f, &g[j].runs);
+}
+static Lending *lendings_loaded(FILE *f, size_t *n, size_t *cap) {
+    *n = get_n(f), *cap = *n + 1;
+    Lending *g = nought(*cap, sizeof *g);
+    for (size_t j = 0; j < *n; j++) get(f, &g[j], sizeof g[j]), memset(&g[j].runs, 0, sizeof g[j].runs), runs_loaded(f, &g[j].runs);
+    return g;
+}
+
+void holarchy_save(Holarchy *h, void *file) {
+    FILE *f = file;
+    Card *card = h->lv[0].m.laid.card;
+    if (card) holarchy_lay(h, NULL);
+    size_t head[] = {h->n, h->here, h->n_places, h->held, h->written, h->prompt_at, h->counted_cap, h->units, h->letters, h->asked_from, h->asked_names};
+    put_run(f, head, sizeof head / sizeof *head, sizeof *head);
+    for (size_t k = 0; k < h->n; k++) {
+        const Level *L = &h->lv[k];
+        size_t lh[] = {L->n_units, L->at, L->held, L->heard, L->most, L->n_places, L->cuts, L->stretched};
+        put_run(f, lh, sizeof lh / sizeof *lh, sizeof *lh), simplex_save(&L->m, f), runs_saved(f, &L->runs);
+        put(f, L->unit_node, L->n_units * sizeof *L->unit_node), put(f, L->places, L->n_places * sizeof *L->places);
+    }
+    lendings_saved(f, h->lending, h->n_lending);
+    for (size_t p = 0; p < h->n_places; p++) lendings_saved(f, h->places[p].lending, h->places[p].n_lending), put_n(f, h->places[p].prompt_at);
+    put(f, h->through, h->counted_cap * sizeof *h->through), put(f, h->ended, h->counted_cap * sizeof *h->ended);
+    hold_save(&h->hold, f);
+    if (card) holarchy_lay(h, card);
+}
+
+void holarchy_load(Holarchy *h, void *file) {
+    FILE *f = file; /* into a holarchy made as the saved one was (holarchy_init, holarchy_surfaces), laid
+                                             * on the card again where it is laid */
+    Card *card = h->lv[0].m.laid.card;
+    if (card) holarchy_lay(h, NULL);
+    size_t n_head, *head = get_run(f, &n_head, sizeof(size_t));
+    if (n_head != (1 << 1 << 1 << 1) + 1 + 1 + 1 || head[0] != h->n) refuse("a holarchy saved otherwise");
+    h->here = head[1], h->held = head[1 + 1 + 1], h->written = head[1 << 1 << 1], h->prompt_at = head[(1 << 1 << 1) + 1];
+    h->counted_cap = head[(1 << 1 << 1) + 1 + 1], h->units = head[(1 << 1 << 1) + 1 + 1 + 1], h->letters = head[1 << 1 << 1 << 1];
+    h->asked_from = head[(1 << 1 << 1 << 1) + 1], h->asked_names = head[(1 << 1 << 1 << 1) + 1 + 1];
+    size_t n_places = head[1 + 1];
+    free(head);
+    for (size_t k = 0; k < h->n; k++) {
+        Level *L = &h->lv[k];
+        size_t n_lh, *lh = get_run(f, &n_lh, sizeof(size_t));
+        L->n_units = lh[0], L->at = lh[1], L->held = lh[1 + 1], L->heard = lh[1 + 1 + 1], L->most = lh[1 << 1 << 1];
+        L->n_places = lh[(1 << 1 << 1) + 1], L->cuts = lh[(1 << 1 << 1) + 1 + 1], L->stretched = lh[(1 << 1 << 1) + 1 + 1 + 1];
+        free(lh), simplex_load(&L->m, f), runs_loaded(f, &L->runs);
+        L->unit_cap = L->n_units + 1, L->unit_node = resized(L->unit_node, L->unit_cap, sizeof *L->unit_node), get(f, L->unit_node, L->n_units * sizeof *L->unit_node);
+        L->places_cap = L->n_places + 1, L->places = resized(L->places, L->places_cap, sizeof *L->places), get(f, L->places, L->n_places * sizeof *L->places);
+    }
+    h->lending = lendings_loaded(f, &h->n_lending, &h->lending_cap);
+    h->n_places = n_places, h->places_cap = n_places + 1, h->places = nought(h->places_cap, sizeof *h->places);
+    for (size_t p = 0; p < n_places; p++) h->places[p].lending = lendings_loaded(f, &h->places[p].n_lending, &h->places[p].lending_cap), h->places[p].prompt_at = get_n(f);
+    h->through = resized(h->through, h->counted_cap + 1, sizeof *h->through), h->ended = resized(h->ended, h->counted_cap + 1, sizeof *h->ended);
+    get(f, h->through, h->counted_cap * sizeof *h->through), get(f, h->ended, h->counted_cap * sizeof *h->ended);
+    hold_load(&h->hold, f);
+    if (card) holarchy_lay(h, card);
 }

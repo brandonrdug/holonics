@@ -22,6 +22,9 @@ static size_t asks, shown_n;                  /* `asks=N`: each name heard befor
 static const char *asked_out, *shown_path;    /* `asked=OUT.pgm`; `shown=FILE:M`: M lines of FILE kept back, shown for a name */
 static size_t tail;       /* `tail=N`: of a world heard as many places, the last N octets (from a line's start) are heard at one
                            * place after the rest, the knowers telling: there their junctions learn their trust */
+static const char *save_to = NULL, *load_from = NULL; /* `save=FILE save_at=T`: the holarchy saved after moment T, and the run
+                                                         * ends; `load=FILE`: it is read back and the world heard on from there */
+static size_t save_at = 0;
 static size_t budget = 0; /* `budget=V`: the bottom level's medium kept within V vertices, three quarters of it kept as it passes */
 static size_t places = 1; /* `places=P`: the world heard as P places at once, each its own stretch of it, the bottom level on the
                            * card when there is one */
@@ -549,13 +552,25 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         for (size_t k = 0; k < places; k++) most = (k + 1) * bulk / places - k * bulk / places > most ? (k + 1) * bulk / places - k * bulk / places : most;
         if (card) holarchy_lay(&h, card);
         if (budget) h.lend_most = budget / places; /* the lendings bounded with the medium: its budget shared by the places */
-        size_t spent = 0, counted = 0, W = hold_lg((size_t)1 << (SPAN_PLACES >> 1)); /* the bits a letter, the second half of the moments */
-        for (size_t t = 0; t < most; t++) {
+        size_t spent = 0, counted = 0, W = hold_lg((size_t)1 << (SPAN_PLACES >> 1)), from = 0; /* the bits a letter, the second half of the moments */
+        if (load_from) {
+            FILE *lf = fopen(load_from, "rb");
+            if (!lf || fread(&from, sizeof from, 1, lf) != 1) fprintf(stderr, "holarchy: cannot load %s\n", load_from), exit(1);
+            holarchy_load(&h, lf), fclose(lf), from++;
+        }
+        for (size_t t = from; t < most; t++) {
             size_t m = 0;
             for (size_t k = 0; k < places; k++)
                 if (k * bulk / places + t < (k + 1) * bulk / places) place[m] = k, sym[m++] = buf[k * bulk / places + t];
             holarchy_moment(&h, m, place, sym);
             if (budget && h.lv[0].m.n_v > budget) holarchy_compact(&h, budget - (budget >> 1 >> 1));
+            if (save_to && t == save_at) {
+                FILE *sf = fopen(save_to, "wb");
+                if (!sf || fwrite(&t, sizeof t, 1, sf) != 1) fprintf(stderr, "holarchy: cannot save %s\n", save_to), exit(1);
+                holarchy_save(&h, sf), fclose(sf);
+                fprintf(stderr, "saved after moment %zu to %s\n", t, save_to);
+                exit(0);
+            }
             for (size_t i = 0; t >= most / 2 && i < m; i++, counted++) spent += h.lv[0].out[i].flow ? W - hold_lg(h.lv[0].out[i].flow) : W + ((size_t)1 << HOLD_FRACTION);
         }
         holarchy_heard(&h);
@@ -888,6 +903,9 @@ int main(int argc, char **argv) {
         if (!strncmp(argv[i], "cores=", 6)) cores = strtoull(argv[i] + 6, NULL, 10);
         else if (!strncmp(argv[i], "places=", 7)) places = strtoull(argv[i] + 7, NULL, 10);
         else if (!strcmp(argv[i], "bare")) bare = true;
+        else if (!strncmp(argv[i], "save=", 5)) save_to = argv[i] + 5;
+        else if (!strncmp(argv[i], "save_at=", 8)) save_at = strtoull(argv[i] + 8, NULL, 10);
+        else if (!strncmp(argv[i], "load=", 5)) load_from = argv[i] + 5;
         else if (!strncmp(argv[i], "budget=", 7)) budget = strtoull(argv[i] + 7, NULL, 10);
         else if (!strncmp(argv[i], "tail=", 5)) tail = strtoull(argv[i] + 5, NULL, 10);
         else if (!strncmp(argv[i], "trace=", 6)) traced = argv[i] + 6;
