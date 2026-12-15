@@ -359,9 +359,10 @@ void simplex_pairs_before(Simplex *s, size_t K, size_t *total, size_t *squares) 
 
 /* ---- the medium bounded: its cold leaves let go ---------------------------------------------------------------------------- */
 
-typedef struct { size_t n, v; } Cold; /* a leaf's counts and its vertex: the fewest counts first, the oldest of those first */
+typedef struct { size_t depth, n, v; } Cold; /* a leaf's depth, counts and vertex: the deepest first, then the fewest counts, then
+                                              * the oldest */
 
-static bool colder(Cold a, Cold b) { return a.n != b.n ? a.n < b.n : a.v < b.v; }
+static bool colder(Cold a, Cold b) { return a.depth != b.depth ? a.depth > b.depth : a.n != b.n ? a.n < b.n : a.v < b.v; }
 
 static void sort_cold(Cold *a, Cold *tmp, size_t n) {
     if (n <= 1) return;
@@ -374,7 +375,9 @@ static void sort_cold(Cold *a, Cold *tmp, size_t n) {
 }
 
 /* The medium kept to at most `keep` vertices where it holds more: a context of two symbols or more that leads to no face, holds
- * no place's wave and nothing written, is a leaf, and the leaves with the fewest counts, the oldest of those first, are let go.
+ * no place's wave and nothing written, is a leaf, and the deepest leaves are let go first, the fewest counts and the oldest of
+ * those first (16 MB of prose kept to 80% of its vertices: 1,847 millibits a letter against 1,843 whole; the fewest counts
+ * first over every depth, 1,849, and more of the panel's rows lost).
  * Its counts were credited to the shallower contexts as its edges were born, so every context it leaves says what it said; its
  * edges leave their depth's tallies. The vertices kept are numbered again in order, their runs laid anew. On the cores only. */
 void simplex_compact(Simplex *s, size_t keep) {
@@ -394,7 +397,7 @@ void simplex_compact(Simplex *s, size_t keep) {
     size_t n_cold = 0;
     Cold *cold = nought(n, sizeof *cold);
     for (size_t v = 0; v < n; v++)
-        if (!pin[v] && vf(s, v, V_DEPTH) > 1 && !vf(s, v, V_FACE_LEN)) cold[n_cold++] = (Cold){vf(s, v, V_N), v};
+        if (!pin[v] && vf(s, v, V_DEPTH) > 1 && !vf(s, v, V_FACE_LEN)) cold[n_cold++] = (Cold){vf(s, v, V_DEPTH), vf(s, v, V_N), v};
     Cold *tmp = nought(n_cold + 1, sizeof *tmp);
     sort_cold(cold, tmp, n_cold), free(tmp);
     for (size_t i = 0; i < n_cold && i < n - keep; i++) gone[cold[i].v] = true;
