@@ -264,6 +264,9 @@ void holarchy_enter(Holarchy *h, size_t k);
 /* Every level laid on the card: each level's moments are heard there, what the level above lends a place met first on its wave
  * and a place's stretches just before the ground; brought back (card NULL) to write. */
 void holarchy_lay(Holarchy *h, Card *card);
+/* Every level's medium kept within bounds: the bottom to `keep` vertices where it holds more, each level above by the same share,
+ * their coldest leaves let go (simplex_compact), brought back from the card for it and laid again. */
+void holarchy_compact(Holarchy *h, size_t keep);
 
 /* The world's places heard: every place's lendings but hers let go, for she writes from where she is. */
 void holarchy_heard(Holarchy *h);
