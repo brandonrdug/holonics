@@ -58,6 +58,49 @@ static size_t context(const Rings *r) { /* what each ring holds under its head, 
     return k + r->last * radix;
 }
 
+/* Zones about a centre (zoned). Along ring i of period P a place a and centre c lie a + P - c apart, from 1 to 2P - 1, read in
+ * steps of 2^s, s the binary places of P / 8, rounded to the nearest step: the zone's index along the ring. */
+static size_t zone_step(size_t period) { return hold_places(period >> 1 >> 1 >> 1); }
+static size_t zones_along(size_t period) { size_t s = zone_step(period); return (((period << 1) - 1 + ((size_t)1 << s >> 1)) >> s) + 1; }
+
+static size_t zone_of(const Rings *r, size_t p, const size_t *centre) {
+    size_t z = 0, radix = 1;
+    for (size_t i = 0; i < r->n_ring; i++) {
+        size_t P = r->ring[i].period, s = zone_step(P), a = p % P;
+        z += ((a + P - centre[i] + ((size_t)1 << s >> 1)) >> s) * radix, radix *= zones_along(P), p /= P;
+    }
+    return z;
+}
+
+static void middle(const Rings *r, size_t *centre) { /* the rings' middle */
+    for (size_t i = 0; i < r->n_ring; i++) centre[i] = r->ring[i].period >> 1;
+}
+
+static void centre_of(const Rings *r, const Met *turn, size_t n, size_t *centre) { /* the turn's places weighed by their kinds */
+    size_t total = 0;
+    for (size_t i = 0; i < r->n_ring; i++) centre[i] = 0;
+    for (size_t t = 0; t < n; t++) total += turn[t].kind;
+    if (!total) return middle(r, centre);
+    for (size_t i = 0, radix = 1; i < r->n_ring; radix *= r->ring[i++].period) {
+        size_t sum = 0;
+        for (size_t t = 0; t < n; t++) sum = hold_sum(sum, hold_product(turn[t].place / radix % r->ring[i].period, turn[t].kind, "a centre"), "a centre");
+        centre[i] = sum / total;
+    }
+}
+
+static void zoned_turn(const Rings *r, Met *turn, size_t n) { /* a whole turn's places become zones about its centre */
+    size_t centre[r->n_ring + 1];
+    centre_of(r, turn, n, centre);
+    for (size_t t = 0; t < n; t++) turn[t].place = zone_of(r, turn[t].place, centre);
+}
+
+static size_t cell_place(const Rings *r, size_t p) { /* a place inside a turn as the cells hold it: about the middle where zoned */
+    if (!r->zoned) return p;
+    size_t centre[r->n_ring + 1];
+    middle(r, centre);
+    return zone_of(r, p, centre);
+}
+
 static size_t turn(Rings *r, size_t sym) { /* the rings turn on a symbol; how many carried */
     size_t carried = 0;
     for (size_t i = 0; i < r->n_ring; i++) {
@@ -127,11 +170,11 @@ static void deal(Rings *r) {
 
 /* ---- the counts on the card ----------------------------------------------------------------------------------------------- */
 
-static size_t by_place_room(const Rings *r) { return r->places * r->nodes * BAND * sizeof(size_t); } /* the ground's, in octets */
-static size_t by_context_room(const Rings *r) { return r->places * r->band_contexts * r->nodes * BAND * sizeof(size_t); }
-static size_t fig_place_room(const Rings *r) { return r->places * ring_held(r->ringed) * BAND * sizeof(size_t); } /* a figure's */
+static size_t by_place_room(const Rings *r) { return r->zones * r->nodes * BAND * sizeof(size_t); } /* the ground's, in octets */
+static size_t by_context_room(const Rings *r) { return r->zones * r->band_contexts * r->nodes * BAND * sizeof(size_t); }
+static size_t fig_place_room(const Rings *r) { return r->zones * ring_held(r->ringed) * BAND * sizeof(size_t); } /* a figure's */
 static size_t fig_contexts(const Rings *r) { return ring_figure_contexts(r->ringed, r->band_contexts, r->n_ring + 1); }
-static size_t fig_context_room(const Rings *r) { return r->places * fig_contexts(r) * ring_held(r->ringed) * BAND * sizeof(size_t); }
+static size_t fig_context_room(const Rings *r) { return r->zones * fig_contexts(r) * ring_held(r->ringed) * BAND * sizeof(size_t); }
 
 /* A figure's one count more for kind y at place p in context k, at the nodes it holds along y's path. */
 static void figure_counted(const Rings *r, size_t *by_place, size_t *by_context, size_t p, size_t k, size_t y) {
@@ -193,7 +236,9 @@ static void unlay(Rings *r) { /* the counts on the card let go */
 
 static void lay(Rings *r) { /* the figures start again over the rings as they now are */
     figures_free(r), unlay(r);
-    r->places = rings_places(r), r->contexts = r->kinds, r->band_contexts = BAND;
+    r->places = rings_places(r), r->contexts = r->kinds, r->band_contexts = BAND, r->zones = r->places;
+    if (r->zoned && r->n_ring)
+        for (size_t i = 0, z = r->zones = 1; i < r->n_ring; i++) r->zones = z = hold_product(z, zones_along(r->ring[i].period), "the zones");
     for (size_t i = 0; i < r->n_ring; i++) r->contexts = hold_product(r->contexts, r->kinds, "the contexts"), r->band_contexts <<= 1;
     r->bands = 0;
     for (size_t k = r->kinds - 1; k; k >>= 1) r->bands++;
@@ -261,7 +306,7 @@ static size_t *scored(Rings *r, size_t B, const Met *mets, const size_t *w) {
     Card *c = r->card;
     RingOps *o = &r->on;
     size_t K = r->kinds, F = r->n_figure, n = r->places, W = sizeof(size_t), lanes = B * (F + 1);
-    o->kinds = K, o->places = r->places, o->contexts = r->contexts, o->n_turn = n, o->n_figure = F, o->batch = B;
+    o->kinds = K, o->places = r->zones, o->contexts = r->contexts, o->n_turn = n, o->n_figure = F, o->batch = B;
     o->bands = r->bands, o->digits = r->n_ring + 1, o->band_contexts = r->band_contexts, o->ringed = r->ringed;
     card_hold(c, o->turn, B * n * sizeof(Met)), card_put(c, o->turn, mets, B * n * sizeof(Met));
     card_hold(c, o->weight, (lanes << 1) * W), card_put(c, o->weight, w, (lanes << 1) * W);
@@ -312,6 +357,18 @@ static size_t chosen_by(const size_t *fin, size_t F) {
     return c;
 }
 
+static size_t name_of(const Figure *f);
+
+/* The figure a turn joins: the one that scored it best (chosen_by); one a name (by_name), the figure of the symbol it began after,
+ * founded where none holds it. */
+static size_t joins(const Rings *r, const size_t *fin, size_t began) {
+    size_t F = r->n_figure;
+    if (!r->by_name || began == NONE) return chosen_by(fin, F);
+    for (size_t f = 0; f < F; f++)
+        if (name_of(&r->figure[f]) == began) return f;
+    return F;
+}
+
 /* B turns scored against the F figures as they stood (scored, just before) join the figure each scored best, the last founding
  * one where it chose none, and their counts are added there, on the card and on the cores' mirror. */
 static void close_turns(Rings *r, size_t B, const Met *mets, const size_t *fins, const Waiting *wait) {
@@ -319,7 +376,7 @@ static void close_turns(Rings *r, size_t B, const Met *mets, const size_t *fins,
     size_t *chosen = nought(B, sizeof *chosen);
     for (size_t b = 0; b < B; b++) {
         const size_t *fin = fins + b * ((F + 1) << 1);
-        size_t c = chosen[b] = chosen_by(fin, F);
+        size_t c = chosen[b] = joins(r, fin, wait[b].began);
         if (r->knows) { /* what each figure scored the whole turn: they name it together (names) */
             r->ended = room_for(r->ended, &r->ended_cap, (F << 1) + 1, sizeof *r->ended);
             memcpy(r->ended, fin, (F << 1) * sizeof *r->ended), r->ended_n = F;
@@ -372,7 +429,7 @@ static void settle_once(Rings *r) {
     for (size_t b = 0; b < B; b++) dealt(r, r->wait[b].upper, r->wait[b].began, w + b * ((F + 1) << 1));
     const size_t *drive = scored(r, B, r->waiting, w), *ground = drive + B * n * DRIVES, *fin = ground + B * n;
     size_t done = 0;
-    while (done < B && chosen_by(fin + done * ((F + 1) << 1), F) != F) done++;
+    while (done < B && joins(r, fin + done * ((F + 1) << 1), r->wait[done].began) != F) done++;
     done += done < B; /* the turn that founds one joins too */
     for (size_t b = 0; b < done; b++) taken(r, drive + b * n * DRIVES, ground + b * n);
     close_turns(r, done, r->waiting, fin, r->wait);
@@ -385,139 +442,11 @@ static void settle_once(Rings *r) {
 
 void rings_settle(Rings *r) { while (r->n_wait) settle_once(r); }
 
-/* The turn's kinds moved by shift s (each ring's place by its own amount, s naming them in the radix of their widths), into out by
- * place with the context the rings would hold, turned from their lines as they stand (line: room for the lines, R and K more). */
-static void shifted_turn(const Rings *r, const size_t *kinds, size_t s, size_t *line, Met *out) {
-    size_t K = r->kinds, R = r->n_ring, lines = 0, last = r->last, back = 0;
-    for (size_t i = 0; i < R; lines += r->ring[i++].period) memcpy(line + lines, r->ring[i].line, r->ring[i].period * sizeof *line);
-    size_t *at = line + lines, *count = at + R;
-    memset(at, 0, R * sizeof *at), memset(count, 0, K * sizeof *count);
-    for (size_t p = 0; p < r->places; p++) back = ++count[kinds[p]] > count[back] ? kinds[p] : back;
-    for (size_t p = 0; p < r->places; p++) {
-        size_t src = 0, radix = 1, q = p, t = s, in = 1, context = 0, power = 1, off = 0;
-        for (size_t i = 0; i < R; i++) {
-            size_t period = r->ring[i].period, e = period >> 1 >> 1 >> 1, d = q % period, o = t % (e + e + 1), from = d + e;
-            if (from < o || from - o >= period) in = 0;
-            else src += (from - o) * radix;
-            q /= period, t /= e + e + 1, radix *= period;
-        }
-        size_t kind = in ? kinds[src] : back;
-        for (size_t i = 0; i < R; off += r->ring[i++].period) context += line[off + at[i]] * power, power *= K;
-        out[p] = (Met){p, context + last * power, kind};
-        for (size_t i = 0, o = 0; i < R; o += r->ring[i++].period) { /* the rings turn on it */
-            line[o + at[i]] = kind;
-            if (++at[i] < r->ring[i].period) break;
-            at[i] = 0;
-        }
-        last = kind;
-    }
-}
-
 static size_t name_of(const Figure *f) { /* the symbol its turns began after most often (NONE: none) */
     size_t most = 0, name = NONE;
     for (size_t i = 0; i < f->before.len; i++)
         if (f->before.n[i] > most || (f->before.n[i] == most && f->before.sym[i] < name)) most = f->before.n[i], name = f->before.sym[i];
     return name;
-}
-
-/* Each figure's ink, a binary place a place: set where its count of the coarse band's upper side passes the lower at the first
- * node (its counts by place, read off the card), as many spans a figure as the places take. Read again when the figures have
- * learned since. False where the figures hold no first node. */
-static bool inked(Rings *r) {
-    size_t F = r->n_figure, n = r->places, words = n / SPAN_PLACES + 1, H = ring_held(r->ringed), cp = fig_place_room(r) / sizeof(size_t);
-    if (!(r->ringed & 1)) return false;
-    if (r->ink_n == F && r->ink_turns == r->turns) return true;
-    size_t *counts = nought(F * cp + 1, sizeof *counts);
-    card_get(r->card, counts, r->on.f_place, F * cp * sizeof *counts);
-    r->ink = room_for(r->ink, &r->ink_cap, F * words + 1, sizeof *r->ink), memset(r->ink, 0, (F * words + 1) * sizeof *r->ink);
-    for (size_t f = 0; f < F; f++)
-        for (size_t p = 0; p < n; p++) {
-            const size_t *c = counts + f * cp + p * H * BAND;
-            if (c[1] > c[0]) r->ink[f * words + p / SPAN_PLACES] |= (span)1 << (p % SPAN_PLACES);
-        }
-    free(counts);
-    r->ink_n = F, r->ink_turns = r->turns;
-    return true;
-}
-
-void rings_shifts(Rings *r, const size_t *kinds, size_t other, size_t *best) {
-    size_t F = r->n_figure, n = r->places, S = 1, lines = 0, B, words = n / SPAN_PLACES + 1;
-    for (size_t f = 0; f < F; f++) best[f << 1] = 0, best[(f << 1) + 1] = NONE;
-    if (!F || !r->n_ring || !inked(r)) return;
-    for (size_t i = 0; i < r->n_ring; i++) { /* each ring moved by as much as an eighth of its period either way */
-        size_t e = r->ring[i].period >> 1 >> 1 >> 1;
-        S *= e + e + 1, lines += r->ring[i].period;
-    }
-    size_t *line = nought(lines + r->n_ring + r->kinds, sizeof *line), *w = nought((F + 1) << 1, sizeof *w), *sub = nought(F + 1, sizeof *sub);
-    size_t *miss = nought(F + 1, sizeof *miss), *least = nought(F + 1, sizeof *least), top = r->bands - 1;
-    span *ink = nought(S * words, sizeof *ink);
-    Met *met = nought(S * n, sizeof *met);
-    dealt(r, upper_place(r), other, w);
-    for (size_t s = 0; s < S; s++) { /* the turn at every shift, its ink a binary place a place */
-        shifted_turn(r, kinds, s, line, met + s * n);
-        for (size_t p = 0; p < n; p++) {
-            size_t y = met[s * n + p].kind, g = y ^ (y >> 1);
-            if (g >> top & 1) ink[s * words + p / SPAN_PLACES] |= (span)1 << (p % SPAN_PLACES);
-        }
-    }
-    for (size_t f = 0; f < F; f++) { /* each figure's least miss of the turn's ink over the shifts */
-        miss[f] = NONE;
-        for (size_t s = 0; s < S; s++) {
-            size_t m = 0;
-            for (size_t k = 0; k < words; k++) m += (size_t)__builtin_popcountll(ink[s * words + k] ^ r->ink[f * words + k]);
-            if (m < miss[f]) miss[f] = m, least[f] = s;
-        }
-    }
-    size_t n_sub = 0, names = 0; /* each name's figures that miss least, as many as the binary places of the names, and each
-                                  * figure with no name */
-    for (size_t f = 0; f < F; f++) {
-        size_t name = name_of(&r->figure[f]), g = 0;
-        while (g < f && name_of(&r->figure[g]) != name) g++;
-        names += g == f;
-    }
-    bool *took = nought(F + 1, sizeof *took);
-    for (size_t round = 0; round < hold_places(names); round++) {
-        size_t from = n_sub;
-        for (size_t f = 0; f < F; f++) {
-            size_t name = name_of(&r->figure[f]), k = from;
-            if (took[f]) continue;
-            while (k < n_sub && (name == NONE || name_of(&r->figure[sub[k]]) != name)) k++;
-            if (k == n_sub) sub[n_sub++] = f;
-            else if (miss[f] < miss[sub[k]]) sub[k] = f;
-        }
-        for (size_t k = from; k < n_sub; k++) took[sub[k]] = true;
-    }
-    free(took);
-    for (size_t i = 1; i < n_sub; i++) /* in order of the figures */
-        for (size_t j = i; j && sub[j - 1] > sub[j]; j--) {
-            size_t x = sub[j];
-            sub[j] = sub[j - 1], sub[j - 1] = x;
-        }
-    size_t W = (n_sub + 1) << 1, per = hold_product(hold_product(W, n, "a shift's room"), sizeof(size_t) << 1 << 1 << 1, "a shift's room");
-    for (B = S; B > 1 && hold_product(B, per, "the shifts' room") > card_spare(r->card) >> 1; B >>= 1) {}
-    size_t *ws = nought(B * W, sizeof *ws);
-    for (size_t k = 0; k <= n_sub; k++) ws[k << 1] = w[(k < n_sub ? sub[k] : F) << 1], ws[(k << 1) + 1] = w[((k < n_sub ? sub[k] : F) << 1) + 1];
-    for (size_t b = 1; b < B; b++) memcpy(ws + b * W, ws, W * sizeof *ws);
-    r->on.figures = card_span(r->card); /* a lane each for the chosen figures, each reading its figure's counts */
-    card_hold(r->card, r->on.figures, n_sub * sizeof *sub), card_put(r->card, r->on.figures, sub, n_sub * sizeof *sub);
-    r->n_figure = n_sub;
-    size_t U = 0; /* the shifts where a chosen figure missed least */
-    bool *in = nought(S, sizeof *in);
-    for (size_t k = 0; k < n_sub; k++) in[least[sub[k]]] = true;
-    for (size_t s = 0; s < S; s++)
-        if (in[s]) memmove(met + U * n, met + s * n, n * sizeof *met), U++;
-    free(in);
-    for (size_t s = 0; s < U; s += B) { /* the chosen figures score those shifts */
-        size_t m = U - s < B ? U - s : B;
-        const size_t *drive = scored(r, m, met + s * n, ws), *at = drive + m * n * DRIVES + m * n;
-        for (size_t b = 0; b < m; b++)
-            for (size_t k = 0; k < n_sub; k++) {
-                const size_t *x = at + b * W + (k << 1), f = sub[k];
-                if (above(x[0], x[1], best[f << 1], best[(f << 1) + 1])) best[f << 1] = x[0], best[(f << 1) + 1] = x[1];
-            }
-    }
-    r->n_figure = F, card_unspan(r->card, r->on.figures), r->on.figures = 0;
-    free(line), free(w), free(ws), free(sub), free(met), free(miss), free(least), free(ink);
 }
 
 /* A whole turn heard waits, and the batch is scored once it is as long as the run since a figure was last founded, and no longer
@@ -528,6 +457,7 @@ static void wait_turn(Rings *r) {
     r->waiting = room_for(r->waiting, &r->waiting_cap, (r->n_wait + 1) * n, sizeof *r->waiting);
     r->wait = room_for(r->wait, &r->wait_cap, r->n_wait + 1, sizeof *r->wait);
     memcpy(r->waiting + r->n_wait * n, r->turn, n * sizeof *r->turn);
+    if (r->zoned) zoned_turn(r, r->waiting + r->n_wait * n, n); /* counted at zones about its own centre */
     r->wait[r->n_wait++] = (Waiting){upper_place(r), r->began, NONE, 0};
     r->n_turn = 0, r->closed = NONE, r->wait_closed = true;
     if (r->n_wait >= (batch ? batch : 1)) settle_once(r);
@@ -550,7 +480,7 @@ static void mix_part(void *ctx, size_t core, size_t from, size_t to) { /* a run 
 
 static void mixed(Rings *r, size_t *drive) {
     if (r->undealt) deal(r);
-    size_t K = r->kinds, F = r->n_figure, p = rings_place(r), k = context(r), least = r->live[(F << 1) + 1], N = r->nodes, BC = r->band_contexts;
+    size_t K = r->kinds, F = r->n_figure, p = cell_place(r, rings_place(r)), k = context(r), least = r->live[(F << 1) + 1], N = r->nodes, BC = r->band_contexts;
     r->q = room_for(r->q, &r->q_cap, (F + 1) * K, sizeof *r->q);
     r->rooms = room_for(r->rooms, &r->rooms_cap, crew_size(r->crew) * N * NODE_ROOM, sizeof *r->rooms);
     Mix x = {r, p, k, r->k_place + p * N * BAND, r->k_context + p * BC * N * BAND};
@@ -579,6 +509,8 @@ static bool rings_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     size_t K = r->kinds, P = r->first, total = 0, down = 0; /* the kinds are the symbols P to P + K - 1 */
     r->q_said = false;
     if (!r->n_ring || !r->n_figure) return false; /* nothing before a ring is kept and a figure founded */
+    if (r->names_only && r->closed == NONE) return false; /* it names whole turns and draws none */
+    if (r->named_beside && r->closed != NONE) return false; /* rings that name stand beside it: they say what follows a turn */
     if (r->closed == NONE && r->other != NONE && !rings_place(r) && !(r->other < r->o_cap && r->o_began[r->other]))
         return false; /* after a symbol no turn ever began after: no pixel, and no share to lend */
     size_t *drive = nought(K, sizeof *drive);
@@ -613,7 +545,7 @@ static bool rings_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
         }
         for (size_t x = 0; x < n_sym; x++)
             if (x - P >= K) tilt[x] = whole ? (tilt[x] << HOLD_FRACTION) / whole : 0, followed += tilt[x];
-        for (size_t x = P; x - P < K && x < n_sym && followed; x++) tilt[x] = followed < one ? tilt[x] * (one - followed) / one : 0;
+        for (size_t x = P; x - P < K && x < n_sym && followed; x++) tilt[x] = followed < one && !r->names_only ? tilt[x] * (one - followed) / one : 0;
         if (followed) *state = 1;
         free(given);
     } else if (r->other != NONE && !rings_place(r)) { /* a symbol that is no pixel: a turn begins as often as one did after it */
@@ -639,6 +571,10 @@ void rings_other(Rings *r, size_t sym, bool learns) {
 }
 
 void rings_follow(Rings *r, size_t sym) {
+    if (r->names_only) { /* rings that name read a turn she says as one heeded, and name it so */
+        rings_heed(r, sym);
+        return;
+    }
     if (sym >= r->kinds) {
         rings_other(r, sym, false);
         return;
@@ -674,15 +610,23 @@ void rings_heed(Rings *r, size_t sym) {
     }
     if (r->undealt) deal(r); /* by the symbol before it, while that is still held */
     r->other = r->closed = NONE, r->saying = NONE;
+    size_t p = rings_place(r);
+    if (r->zoned && r->n_ring && r->n_figure) { /* the turn kept, and the weights it was dealt as it began */
+        if (!p) r->heed_w = room_for(r->heed_w, &r->heed_w_cap, (r->n_figure + 1) << 1, sizeof *r->heed_w), memcpy(r->heed_w, r->live, ((r->n_figure + 1) << 1) * sizeof *r->heed_w);
+        r->heeded = room_for(r->heeded, &r->heeded_cap, p + 1, sizeof *r->heeded), r->heeded[p] = (Met){p, context(r), sym};
+    }
     moved(r, sym); /* each figure's weight steps by its share of the symbol, as the card scores a turn heard */
     if (turn(r, sym) != r->n_ring || !r->n_ring) return;
     if (r->whole && r->n_figure) { /* a whole turn closed: what each figure scored of it names it, and it joins none */
         size_t F = r->n_figure, c = 0;
         r->ended = room_for(r->ended, &r->ended_cap, (F << 1) + 1, sizeof *r->ended);
         memcpy(r->ended, r->live, (F << 1) * sizeof *r->ended), r->ended_n = F;
-        for (size_t f = 0; r->shift_best && f < F; f++) /* a figure up to a shift: its best over the turn's shifts */
-            if (above(r->shift_best[f << 1], r->shift_best[(f << 1) + 1], r->ended[f << 1], r->ended[(f << 1) + 1]))
-                r->ended[f << 1] = r->shift_best[f << 1], r->ended[(f << 1) + 1] = r->shift_best[(f << 1) + 1];
+        if (r->zoned) { /* scored again whole, at zones about its own centre, from the weights it was dealt */
+            size_t n = r->places;
+            zoned_turn(r, r->heeded, n);
+            const size_t *drive = scored(r, 1, r->heeded, r->heed_w), *fin = drive + n * DRIVES + n;
+            memcpy(r->ended, fin, (F << 1) * sizeof *r->ended);
+        }
         for (size_t f = 1; f < F; f++)
             if (above(r->ended[f << 1], r->ended[(f << 1) + 1], r->ended[c << 1], r->ended[(c << 1) + 1])) c = f;
         r->closed = c, r->heard_close = true;
@@ -798,7 +742,7 @@ size_t rings_write(Rings *r, size_t *out) {
     card_get(r->card, gp, r->on.g_place, cp * W), card_get(r->card, gc, r->on.g_context, cc * W);
     card_get(r->card, fp, r->on.f_place + c * fp_n * W, fp_n * W), card_get(r->card, fc, r->on.f_context + c * fc_n * W, fc_n * W);
     for (size_t i = 0; i < r->places; i++) {
-        size_t p = rings_place(r);
+        size_t p = cell_place(r, rings_place(r));
         ring_cell(gp + p * N * BAND, gc + p * BC * N * BAND, fp + p * H * BAND, fc + p * fig_contexts(r) * H * BAND, K, r->bands, r->n_ring + 1, context(r), r->ringed, room, NULL, q);
         out[i] = simplex_pick_of(r->mouth, q, K);
         (void)turn(r, out[i]);
@@ -848,7 +792,7 @@ void rings_free(Rings *r) {
     for (size_t i = 0; i < r->n_ring; i++) free(r->ring[i].line);
     free(r->ring), free(r->above), free(r->tried), free(r->figure), free(r->factorial.at), free(r->turn), free(r->back), free(r->zeros);
     free(r->k_place), free(r->k_context), free(r->kf_place), free(r->kf_context), free(r->live), free(r->q), free(r->rooms);
-    free(r->ended), free(r->o_seen), free(r->o_began), free(r->waiting), free(r->wait), free(r->ink);
+    free(r->ended), free(r->o_seen), free(r->o_began), free(r->waiting), free(r->wait), free(r->heeded), free(r->heed_w);
     memset(r, 0, sizeof *r);
 }
 
