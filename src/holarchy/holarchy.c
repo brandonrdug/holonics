@@ -753,12 +753,19 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
     }
     size_t need = live - keep, b = 0, had = 0;
     while (b < SPAN_PLACES && had + bins[b] < need) had += bins[b++];
+    for (size_t x = 1; x < n; x++) pin[x] = bin_of[x] && bin_of[x] - 1 <= b; /* now: let go */
+    for (size_t x = 1; x < n; x++) { /* each parent's children kept in one pass (one at a time, level 1's root, a child for each
+                                       * unit it begins with, took 18 of the 21 seconds a 64 MB hearing let go) */
+        if (!pin[x] || bin_of[R->node[x].parent] == NONE) continue;
+        Spelling *up = &R->node[R->node[x].parent];
+        size_t *kid = R->kid + up->kid_off, w = 0;
+        for (size_t i = 0; i < up->kid_len; i++)
+            if (!pin[kid[i]]) kid[w++] = kid[i];
+        up->kid_len = w, bin_of[R->node[x].parent] = NONE;
+    }
     for (size_t x = 1; x < n; x++) {
-        if (!bin_of[x] || bin_of[x] - 1 > b) continue;
-        Spelling *z = &R->node[x], *up = &R->node[z->parent];
-        size_t *kid = R->kid + up->kid_off, i = 0;
-        while (i < up->kid_len && kid[i] != x) i++;
-        memmove(kid + i, kid + i + 1, (up->kid_len - i - 1) * sizeof *kid), up->kid_len--;
+        if (!pin[x]) continue;
+        Spelling *z = &R->node[x];
         if (z->n != NONE && z->n < L->n_units) { /* its unit spelled by nothing, and its number named again before a new one */
             L->unit_node[z->n] = 0;
             L->unit_gone = room_for(L->unit_gone, &L->unit_gone_cap, L->n_unit_gone + 1, sizeof *L->unit_gone), L->unit_gone[L->n_unit_gone++] = z->n;
