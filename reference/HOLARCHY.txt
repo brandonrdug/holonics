@@ -1,15 +1,15 @@
 units heard=4032 L0_units=135 L1_symbols=135 cuts='the dog |heard a cow. ' '|my aunt |fed the king. '
 write prompt='the dog ' wrote='saw the king. a bird met a cow. my aunt fed her son. the cat her son. a bird met the king. my aunt heard the fox. a bird'
-voices heard=21503 L1_symbols=259 span=32 classes=3 trans=1 0 1,0 0 4,1 4 4
-voices prompt='i fed my cat. ' held=2 wrote='i heard my dog. i heard my cat. it was late. a bird sang. the sun set. i met my dog. i met my cat. it was late. a bird sang. the sun set. she fed her dog. she fed her cat. it was late. a bird sang. th'
-voices prompt='she fed her cat. ' held=2 wrote='son. a bird sang. the sun set. the cow ran. a bird sang. she fed her son. a bird sang. the sun set. the cow ran. she met her fox. she met her dog. the sun set. it was late. a bird sang. she fed her so'
-places heard=4032 L0_units=141 L1_symbols=141 wrote='saw her son. a bird fed the king. my aunt fed the king. the dog fed the king. my aunt met the fox. the cat met the king.'
-places said heard=4037 hits=3438 wrote='fed her son. a bird saw the king. my aunt met a cow. the cat fed the fox. the dog met a cow. the dog heard her son. the '
-places voices L1_symbols=323 span=0 classes=0 trans=
-places voices held=0 wrote='saw her fox. the cow ran. a bird sang. it was late. she heard her cat. she saw her fox. she saw her son. a bird sang. it was late. the cow ran. she heard her fox. the cow ran. a bird sang. it was late'
-voiced plain prompt='i fed my cat. ' own=9 other=5 class=None said='i fed my fox. i fed my son. a bird sang. it was late. the cow ran. i fed my fox. the cow ran. the sun set. it was late. i heard my cat. it was late. the cow ran. the sun set. she met her dog. she met '
-voiced plain prompt='she fed her cat. ' own=5 other=6 class=None said='it was late. the cow ran. the sun set. she fed her dog. the sun set. it was late. a bird sang. i heard my son. a bird sang. the sun set. the cow ran. a bird sang. she fed her son. a bird sang. the sun'
-voiced held prompt='i fed my cat. ' own=11 other=0 class=2 said='i fed my dog. the sun set. it was late. a bird sang. the sun set. i saw my dog. i saw my cat. i saw my fox. the cow ran. a bird sang. it was late. i heard my cat. it was late. a bird sang. the sun set'
-voiced held prompt='she fed her cat. ' own=9 other=5 class=2 said='she fed her dog. the sun set. it was late. a bird sang. she fed her son. she fed her fox. she fed her she fed my fox. she fed her cat. it was late. the cow ran. the sun set. it was late. she heard her'
-bound plain heard=39514 separators='' rests='' units=0 edges=0 hits=0 tries=0 said='Sam./The fro|Ivy./The elk'
+voices heard=21503 L1_symbols=260 span=32 classes=5 trans=1 0 0 1 1,1 0 2 0 0,0 0 0 0 3,0 1 0 0 0,1 2 1 0 1
+voices prompt='i fed my cat. ' held=4 wrote='i heard my fox. i heard my son. a bird sang. it was late. the cow ran. i met my fox. the cow ran. a bird sang. it was late. i fed my cat. i fed my fox. the cow ran. a bird sang. it was late. i saw my '
+voices prompt='she fed her cat. ' held=4 wrote='son. a bird sang. it was late. the cow ran. she heard her fed my fed her cat. she fed her fox. the cow ran. the sun set. it was late. she saw her cat. she saw her fox. the cow ran. the sun set. it was'
+places heard=4032 L0_units=140 L1_symbols=140 wrote='saw her son. the cat met a cow. the dog heard her son. my aunt saw the king. my aunt fed the king. my aunt fed a cow. th'
+places said heard=4037 hits=3420 wrote='met the king. the cat heard her son. the dog saw a cow. a bird heard the fox. my aunt saw the king. the dog fed the dog '
+places voices L1_symbols=321 span=0 classes=0 trans=
+places voices held=0 wrote='saw her fox. the cow ran. a bird sang. it was late. she saw her cat. she saw her fox. she saw her cat. it was late. the cow ran. the sun set. she fed her fox. the cow ran. a bird sang. it was late. i '
+voiced plain prompt='i fed my cat. ' own=2 other=13 class=None said='it was late. the cow ran. the sun set. it was late. she met her son. she met her son. she met her fox. she met her dog. the sun set. the cow ran. a bird sang. she fed her son. she fed her fox. she met'
+voiced plain prompt='she fed her cat. ' own=8 other=6 class=None said='she fed her dog. she fed her cat. it was late. a bird sang. the sun set. she saw her fox. the cow ran. a bird sang. it was late. i heard my cat. i heard my fox. i heard my son. a bird sang. the sun se'
+voiced held prompt='i fed my cat. ' own=5 other=7 class=4 said='it was late. the cow ran. the sun set. it was late. she saw her cat. she fed her dog. i fed my fed her cat. it was late. the cow ran. the sun set. it was late. she heard her cat. it was late. the cow '
+voiced held prompt='she fed her cat. ' own=15 other=6 class=4 said='she fed her dog. she fed her fed her cat. she fed her dog. i heard my son. a bird sang. the sun set. the cow ran. a bird sang. she fed her son. a bird sang. the sun set. the cow ran. a bird sang. she '
+bound plain heard=39514 separators='' rests='' units=0 edges=0 hits=0 tries=0 said='Sam./The fro|Max./The wol'
 bound binder heard=39514 separators='/ .' rests='/.' units=64 edges=8 hits=941 tries=1174 said='Emma./The do|Alice the bo'

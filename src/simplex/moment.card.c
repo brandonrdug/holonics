@@ -160,7 +160,7 @@ static bool share_of(MomentOps o, size_t v, Deal *d, size_t *whole) { /* what v 
     const size_t *tb = at(o.tube) + (tube_index(o, v) << 1);
     size_t n = V(v, M_N), len = V(v, M_EDGE_LEN), dep = V(v, M_DEPTH);
     size_t den = plus(ONCE(dep), TWICE(dep) << 1), disc = ONCE(dep), shift = 0;
-    if (!den) den = 1, disc = 0;
+    if (!disc) den = 1, disc = 1; /* none holding one count: one count held back */
     size_t total = times(n, den) - times(disc, len);
     if (!total) return false;
     size_t all = times(n, den);
@@ -289,7 +289,7 @@ static void str_meet(MomentOps o, size_t i, size_t k, size_t pl, size_t *wave, s
     for (size_t w = 0; w < T_WORDS; w++) t[w] = 0;
     if (!n || !*wave) return;
     size_t den = r[R_ONCE] + (r[R_TWICE] << 1), disc = r[R_ONCE];
-    if (!den) den = 1, disc = 0;
+    if (!disc) den = 1, disc = 1; /* none holding one count: one count held back */
     size_t total = times(n, den) - times(disc, r[R_TYPES]), all = times(n, den), as = 0, sh = 0, hs = 0;
     if (!total) return;
     while ((all >> as) >> (SPAN_PLACES >> 1)) as++;
