@@ -720,11 +720,8 @@ void holarchy_compact(Holarchy *h, size_t keep) {
     size_t was = h->lv[0].m.n_v;
     for (size_t k = 0; k < h->n && was > keep; k++) { /* each level by the bottom's share: the bottom to keep, the levels above alike */
         Simplex *m = &h->lv[k].m;
-        Card *card = m->laid.card;
         size_t n = m->n_v, to = k ? (size_t)((unsigned __int128)n * keep / was) : keep;
-        if (card) simplex_lay(m, NULL);
-        simplex_compact(m, to);
-        if (card) simplex_lay(m, card);
+        simplex_compact(m, to); /* where it is laid, on the card */
     }
 }
 

@@ -174,7 +174,7 @@ enum { T_HELD, T_SHIFT, T_TOTAL, T_DEN, T_DISC, T_Y, T_LO, T_CREDIT, T_CARRIED, 
        * moment: what it holds of the wave and how it deals, what it gives the world's symbol and the ports below it, its credit */
 enum { L_REQ, L_ETOUCH, L_FTOUCH, L_TOUCHED, L_BORN, L_NEED_E, L_NEED_F, L_GROW, L_FREED, /* a moment's lists and needs,
        * emptied as it begins; whether a tube's row must grow; the runs let go */
-       L_DEEPEST, L_WIDEST, L_USED_E, L_USED_F, L_CHUNKS, L_FLANES, L_LANES, L_WORDS }; /* the deepest vertex, the most active a
+       L_DEEPEST, L_WIDEST, L_USED_E, L_USED_F, L_CHUNKS, L_FLANES, L_LANES, L_GONE_E, L_GONE_V, L_WORDS }; /* the deepest vertex, the most active a
        * place has had, the pools' use, the chunks of edges the moment deals, the faces its vertices' new runs hold, the lanes of
        * the places' paths */
 enum { FA_COUNT, FA_BASE, FA_LEN, FA_OLD, FA_NEW, FA_WORDS }; /* a vertex asked for faces: its lanes merging them and the first,
@@ -211,6 +211,10 @@ typedef struct {
     size_t chunk_at, chunk, n_chunk;                /* each junction on a path's first chunk; the chunks, and how many */
     size_t lane_at, lane_first, n_lanes;            /* the lanes of the places' paths, a junction each: each one's place lane,
                                                      * each place lane's first, and how many */
+    size_t cmark, cto, cbins, cvx, cbin, cdepth, cblock; /* letting go where it is laid (simplex_compact): each vertex's mark
+                                                     * (nought kept, else its leaf's bin and one), its number anew (NONE: let go),
+                                                     * the leaves by bin, the records moved, the last bin let go, the deepest depth
+                                                     * and the run of vertices a lane numbers */
     size_t pairs;                                   /* by (port, port): the counts of the faces of the contexts of two that
                                                      * end in the first and lead to the second, and their squares */
     size_t face_at, face_tmp;                       /* each vertex asked for faces, FA_WORDS; its old faces copied aside */

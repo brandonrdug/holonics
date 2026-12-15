@@ -359,31 +359,22 @@ void simplex_pairs_before(Simplex *s, size_t K, size_t *total, size_t *squares) 
 
 /* ---- the medium bounded: its cold leaves let go ---------------------------------------------------------------------------- */
 
-typedef struct { size_t depth, n, v; } Cold; /* a leaf's depth, counts and vertex: the deepest first, then the fewest counts, then
-                                              * the oldest */
-
-static bool colder(Cold a, Cold b) { return a.depth != b.depth ? a.depth > b.depth : a.n != b.n ? a.n < b.n : a.v < b.v; }
-
-static void sort_cold(Cold *a, Cold *tmp, size_t n) {
-    if (n <= 1) return;
-    size_t mid = n >> 1, i = 0, j = mid, k = 0;
-    sort_cold(a, tmp, mid), sort_cold(a + mid, tmp + mid, n - mid);
-    while (i < mid && j < n) tmp[k++] = colder(a[j], a[i]) ? a[j++] : a[i++];
-    while (i < mid) tmp[k++] = a[i++];
-    while (j < n) tmp[k++] = a[j++];
-    memcpy(a, tmp, n * sizeof *a);
-}
-
 /* The medium kept to at most `keep` vertices where it holds more: a context of two symbols or more that leads to no face, holds
  * no place's wave and nothing written, is a leaf, and the deepest leaves are let go first, the fewest counts and the oldest of
  * those first (16 MB of prose kept to 80% of its vertices: 1,847 millibits a letter against 1,843 whole; the fewest counts
  * first over every depth, 1,849, and more of the panel's rows lost).
  * Its counts were credited to the shallower contexts as its edges were born, so every context it leaves says what it said; its
  * edges leave their depth's tallies. The vertices kept are numbered again in order, their runs laid anew. On the cores only. */
+static void compact_laid(Simplex *s, size_t keep);
+static size_t words(size_t n);
+
 void simplex_compact(Simplex *s, size_t keep) {
-    if (s->laid.card) refuse("the medium compacted while it is laid on the card");
     size_t n = s->n_v;
     if (n <= keep) return;
+    if (s->laid.card) {
+        compact_laid(s, keep);
+        return;
+    }
     bool *pin = nought(n, sizeof *pin), *gone = nought(n, sizeof *gone), *leaf = nought(n, sizeof *leaf);
     pin[s->ground] = true;
     for (size_t p = 0; p < s->n_ports; p++) pin[s->port_v[p]] = true;
@@ -394,14 +385,17 @@ void simplex_compact(Simplex *s, size_t keep) {
         for (size_t i = 0; i < s->waves[w].prev_len; i++) pin[s->waves[w].prev[i]] = true;
     }
     for (size_t i = 0; i < s->n_spent; i += 1 + 1) pin[s->spent[i]] = true;
-    size_t n_cold = 0;
-    Cold *cold = nought(n, sizeof *cold);
+    size_t deepest = 0; /* the leaves' bins, the deepest first, then the fewest places of counts: whole bins let go, as on the card */
+    for (size_t v = 0; v < n; v++) deepest = vf(s, v, V_DEPTH) > deepest ? vf(s, v, V_DEPTH) : deepest;
+    size_t n_bins = product(deepest + 1, SPAN_PLACES + 1, "the leaves' bins"), *bins = nought(n_bins, sizeof *bins), *bin_of = nought(n, sizeof *bin_of);
     for (size_t v = 0; v < n; v++)
-        if (!pin[v] && vf(s, v, V_DEPTH) > 1 && !vf(s, v, V_FACE_LEN)) cold[n_cold++] = (Cold){vf(s, v, V_DEPTH), vf(s, v, V_N), v};
-    Cold *tmp = nought(n_cold + 1, sizeof *tmp);
-    sort_cold(cold, tmp, n_cold), free(tmp);
-    for (size_t i = 0; i < n_cold && i < n - keep; i++) gone[cold[i].v] = true;
-    free(cold), free(pin), free(leaf);
+        if (!pin[v] && vf(s, v, V_DEPTH) > 1 && !vf(s, v, V_FACE_LEN))
+            bin_of[v] = (deepest - vf(s, v, V_DEPTH)) * (SPAN_PLACES + 1) + places_of(vf(s, v, V_N)) + 1, bins[bin_of[v] - 1]++;
+    size_t need = n - keep, b = 0, had = 0;
+    while (b + 1 < n_bins && had + bins[b] < need) had += bins[b++];
+    for (size_t v = 0; v < n; v++) gone[v] = bin_of[v] && bin_of[v] - 1 <= b;
+    free(bins), free(bin_of);
+    free(pin), free(leaf);
     size_t *to = nought(n, sizeof *to), kept = 0; /* each vertex kept, its number anew */
     for (size_t v = 0; v < n; v++) to[v] = gone[v] ? NONE : kept++;
     for (size_t v = 0; v < n; v++) { /* a leaf let go leaves its depth's tallies */
@@ -446,6 +440,48 @@ void simplex_compact(Simplex *s, size_t keep) {
     if (s->v_wave) memset(s->v_wave, 0, s->wave_cap * sizeof *s->v_wave), memset(s->prev_wave, 0, s->wave_cap * sizeof *s->prev_wave);
     s->card_dirty = true;
     free(to), free(gone);
+}
+
+/* Where it is laid, the leaves let go on the card: the deepest bins first and the fewest places of counts in them, whole bins
+ * till as many as must go have gone; the vertices kept numbered anew and their records moved down, nothing brought back. */
+static void compact_laid(Simplex *s, size_t keep) {
+    Laid *L = &s->laid;
+    Card *card = L->card;
+    MomentOps *o = &L->o;
+    size_t n = s->n_v, lists[L_WORDS], P = L->places;
+    card_get(card, lists, o->lists, words(L_WORDS));
+    size_t deepest = lists[L_DEEPEST], block = (size_t)1 << (SPAN_PLACES >> 1 >> 1), runs = (n + block - 1) / block;
+    size_t n_bins = product(deepest + 1, SPAN_PLACES + 1, "the leaves' bins"), room = (n_bins > runs ? n_bins : runs) + 1;
+    size_t *bins = nought(room, sizeof *bins);
+    o->n_v = n, o->places = P, o->ports = s->n_ports, o->cdepth = deepest, o->cblock = block;
+    o->cmark = card_alloc(card, words(n)), o->cto = card_alloc(card, words(n)), o->cbins = card_alloc(card, words(room));
+    card_put(card, o->cbins, bins, words(room));
+    laid_run(s, "simplex_compact_clear", n), laid_run(s, "simplex_compact_hold", P), laid_run(s, "simplex_compact_bins", n);
+    card_get(card, bins, o->cbins, words(n_bins));
+    size_t need = n - keep, b = 0, had = 0;
+    while (b + 1 < n_bins && had + bins[b] < need) had += bins[b++];
+    lists[L_GONE_E] = lists[L_GONE_V] = 0, card_put(card, o->lists, lists, words(L_WORDS));
+    o->cbin = b, laid_run(s, "simplex_compact_gone", n);
+    laid_run(s, "simplex_compact_runs", runs);
+    card_get(card, bins, o->cbins, words(runs));
+    size_t kept = 0;
+    for (size_t r = 0; r < runs; r++) {
+        size_t k = bins[r];
+        bins[r] = kept, kept += k;
+    }
+    card_put(card, o->cbins, bins, words(runs));
+    laid_run(s, "simplex_compact_ids", runs);
+    o->cvx = card_alloc(card, words(product(kept, o->vp.words, "the vertices kept")));
+    laid_run(s, "simplex_compact_faces", n);
+    size_t lanes = kept > P ? kept : P;
+    o->cbin = kept, laid_run(s, "simplex_compact_back", lanes > s->n_ports ? lanes : s->n_ports);
+    card_get(card, lists, o->lists, words(L_WORDS));
+    s->n_edges -= lists[L_GONE_E], s->n_faces -= lists[L_GONE_V];
+    s->n_v = kept, o->n_v = kept, L->fresh_v = kept;
+    card_get(card, s->port_v, o->port_v, words(s->n_ports));
+    card_free(card, o->cmark), card_free(card, o->cto), card_free(card, o->cbins), card_free(card, o->cvx);
+    o->cmark = o->cto = o->cbins = o->cvx = 0;
+    free(bins);
 }
 
 /* Every face, laid out in the order born (a face's vertex is born with it, so face f's vertex is the f-th face vertex), each at
