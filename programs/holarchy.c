@@ -364,20 +364,27 @@ static void ask_row(void *ctx, size_t i, unsigned char *answer) { /* a panel's r
     named = h->asked_names - named, memcpy(answer + cap, &named, sizeof named);
 }
 
-typedef struct { Holarchy *h; const size_t *names; const unsigned char *shown; size_t asks, turn, line_n; const size_t *shifts; } Sight;
+typedef struct { Holarchy *h; const size_t *names; const unsigned char *shown; size_t asks, turn, line_n, each; const size_t *shifts; } Sight;
 
+/* A name's asks are one process: the first begins where the hearing left her, and each after it where the one before left her
+ * remainders, so its drawings differ as hers do. Begun alike, the 16 asks of a name were one drawing 16 times (December 14: "112
+ * of 160 drawn as asked" was 7 names of 10). The question of the name's first ask asks them all, into its own slot and the next. */
 static void ask_drawn(void *ctx, size_t i, unsigned char *out) { /* a name asked for: the raster she draws after it, each pixel's
                                                                  * grey, then whether she names it, then its lit pixels */
     const Sight *g = ctx;
     Holarchy *h = g->h;
-    size_t name = g->names[i / g->asks], lit = 0, named;
-    afresh(h), holarchy_reset(h), holarchy_hear(h, '\n'), holarchy_hear(h, name), holarchy_hear(h, pixel_first);
-    for (size_t k = 1; k < g->turn; k++) {
-        size_t y = holarchy_say(h);
-        out[k] = (unsigned char)(y - pixel_first < pixel_kinds ? (y - pixel_first) * 255 / (pixel_kinds - 1) : 128);
-        lit += y != pixel_first && y - pixel_first < pixel_kinds;
+    if (i % g->asks) return; /* asked with the name's first */
+    for (size_t a = 0; a < g->asks; a++, out += g->each) {
+        size_t name = g->names[i / g->asks], lit = 0, named;
+        if (!a) afresh(h);
+        holarchy_reset(h), holarchy_hear(h, '\n'), holarchy_hear(h, name), holarchy_hear(h, pixel_first);
+        for (size_t k = 1; k < g->turn; k++) {
+            size_t y = holarchy_say(h);
+            out[k] = (unsigned char)(y - pixel_first < pixel_kinds ? (y - pixel_first) * 255 / (pixel_kinds - 1) : 128);
+            lit += y != pixel_first && y - pixel_first < pixel_kinds;
+        }
+        named = holarchy_say(h) == name, memcpy(out + g->turn, &named, sizeof named), memcpy(out + g->turn + sizeof named, &lit, sizeof lit);
     }
-    named = holarchy_say(h) == name, memcpy(out + g->turn, &named, sizeof named), memcpy(out + g->turn + sizeof named, &lit, sizeof lit);
 }
 
 static void ask_shown(void *ctx, size_t q, unsigned char *out) { /* a raster she never heard, with no name before it: the name she says */
@@ -391,12 +398,16 @@ static void ask_shown(void *ctx, size_t q, unsigned char *out) { /* a raster she
     memcpy(out, &said, sizeof said);
 }
 
-static void ask_began(void *ctx, size_t i, unsigned char *out) { /* a name alone: what she says after it */
+static void ask_began(void *ctx, size_t i, unsigned char *out) { /* a name alone, its asks in one process: what she says after it */
     const Sight *g = ctx;
     Holarchy *h = g->h;
-    afresh(h), holarchy_reset(h), holarchy_hear(h, '\n'), holarchy_hear(h, g->names[i / g->asks]);
-    size_t said = holarchy_say(h);
-    memcpy(out, &said, sizeof said);
+    if (i % g->asks) return;
+    for (size_t a = 0; a < g->asks; a++, out += sizeof(size_t)) {
+        if (!a) afresh(h);
+        holarchy_reset(h), holarchy_hear(h, '\n'), holarchy_hear(h, g->names[i / g->asks]);
+        size_t said = holarchy_say(h);
+        memcpy(out, &said, sizeof said);
+    }
 }
 
 typedef struct { Rows *rows; Sight *sight; size_t n_rows, n_drawn; } Questions;
@@ -607,9 +618,10 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     }
     if (shifts) fprintf(stderr, "shifts: %zu rasters shown by %zu figures, each name's figures that miss its ink least at their shifts, in %zu ms\n", n_shown, rings.n_figure, now_ms() - t_shift);
     free(kinds);
-    Sight g = {&h, names, shown, asks, turn, line_n, shifts};
+    size_t each = 4096 + 4096 + 4096;
+    Sight g = {&h, names, shown, asks, turn, line_n, each, shifts};
     Questions qs = {&rows, &g, n_rows, n_names * asks}; /* the rows, the names asked for and the rasters shown, at once */
-    size_t each = 4096 + 4096 + 4096, named, lit_one, as_asked = 0, lit = 0, began = 0, right = 0, a_name = 0;
+    size_t named, lit_one, as_asked = 0, lit = 0, began = 0, right = 0, a_name = 0;
     unsigned char *answers = asked_apart(n_rows + n_names * asks + n_shown, n_rows, each, ask_any, &qs);
     for (size_t i = 0; i < n_rows; i++)
         fputs((const char *)answers + i * each, stdout), memcpy(&named, answers + (i + 1) * each - sizeof named, sizeof named), h.asked_names += named;
