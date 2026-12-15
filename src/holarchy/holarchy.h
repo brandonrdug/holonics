@@ -49,6 +49,7 @@ typedef struct {                      /* runs, a tree from node 0, the empty run
     Spelling *node;
     size_t n_nodes, node_cap;
     size_t *kid, n_kid, kid_cap;      /* the pool of each node's children in order */
+    size_t *gone, n_gone, gone_cap;   /* the nodes let go (holarchy_compact), a parent of none each: taken again before new ones */
 } Runs;
 
 typedef struct {
