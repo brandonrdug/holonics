@@ -318,6 +318,7 @@ import HolonicsResearch.Geometry.Navigation
 import Holonics.Coupling.Paying
 import Holonics.Coupling.Coupling
 import HolonicsResearch.Coupling.ReceiverForm
+import HolonicsResearch.Coupling.CartographicRealizability
 import HolonicsResearch.Coupling.Pivots
 import HolonicsResearch.Coupling.TraceForm
 import HolonicsResearch.Hodge.HodgeIndex
