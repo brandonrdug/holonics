@@ -551,7 +551,9 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         size_t *place = malloc(places * sizeof *place), *sym = malloc(places * sizeof *sym), most = 0;
         for (size_t k = 0; k < places; k++) most = (k + 1) * bulk / places - k * bulk / places > most ? (k + 1) * bulk / places - k * bulk / places : most;
         if (card) holarchy_lay(&h, card);
-        if (budget) h.lend_most = budget / places; /* the lendings bounded with the medium: its budget shared by the places */
+        if (budget) h.lend_most = budget / places >> 3, h.hold.window = h.lend_most << 1 << 1; /* the lendings and the hold bounded with
+                    * the medium: its budget shared by the places, a lending's units some eight runs each (on a gigabyte at 16,384 places
+                    * the lendings to 256 units held 33 million runs at 3,800 moments, and grew) */
         size_t spent = 0, counted = 0, W = hold_lg((size_t)1 << (SPAN_PLACES >> 1)), from = 0; /* the bits a letter, the second half of the moments */
         if (load_from) {
             FILE *lf = fopen(load_from, "rb");
@@ -574,11 +576,17 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
             for (size_t i = 0; t >= most / 2 && i < m; i++, counted++) spent += h.lv[0].out[i].flow ? W - hold_lg(h.lv[0].out[i].flow) : W + ((size_t)1 << HOLD_FRACTION);
         }
         holarchy_heard(&h);
+        size_t heard_ms = now_ms() - t1;
+        if (bare && budget) { /* the bounded medium's gate: the stream heard, and nothing written (the medium is not brought back) */
+            fprintf(stderr, "heard bounded: %zu places in %zu ms, second half millibits a letter=%zu, vertices %zu and %zu\n", places, heard_ms,
+                    counted ? (spent / counted * 1000) >> HOLD_FRACTION : 0, h.lv[0].m.n_v, h.n > 1 ? h.lv[1].m.n_v : 0);
+            exit(0);
+        }
         if (card) holarchy_lay(&h, NULL);
         free(place), free(sym);
         aside_end(seeing), memcpy(h.knower, was, h.n_knowers * sizeof *was); /* the rings have heard */
         fprintf(stderr, "heard: the rings in order in %zu ms%s, %zu places in %zu ms, second half millibits a letter=%zu\n", seen.ms,
-                eye ? " beside the places" : "", places, now_ms() - t1, counted ? (spent / counted * 1000) >> HOLD_FRACTION : 0);
+                eye ? " beside the places" : "", places, heard_ms, counted ? (spent / counted * 1000) >> HOLD_FRACTION : 0);
         part[P_RINGS] = t1 - t0, part[P_PLACES] = now_ms() - t1, part[P_COUNTERS] = now_ms();
         aside_end(counting), part[P_COUNTERS] = now_ms() - part[P_COUNTERS], part[P_TAIL] = now_ms(); /* what the counters took
                                                                                                         * past the places */

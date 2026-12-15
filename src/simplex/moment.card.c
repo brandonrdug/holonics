@@ -939,6 +939,38 @@ KERNEL simplex_compact_back(MomentOps o) {
     if (t < o.ports) at(o.port_v)[t] = at(o.cto)[at(o.port_v)[t]];
 }
 
+/* ---- the pools packed anew after letting go: every kept vertex's runs laid end to end in its room, the free lists emptied ---- */
+
+/* Lane b: the rooms of run b's vertices' edges and faces, into cbins[2b] and cbins[2b + 1] (the host adds them up). */
+KERNEL simplex_pack_rooms(MomentOps o) {
+    size_t b = thread_index(), from = b * o.cblock, e = 0, f = 0;
+    if (from >= o.n_v) return;
+    for (size_t v = from; v < from + o.cblock && v < o.n_v; v++) e += room_held(V(v, M_EDGE_LEN)), f += room_held(V(v, M_FACE_LEN));
+    at(o.cbins)[b << 1] = e, at(o.cbins)[(b << 1) + 1] = f;
+}
+
+/* Lane b: run b's vertices' edges and faces copied to cvx (the edges' words, then the faces past cto words of edges) from where
+ * cbins says its run begins; each vertex's new places into cmark (edges) and cto (faces). */
+KERNEL simplex_pack_move(MomentOps o) {
+    size_t b = thread_index(), from = b * o.cblock, e = at(o.cbins)[b << 1], f = at(o.cbins)[(b << 1) + 1], *faces = at(o.cvx) + o.cbin;
+    if (from >= o.n_v) return;
+    for (size_t v = from; v < from + o.cblock && v < o.n_v; v++) {
+        size_t le = V(v, M_EDGE_LEN), lf = V(v, M_FACE_LEN), oe = V(v, M_EDGES), of = V(v, M_FACES);
+        for (size_t w = 0; w < le * o.ep.words; w++) at(o.cvx)[e * o.ep.words + w] = at(o.ex)[oe * o.ep.words + w];
+        for (size_t i = 0; i < lf; i++) faces[f + i] = FC(of + i);
+        at(o.cmark)[v] = e, at(o.cto)[v] = f, e += room_held(le), f += room_held(lf);
+    }
+}
+
+/* Lane t: below the edges' words, word t back into the edges' pool; below the faces, face t; below the vertices, vertex t's runs
+ * where they now lie. */
+KERNEL simplex_pack_back(MomentOps o) {
+    size_t t = thread_index();
+    if (t < o.from) at(o.ex)[t] = at(o.cvx)[t];
+    if (t < o.to) FC(t) = at(o.cvx)[o.cbin + t];
+    if (t < o.n_v) vput(o, t, M_EDGES, at(o.cmark)[t]), vput(o, t, M_FACES, at(o.cto)[t]);
+}
+
 static size_t asked_edges(MomentOps o, size_t v) { /* the ports asked of v by no earlier lane (simplex_moment_firsts) */
     if (v == o.ground) return o.ports - V(v, M_EDGE_LEN);
     size_t k = 0;
@@ -1247,6 +1279,9 @@ CARD_RUN(simplex_moment_firsts, MomentOps)
 CARD_RUN(simplex_moment_lanes, MomentOps)
 CARD_RUN(simplex_moment_pairs, MomentOps)
 CARD_RUN(simplex_epochs_clear, MomentOps)
+CARD_RUN(simplex_pack_rooms, MomentOps)
+CARD_RUN(simplex_pack_move, MomentOps)
+CARD_RUN(simplex_pack_back, MomentOps)
 CARD_RUN(simplex_compact_clear, MomentOps)
 CARD_RUN(simplex_compact_hold, MomentOps)
 CARD_RUN(simplex_compact_bins, MomentOps)
@@ -1284,7 +1319,8 @@ const CardLane moment_lanes[] = {
     {"simplex_moment_blocks", simplex_moment_blocks_lane}, {"simplex_moment_rank", simplex_moment_rank_lane},
     {"simplex_moment_divide", simplex_moment_divide_lane}, {"simplex_moment_firsts", simplex_moment_firsts_lane},
     {"simplex_moment_lanes", simplex_moment_lanes_lane}, {"simplex_moment_pairs", simplex_moment_pairs_lane},
-    {"simplex_epochs_clear", simplex_epochs_clear_lane}, {"simplex_compact_clear", simplex_compact_clear_lane}, {"simplex_compact_hold", simplex_compact_hold_lane},
+    {"simplex_epochs_clear", simplex_epochs_clear_lane}, {"simplex_pack_rooms", simplex_pack_rooms_lane},
+    {"simplex_pack_move", simplex_pack_move_lane}, {"simplex_pack_back", simplex_pack_back_lane}, {"simplex_compact_clear", simplex_compact_clear_lane}, {"simplex_compact_hold", simplex_compact_hold_lane},
     {"simplex_compact_bins", simplex_compact_bins_lane}, {"simplex_compact_gone", simplex_compact_gone_lane},
     {"simplex_compact_runs", simplex_compact_runs_lane}, {"simplex_compact_ids", simplex_compact_ids_lane},
     {"simplex_compact_faces", simplex_compact_faces_lane}, {"simplex_compact_back", simplex_compact_back_lane},

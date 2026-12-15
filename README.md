@@ -158,6 +158,17 @@ This section is the one place the state is kept; it is rewritten in place.
   before left her remainders: begun alike, they had been one drawing 16 times. With the binder (below), whose cut once
   brought the whole medium back from the card and laid it again for each read, and now reads its pairs where it is laid: the
   whole rung in 207 seconds (230), places 130 (142), every row and drawing the same.
+- **The bounded medium** (December 15, Neon's scaling specification, Phase A). With `budget=V` the bottom medium keeps at most
+  V vertices: where it passes, its leaves held by no wave are let go on the card where it lies, those crossed in one epoch
+  alone first (Neon's first-order jet: an epoch a byte's places of moments), then the deepest, then the fewest places of
+  counts, whole bins, and the kept numbered anew; the levels' runs, the places' lendings and the hold's units are bounded
+  with it. Letting nothing go leaves every output the same, and the cores' compaction gives the card's byte for byte. On 16 MB
+  of prose kept to 80% of its vertices: 1,846 millibits a letter against 1,843 whole. The holarchy is saved and loaded between
+  moments (`save=`, `load=`): hearing to a moment, saving, loading in a fresh process and hearing on gives the panel byte for
+  byte, with the medium letting go after the save and without. A gigabyte of prose is heard in 11.5 minutes at 16,384 places
+  kept to 7 million vertices, the host's memory at most 7 GB and the card's 12; on the four copies of web256m that make it, the
+  places that heard the same text in the same moment broke her prediction (6,278 millibits a letter where unique prose gives
+  1,823), a fault of the many-places moment still to find.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
