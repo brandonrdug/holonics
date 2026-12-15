@@ -325,8 +325,27 @@ static void face_kept(Simplex *s, size_t u0, size_t u1, size_t target) { /* a fa
     s->u0_head[u0] = f;
 }
 
-void simplex_pairs_before(const Simplex *s, size_t K, size_t *total, size_t *squares) {
-    if (s->laid.card) refuse("the medium's counts read while it is laid on the card");
+static void laid_run(Simplex *s, const char *kernel, size_t lanes);
+
+void simplex_pairs_before(Simplex *s, size_t K, size_t *total, size_t *squares) {
+    if (s->laid.card) { /* where it is laid, a lane a vertex, and the ports' pairs brought back */
+        Card *card = s->laid.card;
+        size_t P = s->n_ports, cells = product(product(P, P, "the pairs"), 1 + 1, "the pairs"), *got = nought(cells, sizeof *got);
+        size_t size = product(cells, sizeof *got, "the pairs");
+        MomentOps *o = &s->laid.o;
+        o->pairs = card_alloc(card, size), o->n_v = s->n_v, o->ports = P;
+        card_put(card, o->pairs, got, size);
+        laid_run(s, "simplex_moment_pairs", s->n_v);
+        card_get(card, got, o->pairs, size), card_free(card, o->pairs), o->pairs = 0;
+        for (size_t pb = 0; pb < P; pb++)
+            for (size_t px = 0, b = s->port_sym[pb], x; px < P && b < K; px++)
+                if ((x = s->port_sym[px]) < K) {
+                    const size_t *c = got + ((pb * P + px) << 1);
+                    total[b * K + x] = sum(total[b * K + x], c[0], "a pair's counts"), squares[b * K + x] = sum(squares[b * K + x], c[1], "a pair's squares");
+                }
+        free(got);
+        return;
+    }
     for (size_t u = 0; u < s->n_v; u++) {
         if (vf(s, u, V_DEPTH) != 1 + 1) continue;
         size_t b = s->port_sym[vf(s, u, V_LAST)];
