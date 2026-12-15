@@ -9,7 +9,7 @@ that launched it.
 Each run has a registry entry `.local/dispatch/<name>.json`, its output `<cwd>/<name>.out`, and on exit `.local/dispatch/<name>.exit`
 (`<code> <UTC time>`). A run that is gone with no exit file was killed.
 
-  runs.py start NAME SCRIPT --seconds S --surface card|cores|both [--cores N | --arms K] [--memory M] [--log FILE] [--progress REGEX]
+  runs.py start NAME SCRIPT --seconds S --surface card|cores|both [--cores N | --arms K] [--memory M] [--log FILE] [--progress REGEX] [--gate]
                                                                launch `bash SCRIPT` in its own directory as a service
   runs.py adopt NAME UNIT --out FILE [--log FILE]              register a service already running
   runs.py status [NAME ...]                                    one line a run: state, elapsed, last progress line
@@ -26,7 +26,8 @@ A run's surface is measured, not declared (the revised plan, December 13 evening
 second the run's share of the card (`nvidia-smi pmon`, its processes' streaming multiprocessors) and its threads' load (all its
 threads in cores, and its busiest thread), and writes their means into the run's entry; `status` shows them. Past 300 seconds a
 run whose share of the card is under half is stopped, and says so: a RUN_STOPPED line with the reason in its output and its log,
-and an exit file (143).
+and an exit file (143). A `--gate` run (the bounded medium's gate, which streams a gigabyte) is asked only past 1,800 seconds
+(Brandon, December 15).
 
 `watch` exits once every run it watches has ended. Under the Monitor tool, its 30-minute expiry also wakes the agent,
 so a waiting agent always gets the time and every run's state at least every half hour (Brandon, November 7 18:23).
@@ -55,6 +56,7 @@ def failure(text):
     return FAILURE.search(ZERO_COUNT.sub("", text)) is not None
 DEFAULT_PROGRESS = r"^FIELD_\w+ lap="
 CORES_ALONE = 300  # seconds a run on the cores alone may take (Brandon, December 13)
+GATE = 1800        # seconds a gate run of the bounded medium may take before the card's share is asked (Brandon, December 15)
 PACIFIC = ZoneInfo("America/Los_Angeles")
 
 
@@ -150,7 +152,9 @@ def line(e, st):
 
 
 def cmd_start(a):
-    if a.surface == "cores" and a.seconds > CORES_ALONE:
+    if a.gate and a.seconds > GATE:
+        sys.exit(f"refused: a gate run of {a.seconds} s; a gate run may take {GATE} s")
+    if a.surface == "cores" and a.seconds > CORES_ALONE and not a.gate:
         sys.exit(f"refused: {a.seconds} s on the cores alone; over {CORES_ALONE} s a run is made fast or put on the card first")
     every, held = sorted(os.sched_getaffinity(0)), held_cpus()
     cpus = free_cpus(a.cores or max(1, len(every) // a.arms), held, every) or (None if a.cores else [c for c in every if c not in held] or None)
@@ -174,7 +178,7 @@ def cmd_start(a):
     now = time.time()
     save({"name": a.name, "backend": "local", "unit": unit, "script": str(script), "cwd": str(cwd), "out": str(out),
           "log": str(Path(a.log).resolve()) if a.log else str(out), "progress": a.progress, "started": utc(now), "started_epoch": now,
-          "seconds": a.seconds, "surface": a.surface, "cpus": cpus, "memory": a.memory})
+          "seconds": a.seconds, "surface": a.surface, "cpus": cpus, "memory": a.memory, "gate": a.gate})
     subprocess.run(["systemd-run", "--user", "--quiet", f"--unit=holonics-sample-{a.name}", "--collect", sys.executable, str(Path(__file__).resolve()),
                     "sample", a.name], check=True)
     print(f"started {unit} on {a.surface}, cores {cpu_list}, memory {a.memory}; expected end {pacific(now + a.seconds)}, "
@@ -234,8 +238,9 @@ def cmd_sample(a):
         sums, n = [sums[0] + card, sums[1] + sum(busy), sums[2] + max(busy, default=0.0)], n + 1
         e = entry(a.name)
         e["measured"] = {"card": round(sums[0] / n), "cores": round(sums[1] / n, 1), "busiest": round(100 * sums[2] / n), "seconds": n}
-        if now - e["started_epoch"] > CORES_ALONE and e["measured"]["card"] * 2 < 100:
-            e["measured"]["stopped"] = f"the card's share {e['measured']['card']}% under half past {CORES_ALONE} s"
+        allowed = GATE if e.get("gate") else CORES_ALONE
+        if now - e["started_epoch"] > allowed and e["measured"]["card"] * 2 < 100:
+            e["measured"]["stopped"] = f"the card's share {e['measured']['card']}% under half past {allowed} s"
             save(e)
             stopped(e, e["measured"]["stopped"])
             subprocess.run(["systemctl", "--user", "stop", e["unit"]])
@@ -306,6 +311,7 @@ def main():
     s = sub.add_parser("start"); s.add_argument("name"); s.add_argument("script"); s.add_argument("--log"); s.add_argument("--progress", default=DEFAULT_PROGRESS)
     s.add_argument("--seconds", type=int, required=True); s.add_argument("--surface", choices=("card", "cores", "both"), required=True)
     s.add_argument("--cores", type=int); s.add_argument("--arms", type=int, default=1); s.add_argument("--memory", default="12G")
+    s.add_argument("--gate", action="store_true")  # the bounded medium's gate run: GATE seconds before the card's share is asked
     s = sub.add_parser("adopt"); s.add_argument("name"); s.add_argument("unit"); s.add_argument("--out", required=True); s.add_argument("--log"); s.add_argument("--progress", default=DEFAULT_PROGRESS)
     s = sub.add_parser("status"); s.add_argument("names", nargs="*")
     s = sub.add_parser("stop"); s.add_argument("name")
