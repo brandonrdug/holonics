@@ -577,19 +577,17 @@ static void propagate_hop(Simplex *s) {
 
 /* ---- the wave: deepest active vertex to the ground to every port ------------------------------------------------------- */
 
-static bool deeper(const Simplex *s, size_t a, size_t b) {
-    size_t da = vf(s, a, V_DEPTH), db = vf(s, b, V_DEPTH);
-    if (da != db) return da > db;
-    return a < b;
-}
+typedef struct { size_t depth, v; } Deep; /* an active vertex with its depth, read once */
 
-static void sort_deepest(const Simplex *s, size_t *a, size_t *tmp, size_t n) {
+static bool deeper(Deep a, Deep b) { return a.depth != b.depth ? a.depth > b.depth : a.v < b.v; }
+
+static void sort_deepest(Deep *a, Deep *tmp, size_t n) { /* each vertex's depth read once, not at every comparison */
     if (n <= 1) return;
     size_t mid = n >> 1;
-    sort_deepest(s, a, tmp, mid);
-    sort_deepest(s, a + mid, tmp + mid, n - mid);
+    sort_deepest(a, tmp, mid);
+    sort_deepest(a + mid, tmp + mid, n - mid);
     size_t i = 0, j = mid, k = 0;
-    while (i < mid && j < n) tmp[k++] = deeper(s, a[i], a[j]) ? a[i++] : a[j++];
+    while (i < mid && j < n) tmp[k++] = deeper(a[i], a[j]) ? a[i++] : a[j++];
     while (i < mid) tmp[k++] = a[i++];
     while (j < n) tmp[k++] = a[j++];
     memcpy(a, tmp, n * sizeof *a);
@@ -597,10 +595,11 @@ static void sort_deepest(const Simplex *s, size_t *a, size_t *tmp, size_t n) {
 
 static void make_chain(Simplex *s) {
     s->chain = room_for(s->chain, &s->chain_cap, s->act_len + 1, sizeof *s->chain);
-    size_t *tmp = nought(s->act_len + 1, sizeof *tmp);
-    if (s->act_len) memcpy(s->chain, s->act_list, s->act_len * sizeof *s->chain);
-    sort_deepest(s, s->chain, tmp, s->act_len);
-    free(tmp);
+    Deep *d = nought(s->act_len + 1, sizeof *d), *tmp = nought(s->act_len + 1, sizeof *tmp);
+    for (size_t i = 0; i < s->act_len; i++) d[i] = (Deep){vf(s, s->act_list[i], V_DEPTH), s->act_list[i]};
+    sort_deepest(d, tmp, s->act_len);
+    for (size_t i = 0; i < s->act_len; i++) s->chain[i] = d[i].v;
+    free(d), free(tmp);
     s->chain[s->act_len] = s->ground;
     s->chain_len = s->act_len + 1;
 }

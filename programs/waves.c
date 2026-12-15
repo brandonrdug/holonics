@@ -162,8 +162,9 @@ static size_t symbol_of(Wave e, size_t *spread) {
 
 /* ---- bores: classes of stretches by the line's impedances ------------------------------------------------------------------- */
 
-typedef struct { size_t *a, *sum, held; long long *form; } Bore; /* its impedances: the mean of its stretches' own, whose sums
-                                                                 * it keeps; and its form, what it weighs a wave's past by */
+typedef struct { size_t *a, *sum, held; long long *form; __int128 *meets; } Bore; /* its impedances: the mean of its stretches'
+                                                                 * own, whose sums it keeps; its form, what it weighs a wave's past
+                                                                 * by; and the form met with itself at each distance */
 typedef struct { const Bore *bore; const long long *met; size_t depth; unsigned long long *left; } BoreRun;
 
 enum { FORM = 16 }; /* the binary places of a form below the point */
@@ -183,15 +184,27 @@ static void bore_form(const size_t *a, size_t depth, long long *form) {
 
 /* What a form leaves of a stretch, squared and summed, and one: the form met with itself at each distance, times how the stretch
  * met itself at that distance (met: a stretch's meetings with itself 0 to depth moments apart, brought within 24 places). */
-static unsigned long long form_leaves(const long long *form, const long long *met, size_t depth) {
-    __int128 left = 0;
+static void form_meets(const long long *form, size_t depth, __int128 *meets) { /* the form met with itself at each distance */
     for (size_t d = 0; d <= depth; d++) {
-        __int128 own = 0;
-        for (size_t i = 0; i + d <= depth; i++) own += (__int128)form[i] * form[i + d];
-        left += own * met[d] * (d ? 2 : 1);
+        meets[d] = 0;
+        for (size_t i = 0; i + d <= depth; i++) meets[d] += (__int128)form[i] * form[i + d];
     }
+}
+
+static unsigned long long meets_leave(const __int128 *meets, const long long *met, size_t depth) {
+    __int128 left = 0;
+    for (size_t d = 0; d <= depth; d++) left += meets[d] * met[d] * (d ? 2 : 1);
     left >>= FORM;
     return left < 1 ? 1 : (unsigned long long)left + 1;
+}
+
+/* What a bore's form leaves of a stretch is its meetings with itself laid over the stretch's: kept with the bore as its form
+ * changes, each stretch costs a bore depth places where it cost the depth's square (the whole sound world has some 18,000 kinds
+ * and 16,000 fine bores, each read against every stretch). */
+static unsigned long long form_leaves(const long long *form, const long long *met, size_t depth) {
+    __int128 meets[depth + 1];
+    form_meets(form, depth, meets);
+    return meets_leave(meets, met, depth);
 }
 
 /* What a bore leaves unforeseen of a wave of its own shape, out of 2^16: the product of 1 - k^2 over its junctions. A wave of
@@ -232,20 +245,112 @@ static size_t bore_joined(Bore **bores, size_t *n_bore, const size_t *own, const
         if (best == *n_bore || (*left)[c] < (*left)[best]) best = c;
     if (best == *n_bore || ((*left)[best] > mine && stretch * (log2_parts((*left)[best]) - log2_parts(mine)) / 2 > (M * J) << 16)) {
         *bores = realloc(*bores, (*n_bore + 1) * sizeof **bores);
-        (*bores)[*n_bore] = (Bore){malloc(M * sizeof(size_t)), calloc(M, sizeof(size_t)), 0, malloc((M + 1) * sizeof(long long))};
+        (*bores)[*n_bore] = (Bore){malloc(M * sizeof(size_t)), calloc(M, sizeof(size_t)), 0, malloc((M + 1) * sizeof(long long)), malloc((M + 1) * sizeof(__int128))};
         best = (*n_bore)++;
     }
     Bore *b = &(*bores)[best];
     b->held++;
     for (size_t m = 0; m < M; m++) b->sum[m] += own[m], b->a[m] = b->sum[m] / b->held;
-    bore_form(b->a, M, b->form);
+    bore_form(b->a, M, b->form), form_meets(b->form, M, b->meets);
     return best;
 }
 
 static void bore_part(void *ctx, size_t core, size_t from, size_t to) { /* each bore's form over the stretch, a core a run of bores */
     BoreRun *r = ctx;
     (void)core;
-    for (size_t c = from; c < to; c++) r->left[c] = form_leaves(r->bore[c].form, r->met, r->depth);
+    for (size_t c = from; c < to; c++) r->left[c] = meets_leave(r->bore[c].meets, r->met, r->depth);
+}
+
+/* The class each stretch of a hold begins, a core a run of stretches: what the hold above hears, in order (the classes are read
+ * off the hold as heard, so any stretch's at any time; one at a time this was half of what came after the world was heard). */
+typedef struct { const Hold *h; size_t *up; } Begins;
+
+static void begins_part(void *ctx, size_t core, size_t from, size_t to) {
+    Begins *b = ctx;
+    (void)core;
+    for (size_t k = from; k < to; k++) b->up[k] = hold_begin(b->h, b->h->seq + k * b->h->span, b->h->span);
+}
+
+/* The mixture of the levels: p(x) = sum_k c_k f_k 2^-s_k / (W sum_k c_k), its code length, and each level's credit. */
+typedef struct {
+    size_t credit[LEVELS], code, prev_code, best[LEVELS], K, wl, bits, tenth, n, t0;
+} Mix;
+
+static void mix_one(Mix *m, size_t t, const size_t fy[LEVELS], const size_t spread[LEVELS]) {
+    size_t S = 0, csum = 0;
+    for (size_t k = 0; k < LEVELS; k++) S = spread[k] > S ? spread[k] : S, csum += m->credit[k];
+    unsigned __int128 num = 0, part[LEVELS];
+    for (size_t k = 0; k < LEVELS; k++) part[k] = ((unsigned __int128)m->credit[k] * fy[k]) << (S - spread[k]), num += part[k];
+    if (t) m->code += num ? m->wl + log2_parts((unsigned __int128)csum << S) - log2_parts(num) : (size_t)(m->bits + 8) << 16;
+    if (num) {
+        size_t topk = 0;
+        for (size_t k = 0; k < LEVELS; k++) {
+            m->credit[k] -= m->credit[k] >> FADE;
+            m->credit[k] += (size_t)(part[k] * m->K / num);
+            if (part[k] > part[topk]) topk = k;
+        }
+        m->best[topk]++;
+    }
+    if (m->tenth && (t + 1) % m->tenth == 0) {
+        printf("  heard %zu/%zu: millibits=%zu credit=", t + 1, m->n, ((m->code - m->prev_code) * 1000u / m->tenth) >> 16);
+        for (size_t k = 0; k < LEVELS; k++) printf("%zu%s", m->credit[k] * 100 / (csum ? csum : 1), k + 1 < LEVELS ? "/" : "");
+        printf(" (%zu ms)\n", now_ms() - m->t0);
+        fflush(stdout), m->prev_code = m->code;
+    }
+}
+
+/* The levels hear beside the line. While the world is heard nothing a level holds goes back to the line, the holds or the kinds:
+ * each level's symbols are the line's, so a run of them is laid down and each level steps through it on a thread of its own while
+ * the line hears the next run (the levels were 59 of 100 parts of the hearing, on the line's one core). The mixture of what they
+ * gave is read in order once both are through a run, the same numbers as one step a place. */
+typedef struct { Simplex *s; const size_t *sym; size_t *fy, n; } LevelRun;
+
+static void level_hears(void *ctx) {
+    LevelRun *r = ctx;
+    for (size_t i = 0; i < r->n; i++) {
+        size_t heard0 = r->s->heard;
+        (void)simplex_step(r->s, r->sym[i]);
+        r->fy[i] = r->s->heard > heard0 ? r->s->heard_flow : 0;
+    }
+}
+
+typedef struct {
+    Simplex *lv;
+    const Crew *crew;
+    Mix *mix;
+    size_t run, *sym[2][LEVELS], *spread[2][LEVELS], *fy[2][LEVELS]; /* a run's places, and two runs: one laid, one heard */
+    size_t laying, from, heard_from, heard_n, mixed;                  /* the run being laid and its first place; the run heard */
+    LevelRun lr[LEVELS];
+    Aside *as[LEVELS];
+} Levels;
+
+static void levels_mix(Levels *v, size_t upto) { /* the run heard: its mixture, in order, up to `upto` of its places */
+    size_t h = v->laying ^ 1, fy[LEVELS], spread[LEVELS];
+    for (; v->mixed < upto; v->mixed++) {
+        for (size_t k = 0; k < LEVELS; k++) fy[k] = v->fy[h][k][v->mixed], spread[k] = v->spread[h][k][v->mixed];
+        mix_one(v->mix, v->heard_from + v->mixed, fy, spread);
+    }
+}
+
+static void levels_wait(Levels *v) {
+    for (size_t k = 0; k < LEVELS; k++)
+        if (v->as[k]) aside_end(v->as[k]), v->as[k] = NULL;
+}
+
+/* Place t's symbols laid; at a run's end the run before is mixed and this one heard beside. At the world's last place both
+ * levels are through, and all but that place mixed: its mixture comes after the kinds, as it did. */
+static void levels_lay(Levels *v, size_t t, size_t n, const size_t sym[LEVELS], const size_t spread[LEVELS]) {
+    size_t i = t - v->from;
+    for (size_t k = 0; k < LEVELS; k++) v->sym[v->laying][k][i] = sym[k], v->spread[v->laying][k][i] = spread[k];
+    if (i + 1 < v->run && t + 1 < n) return;
+    levels_wait(v), levels_mix(v, v->heard_n);
+    v->heard_from = v->from, v->heard_n = i + 1, v->mixed = 0;
+    for (size_t k = 0; k < LEVELS; k++) {
+        v->lr[k] = (LevelRun){&v->lv[k], v->sym[v->laying][k], v->fy[v->laying][k], i + 1};
+        v->as[k] = aside_begin(v->crew, level_hears, &v->lr[k]);
+    }
+    v->laying ^= 1, v->from = t + 1;
+    if (t + 1 == n) levels_wait(v), levels_mix(v, v->heard_n - 1);
 }
 
 /* A stretch's own reflections, stage by stage: where the forward wave met the backward one of a moment before, summed, over
@@ -384,14 +489,17 @@ int main(int argc, char **argv) {
     line_init(&L, DEPTH);
     Simplex lv[LEVELS];
     for (size_t k = 0; k < LEVELS; k++) simplex_init(&lv[k], NULL);
-    size_t K = (size_t)1 << 16, credit[LEVELS], code = 0, prev_code = 0, t0 = now_ms(), tenth = n / 10, best[LEVELS] = {0};
-    for (size_t k = 0; k < LEVELS; k++) credit[k] = K;
-    size_t wl = log2_parts(lv[0].wave);
+    Mix mx = {.K = (size_t)1 << 16, .wl = log2_parts(lv[0].wave), .bits = 8 * oct, .tenth = n / 10, .n = n, .t0 = now_ms()};
+    for (size_t k = 0; k < LEVELS; k++) mx.credit[k] = mx.K;
     Owed lvl_owed[LEVELS] = {0};
     Hold *tower = malloc(sizeof *tower); /* the holds, the first over the coarse places and each next over the classes below */
     size_t n_tower = 0, *held = NULL, *written = NULL;
     Crew *crew = crew_open(0);
     hold_init(&tower[0]), tower[0].crew = crew, hold_card(&tower[0], card);
+    Levels lvs = {.lv = lv, .crew = crew, .mix = &mx, .run = (size_t)1 << 16};
+    for (size_t b = 0; b < 2; b++)
+        for (size_t k = 0; k < LEVELS; k++)
+            lvs.sym[b][k] = malloc(lvs.run * sizeof(size_t)), lvs.spread[b][k] = malloc(lvs.run * sizeof(size_t)), lvs.fy[b][k] = malloc(lvs.run * sizeof(size_t));
     Bore *bore = NULL; /* the bores, and with each stretch she heard its bore and its pitch (a ring's eighth and how fully it returned) */
     size_t n_bore = 0, stretch = 0, n_pitch = 32 * 5, n_level = 96, cur_bore = 0, cur_pitch = 0, cur_level = 0;
     size_t *lheld = NULL, *bheld = NULL; /* how often each level (the places of a stretch's energy) and each bore was heard */
@@ -454,7 +562,7 @@ int main(int argc, char **argv) {
         }
         if (t >= n) {
             size_t got[LEVELS] = {0}, ks = 0;
-            simplex_deal(got, 1, credit, lvl_owed, LEVELS);
+            simplex_deal(got, 1, mx.credit, lvl_owed, LEVELS);
             while (!got[ks]) ks++;
             if (n_bore) ks = 1; /* a bore held: the line writes */
             Simplex *s = &lv[ks];
@@ -543,9 +651,10 @@ int main(int argc, char **argv) {
             else rb[P] += prod;
             re[P] += eh[t - P].m * eh[t - P].m;
         }
-        size_t sym[LEVELS], spread[LEVELS], fy[LEVELS];
+        size_t sym[LEVELS], spread[LEVELS];
         sym[0] = x[t] >> coarse, spread[0] = coarse;
         sym[1] = symbol_of(e2, &spread[1]);
+        if (t < n) levels_lay(&lvs, t, n, sym, spread);
         line_hear(&L, u, t < n);
         /* Writing under a bore the line loses: each wave going back gives up a share (2^-LOSS) a place, so no resonance of hers
          * rings narrower than some 40 Hz. A mouth's resonances are wider than that; a narrower one in a bore is a harmonic of the
@@ -561,7 +670,11 @@ int main(int argc, char **argv) {
                 printf(" %zux%zu", h->span, h->n_cls);
                 tower = realloc(tower, (n_tower + 2) * sizeof *tower), h = &tower[n_tower];
                 hold_init(&tower[n_tower + 1]), tower[n_tower + 1].crew = crew, hold_card(&tower[n_tower + 1], card);
-                for (size_t k = 0; (k + 1) * h->span <= h->n_seq; k++) hold_hear(&tower[n_tower + 1], hold_begin(h, h->seq + k * h->span, h->span));
+                size_t n_up = h->n_seq / h->span, *up = malloc((n_up + 1) * sizeof *up);
+                Begins bg = {h, up};
+                crew_run(crew, n_up, begins_part, &bg);
+                for (size_t k = 0; k < n_up; k++) hold_hear(&tower[n_tower + 1], up[k]);
+                free(up);
             }
             printf("\n");
             held = calloc(n_tower + 1, sizeof *held), written = calloc(n_tower + 1, sizeof *written);
@@ -598,7 +711,7 @@ int main(int argc, char **argv) {
                 }
                 voice = span_voice[n_spans - 1];
                 printf("  voices: stretch=%zu fine bores=%zu, held across %zu of them, voices=%zu\n", fine, n_fbore, voices.span, voices.n_cls);
-                for (size_t c = 0; c < n_fbore; c++) free(fbore[c].a), free(fbore[c].sum), free(fbore[c].form);
+                for (size_t c = 0; c < n_fbore; c++) free(fbore[c].a), free(fbore[c].sum), free(fbore[c].form), free(fbore[c].meets);
                 free(fbore), free(us);
                 /* Kinds. The same world a shorter stretch at a time: the least run of the first hold's stretches that holds her
                  * longest ring, the length of a part of a word. With half the wave behind each, a stretch founds a bore half as
@@ -747,35 +860,9 @@ int main(int argc, char **argv) {
             }
             continue;
         }
-        for (size_t k = 0; k < LEVELS; k++) {
-            size_t heard0 = lv[k].heard;
-            (void)simplex_step(&lv[k], sym[k]);
-            fy[k] = lv[k].heard > heard0 ? lv[k].heard_flow : 0;
-        }
-
-        /* The mixture: p(x) = sum_k c_k f_k 2^-s_k / (W sum_k c_k), its code length, and each level's credit. */
-        size_t S = 0, csum = 0;
-        for (size_t k = 0; k < LEVELS; k++) S = spread[k] > S ? spread[k] : S, csum += credit[k];
-        unsigned __int128 num = 0, part[LEVELS];
-        for (size_t k = 0; k < LEVELS; k++) part[k] = ((unsigned __int128)credit[k] * fy[k]) << (S - spread[k]), num += part[k];
-        if (t) code += num ? wl + log2_parts((unsigned __int128)csum << S) - log2_parts(num) : (size_t)(bits + 8) << 16;
-        if (num) {
-            size_t topk = 0;
-            for (size_t k = 0; k < LEVELS; k++) {
-                credit[k] -= credit[k] >> FADE;
-                credit[k] += (size_t)(part[k] * K / num);
-                if (part[k] > part[topk]) topk = k;
-            }
-            best[topk]++;
-        }
-        if (tenth && (t + 1) % tenth == 0) {
-            printf("  heard %zu/%zu: millibits=%zu credit=", t + 1, n, ((code - prev_code) * 1000u / tenth) >> 16);
-            for (size_t k = 0; k < LEVELS; k++) printf("%zu%s", credit[k] * 100 / (csum ? csum : 1), k + 1 < LEVELS ? "/" : "");
-            printf(" (%zu ms)\n", now_ms() - t0);
-            fflush(stdout), prev_code = code;
-        }
+        if (t + 1 == n) levels_mix(&lvs, lvs.heard_n); /* the world's last place, mixed after the kinds as it was */
     }
-    printf("  mean millibits=%zu best=%zu/%zu\n", ((code * 1000u) / (n - 1)) >> 16, best[0], best[1]);
+    printf("  mean millibits=%zu best=%zu/%zu\n", ((mx.code * 1000u) / (n - 1)) >> 16, mx.best[0], mx.best[1]);
     if (RINGS) {
         printf("  rings that rang most:");
         for (size_t r = 0; r < 8; r++) {
@@ -850,8 +937,10 @@ int main(int argc, char **argv) {
         printf("  wrote %zu to %s (the mouth dealt up %zu of %zu places under a bore; %zu ended directions that repeat)\n", writes, out, ups, evens, looped);
     }
     for (size_t k = 0; k < LEVELS; k++) simplex_free(&lv[k]);
+    for (size_t b = 0; b < 2; b++)
+        for (size_t k = 0; k < LEVELS; k++) free(lvs.sym[b][k]), free(lvs.spread[b][k]), free(lvs.fy[b][k]);
     for (size_t k = 0; k <= n_tower; k++) hold_free(&tower[k]);
-    for (size_t c = 0; c < n_bore; c++) free(bore[c].a);
+    for (size_t c = 0; c < n_bore; c++) free(bore[c].a), free(bore[c].sum), free(bore[c].form), free(bore[c].meets);
     free(bore), free(bheld), free(lheld), with_free(&kind_voice), with_free(&pitch_kind), with_free(&pitch_voice), with_free(&level_kind);
     for (size_t part = 0; levels_heard && part < SAID_PARTS; part++) holarchy_free(&said[part]);
     free(world3), free(said3);

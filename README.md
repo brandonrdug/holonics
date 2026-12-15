@@ -63,7 +63,11 @@ This section is the one place the state is kept; it is rewritten in place.
   pixels by the same code (twin: the gradient adaptive lattice, its reflections the PARCOR coefficients of MPEG-4 ALS), closed
   past its 32 junctions into rings to 320 (twin: CELP's pitch predictor); one medium hears the place, one the coarse residual,
   mixed by fading tubes. On eight LibriSpeech speakers she spends 8.95 bits a sample (FLAC 9.33); on 2,000 MNIST digits 1.37 bits
-  a pixel (context tree 1.39, xz 1.42), finding the row above with no width given.
+  a pixel (context tree 1.39, xz 1.42), finding the row above with no width given. Since December 15 the two media hear
+  beside the line, each on a core of its own a run of 65,536 places at a time (nothing they hold goes back to the line while
+  the world is heard), a bore keeps its form's meetings with itself, and the holds' classes are read on every core: ten
+  million samples of speech in 63 seconds (101), every line the same. The whole sound world (50.6 million) is still over five
+  minutes, the coarse medium alone the longest part.
 - **Rings and figures** ([`src/ring`](src/ring/ring.h)). State that turns, and a class held across a whole turn. Given 2,000 MNIST
   digits as a bare stream of lit-or-not pixels, with no width, she keeps a ring of 28 after 2,048 pixels and a second ring of
   28, turned by the first one's carry, after 65,536: every period is tried at once and one is kept when its table of counts says
@@ -284,7 +288,9 @@ This section is the one place the state is kept; it is rewritten in place.
   digits a classical listener (MFCC with time warping) names 41 times (the world's own 59, chance 6). Of 300 held back, named by the nearest of 2,700 warped in time: by her frames' own
   reflections 282 (MFCC 97 of 100), by her kinds' forms over each frame 259, by the kinds alone 222, as bare symbols 188,
   her table by place 209. The word is lost in the classing; bores priced over the stretches each holds named 272 of these
-  but 615 of 1,500 from speakers never heard (672): struck. Twin: a mixed-excitation linear-predictive vocoder with a speaker state and a context model over its codes.
+  but 615 of 1,500 from speakers never heard (672): struck. A voice's mean form taken out of its stretches before they are
+  classed (December 15) named 774 of 1,200 takes from the three speakers never heard, where the stretches as heard name 818:
+  not kept, for her voices are held four seconds and mix speakers, and the speaker's own mean names 875. Twin: a mixed-excitation linear-predictive vocoder with a speaker state and a context model over its codes.
 - **Kinds** (`src/kind`, last in `d44798f71`): level 1 spent 1.2% fewer bits with them, the letters none; they left on
   December 13.
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem; of 177 of its strongest theorems
