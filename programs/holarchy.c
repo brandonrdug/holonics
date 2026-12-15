@@ -20,6 +20,61 @@ static size_t pixel_kinds = 2, pixel_first; /* `kinds=K`, `first=P`: a pixel is 
                                              * nought: lit or not; sixteen greys from 16, octets the world's text never holds) */
 static size_t asks, shown_n;                  /* `asks=N`: each name heard before a raster asked for N times after the panel */
 static const char *asked_out, *shown_path;    /* `asked=OUT.pgm`; `shown=FILE:M`: M lines of FILE kept back, shown for a name */
+static const char *judge_path; /* `judge=FILE`: named rasters (a name, its pixels, a line end, as the world lays them), the judge
+                                * of her drawings outside her: the one of them nearest a drawing, each moved to its own centre of
+                                * ink, by the pixels that differ (Fable's rule, December 15: a drawing is judged by a judge outside
+                                * the table that drew it; on the 60,000 heard it names 1,867 of the first 2,000 test digits) */
+
+/* A raster of side x side pixels (nought: no ink), moved so its whole-number centre of ink is the middle, as bits. */
+static void centred_bits(const unsigned char *px, size_t side, uint64_t *bits, size_t words) {
+    size_t sy = 0, sx = 0, ink = 0, cy = side >> 1, cx = side >> 1;
+    for (size_t y = 0; y < side; y++)
+        for (size_t x = 0; x < side; x++)
+            if (px[y * side + x]) sy += y, sx += x, ink++;
+    if (ink) cy = sy / ink, cx = sx / ink;
+    memset(bits, 0, words * sizeof *bits);
+    for (size_t y = 0; y < side; y++)
+        for (size_t x = 0; x < side; x++) {
+            size_t ty = y + (side >> 1), tx = x + (side >> 1); /* moved by (middle - centre), kept unsigned */
+            if (!px[y * side + x] || ty < cy || tx < cx || ty - cy >= side || tx - cx >= side) continue;
+            size_t at = (ty - cy) * side + (tx - cx);
+            bits[at >> 6] |= (uint64_t)1 << (at & 63);
+        }
+}
+
+typedef struct { uint64_t *bits; unsigned char *name; size_t n, words; } Judge;
+
+static Judge judge_of(const char *path, size_t side, size_t first, size_t kinds) { /* the named rasters, each centred */
+    Judge j = {0};
+    FILE *f = fopen(path, "rb");
+    if (!f) fprintf(stderr, "holarchy: cannot open %s\n", path), exit(1);
+    size_t line = side * side + 1 + 1 + 1, cap = 0;
+    unsigned char *buf = malloc(line), *px = malloc(side * side);
+    j.words = (side * side + 63) >> 6;
+    while (fread(buf, 1, line, f) == line) {
+        j.bits = room_for(j.bits, &cap, (j.n + 1) * j.words, sizeof *j.bits);
+        j.name = resized(j.name, j.n + 1, 1), j.name[j.n] = buf[0];
+        for (size_t k = 0; k < side * side; k++) px[k] = buf[1 + k] - first < kinds && (buf[1 + k] - first) << 1 >= kinds; /* inked */
+        centred_bits(px, side, j.bits + j.n * j.words, j.words), j.n++;
+    }
+    fclose(f), free(buf), free(px);
+    return j;
+}
+
+static unsigned char judged(const Judge *j, const unsigned char *grey, size_t side) { /* the name of the nearest */
+    unsigned char *px = malloc(side * side), best_name = 0;
+    uint64_t *b = malloc(j->words * sizeof *b);
+    for (size_t k = 0; k < side * side; k++) px[k] = grey[k] >= 128;
+    centred_bits(px, side, b, j->words);
+    size_t best = NONE;
+    for (size_t i = 0; i < j->n; i++) {
+        size_t d = 0;
+        for (size_t w = 0; w < j->words; w++) d += (size_t)__builtin_popcountll(j->bits[i * j->words + w] ^ b[w]);
+        if (d < best) best = d, best_name = j->name[i];
+    }
+    free(px), free(b);
+    return best_name;
+}
 static size_t tail;       /* `tail=N`: of a world heard as many places, the last N octets (from a line's start) are heard at one
                            * place after the rest, the knowers telling: there their junctions learn their trust */
 static const char *save_to = NULL, *load_from = NULL; /* `save=FILE save_at=T`: the holarchy saved after moment T, and the run
@@ -683,6 +738,14 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         }
         fprintf(stderr, "names=%zu asked=%zu of each: named as asked=%zu/%zu lit_permille=%zu\n", n_names, asks, as_asked, n_names * asks,
                 n_names ? lit * 1000 / (n_names * asks * turn) : 0);
+        if (judge_path) { /* and by the judge outside her */
+            Judge jd = judge_of(judge_path, side, pixel_first, pixel_kinds);
+            size_t right_j = 0;
+            for (size_t i = 0; i < n_names * asks; i++) right_j += judged(&jd, drawn + i * each, side) == names[i / asks];
+            fprintf(stderr, "names=%zu asked=%zu of each: judged as asked=%zu/%zu by the nearest of %zu named rasters\n", n_names, asks, right_j,
+                    n_names * asks, jd.n);
+            free(jd.bits), free(jd.name);
+        }
         for (size_t way = 0; way < 1 + 1 && n_shown; way++) { /* asked, each apart (above); then taught, in turn, as she was before
                                                               * questions taught nothing */
             holarchy_ask(&h, !way), right = a_name = 0;
@@ -917,6 +980,7 @@ int main(int argc, char **argv) {
         else if (!strncmp(argv[i], "first=", 6)) pixel_first = strtoull(argv[i] + 6, NULL, 10);
         else if (!strncmp(argv[i], "asks=", 5)) asks = strtoull(argv[i] + 5, NULL, 10);
         else if (!strncmp(argv[i], "asked=", 6)) asked_out = argv[i] + 6;
+        else if (!strncmp(argv[i], "judge=", 6)) judge_path = argv[i] + 6;
         else if (!strncmp(argv[i], "shown=", 6) && strrchr(argv[i], ':')) shown_path = argv[i] + 6, shown_n = strtoull(strrchr(argv[i], ':') + 1, NULL, 10), *strrchr(argv[i], ':') = 0;
         else if (!strcmp(argv[i], "card=here")) card = card_here();
         else if (!strcmp(argv[i], "card")) {
