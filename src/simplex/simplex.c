@@ -487,8 +487,9 @@ static void compact_laid(Simplex *s, size_t keep) {
     s->n_v = kept, o->n_v = kept, L->fresh_v = kept;
     card_get(card, s->port_v, o->port_v, words(s->n_ports));
     card_free(card, o->cvx);
-    /* The pools packed anew: a room let go is taken again only by a run of its own room, so they grew though the vertices did not
-     * (a gigabyte of prose kept to 7 million vertices filled the card's 16 GB in nine minutes). */
+    /* The pools packed anew where they hold twice what is live: a room let go is taken again only by a run of its own room, so they
+     * grew though the vertices did not (a gigabyte of prose kept to 7 million vertices filled the card's 16 GB in nine minutes);
+     * packed at every letting go the gigabyte took three times as long. */
     size_t pack = (size_t)1 << (SPAN_PLACES >> 1 >> 1 >> 1), packs = (kept + pack - 1) / pack, *rooms = nought((packs << 1) + 1, sizeof *rooms);
     o->cblock = pack, card_free(card, o->cbins), o->cbins = card_alloc(card, words((packs << 1) + 1));
     laid_run(s, "simplex_pack_rooms", packs);
@@ -499,6 +500,10 @@ static void compact_laid(Simplex *s, size_t keep) {
         rooms[r << 1] = edges, rooms[(r << 1) + 1] = faces, edges += e, faces += f;
     }
     card_put(card, o->cbins, rooms, words(packs << 1)), free(rooms);
+    if (lists[L_USED_E] < edges << 1 && lists[L_USED_F] < faces << 1) { /* the pools hold less than twice what is live: not yet */
+        card_free(card, o->cmark), card_free(card, o->cto), card_free(card, o->cbins), o->cmark = o->cto = o->cbins = o->cvx = 0;
+        return;
+    }
     size_t edge_words = product(edges, o->ep.words, "the edges packed");
     o->cbin = edge_words, o->cvx = card_alloc(card, words(sum(edge_words, faces, "the runs packed")));
     laid_run(s, "simplex_pack_move", packs);
