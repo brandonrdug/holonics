@@ -358,6 +358,9 @@ size_t simplex_kind(const Simplex *s, size_t v);
  * (with `contexts` set). Nothing may move while they are read. */
 const size_t *simplex_active_at(const Simplex *s, size_t k, size_t *n);
 const Face *simplex_faces(Simplex *s); /* the faces as they were born, laid out on first asking and kept from then on */
+/* Each context of two symbols b x held (both below K), with the contexts y b x deeper than it: into total[b K + x] the sum of their
+ * counts' totals, into squares[b K + x] the sum of their squares (both added to). Read on the cores: not while laid on the card. */
+void simplex_pairs_before(const Simplex *s, size_t K, size_t *total, size_t *squares);
 size_t simplex_ensure_port(Simplex *s, size_t sym);
 
 /* The one step: world_sym clamps the boundary (listening); NONE leaves it free (writing). Returns what she said: her best guess

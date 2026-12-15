@@ -241,11 +241,18 @@ This section is the one place the state is kept; it is rewritten in place.
   the square closes 130. None is kept. A read that matches the world is not her writing well.
 - **A junction that multiplies was measured and not built.** A lent junction's saying multiplied onto the contexts' flow,
   its exponents learned, took 0.6% fewer bits than she does (scratch). Twin: PAQ7's logistic mixing.
-- **Binding** ([`holarchy_registers`](src/holarchy/holarchy.h)): a run of choices is a register by its role, its place
-  since the last rest. On the whole rung with a school of relations laid in (`tools/logic_panel.py relations`, the
-  panel's names, "answered" and the belongs shape held out), prompts with no line end first: bind 4 of 8 (Alice, Maria,
-  Hannah, London; 0 without), again 3 of 4 (0), all else the same; 247 s. Fails: "cat", the held-out word and
-  shape, "Peterson", code's names. Twin: a pointer network's copy.
+- **Binding** ([`holarchy_registers`](src/holarchy/holarchy.h)): on units cut by separators read off her own counts. Each
+  context of two symbols b x is held with the contexts y b x deeper than it; how widely their counts spread over y (the
+  square of their sum over the sum of their squares), averaged over each pair's occurrences, ranks the symbols, and the
+  first k are taken where the units and their lexicon cost least in binary places; with the counters' brackets and the
+  steps' rests. A stretch ends at a rest and at each separator after which the next word lies nearer the rest's than the
+  space's; a unit heard more often than the square root of all units is a hub, any other a register with its role, the hubs
+  either side and its bracket; adjacent stretches' registers are an edge's tries, hit where their letters are the same; she
+  tells the register of the stretch that shares most with hers whose edge was hit more often than not. Read off the whole
+  rung (16,384 places): space ( ) , . [ ] { } and a line end, rests the line end and the stop. On the whole rung: bind 7 of 8
+  (4 by role before), again 4 of 4 (3), name 0 of 4 (0), open rows of code 145 closed and none broken (147); 33 binding rows
+  written after the panel: again 4 of 4, bind 5 of 17, name 2 of 12. A school with made-up names (Bana, Belo) cuts at its
+  vowels; with real names, at the space and the stop. Twin: Neon's binder on words a regex cuts, which these rules come from.
 - **Wires** (a unit's place in a stretch between rests, copying the place before) were struck on December 13: they bound
   no row (school world, 4 MB: 0 of 8 with and without).
 - **The passage at the letters** (`simplex_near`, last in `53841c419`), the deepest context dealt at a place saying the

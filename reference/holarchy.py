@@ -148,108 +148,263 @@ class Level:
         return out[::-1]
 
 
-class Registers:
-    """Binding (holarchy_registers): what her passage chose, read at one place. A choice is a letter heard with under half her
-    wave, and a run of them is a span, ended by the first letter she was sure of. A span is a register; its role is its place
-    among the spans since the last rest (the prompt's start, or a symbol `rests` says rests), and every register of the passage
-    is in reach till the next rest. Where a span ends having begun a register's letters again (agreeing to the shorter's last),
-    the edge from that register's role to each vertex of the context the span began at is hit; where it began with that
-    register's first letter and went otherwise, the edge is broken where it is; and wherever a vertex comes with a register of an
-    edge's role in reach and another letter follows, the edge is broken. One broken more than hit is let go. An edge is kept
-    while its hits, each worth naming a port, outweigh naming its two ends and its breaks. At a context with a kept edge whose
-    role holds a register, the register's own letters and the sure one that ended it are told while she follows them: its
-    first by the binary places of the edge's hits, a kind of state each, and the rest as another."""
+START, WEFT = -1, -2                   # a stretch's start, and a register, as the hub a register follows
 
-    def __init__(self, h, rests=lambda y: False):
-        self.h, self.rests, self.edges, self.keep = h, rests, {}, set()
+
+class Binder:
+    """Binding on units (holarchy_registers): a passage's words and the stretches they fall in, and which word of the stretch
+    before comes again here. Units are cut by separators: the symbols before which her medium's contexts scatter most, read off
+    her own counts (each context of two symbols, b x, held with the contexts y b x deeper than it: how widely its counts spread
+    over y, as the square of their sum over the sum of their squares), averaged over each pair's occurrences and ranked, the
+    first k of them taken where the units and their lexicon cost least in binary places; with the brackets the counters hold and
+    the rests the caller says. The cut is read at each doubling of what the binder has heard, from as many symbols as there are
+    pairs of the kinds heard, till two cuts agree. A stretch ends at a rest: the caller's, and each separator after which the
+    next word lies nearer the rest's than the space's (the space the commonest separator). A unit heard more often than the
+    square root of all units is a hub; any other is a register, kept with its role in its stretch, the hub before it and the one
+    after (none where a register or a rest comes next), and whether a bracket is open. Where a stretch ends, each of its
+    registers against each of the stretch before it is an edge's try, keyed by the hub before this one and that one's role,
+    hubs and bracket, and a hit where their letters are the same. As she says, a word begun is ended as the stretches before
+    begun so end it, one not said again here first; at a word's start, the stretch before that shares most with this one,
+    rarer units weighing more, gives its registers not said again here, and the one whose edge was hit more often than not and
+    most often for its tries is told, its letters and the symbol that followed them."""
+
+    def __init__(self, h, rests=lambda y: False, brackets=lambda y: 0):
+        self.h, self.rests_of, self.brackets = h, rests, brackets
+        self.tri, self.pair, self.count, self.heard, self.text = {}, {}, {}, 0, []
+        self.settled, self.last_cut = False, None
+        self.sep, self.rests, self.space = set(), set(), None
+        self.units, self.n_units, self.edges, self.y = {}, 0, {}, (None, None)
         self.rest()
 
-    def rest(self):
-        self.ctx, self.reg, self.hist, self.seg_ctx, self.shut, self.shut_ctx = [], [], [], [], [], []
-        self.open, self.rested, self.told, self.at, self.before = False, False, None, 0, 0
+    def rest(self):                             # a prompt's start rests the passage
+        self.hist, self.regs, self.stretch, self.unit_from, self.last = [], [], [0], None, START
+        self.open, self.pending, self.told, self.at, self.hits, self.apart = 0, None, None, 0, 0, False
 
-    def reg_len(self, k):
-        start, end = self.reg[k]
-        return (len(self.hist) if end is None else end) - start
+    def cut(self):
+        """The separators and the rests, read off her medium's counts and the binder's own (above)."""
+        self.said = {b: 3 if self.rests_of(b) else self.brackets(b) for b in self.count}
+        m, D = self.h.lv[0].m, len(self.count)
+        s1, s2, sym = {}, {}, {v: y for v, y in zip(m.port_v, m.port_sym)}
+        for u0, u1, v in m.faces:
+            if m.depth[u0] == 2:
+                key = (sym[m.last[u0]], sym[m.last[v]])
+                s1[key], s2[key] = s1.get(key, 0) + m.n[v], s2.get(key, 0) + m.n[v] * m.n[v]
+        num, den = {}, {}
+        for (b, x), c in sorted(self.pair.items()):
+            if s2.get((b, x)):
+                num[b] = num.get(b, 0) + c * ((s1[(b, x)] * s1[(b, x)] << FRACTION) // s2[(b, x)])
+                den[b] = den.get(b, 0) + c
+        order = []                               # the most scattering first, compared by cross-multiplying
+        for b in sorted(den):
+            i = len(order)
+            while i and num[b] * den[order[i - 1]] > num[order[i - 1]] * den[b]:
+                i -= 1
+            order.insert(i, b)
+        places, best, best_k, k = D.bit_length() << FRACTION, None, 0, 1
+        while k <= len(order) and k <= D.bit_length() << 1 and (not best_k or k <= best_k << 1 or k <= D.bit_length()):
+            seps, units, cur = set(order[:k]), {}, ()
+            for x in self.text:
+                if x in seps:
+                    if cur:
+                        units[cur] = units.get(cur, 0) + 1
+                    cur = ()
+                    units[(x,)] = units.get((x,), 0) + 1
+                else:
+                    cur += (x,)
+            if cur:
+                units[cur] = units.get(cur, 0) + 1
+            n = sum(units.values())
+            cost = n * lg(n) - sum(c * lg(c) for c in units.values()) + sum((len(u) + 1) * places for u in units)
+            if best is None or cost < best:
+                best, best_k = cost, k
+            k += 1
+        sep = set(order[:best_k]) | {b for b in self.count if self.brackets(b) or self.rests_of(b)}
+        plain = sorted(b for b in sep if not self.brackets(b) and not self.rests_of(b))
+        if not plain:
+            return sep, {b for b in sep if self.rests_of(b)}, None
+        space = min(plain, key=lambda b: (-self.count[b], b))
+        primary = {b for b in sep if self.rests_of(b)}
+        if not primary:
+            following = lambda b: sum(1 for (a, x) in self.pair if a == b)
+            others = [b for b in plain if b != space]
+            primary = {min(others, key=lambda b: (-following(b), b))} if others else set()
+        def after(b):                            # the symbol that follows b, past one space, where it is no separator
+            out = {}
+            for (a, x), c in self.pair.items():
+                if a == b and x not in sep:
+                    out[x] = out.get(x, 0) + c
+            for (a, w, x), c in self.tri.items():
+                if a == b and w == space and x not in sep:
+                    out[x] = out.get(x, 0) + c
+            return out
+        def apart(c1, c2):
+            t1, t2 = sum(c1.values()), sum(c2.values())
+            return sum(abs(c1.get(k, 0) * t2 - c2.get(k, 0) * t1) for k in set(c1) | set(c2)), t2
+        rests = set(primary)
+        word = {x: c for (a, x), c in self.pair.items() if a == space and x not in sep}
+        for p in sorted(primary):
+            ap = after(p)
+            for b in plain:
+                if b == space or b in primary:
+                    continue
+                ab = after(b)
+                a, tp = apart(ab, ap)
+                c, ts = apart(ab, word)
+                if sum(ab.values()) and tp and ts and a * ts < c * tp:
+                    rests.add(b)
+        return sep, rests, space
 
-    def weigh(self, b, v, hit):                     # an edge hit or broken, and kept or not
-        m, e = self.h.lv[0].m, self.edges.setdefault((b, v), [0, 0])
-        e[0 if hit else 1] += 1
-        kept = e[0] > e[1] and (e[0] - e[1]) * len(m.port_sym).bit_length() > 2 * len(m.depth).bit_length()
-        if e[1] > e[0]:                             # broken more than hit: let go, to come back fresh at its next hit
-            del self.edges[(b, v)]
-        if kept:
-            self.keep.add((b, v))
-        else:
-            self.keep.discard((b, v))
+    def counted(self, sym, y1, y2):
+        if y1 is not None:
+            self.pair[(y1, sym)] = self.pair.get((y1, sym), 0) + 1
+            if y2 is not None:
+                self.tri[(y2, y1, sym)] = self.tri.get((y2, y1, sym), 0) + 1
+        self.count[sym] = self.count.get(sym, 0) + 1
+        self.heard += 1
+        self.text.append(sym)
+        D = len(self.count)
+        if self.heard & (self.heard - 1) or self.heard < D * D * D.bit_length():   # at each doubling, once each pair of the kinds
+            return                                                                 # could have been heard as often as a kind takes places
+        if self.settled:                         # the caller's brackets and rests asked again: where they moved, the cut is read again
+            if self.said == {b: 3 if self.rests_of(b) else self.brackets(b) for b in self.count}:
+                return
+            self.settled = False
+        cut = self.cut()
+        self.settled, self.last_cut = cut == self.last_cut, cut
+        if (cut[0], cut[1]) != (self.sep, self.rests):           # the cut moved: what was bound on the old units is let go
+            self.sep, self.rests, self.space = cut
+            self.units, self.n_units, self.edges = {}, 0, {}
+            self.rest()
 
-    def reached(self, sym, flow, learn):
-        """The place's own part: a passage rested before lets go; a span that ends is read against every register before it;
-        a choice that follows none begins a span; the letters run on, and what is told follows them while she does."""
-        if self.rested:
-            self.hist, self.reg, self.open, self.rested, self.told = [], [], False, False, None
-        rest = self.rests(sym)
-        choice = not rest and flow * 2 < WAVE
-        self.before, self.shut = len(self.reg), []
-        if self.open and not choice:                # the span ends: each register before it, begun again by it or not
-            k = len(self.reg) - 1
-            start_k = self.reg[k][0]
-            length = len(self.hist) - start_k
-            self.reg[k][1], self.open = len(self.hist), False
-            for q in range(k) if learn else ():
-                start, n = self.reg[q][0], min(self.reg_len(q), length)
-                if n and self.hist[start] == self.hist[start_k]:
-                    self.shut.append((q, self.hist[start:start + n] == self.hist[start_k:start_k + n]))
-            self.shut_ctx, self.seg_ctx = self.seg_ctx, self.shut_ctx
-        if choice and not self.open:                # a span begins, its role the next
-            self.reg.append([len(self.hist), None])
-            self.open, self.seg_ctx = True, list(self.ctx)
-        if self.told is not None:                   # the register told, its own letters and the sure one that ended it
-            i = self.reg[self.told][0] + self.at
-            if self.at < self.reg_len(self.told) and i + 1 < len(self.hist) and self.hist[i] == sym:
+    def letters(self, r):
+        return tuple(self.hist[r[0]:r[0] + r[1]])
+
+    def hub(self, u):
+        c = self.units.get(u, 0)
+        return c and c * c >= self.n_units
+
+    def unit_ends(self, learn):
+        if self.unit_from is None:
+            return
+        u, start, self.unit_from = tuple(self.hist[self.unit_from:]), self.unit_from, None
+        if learn:
+            self.units[u] = self.units.get(u, 0) + 1
+            self.n_units += 1
+        if self.hub(u):
+            if self.pending is not None:
+                self.regs[self.pending][5] = u
+            self.pending, self.last = None, u
+            return
+        self.pending = len(self.regs)            # start, length, role, the hub before, (its unit), the hub after, bracket open, before one
+        self.regs.append([start, len(u), len(self.regs) - self.stretch[-1], self.last, u, None, self.open > 0, False])
+        self.last = WEFT
+
+    def stretch_ends(self, learn):
+        s = self.stretch
+        if learn and len(s) > 1:
+            for r in self.regs[s[-1]:]:
+                for q in self.regs[s[-2]:s[-1]]:
+                    key = (r[3], q[3], q[5], (q[2] == 0) | (q[6] << 1))
+                    e = self.edges.setdefault(key, [0, 0])
+                    e[0] += self.letters(r) == self.letters(q)
+                    e[1] += 1
+        s.append(len(self.regs))
+
+    def heard_sym(self, sym, learn):
+        y1, y2 = self.y
+        if self.told is not None:                # the register told, its letters and the symbol after them, while she follows them
+            r = self.regs[self.told]
+            i = r[0] + self.at
+            if self.at <= r[1] and i < len(self.hist) and self.hist[i] == sym:
                 self.at += 1
+                if self.at > r[1]:
+                    self.told = None
             else:
-                self.told, self.at = None, 0
-        if rest:
-            self.rested = True
-        else:
-            self.hist.append(sym)
-
-    def heard(self, sym, learn, hers):
-        m = self.h.lv[0].m
-        self.reached(sym, WAVE if hers else m.heard_flow, learn)
-        for v in self.ctx if learn else ():         # each edge here whose role held a register that begins otherwise
-            for b in sorted(r for (r, u) in self.edges if u == v):
-                if b < self.before and self.hist[self.reg[b][0]] != sym:
-                    self.weigh(b, v, False)
-        for v in self.shut_ctx if learn and self.shut else ():
-            for b, again in self.shut:
-                if again or (b, v) in self.edges:
-                    self.weigh(b, v, again)
-        self.ctx = list(m.act)
+                self.told = None
+        if self.sep:
+            if sym in self.sep:
+                self.unit_ends(learn)
+                self.hist.append(sym)
+                if sym in self.rests:
+                    self.pending = None
+                    self.stretch_ends(learn)
+                    if self.rests_of(sym) and y1 is not None and self.rests_of(y1):   # a blank line ends the passage
+                        self.hist, self.regs, self.stretch, self.told = [], [], [0], None
+                    self.last, self.open = START, 0
+                elif sym != self.space:
+                    if self.pending is not None:
+                        self.regs[self.pending][5] = sym
+                        self.regs[self.pending][7] = self.brackets(sym) == 1
+                        self.pending = None
+                    self.open = self.open + 1 if self.brackets(sym) == 1 else max(self.open - 1, 0) if self.brackets(sym) == 2 else self.open
+                    self.last = sym
+            else:
+                if self.unit_from is None:
+                    self.unit_from = len(self.hist)
+                self.hist.append(sym)
+        if learn:
+            self.counted(sym, y1, y2)
+        self.y = (sym, y1)
 
     def hear(self, sym):
-        self.heard(sym, True, False)
+        self.heard_sym(sym, True)
 
     def heed(self, sym):
-        self.heard(sym, False, False)
+        self.heard_sym(sym, False)
 
     def follow(self, sym):
-        self.heard(sym, False, True)
+        self.heard_sym(sym, False)
+
+    def choose(self):
+        s, regs = self.stretch, self.regs
+        weft = {self.letters(r) for r in regs[s[-1]:]}
+        if self.unit_from is not None:           # a word begun: as the stretches before end the registers it begins
+            pre, best = tuple(self.hist[self.unit_from:]), None
+            for k, r in enumerate(regs[:s[-1]]):
+                L = self.letters(r)
+                if len(L) > len(pre) and L[:len(pre)] == pre:
+                    st = max(j for j in range(len(s)) if s[j] <= k)
+                    key = (L in weft, -st, r[2])
+                    if best is None or key < best[0]:
+                        best = (key, k)
+            if best is not None:
+                self.told, self.at, self.hits = best[1], len(pre), 0
+            return
+        if len(s) < 2:
+            return
+        best = None                              # the stretch that shares most with this one, rarer units weighing more
+        for j in range(len(s) - 1):
+            names = {self.letters(r) for r in regs[s[j]:s[j + 1]]}
+            shared = names & weft
+            weight = sum(lg(self.n_units + 1) - lg(self.units.get(u, 0) + 1) for u in sorted(shared))
+            free = [k for k in range(s[j], s[j + 1]) if self.letters(regs[k]) not in weft and not regs[k][7]]
+            if free and (best is None or (len(shared), weight, j) > best[0]):
+                best = ((len(shared), weight, j), free)
+        pick = None
+        for k in best[1] if best else ():
+            r = regs[k]
+            h, t = self.edges.get((self.last, r[3], r[5], (r[2] == 0) | (r[6] << 1)), (0, 0))
+            if h + h <= t:                       # an edge tells where it was hit more often than not
+                continue
+            if pick is None or h * pick[2] > pick[1] * t or (h * pick[2] == pick[1] * t and r[2] < regs[pick[0]][2]):
+                pick = (k, h, t)
+        if pick is not None:
+            self.told, self.at, self.hits = pick[0], 0, pick[1]
 
     def says(self):
-        m, best, closed = self.h.lv[0].m, None, 0 if self.rested else len(self.reg) - self.open  # a rest: none in reach
-        for i, v in enumerate(self.ctx if self.told is None else ()):  # a context lies shallow to deep
-            for (b, u) in sorted(self.keep):
-                if u == v and b < closed:
-                    key = (self.edges[(b, v)][0], i, -b)
-                    best = max(best, (key, b)) if best else (key, b)
-        if best:
-            self.told, self.at, self.told_hits = best[1], 0, best[0][0]
+        if not self.sep:
+            return None
+        if self.told is None:
+            self.choose()
         if self.told is None:
             return None
-        said = self.hist[self.reg[self.told][0] + self.at]
-        return (lambda sym: 1 << (PLACES // 2) if sym == said else 0), (0 if self.at else self.told_hits.bit_length())
+        r = self.regs[self.told]
+        i = r[0] + self.at
+        if i >= len(self.hist):
+            self.told = None
+            return None
+        said = self.hist[i]
+        return (lambda sym: 1 << (PLACES // 2) if sym == said else 0), (0 if self.at else 1 + self.hits.bit_length())
 
 
 class Holarchy:
@@ -794,30 +949,41 @@ def school(laps):
 
 
 def bound():
-    """Four laps of the 56 givings, stepped through by 23 (and five more a lap) so no giver follows from the line before, heard at
-    one place with the registers a knower (a line end rests) and without: the edges kept, and what she says after two giving
-    lines asked from a prompt's start, one of them with names she never heard."""
-    names, verbs, things = ["Emma", "Liam", "Olivia", "Hugo", "Noah", "Zoe", "Grace", "Victor"], ["gave", "lent", "sent", "showed"], ["book", "key", "map", "pen"]
+    """A school of two shapes, a giving among 24 names and a chase among 24 beasts, 800 lines heard at one place with the binder a
+    knower (a line end rests) and without: the cut it reads, its edges, and what she says after two giving lines asked from a
+    prompt's start, one with names she never heard. With 24 of each a name is heard less often than the square root of all
+    units and is a register; the words every line of a shape holds are hubs."""
+    names = "Emma Liam Olivia Hugo Noah Zoe Grace Victor Ella Oscar Ivy Felix Ruby Leo Nora Max Lucy Sam Rosa Ben Iris Jack Mia Paul".split()
+    beasts = "dog fox hen owl bee rat bat cow pig ant elk yak goat lamb crow wolf bear frog duck mole seal swan moth crab".split()
+    verbs, things = ["gave", "lent", "sent", "showed"], ["book", "key", "map", "pen"]
     text = ""
-    for k in range(56 * 4):
-        p = (k * 23 + k // 56 * 5) % 56
-        i, j = p // 7, p % 7 + (p % 7 >= p // 7)
-        text += f"{names[i]} {verbs[(i * 8 + j) * 5 % 4]} the {things[(i * 8 + j) * 5 // 4 % 4]} to {names[j]}. {names[j]} thanked {names[i]}.\n"
+    for k in range(800):
+        m = k // 2
+        i = m * 7 % 24
+        j = (i + 1 + m * 5 % 23) % 24
+        if k % 2 == 0:
+            text += f"{names[i]} {verbs[m % 4]} the {things[m // 4 % 4]} to {names[j]}. {names[j]} thanked {names[i]}.\n"
+        else:
+            text += f"The {beasts[i]} chased the {beasts[j]}. The {beasts[j]} ran from the {beasts[i]}.\n"
+    prompts = (f"{names[0]} gave the book to {names[1]}. {names[1]} thanked ", "Alice gave the book to Bob. Bob thanked ")
     for on in (False, True):
         h = Holarchy(2)
-        reg = Registers(h, lambda y: y == 10)
+        reg = Binder(h, lambda y: y == 10)
         h.knowers = [reg] if on else []
         for ch in text:
             h.hear(ord(ch))
         h.ask(True)
         said = []
-        for prompt in ("Emma gave the book to Liam. Liam thanked ", "Alice gave the book to Bob. Bob thanked "):
+        for prompt in prompts:
             h.reset()
             for ch in prompt:
                 h.hear(ord(ch))
             said.append("".join("/" if y == 10 else chr(y) for y in (h.say() for _ in range(12)) if y is not None))
-        print(f"bound {'registers' if on else 'plain'} heard={len(text)} edges={len(reg.edges)} kept={len(reg.keep)} "
-              f"hits={sum(e[0] for e in reg.edges.values())} broken={sum(e[1] for e in reg.edges.values())} said='{'|'.join(said)}'")
+        seps = "".join("/" if y == 10 else chr(y) for y in sorted(reg.sep))
+        rests = "".join("/" if y == 10 else chr(y) for y in sorted(reg.rests))
+        print(f"bound {'binder' if on else 'plain'} heard={len(text)} separators='{seps}' rests='{rests}' units={len(reg.units)} "
+              f"edges={len(reg.edges)} hits={sum(e[0] for e in reg.edges.values())} tries={sum(e[1] for e in reg.edges.values())} "
+              f"said='{'|'.join(said)}'")
 
 
 if __name__ == "__main__":

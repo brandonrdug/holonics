@@ -688,12 +688,15 @@ static size_t moment_begun(Holarchy *h, size_t most) { /* a core's room each, ro
 
 static void moment_ended(Holarchy *h, size_t hold_here) { park(h, false), hold_enter(&h->hold, hold_here); }
 
+void holarchy_registers_read(Holarchy *h);
+
 void holarchy_moment(Holarchy *h, size_t n, const size_t *place, const size_t *sym) {
     h->writing = h->say_began = false, h->many = n > 1;
     if (!n) return;
     size_t was = moment_begun(h, place[n - 1]);
     level_moment(h, 0, n, place, sym);
     moment_ended(h, was);
+    holarchy_registers_read(h); /* the binder's cut, where a doubling asked for one beside the card's moment */
 }
 
 void holarchy_hear(Holarchy *h, size_t sym) { holarchy_moment(h, 1, &h->here, &sym); }
@@ -891,272 +894,409 @@ size_t holarchy_write(Holarchy *h, size_t *out, size_t cap) {
     return spell_down(h, top - 1, u, out, cap);
 }
 
-/* ---- binding: registers and edges (holarchy.h) ----------------------------------------------------------------------------- */
+/* ---- binding on units (holarchy.h) ------------------------------------------------------------------------------------- */
 
 static void row_put(Row *w, size_t x) { w->at = room_for(w->at, &w->cap, w->n + 1, sizeof *w->at), w->at[w->n++] = x; }
 
-static size_t row_find(const Row *w, size_t x, size_t step) { /* where x lies or would lie among a row's every step-th word */
-    size_t lo = 0, hi = w->n / step;
-    while (lo < hi) {
-        size_t mid = lo + ((hi - lo) >> 1);
-        if (w->at[mid * step] < x) lo = mid + 1;
-        else hi = mid;
-    }
-    return lo;
-}
+enum { START = NONE - 1, WEFT = NONE - 1 - 1 }; /* the hub before a stretch's first register; before one after a register */
 
-static void row_into(Row *w, size_t at, size_t step, const size_t *x) { /* step words laid in at the at-th place */
-    w->at = room_for(w->at, &w->cap, w->n + step, sizeof *w->at);
-    memmove(w->at + (at + 1) * step, w->at + at * step, (w->n - at * step) * sizeof *w->at), w->n += step;
-    memcpy(w->at + at * step, x, step * sizeof *x);
-}
-
-static void rows_reach(Registers *r, size_t n_v) { /* a row for every vertex the medium holds */
-    if (n_v <= r->n_rows) return;
-    size_t cap = room_past(n_v), old = r->n_rows;
-    r->live = resized(r->live, cap, sizeof *r->live);
-    for (size_t v = old; v < cap; v++) r->live[v] = (Row){0};
-    r->n_rows = cap;
-}
-
-static Reach *reach_at(Registers *r, size_t k) { /* place k's registers, made empty where it has none */
+static Reach *reach_at(Registers *r, size_t k) { /* place k's passage, made empty where it has none */
     if (k >= r->n_reach) {
         size_t cap = room_past(k + 1);
         r->reach = resized(r->reach, cap, sizeof *r->reach);
-        for (size_t q = r->n_reach; q < cap; q++) r->reach[q] = (Reach){.told = NONE};
+        for (size_t q = r->n_reach; q < cap; q++) r->reach[q] = (Reach){.from = NONE, .last = START, .pending = NONE, .told = NONE, .y1 = NONE, .y2 = NONE};
         r->n_reach = cap;
     }
     return &r->reach[k];
 }
 
-static size_t reg_len(const Reach *g, size_t k) { /* a register's letters, an open one's so far */
-    const size_t *e = g->reg.at + k * (1 + 1);
-    return (e[1] != NONE ? e[1] : g->hist.n) - e[0];
+static void passage_rest(Reach *g) { /* a prompt's start, or a rest the caller says: the passage let go */
+    g->hist.n = g->regs.n = 0, g->stretch.n = 0, row_put(&g->stretch, 0);
+    g->from = NONE, g->last = START, g->open = 0, g->pending = NONE, g->told = NONE, g->at = 0;
 }
 
-enum { EDGE = 1 + 1 + 1 + 1 }; /* an edge's words: its role, hits, breaks, and whether kept */
+/* The caller's brackets and rests as the last cut read them: the counters and the steps learn beside the binder, on threads of
+ * their own, so it asks them only as it cuts. */
+static bool is_bracket(const Registers *r, size_t sym, size_t which) { return r->said[sym] == which; }
+static bool is_rest(const Registers *r, size_t sym) { return r->said[sym] == 1 + 1 + 1; }
 
-static void registers_weigh(Registers *r, size_t b, size_t v, bool hit) { /* an edge hit or broken, and kept or not */
-    const Simplex *m = &r->h->lv[0].m;
-    Row *w = &r->live[v];
-    size_t at = row_find(w, b, EDGE);
-    if (at * EDGE == w->n || w->at[at * EDGE] != b) row_into(w, at, EDGE, (size_t[]){b, 0, 0, 0});
-    size_t *e = w->at + at * EDGE + 1;
-    e[!hit]++;
-    e[1 + 1] = e[0] > e[1] && (e[0] - e[1]) * hold_places(m->n_ports) > hold_places(m->n_v) << 1;
-    if (e[1] > e[0]) /* broken more than hit: let go, to come back fresh at its next hit */
-        memmove(e - 1, e - 1 + EDGE, (w->n - (at + 1) * EDGE) * sizeof *e), w->n -= EDGE;
-}
-
-static bool has_edge(const Registers *r, size_t b, size_t v) {
-    size_t at = row_find(&r->live[v], b, EDGE);
-    return at * EDGE < r->live[v].n && r->live[v].at[at * EDGE] == b;
-}
-
-static void context_now(Row *ctx, const Simplex *m, size_t k) { /* the place's context as the medium holds it */
-    size_t n;
-    const size_t *a = simplex_active_at(m, k, &n);
-    ctx->n = 0;
-    for (size_t i = 0; i < n; i++) row_put(ctx, a[i]);
-}
-
-static bool rests(const Registers *r, size_t sym) {
-    if (sym < r->resting.n) return r->resting.at[sym];
-    return r->rests && r->rests(r->rests_of, sym);
-}
-
-/* Place g hears sym with `flow` of her wave (ctx the context before it), its own part: a passage rested before lets go; a span
- * that ends is read against every register before it (into shut, with the context it began at into shut_ctx); a choice that
- * follows none begins a span; the letters run on, and what is told follows them while she does. */
-static void reached(Registers *r, Reach *g, const Row *ctx, size_t sym, size_t flow, bool learn) {
-    const Simplex *m = &r->h->lv[0].m;
-    if (g->rested) g->hist.n = g->reg.n = 0, g->open = g->rested = false, g->told = NONE;
-    bool rest = rests(r, sym), choice = !rest && (flow << 1) < m->wave;
-    g->before = g->reg.n / (1 + 1), g->shut.n = 0;
-    if (g->open && !choice) { /* the span ends: each register before it, begun again by it or not */
-        size_t k = g->reg.n / (1 + 1) - 1, *e = g->reg.at + (k << 1), len = g->hist.n - e[0];
-        e[1] = g->hist.n, g->open = false;
-        for (size_t q = 0; learn && q < k; q++) {
-            size_t start = g->reg.at[q << 1], n = reg_len(g, q) < len ? reg_len(g, q) : len;
-            if (n && g->hist.at[start] == g->hist.at[e[0]]) row_put(&g->shut, q), row_put(&g->shut, !memcmp(g->hist.at + start, g->hist.at + e[0], n * sizeof *g->hist.at));
+/* The units of what each place heard with seps the separators, each separator a unit of its own: their stream and lexicon in
+ * 2^-16 binary places (places: the places of a symbol). */
+static size_t units_cost(const Registers *r, const bool *seps, size_t places) {
+    Runs U;
+    runs_init(&U, 0);
+    size_t *depth = NULL, depth_cap = 0, total = 0, cost = 0;
+    depth = room_for(depth, &depth_cap, 1, sizeof *depth), depth[0] = 0;
+    for (size_t p = 0; p < r->n_reach; p++) {
+        const size_t *text = r->reach[p].text.at, n = r->reach[p].text.n;
+        for (size_t i = 0, at = 0; i <= n; i++) {
+            bool sep = i < n && seps[text[i]];
+            if ((i == n || sep) && at) U.node[at].n++, total++, at = 0;
+            if (i == n) break;
+            size_t was = U.n_nodes, k = runs_child(&U, at, text[i], 0);
+            if (U.n_nodes > was) depth = room_for(depth, &depth_cap, U.n_nodes, sizeof *depth), depth[k] = depth[at] + 1;
+            if (sep) U.node[k].n++, total++;
+            else at = k;
         }
-        Row was = g->shut_ctx;
-        g->shut_ctx = g->seg_ctx, g->seg_ctx = was;
     }
-    if (choice && !g->open) { /* a span begins, its role the next */
-        row_put(&g->reg, g->hist.n), row_put(&g->reg, NONE), g->open = true, g->seg_ctx.n = 0;
-        for (size_t i = 0; i < ctx->n; i++) row_put(&g->seg_ctx, ctx->at[i]);
-    }
-    if (g->told != NONE) { /* the register told, its own letters and the sure one that ended it, while she follows them */
-        size_t i = g->reg.at[g->told << 1] + g->at;
-        if (g->at < reg_len(g, g->told) && i + 1 < g->hist.n && g->hist.at[i] == sym) g->at++;
-        else g->told = NONE, g->at = 0;
-    }
-    if (rest) g->rested = true;
-    else row_put(&g->hist, sym);
+    if (total) cost = total * hold_lg(total);
+    for (size_t k = 1; k < U.n_nodes; k++)
+        if (U.node[k].n) cost -= U.node[k].n * hold_lg(U.node[k].n), cost += (depth[k] + 1) * places;
+    free(depth), runs_free(&U);
+    return cost;
 }
 
-/* What place g's last symbol weighs at vertex v: at its context, each edge whose role held a register before it that begins
- * otherwise, broken; at the context a span it ended began at (shut), each register that span was read against, hit where begun
- * again and else broken where the edge is. An edge touches its vertex's row alone, so vertices are weighed apart. */
-static void weighed(Registers *r, const Reach *g, size_t v, size_t sym, bool shut) {
-    Row *w = &r->live[v];
-    for (size_t i = 0, n; !shut && i < w->n; i += n == w->n ? EDGE : 0) /* an edge let go: the next stands in its place */
-        if (n = w->n, w->at[i] < g->before && g->hist.at[g->reg.at[w->at[i] << 1]] != sym) registers_weigh(r, w->at[i], v, false);
-    for (size_t i = 0; shut && i < g->shut.n; i += 1 + 1)
-        if (g->shut.at[i + 1] || has_edge(r, g->shut.at[i], v)) registers_weigh(r, g->shut.at[i], v, g->shut.at[i + 1]);
-}
+typedef struct { const Registers *r; const size_t *order; size_t places, *cost; } Costs;
 
-static void weighs_of(Registers *r, const Reach *g, const Row *ctx, size_t j, size_t core) { /* by class, the core's */
-    Row *at = r->weighs + core * r->classes;
-    for (size_t c = 0; c < ctx->n; c++) row_put(&at[ctx->at[c] % r->classes], j), row_put(&at[ctx->at[c] % r->classes], ctx->at[c]), row_put(&at[ctx->at[c] % r->classes], false);
-    for (size_t c = 0; c < g->shut_ctx.n && g->shut.n; c++)
-        row_put(&at[g->shut_ctx.at[c] % r->classes], j), row_put(&at[g->shut_ctx.at[c] % r->classes], g->shut_ctx.at[c]), row_put(&at[g->shut_ctx.at[c] % r->classes], true);
-}
-
-static bool others(const Registers *r, size_t sym) { return sym - r->others < r->n_others; } /* not hers to bind */
-
-enum { READY = 1 + 1 + 1 }; /* a place, its symbol and the flow it heard */
-
-static void settle_part(void *ctx, size_t core, size_t from, size_t to) { /* a run of a moment's places, each its own part */
-    Registers *r = ctx;
-    const size_t *e = r->settling->at, q = r->settling_at & 1;
-    for (size_t j = from; j < to; j++)
-        if (!others(r, e[j * READY + 1])) {
-            Reach *g = &r->reach[e[j * READY]];
-            reached(r, g, &g->told_at[q], e[j * READY + 1], e[j * READY + 1 + 1], true), weighs_of(r, g, &g->told_at[q], j, core);
-        }
-}
-
-static void weigh_part(void *ctx, size_t core, size_t from, size_t to) { /* classes of vertices, each through every place in order */
-    Registers *r = ctx;
-    const size_t *e = r->settling->at;
+static void costs_part(void *ctx, size_t core, size_t from, size_t to) { /* the units' cost with the first k separators, k past from */
+    Costs *c = ctx;
+    bool *seps = nought(c->r->kinds, sizeof *seps);
     (void)core;
-    for (size_t class = from; class < to; class++)
-        for (size_t c = 0; c < r->classes; c++) { /* core by core: each core's places in order, the cores' runs in order */
-            Row *w = &r->weighs[c * r->classes + class];
-            for (size_t i = 0; i < w->n; i += 1 + 1 + 1) weighed(r, &r->reach[e[w->at[i] * READY]], w->at[i + 1], e[w->at[i] * READY + 1], w->at[i + 1 + 1]);
-            w->n = 0;
-        }
+    for (size_t k = from + 1; k <= to; k++) {
+        for (size_t i = 0; i < k; i++) seps[c->order[i]] = true;
+        c->cost[k] = units_cost(c->r, seps, c->places);
+    }
+    free(seps);
 }
 
-static void settle(Registers *r, Row *list, size_t at) { /* a moment's places: their own parts, then their edges */
-    if (!list->n) return;
-    rows_reach(r, r->h->lv[0].m.n_v);
-    for (size_t j = 0; j < list->n; j += READY) (void)reach_at(r, list->at[j]);
-    r->classes = crew_size(r->h->hold.crew), r->settling = list, r->settling_at = at;
-    if (r->classes * r->classes > r->n_weighs) r->weighs = nought_for(r->weighs, &r->n_weighs, r->classes * r->classes, sizeof *r->weighs);
-    crew_run(r->h->hold.crew, list->n / READY, settle_part, r), crew_run(r->h->hold.crew, r->classes, weigh_part, r);
-    list->n = 0;
+typedef unsigned __int128 wide; /* a product of two counts and a spread, compared whole */
+
+static wide shares_apart(const size_t *c1, const size_t *c2, size_t K, size_t *t2) { /* how far two counts' shares lie (times both totals) */
+    size_t t1 = 0;
+    wide d = 0;
+    *t2 = 0;
+    for (size_t x = 0; x < K; x++) t1 += c1[x], *t2 += c2[x];
+    for (size_t x = 0; x < K; x++) {
+        wide a = (wide)c1[x] * *t2, b = (wide)c2[x] * t1;
+        d += a > b ? a - b : b - a;
+    }
+    return d;
 }
 
-static void readied(Registers *r) { /* the moment just heard given the flows it heard, while they stand */
-    for (size_t i = 0, j = 0; i < r->waiting.n; i += 1 + 1, j++)
-        row_put(&r->ready, r->waiting.at[i]), row_put(&r->ready, r->waiting.at[i + 1]), row_put(&r->ready, r->h->lv[0].out[j].flow);
-    r->ready_at = r->moment, r->waiting.n = 0;
-}
-
-static void settled(Registers *r) { /* every moment heard read, before she is at one place */
-    settle(r, &r->ready, r->ready_at), r->resting.n = 0; /* the moment told read with the rests it was told with */
-    if (r->waiting.n) readied(r), settle(r, &r->ready, r->ready_at);
-}
-
-static void registers_heard(Registers *r, size_t sym, bool learn, bool hers) { /* at her place: heard (or heeded) or her own */
-    Reach *g = reach_at(r, r->here);
-    settled(r);
-    if ((g->apart = others(r, sym))) {
-        g->told = NONE;
+/* The cut, read off her medium's counts and the binder's own (holarchy.h), into sep, rest and space. */
+static void cut_of(Registers *r, bool *sep, bool *rest, size_t *space) {
+    for (size_t b = 0; b < r->kinds; b++)
+        r->said[b] = r->rests && r->rests(r->rests_of, b) ? 1 + 1 + 1 : r->bracket ? r->bracket(r->bracket_of, b) : 0;
+    size_t K = r->kinds, *s1 = nought(K * K, sizeof *s1), *s2 = nought(K * K, sizeof *s2), *den = nought(K, sizeof *den), *order = nought(K, sizeof *order), n_order = 0;
+    wide *num = nought(K, sizeof *num);
+    simplex_pairs_before(&r->h->lv[0].m, K, s1, s2);
+    for (size_t b = 0; b < K; b++)
+        for (size_t x = 0; x < K; x++)
+            if (r->pair[b * K + x] && s2[b * K + x]) num[b] += (wide)r->pair[b * K + x] * (((wide)s1[b * K + x] * s1[b * K + x] << HOLD_FRACTION) / s2[b * K + x]), den[b] += r->pair[b * K + x];
+    for (size_t b = 0; b < K; b++) { /* the most scattering first, compared by cross-multiplying */
+        if (!den[b]) continue;
+        size_t i = n_order;
+        while (i && num[b] * den[order[i - 1]] > num[order[i - 1]] * den[b]) i--;
+        memmove(order + i + 1, order + i, (n_order - i) * sizeof *order), order[i] = b, n_order++;
+    }
+    size_t places = (size_t)hold_places(r->seen) << HOLD_FRACTION, best = 0, best_k = 0, most = (size_t)hold_places(r->seen) << 1;
+    Costs c = {r, order, places, nought(most + 1, sizeof *c.cost)};
+    crew_run(r->h->hold.crew, most < n_order ? most : n_order, costs_part, &c); /* each k's units on a core of its own */
+    for (size_t k = 1; k <= n_order && k <= most && (!best_k || k <= best_k << 1 || k <= hold_places(r->seen)); k++) /* the first
+                                                    * k where the units cost least, looked for past twice the best and the places
+                                                    * of the kinds, and no further than twice those */
+        if (best_k == 0 || c.cost[k] < best) best = c.cost[k], best_k = k;
+    free(c.cost);
+    bool *seps = nought(K, sizeof *seps);
+    for (size_t b = 0; b < K; b++) sep[b] = rest[b] = false;
+    for (size_t k = 0; k < best_k; k++) sep[order[k]] = true;
+    for (size_t b = 0; b < K; b++)
+        if (r->count[b] && (is_bracket(r, b, 1) || is_bracket(r, b, 1 + 1) || is_rest(r, b))) sep[b] = true;
+    *space = NONE;
+    for (size_t b = 0; b < K; b++) /* the space: the commonest separator that is no bracket and no rest of the caller's */
+        if (sep[b] && !is_bracket(r, b, 1) && !is_bracket(r, b, 1 + 1) && !is_rest(r, b) && (*space == NONE || r->count[b] > r->count[*space])) *space = b;
+    if (*space == NONE) {
+        for (size_t b = 0; b < K; b++) rest[b] = sep[b] && is_rest(r, b);
+        free(s1), free(s2), free(den), free(order), free(num), free(seps);
         return;
     }
-    rows_reach(r, r->h->lv[0].m.n_v), reached(r, g, &g->ctx, sym, hers ? r->h->lv[0].m.wave : r->h->lv[0].m.heard_flow, learn);
-    for (size_t c = 0; learn && c < g->ctx.n; c++) weighed(r, g, g->ctx.at[c], sym, false);
-    for (size_t c = 0; learn && c < g->shut_ctx.n && g->shut.n; c++) weighed(r, g, g->shut_ctx.at[c], sym, true);
-    context_now(&g->ctx, &r->h->lv[0].m, r->here);
-}
-
-static void registers_hear(void *self, size_t sym) { registers_heard(self, sym, true, false); }
-static void registers_heed(void *self, size_t sym) { registers_heard(self, sym, false, false); }
-static void registers_follow(void *self, size_t sym) { registers_heard(self, sym, false, true); } /* hers: no choice */
-static void registers_enter(void *self, size_t k) { ((Registers *)self)->here = k, (void)reach_at(self, k); }
-static void registers_hear_at(void *self, size_t n, const size_t *place, const size_t *sym, size_t from, size_t to) {
-    (void)self, (void)n, (void)place, (void)sym, (void)from, (void)to; /* nothing apart: a place's flow comes after the moment */
-}
-
-static void registers_hear_rest(void *self, size_t sym) { /* beside the card's moment: the moment before read first */
-    Registers *r = self;
-    settle(r, &r->ready, r->ready_at), row_put(&r->waiting, r->here), row_put(&r->waiting, sym);
-}
-
-static void registers_rest(void *self) { /* a prompt's start rests the passage */
-    Registers *r = self;
-    settled(r);
-    Reach *g = reach_at(r, r->here);
-    g->ctx.n = g->reg.n = g->hist.n = g->seg_ctx.n = g->shut.n = 0, g->told = NONE, g->at = 0, g->open = g->rested = g->apart = false;
-}
-
-static bool says_of(const Registers *r, Reach *g, size_t *tilt, size_t n_sym, size_t *state) {
-    size_t best[1 + 1 + 1] = {0}, found = NONE, closed = g->rested ? 0 : g->reg.n / (1 + 1) - g->open; /* a rest: none in reach */
-    for (size_t i = 0; g->told == NONE && i < g->ctx.n; i++) { /* the most hits, then the deepest (a context lies shallow to deep),
-                                                                * then the lesser role */
-        size_t v = g->ctx.at[i];
-        for (size_t j = 0; v < r->n_rows && j < r->live[v].n; j += EDGE) {
-            size_t b = r->live[v].at[j], hits = r->live[v].at[j + 1];
-            if (!r->live[v].at[j + 1 + 1 + 1] || b >= closed) continue;
-            size_t key[] = {hits, i, ~b}, q = 0;
-            while (q + 1 < sizeof key / sizeof *key && key[q] == best[q]) q++;
-            if (found == NONE || key[q] > best[q]) memcpy(best, key, sizeof best), found = b;
+    bool any = false;
+    for (size_t b = 0; b < K; b++) any |= rest[b] = sep[b] && is_rest(r, b);
+    if (!any) { /* none of the caller's: the separator followed by the most kinds */
+        size_t most = NONE, follows = 0;
+        for (size_t b = 0; b < K; b++) {
+            if (!sep[b] || b == *space || is_bracket(r, b, 1) || is_bracket(r, b, 1 + 1)) continue;
+            size_t f = 0;
+            for (size_t x = 0; x < K; x++) f += r->pair[b * K + x] != 0;
+            if (most == NONE || f > follows) most = b, follows = f;
+        }
+        if (most != NONE) rest[most] = true;
+    }
+    size_t *after = nought(K * (1 + 1 + 1), sizeof *after), *ap = after + K, *word = ap + K;
+    for (size_t x = 0; x < K; x++) word[x] = sep[x] ? 0 : r->pair[*space * K + x];
+    bool *primary = nought(K, sizeof *primary);
+    memcpy(primary, rest, K * sizeof *primary);
+    for (size_t p = 0; p < K; p++) { /* each separator after which the next word lies nearer a rest's than the space's */
+        if (!primary[p]) continue;
+        for (size_t x = 0; x < K; x++) ap[x] = sep[x] ? 0 : r->pair[p * K + x] + r->tri[(p * K + *space) * K + x];
+        for (size_t b = 0; b < K; b++) {
+            if (!sep[b] || b == *space || primary[b] || is_bracket(r, b, 1) || is_bracket(r, b, 1 + 1) || is_rest(r, b)) continue;
+            size_t tb = 0, tp, ts;
+            for (size_t x = 0; x < K; x++) tb += after[x] = sep[x] ? 0 : r->pair[b * K + x] + r->tri[(b * K + *space) * K + x];
+            wide a = shares_apart(after, ap, K, &tp), c = shares_apart(after, word, K, &ts);
+            if (tb && tp && ts && a * ts < c * tp) rest[b] = true;
         }
     }
-    if (found != NONE) g->told = found, g->at = 0, g->told_hits = best[0];
+    free(s1), free(s2), free(den), free(order), free(num), free(seps), free(after), free(primary);
+}
+
+static void cut_read(Registers *r) { /* a cut read: two that agree settle it; one that moves lets go what was bound */
+    size_t K = r->kinds, space;
+    bool *sep = nought(K + K, sizeof *sep), *rest = sep + K;
+    cut_of(r, sep, rest, &space);
+    bool same = r->was_any && space == r->was_space && !memcmp(sep, r->was_sep, K * sizeof *sep) && !memcmp(rest, r->was_rest, K * sizeof *rest);
+    r->settled = same, r->was_any = true, r->was_space = space;
+    memcpy(r->was_sep, sep, K * sizeof *sep), memcpy(r->was_rest, rest, K * sizeof *rest);
+    if (memcmp(sep, r->sep, K * sizeof *sep) || memcmp(rest, r->rest, K * sizeof *rest)) {
+        memcpy(r->sep, sep, K * sizeof *sep), memcpy(r->rest, rest, K * sizeof *rest), r->space = space, r->any = false;
+        for (size_t b = 0; b < K; b++) r->any |= sep[b];
+        runs_free(&r->units), runs_init(&r->units, 0), r->n_units = 0, runs_free(&r->edges), runs_init(&r->edges, NONE), r->tally.n = 0;
+        for (size_t k = 0; k < r->n_reach; k++) passage_rest(&r->reach[k]);
+    }
+    free(sep);
+}
+
+/* Read the cut off her medium where a doubling asked for one: as the moment ends, the medium brought back from the card. */
+void holarchy_registers_read(Holarchy *h) {
+    Registers *r = h->binder;
+    if (!r || !r->wants) return;
+    Card *card = h->lv[0].m.laid.card;
+    if (card) simplex_lay(&h->lv[0].m, NULL);
+    cut_read(r), r->wants = false;
+    if (card) simplex_lay(&h->lv[0].m, card);
+}
+
+static void bound_counted(Registers *r, size_t sym, size_t y1, size_t y2) {
+    size_t K = r->kinds;
+    if (y1 != NONE) {
+        r->pair[y1 * K + sym]++;
+        if (y2 != NONE) r->tri[(y2 * K + y1) * K + sym]++;
+    }
+    r->seen += !r->count[sym]++, r->heard++;
+    if ((r->heard & (r->heard - 1)) || r->heard < r->seen * r->seen * hold_places(r->seen)) return; /* at each doubling, once each
+                                                     * pair of the kinds heard could have been heard as often as a kind takes places */
+    if (r->settled) { /* settled, the caller's brackets and rests are asked again: where they moved, the cut is read again */
+        bool moved = false;
+        for (size_t b = 0; b < K && !moved; b++)
+            moved = r->said[b] != (r->rests && r->rests(r->rests_of, b) ? 1 + 1 + 1 : r->bracket ? r->bracket(r->bracket_of, b) : 0);
+        if (!moved) return;
+        r->settled = false;
+    }
+    if (r->h->lv[0].m.laid.card) r->wants = true; /* read as the moment ends */
+    else cut_read(r);
+}
+
+static size_t unit_of_letters(const Registers *r, const size_t *x, size_t n) { /* the units' node of these letters, or NONE */
+    size_t at = 0;
+    for (size_t i = 0; i < n && at != NONE; i++) at = runs_find(&r->units, at, x[i]);
+    return at;
+}
+
+static bool hub(const Registers *r, size_t u) {
+    size_t c = u != NONE && u ? r->units.node[u].n : 0;
+    return c && c * c >= r->n_units;
+}
+
+static size_t *reg_at(Reach *g, size_t k) { return g->regs.at + k * REG; }
+
+static bool same_letters(const Reach *g, const size_t *a, const size_t *b) {
+    return a[REG_LEN] == b[REG_LEN] && !memcmp(g->hist.at + a[REG_AT], g->hist.at + b[REG_AT], a[REG_LEN] * sizeof *g->hist.at);
+}
+
+static void unit_ends(Registers *r, Reach *g, bool learn) {
+    if (g->from == NONE) return;
+    size_t start = g->from, n = g->hist.n - start, u;
+    g->from = NONE;
+    if (learn) {
+        u = 0;
+        for (size_t i = 0; i < n; i++) u = runs_child(&r->units, u, g->hist.at[start + i], 0);
+        r->units.node[u].n++, r->n_units++;
+    } else u = unit_of_letters(r, g->hist.at + start, n);
+    if (hub(r, u)) {
+        if (g->pending != NONE) reg_at(g, g->pending)[REG_RIGHT] = r->kinds + u;
+        g->pending = NONE, g->last = r->kinds + u;
+        return;
+    }
+    size_t role = g->regs.n / REG - g->stretch.at[g->stretch.n - 1];
+    g->pending = g->regs.n / REG;
+    size_t reg[REG] = {start, n, role, g->last, u, NONE, g->open > 0, false};
+    for (size_t i = 0; i < REG; i++) row_put(&g->regs, reg[i]);
+    g->last = WEFT;
+}
+
+static size_t edge_of(const Registers *r, const size_t *key) { /* the edge of these keys, or NONE */
+    size_t at = 0;
+    for (size_t q = 0; q < EDGE_KEYS && at != NONE; q++) at = runs_find(&r->edges, at, key[q]);
+    return at == NONE ? NONE : r->edges.node[at].n;
+}
+
+static size_t edge_made(Registers *r, const size_t *key) { /* the edge of these keys, made if new */
+    size_t at = 0;
+    for (size_t q = 0; q < EDGE_KEYS; q++) at = runs_child(&r->edges, at, key[q], NONE);
+    if (r->edges.node[at].n == NONE) r->edges.node[at].n = r->tally.n >> 1, row_put(&r->tally, 0), row_put(&r->tally, 0);
+    return r->edges.node[at].n;
+}
+
+static void stretch_ends(Registers *r, Reach *g, bool learn) {
+    size_t ns = g->stretch.n, end = g->regs.n / REG;
+    for (size_t k = learn && ns > 1 ? g->stretch.at[ns - 1] : end; k < end; k++)
+        for (size_t q = g->stretch.at[ns - 1 - 1]; q < g->stretch.at[ns - 1]; q++) {
+            const size_t *a = reg_at(g, k), *b = reg_at(g, q);
+            size_t key[EDGE_KEYS] = {a[REG_LEFT], b[REG_LEFT], b[REG_RIGHT], (b[REG_ROLE] == 0) | (b[REG_OPEN] << 1)}, e = edge_made(r, key);
+            r->tally.at[e << 1] += same_letters(g, a, b), r->tally.at[(e << 1) + 1]++;
+        }
+    row_put(&g->stretch, end);
+}
+
+static void bound_heard(Registers *r, size_t sym, bool learn) { /* at the place entered: a symbol heard (learn), heeded or hers */
+    Reach *g = reach_at(r, r->here);
+    if (!r->kinds || sym - r->others < r->n_others || sym >= r->kinds) {
+        g->apart = true, g->told = NONE;
+        return;
+    }
+    g->apart = false;
+    size_t y1 = g->y1, y2 = g->y2;
+    if (!g->stretch.n) row_put(&g->stretch, 0);
+    if (g->told != NONE) { /* the register told, its letters and the symbol after them, while she follows them */
+        const size_t *t = reg_at(g, g->told);
+        size_t i = t[REG_AT] + g->at;
+        if (g->at <= t[REG_LEN] && i < g->hist.n && g->hist.at[i] == sym) {
+            if (++g->at > t[REG_LEN]) g->told = NONE;
+        } else g->told = NONE;
+    }
+    if (r->any) {
+        if (r->sep[sym]) {
+            unit_ends(r, g, learn), row_put(&g->hist, sym);
+            if (r->rest[sym]) {
+                g->pending = NONE, stretch_ends(r, g, learn);
+                if (is_rest(r, sym) && y1 != NONE && is_rest(r, y1)) /* a rest of the caller's again at once (a blank line) ends the
+                                                                       * passage */
+                    g->hist.n = g->regs.n = 0, g->stretch.n = 0, row_put(&g->stretch, 0), g->told = NONE;
+                g->last = START, g->open = 0;
+            } else if (sym != r->space) {
+                if (g->pending != NONE) reg_at(g, g->pending)[REG_RIGHT] = sym, reg_at(g, g->pending)[REG_BEFORE] = is_bracket(r, sym, 1), g->pending = NONE;
+                g->open = is_bracket(r, sym, 1) ? g->open + 1 : is_bracket(r, sym, 1 + 1) && g->open ? g->open - 1 : g->open;
+                g->last = sym;
+            }
+        } else {
+            if (g->from == NONE) g->from = g->hist.n;
+            row_put(&g->hist, sym);
+        }
+    }
+    if (learn) row_put(&g->text, sym), bound_counted(r, sym, y1, y2);
+    g->y2 = y1, g->y1 = sym;
+}
+
+static void choose(Registers *r, Reach *g) {
+    size_t ns = g->stretch.n, cur = g->stretch.at[ns - 1], end = g->regs.n / REG;
+    if (g->from != NONE) { /* a word begun: as the stretches before end the registers it begins */
+        size_t n = g->hist.n - g->from, best = NONE, key[1 + 1 + 1] = {0};
+        for (size_t k = 0, st = 0; k < cur; k++) {
+            const size_t *a = reg_at(g, k);
+            while (st + 1 < ns && g->stretch.at[st + 1] <= k) st++;
+            if (a[REG_LEN] <= n || memcmp(g->hist.at + a[REG_AT], g->hist.at + g->from, n * sizeof *g->hist.at)) continue;
+            bool said = false;
+            for (size_t q = cur; q < end && !said; q++) said = same_letters(g, a, reg_at(g, q));
+            size_t k3[] = {said, ns - 1 - st, a[REG_ROLE]}; /* not said again here, then the latest stretch, then the lesser role */
+            if (best == NONE || k3[0] < key[0] || (k3[0] == key[0] && (k3[1] < key[1] || (k3[1] == key[1] && k3[1 + 1] < key[1 + 1]))))
+                best = k, memcpy(key, k3, sizeof key);
+        }
+        if (best != NONE) g->told = best, g->at = n, g->hits = 0;
+        return;
+    }
+    if (ns < 1 + 1) return;
+    size_t best = NONE, b_shared = 0, b_weight = 0, b_st = 0, top = hold_lg(r->n_units + 1);
+    for (size_t j = 0; j + 1 < ns; j++) { /* the stretch that shares most with this one, rarer units weighing more */
+        size_t shared = 0, weight = 0, from = g->stretch.at[j], to = g->stretch.at[j + 1];
+        bool free_reg = false;
+        for (size_t k = from; k < to; k++) {
+            const size_t *a = reg_at(g, k);
+            bool first = true, in_cur = false;
+            for (size_t q = from; q < k && first; q++) first = !same_letters(g, a, reg_at(g, q));
+            for (size_t q = cur; q < end && !in_cur; q++) in_cur = same_letters(g, a, reg_at(g, q));
+            if (first && in_cur) {
+                size_t u = unit_of_letters(r, g->hist.at + a[REG_AT], a[REG_LEN]);
+                shared++, weight += top - hold_lg((u != NONE ? r->units.node[u].n : 0) + 1);
+            }
+            free_reg |= !in_cur && !a[REG_BEFORE];
+        }
+        if (free_reg && (best == NONE || shared > b_shared || (shared == b_shared && (weight > b_weight || weight == b_weight))))
+            best = j, b_shared = shared, b_weight = weight, b_st = j;
+    }
+    if (best == NONE) return;
+    size_t pick = NONE, ph = 0, pt = 0;
+    for (size_t k = g->stretch.at[b_st]; k < g->stretch.at[b_st + 1]; k++) {
+        const size_t *a = reg_at(g, k);
+        bool in_cur = false;
+        for (size_t q = cur; q < end && !in_cur; q++) in_cur = same_letters(g, a, reg_at(g, q));
+        if (in_cur || a[REG_BEFORE]) continue;
+        size_t key[EDGE_KEYS] = {g->last, a[REG_LEFT], a[REG_RIGHT], (a[REG_ROLE] == 0) | (a[REG_OPEN] << 1)}, e = edge_of(r, key), h = 0, t = 0;
+        if (e != NONE) h = r->tally.at[e << 1], t = r->tally.at[(e << 1) + 1];
+        if (h + h <= t) continue; /* an edge tells where it was hit more often than not */
+        if (pick == NONE || (wide)h * pt > (wide)ph * t || ((wide)h * pt == (wide)ph * t && a[REG_ROLE] < reg_at(g, pick)[REG_ROLE])) pick = k, ph = h, pt = t;
+    }
+    if (pick != NONE) g->told = pick, g->at = 0, g->hits = ph;
+}
+
+static bool bound_says(Registers *r, size_t *tilt, size_t n_sym, size_t *state) {
+    Reach *g = reach_at(r, r->here);
+    if (g->apart || !r->any) return false;
+    if (!g->stretch.n) row_put(&g->stretch, 0);
+    if (g->told == NONE) choose(r, g);
     if (g->told == NONE) return false;
-    size_t said = g->hist.at[g->reg.at[g->told << 1] + g->at];
+    size_t i = reg_at(g, g->told)[REG_AT] + g->at;
+    if (i >= g->hist.n) return g->told = NONE, false;
+    size_t said = g->hist.at[i];
     for (size_t x = 0; x < n_sym; x++) tilt[x] = x == said ? (size_t)1 << HOLD_FRACTION << HOLD_FRACTION : 0;
-    *state = g->at ? 0 : hold_places(g->told_hits);
+    *state = g->at ? 0 : 1 + hold_places(g->hits);
     return true;
 }
 
-static bool registers_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
-    Registers *r = self;
-    settled(r);
-    Reach *g = reach_at(r, r->here);
-    return !g->apart && says_of(r, g, tilt, n_sym, state);
+static void registers_hear(void *self, size_t sym) { bound_heard(self, sym, true); }
+static void registers_heed(void *self, size_t sym) { bound_heard(self, sym, false); }
+static void registers_follow(void *self, size_t sym) { bound_heard(self, sym, false); }
+static void registers_enter(void *self, size_t k) { ((Registers *)self)->here = k, (void)reach_at(self, k); }
+static void registers_hear_at(void *self, size_t n, const size_t *place, const size_t *sym, size_t from, size_t to) {
+    (void)self, (void)n, (void)place, (void)sym, (void)from, (void)to; /* nothing apart: the places are read in their order */
+}
+static void registers_hear_rest(void *self, size_t sym) { bound_heard(self, sym, true); }
+static void registers_rest(void *self) { Registers *r = self; passage_rest(reach_at(r, r->here)); }
+static bool registers_says(void *self, size_t *tilt, size_t n_sym, size_t *state) { return bound_says(self, tilt, n_sym, state); }
+static void registers_telling(void *self, bool many) { (void)self, (void)many; }
+static bool registers_says_at(void *self, size_t k, size_t *tilt, size_t n_sym, size_t *state) { /* many places tell nothing */
+    return (void)self, (void)k, (void)tilt, (void)n_sym, (void)state, false;
 }
 
-static void registers_telling(void *self, bool many) { /* before many places tell: the moment before given its flows, every place's
-                                                          * room made */
-    Registers *r = self;
-    if (!many) return;
-    settle(r, &r->ready, r->ready_at); /* where no moment came between to read it beside */
-    if (r->waiting.n) readied(r);
-    size_t n_sym = r->h->lv[0].m.port_of_len;
-    r->resting.n = 0;
-    for (size_t x = 0; x < n_sym; x++) row_put(&r->resting, r->rests && r->rests(r->rests_of, x));
-    r->moment++, (void)reach_at(r, r->h->lv[0].m.n_waves > r->h->lv[0].m.laid.places ? r->h->lv[0].m.n_waves : r->h->lv[0].m.laid.places);
-}
+void holarchy_registers_init(Registers *r, Holarchy *h) { *r = (Registers){.h = h}, runs_init(&r->units, 0), runs_init(&r->edges, NONE); }
 
-/* Where many places hear at once she tells nothing: no told junction's tube learns on the card, and a saying held there as if
- * trusted costs her hearing. Each place's context is read as it is told, for the letter it hears next to be weighed by. */
-static bool registers_says_at(void *self, size_t k, size_t *tilt, size_t n_sym, size_t *state) {
-    Registers *r = self;
-    if (k < r->n_reach) context_now(&r->reach[k].told_at[r->moment & 1], &r->h->lv[0].m, k);
-    return (void)tilt, (void)n_sym, (void)state, false;
+static void binder_room(Registers *r) { /* its counts and cut, once the kinds are given */
+    size_t K = r->kinds;
+    if (r->pair || !K) return;
+    r->pair = nought(K * K, sizeof *r->pair), r->tri = nought(hold_product(K * K, K, "the triples"), sizeof *r->tri), r->count = nought(K, sizeof *r->count);
+    r->sep = nought(K << 1 << 1, sizeof *r->sep), r->rest = r->sep + K, r->was_sep = r->rest + K, r->was_rest = r->was_sep + K;
+    r->said = nought(K, sizeof *r->said);
 }
-
-void holarchy_registers_init(Registers *r, Holarchy *h) { *r = (Registers){.h = h}; }
 
 void holarchy_registers_free(Registers *r) {
-    for (size_t v = 0; v < r->n_rows; v++) free(r->live[v].at);
-    for (size_t k = 0; k < r->n_reach; k++) {
-        Reach *g = &r->reach[k];
-        Row *rows[] = {&g->reg, &g->hist, &g->ctx, &g->seg_ctx, &g->shut, &g->shut_ctx, &g->told_at[0], &g->told_at[1]};
-        for (size_t i = 0; i < sizeof rows / sizeof *rows; i++) free(rows[i]->at);
-    }
-    for (size_t i = 0; i < r->n_weighs; i++) free(r->weighs[i].at);
-    free(r->live), free(r->reach), free(r->waiting.at), free(r->ready.at), free(r->weighs), free(r->resting.at);
+    for (size_t k = 0; k < r->n_reach; k++) free(r->reach[k].hist.at), free(r->reach[k].regs.at), free(r->reach[k].stretch.at), free(r->reach[k].text.at);
+    if (r->h && r->h->binder == r) r->h->binder = NULL;
+    free(r->reach), free(r->pair), free(r->tri), free(r->count), free(r->sep), free(r->said), free(r->tally.at), runs_free(&r->edges), runs_free(&r->units);
+}
+
+size_t holarchy_registers_units(const Registers *r) {
+    size_t n = 0;
+    for (size_t k = 1; k < r->units.n_nodes; k++) n += r->units.node[k].n != 0;
+    return n;
+}
+
+size_t holarchy_registers_edges(const Registers *r, size_t *hits, size_t *tries) {
+    *hits = *tries = 0;
+    for (size_t i = 0; i < r->tally.n; i += 1 + 1) *hits += r->tally.at[i], *tries += r->tally.at[i + 1];
+    return r->tally.n >> 1;
 }
 
 Knower holarchy_registers(Registers *r) {
-    r->h->lv[0].m.contexts = true; /* a knower that reads each place's context */
+    binder_room(r), r->h->binder = r;
     return (Knower){r, registers_hear, registers_follow, registers_rest, registers_says, false, false, registers_heed, registers_enter, NULL,
                     registers_telling, registers_says_at, registers_hear_at, registers_hear_rest};
 }
