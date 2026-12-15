@@ -357,6 +357,94 @@ void simplex_pairs_before(Simplex *s, size_t K, size_t *total, size_t *squares) 
     }
 }
 
+/* ---- the medium bounded: its cold leaves let go ---------------------------------------------------------------------------- */
+
+typedef struct { size_t n, v; } Cold; /* a leaf's counts and its vertex: the fewest counts first, the oldest of those first */
+
+static bool colder(Cold a, Cold b) { return a.n != b.n ? a.n < b.n : a.v < b.v; }
+
+static void sort_cold(Cold *a, Cold *tmp, size_t n) {
+    if (n <= 1) return;
+    size_t mid = n >> 1, i = 0, j = mid, k = 0;
+    sort_cold(a, tmp, mid), sort_cold(a + mid, tmp + mid, n - mid);
+    while (i < mid && j < n) tmp[k++] = colder(a[j], a[i]) ? a[j++] : a[i++];
+    while (i < mid) tmp[k++] = a[i++];
+    while (j < n) tmp[k++] = a[j++];
+    memcpy(a, tmp, n * sizeof *a);
+}
+
+/* The medium kept to at most `keep` vertices where it holds more: a context of two symbols or more that leads to no face, holds
+ * no place's wave and nothing written, is a leaf, and the leaves with the fewest counts, the oldest of those first, are let go.
+ * Its counts were credited to the shallower contexts as its edges were born, so every context it leaves says what it said; its
+ * edges leave their depth's tallies. The vertices kept are numbered again in order, their runs laid anew. On the cores only. */
+void simplex_compact(Simplex *s, size_t keep) {
+    if (s->laid.card) refuse("the medium compacted while it is laid on the card");
+    size_t n = s->n_v;
+    if (n <= keep) return;
+    bool *pin = nought(n, sizeof *pin), *gone = nought(n, sizeof *gone), *leaf = nought(n, sizeof *leaf);
+    pin[s->ground] = true;
+    for (size_t p = 0; p < s->n_ports; p++) pin[s->port_v[p]] = true;
+    for (size_t i = 0; i < s->act_len; i++) pin[s->act_list[i]] = true;
+    for (size_t i = 0; i < s->prev_len; i++) pin[s->prev_list[i]] = true;
+    for (size_t w = 0; w < s->n_waves; w++) {
+        for (size_t i = 0; i < s->waves[w].act_len; i++) pin[s->waves[w].act[i]] = true;
+        for (size_t i = 0; i < s->waves[w].prev_len; i++) pin[s->waves[w].prev[i]] = true;
+    }
+    for (size_t i = 0; i < s->n_spent; i += 1 + 1) pin[s->spent[i]] = true;
+    size_t n_cold = 0;
+    Cold *cold = nought(n, sizeof *cold);
+    for (size_t v = 0; v < n; v++)
+        if (!pin[v] && vf(s, v, V_DEPTH) > 1 && !vf(s, v, V_FACE_LEN)) cold[n_cold++] = (Cold){vf(s, v, V_N), v};
+    Cold *tmp = nought(n_cold + 1, sizeof *tmp);
+    sort_cold(cold, tmp, n_cold), free(tmp);
+    for (size_t i = 0; i < n_cold && i < n - keep; i++) gone[cold[i].v] = true;
+    free(cold), free(pin), free(leaf);
+    size_t *to = nought(n, sizeof *to), kept = 0; /* each vertex kept, its number anew */
+    for (size_t v = 0; v < n; v++) to[v] = gone[v] ? NONE : kept++;
+    for (size_t v = 0; v < n; v++) { /* a leaf let go leaves its depth's tallies */
+        if (!gone[v]) continue;
+        Tally *t = tally_at(s, vf(s, v, V_DEPTH));
+        for (size_t e = vf(s, v, V_EDGES), end = e + vf(s, v, V_EDGE_LEN); e < end; e++) tally(t, e_count(s, e), false);
+        s->n_edges -= vf(s, v, V_EDGE_LEN), s->n_faces--;
+    }
+    Blocks ex = {.r = records_of(E_FIELDS, 0)}, fx = {.r = records_of(F_FIELDS, 0)};
+    for (size_t v = 0; v < n; v++) { /* the runs of those kept laid anew, a face leading to a leaf let go left out */
+        if (gone[v]) continue;
+        size_t ne = vf(s, v, V_EDGE_LEN), oe = vf(s, v, V_EDGES), nf = 0, of = vf(s, v, V_FACES), lf = vf(s, v, V_FACE_LEN);
+        size_t at_e = ne ? blocks_take(&ex, room_past(ne)) : 0;
+        for (size_t i = 0; i < ne; i++) field_put(&ex.r, at_e + i, E_PORT, e_port(s, oe + i)), field_put(&ex.r, at_e + i, E_COUNT, e_count(s, oe + i));
+        for (size_t i = 0; i < lf; i++) nf += !gone[field_of(&s->fx.r, of + i, F_CHILD)];
+        size_t at_f = nf ? blocks_take(&fx, room_past(nf)) : 0;
+        for (size_t i = 0, j = 0; i < lf; i++) {
+            size_t c = field_of(&s->fx.r, of + i, F_CHILD);
+            if (gone[c]) continue;
+            field_put(&fx.r, at_f + j, F_CHILD, to[c]), field_put(&fx.r, at_f + j, F_PORT, field_of(&s->fx.r, of + i, F_PORT)), j++;
+        }
+        vput(s, v, V_EDGES, at_e), vput(s, v, V_FACES, at_f), vput(s, v, V_FACE_LEN, nf);
+    }
+    blocks_free(&s->ex), blocks_free(&s->fx), s->ex = ex, s->fx = fx;
+    for (size_t v = 0; v < n; v++) /* the records of those kept moved down, in order */
+        if (!gone[v] && to[v] != v) records_move(&s->vx, to[v], v, 1);
+    s->vx.n = kept, s->n_v = kept;
+    for (size_t p = 0; p < s->n_ports; p++) s->port_v[p] = to[s->port_v[p]];
+    s->ground = to[s->ground];
+    for (size_t i = 0; i < s->act_len; i++) s->act_list[i] = to[s->act_list[i]];
+    for (size_t i = 0; i < s->prev_len; i++) s->prev_list[i] = to[s->prev_list[i]];
+    for (size_t i = 0; i < s->chain_len; i++) s->chain[i] = s->chain[i] < n ? to[s->chain[i]] : s->chain[i];
+    for (size_t w = 0; w < s->n_waves; w++) {
+        for (size_t i = 0; i < s->waves[w].act_len; i++) s->waves[w].act[i] = to[s->waves[w].act[i]];
+        for (size_t i = 0; i < s->waves[w].prev_len; i++) s->waves[w].prev[i] = to[s->waves[w].prev[i]];
+    }
+    for (size_t i = 0; i < s->n_spent; i += 1 + 1) s->spent[i] = to[s->spent[i]];
+    bf_clear(&s->act_v), bf_clear(&s->prev_act_v), bf_clear(&s->seen);
+    for (size_t i = 0; i < s->act_len; i++) bf_set(&s->act_v, s->act_list[i]);
+    for (size_t i = 0; i < s->prev_len; i++) bf_set(&s->prev_act_v, s->prev_list[i]);
+    free(s->face), free(s->u0_head), s->face = NULL, s->u0_head = NULL, s->face_cap = s->link_cap = 0;
+    if (s->v_wave) memset(s->v_wave, 0, s->wave_cap * sizeof *s->v_wave), memset(s->prev_wave, 0, s->wave_cap * sizeof *s->prev_wave);
+    s->card_dirty = true;
+    free(to), free(gone);
+}
+
 /* Every face, laid out in the order born (a face's vertex is born with it, so face f's vertex is the f-th face vertex), each at
  * the head of its start's list: kept from here on. */
 const Face *simplex_faces(Simplex *s) {
