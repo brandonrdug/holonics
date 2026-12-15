@@ -209,6 +209,8 @@ typedef struct {
     size_t others, n_others;   /* set by the caller: symbols others to n_others past it are not hers to bind */
     bool (*rests)(const void *of, size_t sym); /* set by the caller: whether a symbol rests the passage (none: only a prompt's start) */
     const void *rests_of;
+    Row resting;               /* where many places hear at once, by symbol, whether it rested the passage when the moment was told:
+                                * the places' letters are read beside the card and beside what the caller's rests learn */
 } Registers;
 void holarchy_registers_init(Registers *r, Holarchy *h);
 void holarchy_registers_free(Registers *r);

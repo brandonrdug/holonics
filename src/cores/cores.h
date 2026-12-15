@@ -5,7 +5,7 @@
  * ends when every core has. A part touches only what it owns (a contact, a ring), so a phase needs no lock and its result is the
  * same on any number of cores. Runs may instead be of equal work, when the caller says what the parts before each weigh: core t
  * then takes the parts whose weight before them lies in the t-th of equal shares of the whole. Between phases an idle core spins
- * a little, then sleeps until the next. */
+ * as long as a wake last took, then sleeps until the next. */
 #ifndef CORES_H
 #define CORES_H
 
@@ -15,11 +15,14 @@ typedef void Part(void *ctx, size_t core, size_t from, size_t to);  /* parts [fr
 typedef size_t Weight(void *ctx, size_t part);         /* the work of the parts before `part`, never less than of those before part - 1 */
 typedef struct Crew Crew;
 
-Crew *crew_open(size_t want);                       /* want 0: every physical core; else `want` threads on them, in order, round
-                                                  * again past the last: more threads than cores check that a phase's result
-                                                  * does not hang on how its parts are split, some cores given none */
+Crew *crew_open(size_t want);                       /* want 0: every physical core; else `want` threads on them in order, then on
+                                                  * each core's other threads, round again past the last: more threads than
+                                                  * there are check that a phase's result does not hang on how its parts are
+                                                  * split, some cores given none */
 size_t crew_size(const Crew *c);                    /* its cores; a null crew is the caller alone */
-void crew_run(Crew *c, size_t parts, Part *part, void *ctx); /* one phase, ended on every core when it returns */
+void crew_run(Crew *c, size_t parts, Part *part, void *ctx); /* one phase, ended on every core when it returns; where another
+                                                  * thread is running a phase, the caller works this one alone as core 0, so two
+                                                  * threads run phases at once only on parts that share no core's room */
 void crew_weighed(Crew *c, size_t parts, Weight *before, Part *part, void *ctx); /* the same, each core a run of equal work */
 void crew_close(Crew *c);
 void crew_loose(const Crew *c);                     /* the caller on any core the crew may use (a fork keeps core 0's pin) */

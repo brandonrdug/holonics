@@ -15,17 +15,19 @@ struct Crew {
     pthread_mutex_t lock;
     pthread_cond_t wake;
     atomic_uint gen, done, sleeping, risen, stop, spin; /* risen: sleepers up this phase; spin: pauses before a core sleeps */
+    atomic_uint held;                            /* a thread is running a phase on the crew */
     Part *part; void *ctx; size_t parts;           /* the phase: its parts and what they work on */
     Weight *before;                              /* the weight of the parts before each, or none: every part weighs alike */
-    cpu_set_t may;                               /* the cores the program may use */
+    cpu_set_t may, free;                         /* the cores the program may use, and those of them no crew thread sits on */
 };
 
 typedef struct { Crew *crew; size_t core; } Seat;
 
-/* An idle core spins as long as a wake takes (the most one has taken, counted by the caller in the same pauses), so a phase within
- * it pays nothing and one after it pays the wake once more: the ski rental. Under the thread sanitizer every load of a shared word
- * takes a lock of its own, and eleven cores polling one word kept the twelfth from ever writing it (the PC, December 7): there
- * they sleep at once. */
+/* An idle core spins as long as a wake takes (the last one measured, counted by the caller in the same pauses), so a phase within
+ * it pays nothing and one after it pays the wake once more: the ski rental. The last and not the most ever measured: one wake the
+ * system slowed kept eleven cores spinning through 29% of a hearing's time on the processor (December 14). Under the thread
+ * sanitizer every load of a shared word takes a lock of its own, and eleven cores polling one word kept the twelfth from ever
+ * writing it (the PC, December 7): there they sleep at once. */
 #if defined(__has_feature)
 #if __has_feature(thread_sanitizer)
 #define CHECKED_THREADS true
@@ -115,8 +117,14 @@ Crew *crew_open(size_t want) {
         if (CPU_ISSET(cpu, &may) && first_sibling(cpu) == cpu) c->cpu[c->n++] = cpu;
     if (!c->n) c->cpu[c->n++] = 0;
     c->sleeps = CHECKED_THREADS;
-    for (size_t cores = c->n; c->n < want; c->n++) c->cpu[c->n] = c->cpu[c->n % cores], c->sleeps = true; /* more than there are:
-                                                  * round again, and a core idle sleeps at once, for the core it shares */
+    for (size_t cpu = 0; cpu < CPU_SETSIZE && c->n < want; cpu++) /* more than the cores: each core's other threads, and a thread
+                                                                  * idle sleeps at once, for the core it shares */
+        if (CPU_ISSET(cpu, &may) && first_sibling(cpu) != cpu) c->cpu[c->n++] = cpu, c->sleeps = true;
+    for (size_t threads = c->n; c->n < want; c->n++) c->cpu[c->n] = c->cpu[c->n % threads], c->sleeps = true; /* more than the
+                                                  * threads there are: round again */
+    c->free = may;
+    for (size_t t = 0; t < c->n; t++) CPU_CLR(c->cpu[t], &c->free);
+    if (!CPU_COUNT(&c->free)) c->free = may;      /* every thread sat on: work beside goes anywhere */
     c->thread = calloc(c->n, sizeof *c->thread);
     pthread_mutex_init(&c->lock, NULL);
     pthread_cond_init(&c->wake, NULL);
@@ -134,7 +142,8 @@ size_t crew_size(const Crew *c) { return c ? c->n : 1; }
 void crew_run(Crew *c, size_t parts, Part *part, void *ctx) { crew_weighed(c, parts, NULL, part, ctx); }
 
 void crew_weighed(Crew *c, size_t parts, Weight *before, Part *part, void *ctx) {
-    if (!c || c->n == 1 || parts < 2) { part(ctx, 0, 0, parts); return; }
+    if (!c || c->n == 1 || parts < 2 || atomic_exchange(&c->held, 1u)) { part(ctx, 0, 0, parts); return; } /* or another thread
+                                                  * holds the crew: the caller alone, whose result is the same */
     c->part = part, c->ctx = ctx, c->parts = parts, c->before = before;
     atomic_store(&c->done, 0u), atomic_store(&c->risen, 0u);
     atomic_fetch_add(&c->gen, 1u);
@@ -142,12 +151,13 @@ void crew_weighed(Crew *c, size_t parts, Weight *before, Part *part, void *ctx) 
     if (asleep) {
         pthread_mutex_lock(&c->lock), pthread_cond_broadcast(&c->wake), pthread_mutex_unlock(&c->lock);
         while (!c->sleeps && atomic_load(&c->risen) < asleep && atomic_load(&c->done) != c->n - 1) pause_a_little(), took++;
-        if (atomic_load(&c->risen) >= asleep && took > atomic_load_explicit(&c->spin, memory_order_relaxed)) atomic_store(&c->spin, took);
+        if (atomic_load(&c->risen) >= asleep) atomic_store(&c->spin, took);
     }
     work(c, 0);
     while (atomic_load(&c->done) != c->n - 1)
         if (!c->sleeps) pause_a_little();
         else sched_yield();
+    atomic_store(&c->held, 0u);
 }
 
 void crew_close(Crew *c) {
@@ -177,7 +187,9 @@ Aside *aside_begin(const Crew *c, void (*fn)(void *ctx), void *ctx) {
     Aside *a = malloc(sizeof *a);
     pthread_attr_t at;
     bool made = a && !pthread_attr_init(&at);
-    if (made && c) pthread_attr_setaffinity_np(&at, sizeof c->may, &c->may); /* not the caller's core, where it is pinned */
+    if (made && c) pthread_attr_setaffinity_np(&at, sizeof c->free, &c->free); /* not on a crew thread's: a crew thread woken
+                                                  * where work beside runs waited for the system to give it back its thread, a
+                                                  * hundred thousand pauses and more, 876 times in one hearing (December 15) */
     if (a) *a = (Aside){.fn = fn, .ctx = ctx};
     made = made && !pthread_create(&a->thread, &at, aside_run, a);
     if (a && (pthread_attr_destroy(&at), made)) return a;

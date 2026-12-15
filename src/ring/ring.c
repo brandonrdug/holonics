@@ -1069,12 +1069,11 @@ static span ring_closed(span x) { /* x on the ring: its places past the ring's f
     return x >= FIELD ? x - FIELD : x;
 }
 
-/* A product on the ring, with no place dropped: each factor in two halves of a span, the high halves' product a span's places
- * round the ring, the crossed ones half a span's. */
+/* A product on the ring, with no place dropped: the whole product in two spans, the processor's one multiplication, its places
+ * past the ring's falling back on it once (each part is below the ring's places and their sum below a span's). */
 static span ring_times(span a, span b) {
-    span low = ((span)1 << HALF) - 1, ah = a >> HALF, al = a & low, bh = b >> HALF, bl = b & low;
-    span mid = ah * bl + al * bh, cut = RING_PLACES - HALF, mh = mid >> cut, ml = mid & (((span)1 << cut) - 1);
-    return ring_closed(ring_closed((ah * bh) << (SPAN_PLACES - RING_PLACES)) + ring_closed(mh) + (ml << HALF) + ring_closed(al * bl));
+    unsigned __int128 p = (unsigned __int128)a * b;
+    return ring_closed((span)(p & FIELD) + (span)(p >> RING_PLACES));
 }
 
 static span ring_less(span a, span b) { return a >= b ? a - b : a + FIELD - b; }
@@ -1111,7 +1110,8 @@ static void vector_add(Vector *v, size_t col, span val) { /* anywhere: the colum
 static Vector vector_copy(const Vector *v) {
     Vector out = {0};
     out.term = room_for(NULL, &out.cap, v->n, sizeof *out.term);
-    for (size_t i = 0; i < v->n; i++) vector_push(&out, v->term[i].col, v->term[i].val);
+    if (v->n) memcpy(out.term, v->term, v->n * sizeof *v->term);
+    out.n = v->n;
     return out;
 }
 
@@ -1128,22 +1128,43 @@ static bool vector_same(const Vector *a, const Vector *b) {
     return true;
 }
 
-static void vector_take(Vector *v, span c, const Vector *row) { /* v less c times the row */
-    Vector out = {0};
-    out.term = room_for(NULL, &out.cap, v->n + row->n, sizeof *out.term); /* its room at once */
-    size_t i = 0, j = 0;
-    while (i < v->n || j < row->n) {
-        if (j == row->n || (i < v->n && v->term[i].col < row->term[j].col)) vector_push(&out, v->term[i].col, v->term[i].val), i++;
-        else if (i == v->n || row->term[j].col < v->term[i].col) vector_push(&out, row->term[j].col, ring_less(0, ring_times(c, row->term[j].val))), j++;
-        else vector_push(&out, v->term[i].col, ring_less(v->term[i].val, ring_times(c, row->term[j].val))), i++, j++;
+/* v less c times the row, in v's own room: the terms from the row's first column on (at `from` or past it) are moved up by the
+ * row's length, and the two merged down into their place, which a term is written to only after it has been read. */
+static void vector_take_from(Vector *v, span c, const Vector *row, size_t from) {
+    size_t m = row->n, w;
+    if (!m) return;
+    while (from < v->n && v->term[from].col < row->term[0].col) from++; /* the terms before the row's first column stay */
+    v->term = room_for(v->term, &v->cap, v->n + m, sizeof *v->term);
+    Term *t = v->term, *rest = t + from + m;
+    size_t n = v->n - from, i = 0, j = 0;
+    memmove(rest, t + from, n * sizeof *t);
+    for (w = from; i < n || j < m;) {
+        span val;
+        size_t col;
+        if (j == m || (i < n && rest[i].col < row->term[j].col)) col = rest[i].col, val = rest[i].val, i++;
+        else if (i == n || row->term[j].col < rest[i].col) col = row->term[j].col, val = ring_less(0, ring_times(c, row->term[j].val)), j++;
+        else col = rest[i].col, val = ring_less(rest[i].val, ring_times(c, row->term[j].val)), i++, j++;
+        if (val) t[w++] = (Term){col, val};
     }
-    free(v->term), *v = out;
+    v->n = w;
 }
 
-static void reduced(const Try *t, Vector *v) { /* what is left of v when every equation of the try has been taken from it */
-    for (size_t r = 0; r < t->n_rows; r++) {
-        span c = vector_at(v, t->row[r].term[0].col);
-        if (c) vector_take(v, c, &t->row[r]);
+static void vector_take(Vector *v, span c, const Vector *row) { vector_take_from(v, c, row, 0); }
+
+/* What is left of v when every equation of the try has been taken from it, in the order of their first columns. An equation's
+ * first column is past every column of those before it, and a take changes no term before it: so v's terms are walked once, each
+ * met by the first equation whose first column is not before it (found by halving), taken where the two are the same column. */
+static void reduced(const Try *t, Vector *v) {
+    for (size_t at = 0, r = 0; at < v->n && r < t->n_rows;) {
+        size_t col = v->term[at].col, lo = r, hi = t->n_rows;
+        while (lo < hi) {
+            size_t mid = lo + ((hi - lo) >> 1);
+            if (t->row[mid].term[0].col < col) lo = mid + 1;
+            else hi = mid;
+        }
+        if (lo == t->n_rows) break;
+        if (t->row[lo].term[0].col == col) vector_take_from(v, v->term[at].val, &t->row[lo], at), r = lo + 1; /* its term is gone */
+        else at++, r = lo;
     }
 }
 
@@ -1228,7 +1249,10 @@ static void wrong_label(Try *t, const size_t *seg, size_t n) { /* a stretch whos
     t->n_wrongs++, t->wrong++;
 }
 
-static void learn(Steps *s, size_t which, const Vector *history, const size_t *label, size_t n, const size_t *seg, size_t n_seg) {
+/* A try learns a stretch: its history and label, made one equation that the equations heard do not already give. True where it
+ * has then more equations than the places squared and ends (try_dies, left to the caller): it touches no other try, so the tries a
+ * stretch teaches learn on any core at once. */
+static bool learned(const Steps *s, size_t which, const Vector *history, const size_t *label, size_t n, const size_t *seg, size_t n_seg) {
     Try *t = &s->tries[which];
     size_t bound = hold_places(s->heard), had = t->n_labels, j = label_of(t, label, n);
     Vector v = vector_copy(history);
@@ -1239,7 +1263,7 @@ static void learn(Steps *s, size_t which, const Vector *history, const size_t *l
         for (size_t i = 0; i < n && !its; i++) its = label[i] == t->read - READ_TURNED;
         t->foretold += its;
         vector_free(&v);
-        return;
+        return false;
     }
     span inverse = ring_inverse(v.term[0].val);
     for (size_t i = 0; i < v.n; i++) v.term[i].val = ring_times(v.term[i].val, inverse);
@@ -1253,14 +1277,27 @@ static void learn(Steps *s, size_t which, const Vector *history, const size_t *l
         memmove(t->row + at, t->row + at + 1, (t->n_rows - at - 1) * sizeof *t->row), t->n_rows--;
         if (t->n_labels > had) free(t->label[j]), t->n_labels--;
         wrong_label(t, seg, n_seg);
-    } else if (t->n_rows > bound * bound) try_dies(s, t);
+        return false;
+    }
+    return t->n_rows > bound * bound;
+}
+
+/* Where among a pair's tries, in order of mark and then of reading, the first at or past a mark and a reading lies: by halving. */
+static size_t tries_from(const Steps *s, const Reveals *pair, size_t m, size_t read) {
+    size_t lo = 0, hi = pair->n_tries;
+    while (lo < hi) {
+        size_t mid = lo + ((hi - lo) >> 1);
+        const Try *u = &s->tries[pair->tries[mid]];
+        if (u->mark < m || (u->mark == m && u->read < read)) lo = mid + 1;
+        else hi = mid;
+    }
+    return lo;
 }
 
 /* The place of the try of a rest, a reveal, a mark and a way of reading a label, made if new. */
 static size_t try_of(Steps *s, size_t z, size_t r, size_t m, size_t read) {
     Reveals *pair = &s->pair[z * s->kinds + r];
-    size_t at = 0;
-    while (at < pair->n_tries && (s->tries[pair->tries[at]].mark < m || (s->tries[pair->tries[at]].mark == m && s->tries[pair->tries[at]].read < read))) at++;
+    size_t at = tries_from(s, pair, m, read);
     if (at < pair->n_tries && s->tries[pair->tries[at]].mark == m && s->tries[pair->tries[at]].read == read) return pair->tries[at];
     s->tries = room_for(s->tries, &s->tries_cap, s->n_tries + 1, sizeof *s->tries);
     s->tries[s->n_tries] = (Try){.rest = z, .reveal = r, .mark = m, .read = read};
@@ -1453,6 +1490,38 @@ static bool known_at(const Reveals *pair, const size_t *seg, size_t n, size_t *a
     return *at = lo, false;
 }
 
+/* A stretch's lessons: each a try and the history of its mark, every try a different one, learned on every core at once and
+ * ended in their order where they end. Without a kept placed reading of the pair a product is read of nothing, so the products
+ * wait for no lesson; with one, the lessons before a product are learned first. */
+typedef struct {
+    Steps *s;
+    const size_t *label, ln, *seg, n;
+    Vector *history;
+    size_t *lesson, n_lesson, lesson_cap; /* (try, history) */
+    bool *dies;
+} Lessons;
+
+static void lesson(Lessons *ls, size_t which, size_t h) {
+    ls->lesson = room_for(ls->lesson, &ls->lesson_cap, (ls->n_lesson + 1) << 1, sizeof *ls->lesson);
+    ls->lesson[ls->n_lesson << 1] = which, ls->lesson[(ls->n_lesson << 1) + 1] = h, ls->n_lesson++;
+}
+
+static void lessons_part(void *ctx, size_t core, size_t from, size_t to) {
+    Lessons *ls = ctx;
+    (void)core;
+    for (size_t k = from; k < to; k++)
+        ls->dies[k] = learned(ls->s, ls->lesson[k << 1], &ls->history[ls->lesson[(k << 1) + 1]], ls->label, ls->ln, ls->seg, ls->n);
+}
+
+static void lessons_learned(Lessons *ls) {
+    if (!ls->n_lesson) return;
+    ls->dies = resized(ls->dies, ls->lesson_cap, sizeof *ls->dies);
+    crew_run(ls->s->crew, ls->n_lesson, lessons_part, ls);
+    for (size_t k = 0; k < ls->n_lesson; k++)
+        if (ls->dies[k]) try_dies(ls->s, &ls->s->tries[ls->lesson[k << 1]]);
+    ls->n_lesson = 0;
+}
+
 /* Reveal i of a stretch, a stretch of its pair not heard before: kept among the pair's, and its tries learn it. */
 static void reveal_new(Steps *s, size_t z, const size_t *seg, size_t n, size_t i) {
     size_t K = s->kinds, bound = hold_places(s->heard), first;
@@ -1469,37 +1538,46 @@ static void reveal_new(Steps *s, size_t z, const size_t *seg, size_t n, size_t i
     }
     const size_t *label = seg + i + 1;
     size_t ln = n - i - 1;
-    for (size_t at = 0; at <= i; at++) { /* no mark, then each kind before the reveal at its first place */
+    bool numbered = false; /* a kept placed reading of the pair: a product reads its numerals as the tries before it left them */
+    for (size_t k = 0; k < s->n_kept && !numbered; k++) {
+        const Try *t = &s->tries[s->kept[k]];
+        numbered = t->rest == z && t->reveal == seg[i] && t->read == READ_PLACED && !t->dead;
+    }
+    Lessons ls = {s, label, ln, seg, n, nought(i + 1, sizeof *ls.history), NULL, 0, 0, NULL};
+    for (size_t at = 0, h = 0; at <= i; at++) { /* no mark, then each kind before the reveal at its first place */
         size_t m = at ? seg[at - 1] : K;
         first = true;
         for (size_t q = 0; at && q + 1 < at && first; q++) first = seg[q] != m;
         if (!first) continue;
-        Vector history;
-        (void)history_of(s, seg, i, m, &history);
+        (void)history_of(s, seg, i, m, &ls.history[h]);
         for (size_t way = READ_WHOLE; way < READ_TURNED + ln; way++) { /* whole, by its places, then turned at each kind of the label */
             size_t read = way < READ_TURNED ? way : READ_TURNED + label[way - READ_TURNED];
             first = true;
             for (size_t q = 0; way >= READ_TURNED && q + READ_TURNED < way && first; q++) first = label[q] != label[way - READ_TURNED];
             if (!first) continue;
             size_t which = try_of(s, z, seg[i], m, read); /* found or made first: making one may move the tries */
-            if (!s->tries[which].dead) learn(s, which, &history, label, ln, seg, n);
+            if (!s->tries[which].dead) lesson(&ls, which, h);
         }
         if (m < K) { /* with a mark, its reading as a product too */
             size_t which = try_of(s, z, seg[i], m, READ_PRODUCT);
-            if (!s->tries[which].dead) learn_product(s, which, seg, i, label, ln);
+            if (numbered && !s->tries[which].dead) lessons_learned(&ls), learn_product(s, which, seg, i, label, ln);
         }
         pair = &s->pair[z * K + seg[i]];
-        for (size_t q = 0; q < pair->n_tries; q++) { /* a reading with a turn learns every stretch of its mark, a label without
+        for (size_t q = tries_from(s, pair, m, READ_TURNED); q < pair->n_tries && s->tries[pair->tries[q]].mark == m; q++) { /* a
+                                                      * reading with a turn learns every stretch of its mark, a label without
                                                       * the turn read by its places; it is weighed by the labels that hold
-                                                      * its turn alone (learn) */
+                                                      * its turn alone (learn). None learned above: that one's label holds its turn */
             const Try *t = &s->tries[pair->tries[q]];
-            if (t->mark != m || t->read < READ_TURNED || t->dead) continue;
+            if (t->dead) continue;
             first = true;
             for (size_t x = 0; x < ln && first; x++) first = label[x] != t->read - READ_TURNED;
-            if (first) learn(s, pair->tries[q], &history, label, ln, seg, n);
+            if (first) lesson(&ls, pair->tries[q], h);
         }
-        vector_free(&history);
+        h++;
     }
+    lessons_learned(&ls);
+    for (size_t h = 0; h <= i; h++) vector_free(&ls.history[h]);
+    free(ls.history), free(ls.lesson), free(ls.dies);
 }
 
 /* What a place's stretch kept apart learns, place by place in order: each reveal not heard before, then the other orders. */
@@ -1739,6 +1817,36 @@ void steps_rest(Steps *s) { /* and every stretch being heard let go: what comes 
 
 static void heard_rest(Steps *s, size_t sym);
 
+/* The places a try's name takes: the pair of kinds, its mark where it has one, how it reads, and what she has heard. */
+static size_t try_name(const Steps *s, const Try *t) {
+    size_t K = s->kinds;
+    return (hold_places(K * (K - 1)) + (t->mark < K ? hold_places(K) : 0) + hold_places(K + 1 + 1) + hold_places(s->heard)) << HOLD_FRACTION;
+}
+
+/* The tries weighed when what she has heard doubles, in order: each its pair, itself, whether it is worth keeping, and whether
+ * it ends (two of its labels at one place, even with one line mended). That touches its own try alone (its passages are read, not
+ * changed), so every try is weighed on every core at once; what is kept is then decided in order, as a kept reading with a turn
+ * asks what the others kept before it foretell. */
+enum { WEIGHED = 1 + 1 + 1 + 1 };
+typedef struct { Steps *s; size_t *weighed, n, cap; } Weighing;
+
+static bool collision(const Steps *s, const Try *t, size_t *a, size_t *b);
+static bool mend(Steps *s, const Reveals *pair, Try *t, size_t a, size_t b);
+
+static void weigh_tries(void *ctx, size_t core, size_t from, size_t to) {
+    Weighing *w = ctx;
+    (void)core;
+    for (size_t k = from; k < to; k++) {
+        size_t *e = w->weighed + k * WEIGHED, name, a, b;
+        Try *t = &w->s->tries[e[1]];
+        e[1 + 1] = worth_keeping(t, name = try_name(w->s, t)), e[1 + 1 + 1] = false;
+        if (!e[1 + 1] || t->kept_at) continue;
+        bool apart = t->read != READ_PRODUCT && collision(w->s, t, &a, &b); /* one line mended between two doublings */
+        if (apart && mend(w->s, &w->s->pair[e[0]], t, a, b) && worth_keeping(t, name)) apart = collision(w->s, t, &a, &b);
+        e[1 + 1 + 1] = apart || !worth_keeping(t, name);
+    }
+}
+
 /* Place c's own part of hearing sym when she has heard `heard` symbols: its line and ring, the stretch since sym's last that ends
  * there (into c->seg, its length in c->n_seg; NONE: none), and the kinds' stretches past the bound let go. It touches place c
  * alone, so many places hear their own parts on many cores at once. */
@@ -1760,8 +1868,12 @@ static void heard_own(const Steps *s, Course *c, size_t sym, size_t heard) {
         for (size_t i = 0; i < c->n_seg && c->n_seg <= bound; i++) c->seg[i] = c->heard[(c->last[sym] + 1 + i) % c->heard_cap];
     }
     c->open[sym] = true, c->last[sym] = now, c->heard[now % c->heard_cap] = sym, c->clock = now + 1;
+    if (now - c->oldest <= bound * bound) return; /* no kind open here has lain past the places squared */
+    size_t oldest = now;
     for (size_t z = 0; z < K; z++) /* a gap past the places squared is no stretch of any pair's */
         if (c->open[z] && z != sym && now - c->last[z] > bound * bound) c->open[z] = false, c->turns[z]++;
+        else if (c->open[z] && c->last[z] < oldest) oldest = c->last[z];
+    c->oldest = oldest;
 }
 
 void steps_hear(Steps *s, size_t sym) {
@@ -1787,29 +1899,34 @@ static void heard_rest(Steps *s, size_t sym) {
         if (!s->tries[s->kept[k]].dead) s->kept[left++] = s->kept[k];
     s->n_kept = left;
     if (s->heard & (s->heard - 1)) return;
-    for (size_t at = 0; at < K * K; at++) /* what she has heard has doubled: the tries are weighed */
+    Weighing w = {s, NULL, 0, 0}; /* what she has heard has doubled: the tries are weighed */
+    for (size_t at = 0; at < K * K; at++)
         for (size_t q = 0; q < s->pair[at].n_tries; q++) {
-            Try *t = &s->tries[s->pair[at].tries[q]];
+            const Try *t = &s->tries[s->pair[at].tries[q]];
             if (t->dead || t->n_labels < 1 + 1 || (t->kept_at && !t->wrong) || t->read < READ_PRODUCT) continue; /* a reading in
                                                                                                                 * another order is weighed at each line */
-            size_t name = (hold_places(K * (K - 1)) + (t->mark < K ? hold_places(K) : 0) + hold_places(K + 1 + 1) + hold_places(s->heard)) << HOLD_FRACTION;
-            if (!worth_keeping(t, name)) {
-                if (t->kept_at) try_dies(s, t); /* a kept try that has got more wrong than it foretold, in places, ends */
-                continue;
-            }
-            if (t->kept_at) continue;
-            size_t a, b;
-            bool apart = t->read != READ_PRODUCT && collision(s, t, &a, &b); /* one line mended between two doublings */
-            if (apart && mend(s, &s->pair[at], t, a, b) && worth_keeping(t, name)) apart = collision(s, t, &a, &b);
-            if (apart || !worth_keeping(t, name)) {
-                try_dies(s, t);
-                continue;
-            }
-            if (!adds(s, &s->pair[at], s->pair[at].tries[q])) continue;
-            t->kept_at = s->heard;
-            s->kept = room_for(s->kept, &s->kept_cap, s->n_kept + 1, sizeof *s->kept);
-            s->kept[s->n_kept++] = s->pair[at].tries[q];
+            w.weighed = room_for(w.weighed, &w.cap, (w.n + 1) * WEIGHED, sizeof *w.weighed);
+            w.weighed[w.n * WEIGHED] = at, w.weighed[w.n * WEIGHED + 1] = s->pair[at].tries[q], w.n++;
         }
+    crew_run(s->crew, w.n, weigh_tries, &w); /* each try's worth and whether two of its labels meet, read on every core at once */
+    for (size_t k = 0; k < w.n; k++) {
+        size_t *e = w.weighed + k * WEIGHED, at = e[0], which = e[1];
+        Try *t = &s->tries[which];
+        if (!e[1 + 1]) {
+            if (t->kept_at) try_dies(s, t); /* a kept try that has got more wrong than it foretold, in places, ends */
+            continue;
+        }
+        if (t->kept_at) continue;
+        if (e[1 + 1 + 1]) {
+            try_dies(s, t);
+            continue;
+        }
+        if (!adds(s, &s->pair[at], which)) continue;
+        t->kept_at = s->heard;
+        s->kept = room_for(s->kept, &s->kept_cap, s->n_kept + 1, sizeof *s->kept);
+        s->kept[s->n_kept++] = which;
+    }
+    free(w.weighed);
 }
 
 static bool brings_back(const Steps *s, const Try *t, const Vector *left, const size_t *label, size_t n, size_t j) {
