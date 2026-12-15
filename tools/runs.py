@@ -310,7 +310,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("start"); s.add_argument("name"); s.add_argument("script"); s.add_argument("--log"); s.add_argument("--progress", default=DEFAULT_PROGRESS)
     s.add_argument("--seconds", type=int, required=True); s.add_argument("--surface", choices=("card", "cores", "both"), required=True)
-    s.add_argument("--cores", type=int); s.add_argument("--arms", type=int, default=1); s.add_argument("--memory", default="12G")
+    s.add_argument("--cores", type=int); s.add_argument("--arms", type=int, default=1); s.add_argument("--memory", default="10G")
     s.add_argument("--gate", action="store_true")  # the bounded medium's gate run: GATE seconds before the card's share is asked
     s = sub.add_parser("adopt"); s.add_argument("name"); s.add_argument("unit"); s.add_argument("--out", required=True); s.add_argument("--log"); s.add_argument("--progress", default=DEFAULT_PROGRESS)
     s = sub.add_parser("status"); s.add_argument("names", nargs="*")

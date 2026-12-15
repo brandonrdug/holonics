@@ -829,6 +829,103 @@ KERNEL simplex_moment_pairs(MomentOps o) {
     }
 }
 
+/* ---- letting go of the coldest leaves where the medium is laid (simplex_compact) ---------------------------------------------- */
+
+/* A leaf's bin: the deepest first, then the fewest binary places of counts. */
+static size_t leaf_bin(MomentOps o, size_t v) { return (o.cdepth - V(v, M_DEPTH)) * (SPAN_PLACES + 1) + places_of(V(v, M_N)); }
+
+/* Lane t: below the vertices, vertex t unmarked; below the places, every vertex of place t's wave, the one before and this one,
+ * held (NONE). The marks are made first (simplex_compact_clear), then held (simplex_compact_hold). */
+KERNEL simplex_compact_clear(MomentOps o) {
+    size_t v = thread_index();
+    if (v < o.n_v) at(o.cmark)[v] = 0;
+}
+
+KERNEL simplex_compact_hold(MomentOps o) {
+    size_t p = thread_index();
+    if (p >= o.places) return;
+    const size_t *act = at(o.act) + p * o.cap, *prev = at(o.prev) + p * o.cap;
+    for (size_t k = 0; k < at(o.alen)[p]; k++) at(o.cmark)[act[k]] = NONE;
+    for (size_t k = 0; k < at(o.plen)[p]; k++) at(o.cmark)[prev[k]] = NONE;
+}
+
+/* Lane v: a leaf (two symbols deep or more, no face, held by no wave) counted in its bin and marked with it and one; any other
+ * vertex marked nought, kept. */
+KERNEL simplex_compact_bins(MomentOps o) {
+    size_t v = thread_index();
+    if (v >= o.n_v) return;
+    bool leaf = at(o.cmark)[v] != NONE && V(v, M_DEPTH) > 1 && !V(v, M_FACE_LEN);
+    size_t bin = leaf ? leaf_bin(o, v) : 0;
+    if (leaf) ADD(&at(o.cbins)[bin], 1);
+    at(o.cmark)[v] = leaf ? bin + 1 : 0;
+}
+
+/* Lane v: a leaf of a bin up to cbin let go: its edges leave their depth's tallies and their run is free; marked nought, any other
+ * one. */
+KERNEL simplex_compact_gone(MomentOps o) {
+    size_t v = thread_index();
+    if (v >= o.n_v) return;
+    size_t m = at(o.cmark)[v];
+    if (!m || m - 1 > o.cbin) {
+        at(o.cmark)[v] = 1;
+        return;
+    }
+    size_t dep = V(v, M_DEPTH), e0 = V(v, M_EDGES), len = V(v, M_EDGE_LEN);
+    for (size_t e = e0; e < e0 + len; e++) {
+        size_t c = EC(e);
+        if (c == 1) SUB(&ONCE(dep), 1);
+        if (c == 1 + 1) SUB(&TWICE(dep), 1);
+    }
+    if (len) {
+        size_t next = SWAP(free_head(o, false, room_held(len), v), e0);
+        at(o.ex)[e0 * o.ep.words] = next;
+    }
+    ADD(&at(o.lists)[L_GONE_E], len), ADD(&at(o.lists)[L_GONE_V], 1);
+    at(o.cmark)[v] = 0;
+}
+
+/* Lane b: the vertices of run b counted kept, into cto's slot for the run (the host adds them up before simplex_compact_ids). */
+KERNEL simplex_compact_runs(MomentOps o) {
+    size_t b = thread_index(), from = b * o.cblock, n = 0;
+    if (from >= o.n_v) return;
+    for (size_t v = from; v < from + o.cblock && v < o.n_v; v++) n += at(o.cmark)[v];
+    at(o.cbins)[b] = n;
+}
+
+/* Lane b: the vertices of run b numbered anew from the kept before them (cbins[b], summed by the host); NONE where let go. */
+KERNEL simplex_compact_ids(MomentOps o) {
+    size_t b = thread_index(), from = b * o.cblock, k = at(o.cbins)[b];
+    if (from >= o.n_v) return;
+    for (size_t v = from; v < from + o.cblock && v < o.n_v; v++) at(o.cto)[v] = at(o.cmark)[v] ? k++ : NONE;
+}
+
+/* Lane v: a kept vertex's faces leading to a leaf let go left out, the others' vertices numbered anew; its record moved to its
+ * number in cvx. */
+KERNEL simplex_compact_faces(MomentOps o) {
+    size_t v = thread_index();
+    if (v >= o.n_v || at(o.cto)[v] == NONE) return;
+    size_t off = V(v, M_FACES), len = V(v, M_FACE_LEN), j = 0;
+    for (size_t i = 0; i < len; i++) {
+        size_t c = FC(off + i);
+        if (at(o.cto)[c] != NONE) FC(off + j++) = at(o.cto)[c];
+    }
+    if (j != len) vput(o, v, M_FACE_LEN, j);
+    for (size_t w = 0; w < o.vp.words; w++) at(o.cvx)[at(o.cto)[v] * o.vp.words + w] = at(o.vx)[v * o.vp.words + w];
+}
+
+/* Lane t: below the kept, record t back from cvx; below the places, place t's waves numbered anew; below the ports, port t's. */
+KERNEL simplex_compact_back(MomentOps o) {
+    size_t t = thread_index();
+    if (t < o.cbin) /* cbin: here, the vertices kept */
+        for (size_t w = 0; w < o.vp.words; w++) at(o.vx)[t * o.vp.words + w] = at(o.cvx)[t * o.vp.words + w];
+    if (t < o.places) {
+        size_t *act = at(o.act) + t * o.cap, *prev = at(o.prev) + t * o.cap;
+        for (size_t k = 0; k < at(o.alen)[t]; k++) act[k] = at(o.cto)[act[k]];
+        for (size_t k = 0; k < at(o.plen)[t]; k++) prev[k] = at(o.cto)[prev[k]];
+    }
+    if (t < o.ports) at(o.port_v)[t] = at(o.cto)[at(o.port_v)[t]];
+}
+
 static size_t asked_edges(MomentOps o, size_t v) { /* the ports asked of v by no earlier lane (simplex_moment_firsts) */
     if (v == o.ground) return o.ports - V(v, M_EDGE_LEN);
     size_t k = 0;
@@ -1134,6 +1231,14 @@ CARD_RUN(simplex_moment_divide, MomentOps)
 CARD_RUN(simplex_moment_firsts, MomentOps)
 CARD_RUN(simplex_moment_lanes, MomentOps)
 CARD_RUN(simplex_moment_pairs, MomentOps)
+CARD_RUN(simplex_compact_clear, MomentOps)
+CARD_RUN(simplex_compact_hold, MomentOps)
+CARD_RUN(simplex_compact_bins, MomentOps)
+CARD_RUN(simplex_compact_gone, MomentOps)
+CARD_RUN(simplex_compact_runs, MomentOps)
+CARD_RUN(simplex_compact_ids, MomentOps)
+CARD_RUN(simplex_compact_faces, MomentOps)
+CARD_RUN(simplex_compact_back, MomentOps)
 CARD_RUN(simplex_moment_need, MomentOps)
 CARD_RUN(simplex_moment_made, MomentOps)
 CARD_RUN(simplex_moment_move, MomentOps)
@@ -1163,6 +1268,10 @@ const CardLane moment_lanes[] = {
     {"simplex_moment_blocks", simplex_moment_blocks_lane}, {"simplex_moment_rank", simplex_moment_rank_lane},
     {"simplex_moment_divide", simplex_moment_divide_lane}, {"simplex_moment_firsts", simplex_moment_firsts_lane},
     {"simplex_moment_lanes", simplex_moment_lanes_lane}, {"simplex_moment_pairs", simplex_moment_pairs_lane},
+    {"simplex_compact_clear", simplex_compact_clear_lane}, {"simplex_compact_hold", simplex_compact_hold_lane},
+    {"simplex_compact_bins", simplex_compact_bins_lane}, {"simplex_compact_gone", simplex_compact_gone_lane},
+    {"simplex_compact_runs", simplex_compact_runs_lane}, {"simplex_compact_ids", simplex_compact_ids_lane},
+    {"simplex_compact_faces", simplex_compact_faces_lane}, {"simplex_compact_back", simplex_compact_back_lane},
     {"simplex_moment_need", simplex_moment_need_lane},
     {"simplex_moment_made", simplex_moment_made_lane},   {"simplex_moment_move", simplex_moment_move_lane},
     {"simplex_moment_place", simplex_moment_place_lane}, {"simplex_moment_tops", simplex_moment_tops_lane},

@@ -27,6 +27,8 @@ static size_t places = 1; /* `places=P`: the world heard as P places at once, ea
                            * card when there is one */
 static const char *traced; /* `trace=again,bind`: the panel's rows so labelled are traced (trace_row) */
 static size_t forks;       /* `forks=K`: the questions after the hearing asked over K processes at once (nought: every core's) */
+static bool bare;          /* `bare`: no steps and no counters: the medium, its levels and the hold alone, as the bounded medium's
+                            * gate streams them */
 static bool bound;         /* `bound`: the registers a knower of her letters (holarchy_registers), at her place */
 static const char *after;  /* `after=S`: heard at one place, how often she missed the letter after each S in the world */
 static const char *knower_name[8]; /* the knowers' names, in the order known */
@@ -511,7 +513,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     if (naming) rings_init(&namers, pixel_kinds, &mouth, eye ? eye : card), namers.first = pixel_first, namers.crew = crew, panel_names = &namers,
                 namers.zoned = namers.by_name = namers.names_only = true, rings.named_beside = true;
     if (voiced) knower_name[h.n_knowers] = "voice", h.voiced = true, holarchy_know(&h, holarchy_voice(&h)); /* told first, so met last: what forbids is met before it */
-    knower_name[h.n_knowers] = "opens", holarchy_know(&h, opens), knower_name[h.n_knowers] = "steps", holarchy_know(&h, adds);
+    if (!bare) knower_name[h.n_knowers] = "opens", holarchy_know(&h, opens), knower_name[h.n_knowers] = "steps", holarchy_know(&h, adds);
     Registers reg;
     holarchy_registers_init(&reg, &h), reg.others = pixel_first, reg.n_others = sight ? pixel_kinds : 0; /* a raster is the rings' */
     reg.rests = rests_steps, reg.rests_of = &st, reg.bracket = brackets_counted, reg.bracket_of = &cs, reg.kinds = 256;
@@ -527,7 +529,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         /* the steps have a place each: they hear the many places there, and tell each place's wave. The counters hear the world
          * in order on a core of their own, the rings here before the places: the counters' test of a pair's bounds is a test of
          * one long stream (at a place each, 4,096 places of an 83 MB world, it kept no pair) */
-        Counted heard = {&cs, buf, bulk};
+        Counted heard = {&cs, buf, bare ? 0 : bulk};
         Aside *counting = aside_begin(crew, counters_heard, &heard); /* on a core of their own, beside the places */
         size_t t0 = now_ms();
         rings.unsaid = true, namers.unsaid = true; /* nothing is told or said of what the many places hear: the figures learn the same without it */
@@ -881,6 +883,7 @@ int main(int argc, char **argv) {
     for (int i = 1; i < argc; i++)
         if (!strncmp(argv[i], "cores=", 6)) cores = strtoull(argv[i] + 6, NULL, 10);
         else if (!strncmp(argv[i], "places=", 7)) places = strtoull(argv[i] + 7, NULL, 10);
+        else if (!strcmp(argv[i], "bare")) bare = true;
         else if (!strncmp(argv[i], "budget=", 7)) budget = strtoull(argv[i] + 7, NULL, 10);
         else if (!strncmp(argv[i], "tail=", 5)) tail = strtoull(argv[i] + 5, NULL, 10);
         else if (!strncmp(argv[i], "trace=", 6)) traced = argv[i] + 6;
