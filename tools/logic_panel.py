@@ -8,6 +8,7 @@
     python3 tools/logic_panel.py school REPS WORLD.txt OUT.tsv [OPS [TOP ONE_IN]]
     python3 tools/logic_panel.py mix TURNS OUT FILE:OCTETS [FILE:OCTETS ...]
     python3 tools/logic_panel.py relations LINES OUT.txt
+    python3 tools/logic_panel.py orders REPS WORLD OUT
 
 Prose can be read by how it wanders. Arithmetic and code cannot: after `7 * 3 = ` one continuation is right, and after
 `foo(bar(1, 2` what was opened has to be closed, innermost first. Whether she holds such a convention is read here, a row a
@@ -49,6 +50,11 @@ she has never heard, to be built from their digits.
 a share of every world in the order given, a share ending at a line's end. Prose, code and a school heard so are one stream
 to one learner, and a panel of every kind is then asked of her in one run: what a part of her does in a world of its own
 says nothing of what it does beside the others.
+
+`orders REPS WORLD OUT` lays a school of orders through WORLD: the small letters and the capitals, from every start, three and
+four terms, up and down, a space or a comma and a space between, REPS times over and stepped through by a number prime to their
+count, a school line after every so many of the world's lines. Its longest lines are four terms, so the count rows' prompts
+(`a b c d e `, five terms from a) lie on none: what follows `e` is had from the other lines that pass through it.
 
 An exterior receipt: nothing in the machine consumes it. The kinds:
 
@@ -315,6 +321,33 @@ def relations(lines):
     return "".join(out)
 
 
+def orders(reps):
+    """The school of orders as lines, in the order laid: see the module's words."""
+    lines = []
+    for alpha in ("abcdefghijklmnopqrstuvwxyz", "ABCDEFGHIJKLMNOPQRSTUVWXYZ"):
+        for n in (3, 4):
+            for sep in (" ", ", "):
+                for down in (False, True):
+                    a = alpha[::-1] if down else alpha
+                    lines += [sep.join(a[s:s + n]) for s in range(len(a) - n + 1)]
+    school, step = lines * reps, 7
+    while len(school) % step == 0:
+        step += 2
+    return [school[i * step % len(school)] for i in range(len(school))]
+
+
+def laid(world, school):
+    """WORLD's lines (octets) with a school line after every so many of them."""
+    data, out, k = world.split(b"\n"), [], 0
+    every = max(1, len(data) // (len(school) + 1))
+    for i, line in enumerate(data):
+        out.append(line)
+        if (i + 1) % every == 0 and k < len(school):
+            out.append(school[k].encode())
+            k += 1
+    return b"\n".join(out)
+
+
 def read(table):
     kinds, order = {}, []
     for label, prompt, written, reference in table:
@@ -367,6 +400,12 @@ def main(argv):
         with open(argv[3], "w", encoding="utf-8") as f:
             for label, prompt, reference in rows_:
                 f.write("%s\t%s\t%s\n" % (label, prompt, reference))
+        return 0
+    if len(argv) == 4 and argv[0] == "orders":
+        with open(argv[2], "rb") as f:
+            world = f.read()
+        with open(argv[3], "wb") as f:
+            f.write(laid(world, orders(int(argv[1]))))
         return 0
     if len(argv) == 3 and argv[0] == "relations":
         with open(argv[2], "w", encoding="utf-8") as f:

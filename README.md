@@ -178,7 +178,12 @@ This section is the one place the state is kept; it is rewritten in place.
   After four lines of each, 40 of 40 differences and 40 of 40 quotients never said (0 before). Three numerals in a row
   with a rest between are one line of the sum: where a row's last line held she writes the next: on the whole rung 8 of 8
   count rows (2); and, with a kept product reading, one line of the product (the first times the third, the second times
-  itself): 1, 2, 4, 8 and 3, 9, 27, 81 go on 16, 32, 64 and 243, 729. A reading with a turn is kept only for what the plain readings do not foretell (16 kept readings fall to 5). Beside prose and code the steps used to keep no try, for a pair of kinds ended at its first line that
+  itself): 1, 2, 4, 8 and 3, 9, 27, 81 go on 16, 32, 64 and 243, 729. The two rows of letters, `a b c d e ` and `A, B, C,
+  D, `, wanted an order no line of the world held; with a school of orders laid through the whole rung
+  ([`tools/logic_panel.py`](tools/logic_panel.py) `orders`, 3,008 lines of three and four terms in 85 MB, the prompts on none)
+  her medium writes `f` and `E`: count 12 of 12 (10), named as asked 143 of 160 (138), the binding rows' fresh 8 of 16 (5),
+  and open 144 closed (145), block 2 of 4 (3), the second binding 4 of 17 (5), as a world moved by a line in 229 moves them.
+  Twin: the continuation an order of contexts gives. A reading with a turn is kept only for what the plain readings do not foretell (16 kept readings fall to 5). Beside prose and code the steps used to keep no try, for a pair of kinds ended at its first line that
   did not fit, and in one world of 8 MB of prose, 2 MB of code and the school she wrote 0 of 200 unsaid sums. Now a pair
   learns only inside a run, where more of its rest's stretches in a row than the places have each held its second kind
   exactly once, which a school is and a text is not; and a kept try refuses without a search a line that holds a kind
