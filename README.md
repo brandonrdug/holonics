@@ -173,7 +173,11 @@ This section is the one place the state is kept; it is rewritten in place.
   nought (two places hearing one megabyte alike: 7,092 millibits a letter; apart, 2,084). A level's runs were let go one
   child at a time, and level 1's root has a child for each unit it begins with: one pass a parent takes a 64 MB bounded hearing
   from 62 seconds to 45, every bit the same; and the top level, whose units no level hears, keeps no runs (level 1's held a
-  node for nearly every unit it heard): 39 seconds, every bit the same.
+  node for nearly every unit it heard): 39 seconds, every bit the same. Unique prose, a gigabyte of the web at 16,383 places
+  kept to 7 million vertices, is heard in 28.5 minutes at 1,661 millibits a letter over its second half, the host's memory at
+  most 3.6 GB and the card's 14.5 in all; each sixteenth took longer than the one before (45 seconds, then 61, ..., 156). A
+  run taken again laid its children at the end of their pool, whose room let go was never taken again: it is packed as runs
+  are let go.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost

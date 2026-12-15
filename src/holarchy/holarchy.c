@@ -778,6 +778,20 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
         if (!k && x < h->counted_cap) h->ended[x] = h->through[x] = 0;
     }
     free(pin), free(bin_of);
+    size_t all = 0, at = 0; /* the pool of children packed anew: a node taken again had its children laid at the pool's end, and
+                             * the room of those let go was never taken again */
+    for (size_t x = 0; x < n; x++)
+        if ((!x || R->node[x].parent != NONE) && R->node[x].kid_len) all += room_past(R->node[x].kid_len);
+    size_t *pool = nought(all + 1, sizeof *pool);
+    for (size_t x = 0; x < n; x++) {
+        Spelling *z = &R->node[x];
+        if ((x && z->parent == NONE) || !z->kid_len) {
+            z->kid_off = z->kid_cap = 0;
+            continue;
+        }
+        memcpy(pool + at, R->kid + z->kid_off, z->kid_len * sizeof *pool), z->kid_off = at, z->kid_cap = room_past(z->kid_len), at += z->kid_cap;
+    }
+    free(R->kid), R->kid = pool, R->n_kid = at, R->kid_cap = all + 1;
 }
 
 void holarchy_compact(Holarchy *h, size_t keep) {
