@@ -378,6 +378,7 @@ KERNEL simplex_moment_fresh(MomentOps o) {
     size_t v = o.from + thread_index();
     if (v >= o.to) return;
     for (size_t k = 0; k < o.vp.words; k++) at(o.vx)[v * o.vp.words + k] = 0;
+    at(o.epochs)[v << 1] = NONE, at(o.epochs)[(v << 1) + 1] = 0;
     vput(o, v, M_ASKED, NONE), vput(o, v, M_FACES_ASKED, NONE);
 }
 
@@ -831,8 +832,17 @@ KERNEL simplex_moment_pairs(MomentOps o) {
 
 /* ---- letting go of the coldest leaves where the medium is laid (simplex_compact) ---------------------------------------------- */
 
-/* A leaf's bin: the deepest first, then the fewest binary places of counts. */
-static size_t leaf_bin(MomentOps o, size_t v) { return (o.cdepth - V(v, M_DEPTH)) * (SPAN_PLACES + 1) + places_of(V(v, M_N)); }
+KERNEL simplex_epochs_clear(MomentOps o) { /* lane v: vertex v crossed in no epoch yet */
+    size_t v = thread_index();
+    if (v < o.n_v) at(o.epochs)[v << 1] = NONE, at(o.epochs)[(v << 1) + 1] = 0;
+}
+
+/* A leaf's bin: crossed in one epoch alone first (a burst, Neon's first-order jet: the epochs less one), then the deepest, then
+ * the fewest binary places of counts. */
+static size_t leaf_bin(MomentOps o, size_t v) {
+    size_t epochs = at(o.epochs)[(v << 1) + 1], burst = epochs > 1 ? 1 : 0;
+    return (burst * (o.cdepth + 1) + o.cdepth - V(v, M_DEPTH)) * (SPAN_PLACES + 1) + places_of(V(v, M_N));
+}
 
 /* Lane t: below the vertices, vertex t unmarked; below the places, every vertex of place t's wave, the one before and this one,
  * held (NONE). The marks are made first (simplex_compact_clear), then held (simplex_compact_hold). */
@@ -910,14 +920,17 @@ KERNEL simplex_compact_faces(MomentOps o) {
         if (at(o.cto)[c] != NONE) FC(off + j++) = at(o.cto)[c];
     }
     if (j != len) vput(o, v, M_FACE_LEN, j);
-    for (size_t w = 0; w < o.vp.words; w++) at(o.cvx)[at(o.cto)[v] * o.vp.words + w] = at(o.vx)[v * o.vp.words + w];
+    for (size_t w = 0; w < o.vp.words; w++) at(o.cvx)[at(o.cto)[v] * (o.vp.words + 1 + 1) + w] = at(o.vx)[v * o.vp.words + w];
+    for (size_t w = 0; w < 1 + 1; w++) at(o.cvx)[at(o.cto)[v] * (o.vp.words + 1 + 1) + o.vp.words + w] = at(o.epochs)[(v << 1) + w];
 }
 
 /* Lane t: below the kept, record t back from cvx; below the places, place t's waves numbered anew; below the ports, port t's. */
 KERNEL simplex_compact_back(MomentOps o) {
     size_t t = thread_index();
-    if (t < o.cbin) /* cbin: here, the vertices kept */
-        for (size_t w = 0; w < o.vp.words; w++) at(o.vx)[t * o.vp.words + w] = at(o.cvx)[t * o.vp.words + w];
+    if (t < o.cbin) { /* cbin: here, the vertices kept */
+        for (size_t w = 0; w < o.vp.words; w++) at(o.vx)[t * o.vp.words + w] = at(o.cvx)[t * (o.vp.words + 1 + 1) + w];
+        for (size_t w = 0; w < 1 + 1; w++) at(o.epochs)[(t << 1) + w] = at(o.cvx)[t * (o.vp.words + 1 + 1) + o.vp.words + w];
+    }
     if (t < o.places) {
         size_t *act = at(o.act) + t * o.cap, *prev = at(o.prev) + t * o.cap;
         for (size_t k = 0; k < at(o.alen)[t]; k++) act[k] = at(o.cto)[act[k]];
@@ -1192,6 +1205,8 @@ static void move(MomentOps o, size_t i) {
         act[n++] = c;
     }
     at(o.alen)[pl] = n;
+    for (size_t k = 0; k < n; k++) /* each vertex crossed: its epochs counted once each, whichever place crossed it first */
+        if (SWAP(&at(o.epochs)[act[k] << 1], o.epoch) != o.epoch) ADD(&at(o.epochs)[(act[k] << 1) + 1], 1);
     MAX(&at(o.lists)[L_WIDEST], n);
 }
 
@@ -1231,6 +1246,7 @@ CARD_RUN(simplex_moment_divide, MomentOps)
 CARD_RUN(simplex_moment_firsts, MomentOps)
 CARD_RUN(simplex_moment_lanes, MomentOps)
 CARD_RUN(simplex_moment_pairs, MomentOps)
+CARD_RUN(simplex_epochs_clear, MomentOps)
 CARD_RUN(simplex_compact_clear, MomentOps)
 CARD_RUN(simplex_compact_hold, MomentOps)
 CARD_RUN(simplex_compact_bins, MomentOps)
@@ -1268,7 +1284,7 @@ const CardLane moment_lanes[] = {
     {"simplex_moment_blocks", simplex_moment_blocks_lane}, {"simplex_moment_rank", simplex_moment_rank_lane},
     {"simplex_moment_divide", simplex_moment_divide_lane}, {"simplex_moment_firsts", simplex_moment_firsts_lane},
     {"simplex_moment_lanes", simplex_moment_lanes_lane}, {"simplex_moment_pairs", simplex_moment_pairs_lane},
-    {"simplex_compact_clear", simplex_compact_clear_lane}, {"simplex_compact_hold", simplex_compact_hold_lane},
+    {"simplex_epochs_clear", simplex_epochs_clear_lane}, {"simplex_compact_clear", simplex_compact_clear_lane}, {"simplex_compact_hold", simplex_compact_hold_lane},
     {"simplex_compact_bins", simplex_compact_bins_lane}, {"simplex_compact_gone", simplex_compact_gone_lane},
     {"simplex_compact_runs", simplex_compact_runs_lane}, {"simplex_compact_ids", simplex_compact_ids_lane},
     {"simplex_compact_faces", simplex_compact_faces_lane}, {"simplex_compact_back", simplex_compact_back_lane},

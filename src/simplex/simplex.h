@@ -162,7 +162,7 @@ typedef struct { size_t words, at[M_FIELDS], shift[M_FIELDS], mask[M_FIELDS]; } 
        * a field that may hold none holds it as every place set */
 enum { H_FLOW, H_LO, H_BEST, H_MOST, H_WORDS };              /* what a place heard */
 enum { C_TUBE, C_CARRIED, C_MISSED, C_WORDS };              /* a tube's credit */
-enum { S_VX, S_EX, S_FX, S_TALLY, S_GSUMS, S_PORT_V, S_LENT, S_TELL, S_TOLD, S_SPANS }; /* the arrays that grow where they lie */
+enum { S_VX, S_EX, S_FX, S_TALLY, S_GSUMS, S_PORT_V, S_LENT, S_TELL, S_TOLD, S_EPOCH, S_SPANS }; /* the arrays that grow where they lie */
 enum { TELL_K, TELL_ROW, TELL_LEAST, TELL_WORDS }; /* a telling sent to the card: whose, its tilts' row (a tilt a port), the least */
 enum { J_PLACE, J_TUBE, J_LEN, J_TOTAL, J_OFF, J_HELD, J_SHIFT, J_Y, J_LO, J_CREDIT, J_CARRIED, J_MISSED, J_CLAIMS, J_WORDS }; /* a lent
        * junction: its place, tube, ports and mass, where its ports lie; what it holds of the wave, gives the world's symbol, gives
@@ -211,6 +211,8 @@ typedef struct {
     size_t chunk_at, chunk, n_chunk;                /* each junction on a path's first chunk; the chunks, and how many */
     size_t lane_at, lane_first, n_lanes;            /* the lanes of the places' paths, a junction each: each one's place lane,
                                                      * each place lane's first, and how many */
+    size_t epochs, epoch;                           /* each vertex's last epoch crossed and how many epochs it was crossed in, two
+                                                     * words; the moment's epoch (its moments' count's places past a byte's) */
     size_t cmark, cto, cbins, cvx, cbin, cdepth, cblock; /* letting go where it is laid (simplex_compact): each vertex's mark
                                                      * (nought kept, else its leaf's bin and one), its number anew (NONE: let go),
                                                      * the leaves by bin, the records moved, the last bin let go, the deepest depth

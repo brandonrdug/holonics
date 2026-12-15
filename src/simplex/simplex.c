@@ -451,7 +451,7 @@ static void compact_laid(Simplex *s, size_t keep) {
     size_t n = s->n_v, lists[L_WORDS], P = L->places;
     card_get(card, lists, o->lists, words(L_WORDS));
     size_t deepest = lists[L_DEEPEST], block = (size_t)1 << (SPAN_PLACES >> 1 >> 1), runs = (n + block - 1) / block;
-    size_t n_bins = product(deepest + 1, SPAN_PLACES + 1, "the leaves' bins"), room = (n_bins > runs ? n_bins : runs) + 1;
+    size_t n_bins = product(product(deepest + 1, 1 + 1, "the leaves' bins"), SPAN_PLACES + 1, "the leaves' bins"), room = (n_bins > runs ? n_bins : runs) + 1;
     size_t *bins = nought(room, sizeof *bins);
     o->n_v = n, o->places = P, o->ports = s->n_ports, o->cdepth = deepest, o->cblock = block;
     o->cmark = card_alloc(card, words(n)), o->cto = card_alloc(card, words(n)), o->cbins = card_alloc(card, words(room));
@@ -471,7 +471,7 @@ static void compact_laid(Simplex *s, size_t keep) {
     }
     card_put(card, o->cbins, bins, words(runs));
     laid_run(s, "simplex_compact_ids", runs);
-    o->cvx = card_alloc(card, words(product(kept, o->vp.words, "the vertices kept")));
+    o->cvx = card_alloc(card, words(product(kept, o->vp.words + 1 + 1, "the vertices kept")));
     laid_run(s, "simplex_compact_faces", n);
     size_t lanes = kept > P ? kept : P;
     o->cbin = kept, laid_run(s, "simplex_compact_back", lanes > s->n_ports ? lanes : s->n_ports);
@@ -1584,6 +1584,7 @@ static void vertices_hold(Simplex *s, size_t n) { /* room on the card for n vert
     Laid *L = &s->laid;
     span_holds(L, S_VX, product(n, L->o.vp.words, "the vertices"));
     size_t room = L->held[S_VX] / words(L->o.vp.words);
+    span_holds(L, S_EPOCH, product(room, 1 + 1, "the vertices' epochs"));
     if (room <= L->fresh_v) return;
     L->o.from = L->fresh_v, L->o.to = room;
     laid_run(s, "simplex_moment_fresh", room - L->fresh_v);
@@ -2095,7 +2096,7 @@ static void lay(Simplex *s, Card *card) {
     L->card = card;
     for (size_t k = 0; k < S_SPANS; k++) L->span[k] = card_span(card), L->held[k] = 0;
     o->vx = L->span[S_VX], o->ex = L->span[S_EX], o->fx = L->span[S_FX], o->tally = L->span[S_TALLY];
-    o->gsums = L->span[S_GSUMS], o->port_v = L->span[S_PORT_V], o->ground = s->ground, o->wave = s->wave;
+    o->gsums = L->span[S_GSUMS], o->port_v = L->span[S_PORT_V], o->ground = s->ground, o->wave = s->wave, o->epochs = L->span[S_EPOCH];
     size_t n_v = s->n_v, used_e = 0, used_f = 0, *vx = nought(product(n_v, M_FIELDS, "the vertices"), sizeof *vx);
     for (size_t v = 0; v < n_v; v++) {
         size_t *r = vx + v * M_FIELDS, el = vf(s, v, V_EDGE_LEN), fl = vf(s, v, V_FACE_LEN);
@@ -2124,6 +2125,7 @@ static void lay(Simplex *s, Card *card) {
     for (size_t v = 0; v < n_v; v++) (void)packed(&o->vp, vx + v * M_FIELDS, M_FIELDS, pv + v * o->vp.words);
     for (size_t e = 0; e < used_e; e++) (void)packed(&o->ep, ex + (e << 1), X_FIELDS, pe + e * o->ep.words);
     L->fresh_v = n_v, vertices_hold(s, n_v), span_holds(L, S_EX, product(used_e, o->ep.words, "the edges")), span_holds(L, S_FX, used_f);
+    o->epochs = L->span[S_EPOCH], o->n_v = n_v, laid_run(s, "simplex_epochs_clear", n_v); /* the vertices laid: no epoch crossed yet */
     card_put(card, o->vx, pv, words(n_v * o->vp.words)), card_put(card, o->ex, pe, words(used_e * o->ep.words)), card_put(card, o->fx, fx, words(used_f));
     free(vx), free(ex), free(fx), free(pv), free(pe);
     L->deepest = s->max_depth, L->tally_words = (s->tally_len > L->deepest ? s->tally_len : L->deepest + 1) << 1;
@@ -2354,6 +2356,7 @@ static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t 
     }
     if (tube_side(L->most_n) > o->tube_p || tube_side(sum(L->deepest, 1, "a depth")) > o->tube_d) tubes_down(s), tubes_free(s), tubes_up(s);
     o->places = n, o->np = np, o->ports = s->n_ports, o->n_v = s->n_v, o->n_lent = L->n_lend, o->most_told = 0;
+    o->epoch = s->moments >> (SPAN_PLACES >> 1 >> 1 >> 1), o->epochs = L->span[S_EPOCH]; /* an epoch: a byte's places of moments */
     for (size_t t = 0, i = 0, c = 0; t < L->n_tell_h; t++) { /* the most tellings a lane has */
         while (i < n && place[i] < L->tell_h[t * (TELL_WORDS + 1)]) i++, c = 0;
         if (i == n || place[i] != L->tell_h[t * (TELL_WORDS + 1)]) refuse("a telling to a place the moment does not hear");
