@@ -270,6 +270,10 @@ void holarchy_lay(Holarchy *h, Card *card);
 /* Every level's medium kept within bounds: the bottom to `keep` vertices where it holds more, each level above by the same share,
  * their coldest leaves let go (simplex_compact), brought back from the card for it and laid again. */
 void holarchy_compact(Holarchy *h, size_t keep);
+/* The holarchy written to f between moments, and read back into one made as it was: hearing on from it is hearing on without it,
+ * word for word. Every medium is brought back from the card for it and laid again; the knowers are the caller's to save. */
+void holarchy_save(Holarchy *h, void *file); /* a FILE * */
+void holarchy_load(Holarchy *h, void *file); /* a FILE * */
 
 /* The world's places heard: every place's lendings but hers let go, for she writes from where she is. */
 void holarchy_heard(Holarchy *h);

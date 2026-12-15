@@ -2,6 +2,7 @@
 #include "hold/hold.h"
 
 #include <stdckdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -634,4 +635,58 @@ size_t hold_next(const Hold *h, Simplex *mouth, size_t held) {
     size_t y = simplex_pick_of(mouth, drive, h->n_cls);
     free(drive);
     return y;
+}
+
+/* ---- the hold saved and loaded: what it heard and the classes it grew, word for word -------------------------------------------- */
+
+static void put(FILE *f, const void *p, size_t bytes) {
+    if (bytes && fwrite(p, 1, bytes, f) != bytes) refuse("a hold saved");
+}
+static void get(FILE *f, void *p, size_t bytes) {
+    if (bytes && fread(p, 1, bytes, f) != bytes) refuse("a hold loaded");
+}
+static void put_n(FILE *f, size_t n) { put(f, &n, sizeof n); }
+static size_t get_n(FILE *f) {
+    size_t n;
+    get(f, &n, sizeof n);
+    return n;
+}
+static void put_run(FILE *f, const void *p, size_t n, size_t each) { put_n(f, n), put(f, p, hold_product(n, each, "a run saved")); }
+static void *get_run(FILE *f, size_t *n, size_t each) {
+    *n = get_n(f);
+    void *p = nought(*n + 1, each);
+    get(f, p, hold_product(*n, each, "a run loaded"));
+    return p;
+}
+
+void hold_save(const Hold *h, void *file) {
+    FILE *f = file; /* no class growing: the flat units are made again as the classes next grow */
+    size_t head[] = {h->n_seq, h->here, h->n_place, h->heard, h->longest, h->n_sym, h->span, h->n_cls, h->surplus};
+    put_run(f, head, sizeof head / sizeof *head, sizeof *head), put(f, h->seq, h->n_seq * sizeof *h->seq);
+    for (size_t p = 0; p < h->n_place; p++) put_run(f, h->place[p].seq, h->place[p].n, sizeof *h->place[p].seq);
+    for (size_t c = 0; c < h->n_cls; c++) {
+        const Class *k = &h->cls[c];
+        put(f, k, sizeof *k), put(f, k->tilt, k->n_tilt * sizeof *k->tilt), put(f, k->by_sym, k->n_tilt * sizeof *k->by_sym);
+    }
+    put(f, h->trans, hold_product(h->n_cls, h->n_cls, "the classes' following") * sizeof *h->trans);
+}
+
+void hold_load(Hold *h, void *file) {
+    FILE *f = file; /* into a hold made (hold_init), its crew and card kept */
+    size_t n_head, *head = get_run(f, &n_head, sizeof(size_t));
+    if (n_head != 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) refuse("a hold saved otherwise");
+    h->n_seq = head[0], h->here = head[1], h->n_place = head[1 + 1], h->heard = head[1 + 1 + 1], h->longest = head[1 << 1 << 1];
+    h->n_sym = head[(1 << 1 << 1) + 1], h->span = head[(1 << 1 << 1) + 1 + 1], h->n_cls = head[(1 << 1 << 1) + 1 + 1 + 1], h->surplus = head[1 << 1 << 1 << 1];
+    free(head);
+    h->seq_cap = h->n_seq + 1, h->seq = resized(h->seq, h->seq_cap, sizeof *h->seq), get(f, h->seq, h->n_seq * sizeof *h->seq);
+    h->place_cap = h->n_place + 1, h->place = nought(h->place_cap, sizeof *h->place);
+    for (size_t p = 0; p < h->n_place; p++) h->place[p].seq = get_run(f, &h->place[p].n, sizeof *h->place[p].seq), h->place[p].cap = h->place[p].n + 1;
+    h->cls = nought(h->n_cls + 1, sizeof *h->cls);
+    for (size_t c = 0; c < h->n_cls; c++) {
+        Class *k = &h->cls[c];
+        get(f, k, sizeof *k), k->tilt = nought(k->n_tilt + 1, sizeof *k->tilt), k->by_sym = nought(k->n_tilt + 1, sizeof *k->by_sym);
+        get(f, k->tilt, k->n_tilt * sizeof *k->tilt), get(f, k->by_sym, k->n_tilt * sizeof *k->by_sym);
+    }
+    size_t t = hold_product(h->n_cls, h->n_cls, "the classes' following");
+    h->trans = nought(t + 1, sizeof *h->trans), get(f, h->trans, t * sizeof *h->trans);
 }
