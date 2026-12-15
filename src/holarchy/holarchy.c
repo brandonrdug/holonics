@@ -1118,7 +1118,8 @@ static void unit_ends(Registers *r, Reach *g, bool learn) {
     g->pending = g->regs.n / REG;
     size_t reg[REG] = {start, n, role, g->last, u, NONE, g->open > 0, false};
     for (size_t i = 0; i < REG; i++) row_put(&g->regs, reg[i]);
-    g->last = WEFT;
+    g->last = u != NONE ? r->kinds + u : WEFT; /* a register, its own unit as the hub the next one follows (one weft mark for every
+                                                * register left the name rows of code 1 of 4 on the 14.2 MB world, 2 with this) */
 }
 
 static size_t edge_of(const Registers *r, const size_t *key) { /* the edge of these keys, or NONE */
