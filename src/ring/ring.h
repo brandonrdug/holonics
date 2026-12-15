@@ -146,11 +146,19 @@ typedef struct {
                                   * by symbol; what they learn, scored of the whole turn, is the same (a world heard in order
                                   * beside the card) */
     size_t *ended, ended_n, ended_cap;
-    span *ink;                   /* by figure, its ink a binary place a place (rings_shifts), as the figures stood at ink_turns */
-    size_t ink_cap, ink_n, ink_turns;
-    const size_t *shift_best;    /* set by the caller before a whole turn is heeded: each figure's best over the turn's shifts
-                                  * (rings_shifts), which names it where it scored better than the turn as heard */
     size_t *o_seen, *o_began, o_cap, others, cut; /* and how many such symbols were heard, and how many cut a turn short */
+    /* Rings that name, set by the caller before they are laid: a figure a name, each turn joining the figure of the symbol it
+     * began after (by_name), and a figure's cell counted at a zone about the turn's own centre (zoned), not at its place, so a
+     * figure moved is the same figure. Along each ring the zone is the place less the centre in steps of two to the binary places
+     * of an eighth of the period (4 of 28), the centre the mean place of the turn weighed by its kinds (a pixel's grey). A whole
+     * turn heard is counted, and a turn heeded or said is named, at zones about its own centre; inside a turn, about the middle
+     * of the rings. As a knower they say only what follows a whole turn (names_only: a turn she says they read as heeded), and
+     * the rings that draw beside them then say nothing there (named_beside). One figure a name draws blocks, its name's turns
+     * averaged at coarse zones; so the rings that draw keep their figures of whole turns at each place. */
+    bool zoned, by_name, names_only, named_beside;
+    size_t zones;                /* the cells' places: the zones, or the turn's places where not zoned */
+    Met *heeded;                 /* a turn being heeded, kept to be named at zones about its centre, and the weights it was dealt */
+    size_t heeded_cap, *heed_w, heed_w_cap;
 } Rings;
 
 void rings_init(Rings *r, size_t kinds, Simplex *mouth, Card *card); /* card NULL: the processor stands in */
@@ -161,15 +169,6 @@ void rings_surface(Rings *r, Card *card); /* the counts moved to another card (N
  * when what she has heard doubles the period that saves most is kept. */
 void rings_hear(Rings *r, size_t sym);
 void rings_settle(Rings *r); /* every turn waiting scored and joined: to be called once the world heard unsaid has been heard */
-
-/* A figure up to a shift: a whole turn (its kinds by place) as it would be heeded after `other`, moved every way within an eighth
- * of each ring's period (what moves off let go, the turn's commonest kind where nothing moves in, the rings turned on it from where
- * they stand). Each figure's ink, a binary place a place where its counts by place lean to the coarse band's upper side, is
- * matched with the turn's at every shift, a span of places at a time (XOR and a count); each name's figures that miss least (by
- * the symbol its turns most often began after), as many as the binary places of the names, and each figure with no name are then
- * scored on the card at the shifts where one of them missed least, a lane a figure, shift and place, from the weights it is
- * dealt as the turn begins; into best (two words a figure) each figure's best, nought for the others. */
-void rings_shifts(Rings *r, const size_t *kinds, size_t other, size_t *best);
 
 size_t rings_places(const Rings *r); /* a whole turn's places */
 size_t rings_place(const Rings *r);  /* the place she is at in it */

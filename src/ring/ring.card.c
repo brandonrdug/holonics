@@ -4,6 +4,7 @@
 #include "ring/ring.h"
 
 static size_t *word_at(size_t a) { return (size_t *)a; }
+#define ADD(p) __atomic_fetch_add((p), (size_t)1, __ATOMIC_RELAXED) /* zoned, two symbols of a turn may share a cell */
 static const Met *met_at(size_t a) { return (const Met *)a; }
 
 /* Figure f's share of kind y at turn b's symbol i (the last figure is the one not yet founded, which has the ground's shares). */
@@ -85,7 +86,7 @@ KERNEL ring_mixed(RingOps o) {
 }
 
 /* Symbol i's lane: one count more for it in the ground and in the figure its turn joined, turn by turn of the batch. A turn's
- * symbols fall at different places, so no two lanes meet in a cell. */
+ * symbols fall at different places, or zoned in shared zones, where lanes meet in a cell and add at once. */
 KERNEL ring_count(RingOps o) {
     size_t i = thread_index(), K = o.kinds;
     if (i >= o.n_turn) return;
@@ -95,10 +96,10 @@ KERNEL ring_count(RingOps o) {
         size_t chosen = word_at(o.chosen)[b];
         for (size_t band = o.bands; band-- > 0;) { /* each band along the kind's path; the figure's only at the nodes it holds */
             size_t bit = g >> band & 1, bc = ring_band_context(h.context, K, o.digits, band, o.bands), r = ring_held(o.ringed & (((size_t)1 << n) - 1));
-            word_at(o.g_place)[(h.place * N + n) * BAND + bit]++, word_at(o.g_context)[((h.place * BC + bc) * N + n) * BAND + bit]++;
+            ADD(&word_at(o.g_place)[(h.place * N + n) * BAND + bit]), ADD(&word_at(o.g_context)[((h.place * BC + bc) * N + n) * BAND + bit]);
             if (o.ringed >> n & 1)
-                word_at(o.f_place)[(chosen * o.places + h.place) * H * BAND + r * BAND + bit]++,
-                    word_at(o.f_context)[((chosen * o.places + h.place) * ring_figure_contexts(o.ringed, BC, o.digits) + bc) * H * BAND + r * BAND + bit]++;
+                ADD(&word_at(o.f_place)[(chosen * o.places + h.place) * H * BAND + r * BAND + bit]),
+                    ADD(&word_at(o.f_context)[((chosen * o.places + h.place) * ring_figure_contexts(o.ringed, BC, o.digits) + bc) * H * BAND + r * BAND + bit]);
             n = (n << 1) + 1 + bit;
         }
     }

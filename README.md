@@ -9,7 +9,7 @@ Brandon works on it with AI agents (Claude, and earlier Codex) that write most o
 work is public so that anyone who finds it can see what we think, how far it has come and where it has failed. Nothing here is for
 sale.
 
-## State (December 13, 2026)
+## State (December 15, 2026)
 
 This section is the one place the state is kept; it is rewritten in place.
 
@@ -80,10 +80,16 @@ This section is the one place the state is kept; it is rewritten in place.
   she draws. Her mouth met each grey's flow by itself, so ink spread over fifteen greys lost to nought (123 inked in 1,000,
   the world 179); it now draws a pixel a band at a time, nought or not and then the Gray bands: 186 and 179 over two
   samples, drawn as asked 128 of 160 and 112 of 150 (121, 113), named 376 and 370 (386, 370: naming moves 16 between
-  samples). Black and white is one band and does not move: 133 inked, 118 drawn, 379 named. A figure up to a shift (`shifts`, [`rings_shifts`](src/ring/ring.h)):
-  each figure's ink in bit planes met with a raster's at 49 shifts (XOR, a count); each name's figures that miss least scored
-  on the card at their shifts: at 2,000 digits 381 of 500 named (353 with none), moved two right and one down 380, 0.05 s a
-  raster; on the whole rung (1,772 figures) 445 (441). A whole turn is scored on the card at its carry, a lane a figure, and the card writes the same squares
+  samples). Black and white is one band and does not move: 133 inked, 118 drawn, 379 named. **Rings that name**
+  (`names_only`, [`Rings`](src/ring/ring.h)) stand beside the rings that draw: a figure a name, each turn joining the figure
+  of the symbol it began after, its cells counted at zones about the turn's own centre (the place less the centre, the
+  centre the mean place weighed by grey, in steps of 4 on a ring of 28), so a figure moved is the same figure; they name a
+  whole turn heard, shown or drawn, and the rings that draw then say nothing after a turn. 2,000 labelled digits alone, the
+  first 500 kept back: 461 named, 461 moved two right and one down (367 and 238 before, the nearest heard digit 422 and
+  215, one table a name over these cells in a scratch count 461); her drawings, read by the rings that name, 121 of 160 as
+  asked, 129 lit in 1,000 (the world 131). One figure a name drew blocks, its turns averaged at coarse zones, and named 463
+  alone: so it names and the figures of whole turns at each place draw. The search over 49 shifts left with it. A whole
+  turn is scored on the card at its carry, a lane a figure, and the card writes the same squares
   as the processor standing in for it (2,000 digits heard and 256 written in 11 seconds; 32 standing in). On all 60,000 digits, in 12 minutes on
   the card: the same rings, 2,139 figures (342 holding one square), 0.159 bits a pixel against 0.196 without figures, and her
   squares a median of 47 pixels from the nearest heard (the world's own 34). Heard in order beside the card, whole turns wait
@@ -136,7 +142,14 @@ This section is the one place the state is kept; it is rewritten in place.
   questions and rasters asked take 35 seconds, and she closes 169 open rows of code (the world 156), 452 of 500 named.
   With the card's moment over lanes of their own, 16,384 places, the taught pass's rings on the card and the rings
   hearing in order beside the places on a card of their own, the whole rung runs in 274 seconds, the steps' readings
-  the same, 461 of 500 named and 156 open rows closed.
+  the same, 461 of 500 named and 156 open rows closed. **The cores** (December 15): the crew takes each core's second
+  thread before it doubles up on one, spins as long as the last wake took, and leaves the second threads to the work
+  beside it; each placed knower hears the places in order on a thread of its own; a new stretch's tries learn, and the
+  doubling's tries are weighed and mended, on every core. The 14.2 MB world's places at 16,384 take 13.1 seconds (19.5),
+  every line the same; on all 24 threads 18.6, for then the work beside shares the crew's. The whole rung with the rings
+  that name: 276 seconds (places 190, sight 53, questions 33), the card 41 to 66% busy, 461 of 500 named, drawn and named
+  as asked 145 of 160, every other row as before. A name's 16 asks are one process, each drawing beginning where the one
+  before left her remainders: begun alike, they had been one drawing 16 times.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
