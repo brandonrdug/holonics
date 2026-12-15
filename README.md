@@ -174,8 +174,10 @@ This section is the one place the state is kept; it is rewritten in place.
   child at a time, and level 1's root has a child for each unit it begins with: one pass a parent takes a 64 MB bounded hearing
   from 62 seconds to 45, every bit the same; and the top level, whose units no level hears, keeps no runs (level 1's held a
   node for nearly every unit it heard): 39 seconds, every bit the same. Unique prose, a gigabyte of the web at 16,383 places
-  kept to 7 million vertices, is heard in 28.5 minutes at 1,661 millibits a letter over its second half, the host's memory at
-  most 3.6 GB and the card's 14.5 in all; each sixteenth took longer than the one before (45 seconds, then 61, ..., 156). A
+  kept to 7 million vertices, is heard in 25.8 minutes at 1,661 millibits a letter over its second half, the host's memory at
+  most 3.1 GB and the card's 11.9 in all, the desktop's 1.6 with it (14.5 before level 1's stretches were bounded with the
+  medium: at 16,383 places a stretch of 4,096 units held some 2 GB of the card); each sixteenth takes longer than the one
+  before, for level 1's contexts keep every unit that followed them (45 seconds, then 61, ..., 156). A
   run taken again laid its children at the end of their pool, whose room let go was never taken again: it is packed as runs
   are let go.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
@@ -296,7 +298,9 @@ This section is the one place the state is kept; it is rewritten in place.
   cut reads from, where it held every symbol heard at eight octets each. On the whole rung: name 3 of 4, bind 7 of 8 (8),
   tag 2 of 6 (3), fresh names 10 of 12 (7), second binding 8 of 17 (7), names 8 of 12 (7), named as asked 143 (141); her
   cut on the sample takes two lead octets of UTF-8 as separators too, and does not settle. A school with made-up names (Bana, Belo) cuts at its
-  vowels; with real names, at the space and the stop. Twin: Neon's binder on words a regex cuts, which these rules come from.
+  vowels; with real names, at the space and the stop. Level 0 cut before and after the separators two of its cuts agree on
+  (Neon's Phase B, December 15; on a branch) waits for the whole rung: on its first 2,048 octets at every place, all that fits
+  8 GB, the cut still holds the vowels (950 millibits a letter, 939 without). Twin: Neon's binder on words a regex cuts, which these rules come from.
 - **Wires** (a unit's place in a stretch between rests, copying the place before) were struck on December 13: they bound
   no row (school world, 4 MB: 0 of 8 with and without).
 - **The passage at the letters** (`simplex_near`, last in `53841c419`), the deepest context dealt at a place saying the
@@ -330,7 +334,9 @@ This section is the one place the state is kept; it is rewritten in place.
   her table by place 209. The word is lost in the classing; bores priced over the stretches each holds named 272 of these
   but 615 of 1,500 from speakers never heard (672): struck. A voice's mean form taken out of its stretches before they are
   classed (December 15) named 774 of 1,200 takes from the three speakers never heard, where the stretches as heard name 818:
-  not kept, for her voices are held four seconds and mix speakers, and the speaker's own mean names 875. Twin: a mixed-excitation linear-predictive vocoder with a speaker state and a context model over its codes.
+  not kept, for her voices are held four seconds and mix speakers, and the speaker's own mean names 875. Neon's rule, each
+  stretch less the running mean of its utterance so far (December 15), names 699 (each utterance's whole mean 749, a running
+  mean of the stream's last thousand stretches 825): no mean she can take as she hears helps beyond a few takes. Twin: a mixed-excitation linear-predictive vocoder with a speaker state and a context model over its codes.
 - **Kinds** (`src/kind`, last in `d44798f71`): level 1 spent 1.2% fewer bits with them, the letters none; they left on
   December 13.
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem; of 177 of its strongest theorems
