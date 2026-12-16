@@ -465,6 +465,14 @@ This section is the one place the state is kept; it is rewritten in place.
   not kept, for her voices are held four seconds and mix speakers, and the speaker's own mean names 875. Neon's rule, each
   stretch less the running mean of its utterance so far (December 15), names 699 (each utterance's whole mean 749, a running
   mean of the stream's last thousand stretches 825): no mean she can take as she hears helps beyond a few takes. Twin: a mixed-excitation linear-predictive vocoder with a speaker state and a context model over its codes.
+  The spoken digits in the one world with their names (Fable's plan, work 6; December 16): the Free Spoken Digit Dataset's
+  3,000 utterances cut into cells on the sound's own cycles (a landmark where no sample within a fold's shortest period stands
+  larger; each cell its loudness and its pressure's and rate's half-periods, at 13 levels of equal mass written as the octets no
+  UTF-8 text holds; 128 cells a second), one speaker of six held back and never heard, the other five's 2,500 laid through the
+  whole rung's world a line each, "cells = name". Given the held speaker's 500 cells and " = ", she writes a digit's name every
+  time but the right one 36 times (chance 50; "six" 316 times); the nearest of the 2,500 by time warping over the same cells
+  names 135. She names from the cells just before " = ": nothing of hers holds a whole utterance (a raster's turn is held by
+  the rings; a word of sound has no length of its own).
 - **Kinds** (`src/kind`, last in `d44798f71`): level 1 spent 1.2% fewer bits with them, the letters none; they left on
   December 13.
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem; of 177 of its strongest theorems
