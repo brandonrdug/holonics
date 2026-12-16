@@ -495,6 +495,10 @@ void simplex_tell(Simplex *s, size_t k, const size_t *tilt, size_t n_sym);
  * and not what its tube has learned, so the flow is the contexts' times the tilt exactly. For a state that is hers to fix as
  * she says: the tube's hold is how far the state could be trusted as a guess when she heard. */
 void simplex_tell_whole(Simplex *s, size_t k, const size_t *tilt, size_t n_sym);
+/* The same, its tilt over nothing: a port's mass is the flow the wave gives it times its tilt, the least tilt said not taken
+ * off, so a symbol its tilt only floors is still said in the junction, by its floor. For a saying that foretells some symbols
+ * and may be wrong about the rest (a letter no unit she has heard begins). */
+void simplex_tell_floored(Simplex *s, size_t k, const size_t *tilt, size_t n_sym);
 
 /* The ports' flow (sums to W) for the active vertices as they stand. */
 void simplex_flow(Simplex *s);
