@@ -285,6 +285,15 @@ This section is the one place the state is kept; it is rewritten in place.
   of the units through each run (`spelled`), 3,216 and 2,961. It helps where she hears: told at every place as the world is
   heard her letters cost 1,326 millibits for 861 over the places' second half; told as she says, her mouth fell into one line
   of markup again and again; as a share of its own at every place, nothing; among the knowers' junctions, nothing.
+- **The gauge** (`holarchy panel`, `gauge=`; `tools/logic_panel.py starts`, `gauge`; Fable's plan after Neon's December 16
+  work, work 1). A writer is judged by each count of her write beside the world's own count of the same thing, never by an
+  energy it lowers. Each free write's row is heard back by her after its prompt, a process each once the rows are answered, and
+  the world's own going-on after the same prompt beside it. On the whole rung (main's c7), 36 sentences' first five words from
+  half a megabyte of text she never heard, her writes after them read over 600 octets: heard back, the middle write costs her
+  777 millibits a letter and the world's going-on 4,215; of every thousand tokens she says a pair again 211 times (the world
+  81), marks 185 (207), distinct tokens 507 (639); 8 of the 36 fall into a run of marks (4); the middle write's longest run
+  standing verbatim in what she heard is 38 octets (29). She is five times surer of her writing than of the world's, and says
+  a pair again two and a half times as often. Every row the panel asked before is the same.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
@@ -390,7 +399,13 @@ This section is the one place the state is kept; it is rewritten in place.
   only where her certainty has halved, which is where a unit begins, and squared within it: 238 to 261 and 69 to 84 over
   four samples, the world's own count of what a word tells the next. Read whole that one is no better. Where the square
   says a thing twice it changes its subject, neither holds a sentence, and of 240 open rows of code it closes 119 where
-  the square closes 130. None is kept. A read that matches the world is not her writing well.
+  the square closes 130. None is kept. A read that matches the world is not her writing well. December 16, on the whole rung
+  with the gauge (`plain`, work 2 of Fable's plan after Neon's December 16 work): driven by the flow alone at the letters, her
+  free writes draw pixels inside prose and fall into rasters, the pairs of tokens she says again 760 in 1,000 (with the square
+  211, the world 81), her distinct tokens 162 (507, 639), her writes heard back 723 millibits a letter (777, 4,215); 135 of the
+  240 open rows close (148). Her sums, her binding rows and her names are the same; two close rows and the word rows' places
+  rise, and the outside judge names 132 of her 160 drawings (126). Not kept: pixels are 552 of the world's 1,000 octets, so the
+  ground's escape is mostly pixels, and the square is what keeps them out of her words.
 - **A junction that multiplies was measured and not built.** A lent junction's saying multiplied onto the contexts' flow,
   its exponents learned, took 0.6% fewer bits than she does (scratch). Twin: PAQ7's logistic mixing.
 - **Binding** ([`holarchy_registers`](src/holarchy/holarchy.h)): on units cut by separators read off her own counts. Each
