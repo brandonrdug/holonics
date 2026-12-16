@@ -240,7 +240,9 @@ typedef struct Registers {
     bool any, was_any;         /* a cut has been read; the last one was */
     bool *agreed, any_agreed;  /* by symbol: a separator of this cut and the last, which level 0 cuts at; any such */
     size_t reads;              /* how often those have moved (level 0 takes them anew) */
-    Runs units;                /* the units heard whole, each node's n how often */
+    size_t *unit_n, unit_cap;  /* by node of level 0's runs (the units are level 0's: it keeps no trie of its own): how often a unit
+                                * was heard whole there, and */
+    bool *unit_seen;           /* whether a unit heard whole begins with its letters: a unit she has a name for */
     size_t n_units;
     Runs edges;                /* the edges, a tree of their four keys, each leaf's n where its hits and tries lie in tally */
     Row tally;                 /* by edge: its hits, then its tries */

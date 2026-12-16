@@ -343,7 +343,9 @@ This section is the one place the state is kept; it is rewritten in place.
   (a lead octet is followed by its continuations alone): the whole rung's cut settles (never before) on space, line end, ( )
   , . [ ] { }. Settled, the binder kept every edge from the start and the fresh binding rows fell (7 of 16 for 9, 6 of 17 for
   8): it had let go all it bound each time the flickering lead octet moved its cut. It now lets go what it bound at each
-  doubling, settled or not, and every binding row is as before. Twin: Neon's binder on words a regex cuts, which these rules come from.
+  doubling, settled or not, and every binding row is as before. The binder keeps no trie of its own (work 3.2): its units are
+  level 0's runs, found by their letters, its counts and the letters it has a name for kept by their nodes (dropped where level
+  0 lets a run go); every row of the whole rung the same. Twin: Neon's binder on words a regex cuts, which these rules come from.
 - **Wires** (a unit's place in a stretch between rests, copying the place before) were struck on December 13: they bound
   no row (school world, 4 MB: 0 of 8 with and without).
 - **The passage at the letters** (`simplex_near`, last in `53841c419`), the deepest context dealt at a place saying the
