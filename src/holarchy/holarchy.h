@@ -347,7 +347,8 @@ size_t holarchy_say(Holarchy *h);
  * the wall's own, the whole wave) as near as the wall is near, and by the candidates' mean flow back as far as it is further:
  * a wall that may come later tells nothing of now. Level 1's mouth draws the unit from those drives by its carried remainder;
  * nothing takes the least cost. NONE where level 1 has nothing to say (Fable's plan after Neon's December 16 work, work 3). */
-size_t holarchy_walled(Holarchy *h, size_t wall, size_t near);
+size_t holarchy_walled(Holarchy *h, size_t wall, size_t near, const size_t *first, size_t n_first); /* first: each letter's tilt
+                                                                     * from the letters' knowers, to 2^-16, on a unit's first letter */
 
 /* A unit of level k as its symbols of level k, into out (room for cap); returns how many it wrote, or with out NULL its length. */
 size_t holarchy_spell(const Holarchy *h, size_t k, size_t unit, size_t *out, size_t cap);

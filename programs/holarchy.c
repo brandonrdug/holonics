@@ -638,7 +638,10 @@ static bool walls_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
             size_t x = L->runs.kid[L->runs.node[0].kid_off + q];
             if (L->runs.node[x].sym == closer) wall = L->runs.node[x].n;
         }
-        size_t unit = wall != NONE && wall < L->n_units ? holarchy_walled(h, wall, near < one ? near : one) : NONE;
+        size_t *first = nought(K + 1, sizeof *first); /* what the counters say of each next letter: a closer not innermost, next to none */
+        counters_tilts(c, first);
+        size_t unit = wall != NONE && wall < L->n_units ? holarchy_walled(h, wall, near < one ? near : one, first, K) : NONE;
+        free(first);
         size_t len = unit != NONE ? holarchy_spell(h, 0, unit, NULL, 0) : 0;
         if (len) w->spell = room_for(w->spell, &w->cap, len + 1, sizeof *w->spell), w->len = holarchy_spell(h, 0, unit, w->spell, len);
     }

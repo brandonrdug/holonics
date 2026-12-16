@@ -1094,7 +1094,7 @@ size_t holarchy_say(Holarchy *h) {
     return said;
 }
 
-size_t holarchy_walled(Holarchy *h, size_t wall, size_t near) {
+size_t holarchy_walled(Holarchy *h, size_t wall, size_t near, const size_t *first, size_t n_first) {
     Simplex *m = h->n > 1 ? &h->lv[1].m : NULL;
     if (!m || !m->n_ports || wall >= m->port_of_len || m->port_of[wall] == NONE || h->last_unit == NONE) return NONE;
     size_t np = m->n_ports, *cand = nought(np + 1, sizeof *cand), n = simplex_followers(m, h->last_unit, cand), half = SPAN_PLACES >> 1 >> 1;
@@ -1113,8 +1113,15 @@ size_t holarchy_walled(Holarchy *h, size_t wall, size_t near) {
     }
     size_t mean = all ? (size_t)(met / all) : 0, far = near < one ? one - near : 0; /* the flow back the candidates' flows give on
                                                                                       * the mean, and the chance the wall is further */
-    for (size_t i = 0; i < n; i++) /* where the wall floats: met as near as it is near, and on the mean as far as it is far */
-        drive[i] = (flow[i] >> half) * ((far * mean + (near < one ? near : one) * back[i]) >> half), any |= drive[i];
+    for (size_t i = 0; i < n; i++) { /* where the wall floats: met as near as it is near, and on the mean as far as it is far; and
+                                      * weighed by what the letters' knowers say of the unit's first letter */
+        drive[i] = (flow[i] >> half) * ((far * mean + (near < one ? near : one) * back[i]) >> half);
+        size_t u = m->port_sym[cand[i]], x = u < h->lv[0].n_units ? h->lv[0].unit_node[u] : 0, at = 0;
+        for (; x; x = h->lv[0].runs.node[x].parent) at = x;
+        size_t a = at ? h->lv[0].runs.node[at].sym : NONE;
+        if (first && a != NONE) drive[i] = a < n_first ? (size_t)(((unsigned __int128)drive[i] * first[a]) >> half) : 0;
+        any |= drive[i];
+    }
     if (any) unit = m->port_sym[cand[simplex_pick_of(m, drive, n)]];
     free(cand), free(flow), free(back), free(drive);
     return unit;
