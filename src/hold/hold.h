@@ -59,6 +59,9 @@ typedef struct {
                                   * so what the hold keeps is bounded with it (the classes grow on what is kept) */
     size_t whole;                /* set by the caller with a window: the place whose units are all kept (hers, where a prompt
                                   * begins and the holarchy counts from where it began) */
+    size_t line_end;             /* set by the caller: the unit that ends a line, so a stretch never runs across one and lies against
+                                  * its line's end (an utterance and its name, a line of the world, held whole); NONE: stretches tile
+                                  * each place from its first unit */
     Class *cls;
     size_t n_cls;
     size_t *trans;               /* n_cls x n_cls: how often a class's stretch followed another's */

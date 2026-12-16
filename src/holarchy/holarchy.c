@@ -79,7 +79,7 @@ void holarchy_init(Holarchy *h, size_t levels) {
     hold_init(&h->hold);
     h->letters = true;
     saying_clear(&h->said, 0);
-    h->said_class = NONE;
+    h->said_class = NONE, h->line_sym = NONE;
 }
 
 void holarchy_surfaces(Holarchy *h, Crew *crew, Card *card) {
@@ -685,6 +685,10 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     bool asked = h->asking && n == 1 && place[0] == h->here; /* a question at her place: heeded, nothing counted */
     if (!k) cut_taken(h);
     if (k == 1) {
+        if (h->line_sym != NONE && h->hold.line_end == NONE) { /* the line end's unit, once level 0 has one */
+            size_t x = runs_find(&h->lv[0].runs, 0, h->line_sym), u = x != NONE ? h->lv[0].runs.node[x].n : NONE;
+            if (u != NONE && u < h->lv[0].n_units) h->hold.line_end = u;
+        }
         for (size_t i = 0; i < n; i++) hold_enter(&h->hold, place[i]), (asked ? hold_heed : hold_hear)(&h->hold, sym[i]);
         for (size_t i = 0; i < n && h->n_wrote; i++) { /* she hears again after saying: her lendings hold what she heard */
             if (place[i] != h->here) continue;

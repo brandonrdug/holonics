@@ -169,6 +169,8 @@ typedef struct {
     size_t *through, *ended, counted_cap, units;
     /* The class held, told to the letters as she says (holarchy_voice): its paying units laid with their bags, by their counts. */
     bool voiced, saying, say_began;
+    size_t line_sym;             /* the symbol that ends a line (NONE: none): the hold's stretches lie against the ends of lines, its
+                                  * unit at level 0 the hold's line end (an utterance and its name held as one stretch) */
     size_t said_class, said_units, *said_drawn, said_drawn_cap;
     Saying said;
     size_t *v_ground, *v_held, v_cap;  /* a saying's room: by symbol */
