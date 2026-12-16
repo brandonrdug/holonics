@@ -614,8 +614,9 @@ static void grow(Hold *h) {
     Leaves *tried = nought(n_spans ? n_spans : 1, sizeof *tried);
     size_t slot = sizeof(size_t) + (sizeof(Lengths) << 1) + (sizeof(Ratio) << 1), sym = sizeof(Ratio) << 1 << 1 << 1;
     size_t need = hold_sum(hold_product(n, slot, "the growth's room"), hold_product(S, sym, "the growth's room"), "the growth's room");
-    if (h->card && n_spans && card_spare(h->card) > need) { /* on the card where it has the room (its lengths, rows and sides a stretch
-                                                            * each, its counts a symbol each), else on the cores */
+    if (h->card && n_spans && crew_size(h->crew) < 1 + 1 && card_spare(h->card) > need) { /* on the card where no crew is given and it
+                                                    * has the room (its lengths, rows and sides a stretch each, its counts a symbol each),
+                                                    * else on the cores: their pool of classes beat its round trips on the whole rung */
         size_t *sy = nought(S, sizeof *sy), n_sy = 0;
         bool *seen = nought(S, sizeof *seen);
         for (size_t q = 0; q < h->n_regions; q++)
