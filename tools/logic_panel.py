@@ -9,6 +9,8 @@
     python3 tools/logic_panel.py mix TURNS OUT FILE:OCTETS [FILE:OCTETS ...]
     python3 tools/logic_panel.py relations LINES OUT.txt
     python3 tools/logic_panel.py orders REPS WORLD OUT
+    python3 tools/logic_panel.py starts TEXT ROWS OCTETS OUT.tsv
+    python3 tools/logic_panel.py gauge WRITTEN.tsv ERR WORLD
 
 Prose can be read by how it wanders. Arithmetic and code cannot: after `7 * 3 = ` one continuation is right, and after
 `foo(bar(1, 2` what was opened has to be closed, innermost first. Whether she holds such a convention is read here, a row a
@@ -61,6 +63,18 @@ four terms, up and down, a space or a comma and a space between, REPS times over
 count, a school line after every so many of the world's lines. Its longest lines are four terms, so the count rows' prompts
 (`a b c d e `, five terms from a) lie on none: what follows `e` is had from the other lines that pass through it.
 
+`starts TEXT ROWS OCTETS OUT.tsv` cuts ROWS rows of the kind `world` from text she has not heard, taken evenly: the prompt a
+sentence's first five words (a capital, then four words in small letters), the reference what the text wrote next for OCTETS
+octets. Her write after such a prompt is a free write with the world's own going-on beside it.
+
+`gauge WRITTEN.tsv ERR WORLD` reads each free write (the kinds `prose` and `world`) beside the world's own going-on, a line a
+write, and the writes of each kind together: what it cost her to hear back after its prompt, in millibits a letter (the panel's
+`gauge row` lines in ERR, where her write is heard back by her and the world's going-on after the same prompt beside it); the
+pairs of tokens met again within it, the marks and the distinct tokens, each in thousandths of its tokens (a token a run of
+letters and digits, or one mark); whether it falls into a run of marks; and the longest run of its octets that stands verbatim
+in WORLD, the world she heard. Her write is read over as many octets as the world's going-on beside it. A part is kept when it
+moves some count toward the world's and none away.
+
 An exterior receipt: nothing in the machine consumes it. The kinds:
 
   sum1, sum2, carry   `a + b = `: one digit each, two digits with no carry, two digits with a carry
@@ -77,7 +91,10 @@ An exterior receipt: nothing in the machine consumes it. The kinds:
   name                code whose next word is a name it has bound
 """
 import math
+import re
 import sys
+
+from copy_length import ReleaseAutomaton, _chunks_of
 
 OPEN = {"(": ")", "[": "]", "{": "}"}
 WORDS = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen".split()
@@ -369,6 +386,106 @@ def marks_run(written):
     return False
 
 
+def starts(text, n, octets):
+    """N sentence starts of TEXT, taken evenly, each with what the text wrote next for OCTETS octets."""
+    found = list(re.finditer(r"(?<=[.?!] )([A-Z][a-z]+(?: [a-z]+){4}) (?=[a-z])", text))
+    step = max(1, len(found) // max(n, 1))
+    out = []
+    for k, m in enumerate(found[::step][:n]):
+        going = text[m.end():m.end() + octets]
+        out.append(("world:%d" % k, escaped(m.group(0)), escaped(going)))
+    return out
+
+
+def escaped(s):
+    return s.replace("\t", " ").replace("\\", "/").replace("\n", "\\n")
+
+
+TOKEN = re.compile(rb"[A-Za-z0-9']+|[^A-Za-z0-9'\s]")
+
+
+def counts(octets):
+    """A write's tokens read for the gauge: tokens, pairs met again, marks, distinct, whether a run of marks."""
+    tokens = TOKEN.findall(octets)
+    seen, again = set(), 0
+    for i in range(1, len(tokens)):
+        again += (tokens[i - 1], tokens[i]) in seen
+        seen.add((tokens[i - 1], tokens[i]))
+    marks_ = sum(1 for t in tokens if not t[:1].isalnum() and t[:1] != b"'")
+    return {"tokens": len(tokens), "again": again, "marks": marks_, "distinct": len(set(tokens)),
+            "run": marks_run(octets.decode("utf-8", errors="replace"))}
+
+
+def copied(writes, world_path):
+    """The longest run of each write's octets standing verbatim in the world, all writes read in one pass of the world."""
+    with open(world_path, "rb") as f:
+        present = set(f.read())
+    apart = next(b for b in range(256) if b not in present)  # an octet the world never holds keeps a run within one write
+    release = bytes([apart]).join(writes)
+    a = ReleaseAutomaton(release)
+    ms = a.matching_statistics(a.mark(_chunks_of(world_path, 1 << 20)))
+    out, at = [], 0
+    for w in writes:
+        out.append(max(ms[at:at + len(w)], default=0))
+        at += len(w) + 1
+    return out
+
+
+def gauge(table, err_lines, world_path):
+    """The gauge's lines: each free write beside the world's own going-on, then each kind's writes together."""
+    cost = {}
+    for line in err_lines:
+        m = re.match(r"gauge row=(\S+) her write millibits a letter=(\d+) of \d+(?:, the world's going-on=(\d+))?", line)
+        if m:
+            cost[m.group(1)] = (int(m.group(2)), int(m.group(3)) if m.group(3) else None)
+    rows_ = [(label, w, r) for label, _, w, r in table if label.split(":")[0] in ("prose", "world")]
+    worlds = [unescaped(r).encode("utf-8", errors="replace") for label, _, r in rows_ if label.startswith("world")]
+    length = sorted(len(x) for x in worlds)[len(worlds) // 2] if worlds else 0
+    hers = []
+    for label, w, r in rows_:
+        o = unescaped(w).encode("utf-8", errors="replace")
+        ref = unescaped(r).encode("utf-8", errors="replace")
+        hers.append(o[:len(ref) if label.startswith("world") else length])
+    run = copied(hers + worlds, world_path)
+    lines, total = [], {}
+
+    def said(c, cp, mb):
+        t = max(c["tokens"], 1)
+        return "millibits a letter=%s again=%d marks=%d distinct=%d permille of %d tokens, a run of marks=%d, copied=%d" % (
+            "-" if mb is None else mb, c["again"] * 1000 // t, c["marks"] * 1000 // t, c["distinct"] * 1000 // t, c["tokens"],
+            c["run"], cp)
+
+    def add(name, c, cp, mb):
+        t = total.setdefault(name, {"n": 0, "mb": [], "cp": [], "tokens": 0, "again": 0, "marks": 0, "distinct": 0, "run": 0})
+        for k in ("tokens", "again", "marks", "distinct", "run"):
+            t[k] += c[k]
+        t["n"] += 1
+        t["cp"].append(cp)
+        if mb is not None:
+            t["mb"].append(mb)
+
+    j = len(hers)  # the world's going-on of each world row, after her writes in the one pass
+    for i, (label, _, _) in enumerate(rows_):
+        c, mb = counts(hers[i]), cost.get(label, (None, None))
+        line = "gauge %s her: %s" % (label, said(c, run[i], mb[0]))
+        add("her " + label.split(":")[0], c, run[i], mb[0])
+        if label.startswith("world"):
+            cw = counts(worlds[j - len(hers)])
+            line += " | the world: %s" % said(cw, run[j], mb[1])
+            add("the world's going-on", cw, run[j], mb[1])
+            j += 1
+        lines.append(line)
+    for name, t in total.items():
+        n = max(t["tokens"], 1)
+        cp = sorted(t["cp"])
+        mb = sorted(t["mb"])
+        lines.append("gauge %s: writes=%d millibits a letter (middle)=%s again=%d marks=%d distinct=%d permille of %d tokens, runs of marks=%d, "
+                     "copied (middle)=%d longest=%d" % (name, t["n"], mb[len(mb) // 2] if mb else "-", t["again"] * 1000 // n,
+                                                        t["marks"] * 1000 // n, t["distinct"] * 1000 // n, t["tokens"], t["run"],
+                                                        cp[len(cp) // 2] if cp else 0, cp[-1] if cp else 0))
+    return lines
+
+
 def read(table):
     kinds, order = {}, []
     for label, prompt, written, reference in table:
@@ -430,6 +547,21 @@ def main(argv):
         with open(argv[3], "w", encoding="utf-8") as f:
             for label, prompt, reference in rows_:
                 f.write("%s\t%s\t%s\n" % (label, prompt, reference))
+        return 0
+    if len(argv) == 5 and argv[0] == "starts":
+        with open(argv[1], "rb") as f:
+            text = f.read().decode("utf-8", errors="replace")
+        with open(argv[4], "w", encoding="utf-8") as f:
+            for label, prompt, reference in starts(text, int(argv[2]), int(argv[3])):
+                f.write("%s\t%s\t%s\n" % (label, prompt, reference))
+        return 0
+    if len(argv) == 4 and argv[0] == "gauge":
+        with open(argv[1], encoding="utf-8", errors="replace", newline="\n") as f:
+            table = [line.rstrip("\n").split("\t") for line in f if line.count("\t") == 3]
+        with open(argv[2], encoding="utf-8", errors="replace") as f:
+            err_lines = f.readlines()
+        for line in gauge(table, err_lines, argv[3]):
+            print(line)
         return 0
     if len(argv) == 4 and argv[0] == "orders":
         with open(argv[2], "rb") as f:

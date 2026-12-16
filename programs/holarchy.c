@@ -392,18 +392,43 @@ static unsigned char *asked_apart(size_t n, size_t alone, size_t size, Ask *ask,
 
 typedef struct { Holarchy *h; char (*line)[4096]; } Rows;
 
+/* An answer's last words: the units the question named, then what she spent hearing her own write back after the prompt and its
+ * letters, then the same of the world's own going-on (none where the row has none: a free write's dots). */
+enum { ANSWER_NAMED, ANSWER_HER, ANSWER_HER_N, ANSWER_WORLD, ANSWER_WORLD_N, ANSWER_WORDS };
+
+static size_t letter_cost(const Holarchy *h) { /* what the letter she has just heard cost her, to 2^-HOLD_FRACTION of a bit */
+    size_t W = hold_lg((size_t)1 << (SPAN_PLACES >> 1)), f = h->lv[0].m.heard_flow;
+    return f ? W - hold_lg(f) : W + ((size_t)1 << HOLD_FRACTION);
+}
+
+/* The gauge's commitment: a write heard back by her as its hearer, from where the prompt left her, and what its letters cost her
+ * (the bits a letter, beside what the world's own going-on after the same prompt costs her). The questions teach nothing. */
+static size_t heard_back(Holarchy *h, const char *prompt, const size_t *sym, size_t n) {
+    size_t spent = 0;
+    afresh(h), holarchy_reset(h);
+    for (const char *c = prompt; *c; c++) holarchy_hear(h, (unsigned char)*c);
+    for (size_t i = 0; i < n; i++) holarchy_hear(h, sym[i]), spent += letter_cost(h);
+    return spent;
+}
+
 static void ask_row(void *ctx, size_t i, unsigned char *answer) { /* a panel's row: its prompt heard, what she says, the line */
     const Rows *r = ctx;
     Holarchy *h = r->h;
     char *line = r->line[i], prompt[4096], out[4096], *tab1 = strchr(line, '\t'), *tab2 = strchr(tab1 + 1, '\t');
     afresh(h), *tab1 = *tab2 = 0;
-    size_t w = 0, ref = 0, at = 0, cap = 4096 + 4096 + 4096 - sizeof(size_t), named = h->asked_names; /* the line, then the units
-                                                                                                     * the question named */
+    size_t w = 0, ref = 0, at = 0, cap = 4096 + 4096 + 4096 - ANSWER_WORDS * sizeof(size_t), named = h->asked_names; /* the line,
+                                                                                                     * then the answer's words */
+    size_t said[4096], world[4096], n_world = 0;
+    bool free_write = true; /* a row whose going-on is dots alone: the world's own is not given */
     for (const char *c = tab1 + 1; *c; c++) /* the prompt as she hears it: \n a line end, \t a tab */
         if (c[0] == '\\' && (c[1] == 'n' || c[1] == 't')) prompt[w++] = c[1] == 'n' ? '\n' : '\t', c++;
         else prompt[w++] = *c;
     prompt[w] = 0;
-    for (const char *c = tab2 + 1; *c; c++) ref += !(c[0] == '\\' && (c[1] == 'n' || c[1] == 't'));
+    for (const char *c = tab2 + 1; *c && n_world < sizeof world / sizeof *world; c++, ref++) {
+        if (c[0] == '\\' && (c[1] == 'n' || c[1] == 't')) world[n_world++] = c[1] == 'n' ? '\n' : '\t', c++;
+        else world[n_world++] = (unsigned char)*c;
+        free_write = free_write && *c == '.';
+    }
     size_t most = ref + ref / 2 + 8;
     h->prompt_at = h->hold.n_seq;
     holarchy_reset(h);
@@ -417,9 +442,10 @@ static void ask_row(void *ctx, size_t i, unsigned char *answer) { /* a panel's r
     for (w = 0; w < most; w++) {
         size_t sym = holarchy_say(h);
         if (sym == NONE) break;
-        out[w] = sym < 2 ? (char)(sym + 1 + 1) : (char)sym; /* a pixel she says among letters: kept as octets 2 and 3 */
+        out[w] = sym < 2 ? (char)(sym + 1 + 1) : (char)sym, said[w] = sym; /* a pixel she says among letters: kept as octets 2 and 3 */
     }
     out[w] = 0;
+    size_t tail[ANSWER_WORDS] = {0}, n_said = w;
     at += (size_t)snprintf((char *)answer, cap, "%s\t%s\t", line, tab1 + 1);
     for (const char *c = out; *c && at + 4 < cap; c++)
         if (*c == '\n') answer[at++] = '\\', answer[at++] = 'n';
@@ -427,7 +453,14 @@ static void ask_row(void *ctx, size_t i, unsigned char *answer) { /* a panel's r
         else if (*c == 2 || *c == 3) answer[at++] = '\\', answer[at++] = (unsigned char)('0' + *c - 2); /* written \0 and \1 */
         else answer[at++] = (unsigned char)*c;
     snprintf((char *)answer + at, cap - at, "\t%s\n", tab2 + 1);
-    named = h->asked_names - named, memcpy(answer + cap, &named, sizeof named);
+    tail[ANSWER_NAMED] = h->asked_names - named, memcpy(answer + cap, tail, sizeof tail);
+    pid_t c = fork(); /* heard back in a process of its own (the answer's room is shared), so the rows after it are asked as before */
+    if (!c) {
+        tail[ANSWER_HER] = heard_back(h, prompt, said, n_said), tail[ANSWER_HER_N] = n_said;
+        if (!free_write) tail[ANSWER_WORLD] = heard_back(h, prompt, world, n_world), tail[ANSWER_WORLD_N] = n_world;
+        memcpy(answer + cap, tail, sizeof tail), _exit(0);
+    }
+    if (c < 0 || waitpid(c, NULL, 0) != c) fprintf(stderr, "holarchy: a row's write was not heard back\n");
 }
 
 typedef struct { Holarchy *h; const size_t *names; const unsigned char *shown; size_t asks, turn, line_n, each; } Sight;
@@ -1175,8 +1208,30 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     Questions qs = {&rows, &g, n_rows, n_names * asks}; /* the rows, the names asked for and the rasters shown, at once */
     size_t named, lit_one, as_asked = 0, lit = 0, began = 0, right = 0, a_name = 0;
     unsigned char *answers = asked_apart(n_rows + n_names * asks + n_shown, n_rows, each, ask_any, &qs);
-    for (size_t i = 0; i < n_rows; i++)
-        fputs((const char *)answers + i * each, stdout), memcpy(&named, answers + (i + 1) * each - sizeof named, sizeof named), h.asked_names += named;
+    char kind[256][256]; /* the gauge's commitment by kind of row: her writes heard back, and the world's own going-on beside them */
+    size_t n_kinds = 0, by_kind[256][ANSWER_WORDS] = {{0}}, rows_of[256] = {0};
+    for (size_t i = 0; i < n_rows; i++) {
+        size_t tail[ANSWER_WORDS], k = 0, len = strcspn(line[i], ":\t");
+        fputs((const char *)answers + i * each, stdout), memcpy(tail, answers + (i + 1) * each - sizeof tail, sizeof tail);
+        h.asked_names += tail[ANSWER_NAMED];
+        fprintf(stderr, "gauge row=%.*s her write millibits a letter=%zu of %zu", (int)strcspn(line[i], "\t"), line[i],
+                tail[ANSWER_HER_N] ? (tail[ANSWER_HER] * 1000 / tail[ANSWER_HER_N]) >> HOLD_FRACTION : 0, tail[ANSWER_HER_N]);
+        if (tail[ANSWER_WORLD_N]) fprintf(stderr, ", the world's going-on=%zu of %zu", (tail[ANSWER_WORLD] * 1000 / tail[ANSWER_WORLD_N]) >> HOLD_FRACTION, tail[ANSWER_WORLD_N]);
+        fputc('\n', stderr);
+        len = len < sizeof *kind - 1 ? len : sizeof *kind - 1;
+        while (k < n_kinds && (strlen(kind[k]) != len || strncmp(kind[k], line[i], len))) k++;
+        if (k == n_kinds && n_kinds < sizeof rows_of / sizeof *rows_of) memcpy(kind[k], line[i], len), kind[k][len] = 0, n_kinds++;
+        if (k == n_kinds) continue;
+        rows_of[k]++;
+        for (size_t x = ANSWER_HER; x < ANSWER_WORDS; x++) by_kind[k][x] += tail[x];
+    }
+    for (size_t k = 0; k < n_kinds; k++) {
+        const size_t *b = by_kind[k];
+        fprintf(stderr, "gauge kind=%s rows=%zu her writes heard back millibits a letter=%zu of %zu", kind[k], rows_of[k],
+                b[ANSWER_HER_N] ? (b[ANSWER_HER] / b[ANSWER_HER_N] * 1000) >> HOLD_FRACTION : 0, b[ANSWER_HER_N]);
+        if (b[ANSWER_WORLD_N]) fprintf(stderr, ", the world's own going-on=%zu of %zu", (b[ANSWER_WORLD] / b[ANSWER_WORLD_N] * 1000) >> HOLD_FRACTION, b[ANSWER_WORLD_N]);
+        fputc('\n', stderr);
+    }
     fflush(stdout), free(line);
     fprintf(stderr, "asked: nothing taught, units the questions named=%zu, the panel and the rasters asked in %zu ms\n", h.asked_names,
             part[P_PANEL] = now_ms() - asked_from);
