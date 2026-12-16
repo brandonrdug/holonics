@@ -476,7 +476,13 @@ This section is the one place the state is kept; it is rewritten in place.
   for each word a line ends with, the line's other words' symbols counted there, the line so far scored against every figure in
   whole numbers and her word's next letters tilted by the figures that go on from it: told as she hears, the same 36 (the name
   is what she writes); told as she writes too, 118 of 500, but they then ruled her mouth: every raster she drew was a raster
-  she had heard, line for line (the outside judge named all 160), and her sums fell from 200 of 200 to 21.
+  she had heard, line for line (the outside judge named all 160), and her sums fell from 200 of 200 to 21. Bounded to words no
+  longer than the places of the lines heard (no raster copied, the judge's 108 as main's), and told only where her line fits
+  a figure better than all the lines together by more than it takes to name one: 131 names, the twin's 135, but a sum's
+  operands fit its answers' figures too, their order lost, and her sums fell to 75 and 43 of 200; told only where one figure
+  also stands clear of the next by as much, her sums keep (182 and 196) and the names fall to 41; told where her own wave is
+  unsure, 55 and 103. Where she is right and sure (a sum) and where she is sure and wrong (a spoken word) the figures fit
+  alike: a tube that learned, as she heard, how far to trust them would tell the two apart.
 - **Kinds** (`src/kind`, last in `d44798f71`): level 1 spent 1.2% fewer bits with them, the letters none; they left on
   December 13.
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem; of 177 of its strongest theorems
