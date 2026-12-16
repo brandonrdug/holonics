@@ -1,6 +1,7 @@
 /* ring.c: state that turns, and a class held across a whole turn (ring.h). */
 #include "ring/ring.h"
 
+#include <sched.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -855,6 +856,7 @@ void counters_init(Counters *c, size_t kinds) {
     c->kinds = kinds, c->count = nought(kinds, sizeof *c->count), c->pair = nought(hold_product(kinds, kinds, "the pairs"), sizeof *c->pair);
     c->ahead = nought(hold_product(kinds, kinds, "the pairs"), sizeof *c->ahead), c->level = nought(kinds * kinds, sizeof *c->level);
     c->opens = nought(kinds + kinds, sizeof *c->opens), c->shuts = c->opens + kinds;
+    c->opened_at = nought(kinds + kinds, sizeof *c->opened_at), c->closed_at = c->opened_at + kinds;
     counters_enter(c, 0);
 }
 
@@ -871,7 +873,7 @@ void counters_free(Counters *c) {
         for (size_t j = 0; j < w->n_grave; j++) free(w->grave[j].at);
         free(w->at), free(w->word), free(w->grave);
     }
-    free(c->place), free(c->letter), free(c->opens), free(c->rows), free(c->tilts), free(c->tilted);
+    free(c->place), free(c->letter), free(c->opens), free(c->rows), free(c->tilts), free(c->tilted), free(c->opened_at);
     memset(c, 0, sizeof *c);
 }
 
@@ -891,6 +893,14 @@ size_t counters_reach(const Counters *c, size_t a, size_t b) { return c->ahead[a
 static size_t pair_most(const Counters *c, size_t a, size_t b) {
     size_t x = c->level[a * c->kinds + b], y = c->level[b * c->kinds + a];
     return x > y ? x : y;
+}
+
+size_t counters_letter_as(Counters *c, size_t sym, size_t heard) {
+    if (sym >= c->kinds) return 0;
+    if (!c->as_of) return c->opens[sym] ? 1 : c->shuts[sym] ? 1 + 1 : 0;
+    while (atomic_load_explicit(&c->beside, memory_order_acquire) && atomic_load_explicit(&c->weighed, memory_order_acquire) < heard) sched_yield();
+    size_t o = atomic_load_explicit(&c->opened_at[sym], memory_order_relaxed), s = atomic_load_explicit(&c->closed_at[sym], memory_order_relaxed);
+    return o && o <= heard ? 1 : s && s <= heard ? 1 + 1 : 0;
 }
 
 size_t counters_innermost(const Counters *c) {
@@ -970,6 +980,8 @@ static void join(Counters *c, size_t pair) { /* a kept pair joins the word, and 
     Letter *l = &c->letter[c->n_letters++];
     memset(l, 0, sizeof *l), l->pair = pair, l->let_go_at = 1;
     c->opens[pair / K] = c->shuts[pair % K] = c->n_letters;
+    atomic_store_explicit(&c->opened_at[pair / K], c->heard, memory_order_relaxed);
+    atomic_store_explicit(&c->closed_at[pair % K], c->heard, memory_order_relaxed);
     free(c->rows), c->rows = nought((c->n_letters + 1) * K, sizeof *c->rows);
 }
 
@@ -1043,6 +1055,7 @@ void counters_hear(Counters *c, size_t sym) {
             c->tried = room_for(c->tried, &c->tried_cap, c->n_tried + 1, sizeof *c->tried);
             c->tried[c->n_tried++] = a * K + b;
         }
+    atomic_store_explicit(&c->weighed, c->heard, memory_order_release); /* the letters as of it, for a reader beside */
 }
 
 /* ---- steps --------------------------------------------------------------------------------------------------------------- */

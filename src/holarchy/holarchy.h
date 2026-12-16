@@ -76,6 +76,7 @@ typedef struct {
     size_t stretched;                 /* the longest stretch it holds of what each place last heard (src/simplex) */
     Heard *out;                       /* what each place of a moment heard */
     size_t out_cap, *cut, cut_cap;    /* the places that closed a unit in a moment of n, the units from n on */
+    size_t *begun, begun_cap, n_begun; /* the top's moment begun and not yet ended: its places, then its units (Fable's plan, work 5) */
 } Level;
 
 typedef struct {                       /* the last `span` units level 1 heard at a place, laid on a tree of level 0's runs */
