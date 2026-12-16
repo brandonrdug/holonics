@@ -505,6 +505,10 @@ void simplex_tell_floored(Simplex *s, size_t k, const size_t *tilt, size_t n_sym
 
 /* The ports' flow (sums to W) for the active vertices as they stand. */
 void simplex_flow(Simplex *s);
+/* What the flow would give the symbol `wall` were she to follow the n symbols of `path` from here: the wave moved by each, the
+ * wall listened for, and the wave put back as it was (nothing learns, the stretches do not take the path). The flow back from a
+ * wall to a candidate before it (Fable's plan after Neon's December 16 work, work 3). Nought for a symbol never heard. */
+size_t simplex_flow_after(Simplex *s, const size_t *path, size_t n, size_t wall);
 /* The most that flow gives one port, of the ports each active context holds most counts for: what a step leaves as its
  * certainty, with nothing moved. */
 size_t simplex_most(Simplex *s);

@@ -171,6 +171,7 @@ typedef struct {
     size_t *through, *ended, counted_cap, units;
     /* The class held, told to the letters as she says (holarchy_voice): its paying units laid with their bags, by their counts. */
     bool voiced, saying, say_began;
+    size_t last_unit;            /* the last unit level 1 heard or followed at her place (NONE: none yet) */
     size_t turn_first, turn_kinds; /* a turned band: the kinds of one thing a ring turns over (a pixel's), from turn_first */
     size_t turn_period, heard_all; /* the first ring's period as of what the places have heard, all together (none: nought) */
     size_t (*carry)(void *of, size_t heard); /* the first ring's period as the rings had it on hearing that much in order (carry) */
@@ -337,6 +338,12 @@ size_t holarchy_write(Holarchy *h, size_t *out, size_t cap);
 
 /* One bottom symbol from the bottom's wave, every level moving on as when she hears; NONE where she has heard nothing. */
 size_t holarchy_say(Holarchy *h);
+/* A wall: a unit of level 0 (a symbol of level 1) known to come. At her place, the unit level 1 says next, each candidate (a unit
+ * heard after the last unit level 1 heard or said there, and the wall) driven by its flow met by the flow that comes back to it
+ * from the wall: the wall's flow had she said it, and the wall's own drive its flow met by the whole wave. Level 1's mouth draws
+ * the unit from those drives by its carried remainder; nothing takes the least cost. NONE where level 1 has nothing to say
+ * (Fable's plan after Neon's December 16 work, work 3). */
+size_t holarchy_walled(Holarchy *h, size_t wall);
 
 /* A unit of level k as its symbols of level k, into out (room for cap); returns how many it wrote, or with out NULL its length. */
 size_t holarchy_spell(const Holarchy *h, size_t k, size_t unit, size_t *out, size_t cap);

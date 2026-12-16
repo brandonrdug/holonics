@@ -79,7 +79,7 @@ void holarchy_init(Holarchy *h, size_t levels) {
     hold_init(&h->hold);
     h->letters = true;
     saying_clear(&h->said, 0);
-    h->said_class = NONE, h->line_sym = NONE;
+    h->said_class = NONE, h->line_sym = NONE, h->last_unit = NONE;
 }
 
 void holarchy_surfaces(Holarchy *h, Crew *crew, Card *card) {
@@ -694,7 +694,10 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
             size_t x = runs_find(&h->lv[0].runs, 0, h->line_sym), u = x != NONE ? h->lv[0].runs.node[x].n : NONE;
             if (u != NONE && u < h->lv[0].n_units) h->hold.line_end = u;
         }
-        for (size_t i = 0; i < n; i++) hold_enter(&h->hold, place[i]), (asked ? hold_heed : hold_hear)(&h->hold, sym[i]);
+        for (size_t i = 0; i < n; i++) {
+            hold_enter(&h->hold, place[i]), (asked ? hold_heed : hold_hear)(&h->hold, sym[i]);
+            if (place[i] == h->here) h->last_unit = sym[i];
+        }
         for (size_t i = 0; i < n && h->n_wrote; i++) { /* she hears again after saying: her lendings hold what she heard */
             if (place[i] != h->here) continue;
             Lendings *P = &h->places[h->here];
@@ -1075,10 +1078,29 @@ size_t holarchy_say(Holarchy *h) {
         if (unit == NONE || k + 1 == h->n) break;
         Simplex *up = &h->lv[k + 1].m; /* the level above follows the unit, its certainty read before it does */
         most = up->n_ports ? simplex_most(up) : 0, sym = unit;
-        (up->learns ? simplex_learn : simplex_follow)(up, unit);
+        (up->learns ? simplex_learn : simplex_follow)(up, unit), h->last_unit = unit;
     }
     moment_ended(h, was);
     return said;
+}
+
+size_t holarchy_walled(Holarchy *h, size_t wall) {
+    Simplex *m = h->n > 1 ? &h->lv[1].m : NULL;
+    if (!m || !m->n_ports || wall >= m->port_of_len || m->port_of[wall] == NONE || h->last_unit == NONE) return NONE;
+    size_t np = m->n_ports, *cand = nought(np + 1, sizeof *cand), n = simplex_followers(m, h->last_unit, cand), half = SPAN_PLACES >> 1 >> 1;
+    bool has_wall = false;
+    for (size_t i = 0; i < n; i++) has_wall |= cand[i] == m->port_of[wall];
+    if (!has_wall) cand[n++] = m->port_of[wall];
+    simplex_flow(m);
+    size_t *flow = nought(n + 1, sizeof *flow), *drive = nought(n + 1, sizeof *drive), unit = NONE, any = 0;
+    for (size_t i = 0; i < n; i++) flow[i] = m->flow[cand[i]];
+    for (size_t i = 0; i < n; i++) { /* each candidate's flow met by the wall's flow back to it */
+        size_t u = m->port_sym[cand[i]], back = u == wall ? m->wave : simplex_flow_after(m, &u, 1, wall);
+        drive[i] = (flow[i] >> half) * (back >> half), any |= drive[i];
+    }
+    if (any) unit = m->port_sym[cand[simplex_pick_of(m, drive, n)]];
+    free(cand), free(flow), free(drive);
+    return unit;
 }
 
 size_t holarchy_spell(const Holarchy *h, size_t k, size_t unit, size_t *out, size_t cap) {
