@@ -240,6 +240,11 @@ This section is the one place the state is kept; it is rewritten in place.
   whether a row outgrew its room. The next moment's lendings and tellings need none of that (the lendings are her units heard,
   the tellings the knowers that heard beside the card), so they alone could be made while the card works (some 8 seconds of
   the places' 144); the cores' own work, 150 of the rung's 228 seconds and most of it on one thread, is what the card waits on.
+  Timed part by part on main: the places 171 seconds (level 0's moment 99 with its wait; level 1 42, the hold 31 of it; the top's
+  end 9; the ends of runs 8; the knowers' telling 7), the sight 49 (her teaching, a raster after another: twelve askers instead
+  of six change nothing) and the panel 29. The hold's classes are now grown on the cores' pool at every doubling where a crew is
+  given (the hold 25 seconds against 31, the card's launches 467 thousand against 818), and the closing units' counts through
+  their runs, and their lendings begun again, on every core: the rung 230 seconds against 251, every row and name the same.
 - **Classes of units** (Fable's plan, work 4; open). Half a megabyte each of prose and of code kept back from the whole rung's
   world and heard after it at her place, level 1's own bits a unit: prose 16.51 after a pair of units level 1 never heard,
   3.97 after one it heard; code 16.42 and 3.27. With `classes` each unit keeps which hubs (units heard so often that their

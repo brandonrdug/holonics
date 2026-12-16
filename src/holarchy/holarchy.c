@@ -601,6 +601,21 @@ static void ends_part(void *ctx, size_t core, size_t from, size_t to) { /* wheth
     for (size_t i = from; i < to; i++) m->L->cut[i] = run_ends(m->h, k, m->L, &m->L->places[m->place[i]], m->sym[i], m->L->out[i].most);
 }
 
+static void counts_part(void *ctx, size_t core, size_t from, size_t to) { /* each closing place's unit heard once more, at its run
+                                                                           * and every run it passed through (sums, so in any order),
+                                                                           * and its lendings begun again */
+    Moment *m = ctx;
+    Holarchy *h = m->h;
+    (void)core;
+    for (size_t i = from; i < to; i++) {
+        if (!m->L->cut[i]) continue;
+        size_t at = m->L->places[m->place[i]].at;
+        __atomic_fetch_add(&h->ended[at], 1, __ATOMIC_RELAXED);
+        for (size_t x = at; x; x = m->L->runs.node[x].parent) __atomic_fetch_add(&h->through[x], 1, __ATOMIC_RELAXED);
+        lendings_on(&h->places[m->place[i]], NONE);
+    }
+}
+
 static void on_part(void *ctx, size_t core, size_t from, size_t to) {
     Moment *m = ctx;
     (void)core;
@@ -737,18 +752,16 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     aside_end(beside);
     size_t nc = 0, *unit = L->cut + n;
     if (!top) crew_run(crew, n, ends_part, &mo);
+    bool counting = !k && !asked && !top; /* the units' counts and the lendings, on every core */
+    if (counting) counted_room(h), crew_run(crew, n, counts_part, &mo);
     for (size_t i = 0; i < n && !top; i++) {
         Run *r = &L->places[place[i]];
         if (!L->cut[i]) continue;
-        if (!k && !asked) { /* the unit's run, and every run it passed through, heard once more */
-            counted_room(h);
-            h->ended[r->at]++, h->units++;
-            for (size_t x = r->at; x; x = L->runs.node[x].parent) h->through[x]++;
-        }
+        h->units += counting;
         size_t had = L->n_units;
         L->cut[nc] = place[i], unit[nc++] = unit_of(h, L, r->at), r->at = 0, L->cuts++;
         h->asked_names += asked && L->n_units > had;
-        if (!k) lendings_on(&h->places[place[i]], NONE);
+        if (!k && !counting) lendings_on(&h->places[place[i]], NONE);
     }
     if (nc && k + 1 < h->n) level_moment(h, k + 1, nc, L->cut, unit);
     if (k == 1 && h->knows_above) above_heard(h, n, place, sym, asked);
