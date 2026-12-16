@@ -357,8 +357,8 @@ typedef struct Simplex {
     size_t d_v_cap, d_f_cap, d_bf_cap;
     size_t d_prev_bf, d_act_bf, d_prev_wave, d_v_wave;
     size_t d_f_u0, d_f_u1, d_f_out;
-    size_t banded, band_first, *band_key, *band_w, band_cap; /* her mouth draws `banded` symbols from `band_first` a band at a
-                                                  * time (the mouth by bands), and the ports' keys and the kinds' weights it lays */
+    size_t banded, band_first, *band_key, *band_w, band_cap; /* her mouth draws `banded` symbols from `band_first` as one pixel's
+                                                  * kinds (the mouth by bands), and the ports' keys and the kinds' weights it lays */
     void (*traced)(void *self, struct Simplex *s); /* a reader of the flow she writes from, before the mouth (on the cores), and its self */
     void *trace_self;
 } Simplex;
@@ -532,16 +532,16 @@ static inline size_t simplex_weighed(size_t t, size_t w) {
     if (a <= half) return z >> (half - a);
     return z >> (SPAN_PLACES - (a - half)) ? ~(size_t)0 : z << (a - half);
 }
-/* The mouth by bands. The K = `banded` symbols from `band_first` are kinds of one thing (the greys of a pixel), drawn a band at a time: first
- * whether the kind is nought, then the Gray code's binary places of the others, the coarse band first. The flow met by itself
- * at a band's two sides weighs them, so nought's drive is its flow's square and an inked kind's is the square of all the ink,
- * then at each band below the square of its side over the squares of both. Met by itself over sixteen kinds at once, a pixel
- * half nought and half ink spread over fifteen greys gave the ink a sixteenth of its drive; on 2,000 grey digits her pixels
- * were 123 in 1,000 inked against the world's 179, by bands 186 and 179 (the Gray bands, coarse first, 150 and 144: the coarse
- * band put nought and faint ink on one side), naming and drawing as asked unmoved. Two kinds are one band: their drives do not
- * move. The kinds together drive as their flows met by themselves, so a pixel or another symbol is drawn as before and only how
- * the kinds share it moves. Laid as each kind's weight on her mouth (simplex_weigh) from the kinds' flows as she writes, on
- * the cores and the card alike. */
+/* The mouth by bands. The K = `banded` symbols from `band_first` are kinds of one thing (the greys of a pixel, or lit and not): the
+ * pixel's drive is shared by the kinds' flows, each kind its flow times the pixel's. Met by itself over sixteen kinds at once, a
+ * pixel half nought and half ink spread over fifteen greys gave the ink a sixteenth of its drive; on 2,000 grey digits her
+ * pixels were 123 in 1,000 inked against the world's 179. Drawn a band at a time, the flow met by itself at each band's two
+ * sides (nought or not, then the Gray code's places, the coarse first), 186 and 179; but two kinds were then one band, each
+ * its flow's square, and a figure averaging many digits gave its faint strokes to nought: on the whole rung the centred figures
+ * held 83 inked in 1,000 and were drawn as asked 87 of 160 by the outside judge, main's 1,772 figures 111 and 109. By their
+ * flows, 135 and 126, main's 131 and 120 (December 16, Brandon). The kinds together drive as their flows met by themselves, so
+ * a pixel or another symbol is drawn as before and only how the kinds share it moves. Laid as each kind's weight on her mouth
+ * (simplex_weigh) from the kinds' flows as she writes, on the cores and the card alike. */
 /* Writing spends what she heard: each context the wave came through, the ground aside, gives up one of its counts for port y,
  * never its last, so a path she has written wears as she writes it again. What she spent comes back when she next hears. */
 void simplex_spend(Simplex *s, size_t y);

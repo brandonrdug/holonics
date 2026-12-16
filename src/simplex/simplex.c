@@ -3031,32 +3031,20 @@ void simplex_weigh(Simplex *s, const size_t *key, size_t n, const size_t *weight
     s->weigh_key = key, s->n_weigh = key ? n : 0, s->weight = key ? weight : NULL, s->n_weight = key ? k : 0;
 }
 
-static size_t band_part(size_t d, size_t a, size_t b) { /* d a / (a + b), a and b squares of flows */
-    size_t t = a + b, z;
-    if (!a) return 0;
-    while (ckd_mul(&z, d, a)) a >>= 1, t >>= 1;
-    return z / t;
-}
-
 /* Each kind's weight on the mouth as she writes, from f, the kinds' flows (simplex.h, the mouth by bands). */
 static void band_weigh(Simplex *s, const size_t *f) {
-    size_t K = s->banded, B = 0, np = s->n_ports, half = SPAN_PLACES >> 1 >> 1, met = 0, banded = 0;
-    while ((size_t)1 << B < K) B++;
-    size_t leaves = (size_t)1 << B, *F = nought(leaves << 1, sizeof *F); /* the inked kinds' flows by their Gray code's bands */
+    size_t K = s->banded, np = s->n_ports, half = SPAN_PLACES >> 1 >> 1, met = 0, banded = 0, all = 0;
     s->band_key = room_for(s->band_key, &s->band_cap, (np > K ? np : K) + 1, sizeof *s->band_key);
     s->band_w = resized(s->band_w, s->band_cap, sizeof *s->band_w);
-    for (size_t x = 1; x < K; x++) F[leaves + (x ^ (x >> 1))] = f[x] >> half;
-    for (size_t n = leaves; n-- > 1;) F[n] = F[n << 1] + F[(n << 1) + 1];
-    for (size_t x = 0; x < K; x++) { /* nought's own side its square; an inked kind's the ink's square, down its bands */
-        size_t fx = f[x] >> half, g = leaves + (x ^ (x >> 1)), d = x ? F[1] * F[1] : fx * fx;
-        for (size_t at = B; x && at-- > 0;) d = band_part(d, F[g >> at] * F[g >> at], F[(g >> at) ^ 1] * F[(g >> at) ^ 1]);
+    for (size_t x = 0; x < K; x++) all += f[x] >> half;
+    for (size_t x = 0; x < K; x++) { /* each kind its flow times the pixel's: the pixel's drive shared by the kinds' flows */
+        size_t fx = f[x] >> half, d = fx * all;
         s->band_w[x + 1] = fx ? (d << half) / (fx * fx) : 0, met += fx * fx, banded += d;
     }
     s->band_w[0] = (size_t)1 << half; /* the kinds together drive as their flows met by themselves: only how they share it moves */
     for (size_t x = 0; x < K && banded; x++) s->band_w[x + 1] = product(s->band_w[x + 1], met, "a kind's weight") / banded;
     for (size_t p = 0; p < np; p++) s->band_key[p] = s->port_sym[p] - s->band_first < K ? s->port_sym[p] - s->band_first + 1 : 0;
     simplex_weigh(s, s->band_key, np, s->band_w, K + 1);
-    free(F);
 }
 
 static size_t weighed(const Simplex *s, const size_t *tilt, size_t p) { /* port p's tilt, weighed by its key's weight, to 2^-16 */

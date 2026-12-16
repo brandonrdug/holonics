@@ -83,10 +83,12 @@ This section is the one place the state is kept; it is rewritten in place.
   name 376 of 500 kept back as black and white does, in 49 MB of counts for every figure where one cell of sixteen kinds
   held 411 MB a figure. The figure she holds for a turn she says is hers to fix, and its share holds the whole wave as
   she draws. Her mouth met each grey's flow by itself, so ink spread over fifteen greys lost to nought (123 inked in 1,000,
-  the world 179); it now draws a pixel a band at a time, nought or not and then the Gray bands: 186 and 179 over two
-  samples, drawn as asked 128 of 160 and 112 of 150 (121, 113), named 376 and 370 (386, 370: naming moves 16 between
-  samples). Black and white is one band and does not move: 133 inked, 118 drawn, 379 named. **Rings that name**
-  ([`rings_name`](src/ring/ring.h)) are a tier of the rings that draw, over the same rings (since December 15, Neon's Phase B2;
+  the world 179); drawn a band at a time, the flow met by itself at each band, 186 and 179 over two samples, drawn as asked
+  128 of 160 and 112 of 150 (121, 113), named 376 and 370 (386, 370: naming moves 16 between samples). It now shares a
+  pixel's drive by its kinds' flows (December 16, Brandon): on the sixteen greys 190 inked (by bands 185), drawn as asked 127
+  (123), named 376 (375); in black and white, where two kinds were one band each met by itself, a figure averaging many digits
+  gave its faint strokes to nought. **Rings that name**
+  ([`rings_name`](src/ring/ring.h)) were, until December 16, a tier of the rings that draw, over the same rings (since December 15, Neon's Phase B2;
   each found its own rings before; on the whole rung drawn as asked 145 of 160, 142 before, named 458 of 500, 459): a figure a name, each turn joining the figure
   of the symbol it began after, its cells counted at zones about the turn's own centre (the place less the centre, the
   centre the mean place weighed by grey, in steps of 4 on a ring of 28), so a figure moved is the same figure; they name a
@@ -105,17 +107,17 @@ This section is the one place the state is kept; it is rewritten in place.
   once the turns pass the square of the figures) a ring of two digits saved more than they did, went into the turn, and no
   figure closed a turn again; held above, those 245 name 460 given and 462 taught (461 and 462 with 1,772), but the outside
   judge names 76 of 160 drawings as asked (114) and they hold 82 inked in 1,000 (113): her mouth meets the flow with itself, and
-  a figure averaging many digits starts few strokes. Main's figures are founded as before. Centred figures, several a name
-  (Fable's plan, work 2), saved no bits against their ground on the whole rung and were set aside; held above the turn by the
-  ring rule, they now close turns, and are judged on their figures (December 16, Neon's audit; a branch of their own, not
-  merged): founded each time a name's turns double, 130 figures name 476 of 500 shown and 475 taught, and the outside judge
-  names 58 of 160 drawings as asked, 62 inked in 1,000; founded where the name's best codes a turn worse than an unfounded
-  figure by more than the places of the name's turns squared, 291 figures, 477 and 477, 87 of 160, 83 inked; by more than
-  those places alone, 4,560 figures and past 18 GB (stopped). Main's 1,772 draw 109: the centred figures draw as well only as
-  they grow as many, each some 0.85 MB on the cores. The rung with 130 of them takes 196 seconds against 250. Founded where the
-  best codes a turn worse by more than the places of the name's turns times the places of those, 920 figures name 478 and draw
-  88 of 160 (92 inked in 1,000): past some 300 they draw no better, so their count is not what holds them under main's 109 (and
-  4,560 pass 20 GB as the medium is brought back from the card to write, with six askers or two). Sight is in her one wave: the rings are a knower of the
+  a figure averaging many digits starts few strokes. **One set of centred figures** (Fable's plan, work 2; on `main` since
+  December 16, Neon's audit and Brandon's word) now draws and names in place of the tier: several figures a name, each turn
+  joining the one of its name that scored it best, or founding one where that one codes it worse than an unfounded figure by
+  more than the places of the name's turns, squared; their cells at a fine place and a coarse zone about the turn's own
+  centre, held above the turn by the ring rule. On the whole rung 291 figures name 477 of 500 shown and 477 taught (the tier
+  459 and 462), 477 of the 500 moved two right and one down (459), name their own drawings 159 of 160, and the outside judge
+  names 126 of 160 as asked, 135 inked in 1,000 (the tier's 1,772 figures by flow 120 and 131, by the squared mouth 109 and
+  111), her letters at 861 millibits as before,
+  the rung in 217 seconds. By the squared mouth the same figures drew 87 and held 83 inked. Founded each time a name's turns
+  double, 130 figures drew 58 (by the squared mouth); by more than the places of the name's turns times the places of those,
+  920 drew 88, so their count was not what held them down; by more than those places alone, 4,560 and past 20 GB. Sight is in her one wave: the rings are a knower of the
   medium's letters ([`rings_knower`](src/ring/ring.h)), the figures' weights kept as a turn is heard, their mixture's
   share lent beside the contexts. On the 2,000 digits' second half her letters alone spend 0.223 bits a pixel, the rings
   alone 0.186, her letters with the rings beside them 0.176; and from the one writer, a symbol a moment as she says prose,
