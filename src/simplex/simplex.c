@@ -3048,6 +3048,21 @@ static void band_weigh(Simplex *s, const size_t *f) {
     simplex_weigh(s, s->band_key, np, s->band_w, K + 1);
 }
 
+/* Driven plain, every symbol by its flow alone but a pixel: a pixel is a turn that closes on itself, so the kinds together drive as
+ * their flow met by itself, each kind its share by its flow: each kind weighed by the band's flow over the wave. Where the band
+ * has little flow (the ground's escape inside prose, which is mostly pixels) a pixel has its square's little; inside a raster,
+ * where the band holds nearly all, its kinds drive by their flows as a letter does (Brandon, December 16: pixels flooded prose). */
+static void band_closed(Simplex *s, const size_t *f) {
+    size_t K = s->banded, np = s->n_ports, half = SPAN_PLACES >> 1 >> 1, all = 0;
+    s->band_key = room_for(s->band_key, &s->band_cap, (np > K ? np : K) + 1, sizeof *s->band_key);
+    s->band_w = resized(s->band_w, s->band_cap, sizeof *s->band_w);
+    for (size_t x = 0; x < K; x++) all = sum(all, f[x], "the band's flow");
+    s->band_w[0] = (size_t)1 << half;
+    for (size_t x = 0; x < K; x++) s->band_w[x + 1] = (all >> half) < ((size_t)1 << half) ? all >> half : (size_t)1 << half;
+    for (size_t p = 0; p < np; p++) s->band_key[p] = s->port_sym[p] - s->band_first < K ? s->port_sym[p] - s->band_first + 1 : 0;
+    simplex_weigh(s, s->band_key, np, s->band_w, K + 1);
+}
+
 static size_t weighed(const Simplex *s, const size_t *tilt, size_t p) { /* port p's tilt, weighed by its key's weight, to 2^-16 */
     size_t t = tilt ? tilt[p] : (size_t)1 << (SPAN_PLACES >> 1 >> 1);
     if (!s->weight) return t;
@@ -3077,11 +3092,11 @@ size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to) {
         card_get(w->card, cf, w->gathered, (nc + nk) * sizeof *cf);
     } else
         for (size_t i = 0; i < nc + nk; i++) cf[i] = s->flow[cand[i]];
-    if (s->banded && !s->plain) { /* driven plain, the kinds share a pixel's drive by their flows already */
+    if (s->banded) {
         size_t *kf = nought(s->banded, sizeof *kf);
         for (size_t x = 0, i = nc; x < s->banded; x++)
             if (x + s->band_first < s->port_of_len && s->port_of[x + s->band_first] != NONE) kf[x] = cf[i++];
-        band_weigh(s, kf), free(kf);
+        (s->plain ? band_closed : band_weigh)(s, kf), free(kf);
     }
     for (size_t i = 0; i < nc; i++)
         if (best_p == NONE || cf[i] > best_f || (cf[i] == best_f && cand[i] < best_p)) best_p = cand[i], best_f = cf[i];

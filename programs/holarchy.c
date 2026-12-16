@@ -91,7 +91,8 @@ static bool classes_bind;    /* `bindclasses`: the binder's edges fall back to t
 static bool classes_alike;   /* `lexicon`: the letters lent as with `letters`, every class alike: her units' counts alone, spelled out */
 static bool units_lent;      /* `spelled`: every place lent the units through its run, as the letters that may come next */
 static const char *gauged = "prose,world"; /* `gauge=prose,world`: the kinds of row whose writes are heard back for the gauge */
-static bool walls;           /* `walls`: the counters' open mark's closer a wall, the unit before it drawn by flow met by its flow back */
+static bool walls;           /* `walls`: the counters' open mark's closer a wall, floating: the unit before it drawn by its flow met
+                              * by the wall's flow back as near as the wall is, by the mean as far */
 static bool carry;           /* `carry`: a raster's pixels cut into units at the first ring's carry, where the band begins and
                               * where it ends, as the rings had it having heard as much: no place waits on the card to cut */
 static bool lines;           /* `lines`: the hold's stretches lie against the ends of lines (an utterance and its name one stretch) */
@@ -623,16 +624,22 @@ static bool walls_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     if (!fits || part == w->len) w->len = 0;
     if (part == 1 && L->runs.node[run].sym < h->n_cut0 && h->cut0[L->runs.node[run].sym] == CUT_SEP) part = 0, run = 0; /* a
                                                                          * separator's own run, closed at the next letter */
-    if (!w->len && !part) { /* a unit begins: the innermost open mark's closer, the wall, and the unit drawn before it */
-        size_t open = counters_innermost(w->cs), closer = NONE;
-        for (size_t x = 0; open && x < w->cs->kinds && closer == NONE; x++)
-            if (w->cs->shuts[x] == open) closer = x;
+    if (!w->len && !part) { /* a unit begins: the innermost open mark's closer, the wall, and the unit drawn before it; how near the
+                             * wall is: its letter's share at each letter while the mark is innermost, over the letters a unit holds */
+        const Counters *c = w->cs;
+        size_t open = counters_innermost(c), closer = NONE, K = c->kinds, all = 0;
+        for (size_t x = 0; open && x < K && closer == NONE; x++)
+            if (c->shuts[x] == open) closer = x;
+        for (size_t x = 0; closer != NONE && c->rows && x < K; x++) all += c->rows[open * K + x];
+        size_t per = h->lv[0].cuts ? h->lv[0].m.heard / h->lv[0].cuts : 1, one = (size_t)1 << HOLD_FRACTION;
+        size_t near = all ? (size_t)(((unsigned __int128)c->rows[open * K + closer] * per << HOLD_FRACTION << 1) / all) : 0; /* now, or next */
         size_t wall = NONE; /* the closer's own unit: the run of it alone */
         for (size_t q = 0; closer != NONE && q < L->runs.node[0].kid_len && wall == NONE; q++) {
             size_t x = L->runs.kid[L->runs.node[0].kid_off + q];
             if (L->runs.node[x].sym == closer) wall = L->runs.node[x].n;
         }
-        size_t unit = wall != NONE && wall < L->n_units ? holarchy_walled(h, wall) : NONE, len = unit != NONE ? holarchy_spell(h, 0, unit, NULL, 0) : 0;
+        size_t unit = wall != NONE && wall < L->n_units ? holarchy_walled(h, wall, near < one ? near : one) : NONE;
+        size_t len = unit != NONE ? holarchy_spell(h, 0, unit, NULL, 0) : 0;
         if (len) w->spell = room_for(w->spell, &w->cap, len + 1, sizeof *w->spell), w->len = holarchy_spell(h, 0, unit, w->spell, len);
     }
     if (!w->len || part >= w->len) return false;
@@ -1399,6 +1406,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         fprintf(stderr, "\ncounters letters=%zu\n", cs.n_letters), steps_kept(&st, "");
         if (h.knows_above) steps_kept(&ust, " of units");
     }
+    fprintf(stderr, "moments of many places begun on the card while the cores went on: %zu of %zu\n", h.moments_apart, h.moments_many);
     fprintf(stderr, "hold: %zu classes over stretches of %zu units, the line's end %s (%zu units)\n", h.hold.n_cls, h.hold.span, h.hold.ends ? "given" : "none", h.ends_cap);
     if (cls.fits) fprintf(stderr, "classes of units: %zu fits, %zu classes, %zu hubs next\n", cls.fits, cls.n_class, cls.n_hubs);
     for (size_t k = 0; k < cls.n_class; k++) free(cls.member[k]);

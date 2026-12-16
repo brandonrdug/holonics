@@ -684,7 +684,8 @@ static bool run_ends(const Holarchy *h, size_t k, const Level *L, const Run *r, 
     size_t last = L->runs.node[r->at].sym;
     if (!k && (turned(h, sym) || turned(h, last))) /* the turned band: a unit at each carry of the first ring, and where the band
                                                      * begins or ends, known from the place alone */
-        return turned(h, sym) != turned(h, last) || r->turned % h->turn_period == 0;
+        return turned(h, sym) != turned(h, last) || r->turned % h->turn_period == 0 || (h->masked && h->many && r->held < r->prev - (r->prev >> 1));
+        /* masked too: and inside a ring's turn where the certainty halved a symbol before, known as the moment begins */
     if (!k && sym < h->n_cut0 && last < h->n_cut0 && h->cut0[sym] && h->cut0[last]) return h->cut0[sym] == CUT_SEP || h->cut0[last] == CUT_SEP;
     if (!k && h->masked && h->many) return r->held < r->prev - (r->prev >> 1); /* masked: the certainty halved a symbol before */
     return most < r->held - (r->held >> 1);
@@ -752,6 +753,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         size_t last = r->at ? L->runs.node[r->at].sym : NONE;
         apart = !r->at || (sym[i] < h->n_cut0 && last < h->n_cut0 && h->cut0[sym[i]] && h->cut0[last]) || turned(h, sym[i]) || turned(h, last);
     }
+    if (!k && n > 1) h->moments_many++, h->moments_apart += apart;
     bool top = k && k + 1 == h->n; /* the top above the bottom: no level hears its units, so it keeps no runs (level 1's held a
                                     * node for nearly every unit it heard, and on 64 MB of 16,384 places took 4.5 of 62 seconds) */
     if (top && !asked && n > 1 && !h->knows_above) { /* the top's moment begun, and ended once the bottom's own work is done: its
@@ -1092,22 +1094,29 @@ size_t holarchy_say(Holarchy *h) {
     return said;
 }
 
-size_t holarchy_walled(Holarchy *h, size_t wall) {
+size_t holarchy_walled(Holarchy *h, size_t wall, size_t near) {
     Simplex *m = h->n > 1 ? &h->lv[1].m : NULL;
     if (!m || !m->n_ports || wall >= m->port_of_len || m->port_of[wall] == NONE || h->last_unit == NONE) return NONE;
     size_t np = m->n_ports, *cand = nought(np + 1, sizeof *cand), n = simplex_followers(m, h->last_unit, cand), half = SPAN_PLACES >> 1 >> 1;
+    size_t one = (size_t)1 << half;
     bool has_wall = false;
     for (size_t i = 0; i < n; i++) has_wall |= cand[i] == m->port_of[wall];
     if (!has_wall) cand[n++] = m->port_of[wall];
     simplex_flow(m);
-    size_t *flow = nought(n + 1, sizeof *flow), *drive = nought(n + 1, sizeof *drive), unit = NONE, any = 0;
+    size_t *flow = nought(n + 1, sizeof *flow), *back = nought(n + 1, sizeof *back), *drive = nought(n + 1, sizeof *drive), unit = NONE, any = 0;
     for (size_t i = 0; i < n; i++) flow[i] = m->flow[cand[i]];
-    for (size_t i = 0; i < n; i++) { /* each candidate's flow met by the wall's flow back to it */
-        size_t u = m->port_sym[cand[i]], back = u == wall ? m->wave : simplex_flow_after(m, &u, 1, wall);
-        drive[i] = (flow[i] >> half) * (back >> half), any |= drive[i];
+    unsigned __int128 met = 0, all = 0;
+    for (size_t i = 0; i < n; i++) { /* the wall's flow back to each candidate: had she said it, or it is the wall */
+        size_t u = m->port_sym[cand[i]];
+        back[i] = (u == wall ? m->wave : simplex_flow_after(m, &u, 1, wall)) >> half;
+        met += (unsigned __int128)(flow[i] >> half) * back[i], all += flow[i] >> half;
     }
+    size_t mean = all ? (size_t)(met / all) : 0, far = near < one ? one - near : 0; /* the flow back the candidates' flows give on
+                                                                                      * the mean, and the chance the wall is further */
+    for (size_t i = 0; i < n; i++) /* where the wall floats: met as near as it is near, and on the mean as far as it is far */
+        drive[i] = (flow[i] >> half) * ((far * mean + (near < one ? near : one) * back[i]) >> half), any |= drive[i];
     if (any) unit = m->port_sym[cand[simplex_pick_of(m, drive, n)]];
-    free(cand), free(flow), free(drive);
+    free(cand), free(flow), free(back), free(drive);
     return unit;
 }
 

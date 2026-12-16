@@ -361,7 +361,8 @@ typedef struct Simplex {
     size_t banded, band_first, *band_key, *band_w, band_cap; /* her mouth draws `banded` symbols from `band_first` as one pixel's
                                                   * kinds (the mouth by bands), and the ports' keys and the kinds' weights it lays */
     bool plain;                  /* her mouth drives each port by its flow alone (nothing comes back from ahead: an open stretch),
-                                  * not by its flow met by itself; a pixel's kinds then share its drive by their flows as they are */
+                                  * not by its flow met by itself; a pixel's kinds, a turn that closes, still drive as their flow met
+                                  * by itself, shared by their flows */
     void (*traced)(void *self, struct Simplex *s); /* a reader of the flow she writes from, before the mouth (on the cores), and its self */
     void *trace_self;
 } Simplex;
