@@ -245,6 +245,12 @@ This section is the one place the state is kept; it is rewritten in place.
   of six change nothing) and the panel 29. The hold's classes are now grown on the cores' pool at every doubling where a crew is
   given (the hold 25 seconds against 31, the card's launches 467 thousand against 818), and the closing units' counts through
   their runs, and their lendings begun again, on every core: the rung 230 seconds against 251, every row and name the same.
+  The counters heard as the places (Neon's leftover on the binder's clock), each place its own word, a pair's span composed
+  over the places laid end to end and followed only for the pairs whose counts stay within the bound of each other: on 8 MB of
+  the rung's world as 1,600 places they keep ( ) and [ ] (in order: ( ) [ ] { }), but on the whole rung none: every place's
+  frontier holds what it opened and has not yet closed, so the places' prefixes laid end to end wander as the root of the
+  places, past the bound, and no pair balances. The binder lost ( ) [ ] { } as separators, and closing 0 of 8 for 3, names 1
+  of 4 for 3: not kept; the counters hear the world in order, read as of what the binder has heard.
 - **Classes of units** (Fable's plan, work 4; open). Half a megabyte each of prose and of code kept back from the whole rung's
   world and heard after it at her place, level 1's own bits a unit: prose 16.51 after a pair of units level 1 never heard,
   3.97 after one it heard; code 16.42 and 3.27. With `classes` each unit keeps which hubs (units heard so often that their
