@@ -38,6 +38,7 @@
 #define RING_H
 
 #include "card/card.h"
+#include <stdatomic.h>
 #include "hold/hold.h"
 #include "simplex/simplex.h"
 
@@ -289,6 +290,13 @@ typedef struct {
     size_t *tilts, tilts_heard; /* the tilts under each row, as she had heard tilts_heard (one on) when they were found: every
                                  * place in a row is told the same until she hears again */
     bool *tilted;
+    /* Read beside them (counters_letter_as): by kind, what they had heard when it became a letter's opener, or closer (nought:
+     * never); what they had heard at the last doubling weighed, set as it ends; whether they hear on a thread of their own now,
+     * and whether a reader asks of them as of what it has heard (set by the caller, before they first hear beside) */
+    _Atomic(size_t) *opened_at, *closed_at;
+    atomic_size_t weighed;
+    atomic_bool beside;
+    bool as_of;
 } Counters;
 
 void counters_init(Counters *c, size_t kinds);
@@ -301,6 +309,11 @@ void counters_enter(Counters *c, size_t k);    /* place k's word becomes the one
 
 /* The word's row: nought with nothing open, else one more than the innermost letter. */
 size_t counters_innermost(const Counters *c);
+/* A kind's letter, 1 an opener, 2 a closer, nought none: as they are, or (as_of set) as they were once they had heard `heard`,
+ * waiting while they hear beside and have not yet weighed that much. A reader on another thread so sees the same letters
+ * however far they have got (December 16: the binder read them at its doublings as the counters stood, and a busy machine
+ * changed her rows). */
+size_t counters_letter_as(Counters *c, size_t sym, size_t heard);
 
 /* Every kind's tilt under the word, to 2^-16, into tilt (room for the kinds): its share after the innermost letter over its
  * share after any. A closer whose letter is not the innermost has next to no share, and the innermost letter's closer more than

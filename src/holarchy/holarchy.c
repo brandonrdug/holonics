@@ -96,7 +96,7 @@ static void lendings_free(Lending *g, size_t n) {
 void holarchy_free(Holarchy *h) {
     for (size_t k = 0; k < h->n; k++) {
         Level *L = &h->lv[k];
-        simplex_free(&L->m), runs_free(&L->runs), free(L->unit_node), free(L->unit_gone), free(L->unit_wait), free(L->places), free(L->out), free(L->cut);
+        simplex_free(&L->m), runs_free(&L->runs), free(L->unit_node), free(L->unit_gone), free(L->unit_wait), free(L->places), free(L->out), free(L->cut), free(L->begun);
     }
     free(h->lv), free(h->tilt), free(h->drawn), free(h->first), free(h->lt), free(h->cut0);
     lendings_free(h->lending, h->n_lending);
@@ -590,6 +590,17 @@ static void runs_part(void *ctx, size_t core, size_t from, size_t to) { /* each 
     }
 }
 
+static bool run_ends(const Holarchy *h, size_t k, const Level *L, const Run *r, size_t sym, size_t most);
+
+static void ends_part(void *ctx, size_t core, size_t from, size_t to) { /* whether each place's run ends, found on every core and
+                                                                         * held where the places that closed go (cut[i], at or past
+                                                                         * every one written before it is read) */
+    Moment *m = ctx;
+    (void)core;
+    size_t k = (size_t)(m->L - m->h->lv);
+    for (size_t i = from; i < to; i++) m->L->cut[i] = run_ends(m->h, k, m->L, &m->L->places[m->place[i]], m->sym[i], m->L->out[i].most);
+}
+
 static void on_part(void *ctx, size_t core, size_t from, size_t to) {
     Moment *m = ctx;
     (void)core;
@@ -706,6 +717,16 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         size_t last = r->at ? L->runs.node[r->at].sym : NONE;
         apart = !r->at || (sym[i] < h->n_cut0 && last < h->n_cut0 && h->cut0[sym[i]] && h->cut0[last]);
     }
+    bool top = k && k + 1 == h->n; /* the top above the bottom: no level hears its units, so it keeps no runs (level 1's held a
+                                    * node for nearly every unit it heard, and on 64 MB of 16,384 places took 4.5 of 62 seconds) */
+    if (top && !asked && n > 1 && !h->knows_above) { /* the top's moment begun, and ended once the bottom's own work is done: its
+                                                      * runs and lendings need nothing of it */
+        aside_end(beside);
+        L->begun = room_for(L->begun, &L->begun_cap, n << 1, sizeof *L->begun), L->n_begun = n;
+        memcpy(L->begun, place, n * sizeof *place), memcpy(L->begun + n, sym, n * sizeof *sym);
+        simplex_moment_begin(&L->m, n, L->begun, L->begun + n);
+        return;
+    }
     if (asked) {
         size_t said = simplex_heed(&L->m, sym[0]);
         L->out[0] = (Heard){said, L->m.heard_flow, L->m.most_flow};
@@ -713,11 +734,10 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     else simplex_moment(&L->m, n, place, sym, L->out);
     aside_end(beside);
     size_t nc = 0, *unit = L->cut + n;
-    bool top = k && k + 1 == h->n; /* the top above the bottom: no level hears its units, so it keeps no runs (level 1's held a
-                                    * node for nearly every unit it heard, and on 64 MB of 16,384 places took 4.5 of 62 seconds) */
+    if (!top) crew_run(crew, n, ends_part, &mo);
     for (size_t i = 0; i < n && !top; i++) {
         Run *r = &L->places[place[i]];
-        if (!run_ends(h, k, L, r, sym[i], L->out[i].most)) continue;
+        if (!L->cut[i]) continue;
         if (!k && !asked) { /* the unit's run, and every run it passed through, heard once more */
             counted_room(h);
             h->ended[r->at]++, h->units++;
@@ -741,6 +761,16 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     if (apart) { /* what each place heard, the card's moment ended */
         simplex_moment_end(&L->m, L->out);
         for (size_t i = 0; i < n; i++) L->places[place[i]].held = L->out[i].most;
+    }
+    Level *T = &h->lv[h->n - 1];
+    if (!k && T->n_begun) { /* the top's moment ended, and what each of its places heard */
+        size_t m = T->n_begun;
+        T->out = room_for(T->out, &T->out_cap, m, sizeof *T->out), simplex_moment_end(&T->m, T->out), T->n_begun = 0;
+        for (size_t i = 0; i < m; i++) {
+            Run *r = &T->places[T->begun[i]];
+            r->held = T->out[i].most;
+            if (++r->heard > T->most) T->most = r->heard;
+        }
     }
     for (size_t i = 0; hers && i < h->n_knowers; i++)
         (!asked ? h->knower[i].hear : h->knower[i].heed ? h->knower[i].heed : h->knower[i].follow)(h->knower[i].self, sym[0]);
@@ -1312,11 +1342,20 @@ static void cut_read(Registers *r) { /* a cut read: two that agree settle it; on
     free(sep), free(rests);
 }
 
+static bool cut_moved(Registers *r) { /* settled, the caller's brackets and rests asked again: whether they moved */
+    bool moved = false;
+    for (size_t b = 0; b < r->kinds && !moved; b++)
+        moved = r->said[b] != (r->rests && r->rests(r->rests_of, b) ? 1 + 1 + 1 : r->bracket ? r->bracket(r->bracket_of, b) : 0);
+    return moved;
+}
+
 /* Read the cut off her medium where a doubling asked for one: as the moment ends, the medium brought back from the card. */
 void holarchy_registers_read(Holarchy *h) {
     Registers *r = h->binder;
     if (!r || !r->wants) return;
-    cut_read(r), r->wants = false;
+    r->wants = false;
+    if (r->settled && !cut_moved(r)) return; /* settled, and where nothing it asks moved, the cut stands */
+    r->settled = false, cut_read(r);
 }
 
 static void text_kept(Registers *r, Reach *g, size_t sym) { /* the place's symbol kept for the cut, if its place is sampled */
@@ -1350,15 +1389,8 @@ static void bound_counted(Registers *r, Reach *g, size_t sym, size_t y1, size_t 
                                                                           * or not (with no lead octet the cut settled, the binder kept
                                                                           * every edge from the start, and the fresh binding rows fell:
                                                                           * 7 of 16 for 9, 6 of 17 for 8) */
-    if (r->settled) { /* settled, the caller's brackets and rests are asked again: where they moved, the cut is read again */
-        bool moved = false;
-        for (size_t b = 0; b < K && !moved; b++)
-            moved = r->said[b] != (r->rests && r->rests(r->rests_of, b) ? 1 + 1 + 1 : r->bracket ? r->bracket(r->bracket_of, b) : 0);
-        if (!moved) return;
-        r->settled = false;
-    }
-    if (r->h->lv[0].m.laid.card) r->wants = true; /* read as the moment ends */
-    else cut_read(r);
+    r->wants = true; /* asked, and read, as the moment ends: the knowers beside it (the steps, whose rests it asks) at rest by then
+                      * (asked as it heard, beside their parts, a busy machine changed her rows) */
 }
 
 static size_t node_of_letters(const Registers *r, const size_t *x, size_t n) { /* level 0's run of these letters, or NONE */

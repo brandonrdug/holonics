@@ -769,9 +769,11 @@ static bool rests_steps(const void *of, size_t sym) {
 
 static bool line_end(const void *of, size_t sym) { return (void)of, sym == '\n'; } /* the binding test's rest */
 
-static size_t brackets_counted(const void *of, size_t sym) { /* the counters' letters: 1 opens, 2 closes */
-    const Counters *c = of;
-    return sym >= c->kinds ? 0 : c->opens[sym] ? 1 : c->shuts[sym] ? 1 + 1 : 0;
+typedef struct { Counters *cs; const Registers *reg; } Bracketing;
+static size_t brackets_counted(const void *of, size_t sym) { /* the counters' letters: 1 opens, 2 closes, as they were once they had
+                                                              * heard as much as the binder asking has */
+    const Bracketing *b = of;
+    return counters_letter_as(b->cs, sym, b->reg->heard);
 }
 
 typedef struct { Knower sees; Rings *rings; const unsigned char *buf; size_t n, ms; } Seen;
@@ -790,6 +792,7 @@ typedef struct { Counters *cs; const unsigned char *buf; size_t n; } Counted;
 static void counters_heard(void *ctx) { /* the world heard by the counters in its order */
     const Counted *c = ctx;
     for (size_t i = 0; i < c->n; i++) counters_hear(c->cs, c->buf[i]);
+    atomic_store_explicit(&c->cs->beside, false, memory_order_release);
 }
 
 /* `holarchy panel WORLD N LEVELS PANEL.tsv`: she hears the first N octets of WORLD and writes after each prompt of a panel
@@ -845,7 +848,8 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         holarchy_know_above(&h, steps_knower(&ust)), units_last(&ut, places, NONE), knower_name[h.n_knowers] = "units", holarchy_know(&h, units_knower(&ut));
     Registers reg;
     holarchy_registers_init(&reg, &h), reg.others = pixel_first, reg.n_others = sight ? pixel_kinds : 0; /* a raster is the rings' */
-    reg.rests = rests_steps, reg.rests_of = &st, reg.bracket = brackets_counted, reg.bracket_of = &cs, reg.kinds = 256;
+    Bracketing bk = {&cs, &reg};
+    reg.rests = rests_steps, reg.rests_of = &st, reg.bracket = brackets_counted, reg.bracket_of = &bk, reg.kinds = 256;
     if (classes_known && levels > 1) reg.class_of = classes_class_of, reg.class_of_of = &cls; /* the binder falls back to the classes */
     if (bound) knower_name[h.n_knowers] = "registers", holarchy_know(&h, holarchy_registers(&reg));
     Knower sees = rings_knower(&rings);
@@ -858,6 +862,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
          * in order on a core of their own, the rings here before the places: the counters' test of a pair's bounds is a test of
          * one long stream (at a place each, 4,096 places of an 83 MB world, it kept no pair) */
         Counted heard = {&cs, buf, bare ? 0 : bulk};
+        cs.as_of = true, atomic_store(&cs.beside, true); /* read by the binder as of what it has heard, however far they have got */
         Aside *counting = aside_begin(crew, counters_heard, &heard); /* on a core of their own, beside the places */
         size_t t0 = now_ms();
         rings.unsaid = true; /* nothing is told or said of what the many places hear: the figures learn the same without it */

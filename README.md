@@ -208,7 +208,19 @@ This section is the one place the state is kept; it is rewritten in place.
   moment is begun (its kernels launched up to the asks) and ended apart (simplex_moment_begin, _end), and level 0's is begun,
   the host's own work done, and then ended where every place's cut is by separator; on the whole rung nearly no moment is so
   (some place is always in a raster, whose runs end by certainty, which the card's answer gives), and its time is the same
-  (286 seconds, every row the same). The hold's classes grown at each doubling take 37.8 of its seconds, 25.9 at the last.
+  (286 seconds, every row the same). The hold's classes grown at each doubling took 37.8 of its seconds, 25.9 at the last, where
+  the card has no room left and a span went to each core: 22.1 seconds alone on that doubling's units. Now every class waits in
+  one pool, each core taking the largest, its sides scored in one pass: 16.4 seconds, the same classes (bound by memory: every
+  thread instead of every core gives nothing more; the card's classes and the cores' are the same at every doubling from 131
+  thousand units to 8 million). The top level's moment is begun and ended once the bottom's own work is done (its runs and
+  lendings need nothing of it), and whether each place's run ends is found on every core. The whole rung in 244 seconds, the
+  places 155, the card 46%, the cores 3.9, every row and name the same. The counters finish before the places do, so composing
+  them across places would gain nothing here. A crowded machine changed main's rows (named 140 for 142, judged 116 for 111):
+  the binder, at its doublings, read the counters' brackets as their own thread stood, and the steps' rests while their parts
+  were being heard. Now what the counters learn reaches the binder on her own clock: a letter they kept when they had heard
+  h symbols is seen once the binder has heard h (counters_letter_as, waiting where they lag), and the binder asks its brackets
+  and rests again only as the moment ends. The whole rung alone, crowded, and beside the gate gives the same rows each time:
+  named 143, judged 109, shown 464, the open rows 10 exact (main's lone run 3) and 148 closed (154).
 - **Classes of units** (Fable's plan, work 4; open). Half a megabyte each of prose and of code kept back from the whole rung's
   world and heard after it at her place, level 1's own bits a unit: prose 16.51 after a pair of units level 1 never heard,
   3.97 after one it heard; code 16.42 and 3.27. With `classes` each unit keeps which hubs (units heard so often that their
