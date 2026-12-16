@@ -1214,6 +1214,19 @@ static void cut_of(Registers *r, bool *sep, bool *rest, size_t *space) {
         free(s1), free(s2), free(den), free(order), free(num), free(seps);
         return;
     }
+    for (size_t b = 0; b < K; b++) { /* a separator inside units let go: half or more of what follows it, past one space, begins
+                                      * no unit as what follows the space does (a lead octet of UTF-8 is followed by its
+                                      * continuations alone: on the whole rung one stood among the separators at every read) */
+        if (!sep[b] || b == *space || is_bracket(r, b, 1) || is_bracket(r, b, 1 + 1) || is_rest(r, b)) continue;
+        wide in = 0, all = 0;
+        for (size_t x = 0; x < K; x++) {
+            if (sep[x]) continue;
+            wide c = (wide)r->pair[b * K + x] + r->tri[(b * K + *space) * K + x];
+            all += c, in += r->pair[*space * K + x] ? c : 0;
+        }
+        seps[b] = all && in << 1 < all;
+    }
+    for (size_t b = 0; b < K; b++) sep[b] = sep[b] && !seps[b];
     bool any = false;
     for (size_t b = 0; b < K; b++) any |= rest[b] = sep[b] && is_rest(r, b);
     if (!any) { /* none of the caller's: the separator followed by the most kinds */
@@ -1304,6 +1317,11 @@ static void bound_counted(Registers *r, Reach *g, size_t sym, size_t y1, size_t 
     text_kept(r, g, sym);
     if ((r->heard & (r->heard - 1)) || r->heard < r->seen * r->seen * hold_places(r->seen)) return; /* at each doubling, once each
                                                      * pair of the kinds heard could have been heard as often as a kind takes places */
+    runs_free(&r->units), runs_init(&r->units, 0), r->n_units = 0, runs_free(&r->edges), runs_init(&r->edges, NONE), r->tally.n = 0;
+    for (size_t k = 0; k < r->n_reach; k++) passage_rest(&r->reach[k]); /* what was bound is let go at each doubling, the cut settled
+                                                                          * or not (with no lead octet the cut settled, the binder kept
+                                                                          * every edge from the start, and the fresh binding rows fell:
+                                                                          * 7 of 16 for 9, 6 of 17 for 8) */
     if (r->settled) { /* settled, the caller's brackets and rests are asked again: where they moved, the cut is read again */
         bool moved = false;
         for (size_t b = 0; b < K && !moved; b++)

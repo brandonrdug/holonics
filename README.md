@@ -338,7 +338,12 @@ This section is the one place the state is kept; it is rewritten in place.
   rung's first 2,048 octets at every place the cut still holds the vowels (950, 939). The binder too binds on the separators
   its last two cuts agree on (Fable's plan, work 3): one cut alone moved with a few lines more, and with the school's sums in
   words laid through the whole rung (712 lines in 85 MB) it took the vowels and every binding row fell to nought; now space, a
-  line end, ( ) , . [ ] { } and one lead octet of UTF-8 (three before): bind 8 of 8 (7), names 2 of 4 (3), tag 3 of 6 (2). Twin: Neon's binder on words a regex cuts, which these rules come from.
+  line end, ( ) , . [ ] { } and one lead octet of UTF-8 (three before): bind 8 of 8 (7), names 2 of 4 (3), tag 3 of 6 (2).
+  A separator is let go where half or more of what follows it, past one space, begins no unit as what follows the space does
+  (a lead octet is followed by its continuations alone): the whole rung's cut settles (never before) on space, line end, ( )
+  , . [ ] { }. Settled, the binder kept every edge from the start and the fresh binding rows fell (7 of 16 for 9, 6 of 17 for
+  8): it had let go all it bound each time the flickering lead octet moved its cut. It now lets go what it bound at each
+  doubling, settled or not, and every binding row is as before. Twin: Neon's binder on words a regex cuts, which these rules come from.
 - **Wires** (a unit's place in a stretch between rests, copying the place before) were struck on December 13: they bound
   no row (school world, 4 MB: 0 of 8 with and without).
 - **The passage at the letters** (`simplex_near`, last in `53841c419`), the deepest context dealt at a place saying the
