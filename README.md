@@ -404,8 +404,12 @@ This section is the one place the state is kept; it is rewritten in place.
   free writes draw pixels inside prose and fall into rasters, the pairs of tokens she says again 760 in 1,000 (with the square
   211, the world 81), her distinct tokens 162 (507, 639), her writes heard back 723 millibits a letter (777, 4,215); 135 of the
   240 open rows close (148). Her sums, her binding rows and her names are the same; two close rows and the word rows' places
-  rise, and the outside judge names 132 of her 160 drawings (126). Not kept: pixels are 552 of the world's 1,000 octets, so the
-  ground's escape is mostly pixels, and the square is what keeps them out of her words.
+  rise, and the outside judge names 132 of her 160 drawings (126). Read row by row, the collapse is pixels drawn inside prose:
+  pixels are 552 of the world's 1,000 octets, so the ground's escape inside prose is mostly pixels, and drawn by their flow they
+  come; a write that stays text moves toward the world (the 23rd: heard back 1,818 millibits a letter, 32 pairs again in 1,000,
+  704 distinct; the world's own 5,034, 68, 628). The square was keeping a pixel out of words only by accident: a pixel is a turn
+  that closes on itself, and under the plain mouth the band now drives as its own flow met by itself (on the branch, measured
+  next on the whole rung).
 - **A junction that multiplies was measured and not built.** A lent junction's saying multiplied onto the contexts' flow,
   its exponents learned, took 0.6% fewer bits than she does (scratch). Twin: PAQ7's logistic mixing.
 - **Binding** ([`holarchy_registers`](src/holarchy/holarchy.h)): on units cut by separators read off her own counts. Each
