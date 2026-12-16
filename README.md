@@ -237,7 +237,17 @@ This section is the one place the state is kept; it is rewritten in place.
   ending pairs tried 379,806. A convention whose lines lie singly among a text is found only as a code she holds read in
   another order. A wrong label costs a reading a half span: a kept one does not learn it, and one not yet kept is mended by
   the one line the others contradict. With a wrong line before the reading is kept and one after, she writes 200 of 200
-  unsaid sums (73 before); with one in a thousand, 200 of 200 wherever it falls (0).
+  unsaid sums (73 before); with one in a thousand, 200 of 200 wherever it falls (0). The steps hear level 1's units too
+  (`units`, Fable's plan, work 3): a second Steps whose kinds are the units, named as heard (its columns laid again each time
+  the kinds double), its pairs made on their first stretch and kept in order (the table was the kinds squared), each place's
+  kinds kept as it hears them, and every loop that ran over all the kinds run over those met, in the same order (the
+  reference's lines the same); the binder's space and a raster's units are not its. It hears each unit a place closes and
+  follows hers, and the unit it foretells is spelled to her letters where a separator came last. With the school's sums in
+  words (712 lines, the panel's six pairs never said) laid one line in 973 of the whole rung, no place heard more of them in a
+  row than its bound and it tried none: the word rows were answered by her letters' contexts, recalling a number word after
+  "equals", none right. Laid as one block, it keeps a try of them (the line end, "equals", "plus": 19 labels, 36 equations,
+  foretold 53) and the word rows are 2 of 6 ("three" for one plus two, "ten" for five plus five), 0 of 6 on the same world
+  without it; every other row as without it but small moves, the outside judge 108 of 160 (110).
 - **One door** ([`simplex_tell`](src/simplex/simplex.h)). A ring's phase, a figure, a hold's class, the word of what is open
   and the place of a sum are one kind of part: a state the symbols act on (turned, held, stepped, opened and closed) with a
   table of what followed it, saying its share of each symbol over its share after any state. Each had a door of its own
