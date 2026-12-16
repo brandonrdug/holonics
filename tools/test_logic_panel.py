@@ -25,6 +25,13 @@ class Panel(unittest.TestCase):
             if kind == "carry":
                 self.assertTrue(int(a) % 10 + int(b) % 10 >= 10, label)
 
+    def test_a_run_of_marks_is_four_marks_with_only_spaces_between(self):
+        self.assertTrue(lp.marks_run("not sure . . . ."))
+        self.assertTrue(lp.marks_run("so!!!!"))
+        self.assertFalse(lp.marks_run("print(f(x)))"))
+        self.assertFalse(lp.marks_run("a, b, c, d."))
+        self.assertFalse(lp.marks_run("I ' m not sure"))
+
     def test_orders_hold_no_count_prompt(self):
         school = lp.orders(2)
         prompts = [prompt for label, prompt, _ in lp.rows() if label.split(":")[0] == "count" and not prompt[:1].isdigit()]

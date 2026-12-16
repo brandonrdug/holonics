@@ -219,7 +219,17 @@ This section is the one place the state is kept; it is rewritten in place.
   the contexts it costs 0.3 bits a unit after a pair heard and gains nothing after one never heard (16.61, 16.46); met at the
   escape (simplex_lend_escape, after the contexts, beside the stretches, on the cores) it costs nothing after a pair heard
   (3.98, 3.27) and still gains nothing (16.61, 16.46): the one class foretold seldom holds the unit, and a unit beside no hub
-  has no class. Her letters' bits are the same either way: level 1's flow does not reach them.
+  has no class. Every class lent there by its flow, over the units holding half each one's count, costs 12.9 bits more
+  (29.38, 30.27): the classes' foretelling is no sharper than level 1's own escape. Her letters' bits are the same either way:
+  level 1's flow does not reach them. The binder's edges fall back to a key of the hubs' classes (with `classes`, a second
+  tree of edges learned beside the units' own; an edge its units never hit is read by its classes'). On the whole rung with
+  `units`, binding rows right, main, then `units`, then `units classes`: Neon's twelve (`bind`, `name`) 10, 10, 11; the twelve
+  beside them (`xfname`) 9, 9, 10; the 33 of December 14 20, 19, 24; and a set of both kinds (`xbind3`, 16 rows) 7, 7, 10. In
+  that set the answer is a later name than the first in 8 rows (4, 4, 6), the first name but not the line's start in 4 (0, 0,
+  0: she writes the line's first word, "After", "Yesterday", "Last"), the line's start in 4 (3, 3, 4). The school's four
+  relation shapes all put the answer at the line's start, and the binder's edges hold the register's place in its stretch: it
+  learns place, not role. Her 35 word writes (`prose`, `word`, `bind`, `xbind`, `xbind2`) fall into a run of marks 0, 0 and 1
+  times (tools/logic_panel.py `writes` prints them whole). The units and the classes cost 42 and 21 seconds of the places'.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
