@@ -67,6 +67,8 @@ typedef struct {
     size_t n_cls;
     size_t *trans;               /* n_cls x n_cls: how often a class's stretch followed another's */
     size_t surplus;              /* what the splits paid above their cost, in 2^-16 places */
+    size_t *tried_surplus, *tried_classes, n_tried; /* as the classes last grew, each span tried (two, four, ...): what its splits
+                                                     * paid above their cost and its classes (the dissection's margins) */
     Crew *crew;                  /* the cores the spans are tried on, each span on one; none: the caller alone */
     Card *card;                  /* or the card, every count, test and score of the growth on its lanes (hold_card) */
 } Hold;

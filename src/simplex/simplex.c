@@ -3284,6 +3284,53 @@ size_t simplex_heed(Simplex *s, size_t sym) {
     return said;
 }
 
+/* ---- the dissection's readings (programs/holarchy.c `dissect`) -------------------------------------------------------- */
+
+size_t simplex_contexts_give(Simplex *s, size_t p, size_t *ground, size_t *depth) {
+    *ground = *depth = 0;
+    if (s->laid.card || p >= s->n_ports) return 0;
+    size_t *flow = nought(s->n_ports + 1, sizeof *flow), wave = s->wave, all = 0; /* the walk simplex_flow takes, each junction's
+                                                                                  * share of p read as it is met */
+    memcpy(flow, s->flow, s->n_ports * sizeof *flow);
+    make_chain(s);
+    for (size_t i = 0; i < s->chain_len; i++) {
+        size_t v = s->chain[i];
+        if (!i) lents_meet(s, &wave, NONE, NULL);
+        if (i == stretch_place(s)) escapes_meet(s, &wave, NONE, NULL), stretches_meet(s, &wave, NONE, NULL);
+        if (!vf(s, v, V_N) || !wave) continue;
+        size_t g = junction(s, v, wave, p);
+        all = sum(all, g, "a port's gift");
+        if (v == s->ground) *ground = sum(*ground, g, "a port's gift");
+        else if (g && vf(s, v, V_DEPTH) > *depth) *depth = vf(s, v, V_DEPTH);
+        wave -= junction(s, v, wave, NONE);
+    }
+    memcpy(s->flow, flow, s->n_ports * sizeof *flow); /* the flow she writes from, put back as it was */
+    free(flow);
+    return all;
+}
+
+void simplex_drives(Simplex *s, size_t *drive) {
+    size_t np = s->n_ports, half = SPAN_PLACES >> 1 >> 1;
+    if (s->banded) { /* the kinds' weights as the mouth lays them, from the flow as it stands */
+        size_t *kf = nought(s->banded + 1, sizeof *kf);
+        for (size_t x = 0; x < s->banded; x++)
+            if (x + s->band_first < s->port_of_len && s->port_of[x + s->band_first] != NONE) kf[x] = s->flow[s->port_of[x + s->band_first]];
+        (s->plain ? band_closed : band_weigh)(s, kf), free(kf);
+    }
+    for (size_t p = 0; p < np; p++) {
+        unsigned __int128 f = s->flow[p] >> half, d = s->plain ? f : f * f;
+        drive[p] = (size_t)((d * weighed(s, NULL, p)) >> half);
+    }
+}
+
+size_t simplex_followers_counted(const Simplex *s, size_t a, size_t *port, size_t *count) {
+    size_t p = a < s->port_of_len ? s->port_of[a] : NONE;
+    if (s->laid.card || p == NONE) return 0;
+    size_t v = s->port_v[p], off = vf(s, v, V_EDGES), len = vf(s, v, V_EDGE_LEN);
+    for (size_t i = 0; i < len; i++) port[i] = e_port(s, off + i), count[i] = e_count(s, off + i);
+    return len;
+}
+
 size_t simplex_flow_after(Simplex *s, const size_t *path, size_t n, size_t wall) {
     if (s->laid.card) refuse("a wall's flow asked while the medium is laid on the card");
     if (wall >= s->port_of_len || s->port_of[wall] == NONE) return 0;

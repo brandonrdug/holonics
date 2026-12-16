@@ -1328,6 +1328,10 @@ static void cut_of(Registers *r, bool *sep, bool *rest, size_t *space) {
                                                     * k where the units cost least, looked for past twice the best and the places
                                                     * of the kinds, and no further than twice those */
         if (best_k == 0 || c.cost[k] < best) best = c.cost[k], best_k = k;
+    r->cut_order = resized(r->cut_order, n_order + 1, sizeof *r->cut_order), r->n_cut_order = n_order; /* the margins kept */
+    if (n_order) memcpy(r->cut_order, order, n_order * sizeof *order);
+    r->n_cut_cost = (most < n_order ? most : n_order) + 1, r->cut_cost = resized(r->cut_cost, r->n_cut_cost + 1, sizeof *r->cut_cost);
+    memcpy(r->cut_cost, c.cost, r->n_cut_cost * sizeof *c.cost), r->cut_k = best_k;
     free(c.cost);
     bool *seps = nought(K, sizeof *seps);
     for (size_t b = 0; b < K; b++) sep[b] = rest[b] = false;
@@ -1342,6 +1346,8 @@ static void cut_of(Registers *r, bool *sep, bool *rest, size_t *space) {
         free(s1), free(s2), free(den), free(order), free(num), free(seps);
         return;
     }
+    r->veto_in = room_for(r->veto_in, &r->veto_cap, K + 1, sizeof *r->veto_in), r->veto_all = resized(r->veto_all, r->veto_cap, sizeof *r->veto_all);
+    memset(r->veto_in, 0, K * sizeof *r->veto_in), memset(r->veto_all, 0, K * sizeof *r->veto_all);
     for (size_t b = 0; b < K; b++) { /* a separator inside units let go: half or more of what follows it, past one space, begins
                                       * no unit as what follows the space does (a lead octet of UTF-8 is followed by its
                                       * continuations alone: on the whole rung one stood among the separators at every read) */
@@ -1353,6 +1359,7 @@ static void cut_of(Registers *r, bool *sep, bool *rest, size_t *space) {
             all += c, in += r->pair[*space * K + x] ? c : 0;
         }
         seps[b] = all && in << 1 < all;
+        r->veto_in[b] = (size_t)in, r->veto_all[b] = (size_t)all;
     }
     for (size_t b = 0; b < K; b++) sep[b] = sep[b] && !seps[b];
     bool any = false;
@@ -1719,6 +1726,7 @@ void holarchy_registers_free(Registers *r) {
     for (size_t k = 0; k < r->n_reach; k++) free(r->reach[k].hist.at), free(r->reach[k].regs.at), free(r->reach[k].stretch.at), free(r->reach[k].text.at);
     if (r->h && r->h->binder == r) r->h->binder = NULL;
     free(r->reach), free(r->pair), free(r->tri), free(r->count), free(r->sep), free(r->said), free(r->agreed), free(r->tally.at), runs_free(&r->edges), runs_free(&r->cedges), free(r->ctally.at), free(r->unit_n), free(r->unit_seen);
+    free(r->cut_order), free(r->cut_cost), free(r->veto_in), free(r->veto_all);
 }
 
 size_t holarchy_registers_units(const Registers *r) {
