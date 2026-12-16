@@ -77,7 +77,8 @@ write, and the writes of each kind together: what it cost her to hear back after
 `gauge row` lines in ERR, where her write is heard back by her and the world's going-on after the same prompt beside it); the
 pairs of tokens met again within it, the marks and the distinct tokens, each in thousandths of its tokens (a token a run of
 letters and digits, or one mark); whether it falls into a run of marks; and the longest run of its octets that stands verbatim
-in WORLD, the world she heard. Her write is read over as many octets as the world's going-on beside it. A part is kept when it
+in WORLD, the world she heard; and the pixels she drew among its letters (written \\0 and \\1), which are no word's tokens. Her
+write is read over as many octets as the world's going-on beside it. A part is kept when it
 moves some count toward the world's and none away.
 
 An exterior receipt: nothing in the machine consumes it. The kinds:
@@ -464,11 +465,13 @@ def gauge(table, err_lines, world_path):
     rows_ = [(label, w, r) for label, _, w, r in table if label.split(":")[0] in ("prose", "world")]
     worlds = [unescaped(r).encode("utf-8", errors="replace") for label, _, r in rows_ if label.startswith("world")]
     length = sorted(len(x) for x in worlds)[len(worlds) // 2] if worlds else 0
-    hers = []
+    hers, pixels = [], []
     for label, w, r in rows_:
         o = unescaped(w).encode("utf-8", errors="replace")
         ref = unescaped(r).encode("utf-8", errors="replace")
-        hers.append(o[:len(ref) if label.startswith("world") else length])
+        o = o[:len(ref) if label.startswith("world") else length]
+        pixels.append(o.count(b"\\0") + o.count(b"\\1"))  # a pixel she drew among letters, written \0 or \1: no token of words
+        hers.append(o.replace(b"\\0", b"").replace(b"\\1", b""))
     run = copied(hers + worlds, world_path)
     lines, total = [], {}
 
@@ -490,8 +493,9 @@ def gauge(table, err_lines, world_path):
     j = len(hers)  # the world's going-on of each world row, after her writes in the one pass
     for i, (label, _, _) in enumerate(rows_):
         c, mb = counts(hers[i]), cost.get(label, (None, None))
-        line = "gauge %s her: %s" % (label, said(c, run[i], mb[0]))
+        line = "gauge %s her: %s, pixels=%d" % (label, said(c, run[i], mb[0]), pixels[i])
         add("her " + label.split(":")[0], c, run[i], mb[0])
+        total["her " + label.split(":")[0]]["pixels"] = total["her " + label.split(":")[0]].get("pixels", 0) + pixels[i]
         if label.startswith("world"):
             cw = counts(worlds[j - len(hers)])
             line += " | the world: %s" % said(cw, run[j], mb[1])
@@ -503,9 +507,10 @@ def gauge(table, err_lines, world_path):
         cp = sorted(t["cp"])
         mb = sorted(t["mb"])
         lines.append("gauge %s: writes=%d millibits a letter (middle)=%s again=%d marks=%d distinct=%d permille of %d tokens, runs of marks=%d, "
-                     "copied (middle)=%d longest=%d" % (name, t["n"], mb[len(mb) // 2] if mb else "-", t["again"] * 1000 // n,
-                                                        t["marks"] * 1000 // n, t["distinct"] * 1000 // n, t["tokens"], t["run"],
-                                                        cp[len(cp) // 2] if cp else 0, cp[-1] if cp else 0))
+                     "copied (middle)=%d longest=%d, pixels among the letters=%d" % (
+                         name, t["n"], mb[len(mb) // 2] if mb else "-", t["again"] * 1000 // n, t["marks"] * 1000 // n,
+                         t["distinct"] * 1000 // n, t["tokens"], t["run"], cp[len(cp) // 2] if cp else 0, cp[-1] if cp else 0,
+                         t.get("pixels", 0)))
     return lines
 
 
