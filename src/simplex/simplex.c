@@ -3077,7 +3077,7 @@ size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to) {
         card_get(w->card, cf, w->gathered, (nc + nk) * sizeof *cf);
     } else
         for (size_t i = 0; i < nc + nk; i++) cf[i] = s->flow[cand[i]];
-    if (s->banded) {
+    if (s->banded && !s->plain) { /* driven plain, the kinds share a pixel's drive by their flows already */
         size_t *kf = nought(s->banded, sizeof *kf);
         for (size_t x = 0, i = nc; x < s->banded; x++)
             if (x + s->band_first < s->port_of_len && s->port_of[x + s->band_first] != NONE) kf[x] = cf[i++];
@@ -3092,7 +3092,7 @@ size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to) {
         if (tilt && !w->tilted) from = 0, to = np, w->tilted = true;
         if (tilt && to > from) card_put(w->card, w->tilt + from * sizeof *tilt, tilt + from, (to - from) * sizeof *tilt);
         size_t top[] = {0, 0}; /* all the drives, the most tilt */
-        o.tilt = tilt ? w->tilt : 0;
+        o.tilt = tilt ? w->tilt : 0, o.plain = s->plain;
         if (s->weight) { /* the keys not yet there, and every key's weight */
             if (s->n_weigh < np) refuse("a port weighed with no key");
             if (np > w->keyed) card_put(w->card, w->weigh_key + w->keyed * sizeof(size_t), s->weigh_key + w->keyed, (np - w->keyed) * sizeof(size_t));
@@ -3116,7 +3116,8 @@ size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to) {
     size_t *drive = nought(np, sizeof *drive), all_d = 0, top_r = 0;
     for (size_t p = 0; p < np; p++) {
         size_t f = s->flow[p] >> (SPAN_PLACES >> 1 >> 1);
-        if (ckd_mul(&drive[p], f, f)) refuse("a drive");
+        if (s->plain) drive[p] = f;
+        else if (ckd_mul(&drive[p], f, f)) refuse("a drive");
         if (!tilt && !s->weight) continue;
         all_d = sum(all_d, drive[p], "the drives");
         if (weighed(s, tilt, p) > top_r) top_r = weighed(s, tilt, p);

@@ -275,6 +275,7 @@ typedef struct {
     size_t sp_port, sp_flow, n_sp, gather, gathered, n_gather;
     size_t shift, block, n_blocks, blocks, red;
     size_t key, weight;                             /* each port's key and each key's weight, or nought */
+    size_t plain;                                   /* each port driven by its flow alone, not met by itself */
 } WriteOps;
 
 typedef struct Simplex {
@@ -359,6 +360,8 @@ typedef struct Simplex {
     size_t d_f_u0, d_f_u1, d_f_out;
     size_t banded, band_first, *band_key, *band_w, band_cap; /* her mouth draws `banded` symbols from `band_first` as one pixel's
                                                   * kinds (the mouth by bands), and the ports' keys and the kinds' weights it lays */
+    bool plain;                  /* her mouth drives each port by its flow alone (nothing comes back from ahead: an open stretch),
+                                  * not by its flow met by itself; a pixel's kinds then share its drive by their flows as they are */
     void (*traced)(void *self, struct Simplex *s); /* a reader of the flow she writes from, before the mouth (on the cores), and its self */
     void *trace_self;
 } Simplex;
