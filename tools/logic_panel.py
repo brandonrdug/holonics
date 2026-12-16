@@ -25,6 +25,11 @@ with nothing drawn. `build/holarchy panel WORLD N LEVELS OUT.tsv` hears a world 
              not open or the write ends. A row can be closed and not exact when she writes more before closing.
   broke      (marks) rows where the write closes a mark that is not the innermost one open. That breaks the convention; a write
              that ends with a mark still open has only not finished.
+  marks_run  (words) rows whose write falls into a run of marks: four marks or more, with nothing but spaces between them, a mark
+             being neither a letter, a digit nor a space (". . . .", "!!!!", ", , , ,"). Code's ")))" is three.
+
+`writes WRITTEN.tsv KIND...` prints her writes of those kinds whole, a row a line, each with its prompt, and marks one that falls
+into a run of marks.
 
 `world FILE` reads the same two of a world's own text, the twin her rows are read beside: at every place in a line begun with
 nothing open where a word or a numeral ends with marks open, what follows for as long as her write would run (the marks open,
@@ -348,13 +353,29 @@ def laid(world, school):
     return b"\n".join(out)
 
 
+WRITTEN_WORDS = ("prose", "word", "bind", "xbind", "xbind2")  # the kinds whose writes are words, read for runs of marks
+
+
+def marks_run(written):
+    """Whether a write falls into a run of marks: four or more marks with only spaces between them."""
+    run = 0
+    for c in written:
+        if c.isalnum():
+            run = 0
+        elif not c.isspace():
+            run += 1
+            if run >= 4:
+                return True
+    return False
+
+
 def read(table):
     kinds, order = {}, []
     for label, prompt, written, reference in table:
         kind = label.split(":")[0]
         if kind not in kinds:
             kinds[kind] = {"rows": 0, "exact": 0, "right": 0, "places": 0, "numeral": 0, "closed": 0, "broke": 0,
-                           "world_closed": 0, "world_broke": 0}
+                           "world_closed": 0, "world_broke": 0, "marks_run": 0}
             order.append(kind)
         k, w, r = kinds[kind], unescaped(written), unescaped(reference)
         k["rows"] += 1
@@ -368,6 +389,7 @@ def read(table):
         k["broke"] += did == "broke"
         k["world_closed"] += marks(stack, r) == "closed"
         k["world_broke"] += marks(stack, r) == "broke"
+        k["marks_run"] += marks_run(w)
     return [(kind, kinds[kind]) for kind in order]
 
 
@@ -384,7 +406,15 @@ def main(argv):
             extra = " numeral=%d" % k["numeral"] if kind in ("sum1", "sum2", "carry", "product", "count") or "seen" in kind else ""
             extra += " closed=%d broke=%d" % (k["closed"], k["broke"]) if kind in ("close", "quote", "block", "open") else ""
             extra += " world_closed=%d world_broke=%d" % (k["world_closed"], k["world_broke"]) if kind == "open" else ""
+            extra += " marks_run=%d" % k["marks_run"] if kind in WRITTEN_WORDS else ""
             print("panel kind=%s rows=%d exact=%d place_permille=%d%s" % (kind, k["rows"], k["exact"], k["right"] * 1000 // k["places"], extra))
+        return 0
+    if len(argv) >= 3 and argv[0] == "writes":
+        with open(argv[1], encoding="utf-8", errors="replace", newline="\n") as f:
+            table = [line.rstrip("\n").split("\t") for line in f if line.count("\t") == 3]
+        for label, prompt, written, _ in table:
+            if label.split(":")[0] in argv[2:]:
+                print("%s%s\t%s\t%s" % (label, " (a run of marks)" if marks_run(unescaped(written)) else "", prompt, written))
         return 0
     if len(argv) == 5 and argv[0] == "cut":
         with open(argv[1], "rb") as f:

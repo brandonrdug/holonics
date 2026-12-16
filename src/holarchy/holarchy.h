@@ -250,6 +250,10 @@ typedef struct Registers {
     size_t n_units;
     Runs edges;                /* the edges, a tree of their four keys, each leaf's n where its hits and tries lie in tally */
     Row tally;                 /* by edge: its hits, then its tries */
+    Runs cedges;               /* the same keyed by the hubs' classes, where the caller gives them (class_of): an edge never hit */
+    Row ctally;                /* by its units falls back to its classes' (Fable's plan, work 4) */
+    size_t (*class_of)(const void *of, size_t unit); /* set by the caller: level 1's class of a unit of level 0, NONE for none */
+    const void *class_of_of;
     Reach *reach;              /* each place's passage; `here` the one heard, followed and told */
     size_t n_reach, here;
     size_t others, n_others;   /* set by the caller: symbols others to n_others past it are not hers to bind */

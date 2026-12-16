@@ -1306,7 +1306,7 @@ static void cut_read(Registers *r) { /* a cut read: two that agree settle it; on
     if (memcmp(r->agreed, r->sep, K * sizeof *sep) || memcmp(rests, r->rest, K * sizeof *rest)) {
         memcpy(r->sep, r->agreed, K * sizeof *sep), memcpy(r->rest, rests, K * sizeof *rest), r->space = space_agreed, r->any = false;
         for (size_t b = 0; b < K; b++) r->any |= r->sep[b];
-        units_let_go(r), runs_free(&r->edges), runs_init(&r->edges, NONE), r->tally.n = 0;
+        units_let_go(r), runs_free(&r->edges), runs_init(&r->edges, NONE), r->tally.n = 0, runs_free(&r->cedges), runs_init(&r->cedges, NONE), r->ctally.n = 0;
         for (size_t k = 0; k < r->n_reach; k++) passage_rest(&r->reach[k]);
     }
     free(sep), free(rests);
@@ -1345,7 +1345,7 @@ static void bound_counted(Registers *r, Reach *g, size_t sym, size_t y1, size_t 
     text_kept(r, g, sym);
     if ((r->heard & (r->heard - 1)) || r->heard < r->seen * r->seen * hold_places(r->seen)) return; /* at each doubling, once each
                                                      * pair of the kinds heard could have been heard as often as a kind takes places */
-    units_let_go(r), runs_free(&r->edges), runs_init(&r->edges, NONE), r->tally.n = 0;
+    units_let_go(r), runs_free(&r->edges), runs_init(&r->edges, NONE), r->tally.n = 0, runs_free(&r->cedges), runs_init(&r->cedges, NONE), r->ctally.n = 0;
     for (size_t k = 0; k < r->n_reach; k++) passage_rest(&r->reach[k]); /* what was bound is let go at each doubling, the cut settled
                                                                           * or not (with no lead octet the cut settled, the binder kept
                                                                           * every edge from the start, and the fresh binding rows fell:
@@ -1416,39 +1416,58 @@ static void unit_ends(Registers *r, Reach *g, bool learn) {
 
 /* An edge's keys: the register before's hub, role and bracket (its left, its right, role nought and bracket open) first, the
  * register's hub last, so a stretch's registers against one before share the walk to all but the last key. */
-static size_t edge_of(const Registers *r, const size_t *key) { /* the edge of these keys, or NONE */
+static size_t edge_in(const Runs *edges, const size_t *key) { /* the edge of these keys, or NONE */
     size_t at = 0;
-    for (size_t q = 1; q <= EDGE_KEYS && at != NONE; q++) at = runs_find(&r->edges, at, key[q % EDGE_KEYS]);
-    return at == NONE ? NONE : r->edges.node[at].n;
+    for (size_t q = 1; q <= EDGE_KEYS && at != NONE; q++) at = runs_find(edges, at, key[q % EDGE_KEYS]);
+    return at == NONE ? NONE : edges->node[at].n;
 }
 
-static size_t edge_at(Registers *r, size_t before, size_t hub) { /* the edge past the walk `before` by this hub, made if new */
-    size_t at = runs_child(&r->edges, before, hub, NONE);
-    if (r->edges.node[at].n == NONE) r->edges.node[at].n = r->tally.n >> 1, row_put(&r->tally, 0), row_put(&r->tally, 0);
-    return r->edges.node[at].n;
+static size_t edge_of(const Registers *r, const size_t *key) { return edge_in(&r->edges, key); }
+
+static size_t edge_made_in(Runs *edges, Row *tally, size_t before, size_t hub) { /* the edge past the walk `before` by this hub,
+                                                                                 * made if new */
+    size_t at = runs_child(edges, before, hub, NONE);
+    if (edges->node[at].n == NONE) edges->node[at].n = tally->n >> 1, row_put(tally, 0), row_put(tally, 0);
+    return edges->node[at].n;
+}
+
+/* A key with its hub put as the hub's class where the caller gives one (a key apart from every unit's), else as it was. */
+static size_t classed(const Registers *r, size_t x) {
+    if (!r->class_of || x < r->kinds || x >= WEFT) return x;
+    const Runs *R = &r->h->lv[0].runs;
+    size_t node = x - r->kinds, unit = node < R->n_nodes ? R->node[node].n : NONE, c = unit != NONE ? r->class_of(r->class_of_of, unit) : NONE;
+    return c != NONE ? WEFT - 1 - c : x;
+}
+
+/* A stretch's registers against the one before's, into a tree of edges (its units' or, by_class, their classes'). */
+static void edges_learned(Registers *r, Reach *g, Runs *edges, Row *tally, bool by_class, size_t from, size_t end) {
+    size_t ns = g->stretch.n;
+    for (size_t q = from < end ? g->stretch.at[ns - 1 - 1] : end; q < from; q++) {
+        const size_t *b = reg_at(g, q);
+        size_t before = 0, key[] = {b[REG_LEFT], b[REG_RIGHT], (b[REG_ROLE] == 0) | (b[REG_OPEN] << 1)};
+        if (by_class) key[0] = classed(r, key[0]), key[1] = classed(r, key[1]);
+        for (size_t j = 0; j < EDGE_KEYS - 1 && before != NONE; j++) before = runs_find(edges, before, key[j]);
+        for (size_t k = from; k < end; k++) {
+            const size_t *a = reg_at(g, k);
+            bool hit = same_letters(g, a, b);
+            size_t last = by_class ? classed(r, a[REG_LEFT]) : a[REG_LEFT], at = before != NONE ? runs_find(edges, before, last) : NONE, e;
+            if (at != NONE) e = edges->node[at].n;
+            else if (hit) {
+                if (before == NONE)
+                    for (size_t j = before = 0; j < EDGE_KEYS - 1; j++) before = runs_child(edges, before, key[j], NONE);
+                e = edge_made_in(edges, tally, before, last);
+            } else continue;
+            tally->at[e << 1] += hit, tally->at[(e << 1) + 1]++;
+        }
+    }
 }
 
 static void stretch_ends(Registers *r, Reach *g, bool learn) { /* an edge is born at its first hit and tried from then on: a miss
                                                              * makes nothing (of the whole rung's 5.83 million edges, 5.74 million had never
                                                              * been hit; 87 thousand are born, and the rows are the same but one name row) */
     size_t ns = g->stretch.n, end = g->regs.n / REG, from = learn && ns > 1 ? g->stretch.at[ns - 1] : end;
-    for (size_t q = from < end ? g->stretch.at[ns - 1 - 1] : end; q < from; q++) {
-        const size_t *b = reg_at(g, q);
-        size_t before = 0, key[] = {b[REG_LEFT], b[REG_RIGHT], (b[REG_ROLE] == 0) | (b[REG_OPEN] << 1)};
-        for (size_t j = 0; j < EDGE_KEYS - 1 && before != NONE; j++) before = runs_find(&r->edges, before, key[j]);
-        for (size_t k = from; k < end; k++) {
-            const size_t *a = reg_at(g, k);
-            bool hit = same_letters(g, a, b);
-            size_t at = before != NONE ? runs_find(&r->edges, before, a[REG_LEFT]) : NONE, e;
-            if (at != NONE) e = r->edges.node[at].n;
-            else if (hit) {
-                if (before == NONE)
-                    for (size_t j = before = 0; j < EDGE_KEYS - 1; j++) before = runs_child(&r->edges, before, key[j], NONE);
-                e = edge_at(r, before, a[REG_LEFT]);
-            } else continue;
-            r->tally.at[e << 1] += hit, r->tally.at[(e << 1) + 1]++;
-        }
-    }
+    edges_learned(r, g, &r->edges, &r->tally, false, from, end);
+    if (r->class_of) edges_learned(r, g, &r->cedges, &r->ctally, true, from, end);
     row_put(&g->stretch, end);
 }
 
@@ -1537,6 +1556,10 @@ static void choose(Registers *r, Reach *g) {
         if (in_cur || a[REG_BEFORE]) continue;
         size_t key[EDGE_KEYS] = {g->last, a[REG_LEFT], a[REG_RIGHT], (a[REG_ROLE] == 0) | (a[REG_OPEN] << 1)}, e = edge_of(r, key), h = 0, t = 0;
         if (e != NONE) h = r->tally.at[e << 1], t = r->tally.at[(e << 1) + 1];
+        if (!h && r->class_of) { /* never hit by its units: by their classes */
+            size_t ck[EDGE_KEYS] = {classed(r, key[0]), classed(r, key[1]), classed(r, key[1 + 1]), key[1 + 1 + 1]}, ce = edge_in(&r->cedges, ck);
+            if (ce != NONE) h = r->ctally.at[ce << 1], t = r->ctally.at[(ce << 1) + 1];
+        }
         if (!h || (h + h <= t && !after)) continue; /* an edge hit at least once tells, how far her tubes learn by its share
                                                      * (bound_says); one hit less often than not, only after a unit or an opening
                                                      * bracket: at a stretch's start it echoed the line before (blocks closed 1 of 4
@@ -1575,7 +1598,7 @@ static bool registers_says_at(void *self, size_t k, size_t *tilt, size_t n_sym, 
     return (void)self, (void)k, (void)tilt, (void)n_sym, (void)state, false;
 }
 
-void holarchy_registers_init(Registers *r, Holarchy *h) { *r = (Registers){.h = h}, runs_init(&r->edges, NONE); }
+void holarchy_registers_init(Registers *r, Holarchy *h) { *r = (Registers){.h = h}, runs_init(&r->edges, NONE), runs_init(&r->cedges, NONE); }
 
 static void binder_room(Registers *r) { /* its counts and cut, once the kinds are given */
     size_t K = r->kinds;
@@ -1588,7 +1611,7 @@ static void binder_room(Registers *r) { /* its counts and cut, once the kinds ar
 void holarchy_registers_free(Registers *r) {
     for (size_t k = 0; k < r->n_reach; k++) free(r->reach[k].hist.at), free(r->reach[k].regs.at), free(r->reach[k].stretch.at), free(r->reach[k].text.at);
     if (r->h && r->h->binder == r) r->h->binder = NULL;
-    free(r->reach), free(r->pair), free(r->tri), free(r->count), free(r->sep), free(r->said), free(r->agreed), free(r->tally.at), runs_free(&r->edges), free(r->unit_n), free(r->unit_seen);
+    free(r->reach), free(r->pair), free(r->tri), free(r->count), free(r->sep), free(r->said), free(r->agreed), free(r->tally.at), runs_free(&r->edges), runs_free(&r->cedges), free(r->ctally.at), free(r->unit_n), free(r->unit_seen);
 }
 
 size_t holarchy_registers_units(const Registers *r) {

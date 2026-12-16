@@ -716,7 +716,9 @@ static void classes_rested(void *self) { (void)self; }
 static void classes_entered(void *self, size_t k) { ((Classes *)self)->here = k; }
 static bool classes_says(void *self, size_t *tilt, size_t n_sym, size_t *state) { (void)self, (void)tilt, (void)n_sym, (void)state; return false; }
 
-static void classes_share(void *self, Simplex *m) { /* lent level 1 at her place: the units of the class foretold, by their counts */
+static void classes_share(void *self, Simplex *m) { /* lent level 1 at her place: the units of the class foretold, by their counts
+                                                     * (every class by its flow, over the units holding half each one's count,
+                                                     * cost 12.9 bits a unit after a pair never heard on kept-back prose) */
     Classes *c = self;
     if (!c->n_class || m->laid.card) return;
     simplex_enter(&c->cm, c->h->here), simplex_flow(&c->cm);
@@ -731,6 +733,11 @@ static void classes_share(void *self, Simplex *m) { /* lent level 1 at her place
         if (p != NONE && w) c->port[n] = p, c->mass[n++] = w;
     }
     if (n) simplex_lend_escape(m, SIMPLEX_TOLD - 1, c->port, c->mass, n); /* where level 1 has nothing of its own */
+}
+
+static size_t classes_class_of(const void *of, size_t u) { /* a unit's class, NONE for none (the binder's edges fall back to it) */
+    const Classes *c = of;
+    return u < c->cap ? c->class_of[u] : NONE;
 }
 
 static Knower classes_knower(Classes *c) {
@@ -839,6 +846,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     Registers reg;
     holarchy_registers_init(&reg, &h), reg.others = pixel_first, reg.n_others = sight ? pixel_kinds : 0; /* a raster is the rings' */
     reg.rests = rests_steps, reg.rests_of = &st, reg.bracket = brackets_counted, reg.bracket_of = &cs, reg.kinds = 256;
+    if (classes_known && levels > 1) reg.class_of = classes_class_of, reg.class_of_of = &cls; /* the binder falls back to the classes */
     if (bound) knower_name[h.n_knowers] = "registers", holarchy_know(&h, holarchy_registers(&reg));
     Knower sees = rings_knower(&rings);
     if (sight) h.lv[0].m.banded = rings.kinds, h.lv[0].m.band_first = pixel_first; /* her mouth draws a pixel's kinds a band at a time */
