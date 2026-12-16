@@ -264,6 +264,7 @@ typedef struct {
     size_t *str, str_cap;        /* each stretch's places on the card and its span, as the card's table holds them */
     size_t str_places, str_lanes; /* the places each stretch's room holds, the lanes' stretches the lanes' room holds */
     size_t edge_room, face_room; /* the words the old edges copied aside may take, and the faces */
+    size_t pend_n;               /* a moment launched and not yet finished: its places */
     size_t vwidth[M_FIELDS], ewidth[X_FIELDS]; /* the places each field of a vertex and of an edge is packed in */
 } Laid;
 
@@ -349,6 +350,8 @@ typedef struct Simplex {
     const size_t *weigh_key, *weight; /* while she writes: the first n_weigh ports' keys, each key's weight to 2^-16 (simplex_weigh) */
     size_t n_weigh, n_weight;
     bool card_dirty;
+    size_t begun_n;               /* a moment begun on the cores, held till it ends (simplex_moment_begin): its places and symbols */
+    const size_t *begun_place, *begun_sym;
     bool forgets;                 /* its symbols are units of the level below, whose numbers are named again once nothing holds them:
                                    * compaction lets go an edge still held once an epoch after it was made (simplex_compact) */
     size_t d_v_cap, d_f_cap, d_bf_cap;
@@ -549,6 +552,11 @@ size_t simplex_ground_count(const Simplex *s, size_t p, size_t *all);
  * moment began, their changes (the tubes' credits, the counts' return, a division each) meet at its end in that order, and then
  * each wave moves on. One place is one step (simplex_step). */
 void simplex_moment(Simplex *s, size_t n, const size_t *place, const size_t *sym, Heard *out);
+/* The same in two calls: begun (laid, its kernels launched up to its asks and none waited on; on the cores, nothing yet) and
+ * ended (what each place heard, into out), so that work of the caller's that needs nothing of it goes on between them while the
+ * card works. place and sym are held until it ends; nothing else of the medium is asked of it between them. */
+void simplex_moment_begin(Simplex *s, size_t n, const size_t *place, const size_t *sym);
+void simplex_moment_end(Simplex *s, Heard *out);
 /* The medium laid on the card: moments are heard there, a lane a place, until it is brought back to the cores (card NULL),
  * where she writes. The ground in port order, nothing lent and no stretch. */
 void simplex_lay(Simplex *s, Card *card);

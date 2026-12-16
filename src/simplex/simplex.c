@@ -1824,11 +1824,25 @@ static size_t hear(Simplex *s, size_t world_sym, bool mouth) {
     return h.said;
 }
 
-static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t *sym, Heard *out);
+static void moment_launched(Simplex *s, size_t n, const size_t *place, const size_t *sym);
+static void moment_finished(Simplex *s, Heard *out);
+
+void simplex_moment_begin(Simplex *s, size_t n, const size_t *place, const size_t *sym) {
+    if (s->laid.card && n) moment_launched(s, n, place, sym);
+    s->begun_n = n, s->begun_place = place, s->begun_sym = sym;
+}
+
+void simplex_moment_end(Simplex *s, Heard *out) {
+    size_t n = s->begun_n;
+    s->begun_n = 0;
+    if (!n) return;
+    if (s->laid.card) moment_finished(s, out);
+    else simplex_moment(s, n, s->begun_place, s->begun_sym, out);
+}
 
 void simplex_moment(Simplex *s, size_t n, const size_t *place, const size_t *sym, Heard *out) {
     if (s->laid.card) {
-        moment_laid(s, n, place, sym, out);
+        if (n) moment_launched(s, n, place, sym), moment_finished(s, out);
         return;
     }
     size_t here = s->here, np = s->n_ports, at = s->n_changes;
@@ -2663,7 +2677,9 @@ static void told_sent(Simplex *s, size_t n, const size_t *place) {
     L->n_tell_h = L->n_rows = 0; /* told for one moment */
 }
 
-static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t *sym, Heard *out) {
+/* A laid moment in two halves: launched (its kernels up to the asks, none waited on) and finished (the asks read back, the edges
+ * and faces made, the counts, the tops, and what each place heard), so that the host's own work may go on while the card works. */
+static void moment_launched(Simplex *s, size_t n, const size_t *place, const size_t *sym) {
     Laid *L = &s->laid;
     MomentOps *o = &L->o;
     Card *card = L->card;
@@ -2672,7 +2688,7 @@ static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t 
     places_room(s, place[n - 1] + 1, room_past(sum(L->widest, 1 + 1, "a place's room")));
     for (size_t i = 0; i < n; i++) (void)simplex_ensure_port(s, sym[i]); /* the ports first, in the places' order */
     lanes_room(s, n);
-    size_t *h = L->h, *lists = h + (n << 1), *heard_h = lists + L_WORDS;
+    size_t *h = L->h, *lists = h + (n << 1);
     for (size_t i = 0; i < n; i++) h[i] = s->port_of[sym[i]], h[n + i] = place[i];
     L->most_n = sum(L->most_n, n, "the most counts");
     packs_hold(s); /* each field's places enough for the moment */
@@ -2737,6 +2753,14 @@ static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t 
     laid_run(s, "simplex_moment_fblocks", n / o->stride + 1), laid_run(s, "simplex_moment_frank", n);
     size_t asks = product(n, o->cap + 1 + 1, "the lanes' room"); /* the edges' merge lanes, as the faces' */
     laid_run(s, "simplex_moment_eblocks", asks / o->stride + 1), laid_run(s, "simplex_moment_erank", asks);
+    L->pend_n = n;
+}
+
+static void moment_finished(Simplex *s, Heard *out) {
+    Laid *L = &s->laid;
+    MomentOps *o = &L->o;
+    Card *card = L->card;
+    size_t n = L->pend_n, *h = L->h, *lists = h + (n << 1), *heard_h = lists + L_WORDS;
     card_fetch(card, lists, o->lists, words(L_WORDS)), card_fetch(card, heard_h, o->heard, words(product(n, H_WORDS, "the heard")));
     card_wait(card);
     span_holds(L, S_EX, product(sum(lists[L_USED_E], lists[L_NEED_E], "the edges"), o->ep.words, "the edges"));
