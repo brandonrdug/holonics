@@ -174,7 +174,8 @@ class Binder:
         self.settled, self.last_cut, self.agreed = False, None, set()
         self.sep, self.rests, self.space = set(), set(), None
         self.units, self.n_units, self.edges, self.y = {}, 0, {}, (None, None)
-        self.prefixes = set()                     # every unit learned and the letters that begin one: a unit she has a name for
+        self.prefixes = set()                     # level 0's runs of every unit learned and of the letters that begin one: a unit
+                                                  # she has a name for (the units are level 0's: the binder keeps no trie of its own)
         self.rest()
 
     def rest(self):                             # a prompt's start rests the passage
@@ -298,22 +299,36 @@ class Binder:
         c = self.units.get(u, 0)
         return c and c * c >= self.n_units
 
+    def node_of(self, letters):                   # level 0's run of these letters, or None
+        L, at = self.h.lv[0], 0
+        for x in letters:
+            at = L.child[at].get(x)
+            if at is None:
+                return None
+        return at
+
     def unit_ends(self, learn):
         if self.unit_from is None:
             return
-        u, start, self.unit_from = tuple(self.hist[self.unit_from:]), self.unit_from, None
-        if learn:
+        letters, start, self.unit_from = tuple(self.hist[self.unit_from:]), self.unit_from, None
+        u = self.node_of(letters)
+        if learn and u is not None:
             self.units[u] = self.units.get(u, 0) + 1
             self.n_units += 1
-            self.prefixes.update(u[:i] for i in range(1, len(u) + 1))
+            x = u
+            while x:
+                self.prefixes.add(x)
+                x = self.h.lv[0].parent[x]
+        if u not in self.prefixes:
+            u = None
         if self.hub(u):
             if self.pending is not None:
                 self.regs[self.pending][5] = u
             self.pending, self.last = None, u
             return
         self.pending = len(self.regs)            # start, length, role, the hub before, (its unit), the hub after, bracket open, before one
-        self.regs.append([start, len(u), len(self.regs) - self.stretch[-1], self.last, u, None, self.open > 0, False])
-        self.last = u if u in self.prefixes else WEFT  # a register, its own unit as the hub the next one follows
+        self.regs.append([start, len(letters), len(self.regs) - self.stretch[-1], self.last, u, None, self.open > 0, False])
+        self.last = u if u is not None else WEFT      # a register, its own unit as the hub the next one follows
 
     def stretch_ends(self, learn):
         s = self.stretch
@@ -393,7 +408,7 @@ class Binder:
         for j in range(len(s) - 1):
             names = {self.letters(r) for r in regs[s[j]:s[j + 1]]}
             shared = names & weft
-            weight = sum(lg(self.n_units + 1) - lg(self.units.get(u, 0) + 1) for u in sorted(shared))
+            weight = sum(lg(self.n_units + 1) - lg(self.units.get(self.node_of(u), 0) + 1) for u in sorted(shared))
             free = [k for k in range(s[j], s[j + 1]) if self.letters(regs[k]) not in weft and not regs[k][7]]
             if free and (best is None or (len(shared), weight, j) > best[0]):
                 best = ((len(shared), weight, j), free)

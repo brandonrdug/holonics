@@ -857,6 +857,8 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
             L->unit_wait = room_for(L->unit_wait, &L->unit_wait_cap, L->n_unit_wait + 1, sizeof *L->unit_wait), L->unit_wait[L->n_unit_wait++] = z->n;
         }
         z->parent = NONE, z->kid_len = 0;
+        if (!k && h->binder && x < h->binder->unit_cap) h->binder->unit_n[x] = 0, h->binder->unit_seen[x] = false; /* the binder's
+                                                                                                              * count of it, gone */
         R->gone = room_for(R->gone, &R->gone_cap, R->n_gone + 1, sizeof *R->gone), R->gone[R->n_gone++] = x;
         if (!k && x < h->counted_cap) h->ended[x] = h->through[x] = 0;
     }
@@ -1257,6 +1259,11 @@ static void cut_of(Registers *r, bool *sep, bool *rest, size_t *space) {
     free(s1), free(s2), free(den), free(order), free(num), free(seps), free(after), free(primary);
 }
 
+static void units_let_go(Registers *r) { /* the units heard whole let go: none counted, none named */
+    if (r->unit_cap) memset(r->unit_n, 0, r->unit_cap * sizeof *r->unit_n), memset(r->unit_seen, 0, r->unit_cap * sizeof *r->unit_seen);
+    r->n_units = 0;
+}
+
 static void cut_read(Registers *r) { /* a cut read: two that agree settle it; one that moves lets go what was bound */
     size_t K = r->kinds, space;
     bool *sep = nought(K + K, sizeof *sep), *rest = sep + K;
@@ -1278,7 +1285,7 @@ static void cut_read(Registers *r) { /* a cut read: two that agree settle it; on
     if (memcmp(r->agreed, r->sep, K * sizeof *sep) || memcmp(rests, r->rest, K * sizeof *rest)) {
         memcpy(r->sep, r->agreed, K * sizeof *sep), memcpy(r->rest, rests, K * sizeof *rest), r->space = space_agreed, r->any = false;
         for (size_t b = 0; b < K; b++) r->any |= r->sep[b];
-        runs_free(&r->units), runs_init(&r->units, 0), r->n_units = 0, runs_free(&r->edges), runs_init(&r->edges, NONE), r->tally.n = 0;
+        units_let_go(r), runs_free(&r->edges), runs_init(&r->edges, NONE), r->tally.n = 0;
         for (size_t k = 0; k < r->n_reach; k++) passage_rest(&r->reach[k]);
     }
     free(sep), free(rests);
@@ -1317,7 +1324,7 @@ static void bound_counted(Registers *r, Reach *g, size_t sym, size_t y1, size_t 
     text_kept(r, g, sym);
     if ((r->heard & (r->heard - 1)) || r->heard < r->seen * r->seen * hold_places(r->seen)) return; /* at each doubling, once each
                                                      * pair of the kinds heard could have been heard as often as a kind takes places */
-    runs_free(&r->units), runs_init(&r->units, 0), r->n_units = 0, runs_free(&r->edges), runs_init(&r->edges, NONE), r->tally.n = 0;
+    units_let_go(r), runs_free(&r->edges), runs_init(&r->edges, NONE), r->tally.n = 0;
     for (size_t k = 0; k < r->n_reach; k++) passage_rest(&r->reach[k]); /* what was bound is let go at each doubling, the cut settled
                                                                           * or not (with no lead octet the cut settled, the binder kept
                                                                           * every edge from the start, and the fresh binding rows fell:
@@ -1333,14 +1340,21 @@ static void bound_counted(Registers *r, Reach *g, size_t sym, size_t y1, size_t 
     else cut_read(r);
 }
 
-static size_t unit_of_letters(const Registers *r, const size_t *x, size_t n) { /* the units' node of these letters, or NONE */
+static size_t node_of_letters(const Registers *r, const size_t *x, size_t n) { /* level 0's run of these letters, or NONE */
     size_t at = 0;
-    for (size_t i = 0; i < n && at != NONE; i++) at = runs_find(&r->units, at, x[i]);
+    for (size_t i = 0; i < n && at != NONE; i++) at = runs_find(&r->h->lv[0].runs, at, x[i]);
     return at;
 }
 
+static size_t unit_of_letters(const Registers *r, const size_t *x, size_t n) { /* and where a unit heard whole begins so, or NONE */
+    size_t at = node_of_letters(r, x, n);
+    return at != NONE && at < r->unit_cap && r->unit_seen[at] ? at : NONE;
+}
+
+static size_t unit_count(const Registers *r, size_t u) { return u != NONE && u && u < r->unit_cap ? r->unit_n[u] : 0; }
+
 static bool hub(const Registers *r, size_t u) {
-    size_t c = u != NONE && u ? r->units.node[u].n : 0;
+    size_t c = unit_count(r, u);
     return c && c * c >= r->n_units;
 }
 
@@ -1354,10 +1368,17 @@ static void unit_ends(Registers *r, Reach *g, bool learn) {
     if (g->from == NONE) return;
     size_t start = g->from, n = g->hist.n - start, u;
     g->from = NONE;
-    if (learn) {
-        u = 0;
-        for (size_t i = 0; i < n; i++) u = runs_child(&r->units, u, g->hist.at[start + i], 0);
-        r->units.node[u].n++, r->n_units++;
+    if (learn && (u = node_of_letters(r, g->hist.at + start, n)) != NONE) { /* heard whole: counted at level 0's run, and its
+                                                                               * letters and those that begin it named */
+        const Runs *R = &r->h->lv[0].runs;
+        if (u >= r->unit_cap) {
+            size_t cap = room_past(R->n_nodes > u ? R->n_nodes : u + 1);
+            r->unit_n = resized(r->unit_n, cap, sizeof *r->unit_n), r->unit_seen = resized(r->unit_seen, cap, sizeof *r->unit_seen);
+            memset(r->unit_n + r->unit_cap, 0, (cap - r->unit_cap) * sizeof *r->unit_n);
+            memset(r->unit_seen + r->unit_cap, 0, (cap - r->unit_cap) * sizeof *r->unit_seen), r->unit_cap = cap;
+        }
+        r->unit_n[u]++, r->n_units++;
+        for (size_t x = u; x && !r->unit_seen[x]; x = R->node[x].parent) r->unit_seen[x] = true;
     } else u = unit_of_letters(r, g->hist.at + start, n);
     if (hub(r, u)) {
         if (g->pending != NONE) reg_at(g, g->pending)[REG_RIGHT] = r->kinds + u;
@@ -1478,7 +1499,7 @@ static void choose(Registers *r, Reach *g) {
             for (size_t q = cur; q < end && !in_cur; q++) in_cur = same_letters(g, a, reg_at(g, q));
             if (first && in_cur) {
                 size_t u = unit_of_letters(r, g->hist.at + a[REG_AT], a[REG_LEN]);
-                shared++, weight += top - hold_lg((u != NONE ? r->units.node[u].n : 0) + 1);
+                shared++, weight += top - hold_lg(unit_count(r, u) + 1);
             }
             free_reg |= !in_cur && !a[REG_BEFORE];
         }
@@ -1533,7 +1554,7 @@ static bool registers_says_at(void *self, size_t k, size_t *tilt, size_t n_sym, 
     return (void)self, (void)k, (void)tilt, (void)n_sym, (void)state, false;
 }
 
-void holarchy_registers_init(Registers *r, Holarchy *h) { *r = (Registers){.h = h}, runs_init(&r->units, 0), runs_init(&r->edges, NONE); }
+void holarchy_registers_init(Registers *r, Holarchy *h) { *r = (Registers){.h = h}, runs_init(&r->edges, NONE); }
 
 static void binder_room(Registers *r) { /* its counts and cut, once the kinds are given */
     size_t K = r->kinds;
@@ -1546,12 +1567,12 @@ static void binder_room(Registers *r) { /* its counts and cut, once the kinds ar
 void holarchy_registers_free(Registers *r) {
     for (size_t k = 0; k < r->n_reach; k++) free(r->reach[k].hist.at), free(r->reach[k].regs.at), free(r->reach[k].stretch.at), free(r->reach[k].text.at);
     if (r->h && r->h->binder == r) r->h->binder = NULL;
-    free(r->reach), free(r->pair), free(r->tri), free(r->count), free(r->sep), free(r->said), free(r->agreed), free(r->tally.at), runs_free(&r->edges), runs_free(&r->units);
+    free(r->reach), free(r->pair), free(r->tri), free(r->count), free(r->sep), free(r->said), free(r->agreed), free(r->tally.at), runs_free(&r->edges), free(r->unit_n), free(r->unit_seen);
 }
 
 size_t holarchy_registers_units(const Registers *r) {
     size_t n = 0;
-    for (size_t k = 1; k < r->units.n_nodes; k++) n += r->units.node[k].n != 0;
+    for (size_t k = 1; k < r->unit_cap; k++) n += r->unit_n[k] != 0;
     return n;
 }
 
