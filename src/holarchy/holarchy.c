@@ -699,11 +699,18 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     Aside *beside = !k && !hers ? aside_begin(crew, knowers_hear_places, &e) : NULL; /* the knowers hear the places' symbols on
                                                                                       * the crew while the card works the moment */
     if (k == 1 && h->above_share && n == 1 && place[0] == h->here) h->above_share(h->above_share_of, &L->m); /* lent at her place */
+    bool apart = !asked && !k && n > 1; /* the moment's cuts need nothing it hears back: each place's run ends by separator, or none
+                                         * runs; then the host's own work goes on while the card works it (Fable's plan, work 5) */
+    for (size_t i = 0; i < n && apart; i++) {
+        const Run *r = &L->places[place[i]];
+        size_t last = r->at ? L->runs.node[r->at].sym : NONE;
+        apart = !r->at || (sym[i] < h->n_cut0 && last < h->n_cut0 && h->cut0[sym[i]] && h->cut0[last]);
+    }
     if (asked) {
         size_t said = simplex_heed(&L->m, sym[0]);
         L->out[0] = (Heard){said, L->m.heard_flow, L->m.most_flow};
-    } else
-        simplex_moment(&L->m, n, place, sym, L->out);
+    } else if (apart) simplex_moment_begin(&L->m, n, place, sym);
+    else simplex_moment(&L->m, n, place, sym, L->out);
     aside_end(beside);
     size_t nc = 0, *unit = L->cut + n;
     bool top = k && k + 1 == h->n; /* the top above the bottom: no level hears its units, so it keeps no runs (level 1's held a
@@ -731,6 +738,10 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         if (!asked && ++r->heard > L->most) L->most = r->heard;
     }
     if (!k) crew_run(crew, n, on_part, &mo);
+    if (apart) { /* what each place heard, the card's moment ended */
+        simplex_moment_end(&L->m, L->out);
+        for (size_t i = 0; i < n; i++) L->places[place[i]].held = L->out[i].most;
+    }
     for (size_t i = 0; hers && i < h->n_knowers; i++)
         (!asked ? h->knower[i].hear : h->knower[i].heed ? h->knower[i].heed : h->knower[i].follow)(h->knower[i].self, sym[0]);
 }

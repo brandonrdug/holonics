@@ -204,7 +204,11 @@ This section is the one place the state is kept; it is rewritten in place.
   cores 3.7 on average, the busiest thread 92%. Of the 188 seconds of its places, level 0's moment takes 90, 85.7 of them the
   host waiting on the card, and level 1's 15.2 (13.0); the rest is the host's own on one thread (the hold and the lendings
   above 10.8, the ends of the runs 10.5, the knowers telling 8.0). The path lanes' kernels now stride over the lanes the card
-  counted, across a launch the card holds at once, so the moment no longer reads their count back (every line the same).
+  counted, across a launch the card holds at once, so the moment no longer reads their count back (every line the same). A
+  moment is begun (its kernels launched up to the asks) and ended apart (simplex_moment_begin, _end), and level 0's is begun,
+  the host's own work done, and then ended where every place's cut is by separator; on the whole rung nearly no moment is so
+  (some place is always in a raster, whose runs end by certainty, which the card's answer gives), and its time is the same
+  (286 seconds, every row the same). The hold's classes grown at each doubling take 37.8 of its seconds, 25.9 at the last.
 - **Classes of units** (Fable's plan, work 4; open). Half a megabyte each of prose and of code kept back from the whole rung's
   world and heard after it at her place, level 1's own bits a unit: prose 16.51 after a pair of units level 1 never heard,
   3.97 after one it heard; code 16.42 and 3.27. With `classes` each unit keeps which hubs (units heard so often that their
