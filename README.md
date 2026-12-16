@@ -331,6 +331,16 @@ This section is the one place the state is kept; it is rewritten in place.
   a comma, left her cut unsettled ('.' left the separators) and every binding row fell to nought. Every world laid so moves her
   open rows to 126 closed of 240 (148): any change of world or cut moves those rows between 126 and 149, the spread they are
   read beside.
+- **The dissection** (`holarchy dissect`; Brandon and Neon's Part IV, December 16). No verdict from outside counts alone: a
+  traced row is read letter by letter, her flow parted into what the contexts give alone (with the ground's escape and the
+  deepest context), what level 1's lendings add and what the knowers' tellings add, each telling's own tilt on each letter, and
+  where she leaves the world's letter, what each organ gave it and hers; with each organ's power over the row, the fold (how long
+  her units run, level 1's units parted into a core, hinges and interfaces) and the margins of what she learned (level 0's cut,
+  the hold's spans, the rings' periods). On the whole rung level 0's cut takes 5 of 196 separators, '.' the last, at 16,028
+  bits (1.2%) less than one fewer; with seven relation lines in ten given an opener, 2,107 bits (0.15%) and one more costing
+  nothing, so successive cuts disagreed and '.' was never agreed: why every binding row fell there. On a spoken "two" the class
+  her hold holds tilts 't' by 2.0, 'z' by 3.0 and 's' by 0.93, the way of the name, but the contexts alone give 's' 378 of 1,000
+  and 't' 84, and her mouth's square makes that 553 and 105: the class is drowned, not wrong.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
