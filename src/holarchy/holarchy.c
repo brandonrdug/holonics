@@ -1332,6 +1332,7 @@ static void cut_of(Registers *r, bool *sep, bool *rest, size_t *space) {
     if (n_order) memcpy(r->cut_order, order, n_order * sizeof *order);
     r->n_cut_cost = (most < n_order ? most : n_order) + 1, r->cut_cost = resized(r->cut_cost, r->n_cut_cost + 1, sizeof *r->cut_cost);
     memcpy(r->cut_cost, c.cost, r->n_cut_cost * sizeof *c.cost), r->cut_k = best_k;
+    r->cut_short = best_k && best_k == (most < n_order ? most : n_order) && best_k < n_order; /* the least at the edge of the search */
     free(c.cost);
     bool *seps = nought(K, sizeof *seps);
     for (size_t b = 0; b < K; b++) sep[b] = rest[b] = false;
@@ -1401,7 +1402,7 @@ static void cut_read(Registers *r) { /* a cut read: two that agree settle it; on
     size_t K = r->kinds, space;
     bool *sep = nought(K + K, sizeof *sep), *rest = sep + K;
     cut_of(r, sep, rest, &space);
-    bool same = r->was_any && space == r->was_space && !memcmp(sep, r->was_sep, K * sizeof *sep) && !memcmp(rest, r->was_rest, K * sizeof *rest), moved = false;
+    bool same = !r->cut_short && r->was_any && space == r->was_space && !memcmp(sep, r->was_sep, K * sizeof *sep) && !memcmp(rest, r->was_rest, K * sizeof *rest), moved = false;
     r->any_agreed = false;
     for (size_t b = 0; b < K; b++) { /* level 0's separators: those this cut and the last agree on */
         bool a = r->was_any && r->was_sep[b] && sep[b];
@@ -1413,6 +1414,17 @@ static void cut_read(Registers *r) { /* a cut read: two that agree settle it; on
                                              * 85 MB took the vowels, and every binding row fell to nought) */
     for (size_t b = 0; b < K; b++) rests[b] = r->agreed[b] && rest[b] && r->was_any && r->was_rest[b];
     size_t space_agreed = space != NONE && r->agreed[space] ? space : NONE;
+    if (r->tell_cuts) { /* the dissection's history: this cut, its count and margins, and what it agreed with the last */
+        size_t k = r->cut_k, c1 = k < r->n_cut_cost ? r->cut_cost[k] : 0, c0 = k && k - 1 < r->n_cut_cost ? r->cut_cost[k - 1] : 0;
+        fprintf(stderr, "DISSECT cut read heard=%zu: %zu of %zu, one fewer %zu bits dearer of %zu; separators", r->heard, k, r->n_cut_order,
+                c0 > c1 ? (c0 - c1) >> HOLD_FRACTION : 0, c1 >> HOLD_FRACTION);
+        for (size_t b = 0; b < K; b++)
+            if (sep[b]) fprintf(stderr, " \\%zu%s", b, r->was_any && r->was_sep[b] ? "" : "(new)");
+        fprintf(stderr, "; let go");
+        for (size_t b = 0; b < K; b++)
+            if (r->was_any && r->was_sep[b] && !sep[b]) fprintf(stderr, " \\%zu", b);
+        fputc('\n', stderr);
+    }
     r->settled = same, r->was_any = true, r->was_space = space;
     memcpy(r->was_sep, sep, K * sizeof *sep), memcpy(r->was_rest, rest, K * sizeof *rest);
     if (memcmp(r->agreed, r->sep, K * sizeof *sep) || memcmp(rests, r->rest, K * sizeof *rest)) {

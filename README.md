@@ -340,7 +340,14 @@ This section is the one place the state is kept; it is rewritten in place.
   bits (1.2%) less than one fewer; with seven relation lines in ten given an opener, 2,107 bits (0.15%) and one more costing
   nothing, so successive cuts disagreed and '.' was never agreed: why every binding row fell there. On a spoken "two" the class
   her hold holds tilts 't' by 2.0, 'z' by 3.0 and 's' by 0.93, the way of the name, but the contexts alone give 's' 378 of 1,000
-  and 't' 84, and her mouth's square makes that 553 and 105: the class is drowned, not wrong.
+  and 't' 84, and her mouth's square makes that 553 and 105: the class is drowned, not wrong. Read as each cut is read, every
+  cut before 8 million letters stands at the most its search tries (16 separators, vowels among them): a world whose two such
+  cuts agreed settled there on 'a', 'e', 'i' and 'o' and never read again, so a cut at the edge of its search now settles
+  nothing (every row of the whole rung the same). With sight the seven-in-ten world's '.' enters at 8 million, leaves at 16 and
+  returns at 33 by 0.15%, where reading ends. On the spoken lines most of the hold's classes tilt "six" by 3 to 19: they part the
+  sound, and "six" is the one name the sound parts. Plain's first pixel after a name has 199 of 1,000 of her flow, and the pixel
+  band drawn as a closed turn weighs it by the band's flow (some 0.3): the square kept it (its drive 542 of 1,000). Plain's full
+  stops are drawn at the contexts' own share at a word's end (12% to 30%, some 8 letters of context): no organ adds them.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
