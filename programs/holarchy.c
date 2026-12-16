@@ -91,6 +91,13 @@ static bool classes_bind;    /* `bindclasses`: the binder's edges fall back to t
 static bool classes_alike;   /* `lexicon`: the letters lent as with `letters`, every class alike: her units' counts alone, spelled out */
 static bool units_lent;      /* `spelled`: every place lent the units through its run, as the letters that may come next */
 static const char *gauged = "prose,world"; /* `gauge=prose,world`: the kinds of row whose writes are heard back for the gauge */
+static bool walls;           /* `walls`: the counters' open mark's closer a wall, floating: the unit before it drawn by its flow met
+                              * by the wall's flow back as near as the wall is, by the mean as far */
+static bool carry;           /* `carry`: a raster's pixels cut into units at the first ring's carry, where the band begins and
+                              * where it ends, as the rings had it having heard as much: no place waits on the card to cut */
+static bool lines;           /* `lines`: the hold's stretches lie against the ends of lines (an utterance and its name one stretch) */
+static bool plain;           /* `plain`: her mouth drives a symbol by its flow alone where nothing ahead sends flow back (an open
+                              * stretch: text), at the letters and at level 1's units, not by its flow met by itself (simplex.h) */
 static bool masked;          /* `masked`: a run of the places not ended by a separator ends where the certainty halved a symbol before */
 static bool units_known; /* `units`: a Steps over level 1's units (Fable's plan, work 3), the unit it foretells spelled to her letters */
 static bool bare;          /* `bare`: no steps and no counters: the medium, its levels and the hold alone, as the bounded medium's
@@ -597,6 +604,58 @@ static Knower units_knower(UnitsTold *u) {
                     units_says_at, units_hear_at, units_hear_rest};
 }
 
+/* Walls (`walls`, Fable's plan after Neon's December 16 work, work 3). Where the counters hold a mark open, its closer is a wall:
+ * a unit known to come. As she says, at a unit's start, level 1 draws the next unit from its candidates' flows each met by the
+ * wall's flow back to it (holarchy_walled), and her letters are told it whole, a letter at a time, until it is spelled. */
+typedef struct { Holarchy *h; const Counters *cs; size_t *spell, len, cap; } Walls;
+
+static void walls_hears(void *self, size_t sym) { (void)self, (void)sym; }
+static void walls_rests(void *self) { ((Walls *)self)->len = 0; }
+
+static bool walls_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
+    Walls *w = self;
+    Holarchy *h = w->h;
+    const Level *L = &h->lv[0];
+    if (!h->saying || h->here >= L->n_places) return false;
+    size_t run = L->places[h->here].at, part = 0;
+    for (size_t x = run; x; x = L->runs.node[x].parent) part++;
+    bool fits = w->len && part <= w->len; /* the run so far a part of the unit being spelled; spelled whole, it is done */
+    for (size_t x = run, i = part; fits && x; x = L->runs.node[x].parent) fits = w->spell[--i] == L->runs.node[x].sym;
+    if (!fits || part == w->len) w->len = 0;
+    if (part == 1 && L->runs.node[run].sym < h->n_cut0 && h->cut0[L->runs.node[run].sym] == CUT_SEP) part = 0, run = 0; /* a
+                                                                         * separator's own run, closed at the next letter */
+    if (!w->len && !part) { /* a unit begins: the innermost open mark's closer, the wall, and the unit drawn before it; how near the
+                             * wall is: its letter's share at each letter while the mark is innermost, over the letters a unit holds */
+        const Counters *c = w->cs;
+        size_t open = counters_innermost(c), closer = NONE, K = c->kinds, all = 0;
+        for (size_t x = 0; open && x < K && closer == NONE; x++)
+            if (c->shuts[x] == open) closer = x;
+        for (size_t x = 0; closer != NONE && c->rows && x < K; x++) all += c->rows[open * K + x];
+        size_t per = h->lv[0].cuts ? h->lv[0].m.heard / h->lv[0].cuts : 1, one = (size_t)1 << HOLD_FRACTION;
+        size_t near = all ? (size_t)(((unsigned __int128)c->rows[open * K + closer] * per << HOLD_FRACTION << 1) / all) : 0; /* now, or next */
+        size_t wall = NONE; /* the closer's own unit: the run of it alone */
+        for (size_t q = 0; closer != NONE && q < L->runs.node[0].kid_len && wall == NONE; q++) {
+            size_t x = L->runs.kid[L->runs.node[0].kid_off + q];
+            if (L->runs.node[x].sym == closer) wall = L->runs.node[x].n;
+        }
+        size_t *first = nought(K + 1, sizeof *first); /* what the counters say of each next letter: a closer not innermost, next to none */
+        counters_tilts(c, first);
+        size_t unit = wall != NONE && wall < L->n_units ? holarchy_walled(h, wall, near < one ? near : one, first, K) : NONE;
+        free(first);
+        size_t len = unit != NONE ? holarchy_spell(h, 0, unit, NULL, 0) : 0;
+        if (len) w->spell = room_for(w->spell, &w->cap, len + 1, sizeof *w->spell), w->len = holarchy_spell(h, 0, unit, w->spell, len);
+    }
+    if (!w->len || part >= w->len) return false;
+    size_t next = w->spell[part];
+    for (size_t x = 0; x < n_sym; x++) tilt[x] = x == next ? (size_t)1 << HOLD_FRACTION << HOLD_FRACTION : 0;
+    *state = 0;
+    return true;
+}
+
+static Knower walls_knower(Walls *w) {
+    return (Knower){w, walls_hears, walls_hears, walls_rests, walls_says, false, true, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
+}
+
 /* Classes of level 1's units (`classes`, Fable's plan, work 4). Each unit keeps which hubs it stood beside, a feature a hub a side
  * (2 h: after hub h, 2 h + 1: before it), the hubs the units heard so often that their count's square passes all heard, fixed at
  * each fit. At each doubling of the units heard the units with features are parted into classes by the hold's rule: a class
@@ -975,11 +1034,35 @@ static size_t brackets_counted(const void *of, size_t sym) { /* the counters' le
     return counters_letter_as(b->cs, sym, b->reg->heard);
 }
 
-typedef struct { Knower sees; Rings *rings; const unsigned char *buf; size_t n, ms; } Seen;
+typedef struct {
+    Knower sees;
+    Rings *rings;
+    const unsigned char *buf;
+    size_t n, ms;
+    size_t heard, period, kept_at; /* as the rings hear in order: how much, and their first ring's period and where it was kept
+                                    * (read by the places beside them, carry) */
+} Seen;
+
+/* The first ring's period as the rings had it on hearing `heard` of the world in order (nought: none yet): the places wait for
+ * them to have heard that much, so where a raster's unit ends is the same however the two run beside each other. */
+static size_t carried(void *of, size_t heard) {
+    Seen *s = of;
+    while (__atomic_load_n(&s->heard, __ATOMIC_ACQUIRE) < heard && __atomic_load_n(&s->heard, __ATOMIC_ACQUIRE) < s->n) {
+        struct timespec ms = {0, 1000000};
+        nanosleep(&ms, NULL);
+    }
+    size_t at = __atomic_load_n(&s->kept_at, __ATOMIC_ACQUIRE);
+    return at && at <= heard ? __atomic_load_n(&s->period, __ATOMIC_ACQUIRE) : 0;
+}
 static void rings_in_order(void *ctx) { /* the world heard by the rings in its order, unsaid, every turn scored */
     Seen *s = ctx;
     size_t t0 = now_ms();
-    for (size_t i = 0; i < s->n; i++) s->sees.hear(s->sees.self, s->buf[i]);
+    for (size_t i = 0; i < s->n; i++) {
+        s->sees.hear(s->sees.self, s->buf[i]);
+        if (!s->kept_at && s->rings->n_ring) /* the first ring kept: its period, and where */
+            __atomic_store_n(&s->period, s->rings->ring[0].period, __ATOMIC_RELEASE), __atomic_store_n(&s->kept_at, i + 1, __ATOMIC_RELEASE);
+        __atomic_store_n(&s->heard, i + 1, __ATOMIC_RELEASE);
+    }
     s->rings->unsaid = false, rings_settle(s->rings), s->ms = now_ms() - t0;
 }
 
@@ -1037,6 +1120,8 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     if (sight) rings.zoned = rings.by_name = rings.centred = true; /* one set of centred figures, several a name (Fable's plan, work 2) */
     if (voiced) knower_name[h.n_knowers] = "voice", h.voiced = true, holarchy_know(&h, holarchy_voice(&h)); /* told first, so met last: what forbids is met before it */
     if (!bare) knower_name[h.n_knowers] = "opens", holarchy_know(&h, opens), knower_name[h.n_knowers] = "steps", holarchy_know(&h, adds);
+    Walls wl = {&h, &cs, NULL, 0, 0};
+    if (walls && !bare) knower_name[h.n_knowers] = "walls", holarchy_know(&h, walls_knower(&wl));
     Classes cls = {.h = &h}; /* the classes of level 1's units (classes) */
     simplex_init(&cls.cm, NULL);
     if (classes_known && levels > 1) holarchy_know_above(&h, classes_knower(&cls)), h.above_share = classes_share, h.above_share_of = &cls;
@@ -1058,6 +1143,8 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     if (bound) knower_name[h.n_knowers] = "registers", holarchy_know(&h, holarchy_registers(&reg));
     Knower sees = rings_knower(&rings);
     if (sight) h.lv[0].m.banded = rings.kinds, h.lv[0].m.band_first = pixel_first; /* her mouth draws a pixel's kinds a band at a time */
+    for (size_t k = 0; k < h.n; k++) h.lv[k].m.plain = plain; /* `plain`: each level's mouth drives by the flow alone */
+    if (lines) h.line_sym = '\n';
     if (sight) knower_name[h.n_knowers] = "rings", holarchy_know(&h, sees), knower_name[h.n_knowers] = "gate", holarchy_know(&h, rings_gate(&rings));
     if (places > 1) {
         size_t bulk = tail && tail < got ? got - tail : got; /* the octets heard as many places */
@@ -1070,7 +1157,8 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         Aside *counting = aside_begin(crew, counters_heard, &heard); /* on a core of their own, beside the places */
         size_t t0 = now_ms();
         rings.unsaid = true; /* nothing is told or said of what the many places hear: the figures learn the same without it */
-        Seen seen = {sees, &rings, buf, sight ? bulk : 0, 0};
+        Seen seen = {sees, &rings, buf, sight ? bulk : 0, 0, 0, 0, 0};
+        if (carry && sight) h.turn_first = pixel_first, h.turn_kinds = rings.kinds, h.carry = carried, h.carry_of = &seen; /* `carry` */
         Knower was[8]; /* with a card of their own the rings hear beside the places, and say nothing there till they have heard */
         if (h.n_knowers) memcpy(was, h.knower, h.n_knowers * sizeof *was); /* bare, there are none */
         for (size_t j = 0; j < h.n_knowers && eye; j++)
@@ -1119,7 +1207,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         }
         if (card) holarchy_lay(&h, NULL);
         free(place), free(sym);
-        aside_end(seeing);
+        aside_end(seeing), h.carry = NULL; /* the rings have heard: her place keeps the period they had */
         if (h.n_knowers) memcpy(h.knower, was, h.n_knowers * sizeof *was); /* the rings have heard */
         if (sight) fprintf(stderr, "rings: %zu figures, %zu rings and %zu above, the turn %zu places\n", rings.n_figure, rings.n_ring, rings.n_above, rings_places(&rings));
         fprintf(stderr, "heard: the rings in order in %zu ms%s, %zu places in %zu ms, second half millibits a letter=%zu\n", seen.ms,
@@ -1321,12 +1409,14 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         fprintf(stderr, "\ncounters letters=%zu\n", cs.n_letters), steps_kept(&st, "");
         if (h.knows_above) steps_kept(&ust, " of units");
     }
+    fprintf(stderr, "moments of many places begun on the card while the cores went on: %zu of %zu\n", h.moments_apart, h.moments_many);
+    fprintf(stderr, "hold: %zu classes over stretches of %zu units, the line's end %s (%zu units)\n", h.hold.n_cls, h.hold.span, h.hold.ends ? "given" : "none", h.ends_cap);
     if (cls.fits) fprintf(stderr, "classes of units: %zu fits, %zu classes, %zu hubs next\n", cls.fits, cls.n_class, cls.n_hubs);
     for (size_t k = 0; k < cls.n_class; k++) free(cls.member[k]);
     for (size_t u = 0; u < cls.cap; u++) free(cls.feat[u]);
     free(cls.member), free(cls.n_member), free(cls.class_count), free(cls.count), free(cls.hub_of), free(cls.feat), free(cls.n_feat), free(cls.feat_cap);
     free(cls.class_of), free(cls.last), free(cls.port), free(cls.mass), simplex_free(&cls.cm), free(cls.sx_off), free(cls.sx_cls), free(cls.sx_sum), free(cls.tilt), free(cls.seen_at), free(cls.seen_u);
-    steps_free(&st), steps_free(&ust), free(ut.last), counters_free(&cs), holarchy_registers_free(&reg), holarchy_free(&h), rings_free(&rings), simplex_free(&mouth);
+    free(wl.spell), steps_free(&st), steps_free(&ust), free(ut.last), counters_free(&cs), holarchy_registers_free(&reg), holarchy_free(&h), rings_free(&rings), simplex_free(&mouth);
     card_close(eye);
 }
 
@@ -1514,6 +1604,10 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "bindclasses")) classes_known = classes_bind = true;
         else if (!strcmp(argv[i], "masked")) masked = true;
         else if (!strncmp(argv[i], "gauge=", 6)) gauged = argv[i] + 6;
+        else if (!strcmp(argv[i], "plain")) plain = true;
+        else if (!strcmp(argv[i], "lines")) lines = true;
+        else if (!strcmp(argv[i], "carry")) carry = true;
+        else if (!strcmp(argv[i], "walls")) walls = true;
         else if (!strcmp(argv[i], "lexicon")) classes_known = classes_letters = classes_alike = true;
         else if (!strcmp(argv[i], "spelled")) units_lent = true;
         else if (!strncmp(argv[i], "save=", 5)) save_to = argv[i] + 5;

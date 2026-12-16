@@ -275,6 +275,7 @@ typedef struct {
     size_t sp_port, sp_flow, n_sp, gather, gathered, n_gather;
     size_t shift, block, n_blocks, blocks, red;
     size_t key, weight;                             /* each port's key and each key's weight, or nought */
+    size_t plain;                                   /* each port driven by its flow alone, not met by itself */
 } WriteOps;
 
 typedef struct Simplex {
@@ -359,6 +360,9 @@ typedef struct Simplex {
     size_t d_f_u0, d_f_u1, d_f_out;
     size_t banded, band_first, *band_key, *band_w, band_cap; /* her mouth draws `banded` symbols from `band_first` as one pixel's
                                                   * kinds (the mouth by bands), and the ports' keys and the kinds' weights it lays */
+    bool plain;                  /* her mouth drives each port by its flow alone (nothing comes back from ahead: an open stretch),
+                                  * not by its flow met by itself; a pixel's kinds, a turn that closes, still drive as their flow met
+                                  * by itself, shared by their flows */
     void (*traced)(void *self, struct Simplex *s); /* a reader of the flow she writes from, before the mouth (on the cores), and its self */
     void *trace_self;
 } Simplex;
@@ -502,6 +506,10 @@ void simplex_tell_floored(Simplex *s, size_t k, const size_t *tilt, size_t n_sym
 
 /* The ports' flow (sums to W) for the active vertices as they stand. */
 void simplex_flow(Simplex *s);
+/* What the flow would give the symbol `wall` were she to follow the n symbols of `path` from here: the wave moved by each, the
+ * wall listened for, and the wave put back as it was (nothing learns, the stretches do not take the path). The flow back from a
+ * wall to a candidate before it (Fable's plan after Neon's December 16 work, work 3). Nought for a symbol never heard. */
+size_t simplex_flow_after(Simplex *s, const size_t *path, size_t n, size_t wall);
 /* The most that flow gives one port, of the ports each active context holds most counts for: what a step leaves as its
  * certainty, with nothing moved. */
 size_t simplex_most(Simplex *s);

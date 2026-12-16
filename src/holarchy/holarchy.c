@@ -79,7 +79,7 @@ void holarchy_init(Holarchy *h, size_t levels) {
     hold_init(&h->hold);
     h->letters = true;
     saying_clear(&h->said, 0);
-    h->said_class = NONE;
+    h->said_class = NONE, h->line_sym = NONE, h->last_unit = NONE;
 }
 
 void holarchy_surfaces(Holarchy *h, Crew *crew, Card *card) {
@@ -98,7 +98,7 @@ void holarchy_free(Holarchy *h) {
         Level *L = &h->lv[k];
         simplex_free(&L->m), runs_free(&L->runs), free(L->unit_node), free(L->unit_gone), free(L->unit_wait), free(L->places), free(L->out), free(L->cut), free(L->begun);
     }
-    free(h->lv), free(h->tilt), free(h->drawn), free(h->first), free(h->lt), free(h->cut0);
+    free(h->lv), free(h->tilt), free(h->drawn), free(h->first), free(h->lt), free(h->cut0), free(h->ends_line);
     lendings_free(h->lending, h->n_lending);
     for (size_t p = 0; p < h->n_places; p++) lendings_free(h->places[p].lending, h->places[p].n_lending);
     for (size_t c = 0; c < h->n_scratch; c++) free(h->scratch[c].spell), free(h->scratch[c].out);
@@ -532,8 +532,8 @@ static void level_enter(Level *L, size_t here, size_t k) {
         memset(L->places + L->n_places, 0, (most - L->n_places) * sizeof *L->places);
         L->n_places = most;
     }
-    L->places[here] = (Run){L->at, L->held, L->heard, L->prev};
-    L->at = L->places[k].at, L->held = L->places[k].held, L->heard = L->places[k].heard, L->prev = L->places[k].prev;
+    L->places[here] = (Run){L->at, L->held, L->heard, L->prev, L->turned};
+    L->at = L->places[k].at, L->held = L->places[k].held, L->heard = L->places[k].heard, L->prev = L->places[k].prev, L->turned = L->places[k].turned;
     simplex_enter(&L->m, k);
 }
 
@@ -668,9 +668,24 @@ static void cut_taken(Holarchy *h) {
 /* Whether a place's run ends before `sym`: at the bottom, once the binder has read a cut, before and after each separator, so
  * level 1 hears words and the marks between them; else where its certainty halved (the most the wave gives one port below half
  * of what the last wave held). */
+static void line_ended(Holarchy *h, size_t u, bool ends) { /* unit u of level 0 ends a line, or does not */
+    if (u >= h->ends_cap) {
+        size_t cap = room_past(u + 1);
+        h->ends_line = resized(h->ends_line, cap, sizeof *h->ends_line);
+        memset(h->ends_line + h->ends_cap, 0, (cap - h->ends_cap) * sizeof *h->ends_line), h->ends_cap = cap;
+    }
+    h->ends_line[u] = ends;
+}
+
+static bool turned(const Holarchy *h, size_t sym) { return h->turn_period && sym - h->turn_first < h->turn_kinds; } /* of the band */
+
 static bool run_ends(const Holarchy *h, size_t k, const Level *L, const Run *r, size_t sym, size_t most) {
     if (!r->at) return false;
     size_t last = L->runs.node[r->at].sym;
+    if (!k && (turned(h, sym) || turned(h, last))) /* the turned band: a unit at each carry of the first ring, and where the band
+                                                     * begins or ends, known from the place alone */
+        return turned(h, sym) != turned(h, last) || r->turned % h->turn_period == 0 || (h->masked && h->many && r->held < r->prev - (r->prev >> 1));
+        /* masked too: and inside a ring's turn where the certainty halved a symbol before, known as the moment begins */
     if (!k && sym < h->n_cut0 && last < h->n_cut0 && h->cut0[sym] && h->cut0[last]) return h->cut0[sym] == CUT_SEP || h->cut0[last] == CUT_SEP;
     if (!k && h->masked && h->many) return r->held < r->prev - (r->prev >> 1); /* masked: the certainty halved a symbol before */
     return most < r->held - (r->held >> 1);
@@ -685,7 +700,11 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     bool asked = h->asking && n == 1 && place[0] == h->here; /* a question at her place: heeded, nothing counted */
     if (!k) cut_taken(h);
     if (k == 1) {
-        for (size_t i = 0; i < n; i++) hold_enter(&h->hold, place[i]), (asked ? hold_heed : hold_hear)(&h->hold, sym[i]);
+        if (h->line_sym != NONE) h->hold.ends = h->ends_line, h->hold.n_ends = h->ends_cap; /* the units that end a line */
+        for (size_t i = 0; i < n; i++) {
+            hold_enter(&h->hold, place[i]), (asked ? hold_heed : hold_hear)(&h->hold, sym[i]);
+            if (place[i] == h->here) h->last_unit = sym[i];
+        }
         for (size_t i = 0; i < n && h->n_wrote; i++) { /* she hears again after saying: her lendings hold what she heard */
             if (place[i] != h->here) continue;
             Lendings *P = &h->places[h->here];
@@ -732,8 +751,9 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     for (size_t i = 0; i < n && apart && !h->masked; i++) {
         const Run *r = &L->places[place[i]];
         size_t last = r->at ? L->runs.node[r->at].sym : NONE;
-        apart = !r->at || (sym[i] < h->n_cut0 && last < h->n_cut0 && h->cut0[sym[i]] && h->cut0[last]);
+        apart = !r->at || (sym[i] < h->n_cut0 && last < h->n_cut0 && h->cut0[sym[i]] && h->cut0[last]) || turned(h, sym[i]) || turned(h, last);
     }
+    if (!k && n > 1) h->moments_many++, h->moments_apart += apart;
     bool top = k && k + 1 == h->n; /* the top above the bottom: no level hears its units, so it keeps no runs (level 1's held a
                                     * node for nearly every unit it heard, and on 64 MB of 16,384 places took 4.5 of 62 seconds) */
     if (top && !asked && n > 1 && !h->knows_above) { /* the top's moment begun, and ended once the bottom's own work is done: its
@@ -759,7 +779,9 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         if (!L->cut[i]) continue;
         h->units += counting;
         size_t had = L->n_units;
-        L->cut[nc] = place[i], unit[nc++] = unit_of(h, L, r->at), r->at = 0, L->cuts++;
+        L->cut[nc] = place[i], unit[nc++] = unit_of(h, L, r->at), L->cuts++;
+        if (!k && h->line_sym != NONE) line_ended(h, unit[nc - 1], L->runs.node[r->at].sym == h->line_sym);
+        r->at = 0;
         h->asked_names += asked && L->n_units > had;
         if (!k && !counting) lendings_on(&h->places[place[i]], NONE);
     }
@@ -769,6 +791,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     for (size_t i = 0; i < n; i++) {
         Run *r = &L->places[place[i]];
         if (!top) r->at = L->cut[i] != NONE ? L->cut[i] : runs_child(&L->runs, r->at, sym[i], NONE);
+        if (!k) r->turned = turned(h, sym[i]) ? r->turned + 1 : 0;
         if (!apart) r->prev = r->held, r->held = L->out[i].most;
         if (!asked && ++r->heard > L->most) L->most = r->heard;
     }
@@ -795,8 +818,9 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
 static void park(Holarchy *h, bool away) {
     for (size_t k = 0; k < h->n; k++) {
         Level *L = &h->lv[k];
-        if (away) L->places[h->here] = (Run){L->at, L->held, L->heard, L->prev};
-        else L->at = L->places[h->here].at, L->held = L->places[h->here].held, L->heard = L->places[h->here].heard, L->prev = L->places[h->here].prev;
+        if (away) L->places[h->here] = (Run){L->at, L->held, L->heard, L->prev, L->turned};
+        else L->at = L->places[h->here].at, L->held = L->places[h->here].held, L->heard = L->places[h->here].heard, L->prev = L->places[h->here].prev,
+             L->turned = L->places[h->here].turned;
     }
     Lendings *p = &h->places[h->here];
     if (away) *p = (Lendings){h->lending, h->n_lending, h->lending_cap, h->prompt_at}, h->lending = NULL, h->n_lending = h->lending_cap = 0;
@@ -838,6 +862,8 @@ void holarchy_registers_read(Holarchy *h);
 void holarchy_moment(Holarchy *h, size_t n, const size_t *place, const size_t *sym) {
     h->writing = h->say_began = false, h->many = n > 1;
     if (!n) return;
+    if (h->carry && n > 1) h->turn_period = h->carry(h->carry_of, h->heard_all); /* as the rings had it, having heard as much */
+    h->heard_all += n;
     size_t was = moment_begun(h, place[n - 1]);
     level_moment(h, 0, n, place, sym);
     moment_ended(h, was);
@@ -1057,14 +1083,48 @@ size_t holarchy_say(Holarchy *h) {
         }
         size_t next = runs_find(&L->runs, r->at, sym);
         r->at = next != NONE ? next : runs_child(&L->runs, r->at, sym, NONE), r->held = most;
+        if (!k) r->turned = turned(h, sym) ? r->turned + 1 : 0;
         if (!k) lendings_on(&h->places[here], sym);
         if (unit == NONE || k + 1 == h->n) break;
         Simplex *up = &h->lv[k + 1].m; /* the level above follows the unit, its certainty read before it does */
         most = up->n_ports ? simplex_most(up) : 0, sym = unit;
-        (up->learns ? simplex_learn : simplex_follow)(up, unit);
+        (up->learns ? simplex_learn : simplex_follow)(up, unit), h->last_unit = unit;
     }
     moment_ended(h, was);
     return said;
+}
+
+size_t holarchy_walled(Holarchy *h, size_t wall, size_t near, const size_t *first, size_t n_first) {
+    Simplex *m = h->n > 1 ? &h->lv[1].m : NULL;
+    if (!m || !m->n_ports || wall >= m->port_of_len || m->port_of[wall] == NONE || h->last_unit == NONE) return NONE;
+    size_t np = m->n_ports, *cand = nought(np + 1, sizeof *cand), n = simplex_followers(m, h->last_unit, cand), half = SPAN_PLACES >> 1 >> 1;
+    size_t one = (size_t)1 << half;
+    bool has_wall = false;
+    for (size_t i = 0; i < n; i++) has_wall |= cand[i] == m->port_of[wall];
+    if (!has_wall) cand[n++] = m->port_of[wall];
+    simplex_flow(m);
+    size_t *flow = nought(n + 1, sizeof *flow), *back = nought(n + 1, sizeof *back), *drive = nought(n + 1, sizeof *drive), unit = NONE, any = 0;
+    for (size_t i = 0; i < n; i++) flow[i] = m->flow[cand[i]];
+    unsigned __int128 met = 0, all = 0;
+    for (size_t i = 0; i < n; i++) { /* the wall's flow back to each candidate: had she said it, or it is the wall */
+        size_t u = m->port_sym[cand[i]];
+        back[i] = (u == wall ? m->wave : simplex_flow_after(m, &u, 1, wall)) >> half;
+        met += (unsigned __int128)(flow[i] >> half) * back[i], all += flow[i] >> half;
+    }
+    size_t mean = all ? (size_t)(met / all) : 0, far = near < one ? one - near : 0; /* the flow back the candidates' flows give on
+                                                                                      * the mean, and the chance the wall is further */
+    for (size_t i = 0; i < n; i++) { /* where the wall floats: met as near as it is near, and on the mean as far as it is far; and
+                                      * weighed by what the letters' knowers say of the unit's first letter */
+        drive[i] = (flow[i] >> half) * ((far * mean + (near < one ? near : one) * back[i]) >> half);
+        size_t u = m->port_sym[cand[i]], x = u < h->lv[0].n_units ? h->lv[0].unit_node[u] : 0, at = 0;
+        for (; x; x = h->lv[0].runs.node[x].parent) at = x;
+        size_t a = at ? h->lv[0].runs.node[at].sym : NONE;
+        if (first && a != NONE) drive[i] = a < n_first ? (size_t)(((unsigned __int128)drive[i] * first[a]) >> half) : 0;
+        any |= drive[i];
+    }
+    if (any) unit = m->port_sym[cand[simplex_pick_of(m, drive, n)]];
+    free(cand), free(flow), free(back), free(drive);
+    return unit;
 }
 
 size_t holarchy_spell(const Holarchy *h, size_t k, size_t unit, size_t *out, size_t cap) {

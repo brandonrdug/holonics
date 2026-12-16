@@ -253,6 +253,23 @@ This section is the one place the state is kept; it is rewritten in place.
   frontier holds what it opened and has not yet closed, so the places' prefixes laid end to end wander as the root of the
   places, past the bound, and no pair balances. The binder lost ( ) [ ] { } as separators, and closing 0 of 8 for 3, names 1
   of 4 for 3: not kept; the counters hear the world in order, read as of what the binder has heard.
+- **An utterance's holder** (`lines`; Fable's plan after Neon's December 16 work, work 5). With `lines` the hold's stretches lie
+  against the ends of lines, so an utterance and its name are one stretch. On the whole rung with the cells laid, holding the
+  class her line's units score best as she begins to say names 30 of 500 spoken digits (36 without), with stretches against line
+  ends 15, and her drawings break (14 of 160 named as asked): the line ends also part the rasters. On the 2,500 spoken lines alone
+  a line is some 11 of her units (the cells' runs), and a split must pay a place a stretch: one or two classes, 46 to 48 named.
+  Each cell a unit of its own, the hold grows 112 to 123 classes and names 56 to 62 (48 with no class held); stretches of 128,
+  221 classes and 76; its splits seeded by the unit before a line's end, 39 to 46 classes and 60 to 77. Its classes are of the
+  sound: the name is one unit in some 120 of a line and cuts no side. The lattice's own kinds put to the plain table of counts a
+  name name 108 to 126 of 500 (the cells 208, overlapping charts 219). Not kept.
+- **Queued moments** (`masked`, `carry`; Fable's plan after Neon's December 16 work, work 6). A moment of many places is begun on
+  the card while the cores go on only where every place's cut needs nothing the card answers. On the 2k rung that held for 1 of
+  2,048 moments: a raster's units ended where her certainty halved. Cut at the first ring's carry (`carry`: a unit of pixels
+  ends at each carry of the first ring the rings have kept, read as of what the rings had heard in order) 1,906 of 2,048 begin
+  apart and the whole rung takes 196 seconds against 232 (the card waited on 62 against 84), but the judge names 93 of her 160
+  drawings (126): a row of a raster is a unit nearly never heard twice. Cut where the certainty halved a symbol before (`masked`,
+  known as the moment begins) every moment begins apart, 5,197 of 5,197, the rung takes 216 seconds and the judge names 129;
+  both carry and that, 101.
 - **Classes of units** (Fable's plan, work 4; open). Half a megabyte each of prose and of code kept back from the whole rung's
   world and heard after it at her place, level 1's own bits a unit: prose 16.51 after a pair of units level 1 never heard,
   3.97 after one it heard; code 16.42 and 3.27. With `classes` each unit keeps which hubs (units heard so often that their
@@ -294,6 +311,17 @@ This section is the one place the state is kept; it is rewritten in place.
   81), marks 185 (207), distinct tokens 507 (639); 8 of the 36 fall into a run of marks (4); the middle write's longest run
   standing verbatim in what she heard is 38 octets (29). She is five times surer of her writing than of the world's, and says
   a pair again two and a half times as often. Every row the panel asked before is the same.
+- **Walls that send their flow back** (`walls`, [`holarchy_walled`](src/holarchy/holarchy.h), `simplex_flow_after`; Fable's plan
+  after Neon's December 16 work, work 3). On her own units of kept-back text, a unit known 1 to 5 units ahead takes 0.43, 0.52,
+  0.12, 0.05 and 0.00 bits off the next: a wall reaches two words. Where the counters hold a mark open its closer is a wall whose
+  place floats: at a unit's start level 1 draws the next unit by each candidate's flow met by the closer's flow back to it, as
+  near as the counters say the closer is (its share of the next letter while its mark is innermost, over a unit's letters, now
+  or next) and by the candidates' mean as far, each weighed by what the counters say of its first letter; her letters spell it.
+  On the whole rung 6 of 8 close rows close (3), 4 of 4 blocks (3), 182 of 240 open rows (148; the world 156) and none breaks;
+  her free writes say a pair again 139 times in 1,000 (184; 81), distinct tokens 562 (525; 639), heard back 848 millibits (777),
+  longest copied 35 (38; 29), runs of marks in 11 of 36 (8; 4). Pinned to come within a unit it broke 14 open rows; floating
+  without the counters' first letters it overrode their veto on a closer not innermost and broke 15; told nearer (within a unit
+  only), 3 close rows and 225 pairs again. Paired with the plain mouth the gauge goes further again. Off unless asked.
 - **Role, not place** (`tools/logic_panel.py openers`; Fable's plan after Neon's December 16 work, work 4). The school's relation
   shapes all put the answer at the line's start, so her binder learned a register's place in its stretch. Laid again with an
   opener before three of ten relation lines ("At noon, ", "Once ", "That evening "; none of the panel's own), on the whole rung
@@ -417,8 +445,12 @@ This section is the one place the state is kept; it is rewritten in place.
   pixels are 552 of the world's 1,000 octets, so the ground's escape inside prose is mostly pixels, and drawn by their flow they
   come; a write that stays text moves toward the world (the 23rd: heard back 1,818 millibits a letter, 32 pairs again in 1,000,
   704 distinct; the world's own 5,034, 68, 628). The square was keeping a pixel out of words only by accident: a pixel is a turn
-  that closes on itself, and under the plain mouth the band now drives as its own flow met by itself (on the branch, measured
-  next on the whole rung).
+  that closes on itself: under the plain mouth the band now drives as its own flow met by itself, each kind its share by its
+  flow (`band_closed`). On the whole rung pixels stand in 21 rows (73 with the square, 142 before); counted apart from the words,
+  her free writes say a pair again 190 times in 1,000 (with the square 184, the world 81), distinct tokens 526 (525, 639), heard
+  back 1,590 millibits a letter (777, 4,215), the longest copied 24 (38, 29); her full stops come twice as often as the world's
+  (marks 362; 174, 207); the judge names 132 drawings (126), and after a name alone she begins a raster 15 times of 160 (89).
+  Off unless asked (`plain`): nearer the world on two counts and further on two.
 - **A junction that multiplies was measured and not built.** A lent junction's saying multiplied onto the contexts' flow,
   its exponents learned, took 0.6% fewer bits than she does (scratch). Twin: PAQ7's logistic mixing.
 - **Binding** ([`holarchy_registers`](src/holarchy/holarchy.h)): on units cut by separators read off her own counts. Each

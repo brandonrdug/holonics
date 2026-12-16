@@ -55,6 +55,7 @@ typedef struct {                      /* runs, a tree from node 0, the empty run
 typedef struct {
     size_t at, held, heard;
     size_t prev;        /* the most the wave before the last gave one port (masked) */
+    size_t turned;      /* the symbols of the turned band heard in a row before the last (carry) */
 } Run;
 
 enum { CUT_FREE, CUT_WORD, CUT_SEP };
@@ -71,6 +72,7 @@ typedef struct {
     size_t at;                        /* where the unit being heard has reached */
     size_t held;                      /* the most the last wave gave one port */
     size_t prev;                      /* and the wave before it (masked) */
+    size_t turned;                    /* the turned band's symbols heard in a row (carry) */
     size_t heard, most;               /* the units this place has heard, and the most any place has */
     Run *places;                      /* every other place's: where its unit has reached, its certainty and what it heard */
     size_t n_places, places_cap;
@@ -169,6 +171,16 @@ typedef struct {
     size_t *through, *ended, counted_cap, units;
     /* The class held, told to the letters as she says (holarchy_voice): its paying units laid with their bags, by their counts. */
     bool voiced, saying, say_began;
+    size_t last_unit;            /* the last unit level 1 heard or followed at her place (NONE: none yet) */
+    size_t moments_apart, moments_many; /* the bottom's moments of many places begun on the card while the cores went on, and all */
+    size_t turn_first, turn_kinds; /* a turned band: the kinds of one thing a ring turns over (a pixel's), from turn_first */
+    size_t turn_period, heard_all; /* the first ring's period as of what the places have heard, all together (none: nought) */
+    size_t (*carry)(void *of, size_t heard); /* the first ring's period as the rings had it on hearing that much in order (carry) */
+    void *carry_of;
+    size_t line_sym;             /* the symbol that ends a line (NONE: none): the hold's stretches lie against the ends of lines, a
+                                  * unit of level 0 whose run ends with it ending one (an utterance and its name held as one stretch) */
+    bool *ends_line;             /* by unit of level 0: whether its run ends with line_sym */
+    size_t ends_cap;
     size_t said_class, said_units, *said_drawn, said_drawn_cap;
     Saying said;
     size_t *v_ground, *v_held, v_cap;  /* a saying's room: by symbol */
@@ -329,6 +341,14 @@ size_t holarchy_write(Holarchy *h, size_t *out, size_t cap);
 
 /* One bottom symbol from the bottom's wave, every level moving on as when she hears; NONE where she has heard nothing. */
 size_t holarchy_say(Holarchy *h);
+/* A wall: a unit of level 0 (a symbol of level 1) known to come, `near` (to 2^-16) the chance it comes now or next, its place
+ * floating. At her place, the unit level 1 says next, each candidate (a unit heard after the last unit level 1 heard or said
+ * there, and the wall) driven by its flow met by the flow that comes back to it from the wall (the wall's flow had she said it;
+ * the wall's own, the whole wave) as near as the wall is near, and by the candidates' mean flow back as far as it is further:
+ * a wall that may come later tells nothing of now. Level 1's mouth draws the unit from those drives by its carried remainder;
+ * nothing takes the least cost. NONE where level 1 has nothing to say (Fable's plan after Neon's December 16 work, work 3). */
+size_t holarchy_walled(Holarchy *h, size_t wall, size_t near, const size_t *first, size_t n_first); /* first: each letter's tilt
+                                                                     * from the letters' knowers, to 2^-16, on a unit's first letter */
 
 /* A unit of level k as its symbols of level k, into out (room for cap); returns how many it wrote, or with out NULL its length. */
 size_t holarchy_spell(const Holarchy *h, size_t k, size_t unit, size_t *out, size_t cap);

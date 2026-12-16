@@ -3048,6 +3048,21 @@ static void band_weigh(Simplex *s, const size_t *f) {
     simplex_weigh(s, s->band_key, np, s->band_w, K + 1);
 }
 
+/* Driven plain, every symbol by its flow alone but a pixel: a pixel is a turn that closes on itself, so the kinds together drive as
+ * their flow met by itself, each kind its share by its flow: each kind weighed by the band's flow over the wave. Where the band
+ * has little flow (the ground's escape inside prose, which is mostly pixels) a pixel has its square's little; inside a raster,
+ * where the band holds nearly all, its kinds drive by their flows as a letter does (Brandon, December 16: pixels flooded prose). */
+static void band_closed(Simplex *s, const size_t *f) {
+    size_t K = s->banded, np = s->n_ports, half = SPAN_PLACES >> 1 >> 1, all = 0;
+    s->band_key = room_for(s->band_key, &s->band_cap, (np > K ? np : K) + 1, sizeof *s->band_key);
+    s->band_w = resized(s->band_w, s->band_cap, sizeof *s->band_w);
+    for (size_t x = 0; x < K; x++) all = sum(all, f[x], "the band's flow");
+    s->band_w[0] = (size_t)1 << half;
+    for (size_t x = 0; x < K; x++) s->band_w[x + 1] = (all >> half) < ((size_t)1 << half) ? all >> half : (size_t)1 << half;
+    for (size_t p = 0; p < np; p++) s->band_key[p] = s->port_sym[p] - s->band_first < K ? s->port_sym[p] - s->band_first + 1 : 0;
+    simplex_weigh(s, s->band_key, np, s->band_w, K + 1);
+}
+
 static size_t weighed(const Simplex *s, const size_t *tilt, size_t p) { /* port p's tilt, weighed by its key's weight, to 2^-16 */
     size_t t = tilt ? tilt[p] : (size_t)1 << (SPAN_PLACES >> 1 >> 1);
     if (!s->weight) return t;
@@ -3081,7 +3096,7 @@ size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to) {
         size_t *kf = nought(s->banded, sizeof *kf);
         for (size_t x = 0, i = nc; x < s->banded; x++)
             if (x + s->band_first < s->port_of_len && s->port_of[x + s->band_first] != NONE) kf[x] = cf[i++];
-        band_weigh(s, kf), free(kf);
+        (s->plain ? band_closed : band_weigh)(s, kf), free(kf);
     }
     for (size_t i = 0; i < nc; i++)
         if (best_p == NONE || cf[i] > best_f || (cf[i] == best_f && cand[i] < best_p)) best_p = cand[i], best_f = cf[i];
@@ -3092,7 +3107,7 @@ size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to) {
         if (tilt && !w->tilted) from = 0, to = np, w->tilted = true;
         if (tilt && to > from) card_put(w->card, w->tilt + from * sizeof *tilt, tilt + from, (to - from) * sizeof *tilt);
         size_t top[] = {0, 0}; /* all the drives, the most tilt */
-        o.tilt = tilt ? w->tilt : 0;
+        o.tilt = tilt ? w->tilt : 0, o.plain = s->plain;
         if (s->weight) { /* the keys not yet there, and every key's weight */
             if (s->n_weigh < np) refuse("a port weighed with no key");
             if (np > w->keyed) card_put(w->card, w->weigh_key + w->keyed * sizeof(size_t), s->weigh_key + w->keyed, (np - w->keyed) * sizeof(size_t));
@@ -3116,7 +3131,8 @@ size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to) {
     size_t *drive = nought(np, sizeof *drive), all_d = 0, top_r = 0;
     for (size_t p = 0; p < np; p++) {
         size_t f = s->flow[p] >> (SPAN_PLACES >> 1 >> 1);
-        if (ckd_mul(&drive[p], f, f)) refuse("a drive");
+        if (s->plain) drive[p] = f;
+        else if (ckd_mul(&drive[p], f, f)) refuse("a drive");
         if (!tilt && !s->weight) continue;
         all_d = sum(all_d, drive[p], "the drives");
         if (weighed(s, tilt, p) > top_r) top_r = weighed(s, tilt, p);
@@ -3266,6 +3282,46 @@ size_t simplex_heed(Simplex *s, size_t sym) {
     }
     stretches_push(s, y), hop(s, y), s->steps++, s->moments++;
     return said;
+}
+
+size_t simplex_flow_after(Simplex *s, const size_t *path, size_t n, size_t wall) {
+    if (s->laid.card) refuse("a wall's flow asked while the medium is laid on the card");
+    if (wall >= s->port_of_len || s->port_of[wall] == NONE) return 0;
+    for (size_t i = 0; i < n; i++)
+        if (path[i] >= s->port_of_len || s->port_of[path[i]] == NONE) return 0; /* a path through a symbol never heard */
+    size_t act_len = s->act_len, prev_len = s->prev_len, n_told = s->n_told, n_lent = s->n_lent, changes = s->n_changes;
+    size_t *act = nought(act_len + 1, sizeof *act), *wave = nought(act_len + 1, sizeof *wave), *prev = nought(prev_len + 1, sizeof *prev);
+    size_t *lent = nought((n_lent << 1 << 1) + 1, sizeof *lent); /* each lent junction's length, total, hold and escape: a hop clears them */
+    if (act_len) memcpy(act, s->act_list, act_len * sizeof *act);
+    if (prev_len) memcpy(prev, s->prev_list, prev_len * sizeof *prev);
+    for (size_t i = 0; i < act_len; i++) wave[i] = s->v_wave ? s->v_wave[act[i]] : 0;
+    for (size_t j = 0; j < n_lent; j++) {
+        size_t *l = lent + (j << 1 << 1);
+        l[0] = s->lent[j].len, l[1] = s->lent[j].total, l[1 + 1] = s->lent[j].held, l[1 + 1 + 1] = s->lent[j].escape;
+    }
+    for (size_t i = 0; i < n; i++) hop(s, s->port_of[path[i]]);
+    size_t f;
+    if (ground_in_order(s)) f = listen(s, s->port_of[wall], s->n_ports, false).flow;
+    else simplex_flow(s), f = s->flow[s->port_of[wall]];
+    for (size_t i = 0; i < s->act_len; i++) { /* the wave as it was */
+        bf_unset(&s->act_v, s->act_list[i]);
+        if (s->v_wave) s->v_wave[s->act_list[i]] = 0;
+    }
+    for (size_t i = 0; i < s->prev_len; i++) bf_unset(&s->prev_act_v, s->prev_list[i]);
+    s->act_list = room_for(s->act_list, &s->act_cap, act_len + 1, sizeof *s->act_list), s->act_len = act_len;
+    s->prev_list = room_for(s->prev_list, &s->prev_cap, prev_len + 1, sizeof *s->prev_list), s->prev_len = prev_len;
+    for (size_t i = 0; i < act_len; i++) {
+        s->act_list[i] = act[i], bf_set(&s->act_v, act[i]);
+        if (s->v_wave) s->v_wave[act[i]] = wave[i];
+    }
+    for (size_t i = 0; i < prev_len; i++) s->prev_list[i] = prev[i], bf_set(&s->prev_act_v, prev[i]);
+    for (size_t j = 0; j < n_lent; j++) {
+        const size_t *l = lent + (j << 1 << 1);
+        s->lent[j].len = l[0], s->lent[j].total = l[1], s->lent[j].held = l[1 + 1], s->lent[j].escape = l[1 + 1 + 1];
+    }
+    s->n_told = n_told, s->n_changes = changes;
+    free(act), free(wave), free(prev), free(lent);
+    return f;
 }
 
 size_t simplex_most(Simplex *s) {
