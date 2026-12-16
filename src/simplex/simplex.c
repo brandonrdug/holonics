@@ -220,9 +220,10 @@ static size_t edge_new(Simplex *s, size_t v, size_t port) {
     if (v == s->ground && port != at) s->ground_unordered = true;
     records_move(&s->ex.r, off + at + 1, off + at, len - at);
     size_t e = off + at;
-    field_put(&s->ex.r, e, E_PORT, port), field_put(&s->ex.r, e, E_COUNT, 0);
+    field_put(&s->ex.r, e, E_PORT, port), field_put(&s->ex.r, e, E_COUNT, 0), field_put(&s->ex.r, e, E_EPOCH, s->moments >> EPOCH_PLACES);
     vput(s, v, V_EDGE_LEN, len + 1);
     if (len && top >= at) vput(s, v, V_TOP, top + 1);
+    if (v != s->ground) s->port_held[port]++;
     s->n_edges++;
     if (v == s->ground) at == len ? ground_grown(s) : ground_laid(s);
     return e;
@@ -427,15 +428,27 @@ void simplex_compact(Simplex *s, size_t keep) {
     for (size_t v = 0; v < n; v++) { /* a leaf let go leaves its depth's tallies */
         if (!gone[v]) continue;
         Tally *t = tally_at(s, vf(s, v, V_DEPTH));
-        for (size_t e = vf(s, v, V_EDGES), end = e + vf(s, v, V_EDGE_LEN); e < end; e++) tally(t, e_count(s, e), false);
-        s->n_edges -= vf(s, v, V_EDGE_LEN), s->n_faces--;
+        for (size_t e = vf(s, v, V_EDGES), end = e + vf(s, v, V_EDGE_LEN); e < end; e++) tally(t, e_count(s, e), false), s->port_held[e_port(s, e)]--;
+        s->n_edges -= vf(s, v, V_EDGE_LEN), s->n_faces--, s->port_held[vf(s, v, V_LAST)]--;
     }
     Blocks ex = {.r = records_of(E_FIELDS, 0)}, fx = {.r = records_of(F_FIELDS, 0)};
     for (size_t v = 0; v < n; v++) { /* the runs of those kept laid anew, a face leading to a leaf let go left out */
         if (gone[v]) continue;
-        size_t ne = vf(s, v, V_EDGE_LEN), oe = vf(s, v, V_EDGES), nf = 0, of = vf(s, v, V_FACES), lf = vf(s, v, V_FACE_LEN);
-        size_t at_e = ne ? blocks_take(&ex, room_past(ne)) : 0;
-        for (size_t i = 0; i < ne; i++) field_put(&ex.r, at_e + i, E_PORT, e_port(s, oe + i)), field_put(&ex.r, at_e + i, E_COUNT, e_count(s, oe + i));
+        size_t ne = vf(s, v, V_EDGE_LEN), oe = vf(s, v, V_EDGES), nf = 0, of = vf(s, v, V_FACES), lf = vf(s, v, V_FACE_LEN), kept_e = 0;
+        size_t at_e = ne ? blocks_take(&ex, room_past(ne)) : 0, now = s->moments >> EPOCH_PLACES, top = 0;
+        Tally *t = tally_at(s, vf(s, v, V_DEPTH));
+        for (size_t i = 0; i < ne; i++) {
+            size_t c = e_count(s, oe + i), p = e_port(s, oe + i);
+            if (s->forgets && v != s->ground && c == 1 && field_of(&s->ex.r, oe + i, E_EPOCH) < now) { /* held once an epoch: let go */
+                tally(t, c, false), s->port_held[p]--, s->n_edges--, vput(s, v, V_N, vf(s, v, V_N) - c);
+                continue;
+            }
+            field_put(&ex.r, at_e + kept_e, E_PORT, p), field_put(&ex.r, at_e + kept_e, E_COUNT, c);
+            field_put(&ex.r, at_e + kept_e, E_EPOCH, field_of(&s->ex.r, oe + i, E_EPOCH));
+            if (!kept_e || c > field_of(&ex.r, at_e + top, E_COUNT)) top = kept_e; /* the least port among the most counts */
+            kept_e++;
+        }
+        vput(s, v, V_EDGE_LEN, kept_e), vput(s, v, V_TOP, top);
         for (size_t i = 0; i < lf; i++) nf += !gone[field_of(&s->fx.r, of + i, F_CHILD)];
         size_t at_f = nf ? blocks_take(&fx, room_past(nf)) : 0;
         for (size_t i = 0, j = 0; i < lf; i++) {
@@ -476,6 +489,8 @@ void simplex_compact(Simplex *s, size_t keep) {
 
 /* Where it is laid, the leaves let go on the card: the deepest bins first and the fewest places of counts in them, whole bins
  * till as many as must go have gone; the vertices kept numbered anew and their records moved down, nothing brought back. */
+static void tubes_grown(Simplex *s);
+
 static void compact_laid(Simplex *s, size_t keep) {
     Laid *L = &s->laid;
     Card *card = L->card;
@@ -492,8 +507,13 @@ static void compact_laid(Simplex *s, size_t keep) {
     card_get(card, bins, o->cbins, words(n_bins));
     size_t need = n - keep, b = 0, had = 0;
     while (b + 1 < n_bins && had + bins[b] < need) had += bins[b++];
-    lists[L_GONE_E] = lists[L_GONE_V] = 0, card_put(card, o->lists, lists, words(L_WORDS));
+    lists[L_GONE_E] = lists[L_GONE_V] = lists[L_GROW] = 0, card_put(card, o->lists, lists, words(L_WORDS));
     o->cbin = b, laid_run(s, "simplex_compact_gone", n);
+    if ((o->forgets = s->forgets)) { /* and the kept ones' edges held once an epoch, their classes' rows long enough */
+        laid_run(s, "simplex_compact_edges", n);
+        card_get(card, lists + L_GROW, o->lists + words(L_GROW), words(1));
+        if (lists[L_GROW]) tubes_grown(s);
+    }
     laid_run(s, "simplex_compact_runs", runs);
     card_get(card, bins, o->cbins, words(runs));
     size_t kept = 0;
@@ -527,6 +547,7 @@ static void compact_laid(Simplex *s, size_t keep) {
     card_put(card, o->cbins, rooms, words(packs << 1)), free(rooms);
     if (lists[L_USED_E] < edges << 1 && lists[L_USED_F] < faces << 1) { /* the pools hold less than twice what is live: not yet */
         card_free(card, o->cmark), card_free(card, o->cto), card_free(card, o->cbins), o->cmark = o->cto = o->cbins = o->cvx = 0;
+        free(bins);
         return;
     }
     size_t edge_words = product(edges, o->ep.words, "the edges packed");
@@ -599,6 +620,30 @@ static void stretch_loaded(FILE *f, Stretch *t) {
     get(f, t, sizeof *t);
     t->ring = nought(t->ring_cap + 1, sizeof *t->ring), t->node = nought(t->node_cap + 1, sizeof *t->node);
     get(f, t->ring, t->ring_cap * sizeof *t->ring), get(f, t->node, t->node_cap * sizeof *t->node);
+}
+
+static void ports_counted(Simplex *s) { /* each port's holders counted afresh */
+    for (size_t p = 0; p < s->n_ports; p++) s->port_held[p] = 0;
+    for (size_t v = 0; v < s->n_v; v++) {
+        if (v == s->ground) continue;
+        for (size_t e = vf(s, v, V_EDGES), end = e + vf(s, v, V_EDGE_LEN); e < end; e++) s->port_held[e_port(s, e)]++;
+        if (vf(s, v, V_DEPTH) > 1) s->port_held[vf(s, v, V_LAST)]++;
+    }
+}
+
+const size_t *simplex_ports_held(Simplex *s) {
+    if (s->laid.card && s->n_ports) card_wait(s->laid.card), card_get(s->laid.card, s->port_held, s->laid.o.port_held, words(s->n_ports));
+    return s->port_held;
+}
+
+size_t simplex_port_holders(const Simplex *s, size_t sym) {
+    size_t p = sym < s->port_of_len ? s->port_of[sym] : NONE, n = 0;
+    for (size_t v = 0; p != NONE && v < s->n_v; v++) {
+        if (v == s->ground) continue;
+        n += edge_find(s, v, p) != NONE;
+        n += vf(s, v, V_DEPTH) > 1 && vf(s, v, V_LAST) == p;
+    }
+    return n;
 }
 
 void simplex_save(const Simplex *s, void *file) {
@@ -693,6 +738,7 @@ void simplex_load(Simplex *s, void *file) {
     free(s->epochs), s->epochs = get_run(f, &n_ep, sizeof *s->epochs), s->epochs_cap = n_ep + 1, s->epochs_n = n_ep >> 1;
     if (!n_ep) free(s->epochs), s->epochs = NULL, s->epochs_cap = s->epochs_n = 0;
     free(s->face), free(s->u0_head), s->face = NULL, s->u0_head = NULL, s->face_cap = s->link_cap = 0, s->card_dirty = true;
+    s->port_held = resized(s->port_held, s->port_cap, sizeof *s->port_held), ports_counted(s); /* counted afresh, not saved */
 }
 
 /* Every face, laid out in the order born (a face's vertex is born with it, so face f's vertex is the f-th face vertex), each at
@@ -772,7 +818,7 @@ static void laid_free(Simplex *s);
 
 void simplex_free(Simplex *s) {
     laid_free(s), card_release_bufs(s), writes_free(s);
-    free(s->port_sym), free(s->port_v), free(s->port_of), free(s->band_key), free(s->band_w), free(s->by_mass), free(s->by_mark);
+    free(s->port_sym), free(s->port_v), free(s->port_held), free(s->port_of), free(s->band_key), free(s->band_w), free(s->by_mass), free(s->by_mark);
     records_free(&s->vx), blocks_free(&s->ex), blocks_free(&s->fx);
     free(s->u0_head), free(s->v_wave), free(s->prev_wave);
     free(s->ground_sums);
@@ -827,9 +873,10 @@ size_t simplex_ensure_port(Simplex *s, size_t sym) {
     if (p + 1 > s->port_cap) {
         size_t new_cap = room_past(p + 1);
         s->port_sym = resized(s->port_sym, new_cap, sizeof *s->port_sym);
-        s->port_v = resized(s->port_v, new_cap, sizeof *s->port_v);
+        s->port_v = resized(s->port_v, new_cap, sizeof *s->port_v), s->port_held = resized(s->port_held, new_cap, sizeof *s->port_held);
         s->port_cap = new_cap;
     }
+    s->port_held[p] = 0;
     s->port_sym[p] = sym, s->port_v[p] = s->laid.card ? s->n_v++ : new_vertex(s, 1, p); /* laid, the card makes it */
     s->n_ports++;
     if (s->n_ports > s->scratch_ports) {
@@ -872,7 +919,7 @@ static size_t face_dual(Simplex *s, size_t u0, size_t u1) { /* the vertex of fac
     if (t != NONE) return t;
     size_t d0 = vf(s, cu0, V_DEPTH), d1 = vf(s, cu1, V_DEPTH), port = vf(s, cu1, V_LAST);
     size_t vd = new_vertex(s, (d0 > d1 ? d0 : d1) + 1, port);
-    face_index(s, cu0, vd, port);
+    face_index(s, cu0, vd, port), s->port_held[port]++;
     if (s->face) face_kept(s, cu0, cu1, vd);
     s->n_faces++;
     s->births++;
@@ -2264,7 +2311,8 @@ static void widths_needed(const Simplex *s, size_t *vw, size_t *ew, bool least) 
     size_t bound[M_FIELDS] = {[M_DEPTH] = L->deepest + 1 + 1, [M_LAST] = np, [M_N] = L->most_n, [M_TOP] = np, [M_EDGES] = pools_e,
                               [M_EDGE_LEN] = np, [M_SORTED] = np, [M_FACES] = pools_f, [M_FACE_LEN] = np, [M_ASKED] = asks, [M_FACES_ASKED] = L->lanes};
     for (size_t f = 0; f < M_FIELDS; f++) vw[f] = places_past(bound[f]) - least;
-    ew[X_PORT] = places_past(np) - least, ew[X_COUNT] = ew[X_SUM] = places_past(L->most_n) - least; /* a running sum is a vertex's
+    ew[X_PORT] = places_past(np) - least, ew[X_COUNT] = ew[X_SUM] = places_past(L->most_n) - least;
+    ew[X_EPOCH] = places_past(sum(s->moments >> EPOCH_PLACES, 1, "an epoch")) - least; /* a running sum is a vertex's
                                                                                                        * counts at most */
 }
 
@@ -2311,7 +2359,7 @@ static void lay(Simplex *s, Card *card) {
     L->card = card;
     for (size_t k = 0; k < S_SPANS; k++) L->span[k] = card_span(card), L->held[k] = 0;
     o->vx = L->span[S_VX], o->ex = L->span[S_EX], o->fx = L->span[S_FX], o->tally = L->span[S_TALLY];
-    o->gsums = L->span[S_GSUMS], o->port_v = L->span[S_PORT_V], o->ground = s->ground, o->wave = s->wave, o->epochs = L->span[S_EPOCH];
+    o->gsums = L->span[S_GSUMS], o->port_v = L->span[S_PORT_V], o->port_held = L->span[S_PORT_HELD], o->ground = s->ground, o->wave = s->wave, o->epochs = L->span[S_EPOCH];
     size_t n_v = s->n_v, used_e = 0, used_f = 0, *vx = nought(product(n_v, M_FIELDS, "the vertices"), sizeof *vx);
     for (size_t v = 0; v < n_v; v++) {
         size_t *r = vx + v * M_FIELDS, el = vf(s, v, V_EDGE_LEN), fl = vf(s, v, V_FACE_LEN);
@@ -2326,7 +2374,7 @@ static void lay(Simplex *s, Card *card) {
         const size_t *r = vx + v * M_FIELDS;
         for (size_t i = 0, e = vf(s, v, V_EDGES); i < r[M_EDGE_LEN]; i++) {
             size_t *x = ex + (r[M_EDGES] + i) * X_FIELDS;
-            x[X_PORT] = e_port(s, e + i), x[X_COUNT] = e_count(s, e + i), x[X_SUM] = 0;
+            x[X_PORT] = e_port(s, e + i), x[X_COUNT] = e_count(s, e + i), x[X_EPOCH] = field_of(&s->ex.r, e + i, E_EPOCH), x[X_SUM] = 0;
             for (size_t j = i + 1, k = j - (j & (~j + 1)); k < j; k++) x[X_SUM] = sum(x[X_SUM], e_count(s, e + k), "a running sum");
         }
         for (size_t i = 0, f = vf(s, v, V_FACES); i < r[M_FACE_LEN]; i++)
@@ -2357,9 +2405,9 @@ static void lay(Simplex *s, Card *card) {
     for (size_t d = 0; d < s->tally_len; d++) tally[d << 1] = s->tally[d].once, tally[(d << 1) + 1] = s->tally[d].twice;
     span_holds(L, S_TALLY, L->tally_words), card_put(card, o->tally, tally, words(L->tally_words)), free(tally);
     size_t gl = vf(s, s->ground, V_EDGE_LEN);
-    span_holds(L, S_GSUMS, gl), span_holds(L, S_PORT_V, s->n_ports);
+    span_holds(L, S_GSUMS, gl), span_holds(L, S_PORT_V, s->n_ports), span_holds(L, S_PORT_HELD, s->n_ports);
     if (gl) card_put(card, o->gsums, s->ground_sums, words(gl));
-    if (s->n_ports) card_put(card, o->port_v, s->port_v, words(s->n_ports));
+    if (s->n_ports) card_put(card, o->port_v, s->port_v, words(s->n_ports)), card_put(card, o->port_held, s->port_held, words(s->n_ports));
     for (size_t v = 0, w, t; v < n_v; v++) /* every junction's tube there to be laid */
         if (vf(s, v, V_N)) tube_place(s, v, &w, &t);
     tubes_up(s), lent_tubes_laid(s, s->n_lent_tubes);
@@ -2396,7 +2444,7 @@ static void back_part(void *ctx, size_t core, size_t a, size_t z) { /* the part'
     for (size_t j = a; j < z; j++) {
         const size_t *r = b->vx + j * M_FIELDS;
         size_t v = b->from + j, el = r[M_EDGE_LEN], fl = r[M_FACE_LEN], eo = b->at[j << 1], fo = b->at[(j << 1) + 1], top = NONE;
-        size_t sorted = r[M_SORTED] < el ? r[M_SORTED] : el, nt = el - sorted, *tail = nought(nt + nt + 1, sizeof *tail);
+        size_t sorted = r[M_SORTED] < el ? r[M_SORTED] : el, nt = el - sorted, *tail = nought(nt * (1 + 1 + 1) + 1, sizeof *tail);
         field_set(&s->vx, v, V_DEPTH, r[M_DEPTH]), field_set(&s->vx, v, V_LAST, r[M_LAST]), field_set(&s->vx, v, V_N, r[M_N]);
         field_set(&s->vx, v, V_EDGES, eo), field_set(&s->vx, v, V_EDGE_LEN, el);
         field_set(&s->vx, v, V_FACES, fo), field_set(&s->vx, v, V_FACE_LEN, fl);
@@ -2405,15 +2453,20 @@ static void back_part(void *ctx, size_t core, size_t a, size_t z) { /* the part'
             if (i == r[M_TOP]) top = x[X_PORT];
             if (i < sorted) {
                 field_set(&s->ex.r, eo + i, E_PORT, x[X_PORT]), field_set(&s->ex.r, eo + i, E_COUNT, x[X_COUNT]);
+                field_set(&s->ex.r, eo + i, E_EPOCH, x[X_EPOCH]);
                 continue;
             }
-            size_t at = i - sorted;
-            for (; at && tail[(at - 1) << 1] > x[X_PORT]; at--) tail[at << 1] = tail[(at - 1) << 1], tail[(at << 1) + 1] = tail[((at - 1) << 1) + 1];
-            tail[at << 1] = x[X_PORT], tail[(at << 1) + 1] = x[X_COUNT];
+            size_t at = i - sorted, w = 1 + 1 + 1;
+            for (; at && tail[(at - 1) * w] > x[X_PORT]; at--)
+                for (size_t q = 0; q < w; q++) tail[at * w + q] = tail[(at - 1) * w + q];
+            tail[at * w] = x[X_PORT], tail[at * w + 1] = x[X_COUNT], tail[at * w + 1 + 1] = x[X_EPOCH];
         }
-        for (size_t k = el, in = sorted, t = nt; t; k--) /* the tail merged in from the back, as the cores keep a vertex's edges */
-            if (in && field_of(&s->ex.r, eo + in - 1, E_PORT) > tail[(t - 1) << 1]) records_move(&s->ex.r, eo + k - 1, eo + in - 1, 1), in--;
-            else field_set(&s->ex.r, eo + k - 1, E_PORT, tail[(t - 1) << 1]), field_set(&s->ex.r, eo + k - 1, E_COUNT, tail[((t - 1) << 1) + 1]), t--;
+        for (size_t k = el, in = sorted, t = nt, w = 1 + 1 + 1; t; k--) /* the tail merged in from the back, as the cores keep them */
+            if (in && field_of(&s->ex.r, eo + in - 1, E_PORT) > tail[(t - 1) * w]) records_move(&s->ex.r, eo + k - 1, eo + in - 1, 1), in--;
+            else {
+                const size_t *x = tail + (t - 1) * w;
+                field_set(&s->ex.r, eo + k - 1, E_PORT, x[0]), field_set(&s->ex.r, eo + k - 1, E_COUNT, x[1]), field_set(&s->ex.r, eo + k - 1, E_EPOCH, x[1 + 1]), t--;
+            }
         size_t at = 0;
         while (at < el && field_of(&s->ex.r, eo + at, E_PORT) != top) at++;
         field_set(&s->vx, v, V_TOP, at < el ? at : 0), free(tail);
@@ -2448,7 +2501,7 @@ static void take_back(Simplex *s) {
     size_t field[] = {V_DEPTH, lists[L_DEEPEST], V_N, most, V_EDGES, used_e, V_EDGE_LEN, np, V_FACES, used_f, V_FACE_LEN, np, V_TOP, np, V_LAST, np};
     for (size_t k = 0; k < sizeof field / sizeof *field; k += 1 + 1) field_room(&s->vx, field[k], field[k + 1]); /* each field as wide
                                                                        * as the most it may hold, so the cores fill records apart */
-    field_room(&s->ex.r, E_PORT, np), field_room(&s->ex.r, E_COUNT, most), field_room(&s->fx.r, F_CHILD, n_v), field_room(&s->fx.r, F_PORT, np);
+    field_room(&s->ex.r, E_PORT, np), field_room(&s->ex.r, E_COUNT, most), field_room(&s->ex.r, E_EPOCH, sum(s->moments >> EPOCH_PLACES, 1, "an epoch")), field_room(&s->fx.r, F_CHILD, n_v), field_room(&s->fx.r, F_PORT, np);
     Back b = {s, nought(product(part, M_FIELDS, "the vertices"), sizeof(size_t)), NULL, NULL, 0, nought(part << 1, sizeof(size_t)),
               nought(part << 1, sizeof(size_t)), &o->ep};
     size_t *pv = nought(product(part, o->vp.words, "the vertices"), sizeof *pv);
@@ -2481,6 +2534,7 @@ static void take_back(Simplex *s) {
     size_t *tally = nought(s->tally_len << 1, sizeof *tally);
     card_get(card, tally, o->tally, words(s->tally_len << 1));
     s->epochs = room_for(s->epochs, &s->epochs_cap, (n_v << 1) + 1, sizeof *s->epochs), card_get(card, s->epochs, o->epochs, words(n_v << 1));
+    if (s->n_ports) card_get(card, s->port_held, o->port_held, words(s->n_ports)); /* each port's holders, as the card counted them */
     s->epochs_n = n_v;
     for (size_t d = 0; d < s->tally_len; d++) s->tally[d] = (Tally){tally[d << 1], tally[(d << 1) + 1]};
     free(tally);
@@ -2585,7 +2639,7 @@ static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t 
     L->most_n = sum(L->most_n, n, "the most counts");
     packs_hold(s); /* each field's places enough for the moment */
     vertices_hold(s, sum(s->n_v, n, "the vertices"));
-    span_holds(L, S_GSUMS, s->n_ports), span_holds(L, S_PORT_V, s->n_ports);
+    span_holds(L, S_GSUMS, s->n_ports), span_holds(L, S_PORT_V, s->n_ports), span_holds(L, S_PORT_HELD, s->n_ports);
     size_t tw = (L->deepest + 1 + 1) << 1;
     if (tw > L->tally_words) { /* a depth's tallies start at nought */
         span_holds(L, S_TALLY, tw);
@@ -2596,7 +2650,7 @@ static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t 
     }
     if (tube_side(L->most_n) > o->tube_p || tube_side(sum(L->deepest, 1, "a depth")) > o->tube_d) tubes_down(s), tubes_free(s), tubes_up(s);
     o->places = n, o->np = np, o->ports = s->n_ports, o->n_v = s->n_v, o->n_lent = L->n_lend, o->most_told = 0;
-    o->epoch = s->moments >> (SPAN_PLACES >> 1 >> 1 >> 1), o->epochs = L->span[S_EPOCH]; /* an epoch: a byte's places of moments */
+    o->epoch = s->moments >> EPOCH_PLACES, o->epochs = L->span[S_EPOCH]; /* an epoch: a byte's places of moments */
     for (size_t t = 0, i = 0, c = 0; t < L->n_tell_h; t++) { /* the most tellings a lane has */
         while (i < n && place[i] < L->tell_h[t * (TELL_WORDS + 1)]) i++, c = 0;
         if (i == n || place[i] != L->tell_h[t * (TELL_WORDS + 1)]) refuse("a telling to a place the moment does not hear");

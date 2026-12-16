@@ -68,6 +68,12 @@ static void eput(MomentOps o, size_t e, size_t port, size_t count) { /* an edge 
     for (size_t k = 0; k < o.ep.words; k++) r[k] = 0;
     r[o.ep.at[X_PORT]] = field_on(&o.ep, r[o.ep.at[X_PORT]], X_PORT, port);
     r[o.ep.at[X_COUNT]] = field_on(&o.ep, r[o.ep.at[X_COUNT]], X_COUNT, count);
+    r[o.ep.at[X_EPOCH]] = field_on(&o.ep, r[o.ep.at[X_EPOCH]], X_EPOCH, o.epoch);
+}
+
+static void eset(MomentOps o, size_t e, size_t f, size_t x) { /* field f of an edge its lane owns holding x */
+    size_t *w = eword(o, e, f);
+    *w = field_on(&o.ep, *w, f, x);
 }
 
 static void ecopy(MomentOps o, size_t to, size_t from) {
@@ -523,7 +529,8 @@ KERNEL simplex_moment_path(MomentOps o) {
     size_t i = thread_index(), fresh = o.ports - o.np;
     if (!i)
         for (size_t k = 0; k < L_DEEPEST; k++) at(o.lists)[k] = 0;
-    if (i < fresh) born(o, o.n_v - fresh + i, 1, o.np + i), at(o.port_v)[o.np + i] = o.n_v - fresh + i; /* the ports first heard */
+    if (i < fresh) /* the ports first heard, held by nothing yet */
+        born(o, o.n_v - fresh + i, 1, o.np + i), at(o.port_v)[o.np + i] = o.n_v - fresh + i, at(o.port_held)[o.np + i] = 0;
     if (i >= o.places) return;
     size_t pl = place_of(o, i), cap = o.cap, na = at(o.alen)[pl], y = at(o.y)[i], b = i * (cap + 1);
     size_t *chain = at(o.chain) + b, nt = 0; /* the path in order (simplex_moment_order) */
@@ -767,7 +774,7 @@ KERNEL simplex_moment_divide(MomentOps o) {
     if (at(o.creator)[i]) {
         size_t u1 = at(o.u1)[i], d0 = V(at(o.u0)[i], M_DEPTH), d1 = V(u1, M_DEPTH);
         born(o, o.n_v + at(o.rank)[i] - 1, (d0 > d1 ? d0 : d1) + 1, V(u1, M_LAST));
-        ADD(&at(o.lists)[L_BORN], 1);
+        ADD(&at(o.lists)[L_BORN], 1), ADD(&at(o.port_held)[V(u1, M_LAST)], 1); /* a context ending in its port holds it */
     }
     size_t vd = o.n_v + at(o.rank)[at(o.vid)[i]] - 1;
     at(o.vid)[i] = vd;
@@ -858,13 +865,49 @@ KERNEL simplex_compact_gone(MomentOps o) {
         size_t c = EC(e);
         if (c == 1) SUB(&ONCE(dep), 1);
         if (c == 1 + 1) SUB(&TWICE(dep), 1);
+        SUB(&at(o.port_held)[EP(e)], 1); /* the ports its edges held, and its own last */
     }
+    SUB(&at(o.port_held)[V(v, M_LAST)], 1);
     if (len) {
         size_t next = SWAP(free_head(o, false, room_held(len), v), e0);
         at(o.ex)[e0 * o.ep.words] = next;
     }
     ADD(&at(o.lists)[L_GONE_E], len), ADD(&at(o.lists)[L_GONE_V], 1);
     at(o.cmark)[v] = 0;
+}
+
+/* Lane v: a kept vertex of a medium whose symbols are units (Simplex.forgets): its edges still held once an epoch after they were
+ * made let go, those it keeps closed up in their order, its top found again and its running sums laid again. Each lets go of
+ * its port, so that the unit's number is named again once nothing holds it (on the 1 GB gate every port vertex kept an edge to
+ * each unit that ever followed it, no number came free, and level 1's ports passed 13 million before the card ran out). */
+KERNEL simplex_compact_edges(MomentOps o) {
+    size_t v = thread_index();
+    if (v >= o.n_v || v == o.ground || !at(o.cmark)[v]) return;
+    size_t off = V(v, M_EDGES), len = V(v, M_EDGE_LEN), sorted = V(v, M_SORTED), dep = V(v, M_DEPTH), kept = 0, in_order = 0, gone = 0;
+    for (size_t i = 0; i < len; i++) {
+        size_t e = off + i;
+        if (EC(e) == 1 && eget(o, e, X_EPOCH) < o.epoch) {
+            SUB(&ONCE(dep), 1), SUB(&at(o.port_held)[EP(e)], 1), gone++;
+            continue;
+        }
+        if (kept != i) ecopy(o, off + kept, e);
+        in_order += i < sorted, kept++;
+    }
+    if (!gone) return;
+    size_t top = 0;
+    for (size_t j = 1; j < kept; j++)
+        if (EC(off + j) > EC(off + top) || (EC(off + j) == EC(off + top) && EP(off + j) < EP(off + top))) top = j;
+    vput(o, v, M_N, V(v, M_N) - gone), vput(o, v, M_EDGE_LEN, kept), vput(o, v, M_SORTED, in_order), vput(o, v, M_TOP, top);
+    size_t pn = places_of(V(v, M_N)), pt = places_of(kept ? EC(off + top) : 0), pd = places_of(dep), w = (pd * o.tube_p + pt) * o.tube_p + pn;
+    if (kept >= at(o.tube_row)[(w << 1) + 1]) MAX(&at(o.tube_need)[w], kept + 1), OR(&at(o.lists)[L_GROW], 1); /* its class's row
+                                                                                                          * long enough for it */
+    for (size_t j = 0; j < in_order; j++) eset(o, off + j, X_SUM, EC(off + j));
+    for (size_t j = 1; j <= in_order; j++) /* each node's sum into its parent's, the lowest first */
+        if (j + (j & (~j + 1)) <= in_order) {
+            size_t p = j + (j & (~j + 1)) - 1;
+            eset(o, off + p, X_SUM, plus(eget(o, off + p, X_SUM), eget(o, off + j - 1, X_SUM)));
+        }
+    ADD(&at(o.lists)[L_GONE_E], gone);
 }
 
 /* Lane b: the vertices of run b counted kept, into cto's slot for the run (the host adds them up before simplex_compact_ids). */
@@ -1107,7 +1150,7 @@ KERNEL simplex_moment_emerge(MomentOps o) {
     if (j < len) {
         for (size_t q = 0; q < w; q++) at(o.ex)[(to + at_) * w + q] = was[j * w + q];
         if (p == a[EA_TOP]) vput(o, v, M_TOP, at_);
-    } else eput(o, to + at_, p, 0);
+    } else eput(o, to + at_, p, 0), ADD(&at(o.port_held)[p], 1);
 }
 
 /* Lane c: an edge of a merged run whose node of the run's running sums has its lowest set binary place at elevel, laid again from
@@ -1231,7 +1274,7 @@ KERNEL simplex_moment_place(MomentOps o) {
         if (at(o.rp)[b] != NONE) k++, at_ += at(o.rp)[b] < at(o.rp)[a];
     size_t e = V(v, M_EDGES) + V(v, M_EDGE_LEN) - k + at_;
     at(o.re)[r] = e;
-    if (a == r) eput(o, e, at(o.ry)[r], 0);
+    if (a == r) eput(o, e, at(o.ry)[r], 0), ADD(&at(o.port_held)[at(o.ry)[r]], 1);
 }
 
 /* The vertices asked of: their new edges, then their new faces. */
@@ -1399,6 +1442,7 @@ CARD_RUN(simplex_compact_clear, MomentOps)
 CARD_RUN(simplex_compact_hold, MomentOps)
 CARD_RUN(simplex_compact_bins, MomentOps)
 CARD_RUN(simplex_compact_gone, MomentOps)
+CARD_RUN(simplex_compact_edges, MomentOps)
 CARD_RUN(simplex_compact_runs, MomentOps)
 CARD_RUN(simplex_compact_ids, MomentOps)
 CARD_RUN(simplex_compact_faces, MomentOps)
@@ -1438,7 +1482,7 @@ const CardLane moment_lanes[] = {
     {"simplex_moment_lanes", simplex_moment_lanes_lane}, {"simplex_moment_pairs", simplex_moment_pairs_lane},
     {"simplex_epochs_clear", simplex_epochs_clear_lane}, {"simplex_pack_rooms", simplex_pack_rooms_lane},
     {"simplex_pack_move", simplex_pack_move_lane}, {"simplex_pack_copy", simplex_pack_copy_lane}, {"simplex_pack_back", simplex_pack_back_lane}, {"simplex_compact_clear", simplex_compact_clear_lane}, {"simplex_compact_hold", simplex_compact_hold_lane},
-    {"simplex_compact_bins", simplex_compact_bins_lane}, {"simplex_compact_gone", simplex_compact_gone_lane},
+    {"simplex_compact_bins", simplex_compact_bins_lane}, {"simplex_compact_gone", simplex_compact_gone_lane}, {"simplex_compact_edges", simplex_compact_edges_lane},
     {"simplex_compact_runs", simplex_compact_runs_lane}, {"simplex_compact_ids", simplex_compact_ids_lane},
     {"simplex_compact_faces", simplex_compact_faces_lane}, {"simplex_compact_back", simplex_compact_back_lane},
     {"simplex_moment_need", simplex_moment_need_lane},
