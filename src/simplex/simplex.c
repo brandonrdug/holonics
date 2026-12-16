@@ -1865,6 +1865,13 @@ static size_t carve(size_t *at, size_t n) { /* n words more of a room laid out i
     return a;
 }
 
+static void laid_run(Simplex *s, const char *kernel, size_t lanes);
+
+static void laid_run_most(Simplex *s, const char *kernel, size_t most) { /* a striding kernel: as many lanes as the card holds, or fewer */
+    size_t r = card_resident(s->laid.card, kernel);
+    laid_run(s, kernel, most < r ? most : r);
+}
+
 static void laid_run(Simplex *s, const char *kernel, size_t lanes) {
     if (!lanes) return;
     void *args[] = {&s->laid.o};
@@ -2712,15 +2719,16 @@ static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t 
     }
     card_send(card, o->y, h, words(n << 1));
     lists[L_LANES] = 0, card_send(card, o->lists + words(L_LANES), lists + L_LANES, words(1));
-    laid_run(s, "simplex_moment_lanes", n); /* the places' paths' lanes laid end to end */
-    card_fetch(card, lists + L_LANES, o->lists + words(L_LANES), words(1)), card_wait(card);
-    o->n_lanes = lists[L_LANES];
-    laid_run(s, "simplex_moment_order", o->n_lanes); /* each place's path in order, told and walked */
+    laid_run(s, "simplex_moment_lanes", n); /* the places' paths' lanes laid end to end, as many as the card counts: the kernels
+                                              * over them stride across a launch the card holds at once, and nothing is read back */
+    size_t path_lanes = product(n, o->cap + 1, "the lanes' room");
+    o->n_lanes = path_lanes;
+    laid_run_most(s, "simplex_moment_order", path_lanes); /* each place's path in order, told and walked */
     for (o->told_round = 0; o->told_round < o->most_told; o->told_round++) laid_run(s, "simplex_moment_told", n); /* told in turn */
     o->stride = (size_t)1 << (places_of(n) >> 1); /* the ranking's blocks: about as many as the lanes in each */
     laid_run(s, "simplex_moment_path", n);
-    laid_run(s, "simplex_moment_ranks", o->n_lanes);
-    laid_run(s, "simplex_moment_flows", o->n_lanes), laid_run(s, "simplex_moment_heard", n), laid_run(s, "simplex_moment_count", n), laid_run(s, "simplex_moment_faces", n);
+    laid_run_most(s, "simplex_moment_ranks", path_lanes);
+    laid_run_most(s, "simplex_moment_flows", path_lanes), laid_run(s, "simplex_moment_heard", n), laid_run(s, "simplex_moment_count", n), laid_run(s, "simplex_moment_faces", n);
     if (o->n_str) laid_run(s, "simplex_moment_stretch", product(n, o->n_str, "the lanes' stretches"));
     laid_run(s, "simplex_moment_blocks", n / o->stride + 1), laid_run(s, "simplex_moment_rank", n);
     laid_run(s, "simplex_moment_divide", n);

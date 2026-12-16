@@ -142,7 +142,7 @@ Card *card_open(const char **why) {
     return c;
 }
 
-size_t card_lane;
+size_t card_lane, card_lanes;
 
 Card *card_here(void) {
     Card *c = calloc(1, sizeof *c);
@@ -167,6 +167,13 @@ void card_close(Card *c) {
 
 const char *card_name(const Card *c) { return c->name; }
 size_t card_processors(const Card *c) { return c->processors; }
+
+static const Kernel *kernel_of(Card *c, const char *name);
+
+size_t card_resident(Card *c, const char *kernel) { /* the lanes of a kernel the card holds at once: a striding launch's room */
+    if (!c->library) return 1;
+    return c->processors * kernel_of(c, kernel)->block;
+}
 
 size_t card_spare(Card *c) {
     own(c);
@@ -373,6 +380,7 @@ void card_run(Card *c, const char *kernel, size_t lanes, void **args) {
         size_t k = 0;
         while (k < c->lanes && strcmp(c->lane[k]->name, kernel)) k++;
         if (k == c->lanes) { fprintf(stderr, "card: the stand-in holds no kernel %s\n", kernel); exit(1); }
+        card_lanes = lanes;
         for (size_t lane = 0; lane < lanes; lane++) card_lane = lane, c->lane[k]->lane(args);
         spent_since(c, t);
         return;

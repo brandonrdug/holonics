@@ -23,6 +23,7 @@ Card *card_here(void);                                    /* the processor stand
 void card_close(Card *c);
 const char *card_name(const Card *c);
 size_t card_processors(const Card *c);                       /* its streaming multiprocessors */
+size_t card_resident(Card *c, const char *kernel);           /* the lanes of a kernel it holds at once (the stand-in: one) */
 size_t card_spare(Card *c);                                  /* the octets free on it now (the stand-in: as many as there may be) */
 void card_load(Card *c, const char *module, const CardLane *lanes); /* build/card/<module>.ptx; the stand-in takes `lanes`,
                                                            * the module's kernels compiled for the processor, ending in a null name */
