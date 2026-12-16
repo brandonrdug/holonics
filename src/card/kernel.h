@@ -17,14 +17,18 @@
 static inline word thread_index(void) {  /* this thread's place among all the threads of the launch */
     return (word)__nvvm_read_ptx_sreg_ctaid_x() * (word)__nvvm_read_ptx_sreg_ntid_x() + (word)__nvvm_read_ptx_sreg_tid_x();
 }
+static inline word thread_count(void) {  /* how many threads the launch has: a lane strides by it over work counted on the card */
+    return (word)__nvvm_read_ptx_sreg_nctaid_x() * (word)__nvvm_read_ptx_sreg_ntid_x();
+}
 #else
-extern word card_lane;
+extern word card_lane, card_lanes;
 #define KERNEL void
 #define CARD_RUN(kernel, Operands) \
     static void kernel##_lane(void *const *operands) { kernel(*(const Operands *)operands[0]); }
 #define CARD_STOP() refuse("a lane past its span") /* the stand-in stops where the card would */
 
 static inline word thread_index(void) { return card_lane; }
+static inline word thread_count(void) { return card_lanes; }
 #endif
 
 #endif

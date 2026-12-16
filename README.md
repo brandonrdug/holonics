@@ -200,6 +200,11 @@ This section is the one place the state is kept; it is rewritten in place.
   at most 12.0 GB; the sanitized build counts level 1 afresh at every number named again (65,536 on a bounded 2 MB, none held). A
   run taken again laid its children at the end of their pool, whose room let go was never taken again: it is packed as runs are
   let go.
+- **The cores and the card** (Fable's plan, work 5; open). The whole rung in 289 seconds, the card busy some 40% of it and the
+  cores 3.7 on average, the busiest thread 92%. Of the 188 seconds of its places, level 0's moment takes 90, 85.7 of them the
+  host waiting on the card, and level 1's 15.2 (13.0); the rest is the host's own on one thread (the hold and the lendings
+  above 10.8, the ends of the runs 10.5, the knowers telling 8.0). The path lanes' kernels now stride over the lanes the card
+  counted, across a launch the card holds at once, so the moment no longer reads their count back (every line the same).
 - **Classes of units** (Fable's plan, work 4; open). Half a megabyte each of prose and of code kept back from the whole rung's
   world and heard after it at her place, level 1's own bits a unit: prose 16.51 after a pair of units level 1 never heard,
   3.97 after one it heard; code 16.42 and 3.27. With `classes` each unit keeps which hubs (units heard so often that their
