@@ -64,6 +64,9 @@ typedef struct {
     size_t *unit_node, n_units, unit_cap; /* each unit's last node */
     size_t *unit_gone, n_unit_gone, unit_gone_cap; /* units whose runs were let go (holarchy_compact): named again before new ones,
                                                     * so the level above does not grow a port for every word met again */
+    size_t *unit_wait, n_unit_wait, unit_wait_cap; /* and those let go that wait to be named again until no edge or context of the
+                                                    * level above holds their port: named again at once, a new word took up what
+                                                    * the level above had learned of the old */
     size_t at;                        /* where the unit being heard has reached */
     size_t held;                      /* the most the last wave gave one port */
     size_t heard, most;               /* the units this place has heard, and the most any place has */

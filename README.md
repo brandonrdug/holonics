@@ -185,8 +185,15 @@ This section is the one place the state is kept; it is rewritten in place.
   and its path's tops' shares by halving (the reference deals them in that order too: the least port is the top among equals);
   new edges wait on a tail no longer than the square root of the run, read whole, and are merged in past it, the sums laid again
   a binary place a launch (merged every moment, the merging cost more than the summing had); and the pools are packed an edge a
-  lane (a run a lane, level 1's compaction took 3.5 seconds a sixteenth at first and 29 by the last). A run taken again laid its
-  children at the end of their pool, whose room let go was never taken again: it is packed as runs are let go.
+  lane (a run a lane, level 1's compaction took 3.5 seconds a sixteenth at first and 29 by the last). A unit's number let go at
+  level 0 is named again only once nothing of level 1 holds its port, no edge to it and no context ending in it (Fable's plan,
+  work 1.3: named again at once, a new word took up what level 1 had learned of the old). Held so and nothing more, no number came
+  free: every port vertex kept an edge to each unit that ever followed it, and by the tenth sixteenth 13.6 million units had filled
+  the card. Above the bottom, compaction now lets go an edge still held once an epoch after it was made: the gigabyte ends with 1.5
+  million units (1.0 at its first sixteenth), a third of a million waiting, in 10.0 minutes at the same 1,661 millibits, the card
+  at most 12.0 GB; the sanitized build counts level 1 afresh at every number named again (65,536 on a bounded 2 MB, none held). A
+  run taken again laid its children at the end of their pool, whose room let go was never taken again: it is packed as runs are
+  let go.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost

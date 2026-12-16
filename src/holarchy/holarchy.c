@@ -6,6 +6,15 @@
 #include <stdlib.h>
 #include <string.h>
 
+#if defined(__has_feature)
+#if __has_feature(address_sanitizer)
+#define CHECKED true /* the sanitized build checks what the others take on trust */
+#endif
+#endif
+#ifndef CHECKED
+#define CHECKED false
+#endif
+
 /* ---- runs ---------------------------------------------------------------------------------------------------------------- */
 
 
@@ -65,7 +74,8 @@ void holarchy_init(Holarchy *h, size_t levels) {
     memset(h, 0, sizeof *h);
     h->lv = room_for(h->lv, &h->cap, levels ? levels : 1, sizeof *h->lv);
     h->n = levels ? levels : 1;
-    for (size_t k = 0; k < h->n; k++) level_init(&h->lv[k]);
+    for (size_t k = 0; k < h->n; k++) level_init(&h->lv[k]), h->lv[k].m.forgets = k != 0; /* above the bottom, units' numbers
+                                                                                                 * are named again */
     hold_init(&h->hold);
     h->letters = true;
     saying_clear(&h->said, 0);
@@ -86,7 +96,7 @@ static void lendings_free(Lending *g, size_t n) {
 void holarchy_free(Holarchy *h) {
     for (size_t k = 0; k < h->n; k++) {
         Level *L = &h->lv[k];
-        simplex_free(&L->m), runs_free(&L->runs), free(L->unit_node), free(L->unit_gone), free(L->places), free(L->out), free(L->cut);
+        simplex_free(&L->m), runs_free(&L->runs), free(L->unit_node), free(L->unit_gone), free(L->unit_wait), free(L->places), free(L->out), free(L->cut);
     }
     free(h->lv), free(h->tilt), free(h->drawn), free(h->first), free(h->lt), free(h->cut0);
     lendings_free(h->lending, h->n_lending);
@@ -100,10 +110,13 @@ void holarchy_free(Holarchy *h) {
 }
 
 /* The unit the run at `at` is, named if new. */
-static size_t unit_of(Level *L, size_t at) {
+static size_t unit_of(const Holarchy *h, Level *L, size_t at) {
+    size_t k = (size_t)(L - h->lv);
+    const Simplex *above = k + 1 < h->n ? &h->lv[k + 1].m : NULL;
     if (L->runs.node[at].n == NONE) {
         if (L->n_unit_gone) { /* a unit let go named again */
             size_t u = L->unit_gone[--L->n_unit_gone];
+            if (CHECKED && above && !above->laid.card && simplex_port_holders(above, u)) refuse("a unit's number named again while the level above holds it");
             L->unit_node[u] = at, L->runs.node[at].n = u;
             return u;
         }
@@ -665,7 +678,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
             for (size_t x = r->at; x; x = L->runs.node[x].parent) h->through[x]++;
         }
         size_t had = L->n_units;
-        L->cut[nc] = place[i], unit[nc++] = unit_of(L, r->at), r->at = 0, L->cuts++;
+        L->cut[nc] = place[i], unit[nc++] = unit_of(h, L, r->at), r->at = 0, L->cuts++;
         h->asked_names += asked && L->n_units > had;
         if (!k) lendings_on(&h->places[place[i]], NONE);
     }
@@ -806,9 +819,10 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
     for (size_t x = 1; x < n; x++) {
         if (!pin[x]) continue;
         Spelling *z = &R->node[x];
-        if (z->n != NONE && z->n < L->n_units) { /* its unit spelled by nothing, and its number named again before a new one */
+        if (z->n != NONE && z->n < L->n_units) { /* its unit spelled by nothing, its number waiting to be named again before a new
+                                                  * one (holarchy_compact) */
             L->unit_node[z->n] = 0;
-            L->unit_gone = room_for(L->unit_gone, &L->unit_gone_cap, L->n_unit_gone + 1, sizeof *L->unit_gone), L->unit_gone[L->n_unit_gone++] = z->n;
+            L->unit_wait = room_for(L->unit_wait, &L->unit_wait_cap, L->n_unit_wait + 1, sizeof *L->unit_wait), L->unit_wait[L->n_unit_wait++] = z->n;
         }
         z->parent = NONE, z->kid_len = 0;
         R->gone = room_for(R->gone, &R->gone_cap, R->n_gone + 1, sizeof *R->gone), R->gone[R->n_gone++] = x;
@@ -844,6 +858,19 @@ void holarchy_compact(Holarchy *h, size_t keep) {
         size_t n = m->n_v, to = k ? (size_t)((unsigned __int128)n * keep / was) : keep;
         simplex_compact(m, to); /* where it is laid, on the card */
     }
+    for (size_t k = 0; k + 1 < h->n; k++) { /* a unit let go is named again once nothing of the level above holds its port */
+        Level *L = &h->lv[k];
+        Simplex *up = &h->lv[k + 1].m;
+        if (!L->n_unit_wait) continue;
+        const size_t *held = simplex_ports_held(up);
+        size_t w = 0;
+        for (size_t i = 0; i < L->n_unit_wait; i++) {
+            size_t u = L->unit_wait[i], p = u < up->port_of_len ? up->port_of[u] : NONE;
+            if (p != NONE && held[p]) L->unit_wait[w++] = u;
+            else L->unit_gone = room_for(L->unit_gone, &L->unit_gone_cap, L->n_unit_gone + 1, sizeof *L->unit_gone), L->unit_gone[L->n_unit_gone++] = u;
+        }
+        L->n_unit_wait = w;
+    }
 }
 
 void holarchy_ask(Holarchy *h, bool on) {
@@ -870,7 +897,7 @@ void holarchy_close(Holarchy *h) {
         Level *L = &h->lv[k];
         Run *r = &L->places[h->here];
         if (!r->at) continue;
-        size_t u = unit_of(L, r->at);
+        size_t u = unit_of(h, L, r->at);
         r->at = 0, r->held = 0, L->cuts++;
         if (!k) lendings_on(&h->places[h->here], NONE);
         level_moment(h, k + 1, 1, &h->here, &u);
@@ -908,7 +935,7 @@ size_t holarchy_say(Holarchy *h) {
             break;
         }
         if (run_ends(h, k, L, r, sym, most)) {
-            unit = unit_of(L, r->at), r->at = 0;
+            unit = unit_of(h, L, r->at), r->at = 0;
             if (!k) lendings_on(&h->places[here], NONE);
             if (!k && h->n > 1) lend_said(h, &h->places[here], unit);
             if (!k && h->said_class != NONE) { /* the unit she said is drawn from the class's bag, and at a stretch's end the
@@ -1540,7 +1567,7 @@ void holarchy_save(Holarchy *h, void *file) {
         size_t lh[] = {L->n_units, L->at, L->held, L->heard, L->most, L->n_places, L->cuts, L->stretched};
         put_run(f, lh, sizeof lh / sizeof *lh, sizeof *lh), simplex_save(&L->m, f), runs_saved(f, &L->runs);
         put(f, L->unit_node, L->n_units * sizeof *L->unit_node), put(f, L->places, L->n_places * sizeof *L->places);
-        put_run(f, L->unit_gone, L->n_unit_gone, sizeof *L->unit_gone);
+        put_run(f, L->unit_gone, L->n_unit_gone, sizeof *L->unit_gone), put_run(f, L->unit_wait, L->n_unit_wait, sizeof *L->unit_wait);
     }
     lendings_saved(f, h->lending, h->n_lending);
     for (size_t p = 0; p < h->n_places; p++) lendings_saved(f, h->places[p].lending, h->places[p].n_lending), put_n(f, h->places[p].prompt_at);
@@ -1570,6 +1597,7 @@ void holarchy_load(Holarchy *h, void *file) {
         L->unit_cap = L->n_units + 1, L->unit_node = resized(L->unit_node, L->unit_cap, sizeof *L->unit_node), get(f, L->unit_node, L->n_units * sizeof *L->unit_node);
         L->places_cap = L->n_places + 1, L->places = resized(L->places, L->places_cap, sizeof *L->places), get(f, L->places, L->n_places * sizeof *L->places);
         free(L->unit_gone), L->unit_gone = get_run(f, &L->n_unit_gone, sizeof *L->unit_gone), L->unit_gone_cap = L->n_unit_gone + 1;
+        free(L->unit_wait), L->unit_wait = get_run(f, &L->n_unit_wait, sizeof *L->unit_wait), L->unit_wait_cap = L->n_unit_wait + 1;
     }
     h->lending = lendings_loaded(f, &h->n_lending, &h->lending_cap);
     h->n_places = n_places, h->places_cap = n_places + 1, h->places = nought(h->places_cap, sizeof *h->places);

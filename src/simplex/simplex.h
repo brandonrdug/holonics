@@ -70,7 +70,8 @@ typedef struct {
  * its edges and its faces lie in their pools and how many, which edge holds the most counts (the least port where several do), and
  * the port of its context's last symbol (none for the ground). A port vertex is the one its port names; every other is a face's. */
 enum { V_DEPTH, V_N, V_EDGES, V_EDGE_LEN, V_FACES, V_FACE_LEN, V_TOP, V_LAST, V_FIELDS };
-enum { E_PORT, E_COUNT, E_FIELDS };  /* an edge: the port it goes to, its count */
+enum { EPOCH_PLACES = SPAN_PLACES >> 1 >> 1 >> 1 }; /* an epoch: a byte's places of moments */
+enum { E_PORT, E_COUNT, E_EPOCH, E_FIELDS };  /* an edge: the port it goes to, its count, the epoch it was made in */
 enum { F_CHILD, F_PORT, F_FIELDS };  /* a face at its start: the vertex it leads to, the port of its other vertex */
 
 typedef struct { size_t *at, n, cap; } Spare;                            /* where runs of one room lie given back */
@@ -158,14 +159,14 @@ typedef struct { size_t said, flow, most; } Heard;
  * ends. */
 enum { M_DEPTH, M_LAST, M_N, M_TOP, M_EDGES, M_EDGE_LEN, M_SORTED, M_FACES, M_FACE_LEN, M_ASKED, M_FACES_ASKED, M_FIELDS }; /* a
        * vertex on the card: its run of edges is in its ports' order up to M_SORTED, a tail after it in the order made */
-enum { X_PORT, X_COUNT, X_SUM, X_FIELDS };                 /* an edge on the card: its port, its count, and its node of its
-                                                            * vertex's running sums in the order of its ports (Fenwick) */
+enum { X_PORT, X_COUNT, X_SUM, X_EPOCH, X_FIELDS };        /* an edge on the card: its port, its count, its node of its vertex's
+                                                            * running sums in the order of its ports (Fenwick), its epoch made */
 typedef struct { size_t words, at[M_FIELDS], shift[M_FIELDS], mask[M_FIELDS]; } Pack; /* a record's fields packed in its words, each
        * field as many binary places as it may need and whole within a word (one that would pass the word's end starts the next);
        * a field that may hold none holds it as every place set */
 enum { H_FLOW, H_LO, H_BEST, H_MOST, H_WORDS };              /* what a place heard */
 enum { C_TUBE, C_CARRIED, C_MISSED, C_WORDS };              /* a tube's credit */
-enum { S_VX, S_EX, S_FX, S_TALLY, S_GSUMS, S_PORT_V, S_LENT, S_TELL, S_TOLD, S_EPOCH, S_SPANS }; /* the arrays that grow where they lie */
+enum { S_VX, S_EX, S_FX, S_TALLY, S_GSUMS, S_PORT_V, S_PORT_HELD, S_LENT, S_TELL, S_TOLD, S_EPOCH, S_SPANS }; /* the arrays that grow where they lie */
 enum { TELL_K, TELL_ROW, TELL_LEAST, TELL_WORDS }; /* a telling sent to the card: whose, its tilts' row (a tilt a port), the least */
 enum { J_PLACE, J_TUBE, J_LEN, J_TOTAL, J_OFF, J_HELD, J_SHIFT, J_Y, J_LO, J_CREDIT, J_CARRIED, J_MISSED, J_CLAIMS, J_WORDS }; /* a lent
        * junction: its place, tube, ports and mass, where its ports lie; what it holds of the wave, gives the world's symbol, gives
@@ -190,7 +191,7 @@ typedef struct {
                                                      * made, a place's room, the ranking's block */
     size_t from, to;                                /* counts: fresh room for vertices, from and to */
     size_t tube_p, tube_d;                          /* counts: the tubes' table's sides */
-    size_t vx, ex, fx, tally, tube, gsums, port_v;  /* the medium */
+    size_t vx, ex, fx, tally, tube, gsums, port_v, port_held; /* the medium */
     Pack vp, ep, vq, eq;                            /* a vertex's and an edge's fields as packed; as they were, while laid again */
     size_t vx_to, ex_to;                            /* the vertices and edges laid again */
     size_t stage_at, stage_e, stage_f;              /* a part of the vertices brought back: where each one's runs gather, and them */
@@ -216,6 +217,7 @@ typedef struct {
                                                      * the binary place of the running sums laid at this launch */
     size_t lane_at, lane_first, n_lanes;            /* the lanes of the places' paths, a junction each: each one's place lane,
                                                      * each place lane's first, and how many */
+    size_t forgets;                                 /* compaction lets go edges held once an epoch (Simplex.forgets) */
     size_t epochs, epoch;                           /* each vertex's last epoch crossed and how many epochs it was crossed in, two
                                                      * words; the moment's epoch (its moments' count's places past a byte's) */
     size_t cmark, cto, cbins, cvx, cbin, cdepth, cblock; /* letting go where it is laid (simplex_compact): each vertex's mark
@@ -278,6 +280,8 @@ typedef struct Simplex {
     size_t ground;
     size_t n_ports, port_cap;
     size_t *port_sym, *port_v;
+    size_t *port_held;            /* how many edges and contexts hold each port, but for the ground's edges and the port's own vertex
+                                   * (on the card while it is laid there: simplex_ports_held) */
     size_t *port_of, port_of_len; /* each symbol's port, NONE where it has none: as long as the largest symbol heard */
 
     size_t n_v, max_depth;
@@ -344,6 +348,8 @@ typedef struct Simplex {
     const size_t *weigh_key, *weight; /* while she writes: the first n_weigh ports' keys, each key's weight to 2^-16 (simplex_weigh) */
     size_t n_weigh, n_weight;
     bool card_dirty;
+    bool forgets;                 /* its symbols are units of the level below, whose numbers are named again once nothing holds them:
+                                   * compaction lets go an edge still held once an epoch after it was made (simplex_compact) */
     size_t d_v_cap, d_f_cap, d_bf_cap;
     size_t d_prev_bf, d_act_bf, d_prev_wave, d_v_wave;
     size_t d_f_u0, d_f_u1, d_f_out;
@@ -384,6 +390,12 @@ void simplex_compact(Simplex *s, size_t keep);
 void simplex_save(const Simplex *s, void *file); /* a FILE * */
 void simplex_load(Simplex *s, void *file); /* a FILE * */
 size_t simplex_ensure_port(Simplex *s, size_t sym);
+
+/* How many edges and contexts hold each port, by port, but for the ground's edges and the port's own vertex: a port none holds has
+ * been let go but for its count at the ground and what its own vertex learned. simplex_port_holders counts them afresh on the
+ * cores, as the sanitized checks do. */
+const size_t *simplex_ports_held(Simplex *s);
+size_t simplex_port_holders(const Simplex *s, size_t sym);
 
 /* The one step: world_sym clamps the boundary (listening); NONE leaves it free (writing). Returns what she said: her best guess
  * when listening, the symbol dealt when writing. */
