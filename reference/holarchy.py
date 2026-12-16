@@ -224,11 +224,6 @@ class Binder:
         if not plain:
             return sep, {b for b in sep if self.rests_of(b)}, None
         space = min(plain, key=lambda b: (-self.count[b], b))
-        primary = {b for b in sep if self.rests_of(b)}
-        if not primary:
-            following = lambda b: sum(1 for (a, x) in self.pair if a == b)
-            others = [b for b in plain if b != space]
-            primary = {min(others, key=lambda b: (-following(b), b))} if others else set()
         def after(b):                            # the symbol that follows b, past one space, where it is no separator
             out = {}
             for (a, x), c in self.pair.items():
@@ -238,6 +233,18 @@ class Binder:
                 if a == b and w == space and x not in sep:
                     out[x] = out.get(x, 0) + c
             return out
+        begins = {x for (a, x) in self.pair if a == space and x not in sep}   # what begins a unit after the space
+        def inside(b):                           # half or more of what follows it begins no unit: it lies inside one
+            out = after(b)                       # (a lead octet of UTF-8 is followed by its continuations alone)
+            t = sum(out.values())
+            return t and 2 * sum(c for x, c in out.items() if x in begins) < t
+        inner = {b for b in plain if b != space and inside(b)}
+        sep, plain = sep - inner, [b for b in plain if b not in inner]
+        primary = {b for b in sep if self.rests_of(b)}
+        if not primary:
+            following = lambda b: sum(1 for (a, x) in self.pair if a == b)
+            others = [b for b in plain if b != space]
+            primary = {min(others, key=lambda b: (-following(b), b))} if others else set()
         def apart(c1, c2):
             t1, t2 = sum(c1.values()), sum(c2.values())
             return sum(abs(c1.get(k, 0) * t2 - c2.get(k, 0) * t1) for k in set(c1) | set(c2)), t2
@@ -268,6 +275,8 @@ class Binder:
             self.text_from += 1
         if self.heard & (self.heard - 1) or self.heard < D * D * D.bit_length():   # at each doubling, once each pair of the kinds
             return                                                                 # could have been heard as often as a kind takes places
+        self.units, self.n_units, self.edges, self.prefixes = {}, 0, {}, set()   # what was bound is let go at each doubling, the
+        self.rest()                                                              # cut settled or not
         if self.settled:                         # the caller's brackets and rests asked again: where they moved, the cut is read again
             if self.said == {b: 3 if self.rests_of(b) else self.brackets(b) for b in self.count}:
                 return

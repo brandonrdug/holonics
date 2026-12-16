@@ -523,11 +523,15 @@ static bool units_says_at(void *self, size_t k, size_t *tilt, size_t n_sym, size
         size_t last = k < u->n_last ? u->last[k] : NONE;
         fits = last != NONE && last < h->n_cut0 && h->cut0[last] == CUT_SEP;
     }
+    bool whole = part == len; /* the unit spelled whole: a separator comes next (its contexts went on: "sixteen" for "six") */
+    if (whole) fits = true;
     for (size_t x = run, i = part; fits && x; x = L->runs.node[x].parent) fits = spell[--i] == L->runs.node[x].sym;
-    size_t next = fits ? spell[part] : NONE;
+    size_t next = fits && !whole ? spell[part] : NONE;
     free(spell);
-    if (next == NONE) return false;
-    for (size_t x = 0; x < n_sym; x++) tilt[x] = x == next ? (size_t)1 << HOLD_FRACTION << HOLD_FRACTION : 0;
+    if (!fits || (!whole && next == NONE)) return false;
+    for (size_t x = 0; x < n_sym; x++)
+        tilt[x] = whole ? x < h->n_cut0 && h->cut0[x] == CUT_SEP ? (size_t)1 << HOLD_FRACTION << HOLD_FRACTION : 0
+                        : x == next ? (size_t)1 << HOLD_FRACTION << HOLD_FRACTION : 0;
     *state = 0;
     return true;
 }
