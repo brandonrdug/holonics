@@ -172,6 +172,9 @@ typedef struct {
     /* The class held, told to the letters as she says (holarchy_voice): its paying units laid with their bags, by their counts. */
     bool voiced, saying, say_began;
     size_t last_unit;            /* the last unit level 1 heard or followed at her place (NONE: none yet) */
+    const bool *kinded;          /* set by the caller, by symbol below n_kinded: kinds of one thing (a sound's counts), a unit of
+                                  * them ending where the kind changes and where they begin or end, known from the place alone */
+    size_t n_kinded;
     size_t moments_apart, moments_many; /* the bottom's moments of many places begun on the card while the cores went on, and all */
     size_t turn_first, turn_kinds; /* a turned band: the kinds of one thing a ring turns over (a pixel's), from turn_first */
     size_t turn_period, heard_all; /* the first ring's period as of what the places have heard, all together (none: nought) */

@@ -269,7 +269,12 @@ This section is the one place the state is kept; it is rewritten in place.
   apart and the whole rung takes 196 seconds against 232 (the card waited on 62 against 84), but the judge names 93 of her 160
   drawings (126): a row of a raster is a unit nearly never heard twice. Cut where the certainty halved a symbol before (`masked`,
   known as the moment begins) every moment begins apart, 5,197 of 5,197, the rung takes 216 seconds and the judge names 129;
-  both carry and that, 101.
+  both carry and that, 101. Timed kernel by kernel (each launch waited on), alone on the machine with that cut the hearing took
+  122.5 seconds, some 92 of them the card's kernels: the flows 21.9, the tellings 17.5, what each place heard 11.1, the paths
+  10.8; the four kernels that launch a lane for every place's room (46 billion lanes) 4 together. The tellings were a lane a
+  place walking every junction and every port; in three (the wave walked a lane a place, the sums a lane a place and port, the
+  told junction laid a lane a place) the same sums come in 111.3 seconds of hearing, the cores waiting on the card 37.2 seconds
+  for 56.6, every row the same, and with main's cut the rung's every row and name the same.
 - **Classes of units** (Fable's plan, work 4; open). Half a megabyte each of prose and of code kept back from the whole rung's
   world and heard after it at her place, level 1's own bits a unit: prose 16.51 after a pair of units level 1 never heard,
   3.97 after one it heard; code 16.42 and 3.27. With `classes` each unit keeps which hubs (units heard so often that their

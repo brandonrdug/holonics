@@ -95,6 +95,8 @@ static bool walls;           /* `walls`: the counters' open mark's closer a wall
                               * by the wall's flow back as near as the wall is, by the mean as far */
 static bool carry;           /* `carry`: a raster's pixels cut into units at the first ring's carry, where the band begins and
                               * where it ends, as the rings had it having heard as much: no place waits on the card to cut */
+static bool kinded_on;       /* `kinded`: the octets no UTF-8 text holds are kinds of a count, a unit of them ending where the kind
+                              * changes (the plan's path of kinds, Work 5) */
 static bool lines;           /* `lines`: the hold's stretches lie against the ends of lines (an utterance and its name one stretch) */
 static bool plain;           /* `plain`: her mouth drives a symbol by its flow alone where nothing ahead sends flow back (an open
                               * stretch: text), at the letters and at level 1's units, not by its flow met by itself (simplex.h) */
@@ -1455,6 +1457,9 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     if (sight) h.lv[0].m.banded = rings.kinds, h.lv[0].m.band_first = pixel_first; /* her mouth draws a pixel's kinds a band at a time */
     for (size_t k = 0; k < h.n; k++) h.lv[k].m.plain = plain; /* `plain`: each level's mouth drives by the flow alone */
     if (lines) h.line_sym = '\n';
+    bool kinds_of[256] = {false}; /* `kinded`: the octets no UTF-8 text holds are a sound's kinds (the spoken digits' counts) */
+    for (size_t b = 0; b < 256 && kinded_on; b++) kinds_of[b] = b == 0xC0 || b == 0xC1 || b >= 0xF5;
+    if (kinded_on) h.kinded = kinds_of, h.n_kinded = 256;
     if (sight) knower_name[h.n_knowers] = "rings", holarchy_know(&h, sees), knower_name[h.n_knowers] = "gate", holarchy_know(&h, rings_gate(&rings));
     if (places > 1) {
         size_t bulk = tail && tail < got ? got - tail : got; /* the octets heard as many places */
@@ -1917,6 +1922,7 @@ int main(int argc, char **argv) {
         else if (!strncmp(argv[i], "gauge=", 6)) gauged = argv[i] + 6;
         else if (!strcmp(argv[i], "plain")) plain = true;
         else if (!strcmp(argv[i], "lines")) lines = true;
+        else if (!strcmp(argv[i], "kinded")) kinded_on = true;
         else if (!strcmp(argv[i], "carry")) carry = true;
         else if (!strcmp(argv[i], "walls")) walls = true;
         else if (!strcmp(argv[i], "dissect")) dissecting = true;

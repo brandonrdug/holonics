@@ -248,13 +248,6 @@ static size_t lent_share_at(MomentOps o, const size_t *l, size_t held, size_t p)
     return dealt(d, before[k + 1]) - dealt(d, before[k]);
 }
 
-static void lent_flow(MomentOps o, const size_t *l, size_t *flow) { /* a lent junction's shares of its ports, into the flow */
-    if (!l[J_HELD]) return;
-    const size_t *port = at(o.lent_w) + l[J_OFF], *before = port + l[J_LEN];
-    Deal d = {l[J_HELD], 1, 0, l[J_TOTAL], l[J_SHIFT]};
-    for (size_t k = 0; k < l[J_LEN]; k++) flow[port[k]] = plus(flow[port[k]], dealt(d, before[k + 1]) - dealt(d, before[k]));
-}
-
 /* ---- a place's stretches: the last `span` ports it heard, its ports in order with their counts ------------------------------ */
 
 static size_t str_span(MomentOps o, size_t k) { return at(o.str)[(k << 1) + 1]; }
@@ -433,50 +426,69 @@ static Deal *deal_at(MomentOps o, size_t b) { return (Deal *)at(o.deal) + b; }
  * told before it met first (the last told first) and what is lent after, as simplex_flow lays it out; then its junction, each
  * port's mass the flow it is given and one more times its tilt above the least, its ports in order with their running masses;
  * what each junction told before it holds now; and the world's symbol's flow. None where no port has a mass. */
-KERNEL simplex_moment_told(MomentOps o) {
+/* A telling's round in three: lane i walks the wave through its place's junctions in turn (those told before, those lent, then its
+ * path, the stretches before the ground), keeping what each of the path's holds and what is left; a lane a (place, port) sums what
+ * every junction gives the port and forms its mass from the tilt (a lane a place walking every port and every junction took 17.5
+ * of the whole rung's 92 seconds of kernels, December 16); and lane i lays its told junction. Sums in any order: the same. */
+static bool told_now(MomentOps o, size_t i) { return i < o.places && o.told_round < at(o.tell_n)[i]; }
+
+KERNEL simplex_moment_told_meet(MomentOps o) {
     size_t i = thread_index();
-    if (i >= o.places || o.told_round >= at(o.tell_n)[i]) return;
-    size_t pl = place_of(o, i), cap = o.cap, na = at(o.alen)[pl], y = at(o.y)[i], np = o.np; /* its path in order (simplex_moment_order) */
-    size_t *chain = at(o.chain) + i * (cap + 1), *flow = at(o.told_flow) + i * np, nt = at(o.told_n)[i], wave = o.wave;
-    for (size_t p = 0; p < np; p++) flow[p] = 0;
+    if (!told_now(o, i)) return;
+    size_t pl = place_of(o, i), cap = o.cap, na = at(o.alen)[pl], y = at(o.y)[i], nt = at(o.told_n)[i], wave = o.wave;
+    size_t *chain = at(o.chain) + i * (cap + 1), *held = at(o.told_held) + i * (cap + 1);
     for (size_t r = nt; r-- > 0;) lent_meet(o, told_rec(o, i, r), &wave, y);
     for (size_t r = 0, *l = lent_of(o, i); r < lents(o, i); r++) lent_meet(o, l + r * J_WORDS, &wave, y);
     for (size_t k = 0; k <= na; k++) {
-        size_t v = chain[k];
+        size_t v = chain[k], whole;
+        Deal d;
         if (k == na)
             for (size_t s = 0; s < o.n_str; s++) str_meet(o, i, s, pl, &wave, y); /* the stretches, just before the ground */
-        Deal d;
-        size_t whole;
+        held[k] = 0;
         if (!V(v, M_N) || !wave || !share_of(o, v, &d, &whole)) continue;
-        d.held = times(wave, d.held) / whole, wave -= d.held;
-        for (size_t e = V(v, M_EDGES), end = e + V(v, M_EDGE_LEN); e < end; e++) flow[EP(e)] = plus(flow[EP(e)], edge_share(o, d, v, EP(e)));
+        held[k] = times(wave, d.held) / whole, wave -= held[k];
     }
-    for (size_t s = 0; s < o.n_str; s++) { /* each stretch's shares, its ports in order */
-        const size_t *t = str_lane(o, i, s), *r = str_of(o, s, pl), span = str_span(o, s), *port = r + R_HEAD + span, *count = port + span;
-        if (!t[T_HELD]) continue;
-        Deal d = {t[T_HELD], t[T_DEN], t[T_DISC], t[T_TOTAL], t[T_SHIFT]};
-        for (size_t m = 0, run = 0, done = 0; m < r[R_TYPES]; m++) {
-            size_t upto = dealt(d, run = plus(run, owed(d, count[m])));
-            flow[port[m]] = plus(flow[port[m]], upto - done), done = upto;
+    at(o.told_left)[i] = wave;
+}
+
+KERNEL simplex_moment_told_flow(MomentOps o) {
+    size_t np = o.np, lanes = times(o.places, np), half = SPAN_PLACES >> 1 >> 1, top = (size_t)1 << half << half;
+    for (size_t t = thread_index(); t < lanes; t += thread_count()) {
+        size_t i = t / np, p = t % np;
+        if (!told_now(o, i)) continue;
+        size_t pl = place_of(o, i), cap = o.cap, na = at(o.alen)[pl], nt = at(o.told_n)[i], wave = at(o.told_left)[i];
+        const size_t *chain = at(o.chain) + i * (cap + 1), *held = at(o.told_held) + i * (cap + 1);
+        size_t f = plus(np ? wave / np : 0, np && p < wave % np);
+        for (size_t k = 0; k <= na; k++) {
+            size_t v = chain[k], whole;
+            Deal d;
+            if (!held[k] || !share_of(o, v, &d, &whole)) continue;
+            d.held = held[k], f = plus(f, edge_share(o, d, v, p));
         }
+        for (size_t s = 0; s < o.n_str; s++) f = plus(f, str_share(o, i, s, pl, p));
+        for (size_t r = 0; r < nt; r++) f = plus(f, lent_share(o, told_rec(o, i, r), p));
+        for (size_t r = 0, *l = lent_of(o, i); r < lents(o, i); r++) f = plus(f, lent_share(o, l + r * J_WORDS, p));
+        if (p == at(o.y)[i]) at(o.told_y)[i] = f; /* the world's symbol's flow as it is told */
+        const size_t *tl = at(o.tell) + (at(o.tell_off)[i] + o.told_round) * TELL_WORDS, *row = at(o.tell_rows) + tl[TELL_ROW] * np;
+        size_t over = (row[p] < top ? row[p] : top) - tl[TELL_LEAST]; /* its mass, in the flow's place */
+        at(o.told_flow)[i * np + p] = times(plus(f, 1), over >> (half >> 1)) >> (half >> 1);
     }
-    for (size_t r = 0; r < nt; r++) lent_flow(o, told_rec(o, i, r), flow);
-    for (size_t r = 0, *l = lent_of(o, i); r < lents(o, i); r++) lent_flow(o, l + r * J_WORDS, flow);
-    for (size_t p = 0, base = np ? wave / np : 0, rest = np ? wave % np : 0; p < np; p++) flow[p] = plus(flow[p], base + (p < rest));
-    const size_t *t = at(o.tell) + (at(o.tell_off)[i] + o.told_round) * TELL_WORDS, *row = at(o.tell_rows) + t[TELL_ROW] * np;
-    size_t half = SPAN_PLACES >> 1 >> 1, top = (size_t)1 << half << half, least = t[TELL_LEAST], n = 0, flowed = y < np ? flow[y] : 0;
-    for (size_t p = 0; p < np; p++) { /* each port's mass, in the flow's place */
-        size_t over = (row[p] < top ? row[p] : top) - least;
-        flow[p] = times(plus(flow[p], 1), over >> (half >> 1)) >> (half >> 1), n += flow[p] != 0;
-    }
+}
+
+KERNEL simplex_moment_told_rec(MomentOps o) {
+    size_t i = thread_index();
+    if (!told_now(o, i)) return;
+    size_t pl = place_of(o, i), np = o.np, *flow = at(o.told_flow) + i * np, nt = at(o.told_n)[i], n = 0, y = at(o.y)[i];
+    for (size_t p = 0; p < np; p++) n += flow[p] != 0;
     if (!n) return;
+    const size_t *tl = at(o.tell) + (at(o.tell_off)[i] + o.told_round) * TELL_WORDS;
     size_t *rec = told_rec(o, i, nt), off = o.told_w + (i * o.most_told + nt) * ((np << 1) + 1), *port = at(o.lent_w) + off, *run = port + n;
     for (size_t p = 0, q = 0, total = 0; p < np; p++)
         if (flow[p]) port[q] = p, run[q++] = total, total = plus(total, flow[p]), run[n] = total;
     for (size_t w = 0; w < J_WORDS; w++) rec[w] = 0;
-    rec[J_PLACE] = pl, rec[J_TUBE] = SIMPLEX_TOLD + t[TELL_K], rec[J_LEN] = n, rec[J_TOTAL] = run[n], rec[J_OFF] = off;
+    rec[J_PLACE] = pl, rec[J_TUBE] = SIMPLEX_TOLD + tl[TELL_K], rec[J_LEN] = n, rec[J_TOTAL] = run[n], rec[J_OFF] = off;
     for (size_t x = 0; x < nt; x++) told_then(o, i, nt)[x] = told_rec(o, i, x)[J_HELD];
-    *told_flowed(o, i, nt) = flowed, at(o.told_n)[i] = nt + 1;
+    *told_flowed(o, i, nt) = y < np ? at(o.told_y)[i] : 0, at(o.told_n)[i] = nt + 1;
 }
 
 /* Lane i: its place's path's lanes, a junction each (its active vertices and the ground), laid end to end with the other places'
@@ -1429,7 +1441,9 @@ CARD_RUN(simplex_moment_flows, MomentOps)
 CARD_RUN(simplex_moment_path, MomentOps)
 CARD_RUN(simplex_moment_heard, MomentOps)
 CARD_RUN(simplex_moment_count, MomentOps)
-CARD_RUN(simplex_moment_told, MomentOps)
+CARD_RUN(simplex_moment_told_meet, MomentOps)
+CARD_RUN(simplex_moment_told_flow, MomentOps)
+CARD_RUN(simplex_moment_told_rec, MomentOps)
 CARD_RUN(simplex_moment_faces, MomentOps)
 CARD_RUN(simplex_moment_blocks, MomentOps)
 CARD_RUN(simplex_moment_rank, MomentOps)
@@ -1478,7 +1492,8 @@ const CardLane moment_lanes[] = {
     {"simplex_moment_fresh", simplex_moment_fresh_lane}, {"simplex_moment_path", simplex_moment_path_lane},
     {"simplex_moment_order", simplex_moment_order_lane},
     {"simplex_moment_ranks", simplex_moment_ranks_lane}, {"simplex_moment_onward", simplex_moment_onward_lane}, {"simplex_moment_pack", simplex_moment_pack_lane}, {"simplex_moment_flows", simplex_moment_flows_lane},
-    {"simplex_moment_told", simplex_moment_told_lane},
+    {"simplex_moment_told_meet", simplex_moment_told_meet_lane}, {"simplex_moment_told_flow", simplex_moment_told_flow_lane},
+    {"simplex_moment_told_rec", simplex_moment_told_rec_lane},
     {"simplex_moment_heard", simplex_moment_heard_lane},
     {"simplex_moment_count", simplex_moment_count_lane}, {"simplex_moment_faces", simplex_moment_faces_lane},
     {"simplex_moment_blocks", simplex_moment_blocks_lane}, {"simplex_moment_rank", simplex_moment_rank_lane},

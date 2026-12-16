@@ -2670,8 +2670,9 @@ static void told_sent(Simplex *s, size_t n, const size_t *place) {
     o->told_n = carve(&room, n), o->told_rec = carve(&room, product(product(n, M, "what is told"), J_WORDS, "what is told"));
     o->told_then = carve(&room, product(product(n, M, "what is told"), M, "what is told")), o->told_flowed = carve(&room, product(n, M, "what is told"));
     o->told_flow = carve(&room, product(n, np, "what is told"));
+    o->told_held = carve(&room, product(n, sum(o->cap, 1, "what is told"), "what is told")), o->told_left = carve(&room, n), o->told_y = carve(&room, n);
     span_holds(L, S_TOLD, room / sizeof(size_t));
-    size_t *field[] = {&o->told_n, &o->told_rec, &o->told_then, &o->told_flowed, &o->told_flow};
+    size_t *field[] = {&o->told_n, &o->told_rec, &o->told_then, &o->told_flowed, &o->told_flow, &o->told_held, &o->told_left, &o->told_y};
     for (size_t f = 0; f < sizeof field / sizeof *field; f++) *field[f] += L->span[S_TOLD];
     memset(b, 0, words(n)), card_put(L->card, o->told_n, b, words(n));
     free(b);
@@ -2741,7 +2742,9 @@ static void moment_launched(Simplex *s, size_t n, const size_t *place, const siz
     size_t path_lanes = product(n, o->cap + 1, "the lanes' room");
     o->n_lanes = path_lanes;
     laid_run_most(s, "simplex_moment_order", path_lanes); /* each place's path in order, told and walked */
-    for (o->told_round = 0; o->told_round < o->most_told; o->told_round++) laid_run(s, "simplex_moment_told", n); /* told in turn */
+    for (o->told_round = 0; o->told_round < o->most_told; o->told_round++) /* told in turn */
+        laid_run(s, "simplex_moment_told_meet", n), laid_run_most(s, "simplex_moment_told_flow", product(n, np, "what is told")),
+            laid_run(s, "simplex_moment_told_rec", n);
     o->stride = (size_t)1 << (places_of(n) >> 1); /* the ranking's blocks: about as many as the lanes in each */
     laid_run(s, "simplex_moment_path", n);
     laid_run_most(s, "simplex_moment_ranks", path_lanes);
