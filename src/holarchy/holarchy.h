@@ -144,11 +144,14 @@ typedef struct {
                                         * place on the card, and its counting grows with it) */
     size_t n_lending, lending_cap;
     Knower *knower;                    /* the knowers of the bottom level, in the order given */
-    Knower above;                      /* set by the caller with knows_above: a knower of level 1's units (Fable's plan, work 3), the
-                                        * binder's space not among them. It hears each unit a place closes, heeds a question's and
-                                        * follows hers, its place each place's; what it says comes to her letters by a knower of
-                                        * the bottom's own (the program's) */
+    Knower *above;                     /* the knowers of level 1's units (holarchy_know_above; Fable's plan, works 3 and 4), the
+                                        * binder's space and a raster's units not among them. Each hears each unit a place closes,
+                                        * heeds a question's and follows hers, its place each place's; what one says comes to her
+                                        * letters by a knower of the bottom's own (the program's) */
+    size_t n_above, above_cap;
     bool knows_above;
+    void (*above_share)(void *self, Simplex *m); /* set by the caller: a share lent level 1 at her place, before it hears her unit */
+    void *above_share_of;
     size_t n_knowers, knower_cap;
     size_t *told, told_cap;            /* a saying: a tilt for each bottom symbol */
     size_t *tilts, tilts_cap, *said_state, said_cap; /* and many places' at once, a place and placed knower each (said_at: said) */
@@ -179,6 +182,7 @@ void holarchy_surfaces(Holarchy *h, Crew *crew, Card *card);
  * Each moment the knowers whose saying is a share (`beside`) are lent first, then the tilts are told in the order given: a
  * telling holds the flow as it stood when told, and one told before a share was lent would hold the wave without it. */
 void holarchy_know(Holarchy *h, Knower k);
+void holarchy_know_above(Holarchy *h, Knower k); /* a knower of level 1's units */
 
 /* The class she holds as she says, as a knower of her letters. Her writer from the top level down tilts level 1's mouth by the
  * class held, and a unit so dealt is spelled blind; her one writer says a letter a moment, so the class speaks in letters: for

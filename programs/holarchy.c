@@ -85,6 +85,7 @@ static size_t places = 1; /* `places=P`: the world heard as P places at once, ea
                            * card when there is one */
 static const char *traced; /* `trace=again,bind`: the panel's rows so labelled are traced (trace_row) */
 static size_t forks;       /* `forks=K`: the questions after the hearing asked over K processes at once (nought: every core's) */
+static bool classes_known; /* `classes`: classes of level 1's units heard by a medium of their own, lent level 1 at her place */
 static bool units_known; /* `units`: a Steps over level 1's units (Fable's plan, work 3), the unit it foretells spelled to her letters */
 static bool bare;          /* `bare`: no steps and no counters: the medium, its levels and the hold alone, as the bounded medium's
                             * gate streams them */
@@ -543,6 +544,199 @@ static Knower units_knower(UnitsTold *u) {
                     units_says_at, units_hear_at, units_hear_rest};
 }
 
+/* Classes of level 1's units (`classes`, Fable's plan, work 4). Each unit keeps which hubs it stood beside, a feature a hub a side
+ * (2 h: after hub h, 2 h + 1: before it), the hubs the units heard so often that their count's square passes all heard, fixed at
+ * each fit. At each doubling of the units heard the units with features are parted into classes by the hold's rule: a class
+ * splits where its two sides code its units' features better than it does by more than a place a unit (its side) and, for each
+ * feature, half the places of the class's count and one more; the sides first cut by the feature nearest half its units, each
+ * unit then moved to the side that codes it better until none moves. A medium of the classes learns each place's units as their
+ * classes; at her place it lends level 1, as a share, the units of the class it holds most for, by their counts. */
+typedef struct {
+    Holarchy *h;
+    size_t *count, total, cap;           /* by unit: how often heard; and as many as were heard */
+    size_t *hub_of, n_hubs;              /* by unit: its hub's number, NONE for none */
+    size_t **feat, *n_feat, *feat_cap;   /* by unit: its features, in order */
+    size_t *class_of, n_class, *class_count; /* by unit its class (NONE: none); each class's count of its units' hearings */
+    size_t **member, *n_member;          /* each class's units, in order */
+    size_t *last, n_last, here, next_fit, fits;
+    Simplex cm;
+    size_t *port, *mass, room;           /* the share lent, its room */
+} Classes;
+
+static void classes_room(Classes *c, size_t u) {
+    if (u < c->cap) return;
+    size_t cap = room_past(u + 1), was = c->cap;
+    c->count = resized(c->count, cap, sizeof *c->count), c->hub_of = resized(c->hub_of, cap, sizeof *c->hub_of);
+    c->feat = resized(c->feat, cap, sizeof *c->feat), c->n_feat = resized(c->n_feat, cap, sizeof *c->n_feat);
+    c->feat_cap = resized(c->feat_cap, cap, sizeof *c->feat_cap), c->class_of = resized(c->class_of, cap, sizeof *c->class_of);
+    for (size_t k = was; k < cap; k++) c->count[k] = 0, c->hub_of[k] = NONE, c->feat[k] = NULL, c->n_feat[k] = c->feat_cap[k] = 0, c->class_of[k] = NONE;
+    c->cap = cap;
+}
+
+static void feat_add(Classes *c, size_t u, size_t f) {
+    size_t lo = 0, hi = c->n_feat[u];
+    while (lo < hi) {
+        size_t mid = lo + ((hi - lo) >> 1);
+        if (c->feat[u][mid] < f) lo = mid + 1;
+        else hi = mid;
+    }
+    if (lo < c->n_feat[u] && c->feat[u][lo] == f) return;
+    c->feat[u] = room_for(c->feat[u], &c->feat_cap[u], c->n_feat[u] + 1, sizeof **c->feat);
+    memmove(c->feat[u] + lo + 1, c->feat[u] + lo, (c->n_feat[u] - lo) * sizeof **c->feat), c->feat[u][lo] = f, c->n_feat[u]++;
+}
+
+static size_t bits_of(size_t k, size_t n) { /* n lg n - k lg k - (n - k) lg (n - k): k of n coded, to 2^-16 */
+    return n * hold_lg(n) - (k ? k * hold_lg(k) : 0) - (n - k ? (n - k) * hold_lg(n - k) : 0);
+}
+
+typedef struct { size_t *unit, n; } Side;
+
+/* The features' counts over a set of units, into have (by feature, as many as the features), and its code. */
+static size_t side_code(const Classes *c, const size_t *unit, size_t n, size_t *have, size_t n_f) {
+    for (size_t f = 0; f < n_f; f++) have[f] = 0;
+    for (size_t i = 0; i < n; i++)
+        for (size_t q = 0; q < c->n_feat[unit[i]]; q++) have[c->feat[unit[i]][q]]++;
+    size_t code = 0;
+    for (size_t f = 0; f < n_f; f++)
+        if (have[f]) code += bits_of(have[f], n);
+    return code;
+}
+
+static size_t unit_code(const Classes *c, size_t u, const size_t *have, size_t n, size_t base) { /* u's features coded by a side's */
+    size_t code = base; /* every feature absent: base; each present one swaps its absent code for its present code */
+    for (size_t q = 0; q < c->n_feat[u]; q++) {
+        size_t k = have[c->feat[u][q]];
+        code += hold_lg(n + 1 + 1) - hold_lg(k + 1), code -= hold_lg(n + 1 + 1) - hold_lg(n - k + 1);
+    }
+    return code;
+}
+
+static void classes_fit(Classes *c) {
+    size_t n_f = c->n_hubs << 1, *all = nought(c->cap + 1, sizeof *all), n_all = 0;
+    for (size_t u = 0; u < c->cap; u++) {
+        c->class_of[u] = NONE;
+        if (c->n_feat[u]) all[n_all++] = u;
+    }
+    for (size_t k = 0; k < c->n_class; k++) free(c->member[k]);
+    free(c->member), free(c->n_member), free(c->class_count), c->member = NULL, c->n_member = c->class_count = NULL, c->n_class = 0;
+    size_t *have = nought(n_f + 1, sizeof *have), *ha = nought(n_f + 1, sizeof *ha), *hb = nought(n_f + 1, sizeof *hb);
+    Side *stack = nought(1, sizeof *stack);
+    size_t n_stack = 0, stack_cap = 1;
+    if (n_all > 1 && n_f) stack[n_stack++] = (Side){all, n_all};
+    else free(all);
+    while (n_stack) {
+        Side S = stack[--n_stack];
+        size_t whole = side_code(c, S.unit, S.n, have, n_f), cut = NONE, near = NONE, used = 0;
+        for (size_t f = 0; f < n_f; f++) { /* the feature nearest half its units cuts first */
+            if (!have[f]) continue;
+            used++;
+            size_t d = have[f] << 1 > S.n ? (have[f] << 1) - S.n : S.n - (have[f] << 1);
+            if (have[f] < S.n && (near == NONE || d < near)) near = d, cut = f;
+        }
+        bool *in_a = nought(S.n + 1, sizeof *in_a);
+        for (size_t i = 0; cut != NONE && i < S.n; i++) {
+            const size_t *fs = c->feat[S.unit[i]];
+            for (size_t q = 0; q < c->n_feat[S.unit[i]] && !in_a[i]; q++) in_a[i] = fs[q] == cut;
+        }
+        for (size_t round = 0, moved = 1; cut != NONE && moved && round < hold_places(S.n); round++) { /* each unit to the side
+                                                                                                        * that codes it better */
+            size_t a_n = 0, b_n = 0, *ua = nought(S.n + 1, sizeof *ua), *ub = nought(S.n + 1, sizeof *ub);
+            for (size_t i = 0; i < S.n; i++) {
+                if (in_a[i]) ua[a_n++] = S.unit[i];
+                else ub[b_n++] = S.unit[i];
+            }
+            (void)side_code(c, ua, a_n, ha, n_f), (void)side_code(c, ub, b_n, hb, n_f);
+            size_t base_a = 0, base_b = 0;
+            for (size_t f = 0; f < n_f; f++)
+                if (have[f]) base_a += hold_lg(a_n + 1 + 1) - hold_lg(a_n - ha[f] + 1), base_b += hold_lg(b_n + 1 + 1) - hold_lg(b_n - hb[f] + 1);
+            moved = 0;
+            for (size_t i = 0; i < S.n && a_n && b_n; i++) {
+                size_t ca = unit_code(c, S.unit[i], ha, a_n, base_a), cb = unit_code(c, S.unit[i], hb, b_n, base_b);
+                bool to_a = ca < cb || (ca == cb && in_a[i]);
+                moved += to_a != in_a[i], in_a[i] = to_a;
+            }
+            free(ua), free(ub);
+        }
+        size_t a_n = 0;
+        for (size_t i = 0; i < S.n; i++) a_n += in_a[i];
+        Side A = {nought(a_n + 1, sizeof(size_t)), 0}, B = {nought(S.n - a_n + 1, sizeof(size_t)), 0};
+        for (size_t i = 0; i < S.n; i++) {
+            if (in_a[i]) A.unit[A.n++] = S.unit[i];
+            else B.unit[B.n++] = S.unit[i];
+        }
+        free(in_a);
+        size_t parts = A.n && B.n ? side_code(c, A.unit, A.n, ha, n_f) + side_code(c, B.unit, B.n, hb, n_f) : NONE;
+        size_t cost = ((size_t)S.n << HOLD_FRACTION) + used * ((size_t)(hold_places(S.n) / 2 + 1) << HOLD_FRACTION);
+        if (parts != NONE && whole > parts + cost) { /* the split pays: each side split again */
+            stack = room_for(stack, &stack_cap, n_stack + 1 + 1, sizeof *stack), stack[n_stack++] = A, stack[n_stack++] = B, free(S.unit);
+            continue;
+        }
+        free(A.unit), free(B.unit);
+        size_t k = c->n_class++; /* a class */
+        c->member = resized(c->member, c->n_class, sizeof *c->member), c->n_member = resized(c->n_member, c->n_class, sizeof *c->n_member);
+        c->class_count = resized(c->class_count, c->n_class, sizeof *c->class_count);
+        c->member[k] = S.unit, c->n_member[k] = S.n, c->class_count[k] = 0;
+        for (size_t i = 0; i < S.n; i++) c->class_of[S.unit[i]] = k, c->class_count[k] += c->count[S.unit[i]];
+    }
+    free(stack), free(have), free(ha), free(hb);
+    c->n_hubs = 0; /* the hubs for what is heard next, and their features anew */
+    for (size_t u = 0; u < c->cap; u++) {
+        c->n_feat[u] = 0, c->hub_of[u] = NONE;
+        if (c->count[u] && c->count[u] * c->count[u] >= c->total) c->hub_of[u] = c->n_hubs++;
+    }
+    simplex_free(&c->cm), simplex_init(&c->cm, NULL), c->fits++;
+}
+
+static void classes_unit(Classes *c, size_t u, bool learn) {
+    classes_room(c, u);
+    if (c->here >= c->n_last) {
+        size_t cap = room_past(c->here + 1);
+        c->last = resized(c->last, cap, sizeof *c->last);
+        for (size_t q = c->n_last; q < cap; q++) c->last[q] = NONE;
+        c->n_last = cap;
+    }
+    size_t v = c->last[c->here];
+    if (learn) {
+        c->count[u]++, c->total++;
+        if (v != NONE && c->hub_of[v] != NONE) feat_add(c, u, c->hub_of[v] << 1);
+        if (v != NONE && c->hub_of[u] != NONE) feat_add(c, v, (c->hub_of[u] << 1) + 1);
+    }
+    c->last[c->here] = u;
+    if (c->n_class) {
+        simplex_enter(&c->cm, c->here);
+        size_t k = c->class_of[u] != NONE ? c->class_of[u] : c->n_class;
+        (learn ? simplex_learn : simplex_follow)(&c->cm, k);
+    }
+    if (learn && c->total >= c->next_fit) classes_fit(c), c->next_fit = c->total << 1;
+}
+
+static void classes_heard(void *self, size_t u) { classes_unit(self, u, true); }
+static void classes_followed(void *self, size_t u) { classes_unit(self, u, false); }
+static void classes_rested(void *self) { (void)self; }
+static void classes_entered(void *self, size_t k) { ((Classes *)self)->here = k; }
+static bool classes_says(void *self, size_t *tilt, size_t n_sym, size_t *state) { (void)self, (void)tilt, (void)n_sym, (void)state; return false; }
+
+static void classes_share(void *self, Simplex *m) { /* lent level 1 at her place: the units of the class foretold, by their counts */
+    Classes *c = self;
+    if (!c->n_class || m->laid.card) return;
+    simplex_enter(&c->cm, c->h->here), simplex_flow(&c->cm);
+    size_t best = NONE, most = 0;
+    for (size_t p = 0; p < c->cm.n_ports; p++)
+        if (c->cm.port_sym[p] < c->n_class && c->cm.flow[p] > most) most = c->cm.flow[p], best = c->cm.port_sym[p];
+    if (best == NONE || !c->class_count[best]) return;
+    size_t n = 0, share = most >> (SPAN_PLACES / 2 - HOLD_FRACTION); /* its flow, a part of W, as parts of the wave to 2^-16 */
+    c->port = room_for(c->port, &c->room, c->n_member[best] + 1, sizeof *c->port), c->mass = resized(c->mass, c->room, sizeof *c->mass);
+    for (size_t i = 0; i < c->n_member[best]; i++) {
+        size_t u = c->member[best][i], p = u < m->port_of_len ? m->port_of[u] : NONE, w = share * c->count[u] / c->class_count[best];
+        if (p != NONE && w) c->port[n] = p, c->mass[n++] = w;
+    }
+    if (n) simplex_lend_escape(m, SIMPLEX_TOLD - 1, c->port, c->mass, n); /* where level 1 has nothing of its own */
+}
+
+static Knower classes_knower(Classes *c) {
+    return (Knower){c, classes_heard, classes_followed, classes_rested, classes_says, false, false, classes_followed, classes_entered, NULL, NULL, NULL, NULL, NULL};
+}
+
 static void steps_kept(const Steps *st, const char *when) { /* the tries the steps keep and what each foretold */
     fprintf(stderr, "steps%s heard=%zu tried=%zu dead=%zu kept=", when, st->heard, st->n_tries, st->n_dead);
     for (size_t k = 0; k < st->n_kept; k++) {
@@ -634,11 +828,14 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     if (sight) rings_name(&rings); /* the rings name too: a tier over the same rings, a figure a name, at zones about the centre */
     if (voiced) knower_name[h.n_knowers] = "voice", h.voiced = true, holarchy_know(&h, holarchy_voice(&h)); /* told first, so met last: what forbids is met before it */
     if (!bare) knower_name[h.n_knowers] = "opens", holarchy_know(&h, opens), knower_name[h.n_knowers] = "steps", holarchy_know(&h, adds);
+    Classes cls = {.h = &h}; /* the classes of level 1's units (classes) */
+    simplex_init(&cls.cm, NULL);
+    if (classes_known && levels > 1) holarchy_know_above(&h, classes_knower(&cls)), h.above_share = classes_share, h.above_share_of = &cls;
     Steps ust; /* the steps of level 1's units (units): their kinds named as they are heard */
     steps_init(&ust, 1), ust.grows = true, ust.crew = crew;
     UnitsTold ut = {&h, &ust, NULL, 0, 0};
     if (units_known && levels > 1)
-        h.above = steps_knower(&ust), h.knows_above = true, units_last(&ut, places, NONE), knower_name[h.n_knowers] = "units", holarchy_know(&h, units_knower(&ut));
+        holarchy_know_above(&h, steps_knower(&ust)), units_last(&ut, places, NONE), knower_name[h.n_knowers] = "units", holarchy_know(&h, units_knower(&ut));
     Registers reg;
     holarchy_registers_init(&reg, &h), reg.others = pixel_first, reg.n_others = sight ? pixel_kinds : 0; /* a raster is the rings' */
     reg.rests = rests_steps, reg.rests_of = &st, reg.bracket = brackets_counted, reg.bracket_of = &cs, reg.kinds = 256;
@@ -713,12 +910,29 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         aside_end(counting), part[P_COUNTERS] = now_ms() - part[P_COUNTERS], part[P_TAIL] = now_ms(); /* what the counters took
                                                                                                         * past the places */
         if (bulk < got) holarchy_reset(&h); /* the last stretch at one place: the knowers hear it there and are told */
-        size_t tail_spent = 0, tail_n = 0;
+        size_t tail_spent = 0, tail_n = 0, cuts = h.lv[0].cuts, prev = NONE, unit_b = 0, n_fol = 0, *fol = NULL, fol_cap = 0;
+        size_t pair_b[2] = {0, 0}, pair_n[2] = {0, 0}, pair_u[2] = {0, 0}; /* the units whose pair level 1 had not heard and had:
+                                                                            * their letters' bits, and level 1's bits for each */
         for (size_t i = bulk; i < got; i++, tail_n++) {
             holarchy_hear(&h, buf[i]);
-            tail_spent += h.lv[0].m.heard_flow ? W - hold_lg(h.lv[0].m.heard_flow) : W + ((size_t)1 << HOLD_FRACTION);
+            size_t b = h.lv[0].m.heard_flow ? W - hold_lg(h.lv[0].m.heard_flow) : W + ((size_t)1 << HOLD_FRACTION);
+            tail_spent += b, unit_b += b;
+            if (h.n < 1 + 1 || h.lv[0].cuts == cuts) continue;
+            cuts = h.lv[0].cuts; /* a unit closed before this letter: its letters' bits, by whether level 1 had heard its pair */
+            size_t u = h.lv[0].cut[1], p = u < h.lv[1].m.port_of_len ? h.lv[1].m.port_of[u] : NONE;
+            bool met = false;
+            for (size_t k = 0; k < n_fol && !met && p != NONE; k++) met = fol[k] == p;
+            size_t ub = h.lv[1].m.heard_flow ? W - hold_lg(h.lv[1].m.heard_flow) : W + ((size_t)1 << HOLD_FRACTION);
+            if (prev != NONE) pair_b[met] += unit_b - b, pair_u[met] += ub, pair_n[met]++;
+            unit_b = b, prev = u;
+            fol = room_for(fol, &fol_cap, h.lv[1].m.n_ports + 1, sizeof *fol), n_fol = simplex_followers(&h.lv[1].m, u, fol);
         }
+        free(fol);
         if (tail_n) fprintf(stderr, "heard the tail at one place: millibits a letter=%zu\n", (tail_spent / tail_n * 1000) >> HOLD_FRACTION);
+        if (pair_n[0] + pair_n[1])
+            fprintf(stderr, "the tail's units: after a pair level 1 never heard %zu, its letters' millibits=%zu, level 1's=%zu; after one it heard %zu, %zu and %zu\n",
+                    pair_n[0], pair_n[0] ? (pair_b[0] / pair_n[0] * 1000) >> HOLD_FRACTION : 0, pair_n[0] ? (pair_u[0] / pair_n[0] * 1000) >> HOLD_FRACTION : 0,
+                    pair_n[1], pair_n[1] ? (pair_b[1] / pair_n[1] * 1000) >> HOLD_FRACTION : 0, pair_n[1] ? (pair_u[1] / pair_n[1] * 1000) >> HOLD_FRACTION : 0);
     } else { /* one place: and what a pixel and another symbol each cost her over the second half of its own kind */
         size_t all[2] = {0, 0}, met[2] = {0, 0}, spent[4] = {0, 0, 0, 0}, counted[4] = {0, 0, 0, 0}, right[4] = {0, 0, 0, 0}, was = 0, was_right = 0;
         size_t unit_spent = 0, units = 0, n_after = 0, missed = 0, la = after ? strlen(after) : 0; /* and level 1 on the units it knew */
@@ -857,6 +1071,11 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         fprintf(stderr, "\ncounters letters=%zu\n", cs.n_letters), steps_kept(&st, "");
         if (h.knows_above) steps_kept(&ust, " of units");
     }
+    if (cls.fits) fprintf(stderr, "classes of units: %zu fits, %zu classes, %zu hubs next\n", cls.fits, cls.n_class, cls.n_hubs);
+    for (size_t k = 0; k < cls.n_class; k++) free(cls.member[k]);
+    for (size_t u = 0; u < cls.cap; u++) free(cls.feat[u]);
+    free(cls.member), free(cls.n_member), free(cls.class_count), free(cls.count), free(cls.hub_of), free(cls.feat), free(cls.n_feat), free(cls.feat_cap);
+    free(cls.class_of), free(cls.last), free(cls.port), free(cls.mass), simplex_free(&cls.cm);
     steps_free(&st), steps_free(&ust), free(ut.last), counters_free(&cs), holarchy_registers_free(&reg), holarchy_free(&h), rings_free(&rings), simplex_free(&mouth);
     card_close(eye);
 }
@@ -1040,6 +1259,7 @@ int main(int argc, char **argv) {
         else if (!strncmp(argv[i], "places=", 7)) places = strtoull(argv[i] + 7, NULL, 10);
         else if (!strcmp(argv[i], "bare")) bare = true;
         else if (!strcmp(argv[i], "units")) units_known = true;
+        else if (!strcmp(argv[i], "classes")) classes_known = true;
         else if (!strncmp(argv[i], "save=", 5)) save_to = argv[i] + 5;
         else if (!strncmp(argv[i], "save_at=", 8)) save_at = strtoull(argv[i] + 8, NULL, 10);
         else if (!strncmp(argv[i], "load=", 5)) load_from = argv[i] + 5;
