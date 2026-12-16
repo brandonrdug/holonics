@@ -1,6 +1,7 @@
 /* waves.c: one passive line hears any stream of places. `waves FILE N OCTETS [WRITES OUT [WIDTH]] [card]` reads N places of OCTETS
  * octets (little-endian; two octets are sound, offset by half their interval), hears them, and then writes WRITES places of her own:
- * a WAV for two octets, a picture of WIDTH-wide squares for one. With `card` the holds grow on the card's lanes.
+ * a WAV for two octets, a picture of WIDTH-wide squares for one. With `card` the holds grow on the card's lanes. With KINDS=FILE in
+ * its environment, the kind of each of the world's stretches is written to FILE as it is classed, a line each.
  *
  * The line is a chain of two-port scattering junctions. Junction m holds 2^J counts split between its two impedances, a on the fore
  * side and 2^J - a on the back; its reflection is k = (a - (2^J - a)) / 2^J, so |k| < 1 for as long as both sides hold a count, and
@@ -841,6 +842,13 @@ int main(int argc, char **argv) {
                 size_t most = 0, ones = 0;
                 for (size_t c = 0; c < n_bore; c++) most = bore[c].held > most ? bore[c].held : most, ones += bore[c].held == 1;
                 printf("  kinds: stretch=%zu stretches=%zu kinds=%zu (the largest holds %zu, %zu hold one) pitched=%zu\n", stretch, n_st, n_bore, most, ones, pitched);
+                if (getenv("KINDS")) { /* each stretch's kind, a line each in order: the sound's own tokens, for the one stream */
+                    FILE *kf = fopen(getenv("KINDS"), "w");
+                    if (!kf) fprintf(stderr, "waves: cannot write %s\n", getenv("KINDS")), exit(1);
+                    fprintf(kf, "stretch %zu kinds %zu\n", stretch, n_bore);
+                    for (size_t k = 0; k < n_st; k++) fprintf(kf, "%zu\n", fig[k]);
+                    fclose(kf);
+                }
                 static const char *const part_name[SAID_PARTS] = {"kinds", "pitches", "levels"};
                 for (size_t part = 0; part < SAID_PARTS; part++) { /* her levels over each stream, and what its knowers' tubes hold */
                     const Holarchy *h = &said[part];
