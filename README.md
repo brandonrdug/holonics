@@ -112,7 +112,10 @@ This section is the one place the state is kept; it is rewritten in place.
   names 58 of 160 drawings as asked, 62 inked in 1,000; founded where the name's best codes a turn worse than an unfounded
   figure by more than the places of the name's turns squared, 291 figures, 477 and 477, 87 of 160, 83 inked; by more than
   those places alone, 4,560 figures and past 18 GB (stopped). Main's 1,772 draw 109: the centred figures draw as well only as
-  they grow as many, each some 0.85 MB on the cores. The rung with 130 of them takes 196 seconds against 250. Sight is in her one wave: the rings are a knower of the
+  they grow as many, each some 0.85 MB on the cores. The rung with 130 of them takes 196 seconds against 250. Founded where the
+  best codes a turn worse by more than the places of the name's turns times the places of those, 920 figures name 478 and draw
+  88 of 160 (92 inked in 1,000): past some 300 they draw no better, so their count is not what holds them under main's 109 (and
+  4,560 pass 20 GB as the medium is brought back from the card to write, with six askers or two). Sight is in her one wave: the rings are a knower of the
   medium's letters ([`rings_knower`](src/ring/ring.h)), the figures' weights kept as a turn is heard, their mixture's
   share lent beside the contexts. On the 2,000 digits' second half her letters alone spend 0.223 bits a pixel, the rings
   alone 0.186, her letters with the rings beside them 0.176; and from the one writer, a symbol a moment as she says prose,
@@ -232,7 +235,11 @@ This section is the one place the state is kept; it is rewritten in place.
   not kept. With `masked` a run no separator ends ends where the certainty halved a symbol before, so no place waits on the
   card's answer to cut and every moment of many places is begun and its own work done while the card works it (Neon's
   per-place masking): 228 seconds against 251, the places 144 against 155, the card 48%, the cores 4.1; her letters the same,
-  the outside judge 115 (109), the open rows 5 exact (10).
+  the outside judge 115 (109), the open rows 5 exact (10). With every moment so begun, what is left of each moment's wait is the
+  card's own work on it: its end reads back what each place heard and the lists that size the kernels after them, and then
+  whether a row outgrew its room. The next moment's lendings and tellings need none of that (the lendings are her units heard,
+  the tellings the knowers that heard beside the card), so they alone could be made while the card works (some 8 seconds of
+  the places' 144); the cores' own work, 150 of the rung's 228 seconds and most of it on one thread, is what the card waits on.
 - **Classes of units** (Fable's plan, work 4; open). Half a megabyte each of prose and of code kept back from the whole rung's
   world and heard after it at her place, level 1's own bits a unit: prose 16.51 after a pair of units level 1 never heard,
   3.97 after one it heard; code 16.42 and 3.27. With `classes` each unit keeps which hubs (units heard so often that their
