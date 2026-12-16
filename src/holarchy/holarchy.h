@@ -54,6 +54,7 @@ typedef struct {                      /* runs, a tree from node 0, the empty run
 
 typedef struct {
     size_t at, held, heard;
+    size_t prev;        /* the most the wave before the last gave one port (masked) */
 } Run;
 
 enum { CUT_FREE, CUT_WORD, CUT_SEP };
@@ -69,6 +70,7 @@ typedef struct {
                                                     * the level above had learned of the old */
     size_t at;                        /* where the unit being heard has reached */
     size_t held;                      /* the most the last wave gave one port */
+    size_t prev;                      /* and the wave before it (masked) */
     size_t heard, most;               /* the units this place has heard, and the most any place has */
     Run *places;                      /* every other place's: where its unit has reached, its certainty and what it heard */
     size_t n_places, places_cap;
@@ -153,6 +155,9 @@ typedef struct {
     bool knows_above;
     void (*above_share)(void *self, Simplex *m); /* set by the caller: a share lent level 1 at her place, before it hears her unit */
     void *above_share_of;
+    void (*below_share)(void *self, Simplex *m, size_t at); /* set by the caller: a share lent level 0 at her place, before it
+                                                            * hears her symbol, `at` her run there (the letters of her unit so far) */
+    void *below_share_of;
     size_t n_knowers, knower_cap;
     size_t *told, told_cap;            /* a saying: a tilt for each bottom symbol */
     size_t *tilts, tilts_cap, *said_state, said_cap; /* and many places' at once, a place and placed knower each (said_at: said) */
@@ -168,6 +173,9 @@ typedef struct {
     Saying said;
     size_t *v_ground, *v_held, v_cap;  /* a saying's room: by symbol */
     bool many;                         /* the moment is of many places */
+    bool masked;                       /* set by the caller: in a moment of many places, a run the separators do not end ends where
+                                        * the certainty halved a symbol before, so no place waits on the card's answer to cut
+                                        * (Neon's per-place masking, Fable's plan work 5: an experiment) */
     bool asking;                       /* what she hears is heeded: a question, from which nothing is learned (holarchy_ask) */
     size_t asked_from, asked_names;    /* where in what the hold heard the questions began; the units the questions named */
 } Holarchy;
