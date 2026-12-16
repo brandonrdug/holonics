@@ -532,8 +532,8 @@ static void level_enter(Level *L, size_t here, size_t k) {
         memset(L->places + L->n_places, 0, (most - L->n_places) * sizeof *L->places);
         L->n_places = most;
     }
-    L->places[here] = (Run){L->at, L->held, L->heard, L->prev};
-    L->at = L->places[k].at, L->held = L->places[k].held, L->heard = L->places[k].heard, L->prev = L->places[k].prev;
+    L->places[here] = (Run){L->at, L->held, L->heard, L->prev, L->turned};
+    L->at = L->places[k].at, L->held = L->places[k].held, L->heard = L->places[k].heard, L->prev = L->places[k].prev, L->turned = L->places[k].turned;
     simplex_enter(&L->m, k);
 }
 
@@ -668,9 +668,14 @@ static void cut_taken(Holarchy *h) {
 /* Whether a place's run ends before `sym`: at the bottom, once the binder has read a cut, before and after each separator, so
  * level 1 hears words and the marks between them; else where its certainty halved (the most the wave gives one port below half
  * of what the last wave held). */
+static bool turned(const Holarchy *h, size_t sym) { return h->turn_period && sym - h->turn_first < h->turn_kinds; } /* of the band */
+
 static bool run_ends(const Holarchy *h, size_t k, const Level *L, const Run *r, size_t sym, size_t most) {
     if (!r->at) return false;
     size_t last = L->runs.node[r->at].sym;
+    if (!k && (turned(h, sym) || turned(h, last))) /* the turned band: a unit at each carry of the first ring, and where the band
+                                                     * begins or ends, known from the place alone */
+        return turned(h, sym) != turned(h, last) || r->turned % h->turn_period == 0;
     if (!k && sym < h->n_cut0 && last < h->n_cut0 && h->cut0[sym] && h->cut0[last]) return h->cut0[sym] == CUT_SEP || h->cut0[last] == CUT_SEP;
     if (!k && h->masked && h->many) return r->held < r->prev - (r->prev >> 1); /* masked: the certainty halved a symbol before */
     return most < r->held - (r->held >> 1);
@@ -736,7 +741,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     for (size_t i = 0; i < n && apart && !h->masked; i++) {
         const Run *r = &L->places[place[i]];
         size_t last = r->at ? L->runs.node[r->at].sym : NONE;
-        apart = !r->at || (sym[i] < h->n_cut0 && last < h->n_cut0 && h->cut0[sym[i]] && h->cut0[last]);
+        apart = !r->at || (sym[i] < h->n_cut0 && last < h->n_cut0 && h->cut0[sym[i]] && h->cut0[last]) || turned(h, sym[i]) || turned(h, last);
     }
     bool top = k && k + 1 == h->n; /* the top above the bottom: no level hears its units, so it keeps no runs (level 1's held a
                                     * node for nearly every unit it heard, and on 64 MB of 16,384 places took 4.5 of 62 seconds) */
@@ -773,6 +778,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     for (size_t i = 0; i < n; i++) {
         Run *r = &L->places[place[i]];
         if (!top) r->at = L->cut[i] != NONE ? L->cut[i] : runs_child(&L->runs, r->at, sym[i], NONE);
+        if (!k) r->turned = turned(h, sym[i]) ? r->turned + 1 : 0;
         if (!apart) r->prev = r->held, r->held = L->out[i].most;
         if (!asked && ++r->heard > L->most) L->most = r->heard;
     }
@@ -799,8 +805,9 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
 static void park(Holarchy *h, bool away) {
     for (size_t k = 0; k < h->n; k++) {
         Level *L = &h->lv[k];
-        if (away) L->places[h->here] = (Run){L->at, L->held, L->heard, L->prev};
-        else L->at = L->places[h->here].at, L->held = L->places[h->here].held, L->heard = L->places[h->here].heard, L->prev = L->places[h->here].prev;
+        if (away) L->places[h->here] = (Run){L->at, L->held, L->heard, L->prev, L->turned};
+        else L->at = L->places[h->here].at, L->held = L->places[h->here].held, L->heard = L->places[h->here].heard, L->prev = L->places[h->here].prev,
+             L->turned = L->places[h->here].turned;
     }
     Lendings *p = &h->places[h->here];
     if (away) *p = (Lendings){h->lending, h->n_lending, h->lending_cap, h->prompt_at}, h->lending = NULL, h->n_lending = h->lending_cap = 0;
@@ -842,6 +849,8 @@ void holarchy_registers_read(Holarchy *h);
 void holarchy_moment(Holarchy *h, size_t n, const size_t *place, const size_t *sym) {
     h->writing = h->say_began = false, h->many = n > 1;
     if (!n) return;
+    if (h->carry && n > 1) h->turn_period = h->carry(h->carry_of, h->heard_all); /* as the rings had it, having heard as much */
+    h->heard_all += n;
     size_t was = moment_begun(h, place[n - 1]);
     level_moment(h, 0, n, place, sym);
     moment_ended(h, was);
@@ -1061,6 +1070,7 @@ size_t holarchy_say(Holarchy *h) {
         }
         size_t next = runs_find(&L->runs, r->at, sym);
         r->at = next != NONE ? next : runs_child(&L->runs, r->at, sym, NONE), r->held = most;
+        if (!k) r->turned = turned(h, sym) ? r->turned + 1 : 0;
         if (!k) lendings_on(&h->places[here], sym);
         if (unit == NONE || k + 1 == h->n) break;
         Simplex *up = &h->lv[k + 1].m; /* the level above follows the unit, its certainty read before it does */

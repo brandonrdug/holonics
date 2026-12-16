@@ -55,6 +55,7 @@ typedef struct {                      /* runs, a tree from node 0, the empty run
 typedef struct {
     size_t at, held, heard;
     size_t prev;        /* the most the wave before the last gave one port (masked) */
+    size_t turned;      /* the symbols of the turned band heard in a row before the last (carry) */
 } Run;
 
 enum { CUT_FREE, CUT_WORD, CUT_SEP };
@@ -71,6 +72,7 @@ typedef struct {
     size_t at;                        /* where the unit being heard has reached */
     size_t held;                      /* the most the last wave gave one port */
     size_t prev;                      /* and the wave before it (masked) */
+    size_t turned;                    /* the turned band's symbols heard in a row (carry) */
     size_t heard, most;               /* the units this place has heard, and the most any place has */
     Run *places;                      /* every other place's: where its unit has reached, its certainty and what it heard */
     size_t n_places, places_cap;
@@ -169,6 +171,10 @@ typedef struct {
     size_t *through, *ended, counted_cap, units;
     /* The class held, told to the letters as she says (holarchy_voice): its paying units laid with their bags, by their counts. */
     bool voiced, saying, say_began;
+    size_t turn_first, turn_kinds; /* a turned band: the kinds of one thing a ring turns over (a pixel's), from turn_first */
+    size_t turn_period, heard_all; /* the first ring's period as of what the places have heard, all together (none: nought) */
+    size_t (*carry)(void *of, size_t heard); /* the first ring's period as the rings had it on hearing that much in order (carry) */
+    void *carry_of;
     size_t line_sym;             /* the symbol that ends a line (NONE: none): the hold's stretches lie against the ends of lines, its
                                   * unit at level 0 the hold's line end (an utterance and its name held as one stretch) */
     size_t said_class, said_units, *said_drawn, said_drawn_cap;

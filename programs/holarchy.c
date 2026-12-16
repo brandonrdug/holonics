@@ -91,6 +91,8 @@ static bool classes_bind;    /* `bindclasses`: the binder's edges fall back to t
 static bool classes_alike;   /* `lexicon`: the letters lent as with `letters`, every class alike: her units' counts alone, spelled out */
 static bool units_lent;      /* `spelled`: every place lent the units through its run, as the letters that may come next */
 static const char *gauged = "prose,world"; /* `gauge=prose,world`: the kinds of row whose writes are heard back for the gauge */
+static bool carry;           /* `carry`: a raster's pixels cut into units at the first ring's carry, where the band begins and
+                              * where it ends, as the rings had it having heard as much: no place waits on the card to cut */
 static bool lines;           /* `lines`: the hold's stretches lie against the ends of lines (an utterance and its name one stretch) */
 static bool plain;           /* `plain`: her mouth drives a symbol by its flow alone where nothing ahead sends flow back (an open
                               * stretch: text), at the letters and at level 1's units, not by its flow met by itself (simplex.h) */
@@ -978,11 +980,35 @@ static size_t brackets_counted(const void *of, size_t sym) { /* the counters' le
     return counters_letter_as(b->cs, sym, b->reg->heard);
 }
 
-typedef struct { Knower sees; Rings *rings; const unsigned char *buf; size_t n, ms; } Seen;
+typedef struct {
+    Knower sees;
+    Rings *rings;
+    const unsigned char *buf;
+    size_t n, ms;
+    size_t heard, period, kept_at; /* as the rings hear in order: how much, and their first ring's period and where it was kept
+                                    * (read by the places beside them, carry) */
+} Seen;
+
+/* The first ring's period as the rings had it on hearing `heard` of the world in order (nought: none yet): the places wait for
+ * them to have heard that much, so where a raster's unit ends is the same however the two run beside each other. */
+static size_t carried(void *of, size_t heard) {
+    Seen *s = of;
+    while (__atomic_load_n(&s->heard, __ATOMIC_ACQUIRE) < heard && __atomic_load_n(&s->heard, __ATOMIC_ACQUIRE) < s->n) {
+        struct timespec ms = {0, 1000000};
+        nanosleep(&ms, NULL);
+    }
+    size_t at = __atomic_load_n(&s->kept_at, __ATOMIC_ACQUIRE);
+    return at && at <= heard ? __atomic_load_n(&s->period, __ATOMIC_ACQUIRE) : 0;
+}
 static void rings_in_order(void *ctx) { /* the world heard by the rings in its order, unsaid, every turn scored */
     Seen *s = ctx;
     size_t t0 = now_ms();
-    for (size_t i = 0; i < s->n; i++) s->sees.hear(s->sees.self, s->buf[i]);
+    for (size_t i = 0; i < s->n; i++) {
+        s->sees.hear(s->sees.self, s->buf[i]);
+        if (!s->kept_at && s->rings->n_ring) /* the first ring kept: its period, and where */
+            __atomic_store_n(&s->period, s->rings->ring[0].period, __ATOMIC_RELEASE), __atomic_store_n(&s->kept_at, i + 1, __ATOMIC_RELEASE);
+        __atomic_store_n(&s->heard, i + 1, __ATOMIC_RELEASE);
+    }
     s->rings->unsaid = false, rings_settle(s->rings), s->ms = now_ms() - t0;
 }
 
@@ -1075,7 +1101,8 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         Aside *counting = aside_begin(crew, counters_heard, &heard); /* on a core of their own, beside the places */
         size_t t0 = now_ms();
         rings.unsaid = true; /* nothing is told or said of what the many places hear: the figures learn the same without it */
-        Seen seen = {sees, &rings, buf, sight ? bulk : 0, 0};
+        Seen seen = {sees, &rings, buf, sight ? bulk : 0, 0, 0, 0, 0};
+        if (carry && sight) h.turn_first = pixel_first, h.turn_kinds = rings.kinds, h.carry = carried, h.carry_of = &seen; /* `carry` */
         Knower was[8]; /* with a card of their own the rings hear beside the places, and say nothing there till they have heard */
         if (h.n_knowers) memcpy(was, h.knower, h.n_knowers * sizeof *was); /* bare, there are none */
         for (size_t j = 0; j < h.n_knowers && eye; j++)
@@ -1124,7 +1151,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         }
         if (card) holarchy_lay(&h, NULL);
         free(place), free(sym);
-        aside_end(seeing);
+        aside_end(seeing), h.carry = NULL; /* the rings have heard: her place keeps the period they had */
         if (h.n_knowers) memcpy(h.knower, was, h.n_knowers * sizeof *was); /* the rings have heard */
         if (sight) fprintf(stderr, "rings: %zu figures, %zu rings and %zu above, the turn %zu places\n", rings.n_figure, rings.n_ring, rings.n_above, rings_places(&rings));
         fprintf(stderr, "heard: the rings in order in %zu ms%s, %zu places in %zu ms, second half millibits a letter=%zu\n", seen.ms,
@@ -1521,6 +1548,7 @@ int main(int argc, char **argv) {
         else if (!strncmp(argv[i], "gauge=", 6)) gauged = argv[i] + 6;
         else if (!strcmp(argv[i], "plain")) plain = true;
         else if (!strcmp(argv[i], "lines")) lines = true;
+        else if (!strcmp(argv[i], "carry")) carry = true;
         else if (!strcmp(argv[i], "lexicon")) classes_known = classes_letters = classes_alike = true;
         else if (!strcmp(argv[i], "spelled")) units_lent = true;
         else if (!strncmp(argv[i], "save=", 5)) save_to = argv[i] + 5;
