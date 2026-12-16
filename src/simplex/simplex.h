@@ -237,6 +237,8 @@ typedef struct {
     size_t most_told, told_round;                   /* what is told this moment: the most tellings a lane has (nought: none), the
                                                      * one being told */
     size_t tell_off, tell_n, tell, tell_rows;       /* each lane's first telling and how many, the tellings, their tilt rows */
+    size_t told_held, told_left, told_y;           /* a telling's round: what each junction of a lane's path holds, the wave left,
+                                                     * the world's symbol's flow */
     size_t told_n, told_rec, told_w, told_then, told_flowed, told_flow; /* each lane's junctions told so far and their records;
                                                      * where their ports lie in what is lent (words past its start); what those
                                                      * told before each held as it was told, the world's symbol's flow then, and

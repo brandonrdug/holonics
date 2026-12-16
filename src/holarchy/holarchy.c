@@ -679,9 +679,12 @@ static void line_ended(Holarchy *h, size_t u, bool ends) { /* unit u of level 0 
 
 static bool turned(const Holarchy *h, size_t sym) { return h->turn_period && sym - h->turn_first < h->turn_kinds; } /* of the band */
 
+static bool kinded(const Holarchy *h, size_t sym) { return h->kinded && sym < h->n_kinded && h->kinded[sym]; }
+
 static bool run_ends(const Holarchy *h, size_t k, const Level *L, const Run *r, size_t sym, size_t most) {
     if (!r->at) return false;
     size_t last = L->runs.node[r->at].sym;
+    if (!k && (kinded(h, sym) || kinded(h, last))) return sym != last; /* kinds: a unit ends where the kind changes (Work 5, the path) */
     if (!k && (turned(h, sym) || turned(h, last))) /* the turned band: a unit at each carry of the first ring, and where the band
                                                      * begins or ends, known from the place alone */
         return turned(h, sym) != turned(h, last) || r->turned % h->turn_period == 0 || (h->masked && h->many && r->held < r->prev - (r->prev >> 1));
@@ -751,7 +754,8 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     for (size_t i = 0; i < n && apart && !h->masked; i++) {
         const Run *r = &L->places[place[i]];
         size_t last = r->at ? L->runs.node[r->at].sym : NONE;
-        apart = !r->at || (sym[i] < h->n_cut0 && last < h->n_cut0 && h->cut0[sym[i]] && h->cut0[last]) || turned(h, sym[i]) || turned(h, last);
+        apart = !r->at || (sym[i] < h->n_cut0 && last < h->n_cut0 && h->cut0[sym[i]] && h->cut0[last]) || turned(h, sym[i]) || turned(h, last) ||
+                kinded(h, sym[i]) || kinded(h, last);
     }
     if (!k && n > 1) h->moments_many++, h->moments_apart += apart;
     bool top = k && k + 1 == h->n; /* the top above the bottom: no level hears its units, so it keeps no runs (level 1's held a
