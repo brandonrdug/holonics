@@ -1337,6 +1337,13 @@ static void dissect_margins(const Holarchy *h, const Registers *r, const Rings *
                 c1 >> HOLD_FRACTION, c0 > c1 ? (c0 - c1) >> HOLD_FRACTION : 0, c1 && c0 > c1 ? (size_t)(((unsigned __int128)(c0 - c1) * 100000) / c1) : 0);
         if (c2) fprintf(stderr, ", one more %zu more (%zu in 100,000)", c2 >= c1 ? (c2 - c1) >> HOLD_FRACTION : 0, c1 && c2 > c1 ? (size_t)(((unsigned __int128)(c2 - c1) * 100000) / c1) : 0);
         fputc('\n', stderr);
+        fprintf(stderr, "DISSECT margins cut0: this cut");
+        for (size_t b = 0; b < r->kinds && r->was_sep; b++)
+            if (r->was_sep[b]) fprintf(stderr, " \\%zu", b);
+        fprintf(stderr, ", agreed with the cut before it");
+        for (size_t b = 0; b < r->kinds && r->agreed; b++)
+            if (r->agreed[b]) fprintf(stderr, " \\%zu", b);
+        fprintf(stderr, "; settled %d after %zu reads\n", r->settled, r->reads);
         fprintf(stderr, "DISSECT margins cut0 order:");
         for (size_t i = 0; i < r->n_cut_order && i < k + (1 << 1 << 1); i++) {
             size_t b = r->cut_order[i];
@@ -1350,6 +1357,26 @@ static void dissect_margins(const Holarchy *h, const Registers *r, const Rings *
         fprintf(stderr, "DISSECT margins hold (span: bits paid above the cost, classes):");
         for (size_t i = 0; i < t->n_tried; i++) fprintf(stderr, " %zu: %zu, %zu", (size_t)1 << (i + 1), t->tried_surplus[i] >> HOLD_FRACTION, t->tried_classes[i]);
         fprintf(stderr, "\n");
+    }
+    for (size_t c = 0; c < t->n_cls; c++) { /* each class: the stretches it holds, and the units it tilts most, by how much */
+        const Class *k = &t->cls[c];
+        size_t best[3] = {NONE, NONE, NONE};
+        for (size_t i = 0; i < k->n_tilt; i++) {
+            size_t x = i;
+            for (size_t r = 0; r < 3 && x != NONE; r++) {
+                const Tilt *a = &k->tilt[x];
+                if (best[r] == NONE || (unsigned __int128)a->num * k->tilt[best[r]].den > (unsigned __int128)k->tilt[best[r]].num * a->den) {
+                    size_t y = best[r];
+                    best[r] = x, x = y;
+                }
+            }
+        }
+        fprintf(stderr, "DISSECT hold class %zu: %zu stretches, %zu units tilted, most:", c, k->held, k->n_tilt);
+        for (size_t r = 0; r < 3 && best[r] != NONE; r++) {
+            const Tilt *a = &k->tilt[best[r]];
+            spelled(h, a->sym, 16), fprintf(stderr, " x%zu", a->den ? a->num / a->den : 0);
+        }
+        fputc('\n', stderr);
     }
     if (rings) {
         fprintf(stderr, "DISSECT margins rings: periods");
@@ -1419,7 +1446,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     Registers reg;
     holarchy_registers_init(&reg, &h), reg.others = pixel_first, reg.n_others = sight ? pixel_kinds : 0; /* a raster is the rings' */
     Bracketing bk = {&cs, &reg};
-    reg.rests = rests_steps, reg.rests_of = &st, reg.bracket = brackets_counted, reg.bracket_of = &bk, reg.kinds = 256;
+    reg.rests = rests_steps, reg.rests_of = &st, reg.bracket = brackets_counted, reg.bracket_of = &bk, reg.kinds = 256, reg.tell_cuts = dissecting;
     if (classes_known && levels > 1 && classes_bind) reg.class_of = classes_class_of, reg.class_of_of = &cls; /* `bindclasses`: the
                                                        * binder falls back to the classes (on kept-back prose her letters cost 6,253
                                                        * millibits with it, 4,976 without classes: it is asked for alone) */
