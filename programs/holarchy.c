@@ -514,13 +514,16 @@ static bool units_says_at(void *self, size_t k, size_t *tilt, size_t n_sym, size
     if (!len) return false;
     size_t *spell = nought(len + 1, sizeof *spell);
     holarchy_spell(h, 0, unit, spell, len);
-    for (size_t x = L->places[k].at; x; x = L->runs.node[x].parent) part++;
+    size_t run = L->places[k].at;
+    for (size_t x = run; x; x = L->runs.node[x].parent) part++;
+    if (part == 1 && L->runs.node[run].sym < h->n_cut0 && h->cut0[L->runs.node[run].sym] == CUT_SEP) /* a separator's own run, closed */
+        part = 0, run = 0;                                                                           /* at the next letter: after it */
     bool fits = part < len, at_start = !part;
-    if (at_start) { /* a unit begins where a separator came last */
+    if (at_start && !L->places[k].at) { /* a unit begins where a separator came last */
         size_t last = k < u->n_last ? u->last[k] : NONE;
         fits = last != NONE && last < h->n_cut0 && h->cut0[last] == CUT_SEP;
     }
-    for (size_t x = L->places[k].at, i = part; fits && x; x = L->runs.node[x].parent) fits = spell[--i] == L->runs.node[x].sym;
+    for (size_t x = run, i = part; fits && x; x = L->runs.node[x].parent) fits = spell[--i] == L->runs.node[x].sym;
     size_t next = fits ? spell[part] : NONE;
     free(spell);
     if (next == NONE) return false;
