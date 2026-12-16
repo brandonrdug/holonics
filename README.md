@@ -246,8 +246,11 @@ This section is the one place the state is kept; it is rewritten in place.
   words (712 lines, the panel's six pairs never said) laid one line in 973 of the whole rung, no place heard more of them in a
   row than its bound and it tried none: the word rows were answered by her letters' contexts, recalling a number word after
   "equals", none right. Laid as one block, it keeps a try of them (the line end, "equals", "plus": 19 labels, 36 equations,
-  foretold 53) and the word rows are 2 of 6 ("three" for one plus two, "ten" for five plus five), 0 of 6 on the same world
-  without it; every other row as without it but small moves, the outside judge 108 of 160 (110).
+  foretold 53), foretells the right unit for all six, and the word rows are 6 of 6 (three, six, nine, seven, ten, eight), 0
+  of 6 on the same world without it; every other row as without it but small moves, the outside judge 105 of 160 (110),
+  863 millibits (861). (2 of 6 while the knower kept silent at a unit's first letter, the prompt's last space a run of its
+  own until the next letter: her contexts chose the "t" of three, ten and thirteen, and only the two that begin so came
+  right.)
 - **One door** ([`simplex_tell`](src/simplex/simplex.h)). A ring's phase, a figure, a hold's class, the word of what is open
   and the place of a sum are one kind of part: a state the symbols act on (turned, held, stepped, opened and closed) with a
   table of what followed it, saying its share of each symbol over its share after any state. Each had a door of its own
