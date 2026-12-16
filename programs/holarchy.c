@@ -90,6 +90,7 @@ static bool classes_letters; /* `letters`: the classes' mixture lent level 0 too
 static bool classes_bind;    /* `bindclasses`: the binder's edges fall back to the classes */
 static bool classes_alike;   /* `lexicon`: the letters lent as with `letters`, every class alike: her units' counts alone, spelled out */
 static bool units_lent;      /* `spelled`: every place lent the units through its run, as the letters that may come next */
+static const char *gauged = "prose,world"; /* `gauge=prose,world`: the kinds of row whose writes are heard back for the gauge */
 static bool masked;          /* `masked`: a run of the places not ended by a separator ends where the certainty halved a symbol before */
 static bool units_known; /* `units`: a Steps over level 1's units (Fable's plan, work 3), the unit it foretells spelled to her letters */
 static bool bare;          /* `bare`: no steps and no counters: the medium, its levels and the hold alone, as the bounded medium's
@@ -392,6 +393,53 @@ static unsigned char *asked_apart(size_t n, size_t alone, size_t size, Ask *ask,
 
 typedef struct { Holarchy *h; char (*line)[4096]; } Rows;
 
+static size_t letter_cost(const Holarchy *h) { /* what the letter she has just heard cost her, to 2^-HOLD_FRACTION of a bit */
+    size_t W = hold_lg((size_t)1 << (SPAN_PLACES >> 1)), f = h->lv[0].m.heard_flow;
+    return f ? W - hold_lg(f) : W + ((size_t)1 << HOLD_FRACTION);
+}
+
+/* The gauge's commitment: a write heard back by her as its hearer, from where the prompt left her, and what its letters cost her
+ * (the bits a letter, beside what the world's own going-on after the same prompt costs her). The questions teach nothing. */
+static size_t heard_back(Holarchy *h, const char *prompt, const size_t *sym, size_t n) {
+    size_t spent = 0;
+    afresh(h), holarchy_reset(h);
+    for (const char *c = prompt; *c; c++) holarchy_hear(h, (unsigned char)*c);
+    for (size_t i = 0; i < n; i++) holarchy_hear(h, sym[i]), spent += letter_cost(h);
+    return spent;
+}
+
+static size_t unescaped_syms(const char *c, size_t *out, size_t cap) { /* a field of a row, as she says or hears it, to its end */
+    size_t n = 0;
+    for (; *c && *c != '\t' && *c != '\n' && n < cap; c++)
+        if (c[0] == '\\' && (c[1] == 'n' || c[1] == 't')) out[n++] = c[1] == 'n' ? '\n' : '\t', c++;
+        else if (c[0] == '\\' && (c[1] == '0' || c[1] == '1')) out[n++] = (size_t)(c[1] - '0'), c++; /* a pixel she said */
+        else out[n++] = (unsigned char)*c;
+    return n;
+}
+
+typedef struct { Holarchy *h; char (*line)[4096]; const unsigned char *answers; size_t each; const size_t *row; } Gauged;
+
+enum { GAUGE_HER, GAUGE_HER_N, GAUGE_WORLD, GAUGE_WORLD_N, GAUGE_WORDS };
+
+/* A row of the gauge's kinds: her write heard back after its prompt, then the world's own going-on (none for a free write, whose
+ * going-on is dots), each from where the hearing left her: what their letters cost her, and how many. */
+static void ask_gauged(void *ctx, size_t i, unsigned char *out) {
+    const Gauged *g = ctx;
+    const char *line = g->line[g->row[i]], *tab1 = strchr(line, '\t'), *tab2 = strchr(tab1 + 1, '\t'), *mine = (const char *)g->answers + g->row[i] * g->each;
+    char prompt[4096];
+    size_t w = 0, sym[4096], n, got[GAUGE_WORDS] = {0};
+    for (const char *c = tab1 + 1; c < tab2; c++) /* the prompt as she hears it: \n a line end, \t a tab */
+        if (c[0] == '\\' && (c[1] == 'n' || c[1] == 't')) prompt[w++] = c[1] == 'n' ? '\n' : '\t', c++;
+        else prompt[w++] = *c;
+    prompt[w] = 0;
+    for (size_t f = 0; f < 1 + 1 && mine; f++) mine = strchr(mine, '\t') ? strchr(mine, '\t') + 1 : NULL; /* her write, the third field */
+    n = mine ? unescaped_syms(mine, sym, sizeof sym / sizeof *sym) : 0, got[GAUGE_HER] = heard_back(g->h, prompt, sym, n), got[GAUGE_HER_N] = n;
+    bool dots = true;
+    for (const char *c = tab2 + 1; *c && dots; c++) dots = *c == '.';
+    if (!dots) n = unescaped_syms(tab2 + 1, sym, sizeof sym / sizeof *sym), got[GAUGE_WORLD] = heard_back(g->h, prompt, sym, n), got[GAUGE_WORLD_N] = n;
+    memcpy(out, got, sizeof got);
+}
+
 static void ask_row(void *ctx, size_t i, unsigned char *answer) { /* a panel's row: its prompt heard, what she says, the line */
     const Rows *r = ctx;
     Holarchy *h = r->h;
@@ -559,6 +607,7 @@ static Knower units_knower(UnitsTold *u) {
 typedef struct {
     Holarchy *h;
     size_t *count, total, cap;           /* by unit: how often heard; and as many as were heard */
+    size_t *seen_at, *seen_u, n_seen, seen_cap; /* the units heard since the classes were fitted, each with its place, in order */
     size_t *hub_of, n_hubs;              /* by unit: its hub's number, NONE for none */
     size_t **feat, *n_feat, *feat_cap;   /* by unit: its features, in order */
     size_t *class_of, n_class, *class_count; /* by unit its class (NONE: none); each class's count of its units' hearings */
@@ -700,6 +749,12 @@ static void classes_fit(Classes *c) {
         if (c->count[u] && c->count[u] * c->count[u] >= c->total) c->hub_of[u] = c->n_hubs++;
     }
     simplex_free(&c->cm), simplex_init(&c->cm, NULL), c->fits++, c->sx_stale = true;
+    for (size_t i = 0; i < c->n_seen && c->n_class; i++) { /* what was heard since the last fit heard again as the new classes:
+                                                            * the medium was left with nothing at every doubling */
+        size_t u = c->seen_u[i];
+        simplex_enter(&c->cm, c->seen_at[i]), simplex_learn(&c->cm, c->class_of[u] != NONE ? c->class_of[u] : c->n_class);
+    }
+    c->n_seen = 0;
 }
 
 static int by_node_class(const void *a, const void *b) {
@@ -747,6 +802,8 @@ static void classes_unit(Classes *c, size_t u, bool learn) {
     size_t v = c->last[c->here];
     if (learn) {
         c->count[u]++, c->total++;
+        c->seen_at = room_for(c->seen_at, &c->seen_cap, c->n_seen + 1, sizeof *c->seen_at);
+        c->seen_u = resized(c->seen_u, c->seen_cap, sizeof *c->seen_u), c->seen_at[c->n_seen] = c->here, c->seen_u[c->n_seen++] = u;
         if (v != NONE && c->hub_of[v] != NONE) feat_add(c, u, c->hub_of[v] << 1);
         if (v != NONE && c->hub_of[u] != NONE) feat_add(c, v, (c->hub_of[u] << 1) + 1);
     }
@@ -786,24 +843,32 @@ static void classes_below(void *self, Simplex *m, size_t at) { /* lent level 0 a
     size_t K = c->n_class + 1, *w = nought(K + K, sizeof *w), *held = w + K;
     const Spelling *a = &R->node[at];
     if (!classes_weighed(c, w, held) || !a->kid_len) return free(w);
-    size_t n = 0, *port = nought((a->kid_len << 1) + 1, sizeof *port), *mass = port + a->kid_len;
+    size_t n = 0, heard = 0, *port = nought((a->kid_len << 1) + 1, sizeof *port), *mass = port + a->kid_len;
     for (size_t q = 0; q < a->kid_len; q++) {
         size_t x = R->kid[a->kid_off + q], sym = R->node[x].sym, p = sym < m->port_of_len ? m->port_of[sym] : NONE, f = 0;
         if (p == NONE || x >= c->sx_nodes) continue;
         for (size_t e = c->sx_off[x]; e < c->sx_off[x + 1]; e++)
-            f += classes_alike ? c->sx_sum[e] << HOLD_FRACTION : held[c->sx_cls[e]] ? ((w[c->sx_cls[e]] * c->sx_sum[e]) << HOLD_FRACTION) / (held[c->sx_cls[e]] + 1) : 0;
+            heard += c->sx_sum[e], f += classes_alike ? c->sx_sum[e] << HOLD_FRACTION : held[c->sx_cls[e]] ? ((w[c->sx_cls[e]] * c->sx_sum[e]) << HOLD_FRACTION) / (held[c->sx_cls[e]] + 1) : 0;
         if (!f) continue;
         size_t i = n++;
         for (; i && port[i - 1] > p; i--) port[i] = port[i - 1], mass[i] = mass[i - 1];
         port[i] = p, mass[i] = f;
     }
-    if (n) { /* told as the letters' tilt, the most foretold one at the top of a tilt (a wave tilted by more than that is not) */
-        size_t most = 0;
+    if (n) { /* told as the letters' tilt, the most foretold one at the top of a tilt (a wave tilted by more than that is not), and
+              * every letter at least the share of the units she heard that were new, over nothing: a letter no unit she has heard
+              * begins is still said (with none, as she said her mouth fell into one line of markup again and again) */
+        size_t most = 0, top = (size_t)1 << HOLD_FRACTION << HOLD_FRACTION;
+        size_t floor = (size_t)(((unsigned __int128)top * n) / (heard + n)); /* the units through her run heard so often, beginning
+                                                                              * so many letters: what is new there, as a junction
+                                                                              * deals (Witten and Bell) */
         for (size_t i = 0; i < n; i++) most = mass[i] > most ? mass[i] : most;
         c->tilt = room_for(c->tilt, &c->tilt_cap, m->port_of_len + 1, sizeof *c->tilt);
-        for (size_t s = 0; s < m->port_of_len; s++) c->tilt[s] = 0;
-        for (size_t i = 0; i < n; i++) c->tilt[m->port_sym[port[i]]] = (size_t)(((unsigned __int128)mass[i] << HOLD_FRACTION << HOLD_FRACTION) / most);
-        simplex_tell(m, LETTERS_TOLD, c->tilt, m->port_of_len);
+        for (size_t s = 0; s < m->port_of_len; s++) c->tilt[s] = floor;
+        for (size_t i = 0; i < n; i++) {
+            size_t t = (size_t)(((unsigned __int128)mass[i] << HOLD_FRACTION << HOLD_FRACTION) / most);
+            c->tilt[m->port_sym[port[i]]] = t > floor ? t : floor;
+        }
+        simplex_tell_floored(m, LETTERS_TOLD, c->tilt, m->port_of_len);
     }
     free(port), free(w);
 }
@@ -825,8 +890,12 @@ static void classes_share(void *self, Simplex *m) { /* told level 1 at her place
         size_t u = m->port_sym[p], k = u < c->cap && c->class_of[u] != NONE ? c->class_of[u] : c->n_class, t = held[k] ? w[k] * all / held[k] : one;
         if (u < m->port_of_len) c->tilt[u] = t < one << HOLD_FRACTION ? t : one << HOLD_FRACTION;
     }
-    simplex_tell(m, 0, c->tilt, m->port_of_len);
-    free(w);
+    size_t last = c->h->here < c->n_last ? c->last[c->h->here] : NONE, *fol = nought(m->n_ports + 1, sizeof *fol);
+    bool escaped = last == NONE || !simplex_followers(m, last, fol); /* a tube where level 1 has heard units follow her last, and one
+                                                                  * where it has heard none and escapes: one tube for both held
+                                                                  * the trust of the many contexts it had heard, and gained nothing */
+    simplex_tell(m, escaped ? LETTERS_TOLD : 0, c->tilt, m->port_of_len);
+    free(fol), free(w);
 }
 
 static size_t classes_class_of(const void *of, size_t u) { /* a unit's class, NONE for none (the binder's edges fall back to it) */
@@ -1156,6 +1225,38 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     unsigned char *answers = asked_apart(n_rows + n_names * asks + n_shown, n_rows, each, ask_any, &qs);
     for (size_t i = 0; i < n_rows; i++)
         fputs((const char *)answers + i * each, stdout), memcpy(&named, answers + (i + 1) * each - sizeof named, sizeof named), h.asked_names += named;
+    { /* the gauge: each row of its kinds heard back, a process each, her write and the world's own going-on beside it */
+        size_t *row = malloc((n_rows + 1) * sizeof *row), n_g = 0, kinds_cap = n_rows + 1, n_kinds = 0;
+        for (size_t i = 0; i < n_rows; i++) {
+            size_t len = strcspn(line[i], ":\t");
+            for (const char *k = gauged; k && *k && (!n_g || row[n_g - 1] != i); k = strchr(k, ',') ? strchr(k, ',') + 1 : "")
+                if (strcspn(k, ",") == len && !strncmp(line[i], k, len)) row[n_g++] = i;
+        }
+        Gauged gd = {&h, line, answers, each, row};
+        size_t *got = n_g ? (size_t *)asked_apart(n_g, 0, GAUGE_WORDS * sizeof(size_t), ask_gauged, &gd) : NULL;
+        size_t (*by_kind)[GAUGE_WORDS + 1] = calloc(kinds_cap, sizeof *by_kind), *first = calloc(kinds_cap, sizeof *first);
+        for (size_t i = 0; i < n_g; i++) {
+            const size_t *x = got + i * GAUGE_WORDS, len = strcspn(line[row[i]], ":\t");
+            size_t k = 0;
+            fprintf(stderr, "gauge row=%.*s her write millibits a letter=%zu of %zu", (int)strcspn(line[row[i]], "\t"), line[row[i]],
+                    x[GAUGE_HER_N] ? (x[GAUGE_HER] * 1000 / x[GAUGE_HER_N]) >> HOLD_FRACTION : 0, x[GAUGE_HER_N]);
+            if (x[GAUGE_WORLD_N]) fprintf(stderr, ", the world's going-on=%zu of %zu", (x[GAUGE_WORLD] * 1000 / x[GAUGE_WORLD_N]) >> HOLD_FRACTION, x[GAUGE_WORLD_N]);
+            fputc('\n', stderr);
+            while (k < n_kinds && (strcspn(line[first[k]], ":\t") != len || strncmp(line[first[k]], line[row[i]], len))) k++;
+            if (k == n_kinds) first[n_kinds++] = row[i];
+            for (size_t q = 0; q < GAUGE_WORDS; q++) by_kind[k][q] += x[q];
+            by_kind[k][GAUGE_WORDS]++;
+        }
+        for (size_t k = 0; k < n_kinds; k++) {
+            const size_t *b = by_kind[k];
+            fprintf(stderr, "gauge kind=%.*s rows=%zu her writes heard back millibits a letter=%zu of %zu", (int)strcspn(line[first[k]], ":\t"),
+                    line[first[k]], b[GAUGE_WORDS], b[GAUGE_HER_N] ? (b[GAUGE_HER] / b[GAUGE_HER_N] * 1000) >> HOLD_FRACTION : 0, b[GAUGE_HER_N]);
+            if (b[GAUGE_WORLD_N]) fprintf(stderr, ", the world's own going-on=%zu of %zu", (b[GAUGE_WORLD] / b[GAUGE_WORLD_N] * 1000) >> HOLD_FRACTION, b[GAUGE_WORLD_N]);
+            fputc('\n', stderr);
+        }
+        if (got) munmap(got, n_g * GAUGE_WORDS * sizeof(size_t) + 1);
+        free(row), free(by_kind), free(first);
+    }
     fflush(stdout), free(line);
     fprintf(stderr, "asked: nothing taught, units the questions named=%zu, the panel and the rasters asked in %zu ms\n", h.asked_names,
             part[P_PANEL] = now_ms() - asked_from);
@@ -1224,7 +1325,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     for (size_t k = 0; k < cls.n_class; k++) free(cls.member[k]);
     for (size_t u = 0; u < cls.cap; u++) free(cls.feat[u]);
     free(cls.member), free(cls.n_member), free(cls.class_count), free(cls.count), free(cls.hub_of), free(cls.feat), free(cls.n_feat), free(cls.feat_cap);
-    free(cls.class_of), free(cls.last), free(cls.port), free(cls.mass), simplex_free(&cls.cm), free(cls.sx_off), free(cls.sx_cls), free(cls.sx_sum), free(cls.tilt);
+    free(cls.class_of), free(cls.last), free(cls.port), free(cls.mass), simplex_free(&cls.cm), free(cls.sx_off), free(cls.sx_cls), free(cls.sx_sum), free(cls.tilt), free(cls.seen_at), free(cls.seen_u);
     steps_free(&st), steps_free(&ust), free(ut.last), counters_free(&cs), holarchy_registers_free(&reg), holarchy_free(&h), rings_free(&rings), simplex_free(&mouth);
     card_close(eye);
 }
@@ -1412,6 +1513,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "letters")) classes_letters = true;
         else if (!strcmp(argv[i], "bindclasses")) classes_known = classes_bind = true;
         else if (!strcmp(argv[i], "masked")) masked = true;
+        else if (!strncmp(argv[i], "gauge=", 6)) gauged = argv[i] + 6;
         else if (!strcmp(argv[i], "lexicon")) classes_known = classes_letters = classes_alike = true;
         else if (!strcmp(argv[i], "spelled")) units_lent = true;
         else if (!strncmp(argv[i], "save=", 5)) save_to = argv[i] + 5;
