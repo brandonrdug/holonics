@@ -9,6 +9,7 @@
     python3 tools/logic_panel.py mix TURNS OUT FILE:OCTETS [FILE:OCTETS ...]
     python3 tools/logic_panel.py relations LINES OUT.txt
     python3 tools/logic_panel.py orders REPS WORLD OUT
+    python3 tools/logic_panel.py openers WORLD OUT
     python3 tools/logic_panel.py starts TEXT ROWS OCTETS OUT.tsv
     python3 tools/logic_panel.py gauge WRITTEN.tsv ERR WORLD
 
@@ -62,6 +63,10 @@ says nothing of what it does beside the others.
 four terms, up and down, a space or a comma and a space between, REPS times over and stepped through by a number prime to their
 count, a school line after every so many of the world's lines. Its longest lines are four terms, so the count rows' prompts
 (`a b c d e `, five terms from a) lie on none: what follows `e` is had from the other lines that pass through it.
+
+`openers WORLD OUT` lays the relations of a world again with the answer's place varied, so place and role part: the k-th relation
+line met is given OPENERS[7 k mod 10] before it (seven of ten none, one with a comma, none of the panel's own openers), a line
+beginning "The" written with "the" after one.
 
 `starts TEXT ROWS OCTETS OUT.tsv` cuts ROWS rows of the kind `world` from text she has not heard, taken evenly: the prompt a
 sentence's first five words (a capital, then four words in small letters), the reference what the text wrote next for OCTETS
@@ -324,6 +329,24 @@ SHAPES = (("name", "{a} {give} the {thing} to {b}. {b} {thank} {a}.\n"), ("anima
           ("title", "The {a} spoke to the {b}. The {b} {reply} the {a}.\n"), ("city", "{a} is north of {b}. {b} is south of {a}.\n"))
 
 
+OPENERS = ("", "", "At noon, ", "", "Once ", "", "", "That evening ", "", "")
+RELATION = re.compile(rb"^(?:[A-Z][a-z]+ (?:gave|lent|sent|handed|showed) the [a-z]+ to [A-Z][a-z]+\. [A-Z][a-z]+ (?:thanked|called|hugged|greeted) [A-Z][a-z]+\."
+                      rb"|The [a-z]+ chased the [a-z]+\. The [a-z]+ ran from the [a-z]+\."
+                      rb"|The [a-z]+ spoke to the [a-z]+\. The [a-z]+ (?:greeted|praised|thanked|followed) the [a-z]+\."
+                      rb"|[A-Z][a-z]+ is north of [A-Z][a-z]+\. [A-Z][a-z]+ is south of [A-Z][a-z]+\.)$", re.M)
+
+
+def openers(world):
+    """WORLD (octets) with each relation line given its opener, in the order met."""
+    k = [0]
+
+    def one(m):
+        o, line = OPENERS[k[0] * 7 % len(OPENERS)].encode(), m.group(0)
+        k[0] += 1
+        return o + (b"the " + line[4:] if o and line.startswith(b"The ") else line)
+    return RELATION.sub(one, world), k[0]
+
+
 def relations(lines):
     """A school of relations, its four shapes in turn: a name or noun said once and taken back a sentence later. Held out for the
     panel's bind rows: every name and noun they use, the word "answered", and the belongs shape. Each shape steps through every
@@ -547,6 +570,13 @@ def main(argv):
         with open(argv[3], "w", encoding="utf-8") as f:
             for label, prompt, reference in rows_:
                 f.write("%s\t%s\t%s\n" % (label, prompt, reference))
+        return 0
+    if len(argv) == 3 and argv[0] == "openers":
+        with open(argv[1], "rb") as f:
+            out, n = openers(f.read())
+        with open(argv[2], "wb") as f:
+            f.write(out)
+        print("relation lines %d" % n)
         return 0
     if len(argv) == 5 and argv[0] == "starts":
         with open(argv[1], "rb") as f:

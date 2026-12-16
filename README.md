@@ -294,6 +294,15 @@ This section is the one place the state is kept; it is rewritten in place.
   81), marks 185 (207), distinct tokens 507 (639); 8 of the 36 fall into a run of marks (4); the middle write's longest run
   standing verbatim in what she heard is 38 octets (29). She is five times surer of her writing than of the world's, and says
   a pair again two and a half times as often. Every row the panel asked before is the same.
+- **Role, not place** (`tools/logic_panel.py openers`; Fable's plan after Neon's December 16 work, work 4). The school's relation
+  shapes all put the answer at the line's start, so her binder learned a register's place in its stretch. Laid again with an
+  opener before three of ten relation lines ("At noon, ", "Once ", "That evening "; none of the panel's own), on the whole rung
+  the rows whose answer is the first name but not the line's start rise from 0 to 2 of 4, `xbind3` from 7 to 9 of 16, `xname2`
+  from 7 to 8 of 12, and every binding row stands at or above main; with the binder falling back to the classes (`bindclasses`)
+  `bind` 8 of 8, the later names 6 of 8, the line's start 4 of 4, `xbind2` 12 of 17 (8). Seven openers in ten, four of them with
+  a comma, left her cut unsettled ('.' left the separators) and every binding row fell to nought. Every world laid so moves her
+  open rows to 126 closed of 240 (148): any change of world or cut moves those rows between 126 and 149, the spread they are
+  read beside.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
