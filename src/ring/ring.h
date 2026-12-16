@@ -67,6 +67,7 @@ typedef struct {
 
 typedef struct {
     size_t place, context, kind; /* a symbol of the turn being heard: where it fell, what the rings held there, and what it was */
+    size_t coarse;               /* and, centred, the coarse zone about the turn's centre its place falls in */
 } Met;
 
 typedef struct { size_t upper, began, after, then; } Waiting; /* a whole turn heard and not yet scored: the place of the rings
@@ -81,6 +82,8 @@ typedef struct {
     size_t turn;                    /* the turns heard, a Met a symbol */
     size_t g_place, g_context;      /* the ground's counts by (place, kind) and by (place, context, kind) */
     size_t f_place, f_context;      /* the figures', a figure after another */
+    size_t g_coarse, f_coarse, zones_c; /* centred: the ground's and the figures' counts by (coarse zone, kind), and the coarse zones
+                                     * (nought: not centred) */
     size_t weight, fin;             /* by (turn, figure), the unfounded one's last: its weight before the turn and after it, a
                                      * mantissa and its moves */
     size_t share, below, whole;     /* by (symbol, figure, turn): its share of the kind heard, of those below it, and of all */
@@ -157,6 +160,14 @@ typedef struct Rings {
      * As a knower the rings say what follows a whole turn from the tier, and inside a turn from their own figures of whole turns
      * at each place: one figure a name draws blocks, its name's turns averaged at coarse zones (December 15, Neon's Phase B2:
      * these were two rings, each finding its own). */
+    bool centred;                /* set by the caller before it is laid: one set of figures, several a name, each turn joining the
+                                  * one of its name that scored it best (or founding one), its cells at a fine place and a coarse
+                                  * zone about the turn's own centre, the fine backing off to the coarse, in the context of the four
+                                  * neighbours already heard (left, above-left, above, above-right); inside a turn, about the middle
+                                  * (December 15, Fable's plan, work 2) */
+    size_t zones_c;              /* the coarse zones (centred) */
+    size_t *k_coarse, *kf_coarse; /* their counts on the cores' mirror: the ground's, the figures' */
+    size_t upleft;               /* the symbol the first ring's head passed last: above-left of the next place (centred) */
     bool zoned, by_name, follows;
     struct Rings *names;         /* the tier that names, where they name */
     size_t zones;                /* the cells' places: the zones, or the turn's places where not zoned */
@@ -521,17 +532,26 @@ static inline void ring_junction(const size_t *a, const size_t *b, const size_t 
     for (size_t x = 0; x < kinds; x++) out[x] = whole ? (out[x] << HOLD_FRACTION) / whole : b[x];
 }
 
-/* The ground's shares at a place (p1) and in a context there (pg), from its two cells. */
-static inline void ring_ground(const size_t *by_place, const size_t *by_context, size_t kinds, size_t *p1, size_t *pg) {
-    for (size_t x = 0; x < kinds; x++) pg[x] = ((size_t)1 << HOLD_FRACTION) / kinds; /* every kind alike, beneath the ground */
-    ring_share(by_place, pg, kinds, p1), ring_above_nought(p1, kinds);
+/* The ground's shares at a coarse zone (pc, where centred: none, every kind alike), a place (p1) and in a context there (pg). */
+static inline void ring_ground(const size_t *by_coarse, const size_t *by_place, const size_t *by_context, size_t kinds, size_t *pc, size_t *p1,
+                               size_t *pg) {
+    for (size_t x = 0; x < kinds; x++) pc[x] = ((size_t)1 << HOLD_FRACTION) / kinds; /* every kind alike, beneath the ground */
+    if (by_coarse) {
+        ring_share(by_coarse, pc, kinds, pg), ring_above_nought(pg, kinds);
+        for (size_t x = 0; x < kinds; x++) pc[x] = pg[x];
+    }
+    ring_share(by_place, pc, kinds, p1), ring_above_nought(p1, kinds);
     ring_share(by_context, p1, kinds, pg), ring_above_nought(pg, kinds);
 }
 
-/* A figure's shares from its two cells: its counts in the context, and beneath them the junction of its place with the ground. */
-static inline void ring_figure(const size_t *by_place, const size_t *by_context, const size_t *p1, const size_t *pg, size_t kinds,
-                               size_t *room, size_t *out) {
-    ring_share(by_place, p1, kinds, room);
+/* A figure's shares from its cells: its counts in the context, and beneath them the junction of its place with the ground; where
+ * centred, its place beneath that its own coarse zone joined with the ground's place (a figure's fine cells back off to its coarse
+ * ones, not to the ground alone). room: four kinds' room. */
+static inline void ring_figure(const size_t *by_coarse, const size_t *by_place, const size_t *by_context, const size_t *pc, const size_t *p1,
+                               const size_t *pg, size_t kinds, size_t *room, size_t *out) {
+    const size_t *below = p1;
+    if (by_coarse) ring_share(by_coarse, pc, kinds, room + kinds + kinds), ring_junction(room + kinds + kinds, p1, pc, kinds, room + kinds + kinds + kinds), below = room + kinds + kinds + kinds;
+    ring_share(by_place, below, kinds, room);
     ring_junction(room, pg, p1, kinds, room + kinds);
     ring_share(by_context, room + kinds, kinds, out), ring_above_nought(out, kinds);
 }
@@ -541,8 +561,9 @@ static inline void ring_figure(const size_t *by_place, const size_t *by_context,
  * what each ring holds there and the symbol before, each read at that band, the node), two counts each, so sixteen greys are
  * four bands whose cells hold two counts where one cell of sixteen kinds held sixteen over every context of sixteen. A kind's
  * share is the product of its bands' along its path. Two kinds are one band, and the cells are the kinds' own. */
-enum { BAND = 1 + 1, NODE_ROOM = BAND + BAND + BAND + (BAND << 1), DRIVES = BAND + 1 }; /* a band's two; a node's room: p1, pg, a figure's,
-                                                                                 * and work; a symbol's drives: below the kind heard, of it, and of all */
+enum { BAND = 1 + 1, NODE_ROOM = BAND + BAND + BAND + BAND + (BAND << 1 << 1), DRIVES = BAND + 1 }; /* a band's two; a node's room: p1, pg,
+                                                       * a figure's, the coarse zone's, and work; a symbol's drives: below the kind
+                                                       * heard, of it, and of all */
 
 static inline size_t ring_held(size_t held) { /* how many nodes a mask of them names */
     size_t c = 0;
@@ -576,14 +597,17 @@ static inline size_t ring_band_context(size_t context, size_t kinds, size_t digi
  * its cells are given), its own at the nodes `held` names (a binary place each) and the ground's at the rest. The ground's place
  * cells hold two counts a node and its context's two a node for each band context; a figure's, two for each node it holds. room:
  * NODE_ROOM counts a node. */
-static inline void ring_cell(const size_t *g_place, const size_t *g_context, const size_t *f_place, const size_t *f_context, size_t kinds,
-                             size_t bands, size_t digits, size_t context, size_t held, size_t *room, size_t *pg, size_t *q) {
+static inline void ring_cell(const size_t *g_coarse, const size_t *g_place, const size_t *g_context, const size_t *f_coarse, const size_t *f_place,
+                             const size_t *f_context, size_t kinds, size_t bands, size_t digits, size_t context, size_t held, size_t *room, size_t *pg,
+                             size_t *q) {
     size_t nodes = ((size_t)1 << bands) - 1, one = (size_t)1 << HOLD_FRACTION, H = ring_held(held);
     for (size_t n = 0; n < nodes; n++) {
         size_t *r = room + n * NODE_ROOM, bc = ring_band_context(context, kinds, digits, ring_band(bands, n), bands);
-        ring_ground(g_place + n * BAND, g_context + (bc * nodes + n) * BAND, BAND, r, r + BAND);
+        ring_ground(g_coarse ? g_coarse + n * BAND : NULL, g_place + n * BAND, g_context + (bc * nodes + n) * BAND, BAND, r + BAND * (1 + 1 + 1), r, r + BAND);
         size_t at = ring_held(held & (((size_t)1 << n) - 1)); /* its place among the nodes a figure holds */
-        if (q && held >> n & 1) ring_figure(f_place + at * BAND, f_context + (bc * H + at) * BAND, r, r + BAND, BAND, r + BAND * (1 + 1 + 1), r + (BAND << 1));
+        if (q && held >> n & 1)
+            ring_figure(f_coarse ? f_coarse + at * BAND : NULL, f_place + at * BAND, f_context + (bc * H + at) * BAND, r + BAND * (1 + 1 + 1), r, r + BAND, BAND,
+                        r + (BAND << 1 << 1), r + (BAND << 1));
         else if (q) r[BAND << 1] = r[BAND], r[(BAND << 1) + 1] = r[BAND + 1]; /* a band no kept ring paid on: the ground's */
     }
     for (size_t y = 0; y < kinds; y++) {
@@ -600,13 +624,15 @@ static inline void ring_cell(const size_t *g_place, const size_t *g_context, con
 
 /* One kind's share, its band path walked node by node with a node's room of its own: the figure's where its cells are given (at
  * the nodes `held` names), else the ground's. */
-static inline size_t ring_kind(const size_t *g_place, const size_t *g_context, const size_t *f_place, const size_t *f_context, size_t kinds,
-                               size_t bands, size_t digits, size_t context, size_t held, size_t y) {
+static inline size_t ring_kind(const size_t *g_coarse, const size_t *g_place, const size_t *g_context, const size_t *f_coarse, const size_t *f_place,
+                               const size_t *f_context, size_t kinds, size_t bands, size_t digits, size_t context, size_t held, size_t y) {
     size_t nodes = ((size_t)1 << bands) - 1, H = ring_held(held), g = y ^ (y >> 1), n = 0, q = (size_t)1 << HOLD_FRACTION, r[NODE_ROOM];
     for (size_t band = bands; band-- > 0;) {
         size_t bit = g >> band & 1, bc = ring_band_context(context, kinds, digits, band, bands), at = ring_held(held & (((size_t)1 << n) - 1));
-        ring_ground(g_place + n * BAND, g_context + (bc * nodes + n) * BAND, BAND, r, r + BAND);
-        if (f_place && held >> n & 1) ring_figure(f_place + at * BAND, f_context + (bc * H + at) * BAND, r, r + BAND, BAND, r + BAND * (1 + 1 + 1), r + (BAND << 1));
+        ring_ground(g_coarse ? g_coarse + n * BAND : NULL, g_place + n * BAND, g_context + (bc * nodes + n) * BAND, BAND, r + BAND * (1 + 1 + 1), r, r + BAND);
+        if (f_place && held >> n & 1)
+            ring_figure(f_coarse ? f_coarse + at * BAND : NULL, f_place + at * BAND, f_context + (bc * H + at) * BAND, r + BAND * (1 + 1 + 1), r, r + BAND,
+                        BAND, r + (BAND << 1 << 1), r + (BAND << 1));
         else r[BAND << 1] = r[BAND], r[(BAND << 1) + 1] = r[BAND + 1];
         q = q * r[(BAND << 1) + bit] >> HOLD_FRACTION, n = (n << 1) + 1 + bit;
     }
