@@ -200,6 +200,17 @@ This section is the one place the state is kept; it is rewritten in place.
   at most 12.0 GB; the sanitized build counts level 1 afresh at every number named again (65,536 on a bounded 2 MB, none held). A
   run taken again laid its children at the end of their pool, whose room let go was never taken again: it is packed as runs are
   let go.
+- **Classes of units** (Fable's plan, work 4; open). Half a megabyte each of prose and of code kept back from the whole rung's
+  world and heard after it at her place, level 1's own bits a unit: prose 16.51 after a pair of units level 1 never heard,
+  3.97 after one it heard; code 16.42 and 3.27. With `classes` each unit keeps which hubs (units heard so often that their
+  count's square passes all heard) it stood beside before and after; at each doubling the units are parted by the hold's rule
+  (a split stands where its sides code their units' hub bits better than the class by more than a place a unit and half the
+  places of the count a feature), 18 classes over 191 hubs on that world, and a medium of the classes hears each place's units
+  as their classes. Lent to level 1 at her place, as a share of the units of the class it foretells by their counts, before
+  the contexts it costs 0.3 bits a unit after a pair heard and gains nothing after one never heard (16.61, 16.46); met at the
+  escape (simplex_lend_escape, after the contexts, beside the stretches, on the cores) it costs nothing after a pair heard
+  (3.98, 3.27) and still gains nothing (16.61, 16.46): the one class foretold seldom holds the unit, and a unit beside no hub
+  has no class. Her letters' bits are the same either way: level 1's flow does not reach them.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost

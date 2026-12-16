@@ -91,6 +91,7 @@ typedef struct {
     size_t *then, then_cap;      /* and what each junction told before it this moment held then */
     bool whole;                  /* told whole (simplex_tell_whole): it holds what its tilt moves, not what its tube learned */
     bool claims;                 /* a share (simplex_lend_share): its masses are parts of the wave, to 2^-16 */
+    bool escape;                 /* met at the escape (simplex_lend_escape): after the contexts, beside the stretches */
     size_t least;                /* and the least tilt it was told, to 2^-16 */
 } Lent;
 
@@ -395,6 +396,10 @@ size_t simplex_ensure_port(Simplex *s, size_t sym);
  * been let go but for its count at the ground and what its own vertex learned. simplex_port_holders counts them afresh on the
  * cores, as the sanitized checks do. */
 const size_t *simplex_ports_held(Simplex *s);
+
+/* The ports that have followed symbol a as a context of one symbol (its port's edges, in order), into out (room for every port):
+ * how many. On the cores only: nought while the medium is laid on the card. */
+size_t simplex_followers(const Simplex *s, size_t a, size_t *out);
 size_t simplex_port_holders(const Simplex *s, size_t sym);
 
 /* The one step: world_sym clamps the boundary (listening); NONE leaves it free (writing). Returns what she said: her best guess
@@ -422,6 +427,9 @@ void simplex_lend(Simplex *s, size_t j, const size_t *port, const size_t *mass, 
  * holds their sum and no more. (As counts, a share that claims a hundredth of the wave is held nearly whole until its tube has
  * learned otherwise.) On the cores and, laid, on the card. */
 void simplex_lend_share(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n);
+/* The same share met at the escape: after the contexts, just before the stretches and the ground, so it takes only what the
+ * contexts hold nothing of (Fable's plan, work 4: the classes of a level's units). On the cores only. */
+void simplex_lend_escape(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n);
 /* Lent junction j, just lent, holds the whole wave that reaches it and not what its tube has learned: for a share that is hers to
  * fix as she says (the figure she holds for a turn), where its tube's hold is how far it could be trusted as a guess. */
 void simplex_hold_whole(Simplex *s, size_t j);

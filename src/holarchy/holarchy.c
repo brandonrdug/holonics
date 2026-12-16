@@ -102,7 +102,7 @@ void holarchy_free(Holarchy *h) {
     lendings_free(h->lending, h->n_lending);
     for (size_t p = 0; p < h->n_places; p++) lendings_free(h->places[p].lending, h->places[p].n_lending);
     for (size_t c = 0; c < h->n_scratch; c++) free(h->scratch[c].spell), free(h->scratch[c].out);
-    free(h->places), free(h->scratch), free(h->knower), free(h->told), free(h->wrote), free(h->wrote_in);
+    free(h->places), free(h->scratch), free(h->knower), free(h->above), free(h->told), free(h->wrote), free(h->wrote_in);
     free(h->beside), free(h->tilts), free(h->said_at), free(h->said_state);
     free(h->through), free(h->ended), free(h->said_drawn), free(h->v_ground), free(h->v_held), saying_free(&h->said);
     hold_free(&h->hold);
@@ -242,6 +242,11 @@ static void lendings_on(Lendings *P, size_t sym) { /* level 0's run moved on by 
 void holarchy_know(Holarchy *h, Knower k) {
     h->knower = room_for(h->knower, &h->knower_cap, h->n_knowers + 1, sizeof *h->knower);
     h->knower[h->n_knowers++] = k;
+}
+
+void holarchy_know_above(Holarchy *h, Knower k) {
+    h->above = room_for(h->above, &h->above_cap, h->n_above + 1, sizeof *h->above);
+    h->above[h->n_above++] = k, h->knows_above = true;
 }
 
 /* ---- level 0's units counted by their runs ------------------------------------------------------------------------------ */
@@ -613,12 +618,14 @@ static bool above_knows(const Holarchy *h, size_t u, size_t space) {
 
 /* Level 1 has heard units at places: the knower of its units hears each it knows (heeds a question's), at its own place. */
 static void above_heard(Holarchy *h, size_t n, const size_t *place, const size_t *unit, bool asked) {
-    Knower *a = &h->above;
     size_t space = space_unit(h);
     for (size_t i = 0; i < n; i++) {
         if (!above_knows(h, unit[i], space)) continue;
-        if (a->enter) a->enter(a->self, place[i]);
-        (!asked ? a->hear : a->heed ? a->heed : a->follow)(a->self, unit[i]);
+        for (size_t j = 0; j < h->n_above; j++) {
+            Knower *a = &h->above[j];
+            if (a->enter) a->enter(a->self, place[i]);
+            (!asked ? a->hear : a->heed ? a->heed : a->follow)(a->self, unit[i]);
+        }
     }
 }
 
@@ -691,6 +698,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     Hearers e = {h, n, place, sym};
     Aside *beside = !k && !hers ? aside_begin(crew, knowers_hear_places, &e) : NULL; /* the knowers hear the places' symbols on
                                                                                       * the crew while the card works the moment */
+    if (k == 1 && h->above_share && n == 1 && place[0] == h->here) h->above_share(h->above_share_of, &L->m); /* lent at her place */
     if (asked) {
         size_t said = simplex_heed(&L->m, sym[0]);
         L->out[0] = (Heard){said, L->m.heard_flow, L->m.most_flow};
@@ -923,7 +931,7 @@ void holarchy_reset(Holarchy *h) {
     h->n_wrote = 0;
     h->say_began = false, hold_class(h, NONE);
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].rest(h->knower[i].self);
-    if (h->knows_above) h->above.rest(h->above.self);
+    for (size_t j = 0; j < h->n_above; j++) h->above[j].rest(h->above[j].self);
 }
 
 void holarchy_close(Holarchy *h) {
@@ -974,8 +982,10 @@ size_t holarchy_say(Holarchy *h) {
             if (!k) lendings_on(&h->places[here], NONE);
             if (!k && h->n > 1) lend_said(h, &h->places[here], unit);
             if (!k && h->knows_above && above_knows(h, unit, space_unit(h))) { /* the knower of level 1's units follows hers */
-                if (h->above.enter) h->above.enter(h->above.self, here);
-                h->above.follow(h->above.self, unit);
+                for (size_t j = 0; j < h->n_above; j++) {
+                    if (h->above[j].enter) h->above[j].enter(h->above[j].self, here);
+                    h->above[j].follow(h->above[j].self, unit);
+                }
             }
             if (!k && h->said_class != NONE) { /* the unit she said is drawn from the class's bag, and at a stretch's end the
                                                 * next class is dealt */

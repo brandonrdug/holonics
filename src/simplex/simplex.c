@@ -636,6 +636,14 @@ const size_t *simplex_ports_held(Simplex *s) {
     return s->port_held;
 }
 
+size_t simplex_followers(const Simplex *s, size_t a, size_t *out) {
+    size_t p = a < s->port_of_len ? s->port_of[a] : NONE;
+    if (s->laid.card || p == NONE) return 0;
+    size_t v = s->port_v[p], off = vf(s, v, V_EDGES), len = vf(s, v, V_EDGE_LEN);
+    for (size_t i = 0; i < len; i++) out[i] = e_port(s, off + i);
+    return len;
+}
+
 size_t simplex_port_holders(const Simplex *s, size_t sym) {
     size_t p = sym < s->port_of_len ? s->port_of[sym] : NONE, n = 0;
     for (size_t v = 0; p != NONE && v < s->n_v; v++) {
@@ -1433,6 +1441,11 @@ void simplex_lend_share(Simplex *s, size_t j, const size_t *port, const size_t *
     if (r) r[J_CLAIMS] = 1;
 }
 
+void simplex_lend_escape(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n) {
+    if (s->laid.card) refuse("a share at the escape lent to a medium laid on the card");
+    simplex_lend_share(s, j, port, mass, n), s->lent[j].escape = true;
+}
+
 void simplex_hold_whole(Simplex *s, size_t j) { s->lent[j].whole = true, s->lent[j].least = 0; }
 
 static size_t lent_find(const Lent *l, size_t p) { /* the first of its ports not below p */
@@ -1473,13 +1486,24 @@ static size_t lents_met(const Simplex *s) { /* how many it meets: those told thi
 
 /* Each lent junction takes of the wave what its tube holds, before the contexts; with y, its part of y's arc's start and its share
  * of y. */
+static void lent_meets(Simplex *s, size_t j, size_t *wave, size_t y, size_t *lo);
+
 static void lents_meet(Simplex *s, size_t *wave, size_t y, size_t *lo) {
-    size_t K = (size_t)1 << (SPAN_PLACES >> 1 >> 1);
     for (size_t j = 0; j < s->n_lent; j++) s->lent[j].held = 0, s->lent[j].y = 0; /* one not met this moment holds nothing */
-    for (size_t k = 0; k < lents_met(s); k++) {
-        Lent *l = &s->lent[lent_met(s, k)];
-        size_t j = lent_met(s, k);
-        if (!l->total || !*wave) continue;
+    for (size_t k = 0; k < lents_met(s); k++)
+        if (!s->lent[lent_met(s, k)].escape) lent_meets(s, lent_met(s, k), wave, y, lo);
+}
+
+static void escapes_meet(Simplex *s, size_t *wave, size_t y, size_t *lo) { /* those lent at the escape, after the contexts */
+    for (size_t j = 0; j < s->n_lent; j++)
+        if (s->lent[j].escape) lent_meets(s, j, wave, y, lo);
+}
+
+static void lent_meets(Simplex *s, size_t j, size_t *wave, size_t y, size_t *lo) {
+    size_t K = (size_t)1 << (SPAN_PLACES >> 1 >> 1);
+    {
+        Lent *l = &s->lent[j];
+        if (!l->total || !*wave) return;
         const Tube *tb = &s->lent_tubes[j][lent_class(l)];
         size_t t = l->total, all = sum(t, l->len, "a lent mass"), sh = 0, as = 0;
         while ((t >> sh) >> (SPAN_PLACES >> 1)) sh++;
@@ -1496,7 +1520,7 @@ static void lents_meet(Simplex *s, size_t *wave, size_t y, size_t *lo) {
             l->held = product(*wave, t >> ws, "a told hold") / (all >> ws);
         }
         *wave -= l->held;
-        if (y == NONE) continue;
+        if (y == NONE) return;
         Deal d = {l->held, 1, 0, t, sh};
         *lo = sum(*lo, dealt(&d, l->before[lent_find(l, y)]), "an arc's start");
         l->y = lent_share(l, y);
@@ -1541,7 +1565,13 @@ static size_t lents_credit(Simplex *s, size_t y, size_t fy, size_t before, size_
     }
     free(gave);
     for (size_t j = 0; j < s->n_lent && j < SIMPLEX_TOLD; j++)
-        if (s->lent[j].held) before = credit(s, LENT_TUBE, j, lent_class(&s->lent[j]), s->lent[j].y, fy, before), ++*n;
+        if (s->lent[j].held && !s->lent[j].escape) before = credit(s, LENT_TUBE, j, lent_class(&s->lent[j]), s->lent[j].y, fy, before), ++*n;
+    return before;
+}
+
+static size_t escapes_credit(Simplex *s, size_t fy, size_t before, size_t *n) { /* those lent at the escape, where they were met */
+    for (size_t j = 0; j < s->n_lent; j++)
+        if (s->lent[j].held && s->lent[j].escape) before = credit(s, LENT_TUBE, j, lent_class(&s->lent[j]), s->lent[j].y, fy, before), ++*n;
     return before;
 }
 
@@ -1555,7 +1585,7 @@ void simplex_flow(Simplex *s) {
     for (size_t i = 0; i < s->chain_len; i++) {
         size_t v = s->chain[i];
         if (!i) lents_meet(s, &wave, NONE, NULL);
-        if (i == stretch_place(s)) stretches_meet(s, &wave, NONE, NULL);
+        if (i == stretch_place(s)) escapes_meet(s, &wave, NONE, NULL), stretches_meet(s, &wave, NONE, NULL);
         s->chain_in[i] = wave;
         if (vf(s, v, V_N) && wave) wave -= junction(s, v, wave, NONE);
     }
@@ -1605,7 +1635,7 @@ static void tubes_credit(Simplex *s, size_t y, size_t fy, const size_t *a) { /* 
     for (size_t i = 0; fy && i < s->chain_len; i++) {
         size_t v = s->chain[i], w, t;
         if (!i) before = lents_credit(s, y, fy, before, &n);
-        if (i == stretch_place(s)) before = stretches_credit(s, fy, before, &n);
+        if (i == stretch_place(s)) before = escapes_credit(s, fy, before, &n), before = stretches_credit(s, fy, before, &n);
         if (!vf(s, v, V_N) || !s->chain_in[i]) continue;
         tube_place(s, v, &w, &t);
         before = credit(s, CLASS_TUBE, w, t, a[i], fy, before), n++;
@@ -1649,7 +1679,8 @@ static void counts_return(Simplex *s, size_t y) {
 
 /* One hop on: what is active becomes what was, and port y fires the faces. */
 static void hop(Simplex *s, size_t y) {
-    for (size_t j = 0; j < s->n_lent; j++) s->lent[j].len = 0, s->lent[j].total = 0, s->lent[j].held = 0; /* lent for one moment */
+    for (size_t j = 0; j < s->n_lent; j++) s->lent[j].len = 0, s->lent[j].total = 0, s->lent[j].held = 0, s->lent[j].escape = false; /* lent for
+                                                                                                                       * one moment */
     s->n_told = 0;
     bf_grow(&s->prev_act_v, s->n_v), bf_grow(&s->act_v, s->n_v);
     for (size_t i = 0; i < s->prev_len; i++) bf_unset(&s->prev_act_v, s->prev_list[i]); /* the field moves by its lists: a moment
@@ -1705,7 +1736,7 @@ static Heard listen(Simplex *s, size_t y, size_t np, bool mouth) {
         size_t v = s->chain[i];
         Deal d;
         if (!i) lents_meet(s, &wave, y, &lo);
-        if (i == stretch_place(s)) stretches_meet(s, &wave, y, &lo);
+        if (i == stretch_place(s)) escapes_meet(s, &wave, y, &lo), stretches_meet(s, &wave, y, &lo);
         s->chain_in[i] = wave, s->chain_y[i] = 0;
         if (!vf(s, v, V_N) || !wave || !deal_of(s, v, wave, &d)) continue;
         wave -= d.held;
@@ -2885,7 +2916,7 @@ static void flow_on_card(Simplex *s, WriteOps *o) {
     for (size_t i = 0; i < s->chain_len; i++) {
         size_t v = s->chain[i];
         if (!i) lents_meet(s, &wave, NONE, NULL);
-        if (i == stretch_place(s)) stretches_meet(s, &wave, NONE, NULL);
+        if (i == stretch_place(s)) escapes_meet(s, &wave, NONE, NULL), stretches_meet(s, &wave, NONE, NULL);
         s->chain_in[i] = wave;
         Deal d;
         if (!vf(s, v, V_N) || !wave || !deal_of(s, v, wave, &d)) continue;
