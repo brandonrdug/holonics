@@ -278,13 +278,14 @@ static void dissect_row(const Trace *t, const char *label, const size_t *said, s
     bool still = t->n_want > 0;
     for (size_t i = 0; i < steps; i++) {
         const Look *l = &t->look[i];
-        size_t ps = NONE, pw = NONE, all = 0, best[5];
+        size_t ps = NONE, pw = NONE, best[5];
+        unsigned __int128 all = 0;
         bool way, aligned;
         if (l->n_org != K) continue; /* the organs moved: read the letters where they stand as the row began */
         for (size_t p = 0; p < l->np; p++) {
             if (l->sym[p] == said[i]) ps = p;
             if (i < t->n_want && l->sym[p] == t->want_sym[i]) pw = p;
-            all += l->drive[p] >> half;
+            all += l->drive[p];
         }
         if (ps == NONE) continue;
         aligned = still && pw != NONE, n_aligned += aligned, n_read++;
@@ -296,7 +297,7 @@ static void dissect_row(const Trace *t, const char *label, const size_t *said, s
         for (size_t r = 0; r < 5 && best[r] != NONE; r++) {
             size_t p = best[r];
             fprintf(stderr, " | '%c' flow %zu drive %zu contexts %zu (ground %zu) lendings %s%zu tellings %s%zu", shown(l->sym[p]), l->flow[p] * 1000 / W,
-                    all ? (l->drive[p] >> half) * 1000 / all : 0, l->ctx[p] * 1000 / W, l->ground[p] * 1000 / W, l->lent[p] >= l->ctx[p] ? "+" : "-",
+                    all ? (size_t)((unsigned __int128)l->drive[p] * 1000 / all) : 0, l->ctx[p] * 1000 / W, l->ground[p] * 1000 / W, l->lent[p] >= l->ctx[p] ? "+" : "-",
                     (l->lent[p] >= l->ctx[p] ? l->lent[p] - l->ctx[p] : l->ctx[p] - l->lent[p]) * 1000 / W, l->flow[p] >= l->lent[p] ? "+" : "-",
                     (l->flow[p] >= l->lent[p] ? l->flow[p] - l->lent[p] : l->lent[p] - l->flow[p]) * 1000 / W);
             for (size_t j = 0; j < K; j++)
