@@ -532,8 +532,8 @@ static void level_enter(Level *L, size_t here, size_t k) {
         memset(L->places + L->n_places, 0, (most - L->n_places) * sizeof *L->places);
         L->n_places = most;
     }
-    L->places[here] = (Run){L->at, L->held, L->heard};
-    L->at = L->places[k].at, L->held = L->places[k].held, L->heard = L->places[k].heard;
+    L->places[here] = (Run){L->at, L->held, L->heard, L->prev};
+    L->at = L->places[k].at, L->held = L->places[k].held, L->heard = L->places[k].heard, L->prev = L->places[k].prev;
     simplex_enter(&L->m, k);
 }
 
@@ -657,6 +657,7 @@ static bool run_ends(const Holarchy *h, size_t k, const Level *L, const Run *r, 
     if (!r->at) return false;
     size_t last = L->runs.node[r->at].sym;
     if (!k && sym < h->n_cut0 && last < h->n_cut0 && h->cut0[sym] && h->cut0[last]) return h->cut0[sym] == CUT_SEP || h->cut0[last] == CUT_SEP;
+    if (!k && h->masked && h->many) return r->held < r->prev - (r->prev >> 1); /* masked: the certainty halved a symbol before */
     return most < r->held - (r->held >> 1);
 }
 
@@ -710,9 +711,10 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     Aside *beside = !k && !hers ? aside_begin(crew, knowers_hear_places, &e) : NULL; /* the knowers hear the places' symbols on
                                                                                       * the crew while the card works the moment */
     if (k == 1 && h->above_share && n == 1 && place[0] == h->here) h->above_share(h->above_share_of, &L->m); /* lent at her place */
+    if (!k && h->below_share && hers && !L->m.laid.card) h->below_share(h->below_share_of, &L->m, L->places[h->here].at);
     bool apart = !asked && !k && n > 1; /* the moment's cuts need nothing it hears back: each place's run ends by separator, or none
                                          * runs; then the host's own work goes on while the card works it (Fable's plan, work 5) */
-    for (size_t i = 0; i < n && apart; i++) {
+    for (size_t i = 0; i < n && apart && !h->masked; i++) {
         const Run *r = &L->places[place[i]];
         size_t last = r->at ? L->runs.node[r->at].sym : NONE;
         apart = !r->at || (sym[i] < h->n_cut0 && last < h->n_cut0 && h->cut0[sym[i]] && h->cut0[last]);
@@ -754,13 +756,13 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     for (size_t i = 0; i < n; i++) {
         Run *r = &L->places[place[i]];
         if (!top) r->at = L->cut[i] != NONE ? L->cut[i] : runs_child(&L->runs, r->at, sym[i], NONE);
-        r->held = L->out[i].most;
+        if (!apart) r->prev = r->held, r->held = L->out[i].most;
         if (!asked && ++r->heard > L->most) L->most = r->heard;
     }
     if (!k) crew_run(crew, n, on_part, &mo);
     if (apart) { /* what each place heard, the card's moment ended */
         simplex_moment_end(&L->m, L->out);
-        for (size_t i = 0; i < n; i++) L->places[place[i]].held = L->out[i].most;
+        for (size_t i = 0; i < n; i++) L->places[place[i]].prev = L->places[place[i]].held, L->places[place[i]].held = L->out[i].most;
     }
     Level *T = &h->lv[h->n - 1];
     if (!k && T->n_begun) { /* the top's moment ended, and what each of its places heard */
@@ -780,8 +782,8 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
 static void park(Holarchy *h, bool away) {
     for (size_t k = 0; k < h->n; k++) {
         Level *L = &h->lv[k];
-        if (away) L->places[h->here] = (Run){L->at, L->held, L->heard};
-        else L->at = L->places[h->here].at, L->held = L->places[h->here].held, L->heard = L->places[h->here].heard;
+        if (away) L->places[h->here] = (Run){L->at, L->held, L->heard, L->prev};
+        else L->at = L->places[h->here].at, L->held = L->places[h->here].held, L->heard = L->places[h->here].heard, L->prev = L->places[h->here].prev;
     }
     Lendings *p = &h->places[h->here];
     if (away) *p = (Lendings){h->lending, h->n_lending, h->lending_cap, h->prompt_at}, h->lending = NULL, h->n_lending = h->lending_cap = 0;

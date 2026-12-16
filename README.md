@@ -106,7 +106,13 @@ This section is the one place the state is kept; it is rewritten in place.
   figure closed a turn again; held above, those 245 name 460 given and 462 taught (461 and 462 with 1,772), but the outside
   judge names 76 of 160 drawings as asked (114) and they hold 82 inked in 1,000 (113): her mouth meets the flow with itself, and
   a figure averaging many digits starts few strokes. Main's figures are founded as before. Centred figures, several a name
-  (Fable's plan, work 2), saved no bits against their ground on the whole rung and are set aside. Sight is in her one wave: the rings are a knower of the
+  (Fable's plan, work 2), saved no bits against their ground on the whole rung and were set aside; held above the turn by the
+  ring rule, they now close turns, and are judged on their figures (December 16, Neon's audit; a branch of their own, not
+  merged): founded each time a name's turns double, 130 figures name 476 of 500 shown and 475 taught, and the outside judge
+  names 58 of 160 drawings as asked, 62 inked in 1,000; founded where the name's best codes a turn worse than an unfounded
+  figure by more than the places of the name's turns squared, 291 figures, 477 and 477, 87 of 160, 83 inked; by more than
+  those places alone, 4,560 figures and past 18 GB (stopped). Main's 1,772 draw 109: the centred figures draw as well only as
+  they grow as many, each some 0.85 MB on the cores. The rung with 130 of them takes 196 seconds against 250. Sight is in her one wave: the rings are a knower of the
   medium's letters ([`rings_knower`](src/ring/ring.h)), the figures' weights kept as a turn is heard, their mixture's
   share lent beside the contexts. On the 2,000 digits' second half her letters alone spend 0.223 bits a pixel, the rings
   alone 0.186, her letters with the rings beside them 0.176; and from the one writer, a symbol a moment as she says prose,
@@ -220,7 +226,13 @@ This section is the one place the state is kept; it is rewritten in place.
   were being heard. Now what the counters learn reaches the binder on her own clock: a letter they kept when they had heard
   h symbols is seen once the binder has heard h (counters_letter_as, waiting where they lag), and the binder asks its brackets
   and rests again only as the moment ends. The whole rung alone, crowded, and beside the gate gives the same rows each time:
-  named 143, judged 109, shown 464, the open rows 10 exact (main's lone run 3) and 148 closed (154).
+  named 143, judged 109, shown 464, the open rows 10 exact (main's lone run 3) and 148 closed (154). Two ways past the chain
+  of a moment (level 0's answer, its cuts, level 1, the lendings and tellings of the next) were tried. The next moment launched
+  as soon as this one's cuts are found, its lendings a moment late: 264 seconds, the card 40%, her letters 882 millibits (861),
+  not kept. With `masked` a run no separator ends ends where the certainty halved a symbol before, so no place waits on the
+  card's answer to cut and every moment of many places is begun and its own work done while the card works it (Neon's
+  per-place masking): 228 seconds against 251, the places 144 against 155, the card 48%, the cores 4.1; her letters the same,
+  the outside judge 115 (109), the open rows 5 exact (10).
 - **Classes of units** (Fable's plan, work 4; open). Half a megabyte each of prose and of code kept back from the whole rung's
   world and heard after it at her place, level 1's own bits a unit: prose 16.51 after a pair of units level 1 never heard,
   3.97 after one it heard; code 16.42 and 3.27. With `classes` each unit keeps which hubs (units heard so often that their
@@ -242,6 +254,17 @@ This section is the one place the state is kept; it is rewritten in place.
   relation shapes all put the answer at the line's start, and the binder's edges hold the register's place in its stretch: it
   learns place, not role. Her 35 word writes (`prose`, `word`, `bind`, `xbind`, `xbind2`) fall into a run of marks 0, 0 and 1
   times (tools/logic_panel.py `writes` prints them whole). The units and the classes cost 42 and 21 seconds of the places'.
+  December 16, after Neon's audit: lent level 1 at its escape as a share, the whole mixture over every unit (none left out, the
+  units of no class a class of their own) claimed all of the escape and cost 5.8 bits a unit; told as a tilt (each unit by how
+  much more its class is foretold than heard, her wave times it, its tube learning the trust) it gains nothing: 16.58 bits after
+  a pair never heard against main's 16.52 on prose, 16.54 against 16.43 on code. The binder's fallback to classes costs her
+  letters on kept-back prose (6,253 millibits a letter against 4,976) and is now asked for alone (`bindclasses`). Carried down
+  to her letters (`letters`: each next letter tilted by the class mixture over the units it begins) the tails' letters fall to
+  3,539 and 2,449 millibits (4,976 and 3,642); every class alike, her units' counts alone (`lexicon`), 3,479 and 2,647: the
+  gain is level 1's units reaching her letters, the classes adding 7% on code and costing 2% on prose. From the counts she keeps
+  of the units through each run (`spelled`), 3,216 and 2,961. It helps where she hears: told at every place as the world is
+  heard her letters cost 1,326 millibits for 861 over the places' second half; told as she says, her mouth fell into one line
+  of markup again and again; as a share of its own at every place, nothing; among the knowers' junctions, nothing.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
