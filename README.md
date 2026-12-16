@@ -484,7 +484,15 @@ This section is the one place the state is kept; it is rewritten in place.
   operands fit its answers' figures too, their order lost, and her sums fell to 75 and 43 of 200; told only where one figure
   also stands clear of the next by as much, her sums keep (182 and 196) and the names fall to 41; told where her own wave is
   unsure, 55 and 103. Where she is right and sure (a sum) and where she is sure and wrong (a spoken word) the figures fit
-  alike: a tube that learned, as she heard, how far to trust them would tell the two apart.
+  alike. Told at every place as the world is heard, each at a junction of the best figure's own so its tube learned how far
+  it had been right, her letters cost 1,044 millibits for 872; told there only after a word that had come just before a
+  line's last more often than not, 876 (stopped by Brandon before its names were read, December 16: the figures left with
+  their branch). The sound's own tokens in place of the cells (December 16, Neon's audit and Brandon's word): the sound world
+  heard by [`programs/waves.c`](programs/waves.c) on the card in four minutes, each 32 ms stretch's kind written as it is
+  classed (`KINDS=`), 306 kinds; each recording's kinds, three of the thirteen free octets a kind (14 kinds a recording, 5 to
+  72), laid where the cells lay. She names 41 of the held speaker's 500 ("eight" 346 times), her letters at 862 millibits;
+  the nearest of the 2,500 by time warping over the same kinds names 104 (the frames' own reflections, warped, name 818 of
+  1,200 from three speakers never heard): the kinds keep less of a word than the cells, and she still says one name.
 - **Kinds** (`src/kind`, last in `d44798f71`): level 1 spent 1.2% fewer bits with them, the letters none; they left on
   December 13.
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem; of 177 of its strongest theorems

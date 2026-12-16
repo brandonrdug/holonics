@@ -2057,7 +2057,7 @@ static bool row_before(const size_t *a, const size_t *b) { /* keys (whose, least
     return false;
 }
 
-static void told_laid(Simplex *s, size_t k, const size_t *tilt, size_t n_sym) {
+static void told_laid(Simplex *s, size_t k, const size_t *tilt, size_t n_sym, bool floored) {
     Laid *L = &s->laid;
     size_t np = s->n_ports, half = SPAN_PLACES >> 1 >> 1, one = (size_t)1 << half, top = one << half, least = top, all = 0;
     if (L->n_tell_h && L->tell_h[(L->n_tell_h - 1) * (TELL_WORDS + 1)] > s->here) refuse("a telling to a place out of the moment's order");
@@ -2067,6 +2067,7 @@ static void told_laid(Simplex *s, size_t k, const size_t *tilt, size_t n_sym) {
         size_t t = s->port_sym[p] < n_sym ? tilt[s->port_sym[p]] : one;
         row[p] = t, least = t < least ? t : least, all = sum(all, t, "a row's sum");
     }
+    if (floored) least = 0;
     size_t key[1 + 1 + 1] = {k, least, all}, lo = 0, hi = L->n_rows, r = NONE; /* rows by key, a row's index after its key */
     while (lo < hi) {
         size_t mid = lo + ((hi - lo) >> 1);
@@ -3277,17 +3278,18 @@ size_t simplex_most(Simplex *s) {
     return best != NONE ? s->flow[best] : 0;
 }
 
-static void told(Simplex *s, size_t k, const size_t *tilt, size_t n_sym, bool whole);
+static void told(Simplex *s, size_t k, const size_t *tilt, size_t n_sym, bool whole, bool floored);
 
-void simplex_tell(Simplex *s, size_t k, const size_t *tilt, size_t n_sym) { told(s, k, tilt, n_sym, false); }
-void simplex_tell_whole(Simplex *s, size_t k, const size_t *tilt, size_t n_sym) { told(s, k, tilt, n_sym, true); }
+void simplex_tell(Simplex *s, size_t k, const size_t *tilt, size_t n_sym) { told(s, k, tilt, n_sym, false, false); }
+void simplex_tell_whole(Simplex *s, size_t k, const size_t *tilt, size_t n_sym) { told(s, k, tilt, n_sym, true, false); }
+void simplex_tell_floored(Simplex *s, size_t k, const size_t *tilt, size_t n_sym) { told(s, k, tilt, n_sym, false, true); }
 
-static void told_laid(Simplex *s, size_t k, const size_t *tilt, size_t n_sym);
+static void told_laid(Simplex *s, size_t k, const size_t *tilt, size_t n_sym, bool floored);
 
-static void told(Simplex *s, size_t k, const size_t *tilt, size_t n_sym, bool whole) {
+static void told(Simplex *s, size_t k, const size_t *tilt, size_t n_sym, bool whole, bool floored) {
     if (!s->n_ports) return;
     if (s->laid.card) { /* on the card a telling's masses are formed from the place's flow there, as she hears */
-        told_laid(s, k, tilt, n_sym);
+        told_laid(s, k, tilt, n_sym, floored);
         return;
     }
     size_t half = SPAN_PLACES >> 1 >> 1, one = (size_t)1 << half, top = one << half, least = top, n = 0;
@@ -3295,6 +3297,7 @@ static void told(Simplex *s, size_t k, const size_t *tilt, size_t n_sym, bool wh
         size_t t = s->port_sym[p] < n_sym ? tilt[s->port_sym[p]] : one;
         if (t < least) least = t;
     }
+    if (floored) least = 0;
     simplex_flow(s);
     size_t *then = nought(s->n_told ? s->n_told : 1, sizeof *then); /* what each junction told before it holds of this flow */
     for (size_t e = 0; e < s->n_told; e++) then[e] = s->lent[s->told[e]].held;
