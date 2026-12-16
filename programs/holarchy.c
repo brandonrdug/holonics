@@ -1399,6 +1399,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         fprintf(stderr, "\ncounters letters=%zu\n", cs.n_letters), steps_kept(&st, "");
         if (h.knows_above) steps_kept(&ust, " of units");
     }
+    fprintf(stderr, "hold: %zu classes over stretches of %zu units, the line's end %s (%zu units)\n", h.hold.n_cls, h.hold.span, h.hold.ends ? "given" : "none", h.ends_cap);
     if (cls.fits) fprintf(stderr, "classes of units: %zu fits, %zu classes, %zu hubs next\n", cls.fits, cls.n_class, cls.n_hubs);
     for (size_t k = 0; k < cls.n_class; k++) free(cls.member[k]);
     for (size_t u = 0; u < cls.cap; u++) free(cls.feat[u]);

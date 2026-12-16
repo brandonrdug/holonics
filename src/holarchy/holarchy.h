@@ -176,8 +176,10 @@ typedef struct {
     size_t turn_period, heard_all; /* the first ring's period as of what the places have heard, all together (none: nought) */
     size_t (*carry)(void *of, size_t heard); /* the first ring's period as the rings had it on hearing that much in order (carry) */
     void *carry_of;
-    size_t line_sym;             /* the symbol that ends a line (NONE: none): the hold's stretches lie against the ends of lines, its
-                                  * unit at level 0 the hold's line end (an utterance and its name held as one stretch) */
+    size_t line_sym;             /* the symbol that ends a line (NONE: none): the hold's stretches lie against the ends of lines, a
+                                  * unit of level 0 whose run ends with it ending one (an utterance and its name held as one stretch) */
+    bool *ends_line;             /* by unit of level 0: whether its run ends with line_sym */
+    size_t ends_cap;
     size_t said_class, said_units, *said_drawn, said_drawn_cap;
     Saying said;
     size_t *v_ground, *v_held, v_cap;  /* a saying's room: by symbol */

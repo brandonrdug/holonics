@@ -98,7 +98,7 @@ void holarchy_free(Holarchy *h) {
         Level *L = &h->lv[k];
         simplex_free(&L->m), runs_free(&L->runs), free(L->unit_node), free(L->unit_gone), free(L->unit_wait), free(L->places), free(L->out), free(L->cut), free(L->begun);
     }
-    free(h->lv), free(h->tilt), free(h->drawn), free(h->first), free(h->lt), free(h->cut0);
+    free(h->lv), free(h->tilt), free(h->drawn), free(h->first), free(h->lt), free(h->cut0), free(h->ends_line);
     lendings_free(h->lending, h->n_lending);
     for (size_t p = 0; p < h->n_places; p++) lendings_free(h->places[p].lending, h->places[p].n_lending);
     for (size_t c = 0; c < h->n_scratch; c++) free(h->scratch[c].spell), free(h->scratch[c].out);
@@ -668,6 +668,15 @@ static void cut_taken(Holarchy *h) {
 /* Whether a place's run ends before `sym`: at the bottom, once the binder has read a cut, before and after each separator, so
  * level 1 hears words and the marks between them; else where its certainty halved (the most the wave gives one port below half
  * of what the last wave held). */
+static void line_ended(Holarchy *h, size_t u, bool ends) { /* unit u of level 0 ends a line, or does not */
+    if (u >= h->ends_cap) {
+        size_t cap = room_past(u + 1);
+        h->ends_line = resized(h->ends_line, cap, sizeof *h->ends_line);
+        memset(h->ends_line + h->ends_cap, 0, (cap - h->ends_cap) * sizeof *h->ends_line), h->ends_cap = cap;
+    }
+    h->ends_line[u] = ends;
+}
+
 static bool turned(const Holarchy *h, size_t sym) { return h->turn_period && sym - h->turn_first < h->turn_kinds; } /* of the band */
 
 static bool run_ends(const Holarchy *h, size_t k, const Level *L, const Run *r, size_t sym, size_t most) {
@@ -690,10 +699,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     bool asked = h->asking && n == 1 && place[0] == h->here; /* a question at her place: heeded, nothing counted */
     if (!k) cut_taken(h);
     if (k == 1) {
-        if (h->line_sym != NONE && h->hold.line_end == NONE) { /* the line end's unit, once level 0 has one */
-            size_t x = runs_find(&h->lv[0].runs, 0, h->line_sym), u = x != NONE ? h->lv[0].runs.node[x].n : NONE;
-            if (u != NONE && u < h->lv[0].n_units) h->hold.line_end = u;
-        }
+        if (h->line_sym != NONE) h->hold.ends = h->ends_line, h->hold.n_ends = h->ends_cap; /* the units that end a line */
         for (size_t i = 0; i < n; i++) {
             hold_enter(&h->hold, place[i]), (asked ? hold_heed : hold_hear)(&h->hold, sym[i]);
             if (place[i] == h->here) h->last_unit = sym[i];
@@ -771,7 +777,9 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         if (!L->cut[i]) continue;
         h->units += counting;
         size_t had = L->n_units;
-        L->cut[nc] = place[i], unit[nc++] = unit_of(h, L, r->at), r->at = 0, L->cuts++;
+        L->cut[nc] = place[i], unit[nc++] = unit_of(h, L, r->at), L->cuts++;
+        if (!k && h->line_sym != NONE) line_ended(h, unit[nc - 1], L->runs.node[r->at].sym == h->line_sym);
+        r->at = 0;
         h->asked_names += asked && L->n_units > had;
         if (!k && !counting) lendings_on(&h->places[place[i]], NONE);
     }

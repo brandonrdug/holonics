@@ -14,7 +14,7 @@ static bool ratio_above(Ratio a, Ratio b) { /* a > b */
     return hold_sum(a.up, b.down, "a comparison") > hold_sum(b.up, a.down, "a comparison");
 }
 
-void hold_init(Hold *h) { memset(h, 0, sizeof *h), h->line_end = NONE; }
+void hold_init(Hold *h) { memset(h, 0, sizeof *h); }
 
 static void by_sym(const Tilt *t, size_t *a, size_t *tmp, size_t n) { /* tilt indices in the order of their symbols, merged */
     if (n <= 1) return;
@@ -220,7 +220,7 @@ static bool fission_step(const Hold *h, const size_t *rows, size_t n_rows, size_
 }
 
 /* Each place's whole stretches of span units, the places in order and each place's in its own: where each begins in the flat units,
- * into rows (or, rows null, only counted); returns how many. With a line's end given (line_end), a stretch never runs across one:
+ * into rows (or, rows null, only counted); returns how many. With the units that end a line given (ends), a stretch never runs across one:
  * each line's stretches lie against its end, the last holding the line's last units, and a line shorter than the span holds none;
  * a place's units after its last line end are a line that ends where the place does. */
 static size_t stretches(const Hold *h, size_t span, size_t *rows) {
@@ -228,11 +228,10 @@ static size_t stretches(const Hold *h, size_t span, size_t *rows) {
     for (size_t q = 0; q < h->n_regions; q++) {
         const size_t *u = h->flat + q * h->region;
         for (size_t b = 0, e = 0; e < h->lens[q]; e++) {
-            if (h->line_end != NONE && u[e] != h->line_end && e + 1 < h->lens[q]) continue;
-            if (h->line_end == NONE && e + 1 < h->lens[q]) continue;
+            if (e + 1 < h->lens[q] && !(h->ends && u[e] < h->n_ends && h->ends[u[e]])) continue;
             size_t len = e + 1 - b, whole = len / span;
             for (size_t j = 0; j < whole; j++) {
-                if (rows) rows[n] = q * h->region + (h->line_end == NONE ? b + j * span : e + 1 - (whole - j) * span);
+                if (rows) rows[n] = q * h->region + (!h->ends ? b + j * span : e + 1 - (whole - j) * span);
                 n++;
             }
             b = e + 1;
@@ -627,7 +626,7 @@ static void grow(Hold *h) {
     Leaves *tried = nought(n_spans ? n_spans : 1, sizeof *tried);
     size_t slot = sizeof(size_t) + (sizeof(Lengths) << 1) + (sizeof(Ratio) << 1), sym = sizeof(Ratio) << 1 << 1 << 1;
     size_t need = hold_sum(hold_product(n, slot, "the growth's room"), hold_product(S, sym, "the growth's room"), "the growth's room");
-    if (h->card && n_spans && crew_size(h->crew) < 1 + 1 && card_spare(h->card) > need && h->line_end == NONE) { /* on the card where no crew is given and it
+    if (h->card && n_spans && crew_size(h->crew) < 1 + 1 && card_spare(h->card) > need && !h->ends) { /* on the card where no crew is given and it
                                                     * has the room (its lengths, rows and sides a stretch each, its counts a symbol each),
                                                     * else on the cores: their pool of classes beat its round trips on the whole rung */
         size_t *sy = nought(S, sizeof *sy), n_sy = 0;
