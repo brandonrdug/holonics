@@ -286,7 +286,13 @@ static void keep(Rings *r) {
     size_t period = r->tried[best].period, phase = r->tried[best].at, counted = r->tried[best].n;
     size_t figures = r->ground_code > r->code ? r->ground_code - r->code : 0;
     tried_free(r), r->ticks = 0;
-    bool up = r->n_above || (r->scored && hold_product(saved, r->scored, "what a ring saves") <= hold_product(figures, counted, "what the figures save"));
+    size_t after_other = 0; /* the whole turns that began right after a symbol of none of the rings' kinds (a name before a digit) */
+    for (size_t k = 0; k < r->o_cap; k++) after_other = hold_sum(after_other, r->o_began[k], "the turns after another");
+    bool bounded = r->n_ring && r->turns && hold_product(after_other, 1 + 1, "the turns after another") >= r->turns; /* half or more:
+                                     * the turn is already bounded by what lies between, and a ring longer than it lies above it (with
+                                     * 26 figures founded by the 1,568th turn, a ring of two digits saved more than they did and went
+                                     * into the turn on the whole rung, and no figure closed a turn again) */
+    bool up = r->n_above || bounded || (r->scored && hold_product(saved, r->scored, "what a ring saves") <= hold_product(figures, counted, "what the figures save"));
     adopt(r, period, phase, up);
     if (r->names) adopt(r->names, period, phase, up); /* the tier that names takes the same ring */
 }

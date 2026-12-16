@@ -100,7 +100,13 @@ This section is the one place the state is kept; it is rewritten in place.
   the card: the same rings, 2,139 figures (342 holding one square), 0.159 bits a pixel against 0.196 without figures, and her
   squares a median of 47 pixels from the nearest heard (the world's own 34). Heard in order beside the card, whole turns wait
   and are scored a batch a launch against the figures as they stand: the whole rung's rings 243 to 76 seconds, named 451 and
-  asked 135 (453, 138). Sight is in her one wave: the rings are a knower of the
+  asked 135 (453, 138). A ring is kept above the turn, not in it, where half the whole turns or more began right after a
+  symbol of none of the rings' kinds (a name before each digit): with fewer figures founded (245 on the whole rung, a new one
+  once the turns pass the square of the figures) a ring of two digits saved more than they did, went into the turn, and no
+  figure closed a turn again; held above, those 245 name 460 given and 462 taught (461 and 462 with 1,772), but the outside
+  judge names 76 of 160 drawings as asked (114) and they hold 82 inked in 1,000 (113): her mouth meets the flow with itself, and
+  a figure averaging many digits starts few strokes. Main's figures are founded as before. Centred figures, several a name
+  (Fable's plan, work 2), saved no bits against their ground on the whole rung and are set aside. Sight is in her one wave: the rings are a knower of the
   medium's letters ([`rings_knower`](src/ring/ring.h)), the figures' weights kept as a turn is heard, their mixture's
   share lent beside the contexts. On the 2,000 digits' second half her letters alone spend 0.223 bits a pixel, the rings
   alone 0.186, her letters with the rings beside them 0.176; and from the one writer, a symbol a moment as she says prose,

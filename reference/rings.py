@@ -186,7 +186,9 @@ class Rings:
     def keep(self):
         """Each time what she has heard doubles: the period tried that saves most is kept, where one pays for its name. Among
         whole turns that figures already hold, it lengthens the turn only where its phase saves more a symbol than the figures
-        do; else it is kept above the turn, where its phase deals the figures."""
+        do, and only where fewer than half the whole turns began right after a symbol of none of the rings' kinds (a turn
+        already bounded by what lies between is not lengthened); else it is kept above the turn, where its phase deals the
+        figures."""
         self.settle()
         places, best, most, saved = self.places(), None, 0, 0
         name = (len(self.tried).bit_length() + self.heard.bit_length()) << FRACTION
@@ -209,7 +211,8 @@ class Rings:
         phase, counted = self.tried[best][0], self.tried[best][1]
         figures = self.ground_code - self.code if self.ground_code > self.code else 0
         self.tried, self.ticks = [], 0
-        if self.above or (self.scored and saved * self.scored <= figures * counted):
+        bounded = self.period and self.turns and 2 * sum(self.began_after.values()) >= self.turns   # half the whole turns or more
+        if self.above or bounded or (self.scored and saved * self.scored <= figures * counted):     # began after another symbol
             self.above.append(best + 1)
             self.above_at.append(phase)
             self.above_kept_at.append(self.heard)
