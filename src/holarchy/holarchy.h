@@ -283,6 +283,10 @@ typedef struct Registers {
     size_t (*bracket)(const void *of, size_t sym); /* set by the caller: 1 where a symbol opens a bracket, 2 where it closes one */
     const void *bracket_of;
     size_t *said;              /* by symbol, as the last cut asked: 1 opens a bracket, 2 closes one, 3 rests (the caller's) */
+    /* The last cut's margins, for the dissection: the symbols by how much they scatter, the cost of cutting at the first k of them
+     * (k from one, 2^-16 places), the k taken, and each separator's veto: of what follows it past one space, how much (in) begins
+     * units as what follows the space does, of all (a separator stays while in passes half all). */
+    size_t *cut_order, n_cut_order, *cut_cost, n_cut_cost, cut_k, *veto_in, *veto_all, veto_cap;
 } Registers;
 void holarchy_registers_init(Registers *r, Holarchy *h);
 void holarchy_registers_free(Registers *r);

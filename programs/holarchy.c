@@ -119,7 +119,19 @@ static char shown(size_t sym) { return sym == '\n' ? '/' : (sym >= 32 && sym < 1
 /* A row traced: at each letter she says, the five her wave gives most, each with the part of the wave (to 1,000) each part of
  * her gives it: the contexts (with the medium's stretches), each lent junction by what lends it, each knower; and as a unit
  * begins, the five units level 1's wave gives most. On standard error. */
-typedef struct { Holarchy *h; const char *want; size_t at, cuts; } Trace;
+/* With `dissect` (holarchy dissect), each traced row's letters are also kept whole, a look a letter, and read once her write is
+ * known (dissect_row): every port's flow and the drive her mouth lays on it; what the contexts alone give it (every organ's
+ * junction held to nothing), of that the ground's escape, and the deepest context that gives it; and each organ's own push on it,
+ * the flow with every organ less the flow with that organ held to nothing (an organ: each junction lent her letters, a lending
+ * of level 1's units or a knower's telling). Integers throughout: parts of the wave W, to a thousand. */
+typedef struct {
+    size_t np, n_org, *sym, *flow, *drive, *ctx, *lent, *ground, *depth, *without, *alone; /* by port (lent: the lendings on, the tellings
+                                                                                           * off); without and alone by (organ, port) */
+    size_t *tilt;                                 /* by (organ, port): a telling's own tilt, its mass over the flow it was told, to 1,000 */
+    char (*org)[16];
+} Look;
+typedef struct { Holarchy *h; const char *want; size_t at, cuts, *want_sym, n_want; Look *look; size_t n_look, look_cap; } Trace;
+static bool dissecting; /* `dissect`: traced rows dissected, and the fold and margins read after the hearing */
 
 static const char *part_name(const Holarchy *h, size_t j, char *buf) {
     size_t n = h->n_knowers ? h->n_knowers : 1;
@@ -144,10 +156,81 @@ static void spelled(const Holarchy *h, size_t u, size_t most) { /* unit u of lev
     fputc('\'', stderr);
 }
 
+static const char *part_name(const Holarchy *h, size_t j, char *buf);
+
+static void looked(Trace *t, Simplex *m) { /* this letter's look, as her mouth is about to draw it */
+    size_t np = m->n_ports, n_org = m->n_lent;
+    t->look = room_for(t->look, &t->look_cap, t->n_look + 1, sizeof *t->look);
+    Look *l = &t->look[t->n_look++];
+    l->np = np, l->n_org = n_org;
+    l->sym = nought(np * (1 + 1 + 1 + 1 + 1 + 1 + 1 + n_org + n_org + n_org) + 1, sizeof *l->sym);
+    l->flow = l->sym + np, l->drive = l->flow + np, l->ctx = l->drive + np, l->lent = l->ctx + np, l->ground = l->lent + np, l->depth = l->ground + np;
+    l->without = l->depth + np, l->alone = l->without + n_org * np, l->tilt = l->alone + n_org * np;
+    l->org = nought(n_org + 1, sizeof *l->org);
+    size_t *total = nought(n_org + 1, sizeof *total);
+    for (size_t p = 0; p < np; p++) l->sym[p] = m->port_sym[p], l->flow[p] = m->flow[p];
+    simplex_drives(m, l->drive);
+    for (size_t j = 0; j < n_org; j++) total[j] = m->lent[j].total, m->lent[j].total = 0, part_name(t->h, j, l->org[j]);
+    simplex_flow(m); /* the contexts alone */
+    for (size_t p = 0; p < np; p++) {
+        size_t d;
+        l->ctx[p] = m->flow[p], (void)simplex_contexts_give(m, p, &l->ground[p], &d), l->depth[p] = d;
+    }
+    for (size_t j = 0; j < n_org; j++) { /* each organ alone, the others held to nothing */
+        if (!total[j]) {
+            memcpy(l->alone + j * np, l->ctx, np * sizeof *l->ctx);
+            continue;
+        }
+        m->lent[j].total = total[j], simplex_flow(m), m->lent[j].total = 0;
+        memcpy(l->alone + j * np, m->flow, np * sizeof *m->flow);
+    }
+    for (size_t j = 0; j < n_org; j++) m->lent[j].total = m->lent[j].flowed ? 0 : total[j];
+    simplex_flow(m), memcpy(l->lent, m->flow, np * sizeof *m->flow); /* the lendings on, the tellings off */
+    for (size_t j = 0; j < n_org; j++) m->lent[j].total = total[j];
+    simplex_flow(m); /* every organ as she writes, what each holds read from it */
+    for (size_t j = 0; j < n_org; j++) { /* each telling's own tilt where it keeps the flow it was told */
+        const Lent *lj = &m->lent[j];
+        size_t M = 0, F = 0;
+        for (size_t i = 0; lj->flowed && i < lj->len; i++) M += lj->mass[i], F += lj->flowed[i];
+        for (size_t i = 0; lj->flowed && i < lj->len && M && F; i++)
+            if (lj->port[i] < np && lj->flowed[i]) l->tilt[j * np + lj->port[i]] = (size_t)(((unsigned __int128)lj->mass[i] * F * 1000) / ((unsigned __int128)lj->flowed[i] * M));
+    }
+    for (size_t j = 0; j < n_org; j++) { /* each organ held to nothing in turn; a told one (each told the flow as it stood, the
+                                          * tellings before it in it) by its tilt alone: what it holds spread as that flow was */
+        if (!total[j]) {
+            memcpy(l->without + j * np, l->flow, np * sizeof *l->flow);
+            continue;
+        }
+        const Lent *lj = &m->lent[j];
+        if (lj->flowed && lj->held) {
+            size_t held = lj->held, all = 0, *told = nought(np + 1, sizeof *told);
+            for (size_t p = 0; p < np; p++) told[p] = l->flow[p]; /* the flow it was told where it keeps it, else as it stands */
+            for (size_t i = 0; i < lj->len; i++)
+                if (lj->port[i] < np) told[lj->port[i]] = lj->flowed[i];
+            for (size_t p = 0; p < np; p++) all += told[p];
+            for (size_t p = 0; p < np; p++) {
+                size_t gift = simplex_lent_gives(m, j, p), spread = all ? (size_t)(((unsigned __int128)held * told[p]) / all) : 0;
+                l->without[j * np + p] = l->flow[p] - gift + spread;
+            }
+            free(told);
+            continue;
+        }
+        m->lent[j].total = 0, simplex_flow(m), m->lent[j].total = total[j];
+        memcpy(l->without + j * np, m->flow, np * sizeof *m->flow);
+    }
+    simplex_flow(m); /* and the flow she writes from, as it was */
+    free(total);
+}
+
 static void traced_flow(void *self, Simplex *m) {
     Trace *t = self;
     Holarchy *h = t->h;
     char buf[16];
+    if (dissecting) { /* kept for the dissection, as far as the world's going-on runs (a free write's first 256) */
+        if (t->at < (t->n_want ? t->n_want : (size_t)1 << 1 << 1 << 1 << 1 << 1 << 1 << 1 << 1)) looked(t, m);
+        t->at++, t->cuts = h->lv[0].cuts;
+        return;
+    }
     size_t top[5], W = m->wave;
     if (h->n > 1 && h->lv[0].cuts != t->cuts && h->lv[1].m.n_ports) { /* a unit has closed: what level 1 expects next */
         Simplex *u = &h->lv[1].m;
@@ -171,6 +254,118 @@ static void traced_flow(void *self, Simplex *m) {
     }
     fprintf(stderr, "\n");
     t->at++, t->cuts = h->lv[0].cuts;
+}
+
+/* The dissection of a traced row, once her write (said, n) is known. At each letter: the letter she said and the world's (while
+ * her write still runs with the world's); the depth of the deepest context giving what she said (nought: the ground's escape
+ * alone); the five ports her mouth drives most, each with its flow and drive, the ground's and the deeper contexts' gifts and
+ * each organ's; and where she left the world's letter, each organ's reflection, (what it gives hers - what it gives the world's)
+ * over their sum, toward whichever it favours. Then each organ's power over the row: the mass it holds, what of it reaches the
+ * letter she says and (while aligned) the world's, how often its own most-given letter is the one she says, and which organs'
+ * most-given letters agree; and how often what she said was given by contexts of each depth. */
+static size_t push_of(const Look *l, size_t j, size_t p, bool *toward) { /* organ j's push on port p, and its way */
+    size_t with = l->flow[p], without = l->without[j * l->np + p];
+    *toward = with >= without;
+    return with >= without ? with - without : without - with;
+}
+
+static void dissect_row(const Trace *t, const char *label, const size_t *said, size_t n) {
+    const Holarchy *h = t->h;
+    size_t W = h->lv[0].m.wave, steps = t->n_look < n ? t->n_look : n, K = steps ? t->look[0].n_org : 0, half = SPAN_PLACES >> 1 >> 1;
+    size_t *moved = nought(K + 1, sizeof *moved), *up = nought(K + 1, sizeof *up), *down = nought(K + 1, sizeof *down);
+    size_t *w_up = nought(K + 1, sizeof *w_up), *w_down = nought(K + 1, sizeof *w_down), *steer = nought(K + 1, sizeof *steer), *top = nought(K + 1, sizeof *top);
+    size_t *agree = nought(K * K + 1, sizeof *agree), by_depth[SPAN_PLACES + 1] = {0}, n_aligned = 0, n_read = 0, ctx_hers = 0, ground_hers = 0;
+    bool still = t->n_want > 0;
+    for (size_t i = 0; i < steps; i++) {
+        const Look *l = &t->look[i];
+        size_t ps = NONE, pw = NONE, all = 0, best[5];
+        bool way, aligned;
+        if (l->n_org != K) continue; /* the organs moved: read the letters where they stand as the row began */
+        for (size_t p = 0; p < l->np; p++) {
+            if (l->sym[p] == said[i]) ps = p;
+            if (i < t->n_want && l->sym[p] == t->want_sym[i]) pw = p;
+            all += l->drive[p] >> half;
+        }
+        if (ps == NONE) continue;
+        aligned = still && pw != NONE, n_aligned += aligned, n_read++;
+        by_depth[l->depth[ps] < SPAN_PLACES ? l->depth[ps] : SPAN_PLACES]++;
+        ctx_hers += l->ctx[ps] >> half, ground_hers += l->ground[ps] >> half;
+        fprintf(stderr, "DISSECT %s t=%zu she '%c' world '%c'%s depth=%zu%s:", label, i, shown(said[i]), i < t->n_want ? shown(t->want_sym[i]) : '-',
+                aligned ? "" : " (apart)", l->depth[ps], l->depth[ps] ? "" : " (the ground's escape)");
+        top_five(l->drive, l->np, best);
+        for (size_t r = 0; r < 5 && best[r] != NONE; r++) {
+            size_t p = best[r];
+            fprintf(stderr, " | '%c' flow %zu drive %zu contexts %zu (ground %zu) lendings %s%zu tellings %s%zu", shown(l->sym[p]), l->flow[p] * 1000 / W,
+                    all ? (l->drive[p] >> half) * 1000 / all : 0, l->ctx[p] * 1000 / W, l->ground[p] * 1000 / W, l->lent[p] >= l->ctx[p] ? "+" : "-",
+                    (l->lent[p] >= l->ctx[p] ? l->lent[p] - l->ctx[p] : l->ctx[p] - l->lent[p]) * 1000 / W, l->flow[p] >= l->lent[p] ? "+" : "-",
+                    (l->flow[p] >= l->lent[p] ? l->flow[p] - l->lent[p] : l->lent[p] - l->flow[p]) * 1000 / W);
+            for (size_t j = 0; j < K; j++)
+                if (l->tilt[j * l->np + p]) fprintf(stderr, " %s tilt %zu", l->org[j], l->tilt[j * l->np + p]);
+            for (size_t j = 0; j < K; j++) {
+                size_t m = push_of(l, j, p, &way), a = l->alone[j * l->np + p], c = l->ctx[p];
+                if (m * 1000 / W || (a > c ? a - c : c - a) * 1000 / W)
+                    fprintf(stderr, " %s %s%zu (alone %s%zu)", l->org[j], way ? "+" : "-", m * 1000 / W, a >= c ? "+" : "-", (a > c ? a - c : c - a) * 1000 / W);
+            }
+        }
+        if (aligned && ps != pw) {
+            fprintf(stderr, " || she left the world's '%c' (flow %zu, contexts %zu, ground %zu):", shown(l->sym[pw]), l->flow[pw] * 1000 / W, l->ctx[pw] * 1000 / W, l->ground[pw] * 1000 / W);
+            for (size_t j = 0; j < K; j++) {
+                bool ws, ww;
+                size_t ms = push_of(l, j, ps, &ws), mw = push_of(l, j, pw, &ww);
+                if ((ms + mw) * 1000 / W) fprintf(stderr, " %s %s%zu on hers %s%zu on the world's", l->org[j], ws ? "+" : "-", ms * 1000 / W, ww ? "+" : "-", mw * 1000 / W);
+            }
+        }
+        fputc('\n', stderr);
+        for (size_t j = 0; j < K; j++) {
+            size_t most = NONE, mg = 0, sum_j = 0;
+            for (size_t p = 0; p < l->np; p++) {
+                size_t m = push_of(l, j, p, &way);
+                sum_j += m >> half;
+                if (way && m > mg) mg = m, most = p;
+            }
+            size_t ms = push_of(l, j, ps, &way);
+            moved[j] += sum_j, (way ? up : down)[j] += ms >> half, top[j] = most, steer[j] += most == ps;
+            if (aligned) {
+                size_t mw = push_of(l, j, pw, &way);
+                (way ? w_up : w_down)[j] += mw >> half;
+            }
+        }
+        for (size_t a = 0; a < K; a++)
+            for (size_t b = 0; b < K; b++) agree[a * K + b] += top[a] != NONE && top[a] == top[b];
+        if (still && (pw == NONE || ps != pw)) still = false;
+    }
+    if (steps) { /* the organs, and how much of the wave each held at the first letter */
+        fprintf(stderr, "DISSECT organs %s:", label);
+        for (size_t j = 0; j < K; j++) {
+            size_t moved1 = 0;
+            bool way;
+            size_t alone1 = 0;
+            for (size_t p = 0; p < t->look[0].np; p++) {
+                size_t a = t->look[0].alone[j * t->look[0].np + p], c = t->look[0].ctx[p];
+                moved1 += push_of(&t->look[0], j, p, &way), alone1 += a > c ? a - c : c - a;
+            }
+            if (moved1 * 1000 / W || alone1 * 1000 / W) fprintf(stderr, " %s (moves %zu, alone %zu)", t->look[0].org[j], moved1 * 1000 / W, alone1 * 1000 / W);
+        }
+        fputc('\n', stderr);
+    }
+    size_t Wh = W >> half;
+    if (n_read)
+        fprintf(stderr, "DISSECT power %s contexts alone: to hers %zu, of it the ground's escape %zu, over %zu letters (%zu with the world)\n", label,
+                ctx_hers * 1000 / Wh / n_read, ground_hers * 1000 / Wh / n_read, n_read, n_aligned);
+    for (size_t j = 0; j < K && n_read; j++) {
+        if (!(moved[j] * 1000 / Wh / n_read)) continue; /* an organ that moves nothing */
+        fprintf(stderr, "DISSECT power %s organ=%s moves %zu: on hers +%zu -%zu, on the world's +%zu -%zu, steers %zu of %zu; its most pushed is another's:", label, t->look[0].org[j],
+                moved[j] * 1000 / Wh / n_read, up[j] * 1000 / Wh / n_read, down[j] * 1000 / Wh / n_read, n_aligned ? w_up[j] * 1000 / Wh / n_aligned : 0,
+                n_aligned ? w_down[j] * 1000 / Wh / n_aligned : 0, steer[j], n_read);
+        for (size_t b = 0; b < K; b++)
+            if (b != j && agree[j * K + b]) fprintf(stderr, " %s %zu", t->look[0].org[b], agree[j * K + b]);
+        fputc('\n', stderr);
+    }
+    fprintf(stderr, "DISSECT momentum %s the letters she said, by the deepest context giving each (0: the ground's escape):", label);
+    for (size_t d = 0; d <= SPAN_PLACES; d++)
+        if (by_depth[d]) fprintf(stderr, " %zu:%zu", d, by_depth[d]);
+    fputc('\n', stderr);
+    free(moved), free(up), free(down), free(w_up), free(w_down), free(steer), free(top), free(agree);
 }
 
 static void trace_heard(Holarchy *h, const char *label, const char *prompt) { /* the prompt's cut, and level 1's units in it */
@@ -462,19 +657,34 @@ static void ask_row(void *ctx, size_t i, unsigned char *answer) { /* a panel's r
     size_t most = ref + ref / 2 + 8;
     h->prompt_at = h->hold.n_seq;
     holarchy_reset(h);
-    Trace tr = {h, tab2 + 1, 0, NONE};
+    Trace tr = {h, tab2 + 1, 0, NONE, NULL, 0, NULL, 0, 0};
+    size_t said_syms[4096], want_syms[4096], n_ws = 0;
+    for (const char *c = tab2 + 1; *c && n_ws < sizeof want_syms / sizeof *want_syms; c++) /* the world's going-on as symbols */
+        if (c[0] == '\\' && (c[1] == 'n' || c[1] == 't')) want_syms[n_ws++] = c[1] == 'n' ? '\n' : '\t', c++;
+        else if (c[0] == '\\' && (c[1] == '0' || c[1] == '1')) want_syms[n_ws++] = pixel_first + (size_t)(c[1] - '0'), c++;
+        else want_syms[n_ws++] = (unsigned char)*c;
+    bool dots = true;
+    for (size_t i = 0; i < n_ws && dots; i++) dots = want_syms[i] == '.';
+    tr.want_sym = want_syms, tr.n_want = dots ? 0 : n_ws;
     bool trace = false;
     for (const char *t = traced; t && *t && !trace; t = strchr(t, ',') ? strchr(t, ',') + 1 : "")
-        trace = !strncmp(line, t, strcspn(t, ","));
+        trace = !strncmp(line, t, strcspn(t, ",")) && !line[strcspn(t, ",")]; /* the label whole (cut at its tab) */
     if (trace) trace_heard(h, line, prompt), h->lv[0].m.traced = traced_flow, h->lv[0].m.trace_self = &tr;
     else
         for (const char *c = prompt; *c; c++) holarchy_hear(h, (unsigned char)*c);
     for (w = 0; w < most; w++) {
         size_t sym = holarchy_say(h);
         if (sym == NONE) break;
-        out[w] = sym < 2 ? (char)(sym + 1 + 1) : (char)sym; /* a pixel she says among letters: kept as octets 2 and 3 */
+        out[w] = sym < 2 ? (char)(sym + 1 + 1) : (char)sym, said_syms[w] = sym; /* a pixel she says among letters: kept as octets 2 and 3 */
     }
     out[w] = 0;
+    if (trace && dissecting) {
+        char label[256];
+        snprintf(label, sizeof label, "%.*s", (int)strcspn(line, "\t"), line);
+        dissect_row(&tr, label, said_syms, w);
+        for (size_t i = 0; i < tr.n_look; i++) free(tr.look[i].sym), free(tr.look[i].org);
+        free(tr.look), h->lv[0].m.traced = NULL;
+    }
     at += (size_t)snprintf((char *)answer, cap, "%s\t%s\t", line, tab1 + 1);
     for (const char *c = out; *c && at + 4 < cap; c++)
         if (*c == '\n') answer[at++] = '\\', answer[at++] = 'n';
@@ -1077,6 +1287,78 @@ static void counters_heard(void *ctx) { /* the world heard by the counters in it
     atomic_store_explicit(&c->cs->beside, false, memory_order_release);
 }
 
+/* The fold (dissect): how long level 0's units run (winding), by the binary places of their letters, over every unit ended; level
+ * 0's letters a unit; and level 1's units parted by what follows them: a core (one follower holds half its counts or more), a
+ * hinge (eight followers or more, none holding an eighth), an interface (its run's kind, a pixel's or not, not its commonest
+ * follower's), each with the share of level 1's counts they hold. */
+static void dissect_fold(Holarchy *h) {
+    Level *L = &h->lv[0];
+    size_t wind[SPAN_PLACES + 1] = {0}, units = 0;
+    for (size_t x = 1; x < L->runs.n_nodes && x < h->counted_cap; x++) {
+        if (!h->ended[x]) continue;
+        size_t len = 0;
+        for (size_t y = x; y; y = L->runs.node[y].parent) len++;
+        wind[hold_places(len)] += h->ended[x], units += h->ended[x];
+    }
+    fprintf(stderr, "DISSECT fold level 0: letters a unit=%zu, units by the binary places of their letters (winding):", units ? L->m.heard / units : 0);
+    for (size_t b = 0; b <= SPAN_PLACES; b++)
+        if (wind[b]) fprintf(stderr, " %zu:%zu", b, wind[b] * 1000 / units);
+    fputc('\n', stderr);
+    if (h->n < 1 + 1) return;
+    Simplex *m = &h->lv[1].m;
+    size_t np = m->n_ports, *port = nought(np + 1, sizeof *port), *count = nought(np + 1, sizeof *count), kinds[4] = {0}, mass[4] = {0}, all = 0;
+    for (size_t q = 0; q < np; q++) {
+        size_t u = m->port_sym[q], n = simplex_followers_counted(m, u, port, count), total = 0, best = 0, bi = NONE;
+        for (size_t i = 0; i < n; i++) total += count[i], bi = count[i] > best ? i : bi, best = count[i] > best ? count[i] : best;
+        if (!total) continue;
+        size_t first = NONE, ff = NONE, z = u < L->n_units ? L->unit_node[u] : 0, zf = bi != NONE && m->port_sym[port[bi]] < L->n_units ? L->unit_node[m->port_sym[port[bi]]] : 0;
+        for (; z; z = L->runs.node[z].parent) first = L->runs.node[z].sym;
+        for (; zf; zf = L->runs.node[zf].parent) ff = L->runs.node[zf].sym;
+        bool band = first - pixel_first < pixel_kinds, fband = ff - pixel_first < pixel_kinds;
+        size_t k = first != NONE && ff != NONE && band != fband ? 1 + 1 + 1 : best << 1 >= total ? 0 : n >= 1 << 1 << 1 << 1 && best << 1 << 1 << 1 < total ? 1 : 1 + 1;
+        kinds[k]++, mass[k] += total, all += total;
+    }
+    fprintf(stderr, "DISSECT fold level 1: units %zu; core %zu (%zu of the counts in 1,000), hinges %zu (%zu), between %zu (%zu), interfaces %zu (%zu)\n",
+            np, kinds[0], all ? mass[0] * 1000 / all : 0, kinds[1], all ? mass[1] * 1000 / all : 0, kinds[1 + 1], all ? mass[1 + 1] * 1000 / all : 0,
+            kinds[1 + 1 + 1], all ? mass[1 + 1 + 1] * 1000 / all : 0);
+    free(port), free(count);
+}
+
+/* The margins (dissect): at each learned boundary, how far the weakest kept stands from the strongest let go. Level 0's cut (the
+ * binder's): the symbols by how much they scatter, the count of them cut at and its cost beside the counts one fewer and one more
+ * (bits), each separator's veto (of what follows it past a space, the share that begins units as after the space does, in a
+ * thousand: it stays a separator above 500); the hold's spans tried and what each split paid above its cost (bits), the classes
+ * each made; and the rings' kept periods. */
+static void dissect_margins(const Holarchy *h, const Registers *r, const Rings *rings) {
+    if (r && r->n_cut_cost) {
+        size_t k = r->cut_k, c0 = k && k - 1 < r->n_cut_cost ? r->cut_cost[k - 1] : 0, c1 = k < r->n_cut_cost ? r->cut_cost[k] : 0, c2 = k + 1 < r->n_cut_cost ? r->cut_cost[k + 1] : 0;
+        fprintf(stderr, "DISSECT margins cut0: %zu cut of %zu that scatter, at %zu bits; one fewer costs %zu more (%zu in 100,000)", k, r->n_cut_order,
+                c1 >> HOLD_FRACTION, c0 > c1 ? (c0 - c1) >> HOLD_FRACTION : 0, c1 && c0 > c1 ? (size_t)(((unsigned __int128)(c0 - c1) * 100000) / c1) : 0);
+        if (c2) fprintf(stderr, ", one more %zu more (%zu in 100,000)", c2 >= c1 ? (c2 - c1) >> HOLD_FRACTION : 0, c1 && c2 > c1 ? (size_t)(((unsigned __int128)(c2 - c1) * 100000) / c1) : 0);
+        fputc('\n', stderr);
+        fprintf(stderr, "DISSECT margins cut0 order:");
+        for (size_t i = 0; i < r->n_cut_order && i < k + (1 << 1 << 1); i++) {
+            size_t b = r->cut_order[i];
+            fprintf(stderr, " %s\\%zu", i < k ? "" : "-", b);
+            if (r->veto_all && r->veto_all[b]) fprintf(stderr, "(veto %zu)", r->veto_in[b] * 1000 / r->veto_all[b]);
+        }
+        fprintf(stderr, "\n");
+    }
+    const Hold *t = &h->hold;
+    if (t->n_tried) {
+        fprintf(stderr, "DISSECT margins hold (span: bits paid above the cost, classes):");
+        for (size_t i = 0; i < t->n_tried; i++) fprintf(stderr, " %zu: %zu, %zu", (size_t)1 << (i + 1), t->tried_surplus[i] >> HOLD_FRACTION, t->tried_classes[i]);
+        fprintf(stderr, "\n");
+    }
+    if (rings) {
+        fprintf(stderr, "DISSECT margins rings: periods");
+        for (size_t i = 0; i < rings->n_ring; i++) fprintf(stderr, " %zu", rings->ring[i].period);
+        fprintf(stderr, ", above");
+        for (size_t i = 0; i < rings->n_above; i++) fprintf(stderr, " %zu", rings->above[i].period);
+        fprintf(stderr, "\n");
+    }
+}
+
 /* `holarchy panel WORLD N LEVELS PANEL.tsv`: she hears the first N octets of WORLD and writes after each prompt of a panel
  * (tools/logic_panel.py): a line `label<TAB>prompt<TAB>reference` in, `label<TAB>prompt<TAB>written<TAB>reference` out, with as many
  * symbols written as the reference holds, half as many again, and eight more. The counters and the steps (src/ring) are
@@ -1268,6 +1550,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     if (buf) munmap(buf, got);
     steps_kept(&st, " after the hearing");
     if (h.knows_above) steps_kept(&ust, " of units after the hearing");
+    if (dissecting) dissect_fold(&h), dissect_margins(&h, bound ? &reg : NULL, sight ? &rings : NULL);
     if (bound) { /* the binder's cut and edges */
         size_t hits, tries, edges = holarchy_registers_edges(&reg, &hits, &tries);
         fprintf(stderr, "binder heard=%zu settled=%d separators=", reg.heard, reg.settled);
@@ -1608,6 +1891,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "lines")) lines = true;
         else if (!strcmp(argv[i], "carry")) carry = true;
         else if (!strcmp(argv[i], "walls")) walls = true;
+        else if (!strcmp(argv[i], "dissect")) dissecting = true;
         else if (!strcmp(argv[i], "lexicon")) classes_known = classes_letters = classes_alike = true;
         else if (!strcmp(argv[i], "spelled")) units_lent = true;
         else if (!strncmp(argv[i], "save=", 5)) save_to = argv[i] + 5;
@@ -1633,7 +1917,8 @@ int main(int argc, char **argv) {
             if (!(card = card_open(&why))) fprintf(stderr, "holarchy: no card: %s\n", why), exit(1);
         }
     if (cores != 1) crew = crew_open(cores);
-    if (argc >= 6 && !strcmp(argv[1], "panel")) {
+    if (argc >= 6 && !strcmp(argv[1], "dissect")) dissecting = true; /* `holarchy dissect`: the panel, dissected */
+    if (argc >= 6 && (!strcmp(argv[1], "panel") || !strcmp(argv[1], "dissect"))) {
         run_panel(argv[2], strtoull(argv[3], NULL, 10), strtoull(argv[4], NULL, 10), argv[5]);
         crew_close(crew), card_close(card);
         return 0;

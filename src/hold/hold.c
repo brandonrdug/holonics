@@ -33,7 +33,7 @@ static void classes_free(Hold *h) {
 }
 
 void hold_free(Hold *h) {
-    classes_free(h);
+    classes_free(h), free(h->tried_surplus), free(h->tried_classes);
     free(h->seq), free(h->flat), free(h->lens);
     for (size_t k = 0; k < h->n_place; k++) free(h->place[k].seq);
     free(h->place);
@@ -639,6 +639,9 @@ static void grow(Hold *h) {
         free(sy), free(seen);
     } else spans_on_cores(h, tried, n_spans);
     Leaves best = {0};
+    h->tried_surplus = resized(h->tried_surplus, n_spans + 1, sizeof *h->tried_surplus), h->tried_classes = resized(h->tried_classes, n_spans + 1, sizeof *h->tried_classes);
+    for (size_t i = 0; i < n_spans; i++) h->tried_surplus[i] = tried[i].surplus, h->tried_classes[i] = tried[i].n;
+    h->n_tried = n_spans;
     for (size_t i = 0; i < n_spans; i++)
         if (!best_span || tried[i].surplus > best.surplus) leaves_free(&best), best = tried[i], best_span = (size_t)1 << (i + 1);
         else leaves_free(&tried[i]);

@@ -510,6 +510,13 @@ void simplex_flow(Simplex *s);
  * wall listened for, and the wave put back as it was (nothing learns, the stretches do not take the path). The flow back from a
  * wall to a candidate before it (Fable's plan after Neon's December 16 work, work 3). Nought for a symbol never heard. */
 size_t simplex_flow_after(Simplex *s, const size_t *path, size_t n, size_t wall);
+/* The dissection's readings, on the cores, the flow as it stands (simplex_flow) and left as it was. What the contexts give port p
+ * (returned), of it the ground's escape (*ground), and the deepest context that gives p anything (*depth; nought: the ground
+ * alone); each port's drive as her mouth would lay it untilted (the flow, or met by itself, a pixel's kinds weighed as they are
+ * drawn); a symbol's followers and the counts it holds for each (ports; returns how many). */
+size_t simplex_contexts_give(Simplex *s, size_t p, size_t *ground, size_t *depth);
+void simplex_drives(Simplex *s, size_t *drive);
+size_t simplex_followers_counted(const Simplex *s, size_t a, size_t *port, size_t *count);
 /* The most that flow gives one port, of the ports each active context holds most counts for: what a step leaves as its
  * certainty, with nothing moved. */
 size_t simplex_most(Simplex *s);
