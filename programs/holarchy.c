@@ -85,6 +85,7 @@ static size_t places = 1; /* `places=P`: the world heard as P places at once, ea
                            * card when there is one */
 static const char *traced; /* `trace=again,bind`: the panel's rows so labelled are traced (trace_row) */
 static size_t forks;       /* `forks=K`: the questions after the hearing asked over K processes at once (nought: every core's) */
+static bool units_known; /* `units`: a Steps over level 1's units (Fable's plan, work 3), the unit it foretells spelled to her letters */
 static bool bare;          /* `bare`: no steps and no counters: the medium, its levels and the hold alone, as the bounded medium's
                             * gate streams them */
 static bool bound;         /* `bound`: the registers a knower of her letters (holarchy_registers), at her place */
@@ -476,12 +477,71 @@ static void ask_any(void *ctx, size_t i, unsigned char *out) { /* a row, a name 
     else ask_shown(q->sight, i - q->n_rows - q->n_drawn, out);
 }
 
+/* What a Steps over level 1's units foretells, told to her letters: at a place whose run has spelled a part of the unit foretold
+ * (none: where a separator came last), its next letter, as the steps say a kind. Each place's last letter is kept as it hears. */
+typedef struct { Holarchy *h; Steps *s; size_t *last, n_last, here; } UnitsTold;
+
+static void units_last(UnitsTold *u, size_t k, size_t sym) {
+    if (k >= u->n_last) {
+        size_t cap = room_past(k + 1);
+        u->last = resized(u->last, cap, sizeof *u->last);
+        for (size_t q = u->n_last; q < cap; q++) u->last[q] = NONE;
+        u->n_last = cap;
+    }
+    u->last[k] = sym;
+}
+
+static void units_heard(void *self, size_t sym) { UnitsTold *u = self; units_last(u, u->h->here, sym); }
+static void units_rested(void *self) { (void)self; }
+static void units_entered(void *self, size_t k) { ((UnitsTold *)self)->here = k; }
+static void units_telling(void *self, bool many) { steps_knower(((UnitsTold *)self)->s).telling(((UnitsTold *)self)->s, many); }
+
+static void units_hear_at(void *self, size_t n, const size_t *place, const size_t *sym, size_t from, size_t to) {
+    UnitsTold *u = self;
+    (void)n;
+    for (size_t i = from; i < to; i++) u->last[place[i]] = sym[i]; /* room made before the places hear (units_room) */
+}
+
+static void units_hear_rest(void *self, size_t sym) { (void)self, (void)sym; }
+
+static bool units_says_at(void *self, size_t k, size_t *tilt, size_t n_sym, size_t *state) {
+    UnitsTold *u = self;
+    const Holarchy *h = u->h;
+    const Level *L = &h->lv[0];
+    size_t unit = steps_said_at(u->s, k);
+    if (unit == NONE || k >= L->n_places) return false;
+    size_t len = holarchy_spell(h, 0, unit, NULL, 0), part = 0;
+    if (!len) return false;
+    size_t *spell = nought(len + 1, sizeof *spell);
+    holarchy_spell(h, 0, unit, spell, len);
+    for (size_t x = L->places[k].at; x; x = L->runs.node[x].parent) part++;
+    bool fits = part < len, at_start = !part;
+    if (at_start) { /* a unit begins where a separator came last */
+        size_t last = k < u->n_last ? u->last[k] : NONE;
+        fits = last != NONE && last < h->n_cut0 && h->cut0[last] == CUT_SEP;
+    }
+    for (size_t x = L->places[k].at, i = part; fits && x; x = L->runs.node[x].parent) fits = spell[--i] == L->runs.node[x].sym;
+    size_t next = fits ? spell[part] : NONE;
+    free(spell);
+    if (next == NONE) return false;
+    for (size_t x = 0; x < n_sym; x++) tilt[x] = x == next ? (size_t)1 << HOLD_FRACTION << HOLD_FRACTION : 0;
+    *state = 0;
+    return true;
+}
+
+static bool units_says(void *self, size_t *tilt, size_t n_sym, size_t *state) { return units_says_at(self, ((UnitsTold *)self)->h->here, tilt, n_sym, state); }
+
+static Knower units_knower(UnitsTold *u) {
+    return (Knower){u, units_heard, units_heard, units_rested, units_says, false, false, units_heard, units_entered, NULL, units_telling,
+                    units_says_at, units_hear_at, units_hear_rest};
+}
+
 static void steps_kept(const Steps *st, const char *when) { /* the tries the steps keep and what each foretold */
     fprintf(stderr, "steps%s heard=%zu tried=%zu dead=%zu kept=", when, st->heard, st->n_tries, st->n_dead);
     for (size_t k = 0; k < st->n_kept; k++) {
         const Try *t = &st->tries[st->kept[k]];
         fprintf(stderr, "%s%zu-%zu", k ? "," : "", t->rest, t->reveal);
-        if (t->mark < 256) fprintf(stderr, "-%zu", t->mark);
+        if (t->mark < st->kinds) fprintf(stderr, "-%zu", t->mark);
         if (t->read == READ_PLACED) fprintf(stderr, ":places");
         if (t->read == READ_PRODUCT) fprintf(stderr, ":product");
         if (t->read < READ_PRODUCT) fprintf(stderr, ":%s,first%s", t->read == READ_SUM_BEFORE || t->read == READ_SUM_AFTER ? "sum" : "product", t->read <= READ_SUM_AFTER ? ",after" : "");
@@ -567,6 +627,11 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     if (sight) rings_name(&rings); /* the rings name too: a tier over the same rings, a figure a name, at zones about the centre */
     if (voiced) knower_name[h.n_knowers] = "voice", h.voiced = true, holarchy_know(&h, holarchy_voice(&h)); /* told first, so met last: what forbids is met before it */
     if (!bare) knower_name[h.n_knowers] = "opens", holarchy_know(&h, opens), knower_name[h.n_knowers] = "steps", holarchy_know(&h, adds);
+    Steps ust; /* the steps of level 1's units (units): their kinds named as they are heard */
+    steps_init(&ust, 1), ust.grows = true, ust.crew = crew;
+    UnitsTold ut = {&h, &ust, NULL, 0, 0};
+    if (units_known && levels > 1)
+        h.above = steps_knower(&ust), h.knows_above = true, units_last(&ut, places, NONE), knower_name[h.n_knowers] = "units", holarchy_know(&h, units_knower(&ut));
     Registers reg;
     holarchy_registers_init(&reg, &h), reg.others = pixel_first, reg.n_others = sight ? pixel_kinds : 0; /* a raster is the rings' */
     reg.rests = rests_steps, reg.rests_of = &st, reg.bracket = brackets_counted, reg.bracket_of = &cs, reg.kinds = 256;
@@ -675,6 +740,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     }
     if (buf) munmap(buf, got);
     steps_kept(&st, " after the hearing");
+    if (h.knows_above) steps_kept(&ust, " of units after the hearing");
     if (bound) { /* the binder's cut and edges */
         size_t hits, tries, edges = holarchy_registers_edges(&reg, &hits, &tries);
         fprintf(stderr, "binder heard=%zu settled=%d separators=", reg.heard, reg.settled);
@@ -782,8 +848,9 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
             fprintf(stderr, " %s=%zu ms", parts_named[b], part[b]), part[b] = 0;
         }
         fprintf(stderr, "\ncounters letters=%zu\n", cs.n_letters), steps_kept(&st, "");
+        if (h.knows_above) steps_kept(&ust, " of units");
     }
-    steps_free(&st), counters_free(&cs), holarchy_registers_free(&reg), holarchy_free(&h), rings_free(&rings), simplex_free(&mouth);
+    steps_free(&st), steps_free(&ust), free(ut.last), counters_free(&cs), holarchy_registers_free(&reg), holarchy_free(&h), rings_free(&rings), simplex_free(&mouth);
     card_close(eye);
 }
 
@@ -965,6 +1032,7 @@ int main(int argc, char **argv) {
         if (!strncmp(argv[i], "cores=", 6)) cores = strtoull(argv[i] + 6, NULL, 10);
         else if (!strncmp(argv[i], "places=", 7)) places = strtoull(argv[i] + 7, NULL, 10);
         else if (!strcmp(argv[i], "bare")) bare = true;
+        else if (!strcmp(argv[i], "units")) units_known = true;
         else if (!strncmp(argv[i], "save=", 5)) save_to = argv[i] + 5;
         else if (!strncmp(argv[i], "save_at=", 8)) save_at = strtoull(argv[i] + 8, NULL, 10);
         else if (!strncmp(argv[i], "load=", 5)) load_from = argv[i] + 5;

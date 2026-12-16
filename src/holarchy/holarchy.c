@@ -591,6 +591,37 @@ static void on_part(void *ctx, size_t core, size_t from, size_t to) {
     for (size_t i = from; i < to; i++) lendings_on(&m->h->places[m->place[i]], m->sym[i]);
 }
 
+/* The unit the binder's space is, or NONE: no unit of the level above's knower. */
+static size_t space_unit(const Holarchy *h) {
+    const Level *L = &h->lv[0];
+    if (!h->binder || h->binder->space == NONE) return NONE;
+    size_t x = runs_find(&L->runs, 0, h->binder->space);
+    return x != NONE ? L->runs.node[x].n : NONE;
+}
+
+/* Whether the knower of level 1's units knows unit u: not the binder's space, and none whose first letter is not the binder's to
+ * bind (a raster's pixels are the rings': with them the units' steps tilted her drawings, the outside judge naming 103 of 160 as
+ * asked for 110). */
+static bool above_knows(const Holarchy *h, size_t u, size_t space) {
+    const Level *L = &h->lv[0];
+    if (u == NONE || u == space || u >= L->n_units || !L->unit_node[u]) return false;
+    size_t x = L->unit_node[u];
+    while (L->runs.node[x].parent) x = L->runs.node[x].parent;
+    size_t first = L->runs.node[x].sym;
+    return first < h->n_cut0 && h->cut0[first] != CUT_FREE;
+}
+
+/* Level 1 has heard units at places: the knower of its units hears each it knows (heeds a question's), at its own place. */
+static void above_heard(Holarchy *h, size_t n, const size_t *place, const size_t *unit, bool asked) {
+    Knower *a = &h->above;
+    size_t space = space_unit(h);
+    for (size_t i = 0; i < n; i++) {
+        if (!above_knows(h, unit[i], space)) continue;
+        if (a->enter) a->enter(a->self, place[i]);
+        (!asked ? a->hear : a->heed ? a->heed : a->follow)(a->self, unit[i]);
+    }
+}
+
 /* Level 0's cut taken from the binder's as a moment of the bottom begins: the separators its last two cuts agreed on, read in the
  * moments before (a cut read once at a doubling of 16 MB of the rung's world took the vowels as separators; the next let them go). */
 static void cut_taken(Holarchy *h) {
@@ -683,6 +714,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         if (!k) lendings_on(&h->places[place[i]], NONE);
     }
     if (nc && k + 1 < h->n) level_moment(h, k + 1, nc, L->cut, unit);
+    if (k == 1 && h->knows_above) above_heard(h, n, place, sym, asked);
     if (!top) crew_run(crew, n, runs_part, &mo); /* the runs found on every core, the new ones made in the places' order */
     for (size_t i = 0; i < n; i++) {
         Run *r = &L->places[place[i]];
@@ -889,6 +921,7 @@ void holarchy_reset(Holarchy *h) {
     h->n_wrote = 0;
     h->say_began = false, hold_class(h, NONE);
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].rest(h->knower[i].self);
+    if (h->knows_above) h->above.rest(h->above.self);
 }
 
 void holarchy_close(Holarchy *h) {
@@ -938,6 +971,10 @@ size_t holarchy_say(Holarchy *h) {
             unit = unit_of(h, L, r->at), r->at = 0;
             if (!k) lendings_on(&h->places[here], NONE);
             if (!k && h->n > 1) lend_said(h, &h->places[here], unit);
+            if (!k && h->knows_above && above_knows(h, unit, space_unit(h))) { /* the knower of level 1's units follows hers */
+                if (h->above.enter) h->above.enter(h->above.self, here);
+                h->above.follow(h->above.self, unit);
+            }
             if (!k && h->said_class != NONE) { /* the unit she said is drawn from the class's bag, and at a stretch's end the
                                                 * next class is dealt */
                 if (unit >= h->said_drawn_cap) {

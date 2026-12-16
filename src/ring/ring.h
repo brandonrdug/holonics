@@ -393,6 +393,7 @@ typedef struct {
     size_t digit_rows, nought, one, base, *digit; /* a placed reading's numerals as its equations gave them when they were
                                                     * digit_rows (one on; nought: not found): by kind, the worth of a kind its
                                                     * labels end in (NONE for another), the nought, the one and the base */
+    size_t *digit_kind;               /* the kinds that are its digits, in order (base of them) */
     Vector *left;                     /* what its equations leave of each heard label's steps, then of a placed reading's one and
                                        * of each number its frame begins (lefts), read at left_version (one on) and left_labels */
     size_t n_left, left_version, left_labels;
@@ -410,20 +411,25 @@ typedef struct {
     size_t n_passages, passages_cap;
     size_t *tries, n_tries, tries_cap, live; /* a rest and a reveal's tries, by mark and then by how the label is read; how many live */
     bool dead;                               /* tried no more */
+    size_t rest, reveal;                     /* whose */
 } Reveals;
 
 typedef struct {
-    size_t pair, clean, last; /* a rest and a reveal at a place: how many of the rest's stretches in a row there have each held the
-                               * reveal once, and the last that did: the pair learns only past as many as the places */
+    size_t rest, reveal, clean, last; /* a rest and a reveal at a place: how many of the rest's stretches in a row there have each
+                                       * held the reveal once, and the last that did: the pair learns only past as many as the places */
 } Clean;
+
+typedef struct {
+    size_t kind, last, turns; /* a kind heard at a place: the clock when it was last heard, and how many stretches of it have ended */
+    bool open;                /* a stretch since it is running (not before the first of the kind, nor past the bound) */
+} Since;
 
 /* A place's line. What it heard since each rest kind is the line after that kind's last, so a place keeps the last of what it
  * heard (as many as twice the places and one: a stretch longer than the places is passed over) and where each kind last was. */
 typedef struct {
     size_t *heard, heard_cap, clock; /* the last symbols heard here, a ring, and how many have been */
-    size_t *last;                    /* by kind: the clock when it was last heard, while a stretch since it is running */
-    bool *open;                      /* by kind: a stretch is running (not before the first of the kind, nor past the bound) */
-    size_t *turns;                   /* by kind: how many stretches of it have ended here, of any length */
+    Since *since;                    /* the kinds heard here, in order: when each was last, whether its stretch runs, its turns */
+    size_t n_since, since_cap;
     size_t oldest;                   /* no later than the clock of the earliest kind open here: no gap passes the bound before it */
     Clean *clean;                    /* by pair, in order */
     size_t n_clean, clean_cap;
@@ -444,11 +450,15 @@ typedef struct {
     size_t n_place, here;
     Try *tries;
     size_t n_tries, tries_cap, n_dead;
-    Reveals *pair;                     /* by (rest, reveal) */
+    Reveals *pair;                     /* each (rest, reveal) met, made on its first stretch */
+    size_t n_pair, pair_cap, *pair_order; /* and in the order of (rest, reveal), found by halving (by rest times kinds and reveal
+                                        * the table was the kinds squared, and a level whose kinds are its units could not hold it) */
     size_t *kept, n_kept, kept_cap;    /* the tries kept, in the order kept */
     bool tellers;                      /* many places telling at once: what the tries keep of their worths is read, not grown */
     size_t ends;                       /* how many pairs have ended */
     Crew *crew;                        /* set by the caller: the cores a stretch's tries learn on, each its own (none: hers alone) */
+    bool grows;                        /* set by the caller: its kinds are named as they are heard, past the kinds it was given (a
+                                        * level's units), its columns laid again each time they double */
 } Steps;
 
 void steps_init(Steps *s, size_t kinds);

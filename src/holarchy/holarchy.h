@@ -144,6 +144,11 @@ typedef struct {
                                         * place on the card, and its counting grows with it) */
     size_t n_lending, lending_cap;
     Knower *knower;                    /* the knowers of the bottom level, in the order given */
+    Knower above;                      /* set by the caller with knows_above: a knower of level 1's units (Fable's plan, work 3), the
+                                        * binder's space not among them. It hears each unit a place closes, heeds a question's and
+                                        * follows hers, its place each place's; what it says comes to her letters by a knower of
+                                        * the bottom's own (the program's) */
+    bool knows_above;
     size_t n_knowers, knower_cap;
     size_t *told, told_cap;            /* a saying: a tilt for each bottom symbol */
     size_t *tilts, tilts_cap, *said_state, said_cap; /* and many places' at once, a place and placed knower each (said_at: said) */
