@@ -472,7 +472,11 @@ This section is the one place the state is kept; it is rewritten in place.
   whole rung's world a line each, "cells = name". Given the held speaker's 500 cells and " = ", she writes a digit's name every
   time but the right one 36 times (chance 50; "six" 316 times); the nearest of the 2,500 by time warping over the same cells
   names 135. She names from the cells just before " = ": nothing of hers holds a whole utterance (a raster's turn is held by
-  the rings; a word of sound has no length of its own).
+  the rings; a word of sound has no length of its own). Laid four times, 43. Figures of whole lines (a branch, not merged), one
+  for each word a line ends with, the line's other words' symbols counted there, the line so far scored against every figure in
+  whole numbers and her word's next letters tilted by the figures that go on from it: told as she hears, the same 36 (the name
+  is what she writes); told as she writes too, 118 of 500, but they then ruled her mouth: every raster she drew was a raster
+  she had heard, line for line (the outside judge named all 160), and her sums fell from 200 of 200 to 21.
 - **Kinds** (`src/kind`, last in `d44798f71`): level 1 spent 1.2% fewer bits with them, the letters none; they left on
   December 13.
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem; of 177 of its strongest theorems
