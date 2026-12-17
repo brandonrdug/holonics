@@ -120,6 +120,8 @@ class Rings:
         self.above, self.above_at, self.above_kept_at = [], [], []  # rings kept above the turn: their phases deal the figures
         self.tried = []                 # each period tried, period i + 1 at i: [phase, symbols counted, counts]
         self.heard = self.ticks = self.last = 0
+        self.runs = self.best_was = 0    # the runs of kinds another symbol ended; the period that saved most at the doubling before
+        self.in_run = False
         self.saying = None               # the figure held for the turn she is saying
         self.unsaid = False              # heard with nothing told or said of it: the figures are not mixed symbol by symbol
         self.ringed = [False] * ((1 << (kinds - 1).bit_length()) - 1)   # by node: the figures hold that band (the coarse one, once a
@@ -206,11 +208,16 @@ class Rings:
                 without += said(cell)
             if without > with_phase + name and without - with_phase - name > most:
                 best, most, saved = i, without - with_phase - name, without - with_phase
-        if best is None:
+        now = best + 1 if best is not None else 0
+        agreed = now and (not self.seen_other or (now == self.best_was and self.runs > 1))   # where others part the runs: kept
+                                                                                              # once two runs ended, the doubling
+                                                                                              # before agreeing
+        self.best_was = now
+        if not agreed:
             return
         phase, counted = self.tried[best][0], self.tried[best][1]
         figures = self.ground_code - self.code if self.ground_code > self.code else 0
-        self.tried, self.ticks = [], 0
+        self.tried, self.ticks, self.best_was = [], 0, 0
         bounded = self.period and self.turns and 2 * sum(self.began_after.values()) >= self.turns   # half the whole turns or more
         if self.above or bounded or (self.scored and saved * self.scored <= figures * counted):     # began after another symbol
             self.above.append(best + 1)
@@ -453,6 +460,8 @@ class Rings:
         the rings: what comes after it begins a turn at its first place, a turn cut short let go, and the figures are dealt
         by it."""
         if learns:
+            if self.in_run:                        # a run of kinds ended
+                self.runs, self.in_run = self.runs + 1, False
             self.seen_other[s] = self.seen_other.get(s, 0) + 1
             self.cut += bool(self.place())         # it cut a turn short
             if self.closed is not None and self.ended is not None:
@@ -603,6 +612,7 @@ class Rings:
         if sym >= K:
             self.other_heard(sym, True)
             return
+        self.in_run = True
         if self.period and not self.place():
             self.began = self.other                # a turn begins: after the symbol just heard, where that was no kind of hers
         if self.closed is not None and self.ended is not None:

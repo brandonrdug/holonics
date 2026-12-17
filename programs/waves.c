@@ -53,6 +53,7 @@
 #include "hold/hold.h"
 #include "simplex/simplex.h"
 
+#include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -474,7 +475,319 @@ static size_t next_class(const Hold *h, const Hold *above, size_t held, size_t h
     return y;
 }
 
+/* ---- the ear: an utterance as a raster -------------------------------------------------------------------------------------
+ *
+ * `waves ear DIR [PARTS]` hears each recording of DIR (16-bit mono WAV at 8 kHz, named DIGIT_SPEAKER_TAKE.wav) and prints it as a
+ * raster: PARTS (16) equal parts of the utterance down (or its parts told coarse first, several counts stacked: `1,2,4,8,13` is
+ * the whole, its halves, quarters, eighths and thirteenths, 28 rows, a written digit's turn), 28 bands of its spectrum across, each cell how loud the band was there,
+ * in quarter binary places above 2^-12 of the utterance's loudest moment (0 to 48). A line `0 SPEAKER DIGIT CELLS...` a recording,
+ * the speakers numbered from one in the order of their names, the recordings in the order of take, speaker and digit; the first
+ * line `PARTS 28`. Every number is whole: the transform's turns are found by halving a turn's arc (square roots of whole numbers),
+ * kept to 2^-20, and every product is rounded half up to a whole number as it is taken.
+ *
+ * Windows of 256 samples, a quarter window apart, the recording padded by half a window of silence at each end; each weighed by
+ * the raised cosine (Hann) and turned by a radix-two transform; its power in bins 1 to 127 summed into 28 bands, two bins a band
+ * for the first eight and one bin wider every three bands after (roughly as a cochlea spreads them above 500 Hz). The moments
+ * kept run from the first to the last whose power is at least a hundredth of the loudest's; they are dealt into the parts as two
+ * partitions of one interval overlap, and a cell is its band's mean level over its part, its floor. The cells are the world's:
+ * the raster the rings hear, as a written digit's 28 by 28 pixels are (Work 1 of the December 16 evening plan; the instrument of
+ * the codex/transport branch, `tools/gesture_panel.py` there, the same numbers). Twin: a log-mel spectrogram, time-normalized. */
+
+enum { EAR_WINDOW = 256, EAR_BANDS = 28, EAR_UNIT = 1 << 20, EAR_LEVELS = 48 };
+
+static long long ear_floor(long long a, long long b) { return a >= 0 ? a / b : -((-a + b - 1) / b); } /* b above nought */
+
+static unsigned long long ear_isqrt(unsigned long long n) {
+    unsigned long long x = 0, bit = 1ULL << 62;
+    while (bit > n) bit >>= 2;
+    for (; bit; bit >>= 2)
+        if (n >= x + bit) n -= x + bit, x = (x >> 1) + bit;
+        else x >>= 1;
+    return x;
+}
+
+typedef struct { long long cos[EAR_WINDOW / 2], sin[EAR_WINDOW / 2], hann[EAR_WINDOW]; size_t order[EAR_WINDOW], edge[EAR_BANDS + 1]; } Ear;
+
+static void ear_init(Ear *e) {
+    long long x = -EAR_UNIT, y = 0;
+    for (size_t size = 2; size < EAR_WINDOW; size <<= 1) { /* the arc halved until it is a window's turn */
+        long long nx = (long long)ear_isqrt((unsigned long long)((EAR_UNIT + x) * (long long)EAR_UNIT / 2));
+        y = (long long)ear_isqrt((unsigned long long)((EAR_UNIT - x) * (long long)EAR_UNIT / 2)), x = nx;
+    }
+    long long c = EAR_UNIT, s = 0;
+    for (size_t i = 0; i < EAR_WINDOW / 2; i++) {
+        e->cos[i] = c, e->sin[i] = s;
+        long long nc = ear_floor(x * c - y * s + EAR_UNIT / 2, EAR_UNIT), ns = ear_floor(x * s + y * c + EAR_UNIT / 2, EAR_UNIT);
+        c = nc, s = ns;
+    }
+    for (size_t i = 0; i < EAR_WINDOW; i++) e->hann[i] = EAR_UNIT - (i < EAR_WINDOW / 2 ? e->cos[i] : -e->cos[i - EAR_WINDOW / 2]);
+    size_t bits = 0;
+    while (((size_t)1 << bits) < EAR_WINDOW) bits++;
+    for (size_t i = 0; i < EAR_WINDOW; i++) {
+        size_t r = 0;
+        for (size_t b = 0; b < bits; b++) r |= (i >> b & 1) << (bits - 1 - b);
+        e->order[i] = r;
+    }
+    size_t at = 0, width = 2, b = 0;
+    e->edge[b++] = 0;
+    for (size_t i = 0; i < 8; i++) e->edge[b++] = at += width;
+    for (width = 3; b < EAR_BANDS; width++)
+        for (size_t i = 0; i < 3 && b < EAR_BANDS; i++) e->edge[b++] = at += width;
+    e->edge[EAR_BANDS] = EAR_WINDOW / 2 - 1; /* the last band runs to the last bin below the middle */
+}
+
+/* One window's power in each band (bins 1 to 127). */
+static void ear_spectrum(const Ear *e, const long long *x, unsigned long long *band) {
+    long long r[EAR_WINDOW], j[EAR_WINDOW] = {0};
+    for (size_t i = 0; i < EAR_WINDOW; i++) r[i] = ear_floor(x[e->order[i]] * e->hann[e->order[i]] + EAR_UNIT, 2 * (long long)EAR_UNIT);
+    for (size_t h = 1; h < EAR_WINDOW; h <<= 1)
+        for (size_t blk = 0; blk < EAR_WINDOW; blk += h << 1)
+            for (size_t k = 0; k < h; k++) {
+                long long c = e->cos[k * (EAR_WINDOW / (h << 1))], s = e->sin[k * (EAR_WINDOW / (h << 1))];
+                size_t lo = blk + k, hi = blk + h + k;
+                long long u = ear_floor(r[hi] * c - j[hi] * s + EAR_UNIT / 2, EAR_UNIT), z = ear_floor(r[hi] * s + j[hi] * c + EAR_UNIT / 2, EAR_UNIT);
+                r[hi] = r[lo] - u, j[hi] = j[lo] - z, r[lo] += u, j[lo] += z;
+            }
+    for (size_t b = 0; b < EAR_BANDS; b++) {
+        band[b] = 0;
+        for (size_t q = e->edge[b]; q < e->edge[b + 1]; q++) band[b] += (unsigned long long)(r[q + 1] * r[q + 1] + j[q + 1] * j[q + 1]);
+    }
+}
+
+enum { EAR_LIMBS = 12 }; /* a number of up to 384 binary places, in limbs of 32 */
+
+typedef struct { unsigned long long limb[EAR_LIMBS]; } Big;
+
+static Big big_of(unsigned long long v) {
+    Big b = {{0}};
+    b.limb[0] = v & 0xFFFFFFFFULL, b.limb[1] = v >> 32;
+    return b;
+}
+
+static Big big_times(Big a, Big b) {
+    Big c = {{0}};
+    for (size_t i = 0; i < EAR_LIMBS; i++) {
+        unsigned long long carry = 0;
+        for (size_t j = 0; i + j < EAR_LIMBS; j++) {
+            unsigned long long t = c.limb[i + j] + a.limb[i] * b.limb[j] + carry; /* each limb below 2^32: no overflow */
+            c.limb[i + j] = t & 0xFFFFFFFFULL, carry = t >> 32;
+        }
+    }
+    return c;
+}
+
+static Big big_shifted(Big a, size_t k) { /* times 2^k */
+    Big c = {{0}};
+    size_t whole = k / 32, part = k % 32;
+    for (size_t i = EAR_LIMBS; i-- > whole;) {
+        unsigned long long v = a.limb[i - whole] << part;
+        if (part && i - whole > 0) v |= a.limb[i - whole - 1] >> (32 - part);
+        c.limb[i] = v & 0xFFFFFFFFULL;
+    }
+    return c;
+}
+
+static bool big_below(Big a, Big b) {
+    for (size_t i = EAR_LIMBS; i--;)
+        if (a.limb[i] != b.limb[i]) return a.limb[i] < b.limb[i];
+    return false;
+}
+
+/* A band's level: how many of the 48 quarter places below the loudest moment it passes, power p over the peak's power peak:
+ * the k with peak^4 2^k below p^4 2^48 (a quarter place is a fourth root of two). */
+static size_t ear_level(unsigned long long p, unsigned long long peak) {
+    Big a = big_of(peak), b = big_of(p);
+    a = big_times(a, a), a = big_times(a, a), b = big_times(b, b), b = big_shifted(big_times(b, b), EAR_LEVELS);
+    size_t k = 0;
+    while (k < EAR_LEVELS && big_below(big_shifted(a, k), b)) k++;
+    return k;
+}
+
+static long long *wav_read(const char *path, size_t *n) { /* a 16-bit mono 8 kHz WAV's samples */
+    FILE *f = fopen(path, "rb");
+    if (!f) fprintf(stderr, "waves: cannot open %s\n", path), exit(1);
+    unsigned char head[12], ck[8];
+    if (fread(head, 1, 12, f) != 12 || memcmp(head, "RIFF", 4) || memcmp(head + 8, "WAVE", 4)) fprintf(stderr, "waves: %s is not a WAV\n", path), exit(1);
+    size_t channels = 0, rate = 0, width = 0;
+    long long *x = NULL;
+    while (fread(ck, 1, 8, f) == 8) {
+        size_t len = ck[4] | (size_t)ck[5] << 8 | (size_t)ck[6] << 16 | (size_t)ck[7] << 24;
+        unsigned char *body = malloc(len + 1);
+        if (fread(body, 1, len, f) != len) fprintf(stderr, "waves: %s is cut short\n", path), exit(1);
+        if (len & 1) (void)fgetc(f);
+        if (!memcmp(ck, "fmt ", 4) && len >= 16)
+            channels = body[2] | (size_t)body[3] << 8, rate = body[4] | (size_t)body[5] << 8 | (size_t)body[6] << 16 | (size_t)body[7] << 24,
+            width = (body[14] | (size_t)body[15] << 8) / 8;
+        if (!memcmp(ck, "data", 4)) {
+            if (channels != 1 || width != 2 || rate != 8000) fprintf(stderr, "waves: expected mono 8 kHz 16-bit PCM in %s\n", path), exit(1);
+            *n = len / 2, x = malloc((*n + 1) * sizeof *x);
+            for (size_t i = 0; i < *n; i++) x[i] = (long long)(short)(body[2 * i] | body[2 * i + 1] << 8);
+        }
+        free(body);
+        if (x) break;
+    }
+    fclose(f);
+    if (!x) fprintf(stderr, "waves: no samples in %s\n", path), exit(1);
+    return x;
+}
+
+/* A recording's raster: parts x 28 cells, levels 0 to 48. */
+/* Each window's power in each band, the windows a quarter window apart over the recording padded by half a window at each end. */
+static unsigned long long *ear_bands(const Ear *e, const long long *data, size_t n, size_t *frames) {
+    *frames = n / (EAR_WINDOW / 4) + 1;
+    unsigned long long *band = calloc(*frames * EAR_BANDS, sizeof *band);
+    long long x[EAR_WINDOW];
+    for (size_t f = 0; f < *frames; f++) {
+        for (size_t i = 0; i < EAR_WINDOW; i++) {
+            size_t at = f * (EAR_WINDOW / 4) + i; /* in the padded recording */
+            x[i] = at >= EAR_WINDOW / 2 && at - EAR_WINDOW / 2 < n ? data[at - EAR_WINDOW / 2] : 0;
+        }
+        ear_spectrum(e, x, band + f * EAR_BANDS);
+    }
+    return band;
+}
+
+static unsigned long long ear_all(const unsigned long long *band, size_t f) { /* a moment's power, every band's */
+    unsigned long long all = 0;
+    for (size_t b = 0; b < EAR_BANDS; b++) all += band[f * EAR_BANDS + b];
+    return all;
+}
+
+/* The moments first to last dealt into parts, each cell its band's mean level below peak over its part, its floor. */
+static void ear_cells(const unsigned long long *band, size_t first, size_t last, unsigned long long peak, size_t parts, size_t *cell) {
+    size_t m = last + 1 - first;
+    for (size_t b = 0; b < EAR_BANDS; b++)
+        for (size_t i = 0; i < parts; i++) { /* part i is [i m, (i+1) m) of m parts' measure, moment j is [j parts, (j+1) parts) */
+            unsigned long long sum = 0;
+            for (size_t j = 0; j < m; j++) {
+                size_t lo = i * m > j * parts ? i * m : j * parts, hi = (i + 1) * m < (j + 1) * parts ? (i + 1) * m : (j + 1) * parts;
+                if (hi > lo) sum += (hi - lo) * ear_level(band[(first + j) * EAR_BANDS + b], peak);
+            }
+            cell[i * EAR_BANDS + b] = (size_t)(sum / m);
+        }
+}
+
+/* A recording's raster: parts x 28 cells, levels 0 to 48. */
+static void ear_raster(const Ear *e, const long long *data, size_t n, size_t parts, size_t *cell) {
+    size_t frames;
+    unsigned long long *band = ear_bands(e, data, n, &frames), peak = 0;
+    for (size_t f = 0; f < frames; f++) peak = ear_all(band, f) > peak ? ear_all(band, f) : peak;
+    memset(cell, 0, parts * EAR_BANDS * sizeof *cell);
+    size_t first = frames, last = 0;
+    for (size_t f = 0; f < frames && peak; f++)
+        if (ear_all(band, f) >= (peak + 99) / 100) last = f, first = first < f ? first : f;
+    if (peak) ear_cells(band, first, last, peak, parts, cell);
+    free(band);
+}
+
+typedef struct { size_t take, digit; char speaker[64], path[4096]; } Recording;
+
+static int by_take(const void *a, const void *b) {
+    const Recording *x = a, *y = b;
+    if (x->take != y->take) return x->take < y->take ? -1 : 1;
+    int c = strcmp(x->speaker, y->speaker);
+    if (c) return c;
+    if (x->digit != y->digit) return x->digit < y->digit ? -1 : 1;
+    return strcmp(x->path, y->path);
+}
+
+static int by_name(const void *a, const void *b) { return strcmp(*(char *const *)a, *(char *const *)b); }
+
+/* With no ends given: the recordings heard as one stream, a unit of it a run of moments of one kind, loud (a hundredth or more of
+ * the loudest moment of the second before) or quiet, a loud run its own raster, its levels below its own loudest moment; each printed with
+ * the speaker and digit of the recording that holds most of its moments, and how the units fall on the recordings told apart. */
+static void ear_stream(const Ear *e, const Recording *rec, size_t n, const size_t *fold, const size_t *tell, size_t n_tell, size_t parts) {
+    size_t total = 0, *start = malloc((n + 1) * sizeof *start);
+    long long **x = malloc(n * sizeof *x);
+    size_t *len = malloc(n * sizeof *len);
+    for (size_t i = 0; i < n; i++) x[i] = wav_read(rec[i].path, &len[i]), start[i] = total, total += len[i];
+    start[n] = total;
+    long long *all = malloc((total + 1) * sizeof *all);
+    for (size_t i = 0; i < n; i++) memcpy(all + start[i], x[i], len[i] * sizeof *all), free(x[i]);
+    size_t frames;
+    unsigned long long *band = ear_bands(e, all, total, &frames), loudest = 0;
+    size_t *cell = malloc(parts * EAR_BANDS * sizeof *cell), *units_of = calloc(n, sizeof *units_of), units = 0, first = NONE;
+    size_t second = 8000 / (EAR_WINDOW / 4); /* the moments of a second at the recordings' clock */
+    for (size_t f = 0; f <= frames; f++) {
+        unsigned long long p = f < frames ? ear_all(band, f) : 0;
+        loudest = 0; /* the loudest moment of the second before, this one with it */
+        for (size_t g = f >= second ? f - second : 0; g <= f && g < frames; g++) loudest = ear_all(band, g) > loudest ? ear_all(band, g) : loudest;
+        bool loud = f < frames && loudest && p >= (loudest + 99) / 100;
+        if (loud && first == NONE) first = f;
+        if (loud || first == NONE) continue;
+        size_t last = f - 1, peak = 0, *held = calloc(n, sizeof *held), most = 0, r = 0; /* a loud run ended: its kind changed */
+        for (size_t g = first; g <= last; g++) {
+            peak = ear_all(band, g) > peak ? ear_all(band, g) : peak;
+            size_t at = g * (EAR_WINDOW / 4); /* the moment's middle, in the stream */
+            while (r + 1 < n && start[r + 1] <= at) r++;
+            held[r]++;
+        }
+        for (size_t i = 0; i < n; i++)
+            if (held[i] > held[most]) most = i;
+        units_of[most]++, units++;
+        for (size_t k = 0, c = 0; k < n_tell; c += tell[k++] * EAR_BANDS) ear_cells(band, first, last, peak, tell[k], cell + c);
+        printf("0 %zu %zu", fold[most] + 1, rec[most].digit);
+        for (size_t c = 0; c < parts * EAR_BANDS; c++) printf(" %zu", cell[c]);
+        putchar('\n'), free(held), first = NONE;
+    }
+    size_t none = 0, one = 0, more = 0;
+    for (size_t i = 0; i < n; i++) none += !units_of[i], one += units_of[i] == 1, more += units_of[i] > 1;
+    fprintf(stderr, "ear stream: %zu recordings, %zu moments, %zu units; recordings holding most of none %zu, of one %zu, of more %zu\n",
+            n, frames, units, none, one, more);
+    free(band), free(cell), free(units_of), free(all), free(x), free(len), free(start);
+}
+
+static int run_ear(const char *dir, const char *told, bool stream) { /* told: the parts, or several counts of parts stacked, "1,2,4,8,13" */
+    size_t tell[64], n_tell = 0, parts = 0;
+    for (const char *c = told; *c && n_tell < 64; c = strchr(c, ',') ? strchr(c, ',') + 1 : "") parts += tell[n_tell++] = strtoul(c, NULL, 10);
+    DIR *d = opendir(dir);
+    if (!d) fprintf(stderr, "waves: cannot open %s\n", dir), exit(1);
+    Recording *rec = NULL;
+    size_t n = 0, cap = 0;
+    for (struct dirent *de; (de = readdir(d));) {
+        size_t len = strlen(de->d_name), digit, take;
+        char speaker[64];
+        if (len < 4 || strcmp(de->d_name + len - 4, ".wav") || sscanf(de->d_name, "%zu_%63[^_]_%zu.wav", &digit, speaker, &take) != 3) continue;
+        if (n == cap) rec = realloc(rec, (cap = cap ? cap << 1 : 64) * sizeof *rec);
+        rec[n].take = take, rec[n].digit = digit, strcpy(rec[n].speaker, speaker);
+        snprintf(rec[n].path, sizeof rec[n].path, "%s/%s", dir, de->d_name), n++;
+    }
+    closedir(d);
+    qsort(rec, n, sizeof *rec, by_take);
+    char **names = malloc((n + 1) * sizeof *names);
+    size_t n_names = 0;
+    for (size_t i = 0; i < n; i++) {
+        bool seen = false;
+        for (size_t k = 0; k < n_names && !seen; k++) seen = !strcmp(names[k], rec[i].speaker);
+        if (!seen) names[n_names++] = rec[i].speaker;
+    }
+    qsort(names, n_names, sizeof *names, by_name);
+    Ear e;
+    ear_init(&e);
+    size_t *cell = malloc(parts * EAR_BANDS * sizeof *cell), *fold = calloc(n + 1, sizeof *fold);
+    printf("%zu %d\n", parts, EAR_BANDS);
+    for (size_t i = 0; i < n; i++)
+        while (strcmp(names[fold[i]], rec[i].speaker)) fold[i]++;
+    if (stream) {
+        ear_stream(&e, rec, n, fold, tell, n_tell, parts);
+        free(cell), free(fold), free(names), free(rec);
+        return 0;
+    }
+    for (size_t i = 0; i < n; i++) {
+        size_t len, fold = 0;
+        long long *x = wav_read(rec[i].path, &len);
+        while (strcmp(names[fold], rec[i].speaker)) fold++;
+        for (size_t k = 0, at = 0; k < n_tell; at += tell[k++] * EAR_BANDS) ear_raster(&e, x, len, tell[k], cell + at);
+        printf("0 %zu %zu", fold + 1, rec[i].digit);
+        for (size_t c = 0; c < parts * EAR_BANDS; c++) printf(" %zu", cell[c]);
+        putchar('\n'), free(x);
+    }
+    free(cell), free(fold), free(names), free(rec);
+    return 0;
+}
+
 int main(int argc, char **argv) {
+    if (argc > 2 && !strcmp(argv[1], "ear")) return run_ear(argv[2], argc > 3 ? argv[3] : "16", argc > 4 && !strcmp(argv[4], "stream"));
     Card *card = NULL;
     if (argc > 1 && !strcmp(argv[argc - 1], "card")) {
         const char *why = "";

@@ -1240,7 +1240,7 @@ static Reach *reach_at(Registers *r, size_t k) { /* place k's passage, made empt
     if (k >= r->n_reach) {
         size_t cap = room_past(k + 1);
         r->reach = resized(r->reach, cap, sizeof *r->reach);
-        for (size_t q = r->n_reach; q < cap; q++) r->reach[q] = (Reach){.from = NONE, .last = START, .pending = NONE, .told = NONE, .y1 = NONE, .y2 = NONE};
+        for (size_t q = r->n_reach; q < cap; q++) r->reach[q] = (Reach){.from = NONE, .last = START, .pending = NONE, .second = NONE, .second_before = NONE, .hub = NONE, .told = NONE, .y1 = NONE, .y2 = NONE};
         r->n_reach = cap;
     }
     return &r->reach[k];
@@ -1248,7 +1248,8 @@ static Reach *reach_at(Registers *r, size_t k) { /* place k's passage, made empt
 
 static void passage_rest(Reach *g) { /* a prompt's start, or a rest the caller says: the passage let go */
     g->hist.n = g->regs.n = 0, g->stretch.n = 0, row_put(&g->stretch, 0);
-    g->from = NONE, g->last = START, g->open = 0, g->pending = NONE, g->told = NONE, g->at = 0;
+    g->from = NONE, g->last = START, g->open = 0, g->pending = NONE, g->told = NONE, g->at = 0, g->hub = NONE;
+    g->units = 0, g->second = g->second_before = NONE;
 }
 
 /* The caller's brackets and rests as the last cut read them: the counters and the steps learn beside the binder, on threads of
@@ -1531,6 +1532,7 @@ static void unit_ends(Registers *r, Reach *g, bool learn) {
         r->unit_n[u]++, r->n_units++;
         for (size_t x = u; x && !r->unit_seen[x]; x = R->node[x].parent) r->unit_seen[x] = true;
     } else u = unit_of_letters(r, g->hist.at + start, n);
+    if (++g->units == 1 + 1 && u != NONE) g->second = r->kinds + u; /* the stretch's second unit */
     if (hub(r, u)) {
         if (g->pending != NONE) reg_at(g, g->pending)[REG_RIGHT] = r->kinds + u;
         g->pending = NONE, g->last = r->kinds + u;
@@ -1596,9 +1598,30 @@ static void stretch_ends(Registers *r, Reach *g, bool learn) { /* an edge is bor
                                                              * makes nothing (of the whole rung's 5.83 million edges, 5.74 million had never
                                                              * been hit; 87 thousand are born, and the rows are the same but one name row) */
     size_t ns = g->stretch.n, end = g->regs.n / REG, from = learn && ns > 1 ? g->stretch.at[ns - 1] : end;
+    if (learn && g->second_before != NONE && g->second != NONE) { /* this stretch's second unit after the one before's */
+        size_t a = runs_child(&r->seconds, 0, g->second_before, NONE), b = runs_child(&r->seconds, a, g->second, NONE);
+        r->seconds.node[a].n = r->seconds.node[a].n == NONE ? 1 : r->seconds.node[a].n + 1;
+        r->seconds.node[b].n = r->seconds.node[b].n == NONE ? 1 : r->seconds.node[b].n + 1;
+    }
+    g->second_before = g->second, g->second = NONE, g->units = 0;
     edges_learned(r, g, &r->edges, &r->tally, false, from, end);
     if (r->class_of) edges_learned(r, g, &r->cedges, &r->ctally, true, from, end);
     row_put(&g->stretch, end);
+}
+
+/* A unit's letters, from level 0's runs (its key less the kinds is its node): how many, and the i-th. */
+static size_t hub_len(const Registers *r, size_t hub) {
+    const Runs *R = &r->h->lv[0].runs;
+    size_t len = 0;
+    for (size_t x = hub - r->kinds; x && x < R->n_nodes; x = R->node[x].parent) len++;
+    return len;
+}
+
+static size_t hub_letter(const Registers *r, size_t hub, size_t i) {
+    const Runs *R = &r->h->lv[0].runs;
+    size_t x = hub - r->kinds;
+    for (size_t up = hub_len(r, hub) - 1 - i; up; up--) x = R->node[x].parent;
+    return R->node[x].sym;
 }
 
 static void bound_heard(Registers *r, size_t sym, bool learn) { /* at the place entered: a symbol heard (learn), heeded or hers */
@@ -1610,6 +1633,11 @@ static void bound_heard(Registers *r, size_t sym, bool learn) { /* at the place 
     g->apart = false;
     size_t y1 = g->y1, y2 = g->y2;
     if (!g->stretch.n) row_put(&g->stretch, 0);
+    if (g->hub != NONE) { /* the second unit told: followed letter by letter, done when spelled */
+        if (g->hub_at < hub_len(r, g->hub) && hub_letter(r, g->hub, g->hub_at) == sym) {
+            if (++g->hub_at == hub_len(r, g->hub)) g->hub = NONE;
+        } else g->hub = NONE;
+    }
     if (g->told != NONE) { /* the register told, its letters and the symbol after them, while she follows them */
         const size_t *t = reg_at(g, g->told);
         size_t i = t[REG_AT] + g->at;
@@ -1699,11 +1727,40 @@ static void choose(Registers *r, Reach *g) {
     if (pick != NONE) g->told = pick, g->at = 0, g->hits = ph, g->tries = pt;
 }
 
+/* None told after the stretch's first unit, a register the stretch before held (a name bound again): its second, the one the stretches before followed theirs with most (the verb of a line
+ * from the verb of the line before: after "gave", "thanked" 410 times of 1,631, "greeted" 407, "hugged" and "called" 399 each); the
+ * register after it is then told as the edges tell (Brandon, December 16: the name two units on). */
+static void second_chosen(Registers *r, Reach *g) {
+    size_t ns = g->stretch.n, first = g->stretch.at[ns - 1];
+    if (g->units != 1 || g->second_before == NONE || g->from != NONE || g->regs.n / REG != first + 1 || ns < 1 + 1) return; /* the line's one
+                                                                        * unit so far a register */
+    bool again = false; /* and one the line before held: a name bound again, between two names */
+    for (size_t k = g->stretch.at[ns - 1 - 1]; k < first && !again; k++) again = same_letters(g, reg_at(g, k), reg_at(g, first));
+    if (!again) return;
+    size_t a = runs_find(&r->seconds, 0, g->second_before);
+    if (a == NONE || r->seconds.node[a].n == NONE) return;
+    const Spelling *s = &r->seconds.node[a];
+    size_t best = NONE, most = 0;
+    for (size_t c = 0; c < s->kid_len; c++) {
+        const Spelling *e = &r->seconds.node[r->seconds.kid[s->kid_off + c]];
+        if (e->n != NONE && e->n > most) best = e->sym, most = e->n;
+    }
+    if (best != NONE && most > 1 && hub_len(r, best)) g->hub = best, g->hub_at = 0, g->hits = most, g->tries = s->n;
+}
+
 static bool bound_says(Registers *r, size_t *tilt, size_t n_sym, size_t *state) {
     Reach *g = reach_at(r, r->here);
     if (g->apart || !r->any) return false;
     if (!g->stretch.n) row_put(&g->stretch, 0);
-    if (g->told == NONE) choose(r, g);
+    if (g->told == NONE && g->hub == NONE) second_chosen(r, g); /* a line begun with a name bound again: its second unit first */
+    if (g->told == NONE && g->hub == NONE) choose(r, g);
+    if (g->hub != NONE) { /* the stretch's second unit: its letters */
+        if (g->hub_at >= hub_len(r, g->hub)) return g->hub = NONE, false;
+        size_t next = hub_letter(r, g->hub, g->hub_at);
+        for (size_t x = 0; x < n_sym; x++) tilt[x] = x == next ? (size_t)1 << HOLD_FRACTION << HOLD_FRACTION : 0;
+        *state = g->hub_at ? 0 : g->hits + g->hits > g->tries ? 1 + hold_places(g->hits) : 1 + SPAN_PLACES + 1 + hold_places(g->tries) - hold_places(g->hits);
+        return true;
+    }
     if (g->told == NONE) return false;
     size_t i = reg_at(g, g->told)[REG_AT] + g->at;
     if (i >= g->hist.n) return g->told = NONE, false;
@@ -1728,7 +1785,9 @@ static bool registers_says_at(void *self, size_t k, size_t *tilt, size_t n_sym, 
     return (void)self, (void)k, (void)tilt, (void)n_sym, (void)state, false;
 }
 
-void holarchy_registers_init(Registers *r, Holarchy *h) { *r = (Registers){.h = h}, runs_init(&r->edges, NONE), runs_init(&r->cedges, NONE); }
+void holarchy_registers_init(Registers *r, Holarchy *h) {
+    *r = (Registers){.h = h}, runs_init(&r->edges, NONE), runs_init(&r->cedges, NONE), runs_init(&r->seconds, NONE);
+}
 
 static void binder_room(Registers *r) { /* its counts and cut, once the kinds are given */
     size_t K = r->kinds;
@@ -1741,7 +1800,7 @@ static void binder_room(Registers *r) { /* its counts and cut, once the kinds ar
 void holarchy_registers_free(Registers *r) {
     for (size_t k = 0; k < r->n_reach; k++) free(r->reach[k].hist.at), free(r->reach[k].regs.at), free(r->reach[k].stretch.at), free(r->reach[k].text.at);
     if (r->h && r->h->binder == r) r->h->binder = NULL;
-    free(r->reach), free(r->pair), free(r->tri), free(r->count), free(r->sep), free(r->said), free(r->agreed), free(r->tally.at), runs_free(&r->edges), runs_free(&r->cedges), free(r->ctally.at), free(r->unit_n), free(r->unit_seen);
+    free(r->reach), free(r->pair), free(r->tri), free(r->count), free(r->sep), free(r->said), free(r->agreed), free(r->tally.at), runs_free(&r->edges), runs_free(&r->cedges), runs_free(&r->seconds), free(r->ctally.at), free(r->unit_n), free(r->unit_seen);
     free(r->cut_order), free(r->cut_cost), free(r->veto_in), free(r->veto_all);
 }
 

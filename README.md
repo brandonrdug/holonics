@@ -253,6 +253,22 @@ This section is the one place the state is kept; it is rewritten in place.
   frontier holds what it opened and has not yet closed, so the places' prefixes laid end to end wander as the root of the
   places, past the bound, and no pair balances. The binder lost ( ) [ ] { } as separators, and closing 0 of 8 for 3, names 1
   of 4 for 3: not kept; the counters hear the world in order, read as of what the binder has heard.
+- **The card while she hears** (December 17). Every kernel timed on the whole rung with the spoken rasters: the card is not idle
+  while she hears. The levels' kernels take 122 seconds and the rings' 69, on the one card, beside the places' 159; it is idle
+  while she is asked and taught, on the cores alone. Of the rings' 69 their shares took 60: a lane walked each kind's path down
+  the tree of bands from the coarse band, so the nodes kinds share were worked again for each (24 steps for 8 kinds). Now the tree
+  is walked once (`ring_kinds`, 7 steps): the rings hear in 67 seconds (125), the places in 128 (159), every row of the panel byte
+  for byte the same and every name. The hold's growths take 25 of the places' seconds; a large class's rows shared with the idle
+  cores changed none of it (memory bound), and was not kept. The questions are asked in processes forked from hers, so a question teaches nothing,
+  and the card's state does not follow a fork: asked one after another in her own process, 150 shown rasters are named the same
+  every one, and three fifths of a raster's 290 ms was the rings scoring the whole turn again on the cores. Now a question's
+  process puts each whole turn it heeds in a room shared with hers, and hers, holding the card, names it there (`rings_named`):
+  the asking 70 seconds to 60, the panel byte for byte the same and every name. Each process of questions took every 24th, so a
+  name's 16 drawings, one question of 5.6 seconds, fell 20 of 20 to three processes, which ended 13 seconds after the rest. Now
+  the questions past the rows are taken by whichever process is free, each forked before that process asks its rows: a raster
+  asked after a row had read what the row left in its process (the rings' phases and weights), so its answer hung on which
+  process asked it. The asking 60 seconds to 51, the panel byte for byte the same and every shown name, two runs alike; the
+  drawings named as asked 315 of 320 (314), judged 126.
 - **An utterance's holder** (`lines`; Fable's plan after Neon's December 16 work, work 5). With `lines` the hold's stretches lie
   against the ends of lines, so an utterance and its name are one stretch. On the whole rung with the cells laid, holding the
   class her line's units score best as she begins to say names 30 of 500 spoken digits (36 without), with stretches against line
@@ -353,6 +369,73 @@ This section is the one place the state is kept; it is rewritten in place.
   sound, and "six" is the one name the sound parts. Plain's first pixel after a name has 199 of 1,000 of her flow, and the pixel
   band drawn as a closed turn weighs it by the band's flow (some 0.3): the square kept it (its drive 542 of 1,000). Plain's full
   stops are drawn at the contexts' own share at a word's end (12% to 30%, some 8 letters of context): no organ adds them.
+- **Sound as a raster** (`waves ear`, `fine`, the rings' keeping; Fable's evening plan of December 16, work 1). An utterance is
+  heard as windows of 256 samples a quarter apart, turned by a radix-two transform in whole numbers (its turns found by halving an
+  arc), its power in 28 bands read in quarter places below its loudest moment, the moments dealt into 28 equal parts: a raster of
+  a written digit's 784 places (the codex/transport branch's instrument, byte for byte). Laid as the written digits are (a name,
+  the raster, the name; 8 levels on one scale; a written digit's ink at the top kind; the spoken named apart), in the whole rung's
+  world: she names 281 of 500 spoken digits of a speaker never heard (main 36, its table of counts 346), the written 474, sums 200
+  of 200, drawings judged 125 of 160. Sound alone, each speaker held out in turn, every one keeps a turn of 28 by 28: 161, 257,
+  264, 232, 282, 189 (her lattice's raster kept one for three of six). The rings had kept their first period after 256 pixels, a
+  third of the first raster, a sound's: 7, and the turn came out 7 by 4 by 28, whose centred zones left a turn's second and third
+  places unknown, the rings' share told whole and even over the kinds there (salt in every written drawing: 20 of 160). Where
+  other symbols part the runs of kinds a period is now kept once a run has ended and where the doubling before agrees (held, the
+  best went 7, 14, 28); the reference keeps the same rule and its small named worlds keep their rings a doubling later and draw
+  worse. With `fine` a figure holds the band below the coarse one too, a sound's level and not loud or quiet alone (203 named
+  without it); founding a figure only where the figures misname the turn named as many and drew 120, and was taken back. On main's
+  own world the rule keeps the written 478 and drawings 127 (129), every kind's score within one. Told coarse first (work 2:
+  `waves ear DIR 1,2,4,8,13`, the whole, its halves, quarters, eighths and thirteenths stacked as 28 rows), sound alone names
+  147, 339, 333, 236, 269, 247 (1,571 of 3,000); that sound's first raster gave 14 over one raster, so a ring now waits for two
+  runs to end (the reference's lines the same), and on the whole rung she names 301 of 500, the written 480, sums 200 of 200,
+  drawings 124 of 160. With no ends given (`waves ear DIR PARTS stream`: the 3,000 recordings as one stream, a unit a run of
+  moments loud against the loudest of the second before, ending where that kind changes) the ear finds 3,928 units: 2,078
+  recordings hold one, 828 more than one (a stop's silence inside a word), 94 none; the speaker never heard's 641 units are
+  named 204 (its table of counts 322), against 236 of 500 with the ends given. With `fine masked` (the lagged certainty cut, so
+  every moment of many places is queued: on main's own rung all 5,226, hearing 123 to 114 seconds, the cores' wait on the card
+  67.5 to 43.3, drawings 127 to 131, a few rows moved: open exact 6 to 3, closed 142 to 148) the whole rung with the spoken
+  digits as coarse-first rasters meets work 1's marks: spoken 304 of 500, written 477, drawings 128 of 160, sums 200 of 200, every
+  arithmetic row exact. Cut at the ring's carry instead, every row the same but drawings 100. Since December 17 `fine` and
+  `masked` are the panel's ways (`coarse` and `unmasked` the old ones), and the whole rung's world is the prose, code, sums and
+  written digits with the 2,500 spoken digits laid as coarse-first rasters in place of their cells ([`tools/sound_raster.py`](tools/sound_raster.py)
+  `lay` on `waves ear DIR 1,2,4,8,13`, the written ink at 7, the spoken named A to J; its shown and judge's rasters by `ink`), the
+  spoken shown apart (a second `shown=`) and the panel's spoken rows of cells gone. Against main's rung before, rows moved: open
+  exact 6 to 3 (place 233 to 221, closed 142 to 148), close exact 3 to 4, word place 80 to 120, tag 222 to 259, prose 7 to 12,
+  xfresh 589 to 602; every sum, count, bind and name row the same. Shown one after another and taught as she goes (the whole
+  rung in 358 seconds, past the run watchdog on Brandon's word), the spoken fell from 304 to 243 (her lattice's raster fell from
+  201 to 87): a shown raster has no name before it, and its turn founded a figure of the line end, 198 of them, holding the
+  speaker never heard. Now a turn with no name heard with it joins the figure that scored it best (founding one only where none
+  beats the ground, 24): taught in turn she names 332 of 500 spoken, more than asked, and 474 written. One figure a name, with
+  `fine`, names 297 and draws 97 of 160: several a name stay; figures holding every band of a sound's 8 levels name 291 at 20 GB.
+- **Two frames** (the rings, zoned; the figures' smoothing dissected against the table of counts, December 17). Her figures
+  counted each turn at zones about its own centre (its places weighed by their kinds), so that a written digit moved is the same
+  digit; a sound's raster so moved loses where it lies among the bands. The table of counts on the spoken rasters (8 levels, each
+  speaker held out) names 2,031 of 3,000 as heard and 1,478 moved so (along time alone 1,951, along the bands alone 1,514). On the
+  whole rung with every turn as heard she named 343 of 500 spoken (the table, for that speaker, 343) and 472 written; moved, 305
+  and 477. Now each turn is scored by every figure both ways and counted in the one its figure codes it shorter, a figure founded
+  as its first turn was heard: the whole rung names 341 spoken and 489 written, drawings judged as asked 126 of 320 (128), every
+  row the same but open place 235 to 238 and prose 7 to 3; sound alone, 140, 327, 277, 267, 260, 312 (1,583 of 3,000; 1,571
+  moved, 117, 248, 234 for the first three as heard alone), every speaker keeping a turn of 28 by 28, every whole turn joining as
+  heard. Founded in the frame the ground preferred, two thirds of the spoken figures were founded moved and every spoken turn
+  then joined moved (303 and 479).
+- **A name's pool as she names** (the rings, by_name; December 17). Sound alone she named far under the table of counts (speaker
+  4 held out: 267 of 500, the table 343): where the ground is all sound she founds a spoken figure for every few turns (439), and
+  a figure seen little backs off to the ground, every name's at once. Each name now keeps a pool, a figure's counts of every turn
+  begun after it, and as she names a turn each figure is scored over its name's pool, the pool less the figure's own counts (the
+  rest of its name) and its shares met halfway by the ground's (a pool dense with a name's turns says never with a certainty its
+  figures should not inherit), the ground beneath. The figures learn over the ground as before: learned over the pools, fewer
+  were founded (303 against 328) and the written lost their styles (478 named, every wrong one another digit), while the written
+  turns heard were named better over the pools as they were heard. The whole rung: spoken 355 of 500 (341), written 490 (489),
+  drawings judged and named as asked the same, the panel byte for byte the same. Sound alone, speaker 4: 326 (267); speech with no
+  ends given: 237 of 641 units (175; the table 322). Learned over the pools, sound alone named up to 344 and the stream 315.
+- **The word between two names** (the binder's `seconds`; Brandon, December 16: the name two units on). With the binding rows'
+  last prompt word moved into the answer ("Alice gave the book to Bob. Bob" for "thanked Alice", 65 rows) she wrote 13 exactly:
+  the binder told nothing there (no edge after the hub last heard) and her contexts wrote a name of their own. The binder now
+  counts each stretch's second unit after the stretch before's; where a stretch begins with a register the stretch before held
+  (a name bound again) and nothing is told, it tells the commonest second (after "gave": "thanked" 410 of 1,631, "greeted" 407,
+  "hugged" and "called" 399), and the edges then tell the name: 24 of 65 exact, the name her second word in 32 (18). On the whole
+  rung every name, drawing and row the same but two prose rows' tails (prose place 73 to 7 of 1,000, exact none either way). Told
+  before the binder chooses a name (5 of the rows she missed said the name before its verb): 27 of 65, the name second in 35, the
+  whole rung's every name and row the same.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost

@@ -88,6 +88,7 @@ run link-check-controls python3 tools/test_link_check.py
 run wave-passage-controls python3 tools/test_wave_passage.py
 run gsm8k-tools-controls python3 tools/gsm8k/test_tools.py
 run raster-panel-controls python3 tools/test_raster_panel.py
+run sound-raster-controls python3 tools/test_sound_raster.py
 run guide-links python3 tools/link_check.py links
 run atlas-owners python3 tools/link_check.py atlas
 run lean-census-controls python3 tools/test_lean_census.py
