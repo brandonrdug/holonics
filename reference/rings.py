@@ -209,8 +209,9 @@ class Rings:
             if without > with_phase + name and without - with_phase - name > most:
                 best, most, saved = i, without - with_phase - name, without - with_phase
         now = best + 1 if best is not None else 0
-        agreed = now and (not self.seen_other or (now == self.best_was and self.runs))   # where others part the runs: kept once
-                                                                                          # a run ended, the doubling before agreeing
+        agreed = now and (not self.seen_other or (now == self.best_was and self.runs > 1))   # where others part the runs: kept
+                                                                                              # once two runs ended, the doubling
+                                                                                              # before agreeing
         self.best_was = now
         if not agreed:
             return

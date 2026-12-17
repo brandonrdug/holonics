@@ -367,8 +367,12 @@ This section is the one place the state is kept; it is rewritten in place.
   best went 7, 14, 28); the reference keeps the same rule and its small named worlds keep their rings a doubling later and draw
   worse. With `fine` a figure holds the band below the coarse one too, a sound's level and not loud or quiet alone (203 named
   without it); founding a figure only where the figures misname the turn named as many and drew 120, and was taken back. On main's
-  own world the rule keeps the written 478 and drawings 127 (129), every kind's score within one. Open: the taught pass on the
-  whole rung (the run watchdog stops a run past 300 seconds with the card under half busy), and both senses' turns in one ear.
+  own world the rule keeps the written 478 and drawings 127 (129), every kind's score within one. Told coarse first (work 2:
+  `waves ear DIR 1,2,4,8,13`, the whole, its halves, quarters, eighths and thirteenths stacked as 28 rows), sound alone names
+  147, 339, 333, 236, 269, 247 (1,571 of 3,000); that sound's first raster gave 14 over one raster, so a ring now waits for two
+  runs to end (the reference's lines the same), and on the whole rung she names 301 of 500, the written 480, sums 200 of 200,
+  drawings 124 of 160. Open: the taught pass on the whole rung (the run watchdog stops a run past 300 seconds with the card
+  under half busy), and speech with no ends given.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost

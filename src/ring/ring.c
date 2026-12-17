@@ -312,10 +312,11 @@ static void keep(Rings *r) {
         }
         if (without > with + name && without - with - name > most) best = i, most = without - with - name, saved = without - with;
     }
-    size_t now = best == NONE ? 0 : r->tried[best].period, agreed = now && (!r->others || (now == r->best_was && r->runs));
-    r->best_was = now; /* where other symbols part the runs of kinds, a period is kept once a run has ended and where the doubling
-                        * before found it best too: what one stretch of a first raster says (a sound's third, in which 7 saved most
-                        * and 28 was not yet tried) waits for more (December 16 evening plan, works 1.2 and 1.4) */
+    size_t now = best == NONE ? 0 : r->tried[best].period, agreed = now && (!r->others || (now == r->best_was && r->runs > 1));
+    r->best_was = now; /* where other symbols part the runs of kinds, a period is kept once two runs have ended and where the
+                        * doubling before found it best too: what one raster says (a sound's third, in which 7 saved most and 28 was
+                        * not yet tried; a coarse-first sound whole, in which 14 did) waits for another (December 16 evening plan,
+                        * works 1.2 to 2) */
     if (!agreed) return;
     size_t period = r->tried[best].period, phase = r->tried[best].at, counted = r->tried[best].n;
     size_t figures = r->ground_code > r->code ? r->ground_code - r->code : 0;
