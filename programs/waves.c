@@ -632,31 +632,29 @@ static long long *wav_read(const char *path, size_t *n) { /* a 16-bit mono 8 kHz
 }
 
 /* A recording's raster: parts x 28 cells, levels 0 to 48. */
-static void ear_raster(const Ear *e, const long long *data, size_t n, size_t parts, size_t *cell) {
-    size_t frames = n / (EAR_WINDOW / 4) + 1;
-    unsigned long long *band = calloc(frames * EAR_BANDS, sizeof *band), peak = 0;
+/* Each window's power in each band, the windows a quarter window apart over the recording padded by half a window at each end. */
+static unsigned long long *ear_bands(const Ear *e, const long long *data, size_t n, size_t *frames) {
+    *frames = n / (EAR_WINDOW / 4) + 1;
+    unsigned long long *band = calloc(*frames * EAR_BANDS, sizeof *band);
     long long x[EAR_WINDOW];
-    for (size_t f = 0; f < frames; f++) {
+    for (size_t f = 0; f < *frames; f++) {
         for (size_t i = 0; i < EAR_WINDOW; i++) {
             size_t at = f * (EAR_WINDOW / 4) + i; /* in the padded recording */
             x[i] = at >= EAR_WINDOW / 2 && at - EAR_WINDOW / 2 < n ? data[at - EAR_WINDOW / 2] : 0;
         }
         ear_spectrum(e, x, band + f * EAR_BANDS);
-        unsigned long long all = 0;
-        for (size_t b = 0; b < EAR_BANDS; b++) all += band[f * EAR_BANDS + b];
-        if (all > peak) peak = all;
     }
-    memset(cell, 0, parts * EAR_BANDS * sizeof *cell);
-    if (!peak) {
-        free(band);
-        return;
-    }
-    size_t first = frames, last = 0;
-    for (size_t f = 0; f < frames; f++) {
-        unsigned long long all = 0;
-        for (size_t b = 0; b < EAR_BANDS; b++) all += band[f * EAR_BANDS + b];
-        if (all >= (peak + 99) / 100) last = f, first = first < f ? first : f;
-    }
+    return band;
+}
+
+static unsigned long long ear_all(const unsigned long long *band, size_t f) { /* a moment's power, every band's */
+    unsigned long long all = 0;
+    for (size_t b = 0; b < EAR_BANDS; b++) all += band[f * EAR_BANDS + b];
+    return all;
+}
+
+/* The moments first to last dealt into parts, each cell its band's mean level below peak over its part, its floor. */
+static void ear_cells(const unsigned long long *band, size_t first, size_t last, unsigned long long peak, size_t parts, size_t *cell) {
     size_t m = last + 1 - first;
     for (size_t b = 0; b < EAR_BANDS; b++)
         for (size_t i = 0; i < parts; i++) { /* part i is [i m, (i+1) m) of m parts' measure, moment j is [j parts, (j+1) parts) */
@@ -667,6 +665,18 @@ static void ear_raster(const Ear *e, const long long *data, size_t n, size_t par
             }
             cell[i * EAR_BANDS + b] = (size_t)(sum / m);
         }
+}
+
+/* A recording's raster: parts x 28 cells, levels 0 to 48. */
+static void ear_raster(const Ear *e, const long long *data, size_t n, size_t parts, size_t *cell) {
+    size_t frames;
+    unsigned long long *band = ear_bands(e, data, n, &frames), peak = 0;
+    for (size_t f = 0; f < frames; f++) peak = ear_all(band, f) > peak ? ear_all(band, f) : peak;
+    memset(cell, 0, parts * EAR_BANDS * sizeof *cell);
+    size_t first = frames, last = 0;
+    for (size_t f = 0; f < frames && peak; f++)
+        if (ear_all(band, f) >= (peak + 99) / 100) last = f, first = first < f ? first : f;
+    if (peak) ear_cells(band, first, last, peak, parts, cell);
     free(band);
 }
 
@@ -683,7 +693,51 @@ static int by_take(const void *a, const void *b) {
 
 static int by_name(const void *a, const void *b) { return strcmp(*(char *const *)a, *(char *const *)b); }
 
-static int run_ear(const char *dir, const char *told) { /* told: the parts, or several counts of parts stacked, "1,2,4,8,13" */
+/* With no ends given: the recordings heard as one stream, a unit of it a run of moments of one kind, loud (a hundredth or more of
+ * the loudest moment of the second before) or quiet, a loud run its own raster, its levels below its own loudest moment; each printed with
+ * the speaker and digit of the recording that holds most of its moments, and how the units fall on the recordings told apart. */
+static void ear_stream(const Ear *e, const Recording *rec, size_t n, const size_t *fold, const size_t *tell, size_t n_tell, size_t parts) {
+    size_t total = 0, *start = malloc((n + 1) * sizeof *start);
+    long long **x = malloc(n * sizeof *x);
+    size_t *len = malloc(n * sizeof *len);
+    for (size_t i = 0; i < n; i++) x[i] = wav_read(rec[i].path, &len[i]), start[i] = total, total += len[i];
+    start[n] = total;
+    long long *all = malloc((total + 1) * sizeof *all);
+    for (size_t i = 0; i < n; i++) memcpy(all + start[i], x[i], len[i] * sizeof *all), free(x[i]);
+    size_t frames;
+    unsigned long long *band = ear_bands(e, all, total, &frames), loudest = 0;
+    size_t *cell = malloc(parts * EAR_BANDS * sizeof *cell), *units_of = calloc(n, sizeof *units_of), units = 0, first = NONE;
+    size_t second = 8000 / (EAR_WINDOW / 4); /* the moments of a second at the recordings' clock */
+    for (size_t f = 0; f <= frames; f++) {
+        unsigned long long p = f < frames ? ear_all(band, f) : 0;
+        loudest = 0; /* the loudest moment of the second before, this one with it */
+        for (size_t g = f >= second ? f - second : 0; g <= f && g < frames; g++) loudest = ear_all(band, g) > loudest ? ear_all(band, g) : loudest;
+        bool loud = f < frames && loudest && p >= (loudest + 99) / 100;
+        if (loud && first == NONE) first = f;
+        if (loud || first == NONE) continue;
+        size_t last = f - 1, peak = 0, *held = calloc(n, sizeof *held), most = 0, r = 0; /* a loud run ended: its kind changed */
+        for (size_t g = first; g <= last; g++) {
+            peak = ear_all(band, g) > peak ? ear_all(band, g) : peak;
+            size_t at = g * (EAR_WINDOW / 4); /* the moment's middle, in the stream */
+            while (r + 1 < n && start[r + 1] <= at) r++;
+            held[r]++;
+        }
+        for (size_t i = 0; i < n; i++)
+            if (held[i] > held[most]) most = i;
+        units_of[most]++, units++;
+        for (size_t k = 0, c = 0; k < n_tell; c += tell[k++] * EAR_BANDS) ear_cells(band, first, last, peak, tell[k], cell + c);
+        printf("0 %zu %zu", fold[most] + 1, rec[most].digit);
+        for (size_t c = 0; c < parts * EAR_BANDS; c++) printf(" %zu", cell[c]);
+        putchar('\n'), free(held), first = NONE;
+    }
+    size_t none = 0, one = 0, more = 0;
+    for (size_t i = 0; i < n; i++) none += !units_of[i], one += units_of[i] == 1, more += units_of[i] > 1;
+    fprintf(stderr, "ear stream: %zu recordings, %zu moments, %zu units; recordings holding most of none %zu, of one %zu, of more %zu\n",
+            n, frames, units, none, one, more);
+    free(band), free(cell), free(units_of), free(all), free(x), free(len), free(start);
+}
+
+static int run_ear(const char *dir, const char *told, bool stream) { /* told: the parts, or several counts of parts stacked, "1,2,4,8,13" */
     size_t tell[64], n_tell = 0, parts = 0;
     for (const char *c = told; *c && n_tell < 64; c = strchr(c, ',') ? strchr(c, ',') + 1 : "") parts += tell[n_tell++] = strtoul(c, NULL, 10);
     DIR *d = opendir(dir);
@@ -710,8 +764,15 @@ static int run_ear(const char *dir, const char *told) { /* told: the parts, or s
     qsort(names, n_names, sizeof *names, by_name);
     Ear e;
     ear_init(&e);
-    size_t *cell = malloc(parts * EAR_BANDS * sizeof *cell);
+    size_t *cell = malloc(parts * EAR_BANDS * sizeof *cell), *fold = calloc(n + 1, sizeof *fold);
     printf("%zu %d\n", parts, EAR_BANDS);
+    for (size_t i = 0; i < n; i++)
+        while (strcmp(names[fold[i]], rec[i].speaker)) fold[i]++;
+    if (stream) {
+        ear_stream(&e, rec, n, fold, tell, n_tell, parts);
+        free(cell), free(fold), free(names), free(rec);
+        return 0;
+    }
     for (size_t i = 0; i < n; i++) {
         size_t len, fold = 0;
         long long *x = wav_read(rec[i].path, &len);
@@ -721,12 +782,12 @@ static int run_ear(const char *dir, const char *told) { /* told: the parts, or s
         for (size_t c = 0; c < parts * EAR_BANDS; c++) printf(" %zu", cell[c]);
         putchar('\n'), free(x);
     }
-    free(cell), free(names), free(rec);
+    free(cell), free(fold), free(names), free(rec);
     return 0;
 }
 
 int main(int argc, char **argv) {
-    if (argc > 2 && !strcmp(argv[1], "ear")) return run_ear(argv[2], argc > 3 ? argv[3] : "16");
+    if (argc > 2 && !strcmp(argv[1], "ear")) return run_ear(argv[2], argc > 3 ? argv[3] : "16", argc > 4 && !strcmp(argv[4], "stream"));
     Card *card = NULL;
     if (argc > 1 && !strcmp(argv[argc - 1], "card")) {
         const char *why = "";
