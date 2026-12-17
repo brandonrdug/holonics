@@ -119,6 +119,23 @@ static size_t cell_place(const Rings *r, size_t p) { /* a place inside a turn as
     return zone_of(r, p, centre);
 }
 
+static bool above(size_t a, size_t a_moves, size_t b, size_t b_moves) { /* whether weight a is more than weight b */
+    return a_moves < b_moves || (a_moves == b_moves && a > b);
+}
+
+static void heard_turn(const Rings *r, Met *turn, size_t n) { /* a whole turn's places become zones about the middle: as heard */
+    for (size_t t = 0; t < n; t++) turn[t].coarse = cell_coarse(r, turn[t].place), turn[t].place = cell_place(r, turn[t].place);
+}
+
+/* The weights after a turn (fin) of each figure at the better of the two frames, moved (fin) or as heard (as); the unfounded one's
+ * (the last) as heard: a figure is founded as its first turn was heard. Which, in framed (moved: 1). */
+static void better_frame(const size_t *as, size_t *fin, size_t *framed, size_t lanes) {
+    for (size_t f = 0; f < lanes; f++) {
+        framed[f] = f + 1 < lanes && above(fin[f << 1], fin[(f << 1) + 1], as[f << 1], as[(f << 1) + 1]);
+        if (!framed[f]) fin[f << 1] = as[f << 1], fin[(f << 1) + 1] = as[(f << 1) + 1];
+    }
+}
+
 static size_t turn(Rings *r, size_t sym) { /* the rings turn on a symbol; how many carried */
     size_t carried = 0;
     if (r->n_ring) r->upleft = r->ring[0].line[r->ring[0].at]; /* above-left of the place after it */
@@ -388,10 +405,6 @@ static void taken(Rings *r, const size_t *drive, const size_t *ground) {
     }
 }
 
-static bool above(size_t a, size_t a_moves, size_t b, size_t b_moves) { /* whether weight a is more than weight b */
-    return a_moves < b_moves || (a_moves == b_moves && a > b);
-}
-
 static void others_room(Rings *r, size_t sym) { /* room for a symbol's counts */
     if (sym < r->o_cap) return;
     size_t cap = room_past(hold_sum(sym, 1, "a symbol"));
@@ -464,8 +477,9 @@ static void close_turns(Rings *r, size_t B, const Met *mets, const size_t *fins,
         nought_at(r, r->on.f_context + r->laid * fig_context_room(r), fig_context_room(r));
         if (r->zones_c) card_hold(r->card, r->on.f_coarse, (r->laid + 1) * fig_coarse_room(r)), nought_at(r, r->on.f_coarse + r->laid * fig_coarse_room(r), fig_coarse_room(r));
     }
-    RingOps *o = &r->on; /* the rest as they were scored, the turns already on the card */
+    RingOps *o = &r->on; /* the rest as they were scored; zoned, the turns put again, each in the frame it joined at */
     o->n_figure = r->n_figure, o->batch = B;
+    if (r->zoned) card_hold(r->card, o->turn, B * n * sizeof *mets), card_put(r->card, o->turn, mets, B * n * sizeof *mets);
     card_hold(r->card, o->chosen, B * sizeof *chosen), card_put(r->card, o->chosen, chosen, B * sizeof *chosen);
     launch(r, "ring_count", n);
     card_wait(r->card);
@@ -499,14 +513,30 @@ static void close_turns(Rings *r, size_t B, const Met *mets, const size_t *fins,
 static void settle_once(Rings *r) {
     size_t B = r->n_wait, F = r->n_figure, n = r->places, *w = nought(B * ((F + 1) << 1), sizeof *w);
     for (size_t b = 0; b < B; b++) dealt(r, r->wait[b].upper, r->wait[b].began, w + b * ((F + 1) << 1));
-    const size_t *drive = scored(r, B, r->waiting, w), *ground = drive + B * n * DRIVES, *fin = ground + B * n;
+    size_t L = (F + 1) << 1, room = B * n * DRIVES + B * n + B * L, *heard = NULL;
+    if (r->zoned) { /* scored as heard first, and kept */
+        const size_t *d = scored(r, B, r->as_heard, w);
+        heard = nought(room, sizeof *heard), memcpy(heard, d, room * sizeof *heard);
+    }
+    size_t *drive = (size_t *)scored(r, B, r->waiting, w), *ground = drive + B * n * DRIVES, *fin = ground + B * n;
+    if (r->zoned) {
+        r->framed = room_for(r->framed, &r->framed_cap, B * (F + 1), sizeof *r->framed);
+        for (size_t b = 0; b < B; b++) better_frame(heard + B * n * DRIVES + B * n + b * L, fin + b * L, r->framed + b * (F + 1), F + 1);
+    }
     size_t done = 0;
-    while (done < B && joins(r, fin + done * ((F + 1) << 1), r->wait[done].began, F) != F) done++;
+    while (done < B && joins(r, fin + done * L, r->wait[done].began, F) != F) done++;
     done += done < B; /* the turn that founds one joins too */
-    for (size_t b = 0; b < done; b++) taken(r, drive + b * n * DRIVES, ground + b * n);
-    close_turns(r, done, r->waiting, fin, r->wait);
+    Met *mets = r->waiting;
+    for (size_t b = 0; b < done; b++) {
+        bool as = r->zoned && !r->framed[b * (F + 1) + joins(r, fin + b * L, r->wait[b].began, F)];
+        if (as) memcpy(r->waiting + b * n, r->as_heard + b * n, n * sizeof *r->waiting); /* counted as heard */
+        taken(r, (as ? heard : drive) + b * n * DRIVES, (as ? heard + B * n * DRIVES : ground) + b * n);
+    }
+    close_turns(r, done, mets, fin, r->wait);
+    free(heard);
     r->n_wait -= done;
     memmove(r->waiting, r->waiting + done * n, r->n_wait * n * sizeof *r->waiting), memmove(r->wait, r->wait + done, r->n_wait * sizeof *r->wait);
+    if (r->zoned) memmove(r->as_heard, r->as_heard + done * n, r->n_wait * n * sizeof *r->as_heard);
     if (r->n_wait || !r->wait_closed) r->closed = NONE; /* the last turn heard still waits, or something followed it */
     r->wait_closed &= r->n_wait != 0;
     free(w);
@@ -532,7 +562,11 @@ static void wait_turn(Rings *r) {
     r->waiting = room_for(r->waiting, &r->waiting_cap, (r->n_wait + 1) * n, sizeof *r->waiting);
     r->wait = room_for(r->wait, &r->wait_cap, r->n_wait + 1, sizeof *r->wait);
     memcpy(r->waiting + r->n_wait * n, r->turn, n * sizeof *r->turn);
-    if (r->zoned) zoned_turn(r, r->waiting + r->n_wait * n, n); /* counted at zones about its own centre */
+    if (r->zoned) { /* moved to its own centre, and as heard */
+        r->as_heard = room_for(r->as_heard, &r->as_heard_cap, (r->n_wait + 1) * n, sizeof *r->as_heard);
+        memcpy(r->as_heard + r->n_wait * n, r->turn, n * sizeof *r->turn), heard_turn(r, r->as_heard + r->n_wait * n, n);
+        zoned_turn(r, r->waiting + r->n_wait * n, n);
+    }
     r->wait[r->n_wait++] = (Waiting){upper_place(r), r->began, NONE, 0};
     r->n_turn = 0, r->closed = NONE, r->wait_closed = true;
     if (r->n_wait >= (batch ? batch : 1)) settle_once(r);
@@ -708,10 +742,15 @@ void rings_heed(Rings *r, size_t sym) {
         size_t F = r->n_figure, c = 0;
         r->ended = room_for(r->ended, &r->ended_cap, (F << 1) + 1, sizeof *r->ended);
         memcpy(r->ended, r->live, (F << 1) * sizeof *r->ended), r->ended_n = F;
-        if (r->zoned) { /* scored again whole, at zones about its own centre, from the weights it was dealt */
+        if (r->zoned) { /* scored again whole, from the weights it was dealt, as heard and at zones about its own centre: the better */
             size_t n = r->places;
-            zoned_turn(r, r->heeded, n);
-            const size_t *drive = scored(r, 1, r->heeded, r->heed_w), *fin = drive + n * DRIVES + n;
+            r->heeded_as = room_for(r->heeded_as, &r->heeded_as_cap, n, sizeof *r->heeded_as);
+            memcpy(r->heeded_as, r->heeded, n * sizeof *r->heeded), heard_turn(r, r->heeded_as, n), zoned_turn(r, r->heeded, n);
+            const size_t *as = scored(r, 1, r->heeded_as, r->heed_w) + n * DRIVES + n;
+            size_t *heard = nought((F + 1) << 1, sizeof *heard);
+            memcpy(heard, as, ((F + 1) << 1) * sizeof *heard);
+            size_t *fin = (size_t *)scored(r, 1, r->heeded, r->heed_w) + n * DRIVES + n;
+            r->framed = room_for(r->framed, &r->framed_cap, F + 1, sizeof *r->framed), better_frame(heard, fin, r->framed, F + 1), free(heard);
             memcpy(r->ended, fin, (F << 1) * sizeof *r->ended);
         }
         for (size_t f = 1; f < F; f++)
@@ -902,6 +941,7 @@ void rings_free(Rings *r) {
     free(r->ring), free(r->above), free(r->tried), free(r->figure), free(r->factorial.at), free(r->turn), free(r->back), free(r->zeros);
     free(r->k_place), free(r->k_context), free(r->kf_place), free(r->kf_context), free(r->k_coarse), free(r->kf_coarse), free(r->live), free(r->q), free(r->rooms);
     free(r->ended), free(r->o_seen), free(r->o_began), free(r->waiting), free(r->wait), free(r->heeded), free(r->heed_w);
+    free(r->as_heard), free(r->heeded_as), free(r->framed);
     memset(r, 0, sizeof *r);
 }
 

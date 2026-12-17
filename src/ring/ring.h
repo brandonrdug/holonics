@@ -125,9 +125,9 @@ typedef struct Rings {
     /* Heard in order with nothing told or said of it (unsaid), whole turns wait and are scored a batch a launch against the
      * figures as they stand: as many as have closed since a figure was last founded, and no more than a figure holds on the
      * whole. A turn that founds one ends the batch, and those after it wait to be scored again. */
-    Met *waiting;
+    Met *waiting, *as_heard;     /* zoned: each turn moved to its centre, and as heard (about the middle) */
     Waiting *wait;
-    size_t n_wait, wait_cap, waiting_cap, turns, since_founded;
+    size_t n_wait, wait_cap, waiting_cap, as_heard_cap, turns, since_founded;
     bool wait_closed;            /* the last turn waiting has just closed: what follows it is its */
     bool whole;                  /* the turn being heard began at its first place */
     size_t code, ground_code, scored; /* what the symbols heard under the figures cost, and under the ground alone, in 2^-16
@@ -166,6 +166,11 @@ typedef struct Rings {
      * As a knower the rings say what follows a whole turn from the tier, and inside a turn from their own figures of whole turns
      * at each place: one figure a name draws blocks, its name's turns averaged at coarse zones (December 15, Neon's Phase B2:
      * these were two rings, each finding its own). */
+    /* Zoned, a turn is scored by each figure in two frames, moved to its centre and as heard, and counted in the one its figure
+     * codes it shorter (as heard where they tie); a figure is founded as its first turn was heard. A written digit moved is the same
+     * digit, and a sound keeps where it lies among the bands (December 17, the whole rung: moved alone named 477 of the 500 written
+     * and 305 of the 500 spoken, as heard alone 472 and 343, both 489 and 341; the frame of a new figure taken from the ground, 479
+     * and 303, every spoken turn then joining moved). */
     bool centred;                /* set by the caller before it is laid: one set of figures, several a name, each turn joining the
                                   * one of its name that scored it best (or founding one), its cells at a fine place and a coarse
                                   * zone about the turn's own centre, the fine backing off to the coarse, in the context of the four
@@ -177,8 +182,10 @@ typedef struct Rings {
     bool zoned, by_name, follows;
     struct Rings *names;         /* the tier that names, where they name */
     size_t zones;                /* the cells' places: the zones, or the turn's places where not zoned */
-    Met *heeded;                 /* a turn being heeded, kept to be named at zones about its centre, and the weights it was dealt */
-    size_t heeded_cap, *heed_w, heed_w_cap;
+    Met *heeded, *heeded_as;     /* a turn being heeded, kept to be named at zones about its centre and as heard, and the weights
+                                  * it was dealt */
+    size_t heeded_cap, heeded_as_cap, *heed_w, heed_w_cap;
+    size_t *framed, framed_cap;  /* zoned: what each figure scored a batch's turns at, moved or as heard, the better (moved: 1) */
 } Rings;
 
 void rings_init(Rings *r, size_t kinds, Simplex *mouth, Card *card); /* card NULL: the processor stands in */

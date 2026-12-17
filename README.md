@@ -390,6 +390,17 @@ This section is the one place the state is kept; it is rewritten in place.
   speaker never heard. Now a turn with no name heard with it joins the figure that scored it best (founding one only where none
   beats the ground, 24): taught in turn she names 332 of 500 spoken, more than asked, and 474 written. One figure a name, with
   `fine`, names 297 and draws 97 of 160: several a name stay; figures holding every band of a sound's 8 levels name 291 at 20 GB.
+- **Two frames** (the rings, zoned; the figures' smoothing dissected against the table of counts, December 17). Her figures
+  counted each turn at zones about its own centre (its places weighed by their kinds), so that a written digit moved is the same
+  digit; a sound's raster so moved loses where it lies among the bands. The table of counts on the spoken rasters (8 levels, each
+  speaker held out) names 2,031 of 3,000 as heard and 1,478 moved so (along time alone 1,951, along the bands alone 1,514). On the
+  whole rung with every turn as heard she named 343 of 500 spoken (the table, for that speaker, 343) and 472 written; moved, 305
+  and 477. Now each turn is scored by every figure both ways and counted in the one its figure codes it shorter, a figure founded
+  as its first turn was heard: the whole rung names 341 spoken and 489 written, drawings judged as asked 126 of 320 (128), every
+  row the same but open place 235 to 238 and prose 7 to 3; sound alone, 140, 327, 277, 267, 260, 312 (1,583 of 3,000; 1,571
+  moved, 117, 248, 234 for the first three as heard alone), every speaker keeping a turn of 28 by 28, every whole turn joining as
+  heard. Founded in the frame the ground preferred, two thirds of the spoken figures were founded moved and every spoken turn
+  then joined moved (303 and 479).
 - **The word between two names** (the binder's `seconds`; Brandon, December 16: the name two units on). With the binding rows'
   last prompt word moved into the answer ("Alice gave the book to Bob. Bob" for "thanked Alice", 65 rows) she wrote 13 exactly:
   the binder told nothing there (no edge after the hub last heard) and her contexts wrote a name of their own. The binder now
