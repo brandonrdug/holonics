@@ -408,6 +408,16 @@ This section is the one place the state is kept; it is rewritten in place.
   moved, 117, 248, 234 for the first three as heard alone), every speaker keeping a turn of 28 by 28, every whole turn joining as
   heard. Founded in the frame the ground preferred, two thirds of the spoken figures were founded moved and every spoken turn
   then joined moved (303 and 479).
+- **A name's pool as she names** (the rings, by_name; December 17). Sound alone she named far under the table of counts (speaker
+  4 held out: 267 of 500, the table 343): where the ground is all sound she founds a spoken figure for every few turns (439), and
+  a figure seen little backs off to the ground, every name's at once. Each name now keeps a pool, a figure's counts of every turn
+  begun after it, and as she names a turn each figure is scored over its name's pool, the pool less the figure's own counts (the
+  rest of its name) and its shares met halfway by the ground's (a pool dense with a name's turns says never with a certainty its
+  figures should not inherit), the ground beneath. The figures learn over the ground as before: learned over the pools, fewer
+  were founded (303 against 328) and the written lost their styles (478 named, every wrong one another digit), while the written
+  turns heard were named better over the pools as they were heard. The whole rung: spoken 355 of 500 (341), written 490 (489),
+  drawings judged and named as asked the same, the panel byte for byte the same. Sound alone, speaker 4: 326 (267); speech with no
+  ends given: 237 of 641 units (175; the table 322). Learned over the pools, sound alone named up to 344 and the stream 315.
 - **The word between two names** (the binder's `seconds`; Brandon, December 16: the name two units on). With the binding rows'
   last prompt word moved into the answer ("Alice gave the book to Bob. Bob" for "thanked Alice", 65 rows) she wrote 13 exactly:
   the binder told nothing there (no edge after the hub last heard) and her contexts wrote a name of their own. The binder now

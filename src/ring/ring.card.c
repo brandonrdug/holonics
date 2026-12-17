@@ -13,13 +13,17 @@ static void shares_of(RingOps o, size_t b, size_t f, size_t i, size_t *share, si
     const Met h = met_at(o.turn)[b * o.n_turn + i];
     size_t N = ((size_t)1 << o.bands) - 1, BC = o.band_contexts, H = ring_held(o.ringed), FC = ring_figure_contexts(o.ringed, BC, o.digits);
     const size_t *gp = word_at(o.g_place) + h.place * N * BAND, *gc = word_at(o.g_context) + h.place * BC * N * BAND;
-    const size_t *gk = o.zones_c ? word_at(o.g_coarse) + h.coarse * N * BAND : NULL;
+    const size_t *gk = o.zones_c ? word_at(o.g_coarse) + h.coarse * N * BAND : NULL, *pk = NULL, *pp = NULL, *pc = NULL;
     if (f == o.n_figure) {
-        ring_kinds(gk, gp, gc, NULL, NULL, NULL, o.kinds, o.bands, o.digits, h.context, 0, h.kind, share, below, whole);
+        ring_kinds(gk, gp, gc, NULL, NULL, NULL, NULL, NULL, NULL, o.kinds, o.bands, o.digits, h.context, 0, h.kind, share, below, whole);
         return;
     }
     if (o.figures) f = word_at(o.figures)[f];
-    ring_kinds(gk, gp, gc, o.zones_c ? word_at(o.f_coarse) + (f * o.zones_c + h.coarse) * H * BAND : NULL,
+    size_t pool = o.pools ? word_at(o.f_pool)[f] : NONE;
+    if (pool != NONE) /* the pool of the figure's name, where its name keeps it */
+        pk = o.zones_c ? word_at(o.p_coarse) + (pool * o.zones_c + h.coarse) * H * BAND : NULL, pp = word_at(o.p_place) + (pool * o.places + h.place) * H * BAND,
+        pc = word_at(o.p_context) + (pool * o.places + h.place) * FC * H * BAND;
+    ring_kinds(gk, gp, gc, pk, pp, pc, o.zones_c ? word_at(o.f_coarse) + (f * o.zones_c + h.coarse) * H * BAND : NULL,
                word_at(o.f_place) + (f * o.places + h.place) * H * BAND, word_at(o.f_context) + (f * o.places + h.place) * FC * H * BAND,
                o.kinds, o.bands, o.digits, h.context, o.ringed, h.kind, share, below, whole);
 }
@@ -93,12 +97,17 @@ KERNEL ring_count(RingOps o) {
     for (size_t b = 0; b < o.batch; b++) {
         const Met h = met_at(o.turn)[b * o.n_turn + i];
         size_t N = ((size_t)1 << o.bands) - 1, BC = o.band_contexts, H = ring_held(o.ringed), g = h.kind ^ (h.kind >> 1), n = 0;
-        size_t chosen = word_at(o.chosen)[b];
+        size_t chosen = word_at(o.chosen)[b], pool = o.pools ? word_at(o.t_pool)[b] : NONE;
         for (size_t band = o.bands; band-- > 0;) { /* each band along the kind's path; the figure's only at the nodes it holds */
             size_t bit = g >> band & 1, bc = ring_band_context(h.context, K, o.digits, band, o.bands), r = ring_held(o.ringed & (((size_t)1 << n) - 1));
             ADD(&word_at(o.g_place)[(h.place * N + n) * BAND + bit]), ADD(&word_at(o.g_context)[((h.place * BC + bc) * N + n) * BAND + bit]);
             if (o.zones_c) ADD(&word_at(o.g_coarse)[(h.coarse * N + n) * BAND + bit]);
             if (o.zones_c && o.ringed >> n & 1) ADD(&word_at(o.f_coarse)[(chosen * o.zones_c + h.coarse) * H * BAND + r * BAND + bit]);
+            if (pool != NONE && o.ringed >> n & 1) { /* and in the pool of the name it began after */
+                if (o.zones_c) ADD(&word_at(o.p_coarse)[(pool * o.zones_c + h.coarse) * H * BAND + r * BAND + bit]);
+                ADD(&word_at(o.p_place)[(pool * o.places + h.place) * H * BAND + r * BAND + bit]);
+                ADD(&word_at(o.p_context)[((pool * o.places + h.place) * ring_figure_contexts(o.ringed, BC, o.digits) + ring_figure_context(bc, o.ringed, o.digits)) * H * BAND + r * BAND + bit]);
+            }
             if (o.ringed >> n & 1)
                 ADD(&word_at(o.f_place)[(chosen * o.places + h.place) * H * BAND + r * BAND + bit]),
                     ADD(&word_at(o.f_context)[((chosen * o.places + h.place) * ring_figure_contexts(o.ringed, BC, o.digits) + ring_figure_context(bc, o.ringed, o.digits)) * H * BAND + r * BAND + bit]);
