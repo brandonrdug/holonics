@@ -478,7 +478,8 @@ static size_t next_class(const Hold *h, const Hold *above, size_t held, size_t h
 /* ---- the ear: an utterance as a raster -------------------------------------------------------------------------------------
  *
  * `waves ear DIR [PARTS]` hears each recording of DIR (16-bit mono WAV at 8 kHz, named DIGIT_SPEAKER_TAKE.wav) and prints it as a
- * raster: PARTS (16) equal parts of the utterance down, 28 bands of its spectrum across, each cell how loud the band was there,
+ * raster: PARTS (16) equal parts of the utterance down (or its parts told coarse first, several counts stacked: `1,2,4,8,13` is
+ * the whole, its halves, quarters, eighths and thirteenths, 28 rows, a written digit's turn), 28 bands of its spectrum across, each cell how loud the band was there,
  * in quarter binary places above 2^-12 of the utterance's loudest moment (0 to 48). A line `0 SPEAKER DIGIT CELLS...` a recording,
  * the speakers numbered from one in the order of their names, the recordings in the order of take, speaker and digit; the first
  * line `PARTS 28`. Every number is whole: the transform's turns are found by halving a turn's arc (square roots of whole numbers),
@@ -682,7 +683,9 @@ static int by_take(const void *a, const void *b) {
 
 static int by_name(const void *a, const void *b) { return strcmp(*(char *const *)a, *(char *const *)b); }
 
-static int run_ear(const char *dir, size_t parts) {
+static int run_ear(const char *dir, const char *told) { /* told: the parts, or several counts of parts stacked, "1,2,4,8,13" */
+    size_t tell[64], n_tell = 0, parts = 0;
+    for (const char *c = told; *c && n_tell < 64; c = strchr(c, ',') ? strchr(c, ',') + 1 : "") parts += tell[n_tell++] = strtoul(c, NULL, 10);
     DIR *d = opendir(dir);
     if (!d) fprintf(stderr, "waves: cannot open %s\n", dir), exit(1);
     Recording *rec = NULL;
@@ -713,7 +716,7 @@ static int run_ear(const char *dir, size_t parts) {
         size_t len, fold = 0;
         long long *x = wav_read(rec[i].path, &len);
         while (strcmp(names[fold], rec[i].speaker)) fold++;
-        ear_raster(&e, x, len, parts, cell);
+        for (size_t k = 0, at = 0; k < n_tell; at += tell[k++] * EAR_BANDS) ear_raster(&e, x, len, tell[k], cell + at);
         printf("0 %zu %zu", fold + 1, rec[i].digit);
         for (size_t c = 0; c < parts * EAR_BANDS; c++) printf(" %zu", cell[c]);
         putchar('\n'), free(x);
@@ -723,7 +726,7 @@ static int run_ear(const char *dir, size_t parts) {
 }
 
 int main(int argc, char **argv) {
-    if (argc > 2 && !strcmp(argv[1], "ear")) return run_ear(argv[2], argc > 3 ? strtoul(argv[3], NULL, 10) : 16);
+    if (argc > 2 && !strcmp(argv[1], "ear")) return run_ear(argv[2], argc > 3 ? argv[3] : "16");
     Card *card = NULL;
     if (argc > 1 && !strcmp(argv[argc - 1], "card")) {
         const char *why = "";
