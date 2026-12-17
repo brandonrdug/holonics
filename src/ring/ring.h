@@ -681,9 +681,10 @@ static inline void ring_node(const size_t *g_coarse, const size_t *g_place, cons
             rest[x] = qk && fk && qk[x] > fk[x] ? qk[x] - fk[x] : 0, rest[BAND + x] = qp[x] > fp[x] ? qp[x] - fp[x] : 0,
             rest[BAND + BAND + x] = qx[x] > fx[x] ? qx[x] - fx[x] : 0;
         ring_figure(qk ? rest : NULL, rest + BAND, rest + BAND + BAND, pc, r, r + BAND, BAND, pr + (BAND << 1 << 1), pr + (BAND << 1));
-        for (size_t x = 0; x < BAND; x++)
-            pr[(BAND << 1 << 1) + x] = (pr[(BAND << 1 << 1) + x] + r[x]) >> 1, pr[(BAND << 1) + x] = (pr[(BAND << 1) + x] + r[BAND + x]) >> 1,
-            pr[(BAND << 1 << 1) + BAND + BAND + x] = (pr[(BAND << 1 << 1) + BAND + BAND + x] + r[BAND * (1 + 1 + 1) + x]) >> 1;
+        for (size_t x = 0; x < BAND; x++) {
+            pr[(BAND << 1 << 1) + x] = (pr[(BAND << 1 << 1) + x] + r[x]) >> 1, pr[(BAND << 1) + x] = (pr[(BAND << 1) + x] + r[BAND + x]) >> 1;
+            if (p_coarse) pr[(BAND << 1 << 1) + BAND + BAND + x] = (pr[(BAND << 1 << 1) + BAND + BAND + x] + r[BAND * (1 + 1 + 1) + x]) >> 1;
+        }
         pc = p_coarse ? pr + (BAND << 1 << 1) + BAND + BAND : pc, p1 = pr + (BAND << 1 << 1), pg = pr + (BAND << 1);
     }
     if (f_place && held >> n & 1)
