@@ -353,6 +353,22 @@ This section is the one place the state is kept; it is rewritten in place.
   sound, and "six" is the one name the sound parts. Plain's first pixel after a name has 199 of 1,000 of her flow, and the pixel
   band drawn as a closed turn weighs it by the band's flow (some 0.3): the square kept it (its drive 542 of 1,000). Plain's full
   stops are drawn at the contexts' own share at a word's end (12% to 30%, some 8 letters of context): no organ adds them.
+- **Sound as a raster** (`waves ear`, `fine`, the rings' keeping; Fable's evening plan of December 16, work 1). An utterance is
+  heard as windows of 256 samples a quarter apart, turned by a radix-two transform in whole numbers (its turns found by halving an
+  arc), its power in 28 bands read in quarter places below its loudest moment, the moments dealt into 28 equal parts: a raster of
+  a written digit's 784 places (the codex/transport branch's instrument, byte for byte). Laid as the written digits are (a name,
+  the raster, the name; 8 levels on one scale; a written digit's ink at the top kind; the spoken named apart), in the whole rung's
+  world: she names 281 of 500 spoken digits of a speaker never heard (main 36, its table of counts 346), the written 474, sums 200
+  of 200, drawings judged 125 of 160. Sound alone, each speaker held out in turn, every one keeps a turn of 28 by 28: 161, 257,
+  264, 232, 282, 189 (her lattice's raster kept one for three of six). The rings had kept their first period after 256 pixels, a
+  third of the first raster, a sound's: 7, and the turn came out 7 by 4 by 28, whose centred zones left a turn's second and third
+  places unknown, the rings' share told whole and even over the kinds there (salt in every written drawing: 20 of 160). Where
+  other symbols part the runs of kinds a period is now kept once a run has ended and where the doubling before agrees (held, the
+  best went 7, 14, 28); the reference keeps the same rule and its small named worlds keep their rings a doubling later and draw
+  worse. With `fine` a figure holds the band below the coarse one too, a sound's level and not loud or quiet alone (203 named
+  without it); founding a figure only where the figures misname the turn named as many and drew 120, and was taken back. On main's
+  own world the rule keeps the written 478 and drawings 127 (129), every kind's score within one. Open: the taught pass on the
+  whole rung (the run watchdog stops a run past 300 seconds with the card under half busy), and both senses' turns in one ear.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
