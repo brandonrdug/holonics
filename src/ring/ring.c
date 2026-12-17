@@ -204,7 +204,8 @@ static void figure_counted(const Rings *r, size_t *by_coarse, size_t *by_place, 
         size_t bit = g >> band & 1, at = ring_held(r->ringed & (((size_t)1 << n) - 1));
         if (by_coarse && r->ringed >> n & 1) by_coarse[(c * H + at) * BAND + bit]++;
         if (r->ringed >> n & 1)
-            by_place[(p * H + at) * BAND + bit]++, by_context[((p * BC + ring_band_context(k, r->kinds, digits_of(r), band, r->bands)) * H + at) * BAND + bit]++;
+            by_place[(p * H + at) * BAND + bit]++,
+                by_context[((p * BC + ring_figure_context(ring_band_context(k, r->kinds, digits_of(r), band, r->bands), r->ringed, digits_of(r))) * H + at) * BAND + bit]++;
         n = (n << 1) + 1 + bit;
     }
 }
@@ -342,7 +343,9 @@ static void adopt(Rings *r, size_t period, size_t phase, bool up) {
     }
     r->ring = room_for(r->ring, &r->ring_cap, r->n_ring + 1, sizeof *r->ring);
     r->ring[r->n_ring++] = (Ring){period, phase, nought(period, sizeof(size_t)), r->heard};
-    r->ringed |= 1; /* the figures hold the coarse band, the band their rings were found on */
+    r->ringed |= r->fine && r->nodes > 1 + 1 ? 1 | 1 << 1 | 1 << 1 << 1 | RING_ONE_BAND : 1; /* the figures hold the coarse band, the
+                                                                                        * band their rings were found on (`fine`:
+                                                                                        * and the band below it) */
     lay(r);
 }
 
@@ -860,7 +863,7 @@ void rings_init(Rings *r, size_t kinds, Simplex *mouth, Card *card) {
 
 void rings_name(Rings *r) {
     Rings *t = r->names = nought(1, sizeof *t);
-    rings_init(t, r->kinds, r->mouth, r->stands_in ? NULL : r->card), t->zoned = t->by_name = t->follows = true, tier_sync(r);
+    rings_init(t, r->kinds, r->mouth, r->stands_in ? NULL : r->card), t->zoned = t->by_name = t->follows = true, t->fine = r->fine, tier_sync(r);
     for (size_t i = 0; i < r->n_ring; i++) adopt(t, r->ring[i].period, r->ring[i].at, false);
     for (size_t i = 0; i < r->n_above; i++) adopt(t, r->above[i].period, r->above[i].at, true);
 }

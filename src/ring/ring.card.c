@@ -103,7 +103,7 @@ KERNEL ring_count(RingOps o) {
             if (o.zones_c && o.ringed >> n & 1) ADD(&word_at(o.f_coarse)[(chosen * o.zones_c + h.coarse) * H * BAND + r * BAND + bit]);
             if (o.ringed >> n & 1)
                 ADD(&word_at(o.f_place)[(chosen * o.places + h.place) * H * BAND + r * BAND + bit]),
-                    ADD(&word_at(o.f_context)[((chosen * o.places + h.place) * ring_figure_contexts(o.ringed, BC, o.digits) + bc) * H * BAND + r * BAND + bit]);
+                    ADD(&word_at(o.f_context)[((chosen * o.places + h.place) * ring_figure_contexts(o.ringed, BC, o.digits) + ring_figure_context(bc, o.ringed, o.digits)) * H * BAND + r * BAND + bit]);
             n = (n << 1) + 1 + bit;
         }
     }
