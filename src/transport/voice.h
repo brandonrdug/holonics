@@ -11,7 +11,7 @@ typedef struct {
     Saying saying;
     LagLaw *rule;
     size_t *last, *seen, *flow, last_cap, seen_cap, flow_cap;
-    size_t n, step, moved, trials, width;
+    size_t n, step, moved, trials, width, epoch;
     size_t mass[SPAN_PLACES + 1], scale[SPAN_PLACES + 1], total;
     Quota paid[SPAN_PLACES + 1];
     bool pending, dirty, active, relative, paired;

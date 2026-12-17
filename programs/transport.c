@@ -167,6 +167,57 @@ static void paired_check(void) {
     saying_free(&s);
 }
 
+static void recycled_check(void) {
+    Holarchy h;
+    holarchy_init(&h,2);
+    Registers r;
+    holarchy_registers_init(&r,&h);
+    r.kinds = 8;
+    (void)holarchy_registers(&r);
+    Runs *tree = &h.lv[0].runs;
+    for (size_t j = 0; j < 40; j++) (void)runs_child(tree,0,j,NONE);
+    size_t middle = runs_child(tree,1,4,NONE), end = runs_child(tree,middle,5,NONE);
+    h.lv[0].at = 1; /* the surviving prefix */
+    r.unit_cap = h.counted_cap = tree->n_nodes;
+    r.unit_n = nought(r.unit_cap,sizeof(size_t)), r.unit_seen = nought(r.unit_cap,sizeof(bool));
+    h.through = nought(h.counted_cap,sizeof(size_t)), h.ended = nought(h.counted_cap,sizeof(size_t));
+    h.units = r.n_units = 14;
+    h.through[1] = 11;
+    h.ended[1] = r.unit_n[1] = 2;
+    h.through[40] = h.ended[40] = r.unit_n[40] = 3;
+    h.through[middle] = h.through[end] = h.ended[end] = r.unit_n[end] = 9;
+    for (size_t i = 0; i < 384; i++) simplex_step(&h.lv[0].m,(i*i+i/7)%8);
+    simplex_ensure_port(&h.lv[1].m,2);
+    UnitAge u = {.h=&h};
+    Knower upper = unit_age_above(&u), lower = unit_age_knower(&u);
+    upper.hear(upper.self,2);
+    if (!u.n) refuse("no live visit before compaction");
+    size_t key = r.kinds+end;
+    (void)runs_child(&r.seconds,0,key,1);
+    (void)runs_child(&r.cross,0,key,1);
+    (void)runs_child(&r.links,0,key,1);
+    (void)exposure(&r.role,&key,1,1,NULL);
+    (void)exposure(&r.condition,&key,1,1,NULL);
+    holarchy_compact(&h,h.lv[0].m.n_v);
+    if (h.spelling_epoch || r.seconds.n_nodes != 2) refuse("a harmless compact lost evidence");
+    holarchy_compact(&h,16);
+    if (!h.spelling_epoch || !tree->n_gone) refuse("the test did not retire a spelling");
+    size_t recycled = runs_child(tree,0,88,NONE);
+    if (recycled != end || r.seconds.n_nodes != 1 || r.cross.n_nodes != 1 || r.links.n_nodes != 1)
+        refuse("reused spelling with a prior identity");
+    if (h.units != 2 || h.through[1] != 2 || h.ended[1] != 2 || r.n_units != 2 ||
+        h.through[middle] || h.ended[recycled] || !r.unit_seen[1] || r.unit_seen[recycled])
+        refuse("retired spelling mass remained at a prefix");
+    if (r.role.address.n_nodes != 1 || r.condition.address.n_nodes != 1 ||
+        exposure(&r.role,&key,1,NONE,NULL) != exposure_rate(1,1))
+        refuse("a surviving rate was not independent of the old address");
+    size_t state = 0, tilt[8] = {0};
+    if (lower.says(lower.self,tilt,8,&state) || u.n || u.step) refuse("a recycled port inherited a visit");
+    unit_age_free(&u);
+    holarchy_registers_free(&r);
+    holarchy_free(&h);
+}
+
 /* A peer sees an unlabelled turn, then its continuation, on the very
  * same interface used by the rings. A question cannot update an edge.
  * The amount it gives the winner comes out of the earlier grant. */
@@ -285,6 +336,7 @@ static void check(Card *card) {
     check_subset();
     exit_check();
     paired_check();
+    recycled_check();
     hearing_check(card);
     cohort_check();
     compare_check(card);

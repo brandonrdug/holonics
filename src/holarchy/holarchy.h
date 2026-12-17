@@ -109,6 +109,7 @@ struct Registers;
 typedef struct {
     Level *lv;
     size_t n, cap;
+    size_t spelling_epoch;             /* invalidates ephemeral port addresses across compaction */
     struct Registers *binder;          /* the binder knowing her letters (holarchy_registers), which reads her medium's counts */
     size_t *cut0;                      /* level 0's cut, the separators the binder's last two cuts agree on as the moment began: by
                                         * symbol below n_cut0, CUT_SEP where a run ends before and after it, CUT_WORD where it does
@@ -155,7 +156,7 @@ typedef struct {
     size_t *wrote, n_wrote, wrote_cap; /* while she says: level 1's units since the prompt began, those heard and then her own */
     size_t *wrote_in, wrote_from;      /* for each, the lendings that took it, a binary place each; where her own begin */
     size_t *beside, beside_cap;        /* what a knower lends beside the contexts: the ports, then their masses */
-    /* By node of level 0's runs: the units heard that pass through its run and that are its run; and how many it has cut. */
+    /* By level 0 node, the units still represented through it, ending there, and in total. */
     size_t *through, *ended, counted_cap, units;
     /* The class held, told to the letters as she says (holarchy_voice): its paying units laid with their bags, by their counts. */
     bool voiced, saying, say_began;

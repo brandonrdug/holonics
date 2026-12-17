@@ -620,6 +620,14 @@ int main(int argc, char **argv) {
     }
     places = rings_places(&r);
     size_t after[6], apart_from[6];
+    /* The same learned counts go through the panel's surface changes.
+     * Subsequent names and actual drawings must still match the reference. */
+    Card *other = card_here();
+    rings_surface(&r,other);
+    rings_surface(&r,other);
+    rings_surface(&r,NULL);
+    rings_surface(&r,card);
+    card_close(other);
     for (size_t t = 0; t < 6; t++) { /* a line begun with a name: the square she says, and the symbol she says after it */
         size_t name = 2 + t % 3;
         holarchy_reset(&sees), holarchy_hear(&sees, 5), holarchy_hear(&sees, name);

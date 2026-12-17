@@ -1114,15 +1114,29 @@ size_t rings_write(Rings *r, size_t *out) {
     return r->places;
 }
 
+/* Ring scratch belongs to this reader, even on a caller-owned surface.
+ * Keep the same inventory for construction, transfer and destruction. */
+static void surface_scratch(Rings *r, bool open) {
+    RingOps *o = &r->on;
+    size_t *work[] = {&o->turn,&o->weight,&o->chosen,&o->share,&o->below,&o->whole,&o->mantissa,
+                      &o->moves,&o->fin,&o->drive,&o->ground,&o->part,&o->parts,&o->f_pool,&o->t_pool};
+    for (size_t i = 0; i < sizeof work / sizeof *work; i++) {
+        if (open) *work[i] = card_span(r->card);
+        else card_unspan(r->card,*work[i]);
+    }
+}
+
+static void close_surface(Rings *r) {
+    unlay(r);
+    surface_scratch(r,false);
+    if (r->stands_in) card_close(r->card);
+}
+
 void rings_init(Rings *r, size_t kinds, Simplex *mouth, Card *card) {
     memset(r, 0, sizeof *r);
     r->kinds = kinds, r->mouth = mouth, r->stands_in = !card, r->card = card ? card : card_here();
     card_load(r->card, "ring", ring_lanes);
-    RingOps *o = &r->on;
-    o->turn = card_span(r->card), o->weight = card_span(r->card), o->chosen = card_span(r->card);
-    o->share = card_span(r->card), o->below = card_span(r->card), o->whole = card_span(r->card), o->mantissa = card_span(r->card);
-    o->moves = card_span(r->card), o->fin = card_span(r->card), o->drive = card_span(r->card), o->ground = card_span(r->card);
-    o->part = card_span(r->card), o->parts = card_span(r->card), o->f_pool = card_span(r->card), o->t_pool = card_span(r->card);
+    surface_scratch(r,true);
     lay(r);
 }
 
@@ -1135,6 +1149,7 @@ void rings_name(Rings *r) {
 
 void rings_surface(Rings *r, Card *card) {
     if (r->names) rings_surface(r->names, card);
+    if (r->card == card || (!card && r->stands_in)) return;
     RingOps *o = &r->on;
     size_t gp = by_place_room(r), gc = by_context_room(r), fp = r->laid * fig_place_room(r), fc = r->laid * fig_context_room(r);
     size_t gk = r->zones_c ? by_coarse_room(r) : 0, fk = r->laid * fig_coarse_room(r);
@@ -1145,15 +1160,17 @@ void rings_surface(Rings *r, Card *card) {
     if (gk) card_get(r->card, b + gp + gc + fp + fc, o->g_coarse, gk), card_get(r->card, b + gp + gc + fp + fc + gk, o->f_coarse, fk);
     if (pp) card_get(r->card, p, o->p_place, pp), card_get(r->card, p + pp, o->p_context, pc); /* and the names' pools */
     if (pk) card_get(r->card, p + pp + pc, o->p_coarse, pk);
-    r->stands_in = !card, r->card = card ? card : card_here(); /* where it stood is left to its owner */
+    close_surface(r); /* counts copied above, the old allocations can retire */
+    r->stands_in = !card, r->card = card ? card : card_here();
     card_load(r->card, "ring", ring_lanes);
-    size_t *span[] = {&o->turn, &o->weight, &o->chosen, &o->share, &o->below, &o->whole, &o->mantissa, &o->moves, &o->fin, &o->drive,
-                      &o->ground, &o->part, &o->parts, &o->f_place, &o->f_context, &o->p_place, &o->p_context, &o->p_coarse, &o->f_pool, &o->t_pool};
+    surface_scratch(r,true);
+    size_t *span[] = {&o->f_place, &o->f_context, &o->p_place, &o->p_context, &o->p_coarse};
     for (size_t k = 0; k < sizeof span / sizeof *span; k++) *span[k] = card_span(r->card);
     o->g_place = card_alloc(r->card, gp), o->g_context = card_alloc(r->card, gc);
     card_hold(r->card, o->f_place, fp), card_hold(r->card, o->f_context, fc);
     card_put(r->card, o->g_place, b, gp), card_put(r->card, o->g_context, b + gp, gc);
     card_put(r->card, o->f_place, b + gp + gc, fp), card_put(r->card, o->f_context, b + gp + gc + fp, fc);
+    o->zones_c = r->zones_c;
     if (gk) {
         o->g_coarse = card_alloc(r->card, gk), o->f_coarse = card_span(r->card), card_hold(r->card, o->f_coarse, fk);
         card_put(r->card, o->g_coarse, b + gp + gc + fp + fc, gk), card_put(r->card, o->f_coarse, b + gp + gc + fp + fc + gk, fk);
@@ -1168,13 +1185,7 @@ void rings_free(Rings *r) {
     for (size_t i = 0; i < r->n_clocks; i++) free(r->clock[i].after), free(r->clock[i].age);
     free(r->clock);
     if (r->names) rings_free(r->names), free(r->names), r->names = NULL;
-    const RingOps *o = &r->on;
-    figures_free(r), tried_free(r), unlay(r);
-    card_unspan(r->card, o->turn), card_unspan(r->card, o->weight), card_unspan(r->card, o->chosen);
-    card_unspan(r->card, o->share), card_unspan(r->card, o->below), card_unspan(r->card, o->whole), card_unspan(r->card, o->mantissa);
-    card_unspan(r->card, o->moves), card_unspan(r->card, o->fin), card_unspan(r->card, o->drive), card_unspan(r->card, o->ground);
-    card_unspan(r->card, o->part), card_unspan(r->card, o->parts);
-    if (r->stands_in) card_close(r->card);
+    figures_free(r), tried_free(r), close_surface(r);
     for (size_t i = 0; i < r->n_ring; i++) free(r->ring[i].line);
     free(r->ring), free(r->above), free(r->tried), free(r->figure), free(r->factorial.at), free(r->turn), free(r->back), free(r->zeros);
     free(r->k_place), free(r->k_context), free(r->kf_place), free(r->kf_context), free(r->k_coarse), free(r->kf_coarse), free(r->live), free(r->q), free(r->rooms);

@@ -647,6 +647,30 @@ provides a physical constraint on possible responses. It supplies no
 reason to spend equal prediction authority on the two parts. The ordinary
 reader keeps its original chart.
 
+## What survives a change of storage
+
+An address used by the lower spelling tree can be returned to the pool under
+`budget=`. At such a retirement withdraw the whole subtree's count once
+from each surviving prefix and from the total. The prefix's own endings
+remain. The [regression](../programs/transport.c) releases a nested subtree
+and a separate root child in the same operation. The parent goes from
+eleven passages to its own two endings. A new word then takes the retired
+number. After reuse the parent may have a higher address than its child.
+
+The present policy is conservative. Once the bottom level releases any
+spelling, start the dictionaries keyed by spelling number and the live
+passages afresh. Keep the cut, counts of surviving units, unconditional
+exposure rates and the learned law of return at the upper level. Discard
+the upper reader's most recent visit addresses. This also discards some
+associations among surviving words. None of the mixed-world accuracy
+tables above enabled the storage limit.
+
+A surface change has a different meaning. The figures, contexts, coarse
+bands and pools are still the same ones. Copy their counts, release the
+old allocations belonging to this reader, and close only a stand-in the
+reader itself created. The [reference check](../programs/rings.c) moves a
+trained reader between surfaces before asking the original questions.
+
 ## Reproducing the development measurements
 
 The data-free tests and formal checks need no private corpus.

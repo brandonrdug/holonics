@@ -965,6 +965,8 @@ void holarchy_lay(Holarchy *h, Card *card) {
     for (size_t k = 0; k < h->n; k++) simplex_lay(&h->lv[k].m, card);
 }
 
+static void addresses_retired(Registers *r);
+
 /* Level k's runs kept to `keep` where they hold more: a run no place is hearing and none goes on from is let go, at the bottom
  * the runs that ended least first, whole bins of their binary places, the oldest first; its unit's number is not taken again,
  * and the unit is spelled by nothing from then on (what level 1 lends of it lends nothing).
@@ -1012,6 +1014,21 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
     free(left), free(up_of);
     for (size_t x = 1; x < n; x++) pin[x] = out[x]; /* now: let go */
     free(out);
+    /* Withdraw the mass of each retired subtree exactly once. A retained
+     * prefix can itself be a complete spelling. Its own end survives.
+     * Do this before any link to an ancestor can be recycled. */
+    if (!k) for (size_t x = 1; x < n && x < h->counted_cap; x++) {
+        if (!pin[x] || !h->through[x]) continue;
+        size_t parent = R->node[x].parent;
+        if (parent && pin[parent]) continue;
+        size_t amount = h->through[x];
+        if (h->units < amount) refuse("more retired than heard");
+        h->units -= amount;
+        for (size_t a = R->node[x].parent; a; a = R->node[a].parent) {
+            if (a >= h->counted_cap || h->through[a] < amount) refuse("an underfunded prefix");
+            h->through[a] -= amount;
+        }
+    }
     for (size_t x = 1; x < n; x++) { /* each parent's children kept in one pass (one at a time, level 1's root, a child for each
                                        * unit it begins with, took 18 of the 21 seconds a 64 MB hearing let go) */
         if (!pin[x] || bin_of[R->node[x].parent] == NONE) continue;
@@ -1034,6 +1051,10 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
                                                                                                               * count of it, gone */
         R->gone = room_for(R->gone, &R->gone_cap, R->n_gone + 1, sizeof *R->gone), R->gone[R->n_gone++] = x;
         if (!k && x < h->counted_cap) h->ended[x] = h->through[x] = 0;
+    }
+    if (!k && R->n_nodes-R->n_gone != live) {
+        h->spelling_epoch = hold_sum(h->spelling_epoch,1,"a spelling epoch");
+        if (h->binder) addresses_retired(h->binder);
     }
     free(pin), free(bin_of);
     size_t all = 0, at = 0; /* the pool of children packed anew: a node taken again had its children laid at the pool's end, and
@@ -1329,6 +1350,41 @@ static void passage_rest(Reach *g) { /* a prompt's start, or a rest the caller s
     g->hist.n = g->regs.n = 0, g->stretch.n = 0, row_put(&g->stretch, 0);
     g->from = NONE, g->last = START, g->open = 0, g->pending = NONE, g->told = NONE, g->at = 0, g->hub = NONE;
     g->units = 0, g->second = g->second_before = NONE;
+    g->remaining = g->hits = g->tries = g->hub_at = 0;
+}
+
+/* An observation quoted without any spelling detail is still meaningful.
+ * The specialised addresses can be assigned to different spellings. */
+static void keep_root(Exposure *s) {
+    if (!s->address.n_nodes) return;
+    Distinction root = s->by[0];
+    runs_free(&s->address), runs_init(&s->address,0);
+    free(s->by);
+    s->by = nought(1,sizeof *s->by), s->room = 1, s->by[0] = root;
+}
+
+/* A node number is local to one lifetime of a spelling tree. In bounded
+ * hearings restart the dictionaries that use these numbers as keys or
+ * destinations before a retired address can be handed out again. Keep
+ * the cut, counts on surviving words, and address-independent clocks. */
+static void addresses_retired(Registers *r) {
+    const Runs *spelling = &r->h->lv[0].runs;
+    r->n_units = 0;
+    if (r->unit_cap) memset(r->unit_seen,0,r->unit_cap*sizeof *r->unit_seen);
+    for (size_t i = 1; i < r->unit_cap && i < spelling->n_nodes; i++) if (r->unit_n[i]) {
+        r->n_units = hold_sum(r->n_units,r->unit_n[i],"the remaining units");
+        for (size_t j = i; j && !r->unit_seen[j]; j = spelling->node[j].parent)
+            r->unit_seen[j] = true;
+    }
+    runs_free(&r->edges), runs_init(&r->edges,NONE), r->tally.n = 0;
+    runs_free(&r->cedges), runs_init(&r->cedges,NONE), r->ctally.n = 0;
+    runs_free(&r->seconds), runs_init(&r->seconds,NONE);
+    runs_free(&r->cross), runs_init(&r->cross,0);
+    runs_free(&r->links), runs_init(&r->links,0);
+    free(r->visits), r->visits = NULL, r->visits_cap = 0;
+    free(r->rates), r->rates = NULL, r->rates_cap = 0;
+    keep_root(&r->condition), keep_root(&r->role);
+    for (size_t i = 0; i < r->n_reach; i++) passage_rest(r->reach+i);
 }
 
 /* The caller's brackets and rests as the last cut read them: the counters and the steps learn beside the binder, on threads of
@@ -1789,8 +1845,10 @@ static void unit_ends(Registers *r, Reach *g, bool learn) {
     if (learn && (u = node_of_letters(r, g->hist.at + start, n)) != NONE) { /* heard whole: counted at level 0's run, and its
                                                                                * letters and those that begin it named */
         const Runs *R = &r->h->lv[0].runs;
-        if (u >= r->unit_cap) {
-            size_t cap = room_past(R->n_nodes > u ? R->n_nodes : u + 1);
+        /* After a compact a child may have a lower address than its
+         * parent. The prefix walk must cover the whole current tree. */
+        if (R->n_nodes > r->unit_cap) {
+            size_t cap = room_past(R->n_nodes);
             r->unit_n = resized(r->unit_n, cap, sizeof *r->unit_n), r->unit_seen = resized(r->unit_seen, cap, sizeof *r->unit_seen);
             memset(r->unit_n + r->unit_cap, 0, (cap - r->unit_cap) * sizeof *r->unit_n);
             memset(r->unit_seen + r->unit_cap, 0, (cap - r->unit_cap) * sizeof *r->unit_seen), r->unit_cap = cap;

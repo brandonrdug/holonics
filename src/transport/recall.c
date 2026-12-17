@@ -221,7 +221,10 @@ static void unit_prepare(UnitAge *u) {
     }
 }
 
+static void unit_rest(void *self);
+
 static void unit_visit(UnitAge *u, size_t sym, bool learn) {
+    if (u->epoch != u->h->spelling_epoch) unit_rest(u);
     if (u->h->many) return;
     Simplex *m = &u->h->lv[1].m;
     size_t p = sym < m->port_of_len ? m->port_of[sym] : NONE;
@@ -241,6 +244,7 @@ static void unit_visit(UnitAge *u, size_t sym, bool learn) {
 
 static void unit_rest(void *self) {
     UnitAge *u = self;
+    u->epoch = u->h->spelling_epoch;
     for (size_t i = 0; i < u->n; i++) u->last[u->seen[i]] = 0;
     u->step = u->n = 0;
     u->pending = u->active = u->dirty = false;
@@ -254,6 +258,7 @@ static void unit_letter(void *self, size_t sym) {
 
 static bool unit_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     UnitAge *u = self;
+    if (u->epoch != u->h->spelling_epoch) unit_rest(u);
     if (!u->n || u->h->many) return false;
     if (u->dirty) unit_prepare(u);
     *state = 0;
