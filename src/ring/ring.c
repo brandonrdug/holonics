@@ -424,12 +424,6 @@ static size_t joins(const Rings *r, const size_t *fin, size_t began, size_t F) {
         for (size_t i = 0; i < F; i++)
             if (name_of(&r->figure[i]) == began && (c == F || above(fin[i << 1], fin[(i << 1) + 1], fin[c << 1], fin[(c << 1) + 1]))) c = i;
         if (c == F) return F;
-        size_t best = 0; /* the figure that scored it best of all: where its name is the turn's, the figures name it right and none
-                          * is founded (one figure a name where more do not pay: a voice's figure took names from the speaker never
-                          * heard; December 16 evening plan, work 1.3) */
-        for (size_t i = 1; i < F; i++)
-            if (above(fin[i << 1], fin[(i << 1) + 1], fin[best << 1], fin[(best << 1) + 1])) best = i;
-        if (name_of(&r->figure[best]) == began) return c;
         size_t lf = HOLD_FRACTION * fin[(F << 1) + 1] + SPAN_PLACES - hold_places(fin[F << 1]), lc = HOLD_FRACTION * fin[(c << 1) + 1] + SPAN_PLACES - hold_places(fin[c << 1]);
         return lc > lf + hold_places(heard) * hold_places(heard) ? F : c;
     }
