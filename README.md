@@ -384,8 +384,9 @@ This section is the one place the state is kept; it is rewritten in place.
   `lay` on `waves ear DIR 1,2,4,8,13`, the written ink at 7, the spoken named A to J; its shown and judge's rasters by `ink`), the
   spoken shown apart (a second `shown=`) and the panel's spoken rows of cells gone. Against main's rung before, rows moved: open
   exact 6 to 3 (place 233 to 221, closed 142 to 148), close exact 3 to 4, word place 80 to 120, tag 222 to 259, prose 7 to 12,
-  xfresh 589 to 602; every sum, count, bind and name row the same. Open: the taught pass on the whole rung (the run watchdog
-  stops a run past 300 seconds with the card under half busy).
+  xfresh 589 to 602; every sum, count, bind and name row the same. Shown one after another and taught as she goes (the whole
+  rung in 358 seconds, past the run watchdog on Brandon's word), the spoken fall from 304 to 243 (her lattice's raster fell from
+  201 to 87) and the written stay at 478. One figure a name, with `fine`, names 297 and draws 97 of 160: several a name stay.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
