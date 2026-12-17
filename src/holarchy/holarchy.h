@@ -248,6 +248,8 @@ typedef struct {
     Row hist, regs, stretch;           /* the passage's symbols since its rest; its registers; where each stretch's begin */
     size_t from, last, open, pending;  /* the unit begun (NONE: none), the hub last, brackets open, the register whose hub after is
                                         * still to come (NONE: none) */
+    size_t units, second, second_before; /* the units of the stretch so far, its second unit (NONE: none yet), the stretch before's */
+    size_t hub, hub_at;                /* a unit told as the stretch's second, from the stretch before's (NONE: none), and how far */
     size_t told, at, hits, tries, y1, y2; /* the register told (NONE: none), how far, its edge's hits and tries; the last two symbols
                                            * heard */
     bool apart;                        /* the last symbol was another's */
@@ -274,6 +276,8 @@ typedef struct Registers {
     size_t n_units;
     Runs edges;                /* the edges, a tree of their four keys, each leaf's n where its hits and tries lie in tally */
     Row tally;                 /* by edge: its hits, then its tries */
+    Runs seconds;              /* a stretch's second unit after the stretch before's: the units as keys, each node's n how often
+                                * (the verb of a line from the verb of the line before: "gave" then "thanked") */
     Runs cedges;               /* the same keyed by the hubs' classes, where the caller gives them (class_of): an edge never hit */
     Row ctally;                /* by its units falls back to its classes' (Fable's plan, work 4) */
     size_t (*class_of)(const void *of, size_t unit); /* set by the caller: level 1's class of a unit of level 0, NONE for none */

@@ -390,6 +390,13 @@ This section is the one place the state is kept; it is rewritten in place.
   speaker never heard. Now a turn with no name heard with it joins the figure that scored it best (founding one only where none
   beats the ground, 24): taught in turn she names 332 of 500 spoken, more than asked, and 474 written. One figure a name, with
   `fine`, names 297 and draws 97 of 160: several a name stay; figures holding every band of a sound's 8 levels name 291 at 20 GB.
+- **The word between two names** (the binder's `seconds`; Brandon, December 16: the name two units on). With the binding rows'
+  last prompt word moved into the answer ("Alice gave the book to Bob. Bob" for "thanked Alice", 65 rows) she wrote 13 exactly:
+  the binder told nothing there (no edge after the hub last heard) and her contexts wrote a name of their own. The binder now
+  counts each stretch's second unit after the stretch before's; where a stretch begins with a register the stretch before held
+  (a name bound again) and nothing is told, it tells the commonest second (after "gave": "thanked" 410 of 1,631, "greeted" 407,
+  "hugged" and "called" 399), and the edges then tell the name: 24 of 65 exact, the name her second word in 32 (18). On the whole
+  rung every name, drawing and row the same but two prose rows' tails (prose place 73 to 7 of 1,000, exact none either way).
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
