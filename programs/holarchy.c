@@ -550,10 +550,10 @@ static void run_places(void) {
     free(voices);
 }
 
-/* Questions over `forks` forked processes, each a run of them in turn, alone on the cores and off the card, each question beginning
- * where the hearing left her, so the answers (`size` octets each, shared) are the same from one process as from many. A row of
- * text carries on only her carried remainders, kept before the forks and taken again as each begins (afresh); a raster carries the
- * rings' phases and the figures' weights too, so from question `alone` on each is a process of its own. */
+/* Questions over `forks` forked processes, alone on the cores and off the card, each question beginning where the hearing left her,
+ * so the answers (`size` octets each, shared) are the same from one process as from many. A row of text carries on only her carried
+ * remainders, kept before the forks and taken again as each begins (afresh); a raster carries the rings' phases and the figures'
+ * weights too, so from question `alone` on each is a process of its own, forked before any row is asked there. */
 typedef struct { Simplex *m; size_t remainder, n; word *places; } Kept;
 static Kept *kept;
 static size_t n_kept, kept_cap;
@@ -609,6 +609,9 @@ static bool named_served(size_t slots) { /* the panel's side: each turn put, nam
 }
 
 typedef void Ask(void *ctx, size_t i, unsigned char *out);
+/* Questions 0 to n: those from `alone` on a process each, forked as the hearing left her from whichever process is free, and then
+ * those under `alone` in the process each is dealt to, in turn (a raster asked after a row read what the row left in its process,
+ * and its answer hung on which process asked it). */
 static unsigned char *asked_apart(size_t n, size_t alone, size_t size, Ask *ask, void *ctx) {
     unsigned char *all = mmap(NULL, n * size + 1, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
     size_t ways = forks ? forks : (size_t)sysconf(_SC_NPROCESSORS_ONLN);
@@ -622,17 +625,22 @@ static unsigned char *asked_apart(size_t n, size_t alone, size_t size, Ask *ask,
         if (apart.room == MAP_FAILED) fprintf(stderr, "holarchy: no room shared\n"), exit(1);
         panel_rings->apart = named_apart, panel_rings->apart_ctx = NULL;
     }
+    size_t *next = mmap(NULL, sizeof *next, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0); /* the next question past the
+                                                         * rows, taken by whichever process is free: a name's drawings are one
+                                                         * question of seconds, and dealt in turn the 20 of them fell to 3 of 24 */
+    if (next == MAP_FAILED) fprintf(stderr, "holarchy: no room shared\n"), exit(1);
+    *next = alone;
     pid_t *worker = calloc(ways + 1, sizeof *worker);
     for (size_t w = 0; w < ways && w < n; w++)
         if (!(worker[w] = fork())) {
             crew_loose(crew); /* not on core 0 with the rest */
             ask_slot = w;
-            for (size_t i = w; i < n; i += ways) {
-                pid_t c = i < alone ? 0 : fork();
-                if (i < alone || !c) ask(ctx, i, all + i * size);
-                if (!c && i >= alone) _exit(0);
-                if (c && waitpid(c, NULL, 0) != c) _exit(1);
+            for (size_t i; (i = __atomic_fetch_add(next, 1, __ATOMIC_RELAXED)) < n;) {
+                pid_t c = fork();
+                if (!c) ask(ctx, i, all + i * size), _exit(0);
+                if (c < 0 || waitpid(c, NULL, 0) != c) _exit(1);
             }
+            for (size_t i = w; i < alone && i < n; i += ways) ask(ctx, i, all + i * size); /* a row's process goes on to its next row */
             fflush(stderr), _exit(0);
         }
     if (served) panel_rings->apart = NULL, rings_surface(panel_rings, card); /* here, the rings on the card while they ask */
@@ -649,6 +657,7 @@ static unsigned char *asked_apart(size_t n, size_t alone, size_t size, Ask *ask,
         if (!any) sched_yield();
     }
     if (served) rings_surface(panel_rings, NULL), munmap(apart.room, ways * apart.slot + 1), apart.room = NULL; /* and off it again */
+    munmap(next, sizeof *next);
     free(worker);
     return all;
 }

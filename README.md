@@ -263,7 +263,12 @@ This section is the one place the state is kept; it is rewritten in place.
   and the card's state does not follow a fork: asked one after another in her own process, 150 shown rasters are named the same
   every one, and three fifths of a raster's 290 ms was the rings scoring the whole turn again on the cores. Now a question's
   process puts each whole turn it heeds in a room shared with hers, and hers, holding the card, names it there (`rings_named`):
-  the asking 70 seconds to 60, the panel byte for byte the same and every name.
+  the asking 70 seconds to 60, the panel byte for byte the same and every name. Each process of questions took every 24th, so a
+  name's 16 drawings, one question of 5.6 seconds, fell 20 of 20 to three processes, which ended 13 seconds after the rest. Now
+  the questions past the rows are taken by whichever process is free, each forked before that process asks its rows: a raster
+  asked after a row had read what the row left in its process (the rings' phases and weights), so its answer hung on which
+  process asked it. The asking 60 seconds to 51, the panel byte for byte the same and every shown name, two runs alike; the
+  drawings named as asked 315 of 320 (314), judged 126.
 - **An utterance's holder** (`lines`; Fable's plan after Neon's December 16 work, work 5). With `lines` the hold's stretches lie
   against the ends of lines, so an utterance and its name are one stretch. On the whole rung with the cells laid, holding the
   class her line's units score best as she begins to say names 30 of 500 spoken digits (36 without), with stretches against line
