@@ -671,6 +671,9 @@ static inline size_t ring_kind(const size_t *g_coarse, const size_t *g_place, co
                 rest[x] = qk && fk && qk[x] > fk[x] ? qk[x] - fk[x] : qk && !fk ? qk[x] : 0, rest[BAND + x] = fp ? (qp[x] > fp[x] ? qp[x] - fp[x] : 0) : qp[x],
                 rest[BAND + BAND + x] = fx ? (qx[x] > fx[x] ? qx[x] - fx[x] : 0) : qx[x];
             ring_figure(qk ? rest : NULL, rest + BAND, rest + BAND + BAND, pc, r, r + BAND, BAND, pr + (BAND << 1 << 1), pr + (BAND << 1));
+            for (size_t x = 0; x < BAND; x++) /* and each of its shares met halfway by the ground's: a dense pool's never is not inherited whole */
+                pr[(BAND << 1 << 1) + x] = (pr[(BAND << 1 << 1) + x] + r[x]) >> 1, pr[(BAND << 1) + x] = (pr[(BAND << 1) + x] + r[BAND + x]) >> 1,
+                pr[(BAND << 1 << 1) + BAND + BAND + x] = (pr[(BAND << 1 << 1) + BAND + BAND + x] + r[BAND * (1 + 1 + 1) + x]) >> 1;
             pc = p_coarse ? pr + (BAND << 1 << 1) + BAND + BAND : pc, p1 = pr + (BAND << 1 << 1), pg = pr + (BAND << 1);
         }
         if (f_place && held >> n & 1)
