@@ -1,7 +1,10 @@
 /* The ordered-contact probe. build/transport [card|card=here] [panel < paths], stream, or bytes [write].
  * Each fold starts empty. Labels are accessed only on a return or after a prediction. */
 #include "transport/voice.h"
-#include "transport/comparison.h"
+#include "transport/hearing.h"
+#include "transport/cohort.h"
+#include "transport/relation.h"
+#include "transport/alignment.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -85,6 +88,160 @@ static void check_subset(void) {
     }
 }
 
+/* An interior winner several scale changes above the other figure has
+ * no exit of its own. The observed exit must keep its weight. */
+static void exit_check(void) {
+    /* Six simultaneous shares among nine registered readers. Counting
+     * all nine for each state would put the second reader's last share
+     * in slot 5, overwriting an existing upper lending. */
+    Knower ks[9] = {0};
+    ks[6].beside = ks[7].beside = true;
+    Holarchy h = {.knower=ks, .n_knowers=9, .n_lending=6};
+    size_t old = SIMPLEX_TOLD-1;
+    for (size_t k = 0; k < 3; k++) for (size_t j = 6; j < 8; j++) {
+        size_t slot = holarchy_share_slot(&h,j,k);
+        if (slot >= old || slot < 6 || holarchy_share_owner(&h,slot) != j)
+            refuse("a sharing state overlaps another column");
+        old = slot;
+    }
+    size_t name = 2, count = 1, scale = (size_t)1 << HOLD_FRACTION;
+    Figure f[2] = {{.after={.len=1, .sym=&name, .n=&count}}, {0}};
+    Rings r = {.figure=f, .n_figure=2, .kinds=2, .eligible=true};
+    size_t state[4] = {scale*scale,3,scale*scale,0};
+    size_t out[3] = {0};
+    if (rings_exits(&r,state,2,out,3) != scale || out[name] != scale) refuse("a silent figure swallowed the exit");
+    f[1].then = 1;
+    out[name] = 0;
+    if (rings_exits(&r,state,2,out,3) || out[name]) refuse("an observed continuation was ignored");
+    f[0].after.len = f[1].then = 0;
+    if (rings_exits(&r,state,2,out,3)) refuse("no exits observed");
+    Simplex m;
+    simplex_init(&m,NULL);
+    for (size_t i = 0; i < 100; i++) simplex_step(&m,i%2);
+    size_t p = m.port_of[0], share = scale/2, last = m.wave;
+    for (size_t i = 0; i < 8; i++) {
+        simplex_reset_wave(&m);
+        simplex_lend_share(&m,0,&p,&share,1);
+        simplex_flow(&m);
+        if (!m.flow[m.port_of[1]] || !m.lent[0].held || m.lent[0].held >= last)
+            refuse("a false claim kept the whole wave");
+        last = m.lent[0].held;
+        simplex_step(&m,1);
+    }
+    simplex_free(&m);
+
+    for (size_t wave = 1; wave <= 37; wave++) for (size_t x = 0; x <= wave; x++) {
+        for (size_t p = 1; p < scale; p += 613) {
+            size_t s = exposure_share(p,x,wave);
+            size_t got = s*wave + (scale-s)*x;
+            if (p*wave <= scale*x ? s != 0 : got > p*wave || p*wave-got >= wave-x)
+                refuse("a return spent more than the missing share");
+        }
+    }
+    if (exposure_share(scale-1,0,SIZE_MAX) != scale-1 ||
+        exposure_share(scale-1,SIZE_MAX,SIZE_MAX)) refuse("a wide exposure");
+}
+
+/* The earlier 'a' is either a complete unit or the beginning of 'ab'.
+ * The upper waves on (a,ab,b) are (30,10,60) and (20,5,75).
+ * At 'a', P(next a) = .30*.40/.40 and Q(next a) = .20*.25/.25.
+ * The unlisted b receives the exact remainder. */
+static void paired_check(void) {
+    Spelling nodes[] = {{.kid_len=2}, {.sym=0,.kid_off=2,.kid_len=1}, {.sym=1}, {.parent=1,.sym=1}};
+    size_t kid[] = {1,2,3}, names[] = {1,3,2}, through[] = {0,2,1,1}, ended[] = {0,1,1,1};
+    Level l = {.runs={.node=nodes,.n_nodes=4,.kid=kid,.n_kid=3}, .unit_node=names,.n_units=3};
+    Holarchy h = {.lv=&l, .through=through, .ended=ended, .counted_cap=4, .units=3};
+    size_t k = (size_t)1 << HOLD_FRACTION, scale[3];
+    Saying s = {0};
+    saying_clear(&s,100);
+    saying_pair(&s,&h,0,30,20);
+    saying_pair(&s,&h,1,10,5);
+    if (!saying_change(&s,&h,0,scale,3) || scale[0] != k*25/40 || scale[1] != k*75/60 || scale[2] != k)
+        refuse("the whole upper wave at its first letter");
+    if (!saying_change(&s,&h,1,scale,3) || scale[0] != k*2/3 || scale[1] != k*8/7)
+        refuse("the two exits from a spelling");
+    saying_pair(&s,&h,0,30,30);
+    saying_pair(&s,&h,1,10,10);
+    for (size_t i = 0; i < 4; i++)
+        if (saying_change(&s,&h,i,scale,3)) refuse("a neutral wave moved the lower one");
+    saying_free(&s);
+}
+
+/* A peer sees an unlabelled turn, then its continuation, on the very
+ * same interface used by the rings. A question cannot update an edge.
+ * The amount it gives the winner comes out of the earlier grant. */
+static void hearing_check(Card *card) {
+    Hearing h;
+    TurnReader a = hearing_init(&h,4,NULL);
+    h.card = card; /* the image is already loaded by the caller */
+    Met turn[16] = {0};
+    for (size_t j = 0; j < 120; j++) {
+        for (size_t k = 0; k < 16; k++) turn[k].kind = (k+j)%2;
+        (void)a.read(a.self,turn,16,2,true);
+        a.answer(a.self,4+j%2,5-j%2,true);
+    }
+    if (!preserve(h.pooled)) refuse("the receiver did not earn its share");
+    hearing_detach(&h);
+    for (size_t j = 0; j < 2; j++) {
+        for (size_t k = 0; k < 16; k++) turn[k].kind = (k+j)%2;
+        (void)a.read(a.self,turn,16,2,false);
+        size_t v[6] = {0};
+        v[5-j] = 987;
+        if (!a.share(a.self,v,6,0) || v[4+j] <= v[5-j] || v[4]+v[5] != 987)
+            refuse("the two readers failed to share");
+        a.answer(a.self,4+j,NONE,false);
+        if (h.fit.heard != 120) refuse("a question taught the reader");
+    }
+    (void)a.read(a.self,turn,16,2,false);
+    h.by[h.grade] = (Evidence){.losses=120};
+    size_t v[6] = {[4]=987};
+    h.rule = VOTE_FRONTIER;
+    if (a.share(a.self,v,6,COMPARISON_UNIT/2) || v[4] != 987) refuse("a concession failed");
+    h.rule = VOTE_RESERVE;
+    if (!a.share(a.self,v,6,COMPARISON_UNIT/2) || v[4]+v[5] != 987 || v[5] != 987/2)
+        refuse("the unsupported part was not reserved");
+    a.answer(a.self,NONE,NONE,false);
+    h.rule = VOTE_LOCAL;
+    if (!a.read(a.self,turn,16,2,true)) refuse("no blind question on a new clock");
+    a.answer(a.self,5,4,true);
+    if (h.audition[h.grade].arrivals != 1) refuse("the arrival was counted twice");
+    hearing_free(&h);
+}
+
+static void cohort_check(void) {
+    Chart c = transport_chart(8,4);
+    Cohorts s;
+    cohorts_init(&s,c,false);
+    Comparisons old, fresh;
+    comparisons_init(&old,c,NULL), comparisons_init(&fresh,c,NULL);
+    size_t x[32] = {0};
+    while (s.clock < 100 || s.pending) {
+        size_t y = s.clock%3;
+        for (size_t i = 0; i < 8; i++) x[4*i] = 8+(i==0);
+        (void)cohorts_read(&s,x);
+        (void)comparisons_read(&old,x);
+        cohorts_hear(&s,y), comparisons_hear(&old,y);
+    }
+    size_t before = s.clock;
+    do {
+        size_t y = s.clock%4; /* one new name, three old ones */
+        for (size_t i = 0; i < 8; i++) x[4*i] = 0, x[4*i+1] = 8+(i==y);
+        (void)cohorts_read(&s,x);
+        (void)comparisons_read(&fresh,x);
+        cohorts_hear(&s,y), comparisons_hear(&fresh,y);
+    } while (s.pending);
+    if (s.n != 2 || s.transferred != s.clock-before || s.reversed != s.transferred)
+        refuse("the disjoint arrival failed to divide");
+    for (size_t j = 0; j < 2; j++) {
+        const Comparisons *a = cohort_member(&s,j), *b = j ? &fresh : &old;
+        if (a->n != b->n || a->work != b->work || a->heard != b->heard ||
+            memcmp(a->label,b->label,a->n*sizeof(size_t)) ||
+            memcmp(a->weight,b->weight,a->op.width*a->op.edges*sizeof(Ratio)))
+            refuse("the displaced corrections were not reversed exactly");
+    }
+    cohorts_free(&s), comparisons_free(&old), comparisons_free(&fresh);
+}
+
 static void compare_check(Card *card) {
     Comparisons a,b;
     Chart c = transport_chart(16, 3);
@@ -126,6 +283,10 @@ static void compare_check(Card *card) {
 
 static void check(Card *card) {
     check_subset();
+    exit_check();
+    paired_check();
+    hearing_check(card);
+    cohort_check();
     compare_check(card);
     size_t x[6][27] = {0};
     Chart c = transport_chart(9, 3);
@@ -445,6 +606,295 @@ static void bytes(bool write) {
 
 /* Label zero is an unclamped read. A positive label is a port plus one.
  * SIZE_MAX on a boundary discards all unchosen coefficients irreversibly. */
+/* Keys only. The label follows conceptually and enters no address.
+ * Print the price of both outcomes even for an unlabelled question. */
+static void exposure_stream(void) {
+    size_t n, y, unit = (size_t)1 << HOLD_FRACTION;
+    if (scanf("%zu", &n) != 1) refuse("a field count");
+    Exposure receipt = {0};
+    size_t *key = nought(n, sizeof *key);
+    int rc;
+    while ((rc = scanf("%zu", &y)) == 1) {
+        if (y > 2) refuse("a binary observation");
+        for (size_t i = 0; i < n; i++) if (scanf("%zu", key+i) != 1) refuse("a short address");
+        size_t depth = 0, p = exposure(&receipt, key, n, y ? y-1 : NONE, &depth);
+        printf("%zu %zu %zu %zu\n", p,depth,hold_lg(unit)-hold_lg(unit-p),hold_lg(unit)-hold_lg(p));
+    }
+    if (rc != EOF) refuse("a missing binary observation");
+    fprintf(stderr,"exposure: opened=%zu closed=%zu renewed=%zu nodes=%zu\n",
+            receipt.opened,receipt.closed,receipt.renewed,receipt.address.n_nodes);
+    exposure_free(&receipt);
+    free(key);
+}
+
+static void decimal(const Count *n) {
+    size_t cap = count_width(n)+2;
+    char *s = nought(cap,1);
+    count_decimal(s,cap,n);
+    fputs(s,stdout);
+    free(s);
+}
+
+static void rational_row(const Count *unit, const Pair *a, size_t n) {
+    decimal(unit);
+    for (size_t i = 0; i < n; i++) {
+        putchar(' ');
+        if (a[i].back.n) putchar('-');
+        decimal(a[i].back.n ? &a[i].back : &a[i].fore);
+    }
+    puts("");
+}
+
+static void read_cells(size_t *x, size_t n) {
+    for (size_t j = 0; j < n; j++) if (scanf("%zu",x+j) != 1) refuse("an incomplete observation");
+}
+
+/* A denominator of zero signals an observation outside support. Otherwise
+ * the remaining fields are the signed numerators in the common quotient. */
+static void relation_answer(const Relation *r, const size_t *y, const size_t *x, size_t *released) {
+    if (r->sealed && relation_ports(r,y,x,released)) {
+        putchar('1');
+        for (size_t j = 0; j < r->to; j++) printf(" %zu",released[j]);
+        puts("");
+        return;
+    }
+    Pair *a = nought(r->to,sizeof *a);
+    if (!relation_read(r,y,x,a)) puts("0");
+    else {
+        rational_row(&r->unit,a,r->to);
+        for (size_t i = 0; i < r->to; i++) pair_free(a+i);
+    }
+    free(a);
+}
+
+static void relation_stream(bool witnessed) {
+    size_t m,n;
+    if (scanf("%zu%zu",&m,&n) != 2) refuse("the two chart widths");
+    Relation r;
+    relation_init(&r,m,n);
+    Corroboration proof = {0};
+    size_t *y = nought(m,sizeof *y), *x = nought(n,sizeof *x), *out = nought(n,sizeof *out);
+    Ratio *form = nought(n,sizeof *form);
+    char op[16];
+    while (scanf("%15s",op) == 1) {
+        if (!strcmp(op,"hear")) {
+            read_cells(y,m), read_cells(x,n);
+            if (witnessed) corroborate(&proof,&r,y,x);
+            else (void)relation_hear(&r,y,x);
+        } else if (!strcmp(op,"read")) {
+            read_cells(y,m), relation_answer(&r,y,NULL,out);
+        } else if (!strcmp(op,"project")) {
+            read_cells(x,n), relation_answer(&r,NULL,x,out);
+        } else if (!strcmp(op,"preserves")) {
+            for (size_t i = 0; i < n; i++)
+                if (scanf("%zu%zu",&form[i].up,&form[i].down) != 2) refuse("a partial covector");
+            puts(relation_preserves(&r,form) ? "1" : "0");
+        } else if (!strcmp(op,"normal")) {
+            Orthogonal p = relation_normal(&r);
+            for (size_t j = 0; j < n; j++) rational_row(&p.unit,p.matrix+j*n,n);
+            orthogonal_free(&p);
+        } else if (!strcmp(op,"rank")) printf("%zu %zu %zu\n",r.rank-r.lost,r.lost,count_width(&r.unit));
+        else if (!strcmp(op,"seal")) relation_seal(&r);
+        else refuse("unrecognised relation operation");
+    }
+    corroboration_free(&proof), relation_free(&r);
+    free(x), free(y), free(form), free(out);
+}
+
+static void align_stream(bool witnessed) {
+    size_t m,n;
+    if (scanf("%zu%zu",&m,&n) != 2) refuse("the two series widths");
+    Alignment s;
+    alignment_init(&s,m,n);
+    s.witnessed = witnessed;
+    Relation fixed = {0};
+    size_t *y = nought(m,sizeof *y), *x = nought(n,sizeof *x), *out = nought(n,sizeof *out);
+    char op[16];
+    while (scanf("%15s",op) == 1) {
+        Registration a = alignment_read(&s);
+        if (!strcmp(op,"hear")) {
+            if (fixed.sealed) refuse("a closed calibration");
+            read_cells(y,m), read_cells(x,n);
+            alignment_hear(&s,y,x);
+        } else if (!strcmp(op,"seal")) {
+            if (!alignment_take(&s,&fixed)) refuse("no unique registration");
+        } else if (!strcmp(op,"read") || !strcmp(op,"local")) {
+            read_cells(y,m);
+            if (!strcmp(op,"local") && a.local) relation_answer(a.local,y,NULL,out);
+            else if (fixed.sealed) relation_answer(&fixed,y,NULL,out);
+            else if (a.span) relation_answer(a.span,y,NULL,out);
+            else puts("0");
+        } else if (!strcmp(op,"project")) {
+            read_cells(x,n);
+            if (fixed.sealed) relation_answer(&fixed,NULL,x,out);
+            else if (a.span) relation_answer(a.span,NULL,x,out);
+            else puts("0");
+        } else if (!strcmp(op,"clock")) {
+            if (fixed.sealed) refuse("a closed calibration");
+            printf("%zu %zu %zu %zu %zu %zu %zu %zu %zu %zu\n",s.ticks,s.starts,a.delay.up,a.delay.down,
+                   a.common,a.supported,a.refuted,s.space.rank-s.space.lost,s.space.lost,
+                   a.local ? a.local->lost : 0);
+        } else refuse("unrecognised alignment operation");
+    }
+    alignment_free(&s), relation_free(&fixed);
+    free(y), free(x), free(out);
+}
+
+/* Two sections of a quotient, each seeing the same examples. A change
+ * of representation must have saved mistakes before the present turn.
+ * The held questions contain no answer, even after the prediction. */
+static void sections(void) {
+    size_t t,d,label;
+    if (scanf("%zu%zu",&t,&d) != 2) refuse("a section chart");
+    Chart chart = transport_chart(t,d);
+    Comparisons a,b;
+    comparisons_init(&a,chart,NULL), comparisons_init(&b,chart,NULL);
+    Evidence e = {0};
+    size_t *x = nought(product(t,d),sizeof *x);
+    int rc;
+    while ((rc = scanf("%zu",&label)) == 1) {
+        read_cells(x,t*d);
+        Verdict u = comparisons_read(&a,x);
+        read_cells(x,t*d);
+        Verdict v = comparisons_read(&b,x);
+        printf("%zu %zu %zu %zu %zu\n",preserve(e) ? v.winner : u.winner,u.winner,v.winner,e.wins,e.losses);
+        if (!label) continue;
+        witness(&e,v.winner == label-1,u.winner == label-1);
+        comparisons_hear(&a,label-1), comparisons_hear(&b,label-1);
+    }
+    if (rc != EOF) refuse("a missing label");
+    free(x);
+    comparisons_free(&a), comparisons_free(&b);
+}
+
+typedef struct { size_t n, arrivals, hits, false_starts, bits; } EntryScore;
+
+static void record_entry(EntryScore *s, size_t q, bool enters) {
+    size_t unit = (size_t)1 << HOLD_FRACTION;
+    if (!q || q >= unit) refuse("an entrance with a closed exit");
+    s->n++, s->arrivals += enters;
+    s->hits += enters && q > unit/2;
+    s->false_starts += !enters && q > unit/2;
+    size_t price = hold_lg(unit) - hold_lg(enters ? q : unit-q);
+    s->bits = hold_sum(s->bits,price,"the entrance price");
+}
+
+/* Read a stream with a declared band, in order. Every nonempty
+ * interval outside the band offers one binary forecast per symbol.
+ * A second, simultaneous reader can see only the current window of the
+ * passage. It neither updates the clock nor discloses a previous turn. */
+static void entrances(int argc, char **argv) {
+    if (argc != 5) refuse("usage: transport entrances FIRST KINDS WINDOW < WORLD");
+    size_t first = strtoull(argv[2],NULL,10), kinds = strtoull(argv[3],NULL,10);
+    size_t window = strtoull(argv[4],NULL,10);
+    if (!window || first > UCHAR_MAX || !kinds || kinds-1 > UCHAR_MAX-first) refuse("an invalid band or window");
+    Cadence clocks[] = {{0}, {.relative=true}};
+    EntryScore all[3] = {0}, partial[3] = {0};
+    Tube by[UCHAR_MAX+1] = {0};
+    bool origin = false;
+    size_t width = 0, age = 0, x = 0, pre = 0;
+    int ch;
+    while ((ch = getchar()) != EOF) {
+        bool enters = (size_t)ch-first < kinds;
+        if (age) {
+            Tube *t = by+x;
+            size_t p = exposure_rate(t->carried,t->carried+t->missed);
+            record_entry(all,p,enters);
+            bool missing = !origin || width <= age;
+            if (missing) record_entry(partial,p,enters);
+            for (size_t j = 0; j < 2; j++) {
+                Cadence *c = clocks+j;
+                if (missing) {
+                    size_t n = width < age ? width : age;
+                    size_t cold = cadence(c,n,false,n > 1 ? pre : 0,x,NONE);
+                    record_entry(partial+1+j,cold,enters);
+                }
+                size_t rate = cadence(c,age,origin,pre,x,enters);
+                record_entry(all+1+j,rate,enters);
+            }
+            if (enters) t->carried++;
+            else t->missed++;
+        }
+        pre = age ? x+1 : 0, x = (size_t)ch;
+        age = enters ? 0 : age+1, origin |= enters;
+        width = width == window ? 1 : width+1;
+    }
+    if (ferror(stdin) || !all[0].n) refuse("no entrance opportunities");
+    const char *names[] = {"cue","meter","cycle"};
+    for (size_t k = 0; k < 2; k++) for (size_t j = 0; j < 3; j++) {
+        EntryScore u = k ? partial[j] : all[j];
+        printf("%s %s n=%zu cost=%zu hit=%zu/%zu false=%zu\n",k ? "partial" : "all",names[j],
+               u.n,u.bits >> HOLD_FRACTION,u.hits,u.arrivals,u.false_starts);
+    }
+    for (size_t j = 0; j < 2; j++) cadence_free(clocks+j);
+}
+
+static void cohort_stream(int argc, char **argv) {
+    bool centre = false, stationary = false, single = false, inertia = false;
+    for (int i = 2; i < argc; i++) {
+        if (!strcmp(argv[i],"centre")) centre = true;
+        else if (!strcmp(argv[i],"stationary")) stationary = true;
+        else if (!strcmp(argv[i],"single")) single = true;
+        else if (!strcmp(argv[i],"inertia")) inertia = true;
+        else refuse("usage: transport cohort [centre] [inertia] [single|stationary]");
+    }
+    size_t t,d,y;
+    if (scanf("%zu%zu",&t,&d) != 2) refuse("a cohort chart");
+    size_t *x = nought(product(t,d),sizeof *x);
+    Cohorts s;
+    Chart c = transport_chart(t,d);
+    cohorts_init(&s,c,centre);
+    s.stationary = stationary, s.single = single, s.inertia = inertia;
+    int rc;
+    while ((rc = scanf("%zu",&y)) == 1) {
+        for (size_t i = 0; i < t*d; i++) if (scanf("%zu",x+i) != 1) refuse("a short turn");
+        Verdict v = cohorts_read(&s,x);
+        printf("%zu %zu %zu %zu %zu\n",v.winner,v.potential,s.selected,s.pending,s.n);
+        if (y) {
+            size_t before = s.n;
+            cohorts_hear(&s,y-1);
+            if (before != s.n)
+                fprintf(stderr,"split at=%zu graphs=%zu moved=%zu reversed=%zu\n",s.clock,s.n,s.transferred,s.reversed);
+        }
+    }
+    if (rc != EOF) refuse("a missing label");
+    fprintf(stderr,"cohort turns=%zu graphs=%zu moved=%zu reversed=%zu reassigned=%zu pending=%zu peak=%zu\n",
+        s.clock,s.n,s.transferred,s.reversed,s.reassigned,s.pending,s.peak);
+    free(x);
+    cohorts_free(&s);
+}
+
+static void sheet_stream(int argc, char **argv) {
+    enum Grain grain = AGREEMENT;
+    bool nearest = false, stationary = false, local = false;
+    for (int i = 2; i < argc; i++) {
+        if (!strcmp(argv[i],"interaction")) grain = INTERACTION;
+        else if (!strcmp(argv[i],"changes")) grain = CHANGES;
+        else if (!strcmp(argv[i],"direction")) grain = DIRECTION;
+        else if (!strcmp(argv[i],"nearest")) nearest = true;
+        else if (!strcmp(argv[i],"stationary")) stationary = true;
+        else if (!strcmp(argv[i],"local")) local = true;
+        else refuse("usage: transport sheets [interaction|changes|direction] [nearest] [stationary|local]");
+    }
+    size_t t,d,y;
+    if (scanf("%zu%zu",&t,&d) != 2) refuse("a sheet chart");
+    size_t *x = nought(product(t,d),sizeof *x);
+    Sheets s;
+    sheets_init(&s,transport_chart(t,d),NULL,grain,nearest);
+    s.stationary = stationary, s.local_only = local;
+    int rc;
+    while ((rc = scanf("%zu",&y)) == 1) {
+        if (y == NONE) { sheets_detach(&s); continue; }
+        for (size_t i = 0; i < t*d; i++) if (scanf("%zu",x+i) != 1) refuse("a short turn");
+        Verdict v = sheets_read(&s,x);
+        printf("%zu %zu %zu %zu %zu\n",v.winner,s.shared.winner,s.local.winner,s.raw,s.n);
+        if (y) sheets_hear(&s,y-1);
+    }
+    if (rc != EOF) refuse("a missing label");
+    free(x);
+    sheets_free(&s);
+}
+
 static void compare_stream(Card *card) {
     size_t t, d;
     if (scanf("%zu%zu", &t, &d) != 2) refuse("a comparison chart");
@@ -542,6 +992,17 @@ static void ages(bool write) {
 }
 
 int main(int argc, char **argv) {
+    if (argc >= 2 && (!strcmp(argv[1], "align") || !strcmp(argv[1], "relation"))) {
+        bool witnessed = argc == 3 && !strcmp(argv[2],"witnessed");
+        if (argc > 2 && !witnessed) refuse("usage: transport (align|relation) [witnessed]");
+        (!strcmp(argv[1],"align") ? align_stream : relation_stream)(witnessed);
+        return 0;
+    }
+    if (argc == 2 && !strcmp(argv[1], "sections")) { sections(); return 0; }
+    if (argc >= 2 && !strcmp(argv[1], "entrances")) { entrances(argc,argv); return 0; }
+    if (argc >= 2 && !strcmp(argv[1], "cohort")) { cohort_stream(argc,argv); return 0; }
+    if (argc >= 2 && !strcmp(argv[1], "sheets")) { sheet_stream(argc,argv); return 0; }
+    if (argc == 2 && !strcmp(argv[1], "exposure")) { exposure_stream(); return 0; }
     if (argc >= 2 && !strcmp(argv[1], "ages")) {
         if (argc > 3 || (argc == 3 && strcmp(argv[2], "write"))) refuse("usage: transport ages [write]");
         ages(argc == 3);

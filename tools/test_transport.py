@@ -103,11 +103,299 @@ def retention(binary):
     assert run(binary, "ages", data, "write") == run(binary, "ages", data, "write")
 
 
+def conditional(binary):
+    import phase_panel as pp
+
+    # Equal marginal word counts and two orders of the same middle cover.
+    # The two-field address can earn a place past an unaffordable prefix.
+    for rotate in (False, True):
+        rows = pp.experiment(binary, 3, rotate)
+        for label, phase, n, hits, price, both, _ in rows:
+            if len(label) == 1:
+                assert 990000 < price < 1010000 and both == 0
+            elif phase == "free":
+                assert both == (0 if rotate else 56)
+            else:
+                assert hits == both == n and price < 500000
+    # No ordering or magnitude of a field value participates in an address.
+    rows = [x for _, block in pp.passage(3) for x in block]
+    changed = [(b+720, 17-a, y) for a, b, y in rows]
+    assert pp.predict(binary, rows, (0, 1)) == pp.predict(binary, changed, (1, 0))
+
+    # A window changes only which observations are counted as partial.
+    # Real observations advance the same clocks in the same order.
+    stream = (b'ab\x00\x01ab\x00\x01caab\x00\x01'*30 + b'xyzab\x00\x01'*50)*4
+    def entries(n, offset):
+        encoded = bytes(x+offset for x in stream)
+        rows = run(binary, 'entrances', encoded, str(offset), '2', str(n)).splitlines()
+        return rows[:3], rows[3:]
+
+    full, part = entries(5, 0)
+    assert (full, part) == entries(5, 31)
+    assert full == entries(127, 0)[0] and part != entries(127, 0)[1]
+    expected = sum(x > 1 for x in stream[:-1])
+    assert all(f'n={expected} '.encode() in row and b'/560 ' in row for row in full)
+
+
+def cohorts(binary):
+    # The two shapes have identical histograms. Their response to the
+    # alternating part has opposite polarity in the two pairs of columns.
+    def one(s, y):
+        return [15*(i%4 == 2*s) + int(i%4 == 2*s+1 and (i//4)%2 == y) for i in range(32)]
+
+    def encode(s, y, label):
+        return ' '.join(map(str, (label, *one(s, y)))).encode()
+
+    questions = [encode(s, y, 0) for s, y in itertools.product(range(2), repeat=2)]
+    assert len({tuple(sorted(one(s, y))) for s, y in itertools.product(range(2), repeat=2)}) == 1
+    for k in (199, 296):
+        streams = [[encode(s, i%2, 1+((i%2)^s)) for i in range(k)] for s in range(2)]
+        for order, rows in enumerate((streams[0]+streams[1], streams[1]+streams[0],
+                                      list(itertools.chain.from_iterable(zip(*streams))))):
+            # Repeat an unlabelled question. It cannot settle a pending
+            # interval, found a population or enter the motion ledger.
+            data = b'\n'.join([b'8 4', *rows, *questions, *questions])
+            p = subprocess.run([binary, 'cohort', 'inertia'], input=data, capture_output=True, check=True)
+            a = p.stdout.splitlines()
+            assert a[-8:-4] == a[-4:] and [int(v.split()[0]) for v in a[-4:]] == [0, 1, 1, 0]
+            assert all(v.split()[4] == b'2' for v in a[-4:])
+            if k == 199 and order != 2:
+                # Five turns from the previous interval and 64 from this
+                # one. A single-interval correction cannot reach the five.
+                assert b'split at=268 graphs=2 moved=69 reversed=69' in p.stderr
+    # A return can alter only the future. The query at that turn and the
+    # decision to divide depend on geometry alone.
+    altered = [b'1 '+r.split(b' ', 1)[1] for r in rows]
+
+    def control(examples):
+        data = b'\n'.join([b'8 4', *examples])
+        out = subprocess.run([binary, 'cohort', 'inertia'], input=data, capture_output=True, check=True)
+        return [s.split() for s in out.stdout.splitlines()]
+
+    left, right = control(rows), control(altered)
+    assert left[0] == right[0] and [a[2:] for a in left] == [b[2:] for b in right]
+
+
+def panel_builders(binary):
+    import alternation_panel as ap
+    import comparison_panel as cp
+    import crossing_panel as xp
+
+    # Same intensity histogram, stable ordering of equal input levels.
+    assert sorted(ap.rank([8]*16)) == sorted(ap.rank(list(range(16))))
+    probes = list(xp.bridges())
+    assert len(probes) == len({p for _, p, _ in probes}) == 384
+    assert all(text.count(y) == 1 for _, text, y in probes)
+    # A negative label control for a readout with growing output ports.
+    turns = [(0, i%2, b'1 0 1 0 1 0 1 0' if i%2 else b'0 1 0 1 0 1 0 1') for i in range(16)]
+    answers = cp.survey(binary, b'4 2', turns, turns[:2])
+    assert [x[0] for x in answers] == [0, 1]
+    assert answers == cp.survey(binary, b'4 2', turns, [(s, y+5, x) for s, y, x in turns[:2]])
+
+
+def relations(binary):
+    from fractions import Fraction
+    from relation_panel import sensor
+
+    def reduced(rows):
+        # Independent batch reduction, dividing through at each pivot.
+        mat = [list(map(Fraction, row)) for row in rows]
+        pivots = []
+        for j in range(len(mat[0])):
+            at = len(pivots)
+            k = next((i for i in range(at, len(mat)) if mat[i][j]), None)
+            if k is None:
+                continue
+            mat[k], mat[at] = mat[at], mat[k]
+            p = mat[at][j]
+            mat[at] = [v/p for v in mat[at]]
+            for i, row in enumerate(mat):
+                if i != at and row[j]:
+                    mat[i] = [v-w*row[j] for v, w in zip(row, mat[at], strict=True)]
+            pivots.append(j)
+        return list(zip(pivots, mat))
+
+    def orthogonal(rows, d):
+        basis = reduced(rows or [[0]*d])
+        pivots = {j for j, _ in basis}
+        result = []
+        for i in range(d):
+            if i not in pivots:
+                v = [Fraction(j == i) for j in range(d)]
+                for j, x in basis:
+                    v[j] = -x[i]
+                result.append(v)
+        return result
+
+    def check(m, n, rows, big=False, witnessed=False):
+        if witnessed:
+            # Intersect the spans obtained by literally deleting one
+            # observation at a time, via the sum of their annihilators.
+            forms = [v for i in range(len(rows))
+                     for v in orthogonal(rows[:i]+rows[i+1:],m+n)]
+            basis = reduced(orthogonal(forms,m+n) or [[0]*(m+n)])
+        else:
+            basis = reduced(rows)
+        hidden = [a[m:] for j, a in basis if j >= m]
+
+        def residual(row):
+            z = row[:]
+            for j, u in basis:
+                z = [a-b*row[j] for a,b in zip(z,u,strict=True)]
+            return z
+
+        def fields(v):
+            return ' '.join(map(str, v))
+
+        tests, expected = ['rank'], []
+        for x in [list(range(1,n+1)), rows[-1][m:]]:
+            tests.append('project '+fields(x))
+            expected.append(residual([0]*m+x)[m:])
+        for y in [list(range(1,m+1)), rows[-1][:m], [0]*m]:
+            tests.append('read '+fields(y))
+            v = residual(y+[0]*n)
+            expected.append(None if any(v[:m]) else [-a for a in v[m:]])
+        for form in [[1]*n, [1]+[0]*(n-1), [(-1)**i for i in range(n)]]:
+            tests.append('preserves '+fields(a for v in form for a in (max(v,0),max(-v,0))))
+            expected.append(all(not sum(a*b for a,b in zip(form,u,strict=True)) for u in hidden))
+        lines = [f'{m} {n}', *('hear '+fields(x) for x in rows), *tests, 'normal', 'seal', *tests, 'normal']
+        args = ['witnessed'] if witnessed else []
+        result = iter(run(binary,'relation','\n'.join(lines).encode(),*args).splitlines())
+        before = None
+        for sealed in (False,True):
+            rank, lost, width = map(int, next(result).split())
+            assert (rank,lost) == (len(basis)-len(hidden),len(hidden))
+            if big and not sealed:
+                assert width > 128
+            for e in expected:
+                ans = list(map(int, next(result).split()))
+                if e is None:
+                    assert ans == [0]
+                elif isinstance(e,bool):
+                    assert ans == [int(e)]
+                else:
+                    assert ans[0] > 0 and [Fraction(a,ans[0]) for a in ans[1:]] == e
+            # Symmetric idempotent, kernel of the expected dimension.
+            # Test against the independently found hidden directions.
+            matrix = []
+            for _ in range(n):
+                d, *row = map(int, next(result).split())
+                assert d > 0 and len(row) == n
+                matrix.append([Fraction(x,d) for x in row])
+            assert matrix == list(map(list, zip(*matrix, strict=True)))
+            assert sum(row[i] for i,row in enumerate(matrix)) == n-lost
+            assert not sealed or matrix == before
+            before = matrix
+            for v in [*matrix, *hidden]:
+                u = [sum(x*y for x,y in zip(v,r,strict=True)) for r in matrix]
+                assert u == ([0]*n if v in hidden else v)
+        assert next(result, None) is None
+
+    # Pivots in either chart, interior zero rows, fractions and both signs.
+    rows = [[0,0,0,1,0], [0,3,2,2,1], [2,1,4,3,8], [9,1,7,4,6], [2,3,1,4,5]]
+    for k in range(1,len(rows)+1):
+        check(3,2,rows[:k])
+        check(3,2,rows[:k][::-1])
+    stream = rows[:3] + [[a+3*b for a,b in zip(rows[1],rows[2])],rows[3],rows[0],rows[4],rows[4]]
+    for k in range(1,len(stream)+1):
+        check(3,2,stream[:k],witnessed=True)
+        check(3,2,stream[:k][::-1],witnessed=True)
+    # Fault first or last. A second such fault can corroborate the first.
+    for order in itertools.permutations([[3,4],[1,2],[2,4]]):
+        check(1,1,list(order),witnessed=True)
+        check(1,1,[*order,[3,4]],witnessed=True)
+    for n in range(2,10):
+        examples = [[int(i==j) for j in range(n)] for i in range(n)]
+        check(n,n,[sensor(x,'cycle')+x for x in examples])
+        check(n,n,[sensor(x,'weighted')+x for x in examples[::-1]])
+    check(8,3,[[((1<<61)-i*i)*int(i==j)+i*j for j in range(8)]+[i,8-i,i*i] for i in range(8)],True)
+    # An input outside the integral image can be inside the rational
+    # span. Do not silently narrow it to a port. Compare against the
+    # exact cyclic winding in ChartRelation.compatible, including a
+    # decimal cycle whose denominator occupies more than a span.
+    for d,w in ((9,1),(7,2),(28,2),(13,3),(20,10)):
+        rows = [f'{d} {d}']
+        for i in range(d):
+            x = [int(j == i) for j in range(d)]
+            y = [w*x[j]+x[(j+1)%d] for j in range(d)]
+            rows.append('hear '+' '.join(map(str,y+x)))
+        y = [1]+[0]*(d-1)
+        rows += ['seal','read '+' '.join(map(str,y))]
+        price,*v = map(int, run(binary,'relation','\n'.join(rows).encode()).split())
+        assert price == w**d-(-1)**d
+        for i in range(d):
+            total = 0
+            for j in range(d):
+                total = y[(i+j)%d]-w*total
+            assert v[i]*(1-(-w)**d) == price*total
+
+    # A repeated observation can refute an earlier unique continuation
+    # without enlarging the input span. The sum is still determined.
+    raw = b'''1 2
+hear 4 1 3
+preserves 1 0 0 0
+hear 4 3 1
+preserves 1 0 0 0
+preserves 1 0 1 0
+seal
+read 9
+project 4 5
+'''
+    assert run(binary,'relation',raw).splitlines() == [b'1',b'0',b'1',b'1 0 9',b'1 0 9']
+    # Both sections get genuine turns with identical answers. The first
+    # cannot distinguish them. A question carries no evidence at all.
+    rows = [b'4 2']
+    for i in range(64):
+        rows.append(str(i%2+1).encode()+b' 0 0 0 0 0 0 0 0'+(b' 1 0' if i%2 else b' 0 1')*4)
+    rows.extend([b'0 0 0 0 0 0 0 0 0'+b' 1 0'*4]*2)
+    result = run(binary,'sections',b'\n'.join(rows)).splitlines()
+    assert result[-2] == result[-1] and result[-1].split()[:3] == [b'1',b'0',b'1']
+
+
+def alignments(binary):
+    from relation_panel import sensor, cells
+
+    def sample(i):
+        return [(i*i+5*j+i*i*i*j+j*j*i+81) % (37+6*j) for j in range(5)]
+
+    def row(t):
+        return sensor(sample(t),'mirrored')
+
+    # Calibrate from both sides of zero delay, then deliver an unseen
+    # sample. No phase, paired index or name occurs in the actual input.
+    for delays in ((3,-4), (-5,0,6), (3,7,0)):
+        test = [f'{5} {5}']
+        for k,d in enumerate(delays):
+            for i in range(512*k,512*(k+1)):
+                y = row(i-d) if i >= d else [0]*5
+                test.append('hear '+cells(y+sample(i)))
+            test.extend(('clock', 'read '+cells(row(5000)), 'clock'))
+        test.extend(('seal', 'read '+cells(row(5000))))
+        answers = run(binary,'align','\n'.join(test).encode()).splitlines()
+        for k,d in enumerate(delays):
+            before, release, after = answers[3*k:3*k+3]
+            tick, starts, up, down, common, paid, failed, inputs, lost, local = map(int,before.split())
+            assert before == after and tick == 512*(k+1) and up-down == d and starts == k
+            assert inputs == common == 5 and paid > failed and not lost and not local
+            unit,*x = map(int,release.split())
+            assert unit and x == [unit*a for a in sample(5000)]
+        assert list(map(int, answers[-1].split())) == [1,*sample(5000)]
+    # Every tested delay makes the same promise on a constant stream.
+    data = b'1 1\n'+(b'hear 11 19\n'*256)+b'clock\nread 11\n'
+    answer = run(binary,'align',data).splitlines()
+    assert answer[0].split()[4] == b'0' and answer[1] == b'0'
+
+
 if __name__ == '__main__':
     program = sys.argv[1]
     audio()
     symbols(program)
     retention(program)
+    conditional(program)
+    cohorts(program)
+    panel_builders(program)
+    relations(program)
+    alignments(program)
     panel(program, "card" in sys.argv[2:])
     passage = bytes(range(256))*4 + b"abacabadabacaba"*100
     output = run(program, "bytes", passage, "write")

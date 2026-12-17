@@ -1,0 +1,68 @@
+/* Ordered run trees shared by the levels, registers and exposure clocks. */
+#ifndef HOLARCHY_RUNS_H
+#define HOLARCHY_RUNS_H
+
+#include "number/number.h"
+#include <stdckdint.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct {
+    size_t parent, sym; /* the node it hangs from and the symbol of its level on the edge between */
+    size_t kid_off, kid_len, kid_cap; /* its children in the order of their symbols, in the tree's pool: found by halving */
+    size_t n;           /* a level's: the unit a run ending here is, or NONE; a lending's: how many of its units begin with it */
+} Spelling;
+
+typedef struct {                      /* runs, a tree from node 0, the empty run */
+    Spelling *node;
+    size_t n_nodes, node_cap;
+    size_t *kid, n_kid, kid_cap;      /* the pool of each node's children in order */
+    size_t *gone, n_gone, gone_cap;   /* the nodes let go (holarchy_compact), a parent of none each: taken again before new ones */
+} Runs;
+
+static inline size_t new_node(Runs *R, size_t parent, size_t sym, size_t n) {
+    size_t k;
+    if (R->n_gone) k = R->gone[--R->n_gone]; /* a node let go, taken again */
+    else R->node = room_for(R->node, &R->node_cap, R->n_nodes + 1, sizeof *R->node), k = R->n_nodes++;
+    R->node[k] = (Spelling){.parent = parent, .sym = sym, .n = n};
+    return k;
+}
+
+static inline void runs_init(Runs *R, size_t n) { memset(R, 0, sizeof *R), (void)new_node(R, NONE, NONE, n); }
+
+static inline void runs_free(Runs *R) { free(R->node), free(R->kid), free(R->gone), memset(R, 0, sizeof *R); }
+
+static inline size_t runs_halve(const Runs *R, size_t at, size_t sym, size_t *lo) { /* the child of `at` by sym, or NONE and where it goes */
+    size_t hi = R->node[at].kid_len;
+    *lo = 0;
+    while (*lo < hi) {
+        size_t mid = *lo + ((hi - *lo) >> 1), c = R->kid[R->node[at].kid_off + mid];
+        if (R->node[c].sym == sym) return c;
+        if (R->node[c].sym < sym) *lo = mid + 1;
+        else hi = mid;
+    }
+    return NONE;
+}
+
+static inline size_t runs_find(const Runs *R, size_t at, size_t sym) {
+    size_t lo;
+    return runs_halve(R, at, sym, &lo);
+}
+
+static inline size_t runs_child(Runs *R, size_t at, size_t sym, size_t n) { /* the node past `at` by sym, made (holding n) if new */
+    size_t lo, k = runs_halve(R, at, sym, &lo);
+    if (k != NONE) return k;
+    if (R->node[at].kid_len == R->node[at].kid_cap) {
+        size_t ncap = room_past(R->node[at].kid_len + 1), noff = R->n_kid;
+        if (ckd_add(&R->n_kid, R->n_kid, ncap)) refuse("a tree's runs");
+        R->kid = room_for(R->kid, &R->kid_cap, R->n_kid, sizeof *R->kid);
+        if (R->node[at].kid_len) memcpy(R->kid + noff, R->kid + R->node[at].kid_off, R->node[at].kid_len * sizeof *R->kid);
+        R->node[at].kid_off = noff, R->node[at].kid_cap = ncap;
+    }
+    k = new_node(R, at, sym, n);
+    size_t *kid = R->kid + R->node[at].kid_off;
+    memmove(kid + lo + 1, kid + lo, (R->node[at].kid_len - lo) * sizeof *kid);
+    kid[lo] = k, R->node[at].kid_len++;
+    return k;
+}
+#endif

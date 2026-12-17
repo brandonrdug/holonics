@@ -13,7 +13,8 @@ typedef struct {
     size_t *last, *seen, *flow, last_cap, seen_cap, flow_cap;
     size_t n, step, moved, trials, width;
     size_t mass[SPAN_PLACES + 1], scale[SPAN_PLACES + 1], total;
-    bool pending, dirty, active, relative;
+    Quota paid[SPAN_PLACES + 1];
+    bool pending, dirty, active, relative, paired;
 } UnitAge;
 
 void unit_age_free(UnitAge *u);

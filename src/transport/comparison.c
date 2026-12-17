@@ -100,8 +100,8 @@ static Verdict verdict(Comparisons *c) {
     return z;
 }
 
-Verdict comparisons_read(Comparisons *c, const size_t *turn) {
-    frame(c, turn);
+Verdict comparisons_frame(Comparisons *c, const word *input) {
+    if (c->input != input) memcpy(c->input,input,c->op.width*sizeof *input);
     size_t n = c->op.edges, d = c->op.width;
     if (c->card) {
         card_put(c->card, c->op.input, c->input, mul(d,sizeof(word)));
@@ -118,10 +118,23 @@ Verdict comparisons_read(Comparisons *c, const size_t *turn) {
     return verdict(c);
 }
 
+Verdict comparisons_read(Comparisons *c, const size_t *turn) {
+    frame(c,turn);
+    return comparisons_frame(c,c->input);
+}
+
 void comparisons_hear(Comparisons *c, size_t name) {
     if (!c->ready || name == NONE) refuse("a comparison returned without its observation");
     if (c->heard >= SIZE_MAX / (COMPARISON_UNIT * COMPARISON_UNIT)) refuse("a comparison beyond its carrier");
     size_t i = admit(c, name), d = c->op.width;
+    /* A clock on motion, not elapsed turns. Charge the largest incident
+     * correction, the simultaneous amount in the infinity norm. */
+    size_t peak = 0;
+    for (size_t j = 0; j < c->n; j++) if (j != i) {
+        Ratio step = edge_impulse(c->response[edge_index(i,j)],i>j);
+        if ((step.up | step.down) > peak) peak = step.up | step.down;
+    }
+    c->work = hold_sum(c->work,peak,"comparison motion");
     if (c->card) {
         c->op.name = i;
         launch(c, "comparison_learn", mul(c->n - 1, d));
@@ -157,4 +170,151 @@ void comparisons_free(Comparisons *c) {
     if (c->card) leave(c);
     free(c->weight), free(c->response), free(c->label), free(c->input);
     *c = (Comparisons){0};
+}
+
+/* Each new reading can answer a small number of intrinsic binary
+ * questions. These are proposed sections, not a list of data sources.
+ * Taking a complement reverses polarity while preserving all three
+ * tests below (away from a tie). */
+struct Leaf {
+    size_t key;
+    Comparisons fit;
+    Evidence merge;
+    size_t contact;
+    Ratio *sum;
+    word *direction;
+};
+
+static size_t section(Chart c, const size_t *turn, enum Grain grain) {
+    size_t n = c.times * c.channels;
+    size_t *row = nought(c.times,sizeof *row), *col = nought(c.channels,sizeof *col);
+    size_t total = 0, smallest = turn[0], largest = turn[0], changes = 0;
+    unsigned __int128 energy = 0, along = 0, across = 0;
+    for (size_t i = 0; i < n; i++) {
+        size_t v = turn[i];
+        if (v > largest) largest = v;
+        if (v < smallest) smallest = v;
+        total = hold_sum(total,v,"a turn's mass");
+        row[i/c.channels] += v, col[i%c.channels] += v;
+        energy += mul(v,v);
+        if (i%c.channels) {
+            Ratio dx = opposed(v,turn[i-1]);
+            across += crossed(dx,dx).up;
+            changes += v != turn[i-1];
+        }
+        if (i >= c.channels) {
+            Ratio dt = opposed(v,turn[i-c.channels]);
+            along += crossed(dt,dt).up;
+        }
+    }
+    /* Every scaled energy below fits two spans when N times the
+     * largest intensity fits one, including the two edge sums. */
+    (void)mul(n,largest);
+    /* With N = TD remove the constant first. The sum of the row
+     * and column projection energies is orthogonal to the remaining
+     * rectangle contrast. Compare them in a common unit. */
+    unsigned __int128 baseline = (unsigned __int128)total*total;
+    unsigned __int128 rows = 0, cols = 0;
+    for (size_t i = 0; i < c.times; i++) rows += (unsigned __int128)row[i]*row[i];
+    for (size_t i = 0; i < c.channels; i++) cols += (unsigned __int128)col[i]*col[i];
+    free(row), free(col);
+    unsigned __int128 variance = n*energy - baseline;
+    unsigned __int128 additive = (c.times*rows-baseline) + (c.channels*cols-baseline);
+    size_t a = additive > variance-additive;
+    size_t b = changes > n-c.times-changes;
+    size_t d = along*(n-c.times) < across*(n-c.channels);
+    size_t positive = total - n*smallest > (unsigned __int128)n*largest - total;
+    size_t cut = grain == INTERACTION ? a : grain == CHANGES ? b : grain == DIRECTION ? d : (a+b+d)>>1;
+    return (positive<<1) + cut;
+}
+
+void sheets_init(Sheets *s, Chart c, Card *card, enum Grain grain, bool nearest) {
+    *s = (Sheets){.grain=grain, .nearest=nearest};
+    comparisons_init(&s->common,c,card);
+}
+
+static size_t find_leaf(Sheets *s, size_t key) {
+    for (size_t j = 0; j < s->n; j++) if (s->leaf[j].key == key) return j;
+    return NONE;
+}
+
+static size_t found(Sheets *s, size_t key) {
+    size_t n = s->common.chart.times*s->common.chart.channels;
+    s->leaf = room_for(s->leaf,&s->cap,s->n+1,sizeof *s->leaf);
+    Leaf *u = s->leaf+s->n;
+    *u = (Leaf){.key=key,.sum=nought(n,sizeof(Ratio)),.direction=nought(n,sizeof(word))};
+    comparisons_init(&u->fit,s->common.chart,s->common.card);
+    return s->n++;
+}
+
+/* A comparison was paid for at a particular state of the common
+ * graph. Its endpoints can have moved while this receiver was absent.
+ * Give each excess win one unit of motion credit. The graph cannot
+ * keep lending against more change without another comparison. */
+static bool use_common(const Sheets *s, const Leaf *u) {
+    Evidence e = u->merge;
+    if (s->local_only || !preserve(e)) return false;
+    if (s->stationary) return true;
+    size_t spare = e.wins-e.losses-hold_places(e.wins+e.losses);
+    return (s->common.work-u->contact) / COMPARISON_UNIT < spare;
+}
+
+Verdict sheets_read(Sheets *s, const size_t *turn) {
+    Comparisons *m = &s->common;
+    s->raw = section(m->chart,turn,s->grain);
+    s->shared = comparisons_read(m,turn);
+    s->selected = find_leaf(s,s->raw);
+    s->local = (Verdict){NONE,NONE,NONE,0,0};
+    if (s->selected == NONE) return s->shared;
+    Leaf *u = s->leaf+s->selected;
+    s->local = comparisons_frame(&u->fit,m->input);
+    if (s->nearest && s->n > 1) {
+        size_t n = m->chart.times*m->chart.channels;
+        size_t best = s->selected;
+        Ratio high = transport_dot_at(u->direction,m->input,n,1);
+        for (size_t i = 0; i < s->n; i++) {
+            Ratio a = transport_dot_at(s->leaf[i].direction,m->input,n,1);
+            if (a.up > high.up) high = a, best = i;
+        }
+        if (best != s->selected) {
+            Leaf *near = s->leaf+best;
+            Verdict z = comparisons_frame(&near->fit,m->input);
+            return use_common(s,near) ? s->shared : z;
+        }
+    }
+    return use_common(s,u) ? s->shared : s->local;
+}
+
+void sheets_hear(Sheets *s, size_t y) {
+    Comparisons *m = &s->common;
+    if (!m->ready) refuse("a second answer on the same turn");
+    size_t n = m->chart.times*m->chart.channels;
+    if (s->selected == NONE) {
+        s->selected = found(s,s->raw);
+        (void)comparisons_frame(&s->leaf[s->selected].fit,m->input);
+    }
+    Leaf *u = s->leaf+s->selected;
+    if (!s->stationary && preserve(u->merge) && !use_common(s,u)) u->merge = (Evidence){0};
+    if (s->local.winner != NONE)
+        witness(&u->merge,s->shared.winner == y,s->local.winner == y);
+    for (size_t i = 0; i < n; i++) u->sum[i] = joint(u->sum[i],unpacked_way(m->input[i]));
+    transport_project(u->direction,u->sum,n);
+    comparisons_hear(&u->fit,y);
+    comparisons_hear(m,y);
+    u->contact = m->work;
+}
+
+void sheets_detach(Sheets *s) {
+    comparisons_detach(&s->common);
+    for (size_t j = 0; j < s->n; j++) comparisons_detach(&s->leaf[j].fit);
+}
+
+void sheets_free(Sheets *s) {
+    comparisons_free(&s->common);
+    for (size_t j = 0; j < s->n; j++) {
+        comparisons_free(&s->leaf[j].fit);
+        free(s->leaf[j].sum), free(s->leaf[j].direction);
+    }
+    free(s->leaf);
+    *s = (Sheets){0};
 }

@@ -114,13 +114,13 @@ typedef struct {
     void *self;
     bool (*read)(void *self, const Met *raw, size_t n, size_t period, bool learn);
     void (*answer)(void *self, size_t sym, size_t prediction, bool learn);
-    bool (*share)(void *self, size_t *mass, size_t alphabet);
+    bool (*share)(void *self, size_t *mass, size_t alphabet, size_t unsupported);
 } TurnReader;
 
 typedef struct Rings {
     TurnReader peer;
     bool reading;
-    size_t predicted;
+    size_t predicted, unsupported;
     size_t kinds, first;         /* the kinds a symbol can be; as a knower, the medium's symbols first to first + kinds - 1 are they */
     Simplex *mouth;              /* whose carried remainder takes what she hears under the figures and picks what she writes */
     Card *card;                  /* where the counts lie and a turn is scored; the processor standing in where none was given */
@@ -137,6 +137,7 @@ typedef struct Rings {
     size_t places, contexts;     /* a whole turn's places, and the contexts a place can be met in */
     size_t bands, nodes, band_contexts; /* a kind's bands, the nodes of the tree of bands, and the contexts a band reads */
     size_t ringed;               /* by node, a binary place each: the figures hold that band (the coarse one, once a ring is kept on it) */
+    bool eligible;               /* only a figure with a measured exit sets the scale for the exit vote */
     bool unpaired;               /* an explicitly unnamed exposure carries no evidence of a name before it */
     bool unnamed;                /* set by the caller while no name is heard with the turns (shown and taught in turn): a turn joins
                                   * the figure that scored it best, as a turn with no name does, founding one only where none beat
@@ -180,6 +181,9 @@ typedef struct Rings {
                                   * beside the card) */
     size_t *ended, ended_n, ended_cap;
     bool timed, relative;
+    Simplex *boundary;            /* the medium at the crossing, only while a single place is active */
+    struct Cadence *entry;       /* optional shared clock on the approaches to this band */
+    bool origin;                  /* a visit to the band has been observed since the last rest */
     size_t gap, prior, pre, n_clocks;
     EntryClock *clock;
     size_t *o_seen, *o_began, o_cap, others, cut; /* and how many such symbols were heard, and how many cut a turn short */
@@ -269,6 +273,10 @@ void rings_other(Rings *r, size_t sym, bool learns); /* a symbol that is none of
 void rings_heed(Rings *r, size_t sym);
 /* A whole turn heeded, named: scored by every figure as heard and moved to its centre from the weights it was dealt (w), each
  * figure's the better (fin: (figures + 1) * 2, the unfounded one's last). Zoned. */
+/* Add the distribution of exits from F scored figures to an initially
+ * empty non-band alphabet. With F zero, the one figure held names it.
+ * Returns their total claimed share of a turn. */
+size_t rings_exits(const Rings *r, const size_t *fin, size_t F, size_t *mass, size_t n_sym);
 void rings_named(Rings *r, const Met *as_heard, const Met *moved, const size_t *w, size_t *fin);
 
 /* The rings' second saying, a knower of its own told after rings_knower: whether one of the rings' kinds may come next or another

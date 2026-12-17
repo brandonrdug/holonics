@@ -96,6 +96,7 @@ static bool classes_bind;    /* `bindclasses`: the binder's edges fall back to t
 static bool classes_alike;   /* `lexicon`: the letters lent as with `letters`, every class alike: her units' counts alone, spelled out */
 static bool units_lent;      /* `spelled`: every place lent the units through its run, as the letters that may come next */
 static const char *gauged = "prose,world"; /* `gauge=prose,world`: the kinds of row whose writes are heard back for the gauge */
+static bool prices; /* retain paired per-symbol flows of the reference in the gauge log */
 static bool walls;           /* `walls`: the counters' open mark's closer a wall, floating: the unit before it drawn by its flow met
                               * by the wall's flow back as near as the wall is, by the mean as far */
 static bool carry;           /* `carry`: a raster's pixels cut into units at the first ring's carry, where the band begins and
@@ -113,10 +114,12 @@ static bool units_known; /* `units`: a Steps over level 1's units (Fable's plan,
 static bool bare;          /* `bare`: no steps and no counters: the medium, its levels and the hold alone, as the bounded medium's
                             * gate streams them */
 static bool bound;         /* `bound`: the registers a knower of her letters (holarchy_registers), at her place */
-static bool unpaired, compare, strict_compare, force_compare, flat_compare, shadow_compare, host_compare;
-static bool unitage, age_last, earned, timed, relative, exact_age;
+static bool eligible, unpaired, compare, host_compare;
+static enum VoteRule vote_rule;
+static bool meter, cycle, anchor, immediate, review, paths, boundary, continue_path, unitage, age_last, conditional, earned, surplus, timed, relative, exact_age, paired_age;
 static bool notaught;      /* skip the second, unlabelled adaptation pass over the shown turns */
 static bool nobindsec;     /* control without the binder's second-unit rule */
+static bool mute_returns;  /* identical hearing, suppress only the register vote on the panel */
 static const char *after;  /* `after=S`: heard at one place, how often she missed the letter after each S in the world */
 static const char *knower_name[16]; /* the knowers' names, in the order known */
 enum { P_START, P_COUNTERS, P_RINGS, P_PLACES, P_TAIL, P_PANEL, P_SIGHT, PARTS }; /* the panel's parts, timed (part[P_START]: when it began) */
@@ -153,7 +156,8 @@ static const char *part_name(const Holarchy *h, size_t j, char *buf) {
     size_t n = h->n_knowers ? h->n_knowers : 1;
     const Lendings *P = h->n_places > h->here ? &h->places[h->here] : NULL;
     if (P && j < P->n_lending) return snprintf(buf, 16, "lend%zu", P->lending[j].span), buf;
-    if (j < SIMPLEX_TOLD - 1 && h->n_knowers) return snprintf(buf, 16, "%s", knower_name[(SIMPLEX_TOLD - 1 - 1 - j) % n]), buf;
+    size_t owner = holarchy_share_owner(h,j);
+    if (owner != NONE) return snprintf(buf, 16, "%s", knower_name[owner]), buf;
     if (j < SIMPLEX_TOLD) return snprintf(buf, 16, "lent%zu", j), buf;
     return snprintf(buf, 16, "%s.%zu", knower_name[(j - SIMPLEX_TOLD) % n], (j - SIMPLEX_TOLD) / n), buf;
 }
@@ -257,7 +261,7 @@ static void traced_flow(void *self, Simplex *m) {
         fprintf(stderr, "\n");
     }
     top_five(m->flow, m->n_ports, top);
-    fprintf(stderr, "    letter %zu want '%c':", t->at, t->want[t->at] ? shown((unsigned char)t->want[t->at]) : '-');
+    fprintf(stderr, "    letter %zu want '%c':", t->at, t->at < t->n_want ? shown(t->want_sym[t->at]) : '-');
     for (size_t r = 0; r < 5 && top[r] != NONE; r++) {
         size_t p = top[r], lent = 0;
         fprintf(stderr, "%s'%c' %zu =", r ? " |" : " ", shown(m->port_sym[p]), m->flow[p] * 1000 / W);
@@ -618,10 +622,16 @@ typedef void Ask(void *ctx, size_t i, unsigned char *out);
 /* Questions 0 to n: those from `alone` on a process each, forked as the hearing left her from whichever process is free, and then
  * those under `alone` in the process each is dealt to, in turn (a raster asked after a row read what the row left in its process,
  * and its answer hung on which process asked it). */
-static unsigned char *asked_apart(size_t n, size_t alone, size_t size, Ask *ask, void *ctx) {
-    unsigned char *all = mmap(NULL, n * size + 1, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+static unsigned char *asked_apart(size_t n, size_t alone, size_t groups, size_t stride, size_t size, Ask *ask, void *ctx) {
+    /* The first ask of a name writes its whole row of answers. Dispatch
+     * that job once, without forking the empty slots that follow it. */
+    size_t grouped = hold_product(groups,stride,"a panel's grouped asks");
+    if (alone > n || grouped > n - alone || (groups && !stride)) refuse("a panel's answer slots");
+    size_t tasks = n - grouped + groups;
+    size_t bytes = hold_sum(hold_product(n,size,"a panel's slots"),1,"a panel's slots");
+    unsigned char *all = mmap(NULL, bytes, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
     size_t ways = forks ? forks : (size_t)sysconf(_SC_NPROCESSORS_ONLN);
-    if (ways > n) ways = n;
+    if (ways > tasks) ways = tasks;
     if (all == MAP_FAILED) fprintf(stderr, "holarchy: no room shared\n"), exit(1);
     fflush(stdout), fflush(stderr);
     bool served = card && card_processors(card) > 1 && panel_rings && panel_rings->zoned && panel_rings->n_ring && panel_rings->n_figure;
@@ -644,7 +654,8 @@ static unsigned char *asked_apart(size_t n, size_t alone, size_t size, Ask *ask,
         if (!worker[w]) {
             crew_loose(crew); /* not on core 0 with the rest */
             ask_slot = w;
-            for (size_t i; (i = __atomic_fetch_add(next, 1, __ATOMIC_RELAXED)) < n;) {
+            for (size_t job; (job = __atomic_fetch_add(next, 1, __ATOMIC_RELAXED)) < tasks;) {
+                size_t i = job - alone < groups ? alone + (job-alone)*stride : job - groups + grouped;
                 pid_t c = fork();
                 if (!c) ask(ctx, i, all + i * size), _exit(0);
                 int child = 0;
@@ -682,11 +693,15 @@ static size_t letter_cost(const Holarchy *h) { /* what the letter she has just h
 
 /* The gauge's commitment: a write heard back by her as its hearer, from where the prompt left her, and what its letters cost her
  * (the bits a letter, beside what the world's own going-on after the same prompt costs her). The questions teach nothing. */
-static size_t heard_back(Holarchy *h, const char *prompt, const size_t *sym, size_t n, size_t *zero) {
+static size_t heard_back(Holarchy *h, const char *prompt, const size_t *sym, size_t n, size_t *zero, size_t *flows) {
     size_t spent = 0;
     afresh(h), holarchy_reset(h);
     for (const char *c = prompt; *c; c++) holarchy_hear(h, (unsigned char)*c);
-    for (size_t i = 0; i < n; i++) holarchy_hear(h, sym[i]), spent += letter_cost(h), *zero += !h->lv[0].m.heard_flow;
+    for (size_t i = 0; i < n; i++) {
+        holarchy_hear(h,sym[i]);
+        spent += letter_cost(h), *zero += !h->lv[0].m.heard_flow;
+        if (flows) flows[i] = h->lv[0].m.heard_flow;
+    }
     return spent;
 }
 
@@ -728,10 +743,14 @@ static void ask_gauged(void *ctx, size_t i, unsigned char *out) {
         sym[j] = mine->raw[j];
         if (sight && sym[j] - pixel_first < pixel_kinds) got[GAUGE_PIXELS]++;
     }
-    got[GAUGE_HER] = heard_back(g->h, prompt, sym, n, &got[GAUGE_HER_ZERO]), got[GAUGE_HER_N] = n;
+    got[GAUGE_HER] = heard_back(g->h, prompt, sym, n, &got[GAUGE_HER_ZERO], NULL), got[GAUGE_HER_N] = n;
     bool dots = true;
     for (const char *c = tab2 + 1; *c && dots; c++) dots = *c == '.';
-    if (!dots) n = unescaped_syms(tab2 + 1, sym, sizeof sym / sizeof *sym), got[GAUGE_WORLD] = heard_back(g->h, prompt, sym, n, &got[GAUGE_WORLD_ZERO]), got[GAUGE_WORLD_N] = n;
+    if (!dots) {
+        n = unescaped_syms(tab2+1,sym,ROW_BYTES);
+        size_t *f = prices ? (size_t *)out + GAUGE_WORDS : NULL;
+        got[GAUGE_WORLD] = heard_back(g->h,prompt,sym,n,&got[GAUGE_WORLD_ZERO],f), got[GAUGE_WORLD_N] = n;
+    }
     memcpy(out, got, sizeof got);
 }
 
@@ -766,6 +785,7 @@ static void ask_row(void *ctx, size_t i, unsigned char *answer) { /* a panel's r
     if (trace) trace_heard(h, line, prompt), h->lv[0].m.traced = traced_flow, h->lv[0].m.trace_self = &tr;
     else
         for (const char *c = prompt; *c; c++) holarchy_hear(h, (unsigned char)*c);
+    if (trace && h->binder) h->binder->traced = line;
     for (w = 0; w < most; w++) {
         size_t sym = holarchy_say(h);
         if (sym == NONE) break;
@@ -778,7 +798,11 @@ static void ask_row(void *ctx, size_t i, unsigned char *answer) { /* a panel's r
         snprintf(label, sizeof label, "%.*s", (int)strcspn(line, "\t"), line);
         dissect_row(&tr, label, said_syms, w);
         for (size_t i = 0; i < tr.n_look; i++) free(tr.look[i].sym), free(tr.look[i].org);
-        free(tr.look), h->lv[0].m.traced = NULL;
+        free(tr.look);
+    }
+    if (trace) {
+        h->lv[0].m.traced = NULL, h->lv[0].m.trace_self = NULL;
+        if (h->binder) h->binder->traced = NULL;
     }
     at += (size_t)snprintf((char *)answer, cap, "%s\t%s\t", line, tab1 + 1);
     for (const char *c = out; *c && at + 4 < cap; c++)
@@ -816,6 +840,7 @@ static void ask_drawn(void *ctx, size_t i, unsigned char *out) { /* a name asked
 static void ask_shown(void *ctx, size_t q, unsigned char *out) { /* a raster she never heard, with no name before it: the name she says */
     const Sight *g = ctx;
     Holarchy *h = g->h;
+    if (g->hearing) g->hearing->vote = (TurnVote){NONE,NONE,NONE,0,0};
     afresh(h), holarchy_reset(h), holarchy_hear(h, '\n');
     for (size_t k = 0; k < g->turn; k++) holarchy_hear(h, g->shown[q * g->line_n + 1 + k]);
     size_t said = holarchy_say(h);
@@ -1523,10 +1548,12 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     simplex_init(&mouth, NULL), rings_init(&rings, pixel_kinds, &mouth, eye ? eye : card), rings.first = pixel_first; /* with a card, every figure scores a turn there at once */
     rings.crew = crew, panel_rings = &rings;
     if (sight) rings.zoned = rings.by_name = rings.centred = true; /* one set of centred figures, several a name (Fable's plan, work 2) */
-    rings.timed = timed, rings.relative = relative, rings.unpaired = unpaired;
+    Cadence entry = {.relative=cycle};
+    if (meter) rings.entry = &entry, rings.boundary = &h.lv[0].m;
+    rings.timed = timed, rings.relative = relative, rings.unpaired = unpaired, rings.eligible = eligible;
     rings.fine = fine_figures; /* `fine`: the figures hold the band below the coarse one too */
     if (voiced) knower_name[h.n_knowers] = "voice", h.voiced = true, holarchy_know(&h, holarchy_voice(&h)); /* told first, so met last: what forbids is met before it */
-    UnitAge ua = {.h=&h, .relative=exact_age};
+    UnitAge ua = {.h=&h, .relative=exact_age, .paired=paired_age};
     if (unitage && levels > 1) {
         holarchy_know_above(&h, unit_age_above(&ua));
         if (!age_last) knower_name[h.n_knowers] = "unitage", holarchy_know(&h, unit_age_knower(&ua));
@@ -1552,13 +1579,14 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     if (classes_known && levels > 1 && classes_bind) reg.class_of = classes_class_of, reg.class_of_of = &cls; /* `bindclasses`: the
                                                        * binder falls back to the classes (on kept-back prose her letters cost 6,253
                                                        * millibits with it, 4,976 without classes: it is asked for alone) */
-    reg.no_seconds = nobindsec, reg.earned = earned;
+    reg.no_seconds = nobindsec, reg.earned = earned, reg.conditional = conditional, reg.surplus = surplus;
+    reg.paths = paths, reg.review = review, reg.immediate = immediate, reg.anchor = anchor, reg.boundary = boundary, reg.continue_path = continue_path;
     if (bound) knower_name[h.n_knowers] = "registers", holarchy_know(&h, holarchy_registers(&reg));
     if (age_last && levels > 1) knower_name[h.n_knowers] = "unitage", holarchy_know(&h, unit_age_knower(&ua));
     Hearing hearing = {0};
     if (sight && compare) {
         rings.peer = hearing_init(&hearing, rings.kinds, host_compare ? NULL : eye ? eye : card);
-        hearing.strict = strict_compare, hearing.force = force_compare, hearing.flat = flat_compare, hearing.shadow = shadow_compare;
+        hearing.rule = vote_rule;
     }
     Knower sees = rings_knower(&rings);
     if (sight) h.lv[0].m.banded = rings.kinds, h.lv[0].m.band_first = pixel_first; /* her mouth draws a pixel's kinds a band at a time */
@@ -1718,8 +1746,20 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         }
         fputc('\n',stderr);
     }
+    if (meter) fprintf(stderr, "entrances: nodes=%zu opened=%zu closed=%zu renewed=%zu peak=%zu\n",
+                       entry.rate.address.n_nodes,entry.rate.opened,entry.rate.closed,entry.rate.renewed,entry.peak);
+    if (paths) fprintf(stderr,"links: paths=%zu\n",reg.links.n_nodes);
+    if (anchor) fprintf(stderr, "anchors: contacts=%zu addresses=%zu opened=%zu closed=%zu renewed=%zu\n", reg.cross.n_nodes,
+                        reg.role.address.n_nodes,reg.role.opened,reg.role.closed,reg.role.renewed);
+    if (conditional) fprintf(stderr, "conditions: nodes=%zu opened=%zu closed=%zu renewed=%zu\n", reg.condition.address.n_nodes,
+                             reg.condition.opened,reg.condition.closed,reg.condition.renewed);
     if (earned) fprintf(stderr, "returns: trials=%zu hits=%zu\n", reg.offered, reg.arrived);
     if (unitage) fprintf(stderr, "unitage: trials=%zu moved=%zu width=%zu\n", ua.trials, ua.moved, ua.width);
+    if (mute_returns) {
+        if (!bound) refuse("muting the registers requires bound");
+        for (size_t j = 0; j < h.n_knowers; j++)
+            if (h.knower[j].self == &reg) h.knower[j].says = inert_says;
+    }
     holarchy_ask(&h, true); /* the questions teach nothing */
     if (card) holarchy_surfaces(&h, crew, NULL), rings_surface(&rings, NULL); /* one place a symbol at a time: on the cores */
     size_t asked_from = now_ms();
@@ -1758,7 +1798,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     Sight g = {&h, names, shown, asks, turn, line_n, each, compare ? &hearing : NULL};
     Questions qs = {&rows, &g, n_rows, n_names * asks}; /* the rows, the names asked for and the rasters shown, at once */
     size_t named, lit_one, as_asked = 0, lit = 0, began = 0, right = 0, a_name = 0;
-    unsigned char *answers = asked_apart(n_rows + n_names * asks + n_shown, n_rows, each, ask_any, &qs);
+    unsigned char *answers = asked_apart(n_rows + n_names * asks + n_shown, n_rows, n_names, asks, each, ask_any, &qs);
     for (size_t i = 0; i < n_rows; i++)
         fputs((const char *)answers + i * each, stdout), h.asked_names += ((const Answer *)answers)[i].named;
     { /* the gauge: each row of its kinds heard back, a process each, her write and the world's own going-on beside it */
@@ -1769,15 +1809,29 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
                 if (strcspn(k, ",") == len && !strncmp(line[i], k, len)) row[n_g++] = i;
         }
         Gauged gd = {&h, line, answers, each, row};
-        size_t *got = n_g ? (size_t *)asked_apart(n_g, 0, GAUGE_WORDS * sizeof(size_t), ask_gauged, &gd) : NULL;
+        size_t fields = GAUGE_WORDS + (prices ? ROW_BYTES : 0);
+        size_t *got = n_g ? (size_t *)asked_apart(n_g, 0, 0, 1, fields * sizeof(size_t), ask_gauged, &gd) : NULL;
         size_t (*by_kind)[GAUGE_WORDS + 1] = calloc(kinds_cap, sizeof *by_kind), *first = calloc(kinds_cap, sizeof *first);
         for (size_t i = 0; i < n_g; i++) {
-            const size_t *x = got + i * GAUGE_WORDS, len = strcspn(line[row[i]], ":\t");
+            const size_t *x = got + i * fields, len = strcspn(line[row[i]], ":\t");
             size_t k = 0;
             fprintf(stderr, "gauge row=%.*s her write millibits a letter=%zu of %zu", (int)strcspn(line[row[i]], "\t"), line[row[i]],
                     x[GAUGE_HER_N] ? (x[GAUGE_HER] * 1000 / x[GAUGE_HER_N]) >> HOLD_FRACTION : 0, x[GAUGE_HER_N]);
             if (x[GAUGE_WORLD_N]) fprintf(stderr, ", the world's going-on=%zu of %zu", (x[GAUGE_WORLD] * 1000 / x[GAUGE_WORLD_N]) >> HOLD_FRACTION, x[GAUGE_WORLD_N]);
-            fprintf(stderr, ", zero-flow=%zu world-zero=%zu raster-octets=%zu\n", x[GAUGE_HER_ZERO], x[GAUGE_WORLD_ZERO], x[GAUGE_PIXELS]);
+            fprintf(stderr, ", zero-flow=%zu world-zero=%zu raster-octets=%zu world-price=%zu",
+                    x[GAUGE_HER_ZERO], x[GAUGE_WORLD_ZERO], x[GAUGE_PIXELS], x[GAUGE_WORLD]);
+            if (x[GAUGE_PIXELS]) {
+                const Answer *a = (const Answer *)(answers + row[i]*each);
+                size_t start = 0;
+                while (start < a->length && (size_t)a->raw[start] - pixel_first >= pixel_kinds) start++;
+                fprintf(stderr, " first-raster=%zu",start);
+            }
+            fputc('\n',stderr);
+            if (prices && x[GAUGE_WORLD_N]) {
+                fprintf(stderr,"gauge flows=%.*s",(int)strcspn(line[row[i]],"\t"),line[row[i]]);
+                for (size_t j = 0; j < x[GAUGE_WORLD_N]; j++) fprintf(stderr," %zu",x[GAUGE_WORDS+j]);
+                fputc('\n',stderr);
+            }
             while (k < n_kinds && (strcspn(line[first[k]], ":\t") != len || strncmp(line[first[k]], line[row[i]], len))) k++;
             if (k == n_kinds) first[n_kinds++] = row[i];
             for (size_t q = 0; q < GAUGE_WORDS; q++) by_kind[k][q] += x[q];
@@ -1790,7 +1844,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
             if (b[GAUGE_WORLD_N]) fprintf(stderr, ", the world's own going-on=%zu of %zu", (b[GAUGE_WORLD] / b[GAUGE_WORLD_N] * 1000) >> HOLD_FRACTION, b[GAUGE_WORLD_N]);
             fprintf(stderr, ", zero-flow=%zu world-zero=%zu raster-octets=%zu\n", b[GAUGE_HER_ZERO], b[GAUGE_WORLD_ZERO], b[GAUGE_PIXELS]);
         }
-        if (got) munmap(got, n_g * GAUGE_WORDS * sizeof(size_t) + 1);
+        if (got) munmap(got, n_g * fields * sizeof(size_t) + 1);
         free(row), free(by_kind), free(first);
     }
     fflush(stdout), free(line);
@@ -1826,10 +1880,12 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
             rings.unnamed = way; /* taught in turn, a shown raster has no name before it: it teaches the figure that scored it best
                                   * (where it founded a figure of the line end its own, 198 of them took 61 of 304 names) */
             if (way && card) rings_surface(&rings, card); /* taught in turn, here: the rings' scoring back on the card */
-            size_t fig = 0, pair = 0, pot = 0, active = 0, total = 0;
+            size_t fig = 0, pair = 0, pot = 0, active = 0, total = 0, outside = 0;
+            size_t gained = 0, lost = 0, common = 0;
             for (size_t q = 0, said; q < n_shown; q++) { /* a raster she never heard, with no name before it */
                 if (!way) memcpy(&said, answers + (n_rows + n_names * asks + q) * each, sizeof said);
                 else {
+                    hearing.vote = (TurnVote){NONE,NONE,NONE,0,0};
                     holarchy_reset(&h), holarchy_hear(&h, '\n');
                     for (size_t i = 0; i < turn; i++) holarchy_hear(&h, shown[q * line_n + 1 + i]);
                     said = holarchy_say(&h);
@@ -1839,11 +1895,15 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
                     if (!way) memcpy(&v, answers + (n_rows + n_names * asks + q)*each + sizeof said, sizeof v);
                     size_t world = shown[q * line_n];
                     fig += v.figure == world, pair += v.pair == world, pot += v.potential == world;
-                    active += v.granted != 0, total++;
+                    gained += v.figure != world && v.pair == world;
+                    lost += v.figure == world && v.pair != world;
+                    common += v.figure == v.pair;
+                    active += v.granted != 0, outside += v.unsupported > COMPARISON_UNIT/2, total++;
                     if (q + 1 == n_shown1 || q + 1 == n_shown) {
-                        fprintf(stderr, "votes %s n=%zu figure=%zu pair=%zu potential=%zu granted=%zu\n",
-                                way ? "taught" : "asked", total, fig, pair, pot, active);
-                        fig = pair = pot = active = total = 0;
+                        fprintf(stderr, "votes %s n=%zu figure=%zu pair=%zu potential=%zu granted=%zu outside=%zu agree=%zu pair-only=%zu figure-only=%zu\n",
+                                way ? "taught" : "asked", total, fig, pair, pot, active, outside, common,gained,lost);
+                        fig = pair = pot = active = total = outside = 0;
+                        gained = lost = common = 0;
                     }
                 }
                 right += said == shown[q * line_n], a_name += said - pixel_first >= pixel_kinds;
@@ -1870,10 +1930,12 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         n_kept = 0; /* what the teaching left her with */
         for (size_t k = 0; k < h.n; k++) keep(&h.lv[k].m);
         keep(&mouth);
-        const unsigned char *after = asked_apart(n_names * asks, 0, sizeof(size_t), ask_began, &g);
+        unsigned char *after = asked_apart(n_names * asks, 0, n_names, asks, sizeof(size_t), ask_began, &g);
         for (size_t i = 0, said; i < n_names * asks; i++) memcpy(&said, after + i * sizeof said, sizeof said), began += said - pixel_first < pixel_kinds;
+        munmap(after,n_names*asks*sizeof(size_t)+1);
         fprintf(stderr, "names began a raster on the name alone=%zu/%zu\n", began, n_names * asks);
     }
+    munmap(answers,(n_rows+n_names*asks+n_shown)*each+1);
     free(shown);
     part[P_SIGHT] = now_ms() - part[P_SIGHT];
     { /* the pairs the counters keep in their word; the tries the steps keep and what each foretold; where the seconds went */
@@ -1894,7 +1956,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     for (size_t u = 0; u < cls.cap; u++) free(cls.feat[u]);
     free(cls.member), free(cls.n_member), free(cls.class_count), free(cls.count), free(cls.hub_of), free(cls.feat), free(cls.n_feat), free(cls.feat_cap);
     free(cls.class_of), free(cls.last), free(cls.port), free(cls.mass), simplex_free(&cls.cm), free(cls.sx_off), free(cls.sx_cls), free(cls.sx_sum), free(cls.tilt), free(cls.seen_at), free(cls.seen_u);
-    hearing_free(&hearing), unit_age_free(&ua);
+    cadence_free(&entry), hearing_free(&hearing), unit_age_free(&ua);
     free(wl.spell), steps_free(&st), steps_free(&ust), free(ut.last), counters_free(&cs), holarchy_registers_free(&reg), holarchy_free(&h), rings_free(&rings), simplex_free(&mouth);
     card_close(eye);
 }
@@ -2075,21 +2137,38 @@ int main(int argc, char **argv) {
     size_t cores = 0;
     for (int i = 1; i < argc; i++)
         if (!strncmp(argv[i], "cores=", 6)) cores = strtoull(argv[i] + 6, NULL, 10);
+        else if (!strcmp(argv[i], "eligible")) eligible = true;
         else if (!strcmp(argv[i], "unpaired")) unpaired = true;
         else if (!strcmp(argv[i], "compare")) compare = true;
-        else if (!strcmp(argv[i], "compare=strict")) compare = strict_compare = true;
-        else if (!strcmp(argv[i], "compare=force")) compare = force_compare = true;
-        else if (!strcmp(argv[i], "compare=flat")) compare = flat_compare = true;
-        else if (!strcmp(argv[i], "compare=shadow")) compare = shadow_compare = true;
+        else if (!strcmp(argv[i], "compare=local")) compare = true, vote_rule = VOTE_LOCAL;
+        else if (!strcmp(argv[i], "compare=reserve")) compare = true, vote_rule = VOTE_RESERVE;
+        else if (!strcmp(argv[i], "compare=frontier")) compare = true, vote_rule = VOTE_FRONTIER;
+        else if (!strcmp(argv[i], "compare=both")) compare = true, vote_rule = VOTE_BOTH;
+        else if (!strcmp(argv[i], "compare=strict")) compare = true, vote_rule = VOTE_STRICT;
+        else if (!strcmp(argv[i], "compare=force")) compare = true, vote_rule = VOTE_FORCE;
+        else if (!strcmp(argv[i], "compare=flat")) compare = true, vote_rule = VOTE_POOL;
+        else if (!strcmp(argv[i], "compare=shadow")) compare = true, vote_rule = VOTE_SHADOW;
         else if (!strcmp(argv[i], "compare=host")) compare = host_compare = true;
+        else if (!strcmp(argv[i], "meter=cycle")) cycle = meter = timed = relative = true;
+        else if (!strcmp(argv[i], "meter")) meter = timed = relative = true;
         else if (!strcmp(argv[i], "relative")) timed = relative = true;
+        else if (!strcmp(argv[i], "unitage=paired")) unitage = exact_age = paired_age = true;
         else if (!strcmp(argv[i], "unitage=ratio")) unitage = exact_age = true;
         else if (!strcmp(argv[i], "timed")) timed = true;
+        else if (!strcmp(argv[i], "links")) earned = boundary = continue_path = anchor = immediate = review = paths = nobindsec = true;
+        else if (!strcmp(argv[i], "anchor=review")) earned = boundary = continue_path = anchor = immediate = review = true;
+        else if (!strcmp(argv[i], "anchor=contact")) earned = boundary = continue_path = anchor = immediate = true;
+        else if (!strcmp(argv[i], "anchor")) earned = boundary = continue_path = anchor = true;
+        else if (!strcmp(argv[i], "boundary")) earned = boundary = true;
+        else if (!strcmp(argv[i], "path")) earned = boundary = continue_path = true;
+        else if (!strcmp(argv[i], "earned=surplus")) surplus = earned = conditional = true;
+        else if (!strcmp(argv[i], "earned=field")) earned = conditional = true;
         else if (!strcmp(argv[i], "earned")) earned = true;
         else if (!strcmp(argv[i], "unitage")) unitage = true;
         else if (!strcmp(argv[i], "unitage=last")) unitage = age_last = true;
         else if (!strcmp(argv[i], "notaught")) notaught = true;
         else if (!strcmp(argv[i], "nobindsec")) nobindsec = true;
+        else if (!strcmp(argv[i], "mute-returns")) mute_returns = true;
         else if (!strncmp(argv[i], "forks=", 6)) forks = strtoull(argv[i] + 6, NULL, 10);
         else if (!strncmp(argv[i], "places=", 7)) places = strtoull(argv[i] + 7, NULL, 10);
         else if (!strcmp(argv[i], "bare")) bare = true;
@@ -2100,6 +2179,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "masked")) masked = true;
         else if (!strcmp(argv[i], "unmasked")) masked = false;
         else if (!strncmp(argv[i], "gauge=", 6)) gauged = argv[i] + 6;
+        else if (!strcmp(argv[i], "prices")) prices = true;
         else if (!strcmp(argv[i], "plain")) plain = true;
         else if (!strcmp(argv[i], "lines")) lines = true;
         else if (!strcmp(argv[i], "fine")) fine_figures = true;

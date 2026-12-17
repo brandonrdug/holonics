@@ -10,7 +10,7 @@ typedef struct {
 
 typedef struct {
     Chart chart;
-    size_t n, cap, *label, heard;
+    size_t n, cap, *label, heard, work;
     word *input;
     Ratio *weight, *response;
     Card *card;
@@ -27,6 +27,7 @@ typedef struct {
  * has the transport image loaded. Detaching keeps every low place. */
 void comparisons_init(Comparisons *c, Chart chart, Card *card);
 Verdict comparisons_read(Comparisons *c, const size_t *turn);
+Verdict comparisons_frame(Comparisons *c, const word *input);
 void comparisons_hear(Comparisons *c, size_t name);
 void comparisons_detach(Comparisons *c);
 void comparisons_free(Comparisons *c);
@@ -73,4 +74,25 @@ static inline Ratio edge_deposit(Ratio old, word x, Ratio step) {
     return opposed(old.up + step.up*z.up + step.down*z.down,
                    old.down + step.up*z.down + step.down*z.up);
 }
+
+/* Independently test whether a distinction in the input needs a private
+ * comparison. Boundaries of the two axes and reversal of intensity can
+ * be observed without names. All local graphs use the same chart. */
+enum Grain { INTERACTION, CHANGES, DIRECTION, AGREEMENT };
+typedef struct Leaf Leaf;
+typedef struct {
+    Comparisons common;
+    Leaf *leaf;
+    size_t n, cap, selected;
+    enum Grain grain;
+    bool nearest, stationary, local_only;
+    Verdict shared, local;
+    size_t raw;
+} Sheets;
+
+void sheets_init(Sheets *s, Chart c, Card *card, enum Grain grain, bool nearest);
+Verdict sheets_read(Sheets *s, const size_t *turn);
+void sheets_hear(Sheets *s, size_t label);
+void sheets_detach(Sheets *s);
+void sheets_free(Sheets *s);
 #endif

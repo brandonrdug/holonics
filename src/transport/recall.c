@@ -180,6 +180,7 @@ static void unit_cuts(UnitAge *u, size_t target) {
             paid = mul(left, keep ? test : x) / total;
         }
         if (target == NONE) {
+            u->paid[i] = (Quota){paid,x,0};
             size_t factor = mul(paid, UNIT) / x;
             u->scale[i] = factor ? factor : 1;
             if (paid != x) u->active = true, u->moved++;
@@ -210,10 +211,13 @@ static void unit_prepare(UnitAge *u) {
     unit_cuts(u, NONE);
     if (!u->active) return;
     size_t rest = u->scale[SPAN_PLACES];
-    saying_clear(&u->saying, rest);
+    saying_clear(&u->saying, u->paired ? u->total : rest);
     for (size_t i = 0; i < u->n; i++) {
         size_t p = u->seen[i], scale = u->scale[unit_bucket(u,p)];
-        if (scale != rest) saying_lay(&u->saying, u->h, m->port_sym[p], NONE, scale);
+        if (u->paired) {
+            size_t f = u->flow[i], after = f ? quota_take(u->paid + unit_bucket(u,p),f) : 0;
+            saying_pair(&u->saying,u->h,m->port_sym[p],f,after);
+        } else if (scale != rest) saying_lay(&u->saying, u->h, m->port_sym[p], NONE, scale);
     }
 }
 
@@ -253,7 +257,10 @@ static bool unit_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     if (!u->n || u->h->many) return false;
     if (u->dirty) unit_prepare(u);
     *state = 0;
-    return u->active && saying_says(&u->saying, u->h, u->h->lv[0].places[u->h->here].at, tilt, n_sym);
+    if (!u->active) return false;
+    size_t at = u->h->lv[0].places[u->h->here].at;
+    if (u->paired) return saying_change(&u->saying,u->h,at,tilt,n_sym);
+    return saying_says(&u->saying,u->h,at,tilt,n_sym);
 }
 
 static void unit_hear(void *self, size_t sym) { unit_visit(self, sym, true); }

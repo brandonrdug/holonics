@@ -1497,6 +1497,11 @@ import HolonicsResearch.HNN.OrderedContact
 import HolonicsResearch.HNN.Preservation
 import HolonicsResearch.HNN.Apportion
 import HolonicsResearch.HNN.Comparison
+import HolonicsResearch.HNN.Exposure
+import HolonicsResearch.HNN.Cohort
+import HolonicsResearch.HNN.Relation
+import HolonicsResearch.HNN.Corroboration
+import HolonicsResearch.HNN.OrientedEnergy
 import HolonicsResearch.HNN.ReachAndCapacity
 import HolonicsResearch.HNN.ContinuedRegion
 import HolonicsResearch.HNN.StoreCut
