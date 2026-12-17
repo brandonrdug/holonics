@@ -1752,7 +1752,7 @@ static bool bound_says(Registers *r, size_t *tilt, size_t n_sym, size_t *state) 
     Reach *g = reach_at(r, r->here);
     if (g->apart || !r->any) return false;
     if (!g->stretch.n) row_put(&g->stretch, 0);
-    if (g->told == NONE && g->hub == NONE) second_chosen(r, g); /* a line begun with a name bound again: its second unit first */
+    if (g->told == NONE && g->hub == NONE && !r->no_seconds) second_chosen(r, g); /* a line begun with a name bound again: its second unit first */
     if (g->told == NONE && g->hub == NONE) choose(r, g);
     if (g->hub != NONE) { /* the stretch's second unit: its letters */
         if (g->hub_at >= hub_len(r, g->hub)) return g->hub = NONE, false;

@@ -2,6 +2,7 @@
  * answered, run_panel) and `holarchy free` (a long write for the reads, run_free). */
 #include "holarchy/holarchy.h"
 #include "ring/ring.h"
+#include "transport/transport.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -111,8 +112,14 @@ static bool units_known; /* `units`: a Steps over level 1's units (Fable's plan,
 static bool bare;          /* `bare`: no steps and no counters: the medium, its levels and the hold alone, as the bounded medium's
                             * gate streams them */
 static bool bound;         /* `bound`: the registers a knower of her letters (holarchy_registers), at her place */
+static bool area_on;       /* `area`: oriented-area MembranePool knower beside Rings */
+static bool area_damped = true, area_avg; /* `area=raw`, `area=damped`, `area=avg` */
+static bool unit_age_on;   /* `unitage`: Level-1 sparse dyadic-age knower delivered via Saying */
+static bool byte_age_on;   /* `byteage`: Level-0 dyadic-age knower */
+static bool nobindsec;     /* `nobindsec`: disable the binder's stretch-second-unit heuristic (`r->seconds`) */
+static bool notaught;      /* `notaught`: skip sequential taught pass (way=1) when benchmarking full panel+gauge */
 static const char *after;  /* `after=S`: heard at one place, how often she missed the letter after each S in the world */
-static const char *knower_name[8]; /* the knowers' names, in the order known */
+static const char *knower_name[16]; /* the knowers' names, in the order known */
 enum { P_START, P_COUNTERS, P_RINGS, P_PLACES, P_TAIL, P_PANEL, P_SIGHT, PARTS }; /* the panel's parts, timed (part[P_START]: when it began) */
 static const char *const parts_named[PARTS] = {"", "counters past the places", "rings in order", "places", "tail", "panel", "sight"};
 static size_t part[PARTS];
@@ -1316,6 +1323,7 @@ static size_t brackets_counted(const void *of, size_t sym) { /* the counters' le
 typedef struct {
     Knower sees;
     Rings *rings;
+    AreaKnower *area;
     const unsigned char *buf;
     size_t n, ms;
     size_t heard, period, kept_at; /* as the rings hear in order: how much, and their first ring's period and where it was kept
@@ -1338,6 +1346,7 @@ static void rings_in_order(void *ctx) { /* the world heard by the rings in its o
     size_t t0 = now_ms();
     for (size_t i = 0; i < s->n; i++) {
         s->sees.hear(s->sees.self, s->buf[i]);
+        if (s->area) area_knower_hear(s->area, s->buf[i]);
         if (!s->kept_at && s->rings->n_ring) /* the first ring kept: its period, and where */
             __atomic_store_n(&s->period, s->rings->ring[0].period, __ATOMIC_RELEASE), __atomic_store_n(&s->kept_at, i + 1, __ATOMIC_RELEASE);
         __atomic_store_n(&s->heard, i + 1, __ATOMIC_RELEASE);
@@ -1498,6 +1507,17 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     if (sight) rings.zoned = rings.by_name = rings.centred = true; /* one set of centred figures, several a name (Fable's plan, work 2) */
     rings.fine = fine_figures; /* `fine`: the figures hold the band below the coarse one too */
     if (voiced) knower_name[h.n_knowers] = "voice", h.voiced = true, holarchy_know(&h, holarchy_voice(&h)); /* told first, so met last: what forbids is met before it */
+    UnitAge uage = {0};
+    if (unit_age_on && levels > 1) {
+        unit_age_init(&uage, &h, true);
+        holarchy_know_above(&h, unit_age_above(&uage));
+        knower_name[h.n_knowers] = "unitage", holarchy_know(&h, unit_age_knower(&uage)); /* broad discourse recency: told before exact knowers so met after them */
+    }
+    ByteAge bage = {0};
+    if (byte_age_on) {
+        byte_age_init(&bage, &h, false);
+        knower_name[h.n_knowers] = "byteage", holarchy_know(&h, byte_age_knower(&bage));
+    }
     if (!bare) knower_name[h.n_knowers] = "opens", holarchy_know(&h, opens), knower_name[h.n_knowers] = "steps", holarchy_know(&h, adds);
     Walls wl = {&h, &cs, NULL, 0, 0};
     if (walls && !bare) knower_name[h.n_knowers] = "walls", holarchy_know(&h, walls_knower(&wl));
@@ -1513,13 +1533,13 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     if (units_known && levels > 1)
         holarchy_know_above(&h, steps_knower(&ust)), units_last(&ut, places, NONE), knower_name[h.n_knowers] = "units", holarchy_know(&h, units_knower(&ut));
     Registers reg;
-    holarchy_registers_init(&reg, &h), reg.others = pixel_first, reg.n_others = sight ? pixel_kinds : 0; /* a raster is the rings' */
+    holarchy_registers_init(&reg, &h), reg.others = pixel_first, reg.n_others = sight ? pixel_kinds : 0, reg.no_seconds = nobindsec; /* a raster is the rings' */
     Bracketing bk = {&cs, &reg};
     reg.rests = rests_steps, reg.rests_of = &st, reg.bracket = brackets_counted, reg.bracket_of = &bk, reg.kinds = 256, reg.tell_cuts = dissecting;
-    if (classes_known && levels > 1 && classes_bind) reg.class_of = classes_class_of, reg.class_of_of = &cls; /* `bindclasses`: the
-                                                       * binder falls back to the classes (on kept-back prose her letters cost 6,253
-                                                       * millibits with it, 4,976 without classes: it is asked for alone) */
+    if (classes_known && levels > 1 && classes_bind) reg.class_of = classes_class_of, reg.class_of_of = &cls;
     if (bound) knower_name[h.n_knowers] = "registers", holarchy_know(&h, holarchy_registers(&reg));
+    AreaKnower area = {0};
+    if (sight && area_on) area_knower_init(&area, &rings, area_damped, area_avg);
     Knower sees = rings_knower(&rings);
     if (sight) h.lv[0].m.banded = rings.kinds, h.lv[0].m.band_first = pixel_first; /* her mouth draws a pixel's kinds a band at a time */
     for (size_t k = 0; k < h.n; k++) h.lv[k].m.plain = plain; /* `plain`: each level's mouth drives by the flow alone */
@@ -1528,6 +1548,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     for (size_t b = 0; b < 256 && kinded_on; b++) kinds_of[b] = b == 0xC0 || b == 0xC1 || b >= 0xF5;
     if (kinded_on) h.kinded = kinds_of, h.n_kinded = 256;
     if (sight) knower_name[h.n_knowers] = "rings", holarchy_know(&h, sees), knower_name[h.n_knowers] = "gate", holarchy_know(&h, rings_gate(&rings));
+    if (sight && area_on) knower_name[h.n_knowers] = "area", holarchy_know(&h, area_knower(&area)); /* larger i -> smaller lent j -> met first, passing remainder to rings */
     if (places > 1) {
         size_t bulk = tail && tail < got ? got - tail : got; /* the octets heard as many places */
         while (bulk < got && bulk && buf[bulk - 1] != '\n') bulk++;
@@ -1539,13 +1560,14 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         Aside *counting = aside_begin(crew, counters_heard, &heard); /* on a core of their own, beside the places */
         size_t t0 = now_ms();
         rings.unsaid = true; /* nothing is told or said of what the many places hear: the figures learn the same without it */
-        Seen seen = {sees, &rings, buf, sight ? bulk : 0, 0, 0, 0, 0};
+        Seen seen = {sees, &rings, sight && area_on ? &area : NULL, buf, sight ? bulk : 0, 0, 0, 0, 0};
         if (carry && sight) h.turn_first = pixel_first, h.turn_kinds = rings.kinds, h.carry = carried, h.carry_of = &seen; /* `carry` */
-        Knower was[8]; /* with a card of their own the rings hear beside the places, and say nothing there till they have heard */
+        Knower was[16]; /* with a card of their own the rings hear beside the places, and say nothing there till they have heard */
         if (h.n_knowers) memcpy(was, h.knower, h.n_knowers * sizeof *was); /* bare, there are none */
         for (size_t j = 0; j < h.n_knowers && eye; j++)
-            if (h.knower[j].self == &rings) h.knower[j] = (Knower){NULL, inert_hears, inert_hears, inert_rests, inert_says, h.knower[j].beside, h.knower[j].hers,
-                                                                   NULL, NULL, NULL, NULL, NULL, NULL, NULL};
+            if (h.knower[j].self == &rings || (area_on && h.knower[j].self == &area))
+                h.knower[j] = (Knower){NULL, inert_hears, inert_hears, inert_rests, inert_says, h.knower[j].beside, h.knower[j].hers,
+                                       NULL, NULL, NULL, NULL, NULL, NULL, NULL};
         Aside *seeing = eye ? aside_begin(crew, rings_in_order, &seen) : NULL;
         if (!eye) rings_in_order(&seen);
         size_t t1 = now_ms();
@@ -1597,6 +1619,9 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
             fprintf(stderr, ", above");
             for (size_t i = 0; i < rings.n_above; i++) fprintf(stderr, " %zu", rings.above[i].period);
             fputc('\n', stderr);
+            if (area_on && area.active)
+                fprintf(stderr, "area: turns=%zu names=%zu membranes=%zu changes=%zu damped=%d avg=%d\n",
+                        area.turns_heard, area.n_syms, area.pool.n_mem, area.pool.changes, (int)area.damped, (int)area.averaged);
         }
         fprintf(stderr, "heard: the rings in order in %zu ms%s, %zu places in %zu ms, second half millibits a letter=%zu\n", seen.ms,
                 eye ? " beside the places" : "", places, heard_ms, counted ? (spent / counted * 1000) >> HOLD_FRACTION : 0);
@@ -1627,6 +1652,10 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
             fprintf(stderr, "the tail's units: after a pair level 1 never heard %zu, its letters' millibits=%zu, level 1's=%zu; after one it heard %zu, %zu and %zu\n",
                     pair_n[0], pair_n[0] ? (pair_b[0] / pair_n[0] * 1000) >> HOLD_FRACTION : 0, pair_n[0] ? (pair_u[0] / pair_n[0] * 1000) >> HOLD_FRACTION : 0,
                     pair_n[1], pair_n[1] ? (pair_b[1] / pair_n[1] * 1000) >> HOLD_FRACTION : 0, pair_n[1] ? (pair_u[1] / pair_n[1] * 1000) >> HOLD_FRACTION : 0);
+        if (unit_age_on && levels > 1)
+            fprintf(stderr, "unitage: rules=%zu cells=%zu moved=%zu farthest=%zu\n", uage.law.rules, uage.law.cells, uage.law.moved, uage.law.farthest);
+        if (byte_age_on)
+            fprintf(stderr, "byteage: rules=%zu cells=%zu moved=%zu farthest=%zu\n", bage.law.rules, bage.law.cells, bage.law.moved, bage.law.farthest);
     } else { /* one place: and what a pixel and another symbol each cost her over the second half of its own kind */
         size_t all[2] = {0, 0}, met[2] = {0, 0}, spent[4] = {0, 0, 0, 0}, counted[4] = {0, 0, 0, 0}, right[4] = {0, 0, 0, 0}, was = 0, was_right = 0;
         size_t unit_spent = 0, units = 0, n_after = 0, missed = 0, la = after ? strlen(after) : 0; /* and level 1 on the units it knew */
@@ -1765,7 +1794,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
                     n_names * asks, jd.n);
             free(jd.bits), free(jd.name);
         }
-        for (size_t way = 0; way < 1 + 1 && n_shown; way++) { /* asked, each apart (above); then taught, in turn, as she was before
+        for (size_t way = 0; way < (notaught ? 1 : 1 + 1) && n_shown; way++) { /* asked, each apart (above); then taught, in turn, as she was before
                                                               * questions taught nothing */
             holarchy_ask(&h, !way), right = a_name = 0;
             size_t right1 = 0, a_name1 = 0, figures_were = rings.n_figure;
@@ -1827,7 +1856,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     for (size_t u = 0; u < cls.cap; u++) free(cls.feat[u]);
     free(cls.member), free(cls.n_member), free(cls.class_count), free(cls.count), free(cls.hub_of), free(cls.feat), free(cls.n_feat), free(cls.feat_cap);
     free(cls.class_of), free(cls.last), free(cls.port), free(cls.mass), simplex_free(&cls.cm), free(cls.sx_off), free(cls.sx_cls), free(cls.sx_sum), free(cls.tilt), free(cls.seen_at), free(cls.seen_u);
-    free(wl.spell), steps_free(&st), steps_free(&ust), free(ut.last), counters_free(&cs), holarchy_registers_free(&reg), holarchy_free(&h), rings_free(&rings), simplex_free(&mouth);
+    free(wl.spell), steps_free(&st), steps_free(&ust), free(ut.last), counters_free(&cs), holarchy_registers_free(&reg), holarchy_free(&h), area_knower_free(&area), unit_age_free(&uage), byte_age_free(&bage), rings_free(&rings), simplex_free(&mouth);
     card_close(eye);
 }
 
@@ -2007,6 +2036,7 @@ int main(int argc, char **argv) {
     size_t cores = 0;
     for (int i = 1; i < argc; i++)
         if (!strncmp(argv[i], "cores=", 6)) cores = strtoull(argv[i] + 6, NULL, 10);
+        else if (!strncmp(argv[i], "forks=", 6)) forks = strtoull(argv[i] + 6, NULL, 10);
         else if (!strncmp(argv[i], "places=", 7)) places = strtoull(argv[i] + 7, NULL, 10);
         else if (!strcmp(argv[i], "bare")) bare = true;
         else if (!strcmp(argv[i], "units")) units_known = true;
@@ -2035,6 +2065,14 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "hers")) hers = true;
         else if (!strcmp(argv[i], "voiced")) voiced = true;
         else if (!strcmp(argv[i], "bound")) bound = true;
+        else if (!strcmp(argv[i], "nobindsec")) nobindsec = true;
+        else if (!strcmp(argv[i], "notaught")) notaught = true;
+        else if (!strcmp(argv[i], "area")) area_on = true, area_damped = true, area_avg = false;
+        else if (!strcmp(argv[i], "area=raw")) area_on = true, area_damped = false, area_avg = false;
+        else if (!strcmp(argv[i], "area=damped")) area_on = true, area_damped = true, area_avg = false;
+        else if (!strcmp(argv[i], "area=avg")) area_on = true, area_damped = true, area_avg = true;
+        else if (!strcmp(argv[i], "unitage")) unit_age_on = true;
+        else if (!strcmp(argv[i], "byteage")) byte_age_on = true;
         else if (!strncmp(argv[i], "after=", 6)) after = argv[i] + 6;
         else if (!strcmp(argv[i], "sight")) sight = true;
         else if (!strncmp(argv[i], "kinds=", 6)) pixel_kinds = strtoull(argv[i] + 6, NULL, 10);

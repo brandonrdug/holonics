@@ -508,6 +508,8 @@ void simplex_tell_floored(Simplex *s, size_t k, const size_t *tilt, size_t n_sym
 
 /* The ports' flow (sums to W) for the active vertices as they stand. */
 void simplex_flow(Simplex *s);
+/* Exact flow of the n listed ports without walking all n_ports on ground when ground is in order. */
+void simplex_flow_subset(Simplex *s, const size_t *ports, size_t n, size_t *out);
 /* What the flow would give the symbol `wall` were she to follow the n symbols of `path` from here: the wave moved by each, the
  * wall listened for, and the wave put back as it was (nothing learns, the stretches do not take the path). The flow back from a
  * wall to a candidate before it (Fable's plan after Neon's December 16 work, work 3). Nought for a symbol never heard. */
@@ -566,6 +568,7 @@ static inline size_t simplex_weighed(size_t t, size_t w) {
 /* Writing spends what she heard: each context the wave came through, the ground aside, gives up one of its counts for port y,
  * never its last, so a path she has written wears as she writes it again. What she spent comes back when she next hears. */
 void simplex_spend(Simplex *s, size_t y);
+void simplex_restore(Simplex *s);
 
 /* The ground's count of port p, and (into *all) all its counts. */
 size_t simplex_ground_count(const Simplex *s, size_t p, size_t *all);

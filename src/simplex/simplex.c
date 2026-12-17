@@ -307,6 +307,8 @@ static void restore(Simplex *s) { /* what writing spent, given back */
     }
 }
 
+void simplex_restore(Simplex *s) { restore(s); }
+
 static void count_up(Simplex *s, size_t v, size_t e) {
     Tally *t = tally_at(s, vf(s, v, V_DEPTH));
     size_t c = e_count(s, e);
@@ -1593,6 +1595,53 @@ void simplex_flow(Simplex *s) {
     lents_flow(s);
     size_t base = wave / np, rest = wave % np;
     for (size_t p = 0; p < np; p++) s->flow[p] = sum(s->flow[p], base + (p < rest ? 1 : 0), "a port's flow");
+}
+
+void simplex_flow_subset(Simplex *s, const size_t *ports, size_t n, size_t *out) {
+    size_t np = s->n_ports;
+    if (!np || !n) return;
+    if (!ground_in_order(s)) {
+        simplex_flow(s);
+        for (size_t i = 0; i < n; i++) out[i] = ports[i] < np ? s->flow[ports[i]] : 0;
+        return;
+    }
+    make_chain(s);
+    size_t wave = s->wave;
+    bool ground_deals = false;
+    Deal g = {0};
+    for (size_t i = 0; i + 1 < s->chain_len; i++)
+        for (size_t e = vf(s, s->chain[i], V_EDGES), end = e + vf(s, s->chain[i], V_EDGE_LEN); e < end; e++) s->flow[e_port(s, e)] = 0;
+    for (size_t i = 0; i < n; i++)
+        if (ports[i] < np) s->flow[ports[i]] = 0;
+    for (size_t i = 0; i < s->chain_len; i++) {
+        size_t v = s->chain[i];
+        Deal d;
+        if (!i) lents_meet(s, &wave, NONE, NULL);
+        if (i == stretch_place(s)) escapes_meet(s, &wave, NONE, NULL), stretches_meet(s, &wave, NONE, NULL);
+        if (!vf(s, v, V_N) || !wave || !deal_of(s, v, wave, &d)) continue;
+        wave -= d.held;
+        if (v == s->ground) {
+            g = d, ground_deals = true;
+            continue;
+        }
+        size_t run = 0, done = 0;
+        for (size_t e = vf(s, v, V_EDGES), end = e + vf(s, v, V_EDGE_LEN); e < end; e++) {
+            size_t p = e_port(s, e), upto = dealt(&d, run = sum(run, owed(&d, e_count(s, e)), "a junction's run"));
+            s->flow[p] = sum(s->flow[p], upto - done, "a port's flow"), done = upto;
+        }
+    }
+    size_t base = wave / np, rest = wave % np;
+    for (size_t i = 0; i < n; i++) {
+        size_t p = ports[i];
+        if (p >= np) {
+            out[i] = 0;
+            continue;
+        }
+        size_t f = sum(base + (p < rest ? 1 : 0), s->flow[p], "a port's flow");
+        if (ground_deals) f = sum(f, ground_share(s, &g, p), "a port's flow");
+        f = sum(f, stretches_give(s, p), "a port's flow");
+        out[i] = sum(f, lents_give(s, p), "a port's flow");
+    }
 }
 
 /* ---- the one step ------------------------------------------------------------------------------------------------------- */
