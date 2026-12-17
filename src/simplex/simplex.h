@@ -385,6 +385,9 @@ void simplex_free(Simplex *s);
 void simplex_reset_wave(Simplex *s);
 
 size_t simplex_kind(const Simplex *s, size_t v);
+/* An exact context already held, on the cores. No allocation or activation,
+ * even if a query includes names the medium has never heard. */
+size_t simplex_context(const Simplex *s, const size_t *symbols, size_t n);
 /* Place k's active vertices as its last moment left them, into *n how many: laid on the card, as they crossed at that moment's end
  * (with `contexts` set). Nothing may move while they are read. */
 const size_t *simplex_active_at(const Simplex *s, size_t k, size_t *n);

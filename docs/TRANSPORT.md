@@ -1,5 +1,9 @@
 # What an ordered contact can carry
 
+This page records the first experiment, at `262aea396`. The [learned preservation follow-up](PRESERVATION.md)
+revisits the three receivers, including two breaks found in review. For this page's original symbolic
+control use `build/transport stream original`. The default `stream` now runs the learned version.
+
 An experiment on top of `61980b402`. [C library](../src/transport/transport.h) · [panel](../programs/transport.c) ·
 [integer reference](../reference/transport.py) · [Lean](../lean/HolonicsResearch/HNN/OrderedContact.lean)
 

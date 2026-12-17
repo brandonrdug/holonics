@@ -55,9 +55,8 @@ static void point(Arms *d, const size_t *x, size_t n, size_t i, bool blind, bool
 
 /* In the primal coordinates the balanced return is along d = phi(world) - phi(rival).
  * Its squared length is the margin gained by one such return. */
-static void teach(Live *l, const size_t *x, size_t n, size_t world, Ratio *s, Arms *d) {
-    Receptor *q = l->port + x[n-1];
-    scores(q, x, n, s, l->unoriented);
+static void correct(Live *l, Receptor *q, const size_t *x, size_t n, size_t world, Ratio *s, Arms *d) {
+
     s[n] = (Ratio){0};
     size_t a = n;
     for (size_t i = 0; i < n; i++) if (x[i] == world && (a == n || greater(s[i], s[a]))) a = i;
@@ -124,7 +123,248 @@ static size_t append(const Live *l, size_t *x, size_t n, size_t y, bool reduce) 
     return n+1;
 }
 
+/* Pair membership and the decision to forget an interior are separate questions.
+ * Index potential partners only on co-occurrence. Absences count against a pair
+ * through the two endpoints' row totals, without a visit to every absent port. */
+typedef struct {
+    size_t first, last, together, balanced, nested, next;
+    Evidence interior;
+} Link;
+
+typedef struct {
+    size_t exposure, lead, strength, chain;
+    bool tie;
+} Endpoint;
+
+typedef struct {
+    Receptor read;
+    Evidence detail;
+    size_t visits, fallback;
+} Query;
+
+struct Retained {
+    Simplex contexts;
+    Query *query;
+    size_t room, limit;
+    Endpoint *end;
+    size_t ends;
+    Link *link;
+    size_t links, cap;
+    bool force_cut;
+};
+
+void live_preserve(Live *l, size_t limit, bool force_cut) {
+    if (l->policy || l->n) refuse("choose the live policy before hearing");
+    Retained *p = l->policy = nought(1, sizeof *p);
+    p->limit = limit;
+    p->force_cut = force_cut;
+    simplex_init(&p->contexts, NULL);
+}
+
+static Link *link_for(Retained *p, size_t a, size_t b) {
+    for (size_t ref = p->end[a].chain; ref; ref = p->link[ref-1].next)
+        if (p->link[ref-1].last == b) return p->link + (ref-1);
+    p->link = room_for(p->link, &p->cap, p->links+1, sizeof *p->link);
+    Link *e = p->link + p->links++;
+    *e = (Link){.first = a, .last = b, .next = p->end[a].chain};
+    p->end[a].chain = p->links;
+    return e;
+}
+
+static void offer(Endpoint *a, size_t link, size_t strength) {
+    if (strength > a->strength) a->strength = strength, a->lead = link, a->tie = false;
+    else if (strength == a->strength) a->tie = true;
+}
+
+static void balance(Live *l, const size_t *row, size_t n) {
+    Retained *p = l->policy;
+    p->end = nought_for(p->end, &p->ends, l->n, sizeof *p->end);
+    size_t *ports = nought(n, sizeof *ports), m = 0;
+    for (size_t k = 0; k < n; k++) {
+        size_t a = row[k];
+        if (!l->port[a].count++) {
+            ports[m++] = a;
+            p->end[a].exposure = hold_sum(p->end[a].exposure, 1, "exposures");
+        }
+    }
+    /* First occurrence in this row determines the direction tried. A reversal
+     * counts against the original direction even when multiplicities agree. */
+    for (size_t i = 0; i < m; i++) for (size_t j = i+1; j < m; j++) {
+        size_t a = ports[i], b = ports[j];
+        Link *e = link_for(p, a, b);
+        e->together++;
+        if (l->port[a].count != l->port[b].count) continue;
+        size_t depth = 0;
+        bool sound = true, nested = false;
+        for (size_t k = 0; k < n; k++) {
+            if (row[k] == a && ++depth > 1) nested = true;
+            if (row[k] == b) {
+                if (!depth) { sound = false; break; }
+                depth--;
+            }
+        }
+        if (sound) e->balanced++, e->nested += nested;
+    }
+    free(ports);
+    for (size_t i = 0; i < l->n; i++) {
+        l->port[i].mate = NONE;
+        l->port[i].count = 0;
+        p->end[i].strength = 0;
+    }
+    for (size_t j = 0; j < p->links; j++) {
+        Link *e = p->link+j;
+        Endpoint *a = p->end+e->first, *b = p->end+e->last;
+        size_t total = hold_sum(a->exposure, b->exposure-e->together, "pair trials");
+        Evidence support = {.wins=e->balanced, .losses=total-e->balanced};
+        /* Adjacent separators can agree throughout a corpus. Ask for
+         * independent evidence of a departure inside a departure too. */
+        if (!preserve(support) || !preserve((Evidence){.wins=e->nested, .losses=support.losses})) continue;
+        size_t strength = support.wins-support.losses;
+        offer(a, j, strength);
+        offer(b, j, strength);
+    }
+    for (size_t j = 0; j < p->links; j++) {
+        Link *e = p->link+j;
+        Endpoint a = p->end[e->first], b = p->end[e->last];
+        if (a.strength && b.strength && !a.tie && !b.tie && a.lead == j && b.lead == j) {
+            l->port[e->first].mate = e->last;
+            l->port[e->last].mate = e->first;
+        }
+    }
+}
+
+/* A previously unheard trailing symbol has no trained query. Hold the last
+ * available query across it. Never create a context during a question. */
+static size_t cue(const Live *l, const size_t *x, size_t n) {
+    while (n && x[n-1] >= l->n) n--;
+    return n;
+}
+
+static size_t forecast(const Receptor *q, const size_t *x, size_t n, Ratio *s, bool blind) {
+    scores(q, x, n, s, blind);
+    s[n] = (Ratio){0};
+    size_t a = best(x, s, n, NONE), b = best(x, s, n, a);
+    return a < n && greater(s[a], s[b]) ? x[a] : NONE;
+}
+
+/* The suffix chain is the medium's own. Each repeated vertex competes against
+ * the prediction actually available without it, never a hindsight best choice. */
+static size_t consult(const Live *l, const size_t *x, size_t n, Ratio *s, LiveTrace *trace) {
+    Retained *p = l->policy;
+    n = cue(l, x, n);
+    if (!n) return NONE;
+    const Receptor *q = &l->port[x[n-1]];
+    size_t used = 1;
+    if (trace) trace->depth = 1;
+    for (size_t d = 1; ++d <= n && (!p->limit || d <= p->limit); ) {
+        size_t v = simplex_context(&p->contexts, x+n-d, d);
+        if (v == NONE || v >= p->room) break;
+        const Query *f = p->query + v;
+        if (f->fallback == used && preserve(f->detail)) {
+            used = d;
+            q = &f->read;
+            if (trace) trace->depth = d, trace->wins = f->detail.wins, trace->losses = f->detail.losses;
+        }
+    }
+    return forecast(q, x, n, s, l->unoriented);
+}
+
+static void compare_depths(Live *l, const size_t *x, size_t n, size_t y, Ratio *s, Arms *delta) {
+    Retained *p = l->policy;
+    Receptor *q = l->port+x[n-1];
+    size_t target = NONE;
+    for (size_t i = 0; i < n; i++) if (x[i] == y) target = y;
+    size_t used = 1, fallback = forecast(q, x, n, s, l->unoriented);
+    correct(l, q, x, n, y, s, delta);
+    for (size_t d = 1; ++d <= n && (!p->limit || d <= p->limit); ) {
+        size_t v = simplex_context(&p->contexts, x+n-d, d);
+        if (v == NONE) break;
+        p->query = nought_for(p->query, &p->room, v+1, sizeof *p->query);
+        Query *f = p->query + v;
+        if (++f->visits < d) continue;
+        size_t detail = forecast(&f->read, x, n, s, l->unoriented);
+        /* If the fallback changed, credit earned against it cannot be
+         * claimed against the new one. The trained covector is still useful. */
+        if (f->fallback != used) f->detail = (Evidence){0}, f->fallback = used;
+        bool use = preserve(f->detail);
+        witness(&f->detail, detail == target, fallback == target);
+        if (use) fallback = detail, used = d;
+        correct(l, &f->read, x, n, y, s, delta);
+    }
+}
+
+/* Structural matching always closes the frame. Whether its contents remain
+ * visible outside is learned by trying both futures against the same weights. */
+typedef struct { size_t edge, start, prediction; } Frame;
+
+static Frame advance(const Live *l, size_t a, size_t *x, size_t *n, Frame *stack, size_t *depth,
+                     bool reduce, LiveTrace *trace) {
+    const Retained *p = l->policy;
+    Frame last = {.edge=NONE};
+    size_t start = *n;
+    x[(*n)++] = a;
+    if (a >= l->n || l->port[a].mate == NONE) return last;
+    size_t j = p->end[a].lead;
+    const Link *e = p->link+j;
+    if (a == e->first) stack[(*depth)++] = (Frame){.edge=j, .start=start};
+    else if (reduce && *depth && stack[*depth-1].edge == j) {
+        last = stack[--*depth];
+        if (!p->force_cut && preserve(e->interior)) {
+            if (trace) trace->retained++;
+        } else {
+            *n = last.start;
+            if (trace) trace->cut++;
+        }
+    }
+    return last;
+}
+
+static void adaptive_hear(Live *l, const size_t *row, size_t n) {
+    Retained *p = l->policy;
+    Simplex *medium = &p->contexts;
+    simplex_reset_wave(medium);
+    Frame *stack = nought(n, sizeof *stack);
+    Ratio *s = nought(n+1, sizeof *s);
+    Arms *delta = nought(hold_sum(l->n, n, "a live path"), sizeof *delta);
+    size_t *x = nought(n, sizeof *x), len = 0, depth = 0;
+    Frame last = {.edge=NONE};
+    size_t whole = 0;
+    for (size_t i = 0; i < n; i++) {
+        size_t y = row[i];
+        if (y > l->n) refuse("name new ports in order of arrival");
+        if (last.edge != NONE && (y == l->n || l->port[y].mate == NONE)) {
+            size_t full = consult(l, x, whole, s, NULL);
+            witness(&p->link[last.edge].interior, full == y, last.prediction == y);
+        }
+        last.edge = NONE;
+        /* Learn on the complete physical stream even when a quotient is used.
+         * Otherwise an early cut could erase all its own counterexamples. */
+        /* Save the outside prediction before the opener can teach its
+         * context to expect the interruption itself. */
+        size_t outside = NONE;
+        if (y < l->n && l->port[y].mate != NONE && p->link[p->end[y].lead].first == y)
+            outside = consult(l, x, len, s, NULL);
+        if (i) compare_depths(l, row, i, y, s, delta);
+        simplex_learn(medium, y);
+        if (y == l->n) {
+            l->port = nought_for(l->port, &l->room, y+1, sizeof *l->port);
+            l->port[y].mate = NONE;
+            l->n++;
+        }
+        whole = len+1;
+        size_t old = depth;
+        last = advance(l, y, x, &len, stack, &depth, true, NULL);
+        if (depth > old) stack[old].prediction = outside;
+    }
+    balance(l, row, n);
+    free(x);
+    free(delta);
+    free(s);
+    free(stack);
+}
+
 void live_hear(Live *l, const size_t *row, size_t n) {
+    if (l->policy) { adaptive_hear(l, row, n); return; }
     size_t *x = nought(n, sizeof *x), len = 0;
     Ratio *s = nought(n, sizeof *s);
     Arms *d = nought(hold_sum(l->n, n, "a live path"), sizeof *d);
@@ -132,7 +372,11 @@ void live_hear(Live *l, const size_t *row, size_t n) {
     for (size_t i = 0; i < n; i++) {
         size_t y = row[i];
         if (y > l->n) refuse("name new ports in order of arrival");
-        if (len) teach(l, x, len, y, s, d);
+        if (len) {
+            Receptor *q = l->port + x[len-1];
+            scores(q, x, len, s, l->unoriented);
+            correct(l, q, x, len, y, s, d);
+        }
         if (y == l->n) {
             l->port = nought_for(l->port, &l->room, y+1, sizeof *l->port);
             l->port[y].group = prior;
@@ -149,7 +393,34 @@ void live_hear(Live *l, const size_t *row, size_t n) {
 }
 
 Reply live_ask(const Live *l, const size_t *row, size_t n, bool reduce) {
+    return live_trace(l, row, n, reduce, NULL);
+}
+
+Reply live_trace(const Live *l, const size_t *row, size_t n, bool reduce, LiveTrace *trace) {
     Reply r = {NONE, NONE};
+    if (trace) *trace = (LiveTrace){0};
+    if (l->policy) {
+        Frame *stack = nought(n, sizeof *stack);
+        size_t *path = nought(n, sizeof *path);
+        Ratio *s = nought(n+1, sizeof *s);
+        size_t k = 0, depth = 0;
+        for (size_t i = 0; i < n; i++) advance(l, row[i], path, &k, stack, &depth, reduce, trace);
+        if (depth) r.close = l->policy->link[stack[depth-1].edge].last;
+        r.say = consult(l, path, k, s, trace);
+        if (trace) {
+            const Retained *p = l->policy;
+            for (size_t j = 0; j < p->links; j++)
+                trace->pairs += l->port[p->link[j].first].mate == p->link[j].last;
+            for (size_t j = 0; j < p->room; j++) {
+                trace->receivers += p->query[j].visits != 0;
+                trace->promoted += preserve(p->query[j].detail);
+            }
+        }
+        free(stack);
+        free(path);
+        free(s);
+        return r;
+    }
     size_t *x = nought(n, sizeof *x), len = 0;
     for (size_t i = 0; i < n; i++) len = append(l, x, len, row[i], reduce);
     for (size_t j = len; j && r.close == NONE; j--) {
@@ -168,6 +439,15 @@ Reply live_ask(const Live *l, const size_t *row, size_t n, bool reduce) {
 }
 
 void live_free(Live *l) {
+    Retained *p = l->policy;
+    if (p) {
+        simplex_free(&p->contexts);
+        for (size_t i = 0; i < p->room; i++) free(p->query[i].read.w);
+        free(p->query);
+        free(p->end);
+        free(p->link);
+        free(p);
+    }
     for (size_t i = 0; i < l->n; i++) free(l->port[i].w);
     free(l->port);
     *l = (Live){0};

@@ -105,6 +105,17 @@ static void check(Card *card) {
         if (i < 4) r[i] = transport_return(s, 3, i % 3, contact(g, i*6+i, JOIN));
     }
     if (stream.n != 3) refuse("a silent path or a question left a correction");
+    /* Every vote, including the first release and the return to detail. */
+    Resolution test = resolution_new(transport_chart(8,2),2);
+    printf("preserved ");
+    for (size_t i = 0; i < 96; i++) {
+        size_t path[16] = {0};
+        for (size_t j = 0; j < 8; j++) path[j*2 + ((i%2) ^ (size_t)(j >= 2 && j < 6))] = 5;
+        printf("%zu", resolution_choice(&test));
+        resolution_step(&test,path,i < 16 || i >= 80 ? i%2 : 0,NULL);
+    }
+    puts("");
+    resolution_free(&test);
     transport_free(&stream);
     release_contacts(g);
     free(paths);
@@ -246,8 +257,14 @@ static void panel(Card *card) {
 /* In the stream protocol a positive length teaches. Zero followed by a length asks, and
  * the row ends before its answer. Compare the same contacts with directions pooled and
  * with excursions retained. IDs are printed one higher so silence can be printed as zero. */
-static void stream(void) {
+static void stream(const char *mode) {
     Live l = {0}, pooled = {.unoriented = true};
+    bool trace = !strcmp(mode, "trace"), cut = !strcmp(mode, "cut"), one = !strcmp(mode, "one");
+    if (strcmp(mode, "original")) {
+        if (!trace && !cut && !one && strcmp(mode, "learn")) refuse("stream [learn|original|trace|cut|one]");
+        live_preserve(&l, one, cut);
+        live_preserve(&pooled, one, cut);
+    }
     size_t len, cap = 0, *x = NULL;
     int rc;
     while ((rc = scanf("%zu", &len)) == 1) {
@@ -257,7 +274,10 @@ static void stream(void) {
         for (size_t i = 0; i < len; i++)
             if (scanf("%zu", x+i) != 1 || x[i] == NONE) refuse("a short passage or unnamed port");
         if (ask) {
-            Reply r = live_ask(&l, x, len, true), u = live_ask(&pooled, x, len, true), v = live_ask(&l, x, len, false);
+            LiveTrace t;
+            Reply r = live_trace(&l, x, len, true, trace ? &t : NULL), u = live_ask(&pooled, x, len, true), v = live_ask(&l, x, len, false);
+            if (trace) fprintf(stderr, "depth=%zu wins=%zu losses=%zu cut=%zu retained=%zu pairs=%zu promoted=%zu of %zu\n",
+                t.depth, t.wins, t.losses, t.cut, t.retained, t.pairs, t.promoted, t.receivers);
             size_t ans[] = {r.say, u.say, v.say, r.close, v.close};
             for (size_t j = 0; j < sizeof ans/sizeof *ans; j++)
                 printf("%s%zu", j ? " " : "", ans[j] == NONE ? 0 : ans[j]+1);
@@ -275,7 +295,7 @@ static void stream(void) {
 
 /* All octets, including whitespace. Score before updating, in four fresh runs.
  * One port per possible octet is allocated before the first prediction in every arm. */
-static void bytes(bool write) {
+static unsigned char *passage(size_t *count) {
     size_t n = 0, cap = 0;
     unsigned char *x = NULL;
     int ch;
@@ -284,6 +304,18 @@ static void bytes(bool write) {
         x[n++] = (unsigned char)ch;
     }
     if (n < 2 || ferror(stdin)) refuse("a passage needs at least two letters");
+    *count = n;
+    return x;
+}
+
+static void print_byte(size_t y) {
+    if (y < 32 || y > 126 || y == '\\') printf("\\x%02zx", y);
+    else putchar((int)y);
+}
+
+static void bytes(bool write) {
+    size_t n;
+    unsigned char *x = passage(&n);
     const char *name[] = {"simplex", "recency", "pooled", "oriented"};
     for (size_t arm = 0; arm < 4; arm++) {
         Relay r;
@@ -311,8 +343,7 @@ static void bytes(bool write) {
             printf("%s writes ", name[arm]);
             for (size_t i = 0; i < 160; i++) {
                 size_t y = arm ? relay_step(&r, NONE) : simplex_step(s, NONE);
-                if (y < 32 || y > 126 || y == '\\') printf("\\x%02zx", y);
-                else putchar((int)y);
+                print_byte(y);
             }
             puts("");
         }
@@ -322,19 +353,109 @@ static void bytes(bool write) {
     free(x);
 }
 
+/* Label zero is an unclamped read. A positive label is a port plus one.
+ * SIZE_MAX on a boundary discards all unchosen coefficients irreversibly. */
+static void resolve_stream(bool stationary, bool immediate) {
+    size_t t, d, ports;
+    if (scanf("%zu%zu%zu", &t, &d, &ports) != 3) refuse("a path and output alphabet");
+    Branch b = branch_new(transport_chart(t,d), ports);
+    b.stationary = stationary;
+    b.immediate = immediate;
+    size_t live = b.parent.cells + b.left.cells + b.right.cells;
+    live += b.saved.cells + (immediate ? 0 : live);
+    size_t *x = nought(t*d, sizeof *x), *tr = nought(b.parent.stages, sizeof *tr);
+    size_t label;
+    int rc;
+    while ((rc = scanf("%zu", &label)) == 1) {
+        if (label == NONE) { branch_seal(&b); continue; }
+        if (label > ports) refuse("a port past the alphabet");
+        for (size_t i = 0; i < t*d; i++) if (scanf("%zu", x+i) != 1) refuse("a short path");
+        Reading reading;
+        size_t y = branch_step(&b, x, label ? label-1 : NONE, b.sealed ? NULL : &reading, b.sealed ? NULL : tr);
+        printf("%zu", y);
+        if (!b.sealed) {
+            printf(" %zu %zu %zu %zu", reading.parent, reading.child, reading.side, reading.stage);
+            for (size_t i = 0; i < b.parent.stages; i++) printf(" %zu", tr[i]);
+        }
+        puts("");
+    }
+    if (rc != EOF) refuse("a missing clamp");
+    branch_seal(&b);
+    size_t kept = b.parent.cells + b.left.cells + b.right.cells;
+    printf("policy %zu %zu %zu %zu %zu %zu %zu %zu %zu %zu %zu\n", b.split.wins, b.split.losses,
+        b.change, resolution_choice(&b.parent), resolution_choice(&b.left), resolution_choice(&b.right),
+        live, kept, b.direction ? 2*t*d : 0, (size_t)branch_separate(&b,0), (size_t)branch_separate(&b,1));
+    free(x);
+    free(tr);
+    branch_free(&b);
+}
+
+static void ages(bool write) {
+    size_t n;
+    unsigned char *x = passage(&n);
+    const char *name[] = {"global","short","open","retained"};
+    for (size_t arm = 0; arm < 4; arm++) {
+        Recall r;
+        recall_init(&r,UCHAR_MAX+1);
+        r.global = arm == 0;
+        r.recent_only = arm == 1;
+        r.open = arm == 2;
+        size_t bits = 0, base = 0, fresh = 0, cost = 0, prior = 0, zeros = 0;
+        bool pair[UCHAR_MAX+1][UCHAR_MAX+1] = {0};
+        for (size_t i = 0; i < n; i++) {
+            recall_step(&r,x[i]);
+            if (i >= n/2) {
+                size_t a = hold_lg(r.medium.wave + r.ports) - hold_lg(r.baseline+1);
+                size_t b = hold_lg(r.medium.wave + r.ports) - hold_lg(r.price+1);
+                HELD_ADD(&base, base, a, "original bits");
+                HELD_ADD(&bits, bits, b, "retained bits");
+                zeros += !r.price;
+                if (!pair[x[i-1]][x[i]]) fresh++, cost += b, prior += a;
+            } else if (i) pair[x[i-1]][x[i]] = true;
+        }
+        printf("%s %zu bytes %zu -> %zu mb, %zu absent %zu -> %zu mb, %zu zeros, %zu moves, depth %zu age-bits %zu laws %zu cells %zu\n",
+            name[arm], n-n/2, product(base,1000)/(n-n/2) >> HOLD_FRACTION, product(bits,1000)/(n-n/2) >> HOLD_FRACTION,
+            fresh, fresh ? product(prior,1000)/fresh >> HOLD_FRACTION : 0, fresh ? product(cost,1000)/fresh >> HOLD_FRACTION : 0,
+            zeros, r.moved, r.deepest, r.farthest, r.rules, r.cells);
+        if (write) {
+            printf("%s writes ", name[arm]);
+            for (size_t i = 0; i < 160; i++) {
+                size_t y = recall_step(&r,NONE);
+                print_byte(y);
+            }
+            puts("");
+        }
+        fflush(stdout);
+        recall_free(&r);
+    }
+    free(x);
+}
+
 int main(int argc, char **argv) {
+    if (argc >= 2 && !strcmp(argv[1], "ages")) {
+        if (argc > 3 || (argc == 3 && strcmp(argv[2], "write"))) refuse("usage: transport ages [write]");
+        ages(argc == 3);
+        return 0;
+    }
+    if (argc >= 2 && !strcmp(argv[1], "resolve")) {
+        bool stationary = argc == 3 && !strcmp(argv[2], "stationary");
+        bool immediate = argc == 3 && !strcmp(argv[2], "immediate");
+        if (argc != 2 && !stationary && !immediate) refuse("usage: transport resolve [stationary|immediate]");
+        resolve_stream(stationary, immediate);
+        return 0;
+    }
     if (argc >= 2 && !strcmp(argv[1], "bytes")) {
         if (argc > 3 || (argc == 3 && strcmp(argv[2], "write"))) refuse("usage: transport bytes [write]");
         bytes(argc == 3);
         return 0;
     }
-    if (argc == 2 && !strcmp(argv[1], "stream")) { stream(); return 0; }
+    if ((argc == 2 || argc == 3) && !strcmp(argv[1], "stream")) { stream(argc == 3 ? argv[2] : "learn"); return 0; }
     const char *why = NULL;
     bool gpu = false, run = false;
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "card") == 0) gpu = true;
         else if (strcmp(argv[i], "panel") == 0) run = true;
-        else if (strcmp(argv[i], "card=here")) refuse("usage: transport [card|card=here] [panel] | stream | bytes [write]");
+        else if (strcmp(argv[i], "card=here")) refuse("usage: transport [card|card=here] [panel] | stream [mode] | resolve [stationary|immediate] | bytes [write] | ages [write]");
     }
     Card *card = gpu ? card_open(&why) : card_here();
     if (!card) refuse(why);

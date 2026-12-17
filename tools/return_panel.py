@@ -90,7 +90,7 @@ def book(extra):
                 yield name, read_words(parts[1]), parts[-1]
 
 
-def test(binary, teach, ask, verbose=False):
+def test(binary, teach, ask, verbose=False, mode=None):
     ids, rows, key = {}, [], []
 
     def put(row, query):
@@ -103,7 +103,8 @@ def test(binary, teach, ask, verbose=False):
         put(row, True)
         key.append((name, row, expected))
     names = [None, *ids]
-    proc = subprocess.run([binary, "stream"], input="\n".join(rows)+"\n", check=True, text=True, capture_output=True)
+    command = [binary, "stream"] + ([mode] if mode else [])
+    proc = subprocess.run(command, input="\n".join(rows)+"\n", check=True, text=True, capture_output=True)
     tally = collections.defaultdict(collections.Counter)
     for (name, row, y), result in zip(key, proc.stdout.splitlines(), strict=True):
         said, blind, flat, end, last = [names[int(x)] for x in result.split()]

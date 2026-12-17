@@ -212,3 +212,328 @@ void transport_free(Transport *m) {
     free(m->pulse);
     *m = (Transport){0};
 }
+
+/* Direct form of the linear contact. Project those parts of each correction
+ * that share a label into one covector as soon as they arrive. Model size
+ * depends on the chart and port alphabet alone. */
+struct Scale {
+    size_t parts, areas, length;
+    Ratio *w, *held;
+    Evidence *against;
+};
+
+Resolution resolution_new(Chart c, size_t ports) {
+    if (!c.levels || ports <= 1) refuse("a resolution needs a chart and ports");
+    size_t stages = plus(c.levels, FIRST_AREA);
+    if (stages > SPAN_PLACES) refuse("too many subdivisions of a path");
+    Resolution r = {.chart=c, .ports=ports, .stages=stages, .scale=nought(stages, sizeof(Scale))};
+    for (size_t j = 0; j < stages; j++) {
+        Scale *a = r.scale+j;
+        a->parts = j == stages-1 ? c.times : j ? (size_t)1 << (j-1) : 1;
+        a->areas = j < c.levels ? j : c.levels;
+        size_t width = times(pairs(c.channels+1), ((size_t)1 << a->areas) - 1);
+        a->length = plus(times(a->parts, c.channels), width);
+        size_t count = times(a->length, ports);
+        a->w = nought(count, sizeof *a->w);
+        a->against = nought(j, sizeof *a->against);
+        r.cells = plus(r.cells, count);
+    }
+    return r;
+}
+
+size_t resolution_choice(const Resolution *r) {
+    size_t kept = 0;
+    for (size_t i = 1; i < r->stages; i++) if (preserve(r->scale[i].against[kept])) kept = i;
+    return kept;
+}
+
+Evidence resolution_evidence(const Resolution *r, size_t i) {
+    if (i >= r->stages) refuse("a scale beyond the chart");
+    if (!i) return (Evidence){0};
+    size_t kept = 0;
+    for (size_t j = 1; j < i; j++) if (preserve(r->scale[j].against[kept])) kept = j;
+    return r->scale[i].against[kept];
+}
+
+static Ratio read_block(const Ratio *w, const word *x, size_t n) {
+    size_t up = 0, down = 0;
+    for (size_t i = 0; i < n; i++) {
+        Ratio z = crossed(w[i], unpacked_way(x[i]));
+        up = plus(up, z.up);
+        down = plus(down, z.down);
+    }
+    return divided(opposed(up, down), CONTACT_ONE);
+}
+
+static Ratio response(const Scale *a, size_t d, const Ratio *w, const word *x) {
+    size_t offset = a->parts*d;
+    Ratio raw = w ? read_block(w, x, offset) : transport_dot_at(x, x, offset, 1), area = {0};
+    if (!a->areas) return raw;
+    for (size_t j = 0; j < a->areas; j++) {
+        size_t length = pairs(d+1) << j;
+        Ratio v = w ? read_block(w+offset, x+offset, length) : transport_dot_at(x+offset, x+offset, length, 1);
+        area = joint(area, v);
+        offset += length;
+    }
+    return divided(joint(raw, divided(area, a->areas)), 1 << 1);
+}
+
+static void deposit(Scale *a, const word *x, Return impulse) {
+    Ratio *u = a->w + impulse.world*a->length, *v = a->w + impulse.rival*a->length;
+    for (size_t i = 0; i < a->length; i++) {
+        Ratio z = divided(crossed(unpacked_way(x[i]), (Ratio){impulse.mass, 0}), CONTACT_ONE);
+        u[i] = joint(u[i], z);
+        v[i] = joint(v[i], reverse_way(z));
+    }
+}
+
+/* Judge every challenger from the same side of a time cut. The weights
+ * used to answer and learn are always current. Only the vote is held. */
+static void freeze(Resolution *r) {
+    for (size_t j = 0; j < r->stages; j++) {
+        Scale *a = r->scale+j;
+        size_t n = times(a->length, r->ports);
+        if (!a->held) a->held = nought(n, sizeof *a->held);
+        memcpy(a->held, a->w, times(n, sizeof *a->w));
+    }
+}
+
+static bool starts_block(Resolution *r) {
+    bool start = !r->remaining;
+    r->heard = plus(r->heard, 1);
+    if (start) r->remaining = hold_places(r->heard);
+    r->remaining--;
+    return start;
+}
+
+/* Stage zero sees the total. Then the whole area, the two halves, and
+ * successively finer mass and area, finally all the original readings.
+ * The global contrast and the clock are computed once for all partitions. */
+static size_t resolve(Resolution *r, const size_t *x, const word *views, size_t world, size_t *trace, size_t *vote) {
+    Chart c = r->chart;
+    size_t d = c.channels, t = c.times, n = d*t, choice = resolution_choice(r);
+    word *tmp = nought(c.width, sizeof *tmp);
+    Ratio *mass = nought(n, sizeof *mass), *s = nought(r->ports, sizeof *s);
+    size_t said = NONE;
+    size_t guesses[SPAN_PLACES];
+    for (size_t j = 0; j < r->stages; j++) {
+        Scale *a = r->scale+j;
+        if (world == NONE && !trace && j != choice) continue;
+        size_t m = a->parts*d;
+        if (a->parts == t) memcpy(tmp, views, n * sizeof *tmp);
+        else {
+            memset(mass, 0, m * sizeof *mass);
+            for (size_t b = 0; b < a->parts; b++)
+                for (size_t i = times(b,t)/a->parts; i < times(b+1,t)/a->parts; i++)
+                    for (size_t h = 0; h < d; h++) mass[b*d+h].up = plus(mass[b*d+h].up, x[i*d+h]);
+            project(tmp, mass, m);
+        }
+        memcpy(tmp+m, views+n+n, (a->length-m)*sizeof *tmp);
+        if (vote) {
+            for (size_t h = 0; h < r->ports; h++) s[h] = response(a, d, a->held+h*a->length, tmp);
+            guesses[j] = transport_best(s, r->ports, NONE);
+            if (j == choice) *vote = guesses[j];
+        }
+        for (size_t h = 0; h < r->ports; h++) s[h] = response(a, d, a->w+h*a->length, tmp);
+        size_t y = transport_best(s, r->ports, NONE);
+        if (trace) trace[j] = y;
+        if (!vote) guesses[j] = y;
+        if (world != NONE) {
+            for (size_t i = 0; i < j; i++) witness(a->against+i, guesses[j] == world, guesses[i] == world);
+            Return delta = transport_return(s, r->ports, world, response(a, d, NULL, tmp));
+            if (delta.mass) deposit(a, tmp, delta);
+        }
+        if (j == choice) said = y;
+    }
+    free(s);
+    free(tmp);
+    free(mass);
+    return said;
+}
+
+size_t resolution_step(Resolution *r, const size_t *x, size_t world, size_t *trace) {
+    word *views = nought(r->chart.width, sizeof *views);
+    transport_read(r->chart, x, views);
+    if (world != NONE && starts_block(r)) freeze(r);
+    size_t vote;
+    size_t said = resolve(r, x, views, world, trace, world == NONE ? NULL : &vote);
+    free(views);
+    return said;
+}
+
+void resolution_free(Resolution *r) {
+    for (size_t j = 0; j < r->stages; j++) { free(r->scale[j].against); free(r->scale[j].w); free(r->scale[j].held); }
+    free(r->scale);
+    *r = (Resolution){0};
+}
+
+Branch branch_new(Chart c, size_t ports) {
+    size_t cells = times(c.times, c.channels);
+    return (Branch){
+        .parent = resolution_new(c, ports), .left = resolution_new(c, ports), .right = resolution_new(c, ports),
+        .saved = resolution_new(c, ports), .moments = nought(plus(cells,cells), sizeof(Ratio)),
+        .sum = nought(plus(cells,cells), sizeof(Ratio)), .direction = nought(plus(cells,cells), sizeof(word))};
+}
+
+/* Incremental spherical two-means on the first, unlabelled view. Counts of
+ * examples only affect the two directions. Equal scores prefer the first. */
+static size_t route(const Branch *b, const word *v, size_t n) {
+    if (!b->arrivals[0]) return 0;
+    if (!b->arrivals[1]) return 1;
+    Ratio a = transport_dot_at(v, b->direction, n, 1);
+    Ratio c = transport_dot_at(v, b->direction+n, n, 1);
+    return c.up > a.up ? 1 : 0;
+}
+
+/* A late change of geometry must be able to contest even a long run of
+ * agreements. Compare a new block to the preceding population, using only
+ * its first and second moments. Both mean vectors have length at most Q.
+ * The within-block variances below use the actual lengths after projection. */
+static void copy_fit(Resolution *dst, const Resolution *src) {
+    dst->heard = src->heard;
+    dst->remaining = 0;
+    for (size_t j = 0; j < dst->stages; j++) {
+        Scale *a = dst->scale+j, *c = src->scale+j;
+        memcpy(a->against, c->against, times(j,sizeof *a->against));
+        memcpy(a->w, c->w, times(times(a->length,dst->ports), sizeof *a->w));
+    }
+}
+
+static void observe(Branch *b, const word *v, size_t n) {
+    if (b->change || b->stationary) return;
+    Ratio *early = b->moments, *later = early+n;
+    b->recent++;
+    for (size_t i = 0; i < n; i++) {
+        Ratio a = unpacked_way(v[i]);
+        later[i] = joint(later[i], a);
+        b->recent_power = plus(b->recent_power, times(a.up,a.up));
+    }
+    if (b->recent < hold_places(plus(b->past,1))) return;
+    size_t spread = 0, difference = 0, e = 0, l = 0;
+    if (b->past) {
+        for (size_t i = 0; i < n; i++) {
+            size_t x = early[i].up/b->past, y = later[i].up/b->recent;
+            e = plus(e, times(x,x));
+            l = plus(l, times(y,y));
+            Ratio gap = opposed(x,y);
+            difference = plus(difference, crossed(gap,gap).up);
+        }
+        spread = plus(b->past_power/b->past-e, b->recent_power/b->recent-l);
+    }
+    if (b->past && plus(difference,difference) > spread) b->run++;
+    else b->run = 0;
+    if (preserve((Evidence){.wins=b->run})) {
+        b->change = plus(b->past, b->recent);
+        b->parent.remaining = 0;
+        copy_fit(&b->left, &b->saved);
+        resolution_free(&b->right);
+        b->right = resolution_new(b->parent.chart, b->parent.ports);
+        memcpy(b->sum, early, times(plus(n,n), sizeof *early));
+        project(b->direction, early, n);
+        project(b->direction+n, later, n);
+        b->arrivals[0] = b->past;
+        b->arrivals[1] = b->recent;
+        b->split = (Evidence){0};
+    }
+    for (size_t i = 0; i < n; i++) {
+        early[i] = joint(early[i],later[i]);
+        later[i] = (Ratio){0};
+    }
+    b->past = plus(b->past,b->recent);
+    b->past_power = plus(b->past_power,b->recent_power);
+    b->recent = b->recent_power = 0;
+}
+
+/* After a sustained displacement the two populations have different fallbacks.
+ * Protect the older fit on its side until the pooled learner beats it there.
+ * On new ground start pooled and ask the fresh fit to earn its place. */
+bool branch_separate(const Branch *b, size_t side) {
+    if (!b->change) return preserve(b->split);
+    return side ? preserve(b->latter) : !preserve(b->former);
+}
+
+size_t branch_step(Branch *b, const size_t *x, size_t world, Reading *reading, size_t *parent_trace) {
+    if (b->sealed && (world != NONE || parent_trace || reading)) refuse("a sealed receiver only answers");
+    Chart c = b->parent.chart;
+    size_t n = times(c.times, c.channels);
+    word *v = nought(c.width, sizeof *v);
+    transport_read(c, x, v);
+    size_t side = b->direction ? route(b, v, n) : 0;
+    bool fork = branch_separate(b, side);
+    if (world != NONE && !b->change && !b->stationary && !b->recent && !b->run)
+        copy_fit(&b->saved, &b->parent);
+    Resolution *child = side ? &b->right : &b->left;
+    size_t stage = resolution_choice(fork ? child : &b->parent);
+    bool hold = world != NONE && !b->immediate;
+    if (hold && starts_block(&b->parent)) {
+        freeze(&b->parent);
+        freeze(&b->left);
+        freeze(&b->right);
+    }
+    size_t first = NONE, second = NONE, one = NONE, two = NONE;
+    if (!b->sealed || !fork) first = resolve(&b->parent, x, v, world, parent_trace, hold ? &one : NULL);
+    bool protect = b->change && !side && !b->revisited;
+    if (!b->sealed || fork) second = resolve(child, x, v, protect ? NONE : world, NULL, hold ? &two : NULL);
+    if (reading) *reading = (Reading){first, second, side, stage};
+    if (world != NONE) {
+        if (!hold) one = first, two = second;
+        witness(&b->split, two == world, one == world);
+        if (b->change) {
+            if (!side && !protect) witness(&b->former, one == world, two == world);
+            if (side) witness(&b->latter, two == world, one == world);
+            witness(&b->returns, !side, side != 0);
+            if (++b->clock >= hold_places(b->past)) {
+                b->revisited = preserve(b->returns);
+                b->returns = (Evidence){0};
+                b->clock = 0;
+            }
+        }
+        if (protect) { free(v); return fork ? second : first; }
+        b->arrivals[side] = plus(b->arrivals[side], 1);
+        Ratio *sum = b->sum + side*n;
+        for (size_t i = 0; i < n; i++) sum[i] = joint(sum[i], unpacked_way(v[i]));
+        project(b->direction + side*n, sum, n);
+        observe(b, v, n);
+    }
+    free(v);
+    return fork ? second : first;
+}
+
+static void release_scales(Resolution *r, bool keep) {
+    size_t choice = keep ? resolution_choice(r) : NONE;
+    for (size_t i = 0; i < r->stages; i++) {
+        free(r->scale[i].held);
+        r->scale[i].held = NULL;
+    }
+    for (size_t i = 0; i < r->stages; i++) if (i != choice) {
+        free(r->scale[i].w);
+        r->scale[i].w = NULL;
+        r->cells -= r->ports*r->scale[i].length;
+    }
+}
+
+void branch_seal(Branch *b) {
+    if (b->sealed) return;
+    bool left = branch_separate(b,0), right = branch_separate(b,1);
+    release_scales(&b->parent, !left || !right);
+    release_scales(&b->left, left);
+    release_scales(&b->right, right);
+    free(b->sum);
+    b->sum = NULL;
+    if (!left && !right) { free(b->direction); b->direction = NULL; }
+    resolution_free(&b->saved);
+    free(b->moments);
+    b->moments = NULL;
+    b->sealed = true;
+}
+
+void branch_free(Branch *b) {
+    resolution_free(&b->saved);
+    free(b->moments);
+    resolution_free(&b->parent);
+    resolution_free(&b->left);
+    resolution_free(&b->right);
+    free(b->sum);
+    free(b->direction);
+    *b = (Branch){0};
+}

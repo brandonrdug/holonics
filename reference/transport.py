@@ -69,6 +69,67 @@ def trial(paths, labels):
             weights.append((y, b, w))
 
 
+
+def preservation():
+    """Read a sequence of clamped paths at every scale and compare past forecasts.
+    The reference reconstructs the votes from the entire comparison history."""
+    def readings(grid):
+        levels = chart(grid)[2:]
+        values = []
+        for i, parts in enumerate([1, 1, 2, len(grid)]):
+            totals = [sum(r[j] for r in grid[b*len(grid)//parts:(b+1)*len(grid)//parts])
+                      for b in range(parts) for j in range(len(grid[0]))]
+            values.append([row(totals), *levels[:i]])
+        return values
+
+    def similarity(views, weights):
+        raw, *areas = gram(views, weights)
+        return release(raw+release(sum(areas), len(areas)), 2) if areas else raw
+
+    def decide(events):
+        wins = losses = 0
+        last = 0
+        for i, (a, b) in enumerate(events, 1):
+            if a != b:
+                wins += a
+                losses += b
+                last = i
+            if i >= 2*last:
+                wins = losses = 0
+        return wins > losses + (wins+losses).bit_length()
+
+    rows = [readings([[5, 0] if a == 'a' else [0, 5] for a in word for _ in range(2)])
+            for word in ('abba', 'baab')]
+    votes = [[] for _ in rows[0]]
+    # Two labels give opposite coefficients. Store only the first.
+    bank = [[[0]*len(v) for v in arms] for arms in rows[0]]
+    remaining = 0
+    actions = []
+    for t in range(96):
+        if not remaining:
+            held = bank
+            remaining = (t+1).bit_length()
+        remaining -= 1
+        truth = t%2 if t < 16 or t >= 80 else 0
+        kept = 0
+        for j in range(1, len(bank)):
+            if decide(zip(votes[j], votes[kept])):
+                kept = j
+        current = rows[t%2]
+        actions.append(str(kept))
+        fresh = []
+        for j, views in enumerate(current):
+            votes[j].append(int(similarity(views, held[j]) < 0) == truth)
+            score = similarity(views, bank[j])
+            debt = max(0, Q + (2 if truth else -2)*score)
+            self = similarity(views, views)
+            amount = (((debt+1)//2)*Q+self-1)//self if self else 0
+            fresh.append([[w + release(v*amount*(-1 if truth else 1), Q) for v, w in zip(vec, old)]
+                          for vec, old in zip(views, bank[j])])
+        bank = fresh
+    print('preserved', ''.join(actions))
+
+
 def main():
     x = [[(i*i+j*3+i*j*j) % 11 for j in range(3)] for i in range(9)]
     y = [[a+i+4*j for j, a in enumerate(r)] for i, r in enumerate(x)]
@@ -79,6 +140,7 @@ def main():
         print('contact', *gram(chart(x), chart(v)))
     assert chart(x)[1:] == chart(y)[1:]
     trial([x, z, y, [[0]*3]*9, x, z], [0, 1, 2, 0])
+    preservation()
 
 
 if __name__ == '__main__':

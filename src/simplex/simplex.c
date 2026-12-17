@@ -922,6 +922,19 @@ static size_t child_of(const Simplex *s, size_t cu0, size_t cu1) {
     return at < vf(s, cu0, V_FACE_LEN) && field_of(&s->fx.r, off + at, F_PORT) == port ? field_of(&s->fx.r, off + at, F_CHILD) : NONE;
 }
 
+size_t simplex_context(const Simplex *s, const size_t *symbols, size_t n) {
+    if (s->laid.card) refuse("a context read while laid on the card");
+    size_t v = s->ground;
+    for (size_t i = 0; i < n; i++) {
+        size_t x = symbols[i];
+        if (x >= s->port_of_len || s->port_of[x] == NONE) return NONE;
+        size_t port = s->port_v[s->port_of[x]];
+        v = i ? child_of(s, v, port) : port;
+        if (v == NONE) return NONE;
+    }
+    return v;
+}
+
 static size_t face_dual(Simplex *s, size_t u0, size_t u1) { /* the vertex of face (u0, u1), born if new */
     size_t cu0 = u0, cu1 = u1, t = child_of(s, cu0, cu1);
     if (t != NONE) return t;

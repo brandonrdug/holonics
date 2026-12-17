@@ -90,14 +90,83 @@ typedef struct {
 size_t transport_step(Transport *m, const size_t *x, size_t world, Ratio *scores);
 void transport_free(Transport *m);
 
+/* Compare a finer reading against its fallback on the same future, before either
+ * learns it. Agreements are uninformative. The extra reading has to save more
+ * mistakes than the binary length of its count of decisive comparisons. */
+typedef struct { size_t wins, losses, trials, last; } Evidence;
+
+static inline bool preserve(Evidence e) {
+    return e.wins > e.losses && e.wins - e.losses > hold_places(hold_sum(e.wins, e.losses, "disagreements"));
+}
+
+static inline void witness(Evidence *e, bool finer, bool coarse) {
+    e->trials = hold_sum(e->trials, 1, "receiver comparisons");
+    if (finer != coarse) {
+        e->last = e->trials;
+        size_t *v = finer ? &e->wins : &e->losses;
+        *v = hold_sum(*v, 1, "a witness");
+    } else if (e->trials - e->last >= e->last) {
+        /* A distinction that has done nothing in the entire recent half
+         * of its life must earn its place again. Keep the clock running. */
+        e->wins = e->losses = 0;
+    }
+}
+
+/* A bounded projection of the same readings. Each scale holds one covector
+ * per output. No prior path is kept. The finer reading must justify itself
+ * on subsequent observations. The optional trace has room for stages entries. */
+typedef struct Scale Scale;
+typedef struct {
+    Chart chart;
+    size_t ports, stages, cells, heard, remaining;
+    Scale *scale;
+} Resolution;
+
+Resolution resolution_new(Chart c, size_t ports);
+size_t resolution_step(Resolution *r, const size_t *x, size_t world, size_t *trace);
+size_t resolution_choice(const Resolution *r);
+Evidence resolution_evidence(const Resolution *r, size_t stage);
+void resolution_free(Resolution *r);
+
+/* Learn whether two directions of arrival need separate coefficients. Given
+ * just the next path, the routing decision is made before the label is seen.
+ * Sealing throws away challengers, leaving only the chosen readouts. */
+typedef struct {
+    Resolution parent, left, right, saved;
+    Ratio *moments;
+    size_t past, recent, past_power, recent_power, change, run;
+    bool stationary, immediate;
+    Ratio *sum;
+    word *direction;
+    size_t arrivals[1 << 1];
+    Evidence split, former, latter, returns;
+    size_t clock;
+    bool revisited;
+    bool sealed;
+} Branch;
+
+typedef struct { size_t parent, child, side, stage; } Reading;
+
+Branch branch_new(Chart c, size_t ports);
+size_t branch_step(Branch *b, const size_t *x, size_t world, Reading *reading, size_t *parent_trace);
+bool branch_separate(const Branch *b, size_t side);
+void branch_seal(Branch *b);
+void branch_free(Branch *b);
+
 /* Point the first factor of a contact at an occurrence. The last reception selects a
  * covector on the other factor. Its response can therefore reach a port new to the learner.
  * A row is a complete stretch of symbols, a prompt an initial part. IDs start at zero and
  * grow in order of first arrival. A query can include arbitrary further, unallocated IDs. */
 typedef struct Receptor Receptor;
-typedef struct { Receptor *port; size_t n, room; bool unoriented; } Live;
+typedef struct Retained Retained;
+typedef struct { size_t depth, wins, losses, cut, retained, pairs, receivers, promoted; } LiveTrace;
+typedef struct { Receptor *port; size_t n, room; bool unoriented; Retained *policy; } Live;
 typedef struct { size_t say, close; } Reply; /* NONE on a tie, no return, or no evidence */
 
+/* Opt into past-only comparisons on a fresh Live. A depth limit of zero lets
+ * Simplex grow the context. The other options are experimental controls. */
+void live_preserve(Live *l, size_t limit, bool force_cut);
+Reply live_trace(const Live *l, const size_t *row, size_t n, bool reduce, LiveTrace *trace);
 void live_hear(Live *l, const size_t *row, size_t n);
 Reply live_ask(const Live *l, const size_t *row, size_t n, bool reduce);
 void live_free(Live *l);
@@ -115,4 +184,21 @@ typedef struct {
 void relay_init(Relay *r);
 void relay_free(Relay *r);
 size_t relay_step(Relay *r, size_t symbol); /* NONE leaves the boundary free */
+
+/* Retain one last visit per port. The wave is apportioned over classes of
+ * ages. Only redistributions that have saved places at this context are used. */
+typedef struct LagLaw LagLaw;
+typedef struct {
+    Simplex medium;
+    LagLaw *rule;
+    size_t rules, room, *last, ports, *drive;
+    size_t baseline, price, moved, farthest, deepest, previous, cells;
+    size_t *followers, *counts;
+    bool *inside;
+    bool global, open, recent_only;
+} Recall;
+
+void recall_init(Recall *r, size_t alphabet);
+size_t recall_step(Recall *r, size_t symbol);
+void recall_free(Recall *r);
 #endif
