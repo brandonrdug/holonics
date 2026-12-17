@@ -1,3 +1,4 @@
 field.primitives exp2(0)=65536 exp2(-1024)=32768 exp2(-512)=46373 log2(1024)=655360 log2(3)=103868 sym=ok
-field.parity.gibbs train_hits=2/128 train_loss=30350680 eval_hits=18/128 eval_loss=29797630 h_xh=4f4599fd861a1f3b h_sh=65a10d43c9c28e82 h_hh=7a4e1ece1afb7481 h_hy=32edd2c6a1e027ef h_s=28c3496a1f26c435 h_y=6a8a461944226a95
-field.parity.mse train_hits=18/128 train_loss=30686246 eval_hits=14/128 eval_loss=29762980 h_xh=a4efacb670c2ac4d h_sh=f4d7a2808bf08de0 h_hh=2cb7958ab37e0c55 h_hy=3f9477ef7a04a8c7 h_s=1eb59f0fa9fab139 h_y=1325b7eea66d96a5
+field.parity.gibbs train_hits=4/128 train_loss=30359772 eval_hits=16/128 eval_loss=29859492 h_xh=4b2dcd4526767a1e h_sh=22b799485744ed67 h_hh=27b7ffbbdff73cd9 h_hy=acf8c9dda45870c6 h_s=6cb4cdaa1a99badd h_y=8a750b01901814ad
+field.parity.mse train_hits=4/160 train_loss=39510180 eval_hits=43/160 eval_loss=38331889 h_xh=3dce10d0b4215f75 h_sh=60a84b59576151cb h_hh=7628018e4cd54309 h_hy=916aaca263690a8d h_s=0f16f46f64038a06 h_y=6af82763a7d73400
+field.parity.stack train_hits=8/128 train_loss=30211874 eval_hits=16/128 eval_loss=29981824 l0_xh=3eb14d1d2396c089 l0_hy=30c802c42b539597 l1_xh=65ff1e7a1f1b3a8d l1_hy=d9da4885b7c34988

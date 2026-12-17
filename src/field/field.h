@@ -3,19 +3,16 @@
  * One pure-integer, sign-symmetric, reversible-to-passive physical field for listening, writing, and learning across arbitrary
  * information membranes (code, mathematics, prose, raw audio waves, visual/relational structures).
  *
- * Physics:
- *   1. Bounded passive bulk cavity h in [-Q_ONE, Q_ONE]^dh driven by membrane input x and multi-octave Cayley temporal bulk state s:
- *        in_h = b_h + W_xh * x + W_sh * s_prev
- *        h   <- relax(in_h + W_hh * h + 2^{-fb_sh} W_hy^T * y)
- *        y    = b_y + W_hy * h
- *   2. Exact pure-integer Gibbs (log-ratio) or quadratic MSE boundary port:
- *        p0   = gibbs_q12(y0)    (exact monotone Q16 cubic 2^{-d/1024}, zero floats)
- *        g0   = p* - p0          (Gibbs/Cross-Entropy EP)  or  y* - y0 (MSE EP)
- *   3. Local Symmetric Contrastive Port-Scattering (Equilibrium Propagation, zero global backprop tape):
- *        Relax (+beta) with boundary current +beta*g0 and (-beta) with -beta*g0; deposit local endpoint differences directly into
- *        Q20 weights (8 carry bits below Q12 so micro-gradients never underflow).
- *   4. Multi-octave damped Cayley bulk state s_t = rho_q * C(theta_k) * s_{t-1} + (1 - rho_q) * h0_t (strictly passive, order-preserving).
- *   5. Same plain C23 kernels run bit-for-bit identically on CPU, card_here stand-in, ASan/UBSan, and sm_89 CUDA PTX via `src/card/`.
+ * Milestone A + B Physics:
+ *   1. Sign-Symmetric Dual-Polarity Diode Cavity (`Pair { fore, back }`) driven by membrane input x and multi-octave Cayley
+ *      temporal bulk state s_t = rho_q * C(theta_k) * s_{t-1} + (1 - rho_q) * h0_t (rho in {0, 1/2, 3/4, 15/16}).
+ *   2. Exact Gibbs / Cross-Entropy Equilibrium Propagation (free phase strictly passive inside E_free(h), zero Hopfield latch;
+ *      bounded vocabulary-invariant boundary force g0 = p* - p0; exact Envelope Theorem Q20 deposits).
+ *   3. Strictly Local Forward-Only Temporal Credit (`FIELD_FLAG_ELIGIBILITY`): reflected Solve wave across the W_sh memory
+ *      junction delta_prev = mask_prev * (1 - rho) * W_sh^T * (hp - hm) updates (x_{t-1}, s_{t-2}) in O(1) memory (zero BPTT).
+ *   4. 4x4 Register-Tiled Branchless C23/PTX Kernels with Q12 weight mirrors & coalesced transposes (bit-for-bit identical across
+ *      CPU, card_here, ASan/UBSan, and sm_89 RTX 4080 SUPER).
+ *   5. Stacked 2-Level Bidirectional Holarchy (`FieldStack`: fast Level 0 token cavity <-> slow Level 1 structural cavity).
  */
 #ifndef FIELD_H
 #define FIELD_H
@@ -30,22 +27,28 @@
 /* Fixed-point scales: Q12 activations (4096 = 1.0), Q20 weights (8 extra carry bits), Q10 log2 logits (1024 = 1 bit). */
 enum {
     FIELD_Q        = 12,
-    FIELD_ONE      = 1 << FIELD_Q,          /* 4096 */
+    FIELD_ONE      = 1 << FIELD_Q,                   /* 4096 */
     FIELD_W_EXTRA  = 8,
     FIELD_W_ONE    = 1 << (FIELD_Q + FIELD_W_EXTRA), /* 1048576 */
-    FIELD_Y_MAX    = 32768,                 /* +/- 32 bits of log2 logit range */
-    FIELD_W_MAX    = 8 * FIELD_W_ONE,       /* +/- 8.0 in Q20 */
-    FIELD_LOG_SH   = 10,                    /* 1024 logit units = 1 bit */
+    FIELD_Y_MAX    = 32768,                          /* +/- 32 bits of log2 logit range */
+    FIELD_W_MAX    = 8 * FIELD_W_ONE,                /* +/- 8.0 in Q20 */
+    FIELD_LOG_SH   = 10,                             /* 1024 logit units = 1 bit */
     FIELD_LOG_ONE  = 1 << FIELD_LOG_SH,
     FIELD_LOG_MASK = FIELD_LOG_ONE - 1,
     FIELD_Q16      = 16,
-    FIELD_Q16_ONE  = 1 << FIELD_Q16         /* 65536 */
+    FIELD_Q16_ONE  = 1 << FIELD_Q16                  /* 65536 */
 };
 
 typedef enum {
     FIELD_PORT_GIBBS = 0, /* Cross-Entropy / log-ratio boundary port: g0 = p* - gibbs(y0) */
     FIELD_PORT_MSE   = 1  /* Quadratic boundary port: g0 = y* - y0 */
 } FieldPort;
+
+enum {
+    FIELD_FLAG_RECURRENCE  = 1u << 0,
+    FIELD_FLAG_LATERAL     = 1u << 1,
+    FIELD_FLAG_ELIGIBILITY = 1u << 2  /* O(1) local reflected Solve wave across W_sh memory junction (zero BPTT) */
+};
 
 /* Sign-symmetric integer right-shift toward zero: field_shr64(-x, s) == -field_shr64(x, s) (no privileged sign, UBSan-clean). */
 static inline int64_t field_shr64(int64_t x, uint32_t s) {
@@ -90,6 +93,12 @@ static inline int32_t field_diode_q12(int64_t v, uint32_t j) {
         if (v > FIELD_ONE) return FIELD_ONE;
         return (int32_t)v;
     }
+}
+
+/* Exact diode conductance indicator: 1 when port j is strictly inside its active linear conduction band, 0 when gated/pinned. */
+static inline int32_t field_diode_active(int32_t h, uint32_t j) {
+    if (j & 1u) return (h < 0 && h > -FIELD_ONE) ? 1 : 0;
+    return (h > 0 && h < FIELD_ONE) ? 1 : 0;
 }
 
 static inline int32_t field_sat_w_cap(int64_t v, int32_t cap) {
@@ -159,40 +168,51 @@ typedef struct {
     uint32_t sh_hy;     /* Q20 deposit shift for W_hy */
     uint32_t sh_b;      /* Q20 deposit shift for b_h, b_y */
     uint32_t decay_sh;  /* passive Q20 leakage shift (0 = no decay) */
-    int32_t  w_lat_cap; /* strict passivity cap on |W_hh| (Q20) ensuring ||W_hh||_2 < 1 at any width dh */
+    int32_t  w_lat_cap; /* strict passivity cap on |W_hh| (Q20) ensuring ||W_hh||_2 < 1 */
     int32_t  w_rec_cap; /* strict passivity cap on |W_sh| (Q20) ensuring temporal cavity stays passive */
     uint32_t port;      /* FieldPort */
-    uint32_t flags;     /* bit 0: use_recurrence, bit 1: use_lateral */
+    uint32_t flags;     /* FIELD_FLAG_* */
     int32_t  sign;      /* +1, -1, or 0 for nudge sign */
+    uint32_t use_elig;  /* 1 when step has valid previous slice for reflected eligibility deposit */
     size_t   x;         /* int32_t [batch * dx] */
+    size_t   x_prev;    /* int32_t [batch * dx] */
     size_t   s_prev;    /* int32_t [batch * dh] */
+    size_t   s_prev2;   /* int32_t [batch * dh] */
     size_t   s_next;    /* int32_t [batch * dh] */
+    size_t   mask_prev; /* int32_t [batch * dh] */
+    size_t   has_prev;  /* int32_t [batch] */
     size_t   in_h;      /* int32_t [batch * dh] */
     size_t   h_in;      /* int32_t [batch * dh] */
     size_t   h_out;     /* int32_t [batch * dh] */
     size_t   h0;        /* int32_t [batch * dh] */
     size_t   hp;        /* int32_t [batch * dh] */
     size_t   hm;        /* int32_t [batch * dh] */
+    size_t   dh_diff;   /* int32_t [batch * dh] = hp - hm (zeroed when target < 0) */
+    size_t   h_mid;     /* int32_t [batch * dh] = (hp + hm) / 2 (zeroed when target < 0) */
+    size_t   delta_prev;/* int32_t [batch * dh] = reflected Solve wave across W_sh^T */
     size_t   y;         /* int32_t [batch * dy] */
     size_t   y0;        /* int32_t [batch * dy] */
-    size_t   yp;        /* int32_t [batch * dy] */
-    size_t   ym;        /* int32_t [batch * dy] */
-    size_t   nudge;     /* int32_t [batch * dy] */
-    size_t   target;    /* int32_t [batch] (class index >= 0, or -1 to skip/mask stream) */
-    size_t   loss_q16;  /* uint64_t [batch] (Q16 bits per stream) */
-    size_t   pred;      /* int32_t [batch] (argmax prediction per stream) */
+    size_t   nudge;     /* int32_t [batch * dy] = g0 (zeroed when target < 0) */
+    size_t   target;    /* int32_t [batch] */
+    size_t   loss_q16;  /* uint64_t [batch] */
+    size_t   pred;      /* int32_t [batch] */
+    /* Q20 master weights */
     size_t   w_xh;      /* int32_t [dh * dx] Q20 */
     size_t   w_sh;      /* int32_t [dh * dh] Q20 */
     size_t   w_hh;      /* int32_t [dh * dh] Q20 */
     size_t   w_hy;      /* int32_t [dy * dh] Q20 */
     size_t   b_h;       /* int32_t [dh] Q20 */
     size_t   b_y;       /* int32_t [dy] Q20 */
+    /* Q12 mirrors & coalesced transposes for branchless 4x4 register-tiled forward/relax/reflect kernels */
+    size_t   w_xh_q12;   /* int32_t [dh * dx] Q12 */
+    size_t   w_sh_q12;   /* int32_t [dh * dh] Q12 */
+    size_t   w_sh_t_q12; /* int32_t [dh * dh] Q12 transpose: [k * dh + j] = w_sh_q12[j * dh + k] */
+    size_t   w_hh_q12;   /* int32_t [dh * dh] Q12 */
+    size_t   w_hy_q12;   /* int32_t [dy * dh] Q12 */
+    size_t   w_hy_t_q12; /* int32_t [dh * dy] Q12 transpose: [j * dy + m] = w_hy_q12[m * dh + j] */
+    size_t   b_h_q12;    /* int32_t [dh] Q12 */
+    size_t   b_y_q12;    /* int32_t [dy] Q12 */
 } FieldOps;
-
-enum {
-    FIELD_FLAG_RECURRENCE = 1u << 0,
-    FIELD_FLAG_LATERAL    = 1u << 1
-};
 
 #ifndef __NVPTX__
 
@@ -208,29 +228,28 @@ typedef struct {
     uint32_t  fb_sh;     /* downward Solve passivity shift (0 = auto from dy) */
     uint32_t  damp_sh;   /* relaxation damping shift (default 1) */
     uint32_t  beta_sh;   /* boundary nudge shift (default 2 -> beta = 1/4) */
-    uint32_t  sh_w;      /* base Q20 weight deposit shift (default 11) */
+    uint32_t  sh_w;      /* base Q20 weight deposit shift (default 8) */
     uint32_t  decay_sh;  /* passive Q20 leakage shift (0 = disabled) */
-    uint32_t  init_amp;  /* deterministic Q12 init amplitude (default 192) */
+    uint32_t  init_amp;  /* deterministic Q12 init amplitude (0 = auto Xavier) */
 } FieldConfig;
 
-/* Physical circuit anatomy returned by `field_dissect` (Hyperribbon, port reflection, saturation, recurrence share). */
+/* Physical circuit anatomy returned by `field_dissect`. */
 typedef struct {
     uint64_t samples;
-    uint64_t top8_permille;    /* %o of hidden energy in top 8 modes */
-    uint64_t top16_permille;   /* %o of hidden energy in top 16 modes */
-    uint64_t top32_permille;   /* %o of hidden energy in top 32 modes */
-    uint64_t active_modes;     /* hidden modes carrying > 0.1% of mean energy */
-    uint64_t sat_permille;     /* %o of hidden activations pinned at +/- Q_ONE */
-    uint64_t refl_permille;    /* port reflection: mean |p* - p0|_1 / 2 in permille */
-    uint64_t dh_mean_q12;      /* mean |h+ - h-| in Q12 (bulk receptivity) */
-    uint64_t rec_share_permille; /* %o of hidden drive from recurrent bulk state s_prev */
+    uint64_t top8_permille;
+    uint64_t top16_permille;
+    uint64_t top32_permille;
+    uint64_t active_modes;
+    uint64_t sat_permille;
+    uint64_t refl_permille;
+    uint64_t dh_mean_q12;
+    uint64_t rec_share_permille;
     uint64_t w_xh_rms_q12;
     uint64_t w_sh_rms_q12;
     uint64_t w_hh_rms_q12;
     uint64_t w_hy_rms_q12;
 } FieldAnatomy;
 
-/* Batch step metrics (exact integer Q16 bits and hit counts). */
 typedef struct {
     uint64_t total_loss_q16;
     uint32_t hits;
@@ -244,51 +263,32 @@ typedef struct {
     uint32_t    sh_xh, sh_sh, sh_hh, sh_hy, sh_b;
     int32_t     w_lat_cap, w_rec_cap;
 
-    /* Host Q20 weights and biases */
-    int32_t *w_xh;   /* [dh * dx] */
-    int32_t *w_sh;   /* [dh * dh] */
-    int32_t *w_hh;   /* [dh * dh] */
-    int32_t *w_hy;   /* [dy * dh] */
-    int32_t *b_h;    /* [dh] */
-    int32_t *b_y;    /* [dy] */
+    /* Host Q20 master weights and Q12 mirrors */
+    int32_t *w_xh, *w_sh, *w_hh, *w_hy, *b_h, *b_y;
+    int32_t *w_xh_q12, *w_sh_q12, *w_sh_t_q12, *w_hh_q12, *w_hy_q12, *w_hy_t_q12, *b_h_q12, *b_y_q12;
 
     /* Host scratch / stream buffers for batch */
-    int32_t  *s_prev;   /* [batch * dh] */
-    int32_t  *s_next;   /* [batch * dh] */
-    int32_t  *in_h;     /* [batch * dh] */
-    int32_t  *h_a;      /* [batch * dh] */
-    int32_t  *h_b;      /* [batch * dh] */
-    int32_t  *h0;       /* [batch * dh] */
-    int32_t  *hp;       /* [batch * dh] */
-    int32_t  *hm;       /* [batch * dh] */
-    int32_t  *y;        /* [batch * dy] */
-    int32_t  *y0;       /* [batch * dy] */
-    int32_t  *yp;       /* [batch * dy] */
-    int32_t  *ym;       /* [batch * dy] */
-    int32_t  *nudge;    /* [batch * dy] */
-    uint64_t *loss_q16; /* [batch] */
-    int32_t  *pred;     /* [batch] */
+    int32_t  *x_prev, *s_prev, *s_prev2, *s_next, *mask_prev, *has_prev;
+    int32_t  *in_h, *h_a, *h_b, *h0, *hp, *hm, *dh_diff, *h_mid, *delta_prev;
+    int32_t  *y, *y0, *nudge;
+    uint64_t *loss_q16;
+    int32_t  *pred;
 
     /* Anatomy accumulators */
-    uint64_t *mode_energy; /* [dh] */
-    uint64_t  anat_samples;
-    uint64_t  anat_sat_cnt;
-    uint64_t  anat_refl_sum;
-    uint64_t  anat_dh_sum;
-    uint64_t  anat_rec_drive;
-    uint64_t  anat_dir_drive;
+    uint64_t *mode_energy;
+    uint64_t  anat_samples, anat_sat_cnt, anat_refl_sum, anat_dh_sum, anat_rec_drive, anat_dir_drive;
 
     /* Optional card (live sm_89 GPU or card_here stand-in) */
     Card   *card;
-    bool    card_dirty_weights; /* device weights need sync back to host before CPU read */
-    size_t  d_x, d_s_prev, d_s_next, d_in_h, d_h_a, d_h_b, d_h0, d_hp, d_hm;
-    size_t  d_y, d_y0, d_yp, d_ym, d_nudge, d_target, d_loss_q16, d_pred;
+    bool    card_dirty_weights;
+    size_t  d_x, d_x_prev, d_s_prev, d_s_prev2, d_s_next, d_mask_prev, d_has_prev;
+    size_t  d_in_h, d_h_a, d_h_b, d_h0, d_hp, d_hm, d_dh_diff, d_h_mid, d_delta_prev;
+    size_t  d_y, d_y0, d_nudge, d_target, d_loss_q16, d_pred;
     size_t  d_w_xh, d_w_sh, d_w_hh, d_w_hy, d_b_h, d_b_y;
+    size_t  d_w_xh_q12, d_w_sh_q12, d_w_sh_t_q12, d_w_hh_q12, d_w_hy_q12, d_w_hy_t_q12, d_b_h_q12, d_b_y_q12;
     /* Pinned host + cached device staging buffers for zero-alloc async GPU sequence streaming */
-    int32_t  *h_stage_x;
-    int32_t  *h_stage_t;
+    int32_t  *h_stage_x, *h_stage_t, *h_stage_pred;
     uint64_t *h_stage_loss;
-    int32_t  *h_stage_pred;
     size_t    d_chunk_x, d_chunk_t, d_chunk_loss, d_chunk_pred;
     size_t    stage_steps;
 } Field;
@@ -300,6 +300,7 @@ void field_free(Field *f);
 void field_reset_state(Field *f);
 void field_reset_stream(Field *f, uint32_t b);
 void field_reset_anatomy(Field *f);
+void field_refresh_mirrors(Field *f); /* syncs host Q12 mirrors after external host weight edits */
 
 /* Card binding & sync (bit-for-bit parity across CPU, card_here, and sm_89) */
 void field_bind_card(Field *f, Card *c);
@@ -309,31 +310,52 @@ void field_sync_to_card(Field *f);
 /* Inference & local Symmetric Contrastive Port-Scattering learning */
 FieldStepStats field_eval_batch(Field *f, const int32_t *x, const int32_t *targets, bool advance_state);
 FieldStepStats field_learn_batch(Field *f, const int32_t *x, const int32_t *targets, bool advance_state);
-
-/* High-throughput multi-step sequence training on CPU or GPU (uploads T steps once, queues all kernels, waits once). */
 FieldStepStats field_learn_chunk(Field *f, const int32_t *x_seq, const int32_t *t_seq, uint32_t steps, bool advance_state);
 FieldStepStats field_eval_chunk(Field *f, const int32_t *x_seq, const int32_t *t_seq, uint32_t steps, bool advance_state);
 
 /* Circuit anatomy & physical dissection */
 void field_dissect(Field *f, FieldAnatomy *out);
 
-/* Gibbs probabilities in Q16 (and exact Q16 bits of truth) */
+/* Gibbs probabilities in Q16, T=1 ANS carried-remainder mouth, and Two-Wall Born Bridge */
 uint64_t field_gibbs_weights(const int32_t *logits, uint32_t dy, uint32_t *w_out);
-
-/* Exact T=1 ANS carried-remainder mouth (zero RNG, zero floats): picks a symbol typical of the Gibbs flow. */
 uint32_t field_mouth_pick(const int32_t *logits, uint32_t dy, uint64_t *carry);
-
-/* Two-wall Born Bridge mouth (psi_ret * psi_adv at T=1): combines forward flow logits with backward wall logits. */
 uint32_t field_bridge_pick(const int32_t *fwd_logits, const int32_t *bwd_logits, uint32_t dy, uint64_t *carry);
 
-/* Universal deterministic membrane encoders (zero floats, zero RNG):
- *   1. Prime-ring deterministic symbol projection into Q12 receptor vector
- *   2. Bilinear pair-contact binding (a (x) b) for role-filler & algebraic composition
- *   3. Rational Cayley Cochlea filterbank for raw PCM audio waveforms */
+/* Universal deterministic membrane encoders */
 void field_encode_symbol(int32_t *dst, uint32_t dx, uint32_t sym, uint32_t slot_salt, int32_t amp);
 void field_encode_dense(int32_t *dst, uint32_t dx, uint32_t sym, uint32_t slot_salt, int32_t amp);
 void field_bilinear_bind(int32_t *dst, const int32_t *a, const int32_t *b, uint32_t len);
 void field_cayley_cochlea(const int16_t *pcm, size_t n_samples, int32_t *feat_out, uint32_t n_bands, uint32_t n_bins);
+
+/* ---- Stacked 2-Level Bidirectional Holarchy (`FieldStack`: Solve et Coagula across timescales) -----------------------------
+ *   Level 0 (Fast): fine-grained token/receptor cavity (dx0 = dx_mem + d_top, dh0, dy = V), updates every step t.
+ *   Level 1 (Slow): coarse structural cavity (dx1 = d_coag, dh1, dy = V), coagulates Level 0's slow bulk state every stride K
+ *                   steps to predict upcoming coarse tokens/structure, and feeds its active state h1[0..d_top-1] back downward
+ *                   into Level 0's top-down wall ports + mixes coarse log-ratio guidance into generation! */
+typedef struct {
+    Field    l0;         /* fast fine-grained cavity (dx = dx_mem + d_top) */
+    Field    l1;         /* slow coarse-grained structural cavity (dx = d_coag) */
+    uint32_t dx_mem;     /* external membrane width */
+    uint32_t d_top;      /* top-down Solve wall channels fed from L1 h0 -> L0 input */
+    uint32_t d_coag;     /* bottom-up Coagula channels read from L0 slow bulk -> L1 input */
+    uint32_t stride;     /* coarse timescale ratio K (L1 ticks every K steps of L0) */
+    uint32_t tick;       /* current fine tick counter */
+    int32_t *l0_x_buf;   /* [batch * (dx_mem + d_top)] */
+    int32_t *l1_x_buf;   /* [batch * d_coag] */
+    int32_t *l1_top;     /* [batch * d_top] smoothed top-down Solve wall held across K fine steps */
+    int32_t *y_comb;     /* [batch * dy] multi-scale combined logits: L0.y0 + (L1.y0 >> 2) */
+} FieldStack;
+
+void field_stack_init(FieldStack *st, uint32_t dx_mem, uint32_t dh0, uint32_t dh1, uint32_t dy,
+                      uint32_t d_top, uint32_t stride, uint32_t batch, uint32_t flags, uint32_t sh_w, uint32_t decay_sh);
+void field_stack_free(FieldStack *st);
+void field_stack_bind_card(FieldStack *st, Card *c);
+void field_stack_reset(FieldStack *st);
+void field_stack_sync_to_host(FieldStack *st);
+FieldStepStats field_stack_step(FieldStack *st, const int32_t *x_mem, const int32_t *targets,
+                                const int32_t *coarse_targets, bool learn);
+FieldStepStats field_stack_chunk(FieldStack *st, const int32_t *x_mem_seq, const int32_t *t_seq,
+                                 const int32_t *coarse_t_seq, uint32_t steps, bool learn);
 
 #endif /* !__NVPTX__ */
 #endif /* FIELD_H */

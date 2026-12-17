@@ -120,12 +120,13 @@ static int run_check(Card *card) {
            field_exp2_q16(0), field_exp2_q16(-1024), field_exp2_q16(-512),
            (unsigned long long)field_log2_q16(1024u), (unsigned long long)field_log2_q16(3u));
 
-    /* 2. Run deterministic multi-step recurrent + lateral chunks under both GIBBS and MSE ports */
+    /* 2. Run deterministic multi-step recurrent + lateral + eligibility chunks under both GIBBS and MSE ports
+     *    (also tests non-multiple-of-4 boundary paths via dx=25, dh=34, dy=13, B=10 and multiple-of-4 4x4 fast paths!) */
     for (int p = 0; p < 2; p++) {
         FieldConfig cfg;
-        field_config_default(&cfg, 24u, 32u, 12u, 8u);
+        field_config_default(&cfg, (p == 0) ? 24u : 25u, (p == 0) ? 32u : 34u, (p == 0) ? 12u : 13u, (p == 0) ? 8u : 10u);
         cfg.port  = (p == 0) ? FIELD_PORT_GIBBS : FIELD_PORT_MSE;
-        cfg.flags = FIELD_FLAG_RECURRENCE | FIELD_FLAG_LATERAL;
+        cfg.flags = FIELD_FLAG_RECURRENCE | FIELD_FLAG_LATERAL | FIELD_FLAG_ELIGIBILITY;
         cfg.k_free = 4u;
         cfg.k_nudge = 4u;
         cfg.decay_sh = 16u;
@@ -164,6 +165,39 @@ static int run_check(Card *card) {
         free(xs);
         free(ts);
         field_free(&f);
+    }
+
+    /* 3. Verify 2-level Bidirectional FieldStack bit-for-bit cross-media parity */
+    {
+        FieldStack st;
+        field_stack_init(&st, 20u, 32u, 24u, 12u, 8u, 4u, 8u,
+                         FIELD_FLAG_RECURRENCE | FIELD_FLAG_LATERAL | FIELD_FLAG_ELIGIBILITY, 9u, 16u);
+        if (card) field_stack_bind_card(&st, card);
+        uint32_t steps = 16u, B = 8u, dx = 20u;
+        int32_t *xs = nought((size_t)steps * B * dx, sizeof *xs);
+        int32_t *ts = nought((size_t)steps * B, sizeof *ts);
+        int32_t *cs = nought((size_t)steps * B, sizeof *cs);
+        for (uint32_t s = 0u; s < steps; s++) {
+            for (uint32_t b = 0u; b < B; b++) {
+                uint32_t sym = (s * 5u + b * 3u) % 12u;
+                field_encode_symbol(xs + ((size_t)s * B + b) * dx, dx, sym, s & 3u, 1536);
+                ts[(size_t)s * B + b] = (int32_t)((sym + 1u) % 12u);
+                cs[(size_t)s * B + b] = (int32_t)((sym + 4u) % 12u);
+            }
+        }
+        FieldStepStats tr = field_stack_chunk(&st, xs, ts, cs, steps, true);
+        FieldStepStats ev = field_stack_chunk(&st, xs, ts, cs, steps, false);
+        field_stack_sync_to_host(&st);
+        printf("field.parity.stack train_hits=%u/%u train_loss=%llu eval_hits=%u/%u eval_loss=%llu "
+               "l0_xh=%016llx l0_hy=%016llx l1_xh=%016llx l1_hy=%016llx\n",
+               tr.hits, tr.valid, (unsigned long long)tr.total_loss_q16,
+               ev.hits, ev.valid, (unsigned long long)ev.total_loss_q16,
+               (unsigned long long)fnv1a_i32(st.l0.w_xh, (size_t)st.l0.cfg.dh * st.l0.cfg.dx),
+               (unsigned long long)fnv1a_i32(st.l0.w_hy, (size_t)st.l0.cfg.dy * st.l0.cfg.dh),
+               (unsigned long long)fnv1a_i32(st.l1.w_xh, (size_t)st.l1.cfg.dh * st.l1.cfg.dx),
+               (unsigned long long)fnv1a_i32(st.l1.w_hy, (size_t)st.l1.cfg.dy * st.l1.cfg.dh));
+        free(xs); free(ts); free(cs);
+        field_stack_free(&st);
     }
     return 0;
 }
@@ -240,13 +274,13 @@ static void run_math(Card *card) {
     printf("\n=== SUITE 1: EXACT MATHEMATICS & SYMBOLIC STRUCTURE (%s) ===\n",
            card ? card_name(card) : "CPU");
 
-    /* 1A. Multi-digit carry addition via multi-octave Cayley recurrent bulk state (ZERO BPTT, ZERO explicit carry input!) */
-    {
+    /* 1A. Multi-digit carry addition: head-to-head step-local EP vs Reflected Junction Eligibility (O(1) memory, ZERO BPTT!) */
+    for (int use_elig = 0; use_elig < 2; use_elig++) {
         FieldConfig cfg;
         /* Membrane dx=39: one-hot da[10] + one-hot db[10] + local sensory sum-receptor (da+db)[19]; ZERO carry input! */
         field_config_default(&cfg, 39u, 128u, 10u, 32u);
         cfg.port     = FIELD_PORT_GIBBS;
-        cfg.flags    = FIELD_FLAG_RECURRENCE | FIELD_FLAG_LATERAL;
+        cfg.flags    = FIELD_FLAG_RECURRENCE | FIELD_FLAG_LATERAL | (use_elig ? FIELD_FLAG_ELIGIBILITY : 0u);
         cfg.k_free   = 4u;
         cfg.k_nudge  = 4u;
         cfg.sh_w     = 8u;
@@ -262,8 +296,8 @@ static void run_math(Card *card) {
         int32_t *x_seq = nought((size_t)steps * B * dx, sizeof *x_seq);
         int32_t *t_seq = nought((size_t)steps * B, sizeof *t_seq);
 
-        /* Train on 3,000 batches of 32 = 96,000 4-digit problems (~2.5s on RTX 4080 SUPER; strictly disjoint from held-out). */
-        for (uint32_t ep = 0u; ep < 3000u; ep++) {
+        /* Train on 2,000 batches of 32 = 64,000 4-digit problems (~1s on RTX 4080 SUPER; strictly disjoint from held-out). */
+        for (uint32_t ep = 0u; ep < 2000u; ep++) {
             memset(x_seq, 0, (size_t)steps * B * dx * sizeof *x_seq);
             for (uint32_t b = 0u; b < B; b++) {
                 uint32_t carry = 0u;
@@ -288,19 +322,21 @@ static void run_math(Card *card) {
             field_learn_chunk(&f, x_seq, t_seq, steps, true);
         }
 
-        uint32_t p4, d4, n4, p6, d6, n6, p8, d8, n8;
-        eval_addition_length(&f, 4u, 500u, 90000000ull, &p4, &d4, &n4);
-        eval_addition_length(&f, 6u, 500u, 95000000ull, &p6, &d6, &n6);
-        eval_addition_length(&f, 8u, 500u, 99000000ull, &p8, &d8, &n8);
+        uint32_t p4, d4, n4, p6, d6, n6, p8, d8, n8, p16, d16, n16, p32, d32, n32;
+        eval_addition_length(&f, 4u,  500u, 90000000ull, &p4,  &d4,  &n4);
+        eval_addition_length(&f, 6u,  500u, 95000000ull, &p6,  &d6,  &n6);
+        eval_addition_length(&f, 8u,  500u, 99000000ull, &p8,  &d8,  &n8);
+        eval_addition_length(&f, 16u, 500u, 103000000ull, &p16, &d16, &n16);
+        eval_addition_length(&f, 32u, 500u, 107000000ull, &p32, &d32, &n32);
 
-        /* Stress-test explicit 8-digit rippling carry chain: 99999999 + 00000001 = 100000000! */
+        /* Stress-test explicit 32-digit rippling carry chain: 999...9 (32 nines) + 1 = 1000...0! */
         field_reset_state(&f);
         uint32_t chain_ok = 1u;
-        int32_t chain_pred[9];
-        for (uint32_t s = 0u; s < 9u; s++) {
-            uint32_t da = (s < 8u) ? 9u : 0u;
+        int32_t chain_pred[33];
+        for (uint32_t s = 0u; s < 33u; s++) {
+            uint32_t da = (s < 32u) ? 9u : 0u;
             uint32_t db = (s == 0u) ? 1u : 0u;
-            int32_t truth = (s == 8u) ? 1 : 0;
+            int32_t truth = (s == 32u) ? 1 : 0;
             int32_t *xb = x_seq;
             memset(xb, 0, (size_t)B * dx * sizeof *xb);
             xb[da] = FIELD_ONE;
@@ -313,17 +349,22 @@ static void run_math(Card *card) {
             if (f.pred[0] != truth) chain_ok = 0u;
         }
 
-        printf("  [1A Multi-Digit Carry Addition — trained ONLY on 4-digit sums, ZERO BPTT, ZERO carry input]\n");
-        printf("      Unseen 4-digit sums: %u/500 exact problems (", p4); print_permille(p4, 500u);
+        printf("  [1A Carry Addition (%s) — trained ONLY on 4-digit sums, ZERO BPTT, ZERO carry input]\n",
+               use_elig ? "Milestone B1: Reflected Eligibility" : "Milestone A: Step-Local EP");
+        printf("      Unseen  4-digit sums: %u/500 exact (", p4); print_permille(p4, 500u);
         printf("), %u/%u digits (", d4, n4); print_permille(d4, n4); printf(")\n");
-        printf("      UNSEEN 6-digit sums (length extrapolation): %u/500 exact (", p6); print_permille(p6, 500u);
+        printf("      UNSEEN  6-digit sums: %u/500 exact (", p6); print_permille(p6, 500u);
         printf("), %u/%u digits (", d6, n6); print_permille(d6, n6); printf(")\n");
-        printf("      UNSEEN 8-digit sums (length extrapolation): %u/500 exact (", p8); print_permille(p8, 500u);
+        printf("      UNSEEN  8-digit sums: %u/500 exact (", p8); print_permille(p8, 500u);
         printf("), %u/%u digits (", d8, n8); print_permille(d8, n8); printf(")\n");
-        printf("      8-carry ripple test 99999999 + 00000001 -> ");
-        for (int s = 8; s >= 0; s--) printf("%d", chain_pred[s]);
+        printf("      UNSEEN 16-digit sums: %u/500 exact (", p16); print_permille(p16, 500u);
+        printf("), %u/%u digits (", d16, n16); print_permille(d16, n16); printf(")\n");
+        printf("      UNSEEN 32-digit sums: %u/500 exact (", p32); print_permille(p32, 500u);
+        printf("), %u/%u digits (", d32, n32); print_permille(d32, n32); printf(")\n");
+        printf("      32-carry ripple test (32 nines + 1) -> ");
+        for (int s = 32; s >= 0; s--) printf("%d", chain_pred[s]);
         printf(" (%s)\n", chain_ok ? "EXACT" : "MISS");
-        if (!card) print_anatomy("1A-carry", &f);
+        if (!card) print_anatomy(use_elig ? "1A-elig" : "1A-local", &f);
 
         free(x_seq);
         free(t_seq);
@@ -539,7 +580,7 @@ typedef struct {
 typedef struct {
     TokEntry *tab;
     uint32_t  n_unique;
-    char      vocab[256][MAX_TOK_LEN];
+    char      vocab[512][MAX_TOK_LEN];
     uint32_t  V;
 } FreqVocab;
 
@@ -587,7 +628,7 @@ static int cmp_tok_desc(const void *a, const void *b) {
 }
 
 static void vocab_finalize(FreqVocab *v, uint32_t top_k) {
-    if (top_k > 255u) top_k = 255u;
+    if (top_k > 512u) top_k = 512u;
     TokEntry **list = nought(v->n_unique ? v->n_unique : 1u, sizeof *list);
     uint32_t n = 0u;
     for (uint32_t i = 0u; i < HASH_CAP; i++)
@@ -812,6 +853,7 @@ static void run_prose(Card *card) {
         memcpy(fe.w_hy, f.w_hy, (size_t)V  * dh * sizeof *fe.w_hy);
         memcpy(fe.b_h,  f.b_h,  (size_t)dh * sizeof *fe.b_h);
         memcpy(fe.b_y,  f.b_y,  (size_t)V  * sizeof *fe.b_y);
+        field_refresh_mirrors(&fe);
 
         uint64_t bits_all = 0u, bits_unseen = 0u;
         uint32_t hit1_all = 0u, hit5_all = 0u, hit1_unseen = 0u, hit5_unseen = 0u, cnt_unseen = 0u;
@@ -1092,6 +1134,7 @@ static void run_code(Card *card) {
     memcpy(fe.w_hy, f.w_hy, (size_t)V  * dh * sizeof *fe.w_hy);
     memcpy(fe.b_h,  f.b_h,  (size_t)dh * sizeof *fe.b_h);
     memcpy(fe.b_y,  f.b_y,  (size_t)V  * sizeof *fe.b_y);
+    field_refresh_mirrors(&fe);
 
     uint64_t fb_all = 0u, fb_unseen = 0u;
     uint32_t fh1_all = 0u, fh3_all = 0u, fh_delim = 0u, fh1_unseen = 0u, fh3_unseen = 0u;
@@ -1348,10 +1391,351 @@ static void run_gpu(Card *card) {
         bench_one_scale(card, 128u, 128u, 96u, 64u, 64u, 10u);
         bench_one_scale(card, 256u, 256u, 128u, 256u, 64u, 10u);
         bench_one_scale(card, 256u, 256u, 128u, 512u, 64u, 10u);
+        bench_one_scale(card, 512u, 512u, 256u, 512u, 32u, 8u);
         size_t launches = 0u, ns = 0u;
         size_t sec = card_waited(card, &launches, &ns);
         printf("  Card stats: processors=%zu launches=%zu waited=%zu.%03zus\n",
                card_processors(card), launches, sec, (ns / 1000000u) % 1000u);
+    }
+}
+
+/* ============================================================================================================================
+ * SUITE 6: OPEN-VOCABULARY V=256 2-LEVEL BIDIRECTIONAL HOLARCHY (`FieldStack`: L0 Fast <-> L1 Slow Future-Wall Cavity)
+ *   Head-to-head on 1,000 UNSEEN real Python programs AND held-out English prose:
+ *     Verbatim Bigram  vs  1-Level HolonField (+Eligibility)  vs  2-Level FieldStack (L0 + L1 t+4 Future Wall + Eligibility)
+ * ============================================================================================================================ */
+
+static void encode_open_mem(int32_t *dst, uint32_t dx_mem, uint32_t V, uint16_t w2, uint16_t w1, uint16_t w0) {
+    memset(dst, 0, dx_mem * sizeof *dst);
+    /* Exact collision-free receptor for immediate token w0 [0..V-1]; projected contact for w1, w2 in upper ports. */
+    if (w0 < dx_mem) dst[w0] = FIELD_ONE;
+    if (dx_mem > V) {
+        field_encode_symbol(dst + V, dx_mem - V, w1, 2u, 1536);
+        field_encode_symbol(dst + V, dx_mem - V, w2, 3u, 896);
+    }
+}
+
+static void run_stack_domain(Card *card, const char *label, bool is_code,
+                             const FreqVocab *voc, const uint16_t *tr_ids, size_t n_tr,
+                             const uint16_t *te_ids, size_t n_te,
+                             const char *seeds[3][3], uint32_t gen_len) {
+    uint32_t V = voc->V;
+    uint32_t *bi = nought((size_t)V * V, sizeof *bi);
+    uint32_t *bi_row = nought(V, sizeof *bi_row);
+    uint32_t *uni = nought(V, sizeof *uni);
+    for (size_t i = 1u; i < n_tr; i++) {
+        uni[tr_ids[i]]++;
+        bi[(size_t)tr_ids[i - 1u] * V + tr_ids[i]]++;
+        bi_row[tr_ids[i - 1u]]++;
+    }
+    uint32_t uni_best = 0u;
+    for (uint32_t m = 1u; m < V; m++) if (uni[m] > uni[uni_best]) uni_best = m;
+
+    bool is_delim[512] = {false};
+    for (uint32_t m = 0u; m < V; m++) {
+        const char *s = voc->vocab[m];
+        if (!strcmp(s, ")") || !strcmp(s, "]") || !strcmp(s, "}") || !strcmp(s, ":") ||
+            !strcmp(s, "\\n") || !strcmp(s, "\\n4") || !strcmp(s, "\\n8") ||
+            !strcmp(s, ".") || !strcmp(s, ",") || !strcmp(s, "?"))
+            is_delim[m] = true;
+    }
+
+    uint32_t max_eval = (n_te > 25000u) ? 25000u : (uint32_t)n_te;
+    uint64_t vb_all = 0u, vb_unseen = 0u;
+    uint32_t vh_all = 0u, vh_delim = 0u, vh_unseen = 0u, n_all = 0u, n_delim = 0u, n_unseen = 0u;
+    for (uint32_t i = 3u; i < max_eval; i++) {
+        uint16_t prev = te_ids[i - 1u], truth = te_ids[i];
+        uint32_t best = uni_best, best_c = 0u;
+        if (bi_row[prev] > 0u) {
+            for (uint32_t m = 0u; m < V; m++)
+                if (bi[(size_t)prev * V + m] > best_c) best_c = bi[(size_t)prev * V + m], best = m;
+        }
+        uint64_t bits = field_log2_q16(bi_row[prev] + V) - field_log2_q16(bi[(size_t)prev * V + truth] + 1u);
+        n_all++; vb_all += bits;
+        if (best == truth) vh_all++;
+        if (is_delim[truth]) { n_delim++; if (best == truth) vh_delim++; }
+        if (bi[(size_t)prev * V + truth] == 0u) { n_unseen++; vb_unseen += bits; if (best == truth) vh_unseen++; }
+    }
+    printf("\n  --- %s (V=%u freq-discovered, train=%zu tok, held-out=%u tok, UNSEEN=%u) ---\n",
+           label, V, n_tr, n_all, n_unseen);
+    printf("  [Verbatim Bigram      ] all: top1="); print_permille(vh_all, n_all);
+    printf(" bits="); print_q16(vb_all / n_all);
+    printf(" | delims="); print_permille(vh_delim, n_delim);
+    printf(" | UNSEEN: top1="); print_permille(vh_unseen, n_unseen);
+    printf(" bits="); print_q16(n_unseen ? vb_unseen / n_unseen : 0u);
+    printf("\n");
+
+    uint32_t B = 64u, dx_mem = V + 128u, dh0 = 256u, dh1 = 128u, d_top = 64u, stride_k = 4u;
+    uint32_t flags = FIELD_FLAG_RECURRENCE | FIELD_FLAG_LATERAL | FIELD_FLAG_ELIGIBILITY;
+    uint32_t seg = (uint32_t)((n_tr - 12u) / B);
+    uint32_t train_steps = (seg > 3840u) ? 3840u : (seg & ~63u);
+    uint32_t chunk = 64u;
+    int32_t *x_chunk = nought((size_t)chunk * B * dx_mem, sizeof *x_chunk);
+    int32_t *t_chunk = nought((size_t)chunk * B, sizeof *t_chunk);
+    int32_t *c_chunk = nought((size_t)chunk * B, sizeof *c_chunk);
+
+    /* Arm A: 1-Level HolonField (+ B1 Reflected Eligibility) */
+    {
+        FieldConfig cfg;
+        field_config_default(&cfg, dx_mem, dh0, V, B);
+        cfg.port = FIELD_PORT_GIBBS;
+        cfg.flags = flags;
+        cfg.k_free = 3u; cfg.k_nudge = 3u;
+        cfg.sh_w = 10u; cfg.decay_sh = 13u;
+
+        Field f;
+        field_init(&f, &cfg);
+        if (card) field_bind_card(&f, card);
+
+        for (uint32_t pass = 0u; pass < 5u; pass++) {
+            field_reset_state(&f);
+            for (uint32_t s0 = 3u; s0 + chunk <= train_steps; s0 += chunk) {
+                for (uint32_t s = 0u; s < chunk; s++) {
+                    for (uint32_t b = 0u; b < B; b++) {
+                        size_t pos = (size_t)b * seg + s0 + s;
+                        encode_open_mem(x_chunk + ((size_t)s * B + b) * dx_mem, dx_mem, V,
+                                        tr_ids[pos - 3u], tr_ids[pos - 2u], tr_ids[pos - 1u]);
+                        t_chunk[(size_t)s * B + b] = (int32_t)tr_ids[pos];
+                    }
+                }
+                field_learn_chunk(&f, x_chunk, t_chunk, chunk, true);
+            }
+        }
+        field_sync_to_host(&f);
+        FieldConfig ecfg = cfg; ecfg.batch = 1u;
+        Field fe; field_init(&fe, &ecfg);
+        memcpy(fe.w_xh, f.w_xh, (size_t)dh0 * dx_mem * sizeof *fe.w_xh);
+        memcpy(fe.w_sh, f.w_sh, (size_t)dh0 * dh0 * sizeof *fe.w_sh);
+        memcpy(fe.w_hh, f.w_hh, (size_t)dh0 * dh0 * sizeof *fe.w_hh);
+        memcpy(fe.w_hy, f.w_hy, (size_t)V * dh0 * sizeof *fe.w_hy);
+        memcpy(fe.b_h, f.b_h, (size_t)dh0 * sizeof *fe.b_h);
+        memcpy(fe.b_y, f.b_y, (size_t)V * sizeof *fe.b_y);
+        field_refresh_mirrors(&fe);
+
+        uint64_t fb_all = 0u, fb_unseen = 0u;
+        uint32_t fh1 = 0u, fh3 = 0u, fhd = 0u, fhu1 = 0u, fhu3 = 0u;
+        int32_t *x1 = nought(dx_mem, sizeof *x1);
+        for (uint32_t i = 3u; i < max_eval; i++) {
+            encode_open_mem(x1, dx_mem, V, te_ids[i - 3u], te_ids[i - 2u], te_ids[i - 1u]);
+            int32_t truth = (int32_t)te_ids[i];
+            FieldStepStats st = field_eval_batch(&fe, x1, &truth, true);
+            uint32_t rank = 0u; int32_t yt = fe.y0[truth];
+            for (uint32_t m = 0u; m < V; m++)
+                if (fe.y0[m] > yt || (fe.y0[m] == yt && m < (uint32_t)truth)) rank++;
+            fb_all += st.total_loss_q16;
+            if (rank == 0u) fh1++;
+            if (rank < 3u) fh3++;
+            if (is_delim[truth] && rank == 0u) fhd++;
+            if (bi[(size_t)te_ids[i - 1u] * V + (size_t)truth] == 0u) {
+                fb_unseen += st.total_loss_q16;
+                if (rank == 0u) fhu1++;
+                if (rank < 3u) fhu3++;
+            }
+        }
+        printf("  [1-Level Field + Elig ] all: top1="); print_permille(fh1, n_all);
+        printf(" top3="); print_permille(fh3, n_all);
+        printf(" bits="); print_q16(fb_all / n_all);
+        printf(" | delims="); print_permille(fhd, n_delim);
+        printf(" | UNSEEN: top1="); print_permille(fhu1, n_unseen);
+        printf(" top3="); print_permille(fhu3, n_unseen);
+        printf(" bits="); print_q16(n_unseen ? fb_unseen / n_unseen : 0u);
+        printf("\n");
+        print_anatomy("1L-V256", &fe);
+        free(x1); field_free(&fe); field_free(&f);
+    }
+
+    /* Arm B: 2-Level Bidirectional Holarchy (`FieldStack`: L0 Fast <-> L1 Slow t+4 Future-Wall Cavity + Eligibility) */
+    {
+        FieldStack st;
+        field_stack_init(&st, dx_mem, dh0, dh1, V, d_top, stride_k, B, flags, 10u, 13u);
+        if (card) field_stack_bind_card(&st, card);
+
+        for (uint32_t pass = 0u; pass < 5u; pass++) {
+            field_stack_reset(&st);
+            for (uint32_t s0 = 3u; s0 + chunk <= train_steps; s0 += chunk) {
+                for (uint32_t s = 0u; s < chunk; s++) {
+                    for (uint32_t b = 0u; b < B; b++) {
+                        size_t pos = (size_t)b * seg + s0 + s;
+                        encode_open_mem(x_chunk + ((size_t)s * B + b) * dx_mem, dx_mem, V,
+                                        tr_ids[pos - 3u], tr_ids[pos - 2u], tr_ids[pos - 1u]);
+                        t_chunk[(size_t)s * B + b] = (int32_t)tr_ids[pos];
+                        /* Coarse L1 target: slow-timescale token distribution over the 64-128 token basin! */
+                        c_chunk[(size_t)s * B + b] = (int32_t)tr_ids[pos];
+                    }
+                }
+                field_stack_chunk(&st, x_chunk, t_chunk, c_chunk, chunk, true);
+            }
+        }
+        field_stack_sync_to_host(&st);
+
+        /* Single-stream evaluation copy on host */
+        FieldStack ev;
+        field_stack_init(&ev, dx_mem, dh0, dh1, V, d_top, stride_k, 1u, flags, 10u, 13u);
+        memcpy(ev.l0.w_xh, st.l0.w_xh, (size_t)dh0 * (dx_mem + d_top) * sizeof *ev.l0.w_xh);
+        memcpy(ev.l0.w_sh, st.l0.w_sh, (size_t)dh0 * dh0 * sizeof *ev.l0.w_sh);
+        memcpy(ev.l0.w_hh, st.l0.w_hh, (size_t)dh0 * dh0 * sizeof *ev.l0.w_hh);
+        memcpy(ev.l0.w_hy, st.l0.w_hy, (size_t)V * dh0 * sizeof *ev.l0.w_hy);
+        memcpy(ev.l0.b_h,  st.l0.b_h,  (size_t)dh0 * sizeof *ev.l0.b_h);
+        memcpy(ev.l0.b_y,  st.l0.b_y,  (size_t)V * sizeof *ev.l0.b_y);
+        field_refresh_mirrors(&ev.l0);
+        memcpy(ev.l1.w_xh, st.l1.w_xh, (size_t)dh1 * st.d_coag * sizeof *ev.l1.w_xh);
+        memcpy(ev.l1.w_sh, st.l1.w_sh, (size_t)dh1 * dh1 * sizeof *ev.l1.w_sh);
+        memcpy(ev.l1.w_hh, st.l1.w_hh, (size_t)dh1 * dh1 * sizeof *ev.l1.w_hh);
+        memcpy(ev.l1.w_hy, st.l1.w_hy, (size_t)V * dh1 * sizeof *ev.l1.w_hy);
+        memcpy(ev.l1.b_h,  st.l1.b_h,  (size_t)dh1 * sizeof *ev.l1.b_h);
+        memcpy(ev.l1.b_y,  st.l1.b_y,  (size_t)V * sizeof *ev.l1.b_y);
+        field_refresh_mirrors(&ev.l1);
+
+        uint64_t fb_all = 0u, fb_unseen = 0u;
+        uint32_t fh1 = 0u, fh3 = 0u, fhd = 0u, fhu1 = 0u, fhu3 = 0u;
+        int32_t *x1 = nought(dx_mem, sizeof *x1);
+        for (uint32_t i = 3u; i < max_eval; i++) {
+            encode_open_mem(x1, dx_mem, V, te_ids[i - 3u], te_ids[i - 2u], te_ids[i - 1u]);
+            int32_t truth = (int32_t)te_ids[i];
+            field_stack_step(&ev, x1, &truth, NULL, false);
+            /* Evaluate combined multi-scale Gibbs logits y_comb = L0.y0 + (L1.y0 >> 2) */
+            const int32_t *yc = ev.y_comb;
+            int32_t ymax = yc[0];
+            for (uint32_t m = 1u; m < V; m++) if (yc[m] > ymax) ymax = yc[m];
+            uint64_t sum_w = 0u; uint32_t w_tr = 1u;
+            for (uint32_t m = 0u; m < V; m++) {
+                uint32_t wm = field_exp2_q16(yc[m] - ymax);
+                sum_w += wm;
+                if (m == (uint32_t)truth) w_tr = wm;
+            }
+            uint64_t loss = field_log2_q16(sum_w) - field_log2_q16(w_tr);
+            uint32_t rank = 0u; int32_t yt = yc[truth];
+            for (uint32_t m = 0u; m < V; m++)
+                if (yc[m] > yt || (yc[m] == yt && m < (uint32_t)truth)) rank++;
+            fb_all += loss;
+            if (rank == 0u) fh1++;
+            if (rank < 3u) fh3++;
+            if (is_delim[truth] && rank == 0u) fhd++;
+            if (bi[(size_t)te_ids[i - 1u] * V + (size_t)truth] == 0u) {
+                fb_unseen += loss;
+                if (rank == 0u) fhu1++;
+                if (rank < 3u) fhu3++;
+            }
+        }
+        printf("  [2-Level FieldStack   ] all: top1="); print_permille(fh1, n_all);
+        printf(" top3="); print_permille(fh3, n_all);
+        printf(" bits="); print_q16(fb_all / n_all);
+        printf(" | delims="); print_permille(fhd, n_delim);
+        printf(" | UNSEEN: top1="); print_permille(fhu1, n_unseen);
+        printf(" top3="); print_permille(fhu3, n_unseen);
+        printf(" bits="); print_q16(n_unseen ? fb_unseen / n_unseen : 0u);
+        printf("\n");
+        print_anatomy("2L-L0", &ev.l0);
+        print_anatomy("2L-L1", &ev.l1);
+
+        /* Raw V=256 T=1 ANS generation from the 2-level bidirectional Holarchy! */
+        printf("  [Raw V=%u 2-Level FieldStack T=1 ANS Generation (zero RNG, zero template)]\n", V);
+        for (uint32_t p = 0u; p < 3u; p++) {
+            uint16_t ctx[3] = {0, 0, 0};
+            for (int k = 0; k < 3; k++) {
+                int32_t id = vocab_lookup(voc, seeds[p][k]);
+                ctx[k] = (id >= 0) ? (uint16_t)id : te_ids[100u + p * 200u + (uint32_t)k];
+            }
+            field_stack_reset(&ev);
+            uint64_t carry = 0x7137449123ef65cdull ^ ((uint64_t)(p + 1u) * 2862933555777941757ull);
+            printf("    --- Sample %u ---\n    %s %s %s", p + 1u, voc->vocab[ctx[0]], voc->vocab[ctx[1]], voc->vocab[ctx[2]]);
+            for (uint32_t step = 0u; step < gen_len; step++) {
+                encode_open_mem(x1, dx_mem, V, ctx[0], ctx[1], ctx[2]);
+                field_stack_step(&ev, x1, NULL, NULL, false);
+                uint32_t nxt = field_mouth_pick(ev.y_comb, V, &carry);
+                const char *tok = voc->vocab[nxt];
+                if (is_code && !strcmp(tok, "\\n")) printf("\n    ");
+                else if (is_code && !strcmp(tok, "\\n4")) printf("\n        ");
+                else if (is_code && !strcmp(tok, "\\n8")) printf("\n            ");
+                else printf(" %s", tok);
+                ctx[0] = ctx[1]; ctx[1] = ctx[2]; ctx[2] = (uint16_t)nxt;
+            }
+            printf("\n");
+        }
+        free(x1);
+        field_stack_free(&ev);
+        field_stack_free(&st);
+    }
+
+    free(x_chunk); free(t_chunk); free(c_chunk);
+    free(bi); free(bi_row); free(uni);
+}
+
+static void run_stack(Card *card) {
+    printf("\n=== SUITE 6: OPEN-VOCABULARY V=256 2-LEVEL BIDIRECTIONAL HOLARCHY (`FieldStack`) (%s) ===\n",
+           card ? card_name(card) : "CPU");
+
+    /* 6A: Real Python Code (12,000 train programs -> 1,000 UNSEEN held-out programs, V=256) */
+    {
+        FILE *fp = open_data(".local/data/python-codes-25k/python-codes-25k.jsonl");
+        if (fp) {
+            size_t tr_cap = 10000000u, te_cap = 1000000u;
+            char *tr_src = nought(tr_cap, 1u);
+            char *te_src = nought(te_cap, 1u);
+            size_t tr_len = 0u, te_len = 0u;
+            char *line = nought(65536u, 1u), *prog = nought(32768u, 1u);
+            uint32_t n_prog = 0u;
+            while (n_prog < 13000u && fgets(line, 65536, fp)) {
+                size_t plen = extract_python_output(line, prog, 32760u);
+                if (plen < 20u) continue;
+                if (n_prog < 12000u) {
+                    if (tr_len + plen + 4u < tr_cap) {
+                        memcpy(tr_src + tr_len, prog, plen); tr_len += plen;
+                        tr_src[tr_len++] = '\n'; tr_src[tr_len++] = '\n';
+                    }
+                } else {
+                    if (te_len + plen + 4u < te_cap) {
+                        memcpy(te_src + te_len, prog, plen); te_len += plen;
+                        te_src[te_len++] = '\n'; te_src[te_len++] = '\n';
+                    }
+                }
+                n_prog++;
+            }
+            fclose(fp); free(line); free(prog);
+            FreqVocab voc; vocab_init(&voc);
+            tokenize_buf(tr_src, tr_len, true, &voc, NULL, NULL, 0u);
+            vocab_finalize(&voc, 256u);
+            uint16_t *tr_ids = nought(1600000u, sizeof *tr_ids);
+            uint16_t *te_ids = nought(200000u, sizeof *te_ids);
+            size_t n_tr = tokenize_buf(tr_src, tr_len, true, NULL, &voc, tr_ids, 1600000u);
+            size_t n_te = tokenize_buf(te_src, te_len, true, NULL, &voc, te_ids, 200000u);
+            free(tr_src); free(te_src);
+            const char *seeds[3][3] = {
+                {"def", "(", ")"},
+                {"for", "i", "in"},
+                {"import", "os", "\\n"}
+            };
+            run_stack_domain(card, "6A REAL PYTHON CODE (12k train -> 1k UNSEEN)", true, &voc, tr_ids, n_tr, te_ids, n_te, seeds, 36u);
+            free(tr_ids); free(te_ids); vocab_free(&voc);
+        }
+    }
+
+    /* 6B: Real English Prose (web32m.txt, 4 MiB train -> 512 KiB held-out, V=256) */
+    {
+        FILE *fp = open_data(".local/runs/web/web32m.txt");
+        if (fp) {
+            size_t train_bytes = 4u * 1024u * 1024u, test_offset = 8u * 1024u * 1024u, test_bytes = 512u * 1024u;
+            char *tr_buf = nought(train_bytes + 1u, 1u), *te_buf = nought(test_bytes + 1u, 1u);
+            size_t n_tr_b = fread(tr_buf, 1u, train_bytes, fp);
+            fseek(fp, (long)test_offset, SEEK_SET);
+            size_t n_te_b = fread(te_buf, 1u, test_bytes, fp);
+            fclose(fp);
+            FreqVocab voc; vocab_init(&voc);
+            tokenize_buf(tr_buf, n_tr_b, false, &voc, NULL, NULL, 0u);
+            vocab_finalize(&voc, 256u);
+            uint16_t *tr_ids = nought(700000u, sizeof *tr_ids);
+            uint16_t *te_ids = nought(120000u, sizeof *te_ids);
+            size_t n_tr = tokenize_buf(tr_buf, n_tr_b, false, NULL, &voc, tr_ids, 700000u);
+            size_t n_te = tokenize_buf(te_buf, n_te_b, false, NULL, &voc, te_ids, 120000u);
+            free(tr_buf); free(te_buf);
+            const char *seeds[3][3] = {
+                {"in", "the", "first"},
+                {"if", "you", "want"},
+                {"it", "is", "not"}
+            };
+            run_stack_domain(card, "6B REAL ENGLISH PROSE (web32m.txt 4 MiB -> held-out)", false, &voc, tr_ids, n_tr, te_ids, n_te, seeds, 24u);
+            free(tr_ids); free(te_ids); vocab_free(&voc);
+        }
     }
 }
 
@@ -1387,6 +1771,7 @@ int main(int argc, char **argv) {
     else if (!strcmp(mode, "code")) run_code(card);
     else if (!strcmp(mode, "audio")) run_audio(card);
     else if (!strcmp(mode, "gpu")) run_gpu(card);
+    else if (!strcmp(mode, "stack")) run_stack(card);
     else if (!strcmp(mode, "all")) {
         rc = run_check(card);
         if (rc == 0) {
@@ -1395,9 +1780,10 @@ int main(int argc, char **argv) {
             run_code(card);
             run_audio(card);
             run_gpu(card);
+            run_stack(card);
         }
     } else {
-        fprintf(stderr, "usage: %s [check|math|prose|code|audio|gpu|all] [card|card=here]\n", argv[0]);
+        fprintf(stderr, "usage: %s [check|math|prose|code|audio|gpu|stack|all] [card|card=here]\n", argv[0]);
         rc = 1;
     }
 
