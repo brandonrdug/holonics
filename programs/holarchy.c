@@ -20,6 +20,8 @@ static size_t pixel_kinds = 2, pixel_first; /* `kinds=K`, `first=P`: a pixel is 
                                              * nought: lit or not; sixteen greys from 16, octets the world's text never holds) */
 static size_t asks, shown_n;                  /* `asks=N`: each name heard before a raster asked for N times after the panel */
 static const char *asked_out, *shown_path;    /* `asked=OUT.pgm`; `shown=FILE:M`: M lines of FILE kept back, shown for a name */
+static const char *shown_path2;               /* a second `shown=FILE:M`, counted apart (sound's rasters beside sight's) */
+static size_t shown_n2;
 static const char *judge_path; /* `judge=FILE`: named rasters (a name, its pixels, a line end, as the world lays them), the judge
                                 * of her drawings outside her: the one of them nearest a drawing, each moved to its own centre of
                                 * ink, by the pixels that differ (Fable's rule, December 15: a drawing is judged by a judge outside
@@ -1616,9 +1618,14 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
                                                          * and she counts those */
     for (size_t x = 0; drawing && x < 256 && x < rings.o_cap; x++)
         if (rings.o_began[x]) names[n_names++] = x;
-    FILE *sf = drawing && shown_path ? fopen(shown_path, "rb") : NULL;
-    unsigned char *shown = sf ? malloc(shown_n * line_n + 1) : NULL;
-    if (sf) n_shown = fread(shown, 1, shown_n * line_n, sf) == shown_n * line_n ? shown_n : 0, fclose(sf);
+    FILE *sf = drawing && shown_path ? fopen(shown_path, "rb") : NULL, *sf2 = drawing && shown_path2 ? fopen(shown_path2, "rb") : NULL;
+    unsigned char *shown = sf ? malloc((shown_n + shown_n2) * line_n + 1) : NULL;
+    size_t n_shown1 = 0;
+    if (sf) n_shown = n_shown1 = fread(shown, 1, shown_n * line_n, sf) == shown_n * line_n ? shown_n : 0, fclose(sf);
+    if (sf2) {
+        if (shown && fread(shown + n_shown1 * line_n, 1, shown_n2 * line_n, sf2) == shown_n2 * line_n) n_shown += shown_n2;
+        fclose(sf2);
+    }
     for (size_t k = 0; k < h.n; k++) keep(&h.lv[k].m);
     keep(&mouth);
     Rows rows = {&h, line};
@@ -1690,6 +1697,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         for (size_t way = 0; way < 1 + 1 && n_shown; way++) { /* asked, each apart (above); then taught, in turn, as she was before
                                                               * questions taught nothing */
             holarchy_ask(&h, !way), right = a_name = 0;
+            size_t right1 = 0, a_name1 = 0;
             if (way && card) rings_surface(&rings, card); /* taught in turn, here: the rings' scoring back on the card */
             for (size_t q = 0, said; q < n_shown; q++) { /* a raster she never heard, with no name before it */
                 if (!way) memcpy(&said, answers + (n_rows + n_names * asks + q) * each, sizeof said);
@@ -1699,8 +1707,12 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
                     said = holarchy_say(&h);
                 }
                 right += said == shown[q * line_n], a_name += said - pixel_first >= pixel_kinds;
+                if (q + 1 == n_shown1) right1 = right, a_name1 = a_name;
             }
-            fprintf(stderr, "names shown %s=%zu right=%zu said a name=%zu\n", way ? "taught" : "asked", n_shown, right, a_name);
+            if (n_shown > n_shown1) /* the second file's apart */
+                fprintf(stderr, "names shown %s=%zu right=%zu said a name=%zu (%s)\nnames shown2 %s=%zu right=%zu said a name=%zu (%s)\n", way ? "taught" : "asked",
+                        n_shown1, right1, a_name1, shown_path, way ? "taught" : "asked", n_shown - n_shown1, right - right1, a_name - a_name1, shown_path2);
+            else fprintf(stderr, "names shown %s=%zu right=%zu said a name=%zu\n", way ? "taught" : "asked", n_shown, right, a_name);
         }
         holarchy_ask(&h, true);
         if (card) rings_surface(&rings, NULL); /* and off it again for the processes */
@@ -1944,6 +1956,8 @@ int main(int argc, char **argv) {
         else if (!strncmp(argv[i], "asks=", 5)) asks = strtoull(argv[i] + 5, NULL, 10);
         else if (!strncmp(argv[i], "asked=", 6)) asked_out = argv[i] + 6;
         else if (!strncmp(argv[i], "judge=", 6)) judge_path = argv[i] + 6;
+        else if (!strncmp(argv[i], "shown=", 6) && strrchr(argv[i], ':') && shown_path)
+            shown_path2 = argv[i] + 6, shown_n2 = strtoull(strrchr(argv[i], ':') + 1, NULL, 10), *strrchr(argv[i], ':') = 0;
         else if (!strncmp(argv[i], "shown=", 6) && strrchr(argv[i], ':')) shown_path = argv[i] + 6, shown_n = strtoull(strrchr(argv[i], ':') + 1, NULL, 10), *strrchr(argv[i], ':') = 0;
         else if (!strcmp(argv[i], "card=here")) card = card_here();
         else if (!strcmp(argv[i], "card")) {
