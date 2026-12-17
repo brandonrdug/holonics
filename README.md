@@ -259,7 +259,11 @@ This section is the one place the state is kept; it is rewritten in place.
   the tree of bands from the coarse band, so the nodes kinds share were worked again for each (24 steps for 8 kinds). Now the tree
   is walked once (`ring_kinds`, 7 steps): the rings hear in 67 seconds (125), the places in 128 (159), every row of the panel byte
   for byte the same and every name. The hold's growths take 25 of the places' seconds; a large class's rows shared with the idle
-  cores changed none of it (memory bound), and was not kept.
+  cores changed none of it (memory bound), and was not kept. The questions are asked in processes forked from hers, so a question teaches nothing,
+  and the card's state does not follow a fork: asked one after another in her own process, 150 shown rasters are named the same
+  every one, and three fifths of a raster's 290 ms was the rings scoring the whole turn again on the cores. Now a question's
+  process puts each whole turn it heeds in a room shared with hers, and hers, holding the card, names it there (`rings_named`):
+  the asking 70 seconds to 60, the panel byte for byte the same and every name.
 - **An utterance's holder** (`lines`; Fable's plan after Neon's December 16 work, work 5). With `lines` the hold's stretches lie
   against the ends of lines, so an utterance and its name are one stretch. On the whole rung with the cells laid, holding the
   class her line's units score best as she begins to say names 30 of 500 spoken digits (36 without), with stretches against line

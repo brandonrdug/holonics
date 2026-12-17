@@ -9,6 +9,7 @@
 #include <sys/mman.h>
 #include <sys/wait.h>
 #include <time.h>
+#include <sched.h>
 #include <unistd.h>
 
 static Crew *crew; /* the cores the hold tries its spans on: every core, or as many as `cores=K` names (1, the caller alone) */
@@ -576,16 +577,56 @@ static void afresh(Holarchy *h) { /* a question begins: her remainders as the he
     if (panel_rings) panel_rings->crew = NULL;
 }
 
+/* The rings' whole turns, named for the questions' processes where the card is (rings_named): a room shared with them, a slot to a
+ * process, where a question puts its turn and waits, and the panel's own process, holding the card, names it and says so. */
+typedef struct { size_t n, F, slot; unsigned char *room; } Apart;
+static Apart apart;
+static size_t ask_slot; /* the slot of the process asking, set as it is forked */
+
+static size_t *apart_state(size_t slot) { return (size_t *)(apart.room + slot * apart.slot); }
+
+static void named_apart(void *ctx, const Met *as_heard, const Met *moved, const size_t *w, size_t *fin) { /* a question's side */
+    (void)ctx;
+    size_t *state = apart_state(ask_slot), L = (apart.F + 1) << 1;
+    Met *m = (Met *)(state + 1);
+    size_t *ws = (size_t *)(m + (apart.n << 1)), *fs = ws + L;
+    memcpy(m, as_heard, apart.n * sizeof *m), memcpy(m + apart.n, moved, apart.n * sizeof *m), memcpy(ws, w, L * sizeof *ws);
+    __atomic_store_n(state, 1, __ATOMIC_RELEASE);
+    while (__atomic_load_n(state, __ATOMIC_ACQUIRE) != 1 + 1) sched_yield();
+    memcpy(fin, fs, L * sizeof *fin), __atomic_store_n(state, 0, __ATOMIC_RELEASE);
+}
+
+static bool named_served(size_t slots) { /* the panel's side: each turn put, named; whether any was */
+    bool any = false;
+    for (size_t k = 0; k < slots; k++) {
+        size_t *state = apart_state(k), L = (apart.F + 1) << 1;
+        if (__atomic_load_n(state, __ATOMIC_ACQUIRE) != 1) continue;
+        Met *m = (Met *)(state + 1);
+        size_t *ws = (size_t *)(m + (apart.n << 1)), *fs = ws + L;
+        rings_named(panel_rings, m, m + apart.n, ws, fs), __atomic_store_n(state, 1 + 1, __ATOMIC_RELEASE), any = true;
+    }
+    return any;
+}
+
 typedef void Ask(void *ctx, size_t i, unsigned char *out);
 static unsigned char *asked_apart(size_t n, size_t alone, size_t size, Ask *ask, void *ctx) {
     unsigned char *all = mmap(NULL, n * size + 1, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
     size_t ways = forks ? forks : (size_t)sysconf(_SC_NPROCESSORS_ONLN);
     if (all == MAP_FAILED) fprintf(stderr, "holarchy: no room shared\n"), exit(1);
     fflush(stdout), fflush(stderr);
+    bool served = card && card_processors(card) > 1 && panel_rings && panel_rings->zoned && panel_rings->n_ring && panel_rings->n_figure;
+    if (served) { /* the whole turns named on the card, for every process */
+        apart = (Apart){rings_places(panel_rings), panel_rings->n_figure, 0, NULL};
+        apart.slot = sizeof(size_t) + (apart.n << 1) * sizeof(Met) + (((apart.F + 1) << 1) << 1) * sizeof(size_t);
+        apart.room = mmap(NULL, ways * apart.slot + 1, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+        if (apart.room == MAP_FAILED) fprintf(stderr, "holarchy: no room shared\n"), exit(1);
+        panel_rings->apart = named_apart, panel_rings->apart_ctx = NULL;
+    }
     pid_t *worker = calloc(ways + 1, sizeof *worker);
     for (size_t w = 0; w < ways && w < n; w++)
         if (!(worker[w] = fork())) {
             crew_loose(crew); /* not on core 0 with the rest */
+            ask_slot = w;
             for (size_t i = w; i < n; i += ways) {
                 pid_t c = i < alone ? 0 : fork();
                 if (i < alone || !c) ask(ctx, i, all + i * size);
@@ -594,11 +635,20 @@ static unsigned char *asked_apart(size_t n, size_t alone, size_t size, Ask *ask,
             }
             fflush(stderr), _exit(0);
         }
-    for (size_t w = 0, status = 0; w < ways && w < n; w++) { /* its own workers only: the caller may have children of its own */
-        int got = 0;
-        if (waitpid(worker[w], &got, 0) != worker[w] || !WIFEXITED(got) || WEXITSTATUS(got)) status++;
-        if (status) fprintf(stderr, "holarchy: a question's process failed\n"), exit(1);
+    if (served) panel_rings->apart = NULL, rings_surface(panel_rings, card); /* here, the rings on the card while they ask */
+    for (size_t w = 0, status = 0, left = ways < n ? ways : n; left;) { /* its own workers only: the caller may have children of its own */
+        bool any = served && named_served(ways < n ? ways : n);
+        for (w = 0; w < ways && w < n; w++) {
+            int got = 0;
+            pid_t r = worker[w] ? waitpid(worker[w], &got, served ? WNOHANG : 0) : 0;
+            if (!r) continue;
+            if (r != worker[w] || !WIFEXITED(got) || WEXITSTATUS(got)) status++;
+            if (status) fprintf(stderr, "holarchy: a question's process failed\n"), exit(1);
+            worker[w] = 0, left--, any = true;
+        }
+        if (!any) sched_yield();
     }
+    if (served) rings_surface(panel_rings, NULL), munmap(apart.room, ways * apart.slot + 1), apart.room = NULL; /* and off it again */
     free(worker);
     return all;
 }

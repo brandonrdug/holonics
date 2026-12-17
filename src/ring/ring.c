@@ -760,6 +760,18 @@ void rings_rest(Rings *r) {
     if (r->names) rings_rest(r->names);
     r->q_said = false, r->whole = false, r->n_turn = 0, r->saying = NONE, r->other = r->closed = r->began = NONE, deal(r); }
 
+void rings_named(Rings *r, const Met *as_heard, const Met *moved, const size_t *w, size_t *fin) {
+    size_t F = r->n_figure, n = r->places;
+    if (r->n_pool) r->t_pools = room_for(r->t_pools, &r->t_pools_cap, 1, sizeof *r->t_pools), r->t_pools[0] = NONE; /* no name */
+    r->naming = true; /* each figure over its name's pool */
+    const size_t *as = scored(r, 1, as_heard, w) + n * DRIVES + n;
+    size_t *heard = nought((F + 1) << 1, sizeof *heard);
+    memcpy(heard, as, ((F + 1) << 1) * sizeof *heard);
+    memcpy(fin, scored(r, 1, moved, w) + n * DRIVES + n, ((F + 1) << 1) * sizeof *fin);
+    r->framed = room_for(r->framed, &r->framed_cap, F + 1, sizeof *r->framed), better_frame(heard, fin, r->framed, F + 1), free(heard);
+    r->naming = false;
+}
+
 void rings_heed(Rings *r, size_t sym) {
     if (r->names && !r->follows) tier_sync(r), rings_heed(r->names, sym);
     if (sym >= r->kinds) {
@@ -783,15 +795,10 @@ void rings_heed(Rings *r, size_t sym) {
             size_t n = r->places;
             r->heeded_as = room_for(r->heeded_as, &r->heeded_as_cap, n, sizeof *r->heeded_as);
             memcpy(r->heeded_as, r->heeded, n * sizeof *r->heeded), heard_turn(r, r->heeded_as, n), zoned_turn(r, r->heeded, n);
-            if (r->n_pool) r->t_pools = room_for(r->t_pools, &r->t_pools_cap, 1, sizeof *r->t_pools), r->t_pools[0] = NONE; /* no name */
-            r->naming = true; /* each figure over its name's pool */
-            const size_t *as = scored(r, 1, r->heeded_as, r->heed_w) + n * DRIVES + n;
-            size_t *heard = nought((F + 1) << 1, sizeof *heard);
-            memcpy(heard, as, ((F + 1) << 1) * sizeof *heard);
-            size_t *fin = (size_t *)scored(r, 1, r->heeded, r->heed_w) + n * DRIVES + n;
-            r->framed = room_for(r->framed, &r->framed_cap, F + 1, sizeof *r->framed), better_frame(heard, fin, r->framed, F + 1), free(heard);
-            r->naming = false;
-            memcpy(r->ended, fin, (F << 1) * sizeof *r->ended);
+            size_t *fin = nought((F + 1) << 1, sizeof *fin);
+            if (r->apart) r->apart(r->apart_ctx, r->heeded_as, r->heeded, r->heed_w, fin); /* where another process holds the card */
+            else rings_named(r, r->heeded_as, r->heeded, r->heed_w, fin);
+            memcpy(r->ended, fin, (F << 1) * sizeof *r->ended), free(fin);
         }
         for (size_t f = 1; f < F; f++)
             if (above(r->ended[f << 1], r->ended[(f << 1) + 1], r->ended[c << 1], r->ended[(c << 1) + 1])) c = f;

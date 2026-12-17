@@ -192,6 +192,10 @@ typedef struct Rings {
     size_t *pool_of, n_pool, pools_laid; /* by_name: by symbol, the pool of the turns begun after it (NONE: none); the pools, and
                                   * those laid on the card */
     size_t *f_pools, f_pools_cap, *t_pools, t_pools_cap; /* a launch's: each figure's pool, each turn's */
+    /* A question asked apart (a process forked from hers, which cannot reach the card): its whole turns heeded are scored where
+     * the card is, as rings_named would score them here (fin: each figure's weight after the turn, the unfounded one's last). */
+    void (*apart)(void *ctx, const Met *as_heard, const Met *moved, const size_t *w, size_t *fin);
+    void *apart_ctx;
     bool naming;                 /* a turn heeded being named: each figure scored over its name's pool (the figures learn over the
                                   * ground: over the pools fewer were founded, 303 against 328 on the whole rung, and the written
                                   * lost their styles, 478 named against 489) */
@@ -238,6 +242,9 @@ void rings_other(Rings *r, size_t sym, bool learns); /* a symbol that is none of
 /* A symbol of the world heeded as she is asked: the weights step and the rings turn as when she hears, and a whole turn closed
  * is named by what each figure scored of it and joins none; nothing is counted. The heeding knower (rings_knower). */
 void rings_heed(Rings *r, size_t sym);
+/* A whole turn heeded, named: scored by every figure as heard and moved to its centre from the weights it was dealt (w), each
+ * figure's the better (fin: (figures + 1) * 2, the unfounded one's last). Zoned. */
+void rings_named(Rings *r, const Met *as_heard, const Met *moved, const size_t *w, size_t *fin);
 
 /* The rings' second saying, a knower of its own told after rings_knower: whether one of the rings' kinds may come next or another
  * symbol, as a tilt for the door, nought for the kind of symbol that cannot come where she stands and one for the other. Which
