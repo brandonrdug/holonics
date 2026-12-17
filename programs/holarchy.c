@@ -1709,7 +1709,9 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         for (size_t way = 0; way < 1 + 1 && n_shown; way++) { /* asked, each apart (above); then taught, in turn, as she was before
                                                               * questions taught nothing */
             holarchy_ask(&h, !way), right = a_name = 0;
-            size_t right1 = 0, a_name1 = 0;
+            size_t right1 = 0, a_name1 = 0, figures_were = rings.n_figure;
+            rings.unnamed = way; /* taught in turn, a shown raster has no name before it: it teaches the figure that scored it best
+                                  * (where it founded a figure of the line end its own, 198 of them took 61 of 304 names) */
             if (way && card) rings_surface(&rings, card); /* taught in turn, here: the rings' scoring back on the card */
             for (size_t q = 0, said; q < n_shown; q++) { /* a raster she never heard, with no name before it */
                 if (!way) memcpy(&said, answers + (n_rows + n_names * asks + q) * each, sizeof said);
@@ -1725,8 +1727,18 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
                 fprintf(stderr, "names shown %s=%zu right=%zu said a name=%zu (%s)\nnames shown2 %s=%zu right=%zu said a name=%zu (%s)\n", way ? "taught" : "asked",
                         n_shown1, right1, a_name1, shown_path, way ? "taught" : "asked", n_shown - n_shown1, right - right1, a_name - a_name1, shown_path2);
             else fprintf(stderr, "names shown %s=%zu right=%zu said a name=%zu\n", way ? "taught" : "asked", n_shown, right, a_name);
+            if (way) { /* the figures the taught pass founded: what each named (the symbol its turns began after most) */
+                fprintf(stderr, "names shown taught: figures %zu before, %zu after; the new ones began after", figures_were, rings.n_figure);
+                for (size_t f = figures_were; f < rings.n_figure && f < figures_were + 12; f++) {
+                    const Named *b = &rings.figure[f].before;
+                    size_t best = 0;
+                    for (size_t i = 1; i < b->len; i++) best = b->n[i] > b->n[best] ? i : best;
+                    fprintf(stderr, " %s%zu (%zu turns)", b->len && b->sym[best] == '\n' ? "line end " : "", b->len ? b->sym[best] : 0, rings.figure[f].held);
+                }
+                fputc('\n', stderr);
+            }
         }
-        holarchy_ask(&h, true);
+        holarchy_ask(&h, true), rings.unnamed = false;
         if (card) rings_surface(&rings, NULL); /* and off it again for the processes */
         for (size_t i = 0; i < n_kept; i++) free(kept[i].places);
         n_kept = 0; /* what the teaching left her with */

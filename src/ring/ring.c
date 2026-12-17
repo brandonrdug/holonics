@@ -415,7 +415,7 @@ static size_t name_of(const Figure *f);
 /* The figure a turn joins: the one that scored it best (chosen_by); one a name (by_name), the figure of the symbol it began after,
  * founded where none holds it. */
 static size_t joins(const Rings *r, const size_t *fin, size_t began, size_t F) { /* F: the figures the turn was scored against */
-    if (!r->by_name || began == NONE) return chosen_by(fin, F);
+    if (!r->by_name || began == NONE || r->unnamed) return chosen_by(fin, F); /* unnamed: what scored it best takes it */
     if (r->centred) { /* several a name: the one of its name that scored it best, or a new one where that one codes the turn worse
                        * than the one not yet founded by more than the places of the turns begun after the name, squared (on the
                        * whole rung 291 figures; one founded wherever the unfounded scored best, 11,080 on the 2,048-octet rung; one
