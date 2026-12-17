@@ -374,8 +374,12 @@ This section is the one place the state is kept; it is rewritten in place.
   drawings 124 of 160. With no ends given (`waves ear DIR PARTS stream`: the 3,000 recordings as one stream, a unit a run of
   moments loud against the loudest of the second before, ending where that kind changes) the ear finds 3,928 units: 2,078
   recordings hold one, 828 more than one (a stop's silence inside a word), 94 none; the speaker never heard's 641 units are
-  named 204 (its table of counts 322), against 236 of 500 with the ends given. Open: the taught pass on the whole rung (the run
-  watchdog stops a run past 300 seconds with the card under half busy).
+  named 204 (its table of counts 322), against 236 of 500 with the ends given. With `fine masked` (the lagged certainty cut, so
+  every moment of many places is queued: on main's own rung all 5,226, hearing 123 to 114 seconds, the cores' wait on the card
+  67.5 to 43.3, drawings 127 to 131, a few rows moved: open exact 6 to 3, closed 142 to 148) the whole rung with the spoken
+  digits as coarse-first rasters meets work 1's marks: spoken 304 of 500, written 477, drawings 128 of 160, sums 200 of 200, every
+  arithmetic row exact. Cut at the ring's carry instead, every row the same but drawings 100. Open: the taught pass on the whole
+  rung (the run watchdog stops a run past 300 seconds with the card under half busy).
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
