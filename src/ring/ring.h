@@ -92,6 +92,9 @@ typedef struct {
     size_t part, parts;             /* by (symbol, group, turn): the least moves of a group of figures, and its part of the drives */
     size_t chosen;                  /* by turn: the figure it joined */
     size_t figures;                 /* by figure lane, the figure whose counts it reads (nought: the lane's own) */
+    size_t pools, p_place, p_context, p_coarse; /* by_name: the names' pools (nought: none), a pool after another, each a figure's
+                                     * counts of every turn begun after one name, beneath that name's figures and above the ground */
+    size_t f_pool, t_pool;          /* by figure, its name's pool; by turn, the pool of the name it began after (NONE: none) */
 } RingOps;
 
 extern const CardLane ring_lanes[];
@@ -186,6 +189,9 @@ typedef struct Rings {
                                   * it was dealt */
     size_t heeded_cap, heeded_as_cap, *heed_w, heed_w_cap;
     size_t *framed, framed_cap;  /* zoned: what each figure scored a batch's turns at, moved or as heard, the better (moved: 1) */
+    size_t *pool_of, n_pool, pools_laid; /* by_name: by symbol, the pool of the turns begun after it (NONE: none); the pools, and
+                                  * those laid on the card */
+    size_t *f_pools, f_pools_cap, *t_pools, t_pools_cap; /* a launch's: each figure's pool, each turn's */
 } Rings;
 
 void rings_init(Rings *r, size_t kinds, Simplex *mouth, Card *card); /* card NULL: the processor stands in */
@@ -646,16 +652,23 @@ static inline void ring_cell(const size_t *g_coarse, const size_t *g_place, cons
 
 /* One kind's share, its band path walked node by node with a node's room of its own: the figure's where its cells are given (at
  * the nodes `held` names), else the ground's. */
-static inline size_t ring_kind(const size_t *g_coarse, const size_t *g_place, const size_t *g_context, const size_t *f_coarse, const size_t *f_place,
-                               const size_t *f_context, size_t kinds, size_t bands, size_t digits, size_t context, size_t held, size_t y) {
-    size_t nodes = ((size_t)1 << bands) - 1, H = ring_held(held), g = y ^ (y >> 1), n = 0, q = (size_t)1 << HOLD_FRACTION, r[NODE_ROOM];
+static inline size_t ring_kind(const size_t *g_coarse, const size_t *g_place, const size_t *g_context, const size_t *p_coarse, const size_t *p_place,
+                               const size_t *p_context, const size_t *f_coarse, const size_t *f_place, const size_t *f_context, size_t kinds, size_t bands,
+                               size_t digits, size_t context, size_t held, size_t y) {
+    size_t nodes = ((size_t)1 << bands) - 1, H = ring_held(held), g = y ^ (y >> 1), n = 0, q = (size_t)1 << HOLD_FRACTION, r[NODE_ROOM], pr[NODE_ROOM];
     for (size_t band = bands; band-- > 0;) {
         size_t bit = g >> band & 1, bc = ring_band_context(context, kinds, digits, band, bands), at = ring_held(held & (((size_t)1 << n) - 1));
+        size_t fc = ring_figure_context(bc, held, digits);
         ring_ground(g_coarse ? g_coarse + n * BAND : NULL, g_place + n * BAND, g_context + (bc * nodes + n) * BAND, BAND, r + BAND * (1 + 1 + 1), r, r + BAND);
+        const size_t *pc = r + BAND * (1 + 1 + 1), *p1 = r, *pg = r + BAND;
+        if (p_place && held >> n & 1) /* the name's pool beneath the figure (its coarse zone, place and context), the ground beneath it */
+            ring_figure(p_coarse ? p_coarse + at * BAND : NULL, p_place + at * BAND, p_context + (fc * H + at) * BAND, pc, r, r + BAND,
+                        BAND, pr + (BAND << 1 << 1), pr + (BAND << 1)),
+                pc = p_coarse ? pr + (BAND << 1 << 1) + BAND + BAND : pc, p1 = pr + (BAND << 1 << 1), pg = pr + (BAND << 1);
         if (f_place && held >> n & 1)
-            ring_figure(f_coarse ? f_coarse + at * BAND : NULL, f_place + at * BAND, f_context + (ring_figure_context(bc, held, digits) * H + at) * BAND, r + BAND * (1 + 1 + 1), r,
-                        r + BAND, BAND, r + (BAND << 1 << 1), r + (BAND << 1));
-        else r[BAND << 1] = r[BAND], r[(BAND << 1) + 1] = r[BAND + 1];
+            ring_figure(f_coarse ? f_coarse + at * BAND : NULL, f_place + at * BAND, f_context + (fc * H + at) * BAND, pc, p1, pg,
+                        BAND, r + (BAND << 1 << 1), r + (BAND << 1));
+        else r[BAND << 1] = pg[0], r[(BAND << 1) + 1] = pg[1];
         q = q * r[(BAND << 1) + bit] >> HOLD_FRACTION, n = (n << 1) + 1 + bit;
     }
     return q ? q : 1;

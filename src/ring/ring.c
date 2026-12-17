@@ -272,6 +272,7 @@ static void unlay(Rings *r) { /* the counts on the card let go */
     if (!r->on.g_place) return;
     card_free(r->card, r->on.g_place), card_free(r->card, r->on.g_context);
     card_unspan(r->card, r->on.f_place), card_unspan(r->card, r->on.f_context);
+    card_unspan(r->card, r->on.p_place), card_unspan(r->card, r->on.p_context), card_unspan(r->card, r->on.p_coarse);
     if (r->on.zones_c) card_free(r->card, r->on.g_coarse), card_unspan(r->card, r->on.f_coarse);
     r->on.g_place = r->on.g_context = r->on.f_place = r->on.f_context = r->on.g_coarse = r->on.f_coarse = r->on.zones_c = 0;
 }
@@ -296,7 +297,9 @@ static void lay(Rings *r) { /* the figures start again over the rings as they no
         r->on.g_coarse = card_alloc(r->card, by_coarse_room(r)), nought_at(r, r->on.g_coarse, by_coarse_room(r)), r->on.f_coarse = card_span(r->card);
     r->n_turn = r->n_wait = r->turns = r->since_founded = 0, r->wait_closed = false, r->whole = false, r->root = 0, r->code = r->ground_code = r->scored = 0;
     r->other = r->closed = r->began = NONE, r->ended_n = 0, r->heard_close = false; /* and the names */
-    free(r->o_seen), free(r->o_began), r->o_seen = r->o_began = NULL, r->o_cap = r->others = r->cut = 0;
+    free(r->o_seen), free(r->o_began), free(r->pool_of), r->o_seen = r->o_began = r->pool_of = NULL, r->o_cap = r->others = r->cut = 0;
+    r->on.p_place = card_span(r->card), r->on.p_context = card_span(r->card), r->on.p_coarse = card_span(r->card);
+    r->n_pool = r->pools_laid = 0; /* and the names' pools */
     if (r->knows) { /* the mirror on the cores begins again too */
         free(r->k_place), free(r->k_context), free(r->kf_place), free(r->kf_context), free(r->k_coarse), free(r->kf_coarse);
         r->k_place = nought(by_place_room(r), 1), r->k_context = nought(by_context_room(r), 1), r->k_coarse = r->zones_c ? nought(by_coarse_room(r), 1) : NULL;
@@ -372,10 +375,40 @@ static void adopt(Rings *r, size_t period, size_t phase, bool up) {
 /* Whole turns heard (B of them, their symbols in mets, each figure's weight before each in w): every figure scores every turn on
  * the card at once, a lane each. Back on the processor: by symbol of each turn the mixture's drive for every kind and the
  * ground's share, then by turn each figure's weight after it. */
+static size_t name_of(const Figure *f);
+static void others_room(Rings *r, size_t sym);
+
+/* The pool of the turns begun after a symbol, made (and laid on the card, at nought) on its first. */
+static size_t pool_for(Rings *r, size_t sym) {
+    others_room(r, sym);
+    if (r->pool_of[sym] == NONE) r->pool_of[sym] = r->n_pool++;
+    for (; r->pools_laid < r->n_pool; r->pools_laid++) {
+        RingOps *o = &r->on;
+        card_hold(r->card, o->p_place, (r->pools_laid + 1) * fig_place_room(r)), nought_at(r, o->p_place + r->pools_laid * fig_place_room(r), fig_place_room(r));
+        card_hold(r->card, o->p_context, (r->pools_laid + 1) * fig_context_room(r)), nought_at(r, o->p_context + r->pools_laid * fig_context_room(r), fig_context_room(r));
+        if (r->zones_c) card_hold(r->card, o->p_coarse, (r->pools_laid + 1) * fig_coarse_room(r)), nought_at(r, o->p_coarse + r->pools_laid * fig_coarse_room(r), fig_coarse_room(r));
+    }
+    return r->pool_of[sym];
+}
+
 static size_t *scored(Rings *r, size_t B, const Met *mets, const size_t *w) {
     Card *c = r->card;
     RingOps *o = &r->on;
     size_t K = r->kinds, F = r->n_figure, n = r->places, W = sizeof(size_t), lanes = B * (F + 1);
+    o->pools = r->n_pool;
+    if (r->n_pool) { /* each figure's pool, by its name; each turn's, by the name it began after (t_pools, set by the caller, or none) */
+        r->f_pools = room_for(r->f_pools, &r->f_pools_cap, F + 1, sizeof *r->f_pools);
+        for (size_t f = 0; f < F; f++) {
+            size_t name = name_of(&r->figure[f]);
+            r->f_pools[f] = name != NONE && name < r->o_cap ? r->pool_of[name] : NONE;
+        }
+        card_hold(c, o->f_pool, (F + 1) * W), card_put(c, o->f_pool, r->f_pools, (F + 1) * W);
+        if (r->t_pools_cap < B) {
+            r->t_pools = room_for(r->t_pools, &r->t_pools_cap, B, sizeof *r->t_pools);
+            for (size_t b = 0; b < B; b++) r->t_pools[b] = NONE;
+        }
+        card_hold(c, o->t_pool, B * W), card_put(c, o->t_pool, r->t_pools, B * W);
+    }
     o->kinds = K, o->places = r->zones, o->contexts = r->contexts, o->n_turn = n, o->n_figure = F, o->batch = B;
     o->bands = r->bands, o->digits = digits_of(r), o->band_contexts = r->band_contexts, o->ringed = r->ringed;
     card_hold(c, o->turn, B * n * sizeof(Met)), card_put(c, o->turn, mets, B * n * sizeof(Met));
@@ -410,6 +443,8 @@ static void others_room(Rings *r, size_t sym) { /* room for a symbol's counts */
     size_t cap = room_past(hold_sum(sym, 1, "a symbol"));
     r->o_seen = resized(r->o_seen, cap, sizeof *r->o_seen), r->o_began = resized(r->o_began, cap, sizeof *r->o_began);
     memset(r->o_seen + r->o_cap, 0, (cap - r->o_cap) * sizeof *r->o_seen), memset(r->o_began + r->o_cap, 0, (cap - r->o_cap) * sizeof *r->o_began);
+    r->pool_of = resized(r->pool_of, cap, sizeof *r->pool_of);
+    for (size_t k = r->o_cap; k < cap; k++) r->pool_of[k] = NONE;
     r->o_cap = cap;
 }
 
@@ -422,8 +457,6 @@ static size_t chosen_by(const size_t *fin, size_t F) {
             c = i;
     return c;
 }
-
-static size_t name_of(const Figure *f);
 
 /* The figure a turn joins: the one that scored it best (chosen_by); one a name (by_name), the figure of the symbol it began after,
  * founded where none holds it. */
@@ -513,6 +546,10 @@ static void close_turns(Rings *r, size_t B, const Met *mets, const size_t *fins,
 static void settle_once(Rings *r) {
     size_t B = r->n_wait, F = r->n_figure, n = r->places, *w = nought(B * ((F + 1) << 1), sizeof *w);
     for (size_t b = 0; b < B; b++) dealt(r, r->wait[b].upper, r->wait[b].began, w + b * ((F + 1) << 1));
+    if (r->by_name) { /* each turn's name's pool, beneath the figures it is scored by and the one it may found */
+        r->t_pools = room_for(r->t_pools, &r->t_pools_cap, B, sizeof *r->t_pools);
+        for (size_t b = 0; b < B; b++) r->t_pools[b] = r->wait[b].began == NONE ? NONE : pool_for(r, r->wait[b].began);
+    }
     size_t L = (F + 1) << 1, room = B * n * DRIVES + B * n + B * L, *heard = NULL;
     if (r->zoned) { /* scored as heard first, and kept */
         const size_t *d = scored(r, B, r->as_heard, w);
@@ -746,6 +783,7 @@ void rings_heed(Rings *r, size_t sym) {
             size_t n = r->places;
             r->heeded_as = room_for(r->heeded_as, &r->heeded_as_cap, n, sizeof *r->heeded_as);
             memcpy(r->heeded_as, r->heeded, n * sizeof *r->heeded), heard_turn(r, r->heeded_as, n), zoned_turn(r, r->heeded, n);
+            if (r->n_pool) r->t_pools = room_for(r->t_pools, &r->t_pools_cap, 1, sizeof *r->t_pools), r->t_pools[0] = NONE; /* no name */
             const size_t *as = scored(r, 1, r->heeded_as, r->heed_w) + n * DRIVES + n;
             size_t *heard = nought((F + 1) << 1, sizeof *heard);
             memcpy(heard, as, ((F + 1) << 1) * sizeof *heard);
@@ -891,7 +929,7 @@ void rings_init(Rings *r, size_t kinds, Simplex *mouth, Card *card) {
     o->turn = card_span(r->card), o->weight = card_span(r->card), o->chosen = card_span(r->card);
     o->share = card_span(r->card), o->below = card_span(r->card), o->whole = card_span(r->card), o->mantissa = card_span(r->card);
     o->moves = card_span(r->card), o->fin = card_span(r->card), o->drive = card_span(r->card), o->ground = card_span(r->card);
-    o->part = card_span(r->card), o->parts = card_span(r->card);
+    o->part = card_span(r->card), o->parts = card_span(r->card), o->f_pool = card_span(r->card), o->t_pool = card_span(r->card);
     lay(r);
 }
 
@@ -907,14 +945,17 @@ void rings_surface(Rings *r, Card *card) {
     RingOps *o = &r->on;
     size_t gp = by_place_room(r), gc = by_context_room(r), fp = r->laid * fig_place_room(r), fc = r->laid * fig_context_room(r);
     size_t gk = r->zones_c ? by_coarse_room(r) : 0, fk = r->laid * fig_coarse_room(r);
-    unsigned char *b = malloc(gp + gc + fp + fc + gk + fk + 1);
+    size_t pp = r->pools_laid * fig_place_room(r), pc = r->pools_laid * fig_context_room(r), pk = r->zones_c ? r->pools_laid * fig_coarse_room(r) : 0;
+    unsigned char *b = malloc(gp + gc + fp + fc + gk + fk + 1), *p = malloc(pp + pc + pk + 1);
     card_get(r->card, b, o->g_place, gp), card_get(r->card, b + gp, o->g_context, gc);
     card_get(r->card, b + gp + gc, o->f_place, fp), card_get(r->card, b + gp + gc + fp, o->f_context, fc);
     if (gk) card_get(r->card, b + gp + gc + fp + fc, o->g_coarse, gk), card_get(r->card, b + gp + gc + fp + fc + gk, o->f_coarse, fk);
+    if (pp) card_get(r->card, p, o->p_place, pp), card_get(r->card, p + pp, o->p_context, pc); /* and the names' pools */
+    if (pk) card_get(r->card, p + pp + pc, o->p_coarse, pk);
     r->stands_in = !card, r->card = card ? card : card_here(); /* where it stood is left to its owner */
     card_load(r->card, "ring", ring_lanes);
     size_t *span[] = {&o->turn, &o->weight, &o->chosen, &o->share, &o->below, &o->whole, &o->mantissa, &o->moves, &o->fin, &o->drive,
-                      &o->ground, &o->part, &o->parts, &o->f_place, &o->f_context};
+                      &o->ground, &o->part, &o->parts, &o->f_place, &o->f_context, &o->p_place, &o->p_context, &o->p_coarse, &o->f_pool, &o->t_pool};
     for (size_t k = 0; k < sizeof span / sizeof *span; k++) *span[k] = card_span(r->card);
     o->g_place = card_alloc(r->card, gp), o->g_context = card_alloc(r->card, gc);
     card_hold(r->card, o->f_place, fp), card_hold(r->card, o->f_context, fc);
@@ -924,8 +965,10 @@ void rings_surface(Rings *r, Card *card) {
         o->g_coarse = card_alloc(r->card, gk), o->f_coarse = card_span(r->card), card_hold(r->card, o->f_coarse, fk);
         card_put(r->card, o->g_coarse, b + gp + gc + fp + fc, gk), card_put(r->card, o->f_coarse, b + gp + gc + fp + fc + gk, fk);
     }
+    if (pp) card_hold(r->card, o->p_place, pp), card_hold(r->card, o->p_context, pc), card_put(r->card, o->p_place, p, pp), card_put(r->card, o->p_context, p + pp, pc);
+    if (pk) card_hold(r->card, o->p_coarse, pk), card_put(r->card, o->p_coarse, p + pp + pc, pk);
     card_wait(r->card);
-    free(b);
+    free(b), free(p);
 }
 
 void rings_free(Rings *r) {
@@ -941,7 +984,7 @@ void rings_free(Rings *r) {
     free(r->ring), free(r->above), free(r->tried), free(r->figure), free(r->factorial.at), free(r->turn), free(r->back), free(r->zeros);
     free(r->k_place), free(r->k_context), free(r->kf_place), free(r->kf_context), free(r->k_coarse), free(r->kf_coarse), free(r->live), free(r->q), free(r->rooms);
     free(r->ended), free(r->o_seen), free(r->o_began), free(r->waiting), free(r->wait), free(r->heeded), free(r->heed_w);
-    free(r->as_heard), free(r->heeded_as), free(r->framed);
+    free(r->as_heard), free(r->heeded_as), free(r->framed), free(r->pool_of), free(r->f_pools), free(r->t_pools);
     memset(r, 0, sizeof *r);
 }
 
