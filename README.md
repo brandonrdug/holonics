@@ -407,7 +407,9 @@ This section is the one place the state is kept; it is rewritten in place.
   counts each stretch's second unit after the stretch before's; where a stretch begins with a register the stretch before held
   (a name bound again) and nothing is told, it tells the commonest second (after "gave": "thanked" 410 of 1,631, "greeted" 407,
   "hugged" and "called" 399), and the edges then tell the name: 24 of 65 exact, the name her second word in 32 (18). On the whole
-  rung every name, drawing and row the same but two prose rows' tails (prose place 73 to 7 of 1,000, exact none either way).
+  rung every name, drawing and row the same but two prose rows' tails (prose place 73 to 7 of 1,000, exact none either way). Told
+  before the binder chooses a name (5 of the rows she missed said the name before its verb): 27 of 65, the name second in 35, the
+  whole rung's every name and row the same.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
