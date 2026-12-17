@@ -311,10 +311,14 @@ static void keep(Rings *r) {
         }
         if (without > with + name && without - with - name > most) best = i, most = without - with - name, saved = without - with;
     }
-    if (best == NONE) return;
+    size_t now = best == NONE ? 0 : r->tried[best].period, agreed = now && (!r->others || (now == r->best_was && r->runs));
+    r->best_was = now; /* where other symbols part the runs of kinds, a period is kept once a run has ended and where the doubling
+                        * before found it best too: what one stretch of a first raster says (a sound's third, in which 7 saved most
+                        * and 28 was not yet tried) waits for more (December 16 evening plan, works 1.2 and 1.4) */
+    if (!agreed) return;
     size_t period = r->tried[best].period, phase = r->tried[best].at, counted = r->tried[best].n;
     size_t figures = r->ground_code > r->code ? r->ground_code - r->code : 0;
-    tried_free(r), r->ticks = 0;
+    tried_free(r), r->ticks = 0, r->best_was = 0; /* the periods tried next are of the longer turn */
     size_t after_other = 0; /* the whole turns that began right after a symbol of none of the rings' kinds (a name before a digit) */
     for (size_t k = 0; k < r->o_cap; k++) after_other = hold_sum(after_other, r->o_began[k], "the turns after another");
     bool bounded = r->n_ring && r->turns && hold_product(after_other, 1 + 1, "the turns after another") >= r->turns; /* half or more:
@@ -417,6 +421,12 @@ static size_t joins(const Rings *r, const size_t *fin, size_t began, size_t F) {
         for (size_t i = 0; i < F; i++)
             if (name_of(&r->figure[i]) == began && (c == F || above(fin[i << 1], fin[(i << 1) + 1], fin[c << 1], fin[(c << 1) + 1]))) c = i;
         if (c == F) return F;
+        size_t best = 0; /* the figure that scored it best of all: where its name is the turn's, the figures name it right and none
+                          * is founded (one figure a name where more do not pay: a voice's figure took names from the speaker never
+                          * heard; December 16 evening plan, work 1.3) */
+        for (size_t i = 1; i < F; i++)
+            if (above(fin[i << 1], fin[(i << 1) + 1], fin[best << 1], fin[(best << 1) + 1])) best = i;
+        if (name_of(&r->figure[best]) == began) return c;
         size_t lf = HOLD_FRACTION * fin[(F << 1) + 1] + SPAN_PLACES - hold_places(fin[F << 1]), lc = HOLD_FRACTION * fin[(c << 1) + 1] + SPAN_PLACES - hold_places(fin[c << 1]);
         return lc > lf + hold_places(heard) * hold_places(heard) ? F : c;
     }
@@ -633,6 +643,7 @@ void rings_other(Rings *r, size_t sym, bool learns) {
     if (r->names) tier_sync(r), rings_other(r->names, sym, learns);
     r->q_said = false;
     if (learns) {
+        if (r->in_run) r->runs++, r->in_run = false; /* a run of kinds ended */
         others_room(r, sym), r->o_seen[sym]++, r->others++;
         r->cut += rings_place(r) != 0; /* it cut a turn short */
         if (r->closed != NONE && r->heard_close) named_more(&r->figure[r->closed].after, sym);
@@ -769,6 +780,7 @@ Knower rings_knower(Rings *r) {
 void rings_hear(Rings *r, size_t sym) {
     size_t K = r->kinds, places = r->places, p = rings_place(r), k = context(r);
     if (sym >= K) refuse("a symbol past the kinds the rings were given");
+    r->in_run = true;
     if (r->names) tier_sync(r), rings_hear(r->names, sym); /* the tier hears first: a ring kept now is taken there after it */
     if (r->knows) {
         if (r->n_ring && !p) r->began = r->other; /* a turn begins: after the symbol just heard, where that was no kind of hers */

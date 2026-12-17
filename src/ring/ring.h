@@ -151,6 +151,8 @@ typedef struct Rings {
                                   * beside the card) */
     size_t *ended, ended_n, ended_cap;
     size_t *o_seen, *o_began, o_cap, others, cut; /* and how many such symbols were heard, and how many cut a turn short */
+    size_t runs, best_was;   /* the runs of kinds that another symbol ended; the period that saved most at the doubling before */
+    bool in_run;
     /* The rings that name (rings_name): a tier of their own over the same rings, a figure a name, each turn joining the figure of
      * the symbol it began after (by_name), and a figure's cell counted at a zone about the turn's own centre (zoned), not at its
      * place, so a figure moved is the same figure. Along each ring the zone is the place less the centre in steps of two to the
@@ -570,6 +572,7 @@ static inline size_t ring_held(size_t held) { /* how many nodes a mask of them n
     for (; held; held &= held - 1) c++;
     return c;
 }
+
 
 /* A figure's contexts: the coarse band's alone where it holds no finer band (its digits read at one band), else every band's. */
 static inline size_t ring_figure_contexts(size_t held, size_t band_contexts, size_t digits) {

@@ -118,7 +118,9 @@ static size_t now_ms(void) {
     return clock_gettime(CLOCK_MONOTONIC, &ts), (size_t)ts.tv_sec * 1000u + (size_t)(ts.tv_nsec / 1000000L);
 }
 
-static char shown(size_t sym) { return sym == '\n' ? '/' : (sym >= 32 && sym < 127) ? (char)sym : ' '; }
+static char shown(size_t sym) { /* a symbol as the dissection prints it: a line end '/', octets 0 to 9 (a raster's kinds) the keys above the digits */
+    return sym == '\n' ? '/' : sym < 10 ? ")!@#$%^&*("[sym] : (sym >= 32 && sym < 127) ? (char)sym : ' ';
+}
 
 /* A row traced: at each letter she says, the five her wave gives most, each with the part of the wave (to 1,000) each part of
  * her gives it: the contexts (with the medium's stretches), each lent junction by what lends it, each knower; and as a unit
@@ -1526,7 +1528,13 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         free(place), free(sym);
         aside_end(seeing), h.carry = NULL; /* the rings have heard: her place keeps the period they had */
         if (h.n_knowers) memcpy(h.knower, was, h.n_knowers * sizeof *was); /* the rings have heard */
-        if (sight) fprintf(stderr, "rings: %zu figures, %zu rings and %zu above, the turn %zu places\n", rings.n_figure, rings.n_ring, rings.n_above, rings_places(&rings));
+        if (sight) {
+            fprintf(stderr, "rings: %zu figures, %zu rings and %zu above, the turn %zu places; periods", rings.n_figure, rings.n_ring, rings.n_above, rings_places(&rings));
+            for (size_t i = 0; i < rings.n_ring; i++) fprintf(stderr, " %zu", rings.ring[i].period);
+            fprintf(stderr, ", above");
+            for (size_t i = 0; i < rings.n_above; i++) fprintf(stderr, " %zu", rings.above[i].period);
+            fputc('\n', stderr);
+        }
         fprintf(stderr, "heard: the rings in order in %zu ms%s, %zu places in %zu ms, second half millibits a letter=%zu\n", seen.ms,
                 eye ? " beside the places" : "", places, heard_ms, counted ? (spent / counted * 1000) >> HOLD_FRACTION : 0);
         part[P_RINGS] = t1 - t0, part[P_PLACES] = now_ms() - t1, part[P_COUNTERS] = now_ms();
