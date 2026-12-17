@@ -378,8 +378,14 @@ This section is the one place the state is kept; it is rewritten in place.
   every moment of many places is queued: on main's own rung all 5,226, hearing 123 to 114 seconds, the cores' wait on the card
   67.5 to 43.3, drawings 127 to 131, a few rows moved: open exact 6 to 3, closed 142 to 148) the whole rung with the spoken
   digits as coarse-first rasters meets work 1's marks: spoken 304 of 500, written 477, drawings 128 of 160, sums 200 of 200, every
-  arithmetic row exact. Cut at the ring's carry instead, every row the same but drawings 100. Open: the taught pass on the whole
-  rung (the run watchdog stops a run past 300 seconds with the card under half busy).
+  arithmetic row exact. Cut at the ring's carry instead, every row the same but drawings 100. Since December 17 `fine` and
+  `masked` are the panel's ways (`coarse` and `unmasked` the old ones), and the whole rung's world is the prose, code, sums and
+  written digits with the 2,500 spoken digits laid as coarse-first rasters in place of their cells ([`tools/sound_raster.py`](tools/sound_raster.py)
+  `lay` on `waves ear DIR 1,2,4,8,13`, the written ink at 7, the spoken named A to J; its shown and judge's rasters by `ink`), the
+  spoken shown apart (a second `shown=`) and the panel's spoken rows of cells gone. Against main's rung before, rows moved: open
+  exact 6 to 3 (place 233 to 221, closed 142 to 148), close exact 3 to 4, word place 80 to 120, tag 222 to 259, prose 7 to 12,
+  xfresh 589 to 602; every sum, count, bind and name row the same. Open: the taught pass on the whole rung (the run watchdog
+  stops a run past 300 seconds with the card under half busy).
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost

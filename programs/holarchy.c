@@ -99,11 +99,13 @@ static bool carry;           /* `carry`: a raster's pixels cut into units at the
                               * where it ends, as the rings had it having heard as much: no place waits on the card to cut */
 static bool kinded_on;       /* `kinded`: the octets no UTF-8 text holds are kinds of a count, a unit of them ending where the kind
                               * changes (the plan's path of kinds, Work 5) */
-static bool fine_figures;    /* `fine`: the rings' figures hold the band below the coarse one too (a sound's levels, not loud or quiet alone) */
+static bool fine_figures = true; /* the rings' figures hold the band below the coarse one too (a sound's levels, not loud or quiet
+                                  * alone); `coarse`: the coarse band alone */
 static bool lines;           /* `lines`: the hold's stretches lie against the ends of lines (an utterance and its name one stretch) */
 static bool plain;           /* `plain`: her mouth drives a symbol by its flow alone where nothing ahead sends flow back (an open
                               * stretch: text), at the letters and at level 1's units, not by its flow met by itself (simplex.h) */
-static bool masked;          /* `masked`: a run of the places not ended by a separator ends where the certainty halved a symbol before */
+static bool masked = true;   /* a run of the places not ended by a separator ends where the certainty halved a symbol before, so
+                              * every moment of many places is queued on the card; `unmasked`: where it halves the symbol itself */
 static bool units_known; /* `units`: a Steps over level 1's units (Fable's plan, work 3), the unit it foretells spelled to her letters */
 static bool bare;          /* `bare`: no steps and no counters: the medium, its levels and the hold alone, as the bounded medium's
                             * gate streams them */
@@ -1941,10 +1943,12 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "letters")) classes_letters = true;
         else if (!strcmp(argv[i], "bindclasses")) classes_known = classes_bind = true;
         else if (!strcmp(argv[i], "masked")) masked = true;
+        else if (!strcmp(argv[i], "unmasked")) masked = false;
         else if (!strncmp(argv[i], "gauge=", 6)) gauged = argv[i] + 6;
         else if (!strcmp(argv[i], "plain")) plain = true;
         else if (!strcmp(argv[i], "lines")) lines = true;
         else if (!strcmp(argv[i], "fine")) fine_figures = true;
+        else if (!strcmp(argv[i], "coarse")) fine_figures = false;
         else if (!strcmp(argv[i], "kinded")) kinded_on = true;
         else if (!strcmp(argv[i], "carry")) carry = true;
         else if (!strcmp(argv[i], "walls")) walls = true;
