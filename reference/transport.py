@@ -130,10 +130,52 @@ def preservation():
     print('preserved', ''.join(actions))
 
 
+def comparisons():
+    """Each port keeps a row against all other ports, in signed coordinates."""
+    names, edges, winners = [], {}, []
+    unit = Q+1
+    for i in range(79):
+        x = [(i*j+j*j+i*i*j*j) % 37 if i else 0 for j in range(48)]
+        r, _, *a = chart([x[k:k+3] for k in range(0, 48, 3)])
+        u = isqrt(len(a)*unit*unit)
+        z = row([b*u for b in r]+[b*unit for b in sum(a, [])])
+        def response(w):
+            return release(sum(b*release(v, unit) for b, v in zip(z, w)), unit)
+        m = {e: response(w) for e, w in edges.items()}
+        def rank(y):
+            values = [m[y, j] for j in names if j != y]
+            return sum(v > 0 for v in values), -sum(v < 0 for v in values), sum(values)
+        winners.append(str(max(names, key=rank)) if names else '-')
+        y = [9, 5, 4, 8, 2][(i+i//5) % 5]
+        if y not in names:
+            for j in names:
+                edges[y,j] = [0]*len(z)
+                edges[j,y] = [0]*len(z)
+            names.append(y)
+        for j in names:
+            if j == y:
+                continue
+            step = min(unit, max(0, (unit-m.get((y,j), 0)+1)//2))
+            edges[y,j] = [w+step*b for w, b in zip(edges[y,j], z)]
+            edges[j,y] = [w-step*b for w, b in zip(edges[j,y], z)]
+    lo = sum(abs(v) % unit for a,b in edges if a > b for v in edges[a,b])
+    print("comparisons", "".join(winners), "phase", lo)
+
+
+def apportion():
+    lengths = [2, 0, 1, 5, 3, 2]
+    total = sum(lengths)
+    budget, phase = 37, 1
+    points = [phase + budget*sum(lengths[:i]) for i in range(len(lengths)+1)]
+    print("quota", *[y//total - x//total for x, y in zip(points, points[1:])],
+          "phase", points[-1] % total)
+
+
 def main():
     x = [[(i*i+j*3+i*j*j) % 11 for j in range(3)] for i in range(9)]
     y = [[a+i+4*j for j, a in enumerate(r)] for i, r in enumerate(x)]
     z = x[::-1]
+    comparisons()
     print('area', *area(x))
     print('reverse', *area(z))
     for v in [x, z, y]:
@@ -141,6 +183,7 @@ def main():
     assert chart(x)[1:] == chart(y)[1:]
     trial([x, z, y, [[0]*3]*9, x, z], [0, 1, 2, 0])
     preservation()
+    apportion()
 
 
 if __name__ == '__main__':

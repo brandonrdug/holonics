@@ -9,12 +9,12 @@
 typedef struct {
     size_t channels;
     Ratio *sum, *area; /* (i,j) for i < j at j(j-1)/2 + i */
-} Passage;
+} Trail;
 
-Passage passage_new(size_t channels);
-void passage_free(Passage *p);
-void passage_add(Passage *p, const Ratio *step);
-void passage_join(Passage *p, const Passage *next); /* append next, including when next == p */
+Trail passage_new(size_t channels);
+void passage_free(Trail *p);
+void passage_add(Trail *p, const Ratio *step);
+void passage_join(Trail *p, const Trail *next); /* append next, including when next == p */
 
 static inline Ratio opposed(size_t a, size_t b) {
     return a < b ? (Ratio){0, b - a} : (Ratio){a - b, 0};
@@ -46,6 +46,7 @@ typedef struct {
 enum { ORIGINAL_VIEW, CENTRED_VIEW, FIRST_AREA };
 size_t transport_root(size_t n); /* floor square root */
 Chart transport_chart(size_t times, size_t channels);
+void transport_project(word *out, const Ratio *x, size_t n);
 void transport_read(Chart chart, const size_t *x, word *out); /* x time-major, out of chart.width words */
 
 typedef struct {

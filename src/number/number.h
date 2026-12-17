@@ -49,6 +49,12 @@ void residues_join(Count *x, const size_t *r, const size_t *m, size_t k);       
 
 void turning_step(Turning *g, size_t stride);              /* stride places on: the turns made are counted, not dropped */
 
+/* Apportion a budget over weights of known total. Each call returns a
+ * quotient and keeps its phase for the next port. Weights summing to
+ * total spend the budget exactly and return to the initial phase. */
+typedef struct { size_t budget, total, phase; } Quota;
+size_t quota_take(Quota *q, size_t weight);
+
 void pair_meet(Pair *p, Count *heat);   /* the halves annihilate: each loses the lesser, and heat takes the pair that met, twice it */
 void pair_free(Pair *p);
 

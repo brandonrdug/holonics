@@ -835,7 +835,7 @@ void simplex_free(Simplex *s) {
     for (size_t w = 0; w < s->tube_len; w++) free(s->tube[w].at);
     free(s->tube);
     bf_free(&s->act_v), bf_free(&s->prev_act_v), bf_free(&s->seen);
-    free(s->act_list), free(s->prev_list), free(s->chain), free(s->chain_in), free(s->chain_y), free(s->flow);
+    free(s->act_list), free(s->prev_list), free(s->chain), free(s->chain_in), free(s->chain_y), free(s->flow), free(s->subset);
     free(s->places), free(s->spent), free(s->epochs);
     for (size_t p = 0; p < s->n_waves; p++) { /* the waves put away; the medium's own is freed below */
         Place *w = &s->waves[p];
@@ -1588,11 +1588,24 @@ static size_t escapes_credit(Simplex *s, size_t fy, size_t before, size_t *n) { 
     return before;
 }
 
-void simplex_flow(Simplex *s) {
+/* Either the whole wave, or a few of its ports. For a sparse read, gather
+ * only the non-ground junctions. A ground in port order already has its
+ * prefix sums. No floor moves across a port boundary in the sparse case. */
+static void flow_at(Simplex *s, const size_t *ports, size_t n, size_t *out) {
     size_t np = s->n_ports;
     make_chain(s);
-    if (!np) return;
-    memset(s->flow, 0, np * sizeof *s->flow);
+    if (!np) {
+        for (size_t i = 0; i < n; i++) out[i] = 0;
+        return;
+    }
+    bool sparse = ports && ground_in_order(s), ground_deals = false;
+    Deal g = {0};
+    if (sparse) {
+        for (size_t i = 0; i < n; i++) if (ports[i] < np) s->flow[ports[i]] = 0;
+        for (size_t i = 0; i + 1 < s->chain_len; i++)
+            for (size_t e = vf(s, s->chain[i], V_EDGES), end = e + vf(s, s->chain[i], V_EDGE_LEN); e < end; e++)
+                s->flow[e_port(s, e)] = 0;
+    } else memset(s->flow, 0, np * sizeof *s->flow);
     size_t wave = s->wave;
     s->chain_in = room_for(s->chain_in, &s->chain_in_cap, s->chain_len, sizeof *s->chain_in);
     for (size_t i = 0; i < s->chain_len; i++) {
@@ -1600,12 +1613,38 @@ void simplex_flow(Simplex *s) {
         if (!i) lents_meet(s, &wave, NONE, NULL);
         if (i == stretch_place(s)) escapes_meet(s, &wave, NONE, NULL), stretches_meet(s, &wave, NONE, NULL);
         s->chain_in[i] = wave;
-        if (vf(s, v, V_N) && wave) wave -= junction(s, v, wave, NONE);
+        if (!vf(s, v, V_N) || !wave) continue;
+        if (sparse && v == s->ground) {
+            if ((ground_deals = deal_of(s, v, wave, &g))) wave -= g.held;
+        } else wave -= junction(s, v, wave, NONE);
+    }
+    size_t base = wave / np, rest = wave % np;
+    if (sparse) {
+        for (size_t i = 0; i < n; i++) {
+            size_t p = ports[i];
+            if (p >= np) { out[i] = 0; continue; }
+            size_t f = s->flow[p] + base + (p < rest ? 1 : 0);
+            if (ground_deals) f += ground_share(s, &g, p);
+            out[i] = f + stretches_give(s, p) + lents_give(s, p);
+        }
+        return;
     }
     stretches_flow(s);
     lents_flow(s);
-    size_t base = wave / np, rest = wave % np;
     for (size_t p = 0; p < np; p++) s->flow[p] = sum(s->flow[p], base + (p < rest ? 1 : 0), "a port's flow");
+    for (size_t i = 0; i < n; i++) out[i] = ports[i] < np ? s->flow[ports[i]] : 0;
+}
+
+void simplex_flow(Simplex *s) { flow_at(s, NULL, 0, NULL); }
+
+void simplex_flow_subset(Simplex *s, const size_t *ports, size_t n, size_t *out) {
+    if (!n) return;
+    if (s->laid.card) refuse("a sparse read of a medium on the card");
+    size_t *full = s->flow;
+    s->subset = room_for(s->subset, &s->subset_cap, s->n_ports + 1, sizeof *s->subset);
+    s->flow = s->subset;
+    flow_at(s, ports, n, out);
+    s->flow = full;
 }
 
 /* ---- the one step ------------------------------------------------------------------------------------------------------- */
@@ -3364,8 +3403,7 @@ size_t simplex_flow_after(Simplex *s, const size_t *path, size_t n, size_t wall)
     }
     for (size_t i = 0; i < n; i++) hop(s, s->port_of[path[i]]);
     size_t f;
-    if (ground_in_order(s)) f = listen(s, s->port_of[wall], s->n_ports, false).flow;
-    else simplex_flow(s), f = s->flow[s->port_of[wall]];
+    simplex_flow_subset(s, &s->port_of[wall], 1, &f);
     for (size_t i = 0; i < s->act_len; i++) { /* the wave as it was */
         bf_unset(&s->act_v, s->act_list[i]);
         if (s->v_wave) s->v_wave[s->act_list[i]] = 0;
@@ -3388,13 +3426,16 @@ size_t simplex_flow_after(Simplex *s, const size_t *path, size_t n, size_t wall)
 }
 
 size_t simplex_most(Simplex *s) {
-    simplex_flow(s);
-    size_t best = NONE;
-    for (size_t i = 0; i < s->chain_len; i++) {
-        size_t v = s->chain[i], p = vf(s, v, V_N) ? top_port(s, v) : NONE;
-        if (p != NONE && (best == NONE || s->flow[p] > s->flow[best] || (s->flow[p] == s->flow[best] && p < best))) best = p;
+    size_t n = s->act_len + 1, most = 0;
+    size_t *ports = nought(n, sizeof *ports), *flow = nought(n, sizeof *flow);
+    for (size_t i = 0; i < n; i++) {
+        size_t v = i ? s->act_list[i - 1] : s->ground;
+        ports[i] = vf(s, v, V_N) ? top_port(s, v) : NONE;
     }
-    return best != NONE ? s->flow[best] : 0;
+    simplex_flow_subset(s, ports, n, flow);
+    for (size_t i = 0; i < n; i++) if (flow[i] > most) most = flow[i];
+    free(ports), free(flow);
+    return most;
 }
 
 static void told(Simplex *s, size_t k, const size_t *tilt, size_t n_sym, bool whole, bool floored);

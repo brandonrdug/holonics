@@ -1,6 +1,7 @@
 /* The ordered-contact probe. build/transport [card|card=here] [panel < paths], stream, or bytes [write].
  * Each fold starts empty. Labels are accessed only on a return or after a prediction. */
-#include "transport/transport.h"
+#include "transport/voice.h"
+#include "transport/comparison.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -51,7 +52,81 @@ static Ratio contact(Contacts g, size_t i, enum View mode) {
     return mode == LINEAR ? x : transport_cube(x);
 }
 
+/* The upper unit proposal queries only visited ports. Compare the dense
+ * and sparse deals, even with a missing port, duplicate, loan and stretch.
+ * A sparse query must leave a previously published wave readable. */
+static void check_subset(void) {
+    for (size_t pass = 0; pass < 2; pass++) {
+        Simplex s;
+        simplex_init(&s, NULL);
+        size_t ports[] = {0, 6, 5, 1, 4, 2, 0, 7, 3, NONE};
+        size_t out[10], full[7], mass[] = {1539, 2358};
+        simplex_flow_subset(&s, ports, 10, out);
+        for (size_t j = 0; j < 10; j++) if (out[j]) refuse("an empty upper flow");
+        if (pass) for (size_t i = 0; i < 7; i++) simplex_ensure_port(&s, 6 - i);
+        simplex_stretch(&s, 4);
+        for (size_t i = 0; i < 500; i++) {
+            if (s.n_ports == 7) {
+                if (i & 1) simplex_lend_share(&s, 0, ports, mass, 2);
+                simplex_flow(&s);
+                memcpy(full, s.flow, sizeof full);
+                simplex_flow_subset(&s, ports, 10, out);
+                if (memcmp(full, s.flow, sizeof full)) refuse("a query damaged the published flow");
+                size_t check = 0;
+                for (size_t j = 0; j < 7; j++) check += full[j];
+                if (check != s.wave) refuse("the full wave did not balance");
+                for (size_t j = 0; j < 10; j++)
+                    if (out[j] != (ports[j] < 7 ? full[ports[j]] : 0)) refuse("a queried port changed its share");
+            }
+            simplex_step(&s, (i + i / 13 + i / 5) % 7);
+        }
+        if (s.ground_unordered != (bool)pass) refuse("an untested ground order");
+        simplex_free(&s);
+    }
+}
+
+static void compare_check(Card *card) {
+    Comparisons a,b;
+    Chart c = transport_chart(16, 3);
+    comparisons_init(&a, c, card);
+    comparisons_init(&b, c, NULL);
+    size_t x[48], cycle[] = {9,5,4,8,2};
+    size_t phase = 0;
+    printf("comparisons ");
+    for (size_t i = 0; i < 79; i++) {
+        size_t name = cycle[(i + i / 5) % 5];
+        for (size_t j = 0; j < 48; j++) x[j] = i ? (i*j + j*j + i*i*j*j) % 37 : 0;
+        Verdict u = comparisons_read(&a,x), v = comparisons_read(&b,x);
+        if (v.winner == NONE) putchar('-'); else printf("%zu", v.winner);
+        size_t edges = b.op.edges, width = b.op.width;
+        if (u.winner != v.winner || u.next != v.next || u.potential != v.potential ||
+            u.wins != v.wins || u.defeats != v.defeats ||
+            (edges && memcmp(a.response,b.response,edges*sizeof(Ratio)))) refuse("edge response differs");
+        size_t bytes = edges*width*sizeof(Ratio);
+        Ratio *old = nought(bytes,1);
+        if (bytes) memcpy(old,b.weight,bytes);
+        comparisons_hear(&a,name);
+        comparisons_hear(&b,name);
+        for (size_t j = 0; j < b.n; j++) for (size_t k = 0; k < j; k++) {
+            size_t e = edge_index(k,j);
+            if (e < edges && b.label[j] != name && b.label[k] != name &&
+                memcmp(old+e*width,b.weight+e*width,width*sizeof(Ratio))) refuse("a remote comparison changed");
+        }
+        free(old);
+        if (i == 65) comparisons_detach(&a);
+    }
+    comparisons_detach(&a);
+    size_t n = b.op.edges*b.op.width;
+    if (memcmp(a.weight,b.weight,n*sizeof(Ratio))) refuse("edge deposits differ below the readout");
+    for (size_t k = 0; k < n; k++) phase += (b.weight[k].up | b.weight[k].down) & CONTACT_ONE;
+    if (!phase) refuse("the test did not exercise subthreshold change");
+    printf(" phase %zu\n", phase);
+    comparisons_free(&a), comparisons_free(&b);
+}
+
 static void check(Card *card) {
+    check_subset();
+    compare_check(card);
     size_t x[6][27] = {0};
     Chart c = transport_chart(9, 3);
     word *paths = nought(6*c.width, sizeof *paths);
@@ -62,7 +137,7 @@ static void check(Card *card) {
         x[2][i*3+j] = a+i+4*j;
     }
     for (size_t l = 0; l < 2; l++) {
-        Passage p = passage_new(3);
+        Trail p = passage_new(3);
         for (size_t i = 0; i < 9; i++) {
             Ratio v[3] = {0};
             for (size_t j = 0; j < 3; j++) v[j].up = x[l][i*3+j];
@@ -119,6 +194,21 @@ static void check(Card *card) {
     transport_free(&stream);
     release_contacts(g);
     free(paths);
+    size_t lengths[] = {2, 0, 1, 5, 3, 2};
+    Quota q = {37, 13, 1};
+    printf("quota");
+    for (size_t i = 0; i < 6; i++) printf(" %zu", quota_take(&q, lengths[i]));
+    printf(" phase %zu\n", q.phase);
+    for (size_t d = 1; d <= 27; d++) {
+        for (size_t r = 0; r < d; r++) for (size_t x = 0; x <= d; x++) {
+            Quota a = {37, d, r}, b = {37, d, d-1-r};
+            size_t left = quota_take(&a, x), right = quota_take(&a, d-x);
+            if (a.phase != r || left+right != 37 || quota_take(&b, d-x) != right ||
+                quota_take(&b, x) != left || b.phase != d-1-r) refuse("the reflected quota");
+        }
+    }
+    Quota edge = {SIZE_MAX, SIZE_MAX, SIZE_MAX-1};
+    if (quota_take(&edge, SIZE_MAX) != SIZE_MAX || edge.phase != SIZE_MAX-1) refuse("the full-width quota");
 }
 
 typedef struct { size_t sense, fold, label; } Entry;
@@ -355,6 +445,26 @@ static void bytes(bool write) {
 
 /* Label zero is an unclamped read. A positive label is a port plus one.
  * SIZE_MAX on a boundary discards all unchosen coefficients irreversibly. */
+static void compare_stream(Card *card) {
+    size_t t, d;
+    if (scanf("%zu%zu", &t, &d) != 2) refuse("a comparison chart");
+    Comparisons c;
+    comparisons_init(&c, transport_chart(t,d), card);
+    size_t *x = nought(product(t,d),sizeof *x), label;
+    int rc;
+    while ((rc = scanf("%zu", &label)) == 1) {
+        if (label == NONE) { comparisons_detach(&c); continue; }
+        for (size_t i = 0; i < t*d; i++) if (scanf("%zu", x+i) != 1) refuse("a short turn");
+        Verdict v = comparisons_read(&c,x);
+        printf("%zu %zu %zu %zu %zu\n",v.winner,v.next,v.potential,v.wins,v.defeats);
+        if (label) comparisons_hear(&c,label-1);
+    }
+    if (rc != EOF) refuse("a missing label");
+    fprintf(stderr,"comparisons: turns=%zu names=%zu edges=%zu width=%zu\n", c.heard,c.n,c.op.edges,c.op.width);
+    free(x);
+    comparisons_free(&c);
+}
+
 static void resolve_stream(bool stationary, bool immediate) {
     size_t t, d, ports;
     if (scanf("%zu%zu%zu", &t, &d, &ports) != 3) refuse("a path and output alphabet");
@@ -451,6 +561,16 @@ int main(int argc, char **argv) {
     }
     if ((argc == 2 || argc == 3) && !strcmp(argv[1], "stream")) { stream(argc == 3 ? argv[2] : "learn"); return 0; }
     const char *why = NULL;
+    if (argc >= 2 && !strcmp(argv[1], "compare")) {
+        if (argc == 2) { compare_stream(NULL); return 0; }
+        if (argc != 3 || (strcmp(argv[2],"card") && strcmp(argv[2],"card=here"))) refuse("usage: transport compare [card|card=here]");
+        Card *device = !strcmp(argv[2],"card") ? card_open(&why) : card_here();
+        if (!device) refuse(why);
+        card_load(device, "transport", transport_lanes);
+        compare_stream(device);
+        card_close(device);
+        return 0;
+    }
     bool gpu = false, run = false;
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "card") == 0) gpu = true;

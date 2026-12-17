@@ -99,7 +99,28 @@ typedef struct {
 
 extern const CardLane ring_lanes[];
 
+/* A return to a band. The last symbol is the ordinary cue. A preceding
+ * symbol and the age outside the band have to earn their refinements. */
+typedef struct {
+    Tube total, *after, *age;
+    size_t after_cap, age_cap;
+    Ratio pair_saving, age_saving;
+} EntryClock;
+
+/* A second reading of a completed turn. No preceding name, following
+ * name or figure prior is passed to read. A true return asks the figures
+ * for a prediction with their preceding name withheld as well. */
+typedef struct {
+    void *self;
+    bool (*read)(void *self, const Met *raw, size_t n, size_t period, bool learn);
+    void (*answer)(void *self, size_t sym, size_t prediction, bool learn);
+    bool (*share)(void *self, size_t *mass, size_t alphabet);
+} TurnReader;
+
 typedef struct Rings {
+    TurnReader peer;
+    bool reading;
+    size_t predicted;
     size_t kinds, first;         /* the kinds a symbol can be; as a knower, the medium's symbols first to first + kinds - 1 are they */
     Simplex *mouth;              /* whose carried remainder takes what she hears under the figures and picks what she writes */
     Card *card;                  /* where the counts lie and a turn is scored; the processor standing in where none was given */
@@ -116,6 +137,7 @@ typedef struct Rings {
     size_t places, contexts;     /* a whole turn's places, and the contexts a place can be met in */
     size_t bands, nodes, band_contexts; /* a kind's bands, the nodes of the tree of bands, and the contexts a band reads */
     size_t ringed;               /* by node, a binary place each: the figures hold that band (the coarse one, once a ring is kept on it) */
+    bool unpaired;               /* an explicitly unnamed exposure carries no evidence of a name before it */
     bool unnamed;                /* set by the caller while no name is heard with the turns (shown and taught in turn): a turn joins
                                   * the figure that scored it best, as a turn with no name does, founding one only where none beat
                                   * the ground */
@@ -157,6 +179,9 @@ typedef struct Rings {
                                   * by symbol; what they learn, scored of the whole turn, is the same (a world heard in order
                                   * beside the card) */
     size_t *ended, ended_n, ended_cap;
+    bool timed, relative;
+    size_t gap, prior, pre, n_clocks;
+    EntryClock *clock;
     size_t *o_seen, *o_began, o_cap, others, cut; /* and how many such symbols were heard, and how many cut a turn short */
     size_t runs, best_was;   /* the runs of kinds that another symbol ended; the period that saved most at the doubling before */
     bool in_run;

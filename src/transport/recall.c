@@ -1,7 +1,7 @@
 /* What part of a context's future depends on when a proposed symbol last occurred?
  * Split the remaining mass at ages 1, 3, 7, ... and compare proposed corrections
  * with the actual coarser split before seeing each answer. The cells keep no text. */
-#include "transport/transport.h"
+#include "transport/voice.h"
 #include <stdlib.h>
 
 #define UNIT (CONTACT_ONE + 1)
@@ -156,4 +156,122 @@ size_t recall_step(Recall *r, size_t y) {
     r->previous = y == NONE ? said : y;
     r->last[r->previous] = s->steps;
     return said;
+}
+
+/* After Neon's UnitAge. Make the cut on the upper wave once per participating
+ * unit. The spelling below can take many crossings before the answer comes
+ * back. Retain the pre-crossing masses, even when nothing has earned a tilt. */
+static size_t unit_bucket(const UnitAge *u, size_t p) {
+    return p < u->last_cap && u->last[p] ? hold_places(u->step - u->last[p] + 1) - 1 : SPAN_PLACES;
+}
+
+static void unit_cuts(UnitAge *u, size_t target) {
+    size_t left = u->total, total = left;
+    for (size_t i = 0; i <= SPAN_PLACES; i++) {
+        size_t x = u->mass[i];
+        if (!x) { u->scale[i] = UNIT; continue; }
+        if (x > total) refuse("upper mass beyond the wave");
+        size_t paid = left;
+        if (x < total) {
+            Split *a = u->rule->split + i;
+            size_t test = propose(a, x, total);
+            bool keep = a->saving.up > hold_places(a->trials) * UNIT;
+            if (target != NONE && target >= i) reflect_cut(a, x, total, test, x, target == i);
+            paid = mul(left, keep ? test : x) / total;
+        }
+        if (target == NONE) {
+            size_t factor = mul(paid, UNIT) / x;
+            u->scale[i] = factor ? factor : 1;
+            if (paid != x) u->active = true, u->moved++;
+        }
+        left -= paid;
+        total -= x;
+    }
+    if (left || total) refuse("the upper cuts lost part of a wave");
+}
+
+static void unit_prepare(UnitAge *u) {
+    Simplex *m = &u->h->lv[1].m;
+    u->dirty = u->pending = u->active = false;
+    if (!u->n || !m->n_ports || m->laid.card) return;
+    if (!u->rule) u->rule = nought(1, sizeof *u->rule);
+    u->width = hold_places(u->step);
+    u->rule->split = nought_for(u->rule->split, &u->rule->cap, u->width, sizeof *u->rule->split);
+    u->flow = room_for(u->flow, &u->flow_cap, u->n, sizeof *u->flow);
+    simplex_flow_subset(m, u->seen, u->n, u->flow);
+    for (size_t i = 0; i <= SPAN_PLACES; i++) u->mass[i] = 0;
+    u->total = u->mass[SPAN_PLACES] = m->wave;
+    for (size_t i = 0; i < u->n; i++) {
+        if (u->flow[i] > u->mass[SPAN_PLACES]) refuse("a repeated upper port");
+        u->mass[unit_bucket(u, u->seen[i])] += u->flow[i];
+        u->mass[SPAN_PLACES] -= u->flow[i];
+    }
+    u->pending = true;
+    unit_cuts(u, NONE);
+    if (!u->active) return;
+    size_t rest = u->scale[SPAN_PLACES];
+    saying_clear(&u->saying, rest);
+    for (size_t i = 0; i < u->n; i++) {
+        size_t p = u->seen[i], scale = u->scale[unit_bucket(u,p)];
+        if (scale != rest) saying_lay(&u->saying, u->h, m->port_sym[p], NONE, scale);
+    }
+}
+
+static void unit_visit(UnitAge *u, size_t sym, bool learn) {
+    if (u->h->many) return;
+    Simplex *m = &u->h->lv[1].m;
+    size_t p = sym < m->port_of_len ? m->port_of[sym] : NONE;
+    if (learn && u->pending) unit_cuts(u, unit_bucket(u, p)), u->trials++;
+    u->pending = false;
+    if (p != NONE) {
+        u->last = nought_for(u->last, &u->last_cap, p + 1, sizeof *u->last);
+        if (!u->last[p]) {
+            u->seen = room_for(u->seen, &u->seen_cap, u->n + 1, sizeof *u->seen);
+            u->seen[u->n++] = p;
+        }
+        u->step = add(u->step, 1);
+        u->last[p] = u->step;
+    }
+    u->dirty = true;
+}
+
+static void unit_rest(void *self) {
+    UnitAge *u = self;
+    for (size_t i = 0; i < u->n; i++) u->last[u->seen[i]] = 0;
+    u->step = u->n = 0;
+    u->pending = u->active = u->dirty = false;
+}
+
+static void unit_letter(void *self, size_t sym) {
+    UnitAge *u = self;
+    Simplex *m = &u->h->lv[0].m;
+    if (sym - m->band_first < m->banded) unit_rest(u);
+}
+
+static bool unit_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
+    UnitAge *u = self;
+    if (!u->n || u->h->many) return false;
+    if (u->dirty) unit_prepare(u);
+    *state = 0;
+    return u->active && saying_says(&u->saying, u->h, u->h->lv[0].places[u->h->here].at, tilt, n_sym);
+}
+
+static void unit_hear(void *self, size_t sym) { unit_visit(self, sym, true); }
+static void unit_follow(void *self, size_t sym) { unit_visit(self, sym, false); }
+
+Knower unit_age_above(UnitAge *u) {
+    return (Knower){.self=u, .hear=unit_hear, .follow=unit_follow, .rest=unit_rest, .heed=unit_follow};
+}
+
+static bool unit_held(void *self) { return ((UnitAge *)self)->relative; }
+
+Knower unit_age_knower(UnitAge *u) {
+    return (Knower){.self=u, .hear=unit_letter, .follow=unit_letter, .rest=unit_rest, .says=unit_says, .heed=unit_letter, .holds=unit_held};
+}
+
+void unit_age_free(UnitAge *u) {
+    if (u->rule) free(u->rule->split);
+    free(u->rule), free(u->seen), free(u->last), free(u->flow);
+    saying_free(&u->saying);
+    *u = (UnitAge){0};
 }

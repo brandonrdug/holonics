@@ -421,7 +421,8 @@ static void knowers_tell(Holarchy *h, bool saying, bool placed) { /* placed: onl
                                                  * wave without it. As she says, a state that is hers to fix is told whole */
         size_t state = 0;
         if ((placed && !h->knower[i].enter) || h->knower[i].beside || !h->knower[i].says(h->knower[i].self, h->told, n_sym, &state)) continue;
-        (saying && h->knower[i].hers ? simplex_tell_whole : simplex_tell)(m, i + h->n_knowers * state, h->told, n_sym);
+        bool held = h->knower[i].holds && h->knower[i].holds(h->knower[i].self);
+        (held || (saying && h->knower[i].hers) ? simplex_tell_whole : simplex_tell)(m, i + h->n_knowers * state, h->told, n_sym);
     }
 }
 
@@ -451,7 +452,7 @@ static void tell_part(void *ctx, size_t core, size_t from, size_t to) {
 static void knowers_tell_places(Holarchy *h, size_t n, const size_t *place) {
     Simplex *m = &h->lv[0].m;
     size_t placed = 0, at_once = 1;
-    for (size_t i = 0; i < h->n_knowers; i++) placed += h->knower[i].enter != NULL, at_once &= !h->knower[i].enter || (h->knower[i].says_at && !h->knower[i].beside);
+    for (size_t i = 0; i < h->n_knowers; i++) placed += h->knower[i].enter != NULL, at_once &= !h->knower[i].enter || (h->knower[i].says_at && (!h->knower[i].beside || h->knower[i].self == h->binder));
     for (size_t j = 0; j < h->n_knowers && placed && !m->n_ports; j++) /* nothing to tell yet: the moment begins all the same */
         if (h->knower[j].enter && h->knower[j].telling) h->knower[j].telling(h->knower[j].self, true), h->knower[j].telling(h->knower[j].self, false);
     if (!placed || !m->n_ports) return;
@@ -1106,12 +1107,12 @@ size_t holarchy_walled(Holarchy *h, size_t wall, size_t near, const size_t *firs
     bool has_wall = false;
     for (size_t i = 0; i < n; i++) has_wall |= cand[i] == m->port_of[wall];
     if (!has_wall) cand[n++] = m->port_of[wall];
-    simplex_flow(m);
     size_t *flow = nought(n + 1, sizeof *flow), *back = nought(n + 1, sizeof *back), *drive = nought(n + 1, sizeof *drive), unit = NONE, any = 0;
-    for (size_t i = 0; i < n; i++) flow[i] = m->flow[cand[i]];
+    simplex_flow_subset(m, cand, n, flow);
     unsigned __int128 met = 0, all = 0;
     for (size_t i = 0; i < n; i++) { /* the wall's flow back to each candidate: had she said it, or it is the wall */
         size_t u = m->port_sym[cand[i]];
+        if (!(flow[i] >> half)) continue; /* exactly zero in both the mean and the drive */
         back[i] = (u == wall ? m->wave : simplex_flow_after(m, &u, 1, wall)) >> half;
         met += (unsigned __int128)(flow[i] >> half) * back[i], all += flow[i] >> half;
     }
@@ -1624,8 +1625,20 @@ static size_t hub_letter(const Registers *r, size_t hub, size_t i) {
     return R->node[x].sym;
 }
 
+static size_t nomination(Registers *r, Reach *g, size_t *cell);
+
 static void bound_heard(Registers *r, size_t sym, bool learn) { /* at the place entered: a symbol heard (learn), heeded or hers */
     Reach *g = reach_at(r, r->here);
+    if (learn && r->earned && r->any && !g->apart) {
+        size_t cell = 0, y = nomination(r, g, &cell);
+        if (y != NONE) {
+            r->offers = nought_for(r->offers, &r->offers_cap, cell + 1, sizeof *r->offers);
+            Tube *a = r->offers + cell;
+            if (y == sym) a->carried++, r->arrived++;
+            else a->missed++;
+            r->offered++;
+        }
+    }
     if (!r->kinds || sym - r->others < r->n_others || sym >= r->kinds) {
         g->apart = true, g->told = NONE;
         return;
@@ -1748,28 +1761,50 @@ static void second_chosen(Registers *r, Reach *g) {
     if (best != NONE && most > 1 && hub_len(r, best)) g->hub = best, g->hub_at = 0, g->hits = most, g->tries = s->n;
 }
 
+/* The same question at every place, before the next symbol moves it.
+ * A continuation begun purely by resemblance has no supporting edge.
+ * Its depth measures how much of a proposed return has actually happened. */
+static size_t nomination(Registers *r, Reach *g, size_t *cell) {
+    if (!g->stretch.n) row_put(&g->stretch, 0);
+    if (g->told == NONE && g->hub == NONE && !r->no_seconds) second_chosen(r, g);
+    if (g->told == NONE && g->hub == NONE) choose(r, g);
+    size_t y, depth;
+    if (g->hub != NONE) {
+        if (g->hub_at >= hub_len(r, g->hub)) return g->hub = NONE;
+        y = hub_letter(r, g->hub, g->hub_at);
+        depth = g->hub_at;
+    } else if (g->told != NONE) {
+        size_t i = reg_at(g, g->told)[REG_AT] + g->at;
+        if (i >= g->hist.n) return g->told = NONE;
+        y = g->hist.at[i];
+        depth = g->at;
+    } else return NONE;
+    size_t evidence = !g->hits ? 0 : g->hits > g->tries - g->hits ? 1 + hold_places(g->hits)
+        : 1 + SPAN_PLACES + 1 + hold_places(g->tries) - hold_places(g->hits);
+    *cell = r->earned ? ((evidence * (SPAN_PLACES + 1) + hold_places(depth)) << 1) + (g->hub != NONE)
+                      : depth ? 0 : evidence;
+    return y;
+}
+
 static bool bound_says(Registers *r, size_t *tilt, size_t n_sym, size_t *state) {
     Reach *g = reach_at(r, r->here);
     if (g->apart || !r->any) return false;
-    if (!g->stretch.n) row_put(&g->stretch, 0);
-    if (g->told == NONE && g->hub == NONE && !r->no_seconds) second_chosen(r, g); /* a line begun with a name bound again: its second unit first */
-    if (g->told == NONE && g->hub == NONE) choose(r, g);
-    if (g->hub != NONE) { /* the stretch's second unit: its letters */
-        if (g->hub_at >= hub_len(r, g->hub)) return g->hub = NONE, false;
-        size_t next = hub_letter(r, g->hub, g->hub_at);
-        for (size_t x = 0; x < n_sym; x++) tilt[x] = x == next ? (size_t)1 << HOLD_FRACTION << HOLD_FRACTION : 0;
-        *state = g->hub_at ? 0 : g->hits + g->hits > g->tries ? 1 + hold_places(g->hits) : 1 + SPAN_PLACES + 1 + hold_places(g->tries) - hold_places(g->hits);
-        return true;
+    size_t cell = 0, y = nomination(r, g, &cell);
+    if (y == NONE || y >= n_sym) return false;
+    size_t k = (size_t)1 << HOLD_FRACTION, mass = k << HOLD_FRACTION;
+    if (r->earned) {
+        if (cell >= r->offers_cap) return false;
+        Tube a = r->offers[cell];
+        if (!a.carried) return false;
+        /* One unspent possibility in each direction. A return is a
+         * proposed share. It has no authority to erase other paths. */
+        size_t n = hold_sum(a.carried, a.missed, "return trials");
+        mass = (size_t)((wide)(a.carried + 1) * k / (n + 1 + 1));
+        if (!mass) return false;
     }
-    if (g->told == NONE) return false;
-    size_t i = reg_at(g, g->told)[REG_AT] + g->at;
-    if (i >= g->hist.n) return g->told = NONE, false;
-    size_t said = g->hist.at[i];
-    for (size_t x = 0; x < n_sym; x++) tilt[x] = x == said ? (size_t)1 << HOLD_FRACTION << HOLD_FRACTION : 0;
-    /* Its state: an edge hit more often than not by the places of its hits, one hit less often by how many places its tries pass
-     * its hits; the tubes of each learn their own trust (a majority alone told on the whole rung left 'height' after `width * `,
-     * hit 27 of 66 times, unsaid). */
-    *state = g->at ? 0 : g->hits + g->hits > g->tries ? 1 + hold_places(g->hits) : 1 + SPAN_PLACES + 1 + hold_places(g->tries) - hold_places(g->hits);
+    memset(tilt, 0, n_sym * sizeof *tilt);
+    tilt[y] = mass;
+    *state = r->earned ? 0 : cell;
     return true;
 }
 
@@ -1800,7 +1835,7 @@ static void binder_room(Registers *r) { /* its counts and cut, once the kinds ar
 void holarchy_registers_free(Registers *r) {
     for (size_t k = 0; k < r->n_reach; k++) free(r->reach[k].hist.at), free(r->reach[k].regs.at), free(r->reach[k].stretch.at), free(r->reach[k].text.at);
     if (r->h && r->h->binder == r) r->h->binder = NULL;
-    free(r->reach), free(r->pair), free(r->tri), free(r->count), free(r->sep), free(r->said), free(r->agreed), free(r->tally.at), runs_free(&r->edges), runs_free(&r->cedges), runs_free(&r->seconds), free(r->ctally.at), free(r->unit_n), free(r->unit_seen);
+    free(r->offers), free(r->reach), free(r->pair), free(r->tri), free(r->count), free(r->sep), free(r->said), free(r->agreed), free(r->tally.at), runs_free(&r->edges), runs_free(&r->cedges), runs_free(&r->seconds), free(r->ctally.at), free(r->unit_n), free(r->unit_seen);
     free(r->cut_order), free(r->cut_cost), free(r->veto_in), free(r->veto_all);
 }
 
@@ -1818,7 +1853,7 @@ size_t holarchy_registers_edges(const Registers *r, size_t *hits, size_t *tries)
 
 Knower holarchy_registers(Registers *r) {
     binder_room(r), r->h->binder = r;
-    return (Knower){r, registers_hear, registers_follow, registers_rest, registers_says, false, false, registers_heed, registers_enter, NULL,
+    return (Knower){r, registers_hear, registers_follow, registers_rest, registers_says, r->earned, false, registers_heed, registers_enter, NULL,
                     registers_telling, registers_says_at, NULL, registers_hear_rest}; /* nothing apart: it hears in order from the moment's
                                                                                        * start, beside the steps' parts apart */
 }

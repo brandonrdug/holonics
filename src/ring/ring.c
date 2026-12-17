@@ -199,7 +199,7 @@ static void dealt(const Rings *r, size_t u, size_t other, size_t *w) { /* each f
 
 static void deal(Rings *r) {
     r->live = room_for(r->live, &r->live_cap, (r->n_figure + 1) << 1, sizeof *r->live);
-    dealt(r, upper_place(r), r->other, r->live); /* the weights as the turn is heard or said too */
+    dealt(r, upper_place(r), r->unpaired && r->unnamed ? NONE : r->other, r->live); /* the weights as the turn is heard or said too */
     for (size_t c = 0; c < r->n_figure; c++) r->figure[c].weight = r->live[c << 1], r->figure[c].moves = 0;
     r->fresh = r->live[r->n_figure << 1], r->fresh_moves = 0, r->undealt = false;
 }
@@ -591,6 +591,53 @@ static size_t name_of(const Figure *f) { /* the symbol its turns began after mos
     return name;
 }
 
+static size_t figure_names(const Rings *r, const size_t *fin, size_t F, size_t *tilt, size_t n_sym) {
+    size_t one = (size_t)1 << HOLD_FRACTION, P = r->first, K = r->kinds;
+    size_t whole = 0, followed = 0, *given = nought(r->n_figure + 1, sizeof *given);
+    if (!F) given[r->closed] = one;
+    else {
+        size_t low = fin[1], most = 0;
+        for (size_t f = 1; f < F; f++) low = fin[(f << 1) + 1] < low ? fin[(f << 1) + 1] : low;
+        for (size_t f = 0; f < F; f++) given[f] = ring_aligned(fin[f << 1], fin[(f << 1) + 1] - low), most = given[f] > most ? given[f] : most;
+        size_t fall = hold_places(most) > HALF ? hold_places(most) - HALF : 0;
+        for (size_t f = 0; f < F; f++) given[f] >>= fall;
+    }
+    for (size_t f = 0; f < r->n_figure; f++) {
+        const Named *a = &r->figure[f].after;
+        size_t met = r->figure[f].then; /* its turns that she heard something follow */
+        for (size_t i = 0; i < a->len; i++) met += a->n[i];
+        if (!given[f] || !met) continue;
+        whole += given[f];
+        for (size_t i = 0; i < a->len; i++)
+            if (a->sym[i] - P >= K && a->sym[i] < n_sym) tilt[a->sym[i]] += hold_product(given[f], a->n[i], "a name's share") / met;
+    }
+    for (size_t x = 0; x < n_sym; x++)
+        if (x - P >= K) tilt[x] = whole ? (tilt[x] << HOLD_FRACTION) / whole : 0, followed += tilt[x];
+    free(given);
+    return followed;
+}
+
+/* Ask before this turn can join a figure. Use the same two frames and the
+ * same name pools that will name an unlabelled turn at a question. */
+static size_t blind_name(Rings *r, size_t b) {
+    size_t F = r->n_figure, n = r->places;
+    if (!F || !r->zoned) return NONE;
+    size_t *w = nought((F+1)<<1, sizeof *w), *fin = nought((F+1)<<1, sizeof *fin);
+    dealt(r, upper_place(r), NONE, w);
+    rings_named(r, r->as_heard + b*n, r->waiting + b*n, w, fin);
+    size_t best = NONE, *mass = nought(r->o_cap, sizeof *mass);
+    figure_names(r, fin, F, mass, r->o_cap);
+    for (size_t p = 0; p < r->o_cap; p++)
+        if (mass[p] && (best == NONE || mass[p] > mass[best])) best = p;
+    free(w), free(fin), free(mass);
+    return best;
+}
+
+static void return_turn(Rings *r, size_t sym, bool learn) {
+    r->reading = false;
+    r->peer.answer(r->peer.self, sym, r->predicted, learn);
+}
+
 /* A whole turn heard waits, and the batch is scored once it is as long as the run since a figure was last founded, and no longer
  * than the turns a figure holds on the whole; one at a time where what is heard is told or said. */
 static void wait_turn(Rings *r) {
@@ -603,6 +650,11 @@ static void wait_turn(Rings *r) {
         r->as_heard = room_for(r->as_heard, &r->as_heard_cap, (r->n_wait + 1) * n, sizeof *r->as_heard);
         memcpy(r->as_heard + r->n_wait * n, r->turn, n * sizeof *r->turn), heard_turn(r, r->as_heard + r->n_wait * n, n);
         zoned_turn(r, r->waiting + r->n_wait * n, n);
+    }
+    if (r->peer.read && r->zoned) {
+        r->reading = true;
+        bool price = r->peer.read(r->peer.self, r->turn, n, r->ring[0].period, true);
+        r->predicted = price ? blind_name(r, r->n_wait) : NONE;
     }
     r->wait[r->n_wait++] = (Waiting){upper_place(r), r->began, NONE, 0};
     r->n_turn = 0, r->closed = NONE, r->wait_closed = true;
@@ -652,6 +704,67 @@ static void moved(Rings *r, size_t y) { /* the weights step on a symbol of the t
     free(drive);
 }
 
+/* At each possible entrance compare the clock and pair with the uncut cue
+ * on exactly the same future. Even a non-entry is an observation. The
+ * comparison runs before counting, in the physical order of this sense. */
+static size_t entry_rate(Tube a) {
+    size_t k = (size_t)1 << HOLD_FRACTION, n = hold_sum(a.carried, a.missed, "entrances");
+    size_t x = (size_t)(((unsigned __int128)a.carried * k + (k >> 1)) / hold_sum(n,1,"entrance opportunities"));
+    return x ? x : 1;
+}
+
+static void entry_trial(Tube *a, bool enters, size_t base, Ratio *saving) {
+    size_t k = (size_t)1 << HOLD_FRACTION, x = entry_rate(*a);
+    Ratio z = enters ? hold_ratio_of(x, base) : hold_ratio_of(k - x, k - base);
+    size_t up = hold_sum(saving->up, z.up, "an entry gain");
+    size_t down = hold_sum(saving->down, z.down, "an entry cost");
+    *saving = up > down ? (Ratio){up - down, 0} : (Ratio){0, down - up};
+    if (enters) a->carried++;
+    else a->missed++;
+}
+
+static void entry_observe(Rings *r, size_t outside, bool learn) {
+    bool enters = outside == NONE;
+    if (r->gap && learn) {
+        size_t p = r->prior;
+        r->clock = nought_for(r->clock, &r->n_clocks, p + 1, sizeof *r->clock);
+        EntryClock *e = &r->clock[p];
+        /* Before its first return a cue needs no children. */
+        if (e->total.carried) {
+            size_t base = entry_rate(e->total), i = hold_places(r->gap);
+            e->after = nought_for(e->after, &e->after_cap, r->pre + 1, sizeof *e->after);
+            e->age = nought_for(e->age, &e->age_cap, i + 1, sizeof *e->age);
+            entry_trial(e->after + r->pre, enters, base, &e->pair_saving);
+            entry_trial(e->age + i, enters, base, &e->age_saving);
+        }
+        if (enters) e->total.carried++;
+        else e->total.missed++;
+    }
+    r->pre = r->gap ? r->prior + 1 : 0;
+    r->prior = outside;
+    r->gap = enters ? 0 : hold_sum(r->gap, 1, "an interval outside a band");
+}
+
+static size_t entry_forecast(const Rings *r) {
+    if (!r->gap || r->prior >= r->n_clocks) return 0;
+    const EntryClock *e = r->clock + r->prior;
+    size_t i = hold_places(r->gap), k = (size_t)1 << HOLD_FRACTION;
+    size_t price = hold_places(e->total.carried + e->total.missed) * k;
+    size_t rate = entry_rate(e->total);
+    if (e->pair_saving.up > price && r->pre < e->after_cap) {
+        Tube a = e->after[r->pre];
+        if (a.carried || a.missed) rate = entry_rate(a);
+    }
+    if (e->age_saving.up > price && i < e->age_cap) {
+        Tube a = e->age[i];
+        if (a.carried || a.missed) {
+            size_t timed = entry_rate(a);
+            if (timed < rate) rate = timed;
+        }
+    }
+    return rate;
+}
+
 static bool rings_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     Rings *r = self;
     size_t K = r->kinds, P = r->first, total = 0, down = 0; /* the kinds are the symbols P to P + K - 1 */
@@ -673,32 +786,18 @@ static bool rings_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     size_t one = (size_t)1 << HOLD_FRACTION;
     if (r->closed != NONE) { /* a turn has just closed: the symbols that followed its figure's turns, and a pixel as often as one
                               * followed them. One she said had one figure; one she heard, every figure by what it scored */
-        size_t F = r->ended_n, whole = 0, followed = 0, *given = nought(r->n_figure + 1, sizeof *given);
-        if (!F) given[r->closed] = one;
-        else {
-            size_t low = r->ended[1], most = 0;
-            for (size_t f = 1; f < F; f++) low = r->ended[(f << 1) + 1] < low ? r->ended[(f << 1) + 1] : low;
-            for (size_t f = 0; f < F; f++) given[f] = ring_aligned(r->ended[f << 1], r->ended[(f << 1) + 1] - low), most = given[f] > most ? given[f] : most;
-            size_t fall = hold_places(most) > HALF ? hold_places(most) - HALF : 0;
-            for (size_t f = 0; f < F; f++) given[f] >>= fall;
-        }
-        for (size_t f = 0; f < r->n_figure; f++) {
-            const Named *a = &r->figure[f].after;
-            size_t met = r->figure[f].then; /* its turns that she heard something follow */
-            for (size_t i = 0; i < a->len; i++) met += a->n[i];
-            if (!given[f] || !met) continue;
-            whole += given[f];
-            for (size_t i = 0; i < a->len; i++)
-                if (a->sym[i] - P >= K && a->sym[i] < n_sym) tilt[a->sym[i]] += hold_product(given[f], a->n[i], "a name's share") / met;
-        }
-        for (size_t x = 0; x < n_sym; x++)
-            if (x - P >= K) tilt[x] = whole ? (tilt[x] << HOLD_FRACTION) / whole : 0, followed += tilt[x];
+        size_t followed = figure_names(r, r->ended, r->ended_n, tilt, n_sym);
         for (size_t x = P; x - P < K && x < n_sym && followed; x++) tilt[x] = followed < one && !r->follows ? tilt[x] * (one - followed) / one : 0;
+        if (r->reading && r->peer.share(r->peer.self, tilt, n_sym)) followed = 1;
         if (followed) *state = 1;
-        free(given);
     } else if (r->other != NONE && !rings_place(r)) { /* a symbol that is no pixel: a turn begins as often as one did after it */
         size_t began = r->other < r->o_cap ? r->o_began[r->other] : 0, seen = r->other < r->o_cap && r->o_seen[r->other] ? r->o_seen[r->other] : 1;
-        for (size_t x = P; x - P < K && x < n_sym; x++) tilt[x] = tilt[x] * began / seen;
+        if (r->timed) {
+            size_t mass = 0;
+            for (size_t x = P; x - P < K && x < n_sym; x++) mass += tilt[x];
+            Quota q = {entry_forecast(r), mass, 0};
+            for (size_t x = P; mass && x - P < K && x < n_sym; x++) tilt[x] = quota_take(&q, tilt[x]);
+        } else for (size_t x = P; x - P < K && x < n_sym; x++) tilt[x] = tilt[x] * began / seen;
         *state = 1 + 1;
     }
     return true;
@@ -709,6 +808,8 @@ static void tier_sync(Rings *r) { /* the tier that names where the rings stand: 
 }
 
 void rings_other(Rings *r, size_t sym, bool learns) {
+    if (r->reading) return_turn(r, sym, learns);
+    if (r->timed) entry_observe(r, sym, learns);
     if (r->names) tier_sync(r), rings_other(r->names, sym, learns);
     r->q_said = false;
     if (learns) {
@@ -734,6 +835,8 @@ void rings_follow(Rings *r, size_t sym) {
         rings_other(r, sym, false);
         return;
     }
+    if (r->reading) return_turn(r, NONE, false);
+    if (r->timed && r->gap) entry_observe(r, NONE, false);
     if (r->undealt) deal(r); /* by the symbol before it, while that is still held */
     r->other = r->closed = NONE;
     size_t F = r->n_figure;
@@ -757,6 +860,8 @@ void rings_follow(Rings *r, size_t sym) {
 }
 
 void rings_rest(Rings *r) {
+    if (r->reading) return_turn(r, NONE, false);
+    r->gap = 0;
     if (r->names) rings_rest(r->names);
     r->q_said = false, r->whole = false, r->n_turn = 0, r->saying = NONE, r->other = r->closed = r->began = NONE, deal(r); }
 
@@ -778,6 +883,8 @@ void rings_heed(Rings *r, size_t sym) {
         rings_other(r, sym, false);
         return;
     }
+    if (r->reading) return_turn(r, NONE, false);
+    if (r->timed && r->gap) entry_observe(r, NONE, false);
     if (r->undealt) deal(r); /* by the symbol before it, while that is still held */
     r->other = r->closed = NONE, r->saying = NONE;
     size_t p = rings_place(r);
@@ -793,6 +900,10 @@ void rings_heed(Rings *r, size_t sym) {
         memcpy(r->ended, r->live, (F << 1) * sizeof *r->ended), r->ended_n = F;
         if (r->zoned) { /* scored again whole, from the weights it was dealt, as heard and at zones about its own centre: the better */
             size_t n = r->places;
+            if (r->peer.read) {
+                r->reading = true, r->predicted = NONE;
+                (void)r->peer.read(r->peer.self, r->heeded, n, r->ring[0].period, false);
+            }
             r->heeded_as = room_for(r->heeded_as, &r->heeded_as_cap, n, sizeof *r->heeded_as);
             memcpy(r->heeded_as, r->heeded, n * sizeof *r->heeded), heard_turn(r, r->heeded_as, n), zoned_turn(r, r->heeded, n);
             size_t *fin = nought((F + 1) << 1, sizeof *fin);
@@ -836,8 +947,20 @@ static bool gate_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
         for (size_t c = r->ended_n ? 0 : r->closed, end = r->ended_n ? r->ended_n : r->closed + 1; c < end; c++)
             then |= r->figure[c].then != 0, named |= r->figure[c].after.len != 0;
         pixel = !then && named ? 1 : !named && then ? 0 : NONE, *state = 1;
-    } else if (r->other != NONE && !rings_place(r))
-        return false; /* after another symbol the contexts know what follows it: nothing to forbid */
+    } else if (r->other != NONE && !rings_place(r)) {
+        /* The contexts already know what the bare cue can begin. Return the
+         * evidence against it as an odds ratio, not a second outright veto.
+         * The forward share alone can only ever open the band further. */
+        if (!r->relative || !r->gap || r->prior >= r->n_clocks) return false;
+        size_t one = (size_t)1 << HOLD_FRACTION;
+        size_t p = entry_rate(r->clock[r->prior].total), q = entry_forecast(r);
+        if (!q || q >= p) return false;
+        size_t odds = q * (one - p) * one / (p * (one - q));
+        for (size_t x = 0; x < n_sym; x++)
+            tilt[x] = x - r->first < r->kinds ? (odds ? odds : 1) : one;
+        *state = 1 + 1;
+        return true;
+    }
     else
         pixel = r->cut ? NONE : 0, *state = 0;
     if (pixel == NONE) return false;
@@ -845,7 +968,12 @@ static bool gate_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     return true;
 }
 
-Knower rings_gate(Rings *r) { return (Knower){r, gate_hears, gate_hears, gate_rests, gate_says, false, false, NULL, NULL, NULL, NULL, NULL, NULL, NULL}; }
+static bool gate_held(void *self) {
+    const Rings *r = self;
+    return r->relative && r->closed == NONE && r->other != NONE && !rings_place(r);
+}
+
+Knower rings_gate(Rings *r) { return (Knower){r, gate_hears, gate_hears, gate_rests, gate_says, false, false, NULL, NULL, gate_held, NULL, NULL, NULL, NULL}; }
 
 static bool rings_holds(void *self) { /* a figure held for the turn she is saying, the turn not closed */
     const Rings *r = self;
@@ -864,10 +992,12 @@ Knower rings_knower(Rings *r) {
 void rings_hear(Rings *r, size_t sym) {
     size_t K = r->kinds, places = r->places, p = rings_place(r), k = context(r);
     if (sym >= K) refuse("a symbol past the kinds the rings were given");
+    if (r->reading) return_turn(r, NONE, true);
+    if (r->timed && r->gap) entry_observe(r, NONE, true);
     r->in_run = true;
     if (r->names) tier_sync(r), rings_hear(r->names, sym); /* the tier hears first: a ring kept now is taken there after it */
     if (r->knows) {
-        if (r->n_ring && !p) r->began = r->other; /* a turn begins: after the symbol just heard, where that was no kind of hers */
+        if (r->n_ring && !p) r->began = r->unpaired && r->unnamed ? NONE : r->other; /* a turn begins: after the symbol just heard, where that was no kind of hers */
         if (r->closed != NONE && r->heard_close) r->figure[r->closed].then++; /* a pixel followed the turn she heard at once */
         if (r->wait_closed) r->wait[r->n_wait - 1].then++;
         if (r->undealt) deal(r); /* by the symbol before it, while that is still held */
@@ -981,6 +1111,8 @@ void rings_surface(Rings *r, Card *card) {
 }
 
 void rings_free(Rings *r) {
+    for (size_t i = 0; i < r->n_clocks; i++) free(r->clock[i].after), free(r->clock[i].age);
+    free(r->clock);
     if (r->names) rings_free(r->names), free(r->names), r->names = NULL;
     const RingOps *o = &r->on;
     figures_free(r), tried_free(r), unlay(r);

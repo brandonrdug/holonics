@@ -315,6 +315,7 @@ typedef struct Simplex {
     size_t *chain_in, chain_in_cap;      /* the wave that reached each */
     size_t *chain_y, chain_y_cap;        /* and what each gave the world's symbol */
 
+    size_t *subset, subset_cap; /* scratch for a sparse read, apart from the last full wave */
     size_t *flow, scratch_ports;
 
     Lent *lent;                  /* what the level above lends of the next symbol, met before the contexts in their order */
@@ -488,7 +489,9 @@ typedef struct {
      * heard at once it neither hears nor says there. */
     void (*enter)(void *self, size_t k);
     /* For a knower beside the contexts that is hers: whether its state is hers now (the rings: a figure held for the turn she is
-     * saying). As she says, its share then holds the whole wave that reaches it (simplex_hold_whole). None: whenever she says. */
+     * saying). As she says, its share then holds the whole wave that reaches it (simplex_hold_whole). None: whenever she says.
+     * For a tilt at one place: the proposed ratio already includes its earned strength. Apply that ratio as it stands
+     * (simplex_tell_whole), both hearing and writing. None: its tube learns the strength. */
     bool (*holds)(void *self);
     /* Where many places tell at once (a place each): `telling(self, true)` before, `false` after, and between them `says_at`,
      * place k's saying, on any core and many places at once, its states and tables held still. None: one place at a time. */
@@ -511,6 +514,9 @@ void simplex_tell_floored(Simplex *s, size_t k, const size_t *tilt, size_t n_sym
 
 /* The ports' flow (sums to W) for the active vertices as they stand. */
 void simplex_flow(Simplex *s);
+/* The same deal on just the requested ports, duplicates allowed, unknowns
+ * get zero. Preserves s->flow. As with simplex_flow, the medium is on the cores. */
+void simplex_flow_subset(Simplex *s, const size_t *ports, size_t n, size_t *out);
 /* What the flow would give the symbol `wall` were she to follow the n symbols of `path` from here: the wave moved by each, the
  * wall listened for, and the wave put back as it was (nothing learns, the stretches do not take the path). The flow back from a
  * wall to a candidate before it (Fable's plan after Neon's December 16 work, work 3). Nought for a symbol never heard. */

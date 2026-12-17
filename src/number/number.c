@@ -100,6 +100,15 @@ void count_difference(Count *z, Way *way, const Count *a, const Count *b) {
 }
 
 /* A meeting: the lesser half leaves both halves and goes to heat twice, so fore, back and heat together are what came. */
+size_t quota_take(Quota *q, size_t weight) {
+    if (q->phase >= q->total || weight > q->total) refuse("a weight outside its partition");
+    /* A full two-place product plus a residue below the divisor fits.
+     * With weight <= total the quotient is at most the budget. */
+    unsigned __int128 z = (unsigned __int128)q->budget * weight + q->phase;
+    q->phase = (size_t)(z % q->total);
+    return (size_t)(z / q->total);
+}
+
 void pair_meet(Pair *p, Count *heat) {
     const Count *less = count_order(&p->fore, &p->back) == BELOW ? &p->fore : &p->back;
     count_add(heat, heat, less), count_add(heat, heat, less);

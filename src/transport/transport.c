@@ -6,17 +6,17 @@ static size_t plus(size_t x, size_t y) { return hold_sum(x, y, "a path"); }
 static size_t times(size_t x, size_t y) { return hold_product(x, y, "a path"); }
 static size_t pairs(size_t n) { return n ? times(n, n - 1) >> 1 : 0; }
 
-Passage passage_new(size_t n) {
-    return (Passage){n, nought(n, sizeof(Ratio)), nought(pairs(n), sizeof(Ratio))};
+Trail passage_new(size_t n) {
+    return (Trail){n, nought(n, sizeof(Ratio)), nought(pairs(n), sizeof(Ratio))};
 }
 
-void passage_free(Passage *p) {
+void passage_free(Trail *p) {
     free(p->area);
     free(p->sum);
-    *p = (Passage){0};
+    *p = (Trail){0};
 }
 
-static void append(Passage *p, const Ratio *v, const Ratio *area) {
+static void append(Trail *p, const Ratio *v, const Ratio *area) {
     for (size_t j = 0, k = 0; j < p->channels; j++) {
         for (size_t i = 0; i < j; i++, k++) {
             Ratio cross = joint(crossed(p->sum[i], v[j]), reverse_way(crossed(p->sum[j], v[i])));
@@ -27,8 +27,8 @@ static void append(Passage *p, const Ratio *v, const Ratio *area) {
     for (size_t i = 0; i < p->channels; i++) p->sum[i] = joint(p->sum[i], v[i]);
 }
 
-void passage_add(Passage *p, const Ratio *step) { append(p, step, NULL); }
-void passage_join(Passage *p, const Passage *next) {
+void passage_add(Trail *p, const Ratio *step) { append(p, step, NULL); }
+void passage_join(Trail *p, const Trail *next) {
     if (p->channels != next->channels) refuse("joining unlike paths");
     append(p, next->sum, next->area);
 }
@@ -42,7 +42,7 @@ size_t transport_root(size_t n) {
 
 /* Reserve enough room that all the squares together fit a span. The same shift on every
  * coordinate preserves direction up to the places released. A silent view stays silent. */
-static void project(word *out, const Ratio *x, size_t n) {
+void transport_project(word *out, const Ratio *x, size_t n) {
     size_t high = 0, energy = 0;
     for (size_t i = 0; i < n; i++) high |= x[i].up | x[i].down;
     size_t bits = hold_places(high), room = (SPAN_PLACES - hold_places(n)) >> 1;
@@ -77,7 +77,7 @@ void transport_read(Chart c, const size_t *x, word *out) {
         cols[k%d] = plus(cols[k%d], x[k]);
         total = plus(total, x[k]);
     }
-    project(out, v, n);
+    transport_project(out, v, n);
     out += n;
     size_t energy = 0;
     for (size_t k = 0; k < n; k++) {
@@ -86,13 +86,13 @@ void transport_read(Chart c, const size_t *x, word *out) {
     }
     free(rows);
     free(cols);
-    project(out, v, n);
+    transport_project(out, v, n);
     out += n;
 
     /* At a leaf the clock is a channel of its own at the rms size of a difference. The
      * joins retain the cross terms even when both children's own areas are nought. */
     size_t leaves = (size_t)1 << (c.levels - 1), width = pairs(d + 1);
-    Passage *path = nought(leaves, sizeof *path);
+    Trail *path = nought(leaves, sizeof *path);
     Ratio *step = nought(d + 1, sizeof *step), *level = nought(times(leaves, width), sizeof *level);
     step[d].up = transport_root(energy / n);
     for (size_t j = 0; j < leaves; j++) {
@@ -105,11 +105,11 @@ void transport_read(Chart c, const size_t *x, word *out) {
     for (size_t k = leaves; k; k >>= 1) {
         size_t stride = leaves / k;
         for (size_t j = 0; j < k; j++) {
-            Passage *p = path + j*stride;
+            Trail *p = path + j*stride;
             if (stride > 1) passage_join(p, p + (stride >> 1));
             memcpy(level + j*width, p->area, width * sizeof *level);
         }
-        project(out + (k - 1)*width, level, k*width);
+        transport_project(out + (k - 1)*width, level, k*width);
     }
     for (size_t j = 0; j < leaves; j++) passage_free(path + j);
     free(path);
@@ -326,7 +326,7 @@ static size_t resolve(Resolution *r, const size_t *x, const word *views, size_t 
             for (size_t b = 0; b < a->parts; b++)
                 for (size_t i = times(b,t)/a->parts; i < times(b+1,t)/a->parts; i++)
                     for (size_t h = 0; h < d; h++) mass[b*d+h].up = plus(mass[b*d+h].up, x[i*d+h]);
-            project(tmp, mass, m);
+            transport_project(tmp, mass, m);
         }
         memcpy(tmp+m, views+n+n, (a->length-m)*sizeof *tmp);
         if (vote) {
@@ -429,8 +429,8 @@ static void observe(Branch *b, const word *v, size_t n) {
         resolution_free(&b->right);
         b->right = resolution_new(b->parent.chart, b->parent.ports);
         memcpy(b->sum, early, times(plus(n,n), sizeof *early));
-        project(b->direction, early, n);
-        project(b->direction+n, later, n);
+        transport_project(b->direction, early, n);
+        transport_project(b->direction+n, later, n);
         b->arrivals[0] = b->past;
         b->arrivals[1] = b->recent;
         b->split = (Evidence){0};
@@ -492,7 +492,7 @@ size_t branch_step(Branch *b, const size_t *x, size_t world, Reading *reading, s
         b->arrivals[side] = plus(b->arrivals[side], 1);
         Ratio *sum = b->sum + side*n;
         for (size_t i = 0; i < n; i++) sum[i] = joint(sum[i], unpacked_way(v[i]));
-        project(b->direction + side*n, sum, n);
+        transport_project(b->direction + side*n, sum, n);
         observe(b, v, n);
     }
     free(v);

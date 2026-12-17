@@ -296,6 +296,11 @@ typedef struct Registers {
     size_t *cut_order, n_cut_order, *cut_cost, n_cut_cost, cut_k, *veto_in, *veto_all, veto_cap;
     bool tell_cuts;            /* set by the caller: each cut printed as it is read (the dissection's history of the cut) */
     bool cut_short;            /* the last cut's count stood at the most its search tried: no least found, so it settles nothing */
+    /* A return is a share of its own, quoted from continuations it foretold.
+     * One receiver per prefix length and level of support for the earlier edge. */
+    Tube *offers;
+    size_t offers_cap, offered, arrived;
+    bool earned;
     bool no_seconds;           /* disable the stretch-second-unit heuristic (`r->seconds`) for clean ablations */
 } Registers;
 void holarchy_registers_init(Registers *r, Holarchy *h);

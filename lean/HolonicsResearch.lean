@@ -1495,6 +1495,8 @@ import HolonicsResearch.HNN.AnsweredAct
 import HolonicsResearch.HNN.HandedCycle
 import HolonicsResearch.HNN.OrderedContact
 import HolonicsResearch.HNN.Preservation
+import HolonicsResearch.HNN.Apportion
+import HolonicsResearch.HNN.Comparison
 import HolonicsResearch.HNN.ReachAndCapacity
 import HolonicsResearch.HNN.ContinuedRegion
 import HolonicsResearch.HNN.StoreCut
