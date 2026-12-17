@@ -662,13 +662,15 @@ static inline size_t ring_kind(const size_t *g_coarse, const size_t *g_place, co
         ring_ground(g_coarse ? g_coarse + n * BAND : NULL, g_place + n * BAND, g_context + (bc * nodes + n) * BAND, BAND, r + BAND * (1 + 1 + 1), r, r + BAND);
         const size_t *pc = r + BAND * (1 + 1 + 1), *p1 = r, *pg = r + BAND;
         if (p_place && held >> n & 1) { /* the name's pool beneath the figure (its coarse zone, place and context), the ground beneath
-                                          * it, and each of its shares met halfway by the ground's: a pool dense with a name's turns says
-                                          * never with a certainty its figures should not inherit */
-            ring_figure(p_coarse ? p_coarse + at * BAND : NULL, p_place + at * BAND, p_context + (fc * H + at) * BAND, pc, r, r + BAND,
-                        BAND, pr + (BAND << 1 << 1), pr + (BAND << 1));
+                                          * it; less the figure's own counts, which the pool holds too: the rest of its name */
+            const size_t *fk = f_coarse ? f_coarse + at * BAND : NULL, *fp = f_place ? f_place + at * BAND : NULL;
+            const size_t *fx = f_place ? f_context + (fc * H + at) * BAND : NULL, *qk = p_coarse ? p_coarse + at * BAND : NULL;
+            const size_t *qp = p_place + at * BAND, *qx = p_context + (fc * H + at) * BAND;
+            size_t rest[BAND * (1 + 1 + 1)];
             for (size_t x = 0; x < BAND; x++)
-                pr[(BAND << 1 << 1) + x] = (pr[(BAND << 1 << 1) + x] + r[x]) >> 1, pr[(BAND << 1) + x] = (pr[(BAND << 1) + x] + r[BAND + x]) >> 1,
-                pr[(BAND << 1 << 1) + BAND + BAND + x] = (pr[(BAND << 1 << 1) + BAND + BAND + x] + r[BAND * (1 + 1 + 1) + x]) >> 1;
+                rest[x] = qk && fk && qk[x] > fk[x] ? qk[x] - fk[x] : qk && !fk ? qk[x] : 0, rest[BAND + x] = fp ? (qp[x] > fp[x] ? qp[x] - fp[x] : 0) : qp[x],
+                rest[BAND + BAND + x] = fx ? (qx[x] > fx[x] ? qx[x] - fx[x] : 0) : qx[x];
+            ring_figure(qk ? rest : NULL, rest + BAND, rest + BAND + BAND, pc, r, r + BAND, BAND, pr + (BAND << 1 << 1), pr + (BAND << 1));
             pc = p_coarse ? pr + (BAND << 1 << 1) + BAND + BAND : pc, p1 = pr + (BAND << 1 << 1), pg = pr + (BAND << 1);
         }
         if (f_place && held >> n & 1)
