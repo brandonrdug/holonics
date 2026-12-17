@@ -253,6 +253,13 @@ This section is the one place the state is kept; it is rewritten in place.
   frontier holds what it opened and has not yet closed, so the places' prefixes laid end to end wander as the root of the
   places, past the bound, and no pair balances. The binder lost ( ) [ ] { } as separators, and closing 0 of 8 for 3, names 1
   of 4 for 3: not kept; the counters hear the world in order, read as of what the binder has heard.
+- **The card while she hears** (December 17). Every kernel timed on the whole rung with the spoken rasters: the card is not idle
+  while she hears. The levels' kernels take 122 seconds and the rings' 69, on the one card, beside the places' 159; it is idle
+  while she is asked and taught, on the cores alone. Of the rings' 69 their shares took 60: a lane walked each kind's path down
+  the tree of bands from the coarse band, so the nodes kinds share were worked again for each (24 steps for 8 kinds). Now the tree
+  is walked once (`ring_kinds`, 7 steps): the rings hear in 67 seconds (125), the places in 128 (159), every row of the panel byte
+  for byte the same and every name. The hold's growths take 25 of the places' seconds; a large class's rows shared with the idle
+  cores changed none of it (memory bound), and was not kept.
 - **An utterance's holder** (`lines`; Fable's plan after Neon's December 16 work, work 5). With `lines` the hold's stretches lie
   against the ends of lines, so an utterance and its name are one stretch. On the whole rung with the cells laid, holding the
   class her line's units score best as she begins to say names 30 of 500 spoken digits (36 without), with stretches against line

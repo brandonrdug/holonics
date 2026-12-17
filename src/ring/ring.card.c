@@ -7,17 +7,21 @@ static size_t *word_at(size_t a) { return (size_t *)a; }
 #define ADD(p) __atomic_fetch_add((p), (size_t)1, __ATOMIC_RELAXED) /* zoned, two symbols of a turn may share a cell */
 static const Met *met_at(size_t a) { return (const Met *)a; }
 
-/* Figure f's share of kind y at turn b's symbol i (the last figure is the one not yet founded, which has the ground's shares). */
-static size_t share_of(RingOps o, size_t b, size_t f, size_t i, size_t y) {
+/* Figure f's shares at turn b's symbol i of every kind, as the kind heard's, those below it, and all (the last figure is the one
+ * not yet founded, which has the ground's shares). */
+static void shares_of(RingOps o, size_t b, size_t f, size_t i, size_t *share, size_t *below, size_t *whole) {
     const Met h = met_at(o.turn)[b * o.n_turn + i];
     size_t N = ((size_t)1 << o.bands) - 1, BC = o.band_contexts, H = ring_held(o.ringed), FC = ring_figure_contexts(o.ringed, BC, o.digits);
     const size_t *gp = word_at(o.g_place) + h.place * N * BAND, *gc = word_at(o.g_context) + h.place * BC * N * BAND;
     const size_t *gk = o.zones_c ? word_at(o.g_coarse) + h.coarse * N * BAND : NULL;
-    if (f == o.n_figure) return ring_kind(gk, gp, gc, NULL, NULL, NULL, o.kinds, o.bands, o.digits, h.context, 0, y);
+    if (f == o.n_figure) {
+        ring_kinds(gk, gp, gc, NULL, NULL, NULL, o.kinds, o.bands, o.digits, h.context, 0, h.kind, share, below, whole);
+        return;
+    }
     if (o.figures) f = word_at(o.figures)[f];
-    return ring_kind(gk, gp, gc, o.zones_c ? word_at(o.f_coarse) + (f * o.zones_c + h.coarse) * H * BAND : NULL,
-                     word_at(o.f_place) + (f * o.places + h.place) * H * BAND, word_at(o.f_context) + (f * o.places + h.place) * FC * H * BAND,
-                     o.kinds, o.bands, o.digits, h.context, o.ringed, y);
+    ring_kinds(gk, gp, gc, o.zones_c ? word_at(o.f_coarse) + (f * o.zones_c + h.coarse) * H * BAND : NULL,
+               word_at(o.f_place) + (f * o.places + h.place) * H * BAND, word_at(o.f_context) + (f * o.places + h.place) * FC * H * BAND,
+               o.kinds, o.bands, o.digits, h.context, o.ringed, h.kind, share, below, whole);
 }
 
 /* Rooms by (symbol i, figure f, turn b), symbol by symbol so that neighbouring lanes meet neighbouring words. */
@@ -27,13 +31,7 @@ static size_t u_of(RingOps o, size_t i, size_t f, size_t b) { return (i * (o.n_f
 KERNEL ring_shares(RingOps o) {
     size_t t = thread_index(), b = t % o.batch, f = t / o.batch % (o.n_figure + 1), i = t / o.batch / (o.n_figure + 1);
     if (i >= o.n_turn) return;
-    size_t y = met_at(o.turn)[b * o.n_turn + i].kind, below = 0, whole = 0;
-    for (size_t x = 0; x < o.kinds; x++) {
-        size_t q = share_of(o, b, f, i, x);
-        whole += q, below += x < y ? q : 0;
-        if (x == y) word_at(o.share)[t] = q;
-    }
-    word_at(o.below)[t] = below, word_at(o.whole)[t] = whole;
+    shares_of(o, b, f, i, &word_at(o.share)[t], &word_at(o.below)[t], &word_at(o.whole)[t]);
 }
 
 /* Lane (f, b): the figure's weight before each symbol of turn b, stepped by its share of the symbol, and its weight after the

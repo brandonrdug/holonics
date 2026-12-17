@@ -646,19 +646,48 @@ static inline void ring_cell(const size_t *g_coarse, const size_t *g_place, cons
 
 /* One kind's share, its band path walked node by node with a node's room of its own: the figure's where its cells are given (at
  * the nodes `held` names), else the ground's. */
-static inline size_t ring_kind(const size_t *g_coarse, const size_t *g_place, const size_t *g_context, const size_t *f_coarse, const size_t *f_place,
-                               const size_t *f_context, size_t kinds, size_t bands, size_t digits, size_t context, size_t held, size_t y) {
-    size_t nodes = ((size_t)1 << bands) - 1, H = ring_held(held), g = y ^ (y >> 1), n = 0, q = (size_t)1 << HOLD_FRACTION, r[NODE_ROOM];
-    for (size_t band = bands; band-- > 0;) {
-        size_t bit = g >> band & 1, bc = ring_band_context(context, kinds, digits, band, bands), at = ring_held(held & (((size_t)1 << n) - 1));
-        ring_ground(g_coarse ? g_coarse + n * BAND : NULL, g_place + n * BAND, g_context + (bc * nodes + n) * BAND, BAND, r + BAND * (1 + 1 + 1), r, r + BAND);
-        if (f_place && held >> n & 1)
-            ring_figure(f_coarse ? f_coarse + at * BAND : NULL, f_place + at * BAND, f_context + (ring_figure_context(bc, held, digits) * H + at) * BAND, r + BAND * (1 + 1 + 1), r,
-                        r + BAND, BAND, r + (BAND << 1 << 1), r + (BAND << 1));
-        else r[BAND << 1] = r[BAND], r[(BAND << 1) + 1] = r[BAND + 1];
-        q = q * r[(BAND << 1) + bit] >> HOLD_FRACTION, n = (n << 1) + 1 + bit;
+/* Node n's two branches, at its band: the figure's where it holds the node, else the ground's (into m, the branch 0 then 1). */
+static inline void ring_node(const size_t *g_coarse, const size_t *g_place, const size_t *g_context, const size_t *f_coarse, const size_t *f_place,
+                             const size_t *f_context, size_t kinds, size_t bands, size_t digits, size_t context, size_t held, size_t band, size_t n,
+                             size_t *m) {
+    size_t nodes = ((size_t)1 << bands) - 1, H = ring_held(held), r[NODE_ROOM];
+    size_t bc = ring_band_context(context, kinds, digits, band, bands), at = ring_held(held & (((size_t)1 << n) - 1));
+    ring_ground(g_coarse ? g_coarse + n * BAND : NULL, g_place + n * BAND, g_context + (bc * nodes + n) * BAND, BAND, r + BAND * (1 + 1 + 1), r, r + BAND);
+    if (f_place && held >> n & 1)
+        ring_figure(f_coarse ? f_coarse + at * BAND : NULL, f_place + at * BAND, f_context + (ring_figure_context(bc, held, digits) * H + at) * BAND, r + BAND * (1 + 1 + 1), r,
+                    r + BAND, BAND, r + (BAND << 1 << 1), r + (BAND << 1));
+    else r[BAND << 1] = r[BAND], r[(BAND << 1) + 1] = r[BAND + 1];
+    m[0] = r[BAND << 1], m[1] = r[(BAND << 1) + 1];
+}
+
+/* Every kind's share at once, each the product of its branches down the tree of bands from the coarse band: the tree walked once,
+ * each node's two branches worked once (8 kinds: 7 nodes, where a kind at a time worked 24). Into share the kind y's, below those
+ * of the kinds under y, whole all of them. */
+static inline void ring_kinds(const size_t *g_coarse, const size_t *g_place, const size_t *g_context, const size_t *f_coarse, const size_t *f_place,
+                              const size_t *f_context, size_t kinds, size_t bands, size_t digits, size_t context, size_t held, size_t y,
+                              size_t *share, size_t *below, size_t *whole) {
+    size_t node[SPAN_PLACES], q[SPAN_PLACES], m[SPAN_PLACES][BAND], bit[SPAN_PLACES], d = 0;
+    *share = *below = *whole = 0, node[0] = 0, q[0] = (size_t)1 << HOLD_FRACTION, bit[0] = 0;
+    ring_node(g_coarse, g_place, g_context, f_coarse, f_place, f_context, kinds, bands, digits, context, held, bands - 1, 0, m[0]);
+    for (;;) {
+        size_t qc = q[d] * m[d][bit[d]] >> HOLD_FRACTION;
+        if (d + 1 < bands) { /* down a band */
+            node[d + 1] = (node[d] << 1) + 1 + bit[d], q[d + 1] = qc, bit[d + 1] = 0, d++;
+            ring_node(g_coarse, g_place, g_context, f_coarse, f_place, f_context, kinds, bands, digits, context, held, bands - 1 - d, node[d], m[d]);
+            continue;
+        }
+        size_t g = 0, x = 0; /* a kind: its Gray code the path's branches, the kind that code's */
+        for (size_t k = 0; k < bands; k++) g = g << 1 | bit[k];
+        for (size_t s = g; s; s >>= 1) x ^= s;
+        if (x < kinds) {
+            size_t v = qc ? qc : 1;
+            *whole += v, *below += x < y ? v : 0;
+            if (x == y) *share = v;
+        }
+        while (bit[d]) /* the next branch not walked */
+            if (!d--) return;
+        bit[d] = 1;
     }
-    return q ? q : 1;
 }
 
 /* A weight's mantissa beside one moved up `moves` quarter spans fewer, a quarter span of it kept for the product. */
