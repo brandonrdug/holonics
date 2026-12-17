@@ -1,0 +1,345 @@
+/* The ordered-contact probe. build/transport [card|card=here] [panel < paths], stream, or bytes [write].
+ * Each fold starts empty. Labels are accessed only on a return or after a prediction. */
+#include "transport/transport.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static size_t product(size_t a, size_t b) { return hold_product(a, b, "a panel"); }
+static void show(Ratio x) { printf(" %s%zu", x.down ? "-" : "", x.up | x.down); }
+
+typedef struct {
+    word *raw, *centre;
+    Ratio *turn;
+} Contacts;
+
+static Contacts meet(Card *card, Chart c, word *paths, size_t n, bool trace) {
+    Contacts g = {NULL, NULL, nought(product(n, n), sizeof(Ratio))};
+    g.raw = transport_contacts(card, c, paths, n, 0);
+    g.centre = transport_contacts(card, c, paths, n, 1);
+    for (size_t view = 0; view < c.levels; view++) {
+        word *a = transport_contacts(card, c, paths, n, view + 2);
+        for (size_t i = 0; i < n*n; i++) g.turn[i] = joint(g.turn[i], unpacked_way(a[i]));
+        free(a);
+    }
+    if (trace) for (size_t j = 0; j < 3; j++) {
+        printf("contact");
+        for (size_t k = 0; k < c.levels + 2; k++) {
+            word *a = transport_contacts(card, c, paths, n, k);
+            show(unpacked_way(a[j]));
+            free(a);
+        }
+        puts("");
+    }
+    for (size_t i = 0; i < n*n; i++) g.turn[i] = divided(g.turn[i], c.levels);
+    return g;
+}
+
+static void release_contacts(Contacts g) {
+    free(g.raw);
+    free(g.centre);
+    free(g.turn);
+}
+
+enum View { RAW, CENTRE, BOTH, AREA, JOIN, LINEAR };
+static Ratio contact(Contacts g, size_t i, enum View mode) {
+    Ratio u = unpacked_way(g.raw[i]), v = unpacked_way(g.centre[i]);
+    if (mode == RAW) return transport_cube(u);
+    if (mode == CENTRE) return transport_cube(v);
+    if (mode == AREA) return transport_cube(g.turn[i]);
+    Ratio x = divided(joint(u, mode == BOTH ? v : g.turn[i]), 2);
+    return mode == LINEAR ? x : transport_cube(x);
+}
+
+static void check(Card *card) {
+    size_t x[6][27] = {0};
+    Chart c = transport_chart(9, 3);
+    word *paths = nought(6*c.width, sizeof *paths);
+    for (size_t i = 0; i < 9; i++) for (size_t j = 0; j < 3; j++) {
+        size_t a = (i*i+j*3+i*j*j)%11;
+        x[0][i*3+j] = x[4][i*3+j] = a;
+        x[1][(8-i)*3+j] = x[5][(8-i)*3+j] = a;
+        x[2][i*3+j] = a+i+4*j;
+    }
+    for (size_t l = 0; l < 2; l++) {
+        Passage p = passage_new(3);
+        for (size_t i = 0; i < 9; i++) {
+            Ratio v[3] = {0};
+            for (size_t j = 0; j < 3; j++) v[j].up = x[l][i*3+j];
+            passage_add(&p, v);
+        }
+        printf("%s", l ? "reverse" : "area");
+        for (size_t k = 0; k < 3; k++) show(p.area[k]);
+        puts("");
+        passage_free(&p);
+    }
+    /* A different numbering of a port changes no hearing or free return. Exercise
+     * growth, a sparse alphabet, spending, and the switch back to a clamped step. */
+    Relay left, right;
+    relay_init(&left);
+    relay_init(&right);
+    for (size_t i = 0; i < 200; i++) {
+        size_t y = (i*i+3*i+1) % 11;
+        bool given = i < 120 || i >= 160;
+        size_t a = relay_step(&left, given ? y : NONE);
+        size_t b = relay_step(&right, given ? y*7+13 : NONE);
+        if (given && left.medium.heard_flow != right.medium.heard_flow) refuse("a renaming changed the wave");
+        if (!given && b != a*7+13) refuse("a renaming changed the mouth");
+    }
+    relay_free(&left);
+    relay_free(&right);
+    for (size_t i = 0; i < 6; i++) transport_read(c, x[i], paths+i*c.width);
+    Contacts g = meet(card, c, paths, 6, true);
+    Transport stream = {.chart=c, .ports=3};
+    Return r[4];
+    for (size_t i = 0; i < 6; i++) {
+        Ratio s[3] = {0};
+        for (size_t j = 0; j < 4 && j < i; j++) transport_send(s, r[j], contact(g, i*6+j, JOIN));
+        Ratio direct[3];
+        transport_step(&stream, x[i], i < 4 ? i%3 : NONE, direct);
+        for (size_t j = 0; j < 3; j++) if (direct[j].up != s[j].up || direct[j].down != s[j].down)
+            refuse("the streaming and panel responses differ");
+        printf("response %zu", i);
+        for (size_t j = 0; j < 3; j++) show(s[j]);
+        puts("");
+        if (i < 4) r[i] = transport_return(s, 3, i % 3, contact(g, i*6+i, JOIN));
+    }
+    if (stream.n != 3) refuse("a silent path or a question left a correction");
+    transport_free(&stream);
+    release_contacts(g);
+    free(paths);
+}
+
+typedef struct { size_t sense, fold, label; } Entry;
+typedef struct { size_t index; Return pulse; } Site;
+typedef struct { size_t right, near, sum, count; } Score;
+typedef struct { Entry *entry; size_t n, folds; } Panel;
+
+static bool held(Entry e, size_t fold) { return e.sense ? e.fold != 0 : e.fold == fold; }
+
+/* Reversal changes the order of learning. Responses to queries never
+ * feed one another. Two controls get the exact same contacts, nearest and sum per label. */
+static void trial(const Panel *p, const word *k, size_t fold, size_t senses, bool reverse, Score *result) {
+    size_t n = p->n, kinds = 0;
+    for (size_t i = 0; i < n; i++) {
+        Entry e = p->entry[i];
+        if ((senses & (1u << e.sense)) && !held(e, fold) && e.label >= kinds) kinds = e.label+1;
+    }
+    if (kinds < 2 || kinds > n) refuse("a fold needs two or more training labels");
+    Site *sites = nought(n, sizeof *sites);
+    size_t count = 0;
+    Ratio *s = nought(kinds, sizeof *s), *sum = nought(kinds, sizeof *sum);
+    for (size_t phase = 0; phase < 2; phase++) for (size_t j = 0; j < n; j++) {
+        size_t i = reverse ? n-1-j : j;
+        Entry e = p->entry[i];
+        if (!(senses & (1u << e.sense)) || held(e, fold) != (phase == 1)) continue;
+        memset(s, 0, kinds*sizeof *s);
+        memset(sum, 0, kinds*sizeof *sum);
+        size_t near = NONE;
+        Ratio best = {0};
+        const word *row = k + i*n;
+        for (size_t a = 0; a < count; a++) {
+            Site site = sites[a];
+            Ratio w = unpacked_way(row[site.index]);
+            transport_send(s, site.pulse, w);
+            if (phase) {
+                size_t label = site.pulse.world;
+                sum[label] = joint(sum[label], w);
+                if (near == NONE || w.up > best.up || w.down < best.down) best = w, near = label;
+            }
+        }
+        if (phase) {
+            Score *y = result + e.sense;
+            y->right += transport_best(s, kinds, NONE) == e.label;
+            y->near += near == e.label;
+            y->sum += transport_best(sum, kinds, NONE) == e.label;
+            y->count++;
+        } else {
+            sites[count++] = (Site){i, transport_return(s, kinds, e.label, unpacked_way(row[i]))};
+        }
+    }
+    free(s);
+    free(sum);
+    free(sites);
+}
+
+static void report(Panel p, const word *k, const char *name, size_t senses, bool reverse) {
+    Score total[2] = {0};
+    size_t folds = senses == 2 ? 1 : p.folds;
+    printf("%s %s%s", name, senses == 1 ? "sound" : senses == 2 ? "sight" : "joint", reverse ? " reverse" : "");
+    for (size_t f = 1; f <= folds; f++) {
+        Score r[2] = {0};
+        trial(&p, k, f, senses, reverse, r);
+        for (size_t a = 0; a < 2; a++) if (senses & (1u << a)) {
+            printf("%c%zu", a && senses == 3 ? '/' : ' ', r[a].right);
+            total[a].right += r[a].right;
+            total[a].near += r[a].near;
+            total[a].sum += r[a].sum;
+            total[a].count += r[a].count;
+        }
+    }
+    for (size_t a = 0; a < 2; a++) if (senses & (1u << a)) {
+        Score y = total[a];
+        printf(" | %zu/%zu nearest %zu sum %zu", y.right, y.count, y.near, y.sum);
+    }
+    puts("");
+    fflush(stdout);
+}
+
+static void panel(Card *card) {
+    size_t t, d;
+    if (scanf("%zu%zu", &t, &d) != 2) refuse("the shape of a path");
+    Chart c = transport_chart(t, d);
+    Panel p = {0};
+    size_t cap = 0, room = 0, *x = nought(t*d, sizeof *x);
+    word *paths = NULL;
+    bool sight = false;
+    for (;;) {
+        Entry e;
+        int r = scanf("%zu%zu%zu", &e.sense, &e.fold, &e.label);
+        if (r == EOF) break;
+        if (r != 3 || e.sense > 1 || e.label == NONE || e.fold == NONE) refuse("a panel row");
+        if (e.sense) sight = true;
+        else if (e.fold > p.folds) p.folds = e.fold;
+        for (size_t i = 0; i < t*d; i++) if (scanf("%zu", x+i) != 1) refuse("a short path");
+        p.entry = room_for(p.entry, &cap, p.n+1, sizeof *p.entry);
+        paths = room_for(paths, &room, product(p.n+1, c.width), sizeof *paths);
+        transport_read(c, x, paths + p.n*c.width);
+        p.entry[p.n++] = e;
+    }
+    if (!p.n || p.folds < 2 || p.folds > p.n) refuse("a panel without folds or labels");
+    free(x);
+    printf("%zu paths of %zu x %zu, %zu levels, %zu coordinates\n", p.n, t, d, c.levels, c.width);
+    Contacts g = meet(card, c, paths, p.n, false);
+    word *k = nought(product(p.n, p.n), sizeof *k);
+    const char *names[] = {"raw", "contrast", "raw+contrast", "area", "raw+area", "linear"};
+    for (enum View mode = RAW; mode <= LINEAR; mode++) {
+        for (size_t i = 0; i < p.n*p.n; i++) k[i] = packed_way(contact(g, i, mode));
+        report(p, k, names[mode], 1, false);
+        if (sight) report(p, k, names[mode], 2, false);
+        if (mode == JOIN) {
+            report(p, k, names[mode], 1, true);
+            if (sight) {
+                report(p, k, names[mode], 3, false);
+                report(p, k, names[mode], 3, true);
+            }
+        }
+    }
+    release_contacts(g);
+    /* Retain the size of every area and erase only its orientation, in every view.
+     * The raw arm has exactly the same access to position in both trials. */
+    for (size_t i = 0; i < p.n; i++) for (size_t a = 2*t*d; a < c.width; a++) {
+        word *q = paths + i*c.width + a;
+        Ratio v = unpacked_way(*q);
+        *q = (word)(v.up | v.down);
+    }
+    g = meet(card, c, paths, p.n, false);
+    for (size_t i = 0; i < p.n*p.n; i++) k[i] = packed_way(contact(g, i, JOIN));
+    report(p, k, "raw+absolute", 1, false);
+    if (sight) report(p, k, "raw+absolute", 2, false);
+    release_contacts(g);
+    free(paths);
+    free(k);
+    free(p.entry);
+}
+
+/* In the stream protocol a positive length teaches. Zero followed by a length asks, and
+ * the row ends before its answer. Compare the same contacts with directions pooled and
+ * with excursions retained. IDs are printed one higher so silence can be printed as zero. */
+static void stream(void) {
+    Live l = {0}, pooled = {.unoriented = true};
+    size_t len, cap = 0, *x = NULL;
+    int rc;
+    while ((rc = scanf("%zu", &len)) == 1) {
+        bool ask = !len;
+        if (ask && (scanf("%zu", &len) != 1 || !len)) refuse("a query needs a passage");
+        x = room_for(x, &cap, len, sizeof *x);
+        for (size_t i = 0; i < len; i++)
+            if (scanf("%zu", x+i) != 1 || x[i] == NONE) refuse("a short passage or unnamed port");
+        if (ask) {
+            Reply r = live_ask(&l, x, len, true), u = live_ask(&pooled, x, len, true), v = live_ask(&l, x, len, false);
+            size_t ans[] = {r.say, u.say, v.say, r.close, v.close};
+            for (size_t j = 0; j < sizeof ans/sizeof *ans; j++)
+                printf("%s%zu", j ? " " : "", ans[j] == NONE ? 0 : ans[j]+1);
+            puts("");
+        } else {
+            live_hear(&l, x, len);
+            live_hear(&pooled, x, len);
+        }
+    }
+    if (rc != EOF) refuse("expected a passage length");
+    live_free(&l);
+    live_free(&pooled);
+    free(x);
+}
+
+/* All octets, including whitespace. Score before updating, in four fresh runs.
+ * One port per possible octet is allocated before the first prediction in every arm. */
+static void bytes(bool write) {
+    size_t n = 0, cap = 0;
+    unsigned char *x = NULL;
+    int ch;
+    while ((ch = getchar()) != EOF) {
+        x = room_for(x, &cap, n+1, sizeof *x);
+        x[n++] = (unsigned char)ch;
+    }
+    if (n < 2 || ferror(stdin)) refuse("a passage needs at least two letters");
+    const char *name[] = {"simplex", "recency", "pooled", "oriented"};
+    for (size_t arm = 0; arm < 4; arm++) {
+        Relay r;
+        relay_init(&r);
+        r.recency = arm == 1;
+        r.live.unoriented = arm == 2;
+        Simplex *s = &r.medium;
+        for (size_t i = 0; i <= UCHAR_MAX; i++) simplex_ensure_port(s, i);
+        size_t bits = 0, fresh = 0, cost = 0, zeros = 0;
+        bool pair[UCHAR_MAX+1][UCHAR_MAX+1] = {0};
+        for (size_t i = 0; i < n; i++) {
+            if (arm) relay_step(&r, x[i]);
+            else simplex_step(s, x[i]);
+            if (i >= n/2) {
+                /* One extra unit per port gives a normalised price even at a zero share. */
+                size_t price = hold_lg(s->wave + s->n_ports) - hold_lg(s->heard_flow + 1);
+                HELD_ADD(&bits, bits, price, "coded bits");
+                zeros += !s->heard_flow;
+                if (!pair[x[i-1]][x[i]]) fresh++, cost += price;
+            } else if (i) pair[x[i-1]][x[i]] = true;
+        }
+        printf("%s %zu bytes %zu millibits, %zu pairs absent from first half %zu millibits, %zu zeros\n", name[arm],
+            n-n/2, (product(bits, 1000)/(n-n/2)) >> HOLD_FRACTION, fresh, fresh ? (product(cost, 1000)/fresh) >> HOLD_FRACTION : 0, zeros);
+        if (write) {
+            printf("%s writes ", name[arm]);
+            for (size_t i = 0; i < 160; i++) {
+                size_t y = arm ? relay_step(&r, NONE) : simplex_step(s, NONE);
+                if (y < 32 || y > 126 || y == '\\') printf("\\x%02zx", y);
+                else putchar((int)y);
+            }
+            puts("");
+        }
+        fflush(stdout);
+        relay_free(&r);
+    }
+    free(x);
+}
+
+int main(int argc, char **argv) {
+    if (argc >= 2 && !strcmp(argv[1], "bytes")) {
+        if (argc > 3 || (argc == 3 && strcmp(argv[2], "write"))) refuse("usage: transport bytes [write]");
+        bytes(argc == 3);
+        return 0;
+    }
+    if (argc == 2 && !strcmp(argv[1], "stream")) { stream(); return 0; }
+    const char *why = NULL;
+    bool gpu = false, run = false;
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "card") == 0) gpu = true;
+        else if (strcmp(argv[i], "panel") == 0) run = true;
+        else if (strcmp(argv[i], "card=here")) refuse("usage: transport [card|card=here] [panel] | stream | bytes [write]");
+    }
+    Card *card = gpu ? card_open(&why) : card_here();
+    if (!card) refuse(why);
+    card_load(card, "transport", transport_lanes);
+    if (run) panel(card);
+    else check(card);
+    card_close(card);
+}

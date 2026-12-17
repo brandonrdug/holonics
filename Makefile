@@ -22,7 +22,7 @@ KERNELS  := $(wildcard src/*/*.card.c)
 LIB      := $(wildcard src/*/*.c)
 HEADERS  := $(wildcard src/*/*.h)
 IMAGES   := $(addprefix build/card/,$(notdir $(KERNELS:.card.c=.ptx)))
-PROGRAMS := numbers simplex waves holarchy hold rings
+PROGRAMS := numbers simplex waves holarchy hold rings transport
 
 vpath %.card.c $(sort $(dir $(KERNELS)))
 
@@ -67,13 +67,19 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) card
 	build/rings | diff - reference/RINGS.txt
 	build/sanitized/rings | diff - reference/RINGS.txt
 	build/rings card=here | diff - reference/RINGS.txt
+	python3 -I reference/transport.py | diff - reference/TRANSPORT.txt
+	build/transport card=here | diff - reference/TRANSPORT.txt
+	build/sanitized/transport | diff - reference/TRANSPORT.txt
+	python3 tools/test_transport.py build/sanitized/transport
 
-check-card: build/numbers build/simplex build/hold build/holarchy build/rings card
+check-card: build/numbers build/simplex build/hold build/holarchy build/rings build/transport card
 	build/numbers card | diff - reference/NUMBERS.txt
 	build/simplex card | diff - reference/SIMPLEX.txt
 	build/hold card | diff - reference/HOLD.txt
 	build/holarchy card | diff - reference/HOLARCHY.txt
 	build/rings card | diff - reference/RINGS.txt
+	build/transport card | diff - reference/TRANSPORT.txt
+	python3 tools/test_transport.py build/transport card
 
 clean:
 	rm -rf build

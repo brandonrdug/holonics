@@ -300,7 +300,7 @@ void simplex_spend(Simplex *s, size_t y) {
     }
 }
 
-static void restore(Simplex *s) { /* what writing spent, given back */
+void simplex_restore(Simplex *s) { /* what writing spent, given back */
     while (s->n_spent) {
         size_t e = s->spent[--s->n_spent], v = s->spent[--s->n_spent];
         count_up(s, v, e);
@@ -1852,7 +1852,7 @@ void simplex_moment(Simplex *s, size_t n, const size_t *place, const size_t *sym
         simplex_enter(s, here);
         return;
     }
-    restore(s);
+    simplex_restore(s);
     if (!ground_in_order(s)) refuse("places with the ground out of order");
     for (size_t i = 0; i < n; i++) (void)simplex_ensure_port(s, sym[i]); /* the ports first, in the places' order */
     for (size_t i = 0; i < n; i++) simplex_enter(s, place[i]), out[i] = listen(s, s->port_of[sym[i]], np, true);
@@ -2407,7 +2407,7 @@ static void packs_hold(Simplex *s) {
 static void lay(Simplex *s, Card *card) {
     Laid *L = &s->laid;
     MomentOps *o = &L->o;
-    restore(s);
+    simplex_restore(s);
     if (!ground_in_order(s)) refuse("the medium laid on the card with its ground out of order");
     L->card = card;
     for (size_t k = 0; k < S_SPANS; k++) L->span[k] = card_span(card), L->held[k] = 0;
@@ -3151,7 +3151,7 @@ size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to) {
 
 size_t simplex_step(Simplex *s, size_t world_sym) {
     if (s->laid.card) refuse("a step on the cores while the medium is laid on the card");
-    if (world_sym != NONE) restore(s);
+    if (world_sym != NONE) simplex_restore(s);
     if (world_sym != NONE && s->n_ports && ground_in_order(s)) return hear(s, world_sym, true);
     size_t y = NONE, said = NONE;
     if (world_sym == NONE && s->n_ports) {
@@ -3244,7 +3244,7 @@ size_t simplex_pick_of(Simplex *s, const size_t *drive, size_t n) {
 }
 
 void simplex_learn(Simplex *s, size_t sym) {
-    restore(s);
+    simplex_restore(s);
     if (s->n_ports && ground_in_order(s)) {
         (void)hear(s, sym, false);
         return;
@@ -3268,7 +3268,7 @@ void simplex_follow(Simplex *s, size_t sym) {
 
 size_t simplex_heed(Simplex *s, size_t sym) {
     if (s->laid.card) refuse("a symbol heeded while the medium is laid on the card");
-    restore(s);
+    simplex_restore(s);
     size_t np = s->n_ports, y = simplex_ensure_port(s, sym), at = s->n_changes, said = NONE;
     if (np && ground_in_order(s)) { /* read as she hears, and what it would change let go */
         Heard h = listen(s, y, np, false);

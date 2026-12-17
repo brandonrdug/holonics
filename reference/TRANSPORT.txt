@@ -1,0 +1,11 @@
+area -348 -395 -9
+reverse 348 395 9
+contact 63464 65381 65531 65530
+contact 32090 -22848 -65531 11912
+contact 57313 65381 65531 65530
+response 0 0 0 0
+response 1 2 -2 0
+response 2 28238 -28238 0
+response 3 0 0 0
+response 4 -7099 -32766 39865
+response 5 -32855 32768 87
