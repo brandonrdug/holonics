@@ -1656,7 +1656,10 @@ static void cut_read(Registers *r) { /* a cut read: two that agree settle it; on
             if (r->was_any && r->was_sep[b] && !sep[b]) fprintf(stderr, " \\%zu", b);
         fputc('\n', stderr);
     }
-    r->settled = same, r->was_any = true, r->was_space = space;
+    bool cuts = false; /* a cut of no separator settles nothing: taught a school first, an empty cut settled on it and was never
+                        * read again, level 0 cut 1.7 million units where the mixed world gives 592 thousand and the binder bound none */
+    for (size_t b = 0; b < K && !cuts; b++) cuts = sep[b];
+    r->settled = same && cuts, r->was_any = true, r->was_space = space;
     memcpy(r->was_sep, sep, K * sizeof *sep), memcpy(r->was_rest, rest, K * sizeof *rest);
     if (shifted || memcmp(r->agreed, r->sep, K * sizeof *sep) || memcmp(rests, r->rest, K * sizeof *rest)) {
         bf_clear(&r->honoured), bf_clear(&r->previous), bf_clear(&r->connectors);
