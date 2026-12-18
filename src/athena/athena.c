@@ -12,10 +12,14 @@ enum { OCTETS = UCHAR_MAX + 1 }; /* the kinds an octet can be: the counters', th
 static size_t now_ms(const Athena *a) { return a->clock ? a->clock() : 0; }
 
 /* A symbol a kept try of the steps rests on: the registers' passages rest there. */
-static bool rests_steps(const void *of, size_t sym) {
+static bool rests_steps(const void *of, size_t sym) { /* the rests of her kept codes, the placed readings whose numerals are found: on
+                                                     * the web the steps kept readings of markup resting at letters, the binder cut at
+                                                     * a, i, l, n, p and t, and at 1 GiB her binding rows fell to none */
     const Steps *s = of;
-    for (size_t k = 0; k < s->n_kept; k++)
-        if (!s->tries[s->kept[k]].dead && s->tries[s->kept[k]].rest == sym) return true;
+    for (size_t k = 0; k < s->n_kept; k++) {
+        const Try *t = &s->tries[s->kept[k]];
+        if (!t->dead && t->rest == sym && t->read == READ_PLACED && t->base) return true;
+    }
     return false;
 }
 
