@@ -981,7 +981,7 @@ void holarchy_lay(Holarchy *h, Card *card) {
     for (size_t k = 0; k < h->n; k++) simplex_lay(&h->lv[k].m, card);
 }
 
-static void addresses_retired(Registers *r);
+static void addresses_retired(Registers *r, const bool *gone, size_t n_gone);
 
 /* Level k's runs kept to `keep` where they hold more: a run no place is hearing and none goes on from is let go, at the bottom
  * the runs that ended least first, whole bins of their binary places, the oldest first; its unit's number is not taken again,
@@ -1070,7 +1070,7 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
     }
     if (!k && R->n_nodes-R->n_gone != live) {
         h->spelling_epoch = hold_sum(h->spelling_epoch,1,"a spelling epoch");
-        if (h->binder) addresses_retired(h->binder);
+        if (h->binder) pin[0] = false, addresses_retired(h->binder, pin, n); /* the empty run is let go of never */
     }
     free(pin), free(bin_of);
     size_t all = 0, at = 0; /* the pool of children packed anew: a node taken again had its children laid at the pool's end, and
@@ -1390,7 +1390,33 @@ static void forget_conditions(Registers *r) {
  * hearings restart the dictionaries that use these numbers as keys or
  * destinations before a retired address can be handed out again. Keep
  * the cut, counts on surviving words, and address-independent clocks. */
-static void addresses_retired(Registers *r) {
+/* A tree the binder keys by units, kept but for the paths through a unit let go (gone, by node of level 0's runs; a unit is the
+ * key kinds + its node): made anew in its order, each node's count carried, and where it keys edges (tally: by edge its hits and
+ * tries) each leaf's edge numbered anew as it is made. What the binder learned of the units she keeps stays (on the whole rung's
+ * world bound at 33.5 million vertices, clearing every edge and second at the one letting go near its end took the far binding
+ * rows from 30 to 14). */
+static void kept_under(const Registers *r, const Runs *old, size_t at, Runs *now, size_t to, const Row *was, Row *tally,
+                       const bool *gone, size_t n_gone) {
+    const Spelling *v = &old->node[at];
+    for (size_t j = 0; j < v->kid_len; j++) {
+        size_t c = old->kid[v->kid_off + j], x = old->node[c].sym;
+        if (x >= r->kinds && x < WEFT && x - r->kinds < n_gone && gone[x - r->kinds]) continue;
+        size_t d = runs_child(now, to, x, NONE), e = old->node[c].n;
+        if (tally && e != NONE) now->node[d].n = tally->n >> 1, row_put(tally, was->at[e << 1]), row_put(tally, was->at[(e << 1) + 1]);
+        else now->node[d].n = e;
+        kept_under(r, old, c, now, d, was, tally, gone, n_gone);
+    }
+}
+
+static void units_kept(const Registers *r, Runs *R, Row *tally, const bool *gone, size_t n_gone) {
+    Runs now;
+    Row fresh = {0};
+    runs_init(&now, NONE), kept_under(r, R, 0, &now, 0, tally, tally ? &fresh : NULL, gone, n_gone);
+    runs_free(R), *R = now;
+    if (tally) free(tally->at), *tally = fresh;
+}
+
+static void addresses_retired(Registers *r, const bool *gone, size_t n_gone) {
     bf_clear(&r->honoured), bf_clear(&r->previous), bf_clear(&r->connectors);
     forget_conditions(r);
     const Runs *spelling = &r->h->lv[0].runs;
@@ -1401,9 +1427,8 @@ static void addresses_retired(Registers *r) {
         for (size_t j = i; j && !r->unit_seen[j]; j = spelling->node[j].parent)
             r->unit_seen[j] = true;
     }
-    runs_free(&r->edges), runs_init(&r->edges,NONE), r->tally.n = 0;
+    units_kept(r, &r->edges, &r->tally, gone, n_gone), units_kept(r, &r->seconds, NULL, gone, n_gone);
     runs_free(&r->cedges), runs_init(&r->cedges,NONE), r->ctally.n = 0;
-    runs_free(&r->seconds), runs_init(&r->seconds,NONE);
     runs_free(&r->cross), runs_init(&r->cross,0);
     runs_free(&r->encounters), runs_init(&r->encounters,NONE);
     free(r->exchange), r->exchange = NULL, r->n_exchange = r->room_exchange = 0;

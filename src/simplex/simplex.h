@@ -197,6 +197,7 @@ typedef struct {
                                                      * made, a place's room, the ranking's block */
     size_t from, to;                                /* counts: fresh room for vertices, from and to */
     size_t tube_p, tube_d;                          /* counts: the tubes' table's sides */
+    size_t deep_most;                               /* counts: no context deeper is made active (nought: any) */
     size_t vx, ex, fx, tally, tube, gsums, port_v, port_held; /* the medium */
     Pack vp, ep, vq, eq;                            /* a vertex's and an edge's fields as packed; as they were, while laid again */
     size_t vx_to, ex_to;                            /* the vertices and edges laid again */
@@ -361,6 +362,9 @@ typedef struct Simplex {
     bool card_dirty;
     size_t begun_n;               /* a moment begun on the cores, held till it ends (simplex_moment_begin): its places and symbols */
     const size_t *begun_place, *begun_sym;
+    size_t deep_most;             /* set by the caller: no context deeper than this is made active (nought: any). A place's active
+                                   * contexts are its room on the card at every lane, so a long repeat at one place widened every
+                                   * lane's (December 18: depth 492 after the rung's world, 610 wide, 3.2 GB for level 0's lanes) */
     bool forgets;                 /* its symbols are units of the level below, whose numbers are named again once nothing holds them:
                                    * compaction lets go an edge still held once an epoch after it was made (simplex_compact) */
     size_t d_v_cap, d_f_cap, d_bf_cap;

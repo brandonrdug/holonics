@@ -176,11 +176,22 @@ class Binder:
         self.units, self.n_units, self.edges, self.y = {}, 0, {}, (None, None)
         self.prefixes = set()                     # level 0's runs of every unit learned and of the letters that begin one: a unit
                                                   # she has a name for (the units are level 0's: the binder keeps no trie of its own)
+        self.seconds = {}                         # a stretch's second unit after the stretch before's: (count, {second: count})
+        self.second_before = None
         self.rest()
 
     def rest(self):                             # a prompt's start rests the passage
         self.hist, self.regs, self.stretch, self.unit_from, self.last = [], [], [0], None, START
         self.open, self.pending, self.told, self.at, self.hits, self.tries, self.apart = 0, None, None, 0, 0, 0, False
+        self.n_in, self.second, self.second_before, self.hub_told, self.hub_at = 0, None, None, None, 0   # the stretch's units so far,
+                                                  # its second, the one before's; a unit told as the stretch's second, and how far
+
+    def spelled(self, u):                       # a unit's letters: its run of level 0, from the empty run
+        L, out = self.h.lv[0], []
+        while u:
+            out.append(L.sym[u])
+            u = L.parent[u]
+        return out[::-1]
 
     def cut(self):
         """The separators and the rests, read off her medium's counts and the binder's own (above)."""
@@ -321,6 +332,9 @@ class Binder:
                 x = self.h.lv[0].parent[x]
         if u not in self.prefixes:
             u = None
+        self.n_in += 1
+        if self.n_in == 2 and u is not None:
+            self.second = u                     # the stretch's second unit
         if self.hub(u):
             if self.pending is not None:
                 self.regs[self.pending][5] = u
@@ -331,6 +345,11 @@ class Binder:
         self.last = u if u is not None else WEFT      # a register, its own unit as the hub the next one follows
 
     def stretch_ends(self, learn):
+        if learn and self.second_before is not None and self.second is not None:   # this stretch's second unit after the one before's
+            n, to = self.seconds.get(self.second_before, (0, {}))
+            to[self.second] = to.get(self.second, 0) + 1
+            self.seconds[self.second_before] = (n + 1, to)
+        self.second_before, self.second, self.n_in = self.second, None, 0
         s = self.stretch
         if learn and len(s) > 1:
             for r in self.regs[s[-1]:]:
@@ -344,6 +363,14 @@ class Binder:
 
     def heard_sym(self, sym, learn):
         y1, y2 = self.y
+        if self.hub_told is not None:            # the second unit told: followed letter by letter, done when spelled
+            letters = self.spelled(self.hub_told)
+            if self.hub_at < len(letters) and letters[self.hub_at] == sym:
+                self.hub_at += 1
+                if self.hub_at == len(letters):
+                    self.hub_told = None
+            else:
+                self.hub_told = None
         if self.told is not None:                # the register told, its letters and the symbol after them, while she follows them
             r = self.regs[self.told]
             i = r[0] + self.at
@@ -424,21 +451,49 @@ class Binder:
         if pick is not None:
             self.told, self.at, self.hits, self.tries = pick[0], 0, pick[1], pick[2]
 
+    def second_chosen(self):
+        """None told after the stretch's first unit, a register the stretch before held (a name bound again): its second, the one
+        the stretches before followed theirs with most (Brandon, December 16: the name two units on); the register after it is
+        then told as the edges tell."""
+        s, regs = self.stretch, self.regs
+        if self.n_in != 1 or self.second_before is None or self.unit_from is not None or len(regs) != s[-1] + 1 or len(s) < 2:
+            return
+        if not any(self.letters(regs[k]) == self.letters(regs[s[-1]]) for k in range(s[-2], s[-1])):
+            return
+        if self.second_before not in self.seconds:
+            return
+        n, to = self.seconds[self.second_before]
+        best, most = None, 0
+        for u in sorted(to):
+            if to[u] > most:
+                best, most = u, to[u]
+        if best is not None and most > 1 and self.spelled(best):
+            self.hub_told, self.hub_at, self.hits, self.tries = best, 0, most, n
+
     def says(self):
         if not self.sep:
             return None
-        if self.told is None:
+        if self.told is None and self.hub_told is None:
+            self.second_chosen()
+        if self.told is None and self.hub_told is None:
             self.choose()
-        if self.told is None:
-            return None
-        r = self.regs[self.told]
-        i = r[0] + self.at
-        if i >= len(self.hist):
-            self.told = None
-            return None
-        said = self.hist[i]
+        if self.hub_told is not None:
+            letters = self.spelled(self.hub_told)
+            if self.hub_at >= len(letters):
+                self.hub_told = None
+                return None
+            said, at = letters[self.hub_at], self.hub_at
+        else:
+            if self.told is None:
+                return None
+            r = self.regs[self.told]
+            i = r[0] + self.at
+            if i >= len(self.hist):
+                self.told = None
+                return None
+            said, at = self.hist[i], self.at
         h, t = self.hits, self.tries
-        state = 0 if self.at else 1 + h.bit_length() if h + h > t else 1 + PLACES + 1 + t.bit_length() - h.bit_length()
+        state = 0 if at else 1 + h.bit_length() if h + h > t else 1 + PLACES + 1 + t.bit_length() - h.bit_length()
         return (lambda sym: 1 << (PLACES // 2) if sym == said else 0), state
 
 

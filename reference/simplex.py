@@ -131,6 +131,7 @@ class Medium:
         self.weigh = None                   # while she writes: each port's weight to 2^-16 (Holarchy.lettered), or none
         self.heard_flow = self.most_flow = 0  # the world's symbol's flow as it came, and the flow of what she would have said
         self.act, self.prev = [], []
+        self.deep_most = 0                   # set by the caller: no context deeper is made active (nought: any)
         self.chain, self.chain_in = [], []
         self.tube = {}                      # (places of a junction's counts, its successors) -> [carried, missed]
         self.stretch = []                   # stretches of what she last heard, shortest first
@@ -218,7 +219,7 @@ class Medium:
                     if self.faces[f][1] not in self.act:
                         continue
                     cd = self.faces[f][2]
-                    if cd not in self.act:
+                    if cd not in self.act and not (self.deep_most and self.depth[cd] > self.deep_most):   # none deeper than her bound
                         self.act.append(cd)
                         changed = True
 

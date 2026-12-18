@@ -1408,7 +1408,7 @@ static void move(MomentOps o, size_t i) {
     act[n++] = port;
     for (size_t k = 0; k < na; k++) {
         size_t c = onward[k];
-        if (c == NONE) continue;
+        if (c == NONE || (o.deep_most && V(c, M_DEPTH) > o.deep_most)) continue; /* none deeper than her bound */
         if (n >= cap) CARD_STOP();
         act[n++] = c;
     }

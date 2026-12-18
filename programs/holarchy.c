@@ -37,6 +37,8 @@ static const char *save_to = NULL, *load_from = NULL; /* `save=FILE save_at=T`: 
                                                          * ends; `load=FILE`: it is read back and the world heard on from there */
 static size_t save_at = 0;
 static size_t budget = 0; /* `budget=V`: the bottom level's medium kept within V vertices, three quarters of it kept as it passes */
+static size_t deep = 0;   /* `deep=D`: no context deeper than D made active at any level (athena_bound) */
+static bool shares;       /* `shares`: each place's share of the world begun after a line's end (Athena's line) */
 static size_t places = 1; /* `places=P`: the world heard as P places at once, each its own stretch of it, the bottom level on the
                            * card when there is one */
 static const char *traced; /* `trace=again,bind`: the panel's rows so labelled are traced (trace_row) */
@@ -1186,7 +1188,8 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     Holarchy *h = &a.h;
     Rings *rings = &a.rings;
     Registers *reg = &a.reg;
-    a.hers = hers, a.clock = now_ms, a.budget = budget, a.log = stderr, a.save_to = save_to, a.save_at = save_at, a.load_from = load_from;
+    a.hers = hers, a.clock = now_ms, a.log = stderr, a.save_to = save_to, a.save_at = save_at, a.load_from = load_from;
+    athena_bound(&a, budget, deep), a.line = shares ? '\n' : 0;
     Cadence entry = {.relative=cycle};
     if (meter) rings->entry = &entry, rings->boundary = &h->lv[0].m;
     rings->timed = timed, rings->relative = relative, rings->unpaired = unpaired;
@@ -1645,6 +1648,8 @@ int main(int argc, char **argv) {
         else if (!strncmp(argv[i], "save_at=", 8)) save_at = strtoull(argv[i] + 8, NULL, 10);
         else if (!strncmp(argv[i], "load=", 5)) load_from = argv[i] + 5;
         else if (!strncmp(argv[i], "budget=", 7)) budget = strtoull(argv[i] + 7, NULL, 10);
+        else if (!strncmp(argv[i], "deep=", 5)) deep = strtoull(argv[i] + 5, NULL, 10);
+        else if (!strcmp(argv[i], "shares")) shares = true;
         else if (!strncmp(argv[i], "tail=", 5)) tail = strtoull(argv[i] + 5, NULL, 10);
         else if (!strncmp(argv[i], "trace=", 6)) traced = argv[i] + 6;
         else if (!strcmp(argv[i], "hers")) hers = true;

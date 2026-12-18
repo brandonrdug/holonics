@@ -1714,6 +1714,43 @@ static void pair_ends(Steps *s, size_t z, size_t r) { /* a rest and a reveal are
 
 /* A stretch between two of a rest kind: each kind in it is tried as the reveal, at its first place, with no mark and with each
  * kind before it as the mark, and with the label read each way. */
+/* What a living try holds: its equations, its labels, the stretches it got wrong or checked, and what its equations leave. */
+static size_t try_octets(const Try *t) {
+    size_t o = 0;
+    for (size_t r = 0; r < t->n_rows; r++) o += t->row[r].n * sizeof(Term);
+    for (size_t j = 0; j < t->n_labels; j++) o += t->label_n[j] * sizeof(size_t);
+    for (size_t w = 0; w < t->n_wrongs; w++) o += t->wrongs[w].n * sizeof(size_t);
+    for (size_t w = 0; w < t->n_seen; w++) o += t->seen[w].n * sizeof(size_t);
+    for (size_t l = 0; l < t->n_left; l++) o += t->left[l].n * sizeof(Term);
+    return o;
+}
+
+void steps_bound(Steps *s, size_t most) {
+    if (!most) return;
+    size_t *octets = nought(s->n_pair + 1, sizeof *octets), *worth = nought(s->n_pair + 1, sizeof *worth), total = 0;
+    bool *spared = nought(s->n_pair + 1, sizeof *spared);
+    for (size_t p = 0; p < s->n_pair; p++) {
+        const Reveals *pair = &s->pair[p];
+        for (size_t i = 0; i < pair->n_passages; i++) octets[p] += pair->passage[i].n * sizeof(size_t);
+        for (size_t q = 0; q < pair->n_tries; q++) {
+            const Try *t = &s->tries[pair->tries[q]];
+            if (t->dead) continue;
+            octets[p] += try_octets(t), worth[p] += t->foretold, spared[p] = spared[p] || t->kept_at;
+        }
+        total += octets[p];
+    }
+    for (size_t keep = most - (most >> 1 >> 1); total > most;) { /* past its room: down to three quarters of it */
+        size_t end = NONE;
+        for (size_t p = 0; p < s->n_pair; p++)
+            if (!spared[p] && !s->pair[p].dead && octets[p] &&
+                (end == NONE || worth[p] < worth[end] || (worth[p] == worth[end] && octets[p] > octets[end]))) end = p;
+        if (end == NONE) break;
+        pair_ends(s, s->pair[end].rest, s->pair[end].reveal), total -= octets[end], octets[end] = 0;
+        if (total <= keep) break;
+    }
+    free(octets), free(worth), free(spared);
+}
+
 /* Whether a living try of a rest and a reveal is kept, or has foretold more than the places. */
 static bool foretelling(const Steps *s, const Reveals *pair, size_t bound) {
     for (size_t q = 0; q < pair->n_tries; q++) {
@@ -1738,6 +1775,23 @@ static Clean *clean_of(Course *c, size_t z, size_t r) { /* the place's run of a 
         c->clean[lo] = (Clean){z, r, 0, 0};
     }
     return &c->clean[lo];
+}
+
+/* A rest's runs at a place let go where they no longer run: a run its last stretch did not hold (or held twice) begins again at
+ * one as a run never begun does, so the place keeps no more of a rest's runs than its last stretch held (each run a pair the
+ * place had ever met kept every one: 2,480 a place after 268 MB of the training stream, 1.4 GB, and the kinds squared at most). */
+static void cleans_let_go(Course *c, size_t z, size_t turns) {
+    size_t lo = 0, hi = c->n_clean;
+    while (lo < hi) {
+        size_t mid = lo + ((hi - lo) >> 1);
+        if (c->clean[mid].rest < z) lo = mid + 1;
+        else hi = mid;
+    }
+    size_t w = lo, r = lo;
+    for (; r < c->n_clean && c->clean[r].rest == z; r++)
+        if (c->clean[r].clean && c->clean[r].last == turns) c->clean[w++] = c->clean[r];
+    if (w == r) return;
+    memmove(c->clean + w, c->clean + r, (c->n_clean - r) * sizeof *c->clean), c->n_clean -= r - w;
 }
 
 static Since *since_of(Course *c, size_t k) { /* a kind's record at the place, made where it was never heard there */
@@ -2011,7 +2065,7 @@ static void stretch_own(const Steps *s, Course *c, size_t z, size_t heard) {
     size_t bound = hold_places(heard), turns = ++since_of(c, z)->turns, n = c->n_seg;
     const size_t *seg = c->seg;
     c->n_undo = c->n_news = 0, c->own = true;
-    if (n > bound) return c->n_news = NONE, (void)0; /* a stretch longer than the places is passed over */
+    if (n > bound) return c->n_news = NONE, cleans_let_go(c, z, turns); /* a stretch longer than the places is passed over */
     for (size_t i = 0; i < n; i++) {
         bool first = true, again = false;
         for (size_t q = 0; q < i && first; q++) first = seg[q] != seg[i];
@@ -2025,6 +2079,7 @@ static void stretch_own(const Steps *s, Course *c, size_t z, size_t heard) {
         size_t at;
         if (run->clean > bound && !known_at(pair, seg, n, &at)) c->news = room_for(c->news, &c->news_cap, c->n_news + 1, sizeof *c->news), c->news[c->n_news++] = i;
     }
+    cleans_let_go(c, z, turns);
 }
 
 /* Whether a try foretells the label of a stretch heard (its passage, the reveal at its first place): its equations bring the

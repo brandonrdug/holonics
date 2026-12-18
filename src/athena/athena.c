@@ -117,8 +117,19 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     Aside *seeing = a->eye ? aside_begin(a->crew, rings_in_order, &seen) : NULL;
     if (!a->eye) rings_in_order(&seen);
     size_t t1 = now_ms(a);
-    size_t *place = malloc(places * sizeof *place), *sym = malloc(places * sizeof *sym), most = 0;
-    for (size_t k = 0; k < places; k++) most = (k + 1) * bulk / places - k * bulk / places > most ? (k + 1) * bulk / places - k * bulk / places : most;
+    size_t *place = malloc(places * sizeof *place), *sym = malloc(places * sizeof *sym), most = 0, *at = malloc((places + 1) * sizeof *at);
+    /* A place's share holds at least the binary places of all she will have heard, squared: the steps learn a pair only from more
+     * of its rest's stretches in a row at one place than those places, each stretch no longer than them. A school of 248,594
+     * octets heard alone at 16,384 places was 15 octets a place, a line at most, and she named 7 to 28 of 200 sums she had heard
+     * (200 in the mixed world, whose schools lie in runs of 29 lines); at 341 places each holds some 56 of its lines. */
+    size_t deep = hold_places(hold_sum(a->st.heard, bulk, "what she has heard")), used = bulk / hold_product(deep, deep, "a share");
+    used = used < places ? used ? used : 1 : places;
+    for (size_t k = 0; k <= places; k++) { /* each place's share of the world, begun after a line's end where the share has one */
+        size_t x = k < used ? k * bulk / used : bulk, end = k + 1 < used ? (k + 1) * bulk / used : bulk, y = x;
+        while (a->line && y > 0 && y < end && buf[y - 1] != a->line) y++;
+        at[k] = y < end ? y : x;
+    }
+    for (size_t k = 0; k < places; k++) most = at[k + 1] - at[k] > most ? at[k + 1] - at[k] : most;
     if (a->card) holarchy_lay(h, a->card);
     if (a->budget) h->lend_most = a->budget / places >> 1 >> 1 >> 1, h->hold.window = h->stretch_most = h->lend_most << 1 << 1, h->hold.whole = h->here; /* the
                 * lendings, the hold and the stretches bounded with the medium: its budget shared by the places, a lending's units
@@ -134,12 +145,12 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     for (size_t t = from; t < most; t++) {
         size_t m = 0;
         for (size_t k = 0; k < places; k++)
-            if (k * bulk / places + t < (k + 1) * bulk / places) place[m] = k, sym[m++] = buf[k * bulk / places + t];
+            if (at[k] + t < at[k + 1]) place[m] = k, sym[m++] = buf[at[k] + t];
         holarchy_moment(h, m, place, sym);
         if (a->stop && atomic_load(a->stop) && t > from && (now_ms(a) - t1) * (most - t - 1) / (t + 1 - from) > a->stop_within) { /* let
                                                     * go: too far from the segment's end at the pace so far */
             a->dropped = true;
-            return;
+            return free(at), (void)0;
         }
         if (a->budget && h->lv[0].m.n_v > a->budget) holarchy_compact(h, a->budget - (a->budget >> 1 >> 1));
         if (a->save_to && t == a->save_at) {
@@ -150,10 +161,15 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
             exit(0);
         }
         for (size_t i = 0; t >= most >> 1 && i < m; i++, counted++) spent += h->lv[0].out[i].flow ? W - hold_lg(h->lv[0].out[i].flow) : W + ((size_t)1 << HOLD_FRACTION);
-        if (bare && a->budget && a->log && (t + 1) % ((most >> 1 >> 1 >> 1 >> 1) + 1) == 0) /* the bounded gate's way along, a sixteenth at a time */
-            fprintf(a->log, "heard to moment %zu of %zu in %zu ms, vertices %zu and %zu\n", t + 1, most, now_ms(a) - t1, h->lv[0].m.n_v, h->n > 1 ? h->lv[1].m.n_v : 0);
+        if ((t + 1) % ((most >> 1 >> 1 >> 1 >> 1) + 1) == 0) { /* her way along, a sixteenth at a time */
+            if (bare && a->budget && a->log)
+                fprintf(a->log, "heard to moment %zu of %zu in %zu ms, vertices %zu and %zu\n", t + 1, most, now_ms(a) - t1, h->lv[0].m.n_v, h->n > 1 ? h->lv[1].m.n_v : 0);
+            if (a->progress) a->progress(a, t + 1, most);
+            if (a->steps_most && !bare) steps_bound(&a->st, a->steps_most);
+        }
     }
     holarchy_heard(h);
+    free(at);
     a->places_ms = now_ms(a) - t1, a->spent = spent, a->counted = counted, a->bulk = bulk, a->moments = most;
     if (bare && a->budget) return free(was), (void)0; /* the bounded medium's gate: the stream heard, and nothing written (the caller
                                                       * ends) */
@@ -176,17 +192,26 @@ void athena_io(Io *io, Athena *a) {
     if (m.levels != a->made.levels || m.places != a->made.places || m.kinds != a->made.kinds || m.first != a->made.first || m.sight != a->made.sight ||
         m.bound != a->made.bound || m.bare != a->made.bare)
         refuse("a state of an Athena made otherwise");
-    io_size(io, &a->budget), io_bool(io, &a->hers);
+    io_size(io, &a->budget), io_size(io, &a->deep_most), io_size(io, &a->line), io_bool(io, &a->hers);
+    if (!io->out) athena_bound(a, a->budget, a->deep_most);
     io_size(io, &a->ledger_n), io_fixed(io, &a->ledger, a->ledger_n, 1); /* what she has heard */
+    bool told = io->out && a->organ;
+    if (told) a->organ(a, io->file, "levels");
     if (io->out) rings_settle(&a->rings), holarchy_save(&a->h, io->file);
     else holarchy_load(&a->h, io->file);
+    if (told) a->organ(a, io->file, "counters");
     counters_io(io, &a->cs);
+    if (told) a->organ(a, io->file, "steps");
     steps_io(io, &a->st);
+    if (told) a->organ(a, io->file, "mouth");
     if (io->out) simplex_save(&a->mouth, io->file);
     else simplex_load(&a->mouth, io->file);
+    if (told) a->organ(a, io->file, "figures");
     rings_io(io, &a->rings);
+    if (told) a->organ(a, io->file, "binder");
     holarchy_registers_io(io, &a->reg);
     io_word(io, "whole");
+    if (told) a->organ(a, io->file, NULL);
 }
 
 void athena_save(Athena *a, const char *path) {
@@ -206,6 +231,11 @@ void athena_load(Athena *a, const char *path) {
     athena_io(&(Io){f, false}, a);
     if (fgetc(f) != EOF) refuse("a state with more than her in it");
     fclose(f);
+}
+
+void athena_bound(Athena *a, size_t budget, size_t deep) {
+    a->budget = budget, a->deep_most = deep;
+    for (size_t k = 0; k < a->h.n; k++) a->h.lv[k].m.deep_most = deep;
 }
 
 void athena_hear(Athena *a, size_t symbol) { holarchy_hear(&a->h, symbol); }
