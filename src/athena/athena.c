@@ -58,6 +58,27 @@ void athena_know_one(Athena *a, const char *name, Knower k) {
 
 static void known(Athena *a, const char *name, Knower k) { athena_know_one(a, name, k); }
 
+/* Write with the learned class of the prompt. Its bag is spent by
+ * completed units in holarchy_say. A positive ratio x over the lower
+ * wave earns at most the extra (x-1)/(x+1). Silence earns nothing.
+ * Thus the upper class cannot veto the lower continuation or create
+ * a letter with no incoming flow. A turn keeps its own interior. */
+static bool support(void *self, size_t *tilt, size_t n, size_t *state) {
+    Holarchy *h = self;
+    Registers *r = h->binder;
+    if (!h->saying || (r && r->here < r->n_reach && r->reach[r->here].apart)) return false;
+    Knower voice = holarchy_voice(h);
+    if (!voice.says(h,tilt,n,state)) return false;
+    size_t one = (size_t)1 << HOLD_FRACTION;
+    bool any = false;
+    for (size_t k = 0; k < n; k++) {
+        size_t x = tilt[k];
+        tilt[k] = x > one ? (one+one)*x/(one+x) : one;
+        any |= tilt[k] > one;
+    }
+    return any;
+}
+
 /* The laboratory supplies its own slots. A persisted instance has
  * one wiring and a corresponding complete state walk. */
 static void instance(Athena *a) {
@@ -68,6 +89,7 @@ static void instance(Athena *a) {
         a->cs.first = r->first, a->cs.banded = r->kinds;
         a->hearing = &a->comparisons;
         r->peer = hearing_init(a->hearing,r->kinds,a->eye ? a->eye : a->card);
+        a->hearing->turns = r;
         a->hearing->rule = VOTE_COVERAGE;
         r->timed = r->relative = a->entrances.relative = true;
         r->entry = &a->entrances, r->boundary = &a->h.lv[0].m;
@@ -75,7 +97,12 @@ static void instance(Athena *a) {
     if (a->made.bound) {
         Registers *r = &a->reg;
         r->earned = r->conditional = r->anchor = r->immediate = r->review = true;
-        r->boundary = r->continue_path = r->two_sided = true;
+        r->boundary = r->continue_path = r->two_sided = r->witnessed = true;
+        if (a->h.n > 1) {
+            Knower k = holarchy_voice(&a->h);
+            a->h.voiced = true, k.says = support;
+            known(a,"class",k);
+        }
     }
 }
 

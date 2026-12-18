@@ -528,6 +528,16 @@ static void run_check(void) {
         printf("after '%s' one says '", prompts[i]), said(&one, prompts[i], 24, stdout);
         printf("' and the other '"), said(&two, prompts[i], 24, stdout), printf("'\n");
     }
+    /* Cross a checkpoint in the middle of a real saying. This
+     * exercises the partially spent class, not just the classes
+     * as they stood at the end of a training file. */
+    holarchy_reset(&one.h);
+    for (const char *q = prompts[0]; *q; q++) athena_hear(&one,(unsigned char)*q);
+    for (size_t k = 0; k < 19; k++) (void)athena_say(&one);
+    athena_save(&one,s2);
+    athena_free(&two), made(&two,m), athena_load(&two,s2);
+    for (size_t k = 0; k < 64; k++)
+        if (athena_say(&one) != athena_say(&two)) refuse("a voice that changed across its state");
     unlink(s1), unlink(s2), unlink(s3), rmdir(dir);
     free(s1), free(s2), free(s3), free(b2), free(b3), free(w);
     athena_free(&one), athena_free(&two);

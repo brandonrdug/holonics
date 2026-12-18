@@ -1356,6 +1356,7 @@ static Reach *reach_at(Registers *r, size_t k) { /* place k's passage, made empt
 }
 
 static void passage_rest(Reach *g) { /* a prompt's start, or a rest the caller says: the passage let go */
+    g->composed = false, bf_clear(&g->own);
     g->hist.n = g->regs.n = 0, g->stretch.n = 0, row_put(&g->stretch, 0);
     g->from = NONE, g->last = START, g->open = 0, g->pending = NONE, g->told = NONE, g->at = 0, g->hub = NONE;
     g->units = 0, g->second = g->second_before = NONE;
@@ -2144,6 +2145,7 @@ static void unit_ends(Registers *r, Reach *g, bool learn) {
     }
     size_t role = g->regs.n / REG - g->stretch.at[g->stretch.n - 1];
     g->pending = g->regs.n / REG;
+    if (g->composed) bf_set(&g->own,g->pending);
     size_t reg[REG] = {start, n, role, g->last, u, NONE, g->open > 0, false, g->units, NONE};
     for (size_t i = 0; i < REG; i++) row_put(&g->regs, reg[i]);
     g->last = u != NONE ? r->kinds + u : WEFT; /* a register, its own unit as the hub the next one follows (one weft mark for every
@@ -2307,12 +2309,12 @@ static void bound_heard(Registers *r, size_t sym, bool learn, bool heed) {
     }
     if (r->any) {
         if (r->sep[sym]) {
-            unit_ends(r, g, learn), row_put(&g->hist, sym);
+            unit_ends(r, g, learn), g->composed = false, row_put(&g->hist, sym);
             if (r->rest[sym]) {
                 g->pending = NONE, stretch_ends(r, g, learn);
                 if (is_rest(r, sym) && y1 != NONE && is_rest(r, y1)) /* a rest of the caller's again at once (a blank line) ends the
                                                                        * passage */
-                    g->hist.n = g->regs.n = 0, g->stretch.n = 0, row_put(&g->stretch, 0), g->told = NONE;
+                    g->hist.n = g->regs.n = 0, g->stretch.n = 0, row_put(&g->stretch, 0), g->told = NONE, bf_clear(&g->own);
                 g->last = START, g->open = 0;
             } else if (sym != r->space) {
                 if (g->pending != NONE) reg_at(g, g->pending)[REG_RIGHT] = sym, reg_at(g, g->pending)[REG_BEFORE] = is_bracket(r, sym, 1), g->pending = NONE;
@@ -2321,6 +2323,7 @@ static void bound_heard(Registers *r, size_t sym, bool learn, bool heed) {
             }
         } else {
             if (g->from == NONE) g->from = g->hist.n;
+            if (r->witnessed && !learn && !heed) g->composed = true;
             row_put(&g->hist, sym);
         }
     }
@@ -2472,6 +2475,10 @@ static bool bound_says(Registers *r, size_t *tilt, size_t n_sym, size_t *state) 
     if (g->apart || !r->any) return false;
     size_t cell = 0, y = nomination(r, g, &cell);
     if (y == NONE || y >= n_sym) return false;
+    /* Following a spelling leaves it in the context. It cannot also
+     * become independent evidence for lending that spelling back.
+     * A real occurrence, even of the same word, has its own bit. */
+    if (g->hub == NONE && g->told != NONE && bf_has(&g->own,g->told)) return false;
     if (g->branches && alternatives(r,g,tilt,n_sym)) {
         *state = 0;
         return true;
@@ -2564,7 +2571,10 @@ static void binder_room(Registers *r) { /* its counts and cut, once the kinds ar
 void holarchy_registers_free(Registers *r) {
     forget_conditions(r), free(r->pending);
     bf_free(&r->honoured), bf_free(&r->previous), bf_free(&r->connectors);
-    for (size_t k = 0; k < r->n_reach; k++) free(r->reach[k].hist.at), free(r->reach[k].regs.at), free(r->reach[k].stretch.at), free(r->reach[k].text.at);
+    for (size_t k = 0; k < r->n_reach; k++) {
+        Reach *g = r->reach+k;
+        bf_free(&g->own), free(g->hist.at), free(g->regs.at), free(g->stretch.at), free(g->text.at);
+    }
     if (r->h && r->h->binder == r) r->h->binder = NULL;
     runs_free(&r->encounters), free(r->exchange), free(r->candidates);
     runs_free(&r->links), free(r->visits), free(r->onset);
@@ -2644,14 +2654,27 @@ static Lending *lendings_loaded(FILE *f, size_t *n, size_t *cap) {
 
 /* What the head and the levels leave out: the binder's cut as level 0 last took it, the last unit level 1 heard at her place, each
  * of level 1's ports' first letter, the units the lendings took while she said, and where her writing stood. */
+static void io_runs(Io *io, Runs *r);
+
 static void holarchy_more(Io *io, Holarchy *h) {
-    if (h->voiced) refuse("a holarchy that voices its class written: its saying is not written yet");
     io_size(io, &h->cut0_of), io_run(io, &h->cut0, &h->n_cut0, &h->cut0_cap, sizeof *h->cut0);
     io_size(io, &h->last_unit), io_run(io, &h->first, &h->n_first, &h->first_cap, sizeof *h->first);
     io_size(io, &h->wrote_from), io_run(io, &h->wrote, &h->n_wrote, &h->wrote_cap, sizeof *h->wrote);
     io_fixed(io, &h->wrote_in, h->n_wrote, sizeof *h->wrote_in);
     if (!io->out) h->wrote_in = resized(h->wrote_in, h->wrote_cap, sizeof *h->wrote_in); /* its room the units' (holarchy_say) */
     io_size(io, &h->said_class), io_size(io, &h->said_units), io_bool(io, &h->writing), io_bool(io, &h->say_began);
+    if (h->voiced) {
+        /* Between two symbols the held class has already paid for
+         * the completed units. Keep its exact remaining prefix sums. */
+        io_word(io,"spoken class");
+        Saying *s = &h->said;
+        io_size(io,&h->said_drawn_cap), io_fixed(io,&h->said_drawn,h->said_drawn_cap,sizeof *h->said_drawn);
+        io_size(io,&s->rest), io_bytes(io,s->all,sizeof s->all);
+        io_runs(io,&s->runs);
+        size_t used = hold_product(s->runs.n_nodes,SAY_FIELDS<<1,"a class's spelling counts");
+        io_fixed(io,&s->sum,used,sizeof *s->sum);
+        if (!io->out) s->sum_cap = used;
+    }
 }
 
 void holarchy_save(Holarchy *h, void *file) {
@@ -2730,6 +2753,7 @@ static void io_reach(Io *io, Reach *g) {
                       &g->remaining, &g->branches, &g->told, &g->at, &g->hits, &g->tries, &g->y1, &g->y2, &g->text_from};
     for (size_t i = 0; i < sizeof word / sizeof *word; i++) io_size(io, word[i]);
     io_review(io, &g->order), io_bool(io, &g->apart);
+    io_bool(io,&g->composed), io_bits(io,&g->own);
     if (g->recent.n || g->recent.at) refuse("a passage's recent returns written: theirs is not written yet");
 }
 
@@ -2739,7 +2763,7 @@ void holarchy_registers_io(Io *io, Registers *r) {
         r->prior.n || r->pending_n || r->stationary.ports)
         refuse("a laboratory binder in an instance");
     bool *policy[] = {&r->earned,&r->conditional,&r->anchor,&r->immediate,&r->review,&r->boundary,
-                      &r->continue_path,&r->priced,&r->roles,&r->remember,&r->retain_counts,&r->surplus,&r->two_sided};
+                      &r->continue_path,&r->priced,&r->roles,&r->remember,&r->retain_counts,&r->surplus,&r->two_sided,&r->witnessed};
     for (size_t i = 0; i < sizeof policy/sizeof *policy; i++) {
         bool expected = *policy[i];
         io_bool(io,&expected);
@@ -2772,7 +2796,10 @@ void holarchy_registers_io(Io *io, Registers *r) {
     size_t reaches = r->n_reach;
     io_size(io, &reaches);
     if (!io->out) { /* the passages it had let go, and as many made as were written */
-        for (size_t k = 0; k < r->n_reach; k++) free(r->reach[k].hist.at), free(r->reach[k].regs.at), free(r->reach[k].stretch.at), free(r->reach[k].text.at);
+        for (size_t k = 0; k < r->n_reach; k++) {
+            Reach *g = r->reach+k;
+            bf_free(&g->own), free(g->hist.at), free(g->regs.at), free(g->stretch.at), free(g->text.at);
+        }
         free(r->reach), r->reach = nought(reaches + 1, sizeof *r->reach), r->n_reach = reaches;
     }
     for (size_t k = 0; k < r->n_reach; k++) io_reach(io, &r->reach[k]);

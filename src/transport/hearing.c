@@ -67,6 +67,37 @@ static PopulationRead population_of(const Hearing *h) {
     return p;
 }
 
+/* A name after a run of many turns need not name the final turn.
+ * In a figure with N observations let B have the current kind of
+ * beginning (an entrance or a continuation), and A the proposed
+ * exit. At least A+B-N of them, if positive, have both. These are
+ * the only votes the two marginal tables can certify together.
+ * The entrance and exit need not use the same symbol. */
+static void witnessed_exits(const Hearing *h, size_t *names) {
+    const Rings *r = h->turns;
+    if (!r || !r->o_cap) return;
+    bool *possible = nought(r->o_cap,sizeof *possible);
+    for (size_t j = 0; j < r->n_figure; j++) {
+        const Figure *f = r->figure+j;
+        size_t starts = 0;
+        for (size_t i = 0; i < f->before.len; i++) starts += f->before.n[i];
+        if (starts > f->held) refuse("more entrances than turns");
+        size_t other = r->began == NONE ? starts : f->held-starts;
+        for (size_t i = 0; i < f->after.len; i++)
+            if (f->after.n[i] > other && f->after.sym[i] < r->o_cap) possible[f->after.sym[i]] = true;
+    }
+    size_t choices = 0;
+    for (size_t i = 0; i < h->fit.n; i++) {
+        size_t k = h->fit.label[i];
+        choices += names[i] && k < r->o_cap && possible[k];
+    }
+    if (choices > 1) for (size_t i = 0; i < h->fit.n; i++) {
+        size_t k = h->fit.label[i];
+        if (k >= r->o_cap || !possible[k]) names[i] = 0;
+    }
+    free(possible);
+}
+
 static bool read_turn(void *self, const Met *raw, size_t n, size_t period, bool learn) {
     Hearing *h = self;
     Comparisons *c = &h->fit;
@@ -98,6 +129,7 @@ static bool read_turn(void *self, const Met *raw, size_t n, size_t period, bool 
      * restrict just the vote, before the observing turn can join. */
     if (c->n && h->rule == VOTE_COVERAGE) {
         PopulationRead p = population_of(h);
+        witnessed_exits(h,p.names);
         h->forecast = comparisons_among(c,p.names,1);
         free(p.grades);
     }

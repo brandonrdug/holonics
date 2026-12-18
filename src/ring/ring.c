@@ -315,6 +315,22 @@ static void lay(Rings *r) { /* the figures start again over the rings as they no
  * the turn only where its phase saves more a symbol than the figures do; else it is kept above the turn. */
 static void adopt(Rings *r, size_t period, size_t phase, bool up);
 
+/* The measure between exterior symbols is observed independently of
+ * the interior frames. A succession of turns may have just one pair
+ * of exterior symbols. Keep the common period only as a witness to
+ * boundaries. It cannot nominate a period for the interior. */
+static void completed(Rings *r) {
+    size_t d = r->length;
+    if (!d) return;
+    if (!r->shortest || d < r->shortest) r->shortest = d, r->complete = 0;
+    r->complete += d == r->shortest;
+    while (d) {
+        size_t next = r->common%d;
+        r->common = d, d = next;
+    }
+    r->length = 0;
+}
+
 static void keep(Rings *r) {
     rings_settle(r);
     size_t places = r->places, best = NONE, most = 0, saved = 0;
@@ -350,7 +366,13 @@ static void keep(Rings *r) {
                                      * the turn is already bounded by what lies between, and a ring longer than it lies above it (with
                                      * 26 figures founded by the 1,568th turn, a ring of two digits saved more than they did and went
                                      * into the turn on the whole rung, and no figure closed a turn again) */
-    bool up = r->n_above || bounded || (r->scored && hold_product(saved, r->scored, "what a ring saves") <= hold_product(figures, counted, "what the figures save"));
+    /* The new period already paid for its name twice. When the
+     * lengthened turn also coincides with the repeated exterior
+     * boundary, individual rows cannot claim the whole figure. */
+    bool witnessed = r->entry && r->common && r->shortest == r->common && r->complete > hold_places(r->runs);
+    bool fits = witnessed && r->common/places == period && !(r->common%places);
+    bool up = r->n_above || (witnessed && places == r->common) ||
+        (!fits && (bounded || (r->scored && hold_product(saved, r->scored, "what a ring saves") <= hold_product(figures, counted, "what the figures save"))));
     adopt(r, period, phase, up);
     if (r->names) adopt(r->names, period, phase, up); /* the tier that names takes the same ring */
 }
@@ -872,7 +894,7 @@ void rings_other(Rings *r, size_t sym, bool learns) {
     if (r->names) tier_sync(r), rings_other(r->names, sym, learns);
     r->q_said = false;
     if (learns) {
-        if (r->in_run) r->runs++, r->in_run = false; /* a run of kinds ended */
+        if (r->in_run) completed(r), r->runs++, r->in_run = false;
         others_room(r, sym), r->o_seen[sym]++, r->others++;
         r->cut += rings_place(r) != 0; /* it cut a turn short */
         if (r->closed != NONE && r->heard_close) named_more(&r->figure[r->closed].after, sym);
@@ -896,6 +918,7 @@ void rings_follow(Rings *r, size_t sym) {
     }
     if (r->reading) return_turn(r, NONE, false);
     entry_inside(r,false);
+    if (r->entry && !rings_place(r)) r->began = r->other;
     if (r->undealt) deal(r); /* by the symbol before it, while that is still held */
     r->other = r->closed = NONE;
     size_t F = r->n_figure;
@@ -944,6 +967,7 @@ void rings_heed(Rings *r, size_t sym) {
     }
     if (r->reading) return_turn(r, NONE, false);
     entry_inside(r,false);
+    if (r->entry && !rings_place(r)) r->began = r->other;
     if (r->undealt) deal(r); /* by the symbol before it, while that is still held */
     r->other = r->closed = NONE, r->saying = NONE;
     size_t p = rings_place(r);
@@ -1064,7 +1088,7 @@ void rings_hear(Rings *r, size_t sym) {
     if (sym >= K) refuse("a symbol past the kinds the rings were given");
     if (r->reading) return_turn(r, NONE, true);
     entry_inside(r,true);
-    r->in_run = true;
+    r->in_run = true, r->length++;
     if (r->names) tier_sync(r), rings_hear(r->names, sym); /* the tier hears first: a ring kept now is taken there after it */
     if (r->knows) {
         if (r->n_ring && !p) r->began = r->unpaired && r->unnamed ? NONE : r->other; /* a turn begins: after the symbol just heard, where that was no kind of hers */
@@ -3435,40 +3459,43 @@ static void io_card(Io *io, Rings *r) {
                            r->zones_c ? by_coarse_room(r) : 0, r->zones_c ? r->laid * fig_coarse_room(r) : 0, r->pools_laid * fig_place_room(r),
                            r->pools_laid * fig_context_room(r), r->zones_c ? r->pools_laid * fig_coarse_room(r) : 0}, all = 0;
     for (size_t i = 0; i < COUNTS; i++) all = hold_sum(all, room[i], "the rings' counts");
-    unsigned char *b = malloc(all + 1), *at[COUNTS];
-    for (size_t i = 0, off = 0; i < COUNTS; off += room[i++]) at[i] = b + off;
-    if (io->out) {
-        size_t addr[COUNTS] = {o->g_place, o->g_context, o->f_place, o->f_context, o->g_coarse, o->f_coarse, o->p_place, o->p_context, o->p_coarse};
-        for (size_t i = 0; i < COUNTS; i++)
-            if (room[i]) card_get(r->card, at[i], addr[i], room[i]);
-        io_bytes(io, b, all);
-    } else {
-        io_bytes(io, b, all);
+    if (!io->out) {
         unlay(r);
         size_t *span[] = {&o->f_place, &o->f_context, &o->p_place, &o->p_context, &o->p_coarse};
         for (size_t k = 0; k < sizeof span / sizeof *span; k++) *span[k] = card_span(r->card);
         o->g_place = card_alloc(r->card, room[G_PLACE]), o->g_context = card_alloc(r->card, room[G_CONTEXT]);
-        card_hold(r->card, o->f_place, room[F_PLACE]), card_hold(r->card, o->f_context, room[F_CONTEXT]);
-        card_put(r->card, o->g_place, at[G_PLACE], room[G_PLACE]), card_put(r->card, o->g_context, at[G_CONTEXT], room[G_CONTEXT]);
-        if (room[F_PLACE]) card_put(r->card, o->f_place, at[F_PLACE], room[F_PLACE]), card_put(r->card, o->f_context, at[F_CONTEXT], room[F_CONTEXT]);
         o->zones_c = r->zones_c;
-        if (r->zones_c) {
-            o->g_coarse = card_alloc(r->card, room[G_COARSE]), o->f_coarse = card_span(r->card), card_hold(r->card, o->f_coarse, room[F_COARSE]);
-            card_put(r->card, o->g_coarse, at[G_COARSE], room[G_COARSE]);
-            if (room[F_COARSE]) card_put(r->card, o->f_coarse, at[F_COARSE], room[F_COARSE]);
-        }
-        if (room[P_PLACE]) {
-            card_hold(r->card, o->p_place, room[P_PLACE]), card_hold(r->card, o->p_context, room[P_CONTEXT]);
-            card_put(r->card, o->p_place, at[P_PLACE], room[P_PLACE]), card_put(r->card, o->p_context, at[P_CONTEXT], room[P_CONTEXT]);
-        }
-        if (room[P_COARSE]) card_hold(r->card, o->p_coarse, room[P_COARSE]), card_put(r->card, o->p_coarse, at[P_COARSE], room[P_COARSE]);
-        card_wait(r->card);
+        if (r->zones_c) o->g_coarse = card_alloc(r->card,room[G_COARSE]), o->f_coarse = card_span(r->card);
     }
+    /* The host already has the figures' mirror. One figure's room
+     * suffices to stream the complete card state in the same order,
+     * including the pools which have no corresponding host table. */
+    size_t addr[COUNTS] = {o->g_place,o->g_context,o->f_place,o->f_context,o->g_coarse,o->f_coarse,
+                           o->p_place,o->p_context,o->p_coarse};
+    size_t chunk = figure_room(r);
+    if (!chunk) chunk = all; /* before a first ring only the ground is laid */
+    unsigned char *b = nought(chunk+1,1);
+    for (size_t i = 0; i < COUNTS; i++) {
+        if (!io->out && room[i] && i != G_PLACE && i != G_CONTEXT && i != G_COARSE)
+            card_hold(r->card,addr[i],room[i]);
+        for (size_t at = 0; at < room[i];) {
+            size_t n = room[i]-at < chunk ? room[i]-at : chunk;
+            if (io->out) card_get(r->card,b,addr[i]+at,n);
+            io_bytes(io,b,n);
+            if (!io->out) card_put(r->card,addr[i]+at,b,n);
+            at += n;
+        }
+    }
+    if (!io->out) card_wait(r->card);
     free(b);
 }
 
 void rings_io(Io *io, Rings *r) {
     io_word(io, "rings");
+    if (r->entry) {
+        io_word(io,"durations");
+        io_size(io,&r->length), io_size(io,&r->common), io_size(io,&r->shortest), io_size(io,&r->complete);
+    }
     if (r->names || r->n_clocks || ((r->timed || r->relative) && !r->entry))
         refuse("a laboratory tier or an unowned clock written");
     /* The peer and entry clock are owned and visited by Athena.

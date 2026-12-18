@@ -83,6 +83,16 @@ static bool named_served(Athena *a, size_t slots) { /* her side: each turn put, 
 }
 
 typedef void Ask(void *ctx, size_t i, unsigned char *out);
+/* With a single zoned instance, the workers can use their host
+ * mirror for the interior. Every whole-turn score goes through
+ * named_apart to the parent. No child enters a card context, and
+ * the parent need not stage another copy of all the figures. */
+static bool resident(const Athena *a) {
+    const Rings *r = &a->rings;
+    return a->card && card_processors(a->card)>1 && r->zoned && r->knows && r->n_ring && r->n_figure &&
+        !r->names && !r->follows && r->peer.self == &a->comparisons;
+}
+
 /* Questions 0 to n: those from `alone` on a process each, forked as the hearing left her from whichever process is free, and then
  * those under `alone` in the process each is dealt to, in turn (a raster asked after a row read what the row left in its process,
  * and its answer hung on which process asked it). */
@@ -130,7 +140,10 @@ static unsigned char *asked_apart(Athena *a, size_t forks, size_t n, size_t alon
             fflush(stderr), _exit(0);
         }
     }
-    if (served) rings->apart = NULL, rings_surface(rings, a->card); /* here, the rings on the card while they ask */
+    if (served) {
+        rings->apart = NULL;
+        if (!resident(a)) rings_surface(rings,a->card);
+    }
     for (size_t w = 0, status = 0, left = ways < n ? ways : n; left;) { /* its own workers only: the caller may have children of its own */
         bool any = served && named_served(a, ways < n ? ways : n);
         for (w = 0; w < ways && w < n; w++) {
@@ -143,7 +156,10 @@ static unsigned char *asked_apart(Athena *a, size_t forks, size_t n, size_t alon
         }
         if (!any) sched_yield();
     }
-    if (served) rings_surface(rings, NULL), munmap(apart.room, ways * apart.slot + 1), apart.room = NULL; /* and off it again */
+    if (served) {
+        if (!resident(a)) rings_surface(rings,NULL);
+        munmap(apart.room, ways * apart.slot + 1), apart.room = NULL;
+    }
     munmap(next, sizeof *next);
     free(worker);
     return all;
@@ -442,7 +458,10 @@ void panel_ask(Athena *a, const Panel *p, FILE *out, FILE *log) {
     if (!pf) refuse("a panel to ask");
     holarchy_ask(h, true); /* the questions teach nothing */
     if (a->hearing) hearing_detach(a->hearing); /* no card pointers in a question's child */
-    if (card) holarchy_surfaces(h, a->crew, NULL), rings_surface(rings, NULL); /* one place a symbol at a time: on the cores */
+    if (card) {
+        holarchy_surfaces(h,a->crew,NULL);
+        if (!resident(a)) rings_surface(rings,NULL);
+    }
     size_t asked_from = now_ms();
     char (*line)[4096] = NULL;
     size_t n_rows = 0, rows_cap = 0, turn = rings_places(rings), side = 1, names[256], n_names = 0, n_shown = 0, line_n = turn + 3;
@@ -524,7 +543,7 @@ void panel_ask(Athena *a, const Panel *p, FILE *out, FILE *log) {
             size_t right1 = 0, a_name1 = 0, figures_were = rings->n_figure;
             rings->unnamed = way; /* taught in turn, a shown raster has no name before it: it teaches the figure that scored it best
                                    * (where it founded a figure of the line end its own, 198 of them took 61 of 304 names) */
-            if (way && card) rings_surface(rings, card); /* taught in turn, here: the rings' scoring back on the card */
+            if (way && card && !resident(a)) rings_surface(rings, card);
             size_t fig = 0, pair = 0, pot = 0, active = 0, total = 0, outside = 0;
             size_t gained = 0, lost = 0, common = 0;
             for (size_t q = 0, said; q < n_shown; q++) { /* a raster she never heard, with no name before it */
@@ -570,7 +589,7 @@ void panel_ask(Athena *a, const Panel *p, FILE *out, FILE *log) {
             }
         }
         holarchy_ask(h, true), rings->unnamed = false;
-        if (card) rings_surface(rings, NULL); /* and off it again for the processes */
+        if (card && !resident(a)) rings_surface(rings, NULL);
         panel_keep(a); /* what the teaching left her with */
         unsigned char *after = asked_apart(a, p->forks, n_names * asks, 0, n_names, asks, sizeof(size_t), ask_began, &g);
         for (size_t i = 0, said; i < n_names * asks; i++) memcpy(&said, after + i * sizeof said, sizeof said), began += said - pixel_first < pixel_kinds;

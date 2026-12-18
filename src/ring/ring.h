@@ -189,6 +189,7 @@ typedef struct Rings {
     size_t *o_seen, *o_began, o_cap, others, cut; /* and how many such symbols were heard, and how many cut a turn short */
     size_t runs, best_was;   /* the runs of kinds that another symbol ended; the period that saved most at the doubling before */
     bool in_run;
+    size_t length, common, shortest, complete; /* observed durations between exterior symbols */
     /* The rings that name (rings_name): a tier of their own over the same rings, a figure a name, each turn joining the figure of
      * the symbol it began after (by_name), and a figure's cell counted at a zone about the turn's own centre (zoned), not at its
      * place, so a figure moved is the same figure. Along each ring the zone is the place less the centre in steps of two to the

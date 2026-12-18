@@ -12,6 +12,7 @@ enum VoteRule { VOTE_SHARE, VOTE_FRONTIER, VOTE_RESERVE, VOTE_LOCAL, VOTE_COVERA
 typedef struct {
     Comparisons fit;
     Card *card;
+    const Rings *turns;  /* each figure's incidence at the two boundaries */
     Evidence *by, pooled;
     size_t room, kinds, grade, *x, cap, *counts, delay, tested;
     Verdict forecast;

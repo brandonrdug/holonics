@@ -248,6 +248,8 @@ typedef struct {
     size_t told, at, hits, tries, y1, y2; /* the register told (NONE: none), how far, its edge's hits and tries; the last two symbols
                                            * heard */
     bool apart;                        /* the last symbol was another's */
+    bool composed;                     /* part of the current spelling came from her own mouth */
+    BitField own;                      /* completed registers with some part composed here */
     Row text;                          /* the place's last symbols heard, for the cut: from text_from on */
     size_t text_from;
 } Reach;
@@ -325,7 +327,7 @@ typedef struct Registers {
     const char *traced;
     Reviews check_role;
     bool anchor, immediate, review, paths, grouped;
-    bool earned, conditional, surplus, priced, boundary, continue_path, two_sided;
+    bool earned, conditional, surplus, priced, boundary, continue_path, two_sided, witnessed;
 } Registers;
 void holarchy_registers_init(Registers *r, Holarchy *h);
 void holarchy_registers_free(Registers *r);

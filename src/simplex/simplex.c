@@ -614,7 +614,14 @@ static void lent_io(Io *io, Lent *l) {
     bool *truth[] = {&l->whole, &l->claims, &l->priced, &l->escape};
     for (size_t i = 0; i < sizeof word / sizeof *word; i++) io_size(io, word[i]);
     for (size_t i = 0; i < sizeof truth / sizeof *truth; i++) io_bool(io, truth[i]);
-    io_fixed(io, &l->port, l->len, sizeof *l->port), io_fixed(io, &l->mass, l->len, sizeof *l->mass), io_fixed(io, &l->before, l->len + 1, sizeof *l->before);
+    io_fixed(io, &l->port, l->len, sizeof *l->port), io_fixed(io, &l->mass, l->len, sizeof *l->mass);
+    /* A higher numbered loan can leave a gap with no allocation.
+     * Its empty prefix has exactly the same representation as an
+     * explicitly cleared loan. Keep the single zero in the stream. */
+    if (io->out && !l->len) {
+        size_t zero = 0;
+        io_size(io,&zero);
+    } else io_fixed(io, &l->before, l->len + 1, sizeof *l->before);
     if (!io->out) l->cap = l->len + 1, l->flowed = l->then = NULL, l->flowed_cap = l->then_cap = 0;
 }
 static void lent_saved(FILE *f, const Lent *l) { lent_io(&(Io){f, true}, (Lent *)l); }
