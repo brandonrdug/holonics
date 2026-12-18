@@ -107,8 +107,13 @@ static void lend_heard(const Holarchy *h, Scratch *sc, Lendings *P, const size_t
     size_t since = P->prompt_at < n ? P->prompt_at : n;
     for (size_t j = 0; j < P->n_lending; j++) {
         Lending *g = &P->lending[j];
-        lay(h, sc, g, seq[n - 1], true);
-        if (n - 1 - since >= g->span) lay(h, sc, g, seq[n - 1 - g->span], false);
+        /* A full window replacing one unit by the same unit has
+         * exactly the same prefix counts, including the dead count. */
+        bool full = n-since > g->span;
+        if (!full || seq[n-1] != seq[n-1-g->span]) {
+            lay(h,sc,g,seq[n-1],true);
+            if (full) lay(h,sc,g,seq[n-1-g->span],false);
+        }
         if (g->dead << 1 > g->runs.n_nodes) { /* most of its runs begin none of its units: laid again */
             lending_clear(g);
             for (size_t i = n - since > g->span ? n - g->span : since; i < n; i++) lay(h, sc, g, seq[i], true);

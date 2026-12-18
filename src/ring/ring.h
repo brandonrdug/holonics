@@ -567,6 +567,7 @@ typedef struct {
     size_t n_place, here;
     Try *tries;
     size_t n_tries, tries_cap, n_dead;
+    size_t discarded;                  /* dead total at the last purge of kept tries, a derived cache */
     Reveals *pair;                     /* each (rest, reveal) met, made on its first stretch */
     size_t n_pair, pair_cap, *pair_order; /* and in the order of (rest, reveal), found by halving (by rest times kinds and reveal
                                         * the table was the kinds squared, and a level whose kinds are its units could not hold it) */

@@ -1665,21 +1665,32 @@ static bool vector_same(const Vector *a, const Vector *b) {
  * row's length, and the two merged down into their place, which a term is written to only after it has been read. */
 static void vector_take_from(Vector *v, span c, const Vector *row, size_t from) {
     size_t m = row->n, w;
-    if (!m) return;
+    if (!m || !c) return;
     while (from < v->n && v->term[from].col < row->term[0].col) from++; /* the terms before the row's first column stay */
+    if (m == 1 && from < v->n && v->term[from].col == row->term[0].col) {
+        span delta = row->term[0].val == 1 ? c : ring_times(c,row->term[0].val);
+        v->term[from].val = ring_less(v->term[from].val,delta);
+        if (!v->term[from].val) {
+            v->n--;
+            memmove(v->term+from,v->term+from+1,(v->n-from)*sizeof *v->term);
+        }
+        return;
+    }
     v->term = room_for(v->term, &v->cap, v->n + m, sizeof *v->term);
     Term *t = v->term, *rest = t + from + m;
     size_t n = v->n - from, i = 0, j = 0;
     memmove(rest, t + from, n * sizeof *t);
-    for (w = from; i < n || j < m;) {
+    for (w = from; j < m;) {
         span val;
         size_t col;
-        if (j == m || (i < n && rest[i].col < row->term[j].col)) col = rest[i].col, val = rest[i].val, i++;
+        if (i < n && rest[i].col < row->term[j].col) col = rest[i].col, val = rest[i].val, i++;
         else if (i == n || row->term[j].col < rest[i].col) col = row->term[j].col, val = ring_less(0, ring_times(c, row->term[j].val)), j++;
         else col = rest[i].col, val = ring_less(rest[i].val, ring_times(c, row->term[j].val)), i++, j++;
         if (val) t[w++] = (Term){col, val};
     }
-    v->n = w;
+    /* Everything beyond the last column of the other row is intact. */
+    if (i < n) memmove(t+w,rest+i,(n-i)*sizeof *t);
+    v->n = w+(n-i);
 }
 
 static void vector_take(Vector *v, span c, const Vector *row) { vector_take_from(v, c, row, 0); }
@@ -2622,10 +2633,16 @@ static void heard_rest(Steps *s, size_t sym) {
     if (!c->own && c->n_seg != NONE) stretch_own(s, c, sym, s->heard); /* one place at a time: its own part made now */
     if (c->own) stretch_learn(s, sym);
     c->own = false;
-    size_t left = 0;
-    for (size_t k = 0; k < s->n_kept; k++)
-        if (!s->tries[s->kept[k]].dead) s->kept[left++] = s->kept[k];
-    s->n_kept = left;
+    /* All retirements pass through try_dies. Keep the same point
+     * of removal, but pass over the ordered list only when at
+     * least one try has retired since the last visit. A restored
+     * instance starts with a cold cache. */
+    if (s->discarded != s->n_dead) {
+        size_t left = 0;
+        for (size_t k = 0; k < s->n_kept; k++)
+            if (!s->tries[s->kept[k]].dead) s->kept[left++] = s->kept[k];
+        s->n_kept = left, s->discarded = s->n_dead;
+    }
     if (s->heard & (s->heard - 1)) return;
     tries_weighed(s); /* what she has heard has doubled */
 }
@@ -3572,6 +3589,7 @@ void steps_io(Io *io, Steps *s) {
     if (!io->out) s->place = nought(s->n_place + 1, sizeof *s->place);
     for (size_t k = 0; k < s->n_place; k++) io_course(io, &s->place[k]);
     io_size(io, &s->n_tries), io_size(io, &s->n_dead);
+    if (!io->out) s->discarded = 0;
     if (!io->out) s->tries = nought(s->n_tries + 1, sizeof *s->tries), s->tries_cap = s->n_tries + 1;
     for (size_t i = 0; i < s->n_tries; i++) io_try(io, s, &s->tries[i]);
     io_size(io, &s->n_pair);
