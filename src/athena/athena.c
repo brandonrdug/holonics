@@ -93,6 +93,7 @@ static void instance(Athena *a) {
         a->hearing->rule = VOTE_COVERAGE;
         r->timed = r->relative = a->entrances.relative = true;
         r->entry = &a->entrances, r->boundary = &a->h.lv[0].m;
+        a->h.turn_read = &r->reading;
     }
     if (a->made.bound) {
         Registers *r = &a->reg;

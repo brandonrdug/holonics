@@ -176,6 +176,7 @@ typedef struct {
     size_t *v_ground, *v_held, v_cap;  /* a saying's room: by symbol */
     bool many;                         /* the moment is of many places */
     bool read_structure;               /* placed knowers only read the spelling tree's structure during a moment */
+    const bool *turn_read;             /* at her place a whole turn is awaiting its successor */
     bool masked;                       /* set by the caller: in a moment of many places, a run the separators do not end ends where
                                         * the certainty halved a symbol before, so no place waits on the card's answer to cut
                                         * (Neon's per-place masking, Fable's plan work 5: an experiment) */

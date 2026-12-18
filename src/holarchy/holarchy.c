@@ -797,7 +797,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         }
         crew_run(crew, n, heard_part, &mo);
     }
-    if (!k && h->n > 1) { /* what each place lends, worked on every core and lent in the places' order */
+    if (!k && h->n > 1 && !(asked && h->turn_read && *h->turn_read)) { /* what each place lends, worked on every core and lent in the places' order */
         for (size_t c = 0; c < h->n_scratch; c++) h->scratch[c].n_out = 0;
         crew_run(crew, n, down_part, &mo);
         for (size_t c = 0; c < h->n_scratch; c++)
@@ -978,9 +978,13 @@ void holarchy_lay(Holarchy *h, Card *card) {
 static void addresses_retired(Registers *r, const bool *gone, size_t n_gone);
 static void renew_spellings(Registers *r);
 
+static void pin_unit(const Level *L, bool *pin, size_t u) {
+    if (u < L->n_units && L->unit_node[u] < L->runs.n_nodes) pin[L->unit_node[u]] = true;
+}
+
 /* Level k's runs kept to `keep` where they hold more: a run no place is hearing and none goes on from is let go, at the bottom
- * the runs that ended least first, whole bins of their binary places, the oldest first; its unit's number is not taken again,
- * and the unit is spelled by nothing from then on (what level 1 lends of it lends nothing).
+ * the runs that ended least first, whole bins of their binary places, the oldest first. Its unit's number waits until no
+ * higher context holds it. While it waits it spells nothing.
  * Its counts at the bottom go with it, and its node is taken again before a new one is made. */
 static void runs_compact(Holarchy *h, size_t k, size_t keep) {
     Level *L = &h->lv[k];
@@ -996,8 +1000,17 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
         for (size_t p = 0; p <= t->n_place; p++) {
             size_t len = p < t->n_place ? t->place[p].n : t->n_seq;
             const size_t *seq = p < t->n_place ? t->place[p].seq : t->seq;
-            for (size_t i = 0; i < len; i++)
-                if (seq[i] < L->n_units && L->unit_node[seq[i]] < n) pin[L->unit_node[seq[i]]] = true;
+            for (size_t i = 0; i < len; i++) pin_unit(L,pin,seq[i]);
+        }
+        /* A class lives from one doubling to the next. A sliding
+         * sequence may already have lost the last occurrence that
+         * founded it. A positive rate and a measured absence both
+         * refer to that original spelling until the class expires.
+         * The shared table is the union of the absent bit fields. */
+        for (size_t j = 0; j < t->n_columns; j++) pin_unit(L,pin,t->column[j].sym);
+        for (size_t j = 0; j < t->n_cls; j++) {
+            const Class *c = t->cls+j;
+            for (size_t i = 0; i < c->n_tilt; i++) pin_unit(L,pin,c->tilt[i].sym);
         }
     }
     for (size_t x = 1; x < n; x++) {
@@ -1150,7 +1163,10 @@ size_t holarchy_say(Holarchy *h) {
     Simplex *m = &h->lv[0].m;
     if (!m->n_ports) return NONE;
     size_t was = moment_begun(h, h->here), here = h->here;
-    if (h->n > 1) { /* what level 1 lends her place, as when she hears */
+    /* A run inside a completed turn can predict its own continuation,
+     * but has no measurement at the turn boundary. The whole turn
+     * has observed both transitions, including a further turn. */
+    if (h->n > 1 && !(h->turn_read && *h->turn_read)) { /* what level 1 lends her place, as when she hears */
         Scratch *sc = &h->scratch[0];
         sc->n_out = 0, lend_down(h, sc, &h->places[here], 0);
         for (size_t at = 0, *r; at < sc->n_out; at += (r[1 + 1] << 1) + 1 + 1 + 1)
