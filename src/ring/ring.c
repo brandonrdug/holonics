@@ -214,6 +214,8 @@ static size_t by_coarse_room(const Rings *r) { return r->zones_c * r->nodes * BA
 static size_t fig_coarse_room(const Rings *r) { return r->zones_c * ring_held(r->ringed) * BAND * sizeof(size_t); } /* and a figure's */
 static size_t fig_contexts(const Rings *r) { return ring_figure_contexts(r->ringed, r->band_contexts, digits_of(r)); }
 static size_t fig_context_room(const Rings *r) { return r->zones * fig_contexts(r) * ring_held(r->ringed) * BAND * sizeof(size_t); }
+static size_t figure_room(const Rings *r) { return fig_place_room(r) + fig_context_room(r) + (r->zones_c ? fig_coarse_room(r) : 0); }
+size_t rings_figures_octets(const Rings *r) { return hold_product(r->n_figure, figure_room(r), "the figures"); }
 
 /* A figure's one count more for kind y at place p in context k, at the nodes it holds along y's path. */
 static void figure_counted(const Rings *r, size_t *by_coarse, size_t *by_place, size_t *by_context, size_t c, size_t p, size_t k, size_t y) {
@@ -506,6 +508,13 @@ static void close_turns(Rings *r, size_t B, const Met *mets, const size_t *fins,
     for (size_t b = 0; b < B; b++) {
         const size_t *fin = fins + b * ((F + 1) << 1);
         size_t c = chosen[b] = joins(r, fin, wait[b].began, F);
+        if (c == F && r->figures_most && hold_product(r->n_figure + 1, figure_room(r), "the figures") > r->figures_most) {
+            size_t best = F; /* past their room: the figure of its name (or any, where turns join by score) that scored it best */
+            for (size_t i = 0; i < F; i++)
+                if ((!r->by_name || wait[b].began == NONE || r->unnamed || name_of(&r->figure[i]) == wait[b].began) &&
+                    (best == F || above(fin[i << 1], fin[(i << 1) + 1], fin[best << 1], fin[(best << 1) + 1]))) best = i;
+            c = chosen[b] = best;
+        }
         if (r->knows) { /* what each figure scored the whole turn: they name it together (names) */
             r->ended = room_for(r->ended, &r->ended_cap, (F << 1) + 1, sizeof *r->ended);
             if (r->reading) r->unsupported = unsupported(r,fin,F);
