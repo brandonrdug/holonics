@@ -1349,12 +1349,17 @@ class Steps:
 
     @staticmethod
     def value(found, kinds):
-        """A numeral's worth in its digits' base, the kinds that are no digit at its two ends let go (a line's spaces); None
-        where one stands inside it, or no digit is left."""
-        w, kinds = found[3], list(kinds)
+        """A numeral's worth in its digits' base, the kinds that are no digit at its two ends let go (a line's spaces), so they
+        be kinds its reading's equations hold ("IHTMLDocument2 *pHtmlDoc2 = 0" is no product of 2 and 2); None where one stands
+        inside it, or no digit is left."""
+        w, kinds, held = found[3], list(kinds), found[4]
         while kinds and w.get(kinds[0]) is None:
+            if kinds[0] not in held:
+                return None
             kinds.pop(0)
         while kinds and w.get(kinds[-1]) is None:
+            if kinds[-1] not in held:
+                return None
             kinds.pop()
         if not kinds or any(w.get(k) is None for k in kinds):
             return None
@@ -1417,10 +1422,11 @@ class Steps:
                 if u == z or found:
                     continue
                 w = {k: self.worth(key, (0, 2, k), (0, 2, u), (0, 2, z)) for k in ends}
-                if sorted(v for v in w.values() if v is not None) != list(range(len(ends))):
+                w = {k: v for k, v in w.items() if v is not None}   # a kind its equations give no worth is no digit
+                if sorted(w.values()) != list(range(len(w))):
                     continue
-                if self.worth(key, (1, 2, u), (0, 2, u), (0, 2, z)) == len(ends):
-                    found = (z, u, len(ends), w)
+                if self.worth(key, (1, 2, u), (0, 2, u), (0, 2, z)) == len(w):
+                    found = (z, u, len(w), w, frozenset(col[2] for _, row in t["rows"] for col, _ in row))
         t["digits"] = (len(t["rows"]), found)
         return found
 
@@ -1432,7 +1438,7 @@ class Steps:
         found = self.digits(key)
         if found is None:
             return None
-        z, u, base, w = found
+        z, u, base, w, _ = found
         t, frame = self.tries[key], self.frame(self.tries[key], found)
         left = self.reduced(t, history)            # first by the equations alone, for a label as long as one heard: the history
         one = self.reduced(t, self.less({(0, 2, u): 1}, {(0, 2, z): 1}))   # less a label of its first kind and noughts in its

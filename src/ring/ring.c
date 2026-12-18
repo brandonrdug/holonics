@@ -1832,11 +1832,21 @@ static size_t numerals(const Steps *s, size_t z, size_t r) {
 
 /* A numeral's worth in its digits' base, the kinds that are no digit at its two ends let go (a line's spaces); false where one
  * stands inside it, or no digit is left. */
+static bool kind_held(const Steps *s, const Try *t, size_t kind) { /* whether any of a try's equations holds the kind at some place */
+    for (size_t r = 0; r < t->n_rows; r++)
+        for (size_t i = 0; i < t->row[r].n; i++)
+            if (t->row[r].term[i].col % s->kinds == kind) return true;
+    return false;
+}
+
 static bool value(const Steps *s, const Try *num, const size_t *kind, size_t n, size_t *out) {
     size_t from = 0, to = n, v = 0;
     while (from < to && (kind[from] >= s->kinds || num->digit[kind[from]] == NONE)) from++;
     while (to > from && (kind[to - 1] >= s->kinds || num->digit[kind[to - 1]] == NONE)) to--;
     if (from == to) return false;
+    for (size_t i = 0; i < n; i++) /* about the numeral, only kinds its reading's lines held: "IHTMLDocument2 *pHtmlDoc2 = 0" is no
+                                     * product of 2 and 2 (C's pointers, read so, ended her products after 256 MB of the web) */
+        if ((i < from || i >= to) && kind[i] < s->kinds && !kind_held(s, num, kind[i])) return false;
     for (size_t i = from; i < to; i++) /* none past a word's places: a text's long numerals have no worth here */
         if (kind[i] >= s->kinds || num->digit[kind[i]] == NONE || ckd_mul(&v, v, num->base) || ckd_add(&v, v, num->digit[kind[i]])) return false;
     return *out = v, true;
@@ -2405,7 +2415,11 @@ static void heard_rest(Steps *s, size_t sym) {
     tries_weighed(s); /* what she has heard has doubled */
 }
 
-void steps_weigh(Steps *s) { tries_weighed(s); }
+void steps_weigh(Steps *s) {
+    tries_weighed(s);
+    for (size_t k = 0; k < s->n_kept; k++) /* and each kept placed reading's numerals found again as its equations give them now */
+        if (s->tries[s->kept[k]].read == READ_PLACED && !s->tries[s->kept[k]].dead) s->tries[s->kept[k]].digit_rows = 0, (void)digits(s, &s->tries[s->kept[k]]);
+}
 
 static void tries_weighed(Steps *s) {
     Weighing w = {s, NULL, 0, 0, NULL}; /* the tries are weighed */
@@ -2476,18 +2490,25 @@ static bool digits(const Steps *s, Try *t) {
         for (size_t y = 0; y < n_ends && !t->base; y++) {
             size_t z = ends[x], u = ends[y];
             if (u == z) continue;
-            size_t one = steps_column(s, 0, LABEL_PLAIN, u), nil = steps_column(s, 0, LABEL_PLAIN, z), *had = nought(n_ends + 1, sizeof *had);
+            size_t one = steps_column(s, 0, LABEL_PLAIN, u), nil = steps_column(s, 0, LABEL_PLAIN, z), *had = nought(n_ends + 1, sizeof *had), base = 0;
             bool whole = true;
-            for (size_t i = 0; i < n_ends && whole; i++) {
+            for (size_t i = 0; i < n_ends && whole; i++) { /* a kind its equations give no worth is no digit (a label of the web ended
+                                                            * in a carriage return, and her sums' numerals were lost) */
                 size_t k = ends[i], w = worth_of(s, t, steps_column(s, 0, LABEL_PLAIN, k), one, nil, false);
-                whole = w < n_ends && !had[w], t->digit[k] = w;
-                if (whole) had[w] = true;
+                t->digit[k] = w;
+                if (w == NONE) continue;
+                whole = w < n_ends && !had[w];
+                if (whole) had[w] = true, base++;
             }
+            for (size_t w = 0; w < base && whole; w++) whole = had[w];
             free(had);
-            if (whole && worth_of(s, t, steps_column(s, 1, LABEL_PLAIN, u), one, nil, false) == n_ends) t->nought = z, t->one = u, t->base = n_ends;
+            if (whole && worth_of(s, t, steps_column(s, 1, LABEL_PLAIN, u), one, nil, false) == base) t->nought = z, t->one = u, t->base = base;
         }
-    if (t->base) t->digit_kind = resized(t->digit_kind, t->base, sizeof *t->digit_kind), memcpy(t->digit_kind, ends, t->base * sizeof *ends);
-    else for (size_t i = 0; i < n_ends; i++) t->digit[ends[i]] = NONE;
+    if (t->base) {
+        t->digit_kind = resized(t->digit_kind, t->base, sizeof *t->digit_kind);
+        for (size_t i = 0, d = 0; i < n_ends; i++)
+            if (t->digit[ends[i]] != NONE) t->digit_kind[d++] = ends[i];
+    } else for (size_t i = 0; i < n_ends; i++) t->digit[ends[i]] = NONE;
     free(ends);
     return t->base != 0;
 }
