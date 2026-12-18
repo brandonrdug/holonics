@@ -275,6 +275,7 @@ typedef struct {
     Node *chunk[sizeof(size_t) * CHAR_BIT]; /* node i in chunk k = the places of i + 1, less one; none ever moves */
     size_t n, *wait, n_wait, wait_cap, busy; /* the nodes, those waiting (a heap, the largest first) and those being tried */
     Scratch *x;                             /* each core's, made as it is first used */
+    size_t used, spans;                     /* the cores that grow it, and the spans tried */
 } Pool;
 
 static Node *node_at(Pool *p, size_t i) {
@@ -316,20 +317,22 @@ static Scratch *scratch_of(Pool *p, size_t core) {
     return x;
 }
 
-static void roots_part(void *ctx, size_t core, size_t from, size_t to) { /* each span's first class: every stretch and symbol */
+static void roots_part(void *ctx, size_t core, size_t from, size_t to) { /* each span's first class: every stretch and symbol, a
+                                                                          * span in `used` to a part */
     Pool *p = ctx;
     const Hold *h = p->h;
     Scratch *x = scratch_of(p, core);
-    for (size_t i = from; i < to; i++) {
-        Node *r = node_at(p, i);
-        r->n_rows = stretches(h, r->span, NULL), r->rows = nought(r->n_rows ? r->n_rows : 1, sizeof *r->rows);
-        (void)stretches(h, r->span, r->rows);
-        for (size_t q = 0; q < r->n_rows; q++)
-            for (size_t t = r->rows[q]; t < r->rows[q] + r->span; t++) x->one[h->flat[t]] = 1;
-        r->sy = nought(h->n_sym ? h->n_sym : 1, sizeof *r->sy);
-        for (size_t a = 0; a < h->n_sym; a++)
-            if (x->one[a]) r->sy[r->n_sy++] = a, x->one[a] = 0;
-    }
+    for (size_t u = from; u < to; u++)
+        for (size_t i = u; i < p->spans; i += p->used) {
+            Node *r = node_at(p, i);
+            r->n_rows = stretches(h, r->span, NULL), r->rows = nought(r->n_rows ? r->n_rows : 1, sizeof *r->rows);
+            (void)stretches(h, r->span, r->rows);
+            for (size_t q = 0; q < r->n_rows; q++)
+                for (size_t t = r->rows[q]; t < r->rows[q] + r->span; t++) x->one[h->flat[t]] = 1;
+            r->sy = nought(h->n_sym ? h->n_sym : 1, sizeof *r->sy);
+            for (size_t a = 0; a < h->n_sym; a++)
+                if (x->one[a]) r->sy[r->n_sy++] = a, x->one[a] = 0;
+        }
 }
 
 static void pool_part(void *ctx, size_t core, size_t from, size_t to) { /* a core trying classes till none waits or is tried */
@@ -381,16 +384,20 @@ static void leaves_read(Pool *p, size_t at, Leaves *out) { /* a span's classes, 
 }
 
 static void spans_on_cores(const Hold *h, Leaves *by_span, size_t n_spans) {
-    size_t cores = crew_size(h->crew) ? crew_size(h->crew) : 1;
-    Pool p = {.h = h, .x = nought(cores, sizeof(Scratch))};
+    /* No more cores than the flat holds a unit for each symbol of each: a core's scratch is five words, a truth and two pairs of
+     * ratios a symbol, and the symbols are every unit named; on 24 cores at 1.9 GB heard it held 8 GB more than her state. A class
+     * is the same tried on any core. */
+    size_t cores = crew_size(h->crew) ? crew_size(h->crew) : 1, used = h->n_flat / (h->n_sym ? h->n_sym : 1);
+    used = used < 1 ? 1 : used > cores ? cores : used;
+    Pool p = {.h = h, .x = nought(cores, sizeof(Scratch)), .used = used, .spans = n_spans};
     pthread_mutex_init(&p.lock, NULL), pthread_cond_init(&p.more, NULL);
     for (size_t i = 0; i < n_spans; i++) {
         Node *r = node_at(&p, node_made(&p));
         r->span = (size_t)1 << (i + 1), r->of = i, r->kid = NONE;
     }
-    crew_run(h->crew, n_spans, roots_part, &p);
+    crew_run(h->crew, used < n_spans ? used : n_spans, roots_part, &p);
     for (size_t i = 0; i < n_spans; i++) wait_put(&p, i);
-    crew_run(h->crew, cores, pool_part, &p);
+    crew_run(h->crew, used, pool_part, &p);
     for (size_t i = 0; i < p.n; i++) {
         Node *c = node_at(&p, i);
         by_span[c->of].surplus = hold_sum(by_span[c->of].surplus, c->surplus, "the surplus");
