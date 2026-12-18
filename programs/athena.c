@@ -343,6 +343,18 @@ static void run_status(const char *dir) {
         for (size_t w = 0; w < t->n_wrongs; w++) wrong_syms += t->wrongs[w].n;
         for (size_t w = 0; w < t->n_seen; w++) seen_syms += t->seen[w].n;
     }
+    size_t dead_pairs = 0;
+    for (size_t k = 0; k < a.st.n_pair; k++) dead_pairs += a.st.pair[k].dead;
+    printf("steps: %zu pairs, %zu given up; kept tries:", a.st.n_pair, dead_pairs);
+    for (size_t k = 0; k < a.st.n_kept; k++) {
+        const Try *t = &a.st.tries[a.st.kept[k]];
+        printf(" (%zu %zu mark %zu read %zu foretold %zu)", t->rest, t->reveal, t->mark, t->read, t->foretold);
+    }
+    printf("\nsteps: the pairs of the line's end (rest, reveal: live or given up, passages, tries):");
+    for (size_t k = 0; k < a.st.n_pair; k++)
+        if (a.st.pair[k].rest == '\n' && a.st.pair[k].reveal > ' ' && a.st.pair[k].reveal < 0x7f)
+            printf(" '%c' %s %zu %zu", (int)a.st.pair[k].reveal, a.st.pair[k].dead ? "up" : "live", a.st.pair[k].n_passages, a.st.pair[k].n_tries);
+    printf("\n");
     for (size_t k = 0; k < a.st.n_pair; k++) {
         passages += a.st.pair[k].n_passages;
         for (size_t i = 0; i < a.st.pair[k].n_passages; i++) passage_syms += a.st.pair[k].passage[i].n;
