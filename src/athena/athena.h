@@ -46,6 +46,9 @@ typedef struct Athena {
     bool hers;                /* the counters' and the steps' states told whole as she says (the laboratory's `hers`) */
     size_t budget;            /* the bottom level's medium kept within so many vertices (nought: unbounded) */
     size_t deep_most;         /* no context deeper than this made active at any level (nought: any); athena_bound */
+    size_t line;              /* the octet that ends the world's lines: a place's stretch begins after one, where its share of the
+                               * world has one (nought: anywhere). A sitting of 248,594 octets of sums at 16,384 places, 15 octets a
+                               * place cut anywhere, heard almost no sum whole, and she named 71 of 200 she had heard in it */
     FILE *log;                /* where the hearing says how far it has got, where it says (none: it says nothing) */
     size_t (*clock)(void);    /* the caller's: the time, as a count that grows (none: nothing is timed) */
     void (*progress)(const struct Athena *a, size_t moment, size_t most); /* the caller's: told at each sixteenth of a hearing's moments */
@@ -80,7 +83,7 @@ void athena_hear_places(Athena *a, const unsigned char *world, size_t bulk);
 
 /* Her state written whole to `path` (beside it first, then renamed over it, so a state is never torn): a format word, what she is
  * made with, then every organ; and read back into an Athena made and known as she was. A state of another format is refused. */
-#define ATHENA_FORMAT "athena-state-3" /* 2: eligible hers (no flag); 3: her depth bound */
+#define ATHENA_FORMAT "athena-state-3" /* 2: eligible hers (no flag); 3: her depth bound, her lines */
 void athena_save(Athena *a, const char *path);
 void athena_load(Athena *a, const char *path);
 void athena_io(Io *io, Athena *a); /* the walk both take, over an open file */
