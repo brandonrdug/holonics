@@ -641,7 +641,11 @@ KERNEL simplex_moment_heard(MomentOps o) {
     }
     for (size_t x = nt; x-- > 0;) {
         size_t *u = told_rec(o, i, x), gave = u[J_CARRIED];
-        if (!(u[J_CREDIT] = fy && (u[J_HELD] || gave))) continue;
+        if (!(u[J_CREDIT] = fy ? u[J_HELD] || gave : u[J_HELD] != 0)) continue;
+        if (!fy) { /* no flow for the world's symbol: a telling that held some of the wave missed it whole */
+            u[J_CARRIED] = 0, u[J_MISSED] = K;
+            continue;
+        }
         u[J_CARRIED] = times(gave, K) / fy, u[J_MISSED] = times(fy - gave, K) / fy, before = plus(before, u[J_HELD] ? u[J_Y] : 0);
     }
     for (size_t r = 0; r < nl; r++) { /* then what is lent */

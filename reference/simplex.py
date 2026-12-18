@@ -299,8 +299,8 @@ class Medium:
         gave the symbol and debited with what reached it and was given further on, in parts of K of the whole. Returned as
         (tube, carried, missed), each read off the medium as the moment began."""
         out = []
-        if not fy:
-            return out
+        if not fy:  # no arc returns: each telling that held some of the wave missed it whole
+            return [(le.tube.setdefault(sum(le.mass.values()).bit_length(), [0, 0]), 0, K) for le in (self.lent[j] for j in self.told) if le.held]
         a = [self.junction(v, w, None, y) if self.n[v] and w else 0 for v, w in zip(self.chain, self.chain_in)]
         before = 0
         for i, v in enumerate(self.chain):

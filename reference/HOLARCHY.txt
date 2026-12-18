@@ -12,4 +12,4 @@ voiced plain prompt='she fed her cat. ' own=10 other=3 class=None said='she fed 
 voiced held prompt='i fed my cat. ' own=8 other=7 class=2 said='it was late. a bird sang. the sun set. i saw my dog. the sun set. it was late. a bird sang. the sun set. she saw her dog. she met her son. a bird sang. the sun set. the cow ran. she fed her dog. she h'
 voiced held prompt='she fed her cat. ' own=9 other=6 class=2 said='she fed her dog. she fed her she fed her son. she fed her fed heard her son. she fed her dog. i fed my son. a bird sang. the sun set. the cow ran. a bird sang. the sun set. the cow ran. a bird sang. i'
 bound plain heard=39514 separators='' rests='' units=0 edges=0 hits=0 tries=0 said='Grace./The b|Oscar./The a'
-bound binder heard=39514 separators='/ .' rests='/.' units=63 edges=8 hits=276 tries=343 said='Emma./The do|Alice thanke'
+bound binder heard=39514 separators='/ .' rests='/.' units=63 edges=8 hits=276 tries=343 said='Ella./The pi|Alivia sent '
