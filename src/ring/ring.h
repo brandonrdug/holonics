@@ -569,8 +569,8 @@ void steps_rest(Steps *s);               /* a new prompt: every state at rest, e
 /* The steps kept within `most` octets of tries and stretches: past it, the pairs none of whose tries is kept end, the one whose
  * tries have foretold least first (of those, the one holding most), till three quarters of it are held. */
 void steps_bound(Steps *s, size_t most);
-/* The tries weighed now, as they are each time what she has heard doubles: a sitting's end (a school heard last, at 87 MB,
- * would wait till 134 MB to be weighed, its sums kept by no try). */
+/* The tries weighed now, as they are each time what she has heard doubles, and each kept placed reading's numerals found again:
+ * a sitting's end (a school heard last, at 87 MB, would wait till 134 MB to be weighed, its sums kept by no try). */
 void steps_weigh(Steps *s);
 void steps_enter(Steps *s, size_t k);    /* place k's line becomes the one heard, followed and told */
 

@@ -1422,10 +1422,11 @@ class Steps:
                 if u == z or found:
                     continue
                 w = {k: self.worth(key, (0, 2, k), (0, 2, u), (0, 2, z)) for k in ends}
-                if sorted(v for v in w.values() if v is not None) != list(range(len(ends))):
+                w = {k: v for k, v in w.items() if v is not None}   # a kind its equations give no worth is no digit
+                if sorted(w.values()) != list(range(len(w))):
                     continue
-                if self.worth(key, (1, 2, u), (0, 2, u), (0, 2, z)) == len(ends):
-                    found = (z, u, len(ends), w, frozenset(col[2] for _, row in t["rows"] for col, _ in row))
+                if self.worth(key, (1, 2, u), (0, 2, u), (0, 2, z)) == len(w):
+                    found = (z, u, len(w), w, frozenset(col[2] for _, row in t["rows"] for col, _ in row))
         t["digits"] = (len(t["rows"]), found)
         return found
 
