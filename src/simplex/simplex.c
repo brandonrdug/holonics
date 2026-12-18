@@ -1708,8 +1708,14 @@ static void divide(Simplex *s, size_t y) {
  * whole: a tube widens with what it carried of the world. */
 static void tubes_credit(Simplex *s, size_t y, size_t fy, const size_t *a) { /* a: what each junction gave the world's symbol y; kept, with
                                                                     * their number first, to be met at the moment's end */
-    size_t before = 0, at = s->n_changes, n = 0;
+    size_t before = 0, at = s->n_changes, n = 0, K = (size_t)1 << (SPAN_PLACES >> 1 >> 1);
     change(s, 0);
+    for (size_t x = 0; !fy && x < s->n_told; x++) { /* the world's symbol had no flow: no arc returns, and each telling that held
+                                                     * some of the wave missed it whole (December 18, the share at the door: a
+                                                     * telling that took the wave and missed was never debited, and held it on) */
+        const Lent *l = &s->lent[s->told[x]];
+        if (l->held) change(s, LENT_TUBE), change(s, s->told[x]), change(s, lent_class(l)), change(s, 0), change(s, K), n++;
+    }
     for (size_t i = 0; fy && i < s->chain_len; i++) {
         size_t v = s->chain[i], w, t;
         if (!i) before = lents_credit(s, y, fy, before, &n);
