@@ -53,6 +53,9 @@ typedef struct Athena {
                                * place cut anywhere, heard almost no sum whole, and she named 71 of 200 she had heard in it */
     FILE *log;                /* where the hearing says how far it has got, where it says (none: it says nothing) */
     size_t (*clock)(void);    /* the caller's: the time, as a count that grows (none: nothing is timed) */
+    size_t (*held_most)(void); /* the caller's: the most memory the cores have held, in MB (none: not read); each moment that raises
+                               * it by an eighth is logged with what it did (K3: the host is to stay under 20 GB) */
+    size_t held_told;
     void (*progress)(const struct Athena *a, size_t moment, size_t most); /* the caller's: told at each sixteenth of a hearing's moments */
     void (*organ)(const struct Athena *a, FILE *f, const char *name); /* the caller's: told as her state is written, before each
                                                                        * organ and at its end (name nought), what has been written */

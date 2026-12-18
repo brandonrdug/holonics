@@ -88,6 +88,12 @@ static char *path_in(const char *dir, const char *name) {
 /* She is made: on the card where one answers, else with the processor standing in for it. */
 /* Her way along a hearing: the moment, her vertices, the card's free room and the cores' memory she holds now (K3: both flat once
  * her bound is reached). */
+static size_t held_most_mb(void) { /* the most the cores have held */
+    struct rusage ru;
+    getrusage(RUSAGE_SELF, &ru);
+    return (size_t)ru.ru_maxrss >> 10;
+}
+
 static size_t resident_mb(void) {
     size_t pages = 0, resident = 0;
     FILE *f = fopen("/proc/self/statm", "r");
@@ -121,7 +127,7 @@ static void organ(const Athena *a, FILE *f, const char *name) {
 
 static void made(Athena *a, Made m) {
     athena_init(a, crew, card, m), athena_know(a, NULL, NULL);
-    a->clock = now_ms, a->stop = &stopping, a->stop_within = 60000, a->progress = along, a->organ = organ, a->log = stderr;
+    a->clock = now_ms, a->held_most = held_most_mb, a->stop = &stopping, a->stop_within = 60000, a->progress = along, a->organ = organ, a->log = stderr;
     a->steps_most = (size_t)HOST_GIB << 30 >> 1 >> 1 >> 1, a->rings.figures_most = (size_t)ROOM_GIB << 30 >> 1 >> 1; /* a segment more than a minute from its end
                                                                                           * is let go */
 }

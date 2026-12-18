@@ -40,10 +40,10 @@ five speakers laid as rasters), the instance's first checkpoint, beside the twin
 |---|---|---|
 | K1 persistence | her state after a world heard in one process, and in two (the second reading the first's state), the same octets | held: in `make check` (a small world, 146 MB) and on her (two halves of the rung, 10,230,068,076 octets the same) |
 | K2 sittings | the rung's material as separate files in separate processes, the schools first and last: every kind beside the mixed rung's | sums and differences 800 of 800 both ways, the sum and carry rows 8 of 8; products 0 of 8 both ways (8 mixed); schools first binding 7 of 8, far 30, drawings all dark; schools last binding 1 of 8, far 5, drawings 130 of 160 (below) |
-| K3 bounded | 4 GB heard with every organ on, the card under 14 GB and the host under 20, flat once the bound is reached; after it, sums 800 of 800 and written at least 481 | being read (the training, below): through 256 MB the card stays under 9 GB and the host under 12 GB as she hears, 18 GB at most as a segment is written; sums 800 of 800, written 489 |
+| K3 bounded | 4 GB heard with every organ on, the card under 14 GB and the host under 20, flat once the bound is reached; after it, sums 800 of 800 and written at least 481 | being read (the training, below): through 1 GB the card keeps 4.3 GB free, the host 12.3 GB as she hears but 20.0 GB at a moment of f3 (being found); sums 776, written 490 |
 | K4 stop and resume | a segment told to stop and given again ends where one never stopped ends | held on the training itself: a copy of her state after 256 MB, told to stop two minutes into the next segment (it let the segment go) and given it again, wrote the same 11,280,234,316 octets the training's own did |
 | K5 use does no harm | taught in turn at least asked, six speakers | not yet: 1,540 taught for 1,946 asked (the second reader, Astra's `compare`, gives 2,393 and 2,409, and waits, below) |
-| K6 checkpoints | at 87 MB, 256 MB, 1 GB and 4 GB, the panel asked with the gauge, no exact kind falling | 87 MB and 256 MB asked (below); products 8 of 8 fell to 0 between them (found and mended, below) and open rows closed 144 to 71 |
+| K6 checkpoints | at 87 MB, 256 MB, 1 GB and 4 GB, the panel asked with the gauge, no exact kind falling | 87 MB, 256 MB and 1 GB asked (below): products 8, 0, 8; sums 800, 800, 671 (776 mended); binding 7, 8, 0 |
 
 **The training** (one stream of 4 GB: the rung's world, then 3.9 GB of web prose, books, science and code she has not heard; the
 schools and the senses only in its first 87 MB, so what she was taught there is never heard again). Each segment one run of at
@@ -53,8 +53,14 @@ most 30 minutes; at each file's end the 1,814-row panel is asked of the checkpoi
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 87 MB, the rung's world | 2.2 | 8.9 | 5.9 | 490 | 355 | 127 | 800 | 8 | 7 | 29 | 144 |
 | 256 MB, web prose | 8.2 | 17.8 | 7.3 | 489 | 355 | 125 | 800 | 0 | 8 | 30 | 71 |
-| 1 GB | being heard |
+| 1 GB, web prose | 17.7 to 28.6 | 20.0 | 4.3 | 490 | 355 | 125 | 671 (776 on the frame mend) | 8 | 0 | 0 | 121 |
 | 4 GB | being heard |
+
+**Found and mended on the way** (December 18): products fell to none at 256 MB (a web label ended in a carriage return, a kind
+of no worth, and the sum reading lost its digits; such a kind is now no digit), 8 of 8 at 1 GB. Sums fell to 671 at 1 GB (the sum
+reading learned the web label `'btnNext'>\r` after `=`, and the frame its numerals begin with became none; it is now read from
+the labels that end in a digit): 776 asked again, the six hearings the same octet for octet. f4 stood three minutes at a moment
+(the digits' search had become cubic, each worth tried as 961 reductions; now two, the reduction being linear): 141 ms in all.
 
 **What is broken**, each found and not yet mended:
 
@@ -65,13 +71,12 @@ most 30 minutes; at each file's end the 1,814-row panel is asked of the checkpoi
   the figure, read about its neighbours, never starts a stroke. Her figures start no stroke of their own.
 - The binder's cut is read off a sample of her last text, so whichever sitting is heard at a doubling sets it: a school last took
   the vowels, `(`, `_` and `:` (binding 1 of 8), a school first a cut of no separator (no longer settled since December 18).
-- Products (the mark `*` read as the ring's product) fell from 8 of 8 to none between 87 and 256 MB of the training, and in both
-  orders of sittings. Found December 18: the product reading was kept and unchanged, and reads its numerals off the kept sum reading,
-  whose digits are the kinds its labels end in; a web line `a + b = c\r` ended a label in a carriage return, a kind with no worth,
-  and no digits were found. Mended (C and reference): a kind with no worth is no digit, a sitting's end finds the numerals again,
-  and a numeral is read only where the kinds about it are ones its reading held (C's `Type2 *p2 = 0` had read as 2 times 2 is 0).
-  On the 256 MB checkpoint she then answers 2 * 3 = 6; on three of the six hearings, written −2, spoken −4, judged −7, open rows
-  +35, every sum the same. The training hears on it from its fifth step; the K2 sittings are to be heard again on it.
+- After 1 GB of the web 24 sums are lost, each of a one-digit and a two-digit number, and there the steps say right and her
+  writing does not follow: after `1 + 37 = ` they say 3 and then 8, and she writes `37`. A telling is lent in proportion to her own
+  flow on each kind, and her flow on the copy outweighs it: what she was taught early, read right by the steps, loses to what the
+  web taught the medium.
+- At 1 GB binding fell to none of 8 and the far rows to none of 65: the binder takes each kept try's rest for a separator, and the
+  web's markup readings rest at letters (it cut her words at a, i, l, n, p, t). On the branch, being weighed: only her codes' rests.
 - The bound costs her code: open rows of code closed 145 unbounded, 101 kept to 25.2 million vertices at the rung's end (153 at 33.5
   million), and fewer as the web goes on (71 after 256 MB).
 - The figures, the steps' tries and the bottom level are bounded by her room; level 1's medium follows the bottom's compaction by
