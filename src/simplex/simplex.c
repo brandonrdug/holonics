@@ -496,12 +496,22 @@ void simplex_compact(Simplex *s, size_t keep) {
  * till as many as must go have gone; the vertices kept numbered anew and their records moved down, nothing brought back. */
 static void tubes_grown(Simplex *s);
 
+/* A finished moment leaves its waves in the places. Its lane arrays
+ * are scratch, independent of the place arrays and the stored pools.
+ * Retire them before reserving space for another complete layout. */
+static void lanes_retire(Laid *l) {
+    if (!l->lanes) return;
+    card_free(l->card,l->at_lanes), card_unhost(l->card,l->h);
+    l->lanes = l->lane_cap = l->at_lanes = 0, l->h = NULL;
+}
+
 static void compact_laid(Simplex *s, size_t keep) {
     Laid *L = &s->laid;
     Card *card = L->card;
     MomentOps *o = &L->o;
     size_t n = s->n_v, lists[L_WORDS], P = L->places;
     card_get(card, lists, o->lists, words(L_WORDS));
+    lanes_retire(L);
     size_t deepest = lists[L_DEEPEST], block = (size_t)1 << (SPAN_PLACES >> 1 >> 1), runs = (n + block - 1) / block;
     size_t n_bins = product(product(deepest + 1, 1 + 1, "the leaves' bins"), SPAN_PLACES + 1, "the leaves' bins"), room = (n_bins > runs ? n_bins : runs) + 1;
     size_t *bins = nought(room, sizeof *bins);
@@ -2375,8 +2385,8 @@ static void lanes_room(Simplex *s, size_t n) {
     Laid *L = &s->laid;
     MomentOps *o = &L->o;
     if (n <= L->lanes && L->lane_cap == o->cap) return;
-    if (L->lanes) card_free(L->card, L->at_lanes), card_unhost(L->card, L->h);
     if (n < L->lanes) n = L->lanes;
+    lanes_retire(L);
     size_t lanes = room_past(n), path = product(lanes, o->cap + 1, "the lanes' room"), asks = product(lanes, o->cap + 1 + 1, "the lanes' room");
     size_t all = 0;
     o->y = carve(&all, lanes << 1), o->heard = carve(&all, product(lanes, H_WORDS, "the lanes' room"));
@@ -2417,7 +2427,7 @@ static void laid_free(Simplex *s) {
     if (L->face_room) card_free(L->card, L->o.face_tmp);
     free(L->lend), free(L->lend_w), free(L->lend_h), free(L->str), free(L->tell_h), free(L->rows_h), free(L->row_key);
     if (L->places) card_free(L->card, L->at_places);
-    if (L->lanes) card_free(L->card, L->at_lanes), card_unhost(L->card, L->h);
+    lanes_retire(L);
     if (L->act_h_room) card_unhost(L->card, L->act_h);
     if (L->o.pack_room) card_free(L->card, L->o.pack_at);
     Card *loaded = L->loaded;
@@ -2683,6 +2693,7 @@ static void take_back(Simplex *s) {
     MomentOps *o = &L->o;
     Card *card = L->card;
     card_wait(card);
+    lanes_retire(L);
     size_t lists[L_WORDS], n_v = s->n_v;
     card_get(card, lists, o->lists, words(L_WORDS));
     size_t used_e = lists[L_USED_E], used_f = lists[L_USED_F];
