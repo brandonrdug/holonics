@@ -567,19 +567,26 @@ static void close_turns(Rings *r, size_t B, const Met *mets, const size_t *fins,
     card_hold(r->card, o->chosen, B * sizeof *chosen), card_put(r->card, o->chosen, chosen, B * sizeof *chosen);
     launch(r, "ring_count", n);
     card_wait(r->card);
-    if (r->knows) { /* the same counts on the cores' mirror */
+    if (r->deferred) {
+        if (r->n_figure > r->kf_cap) r->kf_cap = room_past(r->n_figure);
+    } else if (r->knows) { /* the same counts on the cores' mirror */
         if (r->n_figure > r->kf_cap) {
             size_t cap = room_past(r->n_figure);
             r->kf_place = resized(r->kf_place, hold_product(cap, cp, "the figures' mirror"), sizeof(size_t));
             r->kf_context = resized(r->kf_context, hold_product(cap, cc, "the figures' mirror"), sizeof(size_t));
-            memset(r->kf_place + r->kf_cap * cp, 0, (cap - r->kf_cap) * cp * sizeof(size_t));
-            memset(r->kf_context + r->kf_cap * cc, 0, (cap - r->kf_cap) * cc * sizeof(size_t));
             if (r->zones_c) {
                 size_t ck = fig_coarse_room(r) / sizeof(size_t);
                 r->kf_coarse = resized(r->kf_coarse, hold_product(cap, ck, "the figures' mirror"), sizeof(size_t));
-                memset(r->kf_coarse + r->kf_cap * ck, 0, (cap - r->kf_cap) * ck * sizeof(size_t));
             }
             r->kf_cap = cap;
+        }
+        /* Every new figure starts empty. Reserve addresses for more,
+         * but touch only the figures actually founded by this batch. */
+        if (r->n_figure > F) {
+            size_t more = r->n_figure-F, ck = fig_coarse_room(r) / sizeof(size_t);
+            memset(r->kf_place+F*cp,0,more*cp*sizeof(size_t));
+            memset(r->kf_context+F*cc,0,more*cc*sizeof(size_t));
+            if (r->zones_c) memset(r->kf_coarse+F*ck,0,more*ck*sizeof(size_t));
         }
         for (size_t i = 0; i < B * n; i++) {
             const Met h = mets[i];
@@ -633,6 +640,39 @@ static void settle_once(Rings *r) {
 void rings_settle(Rings *r) {
     while (r->n_wait) settle_once(r);
     if (r->names) rings_settle(r->names);
+}
+
+/* The interior mixture uses the mirror. Scoring a complete turn,
+ * including a blind trial, uses the card alone. The caller parks
+ * the readers during this interval. Preserve the capacity schedule
+ * so the serialized result is independent of the schedule. */
+void rings_defer(Rings *r) {
+    if (!r->unsaid || !r->knows || r->names || r->deferred) refuse("a live mirror still needed");
+    free(r->kf_place), free(r->kf_context), free(r->kf_coarse);
+    r->kf_place = r->kf_context = r->kf_coarse = NULL;
+    r->deferred = true;
+}
+
+static size_t *mirror(Rings *r, size_t source, size_t room) {
+    size_t bytes = hold_product(r->n_figure,room,"the occupied mirror");
+    size_t *p = nought(hold_product(r->kf_cap,room,"the figures' mirror")+1,1);
+    if (bytes) card_get(r->card,p,source,bytes);
+    return p;
+}
+
+void rings_restore(Rings *r) {
+    if (!r->deferred || r->n_wait || r->n_figure != r->laid || r->laid > r->kf_cap)
+        refuse("an unsettled mirror");
+    RingOps *o = &r->on;
+    card_get(r->card,r->k_place,o->g_place,by_place_room(r));
+    card_get(r->card,r->k_context,o->g_context,by_context_room(r));
+    r->kf_place = mirror(r,o->f_place,fig_place_room(r));
+    r->kf_context = mirror(r,o->f_context,fig_context_room(r));
+    if (r->zones_c) {
+        card_get(r->card,r->k_coarse,o->g_coarse,by_coarse_room(r));
+        r->kf_coarse = mirror(r,o->f_coarse,fig_coarse_room(r));
+    }
+    r->deferred = false;
 }
 
 static size_t name_of(const Figure *f) { /* the symbol its turns began after most often (NONE: none) */
@@ -3491,6 +3531,7 @@ static void io_card(Io *io, Rings *r) {
 }
 
 void rings_io(Io *io, Rings *r) {
+    if (r->deferred) refuse("a mirror still on the card");
     io_word(io, "rings");
     if (r->entry) {
         io_word(io,"durations");

@@ -358,8 +358,13 @@ static void pool_part(void *ctx, size_t core, size_t from, size_t to) { /* a cor
         Halves v;
         size_t surplus = 0;
         bool split = c.n_rows > 1 && fission_step(p->h, c.rows, c.n_rows, c.span, c.path, c.n_path, c.sy, c.n_sy, x, &surplus, &v);
+        /* No later visit needs this node's active alphabet. When a
+         * split succeeds the two children already own the partition.
+         * These buffers are private while this worker holds the node. */
+        free(c.sy);
+        if (split) free(c.rows), free(c.path);
         pthread_mutex_lock(&p->lock);
-        node_at(p, i)->surplus = surplus;
+        node_at(p, i)->surplus = surplus, node_at(p, i)->sy = NULL;
         if (split) {
             size_t kid = node_made(p);
             (void)node_made(p);
@@ -371,8 +376,8 @@ static void pool_part(void *ctx, size_t core, size_t from, size_t to) { /* a cor
                 if (v.n_below) memcpy(s->path, v.below, v.n_below * sizeof *s->path);
                 wait_put(p, kid + k);
             }
-            free(v.below), free(c.rows), free(c.sy);
-            node_at(p, i)->rows = node_at(p, i)->sy = NULL;
+            free(v.below);
+            node_at(p, i)->rows = node_at(p, i)->path = NULL;
         }
         p->busy--;
         pthread_cond_broadcast(&p->more);
@@ -384,7 +389,11 @@ static void pool_part(void *ctx, size_t core, size_t from, size_t to) { /* a cor
 static void leaves_read(Pool *p, size_t at, Leaves *out) { /* a span's classes, off its tree in order */
     Node *c = node_at(p, at);
     if (c->kid == NONE) {
-        leaf_add(out, c->rows, c->n_rows, c->path, c->n_path);
+        /* The tree is about to retire. Move its leaves in the same
+         * order, without a second copy of every stretch and path. */
+        out->leaf = room_for(out->leaf,&out->cap,out->n+1,sizeof *out->leaf);
+        out->leaf[out->n++] = (Leaf){c->rows,c->n_rows,c->path,c->n_path};
+        c->rows = c->path = NULL;
         return;
     }
     size_t kid = c->kid;
@@ -656,6 +665,7 @@ static void grow(Hold *h) {
     classes_free(h);
     if (!best_span || !best.surplus) {
         leaves_free(&best);
+        free(h->flat), h->flat = NULL, h->flat_cap = h->n_flat = 0;
         return;
     }
     size_t span = best_span, n_rows = stretches(h, span, NULL), G = n_rows * span;

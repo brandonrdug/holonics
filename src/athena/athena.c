@@ -166,6 +166,7 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     Aside *counting = aside_begin(a->crew, counters_heard, &heard); /* on a core of their own, beside the places */
     size_t t0 = now_ms(a);
     rings->unsaid = true; /* nothing is told or said of what the many places hear: the figures learn the same without it */
+    if (a->eye && rings->entry) rings_defer(rings);
     Seen seen = {a, a->sees, rings, buf, sight ? bulk : 0, 0, &cancel};
     Knower *was = malloc((h->n_knowers + 1) * sizeof *was); /* with a card of their own the rings hear beside the places, and say
                                                              * nothing there till they have heard */
@@ -250,6 +251,7 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     if (a->card && !a->dropped && !(bare && a->budget)) holarchy_lay(h, NULL);
     free(place), free(sym);
     aside_end(seeing); /* the rings have heard: her place keeps the period they had */
+    if (rings->deferred && !a->dropped) rings_restore(rings);
     if (h->n_knowers) memcpy(h->knower, was, h->n_knowers * sizeof *was); /* the rings have heard */
     free(was);
     a->rings_ms = seen.ms, a->order_ms = t1 - t0, a->counters_ms = now_ms(a);

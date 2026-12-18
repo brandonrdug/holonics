@@ -179,6 +179,7 @@ typedef struct Rings {
     bool unsaid;                 /* set by the caller: what is heard is neither told nor said, so the figures are not mixed symbol
                                   * by symbol; what they learn, scored of the whole turn, is the same (a world heard in order
                                   * beside the card) */
+    bool deferred;               /* only the card's counts are live during a separate hearing */
     size_t *ended, ended_n, ended_cap;
     bool timed, relative;
     Simplex *boundary;            /* the medium at the crossing, only while a single place is active */
@@ -244,6 +245,8 @@ void rings_surface(Rings *r, Card *card); /* the counts moved to another card (N
  * when what she has heard doubles the period that saves most is kept. */
 void rings_hear(Rings *r, size_t sym);
 void rings_settle(Rings *r); /* every turn waiting scored and joined: to be called once the world heard unsaid has been heard */
+void rings_defer(Rings *r);   /* unsaid, on their own card: let the figures' host mirror go */
+void rings_restore(Rings *r); /* when both hearings have ended, before speaking or saving */
 /* The rings written whole (io->out) or read back into rings made as they were (rings_init, the caller's fields set): their rings,
  * tries, figures, names and the turn being heard, the counts on the card brought back for it and laid again where they are read.
  * No turn may wait to be scored (rings_settle first). */
