@@ -2480,6 +2480,7 @@ static bool brings_back(const Steps *s, const Try *t, const Vector *left, const 
 }
 
 static size_t worth_of(const Steps *s, const Try *t, size_t col, size_t unit, size_t nought_col, bool back);
+static size_t worth_over(const Vector *a, const Vector *step, size_t most);
 
 /* A placed reading's numerals, read off its equations: a nought and a one among the kinds its labels end in, every such kind
  * worth 0, 1, ..., base - 1 of the step from the nought to the one, and the one a place further left worth the base. False
@@ -2497,22 +2498,31 @@ static bool digits(const Steps *s, Try *t) {
         if (at < n_ends && ends[at] == e) continue;
         memmove(ends + at + 1, ends + at, (n_ends - at) * sizeof *ends), ends[at] = e, n_ends++;
     }
+    Vector *end = nought(n_ends + 1, sizeof *end); /* each end's column reduced once: the reduction is linear, so a kind's worth
+                                                   * from a nought to a one is its column less the nought's over the one's less the
+                                                   * nought's (worth_of) */
+    for (size_t i = 0; i < n_ends; i++) vector_add(&end[i], steps_column(s, 0, LABEL_PLAIN, ends[i]), 1), reduced(t, &end[i]);
     for (size_t x = 0; x < n_ends && !t->base; x++)
         for (size_t y = 0; y < n_ends && !t->base; y++) {
             size_t z = ends[x], u = ends[y];
             if (u == z) continue;
             size_t one = steps_column(s, 0, LABEL_PLAIN, u), nil = steps_column(s, 0, LABEL_PLAIN, z), *had = nought(n_ends + 1, sizeof *had), base = 0;
+            Vector step = vector_copy(&end[y]);
+            vector_take(&step, 1, &end[x]);
             bool whole = true;
             for (size_t i = 0; i < n_ends && whole; i++) { /* a kind its equations give no worth is no digit (a label of the web ended
                                                             * in a carriage return, and her sums' numerals were lost) */
-                size_t k = ends[i], w = worth_of(s, t, steps_column(s, 0, LABEL_PLAIN, k), one, nil, false);
+                Vector a = vector_copy(&end[i]);
+                vector_take(&a, 1, &end[x]);
+                size_t k = ends[i], w = worth_over(&a, &step, hold_places(s->heard) * hold_places(s->heard));
+                vector_free(&a);
                 t->digit[k] = w;
                 if (w == NONE) continue;
                 whole = w < n_ends && !had[w];
                 if (whole) had[w] = true, base++;
             }
             for (size_t w = 0; w < base && whole; w++) whole = had[w];
-            free(had);
+            free(had), vector_free(&step);
             if (whole && worth_of(s, t, steps_column(s, 1, LABEL_PLAIN, u), one, nil, false) == base) t->nought = z, t->one = u, t->base = base;
         }
     if (t->base) {
@@ -2520,7 +2530,8 @@ static bool digits(const Steps *s, Try *t) {
         for (size_t i = 0, d = 0; i < n_ends; i++)
             if (t->digit[ends[i]] != NONE) t->digit_kind[d++] = ends[i];
     } else for (size_t i = 0; i < n_ends; i++) t->digit[ends[i]] = NONE;
-    free(ends);
+    for (size_t i = 0; i < n_ends; i++) vector_free(&end[i]);
+    free(ends), free(end);
     return t->base != 0;
 }
 
@@ -2918,19 +2929,29 @@ size_t steps_said_at(const Steps *s, size_t place) {
     return said_how(s, place, &row);
 }
 
+/* The worth below the places squared at which a column less its own nought is that many steps from the nought to the unit, as a
+ * try's equations give it, or NONE. The reduction is linear, so the column less its nought and the step are each reduced once, and
+ * the worth is the first over the second at the step's first column where the two are one apart (each worth tried as a reduction
+ * of its own, the markup reading between > and <, 130 equations and 18 kinds its labels end in, took 63 s to find its digits, and
+ * the training stood three minutes at each moment its equations grew). */
+static size_t worth_over(const Vector *a, const Vector *step, size_t most) { /* the w below most at which a is w steps, or NONE */
+    if (!a->n) return 0;
+    if (a->n != step->n) return NONE;
+    span w = ring_times(a->term[0].val, ring_inverse(step->term[0].val));
+    bool same = w < most;
+    for (size_t i = 0; i < a->n && same; i++) same = a->term[i].col == step->term[i].col && a->term[i].val == ring_times(w, step->term[i].val);
+    return same ? w : NONE;
+}
+
 static size_t worth_of(const Steps *s, const Try *t, size_t col, size_t unit, size_t nought_col, bool back) {
     size_t bound = hold_places(s->heard), own = col - col % s->kinds + nought_col % s->kinds;
     span way = back ? FIELD - 1 : 1;
-    for (size_t w = 0; w < bound * bound; w++) {
-        Vector v = {0};
-        vector_add(&v, col, 1), vector_add(&v, own, FIELD - 1);
-        vector_add(&v, unit, ring_times(ring_closed(FIELD - w), way)), vector_add(&v, nought_col, ring_times(w, way));
-        reduced(t, &v);
-        bool nothing = !v.n;
-        vector_free(&v);
-        if (nothing) return w;
-    }
-    return NONE;
+    Vector a = {0}, step = {0};
+    vector_add(&a, col, 1), vector_add(&a, own, FIELD - 1), reduced(t, &a);
+    vector_add(&step, unit, way), vector_add(&step, nought_col, ring_less(0, way)), reduced(t, &step);
+    size_t worth = worth_over(&a, &step, bound * bound);
+    vector_free(&a), vector_free(&step);
+    return worth;
 }
 
 size_t steps_worth(const Steps *s, size_t kept, size_t col, size_t unit, size_t nought_col, bool back) {
