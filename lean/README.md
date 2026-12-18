@@ -1,8 +1,8 @@
 # Holonics in Lean
 
 [definition] This project develops Holonics as a reusable mathematics of situated objects,
-interaction, transport and receiver-relative description. Lean holds the mathematics; Rust holds
-what runs. Begin with the framework, then follow a physical, computational or target-specific
+interaction, transport and receiver-relative description. Lean holds the mathematics; the C library
+in `src/` is what runs (the Rust engines the older modules name are whole at `8d019d50`). Begin with the framework, then follow a physical, computational or target-specific
 realization. The [framework guide](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/FORMAL_FRAMEWORK.md) explains the connections, and the
 [elementary objects](../docs/ELEMENTARY_OBJECTS.md) own the vocabulary.
 

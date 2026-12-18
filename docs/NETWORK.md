@@ -23,6 +23,31 @@ that derives those lines first.
 | `ring` | State that turns, state that holds a count, and a class held across a whole turn: counters, every pair of kinds weighed by its span and then by what its level saves, the kept pairs sharing one word of what is open, a letter of it let go by the odds that it never closes; steps, every kind stepping a state on one line by an amount of its own, solved from what follows a kind that reveals the state and kept by what they foretold; rings of every period tried at once, each kept when its table of counts says what it counted in fewer places than without its phase, cascaded by carry into a place; what each ring holds under its head; figures, classes of whole turns founded and joined by score, their shares reaching a symbol through a junction; rings kept above the turn, whose phases deal the figures; the mouth's carried remainder taking what she hears and picking what she writes. The counts lie on the card and whole turns are scored there at their carry, a batch a launch where the world is heard unsaid. The counters, the steps and the rings as knowers of a medium's symbols: the first two tell a tilt, the rings lend a share; the steps learn only inside a run of stretches that each hold the revealing kind once. Names: a symbol that is no kind of the rings' rests them, each figure counts the symbol its turns began after and the one that followed, and the rings' second saying forbids a pixel or a name where her counts never saw one. | Periodicity by description length; a mixture of templates over a raster | `programs/rings.c`, `programs/holarchy.c` |
 | `hold` | A class held across a stretch of a level's units (each place's stretches its own): classes split from one by a description-length test, the stretch the length whose splits pay most (lengths tried while some place holds two), each class's shares over the ground's, drawn down by what she writes in a stretch, and how often each class followed another. Its growth runs on the card: each length's stretches held there as their symbols and counts, each the merge of two of the last length's, every count, square, test and score a lane. | Divisive clustering of unigram blocks under MDL; a Markov chain over block classes | `holarchy`, `programs/hold.c` |
 
+## The library's nouns and the elementary objects
+
+[agent-inferred, December 17] [The elementary objects](ELEMENTARY_OBJECTS.md) were stated against the Rust engines; the C library
+has been written since December 9 in nouns of its own. This table reads each of them as a chart of an object. It is a reading, not
+a proof: no Lean statement ties the C library to the objects yet, and the last column names the Lean owner of the object alone.
+
+| The library's noun | Module | The object it charts | The object's Lean owner |
+|---|---|---|---|
+| port: a symbol's vertex; the ports hold all of the pulse | `simplex` | Port, an interface carrying flow; the pulse is the flow, kept whole at every junction | [`Holon/Port`](../lean/Holonics/Holon/Port.lean), [`Holon/Dirac`](../lean/Holonics/Holon/Dirac.lean) |
+| complex of contexts; a face firing where both its legs are active | `simplex` | the oriented complex and its incidence; a coincidence is a pair contact | [`Holon/Complex`](../lean/Holonics/Holon/Complex.lean) |
+| counts of counts and their discount | `simplex` | Constitution: what an element stores | [`Holon/Element`](../lean/Holonics/Holon/Element.lean) |
+| tube: what a class of junctions holds of the wave, credited by the returning flow | `simplex` | Deposition: the constitution changed by the covector that reached that locus | [`Objects/Deposition`](../lean/Holonics/Objects/Deposition.lean) |
+| the wave from the deepest context to the ground | `simplex` | a motion the law admits | [`Holon/Law`](../lean/Holonics/Holon/Law.lean) |
+| the mouth's carried remainder, its place on the circle and its quotient | `simplex`, `ring` | Navigator: phase, winding and carry | [`Geometry/PhaseCarry`](../lean/Holonics/Geometry/PhaseCarry.lean), [`Holon/Navigator`](../lean/Holonics/Holon/Navigator.lean) |
+| hearing and writing: one map crossed two ways, the boundary clamped or free | `simplex` | Source and Receiver joined at ports | [`Foundation/Holon`](../lean/Holonics/Foundation/Holon.lean) |
+| unit and level: a run cut where certainty halves, one symbol above | `holarchy` | Grain; restriction to a coarser grain; tower | [`Holon/Restriction`](../lean/Holonics/Holon/Restriction.lean) |
+| lending and telling through the one door: a share or a tilt | `simplex`, `holarchy` | a Receiver's reading returned at a port; a tilt is a Comparison, a ratio | [`Objects/Ratio`](../lean/Holonics/Objects/Ratio.lean) |
+| hold: a class kept across a stretch; stretches of the units last heard | `hold`, `simplex` | Retention: a quotient that suffices for what is yet to be received | [`Objects/Retention`](../lean/Holonics/Objects/Retention.lean), [`Foundation/Standing`](../lean/Holonics/Foundation/Standing.lean) |
+| ring: a period, a phase and a carry into the next ring | `ring` | Parametron ring; cycle; a place in mixed radix is a winding | [`Objects/Parametron`](../lean/Holonics/Objects/Parametron.lean) |
+| figure: a class of whole turns | `ring` | Face: a receiver's reading of a cycle, with what it leaves unresolved | |
+| counter and step: a count two kinds move, a state every kind steps | `ring` | Navigator of a count: winding with no period given | [`Holon/Navigator`](../lean/Holonics/Holon/Navigator.lean) |
+| binder: register, edge and cut | `holarchy` | key and lock; address | [`Compression/KeyAndLock`](../lean/HolonicsResearch/Compression/KeyAndLock.lean) |
+| place and moment | `simplex` | a receiver's section; epoch within an aeon | [`Aeon/Clock`](../lean/Holonics/Aeon/Clock.lean) |
+| the card and the cores | `card`, `cores` | two realizations of one law | |
+
 ## The two media
 
 The processor and the card are both parts of her: a few cores with deep caches, and thousands of lanes in warps of 32. The library

@@ -9,9 +9,38 @@ Brandon works on it with AI agents (Claude, and earlier Codex) that write most o
 work is public so that anyone who finds it can see what we think, how far it has come and where it has failed. Nothing here is for
 sale.
 
-## State (December 15, 2026)
+## State (December 17, 2026)
 
 This section is the one place the state is kept; it is rewritten in place.
+
+**Where she stands** (December 17; the whole rung's world with the spoken digits as rasters, `kinds=8`, the panel's defaults,
+main `af592de59`). The first two rows are this page's own; the rest were measured on the same reader that day by Neon's audit and
+by the control arm of Astra's branch `codex/transport`, which agree where they overlap.
+
+| Asked of her | She gives | Beside it |
+|---|---|---|
+| 500 written digits kept back, named | 490 | the nearest heard digit on the same pixels 476 |
+| 500 spoken digits of a speaker never heard, named | 355 | a table of counts a name 343 |
+| each of six speakers kept back in turn, named | 2,170 of 3,000 | Astra's second reader beside her figures 2,352 |
+| sound alone, six speakers: asked, then taught in turn | 1,946, then 613 of 3,000 | the table of counts 2,031; Astra's reader 2,412 |
+| 160 written digits drawn, named by the outside judge | 126 | |
+| unsaid sums and differences | 800 of 800 | |
+| open rows of code closed | 145 of 240, none broken | the world 156 |
+| kept-back prose, millibits a letter | 4,311; 1,781 where she gives its letter any flow | Astra's shares 1,960; 1,796 |
+
+**What is broken**, each found by a reviewer on December 17 and not yet mended here:
+
+- A raster begins inside her prose and code: 93,023 raster octets in the six worlds' 816 free writes (Astra's clock at the
+  entrance leaves 3,075).
+- A telling can take the whole wave: 1,758 of 21,698 kept-back letters get no flow at all, 2,674 of the 4,311 millibits.
+- Taught in turn she loses the figures she had (1,946 asked, 613 taught): a new figure nothing has followed sets the common
+  scale and rounds the rest to nought (Astra's `eligible`: 1,540).
+- Her figures name fewer spoken digits than their own twin, a table of counts a name (1,946 against 2,031).
+- The binder's second word is a place, not a role: with a clause before the exchange she answers 24 of 768 over the six
+  hearings (Astra's contacts 768).
+- Word sums 0 of 6 without `units` (6 of 6 with it).
+- [`programs/waves.c`](programs/waves.c), the ear with it, holds no line in the gate.
+- No Lean module states the medium (the formal library, below).
 
 - **The machine is one medium**, [`src/simplex`](src/simplex/simplex.h), with its equations on [the concept page](docs/THE_LAW.md).
   Contexts are vertices of a complex that grows a face a symbol heard; each vertex counts what followed it, and shallower
@@ -660,9 +689,11 @@ This section is the one place the state is kept; it is rewritten in place.
   1,200 from three speakers never heard): the kinds keep less of a word than the cells, and she still says one name.
 - **Kinds** (`src/kind`, last in `d44798f71`): level 1 spent 1.2% fewer bits with them, the letters none; they left on
   December 13.
-- **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem; of 177 of its strongest theorems
-  on the machine's mechanisms, 25 carry an argument of their own.
-- **The tree was cut on December 6**; what left is listed in [research/README](research/README.md).
+- **The formal library** (2,027 Lean files, 767,804 lines, no `sorry`, no axiom of its own; 384 files settle a finite case by
+  `native_decide`) proves no open problem; of 177 of its strongest theorems on the machine's mechanisms, 25 carry an argument
+  of their own. Its `HNN` modules state the machines of October and November; none states the medium built since December 9.
+- **The tree was cut on December 6**; what left is listed in [research/README](research/README.md). The builders of the Rust
+  engines' stores (`tools/*_passage.py`, the raster and period panels, `tools/gsm8k`) left on December 17, last in `af592de59`.
 
 ## Where everything is
 

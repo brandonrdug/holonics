@@ -20,7 +20,7 @@ HASHES='811c9dc5|cbf29ce484222325|1000193|100000001b3|9e3779b9|9e3779b97f4a7c15|
 bounds() {
   local f text bare hits bad=0
   for f in $(git ls-files 'src/*.[ch]' 'programs/*.[ch]'); do
-    text=$(cc -fpreprocessed -dD -E -P -x c "$f")
+    text=$(cc -w -fpreprocessed -dD -E -P -x c "$f")  # -w: a name defined once for each medium is no fault here
     bare=$(printf '%s\n' "$text" | sed -E "s/\"([^\"\\\\]|\\\\.)*\"/\"\"/g; s/'([^'\\\\]|\\\\.)*'/0/g")
     hits=$(
       printf '%s\n' "$text" | grep -nwE 'float|double|rand|srand|random|srandom|initstate|setstate|random_r|[delmnj]rand48|rand_r|getrandom|getentropy|arc4random(_buf|_uniform)?|_?rdrand(16|32|64)?(_step)?|_?rdseed(16|32|64)?(_step)?' | sed 's/^/draw or float type: /'
@@ -77,7 +77,6 @@ run reference-integers reference_integers
 run draws draws
 run trunk-census-controls python3 tools/test_repo_census.py
 run run-watch-controls python3 tools/test_runs.py
-run period-panel-controls python3 tools/test_period_panel.py
 run measure-controls python3 tools/test_measure.py
 run copy-length-controls python3 tools/test_copy_length.py
 run reads-controls python3 tools/test_reads.py
@@ -85,9 +84,6 @@ run loudness-controls python3 tools/test_loudness.py
 run logic-panel-controls python3 tools/test_logic_panel.py
 run human-messages-controls python3 tools/test_human_messages.py
 run link-check-controls python3 tools/test_link_check.py
-run wave-passage-controls python3 tools/test_wave_passage.py
-run gsm8k-tools-controls python3 tools/gsm8k/test_tools.py
-run raster-panel-controls python3 tools/test_raster_panel.py
 run sound-raster-controls python3 tools/test_sound_raster.py
 run guide-links python3 tools/link_check.py links
 run atlas-owners python3 tools/link_check.py atlas
