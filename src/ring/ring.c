@@ -1605,7 +1605,7 @@ static void try_dies(Steps *s, Try *t) {
     for (size_t w = 0; w < t->n_wrongs; w++) free(t->wrongs[w].sym);
     for (size_t w = 0; w < t->n_seen; w++) free(t->seen[w].sym);
     for (size_t i = 0; i < t->n_left; i++) vector_free(&t->left[i]);
-    free(t->left), free(t->label), free(t->label_n), free(t->row), free(t->answer.sym), free(t->digit), free(t->digit_kind), free(t->worth), free(t->wrongs), free(t->seen);
+    free(t->left), free(t->label), free(t->label_n), free(t->row), free(t->answer.sym), free(t->digit), free(t->digit_kind), free(t->worth), free(t->wrongs), free(t->seen), free(t->held);
     size_t rest = t->rest, reveal = t->reveal, mark = t->mark, read = t->read;
     *t = (Try){.rest = rest, .reveal = reveal, .mark = mark, .read = read, .dead = true};
     s->n_dead++, pair_of(s, rest, reveal)->live--;
@@ -2396,7 +2396,7 @@ static void steps_widen(Steps *s, size_t sym) {
         for (size_t r = 0; r < t->n_rows; r++)
             for (size_t q = 0; q < t->row[r].n; q++) t->row[r].term[q].col = t->row[r].term[q].col / K * K2 + t->row[r].term[q].col % K;
         for (size_t l = 0; l < t->n_left; l++) vector_free(&t->left[l]);
-        t->n_left = t->left_version = t->n_worth = t->worth_rows = t->digit_rows = 0;
+        t->n_left = t->left_version = t->n_worth = t->worth_rows = t->digit_rows = t->held_version = 0;
     }
     s->count = resized(s->count, K2, sizeof *s->count), memset(s->count + K, 0, (K2 - K) * sizeof *s->count), s->kinds = K2;
 }
@@ -2725,8 +2725,50 @@ static void written_in(const Steps *s, const Try *t, size_t number, Said *out) {
 /* The label whose steps are the history's, into the try's answer: one heard, or where labels are read by their places one read
  * off the worths (read_off), or, read with a turn, one built, the shortest first, from the kinds heard at each place from the
  * right of any label. False where there is none. */
+static void columns_sorted(size_t *a, size_t *tmp, size_t n) { /* in halves */
+    if (n <= 1) return;
+    size_t mid = n >> 1, i = 0, j = mid, k = 0;
+    columns_sorted(a, tmp, mid), columns_sorted(a + mid, tmp + mid, n - mid);
+    while (i < mid && j < n) tmp[k++] = a[j] < a[i] ? a[j++] : a[i++];
+    while (i < mid) tmp[k++] = a[i++];
+    while (j < n) tmp[k++] = a[j++];
+    memcpy(a, tmp, n * sizeof *a);
+}
+
+static void held_columns(Try *t) { /* the columns its equations hold, in order, made where they have changed */
+    if (t->held_version == t->version + 1) return;
+    size_t n = 0;
+    for (size_t r = 0; r < t->n_rows; r++) n += t->row[r].n;
+    t->held = resized(t->held, n + 1, sizeof *t->held), t->n_held = 0;
+    for (size_t r = 0; r < t->n_rows; r++)
+        for (size_t q = 0; q < t->row[r].n; q++) t->held[t->n_held++] = t->row[r].term[q].col;
+    size_t *tmp = nought(t->n_held + 1, sizeof *tmp);
+    columns_sorted(t->held, tmp, t->n_held), free(tmp);
+    size_t m = 0;
+    for (size_t i = 0; i < t->n_held; i++)
+        if (!m || t->held[m - 1] != t->held[i]) t->held[m++] = t->held[i];
+    t->n_held = m, t->held_version = t->version + 1;
+}
+
+static bool held_at(const Try *t, size_t col) { /* whether its equations hold the column, by halving their held columns */
+    size_t lo = 0, hi = t->n_held;
+    while (lo < hi) {
+        size_t mid = lo + ((hi - lo) >> 1);
+        if (t->held[mid] < col) lo = mid + 1;
+        else hi = mid;
+    }
+    return lo < t->n_held && t->held[lo] == col;
+}
+
 static bool named(const Steps *s, Try *t, const Vector *history, Said *out) {
     if (t->read == READ_PLACED && digits(s, t)) return read_off(s, t, history, out);
+    bool fresh = t->held_version == t->version + 1;
+    for (size_t i = 0; i < history->n && fresh; i++) { /* a kind at a place none of its equations holds is left as it was by them:
+                                                        * the history let go before it is reduced (while many places told, each
+                                                        * teller reduced its history first, and that was a moment's wall) */
+        size_t col = history->term[i].col, seg = col / s->kinds % STEP_SEGMENTS;
+        if ((seg == STEP_BEFORE || seg == STEP_AFTER) && !held_at(t, col)) return false;
+    }
     /* The labels built from the kinds heard at each place of a label: at most the square of the bound tried (at its fourth power a
      * dash-and-comma try kept in 64 MB of prose tried half a million at each place whose history was new, and the hearing stalled;
      * the reference lines and the whole rung are the same). */
@@ -2734,7 +2776,7 @@ static bool named(const Steps *s, Try *t, const Vector *history, Said *out) {
     Vector left = vector_copy(history);
     reduced(t, &left);
     bool found = false;
-    for (size_t i = 0; i < left.n; i++) { /* a kind at a place none of its equations held: no label's steps are its */
+    for (size_t i = 0; i < left.n && !fresh; i++) { /* a kind at a place none of its equations held: no label's steps are its */
         size_t col = left.term[i].col;
         bool held = col / s->kinds % STEP_SEGMENTS != STEP_BEFORE && col / s->kinds % STEP_SEGMENTS != STEP_AFTER;
         for (size_t r = 0; r < t->n_rows && !held; r++) held = vector_at(&t->row[r], col) != 0;
@@ -3026,7 +3068,7 @@ static bool steps_says(void *self, size_t *tilt, size_t n_sym, size_t *state) { 
 static void steps_telling(void *self, bool many) { /* before many places tell at once each kept placed reading's numerals are found */
     Steps *s = self;
     for (size_t k = 0; k < s->n_kept && many; k++)
-        if (s->tries[s->kept[k]].read >= READ_WHOLE && !s->tries[s->kept[k]].dead) (void)lefts(s, &s->tries[s->kept[k]], true);
+        if (s->tries[s->kept[k]].read >= READ_WHOLE && !s->tries[s->kept[k]].dead) (void)lefts(s, &s->tries[s->kept[k]], true), held_columns(&s->tries[s->kept[k]]);
     if (many && s->n_kept) { /* the kept tries by what they foretold, most first, the order kept among equals */
         s->told = room_for(s->told, &s->told_cap, s->n_kept, sizeof *s->told);
         for (size_t k = 0; k < s->n_kept; k++) {
