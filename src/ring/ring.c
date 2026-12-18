@@ -2707,7 +2707,9 @@ static bool named(const Steps *s, Try *t, const Vector *history, Said *out) {
             while (k < n_seen[at] && seen[at * L + k] != kind) k++;
             if (k == n_seen[at]) seen[at * L + n_seen[at]++] = kind;
         }
-    for (size_t n = 1; n <= most && !found && t->read != READ_WHOLE && tried <= cap; n++) { /* the shortest label first */
+    for (size_t n = 1; n <= most && !found && t->read != READ_WHOLE && tried <= cap && !s->tellers; n++) { /* the shortest label
+                     * first, where she alone tells: while many places tell at once, a label is one heard (after 268 MB of the web,
+                     * 511 kept tries built labels at every place whose history was new, and a moment took seconds) */
         memset(which, 0, n * sizeof *which);
         for (bool more = true; more && !found;) { /* each label of this length: the last place turns fastest */
             for (size_t at = 0; at < n; at++) label[at] = seen[(n - 1 - at) * L + which[at]];
