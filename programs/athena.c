@@ -10,7 +10,8 @@
  *   athena ask    DIR PANEL [Q ...]    a panel's rows, each in a process forked from her, as `holarchy panel` prints them; nothing is
  *                                      learned (Q: shown=FILE:M, twice at most, judge=FILE, asks=N, gauge=KINDS, forks=K,
  *                                      drawn=FILE: her drawings as one picture, a name a row)
- *   athena say    DIR PROMPT [N]       she writes N symbols after the prompt (sixty-four); nothing is learned
+ *   athena say    DIR PROMPT [N]       she writes N symbols after the prompt (sixty-four); nothing is learned (the prompt and her
+ *                                      write as she writes it: \k a pixel of kind k, \n a line's end)
  *   athena talk   DIR                  a line in, heard at her place and learned; a line out; until the input ends
  *   athena status DIR                  what she has heard and her sizes
  *   athena check                       the persistence line: a small world heard in two halves by one Athena, and by another that
@@ -280,7 +281,10 @@ static void run_ask(const char *dir, const char *panel, int argc, char **argv) {
 /* What she says after a prompt: n symbols, nothing learned. */
 static void said(Athena *a, const char *prompt, size_t n, FILE *out) {
     holarchy_ask(&a->h, true), holarchy_reset(&a->h);
-    for (const char *c = prompt; *c; c++) athena_hear(a, (unsigned char)*c);
+    for (const char *c = prompt; *c; c++) /* written as she says: \k a pixel of kind k, \n a line's end */
+        if (*c == '\\' && c[1] >= '0' && (size_t)(c[1] - '0') < a->made.kinds) athena_hear(a, a->made.first + (size_t)(*++c - '0'));
+        else if (*c == '\\' && c[1] == 'n') athena_hear(a, '\n'), c++;
+        else athena_hear(a, (unsigned char)*c);
     for (size_t i = 0; i < n; i++) {
         size_t y = athena_say(a);
         if (y == NONE) break;
