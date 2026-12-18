@@ -976,6 +976,7 @@ void holarchy_lay(Holarchy *h, Card *card) {
 }
 
 static void addresses_retired(Registers *r, const bool *gone, size_t n_gone);
+static void renew_spellings(Registers *r);
 
 /* Level k's runs kept to `keep` where they hold more: a run no place is hearing and none goes on from is let go, at the bottom
  * the runs that ended least first, whole bins of their binary places, the oldest first; its unit's number is not taken again,
@@ -1112,13 +1113,14 @@ void holarchy_compact(Holarchy *h, size_t keep) {
 }
 
 void holarchy_ask(Holarchy *h, bool on) {
-    if (on && !h->asking) h->asked_from = h->hold.n_seq;
+    if (on && !h->asking) h->asked_from = h->hold.n_seq, renew_spellings(h->binder);
     if (!on && h->asking && h->hold.n_seq > h->asked_from)
         h->hold.n_seq = h->asked_from, h->prompt_at = h->prompt_at < h->asked_from ? h->prompt_at : h->asked_from;
     h->asking = on;
 }
 
 void holarchy_reset(Holarchy *h) {
+    if (!h->asking) renew_spellings(h->binder);
     for (size_t k = 0; k < h->n; k++) simplex_reset_wave(&h->lv[k].m), h->lv[k].at = 0, h->lv[k].held = 0;
     if (h->asking && h->hold.here == h->here && h->hold.n_seq > h->asked_from) h->hold.n_seq = h->asked_from; /* the last
                                                                                                               * question let go */
@@ -1431,6 +1433,25 @@ enum { CONTACT_AGE, CONTACT_BRACKET, CONTACT_NEIGHBOUR, CONTACT_CUE, CONTACT_FIE
 enum { ROLE_AGE, ROLE_BRACKET, ROLE_STRENGTH, ROLE_ORDER, ROLE_SHARED, ROLE_FREE, ROLE_NEIGHBOUR, ROLE_CUE, ROLE_FIELDS };
 enum { OFFER_LANE, OFFER_DEPTH, OFFER_CELL, OFFER_CUT, OFFER_OPEN, OFFER_LAST, OFFER_CUE, OFFER_FIELDS };
 
+/* Resetting the recent frequency clock can hide an address whose
+ * own returns are still decisive. Give that spelling permission to
+ * reach its account for the next interval. This bit confers neither
+ * hub status nor a prediction. Rebuild it only from surviving
+ * contacts, so a recycled address inherits no such permission. */
+static void renew_spellings(Registers *r) {
+    if (!r || !r->witnessed || r->remember) return;
+    bf_clear(&r->previous);
+    for (size_t at = 1; at < r->cross.n_nodes; at++) {
+        const Tube t = r->rates[at];
+        if (t.carried <= t.missed || t.carried-t.missed <= hold_places(t.carried+t.missed)) continue;
+        size_t a = at;
+        for (size_t i = 0; a && i < CONTACT_NEIGHBOUR; i++) a = r->cross.node[a].parent;
+        if (!a) continue;
+        size_t x = r->cross.node[at].sym;
+        if (x >= r->kinds && x < WEFT && x-r->kinds < r->unit_cap) bf_set(&r->previous,x-r->kinds);
+    }
+}
+
 static void retain_under(Retention *t, size_t was, size_t to, size_t level) {
     if (t->price) {
         t->by = nought_for(t->by,&t->cap,to+1,sizeof *t->by);
@@ -1484,6 +1505,7 @@ static void addresses_retired(Registers *r, const bool *gone, size_t n_gone) {
         retain_prices(r,NULL,CONTACT_NEIGHBOUR,gone,n_gone);
         retain_prices(r,&r->role,ROLE_NEIGHBOUR,gone,n_gone);
         retain_prices(r,&r->condition,OFFER_CUE,gone,n_gone);
+        renew_spellings(r);
     } else {
         runs_free(&r->cross), runs_init(&r->cross,0);
         free(r->rates), r->rates = NULL, r->rates_cap = 0;
@@ -1714,8 +1736,8 @@ void holarchy_registers_read(Holarchy *h) {
     Registers *r = h->binder;
     if (!r || !r->wants) return;
     r->wants = false;
-    if (r->settled && !cut_moved(r)) return; /* settled, and where nothing it asks moved, the cut stands */
-    r->settled = false, cut_read(r);
+    if (!r->settled || cut_moved(r)) r->settled = false, cut_read(r);
+    renew_spellings(r);
 }
 
 static void text_kept(Registers *r, Reach *g, size_t sym) { /* the place's symbol kept for the cut, if its place is sampled */

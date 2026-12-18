@@ -533,6 +533,13 @@ static size_t joins(const Rings *r, const size_t *fin, size_t began, size_t F) {
     return F;
 }
 
+size_t rings_beginnings(const Rings *r, const Figure *f) {
+    size_t starts = 0;
+    for (size_t i = 0; i < f->before.len; i++) starts += f->before.n[i];
+    if (starts > f->held) refuse("more entrances than turns");
+    return r->began == NONE ? f->held-starts : starts;
+}
+
 /* A concentrated figure vote need not mean the input is well covered.
  * What fraction of the support belongs to the unfounded alternative,
  * or to figures that have yet to observe an exit? Measure this before
@@ -546,7 +553,23 @@ static size_t unsupported(const Rings *r, const size_t *fin, size_t F) {
     for (size_t f = 0; f <= F; f++) {
         size_t m = ring_aligned(fin[f<<1],fin[(f<<1)+1] - low);
         total = hold_sum(total,m,"a turn's evidence");
-        if (f == F || (!r->figure[f].after.len && !r->figure[f].then)) silent += m;
+        if (!m) continue;
+        if (f == F) { silent += m; continue; }
+        const Figure *a = r->figure+f;
+        if (!r->entry) {
+            if (!a->after.len && !a->then) silent += m;
+            continue;
+        }
+        /* An exit witnessed somewhere in the population cannot
+         * certify the entire vote of this individual figure.
+         * Its guaranteed fraction, conditional on the beginning,
+         * stays with it. A fraction with no witness is available
+         * for a second reader of the same turn. */
+        size_t begins = rings_beginnings(r,a), other = a->held-begins, proven = 0;
+        for (size_t j = 0; j < a->after.len; j++)
+            if (a->after.n[j] > other) proven += a->after.n[j]-other;
+        if (proven > begins) refuse("more witnessed names than beginnings");
+        silent += begins ? m-(size_t)((unsigned __int128)m*proven/begins) : m;
     }
     return total ? (size_t)((unsigned __int128)silent*unit/total) : unit;
 }
@@ -1430,14 +1453,14 @@ static void say(Counters *c, size_t sym, bool learns) {
             l->gone--, l->lasted[p < d.places + 1 ? p : d.places + 1]++, weigh(l), c->taken_back++;
         } else if (learns) c->alone++;
     }
-    for (size_t k = 0; learns && k < w->n_word;) {
+    for (size_t k = 0; k < w->n_word;) {
         Open o = w->word[k];
         if (hold_places(now - o.opened) < c->letter[o.letter].let_go_at) {
             k++;
             continue;
         }
         memmove(w->word + k, w->word + k + 1, (w->n_word - k - 1) * sizeof *w->word), w->n_word--;
-        bury(c, o), c->let_go++;
+        if (learns) bury(c, o), c->let_go++;
     }
 }
 
@@ -1452,7 +1475,12 @@ static void join(Counters *c, size_t pair) { /* a kept pair joins the word, and 
     free(c->rows), c->rows = nought((c->n_letters + 1) * K, sizeof *c->rows);
 }
 
-void counters_follow(Counters *c, size_t sym) { move(c, sym), say(c, sym, false); }
+/* A word ages on a reading as well as a lesson. Retire its stale
+ * openings on the same clock without training on their expiry. */
+void counters_follow(Counters *c, size_t sym) {
+    word_of(c)->clock++;
+    move(c, sym), say(c, sym, false);
+}
 
 void counters_rest(Counters *c) {
     Word *w = word_of(c);
@@ -2401,6 +2429,8 @@ void steps_free(Steps *s) {
     for (size_t k = 0; k < s->n_place; k++) {
         Course *c = &s->place[k];
         for (size_t m = 0; m < c->n_named; m++) free(c->named[m].asked), free(c->named[m].answer.sym);
+        for (size_t i = 0; i < c->positions_cap; i++) free(c->positions[i].at);
+        free(c->positions);
         free(c->heard), free(c->since), free(c->clean), free(c->line), free(c->named), free(c->seg);
         free(c->undo), free(c->news);
     }
@@ -2414,18 +2444,35 @@ void steps_free(Steps *s) {
 
 static void steps_widen(Steps *s, size_t sym);
 
+/* Many places each hold a short moving line. A single speaking
+ * place instead follows an entire passage. Index its occurrences
+ * in order, including the prefix brought back from a saved state. */
+static void unindex(Course *c) {
+    if (!c->indexed) return;
+    for (size_t i = 0; i < c->positions_cap; i++) c->positions[i].n = 0;
+    c->indexed = 0;
+}
+
 void steps_follow(Steps *s, size_t sym) {
     if (s->grows) steps_widen(s, sym);
     Course *c = course_of(s);
     c->proposed = 0;
     c->line = room_for(c->line, &c->line_cap, c->n_line + 1, sizeof *c->line);
     c->line[c->n_line++] = sym;
+    if (s->calibrated && c->n_line > hold_places(s->heard)) while (c->indexed < c->n_line) {
+        size_t x = c->line[c->indexed];
+        c->positions = nought_for(c->positions,&c->positions_cap,x+1,sizeof *c->positions);
+        Locations *v = c->positions+x;
+        v->at = room_for(v->at,&v->cap,v->n+1,sizeof *v->at);
+        v->at[v->n++] = c->indexed++;
+    }
 }
 
 void steps_rest(Steps *s) { /* and every stretch being heard let go: what comes next does not follow it; she alone tells now (her
                               * state written as many places told: asked after it was read back, she built no label she had not
                               * heard, and her unsaid sums fell to 90 of 200 at 1 GiB) */
     Course *c = course_of(s);
+    unindex(c);
     c->n_line = c->proposed = 0, s->tellers = false;
     for (size_t k = 0; k < c->n_since; k++) c->since[k].open = false;
 }
@@ -2470,6 +2517,7 @@ static void weigh_tries(void *ctx, size_t core, size_t from, size_t to) {
  * there (into c->seg, its length in c->n_seg; NONE: none), and the kinds' stretches past the bound let go. It touches place c
  * alone, so many places hear their own parts on many cores at once. */
 static void heard_own(Course *c, size_t sym, size_t heard) {
+    unindex(c);
     size_t bound = hold_places(heard), now = c->clock;
     c->line = room_for(c->line, &c->line_cap, c->n_line + 1, sizeof *c->line), c->line[c->n_line++] = sym;
     if (c->n_line > bound + bound) { /* the kept tries need no more than a stretch */
@@ -2987,6 +3035,18 @@ static bool named(const Steps *s, Try *t, const Vector *history, Said *out) {
 /* Where a try's stretch stands in place c's line: after the last of its rest (from), at the first of its reveal after that (at;
  * NONE: none). */
 static void stands(const Course *c, size_t rest, size_t reveal, size_t *from_, size_t *at_) {
+    if (c->indexed && c->indexed == c->n_line) {
+        const Locations *a = rest < c->positions_cap ? c->positions+rest : NULL;
+        const Locations *b = reveal < c->positions_cap ? c->positions+reveal : NULL;
+        size_t from = a && a->n ? a->at[a->n-1]+1 : 0, lo = 0, hi = b ? b->n : 0;
+        while (lo < hi) {
+            size_t mid = lo+((hi-lo)>>1);
+            if (b->at[mid] < from) lo = mid+1;
+            else hi = mid;
+        }
+        *from_ = from, *at_ = b && lo < b->n ? b->at[lo] : NONE;
+        return;
+    }
     const size_t *line = c->line;
     size_t from = 0, at = NONE;
     for (size_t i = c->n_line; i-- > 0 && !from;)
@@ -3125,7 +3185,8 @@ static size_t said_how(const Steps *s, size_t place, bool *row, size_t *who) { /
         if (j < n_seen) from = seen[j][1 + 1], at = seen[j][1 + 1 + 1];
         else {
             stands(&s->place[place], t->rest, t->reveal, &from, &at);
-            if (n_seen < SPAN_PLACES) seen[n_seen][0] = t->rest, seen[n_seen][1] = t->reveal, seen[n_seen][1 + 1] = from, seen[n_seen++][1 + 1 + 1] = at;
+            if (!s->place[place].indexed && n_seen < SPAN_PLACES)
+                seen[n_seen][0] = t->rest, seen[n_seen][1] = t->reveal, seen[n_seen][1 + 1] = from, seen[n_seen++][1 + 1 + 1] = at;
         }
         /* An empty argument reduces to zero under every equation. Its
          * cancellation against a memorised output is no evidence that

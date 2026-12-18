@@ -290,6 +290,9 @@ void rings_heed(Rings *r, size_t sym);
  * empty non-band alphabet. With F zero, the one figure held names it.
  * Returns their total claimed share of a turn. */
 size_t rings_exits(const Rings *r, const size_t *fin, size_t F, size_t *mass, size_t n_sym);
+/* Counts of turns with the present kind of beginning. A figure
+ * certifies at least max(0, exits + this count - held) joint events. */
+size_t rings_beginnings(const Rings *r, const Figure *f);
 void rings_named(Rings *r, const Met *as_heard, const Met *moved, const size_t *w, size_t *fin);
 
 /* The rings' second saying, a knower of its own told after rings_knower: whether one of the rings' kinds may come next or another
@@ -477,6 +480,7 @@ typedef struct {
 } Passage;
 
 typedef struct { size_t *sym, n, cap; } Said; /* a label a try named */
+typedef struct { size_t *at, n, cap; } Locations; /* indices in a single speaking place's line */
 
 typedef struct {
     size_t rest, reveal, mark, read; /* the mark: a kind, or as many as the kinds for none */
@@ -542,6 +546,8 @@ typedef struct {
     Clean *clean;                    /* by pair, in order */
     size_t n_clean, clean_cap;
     size_t *line, n_line, line_cap;  /* what was heard or written since the prompt began, for the kept tries */
+    Locations *positions;           /* derived from line, empty on a load */
+    size_t positions_cap, indexed;
     size_t *seg, n_seg, seg_cap;     /* the stretch that ended at the last symbol heard here (NONE: none), till the tries learn it */
     Clean *undo;                     /* heard apart (own): each clean run as it was, the reveals not heard before, the ends then */
     size_t n_undo, undo_cap, *news, n_news, news_cap, stood;

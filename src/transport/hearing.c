@@ -79,10 +79,7 @@ static void witnessed_exits(const Hearing *h, size_t *names) {
     bool *possible = nought(r->o_cap,sizeof *possible);
     for (size_t j = 0; j < r->n_figure; j++) {
         const Figure *f = r->figure+j;
-        size_t starts = 0;
-        for (size_t i = 0; i < f->before.len; i++) starts += f->before.n[i];
-        if (starts > f->held) refuse("more entrances than turns");
-        size_t other = r->began == NONE ? starts : f->held-starts;
+        size_t other = f->held-rings_beginnings(r,f);
         for (size_t i = 0; i < f->after.len; i++)
             if (f->after.n[i] > other && f->after.sym[i] < r->o_cap) possible[f->after.sym[i]] = true;
     }
