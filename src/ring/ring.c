@@ -1714,6 +1714,43 @@ static void pair_ends(Steps *s, size_t z, size_t r) { /* a rest and a reveal are
 
 /* A stretch between two of a rest kind: each kind in it is tried as the reveal, at its first place, with no mark and with each
  * kind before it as the mark, and with the label read each way. */
+/* What a living try holds: its equations, its labels, the stretches it got wrong or checked, and what its equations leave. */
+static size_t try_octets(const Try *t) {
+    size_t o = 0;
+    for (size_t r = 0; r < t->n_rows; r++) o += t->row[r].n * sizeof(Term);
+    for (size_t j = 0; j < t->n_labels; j++) o += t->label_n[j] * sizeof(size_t);
+    for (size_t w = 0; w < t->n_wrongs; w++) o += t->wrongs[w].n * sizeof(size_t);
+    for (size_t w = 0; w < t->n_seen; w++) o += t->seen[w].n * sizeof(size_t);
+    for (size_t l = 0; l < t->n_left; l++) o += t->left[l].n * sizeof(Term);
+    return o;
+}
+
+void steps_bound(Steps *s, size_t most) {
+    if (!most) return;
+    size_t *octets = nought(s->n_pair + 1, sizeof *octets), *worth = nought(s->n_pair + 1, sizeof *worth), total = 0;
+    bool *spared = nought(s->n_pair + 1, sizeof *spared);
+    for (size_t p = 0; p < s->n_pair; p++) {
+        const Reveals *pair = &s->pair[p];
+        for (size_t i = 0; i < pair->n_passages; i++) octets[p] += pair->passage[i].n * sizeof(size_t);
+        for (size_t q = 0; q < pair->n_tries; q++) {
+            const Try *t = &s->tries[pair->tries[q]];
+            if (t->dead) continue;
+            octets[p] += try_octets(t), worth[p] += t->foretold, spared[p] = spared[p] || t->kept_at;
+        }
+        total += octets[p];
+    }
+    for (size_t keep = most - (most >> 1 >> 1); total > most;) { /* past its room: down to three quarters of it */
+        size_t end = NONE;
+        for (size_t p = 0; p < s->n_pair; p++)
+            if (!spared[p] && !s->pair[p].dead && octets[p] &&
+                (end == NONE || worth[p] < worth[end] || (worth[p] == worth[end] && octets[p] > octets[end]))) end = p;
+        if (end == NONE) break;
+        pair_ends(s, s->pair[end].rest, s->pair[end].reveal), total -= octets[end], octets[end] = 0;
+        if (total <= keep) break;
+    }
+    free(octets), free(worth), free(spared);
+}
+
 /* Whether a living try of a rest and a reveal is kept, or has foretold more than the places. */
 static bool foretelling(const Steps *s, const Reveals *pair, size_t bound) {
     for (size_t q = 0; q < pair->n_tries; q++) {

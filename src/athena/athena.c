@@ -118,8 +118,14 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     if (!a->eye) rings_in_order(&seen);
     size_t t1 = now_ms(a);
     size_t *place = malloc(places * sizeof *place), *sym = malloc(places * sizeof *sym), most = 0, *at = malloc((places + 1) * sizeof *at);
+    /* A place's share holds at least the binary places of all she will have heard, squared: the steps learn a pair only from more
+     * of its rest's stretches in a row at one place than those places, each stretch no longer than them. A school of 248,594
+     * octets heard alone at 16,384 places was 15 octets a place, a line at most, and she named 7 to 28 of 200 sums she had heard
+     * (200 in the mixed world, whose schools lie in runs of 29 lines); at 341 places each holds some 56 of its lines. */
+    size_t deep = hold_places(hold_sum(a->st.heard, bulk, "what she has heard")), used = bulk / hold_product(deep, deep, "a share");
+    used = used < places ? used ? used : 1 : places;
     for (size_t k = 0; k <= places; k++) { /* each place's share of the world, begun after a line's end where the share has one */
-        size_t x = k * bulk / places, end = k < places ? (k + 1) * bulk / places : bulk, y = x;
+        size_t x = k < used ? k * bulk / used : bulk, end = k + 1 < used ? (k + 1) * bulk / used : bulk, y = x;
         while (a->line && y > 0 && y < end && buf[y - 1] != a->line) y++;
         at[k] = y < end ? y : x;
     }
@@ -159,6 +165,7 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
             if (bare && a->budget && a->log)
                 fprintf(a->log, "heard to moment %zu of %zu in %zu ms, vertices %zu and %zu\n", t + 1, most, now_ms(a) - t1, h->lv[0].m.n_v, h->n > 1 ? h->lv[1].m.n_v : 0);
             if (a->progress) a->progress(a, t + 1, most);
+            if (a->steps_most && !bare) steps_bound(&a->st, a->steps_most);
         }
     }
     holarchy_heard(h);

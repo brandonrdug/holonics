@@ -58,6 +58,10 @@ static const Made hers = {.levels = 2, .places = 16384, .kinds = 8, .first = 0, 
  * its coldest leaves go (holarchy_compact) to three quarters of it. */
 enum { ROOM_GIB = 12, VERTEX_OCTETS = 512 };
 
+/* Her room on the cores: 16 GiB of a run's 20. The steps' tries and stretches take an eighth of it (after 268 MB of the training
+ * stream they held 1.2 GB and grew a gigabyte a segment). */
+enum { HOST_GIB = 16 };
+
 /* Her depth, from the same room: a moment's lanes (as many as her places, to the next of 1, 2, 3, 5, 8, ...) each take room for as
  * many active contexts as the widest place has (to the next of the same numbers, two over its depth) at some 37 words a context;
  * an eighth of her room for them gives the deepest context she makes active (231 at 16,384 places: the lanes 1.2 GB where, after
@@ -107,15 +111,16 @@ static void organ(const Athena *a, FILE *f, const char *name) {
     static size_t at;
     static const char *was;
     size_t here = (size_t)ftell(f);
-    if (was) fprintf(stderr, " %s %zu MB", was, (here - at) >> 20);
-    else fprintf(stderr, "athena: her state by organ:"), (void)a;
+    if (was) fprintf(stderr, " %s %zu MB (held %zu MB)", was, (here - at) >> 20, resident_mb());
+    else fprintf(stderr, "athena: her state by organ (and the cores' memory held as each is written), from %zu MB:", resident_mb()), (void)a;
     if (!name) fputc('\n', stderr);
     at = here, was = name;
 }
 
 static void made(Athena *a, Made m) {
     athena_init(a, crew, card, m), athena_know(a, NULL, NULL);
-    a->clock = now_ms, a->stop = &stopping, a->stop_within = 60000, a->progress = along, a->organ = organ; /* a segment more than a minute from its end
+    a->clock = now_ms, a->stop = &stopping, a->stop_within = 60000, a->progress = along, a->organ = organ;
+    a->steps_most = (size_t)HOST_GIB << 30 >> 1 >> 1 >> 1; /* a segment more than a minute from its end
                                                                                           * is let go */
 }
 
@@ -218,7 +223,9 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
         while (to < n && buf[to - 1] != '\n') to++; /* a segment ends at a line's end */
         if (k < skip) { from = to; continue; }
         size_t t0 = now_ms();
+        fprintf(stderr, "athena: before the segment the cores hold %zu MB\n", resident_mb());
         athena_hear_places(a, buf + from, to - from);
+        fprintf(stderr, "athena: after it, her levels back from the card, %zu MB\n", resident_mb());
         if (a->dropped) fprintf(stderr, "athena: told to stop more than a minute from the segment's end: segment %zu let go\n", k), exit(0);
         size_t ms = now_ms() - t0;
         char line[1024];
