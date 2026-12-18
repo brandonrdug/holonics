@@ -854,7 +854,14 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         L->out[0] = (Heard){said, L->m.heard_flow, L->m.most_flow};
     } else if (apart) simplex_moment_begin(&L->m, n, place, sym);
     else simplex_moment(&L->m, n, place, sym, L->out);
-    aside_end(beside);
+    /* In the instance the steps own their equations and the binder
+     * reads the existing spellings (parent, children and symbol).
+     * Closing a unit writes only its number and the counts. Let the
+     * upper level hear those units while the ordered readers finish.
+     * Join before any new spelling could move the tree's storage. */
+    bool deferred = apart && h->read_structure && h->n == 1+1 &&
+        !h->n_above && (!h->binder || !h->binder->class_of);
+    if (!deferred) aside_end(beside);
     size_t nc = 0, *unit = L->cut + n;
     if (!top) crew_run(crew, n, ends_part, &mo);
     bool counting = !k && !asked && !top; /* the units' counts and the lendings, on every core */
@@ -872,6 +879,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     if (nc && k + 1 < h->n) level_moment(h, k + 1, nc, L->cut, unit);
     if (k == 1 && h->knows_above) above_heard(h, n, place, sym, asked);
     if (!top) crew_run(crew, n, runs_part, &mo); /* the runs found on every core, the new ones made in the places' order */
+    if (deferred) aside_end(beside);
     for (size_t i = 0; i < n; i++) {
         Run *r = &L->places[place[i]];
         if (!top) r->at = L->cut[i] != NONE ? L->cut[i] : runs_child(&L->runs, r->at, sym[i], NONE);

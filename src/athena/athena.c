@@ -62,6 +62,7 @@ static void known(Athena *a, const char *name, Knower k) { athena_know_one(a, na
  * one wiring and a corresponding complete state walk. */
 static void instance(Athena *a) {
     a->st.calibrated = true;
+    a->h.read_structure = true;
     if (a->made.sight) {
         Rings *r = &a->rings;
         a->cs.first = r->first, a->cs.banded = r->kinds;
