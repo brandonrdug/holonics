@@ -2275,7 +2275,7 @@ void steps_free(Steps *s) {
         for (size_t i = 0; i < s->pair[at].n_passages; i++) free(s->pair[at].passage[i].sym);
         free(s->pair[at].passage), free(s->pair[at].tries);
     }
-    free(s->count), free(s->place), free(s->tries), free(s->pair), free(s->pair_order), free(s->kept);
+    free(s->count), free(s->place), free(s->tries), free(s->pair), free(s->pair_order), free(s->kept), free(s->told);
     memset(s, 0, sizeof *s);
 }
 
@@ -2856,7 +2856,10 @@ static size_t said_how(const Steps *s, size_t place, bool *row) {
                                                          * tries are many on few pairs: 511 kept after 268 MB of the web, read each
                                                          * at every place, held a moment a second) */
     for (size_t k = 0; k < s->n_kept; k++) { /* where they say different kinds, the try that has foretold most: none where two have */
-        const Try *t = &s->tries[s->kept[k]];
+        size_t which = s->tellers && s->told ? s->told[k] : s->kept[k];
+        const Try *t = &s->tries[which];
+        if (s->tellers && s->told && said != NONE && t->foretold < most) break; /* by what they foretold, most first: none after can
+                                                                                * change what is said (many places telling at once) */
         size_t j = 0, from, at;
         while (j < n_seen && (seen[j][0] != t->rest || seen[j][1] != t->reveal)) j++;
         if (j < n_seen) from = seen[j][1 + 1], at = seen[j][1 + 1 + 1];
@@ -2865,7 +2868,7 @@ static size_t said_how(const Steps *s, size_t place, bool *row) {
             if (n_seen < SPAN_PLACES) seen[n_seen][0] = t->rest, seen[n_seen][1] = t->reveal, seen[n_seen][1 + 1] = from, seen[n_seen++][1 + 1 + 1] = at;
         }
         if (at == NONE) continue;
-        size_t y = foretold(s, &s->place[place], &s->tries[s->kept[k]], from, at), told = t->foretold;
+        size_t y = foretold(s, &s->place[place], &s->tries[which], from, at), told = t->foretold;
         if (y == NONE) continue;
         if (said == NONE || told > most) said = y, most = told, apart = false;
         else if (told == most && y != said) apart = true;
@@ -2953,6 +2956,14 @@ static void steps_telling(void *self, bool many) { /* before many places tell at
     Steps *s = self;
     for (size_t k = 0; k < s->n_kept && many; k++)
         if (s->tries[s->kept[k]].read >= READ_WHOLE && !s->tries[s->kept[k]].dead) (void)lefts(s, &s->tries[s->kept[k]], true);
+    if (many && s->n_kept) { /* the kept tries by what they foretold, most first, the order kept among equals */
+        s->told = room_for(s->told, &s->told_cap, s->n_kept, sizeof *s->told);
+        for (size_t k = 0; k < s->n_kept; k++) {
+            size_t at = k, f = s->tries[s->kept[k]].foretold;
+            while (at && s->tries[s->told[at - 1]].foretold < f) s->told[at] = s->told[at - 1], at--;
+            s->told[at] = s->kept[k];
+        }
+    }
     s->tellers = many;
 }
 

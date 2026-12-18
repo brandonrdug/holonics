@@ -550,6 +550,7 @@ typedef struct {
     size_t n_pair, pair_cap, *pair_order; /* and in the order of (rest, reveal), found by halving (by rest times kinds and reveal
                                         * the table was the kinds squared, and a level whose kinds are its units could not hold it) */
     size_t *kept, n_kept, kept_cap;    /* the tries kept, in the order kept */
+    size_t *told, told_cap;            /* while many places tell: the kept tries by what they foretold, most first (steps_telling) */
     bool tellers;                      /* many places telling at once: what the tries keep of their worths is read, not grown */
     size_t ends;                       /* how many pairs have ended */
     Crew *crew;                        /* set by the caller: the cores a stretch's tries learn on, each its own (none: hers alone) */
