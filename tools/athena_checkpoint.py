@@ -17,7 +17,7 @@ import re
 import subprocess
 import sys
 
-from athena_curriculum import digest, exclusions, parts, settings
+from athena_curriculum import digest, parts, screen_stream, settings
 from athena_screen import LONG, panel_rows
 import logic_panel as lp
 
@@ -107,10 +107,10 @@ def checkpoint(root, state, out, written, spoken, judge, binary):
     panel = root / "panel.tsv"
     if digest(inputs["written"]) != digest(written) or digest(inputs["six"] / "folds/4-held") != digest(spoken):
         raise ValueError("wrong digit panels for this curriculum")
-    screen = exclusions(root)
-    hits = screen.scan(paths)
-    if hits:
-        raise ValueError(f"overlap {hits}")
+    arms = {p.parent.name for p in paths[1:]}
+    if len(arms)>1 or not arms.issubset({"retention","recurrent"}):
+        raise ValueError("mixed or unknown curriculum after the common first part")
+    screen_stream(root,paths,"retention" in arms)
     print("screen clear",sum(x.stat().st_size for x in paths),"bytes",flush=True)
     out.mkdir(mode=0o700,parents=True,exist_ok=False)
     command = [str(binary),"ask",str(state),str(panel),"card","forks=8","asks=16",
@@ -118,9 +118,6 @@ def checkpoint(root, state, out, written, spoken, judge, binary):
     with (out / "ask.tsv").open("xb") as f, (out / "ask.err").open("xb") as err:
         subprocess.run(command,stdout=f,stderr=err,check=True)
     table, lines = receipts(out,panel)
-    for field in ("names shown asked=500 ", "names shown2 asked=500 ", "drawings in the judge's alphabet="):
-        if not any(line.startswith(field) for line in lines):
-            raise ValueError(f"missed a sensory measurement {field}")
     with (out / "read.txt").open("x") as f:
         subprocess.run([sys.executable,str(Path(lp.__file__)),"read",str(out / "ask.tsv")],stdout=f,check=True)
     gauges = lp.gauge(table,lines,paths)
@@ -131,9 +128,12 @@ def checkpoint(root, state, out, written, spoken, judge, binary):
     print((out / "read.txt").read_text(),end="")
     for line in gauges[-3:]:
         print(line)
-    files = [binary,panel,state/"heard.tsv",written,spoken,judge,*paths]
+    files = [binary,panel,state/"heard.tsv",state/"state",written,spoken,judge,*paths]
     (out/"checksums.tsv").write_text("".join(f"{digest(f)}\t{f}\n" for f in files),encoding="utf-8")
     print("Complete writes in",out/"writes.txt")
+    for field in ("names shown asked=500 ", "names shown2 asked=500 ", "drawings in the judge's alphabet="):
+        if not any(line.startswith(field) for line in lines):
+            raise ValueError(f"missed a sensory measurement {field}")
 
 
 if __name__ == "__main__":

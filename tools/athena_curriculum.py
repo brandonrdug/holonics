@@ -32,6 +32,7 @@ from logic_panel import RELATION
 MIB = 1<<20
 STAGES = (87114958,256*MIB,1024*MIB,4096*MIB)
 SPOKEN = 30  # a supplied boundary, distinct from the digit names
+TEXT_BATCH = 8192
 # Relative byte budgets for ordinary text, after the schools and senses.
 SHARES = dict(dialogue=2,theory=17,logic=10,code=16,science=16,wikidata=7,harness=2,acts=4,math=12,books=14)
 PRIVATE = frozenset(('dialogue','acts','harness'))
@@ -175,14 +176,15 @@ def settings(root):
     return {k:Path(v) for k,v in json.loads((root/'paths.json').read_text()).items()}
 
 
-def exclusions(root):
+def exclusions(root,tail=False):
     paths=settings(root)
     return Screen(root/'panel.tsv',paths['data']/'gsm8k-test/test.jsonl',
-                  (paths['written'],paths['six']/'folds/4-held'))
+                  (paths['written'],paths['six']/'folds/4-held'),
+                  paths['k2']/'rung-schools.txt' if tail else None)
 
 
 def init(root,store,data,k2,six,written):
-    root.mkdir(parents=True,exist_ok=False)
+    root.mkdir(mode=0o700,parents=True,exist_ok=False)
     for sub in ('index','audio','recurrent','retention'): (root/sub).mkdir()
     paths={'store':store,'data':data,'k2':k2,'six':six,'written':written}
     for f in (written,six/'folds/4-held'):
@@ -307,8 +309,8 @@ def docs(root,paths,key,i):
 
 
 def messages(whole):
-    """Recover public-facing messages from compacted history. Never
-    admit the carrier, tool payloads or internal metadata as prose."""
+    """Recover user and assistant text from compacted private history.
+    Skip the carrier and metadata of the compacted records."""
     plain=[]
     for line in whole.splitlines():
         if b'"replacement_history"' not in line:
@@ -337,15 +339,22 @@ def messages(whole):
 
 def texts(root,paths,key,i,screen,counts):
     accepted=set()
+    tail=b'\n\n'
+    used=0
     for raw in docs(root,paths,key,i):
         counts['documents']+=1
         for block in pieces(clean(raw,key)):
             if block in accepted:
                 counts['duplicate']+=1
-            elif screen.rejects(b'\n\n'+block):
+            elif screen.rejects(tail+block):
                 counts['excluded']+=1
             else:
                 accepted.add(block)
+                used+=len(block)
+                tail=(tail+block)[1-screen.width:]
+                if used>=TEXT_BATCH:
+                    used=0
+                    tail=b'\n\n'
                 yield block
 
 
@@ -438,7 +447,7 @@ def build(root,i,retention,screen):
             needed-=len(line)
         if not data:raise ValueError(f'no material for {key} in part {i}')
         counts[key]['passages']=len(data)
-        blocks[key]=list(packed(data,8192))
+        blocks[key]=list(packed(data,TEXT_BATCH))
     if needed:raise ValueError(f'short of text by {needed} bytes')
     # Spread *each* source over the full part, in local document order.
     # Schedules use cumulative bytes. Ties keep the listed source order.
@@ -467,7 +476,25 @@ def build(root,i,retention,screen):
     print('part',i,report['bytes'],report['sha256'],'screen clear',flush=True)
 
 
-def check(root,retention,screen):
+def screen_stream(root,files,retention):
+    """Recheck all the joins. The retention test adds a stricter screen
+    after the common first part. Every later chart is also compared to
+    the teaching set of writing after projection to the actual levels."""
+    hits=exclusions(root,tail=retention).scan(files,lesson_end=parts()[0] if retention else 0)
+    if hits:raise ValueError(f'exclusion across the emitted stream {hits}')
+    if not retention or len(files)<2:return
+    ink=set(rasters(settings(root)['k2']/'rung-written.txt'))
+    size=WIDTH*WIDTH
+    band=re.compile(rb'[\x00-\x07]+')
+    for path in files[1:]:
+        data=path.read_bytes()
+        for m in band.finditer(data):
+            if (m.end()-m.start())%size:raise ValueError('a cut turn')
+            for offset in range(m.start(),m.end(),size):
+                if data[offset:offset+size] in ink:raise ValueError('a repeated handwriting example')
+
+
+def check(root,retention):
     files=sorted(folder(root,retention).glob('*.bin'))
     if not files:raise ValueError('no parts')
     total=Counter()
@@ -488,8 +515,7 @@ def check(root,retention,screen):
         if pos!=parts()[i] or ledger!=Counter({k:v.get('bytes',0) for k,v in report['sources'].items()}):
             raise ValueError('incorrect source totals')
         total.update(ledger)
-    hits=screen.scan(files)
-    if hits:raise ValueError(f'exclusion across the emitted stream {hits}')
+    screen_stream(root,files,retention)
     print(len(files),'parts',sum(total.values()),'bytes, screen clear')
     for k in sorted(total):print(k,total[k],sep='\t')
 
@@ -512,10 +538,12 @@ def main():
     if args.command=='init':init(args.root,args.store,args.data,args.k2,args.six,args.written)
     elif args.command=='audio':audio(args.root,args.first,args.stop,args.workers)
     else:
-        screen=exclusions(args.root)
         if args.command=='build':
-            for i in range(args.first,args.stop):build(args.root,i,args.retention,screen)
-        else:check(args.root,args.retention,screen)
+            screen=exclusions(args.root)
+            tail=exclusions(args.root,tail=True) if args.retention and args.stop>1 else screen
+            for i in range(args.first,args.stop):
+                build(args.root,i,args.retention,tail if i else screen)
+        else:check(args.root,args.retention)
 
 
 if __name__=='__main__':main()

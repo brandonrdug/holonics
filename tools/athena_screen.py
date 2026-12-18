@@ -55,7 +55,7 @@ def pieces(x):
 
 
 class Screen:
-    def __init__(self, panel, gsm=None, shown=()):
+    def __init__(self, panel, gsm=None, shown=(), school=None):
         import ahocorasick
 
         self.words = ahocorasick.Automaton()
@@ -63,7 +63,7 @@ class Screen:
         self.width = 0
         for key,p,y in panel_rows(panel):
             kind = key.split(':')[0]
-            if kind in SEEN:
+            if kind in SEEN and school is None:
                 continue
             if y.strip(b'.'):
                 items[p+y].append(('answer',key))
@@ -82,6 +82,10 @@ class Screen:
         for path in shown:
             for i,interior in enumerate(rasters(path)):
                 items[interior].append(('raster',Path(path).name+':'+str(i)))
+        if school is not None:
+            for i,line in enumerate(dict.fromkeys(Path(school).read_bytes().splitlines())):
+                if line.strip():
+                    items[line].append(('lesson','school:'+str(i)))
         for pattern,labels in items.items():
             if not pattern:
                 raise ValueError('empty exclusion')
@@ -105,7 +109,7 @@ class Screen:
             at+=len(block)
             tail=text[-(self.width-1):].encode('latin1') if self.width>1 else b''
 
-    def scan(self,paths):
+    def scan(self,paths,lesson_end=0):
         def stream():
             for path in paths:
                 with Path(path).open('rb') as f:
@@ -113,6 +117,8 @@ class Screen:
                         yield data
         seen={}
         for reason,key,offset,size in self.find(stream()):
+            if offset+size<=lesson_end and (reason=='lesson' or key.split(':')[0] in SEEN):
+                continue
             seen.setdefault((reason,key),(offset,size))
         return seen
 
@@ -123,8 +129,9 @@ if __name__=='__main__':
     p.add_argument('passages',nargs='+')
     p.add_argument('--gsm')
     p.add_argument('--shown',action='append',default=[])
+    p.add_argument('--school',help='for the retention tail only, also exclude every school line and every seen problem')
     args=p.parse_args()
-    result=Screen(args.panel,args.gsm,args.shown).scan(args.passages)
+    result=Screen(args.panel,args.gsm,args.shown,args.school).scan(args.passages)
     for (reason,key),(position,size) in sorted(result.items()):
         print(reason,key,position,size,sep='\t')
     if result:

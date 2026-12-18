@@ -49,6 +49,24 @@ class Fixture(unittest.TestCase):
         d = json.dumps({"replacement_history":contents,"window_number":1}).encode()
         self.assertEqual(list(curriculum.messages(d)),[b"user",b"assistant"])
 
+    @unittest.skipUnless(importlib.util.find_spec("ahocorasick"),"optional streaming matcher")
+    def test_retention_uses_a_new_screen_after_the_first_hearing(self):
+        school = self.root / "school"
+        school.write_bytes(b"a lesson\na lesson\n")
+        first = Screen(self.panel)
+        later = Screen(self.panel,school=school)
+        self.assertFalse(first.rejects(b"ab"))
+        self.assertTrue(later.rejects(b"ab"))
+        self.assertTrue(later.rejects(b"a lesson"))
+        self.assertFalse(later.rejects(b"another lesson"))
+        first = self.root/"first"
+        second = self.root/"second"
+        first.write_bytes(b"ab a lesson ab")
+        second.write_bytes(b" a lesson ab")
+        n = first.stat().st_size
+        self.assertFalse(later.scan([first],lesson_end=n))
+        self.assertEqual(later.scan([first,second],lesson_end=n)[("lesson","school:0")],(n+1,8))
+
     def test_partial_panel_fails(self):
         (self.root/"ask.tsv").write_bytes(b"seen+:0\ta\tb\tb\n")
         (self.root/"ask.err").write_bytes(b"")
