@@ -41,9 +41,9 @@ five speakers laid as rasters), the instance's first checkpoint, beside the twin
 | K1 persistence | her state after a world heard in one process, and in two (the second reading the first's state), the same octets | held: in `make check` (a small world, 146 MB) and on her (two halves of the rung, 10,230,068,076 octets the same) |
 | K2 sittings | the rung's material as separate files in separate processes, the schools first and last: every kind beside the mixed rung's | sums and differences 800 of 800 both ways, the sum and carry rows 8 of 8; products 0 of 8 both ways (8 mixed); schools first binding 7 of 8, far 30, drawings all dark; schools last binding 1 of 8, far 5, drawings 130 of 160 (below) |
 | K3 bounded | 4 GB heard with every organ on, the card under 14 GB and the host under 20, flat once the bound is reached; after it, sums 800 of 800 and written at least 481 | being read (the training, below): through 256 MB the card stays under 9 GB and the host under 12 GB as she hears, 18 GB at most as a segment is written; sums 800 of 800, written 489 |
-| K4 stop and resume | a segment told to stop and given again ends where one never stopped ends | being read on the training itself: a copy of her state after 256 MB told to stop two minutes into the next segment and given it again, against the training's own state after it |
+| K4 stop and resume | a segment told to stop and given again ends where one never stopped ends | held on the training itself: a copy of her state after 256 MB, told to stop two minutes into the next segment (it let the segment go) and given it again, wrote the same 11,280,234,316 octets the training's own did |
 | K5 use does no harm | taught in turn at least asked, six speakers | not yet: 1,540 taught for 1,946 asked (the second reader, Astra's `compare`, gives 2,393 and 2,409, and waits, below) |
-| K6 checkpoints | at 87 MB, 256 MB, 1 GB and 4 GB, the panel asked with the gauge, no exact kind falling | 87 MB and 256 MB asked (below); products 8 of 8 fell to 0 and open rows closed 144 to 71 between them |
+| K6 checkpoints | at 87 MB, 256 MB, 1 GB and 4 GB, the panel asked with the gauge, no exact kind falling | 87 MB and 256 MB asked (below); products 8 of 8 fell to 0 between them (found and mended, below) and open rows closed 144 to 71 |
 
 **The training** (one stream of 4 GB: the rung's world, then 3.9 GB of web prose, books, science and code she has not heard; the
 schools and the senses only in its first 87 MB, so what she was taught there is never heard again). Each segment one run of at
@@ -58,12 +58,20 @@ most 30 minutes; at each file's end the 1,814-row panel is asked of the checkpoi
 
 **What is broken**, each found and not yet mended:
 
-- Her drawings fall dark when a sitting of prose is her last: she names her own drawings as asked 317 of 320 (the figure she holds
-  is the right one) and puts no ink in them, judged 16 of 160 where the schools last give 130. Read: the binder's cut, the hold's
-  classes and the counters differ by order; which one keeps the figure's ink from her mouth is not yet found.
+- Her drawings fall dark when a sitting of prose is her last: she names her own drawings as asked 317 of 320 and puts no ink in
+  them (judged 16 of 160; the schools last, 130). Read pixel by pixel, her figures say the same after either order, the same figure
+  held and the same drive at each place; what differs is her bottom level's wave as a raster begins, which after a prose sitting
+  gives the pixels almost nothing. Her first pixels then come from the figure's own share, dark wherever no neighbour is inked, and
+  the figure, read about its neighbours, never starts a stroke. Her figures start no stroke of their own.
 - The binder's cut is read off a sample of her last text, so whichever sitting is heard at a doubling sets it: a school last took
   the vowels, `(`, `_` and `:` (binding 1 of 8), a school first a cut of no separator (no longer settled since December 18).
-- A product's try (the mark `*` read as the ring's product) is kept in the mixed rung and in neither order of sittings.
+- Products (the mark `*` read as the ring's product) fell from 8 of 8 to none between 87 and 256 MB of the training, and in both
+  orders of sittings. Found December 18: the product reading was kept and unchanged, and reads its numerals off the kept sum reading,
+  whose digits are the kinds its labels end in; a web line `a + b = c\r` ended a label in a carriage return, a kind with no worth,
+  and no digits were found. Mended (C and reference): a kind with no worth is no digit, a sitting's end finds the numerals again,
+  and a numeral is read only where the kinds about it are ones its reading held (C's `Type2 *p2 = 0` had read as 2 times 2 is 0).
+  On the 256 MB checkpoint she then answers 2 * 3 = 6; on three of the six hearings, written −2, spoken −4, judged −7, open rows
+  +35, every sum the same. The training hears on it from its fifth step; the K2 sittings are to be heard again on it.
 - The bound costs her code: open rows of code closed 145 unbounded, 101 kept to 25.2 million vertices at the rung's end (153 at 33.5
   million), and fewer as the web goes on (71 after 256 MB).
 - The figures, the steps' tries and the bottom level are bounded by her room; level 1's medium follows the bottom's compaction by
