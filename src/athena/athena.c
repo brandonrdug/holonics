@@ -150,8 +150,11 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
             exit(0);
         }
         for (size_t i = 0; t >= most >> 1 && i < m; i++, counted++) spent += h->lv[0].out[i].flow ? W - hold_lg(h->lv[0].out[i].flow) : W + ((size_t)1 << HOLD_FRACTION);
-        if (bare && a->budget && a->log && (t + 1) % ((most >> 1 >> 1 >> 1 >> 1) + 1) == 0) /* the bounded gate's way along, a sixteenth at a time */
-            fprintf(a->log, "heard to moment %zu of %zu in %zu ms, vertices %zu and %zu\n", t + 1, most, now_ms(a) - t1, h->lv[0].m.n_v, h->n > 1 ? h->lv[1].m.n_v : 0);
+        if ((t + 1) % ((most >> 1 >> 1 >> 1 >> 1) + 1) == 0) { /* her way along, a sixteenth at a time */
+            if (bare && a->budget && a->log)
+                fprintf(a->log, "heard to moment %zu of %zu in %zu ms, vertices %zu and %zu\n", t + 1, most, now_ms(a) - t1, h->lv[0].m.n_v, h->n > 1 ? h->lv[1].m.n_v : 0);
+            if (a->progress) a->progress(a, t + 1, most);
+        }
     }
     holarchy_heard(h);
     a->places_ms = now_ms(a) - t1, a->spent = spent, a->counted = counted, a->bulk = bulk, a->moments = most;
