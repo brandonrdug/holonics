@@ -1832,11 +1832,21 @@ static size_t numerals(const Steps *s, size_t z, size_t r) {
 
 /* A numeral's worth in its digits' base, the kinds that are no digit at its two ends let go (a line's spaces); false where one
  * stands inside it, or no digit is left. */
+static bool kind_held(const Steps *s, const Try *t, size_t kind) { /* whether any of a try's equations holds the kind at some place */
+    for (size_t r = 0; r < t->n_rows; r++)
+        for (size_t i = 0; i < t->row[r].n; i++)
+            if (t->row[r].term[i].col % s->kinds == kind) return true;
+    return false;
+}
+
 static bool value(const Steps *s, const Try *num, const size_t *kind, size_t n, size_t *out) {
     size_t from = 0, to = n, v = 0;
     while (from < to && (kind[from] >= s->kinds || num->digit[kind[from]] == NONE)) from++;
     while (to > from && (kind[to - 1] >= s->kinds || num->digit[kind[to - 1]] == NONE)) to--;
     if (from == to) return false;
+    for (size_t i = 0; i < n; i++) /* about the numeral, only kinds its reading's lines held: "IHTMLDocument2 *pHtmlDoc2 = 0" is no
+                                     * product of 2 and 2 (C's pointers, read so, ended her products after 256 MB of the web) */
+        if ((i < from || i >= to) && kind[i] < s->kinds && !kind_held(s, num, kind[i])) return false;
     for (size_t i = from; i < to; i++) /* none past a word's places: a text's long numerals have no worth here */
         if (kind[i] >= s->kinds || num->digit[kind[i]] == NONE || ckd_mul(&v, v, num->base) || ckd_add(&v, v, num->digit[kind[i]])) return false;
     return *out = v, true;
