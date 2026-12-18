@@ -324,6 +324,13 @@ static void run_talk(const char *dir) {
     athena_free(&a);
 }
 
+static void symbol_out(size_t x) { /* a symbol as she writes it: a line's end \n, a space, a control or high octet #k */
+    if (x == '\n') printf("\\n");
+    else if (x == ' ') printf("space");
+    else if (x < ' ' || x > '~') printf("#%zu", x);
+    else printf("%c", (int)x);
+}
+
 static void run_status(const char *dir) {
     static Athena a;
     loaded(&a, dir);
@@ -341,6 +348,13 @@ static void run_status(const char *dir) {
            a.rings.n_ring, a.rings.n_above, rings_places(&a.rings));
     printf("counters: %zu letters; steps: %zu tries kept of %zu; binder: %zu units heard whole, settled %d\n", a.cs.n_letters, a.st.n_kept,
            a.st.n_tries, holarchy_registers_units(&a.reg), a.reg.settled);
+    printf("binder: its separators (* a rest):");
+    for (size_t x = 0; a.reg.sep && x < a.reg.kinds; x++)
+        if (a.reg.sep[x]) printf(" "), symbol_out(x), printf("%s", a.reg.rest && a.reg.rest[x] ? "*" : "");
+    printf("; agreed by its last two cuts, where level 0 cuts:");
+    for (size_t x = 0; a.reg.agreed && x < a.reg.kinds; x++)
+        if (a.reg.agreed[x]) printf(" "), symbol_out(x);
+    printf("\n");
     size_t rows = 0, terms = 0, wrongs = 0, wrong_syms = 0, seen = 0, seen_syms = 0, labels = 0, passages = 0, passage_syms = 0, live = 0;
     for (size_t i = 0; i < a.st.n_tries; i++) {
         const Try *t = &a.st.tries[i];
