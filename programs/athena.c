@@ -59,7 +59,8 @@ static const Made hers = {.levels = 2, .places = 16384, .kinds = 8, .first = 0, 
 enum { ROOM_GIB = 12, VERTEX_OCTETS = 512 };
 
 /* Her room on the cores: 16 GiB of a run's 20. The steps' tries and stretches take an eighth of it (after 268 MB of the training
- * stream they held 1.2 GB and grew a gigabyte a segment). */
+ * stream they held 1.2 GB and grew a gigabyte a segment). Her bottom medium's vertices, edges and faces take a quarter of her room
+ * on the card, beside her vertices' bound. */
 enum { HOST_GIB = 16 };
 
 /* Her depth, from the same room: a moment's lanes (as many as her places, to the next of 1, 2, 3, 5, 8, ...) each take room for as
@@ -95,8 +96,10 @@ static size_t resident_mb(void) {
 }
 
 static void along(const Athena *a, size_t moment, size_t most) {
-    fprintf(stderr, "athena: moment %zu of %zu, vertices %zu and %zu, the card's room free %zu MB, the cores' memory %zu MB; laid MB:", moment, most,
-            a->h.lv[0].m.n_v, a->h.n > 1 ? a->h.lv[1].m.n_v : 0, card_spare(card) >> 20, resident_mb());
+    fprintf(stderr, "athena: moment %zu of %zu, vertices %zu and %zu, edges %zu and %zu, held %zu and %zu MB, the card's room free %zu MB, "
+                    "the cores' memory %zu MB; laid MB:", moment, most, a->h.lv[0].m.n_v, a->h.n > 1 ? a->h.lv[1].m.n_v : 0, a->h.lv[0].m.n_edges,
+            a->h.n > 1 ? a->h.lv[1].m.n_edges : 0, simplex_octets(&a->h.lv[0].m) >> 20, a->h.n > 1 ? simplex_octets(&a->h.lv[1].m) >> 20 : 0,
+            card_spare(card) >> 20, resident_mb());
     for (size_t k = 0; k < a->h.n; k++) { /* what each level holds on the card, by its growing arrays, and its places' room */
         const Laid *L = &a->h.lv[k].m.laid;
         fprintf(stderr, " level %zu", k);
@@ -120,7 +123,7 @@ static void organ(const Athena *a, FILE *f, const char *name) {
 static void made(Athena *a, Made m) {
     athena_init(a, crew, card, m), athena_know(a, NULL, NULL);
     a->clock = now_ms, a->stop = &stopping, a->stop_within = 60000, a->progress = along, a->organ = organ;
-    a->steps_most = (size_t)HOST_GIB << 30 >> 1 >> 1 >> 1; /* a segment more than a minute from its end
+    a->steps_most = (size_t)HOST_GIB << 30 >> 1 >> 1 >> 1, a->medium_most = (size_t)ROOM_GIB << 30 >> 1 >> 1; /* a segment more than a minute from its end
                                                                                           * is let go */
 }
 

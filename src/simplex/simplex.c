@@ -341,6 +341,13 @@ const size_t *simplex_active_at(const Simplex *s, size_t k, size_t *n) {
     return *n = k < s->n_waves ? s->waves[k].act_len : 0, *n ? s->waves[k].act : NULL;
 }
 
+size_t simplex_octets(const Simplex *s) {
+    const Laid *L = &s->laid;
+    size_t vw = L->card ? L->o.vp.words : s->vx.s.spans, ew = L->card ? L->o.ep.words : s->ex.r.s.spans;
+    return product(sum(sum(product(s->n_v, vw, "the vertices"), product(s->n_edges, ew, "the edges"), "the medium"), s->n_faces, "the medium"),
+                   sizeof(span), "the medium");
+}
+
 size_t simplex_kind(const Simplex *s, size_t v) {
     if (v == s->ground) return V_GROUND;
     size_t p = vf(s, v, V_LAST);
