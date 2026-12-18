@@ -1,4 +1,4 @@
-/* Local time and the cost of changing a forecast. See docs/CROSSINGS.md. */
+/* Local time and the cost of changing a forecast. See docs/THE_LAW.md (contacts, clocks and the second reader). */
 #include "holarchy/exposure.h"
 
 /* A second forecast pays for a change from the first at a receiver's own
