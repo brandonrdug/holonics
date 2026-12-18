@@ -25,8 +25,8 @@ git checkout fd10fe83 -- research/papers      # bring a part back into a working
 
 Sixteen guides left on December 6, when [the law](../docs/THE_LAW.md) was written on one page. Three guides remain:
 the law, the [network page](../docs/NETWORK.md) of mechanisms with their checked statements, and
-[ELEMENTARY_OBJECTS](../docs/ELEMENTARY_OBJECTS.md), the vocabulary of the Lean library and the crates. The two crates' own guides
-(THE_ENGINE, THE_LEVEL) stay while their crates do. A Lean docstring or an atlas row that names one of the pages below means the
+[ELEMENTARY_OBJECTS](../docs/ELEMENTARY_OBJECTS.md), the vocabulary of the Lean library. The Rust engines left on December 7
+with their guides (THE_ENGINE, THE_LEVEL): `8d019d50`. A Lean docstring or an atlas row that names one of the pages below means the
 page at the commit above.
 
 | Guide | What it holds |

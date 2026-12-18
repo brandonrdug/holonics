@@ -4,9 +4,9 @@ Holonics is Brandon's mathematical and physical theory. The HNN is the machine b
 sound and images as one stream, learns while she acts, and is judged by what she writes. The aim is the whole theory running on one
 consumer computer, cores and card, with a formalism that reaches biology.
 
-The concepts and the machine built from them: [THE_LAW](docs/THE_LAW.md). The library's modules: [NETWORK](docs/NETWORK.md). The
-vocabulary of the Lean and C libraries: [ELEMENTARY_OBJECTS](docs/ELEMENTARY_OBJECTS.md). The state of the work: the State section of
-the [README](README.md), and nowhere else.
+The concepts and the machine built from them: [THE_LAW](docs/THE_LAW.md). The library's modules, and its nouns read against the
+elementary objects: [NETWORK](docs/NETWORK.md). The objects, the vocabulary of the Lean library: [ELEMENTARY_OBJECTS](docs/ELEMENTARY_OBJECTS.md).
+The state of the work: the State section of the [README](README.md), and nowhere else.
 
 ## Who decides
 
