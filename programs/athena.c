@@ -50,11 +50,13 @@ static void stop(int sig) { (void)sig, atomic_store(&stopping, true); }
 static const Made hers = {.levels = 2, .places = 16384, .kinds = 8, .first = 0, .sight = true, .bound = true};
 
 /* Her bound, from her room on the card: the card's 16 GB less what the desktop and the driver keep (Brandon allows 14 GiB; some 2 GiB
- * more are the desktop's), and the card's octets a vertex of her bottom level takes with all that grows with it (the rung's world
- * heard whole: 37.8 million vertices with 9.2 million above them, the rings and her places, in some 12.2 GB, 323 octets a vertex;
- * taken at 384 for what grows as she matures). Set when she is made and kept in her state, so every hearing of hers is bounded
- * alike: past it the medium lets its coldest leaves go (holarchy_compact) to three quarters of it. */
-enum { ROOM_GIB = 12, VERTEX_OCTETS = 384 };
+ * more are the desktop's), over the card's octets a vertex of her bottom level takes with all that grows with it and the room its
+ * compaction lays beside it: the rung's world heard whole took 37.8 million vertices with 9.2 million above them, the rings and
+ * her places, in some 12.2 GB (323 octets a vertex); bound at 33.5 million (384 octets), the card stayed flat at 12.5 GB over the
+ * next 181 MB, until a compaction, laying a copy of what it keeps beside the medium, found 3 GB free and not enough. So 512: 25.2
+ * million vertices. Set when she is made and kept in her state, so every hearing of hers is bounded alike: past it the medium lets
+ * its coldest leaves go (holarchy_compact) to three quarters of it. */
+enum { ROOM_GIB = 12, VERTEX_OCTETS = 512 };
 
 static size_t now_ms(void) {
     struct timespec ts = {0};
@@ -357,10 +359,10 @@ static void run_check(void) {
     if (mkdir(dir, 0700)) refuse("a directory for the check");
     char *s1 = path_in(dir, "after-a"), *s2 = path_in(dir, "one"), *s3 = path_in(dir, "two");
     static Athena one, two;
-    made(&one, m);
+    made(&one, m), one.progress = NULL;
     athena_hear_places(&one, w, half), athena_save(&one, s1);
     athena_hear_places(&one, w + half, n - half), athena_save(&one, s2);
-    made(&two, m), athena_load(&two, s1);
+    made(&two, m), two.progress = NULL, athena_load(&two, s1);
     athena_hear_places(&two, w + half, n - half), athena_save(&two, s3);
     size_t n2, n3;
     unsigned char *b2 = file_of(s2, &n2), *b3 = file_of(s3, &n3);
