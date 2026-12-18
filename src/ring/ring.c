@@ -3,6 +3,7 @@
 #include "holarchy/exposure.h"
 
 #include <sched.h>
+#include <stdbit.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -3583,7 +3584,43 @@ static void io_ring(Io *io, Ring *g, bool of_turn) {
 /* The counts on the card, as octets: brought back, or laid where they are read again (as rings_surface lays them): the ground's by
  * place, by context and by coarse zone, the figures' the same, and the names' pools the same. */
 enum { G_PLACE, G_CONTEXT, F_PLACE, F_CONTEXT, G_COARSE, F_COARSE, P_PLACE, P_CONTEXT, P_COARSE, COUNTS };
-static void io_card(Io *io, Rings *r) {
+/* A span addresses SPAN_PLACES cells. Its bits tell which have a
+ * count. Lay one span of such addresses together, then all their
+ * counts in place order. Zeroes need no count and even the largest
+ * count keeps every place. No table-sized scratch or prior density. */
+static void io_cells(Io *io, size_t *cells, size_t n) {
+    enum { STRIPE = SPAN_PLACES * SPAN_PLACES };
+    size_t value[STRIPE];
+    for (size_t k = 0; k < n;) {
+        span found[SPAN_PLACES] = {0};
+        size_t len = n-k < STRIPE ? n-k : STRIPE;
+        size_t words = (len-1)/SPAN_PLACES+1, used = 0;
+        if (io->out) {
+            for (size_t i = 0; i < len; i++) if (cells[k+i]) {
+                found[i/SPAN_PLACES] |= (span)1 << (i%SPAN_PLACES);
+                value[used++] = cells[k+i];
+            }
+        }
+        io_bytes(io,found,words*sizeof *found);
+        if (!io->out) {
+            if (len%SPAN_PLACES && (found[words-1] >> (len%SPAN_PLACES))) refuse("a cell outside its table");
+            for (size_t i = 0; i < words; i++) used += stdc_count_ones(found[i]);
+        }
+        io_bytes(io,value,used*sizeof *value);
+        if (!io->out) {
+            memset(cells+k,0,len*sizeof *cells);
+            size_t at = 0;
+            for (size_t i = 0; i < words; i++)
+                for (span bits = found[i]; bits; bits &= bits-1) {
+                    if (!value[at]) refuse("a present cell with no count");
+                    cells[k+i*SPAN_PLACES+stdc_trailing_zeros(bits)] = value[at++];
+                }
+        }
+        k += len;
+    }
+}
+
+static void io_card(Io *io, Rings *r, bool packed) {
     RingOps *o = &r->on;
     size_t room[COUNTS] = {by_place_room(r), by_context_room(r), r->laid * fig_place_room(r), r->laid * fig_context_room(r),
                            r->zones_c ? by_coarse_room(r) : 0, r->zones_c ? r->laid * fig_coarse_room(r) : 0, r->pools_laid * fig_place_room(r),
@@ -3602,6 +3639,7 @@ static void io_card(Io *io, Rings *r) {
      * including the pools which have no corresponding host table. */
     size_t addr[COUNTS] = {o->g_place,o->g_context,o->f_place,o->f_context,o->g_coarse,o->f_coarse,
                            o->p_place,o->p_context,o->p_coarse};
+    size_t *host[COUNTS] = {r->k_place,r->k_context,r->kf_place,r->kf_context,r->k_coarse,r->kf_coarse};
     size_t chunk = figure_room(r);
     if (!chunk) chunk = all; /* before a first ring only the ground is laid */
     unsigned char *b = nought(chunk+1,1);
@@ -3611,7 +3649,17 @@ static void io_card(Io *io, Rings *r) {
         for (size_t at = 0; at < room[i];) {
             size_t n = room[i]-at < chunk ? room[i]-at : chunk;
             if (io->out) card_get(r->card,b,addr[i]+at,n);
-            io_bytes(io,b,n);
+            if (packed) {
+                /* A cell on both surfaces has one value. Check this
+                 * at the write and give the value back to both on a
+                 * read. The name pools belong only to the card. */
+                io_cells(io,(size_t *)b,n/sizeof(size_t));
+                if (r->knows && i < P_PLACE) {
+                    size_t *p = host[i]+at/sizeof *p;
+                    if (!io->out) memcpy(p,b,n);
+                    else if (memcmp(p,b,n)) refuse("a figure's two surfaces disagree");
+                }
+            } else io_bytes(io,b,n);
             if (!io->out) card_put(r->card,addr[i]+at,b,n);
             at += n;
         }
@@ -3622,7 +3670,12 @@ static void io_card(Io *io, Rings *r) {
 
 void rings_io(Io *io, Rings *r) {
     if (r->deferred) refuse("a mirror still on the card");
-    io_word(io, "rings");
+    /* The first state-4 trials wrote two dense copies. Accept that
+     * section on input. The section tag disambiguates an empty state. */
+    char section[] = "cells";
+    io_bytes(io,section,sizeof section);
+    bool packed = !memcmp(section,"cells",sizeof section);
+    if (!packed && memcmp(section,"rings",sizeof section)) refuse("an unknown figure table");
     if (r->entry) {
         io_word(io,"durations");
         io_size(io,&r->length), io_size(io,&r->common), io_size(io,&r->shortest), io_size(io,&r->complete);
@@ -3678,9 +3731,16 @@ void rings_io(Io *io, Rings *r) {
     if (!io->out) r->ended_cap = (r->ended_n << 1) + 1;
     if (r->knows) { /* the mirror on the cores: the ground's counts, then the figures' */
         size_t cp = fig_place_room(r) / sizeof(size_t), cc = fig_context_room(r) / sizeof(size_t), ck = fig_coarse_room(r) / sizeof(size_t);
-        io_words(io, &r->k_place, by_place_room(r) / sizeof(size_t), NULL), io_words(io, &r->k_context, by_context_room(r) / sizeof(size_t), NULL);
-        if (r->zones_c) io_words(io, &r->k_coarse, by_coarse_room(r) / sizeof(size_t), NULL);
+        if (!packed) {
+            io_words(io, &r->k_place, by_place_room(r) / sizeof(size_t), NULL), io_words(io, &r->k_context, by_context_room(r) / sizeof(size_t), NULL);
+            if (r->zones_c) io_words(io, &r->k_coarse, by_coarse_room(r) / sizeof(size_t), NULL);
+        } else if (!io->out) {
+            free(r->k_place), free(r->k_context), free(r->k_coarse);
+            r->k_place = nought(by_place_room(r)+1,1), r->k_context = nought(by_context_room(r)+1,1);
+            r->k_coarse = r->zones_c ? nought(by_coarse_room(r)+1,1) : NULL;
+        }
         io_size(io, &r->kf_cap);
+        if (packed && (r->n_figure != r->laid || r->n_figure > r->kf_cap)) refuse("an incomplete figure table");
         size_t F = r->n_figure < r->kf_cap ? r->n_figure : r->kf_cap;
         if (!io->out) {
             free(r->kf_place), free(r->kf_context), free(r->kf_coarse);
@@ -3688,12 +3748,14 @@ void rings_io(Io *io, Rings *r) {
             r->kf_context = nought(hold_product(r->kf_cap, cc, "the figures' mirror") + 1, sizeof(size_t));
             r->kf_coarse = r->zones_c ? nought(hold_product(r->kf_cap, ck, "the figures' mirror") + 1, sizeof(size_t)) : NULL;
         }
-        io_bytes(io, r->kf_place, F * cp * sizeof(size_t)), io_bytes(io, r->kf_context, F * cc * sizeof(size_t));
-        if (r->zones_c) io_bytes(io, r->kf_coarse, F * ck * sizeof(size_t));
+        if (!packed) {
+            io_bytes(io, r->kf_place, F * cp * sizeof(size_t)), io_bytes(io, r->kf_context, F * cc * sizeof(size_t));
+            if (r->zones_c) io_bytes(io, r->kf_coarse, F * ck * sizeof(size_t));
+        }
     }
     io_whole(io, &r->live, &r->live_cap, (r->n_figure + 1) << 1); /* the weights as the turn is heard, and the figures' shares there */
     io_whole(io, &r->q, &r->q_cap, (r->n_figure + 1) * K);
     io_size(io, &r->o_cap);
     io_words(io, &r->o_seen, r->o_cap, NULL), io_words(io, &r->o_began, r->o_cap, NULL), io_words(io, &r->pool_of, r->o_cap, NULL);
-    io_card(io, r);
+    io_card(io,r,packed);
 }
