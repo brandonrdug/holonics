@@ -146,7 +146,12 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
         size_t m = 0;
         for (size_t k = 0; k < places; k++)
             if (at[k] + t < at[k + 1]) place[m] = k, sym[m++] = buf[at[k] + t];
+        size_t was_ms = now_ms(a), was_cls = h->hold.n_cls, was_reads = a->reg.reads, was_kept = a->st.n_kept;
         holarchy_moment(h, m, place, sym);
+        size_t took = now_ms(a) - was_ms;
+        if (a->log && hold_places(took) >= HOLD_FRACTION) /* a moment of half a minute or more: what grew in it */
+            fprintf(a->log, "athena: moment %zu took %zu ms: the hold's classes %zu to %zu, the binder's cuts read %zu to %zu, the steps' kept tries %zu to %zu\n",
+                    t, took, was_cls, h->hold.n_cls, was_reads, a->reg.reads, was_kept, a->st.n_kept);
         if (a->stop && atomic_load(a->stop) && t > from && (now_ms(a) - t1) * (most - t - 1) / (t + 1 - from) > a->stop_within) { /* let
                                                     * go: too far from the segment's end at the pace so far */
             a->dropped = true;
