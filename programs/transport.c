@@ -107,7 +107,7 @@ static void exit_check(void) {
     }
     size_t name = 2, count = 1, scale = (size_t)1 << HOLD_FRACTION;
     Figure f[2] = {{.after={.len=1, .sym=&name, .n=&count}}, {0}};
-    Rings r = {.figure=f, .n_figure=2, .kinds=2, .eligible=true};
+    Rings r = {.figure=f, .n_figure=2, .kinds=2}; /* a figure nothing has followed sets no scale: her rule */
     size_t state[4] = {scale*scale,3,scale*scale,0};
     size_t out[3] = {0};
     if (rings_exits(&r,state,2,out,3) != scale || out[name] != scale) refuse("a silent figure swallowed the exit");

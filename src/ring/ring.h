@@ -137,7 +137,6 @@ typedef struct Rings {
     size_t places, contexts;     /* a whole turn's places, and the contexts a place can be met in */
     size_t bands, nodes, band_contexts; /* a kind's bands, the nodes of the tree of bands, and the contexts a band reads */
     size_t ringed;               /* by node, a binary place each: the figures hold that band (the coarse one, once a ring is kept on it) */
-    bool eligible;               /* only a figure with a measured exit sets the scale for the exit vote */
     bool unpaired;               /* an explicitly unnamed exposure carries no evidence of a name before it */
     bool unnamed;                /* set by the caller while no name is heard with the turns (shown and taught in turn): a turn joins
                                   * the figure that scored it best, as a turn with no name does, founding one only where none beat

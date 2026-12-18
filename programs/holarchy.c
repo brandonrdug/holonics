@@ -63,7 +63,7 @@ static bool units_known; /* `units`: a Steps over level 1's units (Fable's plan,
 static bool bare;          /* `bare`: no steps and no counters: the medium, its levels and the hold alone, as the bounded medium's
                             * gate streams them */
 static bool bound;         /* `bound`: the registers a knower of her letters (holarchy_registers), at her place */
-static bool eligible, unpaired, compare, host_compare;
+static bool unpaired, compare, host_compare;
 static enum VoteRule vote_rule;
 static bool meter, cycle, anchor, immediate, review, paths, boundary, continue_path, unitage, age_last, conditional, earned, surplus, timed, relative, exact_age, paired_age;
 static bool notaught;      /* skip the second, unlabelled adaptation pass over the shown turns */
@@ -1189,7 +1189,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     a.hers = hers, a.clock = now_ms, a.budget = budget, a.log = stderr, a.save_to = save_to, a.save_at = save_at, a.load_from = load_from;
     Cadence entry = {.relative=cycle};
     if (meter) rings->entry = &entry, rings->boundary = &h->lv[0].m;
-    rings->timed = timed, rings->relative = relative, rings->unpaired = unpaired, rings->eligible = eligible;
+    rings->timed = timed, rings->relative = relative, rings->unpaired = unpaired;
     rings->fine = fine_figures; /* `coarse`: the figures hold the coarse band alone */
     h->masked = masked;
     UnitAge ua = {.h=h, .relative=exact_age, .paired=paired_age};
@@ -1559,7 +1559,6 @@ int main(int argc, char **argv) {
     size_t cores = 0;
     for (int i = 1; i < argc; i++)
         if (!strncmp(argv[i], "cores=", 6)) cores = strtoull(argv[i] + 6, NULL, 10);
-        else if (!strcmp(argv[i], "eligible")) eligible = true;
         else if (!strcmp(argv[i], "unpaired")) unpaired = true;
         else if (!strcmp(argv[i], "compare")) compare = true;
         else if (!strcmp(argv[i], "compare=local")) compare = true, vote_rule = VOTE_LOCAL;
