@@ -15,7 +15,8 @@ This section is the one place the state is kept; it is rewritten in place.
 
 **Where she stands** (December 17; the whole rung's world with the spoken digits as rasters, `kinds=8`, the panel's defaults,
 main `af592de59`). The first two rows are this page's own; the rest were measured on the same reader that day by Neon's audit and
-by the control arm of Astra's branch `codex/transport`, which agree where they overlap.
+by the control arm of Astra's branch `codex/transport`, which agree where they overlap. That branch is merged here (December 17) with
+every option of its own off: the mends named below are its options and not yet her defaults.
 
 | Asked of her | She gives | Beside it |
 |---|---|---|

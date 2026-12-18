@@ -37,7 +37,7 @@ A result is reported beside its classical twin and the best baseline on the same
 | `programs/` | programs run on the library, each printing lines a file holds |
 | `reference/` | pure-integer Python that derives those lines first, and the lines |
 | `lean/` | the Lean package `holonics` (`Holonics`, `HolonicsResearch`) |
-| `docs/` | the three guides and the atlas |
+| `docs/` | the three guides and the atlas; the transport experiments' five pages until they are folded into the State |
 | `tools/` | the gate, censuses, run dispatch, world and panel builders |
 
 - `bash tools/gate.sh`: the library with every warning an error, the lines held by the reference, the programs and the programs under

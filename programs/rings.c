@@ -511,6 +511,46 @@ static size_t learned(const Simplex *m, const Rings *r) {
     return all + r->n_figure + r->others + r->cut;
 }
 
+/* The growing alphabet can cross a layout boundary inside a moment.
+ * Compare against scalar hearing, including the intermediate readings
+ * and every final equation, with one place still receiving new kinds. */
+static void check_steps_moment(void) {
+    size_t count, *source = schooled_both(16,&count);
+    Steps a, b;
+    steps_init(&a,1), steps_init(&b,1);
+    a.grows = b.grows = true;
+    b.crew = crew_open(2);
+    size_t place[] = {0,1,4,7,10,15,16}, n = sizeof place / sizeof *place, sym[7];
+    for (size_t t = 0; t < count; t++) {
+        for (size_t j = 0; j < n; j++) {
+            sym[j] = source[(t+3*j)%count];
+            if (j == 3) sym[j] = t < count/2 ? 10 : 11+(t-count/2)/4;
+            steps_enter(&a,place[j]), steps_hear(&a,sym[j]);
+        }
+        steps_moment(&b,n,place,sym);
+        if (a.here != b.here || a.heard != b.heard || a.kinds != b.kinds ||
+            a.n_kept != b.n_kept || a.n_dead != b.n_dead || a.n_tries != b.n_tries ||
+            a.n_pair != b.n_pair || a.ends != b.ends) refuse("a batch changed a step");
+        for (size_t j = 0; j < n; j++)
+            if (steps_said_at(&a,place[j]) != steps_said_at(&b,place[j])) refuse("a batch changed a forecast");
+    }
+    if (!b.n_kept) refuse("no batch readings");
+    if (b.kinds <= 256 || memcmp(a.count,b.count,b.kinds*sizeof *a.count))
+        refuse("a growing step was not exercised");
+    for (size_t k = 0; k < a.n_tries; k++) {
+        Try *x = a.tries+k, *y = b.tries+k;
+        if (x->dead != y->dead || x->kept_at != y->kept_at || x->foretold != y->foretold ||
+            x->n_rows != y->n_rows || x->n_labels != y->n_labels) refuse("a batch changed a reading");
+        if (x->dead) continue;
+        for (size_t j = 0; j < x->n_rows; j++) {
+            Vector u = x->row[j], v = y->row[j];
+            if (u.n != v.n || (u.n && memcmp(u.term,v.term,u.n*sizeof *u.term))) refuse("a batch changed an equation");
+        }
+    }
+    crew_loose(b.crew), crew_close(b.crew), b.crew = NULL;
+    steps_free(&a), steps_free(&b), free(source);
+}
+
 int main(int argc, char **argv) {
     Card *card = NULL; /* card=here: the processor standing in for the card; card: the card */
     if (argc > 1 && !strcmp(argv[argc - 1], "card=here")) card = card_here(), argc--;
@@ -530,6 +570,7 @@ int main(int argc, char **argv) {
         card_close(card);
         return 0;
     }
+    check_steps_moment();
     size_t n, *seq = world(&n);
     Simplex mouth;
     Rings r;
@@ -620,6 +661,14 @@ int main(int argc, char **argv) {
     }
     places = rings_places(&r);
     size_t after[6], apart_from[6];
+    /* The same learned counts go through the panel's surface changes.
+     * Subsequent names and actual drawings must still match the reference. */
+    Card *other = card_here();
+    rings_surface(&r,other);
+    rings_surface(&r,other);
+    rings_surface(&r,NULL);
+    rings_surface(&r,card);
+    card_close(other);
     for (size_t t = 0; t < 6; t++) { /* a line begun with a name: the square she says, and the symbol she says after it */
         size_t name = 2 + t % 3;
         holarchy_reset(&sees), holarchy_hear(&sees, 5), holarchy_hear(&sees, name);

@@ -15,55 +15,6 @@
 #define CHECKED false
 #endif
 
-/* ---- runs ---------------------------------------------------------------------------------------------------------------- */
-
-
-static size_t new_node(Runs *R, size_t parent, size_t sym, size_t n) {
-    size_t k;
-    if (R->n_gone) k = R->gone[--R->n_gone]; /* a node let go, taken again */
-    else R->node = room_for(R->node, &R->node_cap, R->n_nodes + 1, sizeof *R->node), k = R->n_nodes++;
-    R->node[k] = (Spelling){.parent = parent, .sym = sym, .n = n};
-    return k;
-}
-
-static void runs_init(Runs *R, size_t n) { memset(R, 0, sizeof *R), (void)new_node(R, NONE, NONE, n); }
-
-static void runs_free(Runs *R) { free(R->node), free(R->kid), free(R->gone), memset(R, 0, sizeof *R); }
-
-static size_t runs_halve(const Runs *R, size_t at, size_t sym, size_t *lo) { /* the child of `at` by sym, or NONE and where it goes */
-    size_t hi = R->node[at].kid_len;
-    *lo = 0;
-    while (*lo < hi) {
-        size_t mid = *lo + ((hi - *lo) >> 1), c = R->kid[R->node[at].kid_off + mid];
-        if (R->node[c].sym == sym) return c;
-        if (R->node[c].sym < sym) *lo = mid + 1;
-        else hi = mid;
-    }
-    return NONE;
-}
-
-static size_t runs_find(const Runs *R, size_t at, size_t sym) {
-    size_t lo;
-    return runs_halve(R, at, sym, &lo);
-}
-
-static size_t runs_child(Runs *R, size_t at, size_t sym, size_t n) { /* the node past `at` by sym, made (holding n) if new */
-    size_t lo, k = runs_halve(R, at, sym, &lo);
-    if (k != NONE) return k;
-    if (R->node[at].kid_len == R->node[at].kid_cap) {
-        size_t ncap = room_past(R->node[at].kid_len + 1), noff = R->n_kid;
-        if (ckd_add(&R->n_kid, R->n_kid, ncap)) refuse("a tree's runs");
-        R->kid = room_for(R->kid, &R->kid_cap, R->n_kid, sizeof *R->kid);
-        if (R->node[at].kid_len) memcpy(R->kid + noff, R->kid + R->node[at].kid_off, R->node[at].kid_len * sizeof *R->kid);
-        R->node[at].kid_off = noff, R->node[at].kid_cap = ncap;
-    }
-    k = new_node(R, at, sym, n);
-    size_t *kid = R->kid + R->node[at].kid_off;
-    memmove(kid + lo + 1, kid + lo, (R->node[at].kid_len - lo) * sizeof *kid);
-    kid[lo] = k, R->node[at].kid_len++;
-    return k;
-}
-
 static void level_init(Level *L) {
     memset(L, 0, sizeof *L);
     simplex_init(&L->m, NULL);
@@ -244,6 +195,34 @@ void holarchy_know(Holarchy *h, Knower k) {
     h->knower[h->n_knowers++] = k;
 }
 
+static size_t shares(const Holarchy *h, size_t end) {
+    size_t n = 0;
+    for (size_t i = 0; i < end; i++) n += h->knower[i].beside;
+    return n;
+}
+
+size_t holarchy_share_slot(const Holarchy *h, size_t i, size_t state) {
+    if (i >= h->n_knowers || !h->knower[i].beside) refuse("a missing independent share");
+    size_t offset = hold_product(state,shares(h,h->n_knowers),"a sharing state");
+    offset = hold_sum(offset,shares(h,i),"a sharing column");
+    if (offset >= SIMPLEX_TOLD-1) refuse("too many simultaneous sharing states");
+    size_t slot = SIMPLEX_TOLD-1-1-offset;
+    if (slot < h->n_lending || (h->here < h->n_places && slot < h->places[h->here].n_lending))
+        refuse("an independent share overlaps a lending");
+    return slot;
+}
+
+size_t holarchy_share_owner(const Holarchy *h, size_t slot) {
+    size_t n = shares(h,h->n_knowers);
+    if (slot >= SIMPLEX_TOLD-1 || !n) return NONE;
+    size_t at = (SIMPLEX_TOLD-1-1-slot)%n;
+    for (size_t i = 0; i < h->n_knowers; i++) if (h->knower[i].beside) {
+        if (!at) return i;
+        at--;
+    }
+    return NONE;
+}
+
 void holarchy_know_above(Holarchy *h, Knower k) {
     h->above = room_for(h->above, &h->above_cap, h->n_above + 1, sizeof *h->above);
     h->above[h->n_above++] = k, h->knows_above = true;
@@ -284,7 +263,7 @@ void saying_clear(Saying *s, size_t rest) {
 
 void saying_free(Saying *s) { runs_free(&s->runs), free(s->sum), memset(s, 0, sizeof *s); }
 
-void saying_lay(Saying *s, const Holarchy *h, size_t u, size_t weight, size_t tilt) {
+static void saying_set(Saying *s, const Holarchy *h, size_t u, size_t weight, size_t tilt, bool pair) {
     const Level *L = &h->lv[0];
     if (u >= L->n_units) return;
     size_t node = L->unit_node[u], len = 0;
@@ -299,14 +278,25 @@ void saying_lay(Saying *s, const Holarchy *h, size_t u, size_t weight, size_t ti
         memset(said_sums(s, at), 0, (SAY_FIELDS << 1) * sizeof *s->sum);
     }
     size_t g = node < h->counted_cap ? h->ended[node] : 0, w = weight == NONE ? g : weight;
-    size_t now[SAY_FIELDS] = {hold_product(tilt >> (HOLD_FRACTION >> 1), w, "a unit's mass") >> (HOLD_FRACTION >> 1), w, g};
+    size_t now[SAY_FIELDS] = {pair ? tilt : hold_product(tilt >> (HOLD_FRACTION >> 1), w, "a unit's mass") >> (HOLD_FRACTION >> 1), w, g};
     size_t *own = said_sums(s, at) + SAY_FIELDS;
     for (size_t f = 0; f < SAY_FIELDS; f++) {
-        s->all[f] = s->all[f] + now[f] - own[f];
-        for (size_t k = len; k-- > 0;) said_sums(s, path[k])[f] = said_sums(s, path[k])[f] + now[f] - own[f];
+        s->all[f] = hold_sum(s->all[f] - own[f],now[f],"a saying");
+        for (size_t k = len; k-- > 0;) {
+            size_t *v = said_sums(s,path[k]) + f;
+            *v = hold_sum(*v - own[f],now[f],"a spelling");
+        }
         own[f] = now[f];
     }
     free(path);
+}
+
+void saying_lay(Saying *s, const Holarchy *h, size_t u, size_t weight, size_t tilt) {
+    saying_set(s,h,u,weight,tilt,false);
+}
+
+void saying_pair(Saying *s, const Holarchy *h, size_t u, size_t prior, size_t revised) {
+    saying_set(s,h,u,prior,revised,true);
 }
 
 static size_t share_of(size_t a, size_t b) { /* a / b to 2^-16, the two moved down until b holds in half a span */
@@ -370,6 +360,93 @@ bool saying_says(const Saying *s, Holarchy *h, size_t at, size_t *tilt, size_t n
     return any;
 }
 
+/* Project two complete upper waves through the same spelling tree. A
+ * sparse saying lays the exact before/after masses of the visited units.
+ * Unvisited units divide the two remainders by their observed counts.
+ * The same port order (end, then children) is used in every prefix. */
+typedef struct { size_t prior, revised; } Weights;
+
+static const size_t *placed(const Saying *s, size_t sn, bool end) {
+    return sn == NONE ? NULL : said_sums(s,sn) + (end ? SAY_FIELDS : 0);
+}
+
+static size_t unplaced(const Holarchy *h, size_t node, const size_t *t, bool end) {
+    size_t n = counted(h, end ? h->ended : h->through, node);
+    if (t && t[SAY_COUNT] > n) refuse("a stale upper count");
+    return n - (t ? t[SAY_COUNT] : 0);
+}
+
+/* How much unplaced weight precedes this prefix? A complete shorter
+ * spelling and every lexicographically preceding subtree are disjoint. */
+static size_t preceding(const Saying *s, const Holarchy *h, size_t node) {
+    const Level *L = h->lv;
+    const Runs *r = &L->runs;
+    size_t n = 0;
+    for (size_t x = node; x; x = r->node[x].parent) {
+        size_t a = r->node[x].parent, sn = a ? said_node(s,L,a) : 0;
+        const Spelling *v = &r->node[a];
+        if (a) n += unplaced(h,a,placed(s,sn,true),true);
+        for (size_t j = 0; j < v->kid_len; j++) {
+            size_t ch = r->kid[v->kid_off+j];
+            if (ch == x) break;
+            size_t k = sn != NONE ? runs_find(&s->runs,sn,r->node[ch].sym) : NONE;
+            n += unplaced(h,ch,placed(s,k,false),false);
+        }
+    }
+    return n;
+}
+
+static Weights division(Quota *a, Quota *b, size_t n, const size_t *t) {
+    Weights x = {t ? t[SAY_WEIGHT] : 0, t ? t[SAY_MASS] : 0};
+    if (n) x.prior += quota_take(a,n), x.revised += quota_take(b,n);
+    return x;
+}
+
+static Weights children(const Saying *s, const Holarchy *h, size_t at, Weights *out, size_t n_sym) {
+    const Level *L = h->lv;
+    const Spelling *v = &L->runs.node[at];
+    size_t sn = at ? said_node(s,L,at) : 0, rest = h->units - s->all[SAY_COUNT];
+    Quota a = {s->rest-s->all[SAY_WEIGHT],rest,0}, b = {s->rest-s->all[SAY_MASS],rest,0};
+    Weights end = {0};
+    if (at) {
+        (void)division(&a,&b,preceding(s,h,at),NULL);
+        const size_t *own = placed(s,sn,true);
+        end = division(&a,&b,unplaced(h,at,own,true),own);
+    }
+    for (size_t j = 0; j < v->kid_len; j++) {
+        size_t ch = L->runs.kid[v->kid_off+j], x = L->runs.node[ch].sym;
+        size_t k = sn != NONE ? runs_find(&s->runs,sn,x) : NONE;
+        const size_t *t = placed(s,k,false);
+        Weights w = division(&a,&b,unplaced(h,ch,t,false),t);
+        if (x < n_sym) out[x] = w;
+    }
+    return end;
+}
+
+/* A prefix may itself be a complete unit. Its two possible continuations
+ * are disjoint. Add the continuation and the re-entry through the root
+ * before forming the ratio. Each wave has at most half a span of places. */
+bool saying_change(const Saying *s, const Holarchy *h, size_t at, size_t *tilt, size_t n_sym) {
+    size_t wave = s->rest, unit = (size_t)1 << HOLD_FRACTION, cap = unit << HOLD_FRACTION;
+    if (!wave || wave > cap || s->all[SAY_WEIGHT] > wave || s->all[SAY_MASS] > wave ||
+        s->all[SAY_COUNT] > h->units) refuse("an invalid pair of upper waves");
+    if (s->all[SAY_COUNT] == h->units && (s->all[SAY_WEIGHT] < wave || s->all[SAY_MASS] < wave)) return false;
+    Weights *start = nought(n_sym,sizeof *start), *on = nought(n_sym,sizeof *on);
+    (void)children(s,h,0,start,n_sym);
+    Weights end = at ? children(s,h,at,on,n_sym) : (Weights){wave,wave}, total = end;
+    for (size_t i = 0; i < n_sym; i++) total.prior += on[i].prior, total.revised += on[i].revised;
+    bool any = false;
+    for (size_t i = 0; i < n_sym; i++) {
+        unsigned __int128 p = (unsigned __int128)on[i].prior*wave + (unsigned __int128)end.prior*start[i].prior;
+        unsigned __int128 q = (unsigned __int128)on[i].revised*wave + (unsigned __int128)end.revised*start[i].revised;
+        unsigned __int128 scale = p && total.revised ? q*total.prior*unit/(p*total.revised) : unit;
+        tilt[i] = scale > cap ? cap : scale ? (size_t)scale : 1;
+        any |= tilt[i] != unit;
+    }
+    free(start), free(on);
+    return any;
+}
+
 /* ---- the class held, told to the letters as she says ---------------------------------------------------------------------- */
 
 /* Class c is held as she says (NONE: none): its paying units laid on level 0's runs with their bags, weighed by their counts. */
@@ -412,16 +489,20 @@ static void knowers_tell(Holarchy *h, bool saying, bool placed) { /* placed: onl
             if (sym < n_sym && h->told[sym]) port[np] = p, mass[np++] = h->told[sym];
         }
         if (!np) continue;
-        simplex_lend_share(m, SIMPLEX_TOLD - 1 - 1 - i - h->n_knowers * state, port, mass, np);
+        size_t slot = holarchy_share_slot(h,i,state);
+        simplex_lend_share(m, slot, port, mass, np);
+        if (!h->knower[i].hers && h->knower[i].holds && h->knower[i].holds(h->knower[i].self))
+            simplex_hold_share(m,slot);
         if (saying && h->knower[i].hers && (!h->knower[i].holds || h->knower[i].holds(h->knower[i].self))) /* hers now: whole */
-            simplex_hold_whole(m, SIMPLEX_TOLD - 1 - 1 - i - h->n_knowers * state);
+            simplex_hold_whole(m, slot);
     }
     for (size_t i = 0; i < h->n_knowers; i++) { /* then the tilts, each told the flow with those shares in it: a telling holds
                                                  * the flow as it stood, and one told before a share was lent would hold the
                                                  * wave without it. As she says, a state that is hers to fix is told whole */
         size_t state = 0;
         if ((placed && !h->knower[i].enter) || h->knower[i].beside || !h->knower[i].says(h->knower[i].self, h->told, n_sym, &state)) continue;
-        (saying && h->knower[i].hers ? simplex_tell_whole : simplex_tell)(m, i + h->n_knowers * state, h->told, n_sym);
+        bool held = h->knower[i].holds && h->knower[i].holds(h->knower[i].self);
+        (held || (saying && h->knower[i].hers) ? simplex_tell_whole : simplex_tell)(m, i + h->n_knowers * state, h->told, n_sym);
     }
 }
 
@@ -451,7 +532,7 @@ static void tell_part(void *ctx, size_t core, size_t from, size_t to) {
 static void knowers_tell_places(Holarchy *h, size_t n, const size_t *place) {
     Simplex *m = &h->lv[0].m;
     size_t placed = 0, at_once = 1;
-    for (size_t i = 0; i < h->n_knowers; i++) placed += h->knower[i].enter != NULL, at_once &= !h->knower[i].enter || (h->knower[i].says_at && !h->knower[i].beside);
+    for (size_t i = 0; i < h->n_knowers; i++) placed += h->knower[i].enter != NULL, at_once &= !h->knower[i].enter || (h->knower[i].says_at && (!h->knower[i].beside || h->knower[i].self == h->binder));
     for (size_t j = 0; j < h->n_knowers && placed && !m->n_ports; j++) /* nothing to tell yet: the moment begins all the same */
         if (h->knower[j].enter && h->knower[j].telling) h->knower[j].telling(h->knower[j].self, true), h->knower[j].telling(h->knower[j].self, false);
     if (!placed || !m->n_ports) return;
@@ -662,7 +743,9 @@ static void cut_taken(Holarchy *h) {
     if (!r || r->reads == h->cut0_of) return;
     h->cut0_of = r->reads, h->n_cut0 = r->any_agreed ? r->kinds : 0;
     h->cut0 = room_for(h->cut0, &h->cut0_cap, h->n_cut0 + 1, sizeof *h->cut0);
-    for (size_t b = 0; b < h->n_cut0; b++) h->cut0[b] = b - r->others < r->n_others ? CUT_FREE : r->agreed[b] ? CUT_SEP : CUT_WORD;
+    for (size_t b = 0; b < h->n_cut0; b++)
+        h->cut0[b] = b - r->others < r->n_others ? CUT_FREE : r->agreed[b] ? CUT_SEP :
+            r->adjacent && r->adjacent[b] ? CUT_INITIAL : CUT_WORD;
 }
 
 /* Whether a place's run ends before `sym`: at the bottom, once the binder has read a cut, before and after each separator, so
@@ -689,7 +772,9 @@ static bool run_ends(const Holarchy *h, size_t k, const Level *L, const Run *r, 
                                                      * begins or ends, known from the place alone */
         return turned(h, sym) != turned(h, last) || r->turned % h->turn_period == 0 || (h->masked && h->many && r->held < r->prev - (r->prev >> 1));
         /* masked too: and inside a ring's turn where the certainty halved a symbol before, known as the moment begins */
-    if (!k && sym < h->n_cut0 && last < h->n_cut0 && h->cut0[sym] && h->cut0[last]) return h->cut0[sym] == CUT_SEP || h->cut0[last] == CUT_SEP;
+    if (!k && sym < h->n_cut0 && last < h->n_cut0 && h->cut0[sym] && h->cut0[last])
+        return h->cut0[sym] == CUT_SEP || h->cut0[last] == CUT_SEP ||
+            (h->cut0[last] == CUT_INITIAL && !L->runs.node[r->at].parent);
     if (!k && h->masked && h->many) return r->held < r->prev - (r->prev >> 1); /* masked: the certainty halved a symbol before */
     return most < r->held - (r->held >> 1);
 }
@@ -760,12 +845,22 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     if (!k && n > 1) h->moments_many++, h->moments_apart += apart;
     bool top = k && k + 1 == h->n; /* the top above the bottom: no level hears its units, so it keeps no runs (level 1's held a
                                     * node for nearly every unit it heard, and on 64 MB of 16,384 places took 4.5 of 62 seconds) */
-    if (top && !asked && n > 1 && !h->knows_above) { /* the top's moment begun, and ended once the bottom's own work is done: its
+    bool independent = k == 1 && h->n_above == 1 && h->above_moment;
+    if (top && !asked && n > 1 && (!h->knows_above || independent)) { /* the top's moment begun, and ended once the bottom's own work is done: its
                                                       * runs and lendings need nothing of it */
         aside_end(beside);
         L->begun = room_for(L->begun, &L->begun_cap, n << 1, sizeof *L->begun), L->n_begun = n;
         memcpy(L->begun, place, n * sizeof *place), memcpy(L->begun + n, sym, n * sizeof *sym);
         simplex_moment_begin(&L->m, n, L->begun, L->begun + n);
+        if (independent) {
+            /* The top cuts no units. Use its scratch for this knower's
+             * subsequence, before lower-level spellings can change. */
+            size_t count = 0, space = space_unit(h);
+            for (size_t i = 0; i < n; i++) if (above_knows(h,sym[i],space)) {
+                L->cut[count] = place[i], L->cut[n+count] = sym[i], count++;
+            }
+            if (count) h->above_moment(h->above->self,count,L->cut,L->cut+n);
+        }
         return;
     }
     if (asked) {
@@ -810,7 +905,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         T->out = room_for(T->out, &T->out_cap, m, sizeof *T->out), simplex_moment_end(&T->m, T->out), T->n_begun = 0;
         for (size_t i = 0; i < m; i++) {
             Run *r = &T->places[T->begun[i]];
-            r->held = T->out[i].most;
+            r->prev = r->held, r->held = T->out[i].most;
             if (++r->heard > T->most) T->most = r->heard;
         }
     }
@@ -886,6 +981,8 @@ void holarchy_lay(Holarchy *h, Card *card) {
     for (size_t k = 0; k < h->n; k++) simplex_lay(&h->lv[k].m, card);
 }
 
+static void addresses_retired(Registers *r);
+
 /* Level k's runs kept to `keep` where they hold more: a run no place is hearing and none goes on from is let go, at the bottom
  * the runs that ended least first, whole bins of their binary places, the oldest first; its unit's number is not taken again,
  * and the unit is spelled by nothing from then on (what level 1 lends of it lends nothing).
@@ -933,6 +1030,21 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
     free(left), free(up_of);
     for (size_t x = 1; x < n; x++) pin[x] = out[x]; /* now: let go */
     free(out);
+    /* Withdraw the mass of each retired subtree exactly once. A retained
+     * prefix can itself be a complete spelling. Its own end survives.
+     * Do this before any link to an ancestor can be recycled. */
+    if (!k) for (size_t x = 1; x < n && x < h->counted_cap; x++) {
+        if (!pin[x] || !h->through[x]) continue;
+        size_t parent = R->node[x].parent;
+        if (parent && pin[parent]) continue;
+        size_t amount = h->through[x];
+        if (h->units < amount) refuse("more retired than heard");
+        h->units -= amount;
+        for (size_t a = R->node[x].parent; a; a = R->node[a].parent) {
+            if (a >= h->counted_cap || h->through[a] < amount) refuse("an underfunded prefix");
+            h->through[a] -= amount;
+        }
+    }
     for (size_t x = 1; x < n; x++) { /* each parent's children kept in one pass (one at a time, level 1's root, a child for each
                                        * unit it begins with, took 18 of the 21 seconds a 64 MB hearing let go) */
         if (!pin[x] || bin_of[R->node[x].parent] == NONE) continue;
@@ -955,6 +1067,10 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
                                                                                                               * count of it, gone */
         R->gone = room_for(R->gone, &R->gone_cap, R->n_gone + 1, sizeof *R->gone), R->gone[R->n_gone++] = x;
         if (!k && x < h->counted_cap) h->ended[x] = h->through[x] = 0;
+    }
+    if (!k && R->n_nodes-R->n_gone != live) {
+        h->spelling_epoch = hold_sum(h->spelling_epoch,1,"a spelling epoch");
+        if (h->binder) addresses_retired(h->binder);
     }
     free(pin), free(bin_of);
     size_t all = 0, at = 0; /* the pool of children packed anew: a node taken again had its children laid at the pool's end, and
@@ -1106,12 +1222,12 @@ size_t holarchy_walled(Holarchy *h, size_t wall, size_t near, const size_t *firs
     bool has_wall = false;
     for (size_t i = 0; i < n; i++) has_wall |= cand[i] == m->port_of[wall];
     if (!has_wall) cand[n++] = m->port_of[wall];
-    simplex_flow(m);
     size_t *flow = nought(n + 1, sizeof *flow), *back = nought(n + 1, sizeof *back), *drive = nought(n + 1, sizeof *drive), unit = NONE, any = 0;
-    for (size_t i = 0; i < n; i++) flow[i] = m->flow[cand[i]];
+    simplex_flow_subset(m, cand, n, flow);
     unsigned __int128 met = 0, all = 0;
     for (size_t i = 0; i < n; i++) { /* the wall's flow back to each candidate: had she said it, or it is the wall */
         size_t u = m->port_sym[cand[i]];
+        if (!(flow[i] >> half)) continue; /* exactly zero in both the mean and the drive */
         back[i] = (u == wall ? m->wave : simplex_flow_after(m, &u, 1, wall)) >> half;
         met += (unsigned __int128)(flow[i] >> half) * back[i], all += flow[i] >> half;
     }
@@ -1250,6 +1366,53 @@ static void passage_rest(Reach *g) { /* a prompt's start, or a rest the caller s
     g->hist.n = g->regs.n = 0, g->stretch.n = 0, row_put(&g->stretch, 0);
     g->from = NONE, g->last = START, g->open = 0, g->pending = NONE, g->told = NONE, g->at = 0, g->hub = NONE;
     g->units = 0, g->second = g->second_before = NONE;
+    g->remaining = g->hits = g->tries = g->hub_at = g->branches = 0;
+    g->order = (Review){0};
+}
+
+/* An observation quoted without any spelling detail is still meaningful.
+ * The specialised addresses can be assigned to different spellings. */
+static void keep_root(Exposure *s) {
+    if (!s->address.n_nodes) return;
+    Distinction root = s->by[0];
+    runs_free(&s->address), runs_init(&s->address,0);
+    free(s->by);
+    s->by = nought(1,sizeof *s->by), s->room = 1, s->by[0] = root;
+}
+
+static void forget_conditions(Registers *r) {
+    prerequisites_free(&r->prior);
+    for (size_t i = 0; i < r->n_reach; i++) recent_free(&r->reach[i].recent);
+    r->pending_n = 0;
+}
+
+/* A node number is local to one lifetime of a spelling tree. In bounded
+ * hearings restart the dictionaries that use these numbers as keys or
+ * destinations before a retired address can be handed out again. Keep
+ * the cut, counts on surviving words, and address-independent clocks. */
+static void addresses_retired(Registers *r) {
+    bf_clear(&r->honoured), bf_clear(&r->previous), bf_clear(&r->connectors);
+    forget_conditions(r);
+    const Runs *spelling = &r->h->lv[0].runs;
+    r->n_units = 0;
+    if (r->unit_cap) memset(r->unit_seen,0,r->unit_cap*sizeof *r->unit_seen);
+    for (size_t i = 1; i < r->unit_cap && i < spelling->n_nodes; i++) if (r->unit_n[i]) {
+        r->n_units = hold_sum(r->n_units,r->unit_n[i],"the remaining units");
+        for (size_t j = i; j && !r->unit_seen[j]; j = spelling->node[j].parent)
+            r->unit_seen[j] = true;
+    }
+    runs_free(&r->edges), runs_init(&r->edges,NONE), r->tally.n = 0;
+    runs_free(&r->cedges), runs_init(&r->cedges,NONE), r->ctally.n = 0;
+    runs_free(&r->seconds), runs_init(&r->seconds,NONE);
+    runs_free(&r->cross), runs_init(&r->cross,0);
+    runs_free(&r->encounters), runs_init(&r->encounters,NONE);
+    free(r->exchange), r->exchange = NULL, r->n_exchange = r->room_exchange = 0;
+    runs_free(&r->links), runs_init(&r->links,0);
+    free(r->visits), r->visits = NULL, r->visits_cap = 0;
+    free(r->rates), r->rates = NULL, r->rates_cap = 0;
+    keep_root(&r->condition), keep_root(&r->role);
+    partition_free(&r->stationary);
+    for (size_t i = 0; i < r->n_reach; i++) passage_rest(r->reach+i);
 }
 
 /* The caller's brackets and rests as the last cut read them: the counters and the steps learn beside the binder, on threads of
@@ -1403,11 +1566,49 @@ static void units_let_go(Registers *r) { /* the units heard whole let go: none c
     r->n_units = 0;
 }
 
+/* A compound boundary can finish with a mark that also occurs
+ * inside units. Propose it only when an excess of its arrivals follow
+ * a rest, and many distinct followers in that position also begin
+ * units after the common separator. Price the proposals at a doubling,
+ * and admit only on two successive readings. */
+static bool completes_cut(const Registers *r, const bool *rest, size_t space, size_t b) {
+    if (space == NONE || !r->count[b]) return false;
+    size_t n = 0, k = r->kinds, arrived = 0, inside = 0;
+    for (size_t x = 0; x < k; x++) {
+        if (rest[x]) arrived += r->pair[x*k+b];
+        else inside += r->pair[x*k+b];
+    }
+    if (arrived <= inside || arrived-inside <= hold_places(arrived+inside)) return false;
+    for (size_t x = 0; x < k; x++) {
+        bool seen = false;
+        for (size_t a = 0; a < k && !seen; a++)
+            seen = rest[a] && r->tri[(a*k+b)*k+x] != 0;
+        if (seen && !r->pair[space*k+x]) return false;
+        n += seen;
+    }
+    return n > hold_places(r->seen);
+}
+
 static void cut_read(Registers *r) { /* a cut read: two that agree settle it; one that moves lets go what was bound */
     size_t K = r->kinds, space;
     bool *sep = nought(K + K, sizeof *sep), *rest = sep + K;
     cut_of(r, sep, rest, &space);
     bool same = !r->cut_short && r->was_any && space == r->was_space && !memcmp(sep, r->was_sep, K * sizeof *sep) && !memcmp(rest, r->was_rest, K * sizeof *rest), moved = false;
+    bool shifted = false;
+    if (r->extend_cut) {
+        if (!r->adjacent) {
+            r->adjacent = nought(K+K,sizeof *r->adjacent);
+            r->was_adjacent = r->adjacent+K;
+        }
+        for (size_t b = 0; b < K; b++) {
+            bool mark = !sep[b] && completes_cut(r,rest,space,b);
+            bool live = mark && r->was_adjacent[b];
+            if (mark != r->was_adjacent[b]) same = false;
+            shifted |= live != r->adjacent[b];
+            r->adjacent[b] = live, r->was_adjacent[b] = mark;
+        }
+    }
+    moved |= shifted;
     r->any_agreed = false;
     for (size_t b = 0; b < K; b++) { /* level 0's separators: those this cut and the last agree on */
         bool a = r->was_any && r->was_sep[b] && sep[b];
@@ -1432,7 +1633,9 @@ static void cut_read(Registers *r) { /* a cut read: two that agree settle it; on
     }
     r->settled = same, r->was_any = true, r->was_space = space;
     memcpy(r->was_sep, sep, K * sizeof *sep), memcpy(r->was_rest, rest, K * sizeof *rest);
-    if (memcmp(r->agreed, r->sep, K * sizeof *sep) || memcmp(rests, r->rest, K * sizeof *rest)) {
+    if (shifted || memcmp(r->agreed, r->sep, K * sizeof *sep) || memcmp(rests, r->rest, K * sizeof *rest)) {
+        bf_clear(&r->honoured), bf_clear(&r->previous), bf_clear(&r->connectors);
+        forget_conditions(r);
         memcpy(r->sep, r->agreed, K * sizeof *sep), memcpy(r->rest, rests, K * sizeof *rest), r->space = space_agreed, r->any = false;
         for (size_t b = 0; b < K; b++) r->any |= r->sep[b];
         units_let_go(r), runs_free(&r->edges), runs_init(&r->edges, NONE), r->tally.n = 0, runs_free(&r->cedges), runs_init(&r->cedges, NONE), r->ctally.n = 0;
@@ -1443,6 +1646,9 @@ static void cut_read(Registers *r) { /* a cut read: two that agree settle it; on
 
 static bool cut_moved(Registers *r) { /* settled, the caller's brackets and rests asked again: whether they moved */
     bool moved = false;
+    /* Even a settled extension can lose its prerequisite. */
+    if (r->adjacent) for (size_t b = 0; b < r->kinds; b++)
+        if (!r->was_sep[b] && r->was_adjacent[b] != completes_cut(r,r->was_rest,r->was_space,b)) return true;
     for (size_t b = 0; b < r->kinds && !moved; b++)
         moved = r->said[b] != (r->rests && r->rests(r->rests_of, b) ? 1 + 1 + 1 : r->bracket ? r->bracket(r->bracket_of, b) : 0);
     return moved;
@@ -1483,11 +1689,24 @@ static void bound_counted(Registers *r, Reach *g, size_t sym, size_t y1, size_t 
     text_kept(r, g, sym);
     if ((r->heard & (r->heard - 1)) || r->heard < r->seen * r->seen * hold_places(r->seen)) return; /* at each doubling, once each
                                                      * pair of the kinds heard could have been heard as often as a kind takes places */
-    units_let_go(r), runs_free(&r->edges), runs_init(&r->edges, NONE), r->tally.n = 0, runs_free(&r->cedges), runs_init(&r->cedges, NONE), r->ctally.n = 0;
-    for (size_t k = 0; k < r->n_reach; k++) passage_rest(&r->reach[k]); /* what was bound is let go at each doubling, the cut settled
-                                                                          * or not (with no lead octet the cut settled, the binder kept
-                                                                          * every edge from the start, and the fresh binding rows fell:
-                                                                          * 7 of 16 for 9, 6 of 17 for 8) */
+    if (r->roles) {
+        /* Requalify only on this interval's own counts. Previous status
+         * cannot renew itself. Keep the role apart from its address. */
+        bf_clear(&r->connectors);
+        for (size_t u = 1; u < r->unit_cap; u++) {
+            size_t c = r->unit_n[u];
+            if (c && (wide)c*c >= r->n_units) bf_set(&r->connectors,u);
+        }
+    }
+    if (r->remember) {
+        BitField tmp = r->previous;
+        r->previous = r->honoured, r->honoured = tmp;
+        bf_clear(&r->honoured);
+    }
+    if (!r->retain_counts) units_let_go(r);
+    runs_free(&r->edges), runs_init(&r->edges,NONE), r->tally.n = 0;
+    runs_free(&r->cedges), runs_init(&r->cedges,NONE), r->ctally.n = 0;
+    for (size_t k = 0; k < r->n_reach; k++) passage_rest(&r->reach[k]);
     r->wants = true; /* asked, and read, as the moment ends: the knowers beside it (the steps, whose rests it asks) at rest by then
                       * (asked as it heard, beside their parts, a busy machine changed her rows) */
 }
@@ -1500,31 +1719,361 @@ static size_t node_of_letters(const Registers *r, const size_t *x, size_t n) { /
 
 static size_t unit_of_letters(const Registers *r, const size_t *x, size_t n) { /* and where a unit heard whole begins so, or NONE */
     size_t at = node_of_letters(r, x, n);
-    return at != NONE && at < r->unit_cap && r->unit_seen[at] ? at : NONE;
+    return at != NONE && at < r->unit_cap && (r->unit_seen[at] || bf_has(&r->previous,at) || bf_has(&r->connectors,at)) ? at : NONE;
 }
 
 static size_t unit_count(const Registers *r, size_t u) { return u != NONE && u && u < r->unit_cap ? r->unit_n[u] : 0; }
 
 static bool hub(const Registers *r, size_t u) {
     size_t c = unit_count(r, u);
-    return c && c * c >= r->n_units;
+    return (c && (wide)c*c >= r->n_units) || bf_has(&r->connectors,u);
 }
 
 static size_t *reg_at(Reach *g, size_t k) { return g->regs.at + k * REG; }
 
 static bool same_letters(const Reach *g, const size_t *a, const size_t *b) {
+    /* Both positions are in one spelling epoch. A fresh occurrence
+     * can still have no address, in which case compare the symbols. */
+    if (a[REG_UNIT] != NONE && b[REG_UNIT] != NONE) return a[REG_UNIT] == b[REG_UNIT];
     return a[REG_LEN] == b[REG_LEN] && !memcmp(g->hist.at + a[REG_AT], g->hist.at + b[REG_AT], a[REG_LEN] * sizeof *g->hist.at);
+}
+
+/* A clock attached to a repeated occurrence. A word can return after
+ * any number of introductory units. Where an earlier stretch and the
+ * current one share a register, read the contacts crossing that anchor.
+ * The complete unit on the right is revealed only after the nomination. */
+typedef struct {
+    size_t from, to, shared, age, pivot, heard;
+} Overlap;
+
+static Overlap matched(Registers *r, Reach *g) {
+    size_t ns = g->stretch.n, cur = g->stretch.at[ns - 1], end = g->regs.n / REG;
+    Overlap best = {.from=NONE};
+    size_t b_weight = 0;
+    for (size_t j = 0; j + 1 < ns; j++) {
+        size_t shared = 0, weight = 0, from = g->stretch.at[j], to = g->stretch.at[j + 1], latest = 0, pivot = NONE, heard = NONE;
+        bool free_reg = false;
+        for (size_t k = from; k < to; k++) {
+            const size_t *a = reg_at(g,k);
+            bool in_cur = false;
+            for (size_t q = end; q-- > cur;) {
+                const size_t *b = reg_at(g,q);
+                if (same_letters(g,a,b)) {
+                    in_cur = true;
+                    if (b[REG_TICK] > latest) latest = b[REG_TICK], pivot = k, heard = q;
+                    break;
+                }
+            }
+            free_reg |= !in_cur && !a[REG_BEFORE];
+            if (!in_cur) continue;
+            bool first = true;
+            for (size_t q = from; q < k && first; q++) first = !same_letters(g,a,reg_at(g,q));
+            if (!first) continue;
+            size_t u = a[REG_UNIT] != NONE ? a[REG_UNIT] : unit_of_letters(r,g->hist.at+a[REG_AT],a[REG_LEN]);
+            shared++, weight += hold_lg(unit_count(r,u)+1);
+        }
+        /* Only equal numbers of shared words need the rarity comparison.
+         * Their common multiple of log(total+1) cancels exactly. */
+        if (free_reg && (best.from == NONE || (r->nearest && shared) ||
+                        shared > best.shared || (shared == best.shared && weight <= b_weight))) {
+            best = (Overlap){from,to,shared,g->units-latest,pivot,heard};
+            b_weight = weight;
+        }
+    }
+    return best;
+}
+
+static bool available(Reach *g, const size_t *a) {
+    if (a[REG_BEFORE]) return false;
+    for (size_t i = g->stretch.at[g->stretch.n-1]; i < g->regs.n / REG; i++)
+        if (same_letters(g,a,reg_at(g,i))) return false;
+    return true;
+}
+
+/* A unit can carry evidence about a neighbour long before it becomes
+ * a hub. Only its address and occurrence count are read here. */
+static size_t acquaintance(const Registers *r, size_t x) {
+    if (x < r->kinds || x >= WEFT) return x;
+    size_t u = x - r->kinds;
+    bool known = r->immediate ? unit_count(r,u) > hold_places(r->n_units) ||
+        bf_has(&r->previous,u) || bf_has(&r->connectors,u) : hub(r,u);
+    return known ? x : WEFT;
+}
+
+static size_t contact_after(const Registers *r, const size_t *a) {
+    if (!r->immediate || a[REG_RIGHT] != NONE) return a[REG_RIGHT];
+    return acquaintance(r,a[REG_NEXT]);
+}
+
+/* Marginalise the left and absolute position of a previous register.
+ * The same right contact can be recognised under a new opening. */
+static size_t neighbourhood(Registers *r, const size_t *a, size_t cue, size_t age, size_t outcome) {
+    size_t fields[] = {age, a[REG_OPEN], contact_after(r,a), cue};
+    Runs *R = &r->cross;
+    size_t at = 0, chance = 0;
+    for (size_t i = 0; i < sizeof fields / sizeof *fields; i++) {
+        at = outcome == NONE ? runs_find(R,at,fields[i]) : runs_child(R,at,fields[i],0);
+        if (at == NONE) break;
+        if (outcome != NONE) {
+            r->rates = nought_for(r->rates,&r->rates_cap,at+1,sizeof *r->rates);
+            r->rates[at].carried += outcome, r->rates[at].missed += !outcome;
+        } else {
+            Tube a = r->rates[at];
+            size_t n = a.carried + a.missed;
+            if (n > hold_places(n)) chance = exposure_rate(a.carried,n);
+        }
+    }
+    return chance;
+}
+
+static bool equals_next(const Reach *g, const size_t *a, size_t from, size_t len) {
+    return a[REG_LEN] == len &&
+        !memcmp(g->hist.at+a[REG_AT],g->hist.at+from,len*sizeof *g->hist.at);
+}
+
+/* When an actual return closes, credit the path of units since the
+ * shared occurrence. A different number of words before that occurrence
+ * leaves the path unchanged. Opening a path costs a previously successful
+ * return. One event can extend it by one unit, never by a whole sentence. */
+static size_t passage_link(Registers *r, Reach *g, const size_t *a, Overlap o,
+                           size_t end, bool learn, bool hit) {
+    size_t key = contact_after(r,a);
+    if (key >= WEFT) return NONE;
+    Runs *links = &r->links;
+    size_t node = hit ? runs_child(links,0,key,0) : runs_find(links,0,key);
+    if (node == NONE) return NONE;
+    const size_t *b = reg_at(g,o.heard);
+    size_t i = b[REG_AT]+b[REG_LEN], start;
+    while (i < end) {
+        while (i < end && (r->sep[g->hist.at[i]] || (r->adjacent && r->adjacent[g->hist.at[i]]))) i++;
+        if (i == end) break;
+        start = i;
+        while (i < end && !r->sep[g->hist.at[i]]) i++;
+        size_t u = unit_of_letters(r,g->hist.at+start,i-start);
+        if (u == NONE) return NONE;
+        size_t next = runs_find(links,node,u);
+        if (next == NONE && !hit) return NONE;
+        if (next == NONE) {
+            next = runs_child(links,node,u,1);
+            if (i < end) return NONE;
+        } else if (hit) links->node[next].n++;
+        node = next;
+    }
+    if (learn) {
+        r->visits = nought_for(r->visits,&r->visits_cap,node+1,sizeof *r->visits);
+        r->visits[node]++;
+    }
+    return node;
+}
+
+static void linking(Registers *r, Reach *g, Overlap o, size_t from, size_t length) {
+    size_t word = NONE, selected = 0, ph = 0, pt = 0, end = from == NONE ? g->hist.n : from;
+    for (size_t i = o.from; i < o.to; i++) {
+        const size_t *a = reg_at(g,i);
+        if (!available(g,a)) continue;
+        bool hit = from != NONE && equals_next(g,a,from,length);
+        size_t k = passage_link(r,g,a,o,end,from != NONE,hit);
+        if (from != NONE || k == NONE || k >= r->visits_cap) continue;
+        size_t n = r->visits[k];
+        Spelling *v = r->links.node+k;
+        if (r->traced) fprintf(stderr,"LINK %s candidate=%zu visits=%zu next=%zu\n",
+                               r->traced,i,n,v->kid_len);
+        for (size_t j = 0; j < v->kid_len; j++) {
+            Spelling *ch = r->links.node+r->links.kid[v->kid_off+j];
+            if (ch->n <= hold_places(n) || ch->n > n) continue;
+            if (r->traced) fprintf(stderr,"LINK %s next=%zu support=%zu/%zu\n",r->traced,ch->sym,ch->n,n);
+            if (word == NONE || (wide)ch->n*pt > (wide)ph*n)
+                word = ch->sym, ph = ch->n, pt = n, selected = k;
+        }
+    }
+    if (word != NONE && word < r->h->lv[0].runs.n_nodes && word) {
+        g->hub = r->kinds+word, g->hub_at = 0, g->hits = ph, g->tries = pt;
+        g->remaining = exposure_rate(ph,pt);
+        if (r->grouped) g->branches = selected;
+    }
+}
+
+/* The original order of two occurrences is a separate question from
+ * which of them recurs first. Preserve the contact on the inside of
+ * each endpoint. Let each direction earn the right to be separate. */
+enum { PAIR_AGE, PAIR_OPENING, PAIR_CUE, PAIR_IN, PAIR_OUT, PAIR_N };
+typedef struct PairAddress {
+    size_t key[PAIR_N], slot, first, last;
+} PairAddress;
+
+static PairAddress pair_address(Registers *r, Reach *g, size_t a, size_t b, size_t cue, size_t age) {
+    const size_t *first = reg_at(g,a < b ? a : b), *last = reg_at(g,a < b ? b : a);
+    size_t side = (first[REG_OPEN] << 1)+last[REG_OPEN];
+    /* The span between the old endpoints is invariant to material
+     * inserted before them or after the newer return has begun. */
+    if (r->interval != CONTACTS) age = last[REG_TICK]-first[REG_TICK];
+    PairAddress p = {{age,side,cue},a,r->interval == CONTACTS ? PAIR_N : PAIR_IN,PAIR_N};
+    if (r->interval == DISTANCE) p.last = PAIR_IN;
+    else {
+        p.key[r->interval == RIGHT_FIRST ? PAIR_OUT : PAIR_IN] = contact_after(r,first);
+        p.key[r->interval == RIGHT_FIRST ? PAIR_IN : PAIR_OUT] = acquaintance(r,last[REG_LEFT]);
+    }
+    return p;
+}
+
+/* Admit an address to the history only after both answers have been
+ * seen repeatedly. This decision and the available field are those
+ * from before the current return. No question installs a bit. */
+static Offer earlier(Registers *r, Reach *g, size_t id, bool reverse, size_t world) {
+    Tube previous = r->exchange[id].side[reverse];
+    size_t fee = hold_places(previous.carried+previous.missed);
+    if (previous.carried <= fee || previous.missed <= fee) return (Offer){0};
+    size_t key = (id << 1)+reverse;
+    Condition c = prerequisite(&r->prior,&g->recent,key,world);
+    if (world != NONE) {
+        r->pending = room_for(r->pending,&r->pending_cap,r->pending_n+1,sizeof *r->pending);
+        r->pending[r->pending_n++] = (Receipt){key,world};
+        r->proposed += c.offer.rate != 0;
+        r->jointly += c.second != NONE || c.depth > 1;
+    } else if (r->traced) {
+        fprintf(stderr,"PRIOR %s target=%zu first=%zu second=%zu gain=%zu rate=%zu fields=%zu depth=%zu recent=",
+                r->traced,key,c.first,c.second,c.gain,c.offer.rate,c.fields,c.depth);
+        for (size_t j = 0; j < g->recent.n; j++)
+            fprintf(stderr,"%zu/%zu ",g->recent.at[j].address,(size_t)bf_has(&g->recent.bits,j));
+        fputc('\n',stderr);
+    }
+    return r->mute_prior ? (Offer){0} : c.offer;
+}
+
+static size_t paired_return(Registers *r, Reach *g, PairAddress address, bool reverse, size_t world) {
+    Runs *p = &r->encounters;
+    size_t at = 0, used = 0, pending = r->pending_n;
+    Offer offer = {0};
+    for (size_t j = 0; j < address.last; j++) {
+        size_t x = address.key[j];
+        at = world == 1 ? runs_child(p,at,x,NONE) : runs_find(p,at,x);
+        if (at == NONE) break;
+        if (j+1 < address.first) continue;
+        if (p->node[at].n == NONE) {
+            if (world != 1) continue;
+            r->exchange = nought_for(r->exchange,&r->room_exchange,r->n_exchange+1,sizeof *r->exchange);
+            p->node[at].n = r->n_exchange++;
+        }
+        size_t id = p->node[at].n;
+        Exchange *e = r->exchange + id;
+        Offer conditional = r->conditioned && j+1 == address.last ?
+            earlier(r,g,id,reverse,world) : (Offer){0};
+        if (r->traced && world == NONE)
+            fprintf(stderr,"EXCHANGE %s reversed=%zu shared=%zu/%zu local=%zu/%zu separated=%zu depth=%zu refined=%zu\n",
+                    r->traced,(size_t)reverse,e->both.carried,e->both.missed,e->side[reverse].carried,
+                    e->side[reverse].missed,(size_t)e->test[reverse].revise,j+1,(size_t)e->refine.revise);
+        if (!offer.rate || e->refine.revise) used = j+1;
+        offer = exchange_offer(e,reverse,r->exchange_rule,world,offer);
+        if (conditional.rate) offer = conditional, used = j+1;
+    }
+    if (r->remember && world == 1 && (offer.ready || pending < r->pending_n)) {
+        for (size_t i = PAIR_CUE; i < used; i++) {
+            size_t x = address.key[i];
+            if (x >= r->kinds && x < WEFT) bf_set(&r->honoured,x-r->kinds);
+        }
+    }
+    return offer.ready ? offer.rate : 0;
+}
+
+static size_t reciprocal(Registers *r, Reach *g, Overlap o, size_t from, size_t len,
+                         size_t cue, size_t age, size_t *choice) {
+    size_t high = 0, count = 0;
+    bool tie = false;
+    r->candidates = room_for(r->candidates,&r->candidate_cap,o.to-o.from,sizeof *r->candidates);
+    for (size_t j = o.from; j < o.to; j++) {
+        if (!available(g,reg_at(g,j))) continue;
+        PairAddress addr = pair_address(r,g,j,o.pivot,cue,age);
+        /* A rule about a pair cannot select between indistinguishable
+         * candidates in one stretch. Never price such a vote twice. */
+        for (size_t i = 0; i < count; i++) {
+            PairAddress *b = r->candidates+i;
+            size_t common = 0;
+            while (common < addr.last && addr.key[common] == b->key[common]) common++;
+            if (addr.first <= common) addr.first = common+1;
+            if (b->first <= common) b->first = common+1;
+        }
+        r->candidates[count++] = addr;
+    }
+    for (size_t i = 0; i < count; i++) {
+        PairAddress addr = r->candidates[i];
+        if (addr.first > addr.last) continue;
+        size_t j = addr.slot;
+        const size_t *a = reg_at(g,j);
+        size_t y = from == NONE ? NONE : (size_t)equals_next(g,a,from,len);
+        size_t p = paired_return(r,g,addr,j > o.pivot,y);
+        if (y == NONE && r->traced)
+            fprintf(stderr,"PAIR %s slot=%zu pivot=%zu first=%zu second=%zu cue=%zu strength=%zu\n",
+                r->traced,j,o.pivot,addr.key[PAIR_IN],addr.key[PAIR_OUT],cue,p);
+        if (p > high) *choice = j, high = p, tie = false;
+        else if (p == high && p) tie = true;
+    }
+    if (r->pending_n) {
+        /* A failed opportunity still pays its price. Only an observed
+         * choice among recurring alternatives sets a new local phase. */
+        size_t returned = 0;
+        for (size_t i = 0; i < r->pending_n; i++) returned += r->pending[i].value;
+        if (returned && returned < r->pending_n) recent_install(&g->recent,r->pending,r->pending_n);
+        r->pending_n = 0;
+    }
+    return tie ? 0 : high;
+}
+
+static void crossing(Registers *r, Reach *g, Overlap o, size_t from, size_t length) {
+    if (!o.shared) return;
+    bool learn = from != NONE;
+    size_t best = NONE, strength = 0, free_count = 0, age = hold_places(o.age);
+    size_t cue = acquaintance(r,g->last);
+    for (size_t k = o.from; k < o.to; k++) {
+        const size_t *a = reg_at(g,k);
+        if (!available(g,a)) continue;
+        size_t chance = neighbourhood(r,a,cue,age,NONE);
+        if (!learn && r->traced) {
+            fprintf(stderr, "CONTACT %s role=%zu span=%zu+%zu after=%zu before=%zu cue=%zu age=%zu strength=%zu\n",
+                    r->traced,k,a[REG_AT],a[REG_LEN],a[REG_LEFT],contact_after(r,a),cue,o.age,chance);
+        }
+        free_count++;
+        if (best == NONE || chance > strength) best = k, strength = chance;
+    }
+    if (best == NONE) return;
+    const size_t *a = reg_at(g,best);
+    size_t address[] = {age, a[REG_OPEN], hold_places(strength), best < o.pivot,
+                        hold_places(o.shared), hold_places(free_count), contact_after(r,a), cue};
+    size_t hit = learn ? (size_t)equals_next(g,a,from,length) : NONE, depth;
+    size_t p = exposure(&r->role, address, sizeof address / sizeof *address, hit, &depth);
+    if (r->review && strength) p = reviewed(&r->check_role,strength,p,hit);
+    if (r->exchange_rule != NO_EXCHANGE) {
+        size_t choice = NONE;
+        size_t relation = reciprocal(r,g,o,from,length,cue,age,&choice);
+        if (!learn && relation > p) p = relation, best = choice, strength = relation;
+    }
+    if (!learn && r->traced) fprintf(stderr, "CONTACT %s best=%zu free=%zu shared=%zu rate=%zu depth=%zu\n",
+                                      r->traced,best,free_count,o.shared,p,depth);
+    if (learn) {
+        if (r->paths) linking(r,g,o,from,length);
+        /* All rivals were read before the first count from this unit. */
+        for (size_t k = o.from; k < o.to; k++) {
+            const size_t *b = reg_at(g,k);
+            if (available(g,b)) (void)neighbourhood(r,b,cue,age,equals_next(g,b,from,length));
+        }
+    } else if ((depth || (r->review && strength)) && p > ((size_t)1 << (HOLD_FRACTION-1))) {
+        g->told = best, g->at = 0, g->hits = p, g->tries = (size_t)1 << HOLD_FRACTION;
+        g->remaining = p;
+    } else if (r->paths) linking(r,g,o,NONE,0);
 }
 
 static void unit_ends(Registers *r, Reach *g, bool learn) {
     if (g->from == NONE) return;
     size_t start = g->from, n = g->hist.n - start, u;
+    if (learn && r->anchor && g->stretch.n > 1 && g->stretch.at[g->stretch.n-1] < g->regs.n/REG)
+        crossing(r,g,matched(r,g),start,n);
     g->from = NONE;
     if (learn && (u = node_of_letters(r, g->hist.at + start, n)) != NONE) { /* heard whole: counted at level 0's run, and its
                                                                                * letters and those that begin it named */
         const Runs *R = &r->h->lv[0].runs;
-        if (u >= r->unit_cap) {
-            size_t cap = room_past(R->n_nodes > u ? R->n_nodes : u + 1);
+        /* After a compact a child may have a lower address than its
+         * parent. The prefix walk must cover the whole current tree. */
+        if (R->n_nodes > r->unit_cap) {
+            size_t cap = room_past(R->n_nodes);
             r->unit_n = resized(r->unit_n, cap, sizeof *r->unit_n), r->unit_seen = resized(r->unit_seen, cap, sizeof *r->unit_seen);
             memset(r->unit_n + r->unit_cap, 0, (cap - r->unit_cap) * sizeof *r->unit_n);
             memset(r->unit_seen + r->unit_cap, 0, (cap - r->unit_cap) * sizeof *r->unit_seen), r->unit_cap = cap;
@@ -1532,6 +2081,7 @@ static void unit_ends(Registers *r, Reach *g, bool learn) {
         r->unit_n[u]++, r->n_units++;
         for (size_t x = u; x && !r->unit_seen[x]; x = R->node[x].parent) r->unit_seen[x] = true;
     } else u = unit_of_letters(r, g->hist.at + start, n);
+    if (g->pending != NONE) reg_at(g,g->pending)[REG_NEXT] = u == NONE ? WEFT : r->kinds + u;
     if (++g->units == 1 + 1 && u != NONE) g->second = r->kinds + u; /* the stretch's second unit */
     if (hub(r, u)) {
         if (g->pending != NONE) reg_at(g, g->pending)[REG_RIGHT] = r->kinds + u;
@@ -1540,7 +2090,7 @@ static void unit_ends(Registers *r, Reach *g, bool learn) {
     }
     size_t role = g->regs.n / REG - g->stretch.at[g->stretch.n - 1];
     g->pending = g->regs.n / REG;
-    size_t reg[REG] = {start, n, role, g->last, u, NONE, g->open > 0, false};
+    size_t reg[REG] = {start, n, role, g->last, u, NONE, g->open > 0, false, g->units, NONE};
     for (size_t i = 0; i < REG; i++) row_put(&g->regs, reg[i]);
     g->last = u != NONE ? r->kinds + u : WEFT; /* a register, its own unit as the hub the next one follows (one weft mark for every
                                                 * register left the name rows of code 1 of 4 on the 14.2 MB world, 2 with this) */
@@ -1624,10 +2174,66 @@ static size_t hub_letter(const Registers *r, size_t hub, size_t i) {
     return R->node[x].sym;
 }
 
-static void bound_heard(Registers *r, size_t sym, bool learn) { /* at the place entered: a symbol heard (learn), heeded or hers */
+static size_t nomination(Registers *r, Reach *g, size_t *cell);
+
+/* Which prior information matters when a register offers a continuation?
+ * The clock is local to this offer, not the posting sequence of letters.
+ * All fields are known before the next letter arrives. */
+static size_t return_rate(Registers *r, Reach *g, size_t cell, size_t y, size_t world, bool learn) {
+    size_t depth = g->hub != NONE ? g->hub_at : g->at;
+    size_t lane = (size_t)(g->hub != NONE) + ((size_t)(g->hits != 0) << 1);
+    size_t next = y < r->kinds && r->sep[y];
+    size_t cue = acquaintance(r,g->last);
+    size_t fields[] = {lane, hold_places(depth), cell, next, hold_places(g->open), g->y1, cue};
+    size_t n = sizeof fields / sizeof *fields, outcome = learn ? world : NONE;
+    if (!r->portable) return exposure(&r->condition,fields,n,outcome,NULL);
+    if (!r->stationary.ports) {
+        partition_init(&r->stationary,1+1);
+        r->stationary.portable = true;
+    }
+    size_t p[1+1];
+    (void)partition_read(&r->stationary,fields,n,outcome,p);
+    if (!r->coupled) return p[1];
+    size_t local = exposure(&r->condition,fields,n,outcome,NULL);
+    bool recent = g->order.revise;
+    if (world != NONE) {
+        size_t q = world ? local : ((size_t)1 << HOLD_FRACTION) - local;
+        (void)review_step(&g->order,p[world],q);
+    }
+    return recent ? local : p[1];
+}
+
+static bool boundary_due(const Registers *r, Reach *g) {
+    return r->boundary && g->told != NONE && g->at == reg_at(g, g->told)[REG_LEN];
+}
+
+static void bound_heard(Registers *r, size_t sym, bool learn, bool heed) {
     Reach *g = reach_at(r, r->here);
+    /* An external prompt can test a passage-local clock. The next rest
+     * clears it. Neither the tables nor the reader's own writes teach it. */
+    if ((learn || (heed && r->coupled)) && r->earned && r->any && !g->apart) {
+        size_t cell = 0, y = nomination(r, g, &cell);
+        if (y != NONE) {
+            bool hit = boundary_due(r,g) ? sym < r->kinds && r->sep[sym] : y == sym;
+            if (r->conditional) (void)return_rate(r,g,cell,y,hit,learn);
+            else {
+                r->offers = nought_for(r->offers, &r->offers_cap, cell + 1, sizeof *r->offers);
+                Tube *a = r->offers + cell;
+                if (hit) a->carried++;
+                else a->missed++;
+            }
+            if (learn) r->offered++, r->arrived += hit;
+        }
+    }
+    if (g->branches && r->published == r->here+1) {
+        Onset a = sym < r->onset_cap ? r->onset[sym] : (Onset){0};
+        if (a.posterior) g->hub = a.word, g->hits = a.most, g->remaining = a.posterior;
+        else g->hub = NONE;
+    }
+    g->branches = r->published = 0;
     if (!r->kinds || sym - r->others < r->n_others || sym >= r->kinds) {
         g->apart = true, g->told = NONE;
+        if (r->grouped) g->hub = NONE;
         return;
     }
     g->apart = false;
@@ -1646,7 +2252,8 @@ static void bound_heard(Registers *r, size_t sym, bool learn) { /* at the place 
         } else g->told = NONE;
     }
     if (r->any) {
-        if (r->sep[sym]) {
+        bool initial = g->from == NONE && r->adjacent && r->adjacent[sym];
+        if (r->sep[sym] || initial) {
             unit_ends(r, g, learn), row_put(&g->hist, sym);
             if (r->rest[sym]) {
                 g->pending = NONE, stretch_ends(r, g, learn);
@@ -1654,7 +2261,7 @@ static void bound_heard(Registers *r, size_t sym, bool learn) { /* at the place 
                                                                        * passage */
                     g->hist.n = g->regs.n = 0, g->stretch.n = 0, row_put(&g->stretch, 0), g->told = NONE;
                 g->last = START, g->open = 0;
-            } else if (sym != r->space) {
+            } else if (sym != r->space && !initial) {
                 if (g->pending != NONE) reg_at(g, g->pending)[REG_RIGHT] = sym, reg_at(g, g->pending)[REG_BEFORE] = is_bracket(r, sym, 1), g->pending = NONE;
                 g->open = is_bracket(r, sym, 1) ? g->open + 1 : is_bracket(r, sym, 1 + 1) && g->open ? g->open - 1 : g->open;
                 g->last = sym;
@@ -1686,32 +2293,17 @@ static void choose(Registers *r, Reach *g) {
         return;
     }
     if (ns < 1 + 1) return;
-    size_t best = NONE, b_shared = 0, b_weight = 0, b_st = 0, top = hold_lg(r->n_units + 1);
-    for (size_t j = 0; j + 1 < ns; j++) { /* the stretch that shares most with this one, rarer units weighing more */
-        size_t shared = 0, weight = 0, from = g->stretch.at[j], to = g->stretch.at[j + 1];
-        bool free_reg = false;
-        for (size_t k = from; k < to; k++) {
-            const size_t *a = reg_at(g, k);
-            bool first = true, in_cur = false;
-            for (size_t q = from; q < k && first; q++) first = !same_letters(g, a, reg_at(g, q));
-            for (size_t q = cur; q < end && !in_cur; q++) in_cur = same_letters(g, a, reg_at(g, q));
-            if (first && in_cur) {
-                size_t u = unit_of_letters(r, g->hist.at + a[REG_AT], a[REG_LEN]);
-                shared++, weight += top - hold_lg(unit_count(r, u) + 1);
-            }
-            free_reg |= !in_cur && !a[REG_BEFORE];
-        }
-        if (free_reg && (best == NONE || shared > b_shared || (shared == b_shared && (weight > b_weight || weight == b_weight))))
-            best = j, b_shared = shared, b_weight = weight, b_st = j;
+    Overlap o = matched(r,g);
+    if (o.from == NONE) return;
+    if (r->anchor) {
+        crossing(r,g,o,NONE,0);
+        if (g->told != NONE || g->hub != NONE) return;
     }
-    if (best == NONE) return;
     size_t pick = NONE, ph = 0, pt = 0;
     bool after = g->last < r->kinds ? is_bracket(r, g->last, 1) : g->last != START && g->last != WEFT;
-    for (size_t k = g->stretch.at[b_st]; k < g->stretch.at[b_st + 1]; k++) {
+    for (size_t k = o.from; k < o.to; k++) {
         const size_t *a = reg_at(g, k);
-        bool in_cur = false;
-        for (size_t q = cur; q < end && !in_cur; q++) in_cur = same_letters(g, a, reg_at(g, q));
-        if (in_cur || a[REG_BEFORE]) continue;
+        if (!available(g,a)) continue;
         size_t key[EDGE_KEYS] = {g->last, a[REG_LEFT], a[REG_RIGHT], (a[REG_ROLE] == 0) | (a[REG_OPEN] << 1)}, e = edge_of(r, key), h = 0, t = 0;
         if (e != NONE) h = r->tally.at[e << 1], t = r->tally.at[(e << 1) + 1];
         if (!h && r->class_of) { /* never hit by its units: by their classes */
@@ -1748,45 +2340,161 @@ static void second_chosen(Registers *r, Reach *g) {
     if (best != NONE && most > 1 && hub_len(r, best)) g->hub = best, g->hub_at = 0, g->hits = most, g->tries = s->n;
 }
 
-static bool bound_says(Registers *r, size_t *tilt, size_t n_sym, size_t *state) {
-    Reach *g = reach_at(r, r->here);
-    if (g->apart || !r->any) return false;
+/* The same question at every place, before the next symbol moves it.
+ * A continuation begun purely by resemblance has no supporting edge.
+ * Its depth measures how much of a proposed return has actually happened. */
+static size_t nomination(Registers *r, Reach *g, size_t *cell) {
     if (!g->stretch.n) row_put(&g->stretch, 0);
-    if (g->told == NONE && g->hub == NONE && !r->no_seconds) second_chosen(r, g); /* a line begun with a name bound again: its second unit first */
+    if (g->told == NONE && g->hub == NONE) g->remaining = 0;
+    if (g->told == NONE && g->hub == NONE && !r->no_seconds) second_chosen(r, g);
     if (g->told == NONE && g->hub == NONE) choose(r, g);
-    if (g->hub != NONE) { /* the stretch's second unit: its letters */
-        if (g->hub_at >= hub_len(r, g->hub)) return g->hub = NONE, false;
-        size_t next = hub_letter(r, g->hub, g->hub_at);
-        for (size_t x = 0; x < n_sym; x++) tilt[x] = x == next ? (size_t)1 << HOLD_FRACTION << HOLD_FRACTION : 0;
-        *state = g->hub_at ? 0 : g->hits + g->hits > g->tries ? 1 + hold_places(g->hits) : 1 + SPAN_PLACES + 1 + hold_places(g->tries) - hold_places(g->hits);
-        return true;
+    size_t y, depth;
+    if (g->hub != NONE) {
+        if (g->hub_at >= hub_len(r, g->hub)) return g->hub = NONE;
+        y = hub_letter(r, g->hub, g->hub_at);
+        depth = g->hub_at;
+    } else if (g->told != NONE) {
+        size_t i = reg_at(g, g->told)[REG_AT] + g->at;
+        if (i >= g->hist.n) return g->told = NONE;
+        y = g->hist.at[i];
+        depth = g->at;
+    } else return NONE;
+    size_t evidence = !g->hits ? 0 : g->hits > g->tries - g->hits ? 1 + hold_places(g->hits)
+        : 1 + SPAN_PLACES + 1 + hold_places(g->tries) - hold_places(g->hits);
+    *cell = r->earned ? ((evidence * (SPAN_PLACES + 1) + hold_places(depth)) << 1) + (g->hub != NONE)
+                      : depth ? 0 : evidence;
+    return y;
+}
+
+/* Alternative spellings of a bridge purchase the event together.
+ * Partition its share across their initial symbols. On a return only
+ * the most supported spelling beginning there can carry on. Condition
+ * that path against the other spellings and the context's own rate. */
+static bool alternatives(Registers *r, Reach *g, size_t *out, size_t n) {
+    Simplex *m = &r->h->lv[0].m;
+    const Spelling *v = r->links.node+g->branches;
+    size_t trials = r->visits[g->branches], total = 0;
+    r->onset = room_for(r->onset,&r->onset_cap,n,sizeof *r->onset);
+    memset(r->onset,0,r->onset_cap*sizeof *r->onset);
+    for (size_t j = 0; j < v->kid_len; j++) {
+        const Spelling *ch = r->links.node+r->links.kid[v->kid_off+j];
+        if (ch->n <= hold_places(trials) || ch->n > trials) continue;
+        size_t u = r->kinds+ch->sym;
+        if (!hub_len(r,u)) continue;
+        size_t y = hub_letter(r,u,0);
+        if (y >= n || y >= m->port_of_len || m->port_of[y] == NONE) continue;
+        Onset *a = r->onset+y;
+        if (ch->n > a->most) a->most = ch->n, a->word = u;
+        total = hold_sum(total,ch->n,"alternative paths");
+        a->weight += ch->n;
     }
-    if (g->told == NONE) return false;
-    size_t i = reg_at(g, g->told)[REG_AT] + g->at;
-    if (i >= g->hist.n) return g->told = NONE, false;
-    size_t said = g->hist.at[i];
-    for (size_t x = 0; x < n_sym; x++) tilt[x] = x == said ? (size_t)1 << HOLD_FRACTION << HOLD_FRACTION : 0;
-    /* Its state: an edge hit more often than not by the places of its hits, one hit less often by how many places its tries pass
-     * its hits; the tubes of each learn their own trust (a majority alone told on the whole rung left 'height' after `width * `,
-     * hit 27 of 66 times, unsaid). */
-    *state = g->at ? 0 : g->hits + g->hits > g->tries ? 1 + hold_places(g->hits) : 1 + SPAN_PLACES + 1 + hold_places(g->tries) - hold_places(g->hits);
+    if (!total || total > trials) return false;
+    size_t unit = (size_t)1 << HOLD_FRACTION;
+    size_t share = exposure_rate(total,trials);
+    Quota q = {share,total,0};
+    simplex_flow(m);
+    memset(out,0,n*sizeof *out);
+    for (size_t p = 0; p < m->n_ports; p++) {
+        size_t y = m->port_sym[p];
+        if (y >= n || !r->onset[y].weight) continue;
+        Onset *a = r->onset+y;
+        out[y] = quota_take(&q,a->weight);
+        if (!out[y]) continue;
+        size_t head = out[y]*m->wave, rest = (unit-share)*m->flow[p];
+        size_t posterior = (size_t)((wide)head*unit*a->most / ((wide)(head+rest)*a->weight));
+        a->posterior = posterior < unit ? posterior : unit-1;
+        if (r->traced) fprintf(stderr,"BRANCH %s total=%zu/%zu symbol=%zu share=%zu after=%zu\n",
+                               r->traced,total,trials,y,out[y],a->posterior);
+    }
+    if (q.phase) refuse("an incomplete opening");
+    r->published = r->here+1;
     return true;
 }
 
-static void registers_hear(void *self, size_t sym) { bound_heard(self, sym, true); }
-static void registers_heed(void *self, size_t sym) { bound_heard(self, sym, false); }
-static void registers_follow(void *self, size_t sym) { bound_heard(self, sym, false); }
+static bool bound_says(Registers *r, size_t *tilt, size_t n_sym, size_t *state) {
+    Reach *g = reach_at(r, r->here);
+    if (g->apart || !r->any) return false;
+    size_t cell = 0, y = nomination(r, g, &cell);
+    if (y == NONE || y >= n_sym) return false;
+    if (g->branches && alternatives(r,g,tilt,n_sym)) {
+        *state = 0;
+        return true;
+    }
+    size_t k = (size_t)1 << HOLD_FRACTION, mass = k << HOLD_FRACTION;
+    if (r->conditional) mass = return_rate(r,g,cell,y,NONE,false);
+    else if (r->earned) {
+        if (cell >= r->offers_cap) return false;
+        Tube a = r->offers[cell];
+        if (!a.carried) return false;
+        /* One unspent possibility in each direction. A return is a
+         * proposed share. It has no authority to erase other paths. */
+        size_t n = hold_sum(a.carried, a.missed, "return trials");
+        mass = exposure_rate(a.carried,n);
+    }
+    memset(tilt, 0, n_sym * sizeof *tilt);
+    Simplex *m = &r->h->lv[0].m;
+    bool carry = r->continue_path && g->hits;
+    bool quoted = carry && g->remaining;
+    if (quoted) mass = g->remaining;
+    if (boundary_due(r,g)) {
+        /* The role predicts an end. Leave which end to the current
+         * context, conserving its relative support on the learned cut. */
+        simplex_flow(m);
+        size_t total = 0;
+        for (size_t p = 0; p < m->n_ports; p++) {
+            size_t x = m->port_sym[p];
+            if (x < r->kinds && x < n_sym && r->sep[x]) total += m->flow[p];
+        }
+        if (!total) return false;
+        if (r->surplus && !quoted) mass = exposure_share(mass,total,m->wave);
+        if (!mass) return false;
+        Quota q = {mass,total,0};
+        for (size_t p = 0; p < m->n_ports; p++) {
+            size_t x = m->port_sym[p];
+            if (x < r->kinds && x < n_sym && r->sep[x]) tilt[x] = quota_take(&q,m->flow[p]);
+        }
+    } else {
+        if (carry || r->surplus) {
+            simplex_flow(m);
+            size_t p = m->port_of[y], f = p == NONE ? 0 : m->flow[p];
+            /* A rate trained on this single outcome already includes
+             * the successes of the context. Only its excess can justify
+             * a new share. A prior on a whole path has different units. */
+            if (r->surplus && !quoted) mass = exposure_share(mass,f,m->wave);
+            if (!mass) return false;
+            if (carry) {
+                /* Posterior of the path if its proposed letter is heard.
+                 * A mismatch cancels the path before another proposal. */
+                size_t a = mass * m->wave, b = (k - mass) * f;
+                size_t next = (size_t)((wide)a * k / (a + b));
+                g->remaining = next < k ? next : k-1;
+            }
+        }
+        tilt[y] = mass;
+    }
+    if (r->traced) fprintf(stderr,"OFFER %s role=%zu at=%zu support=%zu/%zu cell=%zu quota=%zu symbol=%zu\n",
+                           r->traced,g->told,g->at,g->hits,g->tries,cell,mass,y);
+    *state = r->earned ? 0 : cell;
+    return true;
+}
+
+static void registers_hear(void *self, size_t sym) { bound_heard(self, sym, true,false); }
+static void registers_heed(void *self, size_t sym) { bound_heard(self, sym, false,true); }
+static void registers_follow(void *self, size_t sym) { bound_heard(self, sym, false,false); }
 static void registers_enter(void *self, size_t k) { ((Registers *)self)->here = k, (void)reach_at(self, k); }
-static void registers_hear_rest(void *self, size_t sym) { bound_heard(self, sym, true); }
+static void registers_hear_rest(void *self, size_t sym) { bound_heard(self, sym, true,false); }
 static void registers_rest(void *self) { Registers *r = self; passage_rest(reach_at(r, r->here)); }
 static bool registers_says(void *self, size_t *tilt, size_t n_sym, size_t *state) { return bound_says(self, tilt, n_sym, state); }
+static bool registers_priced(void *self) { return ((Registers *)self)->priced; }
 static void registers_telling(void *self, bool many) { (void)self, (void)many; }
 static bool registers_says_at(void *self, size_t k, size_t *tilt, size_t n_sym, size_t *state) { /* many places tell nothing */
     return (void)self, (void)k, (void)tilt, (void)n_sym, (void)state, false;
 }
 
 void holarchy_registers_init(Registers *r, Holarchy *h) {
-    *r = (Registers){.h = h}, runs_init(&r->edges, NONE), runs_init(&r->cedges, NONE), runs_init(&r->seconds, NONE);
+    *r = (Registers){.h = h};
+    runs_init(&r->cross,0), runs_init(&r->links,0), runs_init(&r->encounters,NONE);
+    runs_init(&r->edges,NONE), runs_init(&r->cedges,NONE), runs_init(&r->seconds,NONE);
 }
 
 static void binder_room(Registers *r) { /* its counts and cut, once the kinds are given */
@@ -1798,9 +2506,16 @@ static void binder_room(Registers *r) { /* its counts and cut, once the kinds ar
 }
 
 void holarchy_registers_free(Registers *r) {
+    forget_conditions(r), free(r->pending);
+    bf_free(&r->honoured), bf_free(&r->previous), bf_free(&r->connectors);
+    free(r->adjacent);
     for (size_t k = 0; k < r->n_reach; k++) free(r->reach[k].hist.at), free(r->reach[k].regs.at), free(r->reach[k].stretch.at), free(r->reach[k].text.at);
     if (r->h && r->h->binder == r) r->h->binder = NULL;
-    free(r->reach), free(r->pair), free(r->tri), free(r->count), free(r->sep), free(r->said), free(r->agreed), free(r->tally.at), runs_free(&r->edges), runs_free(&r->cedges), runs_free(&r->seconds), free(r->ctally.at), free(r->unit_n), free(r->unit_seen);
+    runs_free(&r->encounters), free(r->exchange), free(r->candidates);
+    runs_free(&r->links), free(r->visits), free(r->onset);
+    exposure_free(&r->role), runs_free(&r->cross), free(r->rates);
+    exposure_free(&r->condition), partition_free(&r->stationary);
+    free(r->offers), free(r->reach), free(r->pair), free(r->tri), free(r->count), free(r->sep), free(r->said), free(r->agreed), free(r->tally.at), runs_free(&r->edges), runs_free(&r->cedges), runs_free(&r->seconds), free(r->ctally.at), free(r->unit_n), free(r->unit_seen);
     free(r->cut_order), free(r->cut_cost), free(r->veto_in), free(r->veto_all);
 }
 
@@ -1818,7 +2533,7 @@ size_t holarchy_registers_edges(const Registers *r, size_t *hits, size_t *tries)
 
 Knower holarchy_registers(Registers *r) {
     binder_room(r), r->h->binder = r;
-    return (Knower){r, registers_hear, registers_follow, registers_rest, registers_says, false, false, registers_heed, registers_enter, NULL,
+    return (Knower){r, registers_hear, registers_follow, registers_rest, registers_says, r->earned, false, registers_heed, registers_enter, registers_priced,
                     registers_telling, registers_says_at, NULL, registers_hear_rest}; /* nothing apart: it hears in order from the moment's
                                                                                        * start, beside the steps' parts apart */
 }

@@ -53,6 +53,10 @@ typedef struct {
     size_t words, cap;
 } BitField; /* one bit a vertex, SPAN_PLACES vertices a span, grown by need */
 
+void bf_set(BitField *b, size_t idx);
+void bf_clear(BitField *b);
+void bf_free(BitField *b);
+
 static inline bool bf_has(const BitField *b, size_t idx) {
     size_t wi = idx / SPAN_PLACES;
     if (wi >= b->words) return false;
@@ -91,6 +95,7 @@ typedef struct {
     size_t *then, then_cap;      /* and what each junction told before it this moment held then */
     bool whole;                  /* told whole (simplex_tell_whole): it holds what its tilt moves, not what its tube learned */
     bool claims;                 /* a share (simplex_lend_share): its masses are parts of the wave, to 2^-16 */
+    bool priced;                 /* this particular share was already priced by its receiver */
     bool escape;                 /* met at the escape (simplex_lend_escape): after the contexts, beside the stretches */
     size_t least;                /* and the least tilt it was told, to 2^-16 */
 } Lent;
@@ -315,6 +320,7 @@ typedef struct Simplex {
     size_t *chain_in, chain_in_cap;      /* the wave that reached each */
     size_t *chain_y, chain_y_cap;        /* and what each gave the world's symbol */
 
+    size_t *subset, subset_cap; /* scratch for a sparse read, apart from the last full wave */
     size_t *flow, scratch_ports;
 
     Lent *lent;                  /* what the level above lends of the next symbol, met before the contexts in their order */
@@ -385,6 +391,9 @@ void simplex_free(Simplex *s);
 void simplex_reset_wave(Simplex *s);
 
 size_t simplex_kind(const Simplex *s, size_t v);
+/* An exact context already held, on the cores. No allocation or activation,
+ * even if a query includes names the medium has never heard. */
+size_t simplex_context(const Simplex *s, const size_t *symbols, size_t n);
 /* Place k's active vertices as its last moment left them, into *n how many: laid on the card, as they crossed at that moment's end
  * (with `contexts` set). Nothing may move while they are read. */
 const size_t *simplex_active_at(const Simplex *s, size_t k, size_t *n);
@@ -436,6 +445,9 @@ void simplex_lend(Simplex *s, size_t j, const size_t *port, const size_t *mass, 
  * holds their sum and no more. (As counts, a share that claims a hundredth of the wave is held nearly whole until its tube has
  * learned otherwise.) On the cores and, laid, on the card. */
 void simplex_lend_share(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n);
+/* On the cores. Honour this offer's own calibrated fraction of what
+ * reaches it. Leave the unclaimed flow to the remaining junctions. */
+void simplex_hold_share(Simplex *s, size_t j);
 /* The same share met at the escape: after the contexts, just before the stretches and the ground, so it takes only what the
  * contexts hold nothing of (Fable's plan, work 4: the classes of a level's units). On the cores only. */
 void simplex_lend_escape(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n);
@@ -485,7 +497,11 @@ typedef struct {
      * heard at once it neither hears nor says there. */
     void (*enter)(void *self, size_t k);
     /* For a knower beside the contexts that is hers: whether its state is hers now (the rings: a figure held for the turn she is
-     * saying). As she says, its share then holds the whole wave that reaches it (simplex_hold_whole). None: whenever she says. */
+     * saying). As she says, its share then holds the whole wave that reaches it (simplex_hold_whole). None: whenever she says.
+     * For a share that is not hers to fix, a true hold asks for the
+     * offered fraction itself in both directions (simplex_hold_share).
+     * For a tilt at one place: the proposed ratio already includes its earned strength. Apply that ratio as it stands
+     * (simplex_tell_whole), both hearing and writing. None: its tube learns the strength. */
     bool (*holds)(void *self);
     /* Where many places tell at once (a place each): `telling(self, true)` before, `false` after, and between them `says_at`,
      * place k's saying, on any core and many places at once, its states and tables held still. None: one place at a time. */
@@ -508,6 +524,9 @@ void simplex_tell_floored(Simplex *s, size_t k, const size_t *tilt, size_t n_sym
 
 /* The ports' flow (sums to W) for the active vertices as they stand. */
 void simplex_flow(Simplex *s);
+/* The same deal on just the requested ports, duplicates allowed, unknowns
+ * get zero. Preserves s->flow. As with simplex_flow, the medium is on the cores. */
+void simplex_flow_subset(Simplex *s, const size_t *ports, size_t n, size_t *out);
 /* What the flow would give the symbol `wall` were she to follow the n symbols of `path` from here: the wave moved by each, the
  * wall listened for, and the wave put back as it was (nothing learns, the stretches do not take the path). The flow back from a
  * wall to a candidate before it (Fable's plan after Neon's December 16 work, work 3). Nought for a symbol never heard. */
@@ -566,6 +585,9 @@ static inline size_t simplex_weighed(size_t t, size_t w) {
 /* Writing spends what she heard: each context the wave came through, the ground aside, gives up one of its counts for port y,
  * never its last, so a path she has written wears as she writes it again. What she spent comes back when she next hears. */
 void simplex_spend(Simplex *s, size_t y);
+/* Give back spent counts before a receiver reads the wave to tell it on the next hearing.
+ * A listening step itself calls this, but the receiver needs that same wave before the step. */
+void simplex_restore(Simplex *s);
 
 /* The ground's count of port p, and (into *all) all its counts. */
 size_t simplex_ground_count(const Simplex *s, size_t p, size_t *all);

@@ -33,7 +33,7 @@ void simplex_deal(size_t *got, size_t n, const size_t *width, Owed *at, size_t k
 /* ---- bit fields ---------------------------------------------------------------------------------------------------------- */
 
 static void bf_grow(BitField *b, size_t n_bits) {
-    size_t need = (n_bits + SPAN_PLACES - 1) / SPAN_PLACES;
+    size_t need = n_bits / SPAN_PLACES + (n_bits % SPAN_PLACES != 0);
     if (!need) need = 1;
     if (need > b->cap) {
         size_t old_cap = b->cap, new_cap = room_past(need);
@@ -47,11 +47,12 @@ static void bf_grow(BitField *b, size_t n_bits) {
     }
 }
 
-static void bf_clear(BitField *b) {
+void bf_clear(BitField *b) {
     if (b->words) memset(b->w, 0, b->words * sizeof *b->w);
 }
 
-static void bf_set(BitField *b, size_t idx) {
+void bf_set(BitField *b, size_t idx) {
+    if (idx == NONE) refuse("a missing bit address");
     bf_grow(b, idx + 1);
     b->w[idx / SPAN_PLACES] |= ((span)1 << (idx % SPAN_PLACES));
 }
@@ -60,7 +61,7 @@ static void bf_unset(BitField *b, size_t idx) {
     if (idx / SPAN_PLACES < b->words) b->w[idx / SPAN_PLACES] &= ~((span)1 << (idx % SPAN_PLACES));
 }
 
-static void bf_free(BitField *b) {
+void bf_free(BitField *b) {
     free(b->w);
     b->w = NULL, b->words = 0, b->cap = 0;
 }
@@ -300,7 +301,7 @@ void simplex_spend(Simplex *s, size_t y) {
     }
 }
 
-static void restore(Simplex *s) { /* what writing spent, given back */
+void simplex_restore(Simplex *s) { /* what writing spent, given back */
     while (s->n_spent) {
         size_t e = s->spent[--s->n_spent], v = s->spent[--s->n_spent];
         count_up(s, v, e);
@@ -835,7 +836,7 @@ void simplex_free(Simplex *s) {
     for (size_t w = 0; w < s->tube_len; w++) free(s->tube[w].at);
     free(s->tube);
     bf_free(&s->act_v), bf_free(&s->prev_act_v), bf_free(&s->seen);
-    free(s->act_list), free(s->prev_list), free(s->chain), free(s->chain_in), free(s->chain_y), free(s->flow);
+    free(s->act_list), free(s->prev_list), free(s->chain), free(s->chain_in), free(s->chain_y), free(s->flow), free(s->subset);
     free(s->places), free(s->spent), free(s->epochs);
     for (size_t p = 0; p < s->n_waves; p++) { /* the waves put away; the medium's own is freed below */
         Place *w = &s->waves[p];
@@ -920,6 +921,19 @@ static void face_index(Simplex *s, size_t v, size_t child, size_t port) { /* a f
 static size_t child_of(const Simplex *s, size_t cu0, size_t cu1) {
     size_t port = vf(s, cu1, V_LAST), at = face_at(s, cu0, port), off = vf(s, cu0, V_FACES);
     return at < vf(s, cu0, V_FACE_LEN) && field_of(&s->fx.r, off + at, F_PORT) == port ? field_of(&s->fx.r, off + at, F_CHILD) : NONE;
+}
+
+size_t simplex_context(const Simplex *s, const size_t *symbols, size_t n) {
+    if (s->laid.card) refuse("a context read while laid on the card");
+    size_t v = s->ground;
+    for (size_t i = 0; i < n; i++) {
+        size_t x = symbols[i];
+        if (x >= s->port_of_len || s->port_of[x] == NONE) return NONE;
+        size_t port = s->port_v[s->port_of[x]];
+        v = i ? child_of(s, v, port) : port;
+        if (v == NONE) return NONE;
+    }
+    return v;
 }
 
 static size_t face_dual(Simplex *s, size_t u0, size_t u1) { /* the vertex of face (u0, u1), born if new */
@@ -1421,7 +1435,7 @@ void simplex_lend(Simplex *s, size_t j, const size_t *port, const size_t *mass, 
     }
     meet_tubes(s);
     Lent *l = &s->lent[j];
-    l->whole = l->claims = false;
+    l->whole = l->claims = l->priced = false;
     size_t c = l->cap, c2 = l->cap;
     l->port = room_for(l->port, &c, n + 1, sizeof *l->port);
     l->mass = room_for(l->mass, &c2, n + 1, sizeof *l->mass);
@@ -1446,7 +1460,16 @@ void simplex_lend_escape(Simplex *s, size_t j, const size_t *port, const size_t 
     simplex_lend_share(s, j, port, mass, n), s->lent[j].escape = true;
 }
 
-void simplex_hold_whole(Simplex *s, size_t j) { s->lent[j].whole = true, s->lent[j].least = 0; }
+void simplex_hold_share(Simplex *s, size_t j) {
+    if (s->laid.card || j >= s->n_lent || j >= SIMPLEX_TOLD || !s->lent[j].claims ||
+        s->lent[j].whole || s->lent[j].escape || s->lent[j].total > (size_t)1 << (SPAN_PLACES >> 1 >> 1))
+        refuse("an invalid priced share");
+    s->lent[j].priced = true;
+}
+
+void simplex_hold_whole(Simplex *s, size_t j) {
+    s->lent[j].priced = false, s->lent[j].whole = true, s->lent[j].least = 0;
+}
 
 static size_t lent_find(const Lent *l, size_t p) { /* the first of its ports not below p */
     size_t lo = 0, hi = l->len;
@@ -1514,7 +1537,8 @@ static void lent_meets(Simplex *s, size_t j, size_t *wave, size_t y, size_t *lo)
         size_t hc = sum(tb->carried, first, "a tube"), ht = sum(sum(tb->carried, tb->missed, "a tube"), K, "a tube"), hs = 0;
         while ((ht >> hs) >> (SPAN_PLACES >> 1)) hs++;
         l->held = product(*wave, hc >> hs, "a tube's hold") / (ht >> hs), l->shift = sh;
-        if (l->whole) { /* told whole: what the tilt moves over all, B / (the least tilt + B) */
+        if (l->priced) l->held = product(*wave,t,"a priced share") / K;
+        else if (l->whole) { /* told whole: what the tilt moves over all, B / (the least tilt + B) */
             size_t all = sum(product(l->least, K, "a told hold"), t, "a told hold"), ws = 0;
             while ((all >> ws) >> (SPAN_PLACES >> 1)) ws++;
             l->held = product(*wave, t >> ws, "a told hold") / (all >> ws);
@@ -1564,8 +1588,14 @@ static size_t lents_credit(Simplex *s, size_t y, size_t fy, size_t before, size_
         before = sum(before, l->held ? l->y : 0, "the returning flow"), ++*n;
     }
     free(gave);
-    for (size_t j = 0; j < s->n_lent && j < SIMPLEX_TOLD; j++)
-        if (s->lent[j].held && !s->lent[j].escape) before = credit(s, LENT_TUBE, j, lent_class(&s->lent[j]), s->lent[j].y, fy, before), ++*n;
+    for (size_t j = 0; j < s->n_lent && j < SIMPLEX_TOLD; j++) {
+        const Lent *l = &s->lent[j];
+        if (!l->held || l->escape) continue;
+        /* The returning amount has still passed through this share.
+         * Its own receiver already charges the realised observation. */
+        if (l->priced) before = sum(before,l->y,"the priced return");
+        else before = credit(s,LENT_TUBE,j,lent_class(l),l->y,fy,before), ++*n;
+    }
     return before;
 }
 
@@ -1575,11 +1605,24 @@ static size_t escapes_credit(Simplex *s, size_t fy, size_t before, size_t *n) { 
     return before;
 }
 
-void simplex_flow(Simplex *s) {
+/* Either the whole wave, or a few of its ports. For a sparse read, gather
+ * only the non-ground junctions. A ground in port order already has its
+ * prefix sums. No floor moves across a port boundary in the sparse case. */
+static void flow_at(Simplex *s, const size_t *ports, size_t n, size_t *out) {
     size_t np = s->n_ports;
     make_chain(s);
-    if (!np) return;
-    memset(s->flow, 0, np * sizeof *s->flow);
+    if (!np) {
+        for (size_t i = 0; i < n; i++) out[i] = 0;
+        return;
+    }
+    bool sparse = ports && ground_in_order(s), ground_deals = false;
+    Deal g = {0};
+    if (sparse) {
+        for (size_t i = 0; i < n; i++) if (ports[i] < np) s->flow[ports[i]] = 0;
+        for (size_t i = 0; i + 1 < s->chain_len; i++)
+            for (size_t e = vf(s, s->chain[i], V_EDGES), end = e + vf(s, s->chain[i], V_EDGE_LEN); e < end; e++)
+                s->flow[e_port(s, e)] = 0;
+    } else memset(s->flow, 0, np * sizeof *s->flow);
     size_t wave = s->wave;
     s->chain_in = room_for(s->chain_in, &s->chain_in_cap, s->chain_len, sizeof *s->chain_in);
     for (size_t i = 0; i < s->chain_len; i++) {
@@ -1587,12 +1630,38 @@ void simplex_flow(Simplex *s) {
         if (!i) lents_meet(s, &wave, NONE, NULL);
         if (i == stretch_place(s)) escapes_meet(s, &wave, NONE, NULL), stretches_meet(s, &wave, NONE, NULL);
         s->chain_in[i] = wave;
-        if (vf(s, v, V_N) && wave) wave -= junction(s, v, wave, NONE);
+        if (!vf(s, v, V_N) || !wave) continue;
+        if (sparse && v == s->ground) {
+            if ((ground_deals = deal_of(s, v, wave, &g))) wave -= g.held;
+        } else wave -= junction(s, v, wave, NONE);
+    }
+    size_t base = wave / np, rest = wave % np;
+    if (sparse) {
+        for (size_t i = 0; i < n; i++) {
+            size_t p = ports[i];
+            if (p >= np) { out[i] = 0; continue; }
+            size_t f = s->flow[p] + base + (p < rest ? 1 : 0);
+            if (ground_deals) f += ground_share(s, &g, p);
+            out[i] = f + stretches_give(s, p) + lents_give(s, p);
+        }
+        return;
     }
     stretches_flow(s);
     lents_flow(s);
-    size_t base = wave / np, rest = wave % np;
     for (size_t p = 0; p < np; p++) s->flow[p] = sum(s->flow[p], base + (p < rest ? 1 : 0), "a port's flow");
+    for (size_t i = 0; i < n; i++) out[i] = ports[i] < np ? s->flow[ports[i]] : 0;
+}
+
+void simplex_flow(Simplex *s) { flow_at(s, NULL, 0, NULL); }
+
+void simplex_flow_subset(Simplex *s, const size_t *ports, size_t n, size_t *out) {
+    if (!n) return;
+    if (s->laid.card) refuse("a sparse read of a medium on the card");
+    size_t *full = s->flow;
+    s->subset = room_for(s->subset, &s->subset_cap, s->n_ports + 1, sizeof *s->subset);
+    s->flow = s->subset;
+    flow_at(s, ports, n, out);
+    s->flow = full;
 }
 
 /* ---- the one step ------------------------------------------------------------------------------------------------------- */
@@ -1852,7 +1921,7 @@ void simplex_moment(Simplex *s, size_t n, const size_t *place, const size_t *sym
         simplex_enter(s, here);
         return;
     }
-    restore(s);
+    simplex_restore(s);
     if (!ground_in_order(s)) refuse("places with the ground out of order");
     for (size_t i = 0; i < n; i++) (void)simplex_ensure_port(s, sym[i]); /* the ports first, in the places' order */
     for (size_t i = 0; i < n; i++) simplex_enter(s, place[i]), out[i] = listen(s, s->port_of[sym[i]], np, true);
@@ -2407,7 +2476,7 @@ static void packs_hold(Simplex *s) {
 static void lay(Simplex *s, Card *card) {
     Laid *L = &s->laid;
     MomentOps *o = &L->o;
-    restore(s);
+    simplex_restore(s);
     if (!ground_in_order(s)) refuse("the medium laid on the card with its ground out of order");
     L->card = card;
     for (size_t k = 0; k < S_SPANS; k++) L->span[k] = card_span(card), L->held[k] = 0;
@@ -3151,7 +3220,7 @@ size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to) {
 
 size_t simplex_step(Simplex *s, size_t world_sym) {
     if (s->laid.card) refuse("a step on the cores while the medium is laid on the card");
-    if (world_sym != NONE) restore(s);
+    if (world_sym != NONE) simplex_restore(s);
     if (world_sym != NONE && s->n_ports && ground_in_order(s)) return hear(s, world_sym, true);
     size_t y = NONE, said = NONE;
     if (world_sym == NONE && s->n_ports) {
@@ -3244,7 +3313,7 @@ size_t simplex_pick_of(Simplex *s, const size_t *drive, size_t n) {
 }
 
 void simplex_learn(Simplex *s, size_t sym) {
-    restore(s);
+    simplex_restore(s);
     if (s->n_ports && ground_in_order(s)) {
         (void)hear(s, sym, false);
         return;
@@ -3268,7 +3337,7 @@ void simplex_follow(Simplex *s, size_t sym) {
 
 size_t simplex_heed(Simplex *s, size_t sym) {
     if (s->laid.card) refuse("a symbol heeded while the medium is laid on the card");
-    restore(s);
+    simplex_restore(s);
     size_t np = s->n_ports, y = simplex_ensure_port(s, sym), at = s->n_changes, said = NONE;
     if (np && ground_in_order(s)) { /* read as she hears, and what it would change let go */
         Heard h = listen(s, y, np, false);
@@ -3351,8 +3420,7 @@ size_t simplex_flow_after(Simplex *s, const size_t *path, size_t n, size_t wall)
     }
     for (size_t i = 0; i < n; i++) hop(s, s->port_of[path[i]]);
     size_t f;
-    if (ground_in_order(s)) f = listen(s, s->port_of[wall], s->n_ports, false).flow;
-    else simplex_flow(s), f = s->flow[s->port_of[wall]];
+    simplex_flow_subset(s, &s->port_of[wall], 1, &f);
     for (size_t i = 0; i < s->act_len; i++) { /* the wave as it was */
         bf_unset(&s->act_v, s->act_list[i]);
         if (s->v_wave) s->v_wave[s->act_list[i]] = 0;
@@ -3375,13 +3443,16 @@ size_t simplex_flow_after(Simplex *s, const size_t *path, size_t n, size_t wall)
 }
 
 size_t simplex_most(Simplex *s) {
-    simplex_flow(s);
-    size_t best = NONE;
-    for (size_t i = 0; i < s->chain_len; i++) {
-        size_t v = s->chain[i], p = vf(s, v, V_N) ? top_port(s, v) : NONE;
-        if (p != NONE && (best == NONE || s->flow[p] > s->flow[best] || (s->flow[p] == s->flow[best] && p < best))) best = p;
+    size_t n = s->act_len + 1, most = 0;
+    size_t *ports = nought(n, sizeof *ports), *flow = nought(n, sizeof *flow);
+    for (size_t i = 0; i < n; i++) {
+        size_t v = i ? s->act_list[i - 1] : s->ground;
+        ports[i] = vf(s, v, V_N) ? top_port(s, v) : NONE;
     }
-    return best != NONE ? s->flow[best] : 0;
+    simplex_flow_subset(s, ports, n, flow);
+    for (size_t i = 0; i < n; i++) if (flow[i] > most) most = flow[i];
+    free(ports), free(flow);
+    return most;
 }
 
 static void told(Simplex *s, size_t k, const size_t *tilt, size_t n_sym, bool whole, bool floored);

@@ -1,0 +1,30 @@
+#ifndef TRANSPORT_HEARING_H
+#define TRANSPORT_HEARING_H
+#include "ring/ring.h"
+#include "transport/comparison.h"
+
+/* The two readers compete on turns, before hearing the return. Eligibility
+ * is by the number of distinct levels present, independent of the names
+ * of the levels and of the symbols that begin and end a turn. */
+typedef struct { size_t figure, pair, potential, granted, unsupported; } TurnVote;
+typedef struct { size_t arrivals, delay; } Auditions;
+enum VoteRule {
+    VOTE_SHARE, VOTE_SHADOW, VOTE_FORCE, VOTE_POOL, VOTE_STRICT,
+    VOTE_BOTH, VOTE_FRONTIER, VOTE_RESERVE, VOTE_LOCAL
+};
+typedef struct {
+    Comparisons fit;
+    Card *card;
+    Evidence *by, pooled;
+    size_t room, kinds, grade, *x, cap, *counts, delay, tested;
+    Verdict forecast;
+    TurnVote vote;
+    enum VoteRule rule;
+    Auditions *audition;
+    size_t groups;
+} Hearing;
+
+TurnReader hearing_init(Hearing *h, size_t kinds, Card *card);
+void hearing_detach(Hearing *h);
+void hearing_free(Hearing *h);
+#endif
