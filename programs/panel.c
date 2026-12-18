@@ -4,8 +4,8 @@
  *
  * Questions over forked processes, alone on the cores and off the card, each question beginning where the hearing left her, so the
  * answers (`size` octets each, shared) are the same from one process as from many. A row of text carries on only her carried
- * remainders, kept before the forks and taken again as each begins (panel_afresh); a raster carries the rings' phases and the
- * figures' weights too, so from question `alone` on each is a process of its own, forked before any row is asked there. */
+ * remainders. A raster carries the lines and phases of the rings as well. A resident instance can restore these few
+ * observations in a worker. A laboratory tier or a group of related drawings still has a process of its own. */
 #include "panel.h"
 
 #include <sched.h>
@@ -24,6 +24,7 @@ static size_t now_ms(void) {
 typedef struct { Simplex *m; size_t remainder, n; word *places; } Kept; /* a medium's remainders as the hearing left them */
 static Kept *kept;
 static size_t n_kept, kept_cap;
+static size_t *cursor, cursor_cap;
 
 /* The rings' whole turns, named for the questions' processes where the card is (rings_named): a room shared with them, a slot to a
  * process, where a question puts its turn and waits, and her own process, holding the card, names it and says so. */
@@ -38,20 +39,51 @@ static void keep(Simplex *m) {
     n_kept++;
 }
 
+/* A question need not copy the tables to reset a measured passage.
+ * Keep each ring's phase and the symbols that contribute to a next
+ * context. rings_rest deals the weights again at these phases. */
+static void phases(Athena *a, bool save) {
+    Rings *r = &a->rings;
+    if (a->hearing != &a->comparisons || r->names || r->follows) return;
+    size_t n = r->n_ring + r->n_above + 1 + 1;
+    for (size_t k = 0; k < r->n_ring; k++) n = hold_sum(n,r->ring[k].period,"a ring's phase");
+    if (save) cursor = room_for(cursor,&cursor_cap,n,sizeof *cursor);
+    if (n > cursor_cap) refuse("a changed ring in a question");
+    size_t j = 0;
+    if (save) cursor[j++] = r->last, cursor[j++] = r->upleft;
+    else r->last = cursor[j++], r->upleft = cursor[j++];
+    for (size_t k = 0; k < r->n_ring+r->n_above; k++) {
+        Ring *g = k < r->n_ring ? r->ring+k : r->above+(k-r->n_ring);
+        if (save) cursor[j++] = g->at;
+        else g->at = cursor[j++];
+        if (k >= r->n_ring) continue;
+        size_t bytes = g->period*sizeof *g->line;
+        if (save) memcpy(cursor+j,g->line,bytes);
+        else memcpy(g->line,cursor+j,bytes);
+        j += g->period;
+    }
+}
+
 void panel_keep(Athena *a) {
     for (size_t i = 0; i < n_kept; i++) free(kept[i].places);
     n_kept = 0;
     for (size_t k = 0; k < a->h.n; k++) keep(&a->h.lv[k].m);
     keep(&a->mouth);
+    phases(a,true);
 }
 
-void panel_afresh(Athena *a) { /* a question begins: her remainders as the hearing left them, and no crew came with the process */
-    Holarchy *h = &a->h;
+void panel_rewind(Athena *a) {
+    phases(a,false);
     for (size_t i = 0; i < n_kept; i++) {
         Simplex *m = kept[i].m;
         m->places = room_for(m->places, &m->places_cap, kept[i].n + 1, sizeof *m->places);
         memcpy(m->places, kept[i].places, kept[i].n * sizeof *m->places), m->n_places = kept[i].n, m->remainder = kept[i].remainder;
     }
+}
+
+void panel_afresh(Athena *a) { /* no crew came with the process */
+    Holarchy *h = &a->h;
+    panel_rewind(a);
     h->hold.crew = NULL;
     for (size_t k = 0; k < h->n; k++) h->lv[k].m.crew = NULL;
     a->rings.crew = NULL;
@@ -110,6 +142,7 @@ static unsigned char *asked_apart(Athena *a, size_t forks, size_t n, size_t alon
     fflush(stdout), fflush(stderr);
     Rings *rings = &a->rings;
     bool served = a->card && card_processors(a->card) > 1 && rings->zoned && rings->n_ring && rings->n_figure;
+    bool reuse = resident(a);
     if (served) { /* the whole turns named on the card, for every process */
         apart = (Apart){rings_places(rings), rings->n_figure, 0, NULL};
         apart.slot = sizeof(size_t) + (apart.n << 1) * sizeof(Met) + (((apart.F + 1) << 1) << 1) * sizeof(size_t);
@@ -131,10 +164,22 @@ static unsigned char *asked_apart(Athena *a, size_t forks, size_t n, size_t alon
             ask_slot = w;
             for (size_t job; (job = __atomic_fetch_add(next, 1, __ATOMIC_RELAXED)) < tasks;) {
                 size_t i = job - alone < groups ? alone + (job-alone)*stride : job - groups + grouped;
+                /* One independent child for the remaining shown
+                 * turns. Temporary units named while reading the
+                 * rasters must never reach this worker's text rows. */
+                bool series = reuse && job-alone >= groups;
                 pid_t c = fork();
-                if (!c) ask(ctx, i, all + i * size), _exit(0);
+                if (!c) {
+                    ask(ctx,i,all+i*size);
+                    while (series && (job = __atomic_fetch_add(next,1,__ATOMIC_RELAXED)) < tasks) {
+                        i = job-groups+grouped;
+                        ask(ctx,i,all+i*size);
+                    }
+                    _exit(0);
+                }
                 int child = 0;
                 if (c < 0 || waitpid(c, &child, 0) != c || !WIFEXITED(child) || WEXITSTATUS(child)) _exit(1);
+                if (series) break;
             }
             for (size_t i = w; i < alone && i < n; i += ways) ask(ctx, i, all + i * size); /* a row's process goes on to its next row */
             fflush(stderr), _exit(0);

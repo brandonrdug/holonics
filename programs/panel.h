@@ -26,7 +26,8 @@ typedef struct {
 /* The panel asked: each row's line printed to `rows` as she answered it, and every count to `log`. Nothing is learned but in the
  * taught pass, and she is left as the hearing left her but for it. */
 void panel_ask(Athena *a, const Panel *p, FILE *rows, FILE *log);
-void panel_keep(Athena *a);   /* her media's remainders kept as they are, for every question to begin from */
+void panel_keep(Athena *a);   /* her media's remainders and the instance's ring phases, for every question to begin from */
+void panel_rewind(Athena *a); /* rewind a question in the same process, before holarchy_reset */
 void panel_afresh(Athena *a); /* a question begins: her remainders as kept, and no crew came with the process */
 
 #endif

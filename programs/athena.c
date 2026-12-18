@@ -10,8 +10,9 @@
  *   athena ask    DIR PANEL [Q ...]    a panel's rows, each in a process forked from her, as `holarchy panel` prints them; nothing is
  *                                      learned (Q: shown=FILE:M, twice at most, judge=FILE, asks=N, gauge=KINDS, forks=K,
  *                                      drawn=FILE: her drawings as one picture, a name a row)
- *   athena say    DIR PROMPT [N]       she writes N symbols after the prompt (sixty-four); nothing is learned (the prompt and her
- *                                      write as she writes it: \k a pixel of kind k, \n a line's end)
+ *   athena say    DIR [PROMPT [N]]     she writes N symbols after the prompt (sixty-four); nothing is learned (the prompt and her
+ *                                      write as she writes it: \k a pixel of kind k, \n a line's end). Omit the prompt to ask
+ *                                      one independent question per line without loading her state again.
  *   athena talk   DIR                  a line in, heard at her place and learned; a line out; until the input ends
  *   athena status DIR                  what she has heard and her sizes
  *   athena check                       the persistence line: a small world heard in two halves by one Athena, and by another that
@@ -143,12 +144,14 @@ static void loaded(Athena *a, const char *dir) { made(a,hers), read_state(a,dir)
 
 /* Her ledger written beside her state (the state holds it: it is the truth, the file a copy). */
 static void ledger_out(const Athena *a, const char *dir) {
-    char *p = path_in(dir, "heard.tsv");
-    FILE *f = fopen(p, "w");
+    char *p = path_in(dir,"heard.tsv"), *beside = path_in(dir,"heard.tsv.part");
+    FILE *f = fopen(beside, "w");
     if (!f) refuse("the ledger's file");
-    fputs("file\toctets\tsha256\tsegment\tfrom\tto\tmoments\n", f);
-    if (a->ledger_n) fwrite(a->ledger, 1, a->ledger_n, f);
-    fclose(f), free(p);
+    if (fputs("file\toctets\tsha256\tsegment\tfrom\tto\tmoments\n", f) == EOF ||
+        (a->ledger_n && fwrite(a->ledger,1,a->ledger_n,f) != a->ledger_n) ||
+        fflush(f) || fsync(fileno(f)) || fclose(f) || rename(beside,p))
+        refuse("a ledger written whole");
+    free(beside), free(p);
 }
 
 /* The seconds a segment took and when it ended, beside her ledger (DIR/times.tsv): the machine's, not hers, so not in her state. */
@@ -203,7 +206,7 @@ static size_t heard_through(const Athena *a, const char *sha, size_t *from) {
 }
 
 static void run_new(const char *dir) {
-    if (mkdir(dir, 0755) && errno != EEXIST) refuse("her directory");
+    if (mkdir(dir, 0700) && errno != EEXIST) refuse("her directory");
     char *state = path_in(dir, "state");
     if (!access(state, F_OK)) fprintf(stderr, "athena: %s holds an Athena already\n", dir), exit(1);
     free(state);
@@ -335,7 +338,19 @@ static void said(Athena *a, const char *prompt, size_t n, FILE *out) {
 
 static void run_say(const char *dir, const char *prompt, size_t n) {
     static Athena a;
-    loaded(&a, dir), said(&a, prompt, n, stdout), putchar('\n');
+    loaded(&a, dir);
+    if (prompt) said(&a,prompt,n,stdout), putchar('\n');
+    else {
+        char *line = NULL;
+        size_t cap = 0;
+        panel_keep(&a);
+        while (getline(&line,&cap,stdin) >= 0) {
+            line[strcspn(line,"\r\n")] = 0;
+            panel_rewind(&a), said(&a,line,n,stdout), putchar('\n'), fflush(stdout);
+        }
+        if (ferror(stdin)) refuse("a prompt");
+        free(line);
+    }
     athena_free(&a);
 }
 
@@ -344,7 +359,10 @@ static void run_talk(const char *dir) {
     loaded(&a, dir);
     signal(SIGINT, stop), signal(SIGTERM, stop);
     size_t lines = 0;
-    for (char line[4096]; !atomic_load(&stopping) && fgets(line, sizeof line, stdin); lines++) {
+    char *line = NULL;
+    size_t cap = 0;
+    while (!atomic_load(&stopping) && getline(&line,&cap,stdin) >= 0) {
+        lines++;
         holarchy_reset(&a.h);
         for (const char *c = line; *c; c++) athena_hear(&a, (unsigned char)*c); /* heard at her place, and learned */
         for (size_t i = 0; i < 256; i++) { /* a line out, followed and not learned */
@@ -354,6 +372,8 @@ static void run_talk(const char *dir) {
         }
         putchar('\n'), fflush(stdout);
     }
+    free(line);
+    if (!lines) { athena_free(&a); return; }
     char entry[256];
     int len = snprintf(entry, sizeof entry, "talk\t%zu\t-\t-\t-\t-\t-\n", lines);
     a.ledger = resized(a.ledger, a.ledger_n + (size_t)len + 1, 1), memcpy(a.ledger + a.ledger_n, entry, (size_t)len + 1), a.ledger_n += (size_t)len;
@@ -501,6 +521,39 @@ static unsigned char *file_of(const char *path, size_t *n) {
     return b;
 }
 
+/* Three leaf addresses from the hearing. After their input window
+ * has expired, one belongs to a positive class entry, one to an
+ * absent entry, and the control has no holder. Put the population
+ * under pressure and check both bindings before disposal. */
+static void turnover(Holarchy *h) {
+    Level *l = h->lv;
+    size_t key[3], node[3], n = 0;
+    for (size_t u = 0; u < l->n_units && n < 3; u++) {
+        size_t x = l->unit_node[u];
+        if (!x || x == l->at || l->runs.node[x].kid_len ||
+            (x < h->counted_cap && h->ended[x] > 1)) continue;
+        bool held = false;
+        for (size_t j = 0; j < l->n_places; j++) held |= x == l->places[j].at;
+        if (!held) key[n] = u, node[n++] = x;
+    }
+    if (n != 3) refuse("a turnover without three leaves");
+    Hold saved_hold = h->hold;
+    Tilt t = {key[0],1,1};
+    GroundCount column = {key[1],1};
+    size_t order = 0;
+    Class c = {.tilt=&t, .n_tilt=1, .by_sym=&order, .held=1};
+    bf_set(&c.absent,0);
+    h->hold = (Hold){.cls=&c,.n_cls=1,.column=&column,.n_columns=1,.span=1};
+    for (size_t k = 0; k < h->n; k++) simplex_restore(&h->lv[k].m);
+    holarchy_compact(h,l->m.n_v>>1);
+    h->hold = saved_hold;
+    bf_free(&c.absent);
+    for (size_t i = 0; i < 2; i++)
+        if (l->unit_node[key[i]] != node[i] || l->runs.node[node[i]].n != key[i])
+            refuse("a class lost its spelling");
+    if (l->unit_node[key[2]]) refuse("no turnover under pressure");
+}
+
 static void run_check(void) {
     size_t n;
     unsigned char *w = world(LINES, &n);
@@ -545,6 +598,7 @@ static void run_check(void) {
     athena_free(&two), made(&two,m), athena_load(&two,s2);
     for (size_t k = 0; k < 64; k++)
         if (athena_say(&one) != athena_say(&two)) refuse("a voice that changed across its state");
+    turnover(&one.h);
     unlink(s1), unlink(s2), unlink(s3), rmdir(dir);
     free(s1), free(s2), free(s3), free(b2), free(b3), free(w);
     athena_free(&one), athena_free(&two);
@@ -566,7 +620,7 @@ int main(int argc, char **argv) {
     else if (argc >= 4 && !strcmp(argv[1], "hear")) run_hear(argv[2], argv + 3, argc - 3, false);
     else if (argc >= 4 && !strcmp(argv[1], "next")) status = run_hear(argv[2], argv + 3, argc - 3, true);
     else if (argc >= 4 && !strcmp(argv[1], "ask")) run_ask(argv[2], argv[3], argc - 4, argv + 4);
-    else if ((argc == 4 || argc == 5) && !strcmp(argv[1], "say")) run_say(argv[2], argv[3], argc == 5 ? strtoull(argv[4], NULL, 10) : 64);
+    else if (argc >= 3 && argc <= 5 && !strcmp(argv[1], "say")) run_say(argv[2], argc >= 4 ? argv[3] : NULL, argc == 5 ? strtoull(argv[4], NULL, 10) : 64);
     else if (argc == 3 && !strcmp(argv[1], "talk")) run_talk(argv[2]);
     else if (argc == 3 && !strcmp(argv[1], "status")) run_status(argv[2]);
     else fprintf(stderr, "usage: athena new|hear|next|ask|say|talk|status DIR ..., or athena check\n"), exit(1);
