@@ -4,6 +4,7 @@ The streaming matcher tests use the same optional pyahocorasick package
 as private data preparation. No private source files are needed.
 """
 import importlib.util
+from itertools import groupby
 import json
 from pathlib import Path
 import sys
@@ -15,6 +16,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 import athena_checkpoint as checkpoint
 import athena_curriculum as curriculum
 from athena_screen import Screen, WIDTH
+import athena_trace as trace
 import logic_panel
 
 
@@ -31,6 +33,47 @@ class Fixture(unittest.TestCase):
         self.assertEqual(len(sizes),33)
         self.assertEqual(tuple(sum(sizes[:n]) for n in (1,3,9,33)),curriculum.STAGES)
         self.assertTrue(all(0<n<=128*curriculum.MIB for n in sizes))
+
+    def test_source_windows_follow_real_joins(self):
+        runs = [(1,b"xy"),(1,b"zaa"),(2,b"xxxyz"),(4,b"aazyx"),(1,b"azy")]
+        values = [b"xyz",b"zaaxx",b"aazyx",b"xyzy",b"",b"xyz"*8,b"Xzyx"]
+        self.check_marks(values,runs,3)
+        # A five-letter match crosses a change of source.
+        lengths,tags = trace.mark(values,runs,3)[1]
+        self.assertEqual(lengths[-1],5)
+        self.assertEqual(tags,[0,0,1,0,0])
+        self.assertEqual(list(trace.origins(b"xyzab",[0,0,1,2,2],3)),[(0,1,1),(1,2,3),(3,2,2)])
+        self.assertEqual(list(trace.origins(b"   \x00x",[0,0,1,2,2],3)),[])
+
+    def test_source_masks_and_order(self):
+        letters = bytes(range(256))
+        values = [letters,letters[::-1],b"abaababbaabaa",b"aaaba",b"x",b""]
+        runs = [(1 << 63,letters[::2]),(8,letters[1::2]),(4,b"abaababba"),
+                (4,b"aba"),(2,b"aababab"),(1,letters[27:73])]
+        for width in (1,2,3,32,256):
+            self.check_marks(values,runs,width)
+
+    def check_marks(self,values,runs,width):
+        stream = b"".join(x for _,x in runs)
+        by = {}
+        for tag,parts in groupby(runs,key=lambda p:p[0]):
+            data = b"".join(piece for _,piece in parts)
+            for i in range(width,len(data)+1):
+                w = data[i-width:i]
+                by[w] = by.get(w,0) | tag
+        expected = []
+        for value in values:
+            sizes = []
+            masks = []
+            for i in range(1,len(value)+1):
+                size = 0
+                while size<i and value[i-size-1:i] in stream:
+                    size += 1
+                sizes.append(size)
+                masks.append(by.get(value[i-width:i],0) if i>=width else 0)
+            expected.append((sizes,masks))
+        for reader in [trace.direct]+([trace.native] if trace.HELPER.is_file() else []):
+            self.assertEqual(trace.mark(values,runs,width,reader),expected)
 
     def test_lessons_keep_the_interleaved_sentence_forms(self):
         text = logic_panel.relations(160).encode()

@@ -30,7 +30,12 @@ PANEL    := programs/panel.c programs/panel.h
 
 vpath %.card.c $(sort $(dir $(KERNELS)))
 
-all: $(PROGRAMS:%=build/%)
+all: $(PROGRAMS:%=build/%) build/athena_marks
+
+# Exterior measurements on the emitted bytes. Never linked into a learner.
+build/athena_marks: tools/athena_marks.c
+	@mkdir -p build
+	$(CC) $(CFLAGS) $< -o $@
 
 build/%: programs/%.c $(LIB) $(HEADERS) $(PANEL)
 	@mkdir -p build
@@ -50,7 +55,7 @@ build/card/%.ptx: %.card.c $(HEADERS)
 
 card: $(IMAGES)
 
-check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) card
+check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) card build/athena_marks
 	python3 -I reference/numbers.py | diff - reference/NUMBERS.txt
 	build/numbers | diff - reference/NUMBERS.txt
 	build/sanitized/numbers | diff - reference/NUMBERS.txt

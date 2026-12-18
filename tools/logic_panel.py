@@ -459,7 +459,7 @@ def copied(writes, world_path):
     return out
 
 
-def gauge(table, err_lines, world_path):
+def gauge(table, err_lines, world_path, measure=copied):
     """The gauge's lines: each free write beside the world's own going-on, then each kind's writes together."""
     cost, raw = {}, {}
     for line in err_lines:
@@ -485,7 +485,7 @@ def gauge(table, err_lines, world_path):
         o = unescaped(w).encode("utf-8", errors="replace")[:n]
         pixels.append(o.count(b"\\0") + o.count(b"\\1"))  # a pixel she drew among letters, written \0 or \1: no token of words
         hers.append(o.replace(b"\\0", b"").replace(b"\\1", b""))
-    run = copied(hers + worlds, world_path)
+    run = measure(hers + worlds, world_path)
     lines, total = [], {}
 
     def said(c, cp, mb):

@@ -19,6 +19,7 @@ import sys
 
 from athena_curriculum import digest, parts, screen_stream, settings
 from athena_screen import LONG, panel_rows
+import athena_trace
 import logic_panel as lp
 
 
@@ -120,7 +121,7 @@ def checkpoint(root, state, out, written, spoken, judge, binary):
     table, lines = receipts(out,panel)
     with (out / "read.txt").open("x") as f:
         subprocess.run([sys.executable,str(Path(lp.__file__)),"read",str(out / "ask.tsv")],stdout=f,check=True)
-    gauges = lp.gauge(table,lines,paths)
+    gauges = lp.gauge(table,lines,paths,lambda aligned,files: athena_trace.report(out,panel,lines,aligned,files))
     (out / "gauge.txt").write_text("\n".join(gauges)+"\n",encoding="utf-8")
     for line in lines:
         if line.startswith(("names","votes","drawings","gauge kind=")):
