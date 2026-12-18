@@ -15,8 +15,8 @@ This section is the one place the state is kept; it is rewritten in place. Mecha
 what each module holds is in [the network](docs/NETWORK.md).
 
 **She is an instance now.** [`programs/athena.c`](programs/athena.c) makes Athena ([`src/athena`](src/athena/athena.h)) in a
-directory, hears files into her a segment at a time (half her places squared, 134 MB at 16,384 places, heard within a run's 30 minutes), writes her state whole as each
-segment ends, and is asked, spoken with, stopped and resumed. She has no options: two levels, 16,384 places, sight with eight kinds
+directory, hears files into her a segment at a time (half her places squared, 134 MB at 16,384 places, heard within a run's 30
+minutes), writes her state whole as each segment ends, and is asked, spoken with, stopped and resumed. She has no options: two levels, 16,384 places, sight with eight kinds
 of a pixel, the binder, and the bounds she takes from her room (below). Her ledger names every file she heard by its SHA-256, and
 her state's format word (`athena-state-3`) changes when what she is changes.
 
