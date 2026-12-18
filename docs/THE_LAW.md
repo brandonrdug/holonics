@@ -351,9 +351,9 @@ same, except that the mouths' deal sets the symbol and nothing returns.
 
 ## Contacts, clocks and the second reader
 
-Astra's experiments (December 17, `codex/transport`, merged with every option off; their results are in the State). Each asks what
-can cross a boundary, and each has its Lean module in `lean/HolonicsResearch/HNN` and its integers checked by
-[`reference/transport.py`](../reference/transport.py).
+The original laboratory in `codex/transport` asks which distinctions survive a change of receiver.
+See the [reference calculations](../reference/transport.py) and the Lean modules in `lean/HolonicsResearch/HNN`.
+The saved learner now uses a specific composition of these mechanisms, described below.
 
 **An ordered contact** ([`src/transport`](../src/transport/transport.h), `OrderedContact`). A reception is a vector of integer
 increments x_t; a path of them is kept as X = Σ x_t and A = Σ_{s<t} x_s ∧ x_t, with (u ∧ v)ᵢⱼ = uᵢvⱼ − uⱼvᵢ and the join
@@ -393,6 +393,74 @@ unit; refining by b gives b·q + ⌊b·r′/D⌋, the residual being what the ne
 **An earlier choice** (`anchor`, `interval`, `prior`, `remember`). Which earlier fields may govern a return: up to two, with a local
 interval and the nearer stretch, answer every agreement and opposition of a convention taught only by example. It waits: no setting
 yet wins all of its own controls, and its reach back ends at 64 lines.
+
+## Preservation in a saved learner
+
+An observation can pay for a distinction at one scale and leave it unresolved at another. The [instance](../src/athena/athena.c)
+keeps the observation, the occasion on which it was available, and the evidence for using it. Following a proposed continuation
+changes the current configuration. Only an independent return can improve the record of that forecast.
+
+**Which time scale has a name?** The [rings](../src/ring/ring.c) see a succession of levels bounded by symbols outside the band.
+They learn the inner periods by a saving in description length. Separately they measure the lengths of complete runs. The shortest
+observed length is evidence for a complete turn when it divides all observed lengths and has recurred more often than the bit
+length of the number of runs. This can decide whether an already paying period extends the figure or belongs above it. The
+common divisor alone cannot introduce a period. The sensory encoding, including the number of levels, is supplied.
+
+Consider a figure that has accepted N turns. Of these, B began at a boundary of the kind now observed and A ended at the
+proposed symbol. The unknown number that did both lies in the exact interval
+
+$$
+\max(0,A+B-N) \leq x \leq \min(A,B).
+$$
+
+Both endpoints and every intermediate count are attainable. The four cells of a joint table are x, A−x, B−x and N−A−B+x.
+Summing the lower bounds over figures preserves at least as much evidence as forgetting the figures before computing the
+bound. See [the proof](../lean/HolonicsResearch/HNN/Comparison.lean) and [the reader](../src/transport/hearing.c).
+This matters when several turns make up a recording. The mark after the last turn can have a large exit count and still
+have no certified instance of naming one complete turn. Zero here means the marginals leave the joint event unproved.
+
+The second reader learns all incident comparisons. To vote, it groups turns by the number of distinct levels observed. A name
+links to such a group when its squared count covers the group size. Connected groups with competing names share evidence.
+A group too small to have rivals borrows from the nearest contested groups in this count. Where at least two candidates
+have certified exits, the vote uses their induced graph. A blind trial with the leading name withheld tests the figures
+and comparisons before the observed exit arrives. The figures can retain their supported part of the wave while the
+second reader receives the part with no evidence of a name.
+
+**Who controls the interior?** A counter can change the probability of entering the band. All its levels receive the same
+factor, the sum of their conditional shares divided by the sum of their ground shares. Thus a counter that learned a
+delimiter from text leaves the odds between intensities to the figure. At a first cue, with no observed preceding interval,
+the entrance clock uses the marginal rate after that cue.
+
+**When a prerequisite arrives late.** A placed reading can establish a scale after the whole lesson needing that scale has
+passed. Each pair already retains distinct passages. On first obtaining numerals, its dependent product readings can
+evaluate these passages once. No other organ hears them again. A try with an empty argument cannot claim a transformation.
+Other lexical readings keep their own next-symbol receipts by the width of the emitted prefix. A surplus of correct
+predictions beyond the bit length of the number of trials permits an odds adjustment. The context can still take another path.
+
+**Speaking and remembering.** A bit per register records whether any of the spelling was composed in this passage. Such an
+occurrence remains part of the context. It cannot independently authorise a direct loan of the same spelling. A separate
+occurrence in the prompt retains its own authority. The class held above the letters spends its bag as units complete.
+For a ratio x above one, the factor offered to the letters is 2x/(1+x). The gain is bounded by one additional share,
+and a ratio at or below one leaves the earlier weight unchanged. Blind use of a stronger class can suppress a warranted name.
+
+**Factoring an absence.** Let G be the number of units in complete stretches, N the class size in units, g the ground count
+of a path symbol, and c its local count. The [Hold](../src/hold/hold.c) stores the ordered pair
+
+$$
+(cG+g,\;(N+1)g).
+$$
+
+When c is zero, g can be shared across classes. One membership bit distinguishes a symbol on this path with no local
+occurrence from a symbol outside the path, which receives the pooled rate. The ordered ground table and the positive
+entries reconstruct both original numbers before either logarithm is taken. Cancelling g first would preserve the real
+quotient but could change a low place when the two logarithms are evaluated separately. The factored representation is
+used only when its storage estimate is smaller. The ordinary and factored forms share the same ordered iterator.
+
+The [class identities](../lean/HolonicsResearch/HNN/Exposure.lean) give two useful checks. Over any pool of symbols,
+forming the pair from aggregate counts gives the same pair as adding the individual numerators and denominators. Over
+the entire alphabet the numerators sum to (N+1)G. A receiver quoting positive counts a and b with a > b offers a gain
+above unity of (a−b)/(a+b). In U parts, its whole-number gain and its remainder still reconstruct U(a−b) exactly. The
+normalisation is the same difference over sum that occurs at an impedance boundary.
 
 ## Concepts not yet in the machine
 

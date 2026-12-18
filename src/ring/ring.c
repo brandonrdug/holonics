@@ -416,7 +416,10 @@ static size_t pool_for(Rings *r, size_t sym) {
     return r->pool_of[sym];
 }
 
-static size_t *scored(Rings *r, size_t B, const Met *mets, const size_t *w) {
+/* This is a slice of a frozen batch. No turn joins a figure until
+ * the two full sets of scores have been collected. */
+static void score_slice(Rings *r, size_t B, const Met *mets, const size_t *w, size_t from,
+                        size_t *drive, size_t *ground, size_t *fin) {
     Card *c = r->card;
     RingOps *o = &r->on;
     size_t K = r->kinds, F = r->n_figure, n = r->places, W = sizeof(size_t), lanes = B * (F + 1);
@@ -432,7 +435,7 @@ static size_t *scored(Rings *r, size_t B, const Met *mets, const size_t *w) {
             r->t_pools = room_for(r->t_pools, &r->t_pools_cap, B, sizeof *r->t_pools);
             for (size_t b = 0; b < B; b++) r->t_pools[b] = NONE;
         }
-        card_hold(c, o->t_pool, B * W), card_put(c, o->t_pool, r->t_pools, B * W);
+        card_hold(c, o->t_pool, B * W), card_put(c, o->t_pool, r->t_pools+from, B * W);
     }
     o->kinds = K, o->places = r->zones, o->contexts = r->contexts, o->n_turn = n, o->n_figure = F, o->batch = B;
     o->bands = r->bands, o->digits = digits_of(r), o->band_contexts = r->band_contexts, o->ringed = r->ringed;
@@ -447,8 +450,34 @@ static size_t *scored(Rings *r, size_t B, const Met *mets, const size_t *w) {
     launch(r, "ring_shares", lanes * n), launch(r, "ring_score", lanes), launch(r, "ring_least", G * B * n), launch(r, "ring_mix", G * B * n);
     launch(r, "ring_mixed", B * n);
     card_wait(c);
-    size_t *drive = back(r, B * n * DRIVES + B * n + (lanes << 1)), *ground = drive + B * n * DRIVES, *fin = ground + B * n;
     card_get(c, drive, o->drive, B * n * DRIVES * W), card_get(c, ground, o->ground, B * n * W), card_get(c, fin, o->fin, (lanes << 1) * W);
+}
+
+static size_t *scored(Rings *r, size_t B, const Met *mets, const size_t *w) {
+    size_t F = r->n_figure+1, n = r->places, stride = F<<1, take = B;
+    /* Five arrays of a word for every (figure, symbol, turn) would
+     * grow with the lifetime of the hearing, even with a fixed number
+     * of figures. Use at most a quarter of the figures' allowance for
+     * these arrays, or the room of one turn if it needs more. */
+    if (r->figures_most && r->zoned && B > 1) {
+        enum { SHARE, BELOW, WHOLE, MANTISSA, MOVES, ARRAYS };
+        size_t bytes = hold_product(hold_product(n,F,"the figure lanes"),ARRAYS*sizeof(size_t),"a turn's scores");
+        size_t fit = (r->figures_most>>1>>1)/bytes;
+        if (fit < take) take = fit ? fit : 1;
+    }
+    size_t *drive = back(r,B*(n*DRIVES+n+stride)), *ground = drive+B*n*DRIVES, *fin = ground+B*n;
+    for (size_t i = 0; i < B; i += take)
+        score_slice(r,B-i < take ? B-i : take,mets+i*n,w+i*stride,i,
+                    drive+i*n*DRIVES,ground+i*n,fin+i*stride);
+    if (take < B) {
+        /* close_turns lays the chosen frames, and needs the names of
+         * that same prefix of the original batch for the pool counts. */
+        r->on.batch = B;
+        if (r->n_pool) {
+            card_hold(r->card,r->on.t_pool,B*sizeof(size_t));
+            card_put(r->card,r->on.t_pool,r->t_pools,B*sizeof(size_t));
+        }
+    }
     return drive;
 }
 

@@ -377,6 +377,16 @@ def records(path):
             yield v
 
 
+def relation_rows(text,i):
+    """Use consecutive quarters of the relation stream. The source
+    interleaves its sentence forms, so a stride of four would select
+    just one form. Over a cycle each row occurs exactly once."""
+    lines=list(RELATION.finditer(text))
+    slot=(i-1)%4
+    if i:lines=lines[slot*len(lines)//4:(slot+1)*len(lines)//4]
+    for match in lines:yield match.group()+b'\n'
+
+
 def lessons(root,paths,i,retention,screen,counts):
     """Rehearsal is explicit. In the retention branch, leave out every
     digit school and handwriting turn after the identical first part."""
@@ -404,9 +414,7 @@ def lessons(root,paths,i,retention,screen,counts):
         written=turns('written',12000 if i else 0)
         blocks['written']=list(packed(admitted('written',written),32*RASTER))
     blocks['spoken']=list(packed(admitted('spoken',turns('spoken',0)),16*RASTER))
-    lines=RELATION.finditer((k2/'rung-prose.txt').read_bytes())
-    subsets=4 if i else 1
-    selected=(m.group()+b'\n' for j,m in enumerate(lines) if j%subsets==(i-1)%subsets)
+    selected=relation_rows((k2/'rung-prose.txt').read_bytes(),i)
     blocks['relations']=list(packed(admitted('relations',selected),4096))
     libri=records(root/'audio'/f'{i:02d}.bin')
     blocks['libri']=list(packed(admitted('libri',libri),8192))

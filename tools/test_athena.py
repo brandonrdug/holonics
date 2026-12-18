@@ -15,6 +15,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 import athena_checkpoint as checkpoint
 import athena_curriculum as curriculum
 from athena_screen import Screen, WIDTH
+import logic_panel
 
 
 class Fixture(unittest.TestCase):
@@ -30,6 +31,18 @@ class Fixture(unittest.TestCase):
         self.assertEqual(len(sizes),33)
         self.assertEqual(tuple(sum(sizes[:n]) for n in (1,3,9,33)),curriculum.STAGES)
         self.assertTrue(all(0<n<=128*curriculum.MIB for n in sizes))
+
+    def test_lessons_keep_the_interleaved_sentence_forms(self):
+        text = logic_panel.relations(160).encode()
+        whole = list(curriculum.relation_rows(text,0))
+        arms = [list(curriculum.relation_rows(text,i)) for i in range(1,5)]
+        self.assertEqual(len(whole),160)
+        self.assertEqual(sum(arms,[]),whole)
+        for rows in arms:
+            for clue in (b" chased ",b" spoke ",b" north "):
+                self.assertEqual(sum(clue in r for r in rows),10)
+            self.assertEqual(sum(b" to " in r and not r.startswith(b"The ") for r in rows),10)
+        self.assertEqual(list(curriculum.relation_rows(text,5)),arms[0])
 
     def test_no_false_join_between_documents(self):
         index = self.root / "DOCS_logic.tsv"

@@ -16,7 +16,7 @@ binary history tree. All rates may depend on the previous outcomes. The
 mass bound is relative to the incumbent's own law. It is not a claim that
 the environment follows that law.
 
-The final observation is about finite words. A paired word can carry a
+The next observation is about finite words. A paired word can carry a
 relation which is invisible in every pair of marginal word counts.
 -/
 
@@ -155,4 +155,61 @@ end
 #print axioms surplus_bound
 #print axioms needs_both
 
+/-! ## A held class, its support and its contribution to the lower level -/
+
+namespace Bag
+
+/-- G and N count all and local observations on the same set of
+complete stretches. The representation keeps both counts, including
+the unreduced ground count in an absent entry. -/
+def pair (G N c g : ℕ) : ℕ × ℕ := (c*G+g, (N+1)*g)
+
+theorem absent (G N g : ℕ) : pair G N 0 g = (g,(N+1)*g) := by
+  simp [pair]
+
+/-- Summing before forming a ratio also covers the single pool
+of symbols outside a path. -/
+theorem merge {α : Type*} (s : Finset α) (c g : α → ℕ) (G N : ℕ) :
+    pair G N (∑ i ∈ s, c i) (∑ i ∈ s, g i) =
+      ((∑ i ∈ s, (pair G N (c i) (g i)).1), (∑ i ∈ s, (pair G N (c i) (g i)).2)) := by
+  simp [pair,Finset.sum_add_distrib,Finset.sum_mul,Finset.mul_sum]
+
+/-- Ground mass times the local-to-ground ratio has exactly the
+original total denominator. -/
+theorem balance {α : Type*} (s : Finset α) (c g : α → ℕ) (G N : ℕ)
+    (hc : ∑ i ∈ s, c i = N) (hg : ∑ i ∈ s, g i = G) :
+    (∑ i ∈ s, (pair G N (c i) (g i)).1) = (N+1)*G := by
+  have h := congrArg Prod.fst (merge s c g G N)
+  rw [hc,hg] at h
+  simpa [pair,add_mul] using h.symm
+
+/-- The gain in the voice is the positive excess over the sum of
+the two readings. Its remainder is measured in the same sum. -/
+def gain (u a b : ℕ) : ℕ := u * (a-b) / (a+b)
+
+theorem offered (u a b : ℕ) (h : b < a) :
+    2*u*a / (a+b) = u + gain u a b := by
+  have e : 2*u*a = u*(a-b) + u*(a+b) := by
+    rw [Nat.mul_sub]
+    have hu := Nat.mul_le_mul_left u (Nat.le_of_lt h)
+    rw [mul_add, Nat.mul_assoc 2 u a]
+    omega
+  unfold gain
+  rw [e, Nat.add_mul_div_right _ _ (show 0 < a+b by omega), Nat.add_comm]
+
+theorem bounded (u a b : ℕ) (hu : 0 < u) (hb : 0 < b) :
+    gain u a b < u := by
+  rw [gain,Nat.div_lt_iff_lt_mul (by omega)]
+  exact Nat.mul_lt_mul_of_pos_left (by omega) hu
+
+theorem gain_exact (u a b : ℕ) :
+    (a+b)*gain u a b + (u*(a-b))%(a+b) = u*(a-b) :=
+  Nat.div_add_mod _ _
+
+#print axioms merge
+#print axioms balance
+#print axioms offered
+#print axioms bounded
+#print axioms gain_exact
+end Bag
 end Holonics.Exposure
