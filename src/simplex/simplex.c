@@ -1997,7 +1997,12 @@ static void tubes_down(Simplex *s) {
     MomentOps *o = &L->o;
     size_t rows = tube_rows(o), *rt = nought(rows << 1, sizeof *rt);
     card_get(L->card, rt, o->tube_row, words(rows << 1));
-    size_t cells = rows ? sum(rt[(rows - 1) << 1], rt[((rows - 1) << 1) + 1], "the tubes") : 0, *t = nought(sum(cells, 1, "the tubes") << 1, sizeof *t);
+    size_t cells = 0; /* the room the rows reach: a table widened on the card keeps its cells where they lay, its last row not last */
+    for (size_t r = 0; r < rows; r++) {
+        size_t end = sum(rt[r << 1], rt[(r << 1) + 1], "the tubes");
+        cells = end > cells ? end : cells;
+    }
+    size_t *t = nought(sum(cells, 1, "the tubes") << 1, sizeof *t);
     card_get(L->card, t, o->tube, words(sum(cells, 1, "the tubes") << 1));
     for (size_t r = 0; r < rows; r++)
         for (size_t tt = 0, c = rt[r << 1]; tt < rt[(r << 1) + 1]; tt++, c++)
