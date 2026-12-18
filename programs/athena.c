@@ -326,6 +326,39 @@ static void run_status(const char *dir) {
     printf("rings: %zu figures, %zu rings and %zu above, the turn %zu places\n", a.rings.n_figure, a.rings.n_ring, a.rings.n_above, rings_places(&a.rings));
     printf("counters: %zu letters; steps: %zu tries kept of %zu; binder: %zu units heard whole, settled %d\n", a.cs.n_letters, a.st.n_kept,
            a.st.n_tries, holarchy_registers_units(&a.reg), a.reg.settled);
+    size_t rows = 0, terms = 0, wrongs = 0, wrong_syms = 0, seen = 0, seen_syms = 0, labels = 0, passages = 0, passage_syms = 0, live = 0;
+    for (size_t i = 0; i < a.st.n_tries; i++) {
+        const Try *t = &a.st.tries[i];
+        live += !t->dead, rows += t->n_rows, labels += t->n_labels, wrongs += t->n_wrongs, seen += t->n_seen;
+        for (size_t r = 0; r < t->n_rows; r++) terms += t->row[r].n;
+        for (size_t w = 0; w < t->n_wrongs; w++) wrong_syms += t->wrongs[w].n;
+        for (size_t w = 0; w < t->n_seen; w++) seen_syms += t->seen[w].n;
+    }
+    for (size_t k = 0; k < a.st.n_pair; k++) {
+        passages += a.st.pair[k].n_passages;
+        for (size_t i = 0; i < a.st.pair[k].n_passages; i++) passage_syms += a.st.pair[k].passage[i].n;
+    }
+    size_t cleans = 0, sinces = 0, rings = 0, lines = 0, undos = 0, named = 0;
+    for (size_t k = 0; k < a.st.n_place; k++) {
+        const Course *c = &a.st.place[k];
+        cleans += c->n_clean, sinces += c->n_since, rings += c->heard_cap, lines += c->n_line, undos += c->n_undo, named += c->n_named;
+    }
+    printf("steps: %zu tries (%zu live), rows %zu, terms %zu, labels %zu, wrong stretches %zu of %zu symbols, seen %zu of %zu; %zu pairs, "
+           "%zu passages of %zu symbols; places %zu: clean runs %zu, kinds %zu, rings %zu, lines %zu, undone %zu, named %zu\n",
+           a.st.n_tries, live, rows, terms, labels, wrongs, wrong_syms, seen, seen_syms, a.st.n_pair, passages, passage_syms, a.st.n_place,
+           cleans, sinces, rings, lines, undos, named);
+    for (size_t k = 0; k < a.h.n; k++) {
+        const Level *L = &a.h.lv[k];
+        printf("level %zu: edges %zu, runs %zu nodes and %zu children (%zu let go), units %zu (gone %zu, waiting %zu), places %zu\n", k,
+               L->m.n_edges, L->runs.n_nodes, L->runs.n_kid, L->runs.n_gone, L->n_units, L->n_unit_gone, L->n_unit_wait, L->n_places);
+    }
+    size_t lendings = a.h.n_lending, lent_nodes = 0, lent_kids = 0, held_units = a.h.hold.n_seq;
+    for (size_t i = 0; i < a.h.n_lending; i++) lent_nodes += a.h.lending[i].runs.n_nodes, lent_kids += a.h.lending[i].runs.n_kid;
+    for (size_t p = 0; p < a.h.n_places; p++)
+        for (size_t i = 0; i < a.h.places[p].n_lending; i++) lendings++, lent_nodes += a.h.places[p].lending[i].runs.n_nodes, lent_kids += a.h.places[p].lending[i].runs.n_kid;
+    for (size_t p = 0; p < a.h.hold.n_place; p++) held_units += a.h.hold.place[p].n;
+    printf("lendings %zu: runs %zu nodes, %zu children; hold: %zu classes, %zu units kept at %zu places, flat %zu; counted %zu\n", lendings,
+           lent_nodes, lent_kids, a.h.hold.n_cls, held_units, a.h.hold.n_place, a.h.hold.n_flat, a.h.counted_cap);
     athena_free(&a);
 }
 

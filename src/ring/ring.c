@@ -1740,6 +1740,23 @@ static Clean *clean_of(Course *c, size_t z, size_t r) { /* the place's run of a 
     return &c->clean[lo];
 }
 
+/* A rest's runs at a place let go where they no longer run: a run its last stretch did not hold (or held twice) begins again at
+ * one as a run never begun does, so the place keeps no more of a rest's runs than its last stretch held (each run a pair the
+ * place had ever met kept every one: 2,480 a place after 268 MB of the training stream, 1.4 GB, and the kinds squared at most). */
+static void cleans_let_go(Course *c, size_t z, size_t turns) {
+    size_t lo = 0, hi = c->n_clean;
+    while (lo < hi) {
+        size_t mid = lo + ((hi - lo) >> 1);
+        if (c->clean[mid].rest < z) lo = mid + 1;
+        else hi = mid;
+    }
+    size_t w = lo, r = lo;
+    for (; r < c->n_clean && c->clean[r].rest == z; r++)
+        if (c->clean[r].clean && c->clean[r].last == turns) c->clean[w++] = c->clean[r];
+    if (w == r) return;
+    memmove(c->clean + w, c->clean + r, (c->n_clean - r) * sizeof *c->clean), c->n_clean -= r - w;
+}
+
 static Since *since_of(Course *c, size_t k) { /* a kind's record at the place, made where it was never heard there */
     size_t lo = 0, hi = c->n_since;
     while (lo < hi) {
@@ -2011,7 +2028,7 @@ static void stretch_own(const Steps *s, Course *c, size_t z, size_t heard) {
     size_t bound = hold_places(heard), turns = ++since_of(c, z)->turns, n = c->n_seg;
     const size_t *seg = c->seg;
     c->n_undo = c->n_news = 0, c->own = true;
-    if (n > bound) return c->n_news = NONE, (void)0; /* a stretch longer than the places is passed over */
+    if (n > bound) return c->n_news = NONE, cleans_let_go(c, z, turns); /* a stretch longer than the places is passed over */
     for (size_t i = 0; i < n; i++) {
         bool first = true, again = false;
         for (size_t q = 0; q < i && first; q++) first = seg[q] != seg[i];
@@ -2025,6 +2042,7 @@ static void stretch_own(const Steps *s, Course *c, size_t z, size_t heard) {
         size_t at;
         if (run->clean > bound && !known_at(pair, seg, n, &at)) c->news = room_for(c->news, &c->news_cap, c->n_news + 1, sizeof *c->news), c->news[c->n_news++] = i;
     }
+    cleans_let_go(c, z, turns);
 }
 
 /* Whether a try foretells the label of a stretch heard (its passage, the reveal at its first place): its equations bring the
