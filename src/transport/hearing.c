@@ -27,7 +27,7 @@ static bool read_turn(void *self, const Met *raw, size_t n, size_t period, bool 
         h->grade += !h->counts[h->x[i]]++;
     }
     h->forecast = comparisons_read(c, h->x);
-    if (!learn || h->rule == VOTE_FORCE) return false;
+    if (!learn) return false;
     if (h->rule == VOTE_LOCAL) {
         /* Infrequent groups get more trials per arrival. For group
          * count a at global tick t, wait floor(a bitlength(t)/t)
@@ -70,22 +70,20 @@ static bool share(void *self, size_t *mass, size_t n, size_t unsupported) {
     for (size_t i = 0; i < n; i++)
         if (mass[i] && (best == NONE || mass[best] < mass[i])) best = i;
     h->vote = (TurnVote){best, h->forecast.winner, h->forecast.potential, 0, unsupported};
-    if (h->rule == VOTE_SHADOW) return false;
     if (unsupported > COMPARISON_UNIT) refuse("a silent share above unity");
-    Evidence e = h->rule == VOTE_POOL ? h->pooled : h->grade < h->room ? h->by[h->grade] : (Evidence){0};
-    if (h->rule == VOTE_STRICT && !preserve(e)) return false;
+    Evidence e = h->grade < h->room ? h->by[h->grade] : (Evidence){0};
     /* A decisive result in either direction settles ownership. Until
      * then divide responsibility by the record on disagreements. */
     bool reserve = h->rule == VOTE_RESERVE || h->rule == VOTE_LOCAL;
     bool coverage = h->rule == VOTE_FRONTIER || reserve;
-    bool decide = h->rule == VOTE_BOTH || coverage;
+    bool decide = coverage;
     bool conceding = decide && preserve((Evidence){.wins=e.losses, .losses=e.wins});
     if (conceding && !reserve) return false;
     size_t total = 0;
     for (size_t i = 0; i < n; i++) total = hold_sum(total,mass[i],"a turn's claims");
     if (!total) return false;
     size_t trials = hold_sum(e.wins,e.losses,"competing names");
-    size_t grant = h->rule == VOTE_FORCE || (decide && preserve(e)) ? total :
+    size_t grant = decide && preserve(e) ? total :
         conceding ? 0 : (size_t)((unsigned __int128)total * (e.wins+1) / (trials+1+1));
     /* Reserve the part that had no witness to an exit even if the
      * figures earned all the supported part on earlier comparisons. */

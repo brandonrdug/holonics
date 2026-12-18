@@ -845,10 +845,6 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         fprintf(stderr, "binder heard=%zu settled=%d separators=", reg->heard, reg->settled);
         for (size_t b = 0; b < reg->kinds && reg->sep; b++)
             if (reg->sep[b]) fprintf(stderr, "\\%zu", b);
-        if (reg->adjacent) {
-            fprintf(stderr," initial=");
-            for (size_t b = 0; b < reg->kinds; b++) if (reg->adjacent[b]) fprintf(stderr," \\%zu",b);
-        }
         fprintf(stderr, " rests=");
         for (size_t b = 0; b < reg->kinds && reg->rest; b++)
             if (reg->rest[b]) fprintf(stderr, "\\%zu", b);
@@ -903,7 +899,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         fprintf(stderr, "\ncounters letters=%zu\n", a.cs.n_letters), steps_kept(&a.st, "");
     }
     fprintf(stderr, "moments of many places begun on the card while the cores went on: %zu of %zu\n", h->moments_apart, h->moments_many);
-    fprintf(stderr, "hold: %zu classes over stretches of %zu units, the line's end %s (%zu units)\n", h->hold.n_cls, h->hold.span, h->hold.ends ? "given" : "none", h->ends_cap);
+    fprintf(stderr, "hold: %zu classes over stretches of %zu units\n", h->hold.n_cls, h->hold.span);
     cadence_free(&entry), hearing_free(&hearing);
     free(wl.spell), athena_free(&a);
 }

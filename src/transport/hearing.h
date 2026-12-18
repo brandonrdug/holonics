@@ -8,10 +8,7 @@
  * of the levels and of the symbols that begin and end a turn. */
 typedef struct { size_t figure, pair, potential, granted, unsupported; } TurnVote;
 typedef struct { size_t arrivals, delay; } Auditions;
-enum VoteRule {
-    VOTE_SHARE, VOTE_SHADOW, VOTE_FORCE, VOTE_POOL, VOTE_STRICT,
-    VOTE_BOTH, VOTE_FRONTIER, VOTE_RESERVE, VOTE_LOCAL
-};
+enum VoteRule { VOTE_SHARE, VOTE_FRONTIER, VOTE_RESERVE, VOTE_LOCAL }; /* (shadow, force, flat, strict and both left on December 18) */
 typedef struct {
     Comparisons fit;
     Card *card;
