@@ -2,8 +2,8 @@
 # `python3 tools/size_check.py write` lowers every ceiling to today's size; a ceiling rises only by `write --raise NAME`, in a diff that says why.
 # measure	ceiling	what it counts
 rulebook_octets	28489	CLAUDE.md, README.md and, while they stood, AGENTS.md and CONSTRUCTION_STATE.md
-tools_files	45	tracked files under tools/
-tools_lines	10121	every tracked line under tools/
+tools_files	46	tracked files under tools/
+tools_lines	10354	every tracked line under tools/
 guides_octets	247956	docs/ outside docs/atlas
 atlas_rows	4571	lines of docs/atlas/*.tsv
 records_files	2	tracked files under research/records

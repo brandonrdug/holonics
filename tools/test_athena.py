@@ -11,10 +11,12 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 
 import athena_checkpoint as checkpoint
+import athena_course as course
 import athena_curriculum as curriculum
 from athena_screen import Screen, WIDTH
 import athena_trace as trace
@@ -140,6 +142,35 @@ class Fixture(unittest.TestCase):
             (self.root/"state").write_bytes(data)
             with self.assertRaises(ValueError):
                 checkpoint.history(self.root)
+
+    def test_course_only_shares_the_first_lesson(self):
+        self.assertEqual(course.STOPS,[0,2,8,32])
+        run = self.root/"instance"
+        live = run/"live"
+        live.mkdir(parents=True)
+        (live/"state").touch()
+        for arm in ("recurrent","retention"):
+            (self.root/arm).mkdir()
+            for i,block in enumerate([b"first",arm.encode()[:4]]):
+                p = self.root/arm/f"{i:02d}.bin"
+                p.write_bytes(block)
+                p.with_suffix(".json").write_text(json.dumps(dict(
+                    part=i,bytes=len(block),sha256=curriculum.digest(p),panel=curriculum.digest(self.panel))))
+
+        def record(i):
+            p = self.root/"recurrent"/f"{i:02d}.bin"
+            size = str(p.stat().st_size)
+            return dict(file=str(p),sha256=curriculum.digest(p),segment="0",octets=size,to=size,**{"from":"0"})
+
+        with patch.object(course,"SIZE",[5,4]), patch.object(course,"history",return_value=[record(0)]) as h:
+            self.assertEqual(course.position(self.root,run,"retention"),1)
+            h.return_value.append(record(1))
+            self.assertEqual(course.position(self.root,run,"recurrent"),2)
+            with self.assertRaises(ValueError):
+                course.position(self.root,run,"retention")
+            h.return_value[-1]["to"] = "3"
+            with self.assertRaises(ValueError):
+                course.position(self.root,run,"recurrent")
 
     @unittest.skipUnless(importlib.util.find_spec("ahocorasick"),"optional streaming matcher")
     def test_exclusions_across_every_chunk_boundary(self):
