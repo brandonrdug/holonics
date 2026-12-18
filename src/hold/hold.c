@@ -34,7 +34,7 @@ static void classes_free(Hold *h) {
 
 void hold_free(Hold *h) {
     classes_free(h), free(h->tried_surplus), free(h->tried_classes);
-    free(h->seq), free(h->flat), free(h->lens);
+    free(h->seq), free(h->flat), free(h->lens), free(h->off);
     for (size_t k = 0; k < h->n_place; k++) free(h->place[k].seq);
     free(h->place);
     memset(h, 0, sizeof *h);
@@ -225,7 +225,7 @@ static size_t stretches(const Hold *h, size_t span, size_t *rows) {
     size_t n = 0;
     for (size_t q = 0; q < h->n_regions; q++) {
         for (size_t j = 0; j < h->lens[q] / span; j++) {
-            if (rows) rows[n] = q * h->region + j * span;
+            if (rows) rows[n] = h->off[q] + j * span;
             n++;
         }
     }
@@ -238,23 +238,31 @@ static const size_t *units_of(const Hold *h, size_t k, size_t *n) {
 }
 
 static void lay_flat(Hold *h) { /* each place's units in a region of its own, a stretch of every length tried never across two */
-    size_t places = h->n_place > h->here ? h->n_place : h->here + 1, longest = 0, n, q = 0, most = 1;
-    for (size_t k = 0; k < places; k++)
-        if (units_of(h, k, &n), n > longest) longest = n;
-    while (most << 1 << 1 <= longest) most <<= 1; /* the longest stretch tried: some place holds two */
-    h->region = (longest + most - 1) / most * most, h->longest = longest; /* as many of those as the longest place needs */
-    for (size_t k = 0; k < places; k++) q += (units_of(h, k, &n), n) != 0;
-    h->n_regions = q, h->n_flat = hold_product(q, h->region, "the units laid out");
-    h->flat = room_for(h->flat, &h->flat_cap, h->n_flat ? h->n_flat : 1, sizeof *h->flat);
-    h->lens = room_for(h->lens, &h->lens_cap, q ? q : 1, sizeof *h->lens);
-    q = 0;
+    size_t places = h->n_place > h->here ? h->n_place : h->here + 1, longest = 0, n, q = 0, all = 0;
+    for (size_t k = 0; k < places; k++) {
+        units_of(h, k, &n), q += n != 0, all = hold_sum(all, n, "the units laid out");
+        if (n > longest) longest = n;
+    }
+    h->longest = longest, h->n_regions = q, h->n_flat = all;
+    h->flat = room_for(h->flat, &h->flat_cap, all ? all : 1, sizeof *h->flat);
+    h->lens = room_for(h->lens, &h->lens_cap, q ? q : 1, sizeof *h->lens), h->off = room_for(h->off, &h->off_cap, q ? q : 1, sizeof *h->off);
+    q = all = 0;
     for (size_t k = 0; k < places; k++) {
         const size_t *u = units_of(h, k, &n);
         if (!n) continue;
-        size_t *at = h->flat + q * h->region;
-        memcpy(at, u, n * sizeof *at), memset(at + n, 0, (h->region - n) * sizeof *at);
-        h->lens[q++] = n;
+        memcpy(h->flat + all, u, n * sizeof *h->flat);
+        h->off[q] = all, h->lens[q++] = n, all += n;
     }
+}
+
+static size_t region_of(const Hold *h, size_t t) { /* the region the flat's unit t lies in, by halving */
+    size_t lo = 0, hi = h->n_regions;
+    while (hi - lo > 1) {
+        size_t mid = lo + ((hi - lo) >> 1);
+        if (h->off[mid] <= t) lo = mid;
+        else hi = mid;
+    }
+    return lo;
 }
 
 /* Every span is tried at once on the cores, class by class: each core takes the largest class waiting, tries it with a scratch of
@@ -631,7 +639,7 @@ static void grow(Hold *h) {
         size_t *sy = nought(S, sizeof *sy), n_sy = 0;
         bool *seen = nought(S, sizeof *seen);
         for (size_t q = 0; q < h->n_regions; q++)
-            for (size_t t = q * h->region; t < q * h->region + h->lens[q]; t++) seen[h->flat[t]] = true;
+            for (size_t t = h->off[q]; t < h->off[q] + h->lens[q]; t++) seen[h->flat[t]] = true;
         for (size_t a = 0; a < S; a++)
             if (seen[a]) sy[n_sy++] = a;
         spans_on_card(h, tried, n_spans, sy, n_sy);
@@ -650,7 +658,7 @@ static void grow(Hold *h) {
         leaves_free(&best);
         return;
     }
-    size_t span = best_span, n_rows = stretches(h, span, NULL), G = n_rows * span, per = h->region;
+    size_t span = best_span, n_rows = stretches(h, span, NULL), G = n_rows * span;
     size_t *g = nought(S, sizeof *g), *c = nought(S, sizeof *c), *of = nought(n, sizeof *of), *rows = nought(n_rows, sizeof *rows);
     (void)stretches(h, span, rows);
     for (size_t r = 0; r < n_rows; r++)
@@ -683,7 +691,7 @@ static void grow(Hold *h) {
             for (size_t t = f->rows[r]; t < f->rows[r] + span; t++) c[h->flat[t]] = 0;
     }
     for (size_t r = 0; r + 1 < n_rows; r++) /* a class follows another within a place */
-        if (rows[r] / per == rows[r + 1] / per) h->trans[of[rows[r]] * h->n_cls + of[rows[r + 1]]]++;
+        if (region_of(h, rows[r]) == region_of(h, rows[r + 1])) h->trans[of[rows[r]] * h->n_cls + of[rows[r + 1]]]++;
     free(g), free(c), free(of), free(rows), free(h->flat);
     leaves_free(&best);
     h->flat = NULL, h->flat_cap = h->n_flat = 0; /* the units laid out again as the classes next grow */
