@@ -2492,36 +2492,18 @@ static void lay(Simplex *s, Card *card) {
     for (size_t k = 0; k < S_SPANS; k++) L->span[k] = card_span(card), L->held[k] = 0;
     o->vx = L->span[S_VX], o->ex = L->span[S_EX], o->fx = L->span[S_FX], o->tally = L->span[S_TALLY];
     o->gsums = L->span[S_GSUMS], o->port_v = L->span[S_PORT_V], o->port_held = L->span[S_PORT_HELD], o->ground = s->ground, o->wave = s->wave, o->epochs = L->span[S_EPOCH];
-    size_t n_v = s->n_v, used_e = 0, used_f = 0, *vx = nought(product(n_v, M_FIELDS, "the vertices"), sizeof *vx);
-    for (size_t v = 0; v < n_v; v++) {
-        size_t *r = vx + v * M_FIELDS, el = vf(s, v, V_EDGE_LEN), fl = vf(s, v, V_FACE_LEN);
-        r[M_DEPTH] = vf(s, v, V_DEPTH), r[M_LAST] = vf(s, v, V_LAST), r[M_N] = vf(s, v, V_N), r[M_TOP] = vf(s, v, V_TOP);
-        r[M_EDGES] = used_e, r[M_EDGE_LEN] = r[M_SORTED] = el, r[M_FACES] = used_f, r[M_FACE_LEN] = fl; /* the cores' edges in order */
-        r[M_ASKED] = r[M_FACES_ASKED] = NONE;
+    size_t n_v = s->n_v, used_e = 0, used_f = 0;
+    for (size_t v = 0; v < n_v; v++) { /* the edges' and faces' room in the cores' order, and the most counts */
+        size_t el = vf(s, v, V_EDGE_LEN), fl = vf(s, v, V_FACE_LEN);
         used_e = sum(used_e, el ? room_past(el) : 0, "the edges"), used_f = sum(used_f, fl ? room_past(fl) : 0, "the faces");
-        if (r[M_N] > L->most_n) L->most_n = r[M_N];
-    }
-    size_t *ex = nought(product(used_e ? used_e : 1, X_FIELDS, "the edges"), sizeof *ex), *fx = nought(used_f ? used_f : 1, sizeof *fx);
-    for (size_t v = 0; v < n_v; v++) {
-        const size_t *r = vx + v * M_FIELDS;
-        for (size_t i = 0, e = vf(s, v, V_EDGES); i < r[M_EDGE_LEN]; i++) {
-            size_t *x = ex + (r[M_EDGES] + i) * X_FIELDS;
-            x[X_PORT] = e_port(s, e + i), x[X_COUNT] = e_count(s, e + i), x[X_EPOCH] = field_of(&s->ex.r, e + i, E_EPOCH), x[X_SUM] = 0;
-            for (size_t j = i + 1, k = j - (j & (~j + 1)); k < j; k++) x[X_SUM] = sum(x[X_SUM], e_count(s, e + k), "a running sum");
-        }
-        for (size_t i = 0, f = vf(s, v, V_FACES); i < r[M_FACE_LEN]; i++)
-            if ((fx[r[M_FACES] + i] = field_of(&s->fx.r, f + i, F_CHILD)) >= n_v || vf(s, fx[r[M_FACES] + i], V_LAST) != field_of(&s->fx.r, f + i, F_PORT))
-                refuse("a face whose port is not its vertex's last"); /* on the card a face is its vertex, its port the vertex's last */
+        if (vf(s, v, V_N) > L->most_n) L->most_n = vf(s, v, V_N);
     }
     if (L->loaded != card) card_load(card, "moment", moment_lanes), L->loaded = card;
     L->deepest = s->max_depth, L->lanes = 0;
-    size_t vw[M_FIELDS], ew[X_FIELDS], *pv, *pe;
+    size_t vw[M_FIELDS], ew[X_FIELDS];
     o->ep.words = 1, L->held[S_EX] = words(used_e), L->held[S_FX] = words(used_f);
     widths_needed(s, vw, ew, false), memcpy(L->vwidth, vw, sizeof vw), memcpy(L->ewidth, ew, sizeof ew), L->held[S_EX] = L->held[S_FX] = 0;
     o->vp = pack_of(vw, M_FIELDS), o->ep = pack_of(ew, X_FIELDS);
-    pv = nought(product(n_v ? n_v : 1, o->vp.words, "the vertices"), sizeof *pv), pe = nought(product(used_e ? used_e : 1, o->ep.words, "the edges"), sizeof *pe);
-    for (size_t v = 0; v < n_v; v++) (void)packed(&o->vp, vx + v * M_FIELDS, M_FIELDS, pv + v * o->vp.words);
-    for (size_t e = 0; e < used_e; e++) (void)packed(&o->ep, ex + e * X_FIELDS, X_FIELDS, pe + e * o->ep.words);
     L->fresh_v = n_v, vertices_hold(s, n_v), span_holds(L, S_EX, product(used_e, o->ep.words, "the edges")), span_holds(L, S_FX, used_f);
     o->epochs = L->span[S_EPOCH], o->n_v = n_v;
     if (s->epochs) { /* the vertices laid with the epochs they were crossed in, those born since in none */
@@ -2530,8 +2512,45 @@ static void lay(Simplex *s, Card *card) {
         card_put(card, o->epochs, s->epochs, words(n_v << 1));
     }
     else laid_run(s, "simplex_epochs_clear", n_v);
-    card_put(card, o->vx, pv, words(n_v * o->vp.words)), card_put(card, o->ex, pe, words(used_e * o->ep.words)), card_put(card, o->fx, fx, words(used_f));
-    free(vx), free(ex), free(fx), free(pv), free(pe);
+    /* The vertices, their edges and faces packed and put a run of vertices at a time: made whole on the cores first, the records
+     * and their packing held 7 GB more than her state as each segment began (18.4 GB at 1.3 GB heard, past K3's 20 in sight). */
+    size_t run = (size_t)1 << (SPAN_PLACES >> 1 >> 1), e_at = 0, f_at = 0, rec[M_FIELDS + X_FIELDS], nil[1] = {0};
+    size_t *pv = nought(product(run, o->vp.words, "the vertices"), sizeof *pv), *pe = NULL, *fx = NULL, pe_cap = 0, fx_cap = 0;
+    for (size_t v0 = 0; v0 < n_v; v0 += run) {
+        size_t n = n_v - v0 < run ? n_v - v0 : run, e0 = e_at, f0 = f_at;
+        for (size_t v = v0; v < v0 + n; v++) { /* the run's edges' and faces' room */
+            size_t el = vf(s, v, V_EDGE_LEN), fl = vf(s, v, V_FACE_LEN);
+            e_at = sum(e_at, el ? room_past(el) : 0, "the edges"), f_at = sum(f_at, fl ? room_past(fl) : 0, "the faces");
+        }
+        pe = room_for(pe, &pe_cap, product(e_at - e0 ? e_at - e0 : 1, o->ep.words, "the edges"), sizeof *pe);
+        fx = room_for(fx, &fx_cap, f_at - f0 ? f_at - f0 : 1, sizeof *fx);
+        memset(pe, 0, product(e_at - e0 ? e_at - e0 : 1, o->ep.words, "the edges") * sizeof *pe), memset(fx, 0, (f_at - f0 ? f_at - f0 : 1) * sizeof *fx);
+        for (size_t v = v0, ue = e0, uf = f0; v < v0 + n; v++) {
+            size_t *r = rec, el = vf(s, v, V_EDGE_LEN), fl = vf(s, v, V_FACE_LEN);
+            for (size_t f = 0; f < M_FIELDS; f++) r[f] = 0;
+            r[M_DEPTH] = vf(s, v, V_DEPTH), r[M_LAST] = vf(s, v, V_LAST), r[M_N] = vf(s, v, V_N), r[M_TOP] = vf(s, v, V_TOP);
+            r[M_EDGES] = ue, r[M_EDGE_LEN] = r[M_SORTED] = el, r[M_FACES] = uf, r[M_FACE_LEN] = fl; /* the cores' edges in order */
+            r[M_ASKED] = r[M_FACES_ASKED] = NONE;
+            (void)packed(&o->vp, r, M_FIELDS, pv + (v - v0) * o->vp.words);
+            for (size_t i = 0, e = vf(s, v, V_EDGES); i < el; i++) {
+                size_t *x = rec + M_FIELDS;
+                x[X_PORT] = e_port(s, e + i), x[X_COUNT] = e_count(s, e + i), x[X_EPOCH] = field_of(&s->ex.r, e + i, E_EPOCH), x[X_SUM] = 0;
+                for (size_t j = i + 1, k = j - (j & (~j + 1)); k < j; k++) x[X_SUM] = sum(x[X_SUM], e_count(s, e + k), "a running sum");
+                (void)packed(&o->ep, x, X_FIELDS, pe + (ue - e0 + i) * o->ep.words);
+            }
+            for (size_t i = 0, f = vf(s, v, V_FACES); i < fl; i++)
+                if ((fx[uf - f0 + i] = field_of(&s->fx.r, f + i, F_CHILD)) >= n_v || vf(s, fx[uf - f0 + i], V_LAST) != field_of(&s->fx.r, f + i, F_PORT))
+                    refuse("a face whose port is not its vertex's last"); /* on the card a face is its vertex, its port the vertex's last */
+            ue = sum(ue, el ? room_past(el) : 0, "the edges"), uf = sum(uf, fl ? room_past(fl) : 0, "the faces");
+        }
+        card_put(card, o->vx + product(product(v0, o->vp.words, "the vertices"), sizeof(size_t), "the vertices"), pv, product(product(n, o->vp.words, "the vertices"), sizeof(size_t), "the vertices"));
+        card_put(card, o->ex + product(product(e0, o->ep.words, "the edges"), sizeof(size_t), "the edges"), pe, product(product(e_at - e0, o->ep.words, "the edges"), sizeof(size_t), "the edges"));
+        card_put(card, o->fx + product(f0, sizeof(size_t), "the faces"), fx, product(f_at - f0, sizeof(size_t), "the faces"));
+    }
+    if (!n_v) card_put(card, o->vx, nil, words(0)); /* none: a word of nought, as each was put whole */
+    if (!used_e) card_put(card, o->ex, nil, words(0));
+    if (!used_f) card_put(card, o->fx, nil, words(0));
+    free(pv), free(pe), free(fx);
     L->deepest = s->max_depth, L->tally_words = (s->tally_len > L->deepest ? s->tally_len : L->deepest + 1) << 1;
     size_t *tally = nought(L->tally_words, sizeof *tally);
     for (size_t d = 0; d < s->tally_len; d++) tally[d << 1] = s->tally[d].once, tally[(d << 1) + 1] = s->tally[d].twice;
