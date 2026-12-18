@@ -230,7 +230,7 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
     if (buf == MAP_FAILED) refuse("a file to hear");
     char sha[65];
     sha256_of(path, sha);
-    (void)posix_fadvise(fileno(f), 0, 0, POSIX_FADV_DONTNEED); /* what the hash read let go from the cores' cache: a run's memory
+    (void)posix_fadvise(fileno(f), (off_t)0, (off_t)0, POSIX_FADV_DONTNEED); /* what the hash read let go from the cores' cache: a run's memory
                                                                * counts it, and in f4 a run passed its 20 GB holding 13 */
     /* A segment is half her places squared (134 MB at 16,384 places): her places squared took 26 minutes of a run's 30 in f4, at a
      * tenth of a second a moment, and the next segment more. Each file is heard on from the octet her ledger reached. */

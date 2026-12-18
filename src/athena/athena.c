@@ -245,7 +245,7 @@ void athena_save(Athena *a, const char *path) {
     if (!f) refuse("a state's file");
     athena_io(&(Io){f, true}, a);
     if (fflush(f) || fsync(fileno(f))) refuse("a state written whole");
-    (void)posix_fadvise(fileno(f), 0, 0, POSIX_FADV_DONTNEED); /* its pages let go from the cores' cache, written: a run's memory
+    (void)posix_fadvise(fileno(f), (off_t)0, (off_t)0, POSIX_FADV_DONTNEED); /* its pages let go from the cores' cache, written: a run's memory
                                                                * counts them (12.7 GB of her state at 1.9 GB heard) */
     if (fclose(f) || rename(beside, path)) refuse("a state written whole");
     free(beside);
@@ -256,7 +256,7 @@ void athena_load(Athena *a, const char *path) {
     if (!f) refuse("a state to read");
     athena_io(&(Io){f, false}, a);
     if (fgetc(f) != EOF) refuse("a state with more than her in it");
-    (void)posix_fadvise(fileno(f), 0, 0, POSIX_FADV_DONTNEED); /* and read */
+    (void)posix_fadvise(fileno(f), (off_t)0, (off_t)0, POSIX_FADV_DONTNEED); /* and read */
     fclose(f);
 }
 
