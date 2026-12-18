@@ -2036,6 +2036,28 @@ static void tubes_up(Simplex *s) {
     free(rt), free(t);
 }
 
+/* The table's sides widened on the card as the most counts or the deepest pass a binary place: its cells stay where they lie, each
+ * row's place and room read off the old table into the new by its places of counts, of its top successor's and of its depth. Taken
+ * onto the cores and laid again whole, the 1.5 GiB of cells was held there twice over, and in f4 a run passed its 20 GB. */
+static void tubes_widened(Simplex *s) {
+    Laid *L = &s->laid;
+    MomentOps *o = &L->o;
+    size_t p = o->tube_p, d = o->tube_d, old_rows = tube_rows(o), *rt = nought(sum(old_rows, 1, "the tubes") << 1, sizeof *rt);
+    card_get(L->card, rt, o->tube_row, words(old_rows << 1));
+    size_t np = tube_side(L->most_n), nd = tube_side(sum(L->deepest, 1, "a depth"));
+    o->tube_p = np > p ? np : p, o->tube_d = nd > d ? nd : d;
+    size_t rows = tube_rows(o), *to = nought(sum(rows, 1, "the tubes") << 1, sizeof *to);
+    for (size_t r = 0; r < old_rows; r++) { /* its places in the old sides, its row in the new */
+        size_t pn = r % p, pt = r / p % p, pd = r / p / p, q = pn + o->tube_p * (pt + o->tube_p * pd);
+        to[q << 1] = rt[r << 1], to[(q << 1) + 1] = rt[(r << 1) + 1];
+    }
+    card_free(L->card, o->tube_row), card_free(L->card, o->tube_need);
+    o->tube_row = card_alloc(L->card, words(rows << 1)), o->tube_need = card_alloc(L->card, words(rows));
+    card_put(L->card, o->tube_row, to, words(rows << 1));
+    memset(to, 0, words(rows)), card_put(L->card, o->tube_need, to, words(rows));
+    free(rt), free(to);
+}
+
 static void tubes_free(Simplex *s) {
     MomentOps *o = &s->laid.o;
     card_free(s->laid.card, o->tube), card_free(s->laid.card, o->tube_row), card_free(s->laid.card, o->tube_need);
@@ -2802,7 +2824,7 @@ static void moment_launched(Simplex *s, size_t n, const size_t *place, const siz
         free(zero);
         L->tally_words = tw;
     }
-    if (tube_side(L->most_n) > o->tube_p || tube_side(sum(L->deepest, 1, "a depth")) > o->tube_d) tubes_down(s), tubes_free(s), tubes_up(s);
+    if (tube_side(L->most_n) > o->tube_p || tube_side(sum(L->deepest, 1, "a depth")) > o->tube_d) tubes_widened(s);
     o->places = n, o->np = np, o->ports = s->n_ports, o->n_v = s->n_v, o->n_lent = L->n_lend, o->most_told = 0;
     o->epoch = s->moments >> EPOCH_PLACES, o->epochs = L->span[S_EPOCH]; /* an epoch: a byte's places of moments */
     for (size_t t = 0, i = 0, c = 0; t < L->n_tell_h; t++) { /* the most tellings a lane has */
