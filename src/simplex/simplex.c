@@ -603,25 +603,27 @@ static void blocks_loaded(FILE *f, Blocks *b) {
     records_loaded(f, &b->r), b->used = get_n(f), b->n_spare = b->spare_cap = get_n(f), b->spare = nought(b->n_spare + 1, sizeof *b->spare);
     for (size_t k = 0; k < b->n_spare; k++) b->spare[k].at = get_run(f, &b->spare[k].n, sizeof *b->spare[k].at), b->spare[k].cap = b->spare[k].n + 1;
 }
-static void lent_saved(FILE *f, const Lent *l) {
-    put(f, l, sizeof *l), put(f, l->port, l->len * sizeof *l->port), put(f, l->mass, l->len * sizeof *l->mass);
-    put(f, l->before, (l->len + 1) * sizeof *l->before), put(f, l->flowed, l->flowed_cap * sizeof *l->flowed), put(f, l->then, l->then_cap * sizeof *l->then);
+/* A junction lent, and a stretch, written field by field (their rooms past what they hold, and what was told of them this moment,
+ * are not theirs to keep: a state is written the same each time it is the same). */
+static void lent_io(Io *io, Lent *l) {
+    size_t *word[] = {&l->len, &l->total, &l->held, &l->shift, &l->y, &l->least};
+    bool *truth[] = {&l->whole, &l->claims, &l->priced, &l->escape};
+    for (size_t i = 0; i < sizeof word / sizeof *word; i++) io_size(io, word[i]);
+    for (size_t i = 0; i < sizeof truth / sizeof *truth; i++) io_bool(io, truth[i]);
+    io_fixed(io, &l->port, l->len, sizeof *l->port), io_fixed(io, &l->mass, l->len, sizeof *l->mass), io_fixed(io, &l->before, l->len + 1, sizeof *l->before);
+    if (!io->out) l->cap = l->len + 1, l->flowed = l->then = NULL, l->flowed_cap = l->then_cap = 0;
 }
-static void lent_loaded(FILE *f, Lent *l) {
-    get(f, l, sizeof *l), l->cap = l->len + 1;
-    l->port = nought(l->cap, sizeof *l->port), l->mass = nought(l->cap, sizeof *l->mass), l->before = nought(l->cap + 1, sizeof *l->before);
-    l->flowed = nought(l->flowed_cap + 1, sizeof *l->flowed), l->then = nought(l->then_cap + 1, sizeof *l->then);
-    get(f, l->port, l->len * sizeof *l->port), get(f, l->mass, l->len * sizeof *l->mass), get(f, l->before, (l->len + 1) * sizeof *l->before);
-    get(f, l->flowed, l->flowed_cap * sizeof *l->flowed), get(f, l->then, l->then_cap * sizeof *l->then);
+static void lent_saved(FILE *f, const Lent *l) { lent_io(&(Io){f, true}, (Lent *)l); }
+static void lent_loaded(FILE *f, Lent *l) { *l = (Lent){0}, lent_io(&(Io){f, false}, l); }
+static void stretch_io(Io *io, Stretch *t) {
+    size_t *word[] = {&t->span, &t->at, &t->n, &t->root, &t->n_node, &t->spare, &t->types, &t->once, &t->twice, &t->in, &t->y, &t->held,
+                      &t->den, &t->disc, &t->total, &t->shift};
+    for (size_t i = 0; i < sizeof word / sizeof *word; i++) io_size(io, word[i]);
+    io_fixed(io, &t->ring, t->n, sizeof *t->ring), io_fixed(io, &t->node, t->n_node, sizeof *t->node); /* a node is words alone */
+    if (!io->out) t->ring_cap = t->n + 1, t->node_cap = t->n_node + 1;
 }
-static void stretch_saved(FILE *f, const Stretch *t) {
-    put(f, t, sizeof *t), put(f, t->ring, t->ring_cap * sizeof *t->ring), put(f, t->node, t->node_cap * sizeof *t->node);
-}
-static void stretch_loaded(FILE *f, Stretch *t) {
-    get(f, t, sizeof *t);
-    t->ring = nought(t->ring_cap + 1, sizeof *t->ring), t->node = nought(t->node_cap + 1, sizeof *t->node);
-    get(f, t->ring, t->ring_cap * sizeof *t->ring), get(f, t->node, t->node_cap * sizeof *t->node);
-}
+static void stretch_saved(FILE *f, const Stretch *t) { stretch_io(&(Io){f, true}, (Stretch *)t); }
+static void stretch_loaded(FILE *f, Stretch *t) { *t = (Stretch){0}, stretch_io(&(Io){f, false}, t); }
 
 static void ports_counted(Simplex *s) { /* each port's holders counted afresh */
     for (size_t p = 0; p < s->n_ports; p++) s->port_held[p] = 0;
@@ -667,7 +669,10 @@ void simplex_save(const Simplex *s, void *file) {
     put(f, s->port_sym, s->n_ports * sizeof *s->port_sym), put(f, s->port_v, s->n_ports * sizeof *s->port_v);
     put(f, s->port_of, s->port_of_len * sizeof *s->port_of);
     records_saved(f, &s->vx), blocks_saved(f, &s->ex), blocks_saved(f, &s->fx);
-    put(f, s->ground_sums, s->ground_sums_cap * sizeof *s->ground_sums), put(f, s->tally, s->tally_len * sizeof *s->tally);
+    size_t gl = s->n_v ? vf(s, s->ground, V_EDGE_LEN) : 0, *gs = nought(s->ground_sums_cap + 1, sizeof *gs); /* the running sums of the
+                                                    * ground's edges, and nought past them where the room is the medium's alone */
+    if (gl) memcpy(gs, s->ground_sums, (gl < s->ground_sums_cap ? gl : s->ground_sums_cap) * sizeof *gs);
+    put(f, gs, s->ground_sums_cap * sizeof *gs), free(gs), put(f, s->tally, s->tally_len * sizeof *s->tally);
     for (size_t r = 0; r < s->tube_len; r++) put_run(f, s->tube[r].at, s->tube[r].len, sizeof *s->tube[r].at);
     put(f, s->act_list, s->act_len * sizeof *s->act_list), put(f, s->prev_list, s->prev_len * sizeof *s->prev_list);
     put_run(f, s->seen.w, s->seen.words, sizeof *s->seen.w);
@@ -748,6 +753,10 @@ void simplex_load(Simplex *s, void *file) {
     if (!n_ep) free(s->epochs), s->epochs = NULL, s->epochs_cap = s->epochs_n = 0;
     free(s->face), free(s->u0_head), s->face = NULL, s->u0_head = NULL, s->face_cap = s->link_cap = 0, s->card_dirty = true;
     s->port_held = resized(s->port_held, s->port_cap, sizeof *s->port_held), ports_counted(s); /* counted afresh, not saved */
+    if (s->n_ports > s->scratch_ports) { /* the flows' room, a port each, as a port made gives it */
+        size_t ncap = room_past(s->n_ports);
+        free(s->flow), s->flow = nought(ncap, sizeof *s->flow), s->scratch_ports = ncap;
+    }
 }
 
 /* Every face, laid out in the order born (a face's vertex is born with it, so face f's vertex is the f-th face vertex), each at

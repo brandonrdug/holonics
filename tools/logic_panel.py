@@ -7,6 +7,7 @@
     python3 tools/logic_panel.py cut FILE FROM ROWS OUT.tsv
     python3 tools/logic_panel.py school REPS WORLD.txt OUT.tsv [OPS [TOP ONE_IN]]
     python3 tools/logic_panel.py mix TURNS OUT FILE:OCTETS [FILE:OCTETS ...]
+    python3 tools/logic_panel.py sittings WORLD OUT
     python3 tools/logic_panel.py relations LINES OUT.txt
     python3 tools/logic_panel.py orders REPS WORLD OUT
     python3 tools/logic_panel.py openers WORLD OUT
@@ -538,6 +539,23 @@ def read(table):
     return [(kind, kinds[kind]) for kind in order]
 
 
+SUM_LINE = re.compile(rb"-?\d+ ?[-+*] ?-?\d+ ?= ?-?\d+|[a-z]+ (plus|minus|times) [a-z]+ equals [a-z ]+")
+SENSE_NAMES = (b"0123456789", b"ABCDEFGHIJ")
+
+
+def sittings(data):
+    """A world's lines by kind: schools, written, spoken, prose, each in the world's order (see the module's words)."""
+    kinds = {"schools": [], "written": [], "spoken": [], "prose": []}
+    for line in data.split(b"\n")[:-1] if data.endswith(b"\n") else data.split(b"\n"):
+        if SUM_LINE.fullmatch(line):
+            kinds["schools"].append(line)
+        elif len(line) > 2 and line[:1] == line[-1:] and any(line[:1] in names for names in SENSE_NAMES) and max(line[1:-1]) < 8:
+            kinds["written" if line[:1] in SENSE_NAMES[0] else "spoken"].append(line)
+        else:
+            kinds["prose"].append(line)
+    return kinds
+
+
 def main(argv):
     if len(argv) == 2 and argv[0] == "make":
         with open(argv[1], "w", encoding="utf-8") as f:
@@ -616,6 +634,14 @@ def main(argv):
                 worlds.append(f.read(int(octets)))
         with open(argv[2], "wb") as f:
             f.write(mix(worlds, int(argv[1])))
+        return 0
+    if len(argv) == 3 and argv[0] == "sittings":
+        with open(argv[1], "rb") as f:
+            kinds = sittings(f.read())
+        for kind, lines in kinds.items():
+            with open("%s-%s.txt" % (argv[2], kind), "wb") as f:
+                f.write(b"".join(line + b"\n" for line in lines))
+            print("%s lines=%d octets=%d" % (kind, len(lines), sum(len(line) + 1 for line in lines)))
         return 0
     if len(argv) == 2 and argv[0] == "world":
         with open(argv[1], encoding="utf-8", errors="replace") as f:

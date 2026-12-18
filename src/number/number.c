@@ -398,3 +398,44 @@ void turning_step(Turning *g, size_t stride) {
     count_add_small(&g->turns, stride / g->d + (g->at >= back));
     g->at = g->at >= back ? g->at - back : g->at + r;
 }
+
+/* ---- a state written and read by one walk (Io) ---------------------------------------------------------------------------- */
+
+void io_bytes(Io *io, void *p, size_t bytes) {
+    if (!bytes) return;
+    if (io->out ? fwrite(p, 1, bytes, io->file) != bytes : fread(p, 1, bytes, io->file) != bytes) refuse(io->out ? "a state written" : "a state read");
+}
+
+void io_size(Io *io, size_t *x) { io_bytes(io, x, sizeof *x); }
+
+void io_bool(Io *io, bool *x) {
+    size_t v = *x;
+    io_size(io, &v);
+    if (v > 1) refuse("a state read: a truth that is neither");
+    *x = v;
+}
+
+void io_fixed(Io *io, void *at, size_t n, size_t each) {
+    void *p;
+    memcpy(&p, at, sizeof p);
+    size_t bytes;
+    if (ckd_mul(&bytes, n, each)) refuse("a state's run");
+    if (!io->out) free(p), p = nought(n + 1, each), memcpy(at, &p, sizeof p);
+    if (bytes && !p) refuse("a state's run with no room");
+    io_bytes(io, p, bytes);
+}
+
+void io_run(Io *io, void *at, size_t *n, size_t *cap, size_t each) {
+    io_size(io, n), io_fixed(io, at, *n, each);
+    if (!io->out && cap) *cap = *n + 1;
+}
+
+void io_word(Io *io, const char *word) {
+    size_t n = strlen(word);
+    if (io->out) return io_bytes(io, (void *)word, n + 1);
+    char *got = nought(n + 1, 1);
+    io_bytes(io, got, n + 1);
+    if (memcmp(got, word, n + 1)) fputs("a state of another kind, where one was looked for: ", stderr), fputs(word, stderr), fputc('\n', stderr), refuse("a state of another kind");
+    free(got);
+}
+

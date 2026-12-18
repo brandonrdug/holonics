@@ -1,0 +1,90 @@
+/* athena.h: Athena, the learner, as one object: the holarchy, its knowers, the rings that see and hear, and the binder, made on her
+ * defaults and wired in her order (docs/THE_LAW.md, docs/NETWORK.md).
+ *
+ * She hears a world as many places at once on the card (athena_hear_places): the counters hear it in its order on a core of their
+ * own and the rings in its order on a card of their own, each beside the places, and the places' moments go up the levels. She
+ * hears one symbol at her place (athena_hear) and says one (athena_say). Her state is written whole and read back (athena_save,
+ * athena_load). The panel's questions, each a process forked from her, are the programs' (programs/panel.c).
+ *
+ * What she is made of is hers, not a choice: the laboratory (`holarchy panel`, programs/holarchy.c) may switch an organ off or
+ * give a knower of its own at the three places her order leaves for them (AthenaSlot), for one plan; the instance (`athena`,
+ * programs/athena.c) gives none.
+ */
+#ifndef ATHENA_H
+#define ATHENA_H
+
+#include "holarchy/holarchy.h"
+#include "ring/ring.h"
+#include "transport/hearing.h"
+
+#include <stdatomic.h>
+#include <stdio.h>
+
+typedef struct { Counters *cs; const Registers *reg; } Bracketing; /* the counters' letters as the binder asks them */
+
+/* What she is made with: her levels, the places she hears a world as, a pixel's kinds (the octets first to first + kinds - 1), and
+ * her organs (sight: the rings and their gate; bound: the binder; bare: no counters and no steps). The instance's: programs/athena.c. */
+typedef struct {
+    size_t levels, places, kinds, first;
+    bool sight, bound, bare;
+} Made;
+
+typedef struct Athena {
+    Made made;
+    Holarchy h;               /* the levels, the hold and the lendings */
+    Counters cs;              /* what is open, heard in the world's order */
+    Steps st;                 /* where a sum stands, a place each */
+    Simplex mouth;            /* the rings' remainder */
+    Rings rings;              /* the figures of a turn: sight and sound laid as rasters */
+    Registers reg;            /* the binder */
+    Bracketing bk;
+    Crew *crew;               /* the cores */
+    Card *card, *eye;         /* the card, and the rings' own context on it where they hear beside the places */
+    Knower opens, adds, sees; /* the counters, the steps and the rings as knowers */
+    const char **knower_name; /* the knowers' names, in the order known */
+    size_t names_cap;
+    bool hers;                /* the counters' and the steps' states told whole as she says (the laboratory's `hers`) */
+    size_t budget;            /* the bottom level's medium kept within so many vertices (nought: unbounded) */
+    FILE *log;                /* where the hearing says how far it has got, where it says (none: it says nothing) */
+    size_t (*clock)(void);    /* the caller's: the time, as a count that grows (none: nothing is timed) */
+    const atomic_bool *stop;  /* the caller's: she is to stop. A segment heard as places that would take her past `stop_within` of
+                               * the clock more is let go, dropped set, and the caller ends: the asides are not waited for */
+    size_t stop_within;
+    bool dropped;
+    char *ledger;             /* what she has heard, a line a segment (programs/athena.c), kept in her state */
+    size_t ledger_n;
+    /* The last hearing of places: the bulk heard as places, its moments, the rings' and the places' time by the clock, the bits her
+     * letters cost over the second half of the moments, and how many (2^-HOLD_FRACTION places). */
+    size_t bulk, moments, rings_ms, order_ms, places_ms, counters_ms, spent, counted;
+    size_t save_at;           /* the laboratory's: the holarchy alone saved after moment save_at to save_to, and the run ends */
+    const char *save_to, *load_from;
+    Hearing *hearing;         /* the laboratory's second reader beside the figures (compare; none: no reader) */
+} Athena;
+
+/* Her organs made on `made`, none of them yet a knower: the laboratory may set their fields before athena_know. */
+void athena_init(Athena *a, Crew *crew, Card *card, Made made);
+
+/* Where in her order the laboratory gives a knower of its own: before the counters, after the steps, after the binder. */
+enum { SLOT_FIRST, SLOT_STEPS, SLOT_BINDER };
+typedef void AthenaSlot(void *ctx, Athena *a, size_t slot);
+
+/* Her knowers given in her order: the counters, the steps, the binder, the rings and their gate (slot NULL: no other). */
+void athena_know(Athena *a, AthenaSlot *slot, void *ctx);
+void athena_know_one(Athena *a, const char *name, Knower k); /* one knower given now, named (a slot's) */
+
+/* A world of n octets heard as her places at once (the whole of it, from a line's end before `bulk`), on the card where she has
+ * one: the counters and the rings each hear it in its order beside the places. Then every place's lendings but hers are let go. */
+void athena_hear_places(Athena *a, const unsigned char *world, size_t bulk);
+
+/* Her state written whole to `path` (beside it first, then renamed over it, so a state is never torn): a format word, what she is
+ * made with, then every organ; and read back into an Athena made and known as she was. A state of another format is refused. */
+#define ATHENA_FORMAT "athena-state-1"
+void athena_save(Athena *a, const char *path);
+void athena_load(Athena *a, const char *path);
+void athena_io(Io *io, Athena *a); /* the walk both take, over an open file */
+
+void athena_hear(Athena *a, size_t symbol);  /* one symbol at her place, everything learning */
+size_t athena_say(Athena *a);                /* one symbol from her wave, nothing learning (NONE: she has heard nothing) */
+void athena_free(Athena *a);
+
+#endif

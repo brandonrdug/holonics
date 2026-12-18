@@ -199,7 +199,7 @@ static void dealt(const Rings *r, size_t u, size_t other, size_t *w) { /* each f
 }
 
 static void deal(Rings *r) {
-    r->live = room_for(r->live, &r->live_cap, (r->n_figure + 1) << 1, sizeof *r->live);
+    r->live = nought_for(r->live, &r->live_cap, (r->n_figure + 1) << 1, sizeof *r->live); /* nought past what is dealt: written whole */
     dealt(r, upper_place(r), r->unpaired && r->unnamed ? NONE : r->other, r->live); /* the weights as the turn is heard or said too */
     for (size_t c = 0; c < r->n_figure; c++) r->figure[c].weight = r->live[c << 1], r->figure[c].moves = 0;
     r->fresh = r->live[r->n_figure << 1], r->fresh_moves = 0, r->undealt = false;
@@ -712,7 +712,7 @@ static void mix_part(void *ctx, size_t core, size_t from, size_t to) { /* a run 
 static void mixed(Rings *r, size_t *drive) {
     if (r->undealt) deal(r);
     size_t K = r->kinds, F = r->n_figure, p = cell_place(r, rings_place(r)), k = context(r), least = r->live[(F << 1) + 1], N = r->nodes, BC = r->band_contexts;
-    r->q = room_for(r->q, &r->q_cap, (F + 1) * K, sizeof *r->q);
+    r->q = nought_for(r->q, &r->q_cap, (F + 1) * K, sizeof *r->q); /* nought past what is mixed: written whole */
     r->rooms = room_for(r->rooms, &r->rooms_cap, crew_size(r->crew) * N * NODE_ROOM, sizeof *r->rooms);
     size_t c = cell_coarse(r, rings_place(r));
     Mix x = {r, p, k, c, r->k_coarse ? r->k_coarse + c * N * BAND : NULL, r->k_place + p * N * BAND, r->k_context + p * BC * N * BAND};
@@ -2899,4 +2899,287 @@ void steps_moment(Steps *s, size_t n, const size_t *place, const size_t *sym) {
 Knower steps_knower(Steps *s) {
     return (Knower){s, steps_heard, steps_followed, steps_rested, steps_says, false, false, NULL, steps_entered, NULL, steps_telling, steps_says_at,
                     steps_hear_at, steps_hear_rest};
+}
+
+/* ---- the organs written whole and read back (counters_io, steps_io, rings_io) ------------------------------------------------ */
+
+/* An array of n words at *at, every word of it: read, fresh room for n words, nought past them, and *cap set where given. */
+static void io_words(Io *io, size_t **at, size_t n, size_t *cap) {
+    io_fixed(io, at, n, sizeof **at);
+    if (!io->out && cap) *cap = n + 1;
+}
+
+static void io_atomic(Io *io, _Atomic(size_t) *x) {
+    size_t v = atomic_load_explicit(x, memory_order_acquire);
+    io_size(io, &v);
+    if (!io->out) atomic_store_explicit(x, v, memory_order_release);
+}
+
+void counters_io(Io *io, Counters *c) {
+    size_t K = c->kinds;
+    io_word(io, "counters"), io_size(io, &K);
+    if (K != c->kinds) refuse("counters of other kinds");
+    if (atomic_load(&c->beside)) refuse("counters written while they hear beside");
+    io_size(io, &c->heard), io_size(io, &c->bound);
+    io_words(io, &c->count, K, NULL), io_words(io, &c->ahead, K * K, NULL), io_words(io, &c->level, K * K, NULL);
+    for (size_t j = 0; j < K * K; j++) { /* every pair: what its table has counted, when it was kept, and the table it is tried by */
+        Counter *p = &c->pair[j];
+        bool tried = p->table != NULL;
+        io_size(io, &p->counted), io_size(io, &p->kept_at), io_bool(io, &tried);
+        if (!io->out) free(p->table), p->table = NULL;
+        if (tried) io_words(io, &p->table, (c->bound + c->bound + 1) * K, NULL);
+    }
+    io_run(io, &c->tried, &c->n_tried, &c->tried_cap, sizeof *c->tried);
+    io_run(io, &c->letter, &c->n_letters, &c->letters_cap, sizeof *c->letter); /* a letter is words alone */
+    size_t *opens = c->opens;
+    io_words(io, &opens, K + K, NULL), c->opens = opens, c->shuts = opens + K;
+    size_t places = c->n_place;
+    io_size(io, &places);
+    if (!io->out) { /* the places' words let go, and as many made as were written */
+        for (size_t k = 0; k < c->n_place; k++) {
+            Word *w = &c->place[k];
+            for (size_t j = 0; j < w->n_grave; j++) free(w->grave[j].at);
+            free(w->at), free(w->word), free(w->grave);
+        }
+        free(c->place), c->place = nought(places + 1, sizeof *c->place), c->n_place = places;
+    }
+    for (size_t k = 0; k < places; k++) {
+        Word *w = &c->place[k];
+        bool made = w->at != NULL;
+        io_bool(io, &made);
+        if (made) io_words(io, &w->at, K, NULL);
+        io_run(io, &w->word, &w->n_word, &w->word_cap, sizeof *w->word);
+        io_size(io, &w->n_grave), io_size(io, &w->clock);
+        if (!io->out) w->grave = nought(w->n_grave + 1, sizeof *w->grave);
+        for (size_t j = 0; j < w->n_grave; j++) io_run(io, &w->grave[j].at, &w->grave[j].n, &w->grave[j].cap, sizeof *w->grave[j].at);
+    }
+    io_size(io, &c->here), io_size(io, &c->longest);
+    bool rows = c->rows != NULL;
+    io_bool(io, &rows);
+    if (!io->out) free(c->rows), c->rows = NULL;
+    if (rows) io_words(io, &c->rows, (c->n_letters + 1) * K, NULL);
+    io_size(io, &c->let_go), io_size(io, &c->taken_back), io_size(io, &c->seen_through), io_size(io, &c->alone);
+    if (!io->out) free(c->tilts), free(c->tilted), c->tilts = NULL, c->tilted = NULL, c->tilts_heard = 0; /* found again as asked */
+    for (size_t k = 0; k < K + K; k++) io_atomic(io, &c->opened_at[k]);
+    io_atomic(io, &c->weighed);
+}
+
+static void io_vector(Io *io, Vector *v) { io_run(io, &v->term, &v->n, &v->cap, sizeof *v->term); } /* a term is two words */
+static void io_passage(Io *io, Passage *p) { io_run(io, &p->sym, &p->n, NULL, sizeof *p->sym); }
+static void io_said(Io *io, Said *a) { io_run(io, &a->sym, &a->n, &a->cap, sizeof *a->sym); }
+
+static void io_try(Io *io, const Steps *s, Try *t) {
+    io_size(io, &t->rest), io_size(io, &t->reveal), io_size(io, &t->mark), io_size(io, &t->read), io_bool(io, &t->dead);
+    io_size(io, &t->n_labels);
+    if (!io->out) t->label = nought(t->n_labels + 1, sizeof *t->label), t->label_n = nought(t->n_labels + 1, sizeof *t->label_n), t->labels_cap = t->n_labels + 1;
+    for (size_t j = 0; j < t->n_labels; j++) io_size(io, &t->label_n[j]), io_fixed(io, &t->label[j], t->label_n[j], sizeof *t->label[j]);
+    io_size(io, &t->n_rows);
+    if (!io->out) t->row = nought(t->n_rows + 1, sizeof *t->row), t->rows_cap = t->n_rows + 1;
+    for (size_t r = 0; r < t->n_rows; r++) io_vector(io, &t->row[r]);
+    io_size(io, &t->foretold), io_size(io, &t->kept_at), io_size(io, &t->wrong);
+    io_size(io, &t->n_wrongs);
+    if (!io->out) t->wrongs = nought(t->n_wrongs + 1, sizeof *t->wrongs), t->wrongs_cap = t->n_wrongs + 1;
+    for (size_t w = 0; w < t->n_wrongs; w++) io_passage(io, &t->wrongs[w]);
+    io_size(io, &t->n_seen);
+    if (!io->out) t->seen = nought(t->n_seen + 1, sizeof *t->seen), t->seen_cap = t->n_seen + 1;
+    for (size_t w = 0; w < t->n_seen; w++) io_passage(io, &t->seen[w]);
+    io_said(io, &t->answer), io_size(io, &t->version);
+    io_size(io, &t->n_worth), io_size(io, &t->worth_rows);
+    io_fixed(io, &t->worth, t->n_worth << 1, sizeof *t->worth);
+    if (!io->out) t->worth_cap = (t->n_worth << 1) + 1;
+    io_size(io, &t->digit_rows), io_size(io, &t->nought), io_size(io, &t->one), io_size(io, &t->base);
+    bool digits = t->digit_rows && !t->dead; /* the numerals as its equations gave them, by kind: read again where they are stale */
+    io_bool(io, &digits);
+    if (!io->out) free(t->digit), free(t->digit_kind), t->digit = t->digit_kind = NULL;
+    if (digits) io_words(io, &t->digit, s->kinds, NULL), io_words(io, &t->digit_kind, t->base, NULL);
+    io_size(io, &t->n_left), io_size(io, &t->left_version), io_size(io, &t->left_labels);
+    if (!io->out) t->left = nought(t->n_left + 1, sizeof *t->left);
+    for (size_t l = 0; l < t->n_left; l++) io_vector(io, &t->left[l]);
+}
+
+static void io_course(Io *io, Course *c) {
+    io_size(io, &c->heard_cap), io_size(io, &c->clock); /* the ring's room is its turn: a symbol lies at its clock modulo it */
+    io_fixed(io, &c->heard, c->heard_cap, sizeof *c->heard);
+    io_size(io, &c->n_since);
+    if (!io->out) free(c->since), c->since = nought(c->n_since + 1, sizeof *c->since), c->since_cap = c->n_since + 1;
+    for (size_t k = 0; k < c->n_since; k++) {
+        Since *z = &c->since[k];
+        io_size(io, &z->kind), io_size(io, &z->last), io_size(io, &z->turns), io_bool(io, &z->open);
+    }
+    io_size(io, &c->oldest);
+    io_run(io, &c->clean, &c->n_clean, &c->clean_cap, sizeof *c->clean); /* a run of a pair is words alone */
+    io_run(io, &c->line, &c->n_line, &c->line_cap, sizeof *c->line);
+    io_size(io, &c->n_seg); /* the stretch that ended at the last symbol heard is taught as it is heard: its symbols are not kept */
+    if (!io->out) free(c->seg), c->seg = NULL, c->seg_cap = 0;
+    io_run(io, &c->undo, &c->n_undo, &c->undo_cap, sizeof *c->undo);
+    io_size(io, &c->n_news); /* NONE: a stretch passed over */
+    io_fixed(io, &c->news, c->n_news == NONE ? 0 : c->n_news, sizeof *c->news);
+    if (!io->out) c->news_cap = (c->n_news == NONE ? 0 : c->n_news) + 1;
+    io_size(io, &c->stood), io_bool(io, &c->own);
+    io_size(io, &c->n_named);
+    if (!io->out) free(c->named), c->named = nought(c->n_named + 1, sizeof *c->named), c->named_cap = c->n_named + 1;
+    for (size_t m = 0; m < c->n_named; m++) {
+        Named_at *a = &c->named[m];
+        io_size(io, &a->try), io_size(io, &a->version), io_run(io, &a->asked, &a->n_asked, &a->asked_cap, sizeof *a->asked);
+        io_said(io, &a->answer), io_bool(io, &a->has_answer);
+    }
+}
+
+void steps_io(Io *io, Steps *s) {
+    io_word(io, "steps");
+    if (!io->out) { /* what it held let go: it is made again as written */
+        Crew *crew = s->crew;
+        bool grows = s->grows;
+        steps_free(s), *s = (Steps){.crew = crew, .grows = grows};
+    }
+    io_size(io, &s->kinds), io_size(io, &s->heard), io_words(io, &s->count, s->kinds, NULL);
+    io_size(io, &s->n_place), io_size(io, &s->here);
+    if (!io->out) s->place = nought(s->n_place + 1, sizeof *s->place);
+    for (size_t k = 0; k < s->n_place; k++) io_course(io, &s->place[k]);
+    io_size(io, &s->n_tries), io_size(io, &s->n_dead);
+    if (!io->out) s->tries = nought(s->n_tries + 1, sizeof *s->tries), s->tries_cap = s->n_tries + 1;
+    for (size_t i = 0; i < s->n_tries; i++) io_try(io, s, &s->tries[i]);
+    io_size(io, &s->n_pair);
+    if (!io->out) s->pair = nought(s->n_pair + 1, sizeof *s->pair), s->pair_cap = s->n_pair + 1;
+    for (size_t at = 0; at < s->n_pair; at++) {
+        Reveals *p = &s->pair[at];
+        io_size(io, &p->n_passages);
+        if (!io->out) p->passage = nought(p->n_passages + 1, sizeof *p->passage), p->passages_cap = p->n_passages + 1;
+        for (size_t i = 0; i < p->n_passages; i++) io_passage(io, &p->passage[i]);
+        io_run(io, &p->tries, &p->n_tries, &p->tries_cap, sizeof *p->tries);
+        io_size(io, &p->live), io_bool(io, &p->dead), io_size(io, &p->rest), io_size(io, &p->reveal);
+    }
+    io_words(io, &s->pair_order, s->n_pair, NULL);
+    if (!io->out) s->pair_order = resized(s->pair_order, s->pair_cap, sizeof *s->pair_order); /* its room the pairs' (pair_made) */
+    io_run(io, &s->kept, &s->n_kept, &s->kept_cap, sizeof *s->kept);
+    io_bool(io, &s->tellers), io_size(io, &s->ends);
+}
+
+/* A room of n words written whole, nought past what it holds (*cap of them): read, a room of n words. */
+static void io_whole(Io *io, size_t **at, size_t *cap, size_t n) {
+    if (io->out) {
+        size_t *w = nought(n + 1, sizeof *w);
+        if (*at) memcpy(w, *at, (*cap < n ? *cap : n) * sizeof *w);
+        io_bytes(io, w, n * sizeof *w), free(w);
+    } else io_words(io, at, n, cap);
+}
+
+static void io_named(Io *io, Named *m) {
+    io_size(io, &m->len);
+    io_fixed(io, &m->sym, m->len, sizeof *m->sym), io_fixed(io, &m->n, m->len, sizeof *m->n);
+    if (!io->out) m->cap = m->len + 1;
+}
+
+static void io_ring(Io *io, Ring *g, bool of_turn) {
+    io_size(io, &g->period), io_size(io, &g->at), io_size(io, &g->kept_at);
+    if (of_turn) io_words(io, &g->line, g->period, NULL);
+    else if (!io->out) g->line = NULL;
+}
+
+/* The counts on the card, as octets: brought back, or laid where they are read again (as rings_surface lays them): the ground's by
+ * place, by context and by coarse zone, the figures' the same, and the names' pools the same. */
+enum { G_PLACE, G_CONTEXT, F_PLACE, F_CONTEXT, G_COARSE, F_COARSE, P_PLACE, P_CONTEXT, P_COARSE, COUNTS };
+static void io_card(Io *io, Rings *r) {
+    RingOps *o = &r->on;
+    size_t room[COUNTS] = {by_place_room(r), by_context_room(r), r->laid * fig_place_room(r), r->laid * fig_context_room(r),
+                           r->zones_c ? by_coarse_room(r) : 0, r->zones_c ? r->laid * fig_coarse_room(r) : 0, r->pools_laid * fig_place_room(r),
+                           r->pools_laid * fig_context_room(r), r->zones_c ? r->pools_laid * fig_coarse_room(r) : 0}, all = 0;
+    for (size_t i = 0; i < COUNTS; i++) all = hold_sum(all, room[i], "the rings' counts");
+    unsigned char *b = malloc(all + 1), *at[COUNTS];
+    for (size_t i = 0, off = 0; i < COUNTS; off += room[i++]) at[i] = b + off;
+    if (io->out) {
+        size_t addr[COUNTS] = {o->g_place, o->g_context, o->f_place, o->f_context, o->g_coarse, o->f_coarse, o->p_place, o->p_context, o->p_coarse};
+        for (size_t i = 0; i < COUNTS; i++)
+            if (room[i]) card_get(r->card, at[i], addr[i], room[i]);
+        io_bytes(io, b, all);
+    } else {
+        io_bytes(io, b, all);
+        unlay(r);
+        size_t *span[] = {&o->f_place, &o->f_context, &o->p_place, &o->p_context, &o->p_coarse};
+        for (size_t k = 0; k < sizeof span / sizeof *span; k++) *span[k] = card_span(r->card);
+        o->g_place = card_alloc(r->card, room[G_PLACE]), o->g_context = card_alloc(r->card, room[G_CONTEXT]);
+        card_hold(r->card, o->f_place, room[F_PLACE]), card_hold(r->card, o->f_context, room[F_CONTEXT]);
+        card_put(r->card, o->g_place, at[G_PLACE], room[G_PLACE]), card_put(r->card, o->g_context, at[G_CONTEXT], room[G_CONTEXT]);
+        if (room[F_PLACE]) card_put(r->card, o->f_place, at[F_PLACE], room[F_PLACE]), card_put(r->card, o->f_context, at[F_CONTEXT], room[F_CONTEXT]);
+        o->zones_c = r->zones_c;
+        if (r->zones_c) {
+            o->g_coarse = card_alloc(r->card, room[G_COARSE]), o->f_coarse = card_span(r->card), card_hold(r->card, o->f_coarse, room[F_COARSE]);
+            card_put(r->card, o->g_coarse, at[G_COARSE], room[G_COARSE]);
+            if (room[F_COARSE]) card_put(r->card, o->f_coarse, at[F_COARSE], room[F_COARSE]);
+        }
+        if (room[P_PLACE]) {
+            card_hold(r->card, o->p_place, room[P_PLACE]), card_hold(r->card, o->p_context, room[P_CONTEXT]);
+            card_put(r->card, o->p_place, at[P_PLACE], room[P_PLACE]), card_put(r->card, o->p_context, at[P_CONTEXT], room[P_CONTEXT]);
+        }
+        if (room[P_COARSE]) card_hold(r->card, o->p_coarse, room[P_COARSE]), card_put(r->card, o->p_coarse, at[P_COARSE], room[P_COARSE]);
+        card_wait(r->card);
+    }
+    free(b);
+}
+
+void rings_io(Io *io, Rings *r) {
+    io_word(io, "rings");
+    if (r->names || r->n_clocks || r->entry || r->peer.self || r->timed || r->relative)
+        refuse("rings with a tier, a clock or a second reader written: theirs is not written yet");
+    if (r->n_wait) refuse("rings written with turns waiting: settle them first (rings_settle)");
+    size_t K = r->kinds, first = r->first;
+    io_size(io, &K), io_size(io, &first);
+    if (K != r->kinds || first != r->first) refuse("rings of other kinds");
+    if (!io->out) figures_free(r), tried_free(r);
+    bool *truth[] = {&r->reading, &r->eligible, &r->unpaired, &r->unnamed, &r->fine, &r->wait_closed, &r->whole, &r->knows, &r->heard_close,
+                     &r->undealt, &r->q_said, &r->in_run, &r->centred, &r->zoned, &r->by_name, &r->follows, &r->origin};
+    for (size_t i = 0; i < sizeof truth / sizeof *truth; i++) io_bool(io, truth[i]);
+    size_t *word[] = {&r->predicted, &r->unsupported, &r->heard, &r->ticks, &r->last, &r->root, &r->places, &r->contexts, &r->bands, &r->nodes,
+                      &r->band_contexts, &r->ringed, &r->fresh, &r->fresh_moves, &r->turns, &r->since_founded, &r->code, &r->ground_code,
+                      &r->scored, &r->laid, &r->saying, &r->other, &r->closed, &r->began, &r->others, &r->cut, &r->runs, &r->best_was,
+                      &r->zones_c, &r->upleft, &r->zones, &r->n_pool, &r->pools_laid, &r->gap, &r->prior, &r->pre};
+    for (size_t i = 0; i < sizeof word / sizeof *word; i++) io_size(io, word[i]);
+    RingOps *o = &r->on; /* the numbers its kernels were last given (their addresses are laid again) */
+    size_t *ops[] = {&o->kinds, &o->places, &o->contexts, &o->n_turn, &o->n_figure, &o->batch, &o->group, &o->bands, &o->digits, &o->band_contexts,
+                     &o->ringed, &o->pools};
+    for (size_t i = 0; i < sizeof ops / sizeof *ops; i++) io_size(io, ops[i]);
+    if (!io->out) for (size_t i = 0; i < r->n_ring; i++) free(r->ring[i].line);
+    io_size(io, &r->n_ring);
+    if (!io->out) free(r->ring), r->ring = nought(r->n_ring + 1, sizeof *r->ring), r->ring_cap = r->n_ring + 1;
+    for (size_t i = 0; i < r->n_ring; i++) io_ring(io, &r->ring[i], true);
+    io_size(io, &r->n_above);
+    if (!io->out) free(r->above), r->above = nought(r->n_above + 1, sizeof *r->above), r->above_cap = r->n_above + 1;
+    for (size_t i = 0; i < r->n_above; i++) io_ring(io, &r->above[i], false);
+    io_size(io, &r->n_tried);
+    if (!io->out) free(r->tried), r->tried = nought(r->n_tried + 1, sizeof *r->tried), r->tried_cap = r->n_tried + 1;
+    for (size_t i = 0; i < r->n_tried; i++) {
+        Tried *t = &r->tried[i];
+        io_size(io, &t->period), io_size(io, &t->at), io_size(io, &t->n);
+        io_words(io, &t->count, hold_product(hold_product(t->period, r->places, "a table"), BAND, "a table"), NULL);
+    }
+    io_size(io, &r->n_figure);
+    if (!io->out) free(r->figure), r->figure = nought(r->n_figure + 1, sizeof *r->figure), r->figure_cap = r->n_figure + 1;
+    for (size_t c = 0; c < r->n_figure; c++) {
+        Figure *f = &r->figure[c];
+        io_size(io, &f->held), io_words(io, &f->held_at, upper_places(r), NULL), io_size(io, &f->weight), io_size(io, &f->moves);
+        io_named(io, &f->before), io_named(io, &f->after), io_size(io, &f->then);
+    }
+    io_run(io, &r->turn, &r->n_turn, &r->turn_cap, sizeof *r->turn);
+    io_size(io, &r->ended_n), io_fixed(io, &r->ended, r->ended_n << 1, sizeof *r->ended);
+    if (!io->out) r->ended_cap = (r->ended_n << 1) + 1;
+    if (r->knows) { /* the mirror on the cores: the ground's counts, then the figures' */
+        size_t cp = fig_place_room(r) / sizeof(size_t), cc = fig_context_room(r) / sizeof(size_t), ck = fig_coarse_room(r) / sizeof(size_t);
+        io_words(io, &r->k_place, by_place_room(r) / sizeof(size_t), NULL), io_words(io, &r->k_context, by_context_room(r) / sizeof(size_t), NULL);
+        if (r->zones_c) io_words(io, &r->k_coarse, by_coarse_room(r) / sizeof(size_t), NULL);
+        io_size(io, &r->kf_cap);
+        size_t F = r->n_figure < r->kf_cap ? r->n_figure : r->kf_cap;
+        if (!io->out) {
+            free(r->kf_place), free(r->kf_context), free(r->kf_coarse);
+            r->kf_place = nought(hold_product(r->kf_cap, cp, "the figures' mirror") + 1, sizeof(size_t));
+            r->kf_context = nought(hold_product(r->kf_cap, cc, "the figures' mirror") + 1, sizeof(size_t));
+            r->kf_coarse = r->zones_c ? nought(hold_product(r->kf_cap, ck, "the figures' mirror") + 1, sizeof(size_t)) : NULL;
+        }
+        io_bytes(io, r->kf_place, F * cp * sizeof(size_t)), io_bytes(io, r->kf_context, F * cc * sizeof(size_t));
+        if (r->zones_c) io_bytes(io, r->kf_coarse, F * ck * sizeof(size_t));
+    }
+    io_whole(io, &r->live, &r->live_cap, (r->n_figure + 1) << 1); /* the weights as the turn is heard, and the figures' shares there */
+    io_whole(io, &r->q, &r->q_cap, (r->n_figure + 1) * K);
+    io_size(io, &r->o_cap);
+    io_words(io, &r->o_seen, r->o_cap, NULL), io_words(io, &r->o_began, r->o_cap, NULL), io_words(io, &r->pool_of, r->o_cap, NULL);
+    io_card(io, r);
 }

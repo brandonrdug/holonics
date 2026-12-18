@@ -239,6 +239,10 @@ void rings_surface(Rings *r, Card *card); /* the counts moved to another card (N
  * when what she has heard doubles the period that saves most is kept. */
 void rings_hear(Rings *r, size_t sym);
 void rings_settle(Rings *r); /* every turn waiting scored and joined: to be called once the world heard unsaid has been heard */
+/* The rings written whole (io->out) or read back into rings made as they were (rings_init, the caller's fields set): their rings,
+ * tries, figures, names and the turn being heard, the counts on the card brought back for it and laid again where they are read.
+ * No turn may wait to be scored (rings_settle first). */
+void rings_io(Io *io, Rings *r);
 
 size_t rings_places(const Rings *r); /* a whole turn's places */
 size_t rings_place(const Rings *r);  /* the place she is at in it */
@@ -392,6 +396,8 @@ size_t counters_letter_as(Counters *c, size_t sym, size_t heard);
  * share after any. A closer whose letter is not the innermost has next to no share, and the innermost letter's closer more than
  * its own. One, for every kind, while no pair is kept. */
 void counters_tilts(const Counters *c, size_t *tilt);
+/* The counters written whole, or read back into counters made with the same kinds (counters_init). */
+void counters_io(Io *io, Counters *c);
 
 /* ---- steps --------------------------------------------------------------------------------------------------------------- */
 
@@ -561,6 +567,8 @@ void steps_enter(Steps *s, size_t k);    /* place k's line becomes the one heard
  * foretold most, and NONE where two have foretold as much. */
 size_t steps_said(Steps *s);
 size_t steps_said_at(const Steps *s, size_t place); /* the same at place k, where many places tell at once and nothing moves */
+/* The steps written whole, or read back into steps made with the same kinds (steps_init, the caller's crew and grows set). */
+void steps_io(Io *io, Steps *s);
 
 /* The counters and the steps as knowers of a medium's symbols, each through the one door (src/simplex, simplex_tell). The
  * counters' state is the innermost letter open, a kind of state each, and they say every kind's tilt under it, nothing while
