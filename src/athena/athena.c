@@ -150,7 +150,8 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
         size_t m = 0;
         for (size_t k = 0; k < places; k++)
             if (at[k] + t < at[k + 1]) place[m] = k, sym[m++] = buf[at[k] + t];
-        size_t was_ms = now_ms(a), was_cls = h->hold.n_cls, was_reads = a->reg.reads, was_kept = a->st.n_kept;
+        size_t was_ms = now_ms(a), was_cls = h->hold.n_cls, was_reads = a->reg.reads, was_kept = a->st.n_kept, was_heard = a->st.heard;
+        bool compacted = false;
         holarchy_moment(h, m, place, sym);
         size_t took = now_ms(a) - was_ms;
         if (a->log && hold_places(took) >= HOLD_FRACTION) /* a moment of half a minute or more: what grew in it */
@@ -161,12 +162,12 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
             a->dropped = true;
             return free(at), (void)0;
         }
-        if (a->budget && h->lv[0].m.n_v > a->budget) holarchy_compact(h, a->budget - (a->budget >> 1 >> 1));
+        if (a->budget && h->lv[0].m.n_v > a->budget) holarchy_compact(h, a->budget - (a->budget >> 1 >> 1)), compacted = true;
         else if (a->budget && h->n > 1 && h->lv[1].m.n_v > a->budget) /* level 1 past the same bound: every level compacted by the
                                                                         * share that brings it to three quarters (level 1 grows on the
                                                                         * web's units faster than the bottom: 5 million vertices after
                                                                         * the rung, 13 million a third into f3) */
-            holarchy_compact(h, (size_t)((unsigned __int128)h->lv[0].m.n_v * (a->budget - (a->budget >> 1 >> 1)) / h->lv[1].m.n_v));
+            holarchy_compact(h, (size_t)((unsigned __int128)h->lv[0].m.n_v * (a->budget - (a->budget >> 1 >> 1)) / h->lv[1].m.n_v)), compacted = true;
         if (a->save_to && t == a->save_at) {
             FILE *sf = fopen(a->save_to, "wb");
             if (!sf || fwrite(&t, sizeof t, 1, sf) != 1) refuse("a holarchy to save");
@@ -181,6 +182,12 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
             if (a->progress) a->progress(a, t + 1, most);
             if (a->steps_most && !bare) steps_bound(&a->st, a->steps_most);
         }
+        size_t held = a->held_most && a->log ? a->held_most() : 0;
+        if (held > a->held_told + (a->held_told >> 1 >> 1 >> 1)) /* the cores' most memory raised by an eighth: in which moment, and
+                                                                     * what it did */
+            fprintf(a->log, "athena: moment %zu raised the cores' memory at most to %zu MB in %zu ms (vertices %zu and %zu%s; the steps heard %zu to %zu)\n",
+                    t, held, now_ms(a) - was_ms, h->lv[0].m.n_v, h->n > 1 ? h->lv[1].m.n_v : 0, compacted ? ", compacted" : "", was_heard, a->st.heard),
+                a->held_told = held;
     }
     holarchy_heard(h);
     free(at);
