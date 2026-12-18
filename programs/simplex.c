@@ -116,9 +116,31 @@ static void run_tubes(Card *card) {
     Simplex s;
     simplex_init(&s, card);
     const char *text = "the cat sat on the mat, the rat sat on the hat. ";
+    /* After restoring a short prefix, the first new depth is already
+     * allocated. Its uninitialised room must not count as evidence. */
+    Simplex resumed;
+    size_t saved_depth = 0;
     for (size_t lap = 0; lap < 6; lap++) {
         simplex_reset_wave(&s);
-        for (const char *p = text; *p; p++) (void)simplex_step(&s, (unsigned char)*p);
+        if (!card && lap) simplex_reset_wave(&resumed);
+        for (const char *p = text; *p; p++) {
+            size_t y = simplex_step(&s,(unsigned char)*p);
+            if (card) continue;
+            if (!saved_depth) {
+                FILE *file = tmpfile();
+                if (!file) refuse("a persistence test file");
+                simplex_init(&resumed,NULL);
+                simplex_save(&s,file), rewind(file), simplex_load(&resumed,file), fclose(file);
+                saved_depth = resumed.tally_len;
+                if (saved_depth < resumed.tally_cap) resumed.tally[saved_depth] = (Tally){127,391};
+            } else if (simplex_step(&resumed,(unsigned char)*p) != y || resumed.heard_flow != s.heard_flow ||
+                       resumed.tally_len != s.tally_len || memcmp(resumed.tally,s.tally,s.tally_len*sizeof(Tally)))
+                refuse("a new depth inherited a count on resume");
+        }
+    }
+    if (!card) {
+        if (resumed.tally_len <= saved_depth) refuse("no new depth after resume");
+        simplex_free(&resumed);
     }
     size_t classes = 0, carried = 0, missed = 0;
     for (size_t w = 0; w < s.tube_len; w++)

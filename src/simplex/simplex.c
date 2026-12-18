@@ -82,7 +82,10 @@ static size_t product(size_t a, size_t b, const char *what) {
 
 static Tally *tally_at(Simplex *s, size_t depth) {
     if (depth >= s->tally_len) {
-        s->tally = nought_for(s->tally, &s->tally_cap, depth + 1, sizeof *s->tally);
+        /* Capacity can include an unused row after a load. Initialise
+         * every newly live depth, including one already in that room. */
+        s->tally = room_for(s->tally, &s->tally_cap, depth + 1, sizeof *s->tally);
+        memset(s->tally+s->tally_len,0,(depth+1-s->tally_len)*sizeof *s->tally);
         s->tally_len = depth + 1;
     }
     return &s->tally[depth];
