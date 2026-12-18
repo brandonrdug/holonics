@@ -8,7 +8,8 @@
  *   athena next   DIR FILE ...         the one segment that comes next among the files, none once each is heard to its end (exit
  *                                      status 2): a chain of runs, each a segment
  *   athena ask    DIR PANEL [Q ...]    a panel's rows, each in a process forked from her, as `holarchy panel` prints them; nothing is
- *                                      learned (Q: shown=FILE:M, twice at most, judge=FILE, asks=N, gauge=KINDS, forks=K)
+ *                                      learned (Q: shown=FILE:M, twice at most, judge=FILE, asks=N, gauge=KINDS, forks=K,
+ *                                      drawn=FILE: her drawings as one picture, a name a row)
  *   athena say    DIR PROMPT [N]       she writes N symbols after the prompt (sixty-four); nothing is learned
  *   athena talk   DIR                  a line in, heard at her place and learned; a line out; until the input ends
  *   athena status DIR                  what she has heard and her sizes
@@ -270,6 +271,7 @@ static void run_ask(const char *dir, const char *panel, int argc, char **argv) {
         else if (!strncmp(argv[i], "asks=", 5)) p.asks = strtoull(argv[i] + 5, NULL, 10);
         else if (!strncmp(argv[i], "gauge=", 6)) p.gauged = argv[i] + 6;
         else if (!strncmp(argv[i], "forks=", 6)) p.forks = strtoull(argv[i] + 6, NULL, 10);
+        else if (!strncmp(argv[i], "drawn=", 6)) p.drawn = argv[i] + 6;
         else fprintf(stderr, "athena: a question not known: %s\n", argv[i]), exit(1);
     panel_ask(&a, &p, stdout, stderr);
     athena_free(&a);
