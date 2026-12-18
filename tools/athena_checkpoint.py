@@ -23,6 +23,7 @@ from athena_curriculum import digest, parts, screen_stream, settings
 from athena_screen import LONG, panel_rows
 import athena_trace
 import logic_panel as lp
+import reads
 
 
 HEADER = b"file\toctets\tsha256\tsegment\tfrom\tto\tmoments\n"
@@ -68,6 +69,46 @@ def ledger(state, root):
     return paths
 
 
+def writing_cost(weight):
+    """A proper fallback for measurement only. Reserve one place per
+    octet in a 2^32 wave, retaining the full numerator until the log.
+    The issued angle and all the raw zero counts are still reported."""
+    wave = 1 << 32
+    if not 0 <= weight <= wave:
+        raise ValueError("choice outside the wave")
+    return (64 << reads.FRACTION) - reads.lg((wave-256)*weight + wave)
+
+
+def writing_receipt(folder, wanted, choices):
+    # Older instances only emitted the hearing receipt. A partial
+    # second reading is an error, even if the first one is complete.
+    if not choices:
+        return
+    targets = {key:len(ref) for key,_,ref in wanted if key.split(":")[0] in LONG and ref.strip(b".")}
+    if {k:len(v) for k,v in choices.items()} != targets:
+        raise ValueError("incomplete writing costs")
+    by = {}
+    with (folder/"selection.tsv").open("x",encoding="utf-8") as f:
+        print("row\tbytes\tflow_zero\tarc_zero\tpositive_lost\tflow_cost\tarc_cost",file=f)
+        for key,n in targets.items():
+            counts = Counter()
+            for x,y in choices[key]:
+                counts["flow_zero"] += x==0
+                counts["arc_zero"] += y==0
+                counts["lost"] += x>0 and y==0
+                counts["flow"] += writing_cost(x)
+                counts["arc"] += writing_cost(y)
+            counts["n"] = n
+            print(key,n,counts["flow_zero"],counts["arc_zero"],counts["lost"],
+                  counts["flow"],counts["arc"],sep="\t",file=f)
+            for kind in (key.split(":")[0],"all"):
+                by.setdefault(kind,Counter()).update(counts)
+    for kind,c in by.items():
+        unit = c["n"] << reads.FRACTION
+        print(f"selection {kind} letters={c['n']} flow-zero={c['flow_zero']} arc-zero={c['arc_zero']} "
+              f"lost={c['lost']} flow-mb={1000*c['flow']//unit} arc-mb={1000*c['arc']//unit}")
+
+
 def receipts(folder, panel):
     wanted = list(panel_rows(panel))
     with (folder / "ask.tsv").open(encoding="utf-8", errors="replace", newline="\n") as f:
@@ -76,7 +117,7 @@ def receipts(folder, panel):
         lines = f.readlines()
     if [row[0] for row in table if len(row) == 4] != [key for key, _, _ in wanted] or len(table) != len(wanted):
         raise ValueError("incomplete writes")
-    raw, flows, totals = {}, {}, {}
+    raw, flows, totals, choices = {}, {}, {}, {}
     for row in lines:
         if row.startswith("gauge octets="):
             key, value = row.split("=", 1)[1].split(" ", 1)
@@ -84,11 +125,17 @@ def receipts(folder, panel):
         elif row.startswith("gauge flows="):
             key, *values = row.split("=", 1)[1].split()
             flows[key] = [int(v) for v in values]
+        elif row.startswith("gauge choices="):
+            key, *values = row.split("=",1)[1].split()
+            if key in choices:
+                raise ValueError("duplicate writing cost")
+            choices[key] = [tuple(map(int,v.split("/"))) for v in values]
         elif row.startswith("gauge row="):
             m = re.match(r"gauge row=(\S+) her write millibits a letter=(\d+) of (\d+).*?world-zero=(\d+) raster-octets=(\d+)", row)
             if not m:
                 raise ValueError("missing byte totals")
             totals[m[1]] = tuple(map(int,m.groups()[1:]))
+    writing_receipt(folder,wanted,choices)
     per_kind = {}
     with (folder / "writes.txt").open("x", encoding="utf-8") as out:
         for key, prompt, ref in wanted:

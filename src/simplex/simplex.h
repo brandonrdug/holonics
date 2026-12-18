@@ -427,6 +427,11 @@ size_t simplex_port_holders(const Simplex *s, size_t sym);
 /* The one step: world_sym clamps the boundary (listening); NONE leaves it free (writing). Returns what she said: her best guess
  * when listening, the symbol dealt when writing. */
 size_t simplex_step(Simplex *s, size_t world_sym);
+/* At a clamped writing step the receiver supplies the successor.
+ * Price it under both the current flow and the final circle of
+ * choices before following it. Neither counts as a lesson. */
+typedef struct { size_t symbol, flow, arc; } Choice;
+size_t simplex_clamp(Simplex *s, Choice *choice);
 
 /* The boundary set by another part of her: the symbol moves the medium on as a heard one would, and nothing learns. */
 void simplex_follow(Simplex *s, size_t sym);

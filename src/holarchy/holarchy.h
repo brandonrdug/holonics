@@ -395,6 +395,7 @@ size_t holarchy_write(Holarchy *h, size_t *out, size_t cap);
 
 /* One bottom symbol from the bottom's wave, every level moving on as when she hears; NONE where she has heard nothing. */
 size_t holarchy_say(Holarchy *h);
+void holarchy_clamp(Holarchy *h, Choice *choice); /* cost and follow the next symbol as a writer, from a disposable question */
 /* A wall: a unit of level 0 (a symbol of level 1) known to come, `near` (to 2^-16) the chance it comes now or next, its place
  * floating. At her place, the unit level 1 says next, each candidate (a unit heard after the last unit level 1 heard or said
  * there, and the wall) driven by its flow met by the flow that comes back to it from the wall (the wall's flow had she said it;

@@ -142,7 +142,7 @@ static unsigned char *asked_apart(Athena *a, size_t forks, size_t n, size_t alon
     fflush(stdout), fflush(stderr);
     Rings *rings = &a->rings;
     bool served = a->card && card_processors(a->card) > 1 && rings->zoned && rings->n_ring && rings->n_figure;
-    bool reuse = resident(a);
+    bool reuse = resident(a) && groups; /* one process per reference passage, which can introduce new ports */
     if (served) { /* the whole turns named on the card, for every process */
         apart = (Apart){rings_places(rings), rings->n_figure, 0, NULL};
         apart.slot = sizeof(size_t) + (apart.n << 1) * sizeof(Met) + (((apart.F + 1) << 1) << 1) * sizeof(size_t);
@@ -253,10 +253,14 @@ typedef struct {
 } Answer;
 enum { GAUGE_HER, GAUGE_HER_N, GAUGE_WORLD, GAUGE_WORLD_N, GAUGE_HER_ZERO, GAUGE_WORLD_ZERO, GAUGE_PIXELS, GAUGE_WORDS };
 
-/* A row of the gauge's kinds: her write heard back after its prompt, then the world's own going-on (none for a free write, whose
- * going-on is dots), each from where the hearing left her: what their letters cost her, and how many. */
+/* Give each passage a fresh process. Even a passage which teaches
+ * nothing can introduce a port for a formerly unseen symbol. A
+ * successor may not be present until after its price is read. */
+enum { BACK, HEARD, SAID };
 static void ask_gauged(void *ctx, size_t i, unsigned char *out) {
     const Gauged *g = ctx;
+    size_t ways = g->p->choices ? 3 : 2, way = i % ways;
+    i /= ways;
     const char *line = g->line[g->row[i]], *tab1 = strchr(line, '\t'), *tab2 = strchr(tab1 + 1, '\t');
     const Answer *mine = (const Answer *)(g->answers + g->row[i] * g->each);
     char prompt[4096];
@@ -265,18 +269,38 @@ static void ask_gauged(void *ctx, size_t i, unsigned char *out) {
         if (c[0] == '\\' && (c[1] == 'n' || c[1] == 't')) prompt[w++] = c[1] == 'n' ? '\n' : '\t', c++;
         else prompt[w++] = *c;
     prompt[w] = 0;
-    n = mine->length;
-    for (size_t j = 0; j < n; j++) {
-        sym[j] = mine->raw[j];
-        if (g->a->made.sight && sym[j] - g->a->made.first < g->a->made.kinds) got[GAUGE_PIXELS]++;
+    if (way == BACK) {
+        n = mine->length;
+        for (size_t j = 0; j < n; j++) {
+            sym[j] = mine->raw[j];
+            if (g->a->made.sight && sym[j] - g->a->made.first < g->a->made.kinds) got[GAUGE_PIXELS]++;
+        }
+        got[GAUGE_HER] = heard_back(g->a, prompt, sym, n, &got[GAUGE_HER_ZERO], NULL), got[GAUGE_HER_N] = n;
+        memcpy(out, got, sizeof got);
+        return;
     }
-    got[GAUGE_HER] = heard_back(g->a, prompt, sym, n, &got[GAUGE_HER_ZERO], NULL), got[GAUGE_HER_N] = n;
     bool dots = true;
     for (const char *c = tab2 + 1; *c && dots; c++) dots = *c == '.';
     if (!dots) {
         n = unescaped_syms(tab2+1,sym,ROW_BYTES);
-        size_t *f = g->p->prices ? (size_t *)out + GAUGE_WORDS : NULL;
-        got[GAUGE_WORLD] = heard_back(g->a,prompt,sym,n,&got[GAUGE_WORLD_ZERO],f), got[GAUGE_WORLD_N] = n;
+        size_t *record = (size_t *)out + GAUGE_WORDS;
+        got[GAUGE_WORLD_N] = n;
+        if (way == HEARD)
+            got[GAUGE_WORLD] = heard_back(g->a,prompt,sym,n,&got[GAUGE_WORLD_ZERO],g->p->prices ? record : NULL);
+        else {
+            /* The ordinary receipt prices a passage on hearing. The
+             * other question is what would fit on the writer's circle
+             * after exactly this prefix, including the spent counts.
+             * Follow a symbol only after measuring both quantities. */
+            Holarchy *h = &g->a->h;
+            panel_afresh(g->a), holarchy_reset(h);
+            for (const char *c = prompt; *c; c++) holarchy_hear(h,(unsigned char)*c);
+            for (size_t j = 0; j < n; j++) {
+                Choice choice = {.symbol=sym[j]};
+                holarchy_clamp(h,&choice);
+                *record++ = choice.flow, *record++ = choice.arc;
+            }
+        }
     }
     memcpy(out, got, sizeof got);
 }
@@ -444,11 +468,13 @@ static void gauge(Athena *a, const Panel *p, char (*line)[4096], size_t n_rows, 
             if (strcspn(k, ",") == len && !strncmp(line[i], k, len)) row[n_g++] = i;
     }
     Gauged gd = {a, p, line, answers, each, row};
-    size_t fields = GAUGE_WORDS + (p->prices ? ROW_BYTES : 0);
-    size_t *got = n_g ? (size_t *)asked_apart(a, p->forks, n_g, 0, 0, 1, fields * sizeof(size_t), ask_gauged, &gd) : NULL;
+    size_t ways = p->choices ? 3 : 2, fields = GAUGE_WORDS + (p->choices ? ROW_BYTES*2 : p->prices ? ROW_BYTES : 0);
+    size_t tasks = hold_product(n_g,ways,"a gauge's passages");
+    size_t *got = n_g ? (size_t *)asked_apart(a, p->forks, tasks, 0, 0, 1, fields * sizeof(size_t), ask_gauged, &gd) : NULL;
     size_t (*by_kind)[GAUGE_WORDS + 1] = calloc(kinds_cap, sizeof *by_kind), *first = calloc(kinds_cap, sizeof *first);
     for (size_t i = 0; i < n_g; i++) {
-        const size_t *x = got + i * fields, len = strcspn(line[row[i]], ":\t");
+        size_t *x = got + (i*ways+HEARD)*fields, len = strcspn(line[row[i]], ":\t");
+        for (size_t j = 0; j < GAUGE_WORDS; j++) x[j] += got[(i*ways+BACK)*fields+j];
         size_t k = 0;
         fprintf(log, "gauge row=%.*s her write millibits a letter=%zu of %zu", (int)strcspn(line[row[i]], "\t"), line[row[i]],
                 x[GAUGE_HER_N] ? (x[GAUGE_HER] * 1000 / x[GAUGE_HER_N]) >> HOLD_FRACTION : 0, x[GAUGE_HER_N]);
@@ -478,6 +504,14 @@ static void gauge(Athena *a, const Panel *p, char (*line)[4096], size_t n_rows, 
             for (size_t j = 0; j < x[GAUGE_WORLD_N]; j++) fprintf(log," %zu",x[GAUGE_WORDS+j]);
             fputc('\n',log);
         }
+        if (p->choices && x[GAUGE_WORLD_N]) {
+            const size_t *r = got + (i*ways+SAID)*fields;
+            if (r[GAUGE_WORLD_N] != x[GAUGE_WORLD_N]) refuse("a changed writing passage");
+            r += GAUGE_WORDS;
+            fprintf(log,"gauge choices=%.*s",(int)strcspn(line[row[i]],"\t"),line[row[i]]);
+            for (size_t j = 0; j < x[GAUGE_WORLD_N]; j++, r += 2) fprintf(log," %zu/%zu",r[0],r[1]);
+            fputc('\n',log);
+        }
         while (k < n_kinds && (strcspn(line[first[k]], ":\t") != len || strncmp(line[first[k]], line[row[i]], len))) k++;
         if (k == n_kinds) first[n_kinds++] = row[i];
         for (size_t q = 0; q < GAUGE_WORDS; q++) by_kind[k][q] += x[q];
@@ -490,7 +524,7 @@ static void gauge(Athena *a, const Panel *p, char (*line)[4096], size_t n_rows, 
         if (b[GAUGE_WORLD_N]) fprintf(log, ", the world's own going-on=%zu of %zu", (b[GAUGE_WORLD] / b[GAUGE_WORLD_N] * 1000) >> HOLD_FRACTION, b[GAUGE_WORLD_N]);
         fprintf(log, ", zero-flow=%zu world-zero=%zu raster-octets=%zu\n", b[GAUGE_HER_ZERO], b[GAUGE_WORLD_ZERO], b[GAUGE_PIXELS]);
     }
-    if (got) munmap(got, n_g * fields * sizeof(size_t) + 1);
+    if (got) munmap(got, tasks * fields * sizeof(size_t) + 1);
     free(row), free(by_kind), free(first);
 }
 

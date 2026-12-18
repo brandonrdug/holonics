@@ -2986,6 +2986,9 @@ static void moment_finished(Simplex *s, Heard *out) {
 /* ---- her writing on the card ------------------------------------------------------------------------------------------- */
 
 void simplex_write_on(Simplex *s, Card *card) {
+    /* These arrays belong to the old device. A question can
+     * detach after a saying has already used that device. */
+    if (s->writes.card != card) writes_free(s), s->writes = (Writes){0};
     s->writes.card = card;
     if (card && card != s->card) card_load(card, "simplex", simplex_lanes);
 }
@@ -3225,10 +3228,10 @@ static size_t weighed(const Simplex *s, const size_t *tilt, size_t p) { /* port 
     return simplex_weighed(t, s->weight[s->weigh_key[p]]);
 }
 
-size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to) {
+static size_t write_port(Simplex *s, const size_t *tilt, size_t from, size_t to, Choice *choice) {
     Writes *w = &s->writes;
     size_t np = s->n_ports, best_p = NONE, best_f = 0;
-    bool card = w->card && ground_in_order(s) && !s->learns;
+    bool card = !choice && w->card && ground_in_order(s) && !s->learns;
     WriteOps o = {0};
     if (card) flow_on_card(s, &o);
     else simplex_flow(s);
@@ -3296,18 +3299,41 @@ size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to) {
         while (ckd_mul(&z, all_d >> shift, top_r)) shift++;
         for (size_t p = 0; p < np; p++) drive[p] = (drive[p] >> shift) * weighed(s, tilt, p);
     }
-    y = simplex_pick(s, drive);
+    if (!choice) y = simplex_pick(s, drive);
+    else {
+        /* Use the same cumulative endpoints as simplex_pick_of.
+         * A positive flow can be rounded out before or during the
+         * last division. Measure both before admitting a new port. */
+        size_t x = choice->symbol, p = x < s->port_of_len ? s->port_of[x] : NONE;
+        choice->flow = choice->arc = 0;
+        if (p != NONE) {
+            size_t total = 0, lower = 0, down = 0;
+            for (size_t i = 0; i < np; i++) {
+                if (i == p) lower = total;
+                total = sum(total,drive[i],"the choices");
+            }
+            while ((total >> down) > s->wave) down++;
+            choice->flow = s->flow[p];
+            choice->arc = total ? on_circle(s,lower+drive[p],total,down)-on_circle(s,lower,total,down)
+                                : p ? 0 : s->wave;
+        }
+        y = simplex_ensure_port(s,x);
+    }
     free(drive);
     return y;
 }
 
-size_t simplex_step(Simplex *s, size_t world_sym) {
+size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to) {
+    return write_port(s,tilt,from,to,NULL);
+}
+
+static size_t step_with(Simplex *s, size_t world_sym, Choice *choice) {
     if (s->laid.card) refuse("a step on the cores while the medium is laid on the card");
     if (world_sym != NONE) simplex_restore(s);
     if (world_sym != NONE && s->n_ports && ground_in_order(s)) return hear(s, world_sym, true);
     size_t y = NONE, said = NONE;
     if (world_sym == NONE && s->n_ports) {
-        y = simplex_write(s, NULL, 0, 0);
+        y = write_port(s,NULL,0,0,choice);
         said = s->port_sym[y];
         if (s->learns) tubes_return(s, y), counts_return(s, y), divide(s, y);
         else simplex_spend(s, y);
@@ -3337,6 +3363,13 @@ size_t simplex_step(Simplex *s, size_t world_sym) {
     hop(s, y);
     s->steps++, s->moments++;
     return said;
+}
+
+size_t simplex_step(Simplex *s, size_t world_sym) { return step_with(s,world_sym,NULL); }
+
+size_t simplex_clamp(Simplex *s, Choice *choice) {
+    if (s->learns || !s->n_ports || !choice || choice->symbol == NONE) refuse("a writing price");
+    return step_with(s,NONE,choice);
 }
 
 /* Where a running sum of the drives falls on the circle of W places: the arcs tile it exactly, the last ending at W. */

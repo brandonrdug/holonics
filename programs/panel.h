@@ -8,6 +8,7 @@ typedef struct {
     const char *rows;          /* the panel: a row a line, its label, its prompt and the world's own going-on, tab apart */
     const char *gauged;        /* the kinds of row whose writes are heard back for the gauge (a comma between) */
     bool prices;               /* the world's going-on's flows kept in the gauge's log, a symbol each */
+    bool choices;              /* also follow its letters through the writer, retaining the final arc sizes */
     size_t asks;               /* each name a raster began after, asked for so many times */
     const char *shown[2];      /* rasters kept back, shown for a name (the second counted apart), and how many of each */
     size_t shown_n[2];

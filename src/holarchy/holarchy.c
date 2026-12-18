@@ -1164,7 +1164,7 @@ void holarchy_close(Holarchy *h) {
     moment_ended(h, was);
 }
 
-size_t holarchy_say(Holarchy *h) {
+static size_t saying_step(Holarchy *h, Choice *choice) {
     Simplex *m = &h->lv[0].m;
     if (!m->n_ports) return NONE;
     size_t was = moment_begun(h, h->here), here = h->here;
@@ -1185,7 +1185,7 @@ size_t holarchy_say(Holarchy *h) {
         hold_class(h, hold_begin(t, t->seq + from, t->n_seq - from));
     }
     h->saying = true, knowers_tell(h, true, false), h->saying = false;
-    size_t said = simplex_step(m, NONE), most = m->most_flow, sym = said;
+    size_t said = choice ? simplex_clamp(m,choice) : simplex_step(m,NONE), most = m->most_flow, sym = said;
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].follow(h->knower[i].self, said);
     cut_taken(h);
     for (size_t k = 0; k < h->n; k++) { /* each level's run moves on; where it ends its unit closes and goes up */
@@ -1229,6 +1229,12 @@ size_t holarchy_say(Holarchy *h) {
     }
     moment_ended(h, was);
     return said;
+}
+
+size_t holarchy_say(Holarchy *h) { return saying_step(h,NULL); }
+
+void holarchy_clamp(Holarchy *h, Choice *choice) {
+    if (!h->asking || !choice || saying_step(h,choice) != choice->symbol) refuse("a forced passage");
 }
 
 size_t holarchy_walled(Holarchy *h, size_t wall, size_t near, const size_t *first, size_t n_first) {

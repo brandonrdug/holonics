@@ -132,6 +132,19 @@ class Fixture(unittest.TestCase):
         with self.assertRaises(ValueError):
             checkpoint.receipts(self.root,self.panel)
 
+    def test_arc_loss_is_distinct_from_absent_flow(self):
+        w = 1 << 32
+        self.assertEqual(checkpoint.writing_cost(0),32<<checkpoint.reads.FRACTION)
+        self.assertLess(checkpoint.writing_cost(w),checkpoint.writing_cost(1))
+        with self.assertRaises(ValueError):
+            checkpoint.writing_cost(w+1)
+        rows = [("world:0",b"q",b"abc")]
+        with self.assertRaises(ValueError):
+            checkpoint.writing_receipt(self.root,rows,{"world:0":[(0,0)]})
+        checkpoint.writing_receipt(self.root,rows,{"world:0":[(0,0),(1,0),(w,w)]})
+        got = (self.root/"selection.tsv").read_text().splitlines()[1].split()
+        self.assertEqual(got[:5],["world:0","3","1","2","1"])
+
     def test_ledger_is_inside_the_state(self):
         line = b"lesson\t7\tabc\t0\t0\t7\t3\n"
         state = checkpoint.FORMAT + struct.pack("@12N",*([0]*11),len(line)) + line

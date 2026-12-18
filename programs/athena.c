@@ -300,7 +300,8 @@ static int run_hear(const char *dir, char **paths, int n, bool one) {
 static void run_ask(const char *dir, const char *panel, int argc, char **argv) {
     static Athena a;
     loaded(&a, dir);
-    Panel p = {.rows = panel, .gauged = "prose,world,fresh,dialogue,code,theory,science,logic,math,transcript,harness,acts,wiki,books", .asks = 16, .prices = true};
+    Panel p = {.rows = panel, .gauged = "prose,world,fresh,dialogue,code,theory,science,logic,math,transcript,harness,acts,wiki,books",
+               .asks = 16, .prices = true, .choices = true};
     for (int i = 0; i < argc; i++)
         if (!strncmp(argv[i], "shown=", 6) && strrchr(argv[i], ':') && p.shown[0] && !p.shown[1])
             p.shown[1] = argv[i] + 6, p.shown_n[1] = strtoull(strrchr(argv[i], ':') + 1, NULL, 10), *strrchr(argv[i], ':') = 0;
@@ -598,6 +599,24 @@ static void run_check(void) {
     athena_free(&two), made(&two,m), athena_load(&two,s2);
     for (size_t k = 0; k < 64; k++)
         if (athena_say(&one) != athena_say(&two)) refuse("a voice that changed across its state");
+    /* Force exactly what the other instance says. The two must
+     * spend the same counts after every letter. An unknown letter
+     * must have no offer and no arc on its first occurrence. */
+    holarchy_surfaces(&one.h,crew,NULL), holarchy_surfaces(&two.h,crew,NULL);
+    holarchy_ask(&one.h,true), holarchy_ask(&two.h,true);
+    Simplex *given = &one.h.lv[0].m, *tested = &two.h.lv[0].m;
+    for (size_t k = 0; k < 64; k++) {
+        Choice c = {.symbol=athena_say(&one)};
+        holarchy_clamp(&two.h,&c);
+        if (!c.arc || c.arc > given->wave || c.flow != given->flow[given->port_of[c.symbol]] ||
+            given->n_spent != tested->n_spent ||
+            (given->n_spent && memcmp(given->spent,tested->spent,given->n_spent*sizeof *given->spent)))
+            refuse("a different cost for a letter actually said");
+    }
+    Choice unknown = {.symbol=255};
+    holarchy_clamp(&two.h,&unknown);
+    if (unknown.flow || unknown.arc) refuse("a letter present before its arrival");
+    holarchy_ask(&one.h,false), holarchy_ask(&two.h,false);
     turnover(&one.h);
     unlink(s1), unlink(s2), unlink(s3), rmdir(dir);
     free(s1), free(s2), free(s3), free(b2), free(b3), free(w);
