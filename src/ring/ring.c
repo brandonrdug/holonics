@@ -442,11 +442,26 @@ static void score_slice(Rings *r, size_t B, const Met *mets, const size_t *w, si
     o->bands = r->bands, o->digits = digits_of(r), o->band_contexts = r->band_contexts, o->ringed = r->ringed;
     card_hold(c, o->turn, B * n * sizeof(Met)), card_put(c, o->turn, mets, B * n * sizeof(Met));
     card_hold(c, o->weight, (lanes << 1) * W), card_put(c, o->weight, w, (lanes << 1) * W);
-    card_hold(c, o->share, lanes * n * W), card_hold(c, o->below, lanes * n * W), card_hold(c, o->whole, lanes * n * W);
-    card_hold(c, o->mantissa, lanes * n * W), card_hold(c, o->moves, lanes * n * W), card_hold(c, o->fin, (lanes << 1) * W);
+    card_hold(c,o->share,lanes*n*W), card_hold(c,o->fin,(lanes<<1)*W);
+    size_t common = hold_product(B*n,r->nodes,"the common branch table");
+    card_hold(c,o->ground,hold_product(common,sizeof(RingBase),"the common branch table"));
+    launch(r,"ring_prepare",common);
     for (o->group = 1; o->group * o->group <= F + 1; o->group++) {}
+    if (r->naming) {
+        /* Only the final weights are read. Group zero tells both
+         * kernels there is no following mixture to materialise. */
+        size_t group = o->group;
+        o->group = 0;
+        launch(r,"ring_shares",lanes*n), launch(r,"ring_score",lanes);
+        card_wait(c);
+        o->group = group;
+        card_get(c,fin,o->fin,(lanes<<1)*W);
+        return;
+    }
+    card_hold(c,o->below,lanes*n*W), card_hold(c,o->whole,lanes*n*W);
+    card_hold(c,o->mantissa,lanes*n*W), card_hold(c,o->moves,lanes*n*W);
     size_t G = F / o->group + 1;
-    card_hold(c, o->drive, B * n * DRIVES * W), card_hold(c, o->ground, B * n * W);
+    card_hold(c, o->drive, B * n * DRIVES * W);
     card_hold(c, o->part, G * B * n * DRIVES * W), card_hold(c, o->parts, G * B * n * DRIVES * W);
     launch(r, "ring_shares", lanes * n), launch(r, "ring_score", lanes), launch(r, "ring_least", G * B * n), launch(r, "ring_mix", G * B * n);
     launch(r, "ring_mixed", B * n);
@@ -821,26 +836,36 @@ static void wait_turn(Rings *r) {
 
 /* The figures' mixture at the place she is at, by what each has scored of the turn so far: into r->q each figure's shares of every
  * kind and then the ground's, into drive (room for the kinds) the mixture's drive. */
-typedef struct { Rings *r; size_t p, k, c; const size_t *gk, *gp, *gc; } Mix;
+typedef struct { Rings *r; size_t p, c; } Mix;
 
-static void mix_part(void *ctx, size_t core, size_t from, size_t to) { /* a run of figures' shares, a room of the core's own */
+static void prepare_at(Rings *r, RingTables g, size_t context) {
+    r->base = room_for(r->base,&r->base_cap,r->nodes,sizeof *r->base);
+    for (size_t i = 0; i < r->nodes; i++)
+        ring_basis(r->base+i,g,r->kinds,r->bands,digits_of(r),context,r->ringed,i);
+}
+
+static void mix_part(void *ctx, size_t core, size_t from, size_t to) {
     const Mix *x = ctx;
     Rings *r = x->r;
-    size_t cp = fig_place_room(r) / sizeof(size_t), cc = fig_context_room(r) / sizeof(size_t), ck = fig_coarse_room(r) / sizeof(size_t), H = ring_held(r->ringed);
-    for (size_t f = from; f < to; f++)
-        ring_cell(x->gk, x->gp, x->gc, r->kf_coarse ? r->kf_coarse + f * ck + x->c * H * BAND : NULL, r->kf_place + f * cp + x->p * H * BAND,
-                  r->kf_context + f * cc + x->p * fig_contexts(r) * H * BAND, r->kinds, r->bands, digits_of(r), x->k, r->ringed,
-                  r->rooms + core * r->nodes * NODE_ROOM, NULL, r->q + f * r->kinds);
+    size_t cp = fig_place_room(r)/sizeof(size_t), cc = fig_context_room(r)/sizeof(size_t);
+    size_t ck = fig_coarse_room(r)/sizeof(size_t), H = ring_held(r->ringed);
+    for (size_t f = from; f < to; f++) {
+        RingTables fig = {r->kf_coarse ? r->kf_coarse+f*ck+x->c*H*BAND : NULL,
+                          r->kf_place+f*cp+x->p*H*BAND,r->kf_context+f*cc+x->p*fig_contexts(r)*H*BAND};
+        ring_distribution(r->base,fig,r->kinds,r->bands,r->rooms+core*r->nodes*BAND,r->q+f*r->kinds);
+    }
 }
 
 static void mixed(Rings *r, size_t *drive) {
     if (r->undealt) deal(r);
     size_t K = r->kinds, F = r->n_figure, p = cell_place(r, rings_place(r)), k = context(r), least = r->live[(F << 1) + 1], N = r->nodes, BC = r->band_contexts;
     r->q = nought_for(r->q, &r->q_cap, (F + 1) * K, sizeof *r->q); /* nought past what is mixed: written whole */
-    r->rooms = room_for(r->rooms, &r->rooms_cap, crew_size(r->crew) * N * NODE_ROOM, sizeof *r->rooms);
+    r->rooms = room_for(r->rooms, &r->rooms_cap, crew_size(r->crew) * N * BAND, sizeof *r->rooms);
     size_t c = cell_coarse(r, rings_place(r));
-    Mix x = {r, p, k, c, r->k_coarse ? r->k_coarse + c * N * BAND : NULL, r->k_place + p * N * BAND, r->k_context + p * BC * N * BAND};
-    ring_cell(x.gk, x.gp, x.gc, NULL, NULL, NULL, K, r->bands, digits_of(r), k, 0, r->rooms, r->q + F * K, NULL);
+    Mix x = {r,p,c};
+    RingTables g = {r->k_coarse ? r->k_coarse+c*N*BAND : NULL,r->k_place+p*N*BAND,r->k_context+p*BC*N*BAND};
+    prepare_at(r,g,k);
+    ring_distribution(r->base,(RingTables){0},K,r->bands,r->rooms,r->q+F*K);
     crew_run(r->crew, F, mix_part, &x); /* each figure apart, on every core */
     for (size_t f = 0; f < F; f++)
         if (r->live[(f << 1) + 1] < least) least = r->live[(f << 1) + 1];
@@ -1231,15 +1256,17 @@ size_t rings_write(Rings *r, size_t *out) {
     free(given);
     /* the ground's counts and the held figure's, brought back from the card */
     size_t gk_n = by_coarse_room(r) / W, fk_n = fig_coarse_room(r) / W;
-    size_t *gp = back(r, cp + cc + fp_n + fc_n + gk_n + fk_n + K + N * NODE_ROOM), *gc = gp + cp, *fp = gc + cc, *fc = fp + fp_n, *gk = fc + fc_n, *fk = gk + gk_n;
+    size_t *gp = back(r, cp + cc + fp_n + fc_n + gk_n + fk_n + K + N * BAND), *gc = gp + cp, *fp = gc + cc, *fc = fp + fp_n, *gk = fc + fc_n, *fk = gk + gk_n;
     size_t *q = fk + fk_n, *room = q + K;
     card_get(r->card, gp, r->on.g_place, cp * W), card_get(r->card, gc, r->on.g_context, cc * W);
     card_get(r->card, fp, r->on.f_place + c * fp_n * W, fp_n * W), card_get(r->card, fc, r->on.f_context + c * fc_n * W, fc_n * W);
     if (gk_n) card_get(r->card, gk, r->on.g_coarse, gk_n * W), card_get(r->card, fk, r->on.f_coarse + c * fk_n * W, fk_n * W);
     for (size_t i = 0; i < r->places; i++) {
         size_t p = cell_place(r, rings_place(r)), z = cell_coarse(r, rings_place(r));
-        ring_cell(gk_n ? gk + z * N * BAND : NULL, gp + p * N * BAND, gc + p * BC * N * BAND, gk_n ? fk + z * H * BAND : NULL, fp + p * H * BAND,
-                  fc + p * fig_contexts(r) * H * BAND, K, r->bands, digits_of(r), context(r), r->ringed, room, NULL, q);
+        RingTables g = {gk_n ? gk+z*N*BAND : NULL,gp+p*N*BAND,gc+p*BC*N*BAND};
+        RingTables fig = {gk_n ? fk+z*H*BAND : NULL,fp+p*H*BAND,fc+p*fig_contexts(r)*H*BAND};
+        prepare_at(r,g,context(r));
+        ring_distribution(r->base,fig,K,r->bands,room,q);
         out[i] = simplex_pick_of(r->mouth, q, K);
         (void)turn(r, out[i]);
     }
@@ -1321,7 +1348,7 @@ void rings_free(Rings *r) {
     figures_free(r), tried_free(r), close_surface(r);
     for (size_t i = 0; i < r->n_ring; i++) free(r->ring[i].line);
     free(r->ring), free(r->above), free(r->tried), free(r->figure), free(r->factorial.at), free(r->turn), free(r->back), free(r->zeros);
-    free(r->k_place), free(r->k_context), free(r->kf_place), free(r->kf_context), free(r->k_coarse), free(r->kf_coarse), free(r->live), free(r->q), free(r->rooms);
+    free(r->k_place), free(r->k_context), free(r->kf_place), free(r->kf_context), free(r->k_coarse), free(r->kf_coarse), free(r->live), free(r->q), free(r->rooms), free(r->base);
     free(r->ended), free(r->o_seen), free(r->o_began), free(r->waiting), free(r->wait), free(r->heeded), free(r->heed_w);
     free(r->as_heard), free(r->heeded_as), free(r->framed), free(r->pool_of), free(r->f_pools), free(r->t_pools);
     memset(r, 0, sizeof *r);

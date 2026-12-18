@@ -175,6 +175,7 @@ typedef struct Rings {
     bool undealt;                /* a symbol that is no pixel was heard since the figures were last dealt */
     bool q_said;                 /* each figure's shares (q) as her saying left them this moment, for her hearing to step on */
     Crew *crew;                  /* the cores the figures' shares are read on at her place (none: the caller alone) */
+    struct RingBase *base; size_t base_cap; /* the shared branches at one position */
     size_t *rooms, rooms_cap;    /* a core's room each for them */
     bool unsaid;                 /* set by the caller: what is heard is neither told nor said, so the figures are not mixed symbol
                                   * by symbol; what they learn, scored of the whole turn, is the same (a world heard in order
@@ -707,98 +708,128 @@ static inline size_t ring_band_context(size_t context, size_t kinds, size_t digi
     return out;
 }
 
-/* At a place in a context, a band at a time: the ground's shares of every kind into pg (where given) and a figure's into q (where
- * its cells are given), its own at the nodes `held` names (a binary place each) and the ground's at the rest. The ground's place
- * cells hold two counts a node and its context's two a node for each band context; a figure's, two for each node it holds. room:
- * NODE_ROOM counts a node. */
-static inline void ring_cell(const size_t *g_coarse, const size_t *g_place, const size_t *g_context, const size_t *f_coarse, const size_t *f_place,
-                             const size_t *f_context, size_t kinds, size_t bands, size_t digits, size_t context, size_t held, size_t *room, size_t *pg,
-                             size_t *q) {
-    size_t nodes = ((size_t)1 << bands) - 1, one = (size_t)1 << HOLD_FRACTION, H = ring_held(held);
-    for (size_t n = 0; n < nodes; n++) {
-        size_t *r = room + n * NODE_ROOM, bc = ring_band_context(context, kinds, digits, ring_band(bands, n), bands);
-        ring_ground(g_coarse ? g_coarse + n * BAND : NULL, g_place + n * BAND, g_context + (bc * nodes + n) * BAND, BAND, r + BAND * (1 + 1 + 1), r, r + BAND);
-        size_t at = ring_held(held & (((size_t)1 << n) - 1)); /* its place among the nodes a figure holds */
-        if (q && held >> n & 1)
-            ring_figure(f_coarse ? f_coarse + at * BAND : NULL, f_place + at * BAND, f_context + (ring_figure_context(bc, held, digits) * H + at) * BAND, r + BAND * (1 + 1 + 1), r, r + BAND,
-                        BAND, r + (BAND << 1 << 1), r + (BAND << 1));
-        else if (q) r[BAND << 1] = r[BAND], r[(BAND << 1) + 1] = r[BAND + 1]; /* a band no kept ring paid on: the ground's */
-    }
-    for (size_t y = 0; y < kinds; y++) {
-        size_t g = y ^ (y >> 1), vg = one, vq = one, n = 0;
-        for (size_t band = bands; band-- > 0;) {
-            size_t bit = g >> band & 1;
-            const size_t *r = room + n * NODE_ROOM;
-            vg = vg * r[BAND + bit] >> HOLD_FRACTION, vq = vq * r[(BAND << 1) + bit] >> HOLD_FRACTION, n = (n << 1) + 1 + bit;
-        }
-        if (pg) pg[y] = vg ? vg : 1;
-        if (q) q[y] = vq ? vq : 1;
+/* At one place in one frame the count tables below the figures
+ * are identical for every figure. Work out their shares and the
+ * two offsets into a figure once. The ranks are in the actual mask
+ * of held nodes, independent of how many figures will use them. */
+typedef struct RingBase {
+    size_t coarse[BAND], place[BAND], context[BAND];
+    size_t p, c;
+} RingBase;
+
+typedef struct { const size_t *coarse, *place, *context; } RingTables;
+
+static inline void ring_basis(RingBase *b, RingTables g, size_t kinds, size_t bands,
+                              size_t digits, size_t context, size_t held, size_t n) {
+    size_t nodes = ((size_t)1 << bands)-1, bc = ring_band_context(context,kinds,digits,ring_band(bands,n),bands);
+    ring_ground(g.coarse ? g.coarse+n*BAND : NULL,g.place+n*BAND,g.context+(bc*nodes+n)*BAND,BAND,
+                b->coarse,b->place,b->context);
+    b->p = b->c = NONE;
+    if (n < SPAN_PLACES-1 && (held >> n & 1)) {
+        b->p = ring_held(held & (((size_t)1 << n)-1))*BAND;
+        b->c = ring_figure_context(bc,held,digits)*ring_held(held)*BAND+b->p;
     }
 }
 
-/* One kind's share, its band path walked node by node with a node's room of its own: the figure's where its cells are given (at
- * the nodes `held` names), else the ground's. */
-/* Node n's two branches, at its band: the figure's where it holds the node, else the ground's (into m, the branch 0 then 1). */
-static inline void ring_node(const size_t *g_coarse, const size_t *g_place, const size_t *g_context, const size_t *p_coarse, const size_t *p_place,
-                             const size_t *p_context, const size_t *f_coarse, const size_t *f_place, const size_t *f_context, size_t kinds, size_t bands,
-                             size_t digits, size_t context, size_t held, size_t band, size_t n, size_t *m) {
-    size_t nodes = ((size_t)1 << bands) - 1, H = ring_held(held), r[NODE_ROOM], pr[NODE_ROOM];
-    size_t bc = ring_band_context(context, kinds, digits, band, bands), at = ring_held(held & (((size_t)1 << n) - 1));
-    size_t fc = ring_figure_context(bc, held, digits);
-    ring_ground(g_coarse ? g_coarse + n * BAND : NULL, g_place + n * BAND, g_context + (bc * nodes + n) * BAND, BAND, r + BAND * (1 + 1 + 1), r, r + BAND);
-    const size_t *pc = r + BAND * (1 + 1 + 1), *p1 = r, *pg = r + BAND;
-    if (p_place && f_place && held >> n & 1) { /* the name's pool beneath the figure, the ground beneath the pool: less the figure's own
-                                                 * counts, which the pool holds too (the rest of its name), and each of its shares met
-                                                 * halfway by the ground's (a dense pool's never is not inherited whole) */
-        const size_t *fk = f_coarse ? f_coarse + at * BAND : NULL, *fp = f_place + at * BAND, *fx = f_context + (fc * H + at) * BAND;
-        const size_t *qk = p_coarse ? p_coarse + at * BAND : NULL, *qp = p_place + at * BAND, *qx = p_context + (fc * H + at) * BAND;
-        size_t rest[BAND * (1 + 1 + 1)];
-        for (size_t x = 0; x < BAND; x++)
-            rest[x] = qk && fk && qk[x] > fk[x] ? qk[x] - fk[x] : 0, rest[BAND + x] = qp[x] > fp[x] ? qp[x] - fp[x] : 0,
-            rest[BAND + BAND + x] = qx[x] > fx[x] ? qx[x] - fx[x] : 0;
-        ring_figure(qk ? rest : NULL, rest + BAND, rest + BAND + BAND, pc, r, r + BAND, BAND, pr + (BAND << 1 << 1), pr + (BAND << 1));
+static inline void ring_node(const RingBase *b, RingTables f, RingTables pool, size_t *m) {
+    if (b->p == NONE || !f.place) {
+        m[0] = b->context[0], m[1] = b->context[1];
+        return;
+    }
+    size_t place = b->p, context = b->c;
+    const size_t *coarse = f.coarse ? f.coarse+place : NULL;
+    const size_t *pc = b->coarse, *p1 = b->place, *pg = b->context;
+    size_t work[NODE_ROOM], rest[NODE_ROOM];
+    if (pool.place) {
+        /* Take this figure out of its pool. As in the ordinary
+         * count walk, back off halfway to the ground at each step. */
+        size_t extra[BAND*(1+1+1)];
         for (size_t x = 0; x < BAND; x++) {
-            pr[(BAND << 1 << 1) + x] = (pr[(BAND << 1 << 1) + x] + r[x]) >> 1, pr[(BAND << 1) + x] = (pr[(BAND << 1) + x] + r[BAND + x]) >> 1;
-            if (p_coarse) pr[(BAND << 1 << 1) + BAND + BAND + x] = (pr[(BAND << 1 << 1) + BAND + BAND + x] + r[BAND * (1 + 1 + 1) + x]) >> 1;
+            size_t i = place+x, j = context+x;
+            extra[x] = pool.coarse && coarse && pool.coarse[i] > coarse[x] ? pool.coarse[i]-coarse[x] : 0;
+            extra[BAND+x] = pool.place[i] > f.place[i] ? pool.place[i]-f.place[i] : 0;
+            extra[BAND+BAND+x] = pool.context[j] > f.context[j] ? pool.context[j]-f.context[j] : 0;
         }
-        pc = p_coarse ? pr + (BAND << 1 << 1) + BAND + BAND : pc, p1 = pr + (BAND << 1 << 1), pg = pr + (BAND << 1);
+        size_t *q = rest+(BAND<<1<<1);
+        ring_figure(pool.coarse ? extra : NULL,extra+BAND,extra+BAND+BAND,pc,p1,pg,BAND,rest,q);
+        for (size_t x = 0; x < BAND; x++) {
+            rest[x] = (rest[x]+p1[x])>>1, q[x] = (q[x]+pg[x])>>1;
+            if (pool.coarse) rest[BAND+BAND+x] = (rest[BAND+BAND+x]+pc[x])>>1;
+        }
+        pc = pool.coarse ? rest+BAND+BAND : pc, p1 = rest, pg = q;
     }
-    if (f_place && held >> n & 1)
-        ring_figure(f_coarse ? f_coarse + at * BAND : NULL, f_place + at * BAND, f_context + (fc * H + at) * BAND, pc, p1, pg, BAND, r + (BAND << 1 << 1),
-                    r + (BAND << 1));
-    else r[BAND << 1] = r[BAND], r[(BAND << 1) + 1] = r[BAND + 1];
-    m[0] = r[BAND << 1], m[1] = r[(BAND << 1) + 1];
+    ring_figure(coarse,f.place+place,f.context+context,pc,p1,pg,BAND,work,m);
 }
 
-/* Every kind's share at once, each the product of its branches down the tree of bands from the coarse band: the tree walked once,
- * each node's two branches worked once (8 kinds: 7 nodes, where a kind at a time worked 24). Into share the kind y's, below those
- * of the kinds under y, whole all of them. */
-static inline void ring_kinds(const size_t *g_coarse, const size_t *g_place, const size_t *g_context, const size_t *p_coarse, const size_t *p_place,
-                              const size_t *p_context, const size_t *f_coarse, const size_t *f_place, const size_t *f_context, size_t kinds, size_t bands,
-                              size_t digits, size_t context, size_t held, size_t y, size_t *share, size_t *below, size_t *whole) {
-    size_t node[SPAN_PLACES], q[SPAN_PLACES], m[SPAN_PLACES][BAND], bit[SPAN_PLACES], d = 0;
-    *share = *below = *whole = 0, node[0] = 0, q[0] = (size_t)1 << HOLD_FRACTION, bit[0] = 0;
-    ring_node(g_coarse, g_place, g_context, p_coarse, p_place, p_context, f_coarse, f_place, f_context, kinds, bands, digits, context, held, bands - 1, 0,
-              m[0]);
-    for (;;) {
-        size_t qc = q[d] * m[d][bit[d]] >> HOLD_FRACTION;
-        if (d + 1 < bands) { /* down a band */
-            node[d + 1] = (node[d] << 1) + 1 + bit[d], q[d + 1] = qc, bit[d + 1] = 0, d++;
-            ring_node(g_coarse, g_place, g_context, p_coarse, p_place, p_context, f_coarse, f_place, f_context, kinds, bands, digits, context, held,
-                      bands - 1 - d, node[d], m[d]);
-            continue;
+/* The host wants every kind. Keep each branch once for the
+ * distribution over the Gray paths at this symbol. */
+static inline void ring_distribution(const RingBase *b, RingTables f, size_t kinds,
+                                     size_t bands, size_t *room, size_t *q) {
+    size_t n = ((size_t)1 << bands)-1;
+    for (size_t i = 0; i < n; i++) ring_node(b+i,f,(RingTables){0},room+i*BAND);
+    for (size_t y = 0; y < kinds; y++) {
+        size_t g = y ^ (y>>1), v = (size_t)1 << HOLD_FRACTION, at = 0;
+        for (size_t band = bands; band-- > 0;) {
+            size_t bit = g>>band & 1;
+            v = (v*room[at*BAND+bit])>>HOLD_FRACTION;
+            at = (at<<1)+1+bit;
         }
-        size_t g = 0, x = 0; /* a kind: its Gray code the path's branches, the kind that code's */
-        for (size_t k = 0; k < bands; k++) g = g << 1 | bit[k];
-        for (size_t s = g; s; s >>= 1) x ^= s;
-        if (x < kinds) {
-            size_t v = qc ? qc : 1;
+        q[y] = v ? v : 1;
+    }
+}
+
+/* Naming consumes only the observed kind. Walking the other
+ * branches would change no factor in the product. */
+static inline size_t ring_path(const RingBase *b, RingTables f, RingTables pool, size_t bands, size_t y) {
+    size_t g = y ^ (y>>1), v = (size_t)1 << HOLD_FRACTION, at = 0;
+    while (bands) {
+        size_t bit = g >> --bands & 1, m[BAND];
+        ring_node(b+at,f,pool,m);
+        v = (v*m[bit])>>HOLD_FRACTION;
+        at = (at<<1)+1+bit;
+    }
+    return v ? v : 1;
+}
+
+/* A complete walk keeps only pending right branches. Each share
+ * needs the fraction and one place for unity. Where these fit in a
+ * span no lane needs a stack in memory. A wider tree can always be
+ * read path by path with the same rounding at every edge. */
+static inline void ring_kinds(const RingBase *b, RingTables f, RingTables pool, size_t kinds, size_t bands,
+                              size_t y, size_t *share, size_t *below, size_t *whole) {
+    if (!below) {
+        *share = ring_path(b,f,pool,bands,y);
+        return;
+    }
+    *share = *below = *whole = 0;
+    enum { FIELD_BITS = HOLD_FRACTION + 1 };
+    if (bands > SPAN_PLACES/FIELD_BITS) {
+        for (size_t x = 0; x < kinds; x++) {
+            size_t v = ring_path(b,f,pool,bands,x);
             *whole += v, *below += x < y ? v : 0;
             if (x == y) *share = v;
         }
-        while (bit[d]) /* the next branch not walked */
-            if (!d--) return;
-        bit[d] = 1;
+        return;
+    }
+    size_t first = (size_t)1 << bands, path = 1, q = (size_t)1 << HOLD_FRACTION;
+    span pending = 0;
+    for (;;) {
+        while (path < first) {
+            size_t m[BAND];
+            ring_node(b+path-1,f,pool,m);
+            pending = (pending << FIELD_BITS) | ((q*m[1])>>HOLD_FRACTION);
+            q = (q*m[0])>>HOLD_FRACTION, path <<= 1;
+        }
+        size_t x = 0;
+        for (size_t g = path-first; g; g >>= 1) x ^= g;
+        if (x < kinds) {
+            size_t v = q ? q : 1;
+            *whole += v, *below += x < y ? v : 0;
+            if (x == y) *share = v;
+        }
+        while (path & 1) path >>= 1;
+        if (!path) break;
+        path++, q = pending & (((span)1<<FIELD_BITS)-1), pending >>= FIELD_BITS;
     }
 }
 
