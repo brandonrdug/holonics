@@ -182,12 +182,15 @@ static void sha256_of(const char *path, char out[65]) {
     out[64] = 0;
 }
 
-/* The segments of this file she has heard already, by her ledger: the next one to hear. */
-static size_t heard_through(const Athena *a, const char *sha) {
+/* Where her hearing of this file stands by her ledger: the octet its last segment ended at (into *from, nought: none heard), and
+ * the next segment's number. */
+static size_t heard_through(const Athena *a, const char *sha, size_t *from) {
     size_t next = 0;
+    *from = 0;
     for (const char *l = a->ledger; l && l < a->ledger + a->ledger_n; l = strchr(l, '\n') + 1) {
-        const char *t1 = strchr(l, '\t'), *t2 = t1 ? strchr(t1 + 1, '\t') : NULL;
-        if (t2 && !strncmp(t2 + 1, sha, 64)) next = strtoull(t2 + 1 + 64 + 1, NULL, 10) + 1;
+        const char *t[6] = {strchr(l, '\t')};
+        for (size_t i = 1; i < 6 && t[i - 1]; i++) t[i] = strchr(t[i - 1] + 1, '\t');
+        if (t[5] && !strncmp(t[1] + 1, sha, 64)) next = strtoull(t[2] + 1, NULL, 10) + 1, *from = strtoull(t[4] + 1, NULL, 10);
         if (!strchr(l, '\n')) break;
     }
     return next;
@@ -214,8 +217,8 @@ static size_t segment_end(const unsigned char *buf, size_t n, size_t at, size_t 
     return to < n && buf[to - 1] != '\n' ? at : to;
 }
 
-/* FILE heard from the segment after the last she heard of it (a file heard whole, from its first again; one: none such, and only
- * the next segment), at most `most` segments; how many she heard. */
+/* FILE heard from where her ledger left it (a file heard whole, from its first again; one: none such, and only the next
+ * segment), at most `most` segments; how many she heard. */
 static size_t hear_file(Athena *a, const char *dir, const char *path, size_t most, bool again) {
     FILE *f = fopen(path, "rb");
     if (!f) fprintf(stderr, "athena: cannot open %s\n", path), exit(1);
@@ -226,19 +229,16 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
     fclose(f);
     char sha[65];
     sha256_of(path, sha);
-    size_t P = a->made.places, each = hold_product(P, P, "a segment"), from = 0, k = 0, skip = heard_through(a, sha), segments = 0;
-    for (size_t at = 0; at < n; segments++) { /* her segments of it: a file heard whole is heard again from its first */
-        at = n - at > each ? at + each : n;
-        at = segment_end(buf, n, at, P);
-    }
-    if (skip >= segments && !again) return 0;
-    if (skip >= segments) skip = 0;
+    /* A segment is half her places squared (134 MB at 16,384 places): her places squared took 26 minutes of a run's 30 in f4, at a
+     * tenth of a second a moment, and the next segment more. Each file is heard on from the octet her ledger reached. */
+    size_t P = a->made.places, each = hold_product(P, P, "a segment") >> 1, from, k = heard_through(a, sha, &from);
+    if (from >= n && !again) return 0;
+    if (from >= n) from = 0, k = 0; /* a file heard whole is heard again from its first */
     size_t heard = 0;
     signal(SIGINT, stop), signal(SIGTERM, stop);
     for (; from < n && !atomic_load(&stopping) && heard < most; k++) {
         size_t to = n - from > each ? from + each : n;
         to = segment_end(buf, n, to, P);
-        if (k < skip) { from = to; continue; }
         size_t t0 = now_ms();
         fprintf(stderr, "athena: before the segment the cores hold %zu MB\n", resident_mb());
         athena_hear_places(a, buf + from, to - from);
