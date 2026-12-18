@@ -2902,8 +2902,9 @@ static size_t rowed(const Steps *s, const Course *c) {
 size_t steps_said(Steps *s) { return steps_said_at(s, s->here); }
 
 /* The kind the kept tries say, or the row (into *row, true): the tries first. */
-static size_t said_how(const Steps *s, size_t place, bool *row) {
+static size_t said_how(const Steps *s, size_t place, bool *row, size_t *who) { /* who: the try that says, or NONE */
     size_t said = NONE, most = 0;
+    *who = NONE;
     bool apart = false;
     *row = false;
     if (place >= s->n_place) return NONE; /* a place that has heard nothing */
@@ -2928,16 +2929,18 @@ static size_t said_how(const Steps *s, size_t place, bool *row) {
         if (at == NONE) continue;
         size_t y = foretold(s, &s->place[place], &s->tries[which], from, at), told = t->foretold;
         if (y == NONE) continue;
-        if (said == NONE || told > most) said = y, most = told, apart = false;
+        if (said == NONE || told > most) said = y, most = told, apart = false, *who = which;
         else if (told == most && y != said) apart = true;
     }
-    if (said == NONE && !apart) said = rowed(s, &s->place[place]), *row = said != NONE;
+    if (said == NONE && !apart) said = rowed(s, &s->place[place]), *row = said != NONE, *who = NONE;
+    if (apart) *who = NONE;
     return apart ? NONE : said;
 }
 
 size_t steps_said_at(const Steps *s, size_t place) {
     bool row;
-    return said_how(s, place, &row);
+    size_t who;
+    return said_how(s, place, &row, &who);
 }
 
 /* The worth below the places squared at which a column less its own nought is that many steps from the nought to the unit, as a
@@ -3011,7 +3014,7 @@ static void steps_entered(void *self, size_t k) { steps_enter(self, k); }
 
 static bool steps_says_at(void *self, size_t place, size_t *tilt, size_t n_sym, size_t *state) {
     bool row;
-    size_t said = said_how(self, place, &row);
+    size_t who, said = said_how(self, place, &row, &who);
     if (said == NONE) return false;
     for (size_t x = 0; x < n_sym; x++) tilt[x] = x == said ? (size_t)1 << HOLD_FRACTION << HOLD_FRACTION : 0;
     *state = row; /* a row's saying in a tube of its own: the world's rows are counts less often than a school's lines are sums */
@@ -3073,8 +3076,19 @@ void steps_moment(Steps *s, size_t n, const size_t *place, const size_t *sym) {
     }
 }
 
+/* The steps hold what they say at her place where the try that says it is of a pair whose code is found: a numeral read off its
+ * equations. After 1 GB of the web the binder bound `37` between spaces and, telling after the steps, covered their 8 after
+ * `1 + 37 = 3` with its copy (24 of 800 sums lost); a held telling is told last (knowers_tell). */
+static bool steps_holds(void *self) {
+    const Steps *s = self;
+    bool row;
+    size_t who;
+    (void)said_how(s, s->here, &row, &who);
+    return who != NONE && numerals(s, s->tries[who].rest, s->tries[who].reveal) != NONE;
+}
+
 Knower steps_knower(Steps *s) {
-    return (Knower){s, steps_heard, steps_followed, steps_rested, steps_says, false, false, NULL, steps_entered, NULL, steps_telling, steps_says_at,
+    return (Knower){s, steps_heard, steps_followed, steps_rested, steps_says, false, false, NULL, steps_entered, steps_holds, steps_telling, steps_says_at,
                     steps_hear_at, steps_hear_rest};
 }
 

@@ -496,14 +496,15 @@ static void knowers_tell(Holarchy *h, bool saying, bool placed) { /* placed: onl
         if (saying && h->knower[i].hers && (!h->knower[i].holds || h->knower[i].holds(h->knower[i].self))) /* hers now: whole */
             simplex_hold_whole(m, slot);
     }
-    for (size_t i = 0; i < h->n_knowers; i++) { /* then the tilts, each told the flow with those shares in it: a telling holds
-                                                 * the flow as it stood, and one told before a share was lent would hold the
-                                                 * wave without it. As she says, a state that is hers to fix is told whole */
-        size_t state = 0;
-        if ((placed && !h->knower[i].enter) || h->knower[i].beside || !h->knower[i].says(h->knower[i].self, h->told, n_sym, &state)) continue;
-        bool held = h->knower[i].holds && h->knower[i].holds(h->knower[i].self);
-        (held || (saying && h->knower[i].hers) ? simplex_tell_whole : simplex_tell)(m, i + h->n_knowers * state, h->told, n_sym);
-    }
+    for (size_t last = 0; last <= 1; last++) /* the held last: a telling covers those told before it */
+        for (size_t i = 0; i < h->n_knowers; i++) { /* then the tilts, each told the flow with those shares in it: a telling holds
+                                                     * the flow as it stood, and one told before a share was lent would hold the
+                                                     * wave without it. As she says, a state that is hers to fix is told whole */
+            size_t state = 0;
+            bool held = h->knower[i].holds && h->knower[i].holds(h->knower[i].self);
+            if (held != (last == 1) || (placed && !h->knower[i].enter) || h->knower[i].beside || !h->knower[i].says(h->knower[i].self, h->told, n_sym, &state)) continue;
+            (held || (saying && h->knower[i].hers) ? simplex_tell_whole : simplex_tell)(m, i + h->n_knowers * state, h->told, n_sym);
+        }
 }
 
 static void knowers_enter(Holarchy *h, size_t k) { /* place k's state in every knower that has a place each */
