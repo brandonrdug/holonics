@@ -462,6 +462,27 @@ the entire alphabet the numerators sum to (N+1)G. A receiver quoting positive co
 above unity of (a−b)/(a+b). In U parts, its whole-number gain and its remainder still reconstruct U(a−b) exactly. The
 normalisation is the same difference over sum that occurs at an impedance boundary.
 
+## Returning disagreement
+
+What happens to the part of two readings which disagrees? [Agreement release](../lean/HolonicsResearch/HNN/AgreementRelease.lean)
+conditions on equality. For a receiver that must issue one answer per turn there is a second construction. Let the lower
+reading be p of total A, the other q of total B. Set C to the mass of the diagonal, the sum of the products of corresponding
+entries. Keep that diagonal and return the remaining mass in the proportions of the first reading. The weights are
+
+$$
+w_i = p_i(A q_i + AB - C),\qquad \sum_i w_i = A^2 B.
+$$
+
+The readings play different roles. If a lower port has share x, its new share lies between x² and 1−(1−x)². It gains
+precisely when it has positive mass and q at this port exceeds the average of q under p. A second reader can be wholly
+opposed to a rare port and still leave it reachable. For p = (3,1) and q = (1,3), C = 6 and the answer is (42,22) over 64.
+
+There is a further condition on the physical representation. With W places for k supported ports and W ≥ k, give each
+one place, then apportion W−k by the weights above. In the example a budget of 16 with initial phase zero gives (10,6).
+Reflecting the phase in the last cell and reversing the traversal returns (6,10). The [proof](../lean/HolonicsResearch/HNN/Diagonal.lean)
+uses [the phase calculation](../lean/HolonicsResearch/HNN/Apportion.lean). It applies at any radix. The arithmetic cannot
+recover support already removed upstream. This is a candidate law for writing. Its bounds say nothing about coherence.
+
 ## Concepts not yet in the machine
 
 - **Lines, and rings in the wave.** Built for the senses outside the medium (`programs/waves.c`, README): a chain of two-port

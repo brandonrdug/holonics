@@ -1498,6 +1498,7 @@ import HolonicsResearch.HNN.Preservation
 import HolonicsResearch.HNN.Apportion
 import HolonicsResearch.HNN.Comparison
 import HolonicsResearch.HNN.Exposure
+import HolonicsResearch.HNN.Diagonal
 import HolonicsResearch.HNN.Cohort
 import HolonicsResearch.HNN.Relation
 import HolonicsResearch.HNN.Corroboration
