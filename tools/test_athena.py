@@ -7,6 +7,7 @@ import importlib.util
 from itertools import groupby
 import json
 from pathlib import Path
+import struct
 import sys
 import tempfile
 import unittest
@@ -128,6 +129,17 @@ class Fixture(unittest.TestCase):
         (self.root/"ask.err").write_bytes(b"")
         with self.assertRaises(ValueError):
             checkpoint.receipts(self.root,self.panel)
+
+    def test_ledger_is_inside_the_state(self):
+        line = b"lesson\t7\tabc\t0\t0\t7\t3\n"
+        state = checkpoint.FORMAT + struct.pack("@12N",*([0]*11),len(line)) + line
+        (self.root/"state").write_bytes(state)
+        (self.root/"heard.tsv").write_bytes(checkpoint.HEADER + line)
+        self.assertEqual(checkpoint.history(self.root)[0]["moments"],"3")
+        for data in [b"",state[:-1],state.replace(b"abc",b"xyz"),state.replace(b"state-4",b"state-3")]:
+            (self.root/"state").write_bytes(data)
+            with self.assertRaises(ValueError):
+                checkpoint.history(self.root)
 
     @unittest.skipUnless(importlib.util.find_spec("ahocorasick"),"optional streaming matcher")
     def test_exclusions_across_every_chunk_boundary(self):

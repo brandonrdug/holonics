@@ -17,7 +17,7 @@
  *   athena check                       the persistence line: a small world heard in two halves by one Athena, and by another that
  *                                      read the first's state after the first half, gives the same state, octet for octet
  *
- * A segment is as many octets as her places squared (her places hear as many moments as there are places): the same segments
+ * A segment is half as many octets as her places squared, extended to a nearby line end: the same segments
  * whether she is stopped or not, so a hearing stopped and resumed ends where one never stopped ends. Told to stop (SIGINT, SIGTERM)
  * she ends the segment she is in where it is near its end, and otherwise lets it go; her state is the last one written whole.
  *
@@ -134,10 +134,12 @@ static void made(Athena *a, Made m) {
                                                                                           * is let go */
 }
 
-static void loaded(Athena *a, const char *dir) {
+static void read_state(Athena *a, const char *dir) {
     char *state = path_in(dir, "state");
-    made(a, hers), athena_load(a, state), free(state);
+    athena_load(a, state), free(state);
 }
+
+static void loaded(Athena *a, const char *dir) { made(a,hers), read_state(a,dir); }
 
 /* Her ledger written beside her state (the state holds it: it is the truth, the file a copy). */
 static void ledger_out(const Athena *a, const char *dir) {
@@ -258,7 +260,10 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
         int len = snprintf(a->ledger+a->ledger_n,room,"%s\t%zu\t%s\t%zu\t%zu\t%zu\t%zu\n",path,n,sha,k,from,to,a->moments);
         if (len < 0 || (size_t)len >= room) refuse("a ledger row");
         a->ledger_n += (size_t)len;
+        size_t writing = now_ms();
         saved(a, dir), timed(dir, path, k, ms), heard++;
+        fprintf(stderr,"athena: overlapping work in ms, places %zu, figures %zu, waiting for counters %zu, then save %zu\n",
+                a->places_ms,a->rings_ms,a->counters_ms,now_ms()-writing);
         size_t page = (size_t)sysconf(_SC_PAGESIZE), lo = from - from % page; /* the segment's pages let go as heard */
         (void)madvise(buf + lo, to - lo, MADV_DONTNEED), (void)posix_fadvise(fileno(f), (off_t)lo, (off_t)(to - lo), POSIX_FADV_DONTNEED);
         struct rusage ru;
@@ -278,7 +283,9 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
  * so a chain of runs each hears one and none waits on another. */
 static int run_hear(const char *dir, char **paths, int n, bool one) {
     static Athena a; /* hers, and the asides' */
-    loaded(&a, dir);
+    made(&a,hers);
+    a.rings.only_hears = a.eye && a.rings.entry;
+    read_state(&a,dir);
     a.log = stderr;
     size_t heard = 0;
     for (int i = 0; i < n && !atomic_load(&stopping) && (!one || !heard); i++) heard += hear_file(&a, dir, paths[i], one ? 1 : NONE, !one);

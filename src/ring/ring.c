@@ -3173,14 +3173,12 @@ static size_t said_how(const Steps *s, size_t place, bool *row, size_t *who) { /
     size_t seen[SPAN_PLACES][1 + 1 + 1 + 1], n_seen = 0; /* the stretches' places in the line, read once a rest and reveal (the kept
                                                          * tries are many on few pairs: 511 kept after 268 MB of the web, read each
                                                          * at every place, held a moment a second) */
-    for (size_t k = 0; k < s->n_kept; k++) { /* where they say different kinds, the try that has foretold most: none where two have */
+    size_t limit = s->tellers && s->told ? hold_places(s->heard) : s->n_kept;
+    for (size_t k = 0; k < s->n_kept && k < limit; k++) { /* where they say different kinds, the try that has foretold most: none where two have */
         size_t which = s->tellers && s->told ? s->told[k] : s->kept[k];
         const Try *t = &s->tries[which];
         if (s->tellers && s->told && said != NONE && t->foretold < most) break; /* by what they foretold, most first: none after can
                                                                                 * change what is said (many places telling at once) */
-        if (s->tellers && s->told && k >= hold_places(s->heard)) break; /* and while many places tell, no more of them than the binary
-                                                                          * places of what she has heard (511 kept after 300 MB of the
-                                                                          * web, each named at every place, held a moment 130 ms) */
         size_t j = 0, from, at;
         while (j < n_seen && (seen[j][0] != t->rest || seen[j][1] != t->reveal)) j++;
         if (j < n_seen) from = seen[j][1 + 1], at = seen[j][1 + 1 + 1];
@@ -3317,14 +3315,20 @@ static void steps_telling(void *self, bool many) { /* before many places tell at
     Steps *s = self;
     for (size_t k = 0; k < s->n_kept && many; k++)
         if (s->tries[s->kept[k]].read >= READ_WHOLE && !s->tries[s->kept[k]].dead) (void)lefts(s, &s->tries[s->kept[k]], true), held_columns(&s->tries[s->kept[k]]);
-    if (many && s->n_kept) { /* the kept tries by what they foretold, most first, the order kept among equals */
-        s->told = room_for(s->told, &s->told_cap, s->n_kept, sizeof *s->told);
+    if (many && s->n_kept) { /* only the binary places heard can speak at once, in stable order */
+        size_t limit = hold_places(s->heard);
+        if (limit > s->n_kept) limit = s->n_kept;
+        s->told = room_for(s->told, &s->told_cap, limit+1, sizeof *s->told);
         for (size_t k = 0; k < s->n_kept; k++) {
             size_t at = k, f = s->tries[s->kept[k]].foretold;
+            if (at >= limit) {
+                if (!limit || f <= s->tries[s->told[limit-1]].foretold) continue;
+                at = limit-1;
+            }
             while (at && s->tries[s->told[at - 1]].foretold < f) s->told[at] = s->told[at - 1], at--;
             s->told[at] = s->kept[k];
         }
-        if (s->calibrated) for (size_t k = 0; k < s->n_kept && k < hold_places(s->heard); k++) {
+        if (s->calibrated) for (size_t k = 0; k < limit; k++) {
             Try *t = s->tries+s->told[k];
             t->code = numerals(s,t->rest,t->reveal) != NONE;
         }
@@ -3654,7 +3658,7 @@ static void io_card(Io *io, Rings *r, bool packed) {
                  * at the write and give the value back to both on a
                  * read. The name pools belong only to the card. */
                 io_cells(io,(size_t *)b,n/sizeof(size_t));
-                if (r->knows && i < P_PLACE) {
+                if (r->knows && !r->deferred && i < P_PLACE) {
                     size_t *p = host[i]+at/sizeof *p;
                     if (!io->out) memcpy(p,b,n);
                     else if (memcmp(p,b,n)) refuse("a figure's two surfaces disagree");
@@ -3669,7 +3673,7 @@ static void io_card(Io *io, Rings *r, bool packed) {
 }
 
 void rings_io(Io *io, Rings *r) {
-    if (r->deferred) refuse("a mirror still on the card");
+    if (r->deferred && (!io->out || !r->only_hears)) refuse("a mirror still on the card");
     /* The first state-4 trials wrote two dense copies. Accept that
      * section on input. The section tag disambiguates an empty state. */
     char section[] = "cells";
@@ -3741,8 +3745,12 @@ void rings_io(Io *io, Rings *r) {
         }
         io_size(io, &r->kf_cap);
         if (packed && (r->n_figure != r->laid || r->n_figure > r->kf_cap)) refuse("an incomplete figure table");
+        /* The packed counts are sufficient for both surfaces. A
+         * process doing only bulk hearings needs them on the card
+         * straight away and never needs a second copy on the host. */
+        if (packed && !io->out && r->only_hears) r->deferred = true;
         size_t F = r->n_figure < r->kf_cap ? r->n_figure : r->kf_cap;
-        if (!io->out) {
+        if (!io->out && !r->deferred) {
             free(r->kf_place), free(r->kf_context), free(r->kf_coarse);
             r->kf_place = nought(hold_product(r->kf_cap, cp, "the figures' mirror") + 1, sizeof(size_t));
             r->kf_context = nought(hold_product(r->kf_cap, cc, "the figures' mirror") + 1, sizeof(size_t));

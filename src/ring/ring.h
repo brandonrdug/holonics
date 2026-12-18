@@ -180,6 +180,7 @@ typedef struct Rings {
                                   * by symbol; what they learn, scored of the whole turn, is the same (a world heard in order
                                   * beside the card) */
     bool deferred;               /* only the card's counts are live during a separate hearing */
+    bool only_hears;             /* a process of bulk hearings, with no host drawing between them */
     size_t *ended, ended_n, ended_cap;
     bool timed, relative;
     Simplex *boundary;            /* the medium at the crossing, only while a single place is active */

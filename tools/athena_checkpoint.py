@@ -11,9 +11,11 @@ earlier copy of the part. Every byte count and digest must agree.
 """
 from collections import Counter
 import csv
+import io
 import json
 from pathlib import Path
 import re
+import struct
 import subprocess
 import sys
 
@@ -23,19 +25,44 @@ import athena_trace
 import logic_panel as lp
 
 
+HEADER = b"file\toctets\tsha256\tsegment\tfrom\tto\tmoments\n"
+FORMAT = b"athena-state-4\0"
+
+
+def history(state):
+    """Read the authoritative ledger before trusting a file beside it.
+
+    athena_io starts with four dimensions, three truth values, the
+    budget, depth, line and ownership, then the length of the ledger.
+    The format writes these values as the host's size_t. A signal
+    between the two renames must not silently mislabel a checkpoint.
+    """
+    exterior = (state/"heard.tsv").read_bytes()
+    layout = struct.Struct("@12N")
+    with (state/"state").open("rb") as f:
+        if f.read(len(FORMAT)) != FORMAT:
+            raise ValueError("unknown instance format")
+        head = f.read(layout.size)
+        if len(head) != layout.size:
+            raise ValueError("incomplete instance header")
+        n = layout.unpack(head)[-1]
+        if len(exterior) != n + len(HEADER) or HEADER + f.read(n) != exterior:
+            raise ValueError("ledger differs from saved state")
+    return list(csv.DictReader(io.StringIO(exterior.decode("utf-8")),delimiter="\t"))
+
+
 def ledger(state, root):
     paths = []
-    with (state / "heard.tsv").open(encoding="utf-8") as f:
-        for i, row in enumerate(csv.DictReader(f, delimiter="\t")):
-            path = Path(row["file"])
-            meta = json.loads(path.with_suffix(".json").read_text())
-            n = path.stat().st_size
-            if (i >= len(parts()) or n != parts()[i] or meta["part"] != i or meta["bytes"] != n or
-                    row["segment"] != "0" or row["from"] != "0" or int(row["to"]) != n or int(row["octets"]) != n or
-                    row["sha256"] != meta["sha256"] or digest(path) != row["sha256"] or
-                    meta["panel"] != digest(root / "panel.tsv")):
-                raise ValueError(f"inconsistent checkpoint part {i}")
-            paths.append(path)
+    panel = digest(root / "panel.tsv")
+    for i, row in enumerate(history(state)):
+        path = Path(row["file"])
+        meta = json.loads(path.with_suffix(".json").read_text())
+        n = path.stat().st_size
+        if (i >= len(parts()) or n != parts()[i] or meta["part"] != i or meta["bytes"] != n or
+                row["segment"] != "0" or row["from"] != "0" or int(row["to"]) != n or int(row["octets"]) != n or
+                row["sha256"] != meta["sha256"] or digest(path) != row["sha256"] or meta["panel"] != panel):
+            raise ValueError(f"inconsistent checkpoint part {i}")
+        paths.append(path)
     if not paths:
         raise ValueError("empty curriculum ledger")
     return paths
@@ -130,6 +157,7 @@ def checkpoint(root, state, out, written, spoken, judge, binary):
     for line in gauges[-3:]:
         print(line)
     files = [binary,panel,state/"heard.tsv",state/"state",written,spoken,judge,*paths]
+    files += [p.with_suffix(s) for p in paths for s in (".json",".tsv")]
     (out/"checksums.tsv").write_text("".join(f"{digest(f)}\t{f}\n" for f in files),encoding="utf-8")
     print("Complete writes in",out/"writes.txt")
     for field in ("names shown asked=500 ", "names shown2 asked=500 ", "drawings in the judge's alphabet="):
