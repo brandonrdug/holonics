@@ -1698,19 +1698,25 @@ static void vector_take(Vector *v, span c, const Vector *row) { vector_take_from
 /* What is left of v when every equation of the try has been taken from it, in the order of their first columns. An equation's
  * first column is past every column of those before it, and a take changes no term before it: so v's terms are walked once, each
  * met by the first equation whose first column is not before it (found by halving), taken where the two are the same column. */
-static void reduced(const Try *t, Vector *v) {
-    for (size_t at = 0, r = 0; at < v->n && r < t->n_rows;) {
-        size_t col = v->term[at].col, lo = r, hi = t->n_rows;
+static void reduce_by(const Vector *row, size_t rows, Vector *v, const Vector *made, Vector *trace) {
+    for (size_t at = 0, r = 0; at < v->n && r < rows;) {
+        size_t col = v->term[at].col, lo = r, hi = rows;
         while (lo < hi) {
             size_t mid = lo + ((hi - lo) >> 1);
-            if (t->row[mid].term[0].col < col) lo = mid + 1;
+            if (row[mid].term[0].col < col) lo = mid + 1;
             else hi = mid;
         }
-        if (lo == t->n_rows) break;
-        if (t->row[lo].term[0].col == col) vector_take_from(v, v->term[at].val, &t->row[lo], at), r = lo + 1; /* its term is gone */
-        else at++, r = lo;
+        if (lo == rows) break;
+        if (row[lo].term[0].col == col) {
+            span c = v->term[at].val;
+            vector_take_from(v,c,row+lo,at);
+            if (trace) vector_take(trace,c,made+lo);
+            r = lo+1;
+        } else at++, r = lo;
     }
 }
+
+static void reduced(const Try *t, Vector *v) { reduce_by(t->row,t->n_rows,v,NULL,NULL); }
 
 size_t steps_column(const Steps *s, size_t place, size_t segment, size_t kind) { return (place * STEP_SEGMENTS + segment) * s->kinds + kind; }
 
@@ -2331,25 +2337,23 @@ typedef struct {
 } Solved;
 
 static void solved_free(Solved *e) {
-    for (size_t r = 0; r < e->n; r++) vector_free(&e->row[r]), vector_free(&e->made[r]);
+    for (size_t r = 0; r < e->n; r++) {
+        vector_free(e->row+r);
+        if (e->made) vector_free(e->made+r);
+    }
     free(e->row), free(e->made), *e = (Solved){0};
 }
 
-static void leaning(const Solved *e, Vector *v, Vector *p) { /* v less the equations, p less the lines they are made of */
-    for (size_t r = 0; r < e->n; r++) {
-        span c = vector_at(v, e->row[r].term[0].col);
-        if (c) vector_take(v, c, &e->row[r]), vector_take(p, c, &e->made[r]);
-    }
-}
-
-/* Equations in echelon, each row with the lines it is made of; and by line, whether another line's equation leans on it. */
+/* Record which observations support an equation on the first
+ * passage. Later trials omitting a line consume only the rows. */
 static Solved solve(const Vector *eq, size_t n, bool *leaned) {
     Solved e = {0};
     for (size_t k = 0; k < n; k++) {
         Vector v = vector_copy(&eq[k]), p = {0};
-        vector_push(&p, k, 1), leaning(&e, &v, &p);
+        vector_push(&p,k,1);
+        reduce_by(e.row,e.n,&v,e.made,&p);
         if (!v.n) {
-            for (size_t i = 0; leaned && i < p.n; i++)
+            for (size_t i = 0; i < p.n; i++)
                 if (p.term[i].col != k) leaned[p.term[i].col] = true;
             vector_free(&v), vector_free(&p);
             continue;
@@ -2359,17 +2363,75 @@ static Solved solve(const Vector *eq, size_t n, bool *leaned) {
         for (size_t i = 0; i < p.n; i++) p.term[i].val = ring_times(p.term[i].val, inverse);
         size_t at = 0;
         while (at < e.n && e.row[at].term[0].col < v.term[0].col) at++;
-        if (e.n == e.cap) e.cap = room_past(e.n + 1), e.row = resized(e.row, e.cap, sizeof *e.row), e.made = resized(e.made, e.cap, sizeof *e.made);
-        memmove(e.row + at + 1, e.row + at, (e.n - at) * sizeof *e.row), memmove(e.made + at + 1, e.made + at, (e.n - at) * sizeof *e.made);
+        if (e.n == e.cap) {
+            e.cap = room_past(e.n+1);
+            e.row = resized(e.row,e.cap,sizeof *e.row);
+            e.made = resized(e.made,e.cap,sizeof *e.made);
+        }
+        memmove(e.row+at+1,e.row+at,(e.n-at)*sizeof *e.row);
+        memmove(e.made+at+1,e.made+at,(e.n-at)*sizeof *e.made);
         e.row[at] = v, e.made[at] = p, e.n++;
     }
     return e;
 }
 
+/* The last term of a row's provenance is its arriving observation.
+ * Rows are stored in pivot order. Keep the inverse map so we can
+ * visit those same rows in arrival order. */
+static size_t *arrivals(const Solved *all, size_t n) {
+    size_t *at = nought(n+1,sizeof *at);
+    for (size_t i = 0; i < all->n; i++) {
+        const Vector *v = all->made+i;
+        if (!v->n || v->term[v->n-1].col >= n) refuse("an equation without an origin");
+        at[v->term[v->n-1].col] = i+1;
+    }
+    return at;
+}
+
+/* Remove an independent observation used by no dependent one.
+ * One pivot is missing. Its row u, reduced against every surviving
+ * pivot so far, still has coefficient a on the omitted observation.
+ * Cancel that same coefficient in each new row. When the missing
+ * pivot is earlier, this fills it and the vacancy moves to the new
+ * pivot. Otherwise the new pivot stands. Keep each original row
+ * order and monic normalisation, including the tail of the row. */
+static Solved without_line(const Solved *all, const size_t *at, size_t n, size_t omit) {
+    if (omit >= n || !at[omit]) refuse("a dependent observation removed");
+    size_t hole = at[omit]-1;
+    Vector u = vector_copy(all->row+hole);
+    span inverse = ring_inverse(vector_at(all->made+hole,omit));
+    Solved out = {.row=nought(all->n,sizeof(Vector)), .n=all->n-1, .cap=all->n};
+    for (size_t j = 0; j < n; j++) {
+        if (!at[j] || j == omit) continue;
+        size_t r = at[j]-1;
+        const Vector *original = all->row+r;
+        Vector v = vector_copy(original);
+        span c = j < omit ? 0 : vector_at(all->made+r,omit);
+        if (c) {
+            vector_take(&v,ring_times(c,inverse),&u);
+            if (r > hole) {
+                if (!v.n || v.term[0].col != u.term[0].col) refuse("a lost pivot");
+                span factor = ring_inverse(v.term[0].val);
+                for (size_t x = 0; x < v.n; x++) v.term[x].val = ring_times(factor,v.term[x].val);
+                out.row[hole] = v, hole = r;
+                vector_free(&u), u = vector_copy(original), inverse = ring_inverse(c);
+                continue;
+            }
+        } else if (j > omit && r > hole) {
+            span x = vector_at(&u,original->term[0].col);
+            if (x) vector_take(&u,x,original);
+        }
+        out.row[r] = v;
+    }
+    vector_free(&u);
+    if (hole < out.n) memmove(out.row+hole,out.row+hole+1,(out.n-hole)*sizeof *out.row);
+    return out;
+}
+
 static void rows_become(Try *t, Solved *e) { /* the try's equations become these; what was read off them is read again */
     for (size_t r = 0; r < t->n_rows; r++) vector_free(&t->row[r]);
     free(t->row);
-    for (size_t r = 0; r < e->n; r++) vector_free(&e->made[r]);
+    for (size_t r = 0; e->made && r < e->n; r++) vector_free(&e->made[r]);
     free(e->made);
     t->row = e->row, t->n_rows = e->n, t->rows_cap = e->cap, *e = (Solved){0};
     t->digit_rows = t->worth_rows = 0, t->n_worth = 0, t->version++;
@@ -2395,17 +2457,15 @@ static bool mend(Steps *s, const Reveals *pair, Try *t, size_t a, size_t b) {
         label_less(s, t, g->sym + i + 1, g->n - i - 1, j, &eq[n]), from[n++] = k;
     }
     bool *leaned = nought(n ? n : 1, sizeof *leaned), mended = false;
-    Solved all = solve(eq, n, leaned);
+    Solved all = solve(eq,n,leaned);
+    size_t *origin = arrivals(&all,n);
     Vector d = {0}, p = {0}, other = {0};
     label_less(s, t, t->label[b], t->label_n[b], b, &d), label_less(s, t, t->label[a], t->label_n[a], a, &other), vector_take(&d, 1, &other);
-    leaning(&all, &d, &p);
+    reduce_by(all.row,all.n,&d,all.made,&p);
     for (size_t c = 0; c < p.n && !mended; c++) {
         size_t line = p.term[c].col;
         if (leaned[line]) continue;
-        Vector held = eq[line];
-        memmove(eq + line, eq + line + 1, (n - line - 1) * sizeof *eq);
-        Solved without = solve(eq, n - 1, NULL);
-        memmove(eq + line + 1, eq + line, (n - line - 1) * sizeof *eq), eq[line] = held;
+        Solved without = without_line(&all,origin,n,line);
         rows_become(t, &without);
         const Passage *g = &pair->passage[from[line]];
         size_t i = 0;
@@ -2417,10 +2477,8 @@ static bool mend(Steps *s, const Reveals *pair, Try *t, size_t a, size_t b) {
         t->version++;
         if (mended) wrong_label(t, g->sym, g->n);
     }
-    if (!mended) {
-        Solved again = solve(eq, n, NULL);
-        rows_become(t, &again);
-    }
+    free(origin);
+    if (!mended) rows_become(t,&all); /* the original equations never changed */
     for (size_t k = 0; k < n; k++) vector_free(&eq[k]);
     vector_free(&d), vector_free(&p), vector_free(&other), solved_free(&all), free(eq), free(from), free(leaned);
     return mended;

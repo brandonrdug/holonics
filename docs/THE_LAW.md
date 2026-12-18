@@ -207,8 +207,19 @@ the label's. A kind's step is by its place, how far it stands before the next bo
 of its digits' steps and a numeral never heard still has a place. The equations are kept in echelon on a ring of 2^61 − 1
 places. A stretch heard for the first time whose equation the others already give was foretold, and a try is kept when what
 it foretold, each label the places it takes to say one of the labels heard, is more than its name, with no two labels heard
-at one place. A kept try has never been wrong, for one wrong label ends it. Where kept tries say different kinds, the one
-that has foretold most says.
+at one place. Errors debit the saving. Where kept tries say different kinds, the one that has foretold most says.
+
+**Removing one observation.** Two labels can collapse to one place. The steps can test whether removing a single
+observation separates them and whether the remaining equations then predict a different answer for that observation.
+Each row keeps the coefficients of the observations that produced it during this test. If a dependence uses the line
+under consideration, deleting it leaves the same span and cannot separate the labels.
+
+Otherwise its coefficient p is well defined throughout the span. Take a row u with p(u) nonzero. Replacing x by
+x − p(x)u/p(u) retracts that contribution. The image is exactly the span of the surviving observations. As the rows
+are visited in arrival order, one pivot is missing. When a later row needs the omitted observation, its projection can
+fill that pivot. Normalising the new row exchanges the two directions, leaving the later pivot missing instead.
+[Removal](../lean/HolonicsResearch/HNN/Removal.lean) proves the span and pivot identities over a field.
+The [implementation](../src/ring/ring.c) still checks the proposed correction against the actual labels.
 
 One line cannot hold two conventions: a sum and a product of the same two kinds would put two labels at one place. So a try
 may have a third kind, a mark, that says which line: only the stretches whose history holds the mark are its, and the kinds
