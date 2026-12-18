@@ -194,7 +194,7 @@ static void run_new(const char *dir) {
     if (!access(state, F_OK)) fprintf(stderr, "athena: %s holds an Athena already\n", dir), exit(1);
     free(state);
     Athena a;
-    made(&a, hers), athena_bound(&a, ((size_t)ROOM_GIB << 30) / VERTEX_OCTETS, deep_of(hers.places)), a.line = '\n', saved(&a, dir);
+    made(&a, hers), athena_bound(&a, ((size_t)ROOM_GIB << 30) / VERTEX_OCTETS, deep_of(hers.places)), saved(&a, dir);
     printf("athena: made in %s, having heard nothing (%s), bound to %zu vertices, contexts %zu deep\n", dir, ATHENA_FORMAT, ((size_t)ROOM_GIB << 30) / VERTEX_OCTETS,
            deep_of(hers.places));
     athena_free(&a);
