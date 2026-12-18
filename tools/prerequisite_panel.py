@@ -1,9 +1,10 @@
 """Can two completed exchanges change the next one?
 
+    python3 tools/prerequisite_panel.py HOLARCHY NEW_DIR cube|familiar|faces|mirror|neutral
     python3 tools/prerequisite_panel.py HOLARCHY NEW_DIR [agree|differ|free|swap|fresh|gap|before]
 
-Each hearing ends with two exchanges and no further example of the tested
-cue. All four final combinations use identical, blinded prompts. The actual
+The final exchanges contain no further example of the tested cue.
+All endings use identical, blinded prompts. The actual
 answer table is scored only in this program. One hearing uses one place.
 """
 
@@ -117,15 +118,123 @@ def ask(binary, folder, options, case, train, blind, qs, direction):
     return result
 
 
-def run(binary, folder, law):
-    folder.mkdir(parents=True, exist_ok=False)
-    qs = questions()
+def blinded(folder, qs):
     blind = folder / 'blind.tsv'
     with blind.open('x', encoding='utf-8') as f:
         for k, p, _, _ in qs:
             print(k, p, '????', sep='\t', file=f)
         print('world:0', 'These words ', 'were here.', sep='\t', file=f)
         print('prose:0', 'The owl ', '.............', sep='\t', file=f)
+    return blind
+
+
+def routes(pilot, mask):
+    """A pair of square boundaries. Two configurations of the three
+    earlier exchanges are completely absent, in both directions.
+    """
+    v = 1 << pilot
+    assert not v & mask
+    rows = [x ^ mask for j in range(3) if j != pilot for x in (0, v, v | (1 << j), 1 << j)]
+    missing = sorted(set(range(8)) - set(rows))
+    assert len(missing) == 2 and missing[0] ^ missing[1] == v
+    assert all((x ^ y).bit_count() == 1 for x, y in zip(rows, rows[1:] + rows[:1], strict=True))
+    return rows * 16, missing
+
+
+def advances(x, law):
+    if law == 'neutral':
+        x &= 3
+    return (x.bit_count() % 2 == 0) ^ (law == 'mirror')
+
+
+def three_cues(values, law):
+    names = lp.POOLS['name'].split()
+    half = len(names) // 2
+    lines = lp.relations(16 * len(values)).splitlines(keepends=True)
+    for t, x in enumerate(values):
+        for h, cue in enumerate(('hailed', 'invited', 'thanked' if law == 'familiar' else 'saluted', 'called')):
+            i = 4 * t + h
+            turn, start = divmod(11 * i + i // 4, len(names))
+            offsets = (0, 1 + turn % (half - 1), half + turn % half)
+            people = [names[(start + j) % len(names)] for j in offsets]
+            bit = (x >> h) & 1 if h < 3 else advances(x, law)
+            lines[4 * i] = clause(people, cue, 0, bit)
+    return ''.join(lines)
+
+
+def terminal(x, law):
+    names = ('Emma Noah Ruby', 'Hugo Liam Iris', 'Lucy Paul Finn')
+    if law == 'mirror':
+        names = ('Sena Pavo Rilo', 'Kira Malu Zeno', 'Dara Wila Runo')
+        assert set(' '.join(names).split()).isdisjoint(lp.POOLS['name'].split())
+    last = [
+        clause(names[i].split(), cue, 0, (x >> i) & 1)
+        for i, cue in enumerate(('hailed', 'invited', 'thanked' if law == 'familiar' else 'saluted'))
+    ]
+    return ''.join(reversed(last) if law == 'mirror' else last)
+
+
+def corners(binary, folder, law):
+    folder.mkdir(parents=True, exist_ok=False)
+    qs = [item for item in questions() if item[0].startswith('step1:')]
+    blind = blinded(folder, qs)
+    methods = {'pairs': 'prior', 'field': 'prior=field', 'events': 'prior=events', 'actions': 'prior=actions'}
+    if law in ('mirror', 'neutral'):
+        methods = {'actions': 'prior=actions'}
+    if law in ('cube', 'familiar'):
+        splits = [('all', ph.cycle(8, 2) * 2, list(range(8)))]
+    else:
+        splits = [
+            (f'{pilot}-{mask}', *routes(pilot, mask))
+            for pilot in range(3)
+            for mask in range(8)
+            if not mask & (1 << pilot)
+        ]
+    total = Counter()
+    both = Counter()
+    for key, values, held in splits:
+        if law not in ('cube', 'familiar'):
+            assert set(held).isdisjoint(values)
+        history = three_cues(values, law)
+        assert all(p not in history for _, p, _, _ in qs)
+        results = {m: [] for m in methods}
+        for x in held:
+            d = folder / key / str(x)
+            d.mkdir(parents=True)
+            train = d / 'train'
+            train.write_text(history + terminal(x, law), encoding='utf-8')
+            direction = advances(x, law)
+            with (d / 'key.tsv').open('x', encoding='utf-8') as f:
+                for k, p, a, b in qs:
+                    print(k, p, a if direction else b, sep='\t', file=f)
+            for m, method in methods.items():
+                hits = ask(binary, d, ['nearest', method], m, train, blind, qs, direction)
+                results[m].append(hits)
+                total[m] += sum(hits)
+        for m, rows in results.items():
+            joint = sum(all(r) for r in zip(*rows, strict=True))
+            both[m] += joint
+            print(
+                law,
+                key,
+                m,
+                'held=' + ','.join(map(str, held)),
+                list(map(sum, rows)),
+                f'all={joint}/{len(qs)}',
+                flush=True,
+            )
+    n = sum(len(s) for _, _, s in splits) * len(qs)
+    for m in methods:
+        print(law, m, f'total={total[m]}/{n}', f'all={both[m]}/{len(splits) * len(qs)}', flush=True)
+
+
+def run(binary, folder, law):
+    if law in ('cube', 'familiar', 'faces', 'mirror', 'neutral'):
+        corners(binary, folder, law)
+        return
+    folder.mkdir(parents=True, exist_ok=False)
+    qs = questions()
+    blind = blinded(folder, qs)
     base = lesson(law)
     methods = {
         'shadow': ['nearest', 'prior=shadow'],
@@ -159,7 +268,7 @@ def run(binary, folder, law):
         print(f'{law} {case} total={sum(map(sum, runs))}/384 all-four={all_four}/96', flush=True)
 
 
-LAWS = ('agree', 'differ', 'free', 'swap', 'fresh', 'gap', 'before')
+LAWS = ('agree', 'differ', 'free', 'swap', 'fresh', 'gap', 'before', 'cube', 'familiar', 'faces', 'mirror', 'neutral')
 
 if __name__ == '__main__':
     if len(sys.argv) not in (3, 4) or len(sys.argv) == 4 and sys.argv[3] not in LAWS:

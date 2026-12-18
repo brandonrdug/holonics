@@ -123,7 +123,8 @@ static bool mute_returns;  /* identical hearing, suppress only the register vote
 static bool portable, coupled;
 static bool priced, extend_cut, remember, roles, retain_counts;
 static enum Interval interval;
-static bool conditioned, single_prior, continuous_prior, mute_prior, nearest;
+static bool conditioned, mute_prior, nearest;
+static enum Prior prior_kind;
 static enum ExchangeRule exchange_rule;
 static const char *after;  /* `after=S`: heard at one place, how often she missed the letter after each S in the world */
 static const char *knower_name[16]; /* the knowers' names, in the order known */
@@ -1593,8 +1594,8 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     reg.no_seconds = nobindsec, reg.earned = earned, reg.conditional = conditional, reg.surplus = surplus;
     reg.portable = portable, reg.coupled = coupled, reg.priced = priced, reg.extend_cut = extend_cut;
     reg.exchange_rule = exchange_rule;
-    reg.conditioned = conditioned, reg.prior.single = single_prior;
-    reg.prior.continuous = continuous_prior, reg.mute_prior = mute_prior, reg.nearest = nearest;
+    reg.conditioned = conditioned, reg.prior.kind = prior_kind;
+    reg.mute_prior = mute_prior, reg.nearest = nearest;
     reg.remember = remember, reg.roles = roles, reg.retain_counts = retain_counts, reg.interval = interval;
     reg.paths = paths, reg.grouped = grouped, reg.review = review, reg.immediate = immediate;
     reg.anchor = anchor, reg.boundary = boundary, reg.continue_path = continue_path;
@@ -2216,11 +2217,15 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "interval=left")) interval = LEFT_FIRST;
         else if (!strcmp(argv[i], "interval=right")) interval = RIGHT_FIRST;
         else if (!strcmp(argv[i], "nearest")) nearest = true;
-        else if (!strcmp(argv[i], "prior") || !strcmp(argv[i], "prior=single") ||
-                 !strcmp(argv[i], "prior=continuous") || !strcmp(argv[i], "prior=shadow")) {
-            conditioned = true, single_prior = !strcmp(argv[i],"prior=single");
-            continuous_prior = !strcmp(argv[i],"prior=continuous");
-            mute_prior = !strcmp(argv[i],"prior=shadow");
+        else if (!strcmp(argv[i], "prior") || !strncmp(argv[i], "prior=", 6)) {
+            conditioned = true, mute_prior = !strcmp(argv[i],"prior=shadow");
+            if (!strcmp(argv[i], "prior=single")) prior_kind = PRIOR_SINGLE;
+            else if (!strcmp(argv[i], "prior=continuous")) prior_kind = PRIOR_CONTINUOUS;
+            else if (!strcmp(argv[i], "prior=field")) prior_kind = PRIOR_FIELD;
+            else if (!strcmp(argv[i], "prior=events")) prior_kind = PRIOR_EVENTS;
+            else if (!strcmp(argv[i], "prior=actions")) prior_kind = PRIOR_ACTIONS;
+            else if (mute_prior || !strcmp(argv[i],"prior")) prior_kind = PRIOR_PAIRS;
+            else refuse("unknown prerequisite rule");
         }
         else if (!strcmp(argv[i], "earned=coupled")) coupled = portable = earned = conditional = true;
         else if (!strcmp(argv[i], "earned=portable")) portable = earned = conditional = true;

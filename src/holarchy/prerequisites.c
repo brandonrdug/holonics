@@ -94,13 +94,108 @@ static void compare(Prerequisites *law, size_t node, size_t i, size_t j, size_t 
         if ((gain > best->gain || (gain == best->gain && (i < best->first ||
              (i == best->first && j < best->second)))) && n > hold_places(n)) {
             bool take = t->carried > t->missed && t->carried-t->missed > hold_places(n);
-            *best = (Condition){{exposure_rate(t->carried,n),take},gain,i,j};
+            *best = (Condition){{exposure_rate(t->carried,n),take},gain,i,j,0,0};
         }
     }
     if (learn) {
         a->direct = hold_sum(a->direct,pay(&a->plain,y),"a direct reading");
         a->detail = hold_sum(a->detail,pay(t,y),"a conditional reading");
     }
+}
+
+/* A fixed active family can pay for a whole interaction even when no
+ * singleton is worth separating. The length and outcome counts used
+ * here precede the current return, including the first in a new cell. */
+static Condition conditional_table(Prerequisites *law, size_t at, const size_t *values, size_t m, size_t y) {
+    Condition result = {.first=NONE,.second=NONE,.fields=m};
+    Spelling *v = law->index.node+at;
+    if (v->n == NONE) {
+        if (y == NONE) return result;
+        law->fields = nought_for(law->fields,&law->cap,law->n+1,sizeof *law->fields);
+        Partition *q = law->fields+law->n;
+        partition_init(q,TWO_OUTCOMES), q->portable = true;
+        v->n = law->n++;
+    }
+    Partition *q = law->fields+v->n;
+    size_t p[TWO_OUTCOMES];
+    size_t d = partition_read(q,values,m,NONE,p);
+    if (d) {
+        size_t k = 0;
+        for (size_t j = 0; j < d; j++) k = runs_find(&q->policy.address,k,values[j]);
+        size_t n = q->price[k].n, a = q->counts[TWO_OUTCOMES*k+1], b = n-a;
+        size_t saved = q->price[0].direct-q->price[0].children;
+        if (n > hold_places(n) && saved > (hold_places(q->price[0].n) << (HOLD_FRACTION+1))) {
+            result.offer = (Offer){p[1],a>b && a-b>hold_places(n)};
+            result.depth = d, result.gain = saved;
+        }
+    }
+    if (y != NONE) (void)partition_read(q,values,m,y,p);
+    return result;
+}
+
+static Condition composed(Prerequisites *law, size_t at, const size_t *values, size_t n, size_t y) {
+    Condition result = {.first=NONE,.second=NONE,.fields=n};
+    Spelling *v = law->index.node+at;
+    if (v->n == NONE) {
+        if (y == NONE) return result;
+        law->actions = nought_for(law->actions,&law->cap,law->n+1,sizeof *law->actions);
+        actions_init(law->actions+law->n,n,TWO_OUTCOMES);
+        v->n = law->n++;
+    }
+    ActionReading q = actions_read(law->actions+v->n,values,y);
+    if (q.share) {
+        size_t unit = (size_t)1 << HOLD_FRACTION;
+        result.offer = (Offer){q.state ? q.share : unit-q.share,q.state != 0};
+        result.depth = q.moves;
+    }
+    return result;
+}
+
+/* Sort by the first active address. In the event and action readers
+ * name all outcomes on one turn together, by their path in an observed
+ * binary tree. Group membership enters the key. Dates and the order of
+ * independent turns do not. Distinct available families have distinct
+ * receivers. An unobserved event can still fall back to a shorter
+ * prefix in the table, but it has no demonstrated action. */
+static Condition field(Prerequisites *law, const Recent *r, size_t root, size_t m, size_t y) {
+    Condition result = {.first=NONE,.second=NONE};
+    bool learn = y != NONE, grouped = law->kind != PRIOR_FIELD;
+    size_t *starts = nought(m,sizeof *starts), *values = nought(m,sizeof *values), n = 0;
+    for (size_t i = 0; i < m; i++) if (!grouped || !i || r->at[i].tick != r->at[i-1].tick) {
+        size_t j = n++;
+        while (j && r->at[starts[j-1]].address > r->at[i].address)
+            starts[j] = starts[j-1], j--;
+        starts[j] = i;
+    }
+    result.fields = n;
+    if (grouped && !law->letters.n_nodes) {
+        if (!learn) goto done;
+        runs_init(&law->letters,NONE);
+    }
+    Runs *tree = &law->index;
+    size_t at = address(tree,root,n,learn);
+    if (at == NONE) goto done;
+    for (size_t j = 0; j < n; j++) {
+        size_t start = starts[j];
+        if (!grouped) {
+            values[j] = bf_has(&r->bits,start);
+            at = address(tree,at,r->at[start].address,learn);
+        } else {
+            for (size_t k = start; k < m && r->at[k].tick == r->at[start].tick; k++) {
+                at = address(tree,at,r->at[k].address,learn);
+                if (at == NONE) goto done;
+                if (values[j] != NONE)
+                    values[j] = address(&law->letters,values[j],bf_has(&r->bits,k),learn);
+            }
+            if (values[j] == NONE && law->kind == PRIOR_ACTIONS) goto done;
+            at = address(tree,at,NONE,learn);
+        }
+        if (at == NONE) goto done;
+    }
+    result = law->kind == PRIOR_ACTIONS ? composed(law,at,values,n,y) : conditional_table(law,at,values,n,y);
+done:
+    free(starts), free(values);
+    return result;
 }
 
 Condition prerequisite(Prerequisites *law, const Recent *r, size_t target, size_t world) {
@@ -111,24 +206,31 @@ Condition prerequisite(Prerequisites *law, const Recent *r, size_t target, size_
      * from an older turn, or from the same turn as that origin, cannot
      * have reported on the new one. No external boundary is supplied. */
     size_t end = r->n;
-    if (!law->continuous) for (size_t a = 0; a < r->n; a++) if (r->at[a].address == target) {
+    if (law->kind != PRIOR_CONTINUOUS) for (size_t a = 0; a < r->n; a++) if (r->at[a].address == target) {
         end = a;
         while (end && r->at[end-1].tick == r->at[a].tick) end--;
         break;
     }
     if (!end) return best;
+    /* Available width is observable even before this first target has
+     * an address. Report it on the question as on the paid reading. */
+    if (law->kind == PRIOR_FIELD) best.fields = end;
+    if (law->kind == PRIOR_ACTIONS || law->kind == PRIOR_EVENTS) for (size_t a = 0; a < end; a++)
+        best.fields += !a || r->at[a].tick != r->at[a-1].tick;
     if (!law->index.n_nodes) {
         if (!learn) return best;
         runs_init(&law->index,NONE);
     }
     size_t root = address(&law->index,0,target,learn);
     if (root == NONE) return best;
+    if (law->kind == PRIOR_FIELD || law->kind == PRIOR_EVENTS || law->kind == PRIOR_ACTIONS)
+        return field(law,r,root,end,world);
     for (size_t a = 0; a < end; a++) {
         size_t i = r->at[a].address, x = bf_has(&r->bits,a);
         size_t at = address(&law->index,root,i,learn);
         if (at == NONE) continue;
         compare(law,at,i,NONE,x,world,&best);
-        if (law->single) continue;
+        if (law->kind == PRIOR_SINGLE) continue;
         for (size_t b = 0; b < end; b++) if (r->at[b].address > i) {
             size_t z = bf_has(&r->bits,b);
             compare(law,at,i,r->at[b].address,(x << 1) | z,world,&best);
@@ -138,7 +240,10 @@ Condition prerequisite(Prerequisites *law, const Recent *r, size_t target, size_
 }
 
 void prerequisites_free(Prerequisites *law) {
-    runs_free(&law->index);
-    free(law->table);
-    *law = (Prerequisites){.single=law->single,.continuous=law->continuous};
+    runs_free(&law->index), runs_free(&law->letters);
+    if (law->actions) for (size_t j = 0; j < law->n; j++) actions_free(law->actions+j);
+    free(law->actions);
+    if (law->fields) for (size_t j = 0; j < law->n; j++) partition_free(law->fields+j);
+    free(law->fields), free(law->table);
+    *law = (Prerequisites){.kind=law->kind};
 }

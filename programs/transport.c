@@ -1,6 +1,7 @@
 /* The ordered-contact probe. build/transport [card|card=here] [panel < paths], stream, or bytes [write].
  * Each fold starts empty. Labels are accessed only on a return or after a prediction. */
 #include "transport/voice.h"
+#include "holarchy/actions.h"
 #include "transport/hearing.h"
 #include "transport/cohort.h"
 #include "transport/relation.h"
@@ -769,10 +770,14 @@ static void exposure_stream(void) {
  * one and two stand for the two possible outcomes. No answer may be
  * installed before the last forecast of the same turn. */
 static void prerequisite_stream(int argc, char **argv) {
-    bool single = argc == 3 && !strcmp(argv[2],"single");
-    bool continuous = argc == 3 && !strcmp(argv[2],"continuous");
-    if (argc != 2 && !single && !continuous) refuse("usage: transport prerequisites [single|continuous]");
-    Prerequisites law = {.single=single,.continuous=continuous};
+    Prerequisites law = {0};
+    if (argc == 3 && !strcmp(argv[2],"single")) law.kind = PRIOR_SINGLE;
+    else if (argc == 3 && !strcmp(argv[2],"continuous")) law.kind = PRIOR_CONTINUOUS;
+    else if (argc == 3 && !strcmp(argv[2],"field")) law.kind = PRIOR_FIELD;
+    else if (argc == 3 && !strcmp(argv[2],"events")) law.kind = PRIOR_EVENTS;
+    else if (argc == 3 && !strcmp(argv[2],"actions")) law.kind = PRIOR_ACTIONS;
+    else if (argc != 2) refuse("usage: transport prerequisites [single|continuous|field|events|actions]");
+    bool whole = law.kind == PRIOR_FIELD || law.kind == PRIOR_EVENTS || law.kind == PRIOR_ACTIONS;
     Recent r = {0};
     size_t n, cap = 0;
     Receipt *heard = NULL;
@@ -792,13 +797,41 @@ static void prerequisite_stream(int argc, char **argv) {
             a->value = a->value ? a->value-1 : NONE;
             Condition c = prerequisite(&law,&r,a->address,a->value);
             printf("%zu %zu %zu %zu %zu\n",c.offer.rate,(size_t)c.offer.ready,c.gain,
-                   c.first == NONE ? 0 : c.first+1,c.second == NONE ? 0 : c.second+1);
+                   whole ? c.fields : c.first == NONE ? 0 : c.first+1,whole ? c.depth : c.second == NONE ? 0 : c.second+1);
         }
         if (n && heard->value != NONE) recent_install(&r,heard,n);
     }
     if (rc != EOF) refuse("a malformed turn");
     fprintf(stderr,"prerequisites: tables=%zu heard=%zu active=%zu\n",law.n,r.tick,r.n);
     free(heard), recent_free(&r), prerequisites_free(&law);
+}
+
+static void actions_stream(bool ordered, bool carry) {
+    size_t n, ports, y;
+    if (scanf("%zu %zu",&n,&ports) != 2) refuse("an action space");
+    Actions s;
+    actions_init(&s,n,ports);
+    s.ordered = ordered, s.carry = carry;
+    size_t *x = nought(n,sizeof *x);
+    int rc;
+    while ((rc = scanf("%zu",&y)) == 1) {
+        for (size_t j = 0; j < n; j++)
+            if (scanf("%zu",x+j) != 1) refuse("a short action frame");
+        ActionReading r = actions_read(&s,x,y ? y-1 : NONE);
+        printf("%zu %zu %zu %zu %zu %zu\n",r.state == NONE ? 0 : r.state+1,(size_t)r.status,r.moves,
+               r.share,r.interactions,(size_t)r.provisional);
+    }
+    if (rc != EOF) refuse("a missing action label");
+    size_t early = 0, late = 0;
+    for (size_t i = 0; i < s.used; i++) {
+        Tube e = s.joint[i].ordering;
+        size_t h = hold_places(e.carried+e.missed);
+        early += e.missed > e.carried && e.missed-e.carried > h;
+        late += e.carried > e.missed && e.carried-e.missed > h;
+    }
+    fprintf(stderr,"actions: frames=%zu edges=%zu maps=%zu tested=%zu right=%zu joint=%zu founded=%zu retired=%zu early=%zu late=%zu\n",
+        s.visits,s.edges,s.n,s.tested,s.right,s.used,s.founded,s.retired,early,late);
+    free(x), actions_free(&s);
 }
 
 static void decimal(const Count *n) {
@@ -1219,6 +1252,13 @@ int main(int argc, char **argv) {
     if (argc >= 2 && !strcmp(argv[1], "entrances")) { entrances(argc,argv); return 0; }
     if (argc >= 2 && !strcmp(argv[1], "cohort")) { cohort_stream(argc,argv); return 0; }
     if (argc >= 2 && !strcmp(argv[1], "sheets")) { sheet_stream(argc,argv); return 0; }
+    if (argc >= 2 && !strcmp(argv[1], "actions")) {
+        bool ordered = argc == 3 && !strcmp(argv[2],"ordered");
+        bool carry = argc == 3 && !strcmp(argv[2],"carry");
+        if (argc != 2 && !ordered && !carry) refuse("usage: transport actions [ordered|carry]");
+        actions_stream(ordered || carry,carry);
+        return 0;
+    }
     if (argc == 2 && !strcmp(argv[1], "exposure")) { exposure_stream(); return 0; }
     if (argc >= 2 && !strcmp(argv[1], "prerequisites")) { prerequisite_stream(argc,argv); return 0; }
     if (argc >= 2 && !strcmp(argv[1], "ages")) {

@@ -3,7 +3,7 @@
 #ifndef HOLARCHY_PREREQUISITES_H
 #define HOLARCHY_PREREQUISITES_H
 
-#include "holarchy/exposure.h"
+#include "holarchy/actions.h"
 
 typedef struct {
     size_t tick, n, cap;
@@ -12,15 +12,18 @@ typedef struct {
 } Recent;
 typedef struct Observation { size_t address, tick; } Observation;
 typedef struct { size_t address, value; } Receipt;
+enum Prior { PRIOR_PAIRS, PRIOR_SINGLE, PRIOR_CONTINUOUS, PRIOR_FIELD, PRIOR_EVENTS, PRIOR_ACTIONS };
 typedef struct {
-    Runs index;
+    Runs index, letters;
     struct Alternatives *table;
     size_t n, cap;
-    bool single, continuous;
+    enum Prior kind;
+    Actions *actions;
+    Partition *fields;
 } Prerequisites;
 typedef struct {
     Offer offer; /* rate zero when no distinction earned its cost */
-    size_t gain, first, second;
+    size_t gain, first, second, fields, depth;
 } Condition;
 
 /* Quote every simultaneous reading against the same prior field. Each

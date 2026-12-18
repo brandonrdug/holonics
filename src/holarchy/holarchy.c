@@ -1929,10 +1929,10 @@ static Offer earlier(Registers *r, Reach *g, size_t id, bool reverse, size_t wor
         r->pending = room_for(r->pending,&r->pending_cap,r->pending_n+1,sizeof *r->pending);
         r->pending[r->pending_n++] = (Receipt){key,world};
         r->proposed += c.offer.rate != 0;
-        r->jointly += c.second != NONE;
+        r->jointly += c.second != NONE || c.depth > 1;
     } else if (r->traced) {
-        fprintf(stderr,"PRIOR %s target=%zu first=%zu second=%zu gain=%zu rate=%zu recent=",
-                r->traced,key,c.first,c.second,c.gain,c.offer.rate);
+        fprintf(stderr,"PRIOR %s target=%zu first=%zu second=%zu gain=%zu rate=%zu fields=%zu depth=%zu recent=",
+                r->traced,key,c.first,c.second,c.gain,c.offer.rate,c.fields,c.depth);
         for (size_t j = 0; j < g->recent.n; j++)
             fprintf(stderr,"%zu/%zu ",g->recent.at[j].address,(size_t)bf_has(&g->recent.bits,j));
         fputc('\n',stderr);

@@ -330,6 +330,119 @@ def prerequisites(binary):
         assert len({len(s) for s in endings}) == 1 and all('called' not in s for s in endings)
 
 
+def action_checks(binary):
+    import action_panel as ap
+    import prerequisite_panel as pr
+
+    # Added readings cannot change what the same bare question just saw.
+    train = list(ap.stars())
+    assert len(set(train)) == 105
+    all_laws = ('plain', 'inside', 'early', 'late')
+    assert all(len({ap.label(x, law) for law in all_laws}) == 1 for x in train)
+    assert all(ap.label(x, 'early') == ap.label(x, 'late') for x in ap.extra(5))
+    extended = train + ap.extra(10)
+    # A completely different address and output naming, preserving equality alone.
+    normal = None
+    for relabel in (False, True):
+        lines = ['6 5']
+        for x in extended:
+            symbols = [str((i + 3) * (x[i] + 7)) if relabel else str(x[i]) for i in range(6)]
+            fields = ' '.join(symbols[::-1] if relabel else symbols)
+            y = ap.label(x, 'late')
+            lines += ['0 ' + fields, str(1 + (4 - y if relabel else y)) + ' ' + fields]
+        result = run(binary, 'actions', '\n'.join(lines).encode(), 'ordered').splitlines()
+        assert result[::2] == result[1::2]
+        states = [int(a.split()[0]) for a in result[::2]]
+        if relabel:
+            assert [6 - s if s else 0 for s in states] == normal
+        else:
+            normal = states
+
+    active = [(1, 2, 3, a, b, c) for a, b, c in itertools.product(range(2, 5), range(5), range(5))]
+    older = [(0, 2, 3, a, b, c) for _, _, _, a, b, c in active]
+    points = active + older
+    for law, count, mode in [
+        ('plain', 0, 'strict'),
+        ('inside', 1, 'carry'),
+        ('inside', 5, 'strict'),
+        ('early', 10, 'ordered'),
+        ('late', 10, 'ordered'),
+    ]:
+        answers = ap.survey(binary, '', train + ap.extra(count), points, law, mode)
+        assert all(r[0] == 1 + ap.label(x, law) for x, r in zip(points, answers, strict=True))
+        assert all((r[5] == 1) == (mode == 'carry' and all(x[:3])) for x, r in zip(points, answers, strict=True))
+    # Unseen, partial, incompatible, noncommuting, or two unpriced choices.
+    for law, count, code in [('inside', 1, 5), ('late', 5, 4)]:
+        answers = ap.survey(binary, '', train + ap.extra(count), points, law)
+        assert all(r[1] == (code if all(x[:3]) else 0) for x, r in zip(points, answers, strict=True))
+    # Only one missing map can receive a correction. Discover a
+    # conflicting smaller face after a larger one. It must replace
+    # the obsolete source and make the larger route unavailable.
+    seq = [(x, ap.label(x)) for x in train]
+    wider = (1, 1, 1, 0, 1, 0)
+    inner = (1, 1, 1, 0, 0, 0)
+    seq += [(wider, ap.label(wider, 'inside')), (inner, ap.label(inner, 'inside'))]
+    seq += [(x, ap.label(x, 'inside')) for x in [(1, 1, 1, 0, z, 0) for z in range(1, 5)]]
+    lines = ['6 5'] + [' '.join(map(str, (1 + y, *x))) for x, y in seq] + ['0 1 1 1 0 1 0']
+    last = run(binary, 'actions', '\n'.join(lines).encode()).splitlines()[-1]
+    state, why, _, _, groups, _ = map(int, last.split())
+    assert state == 1 + ap.label(wider, 'inside') and not why and groups == 1
+
+    for raw, code in [(b'1 2\n1 0\n0 1\n', 1), (b'1 2\n1 0\n2 1\n0 1\n', 2), (b'1 2\n1 0\n2 1\n1 0\n1 1\n0 1\n', 3)]:
+        reply = run(binary, 'actions', raw).splitlines()[-1]
+        assert list(map(int, reply.split()[:2])) == [0, code]
+    # Two disjoint unfinished corrections cannot teach each other.
+    lines = ['6 5'] + [' '.join(map(str, (1 + ap.label(x), *x))) for x in train]
+    a, b = (1, 1, 1, 0, 0, 0), (0, 0, 0, 1, 1, 1)
+    for x in (a, b):
+        lines.append(' '.join(map(str, (1 + (ap.label(x) + 1) % 5, *x))))
+    lines += ['0 1 1 1 1 1 1', '1 1 1 1 1 1 1', '0 1 1 1 1 1 1']
+    replies = run(binary, 'actions', '\n'.join(lines).encode()).splitlines()[-3:]
+    assert len(set(replies)) == 1 and replies[0].startswith(b'0 5 ')
+
+    omissions = set()
+    for pilot in range(3):
+        for offset in range(8):
+            if offset & (1 << pilot):
+                continue
+            path, held = pr.routes(pilot, offset)
+            assert len(path) == 128 and len(set(path)) == 6 and set(held).isdisjoint(path)
+            assert len({pr.advances(x, 'faces') for x in held}) == 2
+            omissions.add(tuple(held))
+    assert len(omissions) == 12
+    for width in (2, 3, 4):
+        words = ap.tour(width, False)
+        lines = []
+        for x in words * 10:
+            lines.append(str(width) + ' ' + ' '.join(f'{i} {1 + ((x >> i) & 1)}' for i in range(width)))
+            lines += [f'1 {width} 0', f'1 {width} {1 + x.bit_count() % 2}']
+        for mode in ('field', 'events', 'actions'):
+            out = run(binary, 'prerequisites', '\n'.join(lines).encode(), mode).splitlines()
+            assert out[width :: width + 2] == out[width + 1 :: width + 2]
+            if mode == 'field':
+                assert [int(v.split()[0]) > 32768 for v in out[width :: width + 2][-len(words) :]] == [
+                    bool(x.bit_count() % 2) for x in words
+                ]
+
+    # Splitting one multi-bit observation into several independent
+    # changes is an intervention in the event structure.
+    path, held = pr.routes(0, 0)
+    for mode in ('events', 'actions'):
+        lines = []
+        for x in path + held:
+            for i in range(3):
+                bit = (x >> i) & 1
+                lines.append(f'2 {2 * i} {bit + 1} {2 * i + 1} {2 - bit}')
+            lines.append('1 6 0')
+            if x not in held:
+                lines.append(f'1 6 {1 + int(pr.advances(x, "faces"))}')
+        out = run(binary, 'prerequisites', '\n'.join(lines).encode(), mode).splitlines()
+        if mode == 'actions':
+            for row, x in zip([out[-8], out[-1]], held, strict=True):
+                p, ready, _, m, d = map(int, row.split())
+                assert p and bool(ready) == pr.advances(x, 'faces') and m == 3 and d >= 2
+
+
 def panel_builders(binary):
     import alternation_panel as ap
     import comparison_panel as cp
@@ -578,6 +691,7 @@ if __name__ == '__main__':
     partitions(program)
     cohorts(program)
     prerequisites(program)
+    action_checks(program)
     panel_builders(program)
     relations(program)
     alignments(program)
