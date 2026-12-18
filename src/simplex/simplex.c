@@ -322,12 +322,13 @@ static void count_up(Simplex *s, size_t v, size_t e) {
 }
 
 /* A vertex's edges taken out of (or put back into) its depth's tallies. */
-static void active_push(Simplex *s, size_t cv, size_t wave) {
-    if (!wave || bf_has(&s->act_v, cv)) return;
+static bool active_push(Simplex *s, size_t cv, size_t wave) { /* whether it was made active */
+    if (!wave || bf_has(&s->act_v, cv) || (s->deep_most && vf(s, cv, V_DEPTH) > s->deep_most)) return false;
     bf_set(&s->act_v, cv);
     s->act_list = room_for(s->act_list, &s->act_cap, s->act_len + 1, sizeof *s->act_list);
     s->act_list[s->act_len++] = cv;
     if (s->v_wave) s->v_wave[cv] = wave;
+    return true;
 }
 
 /* ---- the faces as they were born ---------------------------------------------------------------------------------------- */
@@ -978,7 +979,7 @@ static void propagate_hop(Simplex *s) {
             for (size_t f = 0; f < s->n_faces; f++) {
                 if (!fout[f]) continue;
                 size_t cd = s->face[f].target;
-                if (!bf_has(&s->act_v, cd)) active_push(s, cd, fout[f]), changed = true;
+                if (!bf_has(&s->act_v, cd) && active_push(s, cd, fout[f])) changed = true;
             }
         }
         free(fout);
@@ -1004,7 +1005,7 @@ static void propagate_hop(Simplex *s) {
                 if (!bf_has(&s->act_v, cu1)) continue;
                 size_t cd = s->face[f].target;
                 if (bf_has(&s->act_v, cd)) continue;
-                active_push(s, cd, s->wave), changed = true;
+                if (active_push(s, cd, s->wave)) changed = true;
             }
         }
     }
@@ -2009,7 +2010,7 @@ static void tubes_down(Simplex *s) {
 static void tubes_up(Simplex *s) {
     Laid *L = &s->laid;
     MomentOps *o = &L->o;
-    o->tube_p = tube_side(L->most_n), o->tube_d = tube_side(sum(L->deepest, 1, "a depth"));
+    o->tube_p = tube_side(L->most_n), o->tube_d = tube_side(sum(L->deepest, 1, "a depth")), o->deep_most = s->deep_most;
     for (size_t w = 0; w < s->tube_len; w++) { /* sides as wide as any tube the cores hold */
         size_t pn = w % (SPAN_PLACES + 1), pt = w / (SPAN_PLACES + 1) % (SPAN_PLACES + 1), pd = w / (SPAN_PLACES + 1) / (SPAN_PLACES + 1);
         if (!s->tube[w].len) continue;

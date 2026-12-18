@@ -58,6 +58,16 @@ static const Made hers = {.levels = 2, .places = 16384, .kinds = 8, .first = 0, 
  * its coldest leaves go (holarchy_compact) to three quarters of it. */
 enum { ROOM_GIB = 12, VERTEX_OCTETS = 512 };
 
+/* Her depth, from the same room: a moment's lanes (as many as her places, to the next of 1, 2, 3, 5, 8, ...) each take room for as
+ * many active contexts as the widest place has (to the next of the same numbers, two over its depth) at some 37 words a context;
+ * an eighth of her room for them gives the deepest context she makes active (231 at 16,384 places: the lanes 1.2 GB where, after
+ * the rung's world, depth 492 had taken 3.2 GB and the next step up 5.2). */
+static size_t deep_of(size_t places) {
+    size_t lanes = room_past(places), most = ((size_t)ROOM_GIB << 30 >> 3) / (lanes * 37 * sizeof(size_t)), deep = 1;
+    while (room_past(deep + 1 + 2) + 1 <= most) deep++;
+    return deep;
+}
+
 static size_t now_ms(void) {
     struct timespec ts = {0};
     return clock_gettime(CLOCK_MONOTONIC, &ts), (size_t)ts.tv_sec * 1000u + (size_t)(ts.tv_nsec / 1000000L);
@@ -81,8 +91,15 @@ static size_t resident_mb(void) {
 }
 
 static void along(const Athena *a, size_t moment, size_t most) {
-    fprintf(stderr, "athena: moment %zu of %zu, vertices %zu and %zu, the card's room free %zu MB, the cores' memory %zu MB\n", moment, most,
+    fprintf(stderr, "athena: moment %zu of %zu, vertices %zu and %zu, the card's room free %zu MB, the cores' memory %zu MB; laid MB:", moment, most,
             a->h.lv[0].m.n_v, a->h.n > 1 ? a->h.lv[1].m.n_v : 0, card_spare(card) >> 20, resident_mb());
+    for (size_t k = 0; k < a->h.n; k++) { /* what each level holds on the card, by its growing arrays, and its places' room */
+        const Laid *L = &a->h.lv[k].m.laid;
+        fprintf(stderr, " level %zu", k);
+        for (size_t i = 0; i < S_SPANS; i++) fprintf(stderr, " %zu", L->held[i] >> 20);
+        fprintf(stderr, " places %zu lanes %zu widest %zu depth %zu", L->places, L->lanes, L->o.cap, a->h.lv[k].m.max_depth);
+    }
+    fputc('\n', stderr);
 }
 
 static void made(Athena *a, Made m) {
@@ -158,8 +175,9 @@ static void run_new(const char *dir) {
     if (!access(state, F_OK)) fprintf(stderr, "athena: %s holds an Athena already\n", dir), exit(1);
     free(state);
     Athena a;
-    made(&a, hers), a.budget = ((size_t)ROOM_GIB << 30) / VERTEX_OCTETS, saved(&a, dir);
-    printf("athena: made in %s, having heard nothing (%s), bound to %zu vertices\n", dir, ATHENA_FORMAT, ((size_t)ROOM_GIB << 30) / VERTEX_OCTETS);
+    made(&a, hers), athena_bound(&a, ((size_t)ROOM_GIB << 30) / VERTEX_OCTETS, deep_of(hers.places)), saved(&a, dir);
+    printf("athena: made in %s, having heard nothing (%s), bound to %zu vertices, contexts %zu deep\n", dir, ATHENA_FORMAT, ((size_t)ROOM_GIB << 30) / VERTEX_OCTETS,
+           deep_of(hers.places));
     athena_free(&a);
 }
 

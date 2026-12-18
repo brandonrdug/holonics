@@ -45,6 +45,7 @@ typedef struct Athena {
     size_t names_cap;
     bool hers;                /* the counters' and the steps' states told whole as she says (the laboratory's `hers`) */
     size_t budget;            /* the bottom level's medium kept within so many vertices (nought: unbounded) */
+    size_t deep_most;         /* no context deeper than this made active at any level (nought: any); athena_bound */
     FILE *log;                /* where the hearing says how far it has got, where it says (none: it says nothing) */
     size_t (*clock)(void);    /* the caller's: the time, as a count that grows (none: nothing is timed) */
     void (*progress)(const struct Athena *a, size_t moment, size_t most); /* the caller's: told at each sixteenth of a hearing's moments */
@@ -79,10 +80,14 @@ void athena_hear_places(Athena *a, const unsigned char *world, size_t bulk);
 
 /* Her state written whole to `path` (beside it first, then renamed over it, so a state is never torn): a format word, what she is
  * made with, then every organ; and read back into an Athena made and known as she was. A state of another format is refused. */
-#define ATHENA_FORMAT "athena-state-2" /* 2: eligible hers (no flag) */
+#define ATHENA_FORMAT "athena-state-3" /* 2: eligible hers (no flag); 3: her depth bound */
 void athena_save(Athena *a, const char *path);
 void athena_load(Athena *a, const char *path);
 void athena_io(Io *io, Athena *a); /* the walk both take, over an open file */
+
+/* Her bound: her bottom level kept within `budget` vertices, and no context deeper than `deep` made active at any level (each
+ * nought: none). Hers from her room on the card, set when she is made (programs/athena.c) and kept in her state. */
+void athena_bound(Athena *a, size_t budget, size_t deep);
 
 void athena_hear(Athena *a, size_t symbol);  /* one symbol at her place, everything learning */
 size_t athena_say(Athena *a);                /* one symbol from her wave, nothing learning (NONE: she has heard nothing) */

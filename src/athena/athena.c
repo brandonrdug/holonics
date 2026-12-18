@@ -179,7 +179,8 @@ void athena_io(Io *io, Athena *a) {
     if (m.levels != a->made.levels || m.places != a->made.places || m.kinds != a->made.kinds || m.first != a->made.first || m.sight != a->made.sight ||
         m.bound != a->made.bound || m.bare != a->made.bare)
         refuse("a state of an Athena made otherwise");
-    io_size(io, &a->budget), io_bool(io, &a->hers);
+    io_size(io, &a->budget), io_size(io, &a->deep_most), io_bool(io, &a->hers);
+    if (!io->out) athena_bound(a, a->budget, a->deep_most);
     io_size(io, &a->ledger_n), io_fixed(io, &a->ledger, a->ledger_n, 1); /* what she has heard */
     if (io->out) rings_settle(&a->rings), holarchy_save(&a->h, io->file);
     else holarchy_load(&a->h, io->file);
@@ -209,6 +210,11 @@ void athena_load(Athena *a, const char *path) {
     athena_io(&(Io){f, false}, a);
     if (fgetc(f) != EOF) refuse("a state with more than her in it");
     fclose(f);
+}
+
+void athena_bound(Athena *a, size_t budget, size_t deep) {
+    a->budget = budget, a->deep_most = deep;
+    for (size_t k = 0; k < a->h.n; k++) a->h.lv[k].m.deep_most = deep;
 }
 
 void athena_hear(Athena *a, size_t symbol) { holarchy_hear(&a->h, symbol); }
