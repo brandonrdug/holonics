@@ -49,8 +49,10 @@ typedef struct {
     HoldPlace *place;            /* every other place's units */
     size_t n_place, place_cap;
     size_t heard;                /* every place's units together */
-    size_t *flat, n_flat, flat_cap, region; /* while the classes grow, each place's units in a region of its own, the places in
-                                             * order, the region as many of the longest stretch tried as hold the longest place */
+    size_t *flat, n_flat, flat_cap;         /* while the classes grow, each place's units in a region of its own, the places in
+                                             * order, back to back */
+    size_t *off, off_cap;                   /* where each region begins in the flat (each as long as the longest place, the flat
+                                             * held 16,384 of her own place's length, which she keeps whole, and grew 8 GB) */
     size_t longest;              /* the most units a place has heard, as the classes last grew */
     size_t *lens, n_regions, lens_cap;      /* how many units each region holds */
     size_t n_sym;                /* every symbol heard is below it */
