@@ -395,7 +395,6 @@ void simplex_free(Simplex *s);
 void simplex_reset_wave(Simplex *s);
 
 size_t simplex_kind(const Simplex *s, size_t v);
-size_t simplex_octets(const Simplex *s); /* what its vertices, edges and faces hold as laid, in octets */
 /* An exact context already held, on the cores. No allocation or activation,
  * even if a query includes names the medium has never heard. */
 size_t simplex_context(const Simplex *s, const size_t *symbols, size_t n);

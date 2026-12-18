@@ -153,10 +153,6 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
             return free(at), (void)0;
         }
         if (a->budget && h->lv[0].m.n_v > a->budget) holarchy_compact(h, a->budget - (a->budget >> 1 >> 1));
-        else if (a->budget && a->medium_most) {
-            size_t held = simplex_octets(&h->lv[0].m), n = h->lv[0].m.n_v;
-            if (held > a->medium_most) holarchy_compact(h, (size_t)((unsigned __int128)n * (a->medium_most - (a->medium_most >> 1 >> 1)) / held));
-        }
         if (a->save_to && t == a->save_at) {
             FILE *sf = fopen(a->save_to, "wb");
             if (!sf || fwrite(&t, sizeof t, 1, sf) != 1) refuse("a holarchy to save");

@@ -46,9 +46,6 @@ typedef struct Athena {
     bool hers;                /* the counters' and the steps' states told whole as she says (the laboratory's `hers`) */
     size_t budget;            /* the bottom level's medium kept within so many vertices (nought: unbounded) */
     size_t deep_most;         /* no context deeper than this made active at any level (nought: any); athena_bound */
-    size_t medium_most;       /* set by the caller: the bottom level's vertices, edges and faces kept within so many octets as
-                               * well as within `budget` vertices (nought: by vertices alone): its edges grow as its contexts see more
-                               * (1.9 a vertex after the rung's world, 2.9 after 268 MB of the training stream) */
     size_t steps_most;        /* set by the caller: the steps kept within so many octets of tries and stretches (steps_bound;
                                * nought: unbounded), read at each sixteenth of a hearing */
     size_t line;              /* the octet that ends the world's lines: a place's stretch begins after one, where its share of the
