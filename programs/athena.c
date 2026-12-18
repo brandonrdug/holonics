@@ -205,6 +205,15 @@ static void run_new(const char *dir) {
     athena_free(&a);
 }
 
+/* Where a segment that would end at `at` ends: at the line's end after it where one comes within a place's share, else at `at`.
+ * The books of f4 are 780 MB of one line, and a segment that waited for its end held a gigabyte: 64,019 moments, past a run's 30
+ * minutes. */
+static size_t segment_end(const unsigned char *buf, size_t n, size_t at, size_t share) {
+    size_t to = at;
+    while (to < n && to - at < share && buf[to - 1] != '\n') to++;
+    return to < n && buf[to - 1] != '\n' ? at : to;
+}
+
 /* FILE heard from the segment after the last she heard of it (a file heard whole, from its first again; one: none such, and only
  * the next segment), at most `most` segments; how many she heard. */
 static size_t hear_file(Athena *a, const char *dir, const char *path, size_t most, bool again) {
@@ -220,7 +229,7 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
     size_t P = a->made.places, each = hold_product(P, P, "a segment"), from = 0, k = 0, skip = heard_through(a, sha), segments = 0;
     for (size_t at = 0; at < n; segments++) { /* her segments of it: a file heard whole is heard again from its first */
         at = n - at > each ? at + each : n;
-        while (at < n && buf[at - 1] != '\n') at++;
+        at = segment_end(buf, n, at, P);
     }
     if (skip >= segments && !again) return 0;
     if (skip >= segments) skip = 0;
@@ -228,7 +237,7 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
     signal(SIGINT, stop), signal(SIGTERM, stop);
     for (; from < n && !atomic_load(&stopping) && heard < most; k++) {
         size_t to = n - from > each ? from + each : n;
-        while (to < n && buf[to - 1] != '\n') to++; /* a segment ends at a line's end */
+        to = segment_end(buf, n, to, P);
         if (k < skip) { from = to; continue; }
         size_t t0 = now_ms();
         fprintf(stderr, "athena: before the segment the cores hold %zu MB\n", resident_mb());
