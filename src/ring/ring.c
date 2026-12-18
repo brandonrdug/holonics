@@ -2498,40 +2498,51 @@ static bool digits(const Steps *s, Try *t) {
         if (at < n_ends && ends[at] == e) continue;
         memmove(ends + at + 1, ends + at, (n_ends - at) * sizeof *ends), ends[at] = e, n_ends++;
     }
-    Vector *end = nought(n_ends + 1, sizeof *end); /* each end's column reduced once: the reduction is linear, so a kind's worth
-                                                   * from a nought to a one is its column less the nought's over the one's less the
-                                                   * nought's (worth_of) */
+    /* Each end's column reduced once. The reduction is linear, so a kind's worth from a nought z to a one u is its column less z's
+     * over u's less z's (worth_of): with each end less z made to begin with one (`lead` the term it began with), two ends have
+     * worths about z where they begin alike, and the worth is the ratio of their leads. Each worth tried as a reduction of its own,
+     * the search for a reading's digits was cubic in the reductions: a reading of the books with many label ends held f4 three
+     * minutes a moment. */
+    Vector *end = nought(n_ends + 1, sizeof *end), *less = nought(n_ends + 1, sizeof *less);
+    span *lead = nought(n_ends + 1, sizeof *lead);
+    size_t *alike = nought(n_ends + 1, sizeof *alike), most = hold_places(s->heard) * hold_places(s->heard);
     for (size_t i = 0; i < n_ends; i++) vector_add(&end[i], steps_column(s, 0, LABEL_PLAIN, ends[i]), 1), reduced(t, &end[i]);
-    for (size_t x = 0; x < n_ends && !t->base; x++)
+    for (size_t x = 0; x < n_ends && !t->base; x++) {
+        for (size_t i = 0; i < n_ends; i++) { /* each end less z, begun with one, and the first end it begins alike with */
+            vector_free(&less[i]), less[i] = vector_copy(&end[i]), vector_take(&less[i], 1, &end[x]);
+            lead[i] = less[i].n ? less[i].term[0].val : 0;
+            span over = lead[i] ? ring_inverse(lead[i]) : 0;
+            for (size_t q = 0; q < less[i].n; q++) less[i].term[q].val = ring_times(less[i].term[q].val, over);
+            alike[i] = i;
+            for (size_t j = 0; j < i && lead[i] && alike[i] == i; j++)
+                if (lead[j] && vector_same(&less[j], &less[i])) alike[i] = alike[j];
+        }
         for (size_t y = 0; y < n_ends && !t->base; y++) {
             size_t z = ends[x], u = ends[y];
             if (u == z) continue;
             size_t one = steps_column(s, 0, LABEL_PLAIN, u), nil = steps_column(s, 0, LABEL_PLAIN, z), *had = nought(n_ends + 1, sizeof *had), base = 0;
-            Vector step = vector_copy(&end[y]);
-            vector_take(&step, 1, &end[x]);
+            span step = lead[y] ? ring_inverse(lead[y]) : 0;
             bool whole = true;
             for (size_t i = 0; i < n_ends && whole; i++) { /* a kind its equations give no worth is no digit (a label of the web ended
                                                             * in a carriage return, and her sums' numerals were lost) */
-                Vector a = vector_copy(&end[i]);
-                vector_take(&a, 1, &end[x]);
-                size_t k = ends[i], w = worth_over(&a, &step, hold_places(s->heard) * hold_places(s->heard));
-                vector_free(&a);
-                t->digit[k] = w;
+                size_t k = ends[i], w = !lead[i] ? 0 : lead[y] && alike[i] == alike[y] ? (size_t)ring_times(lead[i], step) : NONE;
+                t->digit[k] = w = w != NONE && w < most ? w : NONE;
                 if (w == NONE) continue;
                 whole = w < n_ends && !had[w];
                 if (whole) had[w] = true, base++;
             }
             for (size_t w = 0; w < base && whole; w++) whole = had[w];
-            free(had), vector_free(&step);
+            free(had);
             if (whole && worth_of(s, t, steps_column(s, 1, LABEL_PLAIN, u), one, nil, false) == base) t->nought = z, t->one = u, t->base = base;
         }
+    }
     if (t->base) {
         t->digit_kind = resized(t->digit_kind, t->base, sizeof *t->digit_kind);
         for (size_t i = 0, d = 0; i < n_ends; i++)
             if (t->digit[ends[i]] != NONE) t->digit_kind[d++] = ends[i];
     } else for (size_t i = 0; i < n_ends; i++) t->digit[ends[i]] = NONE;
-    for (size_t i = 0; i < n_ends; i++) vector_free(&end[i]);
-    free(ends), free(end);
+    for (size_t i = 0; i < n_ends; i++) vector_free(&end[i]), vector_free(&less[i]);
+    free(ends), free(end), free(less), free(lead), free(alike);
     return t->base != 0;
 }
 
