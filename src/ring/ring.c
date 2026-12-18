@@ -2498,40 +2498,51 @@ static bool digits(const Steps *s, Try *t) {
         if (at < n_ends && ends[at] == e) continue;
         memmove(ends + at + 1, ends + at, (n_ends - at) * sizeof *ends), ends[at] = e, n_ends++;
     }
-    Vector *end = nought(n_ends + 1, sizeof *end); /* each end's column reduced once: the reduction is linear, so a kind's worth
-                                                   * from a nought to a one is its column less the nought's over the one's less the
-                                                   * nought's (worth_of) */
+    /* Each end's column reduced once. The reduction is linear, so a kind's worth from a nought z to a one u is its column less z's
+     * over u's less z's (worth_of): with each end less z made to begin with one (`lead` the term it began with), two ends have
+     * worths about z where they begin alike, and the worth is the ratio of their leads. Each worth tried as a reduction of its own,
+     * the search for a reading's digits was cubic in the reductions: a reading of the books with many label ends held f4 three
+     * minutes a moment. */
+    Vector *end = nought(n_ends + 1, sizeof *end), *less = nought(n_ends + 1, sizeof *less);
+    span *lead = nought(n_ends + 1, sizeof *lead);
+    size_t *alike = nought(n_ends + 1, sizeof *alike), most = hold_places(s->heard) * hold_places(s->heard);
     for (size_t i = 0; i < n_ends; i++) vector_add(&end[i], steps_column(s, 0, LABEL_PLAIN, ends[i]), 1), reduced(t, &end[i]);
-    for (size_t x = 0; x < n_ends && !t->base; x++)
+    for (size_t x = 0; x < n_ends && !t->base; x++) {
+        for (size_t i = 0; i < n_ends; i++) { /* each end less z, begun with one, and the first end it begins alike with */
+            vector_free(&less[i]), less[i] = vector_copy(&end[i]), vector_take(&less[i], 1, &end[x]);
+            lead[i] = less[i].n ? less[i].term[0].val : 0;
+            span over = lead[i] ? ring_inverse(lead[i]) : 0;
+            for (size_t q = 0; q < less[i].n; q++) less[i].term[q].val = ring_times(less[i].term[q].val, over);
+            alike[i] = i;
+            for (size_t j = 0; j < i && lead[i] && alike[i] == i; j++)
+                if (lead[j] && vector_same(&less[j], &less[i])) alike[i] = alike[j];
+        }
         for (size_t y = 0; y < n_ends && !t->base; y++) {
             size_t z = ends[x], u = ends[y];
             if (u == z) continue;
             size_t one = steps_column(s, 0, LABEL_PLAIN, u), nil = steps_column(s, 0, LABEL_PLAIN, z), *had = nought(n_ends + 1, sizeof *had), base = 0;
-            Vector step = vector_copy(&end[y]);
-            vector_take(&step, 1, &end[x]);
+            span step = lead[y] ? ring_inverse(lead[y]) : 0;
             bool whole = true;
             for (size_t i = 0; i < n_ends && whole; i++) { /* a kind its equations give no worth is no digit (a label of the web ended
                                                             * in a carriage return, and her sums' numerals were lost) */
-                Vector a = vector_copy(&end[i]);
-                vector_take(&a, 1, &end[x]);
-                size_t k = ends[i], w = worth_over(&a, &step, hold_places(s->heard) * hold_places(s->heard));
-                vector_free(&a);
-                t->digit[k] = w;
+                size_t k = ends[i], w = !lead[i] ? 0 : lead[y] && alike[i] == alike[y] ? (size_t)ring_times(lead[i], step) : NONE;
+                t->digit[k] = w = w != NONE && w < most ? w : NONE;
                 if (w == NONE) continue;
                 whole = w < n_ends && !had[w];
                 if (whole) had[w] = true, base++;
             }
             for (size_t w = 0; w < base && whole; w++) whole = had[w];
-            free(had), vector_free(&step);
+            free(had);
             if (whole && worth_of(s, t, steps_column(s, 1, LABEL_PLAIN, u), one, nil, false) == base) t->nought = z, t->one = u, t->base = base;
         }
+    }
     if (t->base) {
         t->digit_kind = resized(t->digit_kind, t->base, sizeof *t->digit_kind);
         for (size_t i = 0, d = 0; i < n_ends; i++)
             if (t->digit[ends[i]] != NONE) t->digit_kind[d++] = ends[i];
     } else for (size_t i = 0; i < n_ends; i++) t->digit[ends[i]] = NONE;
-    for (size_t i = 0; i < n_ends; i++) vector_free(&end[i]);
-    free(ends), free(end);
+    for (size_t i = 0; i < n_ends; i++) vector_free(&end[i]), vector_free(&less[i]);
+    free(ends), free(end), free(less), free(lead), free(alike);
     return t->base != 0;
 }
 
@@ -2891,8 +2902,9 @@ static size_t rowed(const Steps *s, const Course *c) {
 size_t steps_said(Steps *s) { return steps_said_at(s, s->here); }
 
 /* The kind the kept tries say, or the row (into *row, true): the tries first. */
-static size_t said_how(const Steps *s, size_t place, bool *row) {
+static size_t said_how(const Steps *s, size_t place, bool *row, size_t *who) { /* who: the try that says, or NONE */
     size_t said = NONE, most = 0;
+    *who = NONE;
     bool apart = false;
     *row = false;
     if (place >= s->n_place) return NONE; /* a place that has heard nothing */
@@ -2917,16 +2929,18 @@ static size_t said_how(const Steps *s, size_t place, bool *row) {
         if (at == NONE) continue;
         size_t y = foretold(s, &s->place[place], &s->tries[which], from, at), told = t->foretold;
         if (y == NONE) continue;
-        if (said == NONE || told > most) said = y, most = told, apart = false;
+        if (said == NONE || told > most) said = y, most = told, apart = false, *who = which;
         else if (told == most && y != said) apart = true;
     }
-    if (said == NONE && !apart) said = rowed(s, &s->place[place]), *row = said != NONE;
+    if (said == NONE && !apart) said = rowed(s, &s->place[place]), *row = said != NONE, *who = NONE;
+    if (apart) *who = NONE;
     return apart ? NONE : said;
 }
 
 size_t steps_said_at(const Steps *s, size_t place) {
     bool row;
-    return said_how(s, place, &row);
+    size_t who;
+    return said_how(s, place, &row, &who);
 }
 
 /* The worth below the places squared at which a column less its own nought is that many steps from the nought to the unit, as a
@@ -3000,7 +3014,7 @@ static void steps_entered(void *self, size_t k) { steps_enter(self, k); }
 
 static bool steps_says_at(void *self, size_t place, size_t *tilt, size_t n_sym, size_t *state) {
     bool row;
-    size_t said = said_how(self, place, &row);
+    size_t who, said = said_how(self, place, &row, &who);
     if (said == NONE) return false;
     for (size_t x = 0; x < n_sym; x++) tilt[x] = x == said ? (size_t)1 << HOLD_FRACTION << HOLD_FRACTION : 0;
     *state = row; /* a row's saying in a tube of its own: the world's rows are counts less often than a school's lines are sums */
@@ -3062,8 +3076,19 @@ void steps_moment(Steps *s, size_t n, const size_t *place, const size_t *sym) {
     }
 }
 
+/* The steps hold what they say at her place where the try that says it is of a pair whose code is found: a numeral read off its
+ * equations. After 1 GB of the web the binder bound `37` between spaces and, telling after the steps, covered their 8 after
+ * `1 + 37 = 3` with its copy (24 of 800 sums lost); a held telling is told last (knowers_tell). */
+static bool steps_holds(void *self) {
+    const Steps *s = self;
+    bool row;
+    size_t who;
+    (void)said_how(s, s->here, &row, &who);
+    return who != NONE && numerals(s, s->tries[who].rest, s->tries[who].reveal) != NONE;
+}
+
 Knower steps_knower(Steps *s) {
-    return (Knower){s, steps_heard, steps_followed, steps_rested, steps_says, false, false, NULL, steps_entered, NULL, steps_telling, steps_says_at,
+    return (Knower){s, steps_heard, steps_followed, steps_rested, steps_says, false, false, NULL, steps_entered, steps_holds, steps_telling, steps_says_at,
                     steps_hear_at, steps_hear_rest};
 }
 
