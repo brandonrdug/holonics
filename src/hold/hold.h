@@ -30,13 +30,17 @@ typedef struct {
     size_t sym, num, den; /* a paying symbol's share in the class over its share in the ground, num / den */
 } Tilt;
 
+typedef struct { size_t sym, count; } GroundCount;
+typedef struct { size_t own, shared; } ClassCursor;
+
 typedef struct {
-    Tilt *tilt;              /* the symbols that pay for a share of their own on the class's path from the first class */
+    Tilt *tilt;              /* the individually stored shares on the class's path */
     size_t n_tilt;
     size_t *by_sym;          /* the tilts in the order of their symbols: a symbol's found by halving */
     size_t rest_num, rest_den; /* every other symbol's */
     size_t unit;             /* what one unit written takes from a tilt's numerator, the class's count and one times the ground's */
     size_t held;             /* the stretches it holds */
+    BitField absent;         /* paying symbols with no local count, by column of the shared table */
 } Class;
 
 typedef struct {
@@ -62,6 +66,8 @@ typedef struct {
     size_t whole;                /* set by the caller with a window: the place whose units are all kept (hers, where a prompt
                                   * begins and the holarchy counts from where it began) */
     Class *cls;
+    GroundCount *column;     /* by increasing symbol, one ground count for all its absent occurrences */
+    size_t n_columns;
     size_t n_cls;
     size_t *trans;               /* n_cls x n_cls: how often a class's stretch followed another's */
     size_t surplus;              /* what the splits paid above their cost, in 2^-16 places */
@@ -151,6 +157,11 @@ void hold_ratio(const Hold *h, size_t c, size_t sym, size_t *num, size_t *den);
  * and one it shuns keeps its own; a symbol paying for no share of its own is drawn from the rest and keeps its tilt. */
 size_t hold_bag(const Hold *h, size_t c, size_t sym, size_t drawn);
 bool hold_pays(const Hold *h, size_t c, size_t sym); /* whether the symbol has a share of its own in class c */
+/* A zero cursor begins an ordered walk over all the shares. Each
+ * numerator and denominator is returned in its original scale. */
+bool hold_member(const Hold *h, size_t c, ClassCursor *cursor, Tilt *out);
+size_t hold_full_bag(const Hold *h, Tilt t); /* a collected share before its first draw */
+size_t hold_members(const Class *k);         /* individually stored and shared together */
 
 /* The class that scores the n units heard last best above the ground (the first of the best). */
 size_t hold_begin(const Hold *h, const size_t *recent, size_t n);

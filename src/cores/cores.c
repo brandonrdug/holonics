@@ -113,13 +113,26 @@ Crew *crew_open(size_t want) {
     c->may = may;
     c->cpu = calloc(CPU_SETSIZE + (size_t)want, sizeof *c->cpu);
     if (!c->cpu) { fputs("cores: out of memory\n", stderr); exit(1); }
-    for (size_t cpu = 0; cpu < CPU_SETSIZE && (!want || c->n < want); cpu++)
-        if (CPU_ISSET(cpu, &may) && first_sibling(cpu) == cpu) c->cpu[c->n++] = cpu;
-    if (!c->n) c->cpu[c->n++] = 0;
+    /* An assigned set can contain just the second hardware thread
+     * of each core. Seat the first permitted sibling on each core.
+     * Falling back to CPU zero could pin outside the assignment. */
+    cpu_set_t represented, seated;
+    CPU_ZERO(&represented);
+    CPU_ZERO(&seated);
+    for (size_t cpu = 0; cpu < CPU_SETSIZE && (!want || c->n < want); cpu++) {
+        if (!CPU_ISSET(cpu,&may)) continue;
+        size_t core = first_sibling(cpu);
+        if (core >= CPU_SETSIZE) core = cpu;
+        if (CPU_ISSET(core,&represented)) continue;
+        CPU_SET(core,&represented);
+        CPU_SET(cpu,&seated);
+        c->cpu[c->n++] = cpu;
+    }
+    if (!c->n) { fputs("cores: no permitted processor\n",stderr); exit(1); }
     c->sleeps = CHECKED_THREADS;
     for (size_t cpu = 0; cpu < CPU_SETSIZE && c->n < want; cpu++) /* more than the cores: each core's other threads, and a thread
                                                                   * idle sleeps at once, for the core it shares */
-        if (CPU_ISSET(cpu, &may) && first_sibling(cpu) != cpu) c->cpu[c->n++] = cpu, c->sleeps = true;
+        if (CPU_ISSET(cpu, &may) && !CPU_ISSET(cpu, &seated)) c->cpu[c->n++] = cpu, c->sleeps = true;
     for (size_t threads = c->n; c->n < want; c->n++) c->cpu[c->n] = c->cpu[c->n % threads], c->sleeps = true; /* more than the
                                                   * threads there are: round again */
     c->free = may;

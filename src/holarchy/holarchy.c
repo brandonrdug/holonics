@@ -455,9 +455,10 @@ static void hold_class(Holarchy *h, size_t c) {
     if (h->said_drawn_cap) memset(h->said_drawn, 0, h->said_drawn_cap * sizeof *h->said_drawn);
     saying_clear(&h->said, c == NONE ? 0 : hold_bag(&h->hold, c, NONE, 0));
     if (c == NONE) return;
-    const Class *k = &h->hold.cls[c];
-    for (size_t i = 0; i < k->n_tilt; i++)
-        saying_lay(&h->said, h, k->tilt[k->by_sym[i]].sym, NONE, hold_bag(&h->hold, c, k->tilt[k->by_sym[i]].sym, 0));
+    ClassCursor cursor = {0};
+    Tilt t;
+    while (hold_member(&h->hold,c,&cursor,&t))
+        saying_lay(&h->said,h,t.sym,NONE,hold_full_bag(&h->hold,t));
 }
 
 static void voice_hears(void *self, size_t sym) { (void)self, (void)sym; }

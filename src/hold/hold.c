@@ -27,7 +27,8 @@ static void by_sym(const Tilt *t, size_t *a, size_t *tmp, size_t n) { /* tilt in
 }
 
 static void classes_free(Hold *h) {
-    for (size_t c = 0; c < h->n_cls; c++) free(h->cls[c].tilt), free(h->cls[c].by_sym);
+    for (size_t c = 0; c < h->n_cls; c++) free(h->cls[c].tilt), free(h->cls[c].by_sym), bf_free(&h->cls[c].absent);
+    free(h->column), h->column = NULL, h->n_columns = 0;
     free(h->cls), free(h->trans);
     h->cls = NULL, h->trans = NULL, h->n_cls = 0, h->span = 0, h->surplus = 0;
 }
@@ -634,6 +635,36 @@ void hold_card(Hold *h, Card *card) {
     if (card) card_load(card, "hold", hold_lanes);
 }
 
+/* For a path symbol a missing from this leaf, the two stored numbers
+ * would be g[a] and (Nc+1)g[a]. A membership bit distinguishes this
+ * case from a symbol outside the path, which has the pooled rate. */
+static size_t *absent_columns(Hold *h, const Leaves *best, const size_t *g, size_t *c) {
+    size_t *rank = nought(h->n_sym,sizeof *rank), n = 0, entries = 0;
+    for (size_t j = 0; j < best->n; j++) {
+        const Leaf *f = best->leaf+j;
+        for (size_t i = 0; i < f->n_rows; i++)
+            for (size_t x = f->rows[i]; x < f->rows[i]+h->span; x++) c[h->flat[x]] = 1;
+        for (size_t i = 0; i < f->n_path; i++) {
+            size_t a = f->path[i];
+            if (!c[a]) entries++, n += !rank[a], rank[a] = 1;
+        }
+        for (size_t i = 0; i < f->n_rows; i++)
+            for (size_t x = f->rows[i]; x < f->rows[i]+h->span; x++) c[h->flat[x]] = 0;
+    }
+    size_t words = n ? (n-1)/SPAN_PLACES+1 : 0;
+    size_t table = hold_product(n,sizeof *h->column,"the shared ground");
+    size_t row = hold_sum(sizeof(size_t),hold_product(words,sizeof(span),"a membership row"),"a membership row");
+    table = hold_sum(table,hold_product(best->n,row,"the membership table"),"the membership table");
+    if (table >= hold_product(entries,sizeof(Tilt)+sizeof(size_t),"the repeated shares")) return free(rank), NULL;
+    h->column = nought(n,sizeof *h->column);
+    for (size_t a = 0; a < h->n_sym; a++) if (rank[a]) {
+        if (!g[a]) refuse("an absent share without ground");
+        h->column[h->n_columns++] = (GroundCount){a,g[a]};
+        rank[a] = h->n_columns;
+    }
+    return rank;
+}
+
 static void grow(Hold *h) {
     lay_flat(h);
     size_t n = h->n_flat, best_span = 0, S = h->n_sym, n_spans = 0;
@@ -675,6 +706,7 @@ static void grow(Hold *h) {
         for (size_t t = rows[r]; t < rows[r] + span; t++) g[h->flat[t]]++;
     h->span = span, h->surplus = best.surplus, h->n_cls = best.n;
     h->cls = nought(best.n, sizeof *h->cls), h->trans = nought(best.n * best.n, sizeof *h->trans);
+    size_t *rank = absent_columns(h,&best,g,c);
     for (size_t i = 0; i < best.n; i++) {
         Leaf *f = &best.leaf[i];
         for (size_t r = 0; r < f->n_rows; r++) {
@@ -683,16 +715,19 @@ static void grow(Hold *h) {
         }
         size_t Nc = f->n_rows * span, rg = G, rc = Nc;
         Class *k = &h->cls[i];
-        k->tilt = nought(f->n_path ? f->n_path : 1, sizeof *k->tilt), k->n_tilt = f->n_path;
+        size_t own = 0;
+        for (size_t p = 0; p < f->n_path; p++) own += !rank || c[f->path[p]];
+        k->tilt = nought(own+1,sizeof *k->tilt);
         for (size_t p = 0; p < f->n_path; p++) {
             size_t a = f->path[p];
             rg -= g[a], rc -= c[a];
-            k->tilt[p] = (Tilt){a, hold_sum(hold_product(c[a], G, "a tilt"), g[a], "a tilt"), hold_product(Nc + 1, g[a], "a tilt")};
+            if (rank && !c[a]) bf_set(&k->absent,rank[a]-1);
+            else k->tilt[k->n_tilt++] = (Tilt){a, hold_sum(hold_product(c[a], G, "a tilt"), g[a], "a tilt"), hold_product(Nc + 1, g[a], "a tilt")};
         }
-        k->by_sym = nought(f->n_path ? f->n_path : 1, sizeof *k->by_sym);
-        size_t *tmp = nought(f->n_path ? f->n_path : 1, sizeof *tmp);
-        for (size_t p = 0; p < f->n_path; p++) k->by_sym[p] = p;
-        by_sym(k->tilt, k->by_sym, tmp, f->n_path);
+        k->by_sym = nought(own+1,sizeof *k->by_sym);
+        size_t *tmp = nought(own+1,sizeof *tmp);
+        for (size_t p = 0; p < own; p++) k->by_sym[p] = p;
+        by_sym(k->tilt,k->by_sym,tmp,own);
         free(tmp);
         k->rest_num = rg ? hold_sum(hold_product(rc, G, "a tilt"), rg, "a tilt") : 1;
         k->rest_den = rg ? hold_product(Nc + 1, rg, "a tilt") : 1;
@@ -702,7 +737,7 @@ static void grow(Hold *h) {
     }
     for (size_t r = 0; r + 1 < n_rows; r++) /* a class follows another within a place */
         if (region_of(h, rows[r]) == region_of(h, rows[r + 1])) h->trans[of[rows[r]] * h->n_cls + of[rows[r + 1]]]++;
-    free(g), free(c), free(of), free(rows), free(h->flat);
+    free(rank), free(g), free(c), free(of), free(rows), free(h->flat);
     leaves_free(&best);
     h->flat = NULL, h->flat_cap = h->n_flat = 0; /* the units laid out again as the classes next grow */
     room_given_back(); /* the growth's many rooms, freed, not kept from the rest of her */
@@ -742,7 +777,32 @@ void hold_enter(Hold *h, size_t k) {
 
 /* ---- writing --------------------------------------------------------------------------------------------------------------- */
 
-static const Tilt *paying(const Class *k, size_t sym) { /* sym's own share in class k, found by halving; none: it is of the rest */
+static Tilt absent_tilt(const Hold *h, const Class *k, size_t i) {
+    GroundCount g = h->column[i];
+    size_t n = hold_product(k->held,h->span,"the class size");
+    return (Tilt){g.sym,g.count,hold_product(n+1,g.count,"an absent share")};
+}
+
+bool hold_member(const Hold *h, size_t c, ClassCursor *cursor, Tilt *out) {
+    const Class *k = h->cls+c;
+    size_t j = cursor->shared;
+    while (j < h->n_columns && !bf_has(&k->absent,j)) j++;
+    cursor->shared = j;
+    const Tilt *t = cursor->own < k->n_tilt ? k->tilt+k->by_sym[cursor->own] : NULL;
+    if (t && (j == h->n_columns || t->sym < h->column[j].sym))
+        return *out = *t, cursor->own++, true;
+    if (j == h->n_columns) return false;
+    return *out = absent_tilt(h,k,j), cursor->shared++, true;
+}
+
+size_t hold_members(const Class *k) {
+    size_t n = k->n_tilt;
+    for (size_t i = 0; i < k->absent.words; i++)
+        for (span x = k->absent.w[i]; x; x &= x-1) n++;
+    return n;
+}
+
+static const Tilt *paying(const Hold *h, const Class *k, size_t sym, Tilt *absent) {
     size_t lo = 0, hi = k->n_tilt;
     while (lo < hi) {
         size_t mid = lo + ((hi - lo) >> 1);
@@ -751,12 +811,21 @@ static const Tilt *paying(const Class *k, size_t sym) { /* sym's own share in cl
         if (t->sym < sym) lo = mid + 1;
         else hi = mid;
     }
-    return NULL;
+    if (!k->absent.words) return NULL;
+    lo = 0, hi = h->n_columns;
+    while (lo < hi) {
+        size_t mid = lo+((hi-lo)>>1);
+        if (h->column[mid].sym < sym) lo = mid+1;
+        else hi = mid;
+    }
+    if (lo == h->n_columns || h->column[lo].sym != sym || !bf_has(&k->absent,lo)) return NULL;
+    return *absent = absent_tilt(h,k,lo), absent;
 }
 
 void hold_ratio(const Hold *h, size_t c, size_t sym, size_t *num, size_t *den) {
     const Class *k = &h->cls[c];
-    const Tilt *t = paying(k, sym);
+    Tilt absent;
+    const Tilt *t = paying(h,k,sym,&absent);
     *num = t ? t->num : k->rest_num, *den = t ? t->den : k->rest_den;
 }
 
@@ -765,11 +834,19 @@ static size_t places_over(size_t a, size_t den) { /* a / den to 2^-16, its floor
                     "a bag");
 }
 
-bool hold_pays(const Hold *h, size_t c, size_t sym) { return paying(&h->cls[c], sym) != NULL; }
+bool hold_pays(const Hold *h, size_t c, size_t sym) {
+    Tilt absent;
+    return paying(h,h->cls+c,sym,&absent) != NULL;
+}
+
+size_t hold_full_bag(const Hold *h, Tilt t) {
+    return places_over(hold_product(h->span,t.num,"a bag"),t.den);
+}
 
 size_t hold_bag(const Hold *h, size_t c, size_t sym, size_t drawn) {
     const Class *k = &h->cls[c];
-    const Tilt *t = paying(k, sym);
+    Tilt absent;
+    const Tilt *t = paying(h,k,sym,&absent);
     size_t num = t ? t->num : k->rest_num, den = t ? t->den : k->rest_den;
     size_t full = hold_product(h->span, num, "a bag"), spent = t ? hold_product(drawn, k->unit, "a bag") : 0;
     size_t left = full > spent ? full - spent : 0, least = hold_product(h->span, num < den ? num : den, "a bag");
@@ -826,13 +903,16 @@ static void *get_run(FILE *f, size_t *n, size_t each) {
 
 void hold_save(const Hold *h, void *file) {
     FILE *f = file; /* no class growing: the flat units are made again as the classes next grow */
-    size_t head[] = {h->n_seq, h->here, h->n_place, h->heard, h->longest, h->n_sym, h->span, h->n_cls, h->surplus};
-    put_run(f, head, sizeof head / sizeof *head, sizeof *head), put(f, h->seq, h->n_seq * sizeof *h->seq);
+    size_t head[] = {h->n_seq, h->here, h->n_place, h->heard, h->longest, h->n_sym, h->span, h->n_cls, h->surplus,h->n_columns};
+    put_run(f,head,sizeof head/sizeof *head - !h->n_columns,sizeof *head);
+    if (h->n_columns) put(f,h->column,h->n_columns*sizeof *h->column);
+    put(f, h->seq, h->n_seq * sizeof *h->seq);
     for (size_t p = 0; p < h->n_place; p++) put_run(f, h->place[p].seq, h->place[p].n, sizeof *h->place[p].seq);
     for (size_t c = 0; c < h->n_cls; c++) {
         const Class *k = &h->cls[c]; /* field by field: a state is written the same each time it is the same */
         size_t ch[] = {k->n_tilt, k->rest_num, k->rest_den, k->unit, k->held};
         put(f, ch, sizeof ch), put(f, k->tilt, k->n_tilt * sizeof *k->tilt), put(f, k->by_sym, k->n_tilt * sizeof *k->by_sym);
+        if (h->n_columns) put_run(f,k->absent.w,k->absent.words,sizeof *k->absent.w);
     }
     put(f, h->trans, hold_product(h->n_cls, h->n_cls, "the classes' following") * sizeof *h->trans);
 }
@@ -843,9 +923,19 @@ void hold_load(Hold *h, void *file) {
     for (size_t k = 0; k < h->n_place; k++) free(h->place[k].seq);
     free(h->place), h->place = NULL;
     size_t n_head, *head = get_run(f, &n_head, sizeof(size_t));
-    if (n_head != 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) refuse("a hold saved otherwise");
+    size_t prior = (1 << 1 << 1 << 1) + 1; /* the original head, with no shared counts */
+    if (n_head != prior && n_head != prior+1) refuse("a hold saved otherwise");
     h->n_seq = head[0], h->here = head[1], h->n_place = head[1 + 1], h->heard = head[1 + 1 + 1], h->longest = head[1 << 1 << 1];
     h->n_sym = head[(1 << 1 << 1) + 1], h->span = head[(1 << 1 << 1) + 1 + 1], h->n_cls = head[(1 << 1 << 1) + 1 + 1 + 1], h->surplus = head[1 << 1 << 1 << 1];
+    if (n_head > prior) {
+        h->n_columns = head[prior];
+        if (!h->n_columns || h->n_columns > h->n_sym) refuse("a shared ground of the wrong size");
+        h->column = nought(h->n_columns,sizeof *h->column);
+        get(f,h->column,h->n_columns*sizeof *h->column);
+        for (size_t i = 0; i < h->n_columns; i++)
+            if (!h->column[i].count || h->column[i].sym >= h->n_sym ||
+                (i && h->column[i-1].sym >= h->column[i].sym)) refuse("an unordered shared ground");
+    }
     free(head);
     h->seq_cap = h->n_seq + 1, h->seq = resized(h->seq, h->seq_cap, sizeof *h->seq), get(f, h->seq, h->n_seq * sizeof *h->seq);
     h->place_cap = h->n_place + 1, h->place = nought(h->place_cap, sizeof *h->place);
@@ -860,6 +950,11 @@ void hold_load(Hold *h, void *file) {
         get(f, ch, sizeof ch), *k = (Class){.n_tilt = ch[0], .rest_num = ch[1], .rest_den = ch[1 + 1], .unit = ch[1 + 1 + 1], .held = ch[1 << 1 << 1]};
         k->tilt = nought(k->n_tilt + 1, sizeof *k->tilt), k->by_sym = nought(k->n_tilt + 1, sizeof *k->by_sym);
         get(f, k->tilt, k->n_tilt * sizeof *k->tilt), get(f, k->by_sym, k->n_tilt * sizeof *k->by_sym);
+        if (h->n_columns) {
+            k->absent.w = get_run(f,&k->absent.words,sizeof *k->absent.w);
+            if (k->absent.words > (h->n_columns-1)/SPAN_PLACES+1) refuse("too many membership bits");
+            k->absent.cap = k->absent.words+1;
+        }
     }
     size_t t = hold_product(h->n_cls, h->n_cls, "the classes' following");
     h->trans = nought(t + 1, sizeof *h->trans), get(f, h->trans, t * sizeof *h->trans);

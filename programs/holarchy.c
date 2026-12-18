@@ -651,7 +651,7 @@ static void dissect_margins(const Holarchy *h, const Registers *r, const Rings *
                 }
             }
         }
-        fprintf(stderr, "DISSECT hold class %zu: %zu stretches, %zu units tilted, most:", c, k->held, k->n_tilt);
+        fprintf(stderr, "DISSECT hold class %zu: %zu stretches, %zu units tilted, most:", c, k->held, hold_members(k));
         for (size_t r = 0; r < 3 && best[r] != NONE; r++) {
             const Tilt *a = &k->tilt[best[r]];
             spelled(h, a->sym, 16), fprintf(stderr, " x%zu", a->den ? a->num / a->den : 0);
@@ -952,7 +952,7 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count, bo
         bool *shown = calloc(k->n_tilt + 1, sizeof *shown);
         size_t runs = 0, stay = h.hold.trans[c * classes + c];
         for (size_t d = 0; d < classes; d++) runs += h.hold.trans[c * classes + d];
-        fprintf(stderr, "class %zu followed=%zu stayed=%zu paying=%zu rest=%zu/100:", c, runs, stay, k->n_tilt, k->rest_num / (k->rest_den / 100 + 1));
+        fprintf(stderr, "class %zu followed=%zu stayed=%zu paying=%zu rest=%zu/100:", c, runs, stay, hold_members(k), k->rest_num / (k->rest_den / 100 + 1));
         for (size_t r = 0; r < 8 && r < k->n_tilt; r++) {
             size_t best = NONE, key = 0;
             for (size_t i = 0; i < k->n_tilt; i++) {
