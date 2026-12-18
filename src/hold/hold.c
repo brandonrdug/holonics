@@ -55,7 +55,7 @@ typedef struct {
 } Leaves;
 
 static void leaves_free(Leaves *L) {
-    for (size_t i = 0; i < L->n; i++) free(L->leaf[i].rows), free(L->leaf[i].path);
+    for (size_t i = 0; L->leaf && i < L->n; i++) free(L->leaf[i].rows), free(L->leaf[i].path);
     free(L->leaf);
     memset(L, 0, sizeof *L);
 }
@@ -95,16 +95,16 @@ static void side_tilt(const size_t *n, size_t N, const size_t *nc, size_t Nc, co
 }
 
 /* A count, a flag and a ratio for each symbol the hold has heard, shared down one fission and left nought between uses, so a
- * class touches only the symbols its stretches hold; and each stretch's two scores, the class's own. */
+ * class touches only the symbols its stretches hold; a stretch's two scores live for one comparison. */
 typedef struct {
     size_t *n, *nl, *nr, *sq, *one;
     bool *pay;
-    Ratio *w, *scl, *scr; /* w: each symbol's two sides' tilts, beside each other */
+    Ratio *w; /* w: each symbol's two sides' tilts, beside each other */
 } Scratch;
 
 /* The two sides' paying symbols and each stretch's scores under them; false when one side holds every stretch. */
 static bool sides(const Hold *h, const size_t *rows, size_t n_rows, size_t span, const bool *side, Scratch *x, size_t *n_pay,
-                  const size_t *sy, size_t n_sy) {
+                  const size_t *sy, size_t n_sy, bool *moved, Ratio *score) {
     size_t n_left = 0;
     for (size_t i = 0; i < n_rows; i++) n_left += side[i];
     if (!n_left || n_left == n_rows) return false;
@@ -132,7 +132,11 @@ static bool sides(const Hold *h, const size_t *rows, size_t n_rows, size_t span,
             over |= ckd_add(&lu, lu, q[0].up), over |= ckd_add(&ld, ld, q[0].down), over |= ckd_add(&ru, ru, q[1].up), over |= ckd_add(&rd, rd, q[1].down);
         }
         if (over) HOLD_REFUSE("a score");
-        x->scl[i] = (Ratio){lu, ld}, x->scr[i] = (Ratio){ru, rd};
+        /* Only the chosen score and the direction of the comparison
+         * leave this stretch. Keep no pair of arrays of all scores. */
+        Ratio left = {lu,ld}, right = {ru,rd};
+        moved[i] = ratio_above(left,right);
+        ratio_add(score,side[i] ? left : right);
     }
     return true;
 }
@@ -145,11 +149,9 @@ typedef struct {
 
 /* One class tried: true and its two sides (the seed's first) where the split pays, its worth added to the surplus; false where it
  * stays whole. */
-static bool fission_step(const Hold *h, const size_t *rows, size_t n_rows, size_t span, const size_t *path, size_t n_path,
-                         const size_t *sy, size_t n_sy, const Scratch *shared, size_t *surplus, Halves *v) {
+static bool fission_step(const Hold *h, const size_t *rows, size_t n_rows, size_t span, const size_t *sy, size_t n_sy, const Scratch *shared, size_t *surplus, Halves *v) {
     size_t N = n_rows * span;
     Scratch x = *shared;
-    x.scl = nought(n_rows, sizeof(Ratio)), x.scr = nought(n_rows, sizeof(Ratio));
     bool *side = nought(n_rows, sizeof *side), *moved = nought(n_rows, sizeof *moved);
     count_rows(h, rows, n_rows, span, NULL, true, x.n, sy, n_sy);
     for (size_t i = 0; i < n_rows; i++) { /* each stretch's squared counts, for how much each symbol varies */
@@ -172,34 +174,34 @@ static bool fission_step(const Hold *h, const size_t *rows, size_t n_rows, size_
     }
     size_t n_pay = 0;
     bool split = true, *kept = nought(n_rows, sizeof *kept);
-    Ratio best_scored = {0, 0};
-    for (size_t it = 0; it < n_rows && split; it++) { /* stretches move while the sides score them better, and no longer */
-        if (!(split = sides(h, rows, n_rows, span, side, &x, &n_pay, sy, n_sy))) break;
-        Ratio scored = {0, 0};
-        for (size_t i = 0; i < n_rows; i++) ratio_add(&scored, side[i] ? x.scl[i] : x.scr[i]);
-        if (it && !ratio_above(scored, best_scored)) {
-            memcpy(side, kept, n_rows * sizeof *side);
+    Ratio best_scored = {0, 0}, gain = {0,0};
+    bool final = false;
+    for (size_t it = 0; it < n_rows; it++) {
+        gain = (Ratio){0,0};
+        if (!(split = sides(h,rows,n_rows,span,side,&x,&n_pay,sy,n_sy,moved,&gain))) break;
+        if (it && !ratio_above(gain,best_scored)) {
+            memcpy(side,kept,n_rows*sizeof *side);
             break;
         }
-        best_scored = scored, memcpy(kept, side, n_rows * sizeof *side);
-        bool same = true;
-        for (size_t i = 0; i < n_rows; i++) moved[i] = ratio_above(x.scl[i], x.scr[i]), same &= moved[i] == side[i];
-        if (same) break;
-        memcpy(side, moved, n_rows * sizeof *side);
+        best_scored = gain;
+        if (!memcmp(side,moved,n_rows*sizeof *side)) { final = true; break; }
+        memcpy(kept,side,n_rows*sizeof *side);
+        memcpy(side,moved,n_rows*sizeof *side);
     }
     free(kept);
-    if (split) split = sides(h, rows, n_rows, span, side, &x, &n_pay, sy, n_sy);
+    if (split && !final) {
+        gain = (Ratio){0,0};
+        split = sides(h,rows,n_rows,span,side,&x,&n_pay,sy,n_sy,moved,&gain);
+    }
     if (split) {
-        Ratio gain = {0, 0};
-        for (size_t i = 0; i < n_rows; i++) ratio_add(&gain, side[i] ? x.scl[i] : x.scr[i]);
         size_t cost = hold_sum(hold_product(n_rows + n_pay, (size_t)1 << HOLD_FRACTION, "a split's cost"),
                           hold_product(hold_product(n_pay, hold_places(N), "a split's cost"), (size_t)1 << (HOLD_FRACTION - 1), "a split's cost"), "a split's cost");
         split = gain.up > hold_sum(gain.down, cost, "a split's worth");
         if (split) {
             *v = (Halves){0};
-            v->below = nought(n_path + n_pay + 1, sizeof *v->below), v->n_below = n_path;
-            if (n_path) memcpy(v->below, path, n_path * sizeof *path);
-            for (size_t p = 0; p < n_path; p++) x.pay[path[p]] = false; /* a symbol already on the path keeps its one place there */
+            /* Every paying symbol belongs to this split. A descendant
+             * needs only its own alphabet to decide whether to split. */
+            v->below = nought(n_pay+1,sizeof *v->below);
             v->syms[0] = nought(n_sy, sizeof *v->syms[0]), v->syms[1] = nought(n_sy, sizeof *v->syms[1]);
             for (size_t j = 0; j < n_sy; j++) {
                 size_t a = sy[j];
@@ -216,7 +218,7 @@ static bool fission_step(const Hold *h, const size_t *rows, size_t n_rows, size_
         size_t a = sy[j];
         x.n[a] = x.nl[a] = x.nr[a] = x.sq[a] = 0, x.pay[a] = false;
     }
-    free(x.scl), free(x.scr), free(moved), free(side);
+    free(moved), free(side);
     return split;
 }
 
@@ -322,7 +324,7 @@ static Scratch *scratch_of(Pool *p, size_t core) {
     Scratch *x = &p->x[core];
     size_t S = p->h->n_sym;
     if (!x->n) *x = (Scratch){nought(S, sizeof(size_t)), nought(S, sizeof(size_t)), nought(S, sizeof(size_t)), nought(S, sizeof(size_t)),
-                              nought(S, sizeof(size_t)), nought(S, sizeof(bool)), nought(S << 1, sizeof(Ratio)), NULL, NULL};
+                              nought(S, sizeof(size_t)), nought(S, sizeof(bool)), nought(S << 1, sizeof(Ratio))};
     return x;
 }
 
@@ -358,12 +360,12 @@ static void pool_part(void *ctx, size_t core, size_t from, size_t to) { /* a cor
         pthread_mutex_unlock(&p->lock);
         Halves v;
         size_t surplus = 0;
-        bool split = c.n_rows > 1 && fission_step(p->h, c.rows, c.n_rows, c.span, c.path, c.n_path, c.sy, c.n_sy, x, &surplus, &v);
+        bool split = c.n_rows > 1 && fission_step(p->h, c.rows, c.n_rows, c.span, c.sy, c.n_sy, x, &surplus, &v);
         /* No later visit needs this node's active alphabet. When a
          * split succeeds the two children already own the partition.
          * These buffers are private while this worker holds the node. */
         free(c.sy);
-        if (split) free(c.rows), free(c.path);
+        if (split) free(c.rows);
         pthread_mutex_lock(&p->lock);
         node_at(p, i)->surplus = surplus, node_at(p, i)->sy = NULL;
         if (split) {
@@ -372,13 +374,12 @@ static void pool_part(void *ctx, size_t core, size_t from, size_t to) { /* a cor
             node_at(p, i)->kid = kid;
             for (size_t k = 0; k < 1 + 1; k++) {
                 Node *s = node_at(p, kid + k);
-                *s = (Node){.rows = v.rows[k], .n_rows = v.n[k], .path = nought(v.n_below + 1, sizeof *s->path), .n_path = v.n_below,
-                            .sy = v.syms[k], .n_sy = v.n_sy[k], .span = c.span, .of = c.of, .kid = NONE};
-                if (v.n_below) memcpy(s->path, v.below, v.n_below * sizeof *s->path);
+                *s = (Node){.rows=v.rows[k], .n_rows=v.n[k], .sy=v.syms[k], .n_sy=v.n_sy[k],
+                            .span=c.span, .of=c.of, .kid=NONE};
                 wait_put(p, kid + k);
             }
-            free(v.below);
-            node_at(p, i)->rows = node_at(p, i)->path = NULL;
+            Node *parent = node_at(p,i);
+            parent->rows = NULL, parent->path = v.below, parent->n_path = v.n_below;
         }
         p->busy--;
         pthread_cond_broadcast(&p->more);
@@ -387,18 +388,28 @@ static void pool_part(void *ctx, size_t core, size_t from, size_t to) { /* a cor
     pthread_mutex_unlock(&p->lock);
 }
 
-static void leaves_read(Pool *p, size_t at, Leaves *out) { /* a span's classes, off its tree in order */
-    Node *c = node_at(p, at);
+/* Only the winning span needs complete paths. Visit its tree in the
+ * original order with a single prefix. A symbol's first occurrence
+ * on a path owns it through both subtrees. Release just the entries
+ * born here on return, including when the other branch also pays. */
+static void leaves_read(Pool *p, size_t at, Leaves *out, size_t *path, size_t n, bool *seen) {
+    Node *c = node_at(p,at);
     if (c->kid == NONE) {
-        /* The tree is about to retire. Move its leaves in the same
-         * order, without a second copy of every stretch and path. */
         out->leaf = room_for(out->leaf,&out->cap,out->n+1,sizeof *out->leaf);
-        out->leaf[out->n++] = (Leaf){c->rows,c->n_rows,c->path,c->n_path};
-        c->rows = c->path = NULL;
+        size_t *copy = nought(n+1,sizeof *copy);
+        if (n) memcpy(copy,path,n*sizeof *copy);
+        out->leaf[out->n++] = (Leaf){c->rows,c->n_rows,copy,n};
+        c->rows = NULL;
         return;
     }
-    size_t kid = c->kid;
-    leaves_read(p, kid, out), leaves_read(p, kid + 1, out);
+    size_t before = n;
+    for (size_t k = 0; k < c->n_path; k++) {
+        size_t x = c->path[k];
+        if (!seen[x]) seen[x] = true, path[n++] = x;
+    }
+    leaves_read(p,c->kid,out,path,n,seen);
+    leaves_read(p,c->kid+1,out,path,n,seen);
+    while (n > before) seen[path[--n]] = false;
 }
 
 static void spans_on_cores(const Hold *h, Leaves *by_span, size_t n_spans) {
@@ -417,17 +428,27 @@ static void spans_on_cores(const Hold *h, Leaves *by_span, size_t n_spans) {
     for (size_t i = 0; i < n_spans; i++) wait_put(&p, i);
     crew_run(h->crew, used, pool_part, &p);
     for (size_t i = 0; i < p.n; i++) {
-        Node *c = node_at(&p, i);
+        Node *c = node_at(&p,i);
+        by_span[c->of].n += c->kid == NONE;
         by_span[c->of].surplus = hold_sum(by_span[c->of].surplus, c->surplus, "the surplus");
     }
-    for (size_t i = 0; i < n_spans; i++) leaves_read(&p, i, &by_span[i]);
+    for (size_t c = 0; c < cores; c++)
+        free(p.x[c].n), free(p.x[c].nl), free(p.x[c].nr), free(p.x[c].sq), free(p.x[c].one), free(p.x[c].pay), free(p.x[c].w);
+    size_t win = 0;
+    for (size_t i = 1; i < n_spans; i++) if (by_span[i].surplus > by_span[win].surplus) win = i;
+    if (n_spans && by_span[win].surplus) {
+        size_t *path = nought(h->n_sym+1,sizeof *path), n = by_span[win].n;
+        bool *seen = nought(h->n_sym+1,sizeof *seen);
+        by_span[win].n = 0;
+        leaves_read(&p,win,by_span+win,path,0,seen);
+        if (n != by_span[win].n) refuse("a different number of classes");
+        free(path), free(seen);
+    }
     for (size_t i = 0; i < p.n; i++) {
         Node *c = node_at(&p, i);
         free(c->rows), free(c->sy), free(c->path);
     }
     for (size_t k = 0; k < sizeof p.chunk / sizeof *p.chunk; k++) free(p.chunk[k]);
-    for (size_t c = 0; c < cores; c++)
-        free(p.x[c].n), free(p.x[c].nl), free(p.x[c].nr), free(p.x[c].sq), free(p.x[c].one), free(p.x[c].pay), free(p.x[c].w);
     free(p.x), free(p.wait), pthread_mutex_destroy(&p.lock), pthread_cond_destroy(&p.more);
 }
 
