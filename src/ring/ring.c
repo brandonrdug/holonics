@@ -2782,8 +2782,9 @@ static size_t foretold(const Steps *s, Course *c, Try *t, size_t from, size_t at
         c->named[k] = (Named_at){.try = which, .version = NONE};
     }
     Named_at *mo = &c->named[k];
-    if (mo->version != t->version || mo->n_asked != n || memcmp(mo->asked, line + from, n * sizeof *line)) { /* a history not the
-                                                                                                        * last named here */
+    if (mo->version == NONE || (mo->version != t->version && !s->tellers) || mo->n_asked != n || memcmp(mo->asked, line + from, n * sizeof *line)) {
+        /* a history not the last named here, or a try that has learned since (while many places tell, the history alone: each kept
+         * try named again at every place as it learned held a moment some 130 ms after 300 MB of the web) */
         Vector history;
         bool holds = history_of(s, line + from, n, t->mark, &history);
         mo->asked = room_for(mo->asked, &mo->asked_cap, n + 1, sizeof *mo->asked);
@@ -2860,6 +2861,9 @@ static size_t said_how(const Steps *s, size_t place, bool *row) {
         const Try *t = &s->tries[which];
         if (s->tellers && s->told && said != NONE && t->foretold < most) break; /* by what they foretold, most first: none after can
                                                                                 * change what is said (many places telling at once) */
+        if (s->tellers && s->told && k >= hold_places(s->heard)) break; /* and while many places tell, no more of them than the binary
+                                                                          * places of what she has heard (511 kept after 300 MB of the
+                                                                          * web, each named at every place, held a moment 130 ms) */
         size_t j = 0, from, at;
         while (j < n_seen && (seen[j][0] != t->rest || seen[j][1] != t->reveal)) j++;
         if (j < n_seen) from = seen[j][1 + 1], at = seen[j][1 + 1 + 1];
