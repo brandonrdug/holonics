@@ -25,11 +25,13 @@
  * (a name, kept whole), the segment and its octets and the moments; the seconds each took and when, beside it (DIR/times.tsv). A
  * panel is screened against it. A file whose last segment she has heard is heard again whole when she is given it again; one she
  * stopped in goes on where she stopped. */
+#define _DEFAULT_SOURCE /* posix_fadvise and madvise: what she has read and written let go from the cache */
 #include "panel.h"
 
 #include <stdatomic.h>
 
 #include <errno.h>
+#include <fcntl.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -226,13 +228,14 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
     size_t n = (size_t)ftell(f);
     unsigned char *buf = n ? mmap(NULL, n, PROT_READ, MAP_PRIVATE, fileno(f), 0) : NULL;
     if (buf == MAP_FAILED) refuse("a file to hear");
-    fclose(f);
     char sha[65];
     sha256_of(path, sha);
+    (void)posix_fadvise(fileno(f), (off_t)0, (off_t)0, POSIX_FADV_DONTNEED); /* what the hash read let go from the cores' cache: a run's memory
+                                                               * counts it, and in f4 a run passed its 20 GB holding 13 */
     /* A segment is half her places squared (134 MB at 16,384 places): her places squared took 26 minutes of a run's 30 in f4, at a
      * tenth of a second a moment, and the next segment more. Each file is heard on from the octet her ledger reached. */
     size_t P = a->made.places, each = hold_product(P, P, "a segment") >> 1, from, k = heard_through(a, sha, &from);
-    if (from >= n && !again) return 0;
+    if (from >= n && !again) return (buf ? munmap(buf, n) : 0), fclose(f), 0;
     if (from >= n) from = 0, k = 0; /* a file heard whole is heard again from its first */
     size_t heard = 0;
     signal(SIGINT, stop), signal(SIGTERM, stop);
@@ -250,6 +253,8 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
         int len = snprintf(line, sizeof line, "%s\t%zu\t%s\t%zu\t%zu\t%zu\t%zu\n", path, n, sha, k, from, to, a->moments);
         a->ledger = resized(a->ledger, a->ledger_n + (size_t)len + 1, 1), memcpy(a->ledger + a->ledger_n, line, (size_t)len + 1), a->ledger_n += (size_t)len;
         saved(a, dir), timed(dir, path, k, ms), heard++;
+        size_t page = (size_t)sysconf(_SC_PAGESIZE), lo = from - from % page; /* the segment's pages let go as heard */
+        (void)madvise(buf + lo, to - lo, MADV_DONTNEED), (void)posix_fadvise(fileno(f), (off_t)lo, (off_t)(to - lo), POSIX_FADV_DONTNEED);
         struct rusage ru;
         getrusage(RUSAGE_SELF, &ru);
         fprintf(stderr, "athena: heard %s segment %zu (octets %zu to %zu of %zu) in %zu ms, %zu moments; state written; the card's room "
@@ -259,6 +264,7 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
     }
     if (atomic_load(&stopping)) fprintf(stderr, "athena: told to stop; her state is the last written whole\n");
     if (buf) munmap(buf, n);
+    fclose(f);
     return heard;
 }
 
