@@ -152,7 +152,10 @@ size_t exposure(Exposure *s, const size_t *key, size_t n, size_t world, size_t *
         }
         rate = before;
         if (i == n || (i && !used)) break;
-        k = learn ? runs_child(&s->address, k, key[i], 0) : runs_find(&s->address, k, key[i]);
+        /* Exhaustion can withhold a new distinction. A present child
+         * and all coarser accounts still receive this observation. */
+        bool grow = learn && (!s->limit || s->address.n_nodes < s->limit);
+        k = grow ? runs_child(&s->address, k, key[i], 0) : runs_find(&s->address, k, key[i]);
         if (k == NONE) break;
     }
     if (depth) *depth = d;
@@ -163,6 +166,27 @@ void exposure_free(Exposure *s) {
     runs_free(&s->address);
     free(s->by);
     *s = (Exposure){0};
+}
+
+void exposure_io(Io *io, Exposure *s) {
+    Runs *r = &s->address;
+    io_word(io,"exposure");
+    io_size(io,&s->limit), io_size(io,&s->opened), io_size(io,&s->closed), io_size(io,&s->renewed);
+    io_run(io,&r->node,&r->n_nodes,&r->node_cap,sizeof *r->node);
+    io_run(io,&r->kid,&r->n_kid,&r->kid_cap,sizeof *r->kid);
+    if (r->n_gone || (s->limit && r->n_nodes > s->limit)) refuse("an inconsistent exposure");
+    if (!io->out) {
+        free(s->by);
+        s->room = r->n_nodes;
+        s->by = s->room ? nought(s->room,sizeof *s->by) : NULL;
+    }
+    for (size_t k = 0; k < r->n_nodes; k++) {
+        Distinction *d = s->by+k;
+        io_size(io,&d->clock.tick), io_size(io,&d->clock.places), io_size(io,&d->clock.lower);
+        io_size(io,&d->renewal.tick), io_size(io,&d->renewal.places), io_size(io,&d->renewal.lower);
+        io_size(io,&d->hits), io_size(io,&d->n), io_size(io,&d->new_hits), io_size(io,&d->new_n);
+        io_bool(io,&d->open);
+    }
 }
 
 /* Use the most frequently observed width of a completed wait as the
@@ -191,6 +215,14 @@ void cadence_free(Cadence *c) {
     exposure_free(&c->rate);
     free(c->arrivals);
     *c = (Cadence){0};
+}
+
+void cadence_io(Io *io, Cadence *c) {
+    io_word(io,"entrances");
+    io_bool(io,&c->relative);
+    io_size(io,&c->peak), io_size(io,&c->room);
+    io_fixed(io,&c->arrivals,c->room,sizeof *c->arrivals);
+    exposure_io(io,&c->rate);
 }
 
 /* A categorical reading has one authority decision for the whole

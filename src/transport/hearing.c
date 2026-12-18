@@ -4,15 +4,80 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* The incidence graph of observed grades and exits defines a
+ * population. An isolated visit should not combine two otherwise
+ * separate populations. Admit a link when its count squared covers
+ * the size of its grade, as for recurrent units at the binder.
+ * Traverse the small bipartite graph at read time. */
+typedef struct {
+    size_t *grades, *names;
+    Evidence choices, supported, missing;
+} PopulationRead;
+
+static void combine(Evidence *to, Evidence from) {
+    to->wins = hold_sum(to->wins,from.wins,"competing readers");
+    to->losses = hold_sum(to->losses,from.losses,"competing readers");
+}
+
+static PopulationRead population_of(const Hearing *h) {
+    size_t width = h->kinds+1, n = h->fit.n;
+    PopulationRead p = {.grades=nought(width+width+width+n,sizeof(size_t))};
+    p.names = p.grades+width;
+    size_t *count = p.names+n, *degree = count+width;
+    for (size_t i = 0; i < n; i++)
+        for (size_t j = 0; j < width; j++) count[j] += h->support[i*width+j];
+    for (size_t i = 0; i < n; i++)
+        for (size_t j = 0; j < width; j++) {
+            size_t seen = h->support[i*width+j];
+            degree[j] += count[j] && (unsigned __int128)seen*seen >= count[j];
+        }
+    /* A grade with no rivals inherits from the nearest grade with
+     * a contest, on both sides in a tie. The distances are counts
+     * of distinct levels, independent of their values. */
+    size_t nearest = NONE;
+    for (size_t j = 0; j < width; j++) if (degree[j] > 1) {
+        size_t d = j > h->grade ? j-h->grade : h->grade-j;
+        if (d < nearest) nearest = d;
+    }
+    for (size_t j = 0; j < width; j++)
+        if (nearest == NONE || (degree[j] > 1 && (j > h->grade ? j-h->grade : h->grade-j) == nearest))
+            p.grades[j] = 1;
+    bool changed = true;
+    while (changed) {
+        changed = false;
+        for (size_t i = 0; i < n; i++) {
+            if (p.names[i]) continue;
+            const size_t *row = h->support+i*width;
+            for (size_t g = 0; g < width; g++) if (p.grades[g] && row[g] && (unsigned __int128)row[g]*row[g] >= count[g]) {
+                p.names[i] = 1;
+                for (size_t j = 0; j < width; j++)
+                    if (degree[j] > 1 && !p.grades[j] && (unsigned __int128)row[j]*row[j] >= count[j])
+                        p.grades[j] = 1, changed = true;
+                break;
+            }
+        }
+    }
+    for (size_t j = 0; j < width; j++) if (p.grades[j]) {
+        if (j < h->room) combine(&p.choices,h->by[j]);
+        if (j < h->groups) {
+            combine(&p.supported,h->audition[j].supported);
+            combine(&p.missing,h->audition[j].missing);
+        }
+    }
+    return p;
+}
+
 static bool read_turn(void *self, const Met *raw, size_t n, size_t period, bool learn) {
     Hearing *h = self;
     Comparisons *c = &h->fit;
     c->ready = false;
+    h->uncovered = false;
     h->vote = (TurnVote){NONE, NONE, NONE, 0, 0};
     if (!period || n % period || !((n / period) >> 1 >> 1)) return false;
     if (c->chart.times != n/period || c->chart.channels != period) {
         if (!learn) return false;
         comparisons_free(c);
+        free(h->support), h->support = NULL, h->support_cap = 0;
         comparisons_init(c, transport_chart(n/period,period), h->card);
         h->pooled = (Evidence){0}, h->tested = h->delay = 0;
         for (size_t i = 0; i < h->groups; i++) h->audition[i] = (Auditions){0};
@@ -27,8 +92,17 @@ static bool read_turn(void *self, const Met *raw, size_t n, size_t period, bool 
         h->grade += !h->counts[h->x[i]]++;
     }
     h->forecast = comparisons_read(c, h->x);
+    /* A late vertex has seen only its own side of every new edge.
+     * It must not overturn every earlier decision in a population
+     * where it has never been observed. Keep the complete deposits,
+     * restrict just the vote, before the observing turn can join. */
+    if (c->n && h->rule == VOTE_COVERAGE) {
+        PopulationRead p = population_of(h);
+        h->forecast = comparisons_among(c,p.names,1);
+        free(p.grades);
+    }
     if (!learn) return false;
-    if (h->rule == VOTE_LOCAL) {
+    if (h->rule == VOTE_LOCAL || h->rule == VOTE_COVERAGE) {
         /* Infrequent groups get more trials per arrival. For group
          * count a at global tick t, wait floor(a bitlength(t)/t)
          * arrivals, with at least one step between blind questions. */
@@ -58,9 +132,28 @@ static void answer_turn(void *self, size_t sym, size_t other, bool learn) {
         h->by = nought_for(h->by, &h->room, h->grade+1, sizeof *h->by);
         witness(h->by+h->grade, ours, theirs);
         witness(&h->pooled, ours, theirs);
+        if (h->rule == VOTE_COVERAGE && h->grade < h->groups)
+            witness(&h->audition[h->grade].supported,ours,theirs && !h->uncovered);
         h->tested++;
     }
     comparisons_hear(c, sym);
+    if (h->rule == VOTE_COVERAGE) {
+        size_t stride = h->kinds+1, i = 0;
+        while (i < c->n && c->label[i] != sym) i++;
+        if (i == c->n) refuse("a comparison without its endpoint");
+        h->support = nought_for(h->support,&h->support_cap,hold_product(c->n,stride,"an incidence table"),sizeof *h->support);
+        h->support[i*stride+h->grade]++;
+    }
+}
+
+/* A blind reading tests coverage before observing the exit. An
+ * unlabelled figure can fit the interior without knowing its name. */
+static void coverage(void *self, size_t unsupported) {
+    Hearing *h = self;
+    if (h->rule != VOTE_COVERAGE) return;
+    h->audition = nought_for(h->audition,&h->groups,h->grade+1,sizeof *h->audition);
+    bool missing = h->uncovered = unsupported > (COMPARISON_UNIT >> 1);
+    witness(&h->audition[h->grade].missing,missing,!missing);
 }
 
 static bool share(void *self, size_t *mass, size_t n, size_t unsupported) {
@@ -75,19 +168,30 @@ static bool share(void *self, size_t *mass, size_t n, size_t unsupported) {
     /* A decisive result in either direction settles ownership. Until
      * then divide responsibility by the record on disagreements. */
     bool reserve = h->rule == VOTE_RESERVE || h->rule == VOTE_LOCAL;
-    bool coverage = h->rule == VOTE_FRONTIER || reserve;
-    bool decide = coverage;
+    bool population = false;
+    if (h->rule == VOTE_COVERAGE) {
+        PopulationRead p = population_of(h);
+        e = p.choices;
+        /* If the blind trials have more unwitnessed exits than
+         * decisive disagreements, the disagreements alone cannot
+         * cover the risk. Test against supported votes as well. */
+        population = preserve(p.supported) &&
+            preserve((Evidence){.wins=p.missing.wins,.losses=e.wins+e.losses});
+        free(p.grades);
+    }
+    bool decide = h->rule == VOTE_FRONTIER || reserve || h->rule == VOTE_COVERAGE;
     bool conceding = decide && preserve((Evidence){.wins=e.losses, .losses=e.wins});
-    if (conceding && !reserve) return false;
+    if (h->rule == VOTE_COVERAGE && !population && !preserve(e)) conceding = reserve = true;
+    if (conceding && !reserve && !population) return false;
     size_t total = 0;
     for (size_t i = 0; i < n; i++) total = hold_sum(total,mass[i],"a turn's claims");
     if (!total) return false;
     size_t trials = hold_sum(e.wins,e.losses,"competing names");
-    size_t grant = decide && preserve(e) ? total :
+    size_t grant = population || (decide && preserve(e)) ? total :
         conceding ? 0 : (size_t)((unsigned __int128)total * (e.wins+1) / (trials+1+1));
     /* Reserve the part that had no witness to an exit even if the
      * figures earned all the supported part on earlier comparisons. */
-    if (coverage) grant += (size_t)((unsigned __int128)(total-grant)*unsupported / COMPARISON_UNIT);
+    if (decide) grant += (size_t)((unsigned __int128)(total-grant)*unsupported / COMPARISON_UNIT);
     if (conceding && !grant) return false;
     h->vote.granted = grant;
     Quota q = {total-grant,total,0};
@@ -100,7 +204,7 @@ static bool share(void *self, size_t *mass, size_t n, size_t unsupported) {
 TurnReader hearing_init(Hearing *h, size_t kinds, Card *card) {
     *h = (Hearing){.card=card, .kinds=kinds, .counts=nought(kinds,sizeof(size_t))};
     if (card) card_load(card,"transport",transport_lanes);
-    return (TurnReader){h,read_turn,answer_turn,share};
+    return (TurnReader){h,read_turn,answer_turn,share,coverage};
 }
 
 void hearing_detach(Hearing *h) {
@@ -110,7 +214,7 @@ void hearing_detach(Hearing *h) {
 
 void hearing_free(Hearing *h) {
     comparisons_free(&h->fit);
-    free(h->by), free(h->x), free(h->counts), free(h->audition);
+    free(h->by), free(h->x), free(h->counts), free(h->audition), free(h->support);
     *h = (Hearing){0};
 }
 
@@ -139,13 +243,17 @@ void hearing_io(Io *io, Hearing *h) {
     io_fixed(io, &c->response, edges, sizeof *c->response); /* a ratio is two words */
     size_t n = edges * width;
     Ratio *w = io->out ? NULL : nought(n + 1, sizeof *w);
-    if (io->out && c->card) w = nought(n + 1, sizeof *w), card_get(c->card, w, c->op.weight, n * sizeof *w);
+    if (io->out && c->card && n) w = nought(n + 1, sizeof *w), card_get(c->card, w, c->op.weight, n * sizeof *w);
     io_bytes(io, io->out && !c->card ? c->weight : w, n * sizeof *w);
     if (!io->out) {
         c->op.edges = edges;
         if (!c->card) free(c->weight), c->weight = w, w = NULL;
         else if (n) card_hold(c->card, c->op.weight, n * sizeof *w), card_put(c->card, c->op.weight, w, n * sizeof *w),
                     card_hold(c->card, c->op.response, edges * sizeof(Ratio)), card_hold(c->card, c->op.partial, edges * c->op.lanes * sizeof(Ratio));
+        if (c->ready && c->card) {
+            card_put(c->card, c->op.input, c->input, width*sizeof *c->input);
+            if (edges) card_put(c->card, c->op.response, c->response, edges*sizeof *c->response);
+        }
     }
     free(w);
     io_size(io, &h->room);
@@ -158,5 +266,12 @@ void hearing_io(Io *io, Hearing *h) {
                          &h->vote.figure, &h->vote.pair, &h->vote.potential, &h->vote.granted, &h->vote.unsupported};
     for (size_t i = 0; i < sizeof verdict / sizeof *verdict; i++) io_size(io, verdict[i]);
     io_size(io, &h->groups), io_fixed(io, &h->audition, h->groups, sizeof *h->audition); /* auditions are words alone */
+    io_bool(io,&h->uncovered);
+    if (h->rule == VOTE_COVERAGE) {
+        io_word(io,"comparison incidence");
+        size_t n = hold_product(c->n,h->kinds+1,"an incidence table");
+        io_fixed(io,&h->support,n,sizeof *h->support);
+        if (!io->out) h->support_cap = n;
+    }
 }
 

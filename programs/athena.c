@@ -166,13 +166,15 @@ static void saved(Athena *a, const char *dir) {
 }
 
 /* A file's SHA-256, by the system's own sha256sum (its name, kept whole: never read as a number or an order). */
-static void sha256_of(const char *path, char out[65]) {
+static void sha256_of(int input, char out[65]) {
     int fd[2];
     if (pipe(fd)) refuse("a pipe");
     pid_t c = fork();
+    if (c < 0) refuse("a checksum process");
     if (!c) {
-        dup2(fd[1], 1), close(fd[0]), close(fd[1]);
-        execlp("sha256sum", "sha256sum", "--", path, (char *)NULL);
+        if (dup2(input,0) < 0 || dup2(fd[1],1) < 0) _exit(127);
+        close(fd[0]), close(fd[1]);
+        execlp("sha256sum", "sha256sum", (char *)NULL);
         _exit(127);
     }
     close(fd[1]);
@@ -222,14 +224,16 @@ static size_t segment_end(const unsigned char *buf, size_t n, size_t at, size_t 
 /* FILE heard from where her ledger left it (a file heard whole, from its first again; one: none such, and only the next
  * segment), at most `most` segments; how many she heard. */
 static size_t hear_file(Athena *a, const char *dir, const char *path, size_t most, bool again) {
+    if (strpbrk(path,"\t\r\n")) refuse("a separator in a ledger path");
     FILE *f = fopen(path, "rb");
     if (!f) fprintf(stderr, "athena: cannot open %s\n", path), exit(1);
-    fseek(f, 0, SEEK_END);
-    size_t n = (size_t)ftell(f);
+    struct stat file;
+    if (fstat(fileno(f),&file) || !S_ISREG(file.st_mode) || file.st_size < 0) refuse("a file to hear");
+    size_t n = (size_t)file.st_size;
     unsigned char *buf = n ? mmap(NULL, n, PROT_READ, MAP_PRIVATE, fileno(f), 0) : NULL;
     if (buf == MAP_FAILED) refuse("a file to hear");
     char sha[65];
-    sha256_of(path, sha);
+    sha256_of(fileno(f), sha);
     (void)posix_fadvise(fileno(f), (off_t)0, (off_t)0, POSIX_FADV_DONTNEED); /* what the hash read let go from the cores' cache: a run's memory
                                                                * counts it, and in f4 a run passed its 20 GB holding 13 */
     /* A segment is half her places squared (134 MB at 16,384 places): her places squared took 26 minutes of a run's 30 in f4, at a
@@ -249,9 +253,11 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
         if (a->dropped) fprintf(stderr, "athena: told to stop more than a minute from the segment's end: segment %zu let go\n", k), exit(0);
         if (!a->made.bare) steps_weigh(&a->st); /* a sitting's end: what she has tried is weighed */
         size_t ms = now_ms() - t0;
-        char line[1024];
-        int len = snprintf(line, sizeof line, "%s\t%zu\t%s\t%zu\t%zu\t%zu\t%zu\n", path, n, sha, k, from, to, a->moments);
-        a->ledger = resized(a->ledger, a->ledger_n + (size_t)len + 1, 1), memcpy(a->ledger + a->ledger_n, line, (size_t)len + 1), a->ledger_n += (size_t)len;
+        size_t room = strlen(path) + 256;
+        a->ledger = resized(a->ledger,hold_sum(a->ledger_n,room,"a ledger"),1);
+        int len = snprintf(a->ledger+a->ledger_n,room,"%s\t%zu\t%s\t%zu\t%zu\t%zu\t%zu\n",path,n,sha,k,from,to,a->moments);
+        if (len < 0 || (size_t)len >= room) refuse("a ledger row");
+        a->ledger_n += (size_t)len;
         saved(a, dir), timed(dir, path, k, ms), heard++;
         size_t page = (size_t)sysconf(_SC_PAGESIZE), lo = from - from % page; /* the segment's pages let go as heard */
         (void)madvise(buf + lo, to - lo, MADV_DONTNEED), (void)posix_fadvise(fileno(f), (off_t)lo, (off_t)(to - lo), POSIX_FADV_DONTNEED);
@@ -284,7 +290,7 @@ static int run_hear(const char *dir, char **paths, int n, bool one) {
 static void run_ask(const char *dir, const char *panel, int argc, char **argv) {
     static Athena a;
     loaded(&a, dir);
-    Panel p = {.rows = panel, .gauged = "prose,world,fresh", .asks = 16};
+    Panel p = {.rows = panel, .gauged = "prose,world,fresh,dialogue,code,theory,science,logic,math,transcript,harness,acts,wiki,books", .asks = 16, .prices = true};
     for (int i = 0; i < argc; i++)
         if (!strncmp(argv[i], "shown=", 6) && strrchr(argv[i], ':') && p.shown[0] && !p.shown[1])
             p.shown[1] = argv[i] + 6, p.shown_n[1] = strtoull(strrchr(argv[i], ':') + 1, NULL, 10), *strrchr(argv[i], ':') = 0;
@@ -296,6 +302,9 @@ static void run_ask(const char *dir, const char *panel, int argc, char **argv) {
         else if (!strncmp(argv[i], "forks=", 6)) p.forks = strtoull(argv[i] + 6, NULL, 10);
         else if (!strncmp(argv[i], "drawn=", 6)) p.drawn = argv[i] + 6;
         else fprintf(stderr, "athena: a question not known: %s\n", argv[i]), exit(1);
+    /* A single stream of unnamed examples can be scored again in
+     * sequence. The adaptive pass lives only in this process. */
+    p.taught = p.shown[0] && !p.shown[1] && !p.judge;
     panel_ask(&a, &p, stdout, stderr);
     athena_free(&a);
 }
@@ -369,6 +378,19 @@ static void run_status(const char *dir) {
            a.rings.n_ring, a.rings.n_above, rings_places(&a.rings));
     printf("counters: %zu letters; steps: %zu tries kept of %zu; binder: %zu units heard whole, settled %d\n", a.cs.n_letters, a.st.n_kept,
            a.st.n_tries, holarchy_registers_units(&a.reg), a.reg.settled);
+    if (a.hearing) {
+        const Hearing *h = a.hearing;
+        printf("turns: %zu compared, %zu names, %zu blind checks\n",h->fit.heard,h->fit.n,h->tested);
+        for (size_t k = 0; k < h->groups; k++) {
+            Evidence f = h->audition[k].missing, g = h->audition[k].supported;
+            Evidence e = k<h->room ? h->by[k] : (Evidence){0};
+            if (f.trials) printf("levels %zu: coverage %zu of %zu; comparison only %zu, figure only %zu; including support %zu against %zu\n",
+                                 k,f.losses,f.trials,e.wins,e.losses,g.wins,g.losses);
+        }
+    }
+    printf("returns: %zu predictions, %zu correct, %zu distinctions, %zu contacts, %zu roles; entrances: %zu distinctions, peak %zu\n",
+           a.reg.offered,a.reg.arrived,a.reg.condition.address.n_nodes,a.reg.cross.n_nodes,
+           a.reg.role.address.n_nodes,a.entrances.rate.address.n_nodes,a.entrances.peak);
     printf("binder: its separators (* a rest):");
     for (size_t x = 0; a.reg.sep && x < a.reg.kinds; x++)
         if (a.reg.sep[x]) printf(" "), symbol_out(x), printf("%s", a.reg.rest && a.reg.rest[x] ? "*" : "");
@@ -497,7 +519,10 @@ static void run_check(void) {
     printf("what she holds: %zu and %zu vertices, rings of %zu places and %zu figures, %zu letters of the counters, %zu tries of the steps "
            "kept, %zu units the binder heard whole (settled %d)\n", two.h.lv[0].m.n_v, two.h.lv[1].m.n_v, rings_places(&two.rings), two.rings.n_figure,
            two.cs.n_letters, two.st.n_kept, holarchy_registers_units(&two.reg), two.reg.settled);
-    if (n2 != n3 || at != n2) fprintf(stderr, "athena check: states of %zu and %zu octets part at octet %zu\n", n2, n3, at);
+    if (n2 != n3 || at != n2) {
+        fprintf(stderr, "athena check: states of %zu and %zu octets part at octet %zu\n", n2, n3, at);
+        refuse("a different state after resuming");
+    }
     const char *prompts[] = {"the cat ", "12+3", "(fed ", "B"};
     for (size_t i = 0; i < sizeof prompts / sizeof *prompts; i++) {
         printf("after '%s' one says '", prompts[i]), said(&one, prompts[i], 24, stdout);

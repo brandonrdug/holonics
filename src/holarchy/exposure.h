@@ -43,13 +43,14 @@ typedef struct {
 typedef struct Exposure {
     Runs address;
     Distinction *by;
-    size_t room, opened, closed, renewed;
+    size_t room, opened, closed, renewed, limit;
 } Exposure;
 
 /* Zero-initialised. A previously offered binary result (0, 1) advances
  * every visited clock. NONE is a read. Both report the pre-arrival rate. */
 size_t exposure(Exposure *s, const size_t *key, size_t n, size_t world, size_t *depth);
 void exposure_free(Exposure *s);
+void exposure_io(Io *io, Exposure *s);
 
 /* A single competition between two allocations to the same alphabet.
  * The output has one entry per port. Their positive shares sum to U. */
@@ -79,4 +80,5 @@ typedef struct Cadence {
 } Cadence;
 size_t cadence(Cadence *c, size_t elapsed, bool origin, size_t before, size_t cue, size_t world);
 void cadence_free(Cadence *c);
+void cadence_io(Io *io, Cadence *c);
 #endif

@@ -58,8 +58,29 @@ void athena_know_one(Athena *a, const char *name, Knower k) {
 
 static void known(Athena *a, const char *name, Knower k) { athena_know_one(a, name, k); }
 
+/* The laboratory supplies its own slots. A persisted instance has
+ * one wiring and a corresponding complete state walk. */
+static void instance(Athena *a) {
+    a->st.calibrated = true;
+    if (a->made.sight) {
+        Rings *r = &a->rings;
+        a->cs.first = r->first, a->cs.banded = r->kinds;
+        a->hearing = &a->comparisons;
+        r->peer = hearing_init(a->hearing,r->kinds,a->eye ? a->eye : a->card);
+        a->hearing->rule = VOTE_COVERAGE;
+        r->timed = r->relative = a->entrances.relative = true;
+        r->entry = &a->entrances, r->boundary = &a->h.lv[0].m;
+    }
+    if (a->made.bound) {
+        Registers *r = &a->reg;
+        r->earned = r->conditional = r->anchor = r->immediate = r->review = true;
+        r->boundary = r->continue_path = r->two_sided = true;
+    }
+}
+
 void athena_know(Athena *a, AthenaSlot *slot, void *ctx) {
     Holarchy *h = &a->h;
+    if (!slot) instance(a);
     a->opens = counters_knower(&a->cs), a->adds = steps_knower(&a->st);
     a->opens.enter = NULL; /* the counters have one place, hers (above) */
     a->opens.hers = a->adds.hers = a->hers;
@@ -80,12 +101,14 @@ typedef struct {
     Rings *rings;
     const unsigned char *buf;
     size_t n, ms;
+    const atomic_bool *cancel;
 } Seen;
 
 static void rings_in_order(void *ctx) { /* the world heard by the rings in its order, unsaid, every turn scored */
     Seen *s = ctx;
     size_t t0 = now_ms(s->a);
-    for (size_t i = 0; i < s->n; i++) s->sees.hear(s->sees.self, s->buf[i]);
+    for (size_t i = 0; i < s->n && !atomic_load_explicit(s->cancel,memory_order_relaxed); i++)
+        s->sees.hear(s->sees.self, s->buf[i]);
     s->rings->unsaid = false, rings_settle(s->rings), s->ms = now_ms(s->a) - t0;
 }
 
@@ -93,10 +116,11 @@ static void inert_hears(void *self, size_t sym) { (void)self, (void)sym; }
 static void inert_rests(void *self) { (void)self; }
 static bool inert_says(void *self, size_t *tilt, size_t n_sym, size_t *state) { return (void)self, (void)tilt, (void)n_sym, (void)state, false; }
 
-typedef struct { Counters *cs; const unsigned char *buf; size_t n; } Counted;
+typedef struct { Counters *cs; const unsigned char *buf; size_t n; const atomic_bool *cancel; } Counted;
 static void counters_heard(void *ctx) { /* the world heard by the counters in its order */
     const Counted *c = ctx;
-    for (size_t i = 0; i < c->n; i++) counters_hear(c->cs, c->buf[i]);
+    for (size_t i = 0; i < c->n && !atomic_load_explicit(c->cancel,memory_order_relaxed); i++)
+        counters_hear(c->cs, c->buf[i]);
     atomic_store_explicit(&c->cs->beside, false, memory_order_release);
 }
 
@@ -108,12 +132,13 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     /* the steps have a place each: they hear the many places there, and tell each place's wave. The counters hear the world in
      * order on a core of their own, the rings here before the places: the counters' test of a pair's bounds is a test of one long
      * stream (at a place each, 4,096 places of an 83 MB world, it kept no pair) */
-    Counted heard = {&a->cs, buf, bare ? 0 : bulk};
+    atomic_bool cancel = false;
+    Counted heard = {&a->cs, buf, bare ? 0 : bulk, &cancel};
     a->cs.as_of = true, atomic_store(&a->cs.beside, true); /* read by the binder as of what it has heard, however far they have got */
     Aside *counting = aside_begin(a->crew, counters_heard, &heard); /* on a core of their own, beside the places */
     size_t t0 = now_ms(a);
     rings->unsaid = true; /* nothing is told or said of what the many places hear: the figures learn the same without it */
-    Seen seen = {a, a->sees, rings, buf, sight ? bulk : 0, 0};
+    Seen seen = {a, a->sees, rings, buf, sight ? bulk : 0, 0, &cancel};
     Knower *was = malloc((h->n_knowers + 1) * sizeof *was); /* with a card of their own the rings hear beside the places, and say
                                                              * nothing there till they have heard */
     if (h->n_knowers) memcpy(was, h->knower, h->n_knowers * sizeof *was); /* bare, there are none */
@@ -161,8 +186,8 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
                     t, took, was_cls, h->hold.n_cls, was_reads, a->reg.reads, was_kept, a->st.n_kept);
         if (a->stop && atomic_load(a->stop) && t > from && (now_ms(a) - t1) * (most - t - 1) / (t + 1 - from) > a->stop_within) { /* let
                                                     * go: too far from the segment's end at the pace so far */
-            a->dropped = true;
-            return free(at), (void)0;
+            a->dropped = true, atomic_store(&cancel,true);
+            break;
         }
         if (a->budget && h->lv[0].m.n_v > a->budget) holarchy_compact(h, a->budget - (a->budget >> 1 >> 1)), compacted = true;
         else if (a->budget && h->n > 1 && h->lv[1].m.n_v > a->budget) /* level 1 past the same bound: every level compacted by the
@@ -191,12 +216,10 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
                     t, held, now_ms(a) - was_ms, h->lv[0].m.n_v, h->n > 1 ? h->lv[1].m.n_v : 0, compacted ? ", compacted" : "", was_heard, a->st.heard),
                 a->held_told = held;
     }
-    holarchy_heard(h);
+    if (!a->dropped) holarchy_heard(h);
     free(at);
     a->places_ms = now_ms(a) - t1, a->spent = spent, a->counted = counted, a->bulk = bulk, a->moments = most;
-    if (bare && a->budget) return free(was), (void)0; /* the bounded medium's gate: the stream heard, and nothing written (the caller
-                                                      * ends) */
-    if (a->card) holarchy_lay(h, NULL);
+    if (a->card && !a->dropped && !(bare && a->budget)) holarchy_lay(h, NULL);
     free(place), free(sym);
     aside_end(seeing); /* the rings have heard: her place keeps the period they had */
     if (h->n_knowers) memcpy(h->knower, was, h->n_knowers * sizeof *was); /* the rings have heard */
@@ -222,6 +245,7 @@ void athena_io(Io *io, Athena *a) {
     if (told) a->organ(a, io->file, "levels");
     if (io->out) rings_settle(&a->rings), holarchy_save(&a->h, io->file);
     else holarchy_load(&a->h, io->file);
+    if (a->rings.entry) a->rings.boundary = &a->h.lv[0].m;
     if (told) a->organ(a, io->file, "counters");
     counters_io(io, &a->cs);
     if (told) a->organ(a, io->file, "steps");
@@ -231,6 +255,13 @@ void athena_io(Io *io, Athena *a) {
     else simplex_load(&a->mouth, io->file);
     if (told) a->organ(a, io->file, "figures");
     rings_io(io, &a->rings);
+    if (a->made.sight) {
+        if (a->hearing != &a->comparisons || a->rings.entry != &a->entrances)
+            refuse("a laboratory reader in an instance");
+        if (told) a->organ(a, io->file, "comparisons");
+        hearing_io(io,a->hearing);
+        cadence_io(io,&a->entrances);
+    }
     if (told) a->organ(a, io->file, "binder");
     holarchy_registers_io(io, &a->reg);
     io_word(io, "whole");
@@ -263,6 +294,15 @@ void athena_load(Athena *a, const char *path) {
 void athena_bound(Athena *a, size_t budget, size_t deep) {
     a->budget = budget, a->deep_most = deep;
     for (size_t k = 0; k < a->h.n; k++) a->h.lv[k].m.deep_most = deep;
+    if (a->st.calibrated) {
+        /* The number of finest distinctions is limited by room, not
+         * by the length of a training file. A contact has two counts
+         * while a price keeps both clocks and both histories. */
+        size_t block = budget ? 1 + budget/(SPAN_PLACES >> 1) : 0;
+        a->entrances.rate.limit = a->reg.condition.limit = a->reg.role.limit = block;
+        a->reg.max_contacts = block+block;
+        a->reg.max_passage = hold_product(hold_places(budget),hold_places(budget),"a passage");
+    }
 }
 
 void athena_hear(Athena *a, size_t symbol) { holarchy_hear(&a->h, symbol); }
@@ -271,6 +311,8 @@ size_t athena_say(Athena *a) { return holarchy_say(&a->h); }
 
 void athena_free(Athena *a) {
     free(a->knower_name), free(a->ledger);
+    if (a->hearing == &a->comparisons) hearing_free(a->hearing);
+    cadence_free(&a->entrances);
     steps_free(&a->st), counters_free(&a->cs), holarchy_registers_free(&a->reg), holarchy_free(&a->h), rings_free(&a->rings), simplex_free(&a->mouth);
     card_close(a->eye);
     *a = (Athena){0};

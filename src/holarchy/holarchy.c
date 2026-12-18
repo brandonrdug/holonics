@@ -1401,6 +1401,60 @@ static void units_kept(const Registers *r, Runs *R, Row *tally, const bool *gone
     if (tally) free(tally->at), *tally = fresh;
 }
 
+/* The numeric part of a quotation (depth, elapsed time, evidence,
+ * bracket state) outlives a spelling. Only its final lexical fields
+ * refer to spelling numbers. Walk those fields explicitly so that a
+ * price class with the same number as a retired word is not lost. */
+typedef struct {
+    const Registers *r;
+    const bool *gone;
+    size_t n_gone, first;
+    const Runs *old;
+    Runs next;
+    size_t cap;
+    Tube *rates;
+    Exposure *price;
+    Distinction *by;
+    bool prune;
+} Retention;
+enum { CONTACT_AGE, CONTACT_BRACKET, CONTACT_NEIGHBOUR, CONTACT_CUE, CONTACT_FIELDS };
+enum { ROLE_AGE, ROLE_BRACKET, ROLE_STRENGTH, ROLE_ORDER, ROLE_SHARED, ROLE_FREE, ROLE_NEIGHBOUR, ROLE_CUE, ROLE_FIELDS };
+enum { OFFER_LANE, OFFER_DEPTH, OFFER_CELL, OFFER_CUT, OFFER_OPEN, OFFER_LAST, OFFER_CUE, OFFER_FIELDS };
+
+static void retain_under(Retention *t, size_t was, size_t to, size_t level) {
+    if (t->price) {
+        t->by = nought_for(t->by,&t->cap,to+1,sizeof *t->by);
+        t->by[to] = t->price->by[was];
+    } else if (was) {
+        t->rates = nought_for(t->rates,&t->cap,to+1,sizeof *t->rates);
+        t->rates[to] = t->r->rates[was];
+    }
+    const Spelling *v = t->old->node+was;
+    for (size_t i = 0; i < v->kid_len; i++) {
+        size_t c = t->old->kid[v->kid_off+i], x = t->old->node[c].sym;
+        if (level >= t->first && x >= t->r->kinds && x < WEFT && x-t->r->kinds < t->n_gone && t->gone[x-t->r->kinds]) continue;
+        if (t->prune && level >= t->first && !t->old->node[c].kid_len) {
+            size_t n = t->price ? t->price->by[c].n : t->r->rates[c].carried+t->r->rates[c].missed;
+            if (n <= hold_places(n)) continue;
+        }
+        size_t k = runs_child(&t->next,to,x,0);
+        retain_under(t,c,k,level+1);
+    }
+}
+
+static void retain_prices(Registers *r, Exposure *price, size_t lexical, const bool *gone, size_t n_gone) {
+    Runs *tree = price ? &price->address : &r->cross;
+    if (!tree->n_nodes) return;
+    size_t limit = price ? price->limit : r->max_contacts;
+    Retention t = {.r=r,.gone=gone,.n_gone=n_gone,.first=lexical,.old=tree,.price=price,
+                   .prune=limit && tree->n_nodes >= limit};
+    runs_init(&t.next,0);
+    retain_under(&t,0,0,0);
+    runs_free(tree), *tree = t.next;
+    if (price) free(price->by), price->by = t.by, price->room = t.cap;
+    else free(r->rates), r->rates = t.rates, r->rates_cap = t.cap;
+}
+
 static void addresses_retired(Registers *r, const bool *gone, size_t n_gone) {
     bf_clear(&r->honoured), bf_clear(&r->previous), bf_clear(&r->connectors);
     forget_conditions(r);
@@ -1414,13 +1468,21 @@ static void addresses_retired(Registers *r, const bool *gone, size_t n_gone) {
     }
     units_kept(r, &r->edges, &r->tally, gone, n_gone), units_kept(r, &r->seconds, NULL, gone, n_gone);
     runs_free(&r->cedges), runs_init(&r->cedges,NONE), r->ctally.n = 0;
-    runs_free(&r->cross), runs_init(&r->cross,0);
+    if (r->max_contacts) {
+        /* Last two fields of a contact and a role, last field of a
+         * letter offer. See neighbourhood, crossing and return_rate. */
+        retain_prices(r,NULL,CONTACT_NEIGHBOUR,gone,n_gone);
+        retain_prices(r,&r->role,ROLE_NEIGHBOUR,gone,n_gone);
+        retain_prices(r,&r->condition,OFFER_CUE,gone,n_gone);
+    } else {
+        runs_free(&r->cross), runs_init(&r->cross,0);
+        free(r->rates), r->rates = NULL, r->rates_cap = 0;
+        keep_root(&r->condition), keep_root(&r->role);
+    }
     runs_free(&r->encounters), runs_init(&r->encounters,NONE);
     free(r->exchange), r->exchange = NULL, r->n_exchange = r->room_exchange = 0;
     runs_free(&r->links), runs_init(&r->links,0);
     free(r->visits), r->visits = NULL, r->visits_cap = 0;
-    free(r->rates), r->rates = NULL, r->rates_cap = 0;
-    keep_root(&r->condition), keep_root(&r->role);
     partition_free(&r->stationary);
     for (size_t i = 0; i < r->n_reach; i++) passage_rest(r->reach+i);
 }
@@ -1552,6 +1614,17 @@ static void cut_of(Registers *r, bool *sep, bool *rest, size_t *space) {
             if (most == NONE || f > follows) most = b, follows = f;
         }
         if (most != NONE) rest[most] = true;
+    }
+    /* A common interior symbol can scatter as widely as a separator
+     * and win the prefix search. Ask whether the two neighbouring
+     * positions together meet the primary separator even as often
+     * as they would under independence. A deficit beyond the width
+     * of its count vetoes the split. Rests and brackets have their
+     * own evidence. The test survives reversal of the passage. */
+    if (r->two_sided) for (size_t b = 0; b < K; b++) {
+        if (!sep[b] || b == *space || rest[b] || is_bracket(r,b,1) || is_bracket(r,b,1+1)) continue;
+        size_t visits = r->count[b], contacts = r->pair[b*K+*space]+r->pair[*space*K+b];
+        if ((wide)(contacts+hold_places(visits))*r->heard < ((wide)visits*r->count[*space]<<1)) sep[b] = false;
     }
     size_t *after = nought(K * (1 + 1 + 1), sizeof *after), *ap = after + K, *word = ap + K;
     for (size_t x = 0; x < K; x++) word[x] = sep[x] ? 0 : r->pair[*space * K + x];
@@ -1780,11 +1853,12 @@ static size_t contact_after(const Registers *r, const size_t *a) {
 /* Marginalise the left and absolute position of a previous register.
  * The same right contact can be recognised under a new opening. */
 static size_t neighbourhood(Registers *r, const size_t *a, size_t cue, size_t age, size_t outcome) {
-    size_t fields[] = {age, a[REG_OPEN], contact_after(r,a), cue};
+    size_t fields[CONTACT_FIELDS] = {age, a[REG_OPEN], contact_after(r,a), cue};
     Runs *R = &r->cross;
     size_t at = 0, chance = 0;
     for (size_t i = 0; i < sizeof fields / sizeof *fields; i++) {
-        at = outcome == NONE ? runs_find(R,at,fields[i]) : runs_child(R,at,fields[i],0);
+        bool grow = outcome != NONE && (!r->max_contacts || R->n_nodes < r->max_contacts);
+        at = grow ? runs_child(R,at,fields[i],0) : runs_find(R,at,fields[i]);
         if (at == NONE) break;
         if (outcome != NONE) {
             r->rates = nought_for(r->rates,&r->rates_cap,at+1,sizeof *r->rates);
@@ -2008,7 +2082,7 @@ static void crossing(Registers *r, Reach *g, Overlap o, size_t from, size_t leng
     }
     if (best == NONE) return;
     const size_t *a = reg_at(g,best);
-    size_t address[] = {age, a[REG_OPEN], hold_places(strength), best < o.pivot,
+    size_t address[ROLE_FIELDS] = {age, a[REG_OPEN], hold_places(strength), best < o.pivot,
                         hold_places(o.shared), hold_places(free_count), contact_after(r,a), cue};
     size_t hit = learn ? (size_t)equals_next(g,a,from,length) : NONE, depth;
     size_t p = exposure(&r->role, address, sizeof address / sizeof *address, hit, &depth);
@@ -2156,7 +2230,7 @@ static size_t return_rate(Registers *r, Reach *g, size_t cell, size_t y, size_t 
     size_t lane = (size_t)(g->hub != NONE) + ((size_t)(g->hits != 0) << 1);
     size_t next = y < r->kinds && r->sep[y];
     size_t cue = acquaintance(r,g->last);
-    size_t fields[] = {lane, hold_places(depth), cell, next, hold_places(g->open), g->y1, cue};
+    size_t fields[OFFER_FIELDS] = {lane, hold_places(depth), cell, next, hold_places(g->open), g->y1, cue};
     size_t n = sizeof fields / sizeof *fields, outcome = learn ? world : NONE;
     if (!r->portable) return exposure(&r->condition,fields,n,outcome,NULL);
     if (!r->stationary.ports) {
@@ -2242,6 +2316,9 @@ static void bound_heard(Registers *r, size_t sym, bool learn, bool heed) {
             row_put(&g->hist, sym);
         }
     }
+    if (r->max_passage && g->hist.n >= r->max_passage &&
+        (g->from == NONE || g->hist.n-r->max_passage >= r->max_passage))
+        passage_rest(g);
     if (learn) bound_counted(r, g, sym, y1, y2);
     g->y2 = y1, g->y1 = sym;
 }
@@ -2650,10 +2727,20 @@ static void io_reach(Io *io, Reach *g) {
 
 void holarchy_registers_io(Io *io, Registers *r) {
     io_word(io, "binder");
-    if (r->earned || r->anchor || r->conditional || r->portable || r->conditioned || r->remember || r->roles || r->priced ||
-        r->surplus || r->paths || r->review || r->boundary || r->exchange_rule != NO_EXCHANGE || r->n_exchange || r->prior.n || r->pending_n ||
-        r->offers || r->condition.by || r->role.by || r->stationary.ports)
-        refuse("a binder with Astra's returns written: theirs is not written yet");
+    if (r->portable || r->conditioned || r->paths || r->exchange_rule != NO_EXCHANGE || r->n_exchange ||
+        r->prior.n || r->pending_n || r->stationary.ports)
+        refuse("a laboratory binder in an instance");
+    bool *policy[] = {&r->earned,&r->conditional,&r->anchor,&r->immediate,&r->review,&r->boundary,
+                      &r->continue_path,&r->priced,&r->roles,&r->remember,&r->retain_counts,&r->surplus,&r->two_sided};
+    for (size_t i = 0; i < sizeof policy/sizeof *policy; i++) {
+        bool expected = *policy[i];
+        io_bool(io,&expected);
+        if (expected != *policy[i]) refuse("a different policy for returning units");
+    }
+    io_size(io,&r->max_passage), io_size(io,&r->max_contacts);
+    io_size(io,&r->offered), io_size(io,&r->arrived);
+    io_size(io,&r->offers_cap), io_fixed(io,&r->offers,r->offers_cap,sizeof *r->offers);
+    exposure_io(io,&r->condition), exposure_io(io,&r->role);
     size_t K = r->kinds;
     io_size(io, &K);
     if (K != r->kinds) refuse("a binder of other kinds");

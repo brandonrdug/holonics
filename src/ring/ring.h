@@ -115,6 +115,7 @@ typedef struct {
     bool (*read)(void *self, const Met *raw, size_t n, size_t period, bool learn);
     void (*answer)(void *self, size_t sym, size_t prediction, bool learn);
     bool (*share)(void *self, size_t *mass, size_t alphabet, size_t unsupported);
+    void (*coverage)(void *self, size_t unsupported); /* blind trial, before the new turn joins */
 } TurnReader;
 
 typedef struct Rings {
@@ -353,6 +354,7 @@ typedef struct {
 
 typedef struct {
     size_t kinds, heard, bound; /* the bound: the binary places of what she had heard when the tables were last laid */
+    size_t first, banded;       /* one observed event for the counter, interior odds left to the turn */
     size_t *count;              /* how often each kind was heard */
     Counter *pair;              /* by (lesser kind, greater kind): the lesser raises it */
     size_t *ahead, *level;      /* by (kind, other kind): the most the kind's count has passed the other's at a place (a pair's rise
@@ -478,6 +480,9 @@ typedef struct {
     Vector *row; /* the equations in echelon, by increasing first column, that column's value one */
     size_t n_rows, rows_cap;
     size_t foretold, kept_at, wrong; /* the labels it foretold and the labels it got wrong */
+    Tube *returns;                  /* observed next symbols, by width of label prefix */
+    size_t n_returns;
+    bool code;                      /* derived before the places separate */
     Passage *wrongs;                  /* the stretches whose labels it got wrong, which it does not learn */
     size_t n_wrongs, wrongs_cap;
     Passage *seen;                    /* a reading in another order: the stretches it has checked, each once */
@@ -509,6 +514,7 @@ typedef struct {
     size_t n_passages, passages_cap;
     size_t *tries, n_tries, tries_cap, live; /* a rest and a reveal's tries, by mark and then by how the label is read; how many live */
     bool dead;                               /* tried no more */
+    bool valued;                             /* the passages have met their first established scale */
     size_t rest, reveal;                     /* whose */
 } Reveals;
 
@@ -539,6 +545,7 @@ typedef struct {
     Named_at *named;                 /* what the kept tries last named here: each place's histories are its own (one memory for
                                       * all 4,096 places was named anew at 2,781,912 of 2,789,812 askings, a place's at 871,401) */
     size_t n_named, named_cap;
+    size_t proposed, prediction, position; /* one-based try, pending only between prediction and receipt */
 } Course;
 
 typedef struct {
@@ -554,6 +561,7 @@ typedef struct {
     size_t *kept, n_kept, kept_cap;    /* the tries kept, in the order kept */
     size_t *told, told_cap;            /* while many places tell: the kept tries by what they foretold, most first (steps_telling) */
     bool tellers;                      /* many places telling at once: what the tries keep of their worths is read, not grown */
+    bool calibrated;                   /* the instance measures a reading on its own opportunities */
     size_t ends;                       /* how many pairs have ended */
     Crew *crew;                        /* set by the caller: the cores a stretch's tries learn on, each its own (none: hers alone) */
     bool grows;                        /* set by the caller: its kinds are named as they are heard, past the kinds it was given (a

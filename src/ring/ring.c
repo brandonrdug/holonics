@@ -665,6 +665,7 @@ static size_t blind_name(Rings *r, size_t b) {
     size_t *w = nought((F+1)<<1, sizeof *w), *fin = nought((F+1)<<1, sizeof *fin);
     dealt(r, upper_place(r), NONE, w);
     rings_named(r, r->as_heard + b*n, r->waiting + b*n, w, fin);
+    if (r->peer.coverage) r->peer.coverage(r->peer.self,unsupported(r,fin,F));
     size_t best = NONE, *mass = nought(r->o_cap, sizeof *mass);
     rings_exits(r, fin, F, mass, r->o_cap);
     for (size_t p = 0; p < r->o_cap; p++)
@@ -796,6 +797,13 @@ static void entry_inside(Rings *r, bool learn) {
 }
 
 static size_t entry_forecast(const Rings *r) {
+    /* At the very first cue a prompt supplies neither its predecessor
+     * nor the time of the preceding turn. Marginalise both missing
+     * coordinates using the observed entrances after this cue. */
+    if (r->entry && !r->origin && r->gap == 1 && r->prior < r->o_cap) {
+        size_t seen = r->o_seen[r->prior], began = r->o_began[r->prior];
+        if (seen && seen >= began) return entry_rate((Tube){began,seen-began});
+    }
     if (r->entry && r->gap) return entry_condition(r,NONE);
     if (!r->gap || r->prior >= r->n_clocks) return 0;
     const EntryClock *e = r->clock + r->prior;
@@ -1369,6 +1377,18 @@ void counters_tilts(const Counters *c, size_t *tilt) {
     ring_share(whole, at, K, low), ring_above_nought(low, K);
     ring_share(c->rows + counters_innermost(c) * K, low, K, at);
     for (size_t x = 0; x < K; x++) tilt[x] = (at[x] << HOLD_FRACTION) / low[x];
+    if (c->banded) {
+        /* A delimiter can change the odds of entering a band. It
+         * has no observation of the position inside a turn. Preserve
+         * the conditional proportions there, by taking the ratio of
+         * sums before division. Separate roundoff had given every
+         * nonzero level zero support after a sitting of prose. */
+        size_t a = 0, b = 0;
+        for (size_t x = 0; x < K; x++) if (x-c->first < c->banded) a += at[x], b += low[x];
+        if (!b) refuse("a counter without its band");
+        size_t rate = (a << HOLD_FRACTION) / b;
+        for (size_t x = 0; x < K; x++) if (x-c->first < c->banded) tilt[x] = rate;
+    }
     free(whole);
 }
 
@@ -1600,6 +1620,7 @@ static void label_less(const Steps *s, const Try *t, const size_t *label, size_t
 
 static void try_dies(Steps *s, Try *t) {
     if (t->dead) return;
+    free(t->returns);
     for (size_t j = 0; j < t->n_labels; j++) free(t->label[j]);
     for (size_t r = 0; r < t->n_rows; r++) vector_free(&t->row[r]);
     for (size_t w = 0; w < t->n_wrongs; w++) free(t->wrongs[w].sym);
@@ -1725,7 +1746,7 @@ static void pair_ends(Steps *s, size_t z, size_t r) { /* a rest and a reveal are
  * kind before it as the mark, and with the label read each way. */
 /* What a living try holds: its equations, its labels, the stretches it got wrong or checked, and what its equations leave. */
 static size_t try_octets(const Try *t) {
-    size_t o = 0;
+    size_t o = t->n_returns * sizeof *t->returns;
     for (size_t r = 0; r < t->n_rows; r++) o += t->row[r].n * sizeof(Term);
     for (size_t j = 0; j < t->n_labels; j++) o += t->label_n[j] * sizeof(size_t);
     for (size_t w = 0; w < t->n_wrongs; w++) o += t->wrongs[w].n * sizeof(size_t);
@@ -2035,8 +2056,8 @@ static void reveal_new(Steps *s, size_t z, const size_t *seg, size_t n, size_t i
     }
     const size_t *label = seg + i + 1;
     size_t ln = n - i - 1;
-    bool numbered = false; /* a kept placed reading of the pair: a product reads its numerals as the tries before it left them */
-    for (size_t k = 0; k < s->n_kept && !numbered; k++) {
+    bool numbered = s->calibrated && pair->valued;
+    for (size_t k = 0; !s->calibrated && k < s->n_kept && !numbered; k++) {
         const Try *t = &s->tries[s->kept[k]];
         numbered = t->rest == z && t->reveal == seg[i] && t->read == READ_PLACED && !t->dead;
     }
@@ -2303,6 +2324,7 @@ static void steps_widen(Steps *s, size_t sym);
 void steps_follow(Steps *s, size_t sym) {
     if (s->grows) steps_widen(s, sym);
     Course *c = course_of(s);
+    c->proposed = 0;
     c->line = room_for(c->line, &c->line_cap, c->n_line + 1, sizeof *c->line);
     c->line[c->n_line++] = sym;
 }
@@ -2311,7 +2333,7 @@ void steps_rest(Steps *s) { /* and every stretch being heard let go: what comes 
                               * state written as many places told: asked after it was read back, she built no label she had not
                               * heard, and her unsaid sums fell to 90 of 200 at 1 GiB) */
     Course *c = course_of(s);
-    c->n_line = 0, s->tellers = false;
+    c->n_line = c->proposed = 0, s->tellers = false;
     for (size_t k = 0; k < c->n_since; k++) c->since[k].open = false;
 }
 
@@ -2410,6 +2432,19 @@ void steps_hear(Steps *s, size_t sym) {
  * taught to the tries, and the tries weighed when what she has heard doubles. */
 static void heard_rest(Steps *s, size_t sym) {
     Course *c = course_of(s);
+    /* The forecast was made before any place of this moment was heard.
+     * Only an external observation can pay. Another place may already
+     * have ended this try. Its number cannot be reassigned. */
+    if (c->proposed) {
+        Try *t = s->tries + (c->proposed-1);
+        if (!t->dead) {
+            t->returns = nought_for(t->returns,&t->n_returns,c->position+1,sizeof *t->returns);
+            Tube *r = t->returns+c->position;
+            if (sym == c->prediction) r->carried++;
+            else r->missed++;
+        }
+        c->proposed = 0;
+    }
     s->heard++, s->count[sym]++;
     if (c->own && c->stood != s->n_dead + s->ends) { /* a pair ended or a try died since the place made its own part: undone */
         for (size_t k = c->n_undo; k-- > 0;) *clean_of(c, c->undo[k].rest, c->undo[k].reveal) = c->undo[k];
@@ -2430,6 +2465,35 @@ void steps_weigh(Steps *s) {
     tries_weighed(s);
     for (size_t k = 0; k < s->n_kept; k++) /* and each kept placed reading's numerals found again as its equations give them now */
         if (s->tries[s->kept[k]].read == READ_PLACED && !s->tries[s->kept[k]].dead) s->tries[s->kept[k]].digit_rows = 0, (void)digits(s, &s->tries[s->kept[k]]);
+}
+
+static void keep_try(Steps *s, size_t which) {
+    s->tries[which].kept_at = s->heard;
+    s->kept = room_for(s->kept, &s->kept_cap, s->n_kept + 1, sizeof *s->kept);
+    s->kept[s->n_kept++] = which;
+}
+
+/* The scale found by a placed reading can arrive after a whole
+ * lesson that needed it. Each distinct stretch is already retained
+ * by the pair. Give it to the dependent readings once, then admit
+ * new stretches directly. Never feed an old stretch to the medium
+ * or count it as another independent observation. */
+static void scale_found(Steps *s, Reveals *pair) {
+    if (pair->dead || pair->valued || numerals(s,pair->rest,pair->reveal) == NONE) return;
+    pair->valued = true;
+    for (size_t j = 0; j < pair->n_tries; j++) {
+        size_t which = pair->tries[j];
+        Try *t = s->tries+which;
+        if (t->dead || t->read != READ_PRODUCT) continue;
+        for (size_t k = 0; !t->dead && k < pair->n_passages; k++) {
+            const Passage *p = pair->passage+k;
+            size_t i = 0, q = 0;
+            while (i < p->n && p->sym[i] != pair->reveal) i++;
+            while (q < i && p->sym[q] != t->mark) q++;
+            if (q < i && i < p->n) learn_product(s,which,p->sym,i,p->sym+i+1,p->n-i-1);
+        }
+        if (!t->dead && t->n_labels > 1 && worth_keeping(t,try_name(s,t))) keep_try(s,which);
+    }
 }
 
 static void tries_weighed(Steps *s) {
@@ -2464,11 +2528,13 @@ static void tries_weighed(Steps *s) {
             continue;
         }
         if (!adds(s, &s->pair[at], which)) continue;
-        t->kept_at = s->heard;
-        s->kept = room_for(s->kept, &s->kept_cap, s->n_kept + 1, sizeof *s->kept);
-        s->kept[s->n_kept++] = which;
+        keep_try(s,which);
     }
     free(w.weighed);
+    if (s->calibrated) for (size_t k = 0; k < s->n_kept; k++) {
+        const Try *t = s->tries+s->kept[k];
+        if (!t->dead && t->read == READ_PLACED) scale_found(s,pair_of(s,t->rest,t->reveal));
+    }
 }
 
 static bool brings_back(const Steps *s, const Try *t, const Vector *left, const size_t *label, size_t n, size_t j) {
@@ -2968,7 +3034,10 @@ static size_t said_how(const Steps *s, size_t place, bool *row, size_t *who) { /
             stands(&s->place[place], t->rest, t->reveal, &from, &at);
             if (n_seen < SPAN_PLACES) seen[n_seen][0] = t->rest, seen[n_seen][1] = t->reveal, seen[n_seen][1 + 1] = from, seen[n_seen++][1 + 1 + 1] = at;
         }
-        if (at == NONE) continue;
+        /* An empty argument reduces to zero under every equation. Its
+         * cancellation against a memorised output is no evidence that
+         * a transformation of the incoming sequence took place. */
+        if (at == NONE || (s->calibrated && at == from)) continue;
         size_t y = foretold(s, &s->place[place], &s->tries[which], from, at), told = t->foretold;
         if (y == NONE) continue;
         if (said == NONE || told > most) said = y, most = told, apart = false, *who = which;
@@ -3058,6 +3127,30 @@ static bool steps_says_at(void *self, size_t place, size_t *tilt, size_t n_sym, 
     bool row;
     size_t who, said = said_how(self, place, &row, &who);
     if (said == NONE) return false;
+    Steps *s = self;
+    if (s->calibrated && who != NONE) {
+        Course *c = s->place+place;
+        Try *t = s->tries+who;
+        size_t from, at;
+        stands(c,t->rest,t->reveal,&from,&at);
+        c->proposed = who+1, c->prediction = said, c->position = hold_places(c->n_line-at-1);
+        bool code = s->tellers ? t->code : numerals(s,t->rest,t->reveal) != NONE;
+        if (!code) {
+            /* Lexical readings earn a relative tilt at the mouth. In
+             * bulk they observe the outcome without disturbing the
+             * lower wave. A tube indexed only by mass pooled their
+             * record with every other reading, including the codes. */
+            if (s->tellers || c->position >= t->n_returns) return false;
+            Tube r = t->returns[c->position];
+            if (r.carried <= r.missed || r.carried-r.missed <= hold_places(r.carried+r.missed)) return false;
+            size_t one = (size_t)1 << HOLD_FRACTION;
+            unsigned __int128 odds = (unsigned __int128)(r.carried+1)*one/(r.missed+1);
+            size_t high = odds > one*one ? one*one : (size_t)odds;
+            for (size_t x = 0; x < n_sym; x++) tilt[x] = x == said ? high : one;
+            *state = 0;
+            return true;
+        }
+    }
     for (size_t x = 0; x < n_sym; x++) tilt[x] = x == said ? (size_t)1 << HOLD_FRACTION << HOLD_FRACTION : 0;
     *state = row; /* a row's saying in a tube of its own: the world's rows are counts less often than a school's lines are sums */
     return true;
@@ -3075,6 +3168,10 @@ static void steps_telling(void *self, bool many) { /* before many places tell at
             size_t at = k, f = s->tries[s->kept[k]].foretold;
             while (at && s->tries[s->told[at - 1]].foretold < f) s->told[at] = s->told[at - 1], at--;
             s->told[at] = s->kept[k];
+        }
+        if (s->calibrated) for (size_t k = 0; k < s->n_kept && k < hold_places(s->heard); k++) {
+            Try *t = s->tries+s->told[k];
+            t->code = numerals(s,t->rest,t->reveal) != NONE;
         }
     }
     s->tellers = many;
@@ -3123,6 +3220,7 @@ void steps_moment(Steps *s, size_t n, const size_t *place, const size_t *sym) {
  * `1 + 37 = 3` with its copy (24 of 800 sums lost); a held telling is told last (knowers_tell). */
 static bool steps_holds(void *self) {
     const Steps *s = self;
+    if (s->calibrated) return true; /* apply an already priced ratio only once */
     bool row;
     size_t who;
     (void)said_how(s, s->here, &row, &who);
@@ -3210,6 +3308,10 @@ static void io_try(Io *io, const Steps *s, Try *t) {
     if (!io->out) t->row = nought(t->n_rows + 1, sizeof *t->row), t->rows_cap = t->n_rows + 1;
     for (size_t r = 0; r < t->n_rows; r++) io_vector(io, &t->row[r]);
     io_size(io, &t->foretold), io_size(io, &t->kept_at), io_size(io, &t->wrong);
+    if (s->calibrated) {
+        io_size(io,&t->n_returns);
+        io_fixed(io,&t->returns,t->n_returns,sizeof *t->returns);
+    }
     io_size(io, &t->n_wrongs);
     if (!io->out) t->wrongs = nought(t->n_wrongs + 1, sizeof *t->wrongs), t->wrongs_cap = t->n_wrongs + 1;
     for (size_t w = 0; w < t->n_wrongs; w++) io_passage(io, &t->wrongs[w]);
@@ -3273,11 +3375,11 @@ static void io_course(Io *io, Course *c) {
 }
 
 void steps_io(Io *io, Steps *s) {
-    io_word(io, "steps");
+    io_word(io,s->calibrated ? "steps with scales" : "steps");
     if (!io->out) { /* what it held let go: it is made again as written */
         Crew *crew = s->crew;
-        bool grows = s->grows;
-        steps_free(s), *s = (Steps){.crew = crew, .grows = grows};
+        bool grows = s->grows, calibrated = s->calibrated;
+        steps_free(s), *s = (Steps){.crew = crew, .grows = grows, .calibrated=calibrated};
     }
     io_size(io, &s->kinds), io_size(io, &s->heard), io_words(io, &s->count, s->kinds, NULL);
     io_size(io, &s->n_place), io_size(io, &s->here);
@@ -3295,6 +3397,7 @@ void steps_io(Io *io, Steps *s) {
         for (size_t i = 0; i < p->n_passages; i++) io_passage(io, &p->passage[i]);
         io_run(io, &p->tries, &p->n_tries, &p->tries_cap, sizeof *p->tries);
         io_size(io, &p->live), io_bool(io, &p->dead), io_size(io, &p->rest), io_size(io, &p->reveal);
+        if (s->calibrated) io_bool(io,&p->valued);
     }
     io_words(io, &s->pair_order, s->n_pair, NULL);
     if (!io->out) s->pair_order = resized(s->pair_order, s->pair_cap, sizeof *s->pair_order); /* its room the pairs' (pair_made) */
@@ -3366,8 +3469,14 @@ static void io_card(Io *io, Rings *r) {
 
 void rings_io(Io *io, Rings *r) {
     io_word(io, "rings");
-    if (r->names || r->n_clocks || r->entry || r->peer.self || r->timed || r->relative)
-        refuse("rings with a tier, a clock or a second reader written: theirs is not written yet");
+    if (r->names || r->n_clocks || ((r->timed || r->relative) && !r->entry))
+        refuse("a laboratory tier or an unowned clock written");
+    /* The peer and entry clock are owned and visited by Athena.
+     * Verify their presence before continuing into any arrays. */
+    bool timed = r->timed, relative = r->relative, peer = r->peer.self != NULL;
+    io_bool(io,&timed), io_bool(io,&relative), io_bool(io,&peer);
+    if (timed != r->timed || relative != r->relative || peer != (r->peer.self != NULL))
+        refuse("a turn with different readers");
     if (r->n_wait) refuse("rings written with turns waiting: settle them first (rings_settle)");
     size_t K = r->kinds, first = r->first;
     io_size(io, &K), io_size(io, &first);

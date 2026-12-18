@@ -60,7 +60,7 @@ typedef struct Athena {
     void (*organ)(const struct Athena *a, FILE *f, const char *name); /* the caller's: told as her state is written, before each
                                                                        * organ and at its end (name nought), what has been written */
     const atomic_bool *stop;  /* the caller's: she is to stop. A segment heard as places that would take her past `stop_within` of
-                               * the clock more is let go, dropped set, and the caller ends: the asides are not waited for */
+                               * the clock more is let go. After both asides return, dropped tells the caller to discard this instance. */
     size_t stop_within;
     bool dropped;
     char *ledger;             /* what she has heard, a line a segment (programs/athena.c), kept in her state */
@@ -70,7 +70,8 @@ typedef struct Athena {
     size_t bulk, moments, rings_ms, order_ms, places_ms, counters_ms, spent, counted;
     size_t save_at;           /* the laboratory's: the holarchy alone saved after moment save_at to save_to, and the run ends */
     const char *save_to, *load_from;
-    Hearing *hearing;         /* the laboratory's second reader beside the figures (compare; none: no reader) */
+    Hearing comparisons, *hearing; /* owned here on the instance, borrowed by the laboratory */
+    Cadence entrances;
 } Athena;
 
 /* Her organs made on `made`, none of them yet a knower: the laboratory may set their fields before athena_know. */
@@ -90,7 +91,7 @@ void athena_hear_places(Athena *a, const unsigned char *world, size_t bulk);
 
 /* Her state written whole to `path` (beside it first, then renamed over it, so a state is never torn): a format word, what she is
  * made with, then every organ; and read back into an Athena made and known as she was. A state of another format is refused. */
-#define ATHENA_FORMAT "athena-state-3" /* 2: eligible hers (no flag); 3: her depth bound, her lines */
+#define ATHENA_FORMAT "athena-state-4" /* priced readings, register accounts, sensory clock and comparisons */
 void athena_save(Athena *a, const char *path);
 void athena_load(Athena *a, const char *path);
 void athena_io(Io *io, Athena *a); /* the walk both take, over an open file */

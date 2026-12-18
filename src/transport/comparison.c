@@ -77,12 +77,18 @@ static bool leads(size_t i, size_t j, const Ratio *vote, const Ratio *p) {
     return p[i].up > p[j].up || p[i].down < p[j].down;
 }
 
-static Verdict verdict(Comparisons *c) {
+Verdict comparisons_among(const Comparisons *c, const size_t *support, size_t stride) {
     if (!c->n) return (Verdict){NONE,NONE,NONE,0,0};
+    if (support) {
+        size_t present = 0;
+        for (size_t i = 0; i < c->n; i++) present += support[i*stride] != 0;
+        if (present < 1+1) support = NULL;
+    }
     Ratio *v = nought(c->n, sizeof *v), *p = nought(c->n, sizeof *p);
-    size_t best = NONE, second = NONE;
+    size_t best = NONE, second = NONE, potential = NONE;
     for (size_t i = 0, k = 0; i < c->n; i++) {
         for (size_t j = 0; j < i; j++, k++) {
+            if (support && (!support[i*stride] || !support[j*stride])) continue;
             Ratio d = c->response[k];
             p[i] = joint(p[i], d);
             p[j] = joint(p[j], reverse_way(d));
@@ -91,11 +97,13 @@ static Verdict verdict(Comparisons *c) {
         }
     }
     for (size_t i = 0; i < c->n; i++) {
+        if (support && !support[i*stride]) continue;
+        if (potential == NONE || p[i].up > p[potential].up || p[i].down < p[potential].down) potential = i;
         if (leads(i,best,v,p)) second = best, best = i;
         else if (leads(i,second,v,p)) second = i;
     }
     Verdict z = {c->label[best], second == NONE ? NONE : c->label[second],
-                 c->label[transport_best(p,c->n,NONE)], v[best].up, v[best].down};
+                 c->label[potential], v[best].up, v[best].down};
     free(v), free(p);
     return z;
 }
@@ -115,7 +123,7 @@ Verdict comparisons_frame(Comparisons *c, const word *input) {
             c->response[e] = edge_response(edge_partial(c->weight + e*d, c->input, 0, d, 1));
     }
     c->ready = true;
-    return verdict(c);
+    return comparisons_among(c,NULL,0);
 }
 
 Verdict comparisons_read(Comparisons *c, const size_t *turn) {

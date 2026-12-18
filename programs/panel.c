@@ -401,6 +401,17 @@ static void gauge(Athena *a, const Panel *p, char (*line)[4096], size_t n_rows, 
             fprintf(log, " first-raster=%zu",start);
         }
         fputc('\n',log);
+        if (p->prices) {
+            /* TSV is a display. Keep the actual octets as well, even
+             * for control characters and incomplete UTF-8 sequences. */
+            static const char hex[] = "0123456789abcdef";
+            const Answer *mine = (const Answer *)(answers + row[i]*each);
+            char encoded[2*WRITE_BYTES+1];
+            for (size_t j = 0; j < mine->length; j++)
+                encoded[2*j] = hex[mine->raw[j]>>4], encoded[2*j+1] = hex[mine->raw[j]&15];
+            encoded[2*mine->length] = 0;
+            fprintf(log,"gauge octets=%.*s %s\n",(int)strcspn(line[row[i]],"\t"),line[row[i]],encoded);
+        }
         if (p->prices && x[GAUGE_WORLD_N]) {
             fprintf(log,"gauge flows=%.*s",(int)strcspn(line[row[i]],"\t"),line[row[i]]);
             for (size_t j = 0; j < x[GAUGE_WORLD_N]; j++) fprintf(log," %zu",x[GAUGE_WORDS+j]);
@@ -430,6 +441,7 @@ void panel_ask(Athena *a, const Panel *p, FILE *out, FILE *log) {
     FILE *pf = fopen(p->rows, "r");
     if (!pf) refuse("a panel to ask");
     holarchy_ask(h, true); /* the questions teach nothing */
+    if (a->hearing) hearing_detach(a->hearing); /* no card pointers in a question's child */
     if (card) holarchy_surfaces(h, a->crew, NULL), rings_surface(rings, NULL); /* one place a symbol at a time: on the cores */
     size_t asked_from = now_ms();
     char (*line)[4096] = NULL;
@@ -490,10 +502,20 @@ void panel_ask(Athena *a, const Panel *p, FILE *out, FILE *log) {
                 n_names ? lit * 1000 / (n_names * asks * turn) : 0);
         if (p->judge) { /* and by the judge outside her */
             Judge jd = judge_of(p->judge, side, pixel_first, pixel_kinds);
-            size_t right_j = 0;
-            for (size_t i = 0; i < n_names * asks; i++) right_j += judged(&jd, drawn + i * each, side) == names[i / asks];
+            if (!jd.n) refuse("no judging examples");
+            bool eligible[256] = {false};
+            for (size_t i = 0; i < jd.n; i++) eligible[jd.name[i]] = true;
+            size_t right_j = 0, tested = 0, empty = 0;
+            for (size_t i = 0; i < n_names * asks; i++) {
+                if (!eligible[names[i / asks]]) continue;
+                tested++;
+                memcpy(&lit_one, drawn + i*each + turn + sizeof named, sizeof lit_one);
+                empty += !lit_one;
+                right_j += judged(&jd, drawn + i * each, side) == names[i / asks];
+            }
             fprintf(log, "names=%zu asked=%zu of each: judged as asked=%zu/%zu by the nearest of %zu named rasters\n", n_names, asks, right_j,
-                    n_names * asks, jd.n);
+                    tested, jd.n);
+            fprintf(log,"drawings in the judge's alphabet=%zu empty=%zu outside=%zu\n",tested,empty,n_names*asks-tested);
             free(jd.bits), free(jd.name);
         }
         for (size_t way = 0; way < (p->taught ? 1 + 1 : 1) && n_shown; way++) { /* asked, each apart (above); then taught, in turn, as she was

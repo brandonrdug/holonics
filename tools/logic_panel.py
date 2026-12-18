@@ -12,7 +12,7 @@
     python3 tools/logic_panel.py orders REPS WORLD OUT
     python3 tools/logic_panel.py openers WORLD OUT
     python3 tools/logic_panel.py starts TEXT ROWS OCTETS OUT.tsv
-    python3 tools/logic_panel.py gauge WRITTEN.tsv ERR WORLD
+    python3 tools/logic_panel.py gauge WRITTEN.tsv ERR WORLD [WORLD ...]
 
 Prose can be read by how it wanders. Arithmetic and code cannot: after `7 * 3 = ` one continuation is right, and after
 `foo(bar(1, 2` what was opened has to be closed, innermost first. Whether she holds such a convention is read here, a row a
@@ -73,12 +73,13 @@ beginning "The" written with "the" after one.
 sentence's first five words (a capital, then four words in small letters), the reference what the text wrote next for OCTETS
 octets. Her write after such a prompt is a free write with the world's own going-on beside it.
 
-`gauge WRITTEN.tsv ERR WORLD` reads each free write (the kinds `prose` and `world`) beside the world's own going-on, a line a
+`gauge WRITTEN.tsv ERR WORLD [WORLD ...]` reads each free write (the kinds `prose` and `world`) beside the world's own going-on, a line a
 write, and the writes of each kind together: what it cost her to hear back after its prompt, in millibits a letter (the panel's
 `gauge row` lines in ERR, where her write is heard back by her and the world's going-on after the same prompt beside it); the
 pairs of tokens met again within it, the marks and the distinct tokens, each in thousandths of its tokens (a token a run of
 letters and digits, or one mark); whether it falls into a run of marks; and the longest run of its octets that stands verbatim
-in WORLD, the world she heard; and the pixels she drew among its letters (written \\0 and \\1), which are no word's tokens. Her
+in the concatenation of the given files, and the pixels she drew among its letters. When ERR holds raw octet receipts, all
+eight pixel levels are counted and literal backslashes stay literal. Earlier panels use their two display escapes. Her
 write is read over as many octets as the world's going-on beside it. A part is kept when it
 moves some count toward the world's and none away.
 
@@ -442,13 +443,15 @@ def counts(octets):
 
 
 def copied(writes, world_path):
-    """The longest run of each write's octets standing verbatim in the world, all writes read in one pass of the world."""
-    with open(world_path, "rb") as f:
-        present = set(f.read())
-    apart = next(b for b in range(256) if b not in present)  # an octet the world never holds keeps a run within one write
-    release = bytes([apart]).join(writes)
+    """One pass over the exact stream, including runs across file joins.
+    The separator is outside the octet alphabet, even for a binary world."""
+    paths = world_path if isinstance(world_path, (list, tuple)) else [world_path]
+    release = []
+    for w in writes:
+        release.extend(w)
+        release.append(256)
     a = ReleaseAutomaton(release)
-    ms = a.matching_statistics(a.mark(_chunks_of(world_path, 1 << 20)))
+    ms = a.matching_statistics(a.mark(chunk for path in paths for chunk in _chunks_of(path, 1 << 20)))
     out, at = [], 0
     for w in writes:
         out.append(max(ms[at:at + len(w)], default=0))
@@ -458,8 +461,11 @@ def copied(writes, world_path):
 
 def gauge(table, err_lines, world_path):
     """The gauge's lines: each free write beside the world's own going-on, then each kind's writes together."""
-    cost = {}
+    cost, raw = {}, {}
     for line in err_lines:
+        octets = re.match(r"gauge octets=(\S+) ([0-9a-f]*)$", line)
+        if octets:
+            raw[octets[1]] = bytes.fromhex(octets[2])
         m = re.match(r"gauge row=(\S+) her write millibits a letter=(\d+) of \d+(?:, the world's going-on=(\d+))?", line)
         if m:
             cost[m.group(1)] = (int(m.group(2)), int(m.group(3)) if m.group(3) else None)
@@ -468,9 +474,15 @@ def gauge(table, err_lines, world_path):
     length = sorted(len(x) for x in worlds)[len(worlds) // 2] if worlds else 0
     hers, pixels = [], []
     for label, w, r in rows_:
-        o = unescaped(w).encode("utf-8", errors="replace")
         ref = unescaped(r).encode("utf-8", errors="replace")
-        o = o[:len(ref) if label.startswith("world") else length]
+        n = len(ref) if label.startswith("world") else length
+        if label in raw:
+            o = raw[label][:n]
+            text = o.translate(None, bytes(range(8)))
+            pixels.append(len(o) - len(text))
+            hers.append(text)
+            continue
+        o = unescaped(w).encode("utf-8", errors="replace")[:n]
         pixels.append(o.count(b"\\0") + o.count(b"\\1"))  # a pixel she drew among letters, written \0 or \1: no token of words
         hers.append(o.replace(b"\\0", b"").replace(b"\\1", b""))
     run = copied(hers + worlds, world_path)
@@ -608,12 +620,12 @@ def main(argv):
             for label, prompt, reference in starts(text, int(argv[2]), int(argv[3])):
                 f.write("%s\t%s\t%s\n" % (label, prompt, reference))
         return 0
-    if len(argv) == 4 and argv[0] == "gauge":
+    if len(argv) >= 4 and argv[0] == "gauge":
         with open(argv[1], encoding="utf-8", errors="replace", newline="\n") as f:
             table = [line.rstrip("\n").split("\t") for line in f if line.count("\t") == 3]
         with open(argv[2], encoding="utf-8", errors="replace") as f:
             err_lines = f.readlines()
-        for line in gauge(table, err_lines, argv[3]):
+        for line in gauge(table, err_lines, argv[3:]):
             print(line)
         return 0
     if len(argv) == 4 and argv[0] == "orders":

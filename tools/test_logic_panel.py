@@ -6,6 +6,8 @@ The panel's rows are checked against the arithmetic they ask, and the ruler agai
 """
 import os
 import sys
+import tempfile
+from pathlib import Path
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -14,6 +16,21 @@ import logic_panel as lp  # noqa: E402
 
 
 class Panel(unittest.TestCase):
+    def test_binary_stream_has_no_spare_octet_and_crosses_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            a, b = Path(d, "first"), Path(d, "second")
+            a.write_bytes(bytes(range(256)) + b"first")
+            b.write_bytes(b"second")
+            self.assertEqual(lp.copied([b"stse", b"rst", b"second", b"\xfff", b""], [a, b]), [4,3,6,2,0])
+
+    def test_octets_disambiguate_literal_backslashes_from_rasters(self):
+        rows = [("world:0", "a", "\\0\\1", "abcdef")]
+        log = ["gauge octets=world:0 5c305c310207\n"]
+        with tempfile.NamedTemporaryFile() as f:
+            result = lp.gauge(rows, log, f.name)
+            self.assertIn("pixels=2",result[0])
+            self.assertIn("of 4 tokens",result[0])
+
     def test_every_sum_and_product_is_right(self):
         for label, prompt, reference in lp.rows():
             kind = label.split(":")[0]

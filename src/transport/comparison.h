@@ -28,6 +28,9 @@ typedef struct {
 void comparisons_init(Comparisons *c, Chart chart, Card *card);
 Verdict comparisons_read(Comparisons *c, const size_t *turn);
 Verdict comparisons_frame(Comparisons *c, const word *input);
+/* Read an induced subgraph of the same responses, indexed by label
+ * order. Require at least one witnessed comparison to restrict it. */
+Verdict comparisons_among(const Comparisons *c, const size_t *support, size_t stride);
 void comparisons_hear(Comparisons *c, size_t name);
 void comparisons_detach(Comparisons *c);
 void comparisons_free(Comparisons *c);

@@ -320,10 +320,11 @@ typedef struct Registers {
     size_t onset_cap, published;
     Tube *rates;
     size_t rates_cap;
+    size_t max_contacts, max_passage; /* room of the instance, zero leaves the laboratory unbounded */
     const char *traced;
     Reviews check_role;
     bool anchor, immediate, review, paths, grouped;
-    bool earned, conditional, surplus, priced, boundary, continue_path;
+    bool earned, conditional, surplus, priced, boundary, continue_path, two_sided;
 } Registers;
 void holarchy_registers_init(Registers *r, Holarchy *h);
 void holarchy_registers_free(Registers *r);

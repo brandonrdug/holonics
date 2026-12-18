@@ -1,0 +1,521 @@
+"""Prepare the optional private, interleaved curriculum for build/athena.
+
+python3 tools/athena_curriculum.py init ROOT STORE DATA K2 SIX WRITTEN
+python3 tools/athena_curriculum.py audio ROOT FIRST STOP [--workers N]
+python3 tools/athena_curriculum.py build ROOT FIRST STOP [--retention]
+python3 tools/athena_curriculum.py check ROOT [--retention]
+
+FIRST is inclusive and STOP exclusive. Parts are numbered from zero.
+The first part and each subsequent group end at the four study checkpoints.
+Use the same private ROOT across calls. The inputs are the indexed DOCS and
+HELD store, the local dataset directory, the split files of the mixed hearing
+and the six speaker folds, plus the held writing rasters. No downloads. Python dependencies for preparation
+are pyahocorasick, numpy, pyarrow and soundfile. No source text goes into the
+public tree. Output includes private conversational and research material.
+"""
+
+import argparse
+import array
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+import hashlib
+import itertools
+import json
+import math
+import os
+from pathlib import Path
+import re
+
+from athena_screen import RASTER, WIDTH, Screen, rasters
+from logic_panel import RELATION
+
+MIB = 1<<20
+STAGES = (87114958,256*MIB,1024*MIB,4096*MIB)
+SPOKEN = 30  # a supplied boundary, distinct from the digit names
+# Relative byte budgets for ordinary text, after the schools and senses.
+SHARES = dict(dialogue=2,theory=17,logic=10,code=16,science=16,wikidata=7,harness=2,acts=4,math=12,books=14)
+PRIVATE = frozenset(('dialogue','acts','harness'))
+INDEXED = [k for k in SHARES if k!='math']
+# Exclude sensitive looking lines and transport markup in private archives.
+# This precaution does not make conversational training data safe to publish.
+SENSITIVE = re.compile(rb'(?i)(?:authorization:|password\b|private[ _-]key|api[ _-]?key|access[ _-]?token|cookie:|'
+                      rb'@\S{1,190}\.[A-Za-z]+|\b[0-9a-z_+/=-]{48,}\b|^\s*(?:<tool|<system|<environment))')
+STAMP = re.compile(rb'(?m)^\[\d{4}-\d\d-\d\d [^\]\n]{0,40}\]\s*')
+WORDS = re.compile(rb"[a-zA-Z][a-zA-Z'-]*")
+CONTROL = bytes.maketrans(bytes(c for c in range(32) if c not in (9,10)),b' '*30)
+ROLES = {'wikidata':'wiki'}
+
+
+def parts():
+    sizes=[]
+    for end in STAGES:
+        left=end-sum(sizes)
+        n=(left+128*MIB-1)//(128*MIB)
+        sizes.extend((i+1)*left//n-i*left//n for i in range(n))
+    return sizes
+
+
+def stride(n):
+    if n<=1:
+        return 1
+    return next(i for i in range(max(1,n*618//1000),n) if math.gcd(i,n)==1)
+
+
+def groups(store,key,held=False):
+    """Parse piece boundaries. The files contain no implicit separators."""
+    stem=store/(('HELD_' if held else 'DOCS_')+key)
+    offset=0
+    active=None
+    complete=False
+    with stem.with_suffix('.tsv').open(encoding='utf-8') as f:
+        if next(f).split()!=['document','title_octets','text_octets','opens','closes']:
+            raise ValueError(f'wrong index for {key}')
+        for line in f:
+            doc,t,n,start,end=map(int,line.split())
+            if min(t,n)<0 or start not in (0,1) or end not in (0,1):
+                raise ValueError(f'broken piece in {key}')
+            # A source may have filtered a leading or trailing piece.
+            # Count its bytes but never join two document identifiers.
+            if doc!=active or start:
+                active, where, complete=doc,offset+t,bool(start)
+            elif t:
+                complete=False
+            offset+=t+n
+            if end:
+                if complete:
+                    yield where,offset-where
+                active,complete=None,False
+    if offset!=stem.with_suffix('.bin').stat().st_size:
+        raise ValueError(f'incomplete index for {key}')
+
+
+def clean(data,key):
+    """Preserve ordinary whitespace, syntax and paragraph boundaries."""
+    data=data.decode('utf-8',errors='replace').encode().replace(b'\r\n',b'\n').replace(b'\r',b'\n').translate(CONTROL)
+    if key in PRIVATE:data=STAMP.sub(b'',data)
+    kept=[]
+    seen=Counter()
+    for raw in data.split(b'\n'):
+        line=raw.rstrip()
+        if not line:
+            if kept and kept[-1]:kept.append(b'')
+            continue
+        if len(line)>16384 and key!='books' or line.count(b'\xef\xbf\xbd')*40>len(line):continue
+        if key in PRIVATE and SENSITIVE.search(line):continue
+        if line.count(b'<')>8 and line.count(b'>')>8 and key not in ('logic','code'):continue
+        if len(line)>20:
+            seen[line]+=1
+            if seen[line]>2:continue
+        kept.append(line)
+    return b'\n'.join(kept).strip()
+
+
+def pieces(data):
+    """Close a passage at a line end or a space. Never split a UTF-8 code point."""
+    i=0
+    while i<len(data):
+        j=min(i+2048,len(data))
+        if j<len(data):
+            cut=data.rfind(b'\n',i+512,j)
+            if cut<0:
+                boundary=data.rfind(b'. ',i+512,j)
+                if boundary>=0:cut=boundary
+            if cut<0:cut=data.rfind(b' ',i+512,j)
+            if cut>=0:j=cut+1
+            else:
+                while j>i and data[j]&192==128:j-=1
+        if j<=i:raise ValueError('not a UTF-8 passage')
+        block=data[i:j].strip(b'\n')
+        if len(block)>=64:
+            yield block+b'\n\n'
+        i=j
+
+
+def escape(x):
+    return x.replace(b'\\',b'/').replace(b'\t',b' ').replace(b'\n',b'\\n')
+
+
+def held_rows(texts,key,n):
+    """Fixed off-stream continuation tasks. No model output selects a row."""
+    choices=[]
+    for text in texts:
+        for b in pieces(text):
+            b=b.strip()
+            if len(b)<220 or len(WORDS.findall(b))<24:continue
+            boundary=b.find(b' ',72,145)
+            if boundary<0:continue
+            p=b[:boundary+1]
+            y=b[boundary+1:boundary+385].decode('utf-8','ignore').encode()
+            if len(y)>=125 and len(set(p))>=14:choices.append((escape(p),escape(y)))
+        if len(choices)>=1000:break
+    choices=list(dict.fromkeys(choices))
+    if not choices:raise ValueError('no viable held rows for '+key)
+    for i in range(min(n,len(choices))):
+        p,y=choices[i*len(choices)//min(n,len(choices))]
+        yield f'{key}:{i}'.encode()+b'\t'+p+b'\t'+y+b'\n'
+
+
+def from_held(store,key):
+    with (store/f'HELD_{key}.bin').open('rb') as f:
+        for where,n in groups(store,key,True):
+            f.seek(where)
+            yield clean(f.read(n),key)
+
+
+def metadata(path):
+    with path.open(encoding='utf-8') as f:
+        for row in f:yield json.loads(row)
+
+
+def dump(path,obj):
+    path.write_text(json.dumps(obj,indent=2,sort_keys=True)+'\n',encoding='utf-8')
+
+
+def settings(root):
+    return {k:Path(v) for k,v in json.loads((root/'paths.json').read_text()).items()}
+
+
+def exclusions(root):
+    paths=settings(root)
+    return Screen(root/'panel.tsv',paths['data']/'gsm8k-test/test.jsonl',
+                  (paths['written'],paths['six']/'folds/4-held'))
+
+
+def init(root,store,data,k2,six,written):
+    root.mkdir(parents=True,exist_ok=False)
+    for sub in ('index','audio','recurrent','retention'): (root/sub).mkdir()
+    paths={'store':store,'data':data,'k2':k2,'six':six,'written':written}
+    for f in (written,six/'folds/4-held'):
+        if len(set(rasters(f)))!=500:raise ValueError('incomplete or duplicate held rasters')
+    dump(root/'paths.json',{k:str(v.resolve()) for k,v in paths.items()})
+    for k in INDEXED:
+        offsets=array.array('Q',itertools.chain.from_iterable(groups(store,k)))
+        with (root/'index'/k).open('xb') as f:offsets.tofile(f)
+        print(k,len(offsets)//2,'documents',flush=True)
+
+    libri=data/'librispeech'
+    train=list(metadata(libri/'train-clean-100.manifest.jsonl'))
+    dev=list(metadata(libri/'dev-clean.manifest.jsonl'))
+    for field in ('id','speaker_id'):
+        if {r[field] for r in train} & {r[field] for r in dev}:raise ValueError('audio overlap')
+    with (root/'panel.tsv').open('xb') as out:
+        out.write((six/'complete.tsv').read_bytes().rstrip(b'\n')+b'\n')
+        for key in INDEXED:
+            out.writelines(held_rows(from_held(store,key),ROLES.get(key,key),8))
+        out.writelines(held_rows((r['transcript'].encode() for r in dev),'transcript',8))
+        out.writelines(held_rows((r['question'].encode() for r in metadata(data/'gsm8k-test/test.jsonl')),'math',8))
+    # Rows for the six held speakers are never teaching material here.
+    # The general learner uses fold four, the same assignment as the
+    # original mixed hearing. Separate trials use all six assignment files.
+    if (k2/'rung-spoken.txt').read_bytes()!=(six/'folds/4-train').read_bytes():
+        raise ValueError('incorrect speech assignment')
+    slices=len(parts())
+    step=stride(len(train))
+    for i in range(slices):
+        with (root/'index'/f'libri-{i:02d}.jsonl').open('x',encoding='utf-8') as f:
+            for j in range(i,len(train),slices):
+                r=train[(j*step)%len(train)]
+                if r['split']!='train-clean-100' or r['role']!='training':raise ValueError('non-training recording')
+                print(json.dumps(r),file=f)
+    print('parts',slices,'train recordings',len(train),'held recordings',len(dev),flush=True)
+
+
+def acoustic_turn(p):
+    """The five partitions from the digit chart at a local energy scale."""
+    import numpy as np
+    import gesture_panel as ear
+    power=p.sum(axis=1)
+    peak=int(power.max())
+    if not peak:return None
+    span=np.flatnonzero(power>=(peak+99)//100)
+    levels=[math.isqrt(math.isqrt((peak**4<<k)>>48)) for k in range(48)]
+    bright=np.searchsorted(levels,p[span[0]:span[-1]+1])
+    stacked=np.concatenate([ear.stretch(bright,m) for m in (1,2,4,8,13)])
+    pixels=(stacked*8//49).astype('uint8').tobytes()
+    if len(pixels)!=WIDTH*WIDTH:raise ValueError('unexpected chart')
+    return pixels
+
+
+def raster(record):
+    """Preserve a sentence as a succession of turns, each about one second.
+    The short utterances that taught digit names retain their original
+    charts. There is just one transcript boundary for a whole sentence.
+    """
+    import numpy as np
+    import soundfile as sf
+    import gesture_panel as ear
+    path=Path(record['source_root'])/record['flac_path']
+    raw,hz=sf.read(path,dtype='int16')
+    if raw.ndim!=1 or hz!=16000 or len(raw)!=record['sample_count']:
+        raise ValueError('unexpected recording')
+    x=raw[:len(raw)//2*2].astype('int64').reshape(-1,2).sum(axis=1)//2
+    step=ear.WINDOW//4
+    v=np.lib.stride_tricks.sliding_window_view(np.pad(x,ear.WINDOW//2),ear.WINDOW)[::step]
+    p=ear.spectrum(v)
+    count=max(1,(len(p)*step+hz//4)//(hz//2))
+    pixels=b''.join(turn for frames in np.array_split(p,count) if (turn:=acoustic_turn(frames)))
+    if not pixels:return None
+    tag=bytes([SPOKEN])
+    return tag+pixels+tag+b'\n'+clean(record['transcript'].encode(),'transcript')+b'\n'
+
+
+def audio(root,first,stop,workers):
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        for i in range(first,stop):
+            target=root/'audio'/f'{i:02d}.bin'
+            if target.exists():continue
+            records=metadata(root/'index'/f'libri-{i:02d}.jsonl')
+            stage=target.with_suffix('.part')
+            count=0
+            with stage.open('wb') as out:
+                for data in pool.map(raster,records,chunksize=6):
+                    if data is None:continue
+                    out.write(len(data).to_bytes(4,'little')+data)
+                    count+=1
+            stage.rename(target)
+            print('audio',i,count,'utterances',target.stat().st_size,'bytes',flush=True)
+
+
+def docs(root,paths,key,i):
+    """Disjoint subsets of complete documents for each part. A stride over
+    the whole index avoids taking just the head of any one archive."""
+    slices=len(parts())
+    if key=='math':
+        import pyarrow.parquet as pq
+        files=sorted((paths['data']/'tinygsm').rglob('train-*.parquet'))
+        laps=(slices+len(files)-1)//len(files)
+        source=pq.ParquetFile(files[i%len(files)])
+        for k in range(i//len(files),source.num_row_groups,laps):
+            group=source.read_row_group(k,columns=['question','code'],use_threads=False)
+            for row in group.to_pylist():
+                yield (row['question'].strip()+'\n'+row['code'].strip()).encode()
+        return
+    offsets=array.array('Q',(root/'index'/key).read_bytes())
+    n=len(offsets)//2
+    step=stride(n)
+    with (paths['store']/f'DOCS_{key}.bin').open('rb') as f:
+        for j in range(i,n,slices):
+            a=2*((j*step)%n)
+            where,size=offsets[a:a+2]
+            f.seek(where)
+            whole=f.read(size)
+            if len(whole)!=size:raise ValueError(f'short document in {key}')
+            if key=='harness':
+                yield from messages(whole)
+            else:
+                yield whole
+
+
+def messages(whole):
+    """Recover public-facing messages from compacted history. Never
+    admit the carrier, tool payloads or internal metadata as prose."""
+    plain=[]
+    for line in whole.splitlines():
+        if b'"replacement_history"' not in line:
+            plain.append(line)
+            continue
+        if plain:
+            yield b'\n'.join(plain)
+            plain.clear()
+        try:
+            history=json.loads(line)
+        except (ValueError,UnicodeError):
+            continue
+        if not isinstance(history,dict):continue
+        rows=history.get('replacement_history')
+        if not isinstance(rows,list):continue
+        for row in rows:
+            if not isinstance(row,dict) or row.get('role') not in ('user','assistant'):continue
+            if row.get('type')!='message' or not isinstance(row.get('content'),list):continue
+            for item in row['content']:
+                if not isinstance(item,dict) or item.get('type') not in ('input_text','output_text'):continue
+                text=item.get('text')
+                if isinstance(text,str) and not text.lstrip().startswith(('<','[tool')):
+                    yield text.encode('utf-8','replace')
+    if plain:yield b'\n'.join(plain)
+
+
+def texts(root,paths,key,i,screen,counts):
+    accepted=set()
+    for raw in docs(root,paths,key,i):
+        counts['documents']+=1
+        for block in pieces(clean(raw,key)):
+            if block in accepted:
+                counts['duplicate']+=1
+            elif screen.rejects(b'\n\n'+block):
+                counts['excluded']+=1
+            else:
+                accepted.add(block)
+                yield block
+
+
+def packed(lines,target):
+    buf=bytearray()
+    for line in lines:
+        buf.extend(line)
+        if len(buf)>=target:
+            yield bytes(buf)
+            buf.clear()
+    if buf:yield bytes(buf)
+
+
+def records(path):
+    with path.open('rb') as f:
+        while raw:=f.read(4):
+            n=int.from_bytes(raw,'little')
+            v=f.read(n)
+            if len(raw)!=4 or n<RASTER or len(v)!=n:raise ValueError('incomplete recording')
+            yield v
+
+
+def lessons(root,paths,i,retention,screen,counts):
+    """Rehearsal is explicit. In the retention branch, leave out every
+    digit school and handwriting turn after the identical first part."""
+    k2=paths['k2']
+    def admitted(key,rows):
+        for line in rows:
+            if screen.rejects(line):counts[key]['excluded']+=1
+            else:
+                counts[key]['examples']+=1
+                yield line
+    def turns(key,count):
+        b=(k2/f'rung-{key}.txt').read_bytes()
+        n,extra=divmod(len(b),RASTER)
+        if extra or any(b[j]!=10 for j in range(RASTER-1,len(b),RASTER)):
+            raise ValueError('incomplete digit raster')
+        batch=count or n
+        lo=max(0,i-1)*batch
+        for j in range(lo,lo+batch):
+            a=(j%n)*RASTER
+            yield b[a:a+RASTER]
+    blocks={}
+    if i==0 or not retention:
+        school=(k2/'rung-schools.txt').read_bytes().splitlines(keepends=True)
+        blocks['schools']=list(packed(admitted('schools',school),2048))
+        written=turns('written',12000 if i else 0)
+        blocks['written']=list(packed(admitted('written',written),32*RASTER))
+    blocks['spoken']=list(packed(admitted('spoken',turns('spoken',0)),16*RASTER))
+    lines=RELATION.finditer((k2/'rung-prose.txt').read_bytes())
+    subsets=4 if i else 1
+    selected=(m.group()+b'\n' for j,m in enumerate(lines) if j%subsets==(i-1)%subsets)
+    blocks['relations']=list(packed(admitted('relations',selected),4096))
+    libri=records(root/'audio'/f'{i:02d}.bin')
+    blocks['libri']=list(packed(admitted('libri',libri),8192))
+    return blocks
+
+
+def folder(root,retention):
+    return root/('retention' if retention else 'recurrent')
+
+
+def digest(path):
+    with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+
+
+def build(root,i,retention,screen):
+    dest=folder(root,retention)
+    file=dest/f'{i:02d}.bin'
+    if file.exists():raise FileExistsError(file)
+    paths=settings(root)
+    counts={key:Counter() for key in [*SHARES,'schools','written','spoken','relations','libri']}
+    blocks=lessons(root,paths,i,retention,screen,counts)
+    room=parts()[i]-sum(len(x) for groups in blocks.values() for x in groups)
+    needed=room
+    # Archive size can bind the smaller private sources. The last source
+    # fills their unused quota. No restart from the head of the archive.
+    for key,share in SHARES.items():
+        budget=room*share//sum(SHARES.values()) if key!='books' else needed
+        data=[]
+        for line in texts(root,paths,key,i,screen,counts[key]):
+            if len(line)>budget:
+                if key=='books' and budget:
+                    prefix=line[:max(0,budget-2)].decode('utf-8','ignore').encode()
+                    data.append(prefix+b'\n'*(budget-len(prefix)))
+                    needed-=budget
+                break
+            data.append(line)
+            budget-=len(line)
+            needed-=len(line)
+        if not data:raise ValueError(f'no material for {key} in part {i}')
+        counts[key]['passages']=len(data)
+        blocks[key]=list(packed(data,8192))
+    if needed:raise ValueError(f'short of text by {needed} bytes')
+    # Spread *each* source over the full part, in local document order.
+    # Schedules use cumulative bytes. Ties keep the listed source order.
+    order=[]
+    for key,group in blocks.items():
+        size=sum(map(len,group))
+        if not size:raise ValueError('empty source '+key)
+        counts[key]['bytes']=size
+        offset=0
+        for x in group:
+            order.append(((2*offset+len(x))*parts()[i]//(2*size),key,x))
+            offset+=len(x)
+    order.sort(key=lambda row:row[0])
+    tmp=file.with_suffix('.part')
+    with tmp.open('wb') as f,file.with_suffix('.tsv').open('w',encoding='utf-8') as log:
+        print('offset\tlength\tsource',file=log)
+        for _,key,data in order:
+            print(f.tell(),len(data),key,sep='\t',file=log)
+            f.write(data)
+        if f.tell()!=parts()[i]:raise ValueError('unexpected output length')
+    hits=screen.scan([tmp])
+    if hits:raise ValueError(f'exclusion in emitted bytes {hits}')
+    report=dict(part=i,bytes=tmp.stat().st_size,sha256=digest(tmp),panel=digest(root/'panel.tsv'),sources=counts)
+    dump(file.with_suffix('.json'),report)
+    tmp.rename(file)
+    print('part',i,report['bytes'],report['sha256'],'screen clear',flush=True)
+
+
+def check(root,retention,screen):
+    files=sorted(folder(root,retention).glob('*.bin'))
+    if not files:raise ValueError('no parts')
+    total=Counter()
+    for i,file in enumerate(files):
+        report=json.loads(file.with_suffix('.json').read_text())
+        if (report['part']!=i or report['panel']!=digest(root/'panel.tsv') or
+            report['bytes']!=file.stat().st_size or report['bytes']!=parts()[i] or report['sha256']!=digest(file)):
+            raise ValueError(f'inconsistent manifest for {file}')
+        pos=0
+        ledger=Counter()
+        with file.with_suffix('.tsv').open() as f:
+            next(f)
+            for row in f:
+                start,n,source=row.split()
+                if int(start)!=pos or int(n)<=0:raise ValueError('broken source interval')
+                pos+=int(n)
+                ledger[source]+=int(n)
+        if pos!=parts()[i] or ledger!=Counter({k:v.get('bytes',0) for k,v in report['sources'].items()}):
+            raise ValueError('incorrect source totals')
+        total.update(ledger)
+    hits=screen.scan(files)
+    if hits:raise ValueError(f'exclusion across the emitted stream {hits}')
+    print(len(files),'parts',sum(total.values()),'bytes, screen clear')
+    for k in sorted(total):print(k,total[k],sep='\t')
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands=parser.add_subparsers(dest='command',required=True)
+    for action in ('init','audio','build','check'):
+        p=commands.add_parser(action)
+        p.add_argument('root',type=Path)
+        if action=='init':
+            for key in ('store','data','k2','six','written'):p.add_argument(key,type=Path)
+        if action in ('audio','build'):
+            p.add_argument('first',type=int)
+            p.add_argument('stop',type=int)
+        if action=='audio':p.add_argument('--workers',type=int,default=4)
+        if action in ('build','check'):p.add_argument('--retention',action='store_true')
+    args=parser.parse_args()
+    if hasattr(args,'first') and not 0<=args.first<args.stop<=len(parts()):parser.error('part range')
+    if args.command=='init':init(args.root,args.store,args.data,args.k2,args.six,args.written)
+    elif args.command=='audio':audio(args.root,args.first,args.stop,args.workers)
+    else:
+        screen=exclusions(args.root)
+        if args.command=='build':
+            for i in range(args.first,args.stop):build(args.root,i,args.retention,screen)
+        else:check(args.root,args.retention,screen)
+
+
+if __name__=='__main__':main()
