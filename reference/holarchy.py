@@ -297,7 +297,7 @@ class Binder:
         last = self.last_cut or (set(), set(), None)
         self.agreed = cut[0] & last[0]           # the separators this cut and the last agree on: the binder's, and level 0's
         rests, space = cut[1] & last[1] & self.agreed, cut[2] if cut[2] in self.agreed else None
-        self.settled, self.last_cut = cut == self.last_cut, cut
+        self.settled, self.last_cut = cut == self.last_cut and bool(cut[0]), cut   # a cut of no separator settles nothing
         if (self.agreed, rests) != (self.sep, self.rests):       # the cut moved: what was bound on the old units is let go
             self.sep, self.rests, self.space = set(self.agreed), rests, space
             self.units, self.n_units, self.edges, self.prefixes = {}, 0, {}, set()

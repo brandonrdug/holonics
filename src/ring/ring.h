@@ -211,6 +211,10 @@ typedef struct Rings {
     size_t *k_coarse, *kf_coarse; /* their counts on the cores' mirror: the ground's, the figures' */
     size_t upleft;               /* the symbol the first ring's head passed last: above-left of the next place (centred) */
     bool zoned, by_name, follows;
+    size_t figures_most;         /* set by the caller: the figures' cells kept within so many octets of the card (nought: any).
+                                  * Past it a turn that would found a figure joins the one of its name that scored it best (a name's
+                                  * first is founded still): the rung's world heard four times founded figures till the card's 16 GB
+                                  * were full */
     struct Rings *names;         /* the tier that names, where they name */
     size_t zones;                /* the cells' places: the zones, or the turn's places where not zoned */
     Met *heeded, *heeded_as;     /* a turn being heeded, kept to be named at zones about its centre and as heard, and the weights
@@ -244,6 +248,7 @@ void rings_settle(Rings *r); /* every turn waiting scored and joined: to be call
 void rings_io(Io *io, Rings *r);
 
 size_t rings_places(const Rings *r); /* a whole turn's places */
+size_t rings_figures_octets(const Rings *r); /* what the figures' cells hold on the card, in octets */
 size_t rings_place(const Rings *r);  /* the place she is at in it */
 
 /* A whole turn of her own into out (room for rings_places): the mouth picks a figure by what each is given, and it is held for
@@ -545,6 +550,7 @@ typedef struct {
     size_t n_pair, pair_cap, *pair_order; /* and in the order of (rest, reveal), found by halving (by rest times kinds and reveal
                                         * the table was the kinds squared, and a level whose kinds are its units could not hold it) */
     size_t *kept, n_kept, kept_cap;    /* the tries kept, in the order kept */
+    size_t *told, told_cap;            /* while many places tell: the kept tries by what they foretold, most first (steps_telling) */
     bool tellers;                      /* many places telling at once: what the tries keep of their worths is read, not grown */
     size_t ends;                       /* how many pairs have ended */
     Crew *crew;                        /* set by the caller: the cores a stretch's tries learn on, each its own (none: hers alone) */
@@ -563,6 +569,9 @@ void steps_rest(Steps *s);               /* a new prompt: every state at rest, e
 /* The steps kept within `most` octets of tries and stretches: past it, the pairs none of whose tries is kept end, the one whose
  * tries have foretold least first (of those, the one holding most), till three quarters of it are held. */
 void steps_bound(Steps *s, size_t most);
+/* The tries weighed now, as they are each time what she has heard doubles: a sitting's end (a school heard last, at 87 MB,
+ * would wait till 134 MB to be weighed, its sums kept by no try). */
+void steps_weigh(Steps *s);
 void steps_enter(Steps *s, size_t k);    /* place k's line becomes the one heard, followed and told */
 
 /* The kind the kept tries say comes next: NONE where none says. Where they say different kinds, the kind of the try that has

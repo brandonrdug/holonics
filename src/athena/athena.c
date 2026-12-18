@@ -153,6 +153,11 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
             return free(at), (void)0;
         }
         if (a->budget && h->lv[0].m.n_v > a->budget) holarchy_compact(h, a->budget - (a->budget >> 1 >> 1));
+        else if (a->budget && h->n > 1 && h->lv[1].m.n_v > a->budget) /* level 1 past the same bound: every level compacted by the
+                                                                        * share that brings it to three quarters (level 1 grows on the
+                                                                        * web's units faster than the bottom: 5 million vertices after
+                                                                        * the rung, 13 million a third into f3) */
+            holarchy_compact(h, (size_t)((unsigned __int128)h->lv[0].m.n_v * (a->budget - (a->budget >> 1 >> 1)) / h->lv[1].m.n_v));
         if (a->save_to && t == a->save_at) {
             FILE *sf = fopen(a->save_to, "wb");
             if (!sf || fwrite(&t, sizeof t, 1, sf) != 1) refuse("a holarchy to save");

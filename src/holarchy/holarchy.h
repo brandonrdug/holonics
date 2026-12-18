@@ -47,7 +47,7 @@ typedef struct {
     size_t turned;      /* the symbols of the turned band heard in a row before the last (carry) */
 } Run;
 
-enum { CUT_FREE, CUT_WORD, CUT_SEP, CUT_INITIAL };
+enum { CUT_FREE, CUT_WORD, CUT_SEP };
 enum Interval { CONTACTS, DISTANCE, LEFT_FIRST, RIGHT_FIRST };
 
 typedef struct {
@@ -166,18 +166,11 @@ typedef struct {
     /* The class held, told to the letters as she says (holarchy_voice): its paying units laid with their bags, by their counts. */
     bool voiced, saying, say_began;
     size_t last_unit;            /* the last unit level 1 heard or followed at her place (NONE: none yet) */
-    const bool *kinded;          /* set by the caller, by symbol below n_kinded: kinds of one thing (a sound's counts), a unit of
-                                  * them ending where the kind changes and where they begin or end, known from the place alone */
-    size_t n_kinded;
     size_t moments_apart, moments_many; /* the bottom's moments of many places begun on the card while the cores went on, and all */
     size_t turn_first, turn_kinds; /* a turned band: the kinds of one thing a ring turns over (a pixel's), from turn_first */
     size_t turn_period, heard_all; /* the first ring's period as of what the places have heard, all together (none: nought) */
     size_t (*carry)(void *of, size_t heard); /* the first ring's period as the rings had it on hearing that much in order (carry) */
     void *carry_of;
-    size_t line_sym;             /* the symbol that ends a line (NONE: none): the hold's stretches lie against the ends of lines, a
-                                  * unit of level 0 whose run ends with it ending one (an utterance and its name held as one stretch) */
-    bool *ends_line;             /* by unit of level 0: whether its run ends with line_sym */
-    size_t ends_cap;
     size_t said_class, said_units, *said_drawn, said_drawn_cap;
     Saying said;
     size_t *v_ground, *v_held, v_cap;  /* a saying's room: by symbol */
@@ -272,7 +265,6 @@ typedef struct Registers {
     bool *sep, *rest, *was_sep, *was_rest; /* by symbol: the separators and the rests, and the last cut's */
     size_t space, was_space;
     bool any, was_any;         /* a cut has been read; the last one was */
-    bool extend_cut, *adjacent, *was_adjacent; /* a second mark can finish an already witnessed boundary */
     bool *agreed, any_agreed;  /* by symbol: a separator of this cut and the last, which level 0 cuts at; any such */
     size_t reads;              /* how often those have moved (level 0 takes them anew) */
     size_t *unit_n, unit_cap;  /* by node of level 0's runs (the units are level 0's: it keeps no trie of its own): how often a unit
@@ -332,7 +324,6 @@ typedef struct Registers {
     Reviews check_role;
     bool anchor, immediate, review, paths, grouped;
     bool earned, conditional, surplus, priced, boundary, continue_path;
-    bool no_seconds;           /* disable the stretch-second-unit heuristic (`r->seconds`) for clean ablations */
 } Registers;
 void holarchy_registers_init(Registers *r, Holarchy *h);
 void holarchy_registers_free(Registers *r);

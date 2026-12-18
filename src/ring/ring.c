@@ -214,6 +214,8 @@ static size_t by_coarse_room(const Rings *r) { return r->zones_c * r->nodes * BA
 static size_t fig_coarse_room(const Rings *r) { return r->zones_c * ring_held(r->ringed) * BAND * sizeof(size_t); } /* and a figure's */
 static size_t fig_contexts(const Rings *r) { return ring_figure_contexts(r->ringed, r->band_contexts, digits_of(r)); }
 static size_t fig_context_room(const Rings *r) { return r->zones * fig_contexts(r) * ring_held(r->ringed) * BAND * sizeof(size_t); }
+static size_t figure_room(const Rings *r) { return fig_place_room(r) + fig_context_room(r) + (r->zones_c ? fig_coarse_room(r) : 0); }
+size_t rings_figures_octets(const Rings *r) { return hold_product(r->n_figure, figure_room(r), "the figures"); }
 
 /* A figure's one count more for kind y at place p in context k, at the nodes it holds along y's path. */
 static void figure_counted(const Rings *r, size_t *by_coarse, size_t *by_place, size_t *by_context, size_t c, size_t p, size_t k, size_t y) {
@@ -506,6 +508,13 @@ static void close_turns(Rings *r, size_t B, const Met *mets, const size_t *fins,
     for (size_t b = 0; b < B; b++) {
         const size_t *fin = fins + b * ((F + 1) << 1);
         size_t c = chosen[b] = joins(r, fin, wait[b].began, F);
+        if (c == F && r->figures_most && hold_product(r->n_figure + 1, figure_room(r), "the figures") > r->figures_most) {
+            size_t best = F; /* past their room: the figure of its name (or any, where turns join by score) that scored it best */
+            for (size_t i = 0; i < F; i++)
+                if ((!r->by_name || wait[b].began == NONE || r->unnamed || name_of(&r->figure[i]) == wait[b].began) &&
+                    (best == F || above(fin[i << 1], fin[(i << 1) + 1], fin[best << 1], fin[(best << 1) + 1]))) best = i;
+            c = chosen[b] = best;
+        }
         if (r->knows) { /* what each figure scored the whole turn: they name it together (names) */
             r->ended = room_for(r->ended, &r->ended_cap, (F << 1) + 1, sizeof *r->ended);
             if (r->reading) r->unsupported = unsupported(r,fin,F);
@@ -2266,7 +2275,7 @@ void steps_free(Steps *s) {
         for (size_t i = 0; i < s->pair[at].n_passages; i++) free(s->pair[at].passage[i].sym);
         free(s->pair[at].passage), free(s->pair[at].tries);
     }
-    free(s->count), free(s->place), free(s->tries), free(s->pair), free(s->pair_order), free(s->kept);
+    free(s->count), free(s->place), free(s->tries), free(s->pair), free(s->pair_order), free(s->kept), free(s->told);
     memset(s, 0, sizeof *s);
 }
 
@@ -2286,6 +2295,7 @@ void steps_rest(Steps *s) { /* and every stretch being heard let go: what comes 
 }
 
 static void heard_rest(Steps *s, size_t sym);
+static void tries_weighed(Steps *s);
 
 /* The places a try's name takes: the pair of kinds, its mark where it has one, how it reads, and what she has heard. */
 static size_t try_name(const Steps *s, const Try *t) {
@@ -2392,7 +2402,13 @@ static void heard_rest(Steps *s, size_t sym) {
         if (!s->tries[s->kept[k]].dead) s->kept[left++] = s->kept[k];
     s->n_kept = left;
     if (s->heard & (s->heard - 1)) return;
-    Weighing w = {s, NULL, 0, 0, NULL}; /* what she has heard has doubled: the tries are weighed */
+    tries_weighed(s); /* what she has heard has doubled */
+}
+
+void steps_weigh(Steps *s) { tries_weighed(s); }
+
+static void tries_weighed(Steps *s) {
+    Weighing w = {s, NULL, 0, 0, NULL}; /* the tries are weighed */
     for (size_t o = 0, at; o < s->n_pair; o++) /* the pairs in the order of (rest, reveal) */
         for (size_t q = 0, at_ = at = s->pair_order[o]; q < s->pair[at_].n_tries; q++) {
             const Try *t = &s->tries[s->pair[at].tries[q]];
@@ -2691,7 +2707,9 @@ static bool named(const Steps *s, Try *t, const Vector *history, Said *out) {
             while (k < n_seen[at] && seen[at * L + k] != kind) k++;
             if (k == n_seen[at]) seen[at * L + n_seen[at]++] = kind;
         }
-    for (size_t n = 1; n <= most && !found && t->read != READ_WHOLE && tried <= cap; n++) { /* the shortest label first */
+    for (size_t n = 1; n <= most && !found && t->read != READ_WHOLE && tried <= cap && !s->tellers; n++) { /* the shortest label
+                     * first, where she alone tells: while many places tell at once, a label is one heard (after 268 MB of the web,
+                     * 511 kept tries built labels at every place whose history was new, and a moment took seconds) */
         memset(which, 0, n * sizeof *which);
         for (bool more = true; more && !found;) { /* each label of this length: the last place turns fastest */
             for (size_t at = 0; at < n; at++) label[at] = seen[(n - 1 - at) * L + which[at]];
@@ -2711,13 +2729,20 @@ static bool named(const Steps *s, Try *t, const Vector *history, Said *out) {
 }
 
 /* Under a kept try, the kind its steps say comes next on the line since the last rest: NONE where they say nothing. */
-static size_t foretold(const Steps *s, Course *c, Try *t) {
+/* Where a try's stretch stands in place c's line: after the last of its rest (from), at the first of its reveal after that (at;
+ * NONE: none). */
+static void stands(const Course *c, size_t rest, size_t reveal, size_t *from_, size_t *at_) {
     const size_t *line = c->line;
     size_t from = 0, at = NONE;
     for (size_t i = c->n_line; i-- > 0 && !from;)
-        if (line[i] == t->rest) from = i + 1;
+        if (line[i] == rest) from = i + 1;
     for (size_t i = from; i < c->n_line && at == NONE; i++)
-        if (line[i] == t->reveal) at = i;
+        if (line[i] == reveal) at = i;
+    *from_ = from, *at_ = at;
+}
+
+static size_t foretold(const Steps *s, Course *c, Try *t, size_t from, size_t at) {
+    const size_t *line = c->line;
     if (at == NONE) return NONE;
     size_t n = at - from, written = c->n_line - at - 1;
     if (t->read <= READ_PRODUCT) { /* the product of the worths before the mark and after it, or a code she holds read in another
@@ -2743,15 +2768,23 @@ static size_t foretold(const Steps *s, Course *c, Try *t) {
         free(say);
         return next;
     }
-    size_t which = (size_t)(t - s->tries), k = 0;
-    while (k < c->n_named && c->named[k].try != which) k++;
-    if (k == c->n_named) {
-        c->named = room_for(c->named, &c->named_cap, k + 1, sizeof *c->named);
-        c->named[c->n_named++] = (Named_at){.try = which, .version = NONE};
+    size_t which = (size_t)(t - s->tries), k = 0, hi = c->n_named; /* by try, in order, found by halving: each kept try read at every
+                                                                    * place a moment, 511 kept after 268 MB of the web, read one by
+                                                                    * one held a moment a second and more */
+    while (k < hi) {
+        size_t mid = k + ((hi - k) >> 1);
+        if (c->named[mid].try < which) k = mid + 1;
+        else hi = mid;
+    }
+    if (k == c->n_named || c->named[k].try != which) {
+        c->named = room_for(c->named, &c->named_cap, c->n_named + 1, sizeof *c->named);
+        memmove(c->named + k + 1, c->named + k, (c->n_named - k) * sizeof *c->named), c->n_named++;
+        c->named[k] = (Named_at){.try = which, .version = NONE};
     }
     Named_at *mo = &c->named[k];
-    if (mo->version != t->version || mo->n_asked != n || memcmp(mo->asked, line + from, n * sizeof *line)) { /* a history not the
-                                                                                                        * last named here */
+    if (mo->version == NONE || (mo->version != t->version && !s->tellers) || mo->n_asked != n || memcmp(mo->asked, line + from, n * sizeof *line)) {
+        /* a history not the last named here, or a try that has learned since (while many places tell, the history alone: each kept
+         * try named again at every place as it learned held a moment some 130 ms after 300 MB of the web) */
         Vector history;
         bool holds = history_of(s, line + from, n, t->mark, &history);
         mo->asked = room_for(mo->asked, &mo->asked_cap, n + 1, sizeof *mo->asked);
@@ -2820,8 +2853,26 @@ static size_t said_how(const Steps *s, size_t place, bool *row) {
     bool apart = false;
     *row = false;
     if (place >= s->n_place) return NONE; /* a place that has heard nothing */
+    size_t seen[SPAN_PLACES][1 + 1 + 1 + 1], n_seen = 0; /* the stretches' places in the line, read once a rest and reveal (the kept
+                                                         * tries are many on few pairs: 511 kept after 268 MB of the web, read each
+                                                         * at every place, held a moment a second) */
     for (size_t k = 0; k < s->n_kept; k++) { /* where they say different kinds, the try that has foretold most: none where two have */
-        size_t y = foretold(s, &s->place[place], &s->tries[s->kept[k]]), told = s->tries[s->kept[k]].foretold;
+        size_t which = s->tellers && s->told ? s->told[k] : s->kept[k];
+        const Try *t = &s->tries[which];
+        if (s->tellers && s->told && said != NONE && t->foretold < most) break; /* by what they foretold, most first: none after can
+                                                                                * change what is said (many places telling at once) */
+        if (s->tellers && s->told && k >= hold_places(s->heard)) break; /* and while many places tell, no more of them than the binary
+                                                                          * places of what she has heard (511 kept after 300 MB of the
+                                                                          * web, each named at every place, held a moment 130 ms) */
+        size_t j = 0, from, at;
+        while (j < n_seen && (seen[j][0] != t->rest || seen[j][1] != t->reveal)) j++;
+        if (j < n_seen) from = seen[j][1 + 1], at = seen[j][1 + 1 + 1];
+        else {
+            stands(&s->place[place], t->rest, t->reveal, &from, &at);
+            if (n_seen < SPAN_PLACES) seen[n_seen][0] = t->rest, seen[n_seen][1] = t->reveal, seen[n_seen][1 + 1] = from, seen[n_seen++][1 + 1 + 1] = at;
+        }
+        if (at == NONE) continue;
+        size_t y = foretold(s, &s->place[place], &s->tries[which], from, at), told = t->foretold;
         if (y == NONE) continue;
         if (said == NONE || told > most) said = y, most = told, apart = false;
         else if (told == most && y != said) apart = true;
@@ -2909,6 +2960,14 @@ static void steps_telling(void *self, bool many) { /* before many places tell at
     Steps *s = self;
     for (size_t k = 0; k < s->n_kept && many; k++)
         if (s->tries[s->kept[k]].read >= READ_WHOLE && !s->tries[s->kept[k]].dead) (void)lefts(s, &s->tries[s->kept[k]], true);
+    if (many && s->n_kept) { /* the kept tries by what they foretold, most first, the order kept among equals */
+        s->told = room_for(s->told, &s->told_cap, s->n_kept, sizeof *s->told);
+        for (size_t k = 0; k < s->n_kept; k++) {
+            size_t at = k, f = s->tries[s->kept[k]].foretold;
+            while (at && s->tries[s->told[at - 1]].foretold < f) s->told[at] = s->told[at - 1], at--;
+            s->told[at] = s->kept[k];
+        }
+    }
     s->tellers = many;
 }
 
@@ -3051,6 +3110,16 @@ static void io_try(Io *io, const Steps *s, Try *t) {
     for (size_t l = 0; l < t->n_left; l++) io_vector(io, &t->left[l]);
 }
 
+static void named_sorted(Named_at *a, Named_at *tmp, size_t n) { /* by try, in halves */
+    if (n <= 1) return;
+    size_t mid = n >> 1, i = 0, j = mid, k = 0;
+    named_sorted(a, tmp, mid), named_sorted(a + mid, tmp + mid, n - mid);
+    while (i < mid && j < n) tmp[k++] = a[j].try < a[i].try ? a[j++] : a[i++];
+    while (i < mid) tmp[k++] = a[i++];
+    while (j < n) tmp[k++] = a[j++];
+    memcpy(a, tmp, n * sizeof *a);
+}
+
 static void io_course(Io *io, Course *c) {
     io_size(io, &c->heard_cap), io_size(io, &c->clock); /* the ring's room is its turn: a symbol lies at its clock modulo it */
     io_fixed(io, &c->heard, c->heard_cap, sizeof *c->heard);
@@ -3076,6 +3145,10 @@ static void io_course(Io *io, Course *c) {
         Named_at *a = &c->named[m];
         io_size(io, &a->try), io_size(io, &a->version), io_run(io, &a->asked, &a->n_asked, &a->asked_cap, sizeof *a->asked);
         io_said(io, &a->answer), io_bool(io, &a->has_answer);
+    }
+    if (!io->out && c->n_named > 1) { /* a state written before they were kept by try: put in order */
+        Named_at *tmp = nought(c->n_named, sizeof *tmp);
+        named_sorted(c->named, tmp, c->n_named), free(tmp);
     }
 }
 

@@ -61,7 +61,7 @@ static const Made hers = {.levels = 2, .places = 16384, .kinds = 8, .first = 0, 
 enum { ROOM_GIB = 12, VERTEX_OCTETS = 512 };
 
 /* Her room on the cores: 16 GiB of a run's 20. The steps' tries and stretches take an eighth of it (after 268 MB of the training
- * stream they held 1.2 GB and grew a gigabyte a segment). */
+ * stream they held 1.2 GB and grew a gigabyte a segment). Her figures' cells take a quarter of her room on the card. */
 enum { HOST_GIB = 16 };
 
 /* Her depth, from the same room: a moment's lanes (as many as her places, to the next of 1, 2, 3, 5, 8, ...) each take room for as
@@ -122,7 +122,7 @@ static void organ(const Athena *a, FILE *f, const char *name) {
 static void made(Athena *a, Made m) {
     athena_init(a, crew, card, m), athena_know(a, NULL, NULL);
     a->clock = now_ms, a->stop = &stopping, a->stop_within = 60000, a->progress = along, a->organ = organ;
-    a->steps_most = (size_t)HOST_GIB << 30 >> 1 >> 1 >> 1; /* a segment more than a minute from its end
+    a->steps_most = (size_t)HOST_GIB << 30 >> 1 >> 1 >> 1, a->rings.figures_most = (size_t)ROOM_GIB << 30 >> 1 >> 1; /* a segment more than a minute from its end
                                                                                           * is let go */
 }
 
@@ -229,6 +229,7 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
         athena_hear_places(a, buf + from, to - from);
         fprintf(stderr, "athena: after it, her levels back from the card, %zu MB\n", resident_mb());
         if (a->dropped) fprintf(stderr, "athena: told to stop more than a minute from the segment's end: segment %zu let go\n", k), exit(0);
+        if (!a->made.bare) steps_weigh(&a->st); /* a sitting's end: what she has tried is weighed */
         size_t ms = now_ms() - t0;
         char line[1024];
         int len = snprintf(line, sizeof line, "%s\t%zu\t%s\t%zu\t%zu\t%zu\t%zu\n", path, n, sha, k, from, to, a->moments);
@@ -323,6 +324,13 @@ static void run_talk(const char *dir) {
     athena_free(&a);
 }
 
+static void symbol_out(size_t x) { /* a symbol as she writes it: a line's end \n, a space, a control or high octet #k */
+    if (x == '\n') printf("\\n");
+    else if (x == ' ') printf("space");
+    else if (x < ' ' || x > '~') printf("#%zu", x);
+    else printf("%c", (int)x);
+}
+
 static void run_status(const char *dir) {
     static Athena a;
     loaded(&a, dir);
@@ -336,9 +344,17 @@ static void run_status(const char *dir) {
     printf("athena %s: %s, made with %zu levels, %zu places, %zu kinds of a pixel from %zu\n", dir, ATHENA_FORMAT, a.made.levels, a.made.places, a.made.kinds, a.made.first);
     printf("heard: %zu segments, %zu octets (DIR/heard.tsv)\n", segments, octets);
     for (size_t k = 0; k < a.h.n; k++) printf("level %zu: %zu vertices, %zu ports, %zu units\n", k, a.h.lv[k].m.n_v, a.h.lv[k].m.n_ports, a.h.lv[k].n_units);
-    printf("rings: %zu figures, %zu rings and %zu above, the turn %zu places\n", a.rings.n_figure, a.rings.n_ring, a.rings.n_above, rings_places(&a.rings));
+    printf("rings: %zu figures (%zu MB of cells), %zu rings and %zu above, the turn %zu places\n", a.rings.n_figure, rings_figures_octets(&a.rings) >> 20,
+           a.rings.n_ring, a.rings.n_above, rings_places(&a.rings));
     printf("counters: %zu letters; steps: %zu tries kept of %zu; binder: %zu units heard whole, settled %d\n", a.cs.n_letters, a.st.n_kept,
            a.st.n_tries, holarchy_registers_units(&a.reg), a.reg.settled);
+    printf("binder: its separators (* a rest):");
+    for (size_t x = 0; a.reg.sep && x < a.reg.kinds; x++)
+        if (a.reg.sep[x]) printf(" "), symbol_out(x), printf("%s", a.reg.rest && a.reg.rest[x] ? "*" : "");
+    printf("; agreed by its last two cuts, where level 0 cuts:");
+    for (size_t x = 0; a.reg.agreed && x < a.reg.kinds; x++)
+        if (a.reg.agreed[x]) printf(" "), symbol_out(x);
+    printf("\n");
     size_t rows = 0, terms = 0, wrongs = 0, wrong_syms = 0, seen = 0, seen_syms = 0, labels = 0, passages = 0, passage_syms = 0, live = 0;
     for (size_t i = 0; i < a.st.n_tries; i++) {
         const Try *t = &a.st.tries[i];

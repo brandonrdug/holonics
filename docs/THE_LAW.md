@@ -349,6 +349,51 @@ same, except that the mouths' deal sets the symbol and nothing returns.
 | Figures | A mixture of Bernoulli templates over a raster, fitted in one pass with hard assignment, with a causal neighbourhood (Abend, Harley and Kanal, 1965) | The raster is the rings she kept; a class is founded when none beats the ground; a figure reaches the symbol through a junction |
 | Holds | A mixture of unigram topics over fixed blocks, split divisively under a description-length stop, with a Markov chain over the blocks' topics; cache and trigger models (Kuhn and De Mori, 1990; Rosenfeld, 1996) | The block's length and the number of classes are what pays in binary places, and the next class is dealt by the mouth's remainder; a block written draws its class's composition down, as from an urn |
 
+## Contacts, clocks and the second reader
+
+Astra's experiments (December 17, `codex/transport`, merged with every option off; their results are in the State). Each asks what
+can cross a boundary, and each has its Lean module in `lean/HolonicsResearch/HNN` and its integers checked by
+[`reference/transport.py`](../reference/transport.py).
+
+**An ordered contact** ([`src/transport`](../src/transport/transport.h), `OrderedContact`). A reception is a vector of integer
+increments x_t; a path of them is kept as X = Σ x_t and A = Σ_{s<t} x_s ∧ x_t, with (u ∧ v)ᵢⱼ = uᵢvⱼ − uⱼvᵢ and the join
+(X,A)·(Y,B) = (X+Y, A+B+X∧Y): the antisymmetric second level of a path signature, doubled. A path and its negated reverse cancel;
+reversing the order flips the area. For any a and b, abba and baab have the same X and A after any common continuation; one cut
+separates them. Give one occurrence a coordinate u of its own: its row of A is the sum after it less the sum before, so a census after
+it survives whole and is read by two running sums. *Twin:* path signatures; a kernel perceptron.
+
+**The second reader.** Over a turn's grid, its contrast Z = TDx − T·rows − D·columns + total (whose kernel is a level in time plus a
+channel's offset) and its areas, a polynomial kernel of contacts; each heard path leaves one balanced correction, the least integer
+that closes its margin on re-presentation (a kernel passive-aggressive update). [Comparisons](../src/transport/comparison.c) keep a
+covector for each pair of names, n·eᵢⱼ = sᵢ − sⱼ + cᵢⱼ with the cycle part orthogonal to every gradient (`Comparison`). In the holarchy
+(`compare`) it reads the turn beside the figures and takes a share of the wave where the two disagree, earned by which was right when
+one was: (wins+1)/(wins+losses+2); `frontier` also gives it the support of the unfounded figure and the silent ones.
+
+**What earns its place** (`Preservation`). A candidate distinction (a cut across time, or two receivers for two populations) is kept
+from one budget while it pays and given back when it stops; every decision at a step precedes credit for that step.
+
+**A change of instrument** ([`relation.h`](../src/transport/relation.h)). From paired readings of two linear instruments, which
+comparisons survive: the directions K = {x | (0,x) in the span} are what the second cannot see; the common reading is solved in
+integers and a delay is chosen where no rank is lost.
+
+**Exposure** ([`exposure.c`](../src/holarchy/exposure.c), `Exposure`). A tree of supplied fields at a boundary; a node with h hits in
+n crossings offers (h+1)/(n+2) of U = 65,536 parts. A challenger's evidence V = m·2^e/U is multiplied by q/p at each crossing (its rate
+over the incumbent's for what came), restarted when it falls below one, and takes over at e ≥ 2·bitlength(t): an online
+likelihood-ratio test with restart and a universal code for its start (a start j charged 1/(j(j+1))), so p·V′(yes) + (U−p)·V′(no) ≤
+U·V. The mends built on it: `earned` prices a nominated letter by such an account (`field`: by kind of nomination, depth, support,
+bracket, last letter and neighbour); `anchor` counts the time since an occurrence two stretches share instead of a position, so a
+clause put in front moves nothing (`review`: an upper proposal earns a change to a lower rate); `meter` puts the same clock at the
+entrance to the band (the width of the time outside, the symbol before the cue, the cue); `eligible` lets no figure nothing has
+followed set the names' common scale.
+
+**Spending one budget** ([`number`](../src/number/number.h), `Apportion`). A budget B dealt by weights x over a total D from phase r:
+r + B·x = D·q + r′, 0 ≤ r′ < D. A whole partition spends B exactly; merged epochs pay the same; the prefix discrepancy stays below one
+unit; refining by b gives b·q + ⌊b·r′/D⌋, the residual being what the next scale sees.
+
+**An earlier choice** (`anchor`, `interval`, `prior`, `remember`). Which earlier fields may govern a return: up to two, with a local
+interval and the nearer stretch, answer every agreement and opposition of a convention taught only by example. It waits: no setting
+yet wins all of its own controls, and its reach back ends at 64 lines.
+
 ## Concepts not yet in the machine
 
 - **Lines, and rings in the wave.** Built for the senses outside the medium (`programs/waves.c`, README): a chain of two-port
