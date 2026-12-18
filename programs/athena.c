@@ -229,6 +229,7 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
         athena_hear_places(a, buf + from, to - from);
         fprintf(stderr, "athena: after it, her levels back from the card, %zu MB\n", resident_mb());
         if (a->dropped) fprintf(stderr, "athena: told to stop more than a minute from the segment's end: segment %zu let go\n", k), exit(0);
+        if (!a->made.bare) steps_weigh(&a->st); /* a sitting's end: what she has tried is weighed */
         size_t ms = now_ms() - t0;
         char line[1024];
         int len = snprintf(line, sizeof line, "%s\t%zu\t%s\t%zu\t%zu\t%zu\t%zu\n", path, n, sha, k, from, to, a->moments);

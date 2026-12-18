@@ -2286,6 +2286,7 @@ void steps_rest(Steps *s) { /* and every stretch being heard let go: what comes 
 }
 
 static void heard_rest(Steps *s, size_t sym);
+static void tries_weighed(Steps *s);
 
 /* The places a try's name takes: the pair of kinds, its mark where it has one, how it reads, and what she has heard. */
 static size_t try_name(const Steps *s, const Try *t) {
@@ -2392,7 +2393,13 @@ static void heard_rest(Steps *s, size_t sym) {
         if (!s->tries[s->kept[k]].dead) s->kept[left++] = s->kept[k];
     s->n_kept = left;
     if (s->heard & (s->heard - 1)) return;
-    Weighing w = {s, NULL, 0, 0, NULL}; /* what she has heard has doubled: the tries are weighed */
+    tries_weighed(s); /* what she has heard has doubled */
+}
+
+void steps_weigh(Steps *s) { tries_weighed(s); }
+
+static void tries_weighed(Steps *s) {
+    Weighing w = {s, NULL, 0, 0, NULL}; /* the tries are weighed */
     for (size_t o = 0, at; o < s->n_pair; o++) /* the pairs in the order of (rest, reveal) */
         for (size_t q = 0, at_ = at = s->pair_order[o]; q < s->pair[at_].n_tries; q++) {
             const Try *t = &s->tries[s->pair[at].tries[q]];
