@@ -69,6 +69,16 @@ size_t room_past(size_t need);                       /* the room a pool takes fo
 void *room_for(void *p, size_t *cap, size_t need, size_t size); /* room for `need` items where p held *cap, room_past(need) of them */
 void *nought_for(void *p, size_t *cap, size_t need, size_t size); /* the same, the new room nought */
 void room_given_back(void);                          /* room freed but still held by the processor's pool, given back to it */
+/* A state written whole to a file or read back from it by one walk over it: the same calls write it (out) and read it, so what is
+ * read is what was written, field for field. A run is its length, then its items; read, it lies in room of its own, nought past
+ * it (cap: one more than it holds). A word names what follows, and a state of another word is refused by name. */
+typedef struct { void *file; bool out; } Io; /* a FILE * */
+void io_size(Io *io, size_t *x);
+void io_bool(Io *io, bool *x);
+void io_bytes(Io *io, void *p, size_t bytes);                         /* octets both sides know the number of */
+void io_run(Io *io, void *at, size_t *n, size_t *cap, size_t each);  /* at: where the run's pointer lies; *n items of `each` octets */
+void io_fixed(Io *io, void *at, size_t n, size_t each);               /* n items both sides know the number of (read: room for n + 1) */
+void io_word(Io *io, const char *word);
 #define HELD_ADD(z, a, b, what) (ckd_add((z), (a), (b)) ? refuse(what) : (void)0)
 #define NONE SIZE_MAX                                        /* no ring, no place, no contact */
 typedef uint32_t word;                              /* the card's register */

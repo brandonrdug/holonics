@@ -1,0 +1,347 @@
+/* athena: an instance of Athena (src/athena) that persists in a directory, made once, taught from files in as many sittings as it
+ * takes, asked and spoken with between them, stopped and resumed at will. She has no options: what she is made of is hers.
+ *
+ *   athena new    DIR                  she is made, having heard nothing (DIR/state)
+ *   athena hear   DIR FILE             she hears FILE as her places on the card and learns, a segment at a time, her state written
+ *                                      whole as each segment ends; heard again, a file goes on from the segment after its last
+ *   athena ask    DIR PANEL [Q ...]    a panel's rows, each in a process forked from her, as `holarchy panel` prints them; nothing is
+ *                                      learned (Q: shown=FILE:M, twice at most, judge=FILE, asks=N, gauge=KINDS, forks=K)
+ *   athena say    DIR PROMPT [N]       she writes N symbols after the prompt (sixty-four); nothing is learned
+ *   athena talk   DIR                  a line in, heard at her place and learned; a line out; until the input ends
+ *   athena status DIR                  what she has heard and her sizes
+ *   athena check                       the persistence line: a small world heard in two halves by one Athena, and by another that
+ *                                      read the first's state after the first half, gives the same state, octet for octet
+ *
+ * A segment is as many octets as her places squared (her places hear as many moments as there are places): the same segments
+ * whether she is stopped or not, so a hearing stopped and resumed ends where one never stopped ends. Told to stop (SIGINT, SIGTERM)
+ * she ends the segment she is in where it is near its end, and otherwise lets it go; her state is the last one written whole.
+ *
+ * Her ledger (DIR/heard.tsv, kept in her state and written beside it): a line a segment heard, the file's name, octets and SHA-256
+ * (a name, kept whole), the segment and its octets, the moments, the seconds and the time. A panel is screened against it. */
+#include "panel.h"
+
+#include <stdatomic.h>
+
+#include <errno.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <sys/wait.h>
+#include <time.h>
+#include <unistd.h>
+
+static Crew *crew;
+static Card *card;
+static atomic_bool stopping; /* told to stop */
+
+static void stop(int sig) { (void)sig, atomic_store(&stopping, true); }
+
+/* What she is made with: two levels, sixteen thousand three hundred and eighty-four places heard at once on the card, a pixel one
+ * of eight kinds, the octets nought to seven (the rung's world lays its rasters so), sight and the binder hers. */
+static const Made hers = {.levels = 2, .places = 16384, .kinds = 8, .first = 0, .sight = true, .bound = true};
+
+static size_t now_ms(void) {
+    struct timespec ts = {0};
+    return clock_gettime(CLOCK_MONOTONIC, &ts), (size_t)ts.tv_sec * 1000u + (size_t)(ts.tv_nsec / 1000000L);
+}
+
+static char *path_in(const char *dir, const char *name) {
+    size_t n = strlen(dir) + strlen(name) + 2;
+    char *p = malloc(n);
+    return snprintf(p, n, "%s/%s", dir, name), p;
+}
+
+/* She is made: on the card where one answers, else with the processor standing in for it. */
+static void made(Athena *a, Made m) {
+    athena_init(a, crew, card, m), athena_know(a, NULL, NULL);
+    a->clock = now_ms, a->stop = &stopping, a->stop_within = 60000; /* a segment more than a minute from its end is let go */
+}
+
+static void loaded(Athena *a, const char *dir) {
+    char *state = path_in(dir, "state");
+    made(a, hers), athena_load(a, state), free(state);
+}
+
+/* Her ledger written beside her state (the state holds it: it is the truth, the file a copy). */
+static void ledger_out(const Athena *a, const char *dir) {
+    char *p = path_in(dir, "heard.tsv");
+    FILE *f = fopen(p, "w");
+    if (!f) refuse("the ledger's file");
+    fputs("file\toctets\tsha256\tsegment\tfrom\tto\tmoments\tseconds\tdate\n", f);
+    if (a->ledger_n) fwrite(a->ledger, 1, a->ledger_n, f);
+    fclose(f), free(p);
+}
+
+static void saved(Athena *a, const char *dir) {
+    char *state = path_in(dir, "state");
+    athena_save(a, state), ledger_out(a, dir), free(state);
+}
+
+/* A file's SHA-256, by the system's own sha256sum (its name, kept whole: never read as a number or an order). */
+static void sha256_of(const char *path, char out[65]) {
+    int fd[2];
+    if (pipe(fd)) refuse("a pipe");
+    pid_t c = fork();
+    if (!c) {
+        dup2(fd[1], 1), close(fd[0]), close(fd[1]);
+        execlp("sha256sum", "sha256sum", "--", path, (char *)NULL);
+        _exit(127);
+    }
+    close(fd[1]);
+    ssize_t got = read(fd[0], out, 64);
+    close(fd[0]);
+    int status = 0;
+    waitpid(c, &status, 0);
+    if (got != 64 || !WIFEXITED(status) || WEXITSTATUS(status)) refuse("a file's SHA-256");
+    out[64] = 0;
+}
+
+/* The segments of this file she has heard already, by her ledger: the next one to hear. */
+static size_t heard_through(const Athena *a, const char *sha) {
+    size_t next = 0;
+    for (const char *l = a->ledger; l && l < a->ledger + a->ledger_n; l = strchr(l, '\n') + 1) {
+        const char *t1 = strchr(l, '\t'), *t2 = t1 ? strchr(t1 + 1, '\t') : NULL;
+        if (t2 && !strncmp(t2 + 1, sha, 64)) next = strtoull(t2 + 1 + 64 + 1, NULL, 10) + 1;
+        if (!strchr(l, '\n')) break;
+    }
+    return next;
+}
+
+static void run_new(const char *dir) {
+    if (mkdir(dir, 0755) && errno != EEXIST) refuse("her directory");
+    char *state = path_in(dir, "state");
+    if (!access(state, F_OK)) fprintf(stderr, "athena: %s holds an Athena already\n", dir), exit(1);
+    free(state);
+    Athena a;
+    made(&a, hers), saved(&a, dir);
+    printf("athena: made in %s, having heard nothing (%s)\n", dir, ATHENA_FORMAT);
+    athena_free(&a);
+}
+
+static void run_hear(const char *dir, const char *path) {
+    FILE *f = fopen(path, "rb");
+    if (!f) fprintf(stderr, "athena: cannot open %s\n", path), exit(1);
+    fseek(f, 0, SEEK_END);
+    size_t n = (size_t)ftell(f);
+    unsigned char *buf = n ? mmap(NULL, n, PROT_READ, MAP_PRIVATE, fileno(f), 0) : NULL;
+    if (buf == MAP_FAILED) refuse("a file to hear");
+    fclose(f);
+    char sha[65];
+    sha256_of(path, sha);
+    static Athena a; /* hers, and the asides' */
+    loaded(&a, dir);
+    a.log = stderr;
+    size_t P = a.made.places, each = hold_product(P, P, "a segment"), from = 0, k = 0, skip = heard_through(&a, sha);
+    signal(SIGINT, stop), signal(SIGTERM, stop);
+    for (; from < n && !atomic_load(&stopping); k++) {
+        size_t to = n - from > each ? from + each : n;
+        while (to < n && buf[to - 1] != '\n') to++; /* a segment ends at a line's end */
+        if (k < skip) { from = to; continue; }
+        size_t t0 = now_ms();
+        athena_hear_places(&a, buf + from, to - from);
+        if (a.dropped) fprintf(stderr, "athena: told to stop more than a minute from the segment's end: segment %zu let go\n", k), exit(0);
+        size_t ms = now_ms() - t0;
+        char line[1024];
+        time_t now = time(NULL);
+        struct tm tm;
+        gmtime_r(&now, &tm);
+        char date[32];
+        strftime(date, sizeof date, "%Y-%m-%dT%H:%M:%SZ", &tm);
+        int len = snprintf(line, sizeof line, "%s\t%zu\t%s\t%zu\t%zu\t%zu\t%zu\t%zu\t%s\n", path, n, sha, k, from, to, a.moments, ms / 1000, date);
+        a.ledger = resized(a.ledger, a.ledger_n + (size_t)len + 1, 1), memcpy(a.ledger + a.ledger_n, line, (size_t)len + 1), a.ledger_n += (size_t)len;
+        saved(&a, dir);
+        fprintf(stderr, "athena: heard %s segment %zu (octets %zu to %zu of %zu) in %zu ms, %zu moments; state written\n", path, k, from, to, n, ms, a.moments);
+        from = to;
+    }
+    if (atomic_load(&stopping)) fprintf(stderr, "athena: told to stop; her state is the last written whole\n");
+    if (buf) munmap(buf, n);
+    athena_free(&a);
+}
+
+static void run_ask(const char *dir, const char *panel, int argc, char **argv) {
+    static Athena a;
+    loaded(&a, dir);
+    Panel p = {.rows = panel, .gauged = "prose,world,fresh", .asks = 16};
+    for (int i = 0; i < argc; i++)
+        if (!strncmp(argv[i], "shown=", 6) && strrchr(argv[i], ':') && p.shown[0] && !p.shown[1])
+            p.shown[1] = argv[i] + 6, p.shown_n[1] = strtoull(strrchr(argv[i], ':') + 1, NULL, 10), *strrchr(argv[i], ':') = 0;
+        else if (!strncmp(argv[i], "shown=", 6) && strrchr(argv[i], ':') && !p.shown[0])
+            p.shown[0] = argv[i] + 6, p.shown_n[0] = strtoull(strrchr(argv[i], ':') + 1, NULL, 10), *strrchr(argv[i], ':') = 0;
+        else if (!strncmp(argv[i], "judge=", 6)) p.judge = argv[i] + 6;
+        else if (!strncmp(argv[i], "asks=", 5)) p.asks = strtoull(argv[i] + 5, NULL, 10);
+        else if (!strncmp(argv[i], "gauge=", 6)) p.gauged = argv[i] + 6;
+        else if (!strncmp(argv[i], "forks=", 6)) p.forks = strtoull(argv[i] + 6, NULL, 10);
+        else fprintf(stderr, "athena: a question not known: %s\n", argv[i]), exit(1);
+    panel_ask(&a, &p, stdout, stderr);
+    athena_free(&a);
+}
+
+/* What she says after a prompt: n symbols, nothing learned. */
+static void said(Athena *a, const char *prompt, size_t n, FILE *out) {
+    holarchy_ask(&a->h, true), holarchy_reset(&a->h);
+    for (const char *c = prompt; *c; c++) athena_hear(a, (unsigned char)*c);
+    for (size_t i = 0; i < n; i++) {
+        size_t y = athena_say(a);
+        if (y == NONE) break;
+        if (y - a->made.first < a->made.kinds) fprintf(out, "\\%zu", y - a->made.first); /* a pixel */
+        else if (y == '\n') fputs("\\n", out);
+        else fputc((int)y, out);
+    }
+    holarchy_ask(&a->h, false);
+}
+
+static void run_say(const char *dir, const char *prompt, size_t n) {
+    static Athena a;
+    loaded(&a, dir), said(&a, prompt, n, stdout), putchar('\n');
+    athena_free(&a);
+}
+
+static void run_talk(const char *dir) {
+    static Athena a;
+    loaded(&a, dir);
+    signal(SIGINT, stop), signal(SIGTERM, stop);
+    size_t lines = 0;
+    for (char line[4096]; !atomic_load(&stopping) && fgets(line, sizeof line, stdin); lines++) {
+        holarchy_reset(&a.h);
+        for (const char *c = line; *c; c++) athena_hear(&a, (unsigned char)*c); /* heard at her place, and learned */
+        for (size_t i = 0; i < 256; i++) { /* a line out, followed and not learned */
+            size_t y = athena_say(&a);
+            if (y == NONE || y == '\n') break;
+            putchar(y < 256 ? (int)y : '?');
+        }
+        putchar('\n'), fflush(stdout);
+    }
+    char entry[256];
+    int len = snprintf(entry, sizeof entry, "talk\t%zu\t-\t-\t-\t-\t-\t-\t-\n", lines);
+    a.ledger = resized(a.ledger, a.ledger_n + (size_t)len + 1, 1), memcpy(a.ledger + a.ledger_n, entry, (size_t)len + 1), a.ledger_n += (size_t)len;
+    saved(&a, dir);
+    athena_free(&a);
+}
+
+static void run_status(const char *dir) {
+    static Athena a;
+    loaded(&a, dir);
+    size_t segments = 0, octets = 0;
+    for (const char *l = a.ledger; l && *l; l = strchr(l, '\n') ? strchr(l, '\n') + 1 : "") {
+        const char *f = l;
+        for (size_t t = 0; t < 4 && f; t++) f = strchr(f, '\t') ? strchr(f, '\t') + 1 : NULL;
+        size_t from = f ? strtoull(f, NULL, 10) : 0, to = f && strchr(f, '\t') ? strtoull(strchr(f, '\t') + 1, NULL, 10) : 0;
+        if (strncmp(l, "talk\t", 5)) segments++, octets += to - from;
+    }
+    printf("athena %s: %s, made with %zu levels, %zu places, %zu kinds of a pixel from %zu\n", dir, ATHENA_FORMAT, a.made.levels, a.made.places, a.made.kinds, a.made.first);
+    printf("heard: %zu segments, %zu octets (DIR/heard.tsv)\n", segments, octets);
+    for (size_t k = 0; k < a.h.n; k++) printf("level %zu: %zu vertices, %zu ports, %zu units\n", k, a.h.lv[k].m.n_v, a.h.lv[k].m.n_ports, a.h.lv[k].n_units);
+    printf("rings: %zu figures, %zu rings and %zu above, the turn %zu places\n", a.rings.n_figure, a.rings.n_ring, a.rings.n_above, rings_places(&a.rings));
+    printf("counters: %zu letters; steps: %zu tries kept of %zu; binder: %zu units heard whole, settled %d\n", a.cs.n_letters, a.st.n_kept,
+           a.st.n_tries, holarchy_registers_units(&a.reg), a.reg.settled);
+    athena_free(&a);
+}
+
+/* ---- the persistence line (athena check) -------------------------------------------------------------------------------- */
+
+enum { SIDE = 8, LINES = 480 };
+
+static size_t ones(size_t n) {
+    size_t k = 0;
+    for (; n; n >>= 1) k += n & 1;
+    return k;
+}
+
+/* A small world of her kinds: a sentence, a sum, a bracketed phrase and a named square a line each, over and over. A square is SIDE
+ * by SIDE pixels lit or not (octets 1 and 0), one of three figures (a box, a bar, a slope) by the ones among a count's places, named
+ * by a capital before it. */
+static unsigned char *world(size_t lines, size_t *n) {
+    const char *subject[4] = {"the cat", "the dog", "a bird", "my aunt"}, *verb[4] = {"saw", "fed", "met", "heard"};
+    const char *object[4] = {"the fox", "a cow", "her son", "the king"};
+    size_t cap = lines * 256;
+    unsigned char *out = malloc(cap);
+    *n = 0;
+    for (size_t s = 0; s < lines; s++) {
+        size_t j = s * 37 % 64, a = s * 7 % 50, b = s * 13 % 50;
+        *n += (size_t)snprintf((char *)out + *n, cap - *n, "%s %s %s.\n%zu+%zu=%zu\n(%s (%s) %s)\n", subject[j % 4], verb[j / 4 % 4], object[j / 16 % 4],
+                               a, b, a + b, verb[s % 4], object[s / 4 % 4], subject[s / 16 % 4]);
+        size_t figure = ones(s) % 3, aside = ones(3 * s + 1) % 2;
+        out[(*n)++] = (unsigned char)"BRS"[figure];
+        for (size_t r = 0; r < SIDE; r++)
+            for (size_t c = 0; c < SIDE; c++) {
+                bool in = r >= 1 && r <= 6, lit;
+                if (figure == 0) lit = in && c >= 1 && c <= 6 && (r == 1 || r == 6 || c == 1 || c == 6);
+                else if (figure == 1) lit = in && (c == 3 + aside || c == 4 + aside);
+                else lit = in && (c + 1 == r + aside || c == r + aside);
+                out[(*n)++] = (unsigned char)(lit ^ ((s * 7 + r * 3 + c * 5) % 29 == 0));
+            }
+        out[(*n)++] = '\n';
+    }
+    return out;
+}
+
+static unsigned char *file_of(const char *path, size_t *n) {
+    FILE *f = fopen(path, "rb");
+    if (!f) refuse("a state to read back");
+    fseek(f, 0, SEEK_END), *n = (size_t)ftell(f), fseek(f, 0, SEEK_SET);
+    unsigned char *b = malloc(*n + 1);
+    if (fread(b, 1, *n, f) != *n) refuse("a state to read back");
+    fclose(f);
+    return b;
+}
+
+static void run_check(void) {
+    size_t n;
+    unsigned char *w = world(LINES, &n);
+    size_t half = n / 2;
+    while (half < n && w[half - 1] != '\n') half++;
+    Made m = {.levels = 2, .places = 8, .kinds = 2, .first = 0, .sight = true, .bound = true};
+    char dir[64];
+    snprintf(dir, sizeof dir, "/tmp/athena-check-%ld", (long)getpid());
+    if (mkdir(dir, 0700)) refuse("a directory for the check");
+    char *s1 = path_in(dir, "after-a"), *s2 = path_in(dir, "one"), *s3 = path_in(dir, "two");
+    static Athena one, two;
+    made(&one, m);
+    athena_hear_places(&one, w, half), athena_save(&one, s1);
+    athena_hear_places(&one, w + half, n - half), athena_save(&one, s2);
+    made(&two, m), athena_load(&two, s1);
+    athena_hear_places(&two, w + half, n - half), athena_save(&two, s3);
+    size_t n2, n3;
+    unsigned char *b2 = file_of(s2, &n2), *b3 = file_of(s3, &n3);
+    size_t at = 0;
+    while (at < n2 && at < n3 && b2[at] == b3[at]) at++;
+    printf("athena persists: a world of %zu octets heard in two halves as %zu places, by one Athena and by another that read the first's "
+           "state after the first half: %s\n", n, m.places, n2 == n3 && at == n2 ? "the same state, octet for octet" : "states that differ");
+    printf("what she holds: %zu and %zu vertices, rings of %zu places and %zu figures, %zu letters of the counters, %zu tries of the steps "
+           "kept, %zu units the binder heard whole (settled %d)\n", two.h.lv[0].m.n_v, two.h.lv[1].m.n_v, rings_places(&two.rings), two.rings.n_figure,
+           two.cs.n_letters, two.st.n_kept, holarchy_registers_units(&two.reg), two.reg.settled);
+    if (n2 != n3 || at != n2) fprintf(stderr, "athena check: states of %zu and %zu octets part at octet %zu\n", n2, n3, at);
+    const char *prompts[] = {"the cat ", "12+3", "(fed ", "B"};
+    for (size_t i = 0; i < sizeof prompts / sizeof *prompts; i++) {
+        printf("after '%s' one says '", prompts[i]), said(&one, prompts[i], 24, stdout);
+        printf("' and the other '"), said(&two, prompts[i], 24, stdout), printf("'\n");
+    }
+    unlink(s1), unlink(s2), unlink(s3), rmdir(dir);
+    free(s1), free(s2), free(s3), free(b2), free(b3), free(w);
+    athena_free(&one), athena_free(&two);
+}
+
+int main(int argc, char **argv) {
+    const char *why = "";
+    bool here = argc > 1 && !strcmp(argv[1], "check"), there = false; /* the check: the processor standing in, or `card` */
+    for (int i = 1; i < argc; i++)
+        if (!strcmp(argv[i], "card=here")) here = true, argv[i--] = argv[--argc];
+        else if (!strcmp(argv[i], "card")) there = true, here = false, argv[i--] = argv[--argc];
+    card = here ? card_here() : card_open(&why);
+    if (!card && there) fprintf(stderr, "athena: no card: %s\n", why), exit(1);
+    if (!card) card = card_here(); /* the processor stands in where no card answers */
+    crew = crew_open(0);
+    if (argc >= 2 && !strcmp(argv[1], "check")) run_check();
+    else if (argc == 3 && !strcmp(argv[1], "new")) run_new(argv[2]);
+    else if (argc == 4 && !strcmp(argv[1], "hear")) run_hear(argv[2], argv[3]);
+    else if (argc >= 4 && !strcmp(argv[1], "ask")) run_ask(argv[2], argv[3], argc - 4, argv + 4);
+    else if ((argc == 4 || argc == 5) && !strcmp(argv[1], "say")) run_say(argv[2], argv[3], argc == 5 ? strtoull(argv[4], NULL, 10) : 64);
+    else if (argc == 3 && !strcmp(argv[1], "talk")) run_talk(argv[2]);
+    else if (argc == 3 && !strcmp(argv[1], "status")) run_status(argv[2]);
+    else fprintf(stderr, "usage: athena new|hear|ask|say|talk|status DIR ..., or athena check\n"), exit(1);
+    crew_close(crew), card_close(card);
+    return 0;
+}

@@ -339,6 +339,10 @@ void holarchy_registers_free(Registers *r);
 Knower holarchy_registers(Registers *r);
 size_t holarchy_registers_edges(const Registers *r, size_t *hits, size_t *tries); /* how many edges, and their hits and tries */
 size_t holarchy_registers_units(const Registers *r); /* how many units it has heard whole */
+/* The binder written whole (io->out), or read back into one made as it was (holarchy_registers_init, the caller's fields set): its
+ * counts, its cut and its margins, the units it has heard whole, its edges and seconds, and every place's passage. Astra's returns
+ * (earned, anchor, conditional, portable, prior, remember, roles, extend-cut) are not written yet: a binder with one is refused. */
+void holarchy_registers_io(Io *io, Registers *r);
 
 /* A saying's three calls. Cleared, holding no unit, every unit worth `rest`; unit u of level 0 laid, or laid again, with tilt
  * `tilt` (to 2^-16) and weight `weight` (NONE: its count); and what it says of the next letter where level 0's run stands at

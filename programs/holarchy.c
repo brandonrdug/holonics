@@ -1,6 +1,6 @@
 /* holarchy.c: the holarchy's lines (reference/HOLARCHY.txt, derived by reference/holarchy.py), `holarchy panel` (a panel's prompts
  * answered, run_panel) and `holarchy free` (a long write for the reads, run_free). */
-#include "athena/athena.h"
+#include "panel.h"
 #include "holarchy/holarchy.h"
 #include "ring/ring.h"
 #include "transport/voice.h"
@@ -1119,9 +1119,9 @@ static void dissect_margins(const Holarchy *h, const Registers *r, const Rings *
 /* The laboratory's knowers, given at the places her order leaves for them (athena_know): for one plan each. */
 typedef struct { size_t levels; UnitAge *ua; Walls *wl; Classes *cls; Steps *ust; UnitsTold *ut; } Lab;
 
-static void lab_know(Athena *a, const char *name, Knower k) { a->knower_name[a->h.n_knowers] = name, holarchy_know(&a->h, k); }
+static void lab_know(Athena *a, const char *name, Knower k) { athena_know_one(a, name, k); }
 
-static void lab_slot(void *ctx, Athena *a, int slot) {
+static void lab_slot(void *ctx, Athena *a, size_t slot) {
     const Lab *l = ctx;
     Holarchy *h = &a->h;
     if (slot == SLOT_FIRST) {
@@ -1186,8 +1186,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     Holarchy *h = &a.h;
     Rings *rings = &a.rings;
     Registers *reg = &a.reg;
-    knower_name = a.knower_name;
-    a.hers = hers, a.budget = budget, a.log = stderr, a.save_to = save_to, a.save_at = save_at, a.load_from = load_from;
+    a.hers = hers, a.clock = now_ms, a.budget = budget, a.log = stderr, a.save_to = save_to, a.save_at = save_at, a.load_from = load_from;
     Cadence entry = {.relative=cycle};
     if (meter) rings->entry = &entry, rings->boundary = &h->lv[0].m;
     rings->timed = timed, rings->relative = relative, rings->unpaired = unpaired, rings->eligible = eligible;
@@ -1224,6 +1223,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     if (kinded_on) h->kinded = kinds_of, h->n_kinded = 256;
     Lab lab = {levels, &ua, &wl, &cls, &ust, &ut};
     athena_know(&a, lab_slot, &lab);
+    knower_name = a.knower_name;
     size_t W = hold_lg((size_t)1 << (SPAN_PLACES >> 1)); /* the bits a letter */
     if (places > 1) {
         size_t bulk = tail && tail < got ? got - tail : got; /* the octets heard as many places */
@@ -1355,11 +1355,12 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
             if (h->knower[j].self == reg) h->knower[j].says = inert_says;
     }
     part[P_TAIL] = part[P_TAIL] ? now_ms() - part[P_TAIL] : 0;
+    size_t times[2] = {0, 0};
     Panel questions = {.rows = panel, .gauged = gauged, .prices = prices, .asks = asks, .shown = {shown_path, shown_path2},
                        .shown_n = {shown_n, shown_n2}, .judge = judge_path, .drawn = asked_out, .taught = !notaught, .forks = forks,
-                       .trace_begin = trace_begin, .trace_end = trace_end};
-    athena_ask(&a, &questions, stdout, stderr);
-    part[P_PANEL] = a.asked_ms, part[P_SIGHT] = a.sight_ms;
+                       .trace_begin = trace_begin, .trace_end = trace_end, .times = times};
+    panel_ask(&a, &questions, stdout, stderr);
+    part[P_PANEL] = times[0], part[P_SIGHT] = times[1];
     { /* the pairs the counters keep in their word; the tries the steps keep and what each foretold; where the seconds went */
         size_t launches = 0, ns = 0, waited = card ? (card_waited(card, &launches, &ns) * 1000000000u + ns) / 1000000u : 0, wall = now_ms() - part[0];
         fprintf(stderr, "seconds: wall=%zu ms, the cores waiting on the card %zu ms (%zu launches), the cores alone %zu ms; largest:", wall, waited, launches, wall - waited);

@@ -55,7 +55,8 @@ static inline size_t runs_child(Runs *R, size_t at, size_t sym, size_t n) { /* t
     if (R->node[at].kid_len == R->node[at].kid_cap) {
         size_t ncap = room_past(R->node[at].kid_len + 1), noff = R->n_kid;
         if (ckd_add(&R->n_kid, R->n_kid, ncap)) refuse("a tree's runs");
-        R->kid = room_for(R->kid, &R->kid_cap, R->n_kid, sizeof *R->kid);
+        R->kid = nought_for(R->kid, &R->kid_cap, R->n_kid, sizeof *R->kid); /* a run's room not yet a child's holds nought: a state is
+                                                                              * written whole and the same each time */
         if (R->node[at].kid_len) memcpy(R->kid + noff, R->kid + R->node[at].kid_off, R->node[at].kid_len * sizeof *R->kid);
         R->node[at].kid_off = noff, R->node[at].kid_cap = ncap;
     }

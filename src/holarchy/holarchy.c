@@ -2570,15 +2570,33 @@ static void runs_loaded(FILE *f, Runs *R) {
     R->kid = get_run(f, &R->n_kid, sizeof *R->kid), R->kid_cap = R->n_kid + 1;
     R->gone = get_run(f, &R->n_gone, sizeof *R->gone), R->gone_cap = R->n_gone + 1;
 }
-static void lendings_saved(FILE *f, const Lending *g, size_t n) {
+static void lendings_saved(FILE *f, const Lending *g, size_t n) { /* field by field: a state is written the same each time it is the same */
     put_n(f, n);
-    for (size_t j = 0; j < n; j++) put(f, &g[j], sizeof g[j]), runs_saved(f, &g[j].runs);
+    for (size_t j = 0; j < n; j++) {
+        size_t lh[] = {g[j].span, g[j].at, g[j].dead, g[j].held};
+        put(f, lh, sizeof lh), runs_saved(f, &g[j].runs);
+    }
 }
 static Lending *lendings_loaded(FILE *f, size_t *n, size_t *cap) {
-    *n = get_n(f), *cap = *n + 1;
-    Lending *g = nought(*cap, sizeof *g);
-    for (size_t j = 0; j < *n; j++) get(f, &g[j], sizeof g[j]), memset(&g[j].runs, 0, sizeof g[j].runs), runs_loaded(f, &g[j].runs);
+    *n = get_n(f), *cap = *n ? *n + 1 : 0;
+    Lending *g = *n ? nought(*cap, sizeof *g) : NULL; /* none: a place parked takes her own (park), and so its room is not lost */
+    for (size_t j = 0; j < *n; j++) {
+        size_t lh[1 << 1 << 1];
+        get(f, lh, sizeof lh), g[j] = (Lending){.span = lh[0], .at = lh[1], .dead = lh[1 + 1], .held = lh[1 + 1 + 1]}, runs_loaded(f, &g[j].runs);
+    }
     return g;
+}
+
+/* What the head and the levels leave out: the binder's cut as level 0 last took it, the last unit level 1 heard at her place, each
+ * of level 1's ports' first letter, the units the lendings took while she said, and where her writing stood. */
+static void holarchy_more(Io *io, Holarchy *h) {
+    if (h->voiced) refuse("a holarchy that voices its class written: its saying is not written yet");
+    io_size(io, &h->cut0_of), io_run(io, &h->cut0, &h->n_cut0, &h->cut0_cap, sizeof *h->cut0);
+    io_size(io, &h->last_unit), io_run(io, &h->first, &h->n_first, &h->first_cap, sizeof *h->first);
+    io_size(io, &h->wrote_from), io_run(io, &h->wrote, &h->n_wrote, &h->wrote_cap, sizeof *h->wrote);
+    io_fixed(io, &h->wrote_in, h->n_wrote, sizeof *h->wrote_in);
+    if (!io->out) h->wrote_in = resized(h->wrote_in, h->wrote_cap, sizeof *h->wrote_in); /* its room the units' (holarchy_say) */
+    io_size(io, &h->said_class), io_size(io, &h->said_units), io_bool(io, &h->writing), io_bool(io, &h->say_began);
 }
 
 void holarchy_save(Holarchy *h, void *file) {
@@ -2590,7 +2608,8 @@ void holarchy_save(Holarchy *h, void *file) {
     for (size_t k = 0; k < h->n; k++) {
         const Level *L = &h->lv[k];
         size_t lh[] = {L->n_units, L->at, L->held, L->heard, L->most, L->n_places, L->cuts, L->stretched};
-        put_run(f, lh, sizeof lh / sizeof *lh, sizeof *lh), simplex_save(&L->m, f), runs_saved(f, &L->runs);
+        put_run(f, lh, sizeof lh / sizeof *lh, sizeof *lh), simplex_save(&L->m, f);
+        runs_saved(f, &L->runs);
         put(f, L->unit_node, L->n_units * sizeof *L->unit_node), put(f, L->places, L->n_places * sizeof *L->places);
         put_run(f, L->unit_gone, L->n_unit_gone, sizeof *L->unit_gone), put_run(f, L->unit_wait, L->n_unit_wait, sizeof *L->unit_wait);
     }
@@ -2598,6 +2617,7 @@ void holarchy_save(Holarchy *h, void *file) {
     for (size_t p = 0; p < h->n_places; p++) lendings_saved(f, h->places[p].lending, h->places[p].n_lending), put_n(f, h->places[p].prompt_at);
     put(f, h->through, h->counted_cap * sizeof *h->through), put(f, h->ended, h->counted_cap * sizeof *h->ended);
     hold_save(&h->hold, f);
+    holarchy_more(&(Io){f, true}, h);
     if (card) holarchy_lay(h, card);
 }
 
@@ -2624,11 +2644,81 @@ void holarchy_load(Holarchy *h, void *file) {
         free(L->unit_gone), L->unit_gone = get_run(f, &L->n_unit_gone, sizeof *L->unit_gone), L->unit_gone_cap = L->n_unit_gone + 1;
         free(L->unit_wait), L->unit_wait = get_run(f, &L->n_unit_wait, sizeof *L->unit_wait), L->unit_wait_cap = L->n_unit_wait + 1;
     }
-    h->lending = lendings_loaded(f, &h->n_lending, &h->lending_cap);
-    h->n_places = n_places, h->places_cap = n_places + 1, h->places = nought(h->places_cap, sizeof *h->places);
+    lendings_free(h->lending, h->n_lending), h->lending = lendings_loaded(f, &h->n_lending, &h->lending_cap);
+    for (size_t p = 0; p < h->n_places; p++) lendings_free(h->places[p].lending, h->places[p].n_lending);
+    free(h->places), h->n_places = n_places, h->places_cap = n_places + 1, h->places = nought(h->places_cap, sizeof *h->places);
     for (size_t p = 0; p < n_places; p++) h->places[p].lending = lendings_loaded(f, &h->places[p].n_lending, &h->places[p].lending_cap), h->places[p].prompt_at = get_n(f);
     h->through = resized(h->through, h->counted_cap + 1, sizeof *h->through), h->ended = resized(h->ended, h->counted_cap + 1, sizeof *h->ended);
     get(f, h->through, h->counted_cap * sizeof *h->through), get(f, h->ended, h->counted_cap * sizeof *h->ended);
-    hold_load(&h->hold, f);
+    hold_load(&h->hold, f), holarchy_more(&(Io){f, false}, h);
     if (card) holarchy_lay(h, card);
 }
+
+/* ---- the binder written whole and read back (holarchy_registers_io) ------------------------------------------------------ */
+
+static void io_row(Io *io, Row *w) { io_run(io, &w->at, &w->n, &w->cap, sizeof *w->at); }
+
+static void io_runs(Io *io, Runs *R) {
+    io_run(io, &R->node, &R->n_nodes, &R->node_cap, sizeof *R->node); /* a node is words alone */
+    io_run(io, &R->kid, &R->n_kid, &R->kid_cap, sizeof *R->kid), io_run(io, &R->gone, &R->n_gone, &R->gone_cap, sizeof *R->gone);
+}
+
+static void io_bits(Io *io, BitField *b) { io_run(io, &b->w, &b->words, &b->cap, sizeof *b->w); }
+
+static void io_review(Io *io, Review *v) {
+    io_size(io, &v->clock.tick), io_size(io, &v->clock.places), io_size(io, &v->clock.lower), io_bool(io, &v->revise);
+}
+
+static void io_reach(Io *io, Reach *g) {
+    io_row(io, &g->hist), io_row(io, &g->regs), io_row(io, &g->stretch), io_row(io, &g->text);
+    size_t *word[] = {&g->from, &g->last, &g->open, &g->pending, &g->units, &g->second, &g->second_before, &g->hub, &g->hub_at,
+                      &g->remaining, &g->branches, &g->told, &g->at, &g->hits, &g->tries, &g->y1, &g->y2, &g->text_from};
+    for (size_t i = 0; i < sizeof word / sizeof *word; i++) io_size(io, word[i]);
+    io_review(io, &g->order), io_bool(io, &g->apart);
+    if (g->recent.n || g->recent.at) refuse("a passage's recent returns written: theirs is not written yet");
+}
+
+void holarchy_registers_io(Io *io, Registers *r) {
+    io_word(io, "binder");
+    if (r->earned || r->anchor || r->conditional || r->portable || r->conditioned || r->remember || r->roles || r->extend_cut || r->priced ||
+        r->surplus || r->paths || r->review || r->boundary || r->exchange_rule != NO_EXCHANGE || r->n_exchange || r->prior.n || r->pending_n ||
+        r->offers || r->condition.by || r->role.by || r->stationary.ports || r->adjacent)
+        refuse("a binder with Astra's returns written: theirs is not written yet");
+    size_t K = r->kinds;
+    io_size(io, &K);
+    if (K != r->kinds) refuse("a binder of other kinds");
+    bool room = r->pair != NULL;
+    io_bool(io, &room);
+    if (room && !io->out) binder_room(r);
+    if (room) { /* its counts of each symbol, pair and triple; the separators and rests of this cut and the last; what it said */
+        io_fixed(io, &r->pair, K * K, sizeof *r->pair), io_fixed(io, &r->tri, hold_product(K * K, K, "the triples"), sizeof *r->tri);
+        io_fixed(io, &r->count, K, sizeof *r->count), io_bytes(io, r->sep, (K << 1 << 1) * sizeof *r->sep);
+        io_fixed(io, &r->said, K, sizeof *r->said), io_bytes(io, r->agreed, K * sizeof *r->agreed);
+    }
+    size_t *word[] = {&r->heard, &r->seen, &r->stride, &r->kept, &r->space, &r->was_space, &r->reads, &r->n_units, &r->here, &r->cut_k,
+                      &r->published};
+    for (size_t i = 0; i < sizeof word / sizeof *word; i++) io_size(io, word[i]);
+    bool *truth[] = {&r->settled, &r->wants, &r->any, &r->was_any, &r->any_agreed, &r->cut_short};
+    for (size_t i = 0; i < sizeof truth / sizeof *truth; i++) io_bool(io, truth[i]);
+    io_size(io, &r->unit_cap);
+    io_fixed(io, &r->unit_n, r->unit_cap, sizeof *r->unit_n), io_fixed(io, &r->unit_seen, r->unit_cap, sizeof *r->unit_seen);
+    io_runs(io, &r->edges), io_row(io, &r->tally), io_runs(io, &r->seconds), io_runs(io, &r->cedges), io_row(io, &r->ctally);
+    io_runs(io, &r->cross), io_runs(io, &r->links), io_runs(io, &r->encounters);
+    size_t reaches = r->n_reach;
+    io_size(io, &reaches);
+    if (!io->out) { /* the passages it had let go, and as many made as were written */
+        for (size_t k = 0; k < r->n_reach; k++) free(r->reach[k].hist.at), free(r->reach[k].regs.at), free(r->reach[k].stretch.at), free(r->reach[k].text.at);
+        free(r->reach), r->reach = nought(reaches + 1, sizeof *r->reach), r->n_reach = reaches;
+    }
+    for (size_t k = 0; k < r->n_reach; k++) io_reach(io, &r->reach[k]);
+    io_run(io, &r->cut_order, &r->n_cut_order, NULL, sizeof *r->cut_order), io_run(io, &r->cut_cost, &r->n_cut_cost, NULL, sizeof *r->cut_cost);
+    bool vetoes = r->veto_in != NULL;
+    io_bool(io, &vetoes);
+    if (vetoes) io_fixed(io, &r->veto_in, K, sizeof *r->veto_in), io_fixed(io, &r->veto_all, K, sizeof *r->veto_all);
+    if (vetoes && !io->out) r->veto_cap = K + 1;
+    io_bits(io, &r->honoured), io_bits(io, &r->previous), io_bits(io, &r->connectors);
+    io_run(io, &r->visits, &r->visits_cap, NULL, sizeof *r->visits), io_run(io, &r->rates, &r->rates_cap, NULL, sizeof *r->rates);
+    for (size_t a = 0; a < 1 + 1; a++)
+        for (size_t b = 0; b <= HOLD_FRACTION; b++) io_review(io, &r->check_role.by[a][b]);
+}
+

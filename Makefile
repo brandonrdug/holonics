@@ -1,10 +1,13 @@
 # The library and its programs (docs/NETWORK.md). Every module is a directory of src/ holding its header, its C and its card kernels
-# (<module>.card.c), all C23, which clang builds for both media; every program in programs/ is linked against the library.
+# (<module>.card.c), all C23, which clang builds for both media; every program in programs/ is linked against the library and the
+# panel's questions (programs/panel.c), the instrument that measures her.
 #
 #   make              the programs; every warning an error, an implicit narrowing or change of sign among them
 #   make check        the lines held three ways: the reference arithmetic, the programs, the programs under the sanitizers; with the
 #                     medium's face sweep run with the processor standing
-#                     in for the card (each module's .card.c is built for both media)
+#                     in for the card (each module's .card.c is built for both media). Athena's persistence line (reference/
+#                     ATHENA.txt) is an equality of her own states, which no reference can derive: the program and the sanitized
+#                     program hold it
 #   make card         the card's kernels, one PTX image a module (build/card/<module>.ptx), which the driver compiles for its card
 #   make check-card   the programs' lines with their card steps run on the card, which must be the same lines
 #   make clean        removes build/
@@ -22,23 +25,24 @@ KERNELS  := $(wildcard src/*/*.card.c)
 LIB      := $(wildcard src/*/*.c)
 HEADERS  := $(wildcard src/*/*.h)
 IMAGES   := $(addprefix build/card/,$(notdir $(KERNELS:.card.c=.ptx)))
-PROGRAMS := numbers simplex waves holarchy hold rings transport
+PROGRAMS := numbers simplex waves holarchy hold rings transport athena
+PANEL    := programs/panel.c programs/panel.h
 
 vpath %.card.c $(sort $(dir $(KERNELS)))
 
 all: $(PROGRAMS:%=build/%)
 
-build/%: programs/%.c $(LIB) $(HEADERS)
+build/%: programs/%.c $(LIB) $(HEADERS) $(PANEL)
 	@mkdir -p build
-	$(CC) $(CFLAGS) -o $@ $< $(LIB) $(LDLIBS)
+	$(CC) $(CFLAGS) -o $@ $< $(LIB) programs/panel.c $(LDLIBS)
 
-build/sanitized/%: programs/%.c $(LIB) $(HEADERS)
+build/sanitized/%: programs/%.c $(LIB) $(HEADERS) $(PANEL)
 	@mkdir -p build/sanitized
-	$(CC) $(SANITIZE) -o $@ $< $(LIB) $(LDLIBS)
+	$(CC) $(SANITIZE) -o $@ $< $(LIB) programs/panel.c $(LDLIBS)
 
-build/threaded/%: programs/%.c $(LIB) $(HEADERS)
+build/threaded/%: programs/%.c $(LIB) $(HEADERS) $(PANEL)
 	@mkdir -p build/threaded
-	$(CC) $(THREADED) -o $@ $< $(LIB) $(LDLIBS)
+	$(CC) $(THREADED) -o $@ $< $(LIB) programs/panel.c $(LDLIBS)
 
 build/card/%.ptx: %.card.c $(HEADERS)
 	@mkdir -p build/card
@@ -67,18 +71,21 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) card
 	build/rings | diff - reference/RINGS.txt
 	build/sanitized/rings | diff - reference/RINGS.txt
 	build/rings card=here | diff - reference/RINGS.txt
+	build/athena check card=here | diff - reference/ATHENA.txt
+	build/sanitized/athena check card=here | diff - reference/ATHENA.txt
 	python3 -I reference/transport.py | diff - reference/TRANSPORT.txt
 	build/transport card=here | diff - reference/TRANSPORT.txt
 	build/sanitized/transport | diff - reference/TRANSPORT.txt
 	python3 tools/test_transport.py build/sanitized/transport
 
-check-card: build/numbers build/simplex build/hold build/holarchy build/rings build/transport card
+check-card: build/numbers build/simplex build/hold build/holarchy build/rings build/transport build/athena card
 	build/numbers card | diff - reference/NUMBERS.txt
 	build/simplex card | diff - reference/SIMPLEX.txt
 	build/hold card | diff - reference/HOLD.txt
 	build/holarchy card | diff - reference/HOLARCHY.txt
 	build/rings card | diff - reference/RINGS.txt
 	build/transport card | diff - reference/TRANSPORT.txt
+	build/athena check card | diff - reference/ATHENA.txt
 	python3 tools/test_transport.py build/transport card
 
 clean:

@@ -813,14 +813,18 @@ void hold_save(const Hold *h, void *file) {
     put_run(f, head, sizeof head / sizeof *head, sizeof *head), put(f, h->seq, h->n_seq * sizeof *h->seq);
     for (size_t p = 0; p < h->n_place; p++) put_run(f, h->place[p].seq, h->place[p].n, sizeof *h->place[p].seq);
     for (size_t c = 0; c < h->n_cls; c++) {
-        const Class *k = &h->cls[c];
-        put(f, k, sizeof *k), put(f, k->tilt, k->n_tilt * sizeof *k->tilt), put(f, k->by_sym, k->n_tilt * sizeof *k->by_sym);
+        const Class *k = &h->cls[c]; /* field by field: a state is written the same each time it is the same */
+        size_t ch[] = {k->n_tilt, k->rest_num, k->rest_den, k->unit, k->held};
+        put(f, ch, sizeof ch), put(f, k->tilt, k->n_tilt * sizeof *k->tilt), put(f, k->by_sym, k->n_tilt * sizeof *k->by_sym);
     }
     put(f, h->trans, hold_product(h->n_cls, h->n_cls, "the classes' following") * sizeof *h->trans);
 }
 
 void hold_load(Hold *h, void *file) {
-    FILE *f = file; /* into a hold made (hold_init), its crew and card kept */
+    FILE *f = file; /* into a hold made (hold_init), its crew and card kept, what it held let go */
+    classes_free(h);
+    for (size_t k = 0; k < h->n_place; k++) free(h->place[k].seq);
+    free(h->place), h->place = NULL;
     size_t n_head, *head = get_run(f, &n_head, sizeof(size_t));
     if (n_head != 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) refuse("a hold saved otherwise");
     h->n_seq = head[0], h->here = head[1], h->n_place = head[1 + 1], h->heard = head[1 + 1 + 1], h->longest = head[1 << 1 << 1];
@@ -828,11 +832,16 @@ void hold_load(Hold *h, void *file) {
     free(head);
     h->seq_cap = h->n_seq + 1, h->seq = resized(h->seq, h->seq_cap, sizeof *h->seq), get(f, h->seq, h->n_seq * sizeof *h->seq);
     h->place_cap = h->n_place + 1, h->place = nought(h->place_cap, sizeof *h->place);
-    for (size_t p = 0; p < h->n_place; p++) h->place[p].seq = get_run(f, &h->place[p].n, sizeof *h->place[p].seq), h->place[p].cap = h->place[p].n + 1;
+    for (size_t p = 0; p < h->n_place; p++) { /* none: a place entered takes what is heard (hold_enter), and so its room is not lost */
+        h->place[p].seq = get_run(f, &h->place[p].n, sizeof *h->place[p].seq), h->place[p].cap = h->place[p].n + 1;
+        if (!h->place[p].n) free(h->place[p].seq), h->place[p].seq = NULL, h->place[p].cap = 0;
+    }
     h->cls = nought(h->n_cls + 1, sizeof *h->cls);
     for (size_t c = 0; c < h->n_cls; c++) {
         Class *k = &h->cls[c];
-        get(f, k, sizeof *k), k->tilt = nought(k->n_tilt + 1, sizeof *k->tilt), k->by_sym = nought(k->n_tilt + 1, sizeof *k->by_sym);
+        size_t ch[1 + 1 + 1 + 1 + 1];
+        get(f, ch, sizeof ch), *k = (Class){.n_tilt = ch[0], .rest_num = ch[1], .rest_den = ch[1 + 1], .unit = ch[1 + 1 + 1], .held = ch[1 << 1 << 1]};
+        k->tilt = nought(k->n_tilt + 1, sizeof *k->tilt), k->by_sym = nought(k->n_tilt + 1, sizeof *k->by_sym);
         get(f, k->tilt, k->n_tilt * sizeof *k->tilt), get(f, k->by_sym, k->n_tilt * sizeof *k->by_sym);
     }
     size_t t = hold_product(h->n_cls, h->n_cls, "the classes' following");

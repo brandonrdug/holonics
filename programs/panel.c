@@ -1,11 +1,12 @@
-/* ask.c: a panel's questions asked of Athena after she has heard (athena.h), moved here from `holarchy panel` as it stood on
- * December 17 (main fd678b3d5), every row and count it printed the same.
+/* panel.c: a panel's questions asked of Athena after she has heard (src/athena), by `holarchy panel` and `athena ask` alike: the
+ * instrument that measures her, not a part of her. Moved from `holarchy panel` as it stood on December 17 (main fd678b3d5),
+ * every row and count it printed the same.
  *
  * Questions over forked processes, alone on the cores and off the card, each question beginning where the hearing left her, so the
  * answers (`size` octets each, shared) are the same from one process as from many. A row of text carries on only her carried
- * remainders, kept before the forks and taken again as each begins (athena_afresh); a raster carries the rings' phases and the
+ * remainders, kept before the forks and taken again as each begins (panel_afresh); a raster carries the rings' phases and the
  * figures' weights too, so from question `alone` on each is a process of its own, forked before any row is asked there. */
-#include "athena/athena.h"
+#include "panel.h"
 
 #include <sched.h>
 #include <stdlib.h>
@@ -20,40 +21,50 @@ static size_t now_ms(void) {
     return clock_gettime(CLOCK_MONOTONIC, &ts), (size_t)ts.tv_sec * 1000u + (size_t)(ts.tv_nsec / 1000000L);
 }
 
-static void keep(Athena *a, Simplex *m) {
-    a->kept = room_for(a->kept, &a->kept_cap, a->n_kept + 1, sizeof *a->kept);
-    a->kept[a->n_kept] = (Kept){m, m->remainder, m->n_places, malloc(m->n_places * sizeof *m->places + 1)};
-    if (m->n_places) memcpy(a->kept[a->n_kept].places, m->places, m->n_places * sizeof *m->places);
-    a->n_kept++;
+typedef struct { Simplex *m; size_t remainder, n; word *places; } Kept; /* a medium's remainders as the hearing left them */
+static Kept *kept;
+static size_t n_kept, kept_cap;
+
+/* The rings' whole turns, named for the questions' processes where the card is (rings_named): a room shared with them, a slot to a
+ * process, where a question puts its turn and waits, and her own process, holding the card, names it and says so. */
+typedef struct { size_t n, F, slot; unsigned char *room; } Apart;
+static Apart apart;
+static size_t ask_slot; /* the slot of the process asking, set as it is forked */
+
+static void keep(Simplex *m) {
+    kept = room_for(kept, &kept_cap, n_kept + 1, sizeof *kept);
+    kept[n_kept] = (Kept){m, m->remainder, m->n_places, malloc(m->n_places * sizeof *m->places + 1)};
+    if (m->n_places) memcpy(kept[n_kept].places, m->places, m->n_places * sizeof *m->places);
+    n_kept++;
 }
 
-void athena_keep(Athena *a) {
-    for (size_t i = 0; i < a->n_kept; i++) free(a->kept[i].places);
-    a->n_kept = 0;
-    for (size_t k = 0; k < a->h.n; k++) keep(a, &a->h.lv[k].m);
-    keep(a, &a->mouth);
+void panel_keep(Athena *a) {
+    for (size_t i = 0; i < n_kept; i++) free(kept[i].places);
+    n_kept = 0;
+    for (size_t k = 0; k < a->h.n; k++) keep(&a->h.lv[k].m);
+    keep(&a->mouth);
 }
 
-void athena_afresh(Athena *a) { /* a question begins: her remainders as the hearing left them, and no crew came with the process */
+void panel_afresh(Athena *a) { /* a question begins: her remainders as the hearing left them, and no crew came with the process */
     Holarchy *h = &a->h;
-    for (size_t i = 0; i < a->n_kept; i++) {
-        Simplex *m = a->kept[i].m;
-        m->places = room_for(m->places, &m->places_cap, a->kept[i].n + 1, sizeof *m->places);
-        memcpy(m->places, a->kept[i].places, a->kept[i].n * sizeof *m->places), m->n_places = a->kept[i].n, m->remainder = a->kept[i].remainder;
+    for (size_t i = 0; i < n_kept; i++) {
+        Simplex *m = kept[i].m;
+        m->places = room_for(m->places, &m->places_cap, kept[i].n + 1, sizeof *m->places);
+        memcpy(m->places, kept[i].places, kept[i].n * sizeof *m->places), m->n_places = kept[i].n, m->remainder = kept[i].remainder;
     }
     h->hold.crew = NULL;
     for (size_t k = 0; k < h->n; k++) h->lv[k].m.crew = NULL;
     a->rings.crew = NULL;
 }
 
-static size_t *apart_state(const Athena *a, size_t slot) { return (size_t *)(a->apart.room + slot * a->apart.slot); }
+static size_t *apart_state(size_t slot) { return (size_t *)(apart.room + slot * apart.slot); }
 
 static void named_apart(void *ctx, const Met *as_heard, const Met *moved, const size_t *w, size_t *fin) { /* a question's side */
-    const Athena *a = ctx;
-    size_t *state = apart_state(a, a->ask_slot), L = (a->apart.F + 1) << 1;
+    (void)ctx;
+    size_t *state = apart_state(ask_slot), L = (apart.F + 1) << 1;
     Met *m = (Met *)(state + 1);
-    size_t *ws = (size_t *)(m + (a->apart.n << 1)), *fs = ws + L;
-    memcpy(m, as_heard, a->apart.n * sizeof *m), memcpy(m + a->apart.n, moved, a->apart.n * sizeof *m), memcpy(ws, w, L * sizeof *ws);
+    size_t *ws = (size_t *)(m + (apart.n << 1)), *fs = ws + L;
+    memcpy(m, as_heard, apart.n * sizeof *m), memcpy(m + apart.n, moved, apart.n * sizeof *m), memcpy(ws, w, L * sizeof *ws);
     __atomic_store_n(state, 1, __ATOMIC_RELEASE);
     while (__atomic_load_n(state, __ATOMIC_ACQUIRE) != 1 + 1) sched_yield();
     memcpy(fin, fs, L * sizeof *fin), __atomic_store_n(state, 0, __ATOMIC_RELEASE);
@@ -62,11 +73,11 @@ static void named_apart(void *ctx, const Met *as_heard, const Met *moved, const 
 static bool named_served(Athena *a, size_t slots) { /* her side: each turn put, named; whether any was */
     bool any = false;
     for (size_t k = 0; k < slots; k++) {
-        size_t *state = apart_state(a, k), L = (a->apart.F + 1) << 1;
+        size_t *state = apart_state(k), L = (apart.F + 1) << 1;
         if (__atomic_load_n(state, __ATOMIC_ACQUIRE) != 1) continue;
         Met *m = (Met *)(state + 1);
-        size_t *ws = (size_t *)(m + (a->apart.n << 1)), *fs = ws + L;
-        rings_named(&a->rings, m, m + a->apart.n, ws, fs), __atomic_store_n(state, 1 + 1, __ATOMIC_RELEASE), any = true;
+        size_t *ws = (size_t *)(m + (apart.n << 1)), *fs = ws + L;
+        rings_named(&a->rings, m, m + apart.n, ws, fs), __atomic_store_n(state, 1 + 1, __ATOMIC_RELEASE), any = true;
     }
     return any;
 }
@@ -90,11 +101,11 @@ static unsigned char *asked_apart(Athena *a, size_t forks, size_t n, size_t alon
     Rings *rings = &a->rings;
     bool served = a->card && card_processors(a->card) > 1 && rings->zoned && rings->n_ring && rings->n_figure;
     if (served) { /* the whole turns named on the card, for every process */
-        a->apart = (Apart){rings_places(rings), rings->n_figure, 0, NULL};
-        a->apart.slot = sizeof(size_t) + (a->apart.n << 1) * sizeof(Met) + (((a->apart.F + 1) << 1) << 1) * sizeof(size_t);
-        a->apart.room = mmap(NULL, ways * a->apart.slot + 1, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
-        if (a->apart.room == MAP_FAILED) refuse("a room shared with the questions");
-        rings->apart = named_apart, rings->apart_ctx = a;
+        apart = (Apart){rings_places(rings), rings->n_figure, 0, NULL};
+        apart.slot = sizeof(size_t) + (apart.n << 1) * sizeof(Met) + (((apart.F + 1) << 1) << 1) * sizeof(size_t);
+        apart.room = mmap(NULL, ways * apart.slot + 1, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+        if (apart.room == MAP_FAILED) refuse("a room shared with the questions");
+        rings->apart = named_apart, rings->apart_ctx = NULL;
     }
     size_t *next = mmap(NULL, sizeof *next, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0); /* the next question past the
                                                          * rows, taken by whichever process is free: a name's drawings are one
@@ -107,7 +118,7 @@ static unsigned char *asked_apart(Athena *a, size_t forks, size_t n, size_t alon
         if (worker[w] < 0) refuse("a panel worker");
         if (!worker[w]) {
             crew_loose(a->crew); /* not on core 0 with the rest */
-            a->ask_slot = w;
+            ask_slot = w;
             for (size_t job; (job = __atomic_fetch_add(next, 1, __ATOMIC_RELAXED)) < tasks;) {
                 size_t i = job - alone < groups ? alone + (job-alone)*stride : job - groups + grouped;
                 pid_t c = fork();
@@ -132,7 +143,7 @@ static unsigned char *asked_apart(Athena *a, size_t forks, size_t n, size_t alon
         }
         if (!any) sched_yield();
     }
-    if (served) rings_surface(rings, NULL), munmap(a->apart.room, ways * a->apart.slot + 1), a->apart.room = NULL; /* and off it again */
+    if (served) rings_surface(rings, NULL), munmap(apart.room, ways * apart.slot + 1), apart.room = NULL; /* and off it again */
     munmap(next, sizeof *next);
     free(worker);
     return all;
@@ -150,7 +161,7 @@ static size_t letter_cost(const Holarchy *h) { /* what the letter she has just h
 static size_t heard_back(Athena *a, const char *prompt, const size_t *sym, size_t n, size_t *zero, size_t *flows) {
     Holarchy *h = &a->h;
     size_t spent = 0;
-    athena_afresh(a), holarchy_reset(h);
+    panel_afresh(a), holarchy_reset(h);
     for (const char *c = prompt; *c; c++) holarchy_hear(h, (unsigned char)*c);
     for (size_t i = 0; i < n; i++) {
         holarchy_hear(h,sym[i]);
@@ -215,7 +226,7 @@ static void ask_row(void *ctx, size_t i, unsigned char *answer) { /* a panel's r
     const Panel *p = r->p;
     Answer *receipt = (Answer *)answer;
     char *line = r->line[i], prompt[4096], out[WRITE_BYTES], *tab1 = strchr(line, '\t'), *tab2 = strchr(tab1 + 1, '\t');
-    athena_afresh(r->a), *tab1 = *tab2 = 0;
+    panel_afresh(r->a), *tab1 = *tab2 = 0;
     size_t w = 0, ref = 0, at = 0, cap = sizeof receipt->text, named = h->asked_names; /* the line, then the units the question named */
     for (const char *c = tab1 + 1; *c; c++) /* the prompt as she hears it: \n a line end, \t a tab */
         if (c[0] == '\\' && (c[1] == 'n' || c[1] == 't')) prompt[w++] = c[1] == 'n' ? '\n' : '\t', c++;
@@ -266,7 +277,7 @@ static void ask_drawn(void *ctx, size_t i, unsigned char *out) { /* a name asked
     if (i % g->asks) return; /* asked with the name's first */
     for (size_t a = 0; a < g->asks; a++, out += g->each) {
         size_t name = g->names[i / g->asks], lit = 0, named;
-        if (!a) athena_afresh(g->a);
+        if (!a) panel_afresh(g->a);
         holarchy_reset(h), holarchy_hear(h, '\n'), holarchy_hear(h, name), holarchy_hear(h, first);
         for (size_t k = 1; k < g->turn; k++) {
             size_t y = holarchy_say(h);
@@ -281,7 +292,7 @@ static void ask_shown(void *ctx, size_t q, unsigned char *out) { /* a raster she
     const Sight *g = ctx;
     Holarchy *h = &g->a->h;
     if (g->hearing) g->hearing->vote = (TurnVote){NONE,NONE,NONE,0,0};
-    athena_afresh(g->a), holarchy_reset(h), holarchy_hear(h, '\n');
+    panel_afresh(g->a), holarchy_reset(h), holarchy_hear(h, '\n');
     for (size_t k = 0; k < g->turn; k++) holarchy_hear(h, g->shown[q * g->line_n + 1 + k]);
     size_t said = holarchy_say(h);
     memcpy(out, &said, sizeof said);
@@ -293,7 +304,7 @@ static void ask_began(void *ctx, size_t i, unsigned char *out) { /* a name alone
     Holarchy *h = &g->a->h;
     if (i % g->asks) return;
     for (size_t a = 0; a < g->asks; a++, out += sizeof(size_t)) {
-        if (!a) athena_afresh(g->a);
+        if (!a) panel_afresh(g->a);
         holarchy_reset(h), holarchy_hear(h, '\n'), holarchy_hear(h, g->names[i / g->asks]);
         size_t said = holarchy_say(h);
         memcpy(out, &said, sizeof said);
@@ -411,7 +422,7 @@ static void gauge(Athena *a, const Panel *p, char (*line)[4096], size_t n_rows, 
     free(row), free(by_kind), free(first);
 }
 
-void athena_ask(Athena *a, const Panel *p, FILE *out, FILE *log) {
+void panel_ask(Athena *a, const Panel *p, FILE *out, FILE *log) {
     Holarchy *h = &a->h;
     Rings *rings = &a->rings;
     Card *card = a->card;
@@ -447,7 +458,7 @@ void athena_ask(Athena *a, const Panel *p, FILE *out, FILE *log) {
         if (shown && fread(shown + n_shown1 * line_n, 1, p->shown_n[1] * line_n, sf2) == p->shown_n[1] * line_n) n_shown += p->shown_n[1];
         fclose(sf2);
     }
-    athena_keep(a);
+    panel_keep(a);
     Rows rows = {a, p, line};
     size_t each = sizeof(Answer);
     if (drawing && (turn > each - 2 * sizeof(size_t))) refuse("a drawing beyond the panel slot");
@@ -460,7 +471,8 @@ void athena_ask(Athena *a, const Panel *p, FILE *out, FILE *log) {
     gauge(a, p, line, n_rows, answers, each, log);
     fflush(out), free(line);
     fprintf(log, "asked: nothing taught, units the questions named=%zu, the panel and the rasters asked in %zu ms\n", h->asked_names,
-            a->asked_ms = now_ms() - asked_from);
+            now_ms() - asked_from);
+    if (p->times) p->times[0] = now_ms() - asked_from;
     size_t sight_from = now_ms();
     if (drawing) {
         unsigned char *drawn = answers + n_rows * each;
@@ -537,7 +549,7 @@ void athena_ask(Athena *a, const Panel *p, FILE *out, FILE *log) {
         }
         holarchy_ask(h, true), rings->unnamed = false;
         if (card) rings_surface(rings, NULL); /* and off it again for the processes */
-        athena_keep(a); /* what the teaching left her with */
+        panel_keep(a); /* what the teaching left her with */
         unsigned char *after = asked_apart(a, p->forks, n_names * asks, 0, n_names, asks, sizeof(size_t), ask_began, &g);
         for (size_t i = 0, said; i < n_names * asks; i++) memcpy(&said, after + i * sizeof said, sizeof said), began += said - pixel_first < pixel_kinds;
         munmap(after,n_names*asks*sizeof(size_t)+1);
@@ -545,5 +557,5 @@ void athena_ask(Athena *a, const Panel *p, FILE *out, FILE *log) {
     }
     munmap(answers,(n_rows+n_names*asks+n_shown)*each+1);
     free(shown);
-    a->sight_ms = now_ms() - sight_from;
+    if (p->times) p->times[1] = now_ms() - sight_from;
 }
