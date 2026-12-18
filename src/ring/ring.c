@@ -1854,13 +1854,22 @@ static bool value(const Steps *s, const Try *num, const size_t *kind, size_t n, 
 
 /* The kinds no digit that every label the reading heard begins with, into out (room for the longest label): a numeral it writes
  * begins with them too. Returns how many. */
-static size_t frame(const Steps *s, const Try *t, const Try *num, size_t *out) {
-    size_t n = 0, shortest = NONE;
-    for (size_t j = 0; j < t->n_labels; j++) shortest = t->label_n[j] < shortest ? t->label_n[j] : shortest;
-    for (size_t i = 0; t->n_labels && i < shortest; i++) {
-        size_t k = t->label[0][i];
+static bool numeral_ends(const Steps *s, const Try *num, const size_t *label, size_t n) { /* a label ending in a digit of the reading */
+    return n && label[n - 1] < s->kinds && num->digit[label[n - 1]] != NONE;
+}
+
+static size_t frame(const Steps *s, const Try *t, const Try *num, size_t *out) { /* of the labels that end in a digit (a web line's
+                                                                                   * "'btnNext'>\r" after "=" had left the sums none) */
+    size_t n = 0, shortest = NONE, first = NONE;
+    for (size_t j = 0; j < t->n_labels; j++)
+        if (numeral_ends(s, num, t->label[j], t->label_n[j])) {
+            shortest = t->label_n[j] < shortest ? t->label_n[j] : shortest;
+            if (first == NONE) first = j;
+        }
+    for (size_t i = 0; first != NONE && i < shortest; i++) {
+        size_t k = t->label[first][i];
         bool all = k >= s->kinds || num->digit[k] == NONE;
-        for (size_t j = 1; j < t->n_labels && all; j++) all = t->label[j][i] == k;
+        for (size_t j = first + 1; j < t->n_labels && all; j++) all = !numeral_ends(s, num, t->label[j], t->label_n[j]) || t->label[j][i] == k;
         if (!all) break;
         out[n++] = k;
     }
@@ -2298,9 +2307,11 @@ void steps_follow(Steps *s, size_t sym) {
     c->line[c->n_line++] = sym;
 }
 
-void steps_rest(Steps *s) { /* and every stretch being heard let go: what comes next does not follow it */
+void steps_rest(Steps *s) { /* and every stretch being heard let go: what comes next does not follow it; she alone tells now (her
+                              * state written as many places told: asked after it was read back, she built no label she had not
+                              * heard, and her unsaid sums fell to 90 of 200 at 1 GiB) */
     Course *c = course_of(s);
-    c->n_line = 0;
+    c->n_line = 0, s->tellers = false;
     for (size_t k = 0; k < c->n_since; k++) c->since[k].open = false;
 }
 

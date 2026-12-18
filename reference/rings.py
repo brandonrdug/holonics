@@ -1371,7 +1371,7 @@ class Steps:
     @staticmethod
     def frame(t, found):
         """The kinds no digit that every label the reading heard begins with: a numeral it writes begins with them too."""
-        labels, out = list(t["labels"]), []
+        labels, out = [label for label in t["labels"] if label and found[3].get(label[-1]) is not None], []   # those ending in a digit
         for i in range(min((len(label) for label in labels), default=0)):
             k = labels[0][i]
             if found[3].get(k) is not None or any(label[i] != k for label in labels):
