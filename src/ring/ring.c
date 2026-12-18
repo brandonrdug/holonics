@@ -617,17 +617,16 @@ size_t rings_exits(const Rings *r, const size_t *fin, size_t F, size_t *tilt, si
     size_t whole = 0, followed = 0, *given = nought(r->n_figure + 1, sizeof *given);
     if (!F) given[r->closed] = one;
     else {
-        /* A figure with no observations on this boundary can be the
-         * best explanation of the interior. If it sets the common scale,
-         * every figure able to speak here can be shifted to zero before
-         * the one with no evidence is skipped below. */
+        /* A figure with no observations on this boundary can be the best explanation of the interior. Were it to set the common
+         * scale, every figure able to speak here would be rounded to nought before it is skipped below (Astra's `eligible`, her
+         * rule since December 18: a new figure nothing has followed sets no scale). */
         size_t low = NONE, most = 0;
         for (size_t f = 0; f < F; f++) {
-            if (r->eligible && !r->figure[f].after.len && !r->figure[f].then) continue;
+            if (!r->figure[f].after.len && !r->figure[f].then) continue;
             if (fin[(f << 1) + 1] < low) low = fin[(f << 1) + 1];
         }
         for (size_t f = 0; f < F; f++) {
-            if (r->eligible && !r->figure[f].after.len && !r->figure[f].then) continue;
+            if (!r->figure[f].after.len && !r->figure[f].then) continue;
             given[f] = ring_aligned(fin[f << 1], fin[(f << 1) + 1] - low);
             if (given[f] > most) most = given[f];
         }
@@ -3126,7 +3125,7 @@ void rings_io(Io *io, Rings *r) {
     io_size(io, &K), io_size(io, &first);
     if (K != r->kinds || first != r->first) refuse("rings of other kinds");
     if (!io->out) figures_free(r), tried_free(r);
-    bool *truth[] = {&r->reading, &r->eligible, &r->unpaired, &r->unnamed, &r->fine, &r->wait_closed, &r->whole, &r->knows, &r->heard_close,
+    bool *truth[] = {&r->reading, &r->unpaired, &r->unnamed, &r->fine, &r->wait_closed, &r->whole, &r->knows, &r->heard_close,
                      &r->undealt, &r->q_said, &r->in_run, &r->centred, &r->zoned, &r->by_name, &r->follows, &r->origin};
     for (size_t i = 0; i < sizeof truth / sizeof *truth; i++) io_bool(io, truth[i]);
     size_t *word[] = {&r->predicted, &r->unsupported, &r->heard, &r->ticks, &r->last, &r->root, &r->places, &r->contexts, &r->bands, &r->nodes,
