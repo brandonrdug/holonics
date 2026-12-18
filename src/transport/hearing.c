@@ -18,7 +18,7 @@ static bool read_turn(void *self, const Met *raw, size_t n, size_t period, bool 
         for (size_t i = 0; i < h->groups; i++) h->audition[i] = (Auditions){0};
         for (size_t i = 0; i < h->room; i++) h->by[i] = (Evidence){0};
     }
-    h->x = room_for(h->x, &h->cap, n, sizeof *h->x);
+    h->x = nought_for(h->x, &h->cap, n, sizeof *h->x); /* nought past the turn: written whole */
     memset(h->counts, 0, h->kinds * sizeof *h->counts);
     h->grade = 0;
     for (size_t i = 0; i < n; i++) {
@@ -115,3 +115,50 @@ void hearing_free(Hearing *h) {
     free(h->by), free(h->x), free(h->counts), free(h->audition);
     *h = (Hearing){0};
 }
+
+static void io_evidence(Io *io, Evidence *e) { io_size(io, &e->wins), io_size(io, &e->losses), io_size(io, &e->trials), io_size(io, &e->last); }
+
+void hearing_io(Io *io, Hearing *h) {
+    io_word(io, "second reader");
+    Comparisons *c = &h->fit;
+    size_t rule = h->rule, kinds = h->kinds;
+    io_size(io, &rule), io_size(io, &kinds);
+    if (rule != h->rule || kinds != h->kinds) refuse("a second reader of another rule or kinds");
+    size_t *chart[] = {&c->chart.times, &c->chart.channels, &c->chart.levels, &c->chart.width};
+    Chart was = c->chart;
+    for (size_t i = 0; i < sizeof chart / sizeof *chart; i++) io_size(io, chart[i]);
+    if (!io->out) { /* the comparisons made again on the chart written, on the card it reads with */
+        Chart now = c->chart;
+        c->chart = was, comparisons_free(c);
+        if (now.levels) comparisons_init(c, now, h->card);
+    }
+    io_size(io, &c->n), io_size(io, &c->heard), io_size(io, &c->work), io_bool(io, &c->ready);
+    io_fixed(io, &c->label, c->n, sizeof *c->label);
+    if (!io->out) c->cap = c->n + 1;
+    size_t edges = c->op.edges, width = c->op.width;
+    io_size(io, &edges);
+    if (c->chart.levels) io_bytes(io, c->input, width * sizeof *c->input);
+    io_fixed(io, &c->response, edges, sizeof *c->response); /* a ratio is two words */
+    size_t n = edges * width;
+    Ratio *w = io->out ? NULL : nought(n + 1, sizeof *w);
+    if (io->out && c->card) w = nought(n + 1, sizeof *w), card_get(c->card, w, c->op.weight, n * sizeof *w);
+    io_bytes(io, io->out && !c->card ? c->weight : w, n * sizeof *w);
+    if (!io->out) {
+        c->op.edges = edges;
+        if (!c->card) free(c->weight), c->weight = w, w = NULL;
+        else if (n) card_hold(c->card, c->op.weight, n * sizeof *w), card_put(c->card, c->op.weight, w, n * sizeof *w),
+                    card_hold(c->card, c->op.response, edges * sizeof(Ratio)), card_hold(c->card, c->op.partial, edges * c->op.lanes * sizeof(Ratio));
+    }
+    free(w);
+    io_size(io, &h->room);
+    if (!io->out) free(h->by), h->by = nought(h->room + 1, sizeof *h->by);
+    for (size_t i = 0; i < h->room; i++) io_evidence(io, &h->by[i]);
+    io_evidence(io, &h->pooled);
+    io_size(io, &h->grade), io_size(io, &h->delay), io_size(io, &h->tested);
+    io_size(io, &h->cap), io_fixed(io, &h->x, h->cap, sizeof *h->x), io_fixed(io, &h->counts, h->kinds, sizeof *h->counts);
+    size_t *verdict[] = {&h->forecast.winner, &h->forecast.next, &h->forecast.potential, &h->forecast.wins, &h->forecast.defeats,
+                         &h->vote.figure, &h->vote.pair, &h->vote.potential, &h->vote.granted, &h->vote.unsupported};
+    for (size_t i = 0; i < sizeof verdict / sizeof *verdict; i++) io_size(io, verdict[i]);
+    io_size(io, &h->groups), io_fixed(io, &h->audition, h->groups, sizeof *h->audition); /* auditions are words alone */
+}
+

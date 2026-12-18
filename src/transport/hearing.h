@@ -27,4 +27,8 @@ typedef struct {
 TurnReader hearing_init(Hearing *h, size_t kinds, Card *card);
 void hearing_detach(Hearing *h);
 void hearing_free(Hearing *h);
+/* The second reader written whole (io->out) or read back into one made as it was (hearing_init with its card, the rule set): its
+ * chart's comparisons (their weights brought back from the card and laid again), its record by grade and pooled, the turn last
+ * read. */
+void hearing_io(Io *io, Hearing *h);
 #endif
