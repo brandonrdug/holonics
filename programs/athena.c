@@ -102,9 +102,20 @@ static void along(const Athena *a, size_t moment, size_t most) {
     fputc('\n', stderr);
 }
 
+/* Her state's octets by organ, as it is written: the bound is read off them (K3). */
+static void organ(const Athena *a, FILE *f, const char *name) {
+    static size_t at;
+    static const char *was;
+    size_t here = (size_t)ftell(f);
+    if (was) fprintf(stderr, " %s %zu MB", was, (here - at) >> 20);
+    else fprintf(stderr, "athena: her state by organ:"), (void)a;
+    if (!name) fputc('\n', stderr);
+    at = here, was = name;
+}
+
 static void made(Athena *a, Made m) {
     athena_init(a, crew, card, m), athena_know(a, NULL, NULL);
-    a->clock = now_ms, a->stop = &stopping, a->stop_within = 60000, a->progress = along; /* a segment more than a minute from its end
+    a->clock = now_ms, a->stop = &stopping, a->stop_within = 60000, a->progress = along, a->organ = organ; /* a segment more than a minute from its end
                                                                                           * is let go */
 }
 

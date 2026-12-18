@@ -52,6 +52,8 @@ typedef struct Athena {
     FILE *log;                /* where the hearing says how far it has got, where it says (none: it says nothing) */
     size_t (*clock)(void);    /* the caller's: the time, as a count that grows (none: nothing is timed) */
     void (*progress)(const struct Athena *a, size_t moment, size_t most); /* the caller's: told at each sixteenth of a hearing's moments */
+    void (*organ)(const struct Athena *a, FILE *f, const char *name); /* the caller's: told as her state is written, before each
+                                                                       * organ and at its end (name nought), what has been written */
     const atomic_bool *stop;  /* the caller's: she is to stop. A segment heard as places that would take her past `stop_within` of
                                * the clock more is let go, dropped set, and the caller ends: the asides are not waited for */
     size_t stop_within;

@@ -188,15 +188,23 @@ void athena_io(Io *io, Athena *a) {
     io_size(io, &a->budget), io_size(io, &a->deep_most), io_size(io, &a->line), io_bool(io, &a->hers);
     if (!io->out) athena_bound(a, a->budget, a->deep_most);
     io_size(io, &a->ledger_n), io_fixed(io, &a->ledger, a->ledger_n, 1); /* what she has heard */
+    bool told = io->out && a->organ;
+    if (told) a->organ(a, io->file, "levels");
     if (io->out) rings_settle(&a->rings), holarchy_save(&a->h, io->file);
     else holarchy_load(&a->h, io->file);
+    if (told) a->organ(a, io->file, "counters");
     counters_io(io, &a->cs);
+    if (told) a->organ(a, io->file, "steps");
     steps_io(io, &a->st);
+    if (told) a->organ(a, io->file, "mouth");
     if (io->out) simplex_save(&a->mouth, io->file);
     else simplex_load(&a->mouth, io->file);
+    if (told) a->organ(a, io->file, "figures");
     rings_io(io, &a->rings);
+    if (told) a->organ(a, io->file, "binder");
     holarchy_registers_io(io, &a->reg);
     io_word(io, "whole");
+    if (told) a->organ(a, io->file, NULL);
 }
 
 void athena_save(Athena *a, const char *path) {
