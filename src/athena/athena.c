@@ -1,7 +1,9 @@
 /* athena.c: Athena as one object (athena.h). Her wiring, moved here from `holarchy panel` as it stood on December 17 (main
  * fd678b3d5), every row it answered the same. */
+#define _DEFAULT_SOURCE /* posix_fadvise and madvise: what she has read and written let go from the cache */
 #include "athena/athena.h"
 
+#include <fcntl.h>
 #include <limits.h>
 #include <stdlib.h>
 #include <string.h>
@@ -242,7 +244,10 @@ void athena_save(Athena *a, const char *path) {
     FILE *f = fopen(beside, "wb");
     if (!f) refuse("a state's file");
     athena_io(&(Io){f, true}, a);
-    if (fflush(f) || fsync(fileno(f)) || fclose(f) || rename(beside, path)) refuse("a state written whole");
+    if (fflush(f) || fsync(fileno(f))) refuse("a state written whole");
+    (void)posix_fadvise(fileno(f), 0, 0, POSIX_FADV_DONTNEED); /* its pages let go from the cores' cache, written: a run's memory
+                                                               * counts them (12.7 GB of her state at 1.9 GB heard) */
+    if (fclose(f) || rename(beside, path)) refuse("a state written whole");
     free(beside);
 }
 
@@ -251,6 +256,7 @@ void athena_load(Athena *a, const char *path) {
     if (!f) refuse("a state to read");
     athena_io(&(Io){f, false}, a);
     if (fgetc(f) != EOF) refuse("a state with more than her in it");
+    (void)posix_fadvise(fileno(f), 0, 0, POSIX_FADV_DONTNEED); /* and read */
     fclose(f);
 }
 
