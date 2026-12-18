@@ -493,6 +493,8 @@ typedef struct {
     Vector *left;                     /* what its equations leave of each heard label's steps, then of a placed reading's one and
                                        * of each number its frame begins (lefts), read at left_version (one on) and left_labels */
     size_t n_left, left_version, left_labels;
+    size_t *held, n_held, held_version; /* the columns its equations hold, in order, as they stood at held_version (one on): made
+                                         * before many places tell, read while they do */
     bool dead;
 } Try;
 
