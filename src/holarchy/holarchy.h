@@ -39,6 +39,7 @@
 #include "hold/hold.h"
 #include "simplex/simplex.h"
 #include "holarchy/exposure.h"
+#include "holarchy/prerequisites.h"
 
 typedef struct {
     size_t at, held, heard;
@@ -46,7 +47,8 @@ typedef struct {
     size_t turned;      /* the symbols of the turned band heard in a row before the last (carry) */
 } Run;
 
-enum { CUT_FREE, CUT_WORD, CUT_SEP };
+enum { CUT_FREE, CUT_WORD, CUT_SEP, CUT_INITIAL };
+enum Interval { CONTACTS, DISTANCE, LEFT_FIRST, RIGHT_FIRST };
 
 typedef struct {
     Simplex m;                        /* the level's medium */
@@ -144,6 +146,9 @@ typedef struct {
                                         * letters by a knower of the bottom's own (the program's) */
     size_t n_above, above_cap;
     bool knows_above;
+    /* An optional batch method for a sole knower of the upper symbols.
+     * Reads no state of the medium being updated on the card. */
+    void (*above_moment)(void *self, size_t n, const size_t *place, const size_t *unit);
     void (*above_share)(void *self, Simplex *m); /* set by the caller: a share lent level 1 at her place, before it hears her unit */
     void *above_share_of;
     void (*below_share)(void *self, Simplex *m, size_t at); /* set by the caller: a share lent level 0 at her place, before it
@@ -243,13 +248,18 @@ typedef struct {
                                         * still to come (NONE: none) */
     size_t units, second, second_before; /* the units of the stretch so far, its second unit (NONE: none yet), the stretch before's */
     size_t hub, hub_at;                /* a unit told as the stretch's second, from the stretch before's (NONE: none), and how far */
-    size_t remaining;                   /* share of a proposed path, conditioned on its successful prefix */
+    size_t remaining, branches;         /* path share given its heard prefix, possible alternative openings */
+    Review order;                       /* authority to use an order-specific forecast in this passage */
+    Recent recent;                      /* last heard bits at variable contacts, for this place only */
     size_t told, at, hits, tries, y1, y2; /* the register told (NONE: none), how far, its edge's hits and tries; the last two symbols
                                            * heard */
     bool apart;                        /* the last symbol was another's */
     Row text;                          /* the place's last symbols heard, for the cut: from text_from on */
     size_t text_from;
 } Reach;
+typedef struct {
+    size_t weight, word, most, posterior;
+} Onset;
 typedef struct Registers {
     Holarchy *h;
     size_t kinds;              /* set by the caller: the symbols bound are those below it (nought: none bound) */
@@ -262,6 +272,7 @@ typedef struct Registers {
     bool *sep, *rest, *was_sep, *was_rest; /* by symbol: the separators and the rests, and the last cut's */
     size_t space, was_space;
     bool any, was_any;         /* a cut has been read; the last one was */
+    bool extend_cut, *adjacent, *was_adjacent; /* a second mark can finish an already witnessed boundary */
     bool *agreed, any_agreed;  /* by symbol: a separator of this cut and the last, which level 0 cuts at; any such */
     size_t reads;              /* how often those have moved (level 0 takes them anew) */
     size_t *unit_n, unit_cap;  /* by node of level 0's runs (the units are level 0's: it keeps no trie of its own): how often a unit
@@ -295,14 +306,32 @@ typedef struct Registers {
     Tube *offers;
     size_t offers_cap, offered, arrived;
     Exposure condition, role;
-    Runs cross, links;
+    Partition stationary;
+    bool portable, coupled;
+    Runs cross, links, encounters;
+    Exchange *exchange;
+    struct PairAddress *candidates;
+    size_t candidate_cap;
+    size_t n_exchange, room_exchange;
+    enum ExchangeRule exchange_rule;
+    bool conditioned, mute_prior, nearest;
+    Prerequisites prior;
+    Receipt *pending;
+    size_t pending_n, pending_cap, proposed, jointly;
+    /* Address recognition survives one ordinary census if it was
+     * involved in a paid prediction that actually came true. */
+    bool remember, roles, retain_counts;
+    enum Interval interval;
+    BitField honoured, previous, connectors;
     size_t *visits, visits_cap;
+    Onset *onset;
+    size_t onset_cap, published;
     Tube *rates;
     size_t rates_cap;
     const char *traced;
     Reviews check_role;
-    bool anchor, immediate, review, paths;
-    bool earned, conditional, surplus, boundary, continue_path;
+    bool anchor, immediate, review, paths, grouped;
+    bool earned, conditional, surplus, priced, boundary, continue_path;
     bool no_seconds;           /* disable the stretch-second-unit heuristic (`r->seconds`) for clean ablations */
 } Registers;
 void holarchy_registers_init(Registers *r, Holarchy *h);

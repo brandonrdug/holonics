@@ -2874,6 +2874,28 @@ static void steps_hear_rest(void *self, size_t sym) {
     if (sym < ((Steps *)self)->kinds) heard_rest(self, sym);
 }
 
+typedef struct { Steps *s; size_t n; const size_t *place, *sym; } StepsMoment;
+
+static void steps_part(void *self, size_t core, size_t from, size_t to) {
+    const StepsMoment *m = self;
+    (void)core;
+    steps_hear_at(m->s,m->n,m->place,m->sym,from,to);
+}
+
+void steps_moment(Steps *s, size_t n, const size_t *place, const size_t *sym) {
+    for (size_t i = 0; i < n; ) {
+        /* A new kind may change both the column layout and the cost of
+         * keeping a try. Only parallelise stretches on one such layout. */
+        steps_widen(s,sym[i]);
+        size_t end = i+1, high = place[i];
+        while (end < n && sym[end] < s->kinds && place[end] > high) high = place[end++];
+        steps_enter(s,high);
+        StepsMoment m = {s,end-i,place+i,sym+i};
+        crew_run(s->crew,m.n,steps_part,&m);
+        for (; i < end; i++) steps_enter(s,place[i]), heard_rest(s,sym[i]);
+    }
+}
+
 Knower steps_knower(Steps *s) {
     return (Knower){s, steps_heard, steps_followed, steps_rested, steps_says, false, false, NULL, steps_entered, NULL, steps_telling, steps_says_at,
                     steps_hear_at, steps_hear_rest};

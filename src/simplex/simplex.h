@@ -53,6 +53,10 @@ typedef struct {
     size_t words, cap;
 } BitField; /* one bit a vertex, SPAN_PLACES vertices a span, grown by need */
 
+void bf_set(BitField *b, size_t idx);
+void bf_clear(BitField *b);
+void bf_free(BitField *b);
+
 static inline bool bf_has(const BitField *b, size_t idx) {
     size_t wi = idx / SPAN_PLACES;
     if (wi >= b->words) return false;
@@ -91,6 +95,7 @@ typedef struct {
     size_t *then, then_cap;      /* and what each junction told before it this moment held then */
     bool whole;                  /* told whole (simplex_tell_whole): it holds what its tilt moves, not what its tube learned */
     bool claims;                 /* a share (simplex_lend_share): its masses are parts of the wave, to 2^-16 */
+    bool priced;                 /* this particular share was already priced by its receiver */
     bool escape;                 /* met at the escape (simplex_lend_escape): after the contexts, beside the stretches */
     size_t least;                /* and the least tilt it was told, to 2^-16 */
 } Lent;
@@ -440,6 +445,9 @@ void simplex_lend(Simplex *s, size_t j, const size_t *port, const size_t *mass, 
  * holds their sum and no more. (As counts, a share that claims a hundredth of the wave is held nearly whole until its tube has
  * learned otherwise.) On the cores and, laid, on the card. */
 void simplex_lend_share(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n);
+/* On the cores. Honour this offer's own calibrated fraction of what
+ * reaches it. Leave the unclaimed flow to the remaining junctions. */
+void simplex_hold_share(Simplex *s, size_t j);
 /* The same share met at the escape: after the contexts, just before the stretches and the ground, so it takes only what the
  * contexts hold nothing of (Fable's plan, work 4: the classes of a level's units). On the cores only. */
 void simplex_lend_escape(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n);
@@ -490,6 +498,8 @@ typedef struct {
     void (*enter)(void *self, size_t k);
     /* For a knower beside the contexts that is hers: whether its state is hers now (the rings: a figure held for the turn she is
      * saying). As she says, its share then holds the whole wave that reaches it (simplex_hold_whole). None: whenever she says.
+     * For a share that is not hers to fix, a true hold asks for the
+     * offered fraction itself in both directions (simplex_hold_share).
      * For a tilt at one place: the proposed ratio already includes its earned strength. Apply that ratio as it stands
      * (simplex_tell_whole), both hearing and writing. None: its tube learns the strength. */
     bool (*holds)(void *self);

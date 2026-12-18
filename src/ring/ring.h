@@ -550,6 +550,9 @@ typedef struct {
 void steps_init(Steps *s, size_t kinds);
 void steps_free(Steps *s);
 void steps_hear(Steps *s, size_t sym);
+/* An ordered moment on distinct places. Equivalent to entering the
+ * places and hearing their symbols one by one, including a wider kind. */
+void steps_moment(Steps *s, size_t n, const size_t *place, const size_t *sym);
 void steps_follow(Steps *s, size_t sym); /* a symbol she wrote: the kept tries' line runs on, and nothing is learned */
 void steps_rest(Steps *s);               /* a new prompt: every state at rest, every stretch being heard let go */
 void steps_enter(Steps *s, size_t k);    /* place k's line becomes the one heard, followed and told */

@@ -128,6 +128,19 @@ static void exit_check(void) {
         last = m.lent[0].held;
         simplex_step(&m,1);
     }
+    Tube prior[SPAN_PLACES+1];
+    memcpy(prior,m.lent_tubes[0],sizeof prior);
+    simplex_reset_wave(&m);
+    simplex_lend_share(&m,0,&p,&share,1);
+    simplex_hold_share(&m,0);
+    simplex_flow(&m);
+    if (m.lent[0].held != m.wave/2 || !m.flow[m.port_of[1]]) refuse("a paid fraction was repriced");
+    simplex_step(&m,0);
+    if (memcmp(prior,m.lent_tubes[0],sizeof prior)) refuse("the same return trained a second price");
+    simplex_reset_wave(&m);
+    simplex_lend_share(&m,0,&p,&share,1);
+    simplex_flow(&m);
+    if (m.lent[0].held >= m.wave/2) refuse("a paid fraction escaped its moment");
     simplex_free(&m);
 
     for (size_t wave = 1; wave <= 37; wave++) for (size_t x = 0; x <= wave; x++) {
@@ -165,6 +178,41 @@ static void paired_check(void) {
     for (size_t i = 0; i < 4; i++)
         if (saying_change(&s,&h,i,scale,3)) refuse("a neutral wave moved the lower one");
     saying_free(&s);
+}
+
+/* Three possible spellings share two beginnings. Choose the less
+ * frequent beginning and check that it carries its own continuation. */
+static void onset_check(void) {
+    Holarchy h;
+    holarchy_init(&h,2);
+    Registers r;
+    holarchy_registers_init(&r,&h);
+    r.kinds = 8, r.grouped = r.paths = r.any = r.continue_path = r.earned = r.conditional = true;
+    Knower a = holarchy_registers(&r);
+    a.enter(a.self,0);
+    for (size_t j = 0; j < 8; j++) simplex_ensure_port(&h.lv[0].m,j);
+    Runs *t = &h.lv[0].runs;
+    size_t first = runs_child(t,0,1,NONE), second = runs_child(t,0,2,NONE);
+    size_t a1 = runs_child(t,first,3,NONE), a2 = runs_child(t,first,4,NONE);
+    size_t b = runs_child(t,second,5,NONE);
+    size_t k = runs_child(&r.links,0,8,0);
+    (void)runs_child(&r.links,k,a1,30);
+    (void)runs_child(&r.links,k,a2,20);
+    (void)runs_child(&r.links,k,b,25);
+    r.visits = nought_for(NULL,&r.visits_cap,k+1,sizeof *r.visits);
+    r.visits[k] = 100;
+    Reach *g = r.reach;
+    g->branches = k, g->hub = r.kinds+a1, g->hits = 30, g->tries = 100;
+    size_t share[8],state,rate = exposure_rate(75,100);
+    if (!a.says(a.self,share,8,&state) || share[1] != rate*50/75 || share[1]+share[2] != rate)
+        refuse("the openings spent a different share");
+    size_t retained = r.onset[2].posterior;
+    a.heed(a.self,2);
+    if (g->hub != r.kinds+b || g->hub_at != 1 || g->branches || !retained ||
+        !a.says(a.self,share,8,&state) || share[5] != retained)
+        refuse("the chosen opening lost its continuation");
+    holarchy_registers_free(&r);
+    holarchy_free(&h);
 }
 
 static void recycled_check(void) {
@@ -332,10 +380,48 @@ static void compare_check(Card *card) {
     comparisons_free(&a), comparisons_free(&b);
 }
 
+static void exchange_check(void) {
+    Exchange e = {0};
+    for (size_t i = 0; i < 64; i++) (void)exchange_rate(&e,false,EXCHANGE_EARNED,1);
+    size_t q = exchange_rate(&e,true,EXCHANGE_EARNED,NONE);
+    if (!q || exchange_rate(&e,true,EXCHANGE_DIRECTED,NONE)) refuse("the unused side was already directed");
+    if (exchange_rate(&e,true,EXCHANGE_EARNED,0) != q) refuse("a later outcome changed a past forecast");
+    if (!e.test[1].revise || e.test[0].revise || exchange_rate(&e,true,EXCHANGE_EARNED,NONE) ||
+        !exchange_rate(&e,false,EXCHANGE_EARNED,NONE)) refuse("a disagreement failed to separate the directions");
+    if (!exchange_rate(&e,true,EXCHANGE_POOLED,NONE)) refuse("the shared control was specialised");
+    if (e.both.carried != 64 || e.both.missed != 1 || e.test[1].clock.tick != 1)
+        refuse("a query advanced a contact clock");
+    Exchange shared = {0};
+    for (size_t i = 0; i < 64; i++) (void)exchange_rate(&shared,false,EXCHANGE_SHARED_TIME,1);
+    (void)exchange_rate(&shared,true,EXCHANGE_SHARED_TIME,0);
+    if (shared.test[1].revise || shared.test[1].clock.tick != 65 ||
+        shared.side[1].missed != 1 || exchange_rate(&shared,true,EXCHANGE_SHARED_TIME,NONE) == 0)
+        refuse("a shared clock changed the local history");
+    for (size_t i = 0; i < 4; i++) (void)exchange_rate(&shared,true,EXCHANGE_SHARED_TIME,0);
+    if (!shared.test[1].revise || shared.test[0].revise)
+        refuse("a shared clock blocked a sustained disagreement");
+    /* A refinement can earn a veto even when it never nominates a
+     * letter. Read the same price before and on every arrival. */
+    Offer parent = {q,true};
+    Exchange cold = {0};
+    for (size_t i = 0; i < 32; i++) {
+        Offer before = exchange_offer(&cold,false,EXCHANGE_EARNED,NONE,parent);
+        Offer used = exchange_offer(&cold,false,EXCHANGE_EARNED,0,parent);
+        if (before.rate != used.rate || before.ready != used.ready)
+            refuse("a new contact changed the quotation it received");
+    }
+    if (!cold.refine.revise || exchange_offer(&cold,true,EXCHANGE_EARNED,NONE,parent).ready)
+        refuse("a failed forecast at a more specific contact");
+    for (size_t i = 0; i < 256; i++) (void)exchange_offer(&cold,false,EXCHANGE_EARNED,1,parent);
+    if (cold.refine.revise) refuse("a no longer helpful refinement was kept");
+}
+
 static void check(Card *card) {
     check_subset();
     exit_check();
     paired_check();
+    onset_check();
+    exchange_check();
     recycled_check();
     hearing_check(card);
     cohort_check();
@@ -679,6 +765,42 @@ static void exposure_stream(void) {
     free(key);
 }
 
+/* A whole turn of binary observations. Zero is an unlabeled question,
+ * one and two stand for the two possible outcomes. No answer may be
+ * installed before the last forecast of the same turn. */
+static void prerequisite_stream(int argc, char **argv) {
+    bool single = argc == 3 && !strcmp(argv[2],"single");
+    bool continuous = argc == 3 && !strcmp(argv[2],"continuous");
+    if (argc != 2 && !single && !continuous) refuse("usage: transport prerequisites [single|continuous]");
+    Prerequisites law = {.single=single,.continuous=continuous};
+    Recent r = {0};
+    size_t n, cap = 0;
+    Receipt *heard = NULL;
+    int rc;
+    while ((rc = scanf("%zu",&n)) == 1) {
+        heard = room_for(heard,&cap,n+1,sizeof *heard);
+        for (size_t j = 0; j < n; j++) {
+            Receipt *a = heard+j;
+            if (scanf("%zu %zu",&a->address,&a->value) != 2 || a->value > 2)
+                refuse("a binary receipt");
+            if (j && !!a->value != !!heard->value) refuse("a partially observed turn");
+            for (size_t k = 0; k < j; k++)
+                if (heard[k].address == a->address) refuse("a repeated address in one turn");
+        }
+        for (size_t j = 0; j < n; j++) {
+            Receipt *a = heard+j;
+            a->value = a->value ? a->value-1 : NONE;
+            Condition c = prerequisite(&law,&r,a->address,a->value);
+            printf("%zu %zu %zu %zu %zu\n",c.offer.rate,(size_t)c.offer.ready,c.gain,
+                   c.first == NONE ? 0 : c.first+1,c.second == NONE ? 0 : c.second+1);
+        }
+        if (n && heard->value != NONE) recent_install(&r,heard,n);
+    }
+    if (rc != EOF) refuse("a malformed turn");
+    fprintf(stderr,"prerequisites: tables=%zu heard=%zu active=%zu\n",law.n,r.tick,r.n);
+    free(heard), recent_free(&r), prerequisites_free(&law);
+}
+
 static void decimal(const Count *n) {
     size_t cap = count_width(n)+2;
     char *s = nought(cap,1);
@@ -699,6 +821,42 @@ static void rational_row(const Count *unit, const Pair *a, size_t n) {
 
 static void read_cells(size_t *x, size_t n) {
     for (size_t j = 0; j < n; j++) if (scanf("%zu",x+j) != 1) refuse("an incomplete observation");
+}
+
+static void partition_stream(bool portable, bool coupled) {
+    size_t n,m,y;
+    if (scanf("%zu%zu",&n,&m) != 2) refuse("a field count and an alphabet");
+    Partition r, recent = {0};
+    Review test = {0};
+    partition_init(&r,m);
+    if (coupled) partition_init(&recent,m);
+    r.portable = portable;
+    size_t *key = nought(n,sizeof *key), *p = nought(m,sizeof *p);
+    size_t *q = coupled ? nought(m,sizeof *q) : NULL;
+    int rc;
+    while ((rc = scanf("%zu",&y)) == 1) {
+        if (y == NONE && coupled) {
+            test = (Review){0}; /* new clock, both sets of observations stay */
+            continue;
+        }
+        if (y > m) refuse("a return beyond the alphabet");
+        read_cells(key,n);
+        size_t d = partition_read(&r,key,n,y ? y-1 : NONE,p);
+        if (coupled) {
+            size_t next = partition_read(&recent,key,n,y ? y-1 : NONE,q);
+            if (y ? review_step(&test,p[y-1],q[y-1]) : test.revise) {
+                size_t *swap = p; p = q; q = swap;
+                d = next;
+            }
+        }
+        printf("%zu",d);
+        for (size_t i = 0; i < m; i++) printf(" %zu",p[i]);
+        puts("");
+    }
+    if (rc != EOF) refuse("a missing return");
+    if (r.price) fprintf(stderr,"partition: cost=%zu nodes=%zu\n",r.price[0].best,r.policy.address.n_nodes);
+    partition_free(&r), partition_free(&recent);
+    free(key), free(p), free(q);
 }
 
 /* A denominator of zero signals an observation outside support. Otherwise
@@ -1044,6 +1202,13 @@ static void ages(bool write) {
 }
 
 int main(int argc, char **argv) {
+    if (argc >= 2 && !strcmp(argv[1],"partition")) {
+        bool coupled = argc == 3 && !strcmp(argv[2],"coupled");
+        if (argc > 3 || (argc == 3 && !coupled && strcmp(argv[2],"portable")))
+            refuse("usage: transport partition [portable|coupled]");
+        partition_stream(argc == 3,coupled);
+        return 0;
+    }
     if (argc >= 2 && (!strcmp(argv[1], "align") || !strcmp(argv[1], "relation"))) {
         bool witnessed = argc == 3 && !strcmp(argv[2],"witnessed");
         if (argc > 2 && !witnessed) refuse("usage: transport (align|relation) [witnessed]");
@@ -1055,6 +1220,7 @@ int main(int argc, char **argv) {
     if (argc >= 2 && !strcmp(argv[1], "cohort")) { cohort_stream(argc,argv); return 0; }
     if (argc >= 2 && !strcmp(argv[1], "sheets")) { sheet_stream(argc,argv); return 0; }
     if (argc == 2 && !strcmp(argv[1], "exposure")) { exposure_stream(); return 0; }
+    if (argc >= 2 && !strcmp(argv[1], "prerequisites")) { prerequisite_stream(argc,argv); return 0; }
     if (argc >= 2 && !strcmp(argv[1], "ages")) {
         if (argc > 3 || (argc == 3 && strcmp(argv[2], "write"))) refuse("usage: transport ages [write]");
         ages(argc == 3);

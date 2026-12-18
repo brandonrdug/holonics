@@ -118,8 +118,13 @@ static bool eligible, unpaired, compare, host_compare;
 static enum VoteRule vote_rule;
 static bool meter, cycle, anchor, immediate, review, paths, boundary, continue_path, unitage, age_last, conditional, earned, surplus, timed, relative, exact_age, paired_age;
 static bool notaught;      /* skip the second, unlabelled adaptation pass over the shown turns */
-static bool nobindsec;     /* control without the binder's second-unit rule */
+static bool nobindsec, grouped; /* controls for the binder's second-unit rule */
 static bool mute_returns;  /* identical hearing, suppress only the register vote on the panel */
+static bool portable, coupled;
+static bool priced, extend_cut, remember, roles, retain_counts;
+static enum Interval interval;
+static bool conditioned, single_prior, continuous_prior, mute_prior, nearest;
+static enum ExchangeRule exchange_rule;
 static const char *after;  /* `after=S`: heard at one place, how often she missed the letter after each S in the world */
 static const char *knower_name[16]; /* the knowers' names, in the order known */
 enum { P_START, P_COUNTERS, P_RINGS, P_PLACES, P_TAIL, P_PANEL, P_SIGHT, PARTS }; /* the panel's parts, timed (part[P_START]: when it began) */
@@ -896,6 +901,10 @@ static void units_hear_at(void *self, size_t n, const size_t *place, const size_
 
 static void units_hear_rest(void *self, size_t sym) { (void)self, (void)sym; }
 
+static void units_moment(void *self, size_t n, const size_t *place, const size_t *sym) {
+    steps_moment(self,n,place,sym);
+}
+
 static bool units_says_at(void *self, size_t k, size_t *tilt, size_t n_sym, size_t *state) {
     UnitsTold *u = self;
     const Holarchy *h = u->h;
@@ -1570,8 +1579,10 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     Steps ust; /* the steps of level 1's units (units): their kinds named as they are heard */
     steps_init(&ust, 1), ust.grows = true, ust.crew = crew;
     UnitsTold ut = {&h, &ust, NULL, 0, 0};
-    if (units_known && levels > 1)
+    if (units_known && levels > 1) {
         holarchy_know_above(&h, steps_knower(&ust)), units_last(&ut, places, NONE), knower_name[h.n_knowers] = "units", holarchy_know(&h, units_knower(&ut));
+        if (h.n_above == 1) h.above_moment = units_moment;
+    }
     Registers reg;
     holarchy_registers_init(&reg, &h), reg.others = pixel_first, reg.n_others = sight ? pixel_kinds : 0; /* a raster is the rings' */
     Bracketing bk = {&cs, &reg};
@@ -1580,7 +1591,13 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
                                                        * binder falls back to the classes (on kept-back prose her letters cost 6,253
                                                        * millibits with it, 4,976 without classes: it is asked for alone) */
     reg.no_seconds = nobindsec, reg.earned = earned, reg.conditional = conditional, reg.surplus = surplus;
-    reg.paths = paths, reg.review = review, reg.immediate = immediate, reg.anchor = anchor, reg.boundary = boundary, reg.continue_path = continue_path;
+    reg.portable = portable, reg.coupled = coupled, reg.priced = priced, reg.extend_cut = extend_cut;
+    reg.exchange_rule = exchange_rule;
+    reg.conditioned = conditioned, reg.prior.single = single_prior;
+    reg.prior.continuous = continuous_prior, reg.mute_prior = mute_prior, reg.nearest = nearest;
+    reg.remember = remember, reg.roles = roles, reg.retain_counts = retain_counts, reg.interval = interval;
+    reg.paths = paths, reg.grouped = grouped, reg.review = review, reg.immediate = immediate;
+    reg.anchor = anchor, reg.boundary = boundary, reg.continue_path = continue_path;
     if (bound) knower_name[h.n_knowers] = "registers", holarchy_know(&h, holarchy_registers(&reg));
     if (age_last && levels > 1) knower_name[h.n_knowers] = "unitage", holarchy_know(&h, unit_age_knower(&ua));
     Hearing hearing = {0};
@@ -1730,6 +1747,10 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         fprintf(stderr, "binder heard=%zu settled=%d separators=", reg.heard, reg.settled);
         for (size_t b = 0; b < reg.kinds && reg.sep; b++)
             if (reg.sep[b]) fprintf(stderr, "\\%zu", b);
+        if (reg.adjacent) {
+            fprintf(stderr," initial=");
+            for (size_t b = 0; b < reg.kinds; b++) if (reg.adjacent[b]) fprintf(stderr," \\%zu",b);
+        }
         fprintf(stderr, " rests=");
         for (size_t b = 0; b < reg.kinds && reg.rest; b++)
             if (reg.rest[b]) fprintf(stderr, "\\%zu", b);
@@ -1748,12 +1769,27 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     }
     if (meter) fprintf(stderr, "entrances: nodes=%zu opened=%zu closed=%zu renewed=%zu peak=%zu\n",
                        entry.rate.address.n_nodes,entry.rate.opened,entry.rate.closed,entry.rate.renewed,entry.peak);
+    if (exchange_rule != NO_EXCHANGE) {
+        size_t both = 0, separate = 0, refined = 0;
+        for (size_t i = 0; i < reg.n_exchange; i++) {
+            const Exchange *e = reg.exchange+i;
+            both += e->test[0].clock.tick && e->test[1].clock.tick;
+            separate += (size_t)e->test[0].revise+(size_t)e->test[1].revise;
+            refined += e->refine.revise;
+        }
+        fprintf(stderr,"exchanges: nodes=%zu active=%zu both=%zu separate-sides=%zu refined=%zu\n",
+                reg.encounters.n_nodes,reg.n_exchange,both,separate,refined);
+    }
+    if (conditioned) fprintf(stderr,"prerequisites: tables=%zu proposed=%zu joint=%zu\n",
+                            reg.prior.n,reg.proposed,reg.jointly);
     if (paths) fprintf(stderr,"links: paths=%zu\n",reg.links.n_nodes);
     if (anchor) fprintf(stderr, "anchors: contacts=%zu addresses=%zu opened=%zu closed=%zu renewed=%zu\n", reg.cross.n_nodes,
                         reg.role.address.n_nodes,reg.role.opened,reg.role.closed,reg.role.renewed);
     if (conditional) fprintf(stderr, "conditions: nodes=%zu opened=%zu closed=%zu renewed=%zu\n", reg.condition.address.n_nodes,
                              reg.condition.opened,reg.condition.closed,reg.condition.renewed);
     if (earned) fprintf(stderr, "returns: trials=%zu hits=%zu\n", reg.offered, reg.arrived);
+    if (portable) fprintf(stderr,"portable: nodes=%zu cost=%zu\n",reg.stationary.policy.address.n_nodes,
+                          reg.stationary.price ? reg.stationary.price[0].best : 0);
     if (unitage) fprintf(stderr, "unitage: trials=%zu moved=%zu width=%zu\n", ua.trials, ua.moved, ua.width);
     if (mute_returns) {
         if (!bound) refuse("muting the registers requires bound");
@@ -2155,12 +2191,39 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "unitage=paired")) unitage = exact_age = paired_age = true;
         else if (!strcmp(argv[i], "unitage=ratio")) unitage = exact_age = true;
         else if (!strcmp(argv[i], "timed")) timed = true;
-        else if (!strcmp(argv[i], "links")) earned = boundary = continue_path = anchor = immediate = review = paths = nobindsec = true;
+        else if (!strcmp(argv[i], "links") || !strcmp(argv[i], "links=share")) {
+            earned = boundary = continue_path = anchor = immediate = review = paths = nobindsec = true;
+            grouped = !strcmp(argv[i],"links=share");
+        }
+        else if (!strcmp(argv[i],"anchor=reciprocal") || !strcmp(argv[i],"anchor=shared-time") ||
+                 !strcmp(argv[i],"anchor=directed") || !strcmp(argv[i],"anchor=pooled")) {
+            earned = boundary = continue_path = anchor = immediate = review = true;
+            exchange_rule = !strcmp(argv[i],"anchor=directed") ? EXCHANGE_DIRECTED :
+                !strcmp(argv[i],"anchor=shared-time") ? EXCHANGE_SHARED_TIME :
+                !strcmp(argv[i],"anchor=pooled") ? EXCHANGE_POOLED : EXCHANGE_EARNED;
+        }
         else if (!strcmp(argv[i], "anchor=review")) earned = boundary = continue_path = anchor = immediate = review = true;
         else if (!strcmp(argv[i], "anchor=contact")) earned = boundary = continue_path = anchor = immediate = true;
         else if (!strcmp(argv[i], "anchor")) earned = boundary = continue_path = anchor = true;
         else if (!strcmp(argv[i], "boundary")) earned = boundary = true;
         else if (!strcmp(argv[i], "path")) earned = boundary = continue_path = true;
+        else if (!strcmp(argv[i], "priced")) priced = earned = true;
+        else if (!strcmp(argv[i], "extend-cut")) extend_cut = true;
+        else if (!strcmp(argv[i], "remember=addresses")) remember = true;
+        else if (!strcmp(argv[i], "remember=counts")) retain_counts = true;
+        else if (!strcmp(argv[i], "remember")) remember = roles = true;
+        else if (!strcmp(argv[i], "interval")) interval = DISTANCE;
+        else if (!strcmp(argv[i], "interval=left")) interval = LEFT_FIRST;
+        else if (!strcmp(argv[i], "interval=right")) interval = RIGHT_FIRST;
+        else if (!strcmp(argv[i], "nearest")) nearest = true;
+        else if (!strcmp(argv[i], "prior") || !strcmp(argv[i], "prior=single") ||
+                 !strcmp(argv[i], "prior=continuous") || !strcmp(argv[i], "prior=shadow")) {
+            conditioned = true, single_prior = !strcmp(argv[i],"prior=single");
+            continuous_prior = !strcmp(argv[i],"prior=continuous");
+            mute_prior = !strcmp(argv[i],"prior=shadow");
+        }
+        else if (!strcmp(argv[i], "earned=coupled")) coupled = portable = earned = conditional = true;
+        else if (!strcmp(argv[i], "earned=portable")) portable = earned = conditional = true;
         else if (!strcmp(argv[i], "earned=surplus")) surplus = earned = conditional = true;
         else if (!strcmp(argv[i], "earned=field")) earned = conditional = true;
         else if (!strcmp(argv[i], "earned")) earned = true;
@@ -2214,6 +2277,8 @@ int main(int argc, char **argv) {
             const char *why = "";
             if (!(card = card_open(&why))) fprintf(stderr, "holarchy: no card: %s\n", why), exit(1);
         }
+    if ((conditioned || interval != CONTACTS || remember) && (!bound || exchange_rule == NO_EXCHANGE))
+        refuse("prior, interval and remember need bound and a paired anchor");
     if (cores != 1) crew = crew_open(cores);
     if (argc >= 6 && !strcmp(argv[1], "dissect")) dissecting = true; /* `holarchy dissect`: the panel, dissected */
     if (argc >= 6 && (!strcmp(argv[1], "panel") || !strcmp(argv[1], "dissect"))) {

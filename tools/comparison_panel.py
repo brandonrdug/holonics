@@ -7,6 +7,7 @@ The source has a shape line, then sense, speaker, digit and the turn's
 coordinates as in gesture_panel.py or waves ear. The "levels" flag uses
 the same eight-level chart as sound_raster.py. Only sense zero enters.
 """
+
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import re
@@ -28,10 +29,10 @@ def read(path, levels):
             if int(sense):
                 continue
             values = [int(x) for x in cells.split()]
-            if len(values) != t*d or min(values) < 0:
+            if len(values) != t * d or min(values) < 0:
                 raise ValueError("malformed turn")
             if levels:
-                values = [min(LEVELS-1, x*LEVELS//SCALE) for x in values]
+                values = [min(LEVELS - 1, x * LEVELS // SCALE) for x in values]
             rows.append((int(speaker), int(label), ' '.join(map(str, values)).encode()))
     return shape, rows
 
@@ -39,17 +40,21 @@ def read(path, levels):
 def survey(binary, shape, train, test, card=False):
     # The alphabet also grows after the prediction. A test-only label
     # must remain unavailable even on its second visit.
-    examples = [str(y+1).encode()+b' '+x for _, y, x in train]
-    queries = [b'0 '+x for _, _, x in test]
-    batch = [shape, *examples, *queries, str(2*sys.maxsize+1).encode(), *queries]
-    p = subprocess.run([binary, 'compare', *(['card'] if card else [])], input=b'\n'.join(batch)+b'\n',
-                       check=True, capture_output=True)
+    examples = [str(y + 1).encode() + b' ' + x for _, y, x in train]
+    queries = [b'0 ' + x for _, _, x in test]
+    batch = [shape, *examples, *queries, str(2 * sys.maxsize + 1).encode(), *queries]
+    p = subprocess.run(
+        [binary, 'compare', *(['card'] if card else [])],
+        input=b'\n'.join(batch) + b'\n',
+        check=True,
+        capture_output=True,
+    )
     lines = p.stdout.splitlines()
-    if len(lines) != len(train) + 2*len(test):
+    if len(lines) != len(train) + 2 * len(test):
         raise ValueError("wrong number of responses")
-    lines = lines[len(train):]
-    assert lines[:len(test)] == lines[len(test):]
-    out = [tuple(map(int, l.split())) for l in lines[:len(test)]]
+    lines = lines[len(train) :]
+    assert lines[: len(test)] == lines[len(test) :]
+    out = [tuple(map(int, line.split())) for line in lines[: len(test)]]
     names = {a for _, a, _ in train}
     assert all(y in names for y, *_ in out)
     return out
@@ -70,8 +75,9 @@ def measure(binary, shape, rows, card=False):
             train.reverse()
         elif order == 'by-label':
             width = len({(s, y) for s, y, _ in train})
-            train = [x for i in range(0, len(train), width)
-                     for x in sorted(train[i:i+width], key=lambda v: (v[1], v[0]))]
+            train = [
+                x for i in range(0, len(train), width) for x in sorted(train[i : i + width], key=lambda v: (v[1], v[0]))
+            ]
         answers = survey(binary, shape, train, test, card)
         vote, potential = [sum(a[i] == y for a, (_, y, _) in zip(answers, test, strict=True)) for i in (0, 2)]
         return vote, potential, sum(a[-1] > 0 for a in answers), len(test)
@@ -107,12 +113,12 @@ def folds(ear, world, folder):
     for held, teach, ask in pairs:
         joint = bytearray(data)
         for m, x in zip(slots, teach, strict=True):
-            if len(x) != m.end()-m.start():
+            if len(x) != m.end() - m.start():
                 raise ValueError("different length turns")
-            joint[m.start():m.end()] = x
-        (folder/f'{held}-train').write_bytes(b''.join(teach))
-        (folder/f'{held}-held').write_bytes(b''.join(ask))
-        (folder/f'{held}-joint').write_bytes(joint)
+            joint[m.start() : m.end()] = x
+        (folder / f'{held}-train').write_bytes(b''.join(teach))
+        (folder / f'{held}-held').write_bytes(b''.join(ask))
+        (folder / f'{held}-joint').write_bytes(joint)
         print(f'fold={held} train={len(teach)} held={len(ask)} unchanged={data == joint}')
 
 

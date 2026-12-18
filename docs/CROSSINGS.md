@@ -11,6 +11,8 @@ In both cases it helps to separate three questions.
 These are experiments on the branch. They extend the [ordered contact](TRANSPORT.md) and
 [learned preservation](PRESERVATION.md). A separate [change of instrument](RELATIONS.md) learns which readings remain possible across different spatial charts and unknown delays. The clocks count opportunities at a particular
 boundary. Time spent in another part of the machine need not advance them.
+[Returns](RETURNS.md) asks how two earlier decisions can govern one later choice,
+and which address and role information can survive a reset.
 
 ## One word, several clocks
 
@@ -85,6 +87,97 @@ and cost almost exactly one bit. The middle walk with fixed edge order has local
 the receiver exploits. The experiment also prints B alone and the opposite field order.
 The two joint orders differ in the middle. This is finite block balance. No result here
 depends on the normality of digits of a particular transcendental number.
+
+### Normality in the observed alphabet
+
+[NormalPhases.lean](../lean/HolonicsResearch/HNN/NormalPhases.lean) uses
+every overlapping block in the stated alphabet. The definition by averages
+of arbitrary tests on finite words is proved equivalent to the usual
+limiting frequency of each word. Let A and B be two digit streams, normal
+**as a pair** in the product alphabet. Let the letters form a finite additive
+group of size q, for example addition modulo q. Put Y = A+B pointwise.
+
+1. Each of A, B and Y is normal. Every pair is normal. The two recodings
+   of the product alphabet are bijections. The triple omits whole words
+   already at length one when q > 1.
+2. Give a fixed rule the current A and the last k pairs of A and Y,
+   including the actual previous answers. Its limiting fraction correct
+   on Y is exactly 1/q. The same holds for B. In a uniform length k+1
+   block every possible past and current cue has q equally represented
+   responses. Only one can be the rule's choice.
+3. Together the two current cues determine Y. Even if the time-independent
+   response table were unknown, a finite prefix suffices to identify it
+   among all tables on those two cues. Every input pair must occur. This
+   result gives no useful upper bound on when the last required pair arrives.
+
+The second claim concerns a single rule and any **fixed** k. It does not
+cover a clock with unbounded state or a rule that sees both current cues.
+The result is conditional on joint normality in the chosen alphabet.
+It proves no normality result for a particular constant, and makes no
+assumption that a change of radix preserves the same digit observations.
+
+### A portable price and a price in time
+
+[Partition](../src/holarchy/exposure.c) gives every possible return one
+part of the pulse, then divides the remaining U−q by the q counts with one
+pseudocount each. Here 2 ≤ q ≤ U. The order of the ports determines
+who receives a rounding remainder. One challenge prices the **whole**
+allocation on the realised outcome. [Partition.lean](../lean/HolonicsResearch/HNN/Partition.lean)
+extends the stake bound to any finite branching history.
+
+The portable reading keeps the complete supplied fields. A node with n
+visits and counts cᵢ costs
+
+    Σ_{j=0}^{n−1} L(q+j) − Σᵢ Σ_{j=1}^{cᵢ} L(j).
+
+L is the same finite-place log table as in the medium. On a new observation
+pay just the two changed terms. Give a nonterminal node one bit for the
+choice between that direct table and the total price of its children. Compare
+them from the leaf back to the root, taking the direct reading on a tie.
+An interaction that pays can keep the path through a marginal field with
+no gain alone. A previously unseen address falls back to its parent.
+
+Lean proves that at every **fixed** address a permutation of the receipts
+leaves this price unchanged for any common log table. The tests compare
+both the final quotes and the price to an independent batch calculation
+using the same addressed outcomes. Reordering the actual world may change
+which addresses a higher-level learner discovers. The bound is about the
+evidence available at a boundary.
+
+Run `python3 tools/phase_panel.py build/transport radices`. Each teaching
+period visits every length-two word on the first two voices, and hence
+on each of the other pairs, once. Repeat whole periods for at least 8,192
+events. Test on a different tour of those same words, without updating,
+giving a one-cue reader the previous pair as well. The joint reader sees
+both current letters. The alphabet is given. Every rule has seen the
+complete table. This tests order and calibration on a known support.
+
+| Radix | Held | Either cue with past | Both current cues | Same joint choices against Y+1 |
+|---:|---:|---:|---:|---:|
+| 2 | 16 | 8 | 16 | 0 |
+| 3 | 81 | 27 | 81 | 0 |
+| 5 | 625 | 125 | 625 | 0 |
+| 10 | 10,000 | 1,000 | 10,000 | 0 |
+
+In base ten all the following readers had the same numbers correct.
+Their costs in bits per held return were quite different.
+
+| Reading | A with past | B with past | Both now |
+|---|---:|---:|---:|
+| One binary account per return, normalised | 5.952 | 6.024 | 1.038 |
+| One renewable partition | 4.855 | 4.989 | 0.12347 |
+| Portable partition | 3.322 | 3.322 | 0.12336 |
+| Full Laplace table | 3.322 | 3.322 | 0.12315 |
+
+On the earlier **unmarked reversal**, however, the portable partition
+answered only 382 of the last 4,096 correctly. The renewable one answered
+4,096. `transport partition coupled` begins with the portable reading and
+lets the recent one earn the right to replace it, and vice versa. It too
+answered 4,096 on the reversal. But carrying its decision over to the
+different tour kept the overconfidence of the recent one-cue readings.
+Marking an origin change with SIZE_MAX withdraws the permission to use
+that chronology, keeping both tables. The next unlabelled tests then give
+the portable results. The origin change is supplied in this last control.
 
 ## Spending one budget
 
@@ -401,6 +494,8 @@ of the incoming branch. The subsequent rows are replays here.
 | Share on disagreements (`compare`) | 2,214 | 2,361 |
 | Same with `unpaired` | 2,214 | 2,365 |
 | `eligible compare=frontier` | 2,320 | 2,268 |
+| `eligible compare=reserve` | 2,409 | 2,393 |
+| `eligible compare=local` | 2,412 | 2,385 |
 
 The two figure controls used `compare=shadow` to record the unused comparison
 forecast. Removing a cue alone made a small difference. Moving the eligibility
@@ -619,6 +714,35 @@ separately for each gives 2,706 at k=3 and 1,945 at k=9. The result
 still favours the review by a smaller amount. This is a sensitivity test
 on the same recorded flows. The fallback is not fed back into the learner.
 
+### Same structure, different authority
+
+Leaving `bound` off changes the units themselves. With the same entrance
+clock and no register subsystem, the fourth world cost 1,968 millibits on
+the screened set. A stricter control, `mute-returns`, leaves hearing,
+segmentation and registration in place and silences just the vote at
+evaluation. The cost was 1,957 against 1,951 when speaking. Yet every
+one of the 384 direct, fronted and intervening completions went from
+correct to wrong when silenced. The scale of the average rate difference
+does not indicate the size of the effect on a particular task.
+
+`earned=surplus` interprets a single-letter success frequency q/U as a
+target marginal. If the current flow is f out of W, use only the mixture
+share needed to close the gap,
+
+    s = floor(max(0,qW−Uf)/(W−f)).
+
+Take zero when f = W. A separate proposal for a whole path still carries
+its own prior. [The rounding lemma](../lean/HolonicsResearch/HNN/Exposure.lean)
+concerns the single mixture before subsequent votes. On the same fourth
+world this saved a further five millibits on the 89, with identical
+support. Longer completions fell from 24 to 20 of 65.
+
+`earned=portable` reads the final table hierarchy for the fixed offer
+fields. `earned=coupled` also maintains the renewable reading. Every
+passage begins with the portable one. External prefix letters can
+authorize a change for this passage, without altering the tables.
+The learner's own writes cannot pay this fee.
+
 ## Area and the cost of a second voice
 
 For two steps s<t, put z = xₛ + i xₜ, a row. Sum z* z over all such pairs,
@@ -679,7 +803,7 @@ The data-free tests and formal checks need no private corpus.
 make build/transport build/holarchy card
 python3 tools/test_transport.py build/transport
 python3 tools/phase_panel.py build/transport
-bash tools/lean_check.sh HolonicsResearch.HNN.{Apportion,Comparison,Exposure,Cohort,Relation,Corroboration,OrientedEnergy}
+bash tools/lean_check.sh HolonicsResearch.HNN.{Apportion,Comparison,Exposure,Cohort,Relation,Corroboration,OrientedEnergy,NormalPhases,Partition,Prerequisites}
 ```
 
 From the original recording directory and compressed MNIST files, choose

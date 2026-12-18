@@ -1502,6 +1502,9 @@ import HolonicsResearch.HNN.Cohort
 import HolonicsResearch.HNN.Relation
 import HolonicsResearch.HNN.Corroboration
 import HolonicsResearch.HNN.OrientedEnergy
+import HolonicsResearch.HNN.Partition
+import HolonicsResearch.HNN.NormalPhases
+import HolonicsResearch.HNN.Prerequisites
 import HolonicsResearch.HNN.ReachAndCapacity
 import HolonicsResearch.HNN.ContinuedRegion
 import HolonicsResearch.HNN.StoreCut

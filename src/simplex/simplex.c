@@ -33,7 +33,7 @@ void simplex_deal(size_t *got, size_t n, const size_t *width, Owed *at, size_t k
 /* ---- bit fields ---------------------------------------------------------------------------------------------------------- */
 
 static void bf_grow(BitField *b, size_t n_bits) {
-    size_t need = (n_bits + SPAN_PLACES - 1) / SPAN_PLACES;
+    size_t need = n_bits / SPAN_PLACES + (n_bits % SPAN_PLACES != 0);
     if (!need) need = 1;
     if (need > b->cap) {
         size_t old_cap = b->cap, new_cap = room_past(need);
@@ -47,11 +47,12 @@ static void bf_grow(BitField *b, size_t n_bits) {
     }
 }
 
-static void bf_clear(BitField *b) {
+void bf_clear(BitField *b) {
     if (b->words) memset(b->w, 0, b->words * sizeof *b->w);
 }
 
-static void bf_set(BitField *b, size_t idx) {
+void bf_set(BitField *b, size_t idx) {
+    if (idx == NONE) refuse("a missing bit address");
     bf_grow(b, idx + 1);
     b->w[idx / SPAN_PLACES] |= ((span)1 << (idx % SPAN_PLACES));
 }
@@ -60,7 +61,7 @@ static void bf_unset(BitField *b, size_t idx) {
     if (idx / SPAN_PLACES < b->words) b->w[idx / SPAN_PLACES] &= ~((span)1 << (idx % SPAN_PLACES));
 }
 
-static void bf_free(BitField *b) {
+void bf_free(BitField *b) {
     free(b->w);
     b->w = NULL, b->words = 0, b->cap = 0;
 }
@@ -1434,7 +1435,7 @@ void simplex_lend(Simplex *s, size_t j, const size_t *port, const size_t *mass, 
     }
     meet_tubes(s);
     Lent *l = &s->lent[j];
-    l->whole = l->claims = false;
+    l->whole = l->claims = l->priced = false;
     size_t c = l->cap, c2 = l->cap;
     l->port = room_for(l->port, &c, n + 1, sizeof *l->port);
     l->mass = room_for(l->mass, &c2, n + 1, sizeof *l->mass);
@@ -1459,7 +1460,16 @@ void simplex_lend_escape(Simplex *s, size_t j, const size_t *port, const size_t 
     simplex_lend_share(s, j, port, mass, n), s->lent[j].escape = true;
 }
 
-void simplex_hold_whole(Simplex *s, size_t j) { s->lent[j].whole = true, s->lent[j].least = 0; }
+void simplex_hold_share(Simplex *s, size_t j) {
+    if (s->laid.card || j >= s->n_lent || j >= SIMPLEX_TOLD || !s->lent[j].claims ||
+        s->lent[j].whole || s->lent[j].escape || s->lent[j].total > (size_t)1 << (SPAN_PLACES >> 1 >> 1))
+        refuse("an invalid priced share");
+    s->lent[j].priced = true;
+}
+
+void simplex_hold_whole(Simplex *s, size_t j) {
+    s->lent[j].priced = false, s->lent[j].whole = true, s->lent[j].least = 0;
+}
 
 static size_t lent_find(const Lent *l, size_t p) { /* the first of its ports not below p */
     size_t lo = 0, hi = l->len;
@@ -1527,7 +1537,8 @@ static void lent_meets(Simplex *s, size_t j, size_t *wave, size_t y, size_t *lo)
         size_t hc = sum(tb->carried, first, "a tube"), ht = sum(sum(tb->carried, tb->missed, "a tube"), K, "a tube"), hs = 0;
         while ((ht >> hs) >> (SPAN_PLACES >> 1)) hs++;
         l->held = product(*wave, hc >> hs, "a tube's hold") / (ht >> hs), l->shift = sh;
-        if (l->whole) { /* told whole: what the tilt moves over all, B / (the least tilt + B) */
+        if (l->priced) l->held = product(*wave,t,"a priced share") / K;
+        else if (l->whole) { /* told whole: what the tilt moves over all, B / (the least tilt + B) */
             size_t all = sum(product(l->least, K, "a told hold"), t, "a told hold"), ws = 0;
             while ((all >> ws) >> (SPAN_PLACES >> 1)) ws++;
             l->held = product(*wave, t >> ws, "a told hold") / (all >> ws);
@@ -1577,8 +1588,14 @@ static size_t lents_credit(Simplex *s, size_t y, size_t fy, size_t before, size_
         before = sum(before, l->held ? l->y : 0, "the returning flow"), ++*n;
     }
     free(gave);
-    for (size_t j = 0; j < s->n_lent && j < SIMPLEX_TOLD; j++)
-        if (s->lent[j].held && !s->lent[j].escape) before = credit(s, LENT_TUBE, j, lent_class(&s->lent[j]), s->lent[j].y, fy, before), ++*n;
+    for (size_t j = 0; j < s->n_lent && j < SIMPLEX_TOLD; j++) {
+        const Lent *l = &s->lent[j];
+        if (!l->held || l->escape) continue;
+        /* The returning amount has still passed through this share.
+         * Its own receiver already charges the realised observation. */
+        if (l->priced) before = sum(before,l->y,"the priced return");
+        else before = credit(s,LENT_TUBE,j,lent_class(l),l->y,fy,before), ++*n;
+    }
     return before;
 }
 
