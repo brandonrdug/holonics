@@ -186,9 +186,13 @@ def checkpoint(root, state, out, written, spoken, judge, binary):
     if len(arms)>1 or not arms.issubset({"retention","recurrent"}):
         raise ValueError("mixed or unknown curriculum after the common first part")
     screen_stream(root,paths,"retention" in arms)
-    print("screen clear",sum(x.stat().st_size for x in paths),"bytes",flush=True)
+    heard = sum(x.stat().st_size for x in paths)
+    print("screen clear",heard,"bytes",flush=True)
     out.mkdir(mode=0o700,parents=True,exist_ok=False)
-    command = [str(binary),"ask",str(state),str(panel),"card","forks=8","asks=16",
+    # A full writing panel can dirty more than a GiB per worker.
+    # These are upper bounds. The program also sizes from resident memory.
+    workers = 2 if heard >= 4<<30 else 3 if heard >= 1<<30 else 8
+    command = [str(binary),"ask",str(state),str(panel),"card",f"forks={workers}","asks=16",
                f"shown={written}:500",f"shown={spoken}:500",f"judge={judge}",f"drawn={out/'drawn.pgm'}"]
     with (out / "ask.tsv").open("xb") as f, (out / "ask.err").open("xb") as err:
         subprocess.run(command,stdout=f,stderr=err,check=True)

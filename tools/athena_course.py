@@ -179,7 +179,7 @@ def course(root,dest,arm,judge,last):
                 report = dest/f"p{i:02d}"
                 if not report.exists():
                     dispatch(root,dest,arm,judge,"read",i)
-                for filename in ("read.txt","language.tsv","gauge.txt","full.tsv","origins.tsv","writes.txt",
+                for filename in ("ask.tsv","ask.err","read.txt","language.tsv","gauge.txt","full.tsv","origins.tsv","writes.txt","selection.tsv",
                                  "drawn.pgm","checksums.tsv","status.txt"):
                     if not (report/filename).stat().st_size:
                         raise ValueError(f"incomplete report {i} {filename}")

@@ -937,6 +937,16 @@ static void entry_inside(Rings *r, bool learn) {
 }
 
 static size_t entry_forecast(const Rings *r) {
+    /* A self-supplied cue cannot corroborate its own invitation.
+     * Before the first crossing the interval is still provisional.
+     * Bound that invitation by the rate for the phase alone. */
+    if (r->entry && r->composed && r->gap && !r->origin) {
+        size_t width = hold_places(r->gap), peak = r->entry->peak;
+        size_t phase = (width >= peak)+(size_t)(width > peak);
+        size_t prior = exposure(&r->entry->rate,&phase,1,NONE,NULL);
+        size_t fine = entry_condition(r,NONE);
+        return prior < fine ? prior : fine;
+    }
     /* At the very first cue a prompt supplies neither its predecessor
      * nor the time of the preceding turn. Marginalise both missing
      * coordinates using the observed entrances after this cue. */
@@ -1061,7 +1071,7 @@ void rings_follow(Rings *r, size_t sym) {
 
 void rings_rest(Rings *r) {
     if (r->reading) return_turn(r, NONE, false);
-    r->gap = 0, r->origin = false;
+    r->gap = 0, r->origin = r->composed = false;
     if (r->names) rings_rest(r->names);
     r->q_said = false, r->whole = false, r->n_turn = 0, r->saying = NONE, r->other = r->closed = r->began = NONE, deal(r); }
 
@@ -1122,17 +1132,20 @@ void rings_heed(Rings *r, size_t sym) {
 
 static void rings_heard(void *self, size_t sym) { /* the medium's symbols: P to P + K - 1 are the kinds */
     Rings *r = self;
+    r->composed = false;
     if (sym - r->first < r->kinds) rings_hear(r, sym - r->first);
     else rings_other(r, sym, true);
 }
 
 static void rings_followed(void *self, size_t sym) {
     Rings *r = self;
+    r->composed = true;
     sym - r->first < r->kinds ? rings_follow(r, sym - r->first) : rings_other(r, sym, false);
 }
 
 static void rings_heeded(void *self, size_t sym) {
     Rings *r = self;
+    r->composed = false;
     sym - r->first < r->kinds ? rings_heed(r, sym - r->first) : rings_other(r, sym, false);
 }
 static void rings_rested(void *self) { rings_rest(self); }
@@ -3977,8 +3990,14 @@ void rings_io(Io *io, Rings *r) {
     if (K != r->kinds || first != r->first) refuse("rings of other kinds");
     if (!io->out) figures_free(r), tried_free(r);
     bool *truth[] = {&r->reading, &r->unpaired, &r->unnamed, &r->fine, &r->wait_closed, &r->whole, &r->knows, &r->heard_close,
-                     &r->undealt, &r->q_said, &r->in_run, &r->centred, &r->zoned, &r->by_name, &r->follows, &r->origin};
+                     &r->undealt, &r->q_said, &r->in_run, &r->centred, &r->zoned, &r->by_name, &r->follows};
     for (size_t i = 0; i < sizeof truth / sizeof *truth; i++) io_bool(io, truth[i]);
+    /* The low bit is the original origin flag. Early sections
+     * end with an observed cue and have their upper bit clear. */
+    size_t clock = (size_t)r->origin | ((size_t)r->composed<<1);
+    io_size(io,&clock);
+    if (clock>>1>>1) refuse("an unknown clock origin");
+    r->origin = (clock & 1) != 0, r->composed = (clock >> 1) != 0;
     size_t *word[] = {&r->predicted, &r->unsupported, &r->heard, &r->ticks, &r->last, &r->root, &r->places, &r->contexts, &r->bands, &r->nodes,
                       &r->band_contexts, &r->ringed, &r->fresh, &r->fresh_moves, &r->turns, &r->since_founded, &r->code, &r->ground_code,
                       &r->scored, &r->laid, &r->saying, &r->other, &r->closed, &r->began, &r->others, &r->cut, &r->runs, &r->best_was,

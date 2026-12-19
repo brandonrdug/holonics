@@ -185,6 +185,72 @@ static void coverage(void *self, size_t unsupported) {
     witness(&h->audition[h->grade].missing,missing,!missing);
 }
 
+/* Disagreement between two readers after a complete turn. The
+ * first reader is measured in a grid relative to the centroid.
+ * Test the other in both frames and over the uncertainty of the
+ * origin at every resolution up to half the measured coarse cell.
+ * A shift losing any nonzero observation supplies no comparison. */
+typedef struct { size_t t, c; } Origin;
+
+static bool place_read(Comparisons *m, const size_t *from, size_t *seen, Origin at, Origin to) {
+    size_t T = m->chart.times, C = m->chart.channels;
+    memset(seen,0,T*C*sizeof *seen);
+    for (size_t y = 0; y < T; y++) for (size_t x = 0; x < C; x++) if (from[y*C+x]) {
+        if (y+to.t < at.t || x+to.c < at.c) return false;
+        size_t u = y+to.t-at.t, v = x+to.c-at.c;
+        if (u >= T || v >= C) return false;
+        seen[u*C+v] = from[y*C+x];
+    }
+    (void)comparisons_read(m,seen);
+    return true;
+}
+
+static bool consistent(Hearing *h, PopulationRead *p) {
+    Comparisons *m = &h->fit;
+    size_t T = m->chart.times, C = m->chart.channels, best = h->forecast.winner;
+    size_t mass = 0, ysum = 0, xsum = 0;
+    if (!T || !C || !h->turns || !h->turns->centred) return false;
+    for (size_t y = 0; y < T; y++) for (size_t x = 0; x < C; x++) {
+        size_t v = h->x[y*C+x];
+        ysum += v*y, xsum += v*x, mass += v;
+    }
+    if (!mass) return false;
+    Origin centre = {(ysum+(mass>>1))/mass,(xsum+(mass>>1))/mass};
+    Origin middle = {T>>1,C>>1};
+    size_t *tmp = nought(T*C,sizeof *tmp);
+    witnessed_exits(h,p->names);
+    bool same = place_read(m,h->x,tmp,centre,middle) && comparisons_among(m,p->names,1).winner == best;
+    size_t rt = ((size_t)1 << hold_places(T>>1>>1>>1)) >> 1;
+    size_t rc = ((size_t)1 << hold_places(C>>1>>1>>1)) >> 1;
+    enum { ALONG, ACROSS, AREA, VIEWS };
+    size_t E = m->op.edges;
+    Ratio *pool = nought(E*VIEWS+1,sizeof *pool);
+    Comparisons test = *m;
+    bool measured = false;
+    for (size_t w = 1; same && w <= (rt>rc ? rt : rc); w <<= 1) {
+        Origin radius = {w < rt ? w : rt,w < rc ? w : rc};
+        memset(pool,0,E*VIEWS*sizeof *pool);
+        for (size_t i = 0; i <= radius.t+radius.t; i++)
+            for (size_t j = 0; j <= radius.c+radius.c; j++) {
+                if (!place_read(m,h->x,tmp,radius,(Origin){i,j})) continue;
+                measured |= i != radius.t || j != radius.c;
+                for (size_t e = 0; e < E; e++) {
+                    Ratio z = m->response[e];
+                    if (i == radius.t) pool[ALONG*E+e] = joint(pool[ALONG*E+e],z);
+                    if (j == radius.c) pool[ACROSS*E+e] = joint(pool[ACROSS*E+e],z);
+                    pool[AREA*E+e] = joint(pool[AREA*E+e],z);
+                }
+            }
+        for (size_t k = 0; same && k < VIEWS; k++) {
+            test.response = pool+k*E;
+            same = comparisons_among(&test,p->names,1).winner == best;
+        }
+    }
+    (void)comparisons_read(m,h->x);
+    free(pool), free(tmp);
+    return same && measured;
+}
+
 static bool share(void *self, size_t *mass, size_t n, size_t unsupported) {
     Hearing *h = self;
     if (!h->fit.ready || h->forecast.winner >= n) return false;
@@ -206,6 +272,8 @@ static bool share(void *self, size_t *mass, size_t n, size_t unsupported) {
          * cover the risk. Test against supported votes as well. */
         population = preserve(p.supported) &&
             preserve((Evidence){.wins=p.missing.wins,.losses=e.wins+e.losses});
+        if (!population && !preserve(e) && best != h->forecast.winner &&
+            preserve(p.supported) && consistent(h,&p)) population = true;
         free(p.grades);
     }
     bool decide = h->rule == VOTE_FRONTIER || reserve || h->rule == VOTE_COVERAGE;

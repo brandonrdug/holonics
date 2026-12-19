@@ -60,7 +60,8 @@ static void known(Athena *a, const char *name, Knower k) { athena_know_one(a, na
 
 /* Write with the learned class of the prompt. Its bag is spent by
  * completed units in holarchy_say. A positive ratio x over the lower
- * wave earns at most the extra (x-1)/(x+1). Silence earns nothing.
+ * wave earns at most the extra (x-1)/(x+1). In the reverse direction
+ * use its reciprocal. A zero rate still leaves half the lower weight.
  * Thus the upper class cannot veto the lower continuation or create
  * a letter with no incoming flow. A turn keeps its own interior. */
 static bool support(void *self, size_t *tilt, size_t n, size_t *state) {
@@ -73,8 +74,8 @@ static bool support(void *self, size_t *tilt, size_t n, size_t *state) {
     bool any = false;
     for (size_t k = 0; k < n; k++) {
         size_t x = tilt[k];
-        tilt[k] = x > one ? (one+one)*x/(one+x) : one;
-        any |= tilt[k] > one;
+        tilt[k] = x > one ? (one+one)*x/(one+x) : (one+x)>>1;
+        any |= tilt[k] != one;
     }
     return any;
 }
@@ -83,6 +84,7 @@ static bool support(void *self, size_t *tilt, size_t n, size_t *state) {
  * one wiring and a corresponding complete state walk. */
 static void instance(Athena *a) {
     a->st.calibrated = true;
+    a->h.lv[0].m.resolved = true;
     a->h.read_structure = true;
     if (a->made.sight) {
         Rings *r = &a->rings;
@@ -294,6 +296,7 @@ void athena_io(Io *io, Athena *a) {
     else holarchy_load(&a->h, io->file);
     consumed(io);
     if (a->rings.entry) a->rings.boundary = &a->h.lv[0].m;
+    a->h.lv[0].m.resolved = a->st.calibrated;
     if (told) a->organ(a, io->file, "counters");
     counters_io(io, &a->cs);
     if (told) a->organ(a, io->file, "steps");

@@ -437,6 +437,13 @@ have certified exits, the vote uses their induced graph. A blind trial with the 
 and comparisons before the observed exit arrives. The figures can retain their supported part of the wave while the
 second reader receives the part with no evidence of a name.
 
+When the recorded supported comparisons favour the second reader and its overall record does not win, a
+disagreement can be checked against the uncertainty of the origin. Move the centre of mass to the centre of the
+grid, then pool comparisons over horizontal, vertical and rectangular families of displacements from the original
+frame. Use dyadic radii through the half width of a coarse cell and exclude shifts which lose a nonzero observation.
+The proposed name has to win in the centred frame and in all three pools at every radius. Restore the exact
+observation before learning. Translated copies contribute no observations or credit.
+
 **Who controls the interior?** A counter can change the probability of entering the band. All its levels receive the same
 factor, the sum of their conditional shares divided by the sum of their ground shares. Thus a counter that learned a
 delimiter from text leaves the odds between intensities to the figure. At a first cue, with no observed preceding interval,
@@ -448,11 +455,73 @@ evaluate these passages once. No other organ hears them again. A try with an emp
 Other lexical readings keep their own next-symbol receipts by the width of the emitted prefix. A surplus of correct
 predictions beyond the bit length of the number of trials permits an odds adjustment. The context can still take another path.
 
+**The scale and its spelling.** Two observations can share the same places and use different marks at their boundaries.
+The [step reader](../src/ring/ring.c) discovers a place scale among the observed symbols. Its common frame is the prefix
+shared by labels ending in a symbol of that scale, up to the first digit. A new spelling can leave the frame empty even
+while the scale and the correct value stay intact. At a speaking place, suppose the answer consists of digits and the
+receiver has already provided a frame. Accept it when its symbols lie outside the scale, the same frame ends the input
+before the reveal, and at least two distinct digit strings have occurred both with that frame and without it. The rest
+of the supplied prefix must match the computed answer. This rule recognises a boundary by recurrence. It can be wrong
+about the meaning of a repeated mark. It never assigns a value to a new kind of digit.
+
+**Which answers can reach the history?** Each equation has a pivot $i$ of coefficient one. Acting on $x$ by a row
+$r$ subtracts $x_i r$. Let $L$ be the columns in which a proposed label can contribute. Start with $A=L$
+and visit the rows in elimination order. When $i\in A$, include the nonzero columns of $r$ in $A$. A bit
+per reached history column suffices, as every label column already belongs to the set.
+
+Write $P$ for the composition of the row operations. For every label $y$, the support of $P(y)$ lies in the
+final set $A$. Indeed a row with unreached pivot has zero multiplier, and the other rows can introduce only the
+coordinates just admitted. If the reduced history $x$ has a nonzero entry outside $A$, then
+$P(x+y)=x+P(y)$ still has it. This excludes the entire family of labels, including combinations never previously
+observed. The converse can fail through cancellation. [ExitSupport](../lean/HolonicsResearch/HNN/ExitSupport.lean)
+proves the support bound, additivity, the pivot condition and idempotence. The C check applies to linear completion.
+The reading of a number from an established scale has its own route.
+
+There are three different lifetimes here. A spelling used as an address remains live while a learned class refers
+to it, even after its last occurrence has left the active sequence. Two equal equation rows can occupy one physical
+array as long as the columns keep their meanings. The predictions and histories of the readings that use them remain
+separate. A query needs only established readings. It can discard unadmitted candidates on load, keeping the old
+addresses for earlier answers. A lesson and an adaptive test require the complete state.
+
+**Withdrawing an observation.** A review can ask whether the previously heard equations would admit a different
+label with one observation removed. Where that observation makes an independent contribution, its coefficient is
+well defined on the span. If $f$ reads that coefficient, use any $u$ with $f(u)\ne0$ to project
+$x\mapsto x-f(x)u/f(u)$. The remaining rows lie in the kernel. The eliminated direction can be exchanged
+when a pivot moves. [Removal](../lean/HolonicsResearch/HNN/Removal.lean) states the identities. A dependence
+with a nonzero coefficient at the removed observation invalidates this argument. The implementation keeps track
+of which removals satisfy the independence condition.
+
 **Speaking and remembering.** A bit per register records whether any of the spelling was composed in this passage. Such an
 occurrence remains part of the context. It cannot independently authorise a direct loan of the same spelling. A separate
 occurrence in the prompt retains its own authority. The class held above the letters spends its bag as units complete.
-For a ratio x above one, the factor offered to the letters is 2x/(1+x). The gain is bounded by one additional share,
-and a ratio at or below one leaves the earlier weight unchanged. Blind use of a stronger class can suppress a warranted name.
+Writing a further stretch cannot renew the supply. An external observation can. For a ratio x above one, the factor
+offered to the letters is 2x/(1+x). Below one the factor is (1+x)/2. These factors are reciprocals on exchanging the
+two positive rates, before rounding. The held class can neither veto a letter nor more than double its weight.
+
+**Returning a name.** At the transition to writing, [recurrence](../src/holarchy/recurrence.c) reads the retained
+sequences separately at each place. A separator keeps its spelling. Each other unit is represented by the distance to
+its next equal unit inside the prefix, or zero if there is none. The equality pattern survives any injective change
+of names. A link to the answer itself is masked. The distance from the answer back to an equal unit is the outcome
+whose recurrence is counted. The index can be rebuilt from a saved hold.
+
+A unique leading distance must beat the uniform share over positions in the matching suffix. A longer match can
+object to a shorter one. With m occurrences of the longer context of length j, it objects when the candidate has
+fewer hits than m/j by more than the bit length of m. The remaining return is priced by its share among the observed
+returns. Neither criterion proves a grammatical rule. In particular the price is conditional on a return occurring.
+
+**What the writer can actually choose.** The pulse at a port can be positive and its final interval empty if low
+places are discarded before squaring. For an octet alphabet let W be the number of places around the circle, k
+the number of live ports and f the incoming flows. Reserve one place at every live port. Divide the remaining W−k
+places in proportion to the exact squares of f, carrying the remainder between successive ports. Redistribute only
+the sensory band's aggregate of these shares in proportion to its original flows. Add the reserved places. Both
+divisions end with zero remainder, the result sums to W and the positive support is unchanged. When the writer
+supplies its own entrance cue before its first turn, the finer entrance rate is bounded by the observed phase rate.
+The saved clock keeps separate bits for having crossed a turn and having composed the latest cue.
+
+The panel records the current flow and the final interval before forcing a reference letter. Past forced letters
+spend the same counts as generated letters. The arrival receives no teaching credit. For the separate price
+comparison the observer gives each of the 256 octets one place and scales the original mass by (W−256)/W.
+Raw zero counts remain visible. Ordinary hearing prices retain their historical zero charge of 33 bits.
 
 **Factoring an absence.** Let G be the number of units in complete stretches, N the class size in units, g the ground count
 of a path symbol, and c its local count. The [Hold](../src/hold/hold.c) stores the ordered pair

@@ -187,6 +187,7 @@ typedef struct Rings {
     Simplex *boundary;            /* the medium at the crossing, only while a single place is active */
     struct Cadence *entry;       /* optional shared clock on the approaches to this band */
     bool origin;                  /* a visit to the band has been observed since the last rest */
+    bool composed;                /* the latest cue was produced during this writing */
     size_t gap, prior, pre, n_clocks;
     EntryClock *clock;
     size_t *o_seen, *o_began, o_cap, others, cut; /* and how many such symbols were heard, and how many cut a turn short */

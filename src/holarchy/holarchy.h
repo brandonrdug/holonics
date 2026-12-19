@@ -206,8 +206,8 @@ void holarchy_know_above(Holarchy *h, Knower k); /* a knower of level 1's units 
  * each next letter its chance under the class over its chance under the ground, counted over the units that go on from the run
  * so far and, as often as the run is a whole unit, over the units that could begin. The class says which unit and the ground
  * says where a unit ends, for her units are cut both ways and a class that preferred one would glue her words. A unit's mass
- * under the class is how often it was heard times its bag (hold_bag), drawn down as she says it; at a stretch's end the next
- * class is dealt (hold_next). It says nothing as she hears, and as she says it is told whole: which class she holds is hers to
+ * under the class is how often it was heard times its bag (hold_bag), drawn down as she says it. A witnessed passage holds
+ * the class up to the next observation. Otherwise a stretch's end deals the next class (hold_next). The class is hers to
  * fix and no guess for a tube to weigh. Set `voiced` and know it (holarchy_know(h, holarchy_voice(h))). At her place, on the
  * cores. */
 Knower holarchy_voice(Holarchy *h);
@@ -302,6 +302,7 @@ typedef struct Registers {
     Tube *offers;
     size_t offers_cap, offered, arrived;
     Exposure condition, role;
+    struct Recurrence *recurrence;    /* derived from active places at a reading */
     Partition stationary;
     bool portable, coupled;
     Runs cross, links, encounters;
@@ -336,8 +337,8 @@ Knower holarchy_registers(Registers *r);
 size_t holarchy_registers_edges(const Registers *r, size_t *hits, size_t *tries); /* how many edges, and their hits and tries */
 size_t holarchy_registers_units(const Registers *r); /* how many units it has heard whole */
 /* The binder written whole (io->out), or read back into one made as it was (holarchy_registers_init, the caller's fields set): its
- * counts, its cut and its margins, the units it has heard whole, its edges and seconds, and every place's passage. Astra's returns
- * (earned, anchor, conditional, portable, prior, remember, roles, extend-cut) are not written yet: a binder with one is refused. */
+ * counts, cut, margins, edges and every passage with its outstanding offers. The recurrence index is rebuilt from the
+ * saved sequences. Experimental readers with external ownership are refused. */
 void holarchy_registers_io(Io *io, Registers *r);
 
 /* A saying's three calls. Cleared, holding no unit, every unit worth `rest`; unit u of level 0 laid, or laid again, with tilt

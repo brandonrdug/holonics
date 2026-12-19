@@ -426,7 +426,19 @@ def folder(root,retention):
 
 
 def digest(path):
-    with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+    # The evaluator and the next loaded state share a memory limit.
+    # Release the file pages as they are checked, including a cold
+    # multi-GiB state and the final cumulative teaching prefix.
+    h = hashlib.sha256()
+    with path.open('rb') as f:
+        while block := f.read(4*MIB):
+            h.update(block)
+            if hasattr(os,"posix_fadvise") and len(block)==4*MIB:
+                try:
+                    os.posix_fadvise(f.fileno(),f.tell()-len(block),len(block),os.POSIX_FADV_DONTNEED)
+                except (AttributeError,OSError):
+                    pass
+    return h.hexdigest()
 
 
 def build(root,i,retention,screen):

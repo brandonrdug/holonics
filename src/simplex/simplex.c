@@ -3228,10 +3228,47 @@ static size_t weighed(const Simplex *s, const size_t *tilt, size_t p) { /* port 
     return simplex_weighed(t, s->weight[s->weigh_key[p]]);
 }
 
+/* Resolve the diagonal at the full precision of the flow. Shortening
+ * every port before the product had removed positive possibilities.
+ * An octet alphabet fits in the circle. Reserve one place per live
+ * port, apportion the remaining places by the exact squares, and
+ * redistribute only the band's own share in its original proportions.
+ * A square needs a full span. The product by a budget takes another
+ * half span, so take the quotient before coming back to one span. */
+static void resolve(const Simplex *s, size_t *drive) {
+    typedef unsigned __int128 Wide;
+    size_t live = 0, sum_flow = 0, band_flow = 0, band = 0;
+    Wide total = 0, phase = 0;
+    for (size_t p = 0; p < s->n_ports; p++) {
+        size_t f = s->flow[p];
+        sum_flow = sum(sum_flow,f,"a choice");
+        total += (Wide)f*f, live += f != 0;
+        if (s->port_sym[p]-s->band_first < s->banded) band_flow += f;
+    }
+    if (sum_flow != s->wave || live > s->wave || !total) refuse("an unbalanced choice");
+    for (size_t p = 0; p < s->n_ports; p++) {
+        size_t f = s->flow[p];
+        Wide part = phase + (Wide)(s->wave-live)*f*f;
+        drive[p] = (size_t)(part/total), phase = part%total;
+        if (s->port_sym[p]-s->band_first < s->banded) band += drive[p];
+    }
+    Quota q = {band,band_flow,0};
+    size_t given = 0;
+    for (size_t p = 0; p < s->n_ports; p++) {
+        if (band_flow && s->port_sym[p]-s->band_first < s->banded)
+            drive[p] = quota_take(&q,s->flow[p]);
+        drive[p] += s->flow[p] != 0;
+        if ((drive[p]!=0) != (s->flow[p]!=0)) refuse("a changed choice support");
+        given = sum(given,drive[p],"the complete choice");
+    }
+    if (phase || q.phase || given != s->wave) refuse("a choice with a residual phase");
+}
+
 static size_t write_port(Simplex *s, const size_t *tilt, size_t from, size_t to, Choice *choice) {
     Writes *w = &s->writes;
     size_t np = s->n_ports, best_p = NONE, best_f = 0;
-    bool card = !choice && w->card && ground_in_order(s) && !s->learns;
+    bool exact = s->resolved && !s->plain && !tilt;
+    bool card = !exact && !choice && w->card && ground_in_order(s) && !s->learns;
     WriteOps o = {0};
     if (card) flow_on_card(s, &o);
     else simplex_flow(s);
@@ -3287,7 +3324,8 @@ static size_t write_port(Simplex *s, const size_t *tilt, size_t from, size_t to,
         return pick_on_card(s, &o);
     }
     size_t *drive = nought(np, sizeof *drive), all_d = 0, top_r = 0;
-    for (size_t p = 0; p < np; p++) {
+    if (exact) resolve(s,drive);
+    else for (size_t p = 0; p < np; p++) {
         size_t f = s->flow[p] >> (SPAN_PLACES >> 1 >> 1);
         if (s->plain) drive[p] = f;
         else if (ckd_mul(&drive[p], f, f)) refuse("a drive");
@@ -3295,7 +3333,7 @@ static size_t write_port(Simplex *s, const size_t *tilt, size_t from, size_t to,
         all_d = sum(all_d, drive[p], "the drives");
         if (weighed(s, tilt, p) > top_r) top_r = weighed(s, tilt, p);
     }
-    if (tilt || s->weight) { /* shifted until all the drives, each tilted at the most, hold in a span: so does their sum */
+    if (!exact && (tilt || s->weight)) { /* shifted until all the drives, each tilted at the most, hold in a span: so does their sum */
         while (ckd_mul(&z, all_d >> shift, top_r)) shift++;
         for (size_t p = 0; p < np; p++) drive[p] = (drive[p] >> shift) * weighed(s, tilt, p);
     }
@@ -3498,6 +3536,10 @@ size_t simplex_contexts_give(Simplex *s, size_t p, size_t *ground, size_t *depth
 }
 
 void simplex_drives(Simplex *s, size_t *drive) {
+    if (s->resolved && !s->plain) {
+        if (s->n_ports) resolve(s,drive);
+        return;
+    }
     size_t np = s->n_ports, half = SPAN_PLACES >> 1 >> 1;
     if (s->banded) { /* the kinds' weights as the mouth lays them, from the flow as it stands */
         size_t *kf = nought(s->banded + 1, sizeof *kf);
