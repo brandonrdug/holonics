@@ -1321,11 +1321,25 @@ static void stretches_push(Simplex *s, size_t y) { /* the port that moved the me
     }
 }
 
-static void stretches_clear(Simplex *s) {
-    for (size_t k = 0; k < s->n_stretch; k++) {
-        Stretch *st = &s->stretch[k];
+static void stretches_empty(Stretch *t, size_t n) {
+    for (size_t k = 0; k < n; k++) {
+        Stretch *st = t+k;
         for (size_t i = 0; i < st->n; i++) stretch_count(st, st->ring[i], false);
         st->n = 0, st->at = 0;
+    }
+}
+
+static void stretches_clear(Simplex *s) { stretches_empty(s->stretch,s->n_stretch); }
+
+/* Clear parked waves in place. Entering each of them would allocate
+ * every absent lending at every place simply to discard its contents. */
+void simplex_partition(Simplex *s) {
+    if (s->laid.card) refuse("changing intervals on a laid wave");
+    simplex_restore(s), simplex_reset_wave(s);
+    for (size_t k = 0; k < s->n_waves; k++) {
+        Place *p = s->waves+k;
+        p->act_len = p->prev_len = 0;
+        stretches_empty(p->stretch,p->n_stretch);
     }
 }
 
@@ -3239,6 +3253,39 @@ static size_t weighed(const Simplex *s, const size_t *tilt, size_t p) { /* port 
     return simplex_weighed(t, s->weight[s->weigh_key[p]]);
 }
 
+static size_t corroboration(Agreement a) {
+    size_t all = product(a.mass,a.mass,"pairs of votes");
+    if (all < a.diagonal) refuse("a vote larger than its population");
+    return all-a.diagonal;
+}
+
+/* Reserve one interval per live port. Each pair of distinct places
+ * supporting the same exit can spend the product of their weights.
+ * Every other pair, including all the mass of any place meeting
+ * itself, returns its budget in the proportions of the spare flow. */
+static bool corroborated(const Simplex *s, size_t *drive) {
+    typedef unsigned __int128 Wide;
+    size_t n = 0, agreed = 0, live = 0;
+    for (size_t p = 0; p < s->n_ports; p++) {
+        Agreement a = s->future[s->port_sym[p]];
+        n = sum(n,a.mass,"a crossing");
+        live += s->flow[p] != 0;
+        if (s->flow[p]) agreed = sum(agreed,corroboration(a),"the agreeing pairs");
+    }
+    if (!agreed) return false;
+    if (s->wave < live) refuse("a crossing without room for support");
+    size_t pairs = product(n,n,"pairs at a crossing"), phase = 0, given = 0;
+    for (size_t p = 0; p < s->n_ports; p++) {
+        if (!s->flow[p]) { drive[p] = 0; continue; }
+        size_t count = corroboration(s->future[s->port_sym[p]]);
+        Wide u = phase + (Wide)count*(s->wave-live) + (Wide)(pairs-agreed)*(s->flow[p]-1);
+        drive[p] = 1+(size_t)(u/pairs), phase = (size_t)(u%pairs);
+        given = sum(given,drive[p],"a corroborated choice");
+    }
+    if (phase || given != s->wave) refuse("a missing return");
+    return true;
+}
+
 /* Resolve the diagonal at the full precision of the flow. Shortening
  * every port before the product had removed positive possibilities.
  * An octet alphabet fits in the circle. Reserve one place per live
@@ -3247,6 +3294,7 @@ static size_t weighed(const Simplex *s, const size_t *tilt, size_t p) { /* port 
  * A square needs a full span. The product by a budget takes another
  * half span, so take the quotient before coming back to one span. */
 static void resolve(const Simplex *s, size_t *drive) {
+    if (s->future && corroborated(s,drive)) return;
     typedef unsigned __int128 Wide;
     size_t live = 0, sum_flow = 0, band_flow = 0, band = 0;
     Wide total = 0, phase = 0;

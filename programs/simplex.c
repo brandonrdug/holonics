@@ -279,7 +279,38 @@ static void run_books(const char *path, size_t n, Card *card) {
     free(buf);
 }
 
+/* Port order differs from symbol order. Even a port with a single
+ * interval can receive a return, while a silent port is still silent.
+ * The reference here counts distinct ordered pairs individually. */
+static void check_returns(void) {
+    size_t symbol[] = {2,0,1}, flow[] = {1,15,0}, drive[3];
+    Agreement votes[3];
+    Simplex s = {.resolved=true,.wave=16,.flow=flow,.n_ports=3,.port_sym=symbol,.future=votes};
+    for (size_t x = 0; x <= 5; x++)
+        for (size_t y = 0; y <= 5; y++)
+            for (size_t z = 0; z <= 5; z++) {
+                votes[0] = (Agreement){x,x}, votes[1] = (Agreement){y,y}, votes[2] = (Agreement){z,z};
+                size_t n = x+y+z, both = 0, first = 0;
+                for (size_t i = 0; i < n; i++) for (size_t j = 0; j < n; j++) {
+                    if (i == j) continue;
+                    if (i < x && j < x) both++;
+                    if (i >= x+y && j >= x+y) both++, first++;
+                }
+                simplex_drives(&s,drive);
+                if (!drive[0] || !drive[1] || drive[2] || drive[0]+drive[1] != s.wave) refuse("a changed exit");
+                if (both && drive[0] != 1 + 14*first/(n*n)) refuse("a changed agreement");
+            }
+    votes[0] = votes[1] = (Agreement){0};
+    votes[2] = (Agreement){10,100};
+    simplex_drives(&s,drive);
+    if (drive[0] != 1) refuse("a single witness corroborated itself");
+    votes[2] = (Agreement){10,7*7+3*3};
+    simplex_drives(&s,drive);
+    if (drive[0] != 1 + 14*(7*3+3*7)/100) refuse("a weighted agreement");
+}
+
 int main(int argc, char **argv) {
+    check_returns();
     Card *card = NULL;
     bool books_mode = false;
     const char *books_path = NULL;

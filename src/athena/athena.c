@@ -162,6 +162,21 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     Rings *rings = &a->rings;
     size_t places = a->made.places;
     bool sight = a->made.sight, bare = a->made.bare;
+    if (a->budget) h->lend_most = a->budget / places >> 1 >> 1 >> 1, h->hold.window = h->stretch_most = h->lend_most << 1 << 1, h->hold.whole = h->here; /* the
+                * lendings, the hold and the stretches bounded with the medium: its budget shared by the places, a lending's units
+                * some eight runs each (on a gigabyte at 16,384 places the lendings to 256 units held 33 million runs at 3,800
+                * moments, and grew; and level 1's card moment, counting stretches to 16,384 units at every place, took 2 seconds a
+                * sixteenth of 256 MB at first and 9 at last) */
+    /* A place's share holds at least the binary places of all she will have heard, squared: the steps learn a pair only from more
+     * of its rest's stretches in a row at one place than those places, each stretch no longer than them. A school of 248,594
+     * octets heard alone at 16,384 places was 15 octets a place, a line at most, and she named 7 to 28 of 200 sums she had heard
+     * (200 in the mixed world, whose schools lie in runs of 29 lines); at 341 places each holds some 56 of its lines. */
+    size_t deep = hold_places(hold_sum(a->st.heard, bulk, "what she has heard")), used = bulk / hold_product(deep, deep, "a share");
+    used = used < places ? used ? used : 1 : places;
+    if (bulk && !bare && a->st.calibrated && a->st.heard && (used > 1 || a->st.n_place > 1) && !a->load_from) {
+        steps_separate(&a->st);
+        holarchy_partition(h,places);
+    }
     /* the steps have a place each: they hear the many places there, and tell each place's wave. The counters hear the world in
      * order on a core of their own, the rings here before the places: the counters' test of a pair's bounds is a test of one long
      * stream (at a place each, 4,096 places of an 83 MB world, it kept no pair) */
@@ -183,14 +198,6 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     if (!a->eye) rings_in_order(&seen);
     size_t t1 = now_ms(a);
     size_t *place = malloc(places * sizeof *place), *sym = malloc(places * sizeof *sym), most = 0, *at = malloc((places + 1) * sizeof *at);
-    /* A place's share holds at least the binary places of all she will have heard, squared: the steps learn a pair only from more
-     * of its rest's stretches in a row at one place than those places, each stretch no longer than them. A school of 248,594
-     * octets heard alone at 16,384 places was 15 octets a place, a line at most, and she named 7 to 28 of 200 sums she had heard
-     * (200 in the mixed world, whose schools lie in runs of 29 lines); at 341 places each holds some 56 of its lines. */
-    size_t deep = hold_places(hold_sum(a->st.heard, bulk, "what she has heard")), used = bulk / hold_product(deep, deep, "a share");
-    used = used < places ? used ? used : 1 : places;
-    if (bulk && !bare && a->st.calibrated && a->st.heard && (used > 1 || a->st.n_place > 1) && !a->load_from)
-        steps_separate(&a->st);
     for (size_t k = 0; k <= places; k++) { /* each place's share of the world, begun after a line's end where the share has one */
         size_t x = k < used ? k * bulk / used : bulk, end = k + 1 < used ? (k + 1) * bulk / used : bulk, y = x;
         while (a->line && y > 0 && y < end && buf[y - 1] != a->line) y++;
@@ -198,11 +205,6 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     }
     for (size_t k = 0; k < places; k++) most = at[k + 1] - at[k] > most ? at[k + 1] - at[k] : most;
     if (a->card) holarchy_lay(h, a->card);
-    if (a->budget) h->lend_most = a->budget / places >> 1 >> 1 >> 1, h->hold.window = h->stretch_most = h->lend_most << 1 << 1, h->hold.whole = h->here; /* the
-                * lendings, the hold and the stretches bounded with the medium: its budget shared by the places, a lending's units
-                * some eight runs each (on a gigabyte at 16,384 places the lendings to 256 units held 33 million runs at 3,800
-                * moments, and grew; and level 1's card moment, counting stretches to 16,384 units at every place, took 2 seconds a
-                * sixteenth of 256 MB at first and 9 at last) */
     size_t spent = 0, counted = 0, W = hold_lg((size_t)1 << (SPAN_PLACES >> 1)), from = 0; /* the bits a letter, the second half of the moments */
     if (a->load_from) {
         FILE *lf = fopen(a->load_from, "rb");

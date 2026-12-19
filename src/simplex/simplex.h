@@ -153,6 +153,9 @@ typedef struct {
 
 /* What a place heard: what it would have said, the world's symbol's flow and the flow of what it would have said. */
 typedef struct { size_t said, flow, most; } Heard;
+/* Keep the diagonal of the individual deposits when pooling their
+ * mass. Only the cross terms involve two distinct witnesses. */
+typedef struct { size_t mass, diagonal; } Agreement;
 
 /* The medium laid on the card (simplex_lay), where moments are heard a lane a place: a vertex as M_FIELDS words, its edges' and its
  * faces' pools as runs (a run's room the least Fibonacci number at or above its length, as on the cores), each edge its port, its count and its node of its vertex's running sums, its edges in the order of their ports but for a tail
@@ -377,6 +380,7 @@ typedef struct Simplex {
     size_t banded, band_first, *band_key, *band_w, band_cap; /* her mouth draws `banded` symbols from `band_first` as one pixel's
                                                   * kinds (the mouth by bands), and the ports' keys and the kinds' weights it lays */
     bool resolved;               /* retain a place per positive port through the final allocation */
+    const Agreement *future;     /* historical continuations by symbol, during one choice */
     bool plain;                  /* her mouth drives each port by its flow alone (nothing comes back from ahead: an open stretch),
                                   * not by its flow met by itself; a pixel's kinds, a turn that closes, still drive as their flow met
                                   * by itself, shared by their flows */
@@ -398,6 +402,7 @@ void simplex_write_on(Simplex *s, Card *card); /* her writing's sweeps over ever
 void simplex_init(Simplex *s, Card *card);
 void simplex_free(Simplex *s);
 void simplex_reset_wave(Simplex *s);
+void simplex_partition(Simplex *s); /* all lanes begin new intervals, learned counts retained */
 
 size_t simplex_kind(const Simplex *s, size_t v);
 /* An exact context already held, on the cores. No allocation or activation,

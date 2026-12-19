@@ -34,6 +34,7 @@ static void classes_free(Hold *h) {
 }
 
 void hold_free(Hold *h) {
+    hold_unindex(h);
     classes_free(h), free(h->tried_surplus), free(h->tried_classes);
     free(h->seq), free(h->flat), free(h->lens), free(h->off);
     for (size_t k = 0; k < h->n_place; k++) free(h->place[k].seq);
@@ -765,6 +766,7 @@ static void grow(Hold *h) {
 }
 
 void hold_hear(Hold *h, size_t sym) {
+    if (h->past.start) hold_unindex(h);
     h->seq = room_for(h->seq, &h->seq_cap, h->n_seq + 1, sizeof *h->seq);
     h->seq[h->n_seq++] = sym;
     if (h->window && h->here != h->whole && h->n_seq > h->window + h->window) /* the place's last `window` kept, brought to the
@@ -794,6 +796,34 @@ void hold_enter(Hold *h, size_t k) {
     HoldPlace *p = &h->place[k];
     h->seq = p->seq, h->n_seq = p->n, h->seq_cap = p->cap, *p = (HoldPlace){0};
     h->here = k;
+}
+
+/* A place in the hold is a contiguous history, not a processor lane.
+ * Keep completed intervals after the live lanes, newest batch first.
+ * At a bounded hearing their combined allowance is one window per
+ * lane. A short batch therefore need not evict every older interval.
+ * The ordinary save walk already records each sequence separately. */
+void hold_partition(Hold *h, size_t lanes) {
+    if (h->here >= lanes) refuse("a hold outside its partition");
+    hold_unindex(h);
+    size_t room = h->window ? hold_product(lanes,h->window,"the earlier intervals") : NONE;
+    size_t n = h->n_place > h->here ? h->n_place : h->here+1;
+    size_t cap = hold_sum(lanes,n,"the distinct intervals"), used = lanes;
+    HoldPlace *next = nought(cap,sizeof *next);
+    for (size_t p = 0; p < n; p++) {
+        HoldPlace x = p == h->here ? (HoldPlace){h->seq,h->n_seq,h->seq_cap} : h->place[p];
+        size_t take = x.n < room ? x.n : room;
+        if (h->window && take > h->window) take = h->window;
+        if (!take) { free(x.seq); continue; }
+        if (take < x.n) {
+            memmove(x.seq,x.seq+x.n-take,take*sizeof *x.seq);
+            x.seq = resized(x.seq,take,sizeof *x.seq), x.cap = x.n = take;
+        }
+        next[used++] = x, room -= take;
+    }
+    free(h->place);
+    h->seq = NULL, h->n_seq = h->seq_cap = 0;
+    h->place = next, h->n_place = used, h->place_cap = cap;
 }
 
 /* ---- writing --------------------------------------------------------------------------------------------------------------- */
@@ -940,6 +970,7 @@ void hold_save(const Hold *h, void *file) {
 }
 
 void hold_load(Hold *h, void *file) {
+    hold_unindex(h);
     FILE *f = file; /* into a hold made (hold_init), its crew and card kept, what it held let go */
     classes_free(h);
     for (size_t k = 0; k < h->n_place; k++) free(h->place[k].seq);

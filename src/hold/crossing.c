@@ -1,0 +1,324 @@
+/* Conditional evidence on either side of a level-one unit. */
+#include "hold/hold.h"
+#include "planes/planes.h"
+#include "transport/transport.h"
+
+#include <stdbit.h>
+#include <stdlib.h>
+#include <string.h>
+
+void hold_unindex(Hold *h) {
+    free(h->past.at), free(h->past.start), free(h->past.length);
+    h->past = (Crossings){0};
+}
+
+static const size_t *sequence(const Hold *h, size_t p) {
+    return p == h->here ? h->seq : h->place[p].seq;
+}
+
+/* Keep offsets, since a prompt can move the sequence when it grows.
+ * A gap of a full span keeps a window from crossing to another place. */
+void hold_index(Hold *h, size_t before) {
+    hold_unindex(h);
+    if (!h->span || !h->n_sym) return;
+    Crossings *a = &h->past;
+    a->places = h->n_place > h->here ? h->n_place : h->here+1;
+    a->length = nought(a->places,sizeof *a->length);
+    a->start = nought(h->n_sym+1,sizeof *a->start);
+    if (before > h->n_seq) refuse("a history past its end");
+    size_t longest = 0;
+    for (size_t p = 0; p < a->places; p++) {
+        const size_t *seq = sequence(h,p);
+        size_t n = a->length[p] = p == h->here ? before : h->place[p].n;
+        if (n > longest) longest = n;
+        for (size_t i = 0; i < n; i++) {
+            if (seq[i] >= h->n_sym) refuse("a unit outside its history");
+            a->start[seq[i]+1]++;
+        }
+    }
+    a->stride = hold_sum(longest,h->span,"a history's stride");
+    (void)hold_product(a->places,a->stride,"a history's locations");
+    for (size_t u = 0; u < h->n_sym; u++) a->start[u+1] = hold_sum(a->start[u+1],a->start[u],"the retained units");
+    a->at = nought(a->start[h->n_sym]+1,sizeof *a->at);
+    size_t *next = nought(h->n_sym,sizeof *next);
+    memcpy(next,a->start,h->n_sym*sizeof *next);
+    for (size_t p = 0; p < a->places; p++) {
+        const size_t *seq = sequence(h,p);
+        for (size_t i = 0; i < a->length[p]; i++) a->at[next[seq[i]]++] = p*a->stride+i;
+    }
+    free(next);
+}
+
+typedef struct { size_t unit, at, end, weight; span mask; } Cue;
+
+/* The same cue, however often repeated, buys its distinction just once.
+ * Its price in bits is the width of the number of stretches per sighting.
+ * A cue common enough to fill every stretch buys nothing. */
+static size_t cues_of(const Hold *h, const size_t *q, size_t n, size_t last, Cue *c, size_t *total) {
+    const size_t *a = h->past.start;
+    size_t m = 0, stretches = a[h->n_sym]/h->span;
+    for (size_t i = n; i--;) {
+        size_t u = q[i];
+        if (u == last || u >= h->n_sym) continue;
+        size_t f = a[u+1]-a[u];
+        if (!f || f >= stretches) continue;
+        size_t j = 0;
+        while (j < m && c[j].unit != u) j++;
+        if (j < m) continue;
+        size_t w = hold_places(stretches/f);
+        c[m++] = (Cue){u,a[u],a[u+1],w,0};
+        *total = hold_sum(*total,w,"the distinctions at a cut");
+    }
+    return m;
+}
+
+static span matches(const Crossings *a, Cue *c, const size_t *b, size_t n, size_t radius) {
+    size_t at = c->at;
+    while (at < c->end && a->at[at] < b[0] && b[0]-a->at[at] > radius) at++;
+    c->at = at;
+    if ((at == c->end || a->at[at] >= b[n-1]) &&
+        (at == a->start[c->unit] || b[0]-a->at[at-1] > radius)) return 0;
+    span mask = 0;
+    for (size_t i = 0; i < n; i++) {
+        while (at < c->end && a->at[at] < b[i]) at++;
+        if (at > a->start[c->unit] && b[i]-a->at[at-1] <= radius) mask |= (span)1 << i;
+    }
+    c->at = at;
+    return mask;
+}
+
+/* Starting at the distant end, withdraw every cue whose removal still
+ * pays for the crossing. A kept cue is necessary in the surviving set
+ * since subsequent withdrawals can only decrease the sum. Prefer the
+ * shortest sufficient stretch on ties. */
+static size_t reach(const Crossings *a, const Cue *c, size_t n, size_t price, size_t score, size_t b, size_t lane) {
+    size_t length = 0;
+    while (n--) {
+        if (!(c[n].mask >> lane & 1)) continue;
+        if (score-c[n].weight >= price) {
+            score -= c[n].weight;
+            continue;
+        }
+        size_t lo = a->start[c[n].unit], hi = c[n].at;
+        while (lo < hi) {
+            size_t mid = lo+((hi-lo)>>1);
+            if (a->at[mid] < b) lo = mid+1;
+            else hi = mid;
+        }
+        if (b-a->at[lo-1] > length) length = b-a->at[lo-1];
+    }
+    return length;
+}
+
+void crossing_free(Crossing *c) {
+    free(c->site), free(c->which), free(c->arrivals), free(c->votes);
+    *c = (Crossing){0};
+}
+
+static void attend(Crossing *c, size_t b) {
+    c->site = room_for(c->site,&c->cap,c->n+1,sizeof *c->site);
+    c->site[c->n++] = (Witness){.cut=b};
+}
+
+static size_t contacts_at(const Hold *h, const Crossing *r, size_t j, size_t *order, bool *met) {
+    const Crossings *a = &h->past;
+    size_t b = r->site[j].cut, at = b%a->stride, n = 0;
+    const size_t *seq = sequence(h,b/a->stride);
+    for (size_t k = 0; k < h->span && k < at; k++) {
+        size_t u = r->which[seq[at-1-k]];
+        if (!u || met[u-1]) continue;
+        met[u-1] = true, order[n++] = u-1;
+    }
+    for (size_t k = 0; k < n; k++) met[order[k]] = false;
+    return n;
+}
+
+static size_t triangle(size_t n) {
+    return n ? hold_product(n,n-1,"the pairs of cues") >> 1 : 0;
+}
+
+/* Each ordered pair in the question has a single budget. Divide it
+ * among the earlier passages that witnessed it in that order. The
+ * common unit is the number of admitted places, so every witness of
+ * a pair can receive a share even when they all saw that pair. */
+static size_t divide_pairs(Quota *share, const size_t *order, size_t n, size_t budget) {
+    size_t sum = 0;
+    for (size_t j = 0; j < n; j++) {
+        size_t start = triangle(order[j]);
+        for (size_t i = 0; i < j; i++) {
+            if (order[i] >= order[j]) continue;
+            Quota *q = share+start+order[i];
+            if (!budget) sum += q->total++ == 0;
+            else {
+                q->budget = budget;
+                sum = hold_sum(sum,quota_take(q,1),"a place's share");
+            }
+        }
+    }
+    return sum;
+}
+
+/* Give each matched cue its weight and its weighted rank in the
+ * question, newest first. Traverse the earlier side in that same
+ * direction. Each ordered pair pays the product of the weights times
+ * the rank difference. Opposite orders cancel before entry. */
+static void oriented(const Hold *h, Crossing *r, const Cue *cue, size_t m) {
+    bool *met = nought(m,sizeof *met);
+    size_t *order = nought(m,sizeof *order), count = 0, pairs = 0;
+    Quota *share = nought(triangle(m),sizeof *share);
+    for (size_t i = 0; i < m; i++) r->which[cue[i].unit] = i+1;
+    enum { MASS, RANK, CHANNELS };
+    Trail t = passage_new(CHANNELS);
+    for (size_t j = 0; j < r->n; j++) {
+        size_t n = contacts_at(h,r,j,order,met);
+        t.sum[MASS] = t.sum[RANK] = t.area[0] = (Ratio){0};
+        for (size_t k = 0; k < n; k++) {
+            size_t u = order[k]+1, w = cue[order[k]].weight;
+            Ratio step[CHANNELS] = {{w,0},{hold_product(w,u,"a cue's rank"),0}};
+            passage_add(&t,step);
+        }
+        if (t.area[0].up) {
+            r->site[count++] = r->site[j];
+            pairs += divide_pairs(share,order,n,0);
+        }
+    }
+    size_t total = hold_product(count,pairs,"the funded contacts"), paid = 0;
+    size_t room = SIZE_MAX >> (SPAN_PLACES >> 1);
+    if (count > room) refuse("the witnesses of a crossing");
+    Quota q = {room-count,total,0};
+    for (size_t j = 0; j < count; j++) {
+        size_t n = contacts_at(h,r,j,order,met);
+        size_t w = divide_pairs(share,order,n,count);
+        paid = hold_sum(paid,w,"the apportioned contacts");
+        /* Only when the vote pairs would outgrow a span, keep one
+         * place per witness and carry the balance across the sites. */
+        r->site[j].weight = total > room ? 1+quota_take(&q,w) : w;
+    }
+    if (paid != total || q.phase) refuse("a missing contact share");
+    for (size_t i = 0; i < m; i++) r->which[cue[i].unit] = 0;
+    r->n = count;
+    passage_free(&t), free(share), free(order), free(met);
+}
+
+void hold_cross(const Hold *h, Crossing *r, const size_t *query, size_t n, size_t last) {
+    crossing_free(r);
+    r->ready = true, r->length = NONE;
+    const Crossings *a = &h->past;
+    if (!a->start || last >= h->n_sym || !n) return;
+    size_t from = a->start[last], end = a->start[last+1];
+    if (end-from <= 1) return;
+    size_t price = hold_places(end-from), total = 0;
+    if (n > h->span) query += n-h->span, n = h->span;
+    Cue *c = nought(n,sizeof *c);
+    size_t m = cues_of(h,query,n,last,c,&total);
+    if (m <= 1 || total < price) { free(c); return; }
+
+    size_t width = hold_places(total);
+    span *sum = nought(width,sizeof *sum), *piece = nought(width,sizeof *piece), *cost = nought(width,sizeof *cost);
+    for (size_t k = 0; k < width; k++) cost[k] = price >> k & 1 ? ~(span)0 : 0;
+    size_t best = NONE, most = 0, near = 0;
+    while (from < end) {
+        const size_t *b = a->at+from;
+        size_t lanes = end-from < SPAN_PLACES ? end-from : SPAN_PLACES;
+        memset(sum,0,width*sizeof *sum);
+        for (size_t j = 0; j < m; j++) {
+            span mask = c[j].mask = matches(a,c+j,b,lanes,h->span);
+            if (!mask) continue;
+            for (size_t k = 0; k < width; k++) piece[k] = c[j].weight >> k & 1 ? mask : 0;
+            planes_add(sum,width,sum,width,piece,width,1);
+        }
+        span below, same, above;
+        planes_order(&below,&same,&above,sum,width,cost,width,1);
+        for (span live = same | above; live; live &= live-1) {
+            size_t i = stdc_trailing_zeros(live), p = b[i]/a->stride;
+            if (b[i]%a->stride+1 == a->length[p]) continue;
+            if (best != NONE && best/a->stride != p) attend(r,best), best = NONE;
+            size_t score = 0;
+            for (size_t k = width; k--;) score = (score<<1) + (size_t)(sum[k] >> i & 1);
+            if (best != NONE && score < most) continue;
+            size_t len = reach(a,c,m,price,score,b[i],i);
+            if (best == NONE || score > most || len < near) best = b[i], most = score, near = len;
+        }
+        from += lanes;
+    }
+    if (best != NONE) attend(r,best);
+    free(sum), free(piece), free(cost);
+    if (r->n > 1) {
+        r->which = nought(h->n_sym,sizeof *r->which);
+        oriented(h,r,c,m);
+        r->arrivals = nought(r->n,sizeof *r->arrivals);
+    }
+    free(c);
+}
+
+size_t hold_beyond(const Hold *h, const Witness *w) {
+    const Crossings *a = &h->past;
+    size_t p = w->cut/a->stride, i = w->cut%a->stride+1+w->after;
+    return i < a->length[p] ? sequence(h,p)[i] : NONE;
+}
+
+/* Each place contributes at most one vote. Match a suffix of the
+ * current passage against what followed the crossing in that place.
+ * A match right back to the crossing also includes the crossing. No
+ * candidate is allowed to see the unit it is about to predict. */
+static void follow(const Hold *h, Witness *w, const size_t *past, size_t n, size_t last) {
+    const Crossings *a = &h->past;
+    size_t p = w->cut/a->stride, start = w->cut%a->stride+1;
+    size_t len = a->length[p]-start, width = n+(last!=NONE);
+    /* The support moves forward only when this place participates.
+     * The next search has a full span ahead of the consumed part.
+     * Preserve the earlier side for matching, never for reissue. */
+    if (len-w->from > h->span) len = w->from+h->span;
+    const size_t *seq = sequence(h,p)+start;
+    w->depth = 0;
+    for (size_t j = w->from; j < len; j++) {
+        size_t k = 0;
+        while (k < j && k < width) {
+            size_t u = width-1-k;
+            if (seq[j-1-k] != (u < n ? past[u] : last)) break;
+            k++;
+        }
+        if (k == j && k == width) k++;
+        if (k > w->depth) w->depth = k, w->unit = seq[j], w->after = j+1;
+        if (k > width) break;
+    }
+}
+
+static void advance(const Hold *h, Crossing *c, const size_t *past, size_t n, size_t separator) {
+    for (size_t j = 0; j < c->active; j++) c->which[c->arrivals[j].unit] = 0;
+    c->length = n+(separator!=NONE);
+    c->active = c->total = c->depth = 0;
+    for (size_t j = 0; j < c->n; j++) {
+        Witness *w = c->site+j;
+        follow(h,w,past,n,separator);
+        if (!w->depth) continue;
+        if (!c->which[w->unit]) {
+            c->arrivals[c->active++] = (Following){.unit=w->unit};
+            c->which[w->unit] = c->active;
+        }
+        Following *v = c->arrivals+(c->which[w->unit]-1);
+        if (w->depth > v->strongest) v->second = v->strongest, v->strongest = w->depth;
+        else if (w->depth > v->second) v->second = w->depth;
+        if (v->second > c->depth) c->depth = v->second;
+    }
+    if (!c->depth) return;
+    for (size_t j = 0; j < c->n; j++) {
+        Witness *w = c->site+j;
+        if (w->depth < c->depth) continue;
+        Following *v = c->arrivals+c->which[w->unit]-1;
+        v->seen++, c->total++;
+        v->vote.mass += w->weight, v->vote.diagonal += w->weight*w->weight;
+        w->from = w->after;
+    }
+}
+
+void hold_follow(const Hold *h, Crossing *c, const size_t *past, size_t n, size_t separator) {
+    if (c->n <= 1) return;
+    size_t length = n+(separator!=NONE);
+    if (length == c->length) return;
+    if (c->length != NONE && length < c->length) refuse("a passage rewound without a reset");
+    /* The history of choices is already in the saved holarchy. Only
+     * after a reload must we walk it to recover the consumed offers. */
+    for (size_t k = c->length == NONE ? 0 : c->length+1; k < length; k++) advance(h,c,past,k,NONE);
+    advance(h,c,past,n,separator);
+}

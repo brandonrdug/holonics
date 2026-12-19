@@ -173,6 +173,7 @@ typedef struct {
     void *carry_of;
     size_t said_class, said_units, *said_drawn, said_drawn_cap;
     Saying said;
+    Crossing crossing;                 /* ordered, temporary view of the same retained units */
     size_t *v_ground, *v_held, v_cap;  /* a saying's room: by symbol */
     bool many;                         /* the moment is of many places */
     bool read_structure;               /* placed knowers only read the spelling tree's structure during a moment */
@@ -189,6 +190,7 @@ typedef struct {
 
 void holarchy_init(Holarchy *h, size_t levels);
 void holarchy_free(Holarchy *h);
+void holarchy_partition(Holarchy *h, size_t lanes); /* between independent partitions of the stream */
 /* The card and the cores for the levels: the hold's growth on the card (else a length a core), and every level's sweeps over its
  * ports while she writes on the card. */
 void holarchy_surfaces(Holarchy *h, Crew *crew, Card *card);
