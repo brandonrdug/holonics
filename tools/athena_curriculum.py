@@ -517,20 +517,6 @@ def screen_stream(root,files,retention):
     the teaching set of writing after projection to the actual levels."""
     hits=exclusions(root,tail=retention).scan(files,lesson_end=parts()[0] if retention else 0)
     if hits:raise ValueError(f'exclusion across the emitted stream {hits}')
-    if not retention:
-        for key in ('written','spoken'): # more heard is digits never heard: each named digit at most once (an image the
-            b=(settings(root)['k2']/f'rung-{key}.txt').read_bytes() # source holds twice, as often as it holds it)
-            kept=Counter(b[k:k+RASTER] for k in range(0,len(b),RASTER))
-            heard=Counter()
-            for path in files:
-                for row in path.with_suffix('.tsv').read_text().splitlines()[1:]:
-                    start,n,source=row.split()
-                    if source!=key:continue
-                    with path.open('rb') as f:
-                        f.seek(int(start)); block=f.read(int(n))
-                    heard.update(block[k:k+RASTER] for k in range(0,len(block),RASTER))
-            if any(v>kept[x] for x,v in heard.items()):raise ValueError(f'a {key} digit heard more often than its source holds it')
-            print(key,'digits heard once each:',len(heard))
     if not retention or len(files)<2:return
     ink=set(rasters(settings(root)['k2']/'rung-written.txt'))
     size=WIDTH*WIDTH
@@ -565,6 +551,20 @@ def check(root,retention):
             raise ValueError('incorrect source totals')
         total.update(ledger)
     screen_stream(root,files,retention)
+    if not retention:
+        for key in ('written','spoken'): # more heard is digits never heard: each named digit at most once (an image the
+            b=(settings(root)['k2']/f'rung-{key}.txt').read_bytes() # source holds twice, as often as it holds it)
+            kept=Counter(b[k:k+RASTER] for k in range(0,len(b),RASTER))
+            heard=Counter()
+            for path in files:
+                for row in path.with_suffix('.tsv').read_text().splitlines()[1:]:
+                    start,n,source=row.split()
+                    if source!=key:continue
+                    with path.open('rb') as f:
+                        f.seek(int(start)); block=f.read(int(n))
+                    heard.update(block[k:k+RASTER] for k in range(0,len(block),RASTER))
+            if any(v>kept[x] for x,v in heard.items()):raise ValueError(f'a {key} digit heard more often than its source holds it')
+            print(key,'digits heard once each:',len(heard))
     print(len(files),'parts',sum(total.values()),'bytes, screen clear')
     for k in sorted(total):print(k,total[k],sep='\t')
 
