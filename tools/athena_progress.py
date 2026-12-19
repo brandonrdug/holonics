@@ -1,6 +1,7 @@
 """Compare checkpoint reports on identical prompts and identical byte positions.
 
     python3 tools/athena_progress.py DIR/p00 DIR/p02 DIR/p08 DIR/p32
+    python3 tools/athena_progress.py contrast PAIRED EXCHANGED RANGES.tsv
 
 The exclusion screen protects aligned reference windows. The provenance
 receipt separately finds *all* literal text windows of that width, including
@@ -11,13 +12,23 @@ the true prefix. Neither filter identifies paraphrases. The value columns
 follow the input order. Improved and worse compare first with last. Exact
 rows use the panel's token boundary rule. Costs are millibits per byte,
 computed with the hearing gauge's 33-bit charge for zero flow.
+
+Contrast takes two ask directories over the same panel. Train the
+first with matched prompts and responses and the second with exchanged
+prompts. The range file has five tab-separated columns, without a header.
+Each line gives a group, the intended row key, the alternative row key
+and the two ends of a nonempty half-open interval of response bytes.
+Both rows must have exactly the same response. Each group tests one
+interval per question. The prices here use the writer's normalized
+fallback. A positive gap means the intended prompt saved bits. The
+interaction subtracts the exchanged gap before rounding.
 """
 from collections import defaultdict
 import csv
 from pathlib import Path
 import sys
 
-from athena_screen import LONG
+from athena_screen import LONG, unescape
 import logic_panel as lp
 import reads
 
@@ -106,8 +117,77 @@ def matched(records):
             yield [measure+"-mb",kind,rows,n,*[v*1000//(n<<reads.FRACTION) if n else "-" for v in totals],better,worse]
 
 
+def writing(folder):
+    from athena_checkpoint import writing_cost
+    panel, costs = {}, {}
+    with (folder/"ask.tsv").open("rb") as f:
+        for row in f:
+            key, q, _, y = row.rstrip(b"\n").split(b"\t")
+            k = key.decode("ascii")
+            if k in panel:
+                raise ValueError("repeated question")
+            panel[k] = unescape(q), unescape(y)
+    with (folder/"ask.err").open("rb") as f:
+        for row in f:
+            if not row.startswith(b"gauge choices="):
+                continue
+            k, *offers = row.split(b"=",1)[1].decode("ascii").split()
+            if k not in panel or k in costs or len(offers) != len(panel[k][1]):
+                raise ValueError("wrong writing receipt")
+            costs[k] = []
+            for offer in offers:
+                flow, arc = map(int,offer.split("/"))
+                costs[k].append((writing_cost(flow),writing_cost(arc)))
+    return panel, costs
+
+
+def contrast(paired, exchanged, ranges):
+    panel, other = paired[0], exchanged[0]
+    if panel != other:
+        raise ValueError("the two panels differ")
+    tests = defaultdict(dict)
+    for group, first, second, lo, hi in ranges:
+        a, b = int(lo), int(hi)
+        if not group or first in tests[group]:
+            raise ValueError("a repeated or unnamed comparison")
+        if any(k not in run[1] for run in (paired,exchanged) for k in (first,second)):
+            raise ValueError("missing writing prices")
+        q, y = panel[first]
+        p, z = panel[second]
+        if y != z or p == q or not 0 <= a < b <= len(y):
+            raise ValueError("need different prompts with one response and a valid interval")
+        tests[group][first] = second, a, b
+    if not tests:
+        raise ValueError("no comparisons")
+    yield ["group","measure","rows","bytes","paired","exchanged","paired_gap","exchanged_gap",
+           "interaction","positive","tie","negative"]
+    for group, questions in tests.items():
+        for axis, kind in enumerate(("flow","arc")):
+            n = better = same = worse = 0
+            totals = [0]*5
+            for first, (second,a,b) in questions.items():
+                n += b-a
+                x, u, y, v = [sum(z[axis] for z in run[1][k][a:b])
+                              for run in (paired,exchanged) for k in (first,second)]
+                effect = (u-x)-(v-y)
+                for i, price in enumerate((x,y,u-x,v-y,effect)):
+                    totals[i] += price
+                better += effect > 0
+                same += effect == 0
+                worse += effect < 0
+            yield [group,kind,len(questions),n,*(t*1000//(n<<reads.FRACTION) for t in totals),better,same,worse]
+
+
 if __name__ == "__main__":
     if len(sys.argv)<3:
         raise SystemExit(__doc__)
-    for line in matched([measured(Path(p)) for p in sys.argv[1:]]):
+    if sys.argv[1] == "contrast":
+        if len(sys.argv) != 5:
+            raise SystemExit(__doc__)
+        with Path(sys.argv[4]).open(encoding="utf8") as f:
+            rows = list(csv.reader(f,delimiter="\t"))
+        result = contrast(writing(Path(sys.argv[2])),writing(Path(sys.argv[3])),rows)
+    else:
+        result = matched([measured(Path(p)) for p in sys.argv[1:]])
+    for line in result:
         print(*line,sep="\t")

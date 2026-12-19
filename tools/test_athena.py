@@ -38,6 +38,29 @@ class Fixture(unittest.TestCase):
         self.assertEqual(tuple(sum(sizes[:n]) for n in (1,3,9,33)),curriculum.STAGES)
         self.assertTrue(all(0<n<=128*curriculum.MIB for n in sizes))
 
+    def test_prompt_exchange_keeps_response_positions(self):
+        w = 1 << 32
+        (self.root/"ask.tsv").write_bytes(b"code:a\tone\tother\tA\\n\ncode:b\ttwo\twrite\tA\\n\n")
+        log = self.root/"ask.err"
+        log.write_text(f"gauge choices=code:a 0/0 {w}/{w}\ngauge choices=code:b {w}/{w} {w}/0\n")
+        real = progress.writing(self.root)
+        log.write_text(f"gauge choices=code:a {w}/{w} {w}/0\ngauge choices=code:b 0/0 {w}/0\n")
+        swap = progress.writing(self.root)
+        test = ["late","code:a","code:b","1","2"]
+        _, flow, arc = list(progress.contrast(real,swap,[test]))
+        self.assertEqual(flow[-4:],[0,0,1,0])
+        self.assertEqual(arc[-3:],[1,0,0])
+        self.assertGreater(arc[-4],0)
+        for batch in [[],[test,test],[test[:2]+["code:a","1","2"]],[test[:3]+["0","3"]]]:
+            with self.assertRaises(ValueError):
+                list(progress.contrast(real,swap,batch))
+        swap[0]["code:b"] = (b"two",b"A!")
+        with self.assertRaises(ValueError):
+            list(progress.contrast(real,swap,[test]))
+        log.write_text(f"gauge choices=code:a {w}/0\n")
+        with self.assertRaises(ValueError):
+            progress.writing(self.root)
+
     def test_source_windows_follow_real_joins(self):
         runs = [(1,b"xy"),(1,b"zaa"),(2,b"xxxyz"),(4,b"aazyx"),(1,b"azy")]
         values = [b"xyz",b"zaaxx",b"aazyx",b"xyzy",b"",b"xyz"*8,b"Xzyx"]
