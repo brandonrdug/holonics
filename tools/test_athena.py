@@ -18,6 +18,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 import athena_checkpoint as checkpoint
 import athena_course as course
 import athena_curriculum as curriculum
+import athena_progress as progress
 from athena_screen import Screen, WIDTH
 import athena_trace as trace
 import logic_panel
@@ -144,6 +145,28 @@ class Fixture(unittest.TestCase):
         checkpoint.writing_receipt(self.root,rows,{"world:0":[(0,0),(1,0),(w,w)]})
         got = (self.root/"selection.tsv").read_text().splitlines()[1].split()
         self.assertEqual(got[:5],["world:0","3","1","2","1"])
+
+    def test_match_the_same_positions_across_reports(self):
+        root = self.root
+        (root/"ask.tsv").write_text("books:1\tQ\tabc\tabc\n")
+        (root/"full.tsv").write_text("row\tside\tbytes\ttext_overlap\nbooks:1\treference\t3\t1\n")
+        origin = "row\tside\toffset\tlength\tsources\nbooks:1\treference\t{}\t1\tbooks\n"
+        def record(index,flow):
+            (root/"ask.err").write_text(f"gauge flows=books:1 0 0 {flow}\n")
+            (root/"origins.tsv").write_text(origin.format(index))
+            return progress.measured(root)
+        a,b = record(0,1<<30),record(1,1<<31)
+        rows = list(progress.matched([a,b]))
+        self.assertIn(["unmarked-mb","all",1,1,2000,1000,1,0],rows)
+        self.assertIn(["whole-mb","books",0,0,"-","-",0,0],rows)
+        self.assertEqual(progress.hearing_price(0),33<<progress.reads.FRACTION)
+        with self.assertRaises(ValueError):
+            record(3,1)
+        with self.assertRaises(ValueError):
+            record(0,1<<33)
+        (root/"ask.tsv").write_text("books:1\tchanged\tabc\tabc\n")
+        with self.assertRaises(ValueError):
+            list(progress.matched([a,record(1,1)]))
 
     def test_ledger_is_inside_the_state(self):
         line = b"lesson\t7\tabc\t0\t0\t7\t3\n"
