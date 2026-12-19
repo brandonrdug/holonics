@@ -211,6 +211,137 @@ theorem two_normal_views {k : ℕ} [DecidableEq G] {a b : ℕ → G} (h : Normal
 
 end Chord
 
+section Refinement
+variable {L : Type*} [DecidableEq L]
+
+/-- All counts use exactly n overlapping starts. At a cut after the
+first letter, the right marginal must start one tick later. -/
+def occurrences (s : ℕ → L) {k : ℕ} (w : Fin k → L) (n : ℕ) : ℕ :=
+  ∑ t ∈ range n, if block s k t = w then 1 else 0
+
+def frequency (s : ℕ → L) {k : ℕ} (w : Fin k → L) (n : ℕ) : ℝ :=
+  (occurrences s w n : ℝ) / n
+
+def shifted (s : ℕ → L) (n : ℕ) := s (n+1)
+
+def extend (a : L) {k : ℕ} (w : Fin k → L) : Fin (k+1) → L := Fin.cons a w
+
+def defect (s : ℕ → L) (a : L) {k : ℕ} (w : Fin k → L) (n : ℕ) : ℤ :=
+  (n : ℤ) * occurrences s (extend a w) n -
+    (occurrences s (fun _ : Fin 1 => a) n : ℤ) * occurrences (shifted s) w n
+
+variable (s : ℕ → L) {k : ℕ} (w : Fin k → L)
+
+omit [DecidableEq L] in
+theorem at_cut (a : L) (t : ℕ) :
+    block s (k+1) t = extend a w ↔ s t = a ∧ block (shifted s) k t = w := by
+  constructor
+  · intro h
+    refine ⟨by simpa [block,extend] using congrFun h 0, ?_⟩
+    funext i
+    simpa [block,shifted,extend,add_assoc] using congrFun h i.succ
+  · rintro ⟨ha,hw⟩
+    funext i
+    cases i using Fin.cases with
+    | zero => simpa [block,extend] using ha
+    | succ i => simpa [block,shifted,extend,add_assoc] using congrFun hw i
+
+theorem face (a : L) (n : ℕ) :
+    (defect s a w n : ℝ) / (n : ℝ)^2 =
+      frequency s (extend a w) n -
+        frequency s (fun _ : Fin 1 => a) n * frequency (shifted s) w n := by
+  by_cases hn : n = 0
+  · simp [hn,frequency]
+  simp only [defect,frequency,Int.cast_sub,Int.cast_mul,Int.cast_natCast]
+  have hp : (n : ℝ) ≠ 0 := by exact_mod_cast hn
+  field_simp
+
+/-- One exposed endpoint leaves and another enters. Their difference
+is bounded by one, regardless of the length of the tested word. -/
+theorem shift_limit {x : ℝ} (h : Tendsto (frequency s w) atTop (𝓝 x)) :
+    Tendsto (frequency (shifted s) w) atTop (𝓝 x) := by
+  let hit (t : ℕ) : ℝ := if block s k t = w then 1 else 0
+  have e (n : ℕ) :
+      frequency (shifted s) w n = frequency s w n + (hit n - hit 0)/n := by
+    have hs (t : ℕ) : block (shifted s) k t = block s k (t+1) := by
+      funext i
+      simp only [block,shifted]
+      congr 1
+      omega
+    have eq : (∑ t ∈ range n, hit (t+1)) + hit 0 = (∑ t ∈ range n, hit t) + hit n := by
+      rw [← sum_range_succ', sum_range_succ]
+    have align : (∑ t ∈ range n, hit (t+1)) = (∑ t ∈ range n, hit t) + (hit n - hit 0) := by
+      linarith
+    unfold frequency
+    rw [← add_div]
+    simp only [occurrences,hs,Nat.cast_sum,Nat.cast_ite,Nat.cast_one,Nat.cast_zero]
+    exact congrArg (fun a : ℝ => a / n) align
+  have small : Tendsto (fun n : ℕ => (hit n - hit 0)/n) atTop (𝓝 0) := by
+    have limits (t : ℕ) : 0 ≤ hit t ∧ hit t ≤ 1 := by unfold hit; split <;> norm_num
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le
+      (tendsto_const_div_atTop_nhds_zero_nat (-1 : ℝ))
+      (tendsto_const_div_atTop_nhds_zero_nat (1 : ℝ))
+      (fun n => div_le_div_of_nonneg_right (by linarith [limits n, limits 0]) (by positivity))
+      (fun n => div_le_div_of_nonneg_right (by linarith [limits n, limits 0]) (by positivity))
+  simpa only [← e, add_zero] using h.add small
+
+variable [Fintype L]
+
+theorem by_frequency : Normal s ↔ ∀ n (u : Fin n → L),
+    Tendsto (frequency s u) atTop (𝓝 (1 / (Fintype.card L : ℝ)^n)) := by
+  rw [normal_iff]
+  have e (n : ℕ) (u : Fin n → L) :
+      frequency s u = mean (fun t => if block s n t = u then 1 else 0) := by
+    funext i
+    simp [frequency,occurrences,mean]
+  simp_rw [e]
+
+/-- Normality in the chosen radix is equivalent to a flat letter
+distribution and vanishing relative current at every finer cut.
+There is no sufficiency claim for a finite list of block lengths. -/
+theorem normal_iff_defect : Normal s ↔
+    (∀ a : L, Tendsto (frequency s (fun _ : Fin 1 => a)) atTop
+      (𝓝 (1 / (Fintype.card L : ℝ)))) ∧
+    (∀ (n : ℕ) (u : Fin n → L) (a : L),
+      Tendsto (fun N : ℕ => (defect s a u N : ℝ) / (N : ℝ)^2) atTop (𝓝 0)) := by
+  let r := (Fintype.card L : ℝ)
+  have powers (n : ℕ) : 1/r * (1/r^n) = 1/r^(n+1) := by rw [pow_succ',div_mul_div_comm,one_mul]
+  rw [by_frequency]
+  constructor
+  · intro h
+    have first (a : L) : Tendsto (frequency s (fun _ : Fin 1 => a)) atTop (𝓝 (1/r)) := by
+      simpa [r] using h 1 (fun _ => a)
+    refine ⟨first, ?_⟩
+    intro n u a
+    have hm := (first a).mul (shift_limit s u (h n u))
+    have hall := (h (n+1) (extend a u)).sub hm
+    simp_rw [face]
+    simpa only [r, powers n, sub_self] using hall
+  · rintro ⟨first,h⟩ n
+    induction n with
+    | zero =>
+      intro u
+      have e : frequency s u =ᶠ[atTop] (fun _ => (1 : ℝ)) := by
+        filter_upwards [eventually_gt_atTop (0 : ℕ)] with N hN
+        have he (t) : block s 0 t = u := Subsingleton.elim _ _
+        simp [frequency,occurrences,he,hN.ne']
+      simpa using (tendsto_const_nhds.congr' e.symm : Tendsto (frequency s u) atTop (𝓝 1))
+    | succ n ih =>
+      intro u
+      let a := u 0
+      let v (i : Fin n) := u i.succ
+      have he : u = extend a v := by
+        funext i
+        cases i using Fin.cases <;> simp [extend,a,v]
+      have hd := h n v a
+      simp_rw [face] at hd
+      have ht := hd.add ((first a).mul (shift_limit s v (ih v)))
+      rw [he, ← powers n]
+      simpa only [r, sub_add_cancel, zero_add] using ht
+
+#print axioms normal_iff_defect
+end Refinement
+
 #print axioms normal_iff
 #print axioms identifies
 #print axioms all_pairs

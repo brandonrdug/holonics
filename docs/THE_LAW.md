@@ -607,6 +607,21 @@ binary pair occurs once. The bit two steps back nevertheless determines the next
 marginals and zero current certify uniformity at the tested resolution. They give no certificate
 at every block length. No assumption about the digits of a transcendental number enters the test.
 
+There is an exact limiting statement. In a fixed digit alphabet, let Cₙ count a word
+over its first n possible starts, allowing overlaps. Let C′ₙ count the same number of
+starts one tick later. The [normality criterion](../lean/HolonicsResearch/HNN/NormalPhases.lean)
+says that the stream is normal precisely when its single digits have uniform limiting
+frequencies and, for every digit a and every finite word w,
+
+$$
+\frac{n C_n(aw)-C_n(a)C'_n(w)}{n^2}\longrightarrow 0.
+$$
+
+The numerator is the integer current at the cut after a. Moving the right marginal
+by one tick exchanges two endpoints and changes a count by at most one. This gives
+the induction from a single digit to every word. It also explains why the finite
+machine must retain the phase that disappears from the limit.
+
 There is a finite model of friction here. Mix k parts of the observed paths with b parts that
 independently reconnect the two sides. The new count table is kZM + brcᵀ. Its marginals change
 by the same factor (k+b)Z. Its current per squared mass is k/(k+b) of the previous one for

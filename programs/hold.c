@@ -49,6 +49,7 @@ static void crossing_check(void) {
         s[4] = CUT;
         if (p%SPAN_PLACES == 0) {
             s[1] = A, s[3] = B;
+            if (!p) s[2] = E;
             s[5] = C, s[6] = p ? D : E, s[7] = B;
         } else if (p == 1) s[2] = s[3] = A, s[5] = B;
     }
@@ -60,6 +61,16 @@ static void crossing_check(void) {
     if (c.n) refuse("a repeated cue counted twice");
     hold_cross(&h,&c,(size_t[]){B,A},2,CUT);
     if (c.n) refuse("a crossing in the opposite order");
+    /* AB is shared three ways, AE and EB belong to the first
+     * place alone. Pooling their common successor keeps the three
+     * individual squares, so the seven shares never witness one
+     * another just because they came from three cue pairs. */
+    hold_cross(&h,&c,(size_t[]){A,E,B},3,CUT);
+    if (c.n != 3 || c.site[0].weight != 7 || c.site[1].weight != 1 || c.site[2].weight != 1)
+        refuse("a multiplied cue budget");
+    hold_follow(&h,&c,NULL,0,NONE);
+    if (c.active != 1 || c.arrivals[0].vote.mass != 9 || c.arrivals[0].vote.diagonal != 51)
+        refuse("a lost witness diagonal");
     hold_cross(&h,&c,q,2,CUT);
     if (c.n != 3 || c.site[2].cut != (places-1)*h.past.stride+4) refuse("a misplaced crossing");
     hold_follow(&h,&c,NULL,0,NONE);
