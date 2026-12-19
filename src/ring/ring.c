@@ -3159,6 +3159,42 @@ static void stands(const Course *c, size_t rest, size_t reveal, size_t *from_, s
     *from_ = from, *at_ = at;
 }
 
+/* A placed answer can have several frames. A new frame in the
+ * vocabulary may shorten the common prefix to nothing. At a single
+ * place accept a frame already supplied by the receiver when it
+ * also borders the other side of the reveal, and when two distinct
+ * digit strings of this reading have occurred with and without it.
+ * Only the boundary can move. Neither an unseen sign nor a different
+ * value can be supplied by this operation. */
+static size_t expressed(const Steps *s, const Try *t, const Try *scale, const size_t *answer, size_t n,
+                        const size_t *line, size_t from, size_t at, size_t written) {
+    const size_t *given = line + at + 1;
+    if (written <= n && (!written || !memcmp(answer,given,written*sizeof *given)))
+        return written < n ? answer[written] : t->rest;
+    if (s->tellers || !s->calibrated || !scale || !scale->base || !n || !written) return NONE;
+    size_t gap = 0;
+    while (gap < written && given[gap] < s->kinds && scale->digit[given[gap]] == NONE) gap++;
+    if (!gap || gap >= at-from || memcmp(line+at-gap,given,gap*sizeof *given)) return NONE;
+    size_t used = written-gap;
+    if (used > n || memcmp(answer,given+gap,used*sizeof *given)) return NONE;
+    for (size_t i = 0; i < n; i++)
+        if (answer[i] >= s->kinds || scale->digit[answer[i]] == NONE) return NONE;
+    size_t witnesses = 0;
+    for (size_t i = 0; i < t->n_labels; i++) {
+        const size_t *v = t->label[i];
+        size_t len = t->label_n[i], k = gap;
+        if (len <= gap || memcmp(v,given,gap*sizeof *v)) continue;
+        while (k < len && v[k] < s->kinds && scale->digit[v[k]] != NONE) k++;
+        if (k != len) continue;
+        for (size_t j = 0; j < t->n_labels; j++) {
+            if (t->label_n[j] != len-gap || memcmp(v+gap,t->label[j],(len-gap)*sizeof *v)) continue;
+            if (++witnesses > 1) return used < n ? answer[used] : t->rest;
+            break;
+        }
+    }
+    return NONE;
+}
+
 static size_t foretold(const Steps *s, Course *c, Try *t, size_t from, size_t at) {
     const size_t *line = c->line;
     if (at == NONE) return NONE;
@@ -3180,9 +3216,7 @@ static size_t foretold(const Steps *s, Course *c, Try *t, size_t from, size_t at
             rev[n_digits++] = k, p /= nt->base;
         } while (p);
         for (size_t i = 0; i < n_digits; i++) say[len++] = rev[n_digits - 1 - i]; /* the frame, then the numeral */
-        size_t next = written < len ? say[written] : written == len ? t->rest : NONE;
-        for (size_t i = 0; i < written && i < len && next != NONE; i++)
-            if (line[at + 1 + i] != say[i]) next = NONE;
+        size_t next = expressed(s,t,nt,say,len,line,from,at,written);
         free(say);
         return next;
     }
@@ -3210,9 +3244,8 @@ static size_t foretold(const Steps *s, Course *c, Try *t, size_t from, size_t at
         mo->has_answer = holds && named(s, t, &history, &mo->answer);
         vector_free(&history);
     }
-    if (!mo->has_answer || written > mo->answer.n || memcmp(mo->answer.sym, line + at + 1, written * sizeof *line)) return NONE; /* or
-                                                                                                        * she has left the label */
-    return written < mo->answer.n ? mo->answer.sym[written] : t->rest;
+    if (!mo->has_answer) return NONE;
+    return expressed(s,t,t->read == READ_PLACED ? t : NULL,mo->answer.sym,mo->answer.n,line,from,at,written);
 }
 
 /* Three numerals in a row with a rest between are one line of the sum she holds: the first and the third sum to twice the second.

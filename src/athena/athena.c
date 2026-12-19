@@ -259,6 +259,22 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     aside_end(counting), a->counters_ms = now_ms(a) - a->counters_ms; /* what the counters took past the places */
 }
 
+/* The state can exceed half the host allowance. Reclaim the
+ * prefix as each large part reaches its destination. Otherwise the
+ * kernel charges a second copy of the instance while it is loading.
+ * The file being written remains private until the final sync. */
+static void consumed(Io *io) {
+    FILE *f = io->file;
+    if (fileno(f) < 0) return;
+    off_t at = ftello(f);
+    if (at <= (off_t)0) return;
+    if (io->out) {
+        if (fflush(f)) refuse("a state prefix");
+        if (fdatasync(fileno(f))) return; /* final fsync in athena_save */
+    }
+    (void)posix_fadvise(fileno(f), (off_t)0, at, POSIX_FADV_DONTNEED);
+}
+
 void athena_io(Io *io, Athena *a) {
     Made m = a->made;
     io_word(io, ATHENA_FORMAT);
@@ -276,16 +292,19 @@ void athena_io(Io *io, Athena *a) {
     if (told) a->organ(a, io->file, "levels");
     if (io->out) rings_settle(&a->rings), holarchy_save(&a->h, io->file);
     else holarchy_load(&a->h, io->file);
+    consumed(io);
     if (a->rings.entry) a->rings.boundary = &a->h.lv[0].m;
     if (told) a->organ(a, io->file, "counters");
     counters_io(io, &a->cs);
     if (told) a->organ(a, io->file, "steps");
     steps_io(io, &a->st);
+    consumed(io);
     if (told) a->organ(a, io->file, "mouth");
     if (io->out) simplex_save(&a->mouth, io->file);
     else simplex_load(&a->mouth, io->file);
     if (told) a->organ(a, io->file, "figures");
     rings_io(io, &a->rings);
+    consumed(io);
     if (a->made.sight) {
         if (a->hearing != &a->comparisons || a->rings.entry != &a->entrances)
             refuse("a laboratory reader in an instance");
