@@ -107,6 +107,37 @@ to 2, quote 1 to 0, second code names 9 to 7; rows that rose: longer completions
 9 to 11, xbind2 9 to 10, tag 1 to 2, block 1 to 2, fronted 127 to 128. In 49 of its 224 writes one piece of 24 octets
 recurs (an indentation before `I`), in 25 a line `Reference`; at 87 MB 30 had shared `simple_math_problem() -> int`.
 
+**The instance on the six December hearings** (the athena program itself on each fold's mixed world, each speaker held back
+in turn, the digits asked, beside main `b3550e2ca`'s own receipts on the same folds): 900 exact rows won, 191 lost.
+
+| Over six hearings | Main | The instance |
+| --- | --- | --- |
+| Name after a fronting clause, of 768 | 24 | 768 |
+| Longer completions, of 390 | 175 | 85 |
+| The same, by the name alone | 212 | 159 |
+| Fresh code names, of 72 | 60 | 48 |
+| name and xname, of 24 each | 24, 24 | 18, 18 |
+| xname2, of 72; xbind3, of 96 | 48; 42 | 64; 69 |
+| Open code rows closed, of 1,438 | 767 (2 broken) | 933 (1 broken) |
+| Written digits, of 3,000 | 2,902 | 2,906 |
+| Spoken digits, of 3,000 | 2,170 | 2,193 |
+| Drawings judged, of 960 | 786 | 785 |
+
+**Three of the nine policies, each off on the same six hearings** (the instance against it, exact rows): `anchor` wins 789 and
+loses 24 (the intervening clauses 768 against none; longer completions 85 against 90) and stays. `earned` wins 12 and loses 85
+(longer completions 85 against 102, fresh code names 48 against 60, name and xname 18 against 24, xname2 64 against 72, xbind3 69
+against 79) and **leaves the instance**: the format word is `athena-state-5`. `witnessed` wins 84 and loses 11 (xname2 64 against
+33, tag 24 against 13, fresh code names 48 against 43; longer completions 85 against 79, though by the name alone 159 against 182)
+and stays. Prices of the held references forced through her writer over the six hearings, millibits an octet under the flow
+and under the choice: the instance 1,959 and 2,385; without `earned` 2,051 and 2,540; without `witnessed` 1,963 and 2,447.
+
+**K5 where the figures speak.** On the first lesson's state the 500 written digits asked one by one get 483 names right,
+and shown in turn without their names 480: the figures' own votes 473 then 472, the second reader granted 53 turns asked and 465
+taught. Fold 4's mixed world heard by the instance, its held speaker shown alone: 356 asked, 338 taught in turn; the figures'
+own votes 355 then 331, the second reader's 380 both ways and granted 37 turns asked, 489 taught; the 16 figures the taught
+turns founded (328 to 344) took the line's end as their name. Use still harms the figures; it is hers, and waits on one rule of
+earning.
+
 **The same bytes as main.** K1's run is the December rung, the 87,114,958 octets main's first checkpoint heard, so its 1,814 rows
 lie beside main's (`b3550e2ca`, digits not asked). Sums and differences 800, products 8, quotients 8 and binding 7 are equal.
 
@@ -452,7 +483,7 @@ speech transcription and program generation remain open goals.
 [The program](programs/athena.c) owns a directory. A segment is committed by writing the whole state beside the previous
 one and renaming it. The authoritative teaching ledger is inside the state. The exterior copy in `heard.tsv` lists file
 names, SHA-256 digests, ranges and counts of moments. A checksum identifies an input and never supplies a choice.
-The current format is `athena-state-4`. Keep the matching executable and `build/card` together. A state may contain
+The current format is `athena-state-5`. Keep the matching executable and `build/card` together. A state may contain
 private material and produce passages from it.
 
 ```bash
