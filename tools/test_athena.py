@@ -180,7 +180,7 @@ class Fixture(unittest.TestCase):
                 checkpoint.history(self.root)
 
     def test_course_only_shares_the_first_lesson(self):
-        self.assertEqual(course.STOPS,[0,2,8,32])
+        self.assertEqual(course.STOPS,[0,2,8,16,32])
         run = self.root/"instance"
         live = run/"live"
         live.mkdir(parents=True)
