@@ -593,6 +593,7 @@ void steps_hear(Steps *s, size_t sym);
 void steps_moment(Steps *s, size_t n, const size_t *place, const size_t *sym);
 void steps_follow(Steps *s, size_t sym); /* a symbol she wrote: the kept tries' line runs on, and nothing is learned */
 void steps_rest(Steps *s);               /* a new prompt: every state at rest, every stretch being heard let go */
+void steps_separate(Steps *s);           /* none of the incoming places continues its previous stream */
 /* The steps kept within `most` octets of tries, their records and stretches: past it, the pairs none of whose tries is kept end,
  * the one whose tries have foretold least first (of those, the one holding most), then the tries not kept in the other pairs, the
  * least foretelling first, till three quarters of it are held. */

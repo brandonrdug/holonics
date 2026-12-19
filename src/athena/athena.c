@@ -189,6 +189,8 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
      * (200 in the mixed world, whose schools lie in runs of 29 lines); at 341 places each holds some 56 of its lines. */
     size_t deep = hold_places(hold_sum(a->st.heard, bulk, "what she has heard")), used = bulk / hold_product(deep, deep, "a share");
     used = used < places ? used ? used : 1 : places;
+    if (bulk && !bare && a->st.calibrated && a->st.heard && (used > 1 || a->st.n_place > 1) && !a->load_from)
+        steps_separate(&a->st);
     for (size_t k = 0; k <= places; k++) { /* each place's share of the world, begun after a line's end where the share has one */
         size_t x = k < used ? k * bulk / used : bulk, end = k + 1 < used ? (k + 1) * bulk / used : bulk, y = x;
         while (a->line && y > 0 && y < end && buf[y - 1] != a->line) y++;

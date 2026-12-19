@@ -2706,6 +2706,19 @@ void steps_rest(Steps *s) { /* and every stretch being heard let go: what comes 
     for (size_t k = 0; k < c->n_since; k++) c->since[k].open = false;
 }
 
+/* The same lane in a new partition is a different interval of the
+ * source. A run of evidence for a reveal cannot bridge that gap.
+ * Leave every complete equation, price and clock in place. */
+void steps_separate(Steps *s) {
+    for (size_t p = 0; p < s->n_place; p++) {
+        Course *c = s->place+p;
+        unindex(c);
+        c->n_line = c->proposed = c->n_clean = 0;
+        c->oldest = c->clock, c->n_seg = NONE;
+        for (size_t k = 0; k < c->n_since; k++) c->since[k].open = false;
+    }
+}
+
 static void heard_rest(Steps *s, size_t sym);
 static void tries_weighed(Steps *s);
 

@@ -608,6 +608,22 @@ static void check_steps_moment(void) {
         }
     }
     crew_loose(b.crew), crew_close(b.crew), b.crew = NULL;
+    /* A reused place may be many thousands of observations from
+     * its old neighbour. Its first boundary cannot finish the old
+     * stretch or charge a label error to a retained equation. */
+    size_t heard = b.heard, kept = b.n_kept, labels = b.n_tries;
+    steps_separate(&b);
+    if (b.heard != heard || b.n_kept != kept || b.n_tries != labels) refuse("a cut lost earlier readings");
+    for (size_t p = 0; p < b.n_place; p++) {
+        Course *c = &b.place[p];
+        if (c->n_line || c->n_clean || c->proposed) refuse("a joined history");
+        for (size_t k = 0; k < c->n_since; k++)
+            if (c->since[k].open) refuse("a stretch across a gap");
+    }
+    steps_enter(&b,0), steps_hear(&b,8);
+    if (b.place[0].n_seg != NONE) refuse("a gap made an equation");
+    steps_hear(&b,6), steps_hear(&b,8);
+    if (b.place[0].n_seg != 1 || b.place[0].seg[0] != 6) refuse("a gap swallowed the next observation");
     steps_free(&a), steps_free(&b), free(source);
 }
 

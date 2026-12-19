@@ -209,6 +209,13 @@ places. A stretch heard for the first time whose equation the others already giv
 it foretold, each label the places it takes to say one of the labels heard, is more than its name, with no two labels heard
 at one place. Errors debit the saving. Where kept tries say different kinds, the one that has foretold most says.
 
+**Continuity of a place.** Adjacent segments on the input tape are each partitioned into simultaneous
+places. The tail of place i in one partition and the head of place i in the next are separated by the
+other places on the tape. [Athena](../src/athena/athena.c) closes the steps' open stretches, runs of
+consecutive reveals and outstanding nominations at that gap. Equations and completed observations survive.
+The steps neither invent a separator nor charge the tail for a label from the next partition. This also
+means an observation split across two places can go unlearned. A single continuous place has no such gap.
+
 **What a remaining label can reach.** At a single place the [steps](../src/ring/ring.c) first try the labels
 they heard. To assemble an unseen one, fix its length and its first turn, including the possibility of no turn.
 Each position now contributes a single column. A column absent from every equation cannot cancel a history,
