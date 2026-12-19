@@ -593,8 +593,9 @@ void steps_hear(Steps *s, size_t sym);
 void steps_moment(Steps *s, size_t n, const size_t *place, const size_t *sym);
 void steps_follow(Steps *s, size_t sym); /* a symbol she wrote: the kept tries' line runs on, and nothing is learned */
 void steps_rest(Steps *s);               /* a new prompt: every state at rest, every stretch being heard let go */
-/* The steps kept within `most` octets of tries and stretches: past it, the pairs none of whose tries is kept end, the one whose
- * tries have foretold least first (of those, the one holding most), till three quarters of it are held. */
+/* The steps kept within `most` octets of tries, their records and stretches: past it, the pairs none of whose tries is kept end,
+ * the one whose tries have foretold least first (of those, the one holding most), then the tries not kept in the other pairs, the
+ * least foretelling first, till three quarters of it are held. */
 void steps_bound(Steps *s, size_t most);
 /* The tries weighed now, as they are each time what she has heard doubles, and each kept placed reading's numerals found again:
  * a sitting's end (a school heard last, at 87 MB, would wait till 134 MB to be weighed, its sums kept by no try). */

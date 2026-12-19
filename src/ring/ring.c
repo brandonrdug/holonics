@@ -2006,9 +2006,35 @@ static size_t try_octets(const Try *t) {
     return o;
 }
 
+static size_t numerals(const Steps *s, size_t z, size_t r);
+
+typedef struct { size_t foretold, octets, which; } Loose; /* a try the budget may let go: what it foretold and holds */
+
+static bool sooner(Loose a, Loose b) { /* the least foretelling first, of those the one holding most, then the earlier made */
+    return a.foretold != b.foretold ? a.foretold < b.foretold : a.octets != b.octets ? a.octets > b.octets : a.which < b.which;
+}
+
+static void sort_loose(Loose *a, Loose *tmp, size_t n) {
+    if (n <= 1) return;
+    size_t mid = n >> 1;
+    sort_loose(a, tmp, mid), sort_loose(a + mid, tmp + mid, n - mid);
+    size_t i = 0, j = mid, k = 0;
+    while (i < mid && j < n) tmp[k++] = sooner(a[j], a[i]) ? a[j++] : a[i++];
+    while (i < mid) tmp[k++] = a[i++];
+    while (j < n) tmp[k++] = a[j++];
+    memcpy(a, tmp, n * sizeof *a);
+}
+
+/* The steps within `most` octets: the passages, what the living tries hold and every try's own record (a try let go stays a name
+ * never tried again). Past it, down to three quarters: first the pairs none of whose tries is kept end, the least foretelling
+ * first; then, inside the pairs a kept try spares, the tries not kept are let go, the least foretelling first. A pair whose kept
+ * reading is a code waiting to give its products their passages (scale_found) is spared whole. (Part 17 of the practice stream,
+ * runs of `key: value,` lines, gave the line's end and ':' and the line's end and ',' some 3,000 passages each; their 4,400 and
+ * 2,700 tries learned a row of up to 200 terms from each, 1.5 GB in a third of a part, and the kept try in each pair spared it.) */
 void steps_bound(Steps *s, size_t most) {
     if (!most) return;
-    size_t *octets = nought(s->n_pair + 1, sizeof *octets), *worth = nought(s->n_pair + 1, sizeof *worth), total = 0;
+    size_t *octets = nought(s->n_pair + 1, sizeof *octets), *worth = nought(s->n_pair + 1, sizeof *worth);
+    size_t total = hold_product(s->tries_cap, sizeof *s->tries, "the tries' records");
     bool *spared = nought(s->n_pair + 1, sizeof *spared);
     for (size_t p = 0; p < s->n_pair; p++) {
         const Reveals *pair = &s->pair[p];
@@ -2020,14 +2046,32 @@ void steps_bound(Steps *s, size_t most) {
         }
         total += octets[p];
     }
-    for (size_t keep = most - (most >> 1 >> 1); total > most;) { /* past its room: down to three quarters of it */
+    size_t keep = most - (most >> 1 >> 1);
+    bool past = total > most;
+    while (past && total > keep) { /* past its room: down to three quarters of it */
         size_t end = NONE;
         for (size_t p = 0; p < s->n_pair; p++)
             if (!spared[p] && !s->pair[p].dead && octets[p] &&
                 (end == NONE || worth[p] < worth[end] || (worth[p] == worth[end] && octets[p] > octets[end]))) end = p;
         if (end == NONE) break;
         pair_ends(s, s->pair[end].rest, s->pair[end].reveal), total -= octets[end], octets[end] = 0;
-        if (total <= keep) break;
+    }
+    if (past && total > keep) {
+        size_t n = 0;
+        Loose *loose = nought(s->n_tries + 1, sizeof *loose), *tmp = nought(s->n_tries + 1, sizeof *tmp);
+        for (size_t p = 0; p < s->n_pair; p++) {
+            const Reveals *pair = &s->pair[p];
+            if (!spared[p] || pair->dead || (!pair->valued && numerals(s, pair->rest, pair->reveal) != NONE)) continue;
+            for (size_t q = 0; q < pair->n_tries; q++) {
+                const Try *t = &s->tries[pair->tries[q]];
+                if (!t->dead && !t->kept_at) loose[n++] = (Loose){t->foretold, try_octets(t), pair->tries[q]};
+            }
+        }
+        sort_loose(loose, tmp, n);
+        size_t gone = 0;
+        for (; gone < n && total > keep; gone++) try_dies(s, &s->tries[loose[gone].which]), total -= loose[gone].octets;
+        free(loose), free(tmp);
+        if (gone) room_given_back(); /* what they held given back to the processor, not kept in its pools */
     }
     free(octets), free(worth), free(spared);
 }
