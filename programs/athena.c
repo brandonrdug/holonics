@@ -299,7 +299,6 @@ static int run_hear(const char *dir, char **paths, int n, bool one) {
 
 static void run_ask(const char *dir, const char *panel, int argc, char **argv) {
     static Athena a;
-    loaded(&a, dir);
     Panel p = {.rows = panel, .gauged = "prose,world,fresh,dialogue,code,theory,science,logic,math,transcript,harness,acts,wiki,books",
                .asks = 16, .prices = true, .choices = true};
     for (int i = 0; i < argc; i++)
@@ -316,6 +315,19 @@ static void run_ask(const char *dir, const char *panel, int argc, char **argv) {
     /* A single stream of unnamed examples can be scored again in
      * sequence. The adaptive pass lives only in this process. */
     p.taught = p.shown[0] && !p.shown[1] && !p.judge;
+    made(&a,hers), a.st.reading = !p.taught, read_state(&a,dir);
+    /* The loaded tables are shared. Expenditure on many different
+     * paths dirties pages in each worker. On the first GiB a worker
+     * could touch a tenth of the parent. Allow an eighth per worker
+     * and leave a GiB of the run's twenty for output and page tables.
+     * This is a sizing estimate. The run monitor measures the group. */
+    size_t held = resident_mb(), whole = (HOST_GIB + HOST_GIB/4 - 1) << 10;
+    size_t child = held/8 > 1024 ? held/8 : 1024;
+    size_t fit = held < whole ? (whole-held)/child : 0;
+    if (!fit) fit = 1;
+    if (!p.forks) p.forks = (size_t)sysconf(_SC_NPROCESSORS_ONLN);
+    if (p.forks > fit) p.forks = fit;
+    fprintf(stderr,"panel workers=%zu resident-mib=%zu active-readings=%zu\n",p.forks,held,a.st.n_kept);
     panel_ask(&a, &p, stdout, stderr);
     athena_free(&a);
 }
@@ -339,7 +351,7 @@ static void said(Athena *a, const char *prompt, size_t n, FILE *out) {
 
 static void run_say(const char *dir, const char *prompt, size_t n) {
     static Athena a;
-    loaded(&a, dir);
+    made(&a,hers), a.st.reading = true, read_state(&a,dir);
     if (prompt) said(&a,prompt,n,stdout), putchar('\n');
     else {
         char *line = NULL;

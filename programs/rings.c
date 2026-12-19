@@ -511,15 +511,16 @@ static size_t learned(const Simplex *m, const Rings *r) {
     return all + r->n_figure + r->others + r->cut;
 }
 
-/* The growing alphabet can cross a layout boundary inside a moment.
- * Compare against scalar hearing, including the intermediate readings
- * and every final equation, with one place still receiving new kinds. */
-static void check_equations(Steps *s) {
+/* Read the same stream into a learner and the smaller projection
+ * used for questions. Test both on all the withheld products. */
+static void check_equations(Steps *s, Steps *view) {
     FILE *f = tmpfile();
     if (!f) refuse("a file for the equations");
     steps_io(&(Io){f,true},s);
     if (fflush(f) || fseek(f,0,SEEK_SET)) refuse("an incomplete equation walk");
     steps_io(&(Io){f,false},s);
+    if (fgetc(f) != EOF || fseek(f,0,SEEK_SET)) refuse("a different equation walk");
+    steps_io(&(Io){f,false},view);
     if (fgetc(f) != EOF || fclose(f)) refuse("a different equation walk");
     size_t rows = 0;
     for (size_t k = 0; k < s->n_tries; k++) {
@@ -533,6 +534,9 @@ static void check_equations(Steps *s) {
     if (!rows) refuse("no fixed rows in the school");
 }
 
+/* The growing alphabet can cross a layout boundary inside a moment.
+ * Compare against scalar hearing, including the intermediate readings
+ * and every final equation, with one place still receiving new kinds. */
 static void check_steps_moment(void) {
     size_t count, *source = schooled_both(16,&count);
     Steps a, b;
@@ -952,7 +956,8 @@ int main(int argc, char **argv) {
     steps_init(&st, 10);
     code = schooled_times(36, 7, &len, &n_said);
     for (size_t i = 0; i < len; i++) steps_hear(&st, code[i]);
-    check_equations(&st); /* test the actual products through the reloaded equations */
+    Steps projection = {.reading=true};
+    check_equations(&st,&projection);
     printf("steps times heard=%zu said=%zu tried=%zu dead=%zu kept=", st.heard, n_said, st.n_tries, st.n_dead);
     steps_kept(&st), printf("\n");
     got = picked = 0;
@@ -961,9 +966,12 @@ int main(int argc, char **argv) {
             if (said_place(a, b, 7) || at++ % 7 || picked == 40) continue;
             size_t prompt[8], answer[8], n = six(a, prompt), n_answer = six(a * b, answer);
             prompt[n++] = 9, n += six(b, prompt + n), prompt[n++] = 7;
-            picked++, got += asked(&st, prompt, n, answer, n_answer);
+            bool hit = asked(&st, prompt, n, answer, n_answer);
+            if (asked(&projection,prompt,n,answer,n_answer)!=hit) refuse("a different product in the reading");
+            picked++, got += hit;
         }
     printf("steps times wrote unsaid=%zu/%zu\n", got, picked);
+    steps_free(&projection);
     steps_free(&st), free(code);
     /* Differences and quotients never taught: after the school of sums and products, four lines under each of two marks she has
      * never heard. A difference is the sum she holds read with its label at the first place, a quotient the product so. */

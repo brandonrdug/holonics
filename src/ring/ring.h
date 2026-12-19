@@ -511,6 +511,7 @@ typedef struct {
     size_t n_left, left_version, left_labels;
     size_t *held, n_held, held_version; /* the columns its equations hold, in order, as they stood at held_version (one on): made
                                          * before many places tell, read while they do */
+    BitField *reachable;       /* the support of possible answers in a read-only projection */
     bool dead;
 } Try;
 
@@ -575,6 +576,7 @@ typedef struct {
     size_t *kept, n_kept, kept_cap;    /* the tries kept, in the order kept */
     size_t *told, told_cap;            /* while many places tell: the kept tries by what they foretold, most first (steps_telling) */
     bool tellers;                      /* many places telling at once: what the tries keep of their worths is read, not grown */
+    bool reading;                      /* the immutable projection keeps only established readings */
     bool calibrated;                   /* the instance measures a reading on its own opportunities */
     size_t ends;                       /* how many pairs have ended */
     Crew *crew;                        /* set by the caller: the cores a stretch's tries learn on, each its own (none: hers alone) */

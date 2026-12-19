@@ -1852,6 +1852,7 @@ static void label_less(const Steps *s, const Try *t, const size_t *label, size_t
 }
 
 static void try_retired(Try *t) {
+    if (t->reachable) bf_free(t->reachable), free(t->reachable);
     free(t->returns);
     for (size_t j = 0; j < t->n_labels; j++) free(t->label[j]);
     for (size_t r = 0; r < t->n_rows; r++) vector_free(&t->row[r]);
@@ -2593,7 +2594,10 @@ void steps_init(Steps *s, size_t kinds) {
 }
 
 void steps_free(Steps *s) {
-    for (size_t i = 0; i < s->n_tries; i++) try_dies(s, &s->tries[i]);
+    for (size_t i = 0; i < s->n_tries; i++) {
+        if (!s->reading) try_dies(s,s->tries+i);
+        else if (s->tries[i].kept_at) try_retired(s->tries+i);
+    }
     for (size_t k = 0; k < s->n_place; k++) {
         Course *c = &s->place[k];
         for (size_t m = 0; m < c->n_named; m++) free(c->named[m].asked), free(c->named[m].answer.sym);
@@ -2739,6 +2743,7 @@ static void steps_widen(Steps *s, size_t sym) {
 }
 
 void steps_hear(Steps *s, size_t sym) {
+    if (s->reading) refuse("a lesson in a frozen reading");
     steps_widen(s, sym);
     heard_own(course_of(s), sym, s->heard + 1), heard_rest(s, sym);
 }
@@ -3147,6 +3152,26 @@ static bool held_at(const Try *t, size_t col) { /* whether its equations hold th
     return lo < t->n_held && t->held[lo] == col;
 }
 
+/* Start with every possible answer column. In increasing pivot
+ * order, a row with reachable pivot can contribute at its later
+ * columns. Mark only the history side. An unmarked coordinate
+ * left there in a reduced history cannot be cancelled by an
+ * answer, including one never observed as a whole. */
+static void reading_support(const Steps *s, Try *t) {
+    held_columns(t);
+    t->reachable = nought(1,sizeof *t->reachable);
+    for (size_t i = 0; i < t->n_rows; i++) {
+        const Vector *v = t->row+i;
+        if (!v->n || v->term[0].val != 1) refuse("a reading without its pivot");
+        size_t pivot = v->term[0].col;
+        if (pivot/s->kinds%STEP_SEGMENTS < LABEL_PLAIN && !bf_has(t->reachable,pivot)) continue;
+        for (size_t j = 1; j < v->n; j++) {
+            size_t col = v->term[j].col;
+            if (col/s->kinds%STEP_SEGMENTS < LABEL_PLAIN) bf_set(t->reachable,col);
+        }
+    }
+}
+
 static bool named(const Steps *s, Try *t, const Vector *history, Said *out) {
     if (t->read == READ_PLACED && digits(s, t)) return read_off(s, t, history, out);
     bool fresh = t->held_version == t->version + 1;
@@ -3171,6 +3196,13 @@ static bool named(const Steps *s, Try *t, const Vector *history, Said *out) {
         vector_free(&left);
         return false;
     }
+    for (size_t i = 0; t->reachable && i < left.n; i++) {
+        size_t col = left.term[i].col;
+        if (col/s->kinds%STEP_SEGMENTS < LABEL_PLAIN && !bf_has(t->reachable,col)) {
+            vector_free(&left);
+            return false;
+        }
+    }
     Vector twice = {0};
     bool made = lefts(s, t, false);
     if (made) twice = vector_copy(&left), reduced(t, &twice); /* what is left, taken again, as each label's steps take it */
@@ -3178,6 +3210,10 @@ static bool named(const Steps *s, Try *t, const Vector *history, Said *out) {
         if (made ? !cancels(&twice, &t->left[j]) : !brings_back(s, t, &left, t->label[j], t->label_n[j], j)) continue;
         out->sym = room_for(out->sym, &out->cap, t->label_n[j] + 1, sizeof *out->sym);
         memcpy(out->sym, t->label[j], t->label_n[j] * sizeof *out->sym), out->n = t->label_n[j], found = true;
+    }
+    if (found || t->read == READ_WHOLE || s->tellers) {
+        vector_free(&left), vector_free(&twice);
+        return found;
     }
     for (size_t j = 0; j < t->n_labels; j++) most = t->label_n[j] > most ? t->label_n[j] : most;
     size_t L = t->n_labels + 1; /* at each place, no more kinds than labels */
@@ -3190,7 +3226,7 @@ static bool named(const Steps *s, Try *t, const Vector *history, Said *out) {
             while (k < n_seen[at] && seen[at * L + k] != kind) k++;
             if (k == n_seen[at]) seen[at * L + n_seen[at]++] = kind;
         }
-    for (size_t n = 1; n <= most && !found && t->read != READ_WHOLE && tried <= cap && !s->tellers; n++) { /* the shortest label
+    for (size_t n = 1; n <= most && !found && tried <= cap; n++) { /* the shortest label
                      * first, where she alone tells: while many places tell at once, a label is one heard (after 268 MB of the web,
                      * 511 kept tries built labels at every place whose history was new, and a moment took seconds) */
         memset(which, 0, n * sizeof *which);
@@ -3389,6 +3425,7 @@ static size_t said_how(const Steps *s, size_t place, bool *row, size_t *who) { /
     for (size_t k = 0; k < s->n_kept && k < limit; k++) { /* where they say different kinds, the try that has foretold most: none where two have */
         size_t which = s->tellers && s->told ? s->told[k] : s->kept[k];
         const Try *t = &s->tries[which];
+        if (t->dead) continue; /* a retirement at the most recent doubling can still be on the list */
         if (s->tellers && s->told && said != NONE && t->foretold < most) break; /* by what they foretold, most first: none after can
                                                                                 * change what is said (many places telling at once) */
         size_t j = 0, from, at;
@@ -3550,6 +3587,7 @@ static void steps_telling(void *self, bool many) { /* before many places tell at
 
 static void steps_hear_at(void *self, size_t n, const size_t *place, const size_t *sym, size_t from, size_t to) {
     Steps *s = self;
+    if (s->reading) refuse("a lesson in a frozen reading");
     size_t nth = 0; /* the places before that hear: she will have heard as many more */
     for (size_t i = 0; i < from && i < n; i++) nth += sym[i] < s->kinds;
     for (size_t i = from; i < to; i++) {
@@ -3751,11 +3789,12 @@ static void io_course(Io *io, Course *c) {
 }
 
 void steps_io(Io *io, Steps *s) {
+    if (s->reading && io->out) refuse("a partial reading saved as a whole state");
     io_word(io,s->calibrated ? "steps with scales" : "steps");
     if (!io->out) { /* what it held let go: it is made again as written */
         Crew *crew = s->crew;
-        bool grows = s->grows, calibrated = s->calibrated;
-        steps_free(s), *s = (Steps){.crew = crew, .grows = grows, .calibrated=calibrated};
+        bool grows = s->grows, calibrated = s->calibrated, reading = s->reading;
+        steps_free(s), *s = (Steps){.crew = crew, .grows = grows, .calibrated=calibrated, .reading=reading};
     }
     io_size(io, &s->kinds), io_size(io, &s->heard), io_words(io, &s->count, s->kinds, NULL);
     io_size(io, &s->n_place), io_size(io, &s->here);
@@ -3764,9 +3803,17 @@ void steps_io(Io *io, Steps *s) {
     io_size(io, &s->n_tries), io_size(io, &s->n_dead);
     if (!io->out) s->discarded = 0;
     if (!io->out) s->tries = nought(s->n_tries + 1, sizeof *s->tries), s->tries_cap = s->n_tries + 1;
+    /* A projected state can answer and follow, never teach. Keep
+     * the established addresses at their original offsets so each
+     * place still finds the right memory of its preceding answer. */
     Catalogue book = {0};
     for (size_t i = 0; i < s->n_tries; i++)
-        io_try(io,s,s->tries+i,io->out || s->grows ? NULL : &book);
+        if (s->reading) {
+            Try t = {0};
+            io_try(io,s,&t,NULL);
+            if (t.kept_at) s->tries[i] = t;
+            else if (!t.dead) try_retired(&t);
+        } else io_try(io,s,s->tries+i,io->out || s->grows ? NULL : &book);
     free(book.by), vector_free(&book.scratch);
     io_size(io, &s->n_pair);
     if (!io->out) s->pair = nought(s->n_pair + 1, sizeof *s->pair), s->pair_cap = s->n_pair + 1;
@@ -3783,6 +3830,17 @@ void steps_io(Io *io, Steps *s) {
     if (!io->out) s->pair_order = resized(s->pair_order, s->pair_cap, sizeof *s->pair_order); /* its room the pairs' (pair_made) */
     io_run(io, &s->kept, &s->n_kept, &s->kept_cap, sizeof *s->kept);
     io_bool(io, &s->tellers), io_size(io, &s->ends);
+    if (s->reading) {
+        size_t n = 0;
+        for (size_t k = 0; k < s->n_kept; k++) {
+            if (s->kept[k] >= s->n_tries) refuse("a try outside the ledger");
+            Try *t = s->tries+s->kept[k];
+            if (!t->kept_at) continue;
+            if (t->read >= READ_WHOLE) reading_support(s,t);
+            s->kept[n++] = s->kept[k];
+        }
+        s->n_kept = n;
+    }
 }
 
 /* A room of n words written whole, nought past what it holds (*cap of them): read, a room of n words. */

@@ -1500,6 +1500,7 @@ import HolonicsResearch.HNN.Comparison
 import HolonicsResearch.HNN.Exposure
 import HolonicsResearch.HNN.Diagonal
 import HolonicsResearch.HNN.Removal
+import HolonicsResearch.HNN.ExitSupport
 import HolonicsResearch.HNN.Cohort
 import HolonicsResearch.HNN.Relation
 import HolonicsResearch.HNN.Corroboration
