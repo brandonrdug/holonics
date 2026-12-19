@@ -1,254 +1,466 @@
 # Holonics
 
-Holonics is Brandon's research programme: a mathematical, physical and computational framework for how situated things exist, interact,
-change and become observable. It starts from the reality of difference: nothing is observed except as a difference that some receiver
-can read. Its ambition is one account of those dynamics that holds from number theory and physics through to living tissue, and a
-machine built from it that is useful on ordinary hardware. The **HNN** is that machine and **Athena** is its learner.
+Holonics is Brandon's research programme, a mathematical, physical and computational framework for how situated things exist, interact,
+change and become observable. It starts with a difference that a receiver can read. The aim is to explain
+these dynamics from number theory and physics through to living tissue, and to build a machine that is useful on ordinary hardware.
+The **HNN** is that machine and **Athena** is its learner.
 
-Brandon works on it with AI agents (Claude, and earlier Codex) that write most of the code, proofs and records under his direction. The
-work is public so that anyone who finds it can see what we think, how far it has come and where it has failed. Nothing here is for
-sale.
+AI agents write most of the code, proofs and records under Brandon’s direction. The work is public so that anyone
+can see the ideas, the results and the failures. Nothing here is for sale.
 
-## State (December 18, 2026)
+## State (December 18–19, 2026)
 
-This section is the one place the state is kept; it is rewritten in place. Mechanisms are on [the concept page](docs/THE_LAW.md);
-what each module holds is in [the network](docs/NETWORK.md).
+**Athena is a persistent learner.** The current executable keeps its learned state across sittings and recovers from
+an interrupted segment. Its strongest demonstrated abilities here are numerical patterns inside the taught conventions
+and recognition of written and spoken digits. **Free replies still lose the subject.** Improved prediction of a reference
+continuation can coexist with incoherent writing.
 
-**She is an instance now.** [`programs/athena.c`](programs/athena.c) makes Athena ([`src/athena`](src/athena/athena.h)) in a
-directory, hears files into her a segment at a time (half her places squared, 134 MB at 16,384 places, heard within a run's 30
-minutes), writes her state whole as each segment ends, and is asked, spoken with, stopped and resumed. She has no options: two
-levels, 16,384 places, sight with eight kinds of a pixel, the binder, and the bounds she takes from her room (below). Her ledger
-names every file she heard by its SHA-256, and her state's format word (`athena-state-3`) changes when what she is changes.
+This reading uses one frozen engine, commit `91d7c22c4`, and the same 1,902 prompts at each mixed checkpoint.
+The first GiB on the practice arm was accumulated during integration and re-evaluated with this executable.
+The subsequent teaching and the retention test after the common first lesson used the frozen executable.
+The measurements below are specific to the private curricula. Both arms last committed at 2 GiB.
 
-**Where she stands** after the whole rung's world (87 MB: prose, code, the schools, 60,000 written digits and 2,500 spoken ones of
-five speakers laid as rasters), the instance's first checkpoint, beside the twin or best baseline on the same symbols:
+| Test | Result |
+|---|---|
+| K1 persistence | **Pass.** Two files in one process and a reload between them yielded identical 6,430,716,999-byte states, all 1,814 historical answers and all 539 gauge lines. |
+| K2 order of sittings | Earlier integration control only. Schools first and last both gave 800/800 sums and differences and 8/8 products. Binding gave 7 and 4 of 8 and closure 52 and 158 of 240. The order effect remains. |
+| K3 bounded retention | **Incomplete at the host limit.** At 2 GiB without repeating the arithmetic school or handwriting, sums and differences held at 800/800 and handwriting at 482/500. The run stopped before the required 4 GiB plateau. |
+| K4 interruption | **Pass.** SIGTERM discarded the active segment, left the last state intact and replay ended identically to uninterrupted teaching. |
+| K5 no harm from use | **Pass by count.** Asked and taught in turn both gave 2,412/3,000 on sound alone. The counts also agreed on each individual fold. |
+| K6 scaling | **Fail.** Several exact categories declined. The host limit stopped the practice arm after 2 GiB of committed data. The planned 4 GiB point is absent. |
 
-| Asked of her | She gives | Beside it |
-|---|---|---|
-| 500 written digits kept back, named | 490 | the nearest heard digit on the same pixels 476 |
-| 500 spoken digits of a speaker never heard, named | 355 | a table of counts a name 343 |
-| each of six speakers kept back in turn, named | 2,166 of 3,000 | Astra's second reader beside her figures 2,352 |
-| sound alone, six speakers: asked, then taught in turn | 1,946, then 1,540 of 3,000 | the table of counts 2,031; Astra's reader 2,412 |
-| 320 drawings asked by name (20 names, 16 each), named by the outside judge | 127 | |
-| unsaid sums and differences | 800 of 800 | |
-| open rows of code closed | 144 of 240 | the world 156; unbounded 145 |
-| kept-back prose, millibits a letter | 4,311; 1,781 where she gives its letter any flow | Astra's shares 1,960 |
+In speaker order the K5 counts on the two passes were 318, 424, 430, 381, 428 and 431 of 500. A fresh instance
+heard five speakers before the sixth was tested. During the second pass it received the held turns in sequence
+without their names. The equality is in the counts. These tests do not assert that each individual decision agreed.
 
-## The six lines of the instance
+On the mixed panel a verbal sum is a separate task. The school contained 89 distinct word sums repeated eight
+times, withholding the six questions in both orders. The six historical mixed controls and three overnight
+checkpoints also gave 0/6. The numerical reader deals in symbols at the byte level. It does not receive a
+whole operation word as one symbol in the same equations. In a previous experiment a separate unit-level
+reader gave 2/6 with a contiguous lesson. At 2 GiB the practice arm answered “six plus two” correctly but
+gave “eleven” to three different additions. Generalisation in words is unresolved.
 
-| Line | What it asks | Where it stands |
-|---|---|---|
-| K1 persistence | her state after a world heard in one process, and in two (the second reading the first's state), the same octets | held: in `make check` (a small world, 146 MB) and on her (two halves of the rung, 10,230,068,076 octets the same) |
-| K2 sittings | the rung's material as separate files in separate processes, the schools first and last: every kind beside the mixed rung's | sums and differences 800 of 800 both ways, the sum and carry rows 8 of 8; products 0 of 8 both ways (8 mixed); schools first binding 7 of 8, far 30, drawings all dark; schools last binding 1 of 8, far 5, drawings 130 of 160 (below) |
-| K3 bounded | 4 GB heard with every organ on, the card under 14 GB and the host under 20, flat once the bound is reached; after it, sums 800 of 800 and written at least 481 | being read (the training, below): through 1.3 GB the card keeps 4.3 GB free, the host 12.5 GB as she hears, 16.5 GB as her medium is laid (20.0 once in f3); sums 800 (mended), written 490 |
-| K4 stop and resume | a segment told to stop and given again ends where one never stopped ends | held on the training itself: a copy of her state after 256 MB, told to stop two minutes into the next segment (it let the segment go) and given it again, wrote the same 11,280,234,316 octets the training's own did |
-| K5 use does no harm | taught in turn at least asked, six speakers | not yet: 1,540 taught for 1,946 asked (the second reader, Astra's `compare`, gives 2,393 and 2,409, and waits, below) |
-| K6 checkpoints | at 87 MB, 256 MB, 1 GB and 4 GB, the panel asked with the gauge, no exact kind falling | 87 MB, 256 MB and 1 GB asked (below): products 8, 0, 8; sums 800, 800, 671 (800 mended); binding 7, 8, 0 |
+### Practice with the schools and senses distributed through the stream
 
-**The training** (one stream of 4 GB: the rung's world, then 3.9 GB of web prose, books, science and code she has not heard; the
-schools and the senses only in its first 87 MB, so what she was taught there is never heard again). Each segment one run of at
-most 30 minutes; at each file's end the 1,814-row panel is asked of the checkpoint.
+The three earlier checkpoints were re-read from their states after freezing the executable. Only then did teaching
+continue from 1 GiB. The last completed state is **2 GiB** (17 parts, 2,147,483,648 bytes). The host monitor stopped
+part 17 at **20,763 MiB**, 283 MiB above the 20 GiB allowance. No portion of that part is counted. The last whole
+state is 14,973,567,207 bytes. Reopening it and measuring the full panel succeeded under the original limit.
 
-| Heard | Segment's minutes | Host at most (GB) | Card least free (GB) | Written / 500 | Spoken / 500 | Judged / 320 | Sums / 800 | Products / 8 | Binding / 8 | Far / 65 | Open rows closed / 240 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 87 MB, the rung's world | 2.2 | 8.9 | 5.9 | 490 | 355 | 127 | 800 | 8 | 7 | 29 | 144 |
-| 256 MB, web prose | 8.2 | 17.8 | 7.3 | 489 | 355 | 125 | 800 | 0 | 8 | 30 | 71 |
-| 1 GB, web prose | 17.7 to 28.6 | 20.0 | 4.3 | 490 | 355 | 125 | 671 (800 mended) | 8 | 0 | 0 | 121 |
-| 4 GB | being heard |
+The initial hearing was followed by disjoint selections from indexed conversation, agent, harness, theory, book,
+code, science, logic and Wikidata collections, and by TinyGSM and LibriSpeech examples. The supplied handwriting
+and spoken digits, numerical schools and relation examples recur. The initial hearing itself already includes every
+source family. By 2 GiB the reader had received 27.36 MB of dialogue, 70.06 MB of agent material, 12.33 MB of
+harness records, 297.83 MB of theory, 280.31 MB each of code and science, 210.24 MB of mathematical material
+and 149.01 MB of audio charts with text. The totals count the emitted bytes, including framing and repeats.
 
-**Found and mended on the way** (December 18): products fell to none at 256 MB (a web label ended in a carriage return, a kind
-of no worth, and the sum reading lost its digits; such a kind is now no digit), 8 of 8 at 1 GB. Sums fell to 671 at 1 GB (the sum
-reading learned the web label `'btnNext'>\r` after `=`, and the frame its numerals begin with became none; it is now read from
-the labels that end in a digit): 776 asked again, the six hearings the same octet for octet. The 24 left were copies: after
-`1 + 37 = 3` the steps told 8, then the binder, which had bound `37` between spaces, told 7, and the last telling covers those before
-it; the steps now hold what a code's pair says, and a held telling is told last: 800 of 800, every other row the same. f4 stood
-three minutes at a moment (the digits' search had become cubic in reductions; now each label end is reduced once and a worth is a
-ratio of leads, the same digits found on 10,570 readings). f4's books are 780 MB of one line, and a segment waiting for a line's
-end held a gigabyte; a segment now ends at a line's end within a place's share of its end, else there.
+| Measure | Denominator | 87 MB | 256 MiB | 1 GiB | 2 GiB |
+| --- | --- | --- | --- | --- | --- |
+| Sums and differences | 800 | 800 | 800 | 800 | 800 |
+| Products | 8 | 8 | 8 | 8 | 8 |
+| All numerical rows | 832 | 832 | 832 | 832 | 832 |
+| Word sums | 6 | 0 | 0 | 0 | 1 |
+| Binding | 8 | 7 | 7 | 7 | 7 |
+| Clauses | 384 | 384 | 384 | 383 | 383 |
+| Longer completions | 65 | 17 | 15 | 28 | 14 |
+| Fresh code names (xfname) | 12 | 5 | 4 | 2 | 3 |
+| Second code names (xname2) | 12 | 11 | 7 | 8 | 9 |
+| Code closed | 240 | 68 | 102 | 63 | 105 |
+| Code broken | 240 | 1 | 1 | 0 | 2 |
+| Handwriting | 500 | 483 | 482 | 475 | 476 |
+| Spoken digits | 500 | 382 | 393 | 389 | 387 |
+| Drawings recognised | 160 | 122 | 134 | 126 | 130 |
+| Empty drawings | 160 | 0 | 0 | 0 | 0 |
 
-**What is broken**, each found and not yet mended:
+The 832 numerical rows are the 800 sums and differences, another 24 sums including carries and eight products.
+The 384 clauses comprise direct, fronted and intervening constructions. The independent judge evaluates only
+the 160 requested drawings in its own digit alphabet. Correct openings can be followed by irrelevant continuations.
 
-- Her drawings fall dark when a sitting of prose is her last: she names her own drawings as asked 317 of 320 and puts no ink in
-  them (judged 16 of 160; the schools last, 130). Read pixel by pixel, her figures say the same after either order, the same figure
-  held and the same drive at each place; what differs is her bottom level's wave as a raster begins, which after a prose sitting
-  gives the pixels almost nothing. Her first pixels then come from the figure's own share, dark wherever no neighbour is inked, and
-  the figure, read about its neighbours, never starts a stroke. Her figures start no stroke of their own.
-- The binder's cut is read off a sample of her last text, so whichever sitting is heard at a doubling sets it: a school last took
-  the vowels, `(`, `_` and `:` (binding 1 of 8), a school first a cut of no separator (no longer settled since December 18).
-- At 1 GB binding fell to none of 8 and the far rows to none of 65: the binder takes each kept try's rest for a separator, and the
-  web's markup readings rest at letters (it cut her words at a, i, l, n, p, t). On the branch, being weighed: only her codes' rests.
-- The bound costs her code: open rows of code closed 145 unbounded, 101 kept to 25.2 million vertices at the rung's end (153 at 33.5
-  million), and fewer as the web goes on (71 after 256 MB).
-- The figures, the steps' tries and the bottom level are bounded by her room; level 1's medium follows the bottom's compaction by
-  share, and level 0's edges grow inside its vertex bound (1.9 a vertex after the rung, 2.9 after 268 MB of the web). An octet bound
-  on them waits for a count of the edges the card holds.
-- Taught in turn she loses figures she named when asked (1,540 of 1,946): `eligible` mended most of it; Astra's second reader would
-  hold it (K5).
-- [`programs/waves.c`](programs/waves.c), the ear with it, holds no line in the gate; no Lean module states the medium.
+| Measure | Denominator | 87 MB | 256 MiB | 1 GiB | 2 GiB |
+| --- | --- | --- | --- | --- | --- |
+| World cost | 21698 | 2297 | 2165 | 2119 | 2099 |
+| Unsupported world letters | 21698 | 0 | 0 | 0 | 1 |
+| Fresh cost | 57817 | 2277 | 2159 | 2110 | 2098 |
+| Unsupported fresh letters | 57817 | 1 | 1 | 1 | 1 |
+| Writing flow cost | 110683 | 2396 | 2180 | 2131 | 2115 |
+| Writing interval cost | 110683 | 3068 | 2774 | 2703 | 2712 |
+| Positive offers lost | 110683 | 0 | 0 | 0 | 0 |
+| No flow in writing | 110683 | 10 | 6 | 4 | 5 |
+| No interval | 110683 | 10 | 6 | 4 | 5 |
+| World repeated pairs | 1000 | 44 | 90 | 70 | 63 |
+| World distinct tokens | 1000 | 694 | 623 | 616 | 640 |
+| Fresh repeated pairs | 1000 | 56 | 94 | 77 | 68 |
+| Fresh distinct tokens | 1000 | 689 | 621 | 619 | 642 |
+| Code repeated pairs | 1000 | 33 | 86 | 65 | 151 |
+| Code distinct tokens | 1000 | 745 | 638 | 709 | 624 |
+| Dialogue repeated pairs | 1000 | 43 | 31 | 63 | 227 |
+| Text bytes in matches | 179747 | 36668 | 27616 | 26972 | 28248 |
+| Longest match in bytes | - | 190 | 222 | 186 | 294 |
+| Raster bytes | 179747 | 0 | 0 | 0 | 0 |
+| Raster bytes in world:16 | 909 | 0 | 0 | 0 | 0 |
+| Repeated-line warnings | 224 | 1 | 0 | 0 | 2 |
+| Old configuration loop | 224 | 0 | 0 | 0 | 0 |
 
-## Her bounds, from her room
+World and fresh refer to the 36 original and 96 further continuation prompts. Costs are millibits per byte.
+Repetition counts repeated token pairs and distinctness counts different tokens, per thousand tokens on
+reference-length slices. The overlap and raster counts use complete writes. A repeated-line warning requires
+at least four occurrences of one line longer than eight bytes.
 
-Her room is 12 GiB of the card and 16 GiB of the cores (a run's 20). Each bound is read off the instance's own sizes, and each one
-showed itself by running out:
+The raw writing flow is measured after the true prefix with spent counts. The final interval is measured after choosing the writer's weights. Each stage priced the same
+110,683 reference bytes. Every positive target flow kept a positive interval. Five target bytes had no incoming
+support at 2 GiB. The 224 full writes at each checkpoint total 179,747 emitted bytes. None contained an
+octet from the raster band, including the 909-byte `world:16` write, which had contained 384 such octets in
+the former 1 GiB readout.
 
-- **Depth.** No context deeper than 231 is made active at any level ([`simplex`](src/simplex/simplex.h) `deep_most`, on the cores,
-  the card and the reference). A moment's lanes take room for as many active contexts as the widest place holds: after the rung level
-  0 was 492 deep and 610 wide, its lanes 3.2 GB, and the next room up (987) took the card past its 16 GB in the next file. With the
-  depth her widest place stays at 233 and the lanes at 1.2 GB. On the six hearings: written 2,898 of 3,000 (2,902), spoken 2,166
-  (2,170), judged 775 of 960 (786), open rows closed 827 of 1,440 (769), the name after a fronting clause 10 of 768 (24).
-- **Vertices.** The bottom medium within 25.2 million vertices (512 octets a vertex of her room), compacted to three quarters as it
-  passes: the leaves crossed in one epoch alone first, then the deepest, then the fewest places of counts (December 15). The binder
-  keeps what it learned of the units she keeps.
-- **The steps.** A place's runs of a rest are let go where its last stretch did not hold them (they begin again at one as a run never
-  begun does: exact; after 268 MB they had been 43.9 million, 1.4 GB). The tries and stretches within an eighth of her room on the
-  cores: past it the pairs none of whose tries is kept end, the least foretelling first.
-- **The figures.** Their cells within a quarter of her card room: past it a turn joins its name's best figure (the rung's world heard
-  four times founded figures till the card ran out).
-- **A share holds a run.** A place's share of a segment is at least the binary places of what she will have heard, squared: the steps
-  learn a pair only from more of its rest's stretches in a row at one place than those places. A school of 248,594 octets heard alone
-  at 16,384 places was 15 octets a place (a sum is 11 to 14) and she named 7 to 28 of 200 sums she had heard; at 341 places, 200. The
-  rung, the six hearings and every training segment are heard as before.
-- **A sitting's end weighs the tries,** as a doubling of what she has heard does: a school heard last at 87 MB waited for 134 MB.
-- **A place's telling** reads each kept try's stretch once a rest and reveal and finds its last answer by halving: after 268 MB of the
-  web she kept 511 tries (most on markup, `<` after `>`), read one by one at every place, and a moment took seconds.
+The screen excludes complete unseen prompt–answer pairs, long prompts, the held digit rasters and aligned
+32-byte reference blocks from the actual teaching streams. The deliberately seen arithmetic is a control.
+A second test removes **whole passages** touched by any detected 32-byte text match at any of these four stages.
+On the 125 remaining passages (65,288 bytes), cost fell from 2,357 through 2,234 and 2,195 to 2,178.
+Of those 125, 122 became cheaper. This comparison measures prediction given a true prefix. It cannot rule
+out shared source material or paraphrase.
 
-Tried and not kept: shares begun at line ends (on four of the six hearings 27 to 32 fewer open rows closed a hearing, 22 millibits
-more a letter); an octet bound on the bottom level's edges (the host's count of them is the count it was laid with while the medium
-lies on the card).
+**Reading the writes.** The original configuration-file loop disappeared. At 1 GiB the continuation of a prompt
+about a dose passed through counting marbles, 153 consecutive spaces, code and markup. At 2 GiB it began
+by pricing screws. A JavaScript continuation shifted to HTML and unrelated prose. The 2 GiB code and dialogue
+repetition rates rose while the world rate fell. The numerical examples are real generalisation tests within
+their school. Free writing has yet to show sustained control by a request.
 
-## The machine
+<details>
+<summary>All exact counts, including the categories which fell</summary>
 
-- **One medium** ([`src/simplex`](src/simplex/simplex.h)). Contexts are vertices of a complex that grows a face a symbol heard; each
-  vertex counts what followed it and shallower vertices count the distinct deeper contexts a symbol came through; a pulse of 2^32
-  runs from the deepest active context to the ground, each junction holding what its tube has learned. Twin: interpolated
-  Kneser-Ney over unbounded contexts, in integers. On web prose, bits a letter beside PPMd of order 32, xz and zstd: 32 MB 1.917
-  (1.934, 2.142, 2.188); 256 MB 1.750 (1.783, 2.024, 2.041). A pure-integer reference derives every test line first.
-- **Tubes.** The world's symbol's flow returns along the junctions it came through and credits each class (by the binary places of
-  depth, count and top successor) with what it gave against what reached it: 0.8% fewer bits at 32 MB.
-- **Her writes.** One carried remainder serves every mouth; which fires is a division of it keeping quotient and remainder, the
-  world's places pushed in as she hears and drawn back as she writes. A mouth meets the flow by itself (the square): driven by the
-  flow alone her free writes fall into rasters and say pairs again 760 times in 1,000 (the world 81); the plain mouth is off.
-- **Levels** ([`src/holarchy`](src/holarchy/holarchy.h)). A unit ends where its level's certainty halves (or at a separator the
-  binder's last two cuts agree on), and a level above hears units: "|re|ason|ing |is |re|lation|al". Level 1 lends down what it last
-  heard (1.2% fewer bits at 32 MB) and keeps stretches whose tubes learn their weight.
-- **Holds** ([`src/hold`](src/hold/hold.h)). A class kept across a stretch of units, split where a split pays in binary places: at
-  32 MB 288 classes of 128 units; written, the held class is a bag the stretch draws down, and a class she holds as she says speaks in
-  letters through the door (`holarchy_voice`): "I" from a hundred words to the next 0.29 to 0.43 (without it 0.07 to 0.22).
-- **The card and the cores.** Many places of the world are heard at once, each its own wave through the one medium at every level,
-  the knowers in order on cores of their own; a moment is begun and ended apart, the cores working while the card does. The whole
-  rung in some 230 seconds at 16,384 places; a 268 MB segment of the web in some 18 minutes with every organ on. Every count, square
-  and score of a stretch is a lane; the card writes the same squares as the processor standing in for it.
-- **Rings and figures** ([`src/ring`](src/ring/ring.h)). State that turns: a ring of d places kept where its table of counts says
-  what it counted in fewer places than without its phase (given 2,000 digits as a bare stream of pixels, a ring of 28 and one of 28
-  turned by its carry). A figure is a class of whole turns at a fine place and a coarse zone about the turn's own centre, several a
-  name, held while a turn is written. Sight is in her one wave: the rings are a knower of her letters, the figures' mixture lent beside
-  the contexts. On all 60,000 digits 0.159 bits a pixel (without figures 0.196). Each turn is scored by every figure both ways (as
-  heard and moved to its centre) and counted in the frame its figure codes it shorter; each name keeps a pool its figures are scored
-  over as she names. `eligible` (Astra's, hers since December 17): a figure nothing has followed sets no scale for the names after a
-  turn (taught in turn, sound alone, 613 to 1,540 of 3,000).
-- **Text and sight in one stream.** A symbol that is no pixel rests the rings, so a raster begins where text ends; the figures are
-  dealt by the name just heard and say its name after a turn; whether a pixel or a name may come at all is a forbidding tilt from her
-  own counts.
-- **Sound as a raster.** An utterance's power in 28 bands, coarse first (`waves ear DIR 1,2,4,8,13`), laid as a written digit's 784
-  places at 8 levels, named apart (A to J). Sound alone, each speaker held out: 1,583 of 3,000 as heard (the table of counts
-  2,031).
-- **Counters.** A pair of kinds raising and lowering a count, kept where its level stays within the places of what she has heard and
-  its table saves places: given 2 MB of code she keeps ( ), [ ] and { } and no other of 32,640 pairs.
-- **Steps.** A context recalls and does not add; adding is a state every kind steps by an amount of its own, solved over a ring of
-  2^61 − 1 places. Of sums below 100 she hears 335 and writes 200 of 200 unsaid ones; 40 of 40 products of two places by two never
-  told; read in another order with no school, 40 of 40 differences and quotients never said. Twin: a weighted automaton over the
-  integers; a linear code's syndrome.
-- **Binding** ([`holarchy_registers`](src/holarchy/holarchy.h)). Units cut at separators the binder reads off her own counts (on the
-  rung: space, line end, ( ) , . [ ] { }); a register is a unit with its role, the hubs either side and its bracket; adjacent
-  stretches' registers are an edge's tries, and she tells the register of the stretch sharing most with hers. Each stretch's second
-  unit is counted too (`seconds`): the name two units on, 24 of 65 exact (13). On the rung bind 7 of 8; with a clause before the
-  exchange 24 of 768 over six hearings (Astra's contacts 768). Twin: Neon's binder on words a regex cuts.
-- **One door** ([`simplex_tell`](src/simplex/simplex.h)). A ring's phase, a figure, a hold's class, the word of what is open and the
-  place of a sum are one kind of part, a state with a table of what followed it; each says its share of each symbol through a junction
-  lent to the wave whose tube learns how far to trust it, when she hears and when she writes. Through it at two levels: 200 of 200
-  unsaid sums and differences, 146 of 240 open rows closed within the world's length.
-- **The gauge and the dissection.** A writer is judged by each count of her write beside the world's own count of the same thing
-  (`gauge=`): heard back, her middle write costs her 777 millibits a letter and the world's going-on 4,215; she says a pair again 211
-  times in 1,000 (the world 81). `holarchy dissect` reads a traced row letter by letter, her flow parted into the contexts, level 1's
-  lendings and each telling, with each organ's margins; no verdict of "not kept" is given without it.
-- **Her voice** is judged by ear and has failed it four times (December 11); the ear run backwards waits for the instance to say a
-  raster first.
+| Measure | Out of | 87 MB | 256 MiB | 1 GiB | 2 GiB |
+| --- | --- | --- | --- | --- | --- |
+| open | 240 | 2 | 0 | 1 | 1 |
+| seen+ | 200 | 200 | 200 | 200 | 200 |
+| unseen+ | 200 | 200 | 200 | 200 | 200 |
+| seen- | 200 | 200 | 200 | 200 | 200 |
+| unseen- | 200 | 200 | 200 | 200 | 200 |
+| sum1 | 8 | 8 | 8 | 8 | 8 |
+| sum2 | 8 | 8 | 8 | 8 | 8 |
+| carry | 8 | 8 | 8 | 8 | 8 |
+| product | 8 | 8 | 8 | 8 | 8 |
+| count | 12 | 10 | 10 | 10 | 10 |
+| word | 6 | 0 | 0 | 0 | 1 |
+| close | 8 | 4 | 3 | 3 | 3 |
+| quote | 4 | 0 | 2 | 0 | 1 |
+| tag | 6 | 0 | 1 | 0 | 1 |
+| block | 4 | 0 | 2 | 2 | 1 |
+| again | 4 | 4 | 4 | 4 | 4 |
+| bind | 8 | 7 | 7 | 7 | 7 |
+| name | 4 | 2 | 1 | 3 | 1 |
+| prose | 4 | 0 | 0 | 0 | 0 |
+| quotient | 8 | 0 | 0 | 0 | 0 |
+| xagain | 4 | 4 | 4 | 4 | 4 |
+| xbind | 8 | 7 | 7 | 7 | 7 |
+| xfresh | 16 | 12 | 9 | 9 | 9 |
+| xname | 4 | 2 | 1 | 3 | 1 |
+| xfname | 12 | 5 | 4 | 2 | 3 |
+| xbind2 | 17 | 10 | 9 | 9 | 9 |
+| xname2 | 12 | 11 | 7 | 8 | 9 |
+| xagain2 | 4 | 4 | 4 | 4 | 4 |
+| xbind3 | 16 | 13 | 11 | 10 | 9 |
+| world | 36 | 0 | 0 | 0 | 0 |
+| fresh | 96 | 0 | 0 | 0 | 0 |
+| direct | 128 | 128 | 128 | 128 | 128 |
+| fronted | 128 | 128 | 128 | 127 | 127 |
+| intervening | 128 | 128 | 128 | 128 | 128 |
+| far | 65 | 17 | 15 | 28 | 14 |
+| dialogue | 8 | 0 | 0 | 0 | 0 |
+| theory | 8 | 0 | 0 | 0 | 0 |
+| logic | 8 | 0 | 0 | 0 | 0 |
+| code | 8 | 0 | 0 | 0 | 0 |
+| science | 8 | 0 | 0 | 0 | 0 |
+| wiki | 8 | 0 | 0 | 0 | 0 |
+| harness | 8 | 0 | 0 | 0 | 0 |
+| acts | 8 | 0 | 0 | 0 | 0 |
+| books | 8 | 0 | 0 | 0 | 0 |
+| transcript | 8 | 0 | 0 | 0 | 0 |
+| math | 8 | 0 | 0 | 0 | 0 |
 
-## Astra's experiments
+The following list gives every decline relative to the previous checkpoint. A count can stay even while different
+questions change places.
 
-Astra's branch (`codex/transport`, merged December 17 with every option of its own off) asked what can cross a boundary: an
-ordered contact, a distinction that earns its place, a change of instrument, an earlier choice, a clock. Its mechanisms are on the
-concept page; its Lean modules are in `lean/HolonicsResearch/HNN` (`OrderedContact`, `Preservation`, `Exposure`); its reference is
-[`reference/transport.py`](reference/transport.py). Its five pages were folded here on December 18 (the last tree with them:
-`de9d89b76`).
+87 MB to 256 MiB — open 2→0, close 4→3, name 2→1, xfresh 12→9, xname 2→1, xfname 5→4, xbind2 10→9, xname2 11→7, xbind3 13→11, far 17→15
 
-- **An ordered contact** ([`src/transport`](src/transport/transport.h)). A passage kept as a sum and an oriented area (the second
-  level of a path signature, doubled), one leg pointed at a live occurrence so a census after it survives whole; abba and baab have
-  the same sum and area, and one cut separates them. A second reader on spoken and written digits, its answer a kernel
-  passive-aggressive correction: six speakers held out in turn, 2,602 of 3,000 (a cell-count table 2,107); written, 463 of 500. In
-  her live holarchy (`compare`), beside her figures, sound alone: asked 2,214, taught in turn 2,361 (her figures 1,946 and 613);
-  with `eligible` and a reserved share 2,409 and 2,393. It is what K5 needs, and it is not yet hers: on the six mixed hearings
-  `compare=frontier` with Astra's other mends gave spoken 2,352 (2,170).
-- **What survives without stored examples** (`PRESERVATION`). A candidate distinction earns its place, loses it and earns it again
-  from one budget: on a frozen probe of shared final marks the learned reading answers 1,024 of 1,024 where the original answers 0.
-  On spoken and written digits in one pass, interleaved, 2,546 and 441 (separate fits 2,531 and 440); all speech then all sight, the
-  common reader alone falls to 945 (a change detector holds it).
-- **A change of instrument** (`RELATIONS`). Which comparisons a receiver can still make when a second instrument observes more
-  channels, fewer, early or late: on spoken digits a common reading agrees with the native one 3,000 of 3,000 under a weighted or
-  mirrored instrument and 2,626 under a cycle that loses one dimension; it selects a delay that keeps no rank lost (+3, then −4).
-- **An earlier choice and the next return** (`RETURNS`). Two earlier exchanges decide which name a third returns ("hailed" and
-  "invited" agree: one position on; differ: one back): up to two earlier fields with a local interval and the nearer stretch,
-  384 of 384 (one field 166); directed returns 130 of 160, reciprocal 160. Waits: no setting yet wins all its own controls, and its
-  reach back ends at 64 lines.
-- **What a boundary can afford to remember** (`CROSSINGS`). An exposure tree of supplied fields at a boundary, a node offering
-  (h+1)/(n+2) of a grid, its challenger taking over by an online likelihood-ratio test with restart and a universal code for its
-  start ([`exposure.c`](src/holarchy/exposure.c)). The mends it gave her, on six mixed hearings (control, then all of them:
-  `earned=field anchor=review meter eligible compare=frontier`): spoken 2,170 and 2,352; written 2,902 both; judged 786 both;
-  raster octets in the 816 free writes 93,023 and 3,075; letters with no flow 1,758 of 21,698 and 3; the name after a fronting
-  clause 24 and 768 of 768; but fresh names in code 60 and 37 of 72, the second name panel 48 and 33, longer completions 175 and
-  168 of 390. Each mend is read alone on the six hearings before it is hers (work 6): `eligible` is hers; the share at the door
-  (a telling that held the wave and missed with no flow is debited), `compare=frontier`, `earned=field`, `anchor=review` and
-  `meter` are being read.
+256 MiB to 1 GiB — quote 2→0, tag 1→0, xfname 4→2, xbind3 11→10, fronted 128→127
 
-## What left the tree
+1 GiB to 2 GiB — block 2→1, name 3→1, xname 3→1, xbind3 10→9, far 28→14
 
-- **Not hers, each read on the whole rung or the six hearings:** fusion (gluing contexts with one future, 9 to 17 points worse on the
-  stream; last in `b747cbd2f`); the kinds of a level's units (`src/kind`, last in `d44798f71`); wires (a role as a copy of the place
-  before; no binding row with them); the passage at the letters (it echoed the prompt: 146 open rows for 156); level 1 lending what it
-  expects; a junction that multiplies (0.6% fewer bits, not built; twin PAQ7's logistic mixing); classes of units lent at the escape
-  (nothing gained); figures of whole lines for spoken names (they ruled her mouth: every raster a raster she had heard); the queued
-  moment cut at the ring's carry (drawings 93 of 160); the units' steps as her default (raster octets 2.6 times, places 213 seconds
-  for 145); shares begun at line ends (December 18, above).
-- **Off unless asked, kept in the laboratory for one plan:** `walls` (the closer's flow sent back: 182 of 240 open rows, the free
-  writes' pairs again 139 in 1,000), `plain` (the flow alone at the mouth), `units`, `classes`, `letters`, `lexicon`, `spelled`.
-- **The tree was cut on December 6**; what left is listed in [research/README](research/README.md). The Rust machines are at
-  `8d019d50`, the ring step at `afa50c33`, the kinds at `d44798f71`.
-- **The formal library** (2,027 Lean files, 767,804 lines, no `sorry`, no axiom of its own; 384 files settle a finite case by
-  `native_decide`) proves no open problem; of 177 of its strongest theorems on the machine's mechanisms, 25 carry an argument of their
-  own; its `HNN` modules state the machines of October and November and Astra's ordered contact, preservation and exposure, and none
-  states the medium built since December 9.
+</details>
+
+The 2 GiB state contains 5,236,772 equation rows with 238,365,643 terms. At 1 GiB there were 3,133,052 rows and
+137,351,055 terms. Their serialized section grew from 2,912 to 4,675 MiB. The large groups a single successful
+reading can protect deserve particular scrutiny. These measurements identify growth and do not isolate the
+allocation responsible for the stop. The eight completed training jobs after 1 GiB averaged 61.8% sampled GPU
+utilisation and 3.7 cores. Across all 17 completed jobs those averages were 45.7% and 3.9. The respective maxima
+for host and learner device memory in completed training were 20,168 and 11,142 MiB.
+
+### Retention after the common first lesson
+
+The second arm started from the same 87,114,958-byte state. The two readers at this point returned the same
+answers, drawings, choices and complete writes. The cumulative school and handwriting allocations then stayed
+at 248,304 and 47,216,852 bytes. General mathematical, relational and language examples and the audio streams
+continued. Freed space went to the other sources. The comparison tests retention under these curricula and
+cannot by itself measure a causal effect of handwriting repetition.
+
+| Measure | Denominator | 87 MB | 256 MiB | 1 GiB | 2 GiB |
+| --- | --- | --- | --- | --- | --- |
+| Sums and differences | 800 | 800 | 800 | 800 | 800 |
+| Products | 8 | 8 | 8 | 8 | 8 |
+| All numerical rows | 832 | 832 | 832 | 832 | 832 |
+| Word sums | 6 | 0 | 0 | 0 | 0 |
+| Binding | 8 | 7 | 7 | 7 | 7 |
+| Clauses | 384 | 384 | 384 | 383 | 384 |
+| Longer completions | 65 | 17 | 16 | 16 | 20 |
+| Fresh code names (xfname) | 12 | 5 | 4 | 0 | 3 |
+| Second code names (xname2) | 12 | 11 | 8 | 7 | 8 |
+| Code closed | 240 | 68 | 111 | 76 | 117 |
+| Code broken | 240 | 1 | 0 | 0 | 0 |
+| Handwriting | 500 | 483 | 482 | 483 | 482 |
+| Spoken digits | 500 | 382 | 393 | 389 | 387 |
+| Drawings recognised | 160 | 122 | 130 | 123 | 124 |
+| Empty drawings | 160 | 0 | 0 | 0 | 0 |
+
+| Measure | Denominator | 87 MB | 256 MiB | 1 GiB | 2 GiB |
+| --- | --- | --- | --- | --- | --- |
+| World cost | 21698 | 2297 | 2158 | 2081 | 2063 |
+| Unsupported world letters | 21698 | 0 | 0 | 1 | 2 |
+| Fresh cost | 57817 | 2277 | 2151 | 2086 | 2071 |
+| Unsupported fresh letters | 57817 | 1 | 4 | 1 | 1 |
+| Writing flow cost | 110683 | 2396 | 2169 | 2089 | 2075 |
+| Writing interval cost | 110683 | 3068 | 2758 | 2703 | 2650 |
+| Positive offers lost | 110683 | 0 | 0 | 0 | 0 |
+| No flow in writing | 110683 | 10 | 8 | 6 | 7 |
+| No interval | 110683 | 10 | 8 | 6 | 7 |
+| World repeated pairs | 1000 | 44 | 68 | 79 | 63 |
+| World distinct tokens | 1000 | 694 | 628 | 619 | 635 |
+| Fresh repeated pairs | 1000 | 56 | 58 | 72 | 79 |
+| Fresh distinct tokens | 1000 | 689 | 638 | 630 | 624 |
+| Code repeated pairs | 1000 | 33 | 58 | 58 | 556 |
+| Code distinct tokens | 1000 | 745 | 700 | 683 | 307 |
+| Dialogue repeated pairs | 1000 | 43 | 105 | 55 | 50 |
+| Text bytes in matches | 179747 | 36668 | 28915 | 27590 | 28071 |
+| Longest match in bytes | - | 190 | 200 | 206 | 476 |
+| Raster bytes | 179747 | 0 | 0 | 0 | 0 |
+| Raster bytes in world:16 | 909 | 0 | 0 | 0 | 0 |
+| Repeated-line warnings | 224 | 1 | 1 | 0 | 1 |
+| Old configuration loop | 224 | 0 | 0 | 0 | 0 |
+
+At 2 GiB the 800 ordinary sums and differences and 482 of 500 written digits met the score thresholds
+of 800 and 481. The 32 other numerical rows also held. The same 125 passages without a detected text
+match across either arm cost 2,357, 2,231, 2,162 and 2,146 millibits per byte. Of these, 124 became cheaper.
+The gap between predicting and writing remains large. Closure was 117/240, yet repeated pairs in the eight
+code writes reached 556 per thousand. One output repeated unrelated multilingual catalogue text. Another
+contained 299 consecutive spaces and a run of 60 tildes. A 476-byte match in a code write also warrants
+caution when interpreting a plausible fragment. There were no raster bytes in the text.
+
+The last committed state was also **2 GiB**. On the next segment the host charge crossed the 20 GiB limit
+during the write. The monitor reports a whole number of MiB by rounding down, so it displayed 20,480 MiB.
+The interrupted output remained in the temporary file. Every byte of the previous 15,116,069,831-byte state
+agreed with the independently preserved checkpoint. The completed hearings peaked at 19,707 MiB on the
+host and 11,740 MiB on the card. Neither arm reached the required 4 GiB plateau.
+
+<details>
+<summary>Exact counts for the retention arm</summary>
+
+| Measure | Out of | 87 MB | 256 MiB | 1 GiB | 2 GiB |
+| --- | --- | --- | --- | --- | --- |
+| open | 240 | 2 | 0 | 1 | 1 |
+| seen+ | 200 | 200 | 200 | 200 | 200 |
+| unseen+ | 200 | 200 | 200 | 200 | 200 |
+| seen- | 200 | 200 | 200 | 200 | 200 |
+| unseen- | 200 | 200 | 200 | 200 | 200 |
+| sum1 | 8 | 8 | 8 | 8 | 8 |
+| sum2 | 8 | 8 | 8 | 8 | 8 |
+| carry | 8 | 8 | 8 | 8 | 8 |
+| product | 8 | 8 | 8 | 8 | 8 |
+| count | 12 | 10 | 10 | 10 | 10 |
+| word | 6 | 0 | 0 | 0 | 0 |
+| close | 8 | 4 | 3 | 3 | 4 |
+| quote | 4 | 0 | 1 | 1 | 2 |
+| tag | 6 | 0 | 1 | 2 | 1 |
+| block | 4 | 0 | 2 | 2 | 2 |
+| again | 4 | 4 | 4 | 4 | 4 |
+| bind | 8 | 7 | 7 | 7 | 7 |
+| name | 4 | 2 | 1 | 3 | 1 |
+| prose | 4 | 0 | 0 | 0 | 0 |
+| quotient | 8 | 0 | 2 | 0 | 0 |
+| xagain | 4 | 4 | 4 | 4 | 4 |
+| xbind | 8 | 7 | 7 | 7 | 7 |
+| xfresh | 16 | 12 | 9 | 11 | 10 |
+| xname | 4 | 2 | 1 | 3 | 1 |
+| xfname | 12 | 5 | 4 | 0 | 3 |
+| xbind2 | 17 | 10 | 9 | 9 | 9 |
+| xname2 | 12 | 11 | 8 | 7 | 8 |
+| xagain2 | 4 | 4 | 4 | 4 | 4 |
+| xbind3 | 16 | 13 | 11 | 10 | 10 |
+| world | 36 | 0 | 0 | 0 | 0 |
+| fresh | 96 | 0 | 0 | 0 | 0 |
+| direct | 128 | 128 | 128 | 128 | 128 |
+| fronted | 128 | 128 | 128 | 127 | 128 |
+| intervening | 128 | 128 | 128 | 128 | 128 |
+| far | 65 | 17 | 16 | 16 | 20 |
+| dialogue | 8 | 0 | 0 | 0 | 0 |
+| theory | 8 | 0 | 0 | 0 | 0 |
+| logic | 8 | 0 | 0 | 0 | 0 |
+| code | 8 | 0 | 0 | 0 | 0 |
+| science | 8 | 0 | 0 | 0 | 0 |
+| wiki | 8 | 0 | 0 | 0 | 0 |
+| harness | 8 | 0 | 0 | 0 | 0 |
+| acts | 8 | 0 | 0 | 0 | 0 |
+| books | 8 | 0 | 0 | 0 | 0 |
+| transcript | 8 | 0 | 0 | 0 | 0 |
+| math | 8 | 0 | 0 | 0 | 0 |
+
+87 MB to 256 MiB — open 2→0, close 4→3, name 2→1, xfresh 12→9, xname 2→1, xfname 5→4, xbind2 10→9, xname2 11→8, xbind3 13→11, far 17→16
+
+256 MiB to 1 GiB — quotient 2→0, xfname 4→0, xname2 8→7, xbind3 11→10, fronted 128→127
+
+1 GiB to 2 GiB — tag 2→1, name 3→1, xfresh 11→10, xname 3→1
+
+</details>
+
+## Earlier comparisons
+
+The previous overnight instance and its files remain separate. On its 36 world writes, repetition rose from 170 to 664 repeated pairs per thousand between the first
+and third readings. Turning off squaring on that same third state gave 696. Excluding empty arguments from
+Steps gave 116 while preserving the 800 sums and differences. The observed loop arose when a lexical rule
+received the entire pulse. The choice of exponent could not move mass off a single supported port. In addition,
+all 36 original prompts and references were present in that teaching stream by 256 MiB. That overlap confounds
+the comparison with these screened streams.
+
+The earlier mixed laboratory and the receiver built for this run use different training bytes. The
+December 18 baseline at `b3550e2ca` scored 490/500 on handwriting and closed 144/240 code fragments on
+the old mixed rung. The December 17 comparison experiment got 2,409 asked and 2,393 taught on the six
+sound-only tests. Its earlier count-table comparison was 2,031. Reliable conversation,
+speech transcription and program generation remain open goals.
+
+## Using an instance
+
+[The program](programs/athena.c) owns a directory. A segment is committed by writing the whole state beside the previous
+one and renaming it. The authoritative teaching ledger is inside the state. The exterior copy in `heard.tsv` lists file
+names, SHA-256 digests, ranges and counts of moments. A checksum identifies an input and never supplies a choice.
+The current format is `athena-state-4`. Keep the matching executable and `build/card` together. A state may contain
+private material and produce passages from it.
+
+```bash
+make all card
+mkdir -p .local
+build/athena new .local/example
+build/athena hear .local/example lessons.txt
+build/athena status .local/example
+build/athena say .local/example 'The first thing I noticed ' 64
+printf '%s\n' 'one prompt' 'another prompt' | build/athena say .local/example
+build/athena ask .local/example panel.tsv
+```
+
+`next` commits one segment. Repeating a completed file by digest adds no observations. `say` without a prompt reads one
+independent prompt per line. `ask` takes a tab-separated label, prompt and reference per row. Its reported output can
+include a private adaptive pass when shown one stream of unnamed turns. Neither command writes the state. **`talk`
+learns the input lines and saves on exit.** Use a copy when evaluating an existing learner. The command line has no
+switch for selecting a learning law.
+
+### Reproducing the readings
+
+The data and trained states stay outside Git. [The curriculum builder](tools/athena_curriculum.py) describes the
+private input layout, dependencies and preparation steps. The comparison uses the same held panel across the
+entire series. [The course driver](tools/athena_course.py) copies the binary and kernels, verifies the ledger before
+each step and dispatches separate bounded jobs. On the original Linux host the local dispatcher uses the user systemd
+manager and access to the NVIDIA card. `DIR` and `OTHER` below are distinct private directories.
+
+```bash
+python3 tools/athena_curriculum.py check ROOT
+python3 tools/athena_curriculum.py check ROOT --retention
+python3 tools/athena_course.py ROOT DIR recurrent JUDGE --through 8
+python3 tools/athena_course.py ROOT OTHER retention JUDGE --through 8
+python3 tools/athena_progress.py DIR/p00 DIR/p02 DIR/p08
+```
+
+The example ends at 1 GiB. The driver ordinarily evaluates parts 00, 02, 08 and 32. For these runs we
+explicitly evaluated the last committed states at part 16 after the stops, then included the corresponding
+`p16` as the last report in each comparison.
+
+Each [checkpoint](tools/athena_checkpoint.py) records the text questions and answers, full writes, per-symbol flows
+and final intervals, the drawing sheet, [literal overlap by source](tools/athena_trace.py) and input checksums.
+[Progress](tools/athena_progress.py) checks for equal panels. The last two columns count gains and losses from the first report to the last.
+An exact answer in these tests starts with the reference and ends that token at the required boundary. Its continuation
+may be wrong. Closure is measured separately over the reference length. Read the complete prompts and writings in `writes.txt` alongside these counts.
+
+## Mechanisms and limits
+
+The [concept page](docs/THE_LAW.md) gives the laws, and the [network](docs/NETWORK.md) locates their implementations.
+
+- **Context.** A vertex records which symbols followed its context. A shallower context counts the distinct longer
+  contexts that led to each symbol. The pulse has 2^32 places. A junction is credited by what it contributed to
+  the observed successor. A missed prediction with no flow still costs its owner. The classical comparison is
+  interpolated Kneser–Ney. Older isolated 256 MB web compression results in bits per byte were 1.750 here,
+  1.783 for PPMd order 32, 2.024 for xz and 2.041 for zstd. Those runs answer a different question from the
+  mixed-stream panel.
+- **Spelling and time.** A second level hears units at cuts learned from the stream. Its loans, the class held
+  from a prompt, returns by address, and the counts spent while writing all have different lifetimes. The class
+  continues spending its supply during a reply. A self-generated cue has limited authority to initiate a sensory
+  turn. A new external observation can renew the budget. [Recurrence](src/holarchy/recurrence.c) compares
+  equality patterns independently of the names involved and checks for contrary evidence in longer contexts.
+- **Selection.** A carried remainder selects an interval and retains the quotient. The writer reserves one place
+  per positive port, apportions the balance with the full squares of the incoming flows and preserves the conditional
+  proportions inside the sensory band. The support check is exact. The hearing price and a reference forced through
+  this writing history are separate measurements. Neither is a measure of factual correctness.
+- **Turns.** Rings discover periods. Figures score the grid in its received and centred frames. The comparison reader
+  learns on complete turns. It shares by the measured evidence on disagreements, the observed populations and
+  whether a figure has ever been followed by a name. Where appropriate an alternative name must survive shifts of
+  the origin without clipping. The supplied encodings include the eight grades, audio chart, separators between
+  recordings, and names before and after the digit turns. An adjacent transcript is an exposure. This test measures
+  spoken digits, with no claim of speech transcription.
+- **Equations.** A reading is a set of equations over the ring of 2^61 − 1 places. When a scale is discovered late,
+  dependent readings can revisit retained evidence. At a speaking place a frame already supplied on both sides
+  of the reveal can be recognised from recurring pairs of spellings. A query keeps the established readings.
+  A support calculation rules out impossible completions before enumerating spellings. The proofs of
+  [reachable columns](lean/HolonicsResearch/HNN/ExitSupport.lean) and
+  [removing an independent observation](lean/HolonicsResearch/HNN/Removal.lean) apply to the indicated algebra.
+  They do not verify the entire C implementation.
+- **Space.** The bottom level compacts from roughly 25.2 million vertices toward three quarters of that number.
+  The active depth is at most 231. A surviving class protects its spelling even if the most recent sequence no
+  longer contains it. A figure budget limits growth on the card. The equation budget triggers the retirement
+  of unprotected groups. One established reading can protect its group, so this is not a strict bound on every
+  allocation. Identical rows with independent owners share physical storage on reload. Evaluation limits
+  workers from the resident footprint. The measured limits in the State apply to the observed run lengths.
+
+## Historical controls and retired mechanisms
+
+The December 17 work on ordered contacts, comparison graphs, exposure and returns entered the laboratory at
+`126a96465`. In the original six mixed trials the joint proposal improved speech from 2,170 to 2,352 of 3,000
+and fronted clauses from 24 to 768 of 768. Fresh code names fell from 60 to 37 of 72. Those were laboratory
+settings. The current instance uses a different composition and separately reports gains and losses.
+
+The laboratory explored fusing contexts with a common future, roles from the preceding word, whole-line figures,
+class loans at the escape and sharing work at line ends. The older judgments and their controls are preserved in
+`git show b3550e2ca:README.md`. Unit-level Steps were prototyped at `6586ebb8e` and removed in `c91e74b15`.
+The Rust machines are at `8d019d50`, the ring step at `afa50c33` and the kinds at `d44798f71`.
+[The research index](research/README.md) records the December 6 cut. The Lean results cover individual
+mechanisms. They do not certify a whole trained instance or resolve an open problem.
 
 ## Where everything is
 
 | Path | What it is |
 |---|---|
-| [`src/`](src/) | the library, a directory a module ([the network](docs/NETWORK.md)) |
-| [`programs/`](programs/) | experiments and readings run on the library; [`reference/`](reference/) derives their lines first |
+| [`src/`](src/) | the library, one module per directory ([the network](docs/NETWORK.md)) |
+| [`programs/`](programs/) | experiments and readings run on the library. [`reference/`](reference/) derives the expected outputs |
 | [`lean/`](lean/README.md) | the Lean package `holonics` |
 | [`docs/`](docs/) | three guides ([THE_LAW](docs/THE_LAW.md), [NETWORK](docs/NETWORK.md), [ELEMENTARY_OBJECTS](docs/ELEMENTARY_OBJECTS.md)) and the [atlas](docs/atlas/README.md) |
-| [`research/`](research/README.md) | what the records established, by era; the rest is at `fd10fe83` |
+| [`research/`](research/README.md) | what the records established, by era. The rest is at `fd10fe83` |
 | `tools/` | the gate, checks, run dispatch, world and panel builders |
 
 The page this one replaced on December 6 is at [`fd10fe83`](https://github.com/brandonrdug/holonics/blob/fd10fe83/README.md).
 
 ## Building and checking
 
-You need clang (C23, with its NVPTX target) and `make`; for the card, an NVIDIA driver; for the formal library, Lean
+You need clang (C23, with its NVPTX target) and `make`. The card needs an NVIDIA driver. The formal library uses Lean
 `v4.33.0` through `elan`, with Mathlib, CSLib and PhysLib fetched by Lake.
 
 ```bash
-make check                                     # the library and its programs; the outcomes held three ways
-bash tools/gate.sh                             # the gate: the library, its bounds, the tools' controls, links, censuses, sizes
+make check                                     # the library and its programs checked three ways
+bash tools/gate.sh                             # library, bounds, controls, links, censuses and sizes
+flock .local/gpu.lock make check-card          # hardware checks, after creating .local/
 bash tools/lean_check.sh                       # the Lean foundation, Holonics
 bash tools/lean_check.sh HolonicsResearch      # the research library
 ```
