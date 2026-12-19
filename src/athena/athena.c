@@ -277,6 +277,10 @@ static void consumed(Io *io) {
     (void)posix_fadvise(fileno(f), (off_t)0, at, POSIX_FADV_DONTNEED);
 }
 
+static void passed_out(void *file) { consumed(&(Io){file, true}); } /* her levels written a part at a time, each let go: written
+                                                                   * whole before, they lay 6.5 GB in the run's charge beside her */
+static void passed_in(void *file) { consumed(&(Io){file, false}); }
+
 void athena_io(Io *io, Athena *a) {
     Made m = a->made;
     io_word(io, ATHENA_FORMAT);
@@ -292,8 +296,10 @@ void athena_io(Io *io, Athena *a) {
     io_size(io, &a->ledger_n), io_fixed(io, &a->ledger, a->ledger_n, 1); /* what she has heard */
     bool told = io->out && a->organ;
     if (told) a->organ(a, io->file, "levels");
+    a->h.passed = io->out ? passed_out : passed_in;
     if (io->out) rings_settle(&a->rings), holarchy_save(&a->h, io->file);
     else holarchy_load(&a->h, io->file);
+    a->h.passed = NULL;
     consumed(io);
     if (a->rings.entry) a->rings.boundary = &a->h.lv[0].m;
     a->h.lv[0].m.resolved = a->st.calibrated;

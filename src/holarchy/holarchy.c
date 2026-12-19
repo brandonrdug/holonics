@@ -2784,13 +2784,16 @@ void holarchy_save(Holarchy *h, void *file) {
         const Level *L = &h->lv[k];
         size_t lh[] = {L->n_units, L->at, L->held, L->heard, L->most, L->n_places, L->cuts, L->stretched};
         put_run(f, lh, sizeof lh / sizeof *lh, sizeof *lh), simplex_save(&L->m, f);
+        if (h->passed) h->passed(f);
         runs_saved(f, &L->runs);
+        if (h->passed) h->passed(f);
         put(f, L->unit_node, L->n_units * sizeof *L->unit_node), put(f, L->places, L->n_places * sizeof *L->places);
         put_run(f, L->unit_gone, L->n_unit_gone, sizeof *L->unit_gone), put_run(f, L->unit_wait, L->n_unit_wait, sizeof *L->unit_wait);
     }
     lendings_saved(f, h->lending, h->n_lending);
     for (size_t p = 0; p < h->n_places; p++) lendings_saved(f, h->places[p].lending, h->places[p].n_lending), put_n(f, h->places[p].prompt_at);
     put(f, h->through, h->counted_cap * sizeof *h->through), put(f, h->ended, h->counted_cap * sizeof *h->ended);
+    if (h->passed) h->passed(f);
     hold_save(&h->hold, f);
     holarchy_more(&(Io){f, true}, h);
     if (card) holarchy_lay(h, card);
@@ -2813,7 +2816,10 @@ void holarchy_load(Holarchy *h, void *file) {
         size_t n_lh, *lh = get_run(f, &n_lh, sizeof(size_t));
         L->n_units = lh[0], L->at = lh[1], L->held = lh[1 + 1], L->heard = lh[1 + 1 + 1], L->most = lh[1 << 1 << 1];
         L->n_places = lh[(1 << 1 << 1) + 1], L->cuts = lh[(1 << 1 << 1) + 1 + 1], L->stretched = lh[(1 << 1 << 1) + 1 + 1 + 1];
-        free(lh), simplex_load(&L->m, f), runs_loaded(f, &L->runs);
+        free(lh), simplex_load(&L->m, f);
+        if (h->passed) h->passed(f);
+        runs_loaded(f, &L->runs);
+        if (h->passed) h->passed(f);
         L->unit_cap = L->n_units + 1, L->unit_node = resized(L->unit_node, L->unit_cap, sizeof *L->unit_node), get(f, L->unit_node, L->n_units * sizeof *L->unit_node);
         L->places_cap = L->n_places + 1, L->places = resized(L->places, L->places_cap, sizeof *L->places), get(f, L->places, L->n_places * sizeof *L->places);
         free(L->unit_gone), L->unit_gone = get_run(f, &L->n_unit_gone, sizeof *L->unit_gone), L->unit_gone_cap = L->n_unit_gone + 1;
@@ -2825,6 +2831,7 @@ void holarchy_load(Holarchy *h, void *file) {
     for (size_t p = 0; p < n_places; p++) h->places[p].lending = lendings_loaded(f, &h->places[p].n_lending, &h->places[p].lending_cap), h->places[p].prompt_at = get_n(f);
     h->through = resized(h->through, h->counted_cap + 1, sizeof *h->through), h->ended = resized(h->ended, h->counted_cap + 1, sizeof *h->ended);
     get(f, h->through, h->counted_cap * sizeof *h->through), get(f, h->ended, h->counted_cap * sizeof *h->ended);
+    if (h->passed) h->passed(f);
     hold_load(&h->hold, f), holarchy_more(&(Io){f, false}, h);
     if (card) holarchy_lay(h, card);
 }
