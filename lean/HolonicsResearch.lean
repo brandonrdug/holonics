@@ -1499,6 +1499,7 @@ import HolonicsResearch.HNN.Apportion
 import HolonicsResearch.HNN.Comparison
 import HolonicsResearch.HNN.CrossingCurrent
 import HolonicsResearch.HNN.ResidualRank
+import HolonicsResearch.HNN.DistinctReturns
 import HolonicsResearch.HNN.WitnessSupport
 import HolonicsResearch.HNN.FiniteHorizon
 import HolonicsResearch.HNN.LabelReach

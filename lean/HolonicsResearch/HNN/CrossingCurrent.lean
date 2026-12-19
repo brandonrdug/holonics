@@ -140,6 +140,32 @@ theorem cancellation (n : ℤ) (h : n ≠ 0) :
     minor n 0 0 n ≠ 0 ∧ minor 0 n n 0 ≠ 0 ∧ minor (n+0) (0+n) (0+n) (n+0) = 0 := by
   simp [minor, h]
 
+/-- At a fixed block length, equal marginals and zero current suffice
+for equal joint counts. Nonzero mass is essential to this cancellation. -/
+theorem balanced (nz : mass m ≠ 0) (flat : ∀ i j, current m i j = 0)
+    (hr : ∀ i k, row m i = row m k) (hc : ∀ j l, col m j = col m l) (i k : I) (j l : J) :
+    m i j = m k l := by
+  have law := (lift_iff m).mp flat
+  apply mul_left_cancel₀ nz
+  rw [law, law, hr i k, hc j l]
+
+/-- The circular word 0011 visits every pair exactly once. Every
+length-three window has its last bit opposite its first. The next
+bit is invisible to the middle one and certain from the earlier one. -/
+def triples (a _b : Bool) (c : Bool) : ℤ :=
+  if c == !a then 1 else 0
+
+theorem phase_loss :
+    (∀ b c, triples false b c + triples true b c = 1) ∧
+    (∀ a b c, triples a b c = 1 ↔ c = !a) ∧
+    (∀ b, minor (triples false b false) (triples false b true)
+      (triples true b false) (triples true b true) = -1) := by decide
+
+/-- The C orientation check uses the weight and the weighted rank.
+Reversing two distinct ranks reverses this exact area. -/
+theorem order (a b i j : ℤ) :
+    minor a (a*i) b (b*j) = a*b*(j-i) := by unfold minor; ring
+
 #print axioms rectangles
 #print axioms orthogonal
 #print axioms projection_bound

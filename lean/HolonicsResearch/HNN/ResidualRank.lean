@@ -1,4 +1,5 @@
 import Mathlib.LinearAlgebra.Matrix.Rank
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.Tactic.Module
 
 /-!
@@ -112,7 +113,51 @@ theorem capacity (m : Matrix I J K) (nz : charge m ≠ 0)
 
 end Table
 
+section Pairing
+
+open Matrix
+variable {I : Type*} [Fintype I] [DecidableEq I]
+
+def anchor (a : K) : Matrix Unit Unit K := of fun _ _ => a
+
+/-- Remove a reference direction from a table of pairings. Each remaining
+entry is a two-by-two minor. This form can be computed before division. -/
+def condensed (a : K) (b : Matrix Unit I K) (c : Matrix I Unit K)
+    (m : Matrix I I K) := a • m - c * b
+
+omit [Fintype I] [DecidableEq I] in
+theorem entry (a : K) (b : Matrix Unit I K) (c : Matrix I Unit K)
+    (m : Matrix I I K) (i j : I) :
+    condensed a b c m i j = a * m i j - c i () * b () j := by
+  simp [condensed, mul_apply]
+
+/-- The scale account for a finite Gram determinant, also for a
+non-symmetric pairing. Multiplying both sides through handles the
+empty residual block. The pairing and its nonzero pivot are inputs. -/
+theorem pairing_det (a : K) (ha : a ≠ 0) (b : Matrix Unit I K)
+    (c : Matrix I Unit K) (m : Matrix I I K) :
+    a * (condensed a b c m).det =
+      a ^ Fintype.card I * (fromBlocks (anchor a) b c m).det := by
+  let _ : Invertible (anchor a) := {
+    invOf := anchor a⁻¹
+    invOf_mul_self := by ext i j; simp [anchor, mul_apply, ha, one_apply]
+    mul_invOf_self := by ext i j; simp [anchor, mul_apply, ha, one_apply]
+  }
+  have expand : condensed a b c m = a • (m - c * ⅟(anchor a) * b) := by
+    ext i j
+    rw [entry, Matrix.smul_apply, Matrix.sub_apply, smul_eq_mul, mul_sub]
+    change _ = _ - a * (c * anchor a⁻¹ * b) i j
+    simp only [mul_apply, Fintype.sum_unique, anchor, of_apply]
+    rw [show a * (c i default * a⁻¹ * b default j) =
+        a * a⁻¹ * (c i default * b default j) by ring, mul_inv_cancel₀ ha, one_mul]
+  rw [expand, det_smul, det_fromBlocks₁₁, det_unique (anchor a)]
+  change _ = a ^ Fintype.card I * (a * _)
+  ring
+
+end Pairing
+
 #print axioms dimensions
 #print axioms capacity
+#print axioms pairing_det
 
 end Holonics.ResidualRank
