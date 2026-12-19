@@ -3259,6 +3259,40 @@ typedef struct {
     size_t n_arc, cap;
 } Alternatives;
 
+/* Enter the changes from the rightmost place first. A new pivot
+ * enlarges the basis without changing any old row. In these coordinates
+ * a suffix uses only the pivots it introduced. Its original columns
+ * can cover every coordinate separately and still miss a whole
+ * direction. A required pivot missing in the final read rejects the
+ * shape before any branches are visited. */
+typedef struct { Vector *row; size_t n, cap; } Directions;
+
+static bool coordinates(Directions *d, Vector *v, bool grow) {
+    Vector out = {0};
+    while (v->n) {
+        Term t = v->term[0];
+        size_t lo = 0, hi = d->n;
+        while (lo < hi) {
+            size_t mid = lo+((hi-lo)>>1);
+            if (d->row[mid].term[0].col < t.col) lo = mid+1;
+            else hi = mid;
+        }
+        vector_push(&out,t.col,t.val);
+        if (lo < d->n && d->row[lo].term[0].col == t.col) {
+            vector_take(v,t.val,d->row+lo);
+            continue;
+        }
+        if (!grow) { vector_free(&out); return false; }
+        span inv = ring_inverse(t.val);
+        for (size_t j = 0; j < v->n; j++) v->term[j].val = ring_times(v->term[j].val,inv);
+        d->row = room_for(d->row,&d->cap,d->n+1,sizeof *d->row);
+        memmove(d->row+lo+1,d->row+lo,(d->n-lo)*sizeof *d->row);
+        d->row[lo] = *v, d->n++, *v = (Vector){0};
+    }
+    vector_free(v), *v = out;
+    return true;
+}
+
 static size_t arc_at(const Alternatives *a, size_t col) {
     size_t lo = 0, hi = a->n_arc;
     while (lo < hi) {
@@ -3342,6 +3376,7 @@ static bool shape(const Steps *s, const Try *t, const Vector *left, size_t n, si
     size_t mark = t->read >= READ_TURNED ? t->read-READ_TURNED : NONE;
     Alternatives *a = nought(n+1,sizeof *a);
     Vector x = vector_copy(left);
+    Directions d = {0};
     bool possible = true;
     for (size_t i = n; i-- && possible;) {
         size_t pos = n-1-i, seg = turn == n ? LABEL_PLAIN : i < turn ? LABEL_UNTURNED : LABEL_TURNED;
@@ -3366,10 +3401,16 @@ static bool shape(const Steps *s, const Try *t, const Vector *left, size_t n, si
         }
         if (!p->n) { possible = false; break; }
         vector_take(&x,1,p->change);
-        for (size_t k = 1; k < p->n; k++) vector_take(p->change+k,1,p->change);
+        for (size_t k = 1; k < p->n; k++) {
+            vector_take(p->change+k,1,p->change);
+            (void)coordinates(&d,p->change+k,true);
+        }
         vector_free(p->change);
-        reaches(p,p+1);
     }
+    if (possible) possible = coordinates(&d,&x,false);
+    for (size_t i = 0; i < d.n; i++) vector_free(d.row+i);
+    free(d.row);
+    if (possible) for (size_t i = n; i--;) reaches(a+i,a+i+1);
     bool found = possible && closes(a,n,&x);
     for (size_t i = 0; i < n; i++) {
         Alternatives *p = a+i;
