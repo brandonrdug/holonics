@@ -347,6 +347,37 @@ static void bracketings(void) {
     count_free(&f), count_free(&k), count_free(&h);
 }
 
+/* Check the two lifted directions against every small interval, even
+ * for non-coprime clocks and a zero stride. Then reach the first
+ * positive witness of 1 at (d-1)^2 = d(d-2)+1 without listing it. */
+static void check_lifts(void) {
+    for (size_t d = 1; d <= 12; d++) {
+        Turning a = {.d=d};
+        for (size_t i = 0; i <= 2*d; i++,turning_step(&a,1)) {
+            Turning b = {.d=d};
+            for (size_t j = 0; j <= 2*d; j++,turning_step(&b,1)) {
+                for (size_t stride = 0; stride <= 15; stride++) {
+                    bool seen[12] = {true};
+                    for (size_t x = stride; x && x <= i; x += stride) seen[x%d] = true;
+                    for (size_t x = stride; x && x <= j; x += stride) seen[(d-x%d)%d] = true;
+                    for (size_t r = 0; r < d; r++)
+                        if (turning_reaches(&a,&b,stride,r) != seen[r]) refuse("a missed lifted residue");
+                }
+            }
+            count_free(&b.turns);
+        }
+        count_free(&a.turns);
+    }
+    for (size_t d = SIZE_MAX; d >= SIZE_MAX-1; d--) {
+        Turning a = {.d=d}, b = {.d=d};
+        count_of(&a.turns,d-2);
+        if (turning_reaches(&a,&b,d-1,1)) refuse("an early lift");
+        turning_step(&a,1);
+        if (!turning_reaches(&a,&b,d-1,1)) refuse("a missing full-width lift");
+        count_free(&a.turns);
+    }
+}
+
 int main(int argc, char **argv) {
     int on_card = argc == 2 && !strcmp(argv[1], "card");
     Card *card = NULL;
@@ -355,7 +386,7 @@ int main(int argc, char **argv) {
         if (!(card = card_open(&why))) { fprintf(stderr, "numbers: no card: %s\n", why); return 2; }
         card_load(card, "planes", NULL);
     }
-    values();
+    check_lifts(), values();
     sums();
     if (card) planes_on_card(card);
     else planes();

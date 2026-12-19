@@ -209,6 +209,26 @@ places. A stretch heard for the first time whose equation the others already giv
 it foretold, each label the places it takes to say one of the labels heard, is more than its name, with no two labels heard
 at one place. Errors debit the saving. Where kept tries say different kinds, the one that has foretold most says.
 
+**What a remaining label can reach.** At a single place the [steps](../src/ring/ring.c) first try the labels
+they heard. To assemble an unseen one, fix its length and its first turn, including the possibility of no turn.
+Each position now contributes a single column. A column absent from every equation cannot cancel a history,
+since the history and the other positions use different columns. Reduce the surviving columns, subtract the
+first choice at every position and ask which changes add to the remaining vector.
+
+Lift each change in its shorter direction round the ring. For each coordinate, keep the furthest reach in
+each direction at one position. Across the suffix add the reaches, counting full turns, and take the common
+stride of the changes. A residue r on a ring of size d must have a lift between the backward and forward
+limits that is a multiple of the stride s. If g = gcd(d,s) does not divide r, the branch closes without a match.
+Otherwise the [two reduced clocks](../src/number/number.c) of sizes d/g and s/g are coprime. The nearest
+forward lift and its complement in one joint period suffice to test both bounds. These clocks come from a
+coordinate and its possible changes. Successive places of a numeral generally share factors.
+
+The [finite reach proofs](../lean/HolonicsResearch/HNN/LabelReach.lean) cover centering, projected bounds
+and the two lifts. A failed coordinate excludes a whole suffix. Passing every coordinate still leaves holes
+and dependencies between coordinates, so the original equations check the complete label. The shortest
+label wins, breaking ties by the original order of the kinds at each position. There is no search quota.
+An ambiguous system can still require exponentially many choices.
+
 **Removing one observation.** Two labels can collapse to one place. The steps can test whether removing a single
 observation separates them and whether the remaining equations then predict a different answer for that observation.
 Each row keeps the coefficients of the observations that produced it during this test. If a dependence uses the line

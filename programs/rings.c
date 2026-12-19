@@ -534,6 +534,43 @@ static void check_equations(Steps *s, Steps *view) {
     if (!rows) refuse("no fixed rows in the school");
 }
 
+/* One reduced equation requires a label absent as a whole. The first
+ * turn is interior. A further occurrence of that symbol belongs to
+ * the turned side. Every shorter combination precedes this answer,
+ * already more than the square of the width of the hearing. */
+static void check_turn(void) {
+    enum { TURN = 3, HISTORY = 5, REVEAL, REST, KINDS };
+    Steps s;
+    steps_init(&s,KINDS);
+    s.reading = true, s.heard = 256;
+    s.n_kept = s.n_tries = 1;
+    s.kept = nought(1,sizeof *s.kept), s.tries = nought(1,sizeof *s.tries);
+    Try *t = s.tries;
+    t->mark = KINDS, t->rest = REST, t->reveal = REVEAL, t->read = READ_TURNED+TURN;
+    t->foretold = t->kept_at = 1;
+    t->n_labels = HISTORY, t->label = nought(HISTORY,sizeof *t->label), t->label_n = nought(HISTORY,sizeof *t->label_n);
+    for (size_t k = 0; k < HISTORY; k++) {
+        t->label_n[k] = 4, t->label[k] = nought(4,sizeof *t->label[k]);
+        for (size_t i = 0; i < 4; i++) t->label[k][i] = k;
+    }
+    span back = ((span)1 << RING_PLACES)-2;
+    Term terms[] = {{steps_column(&s,0,STEP_BEFORE,HISTORY),1},
+                    {steps_column(&s,0,LABEL_TURNED,TURN),back},
+                    {steps_column(&s,0,LABEL_UNTURNED,4),back},
+                    {steps_column(&s,1,LABEL_TURNED,2),back}};
+    t->n_rows = 1, t->row = nought(1,sizeof *t->row);
+    t->row->n = t->row->cap = sizeof terms/sizeof *terms;
+    t->row->term = nought(t->row->n,sizeof *terms);
+    memcpy(t->row->term,terms,sizeof terms);
+    steps_follow(&s,HISTORY), steps_follow(&s,REVEAL);
+    size_t want[] = {4,TURN,2,TURN,REST};
+    for (size_t i = 0; i < sizeof want/sizeof *want; i++) {
+        if (steps_said(&s) != want[i]) refuse("an interior turn beyond the old label limit");
+        steps_follow(&s,want[i]);
+    }
+    steps_free(&s);
+}
+
 /* The growing alphabet can cross a layout boundary inside a moment.
  * Compare against scalar hearing, including the intermediate readings
  * and every final equation, with one place still receiving new kinds. */
@@ -593,7 +630,7 @@ int main(int argc, char **argv) {
         card_close(card);
         return 0;
     }
-    check_steps_moment();
+    check_turn(), check_steps_moment();
     size_t n, *seq = world(&n);
     Simplex mouth;
     Rings r;

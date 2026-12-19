@@ -3229,6 +3229,147 @@ static void reading_support(const Steps *s, Try *t) {
     }
 }
 
+/* Fix the first turn of a label (including no turn). Each place now
+ * contributes one column, independently of the other places. Subtract
+ * the first available column at every place. The remaining question is
+ * which changes of column add up to the residual in the quotient by the
+ * learned equations. All differences here are between reduced columns. */
+typedef struct {
+    size_t col, stride;
+    Turning fore, back;
+} ColumnArc;
+
+typedef struct {
+    size_t *index, n, at;
+    Vector *change;
+    ColumnArc *arc;
+    size_t n_arc, cap;
+} Alternatives;
+
+static size_t arc_at(const Alternatives *a, size_t col) {
+    size_t lo = 0, hi = a->n_arc;
+    while (lo < hi) {
+        size_t mid = lo+((hi-lo)>>1);
+        if (a->arc[mid].col < col) lo = mid+1;
+        else hi = mid;
+    }
+    return lo;
+}
+
+static ColumnArc *arc_for(Alternatives *a, size_t col) {
+    size_t i = arc_at(a,col);
+    if (i < a->n_arc && a->arc[i].col == col) return a->arc+i;
+    a->arc = room_for(a->arc,&a->cap,a->n_arc+1,sizeof *a->arc);
+    memmove(a->arc+i+1,a->arc+i,(a->n_arc-i)*sizeof *a->arc);
+    a->n_arc++;
+    a->arc[i] = (ColumnArc){.col=col,.fore.d=FIELD,.back.d=FIELD};
+    return a->arc+i;
+}
+
+/* Lift each change in its shorter direction. At one place the
+ * alternatives exclude each other, so take the maximum either way.
+ * Across places the reaches add. Their common stride also has to
+ * divide any lifted sum, including where the reach wraps. */
+static void reaches(Alternatives *a, const Alternatives *after) {
+    for (size_t k = 1; k < a->n; k++) {
+        const Vector *d = a->change+k;
+        for (size_t j = 0; j < d->n; j++) {
+            Term t = d->term[j];
+            ColumnArc *b = arc_for(a,t.col);
+            bool fore = t.val <= (FIELD >> 1);
+            Turning *z = fore ? &b->fore : &b->back;
+            size_t by = fore ? t.val : FIELD-t.val;
+            if (z->at < by) z->at = by;
+            b->stride = common_stride(b->stride,by);
+        }
+    }
+    for (size_t j = 0; j < after->n_arc; j++) {
+        const ColumnArc *tail = after->arc+j;
+        ColumnArc *b = arc_for(a,tail->col);
+        b->stride = common_stride(b->stride,tail->stride);
+        count_copy(&b->fore.turns,&tail->fore.turns), turning_step(&b->fore,tail->fore.at);
+        count_copy(&b->back.turns,&tail->back.turns), turning_step(&b->back,tail->back.at);
+    }
+}
+
+static bool within(const Alternatives *a, const Vector *x) {
+    for (size_t i = 0; i < x->n; i++) {
+        Term t = x->term[i];
+        size_t j = arc_at(a,t.col);
+        if (j == a->n_arc || a->arc[j].col != t.col) return false;
+        const ColumnArc *b = a->arc+j;
+        if (!turning_reaches(&b->fore,&b->back,b->stride,t.val)) return false;
+    }
+    return true;
+}
+
+/* A failed interval check eliminates an entire suffix. The interval
+ * can contain holes. Only exact closure at the last cut admits a label.
+ * Take the first solution in the original order within this shape. */
+static bool closes(Alternatives *a, size_t n, Vector *x) {
+    if (!within(a,x)) return false;
+    for (size_t i = 0;;) {
+        if (!x->n) return true; /* every remaining first choice contributes zero */
+        if (i == n) return false;
+        Alternatives *p = a+i;
+        if (p->at < p->n) {
+            vector_take(x,1,p->change+p->at);
+            if (within(p+1,x)) { i++; continue; }
+        } else {
+            if (!i) return false;
+            p->at = 0, p = a+--i;
+        }
+        vector_take(x,FIELD-1,p->change+p->at);
+        p->at++;
+    }
+}
+
+static bool shape(const Steps *s, const Try *t, const Vector *left, size_t n, size_t turn,
+                  const size_t *seen, const size_t *count, size_t *indices) {
+    size_t mark = t->read >= READ_TURNED ? t->read-READ_TURNED : NONE;
+    Alternatives *a = nought(n+1,sizeof *a);
+    Vector x = vector_copy(left);
+    bool possible = true;
+    for (size_t i = n; i-- && possible;) {
+        size_t pos = n-1-i, seg = turn == n ? LABEL_PLAIN : i < turn ? LABEL_UNTURNED : LABEL_TURNED;
+        Alternatives *p = a+i;
+        p->index = nought(count[pos],sizeof *p->index);
+        p->change = nought(count[pos],sizeof *p->change);
+        for (size_t k = 0; k < count[pos]; k++) {
+            size_t kind = seen[pos*(t->n_labels+1)+k];
+            if (i <= turn && (i == turn) != (kind == mark)) continue;
+            Vector *v = p->change+p->n;
+            if (i != turn) {
+                size_t col = steps_column(s,i < turn ? turn-1-i : pos,seg,kind);
+                /* No other place introduces this column. If no equation
+                 * mentions it, no completion can take it back. */
+                if (!held_at(t,col)) continue;
+                vector_add(v,col,1), reduced(t,v);
+            }
+            size_t j = 0;
+            while (j < p->n && !vector_same(v,p->change+j)) j++;
+            if (j < p->n) vector_free(v);
+            else p->index[p->n++] = k;
+        }
+        if (!p->n) { possible = false; break; }
+        vector_take(&x,1,p->change);
+        for (size_t k = 1; k < p->n; k++) vector_take(p->change+k,1,p->change);
+        vector_free(p->change);
+        reaches(p,p+1);
+    }
+    bool found = possible && closes(a,n,&x);
+    for (size_t i = 0; i < n; i++) {
+        Alternatives *p = a+i;
+        if (found) indices[i] = p->index[p->at];
+        for (size_t k = 0; k < p->n; k++) vector_free(p->change+k);
+        for (size_t j = 0; j < p->n_arc; j++)
+            count_free(&p->arc[j].fore.turns), count_free(&p->arc[j].back.turns);
+        free(p->arc), free(p->change), free(p->index);
+    }
+    vector_free(&x), free(a);
+    return found;
+}
+
 static bool named(const Steps *s, Try *t, const Vector *history, Said *out) {
     if (t->read == READ_PLACED && digits(s, t)) return read_off(s, t, history, out);
     bool fresh = t->held_version == t->version + 1;
@@ -3238,10 +3379,7 @@ static bool named(const Steps *s, Try *t, const Vector *history, Said *out) {
         size_t col = history->term[i].col, seg = col / s->kinds % STEP_SEGMENTS;
         if ((seg == STEP_BEFORE || seg == STEP_AFTER) && !held_at(t, col)) return false;
     }
-    /* The labels built from the kinds heard at each place of a label: at most the square of the bound tried (at its fourth power a
-     * dash-and-comma try kept in 64 MB of prose tried half a million at each place whose history was new, and the hearing stalled;
-     * the reference lines and the whole rung are the same). */
-    size_t bound = hold_places(s->heard), most = 0, tried = 0, cap = bound * bound;
+    size_t most = 0;
     Vector left = vector_copy(history);
     reduced(t, &left);
     bool found = false;
@@ -3274,7 +3412,8 @@ static bool named(const Steps *s, Try *t, const Vector *history, Said *out) {
     }
     for (size_t j = 0; j < t->n_labels; j++) most = t->label_n[j] > most ? t->label_n[j] : most;
     size_t L = t->n_labels + 1; /* at each place, no more kinds than labels */
-    size_t *seen = nought((most + 1) * L, sizeof *seen), *n_seen = nought(most + 1 + most + 1 + most + 1, sizeof *n_seen);
+    size_t *seen = nought(hold_product(most+1,L,"the kinds of a label"),sizeof *seen);
+    size_t *n_seen = nought(most + 1 + most + 1 + most + 1, sizeof *n_seen);
     size_t *which = n_seen + most + 1, *label = which + most + 1;
     for (size_t j = 0; j < t->n_labels; j++) /* the kinds heard at each place from the right of a label of any length, in the
                                               * order heard */
@@ -3283,21 +3422,20 @@ static bool named(const Steps *s, Try *t, const Vector *history, Said *out) {
             while (k < n_seen[at] && seen[at * L + k] != kind) k++;
             if (k == n_seen[at]) seen[at * L + n_seen[at]++] = kind;
         }
-    for (size_t n = 1; n <= most && !found && tried <= cap; n++) { /* the shortest label
-                     * first, where she alone tells: while many places tell at once, a label is one heard (after 268 MB of the web,
-                     * 511 kept tries built labels at every place whose history was new, and a moment took seconds) */
-        memset(which, 0, n * sizeof *which);
-        for (bool more = true; more && !found;) { /* each label of this length: the last place turns fastest */
-            for (size_t at = 0; at < n; at++) label[at] = seen[(n - 1 - at) * L + which[at]];
-            if (++tried > cap) break;
-            if (brings_back(s, t, &left, label, n, 0)) {
-                out->sym = room_for(out->sym, &out->cap, n + 1, sizeof *out->sym);
-                memcpy(out->sym, label, n * sizeof *label), out->n = n, found = true;
-            }
-            size_t at = n;
-            while (at-- > 0 && which[at] + 1 == n_seen[n - 1 - at]) which[at] = 0;
-            if (at == NONE) more = false;
-            else which[at]++;
+    held_columns(t);
+    if (!made) twice = vector_copy(&left), reduced(t,&twice);
+    for (size_t n = 1; n <= most && !found; n++) {
+        for (size_t turn = t->read >= READ_TURNED ? 0 : n; turn <= n; turn++) {
+            if (!shape(s,t,&twice,n,turn,seen,n_seen,which)) continue;
+            size_t at = 0;
+            while (found && at < n && which[at] == label[at]) at++;
+            if (!found || (at < n && which[at] < label[at])) memcpy(label,which,n*sizeof *label);
+            found = true;
+        }
+        if (found) {
+            out->sym = room_for(out->sym,&out->cap,n+1,sizeof *out->sym), out->n = n;
+            for (size_t i = 0; i < n; i++) out->sym[i] = seen[(n-1-i)*L+label[i]];
+            if (!brings_back(s,t,&left,out->sym,n,0)) refuse("a label outside its equations");
         }
     }
     free(seen), free(n_seen), vector_free(&left), vector_free(&twice);

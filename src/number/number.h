@@ -43,11 +43,15 @@ size_t count_decimal(char *out, size_t size, const Count *x);             /* x i
 
 void count_close(Count *winding, Count *residue, const Count *x, Edge e, size_t n); /* x = winding m + residue, residue below m */
 
+size_t common_stride(size_t a, size_t b); /* greatest common divisor, including (0,0) giving 0 */
 int residues_coprime(const size_t *m, size_t k);                                /* no two of the k rings share a factor */
 void residues_of(size_t *r, const Count *x, const size_t *m, size_t k);            /* x on each ring */
 void residues_join(Count *x, const size_t *r, const size_t *m, size_t k);          /* the one count below the rings' product with those residues */
 
 void turning_step(Turning *g, size_t stride);              /* stride places on: the turns made are counted, not dropped */
+/* Is there a multiple of stride in the given residue class between
+ * minus back and fore, including either end? Both use the same ring. */
+bool turning_reaches(const Turning *fore, const Turning *back, size_t stride, size_t residue);
 
 /* Apportion a budget over weights of known total. Each call returns a
  * quotient and keeps its phase for the next port. Weights summing to

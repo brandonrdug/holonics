@@ -75,6 +75,7 @@ void count_add(Count *z, const Count *a, const Count *b) {
 }
 
 void count_add_small(Count *z, size_t k) {
+    if (!k) return;
     reserve(z, z->n + 1);
     for (size_t i = 0; k && i < z->n; i++) {
         size_t t = z->limb[i] + k;
@@ -261,7 +262,7 @@ void count_close(Count *winding, Count *residue, const Count *x, Edge e, size_t 
     take(winding, &w), take(residue, &y);
 }
 
-static size_t gcd(size_t a, size_t b) {
+size_t common_stride(size_t a, size_t b) {
     while (b) { size_t t = a % b; a = b, b = t; }
     return a;
 }
@@ -269,7 +270,7 @@ static size_t gcd(size_t a, size_t b) {
 int residues_coprime(const size_t *m, size_t k) {
     for (size_t i = 0; i < k; i++)
         for (size_t j = i + 1; j < k; j++)
-            if (gcd(m[i], m[j]) != 1) return 0;
+            if (common_stride(m[i],m[j]) != 1) return 0;
     return 1;
 }
 
@@ -279,11 +280,15 @@ void residues_of(size_t *r, const Count *x, const size_t *m, size_t k) {
 
 static size_t mulmod(size_t a, size_t b, size_t m) { span high, low = product(a, b, &high); return bring_down(bring_down(0, high, m, NULL), low, m, NULL); }
 
+static size_t less_mod(size_t a, size_t b, size_t m) {
+    return a >= b ? a-b : m-(b-a);
+}
+
 /* The inverse of a on a ring of m places, by Euclid's algorithm with its coefficients kept on the ring, so none goes below nought. */
 static size_t inverse(size_t a, size_t m) {
     size_t r0 = m, r1 = a % m, t0 = 0, t1 = 1;
     while (r1) {
-        size_t q = r0 / r1, r2 = r0 - q * r1, t2 = (t0 + m - mulmod(q % m, t1, m)) % m;
+        size_t q = r0 / r1, r2 = r0 - q * r1, t2 = less_mod(t0,mulmod(q % m,t1,m),m);
         r0 = r1, r1 = r2, t0 = t1, t1 = t2;
     }
     return t0;
@@ -295,9 +300,12 @@ void residues_join(Count *x, const size_t *r, const size_t *m, size_t k) {
     size_t *c = resized(NULL, k, sizeof *c);
     for (size_t i = 0; i < k; i++) {
         size_t v = 0, p = 1;
-        for (size_t j = i; j--;) v = (c[j] + mulmod(m[j] % m[i], v, m[i])) % m[i];
+        for (size_t j = i; j--;) {
+            size_t x = c[j] % m[i], y = mulmod(m[j] % m[i],v,m[i]);
+            v = x >= m[i]-y ? x-(m[i]-y) : x+y;
+        }
         for (size_t j = 0; j < i; j++) p = mulmod(p, m[j] % m[i], m[i]);
-        c[i] = mulmod((r[i] % m[i] + m[i] - v) % m[i], inverse(p, m[i]), m[i]);
+        c[i] = mulmod(less_mod(r[i] % m[i],v,m[i]), inverse(p, m[i]), m[i]);
     }
     Count t = {0}, radix = {0};
     count_of(&t, k ? c[k - 1] : 0);
@@ -397,6 +405,43 @@ void turning_step(Turning *g, size_t stride) {
     size_t r = stride % g->d, back = g->d - r;   /* at or past `back`, the step passes the ring's end */
     count_add_small(&g->turns, stride / g->d + (g->at >= back));
     g->at = g->at >= back ? g->at - back : g->at + r;
+}
+
+static bool reaches_turn(const Turning *a, const Count *turns, size_t at) {
+    Way way = count_order(&a->turns,turns);
+    return way == ABOVE || (way == SAME && a->at >= at);
+}
+
+bool turning_reaches(const Turning *fore, const Turning *back, size_t stride, size_t residue) {
+    size_t d = fore->d;
+    if (!d || d != back->d || fore->at >= d || back->at >= d || residue >= d) refuse("incompatible turning bounds");
+    if (!residue) return true;
+    if (!stride) return false;
+    size_t opposite = d-residue;
+    if ((fore->turns.n || fore->at >= residue) && !(residue%stride)) return true;
+    if ((back->turns.n || back->at >= opposite) && !(opposite%stride)) return true;
+    if (!fore->turns.n && !back->turns.n) return false;
+    /* Divide the common factor before joining phases. In the reduced
+     * units the least positive lift is r/g + k*(d/g). Its opposite
+     * is at the complementary phase after stride/g - 1 - k turns. */
+    size_t g = common_stride(d,stride);
+    if (residue%g) return false;
+    size_t m[] = {d/g,stride/g}, r[] = {residue/g,0};
+    Count x = {0}, q = {0}, rest = {0}, divisor = {0};
+    residues_join(&x,r,m,sizeof m/sizeof *m);
+    size_t width = stdc_bit_width(m[0]);
+    if (m[0] == SIZE_MAX >> (SPAN_PLACES-width)) count_close(&q,&rest,&x,RING,width);
+    else count_of(&divisor,m[0]), count_divide(&q,&rest,&x,&divisor);
+    if (rest.n != 1 || rest.limb[0] != r[0]) refuse("a lifted phase");
+    bool met = reaches_turn(fore,&q,residue);
+    if (!met) {
+        Way way;
+        count_of(&x,m[1]-1), count_difference(&q,&way,&x,&q);
+        if (way == BELOW) refuse("a winding outside one joint period");
+        met = reaches_turn(back,&q,opposite);
+    }
+    count_free(&x), count_free(&q), count_free(&rest), count_free(&divisor);
+    return met;
 }
 
 /* ---- a state written and read by one walk (Io) ---------------------------------------------------------------------------- */
