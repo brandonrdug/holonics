@@ -1497,6 +1497,10 @@ import HolonicsResearch.HNN.OrderedContact
 import HolonicsResearch.HNN.Preservation
 import HolonicsResearch.HNN.Apportion
 import HolonicsResearch.HNN.Comparison
+import HolonicsResearch.HNN.CrossingCurrent
+import HolonicsResearch.HNN.ResidualRank
+import HolonicsResearch.HNN.WitnessSupport
+import HolonicsResearch.HNN.FiniteHorizon
 import HolonicsResearch.HNN.LabelReach
 import HolonicsResearch.HNN.Exposure
 import HolonicsResearch.HNN.Diagonal
