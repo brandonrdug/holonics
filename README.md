@@ -77,12 +77,35 @@ beside her own 13,752). Parts 17 to 20 of the practice arm from the 2 GiB state,
 | 19 | 25,028,981 | 6,435 | 2,032 | 1,067 | 1,476 | 11,097 | 17,589 at its save |
 | 20 | 22,727,639 | 6,279 | 2,080 | 1,067 | 1,401 | 10,915 | 16,209 |
 
-The levels differ by what their vertices account for, some 90 octets a vertex (18 to 20: 1.10 million vertices, 93 MB; 17
+The retention arm, every part on all four mends:
+
+| After part | Bottom vertices | Levels | Steps | Figures | Binder | Her state, MB | The run's charge at most, MiB |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 16 (Astra's) | 23,499,943 | 7,317 | 4,691 | 889 | 1,438 | 14,416 | 18,881 |
+| 17 | 21,021,847 | 6,848 | 2,183 | 889 | 1,450 | 11,449 | 15,966 |
+| 18 | 18,920,166 | 6,722 | 1,805 | 889 | 1,432 | 10,928 | 14,399 |
+| 19 | 23,237,999 | 6,592 | 2,020 | 890 | 1,430 | 11,015 | 14,782 |
+| 20 | 20,989,645 | 6,952 | 2,084 | 890 | 1,449 | 11,459 | 14,879 |
+
+After parts 17 and 20 the retention arm stands at one phase of the bottom medium (21.02 and 20.99 million vertices): her state
+11,449 and 11,459 MB. After part 20 it answers 832 of 832 numerical rows and 383 of 384 clauses, spoken digits 389 (387 at
+2 GiB) and drawings 117 of 160 (124). Its written digits read **480, one under the line of 481** (482 at 2 GiB). No written
+digit is heard after the first lesson, and from 256 MiB to 2 GiB the figures' own votes on them stood at 473 right and the
+second reader's at 477; after part 20 the figures' fell to 471 and the second reader's stood at 477. Which two turns moved, and
+whether the mends moved them (level 1 lends to the bottom, whose flows the figures' clock reads), is not separated: without
+the mends part 17 cannot be heard within the allowance. Rows that fell from Astra's 2 GiB: open 1 to 0, close 4 to 2, quote 2
+to 1, fresh code names 3 to 2, second code names 8 to 7, fronted 128 to 127; rose: longer completions 20 to 29, name 1 to 2,
+xname 1 to 2, xbind3 10 to 11. In 37 of its 224 writes one piece of 24 octets recurs, an indentation before `I`; 28 share a
+line `Reference`. The card never had less than 2,541 MB free. Her state loaded and written whole again charged the run at
+most 16,638 MiB (14,165 hers, 2,313 of the state's pages).
+
+In the practice arm the levels differ by what their vertices account for, some 90 octets a vertex (18 to 20: 1.10 million vertices, 93 MB; 17
 to 19: 0.82 million, 77 MB). The steps saw between three quarters of their room and the room. The figures took 178 MB in
 part 18 and held it. After part 20 she answers 832 of 832 numerical rows and 384 of 384 clauses; written digits 472 (476 at
 2 GiB), spoken 389 (387), drawings 121 of 160 (130). Rows that fell from Astra's 2 GiB: open 1 to 0, word 1 to 0, close 3
 to 2, quote 1 to 0, second code names 9 to 7; rows that rose: longer completions 14 to 27, fresh code names 3 to 6, xbind3
-9 to 11, xbind2 9 to 10, tag 1 to 2, block 1 to 2, fronted 127 to 128.
+9 to 11, xbind2 9 to 10, tag 1 to 2, block 1 to 2, fronted 127 to 128. In 49 of its 224 writes one piece of 24 octets
+recurs (an indentation before `I`), in 25 a line `Reference`; at 87 MB 30 had shared `simple_math_problem() -> int`.
 
 **The same bytes as main.** K1's run is the December rung, the 87,114,958 octets main's first checkpoint heard, so its 1,814 rows
 lie beside main's (`b3550e2ca`, digits not asked). Sums and differences 800, products 8, quotients 8 and binding 7 are equal.
