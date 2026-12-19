@@ -45,6 +45,45 @@ gave “eleven” to three different additions. Generalisation in words is unres
 The review rebuilt this branch byte for byte (gate 22 of 22, the card, five Lean modules) and recomputed every count above from
 the raw answers. These are what the tables leave out.
 
+**What raised her memory in part 17** (a hearing of it from the practice arm's 2 GiB state by a scratch build that charges every
+allocation to the line that asked for it). Not the doubling at 2^31 octets: part 17 of both streams holds JavaScript object
+literals, 2,027 lines with one `:` and 2,117 with one `,` in unbroken runs at a place (part 16: none and 49). The steps' pairs of a
+line's end and `:` and of a line's end and `,` took some 3,000 new passages each, and every one of their 4,400 and 2,700 tries
+learned a row of up to 200 terms from each. A kept try in each pair spared both from the steps' budget. The log's three rises are
+the moments her peak rose by an eighth:
+
+| Rise (moment) | Charged before and after, MB | What grew, MB |
+| --- | --- | --- |
+| 891 | 12,792 to 14,489 | the lendings' run trees 393 to 1,429, the steps' places 0.7 GB, a compaction's room beside it 0.5 GB |
+| 3,193 | 14,489 to 16,591 | the steps' new equation terms 80 to 1,586; the tries' room 292 to 472 as they passed 832,040 |
+| 6,199 | 16,591 to 19,255 | the steps' new equation terms 1,586 to 3,593; the medium's places 815 to 1,057; the lendings 1,429 to 1,866 |
+
+The steps' terms went from 238.5 to 458.4 million by moment 6,156. The lendings' run trees (three a place at 16,384 places) and
+the steps' places are what a hearing holds over her state, and are let go when it ends.
+
+**Bounded on the cores (December 19).** Four mends: the steps' budget counts every try's record and reaches inside a pair
+a kept try spares, letting go the tries not kept, the least foretelling first (a pair whose kept code waits to give its
+products their passages is spared whole); above the bottom a compaction lets go first what holds a unit the level below
+spells by nothing (2,189,253 of level 1's 3,314,702 ports at 2 GiB); the carried remainders keep the places of what the
+medium has heard, squared (level 0's had grown 193 to 391 MB from 1 to 2 GiB, level 1's 171 to 346); her levels are
+written and read a part at a time, each part's pages let go (a save had charged the run 6,469 MiB of the state's pages
+beside her own 13,752). Parts 17 to 20 of the practice arm from the 2 GiB state, under the unchanged 20 GiB:
+
+| After part | Bottom vertices | Levels | Steps | Figures | Binder | Her state, MB | The run's charge at most, MiB |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 16 (Astra's) | 20,458,338 | 7,225 | 4,675 | 888 | 1,408 | 14,280 | 15,627 |
+| 17 | 24,207,880 | 6,358 | 2,126 | 889 | 1,436 | 10,892 | 20,397 at its save |
+| 18 | 21,630,068 | 6,186 | 1,771 | 1,067 | 1,407 | 10,515 | 16,151 |
+| 19 | 25,028,981 | 6,435 | 2,032 | 1,067 | 1,476 | 11,097 | 17,589 at its save |
+| 20 | 22,727,639 | 6,279 | 2,080 | 1,067 | 1,401 | 10,915 | 16,209 |
+
+The levels differ by what their vertices account for, some 90 octets a vertex (18 to 20: 1.10 million vertices, 93 MB; 17
+to 19: 0.82 million, 77 MB). The steps saw between three quarters of their room and the room. The figures took 178 MB in
+part 18 and held it. After part 20 she answers 832 of 832 numerical rows and 384 of 384 clauses; written digits 472 (476 at
+2 GiB), spoken 389 (387), drawings 121 of 160 (130). Rows that fell from Astra's 2 GiB: open 1 to 0, word 1 to 0, close 3
+to 2, quote 1 to 0, second code names 9 to 7; rows that rose: longer completions 14 to 27, fresh code names 3 to 6, xbind3
+9 to 11, xbind2 9 to 10, tag 1 to 2, block 1 to 2, fronted 127 to 128.
+
 **The same bytes as main.** K1's run is the December rung, the 87,114,958 octets main's first checkpoint heard, so its 1,814 rows
 lie beside main's (`b3550e2ca`, digits not asked). Sums and differences 800, products 8, quotients 8 and binding 7 are equal.
 
