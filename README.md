@@ -24,9 +24,9 @@ The measurements below are specific to the private curricula. Both arms last com
 |---|---|
 | K1 persistence | **Pass.** Two files in one process and a reload between them yielded identical 6,430,716,999-byte states, all 1,814 historical answers and all 539 gauge lines. |
 | K2 order of sittings | Earlier integration control only. Schools first and last both gave 800/800 sums and differences and 8/8 products. Binding gave 7 and 4 of 8 and closure 52 and 158 of 240. The order effect remains. |
-| K3 bounded retention | **Incomplete at the host limit.** At 2 GiB without repeating the arithmetic school or handwriting, sums and differences held at 800/800 and handwriting at 482/500. The run stopped before the required 4 GiB plateau. |
+| K3 bounded retention | **Fails on the cores.** The rows held at 2 GiB (sums and differences 800/800, handwriting 482/500 heard once), but her state is 6.97, 8.74, 12.12 and 14.97 GB at 87 MB, 256 MiB, 1 GiB and 2 GiB (retention 6.97, 8.93, 12.58, 15.12). At one phase of the bottom medium her four large organs grew 2.7 GB for a GiB heard, then 1.7. Part 17, the first past 2^31 octets, raised the cores' memory three times by about 2 GB in both arms, and both met the 20 GiB allowance there. |
 | K4 interruption | **Pass.** SIGTERM discarded the active segment, left the last state intact and replay ended identically to uninterrupted teaching. |
-| K5 no harm from use | **Pass by count.** Asked and taught in turn both gave 2,412/3,000 on sound alone. The counts also agreed on each individual fold. |
+| K5 no harm from use | **Pass by count, because the second reader has the whole say.** Asked and taught in turn both gave 2,412/3,000 on sound alone, fold by fold. In every fold all 500 turns are granted to the comparisons; the figures beneath them fall from 1,941 right when asked to 1,534 when taught in turn. Where the figures speak (a mixed stream, written digits) K5 is unread. |
 | K6 scaling | **Fail.** Several exact categories declined. The host limit stopped the practice arm after 2 GiB of committed data. The planned 4 GiB point is absent. |
 
 In speaker order the K5 counts on the two passes were 318, 424, 430, 381, 428 and 431 of 500. A fresh instance
@@ -39,6 +39,56 @@ checkpoints also gave 0/6. The numerical reader deals in symbols at the byte lev
 whole operation word as one symbol in the same equations. In a previous experiment a separate unit-level
 reader gave 2/6 with a contiguous lesson. At 2 GiB the practice arm answered “six plus two” correctly but
 gave “eleven” to three different additions. Generalisation in words is unresolved.
+
+### What the review of December 18 adds
+
+The review rebuilt this branch byte for byte (gate 22 of 22, the card, five Lean modules) and recomputed every count above from
+the raw answers. These are what the tables leave out.
+
+**The same bytes as main.** K1's run is the December rung, the 87,114,958 octets main's first checkpoint heard, so its 1,814 rows
+lie beside main's (`b3550e2ca`, digits not asked). Sums and differences 800, products 8, quotients 8 and binding 7 are equal.
+
+| Rows of the December rung | Main | This engine |
+| --- | --- | --- |
+| Name after a fronting clause, of 128 | 6 | 128 |
+| xbind3, of 16 | 7 | 10 |
+| xname2, of 12 | 8 | 10 |
+| xfresh, of 16 | 9 | 11 |
+| Open code rows closed, of 240 | 144 | 145 |
+| Longer completions (far), of 65 | 29 | 14 |
+| Fresh code names (xfname), of 12 | 10 | 8 |
+| name and xname, of 4 each | 4, 4 | 3, 3 |
+
+Of the 18 longer completions lost, 10 give the right name after another verb and 8 lose it. The nine policies of the registers
+went in together and none has been read alone on six hearings.
+
+**The sums.** At 512 MiB and 1 GiB the reader of that hour gave 697 of the 832 numerical rows. The rule that restored them, a frame
+accepted where two digit strings were heard with it and without it, was written against those rows and acts when she is asked.
+On 52 questions in no panel and at no line's start in either stream, she answers sums, differences and products in the school's
+line 22 of 22 at 87 MB and at 2 GiB, and 4 of 5 past the school's range. A prefix (`total = 12 + 3 = `), no spaces, three terms
+or a division fail at both sizes.
+
+**The senses had nothing new to learn from.** The practice arm hears the same 59,996 written and 2,500 spoken digits again (4.2
+and 17 passes by 2 GiB): written 483 to 476 with the repeats, 483 to 482 heard once. The written and spoken panels were consulted
+in choosing rules. The sealed sets, 9,493 written digits and 161 prompts, have not been read.
+
+**The clauses are a school read by position.** The 384 rows are the taught template (`Emma gave the book to Liam. Liam thanked
+Emma.`, 10.5 MB of it by 2 GiB) with names never heard. When the roles move and the positions do not (the giver as subject, the
+passive, a greeting), she returns the unit at the taught answer's position: 0 of 3 at 2 GiB.
+
+**Division.** The stream holds no division line, so quotients read 0 of 8. The rung held eight, and both engines read 8 of 8 there.
+
+**Supplied.** The recurrence index (a unit written as its distance to the next equal unit), the second reader's test over shifted
+frames and the numerals' witnessed frame are written by hand. They stay supplied until she founds them.
+
+**Twins on the same symbols.** PPMd of order 12 (7-Zip, 4 GB of model) prices the 110,683 held reference octets after the same
+stream; it learns from the earlier rows as it prices the later ones, which she does not. The nearest heard written digit (the eight
+grades, squared distance) names 476 of the same 500.
+
+| Millibits an octet, practice arm | 87 MB | 256 MiB | 1 GiB | 2 GiB |
+| --- | --- | --- | --- | --- |
+| Her price | 2,307 | 2,149 | 2,099 | 2,084 |
+| PPMd order 12 | 2,236 | 2,111 | 2,133 | 2,079 |
 
 ### Practice with the schools and senses distributed through the stream
 
