@@ -131,6 +131,12 @@ against 79) and **leaves the instance**: the format word is `athena-state-5`. `w
 and stays. Prices of the held references forced through her writer over the six hearings, millibits an octet under the flow
 and under the choice: the instance 1,959 and 2,385; without `earned` 2,051 and 2,540; without `witnessed` 1,963 and 2,447.
 
+**The walls with the instance's wiring** (a flow from ahead met by her mouth: the closer of the innermost open mark, the unit
+drawn before it) on the same six hearings: open code rows closed 933 to 1,116 of 1,437, 30 more a fold, but broken 1 to 5;
+135 exact rows lost and 5 won (xname2 64 to 24, open 32 to 1, fresh code names 48 to 30, tag 24 to 12, block 16 to 5, name and
+xname 18 to 12); the forced references 1,959 to 2,307 millibits under the flow and 2,385 to 2,716 under the choice. It is not
+hers, and stays the laboratory's.
+
 **K5 where the figures speak.** On the first lesson's state the 500 written digits asked one by one get 483 names right,
 and shown in turn without their names 480: the figures' own votes 473 then 472, the second reader granted 53 turns asked and 465
 taught. Fold 4's mixed world heard by the instance, its held speaker shown alone: 356 asked, 338 taught in turn; the figures'
