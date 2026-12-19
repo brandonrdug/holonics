@@ -387,9 +387,25 @@ def relation_rows(text,i):
     for match in lines:yield match.group()+b'\n'
 
 
+DIVISION = re.compile(rb'(?m)^\d+ / \d+ = \d+$')
+
+
+def stage_of(i):
+    """The study stage a part belongs to, and its place among the stage's parts."""
+    ends=[sum(parts()[:j+1]) for j in range(len(parts()))]
+    s=next(k for k,end in enumerate(STAGES) if ends[i]<=end)
+    first=0 if not s else next(j for j in range(len(parts())) if ends[j]>STAGES[s-1])
+    last=next(j for j in range(len(parts())) if ends[j]==STAGES[s])
+    return s,i-first,last-first+1
+
+
 def lessons(root,paths,i,retention,screen,counts):
     """Rehearsal is explicit. In the retention branch, leave out every
-    digit school and handwriting turn after the identical first part."""
+    digit school and handwriting turn after the identical first part.
+    The named digits, written and spoken, are split in four: a quarter
+    in the first lesson and a new quarter spread over each later stage,
+    so that more heard is digits never heard. The division lines of the
+    December rung's prose stand with the schools."""
     k2=paths['k2']
     def admitted(key,rows):
         for line in rows:
@@ -397,23 +413,22 @@ def lessons(root,paths,i,retention,screen,counts):
             else:
                 counts[key]['examples']+=1
                 yield line
-    def turns(key,count):
+    def turns(key):
         b=(k2/f'rung-{key}.txt').read_bytes()
         n,extra=divmod(len(b),RASTER)
         if extra or any(b[j]!=10 for j in range(RASTER-1,len(b),RASTER)):
             raise ValueError('incomplete digit raster')
-        batch=count or n
-        lo=max(0,i-1)*batch
-        for j in range(lo,lo+batch):
-            a=(j%n)*RASTER
-            yield b[a:a+RASTER]
+        s,j,m=stage_of(i)
+        lo,hi=s*n//len(STAGES),(s+1)*n//len(STAGES) # the stage's quarter
+        for k in range(lo+j*(hi-lo)//m,lo+(j+1)*(hi-lo)//m): # this part's share of it
+            yield b[k*RASTER:(k+1)*RASTER]
     blocks={}
     if i==0 or not retention:
         school=(k2/'rung-schools.txt').read_bytes().splitlines(keepends=True)
-        blocks['schools']=list(packed(admitted('schools',school),2048))
-        written=turns('written',12000 if i else 0)
-        blocks['written']=list(packed(admitted('written',written),32*RASTER))
-    blocks['spoken']=list(packed(admitted('spoken',turns('spoken',0)),16*RASTER))
+        division=[m.group()+b'\n' for m in DIVISION.finditer((k2/'rung-prose.txt').read_bytes())]
+        blocks['schools']=list(packed(admitted('schools',school+division),2048))
+        blocks['written']=list(packed(admitted('written',turns('written')),32*RASTER))
+        blocks['spoken']=list(packed(admitted('spoken',turns('spoken')),16*RASTER))
     selected=relation_rows((k2/'rung-prose.txt').read_bytes(),i)
     blocks['relations']=list(packed(admitted('relations',selected),4096))
     libri=records(root/'audio'/f'{i:02d}.bin')
@@ -502,6 +517,18 @@ def screen_stream(root,files,retention):
     the teaching set of writing after projection to the actual levels."""
     hits=exclusions(root,tail=retention).scan(files,lesson_end=parts()[0] if retention else 0)
     if hits:raise ValueError(f'exclusion across the emitted stream {hits}')
+    if not retention:
+        for key in ('written','spoken'): # more heard is digits never heard: each named digit at most once
+            heard=Counter()
+            for path in files:
+                for row in path.with_suffix('.tsv').read_text().splitlines()[1:]:
+                    start,n,source=row.split()
+                    if source!=key:continue
+                    with path.open('rb') as f:
+                        f.seek(int(start)); block=f.read(int(n))
+                    heard.update(block[k:k+RASTER] for k in range(0,len(block),RASTER))
+            if heard and max(heard.values())>1:raise ValueError(f'a {key} digit heard twice')
+            print(key,'digits heard once each:',len(heard))
     if not retention or len(files)<2:return
     ink=set(rasters(settings(root)['k2']/'rung-written.txt'))
     size=WIDTH*WIDTH

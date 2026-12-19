@@ -23,13 +23,14 @@ import sys
 import time
 
 from athena_checkpoint import checkpoint, history
-from athena_curriculum import STAGES, digest, parts, settings
+from athena_curriculum import MIB, STAGES, digest, parts, settings
 import runs
 
 
 PROJECT = Path(__file__).resolve().parent.parent
 SIZE = parts()
-STOPS = [i for i in range(len(SIZE)) if sum(SIZE[:i+1]) in STAGES]
+READS = (*STAGES[:-1], 2048*MIB, STAGES[-1])  # the study stages, and 2 GiB between the last two
+STOPS = [i for i in range(len(SIZE)) if sum(SIZE[:i+1]) in READS]
 
 
 def inputs(root, arm, i):
