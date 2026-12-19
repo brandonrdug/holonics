@@ -27,7 +27,7 @@ import reads
 
 
 HEADER = b"file\toctets\tsha256\tsegment\tfrom\tto\tmoments\n"
-FORMAT = b"athena-state-4\0"
+FORMAT = b"athena-state-5\0"
 
 
 def history(state):
