@@ -176,11 +176,25 @@ def settings(root):
     return {k:Path(v) for k,v in json.loads((root/'paths.json').read_text()).items()}
 
 
+class Screens:
+    """Several screens as one: rejected by any, every one's hits."""
+    def __init__(self,screens):self.screens,self.width=screens,max(s.width for s in screens)
+    def rejects(self,data):return any(s.rejects(data) for s in self.screens)
+    def scan(self,paths,lesson_end=0):
+        hits={}
+        for s in self.screens:hits.update(s.scan(paths,lesson_end))
+        return hits
+
+
 def exclusions(root,tail=False):
+    """The panel, the held tests and digits; and, where paths.json names them, the sealed sets (a panel of reserved prompts and
+    held written digits read once, at the end), which no stream may hold either."""
     paths=settings(root)
-    return Screen(root/'panel.tsv',paths['data']/'gsm8k-test/test.jsonl',
+    screen=Screen(root/'panel.tsv',paths['data']/'gsm8k-test/test.jsonl',
                   (paths['written'],paths['six']/'folds/4-held'),
                   paths['k2']/'rung-schools.txt' if tail else None)
+    if 'sealed_panel' not in paths:return screen
+    return Screens([screen,Screen(paths['sealed_panel'],None,(paths['sealed_written'],))])
 
 
 def init(root,store,data,k2,six,written):
