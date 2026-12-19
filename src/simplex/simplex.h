@@ -225,6 +225,7 @@ typedef struct {
     size_t lane_at, lane_first, n_lanes;            /* the lanes of the places' paths, a junction each: each one's place lane,
                                                      * each place lane's first, and how many */
     size_t forgets;                                 /* compaction lets go edges held once an epoch (Simplex.forgets) */
+    size_t cnone;                                   /* the ports whose units are spelled by none below, a word each (nought: none) */
     size_t epochs, epoch;                           /* each vertex's last epoch crossed and how many epochs it was crossed in, two
                                                      * words; the moment's epoch (its moments' count's places past a byte's) */
     size_t cmark, cto, cbins, cvx, cbin, cdepth, cblock; /* letting go where it is laid (simplex_compact): each vertex's mark
@@ -367,6 +368,9 @@ typedef struct Simplex {
                                    * lane's (December 18: depth 492 after the rung's world, 610 wide, 3.2 GB for level 0's lanes) */
     bool forgets;                 /* its symbols are units of the level below, whose numbers are named again once nothing holds them:
                                    * compaction lets go an edge still held once an epoch after it was made (simplex_compact) */
+    const bool *spelled_by_none;  /* set by the caller for a compaction (nought: none): by port, a unit the level below lets go and
+                                   * spells by nothing, its number waiting till nothing here holds it. What holds it is let go first:
+                                   * an edge to it, a context ending in it and that context's edges, a leaf of it before any other */
     size_t d_v_cap, d_f_cap, d_bf_cap;
     size_t d_prev_bf, d_act_bf, d_prev_wave, d_v_wave;
     size_t d_f_u0, d_f_u1, d_f_out;

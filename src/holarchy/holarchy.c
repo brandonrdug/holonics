@@ -1114,7 +1114,17 @@ void holarchy_compact(Holarchy *h, size_t keep) {
     for (size_t k = 0; k < h->n && was > keep; k++) { /* each level by the bottom's share: the bottom to keep, the levels above alike */
         Simplex *m = &h->lv[k].m;
         size_t n = m->n_v, to = k ? (size_t)((unsigned __int128)n * keep / was) : keep;
-        simplex_compact(m, to); /* where it is laid, on the card */
+        bool *none = NULL; /* above the bottom, what it holds of the units the level below spells by nothing let go first: their
+                            * numbers wait while anything here holds their ports (at 2 GiB, 2,189,253 of level 1's 3,314,702 ports) */
+        if (k && h->lv[k - 1].n_unit_wait && m->n_ports) {
+            const Level *below = &h->lv[k - 1];
+            none = nought(m->n_ports, sizeof *none);
+            for (size_t i = 0; i < below->n_unit_wait; i++) {
+                size_t u = below->unit_wait[i], p = u < m->port_of_len ? m->port_of[u] : NONE;
+                if (p != NONE) none[p] = true;
+            }
+        }
+        m->spelled_by_none = none, simplex_compact(m, to), m->spelled_by_none = NULL, free(none); /* where it is laid, on the card */
     }
     for (size_t k = 0; k + 1 < h->n; k++) { /* a unit let go is named again once nothing of the level above holds its port */
         Level *L = &h->lv[k];

@@ -391,6 +391,9 @@ class Medium:
         if not arc:
             return
         if self.remainder >> half >= arc:
+            most = self.heard.bit_length() ** 2  # the places kept below it: as far as the places of what it has heard, squared
+            if most and len(self.places) >= 2 * most:
+                del self.places[:len(self.places) - most]
             self.places.append(self.remainder & (WAVE - 1))
             self.remainder >>= half
         self.remainder = (self.remainder // arc) * WAVE + lo + self.remainder % arc

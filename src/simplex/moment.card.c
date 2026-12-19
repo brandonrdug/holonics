@@ -841,7 +841,8 @@ KERNEL simplex_epochs_clear(MomentOps o) { /* lane v: vertex v crossed in no epo
  * the fewest binary places of counts. */
 static size_t leaf_bin(MomentOps o, size_t v) {
     size_t epochs = at(o.epochs)[(v << 1) + 1], burst = epochs > 1 ? 1 : 0;
-    return (burst * (o.cdepth + 1) + o.cdepth - V(v, M_DEPTH)) * (SPAN_PLACES + 1) + places_of(V(v, M_N));
+    if (o.cnone && at(o.cnone)[V(v, M_LAST)]) return 0; /* ending in a unit spelled by none below: before every other */
+    return (burst * (o.cdepth + 1) + o.cdepth - V(v, M_DEPTH)) * (SPAN_PLACES + 1) + places_of(V(v, M_N)) + 1;
 }
 
 /* Lane t: below the vertices, vertex t unmarked; below the places, every vertex of place t's wave, the one before and this one,
@@ -903,11 +904,15 @@ KERNEL simplex_compact_gone(MomentOps o) {
 KERNEL simplex_compact_edges(MomentOps o) {
     size_t v = thread_index();
     if (v >= o.n_v || v == o.ground || !at(o.cmark)[v]) return;
-    size_t off = V(v, M_EDGES), len = V(v, M_EDGE_LEN), sorted = V(v, M_SORTED), dep = V(v, M_DEPTH), kept = 0, in_order = 0, gone = 0;
+    size_t off = V(v, M_EDGES), len = V(v, M_EDGE_LEN), sorted = V(v, M_SORTED), dep = V(v, M_DEPTH), kept = 0, in_order = 0, gone = 0, counts = 0;
+    bool dead = o.cnone && at(o.cnone)[V(v, M_LAST)]; /* a context ending in a unit spelled by none below: what follows it */
     for (size_t i = 0; i < len; i++) {
-        size_t e = off + i;
-        if (EC(e) == 1 && eget(o, e, X_EPOCH) < o.epoch) {
-            SUB(&ONCE(dep), 1), SUB(&at(o.port_held)[EP(e)], 1), gone++;
+        size_t e = off + i, c = EC(e);
+        if ((c == 1 && eget(o, e, X_EPOCH) < o.epoch) || dead || (o.cnone && at(o.cnone)[EP(e)])) { /* held once an epoch, or of a
+                                                                                                    * unit spelled by none: let go */
+            if (c == 1) SUB(&ONCE(dep), 1);
+            if (c == 1 + 1) SUB(&TWICE(dep), 1);
+            SUB(&at(o.port_held)[EP(e)], 1), gone++, counts += c;
             continue;
         }
         if (kept != i) ecopy(o, off + kept, e);
@@ -917,7 +922,7 @@ KERNEL simplex_compact_edges(MomentOps o) {
     size_t top = 0;
     for (size_t j = 1; j < kept; j++)
         if (EC(off + j) > EC(off + top) || (EC(off + j) == EC(off + top) && EP(off + j) < EP(off + top))) top = j;
-    vput(o, v, M_N, V(v, M_N) - gone), vput(o, v, M_EDGE_LEN, kept), vput(o, v, M_SORTED, in_order), vput(o, v, M_TOP, top);
+    vput(o, v, M_N, V(v, M_N) - counts), vput(o, v, M_EDGE_LEN, kept), vput(o, v, M_SORTED, in_order), vput(o, v, M_TOP, top);
     size_t pn = places_of(V(v, M_N)), pt = places_of(kept ? EC(off + top) : 0), pd = places_of(dep), w = (pd * o.tube_p + pt) * o.tube_p + pn;
     if (kept >= at(o.tube_row)[(w << 1) + 1]) MAX(&at(o.tube_need)[w], kept + 1), OR(&at(o.lists)[L_GROW], 1); /* its class's row
                                                                                                           * long enough for it */

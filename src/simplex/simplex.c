@@ -419,10 +419,11 @@ void simplex_compact(Simplex *s, size_t keep) {
     for (size_t i = 0; i < s->n_spent; i += 1 + 1) pin[s->spent[i]] = true;
     size_t deepest = 0; /* the leaves' bins, the deepest first, then the fewest places of counts: whole bins let go, as on the card */
     for (size_t v = 0; v < n; v++) deepest = vf(s, v, V_DEPTH) > deepest ? vf(s, v, V_DEPTH) : deepest;
-    size_t n_bins = product(deepest + 1, SPAN_PLACES + 1, "the leaves' bins"), *bins = nought(n_bins, sizeof *bins), *bin_of = nought(n, sizeof *bin_of);
+    const bool *none = s->spelled_by_none; /* a leaf ending in a unit spelled by none below: the first bin, before every other */
+    size_t n_bins = sum(product(deepest + 1, SPAN_PLACES + 1, "the leaves' bins"), 1, "the leaves' bins"), *bins = nought(n_bins, sizeof *bins), *bin_of = nought(n, sizeof *bin_of);
     for (size_t v = 0; v < n; v++)
         if (!pin[v] && vf(s, v, V_DEPTH) > 1 && !vf(s, v, V_FACE_LEN))
-            bin_of[v] = (deepest - vf(s, v, V_DEPTH)) * (SPAN_PLACES + 1) + places_of(vf(s, v, V_N)) + 1, bins[bin_of[v] - 1]++;
+            bin_of[v] = none && none[vf(s, v, V_LAST)] ? 1 : (deepest - vf(s, v, V_DEPTH)) * (SPAN_PLACES + 1) + places_of(vf(s, v, V_N)) + 1 + 1, bins[bin_of[v] - 1]++;
     size_t need = n - keep, b = 0, had = 0;
     while (b + 1 < n_bins && had + bins[b] < need) had += bins[b++];
     for (size_t v = 0; v < n; v++) gone[v] = bin_of[v] && bin_of[v] - 1 <= b;
@@ -442,9 +443,11 @@ void simplex_compact(Simplex *s, size_t keep) {
         size_t ne = vf(s, v, V_EDGE_LEN), oe = vf(s, v, V_EDGES), nf = 0, of = vf(s, v, V_FACES), lf = vf(s, v, V_FACE_LEN), kept_e = 0;
         size_t at_e = ne ? blocks_take(&ex, room_past(ne)) : 0, now = s->moments >> EPOCH_PLACES, top = 0;
         Tally *t = tally_at(s, vf(s, v, V_DEPTH));
+        bool dead = none && v != s->ground && none[vf(s, v, V_LAST)]; /* a context ending in a unit spelled by none: what follows it */
         for (size_t i = 0; i < ne; i++) {
             size_t c = e_count(s, oe + i), p = e_port(s, oe + i);
-            if (s->forgets && v != s->ground && c == 1 && field_of(&s->ex.r, oe + i, E_EPOCH) < now) { /* held once an epoch: let go */
+            if (s->forgets && v != s->ground && ((c == 1 && field_of(&s->ex.r, oe + i, E_EPOCH) < now) || dead || (none && none[p]))) { /* held
+                                                                     * once an epoch, or held of a unit spelled by none: let go */
                 tally(t, c, false), s->port_held[p]--, s->n_edges--, vput(s, v, V_N, vf(s, v, V_N) - c);
                 continue;
             }
@@ -513,10 +516,16 @@ static void compact_laid(Simplex *s, size_t keep) {
     card_get(card, lists, o->lists, words(L_WORDS));
     lanes_retire(L);
     size_t deepest = lists[L_DEEPEST], block = (size_t)1 << (SPAN_PLACES >> 1 >> 1), runs = (n + block - 1) / block;
-    size_t n_bins = product(product(deepest + 1, 1 + 1, "the leaves' bins"), SPAN_PLACES + 1, "the leaves' bins"), room = (n_bins > runs ? n_bins : runs) + 1;
+    size_t n_bins = sum(product(product(deepest + 1, 1 + 1, "the leaves' bins"), SPAN_PLACES + 1, "the leaves' bins"), 1, "the leaves' bins");
+    size_t room = (n_bins > runs ? n_bins : runs) + 1;
     size_t *bins = nought(room, sizeof *bins);
     o->n_v = n, o->places = P, o->ports = s->n_ports, o->cdepth = deepest, o->cblock = block;
-    o->cmark = card_alloc(card, words(n)), o->cto = card_alloc(card, words(n)), o->cbins = card_alloc(card, words(room));
+    o->cmark = card_alloc(card, words(n)), o->cto = card_alloc(card, words(n)), o->cbins = card_alloc(card, words(room)), o->cnone = 0;
+    if (s->spelled_by_none && s->n_ports) { /* the ports whose units are spelled by none below, a word each */
+        size_t *none = nought(s->n_ports, sizeof *none);
+        for (size_t p = 0; p < s->n_ports; p++) none[p] = s->spelled_by_none[p];
+        o->cnone = card_alloc(card, words(s->n_ports)), card_put(card, o->cnone, none, words(s->n_ports)), free(none);
+    }
     card_put(card, o->cbins, bins, words(room));
     laid_run(s, "simplex_compact_clear", n), laid_run(s, "simplex_compact_hold", P), laid_run(s, "simplex_compact_bins", n);
     card_get(card, bins, o->cbins, words(n_bins));
@@ -562,6 +571,7 @@ static void compact_laid(Simplex *s, size_t keep) {
     card_put(card, o->cbins, rooms, words(packs << 1)), free(rooms);
     if (lists[L_USED_E] < edges << 1 && lists[L_USED_F] < faces << 1) { /* the pools hold less than twice what is live: not yet */
         card_free(card, o->cmark), card_free(card, o->cto), card_free(card, o->cbins), o->cmark = o->cto = o->cbins = o->cvx = 0;
+        if (o->cnone) card_free(card, o->cnone), o->cnone = 0;
         free(bins);
         return;
     }
@@ -577,6 +587,7 @@ static void compact_laid(Simplex *s, size_t keep) {
     for (size_t k = 0; k < sizeof none / sizeof *none; k++) none[k] = NONE;
     card_put(card, o->free, none, sizeof none);
     card_free(card, o->cmark), card_free(card, o->cto), card_free(card, o->cbins), card_free(card, o->cvx);
+    if (o->cnone) card_free(card, o->cnone), o->cnone = 0;
     o->cmark = o->cto = o->cbins = o->cvx = 0;
     free(bins);
 }
@@ -3433,9 +3444,16 @@ void simplex_take_at(Simplex *s, size_t below, size_t at, size_t total) {
     if (arc) push(s, lo, arc);
 }
 
+/* What she hears pushed into her carried remainder: a half span below it as its top fills. The places below it are kept as far
+ * as the places of what the medium has heard, squared (each place gone was pushed before every one kept, and only writing pops
+ * them, a symbol at a time: at 2 GiB level 0 held 49 million of them, 391 MB, and level 1 346 MB, both growing with every
+ * hearing). Past twice as many, the oldest let go. */
 static void push(Simplex *s, size_t lo, size_t arc) {
     size_t half = SPAN_PLACES >> 1;
     if (s->remainder >> half >= arc) {
+        size_t most = product(places_of(s->heard), places_of(s->heard), "the remainder's places");
+        if (most && s->n_places >= most + most)
+            memmove(s->places, s->places + (s->n_places - most), most * sizeof *s->places), s->n_places = most;
         s->places = room_for(s->places, &s->places_cap, s->n_places + 1, sizeof *s->places);
         s->places[s->n_places++] = (word)(s->remainder & (s->wave - 1));
         s->remainder >>= half;
