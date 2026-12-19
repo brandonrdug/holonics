@@ -475,6 +475,7 @@ typedef struct {
 typedef struct {
     Term *term; /* in increasing columns */
     size_t n, cap;
+    struct SharedRow *source; /* only an immutable equation can have another owner */
 } Vector;
 
 typedef struct {

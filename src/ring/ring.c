@@ -1618,7 +1618,74 @@ static span ring_inverse(span a) { /* a to the ring's places less two: one over 
     return r;
 }
 
-static void vector_free(Vector *v) { free(v->term), *v = (Vector){0}; }
+/* Equations with a fixed alphabet never change in place. A reading
+ * inserts or withdraws a whole row. During a load, intern identical
+ * ordered pairs of column and coefficient in a balanced tree. The
+ * index dies before a row can be withdrawn. The row's owners keep
+ * their own predictions, evidence, positions and lifetimes. */
+typedef struct SharedRow {
+    _Atomic(size_t) owners;
+    Term term[];
+} SharedRow;
+
+typedef struct { size_t n, height, side[1+1]; SharedRow *row; } Pivot;
+typedef struct { Pivot *by; size_t n, room, root; Vector scratch; } Catalogue;
+
+static void vector_free(Vector *v) {
+    if (!v->source) free(v->term);
+    else if (atomic_fetch_sub_explicit(&v->source->owners,1,memory_order_acq_rel) == 1) free(v->source);
+    *v = (Vector){0};
+}
+
+static size_t height(Pivot *p, size_t i) {
+    size_t l = p[p[i].side[0]].height, r = p[p[i].side[1]].height;
+    return p[i].height = (l < r ? r : l)+1;
+}
+
+static size_t rotate(Pivot *p, size_t i, size_t side) {
+    size_t child = p[i].side[side];
+    p[i].side[side] = p[child].side[1-side], p[child].side[1-side] = i;
+    height(p,i), height(p,child);
+    return child;
+}
+
+static size_t record_row(Catalogue *c, size_t at, size_t bytes, Vector *out) {
+    Pivot *p = c->by;
+    const Vector *v = &c->scratch;
+    if (!at) {
+        at = ++c->n;
+        SharedRow *r = nought(1,hold_sum(sizeof *r,bytes,"an equation"));
+        r->owners = 1;
+        memcpy(r->term,v->term,bytes);
+        p[at] = (Pivot){.n=v->n, .height=1, .row=r};
+        out->term = r->term, out->source = r;
+        return at;
+    }
+    SharedRow *r = p[at].row;
+    if (v->n == p[at].n && !memcmp(v->term,r->term,bytes)) {
+        r->owners++;
+        out->term = r->term, out->source = r;
+        return at;
+    }
+    size_t k = v->n == p[at].n ? (size_t)(memcmp(v->term,r->term,bytes)>0) : (size_t)(v->n>p[at].n);
+    size_t j = p[at].side[k] = record_row(c,p[at].side[k],bytes,out);
+    height(p,at);
+    if (p[j].height <= p[p[at].side[1-k]].height+1) return at;
+    if (p[p[j].side[1-k]].height > p[p[j].side[k]].height) p[at].side[k] = rotate(p,j,1-k);
+    return rotate(p,at,k);
+}
+
+static void read_equation(Io *io, Catalogue *c, Vector *v) {
+    io_size(io,&v->n);
+    if (!v->n) return;
+    size_t bytes = hold_product(v->n,sizeof *v->term,"an equation");
+    Vector *x = &c->scratch;
+    x->n = v->n, x->term = room_for(x->term,&x->cap,v->n,sizeof *x->term);
+    io_bytes(io,x->term,bytes);
+    c->by = room_for(c->by,&c->room,c->n+1+1,sizeof *c->by);
+    if (!c->n) c->by[0] = (Pivot){0};
+    c->root = record_row(c,c->root,bytes,v);
+}
 
 static void vector_push(Vector *v, size_t col, span val) { /* at its end: a column past every one it holds */
     if (!val) return;
@@ -1784,8 +1851,7 @@ static void label_less(const Steps *s, const Try *t, const size_t *label, size_t
     }
 }
 
-static void try_dies(Steps *s, Try *t) {
-    if (t->dead) return;
+static void try_retired(Try *t) {
     free(t->returns);
     for (size_t j = 0; j < t->n_labels; j++) free(t->label[j]);
     for (size_t r = 0; r < t->n_rows; r++) vector_free(&t->row[r]);
@@ -1795,7 +1861,12 @@ static void try_dies(Steps *s, Try *t) {
     free(t->left), free(t->label), free(t->label_n), free(t->row), free(t->answer.sym), free(t->digit), free(t->digit_kind), free(t->worth), free(t->wrongs), free(t->seen), free(t->held);
     size_t rest = t->rest, reveal = t->reveal, mark = t->mark, read = t->read;
     *t = (Try){.rest = rest, .reveal = reveal, .mark = mark, .read = read, .dead = true};
-    s->n_dead++, pair_of(s, rest, reveal)->live--;
+}
+
+static void try_dies(Steps *s, Try *t) {
+    if (t->dead) return;
+    try_retired(t);
+    s->n_dead++, pair_of(s,t->rest,t->reveal)->live--;
 }
 
 /* Whether two labels heard stand at one place: the first two, into a and b (the earlier first). */
@@ -2653,8 +2724,14 @@ static void steps_widen(Steps *s, size_t sym) {
         Try *t = &s->tries[i];
         if (t->mark == K) t->mark = K2;
         if (t->dead) continue;
-        for (size_t r = 0; r < t->n_rows; r++)
-            for (size_t q = 0; q < t->row[r].n; q++) t->row[r].term[q].col = t->row[r].term[q].col / K * K2 + t->row[r].term[q].col % K;
+        for (size_t r = 0; r < t->n_rows; r++) {
+            Vector *v = t->row+r;
+            if (v->source) {
+                Vector copy = vector_copy(v);
+                vector_free(v), *v = copy;
+            }
+            for (size_t q = 0; q < v->n; q++) v->term[q].col = v->term[q].col / K * K2 + v->term[q].col % K;
+        }
         for (size_t l = 0; l < t->n_left; l++) vector_free(&t->left[l]);
         t->n_left = t->left_version = t->n_worth = t->worth_rows = t->digit_rows = t->held_version = 0;
     }
@@ -3593,14 +3670,16 @@ static void io_vector(Io *io, Vector *v) { io_run(io, &v->term, &v->n, &v->cap, 
 static void io_passage(Io *io, Passage *p) { io_run(io, &p->sym, &p->n, NULL, sizeof *p->sym); }
 static void io_said(Io *io, Said *a) { io_run(io, &a->sym, &a->n, &a->cap, sizeof *a->sym); }
 
-static void io_try(Io *io, const Steps *s, Try *t) {
+static void io_try(Io *io, const Steps *s, Try *t, Catalogue *book) {
     io_size(io, &t->rest), io_size(io, &t->reveal), io_size(io, &t->mark), io_size(io, &t->read), io_bool(io, &t->dead);
     io_size(io, &t->n_labels);
     if (!io->out) t->label = nought(t->n_labels + 1, sizeof *t->label), t->label_n = nought(t->n_labels + 1, sizeof *t->label_n), t->labels_cap = t->n_labels + 1;
     for (size_t j = 0; j < t->n_labels; j++) io_size(io, &t->label_n[j]), io_fixed(io, &t->label[j], t->label_n[j], sizeof *t->label[j]);
     io_size(io, &t->n_rows);
     if (!io->out) t->row = nought(t->n_rows + 1, sizeof *t->row), t->rows_cap = t->n_rows + 1;
-    for (size_t r = 0; r < t->n_rows; r++) io_vector(io, &t->row[r]);
+    for (size_t r = 0; r < t->n_rows; r++)
+        if (book && !t->dead) read_equation(io,book,t->row+r);
+        else io_vector(io,t->row+r);
     io_size(io, &t->foretold), io_size(io, &t->kept_at), io_size(io, &t->wrong);
     if (s->calibrated) {
         io_size(io,&t->n_returns);
@@ -3624,6 +3703,9 @@ static void io_try(Io *io, const Steps *s, Try *t) {
     io_size(io, &t->n_left), io_size(io, &t->left_version), io_size(io, &t->left_labels);
     if (!io->out) t->left = nought(t->n_left + 1, sizeof *t->left);
     for (size_t l = 0; l < t->n_left; l++) io_vector(io, &t->left[l]);
+    /* Empty saved runs also acquire a spare element on input. A
+     * retired try will never pass through try_dies again. */
+    if (!io->out && t->dead) try_retired(t);
 }
 
 static void named_sorted(Named_at *a, Named_at *tmp, size_t n) { /* by try, in halves */
@@ -3682,7 +3764,10 @@ void steps_io(Io *io, Steps *s) {
     io_size(io, &s->n_tries), io_size(io, &s->n_dead);
     if (!io->out) s->discarded = 0;
     if (!io->out) s->tries = nought(s->n_tries + 1, sizeof *s->tries), s->tries_cap = s->n_tries + 1;
-    for (size_t i = 0; i < s->n_tries; i++) io_try(io, s, &s->tries[i]);
+    Catalogue book = {0};
+    for (size_t i = 0; i < s->n_tries; i++)
+        io_try(io,s,s->tries+i,io->out || s->grows ? NULL : &book);
+    free(book.by), vector_free(&book.scratch);
     io_size(io, &s->n_pair);
     if (!io->out) s->pair = nought(s->n_pair + 1, sizeof *s->pair), s->pair_cap = s->n_pair + 1;
     for (size_t at = 0; at < s->n_pair; at++) {

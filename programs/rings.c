@@ -514,6 +514,25 @@ static size_t learned(const Simplex *m, const Rings *r) {
 /* The growing alphabet can cross a layout boundary inside a moment.
  * Compare against scalar hearing, including the intermediate readings
  * and every final equation, with one place still receiving new kinds. */
+static void check_equations(Steps *s) {
+    FILE *f = tmpfile();
+    if (!f) refuse("a file for the equations");
+    steps_io(&(Io){f,true},s);
+    if (fflush(f) || fseek(f,0,SEEK_SET)) refuse("an incomplete equation walk");
+    steps_io(&(Io){f,false},s);
+    if (fgetc(f) != EOF || fclose(f)) refuse("a different equation walk");
+    size_t rows = 0;
+    for (size_t k = 0; k < s->n_tries; k++) {
+        const Try *t = s->tries+k;
+        for (size_t j = 0; j < t->n_rows; j++) {
+            const Vector *v = t->row+j;
+            if (!v->source || !v->n || !v->term || v->term[0].val != 1) refuse("an equation without its pivot");
+            rows++;
+        }
+    }
+    if (!rows) refuse("no fixed rows in the school");
+}
+
 static void check_steps_moment(void) {
     size_t count, *source = schooled_both(16,&count);
     Steps a, b;
@@ -933,6 +952,7 @@ int main(int argc, char **argv) {
     steps_init(&st, 10);
     code = schooled_times(36, 7, &len, &n_said);
     for (size_t i = 0; i < len; i++) steps_hear(&st, code[i]);
+    check_equations(&st); /* test the actual products through the reloaded equations */
     printf("steps times heard=%zu said=%zu tried=%zu dead=%zu kept=", st.heard, n_said, st.n_tries, st.n_dead);
     steps_kept(&st), printf("\n");
     got = picked = 0;
