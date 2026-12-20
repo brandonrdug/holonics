@@ -872,6 +872,77 @@ The cumulative discrepancy from composing the unrounded shares is therefore
 less than two intervals, independent of the size of the alphabet. At the last
 exit both remainders vanish.
 
+## Which distinctions survive an exchange
+
+A place records two events, one earlier and one later. The same unit
+appearing on both sides is one example. The events can also be different.
+Let a count places with both, b earlier only, c later only, d neither,
+$N=a+b+c+d$, $L=a+b$ and $R=a+c$. The current is
+
+$$
+g=Na-LR=ad-bc.
+$$
+
+Exchanging the later observations of two places keeps both margins. It can
+decrease a by one, increase it by one or leave it unchanged. The current
+therefore moves in steps of N. Its residue modulo N is fixed. If $g>0$,
+the exact number of arbitrary exchanges it can survive while staying
+positive is
+
+$$
+k=\left\lfloor\frac{g-1}{N}\right\rfloor
+  = a-\left\lfloor\frac{LR}{N}\right\rfloor-1.
+$$
+
+There are enough places with both and with neither for $k+1$ disjoint
+adverse exchanges. This last assertion needs the freedom to exchange any
+two places. Inside separate groups, the greatest possible decrease of a
+is instead $\sum_i\min(a_i,d_i)$. For instance, insisting that a request
+can only replace one of the same byte length can make it impossible for
+any permitted control to erase an association. [Exchange](../lean/HolonicsResearch/HNN/Exchange.lean)
+proves both sharp bounds.
+
+**How much should survive?** Consider a positive adjustment to the
+marginal forecast $R/N$ for the later event when the earlier one occurred.
+Measure the adjustment x in units of $1/(LN)$, with L positive. After
+multiplying the improvement in mean squared error on those L observations
+by $(LN)^2$, it is $2gx-x^2$. An exchange can lower g by N. The best
+worst-case nonnegative adjustment is exactly
+
+$$
+x_*=\max(0,N(a-1)-LR).
+$$
+
+It earns at least $x_*^2$ even after one exchange. For any other
+nonnegative proposal x, some exchange, possibly an unchanged observation,
+leaves at most $x_*^2-(x-x_*)^2$. The guarantee is empirical. It does
+not identify a cause outside the observed population. Nor does its score
+give the time of the next return.
+
+When $k>0$, $x_* = Nk-(LR\bmod N)$. The integer number of exchanges
+does not determine the amount to offer. To project onto H intervals,
+divide $H(a-1)$ by L and $HR$ by N. Take the difference of the quotients
+and borrow one when the first fractional part is smaller. Compare the
+remainders by crossing their denominators. This gives exactly
+$\lfloor Hx_* /(LN)\rfloor$ with two products of two counts apiece.
+
+**Many labels.** Each trade of two partners is an outer product of
+two endpoint differences. Over a field the change of current from m
+such trades factors through m coordinates. Its rank is at most m.
+If the total mass vanishes in that field, the entire change of current
+vanishes. A different observation, such as a surviving anchored minor,
+may still distinguish the arrangements. [Exchange geometry](../lean/HolonicsResearch/HNN/ExchangeGeometry.lean)
+also treats the case of three positions, each allowed to keep its partner
+or take the next one around a ring. The two complete assignments have
+different currents. Every legal two-way trade leaves the table fixed.
+The support contains a six-edge cycle and no nondegenerate rectangle.
+The allowed interactions determine which circulations can be changed.
+
+On a finite group of places a comparison with every translation of the
+later events brings every earlier position across every later one exactly
+once. The sum of their currents is zero, including the original alignment.
+Rotations share observations and need not be independent samples.
+
 ## How long a return lasts
 
 Reaching a cycle and staying in it are different observations. A repeated
