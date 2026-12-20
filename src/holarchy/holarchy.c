@@ -505,6 +505,56 @@ static size_t next_letter(const Level *l, size_t at, size_t u) {
     return x ? l->runs.node[x].sym : NONE;
 }
 
+/* A question nominates earlier units, once each. A historical
+ * return is a single occurrence in a class bag of one span.
+ * Restore the ordinary class on its first completion. The saying
+ * and the drawn counts already cross a save together. */
+static void preserve(Holarchy *h) {
+    if (!h->binder || !h->binder->witnessed || h->said_class == NONE) return;
+    Hold *t = &h->hold;
+    Level *l = h->lv;
+    size_t from = h->prompt_at, last = separator_unit(h,l->places[h->here].at);
+    if (last == NONE || from >= t->n_seq || !t->span) return;
+    if (!t->past.start) hold_index(t,h->asking ? h->asked_from : from);
+    size_t n = t->n_seq-from;
+    Preserved *o = nought(n < t->span ? n : t->span,sizeof *o);
+    size_t m = hold_returns(t,t->seq+from,n,last,h->units,o);
+    Saying *s = &h->said;
+    for (size_t i = 0; i < m; i++) {
+        size_t u = o[i].unit;
+        if (u >= l->n_units) continue;
+        size_t node = l->unit_node[u];
+        if (!node || separator_unit(h,node) != NONE) continue;
+        size_t x = next_letter(l,0,u);
+        if (x == NONE || x-l->m.band_first < l->m.banded) continue;
+        size_t g = counted(h,h->ended,node);
+        if (!g) continue;
+        size_t sn = said_node(s,l,node);
+        const size_t *own = placed(s,sn,true);
+        size_t prior = own && own[SAY_COUNT] ? own[SAY_MASS] :
+            hold_product(s->rest,g,"a unit of the held class") >> HOLD_FRACTION;
+        saying_pair(s,h,u,g,hold_sum(prior,o[i].mass,"a preserved unit"));
+    }
+    free(o);
+}
+
+/* An absent unit normally shares the rest of the class. If it
+ * had a separate allocation, put the entire count back there. */
+static void return_absent(Holarchy *h, size_t u) {
+    Level *l = h->lv;
+    if (u >= l->n_units || !l->unit_node[u]) return;
+    Saying *s = &h->said;
+    size_t sn = said_node(s,l,l->unit_node[u]);
+    if (sn == NONE) return;
+    size_t *own = said_sums(s,sn)+SAY_FIELDS;
+    if (!own[SAY_COUNT]) return;
+    for (size_t i = 0; i < SAY_FIELDS; i++) {
+        s->all[i] -= own[i];
+        for (size_t k = sn; k; k = s->runs.node[k].parent) said_sums(s,k)[i] -= own[i];
+        own[i] = 0;
+    }
+}
+
 /* A single passage may contain the same move many times. Update
  * its contribution to the diagonal before visiting another site.
  * Even a thousand such moves supply just one of the two witnesses. */
@@ -1446,6 +1496,7 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
         size_t from = h->prompt_at < t->n_seq ? h->prompt_at : t->n_seq > t->span ? t->n_seq - t->span : 0;
         h->say_began = true, h->said_units = 0;
         hold_class(h, hold_begin(t, t->seq + from, t->n_seq - from));
+        preserve(h);
     }
     waiting(h);
     h->saying = true, knowers_tell(h, true, false), h->saying = false;
@@ -1481,6 +1532,7 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
                 }
                 h->said_drawn[unit]++;
                 if (hold_pays(&h->hold, h->said_class, unit)) saying_lay(&h->said, h, unit, NONE, hold_bag(&h->hold, h->said_class, unit, h->said_drawn[unit]));
+                else if (h->said_drawn[unit] == 1) return_absent(h,unit);
                 /* In the instance a generated stretch cannot purchase
                  * a fresh class budget. A new observation can. */
                 if (h->said_units < h->hold.span && ++h->said_units == h->hold.span &&

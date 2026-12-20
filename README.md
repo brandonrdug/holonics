@@ -10,7 +10,152 @@ can see the ideas, the results and the failures. Nothing here is for sale.
 
 ## State (December 19, 2026)
 
-### The writer on two state-6 checkpoints
+### Three readers of the same 1 GiB
+
+The question is whether a writer can leave a cycle without losing the
+conditions it was following. A class supplies a preference over units.
+A historical passage can suggest transitions after a cut. A third
+observation measures [how long a return lasts](docs/THE_LAW.md#how-long-a-return-lasts).
+It can release pressure to continue only when departures at this age
+have enough separate witnesses. A complete turn can lose an exclusive
+proposal before it closes off the alternatives.
+
+The following comparison keeps the nine lessons, the saved state, the
+1,902 questions and the reference positions fixed. Training used
+`774de82da`. The first column includes the feasibility correction
+`1236caf48` alone. Without it the reader stopped making progress on
+this panel and exceeded 1,800 seconds. The old search exceeded 100,000
+iterations for 519 shapes in a diagnostic replay of just the prompt
+endings. The corrected search completed the same 11,998 shapes without
+a cutoff, using at most 123 iterations per shape. This is an observed
+cost, with exponential worst cases still possible.
+
+The next column uses the full `897ee93c5` reader, including its historical
+transitions and the initial competition among live exits. The last adds
+the timing rule at `541e8bb59`. These readings precede the separate
+experiment with the [return of an earlier cue](docs/THE_LAW.md#counting-independent-responses).
+
+| Measurement | Search fixed | Competing exits | With timing |
+|---|---:|---:|---:|
+| Incoming flow, millibits per byte | 2,091 | 2,091 | 2,091 |
+| Issued choice, millibits per byte | 2,672 | 2,531 | 2,527 |
+| Bytes in runs of eight or more spaces | 12,567 | 11,355 | 1,341 |
+| Longest run of spaces | 186 | 201 | 41 |
+| Replies with a doubled block of at least 24 bytes | 68 | 57 | 4 |
+| Replies with a nonblank double | 11 | 8 | 4 |
+| Bytes in a matching 32-byte training window | 26,609 | 24,491 | 18,768 |
+| All thirds classified as the expected source, of 88 | 8 | 12 | 16 |
+| Code fragments closed, of 240 | 132 | 121 | 120 |
+| Fresh names, of 12 | 3 | 4 | 4 |
+| Second names, of 12 | 9 | 8 | 8 |
+| Longer completions, of 65 | 27 | 28 | 28 |
+| Drawings judged as requested, of 160 | 119 | 117 | 117 |
+
+The 110,683 incoming offers agree byte for byte, including four zeros.
+No positive offer lost its interval. In the first comparison all 220
+supplied continuations became cheaper. Timing changed just 1,236 of
+those issued intervals. It made 79 passages cheaper and 13 dearer,
+but changed 188 of the 224 free replies. The first comparison accounts
+for 11 of the 12 lost closures. The open-fragment test recorded zero
+broken delimiter sequences in all three readings. All three
+readers gave 832 of 832 arithmetic answers, 384 of 384 clauses, seven
+of eight bindings, 482 of 500 written digits and 396 of 500 spoken
+digits. The six word sums and eight quotients still failed. All
+179,747 free bytes stayed outside the sensory band.
+
+On the 141 complete references with no 32-byte training match in the
+course, 133 cost less to hear at 1 GiB than at 87 MB. Over the same
+history the first reader's source score fell from 13 to eight.
+The timing reader still gets only 16, against 53 for the references.
+**The reduction in long repeats is clear. Sustained argument remains
+unreliable.** At 1 GiB the last class fit was 93,887,371 unit arrivals
+ago, while the retained histories contain 18,897,424 units in total.
+The age of the fit and the utility of its classes are separate questions.
+
+### Keeping the two sides of a teaching example distinct
+
+For the Python Codes 25K collection, use the **instruction** for the
+request. The source describes **input** as the beginning of the assistant's
+reply. It may be empty. In an earlier preparation it was attached to the
+request in 2,918 of 21,221 teaching pairs. Stripping that extra context
+from a held question is a different intervention from correcting the
+lesson before training. The [curriculum helpers](tools/athena_curriculum.py)
+keep these operations separate.
+
+Given an ordered sequence of triples containing a pool, a request and a
+reply, `exchange_requests` returns the donor index for each request. It
+works within a pool and a byte length. For a group of n requests in which
+the most frequent occurs m times, at least max(0, 2m−n) have to stay
+identical. Sorting and rotating by m attains that bound. Even the strongest
+exchange with these constraints can leave many real associations intact.
+Check the answers, orders and offsets and screen both streams, including
+the joins. The received text of a curated example may itself be wrong.
+
+### Does the question still matter after an exchange?
+
+This branch tests [one additional grant](docs/THE_LAW.md#counting-independent-responses)
+to a term in the question. It has to recur in separate observed histories
+often enough to survive exchanging two continuations. The responses to
+the same exchanges give a second limit on the amount. A first return to
+the term spends its entire grant. There is no regeneration of this credit
+from repeating a word in the output.
+
+Two copies of the 256 MiB state heard a further 15,407,227 bytes each.
+The lesson interleaves 21,221 Python examples with 1,605 linked dialogue
+turns. One copy hears the original pairings. The other hears the same
+requests, moving 22,039 within their sources while holding the reply bytes
+and offsets fixed. In the corrected lesson the opening is part of the reply.
+The 3,416 retained classes were last fitted at 67,108,864 unit arrivals.
+The two new histories end at 88,947,151 and 88,947,153 arrivals. The old
+class tables are identical. The new reader measures returns directly
+on the retained histories between fits.
+
+Thirty additional code questions were selected before scoring. On removing
+the assistant's introduction, one shortened 12-byte instruction already
+appeared in the history. Excluding it from both sides of both rotations
+leaves 27 questions. No 32-byte part of those bare requests or answers appears
+in either history. Twenty-four of the 27 references also pass a permissive
+Python syntax check.
+
+For each answer body compare the cost after its own instruction with the
+cost after a different one, rotating by one and by 15 questions. Subtract
+the saving on the exchanged lesson from the saving on the paired lesson.
+The result measures how much of the prompt effect depends on the pairing
+learned during the lesson. The [price control](tools/athena_progress.py)
+uses the exact same supplied bytes, in millibits per byte.
+
+| Instruction alone | Rows | Bytes | Paired cost | Control cost | Extra saving by rotation |
+|---|---:|---:|---:|---:|---:|
+| Timing | 27 | 4,584 | 1,768 | 1,824 | 60 / 87 |
+| Grant multiplied by its share, `24c52d397` | 27 | 4,584 | 1,765 | 1,825 | 69 / 97 |
+| Grant limited by its share | 27 | 4,584 | 1,765 | 1,825 | 69 / 97 |
+| Also require a parseable reference, timing | 24 | 3,569 | 1,680 | 1,733 | 54 / 86 |
+| Also require a parseable reference, limited grant | 24 | 3,569 | 1,678 | 1,734 | 65 / 96 |
+
+The capacity bound above is a ceiling. Multiplying by the share a
+second time also discounts claims that already fit. Before rounding,
+the ceiling adds 9.79 / 10.22 millibits to the pairing effect over
+timing alone, compared with 9.47 / 9.56 for multiplication and
+9.77 / 10.24 for the uncapped estimate. Only three of 365 proposals
+on the 30 paired questions hit the ceiling. These readings do not
+establish an empirical advantage over the uncapped estimate. The
+ceiling keeps a guarantee about redundant claims. It was chosen
+after the first readings. Report this refinement as development work.
+
+The additional saving improves for 21 and 23 of the 27 comparisons.
+On deleting any one comparison it stays positive for both rotations.
+The largest effect is at the first return of an identifier from the
+instruction. The first byte of an identifier absent from both prompts
+and the preceding answer gets a slightly weaker pairing effect.
+
+**The grant remains experimental.** On the paired lesson, 15 of 30 free
+writes closed a code fence with timing alone, ten with multiplication
+and 13 with the ceiling. Speaker labels appeared in nine replies with
+timing alone and 11 with the ceiling. None of these paired readings
+produced a nontrivial syntax parse. The conditional price does not
+establish that the writer can produce a working program.
+
+### The earlier comparison at 87 MB and 256 MiB
 
 The [current choice rule](docs/THE_LAW.md#preservation-in-a-saved-learner)
 compares every live exit with its alternatives. Two exits keep their original
@@ -28,7 +173,7 @@ positions. The 224 free writes have 179,747 bytes altogether. The 256 MiB
 instance continues the 87 MB one. The two columns at each size test a change
 of reader. A new training history could also change the retained observations.
 
-| Reading | 87 MB earlier | 87 MB current | 256 MiB earlier | 256 MiB current |
+| Reading | 87 MB earlier | 87 MB competing | 256 MiB earlier | 256 MiB competing |
 |---|---:|---:|---:|---:|
 | Incoming flow, millibits per byte | 2,185 | 2,185 | 2,143 | 2,143 |
 | Final choice, millibits per byte | 2,745 | 2,604 | 2,666 | 2,531 |
@@ -541,6 +686,8 @@ python3 tools/athena_curriculum.py check ROOT --retention
 python3 tools/athena_course.py ROOT DIR recurrent JUDGE --through 8
 python3 tools/athena_course.py ROOT OTHER retention JUDGE --through 8
 python3 tools/athena_progress.py DIR/p00 DIR/p02 DIR/p08
+python3 tools/athena_progress.py repeats DIR/p00 DIR/p02 DIR/p08
+python3 tools/athena_progress.py continuity ROOT/recurrent/00.bin DIR/p00 DIR/p02 DIR/p08
 ```
 
 The example ends at 1 GiB; the readings in the State ran `--through 32`. The driver reads parts 00, 02, 08, 16 and 32:

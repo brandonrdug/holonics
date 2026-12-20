@@ -119,6 +119,167 @@ static size_t cues_of(const Hold *h, const size_t *q, size_t n, size_t last, Cue
     return m;
 }
 
+/* Count places where a cue was present on the left, on the right
+ * and on both sides. Exchanging two continuations can reduce the
+ * joint count by one and cannot change either marginal.
+ *
+ * Project just the surviving excess onto 'whole'. Divide each
+ * product before subtracting. Compare the two remainders in a
+ * common unit, borrowing one place if necessary. */
+size_t hold_preserved(size_t n, size_t left, size_t right, size_t joint, size_t whole) {
+    typedef unsigned __int128 Wide;
+    if (joint > left || joint > right || left > n || right-joint > n-left)
+        refuse("a return outside its exposure");
+    if (joint <= 1 || (Wide)n*(joint-1) <= (Wide)left*right) return 0;
+    Wide a = (Wide)whole*(joint-1), b = (Wide)whole*right;
+    return (size_t)(a/left - b/n - ((a%left)*n < (b%n)*left));
+}
+
+/* Two incidence bits per cue and place. For one trade, the change
+ * is zero unless both bits differ between its two places. Changing
+ * both together has the opposite direction to changing them apart. */
+typedef struct { span before, after; } Occupation;
+enum { ABSENT_BOTH, ONLY_BEFORE, ONLY_AFTER, PRESENT_BOTH, STATES };
+
+static void states(Occupation u, span lanes, span *c) {
+    c[ABSENT_BOTH] = lanes & ~(u.before | u.after);
+    c[ONLY_BEFORE] = u.before & ~u.after;
+    c[ONLY_AFTER] = u.after & ~u.before;
+    c[PRESENT_BOTH] = u.before & u.after;
+}
+
+/* The inner product of two responses across all unordered pairs
+ * of places. Count the common states and match each state with its
+ * complement. Take just the half in which the first cue was absent
+ * later. Every pair with a nonzero product is counted exactly once. */
+static void squared_response(Count *square, const Occupation *rows, size_t n,
+                             size_t stride, size_t first, size_t second) {
+    size_t cell[STATES][STATES] = {0};
+    for (; n; rows += stride) {
+        size_t width = n < SPAN_PLACES ? n : SPAN_PLACES;
+        span lanes = ~(span)0 >> (SPAN_PLACES-width), a[STATES], b[STATES];
+        states(rows[first],lanes,a), states(rows[second],lanes,b);
+        for (size_t i = 0; i < STATES; i++)
+            for (size_t j = 0; j < STATES; j++)
+                cell[i][j] += stdc_count_ones(a[i]&b[j]);
+        n -= width;
+    }
+    typedef unsigned __int128 Wide;
+    Wide same = 0, opposite = 0;
+    for (size_t i = 0; i <= ONLY_BEFORE; i++) for (size_t j = 0; j < STATES; j++) {
+        Wide mass = (Wide)cell[i][j]*cell[PRESENT_BOTH-i][PRESENT_BOTH-j];
+        if ((i == ABSENT_BOTH) == (j == ABSENT_BOTH || j == PRESENT_BOTH)) same += mass;
+        else opposite += mass;
+    }
+    /* Same and opposite together cannot exceed the number of
+     * unordered pairs of places. Their square can be wider. */
+    Wide delta = same >= opposite ? same-opposite : opposite-same;
+    span digits[] = {(span)delta,(span)(delta >> SPAN_PLACES)};
+    Count x = {digits,digits[1] ? 1+1 : (digits[0]!=0),1+1};
+    count_multiply(square,&x,&x);
+}
+
+/* A row sees only its projection of the corresponding coordinate
+ * axis. The share Gii² / sum_j Gij² is at most the squared length
+ * of that projection. All shares together fit in the dimension
+ * of the space spanned by the actual responses. This is a ceiling
+ * on a whole occurrence. A smaller proposal keeps its own mass. */
+static void separate(Preserved *out, const size_t *which, size_t m,
+                     const Occupation *rows, size_t n, size_t stride, size_t whole) {
+    Count *energy = nought(m,sizeof *energy);
+    Count factor = {0}, square = {0}, budget = {0}, issued = {0}, rest = {0};
+    count_of(&factor,whole);
+    for (size_t i = 0; i < m; i++) {
+        for (size_t j = i+1; j < m; j++) {
+            squared_response(&square,rows,n,stride,which[i],which[j]);
+            count_add(energy+i,energy+i,&square);
+            count_add(energy+j,energy+j,&square);
+        }
+        squared_response(&square,rows,n,stride,which[i],which[i]);
+        count_add(energy+i,energy+i,&square);
+        count_multiply(&budget,&factor,&square);
+        count_divide(&issued,&rest,&budget,energy+i);
+        if (issued.n > 1) refuse("an oversized preserved response");
+        size_t ceiling = issued.n ? issued.limb[0] : 0;
+        if (out[i].mass > ceiling) out[i].mass = ceiling;
+        count_free(energy+i);
+    }
+    count_free(&factor), count_free(&square), count_free(&budget);
+    count_free(&issued), count_free(&rest), free(energy);
+}
+
+typedef struct { size_t left, right, joint; } Incidence;
+
+/* At a separator read its first return, including the intervening
+ * units. Use the least frequent of them to find the same section
+ * of each earlier history. Take at most one occurrence per place.
+ * Count each remaining cue on either side of the section, through
+ * one span or as far as this place was heard. */
+size_t hold_returns(const Hold *h, const size_t *query, size_t n,
+                    size_t last, size_t whole, Preserved *out) {
+    const Crossings *a = &h->past;
+    if (!a->start || !h->span || last >= h->n_sym || !whole) return 0;
+    size_t least = a->start[last+1]-a->start[last], lag = 0, key = last, d = 1;
+    while (d <= h->span && d <= n && query[n-d] != last) {
+        size_t u = query[n-d];
+        if (u >= h->n_sym) return 0;
+        size_t f = a->start[u+1]-a->start[u];
+        if (f < least) key = u, least = f, lag = d;
+        d++;
+    }
+    if (d > h->span || d >= n || d == 1 || least <= 1) return 0;
+    size_t m = n-d < h->span ? n-d : h->span, total = 0;
+    Cue *c = nought(m,sizeof *c);
+    m = cues_of(h,query+n-d-m,m,last,c,&total);
+    size_t kept = 0;
+    for (size_t j = 0; j < m; j++) {
+        size_t i = 1;
+        while (i < d && c[j].unit != query[n-i]) i++;
+        if (i == d) c[kept++] = c[j];
+    }
+    if (!kept) { free(c); return 0; }
+    Incidence *seen = nought(kept,sizeof *seen);
+    size_t previous = NONE, visits = 0, room = 0;
+    Occupation *rows = NULL;
+    for (size_t i = a->start[key]; i < a->start[key+1]; i++) {
+        size_t b = a->at[i], p = b/a->stride;
+        if (p == previous) continue;
+        size_t at = b%a->stride+lag;
+        if (at <= d || at+1 >= a->length[p]) continue;
+        const size_t *v = sequence(h,p)+at;
+        if (*v != last || memcmp(v-d,query+n-d,d*sizeof *v)) continue;
+        size_t block = visits/SPAN_PLACES, bit = visits%SPAN_PLACES;
+        if (!bit) rows = nought_for(rows,&room,hold_product(block+1,kept,"the incidences"),sizeof *rows);
+        Occupation *row = rows+block*kept;
+        previous = p, visits++;
+        size_t right = b+lag, left = right-d;
+        for (size_t j = 0; j < kept; j++) {
+            Cue *u = c+j;
+            while (u->at < u->end && a->at[u->at] < left) u->at++;
+            bool before = u->at > a->start[u->unit] && left-a->at[u->at-1] <= h->span;
+            while (u->at < u->end && a->at[u->at] <= right) u->at++;
+            bool after = u->at < u->end && a->at[u->at]-right <= h->span;
+            if (before) row[j].before |= (span)1 << bit;
+            if (after) row[j].after |= (span)1 << bit;
+            seen[j].left += before, seen[j].right += after, seen[j].joint += before && after;
+        }
+    }
+    size_t paid = 0, *index = nought(kept,sizeof *index);
+    for (size_t j = 0; j < kept; j++) {
+        Incidence e = seen[j];
+        size_t x = hold_preserved(visits,e.left,e.right,e.joint,whole);
+        if (x) index[paid] = j, out[paid++] = (Preserved){c[j].unit,x};
+    }
+    if (paid > 1) {
+        separate(out,index,paid,rows,visits,kept,whole);
+        size_t funded = 0;
+        for (size_t i = 0; i < paid; i++) if (out[i].mass) out[funded++] = out[i];
+        paid = funded;
+    }
+    free(index), free(rows), free(c), free(seen);
+    return paid;
+}
+
 static span matches(const Crossings *a, Cue *c, const size_t *b, size_t n, size_t radius) {
     size_t at = c->at;
     while (at < c->end && a->at[at] < b[0] && b[0]-a->at[at] > radius) at++;

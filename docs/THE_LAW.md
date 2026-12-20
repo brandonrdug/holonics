@@ -992,6 +992,61 @@ counts each contributing pair once. Thus the full inner product can be
 obtained from sixteen counts without building the quadratic list of pairs.
 For restricted exchanges form these counts inside each allowed group.
 
+**Spending a return.** The experimental [hold](../src/hold/crossing.c)
+reads two successive occurrences of the separator that ends a question
+and the units between them. It uses the rarest unit of this section to
+find the first match with observations on both sides at each retained
+place. Only an earlier part of the question can nominate a cue. Units of
+the section itself are excluded. On each side take up to a span, stopping
+at the edge of that place. One bit records presence on each side.
+Repeated appearances within the same side count once. With unequal
+lengths the event is presence in the available part of the span.
+
+Let H be the number of units heard. For a cue take the projected increment
+$\lfloor Hx_* /(LN)\rfloor$ derived above. At this resolution keep only
+positive increments. Read their responses to the same set of exchanges.
+Let $P_i = \sum_j G_{ij}^2$. The capacity of this direction is
+$\lfloor H G_{ii}^2/P_i\rfloor$ places. The issued amount for a cue with
+positive demand and nonzero pressure is
+
+$$
+  u_i = \min\left(
+    \left\lfloor\frac{H x_*}{L N}\right\rfloor,
+    \left\lfloor\frac{H G_{ii}^2}{P_i}\right\rfloor\right).
+$$
+
+A small demand that already fits pays no second discount. For example,
+two identical responses each have room for half an occurrence. When
+each has earned a quarter, the two quarters fit. When each has earned
+three quarters, each receives half. The sum of the grants is bounded by
+H times the response rank.
+
+[The finite allocation proof](../lean/HolonicsResearch/HNN/Exchange.lean)
+gives a second reason for this choice. On the scale of H places put
+$z=u_i LN$. After an exchange with current g the rescaled score improvement
+is $2Hgz-z^2$. If the demand is positive, every such current is at least
+$x_*$. For any smaller feasible amount with scaled value y, the difference
+in score is $(z-y)(2Hg-z-y)$, which is nonnegative. Thus the largest
+amount fitting both measurements is optimal **among allocations that do
+not overshoot either one**. A zero demand admits only zero.
+
+The [calculation](../src/hold/crossing.c)
+uses two planes of bits per cue and place, complement counts and a
+[Count](../src/number/number.h) for the final products and division.
+It needs no list of exchanged messages.
+
+Before the first letter the [holarchy](../src/holarchy/holarchy.c) adds
+each remaining lexical grant to the corresponding spelling in the held
+class. Its first completion spends the entire addition. The usual class
+then supplies its ordinary amount, including any earlier spending.
+A unit absent from the class returns to the shared count. The existing
+spelling sums and draw counts record the result across a save. The first
+prompt and that class remain the only source of these additions until
+another hearing. The rank bound controls how much can be added. The
+conditional score guarantee concerns the presence estimate before
+projection, sharing and subsequent spelling decisions. A grant says
+nothing about whether a particular sentence will make sense.
+
 ## How long a return lasts
 
 Reaching a cycle and staying in it are different observations. A repeated

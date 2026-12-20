@@ -149,8 +149,65 @@ static void duration_check(void) {
     hold_free(&h);
 }
 
+/* Two cues travel in exactly the same earlier and later passages.
+ * Include a partial last word of the bit set and let one place
+ * revisit the same boundary with the opposite following event. */
+static void returns_check(void) {
+    enum { FILL, EDGE, MARK, A, B, OTHER, UNITS };
+    const size_t n = SPAN_PLACES+5, positive = n/4;
+    Hold h = {.span=4,.n_sym=UNITS};
+    for (size_t i = 0; i < n; i++) {
+        hold_enter(&h,i);
+        for (size_t j = 0; j < 12; j++) hold_heed(&h,FILL);
+        hold_heed(&h,i < positive ? A : FILL);
+        hold_heed(&h,i < positive ? B : FILL);
+        hold_heed(&h,EDGE), hold_heed(&h,MARK), hold_heed(&h,EDGE);
+        hold_heed(&h,i < positive ? A : OTHER);
+        hold_heed(&h,i < positive ? B : OTHER);
+        if (i == n-1) {
+            hold_heed(&h,EDGE),hold_heed(&h,MARK),hold_heed(&h,EDGE);
+            hold_heed(&h,A),hold_heed(&h,B);
+        }
+    }
+    size_t split = h.n_seq;
+    hold_heed(&h,EDGE), hold_heed(&h,MARK), hold_heed(&h,EDGE), hold_heed(&h,A);
+    hold_index(&h,split);
+    const size_t q[] = {A,B,B,EDGE,MARK};
+    Preserved kept[5];
+    size_t s = n*positive, charge = (positive-1)*n-positive*positive;
+    if (hold_returns(&h,q,5,EDGE,s,kept)!=2 || kept[0].unit != B || kept[1].unit != A)
+        refuse("a missing responsive cue");
+    if (kept[0].mass != s/2 || kept[1].mass != s/2)
+        refuse("one direction charged twice");
+    if (hold_returns(&h,q,5,EDGE,2,kept)!=2 || kept[0].mass!=1 || kept[1].mass!=1)
+        refuse("a grant that already fits was discounted");
+    if (hold_returns(&h,q,5,EDGE,1,kept)) refuse("an empty credit booked as a return");
+    if (hold_returns(&h,(size_t[]){A,EDGE,MARK},3,EDGE,s,kept)!=1 || kept[0].mass != charge)
+        refuse("a lone direction underpaid");
+    if (hold_returns(&h,(size_t[]){B,EDGE,OTHER},3,EDGE,s,kept) ||
+        hold_returns(&h,q,3,EDGE,s,kept) || hold_returns(&h,q,5,MARK,s,kept))
+        refuse("an unmatched return");
+    hold_free(&h);
+
+    /* Direct projection from the original products. Test the
+     * comparison of fractional parts without rounding a rate. */
+    for (size_t a = 0; a <= 8; a++)
+        for (size_t b = 0; b <= 8; b++)
+            for (size_t c = 0; c <= 8; c++)
+                for (size_t d = 0; d <= 8; d++) {
+                    size_t t = a+b+c+d, earlier = a+b, later = a+c;
+                    for (size_t z = 0; z <= 15; z++) {
+                        size_t want = a*d > b*c+t ? z*(a*d-b*c-t)/(earlier*t) : 0;
+                        if (hold_preserved(t,earlier,later,a,z) != want)
+                            refuse("a displaced return budget");
+                    }
+                }
+    if (hold_preserved(NONE,NONE-1,NONE-1,NONE-1,NONE) ||
+        hold_preserved(NONE,2,2,2,NONE) != NONE/2-2) refuse("a full-width trade");
+}
+
 int main(int argc, char **argv) {
-    crossing_check(), partition_check(), duration_check();
+    crossing_check(), partition_check(), duration_check(), returns_check();
     Card *card = NULL; /* card=here: the processor standing in for the card; card: the card */
     for (int i = 1; i < argc; i++)
         if (!strcmp(argv[i], "card=here")) card = card_here();

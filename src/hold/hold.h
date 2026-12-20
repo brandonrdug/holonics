@@ -100,6 +100,13 @@ typedef struct {
 
 void hold_index(Hold *h, size_t before); /* at h->here only the first before units belong to the history */
 void hold_unindex(Hold *h);
+typedef struct { size_t unit, mass; } Preserved;
+size_t hold_preserved(size_t n, size_t left, size_t right, size_t joint, size_t whole);
+/* Last is the open separator after the n earlier units in query.
+ * Leave min(n,h->span) entries of room in out. Only positive
+ * allocations are returned, one for each qualifying earlier unit. */
+size_t hold_returns(const Hold *h, const size_t *query, size_t n,
+                    size_t last, size_t whole, Preserved *out);
 void hold_exposure(Durations *d, size_t age, size_t site, bool exited); /* sites visited in order */
 const Departures *hold_duration(const Hold *h, size_t unit, size_t returns);
 typedef struct {

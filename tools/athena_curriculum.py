@@ -111,6 +111,49 @@ def clean(data,key):
     return b'\n'.join(kept).strip()
 
 
+def python_codes_turn(record):
+    """The Python Codes 25K source calls the assistant's opening 'input'.
+
+    Read that field on the reply side. The combined 'text' field loses
+    the boundary. Other instruction collections can use different roles.
+    """
+    parts = []
+    for field in ('instruction', 'input', 'output'):
+        value = record.get(field)
+        if not isinstance(value, str):
+            raise ValueError("expected text in Python Codes "+field)
+        parts.append(clean(value.encode('utf8'), 'code'))
+    question, opening, answer = parts
+    if not question or not answer:
+        raise ValueError("incomplete Python Codes turn")
+    return question, b'\n'.join(part for part in (opening,answer) if part)
+
+
+def exchange_requests(turns):
+    """Return donor indices for the same ordered list of teaching turns.
+
+    Each record contains a pool, request bytes and reply bytes. Preserve
+    the pool, the request length in bytes and every reply position.
+    Equal requests are contiguous after sorting. Rotating a group of n
+    by its largest multiplicity m leaves exactly max(0, 2m-n) requests
+    identical, the fewest possible. A whole group can be immovable.
+    Both resulting streams still need a screen, including their joins.
+    """
+    groups = {}
+    donor = []
+    for i,(pool,q,y) in enumerate(turns):
+        if not isinstance(q,bytes) or not isinstance(y,bytes) or not q or not y:
+            raise ValueError("each side of a turn must be nonempty bytes")
+        groups.setdefault((pool,len(q)),[]).append((q,i))
+        donor.append(i)
+    for group in groups.values():
+        group.sort()
+        m = max(Counter(q for q,_ in group).values())
+        for i,(_,at) in enumerate(group):
+            donor[at] = group[(i+m)%len(group)][1]
+    return donor
+
+
 def pieces(data):
     """Close a passage at a line end or a space. Never split a UTF-8 code point."""
     i=0
