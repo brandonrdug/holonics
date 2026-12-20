@@ -38,6 +38,34 @@ class Fixture(unittest.TestCase):
         self.assertEqual(tuple(sum(sizes[:n]) for n in (1,3,9,33)),curriculum.STAGES)
         self.assertTrue(all(0<n<=128*curriculum.MIB for n in sizes))
 
+    def test_python_codes_keeps_opening_out_of_request(self):
+        row = dict(instruction=' Choose a value ', input='Here is one.', output='v = 5',
+                   text='a field with both voices')
+        self.assertEqual(curriculum.python_codes_turn(row),
+                         (b'Choose a value',b'Here is one.\nv = 5'))
+        self.assertEqual(curriculum.python_codes_turn(dict(row,input='  ')),
+                         (b'Choose a value',b'v = 5'))
+        for change in [dict(instruction=''),dict(input=None),dict(output='')]:
+            with self.assertRaises(ValueError):
+                curriculum.python_codes_turn(dict(row,**change))
+
+    def test_donors_preserve_byte_positions_and_minimize_fixed_requests(self):
+        q = [b'aa', b'aa', b'aa', 'é'.encode(), b'qq', b'z', b'y', b'bb']
+        turns = [(int(j==7),s,bytes([j+1])*(j+1)) for j,s in enumerate(q)]
+        order = curriculum.exchange_requests(turns)
+        self.assertEqual(sorted(order),list(range(len(turns))))
+        self.assertEqual(sum(q[i]==q[j] for i,j in enumerate(order)),2)
+        self.assertEqual(order[7],7)
+        at = out = 0
+        for (pool,question,answer),j in zip(turns,order):
+            self.assertEqual(pool,turns[j][0])
+            self.assertEqual(at+len(question),out+len(q[j]))
+            at += len(question)+len(answer)
+            out += len(q[j])+len(answer)
+        self.assertEqual(curriculum.exchange_requests([]),[])
+        with self.assertRaises(ValueError):
+            curriculum.exchange_requests([(0,'é',b'answer')])
+
     def test_prompt_exchange_keeps_response_positions(self):
         w = 1 << 32
         (self.root/"ask.tsv").write_bytes(b"code:a\tone\tother\tA\\n\ncode:b\ttwo\twrite\tA\\n\n")
