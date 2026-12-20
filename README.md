@@ -10,6 +10,56 @@ can see the ideas, the results and the failures. Nothing here is for sale.
 
 ## State (December 19, 2026)
 
+### The writer on two state-6 checkpoints
+
+The [current choice rule](docs/THE_LAW.md#preservation-in-a-saved-learner)
+compares every live exit with its alternatives. Two exits keep their original
+odds. On a larger alphabet the relative widths depend on the other exits.
+The [historical reading](docs/THE_LAW.md#what-survives-a-cut) first weighs
+transitions in earlier passages and then follows the ordered continuations
+that still match. A single place cannot confirm its own vote. A completed
+name keeps its boundary decision. Sensory intervals retain their widths
+through both spelling decisions.
+
+The comparison below holds training fixed. The same saved instances from
+`774de82da` read the same 1,902 questions with the earlier writer and with
+`390dcec17`. In each case 220 supplied continuations have 110,683 measured
+positions. The 224 free writes have 179,747 bytes altogether. The 256 MiB
+instance continues the 87 MB one. The two columns at each size test a change
+of reader. A new training history could also change the retained observations.
+
+| Reading | 87 MB earlier | 87 MB current | 256 MiB earlier | 256 MiB current |
+|---|---:|---:|---:|---:|
+| Incoming flow, millibits per byte | 2,185 | 2,185 | 2,143 | 2,143 |
+| Final choice, millibits per byte | 2,745 | 2,604 | 2,666 | 2,531 |
+| Free bytes in a matching 32-byte training window | 29,360 | 23,780 | 23,199 | 19,098 |
+| Writes with such a match, of 224 | 198 | 175 | 181 | 164 |
+| All three thirds classified as the expected source, of 88 | 13 | 19 | 12 | 18 |
+| All thirds classified as one source, of 88 | 19 | 23 | 15 | 26 |
+| Code fragments closed, of 240 | 138 | 134 | 128 | 134 |
+| Fresh code names, of 12 | 5 | 6 | 5 | 5 |
+| Second code names, of 12 | 8 | 9 | 7 | 7 |
+| Longer completions, of 65 | 17 | 17 | 15 | 16 |
+| Exact block endings, of 4 | 2 | 1 | 2 | 1 |
+
+At each size 219 supplied continuations became cheaper and one became more
+expensive. The lower flows agree at every supplied byte. The final choice
+still costs more than those incoming flows. No live exit disappeared. All
+four readings give 832 of 832 arithmetic rows, 384 of 384 clause rows, 7 of
+8 bindings and zero raster octets in the free text. The six word sums and
+eight quotients still fail. A block completion that started with the closing
+brace can now indent first.
+
+The [continuity check](tools/athena_progress.py) trains one byte trigram table
+per source of the first lesson, then reads thirds of each reply up to the
+reference length. Only 53 of 88 references themselves give the expected source
+for every third. This is a rough measure of style. **Free replies still lose
+the subject.** A passage about science can turn into a list of prices and
+code can turn into ordinary prose. Less literal overlap alone gives no
+guarantee that a transition makes sense.
+
+### Earlier 4 GiB training experiment
+
 **Athena heard from nothing to 4 GiB on one frozen engine, within the allowance.** The engine is commit `e16aa5880` (the gate 22
 of 22, the card's check). It lets the steps' budget reach inside a pair a kept try spares, lets level 1 go first of what it holds
 of units the level below spells by nothing, keeps each carried remainder to the places of what was heard squared, and writes her
