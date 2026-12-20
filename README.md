@@ -25,50 +25,58 @@ or conversation, which her writes below show as they are.
 
 ### Four gigabytes
 
-The practice arm of curriculum v3 (one stream of text, sound and drawings, 4 GiB in 33 parts) was heard by the engine at
-ee15d753d, one step behind `main` (before the binder's recut and the two `locale` merges). Hearing price is millibits a
+`main`'s tree (413a98c51, the same source and binary as eed5c3978) heard the practice arm of curriculum v3 to 4 GiB in Astra's
+run of December 20: one stream of text, sound and drawings in 33 parts. The engine one step behind it (ee15d753d, before the
+binder's recut and the two `locale` merges) heard the same stream in the 4 GiB thread's run. Hearing price is millibits a
 reference byte on the 220 held reference passages, each priced on its true prefix; its twin is PPMd of order 12 trained on the
 same stream to the same part, priced on the same passages.
 
 | | 87 MB | 256 MiB | 1 GiB | 2 GiB | 4 GiB |
 |---|---|---|---|---|---|
-| Hearing price | 2,160 | 2,117 | 2,065 | 2,051 | **2,040** |
+| Hearing price, `main` | 2,160 | 2,118 | 2,065 | 2,051 | **2,041** |
+| Hearing price, ee15d753d | 2,160 | 2,117 | 2,065 | 2,051 | 2,040 |
 | PPMd, order 12 | 2,169 | 2,095 | 2,097 | 2,124 | 2,079 |
-| Unseen differences, of 200 | 200 | 200 | 200 | 200 | 200 |
-| Other arithmetic, of 632 | 632 | 632 | 632 | 632 | 632 |
-| Clauses, of 384 | 384 | 384 | 384 | 381 | 384 |
-| Quotients, of 8 | 8 | 8 | 8 | 8 | **0** |
-| Longer completions, of 65 | 18 | 17 | 26 | 22 | **9** |
+| Unseen differences, of 200 (both) | 200 | 200 | 200 | 200 | 200 |
+| Other arithmetic, of 632 (both) | 632 | 632 | 632 | 632 | 632 |
+| Word sums, of 6, `main` | 6 | 6 | 6 | 6 | 6 |
+| Quotients, of 8, `main` | 8 | 8 | 8 | 8 | **8** |
+| Quotients, of 8, ee15d753d | 8 | 8 | 8 | 8 | 0 |
+| Clauses, of 384, `main` | 383 | 384 | 384 | 384 | 381 |
+| Longer completions, of 65, `main` | 18 | 15 | 28 | 25 | 11 |
+| Longer completions, of 65, ee15d753d | 18 | 17 | 26 | 22 | 9 |
 
-Her price fell on 205 of the 220 passages from the first reading to the last. The engine of December 19 (e16aa5880), heard on
-the same stream, read 89 of the 200 unseen differences at 4 GiB. By source, in millibits a reference byte (the PPMd twin is
-measured on the whole set only):
+On `main` her price fell on 204 of the 220 passages from the first reading to the last; at 4 GiB her written, spoken and drawing
+scores were 482 and 384 of 500 and 106 of 160. The engine of December 19 (e16aa5880), heard on the same stream, read
+89 of the 200 unseen differences at 4 GiB. By source on `main`, in millibits a reference byte (the PPMd twin is measured on the
+whole set only):
 
 | Source | world | fresh | dialogue | theory | logic | code | science | wiki | harness | acts | books | transcript | math |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 87 MB | 2,191 | 2,171 | 2,483 | 2,019 | 1,459 | 2,338 | 2,208 | 1,601 | 2,513 | 2,426 | 2,165 | 2,447 | 1,674 |
-| 4 GiB | 2,056 | 2,072 | 2,365 | 1,952 | 1,441 | 2,110 | 1,945 | 1,387 | 2,326 | 2,309 | 2,002 | 2,199 | 1,656 |
+| 87 MB | 2,191 | 2,170 | 2,480 | 2,019 | 1,460 | 2,338 | 2,208 | 1,599 | 2,513 | 2,439 | 2,164 | 2,447 | 1,674 |
+| 4 GiB | 2,056 | 2,072 | 2,365 | 1,954 | 1,436 | 2,110 | 1,945 | 1,392 | 2,326 | 2,315 | 2,002 | 2,199 | 1,657 |
 
-**Quotients.** At 2 GiB her kept division reading (the product before the reveal) had foretold 10 and named no label wrong,
-so the weighing at each doubling skipped it. From part 20 the stream holds `60/62 = 97%` and `62/62 = 100%`, and later
-`23/2 = 6.5` and `20/3 = 6.7`. By 4 GiB the reading is gone. Parts 17 to 32 are being heard again from the 2 GiB state with
-each end of a reading logged, to name the rule that ends it before any mend.
+**Quotients.** Both runs keep a division reading (the product before the reveal) that had foretold 10 and named no label wrong
+by 2 GiB. On `main` it is still there at 4 GiB and answers all eight. On ee15d753d it ended: the stream past 2 GiB holds lines
+such as `23/2 = 6.5` and `20/3 = 6.7`, and a science line that reads as two divided by one equalling ten; the first label it
+names wrong ends it. Parts 17 to 32 of that run are being heard again from its 2 GiB state with each end of a reading logged, to
+name the rule before any mend.
 
 **Longer completions.** The stream pairs `greeted` and `thanked` about equally after a sentence of giving (some 130 and 127 a
-part). Priced on the true prefix, `thanked` cost 0.2 bits a byte at 2 GiB and `greeted` 2.4; at 4 GiB the reverse. Ten of the
-fourteen rows that fell write `greeted` and the right name.
+part). On ee15d753d, priced on the true prefix, `thanked` cost 0.2 bits a byte at 2 GiB and `greeted` 2.4; at 4 GiB the
+reverse, and ten of the fourteen rows that fell write `greeted` and the right name.
 
 ### What her 10 GB hold
 
-Her state at 4 GiB is 9.98 GB: levels 5,253 MB, steps 1,955, binder 1,322, figures 895 (their counts on the card, 3,070 MB),
-comparisons 54, mouth 38, counters 2. Two of these stand at a room the program sets, not one grown from what she heard.
+Her state at 4 GiB is 10.1 GB on `main`: levels 5,395 MB, steps 1,955, binder 1,324, figures 895 (their counts on the card, 3,070
+MB), comparisons 54, mouth 38, counters 2. Two of these stand at a room the program sets, not one grown from what she heard. The
+parts below were read from the ee15d753d state, whose steps have the same 2,437,934 rows and 77,649,198 terms as `main`'s.
 
 - **Steps.** Their room is 2 GiB (`steps_most`, an eighth of 16 GiB in `programs/athena.c`); past it they are cut to three
-  quarters, first the pairs no kept reading spares, then the tries those pairs do not keep, the least foretelling first. Read
-  from the saved state: the 72,190 live tries no reading has kept hold 1,233 MB (their equations 1,062 MB, 68.5 million terms
-  in 2.2 million rows; their labels 158 MB); the 1,121,681 tries let go keep 25 words each, 213 MB, where their name needs four;
-  the 17,711 places' courses 302 MB; the 1,654 kept tries 157 MB; the 7,618 pairs and their passages 47 MB. Division tries
-  made after 2 GiB were let go at this room before they could foretell.
+  quarters, first the pairs no kept reading spares, then the tries those pairs do not keep, the least foretelling first. The
+  72,190 live tries no reading has kept hold 1,233 MB (their equations 1,062 MB, 68.5 million terms in 2.2 million rows; their
+  labels 158 MB); the 1,121,681 tries let go keep 25 words each, 213 MB, where their name needs four; the 17,711 places' courses
+  302 MB; the 1,654 kept tries 157 MB; the 7,618 pairs and their passages 47 MB. Division tries made after 2 GiB were let go at
+  this room before they could foretell.
 - **Figures.** Their room is 3 GiB of the card (`figures_most`, a quarter of 12 GiB). A figure holds 2,569,776 octets: 3,136
   zones (the 784 places of a drawing in its received and centred frames) by 3 nodes by 2 counts, at its place and in 16
   contexts of 4 digits, and 225 coarse zones; 94% of it is the contexts. 1,253 such fit in 3 GiB, so the figures stopped at
@@ -80,24 +88,26 @@ comparisons 54, mouth 38, counters 2. Two of these stand at a room the program s
 code rows' lines after the first, those inside a run that parses as Python (no code runs); the thirds of each world write read
 as its prompt's own source by a byte trigram table of the first lesson, and the jumps between thirds; dialogue rows nearer their
 own reference than the others' (beyond the prompts' words), and those taking more words from their own prompt; and the middle
-millibits a letter on the world rows, hers and the world's. They are readings of her writes, not targets.
+millibits a letter on the world rows, hers and the world's. They are readings of her writes, not targets. On `main`:
 
 | | Reference | 87 MB | 1 GiB | 4 GiB |
 |---|---|---|---|---|
-| Code lines in a parsing run | 36 of 97 | 12 of 68 | 7 of 64 | 7 of 56 |
-| Thirds read as the prompt's source, of 264 | 199 | 119 | 101 | 103 |
-| Jumps between thirds, of 176 | 42 | 100 | 90 | 98 |
-| Dialogue nearer its own reference, of 8 | 8 | 2 | 6 | 2 |
-| Dialogue taking from its own prompt, of 8 | 7 | 7 | 6 | 6 |
-| Middle millibits a letter, hers and the world's | | 1,176 and 2,229 | 1,132 and 2,146 | 1,112 and 2,107 |
+| Code lines in a parsing run | 36 of 97 | 10 of 68 | 15 of 67 | 7 of 60 |
+| Thirds read as the prompt's source, of 264 | 199 | 116 | 104 | 107 |
+| Jumps between thirds, of 176 | 42 | 95 | 97 | 105 |
+| Dialogue nearer its own reference, of 8 | 8 | 5 | 2 | 6 |
+| Dialogue taking from its own prompt, of 8 | 7 | 7 | 6 | 4 |
+| Middle millibits a letter, hers and the world's | | 1,167 and 2,230 | 1,154 and 2,146 | 1,121 and 2,107 |
 
 She writes what is cheap for her: about half the world's price a letter, with a change of source in more than half her thirds.
-Two writes at 4 GiB, each whole, after its prompt, with the start of the reference:
+Two writes on `main` at 4 GiB, each whole, after its prompt, with the start of the reference:
 
 ```text
 Prompt:    Janet’s ducks lay 16 eggs per day. She eats three for breakfast every morning 
-Athena:    and and apple. Three considers the morning she apples containing more a many apples,    '''
-               Janet’s many ducks as and for the projective reading and the for of the    the held on * ducks than another breakfast eats 2 will need the the control's formula for the assessment of the cost and many of the carbo
+Athena:    she jogged the prediction of the average ducks feared a file for the average does need needs needed the weight limit of how that very hardy site, weights3_m_weights_V_11=Math.
+             make            return result
+
+           A that carries that site weighs 5 pounds of the people and the product has the fact that to buy and wo
 Reference: and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily ...
 ```
 
@@ -105,10 +115,13 @@ Reference: and bakes muffins for her friends every day with four. She sells the 
 Prompt:    // Copyright 2015 Square Inc.
            //
            // Licensed under the Apache License, Version 
-Athena:    org/licenses/LICENSE-2.0.
-           //  Copyright © 2015） in the Square. Frederick the recruitment or recreation org/licenses/LICENSE-2.0.
-           //  Copyright © 2. 2014 The Master org/licenses/LICENSE-2.0.http.HttpHeader = server. The existing complete compliance was const conduct    Friesen TL. The construction of the research or of information about the middle of the reserved.offset + distribution.
-           3.package Common Commons-eko kategoria Licensed using Apache 2.0 license files with Morales situated in the contact const * package (Complex.normSq_def' = file    and %    intro z    Licensed 
+Athena:    1.0.
+           //
+           // This file in the root directory of this source transport, and the License, org/10.1.1.2-8. 2. Apache License.http://www.org/1999/xhtml1-transfer = this information                    this license and you  Manifest or not ss that complete research com/ Compendium or a Microsoft.Azure.PowerShell.Cmdlets.Compiler.        /// <summary>
+                   /// use holonics::hnn::Commute (except information            (200  ±½`.
+
+           #ifndef __ESIMD_SIMT_END_TAG_NAME) => Handle != NULL);
+                 information. This study was the result of compliance with the provided based on the results o
 Reference: 2.0 (the "License"); // you may not use this file except in compliance with the License. ...
 ```
 
@@ -116,12 +129,12 @@ Every write is in each reading's `writes.txt`.
 
 ### Open
 
-- Which rule ends the division reading past 2 GiB, then one earning law (a reading kept while what it foretold pays for its name
-  and its wrongs) in place of the per-line rule and the room, judged on K2 in both orders and the six hearings.
+- Which rule ended the division reading on ee15d753d past 2 GiB, then one earning law (a reading kept while what it foretold
+  pays for its name and its wrongs) in place of the per-line rule and the room, judged on K2 in both orders and the six hearings.
+- Clauses fall to 381 of 384 and longer completions to 11 of 65 at 4 GiB on `main`.
 - Live tries no reading keeps hold 63% of the steps, and a try let go keeps 25 words where its name needs four.
 - The figures' and the steps' rooms are fixed sizes in the program.
 - Level 1 has no units by construction: she is made with two levels and the top keeps no runs. Units above words need a third.
-- `main` has not been heard to 4 GiB.
 
 ## Earlier comparisons
 
