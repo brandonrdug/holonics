@@ -13,7 +13,8 @@ can see the ideas, the results and the failures. Nothing here is for sale.
 `main` is Astra's `codex/locale` (at 413a98c51) with four changes from the 4 GiB thread inside it (a return earns only beside a
 knower; a name stands at a grade by its own count; a reading writes its numeral in the frame of the labels that begin as the line
 has; the binder's settled cut is read again where level 0's cut moved), and Astra's ordered hearing from `codex/competing`
-(5b3233996). The State before this one is at `git show eed5c3978:README.md`.
+(5b3233996: on 16 MiB the same 1,717,852,823-octet state, panel and writes, in 27.4 s against 30.6). The State before this one
+is at `git show eed5c3978:README.md`.
 
 ### What she answers
 
