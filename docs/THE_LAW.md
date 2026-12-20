@@ -1336,6 +1336,28 @@ anything moves. This is a certificate on fixed observations, valid
 even after the specified withdrawal. It makes no prediction of the
 gain on a new passage or after learning a different partition.
 
+### How many distinct populations can a spelling tree hold?
+
+Keep the names with positive ground count. Below each prefix take
+the set of those names beginning there. Its child can only lose names.
+If the total count stays equal, the child lost none. It can use the
+same record even for a test chosen later. This includes selecting
+individual occurrences by their earlier context and taking the
+largest contribution from any one place. Equal totals in different
+branches give no such permission.
+
+Any two sets meeting at a name are nested, since both prefixes begin
+the same spelling. Among n positive names there are at most $2n-1$
+distinct nonempty sets for $n>0$. Remove a name. Its singleton may
+disappear. Two sets can merge only if both the version with the name
+and the version without it occurred. There is at most one such pair
+with a nonempty remainder. Two different remainders would have to be
+nested, but adding the name to just the smaller one would violate
+nesting. This gives the bound by induction. [PrefixSupport](../lean/HolonicsResearch/HNN/PrefixSupport.lean)
+proves the two possible losses and the count criterion. The bound
+concerns populations, leaving the addresses and spellings themselves
+to be stored separately.
+
 ## The scope of a review
 
 The neighbourhood of a register uses age, bracket, neighbour and cue,
