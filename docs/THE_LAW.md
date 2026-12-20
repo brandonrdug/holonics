@@ -746,23 +746,32 @@ an occurrence to this index.
 
 The [holarchy](../src/holarchy/holarchy.c) projects these units through the spelling tree.
 At a complete spelling it looks at how the following unit began in the same place.
-An active return address in the present passage can reserve the decision. Otherwise, let
-vᵢ be the sum of the weights w of the places proposing letter i and fᵢ its incoming flow.
+An active return address in the present passage can reserve the decision. The entrance
+clock and figures govern another distinction. Repeated historical turns after a digit
+can support the shape of a drawing. They provide no evidence that a digit she just
+wrote was a request for a drawing. Each interval in the sensory band therefore keeps
+the width it had before the historical passages were consulted.
+
+Work on the remaining ports alone. Let vᵢ be the sum of the weights w of the places
+proposing letter i and fᵢ its incoming flow, of total F on these ports.
 Of the N² ordered pairs of units of weight, where N = Σvᵢ, the mass agreeing at a live
 letter is aᵢ = vᵢ² − Σw², summing over those places. With unit weights this reduces to
 vᵢ(vᵢ−1). Set aᵢ = 0 for a silent port and let A = Σaᵢ. Different places can have
 correlated contents. Even a heavily funded place cannot serve as its own second witness.
 
-When A > 0, the [writer](../src/simplex/simplex.c) reserves one interval at each of the k
-live ports and distributes the other W−k intervals by the numerators
+When A > 0, the [writer](../src/simplex/simplex.c) takes the budget B that the first
+decision assigned to these ports. It reserves one interval at each of their k live
+ports. If B = k or F = k it keeps the first decision. Otherwise distribute the other
+B−k intervals by the numerators
 
 $$
-  (W-k)a_i + (N^2-A)\big(f_i-\mathbf{1}_{f_i>0}\big).
+  (B-k)\left[(F-k)a_i + (N^2-A)\big(f_i-\mathbf{1}_{f_i>0}\big)\right].
 $$
 
-Divide by N², with the remainder handed to the next port. All disagreement and every
+Divide once by (F−k)N², with the remainder handed to the next port. All disagreement and every
 self-pair return to the lower flow linearly. The [budget and support proofs](../lean/HolonicsResearch/HNN/DistinctReturns.lean)
-give total numerator N²(W−k), zero final remainder and exactly the original support.
+give total numerator (B−k)(F−k)N², zero final remainder and exactly the original support.
+When there is no separate band, F and B both equal W and a common factor cancels.
 The [phase account](../lean/HolonicsResearch/HNN/Apportion.lean) explains why independent
 rounding at every port loses this guarantee. The conditional change before rounding is a
 minor comparing the agreeing population with the unreserved lower flow.

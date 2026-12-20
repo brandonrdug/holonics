@@ -309,8 +309,41 @@ static void check_returns(void) {
     if (drive[0] != 1 + 14*(7*3+3*7)/100) refuse("a weighted agreement");
 }
 
+/* A spelling can divide what remains after an entrance. It cannot
+ * spend a figure twice by citing thousands of earlier turns. Check
+ * both kinds separately and the carried division at every outside
+ * prefix, including a silent port interspersed among the others. */
+static void check_boundary(void) {
+    size_t symbol[] = {2,0,4,5,1,3}, flow[] = {17,3,0,4,1,39};
+    size_t original[6], drive[6], control[6];
+    Agreement votes[6] = {0};
+    Simplex s = {.resolved=true,.wave=64,.flow=flow,.n_ports=6,.port_sym=symbol,.banded=2};
+    simplex_drives(&s,original);
+    s.future = votes;
+    votes[0] = (Agreement){10000,10000};
+    simplex_drives(&s,drive);
+    if (memcmp(drive,original,sizeof drive)) refuse("a self-supplied entrance");
+    votes[2] = votes[5] = (Agreement){3,3};
+    simplex_drives(&s,drive);
+    votes[0] = (Agreement){0};
+    simplex_drives(&s,control);
+    if (memcmp(drive,control,sizeof drive) || drive[1] != original[1] || drive[4] != original[4] || drive[2])
+        refuse("a changed entrance");
+    size_t spare = 64-original[1]-original[4]-3;
+    if (drive[0] != 1+spare*(6*57+24*16)/(36*57) ||
+        drive[0]+drive[3] != 2+spare*(12*57+24*19)/(36*57) ||
+        drive[0]+drive[3]+drive[5] != 3+spare) refuse("an unbalanced spelling");
+
+    s.wave = (size_t)1 << (SPAN_PLACES >> 1);
+    flow[5] += s.wave-64;
+    votes[5] = (Agreement){0}, votes[2] = (Agreement){s.wave-1,s.wave-1};
+    simplex_drives(&s,drive);
+    if (drive[0]+drive[1]+drive[3]+drive[4]+drive[5] != s.wave || drive[0] < (s.wave >> 1) || drive[2])
+        refuse("lost places at a full-width crossing");
+}
+
 int main(int argc, char **argv) {
-    check_returns();
+    check_returns(), check_boundary();
     Card *card = NULL;
     bool books_mode = false;
     const char *books_path = NULL;

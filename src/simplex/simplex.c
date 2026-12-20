@@ -3259,31 +3259,43 @@ static size_t corroboration(Agreement a) {
     return all-a.diagonal;
 }
 
-/* Reserve one interval per live port. Each pair of distinct places
- * supporting the same exit can spend the product of their weights.
- * Every other pair, including all the mass of any place meeting
- * itself, returns its budget in the proportions of the spare flow. */
-static bool corroborated(const Simplex *s, size_t *drive) {
+/* The entrance and the distribution within a turn have their own
+ * witnesses. A historical spelling can divide the outside budget,
+ * never move the boundary. In particular a digit she just wrote
+ * cannot borrow earlier figures to start its own turn.
+ *
+ * Reserve one interval per live outside port. Each pair of distinct
+ * places supporting the same exit spends the product of their weights.
+ * Disagreement and every self-pair take the proportions of the spare
+ * outside flow. The budget and that flow can differ. Divide once. */
+static void corroborated(const Simplex *s, size_t *drive) {
     typedef unsigned __int128 Wide;
-    size_t n = 0, agreed = 0, live = 0;
+    size_t n = 0, agreed = 0, live = 0, budget = 0, flow = 0;
     for (size_t p = 0; p < s->n_ports; p++) {
+        if (s->port_sym[p]-s->band_first < s->banded) continue;
         Agreement a = s->future[s->port_sym[p]];
         n = sum(n,a.mass,"a crossing");
+        budget += drive[p], flow += s->flow[p];
         live += s->flow[p] != 0;
         if (s->flow[p]) agreed = sum(agreed,corroboration(a),"the agreeing pairs");
     }
-    if (!agreed) return false;
-    if (s->wave < live) refuse("a crossing without room for support");
-    size_t pairs = product(n,n,"pairs at a crossing"), phase = 0, given = 0;
+    if (!agreed || budget == live || flow == live) return;
+    if (budget < live || flow < live || s->wave > (size_t)1 << (SPAN_PLACES >> 1))
+        refuse("a crossing outside its budget");
+    size_t pairs = product(n,n,"pairs at a crossing"), given = 0;
+    /* Including phase, the largest dividend is strictly below
+     * (budget-live+1) * (flow-live) * pairs. Each of the first two
+     * factors is at most a wave, the last fits in one span. */
+    Wide total = (Wide)(flow-live)*pairs, phase = 0;
     for (size_t p = 0; p < s->n_ports; p++) {
-        if (!s->flow[p]) { drive[p] = 0; continue; }
+        if (s->port_sym[p]-s->band_first < s->banded || !s->flow[p]) continue;
         size_t count = corroboration(s->future[s->port_sym[p]]);
-        Wide u = phase + (Wide)count*(s->wave-live) + (Wide)(pairs-agreed)*(s->flow[p]-1);
-        drive[p] = 1+(size_t)(u/pairs), phase = (size_t)(u%pairs);
+        Wide weight = (Wide)count*(flow-live) + (Wide)(pairs-agreed)*(s->flow[p]-1);
+        Wide u = phase + (budget-live)*weight;
+        drive[p] = 1+(size_t)(u/total), phase = u%total;
         given = sum(given,drive[p],"a corroborated choice");
     }
-    if (phase || given != s->wave) refuse("a missing return");
-    return true;
+    if (phase || given != budget) refuse("a missing return");
 }
 
 /* Resolve the diagonal at the full precision of the flow. Shortening
@@ -3294,7 +3306,6 @@ static bool corroborated(const Simplex *s, size_t *drive) {
  * A square needs a full span. The product by a budget takes another
  * half span, so take the quotient before coming back to one span. */
 static void resolve(const Simplex *s, size_t *drive) {
-    if (s->future && corroborated(s,drive)) return;
     typedef unsigned __int128 Wide;
     size_t live = 0, sum_flow = 0, band_flow = 0, band = 0;
     Wide total = 0, phase = 0;
@@ -3321,6 +3332,7 @@ static void resolve(const Simplex *s, size_t *drive) {
         given = sum(given,drive[p],"the complete choice");
     }
     if (phase || q.phase || given != s->wave) refuse("a choice with a residual phase");
+    if (s->future) corroborated(s,drive);
 }
 
 static size_t write_port(Simplex *s, const size_t *tilt, size_t from, size_t to, Choice *choice) {

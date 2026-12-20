@@ -158,11 +158,45 @@ theorem issue (hv : 0 < size (mass v)) :
   rw [numerator_sum, Nat.mul_div_cancel_left _ hg, marked]
   exact ⟨rfl, Nat.mul_mod_right _ _⟩
 
+/-- A separate observation chooses how much of the circle is
+available to this part of the alphabet. The incoming proportions
+can belong to a different scale. Work on this fibre alone, scaling
+the whole numerator before carrying any remainders. -/
+def within (f : I → ℕ) (v : I → List ℕ) (room : ℕ) (i : I) :=
+  room * numerator f v i
+
+theorem within_sum (room : ℕ) :
+    size (within f v room) = room * (gross v * size (spare f)) := by
+  rw [← numerator_sum]
+  exact (mul_sum _ _ _).symm
+
+theorem within_support (room : ℕ) (i : I) (phase : ℕ)
+    (hp : phase < gross v * size (spare f)) :
+    mark f i + (phase + within f v room i) / (gross v * size (spare f)) = 0 ↔
+      f i = 0 := by
+  by_cases hi : f i = 0
+  · simp [within,mark,numerator,spare,pairs,hi,Nat.div_eq_of_lt hp]
+  · simp [mark,hi]
+
+/-- The untouched part with budget b can be laid beside the changed
+part with exactly its former intervals. In the degenerate case of
+no spare flow or no witnesses the machine simply keeps both parts. -/
+theorem within_budget (room b wave : ℕ)
+    (budget : b + (size (mark f) + room) = wave)
+    (hv : 0 < size (mass v)) (hf : 0 < size (spare f)) :
+    b + (size (mark f) + size (within f v room) / (gross v * size (spare f))) = wave ∧
+      size (within f v room) % (gross v * size (spare f)) = 0 := by
+  have hp : 0 < gross v * size (spare f) := Nat.mul_pos (Nat.mul_pos hv hv) hf
+  rw [within_sum, Nat.mul_div_cancel _ hp]
+  exact ⟨budget, Nat.mul_mod_left _ _⟩
+
 #print axioms combine
 #print axioms unit_weights
 #print axioms conserve
 #print axioms support
 #print axioms silent
 #print axioms issue
+#print axioms within_support
+#print axioms within_budget
 
 end Holonics.DistinctReturns
