@@ -21,15 +21,19 @@ static void combine(Evidence *to, Evidence from) {
 
 static PopulationRead population_of(const Hearing *h) {
     size_t width = h->kinds+1, n = h->fit.n;
-    PopulationRead p = {.grades=nought(width+width+width+n,sizeof(size_t))};
+    PopulationRead p = {.grades=nought(width+n+n+width,sizeof(size_t))};
     p.names = p.grades+width;
-    size_t *count = p.names+n, *degree = count+width;
+    /* A name stands at a grade where its count there, squared, reaches its own count over every grade: where it lives, however
+     * many turns of other names the grade holds. By the grade's whole count, a name heard no more left every grade another name
+     * went on filling: after the first lesson the transcripts' turns, all of one name, took the spoken digits' grades, and the
+     * vote fell to the written digits' (44 of 500 spoken named at 1 GiB; by their own counts 359). */
+    size_t *own = p.names+n, *degree = own+n;
     for (size_t i = 0; i < n; i++)
-        for (size_t j = 0; j < width; j++) count[j] += h->support[i*width+j];
+        for (size_t j = 0; j < width; j++) own[i] += h->support[i*width+j];
     for (size_t i = 0; i < n; i++)
         for (size_t j = 0; j < width; j++) {
             size_t seen = h->support[i*width+j];
-            degree[j] += count[j] && (unsigned __int128)seen*seen >= count[j];
+            degree[j] += seen && (unsigned __int128)seen*seen >= own[i];
         }
     /* A grade with no rivals inherits from the nearest grade with
      * a contest, on both sides in a tie. The distances are counts
@@ -48,10 +52,10 @@ static PopulationRead population_of(const Hearing *h) {
         for (size_t i = 0; i < n; i++) {
             if (p.names[i]) continue;
             const size_t *row = h->support+i*width;
-            for (size_t g = 0; g < width; g++) if (p.grades[g] && row[g] && (unsigned __int128)row[g]*row[g] >= count[g]) {
+            for (size_t g = 0; g < width; g++) if (p.grades[g] && row[g] && (unsigned __int128)row[g]*row[g] >= own[i]) {
                 p.names[i] = 1;
                 for (size_t j = 0; j < width; j++)
-                    if (degree[j] > 1 && !p.grades[j] && (unsigned __int128)row[j]*row[j] >= count[j])
+                    if (degree[j] > 1 && !p.grades[j] && row[j] && (unsigned __int128)row[j]*row[j] >= own[i])
                         p.grades[j] = 1, changed = true;
                 break;
             }
