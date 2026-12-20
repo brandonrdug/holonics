@@ -41,6 +41,19 @@ PPMd at every size, where December 18's engine, with it, stood level at 2 GiB (2
 lending and the learning apart from the earning, and judged on the hearing price as well as on exact rows, before the one rule of
 earning.
 
+**Since the freeze.** The instance now stands on Astra's `codex/causal-flow`, which reads a turned reading's labels by the reach
+and stride of their remaining columns with no count cutoff (`e14868e67`) and closes a place's open stretches where it changes
+intervals (`fa824c19e`: the splices that ended the practice arm's turned reading), and on two changes of this line: `earned` back
+(the format word `athena-state-6`), and a name standing at a grade by its own count rather than the grade's (`population_of` in
+[hearing.c](src/transport/hearing.c)). On the six December hearings Astra's tip alone gives the frozen engine's rows and prices
+exactly; with `earned` the held references heard cost 1,948 millibits an octet against 3,201, for 12 exact rows won and 85 lost
+(the registers lending beside the contexts and learning without the flag gave the same, row for row); with the population as well
+the spoken digits are 2,245 of 3,000 against 2,193, and nothing else moved. Read on the w7 states without hearing them again: the
+retention arm's unseen differences at 4 GiB 145 to 200 by the label reach, its spoken digits 44 to 359 at 1 GiB and 41 to 359 at 4
+GiB by the population (the practice arm's 384 unchanged). The label reach has no bound: on the retention arm's 4 GiB state `total
+= 12 + 3 = ` ran over 14 minutes of a core unanswered, and that reading was stopped. The practice arm's fall waits on a hearing of
+its own, and the 4 GiB states were heard without `earned`: reading them again mends neither.
+
 ### The practice arm
 
 | Measure | 87 MB | 256 MiB | 1 GiB | 2 GiB | 4 GiB |
@@ -346,8 +359,8 @@ of what was heard, squared (level 0's had grown 193 to 391 MB from 1 to 2 GiB); 
 the bottom medium, 0.09% apart), against 14,280 and 14,416 at 2 GiB before; both arms then answered 832 of 832 numerical rows.
 Those readings, and Astra's at 87 MB to 2 GiB, are in the README at `e16aa5880`.
 
-**The instance on the six December hearings** (each fold's mixed world heard by the athena program, each speaker held back in
-turn, beside main `b3550e2ca`'s receipts on the same folds): 900 exact rows won and 191 lost. The name after a fronting clause 24
+**The instance on the six December hearings**, with `earned` as it stands again (each fold's mixed world heard by the athena
+program, each speaker held back in turn, beside main `b3550e2ca`'s receipts on the same folds): 900 exact rows won and 191 lost. The name after a fronting clause 24
 to 768 of 768, open code rows closed 767 to 933 of 1,438, written digits 2,902 to 2,906 and spoken 2,170 to 2,193 of 3,000; longer
 completions 175 to 85 of 390, fresh code names 60 to 48 of 72.
 
