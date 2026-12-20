@@ -2202,6 +2202,32 @@ static size_t frame(const Steps *s, const Try *t, const Try *num, size_t *out) {
     return n;
 }
 
+/* The frame of the labels that begin as the line after the reveal does so far (given, written kinds; past a label's length it is
+ * all of it): a reading whose labels came in two frames writes in the one the line has begun (the division lines of curriculum
+ * v3 heard ` 15` and five more, and `4` and `2` from lines that had no space: no kind began them all, and `7` could not follow the
+ * `= ` written). None that begins so: the frame of them all. */
+static size_t frame_begun(const Steps *s, const Try *t, const Try *num, const size_t *given, size_t written, size_t *out) {
+    size_t n = 0, shortest = NONE, first = NONE, *begun = nought(t->n_labels + 1, sizeof *begun);
+    for (size_t j = 0; j < t->n_labels; j++) {
+        if (!numeral_ends(s, num, t->label[j], t->label_n[j])) continue;
+        size_t m = written < t->label_n[j] ? written : t->label_n[j], i = 0; /* the kinds no digit written, up to the numeral */
+        while (i < m && (given[i] >= s->kinds || num->digit[given[i]] == NONE) && given[i] == t->label[j][i]) i++;
+        if (i < m && (given[i] >= s->kinds || num->digit[given[i]] == NONE)) continue;
+        begun[j] = 1, shortest = t->label_n[j] < shortest ? t->label_n[j] : shortest;
+        if (first == NONE) first = j;
+    }
+    if (first == NONE) return free(begun), frame(s, t, num, out);
+    for (size_t i = 0; i < shortest; i++) {
+        size_t k = t->label[first][i];
+        bool all = k >= s->kinds || num->digit[k] == NONE;
+        for (size_t j = first + 1; j < t->n_labels && all; j++) all = !begun[j] || t->label[j][i] == k;
+        if (!all) break;
+        out[n++] = k;
+    }
+    free(begun);
+    return n;
+}
+
 /* The mark read as a product, on the ring the steps are solved on: the label's worth is the worth before the mark times the worth
  * after it, in the numerals a kept placed reading gives. Foretold where it holds; where it does not, a label got wrong, and the
  * try ends where it has foretold fewer than the places a wrong one. It needs the worths from a kept sum, and nothing else. */
@@ -3580,9 +3606,9 @@ static size_t foretold(const Steps *s, Course *c, Try *t, size_t from, size_t at
         if (!value(s, nt, line + from, q - from, &a) || !value(s, nt, line + q + 1, at - q - 1, &b)) return NONE;
         if (t->read == READ_PRODUCT) p = hold_product(a, b, "a product");
         else if (!order_read(t->read, a, b, &p)) return NONE;
-        size_t shortest = NONE, len, n_digits = 0, *say, rev[SPAN_PLACES + 1];
-        for (size_t j = 0; j < t->n_labels; j++) shortest = t->label_n[j] < shortest ? t->label_n[j] : shortest;
-        say = nought((shortest != NONE ? shortest : 0) + SPAN_PLACES + 1, sizeof *say), len = frame(s, t, nt, say);
+        size_t longest = 0, len, n_digits = 0, *say, rev[SPAN_PLACES + 1];
+        for (size_t j = 0; j < t->n_labels; j++) longest = t->label_n[j] > longest ? t->label_n[j] : longest;
+        say = nought(longest + SPAN_PLACES + 1, sizeof *say), len = frame_begun(s, t, nt, line + at + 1, written, say);
         do {
             size_t d = p % nt->base, k = kind_of_digit(s, nt, d);
             rev[n_digits++] = k, p /= nt->base;
