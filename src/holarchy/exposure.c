@@ -28,12 +28,19 @@ bool warrant_step(Warrant *w, size_t incumbent, size_t alternative) {
     return true;
 }
 
-size_t exposure_rate(size_t hits, size_t n) {
+size_t exposure_prior(Tube observed, size_t prior) {
     size_t unit = (size_t)1 << HOLD_FRACTION;
-    if (hits > n) refuse("more returns than observations");
+    if (!prior || prior >= unit) refuse("a closed prior");
+    size_t n = hold_sum(observed.carried, observed.missed, "an observed contact");
     size_t den = hold_sum(n, 1 + 1, "the two possible continuations");
-    size_t q = (size_t)((unsigned __int128)(hits + 1) * unit / den);
+    size_t q = (size_t)(((unsigned __int128)observed.carried * unit + prior + prior) / den);
     return q ? q : 1;
+}
+
+size_t exposure_rate(size_t hits, size_t n) {
+    if (hits > n) refuse("more returns than observations");
+    Tube observed = {.carried=hits,.missed=n-hits};
+    return exposure_prior(observed, (size_t)1 << (HOLD_FRACTION-1));
 }
 
 static size_t returned(size_t p, size_t y) {

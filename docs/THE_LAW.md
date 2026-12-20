@@ -1198,6 +1198,42 @@ score is obtained by raising the share to $a$ only when it exceeds
 $q$. Membership in a set can be represented by bits. The evidence
 that chose the set and the evidence that tests it must stay distinct.
 
+## The scope of a review
+
+The neighbourhood of a register uses age, bracket, neighbour and cue,
+in that order. Its reviewer also sees age and bracket. It then reads
+the width of the earlier prediction, order, number shared and number
+available before the neighbour and cue. Only an open prefix contributes
+to a rate. Consequently the first six fields of the review do not
+distinguish two contacts that differ only in their neighbours or cues.
+
+Keep track of which fields supplied the winning rate. The review still
+has to earn the right to revise it. If the review includes all those
+fields it can replace the forecast. If a field is missing, let it
+divide the two counts reserved for possible outcomes. With $a$ hits,
+$b$ misses and a proposal $p$ on a wave of $W$ intervals, the offer is
+
+$$
+\left\lfloor\frac{aW+2p}{a+b+2}\right\rfloor .
+$$
+
+As with the ordinary [exposure rate](../src/holarchy/exposure.c),
+raise a rounded zero to one. A neutral proposal recovers the original
+rate. Moving the prior all the way to one side leaves every observed
+count on its own side. Before raising a zero, the two opposite quotients
+add to the whole wave when the remainder vanishes, and to one
+less otherwise. The two remainders together supply the missing interval.
+
+[Occupation](../lean/HolonicsResearch/HNN/Occupation.lean) proves these
+facts and a distinct time-budget bound. Suppose a start inside a band
+occupies $d$ ticks, an outside step one, and the band is allowed a
+fraction $b/W$ of occupied time. Of $W$ starts, at most
+$\lfloor Wb/(b+d(W-b))\rfloor$ can go inside. If even one position
+per live inside exit exceeds this bound the two requirements conflict.
+The distinction between a share of starts and a share of occupied time
+matters when interpreting a measured frequency. The latter bound alone
+does not justify changing a learned entrance frequency.
+
 ## How long a return lasts
 
 Reaching a cycle and staying in it are different observations. A repeated

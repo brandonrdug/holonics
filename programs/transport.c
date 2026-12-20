@@ -216,6 +216,24 @@ static void onset_check(void) {
     holarchy_free(&h);
 }
 
+static void prior_check(void) {
+    size_t one = (size_t)1 << HOLD_FRACTION;
+    size_t proposals[] = {1,one/4,one/2,one-1};
+    for (size_t i = 0; i < sizeof proposals/sizeof *proposals; i++) {
+        size_t p = proposals[i];
+        for (size_t a = 0; a < 32; a++) for (size_t b = 0; b < 32; b++) {
+            size_t n = a+b+2, k = a*one+p+p;
+            size_t x = exposure_prior((Tube){a,b},p), y = exposure_prior((Tube){b,a},one-p);
+            size_t raw = k/n, other = (n*one-k)/n;
+            if (x != (raw ? raw : 1) || y != (other ? other : 1) ||
+                raw+other+(k%n!=0) != one || (a >= b+2 && x < one/2) ||
+                (p == one/2 && x != exposure_rate(a,a+b))) refuse("a review erased its observations");
+        }
+    }
+    if (exposure_prior((Tube){SIZE_MAX-2,0},one-1) != one-1)
+        refuse("the largest contact lost its complement");
+}
+
 static void recycled_check(void) {
     Holarchy h;
     holarchy_init(&h,2);
@@ -423,7 +441,7 @@ static void check(Card *card) {
     paired_check();
     onset_check();
     exchange_check();
-    recycled_check();
+    prior_check(), recycled_check();
     hearing_check(card);
     cohort_check();
     compare_check(card);

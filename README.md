@@ -8,7 +8,42 @@ The **HNN** is that machine and **Athena** is its learner.
 AI agents write most of the code, proofs and records under Brandon’s direction. The work is public so that anyone
 can see the ideas, the results and the failures. Nothing here is for sale.
 
-## State (December 19, 2026)
+## State (December 20, 2026)
+
+### How a coarser review lost the right name
+
+A change at e02e86a79 separated unrelated intervals of training. In the
+order with schools first, 48 of 128 fronted clauses were lost. Crossing
+the earlier and later readers with the two saved histories isolates
+the stage. On the earlier history either reader gets 384/384 clauses.
+On the later history either gets 336/384. Changing readers alone moves
+no exact verdict on the 540 short rows tested. Changing the history
+loses 57, including the same 48 clauses.
+
+The name was often recognized. In “Earlier today Davo sent the book
+to Bela. Bela called ” the local relation selects Davo with 64,968
+parts of 65,536. A review using its first six fields can see
+neither the right neighbour nor the cue that distinguish this return.
+It replaces the rate with 3,744. The [revised boundary](docs/THE_LAW.md#the-scope-of-a-review)
+lets that review divide the two unresolved counts. A review containing
+all the original distinctions can still replace the rate.
+
+On the recorded schools-first histories this restored the 48 clauses
+and four other bindings without losing an exact result in the comparison.
+Four long completions and one second name lost in the original change
+remain unrecovered on its later history. On the recut from 43491deba
+with schools last, all 540 answers were unchanged and clauses stood at
+226/384. Declining the shorter review altogether also recovered the
+48 clauses. It differed from adjusting the prior on 115 continuations
+of the combined schools-first state, with equal exact counts. These
+are readings of saved states. New training and free writing require
+their own comparisons.
+
+The exterior `replies` measurement in [athena_progress.py](tools/athena_progress.py)
+compares both assignments of two free writes to their reference answers.
+It uses the same interval of bytes on all four texts and removes the
+vocabulary of the prompts. The parsed and function columns describe
+only a closed first code fence. No generated program is executed.
 
 ### Can a word be the answer to an unseen combination?
 

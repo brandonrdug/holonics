@@ -2279,9 +2279,12 @@ static size_t contact_after(const Registers *r, const size_t *a) {
     return acquaintance(r,a[REG_NEXT]);
 }
 
+typedef struct { size_t fields; Tube observed; } Contact;
+
 /* Marginalise the left and absolute position of a previous register.
- * The same right contact can be recognised under a new opening. */
-static size_t neighbourhood(Registers *r, const size_t *a, size_t cue, size_t age, size_t outcome) {
+ * The same right contact can be recognised under a new opening.
+ * Keep the observations at the prefix that actually quoted the rate. */
+static size_t neighbourhood(Registers *r, const size_t *a, size_t cue, size_t age, size_t outcome, Contact *paid) {
     size_t fields[CONTACT_FIELDS] = {age, a[REG_OPEN], contact_after(r,a), cue};
     Runs *R = &r->cross;
     size_t at = 0, chance = 0;
@@ -2295,7 +2298,10 @@ static size_t neighbourhood(Registers *r, const size_t *a, size_t cue, size_t ag
         } else {
             Tube a = r->rates[at];
             size_t n = a.carried + a.missed;
-            if (n > hold_places(n)) chance = exposure_rate(a.carried,n);
+            if (n > hold_places(n)) {
+                chance = exposure_rate(a.carried,n);
+                if (paid) *paid = (Contact){i+1,a};
+            }
         }
     }
     return chance;
@@ -2496,18 +2502,20 @@ static size_t reciprocal(Registers *r, Reach *g, Overlap o, size_t from, size_t 
 static void crossing(Registers *r, Reach *g, Overlap o, size_t from, size_t length) {
     if (!o.shared) return;
     bool learn = from != NONE;
+    Contact paid = {0};
     size_t best = NONE, strength = 0, free_count = 0, age = hold_places(o.age);
     size_t cue = acquaintance(r,g->last);
     for (size_t k = o.from; k < o.to; k++) {
         const size_t *a = reg_at(g,k);
         if (!available(g,a)) continue;
-        size_t chance = neighbourhood(r,a,cue,age,NONE);
+        Contact here = {0};
+        size_t chance = neighbourhood(r,a,cue,age,NONE,&here);
         if (!learn && r->traced) {
             fprintf(stderr, "CONTACT %s role=%zu span=%zu+%zu after=%zu before=%zu cue=%zu age=%zu strength=%zu\n",
                     r->traced,k,a[REG_AT],a[REG_LEN],a[REG_LEFT],contact_after(r,a),cue,o.age,chance);
         }
         free_count++;
-        if (best == NONE || chance > strength) best = k, strength = chance;
+        if (best == NONE || chance > strength) best = k, strength = chance, paid = here;
     }
     if (best == NONE) return;
     const size_t *a = reg_at(g,best);
@@ -2515,7 +2523,19 @@ static void crossing(Registers *r, Reach *g, Overlap o, size_t from, size_t leng
                         hold_places(o.shared), hold_places(free_count), contact_after(r,a), cue};
     size_t hit = learn ? (size_t)equals_next(g,a,from,length) : NONE, depth;
     size_t p = exposure(&r->role, address, sizeof address / sizeof *address, hit, &depth);
-    if (r->review && strength) p = reviewed(&r->check_role,strength,p,hit);
+    if (r->review && strength) {
+        p = reviewed(&r->check_role,strength,p,hit);
+        /* A review can replace a forecast when it sees all the
+         * distinctions behind it. A shorter view may revise its
+         * prior. The extra fields between bracket and neighbour
+         * do not give the reviewer the neighbour or its cue. */
+        static const size_t match[CONTACT_FIELDS] = {
+            [CONTACT_AGE]=ROLE_AGE, [CONTACT_BRACKET]=ROLE_BRACKET,
+            [CONTACT_NEIGHBOUR]=ROLE_NEIGHBOUR, [CONTACT_CUE]=ROLE_CUE
+        };
+        if (!learn && p != strength && paid.fields && depth <= match[paid.fields-1])
+            p = exposure_prior(paid.observed,p);
+    }
     if (r->exchange_rule != NO_EXCHANGE) {
         size_t choice = NONE;
         size_t relation = reciprocal(r,g,o,from,length,cue,age,&choice);
@@ -2528,7 +2548,7 @@ static void crossing(Registers *r, Reach *g, Overlap o, size_t from, size_t leng
         /* All rivals were read before the first count from this unit. */
         for (size_t k = o.from; k < o.to; k++) {
             const size_t *b = reg_at(g,k);
-            if (available(g,b)) (void)neighbourhood(r,b,cue,age,equals_next(g,b,from,length));
+            if (available(g,b)) (void)neighbourhood(r,b,cue,age,equals_next(g,b,from,length),NULL);
         }
     } else if ((depth || (r->review && strength)) && p > ((size_t)1 << (HOLD_FRACTION-1))) {
         g->told = best, g->at = 0, g->hits = p, g->tries = (size_t)1 << HOLD_FRACTION;
