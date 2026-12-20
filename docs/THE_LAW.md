@@ -992,6 +992,38 @@ counts each contributing pair once. Thus the full inner product can be
 obtained from sixteen counts without building the quadratic list of pairs.
 For restricted exchanges form these counts inside each allowed group.
 
+**Spending a return.** The experimental [hold](../src/hold/crossing.c)
+reads two successive occurrences of the separator that ends a question
+and the units between them. It uses the rarest unit of this section to
+find the first match with observations on both sides at each retained
+place. Only an earlier part of the question can nominate a cue. Units of
+the section itself are excluded. On each side take up to a span, stopping
+at the edge of that place. One bit records presence on each side.
+Repeated appearances within the same side count once. With unequal
+lengths the event is presence in the available part of the span.
+
+Let H be the number of units heard. For a cue take the projected increment
+$\lfloor Hx_* /(LN)\rfloor$ derived above. At this resolution keep only
+positive increments. Read their responses to the same set of exchanges.
+Divide the product of each increment and $G_{ii}^2$ by its row pressure
+$\sum_j G_{ij}^2$. Round down again. The sum of all such grants is bounded
+by H times the response rank. The [calculation](../src/hold/crossing.c)
+uses two planes of bits per cue and place, complement counts and a
+[Count](../src/number/number.h) for the final products and division.
+It needs no list of exchanged messages.
+
+Before the first letter the [holarchy](../src/holarchy/holarchy.c) adds
+each remaining lexical grant to the corresponding spelling in the held
+class. Its first completion spends the entire addition. The usual class
+then supplies its ordinary amount, including any earlier spending.
+A unit absent from the class returns to the shared count. The existing
+spelling sums and draw counts record the result across a save. The first
+prompt and that class remain the only source of these additions until
+another hearing. The rank bound controls how much can be added. The
+conditional score guarantee concerns the presence estimate before
+projection, sharing and subsequent spelling decisions. A grant says
+nothing about whether a particular sentence will make sense.
+
 ## How long a return lasts
 
 Reaching a cycle and staying in it are different observations. A repeated
