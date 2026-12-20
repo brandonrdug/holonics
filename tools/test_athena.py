@@ -78,6 +78,29 @@ class Fixture(unittest.TestCase):
         self.assertEqual(tuple(sum(sizes[:n]) for n in (1,3,9,33)),curriculum.STAGES)
         self.assertTrue(all(0<n<=128*curriculum.MIB for n in sizes))
 
+    def test_pairwise_free_replies(self):
+        panel = {"a":(b"dune",b"oak dune"),"x":(b"sea",b"oak dune"),
+                 "b":(b"sea",b"elm sea"),"y":(b"dune",b"elm sea")}
+        rows = [("a","x","0","8"),("b","y","0","7")]
+        read = lambda a,b: progress.correspondence(panel,{"a":a,"b":b},rows)[1:4]
+        self.assertEqual(read(b"oak      ",b"elm    "),[1,0,0])
+        self.assertEqual(read(b"elm      ",b"oak    "),[0,0,1])
+        self.assertEqual(read(b"dune     ",b"sea    "),[0,1,0])
+        self.assertEqual(read(b"       oak",b"       elm"),[0,1,0])
+        self.assertEqual(progress.words("Straße!".encode()),{"strasse"})
+        self.assertEqual(progress.words(b"\xff"+"café car".encode(),1,6),{"café"})
+        self.assertFalse(progress.words(b"\xff"+"café car".encode(),2,8))
+        with self.assertRaises(ValueError):
+            read(b"",b"")
+        with self.assertRaises(ValueError):
+            progress.correspondence(panel,{"a":b"oak     "},rows[:1]*2)
+
+    def test_parse_is_not_execution(self):
+        self.assertEqual(progress.fenced(b"```python\nraise Exception('test')\n```"),(1,1,1,0))
+        self.assertEqual(progress.fenced(b"```python\ndef add(x): return x\n```"),(1,1,1,1))
+        self.assertEqual(progress.fenced(b"```python\ndef f(:\n```"),(1,1,0,0))
+        self.assertEqual(progress.fenced(b"```python\npass"),(1,0,0,0))
+
     def test_python_codes_keeps_opening_out_of_request(self):
         row = dict(instruction=' Choose a value ', input='Here is one.', output='v = 5',
                    text='a field with both voices')
