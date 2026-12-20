@@ -174,6 +174,21 @@ theorem diagonal {R : Submodule ℚ (U × V)} {name : L → V} {i j : L}
 
 end Rectangle
 
+/-- The length of a frame limits where it is observed. Its width d
+counts coordinates over all observations. The C test for a square
+per pivot or cell uses division to avoid overflowing the product. -/
+theorem room (n d k : ℕ) (hd : 0 < d) :
+    (d ≤ n/d/d ∧ k ≤ n/d/d) ↔ d*d * max d k ≤ n := by
+  rw [← max_le_iff,Nat.le_div_iff_mul_le hd,Nat.le_div_iff_mul_le hd]
+  rw [show max d k*d*d = d*d*max d k by ring]
+
+/-- Early refusal cannot discard a frame affordable at the end. -/
+theorem paid_prefix {n d k D K : ℕ} (hd : 0 < d) (a : d ≤ D) (b : k ≤ K)
+    (paid : D ≤ n/D/D ∧ K ≤ n/D/D) : d ≤ n/d/d ∧ k ≤ n/d/d := by
+  rw [room n d k hd]
+  have limit := (room n D K (hd.trans_le a)).mp paid
+  exact (Nat.mul_le_mul (Nat.mul_le_mul a a) (max_le_max a b)).trans limit
+
 #print axioms detectable
 #print axioms needed
 #print axioms from_bank
@@ -181,5 +196,7 @@ end Rectangle
 #print axioms withdraw
 #print axioms test
 #print axioms diagonal
+#print axioms room
+#print axioms paid_prefix
 
 end Holonics.Completion

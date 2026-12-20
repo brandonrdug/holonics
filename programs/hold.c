@@ -208,12 +208,14 @@ static void returns_check(void) {
 
 /* The input alphabets and the output names have separate
  * coordinates. Withhold both orders. */
-enum Fixture { ORDINARY, REVERSED, SINGLE, PRESENT, CONFLICT, TAIL, FOLDED, INCIDENTAL };
+enum Fixture { ORDINARY, REVERSED, SINGLE, PRESENT, CONFLICT, TAIL, FOLDED, INCIDENTAL,
+               EXACT_ROOM, ONE_SHORT, NO_TIME };
 
 static Completion complete(enum Fixture trial) {
     enum { N = 5, FIRST = N+N, MARK = FIRST+N+N-1, EDGE, STOP, OTHER, FILL, ALL };
     const size_t names[] = {2,7,5,4,8,0,6,1,3};
-    Hold h = {.span=32, .n_sym=ALL};
+    Hold h = {.span=trial==NO_TIME ? 3 : trial>=EXACT_ROOM ? 4 : 32, .n_sym=ALL};
+    size_t seen = 0;
     for (size_t pass = 0; pass < 4; pass++) {
         if (trial != SINGLE) hold_enter(&h,pass);
         for (size_t j = 0; j < N*N; j++) {
@@ -223,9 +225,16 @@ static Completion complete(enum Fixture trial) {
             if (trial == CONFLICT && !pass && !k) y++;
             size_t v[] = {a, b+N, MARK, EDGE, FIRST+names[y], trial == TAIL && !pass && k == 1 ? OTHER : STOP};
             for (size_t i = 0; i < sizeof v/sizeof *v; i++) hold_heed(&h,v[i]);
-            /* Supply the working room of the test chart. */
-            for (size_t i = 0; i < N*N*N; i++) hold_heed(&h,FILL);
+            seen += sizeof v/sizeof *v;
+            if (trial < EXACT_ROOM) for (size_t i = 0; i < N*N*N; i++) hold_heed(&h,FILL);
         }
+    }
+    if (trial >= EXACT_ROOM) {
+        /* Two input alphabets, nine output names and two cells
+         * withheld. The chart is wider than the time window. */
+        size_t width = FIRST + sizeof names/sizeof *names;
+        size_t room = width*width*(N*N-2);
+        for (size_t i = seen; i < room-(trial==ONE_SHORT); i++) hold_heed(&h,FILL);
     }
     hold_index(&h,h.n_seq);
     size_t q[] = {1,N+2,MARK};
@@ -241,6 +250,9 @@ static void completion_check(void) {
         c.tests != a.tests || c.endings) refuse("the witnessed frame depended on order or gave a disputed ending");
     if (complete(SINGLE).tests || complete(PRESENT).tests || complete(CONFLICT).tests ||
         complete(FOLDED).tests || complete(INCIDENTAL).tests) refuse("a frame without independent support");
+    Completion exact = complete(EXACT_ROOM);
+    if (exact.tests != a.tests || exact.endings != a.endings ||
+        complete(ONE_SHORT).tests || complete(NO_TIME).tests) refuse("a frame charged to the wrong dimension");
 }
 
 int main(int argc, char **argv) {
