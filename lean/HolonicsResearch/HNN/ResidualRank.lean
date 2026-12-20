@@ -1,5 +1,6 @@
 import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
+import Mathlib.Algebra.Field.ZMod
 import Mathlib.Tactic.Module
 
 /-!
@@ -111,7 +112,128 @@ theorem capacity (m : Matrix I J K) (nz : charge m ≠ 0)
   rw [← rank m nz, through]
   exact (Matrix.rank_mul_le_left left right).trans left.rank_le_card_width
 
+/-- The mass of a table can vanish on reduction, even when it is
+nonzero in the original units. An individual entry can serve as a
+local reference instead. The new coordinates are literal minors. -/
+def pinned (m : Matrix I J K) (a : I) (b : J) : Matrix I J K :=
+  Matrix.of fun i j => m a b * m i j - m i b * m a j
+
+theorem pinned_rank (m : Matrix I J K) (a : I) (b : J) (h : m a b ≠ 0) :
+    m.rank = 1 + (pinned m a b).rank := by
+  classical
+  let e : J → K := Pi.single b 1
+  let l : (I → K) →ₗ[K] K := LinearMap.proj a
+  have col (i : I) : m.mulVecLin e i = m i b := by
+    simp [e,Matrix.mulVec_single]
+  have hl : l (m.mulVecLin e) ≠ 0 := by
+    exact (col a).trans_ne h
+  have eq : (pinned m a b).mulVecLin = remainder m.mulVecLin e l := by
+    apply LinearMap.ext
+    intro x
+    funext i
+    change _ = m.mulVecLin e a * m.mulVecLin x i - m.mulVecLin x a * m.mulVecLin e i
+    rw [col, col, mul_comm (m.mulVecLin x a)]
+    simp only [Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, pinned, Matrix.of_apply,
+      sub_mul, Finset.sum_sub_distrib, mul_assoc, ← Finset.mul_sum]
+  unfold Matrix.rank
+  rw [eq]
+  exact dimensions _ _ _ hl
+
 end Table
+
+/-- Three labels, each going once to both others. Every marginal
+vanishes modulo two. The minor at the first two labels survives. -/
+def off : Matrix (Fin 3) (Fin 3) (ZMod 2) :=
+  Matrix.of fun i j => if i = j then 0 else 1
+
+theorem blind_chart : charge off = 0 ∧ (∀ i j, current off i j = 0) ∧
+    off 0 1 ≠ 0 ∧ pinned off 0 1 1 0 ≠ 0 := by
+  simp only [Fin.forall_fin_succ, Fin.forall_fin_zero, and_true]
+  decide
+
+section Three
+
+/-! Three spatial sites with arbitrary local weights. P, Q and R are
+the alphabets shared along their three edges. Across one cut two edge
+labels suffice. Multiplying the three bounds charges each edge twice.
+All equalities here are exact and over the chosen field. -/
+
+open Matrix Fintype
+variable {X P Q R : Type*} [Fintype X] [Fintype P] [Fintype Q] [Fintype R]
+  (a : X → P → Q → K) (b : X → Q → R → K) (c : X → R → P → K)
+
+def triangle (x y z : X) : K := ∑ p, ∑ q, ∑ r, a x p q * b y q r * c z r p
+
+omit [Fintype X] in
+theorem rotate (x y z : X) :
+    triangle a b c x y z = triangle b c a y z x := by
+  unfold triangle
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun q _ => ?_
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun p _ => by ring
+
+/-- Ask the other two sites to return the same label. This measurement
+may see fewer directions than the whole flattening. -/
+def response : Matrix X X K := of fun x y => triangle a b c x y y
+
+theorem response_rank : (response a b c).rank ≤ card P * card Q := by
+  let left : Matrix X (P × Q) K := of fun i pq => a i pq.1 pq.2
+  let right : Matrix (P × Q) X K := of fun pq j => ∑ r, b j pq.2 r * c j r pq.1
+  have eq : response a b c = left * right := by
+    ext i j
+    simp only [response, triangle, mul_apply, left, right, of_apply, Fintype.sum_prod_type,
+      Finset.mul_sum, mul_assoc]
+  rw [eq, ← Fintype.card_prod]
+  exact (rank_mul_le_left left right).trans left.rank_le_card_width
+
+theorem shared :
+    (response a b c).rank * (response b c a).rank * (response c a b).rank ≤
+      (card P * card Q * card R)^2 := by
+  calc
+    _ ≤ (card P * card Q) * (card Q * card R) * (card R * card P) :=
+      Nat.mul_le_mul (Nat.mul_le_mul (response_rank a b c) (response_rank b c a))
+        (response_rank c a b)
+    _ = _ := by ring
+
+/-- A site can lose its total mass on reducing modulo the characteristic.
+The three local references need only survive individually. -/
+theorem three_pivots (x y z : X)
+    (hx : response a b c x x ≠ 0) (hy : response b c a y y ≠ 0) (hz : response c a b z z ≠ 0) :
+    (1 + (pinned (response a b c) x x).rank) *
+      (1 + (pinned (response b c a) y y).rank) *
+      (1 + (pinned (response c a b) z z).rank) ≤ (card P * card Q * card R)^2 := by
+  rw [← pinned_rank _ _ _ hx, ← pinned_rank _ _ _ hy, ← pinned_rank _ _ _ hz]
+  exact shared a b c
+
+/-- A common label among three sites. There is no approximation
+hypothesis and the conclusion only concerns this single product. -/
+theorem copy_bound [DecidableEq X]
+    (h : ∀ x y z, triangle a b c x y z = if x = y ∧ y = z then 1 else 0) :
+    (card X)^3 ≤ (card P * card Q * card R)^2 := by
+  have ha : response a b c = 1 := by
+    ext i j
+    simp [response, h, one_apply]
+  have hb : response b c a = 1 := by
+    ext i j
+    simp [response, ← rotate a b c, h, one_apply, eq_comm]
+  have hc : response c a b = 1 := by
+    ext i j
+    simp [response, rotate c a b, h, one_apply, eq_comm]
+  simpa [ha,hb,hc,pow_succ] using shared a b c
+
+theorem bits [DecidableEq X]
+    (h : ∀ x y z, triangle a b c x y z = if x = y ∧ y = z then 1 else 0)
+    (n i j k : ℕ) (hn : 2^n ≤ card X)
+    (hi : card P ≤ 2^i) (hj : card Q ≤ 2^j) (hk : card R ≤ 2^k) :
+    3*n ≤ 2*(i+j+k) := by
+  have cut := (Nat.pow_le_pow_left hn 3).trans ((copy_bound a b c h).trans
+    (Nat.pow_le_pow_left (Nat.mul_le_mul (Nat.mul_le_mul hi hj) hk) 2))
+  rw [← pow_add, ← pow_add, ← pow_mul, ← pow_mul] at cut
+  have := (pow_le_pow_iff_right₀ (by decide : (1 : ℕ) < 2)).mp cut
+  omega
+
+end Three
 
 section Pairing
 
@@ -158,6 +280,10 @@ end Pairing
 
 #print axioms dimensions
 #print axioms capacity
+#print axioms pinned_rank
+#print axioms blind_chart
+#print axioms three_pivots
+#print axioms bits
 #print axioms pairing_det
 
 end Holonics.ResidualRank

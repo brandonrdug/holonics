@@ -664,6 +664,26 @@ geometric costs. Even the encoding of an outcome matters. Replacing an indicator
 uses the constant channel as well as x. An invertible linear change on the two original site
 spaces would preserve rank.
 
+What if Z vanishes in the chosen field? Take any surviving entry $M_{ab}$.
+The table $M_{ab}M_{ij}-M_{ib}M_{aj}$ has rank exactly one less than M.
+For three labels, take every transition between different labels once. Modulo two,
+every row and column sum is zero and the current defined by total mass is silent.
+The minor on the first two labels is still a unit.
+
+The [three-site calculation](../lean/HolonicsResearch/HNN/ResidualRank.lean)
+uses a triangle whose edges share labels from alphabets P, Q and R. Each site
+assigns a field element to its own output and the labels on its two edges.
+Multiply the three assignments and sum over the edge labels. Ask the other two
+sites for a common output and form the response matrix of the remaining site.
+Its rank is at most the product of the sizes of its two adjacent alphabets.
+Multiplying the three bounds charges each edge twice. In particular, if the
+joint table is one for three equal outputs and zero otherwise, each response
+is the identity. Sharing n bits this way requires at least 3n/2 bits across the
+three edges in total. This covers one exact contraction on the unit triangle.
+It also gives a bound from the three residual ranks with a separate visible
+pivot at each site. A sum of contractions or either approximation error in the
+preprint needs a further argument.
+
 The [finite rank and pairing results](../lean/HolonicsResearch/HNN/ResidualRank.lean) apply to any
 linear receiver with a reference vector e visible to a measurement l. One can remove the direction
 of f(e) by taking l(f(e))f(x) − l(f(x))f(e). For a table of pairings with nonzero pivot a,
