@@ -2,6 +2,7 @@
 
     python3 tools/athena_progress.py DIR/p00 DIR/p02 DIR/p08 DIR/p32
     python3 tools/athena_progress.py contrast PAIRED EXCHANGED RANGES.tsv
+    python3 tools/athena_progress.py continuity FIRST.bin REPORT [REPORT ...]
 
 The exclusion screen protects aligned reference windows. The provenance
 receipt separately finds *all* literal text windows of that width, including
@@ -25,9 +26,17 @@ interaction subtracts the exchanged gap before rounding.
 When a prompt reappears with another target, any recorded free writes
 must agree up to their common length. On identical forced prefixes the
 raw offers for the same next byte must also agree.
+
+Continuity trains a byte trigram table per source of the first lesson
+using its companion .tsv. It reads each third of the free reply up to
+the length of the reference, without the prompt, and counts the thirds
+most cheaply described by the expected source. The reference itself is
+tested too. The resulting style scores cannot establish correctness
+or understanding.
 """
-from collections import defaultdict
+from collections import Counter, defaultdict
 import csv
+from functools import cache
 from pathlib import Path
 import sys
 
@@ -120,7 +129,7 @@ def matched(records):
             yield [measure+"-mb",kind,rows,n,*[v*1000//(n<<reads.FRACTION) if n else "-" for v in totals],better,worse]
 
 
-def writing(folder):
+def issued(folder):
     from athena_checkpoint import writing_cost
     panel, costs = {}, {}
     writes, raw = {}, {}
@@ -166,7 +175,93 @@ def writing(folder):
                 if x != z:
                     raise ValueError("same prefix and next byte received different prices")
         asked[q].append(k)
+    return panel, costs, writes
+
+
+def writing(folder):
+    panel, costs, _ = issued(folder)
     return panel, costs
+
+
+def trigrams(block):
+    b = memoryview(block)
+    return ((x << 16) + (y << 8) + z for x,y,z in zip(b,b[1:],b[2:]))
+
+
+def source_reader(parts):
+    """Count inside each supplied interval. A distinct continuation
+    contributes one escape, shared uniformly over the byte alphabet."""
+    counts = defaultdict(Counter)
+    for name, block in parts:
+        name = {"libri":"transcript","wikidata":"wiki"}.get(name,name)
+        if name in LONG and len(block)>=3:
+            counts[name].update(trigrams(block))
+    if len(counts)<2:
+        raise ValueError("need at least two sources with trigrams")
+    models = []
+    for name, triples in counts.items():
+        pairs, kinds = Counter(), Counter()
+        for k, n in triples.items():
+            pairs[k>>8] += n
+            kinds[k>>8] += 1
+        models.append((name,triples,pairs,kinds))
+
+    @cache
+    def prices(k):
+        result = []
+        for _, triples, pairs, kinds in models:
+            n, d = pairs[k>>8], kinds[k>>8]
+            result.append(reads.lg((n+d)*256)-reads.lg(triples[k]*256+d)
+                          if n else 8<<reads.FRACTION)
+        return result
+
+    def read(block):
+        totals = [0]*len(models)
+        for k in trigrams(block):
+            for i,cost in enumerate(prices(k)):
+                totals[i] += cost
+        least = min(totals)
+        if totals.count(least)!=1:
+            return None
+        return models[totals.index(least)][0]
+    return set(counts), read
+
+
+def continuity(first, folders):
+    from athena_trace import intervals
+    kinds, read = source_reader(intervals([first]))
+    original = None
+
+    def score(label, panel, values):
+        counts = defaultdict(lambda: [0]*7)
+        for k, (_, ref) in panel.items():
+            kind = k.partition(":")[0]
+            if kind not in kinds:
+                continue
+            n = len(ref)
+            if n < 9 or k not in values or len(values[k]) < n:
+                raise ValueError("need three complete thirds for "+k)
+            text = values[k]
+            selected = [read(text[j*n//3:(j+1)*n//3]) for j in range(3)]
+            hits = [found==kind for found in selected]
+            adjacent = sum(a is not None and a==b for a,b in zip(selected,selected[1:]))
+            for group in (kind,"all"):
+                for i,v in enumerate([1,*hits,all(hits),adjacent==2,adjacent]):
+                    counts[group][i] += v
+        if not counts:
+            raise ValueError("no measured source rows")
+        for group in sorted(counts):
+            yield [label,group,*counts[group]]
+
+    yield ["report","source","rows","first","middle","last","all_correct","one_source","adjacent"]
+    for folder in folders:
+        panel, _, writes = issued(folder)
+        if original is None:
+            original = panel
+            yield from score("reference",panel,{k:y for k,(_,y) in panel.items()})
+        elif panel != original:
+            raise ValueError("different panels")
+        yield from score(str(folder),panel,writes)
 
 
 def contrast(paired, exchanged, ranges):
@@ -209,7 +304,11 @@ def contrast(paired, exchanged, ranges):
 if __name__ == "__main__":
     if len(sys.argv)<3:
         raise SystemExit(__doc__)
-    if sys.argv[1] == "contrast":
+    if sys.argv[1] == "continuity":
+        if len(sys.argv) < 4:
+            raise SystemExit(__doc__)
+        result = continuity(Path(sys.argv[2]),map(Path,sys.argv[3:]))
+    elif sys.argv[1] == "contrast":
         if len(sys.argv) != 5:
             raise SystemExit(__doc__)
         with Path(sys.argv[4]).open(encoding="utf8") as f:

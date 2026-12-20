@@ -76,6 +76,25 @@ class Fixture(unittest.TestCase):
         with self.assertRaises(ValueError):
             progress.writing(self.root)
 
+    def test_source_continuity_counts_blind_thirds(self):
+        source = self.root/"first.bin"
+        source.write_bytes(b"aaaaaabbbbbb")
+        source.with_suffix(".tsv").write_text("offset\tlength\tsource\n0\t6\tbooks\n6\t6\twikidata\n")
+        (self.root/"ask.tsv").write_bytes(b"books:0\tq\tx\taaaaaaaaa\nwiki:0\tp\ty\tbbbbbbbbb\n")
+        log = self.root/"ask.err"
+        def write(a,b):
+            log.write_text(f"gauge octets=books:0 {a.hex()}\ngauge octets=wiki:0 {b.hex()}\n")
+        write(b"aaabbbbbbaaa", b"bbbcccbbb")
+        rows = list(progress.continuity(source,[self.root]))
+        ref, own = [r[2:] for r in rows if r[1]=="all"]
+        self.assertEqual(ref,[2,2,2,2,2,2,4])
+        self.assertEqual(own,[2,2,0,1,0,0,1])
+        write(b"aaa",b"bbbcccbbb")
+        with self.assertRaises(ValueError):
+            list(progress.continuity(source,[self.root]))
+        with self.assertRaises(ValueError):
+            progress.source_reader([("books",b"aa"),("books",b"a"),("code",b"bbb")])
+
     def test_source_windows_follow_real_joins(self):
         runs = [(1,b"xy"),(1,b"zaa"),(2,b"xxxyz"),(4,b"aazyx"),(1,b"azy")]
         values = [b"xyz",b"zaaxx",b"aazyx",b"xyzy",b"",b"xyz"*8,b"Xzyx"]
