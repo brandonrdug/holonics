@@ -180,6 +180,15 @@ class Fixture(unittest.TestCase):
         self.assertEqual(progress.fenced(b"```python\ndef f(:\n```"),(1,1,0,0))
         self.assertEqual(progress.fenced(b"```python\npass"),(1,0,0,0))
 
+    def test_coherence_reads_runs_of_python_and_pairs_of_dialogue(self):
+        # The first line continues the prompt's; bare names alone are not code; a dedented run counts whole.
+        self.assertEqual(progress.python_lines(b"x)\n    y = 1\n    if y:\n        y += 2\nthe word)\nreceiver\n"),(3,5))
+        self.assertEqual(progress.python_lines(b"raise SystemExit(1)\n"),(0,0))
+        panel = {"dialogue:0":(b"tea please",b"green tea"),"dialogue:1":(b"a map",b"north road")}
+        self.assertEqual(progress.pairing(panel,{"dialogue:0":b"green leaf","dialogue:1":b"north tea"}),(2,2,0))
+        self.assertEqual(progress.pairing(panel,{"dialogue:0":b"tea leaf","dialogue:1":b"north tea"}),(2,1,1))
+        self.assertEqual(progress.pairing(panel,{"dialogue:0":b"north road","dialogue:1":b"green"}),(2,0,0))
+
     def test_python_codes_keeps_opening_out_of_request(self):
         row = dict(instruction=' Choose a value ', input='Here is one.', output='v = 5',
                    text='a field with both voices')

@@ -6,6 +6,7 @@
     python3 tools/athena_progress.py continuity FIRST.bin REPORT [REPORT ...]
     python3 tools/athena_progress.py repeats REPORT [REPORT ...]
     python3 tools/athena_progress.py replies GROUP RANGES.tsv REPORT [REPORT ...]
+    python3 tools/athena_progress.py coherence FIRST.bin REPORT [REPORT ...]
 
 The exclusion screen protects aligned reference windows. The provenance
 receipt separately finds *all* literal text windows of that width, including
@@ -65,6 +66,19 @@ share observations. These
 are tests of vocabulary beyond the request, without a semantic judge.
 The Python columns count first fences in the full free writes and
 whether the enclosed code parses and defines a function. No code runs.
+
+Coherence reads four things of each report's free writes, the reference
+answers read the same way first. Code: of the nonblank lines after the
+first (which continues the prompt's own line), how many lie in a run of
+whole lines that parses as Python once dedented, the longest run taken
+from each line, a run of bare names or constants alone not counted.
+Sources: the continuity reading above, as thirds read as the prompt's
+own source and jumps between successive thirds. Dialogue: rows whose
+write, its words outside every dialogue prompt, is nearer its own
+reference than the mean of the others, and rows taking more words from
+its own prompt than from the mean of the others. Gauge: her and the
+world's middle millibits a letter on the world rows (gauge.txt). These
+are readings of her writes, not targets, and no code runs.
 """
 import ast
 from collections import Counter, defaultdict
@@ -75,6 +89,7 @@ from itertools import combinations, groupby
 from pathlib import Path
 import re
 import sys
+import textwrap
 import warnings
 
 from athena_screen import LONG, unescape
@@ -529,6 +544,97 @@ def replies(group, ranges, folders):
         yield [str(folder),*correspondence(panel,writes,rows)]
 
 
+def python_lines(text):
+    """Of a write's nonblank lines after its first, those inside a run of whole lines that parses once dedented: the longest run
+    from each line, a run whose statements are all bare names or constants not counted."""
+    lines = text.split(b"\n")[1:]
+    marked = [False]*len(lines)
+    i = 0
+    while i < len(lines):
+        end = None
+        for j in range(len(lines),i,-1):
+            block = textwrap.dedent(b"\n".join(lines[i:j]).decode("utf8","surrogateescape"))
+            if not block.strip():
+                continue
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore",SyntaxWarning)
+                try:
+                    tree = ast.parse(block)
+                except (ValueError,SyntaxError,RecursionError,MemoryError):
+                    continue
+            if any(not (isinstance(n,ast.Expr) and isinstance(n.value,(ast.Name,ast.Constant))) for n in tree.body):
+                end = j
+                break
+        if end is None:
+            i += 1
+            continue
+        marked[i:end] = [True]*(end-i)
+        i = end
+    nonblank = [k for k,line in enumerate(lines) if line.strip()]
+    return sum(marked[k] for k in nonblank), len(nonblank)
+
+
+def pairing(panel, writes):
+    """Dialogue rows: nearer its own reference than the mean of the others, beyond every dialogue prompt's words; and more of its
+    own prompt's words taken than the mean of the others'."""
+    rows = sorted(k for k in panel if k.partition(":")[0]=="dialogue" and k in writes)
+    if len(rows) < 2:
+        return 0,0,0
+    banned = set().union(*(words(panel[k][0]) for k in rows))
+    said = {k:words(writes[k][:len(panel[k][1])]) for k in rows}
+    def similarity(a,b):
+        return Fraction(2*len(a&b),len(a)+len(b)) if a or b else Fraction(0)
+    nearer = taken = 0
+    for k in rows:
+        others = [j for j in rows if j!=k]
+        own = similarity(said[k]-banned,words(panel[k][1])-banned)
+        rest = sum(similarity(said[k]-banned,words(panel[j][1])-banned) for j in others)/len(others)
+        nearer += own>rest
+        mine = len(said[k]&words(panel[k][0]))
+        taken += mine*len(others) > sum(len(said[k]&words(panel[j][0])) for j in others)
+    return len(rows),nearer,taken
+
+
+def middles(folder):
+    found = {}
+    path = folder/"gauge.txt"
+    if path.exists():
+        for line in path.read_text(encoding="utf8",errors="replace").splitlines():
+            m = re.match(r"gauge (her world|the world's going-on): .*millibits a letter \(middle\)=(\d+)",line)
+            if m:
+                found[m[1]] = int(m[2])
+    return found.get("her world"), found.get("the world's going-on")
+
+
+def coherence(first, folders):
+    folders = list(folders)
+    sources = defaultdict(dict)
+    for label,group,rows,a,b,c,_,_,adjacent in continuity(first,folders):
+        if group=="all" and label!="report":
+            sources[label] = rows,a+b+c,2*rows-adjacent
+    yield ["report","reading","rows","value","of"]
+    baseline = None
+    for folder in folders:
+        panel,_,writes = issued(folder)
+        reads_of = [("reference",{k:y for k,(_,y) in panel.items()})] if baseline is None else []
+        if baseline is None:
+            baseline = panel
+        elif panel!=baseline:
+            raise ValueError("different panels")
+        for label,values in reads_of+[(str(folder),writes)]:
+            code = [python_lines(values[k]) for k in panel if k.partition(":")[0]=="code" and k in values]
+            yield [label,"code_lines_parsed",len(code),sum(a for a,_ in code),sum(b for _,b in code)]
+            rows,own,jumps = sources[label]
+            yield [label,"thirds_own_source",rows,own,3*rows]
+            yield [label,"source_jumps",rows,jumps,2*rows]
+            n,nearer,taken = pairing(panel,values)
+            yield [label,"dialogue_nearer_own_reference",n,nearer,n]
+            yield [label,"dialogue_own_prompt_taken",n,taken,n]
+            if label!="reference":
+                her,world = middles(folder)
+                yield [label,"middle_mb_letter_her_world","-",her if her is not None else "-",world if world is not None else "-"]
+
+
 if __name__ == "__main__":
     if len(sys.argv)<3:
         raise SystemExit(__doc__)
@@ -538,6 +644,10 @@ if __name__ == "__main__":
         if len(sys.argv) < 4:
             raise SystemExit(__doc__)
         result = continuity(Path(sys.argv[2]),map(Path,sys.argv[3:]))
+    elif sys.argv[1] == "coherence":
+        if len(sys.argv) < 4:
+            raise SystemExit(__doc__)
+        result = coherence(Path(sys.argv[2]),map(Path,sys.argv[3:]))
     elif sys.argv[1] == "replies":
         if len(sys.argv)<5:
             raise SystemExit(__doc__)
