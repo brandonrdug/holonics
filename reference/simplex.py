@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The medium's reference arithmetic: the lines `build/simplex` must print, derived from Python's integers (docs/THE_LAW.md).
+"""The medium's reference arithmetic: the lines `build/simplex` must print, derived from Python's integers (docs/CONCEPTS.md).
 
 This is not the library. It states the one step the slow, obvious way, as src/simplex/simplex.h describes it: the complex of
 contexts (the ground, a port a symbol, a vertex a face), the counts of counts that return along the active vertices, the wave that

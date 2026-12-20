@@ -1,4 +1,4 @@
-/* simplex.h: the medium, one step for listening, writing and learning (docs/THE_LAW.md states it with its plain twins).
+/* simplex.h: the medium, one step for listening, writing and learning (docs/CONCEPTS.md states it with its plain twins).
  *
  * Complex. Vertices are contexts: the ground (the empty context), one port a symbol (the context of one symbol), and the dual
  * vertex of each face. A face sigma = (u0, u1) -> v fires at a moment when u0 was active the moment before and u1 is active now,

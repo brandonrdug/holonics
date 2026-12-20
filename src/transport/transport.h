@@ -1,6 +1,6 @@
 /* Ordered contacts of a path. A reception is a column of directed counts. A passage keeps their sum
  * and its oriented area in each pair of channels. Both cross a join without the original receptions.
- * See docs/THE_LAW.md (contacts, clocks and the second reader) and HolonicsResearch.HNN.OrderedContact. */
+ * See research/READERS.md (contacts, clocks and the second reader) and HolonicsResearch.HNN.OrderedContact. */
 #ifndef TRANSPORT_H
 #define TRANSPORT_H
 

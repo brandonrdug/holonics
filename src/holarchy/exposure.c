@@ -1,4 +1,4 @@
-/* Local time and the cost of changing a forecast. See docs/THE_LAW.md (contacts, clocks and the second reader). */
+/* Local time and the cost of changing a forecast. See research/READERS.md (contacts, clocks and the second reader). */
 #include "holarchy/exposure.h"
 
 /* The register projects some intervals out. Around a surviving

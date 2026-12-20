@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The holarchy's reference arithmetic: the lines `build/holarchy` must print, derived from Python's integers (docs/THE_LAW.md).
+"""The holarchy's reference arithmetic: the lines `build/holarchy` must print, derived from Python's integers (docs/CONCEPTS.md).
 
 Levels of the medium (reference/simplex.py), each hearing the units of the level below. A unit of a level ends where that level's
 certainty halves: the most the wave gives one port before a symbol is below half of what it gave before the last. Writing: the top

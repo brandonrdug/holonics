@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The hold's reference arithmetic: the lines `build/hold` must print, derived from Python's integers (docs/THE_LAW.md, Holds).
+"""The hold's reference arithmetic: the lines `build/hold` must print, derived from Python's integers (docs/CONCEPTS.md, Holds).
 
 A hold is a class kept across a stretch of a level's units, which the units' own nearest past does not see: whose voice it is,
 what the passage is about. Classes are not founded one stretch at a time, since one stretch speaks of too few of its kinds for a

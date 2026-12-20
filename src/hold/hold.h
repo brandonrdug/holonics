@@ -1,4 +1,4 @@
-/* hold.h: a class held across a stretch of a level's units (docs/THE_LAW.md, Holds).
+/* hold.h: a class held across a stretch of a level's units (docs/CONCEPTS.md, Holds).
  *
  * The medium's state is the nearest past, and every symbol heard overwrites it. What a passage is about, or whose voice it is, lies
  * across more symbols than any nearest past holds. A hold keeps a class for a stretch of units: set once, and left alone by the

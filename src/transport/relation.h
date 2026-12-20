@@ -3,7 +3,7 @@
  * A paired observation has two nonnegative readings y and x. Their joint
  * rational span is a linear relation. No choice of map, inverse or rank
  * is needed. A query y selects a class of x modulo the unobservable
- * directions K = {x | (0,x) was in the span}. See docs/THE_LAW.md (contacts, clocks and the second reader). */
+ * directions K = {x | (0,x) was in the span}. See research/READERS.md (contacts, clocks and the second reader). */
 #ifndef TRANSPORT_RELATION_H
 #define TRANSPORT_RELATION_H
 

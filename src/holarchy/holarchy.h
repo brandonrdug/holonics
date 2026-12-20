@@ -1,4 +1,4 @@
-/* holarchy.h: levels of the medium, each hearing the units of the level below (docs/THE_LAW.md).
+/* holarchy.h: levels of the medium, each hearing the units of the level below (docs/CONCEPTS.md).
  *
  * A holon is a whole made of parts that is itself a part. Here a unit of one level is a run of that level's symbols, and it is one
  * symbol of the level above. Each level is a medium (src/simplex) that listens, writes and learns by the one step. A unit ends where

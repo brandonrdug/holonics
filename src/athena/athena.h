@@ -1,5 +1,5 @@
 /* athena.h: Athena, the learner, as one object: the holarchy, its knowers, the rings that see and hear, and the binder, made on her
- * defaults and wired in her order (docs/THE_LAW.md, docs/NETWORK.md).
+ * defaults and wired in her order (docs/CONCEPTS.md, docs/NETWORK.md).
  *
  * She hears a world as many places at once on the card (athena_hear_places): the counters hear it in its order on a core of their
  * own and the rings in its order on a card of their own, each beside the places, and the places' moments go up the levels. She

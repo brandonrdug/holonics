@@ -1,4 +1,4 @@
-/* ring.h: state that turns, and a class held across a whole turn (docs/THE_LAW.md, Rings).
+/* ring.h: state that turns, and a class held across a whole turn (docs/CONCEPTS.md, Rings).
  *
  * The medium's state is a window: every symbol sets it. A ring is state that turns. It is a circular line of d places with a head:
  * each time it is turned the head leaves the symbol of that moment at its place and moves on, so what lies under the head is the
