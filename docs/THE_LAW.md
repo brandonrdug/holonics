@@ -1106,6 +1106,98 @@ so twice the difference of the two output names is in $K$. Over the
 rationals their difference is then in $K$ as well. A cyclic distinction
 can disappear in this chart. The receiver declines the frame.
 
+## Which joint evidence can earn a different choice?
+
+An earlier crossing shows that two apparently ordinary voices can
+determine a third. A stronger obstruction survives smooth weighting.
+Take uniformly represented pairs $(a,b)$ from any finite group written
+additively. The answer is $a+b$. Give each candidate $c$ an arbitrary
+score of the form $u(a,c)+v(b,c)$. Multiply its uniform mass by the
+exponential of that score, at any strength, and divide by the new
+total. The **mean logarithmic price cannot improve**. This includes
+every product of two strictly positive factors of the respective
+pairs. A single score on the joint triple can improve it.
+
+To see why, freeze a set of situations $s$, weights $w_s$, outcomes
+$y_s$, baseline probabilities $p_s$ and offered scores $f_s$. Write
+
+$$
+R=\sum_s w_s\left(f_s(y_s)-\sum_x p_s(x) f_s(x)\right),\qquad
+Z_s(t)=\sum_x p_s(x)\exp(t f_s(x)).
+$$
+
+The saving in nats is $G(t)=\sum_s w_s(t f_s(y_s)-\log Z_s(t))$.
+On the live support, $G(0)=0$, $G'(0)=R$ and $G(t)\le tR$. Thus
+some positive strength improves the price exactly when $R>0$.
+On the group table, both $(a,a+b)$ and $(b,a+b)$ enumerate every
+pair once. Each separate score contributes zero to $R$. On a jointly
+normal stream the same obstruction holds in the limit even when the
+two scoring functions and their strength depend arbitrarily on a
+fixed window of **both** past voices. This uses the overlapping block
+frequencies of [NormalPhases](../lean/HolonicsResearch/HNN/NormalPhases.lean).
+It makes no assumption about the digits of any particular real number.
+
+The [finite test](../lean/HolonicsResearch/HNN/JointEvidence.lean)
+also gives a construction with counts. For a nonnegative score let
+$H=\sum_s w_s f_s(y_s)^2$. For $R>0$ take $t=R/(2H)$ and multiply
+the masses by $1+t f_s$, dividing by their new total. The saving is
+at least $R^2/(4H)$. All the inputs to this construction can be
+rational. When $L_s$ live ports share $W_s>L_s$ intervals, give each
+one first and divide the rest by carried quotients. The extra price
+is at most $\sum_s w_s L_s/(W_s-L_s)$. Comparing this allowance
+with the saving requires no evaluation of a logarithm. These bounds
+concern the cases used to compute them. A new case can contradict the
+score. Selecting it on one set and testing on another matters.
+
+### Projection, phase and the other voices
+
+For a map $\pi$ from fine events to coarse ones, let $\pi_*b$ sum
+the ground mass $b$ along each fibre. An additional factor $r$ is
+read on a coarse state by
+
+$$
+r_\pi=\frac{\pi_*(br)}{\pi_* b}.
+$$
+
+Empty fibres carry no mass. A factor of one leaves the reading
+unchanged at every occupied scale. Applying a second projection gives
+exactly the same factor as folding through the two at once. The residual
+$r-r_\pi\circ\pi$ is orthogonal, with weights $b$, to every score
+visible in the coarse state. Its squared length is precisely the part
+of the squared error that a coarse fit cannot remove. If a second
+reader reports a distribution, its likelihood ratio to the shared
+ground provides such a factor. Multiplying two copies of the ground
+distribution by each other would instead sharpen it.
+
+In [FoldedEvidence](../lean/HolonicsResearch/HNN/FoldedEvidence.lean)
+the **visible** test sums the signed residual $w_s(1_{y_s=x}-p_s(x))$
+on each fibre, separately for every exit. Some score on the coarse
+states can improve the empirical price exactly when one such sum is
+nonzero. The required joint test has to come before a lossy projection.
+Two sets of historical witnesses can project to the same next letter
+even when their intersection is empty. Projection preserves every
+intersection of two sets precisely when it is injective.
+
+For a binary decision, let the two counts in each child be $u_i,v_i$.
+Let $P$ sum the excesses in the first direction and $Q$ those in the
+other. Deciding separately in the children gains $\min(P,Q)$ over
+deciding after aggregation. This is the quantity cancelled in either
+direction by meeting two opposed counts. A split pays when the children
+disagree in direction. An exact tie at the parent is neither necessary
+nor sufficient. This distinction also matters for carries. Among two
+pure powers of two only equal leaders cause a carry. With three terms
+$2^{n+1}+2^n+2^n$ has a unique leader and still carries.
+
+The binary smooth choice with ground masses $u,v>0$ and potentials
+$x,y$ has log odds $\log(v/u)+t(y-x)$. A tie concerns this whole
+quantity. At probability resolution $0<\delta<1/2$ the transition
+band ends at log odds $\pm\log((1-\delta)/\delta)$. If a fixed set
+of exits has incoming share $q$ and its lowest supported fraction
+of hits is $a$, the best guaranteed increase in binary logarithmic
+score is obtained by raising the share to $a$ only when it exceeds
+$q$. Membership in a set can be represented by bits. The evidence
+that chose the set and the evidence that tests it must stay distinct.
+
 ## How long a return lasts
 
 Reaching a cycle and staying in it are different observations. A repeated

@@ -1516,6 +1516,8 @@ import HolonicsResearch.HNN.Cohort
 import HolonicsResearch.HNN.Relation
 import HolonicsResearch.HNN.Corroboration
 import HolonicsResearch.HNN.Completion
+import HolonicsResearch.HNN.JointEvidence
+import HolonicsResearch.HNN.FoldedEvidence
 import HolonicsResearch.HNN.OrientedEnergy
 import HolonicsResearch.HNN.Partition
 import HolonicsResearch.HNN.NormalPhases
