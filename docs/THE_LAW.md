@@ -1400,6 +1400,53 @@ score is obtained by raising the share to $a$ only when it exceeds
 $q$. Membership in a set can be represented by bits. The evidence
 that chose the set and the evidence that tests it must stay distinct.
 
+### The radix inside a choice
+
+A flat selection can be read as two successive decisions. If
+$r=x\bmod W$ lies in a parent of width A starting at s, the
+parent returns $z=A\lfloor x/W\rfloor+(r-s)$. A child of width
+b starting at offset h inside it then returns
+
+$$
+ b\lfloor z/A\rfloor + (z\bmod A-h)
+   = b\lfloor x/W\rfloor + (r-(s+h)).
+$$
+
+Hearing factors in reverse. Use the actual parent width as
+the inner radix and finish both cuts before drawing a digit
+from the stack. The [C mouth check](../programs/simplex.c)
+tries every contiguous parent containing the chosen port on
+each of 4,096 changing allocations. It compares the port,
+register and remaining digit count with the flat implementation.
+
+What if the child only gets $z\bmod W$? Even to decide whether
+$z\bmod A<b$ for $0<b<A\le W$, the child needs a message from
+the quotient $q=\lfloor z/W\rfloor$ with exactly
+
+$$
+   A/\gcd(A,W)
+$$
+
+distinguishable values in the smallest possible scheme. Two
+quotients can share a message exactly when their multiples of
+W agree modulo A. For different phases a common displacement
+less than A places one in the initial interval and the other
+outside. One finite register $0\le z<AW$ suffices to witness the
+lower bound. Conversely the quotient modulo this number gives a
+working message. A *single threshold* in radix W fails whenever
+$A<W$, even when A divides W. Try z equal to b and then A.
+[NestedPhase](../lean/HolonicsResearch/HNN/NestedPhase.lean)
+proves the equivalence and cardinality.
+
+For example, with W = 16 and A = 12 the three quotient classes
+give offsets 0, 4 and 8. In the 1 GiB clock reading set A to the
+total text width after reserving the sensory band. Of 110,683
+positions, 532 had the whole wave. Among the other 110,151,
+none of the widths divided the wave. The median minimum message
+size was 31 bits. This describes a hypothetical refinement of
+that budget with a fixed outer radix. The implementation already
+has the register and can work with its original endpoints.
+
 ### Which choices have to move?
 
 Two allocations a and b on the same wave W give a physical meaning
