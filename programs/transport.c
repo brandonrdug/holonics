@@ -285,6 +285,41 @@ static void recycled_check(void) {
     holarchy_free(&h);
 }
 
+/* A live prefix two levels up needs both parts of the unit it names.
+ * A sibling that leaves in this very pass should keep neither part. */
+static void parts_check(void) {
+    Holarchy h;
+    holarchy_init(&h,4);
+    Level *a = h.lv, *b = a+1, *c = b+1;
+    a->n_units = a->unit_cap = 4, b->n_units = b->unit_cap = 2;
+    a->unit_node = nought(a->unit_cap,sizeof *a->unit_node);
+    b->unit_node = nought(b->unit_cap,sizeof *b->unit_node);
+    for (size_t i = 0; i < a->n_units; i++) {
+        a->unit_node[i] = runs_child(&a->runs,0,i+1,i);
+        simplex_ensure_port(&b->m,i);
+    }
+    for (size_t i = 0; i < b->n_units; i++) {
+        size_t start = runs_child(&b->runs,0,2*i,NONE);
+        b->unit_node[i] = runs_child(&b->runs,start,2*i+1,i);
+        simplex_ensure_port(&c->m,i);
+    }
+    c->at = runs_child(&c->runs,0,0,NONE);
+    for (size_t pass = 0; pass < 2; pass++) {
+        for (size_t i = 0; i < 384; i++) simplex_step(&a->m,(i*i+i/7)%8);
+        if (a->m.n_v <= 16) refuse("too little pressure on the runs");
+        holarchy_compact(&h,16);
+        size_t parts[2] = {NONE,NONE};
+        if (!pass && (holarchy_spell(&h,1,0,parts,2) != 2 || parts[0] || parts[1] != 1 ||
+                      !a->unit_node[0] || !a->unit_node[1]))
+            refuse("an upper run lost a lower spelling");
+        if (a->n_unit_gone != (pass ? 4 : 2) || b->n_unit_gone != (pass ? 2 : 1) ||
+            a->unit_node[2] || a->unit_node[3] || b->unit_node[1])
+            refuse("a retired run kept a spelling");
+        c->at = 0;
+    }
+    holarchy_free(&h);
+}
+
 /* A peer sees an unlabelled turn, then its continuation, on the very
  * same interface used by the rings. A question cannot update an edge.
  * The amount it gives the winner comes out of the earlier grant. */
@@ -441,7 +476,7 @@ static void check(Card *card) {
     paired_check();
     onset_check();
     exchange_check();
-    prior_check(), recycled_check();
+    prior_check(), recycled_check(), parts_check();
     hearing_check(card);
     cohort_check();
     compare_check(card);

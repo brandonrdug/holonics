@@ -70,6 +70,14 @@ many times as the place has stretches (a place that had heard a long stretch wro
 a passage's words guide its letters, and the cuts move with them. On 32 MB of web prose two levels take 1.2% fewer
 bits than one (1.895 against 1.917 a letter; PPMd 1.934). Twin: a word cache over a letter model.
 
+To forget a unit, first settle the surviving runs at the level above.
+Each edge of such a run names a unit below, even when no context still
+holds its port and even when the run is unfinished. Keep that unit's
+spelling. Repeating this from the top down preserves every part of a
+surviving phrase without keeping the parts of a discarded phrase on
+its account for an extra pass. Contexts have a separate claim on the
+number of a retired unit until its port is free to be named again.
+
 An earlier experiment lent down the next units expected by level 1. The junction
 kept units offered at least one part in 2^8 of the wave and spelled them through
 the tree at level 0. On one core and one place, 32 MB took 1,890.7 millibits a

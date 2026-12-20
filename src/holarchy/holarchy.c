@@ -1298,8 +1298,8 @@ static void pin_unit(const Level *L, bool *pin, size_t u) {
 }
 
 /* Level k's runs kept to `keep` where they hold more: a run no place is hearing and none goes on from is let go, at the bottom
- * the runs that ended least first, whole bins of their binary places, the oldest first. Its unit's number waits until no
- * higher context holds it. While it waits it spells nothing.
+ * the runs that ended least first, whole bins of their binary places, the oldest first. A retained run above it still needs
+ * every symbol it spells. Otherwise its unit's number waits until no higher context holds it. While it waits it spells nothing.
  * Its counts at the bottom go with it, and its node is taken again before a new one is made. */
 static void runs_compact(Holarchy *h, size_t k, size_t keep) {
     Level *L = &h->lv[k];
@@ -1310,6 +1310,13 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
     size_t *bin_of = nought(n, sizeof *bin_of), bins[SPAN_PLACES + 1 + 1] = {0};
     pin[0] = true, pin[L->at] = true;
     for (size_t p = 0; p < L->n_places; p++) pin[L->places[p].at] = true;
+    if (k+1 < h->n) {
+        /* An edge in a retained spelling is a reference even without
+         * a context holding its port. This includes unfinished runs. */
+        const Runs *above = &h->lv[k+1].runs;
+        for (size_t i = 1; i < above->n_nodes; i++)
+            if (above->node[i].parent != NONE) pin_unit(L,pin,above->node[i].sym);
+    }
     if (!k) { /* the units the hold still keeps at any place, which the lendings lay and take out by their letters, are kept */
         const Hold *t = &h->hold;
         for (size_t p = 0; p <= t->n_place; p++) {
@@ -1414,9 +1421,10 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
 
 void holarchy_compact(Holarchy *h, size_t keep) {
     size_t was = h->lv[0].m.n_v;
-    for (size_t k = 0; k < h->n && was > keep; k++) { /* each level's runs by the bottom medium's share, and no more runs than
-                                                       * vertices kept (by its share alone, with the knowers of the whole rung, level
-                                                       * 0's runs grew to 2.4 GB) */
+    /* Settle the upper runs before pinning their parts below. Use the
+     * bottom's share, targeting at most one run per retained vertex. */
+    for (size_t left = h->n; left && was > keep;) {
+        size_t k = --left;
         size_t share = (size_t)((unsigned __int128)(h->lv[k].runs.n_nodes - h->lv[k].runs.n_gone) * keep / was);
         runs_compact(h, k, share < keep ? share : keep);
     }
