@@ -216,6 +216,24 @@ static void onset_check(void) {
     holarchy_free(&h);
 }
 
+static void prior_check(void) {
+    size_t one = (size_t)1 << HOLD_FRACTION;
+    size_t proposals[] = {1,one/4,one/2,one-1};
+    for (size_t i = 0; i < sizeof proposals/sizeof *proposals; i++) {
+        size_t p = proposals[i];
+        for (size_t a = 0; a < 32; a++) for (size_t b = 0; b < 32; b++) {
+            size_t n = a+b+2, k = a*one+p+p;
+            size_t x = exposure_prior((Tube){a,b},p), y = exposure_prior((Tube){b,a},one-p);
+            size_t raw = k/n, other = (n*one-k)/n;
+            if (x != (raw ? raw : 1) || y != (other ? other : 1) ||
+                raw+other+(k%n!=0) != one || (a >= b+2 && x < one/2) ||
+                (p == one/2 && x != exposure_rate(a,a+b))) refuse("a review erased its observations");
+        }
+    }
+    if (exposure_prior((Tube){SIZE_MAX-2,0},one-1) != one-1)
+        refuse("the largest contact lost its complement");
+}
+
 static void recycled_check(void) {
     Holarchy h;
     holarchy_init(&h,2);
@@ -264,6 +282,41 @@ static void recycled_check(void) {
     if (lower.says(lower.self,tilt,8,&state) || u.n || u.step) refuse("a recycled port inherited a visit");
     unit_age_free(&u);
     holarchy_registers_free(&r);
+    holarchy_free(&h);
+}
+
+/* A live prefix two levels up needs both parts of the unit it names.
+ * A sibling that leaves in this very pass should keep neither part. */
+static void parts_check(void) {
+    Holarchy h;
+    holarchy_init(&h,4);
+    Level *a = h.lv, *b = a+1, *c = b+1;
+    a->n_units = a->unit_cap = 4, b->n_units = b->unit_cap = 2;
+    a->unit_node = nought(a->unit_cap,sizeof *a->unit_node);
+    b->unit_node = nought(b->unit_cap,sizeof *b->unit_node);
+    for (size_t i = 0; i < a->n_units; i++) {
+        a->unit_node[i] = runs_child(&a->runs,0,i+1,i);
+        simplex_ensure_port(&b->m,i);
+    }
+    for (size_t i = 0; i < b->n_units; i++) {
+        size_t start = runs_child(&b->runs,0,2*i,NONE);
+        b->unit_node[i] = runs_child(&b->runs,start,2*i+1,i);
+        simplex_ensure_port(&c->m,i);
+    }
+    c->at = runs_child(&c->runs,0,0,NONE);
+    for (size_t pass = 0; pass < 2; pass++) {
+        for (size_t i = 0; i < 384; i++) simplex_step(&a->m,(i*i+i/7)%8);
+        if (a->m.n_v <= 16) refuse("too little pressure on the runs");
+        holarchy_compact(&h,16);
+        size_t parts[2] = {NONE,NONE};
+        if (!pass && (holarchy_spell(&h,1,0,parts,2) != 2 || parts[0] || parts[1] != 1 ||
+                      !a->unit_node[0] || !a->unit_node[1]))
+            refuse("an upper run lost a lower spelling");
+        if (a->n_unit_gone != (pass ? 4 : 2) || b->n_unit_gone != (pass ? 2 : 1) ||
+            a->unit_node[2] || a->unit_node[3] || b->unit_node[1])
+            refuse("a retired run kept a spelling");
+        c->at = 0;
+    }
     holarchy_free(&h);
 }
 
@@ -423,7 +476,7 @@ static void check(Card *card) {
     paired_check();
     onset_check();
     exchange_check();
-    recycled_check();
+    prior_check(), recycled_check(), parts_check();
     hearing_check(card);
     cohort_check();
     compare_check(card);

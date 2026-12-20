@@ -727,6 +727,23 @@ static const Agreement *future(Holarchy *h) {
         }
         if (!t->past.start) hold_index(t,h->asking ? h->asked_from : from);
         hold_cross(t,c,t->seq+from,t->n_seq-from,cut);
+        c->completion = hold_complete(t,t->seq+from,t->n_seq-from,cut);
+    }
+    /* Only the first unit can complete this frame. Each distinct
+     * reconstructed cell lends one vote. The ordinary rule for
+     * self-pairs leaves room for every other live exit. */
+    const Completion *solved = &c->completion;
+    if (solved->tests && (!h->n_wrote || h->n_wrote-h->wrote_from == 1)) {
+        size_t tests = solved->tests, x = next_letter(l,edge == NONE ? at : 0,solved->unit);
+        if (edge == NONE && at && l->runs.node[at].n == solved->unit &&
+            solved->boundary < l->n_units && separator_unit(h,l->unit_node[solved->boundary]) == solved->boundary)
+            x = next_letter(l,0,solved->boundary), tests = solved->endings;
+        if (tests > 1 && tests <= SIZE_MAX/tests && x < l->m.port_of_len && x-l->m.band_first >= l->m.banded) {
+            c->votes = room_for(c->votes,&c->vote_cap,l->m.port_of_len,sizeof *c->votes);
+            memset(c->votes,0,l->m.port_of_len*sizeof *c->votes);
+            c->votes[x] = (Agreement){.mass=tests,.diagonal=tests};
+            return c->votes;
+        }
     }
     if (c->n <= 1) return NULL;
     h->lv->m.local = local_moves(h,at);
@@ -1281,8 +1298,8 @@ static void pin_unit(const Level *L, bool *pin, size_t u) {
 }
 
 /* Level k's runs kept to `keep` where they hold more: a run no place is hearing and none goes on from is let go, at the bottom
- * the runs that ended least first, whole bins of their binary places, the oldest first. Its unit's number waits until no
- * higher context holds it. While it waits it spells nothing.
+ * the runs that ended least first, whole bins of their binary places, the oldest first. A retained run above it still needs
+ * every symbol it spells. Otherwise its unit's number waits until no higher context holds it. While it waits it spells nothing.
  * Its counts at the bottom go with it, and its node is taken again before a new one is made. */
 static void runs_compact(Holarchy *h, size_t k, size_t keep) {
     Level *L = &h->lv[k];
@@ -1293,6 +1310,13 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
     size_t *bin_of = nought(n, sizeof *bin_of), bins[SPAN_PLACES + 1 + 1] = {0};
     pin[0] = true, pin[L->at] = true;
     for (size_t p = 0; p < L->n_places; p++) pin[L->places[p].at] = true;
+    if (k+1 < h->n) {
+        /* An edge in a retained spelling is a reference even without
+         * a context holding its port. This includes unfinished runs. */
+        const Runs *above = &h->lv[k+1].runs;
+        for (size_t i = 1; i < above->n_nodes; i++)
+            if (above->node[i].parent != NONE) pin_unit(L,pin,above->node[i].sym);
+    }
     if (!k) { /* the units the hold still keeps at any place, which the lendings lay and take out by their letters, are kept */
         const Hold *t = &h->hold;
         for (size_t p = 0; p <= t->n_place; p++) {
@@ -1397,9 +1421,10 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
 
 void holarchy_compact(Holarchy *h, size_t keep) {
     size_t was = h->lv[0].m.n_v;
-    for (size_t k = 0; k < h->n && was > keep; k++) { /* each level's runs by the bottom medium's share, and no more runs than
-                                                       * vertices kept (by its share alone, with the knowers of the whole rung, level
-                                                       * 0's runs grew to 2.4 GB) */
+    /* Settle the upper runs before pinning their parts below. Use the
+     * bottom's share, targeting at most one run per retained vertex. */
+    for (size_t left = h->n; left && was > keep;) {
+        size_t k = --left;
         size_t share = (size_t)((unsigned __int128)(h->lv[k].runs.n_nodes - h->lv[k].runs.n_gone) * keep / was);
         runs_compact(h, k, share < keep ? share : keep);
     }
@@ -2272,9 +2297,12 @@ static size_t contact_after(const Registers *r, const size_t *a) {
     return acquaintance(r,a[REG_NEXT]);
 }
 
+typedef struct { size_t fields; Tube observed; } Contact;
+
 /* Marginalise the left and absolute position of a previous register.
- * The same right contact can be recognised under a new opening. */
-static size_t neighbourhood(Registers *r, const size_t *a, size_t cue, size_t age, size_t outcome) {
+ * The same right contact can be recognised under a new opening.
+ * Keep the observations at the prefix that actually quoted the rate. */
+static size_t neighbourhood(Registers *r, const size_t *a, size_t cue, size_t age, size_t outcome, Contact *paid) {
     size_t fields[CONTACT_FIELDS] = {age, a[REG_OPEN], contact_after(r,a), cue};
     Runs *R = &r->cross;
     size_t at = 0, chance = 0;
@@ -2288,7 +2316,10 @@ static size_t neighbourhood(Registers *r, const size_t *a, size_t cue, size_t ag
         } else {
             Tube a = r->rates[at];
             size_t n = a.carried + a.missed;
-            if (n > hold_places(n)) chance = exposure_rate(a.carried,n);
+            if (n > hold_places(n)) {
+                chance = exposure_rate(a.carried,n);
+                if (paid) *paid = (Contact){i+1,a};
+            }
         }
     }
     return chance;
@@ -2489,18 +2520,20 @@ static size_t reciprocal(Registers *r, Reach *g, Overlap o, size_t from, size_t 
 static void crossing(Registers *r, Reach *g, Overlap o, size_t from, size_t length) {
     if (!o.shared) return;
     bool learn = from != NONE;
+    Contact paid = {0};
     size_t best = NONE, strength = 0, free_count = 0, age = hold_places(o.age);
     size_t cue = acquaintance(r,g->last);
     for (size_t k = o.from; k < o.to; k++) {
         const size_t *a = reg_at(g,k);
         if (!available(g,a)) continue;
-        size_t chance = neighbourhood(r,a,cue,age,NONE);
+        Contact here = {0};
+        size_t chance = neighbourhood(r,a,cue,age,NONE,&here);
         if (!learn && r->traced) {
             fprintf(stderr, "CONTACT %s role=%zu span=%zu+%zu after=%zu before=%zu cue=%zu age=%zu strength=%zu\n",
                     r->traced,k,a[REG_AT],a[REG_LEN],a[REG_LEFT],contact_after(r,a),cue,o.age,chance);
         }
         free_count++;
-        if (best == NONE || chance > strength) best = k, strength = chance;
+        if (best == NONE || chance > strength) best = k, strength = chance, paid = here;
     }
     if (best == NONE) return;
     const size_t *a = reg_at(g,best);
@@ -2508,7 +2541,19 @@ static void crossing(Registers *r, Reach *g, Overlap o, size_t from, size_t leng
                         hold_places(o.shared), hold_places(free_count), contact_after(r,a), cue};
     size_t hit = learn ? (size_t)equals_next(g,a,from,length) : NONE, depth;
     size_t p = exposure(&r->role, address, sizeof address / sizeof *address, hit, &depth);
-    if (r->review && strength) p = reviewed(&r->check_role,strength,p,hit);
+    if (r->review && strength) {
+        p = reviewed(&r->check_role,strength,p,hit);
+        /* A review can replace a forecast when it sees all the
+         * distinctions behind it. A shorter view may revise its
+         * prior. The extra fields between bracket and neighbour
+         * do not give the reviewer the neighbour or its cue. */
+        static const size_t match[CONTACT_FIELDS] = {
+            [CONTACT_AGE]=ROLE_AGE, [CONTACT_BRACKET]=ROLE_BRACKET,
+            [CONTACT_NEIGHBOUR]=ROLE_NEIGHBOUR, [CONTACT_CUE]=ROLE_CUE
+        };
+        if (!learn && p != strength && paid.fields && depth <= match[paid.fields-1])
+            p = exposure_prior(paid.observed,p);
+    }
     if (r->exchange_rule != NO_EXCHANGE) {
         size_t choice = NONE;
         size_t relation = reciprocal(r,g,o,from,length,cue,age,&choice);
@@ -2521,7 +2566,7 @@ static void crossing(Registers *r, Reach *g, Overlap o, size_t from, size_t leng
         /* All rivals were read before the first count from this unit. */
         for (size_t k = o.from; k < o.to; k++) {
             const size_t *b = reg_at(g,k);
-            if (available(g,b)) (void)neighbourhood(r,b,cue,age,equals_next(g,b,from,length));
+            if (available(g,b)) (void)neighbourhood(r,b,cue,age,equals_next(g,b,from,length),NULL);
         }
     } else if ((depth || (r->review && strength)) && p > ((size_t)1 << (HOLD_FRACTION-1))) {
         g->told = best, g->at = 0, g->hits = p, g->tries = (size_t)1 << HOLD_FRACTION;

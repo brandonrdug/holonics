@@ -116,6 +116,7 @@ typedef struct {
 typedef struct {
     size_t cut, depth, unit, from, after, weight;
 } Witness;
+typedef struct { size_t unit, tests, boundary, endings; } Completion;
 typedef struct {
     Witness *site;
     size_t n, cap, *which, length;
@@ -123,8 +124,12 @@ typedef struct {
     size_t active, total, depth;
     Agreement *votes;
     size_t vote_cap;
+    Completion completion;
     bool ready;
 } Crossing;
+/* A missing cell at a witnessed cut. No number, operation or order
+ * is attached to the names of either the inputs or the outputs. */
+Completion hold_complete(const Hold *h, const size_t *query, size_t n, size_t last);
 void crossing_free(Crossing *c);
 /* One contest among crossings of the last unit in each historical place.
  * Only units before a crossing may choose it. */

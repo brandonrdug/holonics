@@ -4,6 +4,7 @@
     python3 tools/athena_progress.py contrast PAIRED EXCHANGED RANGES.tsv
     python3 tools/athena_progress.py continuity FIRST.bin REPORT [REPORT ...]
     python3 tools/athena_progress.py repeats REPORT [REPORT ...]
+    python3 tools/athena_progress.py replies GROUP RANGES.tsv REPORT [REPORT ...]
 
 The exclusion screen protects aligned reference windows. The provenance
 receipt separately finds *all* literal text windows of that width, including
@@ -40,13 +41,28 @@ Spaces count only in runs of at least eight. A double is an exact
 immediate recurrence of a block of at least 24 bytes. Count leftmost
 longest nonoverlapping doubles, including both halves. Some repetitions
 are correct, especially in code. Thresholds here only describe output.
+
+Replies uses the intended rows of a contrast group. In each unordered
+pair the two free writes and two reference answers are compared on the
+same byte interval. Ignore every word from any prompt in the group.
+Compare the sum of the two set overlaps with the sum after exchanging
+the answers. Words are case-folded alphabetic runs wholly inside
+the interval. Two empty sets give zero overlap. The pair counts
+share observations. These
+are tests of vocabulary beyond the request, without a semantic judge.
+The Python columns count first fences in the full free writes and
+whether the enclosed code parses and defines a function. No code runs.
 """
+import ast
 from collections import Counter, defaultdict
 import csv
+from fractions import Fraction
 from functools import cache
+from itertools import combinations, groupby
 from pathlib import Path
 import re
 import sys
+import warnings
 
 from athena_screen import LONG, unescape
 import logic_panel as lp
@@ -339,6 +355,85 @@ def contrast(paired, exchanged, ranges):
             yield [group,kind,len(questions),n,*(t*1000//(n<<reads.FRACTION) for t in totals),better,same,worse]
 
 
+def words(block,lo=0,hi=None):
+    # Keep exact byte positions even through an ill-formed write.
+    # Joining after clipping can turn a shared prefix into a word.
+    text = block.decode("utf8","surrogateescape")
+    end = len(block) if hi is None else hi
+    at,terms = 0,set()
+    for letters,group in groupby(text,str.isalpha):
+        word = "".join(group)
+        stop = at + len(word.encode("utf8","surrogateescape"))
+        if stop>end:
+            break
+        if letters and at>=lo:
+            terms.add(word.casefold())
+        at = stop
+    return terms
+
+
+def fenced(text):
+    first = re.match(rb"^\s*```[^\n]*\n",text)
+    if not first:
+        return 0,0,0,0
+    end = text.find(b"```",first.end())
+    if end<0:
+        return 1,0,0,0
+    code = text[first.end():end]
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore",SyntaxWarning)
+        try:
+            tree = ast.parse(code.decode("utf8"))
+        except (UnicodeError,ValueError,SyntaxError,RecursionError):
+            return 1,1,0,0
+    return 1,1,int(bool(tree.body)),int(any(isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef)) for n in ast.walk(tree)))
+
+
+def correspondence(panel, writes, rows):
+    used, banned, prompts = {}, set(), set()
+    for i,j,x,y in rows:
+        if i in used or i not in writes or i not in panel or j not in panel:
+            raise ValueError("missing or repeated reply")
+        if panel[i][0] in prompts or panel[i][0]==panel[j][0] or panel[i][1]!=panel[j][1]:
+            raise ValueError("need distinct requests and the same target in each contrast")
+        prompts.add(panel[i][0])
+        lo,hi = int(x),int(y)
+        if not 0<=lo<hi<=len(panel[i][1]) or hi>len(writes[i]):
+            raise ValueError("reply interval outside recorded bytes")
+        used[i] = lo,hi
+        banned.update(words(panel[i][0]) | words(panel[j][0]))
+    def similarity(a,b):
+        return Fraction(2*len(a&b),len(a)+len(b)) if a or b else Fraction(0)
+    results = Counter()
+    for i,j in combinations(used,2):
+        lo,hi = max(used[i][0],used[j][0]),min(used[i][1],used[j][1])
+        if lo>=hi:
+            raise ValueError("no common reply interval")
+        a,b,u,v = (words(z,lo,hi)-banned for z in (writes[i],writes[j],panel[i][1],panel[j][1]))
+        own = similarity(a,u)+similarity(b,v)
+        other = similarity(a,v)+similarity(b,u)
+        results[(own>other)-(own<other)] += 1
+    if not results:
+        raise ValueError("need at least two comparable replies")
+    fences = [sum(v) for v in zip(*(fenced(writes[i]) for i in used))]
+    return [len(used),results[1],results[0],results[-1],*fences]
+
+
+def replies(group, ranges, folders):
+    with ranges.open(encoding="utf8") as fp:
+        rows = [(i,j,x,y) for g,i,j,x,y in csv.reader(fp,delimiter="\t") if g==group]
+    yield ["report","rows","intended","tied","exchanged","opened","closed","parsed","function"]
+    baseline = None
+    for folder in folders:
+        panel,_,writes = issued(folder)
+        if baseline is None:
+            baseline = panel
+            yield ["reference",*correspondence(panel,{i:y for i,(_,y) in panel.items()},rows)]
+        elif panel!=baseline:
+            raise ValueError("different panels")
+        yield [str(folder),*correspondence(panel,writes,rows)]
+
+
 if __name__ == "__main__":
     if len(sys.argv)<3:
         raise SystemExit(__doc__)
@@ -348,6 +443,10 @@ if __name__ == "__main__":
         if len(sys.argv) < 4:
             raise SystemExit(__doc__)
         result = continuity(Path(sys.argv[2]),map(Path,sys.argv[3:]))
+    elif sys.argv[1] == "replies":
+        if len(sys.argv)<5:
+            raise SystemExit(__doc__)
+        result = replies(sys.argv[2],Path(sys.argv[3]),map(Path,sys.argv[4:]))
     elif sys.argv[1] == "contrast":
         if len(sys.argv) != 5:
             raise SystemExit(__doc__)

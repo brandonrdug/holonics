@@ -70,6 +70,14 @@ many times as the place has stretches (a place that had heard a long stretch wro
 a passage's words guide its letters, and the cuts move with them. On 32 MB of web prose two levels take 1.2% fewer
 bits than one (1.895 against 1.917 a letter; PPMd 1.934). Twin: a word cache over a letter model.
 
+To forget a unit, first settle the surviving runs at the level above.
+Each edge of such a run names a unit below, even when no context still
+holds its port and even when the run is unfinished. Keep that unit's
+spelling. Repeating this from the top down preserves every part of a
+surviving phrase without keeping the parts of a discarded phrase on
+its account for an extra pass. Contexts have a separate claim on the
+number of a retired unit until its port is free to be named again.
+
 An earlier experiment lent down the next units expected by level 1. The junction
 kept units offered at least one part in 2^8 of the wave and spelled them through
 the tree at level 0. On one core and one place, 32 MB took 1,890.7 millibits a
@@ -660,6 +668,52 @@ by one tick exchanges two endpoints and changes a count by at most one. This giv
 the induction from a single digit to every word. It also explains why the finite
 machine must retain the phase that disappears from the limit.
 
+**What does a change of clock preserve?** Fix a rule that reads
+$r+1$ consecutive letters from an alphabet of size $a$ and issues one
+of $b$ letters at the last tick. Slide it one tick each time. A word
+of $k$ outputs has $k+r$ input places, since consecutive readings
+share $r$ places. Let $L(w)$ count the fillings of those places that
+produce $w$. On a normal input its limiting frequency is
+$L(w)/a^{r+k}$. The output is normal precisely when
+
+$$
+ L(w)b^k = a^{r+k}
+$$
+
+for every word through length $D=a^r$. This **finite** test assumes the
+whole rule and normality of the input. It cannot establish normality by
+inspecting a finite recording.
+
+To see the bound, distribute weights over the D possible initial
+contexts. Each output letter advances those weights linearly by summing
+over compatible transitions. Each continuation asks for a total, hence
+one linear functional on the weights. The empty continuation already
+asks a nonzero question. If a whole generation of questions adds no
+dimension, prefixing another letter preserves that span. Thus words of
+length less than D span every question. For each letter $c$, test
+$bL(cw)-aL(w)$ against these questions. Vanishing extends to every
+length by linearity. This is the [weighted automata argument](https://www.cs.ox.ac.uk/james.worrell/fossacs12-journal.pdf#page=5)
+applied to [the imbalance at an overlapping cut](../lean/HolonicsResearch/HNN/WindowTest.lean).
+
+Such a rule exists **exactly when $b$ divides $a$**. Reduce $b/a$ to
+$m/n$. At length D the equation requires $m^D$ to divide D, forcing
+$m=1$. Conversely a projection with equal fibres suffices. For example
+two consecutive base-six digits give four equiprobable pairs of parities.
+No one-letter-per-tick rule with any fixed overlap can give normal
+base-four output from normal base-six input. Grouping ticks changes
+the question. The same test applies to the alphabet sizes of the groups
+if the input groups are normal in that alphabet.
+
+A melody gives a different result. In any finite additive group a
+normal succession of notes gives **normal successive intervals**.
+The first note and the intervals determine the entire passage. Even
+the simultaneous pairs of note and outgoing interval have uniform
+frequencies. The next note is forced, so the pair stream fails at
+length two for every nontrivial group. [Sliding](../lean/HolonicsResearch/HNN/Sliding.lean)
+proves this for any rule bijective in the next letter given the present
+one. Uniformity of simultaneous voices and freedom of their next
+joint movement are distinct observations.
+
 There is a finite model of friction here. Mix k parts of the observed paths with b parts that
 independently reconnect the two sides. The new count table is kZM + brcᵀ. Its marginals change
 by the same factor (k+b)Z. Its current per squared mass is k/(k+b) of the previous one for
@@ -1046,6 +1100,335 @@ another hearing. The rank bound controls how much can be added. The
 conditional score guarantee concerns the presence estimate before
 projection, sharing and subsequent spelling decisions. A grant says
 nothing about whether a particular sentence will make sense.
+
+## Completing a frame
+
+A frame is a sequence of completed units followed by a cut. Keep the last
+unit and cut fixed. In the retained past look for this ending at places
+with enough earlier units and an observed successor. A place ends at its
+own boundary. An already observed frame has no missing cell. Otherwise mark
+each position for which a past frame differs there alone. Keep the frames
+that agree everywhere else. The number of positions is learned. At least
+two must vary, and each must have two different observed results when it
+alone varies, each result at that input seen at separate places. A
+contradictory result at the same input rules out the whole chart.
+
+Give each varying position a separate alphabet. Its value marks one
+coordinate there. Let $y$ be the concatenation of these indicators and
+$e_i$ the indicator of a name in the alphabet of next units. Each
+distinct cell contributes one $(y,e_i)$ to a rational span $R$. The loss
+space $K$ comprises the $z$ for which $(0,z)\in R$. Compare the projected
+names modulo $K$. The projections can have negative and fractional
+coordinates. Compare them before rounding or releasing anything to a
+port. Require all the names to remain distinct. If two input readings
+that gave different names become identical after dropping a position,
+then the smaller chart fails this test.
+
+There are two questions to ask of a proposed name. Is it the only possible
+one in the full relation? Is the pair still present after loss of evidence?
+For the second, take the cells observed at more than one place and
+intersect their spans after each single deletion. The [online basis
+test](../src/transport/relation.c) computes this intersection. A pair in
+it survives losing any whole place and any one cell at once. Uniqueness
+descends from $R$ to every such surviving span. Projecting onto output
+coordinate $i$ proves that at least two of the repeated cells must have
+named $i$. A cell that belongs to the intersection can itself be tested
+with its own answer removed. These are statements about a fixed frame
+and available names. See [Completion](../lean/HolonicsResearch/HNN/Completion.lean).
+
+The weight is the count of distinct repeated cells that pass this last
+test. Their predictions share observations. The weight makes no assumption
+of statistical independence. The [existing agreement rule](../src/simplex/simplex.c)
+keeps the self-pairs with the lower reading. The proposal lasts through the
+spelling of the first unit while the prefix agrees. The receiver also
+records the unit following each tested name. Offer a common ending only
+when the recorded successors agree, the current cut still makes it a
+separator and more than one tested cell confirms it at separate places.
+A missing successor at the edge of a record supplies no vote.
+
+The [search](../src/hold/crossing.c) uses one indexed marker at most
+as frequent as one per learned span. Both the frame and the total number
+of coordinates fit in a span. The square of the width times the larger of
+the width and the number of cells must fit in the retained unit count.
+This limits the work in coordinates. It does not bound the cost of a
+single operation on growing counts. All scratch is discarded or rebuilt
+from the retained units when a question is restored.
+
+A sharp failure occurs on a rectangle whose outputs mark its two
+diagonals. The sums of the input coordinates on the diagonals agree,
+so twice the difference of the two output names is in $K$. Over the
+rationals their difference is then in $K$ as well. A cyclic distinction
+can disappear in this chart. The receiver declines the frame.
+
+## Which joint evidence can earn a different choice?
+
+An earlier crossing shows that two apparently ordinary voices can
+determine a third. A stronger obstruction survives smooth weighting.
+Take uniformly represented pairs $(a,b)$ from any finite group written
+additively. The answer is $a+b$. Give each candidate $c$ an arbitrary
+score of the form $u(a,c)+v(b,c)$. Multiply its uniform mass by the
+exponential of that score, at any strength, and divide by the new
+total. The **mean logarithmic price cannot improve**. This includes
+every product of two strictly positive factors of the respective
+pairs. A single score on the joint triple can improve it.
+
+To see why, freeze a set of situations $s$, weights $w_s$, outcomes
+$y_s$, baseline probabilities $p_s$ and offered scores $f_s$. Write
+
+$$
+R=\sum_s w_s\left(f_s(y_s)-\sum_x p_s(x) f_s(x)\right),\qquad
+Z_s(t)=\sum_x p_s(x)\exp(t f_s(x)).
+$$
+
+The saving in nats is $G(t)=\sum_s w_s(t f_s(y_s)-\log Z_s(t))$.
+On the live support, $G(0)=0$, $G'(0)=R$ and $G(t)\le tR$. Thus
+some positive strength improves the price exactly when $R>0$.
+On the group table, both $(a,a+b)$ and $(b,a+b)$ enumerate every
+pair once. Each separate score contributes zero to $R$. On a jointly
+normal stream the same obstruction holds in the limit even when the
+two scoring functions and their strength depend arbitrarily on a
+fixed window of **both** past voices. This uses the overlapping block
+frequencies of [NormalPhases](../lean/HolonicsResearch/HNN/NormalPhases.lean).
+It makes no assumption about the digits of any particular real number.
+
+The obstruction extends to **any fixed finite memory**. The state
+before the current pair may depend on the entire past. After scoring,
+the transition may see both current cues. The two scores and the
+temperature may be different in every state. On the group crossing
+their mean saving per letter is eventually below every positive
+allowance. Letting the first cue alter the state used to score the
+second during the same step would allow a joint score. The time at
+which a distinction becomes available matters.
+
+Here is the finite calculation. Give each state $s$ a score $f_s$
+of uniform mean zero and uniform second moment at most M. Let $u_i$
+be the score of the actual letter, $X_i$ the length-k block starting
+there, and $T_s(w)$ the sum scored over w starting from s. Bars denote
+means over the same N starts. Keep the endpoint difference
+$E=\overline{\sum_{j<k}u_{i+j}}-k\bar u$. Then
+
+$$
+ (k\bar u+E)^2 \le \overline{\sum_s T_s(X_i)^2}.
+$$
+
+The right side counts every possible starting state. In the uniform
+mean over words each cross term vanishes by centering at the later
+letter. The result is at most $|S|kM$ for state set S. On a normal
+input the empirical right side tends to this uniform mean for each
+fixed k, while E tends to zero. Letting k grow shows that $\bar u$
+tends to zero. Conversely these tests for every finite observer, with
+any fixed starting delay, imply normality. Remember the first k letters
+and center any test on the next one. Induction recovers all block
+frequencies. This is related to [finite-state selection](https://arxiv.org/abs/2502.12307).
+
+For an event of duration $d_s(x)\ge1$, subtract $c d_s(x)$ from
+its revenue. If the difference has nonpositive uniform mean in each
+state, the total revenue per occupied tick is eventually below $c$
+plus any positive allowance. [CausalMemory](../lean/HolonicsResearch/HNN/CausalMemory.lean)
+proves the finite inequality, the two implications, the time bound
+and the application to separate scores. There is no normal-input
+hypothesis on the actual dialogue corpus. The result identifies a
+control in which carrying the past cannot replace a current crossing.
+
+The [finite test](../lean/HolonicsResearch/HNN/JointEvidence.lean)
+also gives a construction with counts. For a nonnegative score let
+$H=\sum_s w_s f_s(y_s)^2$. For $R>0$ take $t=R/(2H)$ and multiply
+the masses by $1+t f_s$, dividing by their new total. The saving is
+at least $R^2/(4H)$. All the inputs to this construction can be
+rational. When $L_s$ live ports share $W_s>L_s$ intervals, give each
+one first and divide the rest by carried quotients. The extra price
+is at most $\sum_s w_s L_s/(W_s-L_s)$. Comparing this allowance
+with the saving requires no evaluation of a logarithm. These bounds
+concern the cases used to compute them. A new case can contradict the
+score. Selecting it on one set and testing on another matters.
+
+### Projection, phase and the other voices
+
+For a map $\pi$ from fine events to coarse ones, let $\pi_*b$ sum
+the ground mass $b$ along each fibre. An additional factor $r$ is
+read on a coarse state by
+
+$$
+r_\pi=\frac{\pi_*(br)}{\pi_* b}.
+$$
+
+Empty fibres carry no mass. A factor of one leaves the reading
+unchanged at every occupied scale. Applying a second projection gives
+exactly the same factor as folding through the two at once. The residual
+$r-r_\pi\circ\pi$ is orthogonal, with weights $b$, to every score
+visible in the coarse state. Its squared length is precisely the part
+of the squared error that a coarse fit cannot remove. If a second
+reader reports a distribution, its likelihood ratio to the shared
+ground provides such a factor. Multiplying two copies of the ground
+distribution by each other would instead sharpen it.
+
+In [FoldedEvidence](../lean/HolonicsResearch/HNN/FoldedEvidence.lean)
+the **visible** test sums the signed residual $w_s(1_{y_s=x}-p_s(x))$
+on each fibre, separately for every exit. Some score on the coarse
+states can improve the empirical price exactly when one such sum is
+nonzero. The required joint test has to come before a lossy projection.
+Two sets of historical witnesses can project to the same next letter
+even when their intersection is empty. Projection preserves every
+intersection of two sets precisely when it is injective.
+
+For a binary decision, let the two counts in each child be $u_i,v_i$.
+Let $P$ sum the excesses in the first direction and $Q$ those in the
+other. Deciding separately in the children gains $\min(P,Q)$ over
+deciding after aggregation. This is the quantity cancelled in either
+direction by meeting two opposed counts. A split pays when the children
+disagree in direction. An exact tie at the parent is neither necessary
+nor sufficient. This distinction also matters for carries. Among two
+pure powers of two only equal leaders cause a carry. With three terms
+$2^{n+1}+2^n+2^n$ has a unique leader and still carries.
+
+The binary smooth choice with ground masses $u,v>0$ and potentials
+$x,y$ has log odds $\log(v/u)+t(y-x)$. A tie concerns this whole
+quantity. At probability resolution $0<\delta<1/2$ the transition
+band ends at log odds $\pm\log((1-\delta)/\delta)$. If a fixed set
+of exits has incoming share $q$ and its lowest supported fraction
+of hits is $a$, the best guaranteed increase in binary logarithmic
+score is obtained by raising the share to $a$ only when it exceeds
+$q$. Membership in a set can be represented by bits. The evidence
+that chose the set and the evidence that tests it must stay distinct.
+
+### Which positions can two passages share?
+
+If a cue had d units after it in the question, an earlier occurrence
+at p marks L positions beginning at $p+1+d$. All times here are in
+units. For a second cue let H be the separation of the occurrences
+in the earlier passage and Q their separation in the question. If
+the orders agree, the two windows share $(L-|H-Q|)_+$ positions
+before clipping. Exchanging their ages gives $(L-H-Q)_+$. The
+excess in the first direction is exactly
+
+$$
+ \min\{2\min(H,Q),\ (L-|H-Q|)_+\}.
+$$
+
+For any number of fixed occurrences in time order, assigning the
+ages in decreasing order keeps **every** common position available
+under any permutation of those ages. This inclusion survives the
+same clipping at passage boundaries. At each cut i some age at
+least as great as the ith is assigned at or beyond i. Some age
+no greater is assigned at or before i. These two facts put the
+ordered opening between the earliest and latest permuted openings.
+
+For repeated occurrences take their union $M_i$ within each cue
+before adding the cue weights $w_i$. On any set of allowed times T,
+
+$$
+ \sum_{t\in T} \left(\sum_i w_i 1_{t\in M_i}\right)^2 =
+ \sum_{i,j} w_i w_j |T\cap M_i\cap M_j|.
+$$
+
+[DelayWindows](../lean/HolonicsResearch/HNN/DelayWindows.lean)
+proves these statements. The order comparison concerns a fixed
+tuple of occurrences. Repeated cues in conflicting orders can
+contribute to opposite readings. More common positions alone give
+no guarantee of a better continuation.
+
+### A price guarantee after a place leaves
+
+A place may be responsible for many of a forecast's observations. Fix
+the partition and the selected trials. Among $t$ trials let $h_i$ take
+exit i. Suppose one place can account for at most M trials and at most
+$m_i$ of the hits on i, where $m_i\le\min(h_i,M)$ and $M<t$. Even
+after any one place leaves, the remaining rate $y_i$ satisfies
+
+$$
+ \frac{h_i-m_i}{t-m_i}\ \le\ y_i\ \le\ \frac{h_i}{t-M}.
+$$
+
+When the current share $p_i=r_i/W$ lies inside the interval, leave
+it alone. Otherwise let $a/b$ be the nearer endpoint and put
+$X=Wa,\ Y=r_i b$. In the direction of that endpoint allow at most
+
+$$
+ \left\lfloor r_i\frac{|X-Y|}{X+Y}\right\rfloor
+$$
+
+places to move. Keep the last live place. The signed fraction before
+rounding is twice the posterior of the first mass, under equal priors,
+minus one. It vanishes at equality. A second observer can reduce an
+allowance further. Meet the total permitted increase with the total
+permitted decrease and apportion the smaller amount to both sides by
+[carried division](../lean/HolonicsResearch/HNN/Apportion.lean). No
+exit receives or pays above its allowance.
+
+Write q for the resulting shares. Each changed share lies between
+the old one and every surviving rate. Hence, in nats per trial,
+
+$$
+ \sum_i y_i\log(q_i/p_i)
+ \ \ge\ \sum_i q_i\log(q_i/p_i)
+ \ \ge\ \sum_i(\sqrt{q_i}-\sqrt{p_i})^2.
+$$
+
+The first inequality holds term by term. For the second, apply
+$\log x\le x-1$ at $x=\sqrt{p_i/q_i}$. The linear terms sum to zero
+by conservation. The [proof](../lean/HolonicsResearch/HNN/WithdrawnPrice.lean)
+includes the count bounds, the integer step and the strict gain when
+anything moves. This is a certificate on fixed observations, valid
+even after the specified withdrawal. It makes no prediction of the
+gain on a new passage or after learning a different partition.
+
+### How many distinct populations can a spelling tree hold?
+
+Keep the names with positive ground count. Below each prefix take
+the set of those names beginning there. Its child can only lose names.
+If the total count stays equal, the child lost none. It can use the
+same record even for a test chosen later. This includes selecting
+individual occurrences by their earlier context and taking the
+largest contribution from any one place. Equal totals in different
+branches give no such permission.
+
+Any two sets meeting at a name are nested, since both prefixes begin
+the same spelling. Among n positive names there are at most $2n-1$
+distinct nonempty sets for $n>0$. Remove a name. Its singleton may
+disappear. Two sets can merge only if both the version with the name
+and the version without it occurred. There is at most one such pair
+with a nonempty remainder. Two different remainders would have to be
+nested, but adding the name to just the smaller one would violate
+nesting. This gives the bound by induction. [PrefixSupport](../lean/HolonicsResearch/HNN/PrefixSupport.lean)
+proves the two possible losses and the count criterion. The bound
+concerns populations, leaving the addresses and spellings themselves
+to be stored separately.
+
+## The scope of a review
+
+The neighbourhood of a register uses age, bracket, neighbour and cue,
+in that order. Its reviewer also sees age and bracket. It then reads
+the width of the earlier prediction, order, number shared and number
+available before the neighbour and cue. Only an open prefix contributes
+to a rate. Consequently the first six fields of the review do not
+distinguish two contacts that differ only in their neighbours or cues.
+
+Keep track of which fields supplied the winning rate. The review still
+has to earn the right to revise it. If the review includes all those
+fields it can replace the forecast. If a field is missing, let it
+divide the two counts reserved for possible outcomes. With $a$ hits,
+$b$ misses and a proposal $p$ on a wave of $W$ intervals, the offer is
+
+$$
+\left\lfloor\frac{aW+2p}{a+b+2}\right\rfloor .
+$$
+
+As with the ordinary [exposure rate](../src/holarchy/exposure.c),
+raise a rounded zero to one. A neutral proposal recovers the original
+rate. Moving the prior all the way to one side leaves every observed
+count on its own side. Before raising a zero, the two opposite quotients
+add to the whole wave when the remainder vanishes, and to one
+less otherwise. The two remainders together supply the missing interval.
+
+[Occupation](../lean/HolonicsResearch/HNN/Occupation.lean) proves these
+facts and a distinct time-budget bound. Suppose a start inside a band
+occupies $d$ ticks, an outside step one, and the band is allowed a
+fraction $b/W$ of occupied time. Of $W$ starts, at most
+$\lfloor Wb/(b+d(W-b))\rfloor$ can go inside. If even one position
+per live inside exit exceeds this bound the two requirements conflict.
+The distinction between a share of starts and a share of occupied time
+matters when interpreting a measured frequency. The latter bound alone
+does not justify changing a learned entrance frequency.
 
 ## How long a return lasts
 

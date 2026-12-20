@@ -7,6 +7,9 @@ A count above zero, an error, a panic, a kill, a traceback and a busy lock still
 """
 import os
 import sys
+import fcntl
+from types import SimpleNamespace
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import runs  # noqa: E402
@@ -26,6 +29,30 @@ CASES = {
 }
 
 
+def reservations():
+    runs.save(dict(name="free",unit="retired",backend="local",cpus=[4]))
+    runs.save(dict(name="other",unit="holding",backend="local",cpus=[1,3]))
+    with patch.object(runs.subprocess, "check_output", return_value=b'[{"unit":"holding.service"}]') as snapshot:
+        assert runs.held_cpus() == {1,3}
+        snapshot.assert_called_once()
+    opts = SimpleNamespace(gate=True,seconds=1,arms=1,name="next",cores=None,surface="both")
+    def contested():
+        with (runs.REG/"start.lock").open("a") as other:
+            try:
+                fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return {1,3}
+        raise AssertionError("selection outside the publication lock")
+    with patch.object(os,"sched_getaffinity",return_value={1,3}), patch.object(runs,"held_cpus",contested):
+        try:
+            runs.cmd_start(opts)
+        except SystemExit as e:
+            assert e.code == os.EX_TEMPFAIL
+        else:
+            raise AssertionError("occupied cores assigned")
+    assert not list(runs.REG.glob("next.*"))
+
+
 def main():
     wrong = [(text, want) for text, want in CASES.items() if runs.failure(text) != want]
     assert not wrong, wrong
@@ -37,6 +64,7 @@ def main():
     from pathlib import Path
     with tempfile.TemporaryDirectory() as d:
         runs.REG = Path(d)
+        reservations()
         e = {"name": "control", "out": f"{d}/control.out", "log": f"{d}/control.log", "started_epoch": 0, "backend": "local"}
         runs.stopped(e, "the card's share 38% under half past 300 s")
         for path in (e["out"], e["log"]):

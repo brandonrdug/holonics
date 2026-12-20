@@ -34,7 +34,7 @@ is stopped there whatever its share (Brandon, December 15).
 `watch` exits once every run it watches has ended. Under the Monitor tool, its 30-minute expiry also wakes the agent,
 so a waiting agent always gets the time and every run's state at least every half hour (Brandon, November 7 18:23).
 """
-import argparse, json, os, re, subprocess, sys, time
+import argparse, fcntl, json, os, re, subprocess, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -74,11 +74,15 @@ def pacific(t):
 
 
 def held_cpus():
-    """The cores held by local runs still running."""
+    """One snapshot. Asking systemd separately about every historical
+    unit can take longer than the interval between two launches."""
+    rows = json.loads(subprocess.check_output(["systemctl", "--user", "list-units", "--all", "--no-pager",
+                      "--state=active,activating,deactivating,reloading", "--output=json"]))
+    live = {r["unit"].removesuffix(".service") for r in rows}
     held = set()
     for p in REG.glob("*.json"):
         e = json.loads(p.read_text())
-        if e.get("cpus") and e["backend"] == "local" and unit_active(e["unit"]):
+        if e.get("cpus") and e["backend"] == "local" and e["unit"].removesuffix(".service") in live:
             held.update(e["cpus"])
     return held
 
@@ -102,7 +106,11 @@ def entry(name):
 
 def save(e):
     REG.mkdir(parents=True, exist_ok=True)
-    (REG / f"{e['name']}.json").write_text(json.dumps(e, indent=1) + "\n")
+    # A second launcher can be reading the sampler's latest figures.
+    target = REG / f"{e['name']}.json"
+    temp = target.with_suffix(f".{os.getpid()}.tmp")
+    temp.write_text(json.dumps(e, indent=1) + "\n")
+    temp.replace(target)
 
 
 def unit_active(unit):  # an entry from the Colab days has no unit
@@ -165,10 +173,22 @@ def cmd_start(a):
         sys.exit(f"refused: a gate run of {a.seconds} s; a gate run may take {GATE} s")
     if a.surface == "cores" and a.seconds > CORES_ALONE and not a.gate:
         sys.exit(f"refused: {a.seconds} s on the cores alone; over {CORES_ALONE} s a run is made fast or put on the card first")
+    # Reserve cores and publish the reservation under the same lock.
+    # A busy start exits 75 before creating a unit or an exit file.
+    REG.mkdir(parents=True, exist_ok=True)
+    with (REG / "start.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        start_locked(a)
+
+
+def start_locked(a):
     every, held = sorted(os.sched_getaffinity(0)), held_cpus()
+    if a.cores is not None and not 1 <= a.cores <= len(every):
+        sys.exit(f"refused: requested {a.cores} cores of {len(every)}")
     cpus = free_cpus(a.cores or max(1, len(every) // a.arms), held, every) or (None if a.cores else [c for c in every if c not in held] or None)
     if cpus is None:
-        sys.exit(f"refused: fewer than {a.cores} cores free of running arms")
+        print(f"busy: need {a.cores or 1} free cores before starting {a.name}", file=sys.stderr)
+        sys.exit(os.EX_TEMPFAIL)
     script = Path(a.script).resolve()
     cwd = script.parent
     out = cwd / f"{a.name}.out"

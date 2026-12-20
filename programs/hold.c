@@ -206,8 +206,45 @@ static void returns_check(void) {
         hold_preserved(NONE,2,2,2,NONE) != NONE/2-2) refuse("a full-width trade");
 }
 
+/* The input alphabets and the output names have separate
+ * coordinates. Withhold both orders. */
+enum Fixture { ORDINARY, REVERSED, SINGLE, PRESENT, CONFLICT, TAIL, FOLDED, INCIDENTAL };
+
+static Completion complete(enum Fixture trial) {
+    enum { N = 5, FIRST = N+N, MARK = FIRST+N+N-1, EDGE, STOP, OTHER, FILL, ALL };
+    const size_t names[] = {2,7,5,4,8,0,6,1,3};
+    Hold h = {.span=32, .n_sym=ALL};
+    for (size_t pass = 0; pass < 4; pass++) {
+        if (trial != SINGLE) hold_enter(&h,pass);
+        for (size_t j = 0; j < N*N; j++) {
+            size_t k = trial == REVERSED ? N*N-j-1 : j, a = k/N, b = k%N;
+            if ((a == 1 && b == 2 && trial != PRESENT) || (a == 2 && b == 1)) continue;
+            size_t y = trial == FOLDED ? (a+b)%N : trial == INCIDENTAL ? a : a+b;
+            if (trial == CONFLICT && !pass && !k) y++;
+            size_t v[] = {a, b+N, MARK, EDGE, FIRST+names[y], trial == TAIL && !pass && k == 1 ? OTHER : STOP};
+            for (size_t i = 0; i < sizeof v/sizeof *v; i++) hold_heed(&h,v[i]);
+            /* Supply the working room of the test chart. */
+            for (size_t i = 0; i < N*N*N; i++) hold_heed(&h,FILL);
+        }
+    }
+    hold_index(&h,h.n_seq);
+    size_t q[] = {1,N+2,MARK};
+    Completion c = hold_complete(&h,q,3,EDGE);
+    if (c.tests && (c.unit != FIRST+names[3] || (c.endings && c.boundary != STOP))) refuse("a displaced name or boundary");
+    hold_free(&h);
+    return c;
+}
+
+static void completion_check(void) {
+    Completion a = complete(ORDINARY), b = complete(REVERSED), c = complete(TAIL);
+    if (a.tests <= 1 || a.endings != a.tests || b.tests != a.tests || b.endings != a.endings ||
+        c.tests != a.tests || c.endings) refuse("the witnessed frame depended on order or gave a disputed ending");
+    if (complete(SINGLE).tests || complete(PRESENT).tests || complete(CONFLICT).tests ||
+        complete(FOLDED).tests || complete(INCIDENTAL).tests) refuse("a frame without independent support");
+}
+
 int main(int argc, char **argv) {
-    crossing_check(), partition_check(), duration_check(), returns_check();
+    crossing_check(), partition_check(), duration_check(), returns_check(), completion_check();
     Card *card = NULL; /* card=here: the processor standing in for the card; card: the card */
     for (int i = 1; i < argc; i++)
         if (!strcmp(argv[i], "card=here")) card = card_here();

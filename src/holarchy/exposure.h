@@ -6,6 +6,9 @@
 #include "holarchy/runs.h"
 
 size_t exposure_rate(size_t hits, size_t trials);
+/* Apportion the two unresolved counts by a coarser forecast.
+ * A half restores the ordinary rate exactly. */
+size_t exposure_prior(Tube observed, size_t prior);
 /* The extra mixture share needed to raise an existing event probability
  * from mass/wave to rate/2^H. Already stronger forecasts need no loan. */
 size_t exposure_share(size_t rate, size_t mass, size_t wave);
