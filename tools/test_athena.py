@@ -152,6 +152,55 @@ class Fixture(unittest.TestCase):
         with self.assertRaises(ValueError):
             progress.writing(self.root)
 
+    def test_closed_comparisons(self):
+        # The incoming price is solely a row and a column effect.
+        # Only the issued price includes a cost of changing donors.
+        panel,counts,control = {},{},{}
+        scale = 1<<progress.reads.FRACTION
+        for i in range(3):
+            for j in range(3):
+                k = f"{i}{j}"
+                panel[k] = bytes([65+j,97+i]),bytes([49+i])
+                price = (3*i+j)*scale
+                counts[k] = [(price,price+(i!=j)*scale)]
+                control[k] = [(price//2,price//2)]
+        rows = [["all","00","01","02","1","0","1"],
+                ["all","11","12","10","1","0","1"],
+                ["all","22","20","21","1","0","1"]]
+        def read(batch):
+            return list(progress.cycles((panel,counts),(panel,control),batch))
+        _,flow,arc = read(rows)
+        self.assertEqual(flow[4:],[0]*7+[0,3,0])
+        self.assertEqual(arc[4:],[1000000,0]+[1000000]*5+[3,0,0])
+        self.assertEqual(read(rows),read(list(reversed(rows))))
+        for batch in ([],iter(()),rows[1:],rows+[rows[0]],[["all"]]):
+            with self.assertRaises(ValueError):
+                read(batch)
+        for idx,bad in ((0,""),(1,"11"),(2,"00"),(2,"02"),(3,"00"),(4,"0"),(4,"-1"),(6,"2")):
+            changed = [list(r) for r in rows]
+            changed[0][idx] = bad
+            with self.assertRaises(ValueError):
+                read(changed)
+        with self.assertRaises(ValueError):
+            read([r[:4]+["0"]+r[5:] for r in rows])
+        del counts["02"]
+        with self.assertRaises(ValueError):
+            read(rows)
+
+    def test_splice_matches_direct_assignment(self):
+        p = {0:1,1:2,2:0,3:4,4:3}
+        n = {k:1+(k>2) for k in p}
+        def cost(i,j):
+            return (i-j)**3+j**2+2*i
+        one = {k:cost(k,v)-cost(k,k) for k,v in p.items()}
+        two = {k:cost(k,p[v])-cost(k,k) for k,v in p.items()}
+        totals = list(progress.close_prices(p,n,one,two))
+        self.assertEqual(totals[0],(sum(one.values()),sum(n.values())))
+        for drop,actual in zip(p.values(),totals[1:],strict=True):
+            q = {k:(p[drop] if v==drop else v) for k,v in p.items() if k!=drop}
+            self.assertEqual(set(q),set(q.values()))
+            self.assertEqual(actual,(sum(cost(k,v)-cost(k,k) for k,v in q.items()),sum(n[k] for k in q)))
+
     def test_repeated_prompt_is_blind_to_future(self):
         (self.root/"ask.tsv").write_bytes(b"code:a\tq\tX\tAB\ncode:b\tq\tXY\tACD\n")
         log = self.root/"ask.err"

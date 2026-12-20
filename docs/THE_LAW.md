@@ -997,6 +997,37 @@ later events brings every earlier position across every later one exactly
 once. The sum of their currents is zero, including the original alignment.
 Rotations share observations and need not be independent samples.
 
+### Withdrawing a conversation from a rotation
+
+Each row i fixes a question's target reply. Column j supplies the
+part of the context allowed to change. For example the preceding turn
+can change while the final question stays fixed. On identical byte
+intervals let $C_{ij}$ be the measured price. A permutation P of donors
+has excess over the original assignment
+
+$$
+ A(P)=\sum_i (C_{i,P(i)}-C_{ii}).
+$$
+
+Adding $u_i+v_j$ to every cell leaves this excess unchanged. Each
+target and each donor participates once. To remove i, let its
+predecessor $p=P^{-1}(i)$ take its successor $s=P(i)$. Assign i
+to itself, contributing zero. For the resulting permutation Q,
+
+$$
+ A(P)-A(Q)=C_{i,s}+C_{p,i}-C_{ii}-C_{p,s}.
+$$
+
+Thus all single withdrawals need only the one-step and two-step
+alternatives. In a two-cycle the surviving partner returns to itself.
+Deleting the two incident edges alone would leave $v_p-v_s$ in the
+sum, even for a pure donor effect. The [proof](../lean/HolonicsResearch/HNN/ClosedComparison.lean)
+also gives the converse on a complete table. If **every** permutation
+has zero excess, the price is a sum of a row and a column price. Two
+rotations cannot generally certify this. The [cycles measurement](../tools/athena_progress.py)
+uses a common interval within each cycle, checks the actual donated
+bytes and subtracts the two teaching histories before rounding.
+
 ## Counting independent responses
 
 OpenAI's December 19 [manuscript on the rank conjecture over the rationals](https://github.com/openai/math/blob/main/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/README.md)

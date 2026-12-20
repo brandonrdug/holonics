@@ -2,6 +2,7 @@
 
     python3 tools/athena_progress.py DIR/p00 DIR/p02 DIR/p08 DIR/p32
     python3 tools/athena_progress.py contrast PAIRED EXCHANGED RANGES.tsv
+    python3 tools/athena_progress.py cycles PAIRED EXCHANGED CUTS.tsv
     python3 tools/athena_progress.py continuity FIRST.bin REPORT [REPORT ...]
     python3 tools/athena_progress.py repeats REPORT [REPORT ...]
     python3 tools/athena_progress.py replies GROUP RANGES.tsv REPORT [REPORT ...]
@@ -28,6 +29,18 @@ interaction subtracts the exchanged gap before rounding.
 When a prompt reappears with another target, any recorded free writes
 must agree up to their common length. On identical forced prefixes the
 raw offers for the same next byte must also agree.
+
+Cycles preserves the donor permutation when a conversation leaves.
+Use seven tab-separated columns without a header. Give the group,
+the intended key, the one-step and two-step alternatives, the number
+of leading prompt bytes donated (zero for the whole prompt), and the
+two ends of the response interval. Both alternatives must be measured
+on the same target. Two steps can lead back to the original key.
+Every member of a cycle uses the same interval. On withdrawal, give
+the predecessor the missing row's donor. An isolated survivor now
+contributes zero and its bytes remain in the denominator. Price
+columns are microbits per byte, rounded down only after comparison.
+The range over deletions measures influence, not uncertainty.
 
 Continuity trains a byte trigram table per source of the first lesson
 using its companion .tsv. It reads each third of the free reply up to
@@ -355,6 +368,88 @@ def contrast(paired, exchanged, ranges):
             yield [group,kind,len(questions),n,*(t*1000//(n<<reads.FRACTION) for t in totals),better,same,worse]
 
 
+def assignments(panel, rows):
+    # Each label is a target. Identify the donor by the exact bytes
+    # supplied, independently of the names of the alternative rows.
+    if not rows:
+        raise ValueError("empty cycle")
+    width = int(rows[0][3])
+    if width<0:
+        raise ValueError("negative donated length")
+    head, donor, bypass, interval = {}, {}, {}, {}
+    for key,step,two,n,lo,hi in rows:
+        if key in interval or width!=int(n) or any(k not in panel for k in (key,step,two)):
+            raise ValueError("inconsistent or repeated target")
+        a,b = int(lo),int(hi)
+        prompt,reply = panel[key]
+        if not 0<=a<b<=len(reply) or not prompt or width>len(prompt):
+            raise ValueError("empty or invalid interval")
+        cut = width or len(prompt)
+        if prompt[:cut] in head:
+            raise ValueError("ambiguous source")
+        head[prompt[:cut]] = key
+        interval[key] = a,b
+        for k,which in ((step,donor),(two,bypass)):
+            q,y = panel[k]
+            if y!=reply or (width and (width>len(q) or q[cut:]!=prompt[cut:])):
+                raise ValueError("different target or undonated context")
+            which[key] = q[:width] if width else q
+    if set(donor.values())!=set(head):
+        raise ValueError("one donor per target required")
+    forward = {k:head[v] for k,v in donor.items()}
+    for key,j in forward.items():
+        if key==j or interval[key]!=interval[j] or bypass[key]!=donor[j]:
+            raise ValueError("need a complete cycle with matched intervals and its second step")
+    return forward,interval
+
+
+def close_prices(forward, size, first, second):
+    """First and second give differences from the intended price.
+    Yield the total and then every single withdrawal in source order."""
+    amount, n = sum(first.values()), sum(size.values())
+    yield amount,n
+    for before,i in forward.items():
+        yield amount-first[i]-first[before]+second[before],n-size[i]
+
+
+def cycles(paired, exchanged, ranges):
+    if paired[0]!=exchanged[0]:
+        raise ValueError("need comparisons on the same panel")
+    by = defaultdict(list)
+    for group,*row in ranges:
+        if not group or len(row)!=6:
+            raise ValueError("invalid cycle instruction")
+        by[group].append(row)
+    if not by:
+        raise ValueError("no cycle comparisons")
+    yield ["group","measure","rows","bytes","paired_gap","exchanged_gap","interaction",
+           "paired_low","paired_high","low","high","positive","zero","negative"]
+    for group,rows in by.items():
+        turns,interval = assignments(paired[0],rows)
+        size = {k:b-a for k,(a,b) in interval.items()}
+        for axis,label in enumerate(("flow","arc")):
+            scores = []
+            for panel,prices in (paired,exchanged):
+                one,two = {},{}
+                for k,j,z,*_ in rows:
+                    a,b = interval[k]
+                    if any(t not in prices or len(prices[t])!=len(panel[t][1]) for t in (k,j,z)):
+                        raise ValueError("incomplete cycle prices")
+                    base,y,w = (sum(x[axis] for x in prices[t][a:b]) for t in (k,j,z))
+                    one[k],two[k] = y-base,w-base
+                scores.append(list(close_prices(turns,size,one,two)))
+            trial,other = scores
+            deltas = [(u-v,n) for (u,n),(v,_) in zip(trial,other,strict=True)]
+            def scale(item):
+                value,n = item
+                return value*1000000//(n<<reads.FRACTION)
+            gaps = list(map(scale,trial[1:]))
+            effects = list(map(scale,deltas[1:]))
+            yield [group,label,len(rows),trial[0][1],scale(trial[0]),scale(other[0]),scale(deltas[0]),
+                   min(gaps),max(gaps),min(effects),max(effects),
+                   *(sum(((x>0)-(x<0))==sign for x,_ in deltas[1:]) for sign in (1,0,-1))]
+
+
 def words(block,lo=0,hi=None):
     # Keep exact byte positions even through an ill-formed write.
     # Joining after clipping can turn a shared prefix into a word.
@@ -447,12 +542,13 @@ if __name__ == "__main__":
         if len(sys.argv)<5:
             raise SystemExit(__doc__)
         result = replies(sys.argv[2],Path(sys.argv[3]),map(Path,sys.argv[4:]))
-    elif sys.argv[1] == "contrast":
+    elif sys.argv[1] in ("contrast","cycles"):
         if len(sys.argv) != 5:
             raise SystemExit(__doc__)
         with Path(sys.argv[4]).open(encoding="utf8") as f:
             rows = list(csv.reader(f,delimiter="\t"))
-        result = contrast(writing(Path(sys.argv[2])),writing(Path(sys.argv[3])),rows)
+        measure = cycles if sys.argv[1]=="cycles" else contrast
+        result = measure(writing(Path(sys.argv[2])),writing(Path(sys.argv[3])),rows)
     else:
         result = matched([measured(Path(p)) for p in sys.argv[1:]])
     for line in result:

@@ -62,6 +62,12 @@ It uses the same interval of bytes on all four texts and removes the
 vocabulary of the prompts. The parsed and function columns describe
 only a closed first code fence. No generated program is executed.
 
+The [cycles comparison](docs/THE_LAW.md#withdrawing-a-conversation-from-a-rotation)
+tests the influence of a single conversation on a matched price gap.
+Each source gives its context once, including after a withdrawal.
+The tool takes the prices for the next donor and the one after it,
+so the comparison can close again without using the withdrawn example.
+
 ### Can a word be the answer to an unseen combination?
 
 Yes, on one small table. The [receiver of named units](docs/THE_LAW.md#completing-a-frame)
