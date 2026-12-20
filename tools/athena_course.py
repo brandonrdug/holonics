@@ -8,7 +8,9 @@ Use a private DIR per arm. Both arms can also start with a copy of the
 common first state in DIR/live. The foreground driver waits for one
 registered job at a time. Stopping it leaves the current job to finish.
 Repeat the command to continue. A failed or incomplete reading blocks
-the next lesson. A new report is published only once complete.
+the next lesson. A new report is published only once complete. A busy
+machine delays the launch. Only a refusal before the worker starts can
+be retried without checking the course position again.
 """
 import argparse
 import fcntl
@@ -131,25 +133,39 @@ def work(root, dest, arm, judge, kind, i, name):
 
 
 def dispatch(root,dest,arm,judge,kind,i):
+    while not attempt(root,dest,arm,judge,kind,i):
+        print(f"Waiting for resources before {kind} {i}",flush=True)
+        time.sleep(60)
+
+
+def attempt(root,dest,arm,judge,kind,i):
     name = f"athena-{arm}-{i:02d}-{kind}-{time.time_ns()}"
     job = dest/"jobs"/(name+".sh")
+    busy = job.with_suffix(".busy")
     cmd = [sys.executable,str(Path(__file__).resolve()),"--worker",str(root),str(dest),arm,str(judge),kind,str(i),name]
     with job.open("x") as f:
         print("set -eu",file=f)
         for fd,resource in ((9,"gpu"),(8,"host")):
             print(f"exec {fd}>"+shlex.quote(str(runs.REG.parent/(resource+".lock"))),file=f)
-            print(f"flock -n {fd} || exit 75",file=f)
+            print(f"flock -n -E 75 {fd} || {{ r=$?; if [ \"$r\" = 75 ]; then : > {shlex.quote(str(busy))}; fi; exit \"$r\"; }}",file=f)
         print("exec",shlex.join(cmd),file=f)
-    subprocess.run([sys.executable,runs.__file__,"start",name,job,"--surface","both","--memory","20G",
-                    "--gate","--seconds","1200","--progress","^athena:|^screen clear|^names|^COMPLETE"],check=True)
+    launch = subprocess.run([sys.executable,runs.__file__,"start",name,job,"--surface","both","--memory","20G",
+                             "--gate","--seconds","1200","--progress","^athena:|^screen clear|^names|^COMPLETE"])
+    if launch.returncode == os.EX_TEMPFAIL:
+        return False
+    launch.check_returncode()
     exitfile = runs.REG/(name+".exit")
     while not exitfile.is_file() or not exitfile.stat().st_size:
         time.sleep(2)
         if not runs.unit_active("holonics-run-"+name) and not exitfile.exists():
             raise RuntimeError(f"{name} ended without a receipt")
-    if exitfile.read_text().split()[0] != "0":
+    code = exitfile.read_text().split()[0]
+    if code == "75" and busy.is_file():
+        return False
+    if code != "0":
         raise RuntimeError(f"{name} did not finish. See {job.with_suffix('.out')}")
     print(name,"finished",flush=True)
+    return True
 
 
 def course(root,dest,arm,judge,last):

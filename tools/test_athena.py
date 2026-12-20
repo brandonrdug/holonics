@@ -6,7 +6,9 @@ as private data preparation. No private source files are needed.
 import importlib.util
 from itertools import groupby
 import json
+import os
 from pathlib import Path
+import subprocess
 import struct
 import sys
 import tempfile
@@ -31,6 +33,44 @@ class Fixture(unittest.TestCase):
         self.root = Path(temp.name)
         self.panel = self.root / "panel.tsv"
         self.panel.write_bytes(b"seen+:0\ta\tb\nbooks:1\tstart here\t" + bytes(range(65,91))*4 + b"\n")
+
+    def test_dispatch_only_retries_prelaunch_contention(self):
+        dest = self.root/"a course"
+        (dest/"jobs").mkdir(parents=True)
+        real = subprocess.run
+        attempts = []
+        def start(cmd):
+            name,job = cmd[3:5]
+            self.assertNotIn(name,attempts)
+            attempts.append(name)
+            n = len(attempts)
+            if n == 1: # no CPU reservation, no worker or receipt
+                return subprocess.CompletedProcess(cmd,os.EX_TEMPFAIL)
+            if n == 2:
+                # Run just the actual generated locking commands. Continued
+                # execution could never reach a learner in this fixture.
+                script = job.read_text().rsplit("\nexec ",1)[0]+"\nexit 2\n"
+                with (self.root/"host.lock").open("a") as host:
+                    course.fcntl.flock(host,course.fcntl.LOCK_EX)
+                    result = real(["bash","-c",script])
+                self.assertEqual(result.returncode,os.EX_TEMPFAIL)
+                self.assertTrue(job.with_suffix(".busy").is_file())
+            code = 0 if n == 3 else os.EX_TEMPFAIL
+            (registry/(name+".exit")).write_text(f"{code} done\n")
+            return subprocess.CompletedProcess(cmd,0)
+        registry = self.root/"registry"
+        registry.mkdir()
+        with patch.object(course.runs,"REG",registry),patch.object(course.subprocess,"run",start),patch.object(course.time,"sleep") as wait:
+            def read():
+                course.dispatch(registry,dest,"recurrent",self.panel,"hear",1)
+            read()
+            self.assertEqual((len(attempts),wait.call_count),(3,2))
+            with self.assertRaises(RuntimeError):
+                read() # 75 after starting the worker is a real failure
+            self.assertEqual(len(attempts),4)
+        with patch.object(course.subprocess,"run",return_value=subprocess.CompletedProcess([],1)):
+            with self.assertRaises(subprocess.CalledProcessError):
+                read()
 
     def test_part_sums_and_limits(self):
         sizes = curriculum.parts()
