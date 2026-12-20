@@ -17,15 +17,39 @@ compares occurrences at the same historical position before projecting
 to a letter. Withdrawing any one contributing place must leave the
 direction of a proposed change intact. A single active place can offer
 no change. The reader uses the existing state format and no options.
-The comparison without this experiment is 9db416394.
+The comparison without this experiment is 65352a9b6. Both include
+the wider frame. The changes of boundary and numeral scale on the
+separate application branch are outside this comparison.
 
 On a 1 GiB history 8,453,752 occupied spelling nodes have 1,003,940
 distinct nonempty populations. Six independently swept questions gave
 the same marks as the parallel bit planes. On two further histories,
 compressing identical nested populations preserved the measured prices
 of all 672 projected readings and the amounts transferred per request.
-These tests isolate the new reader on the retained counts. They say
-nothing yet about the usefulness of its influence on the whole writer.
+Building the common counts once before forking the panel workers
+took the measured question time from 447 to 133 seconds. All 484
+answers, 281,076 written bytes and 184,806 price pairs agree.
+
+**What changes in real dialogue?** A study of 56 conversations
+exchanges questions within source and separately exchanges the
+preceding turn while holding the current question fixed. It compares
+two 15,407,227-byte lessons after the same 256 MiB history. One has
+the right questions and replies. The other permutes questions of
+equal length within source. The [reciprocal rule](docs/THE_LAW.md#a-reciprocal-limit-on-the-price)
+reduces writing cost on the 21,399 correct reply bytes by 8.76
+millibits per byte with matching lessons and 8.86 with exchanged
+lessons. Each price is for the next true byte.
+
+On the 18,929 common positions in the [closed comparisons](docs/THE_LAW.md#withdrawing-a-conversation-from-a-rotation),
+take the extra cost of a wrong question under correct teaching,
+less that extra cost under exchanged teaching. For the two rotations
+the ordinary reader gives −0.479 and +2.077 millibits per byte.
+This reader gives +0.424 and +2.813. The first estimate can change
+sign when a single conversation leaves. For the earlier turn the
+estimates still disagree in sign. In free replies to the 56 correct
+questions, 26 contain a code fence and 16 contain a speaker label
+at a line start. All free replies change. The price improvement has
+not resolved the changes of subject.
 
 ### A frame can be wider than its time span
 

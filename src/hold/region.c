@@ -185,12 +185,20 @@ static void cover_region(Region *d, const Hold *t, const size_t *q, size_t n) {
     free(bits);
 }
 
+/* Ground depends only on the indexed history. Build it before
+ * independent readings are forked so they inherit the same
+ * populations. No selection or scratch is copied into a state. */
+void region_prepare(Hold *t, const Runs *r, const size_t *node, size_t units) {
+    if (t->past.start && t->span && !t->past.region)
+        t->past.region = region_init(t,r,node,units);
+}
+
 /* Visit each place together. A support shared along an unbranched
  * run receives one count per visit, regardless of the run's length. */
 void region_select(Hold *t, const Runs *r, const size_t *node, size_t units, const size_t *q, size_t n) {
-    if (!t->past.start || !t->span) return;
+    region_prepare(t,r,node,units);
     Region *d = t->past.region;
-    if (!d) t->past.region = d = region_init(t,r,node,units);
+    if (!d) return;
     for (size_t i = 0; i < d->active; i++) {
         PlaceMass *z = &d->support[d->changed[i]].mass;
         z->count = z->largest = 0;

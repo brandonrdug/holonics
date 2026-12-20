@@ -19,7 +19,10 @@ static Capacity capacity(PlaceMass hit, size_t ground, size_t tests, size_t lost
         left = tests-lost;
         if ((Two)hit.count*ground < (Two)hit.ground*left) {
             Two x = (Two)width*left, y = (Two)wave*hit.count;
-            if (x > y) return (Capacity){.give=y ? (size_t)((x-y)*width/(x+y)) : width-1};
+            /* Bound the relative change against the smaller width.
+             * For a gift d this says d*(x+y) <= (width-d)*(x-y),
+             * or twice d times left is at most x-y. */
+            if (x > y) return (Capacity){.give=(size_t)((x-y)/left >> 1)};
         }
     }
     return (Capacity){0};

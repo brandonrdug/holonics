@@ -1486,6 +1486,10 @@ void holarchy_ask(Holarchy *h, bool on) {
             hold_index(&h->hold,h->asked_from);
         renew_spellings(h->binder);
         recurrence_prepare(h->binder);
+        if (h->voiced && h->binder && h->binder->witnessed && h->lv[0].m.resolved) {
+            const Level *l = h->lv;
+            region_prepare(&h->hold,&l->runs,l->unit_node,l->n_units);
+        }
     }
     if (!on && h->asking && h->hold.n_seq > h->asked_from)
         h->hold.n_seq = h->asked_from, h->prompt_at = h->prompt_at < h->asked_from ? h->prompt_at : h->asked_from;

@@ -1691,12 +1691,15 @@ place count at the parent and the sum of the individual maxima bound
 the possible loss of trials. Use the smaller bound. Require that the
 nearer endpoint after withdrawal still lies in the same direction from
 both the current share and the corresponding ground share. Apply the
-[bounded transfer](../src/simplex/region.c) after the two earlier votes
-and before the departure clock. The guarantee above concerns this
+[bounded transfer](../src/simplex/region.c) with the reciprocal
+limit after the two earlier votes and before the departure clock.
+The guarantee above concerns this
 individual transfer on its fixed population. Later corrections and
 the accuracy of a passage remain separate questions.
 
-The selection, populations and open projection are scratch. The
+The selection, populations and open projection are scratch. Derive
+the common populations from the index before independent question
+workers start. Each child then sees the same ground. The
 retained sequences, cut, question and written prefix suffice to issue
 another reading after reload. New hearing releases the index when it
 changes the retained units. No choice of policy is written into the

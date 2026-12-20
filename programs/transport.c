@@ -491,7 +491,10 @@ static void region_check(void) {
     size_t nodes[5];
     for (size_t i = 0; i < 5; i++) nodes[i] = runs_child(&tree,i<3 ? 0 : pair,i,i);
     hold_index(&t,t.n_seq);
+    region_prepare(&t,&tree,nodes,5);
+    if (region_open(&t,&tree,pair,5)) refuse("a selection before the question");
     region_select(&t,&tree,nodes,5,seq[0],4);
+    region_prepare(&t,&tree,nodes,5);
     RegionOffer *p = region_open(&t,&tree,pair,5);
     if (!p || p->largest != 4 || p->port[3].ground != 11 || p->port[3].count != 7 ||
         p->port[3].largest != 4 || p->port[4].ground != 13 || p->port[4].count != 1 ||
@@ -514,6 +517,15 @@ static void region_check(void) {
     if (region_open(&t,&tree,pair,5)) refuse("a lost place still participates");
     hold_unindex(&t);
     runs_free(&tree);
+    /* An exit unseen in this selection cannot give away more
+     * than half, even when the other side could take it all. */
+    PlaceMass seen[] = {{8,0,0},{1,1,1},{16,14,1}};
+    RegionOffer offer = {.port=seen,.largest=1};
+    size_t order[] = {0,1,2}, even[] = {8,36,28}, odd[] = {7,37,28};
+    s.region = &offer, s.port_sym = order;
+    if (simplex_region(&s,even) != 4 || even[0] != 4 || even[1] != 36 || even[2] != 32 ||
+        simplex_region(&s,odd) != 3 || odd[0] != 4 || odd[1] != 37 || odd[2] != 31)
+        refuse("a one-sided price");
 }
 
 static void check(Card *card) {
