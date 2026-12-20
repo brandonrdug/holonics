@@ -2165,11 +2165,35 @@ static bool kind_held(const Steps *s, const Try *t, size_t kind) { /* whether an
     return false;
 }
 
+/* A kind appearing in a solved equation need not be silent at
+ * the end of a numeral. Use a whole margin only if two different
+ * digit strings have actually stood beside it on labels of the
+ * reading that supplies the scale. Either side is allowed. */
+static bool margin_of(const Steps *s, const Try *t, const size_t *edge, size_t n) {
+    if (!n) return true;
+    const size_t *first = NULL;
+    size_t width = 0;
+    for (size_t j = 0; j < t->n_labels; j++) {
+        if (t->label_n[j] <= n) continue;
+        size_t m = t->label_n[j]-n;
+        const size_t *text = t->label[j];
+        if (!memcmp(text,edge,n*sizeof *edge)) text += n;
+        else if (memcmp(text+m,edge,n*sizeof *edge)) continue;
+        size_t i = 0;
+        while (i < m && text[i] < s->kinds && t->digit[text[i]] != NONE) i++;
+        if (i != m) continue;
+        if (first && (m != width || memcmp(text,first,m*sizeof *text))) return true;
+        first = text, width = m;
+    }
+    return false;
+}
+
 static bool value(const Steps *s, const Try *num, const size_t *kind, size_t n, size_t *out) {
     size_t from = 0, to = n, v = 0;
     while (from < to && (kind[from] >= s->kinds || num->digit[kind[from]] == NONE)) from++;
     while (to > from && (kind[to - 1] >= s->kinds || num->digit[kind[to - 1]] == NONE)) to--;
     if (from == to) return false;
+    if (!margin_of(s,num,kind,from) || !margin_of(s,num,kind+to,n-to)) return false;
     for (size_t i = 0; i < n; i++) /* about the numeral, only kinds its reading's lines held: "IHTMLDocument2 *pHtmlDoc2 = 0" is no
                                      * product of 2 and 2 (C's pointers, read so, ended her products after 256 MB of the web) */
         if ((i < from || i >= to) && kind[i] < s->kinds && !kind_held(s, num, kind[i])) return false;
@@ -2256,7 +2280,7 @@ static bool order_read(size_t order, size_t a, size_t b, size_t *c) {
 }
 
 /* The kept reading by places of a rest whose digits are found, or NONE: the sum she holds. */
-static size_t code_of(const Steps *s, size_t z) {
+size_t steps_scale(const Steps *s, size_t z) {
     for (size_t k = 0; k < s->n_kept; k++) {
         Try *t = &s->tries[s->kept[k]];
         if (t->rest == z && t->read == READ_PLACED && !t->dead && digits(s, t)) return s->kept[k];
@@ -2270,13 +2294,16 @@ static size_t code_of(const Steps *s, size_t z) {
  * wrongs times the places pass what it foretold, as the product's does. It is kept at the line, not at a doubling, when what it
  * foretold, each label the places one of the code's labels takes, passes its name (the places of the kinds, two for the code and
  * the order, and the places of what she has heard), and no kept reading of its mark has foretold as much. */
-static void ordered(Steps *s, size_t z, const size_t *seg, size_t n) {
+void steps_ordered(Steps *s, size_t z, const size_t *seg, size_t n) {
     static const size_t orders[] = {READ_SUM_BEFORE, READ_PRODUCT_BEFORE, READ_SUM_AFTER, READ_PRODUCT_AFTER};
-    size_t K = s->kinds, bound = hold_places(s->heard), code = code_of(s, z), r, i = NONE, times = 0;
+    if (s->reading) refuse("an order learned in a frozen reading");
+    size_t K = s->kinds, bound = hold_places(s->heard), code = steps_scale(s, z), r, i = NONE, times = 0;
     if (n > bound || code == NONE) return;
     r = s->tries[code].reveal;
-    for (size_t q = 0; q < n; q++)
+    for (size_t q = 0; q < n; q++) {
+        if (seg[q] >= K) return;
         if (seg[q] == r) times++, i = i == NONE ? q : i;
+    }
     if (times != 1) return;
     size_t *marks = nought(i + 1, sizeof *marks), n_marks = 0; /* the kinds before the reveal, in order */
     for (size_t j = 0; j < i; j++) {
@@ -2436,7 +2463,7 @@ static void stretch_learn(Steps *s, size_t z) {
         const Reveals *pair = pair_seen(s, z, c->seg[c->news[k]]);
         if (!pair->dead && !(pair->n_tries && !pair->live)) reveal_new(s, z, c->seg, c->n_seg, c->news[k]), c = course_of(s);
     }
-    if (c->n_news != NONE) ordered(s, z, c->seg, c->n_seg);
+    if (c->n_news != NONE) steps_ordered(s, z, c->seg, c->n_seg);
 }
 
 /* A stretch ended at place c, what its place makes of it apart, the pairs as they stood: the rest's turns, each reveal's clean run

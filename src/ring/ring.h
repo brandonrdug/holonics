@@ -601,6 +601,10 @@ void steps_bound(Steps *s, size_t most);
 /* The tries weighed now, as they are each time what she has heard doubles, and each kept placed reading's numerals found again:
  * a sitting's end (a school heard last, at 87 MB, would wait till 134 MB to be weighed, its sums kept by no try). */
 void steps_weigh(Steps *s);
+/* The first placed scale for this rest. Reconsider a complete
+ * retained stretch in another order without hearing it again. */
+size_t steps_scale(const Steps *s, size_t rest);
+void steps_ordered(Steps *s, size_t rest, const size_t *seg, size_t n);
 void steps_enter(Steps *s, size_t k);    /* place k's line becomes the one heard, followed and told */
 
 /* The kind the kept tries say comes next: NONE where none says. Where they say different kinds, the kind of the try that has

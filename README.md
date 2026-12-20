@@ -10,6 +10,39 @@ can see the ideas, the results and the failures. Nothing here is for sale.
 
 ## State (December 20, 2026)
 
+### Learning a relation after its examples
+
+The eight examples of division in the four sittings are in the
+prose file. The schools file has none. With schools last, the
+examples arrive before the scale that makes them readable.
+Six complete examples survive in the held sequences. When a new
+scale is first kept, the [late reading](docs/THE_LAW.md#when-a-scale-arrives-late)
+checks complete intervals in those sequences. The six distinct
+stretches can pay 39.235 bits against a price of 38. Five would
+pay only 32.696. Duplicating one cannot meet the difference.
+
+The first fresh test of this rule, on the boundary change below,
+raises division from 0 to 8 of 8 with schools last. **Only those
+eight answers change** among 1,814. The prices of all 79,515
+reference positions and the drawings agree. With schools first
+all 1,814 answers agree, including the eight divisions. These are
+the same development questions in both orders.
+
+One different failure appeared at 4 GiB on ee15d753d. At 2 GiB
+the scale accepted only a space as a margin of a numeral. An
+imported change to a source comment in part 22 put the symbol P
+in an equation. It never stood beside a numeral in any of the
+scale's 118 labels. In part 26 the scientific expression
+`P2/P1 =10` was read with both P symbols ignored. The apparent
+error retired the reading. All eight divisions fell.
+
+A replay from 2 GiB of the relevant scale and ordered tests
+reproduced the retirement, all 83 final equation rows, the 118
+labels and both error counts. Requiring two different numerals
+beside the entire margin retained the division reading while
+leaving those equations and labels intact. This is an isolated
+replay. The old 4 GiB state has already discarded the reading.
+
 ### Recovering the boundary when the schools come last
 
 With the schools last, the saved register omitted the line end from
@@ -21,9 +54,10 @@ The [learned rule](docs/THE_LAW.md#recovering-a-boundary-from-the-two-margins-of
 uses the pair and triple counts at the time of the cut. An established
 scale or bracket takes priority. No particular byte is named.
 
-Two fresh four-lesson hearings measure the change against 5cf38f8b4.
-The new reader includes the frame width change below. The table
-compares the same 1,814 questions in each order.
+Two fresh four-lesson hearings measure the boundary change at
+cc0693b28 against 5cf38f8b4. This includes the frame width change
+below and precedes the late reading. The table compares the same
+1,814 questions in each order.
 
 | Order | Clauses /384 | Word sums /6 | Long answers /65 | Quotients /8 | Exact gains and losses |
 |---|---|---|---|---|---|

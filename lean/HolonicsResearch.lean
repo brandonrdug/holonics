@@ -1531,6 +1531,7 @@ import HolonicsResearch.HNN.PreservedPhase
 import HolonicsResearch.HNN.ReciprocalPrice
 import HolonicsResearch.HNN.SharedPlace
 import HolonicsResearch.HNN.NestedPhase
+import HolonicsResearch.HNN.LateScale
 import HolonicsResearch.HNN.OrientedEnergy
 import HolonicsResearch.HNN.Partition
 import HolonicsResearch.HNN.NormalPhases

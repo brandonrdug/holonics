@@ -158,6 +158,52 @@ static void counters_heard(void *ctx) { /* the world heard by the counters in it
     atomic_store_explicit(&c->cs->beside, false, memory_order_release);
 }
 
+/* A new scale may name something in a previous place. The held
+ * sequences contain complete units, including their separators.
+ * Only the intervals between two observed occurrences of a rest
+ * are eligible. Do not join places or cross a missing unit. */
+static void revisit(Athena *a, size_t rest) {
+    const Holarchy *h = &a->h;
+    const Hold *t = &h->hold;
+    Steps *s = &a->st;
+    size_t width = hold_places(s->heard), *seg = nought(width+1,sizeof *seg);
+    size_t *word = NULL, cap = 0;
+    size_t places = t->n_place > t->here ? t->n_place : t->here+1;
+    for (size_t i = 0; i < places; i++) {
+        const size_t *seq = i == t->here ? t->seq : t->place[i].seq;
+        size_t len = i == t->here ? t->n_seq : t->place[i].n, n = NONE;
+        for (size_t j = 0; j < len; j++) {
+            size_t m = holarchy_spell(h,0,seq[j],NULL,0);
+            if (!m) { n = NONE; continue; }
+            word = room_for(word,&cap,m,sizeof *word);
+            holarchy_spell(h,0,seq[j],word,m);
+            for (size_t k = 0; k < m; k++) {
+                size_t x = word[k];
+                if (x == rest) {
+                    if (n && n != NONE) steps_ordered(s,rest,seg,n);
+                    n = 0;
+                } else if (x >= s->kinds || n >= width) n = NONE;
+                else seg[n++] = x;
+            }
+        }
+    }
+    free(seg), free(word);
+}
+
+/* Reopen a scale only at the sitting that first kept it. This
+ * never calls the ear. The reading in another order checks an
+ * exact stretch at most once, irrespective of its copies. */
+void athena_weigh(Athena *a) {
+    Steps *s = &a->st;
+    if (s->reading) refuse("a scale learned in a frozen reading");
+    steps_weigh(s);
+    if (!s->calibrated || !a->bulk || !a->h.n || a->bulk > s->heard) return;
+    for (size_t r = 0; r < s->kinds; r++) {
+        size_t code = steps_scale(s,r);
+        if (code != NONE && s->tries[code].kept_at > s->heard-a->bulk) revisit(a,r);
+    }
+}
+
 void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     Holarchy *h = &a->h;
     Rings *rings = &a->rings;

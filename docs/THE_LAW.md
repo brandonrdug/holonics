@@ -1742,6 +1742,50 @@ on that symbol prevails. The usual agreement of consecutive cuts
 is still required. The two margins and the preceding proposal
 are already part of the saved register.
 
+### When a scale arrives late
+
+There are two different admissions. A symbol can be present in the
+equations that discovered a numeral system without being disposable
+at the edge of a numeral. And a stretch that was uninterpretable at
+the time of hearing can become useful when a new scale is learned.
+
+The [reader of orders](../src/ring/ring.c) admits a nonempty margin
+only if that **whole** margin stood beside two different strings of
+digits in labels of the scale. It can stand on either side. A copy
+or a change of side of the same string buys no second witness. Each
+stripped symbol still needs support in the equations. No new label
+with no such numeral can enlarge the permission while the digits are
+fixed. An unsupported frame declines to test the relation. It cannot
+count a miss against one.
+
+At the end of a sitting [Athena](../src/athena/athena.c) looks for
+an active scale first kept during that sitting. Its rest admits
+another reading of the units still held at each place. Start after
+an observed rest and finish at the next one. A place boundary, a
+missing unit or a stretch longer than the binary width of the count
+heard breaks the interval. Only the tests of the other orders receive
+the stretch. The ear and elapsed count do not advance. Already checked
+stretches still have their place in the ordinary record of the test.
+
+Fix one consistent candidate. Call its early and later sets of
+eligible stretches A and B, with $A\subseteq B$. For early data E,
+later data N and retained $R\subseteq E$, the available distinct
+observations after the look back are
+
+$$
+  (E\cap A)\cup(N\cap B)\cup(R\cap B).
+$$
+
+Relative to having B throughout, the missing observations are exactly
+$(E\cap B)\setminus(A\cup N\cup R)$. Each later duplicate therefore
+removes one possible source of loss. With price p and credit c per
+distinct observation in the same units, the strict test needs
+$\lfloor p/c\rfloor+1$. [LateScale](../lean/HolonicsResearch/HNN/LateScale.lean)
+proves the loss, the threshold and the effect of withdrawing a
+numeral witness. This accounting assumes a fixed candidate. Competing
+readings or the retirement of a contradicted one can still depend
+on order. The look back cannot recreate missing bytes.
+
 ## The scope of a review
 
 The neighbourhood of a register uses age, bracket, neighbour and cue,
