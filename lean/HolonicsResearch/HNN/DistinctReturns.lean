@@ -190,6 +190,26 @@ theorem within_budget (room b wave : ℕ)
   rw [within_sum, Nat.mul_div_cancel _ hp]
   exact ⟨budget, Nat.mul_mod_left _ _⟩
 
+/-- Compose the two carried divisions at *any prefix* of the ports.
+The local passages have already returned x places and have phase h
+over divisor d. The matching suffix contributes a of its own and
+passes on the fraction r/g of the local result. The combined error
+is below two places, independent of the number of ports or sites.
+Only the unspent fraction of the first account reaches the second. -/
+theorem two_scales (b x h d a r y k g : ℕ)
+    (first : x*d+h = b) (second : y*g+k = a+r*x)
+    (hd : h < d) (hg : k < g) (hr : r ≤ g) :
+    y*(g*d) + (k*d + r*h) = a*d + r*b ∧ k*d + r*h < 2*(g*d) := by
+  constructor
+  · rw [← first]
+    calc
+      _ = (y*g+k)*d+r*h := by ring
+      _ = _ := by rw [second]; ring
+  · have pos : 0 < d := lt_of_le_of_lt (Nat.zero_le _) hd
+    have h₁ := Nat.mul_lt_mul_of_pos_right hg pos
+    have h₂ := Nat.mul_le_mul hr (le_of_lt hd)
+    omega
+
 #print axioms combine
 #print axioms unit_weights
 #print axioms conserve
@@ -198,5 +218,6 @@ theorem within_budget (room b wave : ℕ)
 #print axioms issue
 #print axioms within_support
 #print axioms within_budget
+#print axioms two_scales
 
 end Holonics.DistinctReturns

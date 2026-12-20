@@ -110,6 +110,9 @@ void hold_cross(const Hold *h, Crossing *c, const size_t *query, size_t n, size_
  * The current separator, if known, is already complete. Replaying
  * a prefix after a checkpoint spends the same historical locations. */
 void hold_follow(const Hold *h, Crossing *c, const size_t *past, size_t n, size_t separator);
+/* The cut and at most one span of following units. The return value
+ * counts transitions, so the sequence has one more unit than that. */
+size_t hold_window(const Hold *h, const Witness *w, const size_t **at);
 size_t hold_beyond(const Hold *h, const Witness *w); /* unit after this vote at the same place */
 
 void hold_init(Hold *h);

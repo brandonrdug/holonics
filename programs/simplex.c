@@ -307,6 +307,16 @@ static void check_returns(void) {
     votes[2] = (Agreement){10,7*7+3*3};
     simplex_drives(&s,drive);
     if (drive[0] != 1 + 14*(7*3+3*7)/100) refuse("a weighted agreement");
+    /* Three local witnesses reach the first port. Four suffix
+     * witnesses reach the second. They release only the unspent
+     * quarter to the first division. The last port remains silent. */
+    Agreement local[3] = {[2]={3,3}};
+    votes[0] = (Agreement){4,4}, votes[2] = (Agreement){0};
+    s.local = local;
+    simplex_drives(&s,drive);
+    size_t first = 14*6/9;
+    if (drive[0] != 1+first/4 || drive[2] || drive[0]+drive[1] != s.wave)
+        refuse("a repeated grant between scales");
 }
 
 /* A spelling can divide what remains after an entrance. It cannot

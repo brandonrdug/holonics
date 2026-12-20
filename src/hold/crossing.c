@@ -251,6 +251,14 @@ void hold_cross(const Hold *h, Crossing *r, const size_t *query, size_t n, size_
     free(c);
 }
 
+size_t hold_window(const Hold *h, const Witness *w, const size_t **at) {
+    const Crossings *a = &h->past;
+    size_t p = w->cut/a->stride, i = w->cut%a->stride;
+    size_t n = a->length[p]-i-1;
+    *at = sequence(h,p)+i;
+    return n < h->span ? n : h->span;
+}
+
 size_t hold_beyond(const Hold *h, const Witness *w) {
     const Crossings *a = &h->past;
     size_t p = w->cut/a->stride, i = w->cut%a->stride+1+w->after;

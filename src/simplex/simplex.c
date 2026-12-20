@@ -3268,18 +3268,18 @@ static size_t corroboration(Agreement a) {
  * places supporting the same exit spends the product of their weights.
  * Disagreement and every self-pair take the proportions of the spare
  * outside flow. The budget and that flow can differ. Divide once. */
-static void corroborated(const Simplex *s, size_t *drive) {
+static bool corroborated(const Simplex *s, size_t *drive, const Agreement *votes, const size_t *prior) {
     typedef unsigned __int128 Wide;
     size_t n = 0, agreed = 0, live = 0, budget = 0, flow = 0;
     for (size_t p = 0; p < s->n_ports; p++) {
         if (s->port_sym[p]-s->band_first < s->banded) continue;
-        Agreement a = s->future[s->port_sym[p]];
+        Agreement a = votes[s->port_sym[p]];
         n = sum(n,a.mass,"a crossing");
-        budget += drive[p], flow += s->flow[p];
-        live += s->flow[p] != 0;
-        if (s->flow[p]) agreed = sum(agreed,corroboration(a),"the agreeing pairs");
+        budget += drive[p], flow += prior[p];
+        live += prior[p] != 0;
+        if (prior[p]) agreed = sum(agreed,corroboration(a),"the agreeing pairs");
     }
-    if (!agreed || budget == live || flow == live) return;
+    if (!agreed || budget == live || flow == live) return false;
     if (budget < live || flow < live || s->wave > (size_t)1 << (SPAN_PLACES >> 1))
         refuse("a crossing outside its budget");
     size_t pairs = product(n,n,"pairs at a crossing"), given = 0;
@@ -3288,14 +3288,15 @@ static void corroborated(const Simplex *s, size_t *drive) {
      * factors is at most a wave, the last fits in one span. */
     Wide total = (Wide)(flow-live)*pairs, phase = 0;
     for (size_t p = 0; p < s->n_ports; p++) {
-        if (s->port_sym[p]-s->band_first < s->banded || !s->flow[p]) continue;
-        size_t count = corroboration(s->future[s->port_sym[p]]);
-        Wide weight = (Wide)count*(flow-live) + (Wide)(pairs-agreed)*(s->flow[p]-1);
+        if (s->port_sym[p]-s->band_first < s->banded || !prior[p]) continue;
+        size_t count = corroboration(votes[s->port_sym[p]]);
+        Wide weight = (Wide)count*(flow-live) + (Wide)(pairs-agreed)*(prior[p]-1);
         Wide u = phase + (budget-live)*weight;
         drive[p] = 1+(size_t)(u/total), phase = u%total;
         given = sum(given,drive[p],"a corroborated choice");
     }
     if (phase || given != budget) refuse("a missing return");
+    return true;
 }
 
 /* Resolve the diagonal at the full precision of the flow. Shortening
@@ -3332,7 +3333,12 @@ static void resolve(const Simplex *s, size_t *drive) {
         given = sum(given,drive[p],"the complete choice");
     }
     if (phase || q.phase || given != s->wave) refuse("a choice with a residual phase");
-    if (s->future) corroborated(s,drive);
+    /* A suffix releases disagreement to the neighbourhood, which
+     * releases its own to the lower flow. Each step keeps the same
+     * support and outside budget. The prior can alias the result
+     * because each width is read before it is replaced. */
+    bool local = s->local && corroborated(s,drive,s->local,s->flow);
+    if (s->future) (void)corroborated(s,drive,s->future,local ? drive : s->flow);
 }
 
 static size_t write_port(Simplex *s, const size_t *tilt, size_t from, size_t to, Choice *choice) {

@@ -174,6 +174,7 @@ typedef struct {
     size_t said_class, said_units, *said_drawn, said_drawn_cap;
     Saying said;
     Crossing crossing;                 /* ordered, temporary view of the same retained units */
+    struct LocalSpelling *local;       /* transitions within the intervals after those cuts */
     size_t *v_ground, *v_held, v_cap;  /* a saying's room: by symbol */
     bool many;                         /* the moment is of many places */
     bool read_structure;               /* placed knowers only read the spelling tree's structure during a moment */

@@ -744,6 +744,15 @@ span of room ahead, so a reliable sequence can continue past the original horizo
 The cursors can be reconstructed by replay from the saved prefix. Free writing never adds
 an occurrence to this index.
 
+The same places also measure a slower change. From the cut take one span of
+successive transitions or the rest of that place, whichever ends first. One
+transition contributes a spelling and the first letter of its actual successor.
+This gives a tree of counts through each prefix. The initial cut itself can
+therefore lead to a first letter, and a complete spelling can go on through the
+next unit. The tree is rebuilt on demand from the saved histories. The current
+response does not update it. If the total weight would outgrow half a span,
+first apportion that much room over the transitions in their original order.
+
 The [holarchy](../src/holarchy/holarchy.c) projects these units through the spelling tree.
 At a complete spelling it looks at how the following unit began in the same place.
 An active return address in the present passage can reserve the decision. The entrance
@@ -775,6 +784,23 @@ When there is no separate band, F and B both equal W and a common factor cancels
 The [phase account](../lean/HolonicsResearch/HNN/Apportion.lean) explains why independent
 rounding at every port loses this guarantee. The conditional change before rounding is a
 minor comparing the agreeing population with the unreserved lower flow.
+
+Apply this division first to the local tree and then to the moving suffix.
+A passage's repeated moves on one edge belong to the same place. Each time w
+is added to its previous weight t on that edge, the diagonal grows by w(2t+w).
+Thus a single place repeating its move cannot corroborate itself. Only the
+unspent fraction of the suffix decision passes to the local one. Both readings
+use the same observations and can be correlated. For any prefix of the exits,
+write the two carried divisions as xd+h=b and yg+k=a+rx with h below d,
+k below g and r at most g. Then
+
+$$
+y(gd) + kd + rh = ad + rb.
+$$
+
+The cumulative discrepancy from composing the unrounded shares is therefore
+less than two intervals, independent of the size of the alphabet. At the last
+exit both remainders vanish.
 
 ## Returning disagreement
 

@@ -73,6 +73,12 @@ static void crossing_check(void) {
         refuse("a lost witness diagonal");
     hold_cross(&h,&c,q,2,CUT);
     if (c.n != 3 || c.site[2].cut != (places-1)*h.past.stride+4) refuse("a misplaced crossing");
+    const size_t *window;
+    if (hold_window(&h,c.site,&window) != 3 || window[0] != CUT || window[2] != E || window[3] != B)
+        refuse("an unwitnessed transition");
+    size_t short_end = c.site[0].cut+2;
+    if (hold_window(&h,&(Witness){.cut=short_end},&window) != 1 || window[0] != E || window[1] != B)
+        refuse("a transition between unrelated intervals");
     hold_follow(&h,&c,NULL,0,NONE);
     if (c.total != 3 || c.depth != 1 || c.arrivals[0].unit != C) refuse("a missing first arrival");
     if (hold_beyond(&h,&c.site[0]) != E || hold_beyond(&h,&c.site[1]) != D) refuse("a mixed continuation");
