@@ -1028,6 +1028,79 @@ rotations cannot generally certify this. The [cycles measurement](../tools/athen
 uses a common interval within each cycle, checks the actual donated
 bytes and subtracts the two teaching histories before rounding.
 
+### Which parts of a turn can meet?
+
+At a parallel hearing of N bytes in M nonempty places, with line
+adjustment off, the cuts are $e_j=\lfloor jN/M\rfloor$. For a request
+of p bytes followed at m by a reply of q bytes, the last request byte
+is at place $j=\lfloor(mM-1)/N\rfloor$. Only this place can contain
+positions from both parts. It holds exactly
+
+$$
+  \min(p,m-e_j)\min(q,e_{j+1}-m)
+$$
+
+ordered pairs across the break. A break at the end of the place
+scores zero. This is an opportunity to observe a relation. The
+receiver still has to carry the earlier position to the later one.
+Long turns can dominate the sum while losing the very start of the
+question. Counters that hear the world in order have a different view.
+
+Keep the order of each of two sources A and B. A path to (i,j)
+has used i records of A and j of B. The offset is the sum of those
+two prefix lengths. The last source identifies the previous row, so
+one can exclude particular joins by remembering just this one extra
+choice. Keep the largest area at each such state, breaking ties by
+the fewest exchanges from the original order. When taking A, the
+absolute difference between j and the old count of preceding B rows
+counts its inversions exactly once. [Placement](../lean/HolonicsResearch/HNN/Placement.lean)
+proves the local area, the score comparison and optimality of the
+recurrence including unreachable states. [The C tool](../tools/athena_placement.c)
+uses two bits per interior point for the return path and a row of scores.
+It can alternatively keep the byte stream fixed and interleave just
+the two lengths of the places. This preserves the count active at
+each moment. Optimizing the two choices in sequence need not optimize
+them jointly.
+
+### The price of changing an order
+
+Write $a_{ij}$ and $b_{ij}$ for the two edge rewards. The change on
+putting B immediately before A in place of A before B is
+
+$$
+  c_{ij}=b_{ij}+a_{i,j+1}-a_{ij}-b_{i+1,j}.
+$$
+
+A vertex potential changes the price of every path with the same
+ends equally. Subtract the price of all A steps followed by all B
+steps to each vertex. The B edges then cost zero and each A edge
+has score $f_i(j)=\sum_{t<j} c_{it}$. The equality of attainable
+scores up to the endpoint difference holds even if some joins are
+forbidden. The reference path need never be walked.
+
+Let $x_i$ and $y_i$ count the B records preceding A record i in two
+orders. These vectors are nondecreasing. The change in reward is
+$\sum_i(f_i(y_i)-f_i(x_i))$. If each local loss must be paid in full,
+the least total payment over adjacent exchanges with no excluded
+joins is
+
+$$
+  \sum_i\left(\sum_{x_i\le t<y_i}(-c_{it})_+
+                 +\sum_{y_i\le t<x_i}(c_{it})_+\right).
+$$
+
+Every route crosses those squares. Lower the earliest coordinate
+still above the pointwise minimum, then reverse the corresponding
+descent from the destination. These two walks pay exactly the bound.
+With forbidden joins the lower bound survives but the walks may be
+blocked. This counts accumulated losses. The largest deficit relative
+to the initial score along a route is a separate quantity.
+[Friction](../lean/HolonicsResearch/HNN/Friction.lean) proves the
+minimum for bounded coordinates and characterizes zero payment. From
+the initial count in either direction stop before the first strict
+loss in that column. Within those intervals the same path calculation
+gives the best score reachable without a single downhill exchange.
+
 ## Counting independent responses
 
 OpenAI's December 19 [manuscript on the rank conjecture over the rationals](https://github.com/openai/math/blob/main/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/README.md)

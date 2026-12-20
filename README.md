@@ -104,6 +104,26 @@ Each source gives its context once, including after a withdrawal.
 The tool takes the prices for the next donor and the one after it,
 so the comparison can close again without using the withdrawn example.
 
+The exterior [placement tool](tools/athena_placement.c) measures
+[how much of a turn can meet in one place](docs/THE_LAW.md#which-parts-of-a-turn-can-meet).
+Build with `make build/athena_placement`. Supply the numbers of places,
+records and forbidden joins, then one triple per record (source 0 or
+1, request length, reply length), then each banned pair of consecutive
+row numbers. All fields are whitespace-separated counts. The output
+is a zero-based permutation keeping each source in order. With zero
+bans, `--ascent` requires a path of adjacent swaps that never lose
+pairs. Alternatively `--cuts` keeps the entire stream fixed and prints
+the cumulative ends of the reordered place lengths. Screen the complete
+assembled inputs again, including joins, before any training.
+
+On 22,826 paired lessons occupying 15,407,227 bytes at 16,384 places,
+the original order exposed 735,918,199 pairs. Even relaxing all join
+restrictions, ascent could gain only 97,860,777 pairs. With one join
+excluded after screening, the unrestricted search gained 223,007,771.
+Complete turns rose from 11,582 to 11,742, but the number of requests
+whose start was in the same place as their end fell from 19,149 to
+19,000. Those are measurements of the input geometry alone.
+
 ### Can a word be the answer to an unseen combination?
 
 Yes, on one small table. The [receiver of named units](docs/THE_LAW.md#completing-a-frame)
