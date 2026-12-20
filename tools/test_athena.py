@@ -38,6 +38,79 @@ class Fixture(unittest.TestCase):
         self.assertEqual(tuple(sum(sizes[:n]) for n in (1,3,9,33)),curriculum.STAGES)
         self.assertTrue(all(0<n<=128*curriculum.MIB for n in sizes))
 
+    def test_prompt_exchange_keeps_response_positions(self):
+        w = 1 << 32
+        (self.root/"ask.tsv").write_bytes(b"code:a\tone\tother\tA\\n\ncode:b\ttwo\twrite\tA\\n\n")
+        log = self.root/"ask.err"
+        log.write_text(f"gauge choices=code:a 0/0 {w}/{w}\ngauge choices=code:b {w}/{w} {w}/0\n")
+        real = progress.writing(self.root)
+        log.write_text(f"gauge choices=code:a {w}/{w} {w}/0\ngauge choices=code:b 0/0 {w}/0\n")
+        swap = progress.writing(self.root)
+        test = ["late","code:a","code:b","1","2"]
+        _, flow, arc = list(progress.contrast(real,swap,[test]))
+        self.assertEqual(flow[-4:],[0,0,1,0])
+        self.assertEqual(arc[-3:],[1,0,0])
+        self.assertGreater(arc[-4],0)
+        for batch in [[],[test,test],[test[:2]+["code:a","1","2"]],[test[:3]+["0","3"]]]:
+            with self.assertRaises(ValueError):
+                list(progress.contrast(real,swap,batch))
+        swap[0]["code:b"] = (b"two",b"A!")
+        with self.assertRaises(ValueError):
+            list(progress.contrast(real,swap,[test]))
+        log.write_text(f"gauge choices=code:a {w}/0\n")
+        with self.assertRaises(ValueError):
+            progress.writing(self.root)
+
+    def test_repeated_prompt_is_blind_to_future(self):
+        (self.root/"ask.tsv").write_bytes(b"code:a\tq\tX\tAB\ncode:b\tq\tXY\tACD\n")
+        log = self.root/"ask.err"
+        prefix = "gauge choices=code:a 3/1 4/1\ngauge choices=code:b 3/1 2/2 1/5\n"
+        raw = "gauge octets=code:a 58\ngauge octets=code:b 5859\n"
+        log.write_text(prefix+raw)
+        progress.writing(self.root)
+        for s in [raw.replace("5859","5958"), raw.splitlines(True)[0], raw+raw]:
+            log.write_text(prefix+s)
+            with self.assertRaises(ValueError):
+                progress.writing(self.root)
+        log.write_text(prefix.replace("b 3/1","b 3/2")+raw)
+        with self.assertRaises(ValueError):
+            progress.writing(self.root)
+
+    def test_repeats_keep_raw_octets_and_both_halves(self):
+        (self.root/"ask.tsv").write_bytes(b"code:a\tq\tX\tA\ncode:b\tp\tY\tB\n")
+        log = self.root/"ask.err"
+        unit = bytes(range(24))
+        def write(x):
+            log.write_text(f"gauge octets=code:a {x.hex()}\ngauge octets=code:b {(b' '*49).hex()}\n")
+        write(unit*2+b" "*8+unit[:23]*2)
+        rows = list(progress.repeats([self.root]))
+        self.assertEqual(rows[1][1:],[2,151,57,49,2,1,96,48])
+        def reports():
+            yield self.root
+            write(unit)
+            yield self.root
+        with self.assertRaises(ValueError):
+            list(progress.repeats(reports()))
+
+    def test_source_continuity_counts_blind_thirds(self):
+        source = self.root/"first.bin"
+        source.write_bytes(b"aaaaaabbbbbb")
+        source.with_suffix(".tsv").write_text("offset\tlength\tsource\n0\t6\tbooks\n6\t6\twikidata\n")
+        (self.root/"ask.tsv").write_bytes(b"books:0\tq\tx\taaaaaaaaa\nwiki:0\tp\ty\tbbbbbbbbb\n")
+        log = self.root/"ask.err"
+        def write(a,b):
+            log.write_text(f"gauge octets=books:0 {a.hex()}\ngauge octets=wiki:0 {b.hex()}\n")
+        write(b"aaabbbbbbaaa", b"bbbcccbbb")
+        rows = list(progress.continuity(source,[self.root]))
+        ref, own = [r[2:] for r in rows if r[1]=="all"]
+        self.assertEqual(ref,[2,2,2,2,2,2,4])
+        self.assertEqual(own,[2,2,0,1,0,0,1])
+        write(b"aaa",b"bbbcccbbb")
+        with self.assertRaises(ValueError):
+            list(progress.continuity(source,[self.root]))
+        with self.assertRaises(ValueError):
+            progress.source_reader([("books",b"aa"),("books",b"a"),("code",b"bbb")])
+
     def test_source_windows_follow_real_joins(self):
         runs = [(1,b"xy"),(1,b"zaa"),(2,b"xxxyz"),(4,b"aazyx"),(1,b"azy")]
         values = [b"xyz",b"zaaxx",b"aazyx",b"xyzy",b"",b"xyz"*8,b"Xzyx"]

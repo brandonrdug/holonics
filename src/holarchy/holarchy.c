@@ -16,6 +16,29 @@
 #define CHECKED false
 #endif
 
+typedef struct {
+    Agreement vote;
+    size_t site, weight;
+} PassageEdge;
+
+typedef struct LocalSpelling {
+    Runs runs;
+    PassageEdge *edge;
+    size_t cap;
+    size_t *path, room;
+    Agreement *vote;
+    size_t ports;
+} LocalSpelling;
+
+static void forget_crossing(Holarchy *h) {
+    crossing_free(&h->crossing);
+    LocalSpelling *b = h->local;
+    if (!b) return;
+    runs_free(&b->runs);
+    free(b->edge), free(b->path), free(b->vote), free(b);
+    h->local = NULL;
+}
+
 static void level_init(Level *L) {
     memset(L, 0, sizeof *L);
     simplex_init(&L->m, NULL);
@@ -57,7 +80,7 @@ void holarchy_free(Holarchy *h) {
     free(h->places), free(h->scratch), free(h->knower), free(h->above), free(h->told), free(h->wrote), free(h->wrote_in);
     free(h->beside), free(h->tilts), free(h->said_at), free(h->said_state);
     free(h->through), free(h->ended), free(h->said_drawn), free(h->v_ground), free(h->v_held), saying_free(&h->said);
-    hold_free(&h->hold);
+    forget_crossing(h), hold_free(&h->hold);
     memset(h, 0, sizeof *h);
 }
 
@@ -465,6 +488,224 @@ static void hold_class(Holarchy *h, size_t c) {
     Tilt t;
     while (hold_member(&h->hold,c,&cursor,&t))
         saying_lay(&h->said,h,t.sym,NONE,hold_full_bag(&h->hold,t));
+}
+
+static size_t separator_unit(const Holarchy *h, size_t node) {
+    if (!node) return NONE;
+    const Spelling *a = h->lv->runs.node+node;
+    return !a->parent && a->sym < h->n_cut0 && h->cut0[a->sym] == CUT_SEP ? a->n : NONE;
+}
+
+/* Read the next lower port on the offered path. If the current unit
+ * is already complete, continue into the following unit at that same
+ * place. A terminal with no observed successor makes no proposal. */
+static size_t next_letter(const Level *l, size_t at, size_t u) {
+    size_t x = u < l->n_units ? l->unit_node[u] : 0;
+    while (x && l->runs.node[x].parent != at) x = l->runs.node[x].parent;
+    return x ? l->runs.node[x].sym : NONE;
+}
+
+/* A single passage may contain the same move many times. Update
+ * its contribution to the diagonal before visiting another site.
+ * Even a thousand such moves supply just one of the two witnesses. */
+static size_t move_at(LocalSpelling *b, size_t at, size_t x, size_t site, size_t w) {
+    size_t j = runs_child(&b->runs,at,x,0);
+    b->edge = nought_for(b->edge,&b->cap,b->runs.n_nodes,sizeof *b->edge);
+    PassageEdge *e = b->edge+j;
+    if (e->site != site) e->weight = 0;
+    e->vote.diagonal += w*(w+e->weight+e->weight);
+    e->vote.mass += w;
+    e->site = site, e->weight += w;
+    return j;
+}
+
+static size_t read_run(LocalSpelling *b, const Level *l, size_t node) {
+    size_t n = 0;
+    for (size_t x = node; x; x = l->runs.node[x].parent) n++;
+    b->path = room_for(b->path,&b->room,n+1,sizeof *b->path);
+    for (size_t x = node, i = n; x; x = l->runs.node[x].parent) b->path[--i] = l->runs.node[x].sym;
+    return n;
+}
+
+/* One transition reads a spelling and the first letter after it.
+ * At a given prefix it can therefore contribute at most once. */
+static void transition(LocalSpelling *b, const Level *l, size_t site, size_t w, size_t u, size_t z) {
+    size_t x = next_letter(l,0,z);
+    if (!w || u >= l->n_units || x == NONE || x-l->m.band_first < l->m.banded) return;
+    size_t n = read_run(b,l,l->unit_node[u]), at = 0;
+    if (!n || b->path[0]-l->m.band_first < l->m.banded) return;
+    for (size_t j = 0; j < n; j++) at = move_at(b,at,b->path[j],site,w);
+    (void)move_at(b,at,x,site,w);
+}
+
+static LocalSpelling *local_spelling(const Holarchy *h) {
+    const Crossing *c = &h->crossing;
+    LocalSpelling *b = nought(1,sizeof *b);
+    runs_init(&b->runs,0);
+    const size_t *v;
+    size_t total = 0, room = SIZE_MAX >> (SPAN_PLACES >> 1);
+    for (size_t j = 0; j < c->n; j++) {
+        size_t count = hold_window(&h->hold,c->site+j,&v);
+        size_t mass = hold_product(count,c->site[j].weight,"a passage's transitions");
+        total = hold_sum(total,mass,"the local transitions");
+    }
+    /* The sum of weights at any one prefix fits in half a span, so
+     * their squares and each partial diagonal fit in a span. */
+    Quota q = {total < room ? total : room,total,0};
+    for (size_t j = 0; j < c->n; j++) {
+        size_t n = hold_window(&h->hold,c->site+j,&v);
+        for (size_t i = 0; i < n; i++)
+            transition(b,h->lv,j+1,quota_take(&q,c->site[j].weight),v[i],v[i+1]);
+    }
+    if (q.phase) refuse("a partial transition");
+    return b;
+}
+
+static const Agreement *local_moves(Holarchy *h, size_t node) {
+    LocalSpelling *b = h->local;
+    if (!b) b = h->local = local_spelling(h);
+    size_t n = read_run(b,h->lv,node), at = 0;
+    for (size_t k = 0; k < n; k++) {
+        at = runs_find(&b->runs,at,b->path[k]);
+        if (at == NONE) return NULL;
+    }
+    const Spelling *a = b->runs.node+at;
+    if (!a->kid_len) return NULL;
+    size_t ports = h->lv->m.port_of_len;
+    b->vote = room_for(b->vote,&b->ports,ports,sizeof *b->vote);
+    memset(b->vote,0,ports*sizeof *b->vote);
+    for (size_t k = 0; k < a->kid_len; k++) {
+        size_t j = b->runs.kid[a->kid_off+k], x = b->runs.node[j].sym;
+        if (x < ports) b->vote[x] = b->edge[j].vote;
+    }
+    return b->vote;
+}
+
+/* edge follows n units. Take the shortest square suffix with
+ * room for an observation before its start. A two-unit cycle
+ * must not also buy observations of a four-unit cycle. */
+static size_t first_lap(const size_t *v, size_t n, size_t edge, size_t most) {
+    for (size_t p = 1; p <= (n >> 1) && p <= most; p++) {
+        if (v[n-p] != edge) continue;
+        size_t j = 1;
+        while (j < p && v[n-j] == v[n-j-p]) j++;
+        if (j == p) return p;
+    }
+    return 0;
+}
+
+/* Compare a unit with the one p positions back. An uninterrupted
+ * run of matches is a clock. Its origin was observed only if a
+ * mismatch preceded it. Read a departure at a complete boundary,
+ * after a full return, using the letter that would be repeated. */
+static void read_laps(const Holarchy *h, size_t p, Durations *d) {
+    const Level *l = h->lv;
+    const Hold *t = &h->hold;
+    const Crossings *a = &t->past;
+    d->read = true;
+    for (size_t site = 0; site < a->places; site++) {
+        const size_t *v = site == t->here ? t->seq : t->place[site].seq;
+        size_t age = 0;
+        bool known = false;
+        for (size_t i = p; i+1 < a->length[site]; i++) {
+            if (v[i] != v[i-p]) { age = 0, known = true; continue; }
+            if (!known || ++age < p || first_lap(v,i,v[i],p-1)) continue;
+            if (v[i] >= l->n_units || separator_unit(h,l->unit_node[v[i]]) == NONE) continue;
+            size_t x = next_letter(l,0,v[i+1-p]), y = next_letter(l,0,v[i+1]);
+            if (x == NONE || y == NONE || x-l->m.band_first < l->m.banded ||
+                y-l->m.band_first < l->m.banded) continue;
+            hold_exposure(d,age,site,x != y);
+        }
+    }
+}
+
+/* Only a complete unit can be known to have repeated. Its age
+ * starts at a witnessed entry from a different unit. A question
+ * alone has yet to receive a return from the writer. */
+static void waiting(Holarchy *h) {
+    Level *l = h->lv;
+    Simplex *s = &l->m;
+    if (!s->resolved || !h->voiced || !h->n_wrote || h->n_wrote <= h->wrote_from) return;
+    size_t at = l->places[h->here].at, edge = separator_unit(h,at);
+    if (edge == NONE) return;
+    Hold *t = &h->hold;
+    size_t n = h->n_wrote, p = first_lap(h->wrote,n,edge,t->span);
+    if (!p) return;
+    size_t age = p;
+    while (age+p <= n && h->wrote[n-age] == h->wrote[n-age-p]) age++;
+    if (age+p > n) return;
+    if (!t->past.start) hold_index(t,h->asking ? h->asked_from : h->prompt_at);
+    if (p == 1) {
+        s->repeated = l->runs.node[at].sym;
+        s->waiting = hold_duration(t,edge,age);
+    } else {
+        size_t x = next_letter(l,0,h->wrote[n+1-p]);
+        if (x == NONE || x-s->band_first < s->banded) return;
+        Crossings *a = &t->past;
+        a->lap = nought_for(a->lap,&a->lap_cap,p+1,sizeof *a->lap);
+        Durations *d = a->lap+p;
+        if (!d->read) read_laps(h,p,d);
+        if (age < d->cap) s->waiting = &d->at[age].record, s->repeated = x;
+    }
+}
+
+static const Agreement *future(Holarchy *h) {
+    Hold *t = &h->hold;
+    Crossing *c = &h->crossing;
+    const Level *l = h->lv;
+    const Registers *r = h->binder;
+    if (!h->voiced || !r || !r->witnessed || !l->m.resolved || (h->turn_read && *h->turn_read)) return NULL;
+    if (r->here < r->n_reach) {
+        /* A historical slot can witness a return. Its old spelling
+         * cannot displace the corresponding address in this passage. */
+        const Reach *g = r->reach+r->here;
+        bool address = g->told != NONE && !bf_has(&g->own,g->told);
+        /* A completed address owns the decision at its far boundary
+         * too. A past spelling with this prefix has no observation
+         * that the present address should be extended. */
+        bool ended = g->hub == NONE && g->hub_at && g->composed;
+        if (g->apart || address || ended || g->branches || (g->hub != NONE && g->remaining)) return NULL;
+    }
+    size_t at = l->places[h->here].at, from = h->prompt_at;
+    if (from >= t->n_seq || !h->units || !t->span) return NULL;
+    size_t edge = separator_unit(h,at);
+    if (!c->ready) {
+        size_t cut = edge;
+        if (h->n_wrote > h->wrote_from) {
+            size_t u = h->wrote[h->wrote_from];
+            cut = u < l->n_units ? separator_unit(h,l->unit_node[u]) : NONE;
+        }
+        if (!t->past.start) hold_index(t,h->asking ? h->asked_from : from);
+        hold_cross(t,c,t->seq+from,t->n_seq-from,cut);
+    }
+    if (c->n <= 1) return NULL;
+    h->lv->m.local = local_moves(h,at);
+    size_t n = h->n_wrote > h->wrote_from ? h->n_wrote-h->wrote_from-1 : 0;
+    if (edge != NONE) at = 0;
+    if (!h->n_wrote) edge = NONE;
+    hold_follow(t,c,n ? h->wrote+h->n_wrote-n : NULL,n,edge);
+    if (!c->total) return NULL;
+    /* Coarsen the observed paths to letters before testing agreement.
+     * The sum of all weights fits in half a span. Every subset and
+     * the sum of its individual squares therefore fit in a span. */
+    size_t ends = at ? l->runs.node[at].n : NONE;
+    Agreement *votes = c->votes = room_for(c->votes,&c->vote_cap,l->m.port_of_len,sizeof *votes);
+    memset(votes,0,l->m.port_of_len*sizeof *votes);
+    for (size_t j = 0; j < c->active; j++) {
+        const Following *y = c->arrivals+j;
+        if (!y->seen || y->unit == ends) continue;
+        size_t x = next_letter(l,at,y->unit);
+        if (x < l->m.port_of_len) votes[x].mass += y->vote.mass, votes[x].diagonal += y->vote.diagonal;
+    }
+    if (ends != NONE && ends < t->n_sym && c->which[ends]) {
+        for (size_t j = 0; j < c->n; j++) {
+            const Witness *w = c->site+j;
+            if (w->depth < c->depth || w->unit != ends) continue;
+            size_t x = next_letter(l,0,hold_beyond(t,w));
+            if (x < l->m.port_of_len) votes[x].mass += w->weight, votes[x].diagonal += w->weight*w->weight;
+        }
+    }
+    return votes;
 }
 
 static void voice_hears(void *self, size_t sym) { (void)self, (void)sym; }
@@ -959,6 +1200,7 @@ static void moment_ended(Holarchy *h, size_t hold_here) { park(h, false), hold_e
 void holarchy_registers_read(Holarchy *h);
 
 void holarchy_moment(Holarchy *h, size_t n, const size_t *place, const size_t *sym) {
+    if (h->crossing.ready) forget_crossing(h);
     h->writing = h->say_began = false, h->many = n > 1;
     if (!n) return;
     if (h->carry && n > 1) h->turn_period = h->carry(h->carry_of, h->heard_all); /* as the rings had it, having heard as much */
@@ -1144,6 +1386,10 @@ void holarchy_compact(Holarchy *h, size_t keep) {
 void holarchy_ask(Holarchy *h, bool on) {
     if (on && !h->asking) {
         h->asked_from = h->hold.n_seq;
+        if (h->voiced && h->binder && h->binder->witnessed &&
+            (!h->hold.past.start || h->hold.here >= h->hold.past.places ||
+             h->hold.past.length[h->hold.here] != h->asked_from))
+            hold_index(&h->hold,h->asked_from);
         renew_spellings(h->binder);
         recurrence_prepare(h->binder);
     }
@@ -1153,6 +1399,7 @@ void holarchy_ask(Holarchy *h, bool on) {
 }
 
 void holarchy_reset(Holarchy *h) {
+    forget_crossing(h);
     if (!h->asking) renew_spellings(h->binder);
     for (size_t k = 0; k < h->n; k++) simplex_reset_wave(&h->lv[k].m), h->lv[k].at = 0, h->lv[k].held = 0;
     if (h->asking && h->hold.here == h->here && h->hold.n_seq > h->asked_from) h->hold.n_seq = h->asked_from; /* the last
@@ -1200,8 +1447,11 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
         h->say_began = true, h->said_units = 0;
         hold_class(h, hold_begin(t, t->seq + from, t->n_seq - from));
     }
+    waiting(h);
     h->saying = true, knowers_tell(h, true, false), h->saying = false;
+    m->future = future(h);
     size_t said = choice ? simplex_clamp(m,choice) : simplex_step(m,NONE), most = m->most_flow, sym = said;
+    m->future = m->local = NULL, m->waiting = NULL;
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].follow(h->knower[i].self, said);
     cut_taken(h);
     for (size_t k = 0; k < h->n; k++) { /* each level's run moves on; where it ends its unit closes and goes up */
@@ -1412,6 +1662,37 @@ static void passage_rest(Reach *g) { /* a prompt's start, or a rest the caller s
     g->units = 0, g->second = g->second_before = NONE;
     g->remaining = g->hits = g->tries = g->hub_at = g->branches = 0;
     g->order = (Review){0};
+}
+
+/* No partial spelling, outstanding reference or local suffix crosses
+ * from a lane in one partition to the same lane in the next. The
+ * counters and the sensory turns follow the original tape in order
+ * and do not take this cut. */
+void holarchy_partition(Holarchy *h, size_t lanes) {
+    forget_crossing(h);
+    hold_partition(&h->hold,lanes);
+    h->prompt_at = h->n_wrote = h->wrote_from = 0;
+    h->last_unit = NONE, h->say_began = h->writing = false;
+    hold_class(h,NONE);
+    for (size_t i = 0; i < h->n_lending; i++) lending_clear(h->lending+i);
+    for (size_t k = 0; k < h->n_places; k++) {
+        Lendings *p = h->places+k;
+        p->prompt_at = 0;
+        for (size_t i = 0; i < p->n_lending; i++) lending_clear(p->lending+i);
+    }
+    for (size_t k = 0; k < h->n; k++) {
+        Level *l = h->lv+k;
+        simplex_partition(&l->m);
+        l->at = l->held = l->prev = l->turned = 0;
+        for (size_t p = 0; p < l->n_places; p++) l->places[p] = (Run){.heard=l->places[p].heard};
+    }
+    Registers *r = h->binder;
+    if (!r) return;
+    r->published = 0;
+    for (size_t p = 0; p < r->n_reach; p++) {
+        Reach *g = r->reach+p;
+        passage_rest(g), g->apart = false, g->y1 = g->y2 = NONE;
+    }
 }
 
 /* An observation quoted without any spelling detail is still meaningful.
@@ -2365,11 +2646,13 @@ static void bound_heard(Registers *r, size_t sym, bool learn, bool heed) {
     g->apart = false;
     size_t y1 = g->y1, y2 = g->y2;
     if (!g->stretch.n) row_put(&g->stretch, 0);
-    if (g->hub != NONE) { /* the second unit told: followed letter by letter, done when spelled */
+    /* After a composed unit closes, its depth survives for the next
+     * boundary only. A mismatch gives no such protection. */
+    if (g->hub != NONE) {
         if (g->hub_at < hub_len(r, g->hub) && hub_letter(r, g->hub, g->hub_at) == sym) {
             if (++g->hub_at == hub_len(r, g->hub)) g->hub = NONE;
-        } else g->hub = NONE;
-    }
+        } else g->hub = NONE, g->hub_at = 0;
+    } else g->hub_at = 0;
     if (g->told != NONE) { /* the register told, its letters and the symbol after them, while she follows them */
         const size_t *t = reg_at(g, g->told);
         size_t i = t[REG_AT] + g->at;
@@ -2800,6 +3083,7 @@ void holarchy_save(Holarchy *h, void *file) {
 }
 
 void holarchy_load(Holarchy *h, void *file) {
+    forget_crossing(h);
     FILE *f = file; /* into a holarchy made as the saved one was (holarchy_init, holarchy_surfaces), laid
                                              * on the card again where it is laid */
     Card *card = h->lv[0].m.laid.card;

@@ -137,6 +137,7 @@ static void made(Athena *a, Made m) {
 
 static void read_state(Athena *a, const char *dir) {
     char *state = path_in(dir, "state");
+    if (a->st.reading && card_stands_in(a->card)) a->rings.card_only = true;
     athena_load(a, state), free(state);
 }
 
@@ -287,7 +288,7 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
 static int run_hear(const char *dir, char **paths, int n, bool one) {
     static Athena a; /* hers, and the asides' */
     made(&a,hers);
-    a.rings.only_hears = a.eye && a.rings.entry;
+    a.rings.card_only = a.eye && a.rings.entry;
     read_state(&a,dir);
     a.log = stderr;
     size_t heard = 0;
@@ -403,7 +404,7 @@ static void symbol_out(size_t x) { /* a symbol as she writes it: a line's end \n
 
 static void run_status(const char *dir) {
     static Athena a;
-    loaded(&a, dir);
+    made(&a,hers), a.rings.card_only = true, read_state(&a,dir);
     size_t segments = 0, octets = 0;
     for (const char *l = a.ledger; l && *l; l = strchr(l, '\n') ? strchr(l, '\n') + 1 : "") {
         const char *f = l;
@@ -567,7 +568,62 @@ static void turnover(Holarchy *h) {
     if (l->unit_node[key[2]]) refuse("no turnover under pressure");
 }
 
+/* A returned unit can itself be the prefix of a longer spelling.
+ * Its last letter, a mismatch and the first step after the unit
+ * therefore have three different effects on the historical reader. */
+static void check_ending(void) {
+    Holarchy h;
+    Registers r;
+    holarchy_init(&h,2), holarchy_registers_init(&r,&h);
+    r.kinds = 4, r.witnessed = r.any = true;
+    Knower k = holarchy_registers(&r);
+    k.rest(k.self);
+    Reach *g = r.reach;
+    Runs *tree = &h.lv->runs;
+    size_t head = runs_child(tree,0,1,NONE), tail = runs_child(tree,head,2,NONE);
+    (void)runs_child(tree,tail,3,NONE);
+    g->hub = r.kinds+tail;
+    k.follow(k.self,1), k.follow(k.self,3);
+    if (g->hub != NONE || g->hub_at) refuse("a mismatched return still active");
+    g->hub = r.kinds+tail;
+    k.follow(k.self,1), k.follow(k.self,2);
+    if (g->hub != NONE || !g->composed || g->hub_at != 2) refuse("a missing return boundary");
+    k.follow(k.self,3);
+    if (g->hub_at) refuse("a boundary charged twice");
+    holarchy_registers_free(&r), holarchy_free(&h);
+}
+
+/* Force two returns, resume in the middle of a third and compare
+ * observations at every letter. The lap tables are reconstructed
+ * from completed histories. They never enter the state file. */
+static void check_laps(Athena *one, Athena *two, Made m, const char *file) {
+    Holarchy *a = &one->h, *b = &two->h;
+    /* This small world has yet to settle a cut or a class span.
+     * Supply those for the test, as we supply the letters below. */
+    a->hold.span = 8;
+    a->n_cut0 = 256;
+    a->cut0 = room_for(a->cut0,&a->cut0_cap,a->n_cut0,sizeof *a->cut0);
+    for (size_t x = 0; x < a->n_cut0; x++) a->cut0[x] = x == ' ' ? CUT_SEP : CUT_WORD;
+    holarchy_reset(a), holarchy_ask(a,true);
+    for (const char *p = "the dog a bird a bird a bi"; *p; p++)
+        holarchy_clamp(a,&(Choice){.symbol=(unsigned char)*p});
+    holarchy_ask(a,false);
+    if (a->hold.past.lap_cap <= 4 || !a->hold.past.lap[4].read) refuse("an unobserved lap");
+    athena_save(one,file);
+    athena_free(two), made(two,m), athena_load(two,file);
+    if (b->hold.past.lap_cap) refuse("a lap stored twice");
+    holarchy_ask(a,true), holarchy_ask(b,true);
+    for (const char *p = "rd a bird the dog"; *p; p++) {
+        Choice x = {.symbol=(unsigned char)*p}, y = x;
+        holarchy_clamp(a,&x), holarchy_clamp(b,&y);
+        if (x.flow != y.flow || x.arc != y.arc) refuse("a changed choice inside a lap");
+    }
+    if (b->hold.past.lap_cap <= 4 || !b->hold.past.lap[4].read) refuse("a missing lap on resume");
+    holarchy_ask(a,false), holarchy_ask(b,false);
+}
+
 static void run_check(void) {
+    check_ending();
     size_t n;
     unsigned char *w = world(LINES, &n);
     size_t half = n / 2;
@@ -595,6 +651,18 @@ static void run_check(void) {
     if (n2 != n3 || at != n2) {
         fprintf(stderr, "athena check: states of %zu and %zu octets part at octet %zu\n", n2, n3, at);
         refuse("a different state after resuming");
+    }
+    if (card_stands_in(card)) {
+        athena_free(&two), made(&two,m);
+        two.rings.card_only = true;
+        athena_load(&two,s3);
+        if (!two.rings.deferred || two.rings.kf_place || two.rings.kf_context)
+            refuse("a second image of the figures");
+        athena_save(&two,s3);
+        size_t restored;
+        unsigned char *p = file_of(s3,&restored);
+        if (restored != n3 || memcmp(p,b3,n3)) refuse("a changed image of the figures");
+        free(p);
     }
     const char *prompts[] = {"the cat ", "12+3", "(fed ", "B"};
     for (size_t i = 0; i < sizeof prompts / sizeof *prompts; i++) {
@@ -629,6 +697,7 @@ static void run_check(void) {
     holarchy_clamp(&two.h,&unknown);
     if (unknown.flow || unknown.arc) refuse("a letter present before its arrival");
     holarchy_ask(&one.h,false), holarchy_ask(&two.h,false);
+    check_laps(&one,&two,m,s2);
     turnover(&one.h);
     unlink(s1), unlink(s2), unlink(s3), rmdir(dir);
     free(s1), free(s2), free(s3), free(b2), free(b3), free(w);

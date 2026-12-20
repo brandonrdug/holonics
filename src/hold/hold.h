@@ -48,6 +48,26 @@ typedef struct {
 } HoldPlace;
 
 typedef struct {
+    Departures record;
+    size_t site, here;
+} Duration;
+
+typedef struct {
+    Duration *at;
+    size_t cap;
+    bool read;
+} Durations;
+
+/* Addresses in the retained sequences, rebuilt before asking and never
+ * extended with the question. Each location belongs to one place. */
+typedef struct {
+    size_t *start, *at, *length, stride, places;
+    Durations *wait;             /* consecutive copies of one unit */
+    Durations *lap;              /* repeated runs of several units, by period */
+    size_t lap_cap;
+} Crossings;
+
+typedef struct {
     size_t *seq, n_seq, seq_cap; /* the units heard at the place she is at, in order */
     size_t here;                 /* that place */
     HoldPlace *place;            /* every other place's units */
@@ -75,13 +95,48 @@ typedef struct {
                                                      * paid above their cost and its classes (the dissection's margins) */
     Crew *crew;                  /* the cores the spans are tried on, each span on one; none: the caller alone */
     Card *card;                  /* or the card, every count, test and score of the growth on its lanes (hold_card) */
+    Crossings past;
 } Hold;
+
+void hold_index(Hold *h, size_t before); /* at h->here only the first before units belong to the history */
+void hold_unindex(Hold *h);
+void hold_exposure(Durations *d, size_t age, size_t site, bool exited); /* sites visited in order */
+const Departures *hold_duration(const Hold *h, size_t unit, size_t returns);
+typedef struct {
+    size_t unit, seen, strongest, second;
+    Agreement vote;
+} Following;
+typedef struct {
+    size_t cut, depth, unit, from, after, weight;
+} Witness;
+typedef struct {
+    Witness *site;
+    size_t n, cap, *which, length;
+    Following *arrivals;
+    size_t active, total, depth;
+    Agreement *votes;
+    size_t vote_cap;
+    bool ready;
+} Crossing;
+void crossing_free(Crossing *c);
+/* One contest among crossings of the last unit in each historical place.
+ * Only units before a crossing may choose it. */
+void hold_cross(const Hold *h, Crossing *c, const size_t *query, size_t n, size_t last);
+/* At the current boundary find the deepest repeated continuation.
+ * The current separator, if known, is already complete. Replaying
+ * a prefix after a checkpoint spends the same historical locations. */
+void hold_follow(const Hold *h, Crossing *c, const size_t *past, size_t n, size_t separator);
+/* The cut and at most one span of following units. The return value
+ * counts transitions, so the sequence has one more unit than that. */
+size_t hold_window(const Hold *h, const Witness *w, const size_t **at);
+size_t hold_beyond(const Hold *h, const Witness *w); /* unit after this vote at the same place */
 
 void hold_init(Hold *h);
 void hold_free(Hold *h);
 void hold_hear(Hold *h, size_t sym);
 void hold_heed(Hold *h, size_t sym); /* a symbol heard at her place as she is asked: taken in order, and nothing grows */
 void hold_enter(Hold *h, size_t k); /* place k's units become the ones she hears and writes after */
+void hold_partition(Hold *h, size_t lanes); /* retire the current intervals before reusing their physical lanes */
 
 void hold_card(Hold *h, Card *card); /* the growth on the card, its kernels loaded: the same classes as on the cores */
 

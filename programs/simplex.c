@@ -279,7 +279,162 @@ static void run_books(const char *path, size_t n, Card *card) {
     free(buf);
 }
 
+/* Port order differs from symbol order. Even a port with a single
+ * interval can receive a return, while a silent port is still silent.
+ * The reference here counts distinct ordered pairs individually. */
+static void check_returns(void) {
+    size_t symbol[] = {2,0,1}, flow[] = {1,15,0}, drive[3];
+    Agreement votes[3];
+    Simplex s = {.resolved=true,.wave=16,.flow=flow,.n_ports=3,.port_sym=symbol,.future=votes};
+    for (size_t x = 0; x <= 5; x++)
+        for (size_t y = 0; y <= 5; y++)
+            for (size_t z = 0; z <= 5; z++) {
+                votes[0] = (Agreement){x,x}, votes[1] = (Agreement){y,y}, votes[2] = (Agreement){z,z};
+                size_t n = x+y+z, both = 0, first = 0;
+                for (size_t i = 0; i < n; i++) for (size_t j = 0; j < n; j++) {
+                    if (i == j) continue;
+                    if (i < x && j < x) both++;
+                    if (i >= x+y && j >= x+y) both++, first++;
+                }
+                simplex_drives(&s,drive);
+                if (!drive[0] || !drive[1] || drive[2] || drive[0]+drive[1] != s.wave) refuse("a changed exit");
+                if (both && drive[0] != 1 + 14*first/(n*n)) refuse("a changed agreement");
+            }
+    votes[0] = votes[1] = (Agreement){0};
+    votes[2] = (Agreement){10,100};
+    simplex_drives(&s,drive);
+    if (drive[0] != 1) refuse("a single witness corroborated itself");
+    votes[2] = (Agreement){10,7*7+3*3};
+    simplex_drives(&s,drive);
+    if (drive[0] != 1 + 14*(7*3+3*7)/100) refuse("a weighted agreement");
+    /* Three local witnesses reach the first port. Four suffix
+     * witnesses reach the second. They release only the unspent
+     * quarter to the first division. The last port remains silent. */
+    Agreement local[3] = {[2]={3,3}};
+    votes[0] = (Agreement){4,4}, votes[2] = (Agreement){0};
+    s.local = local;
+    simplex_drives(&s,drive);
+    size_t first = 14*6/9;
+    if (drive[0] != 1+first/4 || drive[2] || drive[0]+drive[1] != s.wave)
+        refuse("a repeated grant between scales");
+}
+
+/* A spelling can divide what remains after an entrance. It cannot
+ * spend a figure twice by citing thousands of earlier turns. Check
+ * both kinds separately and the carried division at every outside
+ * prefix, including a silent port interspersed among the others. */
+static void check_boundary(void) {
+    size_t symbol[] = {2,0,4,5,1,3}, flow[] = {17,3,0,4,1,39};
+    size_t original[6], drive[6], control[6];
+    Agreement votes[6] = {0};
+    Simplex s = {.resolved=true,.wave=64,.flow=flow,.n_ports=6,.port_sym=symbol,.banded=2};
+    simplex_drives(&s,original);
+    s.future = votes;
+    votes[0] = (Agreement){10000,10000};
+    simplex_drives(&s,drive);
+    if (memcmp(drive,original,sizeof drive)) refuse("a self-supplied entrance");
+    votes[2] = votes[5] = (Agreement){3,3};
+    simplex_drives(&s,drive);
+    votes[0] = (Agreement){0};
+    simplex_drives(&s,control);
+    if (memcmp(drive,control,sizeof drive) || drive[1] != original[1] || drive[4] != original[4] || drive[2])
+        refuse("a changed entrance");
+    size_t spare = 64-original[1]-original[4]-3;
+    if (drive[0] != 1+(spare*6+24*(original[0]-1))/36 ||
+        drive[0]+drive[3] != 2+(spare*12+24*(original[0]+original[3]-2))/36 ||
+        drive[0]+drive[3]+drive[5] != 3+spare) refuse("an unbalanced spelling");
+
+    s.wave = (size_t)1 << (SPAN_PLACES >> 1);
+    flow[5] += s.wave-64;
+    votes[5] = (Agreement){0}, votes[2] = (Agreement){s.wave-1,s.wave-1};
+    simplex_drives(&s,drive);
+    if (drive[0]+drive[1]+drive[3]+drive[4]+drive[5] != s.wave || drive[0] < (s.wave >> 1) || drive[2])
+        refuse("lost places at a full-width crossing");
+}
+
+/* Count the phases one by one without using a sort or a formula for
+ * the common interval. Vary all four ports, including ties, dormant
+ * ports, and the case where the only possible choice has no peer. */
+static void check_phases(void) {
+    size_t f[4], d[4], x[] = {3,2,0,1};
+    Simplex s = {.resolved=true,.wave=24,.n_ports=4,.port_sym=x,.flow=f};
+    for (f[0] = 0; f[0] <= s.wave; f[0]++)
+        for (f[1] = 0; f[0]+f[1] <= s.wave; f[1]++)
+            for (f[2] = 0; f[0]+f[1]+f[2] <= s.wave; f[2]++) {
+                f[3] = s.wave-f[0]-f[1]-f[2];
+                size_t offer[4] = {0}, all = 0, live = 0;
+                for (size_t i = 0; i < 4; i++) if (f[i]) {
+                    live++;
+                    for (size_t j = 0; j < 4; j++) if (j != i && f[j])
+                        for (size_t t = 0; t < s.wave; t++)
+                            if (t < f[i] || t < f[j]) offer[i] += f[i];
+                    all += offer[i];
+                }
+                simplex_drives(&s,d);
+                size_t used = 0, run = 0, reserved = 0;
+                for (size_t i = 0; i < 4; i++) {
+                    used += d[i], run += offer[i], reserved += f[i] != 0;
+                    if ((d[i] != 0) != (f[i] != 0) || used != (all ?
+                        reserved+(s.wave-live)*run/all : reserved*s.wave)) refuse("a misplaced phase");
+                }
+            }
+}
+
+/* Compare with direct multiplication at small sizes, including
+ * strict equality, and with known results one below a full span.
+ * Check the actual ports after release with the band in the middle. */
+static void check_departures(void) {
+    for (size_t n = 0; n <= 9; n++) for (size_t v = 0; v <= n; v++)
+        for (size_t z = 0; z <= v; z++) {
+            Departures a = {n,v,z*z+(v-z)*(v-z)};
+            for (size_t t = 1; t <= 11; t++) for (size_t f = 0; f <= t; f++) {
+                size_t gap = t*v > f*n ? t*v-f*n : 0, r = 0;
+                while ((r+1)*(t-f)*(t-f)*a.diagonal < gap*gap) r++;
+                if (simplex_exit_radius(&a,f,t) != r) refuse("a changed withdrawal radius");
+            }
+        }
+    Departures full = {NONE,NONE,NONE};
+    if (simplex_exit_radius(&full,0,NONE) != NONE-1 ||
+        simplex_exit_radius(&full,NONE-1,NONE) != NONE-1) refuse("a truncated radius");
+    full.diagonal = (unsigned __int128)NONE*NONE;
+    if (simplex_exit_radius(&full,0,NONE)) refuse("an equality admitted as strict");
+
+    size_t symbol[] = {2,0,4,5,1,3}, of[] = {1,4,0,5,2,3}, flow[] = {17,3,0,4,1,39};
+    size_t base[6], d[6];
+    Simplex s = {.resolved=true,.wave=64,.flow=flow,.n_ports=6,.port_sym=symbol,.banded=2,
+                 .port_of=of,.port_of_len=6,.repeated=3};
+    simplex_drives(&s,base);
+    size_t f = base[0]+base[3]-2, t = f+base[5]-1, moved = 0;
+    for (size_t n = 1; n <= 12; n++) for (size_t v = 0; v <= n; v++) {
+        Departures a = {n,v,v};
+        size_t r = simplex_exit_radius(&a,f,t);
+        size_t give = r ? r*(t*v-f*n)/((r+1)*n) : 0;
+        moved += give;
+        s.waiting = &a;
+        simplex_drives(&s,d);
+        if (d[1] != base[1] || d[4] != base[4] || d[2] || !d[5] || d[5]+give != base[5] ||
+            d[0] != base[0]+give*base[0]/(f+2) || d[0]+d[3] != f+2+give)
+            refuse("a misplaced departure");
+    }
+    if (!moved) refuse("no departure tested");
+
+    /* An exclusive reading can erase every alternative before the
+     * last division. Withdraw only a repetition with two witnesses. */
+    simplex_init(&s,NULL);
+    simplex_step(&s,0), simplex_step(&s,1);
+    size_t tilt[] = {0,s.wave};
+    Departures a = {3,2,2};
+    s.repeated = 1, s.waiting = &a;
+    simplex_tell_whole(&s,0,tilt,2);
+    if (s.n_told) refuse("an unsupported monopoly");
+    a.diagonal = 4;
+    simplex_tell_whole(&s,0,tilt,2);
+    if (s.n_told != 1) refuse("a release without witnesses");
+    simplex_free(&s);
+}
+
 int main(int argc, char **argv) {
+    check_returns(), check_boundary(), check_phases(), check_departures();
     Card *card = NULL;
     bool books_mode = false;
     const char *books_path = NULL;

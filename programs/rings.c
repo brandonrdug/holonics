@@ -571,6 +571,41 @@ static void check_turn(void) {
     steps_free(&s);
 }
 
+/* Every change advances two coordinates together. Both target
+ * coordinates lie well inside their separate arcs, but their
+ * difference cannot be made at any length. A coordinate-only search
+ * would have to visit a central binomial coefficient of prefixes. */
+static void check_coupled_columns(void) {
+    enum { TURN = 2, HISTORY, REVEAL, REST, KINDS, WIDTH = 40 };
+    Steps s;
+    steps_init(&s,KINDS);
+    s.reading = true, s.heard = 256, s.n_kept = s.n_tries = 1;
+    s.kept = nought(1,sizeof *s.kept), s.tries = nought(1,sizeof *s.tries);
+    Try *t = s.tries;
+    t->mark = KINDS, t->rest = REST, t->reveal = REVEAL, t->read = READ_TURNED+TURN;
+    t->foretold = t->kept_at = 1;
+    t->n_labels = 2, t->label = nought(2,sizeof *t->label), t->label_n = nought(2,sizeof *t->label_n);
+    t->n_rows = 2*WIDTH+1, t->row = nought(t->n_rows,sizeof *t->row);
+    size_t x = steps_column(&s,WIDTH,LABEL_PLAIN,0), y = x+1;
+    span modulus = ((span)1 << RING_PLACES)-1;
+    for (size_t k = 0; k < 2; k++) {
+        t->label_n[k] = WIDTH, t->label[k] = nought(WIDTH,sizeof *t->label[k]);
+        for (size_t i = 0; i < WIDTH; i++) t->label[k][i] = k;
+    }
+    for (size_t j = 0; j < t->n_rows; j++) {
+        Vector *v = t->row+j;
+        v->n = v->cap = j%2 ? 1 : 3;
+        v->term = nought(v->n,sizeof *v->term);
+        v->term[0] = (Term){j ? steps_column(&s,(j-1)/2,LABEL_PLAIN,(j-1)%2) : steps_column(&s,0,STEP_BEFORE,HISTORY),1};
+        if (v->n == 1) continue;
+        v->term[1] = (Term){x,modulus-(j ? 1 : WIDTH/2)};
+        v->term[2] = (Term){y,modulus-(j ? 1 : WIDTH/2+1)};
+    }
+    steps_follow(&s,HISTORY), steps_follow(&s,REVEAL);
+    if (steps_said(&s) != NONE) refuse("a label outside the joint reach");
+    steps_free(&s);
+}
+
 /* The growing alphabet can cross a layout boundary inside a moment.
  * Compare against scalar hearing, including the intermediate readings
  * and every final equation, with one place still receiving new kinds. */
@@ -646,7 +681,7 @@ int main(int argc, char **argv) {
         card_close(card);
         return 0;
     }
-    check_turn(), check_steps_moment();
+    check_turn(), check_coupled_columns(), check_steps_moment();
     size_t n, *seq = world(&n);
     Simplex mouth;
     Rings r;

@@ -10,6 +10,56 @@ can see the ideas, the results and the failures. Nothing here is for sale.
 
 ## State (December 19, 2026)
 
+### The writer on two state-6 checkpoints
+
+The [current choice rule](docs/THE_LAW.md#preservation-in-a-saved-learner)
+compares every live exit with its alternatives. Two exits keep their original
+odds. On a larger alphabet the relative widths depend on the other exits.
+The [historical reading](docs/THE_LAW.md#what-survives-a-cut) first weighs
+transitions in earlier passages and then follows the ordered continuations
+that still match. A single place cannot confirm its own vote. A completed
+name keeps its boundary decision. Sensory intervals retain their widths
+through both spelling decisions.
+
+The comparison below holds training fixed. The same saved instances from
+`774de82da` read the same 1,902 questions with the earlier writer and with
+`390dcec17`. In each case 220 supplied continuations have 110,683 measured
+positions. The 224 free writes have 179,747 bytes altogether. The 256 MiB
+instance continues the 87 MB one. The two columns at each size test a change
+of reader. A new training history could also change the retained observations.
+
+| Reading | 87 MB earlier | 87 MB current | 256 MiB earlier | 256 MiB current |
+|---|---:|---:|---:|---:|
+| Incoming flow, millibits per byte | 2,185 | 2,185 | 2,143 | 2,143 |
+| Final choice, millibits per byte | 2,745 | 2,604 | 2,666 | 2,531 |
+| Free bytes in a matching 32-byte training window | 29,360 | 23,780 | 23,199 | 19,098 |
+| Writes with such a match, of 224 | 198 | 175 | 181 | 164 |
+| All three thirds classified as the expected source, of 88 | 13 | 19 | 12 | 18 |
+| All thirds classified as one source, of 88 | 19 | 23 | 15 | 26 |
+| Code fragments closed, of 240 | 138 | 134 | 128 | 134 |
+| Fresh code names, of 12 | 5 | 6 | 5 | 5 |
+| Second code names, of 12 | 8 | 9 | 7 | 7 |
+| Longer completions, of 65 | 17 | 17 | 15 | 16 |
+| Exact block endings, of 4 | 2 | 1 | 2 | 1 |
+
+At each size 219 supplied continuations became cheaper and one became more
+expensive. The lower flows agree at every supplied byte. The final choice
+still costs more than those incoming flows. No live exit disappeared. All
+four readings give 832 of 832 arithmetic rows, 384 of 384 clause rows, 7 of
+8 bindings and zero raster octets in the free text. The six word sums and
+eight quotients still fail. A block completion that started with the closing
+brace can now indent first.
+
+The [continuity check](tools/athena_progress.py) trains one byte trigram table
+per source of the first lesson, then reads thirds of each reply up to the
+reference length. Only 53 of 88 references themselves give the expected source
+for every third. This is a rough measure of style. **Free replies still lose
+the subject.** A passage about science can turn into a list of prices and
+code can turn into ordinary prose. Less literal overlap alone gives no
+guarantee that a transition makes sense.
+
+### Earlier 4 GiB training experiment
+
 **Athena heard from nothing to 4 GiB on one frozen engine, within the allowance.** The engine is commit `e16aa5880` (the gate 22
 of 22, the card's check). It lets the steps' budget reach inside a pair a kept try spares, lets level 1 go first of what it holds
 of units the level below spells by nothing, keeps each carried remainder to the places of what was heard squared, and writes her
@@ -41,18 +91,74 @@ PPMd at every size, where December 18's engine, with it, stood level at 2 GiB (2
 lending and the learning apart from the earning, and judged on the hearing price as well as on exact rows, before the one rule of
 earning.
 
-**Since the freeze.** The instance now stands on Astra's `codex/causal-flow`, which reads a turned reading's labels by the reach
-and stride of their remaining columns with no count cutoff (`e14868e67`) and closes a place's open stretches where it changes
-intervals (`fa824c19e`: the splices that ended the practice arm's turned reading), and on two changes of this line: `earned` back
-(the format word `athena-state-6`), and a name standing at a grade by its own count rather than the grade's (`population_of` in
-[hearing.c](src/transport/hearing.c)). On the six December hearings Astra's tip alone gives the frozen engine's rows and prices
-exactly; with `earned` the held references heard cost 1,948 millibits an octet against 3,201, for 12 exact rows won and 85 lost
-(the registers lending beside the contexts and learning without the flag gave the same, row for row); with the population as well
-the spoken digits are 2,245 of 3,000 against 2,193, and nothing else moved. Read on the w7 states without hearing them again: the
-retention arm's unseen differences at 4 GiB 145 to 200 by the label reach, its spoken digits 44 to 359 at 1 GiB and 41 to 359 at 4
-GiB by the population (the practice arm's 384 unchanged). The label reach has no bound: on the retention arm's 4 GiB state `total
-= 12 + 3 = ` ran over 14 minutes of a core unanswered, and that reading was stopped. The practice arm's fall waits on a hearing of
-its own, and the 4 GiB states were heard without `earned`: reading them again mends neither.
+**Changes measured on the six December hearings at `774de82da`.** The learned
+label search and the cut between discontinuous training places (`fa824c19e`)
+kept the frozen engine's rows and prices. Restoring `earned` brought the hearing
+price from 3,201 to 1,948 millibits an octet, with 12 exact rows won and 85 lost.
+Lending beside the contexts and learning without that flag gave the same rows.
+The [population test](src/transport/hearing.c) now weighs a name against its own
+exposure across grades. It lifted spoken digits from 2,193 to 2,245 of 3,000.
+Reading the old retention states again, the same population change lifted speech
+from 44 to 359 of 500 at 1 GiB and from 41 to 359 at 4 GiB. The practice result
+of 384 at 4 GiB stayed put. The current format is `athena-state-6`.
+
+**Search and preservation.** The first uncapped search recovered all 200 unseen
+differences on the 4 GiB retention arm, up from 145, but stalled for over fourteen
+minutes on `total = 12 + 3 = `. The [joint projection](src/ring/ring.c)
+in `1236caf48` rules out simultaneous changes that each coordinate separately
+allows. With it the complete set of 52 review prompts took 12.46 seconds including
+loading. The framed example still got the wrong answer. The worst case remains
+exponential. On both 2 GiB histories the state-5 reader at `574aa1e1c` got 832
+of 832 arithmetic rows. At 4 GiB it got 832 on retention and 721 on practice,
+where the needed equation was already gone. Division stayed at 0 of 8 on all four.
+Of the 17 earlier debits to the disappearing equation at 2 GiB, 16 joined lines
+that were never adjacent on the tape. Reusing a processor lane now closes the
+unfinished local observation. A continuous stream keeps its clock.
+
+### What the question contributes
+
+In the following development test, teaching starts at the 256 MiB practice
+checkpoint of the preceding state-5 course. Two copies hear 21,221 Python
+question and answer pairs. In one copy 20,988 questions move among slots of
+equal byte length. Every answer stays at its original offset. In a separate
+test two copies of the paired history hear 1,605 linked dialogue turns, moving
+1,051 requests in the control. These are separate short continuations of the
+old checkpoint. None changes the frozen 4 GiB measurements.
+
+Test each response with its own prompt and then with the prompts rotated by
+one and by half the set. The prompt saving is the extra price of the wrong
+prompt on precisely those response bytes. The interaction subtracts the saving
+after exchanged teaching from the saving after paired teaching. Positive values
+favor learning the pairing. The [comparison](tools/athena_progress.py) also
+checks that changing the target behind an identical prompt leaves free output
+prefixes unchanged. Costs below are millibits per byte of the final writing
+intervals at `574aa1e1c`. Each pair of numbers uses the two rotations.
+
+| Response | Rows | Bytes | Paired cost | Control cost | Prompt saving | Interaction |
+|---|---:|---:|---:|---:|---:|---:|
+| Python body | 108 | 28,445 | 2,081 | 2,127 | 196 / 139 | 68 / 66 |
+| Body after byte 128 | 82 | 15,730 | 1,829 | 1,866 | 132 / 83 | 53 / 51 |
+| Body of an entirely unmarked answer | 45 | 9,651 | 2,510 | 2,541 | 178 / 113 | 47 / 53 |
+| Dialogue | 28 | 18,882 | 3,059 | 3,057 | −31 / −60 | −3 / 2 |
+| Entirely unmarked dialogue | 18 | 11,385 | 3,171 | 3,172 | −86 / −78 | −1 / 6 |
+
+The strict rows exclude a whole answer if **any** 32 consecutive bytes appeared
+in either teaching history. In the 45 remaining Python answers the interaction
+was positive on 35 for each rotation. On the earlier reader without the slower
+transition counts it was 28 / 28 millibits per byte on this subset. The strict
+screen says nothing about smaller pieces or paraphrases.
+
+**Free writing remains the limiting test.** A code fence opened in 25 of 108
+paired writes and four exchanged writes. None of the 108 paired writes passed
+even a permissive syntax screen. One answer about list reversal begins with
+`count = 0` and then `while num in list1 if element in Edit`. The dialogue
+writer often repeats its speaker label and loses the topic. Keeping longer
+training intervals raised the number of complete dialogue pairs at one place
+from 131 to 436 but left the interaction at −4 / 1. The experimental schedule
+stays out of the instance. In two free replies, earlier figures following a digit had
+also turned a self-written digit into a request for a drawing. The [spelling rule](docs/THE_LAW.md#what-survives-a-cut)
+now keeps every sensory interval fixed. The two full dialogue histories and
+both Python histories gave zero raster octets across 442,044 bytes in their prompt comparisons.
 
 ### The practice arm
 

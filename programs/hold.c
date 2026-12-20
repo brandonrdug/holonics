@@ -35,7 +35,122 @@ static void members_check(const Hold *h) {
     hold_free(&restored);
 }
 
+/* A forecast across word boundaries and machine-word boundaries.
+ * Only three historical places have both cues on the earlier side.
+ * The later histories disagree, then agree on a more specific return. */
+static void crossing_check(void) {
+    enum { FILL, A, B, CUT, C, D, E, UNITS };
+    size_t places = SPAN_PLACES+SPAN_PLACES+1;
+    Hold h = {.span=3, .n_sym=UNITS, .here=places, .n_place=places+1};
+    h.place = nought(h.n_place,sizeof *h.place);
+    for (size_t p = 0; p < places; p++) {
+        size_t *s = nought(8,sizeof *s);
+        h.place[p] = (HoldPlace){s,8,8};
+        s[4] = CUT;
+        if (p%SPAN_PLACES == 0) {
+            s[1] = A, s[3] = B;
+            if (!p) s[2] = E;
+            s[5] = C, s[6] = p ? D : E, s[7] = B;
+        } else if (p == 1) s[2] = s[3] = A, s[5] = B;
+    }
+    size_t q[] = {A,B}, present[] = {C,D};
+    hold_index(&h,0);
+    for (size_t i = 0; i < 8; i++) hold_heed(&h,h.place[0].seq[i]);
+    Crossing c = {0};
+    hold_cross(&h,&c,q,1,CUT);
+    if (c.n) refuse("a repeated cue counted twice");
+    hold_cross(&h,&c,(size_t[]){B,A},2,CUT);
+    if (c.n) refuse("a crossing in the opposite order");
+    /* AB is shared three ways, AE and EB belong to the first
+     * place alone. Pooling their common successor keeps the three
+     * individual squares, so the seven shares never witness one
+     * another just because they came from three cue pairs. */
+    hold_cross(&h,&c,(size_t[]){A,E,B},3,CUT);
+    if (c.n != 3 || c.site[0].weight != 7 || c.site[1].weight != 1 || c.site[2].weight != 1)
+        refuse("a multiplied cue budget");
+    hold_follow(&h,&c,NULL,0,NONE);
+    if (c.active != 1 || c.arrivals[0].vote.mass != 9 || c.arrivals[0].vote.diagonal != 51)
+        refuse("a lost witness diagonal");
+    hold_cross(&h,&c,q,2,CUT);
+    if (c.n != 3 || c.site[2].cut != (places-1)*h.past.stride+4) refuse("a misplaced crossing");
+    const size_t *window;
+    if (hold_window(&h,c.site,&window) != 3 || window[0] != CUT || window[2] != E || window[3] != B)
+        refuse("an unwitnessed transition");
+    size_t short_end = c.site[0].cut+2;
+    if (hold_window(&h,&(Witness){.cut=short_end},&window) != 1 || window[0] != E || window[1] != B)
+        refuse("a transition between unrelated intervals");
+    hold_follow(&h,&c,NULL,0,NONE);
+    if (c.total != 3 || c.depth != 1 || c.arrivals[0].unit != C) refuse("a missing first arrival");
+    if (hold_beyond(&h,&c.site[0]) != E || hold_beyond(&h,&c.site[1]) != D) refuse("a mixed continuation");
+    hold_follow(&h,&c,present,1,NONE);
+    if (c.depth != 2 || c.total != 3 || !c.which[D] || c.arrivals[c.which[D]-1].seen != 2) refuse("an ordered arrival");
+    hold_follow(&h,&c,present,1,D);
+    if (c.total != 2 || c.depth != 3 || !c.which[B] || c.arrivals[c.which[B]-1].seen != 2) refuse("a lost boundary");
+    hold_cross(&h,&c,q,2,CUT);
+    hold_follow(&h,&c,present,2,NONE);
+    if (c.total != 2 || c.depth != 3 || !c.which[B] || c.arrivals[c.which[B]-1].seen != 2) refuse("a changed replay");
+    hold_follow(&h,&c,present,2,D);
+    if (c.total) refuse("a location that paid twice");
+    hold_cross(&h,&c,q,2,CUT);
+    hold_follow(&h,&c,NULL,0,E);
+    if (c.total) refuse("a place corroborated itself");
+    crossing_free(&c), hold_free(&h);
+}
+
+/* Reuse a pair of lanes. A small third interval leaves some of the
+ * earlier one intact without joining either sequence to the other. */
+static void partition_check(void) {
+    Hold h = {.n_sym=8, .span=2, .window=3};
+    for (size_t k = 0; k < 2; k++) {
+        hold_enter(&h,k);
+        for (size_t j = 0; j < 4; j++) hold_heed(&h,4*k+j);
+    }
+    hold_partition(&h,2);
+    if (h.n_seq || h.n_place != 4 || h.place[2].n != 3 || h.place[2].seq[0] != 1 ||
+        h.place[3].n != 3 || h.place[3].seq[0] != 5) refuse("a lost interval");
+    hold_heed(&h,0), hold_partition(&h,2);
+    if (h.n_place != 5 || h.place[2].n != 1 || h.place[3].n != 3 ||
+        h.place[4].n != 2 || h.place[4].seq[0] != 6) refuse("an unbounded interval");
+    FILE *file = tmpfile();
+    if (!file) refuse("an interval file");
+    hold_save(&h,file), rewind(file), hold_load(&h,file);
+    if (fgetc(file) != EOF || fclose(file)) refuse("a misplaced interval");
+    hold_index(&h,0);
+    if (h.n_place != 5 || h.past.start[h.n_sym] != 6 || h.past.at[0] != 2*h.past.stride ||
+        h.past.at[1] != 3*h.past.stride) refuse("a gap closed across a save");
+    hold_free(&h);
+}
+
+/* A repeated unit with two known departures in the first place
+ * and one in the second. A longer run arrives at the second age.
+ * A run cut off by the question has survived once, but its next
+ * decision cannot be read, even after the question is appended. */
+static void duration_check(void) {
+    Hold h = {.span=3,.n_sym=2};
+    const char *at[] = {"1110110110","01101110","0111"};
+    for (size_t p = 0; p < 3; p++) {
+        hold_enter(&h,p);
+        for (const char *s = at[p]; *s; s++) hold_heed(&h,*s == '1');
+    }
+    size_t end = h.n_seq;
+    hold_heed(&h,0);
+    hold_index(&h,end);
+    hold_heed(&h,1);
+    const Departures *first = hold_duration(&h,1,1), *second = hold_duration(&h,1,2);
+    if (!first || first->trials != 5 || first->exits != 3 || first->diagonal != 5 ||
+        !second || second->trials != 1 || second->exits != 1 || second->diagonal != 1)
+        refuse("a repeated unit crossed its history");
+    hold_index(&h,end+1);
+    second = hold_duration(&h,1,2);
+    if (!second || second->trials != 2 || second->exits != 2 || second->diagonal != 2)
+        refuse("a departure invisible after hearing it");
+    hold_unindex(&h);
+    if (hold_duration(&h,1,1)) refuse("a duration outlived its index");
+    hold_free(&h);
+}
+
 int main(int argc, char **argv) {
+    crossing_check(), partition_check(), duration_check();
     Card *card = NULL; /* card=here: the processor standing in for the card; card: the card */
     for (int i = 1; i < argc; i++)
         if (!strcmp(argv[i], "card=here")) card = card_here();

@@ -22,6 +22,7 @@ Card *card_here(void);                                    /* the processor stand
                                                            * the module's own C run lane after lane; for checking anywhere */
 void card_close(Card *c);
 const char *card_name(const Card *c);
+bool card_stands_in(const Card *c);                         /* its addresses are ordinary processor addresses */
 size_t card_processors(const Card *c);                       /* its streaming multiprocessors */
 size_t card_resident(Card *c, const char *kernel);           /* the lanes of a kernel it holds at once (the stand-in: one) */
 size_t card_spare(Card *c);                                  /* the octets free on it now (the stand-in: as many as there may be) */

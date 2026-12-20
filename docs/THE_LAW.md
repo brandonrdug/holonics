@@ -36,8 +36,10 @@ adjoint.
 **Division.** Each symbol heard divides one context: the shallowest vertex of A_{t−1} not yet followed by y_t gets the face
 (u0, port y_t), and its new vertex takes y_{t+1} as its first count. The complex grows by about one vertex a symbol.
 
-**Mouths.** When nothing clamps the boundary, she writes. A mouth fires on a coincidence, as a face does: its drive is the flow met
-by itself, ⌊f(w) / 2^16⌋². The drives are laid end to end as arcs that tile a circle of exactly W places. Her one carried remainder
+**Mouths.** When nothing clamps the boundary, she writes. Athena uses the
+[durations of competing choices](#preservation-in-a-saved-learner) and returns
+from earlier intervals. The original laboratory mouth still uses ⌊f(w) / 2^16⌋².
+The drives are laid end to end as arcs that tile a circle of exactly W places. Her one carried remainder
 x is a whole number, and which mouth fires is a division of it that keeps its quotient and its remainder: r = x mod W, the mouth
 whose arc [lo, lo + a) holds r fires, and x ← a ⌊x / W⌋ + (r − lo). Hearing is the same map crossed the other way: for the world's
 symbol, with the flow's arcs, x ← ⌊x / a⌋ W + lo + (x mod a). x starts at one pulse W; its top span is in a register and the half
@@ -68,15 +70,15 @@ many times as the place has stretches (a place that had heard a long stretch wro
 a passage's words guide its letters, and the cuts move with them. On 32 MB of web prose two levels take 1.2% fewer
 bits than one (1.895 against 1.917 a letter; PPMd 1.934). Twin: a word cache over a letter model.
 
-Level 1 can lend down what it expects as well ([`simplex_expected`](../src/simplex/simplex.h), `expects`): when it has moved on,
-the units its contexts above the ground give as much as one part in 2^8 of its wave are laid on a tree of level 0's runs, each
-with its share, and lent as the symbols that would come next, one more junction with a tube. Heard so, as one place on one
-core, 32 MB take 0.20% fewer bits a letter (1,890.7 millibits against 1,894.5), 0.4% in the first third and next to nothing
-in the last: the letters' own contexts come to hold what the level above expects. Lending every unit expected gave less (a
-common context expects thousands, nearly all with shares the letters hold already) and took four times the hearing. Four
-samples of her writing from the bottom with it read as four without it. It is the way anything level 1 knows reaches her one
-writer; it runs at two fifths the speed, and not on the card. Twin: a word model's prediction interpolated into a letter
-model.
+An earlier experiment lent down the next units expected by level 1. The junction
+kept units offered at least one part in 2^8 of the wave and spelled them through
+the tree at level 0. On one core and one place, 32 MB took 1,890.7 millibits a
+letter against 1,894.5, at two fifths the speed. Including every expected unit
+gave less and took four times the hearing. On the 4 MB school the price fell from
+1.938 to 1.935 bits a letter while repeat completions fell from three of four to
+none. Commit `603d2539e` removed `simplex_expected` and `expects`. The current
+[ordered receiver](#what-survives-a-cut) projects continuations witnessed at
+distinct historical places through that same spelling tree.
 
 **Holds.** The medium's state is the nearest past, and each symbol overwrites it; what a passage is about, or whose voice it is,
 lies across more symbols than that. A hold ([`src/hold`](../src/hold/hold.h)) keeps a class across a stretch of the units level 1
@@ -216,11 +218,26 @@ consecutive reveals and outstanding nominations at that gap. Equations and compl
 The steps neither invent a separator nor charge the tail for a label from the next partition. This also
 means an observation split across two places can go unlearned. A single continuous place has no such gap.
 
+The levels also release their active suffixes, partial spellings and open references at
+the cut. The counters and sensory turns follow the original stream in order and keep
+their clocks. Completed sequences stay as separate places in the [Hold](../src/hold/hold.c),
+newest batch first, with an allowance of one window per lane for the older intervals
+in a bounded hearing. The ordinary saved sequence lengths retain the cuts. Earlier
+checkpoints contain no record of gaps already crossed.
+
 **What a remaining label can reach.** At a single place the [steps](../src/ring/ring.c) first try the labels
 they heard. To assemble an unseen one, fix its length and its first turn, including the possibility of no turn.
 Each position now contributes a single column. A column absent from every equation cannot cancel a history,
 since the history and the other positions use different columns. Reduce the surviving columns, subtract the
 first choice at every position and ask which changes add to the remaining vector.
+
+First put the changes into joint coordinates, starting at the rightmost place. Each new
+direction has a leading one and vanishes at every earlier column. Earlier rows stay fixed.
+A suffix uses only the directions it introduced, even as the basis grows. If the target
+needs an absent direction, discard this shape immediately. Two coordinates might each
+reach a requested value but move in lockstep, for example. The first differing coefficient
+in this coordinate system must change its own pivot column, so equality of sums is preserved
+in both directions.
 
 Lift each change in its shorter direction round the ring. For each coordinate, keep the furthest reach in
 each direction at one position. Across the suffix add the reaches, counting full turns, and take the common
@@ -438,6 +455,13 @@ An observation can pay for a distinction at one scale and leave it unresolved at
 keeps the observation, the occasion on which it was available, and the evidence for using it. Following a proposed continuation
 changes the current configuration. Only an independent return can improve the record of that forecast.
 
+**One image of the counts.** The processor can stand in for the card. In a
+read-only question the figure cells of that stand-in already occupy host
+memory. The [mixture](../src/ring/ring.c) borrows those addresses for the
+duration of the read. Only the stand-in owns and releases the memory.
+Separate hardware still needs its own image. The packed state records each
+occupied cell once in either case.
+
 **Which time scale has a name?** The [rings](../src/ring/ring.c) see a succession of levels bounded by symbols outside the band.
 They learn the inner periods by a saving in description length. Separately they measure the lengths of complete runs. The shortest
 observed length is evidence for a complete turn when it divides all observed lengths and has recurred more often than the bit
@@ -458,7 +482,9 @@ This matters when several turns make up a recording. The mark after the last tur
 have no certified instance of naming one complete turn. Zero here means the marginals leave the joint event unproved.
 
 The second reader learns all incident comparisons. To vote, it groups turns by the number of distinct levels observed. A name
-links to such a group when its squared count covers the group size. Connected groups with competing names share evidence.
+links to such a group when its positive count there, squared, covers its own
+count over all groups. Another name can add observations without erasing
+this membership. Connected groups with competing names share evidence.
 A group too small to have rivals borrows from the nearest contested groups in this count. Where at least two candidates
 have certified exits, the vote uses their induced graph. A blind trial with the leading name withheld tests the figures
 and comparisons before the observed exit arrives. The figures can retain their supported part of the wave while the
@@ -536,10 +562,38 @@ object to a shorter one. With m occurrences of the longer context of length j, i
 fewer hits than m/j by more than the bit length of m. The remaining return is priced by its share among the observed
 returns. Neither criterion proves a grammatical rule. In particular the price is conditional on a return occurring.
 
-**What the writer can actually choose.** The pulse at a port can be positive and its final interval empty if low
-places are discarded before squaring. For an octet alphabet let W be the number of places around the circle, k
-the number of live ports and f the incoming flows. Reserve one place at every live port. Divide the remaining W−k
-places in proportion to the exact squares of f, carrying the remainder between successive ports. Redistribute only
+**What the writer can actually choose.** For an octet alphabet let W be the
+number of places around the circle, k the number of live ports and f the
+incoming flows. A port with width fᵢ is open for phases 0 through fᵢ−1.
+Two distinct live alternatives can be compared while either remains open.
+The union of their intervals therefore has width max(fᵢ,fⱼ). With at least
+two live choices, the duration and initial drive at each port are
+
+$$
+V_i=\sum_{j\ne i,\ f_j>0}\max(f_i,f_j),\qquad d_i=f_i V_i.
+$$
+
+A sole live port receives the circle. This is one backward step on the graph
+of alternatives with terminal value one. Its edges compare rivals at a single
+instant. An edge does not predict which symbol follows another in a sentence.
+The [proofs](../lean/HolonicsResearch/HNN/FiniteHorizon.lean) give the bounds
+on the odds before rounding. For fᵢ ≥ fⱼ > 0,
+
+$$
+\frac{f_i}{f_j}\leq\frac{d_i}{d_j}\leq
+\left(\frac{f_i}{f_j}\right)^2.
+$$
+
+Two alternatives keep their original odds. Changing the common unit of
+measurement preserves the ratios. Refining the alphabet can change them.
+Two equal widths 2 and 2 tie, while splitting the second into 1 and 1 gives
+the first 8 and the other two 6 together. The [writer](../src/simplex/simplex.c)
+sorts the live ports by width. The duration is the sum of the widths before
+a port plus its own width times the number of ports after it. A tie can be
+placed in either order. The divisions still visit ports in their original order.
+
+Reserve one place at every live port. Divide the remaining W−k places in
+proportion to the drives, carrying the remainder between successive ports. Redistribute only
 the sensory band's aggregate of these shares in proportion to its original flows. Add the reserved places. Both
 divisions end with zero remainder, the result sums to W and the positive support is unchanged. When the writer
 supplies its own entrance cue before its first turn, the finer entrance rate is bounded by the observed phase rate.
@@ -568,6 +622,456 @@ forming the pair from aggregate counts gives the same pair as adding the individ
 the entire alphabet the numerators sum to (N+1)G. A receiver quoting positive counts a and b with a > b offers a gain
 above unity of (a−b)/(a+b). In U parts, its whole-number gain and its remainder still reconstruct U(a−b) exactly. The
 normalisation is the same difference over sum that occurs at an impedance boundary.
+
+## What survives a cut
+
+A recorded occurrence has a past and a possible continuation. Put a distinction available
+in the past on each row and an event observed later on each column. Write M for their counts,
+r and c for the two marginals and Z for the total. The integer difference from independence is
+
+$$
+D_{ij}=Z M_{ij}-r_i c_j
+      =\sum_{k,l}(M_{ij}M_{kl}-M_{il}M_{kj}).
+$$
+
+Each summand is the ordered area of two columns. The sum on every row and column vanishes.
+On the bipartite graph with no faces, D is a circulation orthogonal to every potential difference.
+Filling the rectangles changes which circulations are harmonic. The choice of faces is part of
+the model. A topical identity cannot be inferred from the existence of a cycle alone.
+
+Pooling rows or columns adds their currents exactly. A coarse receiver can see zero because
+two finer currents have opposite signs. For example, in the circular word 0011 every adjacent
+binary pair occurs once. The bit two steps back nevertheless determines the next bit. Equal
+marginals and zero current certify uniformity at the tested resolution. They give no certificate
+at every block length. No assumption about the digits of a transcendental number enters the test.
+
+There is an exact limiting statement. In a fixed digit alphabet, let Cₙ count a word
+over its first n possible starts, allowing overlaps. Let C′ₙ count the same number of
+starts one tick later. The [normality criterion](../lean/HolonicsResearch/HNN/NormalPhases.lean)
+says that the stream is normal precisely when its single digits have uniform limiting
+frequencies and, for every digit a and every finite word w,
+
+$$
+\frac{n C_n(aw)-C_n(a)C'_n(w)}{n^2}\longrightarrow 0.
+$$
+
+The numerator is the integer current at the cut after a. Moving the right marginal
+by one tick exchanges two endpoints and changes a count by at most one. This gives
+the induction from a single digit to every word. It also explains why the finite
+machine must retain the phase that disappears from the limit.
+
+There is a finite model of friction here. Mix k parts of the observed paths with b parts that
+independently reconnect the two sides. The new count table is kZM + brcᵀ. Its marginals change
+by the same factor (k+b)Z. Its current per squared mass is k/(k+b) of the previous one for
+positive mass and nonnegative parts with positive sum. The [current identities](../lean/HolonicsResearch/HNN/CrossingCurrent.lean)
+clear the denominators before doing any subtraction.
+
+**Which part can go through the middle?** In a record of three observations X, Y, T,
+let $M_y$ count the outside pair X, T when Y is y. Write $s_y$ for the
+mass at y. Use just the observed middle values. Choose a common multiple d of
+their masses and set $w_y=d/s_y$. The same three observations define three
+two-way tables, each with total mass Z. Their currents obey the exact identity
+
+$$
+d Z D_{XT}(i,j) =
+\sum_y w_y \left[ D_{XY}(i,y)D_{YT}(y,j) + Z^2 D(M_y)_{ij} \right].
+$$
+
+The first term follows two measured links. The second measures what knowing the
+earlier observation still contributes once the middle is given. If the first
+term vanishes at each y and the outside current is nonzero, some middle value
+must hide a finer distinction. In 0011 the middle bit transmits nothing by
+itself. Each of its two values leaves the earlier bit decisive. This is a
+[test of the projection](../lean/HolonicsResearch/HNN/CrossingCurrent.lean)
+on observed triples. A difference between two completions of the record can
+still depend on an unobserved event.
+
+**How many directions must cross?** Over a field in which Z is nonzero, the range of M splits
+into the line through r and the range of D. Consequently
+
+$$
+\operatorname{rank}(M)=1+\operatorname{rank}(D).
+$$
+
+An exact linear factorization through a shared index needs at least that many values.
+This is a finite, single-cut calculation. OpenAI's [Arithmetic tensor geometry](https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/README.md)
+prices shared indices over planar sites and allows asymptotic approximation with two kinds of error.
+The [simultaneous comparison](https://github.com/openai/math/blob/main/preprints/Simultaneous-adelic-comparison-and-arithmetic-tensor-geometry-December-14-2026/README.md)
+also accounts for the cost of changing coordinates. A local minor alone carries none of those
+geometric costs. Even the encoding of an outcome matters. Replacing an indicator x by 1−2x
+uses the constant channel as well as x. An invertible linear change on the two original site
+spaces would preserve rank.
+
+What if Z vanishes in the chosen field? Take any surviving entry $M_{ab}$.
+The table $M_{ab}M_{ij}-M_{ib}M_{aj}$ has rank exactly one less than M.
+For three labels, take every transition between different labels once. Modulo two,
+every row and column sum is zero and the current defined by total mass is silent.
+The minor on the first two labels is still a unit.
+
+The [three-site calculation](../lean/HolonicsResearch/HNN/ResidualRank.lean)
+uses a triangle whose edges share labels from alphabets P, Q and R. Each site
+assigns a field element to its own output and the labels on its two edges.
+Multiply the three assignments and sum over the edge labels. Ask the other two
+sites for a common output and form the response matrix of the remaining site.
+Its rank is at most the product of the sizes of its two adjacent alphabets.
+Multiplying the three bounds charges each edge twice. In particular, if the
+joint table is one for three equal outputs and zero otherwise, each response
+is the identity. Sharing n bits this way requires at least 3n/2 bits across the
+three edges in total. This covers one exact contraction on the unit triangle.
+It also gives a bound from the three residual ranks with a separate visible
+pivot at each site. A sum of contractions or either approximation error in the
+preprint needs a further argument.
+
+The [finite rank and pairing results](../lean/HolonicsResearch/HNN/ResidualRank.lean) apply to any
+linear receiver with a reference vector e visible to a measurement l. One can remove the direction
+of f(e) by taking l(f(e))f(x) − l(f(x))f(e). For a table of pairings with nonzero pivot a,
+row B, column C and remaining square block M of size n, the condensed entries are aM−CB.
+Multiplying their determinant by a gives aⁿ times the original determinant. This is useful when
+accounting for a known period or a supplied height pairing. A [primitive Hodge source](../lean/HolonicsResearch/Hodge/HodgeFinitePrimitiveRank.lean)
+still needs an actual cycle and a compatible class map. A regulator calculation still needs
+the points and their heights. The [adelic comparison for Hodge filtrations](https://github.com/openai/math/blob/main/preprints/Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026/README.md)
+and the [BSD result for low Selmer corank](https://github.com/openai/math/blob/main/preprints/Exact-Birch-Swinnerton-Dyer-Formula-from-Low-Selmer-Corank-October-7-2026/README.md)
+have additional hypotheses and conclusions outside these finite identities.
+
+**Which distinction was needed?** In recorded data, every pair with different outcomes must be
+separated by at least one retained cue if a deterministic explanation is to fit. A cue belongs
+to every sufficient set exactly when some such pair agrees everywhere else. If two cues were always
+equal, observations alone cannot decide which one a future change will follow. The [withdrawal proof](../lean/HolonicsResearch/HNN/WitnessSupport.lean)
+also gives a different guarantee for the receiver's own monotone tests. Withdrawing dispensable
+cues once in any fixed order leaves a sufficient set with no dispensable member. Different orders
+can give different answers. Whether that choice helps on a later observation is an experimental question.
+
+**How many witnesses could disappear?** A different kind of withdrawal tests
+the strength of a reading once the cues have selected its observations. The
+reference offers f out of F. Across the selected places the offer is V out
+of N. Place s contributes xₛ to V and yₛ to N, with 0 ≤ xₛ ≤ yₛ. Keep the
+sum of squares D of the xₛ, grouping repeated visits by place before squaring.
+When Δ = FV − fN is positive, deleting s reduces this margin by
+Fxₛ − fyₛ, at most (F−f)xₛ. By Cauchy–Schwarz the loss from any k places
+is at most (F−f)√(kD). Thus the following count is a certificate
+
+$$
+R=\left\lfloor\frac{\Delta^2-1}{(F-f)^2 D}\right\rfloor.
+$$
+
+Use zero if the margin or the denominator is nonpositive. The subtraction
+before division excludes equality. The remaining share after deleting any
+set of at most R places still exceeds the reference when the original margin
+was positive. Removing a place takes out its denominator too. There is no
+requirement that the deleted places be selected in advance.
+
+Changing the units on either side leaves R unchanged. For n equally funded
+unanimous places and f < F it is exactly n−1. With two votes for and one
+against, the share survives one loss against a reference of two fifths, but
+R is zero. The [proof](../lean/HolonicsResearch/HNN/WithdrawalRadius.lean)
+also gives a conservative budget min(V²−D, RD) measured in pairs. It scales
+with the square of the historical unit. This tests preservation under
+deletion from the record, with no assumption of independent sampling.
+
+**A boundary in the future.** Given nonnegative transition counts W and terminal values v,
+the recursion V₀ = v, Vₙ₊₁(i) = Σⱼ Wᵢⱼ Vₙ(j) gives an exact budget at each remaining horizon.
+Normalizing the terms by that budget cancels all intermediate values along a path with positive
+budgets. In the [stationary special case](../lean/HolonicsResearch/HNN/FiniteHorizon.lean)
+Vₙ = λⁿv. A loop cancels the endpoint ratios while retaining the growth factor for its length.
+The writer below uses observed finite continuations. It needs no stationary eigenvector.
+
+**A return from an interval.** The [Hold](../src/hold/crossing.c) indexes where its retained
+units occurred, stopping before the question. Consider the last learned separator at the
+question boundary. Its occurrences are candidate crossings. A unit named f times in S
+complete spans, with 0 < f < S, pays the binary width of ⌊S/f⌋ once if it occurs in the
+question and in the span before a candidate. This is an address price. Correlated cues
+need not provide that many independent bits.
+
+The [bit planes](../src/planes/planes.h) add these widths and compare them against the
+width of the number of candidate crossings. A block has as many lanes as a machine word
+has bits. The work grows with the number of blocks, cues and occupied binary places.
+At each place the strongest paid crossing wins. Ties favor the shorter reach left after
+withdrawing dispensable cues from the distant end. Among remaining ties the earlier site
+wins. Only then does the receiver check order. Read the matched cues newest first, once
+each, assigning cue i weight w and weighted question rank wi. The [ordered contact](../src/transport/transport.c)
+of these columns sums wᵢwⱼ(j−i) over ordered pairs in the earlier passage. Reversing
+their order reverses the sign. A positive sum admits the passage. Individual pairs can
+disagree. No following unit participates in this selection.
+
+Every ordered cue pair witnessed in the same direction now has a single budget, initially
+the number of admitted places. Divide it among those places that exhibit that pair. Count
+each cue only at its latest occurrence. Thus a pair repeated in a thousand places costs the
+same as a pair confined to two. Each place holds the sum of its shares. If the total is
+too large to square in a register, assign one unit to each participant and apportion the
+rest of a half register in proportion to the original holdings, carrying the remainders.
+
+Each admitted place compares the response so far to the units after its cut. It offers
+the next unit at its longest suffix match, preferring the earliest on a tie. Matching
+back to the cut earns the cut itself. The deepest match repeated for the same continuation
+in two places sets the depth for this step. All proposals at least that deep participate.
+Every participating cursor advances past the occurrence it used. Its next search has one
+span of room ahead, so a reliable sequence can continue past the original horizon.
+The cursors can be reconstructed by replay from the saved prefix. Free writing never adds
+an occurrence to this index.
+
+The same places also measure a slower change. From the cut take one span of
+successive transitions or the rest of that place, whichever ends first. One
+transition contributes a spelling and the first letter of its actual successor.
+This gives a tree of counts through each prefix. The initial cut itself can
+therefore lead to a first letter, and a complete spelling can go on through the
+next unit. The tree is rebuilt on demand from the saved histories. The current
+response does not update it. If the total weight would outgrow half a span,
+first apportion that much room over the transitions in their original order.
+
+The [holarchy](../src/holarchy/holarchy.c) projects these units through the spelling tree.
+At a complete spelling it looks at how the following unit began in the same place.
+An active return address in the present passage can reserve the decision. When
+a nominated unit has just been followed in full, this protection lasts through
+the decision at its end. A mismatch releases it at once. The lower context still
+chooses whether to close. Thus the ability to extend an old spelling does not
+itself imply that the present name should continue. The entrance
+clock and figures govern another distinction. Repeated historical turns after a digit
+can support the shape of a drawing. They provide no evidence that a digit she just
+wrote was a request for a drawing. Each interval in the sensory band therefore keeps
+the width it had before the historical passages were consulted.
+
+Work on the remaining ports alone. Let vᵢ be the sum of the weights w of the places
+proposing letter i. Write bᵢ for the interval already issued to this port and B
+for the total of these intervals.
+Of the N² ordered pairs of units of weight, where N = Σvᵢ, the mass agreeing at a live
+letter is aᵢ = vᵢ² − Σw², summing over those places. With unit weights this reduces to
+vᵢ(vᵢ−1). Set aᵢ = 0 for a silent port and let A = Σaᵢ. Different places can have
+correlated contents. Even a heavily funded place cannot serve as its own second witness.
+
+When A > 0, the [writer](../src/simplex/simplex.c) reserves one interval at each
+of the k live ports in this part of the alphabet. If B = k it keeps the first
+decision. Otherwise distribute the other B−k intervals by the numerators
+
+$$
+  (B-k)a_i + (N^2-A)\big(b_i-\mathbf{1}_{b_i>0}\big).
+$$
+
+Divide by N², with the remainder handed to the next port. All disagreement
+and every self-pair preserve the previously issued spare proportions.
+The [budget and support proofs](../lean/HolonicsResearch/HNN/DistinctReturns.lean)
+give total numerator (B−k)N², zero final remainder and exactly the original support.
+They include the more general case of a prior on a different scale.
+The [phase account](../lean/HolonicsResearch/HNN/Apportion.lean) explains why independent
+rounding at every port loses this guarantee. The conditional change before rounding is a
+minor comparing the agreeing population with the unreserved lower flow.
+
+Apply this division first to the local tree and then to the moving suffix.
+A passage's repeated moves on one edge belong to the same place. Each time w
+is added to its previous weight t on that edge, the diagonal grows by w(2t+w).
+Thus a single place repeating its move cannot corroborate itself. Only the
+unspent fraction of the suffix decision passes to the local one. Both readings
+use the same observations and can be correlated. For any prefix of the exits,
+write the two carried divisions as xd+h=b and yg+k=a+rx with h below d,
+k below g and r at most g. Then
+
+$$
+y(gd) + kd + rh = ad + rb.
+$$
+
+The cumulative discrepancy from composing the unrounded shares is therefore
+less than two intervals, independent of the size of the alphabet. At the last
+exit both remainders vanish.
+
+## Which distinctions survive an exchange
+
+A place records two events, one earlier and one later. The same unit
+appearing on both sides is one example. The events can also be different.
+Let a count places with both, b earlier only, c later only, d neither,
+$N=a+b+c+d$, $L=a+b$ and $R=a+c$. The current is
+
+$$
+g=Na-LR=ad-bc.
+$$
+
+Exchanging the later observations of two places keeps both margins. It can
+decrease a by one, increase it by one or leave it unchanged. The current
+therefore moves in steps of N. Its residue modulo N is fixed. If $g>0$,
+the exact number of arbitrary exchanges it can survive while staying
+positive is
+
+$$
+k=\left\lfloor\frac{g-1}{N}\right\rfloor
+  = a-\left\lfloor\frac{LR}{N}\right\rfloor-1.
+$$
+
+There are enough places with both and with neither for $k+1$ disjoint
+adverse exchanges. This last assertion needs the freedom to exchange any
+two places. Inside separate groups, the greatest possible decrease of a
+is instead $\sum_i\min(a_i,d_i)$. For instance, insisting that a request
+can only replace one of the same byte length can make it impossible for
+any permitted control to erase an association. [Exchange](../lean/HolonicsResearch/HNN/Exchange.lean)
+proves both sharp bounds.
+
+**How much should survive?** Consider a positive adjustment to the
+marginal forecast $R/N$ for the later event when the earlier one occurred.
+Measure the adjustment x in units of $1/(LN)$, with L positive. After
+multiplying the improvement in mean squared error on those L observations
+by $(LN)^2$, it is $2gx-x^2$. An exchange can lower g by N. The best
+worst-case nonnegative adjustment is exactly
+
+$$
+x_*=\max(0,N(a-1)-LR).
+$$
+
+It earns at least $x_*^2$ even after one exchange. For any other
+nonnegative proposal x, some exchange, possibly an unchanged observation,
+leaves at most $x_*^2-(x-x_*)^2$. The guarantee is empirical. It does
+not identify a cause outside the observed population. Nor does its score
+give the time of the next return.
+
+When $k>0$, $x_* = Nk-(LR\bmod N)$. The integer number of exchanges
+does not determine the amount to offer. To project onto H intervals,
+divide $H(a-1)$ by L and $HR$ by N. Take the difference of the quotients
+and borrow one when the first fractional part is smaller. Compare the
+remainders by crossing their denominators. This gives exactly
+$\lfloor Hx_* /(LN)\rfloor$ with two products of two counts apiece.
+
+**Many labels.** Each trade of two partners is an outer product of
+two endpoint differences. Over a field the change of current from m
+such trades factors through m coordinates. Its rank is at most m.
+If the total mass vanishes in that field, the entire change of current
+vanishes. A different observation, such as a surviving anchored minor,
+may still distinguish the arrangements. [Exchange geometry](../lean/HolonicsResearch/HNN/ExchangeGeometry.lean)
+also treats the case of three positions, each allowed to keep its partner
+or take the next one around a ring. The two complete assignments have
+different currents. Every legal two-way trade leaves the table fixed.
+The support contains a six-edge cycle and no nondegenerate rectangle.
+The allowed interactions determine which circulations can be changed.
+
+On a finite group of places a comparison with every translation of the
+later events brings every earlier position across every later one exactly
+once. The sum of their currents is zero, including the original alignment.
+Rotations share observations and need not be independent samples.
+
+## Counting independent responses
+
+OpenAI's December 19 [manuscript on the rank conjecture over the rationals](https://github.com/openai/math/blob/main/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/README.md)
+reports an equality between algebraic rank and order of vanishing. The
+general leading term is a further question. One idea in the
+[dimension argument](https://github.com/openai/math/blob/main/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/build/main.tex#L1003-L1027)
+is useful here. Measure the cost of changing two conditions together on
+the **same** space. Shared changes reveal cross terms. A mean over separate
+measurements can suggest directions that never coexist. The [formalization
+guide](https://github.com/openai/math/blob/main/lean/docs/386.md) gives the
+arithmetic scope. The following finite argument needs just the responses.
+
+Let $F_{ie}$ be the change of observation i on exchange e. Define
+$G=FF^{\mathsf T}$. The cost of varying observations i and j together,
+measured by the sum of squared changes, differs from the sum of the individual
+costs by $2G_{ij}$. This difference can be negative. Two separate experiments
+with response columns $(1,1)$ and $(1,-1)$ have rank one each. Their mean
+Gram matrix has rank two.
+
+Assign a share to each observation and assign zero to a silent row.
+For any simultaneous measurement
+
+$$
+  w_i=\frac{G_{ii}^2}{\sum_jG_{ij}^2},\qquad
+  \sum_i w_i\le\operatorname{rank} F,\qquad
+  (\operatorname{tr}G)^2\le \operatorname{rank} F\sum_{ij}G_{ij}^2 .
+$$
+
+To see the first bound, project the ith coordinate axis onto the span
+of the rows of G. By Cauchy the squared length of this projection is at
+least $w_i$. The sum of the squared lengths is the dimension itself.
+Over the reals the Gram matrix and F have the same rank. Applying Cauchy
+again gives the trace bound. Any number of identical nonzero responses
+alone share exactly one direction between them. Mutually orthogonal
+nonzero responses each have one. Rounding shares down preserves the bound.
+[ResponseRank](../lean/HolonicsResearch/HNN/ResponseRank.lean) proves these
+estimates. Even full rank cannot establish the utility of a prediction.
+
+For a binary cue, let x and y record presence before and after the cut.
+Exchanging the later observations at places a and b costs
+$(x_a-x_b)(y_a-y_b)$ joint hits. For two cues there are four bits at each
+place. The product of their changes is zero unless all four bits differ
+between the places. Count places by their four bits, multiply each count
+by that of its complement and give the product the sign of the four
+differences. Taking only signatures where the first later bit is clear
+counts each contributing pair once. Thus the full inner product can be
+obtained from sixteen counts without building the quadratic list of pairs.
+For restricted exchanges form these counts inside each allowed group.
+
+## How long a return lasts
+
+Reaching a cycle and staying in it are different observations. A repeated
+interval can be a valid indentation, a second item in a series, or a step
+in a much longer rhythm. An earlier continuation is evidence that the
+cycle survived to the next age. It provides no observation at a later age
+unless that age was actually reached.
+
+At a complete separator, compare the current unit with the unit p positions
+back. Count consecutive matches since a mismatch. The first full return
+requires p matches. The [holarchy](../src/holarchy/holarchy.c) takes the
+shortest such period within the learned span. The first mismatch and a
+complete unit from the writer must be available. Each historical place
+starts a new clock. A run already present at its left edge has no known
+beginning. At the right edge only decisions with known successors count.
+
+For p = 1 the [history](../src/hold/crossing.c) measures repeated instances
+of that particular unit. For longer periods it pools observations at the
+same age and shortest period. A two-unit cycle cannot supply the history
+of a four-unit cycle at the same position. At such a separator compare
+the next letter with the one a further repetition would give. Both must
+be outside the sensory band. This is a projection. Two continuations that
+start alike are indistinguishable here. There is no claim that two different
+cycles with the same age must last equally long. The tables are rebuilt from
+the saved histories, with the longer periods read on demand.
+
+Suppose there are N observations at this age and place i supplies $e_i$
+departures. Let $V=\sum_i e_i$ and $D=\sum_i e_i^2$. The current allocation
+outside the sensory band has F spare intervals after one is reserved for
+each live choice. Of those, f would leave. The determinant
+
+$$
+  g = F V - f N
+$$
+
+compares the observed rate of leaving with the issued rate. An ordinary
+correction is possible only for positive g. Deleting a place removes at
+most $(F-f)e_i$ of this margin, because it also removes the corresponding
+observations from N. By Cauchy, deleting any r places costs at most
+$(F-f)\sqrt{rD}$. The greatest r certified to leave a strictly positive
+margin by this bound is
+
+$$
+  r = \left\lfloor\frac{g^2-1}{(F-f)^2 D}\right\rfloor .
+$$
+
+The [deletion guarantee](../lean/HolonicsResearch/HNN/WithdrawalRadius.lean)
+permits arbitrary dependence inside a place. Correlated copies in different
+places still count separately. The test is sufficient and may be conservative.
+It has a useful boundary case. A proposal for the repeat alone can take the
+entire remaining wave before the final allocation. Set f to zero and F to one.
+Then $r\ge1$ exactly when $V^2>D$. Such departures have been observed in at
+least two places. Withdraw that exclusive proposal while the preceding
+alternatives can still compete. This intervention can change incoming flow.
+
+After the ordinary divisions the [writer](../src/simplex/simplex.c) gives
+the present decision one share beside the r certified withdrawals. It moves
+
+$$
+  u=\left\lfloor \frac{rg}{(r+1)N}\right\rfloor
+$$
+
+intervals from the repeat to the other live, nonsensory ports in proportion
+to their current full widths. Division carries its remainder across them.
+The transfer needs at least one other such port. It leaves the reserved
+places, all sensory widths and the total intact. With $g'=g-Nu$,
+
+$$
+  (r+1)g'=g+\big(rg\bmod((r+1)N)\big).
+$$
+
+The residue measures exactly what finite resolution left on the continuing
+side. The correction cannot cross the observed rate. To keep the calculation
+in two spans, write $g=qd+s$ and $qs=md+c$ for $d=F-f$. Carry $cd$ twice
+into the remainder $s^2$ of the initial count $q^2+2m$ at modulus $d^2$.
+Subtract one from the quotient only on an exact turn, then divide by D.
+Since $g\le dV$, the square quotient is at most $V^2$, and since $D\ge V$,
+the strict radius is below V. For u first retain $\lceil g/(r+1)\rceil$
+and divide the remaining margin by N. [Residence](../lean/HolonicsResearch/HNN/Residence.lean)
+proves the strict boundary, both divisions and the residual identity.
 
 ## Returning disagreement
 

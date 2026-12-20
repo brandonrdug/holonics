@@ -1,4 +1,6 @@
 import Mathlib.Algebra.BigOperators.Group.List.Basic
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Data.Finset.Max
 import Mathlib.Data.Nat.ModEq
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
@@ -37,6 +39,57 @@ theorem center (x : V) (l : List (V × V)) :
   rw [h, sub_left_inj]
 
 end Changes
+
+section Joint
+
+open Finset
+variable {I K : Type*} [Fintype I] [LinearOrder I] [Field K]
+
+/-- Read the pivot columns of the reconstructed vector. Each basis
+row has a leading one, with nothing in earlier columns. -/
+def rebuild (rows : I → I → K) (c : I → K) (j : I) : K := ∑ i, c i * rows i j
+
+/-- The first differing coefficient is visible in its own column.
+The same argument works if more nonpivot columns have been omitted. -/
+theorem faithful (rows : I → I → K) (monic : ∀ i, rows i i = 1)
+    (later : ∀ i j, j < i → rows i j = 0) : Function.Injective (rebuild rows) := by
+  classical
+  intro u v e
+  by_contra h
+  let s := univ.filter (fun i => u i ≠ v i)
+  have occupied : s.Nonempty := by
+    obtain ⟨i,hi⟩ := Function.ne_iff.mp h
+    exact ⟨i,mem_filter.mpr ⟨mem_univ _,hi⟩⟩
+  let j := s.min' occupied
+  have diff : u j ≠ v j := (mem_filter.mp (min'_mem s occupied)).2
+  have z : ∑ i, (u i - v i) * rows i j = 0 := by
+    simp only [sub_mul, sum_sub_distrib]
+    exact sub_eq_zero.mpr (congrFun e j)
+  rw [sum_eq_single j] at z
+  · rw [monic, mul_one] at z
+    exact diff (sub_eq_zero.mp z)
+  · intro i _ ne
+    rcases lt_or_gt_of_ne ne with before | after
+    · have he : u i = v i := by
+        by_contra hd
+        exact before.not_ge (min'_le s i (mem_filter.mpr ⟨mem_univ _,hd⟩))
+      rw [he, sub_self, zero_mul]
+    · rw [later i j after, mul_zero]
+  · simp
+
+variable {C V : Type*} [AddCommGroup C] [AddCommGroup V]
+
+/-- Any feasible suffix must reconstruct its entire residual. Agreement
+on individually projected intervals is insufficient. -/
+theorem possible_only_in_range (f : C →+ V) (x : V) (choices : List C)
+    (ok : x = (choices.map f).sum) : x ∈ Set.range f := by
+  exact ⟨choices.sum, (map_list_sum f choices).trans ok.symm⟩
+
+theorem coordinates_iff (f : C →+ V) (one : Function.Injective f)
+    (x : C) (choices : List C) : f x = (choices.map f).sum ↔ x = choices.sum := by
+  rw [← map_list_sum, one.eq_iff]
+
+end Joint
 
 structure Arc where
   fore : ℕ
@@ -181,6 +234,8 @@ theorem opposite {d s r q : ℕ} (hr : r ≤ d) (hq : q < s) :
 end Lifts
 
 #print axioms center
+#print axioms faithful
+#print axioms coordinates_iff
 #print axioms prune
 #print axioms nearest
 #print axioms joined

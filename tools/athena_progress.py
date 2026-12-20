@@ -1,6 +1,9 @@
 """Compare checkpoint reports on identical prompts and identical byte positions.
 
     python3 tools/athena_progress.py DIR/p00 DIR/p02 DIR/p08 DIR/p32
+    python3 tools/athena_progress.py contrast PAIRED EXCHANGED RANGES.tsv
+    python3 tools/athena_progress.py continuity FIRST.bin REPORT [REPORT ...]
+    python3 tools/athena_progress.py repeats REPORT [REPORT ...]
 
 The exclusion screen protects aligned reference windows. The provenance
 receipt separately finds *all* literal text windows of that width, including
@@ -11,13 +14,41 @@ the true prefix. Neither filter identifies paraphrases. The value columns
 follow the input order. Improved and worse compare first with last. Exact
 rows use the panel's token boundary rule. Costs are millibits per byte,
 computed with the hearing gauge's 33-bit charge for zero flow.
+
+Contrast takes two ask directories over the same panel. Train the
+first with matched prompts and responses and the second with exchanged
+prompts. The range file has five tab-separated columns, without a header.
+Each line gives a group, the intended row key, the alternative row key
+and the two ends of a nonempty half-open interval of response bytes.
+Both rows must have exactly the same response. Each group tests one
+interval per question. The prices here use the writer's normalized
+fallback. A positive gap means the intended prompt saved bits. The
+interaction subtracts the exchanged gap before rounding.
+When a prompt reappears with another target, any recorded free writes
+must agree up to their common length. On identical forced prefixes the
+raw offers for the same next byte must also agree.
+
+Continuity trains a byte trigram table per source of the first lesson
+using its companion .tsv. It reads each third of the free reply up to
+the length of the reference, without the prompt, and counts the thirds
+most cheaply described by the expected source. The reference itself is
+tested too. The resulting style scores cannot establish correctness
+or understanding.
+
+Repeats reads the full free writes, including all nonprinting bytes.
+Spaces count only in runs of at least eight. A double is an exact
+immediate recurrence of a block of at least 24 bytes. Count leftmost
+longest nonoverlapping doubles, including both halves. Some repetitions
+are correct, especially in code. Thresholds here only describe output.
 """
-from collections import defaultdict
+from collections import Counter, defaultdict
 import csv
+from functools import cache
 from pathlib import Path
+import re
 import sys
 
-from athena_screen import LONG
+from athena_screen import LONG, unescape
 import logic_panel as lp
 import reads
 
@@ -106,8 +137,224 @@ def matched(records):
             yield [measure+"-mb",kind,rows,n,*[v*1000//(n<<reads.FRACTION) if n else "-" for v in totals],better,worse]
 
 
+def issued(folder):
+    from athena_checkpoint import writing_cost
+    panel, costs = {}, {}
+    writes, raw = {}, {}
+    with (folder/"ask.tsv").open("rb") as f:
+        for row in f:
+            key, q, _, y = row.rstrip(b"\n").split(b"\t")
+            k = key.decode("ascii")
+            if k in panel:
+                raise ValueError("repeated question")
+            panel[k] = unescape(q), unescape(y)
+    with (folder/"ask.err").open("rb") as f:
+        for row in f:
+            if row.startswith(b"gauge octets="):
+                k, text = row.split(b"=",1)[1].decode("ascii").split(" ",1)
+                if k not in panel or k in writes:
+                    raise ValueError("unexpected or repeated free write")
+                writes[k] = bytes.fromhex(text)
+                continue
+            if not row.startswith(b"gauge choices="):
+                continue
+            k, *offers = row.split(b"=",1)[1].decode("ascii").split()
+            if k not in panel or k in costs or len(offers) != len(panel[k][1]):
+                raise ValueError("wrong writing receipt")
+            costs[k], raw[k] = [], []
+            for offer in offers:
+                flow, arc = map(int,offer.split("/"))
+                raw[k].append((flow,arc))
+                costs[k].append((writing_cost(flow),writing_cost(arc)))
+    if writes and not raw.keys() <= writes.keys():
+        raise ValueError("missing free write")
+    asked = defaultdict(list)
+    for k, offers in raw.items():
+        q, y = panel[k]
+        for prior in asked[q]:
+            if writes:
+                a, b = writes[k], writes[prior]
+                n = min(len(a),len(b))
+                if a[:n] != b[:n]:
+                    raise ValueError("free write changed with the reference")
+            for u, v, x, z in zip(y,panel[prior][1],offers,raw[prior]):
+                if u != v:
+                    break
+                if x != z:
+                    raise ValueError("same prefix and next byte received different prices")
+        asked[q].append(k)
+    return panel, costs, writes
+
+
+def writing(folder):
+    panel, costs, _ = issued(folder)
+    return panel, costs
+
+
+def repeats(folders):
+    original = None
+    yield ["report","rows","bytes","spaces","max_spaces","doubled_rows",
+           "nonblank_doubled_rows","doubled_bytes","max_double"]
+    for folder in folders:
+        panel, _, writes = issued(folder)
+        if not writes:
+            raise ValueError("missing free writes")
+        expected = panel,{k:len(v) for k,v in writes.items()}
+        if original is None:
+            original = expected
+        elif original != expected:
+            raise ValueError("different questions or free write lengths")
+        total = spaces = longest = rows = nonblank = doubled = largest = 0
+        for text in writes.values():
+            total += len(text)
+            for run in re.finditer(rb" {8,}",text):
+                spaces += len(run[0])
+                longest = max(longest,len(run[0]))
+            seen = marked = False
+            for block in re.finditer(rb"(.{24,})\1",text,re.S):
+                seen = True
+                marked |= bool(block[1].strip())
+                doubled += len(block[0])
+                largest = max(largest,len(block[0]))
+            rows += seen
+            nonblank += marked
+        yield [str(folder),len(writes),total,spaces,longest,rows,nonblank,doubled,largest]
+
+
+def trigrams(block):
+    b = memoryview(block)
+    return ((x << 16) + (y << 8) + z for x,y,z in zip(b,b[1:],b[2:]))
+
+
+def source_reader(parts):
+    """Count inside each supplied interval. A distinct continuation
+    contributes one escape, shared uniformly over the byte alphabet."""
+    counts = defaultdict(Counter)
+    for name, block in parts:
+        name = {"libri":"transcript","wikidata":"wiki"}.get(name,name)
+        if name in LONG and len(block)>=3:
+            counts[name].update(trigrams(block))
+    if len(counts)<2:
+        raise ValueError("need at least two sources with trigrams")
+    models = []
+    for name, triples in counts.items():
+        pairs, kinds = Counter(), Counter()
+        for k, n in triples.items():
+            pairs[k>>8] += n
+            kinds[k>>8] += 1
+        models.append((name,triples,pairs,kinds))
+
+    @cache
+    def prices(k):
+        result = []
+        for _, triples, pairs, kinds in models:
+            n, d = pairs[k>>8], kinds[k>>8]
+            result.append(reads.lg((n+d)*256)-reads.lg(triples[k]*256+d)
+                          if n else 8<<reads.FRACTION)
+        return result
+
+    def read(block):
+        totals = [0]*len(models)
+        for k in trigrams(block):
+            for i,cost in enumerate(prices(k)):
+                totals[i] += cost
+        least = min(totals)
+        if totals.count(least)!=1:
+            return None
+        return models[totals.index(least)][0]
+    return set(counts), read
+
+
+def continuity(first, folders):
+    from athena_trace import intervals
+    kinds, read = source_reader(intervals([first]))
+    original = None
+
+    def score(label, panel, values):
+        counts = defaultdict(lambda: [0]*7)
+        for k, (_, ref) in panel.items():
+            kind = k.partition(":")[0]
+            if kind not in kinds:
+                continue
+            n = len(ref)
+            if n < 9 or k not in values or len(values[k]) < n:
+                raise ValueError("need three complete thirds for "+k)
+            text = values[k]
+            selected = [read(text[j*n//3:(j+1)*n//3]) for j in range(3)]
+            hits = [found==kind for found in selected]
+            adjacent = sum(a is not None and a==b for a,b in zip(selected,selected[1:]))
+            for group in (kind,"all"):
+                for i,v in enumerate([1,*hits,all(hits),adjacent==2,adjacent]):
+                    counts[group][i] += v
+        if not counts:
+            raise ValueError("no measured source rows")
+        for group in sorted(counts):
+            yield [label,group,*counts[group]]
+
+    yield ["report","source","rows","first","middle","last","all_correct","one_source","adjacent"]
+    for folder in folders:
+        panel, _, writes = issued(folder)
+        if original is None:
+            original = panel
+            yield from score("reference",panel,{k:y for k,(_,y) in panel.items()})
+        elif panel != original:
+            raise ValueError("different panels")
+        yield from score(str(folder),panel,writes)
+
+
+def contrast(paired, exchanged, ranges):
+    panel, other = paired[0], exchanged[0]
+    if panel != other:
+        raise ValueError("the two panels differ")
+    tests = defaultdict(dict)
+    for group, first, second, lo, hi in ranges:
+        a, b = int(lo), int(hi)
+        if not group or first in tests[group]:
+            raise ValueError("a repeated or unnamed comparison")
+        if any(k not in run[1] for run in (paired,exchanged) for k in (first,second)):
+            raise ValueError("missing writing prices")
+        q, y = panel[first]
+        p, z = panel[second]
+        if y != z or p == q or not 0 <= a < b <= len(y):
+            raise ValueError("need different prompts with one response and a valid interval")
+        tests[group][first] = second, a, b
+    if not tests:
+        raise ValueError("no comparisons")
+    yield ["group","measure","rows","bytes","paired","exchanged","paired_gap","exchanged_gap",
+           "interaction","positive","tie","negative"]
+    for group, questions in tests.items():
+        for axis, kind in enumerate(("flow","arc")):
+            n = better = same = worse = 0
+            totals = [0]*5
+            for first, (second,a,b) in questions.items():
+                n += b-a
+                x, u, y, v = [sum(z[axis] for z in run[1][k][a:b])
+                              for run in (paired,exchanged) for k in (first,second)]
+                effect = (u-x)-(v-y)
+                for i, price in enumerate((x,y,u-x,v-y,effect)):
+                    totals[i] += price
+                better += effect > 0
+                same += effect == 0
+                worse += effect < 0
+            yield [group,kind,len(questions),n,*(t*1000//(n<<reads.FRACTION) for t in totals),better,same,worse]
+
+
 if __name__ == "__main__":
     if len(sys.argv)<3:
         raise SystemExit(__doc__)
-    for line in matched([measured(Path(p)) for p in sys.argv[1:]]):
+    if sys.argv[1] == "repeats":
+        result = repeats(map(Path,sys.argv[2:]))
+    elif sys.argv[1] == "continuity":
+        if len(sys.argv) < 4:
+            raise SystemExit(__doc__)
+        result = continuity(Path(sys.argv[2]),map(Path,sys.argv[3:]))
+    elif sys.argv[1] == "contrast":
+        if len(sys.argv) != 5:
+            raise SystemExit(__doc__)
+        with Path(sys.argv[4]).open(encoding="utf8") as f:
+            rows = list(csv.reader(f,delimiter="\t"))
+        result = contrast(writing(Path(sys.argv[2])),writing(Path(sys.argv[3])),rows)
+    else:
+        result = matched([measured(Path(p)) for p in sys.argv[1:]])
+    for line in result:
         print(*line,sep="\t")
