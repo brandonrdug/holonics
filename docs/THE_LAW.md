@@ -1469,6 +1469,36 @@ another reading after reload. New hearing releases the index when it
 changes the retained units. No choice of policy is written into the
 course or exposed as a switch.
 
+### Recovering a boundary from the two margins of a return
+
+Projecting an interval out of a stream can put the same exterior
+symbol x on either side of the missing time. For a prospective
+boundary b different from x the register keeps three relevant counts.
+Let n count xx, l count bxx and r count xxb at a given resolution.
+Occurrences at an exposed end may lack one neighbour. Even if the
+left and right observations are paired arbitrarily, the count of
+bxxb lies in
+
+$$
+ [\,\max(0,l+r-n),\ \min(l,r)\,].
+$$
+
+Both endpoints survive reversal. The bounds are sharp given the two
+margins alone. Additional knowledge of the ordering can constrain the
+pairing further. In counts, the lower bound is the truncated difference
+of l and $n-r$, which avoids forming $l+r$.
+
+Sum these bounds over x for each b, leaving out the constant word.
+Subtract the largest contribution of any one x from the winning lower
+bound. If the remainder exceeds each rival's upper bound by more than
+the charge for a decision, the winner still beats every rival after
+every occurrence with any one centre is removed. A different test can
+retain a previously proposed boundary when its surviving lower bound
+beats the sum of the other lower bounds plus that charge. This second
+conclusion applies to guaranteed counts alone. [ReturnBoundary](../lean/HolonicsResearch/HNN/ReturnBoundary.lean)
+proves both statements. The counts by themselves do not determine the
+meaning of a boundary in a new passage.
+
 ## The scope of a review
 
 The neighbourhood of a register uses age, bracket, neighbour and cue,

@@ -1524,6 +1524,7 @@ import HolonicsResearch.HNN.WithdrawnPrice
 import HolonicsResearch.HNN.PrefixSupport
 import HolonicsResearch.HNN.DelayWindows
 import HolonicsResearch.HNN.ClosedComparison
+import HolonicsResearch.HNN.ReturnBoundary
 import HolonicsResearch.HNN.OrientedEnergy
 import HolonicsResearch.HNN.Partition
 import HolonicsResearch.HNN.NormalPhases
