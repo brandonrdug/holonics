@@ -539,7 +539,10 @@ void panel_ask(Athena *a, const Panel *p, FILE *out, FILE *log) {
     if (a->hearing) hearing_detach(a->hearing); /* no card pointers in a question's child */
     if (card) {
         holarchy_surfaces(h,a->crew,NULL);
-        if (!resident(a)) rings_surface(rings,NULL);
+        /* A fork can already read a processor stand-in. Moving its
+         * tables into a newly owned stand-in would stage a second
+         * complete image even when the addresses are all local. */
+        if (!resident(a) && !card_stands_in(card)) rings_surface(rings,NULL);
     }
     size_t asked_from = now_ms();
     char (*line)[4096] = NULL;
@@ -668,7 +671,7 @@ void panel_ask(Athena *a, const Panel *p, FILE *out, FILE *log) {
             }
         }
         holarchy_ask(h, true), rings->unnamed = false;
-        if (card && !resident(a)) rings_surface(rings, NULL);
+        if (card && !resident(a) && !card_stands_in(card)) rings_surface(rings, NULL);
         panel_keep(a); /* what the teaching left her with */
         unsigned char *after = asked_apart(a, p->forks, n_names * asks, 0, n_names, asks, sizeof(size_t), ask_began, &g);
         for (size_t i = 0, said; i < n_names * asks; i++) memcpy(&said, after + i * sizeof said, sizeof said), began += said - pixel_first < pixel_kinds;
