@@ -1291,6 +1291,42 @@ score is obtained by raising the share to $a$ only when it exceeds
 $q$. Membership in a set can be represented by bits. The evidence
 that chose the set and the evidence that tests it must stay distinct.
 
+### Which positions can two passages share?
+
+If a cue had d units after it in the question, an earlier occurrence
+at p marks L positions beginning at $p+1+d$. All times here are in
+units. For a second cue let H be the separation of the occurrences
+in the earlier passage and Q their separation in the question. If
+the orders agree, the two windows share $(L-|H-Q|)_+$ positions
+before clipping. Exchanging their ages gives $(L-H-Q)_+$. The
+excess in the first direction is exactly
+
+$$
+ \min\{2\min(H,Q),\ (L-|H-Q|)_+\}.
+$$
+
+For any number of fixed occurrences in time order, assigning the
+ages in decreasing order keeps **every** common position available
+under any permutation of those ages. This inclusion survives the
+same clipping at passage boundaries. At each cut i some age at
+least as great as the ith is assigned at or beyond i. Some age
+no greater is assigned at or before i. These two facts put the
+ordered opening between the earliest and latest permuted openings.
+
+For repeated occurrences take their union $M_i$ within each cue
+before adding the cue weights $w_i$. On any set of allowed times T,
+
+$$
+ \sum_{t\in T} \left(\sum_i w_i 1_{t\in M_i}\right)^2 =
+ \sum_{i,j} w_i w_j |T\cap M_i\cap M_j|.
+$$
+
+[DelayWindows](../lean/HolonicsResearch/HNN/DelayWindows.lean)
+proves these statements. The order comparison concerns a fixed
+tuple of occurrences. Repeated cues in conflicting orders can
+contribute to opposite readings. More common positions alone give
+no guarantee of a better continuation.
+
 ### A price guarantee after a place leaves
 
 A place may be responsible for many of a forecast's observations. Fix
