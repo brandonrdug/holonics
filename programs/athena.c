@@ -137,6 +137,7 @@ static void made(Athena *a, Made m) {
 
 static void read_state(Athena *a, const char *dir) {
     char *state = path_in(dir, "state");
+    if (a->st.reading && card_stands_in(a->card)) a->rings.card_only = true;
     athena_load(a, state), free(state);
 }
 
@@ -287,7 +288,7 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
 static int run_hear(const char *dir, char **paths, int n, bool one) {
     static Athena a; /* hers, and the asides' */
     made(&a,hers);
-    a.rings.only_hears = a.eye && a.rings.entry;
+    a.rings.card_only = a.eye && a.rings.entry;
     read_state(&a,dir);
     a.log = stderr;
     size_t heard = 0;
@@ -403,7 +404,7 @@ static void symbol_out(size_t x) { /* a symbol as she writes it: a line's end \n
 
 static void run_status(const char *dir) {
     static Athena a;
-    loaded(&a, dir);
+    made(&a,hers), a.rings.card_only = true, read_state(&a,dir);
     size_t segments = 0, octets = 0;
     for (const char *l = a.ledger; l && *l; l = strchr(l, '\n') ? strchr(l, '\n') + 1 : "") {
         const char *f = l;
@@ -595,6 +596,18 @@ static void run_check(void) {
     if (n2 != n3 || at != n2) {
         fprintf(stderr, "athena check: states of %zu and %zu octets part at octet %zu\n", n2, n3, at);
         refuse("a different state after resuming");
+    }
+    if (card_stands_in(card)) {
+        athena_free(&two), made(&two,m);
+        two.rings.card_only = true;
+        athena_load(&two,s3);
+        if (!two.rings.deferred || two.rings.kf_place || two.rings.kf_context)
+            refuse("a second image of the figures");
+        athena_save(&two,s3);
+        size_t restored;
+        unsigned char *p = file_of(s3,&restored);
+        if (restored != n3 || memcmp(p,b3,n3)) refuse("a changed image of the figures");
+        free(p);
     }
     const char *prompts[] = {"the cat ", "12+3", "(fed ", "B"};
     for (size_t i = 0; i < sizeof prompts / sizeof *prompts; i++) {

@@ -166,6 +166,7 @@ void card_close(Card *c) {
 }
 
 const char *card_name(const Card *c) { return c->name; }
+bool card_stands_in(const Card *c) { return c && !c->library; }
 size_t card_processors(const Card *c) { return c->processors; }
 
 static const Kernel *kernel_of(Card *c, const char *name);

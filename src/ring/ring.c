@@ -836,7 +836,7 @@ static void wait_turn(Rings *r) {
 
 /* The figures' mixture at the place she is at, by what each has scored of the turn so far: into r->q each figure's shares of every
  * kind and then the ground's, into drive (room for the kinds) the mixture's drive. */
-typedef struct { Rings *r; size_t p, c; } Mix;
+typedef struct { Rings *r; size_t p, c; RingTables figures; } Mix;
 
 static void prepare_at(Rings *r, RingTables g, size_t context) {
     r->base = room_for(r->base,&r->base_cap,r->nodes,sizeof *r->base);
@@ -850,8 +850,8 @@ static void mix_part(void *ctx, size_t core, size_t from, size_t to) {
     size_t cp = fig_place_room(r)/sizeof(size_t), cc = fig_context_room(r)/sizeof(size_t);
     size_t ck = fig_coarse_room(r)/sizeof(size_t), H = ring_held(r->ringed);
     for (size_t f = from; f < to; f++) {
-        RingTables fig = {r->kf_coarse ? r->kf_coarse+f*ck+x->c*H*BAND : NULL,
-                          r->kf_place+f*cp+x->p*H*BAND,r->kf_context+f*cc+x->p*fig_contexts(r)*H*BAND};
+        RingTables fig = {x->figures.coarse ? x->figures.coarse+f*ck+x->c*H*BAND : NULL,
+                          x->figures.place+f*cp+x->p*H*BAND,x->figures.context+f*cc+x->p*fig_contexts(r)*H*BAND};
         ring_distribution(r->base,fig,r->kinds,r->bands,r->rooms+core*r->nodes*BAND,r->q+f*r->kinds);
     }
 }
@@ -862,8 +862,18 @@ static void mixed(Rings *r, size_t *drive) {
     r->q = nought_for(r->q, &r->q_cap, (F + 1) * K, sizeof *r->q); /* nought past what is mixed: written whole */
     r->rooms = room_for(r->rooms, &r->rooms_cap, crew_size(r->crew) * N * BAND, sizeof *r->rooms);
     size_t c = cell_coarse(r, rings_place(r));
-    Mix x = {r,p,c};
-    RingTables g = {r->k_coarse ? r->k_coarse+c*N*BAND : NULL,r->k_place+p*N*BAND,r->k_context+p*BC*N*BAND};
+    RingTables base = {r->k_coarse,r->k_place,r->k_context};
+    Mix x = {r,p,c,{r->kf_coarse,r->kf_place,r->kf_context}};
+    if (r->deferred) {
+        /* During a read on the processor the card tables already are
+         * host memory. Borrow them for this mixture only. Their owner
+         * remains the card, including when its spans are released. */
+        if (!card_stands_in(r->card)) refuse("a mixture without a local image");
+        const RingOps *o = &r->on;
+        base = (RingTables){(const size_t *)o->g_coarse,(const size_t *)o->g_place,(const size_t *)o->g_context};
+        x.figures = (RingTables){(const size_t *)o->f_coarse,(const size_t *)o->f_place,(const size_t *)o->f_context};
+    }
+    RingTables g = {base.coarse ? base.coarse+c*N*BAND : NULL,base.place+p*N*BAND,base.context+p*BC*N*BAND};
     prepare_at(r,g,k);
     ring_distribution(r->base,(RingTables){0},K,r->bands,r->rooms,r->q+F*K);
     crew_run(r->crew, F, mix_part, &x); /* each figure apart, on every core */
@@ -4201,7 +4211,7 @@ static void io_card(Io *io, Rings *r, bool packed) {
 }
 
 void rings_io(Io *io, Rings *r) {
-    if (r->deferred && (!io->out || !r->only_hears)) refuse("a mirror still on the card");
+    if (r->deferred && (!io->out || !r->card_only)) refuse("a mirror still on the card");
     /* The first state-4 trials wrote two dense copies. Accept that
      * section on input. The section tag disambiguates an empty state. */
     char section[] = "cells";
@@ -4279,10 +4289,9 @@ void rings_io(Io *io, Rings *r) {
         }
         io_size(io, &r->kf_cap);
         if (packed && (r->n_figure != r->laid || r->n_figure > r->kf_cap)) refuse("an incomplete figure table");
-        /* The packed counts are sufficient for both surfaces. A
-         * process doing only bulk hearings needs them on the card
-         * straight away and never needs a second copy on the host. */
-        if (packed && !io->out && r->only_hears) r->deferred = true;
+        /* Bulk hearings need only the card. A read on the stand-in
+         * can see the same counts without a second physical copy. */
+        if (packed && !io->out && r->card_only) r->deferred = true;
         size_t F = r->n_figure < r->kf_cap ? r->n_figure : r->kf_cap;
         if (!io->out && !r->deferred) {
             free(r->kf_place), free(r->kf_context), free(r->kf_coarse);

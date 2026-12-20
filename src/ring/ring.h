@@ -180,8 +180,8 @@ typedef struct Rings {
     bool unsaid;                 /* set by the caller: what is heard is neither told nor said, so the figures are not mixed symbol
                                   * by symbol; what they learn, scored of the whole turn, is the same (a world heard in order
                                   * beside the card) */
-    bool deferred;               /* only the card's counts are live during a separate hearing */
-    bool only_hears;             /* a process of bulk hearings, with no host drawing between them */
+    bool deferred;               /* only the card's counts are live */
+    bool card_only;              /* bulk hearings or a read through the processor's own mapping */
     size_t *ended, ended_n, ended_cap;
     bool timed, relative;
     Simplex *boundary;            /* the medium at the crossing, only while a single place is active */

@@ -453,6 +453,13 @@ An observation can pay for a distinction at one scale and leave it unresolved at
 keeps the observation, the occasion on which it was available, and the evidence for using it. Following a proposed continuation
 changes the current configuration. Only an independent return can improve the record of that forecast.
 
+**One image of the counts.** The processor can stand in for the card. In a
+read-only question the figure cells of that stand-in already occupy host
+memory. The [mixture](../src/ring/ring.c) borrows those addresses for the
+duration of the read. Only the stand-in owns and releases the memory.
+Separate hardware still needs its own image. The packed state records each
+occupied cell once in either case.
+
 **Which time scale has a name?** The [rings](../src/ring/ring.c) see a succession of levels bounded by symbols outside the band.
 They learn the inner periods by a saving in description length. Separately they measure the lengths of complete runs. The shortest
 observed length is evidence for a complete turn when it divides all observed lengths and has recurred more often than the bit
@@ -473,7 +480,9 @@ This matters when several turns make up a recording. The mark after the last tur
 have no certified instance of naming one complete turn. Zero here means the marginals leave the joint event unproved.
 
 The second reader learns all incident comparisons. To vote, it groups turns by the number of distinct levels observed. A name
-links to such a group when its squared count covers the group size. Connected groups with competing names share evidence.
+links to such a group when its positive count there, squared, covers its own
+count over all groups. Another name can add observations without erasing
+this membership. Connected groups with competing names share evidence.
 A group too small to have rivals borrows from the nearest contested groups in this count. Where at least two candidates
 have certified exits, the vote uses their induced graph. A blind trial with the leading name withheld tests the figures
 and comparisons before the observed exit arrives. The figures can retain their supported part of the wave while the

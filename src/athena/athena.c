@@ -261,7 +261,7 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     if (a->card && !a->dropped && !(bare && a->budget)) holarchy_lay(h, NULL);
     free(place), free(sym);
     aside_end(seeing); /* the rings have heard: her place keeps the period they had */
-    if (rings->deferred && !a->dropped && !rings->only_hears) rings_restore(rings);
+    if (rings->deferred && !a->dropped && !rings->card_only) rings_restore(rings);
     if (h->n_knowers) memcpy(h->knower, was, h->n_knowers * sizeof *was); /* the rings have heard */
     free(was);
     a->rings_ms = seen.ms, a->order_ms = t1 - t0, a->counters_ms = now_ms(a);
