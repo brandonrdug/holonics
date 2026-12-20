@@ -3266,46 +3266,54 @@ static size_t corroboration(Agreement a) {
  *
  * Reserve one interval per live outside port. Each pair of distinct
  * places supporting the same exit spends the product of their weights.
- * Disagreement and every self-pair take the proportions of the spare
- * outside flow. The budget and that flow can differ. Divide once. */
-static bool corroborated(const Simplex *s, size_t *drive, const Agreement *votes, const size_t *prior) {
+ * Disagreement and every self-pair preserve the proportions of the
+ * previous decision on the spare outside intervals. */
+static void corroborated(const Simplex *s, size_t *drive, const Agreement *votes) {
     typedef unsigned __int128 Wide;
-    size_t n = 0, agreed = 0, live = 0, budget = 0, flow = 0;
+    size_t n = 0, agreed = 0, live = 0, budget = 0;
     for (size_t p = 0; p < s->n_ports; p++) {
         if (s->port_sym[p]-s->band_first < s->banded) continue;
         Agreement a = votes[s->port_sym[p]];
         n = sum(n,a.mass,"a crossing");
-        budget += drive[p], flow += prior[p];
-        live += prior[p] != 0;
-        if (prior[p]) agreed = sum(agreed,corroboration(a),"the agreeing pairs");
+        budget += drive[p], live += drive[p] != 0;
+        if (drive[p]) agreed = sum(agreed,corroboration(a),"the agreeing pairs");
     }
-    if (!agreed || budget == live || flow == live) return false;
-    if (budget < live || flow < live || s->wave > (size_t)1 << (SPAN_PLACES >> 1))
-        refuse("a crossing outside its budget");
-    size_t pairs = product(n,n,"pairs at a crossing"), given = 0;
-    /* Including phase, the largest dividend is strictly below
-     * (budget-live+1) * (flow-live) * pairs. Each of the first two
-     * factors is at most a wave, the last fits in one span. */
-    Wide total = (Wide)(flow-live)*pairs, phase = 0;
+    if (!agreed || budget == live) return;
+    size_t pairs = product(n,n,"pairs at a crossing"), given = 0, phase = 0;
     for (size_t p = 0; p < s->n_ports; p++) {
-        if (s->port_sym[p]-s->band_first < s->banded || !prior[p]) continue;
+        if (s->port_sym[p]-s->band_first < s->banded || !drive[p]) continue;
         size_t count = corroboration(votes[s->port_sym[p]]);
-        Wide weight = (Wide)count*(flow-live) + (Wide)(pairs-agreed)*(prior[p]-1);
-        Wide u = phase + (budget-live)*weight;
-        drive[p] = 1+(size_t)(u/total), phase = u%total;
+        Wide u = phase + (Wide)count*(budget-live) + (Wide)(pairs-agreed)*(drive[p]-1);
+        drive[p] = 1+(size_t)(u/pairs), phase = (size_t)(u%pairs);
         given = sum(given,drive[p],"a corroborated choice");
     }
     if (phase || given != budget) refuse("a missing return");
-    return true;
 }
 
-/* Resolve the diagonal at the full precision of the flow. Shortening
- * every port before the product had removed positive possibilities.
- * An octet alphabet fits in the circle. Reserve one place per live
- * port, apportion the remaining places by the exact squares, and
- * redistribute only the band's own share in its original proportions.
- * A square needs a full span. The product by a budget takes another
- * half span, so take the quotient before coming back to one span. */
+/* Two different live ports can meet in every phase where either
+ * is open. Their duration is the greater of the two flows. Sum
+ * over peers in one descending sweep. Earlier peers supply their
+ * own widths. Each later one supplies the current width. */
+static void durations(const Simplex *s, size_t *drive, size_t live) {
+    Deep *order = nought(live,sizeof *order), *tmp = nought(live,sizeof *tmp);
+    size_t n = 0, earlier = 0;
+    for (size_t p = 0; p < s->n_ports; p++)
+        if (s->flow[p]) order[n++] = (Deep){s->flow[p],p};
+        else drive[p] = 0;
+    sort_deepest(order,tmp,live);
+    for (size_t i = 0; i < live; i++) {
+        size_t f = order[i].depth;
+        drive[order[i].v] = live == 1 ? 1 : earlier+(live-i-1)*f;
+        earlier += f;
+    }
+    free(tmp), free(order);
+}
+
+/* Carry the incoming flow through its possible contacts. Reserve a
+ * place for every live port. Only the band's aggregate is divided
+ * again, in the original proportions. With k >= 2 live ports on a
+ * wave W, each duration is at most (k-1)W. Including the phase the
+ * dividend is below (W-k+1)(k-1)W², which fits in two spans. */
 static void resolve(const Simplex *s, size_t *drive) {
     typedef unsigned __int128 Wide;
     size_t live = 0, sum_flow = 0, band_flow = 0, band = 0;
@@ -3313,13 +3321,15 @@ static void resolve(const Simplex *s, size_t *drive) {
     for (size_t p = 0; p < s->n_ports; p++) {
         size_t f = s->flow[p];
         sum_flow = sum(sum_flow,f,"a choice");
-        total += (Wide)f*f, live += f != 0;
+        live += f != 0;
         if (s->port_sym[p]-s->band_first < s->banded) band_flow += f;
     }
-    if (sum_flow != s->wave || live > s->wave || !total) refuse("an unbalanced choice");
+    if (sum_flow != s->wave || !live || s->wave > (size_t)1 << (SPAN_PLACES >> 1)) refuse("an unbalanced choice");
+    durations(s,drive,live);
+    for (size_t p = 0; p < s->n_ports; p++) total += (Wide)s->flow[p]*drive[p];
     for (size_t p = 0; p < s->n_ports; p++) {
         size_t f = s->flow[p];
-        Wide part = phase + (Wide)(s->wave-live)*f*f;
+        Wide part = phase + (Wide)(s->wave-live)*f*drive[p];
         drive[p] = (size_t)(part/total), phase = part%total;
         if (s->port_sym[p]-s->band_first < s->banded) band += drive[p];
     }
@@ -3333,12 +3343,10 @@ static void resolve(const Simplex *s, size_t *drive) {
         given = sum(given,drive[p],"the complete choice");
     }
     if (phase || q.phase || given != s->wave) refuse("a choice with a residual phase");
-    /* A suffix releases disagreement to the neighbourhood, which
-     * releases its own to the lower flow. Each step keeps the same
-     * support and outside budget. The prior can alias the result
-     * because each width is read before it is replaced. */
-    bool local = s->local && corroborated(s,drive,s->local,s->flow);
-    if (s->future) (void)corroborated(s,drive,s->future,local ? drive : s->flow);
+    /* Back off from the suffix through the local transitions to
+     * the original choice. No stage buys a second outside budget. */
+    if (s->local) corroborated(s,drive,s->local);
+    if (s->future) corroborated(s,drive,s->future);
 }
 
 static size_t write_port(Simplex *s, const size_t *tilt, size_t from, size_t to, Choice *choice) {

@@ -1,5 +1,7 @@
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.Basic
+import Mathlib.Data.Finset.Range
 import Mathlib.Tactic.Ring
 
 /-!
@@ -89,8 +91,113 @@ theorem returns (counts : S → ℕ) (seen : ∀ j, 0 < counts j) :
   rw [card, ← sum_add_distrib]
   exact sum_congr rfl fun j _ => Nat.sub_add_cancel (seen j)
 
+section Alternatives
+
+/-! An aperture consists of the live ports. Pair two distinct ports.
+In a common phase coordinate the pair is open while at least one of
+the ports is open. Count those phases, then sum over the alternatives.
+This is a terminal calculation on a competition graph. An edge need
+not correspond to consecutive symbols in a text. -/
+
+variable [DecidableEq S] (f : S → ℕ)
+
+def contact (i j : S) := if i = j then 0 else max (f i) (f j)
+def duration (i : S) := ∑ j ∈ univ.erase i, max (f i) (f j)
+def offer (i : S) := f i * duration f i
+
+omit [Fintype S] [DecidableEq S] in
+theorem phases (i j : S) :
+    (range (f i) ∪ range (f j)).card = max (f i) (f j) := by
+  have h : range (f i) ∪ range (f j) = range (max (f i) (f j)) := by
+    ext k
+    simp
+  rw [h,card_range]
+
+theorem backward (i : S) : value (contact f) (fun _ => 1) 1 i = duration f i := by
+  rw [value,duration]
+  simp only [value, mul_one]
+  rw [← sum_erase_add _ _ (mem_univ i)]
+  simp only [contact, ↓reduceIte, add_zero]
+  exact sum_congr rfl fun _ h => if_neg (mem_erase.mp h).1.symm
+
+/-- A descending sweep replaces the quadratic list of contacts by
+one running sum and the count of later ports. Ties can go either way. -/
+theorem sweep (i : S) (earlier later : Finset S) (cover : univ.erase i = earlier ∪ later)
+    (apart : Disjoint earlier later) (large : ∀ j ∈ earlier, f i ≤ f j)
+    (small : ∀ j ∈ later, f j ≤ f i) :
+    duration f i = (∑ j ∈ earlier, f j) + later.card * f i := by
+  rw [duration, cover, sum_union apart]
+  congr 1
+  · exact sum_congr rfl fun j hj => max_eq_right (large j hj)
+  · rw [← Nat.nsmul_eq_mul, ← sum_const]
+    exact sum_congr rfl fun j hj => max_eq_left (small j hj)
+
+theorem common (i j : S) (h : i ≠ j) :
+    duration f i = (∑ k ∈ (univ.erase i).erase j, max (f i) (f k)) + max (f i) (f j) :=
+  (sum_erase_add _ _ (mem_erase.mpr ⟨h.symm,mem_univ _⟩)).symm
+
+theorem ordered {i j : S} (h : f i ≤ f j) :
+    duration f i ≤ duration f j ∧ f i * duration f j ≤ f j * duration f i := by
+  by_cases same : i = j
+  · simp [same]
+  rw [common f i j same, common f j i (Ne.symm same), erase_right_comm, max_comm (f j) (f i)]
+  constructor
+  · exact Nat.add_le_add_right (sum_le_sum fun k _ => max_le_max h (le_refl _)) _
+  · rw [mul_add, mul_add, mul_sum, mul_sum]
+    refine Nat.add_le_add (sum_le_sum fun k _ => ?_) (Nat.mul_le_mul_right _ h)
+    rcases le_total (f j) (f k) with e | e
+    · rw [max_eq_right e, max_eq_right (h.trans e)]
+      exact Nat.mul_le_mul_right _ h
+    · rw [max_eq_left e, mul_comm]
+      exact Nat.mul_le_mul_left _ (le_max_left _ _)
+
+/-- Bounds on the odds before the final reservation and rounding.
+With two ports both receive the same duration. -/
+theorem odds {i j : S} (h : f i ≤ f j) :
+    offer f i * f j ≤ offer f j * f i ∧
+      offer f j * f i ^ 2 ≤ offer f i * f j ^ 2 := by
+  have p := ordered f h
+  unfold offer
+  constructor
+  · calc
+      _ = (f i * f j) * duration f i := by ring
+      _ ≤ (f i * f j) * duration f j := Nat.mul_le_mul_left _ p.1
+      _ = _ := by ring
+  · calc
+      _ = (f i * f j) * (f i * duration f j) := by ring
+      _ ≤ (f i * f j) * (f j * duration f i) := Nat.mul_le_mul_left _ p.2
+      _ = _ := by ring
+
+theorem two (a : Bool → ℕ) : duration a false = duration a true := by
+  have e : (univ : Finset Bool).erase true = {false} := by decide
+  have t : (univ : Finset Bool).erase false = {true} := by decide
+  simp only [duration,t,e,sum_singleton]
+  exact max_comm _ _
+
+theorem scale (i : S) (r : ℕ) : offer (fun j => r * f j) i = r^2 * offer f i := by
+  have one (j : S) : max (r*f i) (r*f j) = r * max (f i) (f j) := by
+    rcases le_total (f i) (f j) with h | h
+    · rw [max_eq_right h, max_eq_right (Nat.mul_le_mul_left _ h)]
+    · rw [max_eq_left h, max_eq_left (Nat.mul_le_mul_left _ h)]
+  simp only [offer, duration, one, ← mul_sum]
+  ring
+
+/-- Changing the number of competing sites is different from
+changing the unit of account. Before refinement the two sides have
+equal offers. Afterwards the single site has eight to its rivals' six. -/
+theorem split_port :
+    let a : Bool → ℕ := fun _ => 2
+    let b : Fin 3 → ℕ := fun i => if i = 0 then 2 else 1
+    offer a false = offer a true ∧ offer b 0 = 8 ∧ offer b 1 + offer b 2 = 6 := by decide
+
+end Alternatives
+
 #print axioms telescope
 #print axioms eigen
 #print axioms survives
+#print axioms backward
+#print axioms sweep
+#print axioms odds
+#print axioms scale
 
 end Holonics.FiniteHorizon

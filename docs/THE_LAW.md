@@ -36,8 +36,10 @@ adjoint.
 **Division.** Each symbol heard divides one context: the shallowest vertex of A_{t−1} not yet followed by y_t gets the face
 (u0, port y_t), and its new vertex takes y_{t+1} as its first count. The complex grows by about one vertex a symbol.
 
-**Mouths.** When nothing clamps the boundary, she writes. A mouth fires on a coincidence, as a face does: its drive is the flow met
-by itself, ⌊f(w) / 2^16⌋². The drives are laid end to end as arcs that tile a circle of exactly W places. Her one carried remainder
+**Mouths.** When nothing clamps the boundary, she writes. Athena uses the
+[durations of competing choices](#preservation-in-a-saved-learner) and returns
+from earlier intervals. The original laboratory mouth still uses ⌊f(w) / 2^16⌋².
+The drives are laid end to end as arcs that tile a circle of exactly W places. Her one carried remainder
 x is a whole number, and which mouth fires is a division of it that keeps its quotient and its remainder: r = x mod W, the mouth
 whose arc [lo, lo + a) holds r fires, and x ← a ⌊x / W⌋ + (r − lo). Hearing is the same map crossed the other way: for the world's
 symbol, with the flow's arcs, x ← ⌊x / a⌋ W + lo + (x mod a). x starts at one pulse W; its top span is in a register and the half
@@ -560,11 +562,38 @@ object to a shorter one. With m occurrences of the longer context of length j, i
 fewer hits than m/j by more than the bit length of m. The remaining return is priced by its share among the observed
 returns. Neither criterion proves a grammatical rule. In particular the price is conditional on a return occurring.
 
-**What the writer can actually choose.** The pulse at a port can be positive and its final interval empty if low
-places are discarded before squaring. When there is no corroborated [return from an interval](#what-survives-a-cut),
-the writer keeps its earlier diagonal. For an octet alphabet let W be the number of places around the circle, k
-the number of live ports and f the incoming flows. Reserve one place at every live port. Divide the remaining W−k
-places in proportion to the exact squares of f, carrying the remainder between successive ports. Redistribute only
+**What the writer can actually choose.** For an octet alphabet let W be the
+number of places around the circle, k the number of live ports and f the
+incoming flows. A port with width fᵢ is open for phases 0 through fᵢ−1.
+Two distinct live alternatives can be compared while either remains open.
+The union of their intervals therefore has width max(fᵢ,fⱼ). With at least
+two live choices, the duration and initial drive at each port are
+
+$$
+V_i=\sum_{j\ne i,\ f_j>0}\max(f_i,f_j),\qquad d_i=f_i V_i.
+$$
+
+A sole live port receives the circle. This is one backward step on the graph
+of alternatives with terminal value one. Its edges compare rivals at a single
+instant. An edge does not predict which symbol follows another in a sentence.
+The [proofs](../lean/HolonicsResearch/HNN/FiniteHorizon.lean) give the bounds
+on the odds before rounding. For fᵢ ≥ fⱼ > 0,
+
+$$
+\frac{f_i}{f_j}\leq\frac{d_i}{d_j}\leq
+\left(\frac{f_i}{f_j}\right)^2.
+$$
+
+Two alternatives keep their original odds. Changing the common unit of
+measurement preserves the ratios. Refining the alphabet can change them.
+Two equal widths 2 and 2 tie, while splitting the second into 1 and 1 gives
+the first 8 and the other two 6 together. The [writer](../src/simplex/simplex.c)
+sorts the live ports by width. The duration is the sum of the widths before
+a port plus its own width times the number of ports after it. A tie can be
+placed in either order. The divisions still visit ports in their original order.
+
+Reserve one place at every live port. Divide the remaining W−k places in
+proportion to the drives, carrying the remainder between successive ports. Redistribute only
 the sensory band's aggregate of these shares in proportion to its original flows. Add the reserved places. Both
 divisions end with zero remainder, the result sums to W and the positive support is unchanged. When the writer
 supplies its own entrance cue before its first turn, the finer entrance rate is bounded by the observed phase rate.
@@ -802,25 +831,26 @@ wrote was a request for a drawing. Each interval in the sensory band therefore k
 the width it had before the historical passages were consulted.
 
 Work on the remaining ports alone. Let vᵢ be the sum of the weights w of the places
-proposing letter i and fᵢ its incoming flow, of total F on these ports.
+proposing letter i. Write bᵢ for the interval already issued to this port and B
+for the total of these intervals.
 Of the N² ordered pairs of units of weight, where N = Σvᵢ, the mass agreeing at a live
 letter is aᵢ = vᵢ² − Σw², summing over those places. With unit weights this reduces to
 vᵢ(vᵢ−1). Set aᵢ = 0 for a silent port and let A = Σaᵢ. Different places can have
 correlated contents. Even a heavily funded place cannot serve as its own second witness.
 
-When A > 0, the [writer](../src/simplex/simplex.c) takes the budget B that the first
-decision assigned to these ports. It reserves one interval at each of their k live
-ports. If B = k or F = k it keeps the first decision. Otherwise distribute the other
-B−k intervals by the numerators
+When A > 0, the [writer](../src/simplex/simplex.c) reserves one interval at each
+of the k live ports in this part of the alphabet. If B = k it keeps the first
+decision. Otherwise distribute the other B−k intervals by the numerators
 
 $$
-  (B-k)\left[(F-k)a_i + (N^2-A)\big(f_i-\mathbf{1}_{f_i>0}\big)\right].
+  (B-k)a_i + (N^2-A)\big(b_i-\mathbf{1}_{b_i>0}\big).
 $$
 
-Divide once by (F−k)N², with the remainder handed to the next port. All disagreement and every
-self-pair return to the lower flow linearly. The [budget and support proofs](../lean/HolonicsResearch/HNN/DistinctReturns.lean)
-give total numerator (B−k)(F−k)N², zero final remainder and exactly the original support.
-When there is no separate band, F and B both equal W and a common factor cancels.
+Divide by N², with the remainder handed to the next port. All disagreement
+and every self-pair preserve the previously issued spare proportions.
+The [budget and support proofs](../lean/HolonicsResearch/HNN/DistinctReturns.lean)
+give total numerator (B−k)N², zero final remainder and exactly the original support.
+They include the more general case of a prior on a different scale.
 The [phase account](../lean/HolonicsResearch/HNN/Apportion.lean) explains why independent
 rounding at every port loses this guarantee. The conditional change before rounding is a
 minor comparing the agreeing population with the unreserved lower flow.

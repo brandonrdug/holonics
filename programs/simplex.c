@@ -340,8 +340,8 @@ static void check_boundary(void) {
     if (memcmp(drive,control,sizeof drive) || drive[1] != original[1] || drive[4] != original[4] || drive[2])
         refuse("a changed entrance");
     size_t spare = 64-original[1]-original[4]-3;
-    if (drive[0] != 1+spare*(6*57+24*16)/(36*57) ||
-        drive[0]+drive[3] != 2+spare*(12*57+24*19)/(36*57) ||
+    if (drive[0] != 1+(spare*6+24*(original[0]-1))/36 ||
+        drive[0]+drive[3] != 2+(spare*12+24*(original[0]+original[3]-2))/36 ||
         drive[0]+drive[3]+drive[5] != 3+spare) refuse("an unbalanced spelling");
 
     s.wave = (size_t)1 << (SPAN_PLACES >> 1);
@@ -352,8 +352,36 @@ static void check_boundary(void) {
         refuse("lost places at a full-width crossing");
 }
 
+/* Count the phases one by one without using a sort or a formula for
+ * the common interval. Vary all four ports, including ties, dormant
+ * ports, and the case where the only possible choice has no peer. */
+static void check_phases(void) {
+    size_t f[4], d[4], x[] = {3,2,0,1};
+    Simplex s = {.resolved=true,.wave=24,.n_ports=4,.port_sym=x,.flow=f};
+    for (f[0] = 0; f[0] <= s.wave; f[0]++)
+        for (f[1] = 0; f[0]+f[1] <= s.wave; f[1]++)
+            for (f[2] = 0; f[0]+f[1]+f[2] <= s.wave; f[2]++) {
+                f[3] = s.wave-f[0]-f[1]-f[2];
+                size_t offer[4] = {0}, all = 0, live = 0;
+                for (size_t i = 0; i < 4; i++) if (f[i]) {
+                    live++;
+                    for (size_t j = 0; j < 4; j++) if (j != i && f[j])
+                        for (size_t t = 0; t < s.wave; t++)
+                            if (t < f[i] || t < f[j]) offer[i] += f[i];
+                    all += offer[i];
+                }
+                simplex_drives(&s,d);
+                size_t used = 0, run = 0, reserved = 0;
+                for (size_t i = 0; i < 4; i++) {
+                    used += d[i], run += offer[i], reserved += f[i] != 0;
+                    if ((d[i] != 0) != (f[i] != 0) || used != (all ?
+                        reserved+(s.wave-live)*run/all : reserved*s.wave)) refuse("a misplaced phase");
+                }
+            }
+}
+
 int main(int argc, char **argv) {
-    check_returns(), check_boundary();
+    check_returns(), check_boundary(), check_phases();
     Card *card = NULL;
     bool books_mode = false;
     const char *books_path = NULL;
