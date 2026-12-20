@@ -1516,6 +1516,39 @@ anything moves. This is a certificate on fixed observations, valid
 even after the specified withdrawal. It makes no prediction of the
 gain on a new passage or after learning a different partition.
 
+### A reciprocal limit on the price
+
+On two identical pairs of saved states, changing just the reader
+from 5cf38f8b4 to d00ea6b04 cost 27.155 and 25.456 millibits per byte
+on 79,515 reference positions in each order. With schools last, 124
+observed letters were reduced to one cell, at a cost of 31.247
+millibits per byte over the entire comparison. With schools first,
+110 such letters cost 27.504. These prices include the measurement
+allowance of one cell per octet. A single extreme change can undo
+many small gains. The upward multiplier was already bounded by two.
+
+Let p be the original share, e the observed endpoint, and
+$u=|e-p|/(e+p)$. Apply the same relative constraint in both directions,
+
+$$
+  |q-p| \le u\min(p,q).
+$$
+
+For movement toward e this keeps the upward ceiling at $2pe/(p+e)$
+and raises the downward floor to $(p+e)/2$. The two limits for
+exchanged p and e multiply to pe. In particular even zero observations
+against a live exit can reduce it by at most half in this step.
+
+For an exit with r cells and evidence $e=h/t$, put $X=rt$ and
+$Y=Wh$. On a fall of d cells the constraint is
+$d(X+Y)\le(r-d)(X-Y)$. When $X\ge Y$ cancellation gives
+$2td\le X-Y$. Divide by t first, then halve. These two divisions
+give the largest admissible whole debit and never exceed the old
+limit. Any smaller transfer still obeys both constraints. The
+[proof](../lean/HolonicsResearch/HNN/ReciprocalPrice.lean) bounds
+the absolute change of log price at this stage by one bit. Other
+stages and changes of subsequent choices have separate costs.
+
 ### How many distinct populations can a spelling tree hold?
 
 Keep the names with positive ground count. Below each prefix take
