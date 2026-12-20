@@ -68,15 +68,15 @@ many times as the place has stretches (a place that had heard a long stretch wro
 a passage's words guide its letters, and the cuts move with them. On 32 MB of web prose two levels take 1.2% fewer
 bits than one (1.895 against 1.917 a letter; PPMd 1.934). Twin: a word cache over a letter model.
 
-Level 1 can lend down what it expects as well ([`simplex_expected`](../src/simplex/simplex.h), `expects`): when it has moved on,
-the units its contexts above the ground give as much as one part in 2^8 of its wave are laid on a tree of level 0's runs, each
-with its share, and lent as the symbols that would come next, one more junction with a tube. Heard so, as one place on one
-core, 32 MB take 0.20% fewer bits a letter (1,890.7 millibits against 1,894.5), 0.4% in the first third and next to nothing
-in the last: the letters' own contexts come to hold what the level above expects. Lending every unit expected gave less (a
-common context expects thousands, nearly all with shares the letters hold already) and took four times the hearing. Four
-samples of her writing from the bottom with it read as four without it. It is the way anything level 1 knows reaches her one
-writer; it runs at two fifths the speed, and not on the card. Twin: a word model's prediction interpolated into a letter
-model.
+An earlier experiment lent down the next units expected by level 1. The junction
+kept units offered at least one part in 2^8 of the wave and spelled them through
+the tree at level 0. On one core and one place, 32 MB took 1,890.7 millibits a
+letter against 1,894.5, at two fifths the speed. Including every expected unit
+gave less and took four times the hearing. On the 4 MB school the price fell from
+1.938 to 1.935 bits a letter while repeat completions fell from three of four to
+none. Commit `603d2539e` removed `simplex_expected` and `expects`. The current
+[ordered receiver](#what-survives-a-cut) projects continuations witnessed at
+distinct historical places through that same spelling tree.
 
 **Holds.** The medium's state is the nearest past, and each symbol overwrites it; what a passage is about, or whose voice it is,
 lies across more symbols than that. A hold ([`src/hold`](../src/hold/hold.h)) keeps a class across a stretch of the units level 1
