@@ -1183,6 +1183,45 @@ fixed window of **both** past voices. This uses the overlapping block
 frequencies of [NormalPhases](../lean/HolonicsResearch/HNN/NormalPhases.lean).
 It makes no assumption about the digits of any particular real number.
 
+The obstruction extends to **any fixed finite memory**. The state
+before the current pair may depend on the entire past. After scoring,
+the transition may see both current cues. The two scores and the
+temperature may be different in every state. On the group crossing
+their mean saving per letter is eventually below every positive
+allowance. Letting the first cue alter the state used to score the
+second during the same step would allow a joint score. The time at
+which a distinction becomes available matters.
+
+Here is the finite calculation. Give each state $s$ a score $f_s$
+of uniform mean zero and uniform second moment at most M. Let $u_i$
+be the score of the actual letter, $X_i$ the length-k block starting
+there, and $T_s(w)$ the sum scored over w starting from s. Bars denote
+means over the same N starts. Keep the endpoint difference
+$E=\overline{\sum_{j<k}u_{i+j}}-k\bar u$. Then
+
+$$
+ (k\bar u+E)^2 \le \overline{\sum_s T_s(X_i)^2}.
+$$
+
+The right side counts every possible starting state. In the uniform
+mean over words each cross term vanishes by centering at the later
+letter. The result is at most $|S|kM$ for state set S. On a normal
+input the empirical right side tends to this uniform mean for each
+fixed k, while E tends to zero. Letting k grow shows that $\bar u$
+tends to zero. Conversely these tests for every finite observer, with
+any fixed starting delay, imply normality. Remember the first k letters
+and center any test on the next one. Induction recovers all block
+frequencies. This is related to [finite-state selection](https://arxiv.org/abs/2502.12307).
+
+For an event of duration $d_s(x)\ge1$, subtract $c d_s(x)$ from
+its revenue. If the difference has nonpositive uniform mean in each
+state, the total revenue per occupied tick is eventually below $c$
+plus any positive allowance. [CausalMemory](../lean/HolonicsResearch/HNN/CausalMemory.lean)
+proves the finite inequality, the two implications, the time bound
+and the application to separate scores. There is no normal-input
+hypothesis on the actual dialogue corpus. The result identifies a
+control in which carrying the past cannot replace a current crossing.
+
 The [finite test](../lean/HolonicsResearch/HNN/JointEvidence.lean)
 also gives a construction with counts. For a nonnegative score let
 $H=\sum_s w_s f_s(y_s)^2$. For $R>0$ take $t=R/(2H)$ and multiply
