@@ -1505,6 +1505,7 @@ import HolonicsResearch.HNN.WithdrawalRadius
 import HolonicsResearch.HNN.Residence
 import HolonicsResearch.HNN.Exchange
 import HolonicsResearch.HNN.ExchangeGeometry
+import HolonicsResearch.HNN.ResponseRank
 import HolonicsResearch.HNN.FiniteHorizon
 import HolonicsResearch.HNN.LabelReach
 import HolonicsResearch.HNN.Exposure

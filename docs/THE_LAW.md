@@ -943,6 +943,55 @@ later events brings every earlier position across every later one exactly
 once. The sum of their currents is zero, including the original alignment.
 Rotations share observations and need not be independent samples.
 
+## Counting independent responses
+
+OpenAI's December 19 [manuscript on the rank conjecture over the rationals](https://github.com/openai/math/blob/main/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/README.md)
+reports an equality between algebraic rank and order of vanishing. The
+general leading term is a further question. One idea in the
+[dimension argument](https://github.com/openai/math/blob/main/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/build/main.tex#L1003-L1027)
+is useful here. Measure the cost of changing two conditions together on
+the **same** space. Shared changes reveal cross terms. A mean over separate
+measurements can suggest directions that never coexist. The [formalization
+guide](https://github.com/openai/math/blob/main/lean/docs/386.md) gives the
+arithmetic scope. The following finite argument needs just the responses.
+
+Let $F_{ie}$ be the change of observation i on exchange e. Define
+$G=FF^{\mathsf T}$. The cost of varying observations i and j together,
+measured by the sum of squared changes, differs from the sum of the individual
+costs by $2G_{ij}$. This difference can be negative. Two separate experiments
+with response columns $(1,1)$ and $(1,-1)$ have rank one each. Their mean
+Gram matrix has rank two.
+
+Assign a share to each observation and assign zero to a silent row.
+For any simultaneous measurement
+
+$$
+  w_i=\frac{G_{ii}^2}{\sum_jG_{ij}^2},\qquad
+  \sum_i w_i\le\operatorname{rank} F,\qquad
+  (\operatorname{tr}G)^2\le \operatorname{rank} F\sum_{ij}G_{ij}^2 .
+$$
+
+To see the first bound, project the ith coordinate axis onto the span
+of the rows of G. By Cauchy the squared length of this projection is at
+least $w_i$. The sum of the squared lengths is the dimension itself.
+Over the reals the Gram matrix and F have the same rank. Applying Cauchy
+again gives the trace bound. Any number of identical nonzero responses
+alone share exactly one direction between them. Mutually orthogonal
+nonzero responses each have one. Rounding shares down preserves the bound.
+[ResponseRank](../lean/HolonicsResearch/HNN/ResponseRank.lean) proves these
+estimates. Even full rank cannot establish the utility of a prediction.
+
+For a binary cue, let x and y record presence before and after the cut.
+Exchanging the later observations at places a and b costs
+$(x_a-x_b)(y_a-y_b)$ joint hits. For two cues there are four bits at each
+place. The product of their changes is zero unless all four bits differ
+between the places. Count places by their four bits, multiply each count
+by that of its complement and give the product the sign of the four
+differences. Taking only signatures where the first later bit is clear
+counts each contributing pair once. Thus the full inner product can be
+obtained from sixteen counts without building the quadratic list of pairs.
+For restricted exchanges form these counts inside each allowed group.
+
 ## How long a return lasts
 
 Reaching a cycle and staying in it are different observations. A repeated
