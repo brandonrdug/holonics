@@ -473,12 +473,12 @@ static size_t *scored(Rings *r, size_t B, const Met *mets, const size_t *w) {
     size_t F = r->n_figure+1, n = r->places, stride = F<<1, take = B;
     /* Five arrays of a word for every (figure, symbol, turn) would
      * grow with the lifetime of the hearing, even with a fixed number
-     * of figures. Use at most a quarter of the figures' allowance for
-     * these arrays, or the room of one turn if it needs more. */
-    if (r->figures_most && r->zoned && B > 1) {
+     * of figures. Use at most a quarter of what the figures' cells
+     * hold for these arrays, or the room of one turn if it needs more. */
+    if (r->zoned && B > 1) {
         enum { SHARE, BELOW, WHOLE, MANTISSA, MOVES, ARRAYS };
         size_t bytes = hold_product(hold_product(n,F,"the figure lanes"),ARRAYS*sizeof(size_t),"a turn's scores");
-        size_t fit = (r->figures_most>>1>>1)/bytes;
+        size_t fit = (rings_figures_octets(r)>>1>>1)/bytes;
         if (fit < take) take = fit ? fit : 1;
     }
     size_t *drive = back(r,B*(n*DRIVES+n+stride)), *ground = drive+B*n*DRIVES, *fin = ground+B*n;
@@ -531,13 +531,22 @@ static size_t chosen_by(const size_t *fin, size_t F) {
 /* The figure a turn joins: the one that scored it best (chosen_by); one a name (by_name), the figure of the symbol it began after,
  * founded where none holds it. */
 static size_t joins(const Rings *r, const size_t *fin, size_t began, size_t F) { /* F: the figures the turn was scored against */
-    if (!r->by_name || began == NONE || r->unnamed) return chosen_by(fin, F); /* unnamed: what scored it best takes it */
+    if (!r->by_name || r->unnamed || (began == NONE && !r->centred)) return chosen_by(fin, F); /* unnamed: what scored it best takes it */
     if (r->centred) { /* several a name: the one of its name that scored it best, or a new one where that one codes the turn worse
                        * than the one not yet founded by more than the places of the turns begun after the name, squared (on the
                        * whole rung 291 figures; one founded wherever the unfounded scored best, 11,080 on the 2,048-octet rung; one
                        * each time the name's turns double, 130, drawing 58 of 160 as asked; by more than those places times the
-                       * places of those, 920 drawing 88; by more than those places alone, 4,560 and past 20 GB) */
-        size_t c = F, heard = (began < r->o_cap ? r->o_began[began] : 0) + 1;
+                       * places of those, 920 drawing 88; by more than those places alone, 4,560 and past 20 GB). A turn begun
+                       * after no name is of the turns begun after none, its figures those none of whose turns began after one: so
+                       * founded wherever the unfounded scored best, they were 1,026 of the 1,253 figures on the practice arm at 4
+                       * GiB, 425 holding one turn, till the card's room for them was full. */
+        size_t c = F, heard = 1;
+        if (began != NONE) heard += began < r->o_cap ? r->o_began[began] : 0;
+        else {
+            size_t named = 0;
+            for (size_t k = 0; k < r->o_cap; k++) named = hold_sum(named, r->o_began[k], "the turns after a name");
+            heard += r->turns - named;
+        }
         for (size_t i = 0; i < F; i++)
             if (name_of(&r->figure[i]) == began && (c == F || above(fin[i << 1], fin[(i << 1) + 1], fin[c << 1], fin[(c << 1) + 1]))) c = i;
         if (c == F) return F;
@@ -598,13 +607,6 @@ static void close_turns(Rings *r, size_t B, const Met *mets, const size_t *fins,
     for (size_t b = 0; b < B; b++) {
         const size_t *fin = fins + b * ((F + 1) << 1);
         size_t c = chosen[b] = joins(r, fin, wait[b].began, F);
-        if (c == F && r->figures_most && hold_product(r->n_figure + 1, figure_room(r), "the figures") > r->figures_most) {
-            size_t best = F; /* past their room: the figure of its name (or any, where turns join by score) that scored it best */
-            for (size_t i = 0; i < F; i++)
-                if ((!r->by_name || wait[b].began == NONE || r->unnamed || name_of(&r->figure[i]) == wait[b].began) &&
-                    (best == F || above(fin[i << 1], fin[(i << 1) + 1], fin[best << 1], fin[(best << 1) + 1]))) best = i;
-            c = chosen[b] = best;
-        }
         if (r->knows) { /* what each figure scored the whole turn: they name it together (names) */
             r->ended = room_for(r->ended, &r->ended_cap, (F << 1) + 1, sizeof *r->ended);
             if (r->reading) r->unsupported = unsupported(r,fin,F);
@@ -1982,7 +1984,7 @@ static size_t try_of(Steps *s, size_t z, size_t r, size_t m, size_t read) {
     size_t at = tries_from(s, pair, m, read);
     if (at < pair->n_tries && s->tries[pair->tries[at]].mark == m && s->tries[pair->tries[at]].read == read) return pair->tries[at];
     s->tries = room_for(s->tries, &s->tries_cap, s->n_tries + 1, sizeof *s->tries);
-    s->tries[s->n_tries] = (Try){.rest = z, .reveal = r, .mark = m, .read = read};
+    s->tries[s->n_tries] = (Try){.rest = z, .reveal = r, .mark = m, .read = read, .was = NONE};
     pair->tries = room_for(pair->tries, &pair->tries_cap, pair->n_tries + 1, sizeof *pair->tries);
     memmove(pair->tries + at + 1, pair->tries + at, (pair->n_tries - at) * sizeof *pair->tries);
     pair->tries[at] = s->n_tries, pair->n_tries++, pair->live++;
@@ -2005,86 +2007,7 @@ static void pair_ends(Steps *s, size_t z, size_t r) { /* a rest and a reveal are
 
 /* A stretch between two of a rest kind: each kind in it is tried as the reveal, at its first place, with no mark and with each
  * kind before it as the mark, and with the label read each way. */
-/* What a living try holds: its equations, its labels, the stretches it got wrong or checked, and what its equations leave. */
-static size_t try_octets(const Try *t) {
-    size_t o = t->n_returns * sizeof *t->returns;
-    for (size_t r = 0; r < t->n_rows; r++) o += t->row[r].n * sizeof(Term);
-    for (size_t j = 0; j < t->n_labels; j++) o += t->label_n[j] * sizeof(size_t);
-    for (size_t w = 0; w < t->n_wrongs; w++) o += t->wrongs[w].n * sizeof(size_t);
-    for (size_t w = 0; w < t->n_seen; w++) o += t->seen[w].n * sizeof(size_t);
-    for (size_t l = 0; l < t->n_left; l++) o += t->left[l].n * sizeof(Term);
-    return o;
-}
-
 static size_t numerals(const Steps *s, size_t z, size_t r);
-
-typedef struct { size_t foretold, octets, which; } Loose; /* a try the budget may let go: what it foretold and holds */
-
-static bool sooner(Loose a, Loose b) { /* the least foretelling first, of those the one holding most, then the earlier made */
-    return a.foretold != b.foretold ? a.foretold < b.foretold : a.octets != b.octets ? a.octets > b.octets : a.which < b.which;
-}
-
-static void sort_loose(Loose *a, Loose *tmp, size_t n) {
-    if (n <= 1) return;
-    size_t mid = n >> 1;
-    sort_loose(a, tmp, mid), sort_loose(a + mid, tmp + mid, n - mid);
-    size_t i = 0, j = mid, k = 0;
-    while (i < mid && j < n) tmp[k++] = sooner(a[j], a[i]) ? a[j++] : a[i++];
-    while (i < mid) tmp[k++] = a[i++];
-    while (j < n) tmp[k++] = a[j++];
-    memcpy(a, tmp, n * sizeof *a);
-}
-
-/* The steps within `most` octets: the passages, what the living tries hold and every try's own record (a try let go stays a name
- * never tried again). Past it, down to three quarters: first the pairs none of whose tries is kept end, the least foretelling
- * first; then, inside the pairs a kept try spares, the tries not kept are let go, the least foretelling first. A pair whose kept
- * reading is a code waiting to give its products their passages (scale_found) is spared whole. (Part 17 of the practice stream,
- * runs of `key: value,` lines, gave the line's end and ':' and the line's end and ',' some 3,000 passages each; their 4,400 and
- * 2,700 tries learned a row of up to 200 terms from each, 1.5 GB in a third of a part, and the kept try in each pair spared it.) */
-void steps_bound(Steps *s, size_t most) {
-    if (!most) return;
-    size_t *octets = nought(s->n_pair + 1, sizeof *octets), *worth = nought(s->n_pair + 1, sizeof *worth);
-    size_t total = hold_product(s->tries_cap, sizeof *s->tries, "the tries' records");
-    bool *spared = nought(s->n_pair + 1, sizeof *spared);
-    for (size_t p = 0; p < s->n_pair; p++) {
-        const Reveals *pair = &s->pair[p];
-        for (size_t i = 0; i < pair->n_passages; i++) octets[p] += pair->passage[i].n * sizeof(size_t);
-        for (size_t q = 0; q < pair->n_tries; q++) {
-            const Try *t = &s->tries[pair->tries[q]];
-            if (t->dead) continue;
-            octets[p] += try_octets(t), worth[p] += t->foretold, spared[p] = spared[p] || t->kept_at;
-        }
-        total += octets[p];
-    }
-    size_t keep = most - (most >> 1 >> 1);
-    bool past = total > most;
-    while (past && total > keep) { /* past its room: down to three quarters of it */
-        size_t end = NONE;
-        for (size_t p = 0; p < s->n_pair; p++)
-            if (!spared[p] && !s->pair[p].dead && octets[p] &&
-                (end == NONE || worth[p] < worth[end] || (worth[p] == worth[end] && octets[p] > octets[end]))) end = p;
-        if (end == NONE) break;
-        pair_ends(s, s->pair[end].rest, s->pair[end].reveal), total -= octets[end], octets[end] = 0;
-    }
-    if (past && total > keep) {
-        size_t n = 0;
-        Loose *loose = nought(s->n_tries + 1, sizeof *loose), *tmp = nought(s->n_tries + 1, sizeof *tmp);
-        for (size_t p = 0; p < s->n_pair; p++) {
-            const Reveals *pair = &s->pair[p];
-            if (!spared[p] || pair->dead || (!pair->valued && numerals(s, pair->rest, pair->reveal) != NONE)) continue;
-            for (size_t q = 0; q < pair->n_tries; q++) {
-                const Try *t = &s->tries[pair->tries[q]];
-                if (!t->dead && !t->kept_at) loose[n++] = (Loose){t->foretold, try_octets(t), pair->tries[q]};
-            }
-        }
-        sort_loose(loose, tmp, n);
-        size_t gone = 0;
-        for (; gone < n && total > keep; gone++) try_dies(s, &s->tries[loose[gone].which]), total -= loose[gone].octets;
-        free(loose), free(tmp);
-        if (gone) room_given_back(); /* what they held given back to the processor, not kept in its pools */
-    }
-    free(octets), free(worth), free(spared);
-}
 
 /* Whether a living try of a rest and a reveal is kept, or has foretold more than the places. */
 static bool foretelling(const Steps *s, const Reveals *pair, size_t bound) {
@@ -2398,6 +2321,8 @@ static void lessons_learned(Lessons *ls) {
     ls->n_lesson = 0;
 }
 
+static void pair_aged(Steps *s, Reveals *pair);
+
 /* Reveal i of a stretch, a stretch of its pair not heard before: kept among the pair's, and its tries learn it. */
 static void reveal_new(Steps *s, size_t z, const size_t *seg, size_t n, size_t i) {
     size_t K = s->kinds, bound = hold_places(s->heard), first;
@@ -2407,6 +2332,7 @@ static void reveal_new(Steps *s, size_t z, const size_t *seg, size_t n, size_t i
     pair->passage = room_for(pair->passage, &pair->passages_cap, pair->n_passages + 1, sizeof *pair->passage);
     memmove(pair->passage + lo + 1, pair->passage + lo, (pair->n_passages - lo) * sizeof *pair->passage);
     pair->passage[lo] = (Passage){nought(n, sizeof *seg), n}, memcpy(pair->passage[lo].sym, seg, n * sizeof *seg), pair->n_passages++;
+    if (!(pair->n_passages & (pair->n_passages - 1))) pair_aged(s, pair);
     if (pair->n_passages > bound * bound && !foretelling(s, pair, bound)) { /* past the places squared in stretches: some try
                                                                              * of theirs must be foretelling */
         pair_ends(s, z, seg[i]);
@@ -2784,6 +2710,34 @@ void steps_separate(Steps *s) {
 
 static void heard_rest(Steps *s, size_t sym);
 static void tries_weighed(Steps *s);
+static size_t try_name(const Steps *s, const Try *t);
+static bool worth_keeping(const Try *t, size_t name);
+
+/* Each time the stretches a rest and a reveal were heard in double, the scale its tries read at changes. Among the tries of one
+ * mark (which read the same stretches), where one that stood the doubling foretold more in it, those that stood it unkept (made
+ * before the last, was not NONE), read in the product's orders, foretold nothing more and do not pay for their names go, with all they hold: a sibling
+ * read the same stretches as a law and they as a table. Where none of a mark foretold more, they are still learning and stand.
+ * A reading in another order lives by each line it reads (steps_ordered); a kept try by its record. No room is named: what the
+ * tries hold is what still competes for its stretches. */
+static void pair_aged(Steps *s, Reveals *pair) {
+    size_t gone = 0;
+    for (size_t from = 0, to; from < pair->n_tries; from = to) { /* the tries of a pair lie by mark, then by reading */
+        size_t m = s->tries[pair->tries[from]].mark;
+        bool foretelling = false;
+        for (to = from; to < pair->n_tries && s->tries[pair->tries[to]].mark == m; to++) {
+            const Try *t = &s->tries[pair->tries[to]];
+            foretelling = foretelling || (!t->dead && t->was != NONE && t->foretold > t->was);
+        }
+        for (size_t q = from; foretelling && q < to; q++) {
+            Try *t = &s->tries[pair->tries[q]];
+            if (!t->dead && t->was != NONE && !t->kept_at && t->read >= READ_PRODUCT && t->foretold == t->was &&
+                (t->n_labels < 1 + 1 || !worth_keeping(t, try_name(s, t))))
+                try_dies(s, t), gone++;
+        }
+    }
+    for (size_t q = 0; q < pair->n_tries; q++) s->tries[pair->tries[q]].was = s->tries[pair->tries[q]].foretold;
+    if (gone > 1 << 1 << 1 << 1 << 1 << 1 << 1 << 1 << 1 << 1) room_given_back(); /* what many held given back to the processor */
+}
 
 /* The places a try's name takes: the pair of kinds, its mark where it has one, how it reads, and what she has heard. */
 static size_t try_name(const Steps *s, const Try *t) {
@@ -4031,6 +3985,8 @@ static void io_try(Io *io, const Steps *s, Try *t, Catalogue *book) {
         if (book && !t->dead) read_equation(io,book,t->row+r);
         else io_vector(io,t->row+r);
     io_size(io, &t->foretold), io_size(io, &t->kept_at), io_size(io, &t->wrong);
+    if (s->aged) io_size(io, &t->was);
+    else t->was = t->foretold;
     if (s->calibrated) {
         io_size(io,&t->n_returns);
         io_fixed(io,&t->returns,t->n_returns,sizeof *t->returns);
@@ -4102,11 +4058,24 @@ static void io_course(Io *io, Course *c) {
 
 void steps_io(Io *io, Steps *s) {
     if (s->reading && io->out) refuse("a partial reading saved as a whole state");
-    io_word(io,s->calibrated ? "steps with scales" : "steps");
+    /* "aged": each try holds what it had foretold at its pair's last doubling (was; NONE: made since); a state written before
+     * reads them all as having stood, each having foretold then what it has */
+    const char *word = s->calibrated ? "steps with scales" : "steps", *aged_word = s->calibrated ? "steps aged with scales" : "steps aged";
+    s->aged = true;
+    if (io->out) io_word(io, aged_word);
+    else {
+        size_t n = strlen(word) + 1, more = strlen(aged_word) + 1 - n;
+        char got[sizeof "steps aged with scales"] = {0};
+        io_bytes(io, got, n);
+        if (memcmp(got, word, n)) {
+            io_bytes(io, got + n, more);
+            if (memcmp(got, aged_word, n + more)) refuse("a state of another kind, where steps were looked for");
+        } else s->aged = false;
+    }
     if (!io->out) { /* what it held let go: it is made again as written */
         Crew *crew = s->crew;
-        bool grows = s->grows, calibrated = s->calibrated, reading = s->reading;
-        steps_free(s), *s = (Steps){.crew = crew, .grows = grows, .calibrated=calibrated, .reading=reading};
+        bool grows = s->grows, calibrated = s->calibrated, reading = s->reading, aged = s->aged;
+        steps_free(s), *s = (Steps){.crew = crew, .grows = grows, .calibrated=calibrated, .reading=reading, .aged=aged};
     }
     io_size(io, &s->kinds), io_size(io, &s->heard), io_words(io, &s->count, s->kinds, NULL);
     io_size(io, &s->n_place), io_size(io, &s->here);
@@ -4142,6 +4111,7 @@ void steps_io(Io *io, Steps *s) {
     if (!io->out) s->pair_order = resized(s->pair_order, s->pair_cap, sizeof *s->pair_order); /* its room the pairs' (pair_made) */
     io_run(io, &s->kept, &s->n_kept, &s->kept_cap, sizeof *s->kept);
     io_bool(io, &s->tellers), io_size(io, &s->ends);
+
     if (s->reading) {
         size_t n = 0;
         for (size_t k = 0; k < s->n_kept; k++) {

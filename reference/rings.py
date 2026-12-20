@@ -1128,6 +1128,21 @@ class Steps:
         """Whether a living try of the rest and the reveal is kept, or has foretold more than the places."""
         return any(not t["dead"] and (t["kept_at"] or t["foretold"] > bound) for key, t in self.tries.items() if key[0] == z and key[1] == r)
 
+    def aged(self, z, r):
+        """The pair's stretches have doubled. Among the tries of one mark, where one that stood the doubling foretold more in it,
+        those that stood it unkept, read in the product's orders, foretold nothing more and do not pay for their names end: a
+        sibling read the stretches as a law, they as a table. Where none of a mark foretold more, they are still learning."""
+        K, mine = self.kinds, [(key, t) for key, t in self.tries.items() if key[0] == z and key[1] == r]
+        marks = {key[2] for key, t in mine if not t["dead"] and t["was"] is not None and t["foretold"] > t["was"]}
+        for key, t in mine:
+            name = ((K * (K - 1)).bit_length() + (K.bit_length() if key[2] < K else 0) + (K + 2).bit_length() + self.heard.bit_length()) << FRACTION
+            if (not t["dead"] and key[2] in marks and t["was"] is not None and not t["kept_at"] and key[3] not in ORDERS
+                    and t["foretold"] == t["was"] and (len(t["labels"]) < 2 or not self.worth_keeping(key, t, name))):
+                t["dead"] = True
+                self.pairs[z, r]["live"] -= 1
+        for key, t in mine:
+            t["was"] = t["foretold"]
+
     def ends(self, z, r):
         """A rest and a reveal are tried no more: their tries end."""
         pair = self.pairs.setdefault((z, r), {"heard": set(), "tries": 0, "live": 0, "dead": False})
@@ -1160,6 +1175,8 @@ class Steps:
             if (tuple(seg), i) in pair["heard"]:
                 continue                                   # a stretch heard before says nothing new, and her contexts know it too
             pair["heard"].add((tuple(seg), i))
+            if not len(pair["heard"]) & (len(pair["heard"]) - 1):
+                self.aged(z, r)
             if len(pair["heard"]) > bound * bound and not self.foretelling(z, r, bound):
                 self.ends(z, r)                            # past the places squared in stretches, and no try of theirs foretelling
                 continue
@@ -1174,7 +1191,7 @@ class Steps:
                 for lam in lams + product + sorted(k for k in turns if k not in lams):   # without the turn read by its places; it
                     key = (z, r, m, lam)                       # is weighed by the labels that hold its turn alone
                     if key not in self.tries:
-                        self.tries[key] = {"rows": [], "labels": {}, "foretold": 0, "kept_at": 0, "dead": False, "wrong": 0, "wrongs": set()}
+                        self.tries[key] = {"rows": [], "labels": {}, "foretold": 0, "kept_at": 0, "dead": False, "wrong": 0, "wrongs": set(), "was": None}
                         pair["tries"] += 1
                         pair["live"] += 1
                         if lam not in (WHOLE, PLACED, PRODUCT):
@@ -1230,7 +1247,7 @@ class Steps:
             for order in ORDERS:
                 key, pair = (z, r, m, order), self.pairs[z, r]
                 if key not in self.tries:
-                    self.tries[key] = {"rows": [], "labels": {}, "foretold": 0, "kept_at": 0, "dead": False, "wrong": 0, "wrongs": set(), "seen": set()}
+                    self.tries[key] = {"rows": [], "labels": {}, "foretold": 0, "kept_at": 0, "dead": False, "wrong": 0, "wrongs": set(), "seen": set(), "was": None}
                     pair["tries"] += 1
                     pair["live"] += 1
                 t = self.tries[key]
