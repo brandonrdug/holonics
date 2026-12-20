@@ -91,6 +91,70 @@ exchange with these constraints can leave many real associations intact.
 Check the answers, orders and offsets and screen both streams, including
 the joins. The received text of a curated example may itself be wrong.
 
+### Does the question still matter after an exchange?
+
+This branch tests [one additional grant](docs/THE_LAW.md#counting-independent-responses)
+to a term in the question. It has to recur in separate observed histories
+often enough to survive exchanging two continuations. The responses to
+the same exchanges give a second limit on the amount. A first return to
+the term spends its entire grant. There is no regeneration of this credit
+from repeating a word in the output.
+
+Two copies of the 256 MiB state heard a further 15,407,227 bytes each.
+The lesson interleaves 21,221 Python examples with 1,605 linked dialogue
+turns. One copy hears the original pairings. The other hears the same
+requests, moving 22,039 within their sources while holding the reply bytes
+and offsets fixed. In the corrected lesson the opening is part of the reply.
+The 3,416 retained classes were last fitted at 67,108,864 unit arrivals.
+The two new histories end at 88,947,151 and 88,947,153 arrivals. The old
+class tables are identical. The new reader measures returns directly
+on the retained histories between fits.
+
+Thirty additional code questions were selected before scoring. On removing
+the assistant's introduction, one shortened 12-byte instruction already
+appeared in the history. Excluding it from both sides of both rotations
+leaves 27 questions. No 32-byte part of those bare requests or answers appears
+in either history. Twenty-four of the 27 references also pass a permissive
+Python syntax check.
+
+For each answer body compare the cost after its own instruction with the
+cost after a different one, rotating by one and by 15 questions. Subtract
+the saving on the exchanged lesson from the saving on the paired lesson.
+The result measures how much of the prompt effect depends on the pairing
+learned during the lesson. The [price control](tools/athena_progress.py)
+uses the exact same supplied bytes, in millibits per byte.
+
+| Instruction alone | Rows | Bytes | Paired cost | Control cost | Extra saving by rotation |
+|---|---:|---:|---:|---:|---:|
+| Timing | 27 | 4,584 | 1,768 | 1,824 | 60 / 87 |
+| Grant multiplied by its share, `24c52d397` | 27 | 4,584 | 1,765 | 1,825 | 69 / 97 |
+| Grant limited by its share | 27 | 4,584 | 1,765 | 1,825 | 69 / 97 |
+| Also require a parseable reference, timing | 24 | 3,569 | 1,680 | 1,733 | 54 / 86 |
+| Also require a parseable reference, limited grant | 24 | 3,569 | 1,678 | 1,734 | 65 / 96 |
+
+The capacity bound above is a ceiling. Multiplying by the share a
+second time also discounts claims that already fit. Before rounding,
+the ceiling adds 9.79 / 10.22 millibits to the pairing effect over
+timing alone, compared with 9.47 / 9.56 for multiplication and
+9.77 / 10.24 for the uncapped estimate. Only three of 365 proposals
+on the 30 paired questions hit the ceiling. These readings do not
+establish an empirical advantage over the uncapped estimate. The
+ceiling keeps a guarantee about redundant claims. It was chosen
+after the first readings. Report this refinement as development work.
+
+The additional saving improves for 21 and 23 of the 27 comparisons.
+On deleting any one comparison it stays positive for both rotations.
+The largest effect is at the first return of an identifier from the
+instruction. The first byte of an identifier absent from both prompts
+and the preceding answer gets a slightly weaker pairing effect.
+
+**The grant remains experimental.** On the paired lesson, 15 of 30 free
+writes closed a code fence with timing alone, ten with multiplication
+and 13 with the ceiling. Speaker labels appeared in nine replies with
+timing alone and 11 with the ceiling. None of these paired readings
+produced a nontrivial syntax parse. The conditional price does not
+establish that the writer can produce a working program.
+
 ### The earlier comparison at 87 MB and 256 MiB
 
 The [current choice rule](docs/THE_LAW.md#preservation-in-a-saved-learner)

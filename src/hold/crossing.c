@@ -182,11 +182,13 @@ static void squared_response(Count *square, const Occupation *rows, size_t n,
 /* A row sees only its projection of the corresponding coordinate
  * axis. The share Gii² / sum_j Gij² is at most the squared length
  * of that projection. All shares together fit in the dimension
- * of the space spanned by the actual responses. */
+ * of the space spanned by the actual responses. This is a ceiling
+ * on a whole occurrence. A smaller proposal keeps its own mass. */
 static void separate(Preserved *out, const size_t *which, size_t m,
-                     const Occupation *rows, size_t n, size_t stride) {
+                     const Occupation *rows, size_t n, size_t stride, size_t whole) {
     Count *energy = nought(m,sizeof *energy);
     Count factor = {0}, square = {0}, budget = {0}, issued = {0}, rest = {0};
+    count_of(&factor,whole);
     for (size_t i = 0; i < m; i++) {
         for (size_t j = i+1; j < m; j++) {
             squared_response(&square,rows,n,stride,which[i],which[j]);
@@ -195,11 +197,11 @@ static void separate(Preserved *out, const size_t *which, size_t m,
         }
         squared_response(&square,rows,n,stride,which[i],which[i]);
         count_add(energy+i,energy+i,&square);
-        count_of(&factor,out[i].mass);
         count_multiply(&budget,&factor,&square);
         count_divide(&issued,&rest,&budget,energy+i);
         if (issued.n > 1) refuse("an oversized preserved response");
-        out[i].mass = issued.n ? issued.limb[0] : 0;
+        size_t ceiling = issued.n ? issued.limb[0] : 0;
+        if (out[i].mass > ceiling) out[i].mass = ceiling;
         count_free(energy+i);
     }
     count_free(&factor), count_free(&square), count_free(&budget);
@@ -269,7 +271,7 @@ size_t hold_returns(const Hold *h, const size_t *query, size_t n,
         if (x) index[paid] = j, out[paid++] = (Preserved){c[j].unit,x};
     }
     if (paid > 1) {
-        separate(out,index,paid,rows,visits,kept);
+        separate(out,index,paid,rows,visits,kept,whole);
         size_t funded = 0;
         for (size_t i = 0; i < paid; i++) if (out[i].mass) out[funded++] = out[i];
         paid = funded;

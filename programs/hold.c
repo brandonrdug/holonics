@@ -177,9 +177,11 @@ static void returns_check(void) {
     size_t s = n*positive, charge = (positive-1)*n-positive*positive;
     if (hold_returns(&h,q,5,EDGE,s,kept)!=2 || kept[0].unit != B || kept[1].unit != A)
         refuse("a missing responsive cue");
-    if (kept[0].mass != charge/2 || kept[1].mass != charge/2)
+    if (kept[0].mass != s/2 || kept[1].mass != s/2)
         refuse("one direction charged twice");
-    if (hold_returns(&h,q,5,EDGE,2,kept)) refuse("an empty credit booked as a return");
+    if (hold_returns(&h,q,5,EDGE,2,kept)!=2 || kept[0].mass!=1 || kept[1].mass!=1)
+        refuse("a grant that already fits was discounted");
+    if (hold_returns(&h,q,5,EDGE,1,kept)) refuse("an empty credit booked as a return");
     if (hold_returns(&h,(size_t[]){A,EDGE,MARK},3,EDGE,s,kept)!=1 || kept[0].mass != charge)
         refuse("a lone direction underpaid");
     if (hold_returns(&h,(size_t[]){B,EDGE,OTHER},3,EDGE,s,kept) ||

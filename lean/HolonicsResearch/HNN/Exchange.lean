@@ -256,18 +256,21 @@ theorem score (s : Cells) (x : ℤ) :
   simp only [loss, gain, current, left, Nat.cast_add]
   ring
 
-theorem guaranteed (p : Walk 1 s t) :
-    (s.survives : ℤ)^2 ≤ t.gain s.survives := by
-  by_cases h : s.survives = 0
-  · simp [gain,h]
+theorem remaining (p : Walk 1 s t) (h : s.survives ≠ 0) :
+    (s.survives : ℤ) ≤ t.current := by
   have le : s.left*s.right ≤ (s.both-1)*s.total := by
     unfold survives at h
     omega
   obtain ⟨l,r,n,c,_⟩ := conserved p
-  have limit : (s.survives : ℤ) ≤ t.current := by
-    rw [current, ← l, ← r, ← n, survives, Nat.cast_sub le]
-    apply sub_le_sub _ (by simp)
-    exact_mod_cast Nat.mul_le_mul_right s.total (show s.both-1 ≤ t.both by omega)
+  rw [current, ← l, ← r, ← n, survives, Nat.cast_sub le]
+  apply sub_le_sub _ (by simp)
+  exact_mod_cast Nat.mul_le_mul_right s.total (show s.both-1 ≤ t.both by omega)
+
+theorem guaranteed (p : Walk 1 s t) :
+    (s.survives : ℤ)^2 ≤ t.gain s.survives := by
+  by_cases h : s.survives = 0
+  · simp [gain,h]
+  have limit := remaining p h
   calc
     _ = 2*(s.survives : ℤ)*s.survives - (s.survives : ℤ)^2 := by ring
     _ ≤ _ := sub_le_sub (Int.mul_le_mul_of_nonneg_right
@@ -304,6 +307,57 @@ theorem optimal (s : Cells) (x : ℤ) (hx : 0 ≤ x) :
     _ ≤ 2*(s.survives : ℤ)*x-x^2+(x - (s.survives : ℤ))^2 :=
       add_le_add (sub_le_sub (Int.mul_le_mul_of_nonneg_right
         (Int.mul_le_mul_of_nonneg_left low (by decide)) hx) le_rfl) le_rfl
+    _ = _ := by ring
+
+/-! ## Capacity and demand
+
+Suppose that a second measurement gives this direction at most
+u/v of an occurrence. In the application this is the squared diagonal
+of a Gram matrix divided by the squared length of the row. On a circle
+of H places take the largest allocation obeying both bounds. This
+maximizes the conditional score among conservative allocations for
+every permitted exchange, before any further spelling decisions.
+-/
+
+def issue (s : Cells) (H u v : ℕ) := min (s.budget H) (H*u/v)
+
+theorem fits (s : Cells) (H u v k : ℕ) (hl : 0 < s.left) (hv : 0 < v) :
+    k ≤ s.issue H u v ↔
+    k * (s.left*s.total) ≤ H*s.survives ∧ k*v ≤ H*u := by
+  have ht : 0 < s.total := by unfold left at hl; unfold total; omega
+  rw [issue,budget,le_min_iff,Nat.le_div_iff_mul_le (Nat.mul_pos hl ht),
+    Nat.le_div_iff_mul_le hv]
+
+def scaledGain (s : Cells) (H k : ℕ) : ℤ :=
+  let z : ℤ := (k * (s.left*s.total) : ℕ)
+  2*(H*s.current)*z - z^2
+
+/-- The ceiling and the certified demand are two upper bounds.
+Multiplying the fractions can leave an admissible gain unclaimed. -/
+theorem best (p : Walk 1 s t) (H u v k : ℕ) (hl : 0 < s.left) (hv : 0 < v)
+    (hd : k * (s.left*s.total) ≤ H*s.survives) (hc : k*v ≤ H*u) :
+    t.scaledGain H k ≤ t.scaledGain H (s.issue H u v) := by
+  have h := (fits s H u v k hl hv).mpr ⟨hd,hc⟩
+  by_cases h₀ : s.survives = 0
+  · have hz : s.issue H u v = 0 := by simp [issue,budget,h₀]
+    have : k = 0 := by omega
+    rw [this,hz]
+  obtain ⟨l,_,n,_⟩ := conserved p
+  let a : ℤ := (k * (s.left*s.total) : ℕ)
+  let b : ℤ := (s.issue H u v * (s.left*s.total) : ℕ)
+  have hab : a ≤ b := Int.ofNat_le.mpr (Nat.mul_le_mul_right _ h)
+  have lim := ((fits s H u v (s.issue H u v) hl hv).mp le_rfl).1
+  have hb : b ≤ H*t.current := by
+    apply le_trans _ (Int.mul_le_mul_of_nonneg_left (remaining p h₀) (Int.natCast_nonneg H))
+    rw [← Nat.cast_mul]
+    exact Int.ofNat_le.mpr lim
+  have delta := Int.mul_nonneg (show 0 ≤ b-a by omega)
+    (show 0 ≤ 2*(H*t.current)-a-b by omega)
+  unfold scaledGain
+  rw [← l, ← n]
+  change 2*(H*t.current)*a-a^2 ≤ 2*(H*t.current)*b-b^2
+  calc
+    _ ≤ 2*(H*t.current)*a-a^2 + (b-a)*(2*(H*t.current)-a-b) := le_add_of_nonneg_right delta
     _ = _ := by ring
 
 /-! ## Restricted exchanges
@@ -384,6 +438,8 @@ end Cells
 #print axioms Cells.score
 #print axioms Cells.guaranteed
 #print axioms Cells.optimal
+#print axioms Cells.fits
+#print axioms Cells.best
 #print axioms Cells.obstruction
 
 end Holonics.Exchange
