@@ -1,6 +1,5 @@
 /* Conditional evidence on either side of a level-one unit. */
-#include "hold/hold.h"
-#include "holarchy/runs.h"
+#include "hold/region.h"
 #include "planes/planes.h"
 #include "transport/relation.h"
 #include "transport/transport.h"
@@ -10,6 +9,7 @@
 #include <string.h>
 
 void hold_unindex(Hold *h) {
+    region_free(h->past.region);
     if (h->past.lap) {
         for (size_t k = 0; k < h->past.lap_cap; k++) free(h->past.lap[k].at);
         free(h->past.lap);

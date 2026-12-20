@@ -157,6 +157,11 @@ typedef struct { size_t said, flow, most; } Heard;
  * mass. Only the cross terms involve two distinct witnesses. */
 typedef struct { size_t mass, diagonal; } Agreement;
 
+/* Occurrences extending a prefix, the selected occurrences and
+ * the most contributed by any one place to the latter. */
+typedef struct { size_t ground, count, largest; } PlaceMass;
+typedef struct { PlaceMass *port; size_t largest; } RegionOffer; /* indexed by symbol, largest at the parent */
+
 /* Every opportunity has a known successor. The diagonal groups
  * departures by their whole place before taking the square. */
 typedef struct { size_t trials, exits; unsigned __int128 diagonal; } Departures;
@@ -386,6 +391,7 @@ typedef struct Simplex {
                                                   * kinds (the mouth by bands), and the ports' keys and the kinds' weights it lays */
     bool resolved;               /* retain a place per positive port through the final allocation */
     const Agreement *future;     /* historical continuations by symbol, during one choice */
+    const RegionOffer *region;    /* one transient projection from the indexed places */
     const Agreement *local;      /* transitions in the same neighbourhood, before fixing the suffix */
     const Departures *waiting;   /* departures at this age of a repeated unit */
     size_t repeated;
@@ -395,6 +401,10 @@ typedef struct Simplex {
     void (*traced)(void *self, struct Simplex *s); /* a reader of the flow she writes from, before the mouth (on the cores), and its self */
     void *trace_self;
 } Simplex;
+
+/* Transfer at most the surviving excess between supported exits.
+ * Called before the departure correction. Return the amount moved. */
+size_t simplex_region(const Simplex *s, size_t *drive);
 
 /* The card's operands for the face sweep (simplex.c and simplex.card.c). */
 typedef struct {

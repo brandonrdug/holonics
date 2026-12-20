@@ -10,6 +10,23 @@ can see the ideas, the results and the failures. Nothing here is for sale.
 
 ## State (December 20, 2026)
 
+### An experiment in preserving a question across a passage
+
+The [delayed reader](docs/THE_LAW.md#reading-delayed-cues-in-a-live-passage)
+compares occurrences at the same historical position before projecting
+to a letter. Withdrawing any one contributing place must leave the
+direction of a proposed change intact. A single active place can offer
+no change. The reader uses the existing state format and no options.
+The comparison without this experiment is 9db416394.
+
+On a 1 GiB history 8,453,752 occupied spelling nodes have 1,003,940
+distinct nonempty populations. Six independently swept questions gave
+the same marks as the parallel bit planes. On two further histories,
+compressing identical nested populations preserved the measured prices
+of all 672 projected readings and the amounts transferred per request.
+These tests isolate the new reader on the retained counts. They say
+nothing yet about the usefulness of its influence on the whole writer.
+
 ### How a coarser review lost the right name
 
 A change at e02e86a79 separated unrelated intervals of training. In the

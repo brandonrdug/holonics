@@ -2,6 +2,7 @@
  * Each fold starts empty. Labels are accessed only on a return or after a prediction. */
 #include "transport/voice.h"
 #include "holarchy/actions.h"
+#include "hold/region.h"
 #include "transport/hearing.h"
 #include "transport/cohort.h"
 #include "transport/relation.h"
@@ -470,7 +471,53 @@ static void exchange_check(void) {
     if (cold.refine.revise) refuse("a no longer helpful refinement was kept");
 }
 
+/* Two positions in order, three units apart. Their delays put
+ * both windows on [4,8). The opposite order shares no position. */
+static void region_check(void) {
+    size_t seq[][12] = {
+        {0,2,2,1,3,3,3,3,4,4,4,4},
+        {0,2,2,1,3,3,3,4,4,4,4,4},
+        {1,2,2,0,4,4,4,4,3,3,3,3},
+        {2,2,2,2,2,2,2,2,2,2,2,2},
+        {2,2,2,2,2,2,2,2,2,2,2,2},
+        {2,2,2,2,2,2,2,2,2,2,2,2}
+    };
+    HoldPlace place[6] = {0};
+    for (size_t i = 1; i < 6; i++) place[i] = (HoldPlace){seq[i],12,12};
+    Hold t = {.place=place,.n_place=6,.seq=seq[0],.n_seq=12,.span=4,.n_sym=5};
+    Runs tree;
+    runs_init(&tree,NONE);
+    size_t root = runs_child(&tree,0,7,NONE), pair = runs_child(&tree,root,8,NONE);
+    size_t nodes[5];
+    for (size_t i = 0; i < 5; i++) nodes[i] = runs_child(&tree,i<3 ? 0 : pair,i,i);
+    hold_index(&t,t.n_seq);
+    region_select(&t,&tree,nodes,5,seq[0],4);
+    RegionOffer *p = region_open(&t,&tree,pair,5);
+    if (!p || p->largest != 4 || p->port[3].ground != 11 || p->port[3].count != 7 ||
+        p->port[3].largest != 4 || p->port[4].ground != 13 || p->port[4].count != 1 ||
+        p->port[4].largest != 1) refuse("a displaced delay window");
+    /* The shares after loss of either place are at least 3/4 on
+     * the first spelling and at most 1/4 on the second. */
+    size_t port[] = {4,3,2}, drive[] = {8,8,6};
+    Simplex s = {.port_sym=port,.n_ports=3,.region=p};
+    if (simplex_region(&s,drive) != 1 || drive[0] != 7 || drive[1] != 9 || drive[2] != 6)
+        refuse("a transfer over another spelling");
+    drive[0] = 4, drive[1] = 12;
+    if (simplex_region(&s,drive)) refuse("a transfer after the weakest place agreed");
+    region_select(&t,&tree,nodes,5,seq[2],4);
+    if (region_open(&t,&tree,pair,5)) refuse("a single place bought a change");
+    region_select(&t,&tree,nodes,5,(size_t[]){0,2,2,0},4);
+    if (region_open(&t,&tree,pair,5)) refuse("one cue counted as two");
+    place[1].n = 0;
+    hold_index(&t,t.n_seq);
+    region_select(&t,&tree,nodes,5,seq[0],4);
+    if (region_open(&t,&tree,pair,5)) refuse("a lost place still participates");
+    hold_unindex(&t);
+    runs_free(&tree);
+}
+
 static void check(Card *card) {
+    region_check();
     check_subset();
     exit_check();
     paired_check();

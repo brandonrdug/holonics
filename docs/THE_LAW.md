@@ -1394,6 +1394,50 @@ proves the two possible losses and the count criterion. The bound
 concerns populations, leaving the addresses and spellings themselves
 to be stored separately.
 
+### Reading delayed cues in a live passage
+
+In this experiment the [index](../src/hold/region.c) is built from
+the same retained places that the ordered receiver can see. Let L
+be the learned span, N the retained unit count and $K=\lfloor N/L\rfloor$.
+For a question unit seen f times with $0<f<K$, use the binary width
+of $\lfloor K/f\rfloor$ as its weight. Use its last occurrence in the
+question. Its age d counts completed question units after it. Every
+earlier occurrence at p marks $[p+1+d,p+1+d+L)$ at that same place,
+intersected with positions having a full span behind them. A position
+near the left boundary can be too young for an older cue to reach it.
+
+Each bit denotes one historical position. Unite the intervals of each
+cue before adding its weight on the planes. Keep only positions marked
+by at least two distinct cues. The required score is the binary width
+of K or, if lower, the highest score attained in at least two different
+places. If two places cannot contribute, the reader is silent.
+
+The ground counts every eligible occurrence. On the same spelling
+tree, count the selected occurrences and the most contributed by one
+place. As the writer advances, open only the branches of the actual
+prefix. The [projection](../src/holarchy/holarchy.c) leaves separators,
+the sensory band, unobserved branches and any dead exits alone. A
+terminal unit has no evidence for which separator to issue. A pending
+separator opens the root. A solved name or a register claiming the
+address takes precedence.
+
+On this set of live branches let W be the sum of their current widths.
+Count only the trials reaching one of those branches. Both the largest
+place count at the parent and the sum of the individual maxima bound
+the possible loss of trials. Use the smaller bound. Require that the
+nearer endpoint after withdrawal still lies in the same direction from
+both the current share and the corresponding ground share. Apply the
+[bounded transfer](../src/simplex/region.c) after the two earlier votes
+and before the departure clock. The guarantee above concerns this
+individual transfer on its fixed population. Later corrections and
+the accuracy of a passage remain separate questions.
+
+The selection, populations and open projection are scratch. The
+retained sequences, cut, question and written prefix suffice to issue
+another reading after reload. New hearing releases the index when it
+changes the retained units. No choice of policy is written into the
+course or exposed as a switch.
+
 ## The scope of a review
 
 The neighbourhood of a register uses age, bracket, neighbour and cue,

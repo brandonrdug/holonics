@@ -62,6 +62,7 @@ typedef struct {
  * extended with the question. Each location belongs to one place. */
 typedef struct {
     size_t *start, *at, *length, stride, places;
+    struct Region *region;
     Durations *wait;             /* consecutive copies of one unit */
     Durations *lap;              /* repeated runs of several units, by period */
     size_t lap_cap;

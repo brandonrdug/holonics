@@ -1,6 +1,7 @@
 /* holarchy.c: levels of the medium (holarchy.h). */
 #include "holarchy/holarchy.h"
 #include "holarchy/recurrence.h"
+#include "hold/region.h"
 
 #include <stdckdint.h>
 #include <stdio.h>
@@ -699,6 +700,22 @@ static void waiting(Holarchy *h) {
     }
 }
 
+static const RegionOffer *project_region(Holarchy *h, size_t at, size_t edge) {
+    const Level *l = h->lv;
+    const Simplex *s = &l->m;
+    size_t node = edge == NONE ? at : 0;
+    RegionOffer *r = region_open(&h->hold,&l->runs,node,s->port_of_len);
+    if (!r) return NULL;
+    /* A terminal does not identify the next separator. Hold the
+     * boundary budget and change only live, named spellings. */
+    for (size_t i = 0; i < s->n_ports; i++) {
+        size_t x = s->port_sym[i];
+        if (x-s->band_first < s->banded || (x < h->n_cut0 && h->cut0[x] == CUT_SEP))
+            r->port[x] = (PlaceMass){0};
+    }
+    return r;
+}
+
 static const Agreement *future(Holarchy *h) {
     Hold *t = &h->hold;
     Crossing *c = &h->crossing;
@@ -728,6 +745,7 @@ static const Agreement *future(Holarchy *h) {
         if (!t->past.start) hold_index(t,h->asking ? h->asked_from : from);
         hold_cross(t,c,t->seq+from,t->n_seq-from,cut);
         c->completion = hold_complete(t,t->seq+from,t->n_seq-from,cut);
+        if (!c->completion.tests) region_select(t,&l->runs,l->unit_node,l->n_units,t->seq+from,t->n_seq-from);
     }
     /* Only the first unit can complete this frame. Each distinct
      * reconstructed cell lends one vote. The ordinary rule for
@@ -745,6 +763,7 @@ static const Agreement *future(Holarchy *h) {
             return c->votes;
         }
     }
+    if (!solved->tests) h->lv->m.region = project_region(h,at,edge);
     if (c->n <= 1) return NULL;
     h->lv->m.local = local_moves(h,at);
     size_t n = h->n_wrote > h->wrote_from ? h->n_wrote-h->wrote_from-1 : 0;
@@ -1528,6 +1547,7 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
     m->future = future(h);
     size_t said = choice ? simplex_clamp(m,choice) : simplex_step(m,NONE), most = m->most_flow, sym = said;
     m->future = m->local = NULL, m->waiting = NULL;
+    m->region = NULL;
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].follow(h->knower[i].self, said);
     cut_taken(h);
     for (size_t k = 0; k < h->n; k++) { /* each level's run moves on; where it ends its unit closes and goes up */
