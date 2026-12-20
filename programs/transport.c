@@ -216,6 +216,37 @@ static void onset_check(void) {
     holarchy_free(&h);
 }
 
+static void boundary_check(void) {
+    enum { K=5, PAIRS=K*K, TRIPLES=K*PAIRS };
+    size_t pair[PAIRS] = {0}, tri[TRIPLES] = {0}, mirror[TRIPLES] = {0};
+    bool prior[K] = {0};
+    size_t left = 0, right = 1, mark = 2, rival = 3, third = 4;
+    pair[left*K+left] = 12, pair[right*K+right] = 14;
+    tri[(mark*K+left)*K+left] = 10;
+    tri[(left*K+left)*K+mark] = 9;
+    tri[(mark*K+right)*K+right] = 14;
+    tri[(right*K+right)*K+mark] = 13;
+    /* Lower counts seven and thirteen. Even after the larger
+     * leaves, seven can pay the five places of twenty. */
+    if (exposure_rest(K,pair,tri,NULL) != mark) refuse("a lost common boundary");
+    for (size_t i = 0; i < K; i++) for (size_t j = 0; j < K; j++) for (size_t k = 0; k < K; k++)
+        mirror[(k*K+j)*K+i] = tri[(i*K+j)*K+k];
+    if (exposure_rest(K,pair,mirror,NULL) != mark) refuse("a directional boundary");
+    /* The rival can close twice or never. An exact tie against
+     * its largest possibility cannot introduce a new boundary. */
+    pair[third*K+third] = 4;
+    tri[(rival*K+third)*K+third] = tri[(third*K+third)*K+rival] = 2;
+    if (exposure_rest(K,pair,tri,prior) != NONE) refuse("a boundary on an upper tie");
+    prior[mark] = true;
+    if (exposure_rest(K,pair,tri,prior) != mark) refuse("a supported boundary lost");
+    /* The same two are now certain. Retention also needs a
+     * strict excess over what the others can guarantee. */
+    pair[third*K+third] = 2;
+    if (exposure_rest(K,pair,tri,prior) != NONE) refuse("a boundary kept on a lower tie");
+    if (exposure_rest(1,(size_t[]){SIZE_MAX},(size_t[]){SIZE_MAX},NULL) != NONE)
+        refuse("a single constant marked itself");
+}
+
 static void prior_check(void) {
     size_t one = (size_t)1 << HOLD_FRACTION;
     size_t proposals[] = {1,one/4,one/2,one-1};
@@ -476,7 +507,7 @@ static void check(Card *card) {
     paired_check();
     onset_check();
     exchange_check();
-    prior_check(), recycled_check(), parts_check();
+    boundary_check(), prior_check(), recycled_check(), parts_check();
     hearing_check(card);
     cohort_check();
     compare_check(card);

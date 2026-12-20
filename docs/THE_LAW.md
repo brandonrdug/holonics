@@ -1732,6 +1732,16 @@ conclusion applies to guaranteed counts alone. [ReturnBoundary](../lean/Holonics
 proves both statements. The counts by themselves do not determine the
 meaning of a boundary in a new passage.
 
+At each cut the [register](../src/holarchy/holarchy.c) reads
+the placed codes and brackets first. In the absence of a supplied
+rest it asks [the two margins](../src/holarchy/exposure.c) for a
+candidate. The charge is the binary width of the sum of guaranteed
+counts. A previous proposal can use the retention test. A new one
+must pass the comparison against every upper bound. Any bracket
+on that symbol prevails. The usual agreement of consecutive cuts
+is still required. The two margins and the preceding proposal
+are already part of the saved register.
+
 ## The scope of a review
 
 The neighbourhood of a register uses age, bracket, neighbour and cue,

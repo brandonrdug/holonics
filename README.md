@@ -10,6 +10,34 @@ can see the ideas, the results and the failures. Nothing here is for sale.
 
 ## State (December 20, 2026)
 
+### Recovering the boundary when the schools come last
+
+With the schools last, the saved register omitted the line end from
+its active separators. Applying that cut to 9,803 complete examples
+of a returning name gave the same spelling at both occurrences only
+four times. Removing a single leading byte repaired 9,717. Adding
+the line end repaired all 9,803 in this diagnostic.
+The [learned rule](docs/THE_LAW.md#recovering-a-boundary-from-the-two-margins-of-a-return)
+uses the pair and triple counts at the time of the cut. An established
+scale or bracket takes priority. No particular byte is named.
+
+Two fresh four-lesson hearings measure the change against 5cf38f8b4.
+The new reader includes the frame width change below. The table
+compares the same 1,814 questions in each order.
+
+| Order | Clauses /384 | Word sums /6 | Long answers /65 | Quotients /8 | Exact gains and losses |
+|---|---|---|---|---|---|
+| Schools last | 226 → 384 | 1 → 6 | 13 → 25 | 0 → 0 | +194 −9 |
+| Schools first | 384 → 384 | 0 → 4 | 10 → 10 | 8 → 8 | +4 −0 |
+
+Schools last restores all 128 cases with an intervening clause and
+the 30 missing fronted clauses. Four open completions, two names,
+one binding and two long answers fall. Issued price changes from
+2,256.00 to 2,254.35 millibits per byte over 79,515 positions.
+With schools first the saved states compare equal by bytes. Only
+the six word continuations change. Both orders keep all 832 other
+arithmetic results and all the earlier written and spoken digit scores.
+
 ### A frame can be wider than its time span
 
 The 87 MB recurrent lesson and the sixth mixed speaker fold each
@@ -28,10 +56,20 @@ costing 205,252 against 13,943,853 retained units. Here too all six
 proposals are correct. Neither history gives an offer on any other
 row of the 1,814 questions. Hiding a repeated input and its reverse
 gives 77 correct offers, 12 abstentions and no errors on each of
-those histories. Exchanging outputs among equally frequent inputs
-gives no offers. With schools last there is still no proposal.
-These measurements concern the whole unit before the writer starts
-spelling it. They do not measure a free answer.
+those histories. Eight of the twelve have no other repeated example
+of the answer and four have only one. No further offer can pass the
+[withdrawal test](lean/HolonicsResearch/HNN/Completion.lean) on
+this fixed frame. Exchanging outputs among equally frequent inputs
+gives no offers even though 81 cases have enough repeated examples.
+With the earlier schools-last cut there is still no proposal.
+
+At 65352a9b6 the writer itself gives 36/36 correct answers on the
+six saved mixed histories. Exactly those six replies change on each
+1,678-row short panel relative to 5cf38f8b4. The same six questions
+recur in every fold. The separately taught schools-first state gets
+four right despite six correct proposals. At 4 GiB the practice
+history of ee15d753d gives 6/6 through this reader and 1/6 through
+its own. Both give 0/8 quotients on that state.
 
 ### How a coarser review lost the right name
 

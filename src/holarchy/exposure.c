@@ -1,6 +1,42 @@
 /* Local time and the cost of changing a forecast. See docs/THE_LAW.md (contacts, clocks and the second reader). */
 #include "holarchy/exposure.h"
 
+/* The register projects some intervals out. Around a surviving
+ * adjacent return xx we know counts of bxx and xxb. Even with
+ * the sides exchanged as unfavourably as possible, at least their
+ * excess over xx have b on both sides. Use different centres x
+ * as separate witnesses. */
+size_t exposure_rest(size_t K, const size_t *pair, const size_t *tri, const bool *prior) {
+    size_t best = 0, winner = NONE, strongest = 0;
+    size_t lower_all = 0, upper = 0, other = 0, leader = NONE;
+    for (size_t b = 0; b < K; b++) {
+        size_t low = 0, high = 0, peak = 0;
+        for (size_t x = 0; x < K; x++) {
+            if (b == x) continue;
+            size_t count = pair[x*K+x];
+            if (!count) continue;
+            size_t left = tri[(b*K+x)*K+x], right = tri[(x*K+x)*K+b];
+            if (left > count || right > count) refuse("a return outside its pair");
+            size_t sure = left > count-right ? left-(count-right) : 0;
+            low += sure, high += left < right ? left : right;
+            if (sure > peak) peak = sure;
+        }
+        lower_all += low;
+        if (low > best) best = low, winner = b, strongest = peak;
+        if (high > upper) other = upper, upper = high, leader = b;
+        else if (high > other) other = high;
+    }
+    if (winner == NONE) return NONE;
+    /* Charge one whole centre and the width of the total. A new
+     * rest must beat every rival's upper bound. A standing proposal
+     * survives only with more guaranteed closures than all rivals
+     * together can guarantee. */
+    size_t room = best-strongest, cost = hold_places(lower_all);
+    if (room <= cost) return NONE;
+    if (room-cost > (leader == winner ? other : upper)) return winner;
+    return prior && prior[winner] && room-cost > lower_all-best ? winner : NONE;
+}
+
 /* A second forecast pays for a change from the first at a receiver's own
  * clock. The new account begins at 1. Its value is bounded above by the
  * likelihood ratio since it began, measured in complete binary places and

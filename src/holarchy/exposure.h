@@ -5,6 +5,9 @@
 #include "hold/hold.h"
 #include "holarchy/runs.h"
 
+/* The two margins adjacent to a return can support a rest
+ * when no other reader supplies one. prior is the previous cut. */
+size_t exposure_rest(size_t kinds, const size_t *pair, const size_t *tri, const bool *prior);
 size_t exposure_rate(size_t hits, size_t trials);
 /* Apportion the two unresolved counts by a coarser forecast.
  * A half restores the ordinary rate exactly. */
