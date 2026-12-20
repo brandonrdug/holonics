@@ -10,6 +10,46 @@ can see the ideas, the results and the failures. Nothing here is for sale.
 
 ## State (December 19, 2026)
 
+### Can a word be the answer to an unseen combination?
+
+Yes, on one small table. The [receiver of named units](docs/THE_LAW.md#completing-a-frame)
+reads the same retained passages as the clock. It discovers which positions can
+change separately before a cut, then checks whether one historical name is
+forced by their joint span. It learns no ordering of these names. A second
+observation determines whether the name ends at a common separator. In an
+early read the right prefix `seven` grew into `seventeen` without this check.
+
+With the reader at ee15d753d, the 87 MB checkpoint of the new course gave
+0/6 word sums. In the same state with this change the first lines are
+`three`, `six`, `nine`, `seven`, `ten` and `eight`, all six correct. The
+other 105 rows of the short comparison agree byte for byte, including the
+eight quotients. The earlier mixed checkpoints at 87 MB, 256 MiB and 1 GiB
+and the two additional lessons below also gave 6/6. These are repeated
+presentations of the same six development questions. The change uses no
+extra teacher or persistent table.
+
+For a harder control, hide every occurrence of a repeated input and its
+reverse from the retained table. Predict once per ordered input. The
+following results concern the offer of a whole unit before spelling. For
+this rule to offer the right name it must remain on at least two cells,
+each seen in two places. The other two columns show how often the receiver made
+a correct offer and how often it offered anything after an exchange of
+outputs between equally frequent cells.
+
+| Earlier history | Tested | Still enough support | Correct offers | Offers after exchange |
+|---|---:|---:|---:|---:|
+| 87 MB | 89 | 77 | 77 | 0 |
+| 256 MiB | 88 | 74 | 74 | 0 |
+| 1 GiB | 88 | 76 | 76 | 0 |
+| 256 MiB and the corrected paired lesson | 86 | 72 | 72 | 0 |
+| 256 MiB and the corrected exchanged lesson | 86 | 72 | 72 | 0 |
+
+There were no wrong offers on these tables. The erasure is applied to the
+retained index after learning. It does not undo the discovery of units.
+Scanning the prompts in the 1,902-row panel on those five histories found
+proposals only on the six word sums. The result says little about sustained
+writing. The rest of this section records the preceding readers.
+
 ### Three readers of the same 1 GiB
 
 The question is whether a writer can leave a cycle without losing the

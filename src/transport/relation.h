@@ -30,6 +30,12 @@ bool relation_hear(Relation *r, const size_t *y, const size_t *x);
  * pairs. The result is signed, in units of 1/r->unit. */
 bool relation_read(const Relation *r, const size_t *y, const size_t *x, Pair *out);
 
+/* Does the joint span contain this particular pair? To read a name,
+ * use its unit vector, with no order on names. Refuse a chart that
+ * identifies even two of the observed names. */
+bool relation_contains(const Relation *r, const size_t *y, const size_t *x);
+size_t relation_label(const Relation *r, const size_t *y);
+
 /* A covector on x is readable from y iff it annihilates K. */
 bool relation_preserves(const Relation *r, const Ratio *form);
 

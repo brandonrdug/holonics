@@ -1047,6 +1047,65 @@ conditional score guarantee concerns the presence estimate before
 projection, sharing and subsequent spelling decisions. A grant says
 nothing about whether a particular sentence will make sense.
 
+## Completing a frame
+
+A frame is a sequence of completed units followed by a cut. Keep the last
+unit and cut fixed. In the retained past look for this ending at places
+with enough earlier units and an observed successor. A place ends at its
+own boundary. An already observed frame has no missing cell. Otherwise mark
+each position for which a past frame differs there alone. Keep the frames
+that agree everywhere else. The number of positions is learned. At least
+two must vary, and each must have two different observed results when it
+alone varies, each result at that input seen at separate places. A
+contradictory result at the same input rules out the whole chart.
+
+Give each varying position a separate alphabet. Its value marks one
+coordinate there. Let $y$ be the concatenation of these indicators and
+$e_i$ the indicator of a name in the alphabet of next units. Each
+distinct cell contributes one $(y,e_i)$ to a rational span $R$. The loss
+space $K$ comprises the $z$ for which $(0,z)\in R$. Compare the projected
+names modulo $K$. The projections can have negative and fractional
+coordinates. Compare them before rounding or releasing anything to a
+port. Require all the names to remain distinct. If two input readings
+that gave different names become identical after dropping a position,
+then the smaller chart fails this test.
+
+There are two questions to ask of a proposed name. Is it the only possible
+one in the full relation? Is the pair still present after loss of evidence?
+For the second, take the cells observed at more than one place and
+intersect their spans after each single deletion. The [online basis
+test](../src/transport/relation.c) computes this intersection. A pair in
+it survives losing any whole place and any one cell at once. Uniqueness
+descends from $R$ to every such surviving span. Projecting onto output
+coordinate $i$ proves that at least two of the repeated cells must have
+named $i$. A cell that belongs to the intersection can itself be tested
+with its own answer removed. These are statements about a fixed frame
+and available names. See [Completion](../lean/HolonicsResearch/HNN/Completion.lean).
+
+The weight is the count of distinct repeated cells that pass this last
+test. Their predictions share observations. The weight makes no assumption
+of statistical independence. The [existing agreement rule](../src/simplex/simplex.c)
+keeps the self-pairs with the lower reading. The proposal lasts through the
+spelling of the first unit while the prefix agrees. The receiver also
+records the unit following each tested name. Offer a common ending only
+when the recorded successors agree, the current cut still makes it a
+separator and more than one tested cell confirms it at separate places.
+A missing successor at the edge of a record supplies no vote.
+
+The [search](../src/hold/crossing.c) uses one indexed marker at most
+as frequent as one per learned span. Both the frame and the total number
+of coordinates fit in a span. The square of the width times the larger of
+the width and the number of cells must fit in the retained unit count.
+This limits the work in coordinates. It does not bound the cost of a
+single operation on growing counts. All scratch is discarded or rebuilt
+from the retained units when a question is restored.
+
+A sharp failure occurs on a rectangle whose outputs mark its two
+diagonals. The sums of the input coordinates on the diagonals agree,
+so twice the difference of the two output names is in $K$. Over the
+rationals their difference is then in $K$ as well. A cyclic distinction
+can disappear in this chart. The receiver declines the frame.
+
 ## How long a return lasts
 
 Reaching a cycle and staying in it are different observations. A repeated

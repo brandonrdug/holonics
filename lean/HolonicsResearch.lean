@@ -1515,6 +1515,7 @@ import HolonicsResearch.HNN.ExitSupport
 import HolonicsResearch.HNN.Cohort
 import HolonicsResearch.HNN.Relation
 import HolonicsResearch.HNN.Corroboration
+import HolonicsResearch.HNN.Completion
 import HolonicsResearch.HNN.OrientedEnergy
 import HolonicsResearch.HNN.Partition
 import HolonicsResearch.HNN.NormalPhases

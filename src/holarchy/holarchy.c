@@ -727,6 +727,23 @@ static const Agreement *future(Holarchy *h) {
         }
         if (!t->past.start) hold_index(t,h->asking ? h->asked_from : from);
         hold_cross(t,c,t->seq+from,t->n_seq-from,cut);
+        c->completion = hold_complete(t,t->seq+from,t->n_seq-from,cut);
+    }
+    /* Only the first unit can complete this frame. Each distinct
+     * reconstructed cell lends one vote. The ordinary rule for
+     * self-pairs leaves room for every other live exit. */
+    const Completion *solved = &c->completion;
+    if (solved->tests && (!h->n_wrote || h->n_wrote-h->wrote_from == 1)) {
+        size_t tests = solved->tests, x = next_letter(l,edge == NONE ? at : 0,solved->unit);
+        if (edge == NONE && at && l->runs.node[at].n == solved->unit &&
+            solved->boundary < l->n_units && separator_unit(h,l->unit_node[solved->boundary]) == solved->boundary)
+            x = next_letter(l,0,solved->boundary), tests = solved->endings;
+        if (tests > 1 && tests <= SIZE_MAX/tests && x < l->m.port_of_len && x-l->m.band_first >= l->m.banded) {
+            c->votes = room_for(c->votes,&c->vote_cap,l->m.port_of_len,sizeof *c->votes);
+            memset(c->votes,0,l->m.port_of_len*sizeof *c->votes);
+            c->votes[x] = (Agreement){.mass=tests,.diagonal=tests};
+            return c->votes;
+        }
     }
     if (c->n <= 1) return NULL;
     h->lv->m.local = local_moves(h,at);

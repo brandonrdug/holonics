@@ -1,6 +1,8 @@
 /* Conditional evidence on either side of a level-one unit. */
 #include "hold/hold.h"
+#include "holarchy/runs.h"
 #include "planes/planes.h"
+#include "transport/relation.h"
 #include "transport/transport.h"
 
 #include <stdbit.h>
@@ -22,6 +24,192 @@ void hold_unindex(Hold *h) {
 
 static const size_t *sequence(const Hold *h, size_t p) {
     return p == h->here ? h->seq : h->place[p].seq;
+}
+
+/* Compare complete units ending in the same marked cut. Leave
+ * the final pair in place. No passage supplies a missing prefix
+ * or a missing continuation from the passage next to it. */
+static const size_t *aligned(const Hold *h, size_t b, size_t n, size_t last) {
+    const Crossings *a = &h->past;
+    size_t p = b/a->stride, end = b%a->stride+1;
+    if (end < n || end+1 >= a->length[p]) return NULL;
+    const size_t *v = sequence(h,p)+end-n;
+    return v[n] == last ? v : NULL;
+}
+
+typedef struct {
+    const size_t *v;
+    size_t site, label, tail, seen;
+    bool repeated, confirmed, conflict;
+} Cell;
+
+/* Across the input slots and the result together the chart
+ * occupies at most a learned span. Its rows contain one mark per
+ * changing slot, each slot with a separate alphabet. */
+typedef struct {
+    Runs columns, cells;
+    size_t *slot, *names, slots, width, labels;
+    Cell *cell;
+    size_t n, cap;
+} Frame;
+
+static bool register_cell(Frame *f, size_t span, const size_t *v, size_t site, size_t value, size_t next) {
+    size_t node = 0;
+    for (size_t j = 0; j < f->slots; j++) {
+        size_t i = f->slot[j], first = runs_child(&f->columns,0,i,NONE);
+        size_t k = runs_child(&f->columns,first,v[i],NONE);
+        if (f->columns.node[k].n == NONE) f->columns.node[k].n = f->width++;
+        node = runs_child(&f->cells,node,v[i],NONE);
+    }
+    size_t label = 0;
+    while (label < f->labels && f->names[label] != value) label++;
+    if (label == f->labels) {
+        if (f->labels >= span) return false;
+        f->names[f->labels++] = value;
+    }
+    if (f->width > span-f->labels) return false;
+    size_t j = f->cells.node[node].n;
+    if (j == NONE) {
+        f->cell = room_for(f->cell,&f->cap,f->n+1,sizeof *f->cell);
+        f->cells.node[node].n = j = f->n++;
+        f->cell[j] = (Cell){.v=v,.site=site,.label=label,.tail=NONE};
+    } else {
+        if (f->cell[j].label != label) return false;
+        if (f->cell[j].site != site) f->cell[j].repeated = true;
+    }
+    /* An end of recorded history is censored. A different observed
+     * successor is evidence against a common end for this frame. */
+    if (next != NONE) {
+        Cell *c = f->cell+j;
+        if (c->tail == NONE) c->tail = next, c->seen = site;
+        if (c->tail != next) c->conflict = true;
+        if (c->seen != site) c->confirmed = true;
+    }
+    return true;
+}
+
+static bool mark_slots(const Frame *f, const size_t *v, size_t *y) {
+    memset(y,0,f->width*sizeof *y);
+    for (size_t j = 0; j < f->slots; j++) {
+        size_t i = f->slot[j], first = runs_find(&f->columns,0,i);
+        size_t k = runs_find(&f->columns,first,v[i]);
+        if (k == NONE) return false;
+        y[f->columns.node[k].n] = 1;
+    }
+    return true;
+}
+
+/* Even if the output class is unique, a given slot may be
+ * irrelevant. Require two changes of that slot alone, supported
+ * in separate passages and giving different results. */
+static bool needed(const Frame *f, const size_t *q) {
+    for (size_t j = 0; j < f->slots; j++) {
+        size_t first = NONE;
+        bool changed = false;
+        for (size_t k = 0; k < f->n && !changed; k++) {
+            const Cell *c = f->cell+k;
+            if (!c->repeated) continue;
+            size_t i = 0;
+            while (i < f->slots && (i == j || c->v[f->slot[i]] == q[f->slot[i]])) i++;
+            if (i != f->slots) continue;
+            if (first == NONE) first = c->label;
+            else changed = first != c->label;
+        }
+        if (!changed) return false;
+    }
+    return true;
+}
+
+/* Separate all observed names in the full quotient. Require the
+ * proposed pair in the smaller relation that remains after losing
+ * one entire passage and any one distinct cell. The other pairs
+ * in that relation are themselves correct leave-one-cell-out
+ * readings. Count each of them once, however often repeated. */
+static Completion missing(const Frame *f, const size_t *q) {
+    Completion answer = {0};
+    if (f->labels <= 1 || !needed(f,q)) return answer;
+    Relation all, kept;
+    Corroboration proof = {0};
+    relation_init(&all,f->width,f->labels);
+    relation_init(&kept,f->width,f->labels);
+    size_t *y = nought(f->width,sizeof *y), *x = nought(f->labels,sizeof *x);
+    for (size_t j = 0; j < f->n; j++) {
+        const Cell *c = f->cell+j;
+        if (!mark_slots(f,c->v,y)) refuse("a missing column");
+        x[c->label] = 1;
+        relation_hear(&all,y,x);
+        if (c->repeated) corroborate(&proof,&kept,y,x);
+        x[c->label] = 0;
+    }
+    size_t k = kept.rank && mark_slots(f,q,y) ? relation_label(&all,y) : NONE;
+    if (k != NONE) {
+        x[k] = 1;
+        if (relation_contains(&kept,y,x)) {
+            answer.unit = f->names[k];
+            size_t tail = NONE;
+            bool conflict = false;
+            x[k] = 0;
+            for (size_t j = 0; j < f->n; j++) {
+                const Cell *c = f->cell+j;
+                if (!c->repeated) continue;
+                if (!mark_slots(f,c->v,y)) refuse("a missing test column");
+                x[c->label] = 1;
+                if (relation_contains(&kept,y,x)) {
+                    answer.tests++;
+                    if (tail == NONE) tail = c->tail;
+                    conflict |= c->conflict || (c->tail != NONE && c->tail != tail);
+                    answer.endings += c->confirmed;
+                }
+                x[c->label] = 0;
+            }
+            if (conflict) answer.endings = 0;
+            answer.boundary = tail;
+        }
+    }
+    free(y), free(x);
+    corroboration_free(&proof), relation_free(&kept), relation_free(&all);
+    return answer;
+}
+
+Completion hold_complete(const Hold *h, const size_t *q, size_t n, size_t last) {
+    Completion answer = {0};
+    const Crossings *a = &h->past;
+    if (!a->start || n <= 1 || n >= h->span || last >= h->n_sym || q[n-1] >= h->n_sym) return answer;
+    size_t lo = a->start[q[n-1]], hi = a->start[q[n-1]+1];
+    if (hi-lo <= 1 || hi-lo > a->start[h->n_sym]/h->span) return answer;
+    bool *varies = nought(n,sizeof *varies);
+    Frame f = {.slot=nought(n,sizeof *f.slot)};
+    for (size_t j = lo; j < hi; j++) {
+        const size_t *v = aligned(h,a->at[j],n,last);
+        if (!v) continue;
+        size_t i = 0;
+        while (i < n && v[i] == q[i]) i++;
+        if (i == n) goto done; /* already observed */
+        size_t k = i+1;
+        while (k < n && v[k] == q[k]) k++;
+        if (k == n && !varies[i]) varies[i] = true, f.slot[f.slots++] = i;
+    }
+    if (f.slots <= 1) goto done;
+    f.names = nought(h->span < hi-lo ? h->span : hi-lo,sizeof *f.names);
+    runs_init(&f.columns,NONE), runs_init(&f.cells,NONE);
+    for (size_t j = lo; j < hi; j++) {
+        const size_t *v = aligned(h,a->at[j],n,last);
+        if (!v) continue;
+        size_t i = 0;
+        while (i < n && (varies[i] || v[i] == q[i])) i++;
+        if (i != n) continue;
+        size_t p = a->at[j]/a->stride;
+        const size_t *reply = v+n+1, *end = sequence(h,p)+a->length[p];
+        if (!register_cell(&f,h->span,v,p,*reply,reply+1 < end ? reply[1] : NONE)) goto done;
+    }
+    /* Bound a square of coordinates per pivot or per cell by one
+     * pass over the retained units. Divide before multiplying. */
+    size_t width = f.width+f.labels;
+    if (width && (width < f.n ? f.n : width) <= a->start[h->n_sym]/width/width) answer = missing(&f,q);
+done:
+    free(varies), free(f.slot), free(f.names), free(f.cell);
+    runs_free(&f.columns), runs_free(&f.cells);
+    return answer;
 }
 
 /* A passage with j previous departures contributes another

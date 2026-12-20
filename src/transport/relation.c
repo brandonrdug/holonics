@@ -120,6 +120,46 @@ bool relation_read(const Relation *r, const size_t *y, const size_t *x, Pair *ou
     return true;
 }
 
+bool relation_contains(const Relation *r, const size_t *y, const size_t *x) {
+    if (!y || !x) refuse("a pair across two charts");
+    Pair *z = residual(r,y,x);
+    bool in = true;
+    for (size_t j = 0; j < r->width && in; j++) in = !mass(z+j)->n;
+    release(z,r->width);
+    return in;
+}
+
+static bool same_class(const Pair *a, const Pair *b, size_t n) {
+    for (size_t i = 0; i < n; i++)
+        if (count_order(&a[i].fore,&b[i].fore) != SAME || count_order(&a[i].back,&b[i].back) != SAME) return false;
+    return true;
+}
+
+/* A pivot representative can be signed and fractional even when
+ * exactly one observed name belongs to its class. Compare the
+ * projections in the same units, before releasing to ports. */
+size_t relation_label(const Relation *r, const size_t *y) {
+    size_t n = r->to, label = NONE;
+    Pair *want = nought(n,sizeof *want);
+    if (!relation_read(r,y,NULL,want)) { free(want); return NONE; }
+    size_t *x = nought(n,sizeof *x), all = hold_product(n,n,"a chart of names");
+    Pair *chart = nought(all,sizeof *chart);
+    for (size_t i = 0; i < n; i++) {
+        Pair *v = chart+i*n;
+        x[i] = 1;
+        if (!relation_read(r,NULL,x,v)) refuse("an unprojectable name");
+        x[i] = 0;
+        for (size_t j = 0; j < i; j++) if (same_class(chart+j*n,v,n)) {
+            label = NONE;
+            goto done;
+        }
+        if (same_class(want,v,n)) label = i;
+    }
+done:
+    release(chart,all), release(want,n), free(x);
+    return label;
+}
+
 bool relation_preserves(const Relation *r, const Ratio *form) {
     for (size_t i = 0; i < r->rank; i++) if (r->pivot[i] >= r->from) {
         Pair z = {0};
