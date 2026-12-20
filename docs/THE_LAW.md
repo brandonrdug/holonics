@@ -1471,6 +1471,46 @@ tuple of occurrences. Repeated cues in conflicting orders can
 contribute to opposite readings. More common positions alone give
 no guarantee of a better continuation.
 
+### Which cues locate one another?
+
+Record only the set A of places in which one cue occurs and B
+for another. Write J for the size of the intersection and E for
+the number of places in neither set. Move at most k occupied
+places of A to as many previously unoccupied places. The least
+possible joint count is
+
+$$
+   J-\min(J,k,E).
+$$
+
+At most k meetings can be lost. The marginal counts also force
+at least $J-E$ meetings to remain. Exchanging places in both sets
+with places in neither attains the bound.
+
+If A has no majority overall, its presence remains a strict
+majority within B under every such change exactly when
+$J>\lfloor |B|/2\rfloor+k$. This gives a way to identify some
+predictable cues without naming any symbols. However, replacing
+their entire contribution to a time window by zero can lose
+essential information. Even two cues with identical sets of
+places can have disjoint times. Put one at the first instant
+and the other at the second instant of every occupied place.
+Each still predicts the other on the coarser record if they
+occupy more than $2k$ places. [SharedPlace](../lean/HolonicsResearch/HNN/SharedPlace.lean)
+proves both results.
+
+This distinction arose on 56 dialogue questions. In an exterior
+test, suppressing cues with a majority overall or with such a
+guarantee from another cue at k = 1 reduced the fraction from
+code among selected reply positions in a mixed lesson from 66.53%
+to 42.75%. Across the entire history the number of selected
+positions fell from 5,184,367 to 274,949, counting a position
+again at each question. On a spelling projection the
+interaction between matching the lesson and matching the question
+turned negative under both rotations. These are observations on
+the selector and on the projected price. The test does not measure
+the quality of a free reply.
+
 ### A price guarantee after a place leaves
 
 A place may be responsible for many of a forecast's observations. Fix
