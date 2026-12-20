@@ -43,17 +43,17 @@ typedef struct {
     bool repeated, confirmed, conflict;
 } Cell;
 
-/* Across the input slots and the result together the chart
- * occupies at most a learned span. Its rows contain one mark per
- * changing slot, each slot with a separate alphabet. */
+/* The span limits the distance to the marker. The distinct
+ * coordinates come from all matching places. Each row has
+ * one mark per changing slot, each with its own alphabet. */
 typedef struct {
     Runs columns, cells;
-    size_t *slot, *names, slots, width, labels;
+    size_t *slot, *names, slots, width, labels, names_cap;
     Cell *cell;
     size_t n, cap;
 } Frame;
 
-static bool register_cell(Frame *f, size_t span, const size_t *v, size_t site, size_t value, size_t next) {
+static bool register_cell(Frame *f, size_t work, const size_t *v, size_t site, size_t value, size_t next) {
     size_t node = 0;
     for (size_t j = 0; j < f->slots; j++) {
         size_t i = f->slot[j], first = runs_child(&f->columns,0,i,NONE);
@@ -64,12 +64,17 @@ static bool register_cell(Frame *f, size_t span, const size_t *v, size_t site, s
     size_t label = 0;
     while (label < f->labels && f->names[label] != value) label++;
     if (label == f->labels) {
-        if (f->labels >= span) return false;
+        f->names = room_for(f->names,&f->names_cap,f->labels+1,sizeof *f->names);
         f->names[f->labels++] = value;
     }
-    if (f->width > span-f->labels) return false;
+    /* Charge a square of coordinates for each pivot or cell,
+     * whichever is more. Both counts can only increase. */
+    size_t width = hold_sum(f->width,f->labels,"the charts of a frame");
+    size_t cells = work/width/width;
+    if (width > cells || f->n > cells) return false;
     size_t j = f->cells.node[node].n;
     if (j == NONE) {
+        if (f->n == cells) return false;
         f->cell = room_for(f->cell,&f->cap,f->n+1,sizeof *f->cell);
         f->cells.node[node].n = j = f->n++;
         f->cell[j] = (Cell){.v=v,.site=site,.label=label,.tail=NONE};
@@ -190,7 +195,7 @@ Completion hold_complete(const Hold *h, const size_t *q, size_t n, size_t last) 
         if (k == n && !varies[i]) varies[i] = true, f.slot[f.slots++] = i;
     }
     if (f.slots <= 1) goto done;
-    f.names = nought(h->span < hi-lo ? h->span : hi-lo,sizeof *f.names);
+    size_t work = a->start[h->n_sym];
     runs_init(&f.columns,NONE), runs_init(&f.cells,NONE);
     for (size_t j = lo; j < hi; j++) {
         const size_t *v = aligned(h,a->at[j],n,last);
@@ -200,12 +205,9 @@ Completion hold_complete(const Hold *h, const size_t *q, size_t n, size_t last) 
         if (i != n) continue;
         size_t p = a->at[j]/a->stride;
         const size_t *reply = v+n+1, *end = sequence(h,p)+a->length[p];
-        if (!register_cell(&f,h->span,v,p,*reply,reply+1 < end ? reply[1] : NONE)) goto done;
+        if (!register_cell(&f,work,v,p,*reply,reply+1 < end ? reply[1] : NONE)) goto done;
     }
-    /* Bound a square of coordinates per pivot or per cell by one
-     * pass over the retained units. Divide before multiplying. */
-    size_t width = f.width+f.labels;
-    if (width && (width < f.n ? f.n : width) <= a->start[h->n_sym]/width/width) answer = missing(&f,q);
+    answer = missing(&f,q);
 done:
     free(varies), free(f.slot), free(f.names), free(f.cell);
     runs_free(&f.columns), runs_free(&f.cells);

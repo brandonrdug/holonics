@@ -10,6 +10,29 @@ can see the ideas, the results and the failures. Nothing here is for sale.
 
 ## State (December 20, 2026)
 
+### A frame can be wider than its time span
+
+The 87 MB recurrent lesson and the sixth mixed speaker fold each
+contain the same 712 word-sum examples. All six questions are absent.
+The reader at 5cf38f8b4 answered all six on the first saved history
+and none on the second. On the second history the learned span is
+32 units. The question fits in it. Across the retained observations
+the frame needs 42 coordinates. The old check charged that width
+against the span as well as the [work budget](docs/THE_LAW.md#completing-a-frame).
+The latter charge is 158,760 against 8,701,582 retained units.
+
+Keeping the time limit on the question and the work limit on the
+chart restores six correct proposals on that fold. On the separate
+schools-first history the same correction admits 46 coordinates,
+costing 205,252 against 13,943,853 retained units. Here too all six
+proposals are correct. Neither history gives an offer on any other
+row of the 1,814 questions. Hiding a repeated input and its reverse
+gives 77 correct offers, 12 abstentions and no errors on each of
+those histories. Exchanging outputs among equally frequent inputs
+gives no offers. With schools last there is still no proposal.
+These measurements concern the whole unit before the writer starts
+spelling it. They do not measure a free answer.
+
 ### How a coarser review lost the right name
 
 A change at e02e86a79 separated unrelated intervals of training. In the
@@ -36,8 +59,21 @@ with schools last, all 540 answers were unchanged and clauses stood at
 226/384. Declining the shorter review altogether also recovered the
 48 clauses. It differed from adjusting the prior on 115 continuations
 of the combined schools-first state, with equal exact counts. These
-are readings of saved states. New training and free writing require
-their own comparisons.
+are readings of saved states.
+
+Fresh training on the combined tree at 5cf38f8b4 gives a different
+comparison against 43491deba. With schools first, 55 exact rows
+improve and none regress, including recovery of all 48 fronted
+clauses. With schools last, clauses remain at 226/384 and one long
+answer falls. Both orders keep their written and spoken digit scores.
+In the latter order the only differing saved fields are the number
+of offers and arrivals and the table of their conditional rates.
+The forecasts that receive credit during training depend on the
+nomination policy. The six mixed speaker folds keep 2,906/3,000
+written readings on the same 500 digits repeated across folds and
+2,245/3,000 spoken. Two function names and one fresh name improve.
+One long answer falls. None of those six folds answered a word sum
+with the earlier width limit.
 
 The exterior `replies` measurement in [athena_progress.py](tools/athena_progress.py)
 compares both assignments of two free writes to their reference answers.

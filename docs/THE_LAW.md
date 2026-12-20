@@ -1147,12 +1147,17 @@ separator and more than one tested cell confirms it at separate places.
 A missing successor at the edge of a record supplies no vote.
 
 The [search](../src/hold/crossing.c) uses one indexed marker at most
-as frequent as one per learned span. Both the frame and the total number
-of coordinates fit in a span. The square of the width times the larger of
-the width and the number of cells must fit in the retained unit count.
-This limits the work in coordinates. It does not bound the cost of a
-single operation on growing counts. All scratch is discarded or rebuilt
-from the retained units when a question is restored.
+as frequent as one per learned span. The span bounds the distance to
+the marker. The number of distinct input and output coordinates d
+comes from all the places together. For k different input cells the
+retained N units must cover $d^2\max(d,k)$. Test both d and k against
+$\lfloor\lfloor N/d\rfloor/d\rfloor$ as the chart grows. Both can
+only increase, so early refusal preserves every affordable frame.
+[Completion](../lean/HolonicsResearch/HNN/Completion.lean) proves
+the equivalence and monotonicity. This limits work in coordinates.
+It does not bound the cost of a single operation on growing counts.
+All scratch is discarded or rebuilt from the retained units when
+a question is restored.
 
 A sharp failure occurs on a rectangle whose outputs mark its two
 diagonals. The sums of the input coordinates on the diagonals agree,
