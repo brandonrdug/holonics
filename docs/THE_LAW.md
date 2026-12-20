@@ -1400,6 +1400,41 @@ score is obtained by raising the share to $a$ only when it exceeds
 $q$. Membership in a set can be represented by bits. The evidence
 that chose the set and the evidence that tests it must stay distinct.
 
+### Which choices have to move?
+
+Two allocations a and b on the same wave W give a physical meaning
+to a change of forecast. The low digit of the carried remainder
+identifies a port i and an ordinal k counted from zero inside that
+port. Repacking b in port order may disturb a port of **unchanged**
+width when its neighbours trade places. At widths (3,4,1) changing
+to (1,4,3), the middle port keeps only two of its original four
+positions. It could keep all four.
+
+Preserve each pair $(i,k)$ with $k<\min(a_i,b_i)$. Read the remaining
+tails of a in port order and give them, in that order, to the remaining
+tails of b. Their lengths sum to the same number. Reversing the tables
+undoes the transfer. It changes the chosen port at exactly
+
+$$
+  W-\sum_i\min(a_i,b_i)
+   =\sum_i(a_i-b_i)_+
+$$
+
+low digits. This is the least possible among all bijective placements
+of the second allocation. It counts intervened cells over an entire
+wave. Actual remainders need not visit those cells uniformly.
+
+There is a second cost. At high quotient q the register before drawing
+more digits narrows to $a_i q+k$. On a preserved pair, if $q>0$, the
+next value is unchanged exactly when the width is unchanged. Even a
+different ordinal cannot keep that register at two distinct quotients
+without keeping both width and ordinal. [PreservedPhase](../lean/HolonicsResearch/HNN/PreservedPhase.lean)
+proves the ordered matching, maximal agreement and this obstruction.
+The distinction matters when comparing two writes. Prices on the
+same prefix depend on widths alone. A preserved word may still change
+the phase of the following word. The rule after the register runs
+out of digits is separate.
+
 ### Which positions can two passages share?
 
 If a cue had d units after it in the question, an earlier occurrence

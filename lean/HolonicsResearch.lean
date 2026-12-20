@@ -1527,6 +1527,7 @@ import HolonicsResearch.HNN.ClosedComparison
 import HolonicsResearch.HNN.ReturnBoundary
 import HolonicsResearch.HNN.Placement
 import HolonicsResearch.HNN.Friction
+import HolonicsResearch.HNN.PreservedPhase
 import HolonicsResearch.HNN.OrientedEnergy
 import HolonicsResearch.HNN.Partition
 import HolonicsResearch.HNN.NormalPhases
