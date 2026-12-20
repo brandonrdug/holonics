@@ -22,6 +22,9 @@ Both rows must have exactly the same response. Each group tests one
 interval per question. The prices here use the writer's normalized
 fallback. A positive gap means the intended prompt saved bits. The
 interaction subtracts the exchanged gap before rounding.
+When a prompt reappears with another target, any recorded free writes
+must agree up to their common length. On identical forced prefixes the
+raw offers for the same next byte must also agree.
 """
 from collections import defaultdict
 import csv
@@ -120,6 +123,7 @@ def matched(records):
 def writing(folder):
     from athena_checkpoint import writing_cost
     panel, costs = {}, {}
+    writes, raw = {}, {}
     with (folder/"ask.tsv").open("rb") as f:
         for row in f:
             key, q, _, y = row.rstrip(b"\n").split(b"\t")
@@ -129,15 +133,39 @@ def writing(folder):
             panel[k] = unescape(q), unescape(y)
     with (folder/"ask.err").open("rb") as f:
         for row in f:
+            if row.startswith(b"gauge octets="):
+                k, text = row.split(b"=",1)[1].decode("ascii").split(" ",1)
+                if k not in panel or k in writes:
+                    raise ValueError("unexpected or repeated free write")
+                writes[k] = bytes.fromhex(text)
+                continue
             if not row.startswith(b"gauge choices="):
                 continue
             k, *offers = row.split(b"=",1)[1].decode("ascii").split()
             if k not in panel or k in costs or len(offers) != len(panel[k][1]):
                 raise ValueError("wrong writing receipt")
-            costs[k] = []
+            costs[k], raw[k] = [], []
             for offer in offers:
                 flow, arc = map(int,offer.split("/"))
+                raw[k].append((flow,arc))
                 costs[k].append((writing_cost(flow),writing_cost(arc)))
+    if writes and not raw.keys() <= writes.keys():
+        raise ValueError("missing free write")
+    asked = defaultdict(list)
+    for k, offers in raw.items():
+        q, y = panel[k]
+        for prior in asked[q]:
+            if writes:
+                a, b = writes[k], writes[prior]
+                n = min(len(a),len(b))
+                if a[:n] != b[:n]:
+                    raise ValueError("free write changed with the reference")
+            for u, v, x, z in zip(y,panel[prior][1],offers,raw[prior]):
+                if u != v:
+                    break
+                if x != z:
+                    raise ValueError("same prefix and next byte received different prices")
+        asked[q].append(k)
     return panel, costs
 
 

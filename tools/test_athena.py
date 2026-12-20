@@ -61,6 +61,21 @@ class Fixture(unittest.TestCase):
         with self.assertRaises(ValueError):
             progress.writing(self.root)
 
+    def test_repeated_prompt_is_blind_to_future(self):
+        (self.root/"ask.tsv").write_bytes(b"code:a\tq\tX\tAB\ncode:b\tq\tXY\tACD\n")
+        log = self.root/"ask.err"
+        prefix = "gauge choices=code:a 3/1 4/1\ngauge choices=code:b 3/1 2/2 1/5\n"
+        raw = "gauge octets=code:a 58\ngauge octets=code:b 5859\n"
+        log.write_text(prefix+raw)
+        progress.writing(self.root)
+        for s in [raw.replace("5859","5958"), raw.splitlines(True)[0], raw+raw]:
+            log.write_text(prefix+s)
+            with self.assertRaises(ValueError):
+                progress.writing(self.root)
+        log.write_text(prefix.replace("b 3/1","b 3/2")+raw)
+        with self.assertRaises(ValueError):
+            progress.writing(self.root)
+
     def test_source_windows_follow_real_joins(self):
         runs = [(1,b"xy"),(1,b"zaa"),(2,b"xxxyz"),(4,b"aazyx"),(1,b"azy")]
         values = [b"xyz",b"zaaxx",b"aazyx",b"xyzy",b"",b"xyz"*8,b"Xzyx"]
