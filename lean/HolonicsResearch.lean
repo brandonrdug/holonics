@@ -1520,6 +1520,7 @@ import HolonicsResearch.HNN.JointEvidence
 import HolonicsResearch.HNN.CausalMemory
 import HolonicsResearch.HNN.FoldedEvidence
 import HolonicsResearch.HNN.Occupation
+import HolonicsResearch.HNN.WithdrawnPrice
 import HolonicsResearch.HNN.OrientedEnergy
 import HolonicsResearch.HNN.Partition
 import HolonicsResearch.HNN.NormalPhases

@@ -1291,6 +1291,51 @@ score is obtained by raising the share to $a$ only when it exceeds
 $q$. Membership in a set can be represented by bits. The evidence
 that chose the set and the evidence that tests it must stay distinct.
 
+### A price guarantee after a place leaves
+
+A place may be responsible for many of a forecast's observations. Fix
+the partition and the selected trials. Among $t$ trials let $h_i$ take
+exit i. Suppose one place can account for at most M trials and at most
+$m_i$ of the hits on i, where $m_i\le\min(h_i,M)$ and $M<t$. Even
+after any one place leaves, the remaining rate $y_i$ satisfies
+
+$$
+ \frac{h_i-m_i}{t-m_i}\ \le\ y_i\ \le\ \frac{h_i}{t-M}.
+$$
+
+When the current share $p_i=r_i/W$ lies inside the interval, leave
+it alone. Otherwise let $a/b$ be the nearer endpoint and put
+$X=Wa,\ Y=r_i b$. In the direction of that endpoint allow at most
+
+$$
+ \left\lfloor r_i\frac{|X-Y|}{X+Y}\right\rfloor
+$$
+
+places to move. Keep the last live place. The signed fraction before
+rounding is twice the posterior of the first mass, under equal priors,
+minus one. It vanishes at equality. A second observer can reduce an
+allowance further. Meet the total permitted increase with the total
+permitted decrease and apportion the smaller amount to both sides by
+[carried division](../lean/HolonicsResearch/HNN/Apportion.lean). No
+exit receives or pays above its allowance.
+
+Write q for the resulting shares. Each changed share lies between
+the old one and every surviving rate. Hence, in nats per trial,
+
+$$
+ \sum_i y_i\log(q_i/p_i)
+ \ \ge\ \sum_i q_i\log(q_i/p_i)
+ \ \ge\ \sum_i(\sqrt{q_i}-\sqrt{p_i})^2.
+$$
+
+The first inequality holds term by term. For the second, apply
+$\log x\le x-1$ at $x=\sqrt{p_i/q_i}$. The linear terms sum to zero
+by conservation. The [proof](../lean/HolonicsResearch/HNN/WithdrawnPrice.lean)
+includes the count bounds, the integer step and the strict gain when
+anything moves. This is a certificate on fixed observations, valid
+even after the specified withdrawal. It makes no prediction of the
+gain on a new passage or after learning a different partition.
+
 ## The scope of a review
 
 The neighbourhood of a register uses age, bracket, neighbour and cue,
