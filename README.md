@@ -10,6 +10,33 @@ can see the ideas, the results and the failures. Nothing here is for sale.
 
 ## State (December 20, 2026)
 
+### What one word costs
+
+With schools first, the frame at db1159f1b proposed six correct
+names but the writer gave only four. Both misses began at the
+letter s. Its width was greater than that of any other letter,
+but the carried phase was 4,259,869,907 in a wave of 4,294,967,296.
+It fell just beyond the s interval both times. The register is
+restored for each independent question. A prompt heard without
+learning changes the forecasts but adds no new low digit.
+
+The [spelling rule](docs/THE_LAW.md#one-allowance-for-a-spelling)
+spreads the allowance for a different answer over the letters of
+the proposed unit. It leaves all previously live choices available.
+On the two freshly trained states at db1159f1b the new reader gives
+**6/6 word sums, 8/8 quotients, 832/832 other arithmetic answers
+and 384/384 clauses in each order**. For all 50 letters of the
+twelve answers the actual position was inside every possible
+placement of the winning interval at that step. The following
+separator is tested separately.
+
+Across the two orders and the six saved mixed speaker folds, all
+changes on the 1,678 short questions per history are confined to
+the six word rows. The six mixed folds keep 36/36. All eight
+readings reuse the same six questions. The rest of a continuation
+can change after the word. These tests say little about extended
+prose or conversation.
+
 ### Learning a relation after its examples
 
 The eight examples of division in the four sittings are in the

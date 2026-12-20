@@ -385,6 +385,7 @@ typedef struct Simplex {
     size_t banded, band_first, *band_key, *band_w, band_cap; /* her mouth draws `banded` symbols from `band_first` as one pixel's
                                                   * kinds (the mouth by bands), and the ports' keys and the kinds' weights it lays */
     bool resolved;               /* retain a place per positive port through the final allocation */
+    size_t spell_port, spell_time; /* next port and remaining allowance denominator of a certified word, for one choice */
     const Agreement *future;     /* historical continuations by symbol, during one choice */
     const Agreement *local;      /* transitions in the same neighbourhood, before fixing the suffix */
     const Departures *waiting;   /* departures at this age of a repeated unit */

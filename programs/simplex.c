@@ -371,6 +371,32 @@ static void check_boundary(void) {
         drive[0]+drive[3] != 2+(spare*12+24*(original[0]+original[3]-2))/36 ||
         drive[0]+drive[3]+drive[5] != 3+spare) refuse("an unbalanced spelling");
 
+    /* The spelling has one chance to disagree on the free text
+     * budget. Neither the band nor a dead port can be recruited. */
+    s.future = NULL;
+    for (size_t p = 0; p <= s.n_ports; p++) for (size_t ticks = 2; ticks <= s.wave+1; ticks++) {
+        s.spell_port = p, s.spell_time = ticks;
+        simplex_drives(&s,control);
+        if (p >= s.n_ports || !original[p] || symbol[p] < s.banded) {
+            if (memcmp(control,original,sizeof control)) refuse("an unavailable spelling");
+            continue;
+        }
+        size_t outside = spare-(original[p]-1), kept = outside/ticks;
+        size_t before = 0, after = 0;
+        for (size_t j = 0; j < s.n_ports; j++) {
+            if (j == p) continue;
+            if (!original[j] || symbol[j] < s.banded) {
+                if (control[j] != original[j]) refuse("a spelling changed its boundaries");
+                continue;
+            }
+            if (!control[j]) refuse("a spelling lost support");
+            before += original[j]-1, after += control[j]-1;
+            if (outside && after != before*kept/outside) refuse("a misplaced spelling remainder");
+        }
+        if (after != kept || control[p] != 1+spare-kept) refuse("a spelling charged twice");
+    }
+    s.spell_port = s.spell_time = 0, s.future = votes;
+
     s.wave = (size_t)1 << (SPAN_PLACES >> 1);
     flow[5] += s.wave-64;
     votes[5] = (Agreement){0}, votes[2] = (Agreement){s.wave-1,s.wave-1};

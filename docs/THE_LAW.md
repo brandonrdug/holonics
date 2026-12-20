@@ -1242,13 +1242,53 @@ and available names. See [Completion](../lean/HolonicsResearch/HNN/Completion.le
 
 The weight is the count of distinct repeated cells that pass this last
 test. Their predictions share observations. The weight makes no assumption
-of statistical independence. The [existing agreement rule](../src/simplex/simplex.c)
-keeps the self-pairs with the lower reading. The proposal lasts through the
-spelling of the first unit while the prefix agrees. The receiver also
+of statistical independence. A proposal lasts through the spelling of
+the first unit while the prefix agrees. The receiver also
 records the unit following each tested name. Offer a common ending only
 when the recorded successors agree, the current cut still makes it a
 separator and more than one tested cell confirms it at separate places.
 A missing successor at the edge of a record supplies no vote.
+
+### One allowance for a spelling
+
+The [ordinary agreement rule](../src/simplex/simplex.c) on t
+unanimous observations leaves the fraction $1/t$ of self-pairs to
+the lower reading. Apply that separately at each of n letters and
+the guaranteed fraction of the free budget over the whole spelling
+can fall to $(1-1/t)^n$. The observation was of a unit.
+
+Give the one open case n possible positions for a first difference.
+Of the tn positions, j have passed when the first j letters agree.
+Use $d=tn-j$. Leave the sensory band alone and reserve one cell
+per live text exit. If U cells are then free, of which O are on
+other exits, let those exits keep $\lfloor O/d\rfloor$ in their
+original proportions using carried division. Give the rest to
+the named exit. Its free area a satisfies
+
+$$
+  da=(d-1)U+(U-O)+(O\bmod d).
+$$
+
+Since O is strictly less than the wave, capping d at the wave
+changes no allocation. The lower fractions telescope. Even when
+each letter has a different free budget, the volume of the cells
+for the spelling satisfies
+
+$$
+   t\prod_{j<n}a_j \ \ge\ (t-1)\prod_{j<n} U_j.
+$$
+
+The bound concerns the product of available sets at the spelling
+step. The actual carried remainder follows one path. A later
+departure or loss of the live exit can change the path. For an
+interval of width b in a wave W, the low digit r is inside **every**
+contiguous placement of that interval exactly when
+$W-b\le r<b$. Apply this last test afresh at every measured digit.
+The [proof](../lean/HolonicsResearch/HNN/SpellingBudget.lean)
+includes the prefix bound. A one-letter name and the separately
+witnessed ending use the ordinary rule.
+
+### Work required by the frame
 
 The [search](../src/hold/crossing.c) uses one indexed marker at most
 as frequent as one per learned span. The span bounds the distance to
