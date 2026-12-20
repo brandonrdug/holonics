@@ -660,6 +660,52 @@ by one tick exchanges two endpoints and changes a count by at most one. This giv
 the induction from a single digit to every word. It also explains why the finite
 machine must retain the phase that disappears from the limit.
 
+**What does a change of clock preserve?** Fix a rule that reads
+$r+1$ consecutive letters from an alphabet of size $a$ and issues one
+of $b$ letters at the last tick. Slide it one tick each time. A word
+of $k$ outputs has $k+r$ input places, since consecutive readings
+share $r$ places. Let $L(w)$ count the fillings of those places that
+produce $w$. On a normal input its limiting frequency is
+$L(w)/a^{r+k}$. The output is normal precisely when
+
+$$
+ L(w)b^k = a^{r+k}
+$$
+
+for every word through length $D=a^r$. This **finite** test assumes the
+whole rule and normality of the input. It cannot establish normality by
+inspecting a finite recording.
+
+To see the bound, distribute weights over the D possible initial
+contexts. Each output letter advances those weights linearly by summing
+over compatible transitions. Each continuation asks for a total, hence
+one linear functional on the weights. The empty continuation already
+asks a nonzero question. If a whole generation of questions adds no
+dimension, prefixing another letter preserves that span. Thus words of
+length less than D span every question. For each letter $c$, test
+$bL(cw)-aL(w)$ against these questions. Vanishing extends to every
+length by linearity. This is the [weighted automata argument](https://www.cs.ox.ac.uk/james.worrell/fossacs12-journal.pdf#page=5)
+applied to [the imbalance at an overlapping cut](../lean/HolonicsResearch/HNN/WindowTest.lean).
+
+Such a rule exists **exactly when $b$ divides $a$**. Reduce $b/a$ to
+$m/n$. At length D the equation requires $m^D$ to divide D, forcing
+$m=1$. Conversely a projection with equal fibres suffices. For example
+two consecutive base-six digits give four equiprobable pairs of parities.
+No one-letter-per-tick rule with any fixed overlap can give normal
+base-four output from normal base-six input. Grouping ticks changes
+the question. The same test applies to the alphabet sizes of the groups
+if the input groups are normal in that alphabet.
+
+A melody gives a different result. In any finite additive group a
+normal succession of notes gives **normal successive intervals**.
+The first note and the intervals determine the entire passage. Even
+the simultaneous pairs of note and outgoing interval have uniform
+frequencies. The next note is forced, so the pair stream fails at
+length two for every nontrivial group. [Sliding](../lean/HolonicsResearch/HNN/Sliding.lean)
+proves this for any rule bijective in the next letter given the present
+one. Uniformity of simultaneous voices and freedom of their next
+joint movement are distinct observations.
+
 There is a finite model of friction here. Mix k parts of the observed paths with b parts that
 independently reconnect the two sides. The new count table is kZM + brcᵀ. Its marginals change
 by the same factor (k+b)Z. Its current per squared mass is k/(k+b) of the previous one for

@@ -1522,6 +1522,8 @@ import HolonicsResearch.HNN.Occupation
 import HolonicsResearch.HNN.OrientedEnergy
 import HolonicsResearch.HNN.Partition
 import HolonicsResearch.HNN.NormalPhases
+import HolonicsResearch.HNN.Sliding
+import HolonicsResearch.HNN.WindowTest
 import HolonicsResearch.HNN.Prerequisites
 import HolonicsResearch.HNN.Actions
 import HolonicsResearch.HNN.ReachAndCapacity
