@@ -10,6 +10,128 @@ can see the ideas, the results and the failures. Nothing here is for sale.
 
 ## State (December 20, 2026)
 
+### What one word costs
+
+With schools first, the frame at db1159f1b proposed six correct
+names but the writer gave only four. Both misses began at the
+letter s. Its width was greater than that of any other letter,
+but the carried phase was 4,259,869,907 in a wave of 4,294,967,296.
+It fell just beyond the s interval both times. The register is
+restored for each independent question. A prompt heard without
+learning changes the forecasts but adds no new low digit.
+
+The [spelling rule](docs/THE_LAW.md#one-allowance-for-a-spelling)
+spreads the allowance for a different answer over the letters of
+the proposed unit. It leaves all previously live choices available.
+On the two freshly trained states at db1159f1b the new reader gives
+**6/6 word sums, 8/8 quotients, 832/832 other arithmetic answers
+and 384/384 clauses in each order**. For all 50 letters of the
+twelve answers the actual position was inside every possible
+placement of the winning interval at that step. The following
+separator is tested separately.
+
+Across the two orders and the six saved mixed speaker folds, all
+changes on the 1,678 short questions per history are confined to
+the six word rows. The six mixed folds keep 36/36. All eight
+readings reuse the same six questions. The rest of a continuation
+can change after the word. These tests say little about extended
+prose or conversation.
+
+### Learning a relation after its examples
+
+The eight examples of division in the four sittings are in the
+prose file. The schools file has none. With schools last, the
+examples arrive before the scale that makes them readable.
+Six complete examples survive in the held sequences. When a new
+scale is first kept, the [late reading](docs/THE_LAW.md#when-a-scale-arrives-late)
+checks complete intervals in those sequences. The six distinct
+stretches can pay 39.235 bits against a price of 38. Five would
+pay only 32.696. Duplicating one cannot meet the difference.
+
+The first fresh test of this rule, on the boundary change below,
+raises division from 0 to 8 of 8 with schools last. **Only those
+eight answers change** among 1,814. The prices of all 79,515
+reference positions and the drawings agree. With schools first
+all 1,814 answers agree, including the eight divisions. These are
+the same development questions in both orders.
+
+One different failure appeared at 4 GiB on ee15d753d. At 2 GiB
+the scale accepted only a space as a margin of a numeral. An
+imported change to a source comment in part 22 put the symbol P
+in an equation. It never stood beside a numeral in any of the
+scale's 118 labels. In part 26 the scientific expression
+`P2/P1 =10` was read with both P symbols ignored. The apparent
+error retired the reading. All eight divisions fell.
+
+A replay from 2 GiB of the relevant scale and ordered tests
+reproduced the retirement, all 83 final equation rows, the 118
+labels and both error counts. Requiring two different numerals
+beside the entire margin retained the division reading while
+leaving those equations and labels intact. This is an isolated
+replay. The old 4 GiB state has already discarded the reading.
+
+### Recovering the boundary when the schools come last
+
+With the schools last, the saved register omitted the line end from
+its active separators. Applying that cut to 9,803 complete examples
+of a returning name gave the same spelling at both occurrences only
+four times. Removing a single leading byte repaired 9,717. Adding
+the line end repaired all 9,803 in this diagnostic.
+The [learned rule](docs/THE_LAW.md#recovering-a-boundary-from-the-two-margins-of-a-return)
+uses the pair and triple counts at the time of the cut. An established
+scale or bracket takes priority. No particular byte is named.
+
+Two fresh four-lesson hearings measure the boundary change at
+cc0693b28 against 5cf38f8b4. This includes the frame width change
+below and precedes the late reading. The table compares the same
+1,814 questions in each order.
+
+| Order | Clauses /384 | Word sums /6 | Long answers /65 | Quotients /8 | Exact gains and losses |
+|---|---|---|---|---|---|
+| Schools last | 226 → 384 | 1 → 6 | 13 → 25 | 0 → 0 | +194 −9 |
+| Schools first | 384 → 384 | 0 → 4 | 10 → 10 | 8 → 8 | +4 −0 |
+
+Schools last restores all 128 cases with an intervening clause and
+the 30 missing fronted clauses. Four open completions, two names,
+one binding and two long answers fall. Issued price changes from
+2,256.00 to 2,254.35 millibits per byte over 79,515 positions.
+With schools first the saved states compare equal by bytes. Only
+the six word continuations change. Both orders keep all 832 other
+arithmetic results and all the earlier written and spoken digit scores.
+
+### A frame can be wider than its time span
+
+The 87 MB recurrent lesson and the sixth mixed speaker fold each
+contain the same 712 word-sum examples. All six questions are absent.
+The reader at 5cf38f8b4 answered all six on the first saved history
+and none on the second. On the second history the learned span is
+32 units. The question fits in it. Across the retained observations
+the frame needs 42 coordinates. The old check charged that width
+against the span as well as the [work budget](docs/THE_LAW.md#completing-a-frame).
+The latter charge is 158,760 against 8,701,582 retained units.
+
+Keeping the time limit on the question and the work limit on the
+chart restores six correct proposals on that fold. On the separate
+schools-first history the same correction admits 46 coordinates,
+costing 205,252 against 13,943,853 retained units. Here too all six
+proposals are correct. Neither history gives an offer on any other
+row of the 1,814 questions. Hiding a repeated input and its reverse
+gives 77 correct offers, 12 abstentions and no errors on each of
+those histories. Eight of the twelve have no other repeated example
+of the answer and four have only one. No further offer can pass the
+[withdrawal test](lean/HolonicsResearch/HNN/Completion.lean) on
+this fixed frame. Exchanging outputs among equally frequent inputs
+gives no offers even though 81 cases have enough repeated examples.
+With the earlier schools-last cut there is still no proposal.
+
+At 65352a9b6 the writer itself gives 36/36 correct answers on the
+six saved mixed histories. Exactly those six replies change on each
+1,678-row short panel relative to 5cf38f8b4. The same six questions
+recur in every fold. The separately taught schools-first state gets
+four right despite six correct proposals. At 4 GiB the practice
+history of ee15d753d gives 6/6 through this reader and 1/6 through
+its own. Both give 0/8 quotients on that state.
+
 ### How a coarser review lost the right name
 
 A change at e02e86a79 separated unrelated intervals of training. In the
@@ -36,14 +158,66 @@ with schools last, all 540 answers were unchanged and clauses stood at
 226/384. Declining the shorter review altogether also recovered the
 48 clauses. It differed from adjusting the prior on 115 continuations
 of the combined schools-first state, with equal exact counts. These
-are readings of saved states. New training and free writing require
-their own comparisons.
+are readings of saved states.
+
+Fresh training on the combined tree at 5cf38f8b4 gives a different
+comparison against 43491deba. With schools first, 55 exact rows
+improve and none regress, including recovery of all 48 fronted
+clauses. With schools last, clauses remain at 226/384 and one long
+answer falls. Both orders keep their written and spoken digit scores.
+In the latter order the only differing saved fields are the number
+of offers and arrivals and the table of their conditional rates.
+The forecasts that receive credit during training depend on the
+nomination policy. The six mixed speaker folds keep 2,906/3,000
+written readings on the same 500 digits repeated across folds and
+2,245/3,000 spoken. Two function names and one fresh name improve.
+One long answer falls. None of those six folds answered a word sum
+with the earlier width limit.
 
 The exterior `replies` measurement in [athena_progress.py](tools/athena_progress.py)
 compares both assignments of two free writes to their reference answers.
 It uses the same interval of bytes on all four texts and removes the
 vocabulary of the prompts. The parsed and function columns describe
 only a closed first code fence. No generated program is executed.
+
+**A warning from the full writer.** An experimental
+[delayed reader](docs/THE_LAW.md#reading-delayed-cues-in-a-live-passage)
+at d00ea6b04 admitted two question cues only where their earlier
+occurrences could reach the same position. This change is separate
+from the reader built here. On 477,090 reference bytes across six
+speaker folds, hearing prices were unchanged from 5cf38f8b4. Issued
+prices rose from 2,267.48 to 2,298.57 millibits per byte. Both
+readers kept 4,992/4,992 arithmetic answers. In two further school
+orders, weights compared equal byte for byte and the writing penalty
+concentrated on [very small allocations](docs/THE_LAW.md#a-reciprocal-limit-on-the-price).
+A lower price on the observations that suggested a change is
+insufficient evidence for making it on a new passage.
+
+The [cycles comparison](docs/THE_LAW.md#withdrawing-a-conversation-from-a-rotation)
+tests the influence of a single conversation on a matched price gap.
+Each source gives its context once, including after a withdrawal.
+The tool takes the prices for the next donor and the one after it,
+so the comparison can close again without using the withdrawn example.
+
+The exterior [placement tool](tools/athena_placement.c) measures
+[how much of a turn can meet in one place](docs/THE_LAW.md#which-parts-of-a-turn-can-meet).
+Build with `make build/athena_placement`. Supply the numbers of places,
+records and forbidden joins, then one triple per record (source 0 or
+1, request length, reply length), then each banned pair of consecutive
+row numbers. All fields are whitespace-separated counts. The output
+is a zero-based permutation keeping each source in order. With zero
+bans, `--ascent` requires a path of adjacent swaps that never lose
+pairs. Alternatively `--cuts` keeps the entire stream fixed and prints
+the cumulative ends of the reordered place lengths. Screen the complete
+assembled inputs again, including joins, before any training.
+
+On 22,826 paired lessons occupying 15,407,227 bytes at 16,384 places,
+the original order exposed 735,918,199 pairs. Even relaxing all join
+restrictions, ascent could gain only 97,860,777 pairs. With one join
+excluded after screening, the unrestricted search gained 223,007,771.
+Complete turns rose from 11,582 to 11,742, but the number of requests
+whose start was in the same place as their end fell from 19,149 to
+19,000. Those are measurements of the input geometry alone.
 
 ### Can a word be the answer to an unseen combination?
 

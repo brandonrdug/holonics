@@ -997,6 +997,110 @@ later events brings every earlier position across every later one exactly
 once. The sum of their currents is zero, including the original alignment.
 Rotations share observations and need not be independent samples.
 
+### Withdrawing a conversation from a rotation
+
+Each row i fixes a question's target reply. Column j supplies the
+part of the context allowed to change. For example the preceding turn
+can change while the final question stays fixed. On identical byte
+intervals let $C_{ij}$ be the measured price. A permutation P of donors
+has excess over the original assignment
+
+$$
+ A(P)=\sum_i (C_{i,P(i)}-C_{ii}).
+$$
+
+Adding $u_i+v_j$ to every cell leaves this excess unchanged. Each
+target and each donor participates once. To remove i, let its
+predecessor $p=P^{-1}(i)$ take its successor $s=P(i)$. Assign i
+to itself, contributing zero. For the resulting permutation Q,
+
+$$
+ A(P)-A(Q)=C_{i,s}+C_{p,i}-C_{ii}-C_{p,s}.
+$$
+
+Thus all single withdrawals need only the one-step and two-step
+alternatives. In a two-cycle the surviving partner returns to itself.
+Deleting the two incident edges alone would leave $v_p-v_s$ in the
+sum, even for a pure donor effect. The [proof](../lean/HolonicsResearch/HNN/ClosedComparison.lean)
+also gives the converse on a complete table. If **every** permutation
+has zero excess, the price is a sum of a row and a column price. Two
+rotations cannot generally certify this. The [cycles measurement](../tools/athena_progress.py)
+uses a common interval within each cycle, checks the actual donated
+bytes and subtracts the two teaching histories before rounding.
+
+### Which parts of a turn can meet?
+
+At a parallel hearing of N bytes in M nonempty places, with line
+adjustment off, the cuts are $e_j=\lfloor jN/M\rfloor$. For a request
+of p bytes followed at m by a reply of q bytes, the last request byte
+is at place $j=\lfloor(mM-1)/N\rfloor$. Only this place can contain
+positions from both parts. It holds exactly
+
+$$
+  \min(p,m-e_j)\min(q,e_{j+1}-m)
+$$
+
+ordered pairs across the break. A break at the end of the place
+scores zero. This is an opportunity to observe a relation. The
+receiver still has to carry the earlier position to the later one.
+Long turns can dominate the sum while losing the very start of the
+question. Counters that hear the world in order have a different view.
+
+Keep the order of each of two sources A and B. A path to (i,j)
+has used i records of A and j of B. The offset is the sum of those
+two prefix lengths. The last source identifies the previous row, so
+one can exclude particular joins by remembering just this one extra
+choice. Keep the largest area at each such state, breaking ties by
+the fewest exchanges from the original order. When taking A, the
+absolute difference between j and the old count of preceding B rows
+counts its inversions exactly once. [Placement](../lean/HolonicsResearch/HNN/Placement.lean)
+proves the local area, the score comparison and optimality of the
+recurrence including unreachable states. [The C tool](../tools/athena_placement.c)
+uses two bits per interior point for the return path and a row of scores.
+It can alternatively keep the byte stream fixed and interleave just
+the two lengths of the places. This preserves the count active at
+each moment. Optimizing the two choices in sequence need not optimize
+them jointly.
+
+### The price of changing an order
+
+Write $a_{ij}$ and $b_{ij}$ for the two edge rewards. The change on
+putting B immediately before A in place of A before B is
+
+$$
+  c_{ij}=b_{ij}+a_{i,j+1}-a_{ij}-b_{i+1,j}.
+$$
+
+A vertex potential changes the price of every path with the same
+ends equally. Subtract the price of all A steps followed by all B
+steps to each vertex. The B edges then cost zero and each A edge
+has score $f_i(j)=\sum_{t<j} c_{it}$. The equality of attainable
+scores up to the endpoint difference holds even if some joins are
+forbidden. The reference path need never be walked.
+
+Let $x_i$ and $y_i$ count the B records preceding A record i in two
+orders. These vectors are nondecreasing. The change in reward is
+$\sum_i(f_i(y_i)-f_i(x_i))$. If each local loss must be paid in full,
+the least total payment over adjacent exchanges with no excluded
+joins is
+
+$$
+  \sum_i\left(\sum_{x_i\le t<y_i}(-c_{it})_+
+                 +\sum_{y_i\le t<x_i}(c_{it})_+\right).
+$$
+
+Every route crosses those squares. Lower the earliest coordinate
+still above the pointwise minimum, then reverse the corresponding
+descent from the destination. These two walks pay exactly the bound.
+With forbidden joins the lower bound survives but the walks may be
+blocked. This counts accumulated losses. The largest deficit relative
+to the initial score along a route is a separate quantity.
+[Friction](../lean/HolonicsResearch/HNN/Friction.lean) proves the
+minimum for bounded coordinates and characterizes zero payment. From
+the initial count in either direction stop before the first strict
+loss in that column. Within those intervals the same path calculation
+gives the best score reachable without a single downhill exchange.
+
 ## Counting independent responses
 
 OpenAI's December 19 [manuscript on the rank conjecture over the rationals](https://github.com/openai/math/blob/main/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/README.md)
@@ -1138,21 +1242,66 @@ and available names. See [Completion](../lean/HolonicsResearch/HNN/Completion.le
 
 The weight is the count of distinct repeated cells that pass this last
 test. Their predictions share observations. The weight makes no assumption
-of statistical independence. The [existing agreement rule](../src/simplex/simplex.c)
-keeps the self-pairs with the lower reading. The proposal lasts through the
-spelling of the first unit while the prefix agrees. The receiver also
+of statistical independence. A proposal lasts through the spelling of
+the first unit while the prefix agrees. The receiver also
 records the unit following each tested name. Offer a common ending only
 when the recorded successors agree, the current cut still makes it a
 separator and more than one tested cell confirms it at separate places.
 A missing successor at the edge of a record supplies no vote.
 
+### One allowance for a spelling
+
+The [ordinary agreement rule](../src/simplex/simplex.c) on t
+unanimous observations leaves the fraction $1/t$ of self-pairs to
+the lower reading. Apply that separately at each of n letters and
+the guaranteed fraction of the free budget over the whole spelling
+can fall to $(1-1/t)^n$. The observation was of a unit.
+
+Give the one open case n possible positions for a first difference.
+Of the tn positions, j have passed when the first j letters agree.
+Use $d=tn-j$. Leave the sensory band alone and reserve one cell
+per live text exit. If U cells are then free, of which O are on
+other exits, let those exits keep $\lfloor O/d\rfloor$ in their
+original proportions using carried division. Give the rest to
+the named exit. Its free area a satisfies
+
+$$
+  da=(d-1)U+(U-O)+(O\bmod d).
+$$
+
+Since O is strictly less than the wave, capping d at the wave
+changes no allocation. The lower fractions telescope. Even when
+each letter has a different free budget, the volume of the cells
+for the spelling satisfies
+
+$$
+   t\prod_{j<n}a_j \ \ge\ (t-1)\prod_{j<n} U_j.
+$$
+
+The bound concerns the product of available sets at the spelling
+step. The actual carried remainder follows one path. A later
+departure or loss of the live exit can change the path. For an
+interval of width b in a wave W, the low digit r is inside **every**
+contiguous placement of that interval exactly when
+$W-b\le r<b$. Apply this last test afresh at every measured digit.
+The [proof](../lean/HolonicsResearch/HNN/SpellingBudget.lean)
+includes the prefix bound. A one-letter name and the separately
+witnessed ending use the ordinary rule.
+
+### Work required by the frame
+
 The [search](../src/hold/crossing.c) uses one indexed marker at most
-as frequent as one per learned span. Both the frame and the total number
-of coordinates fit in a span. The square of the width times the larger of
-the width and the number of cells must fit in the retained unit count.
-This limits the work in coordinates. It does not bound the cost of a
-single operation on growing counts. All scratch is discarded or rebuilt
-from the retained units when a question is restored.
+as frequent as one per learned span. The span bounds the distance to
+the marker. The number of distinct input and output coordinates d
+comes from all the places together. For k different input cells the
+retained N units must cover $d^2\max(d,k)$. Test both d and k against
+$\lfloor\lfloor N/d\rfloor/d\rfloor$ as the chart grows. Both can
+only increase, so early refusal preserves every affordable frame.
+[Completion](../lean/HolonicsResearch/HNN/Completion.lean) proves
+the equivalence and monotonicity. This limits work in coordinates.
+It does not bound the cost of a single operation on growing counts.
+All scratch is discarded or rebuilt from the retained units when
+a question is restored.
 
 A sharp failure occurs on a rectangle whose outputs mark its two
 diagonals. The sums of the input coordinates on the diagonals agree,
@@ -1291,6 +1440,88 @@ score is obtained by raising the share to $a$ only when it exceeds
 $q$. Membership in a set can be represented by bits. The evidence
 that chose the set and the evidence that tests it must stay distinct.
 
+### The radix inside a choice
+
+A flat selection can be read as two successive decisions. If
+$r=x\bmod W$ lies in a parent of width A starting at s, the
+parent returns $z=A\lfloor x/W\rfloor+(r-s)$. A child of width
+b starting at offset h inside it then returns
+
+$$
+ b\lfloor z/A\rfloor + (z\bmod A-h)
+   = b\lfloor x/W\rfloor + (r-(s+h)).
+$$
+
+Hearing factors in reverse. Use the actual parent width as
+the inner radix and finish both cuts before drawing a digit
+from the stack. The [C mouth check](../programs/simplex.c)
+tries every contiguous parent containing the chosen port on
+each of 4,096 changing allocations. It compares the port,
+register and remaining digit count with the flat implementation.
+
+What if the child only gets $z\bmod W$? Even to decide whether
+$z\bmod A<b$ for $0<b<A\le W$, the child needs a message from
+the quotient $q=\lfloor z/W\rfloor$ with exactly
+
+$$
+   A/\gcd(A,W)
+$$
+
+distinguishable values in the smallest possible scheme. Two
+quotients can share a message exactly when their multiples of
+W agree modulo A. For different phases a common displacement
+less than A places one in the initial interval and the other
+outside. One finite register $0\le z<AW$ suffices to witness the
+lower bound. Conversely the quotient modulo this number gives a
+working message. A *single threshold* in radix W fails whenever
+$A<W$, even when A divides W. Try z equal to b and then A.
+[NestedPhase](../lean/HolonicsResearch/HNN/NestedPhase.lean)
+proves the equivalence and cardinality.
+
+For example, with W = 16 and A = 12 the three quotient classes
+give offsets 0, 4 and 8. In the 1 GiB clock reading set A to the
+total text width after reserving the sensory band. Of 110,683
+positions, 532 had the whole wave. Among the other 110,151,
+none of the widths divided the wave. The median minimum message
+size was 31 bits. This describes a hypothetical refinement of
+that budget with a fixed outer radix. The implementation already
+has the register and can work with its original endpoints.
+
+### Which choices have to move?
+
+Two allocations a and b on the same wave W give a physical meaning
+to a change of forecast. The low digit of the carried remainder
+identifies a port i and an ordinal k counted from zero inside that
+port. Repacking b in port order may disturb a port of **unchanged**
+width when its neighbours trade places. At widths (3,4,1) changing
+to (1,4,3), the middle port keeps only two of its original four
+positions. It could keep all four.
+
+Preserve each pair $(i,k)$ with $k<\min(a_i,b_i)$. Read the remaining
+tails of a in port order and give them, in that order, to the remaining
+tails of b. Their lengths sum to the same number. Reversing the tables
+undoes the transfer. It changes the chosen port at exactly
+
+$$
+  W-\sum_i\min(a_i,b_i)
+   =\sum_i(a_i-b_i)_+
+$$
+
+low digits. This is the least possible among all bijective placements
+of the second allocation. It counts intervened cells over an entire
+wave. Actual remainders need not visit those cells uniformly.
+
+There is a second cost. At high quotient q the register before drawing
+more digits narrows to $a_i q+k$. On a preserved pair, if $q>0$, the
+next value is unchanged exactly when the width is unchanged. Even a
+different ordinal cannot keep that register at two distinct quotients
+without keeping both width and ordinal. [PreservedPhase](../lean/HolonicsResearch/HNN/PreservedPhase.lean)
+proves the ordered matching, maximal agreement and this obstruction.
+The distinction matters when comparing two writes. Prices on the
+same prefix depend on widths alone. A preserved word may still change
+the phase of the following word. The rule after the register runs
+out of digits is separate.
+
 ### Which positions can two passages share?
 
 If a cue had d units after it in the question, an earlier occurrence
@@ -1326,6 +1557,46 @@ proves these statements. The order comparison concerns a fixed
 tuple of occurrences. Repeated cues in conflicting orders can
 contribute to opposite readings. More common positions alone give
 no guarantee of a better continuation.
+
+### Which cues locate one another?
+
+Record only the set A of places in which one cue occurs and B
+for another. Write J for the size of the intersection and E for
+the number of places in neither set. Move at most k occupied
+places of A to as many previously unoccupied places. The least
+possible joint count is
+
+$$
+   J-\min(J,k,E).
+$$
+
+At most k meetings can be lost. The marginal counts also force
+at least $J-E$ meetings to remain. Exchanging places in both sets
+with places in neither attains the bound.
+
+If A has no majority overall, its presence remains a strict
+majority within B under every such change exactly when
+$J>\lfloor |B|/2\rfloor+k$. This gives a way to identify some
+predictable cues without naming any symbols. However, replacing
+their entire contribution to a time window by zero can lose
+essential information. Even two cues with identical sets of
+places can have disjoint times. Put one at the first instant
+and the other at the second instant of every occupied place.
+Each still predicts the other on the coarser record if they
+occupy more than $2k$ places. [SharedPlace](../lean/HolonicsResearch/HNN/SharedPlace.lean)
+proves both results.
+
+This distinction arose on 56 dialogue questions. In an exterior
+test, suppressing cues with a majority overall or with such a
+guarantee from another cue at k = 1 reduced the fraction from
+code among selected reply positions in a mixed lesson from 66.53%
+to 42.75%. Across the entire history the number of selected
+positions fell from 5,184,367 to 274,949, counting a position
+again at each question. On a spelling projection the
+interaction between matching the lesson and matching the question
+turned negative under both rotations. These are observations on
+the selector and on the projected price. The test does not measure
+the quality of a free reply.
 
 ### A price guarantee after a place leaves
 
@@ -1372,6 +1643,39 @@ anything moves. This is a certificate on fixed observations, valid
 even after the specified withdrawal. It makes no prediction of the
 gain on a new passage or after learning a different partition.
 
+### A reciprocal limit on the price
+
+On two identical pairs of saved states, changing just the reader
+from 5cf38f8b4 to d00ea6b04 cost 27.155 and 25.456 millibits per byte
+on 79,515 reference positions in each order. With schools last, 124
+observed letters were reduced to one cell, at a cost of 31.247
+millibits per byte over the entire comparison. With schools first,
+110 such letters cost 27.504. These prices include the measurement
+allowance of one cell per octet. A single extreme change can undo
+many small gains. The upward multiplier was already bounded by two.
+
+Let p be the original share, e the observed endpoint, and
+$u=|e-p|/(e+p)$. Apply the same relative constraint in both directions,
+
+$$
+  |q-p| \le u\min(p,q).
+$$
+
+For movement toward e this keeps the upward ceiling at $2pe/(p+e)$
+and raises the downward floor to $(p+e)/2$. The two limits for
+exchanged p and e multiply to pe. In particular even zero observations
+against a live exit can reduce it by at most half in this step.
+
+For an exit with r cells and evidence $e=h/t$, put $X=rt$ and
+$Y=Wh$. On a fall of d cells the constraint is
+$d(X+Y)\le(r-d)(X-Y)$. When $X\ge Y$ cancellation gives
+$2td\le X-Y$. Divide by t first, then halve. These two divisions
+give the largest admissible whole debit and never exceed the old
+limit. Any smaller transfer still obeys both constraints. The
+[proof](../lean/HolonicsResearch/HNN/ReciprocalPrice.lean) bounds
+the absolute change of log price at this stage by one bit. Other
+stages and changes of subsequent choices have separate costs.
+
 ### How many distinct populations can a spelling tree hold?
 
 Keep the names with positive ground count. Below each prefix take
@@ -1393,6 +1697,134 @@ nesting. This gives the bound by induction. [PrefixSupport](../lean/HolonicsRese
 proves the two possible losses and the count criterion. The bound
 concerns populations, leaving the addresses and spellings themselves
 to be stored separately.
+
+### Reading delayed cues in a live passage
+
+In the d00ea6b04 experiment the index is built from
+the same retained places that the ordered receiver can see. Let L
+be the learned span, N the retained unit count and $K=\lfloor N/L\rfloor$.
+For a question unit seen f times with $0<f<K$, use the binary width
+of $\lfloor K/f\rfloor$ as its weight. Use its last occurrence in the
+question. Its age d counts completed question units after it. Every
+earlier occurrence at p marks $[p+1+d,p+1+d+L)$ at that same place,
+intersected with positions having a full span behind them. A position
+near the left boundary can be too young for an older cue to reach it.
+
+Each bit denotes one historical position. Unite the intervals of each
+cue before adding its weight on the planes. Keep only positions marked
+by at least two distinct cues. The required score is the binary width
+of K or, if lower, the highest score attained in at least two different
+places. If two places cannot contribute, the reader is silent.
+
+The ground counts every eligible occurrence. On the same spelling
+tree, count the selected occurrences and the most contributed by one
+place. As the writer advances, open only the branches of the actual
+prefix. The projection leaves separators,
+the sensory band, unobserved branches and any dead exits alone. A
+terminal unit has no evidence for which separator to issue. A pending
+separator opens the root. A solved name or a register claiming the
+address takes precedence.
+
+On this set of live branches let W be the sum of their current widths.
+Count only the trials reaching one of those branches. Both the largest
+place count at the parent and the sum of the individual maxima bound
+the possible loss of trials. Use the smaller bound. Require that the
+nearer endpoint after withdrawal still lies in the same direction from
+both the current share and the corresponding ground share. Apply the
+bounded transfer after the two earlier votes
+and before the departure clock. The guarantee above concerns this
+individual transfer on its fixed population. Later corrections and
+the accuracy of a passage remain separate questions.
+
+The selection, populations and open projection are scratch. The
+retained sequences, cut, question and written prefix suffice to issue
+another reading after reload. New hearing releases the index when it
+changes the retained units. No choice of policy is written into the
+course or exposed as a switch.
+
+### Recovering a boundary from the two margins of a return
+
+Projecting an interval out of a stream can put the same exterior
+symbol x on either side of the missing time. For a prospective
+boundary b different from x the register keeps three relevant counts.
+Let n count xx, l count bxx and r count xxb at a given resolution.
+Occurrences at an exposed end may lack one neighbour. Even if the
+left and right observations are paired arbitrarily, the count of
+bxxb lies in
+
+$$
+ [\,\max(0,l+r-n),\ \min(l,r)\,].
+$$
+
+Both endpoints survive reversal. The bounds are sharp given the two
+margins alone. Additional knowledge of the ordering can constrain the
+pairing further. In counts, the lower bound is the truncated difference
+of l and $n-r$, which avoids forming $l+r$.
+
+Sum these bounds over x for each b, leaving out the constant word.
+Subtract the largest contribution of any one x from the winning lower
+bound. If the remainder exceeds each rival's upper bound by more than
+the charge for a decision, the winner still beats every rival after
+every occurrence with any one centre is removed. A different test can
+retain a previously proposed boundary when its surviving lower bound
+beats the sum of the other lower bounds plus that charge. This second
+conclusion applies to guaranteed counts alone. [ReturnBoundary](../lean/HolonicsResearch/HNN/ReturnBoundary.lean)
+proves both statements. The counts by themselves do not determine the
+meaning of a boundary in a new passage.
+
+At each cut the [register](../src/holarchy/holarchy.c) reads
+the placed codes and brackets first. In the absence of a supplied
+rest it asks [the two margins](../src/holarchy/exposure.c) for a
+candidate. The charge is the binary width of the sum of guaranteed
+counts. A previous proposal can use the retention test. A new one
+must pass the comparison against every upper bound. Any bracket
+on that symbol prevails. The usual agreement of consecutive cuts
+is still required. The two margins and the preceding proposal
+are already part of the saved register.
+
+### When a scale arrives late
+
+There are two different admissions. A symbol can be present in the
+equations that discovered a numeral system without being disposable
+at the edge of a numeral. And a stretch that was uninterpretable at
+the time of hearing can become useful when a new scale is learned.
+
+The [reader of orders](../src/ring/ring.c) admits a nonempty margin
+only if that **whole** margin stood beside two different strings of
+digits in labels of the scale. It can stand on either side. A copy
+or a change of side of the same string buys no second witness. Each
+stripped symbol still needs support in the equations. No new label
+with no such numeral can enlarge the permission while the digits are
+fixed. An unsupported frame declines to test the relation. It cannot
+count a miss against one.
+
+At the end of a sitting [Athena](../src/athena/athena.c) looks for
+an active scale first kept during that sitting. Its rest admits
+another reading of the units still held at each place. Start after
+an observed rest and finish at the next one. A place boundary, a
+missing unit or a stretch longer than the binary width of the count
+heard breaks the interval. Only the tests of the other orders receive
+the stretch. The ear and elapsed count do not advance. Already checked
+stretches still have their place in the ordinary record of the test.
+
+Fix one consistent candidate. Call its early and later sets of
+eligible stretches A and B, with $A\subseteq B$. For early data E,
+later data N and retained $R\subseteq E$, the available distinct
+observations after the look back are
+
+$$
+  (E\cap A)\cup(N\cap B)\cup(R\cap B).
+$$
+
+Relative to having B throughout, the missing observations are exactly
+$(E\cap B)\setminus(A\cup N\cup R)$. Each later duplicate therefore
+removes one possible source of loss. With price p and credit c per
+distinct observation in the same units, the strict test needs
+$\lfloor p/c\rfloor+1$. [LateScale](../lean/HolonicsResearch/HNN/LateScale.lean)
+proves the loss, the threshold and the effect of withdrawing a
+numeral witness. This accounting assumes a fixed candidate. Competing
+readings or the retirement of a contradicted one can still depend
+on order. The look back cannot recreate missing bytes.
 
 ## The scope of a review
 

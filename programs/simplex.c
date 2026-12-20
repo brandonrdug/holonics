@@ -80,6 +80,32 @@ static void run_copy_stream(Card *card) {
     simplex_free(&s);
 }
 
+/* Check every grouping containing the selected port against the
+ * flat decision. The parent interval supplies the inner radix.
+ * Draw back a saved digit only after both cuts have been read. */
+static bool nested_pick(Simplex *s, const size_t *drive, size_t *edge, size_t expected) {
+    size_t n = s->n_ports, W = s->wave, x = s->remainder, places = s->n_places;
+    edge[0] = 0;
+    for (size_t i = 0; i < n; i++) edge[i+1] = edge[i] + drive[i];
+    size_t total = edge[n], down = 0;
+    if (!total || expected >= n) return false;
+    while ((total >> down) > W) down++;
+    for (size_t i = 1; i <= n; i++)
+        edge[i] = (size_t)((unsigned __int128)W * (edge[i] >> down) / (total >> down));
+    size_t y = simplex_pick(s,drive), residue = x % W;
+    if (y != expected || residue < edge[y] || residue >= edge[y+1]) return false;
+    for (size_t a = 0; a <= y; a++)
+        for (size_t b = y+1; b <= n; b++) {
+            size_t width = edge[b]-edge[a], z = width*(x/W) + (residue-edge[a]);
+            size_t inner = z % width, before = edge[y]-edge[a];
+            if (inner < before || inner >= edge[y+1]-edge[a]) return false;
+            size_t r = (edge[y+1]-edge[y])*(z/width) + (inner-before), left = places;
+            while (r < W && left) r = r*W + s->places[--left];
+            if (r != s->remainder || left != s->n_places) return false;
+        }
+    return true;
+}
+
 /* 6. The mouth: symbols pushed in under drives that change each moment come back under the same drives, last first, and the
  * remainder ends where it began. Then the edge of a half span, where a place could be drawn back one symbol too soon. */
 static void run_mouth(Card *card) {
@@ -87,7 +113,8 @@ static void run_mouth(Card *card) {
     Simplex s;
     simplex_init(&s, card);
     for (size_t p = 0; p < PORTS; p++) (void)simplex_ensure_port(&s, p);
-    size_t drive[PORTS], *heard = calloc(HEARD, sizeof *heard), began = s.remainder, exact = 1;
+    if (s.n_ports != PORTS || !s.wave) refuse("a changed partition");
+    size_t drive[PORTS], interval[PORTS+1], *heard = calloc(HEARD, sizeof *heard), began = s.remainder, exact = 1;
     for (size_t pass = 0; pass < 2; pass++)
         for (size_t i = 0; i < HEARD; i++) {
             size_t t = pass ? HEARD - 1 - i : i, k = (1 + t % 7) * (t % 4 == 3 ? s.wave >> 3 : 1);
@@ -98,7 +125,7 @@ static void run_mouth(Card *card) {
             size_t y = (t * 7 + 3) % PORTS;
             while (!drive[y]) y = (y + 1) % PORTS;
             if (!pass) heard[t] = y, simplex_take(&s, drive, y);
-            else exact &= simplex_pick(&s, drive) == heard[t];
+            else exact &= nested_pick(&s,drive,interval,heard[t]);
             if (!pass && i == HEARD - 1) printf("mouth heard=%d places=%zu ", HEARD, s.n_places);
         }
     exact &= s.remainder == began && !s.n_places;
@@ -343,6 +370,32 @@ static void check_boundary(void) {
     if (drive[0] != 1+(spare*6+24*(original[0]-1))/36 ||
         drive[0]+drive[3] != 2+(spare*12+24*(original[0]+original[3]-2))/36 ||
         drive[0]+drive[3]+drive[5] != 3+spare) refuse("an unbalanced spelling");
+
+    /* The spelling has one chance to disagree on the free text
+     * budget. Neither the band nor a dead port can be recruited. */
+    s.future = NULL;
+    for (size_t p = 0; p <= s.n_ports; p++) for (size_t ticks = 2; ticks <= s.wave+1; ticks++) {
+        s.spell_port = p, s.spell_time = ticks;
+        simplex_drives(&s,control);
+        if (p >= s.n_ports || !original[p] || symbol[p] < s.banded) {
+            if (memcmp(control,original,sizeof control)) refuse("an unavailable spelling");
+            continue;
+        }
+        size_t outside = spare-(original[p]-1), kept = outside/ticks;
+        size_t before = 0, after = 0;
+        for (size_t j = 0; j < s.n_ports; j++) {
+            if (j == p) continue;
+            if (!original[j] || symbol[j] < s.banded) {
+                if (control[j] != original[j]) refuse("a spelling changed its boundaries");
+                continue;
+            }
+            if (!control[j]) refuse("a spelling lost support");
+            before += original[j]-1, after += control[j]-1;
+            if (outside && after != before*kept/outside) refuse("a misplaced spelling remainder");
+        }
+        if (after != kept || control[p] != 1+spare-kept) refuse("a spelling charged twice");
+    }
+    s.spell_port = s.spell_time = 0, s.future = votes;
 
     s.wave = (size_t)1 << (SPAN_PLACES >> 1);
     flow[5] += s.wave-64;

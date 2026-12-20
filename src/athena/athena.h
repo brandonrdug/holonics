@@ -87,6 +87,7 @@ void athena_know_one(Athena *a, const char *name, Knower k); /* one knower given
 
 /* A world of n octets heard as her places at once (the whole of it, from a line's end before `bulk`), on the card where she has
  * one: the counters and the rings each hear it in its order beside the places. Then every place's lendings but hers are let go. */
+void athena_weigh(Athena *a); /* after a sitting. Newly admitted scales can address earlier places. */
 void athena_hear_places(Athena *a, const unsigned char *world, size_t bulk);
 
 /* Her state written whole to `path` (beside it first, then renamed over it, so a state is never torn): a format word, what she is

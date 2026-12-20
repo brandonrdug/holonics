@@ -8,6 +8,7 @@
  * the world's: how much is lit, and how far each turn lies from the nearest turn she heard. */
 #include "holarchy/holarchy.h"
 #include "ring/ring.h"
+#include "athena/athena.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -606,6 +607,58 @@ static void check_coupled_columns(void) {
     steps_free(&s);
 }
 
+/* Give the same order lessons to the hold before the scale is
+ * available. Leave a false equation across the gap between places.
+ * It must neither buy a vote nor interfere with the later reading. */
+static void check_late(const size_t *school, size_t first, size_t end) {
+    enum { GAP = 12, KINDS = GAP+1 };
+    Athena a = {0};
+    holarchy_init(&a.h,2);
+    Steps *s = &a.st;
+    steps_init(s,KINDS), s->calibrated = true;
+    Level *l = a.h.lv;
+    l->n_units = l->unit_cap = KINDS;
+    l->unit_node = nought(KINDS,sizeof *l->unit_node);
+    for (size_t i = 0; i < KINDS; i++) {
+        size_t at = runs_child(&l->runs,0,i,NONE);
+        l->runs.node[at].n = i, l->unit_node[i] = at;
+    }
+    Hold *h = &a.h.hold;
+    size_t bad[] = {8,2,11,1,7,4,8};
+    for (size_t k = 0; k < 5; k++) hold_heed(h,bad[k]);
+    hold_enter(h,1), hold_heed(h,bad[5]), hold_heed(h,bad[6]);
+    for (size_t j = 0; j < 2; j++) for (size_t i = first; i < end; i++) hold_heed(h,school[i]);
+    for (size_t i = 0; i < first; i++) steps_hear(s,school[i]);
+    if (kept_of(s,11,READ_PRODUCT_BEFORE) != NONE) refuse("an order not yet read");
+    a.bulk = s->heard;
+    athena_weigh(&a);
+    size_t k = kept_of(s,11,READ_PRODUCT_BEFORE);
+    if (k == NONE) refuse("an older order lost to a later scale");
+    size_t id = s->kept[k], checks = s->tries[id].foretold;
+    size_t prompt[] = {4,11,2,7}, answer[] = {2};
+    if (checks != 4 || s->tries[id].n_seen != 4 || s->heard != first || !asked(s,prompt,4,answer,1))
+        refuse("a missing or repeated order");
+    athena_weigh(&a);
+    if (s->tries[id].foretold != checks || s->tries[id].n_seen != checks || s->heard != first)
+        refuse("a second look counted twice");
+    /* A new symbol enters an equation without framing any
+     * numbered label. It cannot then be discarded on a reply. */
+    for (size_t i = 0; i < first; i++) steps_hear(s,school[i]);
+    size_t noise[] = {6,GAP,7,1,8};
+    for (size_t i = 0; i < sizeof noise/sizeof *noise; i++) steps_hear(s,noise[i]);
+    size_t scale = steps_scale(s,8);
+    if (scale == NONE) refuse("a lost scale");
+    Try *code = s->tries+scale;
+    bool in_row = false;
+    for (size_t i = 0; i < code->n_rows; i++)
+        for (size_t j = 0; j < code->row[i].n; j++) in_row |= code->row[i].term[j].col % KINDS == GAP;
+    if (!in_row) refuse("untested margin");
+    steps_ordered(s,8,(size_t[]){GAP,2,11,GAP,1,7,4},7);
+    if (s->tries[id].dead || s->tries[id].n_seen != checks || !asked(s,prompt,4,answer,1))
+        refuse("a foreign frame retired an order");
+    steps_free(s), holarchy_free(&a.h);
+}
+
 /* The growing alphabet can cross a layout boundary inside a moment.
  * Compare against scalar hearing, including the intermediate readings
  * and every final equation, with one place still receiving new kinds. */
@@ -1072,6 +1125,7 @@ int main(int argc, char **argv) {
         for (size_t a = 1; a < top; a++)
             for (size_t b = 1; b < top; b++) qu[n_q << 1] = a * b, qu[(n_q << 1) + 1] = b, n_q++;
         code = realloc(code, (len + 4 * 40) * sizeof *code);
+        size_t before_orders = len;
         size_t said_d[4], said_q[4];
         for (size_t j = 0; j < 4; j++) said_d[j] = (7 + 37 * j) % n_d, said_q[j] = (7 + 37 * j) % n_q;
         for (size_t j = 0; j < 4; j++) {
@@ -1080,6 +1134,7 @@ int main(int argc, char **argv) {
             len += six(c, code + len), code[len++] = 11, len += six(e, code + len), code[len++] = 7, len += six(c / e, code + len), code[len++] = 8;
         }
         for (size_t i = 0; i < len; i++) steps_hear(&st, code[i]);
+        check_late(code,before_orders,len);
         printf("steps orders lines=4 heard=%zu tried=%zu dead=%zu kept=", st.heard, st.n_tries, st.n_dead);
         steps_kept(&st), printf("\n");
         size_t right[2] = {0, 0};

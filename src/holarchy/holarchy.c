@@ -729,15 +729,29 @@ static const Agreement *future(Holarchy *h) {
         hold_cross(t,c,t->seq+from,t->n_seq-from,cut);
         c->completion = hold_complete(t,t->seq+from,t->n_seq-from,cut);
     }
-    /* Only the first unit can complete this frame. Each distinct
-     * reconstructed cell lends one vote. The ordinary rule for
-     * self-pairs leaves room for every other live exit. */
+    /* Only the first unit can complete this frame. The evidence
+     * is for that unit as a whole. A single letter or a witnessed
+     * boundary still uses the ordinary rule for self-pairs. */
     const Completion *solved = &c->completion;
     if (solved->tests && (!h->n_wrote || h->n_wrote-h->wrote_from == 1)) {
         size_t tests = solved->tests, x = next_letter(l,edge == NONE ? at : 0,solved->unit);
         if (edge == NONE && at && l->runs.node[at].n == solved->unit &&
             solved->boundary < l->n_units && separator_unit(h,l->unit_node[solved->boundary]) == solved->boundary)
             x = next_letter(l,0,solved->boundary), tests = solved->endings;
+        else if (tests > 1 && x < l->m.port_of_len && x-l->m.band_first >= l->m.banded) {
+            /* On a word of length n, one challenge among t complete
+             * readings has n possible positions. Once j have passed,
+             * the allowance for the next one is 1/(tn-j).
+             * A separator has its own witnesses, handled separately. */
+            size_t n = holarchy_spell(h,0,solved->unit,NULL,0), j = 0;
+            for (size_t i = edge == NONE ? at : 0; i; i = l->runs.node[i].parent) j++;
+            if (n > 1 && j < n) {
+                unsigned __int128 ticks = (unsigned __int128)tests*n-j;
+                h->lv->m.spell_port = l->m.port_of[x];
+                h->lv->m.spell_time = ticks > l->m.wave ? l->m.wave : (size_t)ticks;
+                return NULL;
+            }
+        }
         if (tests > 1 && tests <= SIZE_MAX/tests && x < l->m.port_of_len && x-l->m.band_first >= l->m.banded) {
             c->votes = room_for(c->votes,&c->vote_cap,l->m.port_of_len,sizeof *c->votes);
             memset(c->votes,0,l->m.port_of_len*sizeof *c->votes);
@@ -1528,6 +1542,7 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
     m->future = future(h);
     size_t said = choice ? simplex_clamp(m,choice) : simplex_step(m,NONE), most = m->most_flow, sym = said;
     m->future = m->local = NULL, m->waiting = NULL;
+    m->spell_port = m->spell_time = 0;
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].follow(h->knower[i].self, said);
     cut_taken(h);
     for (size_t k = 0; k < h->n; k++) { /* each level's run moves on; where it ends its unit closes and goes up */
@@ -1984,8 +1999,6 @@ static wide shares_apart(const size_t *c1, const size_t *c2, size_t K, size_t *t
 
 /* The cut, read off her medium's counts and the binder's own (holarchy.h), into sep, rest and space. */
 static void cut_of(Registers *r, bool *sep, bool *rest, size_t *space) {
-    for (size_t b = 0; b < r->kinds; b++)
-        r->said[b] = r->rests && r->rests(r->rests_of, b) ? 1 + 1 + 1 : r->bracket ? r->bracket(r->bracket_of, b) : 0;
     size_t K = r->kinds, *s1 = nought(K * K, sizeof *s1), *s2 = nought(K * K, sizeof *s2), *den = nought(K, sizeof *den), *order = nought(K, sizeof *order), n_order = 0;
     wide *num = nought(K, sizeof *num);
     simplex_pairs_before(&r->h->lv[0].m, K, s1, s2);
@@ -2129,10 +2142,24 @@ static void cut_read(Registers *r) { /* a cut read: two that agree settle it; on
     free(sep), free(rests);
 }
 
-static bool cut_moved(Registers *r) { /* settled, the caller's brackets and rests asked again: whether they moved */
-    bool moved = false;
-    for (size_t b = 0; b < r->kinds && !moved; b++)
-        moved = r->said[b] != (r->rests && r->rests(r->rests_of, b) ? 1 + 1 + 1 : r->bracket ? r->bracket(r->bracket_of, b) : 0);
+/* Read the other clocks once, in the same moment as the
+ * current pair and triple counts. Placed codes have priority.
+ * No choice of an exterior symbol overrides a bracket. */
+static bool read_boundaries(Registers *r) {
+    size_t K = r->kinds;
+    size_t *next = nought(K,sizeof *next);
+    bool fixed = false;
+    for (size_t b = 0; b < K; b++) {
+        if (r->rests && r->rests(r->rests_of,b)) next[b] = 1+1+1, fixed = true;
+        else if (r->bracket) next[b] = r->bracket(r->bracket_of,b);
+    }
+    if (r->two_sided && !fixed) {
+        size_t b = exposure_rest(K,r->pair,r->tri,r->was_any ? r->was_rest : NULL);
+        if (b != NONE && !next[b]) next[b] = 1+1+1;
+    }
+    bool moved = memcmp(next,r->said,K*sizeof *next) != 0;
+    memcpy(r->said,next,K*sizeof *next);
+    free(next);
     return moved;
 }
 
@@ -2141,7 +2168,7 @@ void holarchy_registers_read(Holarchy *h) {
     Registers *r = h->binder;
     if (!r || !r->wants) return;
     r->wants = false;
-    bool moved = !r->settled || cut_moved(r);
+    bool moved = read_boundaries(r) || !r->settled;
     if (!moved) { /* settled: read again where level 0's own cut has moved since, not only the brackets and rests (settled on the
                    * written digits' raster lines, cut at their ends alone, the binder never took the space or the full stop of the
                    * schools heard after them, and bound no name in a line: 383 clauses to none on the December rung) */

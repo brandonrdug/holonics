@@ -3373,6 +3373,26 @@ static void durations(const Simplex *s, size_t *drive, size_t live) {
     free(tmp), free(order);
 }
 
+/* A distinct cell certified a whole unit. All its letters share
+ * one allowance to differ. Reserve one position at each live exit.
+ * In the remaining text keep floor(outside / clock) on the other
+ * ports in their current proportions. Keep the sensory band intact. */
+static void spelling(const Simplex *s, size_t *drive) {
+    size_t keep = s->spell_port;
+    if (keep >= s->n_ports || !drive[keep] || s->port_sym[keep]-s->band_first < s->banded) return;
+    size_t outside = 0;
+    for (size_t p = 0; p < s->n_ports; p++)
+        if (p != keep && drive[p] && s->port_sym[p]-s->band_first >= s->banded)
+            outside += drive[p]-1;
+    if (!outside) return;
+    Quota q = {outside/s->spell_time,outside,0};
+    for (size_t p = 0; p < s->n_ports; p++)
+        if (p != keep && drive[p] && s->port_sym[p]-s->band_first >= s->banded)
+            drive[p] = 1+quota_take(&q,drive[p]-1);
+    if (q.phase) refuse("an unresolved spelling");
+    drive[keep] += outside-q.budget;
+}
+
 /* Carry the incoming flow through its possible contacts. Reserve a
  * place for every live port. Only the band's aggregate is divided
  * again, in the original proportions. With k >= 2 live ports on a
@@ -3411,6 +3431,7 @@ static void resolve(const Simplex *s, size_t *drive) {
      * the original choice. No stage buys a second outside budget. */
     if (s->local) corroborated(s,drive,s->local);
     if (s->future) corroborated(s,drive,s->future);
+    if (s->spell_time) spelling(s,drive);
     if (s->waiting) depart(s,drive);
 }
 
