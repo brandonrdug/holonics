@@ -628,6 +628,26 @@ by the same factor (k+b)Z. Its current per squared mass is k/(k+b) of the previo
 positive mass and nonnegative parts with positive sum. The [current identities](../lean/HolonicsResearch/HNN/CrossingCurrent.lean)
 clear the denominators before doing any subtraction.
 
+**Which part can go through the middle?** In a record of three observations X, Y, T,
+let $M_y$ count the outside pair X, T when Y is y. Write $s_y$ for the
+mass at y. Use just the observed middle values. Choose a common multiple d of
+their masses and set $w_y=d/s_y$. The same three observations define three
+two-way tables, each with total mass Z. Their currents obey the exact identity
+
+$$
+d Z D_{XT}(i,j) =
+\sum_y w_y \left[ D_{XY}(i,y)D_{YT}(y,j) + Z^2 D(M_y)_{ij} \right].
+$$
+
+The first term follows two measured links. The second measures what knowing the
+earlier observation still contributes once the middle is given. If the first
+term vanishes at each y and the outside current is nonzero, some middle value
+must hide a finer distinction. In 0011 the middle bit transmits nothing by
+itself. Each of its two values leaves the earlier bit decisive. This is a
+[test of the projection](../lean/HolonicsResearch/HNN/CrossingCurrent.lean)
+on observed triples. A difference between two completions of the record can
+still depend on an unobserved event.
+
 **How many directions must cross?** Over a field in which Z is nonzero, the range of M splits
 into the line through r and the range of D. Consequently
 
