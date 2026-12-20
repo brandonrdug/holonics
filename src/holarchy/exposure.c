@@ -213,6 +213,7 @@ void exposure_free(Exposure *s) {
 
 void exposure_io(Io *io, Exposure *s) {
     Runs *r = &s->address;
+    if (!io->out) runs_drop_column(r);
     io_word(io,"exposure");
     io_size(io,&s->limit), io_size(io,&s->opened), io_size(io,&s->closed), io_size(io,&s->renewed);
     io_run(io,&r->node,&r->n_nodes,&r->node_cap,sizeof *r->node);

@@ -1096,6 +1096,11 @@ static bool run_ends(const Holarchy *h, size_t k, const Level *L, const Run *r, 
     return most < r->held - (r->held >> 1);
 }
 
+static void collect_top(Level *t) {
+    t->out = room_for(t->out, &t->out_cap, t->n_begun, sizeof *t->out);
+    simplex_moment_end(&t->m, t->out);
+}
+
 /* A moment of level k: each place's (place[i] hearing sym[i]) level 0 lent what level 1 lends it, or its unit heard into the hold;
  * the level hears them at once; the places whose certainty halved close a unit, and those units are the next moment above. */
 static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, const size_t *sym) {
@@ -1208,7 +1213,15 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     if (nc && k + 1 < h->n) level_moment(h, k + 1, nc, L->cut, unit);
     if (k == 1 && h->knows_above) above_heard(h, n, place, sym, asked);
     if (!top) crew_run(crew, n, runs_part, &mo); /* the runs found on every core, the new ones made in the places' order */
-    if (deferred) aside_end(beside);
+    Level *T = &h->lv[h->n - 1];
+    if (deferred) {
+        /* Finish both independent waves while the two readers
+         * still have the old tree. Publish the results to places
+         * only in the original order, after the join. */
+        simplex_moment_end(&L->m, L->out);
+        if (T->n_begun) collect_top(T);
+        aside_end(beside);
+    }
     for (size_t i = 0; i < n; i++) {
         Run *r = &L->places[place[i]];
         if (!top) r->at = L->cut[i] != NONE ? L->cut[i] : runs_child(&L->runs, r->at, sym[i], NONE);
@@ -1218,13 +1231,13 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     }
     if (!k) crew_run(crew, n, on_part, &mo);
     if (apart) { /* what each place heard, the card's moment ended */
-        simplex_moment_end(&L->m, L->out);
+        if (!deferred) simplex_moment_end(&L->m, L->out);
         for (size_t i = 0; i < n; i++) L->places[place[i]].prev = L->places[place[i]].held, L->places[place[i]].held = L->out[i].most;
     }
-    Level *T = &h->lv[h->n - 1];
     if (!k && T->n_begun) { /* the top's moment ended, and what each of its places heard */
         size_t m = T->n_begun;
-        T->out = room_for(T->out, &T->out_cap, m, sizeof *T->out), simplex_moment_end(&T->m, T->out), T->n_begun = 0;
+        if (!deferred) collect_top(T);
+        T->n_begun = 0;
         for (size_t i = 0; i < m; i++) {
             Run *r = &T->places[T->begun[i]];
             r->prev = r->held, r->held = T->out[i].most;
@@ -1318,6 +1331,7 @@ static void pin_unit(const Level *L, bool *pin, size_t u) {
 static void runs_compact(Holarchy *h, size_t k, size_t keep) {
     Level *L = &h->lv[k];
     Runs *R = &L->runs;
+    runs_drop_column(R);
     size_t n = R->n_nodes, live = n - R->n_gone;
     if (live <= keep) return;
     bool *pin = nought(n, sizeof *pin);
@@ -3062,7 +3076,12 @@ static void registers_hear_rest(void *self, size_t sym) { bound_heard(self, sym,
 static void registers_rest(void *self) { Registers *r = self; passage_rest(reach_at(r, r->here)); }
 static bool registers_says(void *self, size_t *tilt, size_t n_sym, size_t *state) { return bound_says(self, tilt, n_sym, state); }
 static bool registers_priced(void *self) { return ((Registers *)self)->priced; }
-static void registers_telling(void *self, bool many) { (void)self, (void)many; }
+static void registers_telling(void *self, bool many) {
+    if (!many) return;
+    Registers *r = self;
+    runs_column(&r->edges), runs_column(&r->cross);
+    runs_column(&r->condition.address), runs_column(&r->role.address);
+}
 static bool registers_says_at(void *self, size_t k, size_t *tilt, size_t n_sym, size_t *state) { /* many places tell nothing */
     return (void)self, (void)k, (void)tilt, (void)n_sym, (void)state, false;
 }
@@ -3259,6 +3278,7 @@ void holarchy_load(Holarchy *h, void *file) {
 static void io_row(Io *io, Row *w) { io_run(io, &w->at, &w->n, &w->cap, sizeof *w->at); }
 
 static void io_runs(Io *io, Runs *R) {
+    if (!io->out) runs_drop_column(R);
     io_run(io, &R->node, &R->n_nodes, &R->node_cap, sizeof *R->node); /* a node is words alone */
     io_run(io, &R->kid, &R->n_kid, &R->kid_cap, sizeof *R->kid), io_run(io, &R->gone, &R->n_gone, &R->gone_cap, sizeof *R->gone);
 }

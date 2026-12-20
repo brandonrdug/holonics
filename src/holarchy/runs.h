@@ -17,6 +17,7 @@ typedef struct {                      /* runs, a tree from node 0, the empty run
     Spelling *node;
     size_t n_nodes, node_cap;
     size_t *kid, n_kid, kid_cap;      /* the pool of each node's children in order */
+    size_t *symbols, symbol_cap;      /* derived labels of live children, at their offsets in kid */
     size_t *gone, n_gone, gone_cap;   /* the nodes let go (holarchy_compact), a parent of none each: taken again before new ones */
 } Runs;
 
@@ -30,15 +31,32 @@ static inline size_t new_node(Runs *R, size_t parent, size_t sym, size_t n) {
 
 static inline void runs_init(Runs *R, size_t n) { memset(R, 0, sizeof *R), (void)new_node(R, NONE, NONE, n); }
 
-static inline void runs_free(Runs *R) { free(R->node), free(R->kid), free(R->gone), memset(R, 0, sizeof *R); }
+static inline void runs_drop_column(Runs *R) { free(R->symbols), R->symbols = NULL, R->symbol_cap = 0; }
+
+static inline void runs_free(Runs *R) { free(R->node), free(R->kid), free(R->gone), free(R->symbols), memset(R, 0, sizeof *R); }
+
+/* The register searches the same trees at every place. Read the
+ * keys in pool order without an extra scattered node lookup at
+ * every bisection. Keep only on trees grown by runs_child. Drop
+ * before editing a list directly or reading a replacement tree. */
+static inline void runs_column(Runs *R) {
+    if (R->symbols || !R->n_kid) return;
+    R->symbols = room_for(R->symbols,&R->symbol_cap,R->n_kid,sizeof *R->symbols);
+    for (size_t j = 0; j < R->n_nodes; j++) {
+        const Spelling *p = R->node+j;
+        for (size_t c = p->kid_off; c < p->kid_off + p->kid_len; c++)
+            R->symbols[c] = R->node[R->kid[c]].sym;
+    }
+}
 
 static inline size_t runs_halve(const Runs *R, size_t at, size_t sym, size_t *lo) { /* the child of `at` by sym, or NONE and where it goes */
     size_t hi = R->node[at].kid_len;
     *lo = 0;
     while (*lo < hi) {
-        size_t mid = *lo + ((hi - *lo) >> 1), c = R->kid[R->node[at].kid_off + mid];
-        if (R->node[c].sym == sym) return c;
-        if (R->node[c].sym < sym) *lo = mid + 1;
+        size_t mid = *lo + ((hi - *lo) >> 1), at_mid = R->node[at].kid_off + mid;
+        size_t key = R->symbols ? R->symbols[at_mid] : R->node[R->kid[at_mid]].sym;
+        if (key == sym) return R->kid[at_mid];
+        if (key < sym) *lo = mid + 1;
         else hi = mid;
     }
     return NONE;
@@ -58,11 +76,20 @@ static inline size_t runs_child(Runs *R, size_t at, size_t sym, size_t n) { /* t
         R->kid = nought_for(R->kid, &R->kid_cap, R->n_kid, sizeof *R->kid); /* a run's room not yet a child's holds nought: a state is
                                                                               * written whole and the same each time */
         if (R->node[at].kid_len) memcpy(R->kid + noff, R->kid + R->node[at].kid_off, R->node[at].kid_len * sizeof *R->kid);
+        if (R->symbols) {
+            R->symbols = room_for(R->symbols,&R->symbol_cap,R->n_kid,sizeof *R->symbols);
+            if (R->node[at].kid_len) memcpy(R->symbols+noff,R->symbols+R->node[at].kid_off,R->node[at].kid_len*sizeof *R->symbols);
+        }
         R->node[at].kid_off = noff, R->node[at].kid_cap = ncap;
     }
     k = new_node(R, at, sym, n);
     size_t *kid = R->kid + R->node[at].kid_off;
     memmove(kid + lo + 1, kid + lo, (R->node[at].kid_len - lo) * sizeof *kid);
+    if (R->symbols) {
+        size_t *keys = R->symbols + R->node[at].kid_off;
+        memmove(keys+lo+1,keys+lo,(R->node[at].kid_len-lo)*sizeof *keys);
+        keys[lo] = sym;
+    }
     kid[lo] = k, R->node[at].kid_len++;
     return k;
 }

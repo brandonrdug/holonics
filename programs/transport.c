@@ -216,6 +216,44 @@ static void onset_check(void) {
     holarchy_free(&h);
 }
 
+/* Only derived labels differ. Compare the choices, fresh insertions
+ * and saved bytes, then reload over a different indexed tree. */
+static void column_check(void) {
+    Exposure a = {0}, b = {0};
+    runs_column(&b.address);
+    for (size_t i = 0; i < 8192; i++) {
+        size_t key[] = {i % 3 ? i*97 % 251 : SIZE_MAX-i%5, (i/3)%23, (i/97)%31};
+        size_t x,y,hit = (i/3)%2;
+        if (i%29 == 0) runs_drop_column(&b.address);
+        if (i%7 == 0 || i == 8191) runs_column(&b.address);
+        size_t old = exposure(&a,key,3,hit,&x), next = exposure(&b,key,3,hit,&y);
+        if (x != y || old != next || a.address.n_nodes != b.address.n_nodes)
+            refuse("a changed ordered search");
+        for (size_t at = 0; at < 3; at++)
+            if (runs_find(&a.address,0,key[at]) != runs_find(&b.address,0,key[at]))
+                refuse("a different address in search order");
+    }
+    FILE *left = tmpfile(), *right = tmpfile();
+    if (!left || !right || !b.address.symbols) refuse("a missing search comparison");
+    exposure_io(&(Io){left,true},&a), exposure_io(&(Io){right,true},&b);
+    rewind(left), rewind(right);
+    for (;;) {
+        int x = getc(left), y = getc(right);
+        if (x != y || ferror(left) || ferror(right)) refuse("a changed saved exposure");
+        if (x == EOF) break;
+    }
+    size_t added = 10000;
+    (void)exposure(&b,&added,1,1,NULL);
+    if (runs_find(&b.address,0,added) == NONE) refuse("a missing insertion");
+    rewind(left);
+    exposure_io(&(Io){left,false},&b);
+    if (b.address.symbols || b.address.symbol_cap) refuse("an index from a later state");
+    runs_column(&b.address);
+    if (runs_find(&b.address,0,added) != NONE) refuse("a future label after reloading");
+    fclose(left), fclose(right);
+    exposure_free(&a), exposure_free(&b);
+}
+
 static void boundary_check(void) {
     enum { K=5, PAIRS=K*K, TRIPLES=K*PAIRS };
     size_t pair[PAIRS] = {0}, tri[TRIPLES] = {0}, mirror[TRIPLES] = {0};
@@ -507,7 +545,7 @@ static void check(Card *card) {
     paired_check();
     onset_check();
     exchange_check();
-    boundary_check(), prior_check(), recycled_check(), parts_check();
+    column_check(), boundary_check(), prior_check(), recycled_check(), parts_check();
     hearing_check(card);
     cohort_check();
     compare_check(card);
