@@ -4,7 +4,7 @@ The streaming matcher tests use the same optional pyahocorasick package
 as private data preparation. No private source files are needed.
 """
 import importlib.util
-from itertools import groupby
+from itertools import accumulate, combinations, groupby, product
 import json
 import os
 from pathlib import Path
@@ -33,6 +33,85 @@ class Fixture(unittest.TestCase):
         self.root = Path(temp.name)
         self.panel = self.root / "panel.tsv"
         self.panel.write_bytes(b"seen+:0\ta\tb\nbooks:1\tstart here\t" + bytes(range(65,91))*4 + b"\n")
+
+    def test_record_placement(self):
+        # Compare every order of two short lists and every arrangement
+        # of the long and short places. Count actual pairs of positions.
+        exe = Path(__file__).resolve().parent.parent/"build/athena_placement"
+        if not exe.is_file():
+            subprocess.run(["make","-s","build/athena_placement"],cwd=exe.parent.parent,check=True)
+
+        def paths(a,b):
+            for left in combinations(range(len(a)+len(b)),len(a)):
+                v,w = iter(a),iter(b)
+                yield tuple(next(v) if k in left else next(w) for k in range(len(a)+len(b)))
+
+        def compare(rows,m,forbidden=()):
+            length = sum(q+r for _,q,r in rows)
+            origin = tuple(range(len(rows)))
+            ends = tuple(k*length//m for k in range(1,m+1))
+            def score(order,edges):
+                place = [i for i,(a,b) in enumerate(zip((0,)+edges,edges)) for _ in range(a,b)]
+                total = at = 0
+                for k in order:
+                    _,q,r = rows[k]
+                    total += sum(place[i]==place[j] for i in range(at,at+q)
+                                 for j in range(at+q,at+q+r))
+                    at += q+r
+                return total
+            data = [m,len(rows),len(forbidden)]
+            for row in (*rows,*forbidden):
+                data.extend(row)
+            tape = " ".join(map(str,data)).encode()
+            def run(*args):
+                return tuple(map(int,subprocess.check_output([exe,*args],input=tape).split()))
+            def merit(order):
+                return score(order,ends),-sum(i>j for i,j in combinations(order,2))
+            choices = list(paths(*([i for i in origin if rows[i][0]==k] for k in (0,1))))
+            valid = [x for x in choices if not set(zip(x,x[1:])).intersection(forbidden)]
+            if valid:
+                order = run()
+                self.assertIn(order,valid)
+                self.assertEqual(merit(order),max(map(merit,valid)))
+            else:
+                self.assertNotEqual(subprocess.run([exe],input=tape,capture_output=True).returncode,0)
+            if forbidden:
+                for option in ("--cuts","--ascent"):
+                    self.assertNotEqual(subprocess.run([exe,option],input=tape,capture_output=True).returncode,0)
+                return
+            # Visit exactly the orders reachable without losing a pair,
+            # including detours and exchanges that preserve the score.
+            gains = {p:merit(p) for p in valid}
+            todo,seen = [origin],{origin}
+            while todo:
+                p = todo.pop()
+                for i in range(len(p)-1):
+                    q = p[:i]+(p[i+1],p[i])+p[i+2:]
+                    if q in gains and q not in seen and gains[q][0]>=gains[p][0]:
+                        seen.add(q)
+                        todo.append(q)
+            climb = run("--ascent")
+            self.assertIn(climb,seen)
+            self.assertEqual(gains[climb],max(gains[p] for p in seen))
+            short,n = divmod(length,m)
+            choices = [tuple(accumulate(x)) for x in paths([short]*(m-n),[short+1]*n)]
+            def cuts(v):
+                return score(origin,v),-sum(abs(i-j) for i,j in zip(v,ends,strict=True))
+            actual = run("--cuts")
+            self.assertIn(actual,choices)
+            self.assertEqual(cuts(actual),max(map(cuts,choices)))
+
+        for bits in product((0,1),repeat=4):
+            v = [(b,i%3+1,(2*i+b)%4+1) for i,b in enumerate(bits)]
+            for m in (1,2,3,4,5,7):
+                compare(v,m)
+            compare(v,3,[(0,1),(2,3)])
+        compare([(1,1,1)],2)
+        compare([(1,1,4),(1,3,2),(0,2,4),(0,1,1)],4,[(0,1),(2,3),(2,0),(0,2)])
+        for data in (b"0 1 0 0 1 1",b"1 1 0 0 0 1",b"1 1 0 2 1 1",b"1 1 0 0 2",
+                     b"1 1 0 0 1 2 extra",b"3 1 0 0 1 1",b"1 1 1 0 1 1 0 9",
+                     b"1 1 0 1 18446744073709551615 1"):
+            self.assertNotEqual(subprocess.run([exe],input=data,capture_output=True).returncode,0)
 
     def test_dispatch_only_retries_prelaunch_contention(self):
         dest = self.root/"a course"
@@ -151,6 +230,55 @@ class Fixture(unittest.TestCase):
         log.write_text(f"gauge choices=code:a {w}/0\n")
         with self.assertRaises(ValueError):
             progress.writing(self.root)
+
+    def test_closed_comparisons(self):
+        # The incoming price is solely a row and a column effect.
+        # Only the issued price includes a cost of changing donors.
+        panel,counts,control = {},{},{}
+        scale = 1<<progress.reads.FRACTION
+        for i in range(3):
+            for j in range(3):
+                k = f"{i}{j}"
+                panel[k] = bytes([65+j,97+i]),bytes([49+i])
+                price = (3*i+j)*scale
+                counts[k] = [(price,price+(i!=j)*scale)]
+                control[k] = [(price//2,price//2)]
+        rows = [["all","00","01","02","1","0","1"],
+                ["all","11","12","10","1","0","1"],
+                ["all","22","20","21","1","0","1"]]
+        def read(batch):
+            return list(progress.cycles((panel,counts),(panel,control),batch))
+        _,flow,arc = read(rows)
+        self.assertEqual(flow[4:],[0]*7+[0,3,0])
+        self.assertEqual(arc[4:],[1000000,0]+[1000000]*5+[3,0,0])
+        self.assertEqual(read(rows),read(list(reversed(rows))))
+        for batch in ([],iter(()),rows[1:],rows+[rows[0]],[["all"]]):
+            with self.assertRaises(ValueError):
+                read(batch)
+        for idx,bad in ((0,""),(1,"11"),(2,"00"),(2,"02"),(3,"00"),(4,"0"),(4,"-1"),(6,"2")):
+            changed = [list(r) for r in rows]
+            changed[0][idx] = bad
+            with self.assertRaises(ValueError):
+                read(changed)
+        with self.assertRaises(ValueError):
+            read([r[:4]+["0"]+r[5:] for r in rows])
+        del counts["02"]
+        with self.assertRaises(ValueError):
+            read(rows)
+
+    def test_splice_matches_direct_assignment(self):
+        p = {0:1,1:2,2:0,3:4,4:3}
+        n = {k:1+(k>2) for k in p}
+        def cost(i,j):
+            return (i-j)**3+j**2+2*i
+        one = {k:cost(k,v)-cost(k,k) for k,v in p.items()}
+        two = {k:cost(k,p[v])-cost(k,k) for k,v in p.items()}
+        totals = list(progress.close_prices(p,n,one,two))
+        self.assertEqual(totals[0],(sum(one.values()),sum(n.values())))
+        for drop,actual in zip(p.values(),totals[1:],strict=True):
+            q = {k:(p[drop] if v==drop else v) for k,v in p.items() if k!=drop}
+            self.assertEqual(set(q),set(q.values()))
+            self.assertEqual(actual,(sum(cost(k,v)-cost(k,k) for k,v in q.items()),sum(n[k] for k in q)))
 
     def test_repeated_prompt_is_blind_to_future(self):
         (self.root/"ask.tsv").write_bytes(b"code:a\tq\tX\tAB\ncode:b\tq\tXY\tACD\n")

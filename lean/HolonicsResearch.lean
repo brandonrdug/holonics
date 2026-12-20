@@ -1523,6 +1523,14 @@ import HolonicsResearch.HNN.Occupation
 import HolonicsResearch.HNN.WithdrawnPrice
 import HolonicsResearch.HNN.PrefixSupport
 import HolonicsResearch.HNN.DelayWindows
+import HolonicsResearch.HNN.ClosedComparison
+import HolonicsResearch.HNN.ReturnBoundary
+import HolonicsResearch.HNN.Placement
+import HolonicsResearch.HNN.Friction
+import HolonicsResearch.HNN.PreservedPhase
+import HolonicsResearch.HNN.ReciprocalPrice
+import HolonicsResearch.HNN.SharedPlace
+import HolonicsResearch.HNN.NestedPhase
 import HolonicsResearch.HNN.OrientedEnergy
 import HolonicsResearch.HNN.Partition
 import HolonicsResearch.HNN.NormalPhases
