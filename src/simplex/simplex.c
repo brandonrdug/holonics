@@ -3290,6 +3290,70 @@ static void corroborated(const Simplex *s, size_t *drive, const Agreement *votes
     if (phase || given != budget) refuse("a missing return");
 }
 
+/* Greatest integer strictly below (g/d)² for positive g and d.
+ * The margin g can already occupy two spans. Write g = qd + r,
+ * qr = md + c. The square has q²+2m whole units, then r² and
+ * two copies of cd in units of d². Carry without ever adding
+ * two full remainders. The result is below the square of the
+ * departure count since g/d is at most that count. */
+static unsigned __int128 strict_square(unsigned __int128 g, size_t d) {
+    typedef unsigned __int128 Wide;
+    Wide q = g/d, r = g%d, m = q*r/d, piece = (q*r%d)*d;
+    Wide whole = q*q+m+m, phase = r*r, turn = (Wide)d*d;
+    for (size_t k = 0; k <= 1; k++) {
+        if (phase >= turn-piece) phase -= turn-piece, whole++;
+        else phase += piece;
+    }
+    return whole - (phase == 0);
+}
+
+/* A place with x departures in y trials removes at most
+ * (total-exits)*x from the positive margin since y >= x. Cauchy
+ * bounds the sum of x over any k places by sqrt(k*diagonal).
+ * This is a sufficient certificate for deleting complete places. */
+size_t simplex_exit_radius(const Departures *a, size_t exits, size_t total) {
+    typedef unsigned __int128 Wide;
+    if (a->exits > a->trials || exits > total || a->diagonal < a->exits ||
+        a->diagonal > (Wide)a->exits*a->exits) refuse("an impossible departure count");
+    Wide x = (Wide)a->exits*total, y = (Wide)a->trials*exits;
+    if (x <= y) return 0;
+    return (size_t)(strict_square(x-y,total-exits)/a->diagonal);
+}
+
+/* Repetitions reached from a known beginning have their own remaining
+ * lifetime. Release excess continuation only if the higher departure
+ * rate survives the loss of at least one whole place. Give the present
+ * decision one voice beside each certified withdrawal. */
+static void depart(const Simplex *s, size_t *drive) {
+    typedef unsigned __int128 Wide;
+    const Departures *a = s->waiting;
+    if (!a->exits || s->repeated >= s->port_of_len) return;
+    size_t at = s->port_of[s->repeated];
+    if (at == NONE || drive[at] <= 1 || s->repeated-s->band_first < s->banded) return;
+    size_t returning = drive[at]-1, outside = 0, other = 0;
+    for (size_t p = 0; p < s->n_ports; p++) {
+        if (p == at || !drive[p] || s->port_sym[p]-s->band_first < s->banded) continue;
+        outside += drive[p]-1, other += drive[p];
+    }
+    if (!other) return;
+    size_t spare = returning+outside;
+    size_t r = simplex_exit_radius(a,outside,spare);
+    if (!r) return;
+    Wide gap = (Wide)spare*a->exits - (Wide)outside*a->trials;
+    /* r < exits <= trials. Retain ceil(gap/(r+1)) before dividing
+     * by trials, so the product r*gap never has to fit. */
+    Wide kept = gap/(r+1) + (gap%(r+1) != 0);
+    size_t give = (size_t)((gap-kept)/a->trials);
+    if (!give) return;
+    if (give > returning) refuse("an overdrawn return");
+    drive[at] -= give;
+    Quota q = {give,other,0};
+    for (size_t p = 0; p < s->n_ports; p++)
+        if (p != at && drive[p] && s->port_sym[p]-s->band_first >= s->banded)
+            drive[p] += quota_take(&q,drive[p]);
+    if (q.phase) refuse("an unfinished departure");
+}
+
 /* Two different live ports can meet in every phase where either
  * is open. Their duration is the greater of the two flows. Sum
  * over peers in one descending sweep. Earlier peers supply their
@@ -3347,6 +3411,7 @@ static void resolve(const Simplex *s, size_t *drive) {
      * the original choice. No stage buys a second outside budget. */
     if (s->local) corroborated(s,drive,s->local);
     if (s->future) corroborated(s,drive,s->future);
+    if (s->waiting) depart(s,drive);
 }
 
 static size_t write_port(Simplex *s, const size_t *tilt, size_t from, size_t to, Choice *choice) {
@@ -3734,6 +3799,12 @@ static void told(Simplex *s, size_t k, const size_t *tilt, size_t n_sym, bool wh
         size_t m = product(sum(s->flow[p], 1, "a told flow"), over >> (half >> 1), "a told mass") >> (half >> 1);
         if (m) port[n] = p, mass[n++] = m;
     }
+    /* A repeated event is no longer the sole continuation if
+     * its observed departures survive deleting a whole place.
+     * Withdraw this exclusive proposal before closing the wave.
+     * The live lower alternatives still decide where to go. */
+    if (s->waiting && whole && !least && n == 1 && s->port_sym[port[0]] == s->repeated &&
+        simplex_exit_radius(s->waiting,0,1)) n = 0;
     if (n) {
         simplex_lend(s, SIMPLEX_TOLD + k, port, mass, n);
         Lent *l = &s->lent[SIMPLEX_TOLD + k];

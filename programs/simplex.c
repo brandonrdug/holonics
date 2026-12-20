@@ -380,8 +380,61 @@ static void check_phases(void) {
             }
 }
 
+/* Compare with direct multiplication at small sizes, including
+ * strict equality, and with known results one below a full span.
+ * Check the actual ports after release with the band in the middle. */
+static void check_departures(void) {
+    for (size_t n = 0; n <= 9; n++) for (size_t v = 0; v <= n; v++)
+        for (size_t z = 0; z <= v; z++) {
+            Departures a = {n,v,z*z+(v-z)*(v-z)};
+            for (size_t t = 1; t <= 11; t++) for (size_t f = 0; f <= t; f++) {
+                size_t gap = t*v > f*n ? t*v-f*n : 0, r = 0;
+                while ((r+1)*(t-f)*(t-f)*a.diagonal < gap*gap) r++;
+                if (simplex_exit_radius(&a,f,t) != r) refuse("a changed withdrawal radius");
+            }
+        }
+    Departures full = {NONE,NONE,NONE};
+    if (simplex_exit_radius(&full,0,NONE) != NONE-1 ||
+        simplex_exit_radius(&full,NONE-1,NONE) != NONE-1) refuse("a truncated radius");
+    full.diagonal = (unsigned __int128)NONE*NONE;
+    if (simplex_exit_radius(&full,0,NONE)) refuse("an equality admitted as strict");
+
+    size_t symbol[] = {2,0,4,5,1,3}, of[] = {1,4,0,5,2,3}, flow[] = {17,3,0,4,1,39};
+    size_t base[6], d[6];
+    Simplex s = {.resolved=true,.wave=64,.flow=flow,.n_ports=6,.port_sym=symbol,.banded=2,
+                 .port_of=of,.port_of_len=6,.repeated=3};
+    simplex_drives(&s,base);
+    size_t f = base[0]+base[3]-2, t = f+base[5]-1, moved = 0;
+    for (size_t n = 1; n <= 12; n++) for (size_t v = 0; v <= n; v++) {
+        Departures a = {n,v,v};
+        size_t r = simplex_exit_radius(&a,f,t);
+        size_t give = r ? r*(t*v-f*n)/((r+1)*n) : 0;
+        moved += give;
+        s.waiting = &a;
+        simplex_drives(&s,d);
+        if (d[1] != base[1] || d[4] != base[4] || d[2] || !d[5] || d[5]+give != base[5] ||
+            d[0] != base[0]+give*base[0]/(f+2) || d[0]+d[3] != f+2+give)
+            refuse("a misplaced departure");
+    }
+    if (!moved) refuse("no departure tested");
+
+    /* An exclusive reading can erase every alternative before the
+     * last division. Withdraw only a repetition with two witnesses. */
+    simplex_init(&s,NULL);
+    simplex_step(&s,0), simplex_step(&s,1);
+    size_t tilt[] = {0,s.wave};
+    Departures a = {3,2,2};
+    s.repeated = 1, s.waiting = &a;
+    simplex_tell_whole(&s,0,tilt,2);
+    if (s.n_told) refuse("an unsupported monopoly");
+    a.diagonal = 4;
+    simplex_tell_whole(&s,0,tilt,2);
+    if (s.n_told != 1) refuse("a release without witnesses");
+    simplex_free(&s);
+}
+
 int main(int argc, char **argv) {
-    check_returns(), check_boundary(), check_phases();
+    check_returns(), check_boundary(), check_phases(), check_departures();
     Card *card = NULL;
     bool books_mode = false;
     const char *books_path = NULL;

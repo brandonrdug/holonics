@@ -3,6 +3,7 @@
     python3 tools/athena_progress.py DIR/p00 DIR/p02 DIR/p08 DIR/p32
     python3 tools/athena_progress.py contrast PAIRED EXCHANGED RANGES.tsv
     python3 tools/athena_progress.py continuity FIRST.bin REPORT [REPORT ...]
+    python3 tools/athena_progress.py repeats REPORT [REPORT ...]
 
 The exclusion screen protects aligned reference windows. The provenance
 receipt separately finds *all* literal text windows of that width, including
@@ -33,11 +34,18 @@ the length of the reference, without the prompt, and counts the thirds
 most cheaply described by the expected source. The reference itself is
 tested too. The resulting style scores cannot establish correctness
 or understanding.
+
+Repeats reads the full free writes, including all nonprinting bytes.
+Spaces count only in runs of at least eight. A double is an exact
+immediate recurrence of a block of at least 24 bytes. Count leftmost
+longest nonoverlapping doubles, including both halves. Some repetitions
+are correct, especially in code. Thresholds here only describe output.
 """
 from collections import Counter, defaultdict
 import csv
 from functools import cache
 from pathlib import Path
+import re
 import sys
 
 from athena_screen import LONG, unescape
@@ -183,6 +191,36 @@ def writing(folder):
     return panel, costs
 
 
+def repeats(folders):
+    original = None
+    yield ["report","rows","bytes","spaces","max_spaces","doubled_rows",
+           "nonblank_doubled_rows","doubled_bytes","max_double"]
+    for folder in folders:
+        panel, _, writes = issued(folder)
+        if not writes:
+            raise ValueError("missing free writes")
+        expected = panel,{k:len(v) for k,v in writes.items()}
+        if original is None:
+            original = expected
+        elif original != expected:
+            raise ValueError("different questions or free write lengths")
+        total = spaces = longest = rows = nonblank = doubled = largest = 0
+        for text in writes.values():
+            total += len(text)
+            for run in re.finditer(rb" {8,}",text):
+                spaces += len(run[0])
+                longest = max(longest,len(run[0]))
+            seen = marked = False
+            for block in re.finditer(rb"(.{24,})\1",text,re.S):
+                seen = True
+                marked |= bool(block[1].strip())
+                doubled += len(block[0])
+                largest = max(largest,len(block[0]))
+            rows += seen
+            nonblank += marked
+        yield [str(folder),len(writes),total,spaces,longest,rows,nonblank,doubled,largest]
+
+
 def trigrams(block):
     b = memoryview(block)
     return ((x << 16) + (y << 8) + z for x,y,z in zip(b,b[1:],b[2:]))
@@ -304,7 +342,9 @@ def contrast(paired, exchanged, ranges):
 if __name__ == "__main__":
     if len(sys.argv)<3:
         raise SystemExit(__doc__)
-    if sys.argv[1] == "continuity":
+    if sys.argv[1] == "repeats":
+        result = repeats(map(Path,sys.argv[2:]))
+    elif sys.argv[1] == "continuity":
         if len(sys.argv) < 4:
             raise SystemExit(__doc__)
         result = continuity(Path(sys.argv[2]),map(Path,sys.argv[3:]))

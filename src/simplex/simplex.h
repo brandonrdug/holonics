@@ -157,6 +157,11 @@ typedef struct { size_t said, flow, most; } Heard;
  * mass. Only the cross terms involve two distinct witnesses. */
 typedef struct { size_t mass, diagonal; } Agreement;
 
+/* Every opportunity has a known successor. The diagonal groups
+ * departures by their whole place before taking the square. */
+typedef struct { size_t trials, exits; unsigned __int128 diagonal; } Departures;
+size_t simplex_exit_radius(const Departures *a, size_t exits, size_t total);
+
 /* The medium laid on the card (simplex_lay), where moments are heard a lane a place: a vertex as M_FIELDS words, its edges' and its
  * faces' pools as runs (a run's room the least Fibonacci number at or above its length, as on the cores), each edge its port, its count and its node of its vertex's running sums, its edges in the order of their ports but for a tail
  * of new ones no longer than the square root of its run (merged in when it grows past it), and each face one word (its vertex, whose last is its port),
@@ -382,6 +387,8 @@ typedef struct Simplex {
     bool resolved;               /* retain a place per positive port through the final allocation */
     const Agreement *future;     /* historical continuations by symbol, during one choice */
     const Agreement *local;      /* transitions in the same neighbourhood, before fixing the suffix */
+    const Departures *waiting;   /* departures at this age of a repeated unit */
+    size_t repeated;
     bool plain;                  /* her mouth drives each port by its flow alone (nothing comes back from ahead: an open stretch),
                                   * not by its flow met by itself; a pixel's kinds, a turn that closes, still drive as their flow met
                                   * by itself, shared by their flows */

@@ -581,6 +581,74 @@ static const Agreement *local_moves(Holarchy *h, size_t node) {
     return b->vote;
 }
 
+/* edge follows n units. Take the shortest square suffix with
+ * room for an observation before its start. A two-unit cycle
+ * must not also buy observations of a four-unit cycle. */
+static size_t first_lap(const size_t *v, size_t n, size_t edge, size_t most) {
+    for (size_t p = 1; p <= (n >> 1) && p <= most; p++) {
+        if (v[n-p] != edge) continue;
+        size_t j = 1;
+        while (j < p && v[n-j] == v[n-j-p]) j++;
+        if (j == p) return p;
+    }
+    return 0;
+}
+
+/* Compare a unit with the one p positions back. An uninterrupted
+ * run of matches is a clock. Its origin was observed only if a
+ * mismatch preceded it. Read a departure at a complete boundary,
+ * after a full return, using the letter that would be repeated. */
+static void read_laps(const Holarchy *h, size_t p, Durations *d) {
+    const Level *l = h->lv;
+    const Hold *t = &h->hold;
+    const Crossings *a = &t->past;
+    d->read = true;
+    for (size_t site = 0; site < a->places; site++) {
+        const size_t *v = site == t->here ? t->seq : t->place[site].seq;
+        size_t age = 0;
+        bool known = false;
+        for (size_t i = p; i+1 < a->length[site]; i++) {
+            if (v[i] != v[i-p]) { age = 0, known = true; continue; }
+            if (!known || ++age < p || first_lap(v,i,v[i],p-1)) continue;
+            if (v[i] >= l->n_units || separator_unit(h,l->unit_node[v[i]]) == NONE) continue;
+            size_t x = next_letter(l,0,v[i+1-p]), y = next_letter(l,0,v[i+1]);
+            if (x == NONE || y == NONE || x-l->m.band_first < l->m.banded ||
+                y-l->m.band_first < l->m.banded) continue;
+            hold_exposure(d,age,site,x != y);
+        }
+    }
+}
+
+/* Only a complete unit can be known to have repeated. Its age
+ * starts at a witnessed entry from a different unit. A question
+ * alone has yet to receive a return from the writer. */
+static void waiting(Holarchy *h) {
+    Level *l = h->lv;
+    Simplex *s = &l->m;
+    if (!s->resolved || !h->voiced || !h->n_wrote || h->n_wrote <= h->wrote_from) return;
+    size_t at = l->places[h->here].at, edge = separator_unit(h,at);
+    if (edge == NONE) return;
+    Hold *t = &h->hold;
+    size_t n = h->n_wrote, p = first_lap(h->wrote,n,edge,t->span);
+    if (!p) return;
+    size_t age = p;
+    while (age+p <= n && h->wrote[n-age] == h->wrote[n-age-p]) age++;
+    if (age+p > n) return;
+    if (!t->past.start) hold_index(t,h->asking ? h->asked_from : h->prompt_at);
+    if (p == 1) {
+        s->repeated = l->runs.node[at].sym;
+        s->waiting = hold_duration(t,edge,age);
+    } else {
+        size_t x = next_letter(l,0,h->wrote[n+1-p]);
+        if (x == NONE || x-s->band_first < s->banded) return;
+        Crossings *a = &t->past;
+        a->lap = nought_for(a->lap,&a->lap_cap,p+1,sizeof *a->lap);
+        Durations *d = a->lap+p;
+        if (!d->read) read_laps(h,p,d);
+        if (age < d->cap) s->waiting = &d->at[age].record, s->repeated = x;
+    }
+}
+
 static const Agreement *future(Holarchy *h) {
     Hold *t = &h->hold;
     Crossing *c = &h->crossing;
@@ -1379,10 +1447,11 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
         h->say_began = true, h->said_units = 0;
         hold_class(h, hold_begin(t, t->seq + from, t->n_seq - from));
     }
+    waiting(h);
     h->saying = true, knowers_tell(h, true, false), h->saying = false;
     m->future = future(h);
     size_t said = choice ? simplex_clamp(m,choice) : simplex_step(m,NONE), most = m->most_flow, sym = said;
-    m->future = m->local = NULL;
+    m->future = m->local = NULL, m->waiting = NULL;
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].follow(h->knower[i].self, said);
     cut_taken(h);
     for (size_t k = 0; k < h->n; k++) { /* each level's run moves on; where it ends its unit closes and goes up */

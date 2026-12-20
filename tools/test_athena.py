@@ -76,6 +76,22 @@ class Fixture(unittest.TestCase):
         with self.assertRaises(ValueError):
             progress.writing(self.root)
 
+    def test_repeats_keep_raw_octets_and_both_halves(self):
+        (self.root/"ask.tsv").write_bytes(b"code:a\tq\tX\tA\ncode:b\tp\tY\tB\n")
+        log = self.root/"ask.err"
+        unit = bytes(range(24))
+        def write(x):
+            log.write_text(f"gauge octets=code:a {x.hex()}\ngauge octets=code:b {(b' '*49).hex()}\n")
+        write(unit*2+b" "*8+unit[:23]*2)
+        rows = list(progress.repeats([self.root]))
+        self.assertEqual(rows[1][1:],[2,151,57,49,2,1,96,48])
+        def reports():
+            yield self.root
+            write(unit)
+            yield self.root
+        with self.assertRaises(ValueError):
+            list(progress.repeats(reports()))
+
     def test_source_continuity_counts_blind_thirds(self):
         source = self.root/"first.bin"
         source.write_bytes(b"aaaaaabbbbbb")

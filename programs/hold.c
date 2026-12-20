@@ -121,8 +121,36 @@ static void partition_check(void) {
     hold_free(&h);
 }
 
+/* A repeated unit with two known departures in the first place
+ * and one in the second. A longer run arrives at the second age.
+ * A run cut off by the question has survived once, but its next
+ * decision cannot be read, even after the question is appended. */
+static void duration_check(void) {
+    Hold h = {.span=3,.n_sym=2};
+    const char *at[] = {"1110110110","01101110","0111"};
+    for (size_t p = 0; p < 3; p++) {
+        hold_enter(&h,p);
+        for (const char *s = at[p]; *s; s++) hold_heed(&h,*s == '1');
+    }
+    size_t end = h.n_seq;
+    hold_heed(&h,0);
+    hold_index(&h,end);
+    hold_heed(&h,1);
+    const Departures *first = hold_duration(&h,1,1), *second = hold_duration(&h,1,2);
+    if (!first || first->trials != 5 || first->exits != 3 || first->diagonal != 5 ||
+        !second || second->trials != 1 || second->exits != 1 || second->diagonal != 1)
+        refuse("a repeated unit crossed its history");
+    hold_index(&h,end+1);
+    second = hold_duration(&h,1,2);
+    if (!second || second->trials != 2 || second->exits != 2 || second->diagonal != 2)
+        refuse("a departure invisible after hearing it");
+    hold_unindex(&h);
+    if (hold_duration(&h,1,1)) refuse("a duration outlived its index");
+    hold_free(&h);
+}
+
 int main(int argc, char **argv) {
-    crossing_check(), partition_check();
+    crossing_check(), partition_check(), duration_check();
     Card *card = NULL; /* card=here: the processor standing in for the card; card: the card */
     for (int i = 1; i < argc; i++)
         if (!strcmp(argv[i], "card=here")) card = card_here();

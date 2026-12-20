@@ -47,10 +47,24 @@ typedef struct {
     size_t *seq, n, cap;
 } HoldPlace;
 
+typedef struct {
+    Departures record;
+    size_t site, here;
+} Duration;
+
+typedef struct {
+    Duration *at;
+    size_t cap;
+    bool read;
+} Durations;
+
 /* Addresses in the retained sequences, rebuilt before asking and never
  * extended with the question. Each location belongs to one place. */
 typedef struct {
     size_t *start, *at, *length, stride, places;
+    Durations *wait;             /* consecutive copies of one unit */
+    Durations *lap;              /* repeated runs of several units, by period */
+    size_t lap_cap;
 } Crossings;
 
 typedef struct {
@@ -86,6 +100,8 @@ typedef struct {
 
 void hold_index(Hold *h, size_t before); /* at h->here only the first before units belong to the history */
 void hold_unindex(Hold *h);
+void hold_exposure(Durations *d, size_t age, size_t site, bool exited); /* sites visited in order */
+const Departures *hold_duration(const Hold *h, size_t unit, size_t returns);
 typedef struct {
     size_t unit, seen, strongest, second;
     Agreement vote;

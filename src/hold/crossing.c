@@ -8,12 +8,51 @@
 #include <string.h>
 
 void hold_unindex(Hold *h) {
+    if (h->past.lap) {
+        for (size_t k = 0; k < h->past.lap_cap; k++) free(h->past.lap[k].at);
+        free(h->past.lap);
+    }
+    if (h->past.wait) {
+        for (size_t u = 0; u < h->n_sym; u++) free(h->past.wait[u].at);
+        free(h->past.wait);
+    }
     free(h->past.at), free(h->past.start), free(h->past.length);
     h->past = (Crossings){0};
 }
 
 static const size_t *sequence(const Hold *h, size_t p) {
     return p == h->here ? h->seq : h->place[p].seq;
+}
+
+/* A passage with j previous departures contributes another
+ * (j+1)²-j² to the diagonal. At all times this fits in two spans
+ * because the number of observed positions fits in one. */
+void hold_exposure(Durations *d, size_t age, size_t site, bool exited) {
+    d->at = nought_for(d->at,&d->cap,age+1,sizeof *d->at);
+    Duration *z = d->at+age;
+    z->record.trials++;
+    if (!exited) return;
+    if (z->site != site) z->site = site, z->here = 0;
+    z->record.exits++;
+    z->record.diagonal += (unsigned __int128)z->here+z->here+1;
+    z->here++;
+}
+
+/* A run contributes one exposure at each return with a known successor.
+ * An interval starting with the unit has an unknown onset. Its last
+ * unit has no observed exit. Count several exits observed at one
+ * place as a single source when considering its withdrawal. */
+static void duration(Crossings *a, size_t u, size_t x, size_t n) {
+    size_t place = x/a->stride, start = x%a->stride;
+    if (!start || n <= 1) return;
+    for (size_t j = 1; j < n && start+j+1 < a->length[place]; j++)
+        hold_exposure(a->wait+u,j,place,j+1 == n);
+}
+
+const Departures *hold_duration(const Hold *h, size_t unit, size_t returns) {
+    if (!h->past.wait || unit >= h->n_sym) return NULL;
+    const Durations *d = h->past.wait+unit;
+    return returns < d->cap ? &d->at[returns].record : NULL;
 }
 
 /* Keep offsets, since a prompt can move the sequence when it grows.
@@ -47,6 +86,14 @@ void hold_index(Hold *h, size_t before) {
         for (size_t i = 0; i < a->length[p]; i++) a->at[next[seq[i]]++] = p*a->stride+i;
     }
     free(next);
+    a->wait = nought(h->n_sym,sizeof *a->wait);
+    for (size_t u = 0; u < h->n_sym; u++)
+        for (size_t i = a->start[u], end = a->start[u+1]; i < end;) {
+            size_t j = i+1;
+            while (j < end && a->at[j]-a->at[j-1] == 1) j++;
+            duration(a,u,a->at[i],j-i);
+            i = j;
+        }
 }
 
 typedef struct { size_t unit, at, end, weight; span mask; } Cue;

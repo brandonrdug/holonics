@@ -872,6 +872,87 @@ The cumulative discrepancy from composing the unrounded shares is therefore
 less than two intervals, independent of the size of the alphabet. At the last
 exit both remainders vanish.
 
+## How long a return lasts
+
+Reaching a cycle and staying in it are different observations. A repeated
+interval can be a valid indentation, a second item in a series, or a step
+in a much longer rhythm. An earlier continuation is evidence that the
+cycle survived to the next age. It provides no observation at a later age
+unless that age was actually reached.
+
+At a complete separator, compare the current unit with the unit p positions
+back. Count consecutive matches since a mismatch. The first full return
+requires p matches. The [holarchy](../src/holarchy/holarchy.c) takes the
+shortest such period within the learned span. The first mismatch and a
+complete unit from the writer must be available. Each historical place
+starts a new clock. A run already present at its left edge has no known
+beginning. At the right edge only decisions with known successors count.
+
+For p = 1 the [history](../src/hold/crossing.c) measures repeated instances
+of that particular unit. For longer periods it pools observations at the
+same age and shortest period. A two-unit cycle cannot supply the history
+of a four-unit cycle at the same position. At such a separator compare
+the next letter with the one a further repetition would give. Both must
+be outside the sensory band. This is a projection. Two continuations that
+start alike are indistinguishable here. There is no claim that two different
+cycles with the same age must last equally long. The tables are rebuilt from
+the saved histories, with the longer periods read on demand.
+
+Suppose there are N observations at this age and place i supplies $e_i$
+departures. Let $V=\sum_i e_i$ and $D=\sum_i e_i^2$. The current allocation
+outside the sensory band has F spare intervals after one is reserved for
+each live choice. Of those, f would leave. The determinant
+
+$$
+  g = F V - f N
+$$
+
+compares the observed rate of leaving with the issued rate. An ordinary
+correction is possible only for positive g. Deleting a place removes at
+most $(F-f)e_i$ of this margin, because it also removes the corresponding
+observations from N. By Cauchy, deleting any r places costs at most
+$(F-f)\sqrt{rD}$. The greatest r certified to leave a strictly positive
+margin by this bound is
+
+$$
+  r = \left\lfloor\frac{g^2-1}{(F-f)^2 D}\right\rfloor .
+$$
+
+The [deletion guarantee](../lean/HolonicsResearch/HNN/WithdrawalRadius.lean)
+permits arbitrary dependence inside a place. Correlated copies in different
+places still count separately. The test is sufficient and may be conservative.
+It has a useful boundary case. A proposal for the repeat alone can take the
+entire remaining wave before the final allocation. Set f to zero and F to one.
+Then $r\ge1$ exactly when $V^2>D$. Such departures have been observed in at
+least two places. Withdraw that exclusive proposal while the preceding
+alternatives can still compete. This intervention can change incoming flow.
+
+After the ordinary divisions the [writer](../src/simplex/simplex.c) gives
+the present decision one share beside the r certified withdrawals. It moves
+
+$$
+  u=\left\lfloor \frac{rg}{(r+1)N}\right\rfloor
+$$
+
+intervals from the repeat to the other live, nonsensory ports in proportion
+to their current full widths. Division carries its remainder across them.
+The transfer needs at least one other such port. It leaves the reserved
+places, all sensory widths and the total intact. With $g'=g-Nu$,
+
+$$
+  (r+1)g'=g+\big(rg\bmod((r+1)N)\big).
+$$
+
+The residue measures exactly what finite resolution left on the continuing
+side. The correction cannot cross the observed rate. To keep the calculation
+in two spans, write $g=qd+s$ and $qs=md+c$ for $d=F-f$. Carry $cd$ twice
+into the remainder $s^2$ of the initial count $q^2+2m$ at modulus $d^2$.
+Subtract one from the quotient only on an exact turn, then divide by D.
+Since $g\le dV$, the square quotient is at most $V^2$, and since $D\ge V$,
+the strict radius is below V. For u first retain $\lceil g/(r+1)\rceil$
+and divide the remaining margin by N. [Residence](../lean/HolonicsResearch/HNN/Residence.lean)
+proves the strict boundary, both divisions and the residual identity.
+
 ## Returning disagreement
 
 What happens to the part of two readings which disagrees? [Agreement release](../lean/HolonicsResearch/HNN/AgreementRelease.lean)

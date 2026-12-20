@@ -1502,6 +1502,7 @@ import HolonicsResearch.HNN.ResidualRank
 import HolonicsResearch.HNN.DistinctReturns
 import HolonicsResearch.HNN.WitnessSupport
 import HolonicsResearch.HNN.WithdrawalRadius
+import HolonicsResearch.HNN.Residence
 import HolonicsResearch.HNN.FiniteHorizon
 import HolonicsResearch.HNN.LabelReach
 import HolonicsResearch.HNN.Exposure

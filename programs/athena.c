@@ -593,6 +593,35 @@ static void check_ending(void) {
     holarchy_registers_free(&r), holarchy_free(&h);
 }
 
+/* Force two returns, resume in the middle of a third and compare
+ * observations at every letter. The lap tables are reconstructed
+ * from completed histories. They never enter the state file. */
+static void check_laps(Athena *one, Athena *two, Made m, const char *file) {
+    Holarchy *a = &one->h, *b = &two->h;
+    /* This small world has yet to settle a cut or a class span.
+     * Supply those for the test, as we supply the letters below. */
+    a->hold.span = 8;
+    a->n_cut0 = 256;
+    a->cut0 = room_for(a->cut0,&a->cut0_cap,a->n_cut0,sizeof *a->cut0);
+    for (size_t x = 0; x < a->n_cut0; x++) a->cut0[x] = x == ' ' ? CUT_SEP : CUT_WORD;
+    holarchy_reset(a), holarchy_ask(a,true);
+    for (const char *p = "the dog a bird a bird a bi"; *p; p++)
+        holarchy_clamp(a,&(Choice){.symbol=(unsigned char)*p});
+    holarchy_ask(a,false);
+    if (a->hold.past.lap_cap <= 4 || !a->hold.past.lap[4].read) refuse("an unobserved lap");
+    athena_save(one,file);
+    athena_free(two), made(two,m), athena_load(two,file);
+    if (b->hold.past.lap_cap) refuse("a lap stored twice");
+    holarchy_ask(a,true), holarchy_ask(b,true);
+    for (const char *p = "rd a bird the dog"; *p; p++) {
+        Choice x = {.symbol=(unsigned char)*p}, y = x;
+        holarchy_clamp(a,&x), holarchy_clamp(b,&y);
+        if (x.flow != y.flow || x.arc != y.arc) refuse("a changed choice inside a lap");
+    }
+    if (b->hold.past.lap_cap <= 4 || !b->hold.past.lap[4].read) refuse("a missing lap on resume");
+    holarchy_ask(a,false), holarchy_ask(b,false);
+}
+
 static void run_check(void) {
     check_ending();
     size_t n;
@@ -668,6 +697,7 @@ static void run_check(void) {
     holarchy_clamp(&two.h,&unknown);
     if (unknown.flow || unknown.arc) refuse("a letter present before its arrival");
     holarchy_ask(&one.h,false), holarchy_ask(&two.h,false);
+    check_laps(&one,&two,m,s2);
     turnover(&one.h);
     unlink(s1), unlink(s2), unlink(s3), rmdir(dir);
     free(s1), free(s2), free(s3), free(b2), free(b3), free(w);
