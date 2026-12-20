@@ -568,7 +568,33 @@ static void turnover(Holarchy *h) {
     if (l->unit_node[key[2]]) refuse("no turnover under pressure");
 }
 
+/* A returned unit can itself be the prefix of a longer spelling.
+ * Its last letter, a mismatch and the first step after the unit
+ * therefore have three different effects on the historical reader. */
+static void check_ending(void) {
+    Holarchy h;
+    Registers r;
+    holarchy_init(&h,2), holarchy_registers_init(&r,&h);
+    r.kinds = 4, r.witnessed = r.any = true;
+    Knower k = holarchy_registers(&r);
+    k.rest(k.self);
+    Reach *g = r.reach;
+    Runs *tree = &h.lv->runs;
+    size_t head = runs_child(tree,0,1,NONE), tail = runs_child(tree,head,2,NONE);
+    (void)runs_child(tree,tail,3,NONE);
+    g->hub = r.kinds+tail;
+    k.follow(k.self,1), k.follow(k.self,3);
+    if (g->hub != NONE || g->hub_at) refuse("a mismatched return still active");
+    g->hub = r.kinds+tail;
+    k.follow(k.self,1), k.follow(k.self,2);
+    if (g->hub != NONE || !g->composed || g->hub_at != 2) refuse("a missing return boundary");
+    k.follow(k.self,3);
+    if (g->hub_at) refuse("a boundary charged twice");
+    holarchy_registers_free(&r), holarchy_free(&h);
+}
+
 static void run_check(void) {
+    check_ending();
     size_t n;
     unsigned char *w = world(LINES, &n);
     size_t half = n / 2;

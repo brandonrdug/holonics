@@ -791,7 +791,11 @@ first apportion that much room over the transitions in their original order.
 
 The [holarchy](../src/holarchy/holarchy.c) projects these units through the spelling tree.
 At a complete spelling it looks at how the following unit began in the same place.
-An active return address in the present passage can reserve the decision. The entrance
+An active return address in the present passage can reserve the decision. When
+a nominated unit has just been followed in full, this protection lasts through
+the decision at its end. A mismatch releases it at once. The lower context still
+chooses whether to close. Thus the ability to extend an old spelling does not
+itself imply that the present name should continue. The entrance
 clock and figures govern another distinction. Repeated historical turns after a digit
 can support the shape of a drawing. They provide no evidence that a digit she just
 wrote was a request for a drawing. Each interval in the sensory band therefore keeps

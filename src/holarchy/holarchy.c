@@ -592,7 +592,11 @@ static const Agreement *future(Holarchy *h) {
          * cannot displace the corresponding address in this passage. */
         const Reach *g = r->reach+r->here;
         bool address = g->told != NONE && !bf_has(&g->own,g->told);
-        if (g->apart || address || g->branches || (g->hub != NONE && g->remaining)) return NULL;
+        /* A completed address owns the decision at its far boundary
+         * too. A past spelling with this prefix has no observation
+         * that the present address should be extended. */
+        bool ended = g->hub == NONE && g->hub_at && g->composed;
+        if (g->apart || address || ended || g->branches || (g->hub != NONE && g->remaining)) return NULL;
     }
     size_t at = l->places[h->here].at, from = h->prompt_at;
     if (from >= t->n_seq || !h->units || !t->span) return NULL;
@@ -2573,11 +2577,13 @@ static void bound_heard(Registers *r, size_t sym, bool learn, bool heed) {
     g->apart = false;
     size_t y1 = g->y1, y2 = g->y2;
     if (!g->stretch.n) row_put(&g->stretch, 0);
-    if (g->hub != NONE) { /* the second unit told: followed letter by letter, done when spelled */
+    /* After a composed unit closes, its depth survives for the next
+     * boundary only. A mismatch gives no such protection. */
+    if (g->hub != NONE) {
         if (g->hub_at < hub_len(r, g->hub) && hub_letter(r, g->hub, g->hub_at) == sym) {
             if (++g->hub_at == hub_len(r, g->hub)) g->hub = NONE;
-        } else g->hub = NONE;
-    }
+        } else g->hub = NONE, g->hub_at = 0;
+    } else g->hub_at = 0;
     if (g->told != NONE) { /* the register told, its letters and the symbol after them, while she follows them */
         const size_t *t = reg_at(g, g->told);
         size_t i = t[REG_AT] + g->at;
