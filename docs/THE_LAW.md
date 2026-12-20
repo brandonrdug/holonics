@@ -703,6 +703,33 @@ also gives a different guarantee for the receiver's own monotone tests. Withdraw
 cues once in any fixed order leaves a sufficient set with no dispensable member. Different orders
 can give different answers. Whether that choice helps on a later observation is an experimental question.
 
+**How many witnesses could disappear?** A different kind of withdrawal tests
+the strength of a reading once the cues have selected its observations. The
+reference offers f out of F. Across the selected places the offer is V out
+of N. Place s contributes xₛ to V and yₛ to N, with 0 ≤ xₛ ≤ yₛ. Keep the
+sum of squares D of the xₛ, grouping repeated visits by place before squaring.
+When Δ = FV − fN is positive, deleting s reduces this margin by
+Fxₛ − fyₛ, at most (F−f)xₛ. By Cauchy–Schwarz the loss from any k places
+is at most (F−f)√(kD). Thus the following count is a certificate
+
+$$
+R=\left\lfloor\frac{\Delta^2-1}{(F-f)^2 D}\right\rfloor.
+$$
+
+Use zero if the margin or the denominator is nonpositive. The subtraction
+before division excludes equality. The remaining share after deleting any
+set of at most R places still exceeds the reference when the original margin
+was positive. Removing a place takes out its denominator too. There is no
+requirement that the deleted places be selected in advance.
+
+Changing the units on either side leaves R unchanged. For n equally funded
+unanimous places and f < F it is exactly n−1. With two votes for and one
+against, the share survives one loss against a reference of two fifths, but
+R is zero. The [proof](../lean/HolonicsResearch/HNN/WithdrawalRadius.lean)
+also gives a conservative budget min(V²−D, RD) measured in pairs. It scales
+with the square of the historical unit. This tests preservation under
+deletion from the record, with no assumption of independent sampling.
+
 **A boundary in the future.** Given nonnegative transition counts W and terminal values v,
 the recursion V₀ = v, Vₙ₊₁(i) = Σⱼ Wᵢⱼ Vₙ(j) gives an exact budget at each remaining horizon.
 Normalizing the terms by that budget cancels all intermediate values along a path with positive
