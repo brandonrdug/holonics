@@ -99,9 +99,10 @@ static void instance(Athena *a) {
     }
     if (a->made.bound) {
         Registers *r = &a->reg;
-        r->conditional = r->anchor = r->immediate = r->review = true; /* not earned: on the six December hearings it won 12 exact
-                                                                       * rows and lost 85 (longer completions 102 to 85, fresh code
-                                                                       * names 60 to 48) */
+        /* Earned: the returns lent beside the contexts, their rates learned. Told after the contexts and unlearned, the held
+         * references heard cost 3,201 millibits an octet on the six December hearings against 1,948, for 85 exact rows won and
+         * 12 lost. */
+        r->earned = r->conditional = r->anchor = r->immediate = r->review = true;
         r->boundary = r->continue_path = r->two_sided = r->witnessed = true;
         if (a->h.n > 1) {
             Knower k = holarchy_voice(&a->h);

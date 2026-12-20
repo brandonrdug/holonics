@@ -388,7 +388,7 @@ speech transcription and program generation remain open goals.
 [The program](programs/athena.c) owns a directory. A segment is committed by writing the whole state beside the previous
 one and renaming it. The authoritative teaching ledger is inside the state. The exterior copy in `heard.tsv` lists file
 names, SHA-256 digests, ranges and counts of moments. A checksum identifies an input and never supplies a choice.
-The current format is `athena-state-5`. Keep the matching executable and `build/card` together. A state may contain
+The current format is `athena-state-6`. Keep the matching executable and `build/card` together. A state may contain
 private material and produce passages from it.
 
 ```bash

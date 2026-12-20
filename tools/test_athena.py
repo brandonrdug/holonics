@@ -212,7 +212,7 @@ class Fixture(unittest.TestCase):
         (self.root/"state").write_bytes(state)
         (self.root/"heard.tsv").write_bytes(checkpoint.HEADER + line)
         self.assertEqual(checkpoint.history(self.root)[0]["moments"],"3")
-        for data in [b"",state[:-1],state.replace(b"abc",b"xyz"),state.replace(b"state-5",b"state-4")]:
+        for data in [b"",state[:-1],state.replace(b"abc",b"xyz"),state.replace(b"state-6",b"state-5")]:
             (self.root/"state").write_bytes(data)
             with self.assertRaises(ValueError):
                 checkpoint.history(self.root)
