@@ -2116,7 +2116,17 @@ void holarchy_registers_read(Holarchy *h) {
     Registers *r = h->binder;
     if (!r || !r->wants) return;
     r->wants = false;
-    if (!r->settled || cut_moved(r)) r->settled = false, cut_read(r);
+    bool moved = !r->settled || cut_moved(r);
+    if (!moved) { /* settled: read again where level 0's own cut has moved since, not only the brackets and rests (settled on the
+                   * written digits' raster lines, cut at their ends alone, the binder never took the space or the full stop of the
+                   * schools heard after them, and bound no name in a line: 383 clauses to none on the December rung) */
+        size_t K = r->kinds, space;
+        bool *sep = nought(K + K, sizeof *sep), *rest = sep + K;
+        cut_of(r, sep, rest, &space);
+        moved = space != r->was_space || memcmp(sep, r->was_sep, K * sizeof *sep) || memcmp(rest, r->was_rest, K * sizeof *rest);
+        free(sep);
+    }
+    if (moved) r->settled = false, cut_read(r);
     renew_spellings(r);
 }
 
