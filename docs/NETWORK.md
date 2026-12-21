@@ -36,7 +36,7 @@ Beside a module's own C, some modules hold files of their own:
 | [`holarchy/runs.h`](../src/holarchy/runs.h) | The ordered run trees the levels, the registers and the exposure clocks share | `holarchy`, `hold` |
 | [`hold/crossing.c`](../src/hold/crossing.c) | Conditional evidence on either side of a level-one unit: the frame a crossing completes | `hold`, `holarchy` |
 | [`hold/impedance.c`](../src/hold/impedance.c) | Measurements of directed neighbors, role bits on both sides and the following units of an open phrase | `programs/hold.c` |
-| [`hold/columns.c`](../src/hold/columns.c) | Occupied classes at a word, a prefix or a transition from another class. The [address](../lean/HolonicsResearch/HNN/ClassAddress.lean) is the number of earlier occupied columns. | `hold`, `holarchy/locale.c` |
+| [`hold/columns.c`](../src/hold/columns.c) | Occupied classes at a word, a prefix or a transition from another class. The address is the number of earlier occupied columns. | `hold`, `holarchy/locale.c` |
 | [`holarchy/locale.c`](../src/holarchy/locale.c) | Current divisions of the hold projected through distinct spelling supports, with a separate account for endings | `holarchy`, `simplex` |
 | [`transport/comparison.c`](../src/transport/comparison.c) | An edge holding one comparison and its opposite, read at once; the most widely preferred label wins | `hearing.c`, `cohort.c` |
 | [`transport/hearing.c`](../src/transport/hearing.c) | The second reader's grant: a share of the other reader's only where it has paid for the distinction | `athena` |

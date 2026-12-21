@@ -803,6 +803,9 @@ typedef struct { size_t *rows, n, *sy, kinds; bool whole; } Group;
 void hold_locale(Hold *h) {
     Crossings *a = &h->past;
     if (a->locale || !a->start || !h->span || !h->n_sym) return;
+    /* The contact table sees the incomplete intervals as well.
+     * Its count must fit even when all the complete rows do. */
+    if (hold_places(a->start[h->n_sym]) > SPAN_PLACES >> 1) return;
     Locale *r = a->locale = nought(1,sizeof *r);
     size_t span = h->span, n = 0, S = h->n_sym;
     for (size_t i = 0; i < a->places; i++) n += a->length[i]/span;

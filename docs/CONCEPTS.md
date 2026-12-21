@@ -103,14 +103,15 @@ their own authority.
 
 At a spelling prefix, allow both a continuation and the start of another word after a terminal. Their alphabets can
 differ. Unite them before computing the likelihood ratio. Sum the class contributions to a whole population
-before dividing. The [two populations](../research/READERS.md#what-a-class-has-earned) compete for the
+before dividing. The two populations, the partitioned and the pooled, compete for the
 remaining text cells after each live exit has one and the sensory shares have been put aside. A self-authored
-ambiguous invitation to a new turn can have its own [clock limit](../research/READERS.md#settling-an-invitation).
+ambiguous invitation to a new turn can have its own clock limit
+(`settle_entry` in [`simplex.c`](../src/simplex/simplex.c)).
 
 Two reductions are exact. A prefix and its only child share a population while they have the same complete
 spellings, by the [prefix support bound](../lean/HolonicsResearch/HNN/PrefixSupport.lean). Within a row each
 occupied class has a bit. Its count lies after the earlier set bits even if they span several machine registers.
-Changing the width of the registers does not move the [combined address](../lean/HolonicsResearch/HNN/ClassAddress.lean).
+Changing the width of the registers does not move the combined address.
 The same representation stores which classes followed one another within a place. A choice can unfold just its
 own row. Saving unfolds one row at a time, so the order and contents of the stored matrix stay unchanged.
 

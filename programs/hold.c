@@ -436,6 +436,12 @@ static void fixture(Locale *r, size_t n, const size_t counts[][2]) {
  * every prefix. Include singleton supports, internal terminals
  * and paths with a common nonempty prefix. */
 static void prefix_check(void) {
+    /* A short suffix at many different places can take the raw
+     * count past the contact limit before the complete spans do. */
+    size_t lengths[] = {0, (size_t)1 << (SPAN_PLACES >> 1)};
+    Hold large = {.n_sym=1, .span=1, .past.start=lengths};
+    hold_locale(&large);
+    if (large.past.locale) refuse("a table without its contacts");
     enum { N=8 };
     Level l = {0};
     Holarchy h = {.lv=&l};
