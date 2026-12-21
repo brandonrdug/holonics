@@ -3465,8 +3465,8 @@ static void release_text(const Simplex *s, size_t *drive) {
 /* The class evidence multiplies the odds of every pair of text
  * exits: q'_i = q_i r_i / sum_j q_j r_j on the cells above the one
  * each live port keeps, the sensory shares apart. One division,
- * its remainder carried. With W the wave the weights are at most
- * W^2 each and their sum W^2 B, so a dividend is below 2^97. */
+ * its remainder carried. With W the wave a rate is at most W and
+ * the weights sum to at most W^2, so a dividend is below 2 W^3. */
 static void condition_text(const Simplex *s, size_t *drive) {
     typedef unsigned __int128 Wide;
     size_t budget = 0;

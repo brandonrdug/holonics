@@ -111,7 +111,9 @@ sensory octet appears, and hearing is unchanged. What changed is the writer alon
 ([the derivation](research/READERS.md#evidence-on-the-odds)): the class evidence multiplies the odds of the text exits from the
 reply's first letter, follows her own finished words, and pays for a release from the durations once the reply is as long as the
 question. She now holds to the kind of material she was asked about about as often as two references in three. She does not yet
-answer: the lines that parse are a larger count and no steadier share, and the dialogue rows move both ways.
+answer: the lines that parse are a larger count and no steadier share, and the dialogue rows move both ways. On freshly trained
+states it is not free either: K2 in both orders gives 1 row and loses 8 (names and open code) of 1,814 a side, and the six
+hearings give 21 and lose 19 while 86 more of their 1,435 open rows close.
 
 Tried on the same states and left out:
 
@@ -198,7 +200,11 @@ Every write is in each reading's `writes.txt`.
   pays for its name and its wrongs) in place of the per-line rule and the room, judged on K2 in both orders and the six hearings.
 - Clauses fall to 381 of 384 and longer completions to 11 of 65 at 4 GiB on `main`.
 - Live tries no reading keeps hold 63% of the steps, and a try let go keeps 25 words where its name needs four.
-- The figures' and the steps' rooms are fixed sizes in the program.
+- The figures' and the steps' rooms are fixed sizes in the program, and two rules tried in their place are not enough
+  (`b3f9a3d37`). Ending the tries of a mark that foretell nothing while a sibling's do, each time their stretches double, loses
+  390 rows on K2 and 882 on the six hearings, nearly all subtractions: a sibling can foretell by chance before the right reading
+  has met its rank. Pricing a figure for a turn begun after no name like one begun after a name keeps the digits as they are, but
+  it has founded 1,346 figures by 256 MiB, past the 1,253 the room allows, and is still founding.
 - Units above words: a third level cut at the learned walls has them and nothing she writes improves; four in five of its live
   units are gone between 87 and 256 MiB. What such a unit should be kept for is open.
 
@@ -286,8 +292,9 @@ The [concept page](docs/CONCEPTS.md) gives the laws, the [readers' derivations](
   turn. A new external observation can renew the budget. [Recurrence](src/holarchy/recurrence.c) compares
   equality patterns independently of the names involved and checks for contrary evidence in longer contexts.
 - **Selection.** A carried remainder selects an interval and retains the quotient. The writer reserves one place
-  per positive port, apportions the balance with the full squares of the incoming flows and preserves the conditional
-  proportions inside the sensory band. The support check is exact. The hearing price and a reference forced through
+  per positive port, apportions the balance by durations (for each pair of exits, the greater of their flows), multiplies the
+  text exits' odds by what the current classes say, and preserves the conditional proportions inside the sensory band. The
+  support check is exact. The hearing price and a reference forced through
   this writing history are separate measurements. Neither is a measure of factual correctness.
 - **Turns.** Rings discover periods. Figures score the grid in its received and centred frames. The comparison reader
   learns on complete turns. It shares by the measured evidence on disagreements, the observed populations and
