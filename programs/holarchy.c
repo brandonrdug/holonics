@@ -422,7 +422,7 @@ static char *two_voices(size_t *len_out) {
 
 static void print_trans(const Hold *t) {
     for (size_t c = 0; c < t->n_cls; c++)
-        for (size_t d = 0; d < t->n_cls; d++) printf("%s%zu", d ? " " : c ? "," : "", t->trans[c * t->n_cls + d]);
+        for (size_t d = 0; d < t->n_cls; d++) printf("%s%zu", d ? " " : c ? "," : "", class_count(&t->trans,c,d));
     printf("\n");
 }
 
@@ -950,8 +950,7 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count, bo
     for (size_t c = 0; c < classes; c++) { /* each class's eight most tilted symbols, spelled */
         const Class *k = &h.hold.cls[c];
         bool *shown = calloc(k->n_tilt + 1, sizeof *shown);
-        size_t runs = 0, stay = h.hold.trans[c * classes + c];
-        for (size_t d = 0; d < classes; d++) runs += h.hold.trans[c * classes + d];
+        size_t runs=h.hold.trans.total[c], stay=class_count(&h.hold.trans,c,c);
         fprintf(stderr, "class %zu followed=%zu stayed=%zu paying=%zu rest=%zu/100:", c, runs, stay, hold_members(k), k->rest_num / (k->rest_den / 100 + 1));
         for (size_t r = 0; r < 8 && r < k->n_tilt; r++) {
             size_t best = NONE, key = 0;

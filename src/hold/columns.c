@@ -4,6 +4,7 @@
 
 #include <stdbit.h>
 #include <stdlib.h>
+#include <string.h>
 
 void class_rows(ClassRows *v, size_t rows, size_t classes) {
     if (!classes) refuse("an empty partition");
@@ -85,4 +86,16 @@ void class_merge(ClassRows *v, size_t row, const ClassRows *from, size_t which) 
         start += stdc_count_ones(into[i]);
     }
     v->total[row] += from->total[which];
+}
+
+/* Reading a complete row sometimes costs less than finding
+ * its individual columns again. Expand into the receiver's
+ * own vector, including all empty cells. */
+void class_unfold(const ClassRows *v, size_t row, size_t *out) {
+    if (!v->count || row>=v->n) refuse("a row outside its table");
+    size_t at = v->start[row];
+    memset(out,0,hold_product(v->classes,sizeof *out,"one class row"));
+    for (size_t j=0; j<v->width; j++)
+        for (span b=v->bits[row*v->width+j]; b; b&=b-1)
+            out[j*SPAN_PLACES+stdc_trailing_zeros(b)]=v->count[at++];
 }

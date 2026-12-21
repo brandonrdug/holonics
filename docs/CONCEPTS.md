@@ -111,6 +111,8 @@ Two reductions are exact. A prefix and its only child share a population while t
 spellings, by the [prefix support bound](../lean/HolonicsResearch/HNN/PrefixSupport.lean). Within a row each
 occupied class has a bit. Its count lies after the earlier set bits even if they span several machine registers.
 Changing the width of the registers does not move the [combined address](../lean/HolonicsResearch/HNN/ClassAddress.lean).
+The same representation stores which classes followed one another within a place. A choice can unfold just its
+own row. Saving unfolds one row at a time, so the order and contents of the stored matrix stay unchanged.
 
 [Measured contacts](../src/hold/impedance.c) give a separate reading of the left and right neighbors and the
 boundary of a phrase. The application does not charge that observation on top of the class forecast.

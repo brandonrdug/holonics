@@ -16,6 +16,12 @@ static void members_check(const Hold *h) {
         refuse("an incomplete class table");
     fclose(file);
     for (size_t c = 0; c < h->n_cls; c++) {
+        if (h->trans.total[c]!=restored.trans.total[c]) refuse("the number of transitions changed");
+        size_t *out=nought(h->n_cls,sizeof *out);
+        class_unfold(&restored.trans,c,out);
+        for (size_t j=0;j<h->n_cls;j++) if (out[j]!=class_count(&h->trans,c,j))
+            refuse("a class transition changed after loading");
+        free(out);
         ClassCursor cursor = {0};
         size_t seen = 0;
         for (size_t x = 0; x < h->n_sym; x++) {
@@ -389,6 +395,12 @@ static void columns_check(void) {
                 if (class_count(&a,x,i)!=n) refuse("a changed class count");
                 mass+=n, value+=n*weight[i], expected[x%TARGETS][i]+=n;
             }
+            size_t row[MAX+1];
+            for (size_t i=0; i<=k; i++) row[i]=NONE;
+            class_unfold(&a,x,row);
+            for (size_t i=0; i<k; i++)
+                if (row[i]!=class_count(&a,x,i)) refuse("a stale transition");
+            if (row[k]!=NONE) refuse("an expansion beyond the receiving row");
             if (mass!=a.total[x] || value!=class_read(&a,x,weight)) refuse("a changed column sum");
             total+=mass, direct+=value;
             class_merge(&b,x%TARGETS,&a,x);
@@ -538,7 +550,7 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < n; i++) hold_hear(&h, seq[i]), (void)simplex_step(&m, seq[i]);
     printf("hold heard=%zu span=%zu classes=%zu surplus=%zu trans=", n, h.span, h.n_cls, h.surplus >> 16);
     for (size_t c = 0; c < h.n_cls; c++)
-        for (size_t d = 0; d < h.n_cls; d++) printf("%s%zu", d ? " " : c ? "," : "", h.trans[c * h.n_cls + d]);
+        for (size_t d = 0; d < h.n_cls; d++) printf("%s%zu", d ? " " : c ? "," : "", class_count(&h.trans,c,d));
     printf("\nhold tilts=");
     const size_t shown[3] = {1, 7, 12};
     for (size_t c = 0; c < h.n_cls; c++)
@@ -560,7 +572,7 @@ int main(int argc, char **argv) {
             if (from[k] + t < from[k + 1]) hold_enter(&h, k), hold_hear(&h, seq[from[k] + t]);
     printf("hold places=3 span=%zu classes=%zu surplus=%zu trans=", h.span, h.n_cls, h.surplus >> 16);
     for (size_t c = 0; c < h.n_cls; c++)
-        for (size_t d = 0; d < h.n_cls; d++) printf("%s%zu", d ? " " : c ? "," : "", h.trans[c * h.n_cls + d]);
+        for (size_t d = 0; d < h.n_cls; d++) printf("%s%zu", d ? " " : c ? "," : "", class_count(&h.trans,c,d));
     printf("\n");
     members_check(&h);
     crew_close(h.crew), hold_free(&h), simplex_free(&m), free(seq);

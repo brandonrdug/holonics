@@ -29,8 +29,8 @@ static void by_sym(const Tilt *t, size_t *a, size_t *tmp, size_t n) { /* tilt in
 static void classes_free(Hold *h) {
     for (size_t c = 0; c < h->n_cls; c++) free(h->cls[c].tilt), free(h->cls[c].by_sym), bf_free(&h->cls[c].absent);
     free(h->column), h->column = NULL, h->n_columns = 0;
-    free(h->cls), free(h->trans);
-    h->cls = NULL, h->trans = NULL, h->n_cls = 0, h->span = 0, h->surplus = 0;
+    free(h->cls), class_release(&h->trans);
+    h->cls = NULL, h->n_cls = 0, h->span = 0, h->surplus = 0;
 }
 
 void hold_free(Hold *h) {
@@ -730,7 +730,7 @@ static void grow(Hold *h) {
     for (size_t r = 0; r < n_rows; r++)
         for (size_t t = rows[r]; t < rows[r] + span; t++) g[h->flat[t]]++;
     h->span = span, h->surplus = best.surplus, h->n_cls = best.n;
-    h->cls = nought(best.n, sizeof *h->cls), h->trans = nought(best.n * best.n, sizeof *h->trans);
+    h->cls = nought(best.n, sizeof *h->cls), class_rows(&h->trans,best.n,best.n);
     size_t *rank = absent_columns(h,&best,g,c);
     for (size_t i = 0; i < best.n; i++) {
         Leaf *f = &best.leaf[i];
@@ -760,8 +760,15 @@ static void grow(Hold *h) {
         for (size_t r = 0; r < f->n_rows; r++) /* nought again, for the next class */
             for (size_t t = f->rows[r]; t < f->rows[r] + span; t++) c[h->flat[t]] = 0;
     }
-    for (size_t r = 0; r + 1 < n_rows; r++) /* a class follows another within a place */
-        if (region_of(h, rows[r]) == region_of(h, rows[r + 1])) h->trans[of[rows[r]] * h->n_cls + of[rows[r + 1]]]++;
+    /* A class follows another within a place. Both traversals
+     * use exactly these positions, even when a row stays empty. */
+    for (size_t r=0; r+1<n_rows; r++)
+        if (region_of(h,rows[r])==region_of(h,rows[r+1]))
+            class_mark(&h->trans,of[rows[r]],of[rows[r+1]]);
+    class_pack(&h->trans);
+    for (size_t r=0; r+1<n_rows; r++)
+        if (region_of(h,rows[r])==region_of(h,rows[r+1]))
+            class_add(&h->trans,of[rows[r]],of[rows[r+1]]);
     free(rank), free(g), free(c), free(of), free(rows), free(h->flat);
     leaves_free(&best);
     h->flat = NULL, h->flat_cap = h->n_flat = 0; /* the units laid out again as the classes next grow */
@@ -1049,7 +1056,8 @@ size_t hold_begin(const Hold *h, const size_t *recent, size_t n) {
 
 size_t hold_next(const Hold *h, Simplex *mouth, size_t held) {
     size_t *drive = nought(h->n_cls, sizeof *drive), all = 0, kinds = 0;
-    const size_t *row = h->trans + held * h->n_cls;
+    class_unfold(&h->trans,held,drive);
+    const size_t *row = drive;
     for (size_t c = 0; c < h->n_cls; c++) all = hold_sum(all, h->cls[c].held, "the stretches"), kinds += row[c] != 0;
     for (size_t c = 0; c < h->n_cls; c++)
         drive[c] = kinds ? hold_sum(hold_product(row[c], all, "a class's drive"), hold_product(kinds, h->cls[c].held, "a class's drive"), "a class's drive") : h->cls[c].held;
@@ -1093,7 +1101,14 @@ void hold_save(const Hold *h, void *file) {
         put(f, ch, sizeof ch), put(f, k->tilt, k->n_tilt * sizeof *k->tilt), put(f, k->by_sym, k->n_tilt * sizeof *k->by_sym);
         if (h->n_columns) put_run(f,k->absent.w,k->absent.words,sizeof *k->absent.w);
     }
-    put(f, h->trans, hold_product(h->n_cls, h->n_cls, "the classes' following") * sizeof *h->trans);
+    /* The ordinary stored matrix is unchanged. */
+    if (!h->n_cls) return;
+    size_t *row=nought(h->n_cls,sizeof *row);
+    for (size_t i=0; i<h->n_cls; i++) {
+        class_unfold(&h->trans,i,row);
+        put(f,row,h->n_cls*sizeof *row);
+    }
+    free(row);
 }
 
 void hold_load(Hold *h, void *file) {
@@ -1136,6 +1151,22 @@ void hold_load(Hold *h, void *file) {
             k->absent.cap = k->absent.words+1;
         }
     }
-    size_t t = hold_product(h->n_cls, h->n_cls, "the classes' following");
-    h->trans = nought(t + 1, sizeof *h->trans), get(f, h->trans, t * sizeof *h->trans);
+    if (!h->n_cls) return;
+    (void)hold_product(h->n_cls,h->n_cls,"the classes' following");
+    class_rows(&h->trans,h->n_cls,h->n_cls);
+    size_t *row=nought(h->n_cls,sizeof *row), used=0, room=0;
+    size_t *values=NULL;
+    for (size_t i=0; i<h->n_cls; i++) {
+        get(f,row,h->n_cls*sizeof *row);
+        for (size_t j=0; j<h->n_cls; j++) if (row[j]) {
+            class_mark(&h->trans,i,j);
+            values=room_for(values,&room,used+1,sizeof *values);
+            values[used++]=row[j];
+            h->trans.total[i]=hold_sum(h->trans.total[i],row[j],"the transitions from one class");
+        }
+    }
+    class_pack(&h->trans);
+    if (h->trans.used!=used) refuse("a transition count without a seat");
+    if (used) memcpy(h->trans.count,values,used*sizeof *values);
+    free(row),free(values);
 }

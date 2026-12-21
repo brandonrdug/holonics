@@ -463,7 +463,8 @@ static Knower with_knower(With *w) { return (Knower){w, with_hears, with_follows
 /* The next class of a hold at its stretch's end, as a junction deals (Witten and Bell), tilted by the class held above it. */
 static size_t next_class(const Hold *h, const Hold *above, size_t held, size_t held_above, Simplex *mouth) {
     size_t *drive = calloc(h->n_cls, sizeof *drive), all = 0, kinds = 0;
-    const size_t *row = h->trans + held * h->n_cls;
+    class_unfold(&h->trans,held,drive);
+    const size_t *row=drive;
     for (size_t c = 0; c < h->n_cls; c++) all += h->cls[c].held, kinds += row[c] != 0;
     for (size_t c = 0; c < h->n_cls; c++) {
         size_t num = 1, den = 1, d = kinds ? row[c] * all + kinds * h->cls[c].held : h->cls[c].held;

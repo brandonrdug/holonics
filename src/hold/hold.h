@@ -76,6 +76,7 @@ void class_pack(ClassRows *v);
 void class_add(ClassRows *v, size_t row, size_t column);
 size_t class_count(const ClassRows *v, size_t row, size_t column);
 size_t class_read(const ClassRows *v, size_t row, const size_t *weights);
+void class_unfold(const ClassRows *v, size_t row, size_t *out);
 void class_merge(ClassRows *v, size_t row, const ClassRows *from, size_t which);
 void class_release(ClassRows *v);
 
@@ -137,7 +138,7 @@ typedef struct {
     GroundCount *column;     /* by increasing symbol, one ground count for all its absent occurrences */
     size_t n_columns;
     size_t n_cls;
-    size_t *trans;               /* n_cls x n_cls: how often a class's stretch followed another's */
+    ClassRows trans;               /* n_cls x n_cls: how often a class's stretch followed another's */
     size_t surplus;              /* what the splits paid above their cost, in 2^-16 places */
     size_t *tried_surplus, *tried_classes, n_tried; /* as the classes last grew, each span tried (two, four, ...): what its splits
                                                      * paid above their cost and its classes (the dissection's margins) */
