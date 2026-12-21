@@ -3784,6 +3784,25 @@ void simplex_drives(Simplex *s, size_t *drive) {
     }
 }
 
+/* Only populated edges can witness an alternative. An unknown
+ * successor, a final cue, or a port named while asking supplies
+ * no example of a way out of the band. */
+bool simplex_mixed_entry(const Simplex *s, size_t x) {
+    if (!s->banded || s->laid.card || x>=s->port_of_len) return false;
+    size_t p = s->port_of[x];
+    if (p==NONE) return false;
+    size_t v = s->port_v[p], at = vf(s,v,V_EDGES), n = vf(s,v,V_EDGE_LEN);
+    bool inside = false, outside = false;
+    for (size_t i = 0; i < n; i++) {
+        if (!e_count(s,at+i)) continue;
+        size_t next = s->port_sym[e_port(s,at+i)];
+        if (next-s->band_first < s->banded) inside = true;
+        else outside = true;
+        if (inside && outside) return true;
+    }
+    return false;
+}
+
 size_t simplex_followers_counted(const Simplex *s, size_t a, size_t *port, size_t *count) {
     size_t p = a < s->port_of_len ? s->port_of[a] : NONE;
     if (s->laid.card || p == NONE) return 0;

@@ -1189,19 +1189,17 @@ static bool gate_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
             total = m->wave;
         } else x = entry_rate(r->clock[r->prior].total);
         size_t q = entry_forecast(r);
-        /* When the context has placed almost everything inside,
-         * even the least positive odds below can open the turn
-         * too far. Carry this forecast to the actual settlement.
-         * Neither a supplied cue nor a known turn is provisional. */
-        if (r->entry && r->boundary && r->composed && !r->origin) {
-            Simplex *m = r->boundary;
-            if (r->other < r->o_cap && r->o_began[r->other] && q*total < x*one) {
-                m->entry_room = q*total/one;
-                m->entry_limit = true;
-            }
-        }
         if (!q || q*total >= x*one) return false;
         size_t odds = q * (total - x) * one / (x * (one - q));
+        /* If even the smallest positive odds open the band too far,
+         * settle the clock directly on an ambiguous cue the writer
+         * supplied. An exclusive predecessor of a turn already has
+         * independent evidence of what comes next. */
+        if (!odds && r->entry && r->boundary && r->composed && !r->origin &&
+            r->other < r->o_cap && r->o_began[r->other] && simplex_mixed_entry(r->boundary,r->other)) {
+            r->boundary->entry_room = q*total/one;
+            r->boundary->entry_limit = true;
+        }
         for (size_t x = 0; x < n_sym; x++)
             tilt[x] = x - r->first < r->kinds ? (odds ? odds : 1) : one;
         *state = 1 + 1;

@@ -569,6 +569,7 @@ size_t simplex_flow_after(Simplex *s, const size_t *path, size_t n, size_t wall)
  * drawn); a symbol's followers and the counts it holds for each (ports; returns how many). */
 size_t simplex_contexts_give(Simplex *s, size_t p, size_t *ground, size_t *depth);
 void simplex_drives(Simplex *s, size_t *drive);
+bool simplex_mixed_entry(const Simplex *s, size_t x);
 size_t simplex_followers_counted(const Simplex *s, size_t a, size_t *port, size_t *count);
 /* The most that flow gives one port, of the ports each active context holds most counts for: what a step leaves as its
  * certainty, with nothing moved. */

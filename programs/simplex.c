@@ -574,7 +574,24 @@ static void check_entrances(void) {
     entrance_case(w,pure,0);
 }
 
+static void check_invitation(void) {
+    Simplex s;
+    simplex_init(&s,NULL);
+    s.banded=2, s.band_first=4;
+    if (simplex_mixed_entry(&s,1)) refuse("a cue before its arrival");
+    size_t course[] = {1,4,1,5,3,2,3,2,1};
+    for (size_t i=0; i<sizeof course/sizeof *course; i++) simplex_learn(&s,course[i]);
+    if (simplex_mixed_entry(&s,1) || simplex_mixed_entry(&s,3))
+        refuse("an unobserved exit after the last mark");
+    simplex_follow(&s,6);
+    if (simplex_mixed_entry(&s,1)) refuse("a writer teaching its own return");
+    simplex_learn(&s,1), simplex_learn(&s,6);
+    if (!simplex_mixed_entry(&s,1)) refuse("a missing measured alternative");
+    simplex_free(&s);
+}
+
 int main(int argc, char **argv) {
+    check_invitation();
     check_entrances();
     check_returns(), check_boundary(), check_phases(), check_departures(), check_regions();
     Card *card = NULL;
