@@ -8,13 +8,15 @@ The **HNN** is that machine and **Athena** is its learner.
 AI agents write most of the code, proofs and records under Brandon’s direction. The work is public so that anyone
 can see the ideas, the results and the failures. Nothing here is for sale.
 
-## State (December 20, 2026)
+## State (December 21, 2026)
 
 `main` is Astra's `codex/locale` (at 413a98c51) with four changes from the 4 GiB thread inside it (a return earns only beside a
 knower; a name stands at a grade by its own count; a reading writes its numeral in the frame of the labels that begin as the line
 has; the binder's settled cut is read again where level 0's cut moved), and Astra's ordered hearing from `codex/competing`
-(5b3233996: on 16 MiB the same 1,717,852,823-octet state, panel and writes, in 27.4 s against 30.6). The State before this one
-is at `git show eed5c3978:README.md`.
+(5b3233996: on 16 MiB the same 1,717,852,823-octet state, panel and writes, in 27.4 s against 30.6). On top stand the C of
+`codex/impedance` (the hold divided again at a question, its projection through the spelling tree, the clock's limit on an
+entrance she wrote herself, private file views for a reading) and the writer described under [Her writes](#her-writes). The State
+before this one is at `git show 63ad60cfc:README.md`.
 
 ### What she answers
 
@@ -89,26 +91,50 @@ parts below were read from the ee15d753d state, whose steps have the same 2,437,
 code rows' lines after the first, those inside a run that parses as Python (no code runs); the thirds of each world write read
 as its prompt's own source by a byte trigram table of the first lesson, and the jumps between thirds; dialogue rows nearer their
 own reference than the others' (beyond the prompts' words), and those taking more words from their own prompt; and the middle
-millibits a letter on the world rows, hers and the world's. They are readings of her writes, not targets. On `main`:
+millibits a letter on the world rows, hers and the world's. They are readings of her writes, not targets.
 
-| | Reference | 87 MB | 1 GiB | 4 GiB |
-|---|---|---|---|---|
-| Code lines in a parsing run | 36 of 97 | 10 of 68 | 15 of 67 | 7 of 60 |
-| Thirds read as the prompt's source, of 264 | 199 | 116 | 104 | 107 |
-| Jumps between thirds, of 176 | 42 | 95 | 97 | 105 |
-| Dialogue nearer its own reference, of 8 | 8 | 5 | 2 | 6 |
-| Dialogue taking from its own prompt, of 8 | 7 | 7 | 6 | 4 |
-| Middle millibits a letter, hers and the world's | | 1,167 and 2,230 | 1,154 and 2,146 | 1,121 and 2,107 |
+The same saved states of the 4 GiB run, read by the writer before this one (63ad60cfc) and by this one, before → now:
 
-She writes what is cheap for her: about half the world's price a letter, with a change of source in more than half her thirds.
-Two writes on `main` at 4 GiB, each whole, after its prompt, with the start of the reference:
+| | Reference | 87 MB | 256 MiB | 1 GiB | 4 GiB |
+|---|---|---|---|---|---|
+| Whole writes in their prompt's source, of 88 | 53 | 19 → 34 | 15 → 31 | 15 → 34 | 13 → **34** |
+| Thirds read as the prompt's source, of 264 | 199 | 116 → 142 | 108 → 142 | 104 → 134 | 107 → **144** |
+| Jumps between thirds, of 176 | 42 | 95 → 63 | 113 → 73 | 97 → 62 | 105 → **57** |
+| Code lines in a parsing run | 36 of 97 | 10 of 68 → 16 of 137 | 6 of 66 → 4 of 121 | 15 of 67 → 19 of 142 | 7 of 60 → 18 of 134 |
+| Dialogue nearer its own reference, of 8 | 8 | 5 → 5 | 4 → 2 | 2 → 6 | 6 → 5 |
+| Dialogue taking from its own prompt, of 8 | 7 | 7 → 5 | 8 → 8 | 6 → 6 | 4 → 6 |
+| Middle millibits a letter (the world's) | | 1,167 → 2,026 (2,230) | 1,196 → 2,045 (2,209) | 1,154 → 1,834 (2,146) | 1,121 → 1,801 (2,107) |
+| The reference letters' issued price, mb/B | | 2,605 → 2,366 | 2,528 → 2,302 | 2,525 → 2,282 | 2,521 → 2,240 |
+
+The arithmetic, quotients, word sums, clauses, bindings and counts of every reading are the same row for row in number, no
+sensory octet appears, and hearing is unchanged. What changed is the writer alone
+([the derivation](research/READERS.md#evidence-on-the-odds)): the class evidence multiplies the odds of the text exits from the
+reply's first letter, follows her own finished words, and pays for a release from the durations once the reply is as long as the
+question. She now holds to the kind of material she was asked about about as often as two references in three. She does not yet
+answer: the lines that parse are a larger count and no steadier share, and the dialogue rows move both ways.
+
+Tried on the same states and left out:
+
+- **The durations dropped altogether.** As close to the world's price (1,809 at 4 GiB), but names and longer completions are lost
+  on both states read, and marks at 4 GiB.
+- **Operator flanks and passage recurrences** ([`impedance.c`](src/hold/impedance.c)) as odds, over 87 MB, 1 and 4 GiB together. The
+  flanks lower the whole writes in their source from 102 to 89 of 264. The recurrences raise them to 109 and take the parsing
+  lines from 53 to 33. The exact rows hold either way. The module is read only by its controls.
+- **A third level cut at the learned walls** (`hold_wall`). Its units are real, 156,758 live at 87 MB and 33,410 at 256 MiB, none
+  missing a part. Whole writes in their source are 30 and 31 of 88 beside two levels' 34 and 31, one longer completion is lost, and
+  hearing takes about a tenth longer.
+
+Three writes at 4 GiB, each whole, after its prompt, with the start of the reference:
 
 ```text
 Prompt:    Janet’s ducks lay 16 eggs per day. She eats three for breakfast every morning 
-Athena:    she jogged the prediction of the average ducks feared a file for the average does need needs needed the weight limit of how that very hardy site, weights3_m_weights_V_11=Math.
-             make            return result
-
-           A that carries that site weighs 5 pounds of the people and the product has the fact that to buy and wo
+Athena:    he said, was in the heart of tomato sauce and was not the complete of the corporate simple_math_problem() -> int:
+               '''
+               Emily has a box of cookies of the profit
+             have her '''
+                  cookies -> lay she was boxwood among the readers more the amount of sheets in the ducks    for lay tonight?
+               '''
+               ho
 Reference: and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily ...
 ```
 
@@ -116,14 +142,52 @@ Reference: and bakes muffins for her friends every day with four. She sells the 
 Prompt:    // Copyright 2015 Square Inc.
            //
            // Licensed under the Apache License, Version 
-Athena:    1.0.
-           //
-           // This file in the root directory of this source transport, and the License, org/10.1.1.2-8. 2. Apache License.http://www.org/1999/xhtml1-transfer = this information                    this license and you  Manifest or not ss that complete research com/ Compendium or a Microsoft.Azure.PowerShell.Cmdlets.Compiler.        /// <summary>
-                   /// use holonics::hnn::Commute (except information            (200  ±½`.
+Athena:    1400
 
-           #ifndef __ESIMD_SIMT_END_TAG_NAME) => Handle != NULL);
-                 information. This study was the result of compliance with the provided based on the results o
+           import Mathlib
+
+           /-!
+           # The parameter reserved.
+            file this root geometry and inexhaustion_exceeds` using HTTPLUGIN_JOINED.namespace Copyright (com.__hasProd_i(k) * 4.506622aa179.-3262
+           Polygon");
+           		// Used the Argument = class_category;
+           		prime" @internal/Lai using the Spearman root class com_public_email = new Updated = 0
+             rights    = FPD on
+               // @internal/month (/// '.$this "Cond. Processes)
+              <section>
+           @endsection
+               /// the license package the structural
+               //      0.0
+                   // System.Xml.See Copyright <summary>
+           	 *
+               public ReaderActivity require('.//P_SYN). A
 Reference: 2.0 (the "License"); // you may not use this file except in compliance with the License. ...
+```
+
+```text
+Prompt:    except TypeError:
+                   raise TypeError("formatNum failed on fmt=%r, val=%r" 
+Athena:    % (self):
+                   """
+               get copy raise      == sfications.BaseException("formatNum)
+             five               = "Santenic        val=%r" %("formatNum());
+                   return  #            delay = len(df));
+               }
+             }
+            * @plots();
+
+               length =    ";
+                     break;
+                   case 'referrals    PageUtility.spec.$pr['email']      r1['infoListHarneri, []>([])
+               }
+             ], cpv() {
+               r1    ;  %   6   # BUFFERING       _children
+                 }
+
+             return 'file["foreign(&q_comp, flag="dialogénupkey_f45156748,    http_method: 'fata  float32, None, 0)
+                   let        = 0x4b,0x10
+               let color =   '':
+Reference: % (fmt, val)) class StarMeas(object): ...
 ```
 
 Every write is in each reading's `writes.txt`.
@@ -135,7 +199,8 @@ Every write is in each reading's `writes.txt`.
 - Clauses fall to 381 of 384 and longer completions to 11 of 65 at 4 GiB on `main`.
 - Live tries no reading keeps hold 63% of the steps, and a try let go keeps 25 words where its name needs four.
 - The figures' and the steps' rooms are fixed sizes in the program.
-- Level 1 has no units by construction: she is made with two levels and the top keeps no runs. Units above words need a third.
+- Units above words: a third level cut at the learned walls has them and nothing she writes improves; four in five of its live
+  units are gone between 87 and 256 MiB. What such a unit should be kept for is open.
 
 ## Earlier comparisons
 
