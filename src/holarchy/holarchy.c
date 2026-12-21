@@ -730,20 +730,25 @@ static const Agreement *future(Holarchy *h) {
         c->completion = hold_complete(t,t->seq+from,t->n_seq-from,cut);
     }
     /* Only the first unit can complete this frame. The evidence
-     * is for that unit as a whole. A single letter or a witnessed
-     * boundary still uses the ordinary rule for self-pairs. */
+     * is for that unit as a whole. When a different set of cells
+     * certifies its ending, the ending has its own allowance. */
     const Completion *solved = &c->completion;
     if (solved->tests && (!h->n_wrote || h->n_wrote-h->wrote_from == 1)) {
         size_t tests = solved->tests, x = next_letter(l,edge == NONE ? at : 0,solved->unit);
-        if (edge == NONE && at && l->runs.node[at].n == solved->unit &&
-            solved->boundary < l->n_units && separator_unit(h,l->unit_node[solved->boundary]) == solved->boundary)
-            x = next_letter(l,0,solved->boundary), tests = solved->endings;
-        else if (tests > 1 && x < l->m.port_of_len && x-l->m.band_first >= l->m.banded) {
-            /* On a word of length n, one challenge among t complete
-             * readings has n possible positions. Once j have passed,
-             * the allowance for the next one is 1/(tn-j).
-             * A separator has its own witnesses, handled separately. */
+        size_t ending = solved->boundary < l->n_units &&
+                        separator_unit(h,l->unit_node[solved->boundary]) == solved->boundary ?
+                        next_letter(l,0,solved->boundary) : NONE;
+        bool arrived = edge == NONE && at && l->runs.node[at].n == solved->unit && ending != NONE;
+        /* Endings count a subset of the very cells that confirmed
+         * the name. Equality means every one of them confirmed this
+         * same separator. In that case the last step of the spelling
+         * is its boundary and there is still just one open case. */
+        bool together = ending < l->m.port_of_len && l->m.port_of[ending] != NONE &&
+                        ending-l->m.band_first >= l->m.banded && solved->endings == tests;
+        if (arrived) x = ending, tests = solved->endings;
+        if ((!arrived || together) && tests > 1 && x < l->m.port_of_len && x-l->m.band_first >= l->m.banded) {
             size_t n = holarchy_spell(h,0,solved->unit,NULL,0), j = 0;
+            if (together) n = hold_sum(n,1,"a jointly witnessed ending");
             for (size_t i = edge == NONE ? at : 0; i; i = l->runs.node[i].parent) j++;
             if (n > 1 && j < n) {
                 unsigned __int128 ticks = (unsigned __int128)tests*n-j;
