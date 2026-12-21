@@ -217,10 +217,6 @@ typedef struct Rings {
     size_t *k_coarse, *kf_coarse; /* their counts on the cores' mirror: the ground's, the figures' */
     size_t upleft;               /* the symbol the first ring's head passed last: above-left of the next place (centred) */
     bool zoned, by_name, follows;
-    size_t figures_most;         /* set by the caller: the figures' cells kept within so many octets of the card (nought: any).
-                                  * Past it a turn that would found a figure joins the one of its name that scored it best (a name's
-                                  * first is founded still): the rung's world heard four times founded figures till the card's 16 GB
-                                  * were full */
     struct Rings *names;         /* the tier that names, where they name */
     size_t zones;                /* the cells' places: the zones, or the turn's places where not zoned */
     Met *heeded, *heeded_as;     /* a turn being heeded, kept to be named at zones about its centre and as heard, and the weights

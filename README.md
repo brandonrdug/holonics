@@ -28,29 +28,30 @@ or conversation, which her writes below show as they are.
 
 ### Four gigabytes
 
-`main`'s tree (413a98c51, the same source and binary as eed5c3978) heard the practice arm of curriculum v3 to 4 GiB in Astra's
-run of December 20: one stream of text, sound and drawings in 33 parts. The engine one step behind it (ee15d753d, before the
-binder's recut and the two `locale` merges) heard the same stream in the 4 GiB thread's run. Hearing price is millibits a
+413a98c51 (the engine of 63ad60cfc in all but the ordered hearing, which writes the same state) heard the practice arm of
+curriculum v3 to 4 GiB in Astra's run of December 20: one stream of text, sound and drawings in 33 parts. The engine one step
+behind it (ee15d753d, before the binder's recut and the two `locale` merges) heard the same stream in the 4 GiB thread's run.
+The figures' rule [below](#what-her-10-gb-hold) and the writer came after both. Hearing price is millibits a
 reference byte on the 220 held reference passages, each priced on its true prefix; its twin is PPMd of order 12 trained on the
 same stream to the same part, priced on the same passages.
 
 | | 87 MB | 256 MiB | 1 GiB | 2 GiB | 4 GiB |
 |---|---|---|---|---|---|
-| Hearing price, `main` | 2,160 | 2,118 | 2,065 | 2,051 | **2,041** |
+| Hearing price, 413a98c51 | 2,160 | 2,118 | 2,065 | 2,051 | **2,041** |
 | Hearing price, ee15d753d | 2,160 | 2,117 | 2,065 | 2,051 | 2,040 |
 | PPMd, order 12 | 2,169 | 2,095 | 2,097 | 2,124 | 2,079 |
 | Unseen differences, of 200 (both) | 200 | 200 | 200 | 200 | 200 |
 | Other arithmetic, of 632 (both) | 632 | 632 | 632 | 632 | 632 |
-| Word sums, of 6, `main` | 6 | 6 | 6 | 6 | 6 |
-| Quotients, of 8, `main` | 8 | 8 | 8 | 8 | **8** |
+| Word sums, of 6, 413a98c51 | 6 | 6 | 6 | 6 | 6 |
+| Quotients, of 8, 413a98c51 | 8 | 8 | 8 | 8 | **8** |
 | Quotients, of 8, ee15d753d | 8 | 8 | 8 | 8 | 0 |
-| Clauses, of 384, `main` | 383 | 384 | 384 | 384 | 381 |
-| Longer completions, of 65, `main` | 18 | 15 | 28 | 25 | 11 |
+| Clauses, of 384, 413a98c51 | 383 | 384 | 384 | 384 | 381 |
+| Longer completions, of 65, 413a98c51 | 18 | 15 | 28 | 25 | 11 |
 | Longer completions, of 65, ee15d753d | 18 | 17 | 26 | 22 | 9 |
 
-On `main` her price fell on 204 of the 220 passages from the first reading to the last; at 4 GiB her written, spoken and drawing
+On 413a98c51 her price fell on 204 of the 220 passages from the first reading to the last; at 4 GiB her written, spoken and drawing
 scores were 482 and 384 of 500 and 106 of 160. The engine of December 19 (e16aa5880), heard on the same stream, read
-89 of the 200 unseen differences at 4 GiB. By source on `main`, in millibits a reference byte (the PPMd twin is measured on the
+89 of the 200 unseen differences at 4 GiB. By source on 413a98c51, in millibits a reference byte (the PPMd twin is measured on the
 whole set only):
 
 | Source | world | fresh | dialogue | theory | logic | code | science | wiki | harness | acts | books | transcript | math |
@@ -59,7 +60,7 @@ whole set only):
 | 4 GiB | 2,056 | 2,072 | 2,365 | 1,954 | 1,436 | 2,110 | 1,945 | 1,392 | 2,326 | 2,315 | 2,002 | 2,199 | 1,657 |
 
 **Quotients.** Both runs keep a division reading (the product before the reveal) that had foretold 10 and named no label wrong
-by 2 GiB. On `main` it is still there at 4 GiB and answers all eight. On ee15d753d it ended: the stream past 2 GiB holds lines
+by 2 GiB. On 413a98c51 it is still there at 4 GiB and answers all eight. On ee15d753d it ended: the stream past 2 GiB holds lines
 such as `23/2 = 6.5` and `20/3 = 6.7`, and a science line that reads as two divided by one equalling ten; the first label it
 names wrong ends it. Parts 17 to 32 of that run are being heard again from its 2 GiB state with each end of a reading logged, to
 name the rule before any mend.
@@ -70,9 +71,9 @@ reverse, and ten of the fourteen rows that fell write `greeted` and the right na
 
 ### What her 10 GB hold
 
-Her state at 4 GiB is 10.1 GB on `main`: levels 5,395 MB, steps 1,955, binder 1,324, figures 895 (their counts on the card, 3,070
-MB), comparisons 54, mouth 38, counters 2. Two of these stand at a room the program sets, not one grown from what she heard. The
-parts below were read from the ee15d753d state, whose steps have the same 2,437,934 rows and 77,649,198 terms as `main`'s.
+Her state at 4 GiB is 10.1 GB on 413a98c51: levels 5,395 MB, steps 1,955, binder 1,324, figures 895 (their counts on the card, 3,070
+MB), comparisons 54, mouth 38, counters 2. The steps stand at a room the program sets, not one grown from what she heard. The
+parts below were read from the ee15d753d state, whose steps have the same 2,437,934 rows and 77,649,198 terms.
 
 - **Steps.** Their room is 2 GiB (`steps_most`, an eighth of 16 GiB in `programs/athena.c`); past it they are cut to three
   quarters, first the pairs no kept reading spares, then the tries those pairs do not keep, the least foretelling first. The
@@ -80,10 +81,14 @@ parts below were read from the ee15d753d state, whose steps have the same 2,437,
   labels 158 MB); the 1,121,681 tries let go keep 25 words each, 213 MB, where their name needs four; the 17,711 places' courses
   302 MB; the 1,654 kept tries 157 MB; the 7,618 pairs and their passages 47 MB. Division tries made after 2 GiB were let go at
   this room before they could foretell.
-- **Figures.** Their room is 3 GiB of the card (`figures_most`, a quarter of 12 GiB). A figure holds 2,569,776 octets: 3,136
-  zones (the 784 places of a drawing in its received and centred frames) by 3 nodes by 2 counts, at its place and in 16
-  contexts of 4 digits, and 225 coarse zones; 94% of it is the contexts. 1,253 such fit in 3 GiB, so the figures stopped at
-  1,253 by 256 MiB, and every later turn joins the figure of its name that scores it best.
+- **Figures.** Their room was 3 GiB of the card. A figure holds 2,569,776 octets: 3,136 zones (the 784 places of a drawing in
+  its received and centred frames) by 3 nodes by 2 counts, at its place and in 16 contexts of 4 digits, and 225 coarse zones; 94%
+  of it is the contexts. 1,253 such fit, all founded within some 3,000 turns: 1,026 by turns begun after no name, each founded
+  wherever the ground scored it best. 425 of the 1,253 held one turn. No room is set now. A turn begun after no name founds a figure
+  only as one begun after a name does, where the best figure codes it worse than the ground by more than the places of such turns
+  squared. Heard afresh on the practice arm she has 943 figures at 87 MB, 1,346 at 256 MiB, 1,363 at 512 and 1,386 at 1 GiB. Of
+  500 written and 500 spoken digits she names 477 and 396 at 1 GiB (481 and 396 with the room); of 160 asked drawings the judge
+  reads 102 (104), and 120 against 133 at 87 MB. K2 and the six hearings keep every digit and drawing. Past 1 GiB it is not heard.
 
 ### Her writes
 
@@ -198,13 +203,11 @@ Every write is in each reading's `writes.txt`.
 
 - Which rule ended the division reading on ee15d753d past 2 GiB, then one earning law (a reading kept while what it foretold
   pays for its name and its wrongs) in place of the per-line rule and the room, judged on K2 in both orders and the six hearings.
-- Clauses fall to 381 of 384 and longer completions to 11 of 65 at 4 GiB on `main`.
+- Clauses fall to 381 of 384 and longer completions to 11 of 65 at 4 GiB.
 - Live tries no reading keeps hold 63% of the steps, and a try let go keeps 25 words where its name needs four.
-- The figures' and the steps' rooms are fixed sizes in the program, and two rules tried in their place are not enough
-  (`b3f9a3d37`). Ending the tries of a mark that foretell nothing while a sibling's do, each time their stretches double, loses
-  390 rows on K2 and 882 on the six hearings, nearly all subtractions: a sibling can foretell by chance before the right reading
-  has met its rank. Pricing a figure for a turn begun after no name like one begun after a name keeps the digits as they are, but
-  it has founded 1,346 figures by 256 MiB, past the 1,253 the room allows, and is still founding.
+- The steps' room is a fixed size in the program, and the rule tried in its place is not enough (`b3f9a3d37`). Ending the tries
+  of a mark that foretell nothing while a sibling's do, each time their stretches double, loses 390 rows on K2 and 882 on the
+  six hearings, nearly all subtractions: a sibling can foretell by chance before the right reading has met its rank.
 - Units above words: a third level cut at the learned walls has them and nothing she writes improves; four in five of its live
   units are gone between 87 and 256 MiB. What such a unit should be kept for is open.
 
@@ -312,7 +315,7 @@ The [concept page](docs/CONCEPTS.md) gives the laws, the [readers' derivations](
 - **Space.** The bottom level compacts from roughly 25.2 million vertices toward three quarters of that number.
   The active depth is at most 231. A surviving class protects its spelling even if the most recent sequence no
   longer contains it. Above the bottom a compaction lets go first what holds a unit the level below spells by
-  nothing. A figure budget limits growth on the card. The equation budget counts every try's record; past it the
+  nothing. A figure is founded by what it saves, with no budget on their number. The equation budget counts every try's record; past it the
   steps let go unprotected groups, then, inside a group an established reading protects, the tries it does not
   keep, the least foretelling first (a group whose code still waits to give its products their passages is
   spared whole). A carried remainder keeps the places of what was heard, squared. Her levels are written and read
