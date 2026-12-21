@@ -1555,11 +1555,13 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
         preserve(h);
     }
     waiting(h);
+    m->entry_limit = false, m->entry_room = 0;
     h->saying = true, knowers_tell(h, true, false), h->saying = false;
     m->future = future(h);
     size_t said = choice ? simplex_clamp(m,choice) : simplex_step(m,NONE), most = m->most_flow, sym = said;
     m->future = m->local = NULL, m->waiting = NULL;
     m->region = NULL, m->accept = 0;
+    m->entry_limit = false;
     m->spell_port = m->spell_time = 0;
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].follow(h->knower[i].self, said);
     cut_taken(h);

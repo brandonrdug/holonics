@@ -389,6 +389,8 @@ typedef struct Simplex {
     const Agreement *future;     /* historical continuations by symbol, during one choice */
     const Agreement *local;      /* transitions in the same neighbourhood, before fixing the suffix */
     const size_t *region;        /* likelihood ratios on this decision only */
+    bool entry_limit;            /* only for this choice after a self-supplied cue */
+    size_t entry_room;           /* clock's allowance, in cells of this wave */
     size_t accept;               /* share paid for by the observed context */
     const Departures *waiting;   /* departures at this age of a repeated unit */
     size_t repeated;

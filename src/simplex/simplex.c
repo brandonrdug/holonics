@@ -3422,6 +3422,28 @@ static void condition_text(const Simplex *s, size_t *drive) {
     if (phase) refuse("an unfinished conditional share");
 }
 
+/* The writer's own invitation cannot independently vouch
+ * for a new turn. Settle any excess over the forecast after
+ * measuring actual durations and protecting live support. */
+static void settle_entry(const Simplex *s, size_t *drive) {
+    size_t entered = 0, live = 0, rest = 0;
+    for (size_t p = 0; p < s->n_ports; p++) {
+        if (s->port_sym[p]-s->band_first < s->banded)
+            entered += drive[p], live += drive[p] != 0;
+        else rest += drive[p];
+    }
+    size_t keep = s->entry_room > live ? s->entry_room : live;
+    if (!rest || entered <= keep) return;
+    Quota stay = {keep-live,entered-live,0}, release = {entered-keep,rest,0};
+    for (size_t p = 0; p < s->n_ports; p++) {
+        if (!drive[p]) continue;
+        if (s->port_sym[p]-s->band_first < s->banded)
+            drive[p] = 1+quota_take(&stay,drive[p]-1);
+        else drive[p] += quota_take(&release,drive[p]);
+    }
+    if (stay.phase || release.phase) refuse("an unfinished entrance");
+}
+
 /* Carry the incoming flow through its possible contacts. Reserve a
  * place for every live port. Only the band's aggregate is divided
  * again, in the original proportions. With k >= 2 live ports on a
@@ -3463,6 +3485,7 @@ static void resolve(const Simplex *s, size_t *drive) {
     if (s->future) corroborated(s,drive,s->future);
     if (s->spell_time) spelling(s,drive);
     if (s->waiting) depart(s,drive);
+    if (s->entry_limit) settle_entry(s,drive);
 }
 
 static size_t write_port(Simplex *s, const size_t *tilt, size_t from, size_t to, Choice *choice) {

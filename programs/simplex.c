@@ -530,7 +530,52 @@ static void check_regions(void) {
     region_case(w,near,rates,1);
 }
 
+/* A self-authored request and an external cue have distinct
+ * authority. Only the former has a clock ceiling. Compare the
+ * actual carried allocation to cumulative divisions on each side. */
+static void entrance_case(size_t w, size_t *f, size_t limit) {
+    typedef unsigned __int128 Wide;
+    size_t sym[] = {1,0,3,2}, start[4], end[4];
+    Simplex s = {.resolved=true,.n_ports=4,.flow=f,.port_sym=sym,.banded=2,.band_first=1,.wave=w};
+    simplex_drives(&s,start);
+    s.entry_limit=true, s.entry_room=limit;
+    simplex_drives(&s,end);
+    size_t inside=start[0]+start[3], spare=(start[0]!=0)+(size_t)(start[3]!=0);
+    size_t keep = limit<spare ? spare : limit;
+    if (keep>inside || inside==w) keep=inside;
+    size_t before=0, after=0, old=0, given=0;
+    for (size_t i=0; i<4; i++) {
+        if ((end[i]!=0)!=(start[i]!=0)) refuse("a lost invitation");
+        if (sym[i]==1 || sym[i]==2) {
+            if (end[i]>start[i]) refuse("an increased invitation");
+            before += start[i]-(start[i]!=0);
+            after += end[i]-(end[i]!=0);
+            if (inside>spare && after!=(Wide)before*(keep-spare)/(inside-spare))
+                refuse("a wrong internal entrance share");
+        } else {
+            if (end[i]<start[i]) refuse("a reversed return");
+            old+=start[i], given+=end[i]-start[i];
+            if (w>inside && given!=(Wide)old*(inside-keep)/(w-inside))
+                refuse("a wrong external return");
+        }
+    }
+    if (end[0]+end[3]!=keep || end[1]+end[2]!=w-keep) refuse("an unbalanced invitation");
+}
+
+static void check_entrances(void) {
+    for (size_t w=1; w<=13; w++)
+        for (size_t a=0; a<=w; a++) for (size_t b=0; b<=w-a; b++) for (size_t c=0; c<=w-a-b; c++) {
+            size_t f[]={a,b,c,w-a-b-c};
+            for (size_t t=0; t<=w; t++) entrance_case(w,f,t);
+        }
+    size_t w=(size_t)1<<(SPAN_PLACES/2);
+    size_t high[]={w-6,1,2,3}, pure[]={w-1,0,0,1};
+    entrance_case(w,high,0), entrance_case(w,high,w-7), entrance_case(w,high,w/3);
+    entrance_case(w,pure,0);
+}
+
 int main(int argc, char **argv) {
+    check_entrances();
     check_returns(), check_boundary(), check_phases(), check_departures(), check_regions();
     Card *card = NULL;
     bool books_mode = false;
