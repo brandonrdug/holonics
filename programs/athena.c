@@ -131,7 +131,8 @@ static void organ(const Athena *a, FILE *f, const char *name) {
 static void made(Athena *a, Made m) {
     athena_init(a, crew, card, m), athena_know(a, NULL, NULL);
     a->clock = now_ms, a->held_most = held_most_mb, a->stop = &stopping, a->stop_within = 60000, a->progress = along, a->organ = organ, a->log = stderr;
-    a->steps_most = (size_t)HOST_GIB << 30 >> 1 >> 1 >> 1; /* a segment more than a minute from its end is let go */
+    a->steps_most = (size_t)HOST_GIB << 30 >> 1 >> 1 >> 1, a->rings.figures_most = (size_t)ROOM_GIB << 30 >> 1 >> 1; /* a segment more than a minute from its end
+                                                                                          * is let go */
 }
 
 static void read_state(Athena *a, const char *dir) {

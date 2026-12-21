@@ -31,7 +31,7 @@ or conversation, which her writes below show as they are.
 413a98c51 (the engine of 63ad60cfc in all but the ordered hearing, which writes the same state) heard the practice arm of
 curriculum v3 to 4 GiB in Astra's run of December 20: one stream of text, sound and drawings in 33 parts. The engine one step
 behind it (ee15d753d, before the binder's recut and the two `locale` merges) heard the same stream in the 4 GiB thread's run.
-The figures' rule [below](#what-her-10-gb-hold) and the writer came after both. Hearing price is millibits a
+The writer came after both. Hearing price is millibits a
 reference byte on the 220 held reference passages, each priced on its true prefix; its twin is PPMd of order 12 trained on the
 same stream to the same part, priced on the same passages.
 
@@ -81,14 +81,13 @@ parts below were read from the ee15d753d state, whose steps have the same 2,437,
   labels 158 MB); the 1,121,681 tries let go keep 25 words each, 213 MB, where their name needs four; the 17,711 places' courses
   302 MB; the 1,654 kept tries 157 MB; the 7,618 pairs and their passages 47 MB. Division tries made after 2 GiB were let go at
   this room before they could foretell.
-- **Figures.** Their room was 3 GiB of the card. A figure holds 2,569,776 octets: 3,136 zones (the 784 places of a drawing in
-  its received and centred frames) by 3 nodes by 2 counts, at its place and in 16 contexts of 4 digits, and 225 coarse zones; 94%
-  of it is the contexts. 1,253 such fit, all founded within some 3,000 turns: 1,026 by turns begun after no name, each founded
-  wherever the ground scored it best. 425 of the 1,253 held one turn. No room is set now. A turn begun after no name founds a figure
-  only as one begun after a name does, where the best figure codes it worse than the ground by more than the places of such turns
-  squared. Heard afresh on the practice arm she has 943 figures at 87 MB, 1,346 at 256 MiB, 1,363 at 512 and 1,386 at 1 GiB. Of
-  500 written and 500 spoken digits she names 477 and 396 at 1 GiB (481 and 396 with the room); of 160 asked drawings the judge
-  reads 102 (104), and 120 against 133 at 87 MB. K2 and the six hearings keep every digit and drawing. Past 1 GiB it is not heard.
+- **Figures.** Their room is 3 GiB of the card (`figures_most`, a quarter of 12 GiB). A figure holds 2,569,776 octets: 3,136
+  zones (the 784 places of a drawing in its received and centred frames) by 3 nodes by 2 counts, at its place and in 16
+  contexts of 4 digits, and 225 coarse zones; 94% of it is the contexts. 1,253 such fit in 3 GiB, all founded within some 3,000
+  turns: 1,026 by turns begun after no name, each founded wherever the ground scored it best. 425 of the 1,253 hold one turn.
+  Pricing such a turn as a named one is, with no room, levels the figures by itself (943 at 87 MB, 1,386 at 1 GiB, 1,410 at
+  4 GiB) and keeps every exact row and the whole text panel, but by 4 GiB she names 46 of 500 spoken digits against 384 with the
+  room: the comparison reader's own vote falls (396 at 1 GiB, 384 at 2 GiB, 371 at 3 GiB, 46 at 4 GiB). So the room stays.
 
 ### Her writes
 
@@ -118,7 +117,10 @@ reply's first letter, follows her own finished words, and pays for a release fro
 question. She now holds to the kind of material she was asked about about as often as two references in three. She does not yet
 answer: the lines that parse are a larger count and no steadier share, and the dialogue rows move both ways. On freshly trained
 states it is not free either: K2 in both orders gives 1 row and loses 8 (names and open code) of 1,814 a side, and the six
-hearings give 21 and lose 19 while 86 more of their 1,435 open rows close.
+hearings give 21 and lose 19 while 86 more of their 1,435 open rows close. Counted over every starting phase instead of the one
+that fell, from each reference letter's width, the names are as they were (15.1 and 15.5 of 44 whole before, 15.0 and 15.3 now),
+the bindings are unchanged, and the open code rows lose 0.9 of their 8.3 of 240. The lost names had been lucky: the first letter
+of the right one held 6 to 9% of the wave under the writer before too.
 
 Tried on the same states and left out:
 
@@ -205,7 +207,8 @@ Every write is in each reading's `writes.txt`.
   pays for its name and its wrongs) in place of the per-line rule and the room, judged on K2 in both orders and the six hearings.
 - Clauses fall to 381 of 384 and longer completions to 11 of 65 at 4 GiB.
 - Live tries no reading keeps hold 63% of the steps, and a try let go keeps 25 words where its name needs four.
-- The steps' room is a fixed size in the program, and the rule tried in its place is not enough (`b3f9a3d37`). Ending the tries
+- The figures' and the steps' rooms are fixed sizes in the program, and the rules tried in their place are not enough
+  (`b3f9a3d37`; for the figures, above). Ending the tries
   of a mark that foretell nothing while a sibling's do, each time their stretches double, loses 390 rows on K2 and 882 on the
   six hearings, nearly all subtractions: a sibling can foretell by chance before the right reading has met its rank.
 - Units above words: a third level cut at the learned walls has them and nothing she writes improves; four in five of its live
@@ -315,7 +318,7 @@ The [concept page](docs/CONCEPTS.md) gives the laws, the [readers' derivations](
 - **Space.** The bottom level compacts from roughly 25.2 million vertices toward three quarters of that number.
   The active depth is at most 231. A surviving class protects its spelling even if the most recent sequence no
   longer contains it. Above the bottom a compaction lets go first what holds a unit the level below spells by
-  nothing. A figure is founded by what it saves, with no budget on their number. The equation budget counts every try's record; past it the
+  nothing. A figure budget limits growth on the card. The equation budget counts every try's record; past it the
   steps let go unprotected groups, then, inside a group an established reading protects, the tries it does not
   keep, the least foretelling first (a group whose code still waits to give its products their passages is
   spared whole). A carried remainder keeps the places of what was heard, squared. Her levels are written and read
