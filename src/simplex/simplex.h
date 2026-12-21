@@ -296,6 +296,7 @@ typedef struct {
 } WriteOps;
 
 typedef struct Simplex {
+    bool read_tables; /* private file views for an asking instance */
     size_t wave; /* W */
     size_t ground;
     size_t n_ports, port_cap;

@@ -590,7 +590,66 @@ static void check_invitation(void) {
     simplex_free(&s);
 }
 
+static void same_medium(const Simplex *a, const Simplex *b) {
+    FILE *x = tmpfile(), *y = tmpfile();
+    if (!x || !y) refuse("the medium's scratch files");
+    simplex_save(a,x), simplex_save(b,y);
+    rewind(x), rewind(y);
+    int c;
+    do {
+        c = fgetc(x);
+        if (c != fgetc(y)) refuse("a changed byte in the medium");
+    } while (c != EOF);
+    if (ferror(x) || ferror(y)) refuse("an incomplete comparison");
+    fclose(x), fclose(y);
+}
+
+/* A ledger can put a graph at any byte offset. Revisit the same
+ * three tables, close the descriptor, change a private field, and
+ * finally grow both copies through their original extent. */
+static void check_tables(size_t lead) {
+    Simplex a, b, other;
+    simplex_init(&a,NULL), simplex_init(&b,NULL), simplex_init(&other,NULL);
+    a.deep_most = 8;
+    for (size_t j = 0; j < 1536; j++) simplex_learn(&a,(j+j/11+j/17+j/23)%93);
+    FILE *state = tmpfile();
+    if (!state) refuse("a scratch medium");
+    for (size_t k = 0; k < lead; k++) fputc(0,state);
+    simplex_save(&a,state);
+    b.read_tables = other.read_tables = true;
+    Simplex *visit[] = {&a,&b,&other,&b};
+    for (size_t j = 0; j < sizeof visit/sizeof *visit; j++) {
+        if (fseek(state,(long)lead,SEEK_SET)) refuse("the start of the graph");
+        simplex_load(visit[j],state);
+        if (fgetc(state) != EOF || ferror(state)) refuse("the end of the graph");
+    }
+    fclose(state);
+    if (a.vx.mapping || !b.vx.mapping || !b.ex.r.mapping || !other.vx.mapping ||
+        b.vx.origin%sizeof(span) != lead || b.ex.r.origin%sizeof(span) != lead)
+        refuse("an untested record origin");
+    same_medium(&a,&b);
+    size_t old = field_of(&b.vx,1,V_DEPTH), next = !old;
+    field_set(&b.vx,1,V_DEPTH,next);
+    if (field_of(&other.vx,1,V_DEPTH) != old || field_of(&b.vx,1,V_DEPTH) != next)
+        refuse("a shared private field");
+    field_set(&b.vx,1,V_DEPTH,old);
+    same_medium(&b,&other);
+    for (size_t j = 0; j < 127; j++) {
+        size_t x = (j*7+j/9)%93;
+        if (simplex_heed(&a,x) != simplex_heed(&b,x) || a.heard_flow != b.heard_flow)
+            refuse("a changed price under a private view");
+    }
+    for (size_t j = 0; j < 257; j++) {
+        size_t x = (j*11+j/17)%123;
+        simplex_learn(&a,x), simplex_learn(&b,x);
+    }
+    if (b.vx.mapping) refuse("an untested growth past the file");
+    same_medium(&a,&b);
+    simplex_free(&a), simplex_free(&b), simplex_free(&other);
+}
+
 int main(int argc, char **argv) {
+    for (size_t i = 0; i < sizeof(span); i++) check_tables(i);
     check_invitation();
     check_entrances();
     check_returns(), check_boundary(), check_phases(), check_departures(), check_regions();

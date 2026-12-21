@@ -4192,7 +4192,7 @@ enum { G_PLACE, G_CONTEXT, F_PLACE, F_CONTEXT, G_COARSE, F_COARSE, P_PLACE, P_CO
  * count. Lay one span of such addresses together, then all their
  * counts in place order. Zeroes need no count and even the largest
  * count keeps every place. No table-sized scratch or prior density. */
-static void io_cells(Io *io, size_t *cells, size_t n) {
+static void io_cells(Io *io, size_t *cells, size_t n, bool fresh, size_t *mirror) {
     enum { STRIPE = SPAN_PLACES * SPAN_PLACES };
     size_t value[STRIPE];
     for (size_t k = 0; k < n;) {
@@ -4212,12 +4212,14 @@ static void io_cells(Io *io, size_t *cells, size_t n) {
         }
         io_bytes(io,value,used*sizeof *value);
         if (!io->out) {
-            memset(cells+k,0,len*sizeof *cells);
+            if (!fresh) memset(cells+k,0,len*sizeof *cells);
             size_t at = 0;
             for (size_t i = 0; i < words; i++)
                 for (span bits = found[i]; bits; bits &= bits-1) {
                     if (!value[at]) refuse("a present cell with no count");
-                    cells[k+i*SPAN_PLACES+stdc_trailing_zeros(bits)] = value[at++];
+                    size_t index = k+i*SPAN_PLACES+stdc_trailing_zeros(bits);
+                    if (mirror) mirror[index] = value[at];
+                    cells[index] = value[at++];
                 }
         }
         k += len;
@@ -4252,19 +4254,25 @@ static void io_card(Io *io, Rings *r, bool packed) {
             card_hold(r->card,addr[i],room[i]);
         for (size_t at = 0; at < room[i];) {
             size_t n = room[i]-at < chunk ? room[i]-at : chunk;
+            /* The stand-in has just acquired these zeroed tables
+             * above. Deposit directly under the occupancy masks.
+             * A reused buffer still needs every absent cell cleared. */
+            bool fresh = packed && !io->out && card_stands_in(r->card);
+            unsigned char *block = fresh ? (unsigned char *)(addr[i]+at) : b;
             if (io->out) card_get(r->card,b,addr[i]+at,n);
             if (packed) {
                 /* A cell on both surfaces has one value. Check this
                  * at the write and give the value back to both on a
                  * read. The name pools belong only to the card. */
-                io_cells(io,(size_t *)b,n/sizeof(size_t));
-                if (r->knows && !r->deferred && i < P_PLACE) {
-                    size_t *p = host[i]+at/sizeof *p;
-                    if (!io->out) memcpy(p,b,n);
-                    else if (memcmp(p,b,n)) refuse("a figure's two surfaces disagree");
-                }
+                /* The mirror is freshly zeroed as well. Restoring
+                 * only occupied positions leaves empty pages free.
+                 * The physical device still gets the entire chunk. */
+                size_t *mirror = r->knows && !r->deferred && i < P_PLACE ?
+                                 host[i]+at/sizeof(size_t) : NULL;
+                io_cells(io,(size_t *)block,n/sizeof(size_t),fresh,io->out ? NULL : mirror);
+                if (io->out && mirror && memcmp(mirror,b,n)) refuse("a figure's two surfaces disagree");
             } else io_bytes(io,b,n);
-            if (!io->out) card_put(r->card,addr[i]+at,b,n);
+            if (!io->out && !fresh) card_put(r->card,addr[i]+at,b,n);
             at += n;
         }
     }

@@ -351,7 +351,10 @@ void athena_io(Io *io, Athena *a) {
     if (told) a->organ(a, io->file, "levels");
     a->h.passed = io->out ? passed_out : passed_in;
     if (io->out) rings_settle(&a->rings), holarchy_save(&a->h, io->file);
-    else holarchy_load(&a->h, io->file);
+    else {
+        for (size_t i=0; i<a->h.n; i++) a->h.lv[i].m.read_tables=a->st.reading;
+        holarchy_load(&a->h,io->file);
+    }
     a->h.passed = NULL;
     consumed(io);
     if (a->rings.entry) a->rings.boundary = &a->h.lv[0].m;

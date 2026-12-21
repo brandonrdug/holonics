@@ -99,7 +99,13 @@ enum { SHAPE_FIELDS = 8 };
 typedef struct { size_t spans, at[SHAPE_FIELDS], shift[SHAPE_FIELDS], mask[SHAPE_FIELDS], none[SHAPE_FIELDS]; } Layout; /* a record
                                                   * takes the spans its fields fill; none: what a field holds for none (its mask),
                                                   * or a value it never holds */
-typedef struct { span *w; Layout s; size_t n, cap; } Records; /* n records in room for cap */
+typedef struct {
+    span *w;
+    Layout s;
+    size_t n, cap;
+    unsigned char *mapping;
+    size_t extent, origin;
+} Records; /* n records in room for cap */
 Records records_of(size_t fields, size_t none);       /* a pool of no records, each field one place wide; none: a bit for each
                                                        * field that may hold none */
 void records_add(Records *p, size_t k);              /* k records more, their fields nought or none */
@@ -107,9 +113,25 @@ void records_widen(Records *p, size_t f, size_t v);  /* field f as wide as v nee
 void records_free(Records *p);
 void records_move(Records *p, size_t to, size_t from, size_t k); /* k records from `from` to `to`, as they lie */
 
-static inline const span *record_at(const Records *p, size_t j) { return p->w + j * p->s.spans; }
-static inline size_t field_in(const Records *p, const span *r, size_t f) { /* field f of the record at r */
-    size_t v = (size_t)(r[p->s.at[f]] >> p->s.shift[f]) & p->s.mask[f];
+/* The ledger and earlier fields need not occupy a whole
+ * number of spans. A private view of a stored word may begin
+ * at any byte. Copy it to a local register before arithmetic. */
+static inline unsigned char *record_data(const Records *p) {
+    return p->mapping ? p->mapping+p->origin : (unsigned char *)p->w;
+}
+
+static inline unsigned char *record_at(const Records *p, size_t j) {
+    return record_data(p)+j*p->s.spans*sizeof(span);
+}
+
+static inline span record_value(const unsigned char *r, size_t index) {
+    span v;
+    __builtin_memcpy(&v,r+index*sizeof v,sizeof v);
+    return v;
+}
+
+static inline size_t field_in(const Records *p, const unsigned char *r, size_t f) {
+    size_t v = (size_t)(record_value(r,p->s.at[f]) >> p->s.shift[f]) & p->s.mask[f];
     return v == p->s.none[f] ? NONE : v;
 }
 static inline size_t field_of(const Records *p, size_t j, size_t f) { return field_in(p, record_at(p, j), f); }
@@ -119,8 +141,10 @@ static inline void field_room(Records *p, size_t f, size_t v) { /* field f as wi
 }
 static inline void field_set(Records *p, size_t j, size_t f, size_t v) { /* a value the field has room for (field_room) */
     if (v == NONE && p->s.none[f] == p->s.mask[f]) v = p->s.mask[f];
-    span *w = p->w + j * p->s.spans + p->s.at[f];
-    *w = (*w & ~((span)p->s.mask[f] << p->s.shift[f])) | (span)v << p->s.shift[f];
+    unsigned char *at = record_at(p,j)+p->s.at[f]*sizeof(span);
+    span w = record_value(at,0);
+    w = (w & ~((span)p->s.mask[f] << p->s.shift[f])) | (span)v << p->s.shift[f];
+    __builtin_memcpy(at,&w,sizeof w);
 }
 static inline void field_put(Records *p, size_t j, size_t f, size_t v) { field_room(p, f, v), field_set(p, j, f, v); }
 

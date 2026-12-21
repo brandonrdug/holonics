@@ -4,6 +4,7 @@
 #include <stdbit.h>
 #include <stdio.h>
 #include <malloc.h>
+#include <sys/mman.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -363,14 +364,24 @@ void *nought_for(void *p, size_t *cap, size_t need, size_t size) {
 Records records_of(size_t fields, size_t none) {
     size_t width[SHAPE_FIELDS] = {0};
     for (size_t f = 0; f < fields; f++) width[f] = 1;
-    return (Records){NULL, layout_of(width, none), 0, 0};
+    return (Records){.s=layout_of(width,none)};
+}
+
+static void release_view(Records *p) {
+    if (p->mapping && munmap(p->mapping,p->extent)) refuse("a table not released");
+    p->mapping=NULL, p->extent=p->origin=0;
 }
 
 void records_add(Records *p, size_t k) {
     size_t n;
     if (!k) return;
     HELD_ADD(&n, p->n, k, "a pool's records");
-    if (n > p->cap) p->cap = room_past(n), p->w = resized(p->w, spans_of(p->cap, p->s.spans), sizeof *p->w);
+    if (p->mapping) {
+        if (n>p->cap) p->cap=room_past(n);
+        p->w = resized(NULL,spans_of(p->cap,p->s.spans),sizeof *p->w);
+        memcpy(p->w,record_data(p),spans_of(p->n,p->s.spans)*sizeof *p->w);
+        release_view(p);
+    } else if (n > p->cap) p->cap = room_past(n), p->w = resized(p->w, spans_of(p->cap, p->s.spans), sizeof *p->w);
     memset(p->w + p->n * p->s.spans, 0, k * p->s.spans * sizeof *p->w);
     for (size_t j = p->n; j < n; j++)
         for (size_t f = 0; f < SHAPE_FIELDS; f++)
@@ -383,23 +394,24 @@ void records_widen(Records *p, size_t f, size_t v) { /* a field that may hold no
     for (size_t e = 0; e < SHAPE_FIELDS; e++) width[e] = stdc_bit_width(p->s.mask[e]), none |= (size_t)(p->s.none[e] == p->s.mask[e]) << e;
     width[f] = stdc_bit_width(v) + ((none >> f & 1) && !(v & (v + 1)));
     if (width[f] > SPAN_PLACES) refuse("a field past its span");
-    Records q = {nought(spans_of(p->cap, layout_of(width, none).spans), sizeof *p->w), layout_of(width, none), p->n, p->cap};
+    Records q = {.s=layout_of(width,none), .n=p->n, .cap=p->cap};
+    q.w=nought(spans_of(q.cap,q.s.spans),sizeof *q.w);
     for (size_t j = 0; j < p->n; j++) {          /* each record's fields moved to their new places, none kept none */
-        const span *a = record_at(p, j);
+        const unsigned char *a = record_at(p,j);
         span *b = q.w + j * q.s.spans;
         for (size_t e = 0; e < SHAPE_FIELDS && q.s.mask[e]; e++) {
-            size_t x = (size_t)(a[p->s.at[e]] >> p->s.shift[e]) & p->s.mask[e];
+            size_t x = (size_t)(record_value(a,p->s.at[e]) >> p->s.shift[e]) & p->s.mask[e];
             b[q.s.at[e]] |= (span)(x == p->s.none[e] ? q.s.mask[e] : x) << q.s.shift[e];
         }
     }
-    free(p->w), *p = q;
+    records_free(p), *p = q;
 }
 
 void records_move(Records *p, size_t to, size_t from, size_t k) {
-    if (k) memmove(p->w + to * p->s.spans, p->w + from * p->s.spans, k * p->s.spans * sizeof *p->w);
+    if (k) memmove(record_at(p,to),record_at(p,from), k * p->s.spans * sizeof *p->w);
 }
 
-void records_free(Records *p) { free(p->w), *p = (Records){0}; }
+void records_free(Records *p) { release_view(p), free(p->w), *p = (Records){0}; }
 
 void turning_step(Turning *g, size_t stride) {
     size_t r = stride % g->d, back = g->d - r;   /* at or past `back`, the step passes the ring's end */

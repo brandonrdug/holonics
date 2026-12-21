@@ -1,5 +1,9 @@
 /* simplex.c: the medium (simplex.h). */
+#define _DEFAULT_SOURCE
 #include "simplex/simplex.h"
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -614,18 +618,47 @@ static void *get_run(FILE *f, size_t *n, size_t each) { /* room for one more tha
     return p;
 }
 
-static void records_saved(FILE *f, const Records *r) { put(f, &r->s, sizeof r->s), put_run(f, r->w, product(r->n, r->s.spans, "records"), sizeof *r->w); }
-static void records_loaded(FILE *f, Records *r) {
-    size_t n;
-    free(r->w), get(f, &r->s, sizeof r->s), r->w = get_run(f, &n, sizeof *r->w), r->n = r->s.spans ? n / r->s.spans : 0, r->cap = r->n;
+static void records_saved(FILE *f, const Records *r) { put(f, &r->s, sizeof r->s), put_run(f, record_data(r), product(r->n, r->s.spans, "records"), sizeof *r->w); }
+/* A published state is replaced by rename. During a read the
+ * descriptor then the private mapping keep the same inode.
+ * A file without a stable extent uses the ordinary copy. */
+static bool mapped_records(FILE *f, Records *r, size_t bytes) {
+    size_t page = (size_t)sysconf(_SC_PAGESIZE);
+    if (!page || page==NONE || bytes < page) return false;
+    struct stat st;
+    off_t pos = ftello(f);
+    if (pos<(off_t)0 || fstat(fileno(f),&st) || !S_ISREG(st.st_mode)) return false;
+    if (pos>st.st_size || bytes > (size_t)(st.st_size-pos)) refuse("a short table in the state");
+    size_t skip = (size_t)pos%page, size = sum(skip,bytes,"a stored table");
+    void *base = mmap(NULL,size,PROT_READ|PROT_WRITE,MAP_PRIVATE,fileno(f),pos-(off_t)skip);
+    if (base==MAP_FAILED) return false;
+    if (fseeko(f,pos+(off_t)bytes,SEEK_SET)) {
+        (void)munmap(base,size);
+        refuse("the end of a table");
+    }
+    r->mapping=base, r->extent=size, r->origin=skip;
+    return true;
 }
+
+static void records_loaded(FILE *f, Records *r, bool reading) {
+    records_free(r);
+    get(f,&r->s,sizeof r->s);
+    size_t n = get_n(f), bytes = product(n,sizeof *r->w,"records");
+    if (r->s.spans ? n%r->s.spans : n) refuse("an incomplete record");
+    if (!reading || !mapped_records(f,r,bytes)) {
+        r->w=nought(sum(n,1,"a table's end"),sizeof *r->w);
+        get(f,r->w,bytes);
+    }
+    r->n = r->cap = r->s.spans ? n/r->s.spans : 0;
+}
+
 static void blocks_saved(FILE *f, const Blocks *b) {
     records_saved(f, &b->r), put_n(f, b->used), put_n(f, b->n_spare);
     for (size_t k = 0; k < b->n_spare; k++) put_run(f, b->spare[k].at, b->spare[k].n, sizeof *b->spare[k].at);
 }
-static void blocks_loaded(FILE *f, Blocks *b) {
+static void blocks_loaded(FILE *f, Blocks *b, bool reading) {
     blocks_free(b), memset(b, 0, sizeof *b);
-    records_loaded(f, &b->r), b->used = get_n(f), b->n_spare = b->spare_cap = get_n(f), b->spare = nought(b->n_spare + 1, sizeof *b->spare);
+    records_loaded(f,&b->r,reading), b->used = get_n(f), b->n_spare = b->spare_cap = get_n(f), b->spare = nought(b->n_spare + 1, sizeof *b->spare);
     for (size_t k = 0; k < b->n_spare; k++) b->spare[k].at = get_run(f, &b->spare[k].n, sizeof *b->spare[k].at), b->spare[k].cap = b->spare[k].n + 1;
 }
 /* A junction lent, and a stretch, written field by field (their rooms past what they hold, and what was told of them this moment,
@@ -726,9 +759,36 @@ void simplex_save(const Simplex *s, void *file) {
     put_run(f, s->epochs, s->epochs ? s->epochs_n << 1 : 0, sizeof *s->epochs);
 }
 
+/* Reloading replaces the nested rows as well as their counts.
+ * Release these while their old lengths are still known. */
+static void release_histories(Simplex *s) {
+    for (size_t w = 0; w < s->tube_len; w++) free(s->tube[w].at);
+    free(s->tube);
+    for (size_t p = 0; p < s->n_waves; p++) { /* the waves put away; the medium's own is freed below */
+        Place *w = &s->waves[p];
+        for (size_t k = 0; k < w->n_stretch; k++)
+            free(w->stretch[k].ring), free(w->stretch[k].node);
+        for (size_t j = 0; j < w->n_lent; j++)
+            free(w->lent[j].port), free(w->lent[j].mass), free(w->lent[j].before), free(w->lent[j].flowed), free(w->lent[j].then);
+        free(w->lent), free(w->stretch), free(w->act), free(w->prev), free(w->act_wave), free(w->told);
+    }
+    for (size_t k = 0; k < s->n_stretch; k++) free(s->stretch[k].ring), free(s->stretch[k].node);
+    for (size_t j = 0; j < s->n_lent; j++)
+        free(s->lent[j].port), free(s->lent[j].mass), free(s->lent[j].before), free(s->lent[j].flowed), free(s->lent[j].then);
+    free(s->lent), free(s->stretch), free(s->waves);
+}
+
+/* The port census visits every vertex. No mapped record has
+ * been written yet. Drop those first read faults before any
+ * choice acquires its private counts. */
+static void cold(const Records *r) {
+    if (r->mapping) (void)madvise(r->mapping,r->extent,MADV_DONTNEED);
+}
+
 void simplex_load(Simplex *s, void *file) {
     FILE *f = file; /* into a medium made (simplex_init) and on the cores, all it held let go */
     if (s->laid.card) refuse("the medium loaded while it is laid on the card");
+    release_histories(s);
     size_t n_head, *head = get_run(f, &n_head, sizeof(size_t)), k = 0;
     size_t unordered, contexts, learns; /* the three truths, as words */
     size_t *fields[] = {&s->wave, &s->ground, &s->n_ports, &s->port_of_len, &s->n_v, &s->max_depth, &s->n_edges, &unordered, &s->n_faces,
@@ -743,7 +803,7 @@ void simplex_load(Simplex *s, void *file) {
     s->port_cap = s->n_ports + 1, s->port_sym = resized(s->port_sym, s->port_cap, sizeof *s->port_sym), s->port_v = resized(s->port_v, s->port_cap, sizeof *s->port_v);
     get(f, s->port_sym, s->n_ports * sizeof *s->port_sym), get(f, s->port_v, s->n_ports * sizeof *s->port_v);
     s->port_of = resized(s->port_of, s->port_of_len + 1, sizeof *s->port_of), get(f, s->port_of, s->port_of_len * sizeof *s->port_of);
-    records_loaded(f, &s->vx), blocks_loaded(f, &s->ex), blocks_loaded(f, &s->fx);
+    records_loaded(f,&s->vx,s->read_tables), blocks_loaded(f,&s->ex,s->read_tables), blocks_loaded(f,&s->fx,s->read_tables);
     s->ground_sums = resized(s->ground_sums, s->ground_sums_cap + 1, sizeof *s->ground_sums), get(f, s->ground_sums, s->ground_sums_cap * sizeof *s->ground_sums);
     s->tally_cap = s->tally_len + 1, s->tally = resized(s->tally, s->tally_cap, sizeof *s->tally), get(f, s->tally, s->tally_len * sizeof *s->tally);
     s->tube_cap = s->tube_len + 1, s->tube = nought(s->tube_cap, sizeof *s->tube);
@@ -785,6 +845,7 @@ void simplex_load(Simplex *s, void *file) {
     if (!n_ep) free(s->epochs), s->epochs = NULL, s->epochs_cap = s->epochs_n = 0;
     free(s->face), free(s->u0_head), s->face = NULL, s->u0_head = NULL, s->face_cap = s->link_cap = 0, s->card_dirty = true;
     s->port_held = resized(s->port_held, s->port_cap, sizeof *s->port_held), ports_counted(s); /* counted afresh, not saved */
+    cold(&s->vx), cold(&s->ex.r), cold(&s->fx.r);
     if (s->n_ports > s->scratch_ports) { /* the flows' room, a port each, as a port made gives it */
         size_t ncap = room_past(s->n_ports);
         free(s->flow), s->flow = nought(ncap, sizeof *s->flow), s->scratch_ports = ncap;
@@ -874,23 +935,11 @@ void simplex_free(Simplex *s) {
     free(s->ground_sums);
     free(s->face), free(s->f_u0), free(s->f_u1);
     free(s->tally);
-    for (size_t w = 0; w < s->tube_len; w++) free(s->tube[w].at);
-    free(s->tube);
+    release_histories(s);
     bf_free(&s->act_v), bf_free(&s->prev_act_v), bf_free(&s->seen);
     free(s->act_list), free(s->prev_list), free(s->chain), free(s->chain_in), free(s->chain_y), free(s->flow), free(s->subset);
     free(s->places), free(s->spent), free(s->epochs);
-    for (size_t p = 0; p < s->n_waves; p++) { /* the waves put away; the medium's own is freed below */
-        Place *w = &s->waves[p];
-        for (size_t k = 0; k < w->n_stretch; k++)
-            free(w->stretch[k].ring), free(w->stretch[k].node);
-        for (size_t j = 0; j < w->n_lent; j++)
-            free(w->lent[j].port), free(w->lent[j].mass), free(w->lent[j].before), free(w->lent[j].flowed), free(w->lent[j].then);
-        free(w->lent), free(w->stretch), free(w->act), free(w->prev), free(w->act_wave), free(w->told);
-    }
-    for (size_t k = 0; k < s->n_stretch; k++) free(s->stretch[k].ring), free(s->stretch[k].node);
-    for (size_t j = 0; j < s->n_lent; j++)
-        free(s->lent[j].port), free(s->lent[j].mass), free(s->lent[j].before), free(s->lent[j].flowed), free(s->lent[j].then);
-    free(s->lent), free(s->stretch), free(s->waves), free(s->lent_tubes), free(s->stretch_tubes), free(s->stretch_spans), free(s->changes);
+    free(s->lent_tubes), free(s->stretch_tubes), free(s->stretch_spans), free(s->changes);
     free(s->told);
     memset(s, 0, sizeof *s);
 }
