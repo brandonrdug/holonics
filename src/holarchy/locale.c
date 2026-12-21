@@ -76,8 +76,22 @@ static const size_t *below(const Locale *r, size_t x) {
     return x < r->nodes && r->row[x] >= FIRST ? r->through+(r->row[x]-FIRST)*(r->classes+1) : NULL;
 }
 
-static const size_t *child(const Locale *r, const Runs *tree, size_t x, size_t sym) {
-    return below(r,runs_find(tree,x,sym));
+/* A continuation need never have been an initial. Merge the
+ * two ordered child lists, advancing both on a common letter.
+ * An empty branch created while asking cannot admit a new exit. */
+typedef struct { size_t begins, continues, first, next; } Paths;
+
+static size_t advance(const Runs *tree, size_t at, bool restart, Paths *p) {
+    const Spelling *root = tree->node, *here = root+at;
+    size_t a = restart && p->begins < root->kid_len ? tree->kid[root->kid_off+p->begins] : NONE;
+    size_t b = at && p->continues < here->kid_len ? tree->kid[here->kid_off+p->continues] : NONE;
+    size_t x = a == NONE ? NONE : tree->node[a].sym;
+    size_t y = b == NONE ? NONE : tree->node[b].sym;
+    p->first = x <= y ? a : NONE;
+    p->next = y <= x ? b : NONE;
+    p->begins += p->first != NONE;
+    p->continues += p->next != NONE;
+    return x < y ? x : y;
 }
 
 static size_t frequency(const Locale *r, const size_t *v) {
@@ -205,11 +219,10 @@ const size_t *locale_offer(Holarchy *h, size_t edge) {
     /* A finished word can be the prefix of a longer one. Count
      * continuation and a fresh beginning under the same conditioning
      * before taking their ratio. Each candidate is visited once. */
-    const Spelling *head = tree->node;
-    for (size_t i = 0; i < head->kid_len; i++) {
-        size_t root = tree->kid[head->kid_off+i], x = tree->node[root].sym;
+    Paths path = {0};
+    for (size_t x; (x = advance(tree,at,e!=0,&path)) != NONE;) {
         if (x >= n) continue;
-        const size_t *first = below(r,root), *next = at ? child(r,tree,at,x) : NULL;
+        const size_t *first = below(r,path.first), *next = below(r,path.next);
         size_t f = frequency(r,first), g = frequency(r,next);
         if (!f && !g) continue;
         Wide total = (Wide)g*N + (Wide)e*f;
@@ -218,7 +231,7 @@ const size_t *locale_offer(Holarchy *h, size_t edge) {
         Wide start = ((Wide)e*a+own)*f*lift(r,c,first);
         Wide ratio = (on+start)*here/(total*revised);
         if (j && j->bit) {
-            size_t branch = at ? runs_find(tree,at,x) : root;
+            size_t branch = at ? path.next : path.first;
             ratio = ratio*role(r,j,branch)/one;
         }
         c->rate[x] = ratio > one*one ? one*one : ratio ? (size_t)ratio : 1;

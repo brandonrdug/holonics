@@ -412,8 +412,50 @@ static void prefix_check(void) {
     runs_free(&l.runs);
 }
 
+/* A symbol can continue a word without ever beginning one. The
+ * first use of that symbol as a start during an unrelated question
+ * must not change the offers on this prefix. Include a common edge
+ * and test with and without a terminal on the prefix itself. */
+static void interior_check(bool terminal) {
+    enum { COMMON=2, START=4, INSIDE=5, PORTS=6, WORDS=4 };
+    Run place = {0};
+    size_t node[WORDS];
+    Level l = {.places=&place,.n_units=WORDS,.unit_node=node};
+    Holarchy h = {.lv=&l};
+    runs_init(&l.runs,NONE);
+    node[3] = place.at = runs_child(&l.runs,0,START,terminal ? 3 : NONE);
+    node[0] = runs_child(&l.runs,place.at,INSIDE,0);
+    node[1] = runs_child(&l.runs,place.at,COMMON,1);
+    node[2] = runs_child(&l.runs,0,COMMON,2);
+    Hold *t = &h.hold;
+    t->n_sym = WORDS;
+    t->past.sides.joint = nought(WORDS,sizeof *t->past.sides.joint);
+    Locale *r = t->past.locale = nought(1,sizeof *r);
+    r->classes = 2, r->units = nought(WORDS*3,sizeof *r->units);
+    size_t counts[][3] = {{2,1,3},{1,2,3},{0,2,2},{2,2,4}};
+    memcpy(r->units,counts,(terminal ? WORDS : WORDS-1)*sizeof counts[0]);
+    r->distinct = nought(2,sizeof *r->distinct);
+    r->distinct[0] = 2u+terminal, r->distinct[1] = 3u+terminal;
+    locale_index(&h);
+    Crossing *c = &h.crossing;
+    c->weights = nought(2,sizeof *c->weights);
+    c->deficit = nought(3,sizeof *c->deficit);
+    c->observations = 2;
+    c->deficit[1] = c->deficit[2] = (HOLD_FRACTION+1)<<HOLD_FRACTION;
+    locale_read(t,c);
+    l.m.port_of_len = PORTS, l.m.wave = (size_t)1<<32;
+    size_t saved[PORTS];
+    const size_t *first = locale_offer(&h,NONE);
+    if (!first || first[INSIDE] == (size_t)1<<HOLD_FRACTION) refuse("an unpriced interior");
+    memcpy(saved,first,sizeof saved);
+    (void)runs_child(&l.runs,0,INSIDE,NONE);
+    const size_t *again = locale_offer(&h,NONE);
+    if (!again || memcmp(saved,again,sizeof saved)) refuse("a question changed an older path");
+    crossing_free(c), hold_unindex(t), runs_free(&l.runs);
+}
+
 int main(int argc, char **argv) {
-    contact_check(), role_check(), phrase_check(), prefix_check();
+    contact_check(), role_check(), phrase_check(), prefix_check(), interior_check(false), interior_check(true);
     crossing_check(), partition_check(), duration_check(), returns_check(), completion_check();
     Card *card = NULL; /* card=here: the processor standing in for the card; card: the card */
     for (int i = 1; i < argc; i++)
