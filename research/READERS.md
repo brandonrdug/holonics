@@ -25,6 +25,8 @@ by Astra on December 18 to 20 beside the code that carries them; a reader that n
   [which cues locate one another](#which-cues-locate-one-another), [a price guarantee after a place leaves](#a-price-guarantee-after-a-place-leaves),
   [a reciprocal limit on the price](#a-reciprocal-limit-on-the-price) and
   [how many populations a spelling tree can hold](#how-many-distinct-populations-can-a-spelling-tree-hold).
+- **Evidence on the odds.** [What the classes have earned, and how it multiplies a choice](#evidence-on-the-odds)
+  (`src/holarchy/locale.c`, `src/hold/hold.c`, `src/simplex/simplex.c`).
 - **Boundaries and scales.** [Recovering a boundary from the two margins of a return](#recovering-a-boundary-from-the-two-margins-of-a-return)
   (`src/holarchy/exposure.c`) and [when a scale arrives late](#when-a-scale-arrives-late) (`src/ring/ring.c`).
 - **Review and return.** [The scope of a review](#the-scope-of-a-review), [how long a return lasts](#how-long-a-return-lasts) and
@@ -1399,6 +1401,45 @@ proves the loss, the threshold and the effect of withdrawing a
 numeral witness. This accounting assumes a fixed candidate. Competing
 readings or the retirement of a contradicted one can still depend
 on order. The look back cannot recreate missing bytes.
+
+## Evidence on the odds
+
+**What the classes have earned.** The current hold divides the retained stretches again at a question
+([`hold_locale`](../src/hold/hold.c)) and scores the question's finished units under each division and under the undivided
+population. Give class j its counts c_j(u) of total n_j and m_j copies of the population's shares g:
+
+$$
+P_j(u)=\frac{c_j(u)+m_jg(u)}{n_j+m_j},\qquad \pi_j=\frac{n_j+m_j}{\sum_i(n_i+m_i)} .
+$$
+
+With those weights the classes average back to g, so one observation earns nothing for the division. Two earn the covariance of
+their ratios over the classes. The division acts only where its account exceeds the population's by a whole part of the wave.
+At a letter, the ratio r of the divided forecast to the undivided one is taken over whole spellings before any rounding
+([`locale_offer`](../src/holarchy/locale.c)): a finished word can go on or end, and both ways to a letter are summed.
+
+**Multiplying the odds.** Let q be the text exits' cells above the one each live exit keeps. A linear blend
+q' = (1−a)q + a c leaves (1−a) of every exit the evidence speaks against, however strongly it speaks. The evidence is about
+the exits' ratios, so it multiplies them ([`condition_text`](../src/simplex/simplex.c)):
+
+$$
+q'_i=\frac{q_i\,r_i}{\sum_j q_j\,r_j},\qquad \frac{q'_i}{q'_j}=\frac{q_i}{q_j}\cdot\frac{r_i}{r_j}.
+$$
+
+Two such readings commute. Blends do not: their order moves mass (1−f)a − (1−e)b. The sensory shares stay aside and no live
+exit closes.
+
+**Releasing the durations.** The writer gives a pair of live exits the greater of their flows as its duration, which writes
+letters far cheaper to her than the world's are. The share a the classes have earned goes back from that allocation d to the
+flow f: a cell's place is (1−a)d + a f, each above its reserved cell ([`release_text`](../src/simplex/simplex.c)). It starts
+only when the reply's finished units match the question's, up to a span. An answer of a word or a few is over by then, so the
+exact rows keep the durations. Writing by the flow alone, from the first letter, reaches the world's price too and loses names,
+completions and marks.
+
+**Following the reply.** Each unit she finishes is scored like a unit of the question ([`locale_offer`](../src/holarchy/locale.c)).
+It can move what the passage is read to be about. It is never counted in the retained populations.
+
+The control ([`check_regions`](../programs/simplex.c)) walks every flow of up to 13 cells on four ports at every earned share,
+and checks each cumulative boundary of the release and of the odds against the exact shares.
 
 ## The scope of a review
 

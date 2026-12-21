@@ -182,7 +182,7 @@ typedef struct {
     Agreement *votes;
     size_t vote_cap;
     Completion completion;
-    size_t *deficit, *residue, *weights, *rate, room, observations, earned, stake;
+    size_t *deficit, *residue, *weights, *rate, room, observations, followed, earned, stake;
     size_t ground;
     bool ready;
 } Crossing;

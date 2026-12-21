@@ -214,7 +214,7 @@ static void returns_check(void) {
 
 /* The input alphabets and the output names have separate
  * coordinates. Withhold both orders. */
-enum Fixture { ORDINARY, REVERSED, SINGLE, PRESENT, CONFLICT, TAIL, FOLDED, INCIDENTAL,
+enum Fixture { ORDINARY, REVERSED, SINGLE, PRESENT, CONFLICT, TAIL, PARTIAL_MARK, FOLDED, INCIDENTAL,
                EXACT_ROOM, ONE_SHORT, NO_TIME };
 
 static Completion complete(enum Fixture trial) {
@@ -225,13 +225,20 @@ static Completion complete(enum Fixture trial) {
     for (size_t pass = 0; pass < 4; pass++) {
         if (trial != SINGLE) hold_enter(&h,pass);
         for (size_t j = 0; j < N*N; j++) {
-            size_t k = trial == REVERSED ? N*N-j-1 : j, a = k/N, b = k%N;
+            size_t k = trial == REVERSED ? N*N-j-1 : j;
+            /* Finish each place on the same interior cell. All four
+             * places see its answer, only the first sees its mark. */
+            if (trial == PARTIAL_MARK) k = (j+N*N/2+1)%(N*N);
+            size_t a = k/N, b = k%N;
             if ((a == 1 && b == 2 && trial != PRESENT) || (a == 2 && b == 1)) continue;
             size_t y = trial == FOLDED ? (a+b)%N : trial == INCIDENTAL ? a : a+b;
             if (trial == CONFLICT && !pass && !k) y++;
             size_t v[] = {a, b+N, MARK, EDGE, FIRST+names[y], trial == TAIL && !pass && k == 1 ? OTHER : STOP};
-            for (size_t i = 0; i < sizeof v/sizeof *v; i++) hold_heed(&h,v[i]);
-            seen += sizeof v/sizeof *v;
+            bool censored = trial == PARTIAL_MARK && pass && j+1 == N*N;
+            size_t length = sizeof v/sizeof *v - censored;
+            for (size_t i = 0; i < length; i++) hold_heed(&h,v[i]);
+            seen += length;
+            if (censored) continue;
             if (trial < EXACT_ROOM) for (size_t i = 0; i < N*N*N; i++) hold_heed(&h,FILL);
         }
     }
@@ -254,6 +261,9 @@ static void completion_check(void) {
     Completion a = complete(ORDINARY), b = complete(REVERSED), c = complete(TAIL);
     if (a.tests <= 1 || a.endings != a.tests || b.tests != a.tests || b.endings != a.endings ||
         c.tests != a.tests || c.endings) refuse("the witnessed frame depended on order or gave a disputed ending");
+    Completion partial = complete(PARTIAL_MARK);
+    if (partial.tests != a.tests || partial.endings+1 != a.tests)
+        refuse("a missing ending was counted as confirmation or disagreement");
     if (complete(SINGLE).tests || complete(PRESENT).tests || complete(CONFLICT).tests ||
         complete(FOLDED).tests || complete(INCIDENTAL).tests) refuse("a frame without independent support");
     Completion exact = complete(EXACT_ROOM);

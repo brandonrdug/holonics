@@ -145,6 +145,11 @@ const size_t *locale_offer(Holarchy *h, size_t edge) {
         c->weights = nought(k,sizeof *c->weights);
         c->residue = nought(k+1,sizeof *c->residue);
         for (size_t j = h->prompt_at; j < t->n_seq; j++) locale_observe(t,c,t->seq[j]);
+        c->followed = h->wrote_from;
+        locale_read(t,c);
+    }
+    if (c->followed < h->n_wrote) { /* each unit of the reply, once it is complete, is evidence of what the reply is about */
+        while (c->followed < h->n_wrote) locale_observe(t,c,h->wrote[c->followed++]);
         locale_read(t,c);
     }
     if (!c->earned) return NULL;

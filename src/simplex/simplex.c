@@ -3442,31 +3442,46 @@ static void spelling(const Simplex *s, size_t *drive) {
     drive[keep] += outside-q.budget;
 }
 
-/* One physical division over all the outside cells. Keep one
- * on every live port. With W the wave, T the sum of text claims
- * and B the outside spare cells, the largest dividend, including
- * the phase, is less than (B+1)WT <= W^4. */
-static void condition_text(const Simplex *s, size_t *drive) {
+/* The share of the text cells the evidence has paid for goes back
+ * from the durations to the flow itself, each live exit keeping its
+ * cell: (1-a) of the duration's share and a of the flow's. */
+static void release_text(const Simplex *s, size_t *drive) {
     typedef unsigned __int128 Wide;
     size_t budget = 0, total = 0;
-    for (size_t p = 0; p < s->n_ports; p++) {
-        size_t x = s->port_sym[p];
-        if (x-s->band_first < s->banded || !drive[p]) continue;
-        size_t w = s->flow[p]-1;
-        budget += drive[p]-1;
-        total = sum(total,product(w,s->region[x],"a conditional share"),"the conditional shares");
-    }
-    if (!budget || !total || !s->accept) return;
+    for (size_t p = 0; p < s->n_ports; p++)
+        if (s->port_sym[p]-s->band_first >= s->banded && drive[p])
+            budget += drive[p]-1, total += s->flow[p]-1;
+    if (!budget || !total) return;
     if (s->accept > s->wave) refuse("an overdrawn share");
     Wide denominator = (Wide)total*s->wave, phase = 0;
-    Wide back = (Wide)total*(s->wave-s->accept), moved = (Wide)s->accept*budget;
+    for (size_t p = 0; p < s->n_ports; p++) {
+        if (s->port_sym[p]-s->band_first < s->banded || !drive[p]) continue;
+        Wide share = phase + (Wide)total*(s->wave-s->accept)*(drive[p]-1) + (Wide)s->accept*budget*(s->flow[p]-1);
+        drive[p] = 1+(size_t)(share/denominator), phase = share%denominator;
+    }
+    if (phase) refuse("an unfinished release");
+}
+
+/* The class evidence multiplies the odds of every pair of text
+ * exits: q'_i = q_i r_i / sum_j q_j r_j on the cells above the one
+ * each live port keeps, the sensory shares apart. One division,
+ * its remainder carried. With W the wave the weights are at most
+ * W^2 each and their sum W^2 B, so a dividend is below 2^97. */
+static void condition_text(const Simplex *s, size_t *drive) {
+    typedef unsigned __int128 Wide;
+    size_t budget = 0;
+    Wide total = 0, phase = 0;
     for (size_t p = 0; p < s->n_ports; p++) {
         size_t x = s->port_sym[p];
         if (x-s->band_first < s->banded || !drive[p]) continue;
-        size_t w = (s->flow[p]-1)*s->region[x];
-        Wide share = phase + back*(drive[p]-1) + moved*w;
-        drive[p] = 1+(size_t)(share/denominator);
-        phase = share%denominator;
+        budget += drive[p]-1, total += (Wide)(drive[p]-1)*s->region[x];
+    }
+    if (!budget || !total) return;
+    for (size_t p = 0; p < s->n_ports; p++) {
+        size_t x = s->port_sym[p];
+        if (x-s->band_first < s->banded || !drive[p]) continue;
+        Wide share = phase + (Wide)budget*((Wide)(drive[p]-1)*s->region[x]);
+        drive[p] = 1+(size_t)(share/total), phase = share%total;
     }
     if (phase) refuse("an unfinished conditional share");
 }
@@ -3529,6 +3544,7 @@ static void resolve(const Simplex *s, size_t *drive) {
     if (phase || q.phase || given != s->wave) refuse("a choice with a residual phase");
     /* Back off from the suffix through the local transitions to
      * the original choice. No stage buys a second outside budget. */
+    if (s->accept) release_text(s,drive);
     if (s->region) condition_text(s,drive);
     if (s->local) corroborated(s,drive,s->local);
     if (s->future) corroborated(s,drive,s->future);

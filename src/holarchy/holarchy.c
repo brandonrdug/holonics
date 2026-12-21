@@ -764,8 +764,11 @@ static const Agreement *future(Holarchy *h) {
             return c->votes;
         }
     }
+    /* The class evidence turns the odds from the reply's first letter. It pays for a release from the durations only once the
+     * reply's own finished units match the question's, up to a span. */
     size_t heard = t->n_seq - from, age = h->n_wrote > h->wrote_from ? h->n_wrote-h->wrote_from-1 : 0;
-    if (age >= (heard < t->span ? heard : t->span)) h->lv->m.region = locale_offer(h,edge);
+    h->lv->m.region = locale_offer(h,edge);
+    if (age < (heard < t->span ? heard : t->span)) h->lv->m.accept = 0;
     if (c->n <= 1) return NULL;
     h->lv->m.local = local_moves(h,at);
     size_t n = h->n_wrote > h->wrote_from ? h->n_wrote-h->wrote_from-1 : 0;

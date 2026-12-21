@@ -94,19 +94,19 @@ span the hold learned. The cut is fixed by the earlier observations. Try the lar
 The same test that founds a class in the hold must accept each division. Allow at most as many groups as there are
 positions in one stretch. A new hearing or partition releases the view. The question cannot enter its own evidence.
 
-Score completed units in the question under each class and under the pooled population. Carry the remainder as
-each price fades over one span. A class can win against the other classes while the population alone explains
-the question. The partition needs two observations and a positive excess to change a share. The opening stands
-until completed units of the reply replace the volume of the question, up to a span. A generated unit cannot add
-evidence to the external question. A live reference, an established completion and an observed sensory turn keep
-their own authority.
+Score completed units under each class and under the pooled population: the question's, then each unit of the reply once
+she has finished it. Carry the remainder as each price fades over one span. A class can win against the other classes while
+the population alone explains the question. The partition needs two observations and a positive excess to act. Her own units
+move only this reading of what the passage is about; they are never counted in the retained populations. A live reference, an
+established completion and an observed sensory turn keep their own authority.
 
 At a spelling prefix, allow both a continuation and the start of another word after a terminal. Their alphabets can
 differ. Unite them before computing the likelihood ratio. Sum the class contributions to a whole population
-before dividing. The two populations, the partitioned and the pooled, compete for the
-remaining text cells after each live exit has one and the sensory shares have been put aside. A self-authored
-ambiguous invitation to a new turn can have its own clock limit
-(`settle_entry` in [`simplex.c`](../src/simplex/simplex.c)).
+before dividing. The ratio [multiplies the odds](../research/READERS.md#evidence-on-the-odds) of every pair of text exits from
+the reply's first letter, after each live exit has its cell and the sensory shares are put aside: an exit the evidence speaks
+against loses by all of it, where a blend would keep it the unpaid share. Once the reply's finished units match the
+question's, up to a span, the share the evidence has paid for also goes back from the durations to the flow. A self-authored
+ambiguous invitation to a new turn can have its own clock limit (`settle_entry` in [`simplex.c`](../src/simplex/simplex.c)).
 
 Two reductions are exact. A prefix and its only child share a population while they have the same complete
 spellings, by the [prefix support bound](../lean/HolonicsResearch/HNN/PrefixSupport.lean). Within a row each
