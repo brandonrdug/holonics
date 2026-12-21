@@ -788,8 +788,8 @@ void hold_heed(Hold *h, size_t sym) {
 }
 
 /* Refit on the current intervals. Read the same paid divisions
- * as the hold at the span it found. One possible split per binary
- * place of that span, always in the largest remaining population.
+ * as the hold at the span it found. At most one class per place in
+ * that span. Try the largest remaining population each time.
  * At each place include only its most recent complete stretches. */
 typedef struct { size_t *rows, n, *sy, kinds; bool whole; } Group;
 
@@ -802,7 +802,7 @@ void hold_locale(Hold *h) {
     if (n <= 1) return;
     size_t cells = hold_product(n,span,"the current stretches");
     if (hold_places(cells) >= SPAN_PLACES >> 1) return;
-    size_t max = 1+hold_places(span), count = 1, used = 0;
+    size_t max = span < n ? span : n, count = 1, used = 0;
     Hold now = {.n_sym=S,.flat=nought(cells,sizeof *now.flat)};
     Group *g = nought(max,sizeof *g);
     g->rows = nought(n,sizeof *g->rows), g->sy = nought(S,sizeof *g->sy);
@@ -845,15 +845,16 @@ void hold_locale(Hold *h) {
     if (count > 1) {
         r->classes = count;
         r->distinct = nought(count,sizeof *r->distinct);
-        r->units = nought(hold_product(S,count+1,"a table of current shares"),sizeof *r->units);
+        class_rows(&r->units,S,count);
+        for (size_t i = 0; i < count; i++)
+            for (size_t j = 0; j < g[i].kinds; j++) class_mark(&r->units,g[i].sy[j],i);
+        class_pack(&r->units);
         for (size_t i = 0; i < count; i++) {
             Group w = g[i];
             r->distinct[i] = w.kinds;
             for (size_t j = 0; j < w.n; j++)
-                for (size_t t = w.rows[j]; t < w.rows[j]+span; t++) {
-                    size_t *row = r->units + now.flat[t]*(count+1);
-                    row[i]++, row[count]++;
-                }
+                for (size_t t = w.rows[j]; t < w.rows[j]+span; t++)
+                    class_add(&r->units,now.flat[t],i);
         }
     }
     for (size_t i = 0; i < count; i++) free(g[i].rows), free(g[i].sy);
@@ -864,9 +865,9 @@ void hold_locale(Hold *h) {
  * observation. Keep the residue of its release, in spanths. */
 void locale_observe(const Hold *h, Crossing *c, size_t u) {
     Locale *r = h->past.locale;
-    size_t k = r->classes, s = h->span, *whole = r->through;
-    const size_t *row = u<h->n_sym ? r->units+u*(k+1) : NULL;
-    if (!row || !row[k]) return;
+    size_t k = r->classes, s = h->span, *whole = r->total;
+    if (u>=h->n_sym || !r->units.total[u]) return;
+    size_t mass = r->units.total[u];
     size_t best = NONE;
     c->observations++;
     /* The final account is the unpartitioned population. Use
@@ -875,8 +876,8 @@ void locale_observe(const Hold *h, Crossing *c, size_t u) {
         unsigned __int128 t = (unsigned __int128)c->deficit[i]*(s-1)+c->residue[i];
         c->residue[i] = (size_t)(t%s);
         size_t distinct = i == k ? 0 : r->distinct[i];
-        size_t prior = distinct*row[k];
-        size_t a = hold_sum(row[i]*whole[k],prior,"a local observation");
+        size_t count = i==k ? mass : class_count(&r->units,u,i);
+        size_t a = hold_sum(count*whole[k],distinct*mass,"a local observation");
         size_t b = hold_sum(whole[i]*whole[k],distinct*whole[k],"a local population");
         size_t cost = hold_lg(b)-hold_lg(a);
         c->deficit[i] = hold_sum((size_t)(t/s),cost,"the price of an observation");
@@ -888,6 +889,7 @@ void locale_observe(const Hold *h, Crossing *c, size_t u) {
 void locale_read(const Hold *h, Crossing *c) {
     Locale *r = h->past.locale;
     size_t population = 0, support = 0;
+    c->ground = 0;
     for (size_t i = 0; i <= r->classes; i++) {
         size_t d = c->deficit[i], lo = 0, hi = (size_t)1 << HOLD_FRACTION;
         while (hi > lo) {
@@ -896,10 +898,11 @@ void locale_read(const Hold *h, Crossing *c) {
             else hi = mid-1;
         }
         if (i < r->classes) {
-            size_t size = r->through[i]+r->distinct[i];
+            size_t size = r->total[i]+r->distinct[i];
             population += size;
-            c->weights[i] = size*lo;
-            support += c->weights[i];
+            c->weights[i] = lo;
+            c->ground += r->distinct[i]*lo;
+            support += size*lo;
         } else {
             size_t pooled = population*lo;
             c->stake = support+pooled;

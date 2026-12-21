@@ -89,25 +89,31 @@ none. Commit `603d2539e` removed `simplex_expected` and `expects`. The current
 [ordered receiver](../research/READERS.md#what-survives-a-cut) projects continuations witnessed at
 distinct historical places through that same spelling tree.
 
-**The current hold.** When asked, Athena also reads the latest complete stretches in each retained place at the span
-learned by the hold. She can spend one split for each binary place of that span, trying the largest remaining group first.
-The same test that founds the hold's classes must accept each split. Only earlier observations enter those populations.
-The two directed neighbor sets, the phrase boundaries and the class table are reconstructed from the saved intervals.
-They expire on further hearing. A phrase is an interval in this view of the hold. Its following word remains unknown
-when the interval is selected.
+**The current hold.** Before a question, take the most recent complete stretches in every retained place, at the
+span the hold learned. The cut is fixed by the earlier observations. Try the largest remaining population first.
+The same test that founds a class in the hold must accept each division. Allow at most as many groups as there are
+positions in one stretch. A new hearing or partition releases the view. The question cannot enter its own evidence.
 
-Score the completed units in the question under each class and under the pooled population. Carry the remainder as
-each price fades over one span. A class can win against its peers while the population alone explains the question.
-Only the excess over the population can change a share. The original opening stands until completed units of the
-reply have replaced the volume of the question, up to one span. A generated unit cannot add evidence to the external
-question. It can determine which historical phrase still matches.
+Score completed units in the question under each class and under the pooled population. Carry the remainder as
+each price fades over one span. A class can win against the other classes while the population alone explains
+the question. The partition needs two observations and a positive excess to change a share. The opening stands
+until completed units of the reply replace the volume of the question, up to a span. A generated unit cannot add
+evidence to the external question. A live reference, an established completion and an observed sensory turn keep
+their own authority.
 
-When two earlier places predict the same **whole** unit, first constrain that unit by the class evidence. For each
-possible letter add the ways the present word can continue and the ways it can end and another begin. A prefix and
-its only child can share a population precisely while they have the same complete spellings. This is the
-[prefix support bound](../lean/HolonicsResearch/HNN/PrefixSupport.lean) applied before any question is known.
-The [two populations](../research/READERS.md#what-a-class-has-earned) compete for the remaining text cells after
-each live exit has one and the original sensory shares have been put aside.
+At a spelling prefix, allow both a continuation and the start of another word after a terminal. Their alphabets can
+differ. Unite them before computing the likelihood ratio. Sum the class contributions to a whole population
+before dividing. The [two populations](../research/READERS.md#what-a-class-has-earned) compete for the
+remaining text cells after each live exit has one and the sensory shares have been put aside. A self-authored
+ambiguous invitation to a new turn can have its own [clock limit](../research/READERS.md#settling-an-invitation).
+
+Two reductions are exact. A prefix and its only child share a population while they have the same complete
+spellings, by the [prefix support bound](../lean/HolonicsResearch/HNN/PrefixSupport.lean). Within a row each
+occupied class has a bit. Its count lies after the earlier set bits even if they span several machine registers.
+Changing the width of the registers does not move the [combined address](../lean/HolonicsResearch/HNN/ClassAddress.lean).
+
+[Measured contacts](../src/hold/impedance.c) give a separate reading of the left and right neighbors and the
+boundary of a phrase. The application does not charge that observation on top of the class forecast.
 
 **Holds.** The medium's state is the nearest past, and each symbol overwrites it; what a passage is about, or whose voice it is,
 lies across more symbols than that. A hold ([`src/hold`](../src/hold/hold.h)) keeps a class across a stretch of the units level 1

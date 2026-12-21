@@ -359,6 +359,67 @@ static void phrase_check(void) {
     hold_free(&h);
 }
 
+/* Include every support inside an octet and both sides of
+ * more than one machine-word boundary. Compare two successive
+ * aggregations with a direct enumeration in the original rows. */
+static void columns_check(void) {
+    enum { SOURCES = 256, TARGETS = 7, MAX = 3*SPAN_PLACES+1 };
+    const size_t sizes[] = {1,7,8,SPAN_PLACES-1,SPAN_PLACES,SPAN_PLACES+1,
+                            2*SPAN_PLACES-1,2*SPAN_PLACES,2*SPAN_PLACES+1,MAX};
+    for (size_t j = 0; j < sizeof sizes/sizeof *sizes; j++) {
+        ClassRows a,b,c;
+        size_t k = sizes[j], total=0, direct=0, present=0;
+        size_t expected[TARGETS][MAX] = {0}, weight[MAX];
+        class_rows(&a,SOURCES,k), class_rows(&b,TARGETS,k), class_rows(&c,1,k);
+        for (size_t i = 0; i < k; i++) weight[i] = (65536*(i+1))/k;
+        for (size_t x = 0; x < SOURCES; x++) for (size_t i = k; i--;) {
+            if (((x>>(i%8))&1) && (i<8 || (x+i)%5==1)) {
+                class_mark(&a,x,i);
+                class_mark(&a,x,i);
+                present++;
+            }
+        }
+        class_pack(&a);
+        if (a.used!=present) refuse("a duplicated column");
+        for (size_t x = 0; x < SOURCES; x++) {
+            size_t mass=0, value=0;
+            for (size_t i = 0; i < k; i++) {
+                size_t n = ((x>>(i%8))&1) && (i<8 || (x+i)%5==1) ? 1+(x*i+3*i)%7 : 0;
+                for (size_t h=0; h<n; h++) class_add(&a,x,i);
+                if (class_count(&a,x,i)!=n) refuse("a changed class count");
+                mass+=n, value+=n*weight[i], expected[x%TARGETS][i]+=n;
+            }
+            if (mass!=a.total[x] || value!=class_read(&a,x,weight)) refuse("a changed column sum");
+            total+=mass, direct+=value;
+            class_merge(&b,x%TARGETS,&a,x);
+        }
+        class_pack(&b);
+        for (size_t x = SOURCES; x--;) class_merge(&b,x%TARGETS,&a,x);
+        for (size_t x = 0; x < TARGETS; x++) {
+            for (size_t i = 0; i < k; i++)
+                if (class_count(&b,x,i)!=expected[x][i]) refuse("a shifted column");
+            class_merge(&c,0,&b,x);
+        }
+        class_pack(&c);
+        for (size_t x = 0; x < TARGETS; x++) class_merge(&c,0,&b,x);
+        if (c.total[0]!=total || class_read(&c,0,weight)!=direct) refuse("a changed weighted population");
+        class_release(&a), class_release(&b), class_release(&c);
+    }
+}
+
+/* The inputs here are ordinary dense counts. Do not assume
+ * the spelling table represents a zero with a stored column. */
+static void fixture(Locale *r, size_t n, const size_t counts[][2]) {
+    r->classes = 2;
+    r->distinct = nought(2,sizeof *r->distinct);
+    class_rows(&r->units,n,2);
+    for (size_t i = 0; i < n; i++) for (size_t j = 0; j < 2; j++)
+        if (counts[i][j]) class_mark(&r->units,i,j), r->distinct[j]++;
+    class_pack(&r->units);
+    for (size_t i = 0; i < n; i++) for (size_t j = 0; j < 2; j++)
+        for (size_t x = 0; x < counts[i][j]; x++) class_add(&r->units,i,j);
+}
+
 /* Compare the compact prefix table to every terminal under
  * every prefix. Include singleton supports, internal terminals
  * and paths with a common nonempty prefix. */
@@ -377,23 +438,21 @@ static void prefix_check(void) {
     for (size_t live=1; live<(1<<N); live++) {
         Hold *t = &h.hold;
         t->n_sym=N;
-        Junction *j = t->past.sides.joint = nought(N,sizeof *j);
         Locale *r = t->past.locale = nought(1,sizeof *r);
-        r->classes=2, r->units=nought(N*3,sizeof *r->units);
+        size_t counts[N][2]={0};
         for (size_t i=0; i<N; i++) if ((live>>i)&1) {
-            r->units[i*3]=i+1, r->units[i*3+1]=3*i, r->units[i*3+2]=4*i+1;
-            j[i].in.total=2, j[i].left=(span)1<<i;
+            counts[i][0]=i+1, counts[i][1]=3*i;
         }
+        fixture(r,N,counts);
         locale_index(&h);
         size_t code[1<<N] = {0}, count=0;
         for (size_t x=0; x<l.runs.n_nodes; x++) {
             size_t a=0,b=0,mask=0;
-            span missing=0;
             for (size_t i=0; i<N; i++) if ((live>>i)&1) {
                 size_t at=node[i];
                 while (at!=NONE && at!=x) at=l.runs.node[at].parent;
                 if (at==NONE) continue;
-                a+=i+1, b+=3*i, mask|=(size_t)1<<i,missing|=~j[i].left;
+                a+=i+1, b+=3*i, mask|=(size_t)1<<i;
             }
             if (!mask) {
                 if (r->row[x]) refuse("an occupied absent prefix");
@@ -402,8 +461,8 @@ static void prefix_check(void) {
             if (!code[mask]) code[mask]=r->row[x],count++;
             size_t row=r->row[x]-r->row[0];
             if (code[mask]!=r->row[x] || row>=r->rows ||
-                r->through[3*row]!=a || r->through[3*row+1]!=b || r->through[3*row+2]!=a+b ||
-                r->flank[row].present!=mask || r->flank[row].absent!=missing)
+                class_count(&r->through,row,0)!=a || class_count(&r->through,row,1)!=b ||
+                r->through.total[row]!=a+b)
                 refuse("a changed prefix population");
         }
         if (count!=r->rows) refuse("duplicate prefix populations");
@@ -429,13 +488,10 @@ static void interior_check(bool terminal) {
     node[2] = runs_child(&l.runs,0,COMMON,2);
     Hold *t = &h.hold;
     t->n_sym = WORDS;
-    t->past.sides.joint = nought(WORDS,sizeof *t->past.sides.joint);
     Locale *r = t->past.locale = nought(1,sizeof *r);
-    r->classes = 2, r->units = nought(WORDS*3,sizeof *r->units);
-    size_t counts[][3] = {{2,1,3},{1,2,3},{0,2,2},{2,2,4}};
-    memcpy(r->units,counts,(terminal ? WORDS : WORDS-1)*sizeof counts[0]);
-    r->distinct = nought(2,sizeof *r->distinct);
-    r->distinct[0] = 2u+terminal, r->distinct[1] = 3u+terminal;
+    size_t counts[][2] = {{2,1},{1,2},{0,2},{2,2}};
+    if (!terminal) counts[3][0]=counts[3][1]=0;
+    fixture(r,WORDS,counts);
     locale_index(&h);
     Crossing *c = &h.crossing;
     c->weights = nought(2,sizeof *c->weights);
@@ -455,6 +511,7 @@ static void interior_check(bool terminal) {
 }
 
 int main(int argc, char **argv) {
+    columns_check();
     contact_check(), role_check(), phrase_check(), prefix_check(), interior_check(false), interior_check(true);
     crossing_check(), partition_check(), duration_check(), returns_check(), completion_check();
     Card *card = NULL; /* card=here: the processor standing in for the card; card: the card */

@@ -173,7 +173,7 @@ void hold_interfaces(Hold *h) {
 }
 
 void phrase_free(Phrase *p) {
-    free(p->which), free(p->query), free(p->add), free(p->word);
+    free(p->which), free(p->query), free(p->word);
     *p = (Phrase){0};
 }
 

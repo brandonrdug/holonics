@@ -61,11 +61,27 @@ typedef struct {
 /* A second reading of the retained places. Each row is a unit
  * (or a spelling prefix) in each coarse class and in their union.
  * The index is discarded together with the locations it reads. */
-typedef struct { span present, absent; } Support;
+/* A class with no observations in a row needs only one zero
+ * bit. Nonzero counts occupy consecutive cells in class order.
+ * A mask spans as many native registers as the partition needs. */
 typedef struct {
-    size_t classes, nodes, *units, *through, *distinct;
-    size_t *row, rows;
-    Support *flank;
+    size_t n, classes, width, used;
+    span *bits;
+    size_t *start, *total, *count;
+} ClassRows;
+
+void class_rows(ClassRows *v, size_t rows, size_t classes);
+void class_mark(ClassRows *v, size_t row, size_t column);
+void class_pack(ClassRows *v);
+void class_add(ClassRows *v, size_t row, size_t column);
+size_t class_count(const ClassRows *v, size_t row, size_t column);
+size_t class_read(const ClassRows *v, size_t row, const size_t *weights);
+void class_merge(ClassRows *v, size_t row, const ClassRows *from, size_t which);
+void class_release(ClassRows *v);
+
+typedef struct {
+    size_t classes, nodes, *distinct, *total, *row, rows;
+    ClassRows units, through;
 } Locale;
 
 /* A degree is total squared divided by the sum of squared counts.
@@ -150,13 +166,12 @@ typedef struct {
 } Witness;
 typedef struct { size_t unit, tests, boundary, endings; } Completion;
 typedef struct {
-    size_t unit, last, here, count, pairs, grant;
+    size_t unit, last, here, count, pairs;
 } Continuation;
 typedef struct {
-    size_t *which, *query, *add, room, last, open;
+    size_t *which, *query;
     Continuation *word;
     size_t n, cap, matched, depth;
-    bool ready;
 } Phrase;
 typedef struct {
     Witness *site;
@@ -167,7 +182,7 @@ typedef struct {
     size_t vote_cap;
     Completion completion;
     size_t *deficit, *residue, *weights, *rate, room, observations, earned, stake;
-    Phrase phrase;
+    size_t ground;
     bool ready;
 } Crossing;
 void hold_locale(Hold *h);
