@@ -321,6 +321,10 @@ static size_t wait_take(Pool *p) { /* under the lock, some waiting */
     return top;
 }
 
+static void scratch_free(Scratch *x) {
+    free(x->n), free(x->nl), free(x->nr), free(x->sq), free(x->one), free(x->pay), free(x->w);
+}
+
 static Scratch *scratch_of(Pool *p, size_t core) {
     Scratch *x = &p->x[core];
     size_t S = p->h->n_sym;
@@ -433,8 +437,7 @@ static void spans_on_cores(const Hold *h, Leaves *by_span, size_t n_spans) {
         by_span[c->of].n += c->kid == NONE;
         by_span[c->of].surplus = hold_sum(by_span[c->of].surplus, c->surplus, "the surplus");
     }
-    for (size_t c = 0; c < cores; c++)
-        free(p.x[c].n), free(p.x[c].nl), free(p.x[c].nr), free(p.x[c].sq), free(p.x[c].one), free(p.x[c].pay), free(p.x[c].w);
+    for (size_t c = 0; c < cores; c++) scratch_free(p.x+c);
     size_t win = 0;
     for (size_t i = 1; i < n_spans; i++) if (by_span[i].surplus > by_span[win].surplus) win = i;
     if (n_spans && by_span[win].surplus) {
@@ -782,6 +785,127 @@ void hold_hear(Hold *h, size_t sym) {
 void hold_heed(Hold *h, size_t sym) {
     h->seq = room_for(h->seq, &h->seq_cap, h->n_seq + 1, sizeof *h->seq);
     h->seq[h->n_seq++] = sym;
+}
+
+/* Refit on the current intervals. Read the same paid divisions
+ * as the hold at the span it found. One possible split per binary
+ * place of that span, always in the largest remaining population.
+ * At each place include only its most recent complete stretches. */
+typedef struct { size_t *rows, n, *sy, kinds; bool whole; } Group;
+
+void hold_locale(Hold *h) {
+    Crossings *a = &h->past;
+    if (a->locale || !a->start || !h->span || !h->n_sym) return;
+    Locale *r = a->locale = nought(1,sizeof *r);
+    size_t span = h->span, n = 0, S = h->n_sym;
+    for (size_t i = 0; i < a->places; i++) n += a->length[i]/span;
+    if (n <= 1) return;
+    size_t cells = hold_product(n,span,"the current stretches");
+    if (hold_places(cells) >= SPAN_PLACES >> 1) return;
+    size_t max = 1+hold_places(span), count = 1, used = 0;
+    Hold now = {.n_sym=S,.flat=nought(cells,sizeof *now.flat)};
+    Group *g = nought(max,sizeof *g);
+    g->rows = nought(n,sizeof *g->rows), g->sy = nought(S,sizeof *g->sy);
+    bool *seen = nought(S,sizeof *seen);
+    for (size_t i = 0; i < a->places; i++) {
+        size_t width, len = a->length[i];
+        const size_t *text = units_of(h,i,&width);
+        if (len > width) refuse("a current stretch past its place");
+        for (size_t j = len%span; j < len; j += span) {
+            g->rows[g->n++] = used;
+            for (size_t t = j; t < j+span; t++) {
+                size_t u = text[t];
+                if (u >= S) refuse("a current unit without a place");
+                now.flat[used++] = u;
+                seen[u] = true;
+            }
+        }
+    }
+    if (used != cells || g->n != n) refuse("a missing stretch");
+    for (size_t u = 0; u < S; u++) if (seen[u]) g->sy[g->kinds++] = u;
+    free(seen);
+    Scratch work = {0};
+    Pool p = {.h=&now,.x=&work};
+    while (count < max) {
+        Group *q = NULL;
+        for (size_t i = 0; i < count; i++)
+            if (!g[i].whole && g[i].n>1 && (!q || g[i].n>q->n)) q = g+i;
+        if (!q) break;
+        Halves v = {0};
+        size_t gain = 0;
+        if (!fission_step(&now,q->rows,q->n,span,q->sy,q->kinds,scratch_of(&p,0),&gain,&v)) {
+            q->whole = true;
+            continue;
+        }
+        free(q->rows), free(q->sy), free(v.below);
+        *q = (Group){v.rows[0],v.n[0],v.syms[0],v.n_sy[0],false};
+        g[count++] = (Group){v.rows[1],v.n[1],v.syms[1],v.n_sy[1],false};
+    }
+    scratch_free(&work);
+    if (count > 1) {
+        r->classes = count;
+        r->distinct = nought(count,sizeof *r->distinct);
+        r->units = nought(hold_product(S,count+1,"a table of current shares"),sizeof *r->units);
+        for (size_t i = 0; i < count; i++) {
+            Group w = g[i];
+            r->distinct[i] = w.kinds;
+            for (size_t j = 0; j < w.n; j++)
+                for (size_t t = w.rows[j]; t < w.rows[j]+span; t++) {
+                    size_t *row = r->units + now.flat[t]*(count+1);
+                    row[i]++, row[count]++;
+                }
+        }
+    }
+    for (size_t i = 0; i < count; i++) free(g[i].rows), free(g[i].sy);
+    free(g), free(now.flat);
+}
+
+/* A deficit is measured from the best score after a complete
+ * observation. Keep the residue of its release, in spanths. */
+void locale_observe(const Hold *h, Crossing *c, size_t u) {
+    Locale *r = h->past.locale;
+    size_t k = r->classes, s = h->span, *whole = r->through;
+    const size_t *row = u<h->n_sym ? r->units+u*(k+1) : NULL;
+    if (!row || !row[k]) return;
+    size_t best = NONE;
+    c->observations++;
+    /* The final account is the unpartitioned population. Use
+     * the same units and common origin for this hypothesis. */
+    for (size_t i = 0; i <= k; i++) {
+        unsigned __int128 t = (unsigned __int128)c->deficit[i]*(s-1)+c->residue[i];
+        c->residue[i] = (size_t)(t%s);
+        size_t distinct = i == k ? 0 : r->distinct[i];
+        size_t prior = distinct*row[k];
+        size_t a = hold_sum(row[i]*whole[k],prior,"a local observation");
+        size_t b = hold_sum(whole[i]*whole[k],distinct*whole[k],"a local population");
+        size_t cost = hold_lg(b)-hold_lg(a);
+        c->deficit[i] = hold_sum((size_t)(t/s),cost,"the price of an observation");
+        if (c->deficit[i] < best) best = c->deficit[i];
+    }
+    for (size_t i = 0; i <= k; i++) c->deficit[i] -= best;
+}
+
+void locale_read(const Hold *h, Crossing *c) {
+    Locale *r = h->past.locale;
+    size_t population = 0, support = 0;
+    for (size_t i = 0; i <= r->classes; i++) {
+        size_t d = c->deficit[i], lo = 0, hi = (size_t)1 << HOLD_FRACTION;
+        while (hi > lo) {
+            size_t mid = lo + ((hi-lo+1)>>1);
+            if (d <= ((size_t)HOLD_FRACTION<<HOLD_FRACTION) - hold_lg(mid)) lo = mid;
+            else hi = mid-1;
+        }
+        if (i < r->classes) {
+            size_t size = r->through[i]+r->distinct[i];
+            population += size;
+            c->weights[i] = size*lo;
+            support += c->weights[i];
+        } else {
+            size_t pooled = population*lo;
+            c->stake = support+pooled;
+            c->earned = c->observations > 1 && support > pooled ? support-pooled : 0;
+        }
+    }
 }
 
 void hold_enter(Hold *h, size_t k) {

@@ -759,6 +759,8 @@ static const Agreement *future(Holarchy *h) {
             return c->votes;
         }
     }
+    size_t heard = t->n_seq - from, age = h->n_wrote > h->wrote_from ? h->n_wrote-h->wrote_from-1 : 0;
+    if (age >= (heard < t->span ? heard : t->span)) h->lv->m.region = locale_offer(h,edge);
     if (c->n <= 1) return NULL;
     h->lv->m.local = local_moves(h,at);
     size_t n = h->n_wrote > h->wrote_from ? h->n_wrote-h->wrote_from-1 : 0;
@@ -1493,6 +1495,7 @@ void holarchy_ask(Holarchy *h, bool on) {
             (!h->hold.past.start || h->hold.here >= h->hold.past.places ||
              h->hold.past.length[h->hold.here] != h->asked_from))
             hold_index(&h->hold,h->asked_from);
+        if (h->voiced && h->binder && h->binder->witnessed) locale_index(h);
         renew_spellings(h->binder);
         recurrence_prepare(h->binder);
     }
@@ -1556,6 +1559,7 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
     m->future = future(h);
     size_t said = choice ? simplex_clamp(m,choice) : simplex_step(m,NONE), most = m->most_flow, sym = said;
     m->future = m->local = NULL, m->waiting = NULL;
+    m->region = NULL, m->accept = 0;
     m->spell_port = m->spell_time = 0;
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].follow(h->knower[i].self, said);
     cut_taken(h);

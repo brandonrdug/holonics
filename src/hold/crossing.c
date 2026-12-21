@@ -10,6 +10,9 @@
 #include <string.h>
 
 void hold_unindex(Hold *h) {
+    interfaces_free(&h->past.sides);
+    Locale *r = h->past.locale;
+    if (r) free(r->units), free(r->through), free(r->distinct), free(r->row), free(r->flank), free(r);
     if (h->past.lap) {
         for (size_t k = 0; k < h->past.lap_cap; k++) free(h->past.lap[k].at);
         free(h->past.lap);
@@ -510,6 +513,8 @@ static size_t reach(const Crossings *a, const Cue *c, size_t n, size_t price, si
 
 void crossing_free(Crossing *c) {
     free(c->site), free(c->which), free(c->arrivals), free(c->votes);
+    phrase_free(&c->phrase);
+    free(c->deficit), free(c->residue), free(c->weights), free(c->rate);
     *c = (Crossing){0};
 }
 

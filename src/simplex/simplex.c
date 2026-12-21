@@ -3393,6 +3393,35 @@ static void spelling(const Simplex *s, size_t *drive) {
     drive[keep] += outside-q.budget;
 }
 
+/* One physical division over all the outside cells. Keep one
+ * on every live port. With W the wave, T the sum of text claims
+ * and B the outside spare cells, the largest dividend, including
+ * the phase, is less than (B+1)WT <= W^4. */
+static void condition_text(const Simplex *s, size_t *drive) {
+    typedef unsigned __int128 Wide;
+    size_t budget = 0, total = 0;
+    for (size_t p = 0; p < s->n_ports; p++) {
+        size_t x = s->port_sym[p];
+        if (x-s->band_first < s->banded || !drive[p]) continue;
+        size_t w = s->flow[p]-1;
+        budget += drive[p]-1;
+        total = sum(total,product(w,s->region[x],"a conditional share"),"the conditional shares");
+    }
+    if (!budget || !total || !s->accept) return;
+    if (s->accept > s->wave) refuse("an overdrawn share");
+    Wide denominator = (Wide)total*s->wave, phase = 0;
+    Wide back = (Wide)total*(s->wave-s->accept), moved = (Wide)s->accept*budget;
+    for (size_t p = 0; p < s->n_ports; p++) {
+        size_t x = s->port_sym[p];
+        if (x-s->band_first < s->banded || !drive[p]) continue;
+        size_t w = (s->flow[p]-1)*s->region[x];
+        Wide share = phase + back*(drive[p]-1) + moved*w;
+        drive[p] = 1+(size_t)(share/denominator);
+        phase = share%denominator;
+    }
+    if (phase) refuse("an unfinished conditional share");
+}
+
 /* Carry the incoming flow through its possible contacts. Reserve a
  * place for every live port. Only the band's aggregate is divided
  * again, in the original proportions. With k >= 2 live ports on a
@@ -3429,6 +3458,7 @@ static void resolve(const Simplex *s, size_t *drive) {
     if (phase || q.phase || given != s->wave) refuse("a choice with a residual phase");
     /* Back off from the suffix through the local transitions to
      * the original choice. No stage buys a second outside budget. */
+    if (s->region) condition_text(s,drive);
     if (s->local) corroborated(s,drive,s->local);
     if (s->future) corroborated(s,drive,s->future);
     if (s->spell_time) spelling(s,drive);

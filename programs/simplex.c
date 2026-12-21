@@ -486,8 +486,52 @@ static void check_departures(void) {
     simplex_free(&s);
 }
 
+/* Independently evaluate the cumulative boundary instead of
+ * following the physical remainder from one port to the next. */
+static void region_case(size_t wave, size_t *flow, size_t *rate, size_t accepted) {
+    typedef unsigned __int128 Wide;
+    size_t symbol[] = {3,0,2,1}, prior[4], d[4];
+    Simplex s = {.resolved=true,.wave=wave,.flow=flow,.n_ports=4,.port_sym=symbol,.banded=1};
+    simplex_drives(&s,prior);
+    s.region=rate, s.accept=accepted;
+    simplex_drives(&s,d);
+    size_t B=0,T=0;
+    for (size_t i=0; i<4; i++) if (flow[i] && symbol[i]) {
+        B+=prior[i]-1;
+        T+=(flow[i]-1)*rate[symbol[i]];
+    }
+    size_t old=0,claim=0,now=0;
+    for (size_t i=0; i<4; i++) {
+        if ((flow[i]!=0)!=(d[i]!=0)) refuse("a change in support");
+        if (!symbol[i] || !flow[i] || !B || !T) {
+            if (d[i]!=prior[i]) refuse("a change outside the available cells");
+            continue;
+        }
+        old+=prior[i]-1, claim+=(flow[i]-1)*rate[symbol[i]], now+=d[i]-1;
+        Wide x=(Wide)(wave-accepted)*T*old+(Wide)accepted*B*claim;
+        if (now!=x/((Wide)wave*T)) refuse("a lost prefix remainder");
+    }
+    if (d[0]+d[1]+d[2]+d[3]!=wave) refuse("an unbalanced text payment");
+}
+
+static void check_regions(void) {
+    for (size_t w=1; w<=13; w++) for (size_t x=0; x<=w; x++)
+        for (size_t y=0; y<=w-x; y++) for (size_t z=0; z<=w-x-y; z++) {
+            size_t f[]={x,y,z,w-x-y-z}, prior[]={1,1,1,1}, split[]={1,w,1,w};
+            for (size_t k=0; k<=w; k++) {
+                region_case(w,f,prior,k);
+                region_case(w,f,split,k);
+            }
+        }
+    size_t w=(size_t)1<<(SPAN_PLACES/2);
+    size_t large[]={w-1,0,0,1}, near[]={w-5,1,2,2}, rates[]={w,1,w,w};
+    region_case(w,large,rates,w);
+    region_case(w,near,rates,w-1);
+    region_case(w,near,rates,1);
+}
+
 int main(int argc, char **argv) {
-    check_returns(), check_boundary(), check_phases(), check_departures();
+    check_returns(), check_boundary(), check_phases(), check_departures(), check_regions();
     Card *card = NULL;
     bool books_mode = false;
     const char *books_path = NULL;

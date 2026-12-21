@@ -35,6 +35,8 @@ Beside a module's own C, some modules hold files of their own:
 | [`holarchy/actions.c`](../src/holarchy/actions.c) | Local changes and the conditions under which they compose | `prerequisites.c`, `programs/transport.c` |
 | [`holarchy/runs.h`](../src/holarchy/runs.h) | The ordered run trees the levels, the registers and the exposure clocks share | `holarchy`, `hold` |
 | [`hold/crossing.c`](../src/hold/crossing.c) | Conditional evidence on either side of a level-one unit: the frame a crossing completes | `hold`, `holarchy` |
+| [`hold/impedance.c`](../src/hold/impedance.c) | Measured neighbor populations, role bits on both sides, and the open phrase that can predict a following unit | `hold`, `holarchy` |
+| [`holarchy/locale.c`](../src/holarchy/locale.c) | Current divisions of the hold projected through distinct spelling supports, with a separate account for endings | `holarchy`, `simplex` |
 | [`transport/comparison.c`](../src/transport/comparison.c) | An edge holding one comparison and its opposite, read at once; the most widely preferred label wins | `hearing.c`, `cohort.c` |
 | [`transport/hearing.c`](../src/transport/hearing.c) | The second reader's grant: a share of the other reader's only where it has paid for the distinction | `athena` |
 | [`transport/relation.c`](../src/transport/relation.c) | A reduced basis on paired charts with one positive denominator; the lost directions spanned by the second chart's pivots | `hold/crossing.c` |

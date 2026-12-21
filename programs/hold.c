@@ -1,5 +1,5 @@
 /* hold: a class held across a stretch (src/hold), on a world of two voices. Prints the lines reference/hold.py derives first. */
-#include "hold/hold.h"
+#include "holarchy/holarchy.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -255,7 +255,165 @@ static void completion_check(void) {
         complete(ONE_SHORT).tests || complete(NO_TIME).tests) refuse("a frame charged to the wrong dimension");
 }
 
+/* Recompute the average at a crossing after each possible
+ * withdrawal, without the compressed test. */
+static void contact_check(void) {
+    for (size_t number = 1; number < 4096; number++) {
+        size_t v[4], n = number, kinds = 0;
+        ContactCounts a = {0};
+        for (size_t i = 0; i < 4; i++) {
+            v[i] = n%8, n /= 8;
+            a.total += v[i], a.squares += v[i]*v[i], kinds += v[i] != 0;
+            if (v[i] > a.most) a.most = v[i];
+        }
+        size_t d = contact_degree(a);
+        if (!d || d>kinds || d*a.squares>a.total*a.total || (d+1)*a.squares<=a.total*a.total)
+            refuse("an invalid effective degree");
+        for (size_t i = 0; i < 4; i++) {
+            bool kept = contact_kept(a,v[i]);
+            if (v[i]*d >= 2*a.total && !kept) refuse("a lost strong edge");
+            if (!kept || kinds==1) continue;
+            for (size_t j = 0; j < 4; j++) {
+                if (!v[j]) continue;
+                v[j]--;
+                size_t square = 0;
+                for (size_t k = 0; k < 4; k++) square += v[k]*v[k];
+                if (v[i]*(a.total-1) <= square) refuse("a contact lost on withdrawal");
+                v[j]++;
+            }
+        }
+    }
+}
+
+/* A literal deletion at every slot. The vote from an untested
+ * column must not pay for its own label. */
+static void role_check(void) {
+    size_t one = (size_t)1 << HOLD_FRACTION;
+    for (size_t table = 0; table < 4096; table++) {
+        size_t n = table, f[4], g[4], total = 0, hits = 0, unique = 0, occupied = 0;
+        Junction j = {0};
+        for (size_t i = 0; i < 4; i++) {
+            f[i] = n%8, n /= 8;
+            g[i] = f[i]+i, total += g[i], j.out.total += f[i];
+            if (f[i]) occupied += g[i];
+            if (f[i]==1) unique += g[i];
+            if (f[i]>1) hits += f[i];
+        }
+        contact_rates(&j,total,occupied,hits,unique);
+        size_t truth = 0, expected = 0, all = 0;
+        for (size_t i = 0; i < 4; i++) {
+            if (!f[i]) continue;
+            size_t times = f[i];
+            f[i]--, g[i]--;
+            for (size_t k = 0; k < 4; k++) {
+                if (f[k]) expected += times*g[k];
+                if (f[i]) truth += times*g[k];
+                all += times*g[k];
+            }
+            f[i]++, g[i]++;
+        }
+        if (truth != (total-1)*hits || expected+hits+unique != occupied*j.out.total)
+            refuse("a role counted its withheld crossing");
+        size_t yes = one, no = one;
+        if (truth > expected) {
+            yes = 2*truth*one/(truth+expected);
+            no = (2*all-truth-expected)*one/(2*(all-expected));
+        }
+        if (yes!=j.accepted || no!=j.refused || no<one/2 || yes>2*one)
+            refuse("an incorrect flank price");
+    }
+}
+
+/* The end of a place contributes no adjacent pair. An apparent
+ * continuation inside a supplied question has no right to vote.
+ * Two visits in one place give no independent pair by themselves. */
+static void phrase_check(void) {
+    enum { Z, A, B, X, Y, K };
+    size_t data[][6] = {{A,B,X,A,B,X},{A,B,X},{A,B,Y},{Z,Z,Z,Z,Z,Z}};
+    size_t length[] = {6,3,3,6};
+    Hold h = {.span=3,.n_sym=K,.n_place=5,.here=4,.n_seq=3};
+    h.place = nought(5,sizeof *h.place);
+    h.seq = nought(3,sizeof *h.seq);
+    memcpy(h.seq,data[2],3*sizeof *h.seq);
+    for (size_t i = 0; i < 4; i++) {
+        size_t n = length[i];
+        h.place[i] = (HoldPlace){nought(n,sizeof *h.seq),n,n};
+        memcpy(h.place[i].seq,data[i],n*sizeof *h.seq);
+    }
+    Phrase p = {0};
+    for (size_t i = 0; i < 2; i++) {
+        hold_index(&h,0), hold_interfaces(&h);
+        const Junction *j = h.past.sides.joint;
+        if (!j || j[A].in.total!=1 || j[B].out.total!=4 || j[B].out.squares!=10 ||
+            !j[B].bit || !(j[A].right & j[B].bit) || !(j[X].left & j[B].bit) ||
+            (j[Y].right & j[A].bit) || hold_wall(&h,A,B))
+            refuse("an interface outside its history");
+        hold_phrase(&h,&p,data[1],1,B);
+        if (p.n!=2 || p.matched!=4 || !p.which[X] || !p.which[Y] ||
+            p.word[p.which[X]-1].pairs!=4 || p.word[p.which[Y]-1].pairs)
+            refuse("a phrase admitted its own evidence");
+        hold_phrase(&h,&p,data[0],2,NONE);
+        if (p.matched!=4) refuse("an already closed prefix differs");
+        phrase_free(&p);
+    }
+    hold_free(&h);
+}
+
+/* Compare the compact prefix table to every terminal under
+ * every prefix. Include singleton supports, internal terminals
+ * and paths with a common nonempty prefix. */
+static void prefix_check(void) {
+    enum { N=8 };
+    Level l = {0};
+    Holarchy h = {.lv=&l};
+    size_t node[N];
+    l.n_units=N, l.unit_node=node;
+    runs_init(&l.runs,NONE);
+    for (size_t i=0; i<N; i++) {
+        size_t x = runs_child(&l.runs,0,N,NONE);
+        for (size_t k=i+1; k; k>>=1) x = runs_child(&l.runs,x,k%2,NONE);
+        node[i] = x, l.runs.node[x].n=i;
+    }
+    for (size_t live=1; live<(1<<N); live++) {
+        Hold *t = &h.hold;
+        t->n_sym=N;
+        Junction *j = t->past.sides.joint = nought(N,sizeof *j);
+        Locale *r = t->past.locale = nought(1,sizeof *r);
+        r->classes=2, r->units=nought(N*3,sizeof *r->units);
+        for (size_t i=0; i<N; i++) if ((live>>i)&1) {
+            r->units[i*3]=i+1, r->units[i*3+1]=3*i, r->units[i*3+2]=4*i+1;
+            j[i].in.total=2, j[i].left=(span)1<<i;
+        }
+        locale_index(&h);
+        size_t code[1<<N] = {0}, count=0;
+        for (size_t x=0; x<l.runs.n_nodes; x++) {
+            size_t a=0,b=0,mask=0;
+            span missing=0;
+            for (size_t i=0; i<N; i++) if ((live>>i)&1) {
+                size_t at=node[i];
+                while (at!=NONE && at!=x) at=l.runs.node[at].parent;
+                if (at==NONE) continue;
+                a+=i+1, b+=3*i, mask|=(size_t)1<<i,missing|=~j[i].left;
+            }
+            if (!mask) {
+                if (r->row[x]) refuse("an occupied absent prefix");
+                continue;
+            }
+            if (!code[mask]) code[mask]=r->row[x],count++;
+            size_t row=r->row[x]-r->row[0];
+            if (code[mask]!=r->row[x] || row>=r->rows ||
+                r->through[3*row]!=a || r->through[3*row+1]!=b || r->through[3*row+2]!=a+b ||
+                r->flank[row].present!=mask || r->flank[row].absent!=missing)
+                refuse("a changed prefix population");
+        }
+        if (count!=r->rows) refuse("duplicate prefix populations");
+        hold_unindex(t);
+    }
+    runs_free(&l.runs);
+}
+
 int main(int argc, char **argv) {
+    contact_check(), role_check(), phrase_check(), prefix_check();
     crossing_check(), partition_check(), duration_check(), returns_check(), completion_check();
     Card *card = NULL; /* card=here: the processor standing in for the card; card: the card */
     for (int i = 1; i < argc; i++)

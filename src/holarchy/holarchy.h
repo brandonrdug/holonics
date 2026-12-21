@@ -189,6 +189,9 @@ typedef struct {
     size_t asked_from, asked_names;    /* where in what the hold heard the questions began; the units the questions named */
 } Holarchy;
 
+void locale_index(Holarchy *h);
+const size_t *locale_offer(Holarchy *h, size_t edge);
+
 void holarchy_init(Holarchy *h, size_t levels);
 void holarchy_free(Holarchy *h);
 void holarchy_partition(Holarchy *h, size_t lanes); /* between independent partitions of the stream */

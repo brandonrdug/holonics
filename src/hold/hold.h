@@ -58,6 +58,36 @@ typedef struct {
     bool read;
 } Durations;
 
+/* A second reading of the retained places. Each row is a unit
+ * (or a spelling prefix) in each coarse class and in their union.
+ * The index is discarded together with the locations it reads. */
+typedef struct { span present, absent; } Support;
+typedef struct {
+    size_t classes, nodes, *units, *through, *distinct;
+    size_t *row, rows;
+    Support *flank;
+} Locale;
+
+/* A degree is total squared divided by the sum of squared counts.
+ * Keep both operands for the comparison under a withdrawal. */
+typedef struct {
+    size_t total, squares, most;
+} ContactCounts;
+
+typedef struct {
+    ContactCounts in, out;
+    span left, right, bit;
+    size_t offset, locked, accepted, refused;
+    bool converges;
+} Junction;
+
+typedef struct {
+    Junction *joint;
+    size_t *lock, n, cap, *first;
+    BitField start;
+    size_t active, passages, pairs;
+} Interfaces;
+
 /* Addresses in the retained sequences, rebuilt before asking and never
  * extended with the question. Each location belongs to one place. */
 typedef struct {
@@ -65,6 +95,8 @@ typedef struct {
     Durations *wait;             /* consecutive copies of one unit */
     Durations *lap;              /* repeated runs of several units, by period */
     size_t lap_cap;
+    Locale *locale;
+    Interfaces sides;
 } Crossings;
 
 typedef struct {
@@ -118,6 +150,15 @@ typedef struct {
 } Witness;
 typedef struct { size_t unit, tests, boundary, endings; } Completion;
 typedef struct {
+    size_t unit, last, here, count, pairs, grant;
+} Continuation;
+typedef struct {
+    size_t *which, *query, *add, room, last, open;
+    Continuation *word;
+    size_t n, cap, matched, depth;
+    bool ready;
+} Phrase;
+typedef struct {
     Witness *site;
     size_t n, cap, *which, length;
     Following *arrivals;
@@ -125,8 +166,22 @@ typedef struct {
     Agreement *votes;
     size_t vote_cap;
     Completion completion;
+    size_t *deficit, *residue, *weights, *rate, room, observations, earned, stake;
+    Phrase phrase;
     bool ready;
 } Crossing;
+void hold_locale(Hold *h);
+void locale_observe(const Hold *h, Crossing *c, size_t u);
+void locale_read(const Hold *h, Crossing *c);
+size_t contact_degree(ContactCounts a);
+bool contact_kept(ContactCounts a, size_t count);
+bool contact_converges(ContactCounts in, ContactCounts out);
+void contact_rates(Junction *j, size_t population, size_t occupied, size_t repeated, size_t unique);
+void hold_interfaces(Hold *h);
+void interfaces_free(Interfaces *v);
+bool hold_wall(const Hold *h, size_t left, size_t right);
+void hold_phrase(const Hold *h, Phrase *p, const size_t *recent, size_t n, size_t next);
+void phrase_free(Phrase *p);
 /* A missing cell at a witnessed cut. No number, operation or order
  * is attached to the names of either the inputs or the outputs. */
 Completion hold_complete(const Hold *h, const size_t *query, size_t n, size_t last);
