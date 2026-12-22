@@ -263,6 +263,16 @@ observer can distinguish them. A weaker equality of event totals can
 hide a slow mode. A weaker equality of total occupancy can hide a
 change of direction. The full internal microstate can be discarded
 only relative to specified observations and interventions.
+[ReturnQuotient](../lean/HolonicsResearch/HNN/ReturnQuotient.lean)
+proves the equivalence for finite scripts and arbitrary terminal
+observations on a given partition. It also proves the change of
+measure above when the requested law has no mass outside the base.
+For a sharp example, take one fast and one slow return, one left and
+one right landing. Exchange their destinations. Both marginal laws
+agree exactly. A detector for a fast left return distinguishes the
+two states at once. With an action among the labels this is a
+controlled test. Passive counts alone do not identify responses to
+untried actions.
 
 This also describes a bit field. At radix $b$, nested congruence
 classes modulo $b^k$ reveal successive low digits. Two strings agreeing
@@ -277,6 +287,80 @@ laws already differ. None of the identities requires a normal source
 of digits, an equidistribution assumption on a transcendental, or
 an algebraic independence conjecture. A claim of mixing would require
 a measure, an evolution and a quantitative return test at each scale.
+
+## Learning when to preserve a distinction
+
+Define two policies on the **same completed episode**, with the same
+observed history and censoring rule. $P_i$ releases the distinction
+at entry. $Q_i$ keeps it across the passage. In the spelling trial
+$Q_i$ can itself be the whole policy limited by $K/W$. Suppose the
+unknown propensity to retain is $\theta$. A decision about retention
+is drawn in the model of the path, once per episode. Computation sums
+over both possibilities. The observed outcome need never be labeled
+with its supposed cause.
+
+For $n$ complete observed episodes, let $A_{n,k}$ sum the likelihoods
+of all assignments retaining exactly $k$ of them. An assignment uses
+the corresponding $P_i$ or $Q_i$ mass of each actual episode. Its
+policies can use past observations. They must have specified their
+probabilities before seeing each next outcome, with no hidden change
+of their subsequent predictions depending on an unrecorded assignment.
+If the latter matters, the count alone is insufficient.
+
+Use equal prior mass for the $n+1$ counts, then equal mass within
+each count. This is one explicit modeling choice. It is consistent
+when an observation is added. Each particular assignment has weight
+$k!(n-k)!/(n+1)!$. Its two children divide this in the proportions
+$(n+1-k):(k+1)$. The two terms in the recurrence are the two actual
+ways to reach the next count.
+
+$$
+\begin{aligned}
+ R_{n,k}&=k!(n-k)!\,A_{n,k}, & R_{0,0}&=1, \\
+ R_{n+1,k}&=(n+1-k)P_{n+1}R_{n,k}+kQ_{n+1}R_{n,k-1},\\
+ \hat\theta_n&=\frac{\sum_k(k+1)R_{n,k}}{(n+2)\sum_k R_{n,k}} .
+\end{aligned}
+$$
+
+Omit out-of-range terms. The next gate follows by adding the children.
+Common denominators in the incoming widths can again be removed.
+If the two policies agree throughout, the count prior stays uniform.
+Evidence for either can reduce or increase preservation. A decline
+does not by itself erase the old spelling from the graph.
+
+With $c_k=A_{n,k}/\binom nk$, a fixed share has joint likelihood
+
+$$
+ L_\theta=\sum_k\binom nk\theta^k(1-\theta)^{n-k}c_k,
+ \qquad L_*=\frac{1}{n+1}\sum_k c_k.
+$$
+
+The first expression is an average of nonnegative terms and is
+bounded by their sum. Hence $\ln L_\theta-\ln L_*\le\ln(n+1)$ on
+positive paths, for **every** constant $\theta$, including the
+best one in hindsight. [AdmissionCounts](../lean/HolonicsResearch/HNN/AdmissionCounts.lean)
+checks prior consistency, the interior update, the summed gate and
+the bound in nats. This compares ideal path probabilities. It gives
+no free guarantee against a changing oracle, or after rounding,
+forgetting bins or selecting the episodes using future evidence.
+
+This is an exact reference law for a finite passage class. Retaining
+all $n+1$ bins costs growing memory and linear work per update even
+before accounting for the length of the products. A coarse version
+must price the evidence it merges. It should earn that compression
+on subsequent observed returns. The p36 experiment below used the
+admission fixed in advance. No retention parameters were trained on
+the answer panel.
+
+The same reasoning suggests a location for a higher level. For a
+clause, two paths can share most words yet disagree about who owes
+a response to whom. Split by the still-open relation and ask what
+closes it, where, and after how much intervening material. Aggregate
+intervening spelling choices as interior paths. A release cancels
+this distinction only if the subsequent return law can no longer
+justify carrying it. A single externally observed closure can teach
+many lower choices, but it enters the account for that relation once.
+
 
 ## A restricted trial in C
 

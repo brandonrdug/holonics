@@ -1511,6 +1511,8 @@ import HolonicsResearch.HNN.CausalOccupation
 import HolonicsResearch.HNN.ReturnPressure
 import HolonicsResearch.HNN.PathWitness
 import HolonicsResearch.HNN.FaceCurrents
+import HolonicsResearch.HNN.ReturnQuotient
+import HolonicsResearch.HNN.AdmissionCounts
 import HolonicsResearch.HNN.LabelReach
 import HolonicsResearch.HNN.Exposure
 import HolonicsResearch.HNN.Diagonal
