@@ -430,7 +430,7 @@ static void check_faces(void) {
             total+=r.context[v];
         }
         if (total!=due) refuse("a missing face payment");
-        for (size_t i=0;i<s.n_ports;i++) if (r.port[i]>s.flow[i]) refuse("a double payment");
+        for (size_t i=0;i<s.n_ports;i++) if (r.port[i]>s.flow[i]) refuse("a repeated payment");
         live+=due!=0;
         free(r.context);
         simplex_follow(&s,(unsigned char)*p);

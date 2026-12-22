@@ -1,6 +1,7 @@
 import Mathlib.Tactic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Data.Complex.Basic
 
 /-!
 # First passage time as a conjugate variable
@@ -49,6 +50,44 @@ theorem slope (A B : Finset E) (w τ : E → ℝ) {s : ℝ}
   simp only [neg_div,neg_sub_neg] at h
   exact h
 
+def spread (S : Finset E) (w τ : E → ℝ) (s : ℝ) :=
+  (∑ i ∈ S, term w τ s i * (τ i - delay S w τ s)^2) / Z S w τ s
+
+/-- Sensitivity to the price of time measures the dispersion of
+the return times, including paths far from the mean. -/
+theorem response (S : Finset E) (w τ : E → ℝ) {s : ℝ}
+    (hz : 0 < Z S w τ s) :
+    HasDerivAt (delay S w τ) (-spread S w τ s) s := by
+  have h := derivative S (fun i => w i * τ i) τ s
+  have hfirst : Z S (fun i => w i * τ i) τ = moment S w τ := by
+    ext r
+    exact sum_congr rfl fun i _ => by unfold term; ring
+  rw [hfirst] at h
+  have eq : (∑ i ∈ S, term w τ s i * (τ i - delay S w τ s)^2) =
+      moment S (fun i => w i * τ i) τ s -
+        moment S w τ s * (2 * delay S w τ s) + Z S w τ s * (delay S w τ s)^2 := by
+    generalize delay S w τ s = d
+    unfold moment Z
+    rw [sum_mul,sum_mul,← sum_sub_distrib,← sum_add_distrib]
+    exact sum_congr rfl fun i _ => by unfold term; ring
+  have d := h.div (derivative S w τ s) hz.ne'
+  unfold spread
+  rw [eq]
+  convert d using 1 <;> try rfl
+  unfold delay
+  field_simp
+  ring
+
+/-- With two equally weighted arrivals at delays (1,3) or (2,2),
+mass and first moment match. A four-tick clock separates them by
+complete cancellation at exactly one of the boundaries. -/
+theorem quadrature :
+    let z := Complex.I
+    (z + z^3 = 0) ∧ (2*z^2 = -2) := by
+  dsimp
+  rw [pow_succ Complex.I 2, Complex.I_sq]
+  constructor <;> ring
+
 /-- The binary sigmoid is an identity for two sums, irrespective
 of the number of microscopic paths behind them. -/
 theorem sigmoid {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
@@ -90,6 +129,8 @@ theorem loop (a b c d x : ℝ) (live : c < 1)
 #print axioms origin
 #print axioms derivative
 #print axioms slope
+#print axioms response
+#print axioms quadrature
 #print axioms sigmoid
 #print axioms two_ties
 #print axioms directions

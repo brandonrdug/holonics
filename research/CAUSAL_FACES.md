@@ -80,6 +80,18 @@ Locale, corroboration, spelling, departure, sensory entrance and
 bracket constraints act later. Returning all spare text there still
 leaves the initial sensory budget and the later operations in force.
 
+Three other decisions involve maxima. In [saying_step](../src/holarchy/holarchy.c)
+the lower byte has already been issued when a unit closes. Immediately
+before following that unit above, `simplex_most()` reads the largest
+flow among the leading successors nominated by active contexts and
+ground. It returns a magnitude. Another successor could win the sum
+without leading any one context. With two levels the top keeps that
+magnitude and makes no further cut. At the bottom, known text cuts
+and the sensory clock precede the fallback that detects a halving.
+The actual issuer locates the carried rank among cumulative endpoints
+and refills it from saved digits. Its largest-drive fallback requires
+that the high part and the stored digits are both exhausted.
+
 ## The potential belongs to a path
 
 Suppose $P$ is a predictive law on continuations from a common past,
@@ -189,6 +201,25 @@ pressure, a short path can compete with a large population of delayed
 ones. Two exits have share $\sigma(\ln Z_A-\ln Z_B)$. Here $s$ prices
 a tick in nats. A budget or a return measurement would have to
 determine that price in a learner. No temperature was fitted below.
+
+The next derivative makes the pressure measurable. For positive
+path mass,
+
+$$
+ \partial_s\langle\tau\rangle_{b,s} =
+ -\langle(\tau-\langle\tau\rangle_{b,s})^2\rangle_{b,s}.
+$$
+
+The mean delay changes most where delays are dispersed. Two exits
+with equal mean delays can still have unequal curvature. Return to
+the one-and-three versus two-and-two example. Its delay polynomials
+are $z+z^3$ and $2z^2$. At $z=1$ both give two arrivals and derivative
+four. At $z=i$ the first vanishes and the second gives $-2$. On a
+four-beat clock the two arrivals in the first group are opposite
+in phase. The other pair reinforces. This is an exact calculation
+on the same nonnegative data. The complex reading is a signed phase
+measurement, and only the real nonnegative weights allocate cells.
+The response and quadrature identities are checked in ReturnPressure.
 
 With $z=e^{-s}$, take $Z_A=3z+8z^3$ and $Z_B=10z^2$. Their difference
 is $z(2z-1)(4z-3)$. The preference runs A, B, A as $z$ rises from
