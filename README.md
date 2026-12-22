@@ -306,6 +306,12 @@ may be wrong. Closure is measured separately over the reference length. Read the
 
 The [concept page](docs/CONCEPTS.md) gives the laws, the [readers' derivations](research/READERS.md) their bounds, and the [network](docs/NETWORK.md) locates their implementations.
 
+[Return times and oriented faces](research/CAUSAL_FACES.md) separates entering a path, occupying it and arriving
+at its next boundary. It includes the p36 replay controls and a [laboratory reader](programs/face_read.c).
+The prompt is counted once even when its units enter the reply buffer after the first vote. On the December 22
+panel this made all 224 long answers identical between fresh and reused workers. The experimental spelling
+policies remain outside the instance.
+
 - **Context.** A vertex records which symbols followed its context. A shallower context counts the distinct longer
   contexts that led to each symbol. The pulse has 2^32 places. A junction is credited by what it contributed to
   the observed successor. A missed prediction with no flow still costs its owner. The classical comparison is

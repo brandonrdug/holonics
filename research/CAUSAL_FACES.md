@@ -457,3 +457,221 @@ python3 tools/face_report.py "$report" rows
 build/face_read "$state" "$panel" issued retain release reset path time-path both > free
 python3 tools/face_writes.py "$first" "$report" free
 ```
+
+## December 22 reading on p36
+
+This is a development panel. No new hearing was performed. The
+initial reference was the two-level state after 4,831,838,208 input
+octets at 7d999cdcf. The first experiment has two relevant baselines.
+The prescribed passage gauge forks a fresh child for each price.
+Free writing in the archived panel reused two workers across questions.
+
+### A prior question could change the next answer
+
+A fresh process and a reused worker produced identical long writes
+only 37 times in 224 before the repair. The native question function,
+run on the two original static strides, reproduced the archived
+224 raw writes and the displayed 1,678 short answers. Run fresh on
+each long row it instead reproduced all 224 baseline writes from
+the experimental reader. Thus the discrepancy was present without
+the experimental projection. Repeating the same first prose prompt
+twice, then after a different question, gave three different openings
+in one native worker.
+
+The prompt is observed at the first locale vote. Only at the first
+unit closure does [lend_said](../src/holarchy/holarchy.c) copy the
+prompt into the writing buffer. An absolute cursor initialized on
+the earlier vote could use the **previous question's** offset. Even
+a clean initial zero could charge the copied prompt a second time.
+[The repair](../src/holarchy/locale.c) counts completed reply units
+relative to the current prompt boundary and clears the old boundary
+on reset and on returning to hearing.
+
+Replaying both schedules then gave **224 identical pairs**. All three
+repetitions agreed on the whole 2,993-byte answer. Under the two
+reused workers 239 short displays changed. Arithmetic stayed 832/832,
+quotients 8/8, word problems 6/6, clauses 384/384, longer dependencies
+16/65 and bindings 46/61. Bracket closure was 152/240 in both, with
+seven gains and seven losses. Exact open-prefix completions went from
+3 to 4. Equal totals can hide different answers.
+
+The other missing origin was in [the hold](../src/hold/hold.c).
+For two equal batches on 16 lanes with window 16, continuous retirement
+kept 128 units from each batch. Reload after clipping reduced the
+second share to 64 at length 32 or 48 at length 40. The new header
+retains the actual count before clipping. Both controls now reproduce
+128/128 including order, and a three-part Athena hearing with a bounded
+window checks identical saved bytes and 96 subsequent decisions.
+[The migration contract](../README.md#using-an-instance) describes the
+unknown first origin on older states. This repairs the bookkeeping.
+It does not prove unbiased sampling by the thinning algorithm.
+
+### What the path does
+
+The original trace matched the archived incoming flow and issued
+width at every one of 110,683 positions on 220 passages. Four
+references encountered zero incoming mass. One occurred inside an
+admission, which ends there. Protected exits retain their widths
+and no extra support is opened. The following comparisons distinguish
+the original experiment from repeating it after the cursor repair.
+Prices are bits per reference byte, including the measurement reserve.
+Wins compare exact products with each column's own baseline.
+
+| Reading | Original price | Wins /220 | Repaired price | Wins /220 |
+|---|---:|---:|---:|---:|
+| Issued | 2.14240 | — | 2.14389 | — |
+| Retain | 2.49719 | 2 | 2.49509 | 2 |
+| Release | 2.06434 | 217 | 2.06195 | 217 |
+| Pure upper proposal | 2.83478 | 0 | 2.83606 | 0 |
+| Reset | 2.11644 | 218 | 2.11804 | 219 |
+| Path | 2.11022 | 216 | 2.11192 | 216 |
+| Time-path | 2.10983 | 216 | 2.11154 | 216 |
+| Both | 2.03770 | 219 | 2.03561 | 219 |
+
+The carried and reset alternatives agree at every one
+of the 15,423 admissions. Their whole difference appears on the
+46,459 later covered positions, where carrying the evidence saved
+14.836 millibits per covered byte before the repair. It won 152 of
+220 whole passages against resetting. Length bias gave a much smaller
+change of 0.388 millibits per byte over the event mixture. Taking
+the raw alternative as the sole policy lost on every passage.
+The possible information is useful in combination with the lower
+forecast and unreliable as a replacement.
+
+On this panel, *unmarked* means no literal training overlap was
+marked by the 32-byte comparison in the checkpoint's full report.
+This qualifies the overlap claim. No independence or novelty of the
+underlying ideas follows.
+
+On the repaired run all incoming flows, episode identifiers,
+ages, initial payments and path counts matched the original trace.
+Native clamping agreed with the recomputed base at every position
+on each build. The repair changed 68,751 base widths. Its price alone
+rose by 1.487 millibits per byte, with 98 wins, 37 ties and 85 losses.
+The control changes the forecasts. It does not guarantee a price gain.
+
+The combined proposal saved 108.284 millibits per byte after the
+repair, about 0.07506 nats. The only loss in either comparison was
+wiki:4. On the 99 unmarked passages (50,305 bytes) it reduced
+2.25398 to 2.13833 bits per byte, with 99 wins. Relative to full
+release it saved another 26.343 millibits per byte and won 215/220.
+Carrying the proposed share beat renewing it on 150/220 and saved
+14.586 millibits per later covered byte. The observation establishes
+a price effect at supplied prefixes. The case for preferring a
+time-weighted proposal remains weak.
+
+### Free writing and the decision
+
+In the original seven-way test the largest-drive fallback fired
+zero times on 1,258,229 long-form byte decisions. No output byte
+below eight occurred. Each condition used the same 224 prompts,
+179,747 issued bytes and its own evolving prefix. The source check
+covers only 88 of these rows. It classifies trigrams in the three
+thirds of the reference length. This is a check on broad source
+identity. It cannot decide whether an answer keeps a promise or
+refers to the right participant.
+
+| Reading | Correct thirds /264 | All three /88 | Changes /176 | Parsed Python lines | Nearer dialogue /8 |
+|---|---:|---:|---:|---:|---:|
+| Original archive, reused workers | 142 | 26 | 76 | 10/106 | 5 |
+| Original, fresh | 134 | 25 | 78 | 13/124 | 4 |
+| Retain | 137 | 25 | 84 | 10/68 | 2 |
+| Release | 131 | 27 | 80 | 8/130 | 5 |
+| Reset | 131 | 30 | 70 | 10/109 | 3 |
+| Path | 132 | 28 | 75 | 17/120 | 2 |
+| Time-path | 126 | 24 | 74 | 6/107 | 6 |
+| Both | 135 | 30 | 75 | 16/119 | 6 |
+| Repaired, fresh or reused | 136 | 25 | 76 | 9/111 | 2 |
+| Repaired plus both | 126 | 28 | 73 | 9/121 | 3 |
+
+On the repaired baseline, fewer jumps coexisted with ten fewer correct
+thirds. A passage can stay consistently in the wrong source. In the
+combined run the longest constant byte run dropped from 165 to 59.
+Both had zero bytes below eight. The improvement in texture does
+not settle the question of what was said.
+
+In the seven original fresh short arms all 832 arithmetic answers,
+8 quotients, 6 word problems and 384 clause answers remained correct.
+Here the arms use the original writer before the cursor repair.
+
+| Reading | Longer /65 | Bindings /61 | Names /48 | Bracket closures /240 |
+|---|---:|---:|---:|---:|
+| Issued | 16 | 46 | 27 | 153 |
+| Retain | 16 | 46 | 27 | 155 |
+| Release | 14 | 45 | 26 | 134 |
+| Reset | 16 | 46 | 28 | 150 |
+| Path | 16 | 46 | 28 | 149 |
+| Time-path | 16 | 46 | 28 | 152 |
+| Both | 15 | 44 | 24 | 144 |
+
+Only 772 of the original fresh short answers matched the reused
+worker's complete answer bytes. A correct prefix can be followed
+by a different continuation. On the repaired baseline the short
+results reported above use two workers. The repaired follow-up
+repeats the supplied comparisons and the combined long proposal.
+It does not rerun all seven short arms.
+
+The short-arm replay took 21m33s elapsed using four concurrent
+children and one parent. It accumulated 49m16s system CPU time
+against 23m22s user time. It makes 11,746 fresh processes against
+one loaded checkpoint. The sparse visitor avoids materializing all
+1,696,366 upper ports per letter. Snapshot isolation still has a
+large cost. Test exact equivalence before reusing workers across
+experimental readings.
+
+The original combined policy could begin a valid import and then
+mix documentation and invented identifiers. A duck problem switched
+to candies and a function definition. The license continuation broke
+off into unrelated syntax. A few more well-formed stretches fail the
+test of maintaining the same subject through a return.
+
+**Keep the two origin repairs. Keep the projection experimental.**
+Lower cost is evidence about prediction at the given prefixes.
+This comparison does not justify removing all duration effects,
+capping the locale, speaking only from the upper level, or crediting
+the changes with a solution to discourse. The release experiment
+also leaves the initial band split intact.
+
+The original pilot used a read visitor which refreshed scratch.
+The committed visitor uses private scratch and reads absent tubes
+as zero. The initial long baseline matched fresh native issue
+byte for byte. Treat the repeated study as a check on the repaired
+build. No images or sound were regraded here. No previously saved
+instance was rewritten.
+
+### What to try next
+
+1. Require a question to give the same answer alone, after a different
+   prompt, and on another worker. Check the ordered populations,
+   unfinished episodes, remaining rank and answers across a reload.
+   A prompt enters once, and each reply closure is charged once.
+2. Keep the spelling reader external. Compare execution against
+   retention at one larger boundary in real text. For example,
+   a named transfer opens a relation between agent, object and
+   recipient. Use matched prompts with only the two roles exchanged.
+   Price which participant is named on return, whether the thread
+   ended, and the intervening length. Preserve the same lower writing
+   and the same initial remainder in both arms. A topic detector alone
+   cannot distinguish the exchange.
+3. Learn admission from previously completed, externally observed
+   episodes in training order. Keep an arm that erases the relation
+   at the same boundary and an arm that knows the marginal delays
+   without their destinations. Test on new documents and withheld
+   speakers. A successful return should move when roles exchange,
+   survive irrelevant material and close when it has been discharged.
+   Charge any new state for its memory and price. Keep a record of
+   unanswered and censored episodes.
+4. Advance to another trained scale only after the comparison survives
+   the writing checks, a direct read of the continuations, short
+   controls, sensory checks and stop/resume equality. A good price
+   under supplied prefixes is insufficient to promote a writer.
+
+The existing [cut bound](../lean/HolonicsResearch/HNN/Homeostasis.lean)
+constrains sustainable flux. [Context equivalence](../lean/HolonicsResearch/HNN/MyhillDyck.lean)
+suggests how to test a proposed quotient, and the
+[pruning lemmas](../lean/HolonicsResearch/HNN/MatroidPruning.lean)
+can rule out repairs under explicit extension hypotheses. Good
+independent proof tasks include identifying the hypotheses under which
+a deletion is irreversible and bounding the error of merging adjacent
+retention counts. The empirical question is whether those hypotheses
+hold for the actual update and exposure schedule.
