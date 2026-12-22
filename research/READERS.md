@@ -1582,3 +1582,24 @@ one place, then apportion W−k by the weights above. In the example a budget of
 Reflecting the phase in the last cell and reversing the traversal returns (6,10). The [proof](../lean/HolonicsResearch/HNN/Diagonal.lean)
 uses [the phase calculation](../lean/HolonicsResearch/HNN/Apportion.lean). It applies at any radix. The arithmetic cannot
 recover support already removed upstream. This is a candidate law for writing. Its bounds say nothing about coherence.
+
+## Prompt anchor and discrete conservation laws
+
+During free writing, feeding a writer's own generated units back into `locale_observe` decays the prompt's log-likelihood deficit
+by $(s-1)/s$ per unit, allowing self-generated topic drift to erase the external prompt. Splitting the prompt's deficit in half
+at the transition from prompt to reply ([`locale.c`](../src/holarchy/locale.c), [`hold.c`](../src/hold/hold.c)) keeps one half
+anchored as an undecayed external prior `c->prompt[i] = d[i] >> 1` while the remaining half `c->deficit[i] -= c->prompt[i]`
+evolves with the continuation. At $t = 0$ the sum reproduces the initial posterior bit-for-bit without doubling inverse
+temperature; as the reply grows, the prompt never decays below half its initial evidence while full continuation evidence
+accumulates. On the 4 GiB checkpoint `fig/c32`, this raised `thirds_own_source` from `131/264` to `150/264`, reduced
+`source_jumps` from `80/176` to `65/176`, raised `all three thirds own source` from `24/88` to `33/88`, improved `open` closed
+from `140` to `149` (`broke = 0`), lowered `issued mb/B` from `2241` to `2237`, reduced `doubled rows` from `5` to `3`, and held
+every exact panel row unchanged.
+
+Four standalone Core Lean 4 modules accompany these conservation and transport invariants with zero `sorry` and zero custom
+axioms: [QuotientHolonomy](../lean/HolonicsResearch/HNN/QuotientHolonomy.lean) (torsion-freeness, non-splitting of the
+pitch-clock lattice, and gauge-invariant discrete Stokes holonomy), [Homeostasis](../lean/HolonicsResearch/HNN/Homeostasis.lean)
+(antisymmetric edge flux conservation and wall-flux excess balance on finite subsets),
+[LiftedWedge](../lean/HolonicsResearch/HNN/LiftedWedge.lean) (unsigned two-rail lifted spacetime exterior wedge), and
+[MultiplicativeOdds](../lean/HolonicsResearch/HNN/MultiplicativeOdds.lean) (exact carried proportional division, commutative
+multiplicative odds with zero-veto, and collision-energy reduction).

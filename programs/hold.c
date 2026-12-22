@@ -538,9 +538,42 @@ static void interior_check(bool terminal) {
     crossing_free(c), hold_unindex(t), runs_free(&l.runs);
 }
 
+/* Splitting a prompt's deficit in half preserves the exact initial
+ * posterior while retaining an undecayed external anchor against
+ * self-generated reply drift. */
+static void prompt_anchor_check(void) {
+    Hold t = {.n_sym=2, .span=4};
+    Locale *r = t.past.locale = nought(1,sizeof *r);
+    size_t counts[][2] = {{8,1},{1,8}};
+    fixture(r,2,counts);
+    r->total = nought(3,sizeof *r->total);
+    r->total[0] = 9, r->total[1] = 9, r->total[2] = 18;
+    Crossing plain = {0}, split = {0};
+    plain.deficit = nought(3,sizeof *plain.deficit);
+    plain.residue = nought(3,sizeof *plain.residue);
+    plain.weights = nought(2,sizeof *plain.weights);
+    split.deficit = nought(3,sizeof *split.deficit);
+    split.prompt = nought(3,sizeof *split.prompt);
+    split.residue = nought(3,sizeof *split.residue);
+    split.weights = nought(2,sizeof *split.weights);
+    for (size_t j = 0; j < 4; j++) locale_observe(&t,&plain,0), locale_observe(&t,&split,0);
+    for (size_t i = 0; i < 3; i++) split.prompt[i] = split.deficit[i] >> 1, split.deficit[i] -= split.prompt[i];
+    locale_read(&t,&plain), locale_read(&t,&split);
+    if (plain.weights[0] != split.weights[0] || plain.weights[1] != split.weights[1] ||
+        plain.ground != split.ground || plain.stake != split.stake || plain.earned != split.earned)
+        refuse("a split prompt anchor changed the initial posterior");
+    size_t anchor[3];
+    memcpy(anchor,split.prompt,sizeof anchor);
+    for (size_t j = 0; j < 3; j++) locale_observe(&t,&plain,1), locale_observe(&t,&split,1);
+    locale_read(&t,&plain), locale_read(&t,&split);
+    if (memcmp(anchor,split.prompt,sizeof anchor)) refuse("reply observations decayed the prompt anchor");
+    if (split.weights[0] <= plain.weights[0]) refuse("the prompt anchor failed to resist reply drift");
+    crossing_free(&plain), crossing_free(&split), hold_unindex(&t);
+}
+
 int main(int argc, char **argv) {
     columns_check();
-    contact_check(), role_check(), phrase_check(), prefix_check(), interior_check(false), interior_check(true);
+    contact_check(), role_check(), phrase_check(), prefix_check(), interior_check(false), interior_check(true), prompt_anchor_check();
     crossing_check(), partition_check(), duration_check(), returns_check(), completion_check();
     Card *card = NULL; /* card=here: the processor standing in for the card; card: the card */
     for (int i = 1; i < argc; i++)

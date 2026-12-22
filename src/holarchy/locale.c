@@ -3,6 +3,7 @@
  * allocate itself a new observation in the population. */
 #include "holarchy/holarchy.h"
 #include <stdlib.h>
+#include <string.h>
 
 typedef unsigned __int128 Wide;
 typedef unsigned _BitInt(SPAN_PLACES << 1 << 1) Dividend;
@@ -142,9 +143,16 @@ const size_t *locale_offer(Holarchy *h, size_t edge) {
     Crossing *c = &h->crossing;
     if (!c->deficit) {
         c->deficit = nought(k+1,sizeof *c->deficit);
+        c->prompt = nought(k+1,sizeof *c->prompt);
         c->weights = nought(k,sizeof *c->weights);
         c->residue = nought(k+1,sizeof *c->residue);
         for (size_t j = h->prompt_at; j < t->n_seq; j++) locale_observe(t,c,t->seq[j]);
+        /* Split the prompt's log-likelihood deficit in half: one half
+         * stays anchored as an external prior while the other evolves
+         * with the reply, preserving the exact initial posterior at
+         * t = 0 and capping self-generated drift without doubling
+         * temperature. */
+        for (size_t i = 0; i <= k; i++) c->prompt[i] = c->deficit[i] >> 1, c->deficit[i] -= c->prompt[i];
         c->followed = h->wrote_from;
         locale_read(t,c);
     }

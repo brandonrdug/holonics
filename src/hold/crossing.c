@@ -516,7 +516,7 @@ static size_t reach(const Crossings *a, const Cue *c, size_t n, size_t price, si
 
 void crossing_free(Crossing *c) {
     free(c->site), free(c->which), free(c->arrivals), free(c->votes);
-    free(c->deficit), free(c->residue), free(c->weights), free(c->rate);
+    free(c->deficit), free(c->prompt), free(c->residue), free(c->weights), free(c->rate);
     *c = (Crossing){0};
 }
 

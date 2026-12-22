@@ -1615,3 +1615,7 @@ import HolonicsResearch.HNN.CrossingsAndFolds
 import HolonicsResearch.Physics.Spacetime.HorizonCrossings
 import HolonicsResearch.HNN.MatroidPruning
 import HolonicsResearch.HNN.MyhillDyck
+import HolonicsResearch.HNN.QuotientHolonomy
+import HolonicsResearch.HNN.Homeostasis
+import HolonicsResearch.HNN.LiftedWedge
+import HolonicsResearch.HNN.MultiplicativeOdds

@@ -898,10 +898,15 @@ void locale_observe(const Hold *h, Crossing *c, size_t u) {
 
 void locale_read(const Hold *h, Crossing *c) {
     Locale *r = h->past.locale;
-    size_t population = 0, support = 0;
+    size_t population = 0, support = 0, best = NONE;
     c->ground = 0;
+    if (c->prompt) for (size_t i = 0; i <= r->classes; i++) {
+        size_t d = hold_sum(c->prompt[i],c->deficit[i],"a locale prior");
+        if (d < best) best = d;
+    } else best = 0;
     for (size_t i = 0; i <= r->classes; i++) {
-        size_t d = c->deficit[i], lo = 0, hi = (size_t)1 << HOLD_FRACTION;
+        size_t d = c->prompt ? hold_sum(c->prompt[i],c->deficit[i],"a locale prior")-best : c->deficit[i];
+        size_t lo = 0, hi = (size_t)1 << HOLD_FRACTION;
         while (hi > lo) {
             size_t mid = lo + ((hi-lo+1)>>1);
             if (d <= ((size_t)HOLD_FRACTION<<HOLD_FRACTION) - hold_lg(mid)) lo = mid;
