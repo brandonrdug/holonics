@@ -153,11 +153,14 @@ const size_t *locale_offer(Holarchy *h, size_t edge) {
          * t = 0 and capping self-generated drift without doubling
          * temperature. */
         for (size_t i = 0; i <= k; i++) c->prompt[i] = c->deficit[i] >> 1, c->deficit[i] -= c->prompt[i];
-        c->followed = h->wrote_from;
         locale_read(t,c);
     }
-    if (c->followed < h->n_wrote) { /* each unit of the reply, once it is complete, is evidence of what the reply is about */
-        while (c->followed < h->n_wrote) locale_observe(t,c,h->wrote[c->followed++]);
+    /* lend_said copies the prompt into wrote only at the first
+     * closure, possibly after the first locale vote. Count relative
+     * to that boundary. The prompt has already paid in full above. */
+    size_t reply = h->n_wrote > h->wrote_from ? h->n_wrote-h->wrote_from : 0;
+    if (c->followed < reply) {
+        while (c->followed < reply) locale_observe(t,c,h->wrote[h->wrote_from+c->followed++]);
         locale_read(t,c);
     }
     if (!c->earned) return NULL;

@@ -624,6 +624,20 @@ static void interior_check(bool terminal) {
     (void)runs_child(&l.runs,0,INSIDE,NONE);
     const size_t *again = locale_offer(&h,NONE);
     if (!again || memcmp(saved,again,sizeof saved)) refuse("a question changed an older path");
+    /* At first contact wrote has not yet been filled. After one
+     * closure its initial two cells duplicate the prompt. */
+    crossing_free(c);
+    size_t seq[]={0,0,1,2};
+    t->seq=seq, t->n_seq=2, t->span=4;
+    h.wrote_from=7;
+    (void)locale_offer(&h,NONE);
+    if (c->observations!=2 || c->followed) refuse("a previous prompt survived");
+    h.wrote=seq, h.wrote_from=2, h.n_wrote=3;
+    (void)locale_offer(&h,NONE), (void)locale_offer(&h,NONE);
+    if (c->observations!=3 || c->followed!=1) refuse("a repeated question");
+    h.n_wrote++;
+    (void)locale_offer(&h,NONE);
+    if (c->observations!=4 || c->followed!=2) refuse("a lost reply");
     crossing_free(c), hold_unindex(t), runs_free(&l.runs);
 }
 

@@ -1188,7 +1188,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
                 for (size_t q = len - 1 > g->span && len - 1 - g->span > since ? len - 1 - g->span : since; q + 1 < len; q++)
                     lay(h, &h->scratch[0], g, seq[q], true);
             }
-            h->n_wrote = 0;
+            h->n_wrote = h->wrote_from = 0;
         }
         crew_run(crew, n, heard_part, &mo);
     }
@@ -1572,7 +1572,7 @@ void holarchy_reset(Holarchy *h) {
                                                                                                               * question let go */
     h->prompt_at = h->hold.n_seq;
     for (size_t j = 0; j < h->n_lending; j++) lending_clear(&h->lending[j]);
-    h->n_wrote = 0;
+    h->n_wrote = h->wrote_from = 0;
     h->say_began = false, hold_class(h, NONE);
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].rest(h->knower[i].self);
     for (size_t j = 0; j < h->n_above; j++) h->above[j].rest(h->above[j].self);
