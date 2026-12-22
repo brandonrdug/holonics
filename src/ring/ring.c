@@ -1460,6 +1460,19 @@ size_t counters_innermost(const Counters *c) {
     return w->n_word ? w->word[w->n_word - 1].letter + 1 : 0;
 }
 
+size_t counters_guard(const Counters *c, size_t sym) {
+    size_t one = (size_t)1 << HOLD_FRACTION;
+    if (!c->n_letters || sym >= c->kinds || !c->shuts[sym] || c->here >= c->n_place) return one;
+    const Word *w = &c->place[c->here];
+    size_t letter = c->shuts[sym] - 1;
+    if (w->n_word) return w->word[w->n_word - 1].letter == letter ? one : 0;
+    if (!c->rows) return one;
+    size_t empty = c->rows[sym], total = 0;
+    for (size_t r = 0; r <= c->n_letters; r++) total += c->rows[r * c->kinds + sym];
+    size_t rate = (size_t)(((unsigned __int128)(empty + 1) << HOLD_FRACTION) / (total + 1));
+    return rate ? rate : 1;
+}
+
 static size_t last_open(const Word *w, size_t letter) { /* where the word's last such letter is; the word's length for none */
     for (size_t k = w->n_word; k-- > 0;)
         if (w->word[k].letter == letter) return k;

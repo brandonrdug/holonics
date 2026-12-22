@@ -171,6 +171,10 @@ typedef struct {
     size_t turn_period, heard_all; /* the first ring's period as of what the places have heard, all together (none: nought) */
     size_t (*carry)(void *of, size_t heard); /* the first ring's period as the rings had it on hearing that much in order (carry) */
     void *carry_of;
+    size_t (*forbids)(const void *of, size_t sym); /* writing-only: closer retention in 2^-16 (one: untouched) */
+    const void *forbids_of;
+    size_t *forbid;
+    size_t forbid_cap;
     size_t said_class, said_units, *said_drawn, said_drawn_cap;
     Saying said;
     Crossing crossing;                 /* ordered, temporary view of the same retained units */

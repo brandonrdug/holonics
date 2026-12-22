@@ -3508,6 +3508,33 @@ static void settle_entry(const Simplex *s, size_t *drive) {
     if (stay.phase || release.phase) refuse("an unfinished entrance");
 }
 
+/* While speaking, an unmatched closing delimiter retains its empirical
+ * empty-stack share (zero on a nested family mismatch, keeping its one
+ * support cell) and returns the surplus to the remaining text exits. */
+static void guard_closed(const Simplex *s, size_t *drive) {
+    typedef unsigned __int128 Wide;
+    size_t half = SPAN_PLACES >> 1 >> 1, one = (size_t)1 << half, dropped = 0, kept = 0;
+    for (size_t p = 0; p < s->n_ports; p++) {
+        size_t x = s->port_sym[p];
+        if (!drive[p] || x - s->band_first < s->banded) continue;
+        size_t g = x < s->n_forbid ? s->forbid[x] : one;
+        if (g < one) {
+            size_t next = 1 + (size_t)(((Wide)(drive[p] - 1) * g) >> half);
+            dropped += drive[p] - next;
+        } else kept += drive[p];
+    }
+    if (!dropped || !kept) return;
+    Quota q = {dropped, kept, 0};
+    for (size_t p = 0; p < s->n_ports; p++) {
+        size_t x = s->port_sym[p];
+        if (!drive[p] || x - s->band_first < s->banded) continue;
+        size_t g = x < s->n_forbid ? s->forbid[x] : one;
+        if (g < one) drive[p] = 1 + (size_t)(((Wide)(drive[p] - 1) * g) >> half);
+        else drive[p] += quota_take(&q, drive[p]);
+    }
+    if (q.phase) refuse("an unfinished bracket guard");
+}
+
 /* Carry the incoming flow through its possible contacts. Reserve a
  * place for every live port. Only the band's aggregate is divided
  * again, in the original proportions. With k >= 2 live ports on a
@@ -3551,6 +3578,7 @@ static void resolve(const Simplex *s, size_t *drive) {
     if (s->spell_time) spelling(s,drive);
     if (s->waiting) depart(s,drive);
     if (s->entry_limit) settle_entry(s,drive);
+    if (s->forbid) guard_closed(s,drive);
 }
 
 static size_t write_port(Simplex *s, const size_t *tilt, size_t from, size_t to, Choice *choice) {

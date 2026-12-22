@@ -398,6 +398,7 @@ void counters_enter(Counters *c, size_t k);    /* place k's word becomes the one
 
 /* The word's row: nought with nothing open, else one more than the innermost letter. */
 size_t counters_innermost(const Counters *c);
+size_t counters_guard(const Counters *c, size_t sym);
 /* A kind's letter, 1 an opener, 2 a closer, nought none: as they are, or (as_of set) as they were once they had heard `heard`,
  * waiting while they hear beside and have not yet weighed that much. A reader on another thread so sees the same letters
  * however far they have got (December 16: the binder read them at its doublings as the counters stood, and a busy machine

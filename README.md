@@ -18,8 +18,12 @@ has; the binder's settled cut is read again where level 0's cut moved), and Astr
 entrance she wrote herself, private file views for a reading), the writer described under [Her writes](#her-writes), multi-core
 parallelization of binder/steps/tell_places without crew contention (6135842fd: byte-identical 32 MiB state `884e41d3698df263`,
 serial `wait_rest` stall cut from 67.6 s to 137 ms, `steps_rest` 18.6× faster, GPU utilization lifted from 9–12% to 73% median /
-100% p90), and removal of the fixed 3 GiB `figures_most` budget via `witnessed_exits` (K2 in both orders, all six speaker folds at
-2,906/3,000 written and 2,244/3,000 spoken against 2,906 and 2,245 with the cap, 36/36 word sums, and 4 GiB digits held). The State
+100% p90), removal of the fixed 3 GiB `figures_most` budget via `witnessed_exits` (K2 in both orders, all six speaker folds at
+2,906/3,000 written and 2,244/3,000 spoken against 2,906 and 2,245 with the cap, 36/36 word sums, and 4 GiB digits held), and
+a writing-only chiral+empirical delimiter guard (`guard_closed` / `counters_guard`, formalized in
+[`MyhillDyck.lean`](lean/HolonicsResearch/HNN/MyhillDyck.lean)) that eliminates unmatched closing delimiters across the panel
+(47 → 0 at 87 MB and 63 → 0 at 4 GiB, `open` broken brackets 1 → 0, zero exact-row regressions, phase-invariant `selection.tsv`
+`arc_cost` improved by 22.8 at 87 MB and 1.3 at 4 GiB with 152/68 and 146/74 rows better vs worse). The State
 before this one is at `git show 63ad60cfc:README.md`.
 
 ### What she answers

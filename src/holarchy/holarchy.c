@@ -78,7 +78,7 @@ void holarchy_free(Holarchy *h) {
     for (size_t p = 0; p < h->n_places; p++) lendings_free(h->places[p].lending, h->places[p].n_lending);
     for (size_t c = 0; c < h->n_scratch; c++) free(h->scratch[c].spell), free(h->scratch[c].out);
     free(h->places), free(h->scratch), free(h->knower), free(h->above), free(h->told), free(h->wrote), free(h->wrote_in);
-    free(h->beside), free(h->tilts), free(h->said_at), free(h->said_state);
+    free(h->beside), free(h->tilts), free(h->said_at), free(h->said_state), free(h->forbid);
     free(h->through), free(h->ended), free(h->said_drawn), free(h->v_ground), free(h->v_held), saying_free(&h->said);
     forget_crossing(h), hold_free(&h->hold);
     memset(h, 0, sizeof *h);
@@ -1618,9 +1618,17 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
     m->entry_limit = false, m->entry_room = 0;
     h->saying = true, knowers_tell(h, true, false), h->saying = false;
     m->future = future(h);
+    if (h->forbids) {
+        size_t n = m->port_of_len, one = (size_t)1 << HOLD_FRACTION;
+        bool any = false;
+        h->forbid = room_for(h->forbid, &h->forbid_cap, n + 1, sizeof *h->forbid);
+        for (size_t x = 0; x < n; x++) h->forbid[x] = h->forbids(h->forbids_of, x), any |= h->forbid[x] < one;
+        m->forbid = any ? h->forbid : NULL, m->n_forbid = any ? n : 0;
+    }
     size_t said = choice ? simplex_clamp(m,choice) : simplex_step(m,NONE), most = m->most_flow, sym = said;
     m->future = m->local = NULL, m->waiting = NULL;
     m->region = NULL, m->accept = 0;
+    m->forbid = NULL, m->n_forbid = 0;
     m->entry_limit = false;
     m->spell_port = m->spell_time = 0;
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].follow(h->knower[i].self, said);

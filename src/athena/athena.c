@@ -31,6 +31,8 @@ static size_t brackets_counted(const void *of, size_t sym) { /* the counters' le
     return counters_letter_as(b->cs, sym, b->reg->heard);
 }
 
+static size_t brackets_forbid(const void *of, size_t sym) { return counters_guard(of, sym); }
+
 void athena_init(Athena *a, Crew *crew, Card *card, Made made) {
     *a = (Athena){.made = made, .crew = crew, .card = card};
     Holarchy *h = &a->h;
@@ -86,6 +88,7 @@ static void instance(Athena *a) {
     a->st.calibrated = true;
     a->h.lv[0].m.resolved = true;
     a->h.read_structure = true;
+    a->h.forbids = brackets_forbid, a->h.forbids_of = &a->cs;
     if (a->made.sight) {
         Rings *r = &a->rings;
         a->cs.first = r->first, a->cs.banded = r->kinds;

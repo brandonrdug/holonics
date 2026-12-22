@@ -104,7 +104,12 @@ At a spelling prefix, allow both a continuation and the start of another word af
 differ. Unite them before computing the likelihood ratio. Sum the class contributions to a whole population
 before dividing. The ratio [multiplies the odds](../research/READERS.md#evidence-on-the-odds) of every pair of text exits from
 the reply's first letter, after each live exit has its cell and the sensory shares are put aside: an exit the evidence speaks
-against loses by all of it, where a blend would keep it the unpaid share. Once the reply's finished units match the
+against loses by all of it, where a blend would keep it the unpaid share. While writing, unmatched closing delimiters are
+guarded against the chiral delimiter stack (`guard_closed` in [`simplex.c`](../src/simplex/simplex.c), `counters_guard` in
+[`ring.c`](../src/ring/ring.c), formalized in [`MyhillDyck.lean`](../lean/HolonicsResearch/HNN/MyhillDyck.lean)): a closer that
+mismatches the innermost open delimiter takes minimal share (one place), while a closer on an empty stack scales by its
+empirical empty-stack rate `(empty + 1) / (total + 1)` from the observed rows, conserving the wave and leaving hearing
+untouched. Once the reply's finished units match the
 question's, up to a span, the share the evidence has paid for also goes back from the durations to the flow. A self-authored
 ambiguous invitation to a new turn can have its own clock limit (`settle_entry` in [`simplex.c`](../src/simplex/simplex.c)).
 
