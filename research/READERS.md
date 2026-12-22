@@ -1609,4 +1609,10 @@ multiplicative odds with zero-veto, and collision-energy reduction).
 [What must survive a crossing?](CAUSAL_FACES.md) derives the two
 clocks, return-time pressure and the directed flux underlying a
 quadratic loss. It includes a standalone reader for an archived
-Athena that spends an upper forecast once across a spelling.
+Athena that spends an upper forecast once across a spelling. Five
+pure-core Lean companion modules extend the finite integer theory:
+[BoundedAdmission](../lean/HolonicsResearch/HNN/BoundedAdmission.lean),
+[DiscreteHodge](../lean/HolonicsResearch/HNN/DiscreteHodge.lean),
+[QuotientIrreversibility](../lean/HolonicsResearch/HNN/QuotientIrreversibility.lean),
+[Age0DoobTelescope](../lean/HolonicsResearch/HNN/Age0DoobTelescope.lean), and
+[DiscreteTwoClock](../lean/HolonicsResearch/HNN/DiscreteTwoClock.lean).

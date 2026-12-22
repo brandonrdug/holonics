@@ -1356,7 +1356,7 @@ static void moment_ended(Holarchy *h, size_t hold_here) { park(h, false), hold_e
 void holarchy_registers_read(Holarchy *h);
 
 void holarchy_moment(Holarchy *h, size_t n, const size_t *place, const size_t *sym) {
-    if (h->crossing.ready) forget_crossing(h);
+    if (h->crossing.ready || h->crossing.deficit) forget_crossing(h);
     h->writing = h->say_began = false, h->many = n > 1;
     if (!n) return;
     if (h->carry && n > 1) h->turn_period = h->carry(h->carry_of, h->heard_all); /* as the rings had it, having heard as much */
@@ -1567,13 +1567,14 @@ void holarchy_ask(Holarchy *h, bool on) {
 void holarchy_reset(Holarchy *h) {
     forget_crossing(h);
     if (!h->asking) renew_spellings(h->binder);
-    for (size_t k = 0; k < h->n; k++) simplex_reset_wave(&h->lv[k].m), h->lv[k].at = 0, h->lv[k].held = 0;
+    for (size_t k = 0; k < h->n; k++)
+        simplex_reset_wave(&h->lv[k].m), h->lv[k].at = h->lv[k].held = h->lv[k].prev = h->lv[k].turned = 0;
     if (h->asking && h->hold.here == h->here && h->hold.n_seq > h->asked_from) h->hold.n_seq = h->asked_from; /* the last
                                                                                                               * question let go */
     h->prompt_at = h->hold.n_seq;
     for (size_t j = 0; j < h->n_lending; j++) lending_clear(&h->lending[j]);
-    h->n_wrote = h->wrote_from = 0;
-    h->say_began = false, hold_class(h, NONE);
+    h->n_wrote = h->wrote_from = h->said_units = h->held = h->written = h->n_tilt = 0;
+    h->last_unit = NONE, h->say_began = h->writing = false, hold_class(h, NONE);
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].rest(h->knower[i].self);
     for (size_t j = 0; j < h->n_above; j++) h->above[j].rest(h->above[j].self);
 }

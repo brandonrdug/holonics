@@ -952,6 +952,8 @@ static void stretches_clear(Simplex *s);
 
 void simplex_reset_wave(Simplex *s) { /* by the lists, as a hop moves the field: only what is active holds a wave */
     stretches_clear(s);
+    for (size_t j = 0; j < s->n_lent; j++) s->lent[j].len = 0, s->lent[j].total = 0, s->lent[j].held = 0, s->lent[j].escape = false;
+    s->n_told = 0;
     for (size_t i = 0; i < s->act_len; i++) {
         bf_unset(&s->act_v, s->act_list[i]);
         if (s->v_wave) s->v_wave[s->act_list[i]] = 0;

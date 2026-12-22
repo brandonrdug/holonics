@@ -1625,3 +1625,8 @@ import HolonicsResearch.HNN.QuotientHolonomy
 import HolonicsResearch.HNN.Homeostasis
 import HolonicsResearch.HNN.LiftedWedge
 import HolonicsResearch.HNN.MultiplicativeOdds
+import HolonicsResearch.HNN.BoundedAdmission
+import HolonicsResearch.HNN.DiscreteHodge
+import HolonicsResearch.HNN.QuotientIrreversibility
+import HolonicsResearch.HNN.Age0DoobTelescope
+import HolonicsResearch.HNN.DiscreteTwoClock
