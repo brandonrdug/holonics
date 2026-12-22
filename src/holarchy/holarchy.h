@@ -262,6 +262,8 @@ typedef struct {
     BitField own;                      /* completed registers with some part composed here */
     Row text;                          /* the place's last symbols heard, for the cut: from text_from on */
     size_t text_from;
+    Row begun;                         /* while a word is begun, the registers it may end as (choose), four words each; not written */
+    size_t begun_n;                    /* the word's letters they were found or narrowed for; nought: not yet found for this word */
 } Reach;
 typedef struct {
     size_t weight, word, most, posterior;

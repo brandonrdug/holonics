@@ -2837,7 +2837,7 @@ static void bound_heard(Registers *r, size_t sym, bool learn, bool heed) {
                 g->last = sym;
             }
         } else {
-            if (g->from == NONE) g->from = g->hist.n;
+            if (g->from == NONE) g->from = g->hist.n, g->begun_n = 0;
             if (r->witnessed && !learn && !heed) g->composed = true;
             row_put(&g->hist, sym);
         }
@@ -2852,16 +2852,34 @@ static void bound_heard(Registers *r, size_t sym, bool learn, bool heed) {
 static void choose(Registers *r, Reach *g) {
     size_t ns = g->stretch.n, cur = g->stretch.at[ns - 1], end = g->regs.n / REG;
     if (g->from != NONE) { /* a word begun: as the stretches before end the registers it begins */
-        size_t n = g->hist.n - g->from, best = NONE, key[1 + 1 + 1] = {0};
-        for (size_t k = 0, st = 0; k < cur; k++) {
-            const size_t *a = reg_at(g, k);
-            while (st + 1 < ns && g->stretch.at[st + 1] <= k) st++;
-            if (a[REG_LEN] <= n || memcmp(g->hist.at + a[REG_AT], g->hist.at + g->from, n * sizeof *g->hist.at)) continue;
-            bool said = false;
-            for (size_t q = cur; q < end && !said; q++) said = same_letters(g, a, reg_at(g, q));
-            size_t k3[] = {said, ns - 1 - st, a[REG_ROLE]}; /* not said again here, then the latest stretch, then the lesser role */
+        /* Those it may end as, found once for the word and narrowed as it is heard: their registers, stretches and the letters
+         * they are judged by stand till the word ends. Found at every letter, they took 22 of the 106 seconds of a hearing at
+         * 2 GiB, on the binder's one thread (December 21). */
+        size_t n = g->hist.n - g->from, best = NONE, key[1 + 1 + 1] = {0}, kept = 0;
+        if (!g->begun_n || g->begun_n > n) {
+            g->begun.n = 0;
+            for (size_t k = 0, st = 0; k < cur; k++) {
+                const size_t *a = reg_at(g, k);
+                while (st + 1 < ns && g->stretch.at[st + 1] <= k) st++;
+                if (a[REG_LEN] <= n || memcmp(g->hist.at + a[REG_AT], g->hist.at + g->from, n * sizeof *g->hist.at)) continue;
+                bool said = false;
+                for (size_t q = cur; q < end && !said; q++) said = same_letters(g, a, reg_at(g, q));
+                size_t c[] = {k, said, ns - 1 - st, a[REG_ROLE]}; /* not said again here, then the latest stretch, then the lesser role */
+                for (size_t i = 0; i < 1 + 1 + 1 + 1; i++) row_put(&g->begun, c[i]);
+            }
+        } else {
+            for (size_t i = 0; i < g->begun.n; i += 1 + 1 + 1 + 1) {
+                const size_t *a = reg_at(g, g->begun.at[i]), m = g->begun_n;
+                if (a[REG_LEN] <= n || memcmp(g->hist.at + a[REG_AT] + m, g->hist.at + g->from + m, (n - m) * sizeof *g->hist.at)) continue;
+                memmove(g->begun.at + kept, g->begun.at + i, (1 + 1 + 1 + 1) * sizeof *g->begun.at), kept += 1 + 1 + 1 + 1;
+            }
+            g->begun.n = kept;
+        }
+        g->begun_n = n;
+        for (size_t i = 0; i < g->begun.n; i += 1 + 1 + 1 + 1) {
+            const size_t *k3 = g->begun.at + i + 1;
             if (best == NONE || k3[0] < key[0] || (k3[0] == key[0] && (k3[1] < key[1] || (k3[1] == key[1] && k3[1 + 1] < key[1 + 1]))))
-                best = k, memcpy(key, k3, sizeof key);
+                best = g->begun.at[i], memcpy(key, k3, sizeof key);
         }
         if (best != NONE) g->told = best, g->at = n, g->hits = 0, g->tries = 0;
         return;
@@ -3120,7 +3138,7 @@ void holarchy_registers_free(Registers *r) {
     bf_free(&r->honoured), bf_free(&r->previous), bf_free(&r->connectors);
     for (size_t k = 0; k < r->n_reach; k++) {
         Reach *g = r->reach+k;
-        bf_free(&g->own), free(g->hist.at), free(g->regs.at), free(g->stretch.at), free(g->text.at);
+        bf_free(&g->own), free(g->hist.at), free(g->regs.at), free(g->stretch.at), free(g->text.at), free(g->begun.at);
     }
     if (r->h && r->h->binder == r) r->h->binder = NULL;
     runs_free(&r->encounters), free(r->exchange), free(r->candidates);
@@ -3355,7 +3373,7 @@ void holarchy_registers_io(Io *io, Registers *r) {
     if (!io->out) { /* the passages it had let go, and as many made as were written */
         for (size_t k = 0; k < r->n_reach; k++) {
             Reach *g = r->reach+k;
-            bf_free(&g->own), free(g->hist.at), free(g->regs.at), free(g->stretch.at), free(g->text.at);
+            bf_free(&g->own), free(g->hist.at), free(g->regs.at), free(g->stretch.at), free(g->text.at), free(g->begun.at);
         }
         free(r->reach), r->reach = nought(reaches + 1, sizeof *r->reach), r->n_reach = reaches;
     }
