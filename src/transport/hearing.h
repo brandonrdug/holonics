@@ -8,6 +8,7 @@
  * of the levels and of the symbols that begin and end a turn. */
 typedef struct { size_t figure, pair, potential, granted, unsupported; } TurnVote;
 typedef struct { size_t arrivals, delay; Evidence missing, supported; } Auditions;
+typedef struct { size_t t, c, n; } Centroid;
 enum VoteRule { VOTE_SHARE, VOTE_FRONTIER, VOTE_RESERVE, VOTE_LOCAL, VOTE_COVERAGE };
 typedef struct {
     Comparisons fit;
@@ -22,6 +23,8 @@ typedef struct {
     size_t groups;
     bool uncovered;
     size_t *support, support_cap;
+    Centroid *origin;
+    size_t origin_cap;
 } Hearing;
 
 TurnReader hearing_init(Hearing *h, size_t kinds, Card *card);

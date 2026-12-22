@@ -428,6 +428,44 @@ static void hearing_check(Card *card) {
     a.answer(a.self,5,4,true);
     if (h.audition[h.grade].arrivals != 1) refuse("the arrival was counted twice");
     hearing_free(&h);
+    /* Off-center border-touching turns under VOTE_COVERAGE: per-label
+     * training centroids let consistent() align and clip cleanly on an
+     * unconceded tie while hearing_io preserves the centroids whole. */
+    Hearing c;
+    TurnReader b = hearing_init(&c,4,NULL);
+    c.rule = VOTE_COVERAGE;
+    Rings stub = {.centred=true};
+    c.turns = &stub;
+    Met grid[64] = {0};
+    for (size_t j = 0; j < 40; j++) {
+        memset(grid,0,sizeof grid);
+        size_t lbl = 4 + (j & 1);
+        for (size_t y = 0; y < 8; y++) {
+            grid[y*8 + (lbl == 4 ? 1 : 2)].kind = 2;
+            grid[y*8 + (lbl == 4 ? 2 : 3)].kind = 3;
+        }
+        (void)b.read(b.self,grid,64,8,true);
+        b.answer(b.self,lbl,NONE,true);
+    }
+    if (c.origin_cap < 2 || !c.origin[0].n || !c.origin[1].n) refuse("missing label centroids");
+    FILE *tf = tmpfile();
+    if (!tf) refuse("a temporary centroid file");
+    hearing_io(&(Io){tf,true},&c);
+    rewind(tf);
+    Hearing d;
+    TurnReader dr = hearing_init(&d,4,NULL);
+    d.rule = VOTE_COVERAGE, d.turns = &stub;
+    hearing_io(&(Io){tf,false},&d);
+    fclose(tf);
+    if (d.origin_cap != c.origin_cap || memcmp(d.origin,c.origin,c.origin_cap*sizeof *c.origin))
+        refuse("hearing_io altered label centroids");
+    memset(grid,0,sizeof grid);
+    for (size_t y = 0; y < 8; y++) grid[y*8 + 1].kind = 2, grid[y*8 + 2].kind = 3;
+    (void)dr.read(dr.self,grid,64,8,false);
+    size_t w[6] = {[5]=987};
+    if (!dr.share(dr.self,w,6,0) || w[4] != 987 || w[5])
+        refuse("off-center border-touching consistent turn was not granted");
+    hearing_free(&c), hearing_free(&d);
 }
 
 static void cohort_check(void) {

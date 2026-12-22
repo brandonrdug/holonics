@@ -121,6 +121,7 @@ static bool read_turn(void *self, const Met *raw, size_t n, size_t period, bool 
         if (!learn) return false;
         comparisons_free(c);
         free(h->support), h->support = NULL, h->support_cap = 0;
+        free(h->origin), h->origin = NULL, h->origin_cap = 0;
         comparisons_init(c, transport_chart(n/period,period), h->card);
         h->pooled = (Evidence){0}, h->tested = h->delay = 0;
         for (size_t i = 0; i < h->groups; i++) h->audition[i] = (Auditions){0};
@@ -187,6 +188,17 @@ static void answer_turn(void *self, size_t sym, size_t other, bool learn) {
         if (i == c->n) refuse("a comparison without its endpoint");
         h->support = nought_for(h->support,&h->support_cap,hold_product(c->n,stride,"an incidence table"),sizeof *h->support);
         h->support[i*stride+h->grade]++;
+        h->origin = nought_for(h->origin,&h->origin_cap,c->n,sizeof *h->origin);
+        size_t T = c->chart.times, C = c->chart.channels, mass = 0, ys = 0, xs = 0;
+        for (size_t y = 0; y < T; y++) for (size_t x = 0; x < C; x++) {
+            size_t v = h->x[y*C+x];
+            ys += v*y, xs += v*x, mass += v;
+        }
+        if (mass) {
+            h->origin[i].t = hold_sum(h->origin[i].t,(ys+(mass>>1))/mass,"a population origin");
+            h->origin[i].c = hold_sum(h->origin[i].c,(xs+(mass>>1))/mass,"a population origin");
+            h->origin[i].n = hold_sum(h->origin[i].n,1,"a population origin");
+        }
     }
 }
 
@@ -202,22 +214,41 @@ static void coverage(void *self, size_t unsupported) {
 
 /* Disagreement between two readers after a complete turn. The
  * first reader is measured in a grid relative to the centroid.
- * Test the other in both frames and over the uncertainty of the
- * origin at every resolution up to half the measured coarse cell.
- * A shift losing any nonzero observation supplies no comparison. */
+ * Test the other by aligning the turn's centroid to the proposed
+ * label's observed training centroid, then pooling over the
+ * uncertainty of the origin at every resolution up to half the
+ * measured coarse cell around that aligned frame. Shifts clip to
+ * the sensor window and require at least half the turn's mass to
+ * remain in frame. */
 typedef struct { size_t t, c; } Origin;
 
 static bool place_read(Comparisons *m, const size_t *from, size_t *seen, Origin at, Origin to) {
-    size_t T = m->chart.times, C = m->chart.channels;
+    size_t T = m->chart.times, C = m->chart.channels, total = 0, kept = 0;
     memset(seen,0,T*C*sizeof *seen);
-    for (size_t y = 0; y < T; y++) for (size_t x = 0; x < C; x++) if (from[y*C+x]) {
-        if (y+to.t < at.t || x+to.c < at.c) return false;
+    for (size_t y = 0; y < T; y++) for (size_t x = 0; x < C; x++) {
+        size_t val = from[y*C+x];
+        if (!val) continue;
+        total = hold_sum(total,val,"a shifted turn");
+        if (y+to.t < at.t || x+to.c < at.c) continue;
         size_t u = y+to.t-at.t, v = x+to.c-at.c;
-        if (u >= T || v >= C) return false;
-        seen[u*C+v] = from[y*C+x];
+        if (u >= T || v >= C) continue;
+        seen[u*C+v] = val;
+        kept = hold_sum(kept,val,"a shifted turn");
     }
+    if (!total || kept+kept < total) return false;
     (void)comparisons_read(m,seen);
     return true;
+}
+
+static Origin label_origin(const Hearing *h, size_t sym) {
+    const Comparisons *m = &h->fit;
+    Origin middle = {m->chart.times>>1,m->chart.channels>>1};
+    if (!h->origin) return middle;
+    for (size_t i = 0; i < m->n && i < h->origin_cap; i++) if (m->label[i] == sym && h->origin[i].n) {
+        size_t n = h->origin[i].n;
+        return (Origin){(h->origin[i].t+(n>>1))/n,(h->origin[i].c+(n>>1))/n};
+    }
+    return middle;
 }
 
 static bool consistent(Hearing *h, PopulationRead *p) {
@@ -231,10 +262,10 @@ static bool consistent(Hearing *h, PopulationRead *p) {
     }
     if (!mass) return false;
     Origin centre = {(ysum+(mass>>1))/mass,(xsum+(mass>>1))/mass};
-    Origin middle = {T>>1,C>>1};
-    size_t *tmp = nought(T*C,sizeof *tmp);
+    size_t *tmp = nought(T*C,sizeof *tmp), *aligned = nought(T*C,sizeof *aligned);
     witnessed_exits(h,p->names);
-    bool same = place_read(m,h->x,tmp,centre,middle) && comparisons_among(m,p->names,1).winner == best;
+    Origin target = label_origin(h,best);
+    bool same = place_read(m,h->x,aligned,centre,target) && comparisons_among(m,p->names,1).winner == best;
     size_t rt = ((size_t)1 << hold_places(T>>1>>1>>1)) >> 1;
     size_t rc = ((size_t)1 << hold_places(C>>1>>1>>1)) >> 1;
     enum { ALONG, ACROSS, AREA, VIEWS };
@@ -247,7 +278,7 @@ static bool consistent(Hearing *h, PopulationRead *p) {
         memset(pool,0,E*VIEWS*sizeof *pool);
         for (size_t i = 0; i <= radius.t+radius.t; i++)
             for (size_t j = 0; j <= radius.c+radius.c; j++) {
-                if (!place_read(m,h->x,tmp,radius,(Origin){i,j})) continue;
+                if (!place_read(m,aligned,tmp,radius,(Origin){i,j})) continue;
                 measured |= i != radius.t || j != radius.c;
                 for (size_t e = 0; e < E; e++) {
                     Ratio z = m->response[e];
@@ -262,7 +293,7 @@ static bool consistent(Hearing *h, PopulationRead *p) {
         }
     }
     (void)comparisons_read(m,h->x);
-    free(pool), free(tmp);
+    free(pool), free(tmp), free(aligned);
     return same && measured;
 }
 
@@ -288,7 +319,8 @@ static bool share(void *self, size_t *mass, size_t n, size_t unsupported) {
         population = preserve(p.supported) &&
             preserve((Evidence){.wins=p.missing.wins,.losses=e.wins+e.losses});
         if (!population && !preserve(e) && best != h->forecast.winner &&
-            preserve(p.supported) && consistent(h,&p)) population = true;
+            !preserve((Evidence){.wins=p.supported.losses, .losses=p.supported.wins}) &&
+            consistent(h,&p)) population = true;
         free(p.grades);
     }
     bool decide = h->rule == VOTE_FRONTIER || reserve || h->rule == VOTE_COVERAGE;
@@ -326,7 +358,7 @@ void hearing_detach(Hearing *h) {
 
 void hearing_free(Hearing *h) {
     comparisons_free(&h->fit);
-    free(h->by), free(h->x), free(h->counts), free(h->audition), free(h->support);
+    free(h->by), free(h->x), free(h->counts), free(h->audition), free(h->support), free(h->origin);
     *h = (Hearing){0};
 }
 
@@ -380,10 +412,18 @@ void hearing_io(Io *io, Hearing *h) {
     io_size(io, &h->groups), io_fixed(io, &h->audition, h->groups, sizeof *h->audition); /* auditions are words alone */
     io_bool(io,&h->uncovered);
     if (h->rule == VOTE_COVERAGE) {
-        io_word(io,"comparison incidence");
+        char tag[] = "comparison centroids";
+        io_bytes(io,tag,sizeof tag);
+        bool has_origin = !memcmp(tag,"comparison centroids",sizeof tag);
+        if (!has_origin && memcmp(tag,"comparison incidence",sizeof tag))
+            refuse("a second reader without its incidence");
         size_t n = hold_product(c->n,h->kinds+1,"an incidence table");
         io_fixed(io,&h->support,n,sizeof *h->support);
         if (!io->out) h->support_cap = n;
+        if (has_origin) {
+            io_fixed(io,&h->origin,c->n,sizeof *h->origin);
+            if (!io->out) h->origin_cap = c->n;
+        } else if (!io->out) free(h->origin), h->origin = NULL, h->origin_cap = 0;
     }
 }
 

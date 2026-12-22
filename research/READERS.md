@@ -121,12 +121,13 @@ have certified exits, the vote uses their induced graph. A blind trial with the 
 and comparisons before the observed exit arrives. The figures can retain their supported part of the wave while the
 second reader receives the part with no evidence of a name.
 
-When the recorded supported comparisons favour the second reader and its overall record does not win, a
-disagreement can be checked against the uncertainty of the origin. Move the centre of mass to the centre of the
-grid, then pool comparisons over horizontal, vertical and rectangular families of displacements from the original
-frame. Use dyadic radii through the half width of a coarse cell and exclude shifts which lose a nonzero observation.
-The proposed name has to win in the centred frame and in all three pools at every radius. Restore the exact
-observation before learning. Translated copies contribute no observations or credit.
+When the second reader's overall record has not won, and the recorded supported comparisons have not decisively defeated it, a
+disagreement can be checked against the uncertainty of the origin. Align
+the turn's centre of mass to the proposed label's observed training centroid (falling back to the grid centre when no centroid was
+recorded), then pool comparisons over horizontal, vertical and rectangular families of displacements around that aligned frame.
+Use dyadic radii through the half width of a coarse cell, clipping shifts to the sensor window and requiring at least half the
+turn's mass to remain in frame. The proposed name has to win in the aligned frame and in all three pools at every radius. Restore
+the exact observation before learning. Translated copies contribute no observations or credit.
 
 **Who controls the interior?** A counter can change the probability of entering the band. All its levels receive the same
 factor, the sum of their conditional shares divided by the sum of their ground shares. Thus a counter that learned a
