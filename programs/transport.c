@@ -465,6 +465,15 @@ static void hearing_check(Card *card) {
     size_t w[6] = {[5]=987};
     if (!dr.share(dr.self,w,6,0) || w[4] != 987 || w[5])
         refuse("off-center border-touching consistent turn was not granted");
+    /* Legacy checkpoints loaded without centroids (origin == NULL) must save and reload cleanly. */
+    free(d.origin), d.origin = NULL, d.origin_cap = 0;
+    tf = tmpfile();
+    if (!tf) refuse("a temporary legacy file");
+    hearing_io(&(Io){tf,true},&d);
+    rewind(tf);
+    hearing_io(&(Io){tf,false},&d);
+    fclose(tf);
+    if (d.origin || d.origin_cap) refuse("legacy save invented centroids");
     hearing_free(&c), hearing_free(&d);
 }
 

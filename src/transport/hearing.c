@@ -413,6 +413,7 @@ void hearing_io(Io *io, Hearing *h) {
     io_bool(io,&h->uncovered);
     if (h->rule == VOTE_COVERAGE) {
         char tag[] = "comparison centroids";
+        if (io->out && c->n && (!h->origin || h->origin_cap < c->n)) memcpy(tag,"comparison incidence",sizeof tag);
         io_bytes(io,tag,sizeof tag);
         bool has_origin = !memcmp(tag,"comparison centroids",sizeof tag);
         if (!has_origin && memcmp(tag,"comparison incidence",sizeof tag))
