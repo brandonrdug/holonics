@@ -400,6 +400,8 @@ typedef struct Simplex {
     bool plain;                  /* her mouth drives each port by its flow alone (nothing comes back from ahead: an open stretch),
                                   * not by its flow met by itself; a pixel's kinds, a turn that closes, still drive as their flow met
                                   * by itself, shared by their flows */
+    void (*bridge)(void *self, const struct Simplex *s, size_t *drive); /* age-0 upper-level bridge before depart/guard */
+    void *bridge_self;
     void (*traced)(void *self, struct Simplex *s); /* a reader of the flow she writes from, before the mouth (on the cores), and its self */
     void *trace_self;
 } Simplex;

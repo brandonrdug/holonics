@@ -497,11 +497,77 @@ static void check_visit_after(void) {
     simplex_free(&s);
 }
 
+static void check_bridge(void) {
+    /* Verify age-0 FaceBridge: idempotency under repeated simplex_drives(),
+     * post-pool guard_closed() precedence, and exact reset isolation. */
+    Holarchy h;
+    holarchy_init(&h, 2);
+    size_t cut[256] = {0};
+    for (size_t i = 'a'; i <= 'z'; i++) cut[i] = CUT_WORD;
+    cut[(unsigned char)' '] = CUT_SEP;
+    cut[(unsigned char)'.'] = CUT_SEP;
+    h.cut0 = cut, h.n_cut0 = 256;
+    h.voiced = true;
+    h.lv[0].m.resolved = true;
+    h.lv[0].m.deep_most = 8;
+    h.lv[1].m.deep_most = 8;
+    const char *corpus =
+        "the red cat sat on the mat. the blue dog ran on the hill. "
+        "the red cat ran to the hill. the blue dog sat on the mat. ";
+    for (size_t rep = 0; rep < 12; rep++)
+        for (const char *c = corpus; *c; c++) holarchy_hear(&h, (unsigned char)*c);
+    holarchy_ask(&h, true);
+    /* Reset isolation: same prompt after two different histories gives identical replies */
+    unsigned char out1[64], out2[64];
+    const char *p1 = "the red ";
+    const char *noise = "blue dog ran on the ";
+    holarchy_reset(&h);
+    for (const char *c = p1; *c; c++) holarchy_hear(&h, (unsigned char)*c);
+    /* Check bridge_prepare opens at word start and simplex_drives is idempotent */
+    bridge_prepare(&h);
+    if (!h.bridge.open) refuse("bridge failed to open at word boundary");
+    Simplex *m = &h.lv[0].m;
+    simplex_flow(m);
+    size_t d1[256], d2[256];
+    m->bridge = bridge_apply, m->bridge_self = &h;
+    simplex_drives(m, d1);
+    simplex_drives(m, d2);
+    if (memcmp(d1, d2, m->n_ports * sizeof *d1)) refuse("bridge_apply not idempotent");
+    /* Check post-pool guard_closed() precedence: forbidding 'c' forces drive['c'] == 1 */
+    size_t forbid[256];
+    size_t one = (size_t)1 << (SPAN_PLACES >> 1 >> 1);
+    for (size_t i = 0; i < 256; i++) forbid[i] = one;
+    forbid[(unsigned char)'c'] = 0;
+    m->forbid = forbid, m->n_forbid = 256;
+    simplex_drives(m, d2);
+    size_t pc = m->port_of[(unsigned char)'c'];
+    if (pc != NONE && m->flow[pc] && d2[pc] != 1) refuse("bridge overrode guard_closed");
+    m->forbid = NULL, m->n_forbid = 0;
+    m->bridge = NULL, m->bridge_self = NULL;
+    bridge_reset(&h.bridge);
+    size_t rem0 = m->remainder, np0 = m->n_places;
+    size_t rem1 = h.lv[1].m.remainder, np1 = h.lv[1].m.n_places;
+    for (size_t i = 0; i < sizeof out1; i++) out1[i] = (unsigned char)holarchy_say(&h);
+
+    holarchy_reset(&h);
+    for (const char *c = noise; *c; c++) holarchy_hear(&h, (unsigned char)*c);
+    for (size_t i = 0; i < 16; i++) (void)holarchy_say(&h);
+    holarchy_reset(&h);
+    m->remainder = rem0, m->n_places = np0;
+    h.lv[1].m.remainder = rem1, h.lv[1].m.n_places = np1;
+    for (const char *c = p1; *c; c++) holarchy_hear(&h, (unsigned char)*c);
+    for (size_t i = 0; i < sizeof out2; i++) out2[i] = (unsigned char)holarchy_say(&h);
+    if (memcmp(out1, out2, sizeof out1)) refuse("bridge leaked across holarchy_reset");
+    h.cut0 = NULL, h.n_cut0 = 0;
+    holarchy_free(&h);
+}
+
 int main(int argc,char **argv) {
     if (argc==2 && !strcmp(argv[1],"check")) {
         check_split();
         check_faces();
         check_visit_after();
+        check_bridge();
         return 0;
     }
     if (argc<3 || argc>3+LAWS)

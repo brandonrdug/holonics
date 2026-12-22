@@ -40,6 +40,7 @@
 #include "simplex/simplex.h"
 #include "holarchy/exposure.h"
 #include "holarchy/prerequisites.h"
+#include "holarchy/bridge.h"
 
 typedef struct {
     size_t at, held, heard;
@@ -108,7 +109,7 @@ typedef struct {
 } Saying;
 
 struct Registers;
-typedef struct {
+typedef struct Holarchy {
     Level *lv;
     size_t n, cap;
     size_t spelling_epoch;             /* invalidates ephemeral port addresses across compaction */
@@ -178,6 +179,7 @@ typedef struct {
     size_t said_class, said_units, *said_drawn, said_drawn_cap;
     Saying said;
     Crossing crossing;                 /* ordered, temporary view of the same retained units */
+    FaceBridge bridge;                 /* ephemeral age-0 upper-to-lower PathWitness bridge */
     struct LocalSpelling *local;       /* transitions within the intervals after those cuts */
     size_t *v_ground, *v_held, v_cap;  /* a saying's room: by symbol */
     bool many;                         /* the moment is of many places */

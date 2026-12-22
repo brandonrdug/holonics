@@ -80,7 +80,7 @@ void holarchy_free(Holarchy *h) {
     free(h->places), free(h->scratch), free(h->knower), free(h->above), free(h->told), free(h->wrote), free(h->wrote_in);
     free(h->beside), free(h->tilts), free(h->said_at), free(h->said_state), free(h->forbid);
     free(h->through), free(h->ended), free(h->said_drawn), free(h->v_ground), free(h->v_held), saying_free(&h->said);
-    forget_crossing(h), hold_free(&h->hold);
+    bridge_free(&h->bridge), forget_crossing(h), hold_free(&h->hold);
     memset(h, 0, sizeof *h);
 }
 
@@ -89,7 +89,7 @@ static size_t unit_of(const Holarchy *h, Level *L, size_t at) {
     size_t k = (size_t)(L - h->lv);
     const Simplex *above = k + 1 < h->n ? &h->lv[k + 1].m : NULL;
     if (L->runs.node[at].n == NONE) {
-        if (L->n_unit_gone) { /* a unit let go named again */
+        if (!h->asking && L->n_unit_gone) { /* a unit let go named again (never in a frozen question) */
             size_t u = L->unit_gone[--L->n_unit_gone];
             if (CHECKED && above && !above->laid.card && simplex_port_holders(above, u)) refuse("a unit's number named again while the level above holds it");
             L->unit_node[u] = at, L->runs.node[at].n = u;
@@ -1565,6 +1565,7 @@ void holarchy_ask(Holarchy *h, bool on) {
 }
 
 void holarchy_reset(Holarchy *h) {
+    bridge_reset(&h->bridge);
     forget_crossing(h);
     if (!h->asking) renew_spellings(h->binder);
     for (size_t k = 0; k < h->n; k++)
@@ -1626,7 +1627,11 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
         for (size_t x = 0; x < n; x++) h->forbid[x] = h->forbids(h->forbids_of, x), any |= h->forbid[x] < one;
         m->forbid = any ? h->forbid : NULL, m->n_forbid = any ? n : 0;
     }
+    bridge_prepare(h);
+    m->bridge = h->bridge.open ? bridge_apply : NULL, m->bridge_self = h;
     size_t said = choice ? simplex_clamp(m,choice) : simplex_step(m,NONE), most = m->most_flow, sym = said;
+    m->bridge = NULL, m->bridge_self = NULL;
+    bridge_follow(h, said);
     m->future = m->local = NULL, m->waiting = NULL;
     m->region = NULL, m->accept = 0;
     m->forbid = NULL, m->n_forbid = 0;
@@ -3619,6 +3624,7 @@ void holarchy_save(Holarchy *h, void *file) {
 }
 
 void holarchy_load(Holarchy *h, void *file) {
+    bridge_reset(&h->bridge);
     forget_crossing(h);
     FILE *f = file; /* into a holarchy made as the saved one was (holarchy_init, holarchy_surfaces), laid
                                              * on the card again where it is laid */

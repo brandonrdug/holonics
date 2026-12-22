@@ -3714,6 +3714,7 @@ static void resolve(const Simplex *s, size_t *drive) {
     if (s->local) corroborated(s,drive,s->local);
     if (s->future) corroborated(s,drive,s->future);
     if (s->spell_time) spelling(s,drive);
+    if (s->bridge) s->bridge(s->bridge_self,s,drive);
     if (s->waiting) depart(s,drive);
     if (s->entry_limit) settle_entry(s,drive);
     if (s->forbid) guard_closed(s,drive);
