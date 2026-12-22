@@ -641,8 +641,8 @@ static void check_late(const size_t *school, size_t first, size_t end) {
     athena_weigh(&a);
     if (s->tries[id].foretold != checks || s->tries[id].n_seen != checks || s->heard != first)
         refuse("a second look counted twice");
-    /* A new symbol enters an equation without framing any
-     * numbered label. It cannot then be discarded on a reply. */
+    /* Foreign noise after a scale is kept cannot pollute its equations or
+     * retire dependent orders. */
     for (size_t i = 0; i < first; i++) steps_hear(s,school[i]);
     size_t noise[] = {6,GAP,7,1,8};
     for (size_t i = 0; i < sizeof noise/sizeof *noise; i++) steps_hear(s,noise[i]);
@@ -652,11 +652,55 @@ static void check_late(const size_t *school, size_t first, size_t end) {
     bool in_row = false;
     for (size_t i = 0; i < code->n_rows; i++)
         for (size_t j = 0; j < code->row[i].n; j++) in_row |= code->row[i].term[j].col % KINDS == GAP;
-    if (!in_row) refuse("untested margin");
+    if (in_row) refuse("foreign noise entered a kept scale");
     steps_ordered(s,8,(size_t[]){GAP,2,11,GAP,1,7,4},7);
     if (s->tries[id].dead || s->tries[id].n_seen != checks || !asked(s,prompt,4,answer,1))
         refuse("a foreign frame retired an order");
     steps_free(s), holarchy_free(&a.h);
+}
+
+/* Kept algebraic laws obey MDL conservation and domain closure:
+ * 1) A kept READ_PRODUCT survives a burst of wrong lines past wrong*bound > foretold while MDL stays positive.
+ * 2) Kept READ_PLACED and READ_WHOLE ignore foreign-alphabet stretches without polluting rows, labels, or wrongs,
+ *    while still foretelling unseen-length sums and catching genuine in-domain contradictions. */
+static void check_kept_law(const size_t *school, size_t first) {
+    enum { FOREIGN = 10, KINDS = FOREIGN + 1 };
+    Steps st;
+    steps_init(&st, KINDS);
+    for (size_t i = 0; i < first; i++) steps_hear(&st, school[i]);
+    size_t pk = kept_of(&st, 9, READ_PRODUCT), sk = kept_of(&st, 6, READ_PLACED), wk = kept_of(&st, 6, READ_WHOLE);
+    if (pk == NONE || sk == NONE || wk == NONE) refuse("kept arithmetic tries missing");
+    Try *pt = &st.tries[st.kept[pk]], *stry = &st.tries[st.kept[sk]], *wtry = &st.tries[st.kept[wk]];
+    size_t rows0 = stry->n_rows, labs0 = stry->n_labels, w0 = stry->wrong, f0 = stry->foretold;
+    size_t wrows0 = wtry->n_rows, wwrong0 = wtry->wrong;
+    /* Feed 20 unique wrong product lines (20 * 12 = 240 > 155 foretold, yet still net-positive MDL). */
+    for (size_t k = 0; k < 20; k++) {
+        size_t buf[16], n = six(7 + k, buf);
+        buf[n++] = 9, n += six(8 + k, buf + n), buf[n++] = 7, n += six((7 + k) * (8 + k) + 1, buf + n), buf[n++] = 8;
+        for (size_t i = 0; i < n; i++) steps_hear(&st, buf[i]);
+    }
+    if (pt->dead || pt->wrong != 20) refuse("kept product killed before MDL");
+    size_t prompt[16], answer[8], pn = six(17, prompt), an = six(17 * 23, answer);
+    prompt[pn++] = 9, pn += six(23, prompt + pn), prompt[pn++] = 7;
+    if (!asked(&st, prompt, pn, answer, an)) refuse("kept product lost after wrong burst");
+    /* Feed foreign-alphabet stretches: neither READ_PLACED nor READ_WHOLE may absorb or charge them. */
+    for (size_t k = 0; k < 20; k++) {
+        size_t buf[16], n = 0;
+        buf[n++] = FOREIGN, n += six(k, buf + n), buf[n++] = 6, buf[n++] = FOREIGN, buf[n++] = 7, n += six(k + 1, buf + n), buf[n++] = 8;
+        for (size_t i = 0; i < n; i++) steps_hear(&st, buf[i]);
+    }
+    if (stry->n_rows != rows0 || stry->n_labels != labs0 || stry->wrong != w0) refuse("foreign noise touched kept placed");
+    if (wtry->n_rows != wrows0 || wtry->wrong != wwrong0) refuse("foreign noise touched kept whole");
+    /* Unseen 3-digit true sum increments foretold without adding rows; genuine wrong sum charges wrong. */
+    size_t good[16], gn = six(40, good);
+    good[gn++] = 6, gn += six(5, good + gn), good[gn++] = 7, gn += six(45, good + gn), good[gn++] = 8;
+    for (size_t i = 0; i < gn; i++) steps_hear(&st, good[i]);
+    if (stry->n_rows != rows0 || stry->foretold != f0 + 1 || stry->wrong != w0) refuse("kept placed missed unseen true sum");
+    size_t bad[16], bn = six(40, bad);
+    bad[bn++] = 6, bn += six(4, bad + bn), bad[bn++] = 7, bn += six(45, bad + bn), bad[bn++] = 8;
+    for (size_t i = 0; i < bn; i++) steps_hear(&st, bad[i]);
+    if (stry->n_rows != rows0 || stry->wrong != w0 + 1) refuse("kept placed missed genuine wrong sum");
+    steps_free(&st);
 }
 
 /* The growing alphabet can cross a layout boundary inside a moment.
@@ -1135,6 +1179,7 @@ int main(int argc, char **argv) {
         }
         for (size_t i = 0; i < len; i++) steps_hear(&st, code[i]);
         check_late(code,before_orders,len);
+        check_kept_law(code,before_orders);
         printf("steps orders lines=4 heard=%zu tried=%zu dead=%zu kept=", st.heard, st.n_tries, st.n_dead);
         steps_kept(&st), printf("\n");
         size_t right[2] = {0, 0};

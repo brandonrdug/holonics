@@ -1365,8 +1365,44 @@ class Steps:
                     spawned = True
         return spawned
 
+    def in_held_domain(self, t, history):
+        held = {col for _, row in t["rows"] for col, _ in row}
+        held_k = {col[2] for col in held if col[1] < 2}
+        only0 = {}
+        for seg in (0, 1):
+            at0 = {col[2] for col in held if col[0] == 0 and col[1] == seg}
+            if len(at0) == 1:
+                only0[seg] = next(iter(at0))
+        for col in history:
+            if col[0] == 0 and col[1] in only0 and col[2] != only0[col[1]]:
+                return False
+            if col[2] not in held_k:
+                return False
+        return True
+
     def learn(self, key, t, history, label, at, check=True):
         lam, bound = key[3], self.heard.bit_length()
+        if t["kept_at"]:
+            if lam == PLACED and (t.get("digits", (None, None))[1] is not None or ("digits" not in t and self.digits(key) is not None)):
+                vec = self.label(t, lam, label)
+                if not self.reduced(t, self.less(history, vec)):
+                    t["labels"].setdefault(label, len(t["labels"]))
+                    t["foretold"] += 1
+                    return
+                ans = self.read_off(key, history)
+                if ans is None:
+                    return
+                found = self.digits(key)
+                av, lv = self.value(found, ans), self.value(found, label)
+                if ans == label or (av is not None and lv is not None and av == lv):
+                    t["labels"].setdefault(label, len(t["labels"]))
+                    t["foretold"] += 1
+                else:
+                    t["wrongs"].add(at)
+                    t["wrong"] += 1
+                return
+            if not self.in_held_domain(t, history):
+                return
         new = label not in t["labels"]
         vec = self.label(t, lam, label)
         t["labels"].setdefault(label, len(t["labels"]))
@@ -1579,14 +1615,22 @@ class Steps:
                 if t["dead"] or (tuple(seg), i) in t["seen"]:
                     continue
                 t["seen"].add((tuple(seg), i))
-                t["labels"].setdefault(label, len(t["labels"]))
                 if self.read(order, a, b) == c:
+                    t["labels"].setdefault(label, len(t["labels"]))
                     t["foretold"] += 1
                 else:
+                    if not t["kept_at"]:
+                        t["labels"].setdefault(label, len(t["labels"]))
                     t["wrong"] += 1
-                    if t["wrong"] * bound > t["foretold"]:
-                        self.try_dies(key)
+                    if not t["kept_at"]:
+                        if t["wrong"] * bound > t["foretold"]:
+                            self.try_dies(key)
                         continue
+                    saved = t["foretold"] * lg(max(len(self.tries[code]["labels"]), 2))
+                    name = (K.bit_length() + 2 + self.heard.bit_length()) << FRACTION
+                    if saved <= name + (t["wrong"] * (PLACES // 2) << FRACTION):
+                        self.try_dies(key)
+                    continue
                 if t["dead"] or t["kept_at"]:
                     continue
                 saved = t["foretold"] * lg(max(len(self.tries[code]["labels"]), 2))
@@ -1673,6 +1717,7 @@ class Steps:
                 spawned = True
         if spawned:
             self.weigh_all()
+        self.kept = [key for key in self.kept if key in self.tries and not self.tries[key]["dead"]]
 
     def foretells(self, key, seg, i):
         """Whether a try foretells the label of a stretch heard: its equations bring the history before the reveal to it."""
@@ -1763,12 +1808,14 @@ class Steps:
         a, b, c = self.value(found, before[:q]), self.value(found, before[q + 1:]), self.value(found, label)
         if None in (a, b, c):
             return
-        t["labels"].setdefault(label, len(t["labels"]))
         if a * b % FIELD == c % FIELD:
+            t["labels"].setdefault(label, len(t["labels"]))
             t["foretold"] += 1
-        else:                                  # a label got wrong: the try ends where it has foretold fewer than the places a wrong
+        else:                                  # a label got wrong: unkept tries end at wrong*bound > foretold; kept tries weigh by MDL
+            if not t["kept_at"]:
+                t["labels"].setdefault(label, len(t["labels"]))
             t["wrong"] += 1
-            if t["wrong"] * self.heard.bit_length() > t["foretold"]:
+            if not t["kept_at"] and t["wrong"] * self.heard.bit_length() > t["foretold"]:
                 t["dead"] = True
 
     def digits(self, key):

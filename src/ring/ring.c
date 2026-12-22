@@ -2030,11 +2030,66 @@ static void wrong_label(Try *t, const size_t *seg, size_t n) { /* a stretch whos
     t->n_wrongs++, t->wrong++;
 }
 
+static bool digits(const Steps *s, Try *t);
+static bool value(const Steps *s, const Try *num, const size_t *kind, size_t n, size_t *out);
+static bool read_off(const Steps *s, Try *t, const Vector *history, Said *out);
+static void held_columns(Try *t);
+static bool held_at(const Try *t, size_t col);
+
+/* Whether every history term lies in a kept try's held history alphabet, and matches any single-kind contact boundary (place 0
+ * of its segment): stretches outside this domain cannot be foretold by the try, so they neither pollute its equations nor charge it. */
+static bool in_held_domain(const Steps *s, Try *t, const Vector *history) {
+    size_t K = s->kinds, only0[LABEL_PLAIN] = {NONE, NONE}, seen0[LABEL_PLAIN] = {0, 0};
+    held_columns(t);
+    for (size_t j = 0; j < t->n_held; j++) {
+        size_t h = t->held[j], seg = h / K % STEP_SEGMENTS, pos = h / K / STEP_SEGMENTS, kind = h % K;
+        if (!pos && seg < LABEL_PLAIN && seen0[seg] <= 1) {
+            if (!seen0[seg]) only0[seg] = kind, seen0[seg] = 1;
+            else if (only0[seg] != kind) only0[seg] = NONE, seen0[seg]++;
+        }
+    }
+    for (size_t i = 0; i < history->n; i++) {
+        size_t col = history->term[i].col, seg = col / K % STEP_SEGMENTS, kind = col % K, pos = col / K / STEP_SEGMENTS;
+        if (!pos && seg < LABEL_PLAIN && seen0[seg] == 1 && kind != only0[seg]) return false;
+        bool ok = false;
+        for (size_t j = 0; j < t->n_held && !ok; j++) {
+            size_t h = t->held[j];
+            ok = h / K % STEP_SEGMENTS < LABEL_PLAIN && h % K == kind;
+        }
+        if (!ok) return false;
+    }
+    return true;
+}
+
 /* A try learns a stretch: its history and label, made one equation that the equations heard do not already give. True where it
  * has then more equations than the places squared and ends (try_dies, left to the caller): it touches no other try, so the tries a
  * stretch teaches learn on any core at once. */
 static bool learned_try(const Steps *s, Try *t, const Vector *history, const size_t *label, size_t n, const size_t *seg, size_t n_seg, bool check) {
-    size_t bound = hold_places(s->heard), had = t->n_labels, j = label_of(t, label, n);
+    size_t bound = hold_places(s->heard), had = t->n_labels;
+    if (t->kept_at) {
+        if (t->read == READ_PLACED && (t->base || (!t->digit_rows && digits(s, t)))) {
+            Vector v = vector_copy(history);
+            label_less(s, t, label, n, 0, &v), reduced(t, &v);
+            if (!v.n) {
+                (void)label_of(t, label, n);
+                t->foretold++;
+                vector_free(&v);
+                return false;
+            }
+            vector_free(&v);
+            Said ans = {0};
+            if (!read_off(s, t, history, &ans)) return free(ans.sym), false;
+            size_t av = 0, lv = 0;
+            bool match = (ans.n == n && (!n || !memcmp(ans.sym, label, n * sizeof *label))) ||
+                         (value(s, t, ans.sym, ans.n, &av) && value(s, t, label, n, &lv) && av == lv);
+            free(ans.sym);
+            if (match) (void)label_of(t, label, n), t->foretold++;
+            else wrong_label(t, seg, n_seg);
+            return false;
+        }
+        if (!in_held_domain(s, t, history)) return false;
+    }
+    size_t j = label_of(t, label, n);
     Vector v = vector_copy(history);
     label_less(s, t, label, n, j, &v), reduced(t, &v);
     if (!v.n) { /* the equations heard already gave this one: the steps said its label before it was heard. A reading with a turn
@@ -2340,11 +2395,15 @@ static void learn_product(Steps *s, size_t which, const size_t *seg, size_t i, c
     while (seg[q] != s->tries[which].mark) q++;
     if (!value(s, nt, seg, q, &a) || !value(s, nt, seg + q + 1, i - q - 1, &b) || !value(s, nt, label, n, &c)) return;
     Try *t = &s->tries[which];
-    (void)label_of(t, label, n);
     if (ring_times(ring_closed(a), ring_closed(b)) == ring_closed(c)) {
+        (void)label_of(t, label, n);
         t->foretold++;
         if (t->kept_at) s->kept_gen++;
-    } else if (++t->wrong * hold_places(s->heard) > t->foretold) try_dies(s, t);
+    } else {
+        if (!t->kept_at) (void)label_of(t, label, n);
+        t->wrong++;
+        if (!t->kept_at && t->wrong * hold_places(s->heard) > t->foretold) try_dies(s, t);
+    }
 }
 
 /* The label's number where a code's two other places hold a (the history before the mark) and b (after it), into c: read before,
@@ -2425,12 +2484,22 @@ void steps_ordered(Steps *s, size_t z, const size_t *seg, size_t n) {
             if (t->dead || seen) continue;
             t->seen = room_for(t->seen, &t->seen_cap, t->n_seen + 1, sizeof *t->seen);
             t->seen[t->n_seen] = (Passage){nought(n, sizeof *seg), n}, memcpy(t->seen[t->n_seen].sym, seg, n * sizeof *seg), t->n_seen++;
-            (void)label_of(t, seg + i + 1, n - i - 1);
             if (order_read(orders[o], a, b, &got) && got == c) {
+                (void)label_of(t, seg + i + 1, n - i - 1);
                 t->foretold++;
                 if (t->kept_at) s->kept_gen++;
-            } else if (++t->wrong * bound > t->foretold) {
-                try_dies(s, t);
+            } else {
+                if (!t->kept_at) (void)label_of(t, seg + i + 1, n - i - 1);
+                t->wrong++;
+                if (!t->kept_at) {
+                    if (t->wrong * bound > t->foretold) try_dies(s, t);
+                    continue;
+                }
+                size_t labels = s->tries[code].n_labels > 1 ? s->tries[code].n_labels : 1 + 1;
+                size_t saved = hold_product(t->foretold, hold_lg(labels), "what a reading foretold");
+                size_t name = (hold_places(K) + 1 + 1 + hold_places(s->heard)) << HOLD_FRACTION;
+                if (saved <= hold_sum(name, hold_product(t->wrong, HALF << HOLD_FRACTION, "what a try got wrong"), "a try's name and wrongs"))
+                    try_dies(s, t);
                 continue;
             }
             if (t->kept_at) continue;
@@ -3557,6 +3626,13 @@ static void tries_weighed(Steps *s) {
     if (s->calibrated) for (size_t k = 0; k < s->n_kept; k++) {
         const Try *t = s->tries+s->kept[k];
         if (!t->dead && t->read == READ_PLACED) scale_found(s,pair_of(s,t->rest,t->reveal));
+    }
+    if (s->discarded != s->n_dead) {
+        size_t left = 0;
+        for (size_t k = 0; k < s->n_kept; k++)
+            if (!s->tries[s->kept[k]].dead) s->kept[left++] = s->kept[k];
+        s->n_kept = left, s->discarded = s->n_dead;
+        s->scale_gen++, s->kept_gen++;
     }
 }
 
