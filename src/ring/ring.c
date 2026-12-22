@@ -473,12 +473,12 @@ static size_t *scored(Rings *r, size_t B, const Met *mets, const size_t *w) {
     size_t F = r->n_figure+1, n = r->places, stride = F<<1, take = B;
     /* Five arrays of a word for every (figure, symbol, turn) would
      * grow with the lifetime of the hearing, even with a fixed number
-     * of figures. Use at most a quarter of the figures' allowance for
-     * these arrays, or the room of one turn if it needs more. */
-    if (r->figures_most && r->zoned && B > 1) {
+     * of figures. Use at most a quarter of what the figures' cells
+     * hold for these arrays, or the room of one turn if it needs more. */
+    if (r->zoned && B > 1) {
         enum { SHARE, BELOW, WHOLE, MANTISSA, MOVES, ARRAYS };
         size_t bytes = hold_product(hold_product(n,F,"the figure lanes"),ARRAYS*sizeof(size_t),"a turn's scores");
-        size_t fit = (r->figures_most>>1>>1)/bytes;
+        size_t fit = (rings_figures_octets(r)>>1>>1)/bytes;
         if (fit < take) take = fit ? fit : 1;
     }
     size_t *drive = back(r,B*(n*DRIVES+n+stride)), *ground = drive+B*n*DRIVES, *fin = ground+B*n;
@@ -531,13 +531,22 @@ static size_t chosen_by(const size_t *fin, size_t F) {
 /* The figure a turn joins: the one that scored it best (chosen_by); one a name (by_name), the figure of the symbol it began after,
  * founded where none holds it. */
 static size_t joins(const Rings *r, const size_t *fin, size_t began, size_t F) { /* F: the figures the turn was scored against */
-    if (!r->by_name || began == NONE || r->unnamed) return chosen_by(fin, F); /* unnamed: what scored it best takes it */
+    if (!r->by_name || r->unnamed || (began == NONE && !r->centred)) return chosen_by(fin, F); /* unnamed: what scored it best takes it */
     if (r->centred) { /* several a name: the one of its name that scored it best, or a new one where that one codes the turn worse
                        * than the one not yet founded by more than the places of the turns begun after the name, squared (on the
                        * whole rung 291 figures; one founded wherever the unfounded scored best, 11,080 on the 2,048-octet rung; one
                        * each time the name's turns double, 130, drawing 58 of 160 as asked; by more than those places times the
-                       * places of those, 920 drawing 88; by more than those places alone, 4,560 and past 20 GB) */
-        size_t c = F, heard = (began < r->o_cap ? r->o_began[began] : 0) + 1;
+                       * places of those, 920 drawing 88; by more than those places alone, 4,560 and past 20 GB). A turn begun
+                       * after no name is of the turns begun after none, its figures those none of whose turns began after one: so
+                       * founded wherever the unfounded scored best, they were 1,026 of the 1,253 figures on the practice arm at 4
+                       * GiB, 425 holding one turn, till the card's room for them was full. */
+        size_t c = F, heard = 1;
+        if (began != NONE) heard += began < r->o_cap ? r->o_began[began] : 0;
+        else {
+            size_t named = 0;
+            for (size_t k = 0; k < r->o_cap; k++) named = hold_sum(named, r->o_began[k], "the turns after a name");
+            heard += r->turns - named;
+        }
         for (size_t i = 0; i < F; i++)
             if (name_of(&r->figure[i]) == began && (c == F || above(fin[i << 1], fin[(i << 1) + 1], fin[c << 1], fin[(c << 1) + 1]))) c = i;
         if (c == F) return F;
@@ -598,13 +607,6 @@ static void close_turns(Rings *r, size_t B, const Met *mets, const size_t *fins,
     for (size_t b = 0; b < B; b++) {
         const size_t *fin = fins + b * ((F + 1) << 1);
         size_t c = chosen[b] = joins(r, fin, wait[b].began, F);
-        if (c == F && r->figures_most && hold_product(r->n_figure + 1, figure_room(r), "the figures") > r->figures_most) {
-            size_t best = F; /* past their room: the figure of its name (or any, where turns join by score) that scored it best */
-            for (size_t i = 0; i < F; i++)
-                if ((!r->by_name || wait[b].began == NONE || r->unnamed || name_of(&r->figure[i]) == wait[b].began) &&
-                    (best == F || above(fin[i << 1], fin[(i << 1) + 1], fin[best << 1], fin[(best << 1) + 1]))) best = i;
-            c = chosen[b] = best;
-        }
         if (r->knows) { /* what each figure scored the whole turn: they name it together (names) */
             r->ended = room_for(r->ended, &r->ended_cap, (F << 1) + 1, sizeof *r->ended);
             if (r->reading) r->unsupported = unsupported(r,fin,F);

@@ -76,17 +76,28 @@ static PopulationRead population_of(const Hearing *h) {
  * beginning (an entrance or a continuation), and A the proposed
  * exit. At least A+B-N of them, if positive, have both. These are
  * the only votes the two marginal tables can certify together.
- * The entrance and exit need not use the same symbol. */
+ * The entrance and exit need not use the same symbol. An exit so
+ * witnessed by fewer turns than the places of all the beginnings
+ * of its kind is no more than the address of those turns among
+ * them, and is not yet possible: one turn begun after a name and
+ * left unnamed, among 90,828, let the unnamed exit back in and the
+ * spoken digits fell from 384 of 500 to 46 (December 21). */
 static void witnessed_exits(const Hearing *h, size_t *names) {
     const Rings *r = h->turns;
     if (!r || !r->o_cap) return;
-    bool *possible = nought(r->o_cap,sizeof *possible);
+    size_t *proven = nought(r->o_cap,sizeof *proven), begun = 0;
     for (size_t j = 0; j < r->n_figure; j++) {
         const Figure *f = r->figure+j;
-        size_t other = f->held-rings_beginnings(r,f);
-        for (size_t i = 0; i < f->after.len; i++)
-            if (f->after.n[i] > other && f->after.sym[i] < r->o_cap) possible[f->after.sym[i]] = true;
+        size_t begins = rings_beginnings(r,f), other = f->held-begins;
+        begun = hold_sum(begun,begins,"beginnings");
+        for (size_t i = 0; i < f->after.len; i++) {
+            size_t k = f->after.sym[i];
+            if (f->after.n[i] > other && k < r->o_cap) proven[k] = hold_sum(proven[k],f->after.n[i]-other,"witnessed exits");
+        }
     }
+    bool *possible = nought(r->o_cap,sizeof *possible);
+    for (size_t k = 0; k < r->o_cap; k++) possible[k] = proven[k] > hold_places(begun);
+    free(proven);
     size_t choices = 0;
     for (size_t i = 0; i < h->fit.n; i++) {
         size_t k = h->fit.label[i];

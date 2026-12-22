@@ -113,7 +113,10 @@ The second reader learns all incident comparisons. To vote, it groups turns by t
 links to such a group when its positive count there, squared, covers its own
 count over all groups. Another name can add observations without erasing
 this membership. Connected groups with competing names share evidence.
-A group too small to have rivals borrows from the nearest contested groups in this count. Where at least two candidates
+A group too small to have rivals borrows from the nearest contested groups in this count. An exit is certified for a kind
+of beginning once its lower bounds, summed over the figures, exceed the bit length of all beginnings of that kind, as a period
+must recur more often than the bit length of the runs: at 4 GiB one turn of 90,828 begun after a name and left unnamed had let
+the unnamed exit in, and the spoken digits then named fell from 384 of 500 to 46. Where at least two candidates
 have certified exits, the vote uses their induced graph. A blind trial with the leading name withheld tests the figures
 and comparisons before the observed exit arrives. The figures can retain their supported part of the wave while the
 second reader receives the part with no evidence of a name.

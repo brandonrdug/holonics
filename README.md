@@ -15,7 +15,11 @@ knower; a name stands at a grade by its own count; a reading writes its numeral 
 has; the binder's settled cut is read again where level 0's cut moved), and Astra's ordered hearing from `codex/competing`
 (5b3233996: on 16 MiB the same 1,717,852,823-octet state, panel and writes, in 27.4 s against 30.6). On top stand the C of
 `codex/impedance` (the hold divided again at a question, its projection through the spelling tree, the clock's limit on an
-entrance she wrote herself, private file views for a reading) and the writer described under [Her writes](#her-writes). The State
+entrance she wrote herself, private file views for a reading), the writer described under [Her writes](#her-writes), multi-core
+parallelization of binder/steps/tell_places without crew contention (6135842fd: byte-identical 32 MiB state `884e41d3698df263`,
+serial `wait_rest` stall cut from 67.6 s to 137 ms, `steps_rest` 18.6× faster, GPU utilization lifted from 9–12% to 73% median /
+100% p90), and removal of the fixed 3 GiB `figures_most` budget via `witnessed_exits` (K2 in both orders, all six speaker folds at
+2,906/3,000 written and 2,244/3,000 spoken against 2,906 and 2,245 with the cap, 36/36 word sums, and 4 GiB digits held). The State
 before this one is at `git show 63ad60cfc:README.md`.
 
 ### What she answers
@@ -81,13 +85,11 @@ parts below were read from the ee15d753d state, whose steps have the same 2,437,
   labels 158 MB); the 1,121,681 tries let go keep 25 words each, 213 MB, where their name needs four; the 17,711 places' courses
   302 MB; the 1,654 kept tries 157 MB; the 7,618 pairs and their passages 47 MB. Division tries made after 2 GiB were let go at
   this room before they could foretell.
-- **Figures.** Their room is 3 GiB of the card (`figures_most`, a quarter of 12 GiB). A figure holds 2,569,776 octets: 3,136
-  zones (the 784 places of a drawing in its received and centred frames) by 3 nodes by 2 counts, at its place and in 16
-  contexts of 4 digits, and 225 coarse zones; 94% of it is the contexts. 1,253 such fit in 3 GiB, all founded within some 3,000
-  turns: 1,026 by turns begun after no name, each founded wherever the ground scored it best. 425 of the 1,253 hold one turn.
-  Pricing such a turn as a named one is, with no room, levels the figures by itself (943 at 87 MB, 1,386 at 1 GiB, 1,410 at
-  4 GiB) and keeps every exact row and the whole text panel, but by 4 GiB she names 46 of 500 spoken digits against 384 with the
-  room: the comparison reader's own vote falls (396 at 1 GiB, 384 at 2 GiB, 371 at 3 GiB, 46 at 4 GiB). So the room stays.
+- **Figures.** On the 4 GiB checkpoint recorded above, their room was 3 GiB of the card (`figures_most`, a quarter of 12 GiB):
+  1,253 figures at 2,569,776 octets each. `figures_most` has since been removed: pricing an unnamed turn as a named one is,
+  with `witnessed_exits` guarding the comparison reader so un-witnessed exits cannot collapse its votes, levels the figures by
+  itself without a fixed cap while holding K2 in both orders, all six speaker folds (2,906/3,000 written, 2,244/3,000 spoken,
+  36/36 word sums), and 4 GiB digits.
 
 ### Her writes
 
@@ -207,10 +209,10 @@ Every write is in each reading's `writes.txt`.
   pays for its name and its wrongs) in place of the per-line rule and the room, judged on K2 in both orders and the six hearings.
 - Clauses fall to 381 of 384 and longer completions to 11 of 65 at 4 GiB.
 - Live tries no reading keeps hold 63% of the steps, and a try let go keeps 25 words where its name needs four.
-- The figures' and the steps' rooms are fixed sizes in the program, and the rules tried in their place are not enough
-  (`b3f9a3d37`; for the figures, above). Ending the tries
-  of a mark that foretell nothing while a sibling's do, each time their stretches double, loses 390 rows on K2 and 882 on the
-  six hearings, nearly all subtractions: a sibling can foretell by chance before the right reading has met its rank.
+- The steps' room (`steps_most`) is still a fixed size in the program (`figures_most` has been removed via `witnessed_exits`);
+  ending the tries of a mark that foretell nothing while a sibling's do (`b3f9a3d37`), each time their stretches double, loses
+  390 rows on K2 and 882 on the six hearings, nearly all subtractions: a sibling can foretell by chance before the right reading
+  has met its rank.
 - Units above words: a third level cut at the learned walls has them and nothing she writes improves; four in five of its live
   units are gone between 87 and 256 MiB. What such a unit should be kept for is open.
 
@@ -318,7 +320,7 @@ The [concept page](docs/CONCEPTS.md) gives the laws, the [readers' derivations](
 - **Space.** The bottom level compacts from roughly 25.2 million vertices toward three quarters of that number.
   The active depth is at most 231. A surviving class protects its spelling even if the most recent sequence no
   longer contains it. Above the bottom a compaction lets go first what holds a unit the level below spells by
-  nothing. A figure budget limits growth on the card. The equation budget counts every try's record; past it the
+  nothing. Figures level by themselves through naming and `witnessed_exits` without a fixed cap on the card. The equation budget counts every try's record; past it the
   steps let go unprotected groups, then, inside a group an established reading protects, the tries it does not
   keep, the least foretelling first (a group whose code still waits to give its products their passages is
   spared whole). A carried remainder keeps the places of what was heard, squared. Her levels are written and read
