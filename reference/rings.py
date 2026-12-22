@@ -1244,6 +1244,42 @@ class Steps:
                 self.turned.setdefault((z, r, m), []).append(lam)
         return self.tries[key]
 
+    def pair_has_base(self, z, r, m):
+        pair = self.pairs[z, r]
+        return ((z, r, m, WHOLE) in self.tries or (z, r, m, PLACED) in self.tries
+                or (m, WHOLE) in pair["ended"] or (m, PLACED) in pair["ended"])
+
+    def spawn_base_one(self, z, r, m, lam, trigger):
+        pair = self.pairs[z, r]
+        t = {"rows": [], "labels": {}, "foretold": 0, "kept_at": 0, "dead": False,
+             "wrong": 0, "wrongs": set(), "collided": False, "col_at": 0, "col_wait": 0}
+        key = (z, r, m, lam)
+        for seg, i in sorted(pair["heard"], key=lambda si: (len(si[0]), si[0])):
+            if (seg, i) == trigger:
+                continue
+            if t["dead"]:
+                break
+            history = self.history(list(seg[:i]), m)
+            if history is None:
+                continue
+            self.learn(key, t, history, tuple(seg[i + 1:]), (seg, i), check=False)
+        if not t["dead"]:
+            seg, i = trigger
+            history = self.history(list(seg[:i]), m)
+            if history is not None:
+                self.learn(key, t, history, tuple(seg[i + 1:]), trigger, check=True)
+        if t["dead"]:
+            pair["ended"].add((m, lam))
+            self.n_dead += 1
+            return
+        if self.free_slots:
+            self.free_slots -= 1
+        else:
+            self.slots += 1
+        self.tries[key] = t
+        pair["tries"] += 1
+        pair["live"] += 1
+
     def placed_blocked(self, z, r, m):
         pair = self.pairs[z, r]
         if (m, PLACED) in pair["ended"]:
@@ -1406,8 +1442,8 @@ class Steps:
 
     def ends(self, z, r):
         """A rest and a reveal are tried no more: their tries end."""
-        pair = self.pairs.setdefault((z, r), {"heard": set(), "tries": 0, "live": 0, "dead": False, "ended": set()})
-        pair["dead"], pair["heard"], pair["ended"] = True, set(), set()
+        pair = self.pairs.setdefault((z, r), {"heard": set(), "tries": 0, "live": 0, "dead": False, "ended": set(), "pending": {}})
+        pair["dead"], pair["heard"], pair["ended"], pair["pending"] = True, set(), set(), {}
         for key in [k for k in self.tries if k[0] == z and k[1] == r]:
             self.try_dies(key)
 
@@ -1420,8 +1456,8 @@ class Steps:
             firsts.setdefault(r, i)
         order = sorted(firsts.items(), key=lambda ri: ri[1])
         for r, i in order:
-            pair = self.pairs.setdefault((z, r), {"heard": set(), "tries": 0, "live": 0, "dead": False, "ended": set()})
-            if pair["dead"] or ((pair["tries"] or pair["ended"]) and not pair["live"]):
+            pair = self.pairs.setdefault((z, r), {"heard": set(), "tries": 0, "live": 0, "dead": False, "ended": set(), "pending": {}})
+            if pair["dead"] or ((pair["tries"] or pair["ended"]) and not pair["live"] and not pair["pending"]):
                 continue                                   # a pair whose tries have all died is tried no more
             run = self.clean.setdefault((z, r), [0, 0])
             if seg.count(r) > 1:
@@ -1441,11 +1477,25 @@ class Steps:
             label = tuple(seg[i + 1:])
             marks = [K] + [k for k, q in order if q < i]
             was_blocked = [self.placed_blocked(z, r, m) for m in marks]
+            promote = []
             for m in marks:
-                history = self.history(seg[:i], m)
-                turns = [c for c in sorted(self.turned.get((z, r, m), [])) if (z, r, m, c) in self.tries]
+                deferred = False
+                if m in pair["pending"]:
+                    lab0, cnt = pair["pending"][m]
+                    if label == lab0 and cnt < bound * bound:
+                        pair["pending"][m][1] = cnt + 1
+                    else:
+                        del pair["pending"][m]
+                        promote.append(m)
+                    deferred = True
+                elif not self.pair_has_base(z, r, m):
+                    pair["pending"][m] = [label, 1]
+                    deferred = True
+                history = None if deferred else self.history(seg[:i], m)
+                turns = [] if deferred else [c for c in sorted(self.turned.get((z, r, m), [])) if (z, r, m, c) in self.tries]
                 product = [PRODUCT] if m < K else []      # with a mark, its reading as a product too
-                for lam in [WHOLE, PLACED] + product + turns:
+                lams = product if deferred else ([WHOLE, PLACED] + product + turns)
+                for lam in lams:
                     key = (z, r, m, lam)
                     t = self.try_of(z, r, m, lam)
                     if t is None or t["dead"]:
@@ -1460,6 +1510,9 @@ class Steps:
                         if t["dead"]:
                             t["dead"] = False
                             self.try_dies(key)
+            for m in promote:
+                for lam in (WHOLE, PLACED):
+                    self.spawn_base_one(z, r, m, lam, (tuple(seg), i))
             for m, wb in zip(marks, was_blocked):
                 if not self.placed_blocked(z, r, m):
                     continue

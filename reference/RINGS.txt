@@ -28,7 +28,7 @@ known levels=2 kept=8-7-6:places@512(labels=11 equations=16 foretold=14),8-7-9@5
 known levels=2 wrote plus said=30/30 unsaid=6/6 minus said=30/30 unsaid=6/6
 known places=4 kept=8-7-6@1024(labels=11 equations=20 foretold=10),8-7-6:places@1024(labels=11 equations=16 foretold=14),8-7-9@1024(labels=11 equations=20 foretold=10) tubes=0:21:0-1,0:24:0-1,0:25:0-1,0:28:0-0,0:29:0-1,0:30:1-4,0:31:7-8,0:32:951-0,0:33:3512-0,1:28:1-0,1:32:7-0,1:45:12-0,1:46:127-0,1:47:302-0,1:48:4970-0,2:25:0-1,2:26:0-1,2:27:0-1,2:29:0-1,2:31:9-0,2:32:701-157,2:33:725-0,2:34:1109-0
 known places=4 wrote plus said=30/30 unsaid=6/6 minus said=30/30 unsaid=6/6
-steps places heard=1421 said=155 tried=129 dead=223 kept=7-6-1@1024(labels=30 equations=67 foretold=46),8-7-6@1024(labels=25 equations=44 foretold=78),8-7-6:places@1024(labels=25 equations=31 foretold=91)
+steps places heard=1421 said=155 tried=127 dead=223 kept=7-6-1@1024(labels=30 equations=67 foretold=46),8-7-6@1024(labels=25 equations=44 foretold=78),8-7-6:places@1024(labels=25 equations=31 foretold=91)
 steps places wrote unsaid=120/120 (answers never heard: 63)
 steps places wrote twelve places=16/16
 steps times heard=2976 said=155 tried=200 dead=426 kept=7-6-1@1024(labels=30 equations=67 foretold=46),8-7-6@1024(labels=25 equations=44 foretold=78),8-7-6:places@1024(labels=25 equations=31 foretold=91),8-7-9:product@2048(labels=143 equations=0 foretold=155)

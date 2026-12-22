@@ -521,6 +521,7 @@ typedef struct {
 } Named_at;
 
 typedef struct { size_t mark, read; } Retired; /* a dead try remembered by its key alone */
+typedef struct { size_t mark, *label, label_n, count; } Pending; /* a mark whose stretches all carried one label so far */
 
 typedef struct {
     Passage *passage; /* the stretches heard, each once, in order */
@@ -528,6 +529,8 @@ typedef struct {
     size_t *tries, n_tries, tries_cap, live; /* a rest and a reveal's tries, by mark and then by how the label is read; how many live */
     Retired *ended;                          /* retired tries never kept, by mark and then by how the label is read */
     size_t n_ended, ended_cap;
+    Pending *pending;                        /* marks with one label seen so far, awaiting a second before building equations */
+    size_t n_pending, pending_cap;
     bool dead;                               /* tried no more */
     bool valued;                             /* the passages have met their first established scale */
     size_t rest, reveal;                     /* whose */

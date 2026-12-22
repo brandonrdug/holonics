@@ -1941,6 +1941,40 @@ static void ended_add(Reveals *pair, size_t m, size_t read) {
     pair->ended[at] = (Retired){m, read}, pair->n_ended++;
 }
 
+static size_t pending_from(const Reveals *pair, size_t m) {
+    size_t lo = 0, hi = pair->n_pending;
+    while (lo < hi) {
+        size_t mid = lo + ((hi - lo) >> 1);
+        if (pair->pending[mid].mark < m) lo = mid + 1;
+        else hi = mid;
+    }
+    return lo;
+}
+
+static void pending_add(Reveals *pair, size_t at, size_t m, const size_t *label, size_t ln) {
+    pair->pending = room_for(pair->pending, &pair->pending_cap, pair->n_pending + 1, sizeof *pair->pending);
+    memmove(pair->pending + at + 1, pair->pending + at, (pair->n_pending - at) * sizeof *pair->pending);
+    size_t *copy = ln ? nought(ln, sizeof *copy) : NULL;
+    if (ln) memcpy(copy, label, ln * sizeof *copy);
+    pair->pending[at] = (Pending){m, copy, ln, 1}, pair->n_pending++;
+}
+
+static void pending_drop(Reveals *pair, size_t at) {
+    free(pair->pending[at].label);
+    memmove(pair->pending + at, pair->pending + at + 1, (pair->n_pending - at - 1) * sizeof *pair->pending);
+    pair->n_pending--;
+}
+
+static bool pair_has_base(const Steps *s, const Reveals *pair, size_t m) {
+    for (size_t read = READ_WHOLE; read < READ_TURNED; read++) {
+        size_t e = ended_from(pair, m, read);
+        if (e < pair->n_ended && pair->ended[e].mark == m && pair->ended[e].read == read) return true;
+        size_t a = tries_from(s, pair, m, read);
+        if (a < pair->n_tries && s->tries[pair->tries[a]].mark == m && s->tries[pair->tries[a]].read == read) return true;
+    }
+    return false;
+}
+
 static void try_dies(Steps *s, Try *t) {
     if (t->dead) return;
     bool kept = t->kept_at != 0;
@@ -2108,6 +2142,8 @@ static void pair_ends(Steps *s, size_t z, size_t r) { /* a rest and a reveal are
     for (size_t i = 0; i < pair->n_passages; i++) free(pair->passage[i].sym);
     free(pair->passage), pair->passage = NULL, pair->n_passages = pair->passages_cap = 0;
     free(pair->ended), pair->ended = NULL, pair->n_ended = pair->ended_cap = 0;
+    for (size_t i = 0; i < pair->n_pending; i++) free(pair->pending[i].label);
+    free(pair->pending), pair->pending = NULL, pair->n_pending = pair->pending_cap = 0;
     if (!pair->n_tries) free(pair->tries), pair->tries = NULL, pair->tries_cap = 0;
 }
 
@@ -2616,6 +2652,68 @@ static bool spawn_turned_all(Steps *s, size_t z, size_t r, size_t m) {
     return spawned;
 }
 
+/* Exact 1-label deferral: while every stretch of (pair, mark) carries one label and at most bound^2 passages have arrived,
+ * worth_keeping() is zero (lg(1) = 0), no collision exists, and neither READ_WHOLE nor READ_PLACED can exceed bound^2 rows.
+ * Materialize both in parallel on the first stretch bringing a second distinct label (or passing bound^2), replaying earlier
+ * stretches first so label 0 stays first and collision/bound checks run on the triggering stretch. */
+static void spawn_base_one(const Steps *s, const Reveals *pair, size_t m, size_t read, size_t trigger, Try *out, bool *alive) {
+    Try t = {.rest = pair->rest, .reveal = pair->reveal, .mark = m, .read = read};
+    bool dead = false;
+    for (size_t pass = 0; pass < 1 + 1 && !dead; pass++) {
+        size_t from = pass ? trigger : 0, to = pass ? trigger + 1 : pair->n_passages;
+        for (size_t k = from; k < to && !dead; k++) {
+            if (!pass && k == trigger) continue;
+            const Passage *g = &pair->passage[k];
+            size_t i = 0;
+            while (i < g->n && g->sym[i] != pair->reveal) i++;
+            if (i == g->n) continue;
+            Vector h;
+            if (!history_of(s, g->sym, i, m, &h)) continue;
+            dead = learned_try(s, &t, &h, g->sym + i + 1, g->n - i - 1, g->sym, g->n, pass != 0);
+            vector_free(&h);
+        }
+    }
+    if (dead) try_retired(&t), *alive = false;
+    else *out = t, *alive = true;
+}
+
+typedef struct {
+    const Steps *s;
+    const Reveals *pair;
+    const size_t *marks;
+    size_t trigger;
+    Try *out;
+    bool *alive;
+} SpawnBase;
+
+static void spawn_base_part(void *ctx, size_t core, size_t from, size_t to) {
+    SpawnBase *sb = ctx;
+    (void)core;
+    for (size_t k = from; k < to; k++)
+        spawn_base_one(sb->s, sb->pair, sb->marks[k >> 1], (k & 1) ? READ_PLACED : READ_WHOLE, sb->trigger, &sb->out[k], &sb->alive[k]);
+}
+
+static void spawn_base_all(Steps *s, size_t z, size_t r, size_t trigger, const size_t *marks, size_t n_marks) {
+    if (!n_marks) return;
+    size_t n_jobs = n_marks << 1;
+    Try *out = nought(n_jobs, sizeof *out);
+    bool *alive = nought(n_jobs, sizeof *alive);
+    SpawnBase sb = {s, pair_seen(s, z, r), marks, trigger, out, alive};
+    crew_run(s->crew, n_jobs, spawn_base_part, &sb);
+    for (size_t k = 0; k < n_jobs; k++) {
+        size_t m = marks[k >> 1], read = (k & 1) ? READ_PLACED : READ_WHOLE;
+        if (!alive[k]) {
+            ended_add(pair_of(s, z, r), m, read);
+            s->n_dead++;
+        } else {
+            size_t which = try_of(s, z, r, m, read);
+            if (which == NONE) try_retired(&out[k]);
+            else s->tries[which] = out[k];
+        }
+    }
+    free(out), free(alive);
+}
+
 /* Reveal i of a stretch, a stretch of its pair not heard before: kept among the pair's, and its tries learn it. */
 static void reveal_new(Steps *s, size_t z, const size_t *seg, size_t n, size_t i) {
     size_t K = s->kinds, bound = hold_places(s->heard), first;
@@ -2639,28 +2737,45 @@ static void reveal_new(Steps *s, size_t z, const size_t *seg, size_t n, size_t i
     }
     Lessons ls = {s, label, ln, seg, n, nought(i + 1, sizeof *ls.history), NULL, 0, 0, NULL};
     size_t *marks = nought(i + 1, sizeof *marks), n_marks = 0;
+    size_t *promote = nought(i + 1, sizeof *promote), n_promote = 0;
     bool *was_blocked = nought(i + 1, sizeof *was_blocked);
     for (size_t at = 0, h = 0; at <= i; at++) { /* no mark, then each kind before the reveal at its first place */
         size_t m = at ? seg[at - 1] : K;
         first = true;
         for (size_t q = 0; at && q + 1 < at && first; q++) first = seg[q] != m;
         if (!first) continue;
-        marks[h] = m, was_blocked[h] = placed_blocked(s, pair_seen(s, z, seg[i]), m);
-        (void)history_of(s, seg, i, m, &ls.history[h]);
-        for (size_t read = READ_WHOLE; read < READ_TURNED; read++) { /* whole and by its places; turned readings wait on a placed collision */
-            size_t which = try_of(s, z, seg[i], m, read); /* found or made first: making one may move the tries */
-            if (which != NONE && !s->tries[which].dead) lesson(&ls, which, h);
+        pair = pair_of(s, z, seg[i]);
+        marks[h] = m, was_blocked[h] = placed_blocked(s, pair, m);
+        size_t ap = pending_from(pair, m);
+        bool deferred = false;
+        if (ap < pair->n_pending && pair->pending[ap].mark == m) {
+            Pending *pm = &pair->pending[ap];
+            bool same = ln == pm->label_n && (!ln || !memcmp(label, pm->label, ln * sizeof *label));
+            if (same && pm->count < bound * bound) pm->count++, deferred = true;
+            else pending_drop(pair, ap), promote[n_promote++] = m, deferred = true;
+        } else if (!pair_has_base(s, pair, m)) {
+            pending_add(pair, ap, m, label, ln), deferred = true;
+        }
+        if (!deferred) {
+            (void)history_of(s, seg, i, m, &ls.history[h]);
+            for (size_t read = READ_WHOLE; read < READ_TURNED; read++) { /* whole and by its places; turned readings wait on a placed collision */
+                size_t which = try_of(s, z, seg[i], m, read); /* found or made first: making one may move the tries */
+                if (which != NONE && !s->tries[which].dead) lesson(&ls, which, h);
+            }
         }
         if (m < K) { /* with a mark, its reading as a product too */
             size_t which = try_of(s, z, seg[i], m, READ_PRODUCT);
             if (numbered && which != NONE && !s->tries[which].dead) lessons_learned(&ls), learn_product(s, which, seg, i, label, ln);
         }
-        pair = pair_of(s, z, seg[i]);
-        for (size_t q = tries_from(s, pair, m, READ_TURNED); q < pair->n_tries && s->tries[pair->tries[q]].mark == m; q++)
-            if (!s->tries[pair->tries[q]].dead) lesson(&ls, pair->tries[q], h);
+        if (!deferred) {
+            pair = pair_of(s, z, seg[i]);
+            for (size_t q = tries_from(s, pair, m, READ_TURNED); q < pair->n_tries && s->tries[pair->tries[q]].mark == m; q++)
+                if (!s->tries[pair->tries[q]].dead) lesson(&ls, pair->tries[q], h);
+        }
         h++, n_marks = h;
     }
     lessons_learned(&ls);
+    spawn_base_all(s, z, seg[i], lo, promote, n_promote);
     for (size_t h = 0; h < n_marks; h++) {
         size_t m = marks[h];
         if (!placed_blocked(s, pair_seen(s, z, seg[i]), m)) continue;
@@ -2672,7 +2787,7 @@ static void reveal_new(Steps *s, size_t z, const size_t *seg, size_t n, size_t i
         }
     }
     for (size_t h = 0; h <= i; h++) vector_free(&ls.history[h]);
-    free(ls.history), free(ls.lesson), free(ls.dies), free(marks), free(was_blocked);
+    free(ls.history), free(ls.lesson), free(ls.dies), free(marks), free(promote), free(was_blocked);
 }
 
 /* What a place's stretch kept apart learns, place by place in order: each reveal not heard before, then the other orders. */
@@ -2680,7 +2795,7 @@ static void stretch_learn(Steps *s, size_t z) {
     Course *c = course_of(s);
     for (size_t k = 0; k < c->n_news && c->n_news != NONE; k++) {
         const Reveals *pair = pair_seen(s, z, c->seg[c->news[k]]);
-        if (!pair->dead && !((pair->n_tries || pair->n_ended) && !pair->live)) reveal_new(s, z, c->seg, c->n_seg, c->news[k]), c = course_of(s);
+        if (!pair->dead && !((pair->n_tries || pair->n_ended) && !pair->live && !pair->n_pending)) reveal_new(s, z, c->seg, c->n_seg, c->news[k]), c = course_of(s);
     }
     if (c->n_news != NONE) steps_ordered(s, z, c->seg, c->n_seg);
 }
@@ -2696,7 +2811,7 @@ static void stretch_own(const Steps *s, Course *c, size_t z, size_t heard) {
         bool first = true, again = false;
         for (size_t q = 0; q < i && first; q++) first = seg[q] != seg[i];
         const Reveals *pair = pair_seen(s, z, seg[i]);
-        if (!first || pair->dead || ((pair->n_tries || pair->n_ended) && !pair->live)) continue;
+        if (!first || pair->dead || ((pair->n_tries || pair->n_ended) && !pair->live && !pair->n_pending)) continue;
         for (size_t q = i + 1; q < n && !again; q++) again = seg[q] == seg[i];
         Clean *run = clean_of(c, z, seg[i]);
         c->undo = room_for(c->undo, &c->undo_cap, c->n_undo + 1, sizeof *c->undo), c->undo[c->n_undo++] = *run;
@@ -3141,7 +3256,8 @@ void steps_free(Steps *s) {
     }
     for (size_t at = 0; at < s->n_pair; at++) {
         for (size_t i = 0; i < s->pair[at].n_passages; i++) free(s->pair[at].passage[i].sym);
-        free(s->pair[at].passage), free(s->pair[at].tries), free(s->pair[at].ended);
+        for (size_t i = 0; i < s->pair[at].n_pending; i++) free(s->pair[at].pending[i].label);
+        free(s->pair[at].passage), free(s->pair[at].tries), free(s->pair[at].ended), free(s->pair[at].pending);
     }
     free(s->count), free(s->place), free(s->tries), free(s->free_try), free(s->pair), free(s->pair_order), free(s->kept), free(s->told), free(s->scale_of), free(s->scale_known);
     memset(s, 0, sizeof *s);
@@ -3293,9 +3409,12 @@ static void steps_widen(Steps *s, size_t sym) {
         for (size_t l = 0; l < t->n_left; l++) vector_free(&t->left[l]);
         t->n_left = t->left_version = t->n_worth = t->worth_rows = t->digit_rows = t->held_version = 0;
     }
-    for (size_t p = 0; p < s->n_pair; p++)
+    for (size_t p = 0; p < s->n_pair; p++) {
         for (size_t q = 0; q < s->pair[p].n_ended; q++)
             if (s->pair[p].ended[q].mark == K) s->pair[p].ended[q].mark = K2;
+        for (size_t q = 0; q < s->pair[p].n_pending; q++)
+            if (s->pair[p].pending[q].mark == K) s->pair[p].pending[q].mark = K2;
+    }
     s->count = resized(s->count, K2, sizeof *s->count), memset(s->count + K, 0, (K2 - K) * sizeof *s->count), s->kinds = K2;
     s->scale_gen++, s->kept_gen++;
 }
@@ -4638,6 +4757,23 @@ void steps_io(Io *io, Steps *s) {
         if (pruned) io_run(io, &p->ended, &p->n_ended, &p->ended_cap, sizeof *p->ended);
         io_size(io, &p->live), io_bool(io, &p->dead), io_size(io, &p->rest), io_size(io, &p->reveal);
         if (s->calibrated) io_bool(io,&p->valued);
+        if (!io->out && !s->reading && !p->dead) {
+            for (size_t k = 0; k < p->n_passages; k++) {
+                const Passage *g = &p->passage[k];
+                size_t i = 0;
+                while (i < g->n && g->sym[i] != p->reveal) i++;
+                if (i == g->n) continue;
+                for (size_t q = 0; q <= i; q++) {
+                    size_t m = q ? g->sym[q - 1] : s->kinds;
+                    bool first = true;
+                    for (size_t u = 0; q && u + 1 < q && first; u++) first = g->sym[u] != m;
+                    if (!first || pair_has_base(s, p, m)) continue;
+                    size_t ap = pending_from(p, m);
+                    if (ap < p->n_pending && p->pending[ap].mark == m) p->pending[ap].count++;
+                    else pending_add(p, ap, m, g->sym + i + 1, g->n - i - 1);
+                }
+            }
+        }
     }
     io_words(io, &s->pair_order, s->n_pair, NULL);
     if (!io->out) s->pair_order = resized(s->pair_order, s->pair_cap, sizeof *s->pair_order); /* its room the pairs' (pair_made) */
