@@ -167,7 +167,20 @@ static bool compare_rates(Exposure *s, Distinction *a, bool detail,
     return renew;
 }
 
-size_t exposure(Exposure *s, const size_t *key, size_t n, size_t world, size_t *depth) {
+size_t exposure_path(const Exposure *s, const size_t *key, size_t n, size_t *nodes) {
+    if (!s->address.n_nodes) return 0;
+    size_t k = 0, len = 0;
+    for (size_t i = 0; ; i++) {
+        nodes[len++] = k;
+        if (i == n) break;
+        k = runs_find(&s->address, k, key[i]);
+        if (k == NONE) break;
+    }
+    return len;
+}
+
+size_t exposure_along(Exposure *s, const size_t *key, size_t n, size_t world, size_t *depth,
+                      const size_t *nodes, size_t n_nodes, size_t snap_nodes) {
     if (world != NONE && world > 1) refuse("a return outside a binary cut");
     bool learn = world != NONE;
     size_t k = 0, rate = (size_t)1 << (HOLD_FRACTION - 1), d = 0;
@@ -176,6 +189,7 @@ size_t exposure(Exposure *s, const size_t *key, size_t n, size_t world, size_t *
         if (depth) *depth = 0;
         return rate;
     }
+    bool exact_miss = s->address.n_nodes == snap_nodes;
     /* A finer forecast is priced even when every intervening cut lost.
      * One new address per observation, so a rare event cannot grow an
      * entire chain. The world is read only after selecting the rate. */
@@ -195,14 +209,20 @@ size_t exposure(Exposure *s, const size_t *key, size_t n, size_t world, size_t *
         }
         rate = before;
         if (i == n || (i && !used)) break;
+        if (i + 1 < n_nodes) { k = nodes[i + 1]; continue; }
         /* Exhaustion can withhold a new distinction. A present child
          * and all coarser accounts still receive this observation. */
         bool grow = learn && (!s->limit || s->address.n_nodes < s->limit);
+        if (!grow && exact_miss && n_nodes && i + 1 == n_nodes) break;
         k = grow ? runs_child(&s->address, k, key[i], 0) : runs_find(&s->address, k, key[i]);
         if (k == NONE) break;
     }
     if (depth) *depth = d;
     return rate;
+}
+
+size_t exposure(Exposure *s, const size_t *key, size_t n, size_t world, size_t *depth) {
+    return exposure_along(s, key, n, world, depth, NULL, 0, 0);
 }
 
 void exposure_free(Exposure *s) {

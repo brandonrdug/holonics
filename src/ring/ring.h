@@ -576,6 +576,11 @@ typedef struct {
                                         * the table was the kinds squared, and a level whose kinds are its units could not hold it) */
     size_t *kept, n_kept, kept_cap;    /* the tries kept, in the order kept */
     size_t *told, told_cap;            /* while many places tell: the kept tries by what they foretold, most first (steps_telling) */
+    size_t *scale_of, scale_cap, scale_gen, scale_at; /* derived cache of steps_scale(s, z) by rest; rebuilt lazily when scale_gen moves */
+    bool *scale_known;
+    size_t kept_gen, told_at, told_limit, row_num; /* derived cache of steps_telling and rowed (NONE: none) */
+    size_t reveal_mask[1 << 1 << 1], digit_mask[1 << 1 << 1];
+    bool has_product, reveal_all;
     bool tellers;                      /* many places telling at once: what the tries keep of their worths is read, not grown */
     bool reading;                      /* the immutable projection keeps only established readings */
     bool calibrated;                   /* the instance measures a reading on its own opportunities */

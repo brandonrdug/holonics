@@ -55,6 +55,9 @@ typedef struct Exposure {
 /* Zero-initialised. A previously offered binary result (0, 1) advances
  * every visited clock. NONE is a read. Both report the pre-arrival rate. */
 size_t exposure(Exposure *s, const size_t *key, size_t n, size_t world, size_t *depth);
+size_t exposure_path(const Exposure *s, const size_t *key, size_t n, size_t *nodes);
+size_t exposure_along(Exposure *s, const size_t *key, size_t n, size_t world, size_t *depth,
+                      const size_t *nodes, size_t n_nodes, size_t snap_nodes);
 void exposure_free(Exposure *s);
 void exposure_io(Io *io, Exposure *s);
 

@@ -1899,7 +1899,7 @@ static void try_retired(Try *t) {
 static void try_dies(Steps *s, Try *t) {
     if (t->dead) return;
     try_retired(t);
-    s->n_dead++, pair_of(s,t->rest,t->reveal)->live--;
+    s->n_dead++, s->scale_gen++, s->kept_gen++, pair_of(s,t->rest,t->reveal)->live--;
 }
 
 /* Whether two labels heard stand at one place: the first two, into a and b (the earlier first). */
@@ -2272,8 +2272,10 @@ static void learn_product(Steps *s, size_t which, const size_t *seg, size_t i, c
     if (!value(s, nt, seg, q, &a) || !value(s, nt, seg + q + 1, i - q - 1, &b) || !value(s, nt, label, n, &c)) return;
     Try *t = &s->tries[which];
     (void)label_of(t, label, n);
-    if (ring_times(ring_closed(a), ring_closed(b)) == ring_closed(c)) t->foretold++;
-    else if (++t->wrong * hold_places(s->heard) > t->foretold) try_dies(s, t);
+    if (ring_times(ring_closed(a), ring_closed(b)) == ring_closed(c)) {
+        t->foretold++;
+        if (t->kept_at) s->kept_gen++;
+    } else if (++t->wrong * hold_places(s->heard) > t->foretold) try_dies(s, t);
 }
 
 /* The label's number where a code's two other places hold a (the history before the mark) and b (after it), into c: read before,
@@ -2297,6 +2299,22 @@ size_t steps_scale(const Steps *s, size_t z) {
     return NONE;
 }
 
+/* Lazy per-rest cache of steps_scale: avoids scanning every kept try on every stretch while keeping digits() lazy per rest. */
+static size_t steps_scale_cached(Steps *s, size_t z) {
+    if (z >= s->kinds) return NONE;
+    if (s->scale_at != s->scale_gen + 1 || s->scale_cap < s->kinds) {
+        if (s->scale_cap < s->kinds) {
+            s->scale_of = resized(s->scale_of, s->kinds, sizeof *s->scale_of);
+            s->scale_known = resized(s->scale_known, s->kinds, sizeof *s->scale_known);
+            s->scale_cap = s->kinds;
+        }
+        memset(s->scale_known, 0, s->kinds * sizeof *s->scale_known);
+        s->scale_at = s->scale_gen + 1;
+    }
+    if (!s->scale_known[z]) s->scale_of[z] = steps_scale(s, z), s->scale_known[z] = true;
+    return s->scale_of[z];
+}
+
 /* A code she holds read in another order. A mark in a stretch whose rest has a kept reading by places, with digits found, gets
  * four more tries: the sum or the ring's own product, with the label at the code's first place and the history before the mark,
  * or after it, at its last. A try holds no equations: it checks each line on the ring, each once. A wrong label ends it where its
@@ -2306,7 +2324,7 @@ size_t steps_scale(const Steps *s, size_t z) {
 void steps_ordered(Steps *s, size_t z, const size_t *seg, size_t n) {
     static const size_t orders[] = {READ_SUM_BEFORE, READ_PRODUCT_BEFORE, READ_SUM_AFTER, READ_PRODUCT_AFTER};
     if (s->reading) refuse("an order learned in a frozen reading");
-    size_t K = s->kinds, bound = hold_places(s->heard), code = steps_scale(s, z), r, i = NONE, times = 0;
+    size_t K = s->kinds, bound = hold_places(s->heard), code = steps_scale_cached(s, z), r, i = NONE, times = 0;
     if (n > bound || code == NONE) return;
     r = s->tries[code].reveal;
     for (size_t q = 0; q < n; q++) {
@@ -2338,8 +2356,10 @@ void steps_ordered(Steps *s, size_t z, const size_t *seg, size_t n) {
             t->seen = room_for(t->seen, &t->seen_cap, t->n_seen + 1, sizeof *t->seen);
             t->seen[t->n_seen] = (Passage){nought(n, sizeof *seg), n}, memcpy(t->seen[t->n_seen].sym, seg, n * sizeof *seg), t->n_seen++;
             (void)label_of(t, seg + i + 1, n - i - 1);
-            if (order_read(orders[o], a, b, &got) && got == c) t->foretold++;
-            else if (++t->wrong * bound > t->foretold) {
+            if (order_read(orders[o], a, b, &got) && got == c) {
+                t->foretold++;
+                if (t->kept_at) s->kept_gen++;
+            } else if (++t->wrong * bound > t->foretold) {
                 try_dies(s, t);
                 continue;
             }
@@ -2356,6 +2376,7 @@ void steps_ordered(Steps *s, size_t z, const size_t *seg, size_t n) {
             t->kept_at = s->heard;
             s->kept = room_for(s->kept, &s->kept_cap, s->n_kept + 1, sizeof *s->kept);
             s->kept[s->n_kept++] = which;
+            s->scale_gen++, s->kept_gen++;
         }
     }
     free(marks);
@@ -2402,8 +2423,13 @@ static void lessons_learned(Lessons *ls) {
     if (!ls->n_lesson) return;
     ls->dies = resized(ls->dies, ls->lesson_cap, sizeof *ls->dies);
     crew_run(ls->s->crew, ls->n_lesson, lessons_part, ls);
-    for (size_t k = 0; k < ls->n_lesson; k++)
-        if (ls->dies[k]) try_dies(ls->s, &ls->s->tries[ls->lesson[k << 1]]);
+    bool touched_kept = false;
+    for (size_t k = 0; k < ls->n_lesson; k++) {
+        Try *t = &ls->s->tries[ls->lesson[k << 1]];
+        touched_kept |= t->kept_at != 0;
+        if (ls->dies[k]) try_dies(ls->s, t);
+    }
+    if (touched_kept) ls->s->scale_gen++, ls->s->kept_gen++;
     ls->n_lesson = 0;
 }
 
@@ -2739,7 +2765,7 @@ void steps_free(Steps *s) {
         for (size_t i = 0; i < s->pair[at].n_passages; i++) free(s->pair[at].passage[i].sym);
         free(s->pair[at].passage), free(s->pair[at].tries);
     }
-    free(s->count), free(s->place), free(s->tries), free(s->pair), free(s->pair_order), free(s->kept), free(s->told);
+    free(s->count), free(s->place), free(s->tries), free(s->pair), free(s->pair_order), free(s->kept), free(s->told), free(s->scale_of), free(s->scale_known);
     memset(s, 0, sizeof *s);
 }
 
@@ -2882,6 +2908,7 @@ static void steps_widen(Steps *s, size_t sym) {
         t->n_left = t->left_version = t->n_worth = t->worth_rows = t->digit_rows = t->held_version = 0;
     }
     s->count = resized(s->count, K2, sizeof *s->count), memset(s->count + K, 0, (K2 - K) * sizeof *s->count), s->kinds = K2;
+    s->scale_gen++, s->kept_gen++;
 }
 
 void steps_hear(Steps *s, size_t sym) {
@@ -2924,6 +2951,7 @@ static void heard_rest(Steps *s, size_t sym) {
         for (size_t k = 0; k < s->n_kept; k++)
             if (!s->tries[s->kept[k]].dead) s->kept[left++] = s->kept[k];
         s->n_kept = left, s->discarded = s->n_dead;
+        s->scale_gen++, s->kept_gen++;
     }
     if (s->heard & (s->heard - 1)) return;
     tries_weighed(s); /* what she has heard has doubled */
@@ -2933,12 +2961,14 @@ void steps_weigh(Steps *s) {
     tries_weighed(s);
     for (size_t k = 0; k < s->n_kept; k++) /* and each kept placed reading's numerals found again as its equations give them now */
         if (s->tries[s->kept[k]].read == READ_PLACED && !s->tries[s->kept[k]].dead) s->tries[s->kept[k]].digit_rows = 0, (void)digits(s, &s->tries[s->kept[k]]);
+    s->scale_gen++, s->kept_gen++;
 }
 
 static void keep_try(Steps *s, size_t which) {
     s->tries[which].kept_at = s->heard;
     s->kept = room_for(s->kept, &s->kept_cap, s->n_kept + 1, sizeof *s->kept);
     s->kept[s->n_kept++] = which;
+    s->scale_gen++, s->kept_gen++;
 }
 
 /* The scale found by a placed reading can arrive after a whole
@@ -3691,7 +3721,8 @@ enum { ROW_BEGUN, ROW_AFTER, ROW_LAST, ROW_REST, ROW_BEFORE, ROW_GAP, ROW_FIRST,
 
 static size_t rowed(const Steps *s, const Course *c) {
     size_t num = NONE, K = s->kinds, at = c->n_line, from[ROW_RUNS], to[ROW_RUNS], w, x, y, z, xx, yy, nd = 0, rev[SPAN_PLACES + 1];
-    for (size_t k = 0; k < s->n_kept && num == NONE; k++) {
+    if (s->tellers && s->told_at == s->kept_gen + 1) num = s->row_num;
+    else for (size_t k = 0; k < s->n_kept && num == NONE; k++) {
         Try *t = &s->tries[s->kept[k]];
         if (t->read == READ_PLACED && !t->dead && digits(s, t)) num = s->kept[k];
     }
@@ -3712,7 +3743,8 @@ static size_t rowed(const Steps *s, const Course *c) {
         !value(s, nt, line + from[ROW_LAST], to[ROW_LAST] - from[ROW_LAST], &y))
         return NONE; /* the first whole (something before it), the rests the same */
     bool product = false; /* the product she holds: a kept reading of a mark as the ring's product */
-    for (size_t k = 0; k < s->n_kept && !product; k++) product = s->tries[s->kept[k]].read == READ_PRODUCT && !s->tries[s->kept[k]].dead;
+    if (s->tellers && s->told_at == s->kept_gen + 1) product = s->has_product;
+    else for (size_t k = 0; k < s->n_kept && !product; k++) product = s->tries[s->kept[k]].read == READ_PRODUCT && !s->tries[s->kept[k]].dead;
     if (!ckd_add(&z, w, y) && !ckd_add(&xx, x, x) && z == xx && !ckd_add(&yy, y, y) && yy >= x) z = yy - x; /* the row's last line held
                                                                                                           * as a sum */
     else if (product && x && !ckd_mul(&z, w, y) && !ckd_mul(&xx, x, x) && z == xx && !ckd_mul(&yy, y, y) && !(yy % x)) z = yy / x; /* or
@@ -3739,22 +3771,36 @@ static size_t said_how(const Steps *s, size_t place, bool *row, size_t *who) { /
     bool apart = false;
     *row = false;
     if (place >= s->n_place) return NONE; /* a place that has heard nothing */
+    const Course *cp = &s->place[place];
+    size_t present[1 << 1 << 1] = {0}, rev_hit = 0, dig_hit = 0;
+    bool fast = !cp->indexed && s->tellers && s->told && s->told_at == s->kept_gen + 1 && !s->reveal_all;
+    if (fast) {
+        for (size_t i = 0; i < cp->n_line; i++) {
+            size_t x = cp->line[i];
+            if (x < (SPAN_PLACES << 1 << 1)) present[x / SPAN_PLACES] |= (size_t)1 << (x % SPAN_PLACES);
+        }
+        for (size_t w = 0; w < (1 << 1 << 1); w++) rev_hit |= present[w] & s->reveal_mask[w], dig_hit |= present[w] & s->digit_mask[w];
+    }
     size_t seen[SPAN_PLACES][1 + 1 + 1 + 1], n_seen = 0; /* the stretches' places in the line, read once a rest and reveal (the kept
                                                          * tries are many on few pairs: 511 kept after 268 MB of the web, read each
                                                          * at every place, held a moment a second) */
     size_t limit = s->tellers && s->told ? hold_places(s->heard) : s->n_kept;
-    for (size_t k = 0; k < s->n_kept && k < limit; k++) { /* where they say different kinds, the try that has foretold most: none where two have */
+    for (size_t k = 0; (!fast || rev_hit) && k < s->n_kept && k < limit; k++) { /* where they say different kinds, the try that has foretold most: none where two have */
         size_t which = s->tellers && s->told ? s->told[k] : s->kept[k];
         const Try *t = &s->tries[which];
         if (t->dead) continue; /* a retirement at the most recent doubling can still be on the list */
         if (s->tellers && s->told && said != NONE && t->foretold < most) break; /* by what they foretold, most first: none after can
                                                                                 * change what is said (many places telling at once) */
+        if (fast && !(present[t->reveal / SPAN_PLACES] & ((size_t)1 << (t->reveal % SPAN_PLACES)))) continue;
         size_t j = 0, from, at;
         while (j < n_seen && (seen[j][0] != t->rest || seen[j][1] != t->reveal)) j++;
         if (j < n_seen) from = seen[j][1 + 1], at = seen[j][1 + 1 + 1];
         else {
-            stands(&s->place[place], t->rest, t->reveal, &from, &at);
-            if (!s->place[place].indexed && n_seen < SPAN_PLACES)
+            if (fast && t->rest < (SPAN_PLACES << 1 << 1) && !(present[t->rest / SPAN_PLACES] & ((size_t)1 << (t->rest % SPAN_PLACES)))) {
+                from = 0, at = NONE;
+                for (size_t i = 0; i < cp->n_line && at == NONE; i++) if (cp->line[i] == t->reveal) at = i;
+            } else stands(cp, t->rest, t->reveal, &from, &at);
+            if (!cp->indexed && n_seen < SPAN_PLACES)
                 seen[n_seen][0] = t->rest, seen[n_seen][1] = t->reveal, seen[n_seen][1 + 1] = from, seen[n_seen++][1 + 1 + 1] = at;
         }
         /* An empty argument reduces to zero under every equation. Its
@@ -3766,7 +3812,7 @@ static size_t said_how(const Steps *s, size_t place, bool *row, size_t *who) { /
         if (said == NONE || told > most) said = y, most = told, apart = false, *who = which;
         else if (told == most && y != said) apart = true;
     }
-    if (said == NONE && !apart) said = rowed(s, &s->place[place]), *row = said != NONE, *who = NONE;
+    if (said == NONE && !apart && (!fast || dig_hit)) said = rowed(s, cp), *row = said != NONE, *who = NONE;
     if (apart) *who = NONE;
     return apart ? NONE : said;
 }
@@ -3883,24 +3929,51 @@ static bool steps_says(void *self, size_t *tilt, size_t n_sym, size_t *state) { 
 
 static void steps_telling(void *self, bool many) { /* before many places tell at once each kept placed reading's numerals are found */
     Steps *s = self;
-    for (size_t k = 0; k < s->n_kept && many; k++)
-        if (s->tries[s->kept[k]].read >= READ_WHOLE && !s->tries[s->kept[k]].dead) (void)lefts(s, &s->tries[s->kept[k]], true), held_columns(&s->tries[s->kept[k]]);
-    if (many && s->n_kept) { /* only the binary places heard can speak at once, in stable order */
+    if (many) {
         size_t limit = hold_places(s->heard);
         if (limit > s->n_kept) limit = s->n_kept;
-        s->told = room_for(s->told, &s->told_cap, limit+1, sizeof *s->told);
-        for (size_t k = 0; k < s->n_kept; k++) {
-            size_t at = k, f = s->tries[s->kept[k]].foretold;
-            if (at >= limit) {
-                if (!limit || f <= s->tries[s->told[limit-1]].foretold) continue;
-                at = limit-1;
+        if (s->told_at != s->kept_gen + 1 || s->told_limit != limit) {
+            for (size_t k = 0; k < s->n_kept; k++)
+                if (s->tries[s->kept[k]].read >= READ_WHOLE && !s->tries[s->kept[k]].dead) (void)lefts(s, &s->tries[s->kept[k]], true), held_columns(&s->tries[s->kept[k]]);
+            if (s->n_kept) { /* only the binary places heard can speak at once, in stable order */
+                s->told = room_for(s->told, &s->told_cap, limit + 1, sizeof *s->told);
+                for (size_t k = 0; k < s->n_kept; k++) {
+                    size_t at = k, f = s->tries[s->kept[k]].foretold;
+                    if (at >= limit) {
+                        if (!limit || f <= s->tries[s->told[limit - 1]].foretold) continue;
+                        at = limit - 1;
+                    }
+                    while (at && s->tries[s->told[at - 1]].foretold < f) s->told[at] = s->told[at - 1], at--;
+                    s->told[at] = s->kept[k];
+                }
+                if (s->calibrated) for (size_t k = 0; k < limit; k++) {
+                    Try *t = s->tries + s->told[k];
+                    t->code = numerals(s, t->rest, t->reveal) != NONE;
+                }
             }
-            while (at && s->tries[s->told[at - 1]].foretold < f) s->told[at] = s->told[at - 1], at--;
-            s->told[at] = s->kept[k];
-        }
-        if (s->calibrated) for (size_t k = 0; k < limit; k++) {
-            Try *t = s->tries+s->told[k];
-            t->code = numerals(s,t->rest,t->reveal) != NONE;
+            s->row_num = NONE, s->has_product = false, s->reveal_all = false;
+            memset(s->reveal_mask, 0, sizeof s->reveal_mask), memset(s->digit_mask, 0, sizeof s->digit_mask);
+            for (size_t k = 0; k < limit; k++) {
+                const Try *t = &s->tries[s->told[k]];
+                if (t->dead) continue;
+                if (t->reveal < (SPAN_PLACES << 1 << 1)) s->reveal_mask[t->reveal / SPAN_PLACES] |= (size_t)1 << (t->reveal % SPAN_PLACES);
+                else s->reveal_all = true;
+            }
+            for (size_t k = 0; k < s->n_kept; k++) {
+                Try *t = &s->tries[s->kept[k]];
+                if (t->dead) continue;
+                if (s->row_num == NONE && t->read == READ_PLACED && digits(s, t)) s->row_num = s->kept[k];
+                if (t->read == READ_PRODUCT) s->has_product = true;
+            }
+            if (s->row_num != NONE) {
+                const Try *nt = &s->tries[s->row_num];
+                for (size_t x = 0; x < s->kinds; x++)
+                    if (nt->digit[x] != NONE) {
+                        if (x < (SPAN_PLACES << 1 << 1)) s->digit_mask[x / SPAN_PLACES] |= (size_t)1 << (x % SPAN_PLACES);
+                        else s->reveal_all = true;
+                    }
+            }
+            s->told_at = s->kept_gen + 1, s->told_limit = limit;
         }
     }
     s->tellers = many;

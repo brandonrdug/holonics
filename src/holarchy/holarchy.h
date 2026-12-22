@@ -246,6 +246,29 @@ enum { REG_AT, REG_LEN, REG_ROLE, REG_LEFT, REG_UNIT, REG_RIGHT, REG_OPEN, REG_B
                                        * the hub after it (NONE: none), whether a bracket was open, whether one opens after it */
 enum { EDGE_KEYS = 1 + 1 + 1 + 1 };  /* an edge's keys: the hub before the register here, and the register before's hub before, hub
                                      * after, and role (first or not) with its bracket */
+enum { CONTACT_AGE, CONTACT_BRACKET, CONTACT_NEIGHBOUR, CONTACT_CUE, CONTACT_FIELDS };
+enum { ROLE_AGE, ROLE_BRACKET, ROLE_STRENGTH, ROLE_ORDER, ROLE_SHARED, ROLE_FREE, ROLE_NEIGHBOUR, ROLE_CUE, ROLE_FIELDS };
+enum { OFFER_LANE, OFFER_DEPTH, OFFER_CELL, OFFER_CUT, OFFER_OPEN, OFFER_LAST, OFFER_CUE, OFFER_FIELDS };
+typedef struct { size_t from, to, shared, age, pivot, heard; } Overlap;
+typedef struct { size_t u, lg; bool seen; } PreUnit; /* snapshot check for matched() across cores */
+typedef struct { size_t k, after, nodes[CONTACT_FIELDS], n_nodes; } PreCross; /* pre-resolved r->cross node IDs */
+typedef struct { size_t k, e; } PreEdge; /* pre-resolved r->edges edge ID (or NONE) */
+typedef struct {
+    bool active, has_begun, has_sec, has_nom_o, has_nom_cross, has_nom_edges, has_cond, has_end_node, has_end_cross;
+    size_t sec_node, sec_n, sec_best, sec_most;
+    Overlap nom_o, end_o;
+    PreUnit *nom_u, *end_u;
+    size_t n_nom_u, nom_u_cap, n_end_u, end_u_cap;
+    size_t nom_cue, end_cue;
+    PreCross *nom_c, *end_c;
+    size_t n_nom_c, nom_c_cap, n_end_c, end_c_cap;
+    size_t nom_role_best, nom_role_sp, nom_role_after, nom_role_nodes[ROLE_FIELDS + 1], n_nom_role_nodes;
+    size_t end_role_best, end_role_sp, end_role_after, end_role_nodes[ROLE_FIELDS + 1], n_end_role_nodes;
+    PreEdge *nom_e;
+    size_t n_nom_e, nom_e_cap;
+    size_t cond_lane, cond_depth_p, cond_cell, cond_next, cond_cue, cond_nodes[OFFER_FIELDS + 1], n_cond_nodes;
+    size_t end_node;
+} PreReach;
 typedef struct {
     Row hist, regs, stretch;           /* the passage's symbols since its rest; its registers; where each stretch's begin */
     size_t from, last, open, pending;  /* the unit begun (NONE: none), the hub last, brackets open, the register whose hub after is
@@ -264,6 +287,7 @@ typedef struct {
     size_t text_from;
     Row begun;                         /* while a word is begun, the registers it may end as (choose), four words each; not written */
     size_t begun_n;                    /* the word's letters they were found or narrowed for; nought: not yet found for this word */
+    PreReach pre;                      /* derived per-moment trie resolutions across cores; not written */
 } Reach;
 typedef struct {
     size_t weight, word, most, posterior;
@@ -341,6 +365,9 @@ typedef struct Registers {
     Reviews check_role;
     bool anchor, immediate, review, paths, grouped;
     bool earned, conditional, surplus, priced, boundary, continue_path, two_sided, witnessed;
+    bool snap_apart;
+    size_t snap_edges_n, snap_cross_n, snap_role_n, snap_cond_n, snap_sec_n;
+    BitField edge_born;
 } Registers;
 void holarchy_registers_init(Registers *r, Holarchy *h);
 void holarchy_registers_free(Registers *r);
