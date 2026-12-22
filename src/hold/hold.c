@@ -1027,7 +1027,10 @@ void hold_partition(Hold *h, size_t lanes) {
             next[used++] = x, rem -= take;
         }
     } else {
-        size_t u_part = h->heard > h->part_heard ? h->heard - h->part_heard : u_new;
+        /* Only a legacy header can have lost the origin. Preserve
+         * its clipped estimate for this transition, then establish
+         * the next origin exactly. A measured zero is a real zero. */
+        size_t u_part = h->part_heard == NONE ? u_new : h->heard - h->part_heard;
         if (u_part > h->heard) u_part = h->heard;
         size_t step = u_part ? h->heard / u_part : 1;
         size_t goal_new = u_old ? (size_t)((unsigned __int128)room * u_part / h->heard) : room;
@@ -1194,8 +1197,10 @@ static void *get_run(FILE *f, size_t *n, size_t each) {
 
 void hold_save(const Hold *h, void *file) {
     FILE *f = file; /* no class growing: the flat units are made again as the classes next grow */
-    size_t head[] = {h->n_seq, h->here, h->n_place, h->heard, h->longest, h->n_sym, h->span, h->n_cls, h->surplus,h->n_columns};
-    put_run(f,head,sizeof head/sizeof *head - !h->n_columns,sizeof *head);
+    if (h->part_heard!=NONE && h->part_heard>h->heard) refuse("a future partition origin");
+    size_t head[] = {h->n_seq, h->here, h->n_place, h->heard, h->longest, h->n_sym, h->span, h->n_cls,
+                     h->surplus,h->n_columns,h->part_heard};
+    put_run(f,head,sizeof head/sizeof *head,sizeof *head);
     if (h->n_columns) put(f,h->column,h->n_columns*sizeof *h->column);
     put(f, h->seq, h->n_seq * sizeof *h->seq);
     for (size_t p = 0; p < h->n_place; p++) put_run(f, h->place[p].seq, h->place[p].n, sizeof *h->place[p].seq);
@@ -1223,12 +1228,16 @@ void hold_load(Hold *h, void *file) {
     free(h->place), h->place = NULL;
     size_t n_head, *head = get_run(f, &n_head, sizeof(size_t));
     size_t prior = (1 << 1 << 1 << 1) + 1; /* the original head, with no shared counts */
-    if (n_head != prior && n_head != prior+1) refuse("a hold saved otherwise");
-    h->n_seq = head[0], h->here = head[1], h->n_place = head[1 + 1], h->heard = head[1 + 1 + 1], h->part_heard = h->heard, h->longest = head[1 << 1 << 1];
+    if (n_head < prior || n_head > prior+1+1) refuse("a hold saved otherwise");
+    h->n_seq = head[0], h->here = head[1], h->n_place = head[1 + 1], h->heard = head[1 + 1 + 1], h->longest = head[1 << 1 << 1];
+    h->old_header = n_head <= prior+1;
+    h->part_heard = h->old_header ? (h->heard ? NONE : 0) : head[prior+1];
+    if (h->part_heard!=NONE && h->part_heard>h->heard) refuse("a future partition origin");
     h->n_sym = head[(1 << 1 << 1) + 1], h->span = head[(1 << 1 << 1) + 1 + 1], h->n_cls = head[(1 << 1 << 1) + 1 + 1 + 1], h->surplus = head[1 << 1 << 1 << 1];
-    if (n_head > prior) {
-        h->n_columns = head[prior];
-        if (!h->n_columns || h->n_columns > h->n_sym) refuse("a shared ground of the wrong size");
+    h->n_columns = n_head > prior ? head[prior] : 0;
+    if (n_head==prior+1 && !h->n_columns) refuse("an empty legacy shared ground");
+    if (h->n_columns) {
+        if (h->n_columns > h->n_sym) refuse("a shared ground of the wrong size");
         h->column = nought(h->n_columns,sizeof *h->column);
         get(f,h->column,h->n_columns*sizeof *h->column);
         for (size_t i = 0; i < h->n_columns; i++)

@@ -122,7 +122,8 @@ typedef struct {
     HoldPlace *place;            /* every other place's units */
     size_t n_place, place_cap;
     size_t heard;                /* every place's units together */
-    size_t part_heard;           /* heard at the last partition (runtime only: exact units of the current batch) */
+    size_t part_heard;           /* heard at the last partition, before any clipping. NONE for an unknown legacy origin */
+    bool old_header;             /* transient, checks the outer tag on load */
     size_t *flat, n_flat, flat_cap;         /* while the classes grow, each place's units in a region of its own, the places in
                                              * order, back to back */
     size_t *off, off_cap;                   /* where each region begins in the flat (each as long as the longest place, the flat

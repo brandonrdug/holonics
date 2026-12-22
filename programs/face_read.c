@@ -458,7 +458,8 @@ int main(int argc,char **argv) {
     FILE *f=fopen(argv[1],"rb");
     char version[sizeof ATHENA_FORMAT];
     size_t m[7];
-    if (!f || fread(version,1,sizeof version,f)!=sizeof version || memcmp(version,ATHENA_FORMAT,sizeof version) ||
+    if (!f || fread(version,1,sizeof version,f)!=sizeof version ||
+        (memcmp(version,ATHENA_FORMAT,sizeof version) && memcmp(version,ATHENA_PREVIOUS,sizeof version)) ||
         fread(m,sizeof *m,7,f)!=7 || m[0]!=2 || fclose(f)) refuse("a two-level state");
     Made made={m[0],m[1],m[2],m[3],m[4]!=0,m[5]!=0,m[6]!=0};
     Athena a;

@@ -90,7 +90,8 @@ void athena_hear_places(Athena *a, const unsigned char *world, size_t bulk);
 
 /* Her state written whole to `path` (beside it first, then renamed over it, so a state is never torn): a format word, what she is
  * made with, then every organ; and read back into an Athena made and known as she was. A state of another format is refused. */
-#define ATHENA_FORMAT "athena-state-6" /* priced readings, register accounts, sensory clock and comparisons; returns earned again */
+#define ATHENA_FORMAT "athena-state-7" /* exact origin of the hold's current partition */
+#define ATHENA_PREVIOUS "athena-state-6" /* readable, with the first pending origin unknown */
 void athena_save(Athena *a, const char *path);
 void athena_load(Athena *a, const char *path);
 void athena_io(Io *io, Athena *a); /* the walk both take, over an open file */

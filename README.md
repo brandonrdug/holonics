@@ -248,8 +248,14 @@ speech transcription and program generation remain open goals.
 [The program](programs/athena.c) owns a directory. A segment is committed by writing the whole state beside the previous
 one and renaming it. The authoritative teaching ledger is inside the state. The exterior copy in `heard.tsv` lists file
 names, SHA-256 digests, ranges and counts of moments. A checksum identifies an input and never supplies a choice.
-The current format is `athena-state-6`. Keep the matching executable and `build/card` together. A state may contain
+New saves use `athena-state-7`. Keep the matching executable and `build/card` together. A state may contain
 private material and produce passages from it.
+
+This branch reads `athena-state-6` and writes version 7 on the next save. Keep a copy before continuing an older
+instance. Version 6 readers reject new saves. A nonempty legacy hold lacks the start count of its pending partition.
+The loader reports the gap. If that partition overflows, its retirement uses the old clipped estimate once.
+Later partitions have exact start counts. Replaying the input from a known origin is necessary to recover an
+uninterrupted history where the original exposure is missing. Asking a question never rewrites the checkpoint.
 
 ```bash
 make all card

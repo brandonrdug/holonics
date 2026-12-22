@@ -141,6 +141,57 @@ static void reservoir_check(void) {
     hold_free(&h);
 }
 
+/* A short header may survive a read-only inspection. Saving it
+ * before the first cut must preserve the unknown origin. */
+static void previous_check(void) {
+    size_t head[]={9,0,0,0,32,0,1,2,0,0};
+    Hold h={0};
+    FILE *f=tmpfile();
+    if (!f || fwrite(head,sizeof head,1,f)!=1) refuse("a legacy checkpoint");
+    rewind(f), hold_load(&h,f);
+    if (!h.old_header || h.part_heard!=NONE || h.heard!=32) refuse("an invented origin");
+    rewind(f), hold_save(&h,f), rewind(f), hold_load(&h,f);
+    if (h.old_header || h.part_heard!=NONE || fclose(f)) refuse("a disguised origin");
+    hold_partition(&h,1);
+    if (h.part_heard!=32) refuse("a missing fresh origin");
+    hold_free(&h);
+}
+
+/* Reload while the live lane still contains a clipped batch.
+ * Compare the archived intervals in order, including every unit. */
+static void origin_check(size_t len) {
+    enum { LANES=16, WIN=16 };
+    Hold h[2]={{0}};
+    for (size_t j=0;j<2;j++) {
+        h[j]=(Hold){.n_sym=40,.span=4,.window=WIN,.whole=0};
+        for (size_t i=0;i<2;i++) {
+            if (i) hold_partition(h+j,LANES);
+            for (size_t p=0;p<LANES;p++) {
+                hold_enter(h+j,p);
+                for (size_t t=0;t<len;t++) hold_hear(h+j,i);
+            }
+            hold_enter(h+j,0);
+            if (j) {
+                FILE *f=tmpfile();
+                if (!f) refuse("a partition checkpoint");
+                hold_save(h+j,f), rewind(f), hold_load(h+j,f);
+                if (fgetc(f)!=EOF || fclose(f) || h[j].part_heard!=LANES*len*i)
+                    refuse("a missing partition origin");
+            }
+        }
+        hold_partition(h+j,LANES);
+    }
+    if (h[0].n_place!=h[1].n_place) refuse("different archive sizes");
+    size_t count[2]={0};
+    for (size_t p=LANES;p<h[0].n_place;p++) {
+        HoldPlace a=h[0].place[p], b=h[1].place[p];
+        if (!a.n || a.n!=b.n || memcmp(a.seq,b.seq,a.n*sizeof *a.seq)) refuse("a changed archived lane");
+        for (size_t k=0;k<a.n;k++) count[a.seq[k]]++;
+    }
+    if (count[0]!=128 || count[1]!=128) refuse("a clipped admission");
+    hold_free(h), hold_free(h+1);
+}
+
 /* Reuse a pair of lanes. A small third interval leaves some of the
  * earlier one intact without joining either sequence to the other. */
 static void partition_check(void) {
@@ -612,7 +663,8 @@ static void prompt_anchor_check(void) {
 int main(int argc, char **argv) {
     columns_check();
     contact_check(), role_check(), phrase_check(), prefix_check(), interior_check(false), interior_check(true), prompt_anchor_check();
-    crossing_check(), partition_check(), reservoir_check(), duration_check(), returns_check(), completion_check();
+    crossing_check(), partition_check(), reservoir_check(), previous_check(), origin_check(32), origin_check(40);
+    duration_check(), returns_check(), completion_check();
     Card *card = NULL; /* card=here: the processor standing in for the card; card: the card */
     for (int i = 1; i < argc; i++)
         if (!strcmp(argv[i], "card=here")) card = card_here();

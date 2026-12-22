@@ -338,7 +338,11 @@ static void passed_in(void *file) { consumed(&(Io){file, false}); }
 
 void athena_io(Io *io, Athena *a) {
     Made m = a->made;
-    io_word(io, ATHENA_FORMAT);
+    static_assert(sizeof ATHENA_FORMAT == sizeof ATHENA_PREVIOUS);
+    char tag[] = ATHENA_FORMAT;
+    io_bytes(io,tag,sizeof tag);
+    bool previous = !memcmp(tag,ATHENA_PREVIOUS,sizeof tag);
+    if (!previous && memcmp(tag,ATHENA_FORMAT,sizeof tag)) refuse("an unknown instance format");
     size_t *word[] = {&m.levels, &m.places, &m.kinds, &m.first};
     bool *truth[] = {&m.sight, &m.bound, &m.bare};
     for (size_t i = 0; i < sizeof word / sizeof *word; i++) io_size(io, word[i]);
@@ -356,6 +360,9 @@ void athena_io(Io *io, Athena *a) {
     else {
         for (size_t i=0; i<a->h.n; i++) a->h.lv[i].m.read_tables=a->st.reading;
         holarchy_load(&a->h,io->file);
+        if (previous!=a->h.hold.old_header) refuse("a mismatched partition header");
+        if (a->h.hold.part_heard==NONE && a->log)
+            fputs("athena: legacy partition origin unknown, next retirement may use clipped lengths\n",a->log);
     }
     a->h.passed = NULL;
     consumed(io);

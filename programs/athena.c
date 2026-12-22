@@ -410,7 +410,8 @@ static void run_status(const char *dir) {
         size_t from = f ? strtoull(f, NULL, 10) : 0, to = f && strchr(f, '\t') ? strtoull(strchr(f, '\t') + 1, NULL, 10) : 0;
         if (strncmp(l, "talk\t", 5)) segments++, octets += to - from;
     }
-    printf("athena %s: %s, made with %zu levels, %zu places, %zu kinds of a pixel from %zu\n", dir, ATHENA_FORMAT, a.made.levels, a.made.places, a.made.kinds, a.made.first);
+    printf("athena %s: %s, made with %zu levels, %zu places, %zu kinds of a pixel from %zu\n", dir,
+           a.h.hold.old_header ? ATHENA_PREVIOUS : ATHENA_FORMAT, a.made.levels, a.made.places, a.made.kinds, a.made.first);
     printf("heard: %zu segments, %zu octets (DIR/heard.tsv)\n", segments, octets);
     for (size_t k = 0; k < a.h.n; k++) printf("level %zu: %zu vertices, %zu ports, %zu units\n", k, a.h.lv[k].m.n_v, a.h.lv[k].m.n_ports, a.h.lv[k].n_units);
     printf("rings: %zu figures (%zu MB of cells), %zu rings and %zu above, the turn %zu places\n", a.rings.n_figure, rings_figures_octets(&a.rings) >> 20,
@@ -620,6 +621,39 @@ static void check_laps(Athena *one, Athena *two, Made m, const char *file) {
     holarchy_ask(a,false), holarchy_ask(b,false);
 }
 
+/* Cross a saturation boundary with the last batch still live.
+ * The ordinary two-half control has no active window and its
+ * first checkpoint precedes any archived population. */
+static void check_retirement(Athena *one, Athena *two, Made m, const unsigned char *w,
+                             size_t n, const char *first, const char *second) {
+    athena_free(one), made(one,m), one->progress=NULL;
+    Hold *h=&one->h.hold;
+    h->window=16, h->whole=one->h.here;
+    size_t step=n/3;
+    athena_hear_places(one,w,step);
+    athena_hear_places(one,w+step,step);
+    if (!h->part_heard || h->heard<=h->part_heard+m.places*h->window || h->n_place<=m.places)
+        refuse("an unexercised retirement");
+    athena_save(one,first);
+    athena_free(two), made(two,m), two->progress=NULL, athena_load(two,first);
+    if (two->h.hold.part_heard!=h->part_heard) refuse("a forgotten retirement");
+    two->h.hold.window=h->window, two->h.hold.whole=h->whole;
+    athena_hear_places(one,w+step*2,n-step*2);
+    athena_hear_places(two,w+step*2,n-step*2);
+    athena_save(one,first), athena_save(two,second);
+    size_t n1,n2;
+    unsigned char *p=file_of(first,&n1), *q=file_of(second,&n2);
+    if (n1!=n2 || memcmp(p,q,n1)) refuse("a different state after a bounded retirement");
+    free(p), free(q);
+    holarchy_surfaces(&one->h,crew,NULL), holarchy_surfaces(&two->h,crew,NULL);
+    holarchy_ask(&one->h,true), holarchy_ask(&two->h,true);
+    holarchy_reset(&one->h), holarchy_reset(&two->h);
+    for (const char *x="the cat ";*x;x++)
+        holarchy_hear(&one->h,(unsigned char)*x), holarchy_hear(&two->h,(unsigned char)*x);
+    for (size_t j=0;j<96;j++)
+        if (holarchy_say(&one->h)!=holarchy_say(&two->h)) refuse("a different writing after a bounded retirement");
+}
+
 static void run_check(void) {
     check_ending();
     size_t n;
@@ -697,6 +731,7 @@ static void run_check(void) {
     holarchy_ask(&one.h,false), holarchy_ask(&two.h,false);
     check_laps(&one,&two,m,s2);
     turnover(&one.h);
+    check_retirement(&one,&two,m,w,n,s1,s2);
     unlink(s1), unlink(s2), unlink(s3), rmdir(dir);
     free(s1), free(s2), free(s3), free(b2), free(b3), free(w);
     athena_free(&one), athena_free(&two);
