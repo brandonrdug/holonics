@@ -1772,36 +1772,128 @@ static void flow_at(Simplex *s, const size_t *ports, size_t n, size_t *out) {
 
 void simplex_flow(Simplex *s) { flow_at(s, NULL, 0, NULL); }
 
-size_t simplex_visit_faces(const Simplex *s, FaceVisit visit, void *ctx) {
+static bool stretch_deal_at(const Simplex *s, size_t k, size_t n, size_t types, size_t once, size_t twice,
+                            size_t wave, Deal *d) {
+    if (!n || !wave) return false;
+    const Tube *tb = &s->stretch_tubes[k];
+    size_t den = sum(once, twice << 1, "a stretch's tallies"), disc = once;
+    if (!disc) den = 1, disc = 1;
+    size_t total = product(n, den, "a stretch's total") - product(disc, types, "a stretch's total"), shift = 0;
+    if (!total) return false;
+    size_t all = product(n, den, "a stretch's counts");
+    while ((all >> shift) >> (SPAN_PLACES >> 1)) shift++;
+    size_t K = (size_t)1 << (SPAN_PLACES >> 1 >> 1), first = product(K, total >> shift, "a tube's first") / (all >> shift);
+    size_t hc = sum(tb->carried, first, "a tube"), ht = sum(sum(tb->carried, tb->missed, "a tube"), K, "a tube"), hs = 0;
+    while ((ht >> hs) >> (SPAN_PLACES >> 1)) hs++;
+    *d = (Deal){.held = product(wave, hc >> hs, "a tube's hold") / (ht >> hs), .den = den, .disc = disc, .total = total};
+    while ((total >> d->shift) >> (SPAN_PLACES >> 1)) d->shift++;
+    return d->held != 0;
+}
+
+static void held_visit_virtual(const Simplex *s, const Stretch *st, size_t x, const Deal *d,
+                               size_t add_p, size_t drop_p, bool *add_done,
+                               size_t *run, size_t *done, FaceVisit visit, void *ctx) {
+    if (x == NONE) return;
+    const Held *a = &st->node[x];
+    held_visit_virtual(s, st, a->left, d, add_p, drop_p, add_done, run, done, visit, ctx);
+    if (add_p != NONE && !*add_done && add_p < a->port) {
+        size_t upto = dealt(d, *run = sum(*run, owed(d, 1), "a stretch's run"));
+        if (upto != *done) visit(ctx, NONE, s->port_sym[add_p], upto - *done);
+        *done = upto, *add_done = true;
+    }
+    size_t c = a->count;
+    if (a->port == add_p) c++, *add_done = true;
+    if (a->port == drop_p) c--;
+    if (c) {
+        size_t upto = dealt(d, *run = sum(*run, owed(d, c), "a stretch's run"));
+        if (upto != *done) visit(ctx, NONE, s->port_sym[a->port], upto - *done);
+        *done = upto;
+    }
+    held_visit_virtual(s, st, a->right, d, add_p, drop_p, add_done, run, done, visit, ctx);
+}
+
+size_t simplex_visit_after(const Simplex *s, size_t pending_sym, bool depth1, bool stretches,
+                           FaceVisit visit, void *ctx) {
     if (!visit || s->laid.card) refuse("a host face reading");
-    if (!s->n_ports || !s->act_len) return 0;
-    /* Write only private scratch. A missing tube reads as zero
-     * without materializing an extra row in the saved medium. */
-    Simplex view=*s;
-    view.chain=NULL, view.chain_cap=0;
+    if (!s->n_ports) return 0;
+    size_t pending_p = pending_sym != NONE && pending_sym < s->port_of_len ? s->port_of[pending_sym] : NONE;
+    Simplex view = *s;
+    size_t *v_act = NULL;
+    if (pending_sym != NONE) {
+        size_t v_len = 0;
+        if (pending_p != NONE) {
+            v_act = nought(s->act_len + 1 + 1, sizeof *v_act);
+            size_t pv = s->port_v[pending_p];
+            v_act[v_len++] = pv;
+            for (size_t i = 0; i < s->act_len; i++) {
+                size_t t = child_of(s, s->act_list[i], pv);
+                if (t != NONE) v_act[v_len++] = t;
+            }
+        }
+        view.act_list = v_act, view.act_len = v_len;
+    }
+    view.chain = NULL, view.chain_cap = 0;
     make_chain(&view);
     size_t wave = s->wave;
-    if (s->n_lent) {
-        view.lent=nought(s->n_lent,sizeof *s->lent);
-        memcpy(view.lent,s->lent,s->n_lent*sizeof *s->lent);
-        lents_meet(&view,&wave,NONE,NULL);
+    if (pending_sym == NONE && s->n_lent) {
+        view.lent = nought(s->n_lent, sizeof *s->lent);
+        memcpy(view.lent, s->lent, s->n_lent * sizeof *s->lent);
+        lents_meet(&view, &wave, NONE, NULL);
         free(view.lent);
     }
     size_t entry = wave;
-    /* The single-symbol vertices and the ground come last.
-     * Stretches and escapes meet the wave just before ground. */
-    for (size_t i=0; i+1<view.chain_len && wave; i++) {
-        size_t v=view.chain[i];
-        if (vf(s,v,V_DEPTH)<=1) break;
-        if (!vf(s,v,V_N)) continue;
-        size_t w,t;
-        tube_key(s,v,&w,&t);
-        const Tube *tb=w<s->tube_len && t<s->tube[w].len ? s->tube[w].at+t : &(Tube){0};
+    for (size_t i = 0; i + 1 < view.chain_len && wave; i++) {
+        size_t v = view.chain[i];
+        if (!depth1 && vf(s, v, V_DEPTH) <= 1) break;
+        if (!vf(s, v, V_N)) continue;
+        size_t w, t;
+        tube_key(s, v, &w, &t);
+        const Tube *tb = w < s->tube_len && t < s->tube[w].len ? s->tube[w].at + t : &(Tube){0};
         Deal d;
-        if (deal_at(s,v,wave,&d,tb)) wave-=distribute(&view,v,d,NONE,visit,ctx);
+        if (deal_at(s, v, wave, &d, tb)) wave -= distribute(&view, v, d, NONE, visit, ctx);
     }
-    free(view.chain);
-    return entry-wave;
+    if (stretches && wave) {
+        for (size_t k = 0; k < s->n_stretch && wave; k++) {
+            const Stretch *st = &s->stretch[k];
+            size_t n = st->n, types = st->types, once = st->once, twice = st->twice;
+            size_t add_p = pending_p;
+            size_t drop_p = add_p != NONE && st->n == st->span ? st->ring[st->at] : NONE;
+            if (add_p == drop_p) add_p = drop_p = NONE;
+            if (drop_p != NONE) {
+                size_t c = held_count(st, drop_p);
+                if (c) {
+                    if (c == 1) once--, types--;
+                    else if (c == 1 + 1) twice--, once++;
+                    else if (c == 1 + 1 + 1) twice++;
+                    n--;
+                }
+            }
+            if (add_p != NONE) {
+                size_t c = held_count(st, add_p);
+                if (!c) types++, once++;
+                else if (c == 1) once--, twice++;
+                else if (c == 1 + 1) twice--;
+                n++;
+            }
+            Deal d;
+            if (!stretch_deal_at(s, k, n, types, once, twice, wave, &d)) continue;
+            size_t run = 0, done = 0;
+            bool add_done = add_p == NONE;
+            held_visit_virtual(s, st, st->root, &d, add_p, drop_p, &add_done, &run, &done, visit, ctx);
+            if (!add_done) {
+                size_t upto = dealt(&d, run = sum(run, owed(&d, 1), "a stretch's run"));
+                if (upto != done) visit(ctx, NONE, s->port_sym[add_p], upto - done);
+                done = upto;
+            }
+            wave -= done;
+        }
+    }
+    free(view.chain), free(v_act);
+    return entry - wave;
+}
+
+size_t simplex_visit_faces(const Simplex *s, FaceVisit visit, void *ctx) {
+    return simplex_visit_after(s, NONE, false, false, visit, ctx);
 }
 
 void simplex_flow_subset(Simplex *s, const size_t *ports, size_t n, size_t *out) {

@@ -439,10 +439,69 @@ static void check_faces(void) {
     simplex_free(&s);
 }
 
+static void record_any_face(void *ctx, size_t v, size_t sym, size_t n) {
+    (void)v;
+    Paid *r = ctx;
+    const Simplex *s = r->s;
+    size_t p = sym < s->port_of_len ? s->port_of[sym] : NONE;
+    if (p >= 256 || !n) refuse("a virtual face outside the ports");
+    r->port[p] += n;
+}
+
+/* Compare simplex_visit_after(pending_sym, depth1=true, stretches=true)
+ * against a fresh copy that actually followed pending_sym, confirming
+ * zero-mutation exact 0-cell equivalence including depth-1 and stretches. */
+static void check_visit_after(void) {
+    Simplex s;
+    simplex_init(&s, NULL);
+    simplex_stretch(&s, 4);
+    simplex_stretch(&s, 16);
+    s.deep_most = 9;
+    const char *text = "the quick brown fox jumps over the lazy dog. the quick brown cat jumps over the dog. ";
+    for (size_t rep = 0; rep < 6; rep++)
+        for (const char *c = text; *c; c++) simplex_learn(&s, (unsigned char)*c);
+    simplex_reset_wave(&s);
+    size_t checked = 0;
+    for (const char *c = text; c[1]; c++) {
+        simplex_follow(&s, (unsigned char)c[0]);
+        size_t next_sym = (unsigned char)c[1];
+        Simplex copy;
+        simplex_init(&copy, NULL);
+        simplex_stretch(&copy, 4);
+        simplex_stretch(&copy, 16);
+        copy.deep_most = 9;
+        for (size_t rep = 0; rep < 6; rep++)
+            for (const char *q = text; *q; q++) simplex_learn(&copy, (unsigned char)*q);
+        simplex_reset_wave(&copy);
+        for (const char *q = text; q <= c; q++) simplex_follow(&copy, (unsigned char)*q);
+        simplex_follow(&copy, next_sym);
+        simplex_flow(&copy);
+        size_t expected = copy.wave - copy.chain_in[copy.chain_len - 1];
+        Paid r = {.s = &s};
+        Simplex before = s;
+        size_t paid = simplex_visit_after(&s, next_sym, true, true, record_any_face, &r);
+        if (s.act_len != before.act_len || s.chain != before.chain || s.tube_len != before.tube_len ||
+            s.stretch[0].n != before.stretch[0].n || s.stretch[1].n != before.stretch[1].n)
+            refuse("simplex_visit_after mutated medium");
+        if (paid != expected) refuse("simplex_visit_after total mismatch");
+        size_t sum = 0;
+        for (size_t p = 0; p < copy.n_ports; p++) {
+            if (r.port[p] > copy.flow[p]) refuse("simplex_visit_after exceeded flow");
+            sum += r.port[p];
+        }
+        if (sum != paid) refuse("simplex_visit_after port sum mismatch");
+        simplex_free(&copy);
+        checked++;
+    }
+    if (!checked) refuse("no positions checked");
+    simplex_free(&s);
+}
+
 int main(int argc,char **argv) {
     if (argc==2 && !strcmp(argv[1],"check")) {
         check_split();
         check_faces();
+        check_visit_after();
         return 0;
     }
     if (argc<3 || argc>3+LAWS)
