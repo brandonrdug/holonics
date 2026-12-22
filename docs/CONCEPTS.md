@@ -254,6 +254,15 @@ places. A stretch heard for the first time whose equation the others already giv
 it foretold, each label the places it takes to say one of the labels heard, is more than its name, with no two labels heard
 at one place. Errors debit the saving. Where kept tries say different kinds, the one that has foretold most says.
 
+**Non-premature matroid retirement and deferred turn admission.** An unkept try whose label collisions cannot be cleared by
+dropping any single uncorroborated observation—certified either by two disjoint passage halves that each independently collide
+or by empty common intersection of the uncorroborated collision supports—is permanently unmendable and retires immediately;
+neither a single-label try nor an unmendably collided try can hold a pair open past the places squared. Retired unkept tries
+collapse to a two-word key on their live pair (nothing on a dead pair) and recycle their slot. Turned readings wait until the
+plain placed reading of their mark is retired or wrong, then prune provably unmendable turn characters whose untouched placed
+collision supports have empty common intersection before replaying the pair's passages in parallel across cores. Formalized
+without axioms beyond Lean core in [`MatroidPruning.lean`](../lean/HolonicsResearch/HNN/MatroidPruning.lean).
+
 **Continuity of a place.** Adjacent segments on the input tape are each partitioned into simultaneous
 places. The tail of place i in one partition and the head of place i in the next are separated by the
 other places on the tape. [Athena](../src/athena/athena.c) closes the steps' open stretches, runs of

@@ -1911,10 +1911,53 @@ static void try_retired(Try *t) {
     *t = (Try){.rest = rest, .reveal = reveal, .mark = mark, .read = read, .dead = true};
 }
 
+static size_t tries_from(const Steps *s, const Reveals *pair, size_t m, size_t read);
+static bool unmendable_collision_to(const Steps *s, const Reveals *pair, const Try *t, size_t limit, bool *collided);
+static bool unmendable_collision(const Steps *s, const Reveals *pair, const Try *t, bool *collided) {
+    return unmendable_collision_to(s, pair, t, pair->n_passages, collided);
+}
+
+static size_t ended_from(const Reveals *pair, size_t m, size_t read) {
+    size_t lo = 0, hi = pair->n_ended;
+    while (lo < hi) {
+        size_t mid = lo + ((hi - lo) >> 1);
+        const Retired *u = &pair->ended[mid];
+        if (u->mark < m || (u->mark == m && u->read < read)) lo = mid + 1;
+        else hi = mid;
+    }
+    return lo;
+}
+
+static bool turned_closed(const Reveals *pair, size_t m) {
+    size_t e = ended_from(pair, m, NONE);
+    return e < pair->n_ended && pair->ended[e].mark == m && pair->ended[e].read == NONE;
+}
+
+static void ended_add(Reveals *pair, size_t m, size_t read) {
+    size_t at = ended_from(pair, m, read);
+    if (at < pair->n_ended && pair->ended[at].mark == m && pair->ended[at].read == read) return;
+    pair->ended = room_for(pair->ended, &pair->ended_cap, pair->n_ended + 1, sizeof *pair->ended);
+    memmove(pair->ended + at + 1, pair->ended + at, (pair->n_ended - at) * sizeof *pair->ended);
+    pair->ended[at] = (Retired){m, read}, pair->n_ended++;
+}
+
 static void try_dies(Steps *s, Try *t) {
     if (t->dead) return;
+    bool kept = t->kept_at != 0;
+    size_t which = (size_t)(t - s->tries), z = t->rest, r = t->reveal, m = t->mark, read = t->read;
+    Reveals *pair = pair_of(s, z, r);
     try_retired(t);
-    s->n_dead++, s->scale_gen++, s->kept_gen++, pair_of(s,t->rest,t->reveal)->live--;
+    s->n_dead++, s->scale_gen++, s->kept_gen++, pair->live--;
+    if (!kept) {
+        size_t at = tries_from(s, pair, m, read);
+        if (at < pair->n_tries && pair->tries[at] == which) {
+            memmove(pair->tries + at, pair->tries + at + 1, (pair->n_tries - at - 1) * sizeof *pair->tries);
+            pair->n_tries--;
+        }
+        if (!pair->dead) ended_add(pair, m, read);
+        s->free_try = room_for(s->free_try, &s->free_try_cap, s->n_free_try + 1, sizeof *s->free_try);
+        s->free_try[s->n_free_try++] = which;
+    }
 }
 
 /* Whether two labels heard stand at one place: the first two, into a and b (the earlier first). */
@@ -1956,8 +1999,7 @@ static void wrong_label(Try *t, const size_t *seg, size_t n) { /* a stretch whos
 /* A try learns a stretch: its history and label, made one equation that the equations heard do not already give. True where it
  * has then more equations than the places squared and ends (try_dies, left to the caller): it touches no other try, so the tries a
  * stretch teaches learn on any core at once. */
-static bool learned(const Steps *s, size_t which, const Vector *history, const size_t *label, size_t n, const size_t *seg, size_t n_seg) {
-    Try *t = &s->tries[which];
+static bool learned_try(const Steps *s, Try *t, const Vector *history, const size_t *label, size_t n, const size_t *seg, size_t n_seg, bool check) {
     size_t bound = hold_places(s->heard), had = t->n_labels, j = label_of(t, label, n);
     Vector v = vector_copy(history);
     label_less(s, t, label, n, j, &v), reduced(t, &v);
@@ -1967,7 +2009,16 @@ static bool learned(const Steps *s, size_t which, const Vector *history, const s
         for (size_t i = 0; i < n && !its; i++) its = label[i] == t->read - READ_TURNED;
         t->foretold += its;
         vector_free(&v);
-        return false;
+        if (!check || t->kept_at || t->n_labels == had || t->read < READ_WHOLE || t->n_labels <= 1 || t->n_rows < bound) return false;
+        size_t span_n = t->n_rows + t->n_labels, step = t->col_wait ? t->col_wait : bound;
+        if (span_n < t->col_at + step) return false;
+        t->col_at = span_n;
+        const Reveals *pair = pair_seen(s, t->rest, t->reveal);
+        bool col = false;
+        bool dead = unmendable_collision(s, pair, t, &col);
+        t->collided = t->collided || col;
+        if (!dead) t->col_wait = col ? step + step : step + bound;
+        return dead;
     }
     span inverse = ring_inverse(v.term[0].val);
     for (size_t i = 0; i < v.n; i++) v.term[i].val = ring_times(v.term[i].val, inverse);
@@ -1985,7 +2036,29 @@ static bool learned(const Steps *s, size_t which, const Vector *history, const s
         wrong_label(t, seg, n_seg);
         return false;
     }
-    return t->n_rows > bound * bound;
+    if (t->n_rows > bound * bound) return true;
+    if (!check) return false;
+    if (!t->kept_at && t->read == READ_PLACED && !t->collided && t->n_labels > 1 && t->n_rows < bound) {
+        size_t ca, cb;
+        t->collided = collision(s, t, &ca, &cb);
+    }
+    if (!t->kept_at && t->read >= READ_WHOLE && t->n_labels > 1 && t->n_rows >= bound) {
+        size_t span_n = t->n_rows + t->n_labels, step = t->col_wait ? t->col_wait : bound;
+        if (span_n >= t->col_at + step) {
+            t->col_at = span_n;
+            const Reveals *pair = pair_seen(s, t->rest, t->reveal);
+            bool col = false;
+            bool dead = unmendable_collision(s, pair, t, &col);
+            t->collided = t->collided || col;
+            if (!dead) t->col_wait = col ? step + step : step + bound;
+            return dead;
+        }
+    }
+    return false;
+}
+
+static bool learned(const Steps *s, size_t which, const Vector *history, const size_t *label, size_t n, const size_t *seg, size_t n_seg) {
+    return learned_try(s, &s->tries[which], history, label, n, seg, n_seg, true);
 }
 
 /* Where among a pair's tries, in order of mark and then of reading, the first at or past a mark and a reading lies: by halving. */
@@ -2000,17 +2073,25 @@ static size_t tries_from(const Steps *s, const Reveals *pair, size_t m, size_t r
     return lo;
 }
 
-/* The place of the try of a rest, a reveal, a mark and a way of reading a label, made if new. */
+/* The place of the try of a rest, a reveal, a mark and a way of reading a label, made if new; NONE where retired. */
 static size_t try_of(Steps *s, size_t z, size_t r, size_t m, size_t read) {
     Reveals *pair = pair_of(s, z, r);
+    if (read >= READ_TURNED && turned_closed(pair, m)) return NONE;
+    size_t e = ended_from(pair, m, read);
+    if (e < pair->n_ended && pair->ended[e].mark == m && pair->ended[e].read == read) return NONE;
     size_t at = tries_from(s, pair, m, read);
     if (at < pair->n_tries && s->tries[pair->tries[at]].mark == m && s->tries[pair->tries[at]].read == read) return pair->tries[at];
-    s->tries = room_for(s->tries, &s->tries_cap, s->n_tries + 1, sizeof *s->tries);
-    s->tries[s->n_tries] = (Try){.rest = z, .reveal = r, .mark = m, .read = read};
+    size_t which;
+    if (s->n_free_try) which = s->free_try[--s->n_free_try];
+    else {
+        s->tries = room_for(s->tries, &s->tries_cap, s->n_tries + 1, sizeof *s->tries);
+        which = s->n_tries++;
+    }
+    s->tries[which] = (Try){.rest = z, .reveal = r, .mark = m, .read = read};
     pair->tries = room_for(pair->tries, &pair->tries_cap, pair->n_tries + 1, sizeof *pair->tries);
     memmove(pair->tries + at + 1, pair->tries + at, (pair->n_tries - at) * sizeof *pair->tries);
-    pair->tries[at] = s->n_tries, pair->n_tries++, pair->live++;
-    return s->n_tries++;
+    pair->tries[at] = which, pair->n_tries++, pair->live++;
+    return which;
 }
 
 static Way passage_order(const Passage *a, const size_t *sym, size_t n) { /* where a stretch heard lies from another */
@@ -2022,99 +2103,36 @@ static Way passage_order(const Passage *a, const size_t *sym, size_t n) { /* whe
 
 static void pair_ends(Steps *s, size_t z, size_t r) { /* a rest and a reveal are tried no more: their tries end */
     Reveals *pair = pair_of(s, z, r);
-    for (size_t q = 0; q < pair->n_tries; q++) try_dies(s, &s->tries[pair->tries[q]]);
+    pair->dead = true, s->ends++;
+    for (size_t q = pair->n_tries; q-- > 0;) try_dies(s, &s->tries[pair->tries[q]]);
     for (size_t i = 0; i < pair->n_passages; i++) free(pair->passage[i].sym);
-    free(pair->passage), pair->passage = NULL, pair->n_passages = pair->passages_cap = 0, pair->dead = true, s->ends++;
+    free(pair->passage), pair->passage = NULL, pair->n_passages = pair->passages_cap = 0;
+    free(pair->ended), pair->ended = NULL, pair->n_ended = pair->ended_cap = 0;
+    if (!pair->n_tries) free(pair->tries), pair->tries = NULL, pair->tries_cap = 0;
 }
 
-/* A stretch between two of a rest kind: each kind in it is tried as the reveal, at its first place, with no mark and with each
- * kind before it as the mark, and with the label read each way. */
-/* What a living try holds: its equations, its labels, the stretches it got wrong or checked, and what its equations leave. */
-static size_t try_octets(const Try *t) {
-    size_t o = t->n_returns * sizeof *t->returns;
-    for (size_t r = 0; r < t->n_rows; r++) o += t->row[r].n * sizeof(Term);
-    for (size_t j = 0; j < t->n_labels; j++) o += t->label_n[j] * sizeof(size_t);
-    for (size_t w = 0; w < t->n_wrongs; w++) o += t->wrongs[w].n * sizeof(size_t);
-    for (size_t w = 0; w < t->n_seen; w++) o += t->seen[w].n * sizeof(size_t);
-    for (size_t l = 0; l < t->n_left; l++) o += t->left[l].n * sizeof(Term);
-    return o;
-}
-
-static size_t numerals(const Steps *s, size_t z, size_t r);
-
-typedef struct { size_t foretold, octets, which; } Loose; /* a try the budget may let go: what it foretold and holds */
-
-static bool sooner(Loose a, Loose b) { /* the least foretelling first, of those the one holding most, then the earlier made */
-    return a.foretold != b.foretold ? a.foretold < b.foretold : a.octets != b.octets ? a.octets > b.octets : a.which < b.which;
-}
-
-static void sort_loose(Loose *a, Loose *tmp, size_t n) {
-    if (n <= 1) return;
-    size_t mid = n >> 1;
-    sort_loose(a, tmp, mid), sort_loose(a + mid, tmp + mid, n - mid);
-    size_t i = 0, j = mid, k = 0;
-    while (i < mid && j < n) tmp[k++] = sooner(a[j], a[i]) ? a[j++] : a[i++];
-    while (i < mid) tmp[k++] = a[i++];
-    while (j < n) tmp[k++] = a[j++];
-    memcpy(a, tmp, n * sizeof *a);
-}
-
-/* The steps within `most` octets: the passages, what the living tries hold and every try's own record (a try let go stays a name
- * never tried again). Past it, down to three quarters: first the pairs none of whose tries is kept end, the least foretelling
- * first; then, inside the pairs a kept try spares, the tries not kept are let go, the least foretelling first. A pair whose kept
- * reading is a code waiting to give its products their passages (scale_found) is spared whole. (Part 17 of the practice stream,
- * runs of `key: value,` lines, gave the line's end and ':' and the line's end and ',' some 3,000 passages each; their 4,400 and
- * 2,700 tries learned a row of up to 200 terms from each, 1.5 GB in a third of a part, and the kept try in each pair spared it.) */
-void steps_bound(Steps *s, size_t most) {
-    if (!most) return;
-    size_t *octets = nought(s->n_pair + 1, sizeof *octets), *worth = nought(s->n_pair + 1, sizeof *worth);
-    size_t total = hold_product(s->tries_cap, sizeof *s->tries, "the tries' records");
-    bool *spared = nought(s->n_pair + 1, sizeof *spared);
-    for (size_t p = 0; p < s->n_pair; p++) {
-        const Reveals *pair = &s->pair[p];
-        for (size_t i = 0; i < pair->n_passages; i++) octets[p] += pair->passage[i].n * sizeof(size_t);
-        for (size_t q = 0; q < pair->n_tries; q++) {
-            const Try *t = &s->tries[pair->tries[q]];
-            if (t->dead) continue;
-            octets[p] += try_octets(t), worth[p] += t->foretold, spared[p] = spared[p] || t->kept_at;
-        }
-        total += octets[p];
-    }
-    size_t keep = most - (most >> 1 >> 1);
-    bool past = total > most;
-    while (past && total > keep) { /* past its room: down to three quarters of it */
-        size_t end = NONE;
-        for (size_t p = 0; p < s->n_pair; p++)
-            if (!spared[p] && !s->pair[p].dead && octets[p] &&
-                (end == NONE || worth[p] < worth[end] || (worth[p] == worth[end] && octets[p] > octets[end]))) end = p;
-        if (end == NONE) break;
-        pair_ends(s, s->pair[end].rest, s->pair[end].reveal), total -= octets[end], octets[end] = 0;
-    }
-    if (past && total > keep) {
-        size_t n = 0;
-        Loose *loose = nought(s->n_tries + 1, sizeof *loose), *tmp = nought(s->n_tries + 1, sizeof *tmp);
-        for (size_t p = 0; p < s->n_pair; p++) {
-            const Reveals *pair = &s->pair[p];
-            if (!spared[p] || pair->dead || (!pair->valued && numerals(s, pair->rest, pair->reveal) != NONE)) continue;
-            for (size_t q = 0; q < pair->n_tries; q++) {
-                const Try *t = &s->tries[pair->tries[q]];
-                if (!t->dead && !t->kept_at) loose[n++] = (Loose){t->foretold, try_octets(t), pair->tries[q]};
-            }
-        }
-        sort_loose(loose, tmp, n);
-        size_t gone = 0;
-        for (; gone < n && total > keep; gone++) try_dies(s, &s->tries[loose[gone].which]), total -= loose[gone].octets;
-        free(loose), free(tmp);
-        if (gone) room_given_back(); /* what they held given back to the processor, not kept in its pools */
-    }
-    free(octets), free(worth), free(spared);
-}
-
-/* Whether a living try of a rest and a reveal is kept, or has foretold more than the places. */
-static bool foretelling(const Steps *s, const Reveals *pair, size_t bound) {
+/* Whether a living try of a rest and a reveal is kept, or genuinely foretells more than the places (a single-label try saves
+ * zero bits, and unkept tries with provably unmendable collisions cannot claim collided reductions to hold a dead pair open). */
+static bool foretelling(Steps *s, Reveals *pair, size_t bound) {
     for (size_t q = 0; q < pair->n_tries; q++) {
         const Try *t = &s->tries[pair->tries[q]];
-        if (!t->dead && (t->kept_at || t->foretold > bound)) return true;
+        if (!t->dead && t->kept_at) return true;
+    }
+    for (size_t q = pair->n_tries; q-- > 0;) {
+        Try *t = &s->tries[pair->tries[q]];
+        if (t->dead || t->n_labels <= 1 || t->foretold <= bound) continue;
+        if (t->read >= READ_WHOLE && t->n_rows >= bound) {
+            size_t span_n = t->n_rows + t->n_labels, step = t->col_wait ? t->col_wait : bound;
+            if (!t->col_at || span_n >= t->col_at + step) {
+                t->col_at = span_n;
+                bool col = false;
+                bool dead = unmendable_collision(s, pair, t, &col);
+                t->collided = t->collided || col;
+                if (dead) { try_dies(s, t); continue; }
+                t->col_wait = col ? step + step : step + bound;
+            }
+        }
+        return true;
     }
     return false;
 }
@@ -2364,6 +2382,7 @@ void steps_ordered(Steps *s, size_t z, const size_t *seg, size_t n) {
             continue;
         for (size_t o = 0; o < sizeof orders / sizeof *orders; o++) {
             size_t which = try_of(s, z, r, m, orders[o]), got; /* found or made first: making one may move the tries */
+            if (which == NONE) continue;
             Try *t = &s->tries[which];
             bool seen = false;
             for (size_t w = 0; w < t->n_seen && !seen; w++) seen = passage_order(&t->seen[w], seg, n) == SAME;
@@ -2448,6 +2467,155 @@ static void lessons_learned(Lessons *ls) {
     ls->n_lesson = 0;
 }
 
+static bool placed_blocked(const Steps *s, const Reveals *pair, size_t m) {
+    size_t ep = ended_from(pair, m, READ_PLACED);
+    if (ep < pair->n_ended && pair->ended[ep].mark == m && pair->ended[ep].read == READ_PLACED) return true;
+    size_t ap = tries_from(s, pair, m, READ_PLACED);
+    if (ap < pair->n_tries && s->tries[pair->tries[ap]].mark == m && s->tries[pair->tries[ap]].read == READ_PLACED) {
+        const Try *pt = &s->tries[pair->tries[ap]];
+        return pt->dead || pt->wrong;
+    }
+    return false;
+}
+
+static void turned_prune(const Steps *s, const Reveals *pair, size_t m, bool *dead_c, bool *all_dead);
+
+static void spawn_turned_one(const Steps *s, const Reveals *pair, size_t m, size_t c, Try *out, bool *alive) {
+    Try t = {.rest = pair->rest, .reveal = pair->reveal, .mark = m, .read = READ_TURNED + c};
+    bool dead = false;
+    for (size_t k = 0; k < pair->n_passages && !dead; k++) {
+        const Passage *g = &pair->passage[k];
+        size_t i = 0;
+        while (i < g->n && g->sym[i] != pair->reveal) i++;
+        if (i == g->n) continue;
+        Vector h;
+        if (!history_of(s, g->sym, i, m, &h)) continue;
+        dead = learned_try(s, &t, &h, g->sym + i + 1, g->n - i - 1, g->sym, g->n, false);
+        vector_free(&h);
+    }
+    size_t bound = hold_places(s->heard);
+    if (!dead && t.n_labels > 1 && t.n_rows >= bound) {
+        bool col = false;
+        t.col_at = t.n_rows + t.n_labels;
+        dead = unmendable_collision(s, pair, &t, &col);
+        t.collided = t.collided || col;
+        if (!dead) t.col_wait = col ? bound + bound : bound;
+    }
+    if (dead) try_retired(&t), *alive = false;
+    else *out = t, *alive = true;
+}
+
+static void spawn_turned(Steps *s, size_t z, size_t r, size_t m, size_t c) {
+    Reveals *pair = pair_of(s, z, r);
+    if (turned_closed(pair, m)) return;
+    size_t read = READ_TURNED + c;
+    size_t e = ended_from(pair, m, read);
+    if (e < pair->n_ended && pair->ended[e].mark == m && pair->ended[e].read == read) return;
+    size_t at = tries_from(s, pair, m, read);
+    if (at < pair->n_tries && s->tries[pair->tries[at]].mark == m && s->tries[pair->tries[at]].read == read) return;
+    size_t hits = 0;
+    for (size_t k = 0; k < pair->n_passages && hits <= 1; k++) {
+        const Passage *g = &pair->passage[k];
+        size_t i = 0;
+        while (i < g->n && g->sym[i] != r) i++;
+        if (i == g->n) continue;
+        bool has_m = m == s->kinds;
+        for (size_t q = 0; q < i && !has_m; q++) has_m = g->sym[q] == m;
+        if (!has_m) continue;
+        bool has_c = false;
+        for (size_t q = i + 1; q < g->n && !has_c; q++) has_c = g->sym[q] == c;
+        hits += has_c;
+    }
+    if (hits <= 1) return;
+    Try built = {0};
+    bool alive = false;
+    spawn_turned_one(s, pair, m, c, &built, &alive);
+    if (!alive) {
+        ended_add(pair_of(s, z, r), m, read);
+        s->n_dead++;
+        return;
+    }
+    size_t which = try_of(s, z, r, m, read);
+    if (which == NONE) { try_retired(&built); return; }
+    s->tries[which] = built;
+}
+
+typedef struct {
+    const Steps *s;
+    const Reveals *pair;
+    size_t m, *cand;
+    Try *out;
+    bool *alive;
+} SpawnTurned;
+
+static void spawn_turned_part(void *ctx, size_t core, size_t from, size_t to) {
+    SpawnTurned *st = ctx;
+    (void)core;
+    for (size_t k = from; k < to; k++) spawn_turned_one(st->s, st->pair, st->m, st->cand[k], &st->out[k], &st->alive[k]);
+}
+
+static bool spawn_turned_all(Steps *s, size_t z, size_t r, size_t m) {
+    const Reveals *pair = pair_seen(s, z, r);
+    if (pair->dead || turned_closed(pair, m)) return false;
+    size_t K = s->kinds;
+    bool *dead_c = nought(K, sizeof *dead_c), all_dead = false;
+    turned_prune(s, pair, m, dead_c, &all_dead);
+    if (all_dead) {
+        ended_add(pair_of(s, z, r), m, NONE);
+        free(dead_c);
+        return false;
+    }
+    size_t *hits = nought(K, sizeof *hits), *mark_at = nought(K, sizeof *mark_at);
+    for (size_t k = 0; k < pair->n_passages; k++) {
+        const Passage *g = &pair->passage[k];
+        size_t i = 0;
+        while (i < g->n && g->sym[i] != r) i++;
+        if (i == g->n) continue;
+        bool has_m = m == K;
+        for (size_t q = 0; q < i && !has_m; q++) has_m = g->sym[q] == m;
+        if (!has_m) continue;
+        for (size_t q = i + 1; q < g->n; q++)
+            if (g->sym[q] < K && mark_at[g->sym[q]] != k + 1) mark_at[g->sym[q]] = k + 1, hits[g->sym[q]]++;
+    }
+    free(mark_at);
+    size_t *cand = nought(K, sizeof *cand), n_cand = 0;
+    for (size_t c = 0; c < K; c++) {
+        size_t read = READ_TURNED + c;
+        if (dead_c[c]) {
+            if (hits[c]) ended_add(pair_of(s, z, r), m, read);
+            continue;
+        }
+        if (hits[c] <= 1) continue;
+        pair = pair_seen(s, z, r);
+        size_t e = ended_from(pair, m, read);
+        if (e < pair->n_ended && pair->ended[e].mark == m && pair->ended[e].read == read) continue;
+        size_t at = tries_from(s, pair, m, read);
+        if (at < pair->n_tries && s->tries[pair->tries[at]].mark == m && s->tries[pair->tries[at]].read == read) continue;
+        cand[n_cand++] = c;
+    }
+    bool spawned = false;
+    if (n_cand) {
+        Try *out = nought(n_cand, sizeof *out);
+        bool *alive = nought(n_cand, sizeof *alive);
+        SpawnTurned st = {s, pair_seen(s, z, r), m, cand, out, alive};
+        crew_run(s->crew, n_cand, spawn_turned_part, &st);
+        for (size_t k = 0; k < n_cand; k++) {
+            size_t read = READ_TURNED + cand[k];
+            if (!alive[k]) {
+                ended_add(pair_of(s, z, r), m, read);
+                s->n_dead++;
+            } else {
+                size_t which = try_of(s, z, r, m, read);
+                if (which == NONE) try_retired(&out[k]);
+                else s->tries[which] = out[k], spawned = true;
+            }
+        }
+        free(out), free(alive);
+    }
+    free(cand), free(hits), free(dead_c);
+    return spawned;
+}
+
 /* Reveal i of a stretch, a stretch of its pair not heard before: kept among the pair's, and its tries learn it. */
 static void reveal_new(Steps *s, size_t z, const size_t *seg, size_t n, size_t i) {
     size_t K = s->kinds, bound = hold_places(s->heard), first;
@@ -2470,40 +2638,41 @@ static void reveal_new(Steps *s, size_t z, const size_t *seg, size_t n, size_t i
         numbered = t->rest == z && t->reveal == seg[i] && t->read == READ_PLACED && !t->dead;
     }
     Lessons ls = {s, label, ln, seg, n, nought(i + 1, sizeof *ls.history), NULL, 0, 0, NULL};
+    size_t *marks = nought(i + 1, sizeof *marks), n_marks = 0;
+    bool *was_blocked = nought(i + 1, sizeof *was_blocked);
     for (size_t at = 0, h = 0; at <= i; at++) { /* no mark, then each kind before the reveal at its first place */
         size_t m = at ? seg[at - 1] : K;
         first = true;
         for (size_t q = 0; at && q + 1 < at && first; q++) first = seg[q] != m;
         if (!first) continue;
+        marks[h] = m, was_blocked[h] = placed_blocked(s, pair_seen(s, z, seg[i]), m);
         (void)history_of(s, seg, i, m, &ls.history[h]);
-        for (size_t way = READ_WHOLE; way < READ_TURNED + ln; way++) { /* whole, by its places, then turned at each kind of the label */
-            size_t read = way < READ_TURNED ? way : READ_TURNED + label[way - READ_TURNED];
-            first = true;
-            for (size_t q = 0; way >= READ_TURNED && q + READ_TURNED < way && first; q++) first = label[q] != label[way - READ_TURNED];
-            if (!first) continue;
+        for (size_t read = READ_WHOLE; read < READ_TURNED; read++) { /* whole and by its places; turned readings wait on a placed collision */
             size_t which = try_of(s, z, seg[i], m, read); /* found or made first: making one may move the tries */
-            if (!s->tries[which].dead) lesson(&ls, which, h);
+            if (which != NONE && !s->tries[which].dead) lesson(&ls, which, h);
         }
         if (m < K) { /* with a mark, its reading as a product too */
             size_t which = try_of(s, z, seg[i], m, READ_PRODUCT);
-            if (numbered && !s->tries[which].dead) lessons_learned(&ls), learn_product(s, which, seg, i, label, ln);
+            if (numbered && which != NONE && !s->tries[which].dead) lessons_learned(&ls), learn_product(s, which, seg, i, label, ln);
         }
         pair = pair_of(s, z, seg[i]);
-        for (size_t q = tries_from(s, pair, m, READ_TURNED); q < pair->n_tries && s->tries[pair->tries[q]].mark == m; q++) { /* a
-                                                      * reading with a turn learns every stretch of its mark, a label without
-                                                      * the turn read by its places; it is weighed by the labels that hold
-                                                      * its turn alone (learn). None learned above: that one's label holds its turn */
-            const Try *t = &s->tries[pair->tries[q]];
-            if (t->dead) continue;
-            first = true;
-            for (size_t x = 0; x < ln && first; x++) first = label[x] != t->read - READ_TURNED;
-            if (first) lesson(&ls, pair->tries[q], h);
-        }
-        h++;
+        for (size_t q = tries_from(s, pair, m, READ_TURNED); q < pair->n_tries && s->tries[pair->tries[q]].mark == m; q++)
+            if (!s->tries[pair->tries[q]].dead) lesson(&ls, pair->tries[q], h);
+        h++, n_marks = h;
     }
     lessons_learned(&ls);
+    for (size_t h = 0; h < n_marks; h++) {
+        size_t m = marks[h];
+        if (!placed_blocked(s, pair_seen(s, z, seg[i]), m)) continue;
+        if (!was_blocked[h]) spawn_turned_all(s, z, seg[i], m);
+        else for (size_t x = 0; x < ln; x++) {
+            first = true;
+            for (size_t q = 0; q < x && first; q++) first = label[q] != label[x];
+            if (first) spawn_turned(s, z, seg[i], m, label[x]);
+        }
+    }
     for (size_t h = 0; h <= i; h++) vector_free(&ls.history[h]);
-    free(ls.history), free(ls.lesson), free(ls.dies);
+    free(ls.history), free(ls.lesson), free(ls.dies), free(marks), free(was_blocked);
 }
 
 /* What a place's stretch kept apart learns, place by place in order: each reveal not heard before, then the other orders. */
@@ -2511,7 +2680,7 @@ static void stretch_learn(Steps *s, size_t z) {
     Course *c = course_of(s);
     for (size_t k = 0; k < c->n_news && c->n_news != NONE; k++) {
         const Reveals *pair = pair_seen(s, z, c->seg[c->news[k]]);
-        if (!pair->dead && !(pair->n_tries && !pair->live)) reveal_new(s, z, c->seg, c->n_seg, c->news[k]), c = course_of(s);
+        if (!pair->dead && !((pair->n_tries || pair->n_ended) && !pair->live)) reveal_new(s, z, c->seg, c->n_seg, c->news[k]), c = course_of(s);
     }
     if (c->n_news != NONE) steps_ordered(s, z, c->seg, c->n_seg);
 }
@@ -2527,7 +2696,7 @@ static void stretch_own(const Steps *s, Course *c, size_t z, size_t heard) {
         bool first = true, again = false;
         for (size_t q = 0; q < i && first; q++) first = seg[q] != seg[i];
         const Reveals *pair = pair_seen(s, z, seg[i]);
-        if (!first || pair->dead || (pair->n_tries && !pair->live)) continue;
+        if (!first || pair->dead || ((pair->n_tries || pair->n_ended) && !pair->live)) continue;
         for (size_t q = i + 1; q < n && !again; q++) again = seg[q] == seg[i];
         Clean *run = clean_of(c, z, seg[i]);
         c->undo = room_for(c->undo, &c->undo_cap, c->n_undo + 1, sizeof *c->undo), c->undo[c->n_undo++] = *run;
@@ -2726,6 +2895,200 @@ static bool mend(Steps *s, const Reveals *pair, Try *t, size_t a, size_t b) {
     return mended;
 }
 
+static bool sound_with(const Steps *s, const Try *t, const Vector *row, size_t n_rows) {
+    Try tmp = *t;
+    tmp.row = (Vector *)row, tmp.n_rows = n_rows;
+    size_t a, b;
+    return !collision(s, &tmp, &a, &b);
+}
+
+static bool half_collides(const Steps *s, const Try *t, const Vector *eq, size_t n, size_t mode, size_t side) {
+    Vector *row = nought(n + 1, sizeof *row);
+    size_t nr = 0;
+    for (size_t k = 0; k < n; k++) {
+        bool take = mode ? (((k >> (mode - 1)) & 1) == side) : (side ? k >= (n >> 1) : k < (n >> 1));
+        if (!take) continue;
+        Vector v = vector_copy(&eq[k]);
+        reduce_by(row, nr, &v, NULL, NULL);
+        if (!v.n) { vector_free(&v); continue; }
+        span inv = ring_inverse(v.term[0].val);
+        for (size_t i = 0; i < v.n; i++) v.term[i].val = ring_times(v.term[i].val, inv);
+        size_t at = 0;
+        while (at < nr && row[at].term[0].col < v.term[0].col) at++;
+        memmove(row + at + 1, row + at, (nr - at) * sizeof *row);
+        row[at] = v, nr++;
+    }
+    bool col = !sound_with(s, t, row, nr);
+    for (size_t r = 0; r < nr; r++) vector_free(&row[r]);
+    free(row);
+    return col;
+}
+
+/* Matroid collapse certificate: a try with a label collision whose colliding pairs' uncorroborated line supports share no
+ * single passage whose removal restores soundness can never be saved by mend(). Fast disjoint-half certificates run first
+ * without tracking made[]; full solve() runs while n <= 2*bound. Purely read-only on s, pair and t. */
+static bool unmendable_collision_to(const Steps *s, const Reveals *pair, const Try *t, size_t limit, bool *collided) {
+    if (collided) *collided = false;
+    if (t->n_labels <= 1) return false;
+    size_t ca, cb;
+    if (!collision(s, t, &ca, &cb)) return false;
+    if (collided) *collided = true;
+    size_t n = 0, cap = limit < pair->n_passages ? limit : pair->n_passages;
+    Vector *eq = nought(cap ? cap : 1, sizeof *eq);
+    for (size_t k = 0; k < cap; k++) {
+        const Passage *g = &pair->passage[k];
+        bool wrong = false;
+        for (size_t w = 0; w < t->n_wrongs && !wrong; w++) wrong = passage_order(&t->wrongs[w], g->sym, g->n) == SAME;
+        size_t i = 0;
+        while (i < g->n && g->sym[i] != t->reveal) i++;
+        if (wrong || !history_of(s, g->sym, i, t->mark, &eq[n])) continue;
+        size_t j = 0;
+        if (t->read == READ_WHOLE) {
+            size_t ln = g->n - i - 1;
+            const size_t *lab = g->sym + i + 1;
+            while (j < t->n_labels && !(t->label_n[j] == ln && !memcmp(t->label[j], lab, ln * sizeof *lab))) j++;
+            if (j == t->n_labels) { vector_free(&eq[n]); continue; }
+        }
+        label_less(s, t, g->sym + i + 1, g->n - i - 1, j, &eq[n]), n++;
+    }
+    bool disjoint = false;
+    for (size_t mode = 0; mode <= 1 + 1 && !disjoint && n > 1; mode++)
+        disjoint = half_collides(s, t, eq, n, mode, 0) && half_collides(s, t, eq, n, mode, 1);
+    if (disjoint) {
+        for (size_t k = 0; k < n; k++) vector_free(&eq[k]);
+        free(eq);
+        return true;
+    }
+    size_t bound = hold_places(s->heard);
+    if (n > bound + bound) {
+        for (size_t k = 0; k < n; k++) vector_free(&eq[k]);
+        free(eq);
+        return false;
+    }
+    Vector *left = nought(t->n_labels, sizeof *left);
+    size_t *pa = nought(t->n_labels, sizeof *pa), *pb = nought(t->n_labels, sizeof *pb), np = 0;
+    for (size_t j = 0; j < t->n_labels; j++) {
+        label_less(s, t, t->label[j], t->label_n[j], j, &left[j]), reduced(t, &left[j]);
+        for (size_t i = 0; i < j; i++)
+            if (vector_same(&left[i], &left[j])) { pa[np] = i, pb[np] = j, np++; break; }
+    }
+    for (size_t j = 0; j < t->n_labels; j++) vector_free(&left[j]);
+    free(left);
+    bool *leaned = nought(n ? n : 1, sizeof *leaned), *cand = nought(n ? n : 1, sizeof *cand), *hit = nought(n ? n : 1, sizeof *hit);
+    Solved all = solve(eq, n, leaned);
+    size_t n_cand = 0;
+    for (size_t k = 0; k < n; k++) if (!leaned[k]) cand[k] = true, n_cand++;
+    for (size_t q = 0; q < np && n_cand; q++) {
+        Vector d = {0}, p = {0}, other = {0};
+        label_less(s, t, t->label[pb[q]], t->label_n[pb[q]], pb[q], &d);
+        label_less(s, t, t->label[pa[q]], t->label_n[pa[q]], pa[q], &other);
+        vector_take(&d, 1, &other), reduce_by(all.row, all.n, &d, all.made, &p);
+        memset(hit, 0, n * sizeof *hit);
+        for (size_t c = 0; c < p.n; c++) hit[p.term[c].col] = true;
+        n_cand = 0;
+        for (size_t k = 0; k < n; k++) cand[k] = cand[k] && hit[k], n_cand += cand[k];
+        vector_free(&d), vector_free(&p), vector_free(&other);
+    }
+    bool saveable = false;
+    if (n_cand) {
+        size_t *origin = arrivals(&all, n);
+        for (size_t line = 0; line < n && !saveable; line++) {
+            if (!cand[line] || !origin[line]) continue;
+            Solved without = without_line(&all, origin, n, line);
+            saveable = sound_with(s, t, without.row, without.n);
+            solved_free(&without);
+        }
+        free(origin);
+    }
+    for (size_t k = 0; k < n; k++) vector_free(&eq[k]);
+    solved_free(&all), free(eq), free(leaned), free(cand), free(hit), free(pa), free(pb);
+    return !saveable;
+}
+
+/* Exact turn-character support theorem: in READ_TURNED + c, every passage whose label lacks c produces the exact same
+ * equation as in READ_PLACED. If the READ_PLACED collision pairs whose labels and equation supports never contain c have
+ * empty support intersection, then no single line dropped by mend() can clear them: READ_TURNED + c is provably unmendable. */
+static void turned_prune(const Steps *s, const Reveals *pair, size_t m, bool *dead_c, bool *all_dead) {
+    *all_dead = false;
+    size_t K = s->kinds, ap = tries_from(s, pair, m, READ_PLACED);
+    if (ap < pair->n_tries && s->tries[pair->tries[ap]].mark == m && s->tries[pair->tries[ap]].read == READ_PLACED && s->tries[pair->tries[ap]].n_wrongs)
+        return;
+    Try pt = {.rest = pair->rest, .reveal = pair->reveal, .mark = m, .read = READ_PLACED};
+    size_t n = 0, cap = pair->n_passages ? pair->n_passages : 1;
+    Vector *eq = nought(cap, sizeof *eq);
+    size_t *from = nought(cap, sizeof *from), *rev_at = nought(cap, sizeof *rev_at);
+    for (size_t k = 0; k < pair->n_passages; k++) {
+        const Passage *g = &pair->passage[k];
+        size_t i = 0;
+        while (i < g->n && g->sym[i] != pair->reveal) i++;
+        if (i == g->n || !history_of(s, g->sym, i, m, &eq[n])) continue;
+        (void)label_of(&pt, g->sym + i + 1, g->n - i - 1);
+        label_less(s, &pt, g->sym + i + 1, g->n - i - 1, 0, &eq[n]);
+        from[n] = k, rev_at[n] = i, n++;
+    }
+    size_t bound = hold_places(s->heard);
+    if (n <= 1 || pt.n_labels <= 1 || n > bound + bound) {
+        for (size_t k = 0; k < n; k++) vector_free(&eq[k]);
+        try_retired(&pt), free(eq), free(from), free(rev_at);
+        return;
+    }
+    bool *leaned = nought(n, sizeof *leaned);
+    Solved all = solve(eq, n, leaned);
+    Vector *left = nought(pt.n_labels, sizeof *left);
+    size_t *pa = nought(pt.n_labels, sizeof *pa), *pb = nought(pt.n_labels, sizeof *pb), np = 0;
+    for (size_t j = 0; j < pt.n_labels; j++) {
+        label_less(s, &pt, pt.label[j], pt.label_n[j], j, &left[j]), reduce_by(all.row, all.n, &left[j], NULL, NULL);
+        for (size_t i = 0; i < j; i++)
+            if (vector_same(&left[i], &left[j])) { pa[np] = i, pb[np] = j, np++; break; }
+    }
+    for (size_t j = 0; j < pt.n_labels; j++) vector_free(&left[j]);
+    free(left);
+    if (np) {
+        Vector *supp = nought(np, sizeof *supp);
+        bool *has_char = nought(np * K, sizeof *has_char), *in_any = nought(K, sizeof *in_any);
+        size_t *cnt = nought(n, sizeof *cnt);
+        for (size_t q = 0; q < np; q++) {
+            Vector d = {0}, other = {0};
+            label_less(s, &pt, pt.label[pb[q]], pt.label_n[pb[q]], pb[q], &d);
+            label_less(s, &pt, pt.label[pa[q]], pt.label_n[pa[q]], pa[q], &other);
+            vector_take(&d, 1, &other), reduce_by(all.row, all.n, &d, all.made, &supp[q]);
+            vector_free(&d), vector_free(&other);
+            bool *row = has_char + q * K;
+            for (size_t x = 0; x < pt.label_n[pa[q]]; x++) if (pt.label[pa[q]][x] < K) row[pt.label[pa[q]][x]] = in_any[pt.label[pa[q]][x]] = true;
+            for (size_t x = 0; x < pt.label_n[pb[q]]; x++) if (pt.label[pb[q]][x] < K) row[pt.label[pb[q]][x]] = in_any[pt.label[pb[q]][x]] = true;
+            for (size_t x = 0; x < supp[q].n; x++) {
+                size_t ek = supp[q].term[x].col;
+                cnt[ek]++;
+                const Passage *g = &pair->passage[from[ek]];
+                for (size_t y = rev_at[ek] + 1; y < g->n; y++) if (g->sym[y] < K) row[g->sym[y]] = in_any[g->sym[y]] = true;
+            }
+        }
+        bool unseen_dead = true;
+        for (size_t k = 0; k < n && unseen_dead; k++) unseen_dead = cnt[k] != np;
+        bool every = unseen_dead;
+        for (size_t c = 0; c < K; c++) {
+            if (!in_any[c]) { dead_c[c] = unseen_dead; continue; }
+            memset(cnt, 0, n * sizeof *cnt);
+            size_t nu = 0;
+            for (size_t q = 0; q < np; q++) {
+                if (has_char[q * K + c]) continue;
+                nu++;
+                for (size_t x = 0; x < supp[q].n; x++) cnt[supp[q].term[x].col]++;
+            }
+            bool ok = true;
+            if (nu) for (size_t k = 0; k < n && ok; k++) ok = cnt[k] != nu;
+            else ok = false;
+            dead_c[c] = ok;
+            if (!ok) every = false;
+        }
+        *all_dead = every;
+        for (size_t q = 0; q < np; q++) vector_free(&supp[q]);
+        free(supp), free(has_char), free(in_any), free(cnt);
+    }
+    for (size_t k = 0; k < n; k++) vector_free(&eq[k]);
+    solved_free(&all), try_retired(&pt), free(eq), free(from), free(rev_at), free(leaned), free(pa), free(pb);
+}
+
 static bool adds(Steps *s, const Reveals *pair, size_t which) {
     const Try *t = &s->tries[which];
     if (t->read < READ_TURNED) return true;
@@ -2765,8 +3128,8 @@ void steps_init(Steps *s, size_t kinds) {
 
 void steps_free(Steps *s) {
     for (size_t i = 0; i < s->n_tries; i++) {
-        if (!s->reading) try_dies(s,s->tries+i);
-        else if (s->tries[i].kept_at) try_retired(s->tries+i);
+        if (!s->reading) { if (!s->tries[i].dead) try_retired(s->tries + i); }
+        else if (s->tries[i].kept_at) try_retired(s->tries + i);
     }
     for (size_t k = 0; k < s->n_place; k++) {
         Course *c = &s->place[k];
@@ -2778,9 +3141,9 @@ void steps_free(Steps *s) {
     }
     for (size_t at = 0; at < s->n_pair; at++) {
         for (size_t i = 0; i < s->pair[at].n_passages; i++) free(s->pair[at].passage[i].sym);
-        free(s->pair[at].passage), free(s->pair[at].tries);
+        free(s->pair[at].passage), free(s->pair[at].tries), free(s->pair[at].ended);
     }
-    free(s->count), free(s->place), free(s->tries), free(s->pair), free(s->pair_order), free(s->kept), free(s->told), free(s->scale_of), free(s->scale_known);
+    free(s->count), free(s->place), free(s->tries), free(s->free_try), free(s->pair), free(s->pair_order), free(s->kept), free(s->told), free(s->scale_of), free(s->scale_known);
     memset(s, 0, sizeof *s);
 }
 
@@ -2861,6 +3224,14 @@ static void weigh_tries(void *ctx, size_t core, size_t from, size_t to) {
         size_t *e = w->weighed + k * WEIGHED, name, a, b;
         Try *t = &w->s->tries[e[1]];
         e[1 + 1] = worth_keeping(t, name = try_name(w->s, t)), e[1 + 1 + 1] = false;
+        if (!e[1 + 1] && !t->kept_at) {
+            if (t->read >= READ_WHOLE && (t->n_rows >= hold_places(w->s->heard) || (t->read == READ_PLACED && t->collided))) {
+                bool col = false;
+                e[1 + 1 + 1] = unmendable_collision(w->s, &w->s->pair[e[0]], t, &col);
+                t->collided = t->collided || col;
+            }
+            continue;
+        }
         if (!e[1 + 1] || t->kept_at) continue;
         bool apart = t->read != READ_PRODUCT && collision(w->s, t, &a, &b); /* one line mended between two doublings */
         if (apart && mend(w->s, &w->s->pair[e[0]], t, a, b) && worth_keeping(t, name)) apart = collision(w->s, t, &a, &b);
@@ -2922,6 +3293,9 @@ static void steps_widen(Steps *s, size_t sym) {
         for (size_t l = 0; l < t->n_left; l++) vector_free(&t->left[l]);
         t->n_left = t->left_version = t->n_worth = t->worth_rows = t->digit_rows = t->held_version = 0;
     }
+    for (size_t p = 0; p < s->n_pair; p++)
+        for (size_t q = 0; q < s->pair[p].n_ended; q++)
+            if (s->pair[p].ended[q].mark == K) s->pair[p].ended[q].mark = K2;
     s->count = resized(s->count, K2, sizeof *s->count), memset(s->count + K, 0, (K2 - K) * sizeof *s->count), s->kinds = K2;
     s->scale_gen++, s->kept_gen++;
 }
@@ -3028,15 +3402,28 @@ static void tries_weighed(Steps *s) {
                                                                   * every core at once, each a run of equal work (by equal counts
                                                                   * the cores' work was half the weighing's wall, 14.2 MB) */
     free(w.before);
+    typedef struct { size_t z, r, m; } Blocked_placed;
+    Blocked_placed *bp = NULL;
+    size_t n_bp = 0, bp_cap = 0;
     for (size_t k = 0; k < w.n; k++) {
         size_t *e = w.weighed + k * WEIGHED, at = e[0], which = e[1];
         Try *t = &s->tries[which];
         if (!e[1 + 1]) {
-            if (t->kept_at) try_dies(s, t); /* a kept try that has got more wrong than it foretold, in places, ends */
+            if (t->kept_at || e[1 + 1 + 1]) {
+                if (t->read == READ_PLACED) {
+                    bp = room_for(bp, &bp_cap, n_bp + 1, sizeof *bp);
+                    bp[n_bp++] = (Blocked_placed){t->rest, t->reveal, t->mark};
+                }
+                try_dies(s, t); /* a kept try gone wrong, or an unkept try with unmendable collision, ends */
+            }
             continue;
         }
         if (t->kept_at) continue;
         if (e[1 + 1 + 1]) {
+            if (t->read == READ_PLACED) {
+                bp = room_for(bp, &bp_cap, n_bp + 1, sizeof *bp);
+                bp[n_bp++] = (Blocked_placed){t->rest, t->reveal, t->mark};
+            }
             try_dies(s, t);
             continue;
         }
@@ -3044,6 +3431,10 @@ static void tries_weighed(Steps *s) {
         keep_try(s,which);
     }
     free(w.weighed);
+    bool spawned = false;
+    for (size_t k = 0; k < n_bp; k++) spawned = spawn_turned_all(s, bp[k].z, bp[k].r, bp[k].m) || spawned;
+    free(bp);
+    if (spawned) tries_weighed(s);
     if (s->calibrated) for (size_t k = 0; k < s->n_kept; k++) {
         const Try *t = s->tries+s->kept[k];
         if (!t->dead && t->read == READ_PLACED) scale_found(s,pair_of(s,t->rest,t->reveal));
@@ -4117,8 +4508,11 @@ static void io_vector(Io *io, Vector *v) { io_run(io, &v->term, &v->n, &v->cap, 
 static void io_passage(Io *io, Passage *p) { io_run(io, &p->sym, &p->n, NULL, sizeof *p->sym); }
 static void io_said(Io *io, Said *a) { io_run(io, &a->sym, &a->n, &a->cap, sizeof *a->sym); }
 
-static void io_try(Io *io, const Steps *s, Try *t, Catalogue *book) {
-    io_size(io, &t->rest), io_size(io, &t->reveal), io_size(io, &t->mark), io_size(io, &t->read), io_bool(io, &t->dead);
+static void io_try(Io *io, const Steps *s, Try *t, Catalogue *book, bool pruned) {
+    io_size(io, &t->rest), io_size(io, &t->reveal), io_size(io, &t->mark), io_size(io, &t->read);
+    if (pruned) io_size(io, &t->col_at), io_size(io, &t->col_wait);
+    io_bool(io, &t->dead);
+    if (pruned) io_bool(io, &t->collided);
     io_size(io, &t->n_labels);
     if (!io->out) t->label = nought(t->n_labels + 1, sizeof *t->label), t->label_n = nought(t->n_labels + 1, sizeof *t->label_n), t->labels_cap = t->n_labels + 1;
     for (size_t j = 0; j < t->n_labels; j++) io_size(io, &t->label_n[j]), io_fixed(io, &t->label[j], t->label_n[j], sizeof *t->label[j]);
@@ -4199,7 +4593,15 @@ static void io_course(Io *io, Course *c) {
 
 void steps_io(Io *io, Steps *s) {
     if (s->reading && io->out) refuse("a partial reading saved as a whole state");
-    io_word(io,s->calibrated ? "steps with scales" : "steps");
+    const char *old_tag = s->calibrated ? "steps with scales" : "steps";
+    const char *new_tag = s->calibrated ? "steps with pruned" : "step2";
+    size_t tag_n = strlen(new_tag) + 1;
+    char *tag = nought(tag_n, 1);
+    if (io->out) memcpy(tag, new_tag, tag_n);
+    io_bytes(io, tag, tag_n);
+    bool pruned = !memcmp(tag, new_tag, tag_n);
+    if (!pruned && memcmp(tag, old_tag, tag_n)) refuse("a state of another kind");
+    free(tag);
     if (!io->out) { /* what it held let go: it is made again as written */
         Crew *crew = s->crew;
         bool grows = s->grows, calibrated = s->calibrated, reading = s->reading;
@@ -4210,6 +4612,7 @@ void steps_io(Io *io, Steps *s) {
     if (!io->out) s->place = nought(s->n_place + 1, sizeof *s->place);
     for (size_t k = 0; k < s->n_place; k++) io_course(io, &s->place[k]);
     io_size(io, &s->n_tries), io_size(io, &s->n_dead);
+    if (pruned) io_run(io, &s->free_try, &s->n_free_try, &s->free_try_cap, sizeof *s->free_try);
     if (!io->out) s->discarded = 0;
     if (!io->out) s->tries = nought(s->n_tries + 1, sizeof *s->tries), s->tries_cap = s->n_tries + 1;
     /* A projected state can answer and follow, never teach. Keep
@@ -4219,10 +4622,10 @@ void steps_io(Io *io, Steps *s) {
     for (size_t i = 0; i < s->n_tries; i++)
         if (s->reading) {
             Try t = {0};
-            io_try(io,s,&t,NULL);
+            io_try(io,s,&t,NULL,pruned);
             if (t.kept_at) s->tries[i] = t;
             else if (!t.dead) try_retired(&t);
-        } else io_try(io,s,s->tries+i,io->out || s->grows ? NULL : &book);
+        } else io_try(io,s,s->tries+i,io->out || s->grows ? NULL : &book,pruned);
     free(book.by), vector_free(&book.scratch);
     io_size(io, &s->n_pair);
     if (!io->out) s->pair = nought(s->n_pair + 1, sizeof *s->pair), s->pair_cap = s->n_pair + 1;
@@ -4232,6 +4635,7 @@ void steps_io(Io *io, Steps *s) {
         if (!io->out) p->passage = nought(p->n_passages + 1, sizeof *p->passage), p->passages_cap = p->n_passages + 1;
         for (size_t i = 0; i < p->n_passages; i++) io_passage(io, &p->passage[i]);
         io_run(io, &p->tries, &p->n_tries, &p->tries_cap, sizeof *p->tries);
+        if (pruned) io_run(io, &p->ended, &p->n_ended, &p->ended_cap, sizeof *p->ended);
         io_size(io, &p->live), io_bool(io, &p->dead), io_size(io, &p->rest), io_size(io, &p->reveal);
         if (s->calibrated) io_bool(io,&p->valued);
     }

@@ -1613,4 +1613,5 @@ import HolonicsResearch.Geometry.AxesAndShells
 import HolonicsResearch.Geometry.ConicsInLattices
 import HolonicsResearch.HNN.CrossingsAndFolds
 import HolonicsResearch.Physics.Spacetime.HorizonCrossings
+import HolonicsResearch.HNN.MatroidPruning
 import HolonicsResearch.HNN.MyhillDyck

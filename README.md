@@ -23,7 +23,13 @@ serial `wait_rest` stall cut from 67.6 s to 137 ms, `steps_rest` 18.6× faster, 
 a writing-only chiral+empirical delimiter guard (`guard_closed` / `counters_guard`, formalized in
 [`MyhillDyck.lean`](lean/HolonicsResearch/HNN/MyhillDyck.lean)) that eliminates unmatched closing delimiters across the panel
 (47 → 0 at 87 MB and 63 → 0 at 4 GiB, `open` broken brackets 1 → 0, zero exact-row regressions, phase-invariant `selection.tsv`
-`arc_cost` improved by 22.8 at 87 MB and 1.3 at 4 GiB with 152/68 and 146/74 rows better vs worse). The State
+`arc_cost` improved by 22.8 at 87 MB and 1.3 at 4 GiB with 152/68 and 146/74 rows better vs worse), and removal of the fixed
+2 GiB `steps_most` cap via exact matroid/witness pruning, deferred `READ_TURNED` admission with exact turn-character support
+pruning, sound `foretelling()`, and retired-try compaction (`EndedTry` 16-byte sentinels + dead-slot recycling, formalized in
+[`MatroidPruning.lean`](lean/HolonicsResearch/HNN/MatroidPruning.lean) and mirrored byte-for-byte in
+[`reference/rings.py`](reference/rings.py): K2 in both orders keeps 832/832 arithmetic, 6/6 word sums, 8/8 quotients, 384/384
+clauses, written/spoken digits and drawings while cutting `steps` state from 380 → 187 MB on `swsp` and 299 → 116 MB on `wsps`,
+and cutting `00.bin+17.bin` unbounded peak RAM from >1.5 GB to 263.6 MB). The State
 before this one is at `git show 63ad60cfc:README.md`.
 
 ### What she answers
@@ -83,12 +89,15 @@ Her state at 4 GiB is 10.1 GB on 413a98c51: levels 5,395 MB, steps 1,955, binder
 MB), comparisons 54, mouth 38, counters 2. The steps stand at a room the program sets, not one grown from what she heard. The
 parts below were read from the ee15d753d state, whose steps have the same 2,437,934 rows and 77,649,198 terms.
 
-- **Steps.** Their room is 2 GiB (`steps_most`, an eighth of 16 GiB in `programs/athena.c`); past it they are cut to three
-  quarters, first the pairs no kept reading spares, then the tries those pairs do not keep, the least foretelling first. The
-  72,190 live tries no reading has kept hold 1,233 MB (their equations 1,062 MB, 68.5 million terms in 2.2 million rows; their
-  labels 158 MB); the 1,121,681 tries let go keep 25 words each, 213 MB, where their name needs four; the 17,711 places' courses
-  302 MB; the 1,654 kept tries 157 MB; the 7,618 pairs and their passages 47 MB. Division tries made after 2 GiB were let go at
-  this room before they could foretell.
+- **Steps.** On the 4 GiB checkpoint recorded above, their room was a fixed 2 GiB cap (`steps_most`, an eighth of 16 GiB in
+  `programs/athena.c`): 72,190 live unkept tries held 1,233 MB, 1,121,681 retired tries kept 25 words each (213 MB), 17,711
+  places' courses held 302 MB, 1,654 kept tries 157 MB, and 7,618 pairs 47 MB. `steps_most` has since been removed: retired tries
+  compact into 16-byte `EndedTry` sentinels with dead-slot recycling, provably unmendable collisions are pruned via exact matroid
+  circuit witnesses (fast two-half disjoint witness plus `solve()`, formalized in
+  [`MatroidPruning.lean`](lean/HolonicsResearch/HNN/MatroidPruning.lean)) on `span_n = n_rows + n_labels` so saturated-rank tries
+  cannot linger, `READ_TURNED` admission defers until `READ_PLACED` fails and prunes dead turn characters by exact support
+  intersection, and unkept tries with `n_labels <= 1` or unmendable collisions cannot hold pairs open via fake `foretelling()`.
+  On K2 in both orders `steps` drops from 380 → 187 MB (`swsp`) and 299 → 116 MB (`wsps`) with zero exact-row loss.
 - **Figures.** On the 4 GiB checkpoint recorded above, their room was 3 GiB of the card (`figures_most`, a quarter of 12 GiB):
   1,253 figures at 2,569,776 octets each. `figures_most` has since been removed: pricing an unnamed turn as a named one is,
   with `witnessed_exits` guarding the comparison reader so un-witnessed exits cannot collapse its votes, levels the figures by
@@ -212,13 +221,12 @@ Every write is in each reading's `writes.txt`.
 - Which rule ended the division reading on ee15d753d past 2 GiB, then one earning law (a reading kept while what it foretold
   pays for its name and its wrongs) in place of the per-line rule and the room, judged on K2 in both orders and the six hearings.
 - Clauses fall to 381 of 384 and longer completions to 11 of 65 at 4 GiB.
-- Live tries no reading keeps hold 63% of the steps, and a try let go keeps 25 words where its name needs four.
-- The steps' room (`steps_most`) is still a fixed size in the program (`figures_most` has been removed via `witnessed_exits`);
-  ending the tries of a mark that foretell nothing while a sibling's do (`b3f9a3d37`), each time their stretches double, loses
-  390 rows on K2 and 882 on the six hearings, nearly all subtractions: a sibling can foretell by chance before the right reading
-  has met its rank.
 - Units above words: a third level cut at the learned walls has them and nothing she writes improves; four in five of its live
   units are gone between 87 and 256 MiB. What such a unit should be kept for is open.
+- Unseen-speaker spoken digits (`consistent()` in `src/transport/hearing.c`): `place_read()` rejects any translation that loses a
+  nonzero pixel and centres toward `middle = (T/2, C/2)`. Full-frame spoken spectrograms contact `t=0` and `t=27` on 99%+ of turns
+  and have frequency centroid `c ≈ 7–11`, causing `consistent()` to reject `pair` on Folds 1, 3, 5, 6 even where `pair` beats
+  `figure` by +23 to +94 of 500.
 
 ## Earlier comparisons
 

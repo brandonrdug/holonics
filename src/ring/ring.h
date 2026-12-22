@@ -510,7 +510,8 @@ typedef struct {
     size_t *held, n_held, held_version; /* the columns its equations hold, in order, as they stood at held_version (one on): made
                                          * before many places tell, read while they do */
     BitField *reachable;       /* the support of possible answers in a read-only projection */
-    bool dead;
+    size_t col_at, col_wait;   /* progress of unmendable-collision checks (rows + labels, backoff interval) */
+    bool dead, collided;
 } Try;
 
 typedef struct {
@@ -519,10 +520,14 @@ typedef struct {
     bool has_answer;
 } Named_at;
 
+typedef struct { size_t mark, read; } Retired; /* a dead try remembered by its key alone */
+
 typedef struct {
     Passage *passage; /* the stretches heard, each once, in order */
     size_t n_passages, passages_cap;
     size_t *tries, n_tries, tries_cap, live; /* a rest and a reveal's tries, by mark and then by how the label is read; how many live */
+    Retired *ended;                          /* retired tries never kept, by mark and then by how the label is read */
+    size_t n_ended, ended_cap;
     bool dead;                               /* tried no more */
     bool valued;                             /* the passages have met their first established scale */
     size_t rest, reveal;                     /* whose */
@@ -567,6 +572,7 @@ typedef struct {
     size_t n_place, here;
     Try *tries;
     size_t n_tries, tries_cap, n_dead;
+    size_t *free_try, n_free_try, free_try_cap; /* recycled try indices of retired unkept tries */
     size_t discarded;                  /* dead total at the last purge of kept tries, a derived cache */
     Reveals *pair;                     /* each (rest, reveal) met, made on its first stretch */
     size_t n_pair, pair_cap, *pair_order; /* and in the order of (rest, reveal), found by halving (by rest times kinds and reveal
@@ -596,10 +602,6 @@ void steps_moment(Steps *s, size_t n, const size_t *place, const size_t *sym);
 void steps_follow(Steps *s, size_t sym); /* a symbol she wrote: the kept tries' line runs on, and nothing is learned */
 void steps_rest(Steps *s);               /* a new prompt: every state at rest, every stretch being heard let go */
 void steps_separate(Steps *s);           /* none of the incoming places continues its previous stream */
-/* The steps kept within `most` octets of tries, their records and stretches: past it, the pairs none of whose tries is kept end,
- * the one whose tries have foretold least first (of those, the one holding most), then the tries not kept in the other pairs, the
- * least foretelling first, till three quarters of it are held. */
-void steps_bound(Steps *s, size_t most);
 /* The tries weighed now, as they are each time what she has heard doubles, and each kept placed reading's numerals found again:
  * a sitting's end (a school heard last, at 87 MB, would wait till 134 MB to be weighed, its sums kept by no try). */
 void steps_weigh(Steps *s);

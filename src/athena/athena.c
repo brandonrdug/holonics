@@ -295,7 +295,6 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
             if (bare && a->budget && a->log)
                 fprintf(a->log, "heard to moment %zu of %zu in %zu ms, vertices %zu and %zu\n", t + 1, most, now_ms(a) - t1, h->lv[0].m.n_v, h->n > 1 ? h->lv[1].m.n_v : 0);
             if (a->progress) a->progress(a, t + 1, most);
-            if (a->steps_most && !bare) steps_bound(&a->st, a->steps_most);
         }
         size_t held = a->held_most && a->log ? a->held_most() : 0;
         if (held > a->held_told + (a->held_told >> 1 >> 1 >> 1)) /* the cores' most memory raised by an eighth: in which moment, and

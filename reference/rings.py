@@ -941,6 +941,7 @@ class Steps:
         self.pairs = {}                    # (rest, reveal) -> the stretches heard, each once, and how many of its tries live
         self.turned = {}                   # (rest, reveal, mark) -> the kinds its tries read a label as turned by
         self.tries, self.kept = {}, []     # by (rest, reveal, mark, how the label is read); the kept ones in the order kept
+        self.slots, self.free_slots, self.n_dead = 0, 0, 0
         self.found = {}                    # by kept try, at this place: its learning then, the history last named, and its label
         self.learned = {}                  # by try: how often it has learned
 
@@ -1098,7 +1099,237 @@ class Steps:
         labels takes, and a label got wrong costs what her tell put on the kind it said above every other, a half span."""
         return t["foretold"] * lg(len(t["labels"])) > name + (t["wrong"] * HALF << FRACTION)
 
-    def learn(self, key, t, history, label, at):
+    def half_collides(self, t, lam, eqs, mode, side):
+        rows = []
+        for k, eq in enumerate(eqs):
+            take = (((k >> (mode - 1)) & 1) == side) if mode else ((k >= (len(eqs) >> 1)) if side else (k < (len(eqs) >> 1)))
+            if not take:
+                continue
+            v = self.reduced({"rows": rows}, eq)
+            if not v:
+                continue
+            pivot = min(v)
+            inv = pow(v[pivot], FIELD - 2, FIELD)
+            row = tuple(sorted((col, val * inv % FIELD) for col, val in v.items()))
+            q = 0
+            while q < len(rows) and rows[q][0] < pivot:
+                q += 1
+            rows.insert(q, (pivot, row))
+        return self.collision({"rows": rows, "labels": t["labels"]}, lam) is not None
+
+    def unmendable_collision(self, key, t):
+        lam = key[3]
+        if len(t["labels"]) <= 1:
+            return False, False
+        if self.collision(t, lam) is None:
+            return False, False
+        heard = self.lines(key, t)
+        eqs = [eq for _, eq in heard]
+        n = len(eqs)
+        for mode in (0, 1, 2):
+            if n > 1 and self.half_collides(t, lam, eqs, mode, 0) and self.half_collides(t, lam, eqs, mode, 1):
+                return True, True
+        bound = self.heard.bit_length()
+        if n > bound + bound:
+            return False, True
+        left, pairs = {}, []
+        for label in t["labels"]:
+            mark = tuple(sorted(self.reduced(t, self.label(t, lam, label)).items()))
+            if mark in left:
+                pairs.append((left[mark], label))
+            else:
+                left[mark] = label
+        rows, made, leaned = self.solve(eqs)
+        cand = {k for k in range(n) if k not in leaned}
+        for a, b in pairs:
+            if not cand:
+                break
+            _, p = self.leaning(rows, made, self.less(self.label(t, lam, b), self.label(t, lam, a)), {})
+            cand &= set(p.keys())
+        saveable = False
+        for line in sorted(cand):
+            without = self.solve([eq for k, eq in enumerate(eqs) if k != line])[0]
+            if self.collision({"rows": without, "labels": t["labels"]}, lam) is None:
+                saveable = True
+                break
+        return (not saveable), True
+
+    def turned_prune(self, z, r, m):
+        K, bound = self.kinds, self.heard.bit_length()
+        pt = self.tries.get((z, r, m, PLACED))
+        if pt is not None and pt["wrongs"]:
+            return set(), False
+        pair = self.pairs[z, r]
+        heard, labels, label_list = [], {}, []
+        for seg, i in sorted(pair["heard"], key=lambda si: (len(si[0]), si[0])):
+            history = self.history(list(seg[:i]), m)
+            if history is None:
+                continue
+            lab = tuple(seg[i + 1:])
+            if lab not in labels:
+                labels[lab] = len(labels)
+                label_list.append(lab)
+            heard.append((lab, self.less(history, self.label({"labels": labels}, PLACED, lab))))
+        n = len(heard)
+        if n <= 1 or len(label_list) <= 1 or n > bound + bound:
+            return set(), False
+        eqs = [eq for _, eq in heard]
+        rows, made, _ = self.solve(eqs)
+        dummy = {"rows": rows, "labels": labels}
+        left, pairs = {}, []
+        for lab in label_list:
+            mark = tuple(sorted(self.reduced(dummy, self.label(dummy, PLACED, lab)).items()))
+            if mark in left:
+                pairs.append((left[mark], lab))
+            else:
+                left[mark] = lab
+        if not pairs:
+            return set(), False
+        supps, has_chars, in_any = [], [], set()
+        for a, b in pairs:
+            _, p = self.leaning(rows, made, self.less(self.label(dummy, PLACED, b), self.label(dummy, PLACED, a)), {})
+            s_q = set(p.keys())
+            supps.append(s_q)
+            c_q = {x for x in a if x < K} | {x for x in b if x < K}
+            for ek in s_q:
+                c_q |= {x for x in heard[ek][0] if x < K}
+            has_chars.append(c_q)
+            in_any |= c_q
+        unseen_dead = not set.intersection(*supps)
+        dead_c, every = set(), unseen_dead
+        for c in range(K):
+            if c not in in_any:
+                if unseen_dead:
+                    dead_c.add(c)
+                continue
+            untouched = [supps[q] for q in range(len(pairs)) if c not in has_chars[q]]
+            if untouched and not set.intersection(*untouched):
+                dead_c.add(c)
+            else:
+                every = False
+        return dead_c, every
+
+    def try_dies(self, key):
+        t = self.tries.get(key)
+        if t is None or t["dead"]:
+            return
+        kept = bool(t["kept_at"])
+        t["dead"] = True
+        self.n_dead += 1
+        pair = self.pairs[key[0], key[1]]
+        pair["live"] -= 1
+        if not kept:
+            del self.tries[key]
+            if not pair["dead"]:
+                pair["ended"].add((key[2], key[3]))
+            self.free_slots += 1
+
+    def try_of(self, z, r, m, lam):
+        pair = self.pairs[z, r]
+        if lam >= 0 and (m, None) in pair["ended"]:
+            return None
+        if (m, lam) in pair["ended"]:
+            return None
+        key = (z, r, m, lam)
+        if key not in self.tries:
+            if self.free_slots:
+                self.free_slots -= 1
+            else:
+                self.slots += 1
+            self.tries[key] = {"rows": [], "labels": {}, "foretold": 0, "kept_at": 0, "dead": False,
+                               "wrong": 0, "wrongs": set(), "collided": False, "col_at": 0, "col_wait": 0}
+            pair["tries"] += 1
+            pair["live"] += 1
+            if lam >= 0:
+                self.turned.setdefault((z, r, m), []).append(lam)
+        return self.tries[key]
+
+    def placed_blocked(self, z, r, m):
+        pair = self.pairs[z, r]
+        if (m, PLACED) in pair["ended"]:
+            return True
+        pt = self.tries.get((z, r, m, PLACED))
+        return pt is not None and (pt["dead"] or bool(pt["wrong"]))
+
+    def spawn_turned_one(self, z, r, m, c):
+        pair = self.pairs[z, r]
+        t = {"rows": [], "labels": {}, "foretold": 0, "kept_at": 0, "dead": False,
+             "wrong": 0, "wrongs": set(), "collided": False, "col_at": 0, "col_wait": 0}
+        key = (z, r, m, c)
+        for seg, i in sorted(pair["heard"], key=lambda si: (len(si[0]), si[0])):
+            if t["dead"]:
+                break
+            history = self.history(list(seg[:i]), m)
+            if history is None:
+                continue
+            self.learn(key, t, history, tuple(seg[i + 1:]), (seg, i), check=False)
+        bound = self.heard.bit_length()
+        if not t["dead"] and len(t["labels"]) > 1 and len(t["rows"]) >= bound:
+            t["col_at"] = len(t["rows"]) + len(t["labels"])
+            dies, col = self.unmendable_collision(key, t)
+            t["collided"] = t["collided"] or col
+            if dies:
+                t["dead"] = True
+            else:
+                t["col_wait"] = (bound + bound) if col else bound
+        return None if t["dead"] else t
+
+    def spawn_turned(self, z, r, m, c):
+        pair = self.pairs[z, r]
+        if (m, None) in pair["ended"] or (m, c) in pair["ended"] or (z, r, m, c) in self.tries:
+            return
+        hits = 0
+        for seg, i in pair["heard"]:
+            if m < self.kinds and m not in seg[:i]:
+                continue
+            if c in seg[i + 1:]:
+                hits += 1
+                if hits > 1:
+                    break
+        if hits <= 1:
+            return
+        built = self.spawn_turned_one(z, r, m, c)
+        if built is None:
+            pair["ended"].add((m, c))
+            self.n_dead += 1
+            return
+        if self.free_slots:
+            self.free_slots -= 1
+        else:
+            self.slots += 1
+        self.tries[(z, r, m, c)] = built
+        pair["tries"] += 1
+        pair["live"] += 1
+        self.turned.setdefault((z, r, m), []).append(c)
+
+    def spawn_turned_all(self, z, r, m):
+        pair = self.pairs[z, r]
+        if pair["dead"] or (m, None) in pair["ended"]:
+            return False
+        dead_c, all_dead = self.turned_prune(z, r, m)
+        if all_dead:
+            pair["ended"].add((m, None))
+            return False
+        hits = {}
+        for seg, i in pair["heard"]:
+            if m < self.kinds and m not in seg[:i]:
+                continue
+            for c in set(seg[i + 1:]):
+                if c < self.kinds:
+                    hits[c] = hits.get(c, 0) + 1
+        spawned = False
+        for c in range(self.kinds):
+            if c in dead_c:
+                if hits.get(c, 0):
+                    pair["ended"].add((m, c))
+            elif hits.get(c, 0) > 1:
+                before = (z, r, m, c) in self.tries
+                self.spawn_turned(z, r, m, c)
+                if not before and (z, r, m, c) in self.tries:
+                    spawned = True
+        return spawned
+
+    def learn(self, key, t, history, label, at, check=True):
         lam, bound = key[3], self.heard.bit_length()
         new = label not in t["labels"]
         vec = self.label(t, lam, label)
@@ -1106,6 +1337,18 @@ class Steps:
         left = self.reduced(t, self.less(history, vec))
         if not left:
             t["foretold"] += lam in (WHOLE, PLACED) or lam in label
+            if not check or t["kept_at"] or not new or len(t["labels"]) <= 1 or len(t["rows"]) < bound:
+                return
+            span_n, step = len(t["rows"]) + len(t["labels"]), t["col_wait"] or bound
+            if span_n < t["col_at"] + step:
+                return
+            t["col_at"] = span_n
+            dies, col = self.unmendable_collision(key, t)
+            t["collided"] = t["collided"] or col
+            if dies:
+                t["dead"] = True
+            else:
+                t["col_wait"] = (step + step) if col else (step + bound)
             return
         pivot = min(left)
         inverse = pow(left[pivot], FIELD - 2, FIELD)
@@ -1123,18 +1366,50 @@ class Steps:
             t["wrong"] += 1
         elif len(t["rows"]) > bound * bound:
             t["dead"] = True
+        elif check and not t["kept_at"]:
+            if lam == PLACED and not t["collided"] and len(t["labels"]) > 1 and len(t["rows"]) < bound:
+                t["collided"] = self.collision(t, lam) is not None
+            if len(t["labels"]) > 1 and len(t["rows"]) >= bound:
+                span_n, step = len(t["rows"]) + len(t["labels"]), t["col_wait"] or bound
+                if span_n >= t["col_at"] + step:
+                    t["col_at"] = span_n
+                    dies, col = self.unmendable_collision(key, t)
+                    t["collided"] = t["collided"] or col
+                    if dies:
+                        t["dead"] = True
+                    else:
+                        t["col_wait"] = (step + step) if col else (step + bound)
 
     def foretelling(self, z, r, bound):
-        """Whether a living try of the rest and the reveal is kept, or has foretold more than the places."""
-        return any(not t["dead"] and (t["kept_at"] or t["foretold"] > bound) for key, t in self.tries.items() if key[0] == z and key[1] == r)
+        """Whether a living try of the rest and the reveal is kept, or genuinely foretells more than the places."""
+        keys = [k for k in self.tries if k[0] == z and k[1] == r]
+        for k in keys:
+            t = self.tries[k]
+            if not t["dead"] and t["kept_at"]:
+                return True
+        for k in reversed(keys):
+            t = self.tries.get(k)
+            if t is None or t["dead"] or len(t["labels"]) <= 1 or t["foretold"] <= bound:
+                continue
+            if k[3] != PRODUCT and len(t["rows"]) >= bound:
+                span_n, step = len(t["rows"]) + len(t["labels"]), t["col_wait"] or bound
+                if not t["col_at"] or span_n >= t["col_at"] + step:
+                    t["col_at"] = span_n
+                    dies, col = self.unmendable_collision(k, t)
+                    t["collided"] = t["collided"] or col
+                    if dies:
+                        self.try_dies(k)
+                        continue
+                    t["col_wait"] = (step + step) if col else (step + bound)
+            return True
+        return False
 
     def ends(self, z, r):
         """A rest and a reveal are tried no more: their tries end."""
-        pair = self.pairs.setdefault((z, r), {"heard": set(), "tries": 0, "live": 0, "dead": False})
-        pair["dead"], pair["live"], pair["heard"] = True, 0, set()
-        for key, t in self.tries.items():
-            if key[0] == z and key[1] == r:
-                t["dead"] = True
+        pair = self.pairs.setdefault((z, r), {"heard": set(), "tries": 0, "live": 0, "dead": False, "ended": set()})
+        pair["dead"], pair["heard"], pair["ended"] = True, set(), set()
+        for key in [k for k in self.tries if k[0] == z and k[1] == r]:
+            self.try_dies(key)
 
     def stretch(self, z, seg):
         K, firsts, bound = self.kinds, {}, self.heard.bit_length()
@@ -1145,8 +1420,8 @@ class Steps:
             firsts.setdefault(r, i)
         order = sorted(firsts.items(), key=lambda ri: ri[1])
         for r, i in order:
-            pair = self.pairs.setdefault((z, r), {"heard": set(), "tries": 0, "live": 0, "dead": False})
-            if pair["dead"] or (pair["tries"] and not pair["live"]):
+            pair = self.pairs.setdefault((z, r), {"heard": set(), "tries": 0, "live": 0, "dead": False, "ended": set()})
+            if pair["dead"] or ((pair["tries"] or pair["ended"]) and not pair["live"]):
                 continue                                   # a pair whose tries have all died is tried no more
             run = self.clean.setdefault((z, r), [0, 0])
             if seg.count(r) > 1:
@@ -1163,31 +1438,39 @@ class Steps:
             if len(pair["heard"]) > bound * bound and not self.foretelling(z, r, bound):
                 self.ends(z, r)                            # past the places squared in stretches, and no try of theirs foretelling
                 continue
-            label, lams = tuple(seg[i + 1:]), [WHOLE, PLACED]
-            for k in seg[i + 1:]:
-                if k not in lams:
-                    lams.append(k)
-            for m in [K] + [k for k, q in order if q < i]:
+            label = tuple(seg[i + 1:])
+            marks = [K] + [k for k, q in order if q < i]
+            was_blocked = [self.placed_blocked(z, r, m) for m in marks]
+            for m in marks:
                 history = self.history(seg[:i], m)
-                turns = self.turned.setdefault((z, r, m), [])  # a reading with a turn learns every stretch of its mark, a label
+                turns = [c for c in sorted(self.turned.get((z, r, m), [])) if (z, r, m, c) in self.tries]
                 product = [PRODUCT] if m < K else []      # with a mark, its reading as a product too
-                for lam in lams + product + sorted(k for k in turns if k not in lams):   # without the turn read by its places; it
-                    key = (z, r, m, lam)                       # is weighed by the labels that hold its turn alone
-                    if key not in self.tries:
-                        self.tries[key] = {"rows": [], "labels": {}, "foretold": 0, "kept_at": 0, "dead": False, "wrong": 0, "wrongs": set()}
-                        pair["tries"] += 1
-                        pair["live"] += 1
-                        if lam not in (WHOLE, PLACED, PRODUCT):
-                            turns.append(lam)
-                    t = self.tries[key]
-                    if t["dead"]:
+                for lam in [WHOLE, PLACED] + product + turns:
+                    key = (z, r, m, lam)
+                    t = self.try_of(z, r, m, lam)
+                    if t is None or t["dead"]:
                         continue
                     if lam == PRODUCT:
                         self.learn_product(key, t, seg[:i], label)
+                        if t["dead"]:
+                            t["dead"] = False
+                            self.try_dies(key)
                     else:
                         self.learn(key, t, history, label, (tuple(seg), i))
-                    if t["dead"]:
-                        pair["live"] -= 1
+                        if t["dead"]:
+                            t["dead"] = False
+                            self.try_dies(key)
+            for m, wb in zip(marks, was_blocked):
+                if not self.placed_blocked(z, r, m):
+                    continue
+                if not wb:
+                    self.spawn_turned_all(z, r, m)
+                else:
+                    seen_c = set()
+                    for c in label:
+                        if c not in seen_c:
+                            seen_c.add(c)
+                            self.spawn_turned(z, r, m, c)
         self.ordered(z, seg)
 
     @staticmethod
@@ -1229,7 +1512,13 @@ class Steps:
                 continue
             for order in ORDERS:
                 key, pair = (z, r, m, order), self.pairs[z, r]
+                if (m, order) in pair["ended"]:
+                    continue
                 if key not in self.tries:
+                    if self.free_slots:
+                        self.free_slots -= 1
+                    else:
+                        self.slots += 1
                     self.tries[key] = {"rows": [], "labels": {}, "foretold": 0, "kept_at": 0, "dead": False, "wrong": 0, "wrongs": set(), "seen": set()}
                     pair["tries"] += 1
                     pair["live"] += 1
@@ -1243,8 +1532,8 @@ class Steps:
                 else:
                     t["wrong"] += 1
                     if t["wrong"] * bound > t["foretold"]:
-                        t["dead"] = True
-                        pair["live"] -= 1
+                        self.try_dies(key)
+                        continue
                 if t["dead"] or t["kept_at"]:
                     continue
                 saved = t["foretold"] * lg(max(len(self.tries[code]["labels"]), 2))
@@ -1288,17 +1577,30 @@ class Steps:
                 if len(self.since[z]) > bound * bound:
                     self.since[z] = None                   # a gap past the places squared is no stretch of any pair's
                     self.turns[z] += 1
-        self.kept = [key for key in self.kept if not self.tries[key]["dead"]]
+        self.kept = [key for key in self.kept if key in self.tries and not self.tries[key]["dead"]]
         if self.heard & (self.heard - 1):
             return
-        for key, t in sorted(self.tries.items()):
+        self.weigh_all()
+
+    def weigh_all(self):
+        K, bound = self.kinds, self.heard.bit_length()
+        bp = []
+        for key, t in sorted(list(self.tries.items())):
             if t["dead"] or len(t["labels"]) < 2 or (t["kept_at"] and not t["wrong"]) or key[3] in ORDERS:
                 continue                           # a reading in another order is weighed at each line
             name = ((K * (K - 1)).bit_length() + (K.bit_length() if key[2] < K else 0) + (K + 2).bit_length() + self.heard.bit_length()) << FRACTION
             if not self.worth_keeping(key, t, name):
                 if t["kept_at"]:                   # a kept try that has got more wrong than it foretold, in places, ends
-                    t["dead"] = True
-                    self.pairs[key[0], key[1]]["live"] -= 1
+                    if key[3] == PLACED:
+                        bp.append(key[:3])
+                    self.try_dies(key)
+                elif key[3] != PRODUCT and (len(t["rows"]) >= bound or (key[3] == PLACED and t["collided"])):
+                    dies, col = self.unmendable_collision(key, t)
+                    t["collided"] = t["collided"] or col
+                    if dies:
+                        if key[3] == PLACED:
+                            bp.append(key[:3])
+                        self.try_dies(key)
                 continue
             if t["kept_at"]:
                 continue
@@ -1306,11 +1608,18 @@ class Steps:
             if apart is not None and self.mend(key, t, apart) and self.worth_keeping(key, t, name):
                 apart = self.collision(t, key[3])
             if apart is not None or not self.worth_keeping(key, t, name):
-                t["dead"] = True
-                self.pairs[key[0], key[1]]["live"] -= 1
+                if key[3] == PLACED:
+                    bp.append(key[:3])
+                self.try_dies(key)
             elif self.adds(key):
                 t["kept_at"] = self.heard
                 self.kept.append(key)
+        spawned = False
+        for z, r, m in bp:
+            if self.spawn_turned_all(z, r, m):
+                spawned = True
+        if spawned:
+            self.weigh_all()
 
     def foretells(self, key, seg, i):
         """Whether a try foretells the label of a stretch heard: its equations bring the history before the reveal to it."""
@@ -2008,7 +2317,7 @@ def main():
     seq, said, held = schooled(40)
     for y in seq:
         s.hear(y)
-    print("steps heard=%d tried=%d dead=%d kept=%s" % (s.heard, len(s.tries), sum(1 for t in s.tries.values() if t["dead"]), show(s, 9)))
+    print("steps heard=%d tried=%d dead=%d kept=%s" % (s.heard, s.slots, s.n_dead, show(s, 9)))
     if (8, 7, 9, WHOLE) in s.kept:   # what each digit before the equals is worth, in the step from nought to one there
         print("steps worth=%s" % ",".join(str(s.worth((8, 7, 9, WHOLE), (0, 0, k), (0, 0, 1), (0, 0, 0))) for k in range(6)))
     right = [sum(asked(s, (a, 6, b, 7), 8, 4) == ([a + b] if a + b < 6 else [1, a + b - 6]) for a, b in pairs) for pairs in (said, held)]
@@ -2017,7 +2326,7 @@ def main():
     seq, said, held = schooled_both(40)
     for y in seq:
         s.hear(y)
-    print("steps both heard=%d tried=%d dead=%d kept=%s" % (s.heard, len(s.tries), sum(1 for t in s.tries.values() if t["dead"]), show(s, 10)))
+    print("steps both heard=%d tried=%d dead=%d kept=%s" % (s.heard, s.slots, s.n_dead, show(s, 10)))
     for mark in (6, 9):   # what a digit after the mark is worth, forth and back, in the step from nought to one before it
         if (8, 7, mark, WHOLE) in s.kept:
             print("steps both mark=%d forth=%s back=%s" % (
@@ -2063,7 +2372,7 @@ def main():
     seq, said, unsaid = schooled_places(36, 7)
     for y in seq:
         s.hear(y)
-    print("steps places heard=%d said=%d tried=%d dead=%d kept=%s" % (s.heard, len(said), len(s.tries), sum(1 for t in s.tries.values() if t["dead"]), show(s, 9)))
+    print("steps places heard=%d said=%d tried=%d dead=%d kept=%s" % (s.heard, len(said), s.slots, s.n_dead, show(s, 9)))
     heard_labels = set(tuple(six(a + b)) for a, b in said)
     pick = unsaid[::max(len(unsaid) // 120, 1)][:120]
     right = sum(asked(s, six(a) + [6] + six(b) + [7], 8, 6) == six(a + b) for a, b in pick)
@@ -2079,7 +2388,7 @@ def main():
     seq, said, unsaid = schooled_times(36, 7)
     for y in seq:
         s.hear(y)
-    print("steps times heard=%d said=%d tried=%d dead=%d kept=%s" % (s.heard, len(said), len(s.tries), sum(1 for t in s.tries.values() if t["dead"]), show(s, 10)))
+    print("steps times heard=%d said=%d tried=%d dead=%d kept=%s" % (s.heard, len(said), s.slots, s.n_dead, show(s, 10)))
     pick = [(a, b) for a, b in unsaid if a >= 6 and b >= 6][::7][:40]
     right = sum(asked(s, six(a) + [9] + six(b) + [7], 8, 6) == six(a * b) for a, b in pick)
     print("steps times wrote unsaid=%d/%d" % (right, len(pick)))
@@ -2090,7 +2399,7 @@ def main():
     for y in seq:
         s.hear(y)
     print("steps orders lines=4 heard=%d tried=%d dead=%d kept=%s" % (
-        s.heard, len(s.tries), sum(1 for t in s.tries.values() if t["dead"]), show(s, 12)))
+        s.heard, s.slots, s.n_dead, show(s, 12)))
     right = []
     for mark, rows in ((10, d_ask), (11, q_ask)):
         ask = [rows[(11 + 53 * j) % len(rows)] for j in range(40)]
@@ -2115,7 +2424,7 @@ def main():
     for y in seq:
         s.hear(y)
     print("steps wrong lines=2 heard=%d said=%d tried=%d dead=%d kept=%s wrong=%s" % (
-        s.heard, len(said), len(s.tries), sum(1 for t in s.tries.values() if t["dead"]), show(s, 9),
+        s.heard, len(said), s.slots, s.n_dead, show(s, 9),
         ",".join(str(s.tries[key]["wrong"]) for key in s.kept)))
     pick = unsaid[::max(len(unsaid) // 200, 1)][:200]
     right = sum(asked(s, six(a) + [6] + six(b) + [7], 8, 6) == six(a + b) for a, b in pick)

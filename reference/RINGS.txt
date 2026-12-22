@@ -17,10 +17,10 @@ door asked nearest of its name=2,23,2,2,2,2
 counters heard=8000 kept=0-1@4096,2-3@4096
 counters tilts=65456 6761 118443 4173 168954 6389 3716 5608 | 89876 154284 58134 760 10478 120312 70483 104239 | 31794 391 23606 215410 40256 47180 119490 71043 | 89876 154284 58134 760 10478 120312 70483 104239 | 31794 391 23606 215410 40256 47180 119490 71043 | 89876 154284 58134 760 10478 120312 70483 104239 | 65456 6761 118443 4173 168954 6389 3716 5608
 counters word heard=16020 letters=0-1,2-3 let_go=29 taken_back=27 seen_through=7 alone=4 open=2 let_go_at=9,9 agree=11134/11925
-steps heard=7720 tried=415 dead=282 kept=8-7-6:places@256(labels=11 equations=16 foretold=14),8-7:places@256(labels=11 equations=16 foretold=14),8-7-6@512(labels=11 equations=20 foretold=10),8-7@512(labels=11 equations=20 foretold=10)
+steps heard=7720 tried=155 dead=269 kept=8-7-6:places@256(labels=11 equations=16 foretold=14),8-7:places@256(labels=11 equations=16 foretold=14),8-7-6@512(labels=11 equations=20 foretold=10),8-7@512(labels=11 equations=20 foretold=10)
 steps worth=0,1,2,3,4,5
 steps wrote said=30/30 unsaid=6/6
-steps both heard=15400 tried=172 dead=92 kept=8-7-6:places@512(labels=11 equations=16 foretold=14),8-7-9@512(labels=11 equations=20 foretold=10),8-7-6@1024(labels=11 equations=20 foretold=10)
+steps both heard=15400 tried=63 dead=117 kept=8-7-6:places@512(labels=11 equations=16 foretold=14),8-7-9@512(labels=11 equations=20 foretold=10),8-7-6@1024(labels=11 equations=20 foretold=10)
 steps both mark=6 forth=0,1,2,3,4,5 back=0,None,None,None,None,None
 steps both mark=9 forth=0,None,None,None,None,None back=0,1,2,3,4,5
 steps both wrote plus said=30/30 unsaid=6/6 minus said=30/30 unsaid=6/6
@@ -28,13 +28,13 @@ known levels=2 kept=8-7-6:places@512(labels=11 equations=16 foretold=14),8-7-9@5
 known levels=2 wrote plus said=30/30 unsaid=6/6 minus said=30/30 unsaid=6/6
 known places=4 kept=8-7-6@1024(labels=11 equations=20 foretold=10),8-7-6:places@1024(labels=11 equations=16 foretold=14),8-7-9@1024(labels=11 equations=20 foretold=10) tubes=0:21:0-1,0:24:0-1,0:25:0-1,0:28:0-0,0:29:0-1,0:30:1-4,0:31:7-8,0:32:951-0,0:33:3512-0,1:28:1-0,1:32:7-0,1:45:12-0,1:46:127-0,1:47:302-0,1:48:4970-0,2:25:0-1,2:26:0-1,2:27:0-1,2:29:0-1,2:31:9-0,2:32:701-157,2:33:725-0,2:34:1109-0
 known places=4 wrote plus said=30/30 unsaid=6/6 minus said=30/30 unsaid=6/6
-steps places heard=1421 said=155 tried=424 dead=136 kept=7-6-1@1024(labels=30 equations=67 foretold=46),8-7-6@1024(labels=25 equations=44 foretold=78),8-7-6:places@1024(labels=25 equations=31 foretold=91)
+steps places heard=1421 said=155 tried=129 dead=223 kept=7-6-1@1024(labels=30 equations=67 foretold=46),8-7-6@1024(labels=25 equations=44 foretold=78),8-7-6:places@1024(labels=25 equations=31 foretold=91)
 steps places wrote unsaid=120/120 (answers never heard: 63)
 steps places wrote twelve places=16/16
-steps times heard=2976 said=155 tried=717 dead=234 kept=7-6-1@1024(labels=30 equations=67 foretold=46),8-7-6@1024(labels=25 equations=44 foretold=78),8-7-6:places@1024(labels=25 equations=31 foretold=91),8-7-9:product@2048(labels=143 equations=0 foretold=155)
+steps times heard=2976 said=155 tried=200 dead=426 kept=7-6-1@1024(labels=30 equations=67 foretold=46),8-7-6@1024(labels=25 equations=44 foretold=78),8-7-6:places@1024(labels=25 equations=31 foretold=91),8-7-9:product@2048(labels=143 equations=0 foretold=155)
 steps times wrote unsaid=40/40
-steps orders lines=4 heard=3040 tried=739 dead=241 kept=7-6-1@1024(labels=30 equations=67 foretold=46),8-7-6@1024(labels=25 equations=44 foretold=78),8-7-6:places@1024(labels=25 equations=31 foretold=91),8-7-9:product@2048(labels=143 equations=0 foretold=155),8-7-10:sum,first@3031(labels=4 equations=0 foretold=4),8-7-11:product,first@3040(labels=4 equations=0 foretold=4)
+steps orders lines=4 heard=3040 tried=200 dead=434 kept=7-6-1@1024(labels=30 equations=67 foretold=46),8-7-6@1024(labels=25 equations=44 foretold=78),8-7-6:places@1024(labels=25 equations=31 foretold=91),8-7-9:product@2048(labels=143 equations=0 foretold=155),8-7-10:sum,first@3031(labels=4 equations=0 foretold=4),8-7-11:product,first@3040(labels=4 equations=0 foretold=4)
 steps orders wrote differences=40/40 quotients=40/40 3-5=nothing 7/2=nothing 1225/35=55
 steps rows wrote counts=8/8 30-25-20-15=14 1-2-4-8=24
-steps wrong lines=2 heard=2797 said=280 tried=424 dead=357 kept=8-7-6@1024(labels=34 equations=56 foretold=160),8-7-6:places@1024(labels=34 equations=35 foretold=181),7-6-1@2048(labels=41 equations=86 foretold=76),8-7-0@2048(labels=30 equations=71 foretold=39),8-7-0:places@2048(labels=30 equations=54 foretold=56) wrong=1,1,30,0,0
+steps wrong lines=2 heard=2797 said=280 tried=136 dead=329 kept=8-7-6@1024(labels=34 equations=56 foretold=160),8-7-6:places@1024(labels=34 equations=35 foretold=181),7-6-1@2048(labels=41 equations=86 foretold=76),8-7-0@2048(labels=30 equations=71 foretold=39),8-7-0:places@2048(labels=30 equations=54 foretold=56) wrong=1,1,30,0,0
 steps wrong wrote unsaid=200/200
