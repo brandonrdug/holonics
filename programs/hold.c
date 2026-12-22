@@ -103,6 +103,44 @@ static void crossing_check(void) {
     crossing_free(&c), hold_free(&h);
 }
 
+/* Proportional reservoir across repeated bounded partitions: early domains keep their cumulative share
+ * instead of being wiped by the latest partition, including across hold_save/hold_load. */
+static void reservoir_check(void) {
+    enum { LANES = 16, WIN = 16, ROOM = LANES * WIN };
+    Hold h = {.n_sym = 12, .span = 4, .window = WIN, .whole = NONE};
+    for (size_t part = 0; part < 16; part++) {
+        size_t base = part < 8 ? 0 : 4;
+        for (size_t k = 0; k < LANES; k++) {
+            hold_enter(&h, k);
+            for (size_t j = 0; j < WIN + 4; j++) hold_heed(&h, base + ((k + j) & 3)), h.heard++;
+        }
+        hold_enter(&h, 0);
+        hold_partition(&h, LANES);
+    }
+    size_t dom[3] = {0}, total = 0;
+    for (size_t p = LANES; p < h.n_place; p++)
+        for (size_t j = 0; j < h.place[p].n; j++) dom[h.place[p].seq[j] / 4]++, total++;
+    if (total > ROOM || dom[0] < 96 || dom[1] < 96) refuse("the reservoir lost an early domain");
+    FILE *file = tmpfile();
+    if (!file) refuse("a reservoir file");
+    hold_save(&h, file), rewind(file), hold_load(&h, file);
+    if (fgetc(file) != EOF || fclose(file)) refuse("a misplaced reservoir");
+    h.window = WIN, h.whole = NONE;
+    for (size_t part = 0; part < 16; part++) {
+        for (size_t k = 0; k < LANES; k++) {
+            hold_enter(&h, k);
+            for (size_t j = 0; j < WIN + 4; j++) hold_heed(&h, 8 + ((k + j) & 3)), h.heard++;
+        }
+        hold_enter(&h, 0);
+        hold_partition(&h, LANES);
+    }
+    dom[0] = dom[1] = dom[2] = total = 0;
+    for (size_t p = LANES; p < h.n_place; p++)
+        for (size_t j = 0; j < h.place[p].n; j++) dom[h.place[p].seq[j] / 4]++, total++;
+    if (total > ROOM || dom[0] < 32 || dom[1] < 32 || dom[2] < 96) refuse("the reservoir drifted across reload");
+    hold_free(&h);
+}
+
 /* Reuse a pair of lanes. A small third interval leaves some of the
  * earlier one intact without joining either sequence to the other. */
 static void partition_check(void) {
@@ -574,7 +612,7 @@ static void prompt_anchor_check(void) {
 int main(int argc, char **argv) {
     columns_check();
     contact_check(), role_check(), phrase_check(), prefix_check(), interior_check(false), interior_check(true), prompt_anchor_check();
-    crossing_check(), partition_check(), duration_check(), returns_check(), completion_check();
+    crossing_check(), partition_check(), reservoir_check(), duration_check(), returns_check(), completion_check();
     Card *card = NULL; /* card=here: the processor standing in for the card; card: the card */
     for (int i = 1; i < argc; i++)
         if (!strcmp(argv[i], "card=here")) card = card_here();

@@ -940,32 +940,128 @@ void hold_enter(Hold *h, size_t k) {
     h->here = k;
 }
 
+static size_t gcd_of(size_t a, size_t b) {
+    while (b) { size_t t = a % b; a = b, b = t; }
+    return a;
+}
+
+static size_t fib_coprime(size_t n) { /* stride nearest n / phi and coprime to n: Three-Distance low-discrepancy visit */
+    if (n <= 1) return 1;
+    size_t a = 1, b = 1;
+    while (b < n && b <= (NONE >> 1)) { size_t c = a + b; a = b, b = c; }
+    size_t s = (size_t)((unsigned __int128)a * n / b);
+    if (!s) s = 1;
+    while (gcd_of(s, n) != 1) { s = (s + 1) % n; if (!s) s = 1; }
+    return s;
+}
+
+static size_t golden_phase(size_t step, size_t denom) { /* {step / phi} scaled to [0, denom), exact integer Fibonacci rotor */
+    if (denom <= 1) return 0;
+    size_t a = 1, b = 1, lim = step > denom ? step : denom;
+    while (b <= lim && b <= (NONE >> 1)) { size_t c = a + b; a = b, b = c; }
+    size_t rem = (size_t)(((unsigned __int128)step * a) % b);
+    return (size_t)((unsigned __int128)rem * denom / b);
+}
+
+/* Deterministically thin src[0..n_src-1] in golden-stride order with unbiased interval-scaled golden phase so kept mass
+ * tracks goal/total within budget; sets keep[i] = true for kept intervals and returns total kept units. */
+static size_t thin_mask(const HoldPlace *src, size_t n_src, size_t total, size_t goal, size_t budget, size_t step, bool *keep) {
+    if (!n_src || !total) return 0;
+    size_t non = 0;
+    for (size_t i = 0; i < n_src; i++) non += src[i].n != 0;
+    size_t avg = non && total >= non ? total / non : 1;
+    size_t stride = fib_coprime(n_src), start = golden_phase(step, n_src);
+    unsigned __int128 bias = (unsigned __int128)golden_phase(step, total) * avg;
+    size_t seen = 0, kept = 0;
+    for (size_t k = 0; k < n_src; k++) {
+        size_t idx = (start + (size_t)((unsigned __int128)k * stride % n_src)) % n_src, len = src[idx].n;
+        if (!len) continue;
+        unsigned __int128 lhs = (unsigned __int128)(seen + len) * goal + bias;
+        unsigned __int128 rhs = (unsigned __int128)(kept + len) * total;
+        if (kept + len <= budget && (goal >= total || lhs >= rhs)) keep[idx] = true, kept += len;
+        seen += len;
+    }
+    return kept;
+}
+
 /* A place in the hold is a contiguous history, not a processor lane.
- * Keep completed intervals after the live lanes, newest batch first.
- * At a bounded hearing their combined allowance is one window per
- * lane. A short batch therefore need not evict every older interval.
+ * Keep completed intervals after the live lanes. At a bounded hearing
+ * their combined allowance is one window per lane. Once cumulative
+ * hearing passes that allowance, thin the new batch and the archive
+ * in golden-stride order in proportion to their shares of h->heard,
+ * replacing dropped archive slots in place so every earlier epoch keeps
+ * its cumulative measure without phase-locking or recency amnesia.
  * The ordinary save walk already records each sequence separately. */
 void hold_partition(Hold *h, size_t lanes) {
     if (h->here >= lanes) refuse("a hold outside its partition");
     hold_unindex(h);
     size_t room = h->window ? hold_product(lanes,h->window,"the earlier intervals") : NONE;
-    size_t n = h->n_place > h->here ? h->n_place : h->here+1;
+    size_t n = h->n_place > h->here ? h->n_place : h->here+1, live = n < lanes ? n : lanes;
     size_t cap = hold_sum(lanes,n,"the distinct intervals"), used = lanes;
-    HoldPlace *next = nought(cap,sizeof *next);
+    HoldPlace *src = nought(n,sizeof *src), *next = nought(cap,sizeof *next);
+    size_t u_new = 0, u_old = 0;
     for (size_t p = 0; p < n; p++) {
         HoldPlace x = p == h->here ? (HoldPlace){h->seq,h->n_seq,h->seq_cap} : h->place[p];
-        size_t take = x.n < room ? x.n : room;
-        if (h->window && take > h->window) take = h->window;
-        if (!take) { free(x.seq); continue; }
-        if (take < x.n) {
-            memmove(x.seq,x.seq+x.n-take,take*sizeof *x.seq);
-            x.seq = resized(x.seq,take,sizeof *x.seq), x.cap = x.n = take;
+        if (p < live && h->window && x.n > h->window) {
+            memmove(x.seq,x.seq+x.n-h->window,h->window*sizeof *x.seq);
+            x.seq = resized(x.seq,h->window,sizeof *x.seq), x.cap = x.n = h->window;
         }
-        next[used++] = x, room -= take;
+        src[p] = x;
+        if (p < live) u_new = hold_sum(u_new,x.n,"the new intervals");
+        else u_old = hold_sum(u_old,x.n,"the archived intervals");
     }
-    free(h->place);
+    if (!h->window || hold_sum(u_new,u_old,"all intervals") <= room) {
+        for (size_t p = 0; p < n; p++)
+            if (src[p].n) next[used++] = src[p];
+            else free(src[p].seq);
+    } else if (h->heard <= room) {
+        size_t rem = room;
+        for (size_t p = 0; p < n; p++) {
+            HoldPlace x = src[p];
+            size_t take = x.n < rem ? x.n : rem;
+            if (!take) { free(x.seq); continue; }
+            if (take < x.n) {
+                memmove(x.seq,x.seq+x.n-take,take*sizeof *x.seq);
+                x.seq = resized(x.seq,take,sizeof *x.seq), x.cap = x.n = take;
+            }
+            next[used++] = x, rem -= take;
+        }
+    } else {
+        size_t u_part = h->heard > h->part_heard ? h->heard - h->part_heard : u_new;
+        if (u_part > h->heard) u_part = h->heard;
+        size_t step = u_part ? h->heard / u_part : 1;
+        size_t goal_new = u_old ? (size_t)((unsigned __int128)room * u_part / h->heard) : room;
+        if (goal_new > u_new) goal_new = u_new;
+        bool *kn = nought(live ? live : 1, sizeof *kn);
+        size_t kept_new = thin_mask(src, live, u_new, goal_new, room, step, kn);
+        HoldPlace *fresh = nought(live ? live : 1, sizeof *fresh);
+        size_t nf = 0;
+        for (size_t i = 0; i < live; i++)
+            if (kn[i]) fresh[nf++] = src[i];
+            else free(src[i].seq);
+        size_t n_old = n > live ? n - live : 0;
+        if (n_old) {
+            bool *ko = nought(n_old, sizeof *ko);
+            (void)thin_mask(src + live, n_old, u_old, room - kept_new, room - kept_new, step, ko);
+            size_t fi = 0;
+            for (size_t i = 0; i < n_old; i++) {
+                if (ko[i]) next[used++] = src[live + i];
+                else {
+                    free(src[live + i].seq);
+                    if (fi < nf) next[used++] = fresh[fi++];
+                }
+            }
+            while (fi < nf) next[used++] = fresh[fi++];
+            free(ko);
+        } else {
+            for (size_t i = 0; i < nf; i++) next[used++] = fresh[i];
+        }
+        free(kn), free(fresh);
+    }
+    free(src), free(h->place);
     h->seq = NULL, h->n_seq = h->seq_cap = 0;
     h->place = next, h->n_place = used, h->place_cap = cap;
+    h->part_heard = h->heard;
 }
 
 /* ---- writing --------------------------------------------------------------------------------------------------------------- */
@@ -1128,7 +1224,7 @@ void hold_load(Hold *h, void *file) {
     size_t n_head, *head = get_run(f, &n_head, sizeof(size_t));
     size_t prior = (1 << 1 << 1 << 1) + 1; /* the original head, with no shared counts */
     if (n_head != prior && n_head != prior+1) refuse("a hold saved otherwise");
-    h->n_seq = head[0], h->here = head[1], h->n_place = head[1 + 1], h->heard = head[1 + 1 + 1], h->longest = head[1 << 1 << 1];
+    h->n_seq = head[0], h->here = head[1], h->n_place = head[1 + 1], h->heard = head[1 + 1 + 1], h->part_heard = h->heard, h->longest = head[1 << 1 << 1];
     h->n_sym = head[(1 << 1 << 1) + 1], h->span = head[(1 << 1 << 1) + 1 + 1], h->n_cls = head[(1 << 1 << 1) + 1 + 1 + 1], h->surplus = head[1 << 1 << 1 << 1];
     if (n_head > prior) {
         h->n_columns = head[prior];
