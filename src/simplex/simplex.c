@@ -257,11 +257,15 @@ static Tube *tube_cell(Simplex *s, size_t w, size_t t) { /* the tube at row w, s
 }
 
 /* The tube of v's class: the places of its depth, of its counts and of its top successor's count, and its successors. */
-static void tube_place(Simplex *s, size_t v, size_t *wp, size_t *tp) { /* where v's class's tube lies, made if new */
+static void tube_key(const Simplex *s, size_t v, size_t *wp, size_t *tp) {
     size_t t = vf(s, v, V_EDGE_LEN), w = places_of(vf(s, v, V_N)) + (SPAN_PLACES + 1) * (places_of(e_count(s, vf(s, v, V_EDGES) + vf(s, v, V_TOP)))
                                        + (SPAN_PLACES + 1) * places_of(vf(s, v, V_DEPTH)));
-    (void)tube_cell(s, w, t);
     *wp = w, *tp = t;
+}
+
+static void tube_place(Simplex *s, size_t v, size_t *wp, size_t *tp) { /* where v's class's tube lies, made if new */
+    tube_key(s,v,wp,tp);
+    (void)tube_cell(s,*wp,*tp);
 }
 
 static Tube *tube_at(Simplex *s, size_t v) {
@@ -1128,8 +1132,7 @@ static void make_chain(Simplex *s) {
  * ratio release the same low places). With `only` a port, returns that port's share and passes nothing. */
 
 /* Junction v met by a wave: what it holds and how it deals it, or false where it has nothing to deal. */
-static bool deal_of(Simplex *s, size_t v, size_t wave, Deal *d) {
-    const Tube *tb = tube_at(s, v);
+static bool deal_at(const Simplex *s, size_t v, size_t wave, Deal *d, const Tube *tb) {
     size_t n = vf(s, v, V_N), len = vf(s, v, V_EDGE_LEN);
     const Tally *t = &s->tally[vf(s, v, V_DEPTH)];
     size_t den = sum(t->once, t->twice << 1, "a depth's tallies"), disc = t->once, total = 0, shift = 0;
@@ -1146,6 +1149,10 @@ static bool deal_of(Simplex *s, size_t v, size_t wave, Deal *d) {
     *d = (Deal){.held = product(wave, hc >> hs, "a tube's hold") / (ht >> hs), .den = den, .disc = disc, .total = total};
     while ((total >> d->shift) >> (SPAN_PLACES >> 1)) d->shift++;
     return true;
+}
+
+static bool deal_of(Simplex *s, size_t v, size_t wave, Deal *d) {
+    return deal_at(s,v,wave,d,tube_at(s,v));
 }
 
 /* What a junction has dealt by the time its successors' discounted counts have run to `run`: the floor of its running share. */
@@ -1169,9 +1176,7 @@ static size_t ground_share(const Simplex *s, const Deal *d, size_t p) {
 
 static bool ground_in_order(const Simplex *s) { return !s->ground_unordered; }
 
-static size_t junction(Simplex *s, size_t v, size_t wave, size_t only) {
-    Deal d;
-    if (!deal_of(s, v, wave, &d)) return 0;
+static inline size_t distribute(Simplex *s, size_t v, Deal d, size_t only, FaceVisit visit, void *ctx) {
     if (only != NONE && v == s->ground && ground_in_order(s)) return ground_share(s, &d, only);
     size_t run = 0, done = 0;
     for (size_t e = vf(s, v, V_EDGES), end = e + vf(s, v, V_EDGE_LEN); e < end; e++) {
@@ -1179,11 +1184,18 @@ static size_t junction(Simplex *s, size_t v, size_t wave, size_t only) {
         if (!c) continue;
         run = sum(run, owed(&d, c), "a junction's run");
         size_t upto = dealt(&d, run);
-        if (only == NONE) s->flow[p] = sum(s->flow[p], upto - done, "a port's flow");
+        if (visit) {
+            if (upto != done) visit(ctx,v,s->port_sym[p],upto-done);
+        } else if (only == NONE) s->flow[p] = sum(s->flow[p], upto - done, "a port's flow");
         else if (p == only) return upto - done;
         done = upto;
     }
     return only == NONE ? done : 0;
+}
+
+static size_t junction(Simplex *s, size_t v, size_t wave, size_t only) {
+    Deal d;
+    return deal_of(s,v,wave,&d) ? distribute(s,v,d,only,NULL,NULL) : 0;
 }
 
 /* ---- stretches ---------------------------------------------------------------------------------------------------------- */
@@ -1757,6 +1769,38 @@ static void flow_at(Simplex *s, const size_t *ports, size_t n, size_t *out) {
 }
 
 void simplex_flow(Simplex *s) { flow_at(s, NULL, 0, NULL); }
+
+size_t simplex_visit_faces(const Simplex *s, FaceVisit visit, void *ctx) {
+    if (!visit || s->laid.card) refuse("a host face reading");
+    if (!s->n_ports || !s->act_len) return 0;
+    /* Write only private scratch. A missing tube reads as zero
+     * without materializing an extra row in the saved medium. */
+    Simplex view=*s;
+    view.chain=NULL, view.chain_cap=0;
+    make_chain(&view);
+    size_t wave = s->wave;
+    if (s->n_lent) {
+        view.lent=nought(s->n_lent,sizeof *s->lent);
+        memcpy(view.lent,s->lent,s->n_lent*sizeof *s->lent);
+        lents_meet(&view,&wave,NONE,NULL);
+        free(view.lent);
+    }
+    size_t entry = wave;
+    /* The single-symbol vertices and the ground come last.
+     * Stretches and escapes meet the wave just before ground. */
+    for (size_t i=0; i+1<view.chain_len && wave; i++) {
+        size_t v=view.chain[i];
+        if (vf(s,v,V_DEPTH)<=1) break;
+        if (!vf(s,v,V_N)) continue;
+        size_t w,t;
+        tube_key(s,v,&w,&t);
+        const Tube *tb=w<s->tube_len && t<s->tube[w].len ? s->tube[w].at+t : &(Tube){0};
+        Deal d;
+        if (deal_at(s,v,wave,&d,tb)) wave-=distribute(&view,v,d,NONE,visit,ctx);
+    }
+    free(view.chain);
+    return entry-wave;
+}
 
 void simplex_flow_subset(Simplex *s, const size_t *ports, size_t n, size_t *out) {
     if (!n) return;

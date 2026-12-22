@@ -1684,7 +1684,11 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
 size_t holarchy_say(Holarchy *h) { return saying_step(h,NULL); }
 
 void holarchy_clamp(Holarchy *h, Choice *choice) {
-    if (!h->asking || !choice || saying_step(h,choice) != choice->symbol) refuse("a forced passage");
+    if (!h->asking || !choice) refuse("a forced passage");
+    /* A laboratory visitor can supply the symbol at the moment
+     * it sees the writer's flow. Read that symbol after the visit. */
+    size_t said = saying_step(h,choice);
+    if (said != choice->symbol) refuse("a forced passage");
 }
 
 size_t holarchy_walled(Holarchy *h, size_t wall, size_t near, const size_t *first, size_t n_first) {

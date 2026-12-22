@@ -562,6 +562,13 @@ void simplex_flow(Simplex *s);
 /* The same deal on just the requested ports, duplicates allowed, unknowns
  * get zero. Preserves s->flow. As with simplex_flow, the medium is on the cores. */
 void simplex_flow_subset(Simplex *s, const size_t *ports, size_t n, size_t *out);
+/* Read the part paid by active faces on the cores. Pass each
+ * positive contribution as (context, symbol, cells) in deal order.
+ * Symbols may occur more than once. The return is the total paid.
+ * Only depths above one. Leaves the flow, tubes and scratch intact.
+ * The receiver must not change the medium during the visit. */
+typedef void (*FaceVisit)(void *, size_t, size_t, size_t);
+size_t simplex_visit_faces(const Simplex *s, FaceVisit visit, void *ctx);
 /* What the flow would give the symbol `wall` were she to follow the n symbols of `path` from here: the wave moved by each, the
  * wall listened for, and the wave put back as it was (nothing learns, the stretches do not take the path). The flow back from a
  * wall to a candidate before it (Fable's plan after Neon's December 16 work, work 3). Nought for a symbol never heard. */

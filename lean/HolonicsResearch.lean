@@ -1507,6 +1507,10 @@ import HolonicsResearch.HNN.Exchange
 import HolonicsResearch.HNN.ExchangeGeometry
 import HolonicsResearch.HNN.ResponseRank
 import HolonicsResearch.HNN.FiniteHorizon
+import HolonicsResearch.HNN.CausalOccupation
+import HolonicsResearch.HNN.ReturnPressure
+import HolonicsResearch.HNN.PathWitness
+import HolonicsResearch.HNN.FaceCurrents
 import HolonicsResearch.HNN.LabelReach
 import HolonicsResearch.HNN.Exposure
 import HolonicsResearch.HNN.Diagonal

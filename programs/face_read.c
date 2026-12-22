@@ -1,0 +1,506 @@
+/* A saved two-level learner, with either a prescribed continuation
+ * (all readings on the same prefix) or independent free writings.
+ * No new durable state. Every question starts from the same snapshot. */
+#define _POSIX_C_SOURCE 200809L
+#include "panel.h"
+#include "number/number.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+typedef unsigned _BitInt(256) Wide;
+typedef struct { size_t start, length, cells; } Path;
+typedef struct { size_t lower, width; } Interval;
+typedef struct {
+    Holarchy *h;
+    Path *path;
+    size_t paths, capacity, *spell, used, room;
+    size_t upper, first, age, episode, entry, seen, visits;
+    size_t symbol, flow, wave;
+    Interval base;
+} Trial;
+
+static size_t cut(const Holarchy *h, size_t x) {
+    return x < h->n_cut0 ? h->cut0[x] : CUT_FREE;
+}
+
+static bool separator(const Holarchy *h, size_t u) {
+    if (u >= h->lv->n_units) return false;
+    size_t node = h->lv->unit_node[u];
+    if (!node) return false;
+    const Spelling *x = h->lv->runs.node + node;
+    return !x->parent && cut(h,x->sym) == CUT_SEP;
+}
+
+/* Store only those paths from real faces that agree with the
+ * byte already emitted. Duplicate units add their distinct payments. */
+static void offered(void *ptr, size_t context, size_t u, size_t cells) {
+    Trial *t = ptr;
+    const Level *l = t->h->lv;
+    (void)context;
+    t->seen += cells;
+    if (u >= l->n_units || !l->unit_node[u]) return;
+    size_t at = l->unit_node[u], n = 0;
+    for (size_t i = at; i; i = l->runs.node[i].parent) {
+        const Spelling *x = l->runs.node+i;
+        if (cut(t->h,x->sym) != CUT_WORD || (!x->parent && x->sym != t->first)) return;
+        n++;
+    }
+    size_t next = hold_sum(t->used,n,"a spelling");
+    t->spell = room_for(t->spell,&t->room,next,sizeof *t->spell);
+    for (size_t i = next; at; at = l->runs.node[at].parent) t->spell[--i] = l->runs.node[at].sym;
+    t->path = room_for(t->path,&t->capacity,t->paths+1,sizeof *t->path);
+    t->path[t->paths++] = (Path){t->used,n,cells};
+    t->used = next;
+    t->entry += cells;
+}
+
+static void enter(Trial *t) {
+    Holarchy *h = t->h;
+    Simplex *up = &h->lv[1].m;
+    if (t->age && t->upper == up->steps) return;
+    t->age = t->paths = t->used = t->entry = t->seen = 0;
+    size_t at = h->lv[0].places[h->here].at;
+    if (!at || !separator(h,h->last_unit)) return;
+    const Spelling *x = h->lv->runs.node+at;
+    if (x->parent || cut(h,x->sym) != CUT_WORD) return;
+    t->first = x->sym;
+    t->upper = up->steps;
+    size_t paid = simplex_visit_faces(up,offered,t);
+    if (t->seen != paid || paid > up->wave || up->wave != t->wave) refuse("a face paid twice");
+    if (t->paths) t->age = 1, t->episode++;
+}
+
+static bool free_text(const Simplex *s, size_t i, size_t base) {
+    return base > 1 && s->port_sym[i]-s->band_first >= s->banded;
+}
+
+/* End and extension compete before the one division. On an end
+ * retain the current relative widths of the available separators.
+ * Score both the event law and the law biased by its time to exit. */
+static void routes(Trial *t, const Simplex *s, const size_t *base, size_t *q, bool time) {
+    Wide branch[256] = {0}, end = 0, sum = 0;
+    size_t budget = 0, marks = 0;
+    for (size_t i=0; i<s->n_ports; i++) if (free_text(s,i,base[i])) {
+        size_t x = s->port_sym[i];
+        if (x >= 256) refuse("a non-octet exit");
+        budget += base[i]-1;
+        if (cut(t->h,x)==CUT_SEP) marks += base[i]-1;
+    }
+    for (size_t j=0; j<t->paths; j++) {
+        Path v=t->path[j];
+        Wide mass=(Wide)v.cells * (time ? v.length : 1);
+        if (v.length==t->age) {
+            if (marks) end += mass;
+        } else {
+            size_t x=t->spell[v.start+t->age], p=x<s->port_of_len?s->port_of[x]:NONE;
+            if (p!=NONE && free_text(s,p,base[p])) branch[x]+=mass, sum+=mass;
+        }
+    }
+    size_t scale=marks?marks:1;
+    Wide total=(sum+end)*scale, phase=0;
+    for (size_t i=0; i<s->n_ports; i++) {
+        q[i]=base[i];
+        if (!total || !free_text(s,i,base[i])) continue;
+        size_t x=s->port_sym[i];
+        Wide weight=branch[x]*scale;
+        if (cut(t->h,x)==CUT_SEP) weight+=end*(base[i]-1);
+        Wide debt=weight*budget+phase;
+        q[i]=1+(size_t)(debt/total);
+        phase=debt%total;
+    }
+    if (phase) refuse("a fractional boundary left unpaid");
+}
+
+static Interval interval(const Simplex *s,const size_t *v,const size_t *base,size_t symbol) {
+    size_t n=0;
+    Interval r={0};
+    for (size_t p=0; p<s->n_ports; p++) {
+        size_t x=s->port_sym[p];
+        if ((v[p]!=0)!=(s->flow[p]!=0) || (base && !free_text(s,p,base[p]) && base[p]!=v[p]))
+            refuse("a changed support or protected cell");
+        if (x==symbol) r=(Interval){n,v[p]};
+        n=hold_sum(n,v[p],"a measured wave");
+    }
+    if (n!=s->wave) refuse("a wave that does not close");
+    return r;
+}
+
+static void trace(void *ctx, Simplex *s) {
+    Trial *t=ctx;
+    if (t->visits++ || s->n_ports>256 || !s->resolved || s->plain) refuse("a different writing path");
+    t->wave=s->wave;
+    size_t base[256], cells[256];
+    simplex_drives(s,base);
+    enter(t);
+    const size_t x=t->symbol, p=x<s->port_of_len?s->port_of[x]:NONE;
+    t->flow=p==NONE?0:s->flow[p];
+    t->base=interval(s,base,NULL,x);
+    printf(" %zu,%zu,%zu,%zu,%zu,%zu,%zu",t->flow,t->base.lower,t->base.width,
+           t->episode,t->age,t->entry,t->paths);
+    for (size_t k=0;k<2;k++) {
+        routes(t,s,base,cells,k!=0);
+        Interval r=interval(s,cells,base,x);
+        printf(",%zu,%zu",r.lower,r.width);
+    }
+    Simplex other=*s;
+    for (size_t k=0;k<2;k++) {
+        other.accept=k ? s->wave : 0;
+        simplex_drives(&other,cells);
+        printf(",%zu",interval(s,cells,NULL,x).width);
+    }
+    size_t xy[256];
+    routes(t,s,cells,xy,false);
+    Interval r=interval(s,xy,cells,x);
+    printf(",%zu,%zu,%zu",interval(s,cells,NULL,x).lower,r.lower,r.width);
+}
+
+/* Comparing a letter against the surviving paths occurs only
+ * after the ordinary writer has charged and followed that letter. */
+static void follow(Trial *t) {
+    if (!t->age) return;
+    if (!t->base.width) {
+        t->paths=t->age=t->entry=0;
+        return;
+    }
+    size_t kept=0;
+    for (size_t i=0;i<t->paths;i++) {
+        Path v=t->path[i];
+        if (v.length>t->age && t->spell[v.start+t->age]==t->symbol) t->path[kept++]=v;
+    }
+    t->paths=kept;
+    if (kept) t->age++;
+    else t->age=t->entry=0;
+}
+
+/* At a boundary L and U are the two cumulative widths. Compute
+ * floor(((W-k)L+kU)/W) first, where k=floor(W a/(a+b)).
+ * The fractional part of the share can cross at most one cell.
+ * Test the two integer products only if a crossing is possible. */
+typedef struct {
+    Count sum, residue, a, b, tmp;
+    size_t wave, share;
+} Split;
+
+static void scale(Count *out, const Count *c, size_t x, Count *tmp) {
+    count_of(tmp,x);
+    count_multiply(out,c,tmp);
+}
+
+static void split_open(Split *p, const Count *a, const Count *b, size_t wave) {
+    p->wave=wave;
+    count_add(&p->sum,a,b);
+    scale(&p->a,a,wave,&p->tmp);
+    count_divide(&p->b,&p->residue,&p->a,&p->sum);
+    if (p->b.n>1) refuse("a posterior larger than a register");
+    p->share=p->b.n?p->b.limb[0]:0;
+    if (p->share>wave) refuse("a posterior larger than a wave");
+}
+
+static size_t boundary(Split *p, size_t lower, size_t upper) {
+    size_t k=p->share, w=p->wave;
+    Wide n=(Wide)(w-k)*lower+(Wide)k*upper;
+    size_t q=(size_t)(n/w), r=(size_t)(n%w);
+    if (!p->residue.n || lower==upper) return q;
+    bool up=upper>lower;
+    size_t gap=up?upper-lower:lower-upper, need=up?w-r:r;
+    if (gap<=need) return q;
+    scale(&p->a,&p->residue,gap,&p->tmp);
+    scale(&p->b,&p->sum,need,&p->tmp);
+    Way side=count_order(&p->a,&p->b);
+    if (up && side!=BELOW) return q+1;
+    if (!up && side==ABOVE) return q-1;
+    return q;
+}
+
+static void split_free(Split *p) {
+    count_free(&p->sum),count_free(&p->residue);
+    count_free(&p->a),count_free(&p->b),count_free(&p->tmp);
+}
+
+static void pool(Split *p, size_t n, const size_t *base, const size_t *upper, size_t *out) {
+    size_t left=0,right=0,given=0;
+    for (size_t i=0;i<n;i++) {
+        left+=base[i],right+=upper[i];
+        size_t b=boundary(p,left,right);
+        if (b<given) refuse("a reversed prefix");
+        out[i]=b-given;
+        if (out[i]<(base[i]<upper[i]?base[i]:upper[i]) ||
+            out[i]>(base[i]>upper[i]?base[i]:upper[i])) refuse("a crossing outside its parents");
+        given=b;
+    }
+    if (given!=p->wave) refuse("a missing cell");
+}
+
+enum Law { ORDINARY, RETAIN, RELEASE, RESET, SPELLING, TIME_PATH, BOTH, LAWS };
+static const char *name[]={"issued","retain","release","reset","path","time-path","both"};
+
+typedef struct {
+    Trial t;
+    enum Law law;
+    Count upper, lower;
+    Split split;
+    Choice next;
+    size_t active, changed, exhausted;
+} FreeReading;
+
+static void choose(void *ctx, Simplex *s) {
+    FreeReading *r=ctx;
+    Trial *t=&r->t;
+    if (t->visits++ || s->n_ports>256 || !s->resolved || s->plain) refuse("a different writing path");
+    t->wave=s->wave;
+    size_t ordinary[256], alternative[256], guided[256], combined[256];
+    simplex_drives(s,ordinary);
+    const size_t *base=ordinary;
+    if (r->law==RELEASE || r->law==BOTH || r->law==RETAIN) {
+        Simplex v=*s;
+        v.accept=r->law==RETAIN?0:s->wave;
+        simplex_drives(&v,alternative);
+        base=alternative;
+    }
+    if (r->law==SPELLING || r->law==TIME_PATH || r->law==BOTH || r->law==RESET) enter(t);
+    const size_t *chosen=base;
+    if (t->age) {
+        r->active++;
+        routes(t,s,base,guided,r->law==TIME_PATH);
+        if (t->age==1 || r->law==RESET) {
+            count_of(&r->upper,t->entry);
+            count_of(&r->lower,s->wave-t->entry);
+        }
+        split_open(&r->split,&r->upper,&r->lower,s->wave);
+        pool(&r->split,s->n_ports,base,guided,combined);
+        chosen=combined;
+    }
+    r->exhausted+=s->remainder<s->wave && !s->n_places;
+    size_t p=simplex_pick(s,chosen);
+    if (!ordinary[p] || !chosen[p]) refuse("an unsupported decision");
+    size_t x=s->port_sym[p];
+    if (t->age) {
+        scale(&r->upper,&r->upper,guided[p],&r->split.tmp);
+        scale(&r->lower,&r->lower,base[p],&r->split.tmp);
+    }
+    r->changed+=chosen[p]!=ordinary[p];
+    t->symbol=r->next.symbol=x;
+    t->flow=s->flow[p],t->base.width=ordinary[p];
+}
+
+static void write_row(Athena *a, const char *label, const char *reference, enum Law law) {
+    Holarchy *h=&a->h;
+    Simplex *s=&h->lv->m;
+    size_t n=0;
+    /* Identical horizon to ask_row. Only its length is used. */
+    for (const char *c=reference; *c && *c!='\n'; c++)
+        n+=!(c[0]=='\\' && (c[1]=='n' || c[1]=='t'));
+    FreeReading r={.t.h=h,.law=law};
+    s->traced=choose,s->trace_self=&r;
+    printf("%s\t%s\t",label,name[law]);
+    for (size_t j=0;j<n+n/2+8;j++) {
+        r.t.visits=0;
+        holarchy_clamp(h,&r.next);
+        if (r.t.visits!=1 || r.t.flow!=r.next.flow || r.t.base.width!=r.next.arc)
+            refuse("a different baseline during a free choice");
+        if (r.next.symbol>255) refuse("a non-octet choice");
+        printf("%02zx",r.next.symbol);
+        follow(&r.t);
+    }
+    printf("\t%zu\t%zu\t%zu\t%zu\n",r.t.episode,r.active,r.changed,r.exhausted);
+    count_free(&r.upper),count_free(&r.lower),split_free(&r.split);
+    free(r.t.path),free(r.t.spell);
+    s->traced=NULL,s->trace_self=NULL;
+}
+
+static void row(Athena *a,char *line,enum Law law) {
+    Holarchy *h=&a->h;
+    Trial t={.h=h};
+    char *prompt=strchr(line,'\t'),*next=prompt?strchr(prompt+1,'\t'):NULL;
+    if (!prompt || !next || prompt==line) refuse("a label, prompt and continuation");
+    *prompt++=0,*next++=0;
+    panel_afresh(a);
+    h->prompt_at=h->hold.n_seq;
+    holarchy_reset(h);
+    while (*prompt) {
+        if (*prompt=='\\' && (prompt[1]=='n'||prompt[1]=='t')) {
+            holarchy_hear(h,prompt[1]=='n'?'\n':'\t');
+            prompt+=2;
+        } else holarchy_hear(h,(unsigned char)*prompt++);
+    }
+    if (law!=LAWS) { write_row(a,line,next,law); return; }
+    Simplex *s=&h->lv[0].m;
+    s->trace_self=&t;
+    s->traced=trace;
+    fputs(line,stdout);
+    while (*next && *next!='\n') {
+        size_t x=(unsigned char)*next++;
+        if (x=='\\' && (*next=='n'||*next=='t'||*next=='0'||*next=='1')) {
+            x=*next=='n'?'\n':*next=='t'?'\t':(size_t)(*next-'0');
+            next++;
+        }
+        if (x<=1) x+=a->made.first;
+        t.symbol=x,t.visits=0;
+        Choice c={.symbol=x};
+        holarchy_clamp(h,&c);
+        if (t.visits!=1 || c.arc!=t.base.width || t.flow!=c.flow) refuse("the reader changed the choice");
+        follow(&t);
+    }
+    free(t.path),free(t.spell);
+    s->trace_self=NULL,s->traced=NULL;
+    putchar('\n');
+}
+
+/* Bound the number of copy-on-write snapshots and keep output in
+ * input order, including when a long response spans pipe capacity. */
+typedef struct { pid_t pid; FILE *out; } Work;
+
+static void collect(Work w) {
+    int status=0;
+    if (waitpid(w.pid,&status,0)!=w.pid || !WIFEXITED(status) || WEXITSTATUS(status))
+        refuse("an interrupted question");
+    if (fseek(w.out,0,SEEK_SET)) refuse("a question spool");
+    char buf[4096];
+    size_t n;
+    while ((n=fread(buf,1,sizeof buf,w.out))) if (fwrite(buf,1,n,stdout)!=n) refuse("a report");
+    if (ferror(w.out)||fclose(w.out)||fflush(stdout)) refuse("a report");
+}
+
+/* Compare the carried crossing with direct division. Scaling
+ * both capitals by a long common factor must leave every endpoint. */
+static void check_split(void) {
+    Count a={0},b={0};
+    Split s={0};
+    for (size_t w=1;w<=12;w++) for (size_t i=0;i<=w;i++) for (size_t j=0;j<=w;j++) {
+        if (!(i+j)) continue;
+        count_of(&a,i), count_of(&b,j);
+        split_open(&s,&a,&b,w);
+        for (size_t l=0;l<=w;l++) for (size_t u=0;u<=w;u++)
+            if (boundary(&s,l,u)!=(j*l+i*u)/(i+j)) refuse("a crossed boundary");
+    }
+    size_t w=(size_t)1<<32;
+    for (size_t k=0;k<33;k++) {
+        size_t i=(w+3)*k+1, j=(w-1)*(32-k)+3;
+        count_of(&a,i), count_of(&b,j);
+        for (size_t n=0;n<17;n++)
+            scale(&a,&a,w-1,&s.tmp), scale(&b,&b,w-1,&s.tmp);
+        split_open(&s,&a,&b,w);
+        for (size_t t=0;t<=16;t++) {
+            size_t l=w*t/16, u=w-l;
+            if (boundary(&s,l,u)!=(size_t)(((Wide)j*l+(Wide)i*u)/(i+j))) refuse("a long crossing");
+        }
+    }
+    count_free(&a), count_free(&b), split_free(&s);
+}
+
+typedef struct {
+    const Simplex *s;
+    size_t port[256], *context;
+} Paid;
+
+static void record_face(void *ctx,size_t v,size_t sym,size_t n) {
+    Paid *r=ctx;
+    const Simplex *s=r->s;
+    size_t p=sym<s->port_of_len?s->port_of[sym]:NONE;
+    if (v>=s->n_v || field_of(&s->vx,v,V_DEPTH)<=1 || p>=256 || !n) refuse("a face outside the chain");
+    r->port[p]+=n, r->context[v]+=n;
+}
+
+/* Compare the sparse payment of each active vertex to the
+ * decrease in the full writer's wave at precisely that vertex. */
+static void check_faces(void) {
+    Simplex s;
+    simplex_init(&s,NULL);
+    s.deep_most=9;
+    const char *line="one two three. one two four. one two three. ";
+    for (size_t n=0;n<8;n++) for (const char *p=line;*p;p++) simplex_learn(&s,(unsigned char)*p);
+    size_t live=0;
+    for (const char *p=line;*p;p++) {
+        size_t port=s.port_of[(unsigned char)*p], share=1731;
+        simplex_lend_share(&s,0,&port,&share,1);
+        Paid r={.s=&s,.context=nought(s.n_v,sizeof *r.context)};
+        Simplex before=s;
+        size_t due=simplex_visit_faces(&s,record_face,&r);
+        if (s.chain!=before.chain || s.chain_len!=before.chain_len || s.tube_len!=before.tube_len ||
+            s.remainder!=before.remainder) refuse("a reading changed the medium");
+        simplex_flow(&s);
+        size_t total=0;
+        for (size_t k=0;k+1<s.chain_len;k++) {
+            size_t v=s.chain[k];
+            if (field_of(&s.vx,v,V_DEPTH)<=1) break;
+            if (r.context[v]!=s.chain_in[k]-s.chain_in[k+1]) refuse("an incorrect face payment");
+            total+=r.context[v];
+        }
+        if (total!=due) refuse("a missing face payment");
+        for (size_t i=0;i<s.n_ports;i++) if (r.port[i]>s.flow[i]) refuse("a double payment");
+        live+=due!=0;
+        free(r.context);
+        simplex_follow(&s,(unsigned char)*p);
+    }
+    if (!live) refuse("no active face");
+    simplex_free(&s);
+}
+
+int main(int argc,char **argv) {
+    if (argc==2 && !strcmp(argv[1],"check")) {
+        check_split();
+        check_faces();
+        return 0;
+    }
+    if (argc<3 || argc>3+LAWS)
+        refuse("usage: face_read STATE ROWS.tsv [issued retain release reset path time-path both]");
+    enum Law laws[LAWS]={LAWS};
+    size_t readings=argc>3?(size_t)argc-3:1;
+    for (int i=3;i<argc;i++) {
+        enum Law j=ORDINARY;
+        while (j<LAWS && strcmp(argv[i],name[j])) j++;
+        if (j==LAWS) refuse("an unknown reading");
+        laws[i-3]=j;
+    }
+    FILE *f=fopen(argv[1],"rb");
+    char version[sizeof ATHENA_FORMAT];
+    size_t m[7];
+    if (!f || fread(version,1,sizeof version,f)!=sizeof version || memcmp(version,ATHENA_FORMAT,sizeof version) ||
+        fread(m,sizeof *m,7,f)!=7 || m[0]!=2 || fclose(f)) refuse("a two-level state");
+    Made made={m[0],m[1],m[2],m[3],m[4]!=0,m[5]!=0,m[6]!=0};
+    Athena a;
+    Card *card=card_here();
+    Crew *crew=crew_open(1);
+    athena_init(&a,crew,card,made);
+    athena_know(&a,NULL,NULL);
+    a.st.reading=true,a.rings.card_only=true;
+    athena_load(&a,argv[1]);
+    holarchy_ask(&a.h,true);
+    panel_keep(&a);
+    char *line=NULL;
+    size_t room=0,n=0;
+    FILE *panel=fopen(argv[2],"r");
+    if (!panel) refuse("the input rows");
+    enum { JOBS=4 };
+    Work jobs[JOBS];
+    size_t sent=0, done=0;
+    while (getline(&line,&room,panel)>=0) {
+        for (size_t i=0;i<readings;i++) {
+            if (sent-done==JOBS) collect(jobs[done++%JOBS]);
+            FILE *out=tmpfile();
+            if (!out) refuse("a question spool");
+            pid_t p=fork();
+            if (p<0) refuse("a question worker");
+            if (!p) {
+                crew_loose(crew);
+                if (dup2(fileno(out),STDOUT_FILENO)<0) refuse("a report");
+                row(&a,line,laws[i]);
+                _exit(fflush(stdout) || ferror(stdout) ? 1 : 0);
+            }
+            jobs[sent++%JOBS]=(Work){p,out};
+        }
+        n++;
+        if (!(n%10)) fprintf(stderr,"measured %zu questions dispatched\n",n);
+    }
+    while (done<sent) collect(jobs[done++%JOBS]);
+    fprintf(stderr,"measured %zu questions, %zu readings\n",n,sent);
+    if (ferror(panel)||!n||fclose(panel)) refuse("a complete panel");
+    free(line);
+    athena_free(&a);
+    card_close(card);
+    crew_close(crew);
+    return 0;
+}

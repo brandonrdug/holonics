@@ -25,7 +25,7 @@ KERNELS  := $(wildcard src/*/*.card.c)
 LIB      := $(wildcard src/*/*.c)
 HEADERS  := $(wildcard src/*/*.h)
 IMAGES   := $(addprefix build/card/,$(notdir $(KERNELS:.card.c=.ptx)))
-PROGRAMS := numbers simplex waves holarchy hold rings transport athena
+PROGRAMS := numbers simplex waves holarchy hold rings transport athena face_read
 PANEL    := programs/panel.c programs/panel.h
 
 vpath %.card.c $(sort $(dir $(KERNELS)))
@@ -67,6 +67,8 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) card build/athena_m
 	python3 -I reference/simplex.py | diff - reference/SIMPLEX.txt
 	build/simplex | diff - reference/SIMPLEX.txt
 	build/sanitized/simplex | diff - reference/SIMPLEX.txt
+	build/face_read check
+	build/sanitized/face_read check
 	build/simplex card=here | diff - reference/SIMPLEX.txt
 	build/sanitized/simplex card=here | diff - reference/SIMPLEX.txt
 	python3 -I reference/holarchy.py | diff - reference/HOLARCHY.txt

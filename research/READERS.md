@@ -1603,3 +1603,10 @@ pitch-clock lattice, and gauge-invariant discrete Stokes holonomy), [Homeostasis
 [LiftedWedge](../lean/HolonicsResearch/HNN/LiftedWedge.lean) (unsigned two-rail lifted spacetime exterior wedge), and
 [MultiplicativeOdds](../lean/HolonicsResearch/HNN/MultiplicativeOdds.lean) (exact carried proportional division, commutative
 multiplicative odds with zero-veto, and collision-energy reduction).
+
+## Return times and oriented faces
+
+[What must survive a crossing?](CAUSAL_FACES.md) derives the two
+clocks, return-time pressure and the directed flux underlying a
+quadratic loss. It includes a standalone reader for an archived
+Athena that spends an upper forecast once across a spelling.
