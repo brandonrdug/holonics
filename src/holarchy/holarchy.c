@@ -853,7 +853,7 @@ static void knowers_enter(Holarchy *h, size_t k) { /* place k's state in every k
 
 typedef struct { Holarchy *h; const size_t *place; size_t n_sym, n_placed, n, ways; } Tellers;
 
-static bool tells_placed(const Holarchy *h, size_t j) { return h->knower[j].enter && !(h->knower[j].beside && h->knower[j].self == h->binder); }
+static bool tells_placed(const Holarchy *h, size_t j) { return h->knower[j].enter && !h->knower[j].beside; }
 
 /* The places a way apart, their knowers saying where each stands: the world's places lie in order, so a stretch of it that holds
  * all the saying (a school) is shared over every core and not left to one. */
@@ -877,7 +877,7 @@ static void knowers_tell_places(Holarchy *h, size_t n, const size_t *place) {
     size_t placed = 0, any_enter = 0, at_once = 1;
     for (size_t i = 0; i < h->n_knowers; i++) {
         any_enter += h->knower[i].enter != NULL, placed += tells_placed(h, i);
-        at_once &= !h->knower[i].enter || (h->knower[i].says_at && (!h->knower[i].beside || h->knower[i].self == h->binder));
+        at_once &= !h->knower[i].enter || h->knower[i].says_at != NULL;
     }
     for (size_t j = 0; j < h->n_knowers && any_enter && !m->n_ports; j++) /* nothing to tell yet: the moment begins all the same */
         if (h->knower[j].enter && h->knower[j].telling) h->knower[j].telling(h->knower[j].self, true), h->knower[j].telling(h->knower[j].self, false);

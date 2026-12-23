@@ -562,12 +562,99 @@ static void check_bridge(void) {
     holarchy_free(&h);
 }
 
+static void check_causal(void) {
+    /* Verify Level-2 CausalFaces:
+     * 1. O(M) AdmissionGate exact right-censoring invariance (p == q leaves deficits & theta identical).
+     * 2. Directed role-exchange on unseen entities (Vexa/Zorb swapped).
+     * 3. Zero-shot Tier-2 head-op transfer (met -> greeted trained only on spoke to -> greeted).
+     * 4. Immediate reunion discharge (resolved face never double-fires in the same clause).
+     * 5. Deterministic causal_io save/load round-trip equality. */
+    CausalGate g = {0};
+    size_t one = (size_t)1 << HOLD_FRACTION;
+    causal_gate_observe(&g, one >> 3, (one * 7) >> 3, one, false);
+    CausalGate before = g;
+    for (size_t i = 0; i < 64; i++) causal_gate_observe(&g, one >> 2, one >> 2, one, true);
+    if (memcmp(g.deficit, before.deficit, sizeof g.deficit) ||
+        causal_gate_theta(&g) != causal_gate_theta(&before))
+        refuse("causal gate violated right-censoring invariance");
+
+    Holarchy h;
+    holarchy_init(&h, 2);
+    Registers r;
+    holarchy_registers_init(&r, &h);
+    r.kinds = 256, r.any = true, r.space = ' ';
+    bool sep[256] = {0}, rest[256] = {0};
+    size_t said[256] = {0};
+    sep[' '] = sep['.'] = sep[','] = sep['\n'] = sep['('] = sep[')'] = true;
+    rest['.'] = rest['\n'] = true;
+    said['('] = 1, said[')'] = 2;
+    r.sep = sep, r.rest = rest, r.said = said;
+
+    CausalFaces cf;
+    causal_init(&cf, &h, &r);
+    cf.enabled = true;
+    char buf[256];
+    /* Zipf-like training mix: 64 distinct entity pairs + varied filler clauses so
+     * function glue ('the','to') has c*256>=N, verbs ('gave','thanked','spoke','greeted')
+     * have c^3>=N & c*256<N, and entity names stay carriers (c*256<N). */
+    for (size_t i = 0; i < 64; i++) {
+        snprintf(buf, sizeof buf, "A%zu gave the book to B%zu. B%zu thanked A%zu.\n\n", i, i, i, i);
+        for (const char *c = buf; *c; c++) causal_feed(&cf, (unsigned char)*c, true);
+        snprintf(buf, sizeof buf, "The C%zu spoke to the D%zu. The D%zu greeted the C%zu.\n\n", i, i, i, i);
+        for (const char *c = buf; *c; c++) causal_feed(&cf, (unsigned char)*c, true);
+        for (size_t f = 0; f < 32; f++) {
+            snprintf(buf, sizeof buf, "The X%zu_%zu went to the Y%zu_%zu with Z%zu_%zu in the park.\n\n", i, f, i, f, i, f);
+            for (const char *c = buf; *c; c++) causal_feed(&cf, (unsigned char)*c, true);
+        }
+    }
+    /* Role-exchange on brand-new unseen entities Vexa & Zorb */
+    const unsigned char *sp = NULL;
+    size_t slen = 0, conf = 0;
+    causal_reset(&cf);
+    for (const char *c = "Vexa gave the orb to Zorb. Zorb thanked "; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
+    if (causal_query_here(&cf, &conf, &sp, &slen) == NONE || conf <= (one >> 1) || slen != 4 || memcmp(sp, "Vexa", 4))
+        refuse("causal failed forward unseen-entity binding");
+    causal_reset(&cf);
+    for (const char *c = "Zorb gave the orb to Vexa. Vexa thanked "; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
+    if (causal_query_here(&cf, &conf, &sp, &slen) == NONE || conf <= (one >> 1) || slen != 4 || memcmp(sp, "Zorb", 4))
+        refuse("causal failed role-swapped unseen-entity binding");
+    /* Zero-shot Tier-2 head-op transfer (met -> greeted) + immediate discharge after Orin arrives */
+    causal_reset(&cf);
+    for (const char *c = "Orin met Lyra. Lyra greeted "; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
+    if (causal_query_here(&cf, &conf, &sp, &slen) == NONE || conf <= (one >> 1) || slen != 4 || memcmp(sp, "Orin", 4))
+        refuse("causal failed zero-shot head-op transfer");
+    for (const char *c = "Orin "; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
+    if (causal_query_here(&cf, &conf, &sp, &slen) != NONE)
+        refuse("causal failed immediate reunion discharge");
+    /* Save/load round-trip equality */
+    FILE *tmp = tmpfile();
+    if (!tmp) refuse("causal tmpfile");
+    causal_io(&(Io){tmp, true}, &cf);
+    rewind(tmp);
+    CausalFaces cf2;
+    causal_init(&cf2, &h, &r);
+    causal_io(&(Io){tmp, false}, &cf2);
+    fclose(tmp);
+    if (cf2.n_laws != cf.n_laws || cf2.n_frames != cf.n_frames || causal_gate_theta(&cf2.gate) != causal_gate_theta(&cf.gate))
+        refuse("causal_io round-trip mismatch");
+    causal_reset(&cf2);
+    for (const char *c = "Vexa gave the orb to Zorb. Zorb thanked "; *c; c++) causal_feed(&cf2, (unsigned char)*c, false);
+    if (causal_query_here(&cf2, &conf, &sp, &slen) == NONE || slen != 4 || memcmp(sp, "Vexa", 4))
+        refuse("causal_io loaded query mismatch");
+    causal_free(&cf2);
+    causal_free(&cf);
+    r.sep = NULL, r.rest = NULL, r.said = NULL;
+    holarchy_registers_free(&r);
+    holarchy_free(&h);
+}
+
 int main(int argc,char **argv) {
     if (argc==2 && !strcmp(argv[1],"check")) {
         check_split();
         check_faces();
         check_visit_after();
         check_bridge();
+        check_causal();
         return 0;
     }
     if (argc<3 || argc>3+LAWS)
@@ -584,7 +671,8 @@ int main(int argc,char **argv) {
     char version[sizeof ATHENA_FORMAT];
     size_t m[7];
     if (!f || fread(version,1,sizeof version,f)!=sizeof version ||
-        (memcmp(version,ATHENA_FORMAT,sizeof version) && memcmp(version,ATHENA_PREVIOUS,sizeof version)) ||
+        (memcmp(version,ATHENA_FORMAT,sizeof version) && memcmp(version,ATHENA_PREVIOUS,sizeof version) &&
+         memcmp(version,ATHENA_LEGACY,sizeof version)) ||
         fread(m,sizeof *m,7,f)!=7 || m[0]!=2 || fclose(f)) refuse("a two-level state");
     Made made={m[0],m[1],m[2],m[3],m[4]!=0,m[5]!=0,m[6]!=0};
     Athena a;

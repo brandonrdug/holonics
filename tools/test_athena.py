@@ -477,7 +477,7 @@ class Fixture(unittest.TestCase):
         self.assertEqual(checkpoint.history(self.root)[0]["moments"],"3")
         (self.root/"state").write_bytes(state.replace(checkpoint.FORMAT,checkpoint.PREVIOUS))
         self.assertEqual(checkpoint.history(self.root)[0]["moments"],"3")
-        for data in [b"",state[:-1],state.replace(b"abc",b"xyz"),state.replace(b"state-7",b"state-5")]:
+        for data in [b"",state[:-1],state.replace(b"abc",b"xyz"),state.replace(checkpoint.FORMAT,b"athena-state-5\0")]:
             (self.root/"state").write_bytes(data)
             with self.assertRaises(ValueError):
                 checkpoint.history(self.root)

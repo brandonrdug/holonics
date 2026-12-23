@@ -41,6 +41,7 @@
 #include "holarchy/exposure.h"
 #include "holarchy/prerequisites.h"
 #include "holarchy/bridge.h"
+#include "holarchy/causal.h"
 
 typedef struct {
     size_t at, held, heard;
@@ -378,6 +379,7 @@ typedef struct Registers {
 void holarchy_registers_init(Registers *r, Holarchy *h);
 void holarchy_registers_free(Registers *r);
 Knower holarchy_registers(Registers *r);
+Knower holarchy_causal(CausalFaces *cf);
 size_t holarchy_registers_edges(const Registers *r, size_t *hits, size_t *tries); /* how many edges, and their hits and tries */
 size_t holarchy_registers_units(const Registers *r); /* how many units it has heard whole */
 /* The binder written whole (io->out), or read back into one made as it was (holarchy_registers_init, the caller's fields set): its
