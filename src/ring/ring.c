@@ -4365,11 +4365,40 @@ static size_t rowed(const Steps *s, const Course *c) {
 
 size_t steps_said(Steps *s) { return steps_said_at(s, s->here); }
 
-/* The kind the kept tries say, or the row (into *row, true): the tries first. */
+/* The kind the kept tries say, or the row (into *row, true): the tries first.
+ * Under calibrated pricing, algebraic code tries (a pair with a numeral scale)
+ * strictly supersede lexical table tries so a high-frequency table cannot
+ * silence or displace an exact code answer. */
+/* Collect distinct (rest, reveal) pairs with a kept positional numeral scale so
+ * calibrated code-vs-lexical checks run in O(n_kept) instead of O(n_kept^2). */
+static size_t collect_scales(const Steps *s, size_t scales[SPAN_PLACES][1 + 1]) {
+    size_t n = 0;
+    for (size_t k = 0; k < s->n_kept && n < SPAN_PLACES; k++) {
+        Try *t = &s->tries[s->kept[k]];
+        if (t->read != READ_PLACED || t->dead || !digits(s, t)) continue;
+        bool dup = false;
+        for (size_t q = 0; q < n; q++)
+            if (scales[q][0] == t->rest && scales[q][1] == t->reveal) { dup = true; break; }
+        if (!dup) scales[n][0] = t->rest, scales[n++][1] = t->reveal;
+    }
+    return n;
+}
+
+static bool has_scale(const Steps *s, const size_t scales[SPAN_PLACES][1 + 1], size_t n_scales, size_t z, size_t r) {
+    for (size_t q = 0; q < n_scales; q++)
+        if (scales[q][0] == z && scales[q][1] == r) return true;
+    return n_scales == SPAN_PLACES && numerals(s, z, r) != NONE;
+}
+
+static bool better_try(const Steps *s, const Try *a, const Try *b) {
+    if (s->calibrated && a->code != b->code) return a->code;
+    return a->foretold > b->foretold;
+}
+
 static size_t said_how(const Steps *s, size_t place, bool *row, size_t *who) { /* who: the try that says, or NONE */
     size_t said = NONE, most = 0;
     *who = NONE;
-    bool apart = false;
+    bool apart = false, said_code = false;
     *row = false;
     if (place >= s->n_place) return NONE; /* a place that has heard nothing */
     const Course *cp = &s->place[place];
@@ -4382,6 +4411,8 @@ static size_t said_how(const Steps *s, size_t place, bool *row, size_t *who) { /
         }
         for (size_t w = 0; w < (1 << 1 << 1); w++) rev_hit |= present[w] & s->reveal_mask[w], dig_hit |= present[w] & s->digit_mask[w];
     }
+    size_t scales[SPAN_PLACES][1 + 1], n_scales = 0;
+    if (s->calibrated && !(s->tellers && s->told)) n_scales = collect_scales(s, scales);
     size_t seen[SPAN_PLACES][1 + 1 + 1 + 1], n_seen = 0; /* the stretches' places in the line, read once a rest and reveal (the kept
                                                          * tries are many on few pairs: 511 kept after 268 MB of the web, read each
                                                          * at every place, held a moment a second) */
@@ -4390,8 +4421,12 @@ static size_t said_how(const Steps *s, size_t place, bool *row, size_t *who) { /
         size_t which = s->tellers && s->told ? s->told[k] : s->kept[k];
         const Try *t = &s->tries[which];
         if (t->dead) continue; /* a retirement at the most recent doubling can still be on the list */
-        if (s->tellers && s->told && said != NONE && t->foretold < most) break; /* by what they foretold, most first: none after can
-                                                                                * change what is said (many places telling at once) */
+        bool code = s->calibrated ? (s->tellers && s->told ? t->code : has_scale(s, scales, n_scales, t->rest, t->reveal)) : false;
+        if (s->tellers && s->told && said != NONE) {
+            if (said_code && !code) break;
+            if (code == said_code && t->foretold < most) break;
+        }
+        if (said_code && !code) continue;
         if (fast && !(present[t->reveal / SPAN_PLACES] & ((size_t)1 << (t->reveal % SPAN_PLACES)))) continue;
         size_t j = 0, from, at;
         while (j < n_seen && (seen[j][0] != t->rest || seen[j][1] != t->reveal)) j++;
@@ -4410,8 +4445,9 @@ static size_t said_how(const Steps *s, size_t place, bool *row, size_t *who) { /
         if (at == NONE || (s->calibrated && at == from)) continue;
         size_t y = foretold(s, &s->place[place], &s->tries[which], from, at), told = t->foretold;
         if (y == NONE) continue;
-        if (said == NONE || told > most) said = y, most = told, apart = false, *who = which;
-        else if (told == most && y != said) apart = true;
+        if (said == NONE || (code && !said_code) || (code == said_code && told > most))
+            said = y, most = told, said_code = code, apart = false, *who = which;
+        else if (code == said_code && told == most && y != said) apart = true;
     }
     if (said == NONE && !apart && (!fast || dig_hit)) said = rowed(s, cp), *row = said != NONE, *who = NONE;
     if (apart) *who = NONE;
@@ -4536,20 +4572,24 @@ static void steps_telling(void *self, bool many) { /* before many places tell at
         if (s->told_at != s->kept_gen + 1 || s->told_limit != limit) {
             for (size_t k = 0; k < s->n_kept; k++)
                 if (s->tries[s->kept[k]].read >= READ_WHOLE && !s->tries[s->kept[k]].dead) (void)lefts(s, &s->tries[s->kept[k]], true), held_columns(&s->tries[s->kept[k]]);
+            if (s->calibrated) {
+                size_t scales[SPAN_PLACES][1 + 1], n_scales = collect_scales(s, scales);
+                for (size_t k = 0; k < s->n_kept; k++) {
+                    Try *t = s->tries + s->kept[k];
+                    t->code = !t->dead && has_scale(s, scales, n_scales, t->rest, t->reveal);
+                }
+            }
             if (s->n_kept) { /* only the binary places heard can speak at once, in stable order */
                 s->told = room_for(s->told, &s->told_cap, limit + 1, sizeof *s->told);
                 for (size_t k = 0; k < s->n_kept; k++) {
-                    size_t at = k, f = s->tries[s->kept[k]].foretold;
+                    size_t at = k;
+                    const Try *tk = s->tries + s->kept[k];
                     if (at >= limit) {
-                        if (!limit || f <= s->tries[s->told[limit - 1]].foretold) continue;
+                        if (!limit || !better_try(s, tk, s->tries + s->told[limit - 1])) continue;
                         at = limit - 1;
                     }
-                    while (at && s->tries[s->told[at - 1]].foretold < f) s->told[at] = s->told[at - 1], at--;
+                    while (at && better_try(s, tk, s->tries + s->told[at - 1])) s->told[at] = s->told[at - 1], at--;
                     s->told[at] = s->kept[k];
-                }
-                if (s->calibrated) for (size_t k = 0; k < limit; k++) {
-                    Try *t = s->tries + s->told[k];
-                    t->code = numerals(s, t->rest, t->reveal) != NONE;
                 }
             }
             s->row_num = NONE, s->has_product = false, s->reveal_all = false;

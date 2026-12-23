@@ -23,6 +23,13 @@ enum {
 };
 
 enum {
+    CF_END_REST,
+    CF_END_SPACE,
+    CF_END_MARK,
+    CF_END_KINDS
+};
+
+enum {
     CF_DELAY_BINS   = (1 << 1 << 1) + 1,
     CF_GRID_M       = 1 << (1 << 1 << 1),
     CF_MAX_OPEN     = (1 << (1 << 1 << 1)) + (1 << (1 + 1 + 1)),
@@ -47,6 +54,7 @@ typedef struct {
 
 typedef struct {
     size_t counts[1 + 1][CF_DELAY_BINS][CF_OUTCOMES];
+    size_t end_counts[1 + 1][CF_END_KINDS];
 } CausalLaw;
 
 typedef struct {
@@ -74,6 +82,7 @@ typedef struct {
     size_t word_len, open_brk;
     bool apart, prev_rest;
     size_t active_reg, active_pos, remaining;
+    size_t active_end[CF_END_KINDS];
 } CausalPlace;
 
 typedef struct CausalFaces {

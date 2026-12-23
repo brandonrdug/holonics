@@ -191,6 +191,7 @@ static size_t unit_locale_scale(const Holarchy *h, const FaceBridge *fb, size_t 
 typedef struct {
     const Holarchy *h;
     FaceBridge *fb;
+    bool words_only;
 } VisitCtx;
 
 static void visit_unit(void *ctx, size_t v, size_t u, size_t cells) {
@@ -204,6 +205,7 @@ static void visit_unit(void *ctx, size_t v, size_t u, size_t cells) {
     size_t at = l->unit_node[u];
     const Spelling *leaf = l->runs.node + at;
     bool is_sep = !leaf->parent && cut_of(h, leaf->sym) == CUT_SEP;
+    if (is_sep && vc->words_only) return;
     if (!is_sep) {
         for (size_t x = at; x; x = l->runs.node[x].parent) {
             size_t sym = l->runs.node[x].sym;
@@ -265,8 +267,12 @@ void bridge_prepare(Holarchy *h) {
 
     const Simplex *up = &h->lv[1].m;
     size_t pending = !at ? NONE : sep_u;
-    VisitCtx vc = {h, fb};
+    VisitCtx vc = {h, fb, false};
     (void)simplex_visit_after(up, pending, false, false, visit_unit, &vc);
+    if (!fb->unit_used) {
+        vc.words_only = true;
+        (void)simplex_visit_after(up, pending, false, true, visit_unit, &vc);
+    }
     BridgeWide eff = fb->unit_used ? finalize_units(h, fb) : 0;
     if (eff) {
         size_t K = eff > up->wave ? up->wave : (size_t)eff;

@@ -1042,12 +1042,15 @@ KERNEL simplex_pack_copy(MomentOps o) {
 }
 
 /* Lane t: below the edges' words, word t back into the edges' pool; below the faces, face t; below the vertices, vertex t's runs
- * where they now lie. */
+ * where they now lie (cblock: 0 edges, 1 faces, else both). */
 KERNEL simplex_pack_back(MomentOps o) {
     size_t t = thread_index();
     if (t < o.from) at(o.ex)[t] = at(o.cvx)[t];
     if (t < o.to) FC(t) = at(o.cvx)[o.cbin + t];
-    if (t < o.n_v) vput(o, t, M_EDGES, at(o.cmark)[t]), vput(o, t, M_FACES, at(o.cto)[t]);
+    if (t < o.n_v) {
+        if (o.cblock != 1) vput(o, t, M_EDGES, at(o.cmark)[t]);
+        if (o.cblock != 0) vput(o, t, M_FACES, at(o.cto)[t]);
+    }
 }
 
 static size_t asked_edges(MomentOps o, size_t v) { /* the ports asked of v by no earlier lane (simplex_moment_firsts) */

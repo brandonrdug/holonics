@@ -732,6 +732,109 @@ static void check_causal(void) {
         causal_free(&cfp);
     }
 
+    /* 9. Learned post-return boundary closure (CF_END_REST / CF_END_SPACE / CF_END_MARK)
+     *    and multi-arg chained return on unseen identifiers + causa2 round-trip. */
+    {
+        Holarchy hb;
+        holarchy_init(&hb, 2);
+        hb.lv[0].m.resolved = true;
+        Registers rb;
+        holarchy_registers_init(&rb, &hb);
+        rb.kinds = 256, rb.any = true, rb.space = ' ';
+        rb.sep = sep, rb.rest = rest, rb.said = said;
+        CausalFaces cfb;
+        causal_init(&cfb, &hb, &rb);
+        cfb.enabled = true;
+        /* Teach lv[0] separator flows so ' ', '.', '\n' are all live ports with ' ' dominant */
+        const char *seed =
+            "the fox met the cat. the cat greeted the fox. "
+            "def f(x):\n    return x\n"
+            "def g(x, y):\n    return x + y\n"
+            "Vexa is here and Zorb is there and price is high and width is wide and height is tall.\n";
+        for (size_t rep = 0; rep < 8; rep++)
+            for (const char *c = seed; *c; c++) simplex_learn(&hb.lv[0].m, (unsigned char)*c);
+        for (size_t i = 0; i < 64; i++) {
+            snprintf(buf, sizeof buf, "A%zu gave the book to B%zu. B%zu thanked A%zu.\n\n", i, i, i, i);
+            for (const char *c = buf; *c; c++) causal_feed(&cfb, (unsigned char)*c, true);
+            snprintf(buf, sizeof buf, "def fn%zu(p%zu):\n    return p%zu\n\n", i, i, i);
+            for (const char *c = buf; *c; c++) causal_feed(&cfb, (unsigned char)*c, true);
+            snprintf(buf, sizeof buf, "def sum%zu(u%zu, v%zu):\n    return u%zu + v%zu\n\n", i, i, i, i, i);
+            for (const char *c = buf; *c; c++) causal_feed(&cfb, (unsigned char)*c, true);
+            for (size_t f = 0; f < 16; f++) {
+                snprintf(buf, sizeof buf, "The X%zu_%zu went to the Y%zu_%zu with Z%zu_%zu.\n\n", i, f, i, f, i, f);
+                for (const char *c = buf; *c; c++) causal_feed(&cfb, (unsigned char)*c, true);
+            }
+        }
+        /* Helper: feed prompt into cfb + lv[0], drive causal_says through the returned word + closing boundary */
+        Knower ck = holarchy_causal(&cfb);
+        size_t tilt[256], st = 0;
+        hb.saying = true;
+        /* Case A: prose clause closure -> '.' beats ' ' */
+        causal_reset(&cfb);
+        simplex_reset_wave(&hb.lv[0].m);
+        const char *pa = "Vexa gave the book to Zorb. Zorb thanked ";
+        for (const char *c = pa; *c; c++) causal_feed(&cfb, (unsigned char)*c, false), simplex_follow(&hb.lv[0].m, (unsigned char)*c);
+        const char *wa = "Vexa";
+        for (size_t k = 0; wa[k]; k++) {
+            if (!ck.says(ck.self, tilt, 256, &st) || !tilt[(unsigned char)wa[k]]) refuse("causal_says missed prose return letter");
+            causal_feed(&cfb, (unsigned char)wa[k], false), simplex_follow(&hb.lv[0].m, (unsigned char)wa[k]);
+        }
+        if (!ck.says(ck.self, tilt, 256, &st)) refuse("causal_says missed prose end closure");
+        size_t sum_end = 0;
+        for (size_t k = 0; k < 256; k++) sum_end += tilt[k];
+        if (sum_end != cfb.places[cfb.here].remaining) refuse("causal_says end closure did not conserve remaining mass");
+        if (tilt[(unsigned char)'.'] <= tilt[(unsigned char)' ']) refuse("causal_says failed to prefer clause rest '.' over space");
+        /* Case B: 1-arg code return -> '\n' beats ' ' */
+        causal_reset(&cfb);
+        simplex_reset_wave(&hb.lv[0].m);
+        const char *pb = "def total_cost(price):\n    return ";
+        for (const char *c = pb; *c; c++) causal_feed(&cfb, (unsigned char)*c, false), simplex_follow(&hb.lv[0].m, (unsigned char)*c);
+        const char *wb = "price";
+        for (size_t k = 0; wb[k]; k++) {
+            if (!ck.says(ck.self, tilt, 256, &st) || !tilt[(unsigned char)wb[k]]) refuse("causal_says missed 1-arg code return letter");
+            causal_feed(&cfb, (unsigned char)wb[k], false), simplex_follow(&hb.lv[0].m, (unsigned char)wb[k]);
+        }
+        if (!ck.says(ck.self, tilt, 256, &st) || tilt[(unsigned char)'\n'] <= tilt[(unsigned char)' '])
+            refuse("causal_says failed to close 1-arg return with newline");
+        /* Case C: 2-arg code return -> arg0 ('width') prefers ' ', then chains into arg1 ('height') and closes with '\n' */
+        causal_reset(&cfb);
+        simplex_reset_wave(&hb.lv[0].m);
+        const char *pc = "def area(width, height):\n    return ";
+        for (const char *c = pc; *c; c++) causal_feed(&cfb, (unsigned char)*c, false), simplex_follow(&hb.lv[0].m, (unsigned char)*c);
+        const char *wc1 = "width";
+        for (size_t k = 0; wc1[k]; k++) {
+            if (!ck.says(ck.self, tilt, 256, &st) || !tilt[(unsigned char)wc1[k]]) refuse("causal_says missed 2-arg first return letter");
+            causal_feed(&cfb, (unsigned char)wc1[k], false), simplex_follow(&hb.lv[0].m, (unsigned char)wc1[k]);
+        }
+        if (!ck.says(ck.self, tilt, 256, &st) || tilt[(unsigned char)' '] <= tilt[(unsigned char)'\n'])
+            refuse("causal_says closed 2-arg first parameter prematurely instead of space");
+        for (const char *c = " + "; *c; c++) causal_feed(&cfb, (unsigned char)*c, false), simplex_follow(&hb.lv[0].m, (unsigned char)*c);
+        const char *wc2 = "height";
+        for (size_t k = 0; wc2[k]; k++) {
+            if (!ck.says(ck.self, tilt, 256, &st) || !tilt[(unsigned char)wc2[k]]) refuse("causal_says failed chained 2-arg second return");
+            causal_feed(&cfb, (unsigned char)wc2[k], false), simplex_follow(&hb.lv[0].m, (unsigned char)wc2[k]);
+        }
+        if (!ck.says(ck.self, tilt, 256, &st) || tilt[(unsigned char)'\n'] <= tilt[(unsigned char)' '])
+            refuse("causal_says failed to close chained 2-arg second return with newline");
+        hb.saying = false;
+        /* Verify causa2 round-trip preserves end_counts identically */
+        FILE *ctmp = tmpfile();
+        if (!ctmp) refuse("causa2 tmpfile");
+        causal_io(&(Io){ctmp, true}, &cfb);
+        rewind(ctmp);
+        CausalFaces cfb2;
+        causal_init(&cfb2, &hb, &rb);
+        causal_io(&(Io){ctmp, false}, &cfb2);
+        fclose(ctmp);
+        if (cfb2.n_laws != cfb.n_laws || memcmp(cfb2.laws, cfb.laws, cfb.n_laws * sizeof *cfb.laws))
+            refuse("causa2 round-trip lost end_counts");
+        causal_free(&cfb2);
+        causal_free(&cfb);
+        rb.sep = NULL, rb.rest = NULL, rb.said = NULL;
+        holarchy_registers_free(&rb);
+        holarchy_free(&hb);
+    }
+
     /* Save/load round-trip equality */
     FILE *tmp = tmpfile();
     if (!tmp) refuse("causal tmpfile");
@@ -873,6 +976,127 @@ static void check_coherence_guards(void) {
     holarchy_free(&h);
 }
 
+/* Verify card_trim() + sequential compact_laid() (edges/faces packed independently at 1.5x,
+ * tail spans released and regrown cleanly, bit-exact with CPU non-laid Simplex). */
+static void check_card_trim(void) {
+    Card *card = card_here();
+    size_t sp = card_span(card);
+    size_t h1 = card_hold(card, sp, 65536);
+    unsigned char buf[4096], out[4096];
+    for (size_t i = 0; i < sizeof buf; i++) buf[i] = (unsigned char)((i * 7 + 3) & 255);
+    card_put(card, sp, buf, sizeof buf);
+    size_t h2 = card_trim(card, sp, sizeof buf);
+    if (h2 >= h1 || h2 < sizeof buf) refuse("card_trim failed to release tail pages");
+    card_get(card, out, sp, sizeof buf);
+    if (memcmp(buf, out, sizeof buf)) refuse("card_trim corrupted live prefix");
+    size_t h3 = card_hold(card, sp, 65536);
+    if (h3 < 65536) refuse("card_hold failed to regrow after trim");
+    card_put(card, sp + 32768, buf, sizeof buf);
+    card_get(card, out, sp + 32768, sizeof buf);
+    if (memcmp(buf, out, sizeof buf)) refuse("card_hold regrown region corrupted");
+    card_unspan(card, sp);
+
+    /* Laid Simplex multi-epoch compaction with pool repacking + trimming vs CPU reference */
+    Simplex laid_s, cpu_s;
+    simplex_init(&laid_s, NULL), simplex_init(&cpu_s, NULL);
+    laid_s.forgets = cpu_s.forgets = true;
+    laid_s.deep_most = cpu_s.deep_most = 6;
+    simplex_lay(&laid_s, card);
+    for (size_t ep = 0; ep < 6; ep++) {
+        for (size_t t = 0; t < 320; t++) {
+            size_t pl = 0, sym = (t * 13 + ep * 29) % 64;
+            Heard ho;
+            simplex_moment(&laid_s, 1, &pl, &sym, &ho);
+            simplex_step(&cpu_s, sym);
+        }
+        size_t keep = laid_s.n_v > 128 ? laid_s.n_v / 2 : laid_s.n_v;
+        simplex_compact(&laid_s, keep);
+        simplex_compact(&cpu_s, keep);
+    }
+    simplex_lay(&laid_s, NULL);
+    if (laid_s.n_v != cpu_s.n_v || laid_s.n_edges != cpu_s.n_edges || laid_s.n_faces != cpu_s.n_faces)
+        refuse("laid trim/sequential pack diverged from CPU compact");
+    simplex_free(&laid_s), simplex_free(&cpu_s);
+    card_close(card);
+}
+
+/* Verify calibrated Steps code-vs-lexical precedence: a higher-foretold lexical try on
+ * (rest=MINUS, reveal=3) eclipses a subtraction code try on (rest=REST, reveal=EQ) when
+ * uncalibrated, whereas under s.calibrated=true the algebraic code try strictly supersedes
+ * it in both single-place said_how() and multi-place steps_telling(). */
+static void emit_b6(Steps *s, size_t n) {
+    size_t rev[16], k = 0;
+    do { rev[k++] = n % 6, n /= 6; } while (n);
+    while (k--) steps_hear(s, rev[k]);
+}
+
+static void check_steps_code_precedence(void) {
+    enum { PLUS = 6, EQ = 7, REST = 8, MINUS = 9, L0 = 10, KINDS = 16 };
+    Steps s;
+    steps_init(&s, KINDS);
+    s.calibrated = true;
+    for (size_t i = 0; i < 360; i++) {
+        size_t idx = (i * 19 + 5) % (24 * 24), a = idx / 24, b = idx % 24;
+        emit_b6(&s, a), steps_hear(&s, PLUS), emit_b6(&s, b), steps_hear(&s, EQ), emit_b6(&s, a + b), steps_hear(&s, REST);
+    }
+    steps_weigh(&s);
+    for (size_t i = 0; i < 200; i++) {
+        size_t idx = (i * 41 + 3) % (55 * 55), a = idx / 55, b = idx % 55;
+        emit_b6(&s, a), steps_hear(&s, MINUS), emit_b6(&s, b), steps_hear(&s, EQ);
+        if (a >= b) emit_b6(&s, a - b);
+        else steps_hear(&s, MINUS), emit_b6(&s, b - a);
+        steps_hear(&s, REST);
+        if (i == 60 || i == 120) steps_weigh(&s);
+    }
+    size_t ks[] = {0, 1, 2, 4, 5};
+    for (size_t a = 0; a < 5; a++) for (size_t b = 0; b < 5; b++) for (size_t c = 0; c < 5; c++) {
+        steps_hear(&s, MINUS), steps_hear(&s, ks[a]), steps_hear(&s, ks[b]), steps_hear(&s, ks[c]), steps_hear(&s, 3);
+        steps_hear(&s, L0 + a), steps_hear(&s, L0 + b), steps_hear(&s, L0 + c);
+    }
+    for (size_t j = 0; j < 5; j++) for (size_t m = 0; m < 5; m++) {
+        steps_hear(&s, MINUS), steps_hear(&s, ks[j]), steps_hear(&s, ks[m]), steps_hear(&s, 3);
+        steps_hear(&s, L0 + j), steps_hear(&s, L0 + m);
+    }
+    steps_hear(&s, MINUS);
+    steps_weigh(&s);
+    /* Query 1 - 124_6 = -123_6: at step 4 after "-123", lexical try (foretold > sub) would emit L0+1
+     * when uncalibrated, while calibrated mode must let the subtraction code try emit REST. */
+    size_t q[] = {1, MINUS, 1, 2, 4, EQ};
+    size_t want[] = {MINUS, 1, 2, 3, REST};
+    Knower sk = steps_knower(&s);
+    sk.telling(sk.self, true);
+    /* Verify code tries are placed ahead of higher-foretold lexical tries in s.told */
+    bool seen_noncode = false;
+    size_t lim = hold_places(s.heard);
+    if (lim > s.n_kept) lim = s.n_kept;
+    for (size_t k = 0; k < lim; k++) {
+        if (!s.tries[s.told[k]].code) seen_noncode = true;
+        else if (seen_noncode) refuse("steps_telling placed lexical try ahead of code try");
+    }
+    steps_rest(&s);
+    for (size_t i = 0; i < 6; i++) steps_follow(&s, q[i]);
+    for (size_t i = 0; i < 5; i++) {
+        size_t got = steps_said(&s);
+        if (got != want[i]) refuse("lexical try eclipsed calibrated code try during bulk telling");
+        steps_follow(&s, got);
+    }
+    sk.telling(sk.self, false);
+    steps_rest(&s);
+    for (size_t i = 0; i < 6; i++) steps_follow(&s, q[i]);
+    for (size_t i = 0; i < 5; i++) {
+        size_t got = steps_said(&s);
+        if (got != want[i]) refuse("lexical try eclipsed calibrated code try during asking");
+        steps_follow(&s, got);
+    }
+    /* Confirm fixture is non-vacuous: disabling calibrated lets the higher-foretold lexical try eclipse REST */
+    s.calibrated = false;
+    steps_rest(&s);
+    for (size_t i = 0; i < 6; i++) steps_follow(&s, q[i]);
+    for (size_t i = 0; i < 4; i++) steps_follow(&s, want[i]);
+    if (steps_said(&s) == REST) refuse("fixture failed to build an eclipsing lexical try");
+    steps_free(&s);
+}
+
 int main(int argc,char **argv) {
     if (argc==2 && !strcmp(argv[1],"check")) {
         check_split();
@@ -882,6 +1106,8 @@ int main(int argc,char **argv) {
         check_causal();
         check_compact_ghost();
         check_coherence_guards();
+        check_card_trim();
+        check_steps_code_precedence();
         return 0;
     }
     if (argc<3 || argc>3+LAWS)
@@ -898,8 +1124,8 @@ int main(int argc,char **argv) {
     char version[sizeof ATHENA_FORMAT];
     size_t m[7];
     if (!f || fread(version,1,sizeof version,f)!=sizeof version ||
-        (memcmp(version,ATHENA_FORMAT,sizeof version) && memcmp(version,ATHENA_PREVIOUS,sizeof version) &&
-         memcmp(version,ATHENA_LEGACY,sizeof version)) ||
+        (memcmp(version,ATHENA_FORMAT,sizeof version) && memcmp(version,ATHENA_STATE8,sizeof version) &&
+         memcmp(version,ATHENA_PREVIOUS,sizeof version) && memcmp(version,ATHENA_LEGACY,sizeof version)) ||
         fread(m,sizeof *m,7,f)!=7 || m[0]!=2 || fclose(f)) refuse("a two-level state");
     Made made={m[0],m[1],m[2],m[3],m[4]!=0,m[5]!=0,m[6]!=0};
     Athena a;

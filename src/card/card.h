@@ -33,6 +33,8 @@ void card_free(Card *c, size_t at);
 size_t card_span(Card *c);                                   /* an address at which room grows in place: none held yet */
 size_t card_hold(Card *c, size_t span, size_t size);        /* the span holds at least its first `size` octets, memory taken at its
                                                            * end and nothing moved; returns how much it holds */
+size_t card_trim(Card *c, size_t span, size_t size);        /* physical memory past `size` octets let go at chunk boundaries,
+                                                           * nothing moved; returns how much it still holds */
 void card_unspan(Card *c, size_t span);
 void card_put(Card *c, size_t at, const void *from, size_t size);
 void card_get(Card *c, void *to, size_t at, size_t size);

@@ -1,6 +1,6 @@
 /* card.c: the driver, opened at run time (card.h). Only the calls below are used; their declarations are written here, so no header
  * of NVIDIA's is read. */
-#define _POSIX_C_SOURCE 200809L
+#define _DEFAULT_SOURCE
 #include "card/card.h"
 
 #include <dlfcn.h>
@@ -262,17 +262,46 @@ size_t card_hold(Card *c, size_t at, size_t size) {
     if (s->held + step < size) { fputs("card: a span passes the card's memory\n", stderr); exit(1); }
     if (!c->library) {
         if (mprotect((void *)(s->at + s->held), step, PROT_READ | PROT_WRITE)) { fputs("card: the stand-in cannot hold more\n", stderr); exit(1); }
-    } else {
-        unsigned long long h;
-        Prop p = {1, 0, {1, c->device}, NULL, 0, 0, 0, {0}};
-        Access a = {{1, c->device}, 3};
-        check(cu.create(&h, step, &p, 0), "cuMemCreate");
-        check(cu.map(s->at + s->held, step, 0, h, 0), "cuMemMap");
-        check(cu.access(s->at + s->held, step, &a, 1), "cuMemSetAccess");
-        s->chunk = more(s->chunk, s->n + 1u, sizeof *s->chunk), s->size = more(s->size, s->n + 1u, sizeof *s->size);
-        s->chunk[s->n] = h, s->size[s->n++] = step;
+        return s->held += step;
     }
-    return s->held += step;
+    size_t want = s->held + step, cap = c->grain << (1 << 1 << 1);
+    if (!cap) cap = c->grain;
+    Prop p = {1, 0, {1, c->device}, NULL, 0, 0, 0, {0}};
+    Access a = {{1, c->device}, 3};
+    while (s->held < want) {
+        size_t part = want - s->held;
+        if (part > cap) part = cap;
+        unsigned long long h;
+        check(cu.create(&h, part, &p, 0), "cuMemCreate");
+        check(cu.map(s->at + s->held, part, 0, h, 0), "cuMemMap");
+        check(cu.access(s->at + s->held, part, &a, 1), "cuMemSetAccess");
+        s->chunk = more(s->chunk, s->n + 1u, sizeof *s->chunk), s->size = more(s->size, s->n + 1u, sizeof *s->size);
+        s->chunk[s->n] = h, s->size[s->n++] = part, s->held += part;
+    }
+    return s->held;
+}
+
+size_t card_trim(Card *c, size_t at, size_t size) {
+    own(c);
+    Span *s = span_at(c, at);
+    if (size >= s->held) return s->held;
+    size_t keep = size ? (size + c->grain - 1) / c->grain * c->grain : 0;
+    if (keep >= s->held) return s->held;
+    if (!c->library) {
+        size_t drop = s->held - keep;
+        (void)madvise((void *)(s->at + keep), drop, MADV_DONTNEED);
+        if (mprotect((void *)(s->at + keep), drop, PROT_NONE)) { fputs("card: the stand-in cannot trim a span\n", stderr); exit(1); }
+        return s->held = keep;
+    }
+    if (!s->n || s->held - s->size[s->n - 1] < keep) return s->held;
+    card_wait(c);
+    while (s->n && s->held - s->size[s->n - 1] >= keep) {
+        size_t part = s->size[--s->n];
+        s->held -= part;
+        check(cu.unmap(s->at + s->held, part), "cuMemUnmap");
+        check(cu.release(s->chunk[s->n]), "cuMemRelease");
+    }
+    return s->held;
 }
 
 void card_unspan(Card *c, size_t at) {

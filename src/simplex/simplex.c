@@ -522,6 +522,7 @@ void simplex_compact(Simplex *s, size_t keep) {
 /* Where it is laid, the leaves let go on the card: the deepest bins first and the fewest places of counts in them, whole bins
  * till as many as must go have gone; the vertices kept numbered anew and their records moved down, nothing brought back. */
 static void tubes_grown(Simplex *s);
+static void span_trim(Laid *L, size_t k, size_t n);
 
 /* A finished moment leaves its waves in the places. Its lane arrays
  * are scratch, independent of the place arrays and the stored pools.
@@ -565,6 +566,7 @@ static void compact_laid(Simplex *s, size_t keep) {
         card_get(card, lists + L_GROW, o->lists + words(L_GROW), words(1));
         if (lists[L_GROW]) tubes_grown(s);
     }
+    if (o->cnone) card_free(card, o->cnone), o->cnone = 0;
     laid_run(s, "simplex_compact_runs", runs);
     card_get(card, bins, o->cbins, words(runs));
     size_t kept = 0;
@@ -582,10 +584,12 @@ static void compact_laid(Simplex *s, size_t keep) {
     s->n_edges -= lists[L_GONE_E], s->n_faces -= lists[L_GONE_V];
     s->n_v = kept, o->n_v = kept, L->fresh_v = kept;
     card_get(card, s->port_v, o->port_v, words(s->n_ports));
-    card_free(card, o->cvx);
-    /* The pools packed anew where they hold twice what is live: a room let go is taken again only by a run of its own room, so they
-     * grew though the vertices did not (a gigabyte of prose kept to 7 million vertices filled the card's 16 GB in nine minutes);
-     * packed at every letting go the gigabyte took three times as long. */
+    card_free(card, o->cvx), o->cvx = 0;
+    span_trim(L, S_VX, product(kept, o->vp.words, "the vertices"));
+    size_t vroom = L->held[S_VX] / words(o->vp.words);
+    span_trim(L, S_EPOCH, product(vroom, 1 + 1, "the vertices' epochs"));
+    /* The pools packed anew independently where either holds half again what is live, freeing the edges' scratch and trimming its
+     * span before the faces' scratch is taken, so compaction never holds both pools and both scratch copies at once. */
     size_t pack = (size_t)1 << (SPAN_PLACES >> 1 >> 1 >> 1), packs = (kept + pack - 1) / pack, *rooms = nought((packs << 1) + 1, sizeof *rooms);
     o->cblock = pack, card_free(card, o->cbins), o->cbins = card_alloc(card, words((packs << 1) + 1));
     laid_run(s, "simplex_pack_rooms", packs);
@@ -596,26 +600,37 @@ static void compact_laid(Simplex *s, size_t keep) {
         rooms[r << 1] = edges, rooms[(r << 1) + 1] = faces, edges += e, faces += f;
     }
     card_put(card, o->cbins, rooms, words(packs << 1)), free(rooms);
-    if (lists[L_USED_E] < edges << 1 && lists[L_USED_F] < faces << 1) { /* the pools hold less than twice what is live: not yet */
-        card_free(card, o->cmark), card_free(card, o->cto), card_free(card, o->cbins), o->cmark = o->cto = o->cbins = o->cvx = 0;
-        if (o->cnone) card_free(card, o->cnone), o->cnone = 0;
-        free(bins);
-        return;
+    bool pack_e = lists[L_USED_E] > edges && lists[L_USED_E] >= sum(edges, edges >> 1, "the edges packed");
+    bool pack_f = lists[L_USED_F] > faces && lists[L_USED_F] >= sum(faces, faces >> 1, "the faces packed");
+    if (pack_e || pack_f) laid_run(s, "simplex_pack_move", packs);
+    size_t none[(SPAN_PLACES << 1) * (SPAN_PLACES >> 1)];
+    if (pack_e || pack_f)
+        for (size_t k = 0; k < sizeof none / sizeof *none; k++) none[k] = NONE;
+    if (pack_e) {
+        size_t edge_words = product(edges, o->ep.words, "the edges packed");
+        o->cbin = 0, o->cvx = card_alloc(card, words(edge_words));
+        o->n_v = kept, o->from = edges, o->to = 0, laid_run(s, "simplex_pack_copy", edges);
+        o->from = edge_words, o->to = 0, o->cblock = 0;
+        laid_run(s, "simplex_pack_back", edge_words > kept ? edge_words : kept);
+        card_put(card, o->free, none, sizeof none);
+        card_free(card, o->cvx), o->cvx = 0;
+        lists[L_USED_E] = edges;
     }
-    size_t edge_words = product(edges, o->ep.words, "the edges packed");
-    o->cbin = edge_words, o->cvx = card_alloc(card, words(sum(edge_words, faces, "the runs packed")));
-    laid_run(s, "simplex_pack_move", packs);
-    o->n_v = kept, o->from = edges, o->to = faces, laid_run(s, "simplex_pack_copy", edges > faces ? edges : faces); /* an edge a lane */
-    o->from = edge_words, o->to = faces;
-    size_t lanes_back = edge_words > faces ? edge_words : faces;
-    laid_run(s, "simplex_pack_back", lanes_back > kept ? lanes_back : kept);
-    lists[L_USED_E] = edges, lists[L_USED_F] = faces, card_put(card, o->lists, lists, words(L_WORDS));
-    size_t none[(SPAN_PLACES << 1 << 1) * (SPAN_PLACES >> 1)]; /* no run let go, of any room */
-    for (size_t k = 0; k < sizeof none / sizeof *none; k++) none[k] = NONE;
-    card_put(card, o->free, none, sizeof none);
-    card_free(card, o->cmark), card_free(card, o->cto), card_free(card, o->cbins), card_free(card, o->cvx);
-    if (o->cnone) card_free(card, o->cnone), o->cnone = 0;
-    o->cmark = o->cto = o->cbins = o->cvx = 0;
+    card_free(card, o->cmark), o->cmark = 0;
+    span_trim(L, S_EX, product(lists[L_USED_E], o->ep.words, "the edges"));
+    if (pack_f) {
+        o->cbin = 0, o->cvx = card_alloc(card, words(faces));
+        o->n_v = kept, o->from = 0, o->to = faces, laid_run(s, "simplex_pack_copy", faces);
+        o->from = 0, o->to = faces, o->cblock = 1;
+        laid_run(s, "simplex_pack_back", faces > kept ? faces : kept);
+        card_put(card, o->free + sizeof none, none, sizeof none);
+        card_free(card, o->cvx), o->cvx = 0;
+        lists[L_USED_F] = faces;
+    }
+    span_trim(L, S_FX, lists[L_USED_F]);
+    if (pack_e || pack_f) card_put(card, o->lists, lists, words(L_WORDS));
+    card_free(card, o->cto), card_free(card, o->cbins);
+    o->cto = o->cbins = o->cvx = 0;
     free(bins);
 }
 
@@ -2210,6 +2225,10 @@ static size_t words(size_t n) { return product(n ? n : 1, sizeof(size_t), "the c
 
 static void span_holds(Laid *L, size_t k, size_t n) { /* span k holds at least n words (the card's grain more at most) */
     if (words(n) > L->held[k]) L->held[k] = card_hold(L->card, L->span[k], words(n));
+}
+
+static void span_trim(Laid *L, size_t k, size_t n) { /* release unused physical memory past n words */
+    if (words(n) < L->held[k]) L->held[k] = card_trim(L->card, L->span[k], words(n));
 }
 
 static size_t carve(size_t *at, size_t n) { /* n words more of a room laid out in parts */
