@@ -648,6 +648,66 @@ static void check_causal(void) {
     holarchy_free(&h);
 }
 
+/* Verify that a retired port's outgoing depth-2+ faces (p_dead, p_alive, ...) keep
+ * port_held[p_dead] > 0 until every descendant is evicted, and that dead-prefix bin-0
+ * eviction drains the entire subtree cleanly on both CPU simplex_compact and laid compact_laid. */
+static void check_compact_ghost(void) {
+    for (int laid = 0; laid < 2; laid++) {
+        Simplex s;
+        simplex_init(&s, NULL);
+        s.forgets = true;
+        Card *card = laid ? card_here() : NULL;
+        /* {1, 2, 3} repeated spawns depth-2 face (1, 2) and depth-3 child (1, 2, 3);
+         * trailing {6, 7, 8, 9} clears active waves off 1 and its descendants. */
+        size_t seq[] = {1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 6, 7, 6, 7, 8, 9, 8, 9};
+        if (card) {
+            simplex_lay(&s, card);
+            for (size_t i = 0; i < sizeof seq / sizeof *seq; i++) {
+                size_t pl = 0, sym = seq[i];
+                Heard out;
+                simplex_moment(&s, 1, &pl, &sym, &out);
+            }
+            size_t p1 = s.port_of[1];
+            const size_t *held = simplex_ports_held(&s);
+            if (!held[p1]) refuse("laid dead port lost face holder before compact");
+            bool *none = nought(s.n_ports, sizeof *none);
+            none[p1] = true;
+            s.spelled_by_none = none;
+            simplex_compact(&s, s.n_v - 1);
+            held = simplex_ports_held(&s);
+            if (held[p1]) simplex_compact(&s, s.n_v - 1);
+            s.spelled_by_none = NULL;
+            free(none);
+            held = simplex_ports_held(&s);
+            if (held[p1]) refuse("laid dead port retained ghost face after compact");
+            simplex_lay(&s, NULL);
+            if (simplex_port_holders(&s, 1)) refuse("lifted dead port still held");
+            if (field_of(&s.vx, s.port_v[p1], V_FACE_LEN) || field_of(&s.vx, s.port_v[p1], V_EDGE_LEN))
+                refuse("lifted dead port retained edges or faces");
+            card_close(card);
+        } else {
+            for (size_t i = 0; i < sizeof seq / sizeof *seq; i++) simplex_step(&s, seq[i]);
+            size_t p1 = s.port_of[1];
+            if (!field_of(&s.vx, s.port_v[p1], V_FACE_LEN))
+                refuse("cpu test did not create depth-2 face on port 1");
+            if (!s.port_held[p1] || !simplex_port_holders(&s, 1))
+                refuse("cpu dead port lost face holder before compact");
+            bool *none = nought(s.n_ports, sizeof *none);
+            none[p1] = true;
+            s.spelled_by_none = none;
+            simplex_compact(&s, s.n_v - 1);
+            if (s.port_held[p1]) simplex_compact(&s, s.n_v - 1);
+            s.spelled_by_none = NULL;
+            free(none);
+            if (s.port_held[p1] || simplex_port_holders(&s, 1))
+                refuse("cpu dead port retained ghost face after compact");
+            if (field_of(&s.vx, s.port_v[p1], V_FACE_LEN) || field_of(&s.vx, s.port_v[p1], V_EDGE_LEN))
+                refuse("cpu dead port retained edges or faces");
+        }
+        simplex_free(&s);
+    }
+}
+
 int main(int argc,char **argv) {
     if (argc==2 && !strcmp(argv[1],"check")) {
         check_split();
@@ -655,6 +715,7 @@ int main(int argc,char **argv) {
         check_visit_after();
         check_bridge();
         check_causal();
+        check_compact_ghost();
         return 0;
     }
     if (argc<3 || argc>3+LAWS)

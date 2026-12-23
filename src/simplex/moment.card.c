@@ -792,9 +792,10 @@ KERNEL simplex_moment_divide(MomentOps o) {
     size_t i = thread_index();
     if (i >= o.places || at(o.u0)[i] == NONE) return;
     if (at(o.creator)[i]) {
-        size_t u1 = at(o.u1)[i], d0 = V(at(o.u0)[i], M_DEPTH), d1 = V(u1, M_DEPTH);
+        size_t u0 = at(o.u0)[i], u1 = at(o.u1)[i], d0 = V(u0, M_DEPTH), d1 = V(u1, M_DEPTH);
         born(o, o.n_v + at(o.rank)[i] - 1, (d0 > d1 ? d0 : d1) + 1, V(u1, M_LAST));
         ADD(&at(o.lists)[L_BORN], 1), ADD(&at(o.port_held)[V(u1, M_LAST)], 1); /* a context ending in its port holds it */
+        if (d0 == 1) ADD(&at(o.port_held)[V(u0, M_LAST)], 1); /* a depth-2 face starting at a port holds it */
     }
     size_t vd = o.n_v + at(o.rank)[at(o.vid)[i]] - 1;
     at(o.vid)[i] = vd;
@@ -841,7 +842,7 @@ KERNEL simplex_epochs_clear(MomentOps o) { /* lane v: vertex v crossed in no epo
  * the fewest binary places of counts. */
 static size_t leaf_bin(MomentOps o, size_t v) {
     size_t epochs = at(o.epochs)[(v << 1) + 1], burst = epochs > 1 ? 1 : 0;
-    if (o.cnone && at(o.cnone)[V(v, M_LAST)]) return 0; /* ending in a unit spelled by none below: before every other */
+    if ((o.cnone && at(o.cnone)[V(v, M_LAST)]) || at(o.cmark)[v] == 1) return 0; /* ending in or starting from a unit spelled by none below */
     return (burst * (o.cdepth + 1) + o.cdepth - V(v, M_DEPTH)) * (SPAN_PLACES + 1) + places_of(V(v, M_N)) + 1;
 }
 
@@ -858,6 +859,19 @@ KERNEL simplex_compact_hold(MomentOps o) {
     const size_t *act = at(o.act) + p * o.cap, *prev = at(o.prev) + p * o.cap;
     for (size_t k = 0; k < at(o.alen)[p]; k++) at(o.cmark)[act[k]] = NONE;
     for (size_t k = 0; k < at(o.plen)[p]; k++) at(o.cmark)[prev[k]] = NONE;
+}
+
+/* Lane v: a vertex at depth cbin whose prefix begins with a unit spelled by none below marks its face children with 1
+ * (preserving wave-held NONE) so dead-word subtrees empty out instead of stranding stale depth-2+ faces on recycled ports. */
+KERNEL simplex_compact_dead(MomentOps o) {
+    size_t v = thread_index();
+    if (v >= o.n_v || V(v, M_DEPTH) != o.cbin) return;
+    if (o.cbin == 1 ? !at(o.cnone)[V(v, M_LAST)] : at(o.cmark)[v] != 1) return;
+    size_t off = V(v, M_FACES), len = V(v, M_FACE_LEN);
+    for (size_t i = 0; i < len; i++) {
+        size_t c = FC(off + i);
+        if (at(o.cmark)[c] != NONE) at(o.cmark)[c] = 1;
+    }
 }
 
 /* Lane v: a leaf (two symbols deep or more, no face, held by no wave) counted in its bin and marked with it and one; any other
@@ -960,7 +974,10 @@ KERNEL simplex_compact_faces(MomentOps o) {
         size_t c = FC(off + i);
         if (at(o.cto)[c] != NONE) FC(off + j++) = at(o.cto)[c];
     }
-    if (j != len) vput(o, v, M_FACE_LEN, j);
+    if (j != len) {
+        vput(o, v, M_FACE_LEN, j);
+        if (V(v, M_DEPTH) == 1) SUB(&at(o.port_held)[V(v, M_LAST)], len - j);
+    }
     for (size_t w = 0; w < o.vp.words; w++) at(o.cvx)[at(o.cto)[v] * (o.vp.words + 1 + 1) + w] = at(o.vx)[v * o.vp.words + w];
     for (size_t w = 0; w < 1 + 1; w++) at(o.cvx)[at(o.cto)[v] * (o.vp.words + 1 + 1) + o.vp.words + w] = at(o.epochs)[(v << 1) + w];
 }
@@ -1467,6 +1484,7 @@ CARD_RUN(simplex_pack_copy, MomentOps)
 CARD_RUN(simplex_pack_back, MomentOps)
 CARD_RUN(simplex_compact_clear, MomentOps)
 CARD_RUN(simplex_compact_hold, MomentOps)
+CARD_RUN(simplex_compact_dead, MomentOps)
 CARD_RUN(simplex_compact_bins, MomentOps)
 CARD_RUN(simplex_compact_gone, MomentOps)
 CARD_RUN(simplex_compact_edges, MomentOps)
@@ -1509,7 +1527,7 @@ const CardLane moment_lanes[] = {
     {"simplex_moment_divide", simplex_moment_divide_lane}, {"simplex_moment_firsts", simplex_moment_firsts_lane},
     {"simplex_moment_lanes", simplex_moment_lanes_lane}, {"simplex_moment_pairs", simplex_moment_pairs_lane},
     {"simplex_epochs_clear", simplex_epochs_clear_lane}, {"simplex_pack_rooms", simplex_pack_rooms_lane},
-    {"simplex_pack_move", simplex_pack_move_lane}, {"simplex_pack_copy", simplex_pack_copy_lane}, {"simplex_pack_back", simplex_pack_back_lane}, {"simplex_compact_clear", simplex_compact_clear_lane}, {"simplex_compact_hold", simplex_compact_hold_lane},
+    {"simplex_pack_move", simplex_pack_move_lane}, {"simplex_pack_copy", simplex_pack_copy_lane}, {"simplex_pack_back", simplex_pack_back_lane}, {"simplex_compact_clear", simplex_compact_clear_lane}, {"simplex_compact_hold", simplex_compact_hold_lane}, {"simplex_compact_dead", simplex_compact_dead_lane},
     {"simplex_compact_bins", simplex_compact_bins_lane}, {"simplex_compact_gone", simplex_compact_gone_lane}, {"simplex_compact_edges", simplex_compact_edges_lane},
     {"simplex_compact_runs", simplex_compact_runs_lane}, {"simplex_compact_ids", simplex_compact_ids_lane},
     {"simplex_compact_faces", simplex_compact_faces_lane}, {"simplex_compact_back", simplex_compact_back_lane},

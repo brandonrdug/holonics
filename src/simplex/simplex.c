@@ -427,15 +427,30 @@ void simplex_compact(Simplex *s, size_t keep) {
     for (size_t i = 0; i < s->n_spent; i += 1 + 1) pin[s->spent[i]] = true;
     size_t deepest = 0; /* the leaves' bins, the deepest first, then the fewest places of counts: whole bins let go, as on the card */
     for (size_t v = 0; v < n; v++) deepest = vf(s, v, V_DEPTH) > deepest ? vf(s, v, V_DEPTH) : deepest;
-    const bool *none = s->spelled_by_none; /* a leaf ending in a unit spelled by none below: the first bin, before every other */
+    const bool *none = s->spelled_by_none; /* a leaf ending in or starting from a unit spelled by none below: the first bin */
+    bool *dead_pre = NULL;
+    if (none) {
+        dead_pre = nought(n, sizeof *dead_pre);
+        for (size_t p = 0; p < s->n_ports; p++)
+            if (none[p]) {
+                size_t v = s->port_v[p], off = vf(s, v, V_FACES), len = vf(s, v, V_FACE_LEN);
+                for (size_t i = 0; i < len; i++) dead_pre[field_of(&s->fx.r, off + i, F_CHILD)] = true;
+            }
+        for (size_t d = 1 + 1; d < deepest; d++)
+            for (size_t v = 0; v < n; v++)
+                if (dead_pre[v] && vf(s, v, V_DEPTH) == d) {
+                    size_t off = vf(s, v, V_FACES), len = vf(s, v, V_FACE_LEN);
+                    for (size_t i = 0; i < len; i++) dead_pre[field_of(&s->fx.r, off + i, F_CHILD)] = true;
+                }
+    }
     size_t n_bins = sum(product(deepest + 1, SPAN_PLACES + 1, "the leaves' bins"), 1, "the leaves' bins"), *bins = nought(n_bins, sizeof *bins), *bin_of = nought(n, sizeof *bin_of);
     for (size_t v = 0; v < n; v++)
         if (!pin[v] && vf(s, v, V_DEPTH) > 1 && !vf(s, v, V_FACE_LEN))
-            bin_of[v] = none && none[vf(s, v, V_LAST)] ? 1 : (deepest - vf(s, v, V_DEPTH)) * (SPAN_PLACES + 1) + places_of(vf(s, v, V_N)) + 1 + 1, bins[bin_of[v] - 1]++;
+            bin_of[v] = none && (none[vf(s, v, V_LAST)] || dead_pre[v]) ? 1 : (deepest - vf(s, v, V_DEPTH)) * (SPAN_PLACES + 1) + places_of(vf(s, v, V_N)) + 1 + 1, bins[bin_of[v] - 1]++;
     size_t need = n - keep, b = 0, had = 0;
     while (b + 1 < n_bins && had + bins[b] < need) had += bins[b++];
     for (size_t v = 0; v < n; v++) gone[v] = bin_of[v] && bin_of[v] - 1 <= b;
-    free(bins), free(bin_of);
+    free(dead_pre), free(bins), free(bin_of);
     free(pin), free(leaf);
     size_t *to = nought(n, sizeof *to), kept = 0; /* each vertex kept, its number anew */
     for (size_t v = 0; v < n; v++) to[v] = gone[v] ? NONE : kept++;
@@ -473,6 +488,7 @@ void simplex_compact(Simplex *s, size_t keep) {
             field_put(&fx.r, at_f + j, F_CHILD, to[c]), field_put(&fx.r, at_f + j, F_PORT, field_of(&s->fx.r, of + i, F_PORT)), j++;
         }
         vput(s, v, V_EDGES, at_e), vput(s, v, V_FACES, at_f), vput(s, v, V_FACE_LEN, nf);
+        if (vf(s, v, V_DEPTH) == 1 && nf < lf) s->port_held[vf(s, v, V_LAST)] -= lf - nf;
     }
     blocks_free(&s->ex), blocks_free(&s->fx), s->ex = ex, s->fx = fx;
     for (size_t v = 0; v < n; v++) /* the records of those kept moved down, in order */
@@ -535,7 +551,10 @@ static void compact_laid(Simplex *s, size_t keep) {
         o->cnone = card_alloc(card, words(s->n_ports)), card_put(card, o->cnone, none, words(s->n_ports)), free(none);
     }
     card_put(card, o->cbins, bins, words(room));
-    laid_run(s, "simplex_compact_clear", n), laid_run(s, "simplex_compact_hold", P), laid_run(s, "simplex_compact_bins", n);
+    laid_run(s, "simplex_compact_clear", n), laid_run(s, "simplex_compact_hold", P);
+    if (o->cnone)
+        for (size_t d = 1; d < deepest; d++) o->cbin = d, laid_run(s, "simplex_compact_dead", n);
+    laid_run(s, "simplex_compact_bins", n);
     card_get(card, bins, o->cbins, words(n_bins));
     size_t need = n - keep, b = 0, had = 0;
     while (b + 1 < n_bins && had + bins[b] < need) had += bins[b++];
@@ -700,6 +719,7 @@ static void ports_counted(Simplex *s) { /* each port's holders counted afresh */
         if (v == s->ground) continue;
         for (size_t e = vf(s, v, V_EDGES), end = e + vf(s, v, V_EDGE_LEN); e < end; e++) s->port_held[e_port(s, e)]++;
         if (vf(s, v, V_DEPTH) > 1) s->port_held[vf(s, v, V_LAST)]++;
+        else if (vf(s, v, V_DEPTH) == 1) s->port_held[vf(s, v, V_LAST)] += vf(s, v, V_FACE_LEN);
     }
 }
 
@@ -723,6 +743,7 @@ size_t simplex_port_holders(const Simplex *s, size_t sym) {
         n += edge_find(s, v, p) != NONE;
         n += vf(s, v, V_DEPTH) > 1 && vf(s, v, V_LAST) == p;
     }
+    if (p != NONE) n += vf(s, s->port_v[p], V_FACE_LEN);
     return n;
 }
 
@@ -1038,6 +1059,7 @@ static size_t face_dual(Simplex *s, size_t u0, size_t u1) { /* the vertex of fac
     size_t d0 = vf(s, cu0, V_DEPTH), d1 = vf(s, cu1, V_DEPTH), port = vf(s, cu1, V_LAST);
     size_t vd = new_vertex(s, (d0 > d1 ? d0 : d1) + 1, port);
     face_index(s, cu0, vd, port), s->port_held[port]++;
+    if (d0 == 1) s->port_held[vf(s, cu0, V_LAST)]++;
     if (s->face) face_kept(s, cu0, cu1, vd);
     s->n_faces++;
     s->births++;
