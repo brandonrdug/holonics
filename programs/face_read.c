@@ -602,14 +602,30 @@ static void check_causal(void) {
         for (const char *c = buf; *c; c++) causal_feed(&cf, (unsigned char)*c, true);
         snprintf(buf, sizeof buf, "The C%zu spoke to the D%zu. The D%zu greeted the C%zu.\n\n", i, i, i, i);
         for (const char *c = buf; *c; c++) causal_feed(&cf, (unsigned char)*c, true);
+        snprintf(buf, sizeof buf, "def fn%zu(p%zu, q%zu):\n    return p%zu\n\n", i, i, i, i);
+        for (const char *c = buf; *c; c++) causal_feed(&cf, (unsigned char)*c, true);
+        snprintf(buf, sizeof buf, "if chk%zu(u%zu, v%zu):\n    pass\n\n", i, i, i);
+        for (const char *c = buf; *c; c++) causal_feed(&cf, (unsigned char)*c, true);
         for (size_t f = 0; f < 32; f++) {
             snprintf(buf, sizeof buf, "The X%zu_%zu went to the Y%zu_%zu with Z%zu_%zu in the park.\n\n", i, f, i, f, i, f);
             for (const char *c = buf; *c; c++) causal_feed(&cf, (unsigned char)*c, true);
         }
     }
-    /* Role-exchange on brand-new unseen entities Vexa & Zorb */
+    /* One-shot singleton noise using recurring ops to verify causal_compact() evicts cold laws & lex */
+    snprintf(buf, sizeof buf, "SoloA0 gave the park to SoloB0. SoloB0 spoke SoloA0.\n\n");
+    for (const char *c = buf; *c; c++) causal_feed(&cf, (unsigned char)*c, true);
+    size_t laws_before = cf.n_laws, lex_before = cf.n_lex;
+    causal_compact(&cf);
+    if (cf.n_laws >= laws_before || cf.n_lex >= lex_before)
+        refuse("causal_compact failed to evict singleton laws or lex");
+    /* Multi-argument clause-head conditioned binding on unseen identifiers */
     const unsigned char *sp = NULL;
     size_t slen = 0, conf = 0;
+    causal_reset(&cf);
+    for (const char *c = "def area(width, height):\n    return "; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
+    if (causal_query_here(&cf, &conf, &sp, &slen) == NONE || conf <= (one >> 1) || slen != 5 || memcmp(sp, "width", 5))
+        refuse("causal failed multi-arg clause-head binding after compact");
+    /* Role-exchange on brand-new unseen entities Vexa & Zorb */
     causal_reset(&cf);
     for (const char *c = "Vexa gave the orb to Zorb. Zorb thanked "; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
     if (causal_query_here(&cf, &conf, &sp, &slen) == NONE || conf <= (one >> 1) || slen != 4 || memcmp(sp, "Vexa", 4))

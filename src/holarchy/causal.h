@@ -93,6 +93,7 @@ typedef struct CausalFaces {
 void causal_init(CausalFaces *cf, struct Holarchy *h, struct Registers *reg);
 void causal_free(CausalFaces *cf);
 void causal_reset(CausalFaces *cf);
+void causal_compact(CausalFaces *cf);
 void causal_io(Io *io, CausalFaces *cf);
 
 size_t causal_gate_theta(const CausalGate *g);

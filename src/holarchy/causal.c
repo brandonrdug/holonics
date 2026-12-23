@@ -116,6 +116,162 @@ void causal_free(CausalFaces *cf) {
     memset(cf, 0, sizeof *cf);
 }
 
+static size_t law_total(const CausalLaw *law) {
+    size_t tot = 0;
+    for (size_t s = 0; s <= 1; s++)
+        for (size_t b = 0; b < CF_DELAY_BINS; b++)
+            for (size_t o = 0; o < CF_OUTCOMES; o++)
+                tot += law->counts[s][b][o];
+    return tot;
+}
+
+static void copy_frames_dfs(const Runs *src, size_t u, size_t *seq, size_t depth,
+                            const bool *keep_f, Runs *dst, size_t *f_map, size_t *n_out) {
+    const Spelling *sp = src->node + u;
+    if (sp->n != NONE && keep_f[sp->n]) {
+        size_t at = 0;
+        for (size_t i = 0; i < depth; i++) at = runs_child(dst, at, seq[i], NONE);
+        f_map[sp->n] = *n_out;
+        dst->node[at].n = (*n_out)++;
+    }
+    if (depth >= CF_MAX_OPENER + 1 + 1) return;
+    for (size_t c = 0; c < sp->kid_len; c++) {
+        size_t v = src->kid[sp->kid_off + c];
+        seq[depth] = src->node[v].sym;
+        copy_frames_dfs(src, v, seq, depth + 1, keep_f, dst, f_map, n_out);
+    }
+}
+
+static void copy_lex_dfs(const Runs *src, size_t u, unsigned char *path, size_t depth,
+                         const size_t *old_n, size_t cutoff,
+                         Runs *dst, size_t **new_n, size_t *new_cap, size_t *n_out) {
+    const Spelling *sp = src->node + u;
+    if (sp->n != NONE && old_n[sp->n] > cutoff) {
+        size_t at = 0;
+        for (size_t i = 0; i < depth; i++) at = runs_child(dst, at, path[i], NONE);
+        size_t id = (*n_out)++;
+        dst->node[at].n = id;
+        *new_n = nought_for(*new_n, new_cap, *n_out, sizeof **new_n);
+        (*new_n)[id] = old_n[sp->n];
+    }
+    if (depth >= CF_MAX_WORD) return;
+    for (size_t c = 0; c < sp->kid_len; c++) {
+        size_t v = src->kid[sp->kid_off + c];
+        path[depth] = (unsigned char)src->node[v].sym;
+        copy_lex_dfs(src, v, path, depth + 1, old_n, cutoff, dst, new_n, new_cap, n_out);
+    }
+}
+
+static void compact_laws(CausalFaces *cf) {
+    if (!cf->n_laws && !cf->n_frames) return;
+    size_t cutoff = 1;
+    size_t target = cf->max_laws ? cf->max_laws - (cf->max_laws >> 1 >> 1) : NONE;
+    size_t kept = 0;
+    for (;;) {
+        kept = 0;
+        for (size_t i = 0; i < cf->n_laws; i++)
+            if (law_total(cf->laws + i) > cutoff) kept++;
+        if (kept <= target || cutoff >= (NONE >> 1)) break;
+        cutoff <<= 1;
+    }
+    bool *keep_f = cf->n_frames ? nought(cf->n_frames, sizeof *keep_f) : NULL;
+    if (keep_f && cf->any_bin_sig != NONE && cf->any_bin_sig < cf->n_frames)
+        keep_f[cf->any_bin_sig] = true;
+    const Spelling *root = cf->law_idx.node;
+    if (keep_f && cf->law_idx.n_nodes) {
+        for (size_t i = 0; i < root->kid_len; i++) {
+            size_t a = cf->law_idx.kid[root->kid_off + i];
+            size_t old_op = cf->law_idx.node[a].sym;
+            const Spelling *pa = cf->law_idx.node + a;
+            for (size_t j = 0; j < pa->kid_len; j++) {
+                size_t b = cf->law_idx.kid[pa->kid_off + j];
+                size_t old_q = cf->law_idx.node[b].sym;
+                size_t id = cf->law_idx.node[b].n;
+                if (id != NONE && id < cf->n_laws && law_total(cf->laws + id) > cutoff) {
+                    if (old_op < cf->n_frames) keep_f[old_op] = true;
+                    if (old_q < cf->n_frames) keep_f[old_q] = true;
+                }
+            }
+        }
+    }
+    size_t *f_map = cf->n_frames ? resized(NULL, cf->n_frames, sizeof *f_map) : NULL;
+    for (size_t i = 0; i < cf->n_frames; i++) f_map[i] = NONE;
+    Runs new_frames;
+    runs_init(&new_frames, NONE);
+    size_t new_n_frames = 0;
+    if (keep_f && cf->frames.n_nodes) {
+        size_t seq[CF_MAX_OPENER + 1 + 1];
+        copy_frames_dfs(&cf->frames, 0, seq, 0, keep_f, &new_frames, f_map, &new_n_frames);
+    }
+    size_t new_any = (cf->any_bin_sig != NONE && cf->any_bin_sig < cf->n_frames) ? f_map[cf->any_bin_sig] : NONE;
+    if (new_any == NONE) {
+        size_t any_seq[1] = {CF_TAG_BIN_ANY};
+        size_t at = runs_child(&new_frames, 0, any_seq[0], NONE);
+        new_any = new_n_frames++;
+        new_frames.node[at].n = new_any;
+    }
+
+    Runs new_idx;
+    runs_init(&new_idx, NONE);
+    CausalLaw *new_laws = kept ? nought(kept, sizeof *new_laws) : NULL;
+    size_t new_laws_cap = kept, new_n_laws = 0;
+    if (f_map && cf->law_idx.n_nodes && new_laws) {
+        for (size_t i = 0; i < root->kid_len; i++) {
+            size_t a = cf->law_idx.kid[root->kid_off + i];
+            size_t old_op = cf->law_idx.node[a].sym;
+            size_t nop = old_op < cf->n_frames ? f_map[old_op] : NONE;
+            if (nop == NONE) continue;
+            const Spelling *pa = cf->law_idx.node + a;
+            for (size_t j = 0; j < pa->kid_len; j++) {
+                size_t b = cf->law_idx.kid[pa->kid_off + j];
+                size_t old_q = cf->law_idx.node[b].sym;
+                size_t id = cf->law_idx.node[b].n;
+                if (id == NONE || id >= cf->n_laws || law_total(cf->laws + id) <= cutoff) continue;
+                size_t nq = old_q < cf->n_frames ? f_map[old_q] : NONE;
+                if (nq == NONE) continue;
+                size_t na = runs_child(&new_idx, 0, nop, NONE);
+                size_t nb = runs_child(&new_idx, na, nq, NONE);
+                size_t nid = new_n_laws++;
+                new_idx.node[nb].n = nid;
+                new_laws[nid] = cf->laws[id];
+            }
+        }
+    }
+    runs_free(&cf->frames), runs_free(&cf->law_idx), free(cf->laws), free(keep_f), free(f_map);
+    cf->frames = new_frames, cf->n_frames = new_n_frames, cf->any_bin_sig = new_any;
+    cf->law_idx = new_idx, cf->laws = new_laws, cf->n_laws = new_n_laws, cf->laws_cap = new_laws_cap;
+}
+
+static void compact_lex(CausalFaces *cf) {
+    if (!cf->n_lex) return;
+    size_t cutoff = 1;
+    size_t target = cf->max_vocab ? cf->max_vocab - (cf->max_vocab >> 1 >> 1) : NONE;
+    size_t kept = 0;
+    for (;;) {
+        kept = 0;
+        for (size_t i = 0; i < cf->n_lex; i++)
+            if (cf->lex_n[i] > cutoff) kept++;
+        if (kept <= target || cutoff >= (NONE >> 1)) break;
+        cutoff <<= 1;
+    }
+    Runs new_lex;
+    runs_init(&new_lex, NONE);
+    size_t *new_n = NULL, new_cap = 0, new_cnt = 0;
+    unsigned char path[CF_MAX_WORD];
+    if (cf->lex.n_nodes)
+        copy_lex_dfs(&cf->lex, 0, path, 0, cf->lex_n, cutoff, &new_lex, &new_n, &new_cap, &new_cnt);
+    runs_free(&cf->lex), free(cf->lex_n);
+    cf->lex = new_lex, cf->lex_n = new_n, cf->lex_cap = new_cap, cf->n_lex = new_cnt;
+}
+
+void causal_compact(CausalFaces *cf) {
+    if (cf->n_laws && (!cf->max_laws || cf->n_laws >= cf->max_laws - (cf->max_laws >> 1 >> 1) ||
+                       cf->n_frames >= (cf->max_laws << 1) - (cf->max_laws >> 1)))
+        compact_laws(cf);
+    if (cf->n_lex && (!cf->max_vocab || cf->n_lex >= cf->max_vocab - (cf->max_vocab >> 1 >> 1)))
+        compact_lex(cf);
+}
+
 static void io_runs_cf(Io *io, Runs *R) {
     if (!io->out) runs_drop_column(R);
     io_run(io, &R->node, &R->n_nodes, &R->node_cap, sizeof *R->node);
@@ -414,10 +570,16 @@ static size_t score_place(CausalFaces *cf, const CausalPlace *p, size_t *best_re
             }
         } else if (f->is_unary) {
             size_t cc = 0, cs = 0, ct = 0;
+            size_t tier = boost_fine;
             bool ok = read_law(law_lookup(cf, of_sig, qf_sig, false), 0, dbin, true, &cc, &cs, &ct);
+            if (!ok && f->seq_len > (1 << 1 << 1)) {
+                tier = boost_head;
+                size_t base_sig = frame_lookup(cf, f->fine_seq, 1 << 1 << 1, false);
+                ok = read_law(law_lookup(cf, base_sig, qf_sig, false), 0, dbin, true, &cc, &cs, &ct);
+            }
             if (!ok || cc < third || cc * quarter < ct) continue;
             any = true;
-            size_t rec = recency_weight(dt) * boost_fine;
+            size_t rec = recency_weight(dt) * tier;
             scores[f->role_a] += (CausalWide)cc * gain_scale * rec / (ct + 1);
         }
     }
@@ -507,6 +669,8 @@ static void step_token(CausalFaces *cf, CausalPlace *p, CausalTok tok, bool clau
                 size_t out = tok.reg_id == f->role_a ? CF_OUT_CONJ : CF_OUT_OTHER;
                 bool born = out == CF_OUT_CONJ;
                 record_obs(cf, f->fine_seq, f->seq_len, qf_seq, qf_len, 0, dbin, out, born);
+                if (f->seq_len > (1 << 1 << 1))
+                    record_obs(cf, f->fine_seq, 1 << 1 << 1, qf_seq, qf_len, 0, dbin, out, born);
             }
         }
     }
@@ -548,8 +712,16 @@ static void step_token(CausalFaces *cf, CausalPlace *p, CausalTok tok, bool clau
         size_t rl = rpos[r] && p->clause[rpos[r] - 1].is_op ? p->clause[rpos[r] - 1].op_id + CF_HUB_OFFSET : 0;
         size_t rr = rpos[r] + 1 < p->n_clause && p->clause[rpos[r] + 1].is_op ? p->clause[rpos[r] + 1].op_id + CF_HUB_OFFSET : 0;
         if (!rl && !rr) continue;
-        size_t fseq[1 << 1 << 1] = {CF_TAG_PAR_F, rl, rr, r};
-        push_face_inline(p, true, fseq, 1 << 1 << 1, 1, p->clause[rpos[r]].reg_id, NONE);
+        size_t head = 0;
+        for (size_t j = 0; j < rpos[r]; j++) {
+            if (p->clause[j].is_op && !p->clause[j].is_glue) {
+                head = p->clause[j].op_id + CF_HUB_OFFSET;
+                break;
+            }
+        }
+        size_t fseq[(1 << 1 << 1) + 1] = {CF_TAG_PAR_F, rl, rr, r, head};
+        size_t flen = head ? (1 << 1 << 1) + 1 : 1 << 1 << 1;
+        push_face_inline(p, true, fseq, flen, 1, p->clause[rpos[r]].reg_id, NONE);
     }
     for (size_t a = 0; a < nr && a < lim_b; a++) {
         for (size_t b = a + 1; b < nr && b < lim_b; b++) {
