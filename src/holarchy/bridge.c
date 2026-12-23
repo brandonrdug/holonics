@@ -216,27 +216,24 @@ static void visit_unit(void *ctx, size_t v, size_t u, size_t cells) {
     ue->b = at;
 }
 
-static void finalize_units(const Holarchy *h, FaceBridge *fb) {
+static BridgeWide finalize_units(const Holarchy *h, FaceBridge *fb) {
     const Level *l = &h->lv[0];
     size_t one = (size_t)1 << HOLD_FRACTION;
+    BridgeWide m2 = 0;
     for (size_t idx = 0; idx < fb->unit_used; idx++) {
         size_t u = fb->unit_list[idx];
         BridgeSlot *ue = unit_find(fb, u);
-        size_t at = (size_t)ue->b;
-        BridgeWide f = ue->a;
-        size_t scale = unit_locale_scale(h, fb, u);
-        BridgeWide w = (f * scale) / one;
+        size_t at = (size_t)ue->b, scale = unit_locale_scale(h, fb, u);
+        BridgeWide f = ue->a, w = (f * scale) / one;
         if (!w) w = 1;
-        fb->weighted_mass += w;
-        BridgeSlot *end_acc = node_slot(fb, at, true);
-        end_acc->b += w;
-        for (size_t x = at; x; x = l->runs.node[x].parent) {
-            BridgeSlot *a = node_slot(fb, x, true);
-            a->a += w;
-        }
-        BridgeSlot *root_acc = node_slot(fb, 0, true);
-        root_acc->a += w;
+        fb->weighted_mass += w, m2 += w * scale;
+        node_slot(fb, at, true)->b += w;
+        for (size_t x = at; x; x = l->runs.node[x].parent) node_slot(fb, x, true)->a += w;
+        node_slot(fb, 0, true)->a += w;
     }
+    if (!m2) return 0;
+    BridgeWide eff = (fb->weighted_mass * fb->weighted_mass * one) / m2;
+    return eff > fb->admitted ? fb->admitted : eff;
 }
 
 void bridge_prepare(Holarchy *h) {
@@ -270,12 +267,10 @@ void bridge_prepare(Holarchy *h) {
     size_t pending = !at ? NONE : sep_u;
     VisitCtx vc = {h, fb};
     (void)simplex_visit_after(up, pending, false, false, visit_unit, &vc);
-    if (fb->unit_used) finalize_units(h, fb);
-    if (fb->weighted_mass) {
-        size_t K = fb->weighted_mass > up->wave ? up->wave : (size_t)fb->weighted_mass;
-        count_of(&fb->upper, K);
-        count_of(&fb->lower, up->wave);
-        fb->open = true;
+    BridgeWide eff = fb->unit_used ? finalize_units(h, fb) : 0;
+    if (eff) {
+        size_t K = eff > up->wave ? up->wave : (size_t)eff;
+        count_of(&fb->upper, K), count_of(&fb->lower, up->wave), fb->open = true;
     }
 }
 

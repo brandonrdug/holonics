@@ -166,7 +166,7 @@ typedef struct Holarchy {
     /* By level 0 node, the units still represented through it, ending there, and in total. */
     size_t *through, *ended, counted_cap, units;
     /* The class held, told to the letters as she says (holarchy_voice): its paying units laid with their bags, by their counts. */
-    bool voiced, saying, say_began;
+    bool voiced, saying, say_began, free_write;
     size_t last_unit;            /* the last unit level 1 heard or followed at her place (NONE: none yet) */
     size_t moments_apart, moments_many; /* the bottom's moments of many places begun on the card while the cores went on, and all */
     size_t turn_first, turn_kinds; /* a turned band: the kinds of one thing a ring turns over (a pixel's), from turn_first */
@@ -262,7 +262,7 @@ typedef struct { size_t k, after, nodes[CONTACT_FIELDS], n_nodes; } PreCross; /*
 typedef struct { size_t k, e; } PreEdge; /* pre-resolved r->edges edge ID (or NONE) */
 typedef struct {
     bool active, has_begun, has_sec, has_nom_o, has_nom_cross, has_nom_edges, has_cond, has_end_node, has_end_cross;
-    size_t sec_node, sec_n, sec_best, sec_most;
+    size_t sec_node, sec_n, sec_best, sec_most, sec_tries;
     Overlap nom_o, end_o;
     PreUnit *nom_u, *end_u;
     size_t n_nom_u, nom_u_cap, n_end_u, end_u_cap;

@@ -724,6 +724,65 @@ static void check_compact_ghost(void) {
     }
 }
 
+static bool line_end_check(const void *of, size_t sym) { return (void)of, sym == '\n'; }
+
+/* Verify coherence & far-transfer guards:
+ * 1. Registers second_chosen prefers a returning verb over a higher-count non-returning verb
+ *    and conditions tries on the returning total when returning counts outweigh the top follower.
+ * 2. FaceBridge Kish ESS caps K <= admitted (no rare-word inflation above admitted mass). */
+static void check_coherence_guards(void) {
+    Holarchy h;
+    holarchy_init(&h, 2);
+    h.lv[0].m.resolved = true, h.voiced = true;
+    Registers r;
+    holarchy_registers_init(&r, &h);
+    r.rests = line_end_check, r.kinds = 256;
+    holarchy_know(&h, holarchy_registers(&r));
+    const char *names[] = {"Ada", "Ben", "Cora", "Dan", "Eva", "Finn", "Gwen", "Hugo",
+                           "Iris", "Jack", "Kira", "Leo", "Mina", "Noah", "Olga", "Paul",
+                           "Quinn", "Rosa", "Sam", "Tara", "Uma", "Vera", "Will", "Yuki"};
+    const char *things[] = {"book", "key", "map", "pen"};
+    char buf[128];
+    /* Non-returning 'many' (450x) beats each returning verb individually ('thanked' 300x, 'hugged' 300x),
+     * while the returning regime collectively outweighs 'many' (600 >= 450) after Registers settles. */
+    for (size_t i = 0; i < 450; i++) {
+        size_t a = (i * 7) % 24, b = (a + 1 + (i * 5) % 23) % 24, c = (b + 1 + (i * 3) % 22) % 24;
+        if (i % 3) {
+            snprintf(buf, sizeof buf, "%s gave the %s to %s. %s thanked %s.\n", names[a], things[i % 4], names[b], names[b], names[a]);
+            for (const char *p = buf; *p; p++) holarchy_hear(&h, (unsigned char)*p);
+            snprintf(buf, sizeof buf, "%s gave the %s to %s. %s hugged %s.\n", names[b], things[(i + 1) % 4], names[c], names[c], names[b]);
+            for (const char *p = buf; *p; p++) holarchy_hear(&h, (unsigned char)*p);
+        }
+        snprintf(buf, sizeof buf, "%s gave the %s to %s. %s many %s.\n", names[a], things[(i + 2) % 4], names[c], names[c], things[(i + 3) % 4]);
+        for (const char *p = buf; *p; p++) holarchy_hear(&h, (unsigned char)*p);
+        if (!(i & 1)) {
+            snprintf(buf, sizeof buf, "The %s chased the %s. The %s ran from the %s.\n", things[i % 4], things[(i + 1) % 4], things[(i + 1) % 4], things[i % 4]);
+            for (const char *p = buf; *p; p++) holarchy_hear(&h, (unsigned char)*p);
+        }
+    }
+    holarchy_ask(&h, true);
+    holarchy_reset(&h);
+    for (const char *c = "Vexa gave the book to Zorb. Zorb "; *c; c++) holarchy_hear(&h, (unsigned char)*c);
+    Knower rk = holarchy_registers(&r);
+    size_t tilt[256] = {0}, st = 0;
+    (void)rk.says(rk.self, tilt, 256, &st);
+    const Reach *g = &r.reach[r.here];
+    if (g->hub == NONE) refuse("second_chosen did not nominate a returning verb");
+    size_t sec_node = runs_find(&r.seconds, 0, g->second_before);
+    if (sec_node == NONE || g->tries >= r.seconds.node[sec_node].n)
+        refuse("second_chosen did not condition tries on returning total");
+    /* Verify nominated hub is 'thanked' or 'hugged', not 'many'. */
+    size_t node = g->hub - r.kinds, first_sym = 0;
+    for (size_t x = node; x; x = h.lv[0].runs.node[x].parent) first_sym = h.lv[0].runs.node[x].sym;
+    if (first_sym != 't' && first_sym != 'h') refuse("second_chosen picked non-returning verb over returning verb");
+    /* Verify bridge ESS <= admitted mass. */
+    bridge_prepare(&h);
+    if (h.bridge.open && h.bridge.upper.n && h.bridge.upper.limb[0] > (size_t)h.bridge.admitted)
+        refuse("bridge upper K exceeded admitted mass");
+    holarchy_registers_free(&r);
+    holarchy_free(&h);
+}
+
 int main(int argc,char **argv) {
     if (argc==2 && !strcmp(argv[1],"check")) {
         check_split();
@@ -732,6 +791,7 @@ int main(int argc,char **argv) {
         check_bridge();
         check_causal();
         check_compact_ghost();
+        check_coherence_guards();
         return 0;
     }
     if (argc<3 || argc>3+LAWS)

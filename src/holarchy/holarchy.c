@@ -1616,7 +1616,7 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
         hold_class(h, hold_begin(t, t->seq + from, t->n_seq - from));
         preserve(h);
     }
-    waiting(h);
+    h->free_write = choice == NULL, waiting(h), h->free_write = false;
     m->entry_limit = false, m->entry_room = 0;
     h->saying = true, knowers_tell(h, true, false), h->saying = false;
     m->future = future(h);
@@ -1667,11 +1667,8 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
                 h->said_drawn[unit]++;
                 if (hold_pays(&h->hold, h->said_class, unit)) saying_lay(&h->said, h, unit, NONE, hold_bag(&h->hold, h->said_class, unit, h->said_drawn[unit]));
                 else if (h->said_drawn[unit] == 1) return_absent(h,unit);
-                /* In the instance a generated stretch cannot purchase
-                 * a fresh class budget. A new observation can. */
-                if (h->said_units < h->hold.span && ++h->said_units == h->hold.span &&
-                    !(h->binder && h->binder->witnessed))
-                    h->said_units = 0, hold_class(h,hold_next(&h->hold,&h->lv[1].m,h->said_class));
+                if (++h->said_units == h->hold.span)
+                    h->said_units = 0, hold_class(h, h->binder && h->binder->witnessed ? h->said_class : hold_next(&h->hold, &h->lv[1].m, h->said_class));
             }
         }
         size_t next = runs_find(&L->runs, r->at, sym);
@@ -3076,15 +3073,36 @@ static void choose(Registers *r, Reach *g) {
 /* None told after the stretch's first unit, a register the stretch before held (a name bound again): its second, the one the stretches before followed theirs with most (the verb of a line
  * from the verb of the line before: after "gave", "thanked" 410 times of 1,631, "greeted" 407, "hugged" and "called" 399 each); the
  * register after it is then told as the edges tell (Brandon, December 16: the name two units on). */
-static void second_chosen(Registers *r, Reach *g) {
-    if (g->pre.active && g->pre.has_sec) {
-        if (g->pre.sec_node == NONE && r->seconds.n_nodes == r->snap_sec_n) return;
-        if (g->pre.sec_node != NONE && r->seconds.node[g->pre.sec_node].n == g->pre.sec_n) {
-            if (g->pre.sec_best != NONE && g->pre.sec_most > 1 && hub_len(r, g->pre.sec_best))
-                g->hub = g->pre.sec_best, g->hub_at = 0, g->hits = g->pre.sec_most, g->tries = g->pre.sec_n;
-            return;
+static bool second_returns(const Registers *r, Reach *g, size_t first, size_t v) {
+    for (size_t k = g->stretch.at[g->stretch.n - 1 - 1]; k < first; k++) {
+        const size_t *a = reg_at(g, k);
+        if (!available(g, a)) continue;
+        size_t key[EDGE_KEYS] = {v, a[REG_LEFT], a[REG_RIGHT], (a[REG_ROLE] == 0) | (a[REG_OPEN] << 1)}, e = edge_of(r, key), h = 0, t = 0;
+        if (e != NONE) h = r->tally.at[e << 1], t = r->tally.at[(e << 1) + 1];
+        if (!h && r->class_of) {
+            size_t ck[EDGE_KEYS] = {classed(r, key[0]), classed(r, key[1]), classed(r, key[1 + 1]), key[1 + 1 + 1]}, ce = edge_in(&r->cedges, ck);
+            if (ce != NONE) h = r->ctally.at[ce << 1], t = r->ctally.at[(ce << 1) + 1];
+        }
+        if (h && h + h > t) return true;
+    }
+    return false;
+}
+static void best_second(const Registers *r, Reach *g, size_t first, const Spelling *s, size_t *bestp, size_t *mostp, size_t *triesp) {
+    size_t best = NONE, most = 0, rbest = NONE, rmost = 0, rtotal = 0;
+    for (size_t c = 0; c < s->kid_len; c++) {
+        const Spelling *e = &r->seconds.node[r->seconds.kid[s->kid_off + c]];
+        if (e->n == NONE || e->n <= 1 || !hub_len(r, e->sym)) continue;
+        if (e->n > most) best = e->sym, most = e->n;
+        if (second_returns(r, g, first, e->sym)) {
+            rtotal += e->n;
+            if (e->n > rmost) rbest = e->sym, rmost = e->n;
         }
     }
+    *bestp = rbest != NONE ? rbest : best, *mostp = rbest != NONE ? rmost : most;
+    *triesp = rbest != NONE && rtotal >= most ? rtotal : s->n;
+}
+static void second_chosen(Registers *r, Reach *g) {
+    if (g->pre.active && g->pre.has_sec && g->pre.sec_node == NONE && r->seconds.n_nodes == r->snap_sec_n) return;
     size_t ns = g->stretch.n, first = g->stretch.at[ns - 1];
     if (g->units != 1 || g->second_before == NONE || g->from != NONE || g->regs.n / REG != first + 1 || ns < 1 + 1) return; /* the line's one
                                                                         * unit so far a register */
@@ -3094,12 +3112,9 @@ static void second_chosen(Registers *r, Reach *g) {
     size_t a = runs_find(&r->seconds, 0, g->second_before);
     if (a == NONE || r->seconds.node[a].n == NONE) return;
     const Spelling *s = &r->seconds.node[a];
-    size_t best = NONE, most = 0;
-    for (size_t c = 0; c < s->kid_len; c++) {
-        const Spelling *e = &r->seconds.node[r->seconds.kid[s->kid_off + c]];
-        if (e->n != NONE && e->n > most) best = e->sym, most = e->n;
-    }
-    if (best != NONE && most > 1 && hub_len(r, best)) g->hub = best, g->hub_at = 0, g->hits = most, g->tries = s->n;
+    size_t best = NONE, most = 0, tries = s->n;
+    best_second(r, g, first, s, &best, &most, &tries);
+    if (best != NONE) g->hub = best, g->hub_at = 0, g->hits = most, g->tries = tries;
 }
 
 /* The same question at every place, before the next symbol moves it.
@@ -3371,16 +3386,12 @@ static void registers_hear_at(void *self, size_t n, const size_t *place, const s
                             again = same_letters(g, reg_at(g, k), reg_at(g, first));
                         if (again) {
                             size_t a = runs_find(&r->seconds, 0, g->second_before);
-                            pr->has_sec = true, pr->sec_node = a, pr->sec_n = NONE, pr->sec_best = NONE, pr->sec_most = 0;
+                            pr->has_sec = true, pr->sec_node = a, pr->sec_n = NONE, pr->sec_best = NONE, pr->sec_most = 0, pr->sec_tries = 0;
                             if (a != NONE && r->seconds.node[a].n != NONE) {
                                 const Spelling *sp = &r->seconds.node[a];
-                                pr->sec_n = sp->n;
-                                for (size_t c = 0; c < sp->kid_len; c++) {
-                                    const Spelling *e = &r->seconds.node[r->seconds.kid[sp->kid_off + c]];
-                                    if (e->n != NONE && e->n > pr->sec_most) pr->sec_best = e->sym, pr->sec_most = e->n;
-                                }
-                                if (pr->sec_best != NONE && pr->sec_most > 1 && hub_len(r, pr->sec_best))
-                                    shub = pr->sec_best, shub_at = 0, shits = pr->sec_most, stries = sp->n;
+                                pr->sec_n = sp->n, best_second(r, g, first, sp, &pr->sec_best, &pr->sec_most, &pr->sec_tries);
+                                if (pr->sec_best != NONE)
+                                    shub = pr->sec_best, shub_at = 0, shits = pr->sec_most, stries = pr->sec_tries;
                             }
                         }
                     }

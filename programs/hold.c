@@ -638,6 +638,11 @@ static void interior_check(bool terminal) {
     h.n_wrote++;
     (void)locale_offer(&h,NONE);
     if (c->observations!=4 || c->followed!=2) refuse("a lost reply");
+    size_t seq2[]={0,0,1,2,0};
+    h.wrote=seq2, h.n_wrote=5, h.free_write=true;
+    (void)locale_offer(&h,NONE);
+    h.free_write=false;
+    if (c->observations!=4 || c->followed!=3) refuse("free_write observed self-emitted unit");
     crossing_free(c), hold_unindex(t), runs_free(&l.runs);
 }
 
