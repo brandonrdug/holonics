@@ -411,7 +411,7 @@ static void run_status(const char *dir) {
         if (strncmp(l, "talk\t", 5)) segments++, octets += to - from;
     }
     printf("athena %s: %s, made with %zu levels, %zu places, %zu kinds of a pixel from %zu\n", dir,
-           a.h.hold.old_header ? ATHENA_LEGACY : ATHENA_FORMAT, a.made.levels, a.made.places, a.made.kinds, a.made.first);
+           a.loaded_format ? a.loaded_format : ATHENA_FORMAT, a.made.levels, a.made.places, a.made.kinds, a.made.first);
     printf("heard: %zu segments, %zu octets (DIR/heard.tsv)\n", segments, octets);
     for (size_t k = 0; k < a.h.n; k++) printf("level %zu: %zu vertices, %zu ports, %zu units\n", k, a.h.lv[k].m.n_v, a.h.lv[k].m.n_ports, a.h.lv[k].n_units);
     printf("rings: %zu figures (%zu MB of cells), %zu rings and %zu above, the turn %zu places\n", a.rings.n_figure, rings_figures_octets(&a.rings) >> 20,
@@ -419,8 +419,8 @@ static void run_status(const char *dir) {
     printf("counters: %zu letters; steps: %zu tries kept of %zu; binder: %zu units heard whole, settled %d\n", a.cs.n_letters, a.st.n_kept,
            a.st.n_tries, holarchy_registers_units(&a.reg), a.reg.settled);
     if (a.cf.enabled)
-        printf("causal: %zu ops, %zu frames, %zu laws, %zu gate episodes (theta %zu/%zu)\n",
-               a.cf.n_ops, a.cf.n_frames, a.cf.n_laws, a.cf.gate.episodes,
+        printf("causal: %zu ops, %zu frames, %zu laws, %zu gate episodes (%zu censored, theta %zu/%zu)\n",
+               a.cf.n_ops, a.cf.n_frames, a.cf.n_laws, a.cf.gate.episodes, a.cf.gate.censored,
                causal_gate_theta(&a.cf.gate), (size_t)1 << HOLD_FRACTION);
     if (a.hearing) {
         const Hearing *h = a.hearing;

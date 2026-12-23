@@ -642,6 +642,96 @@ static void check_causal(void) {
     for (const char *c = "Orin "; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
     if (causal_query_here(&cf, &conf, &sp, &slen) != NONE)
         refuse("causal failed immediate reunion discharge");
+    /* 6. Pre-observation candidate pricing, exact mass conservation (sum == one),
+     *    and exact learner-writer reconciliation on unseen novelty ("Nemo "). */
+    causal_reset(&cf);
+    for (const char *c = "Vexa gave the orb to Zorb. Zorb thanked "; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
+    size_t nc = cf.places[cf.here].n_regs;
+    size_t rel[64] = {0}, pre[64] = {0}, mix[64] = {0}, best_d = NONE, conf_d = 0;
+    if (!causal_dist_here(&cf, &best_d, &conf_d, rel, pre, mix, 64))
+        refuse("causal_dist_here did not vote");
+    size_t sum_r = 0, sum_q = 0, sum_m = 0;
+    for (size_t i = 0; i <= nc; i++) {
+        if (!rel[i] || !pre[i]) refuse("causal zero-mass outcome");
+        sum_r += rel[i], sum_q += pre[i], sum_m += mix[i];
+    }
+    if (sum_r != one || sum_q != one || sum_m != one)
+        refuse("causal candidate masses do not sum to one");
+    if (best_d == NONE || conf_d != mix[best_d] || causal_query_here(&cf, &conf, &sp, &slen) != best_d || conf != conf_d)
+        refuse("causal learner and writer probabilities diverged");
+    CausalGate expected = cf.gate;
+    causal_gate_observe(&expected, rel[nc], pre[nc], one, false);
+    for (const char *c = "Nemo "; *c; c++) causal_feed(&cf, (unsigned char)*c, true);
+    if (memcmp(cf.gate.deficit, expected.deficit, sizeof expected.deficit) || cf.gate.episodes != expected.episodes)
+        refuse("causal gate did not price unseen novelty before interning");
+
+    /* 7. Partition retirement across all allocated lanes + explicit right-censoring invariance,
+     *    tested both uninterrupted and across save/load round-trip. */
+    size_t laws_part = cf.n_laws;
+    cf.here = 0;
+    causal_reset(&cf);
+    for (const char *c = "Vexa gave the orb to Zorb. Zorb thank"; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
+    cf.here = 1;
+    for (const char *c = "Orin gave the orb to Lyra. Lyra thank"; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
+    if (!cf.places[0].word_len || !cf.places[0].n_open || !cf.places[1].word_len || !cf.places[1].n_open)
+        refuse("partition fixture missing unfinished state");
+    FILE *ptmp = tmpfile();
+    if (!ptmp) refuse("partition tmpfile");
+    causal_io(&(Io){ptmp, true}, &cf);
+    rewind(ptmp);
+    CausalFaces cf_reloaded;
+    causal_init(&cf_reloaded, NULL, &r);
+    causal_io(&(Io){ptmp, false}, &cf_reloaded);
+    fclose(ptmp);
+
+    size_t cens_before = cf.gate.censored;
+    CausalGate gate_before = cf.gate;
+    holarchy_partition(&h, 2);
+    if (cf.n_laws != laws_part) refuse("causal_partition lost learned laws");
+    if (cf.gate.censored != cens_before + 2) refuse("causal_partition missed censored exposures");
+    if (memcmp(cf.gate.deficit, gate_before.deficit, sizeof gate_before.deficit))
+        refuse("causal_partition violated right-censoring invariance");
+    for (size_t k = 0; k < cf.n_places; k++) {
+        if (cf.places[k].word_len || cf.places[k].n_regs || cf.places[k].n_clause || cf.places[k].n_open)
+            refuse("causal_partition left stale lane state");
+    }
+    cf.here = 0;
+    for (const char *c = "ed Zorb thanked "; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
+    if (causal_query_here(&cf, &conf, &sp, &slen) != NONE)
+        refuse("causal answered old open role after partition");
+    /* Same retirement check on reloaded copy */
+    causal_partition(&cf_reloaded, true);
+    if (cf_reloaded.gate.censored != cens_before + 2 || cf_reloaded.places[0].n_open || cf_reloaded.places[1].word_len)
+        refuse("reloaded causal_partition failed");
+    causal_free(&cf_reloaded);
+
+    /* 8. ReturnQuotient pairing-exchange intervention: identical marginal delays (dt=1, dt=3)
+     *    and identical marginal destinations (role_a vs role_b), pairing exchanged. */
+    for (size_t mode = 0; mode < 2; mode++) {
+        CausalFaces cfp;
+        causal_init(&cfp, NULL, &r);
+        cfp.enabled = true;
+        for (size_t i = 0; i < 120; i++) {
+            const char *fast_dst = mode == 0 ? "FA" : "FB", *slow_dst = mode == 0 ? "SB" : "SA";
+            snprintf(buf, sizeof buf, "FA%zu gave orb to FB%zu. FB%zu echoed %s%zu.\n\n", i, i, i, fast_dst, i);
+            for (const char *c = buf; *c; c++) causal_feed(&cfp, (unsigned char)*c, true);
+            snprintf(buf, sizeof buf, "SA%zu gave orb to SB%zu. X%zu went Y%zu. U%zu went V%zu. SB%zu echoed %s%zu.\n\n",
+                     i, i, i, i, i, i, i, slow_dst, i);
+            for (const char *c = buf; *c; c++) causal_feed(&cfp, (unsigned char)*c, true);
+        }
+        causal_reset(&cfp);
+        for (const char *c = "Vexa gave orb to Zorb. Zorb echoed "; *c; c++) causal_feed(&cfp, (unsigned char)*c, false);
+        const char *want_fast = mode == 0 ? "Vexa" : "Zorb", *want_slow = mode == 0 ? "Zorb" : "Vexa";
+        if (causal_query_here(&cfp, &conf, &sp, &slen) == NONE || slen != 4 || memcmp(sp, want_fast, 4))
+            refuse("pairing-exchange fast delay predicted wrong destination");
+        causal_reset(&cfp);
+        for (const char *c = "Vexa gave orb to Zorb. Pq went Rs. Tu went Vw. Zorb echoed "; *c; c++)
+            causal_feed(&cfp, (unsigned char)*c, false);
+        if (causal_query_here(&cfp, &conf, &sp, &slen) == NONE || slen != 4 || memcmp(sp, want_slow, 4))
+            refuse("pairing-exchange slow delay predicted wrong destination");
+        causal_free(&cfp);
+    }
+
     /* Save/load round-trip equality */
     FILE *tmp = tmpfile();
     if (!tmp) refuse("causal tmpfile");

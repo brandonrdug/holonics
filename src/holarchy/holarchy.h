@@ -110,11 +110,13 @@ typedef struct {
 } Saying;
 
 struct Registers;
+struct CausalFaces;
 typedef struct Holarchy {
     Level *lv;
     size_t n, cap;
     size_t spelling_epoch;             /* invalidates ephemeral port addresses across compaction */
     struct Registers *binder;          /* the binder knowing her letters (holarchy_registers), which reads her medium's counts */
+    struct CausalFaces *causal;        /* Level-2 open causal faces (retired on partition beside binder) */
     size_t *cut0;                      /* level 0's cut, the separators the binder's last two cuts agree on as the moment began: by
                                         * symbol below n_cut0, CUT_SEP where a run ends before and after it, CUT_WORD where it does
                                         * not, CUT_FREE (not the binder's to bind) where a run ends as its certainty halves */
@@ -166,7 +168,7 @@ typedef struct Holarchy {
     /* By level 0 node, the units still represented through it, ending there, and in total. */
     size_t *through, *ended, counted_cap, units;
     /* The class held, told to the letters as she says (holarchy_voice): its paying units laid with their bags, by their counts. */
-    bool voiced, saying, say_began, free_write;
+    bool voiced, saying, say_began;
     size_t last_unit;            /* the last unit level 1 heard or followed at her place (NONE: none yet) */
     size_t moments_apart, moments_many; /* the bottom's moments of many places begun on the card while the cores went on, and all */
     size_t turn_first, turn_kinds; /* a turned band: the kinds of one thing a ring turns over (a pixel's), from turn_first */

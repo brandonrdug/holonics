@@ -64,6 +64,7 @@ typedef struct Athena {
     bool dropped;
     char *ledger;             /* what she has heard, a line a segment (programs/athena.c), kept in her state */
     size_t ledger_n;
+    const char *loaded_format; /* outer format tag of the loaded state (ATHENA_FORMAT / PREVIOUS / LEGACY) */
     /* The last hearing of places: the bulk heard as places, its moments, the rings' and the places' time by the clock, the bits her
      * letters cost over the second half of the moments, and how many (2^-HOLD_FRACTION places). */
     size_t bulk, moments, rings_ms, order_ms, places_ms, counters_ms, spent, counted;

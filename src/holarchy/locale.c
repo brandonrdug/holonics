@@ -159,10 +159,10 @@ const size_t *locale_offer(Holarchy *h, size_t edge) {
      * closure, possibly after the first locale vote. Count relative
      * to that boundary. The prompt has already paid in full above. */
     size_t reply = h->n_wrote > h->wrote_from ? h->n_wrote-h->wrote_from : 0;
-    if (c->followed < reply && !h->free_write) {
+    if (c->followed < reply) {
         while (c->followed < reply) locale_observe(t,c,h->wrote[h->wrote_from+c->followed++]);
         locale_read(t,c);
-    } else if (c->followed < reply) c->followed = reply;
+    }
     if (!c->earned) return NULL;
     Quota take = {l->m.wave,c->stake,0};
     h->lv->m.accept = quota_take(&take,c->earned);

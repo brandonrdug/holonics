@@ -1616,7 +1616,7 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
         hold_class(h, hold_begin(t, t->seq + from, t->n_seq - from));
         preserve(h);
     }
-    h->free_write = choice == NULL, waiting(h), h->free_write = false;
+    waiting(h);
     m->entry_limit = false, m->entry_room = 0;
     h->saying = true, knowers_tell(h, true, false), h->saying = false;
     m->future = future(h);
@@ -1874,12 +1874,14 @@ void holarchy_partition(Holarchy *h, size_t lanes) {
         for (size_t p = 0; p < l->n_places; p++) l->places[p] = (Run){.heard=l->places[p].heard};
     }
     Registers *r = h->binder;
-    if (!r) return;
-    r->published = 0;
-    for (size_t p = 0; p < r->n_reach; p++) {
-        Reach *g = r->reach+p;
-        passage_rest(g), g->apart = false, g->y1 = g->y2 = NONE;
+    if (r) {
+        r->published = 0;
+        for (size_t p = 0; p < r->n_reach; p++) {
+            Reach *g = r->reach+p;
+            passage_rest(g), g->apart = false, g->y1 = g->y2 = NONE;
+        }
     }
+    if (h->causal) causal_partition(h->causal, !h->asking);
 }
 
 /* An observation quoted without any spelling detail is still meaningful.

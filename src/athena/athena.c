@@ -34,7 +34,7 @@ static size_t brackets_counted(const void *of, size_t sym) { /* the counters' le
 static size_t brackets_forbid(const void *of, size_t sym) { return counters_guard(of, sym); }
 
 void athena_init(Athena *a, Crew *crew, Card *card, Made made) {
-    *a = (Athena){.made = made, .crew = crew, .card = card};
+    *a = (Athena){.made = made, .crew = crew, .card = card, .loaded_format = ATHENA_FORMAT};
     Holarchy *h = &a->h;
     holarchy_init(h, made.levels), holarchy_surfaces(h, crew, card);
     counters_init(&a->cs, OCTETS), steps_init(&a->st, OCTETS), a->st.crew = crew; /* a stretch's tries learn on every core */
@@ -350,6 +350,7 @@ void athena_io(Io *io, Athena *a) {
     bool legacy = !memcmp(tag,ATHENA_LEGACY,sizeof tag);
     bool previous = !memcmp(tag,ATHENA_PREVIOUS,sizeof tag);
     if (!legacy && !previous && memcmp(tag,ATHENA_FORMAT,sizeof tag)) refuse("an unknown instance format");
+    a->loaded_format = io->out ? ATHENA_FORMAT : legacy ? ATHENA_LEGACY : previous ? ATHENA_PREVIOUS : ATHENA_FORMAT;
     size_t *word[] = {&m.levels, &m.places, &m.kinds, &m.first};
     bool *truth[] = {&m.sight, &m.bound, &m.bare};
     for (size_t i = 0; i < sizeof word / sizeof *word; i++) io_size(io, word[i]);

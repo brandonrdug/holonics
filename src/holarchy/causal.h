@@ -93,14 +93,17 @@ typedef struct CausalFaces {
 void causal_init(CausalFaces *cf, struct Holarchy *h, struct Registers *reg);
 void causal_free(CausalFaces *cf);
 void causal_reset(CausalFaces *cf);
+void causal_partition(CausalFaces *cf, bool learn);
 void causal_compact(CausalFaces *cf);
 void causal_io(Io *io, CausalFaces *cf);
 
 size_t causal_gate_theta(const CausalGate *g);
 void causal_gate_observe(CausalGate *g, size_t p_num, size_t q_num, size_t scale, bool censored);
 
-/* Direct single-byte feed and passage query (for unit checks and standalone use). */
+/* Direct single-byte feed, passage query, and exact pre-arrival distribution (for checks and standalone use). */
 void causal_feed(CausalFaces *cf, size_t sym, bool learn);
 size_t causal_query_here(const CausalFaces *cf, size_t *confidence, const unsigned char **spell, size_t *len);
+bool causal_dist_here(const CausalFaces *cf, size_t *best_reg, size_t *conf,
+                      size_t *p_rel, size_t *q_pre, size_t *mix, size_t cap);
 
 #endif
