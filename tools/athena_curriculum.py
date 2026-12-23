@@ -25,6 +25,7 @@ import math
 import os
 from pathlib import Path
 import re
+import textwrap
 
 from athena_screen import RASTER, WIDTH, Screen, rasters
 from logic_panel import RELATION
@@ -34,7 +35,7 @@ STAGES = (87114958,256*MIB,1024*MIB,4096*MIB)
 SPOKEN = 30  # a supplied boundary, distinct from the digit names
 TEXT_BATCH = 8192
 # Relative byte budgets for ordinary text, after the schools and senses.
-SHARES = dict(dialogue=2,theory=17,logic=10,code=16,science=16,wikidata=7,harness=2,acts=4,math=12,books=14)
+SHARES = dict(dialogue=2,theory=17,logic=10,code=18,science=17,wikidata=2,harness=2,acts=4,math=12,books=16)
 PRIVATE = frozenset(('dialogue','acts','harness'))
 INDEXED = [k for k in SHARES if k!='math']
 # Exclude sensitive looking lines and transport markup in private archives.
@@ -43,6 +44,10 @@ SENSITIVE = re.compile(rb'(?i)(?:authorization:|password\b|private[ _-]key|api[ 
                       rb'@\S{1,190}\.[A-Za-z]+|\b[0-9a-z_+/=-]{48,}\b|^\s*(?:<tool|<system|<environment))')
 STAMP = re.compile(rb'(?m)^\[\d{4}-\d\d-\d\d [^\]\n]{0,40}\]\s*')
 WORDS = re.compile(rb"[a-zA-Z][a-zA-Z'-]*")
+WIKI_NOISE = re.compile(rb'(?i)(?:/[gm]/[0-9a-z_]+|\b(?:disambiguation|wikimedia|identifier|freebase|viaf|isni|lcauth|imdb|isbn|issn|oclc|sports[ -]reference)\b|\bid\s+[0-9a-z_./-]{3,})')
+TINYGSM_DEF = re.compile(r'^[ \t]*def\s+simple_math_problem\s*\([^)]*\)\s*(?:->\s*[^:]+)?:\s*\n')
+TINYGSM_DOC = re.compile(r'^[ \t]*(?:"""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\')[ \t]*\n?')
+TINYGSM_RET = re.compile(r'\n[ \t]*return\s+result\s*$')
 CONTROL = bytes.maketrans(bytes(c for c in range(32) if c not in (9,10)),b' '*30)
 ROLES = {'wikidata':'wiki'}
 
@@ -103,12 +108,23 @@ def clean(data,key):
             continue
         if len(line)>16384 and key!='books' or line.count(b'\xef\xbf\xbd')*40>len(line):continue
         if key in PRIVATE and SENSITIVE.search(line):continue
+        if key=='wikidata' and (sum(c>=128 for c in line)*10>len(line) or WIKI_NOISE.search(line)):continue
         if line.count(b'<')>8 and line.count(b'>')>8 and key not in ('logic','code'):continue
         if len(line)>20:
             seen[line]+=1
             if seen[line]>2:continue
         kept.append(line)
     return b'\n'.join(kept).strip()
+
+
+def tinygsm_turn(question, code):
+    """Unwrap TinyGSM boilerplate (def simple_math_problem() -> int: and duplicated docstring)."""
+    body = TINYGSM_DEF.sub('', code.strip())
+    body = TINYGSM_DOC.sub('', body, count=1)
+    body = textwrap.dedent(body).strip()
+    body = TINYGSM_RET.sub('', body).strip()
+    q = question.strip()
+    return (q + '\n' + body if body else q).encode('utf-8', 'replace')
 
 
 def python_codes_turn(record):
@@ -347,7 +363,7 @@ def docs(root,paths,key,i):
         for k in range(i//len(files),source.num_row_groups,laps):
             group=source.read_row_group(k,columns=['question','code'],use_threads=False)
             for row in group.to_pylist():
-                yield (row['question'].strip()+'\n'+row['code'].strip()).encode()
+                yield tinygsm_turn(row['question'], row['code'])
         return
     offsets=array.array('Q',(root/'index'/key).read_bytes())
     n=len(offsets)//2

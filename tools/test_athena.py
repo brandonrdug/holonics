@@ -189,6 +189,26 @@ class Fixture(unittest.TestCase):
         self.assertEqual(progress.pairing(panel,{"dialogue:0":b"tea leaf","dialogue:1":b"north tea"}),(2,1,1))
         self.assertEqual(progress.pairing(panel,{"dialogue:0":b"north road","dialogue:1":b"green"}),(2,0,0))
 
+    def test_tinygsm_and_wikidata_hygiene(self):
+        q = "Mark has 10 crayons. He gives 2 away. How many are left?"
+        code = (
+            'def simple_math_problem() -> int:\n'
+            '    """\n    Mark has 10 crayons. He gives 2 away. How many are left?\n    """\n'
+            '    total = 10\n    given = 2\n    result = total - given\n\n    return result\n'
+        )
+        out = curriculum.tinygsm_turn(q, code)
+        self.assertNotIn(b"simple_math_problem", out)
+        self.assertEqual(out.count(b"Mark has 10 crayons"), 1)
+        self.assertIn(b"\ntotal = 10\ngiven = 2\nresult = total - given", out)
+        wiki = (
+            "Ada Lovelace was an English mathematician.\n"
+            "Аха страница значений в проекте Викимедиа\n"
+            "Entity Google Knowledge Graph identifier /g/11j4jv25k2\n"
+            "Riikka Sarasoja-Lilja Sports-Reference.com ID sa/riikka-1\n"
+        ).encode()
+        cleaned = curriculum.clean(wiki, "wikidata")
+        self.assertEqual(cleaned, b"Ada Lovelace was an English mathematician.")
+
     def test_python_codes_keeps_opening_out_of_request(self):
         row = dict(instruction=' Choose a value ', input='Here is one.', output='v = 5',
                    text='a field with both voices')
