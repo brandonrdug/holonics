@@ -35,7 +35,7 @@ STAGES = (87114958,256*MIB,1024*MIB,4096*MIB)
 SPOKEN = 30  # a supplied boundary, distinct from the digit names
 TEXT_BATCH = 8192
 # Relative byte budgets for ordinary text, after the schools and senses.
-SHARES = dict(dialogue=2,theory=17,logic=10,code=18,science=17,wikidata=2,harness=2,acts=4,math=12,books=16)
+SHARES = dict(dialogue=1,theory=19,logic=7,code=21,science=19,wikidata=2,harness=1,acts=4,math=13,books=13)
 PRIVATE = frozenset(('dialogue','acts','harness'))
 INDEXED = [k for k in SHARES if k!='math']
 # Exclude sensitive looking lines and transport markup in private archives.
