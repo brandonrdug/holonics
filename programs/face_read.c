@@ -817,9 +817,9 @@ static void check_causal(void) {
         if (!ck.says(ck.self, tilt, 256, &st) || tilt[(unsigned char)'\n'] <= tilt[(unsigned char)' '])
             refuse("causal_says failed to close chained 2-arg second return with newline");
         hb.saying = false;
-        /* Verify causa2 round-trip preserves end_counts identically */
+        /* Verify causa3 round-trip preserves end_counts & exit_counts identically */
         FILE *ctmp = tmpfile();
-        if (!ctmp) refuse("causa2 tmpfile");
+        if (!ctmp) refuse("causa3 tmpfile");
         causal_io(&(Io){ctmp, true}, &cfb);
         rewind(ctmp);
         CausalFaces cfb2;
@@ -827,12 +827,140 @@ static void check_causal(void) {
         causal_io(&(Io){ctmp, false}, &cfb2);
         fclose(ctmp);
         if (cfb2.n_laws != cfb.n_laws || memcmp(cfb2.laws, cfb.laws, cfb.n_laws * sizeof *cfb.laws))
-            refuse("causa2 round-trip lost end_counts");
+            refuse("causa3 round-trip lost law counts");
         causal_free(&cfb2);
         causal_free(&cfb);
         rb.sep = NULL, rb.rest = NULL, rb.said = NULL;
         holarchy_registers_free(&rb);
         holarchy_free(&hb);
+    }
+
+    /* 10. Stage 9.A: learned boundary-prefix equivalence (mixed code + dialogue, unseen post-LF name,
+     *     false-join Zara/ara & capital-T controls), unary opening-incidence swap separation across
+     *     matched opposite conventions, post-rest exit witness, competing-risk survival telemetry,
+     *     and causa3 persistence round-trip. */
+    {
+        bool sep_min[256] = {0}, rest_min[256] = {0};
+        size_t said_min[256] = {0};
+        sep_min[' '] = sep_min['.'] = true;
+        rest_min['.'] = true;
+        for (size_t world = 0; world < 2; world++) {
+            Holarchy hw;
+            holarchy_init(&hw, 2);
+            hw.lv[0].m.resolved = true;
+            Registers rw;
+            holarchy_registers_init(&rw, &hw);
+            rw.kinds = 256, rw.any = true, rw.space = ' ';
+            rw.sep = sep_min, rw.rest = rest_min, rw.said = said_min;
+            CausalFaces cfw;
+            causal_init(&cfw, &hw, &rw);
+            cfw.enabled = true;
+            const char *seedw =
+                "Eva gave the book to Liam. Liam thanked Eva.\n"
+                "Bryn gave the book to Tera. Tera thanked Bryn.\n"
+                "Ciro gave the book to Sila. Sila thanked Ciro.\n"
+                "def add(x, y):\n    val = x + y\n    return val\n";
+            for (size_t rep = 0; rep < 6; rep++)
+                for (const char *c = seedw; *c; c++) simplex_learn(&hw.lv[0].m, (unsigned char)*c);
+            const char *names[] = {"Ada", "Ben", "Cora", "Dan", "Eva", "Finn", "Gwen", "Hugo",
+                                   "Iris", "Jack", "Kira", "Leo", "Mina", "Noah", "Olga", "Paul",
+                                   "Quinn", "Rosa", "Sam", "Tara", "Uma", "Vera", "Will", "Yuki",
+                                   "Zoe", "Omar", "Lina", "Owen", "Nora", "Milo", "Ruby", "Otto"};
+            for (size_t i = 0; i < 64; i++) {
+                const char *a = names[i % 32], *b = names[(i + 1) % 32];
+                const char *c1 = names[(i + 2) % 32], *d1 = names[(i + 3) % 32];
+                /* Recurring carrier pool + filler so names appear both mid-line and post-LF while c*256 < N */
+                snprintf(buf, sizeof buf, "%s gave the book to %s. %s thanked %s.\n", a, b, b, a);
+                for (const char *c = buf; *c; c++) causal_feed(&cfw, (unsigned char)*c, true);
+                snprintf(buf, sizeof buf, "%s gave the book to %s. %s thanked %s.\n", c1, d1, c1, world ? d1 : c1);
+                for (const char *c = buf; *c; c++) causal_feed(&cfw, (unsigned char)*c, true);
+                for (size_t f = 0; f < 10; f++) {
+                    snprintf(buf, sizeof buf, "In hall M%zu_%zu met N%zu_%zu by P%zu_%zu near Q%zu_%zu.\n",
+                             i, f, i, f, i, f, i, f);
+                    for (const char *c = buf; *c; c++) causal_feed(&cfw, (unsigned char)*c, true);
+                }
+                if (i % 8 == 0) {
+                    /* Mixed code newlines + false-join controls (Zara/ara and capital-T English words) */
+                    const char *mix =
+                        "def f(x):\n    y = x\n    return y\n"
+                        "The cat sat. he saw it.\nThis box opened. his hand moved.\n"
+                        "That door shut. hat fell.\nThere stood rain. here came wind.\n"
+                        "Zara gave the book to ara. ara thanked Zara.\n"
+                        "ara gave the book to Zara. Zara thanked ara.\n";
+                    for (const char *c = mix; *c; c++) causal_feed(&cfw, (unsigned char)*c, true);
+                }
+            }
+            /* Verify '\n' certified despite mixed code, while 'Z' and 'T' are NOT falsely certified */
+            if (!causal_is_boundary_prefix(&cfw, '\n'))
+                refuse("stage 9a failed to certify newline boundary prefix under mixed code");
+            if (causal_is_boundary_prefix(&cfw, 'T'))
+                refuse("stage 9a falsely certified capital T as boundary prefix");
+            if (causal_is_boundary_prefix(&cfw, 'Z'))
+                refuse("stage 9a falsely certified Z as boundary prefix");
+            /* Verify unseen post-LF name resolves without '\n' contamination */
+            causal_reset(&cfw);
+            for (const char *c = "Eva gave the book to Liam. Liam thanked Eva.\nVexa gave the book to Zorb. Zorb thanked "; *c; c++)
+                causal_feed(&cfw, (unsigned char)*c, false);
+            if (causal_query_here(&cfw, &conf, &sp, &slen) == NONE || slen != 4 || memcmp(sp, "Vexa", 4))
+                refuse("stage 9a failed unseen post-LF boundary projection");
+            /* Verify swapped two-pair opening incidence learns opposite conventions */
+            causal_reset(&cfw);
+            for (const char *c = "Bryn gave the book to Tera. Ciro gave the book to Sila. Bryn thanked "; *c; c++)
+                causal_feed(&cfw, (unsigned char)*c, false);
+            const char *want = world ? "Tera" : "Bryn";
+            if (causal_query_here(&cfw, &conf, &sp, &slen) == NONE || conf <= (one >> 1) || slen != 4 || memcmp(sp, want, 4))
+                refuse("stage 9a failed opening-incidence reversed-actor convention");
+            /* Verify post-rest exit witness channels mass cleanly onto '\n' (killing glued letters) */
+            if (world == 1) {
+                Knower kw = holarchy_causal(&cfw);
+                size_t tiltw[256], stw = 0;
+                hw.saying = true;
+                causal_reset(&cfw);
+                simplex_reset_wave(&hw.lv[0].m);
+                const char *pq = "Bryn gave the book to Tera. Ciro gave the book to Sila. Tera thanked ";
+                for (const char *c = pq; *c; c++) causal_feed(&cfw, (unsigned char)*c, false), simplex_follow(&hw.lv[0].m, (unsigned char)*c);
+                const char *wb = "Bryn";
+                for (size_t k = 0; wb[k]; k++) {
+                    if (!kw.says(kw.self, tiltw, 256, &stw) || !tiltw[(unsigned char)wb[k]])
+                        refuse("stage 9a missed emitted return letter");
+                    causal_feed(&cfw, (unsigned char)wb[k], false), simplex_follow(&hw.lv[0].m, (unsigned char)wb[k]);
+                }
+                if (!kw.says(kw.self, tiltw, 256, &stw) || tiltw[(unsigned char)'.'] <= tiltw[(unsigned char)' '])
+                    refuse("stage 9a missed closing rest period");
+                causal_feed(&cfw, (unsigned char)'.', false), simplex_follow(&hw.lv[0].m, (unsigned char)'.');
+                if (!cfw.places[cfw.here].exit_armed) refuse("stage 9a failed to arm post-rest exit witness");
+                if (!kw.says(kw.self, tiltw, 256, &stw)) refuse("stage 9a post-rest exit failed to speak");
+                size_t sum_ex = 0;
+                for (size_t k = 0; k < 256; k++) sum_ex += tiltw[k];
+                if (sum_ex != cfw.places[cfw.here].remaining) refuse("stage 9a post-rest exit violated mass conservation");
+                if (tiltw[(unsigned char)'\n'] <= tiltw[(unsigned char)'b'])
+                    refuse("stage 9a post-rest exit failed to beat glued letter with newline");
+                causal_feed(&cfw, (unsigned char)'\n', false), simplex_follow(&hw.lv[0].m, (unsigned char)'\n');
+                if (cfw.places[cfw.here].exit_armed) refuse("stage 9a exit_armed did not clear after exit symbol");
+                hw.saying = false;
+                /* Verify competing-risk survival telemetry recorded returns and causa3 round-trips exactly */
+                size_t tot_ret = 0;
+                for (size_t b = 0; b < CF_DELAY_BINS; b++) tot_ret += cfw.surv_returned[b];
+                if (!tot_ret) refuse("stage 9a competing-risk survival telemetry missed returns");
+                FILE *wt = tmpfile();
+                if (!wt) refuse("stage 9a tmpfile");
+                causal_io(&(Io){wt, true}, &cfw);
+                rewind(wt);
+                CausalFaces cfw2;
+                causal_init(&cfw2, &hw, &rw);
+                causal_io(&(Io){wt, false}, &cfw2);
+                fclose(wt);
+                if (memcmp(cfw2.lead_hit, cfw.lead_hit, sizeof cfw.lead_hit) ||
+                    memcmp(cfw2.surv_returned, cfw.surv_returned, sizeof cfw.surv_returned) ||
+                    cfw2.n_laws != cfw.n_laws || memcmp(cfw2.laws, cfw.laws, cfw.n_laws * sizeof *cfw.laws))
+                    refuse("stage 9a causa3 round-trip mismatch");
+                causal_free(&cfw2);
+            }
+            causal_free(&cfw);
+            rw.sep = NULL, rw.rest = NULL, rw.said = NULL;
+            holarchy_registers_free(&rw);
+            holarchy_free(&hw);
+        }
     }
 
     /* Save/load round-trip equality */

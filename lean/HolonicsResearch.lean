@@ -1631,3 +1631,4 @@ import HolonicsResearch.HNN.QuotientIrreversibility
 import HolonicsResearch.HNN.Age0DoobTelescope
 import HolonicsResearch.HNN.DiscreteTwoClock
 import HolonicsResearch.HNN.BoundaryDuality
+import HolonicsResearch.HNN.ReceiverWitness

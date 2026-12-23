@@ -30,6 +30,14 @@ enum {
 };
 
 enum {
+    CF_EXIT_SPACE,
+    CF_EXIT_BREAK,
+    CF_EXIT_OTHER,
+    CF_EXIT_KINDS
+};
+
+enum {
+    CF_BYTES        = 1 << (1 << (1 + 1 + 1)),
     CF_DELAY_BINS   = (1 << 1 << 1) + 1,
     CF_GRID_M       = 1 << (1 << 1 << 1),
     CF_MAX_OPEN     = (1 << (1 << 1 << 1)) + (1 << (1 + 1 + 1)),
@@ -44,7 +52,14 @@ enum {
     CF_TAG_AFT_F    = 1 << 1 << 1,
     CF_TAG_EMP_F    = (1 << 1 << 1) + 1,
     CF_TAG_HEAD     = (1 << 1 << 1) + 1 + 1,
-    CF_HUB_OFFSET   = 1 << (1 << 1 << 1)
+    CF_TAG_REPEAT   = (1 << 1 << 1) + 1 + 1 + 1,
+    CF_TAG_SHARED   = 1 << (1 + 1 + 1),
+    CF_TAG_SEPARATE = (1 << (1 + 1 + 1)) + 1,
+    CF_TAG_OP_HEAD  = (1 << (1 + 1 + 1)) + 1 + 1,
+    CF_MARK_MISS_RAW   = 1,
+    CF_MARK_MISS_STRIP = 1 << 1,
+    CF_MARK_HIT        = 1 << (1 + 1),
+    CF_HUB_OFFSET      = 1 << (1 << 1 << 1)
 };
 
 typedef struct {
@@ -55,6 +70,7 @@ typedef struct {
 typedef struct {
     size_t counts[1 + 1][CF_DELAY_BINS][CF_OUTCOMES];
     size_t end_counts[1 + 1][CF_END_KINDS];
+    size_t exit_counts[1 + 1][CF_EXIT_KINDS];
 } CausalLaw;
 
 typedef struct {
@@ -62,7 +78,7 @@ typedef struct {
     size_t fine_seq[CF_MAX_OPENER + 1 + 1];
     size_t seq_len, span_len;
     size_t role_a, role_b;
-    size_t open_clause;
+    size_t open_clause, open_id;
 } CausalFace;
 
 typedef struct {
@@ -72,7 +88,7 @@ typedef struct {
 
 typedef struct {
     CausalFace *open;
-    size_t n_open, open_cap, clause_tick;
+    size_t n_open, open_cap, clause_tick, next_open_id;
     CausalTok *clause;
     size_t n_clause, clause_cap;
     unsigned char *rbytes;
@@ -80,9 +96,13 @@ typedef struct {
     size_t *roff, *rlen, n_regs, regs_cap;
     unsigned char word[CF_MAX_WORD];
     size_t word_len, open_brk;
-    bool apart, prev_rest;
+    bool apart, prev_rest, word_after_rest, exit_armed;
     size_t active_reg, active_pos, remaining;
     size_t active_end[CF_END_KINDS];
+    size_t active_exit[CF_EXIT_KINDS];
+    size_t exit_law[CF_MAX_OPEN];
+    size_t exit_side[CF_MAX_OPEN];
+    size_t n_exit_pend;
 } CausalPlace;
 
 typedef struct CausalFaces {
@@ -90,9 +110,15 @@ typedef struct CausalFaces {
     struct Registers *reg;
     Runs lex, op_trie, frames, law_idx;
     size_t *lex_n, n_lex, lex_cap, total_words;
+    unsigned char *lex_mark, *lex_miss_sym;
     size_t n_ops, n_frames, any_bin_sig;
     CausalLaw *laws;
     size_t n_laws, laws_cap, max_laws, max_vocab;
+    size_t lead_hit[CF_BYTES], lead_miss[CF_BYTES];
+    size_t lead_var[CF_BYTES], mid_seen[CF_BYTES];
+    size_t surv_returned[CF_DELAY_BINS];
+    size_t surv_displaced[CF_DELAY_BINS];
+    size_t surv_censored[CF_DELAY_BINS];
     CausalGate gate;
     CausalPlace *places;
     size_t n_places, places_cap, here;
@@ -108,6 +134,7 @@ void causal_io(Io *io, CausalFaces *cf);
 
 size_t causal_gate_theta(const CausalGate *g);
 void causal_gate_observe(CausalGate *g, size_t p_num, size_t q_num, size_t scale, bool censored);
+bool causal_is_boundary_prefix(const CausalFaces *cf, size_t sym);
 
 /* Direct single-byte feed, passage query, and exact pre-arrival distribution (for checks and standalone use). */
 void causal_feed(CausalFaces *cf, size_t sym, bool learn);

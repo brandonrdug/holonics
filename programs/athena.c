@@ -418,10 +418,18 @@ static void run_status(const char *dir) {
            a.rings.n_ring, a.rings.n_above, rings_places(&a.rings));
     printf("counters: %zu letters; steps: %zu tries kept of %zu; binder: %zu units heard whole, settled %d\n", a.cs.n_letters, a.st.n_kept,
            a.st.n_tries, holarchy_registers_units(&a.reg), a.reg.settled);
-    if (a.cf.enabled)
-        printf("causal: %zu ops, %zu frames, %zu laws, %zu gate episodes (%zu censored, theta %zu/%zu)\n",
+    if (a.cf.enabled) {
+        size_t s_ret = 0, s_dis = 0, s_cen = 0, n_pref = 0;
+        for (size_t b = 0; b < CF_DELAY_BINS; b++)
+            s_ret += a.cf.surv_returned[b], s_dis += a.cf.surv_displaced[b], s_cen += a.cf.surv_censored[b];
+        for (size_t c = 0; c < CF_BYTES; c++)
+            if (causal_is_boundary_prefix(&a.cf, c))
+                n_pref++;
+        printf("causal: %zu ops, %zu frames, %zu laws, %zu gate episodes (%zu censored, theta %zu/%zu); "
+               "prefixes %zu, survival returned=%zu displaced=%zu censored=%zu\n",
                a.cf.n_ops, a.cf.n_frames, a.cf.n_laws, a.cf.gate.episodes, a.cf.gate.censored,
-               causal_gate_theta(&a.cf.gate), (size_t)1 << HOLD_FRACTION);
+               causal_gate_theta(&a.cf.gate), (size_t)1 << HOLD_FRACTION, n_pref, s_ret, s_dis, s_cen);
+    }
     if (a.hearing) {
         const Hearing *h = a.hearing;
         printf("turns: %zu compared, %zu names, %zu blind checks\n",h->fit.heard,h->fit.n,h->tested);
