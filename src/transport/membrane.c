@@ -355,27 +355,11 @@ static void refresh_word(Membrane *m, MembraneWord *mw) {
     mw->cov_dirty = false;
 }
 
-void membrane_hear_episode(Membrane *m, const size_t *turns, size_t n_turns,
-                           const size_t *words, size_t n_words) {
-    if (!n_turns) return;
-    size_t turn_n = mul_sz(m->chart.times, m->chart.channels);
-    word *feats = nought(mul_sz(n_turns, m->feat_w), sizeof *feats);
-    size_t *protos = nought(n_turns, sizeof *protos);
-
+static void commit_precomputed(Membrane *m, const word *feats, const size_t *protos, size_t n_turns,
+                               size_t ep_grade, size_t ep_gmask, const size_t *words, size_t n_words) {
+    if (!n_turns || !m->chart.levels) return;
     simplex_reset_wave(&m->seq);
-    size_t ep_grade = 0, ep_gmask = 0;
-    for (size_t t = 0; t < n_turns; t++) {
-        const size_t *tr = turns + mul_sz(t, turn_n);
-        size_t seen = 0, g = 0;
-        for (size_t i = 0; i < turn_n; i++) {
-            size_t v = tr[i];
-            if (v < m->kinds && v < SPAN_PLACES && !(seen & ((size_t)1 << v))) seen |= (size_t)1 << v, g++;
-        }
-        if (g > ep_grade) ep_grade = g;
-        if (g < SPAN_PLACES) ep_gmask |= (size_t)1 << g;
-        protos[t] = membrane_route(m, tr, feats + mul_sz(t, m->feat_w), true);
-        simplex_learn(&m->seq, protos[t]);
-    }
+    for (size_t t = 0; t < n_turns; t++) simplex_learn(&m->seq, protos[t]);
     simplex_learn(&m->seq, m->end_sym);
 
     word *ep = nought(m->ep_w, sizeof *ep);
@@ -405,24 +389,85 @@ void membrane_hear_episode(Membrane *m, const size_t *turns, size_t n_turns,
     for (size_t k = 0; k < n_up; k++)
         m->proto_ep_cnt[uproto[k]] = add_sz(m->proto_ep_cnt[uproto[k]], 1);
 
+    /* Causal temporal-cone coupling when pairing long multi-turn streams (K > 2, W > 2):
+     * word j in 0..W-1 couples to sensory turns inside its monotonic causal cone around
+     * fractional time (2j+1)*K / (2W), suppressing cross-utterance interference while
+     * reducing identically to whole-episode ordered signatures for K <= 2 or W <= 2. */
+    bool use_cone = n_turns > (1 + 1) && n_words > (1 + 1);
+    size_t hw = use_cone ? add_sz(add_sz(n_turns / add_sz(n_words, 1), n_turns >> (1 + 1 + 1)), 1) : n_turns;
+    word *cone_ep = use_cone ? nought(m->ep_w, sizeof *cone_ep) : NULL;
+    word *cone_f = use_cone ? nought(mul_sz(n_turns, m->feat_w), sizeof *cone_f) : NULL;
+    size_t *cproto = use_cone ? nought(n_turns, sizeof *cproto) : NULL;
+    bool *in_cone = use_cone ? nought(n_turns, sizeof *in_cone) : NULL;
+
     for (size_t j = 0; j < n_uniq; j++) {
         size_t slot = word_intern(m, uniq[j], true);
         if (slot == NONE) continue;
         MembraneWord *mw = m->words + slot;
         mw->ep_cnt = add_sz(mw->ep_cnt, 1);
         mw->grade_mask |= ep_gmask;
-        for (size_t i = 0; i < m->ep_w; i++) mw->cov_sum[i] = joint(mw->cov_sum[i], unpacked_way(ep[i]));
+        const word *src_ep = ep;
+        const size_t *src_p = uproto;
+        size_t src_np = n_up;
+        if (use_cone) {
+            memset(in_cone, 0, mul_sz(n_turns, sizeof *in_cone));
+            for (size_t pos = 0; pos < n_words; pos++) {
+                if (words[pos] != uniq[j]) continue;
+                size_t ctr = mul_sz(add_sz(add_sz(pos, pos), 1), n_turns) / add_sz(n_words, n_words);
+                size_t lo = ctr > hw ? ctr - hw : 0;
+                size_t hi = add_sz(add_sz(ctr, hw), 1);
+                if (hi > n_turns) hi = n_turns;
+                for (size_t t = lo; t < hi; t++) in_cone[t] = true;
+            }
+            size_t cn = 0, cnp = 0;
+            for (size_t t = 0; t < n_turns; t++) {
+                if (!in_cone[t]) continue;
+                memcpy(cone_f + mul_sz(cn, m->feat_w), feats + mul_sz(t, m->feat_w), mul_sz(m->feat_w, sizeof(word)));
+                cn++;
+                bool dup = false;
+                for (size_t k = 0; k < cnp; k++)
+                    if (cproto[k] == protos[t]) { dup = true; break; }
+                if (!dup) cproto[cnp++] = protos[t];
+            }
+            if (cn) {
+                membrane_episode_encode(m, cone_f, cn, cone_ep);
+                src_ep = cone_ep, src_p = cproto, src_np = cnp;
+            }
+        }
+        for (size_t i = 0; i < m->ep_w; i++) mw->cov_sum[i] = joint(mw->cov_sum[i], unpacked_way(src_ep[i]));
         mw->cov_dirty = true;
         if (m->n_protos > mw->proto_cap)
             mw->proto_cnt = nought_for(mw->proto_cnt, &mw->proto_cap, m->n_protos, sizeof(size_t));
-        for (size_t k = 0; k < n_up; k++)
-            mw->proto_cnt[uproto[k]] = add_sz(mw->proto_cnt[uproto[k]], 1);
+        for (size_t k = 0; k < src_np; k++)
+            mw->proto_cnt[src_p[k]] = add_sz(mw->proto_cnt[src_p[k]], 1);
     }
-    /* Mark existing words in this same population dirty so centered covectors reflect updated pop mean. */
     for (size_t wi = 0; wi < m->n_words; wi++)
         if (m->words[wi].grade_mask & ep_gmask) m->words[wi].cov_dirty = true;
 
-    free(uproto), free(uniq), free(ep), free(protos), free(feats);
+    free(in_cone), free(cproto), free(cone_f), free(cone_ep);
+    free(uproto), free(uniq), free(ep);
+}
+
+void membrane_hear_episode(Membrane *m, const size_t *turns, size_t n_turns,
+                           const size_t *words, size_t n_words) {
+    if (!n_turns) return;
+    size_t turn_n = mul_sz(m->chart.times, m->chart.channels);
+    word *feats = nought(mul_sz(n_turns, m->feat_w), sizeof *feats);
+    size_t *protos = nought(n_turns, sizeof *protos);
+    size_t ep_grade = 0, ep_gmask = 0;
+    for (size_t t = 0; t < n_turns; t++) {
+        const size_t *tr = turns + mul_sz(t, turn_n);
+        size_t seen = 0, g = 0;
+        for (size_t i = 0; i < turn_n; i++) {
+            size_t v = tr[i];
+            if (v < m->kinds && v < SPAN_PLACES && !(seen & ((size_t)1 << v))) seen |= (size_t)1 << v, g++;
+        }
+        if (g > ep_grade) ep_grade = g;
+        if (g < SPAN_PLACES) ep_gmask |= (size_t)1 << g;
+        protos[t] = membrane_route(m, tr, feats + mul_sz(t, m->feat_w), true);
+    }
+    commit_precomputed(m, feats, protos, n_turns, ep_grade, ep_gmask, words, n_words);
+    free(protos), free(feats);
 }
 
 Ratio membrane_score_episode(Membrane *m, const word *turn_feats, const word *ep_feat,
@@ -646,59 +691,6 @@ const unsigned char *membrane_spell(const Membrane *m, size_t sym_id, size_t *le
 }
 
 /* ---- Live streaming episode bridge --------------------------------------------------------------- */
-
-static void commit_precomputed(Membrane *m, const word *feats, const size_t *protos, size_t n_turns,
-                               size_t ep_grade, size_t ep_gmask, const size_t *words, size_t n_words) {
-    if (!n_turns || !m->chart.levels) return;
-    simplex_reset_wave(&m->seq);
-    for (size_t t = 0; t < n_turns; t++) simplex_learn(&m->seq, protos[t]);
-    simplex_learn(&m->seq, m->end_sym);
-
-    word *ep = nought(m->ep_w, sizeof *ep);
-    membrane_episode_encode(m, feats, n_turns, ep);
-
-    m->episodes = add_sz(m->episodes, 1);
-    if (ep_grade <= m->kinds) {
-        m->grade_ep[ep_grade] = add_sz(m->grade_ep[ep_grade], 1);
-        Ratio *gb = m->grade_bg + mul_sz(ep_grade, m->ep_w);
-        for (size_t i = 0; i < m->ep_w; i++) gb[i] = joint(gb[i], unpacked_way(ep[i]));
-    }
-
-    size_t *uniq = n_words ? nought(n_words, sizeof *uniq) : NULL, n_uniq = 0;
-    for (size_t j = 0; j < n_words; j++) {
-        bool dup = false;
-        for (size_t k = 0; k < n_uniq; k++)
-            if (uniq[k] == words[j]) { dup = true; break; }
-        if (!dup) uniq[n_uniq++] = words[j];
-    }
-    size_t *uproto = nought(n_turns, sizeof *uproto), n_up = 0;
-    for (size_t t = 0; t < n_turns; t++) {
-        bool dup = false;
-        for (size_t k = 0; k < n_up; k++)
-            if (uproto[k] == protos[t]) { dup = true; break; }
-        if (!dup) uproto[n_up++] = protos[t];
-    }
-    for (size_t k = 0; k < n_up; k++)
-        m->proto_ep_cnt[uproto[k]] = add_sz(m->proto_ep_cnt[uproto[k]], 1);
-
-    for (size_t j = 0; j < n_uniq; j++) {
-        size_t slot = word_intern(m, uniq[j], true);
-        if (slot == NONE) continue;
-        MembraneWord *mw = m->words + slot;
-        mw->ep_cnt = add_sz(mw->ep_cnt, 1);
-        mw->grade_mask |= ep_gmask;
-        for (size_t i = 0; i < m->ep_w; i++) mw->cov_sum[i] = joint(mw->cov_sum[i], unpacked_way(ep[i]));
-        mw->cov_dirty = true;
-        if (m->n_protos > mw->proto_cap)
-            mw->proto_cnt = nought_for(mw->proto_cnt, &mw->proto_cap, m->n_protos, sizeof(size_t));
-        for (size_t k = 0; k < n_up; k++)
-            mw->proto_cnt[uproto[k]] = add_sz(mw->proto_cnt[uproto[k]], 1);
-    }
-    for (size_t wi = 0; wi < m->n_words; wi++)
-        if (m->words[wi].grade_mask & ep_gmask) m->words[wi].cov_dirty = true;
-
-    free(uproto), free(uniq), free(ep);
-}
 
 static void flush_ep_tok(Membrane *m, size_t **arr, size_t *len, size_t *cap, bool create) {
     if (!m->tok_len) return;
