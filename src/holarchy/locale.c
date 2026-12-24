@@ -118,19 +118,28 @@ static Volume under(const Locale *r, const Crossing *c, size_t x) {
  * With N < 2^31 observed units and Q = 2^16, every volume is
  * at most 2N²Q. Even the two-route numerator is below 2^237.
  * The direct route needs only two registers. */
-static size_t relative(Volume root, Volume here, Volume end, Volume next, Volume first) {
+/* Empirical Bayes shrinkage toward neutral odds (alpha = hold span) prevents 1-count
+ * rare/OCR tokens from hijacking the wave while preserving frequent domain evidence
+ * (Phase14ScalingProofs.lean: ebRatio_bounds_ge, ebRatio_bounds_le). */
+static size_t relative(Volume root, Volume here, Volume end, Volume next, Volume first, size_t alpha) {
     size_t one = (size_t)1 << HOLD_FRACTION;
-    Dividend rate;
+    Dividend rate, cap = (Dividend)one * one;
+    size_t eff_n = 0;
     if (!end.count) {
         if (!next.count) return one;
         rate = next.paid*here.count*one/((Wide)next.count*here.paid);
+        eff_n = next.count;
     } else {
         Wide ways = (Wide)next.count*root.count + (Wide)end.count*first.count;
         if (!ways) return one;
         Dividend joint = (Dividend)next.paid*root.paid + (Dividend)end.paid*first.paid;
         rate = joint*here.count*root.count*one/((Dividend)ways*here.paid*root.paid);
+        eff_n = next.count + (end.count < first.count ? end.count : first.count);
     }
-    return rate > one*one ? one*one : rate ? (size_t)rate : 1;
+    if (rate > cap) rate = cap;
+    if (alpha)
+        rate = ((Dividend)eff_n * rate + (Dividend)alpha * one) / ((Dividend)eff_n + alpha);
+    return rate > cap ? (size_t)cap : rate ? (size_t)rate : 1;
 }
 
 const size_t *locale_offer(Holarchy *h, size_t edge) {
@@ -186,7 +195,7 @@ const size_t *locale_offer(Holarchy *h, size_t edge) {
         if (x >= n) continue;
         Volume next = under(r,c,at ? path.next : path.first);
         Volume first = end.count ? under(r,c,path.first) : (Volume){0};
-        c->rate[x] = relative(root,here,end,next,first);
+        c->rate[x] = relative(root,here,end,next,first,t->span);
         changed |= c->rate[x] != one;
     }
     return changed ? c->rate : NULL;

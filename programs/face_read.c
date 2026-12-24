@@ -3205,6 +3205,163 @@ static void check_stage11c(bool use_card) {
     card_close(card);
 }
 
+/* Phase 14 permanent invariants (Phase14ScalingProofs.lean):
+ *  1. Utility-tiered compact_laws() retains sharp 8-obs predictive relational laws under bulk 64-obs noise;
+ *  2. Dual-role operator capture at scale (c^3 >= N, 256*c < N) separates gave/sold into thanked/paid
+ *     and resolves dual-role actor ambiguity in recondition_cont_on_actor();
+ *  3. Repeated-carrier slot generalization unifies common dual-role objects ("ball") with rare objects ("kite");
+ *  4. Zero-veto 1-operator deferred bridging ("The Clerk greeted " -> "the Judge") completes full spans. */
+static void check_phase14(void) {
+    bool sep[256], rest[256];
+    size_t said[256];
+    Registers r;
+    s11a_setup_reg(&r, sep, rest, said);
+
+    /* 1. Utility-tiered compact_laws() preserves sharp 8-obs predictive laws over 64-obs OTHER-only noise. */
+    {
+        CausalFaces cf;
+        causal_init(&cf, NULL, &r);
+        s11a_warm(&cf, 48);
+        for (size_t rep = 0; rep < 40; rep++)
+            s11a_feed(&cf, "\n\nspoke spoke greeted greeted the the to to.\n\n", true);
+        for (size_t i = 0; i < 8; i++) {
+            char buf[160];
+            snprintf(buf, sizeof buf, "\n\nThe JudgeA%zu spoke to the ClerkB%zu. The ClerkB%zu greeted the JudgeA%zu.\n\n",
+                     i, i, i, i);
+            s11a_feed(&cf, buf, true);
+        }
+        /* Flood with 40 distinct high-count (40+ obs) OTHER-only noise laws that would push raw cutoff > 16. */
+        for (size_t k = 0; k < 40; k++) {
+            char vname[32];
+            snprintf(vname, sizeof vname, "noiseop%zu", k);
+            for (size_t w = 0; w < 24; w++) {
+                char wb[96];
+                snprintf(wb, sizeof wb, "\n\n%s %s %s %s.\n\n", vname, vname, vname, vname);
+                s11a_feed(&cf, wb, true);
+            }
+            for (size_t rep = 0; rep < 48; rep++) {
+                char nb[160];
+                snprintf(nb, sizeof nb, "\n\nNa%zu_%zu %s Nb%zu_%zu. Nb%zu_%zu %s Nc%zu_%zu.\n\n",
+                         k, rep, vname, k, rep, k, rep, vname, k, rep);
+                s11a_feed(&cf, nb, true);
+            }
+        }
+        cf.max_laws = 32;
+        causal_compact(&cf);
+        s11a_feed(&cf, "\n\nThe Judge spoke to the Clerk. The Clerk greeted the ", false);
+        size_t conf = 0, len = 0;
+        const unsigned char *sp = NULL;
+        size_t best = causal_query_here(&cf, &conf, &sp, &len);
+        if (best == NONE || conf <= ((size_t)1 << (HOLD_FRACTION - 1)) || len != 5 || memcmp(sp, "Judge", 5) != 0)
+            refuse("phase 14 tiered compaction failed to preserve sharp 8-obs relational law under bulk noise");
+        causal_free(&cf);
+    }
+
+    /* 2 & 4. Live Athena dual-role verb separation (gave->thanked vs sold->paid under 256*c < N <= c^3)
+     *        AND zero-veto 1-operator deferred bridging ("The Clerk greeted " -> "the Judge"). */
+    {
+        Athena a;
+        Crew *cr = crew_open(0);
+        Card *hc = card_here();
+        Made made = {.levels = 2, .places = 1, .kinds = 8, .first = 0, .sight = false, .bound = true};
+        athena_init(&a, cr, hc, made);
+        athena_know(&a, NULL, NULL);
+        size_t cap = 1 << 20, pos = 0;
+        char *buf = malloc(cap);
+        if (!buf) refuse("phase 14 stream alloc");
+        for (size_t i = 0; i < 640; i++) {
+            char wa[8] = {'f', 'a', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
+            char wb[8] = {'f', 'b', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
+            char wc[8] = {'f', 'c', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
+            char wd[8] = {'f', 'd', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
+            int k = snprintf(buf + pos, cap - pos,
+                             "The %s is on the %s in the %s of %s. The %s is for %s in the %s. "
+                             "The %s and %s are at the %s by %s. The %s is by %s on the %s. ",
+                             wa, wb, wc, wd, wb, wc, wd, wa, wb, wc, wd, wc, wd, wa);
+            if (k > 0) pos += (size_t)k;
+            if (i % 10 == 0) {
+                char ga[8] = {'G', 'i', 'v', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
+                char gb[8] = {'R', 'e', 'c', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
+                char gc[8] = {'S', 'e', 'l', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
+                char gd[8] = {'B', 'u', 'y', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
+                k = snprintf(buf + pos, cap - pos,
+                             "%s gave the book to %s. %s thanked %s. "
+                             "%s sold the car to %s. %s paid %s. ",
+                             ga, gb, gb, ga, gc, gd, gd, gc);
+                if (k > 0) pos += (size_t)k;
+            }
+            if (i % 10 == 5) {
+                char ra[8] = {'R', 'a', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
+                char rb[8] = {'R', 'b', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
+                k = snprintf(buf + pos, cap - pos,
+                             "The %s spoke to the %s. The %s greeted the %s. ",
+                             ra, rb, rb, ra);
+                if (k > 0) pos += (size_t)k;
+            }
+        }
+        for (size_t i = 0; i < pos; i++) athena_hear(&a, (unsigned char)buf[i]);
+        free(buf);
+        athena_weigh(&a);
+        holarchy_ask(&a.h, true);
+        panel_keep(&a);
+        /* Verify dual-role regime strictly (256 * c("gave") < total_words <= c("gave")^3). */
+        size_t at_g = 0;
+        for (const char *g = "gave"; *g && at_g != NONE; g++) at_g = runs_find(&a.cf.lex, at_g, (unsigned char)*g);
+        size_t cg = (at_g != NONE && a.cf.lex.node[at_g].n != NONE) ? a.cf.lex_n[a.cf.lex.node[at_g].n] : 0;
+        if (!cg || cg * 256 >= a.cf.total_words || (unsigned __int128)cg * cg * cg < a.cf.total_words)
+            refuse("phase 14 dual-role test did not place 'gave' in strict dual-role regime");
+
+        char out1[32] = {0}, out2[32] = {0}, out3[32] = {0};
+        panel_afresh(&a); a.h.prompt_at = a.h.hold.n_seq; holarchy_reset(&a.h);
+        s10_hear_str(&a, "Maria gave the book to John. John ");
+        s10_say_str(&a, out1, 20);
+        panel_afresh(&a); a.h.prompt_at = a.h.hold.n_seq; holarchy_reset(&a.h);
+        s10_hear_str(&a, "Yara sold the car to Rolf. Rolf ");
+        s10_say_str(&a, out2, 20);
+        panel_afresh(&a); a.h.prompt_at = a.h.hold.n_seq; holarchy_reset(&a.h);
+        s10_hear_str(&a, "The judge spoke to the clerk. The clerk greeted ");
+        s10_say_str(&a, out3, 16);
+        if (strncmp(out1, "thanked Maria", 13) != 0 || strncmp(out2, "paid Yara", 9) != 0)
+            refuse("phase 14 dual-role continuation failed to separate gave->thanked vs sold->paid");
+        if (strncmp(out3, "the judge", 9) != 0)
+            refuse("phase 14 deferred-bridge failed to emit 'the judge' after 'The clerk greeted '");
+        holarchy_ask(&a.h, false);
+        athena_free(&a), card_close(hc), crew_close(cr);
+    }
+
+    /* 3. Repeated-carrier slot generalization (strictly dual-role "ball" pools with rare "kite"). */
+    {
+        CausalFaces cf;
+        causal_init(&cf, NULL, &r);
+        /* Warm 14,400 glue words + 25 "ball" so every training episode has c("ball") in [25..49]:
+         * 256*49 = 12,544 < 14,400 < 15,625 = 25^3 -> strictly dual-role on every single episode! */
+        for (size_t rep = 0; rep < 1800; rep++)
+            s11a_feed(&cf, "\n\nThe a has belongs to of in on.\n\n", true);
+        for (size_t rep = 0; rep < 25; rep++)
+            s11a_feed(&cf, "\n\nball.\n\n", true);
+        for (size_t i = 0; i < 8; i++) {
+            char buf[220];
+            snprintf(buf, sizeof buf,
+                     "\n\nOwnA%zu has a ColA%zu ball. OwnB%zu has a ColB%zu ball. The ColA%zu ball belongs to OwnA%zu.\n\n",
+                     i, i, i, i, i, i);
+            s11a_feed(&cf, buf, true);
+        }
+        size_t at_b = 0;
+        for (const char *g = "ball"; *g && at_b != NONE; g++) at_b = runs_find(&cf.lex, at_b, (unsigned char)*g);
+        size_t cb = (at_b != NONE && cf.lex.node[at_b].n != NONE) ? cf.lex_n[cf.lex.node[at_b].n] : 0;
+        if (!cb || cb * 256 >= cf.total_words || (unsigned __int128)cb * cb * cb < cf.total_words)
+            refuse("phase 14 test 3 did not place 'ball' in strict dual-role regime");
+        /* Query with unseen rare noun "kite" (!is_op) — MUST hit the pooled [AFT, GAP, belongs, to] law! */
+        s11a_feed(&cf, "\n\nBen has a green kite. Eva has a red kite. The green kite belongs to ", false);
+        size_t c1 = 0, l1 = 0;
+        const unsigned char *s1 = NULL;
+        size_t b1 = causal_query_here(&cf, &c1, &s1, &l1);
+        if (b1 == NONE || c1 <= ((size_t)1 << (HOLD_FRACTION - 1)) || l1 != 3 || memcmp(s1, "Ben", 3) != 0)
+            refuse("phase 14 repeated-carrier gap failed to generalize from dual-role 'ball' to rare 'kite'");
+        causal_free(&cf);
+    }
+}
+
 int main(int argc,char **argv) {
     if (argc==3 && !strcmp(argv[1],"check") && !strcmp(argv[2],"card")) {
         check_stage9c(true);
@@ -3231,6 +3388,7 @@ int main(int argc,char **argv) {
         check_stage11e();
         check_phase12();
         check_phase13();
+        check_phase14();
         return 0;
     }
     if (argc<3 || argc>3+LAWS)

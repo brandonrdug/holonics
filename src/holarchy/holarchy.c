@@ -764,11 +764,13 @@ static const Agreement *future(Holarchy *h) {
             return c->votes;
         }
     }
-    /* The class evidence turns the odds from the reply's first letter. It pays for a release from the durations only once the
-     * reply's own finished units match the question's, up to a span. */
+    /* The class evidence turns the odds from the reply's first letter. It releases the durations smoothly from 0 at age 0
+     * (keeping full duration sharpness on single-word answers) to full earned share once reply units match the prompt up to a span
+     * (Phase14ScalingProofs.lean: smoothAccept_boundaries, smoothAccept_mono_and_le). */
     size_t heard = t->n_seq - from, age = h->n_wrote > h->wrote_from ? h->n_wrote-h->wrote_from-1 : 0;
+    size_t gate = heard < t->span ? heard : t->span;
     h->lv->m.region = locale_offer(h,edge);
-    if (age < (heard < t->span ? heard : t->span)) h->lv->m.accept = 0;
+    if (gate && age < gate) h->lv->m.accept = (size_t)((unsigned __int128)h->lv->m.accept * age / gate);
     if (c->n <= 1) return NULL;
     h->lv->m.local = local_moves(h,at);
     size_t n = h->n_wrote > h->wrote_from ? h->n_wrote-h->wrote_from-1 : 0;
@@ -1615,8 +1617,9 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
         for (size_t at = 0, *r; at < sc->n_out; at += (r[1 + 1] << 1) + 1 + 1 + 1)
             r = sc->out + at, simplex_lend(m, r[1], r + 1 + 1 + 1, r + 1 + 1 + 1 + r[1 + 1], r[1 + 1]);
     }
-    if (h->voiced && !h->say_began && h->n > 1 && h->hold.n_cls > 1 && h->hold.span) { /* she begins to say: the class her
-                                                                                          * prompt's units score best is held */
+    bool has_locale = h->hold.past.locale && h->hold.past.locale->classes > 1;
+    if (h->voiced && !h->say_began && !has_locale && h->n > 1 && h->hold.n_cls > 1 && h->hold.span) { /* she begins to say: when multi-class
+                                                                                          * Locale is absent, the single class her prompt's units score best is held */
         const Hold *t = &h->hold;
         size_t from = h->prompt_at < t->n_seq ? h->prompt_at : t->n_seq > t->span ? t->n_seq - t->span : 0;
         h->say_began = true, h->said_units = 0;

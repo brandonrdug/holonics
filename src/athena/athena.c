@@ -70,7 +70,8 @@ static void known(Athena *a, const char *name, Knower k) { athena_know_one(a, na
 static bool support(void *self, size_t *tilt, size_t n, size_t *state) {
     Holarchy *h = self;
     Registers *r = h->binder;
-    if (!h->saying || (r && r->here < r->n_reach && r->reach[r->here].apart)) return false;
+    if (!h->saying || (h->hold.past.locale && h->hold.past.locale->classes > 1) ||
+        (r && r->here < r->n_reach && r->reach[r->here].apart)) return false;
     Knower voice = holarchy_voice(h);
     if (!voice.says(h,tilt,n,state)) return false;
     size_t one = (size_t)1 << HOLD_FRACTION;
@@ -245,9 +246,10 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     Knower *was = malloc((h->n_knowers + 1) * sizeof *was); /* with a card of their own the rings hear beside the places, and say
                                                              * nothing there till they have heard */
     if (h->n_knowers) memcpy(was, h->knower, h->n_knowers * sizeof *was); /* bare, there are none */
-    for (size_t j = 0; j < h->n_knowers && a->eye; j++)
-        if (h->knower[j].self == rings) h->knower[j] = (Knower){NULL, inert_hears, inert_hears, inert_rests, inert_says, h->knower[j].beside, h->knower[j].hers,
-                                                                NULL, NULL, NULL, NULL, NULL, NULL, NULL};
+    for (size_t j = 0; j < h->n_knowers; j++)
+        if ((a->eye && h->knower[j].self == rings) || (!bare && bulk && h->knower[j].self == &a->cs))
+            h->knower[j] = (Knower){NULL, inert_hears, inert_hears, inert_rests, inert_says, h->knower[j].beside, h->knower[j].hers,
+                                    NULL, NULL, NULL, NULL, NULL, NULL, NULL};
     Aside *seeing = a->eye ? aside_begin(a->crew, rings_in_order, &seen) : NULL;
     if (!a->eye) rings_in_order(&seen);
     size_t t1 = now_ms(a);

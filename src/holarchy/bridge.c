@@ -185,6 +185,9 @@ static size_t unit_locale_scale(const Holarchy *h, const FaceBridge *fb, size_t 
     BridgeWide ratio = num / den;
     BridgeWide cap = (BridgeWide)one * one;
     if (ratio > cap) ratio = cap;
+    size_t alpha = h->hold.span;
+    if (alpha)
+        ratio = ((BridgeWide)n * ratio + (BridgeWide)alpha * one) / ((BridgeWide)n + alpha);
     return ratio ? (size_t)ratio : 1;
 }
 
