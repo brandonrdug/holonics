@@ -1530,6 +1530,7 @@ import HolonicsResearch.HNN.WithdrawnPrice
 import HolonicsResearch.HNN.PrefixSupport
 import HolonicsResearch.HNN.DelayWindows
 import HolonicsResearch.HNN.ClosedComparison
+import HolonicsResearch.HNN.ExchangeWitness
 import HolonicsResearch.HNN.ReturnBoundary
 import HolonicsResearch.HNN.Placement
 import HolonicsResearch.HNN.Friction
