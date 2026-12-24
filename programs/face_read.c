@@ -2466,6 +2466,82 @@ static void check_stage11a(void) {
     }
 }
 
+/* Stage 11.B permanent invariants:
+ *  1. Distinct rests (.\n) preserve live openings & registers while identical rests (\n\n, ..) reset;
+ *  2. Standalone unary code bindings enter the continuation frontier without polluting binary pairs;
+ *  3. Boundary-anchored RECENT/PREVOP frontier tiers generalize when live count m >= 8;
+ *  4. Exact boundary-symbol conditioning (bnd_sym) separates '.' from '\n' and space without
+ *     hardcoded ASCII rules, preventing glued continuations after bare '.'. */
+static void check_stage11b(void) {
+    bool sep[256], rest[256];
+    size_t said[256];
+    Registers r;
+    s11a_setup_reg(&r, sep, rest, said);
+
+    /* 1. Distinct rests (.\n) preserve memory while identical rests (\n\n) reset. */
+    {
+        CausalFaces cf;
+        causal_init(&cf, NULL, &r);
+        s11a_warm(&cf, 64);
+        s11a_feed(&cf, "\n\nAbel saw the book to Devan.\n", true);
+        if (!cf.places[0].n_open || !cf.places[0].n_regs)
+            refuse("stage 11b distinct rest .\\n wiped openings or registers");
+        s11a_feed(&cf, "\n", true);
+        if (cf.places[0].n_open || cf.places[0].n_regs)
+            refuse("stage 11b identical rest \\n\\n failed to reset passage");
+        causal_free(&cf);
+    }
+
+    /* 2. Standalone unary code binding + boundary-symbol conditioning ('.' vs '\n') + causa6 IO. */
+    {
+        CausalFaces cf;
+        causal_init(&cf, NULL, &r);
+        s11a_warm(&cf, 64);
+        for (size_t i = 0; i < 20; i++) {
+            char line[160];
+            snprintf(line, sizeof line, "\n\nuse mod%zu.\nmod%zu saw the book.\n", i, i);
+            s11a_feed(&cf, line, true);
+        }
+        s11a_check_conservation(&cf);
+        if (!cf.cont_learn_hit)
+            refuse("stage 11b standalone unary binding was not admitted into continuation frontier");
+        /* Verify causa6 persistence round-trips prev_rest_sym and snap_bnd_sym cleanly. */
+        FILE *tf = tmpfile();
+        if (!tf) refuse("stage 11b tmpfile");
+        causal_io(&(Io){tf, true}, &cf);
+        rewind(tf);
+        CausalFaces cf2;
+        causal_init(&cf2, NULL, &r);
+        causal_io(&(Io){tf, false}, &cf2);
+        fclose(tf);
+        if (cf2.places[0].prev_rest_sym != cf.places[0].prev_rest_sym ||
+            cf2.places[0].snap_bnd_sym != cf.places[0].snap_bnd_sym)
+            refuse("stage 11b causa6 round-trip mismatch");
+        causal_free(&cf2), causal_free(&cf);
+    }
+
+    /* 3. Boundary-anchored RECENT frontier tier generalizes when m >= 8 with varying older openings. */
+    {
+        CausalFaces cf;
+        causal_init(&cf, NULL, &r);
+        s11a_warm(&cf, 64);
+        for (size_t i = 0; i < 12; i++) {
+            char line[512];
+            snprintf(line, sizeof line,
+                     "\n\nOa%zu saw the book to Ob%zu. Oc%zu saw the key to Od%zu. Oe%zu saw the owl to Of%zu. "
+                     "Og%zu saw the fox to Oh%zu. Oi%zu saw the cat to Oj%zu. Ok%zu saw the dog to Ol%zu. "
+                     "Om%zu saw the book to On%zu. Oo%zu saw the key to Op%zu. "
+                     "Op%zu saw Oo%zu.\n",
+                     i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i);
+            s11a_feed(&cf, line, true);
+        }
+        s11a_check_conservation(&cf);
+        if (cf.cont_learn_hit < 12)
+            refuse("stage 11b large-frontier (m>=8) continuation failed to record hits");
+        causal_free(&cf);
+    }
+}
+
 int main(int argc,char **argv) {
     if (argc==3 && !strcmp(argv[1],"check") && !strcmp(argv[2],"card")) {
         check_stage9c(true);
@@ -2486,6 +2562,7 @@ int main(int argc,char **argv) {
         check_stage9c(false);
         check_stage10(false);
         check_stage11a();
+        check_stage11b();
         return 0;
     }
     if (argc<3 || argc>3+LAWS)

@@ -61,6 +61,8 @@ enum {
     CF_TAG_CONT_STRUCT = (1 << (1 + 1 + 1)) + (1 << (1 + 1)) + 1,
     CF_TAG_CONT_RECOND = (1 << (1 + 1 + 1)) + (1 << (1 + 1)) + 1 + 1,
     CF_TAG_CONT_BASE   = (1 << (1 + 1 + 1)) + (1 << (1 + 1)) + 1 + 1 + 1,
+    CF_TAG_CONT_RECENT = 1 << (1 + 1 + 1 + 1),
+    CF_TAG_CONT_PREVOP = (1 << (1 + 1 + 1 + 1)) + 1,
     CF_MAX_CONT_AGE    = (1 << (1 + 1 + 1)) - 1,
     CF_CONT_EXIT_MAX   = 1 << (1 + 1),
     CF_CONT_OPS        = 1 << (1 + 1 + 1),
@@ -165,7 +167,7 @@ typedef struct {
     size_t rbytes_n, rbytes_cap;
     size_t *roff, *rlen, n_regs, regs_cap;
     unsigned char word[CF_MAX_WORD];
-    size_t word_len, open_brk;
+    size_t word_len, open_brk, prev_rest_sym;
     bool apart, prev_rest, word_after_rest, exit_armed;
     size_t active_reg, active_pos, remaining;
     size_t active_end[CF_END_KINDS];
@@ -178,7 +180,7 @@ typedef struct {
     size_t dis_a[CF_MAX_OPEN], dis_b[CF_MAX_OPEN], n_dis;
     /* Frozen pre-clause frontier & actor quote for common-exposure learning & conditioning. */
     bool snap_valid, snap_post_ret, snap_quoted, snap_voted, cont_tried;
-    size_t snap_prev_op, snap_n_cand, snap_epoch, snap_gen;
+    size_t snap_prev_op, snap_n_cand, snap_epoch, snap_gen, snap_bnd_sym;
     ContSnapCand snap_cand[CF_MAX_OPEN];
     size_t snap_n_act;
     size_t snap_act_reg[CF_CONT_SIDES];
