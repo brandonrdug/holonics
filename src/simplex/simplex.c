@@ -4012,6 +4012,7 @@ static void resolve(const Simplex *s, size_t *drive) {
     if (s->waiting) depart(s,drive);
     if (s->entry_limit) settle_entry(s,drive);
     if (s->forbid) guard_closed(s,drive);
+    if (s->drive_traced) s->drive_traced(s->drive_trace_self,s,drive);
 }
 
 static size_t write_port(Simplex *s, const size_t *tilt, size_t from, size_t to, Choice *choice) {

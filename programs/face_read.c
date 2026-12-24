@@ -2542,10 +2542,309 @@ static void check_stage11b(void) {
     }
 }
 
+typedef struct {
+    size_t *drive;
+    size_t cap, n;
+    bool captured;
+} S11cDriveCap;
+
+static void s11c_drive_cb(void *self, const Simplex *s, const size_t *drive) {
+    S11cDriveCap *dc = self;
+    if (s->n_ports > dc->cap) {
+        dc->drive = realloc(dc->drive, s->n_ports * sizeof *dc->drive);
+        dc->cap = s->n_ports;
+    }
+    memcpy(dc->drive, drive, s->n_ports * sizeof *dc->drive);
+    dc->n = s->n_ports;
+    dc->captured = true;
+}
+
+/* Stage 11.C permanent invariants (CPU and RTX GPU):
+ *  1. Multi-band (banded=8, resolved=1) Field vs Simplex 0-diff parity;
+ *  2. Exact sparse heavy-ground candidate-merge AND 2-level block-skip parity vs dense reference
+ *     across all 4 modes, plain=0/1, Zipfian and flat-tie vocabularies;
+ *  3. Complete Athena end-to-end shadow parity (external knowers, bridge, forbid, spending, next phase);
+ *  4. Explicit proposal-set commit frontier: answer validity separated from drain, interrupted batch
+ *     commits 0 bytes, single-winner close expires open siblings and never concatenates two accepted
+ *     siblings, reordered closes & snapshot-before-close reload + physical reversal give 0-byte diff,
+ *     and snapshot advance expires open sets and denies late closes. */
+static void check_stage11c(bool use_card) {
+    const char *why = "";
+    Card *card = use_card ? card_open(&why) : card_here();
+    if (!card) refuse("stage 11c card open failed");
+
+    /* 1. Multi-band (banded=8, resolved=1) exact Field vs Simplex parity. */
+    {
+        Simplex s;
+        simplex_init(&s, NULL);
+        s.resolved = true;
+        s.banded = 8, s.band_first = 0;
+        for (size_t rep = 0; rep < 12; rep++) {
+            for (size_t k = 0; k < 16; k++) (void)simplex_step(&s, (k * 3 + rep) & 7);
+            const char *txt = " alpha beta ";
+            for (const char *p = txt; *p; p++) (void)simplex_step(&s, (unsigned char)*p);
+        }
+        simplex_share(&s);
+        Field f;
+        field_init(&f, card);
+        field_snap_freeze(&f, &s);
+        (void)field_fiber_add(&f, &s, 1, 0, FIBER_NAVIGATE);
+        for (size_t t = 0; t < 32; t++) {
+            size_t own = simplex_step(&s, NONE);
+            field_step(&f);
+            const Fiber *fb = &f.fibers[0];
+            if (fb->out_sym != own || fb->remainder != s.remainder ||
+                fb->n_se != s.n_se || fb->n_sv != s.n_sv || fb->act_len != s.act_len)
+                refuse("stage 11c banded resolved=1 parity diverged");
+        }
+        field_free(&f), simplex_free(&s);
+    }
+
+    /* 2. Sparse heavy-ground candidate-merge (Zipfian) AND 2-level block-skip (flat-tie > sp_stride) vs dense. */
+    for (size_t regime = 0; regime < 2; regime++) {
+        Simplex s;
+        simplex_init(&s, NULL);
+        if (regime == 0) {
+            /* Zipfian 512-port graph exercising Path 1 (candidate-merge fast path). */
+            for (size_t i = 0; i < 512; i++) (void)simplex_step(&s, i);
+            for (size_t rep = 0; rep < 20; rep++)
+                for (size_t k = 0; k < 64; k++) (void)simplex_step(&s, (k * k) % 48);
+        } else {
+            /* Flat 2,560-port graph where >1,200 ports tie at c=2 (> sp_stride=1024), exercising Path 2 (block-skip). */
+            for (size_t i = 0; i < 2560; i++) (void)simplex_step(&s, i);
+            for (size_t i = 0; i < 1400; i++) (void)simplex_step(&s, (i * 13) % 2560);
+        }
+        simplex_share(&s);
+        for (size_t pl = 0; pl < 2; pl++) {
+            s.plain = pl != 0;
+            Field fd, fs;
+            field_init(&fd, card), field_init(&fs, card);
+            field_set_sparse(&fd, false), field_set_sparse(&fs, true);
+            field_snap_freeze(&fd, &s), field_snap_freeze(&fs, &s);
+            (void)field_fiber_add(&fd, &s, 1, 0, FIBER_OBSERVE);
+            (void)field_fiber_add(&fd, &s, 2, 0, FIBER_PROBE);
+            (void)field_fiber_add(&fd, &s, 3, 0, FIBER_NAVIGATE);
+            (void)field_fiber_add(&fd, &s, 4, 0, FIBER_PROPOSE);
+            (void)field_fiber_add(&fd, &s, 5, 0, FIBER_NAVIGATE); /* greedy lane (remainder=1, empty stack) */
+            (void)field_fiber_add(&fs, &s, 1, 0, FIBER_OBSERVE);
+            (void)field_fiber_add(&fs, &s, 2, 0, FIBER_PROBE);
+            (void)field_fiber_add(&fs, &s, 3, 0, FIBER_NAVIGATE);
+            (void)field_fiber_add(&fs, &s, 4, 0, FIBER_PROPOSE);
+            (void)field_fiber_add(&fs, &s, 5, 0, FIBER_NAVIGATE);
+            fd.fibers[3].remainder ^= 0x3C5A91ULL;
+            fs.fibers[3].remainder ^= 0x3C5A91ULL;
+            fd.fibers[4].remainder = 1, fd.fibers[4].root_cursor = 0, fd.fibers[4].spill_len = 0;
+            fs.fibers[4].remainder = 1, fs.fibers[4].root_cursor = 0, fs.fibers[4].spill_len = 0;
+            for (size_t t = 0; t < 16; t++) {
+                size_t sym = (t * 29 + 7) % s.n_ports;
+                field_fiber_set_mode(&fd, 0, FIBER_OBSERVE, sym), field_fiber_set_mode(&fs, 0, FIBER_OBSERVE, sym);
+                field_fiber_set_mode(&fd, 1, FIBER_PROBE, sym), field_fiber_set_mode(&fs, 1, FIBER_PROBE, sym);
+                field_step(&fd), field_step(&fs);
+                for (size_t i = 0; i < 5; i++) {
+                    const Fiber *a = &fd.fibers[i], *b = &fs.fibers[i];
+                    if (a->out_sym != b->out_sym || a->out_port != b->out_port || a->out_said != b->out_said ||
+                        a->out_flow != b->out_flow || a->out_lo != b->out_lo || a->out_arc != b->out_arc ||
+                        a->out_most != b->out_most || a->remainder != b->remainder ||
+                        a->n_se != b->n_se || a->n_sv != b->n_sv || a->n_st != b->n_st)
+                        refuse(regime ? "stage 11c block-skip sparse diverged from dense"
+                                      : "stage 11c heavy-ground sparse diverged from dense");
+                }
+            }
+            field_free(&fd), field_free(&fs);
+        }
+        simplex_free(&s);
+    }
+
+    /* 3. Complete Athena shadow parity (external knowers + bridge + forbid + spending + next phase). */
+    {
+        Athena a;
+        Card *hc = card_here();
+        Crew *cr = crew_open(0);
+        Made made = {.levels = 2, .places = 1, .kinds = 8, .first = 0, .sight = true, .bound = true};
+        athena_init(&a, cr, hc, made);
+        athena_know(&a, NULL, NULL);
+        const char *train =
+            "Abel gave the book to Devan. Devan thanked Abel.\n"
+            "Ciro gave the key to Sila. Sila thanked Ciro.\n"
+            "Emma gave the map to Liam. Liam thanked Emma.\n"
+            "Bryn gave the book to Tera. Tera thanked Bryn.\n";
+        for (size_t rep = 0; rep < 12; rep++) s10_hear_str(&a, train);
+        athena_weigh(&a);
+        holarchy_ask(&a.h, true);
+        panel_keep(&a);
+
+        Field f0;
+        field_init(&f0, card);
+        field_snap_freeze(&f0, &a.h.lv[0].m);
+        size_t fi = field_fiber_add(&f0, &a.h.lv[0].m, 1, 0, FIBER_NAVIGATE);
+
+        panel_afresh(&a); a.h.prompt_at = a.h.hold.n_seq; holarchy_reset(&a.h);
+        s10_hear_str(&a, "Bryn gave the book to Tera. Tera ");
+        field_fiber_recycle(&f0, fi, &a.h.lv[0].m, FIBER_NAVIGATE);
+
+        S11cDriveCap dc = {0};
+        a.h.lv[0].m.drive_traced = s11c_drive_cb;
+        a.h.lv[0].m.drive_trace_self = &dc;
+        for (size_t t = 0; t < 24; t++) {
+            dc.captured = false;
+            size_t said = holarchy_say(&a.h);
+            if (said == NONE) break;
+            if (!dc.captured) refuse("stage 11c drive_traced did not fire");
+            field_fiber_set_ext_drive(&f0, fi, dc.drive, dc.n);
+            field_step(&f0);
+            const Fiber *fb = &f0.fibers[fi];
+            const Simplex *m0 = &a.h.lv[0].m;
+            if (fb->out_sym != said || fb->remainder != m0->remainder ||
+                fb->root_cursor + fb->spill_len != m0->n_places ||
+                fb->act_len != m0->act_len || fb->n_se != m0->n_se || fb->n_sv != m0->n_sv)
+                refuse("stage 11c complete Athena shadow diverged");
+            for (size_t k = 0; k < fb->act_len; k++)
+                if (fb->act[k] != m0->act_list[k]) refuse("stage 11c shadow next-phase vertex diverged");
+        }
+        a.h.lv[0].m.drive_traced = NULL, a.h.lv[0].m.drive_trace_self = NULL;
+        free(dc.drive);
+        field_free(&f0);
+        holarchy_ask(&a.h, false);
+        athena_free(&a), card_close(hc), crew_close(cr);
+    }
+
+    /* 4. Explicit proposal-set commit frontier: interrupted batch, single-winner close, sibling expiry,
+     *    reordered closes, snapshot-before-close reload + physical reversal, and stale snapshot denial. */
+    {
+        Simplex base;
+        simplex_init(&base, NULL);
+        const char *seed = "ab cd ab ef ab cd gh ab cd ab ef ij ab cd ab ef kl ab cd ab mn ";
+        for (size_t rep = 0; rep < 20; rep++)
+            for (const char *p = seed; *p; p++) (void)simplex_step(&base, (unsigned char)*p);
+        simplex_share(&base);
+
+        Field f;
+        field_init(&f, card);
+        field_snap_freeze(&f, &base);
+        size_t s1 = field_proposal_set_begin(&f, 0);
+        size_t fa = field_fiber_add(&f, &base, 10, 0, FIBER_PROPOSE);
+        size_t fb = field_fiber_add(&f, &base, 20, 0, FIBER_PROPOSE);
+        size_t fc = field_fiber_add(&f, &base, 30, 0, FIBER_PROPOSE);
+        field_fiber_set_proposal_set(&f, fa, s1);
+        field_fiber_set_proposal_set(&f, fb, s1);
+        field_fiber_set_proposal_set(&f, fc, s1);
+        f.fibers[fb].remainder ^= 0x5A3C1ULL;
+        f.fibers[fc].remainder ^= 0xC19E7ULL;
+        field_step_many(&f, 6);
+        if (f.n_episodes != 3 || f.n_pending != 0)
+            refuse("stage 11c proposal set did not open 3 sibling episodes with 0 pending");
+
+        size_t epa = f.episodes[0].episode_id, seqa = f.episodes[0].seq_id;
+        size_t epb = f.episodes[1].episode_id, seqb = f.episodes[1].seq_id;
+        size_t epc = f.episodes[2].episode_id, seqc = f.episodes[2].seq_id;
+
+        /* Mark BOTH A and B valid (answer validity), leaving C open (interrupted verdict batch!). */
+        if (field_seal(&f, PROV_EXTERNAL, 900, 10, 1, epa, seqa, VERDICT_ACCEPT) != SEAL_OK_ACCEPTED ||
+            field_seal(&f, PROV_EXTERNAL, 900, 20, 1, epb, seqb, VERDICT_ACCEPT) != SEAL_OK_ACCEPTED)
+            refuse("stage 11c proposal-set validity seal failed");
+        if (f.episodes[0].state != EP_ACCEPTED || f.episodes[1].state != EP_ACCEPTED || f.n_pending != 0)
+            refuse("stage 11c open proposal set leaked premature pending commits");
+        Simplex s_prem;
+        simplex_clone(&s_prem, &base);
+        if (field_commit(&f, &s_prem) != 0)
+            refuse("stage 11c interrupted verdict batch drained commits before proposal-set close");
+        simplex_free(&s_prem);
+
+        /* Snapshot BEFORE close -> reload -> reverse physical lane order! */
+        FILE *sf = tmpfile();
+        if (!sf) refuse("stage 11c pset tmpfile");
+        field_save(&f, sf);
+        rewind(sf);
+        Field f_res;
+        field_init(&f_res, card);
+        field_load(&f_res, sf);
+        fclose(sf);
+        field_fiber_reverse_physical(&f_res);
+
+        /* Peer/self close denied; external close picks winner A and atomically expires C without concatenating B. */
+        if (field_proposal_set_close(&f, PROV_PEER, 900, s1, epa) != SEAL_DENY_AUTH ||
+            field_proposal_set_close(&f, PROV_EXTERNAL, 10, s1, epa) != SEAL_DENY_AUTH)
+            refuse("stage 11c invalid authority allowed to close proposal set");
+        if (field_proposal_set_close(&f, PROV_EXTERNAL, 900, s1, epa) != SEAL_OK_ACCEPTED ||
+            field_proposal_set_close(&f_res, PROV_EXTERNAL, 900, s1, epa) != SEAL_OK_ACCEPTED)
+            refuse("stage 11c external proposal-set close failed");
+        if (f.episodes[2].state != EP_EXPIRED || f.n_pending != 6 ||
+            field_proposal_set_close(&f, PROV_EXTERNAL, 900, s1, epb) != SEAL_NOOP_DUP ||
+            field_seal(&f, PROV_EXTERNAL, 900, 30, 1, epc, seqc, VERDICT_ACCEPT) != SEAL_NOOP_DUP)
+            refuse("stage 11c proposal-set close did not atomically expire sibling or block late seal");
+
+        Simplex s_orig, s_res, s_oracle;
+        simplex_clone(&s_orig, &base), simplex_clone(&s_res, &base), simplex_clone(&s_oracle, &base);
+        size_t c1 = field_commit(&f, &s_orig), c2 = field_commit(&f_res, &s_res);
+        if (c1 != 6 || c2 != 6 || !f.episodes[0].committed || f.episodes[1].committed || !f.proposal_sets[0].drained)
+            refuse("stage 11c proposal set concatenated loser sibling or missed committed/drained flag");
+        for (size_t k = 0; k < f.episodes[0].n_syms; k++) (void)simplex_step(&s_oracle, f.episodes[0].syms[k]);
+        size_t l1 = 0, l2 = 0, lo = 0;
+        unsigned char *b1 = simplex_bytes(&s_orig, &l1), *b2 = simplex_bytes(&s_res, &l2), *bo = simplex_bytes(&s_oracle, &lo);
+        if (l1 != lo || l2 != lo || memcmp(b1, bo, lo) || memcmp(b2, bo, lo))
+            refuse("stage 11c proposal-set commit diverged from oracle or resumed+reversed replay");
+        free(b1), free(b2), free(bo);
+        simplex_free(&s_orig), simplex_free(&s_res), simplex_free(&s_oracle);
+        field_free(&f), field_free(&f_res);
+
+        /* Reordered close of two distinct proposal sets (S1, S2 vs S2, S1) yields bit-identical Simplex. */
+        Field g1, g2;
+        field_init(&g1, card), field_init(&g2, card);
+        field_snap_freeze(&g1, &base), field_snap_freeze(&g2, &base);
+        size_t p1a = field_proposal_set_begin(&g1, 0), p2a = field_proposal_set_begin(&g1, 0);
+        size_t p1b = field_proposal_set_begin(&g2, 0), p2b = field_proposal_set_begin(&g2, 0);
+        size_t i1a = field_fiber_add(&g1, &base, 11, 0, FIBER_PROPOSE);
+        size_t i2a = field_fiber_add(&g1, &base, 22, 0, FIBER_PROPOSE);
+        size_t i1b = field_fiber_add(&g2, &base, 11, 0, FIBER_PROPOSE);
+        size_t i2b = field_fiber_add(&g2, &base, 22, 0, FIBER_PROPOSE);
+        g1.fibers[i2a].remainder ^= 0x7777ULL; g2.fibers[i2b].remainder ^= 0x7777ULL;
+        field_fiber_set_proposal_set(&g1, i1a, p1a); field_fiber_set_proposal_set(&g1, i2a, p2a);
+        field_fiber_set_proposal_set(&g2, i1b, p1b); field_fiber_set_proposal_set(&g2, i2b, p2b);
+        field_step_many(&g1, 4); field_step_many(&g2, 4);
+        if (field_proposal_set_close(&g1, PROV_EXTERNAL, 901, p1a, g1.episodes[0].episode_id) != SEAL_OK_ACCEPTED ||
+            field_proposal_set_close(&g1, PROV_EXTERNAL, 901, p2a, g1.episodes[1].episode_id) != SEAL_OK_ACCEPTED ||
+            field_proposal_set_close(&g2, PROV_EXTERNAL, 901, p2b, g2.episodes[1].episode_id) != SEAL_OK_ACCEPTED ||
+            field_proposal_set_close(&g2, PROV_EXTERNAL, 901, p1b, g2.episodes[0].episode_id) != SEAL_OK_ACCEPTED)
+            refuse("stage 11c reordered two-set close failed");
+        Simplex r1, r2;
+        simplex_clone(&r1, &base), simplex_clone(&r2, &base);
+        (void)field_commit(&g1, &r1); (void)field_commit(&g2, &r2);
+        size_t lr1 = 0, lr2 = 0;
+        unsigned char *br1 = simplex_bytes(&r1, &lr1), *br2 = simplex_bytes(&r2, &lr2);
+        if (lr1 != lr2 || memcmp(br1, br2, lr1))
+            refuse("stage 11c reordered proposal-set close diverged");
+        free(br1), free(br2);
+        simplex_free(&r1), simplex_free(&r2);
+        field_free(&g1), field_free(&g2);
+
+        /* Snapshot advance expires open proposal set and denies late close. */
+        Field fst;
+        field_init(&fst, card);
+        field_snap_freeze(&fst, &base);
+        size_t pst = field_proposal_set_begin(&fst, 0);
+        size_t ist = field_fiber_add(&fst, &base, 44, 0, FIBER_PROPOSE);
+        field_fiber_set_proposal_set(&fst, ist, pst);
+        field_step_many(&fst, 3);
+        size_t stale_ep = fst.episodes[0].episode_id;
+        Simplex nxt;
+        simplex_clone(&nxt, &base);
+        (void)simplex_step(&nxt, (unsigned char)'Z');
+        field_snap_freeze(&fst, &nxt);
+        if (fst.proposal_sets[0].state != PSET_EXPIRED ||
+            field_proposal_set_close(&fst, PROV_EXTERNAL, 902, pst, stale_ep) != SEAL_DENY_STALE ||
+            fst.n_pending != 0)
+            refuse("stage 11c snapshot advance did not expire proposal set or deny late close");
+        field_free(&fst), simplex_free(&nxt), simplex_free(&base);
+    }
+
+    card_close(card);
+}
+
 int main(int argc,char **argv) {
     if (argc==3 && !strcmp(argv[1],"check") && !strcmp(argv[2],"card")) {
         check_stage9c(true);
         check_stage10(true);
+        check_stage11c(true);
         return 0;
     }
     if (argc==2 && !strcmp(argv[1],"check")) {
@@ -2563,6 +2862,7 @@ int main(int argc,char **argv) {
         check_stage10(false);
         check_stage11a();
         check_stage11b();
+        check_stage11c(false);
         return 0;
     }
     if (argc<3 || argc>3+LAWS)

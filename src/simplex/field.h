@@ -57,6 +57,18 @@ typedef enum {
     SEAL_NOOP_DUP
 } SealStatus;
 
+typedef enum {
+    PSET_OPEN = 0,
+    PSET_CLOSED,
+    PSET_EXPIRED
+} ProposalSetState;
+
+typedef struct {
+    size_t set_id, snap_gen, commit_place, opening_epoch, winner_episode_id, authority_id;
+    ProposalSetState state;
+    bool drained;
+} FieldProposalSet;
+
 typedef struct { size_t v, total, top; } FiberSpendV;
 typedef struct { size_t v, e, delta; } FiberSpendE;
 typedef struct { size_t depth, once_add, once_sub, twice_add, twice_sub; } FiberSpendT;
@@ -68,7 +80,7 @@ typedef struct {
 } FiberMail;
 
 typedef struct {
-    size_t origin_id, origin_gen, snap_gen, episode_id, seq_id, authority_id;
+    size_t origin_id, origin_gen, snap_gen, episode_id, seq_id, authority_id, proposal_set_id;
     size_t commit_place, opening_clock, opening_epoch, elapsed_ticks, pre_wave;
     EpisodeState state;
     FiberVerdict verdict;
@@ -79,12 +91,13 @@ typedef struct {
 typedef struct {
     size_t logical_id, generation, commit_place, local_clock, mail_seq;
     FiberMode mode;
-    size_t clamped_sym;
+    size_t clamped_sym, proposal_set_id;
     size_t *act, act_len, act_cap;
     size_t *prev, prev_len, prev_cap;
     size_t remainder, root_cursor;
     word *spill;
     size_t spill_len, spill_cap;
+    size_t *ext_drive, ext_drive_len, ext_drive_cap;
     FiberSpendV *sv;
     size_t n_sv, sv_cap;
     FiberSpendE *se;
@@ -101,32 +114,36 @@ typedef struct {
 } Fiber;
 
 typedef struct {
-    size_t logical_id, commit_place, step_seq, episode_id, sub_seq, sym;
+    size_t logical_id, commit_place, step_seq, episode_id, sub_seq, sym, proposal_set_id;
 } FieldCommit;
 
 typedef struct {
     size_t wave, ground, n_ports, port_of_len, n_v, n_ex, n_fx;
     size_t tally_len, tube_len, tube_cells, root_len, deep_most, generation;
-    size_t banded, band_first, ground_len;
+    size_t banded, band_first, ground_len, g_blk1_len, g_blk2_len, n_hubs, n_hub_edges;
     bool plain, resolved, ground_ordered;
     size_t *v_depth, *v_n, *v_edges, *v_edge_len, *v_faces, *v_face_len, *v_top, *v_last;
     size_t *e_port, *e_count, *f_child, *f_port;
     size_t *tally_once, *tally_twice;
     size_t *tube_carried, *tube_missed, *tube_row_off, *tube_row_len;
     size_t *port_sym, *port_v, *port_of, *ground_sums;
+    size_t *g_pref, *g_ord_port, *g_ord_cnt, *g_blk_max1, *g_blk_max2, *g_blk_run;
+    size_t *hub_v, *hub_off, *hub_pref, *hub_ord_port, *hub_ord_cnt;
     word *root_places;
     size_t d_v_depth, d_v_n, d_v_edges, d_v_edge_len, d_v_faces, d_v_face_len, d_v_top, d_v_last;
     size_t d_e_port, d_e_count, d_f_child, d_f_port;
     size_t d_tally_once, d_tally_twice;
     size_t d_tube_carried, d_tube_missed, d_tube_row_off, d_tube_row_len;
     size_t d_port_sym, d_port_v, d_port_of, d_ground_sums, d_root_places;
+    size_t d_g_pref, d_g_ord_port, d_g_ord_cnt, d_g_blk_max1, d_g_blk_max2, d_g_blk_run;
+    size_t d_hub_v, d_hub_off, d_hub_pref, d_hub_ord_port, d_hub_ord_cnt;
     bool on_card;
 } FieldSnap;
 
 /* Operands passed by value to field.card.c on both CPU stand-in and NVPTX card. */
 typedef struct {
     size_t wave, ground, n_ports, port_of_len, n_v, tally_len, tube_len, root_len, deep_most;
-    size_t plain, resolved, banded, band_first, ground_len, sparse;
+    size_t plain, resolved, banded, band_first, ground_len, g_blk1_len, g_blk2_len, n_hubs, sparse;
     size_t n_lanes, steps;
     size_t act_stride, port_stride, sp_stride, spill_stride, se_stride, sv_stride, st_stride;
     size_t v_depth, v_n, v_edges, v_edge_len, v_faces, v_face_len, v_top, v_last;
@@ -134,8 +151,11 @@ typedef struct {
     size_t tally_once, tally_twice;
     size_t tube_carried, tube_missed, tube_row_off, tube_row_len;
     size_t port_sym, port_v, port_of, ground_sums, root_places;
+    size_t g_pref, g_ord_port, g_ord_cnt, g_blk_max1, g_blk_max2, g_blk_run;
+    size_t hub_v, hub_off, hub_pref, hub_ord_port, hub_ord_cnt;
     size_t mode, clamped_sym, rem, root_cursor, spill, spill_len;
     size_t act, act_len, prev, prev_len, chain, flow, drive, ord_f, ord_p, sp_port, sp_flow;
+    size_t ext_drive, ext_drive_len;
     size_t se_v, se_e, se_d, n_se;
     size_t sv_v, sv_tot, sv_top, n_sv;
     size_t st_d, st_oa, st_os, st_ta, st_ts, n_st;
@@ -150,6 +170,8 @@ typedef struct {
     size_t n_fibers, fiber_cap;
     FiberEpisode *episodes;
     size_t n_episodes, ep_cap, next_episode_id;
+    FieldProposalSet *proposal_sets;
+    size_t n_proposal_sets, pset_cap, next_proposal_set_id;
     FiberMail *outbox;
     size_t n_outbox, outbox_cap, next_mail_seq;
     FieldCommit *pending;
@@ -160,6 +182,7 @@ typedef struct {
     size_t d_cap_spill, d_cap_se, d_cap_sv, d_cap_st;
     size_t d_mode, d_clamped_sym, d_rem, d_root_cursor, d_spill, d_spill_len;
     size_t d_act, d_act_len, d_prev, d_prev_len, d_chain, d_flow, d_drive, d_ord_f, d_ord_p, d_sp_port, d_sp_flow;
+    size_t d_ext_drive, d_ext_drive_len;
     size_t d_se_v, d_se_e, d_se_d, d_n_se;
     size_t d_sv_v, d_sv_tot, d_sv_top, d_n_sv;
     size_t d_st_d, d_st_oa, d_st_os, d_st_ta, d_st_ts, d_n_st;
@@ -180,8 +203,14 @@ void field_fiber_recycle(Field *f, size_t idx, const Simplex *s, FiberMode mode)
 void field_fiber_reverse_physical(Field *f);
 size_t field_fiber_find(const Field *f, size_t logical_id);
 void field_fiber_set_mode(Field *f, size_t idx, FiberMode mode, size_t clamped_sym);
+void field_fiber_set_ext_drive(Field *f, size_t idx, const size_t *drive, size_t n);
 void field_fiber_open_clock(Field *f, size_t idx, size_t v);
 size_t field_fiber_elapsed(const Field *f, size_t idx, size_t v);
+
+size_t field_proposal_set_begin(Field *f, size_t commit_place);
+void field_fiber_set_proposal_set(Field *f, size_t idx, size_t set_id);
+SealStatus field_proposal_set_close(Field *f, FiberProvenance prov, size_t authority_id,
+                                    size_t set_id, size_t winner_episode_id);
 
 void field_mail_send(Field *f, size_t sender_idx, size_t target_logical_id, size_t sym, size_t payload);
 void field_mail_deliver(Field *f);

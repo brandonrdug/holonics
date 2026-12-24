@@ -37,7 +37,9 @@ static void snap_release_card(Field *f) {
         sn->d_v_top, sn->d_v_last, sn->d_e_port, sn->d_e_count, sn->d_f_child, sn->d_f_port,
         sn->d_tally_once, sn->d_tally_twice, sn->d_tube_carried, sn->d_tube_missed,
         sn->d_tube_row_off, sn->d_tube_row_len, sn->d_port_sym, sn->d_port_v, sn->d_port_of,
-        sn->d_ground_sums, sn->d_root_places
+        sn->d_ground_sums, sn->d_root_places,
+        sn->d_g_pref, sn->d_g_ord_port, sn->d_g_ord_cnt, sn->d_g_blk_max1, sn->d_g_blk_max2, sn->d_g_blk_run,
+        sn->d_hub_v, sn->d_hub_off, sn->d_hub_pref, sn->d_hub_ord_port, sn->d_hub_ord_cnt
     };
     for (size_t i = 0; i < sizeof addrs / sizeof *addrs; i++)
         if (addrs[i]) card_free(f->card, addrs[i]);
@@ -51,13 +53,120 @@ static void snap_free_host(FieldSnap *sn) {
     free(sn->tally_once), free(sn->tally_twice);
     free(sn->tube_carried), free(sn->tube_missed), free(sn->tube_row_off), free(sn->tube_row_len);
     free(sn->port_sym), free(sn->port_v), free(sn->port_of), free(sn->ground_sums), free(sn->root_places);
+    free(sn->g_pref), free(sn->g_ord_port), free(sn->g_ord_cnt);
+    free(sn->g_blk_max1), free(sn->g_blk_max2), free(sn->g_blk_run);
+    free(sn->hub_v), free(sn->hub_off), free(sn->hub_pref), free(sn->hub_ord_port), free(sn->hub_ord_cnt);
     sn->v_depth = sn->v_n = sn->v_edges = sn->v_edge_len = NULL;
     sn->v_faces = sn->v_face_len = sn->v_top = sn->v_last = NULL;
     sn->e_port = sn->e_count = sn->f_child = sn->f_port = NULL;
     sn->tally_once = sn->tally_twice = NULL;
     sn->tube_carried = sn->tube_missed = sn->tube_row_off = sn->tube_row_len = NULL;
     sn->port_sym = sn->port_v = sn->port_of = sn->ground_sums = NULL;
+    sn->g_pref = sn->g_ord_port = sn->g_ord_cnt = sn->g_blk_max1 = sn->g_blk_max2 = sn->g_blk_run = NULL;
+    sn->hub_v = sn->hub_off = sn->hub_pref = sn->hub_ord_port = sn->hub_ord_cnt = NULL;
     sn->root_places = NULL;
+}
+
+static void g_ord_sift(size_t *port, size_t *cnt, size_t root, size_t end) {
+    for (;;) {
+        size_t left = (root << 1) + 1;
+        if (left >= end) break;
+        size_t pick = root;
+        size_t pc = cnt[pick], pp = port[pick];
+        size_t lc = cnt[left], lp = port[left];
+        if (lc < pc || (lc == pc && lp > pp)) pick = left, pc = lc, pp = lp;
+        size_t right = left + 1;
+        if (right < end) {
+            size_t rc = cnt[right], rp = port[right];
+            if (rc < pc || (rc == pc && rp > pp)) pick = right;
+        }
+        if (pick == root) break;
+        size_t tc = cnt[root], tp = port[root];
+        cnt[root] = cnt[pick], port[root] = port[pick];
+        cnt[pick] = tc, port[pick] = tp;
+        root = pick;
+    }
+}
+
+/* Build descending-count ground port index, O(1) ground prefix sums, 2-level block-max skip tables,
+ * and O(log E) prefix-sum + descending-count indices for all large non-ground hub vertices (edge_len >= 512). */
+static void snap_build_ground_index(FieldSnap *sn) {
+    size_t g_len = sn->ground_len;
+    size_t b1_sh = 1 + 1 + 1 + 1 + 1 + 1;
+    size_t b2_sh = b1_sh + b1_sh;
+    size_t b1_sz = (size_t)1 << b1_sh;
+    size_t b2_sz = (size_t)1 << b2_sh;
+    sn->g_blk1_len = g_len ? (g_len + b1_sz - 1) >> b1_sh : 0;
+    sn->g_blk2_len = g_len ? (g_len + b2_sz - 1) >> b2_sh : 0;
+    sn->g_pref = nought(g_len ? g_len : 1, sizeof *sn->g_pref);
+    sn->g_ord_port = nought(g_len ? g_len : 1, sizeof *sn->g_ord_port);
+    sn->g_ord_cnt = nought(g_len ? g_len : 1, sizeof *sn->g_ord_cnt);
+    sn->g_blk_max1 = nought(sn->g_blk1_len ? sn->g_blk1_len : 1, sizeof *sn->g_blk_max1);
+    sn->g_blk_max2 = nought(sn->g_blk2_len ? sn->g_blk2_len : 1, sizeof *sn->g_blk_max2);
+    sn->g_blk_run = nought(sn->g_blk1_len ? sn->g_blk1_len : 1, sizeof *sn->g_blk_run);
+    if (g_len) {
+        size_t goff = sn->v_edges[sn->ground];
+        size_t run = 0;
+        for (size_t p = 0; p < g_len; p++) {
+            size_t b1 = p >> b1_sh, b2 = p >> b2_sh;
+            if (!(p & (b1_sz - 1))) sn->g_blk_run[b1] = run;
+            sn->g_pref[p] = run;
+            size_t c = sn->e_count[goff + p];
+            run = f_sum(run, c, "field ground run");
+            if (c > sn->g_blk_max1[b1]) sn->g_blk_max1[b1] = c;
+            if (c > sn->g_blk_max2[b2]) sn->g_blk_max2[b2] = c;
+            sn->g_ord_port[p] = p;
+            sn->g_ord_cnt[p] = c;
+        }
+        for (size_t i = g_len >> 1; i > 0; i--) g_ord_sift(sn->g_ord_port, sn->g_ord_cnt, i - 1, g_len);
+        for (size_t end = g_len; end > 1; end--) {
+            size_t tc = sn->g_ord_cnt[0], tp = sn->g_ord_port[0];
+            sn->g_ord_cnt[0] = sn->g_ord_cnt[end - 1], sn->g_ord_port[0] = sn->g_ord_port[end - 1];
+            sn->g_ord_cnt[end - 1] = tc, sn->g_ord_port[end - 1] = tp;
+            g_ord_sift(sn->g_ord_port, sn->g_ord_cnt, 0, end - 1);
+        }
+    }
+    size_t hub_min = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1);
+    size_t nh = 0, nhe = 0;
+    for (size_t v = 0; v < sn->n_v; v++) {
+        if (v == sn->ground || sn->v_edge_len[v] < hub_min) continue;
+        nh++;
+        nhe = f_sum(nhe, sn->v_edge_len[v], "field hub edges");
+    }
+    sn->n_hubs = nh;
+    sn->n_hub_edges = nhe;
+    sn->hub_v = nought(nh ? nh : 1, sizeof *sn->hub_v);
+    sn->hub_off = nought(nh ? nh : 1, sizeof *sn->hub_off);
+    sn->hub_pref = nought(nhe ? nhe : 1, sizeof *sn->hub_pref);
+    sn->hub_ord_port = nought(nhe ? nhe : 1, sizeof *sn->hub_ord_port);
+    sn->hub_ord_cnt = nought(nhe ? nhe : 1, sizeof *sn->hub_ord_cnt);
+    size_t hi = 0, cur_off = 0;
+    for (size_t v = 0; v < sn->n_v; v++) {
+        if (v == sn->ground || sn->v_edge_len[v] < hub_min) continue;
+        size_t len = sn->v_edge_len[v], eoff = sn->v_edges[v];
+        sn->hub_v[hi] = v;
+        sn->hub_off[hi] = cur_off;
+        size_t *hp = sn->hub_pref + cur_off;
+        size_t *op = sn->hub_ord_port + cur_off;
+        size_t *oc = sn->hub_ord_cnt + cur_off;
+        size_t run = 0;
+        for (size_t i = 0; i < len; i++) {
+            hp[i] = run;
+            size_t c = sn->e_count[eoff + i];
+            run = f_sum(run, c, "field hub run");
+            op[i] = sn->e_port[eoff + i];
+            oc[i] = c;
+        }
+        for (size_t i = len >> 1; i > 0; i--) g_ord_sift(op, oc, i - 1, len);
+        for (size_t end = len; end > 1; end--) {
+            size_t tc = oc[0], tp = op[0];
+            oc[0] = oc[end - 1], op[0] = op[end - 1];
+            oc[end - 1] = tc, op[end - 1] = tp;
+            g_ord_sift(op, oc, 0, end - 1);
+        }
+        cur_off += len;
+        hi++;
+    }
 }
 
 static void snap_upload(Field *f) {
@@ -88,6 +197,17 @@ static void snap_upload(Field *f) {
     sn->d_port_of = card_up(c, sn->port_of, f_sz_bytes(sn->port_of_len));
     sn->d_ground_sums = card_up(c, sn->ground_sums, f_sz_bytes(sn->ground_len));
     sn->d_root_places = card_up(c, sn->root_places, f_w_bytes(sn->root_len));
+    sn->d_g_pref = card_up(c, sn->g_pref, f_sz_bytes(sn->ground_len));
+    sn->d_g_ord_port = card_up(c, sn->g_ord_port, f_sz_bytes(sn->ground_len));
+    sn->d_g_ord_cnt = card_up(c, sn->g_ord_cnt, f_sz_bytes(sn->ground_len));
+    sn->d_g_blk_max1 = card_up(c, sn->g_blk_max1, f_sz_bytes(sn->g_blk1_len));
+    sn->d_g_blk_max2 = card_up(c, sn->g_blk_max2, f_sz_bytes(sn->g_blk2_len));
+    sn->d_g_blk_run = card_up(c, sn->g_blk_run, f_sz_bytes(sn->g_blk1_len));
+    sn->d_hub_v = card_up(c, sn->hub_v, f_sz_bytes(sn->n_hubs));
+    sn->d_hub_off = card_up(c, sn->hub_off, f_sz_bytes(sn->n_hubs));
+    sn->d_hub_pref = card_up(c, sn->hub_pref, f_sz_bytes(sn->n_hub_edges));
+    sn->d_hub_ord_port = card_up(c, sn->hub_ord_port, f_sz_bytes(sn->n_hub_edges));
+    sn->d_hub_ord_cnt = card_up(c, sn->hub_ord_cnt, f_sz_bytes(sn->n_hub_edges));
     sn->on_card = true;
 }
 
@@ -96,7 +216,7 @@ static void batch_free_card(Field *f) {
     size_t addrs[] = {
         f->d_mode, f->d_clamped_sym, f->d_rem, f->d_root_cursor, f->d_spill, f->d_spill_len,
         f->d_act, f->d_act_len, f->d_prev, f->d_prev_len, f->d_chain, f->d_flow, f->d_drive,
-        f->d_ord_f, f->d_ord_p, f->d_sp_port, f->d_sp_flow,
+        f->d_ord_f, f->d_ord_p, f->d_sp_port, f->d_sp_flow, f->d_ext_drive, f->d_ext_drive_len,
         f->d_se_v, f->d_se_e, f->d_se_d, f->d_n_se,
         f->d_sv_v, f->d_sv_tot, f->d_sv_top, f->d_n_sv,
         f->d_st_d, f->d_st_oa, f->d_st_os, f->d_st_ta, f->d_st_ts, f->d_n_st,
@@ -147,6 +267,8 @@ static void batch_ensure_card(Field *f, size_t lanes, size_t steps, size_t act_s
     f->d_ord_p = card_alloc(c, f_sz_bytes(f_prod(L, f->d_cap_ord, "field ord")));
     f->d_sp_port = card_alloc(c, f_sz_bytes(f_prod(L, f->d_cap_sp, "field sp")));
     f->d_sp_flow = card_alloc(c, f_sz_bytes(f_prod(L, f->d_cap_sp, "field sp")));
+    f->d_ext_drive = card_alloc(c, f_sz_bytes(f_prod(L, f->d_cap_ports, "field ext drive")));
+    f->d_ext_drive_len = card_alloc(c, f_sz_bytes(L));
     f->d_se_v = card_alloc(c, f_sz_bytes(f_prod(L, f->d_cap_se, "field se")));
     f->d_se_e = card_alloc(c, f_sz_bytes(f_prod(L, f->d_cap_se, "field se")));
     f->d_se_d = card_alloc(c, f_sz_bytes(f_prod(L, f->d_cap_se, "field se")));
@@ -176,6 +298,7 @@ void field_init(Field *f, Card *card) {
     memset(f, 0, sizeof *f);
     f->card = card;
     f->next_episode_id = 1;
+    f->next_proposal_set_id = 1;
     f->next_mail_seq = 1;
     if (card) card_load(card, "field", field_lanes);
 }
@@ -183,7 +306,7 @@ void field_init(Field *f, Card *card) {
 void field_set_sparse(Field *f, bool sparse) { f->force_sparse = sparse; }
 
 static void fiber_release(Fiber *fb) {
-    free(fb->act), free(fb->prev), free(fb->spill);
+    free(fb->act), free(fb->prev), free(fb->spill), free(fb->ext_drive);
     free(fb->sv), free(fb->se), free(fb->st);
     free(fb->openings), free(fb->inbox);
     memset(fb, 0, sizeof *fb);
@@ -202,7 +325,7 @@ void field_free(Field *f) {
     free(f->fibers);
     for (size_t i = 0; i < f->n_episodes; i++) episode_release(&f->episodes[i]);
     free(f->episodes);
-    free(f->outbox), free(f->pending);
+    free(f->proposal_sets), free(f->outbox), free(f->pending);
     memset(f, 0, sizeof *f);
 }
 
@@ -214,8 +337,16 @@ static void fiber_clone_wave(Fiber *fb, const Field *f, const Simplex *s) {
     fb->prev = room_for(fb->prev, &fb->prev_cap, fb->prev_len ? fb->prev_len : 1, sizeof *fb->prev);
     if (fb->prev_len) memcpy(fb->prev, s->prev_list, f_sz_bytes(fb->prev_len));
     fb->remainder = s->remainder;
-    fb->root_cursor = f->snap.root_len;
-    fb->spill_len = 0;
+    if (s->n_places > f->snap.root_len) {
+        fb->root_cursor = f->snap.root_len;
+        fb->spill_len = s->n_places - f->snap.root_len;
+        fb->spill = room_for(fb->spill, &fb->spill_cap, fb->spill_len, sizeof *fb->spill);
+        memcpy(fb->spill, s->places + f->snap.root_len, f_w_bytes(fb->spill_len));
+    } else {
+        fb->root_cursor = s->n_places;
+        fb->spill_len = 0;
+    }
+    fb->ext_drive_len = 0;
     fb->n_sv = fb->n_se = fb->n_st = fb->n_open = 0;
     fb->n_inbox = 0;
     fb->out_sym = fb->out_port = fb->out_said = NONE;
@@ -334,9 +465,14 @@ void field_snap_freeze(Field *f, const Simplex *s) {
 
     sn->root_places = nought(sn->root_len ? sn->root_len : 1, sizeof *sn->root_places);
     if (sn->root_len) memcpy(sn->root_places, s->places, f_w_bytes(sn->root_len));
+    snap_build_ground_index(sn);
 
-    /* Expire all OPEN episodes belonging to prior snapshot generations and rebase live fibers onto
-     * the new snapshot so no stale edge/vertex spend overlay or proposal spans a snapshot mutation. */
+    /* Expire all OPEN episodes and OPEN proposal sets belonging to prior snapshot generations and
+     * rebase live fibers onto the new snapshot so no stale overlay or proposal spans a snapshot mutation. */
+    for (size_t i = 0; i < f->n_proposal_sets; i++) {
+        FieldProposalSet *ps = &f->proposal_sets[i];
+        if (ps->state == PSET_OPEN && ps->snap_gen != sn->generation) ps->state = PSET_EXPIRED;
+    }
     for (size_t i = 0; i < f->n_episodes; i++) {
         FiberEpisode *ep = &f->episodes[i];
         if (ep->state == EP_OPEN && ep->snap_gen != sn->generation) {
@@ -353,6 +489,7 @@ void field_snap_freeze(Field *f, const Simplex *s) {
     for (size_t i = 0; i < f->n_fibers; i++) {
         Fiber *fb = &f->fibers[i];
         fb->active_episode = NONE;
+        fb->proposal_set_id = 0;
         fiber_clone_wave(fb, f, s);
     }
 
@@ -397,6 +534,7 @@ void field_fiber_recycle(Field *f, size_t idx, const Simplex *s, FiberMode mode)
     fb->generation++;
     fb->mode = mode;
     fb->clamped_sym = NONE;
+    fb->proposal_set_id = 0;
     fb->active_episode = NONE;
     fiber_clone_wave(fb, f, s);
 }
@@ -416,6 +554,18 @@ void field_fiber_set_mode(Field *f, size_t idx, FiberMode mode, size_t clamped_s
     if (fb->mode != mode && fb->mode == FIBER_PROPOSE) fb->active_episode = NONE;
     fb->mode = mode;
     fb->clamped_sym = clamped_sym;
+}
+
+void field_fiber_set_ext_drive(Field *f, size_t idx, const size_t *drive, size_t n) {
+    if (idx >= f->n_fibers) refuse("fiber index out of range");
+    Fiber *fb = &f->fibers[idx];
+    if (!drive || !n) {
+        fb->ext_drive_len = 0;
+        return;
+    }
+    fb->ext_drive = room_for(fb->ext_drive, &fb->ext_drive_cap, n, sizeof *fb->ext_drive);
+    memcpy(fb->ext_drive, drive, f_sz_bytes(n));
+    fb->ext_drive_len = n;
 }
 
 void field_fiber_open_clock(Field *f, size_t idx, size_t v) {
@@ -498,13 +648,48 @@ void field_mail_deliver(Field *f) {
     f->n_outbox = 0;
 }
 
-/* ---- generation- & snapshot-stamped episodes & distinct external-authority seals ----------------------------------------- */
+/* ---- generation- & snapshot-stamped episodes, proposal sets, & distinct external-authority seals ------------------------- */
+
+static FieldProposalSet *proposal_set_find(Field *f, size_t set_id) {
+    if (!set_id) return NULL;
+    for (size_t i = 0; i < f->n_proposal_sets; i++)
+        if (f->proposal_sets[i].set_id == set_id) return &f->proposal_sets[i];
+    return NULL;
+}
+
+size_t field_proposal_set_begin(Field *f, size_t commit_place) {
+    f->proposal_sets = room_for(f->proposal_sets, &f->pset_cap, f->n_proposal_sets + 1, sizeof *f->proposal_sets);
+    size_t set_id = f->next_proposal_set_id++;
+    f->proposal_sets[f->n_proposal_sets++] = (FieldProposalSet){
+        .set_id = set_id,
+        .snap_gen = f->snap.generation,
+        .commit_place = commit_place,
+        .opening_epoch = f->step_epoch,
+        .winner_episode_id = 0,
+        .authority_id = NONE,
+        .state = PSET_OPEN,
+        .drained = false
+    };
+    return set_id;
+}
+
+void field_fiber_set_proposal_set(Field *f, size_t idx, size_t set_id) {
+    if (idx >= f->n_fibers) refuse("fiber index out of range");
+    Fiber *fb = &f->fibers[idx];
+    if (set_id) {
+        const FieldProposalSet *ps = proposal_set_find(f, set_id);
+        if (!ps || ps->state != PSET_OPEN || ps->snap_gen != f->snap.generation)
+            refuse("proposal set not open on active snapshot");
+    }
+    if (fb->proposal_set_id != set_id) fb->active_episode = NONE;
+    fb->proposal_set_id = set_id;
+}
 
 static size_t episode_ensure(Field *f, Fiber *fb, size_t opening_epoch) {
     if (fb->active_episode != NONE && fb->active_episode < f->n_episodes) {
         FiberEpisode *ep = &f->episodes[fb->active_episode];
         if (ep->state == EP_OPEN && ep->origin_id == fb->logical_id && ep->origin_gen == fb->generation &&
-            ep->snap_gen == f->snap.generation)
+            ep->snap_gen == f->snap.generation && ep->proposal_set_id == fb->proposal_set_id)
             return fb->active_episode;
     }
     f->episodes = room_for(f->episodes, &f->ep_cap, f->n_episodes + 1, sizeof *f->episodes);
@@ -517,6 +702,7 @@ static size_t episode_ensure(Field *f, Fiber *fb, size_t opening_epoch) {
     ep->episode_id = f->next_episode_id++;
     ep->seq_id = 0;
     ep->authority_id = NONE;
+    ep->proposal_set_id = fb->proposal_set_id;
     ep->commit_place = fb->commit_place;
     ep->opening_clock = fb->local_clock;
     ep->opening_epoch = opening_epoch;
@@ -545,10 +731,10 @@ static void episode_record(FiberEpisode *ep, size_t sym, size_t flow, size_t arc
 }
 
 static void commit_push(Field *f, size_t logical_id, size_t commit_place, size_t step_seq,
-                        size_t episode_id, size_t sub_seq, size_t sym) {
+                        size_t episode_id, size_t sub_seq, size_t sym, size_t proposal_set_id) {
     if (sym == NONE) return;
     f->pending = room_for(f->pending, &f->pend_cap, f->n_pending + 1, sizeof *f->pending);
-    f->pending[f->n_pending++] = (FieldCommit){logical_id, commit_place, step_seq, episode_id, sub_seq, sym};
+    f->pending[f->n_pending++] = (FieldCommit){logical_id, commit_place, step_seq, episode_id, sub_seq, sym, proposal_set_id};
 }
 
 SealStatus field_seal(Field *f, FiberProvenance prov, size_t authority_id, size_t origin_id, size_t origin_gen,
@@ -592,6 +778,11 @@ SealStatus field_seal(Field *f, FiberProvenance prov, size_t authority_id, size_
     /* Idempotent duplicate seal: once closed, a repeated seal changes nothing. */
     if (ep->state != EP_OPEN) return SEAL_NOOP_DUP;
 
+    /* If episode belongs to an explicit proposal set, deny late seals after the set has closed/expired. */
+    FieldProposalSet *ps = ep->proposal_set_id ? proposal_set_find(f, ep->proposal_set_id) : NULL;
+    if (ep->proposal_set_id && (!ps || ps->state != PSET_OPEN || ps->snap_gen != f->snap.generation))
+        return SEAL_DENY_STALE;
+
     ep->authority_id = authority_id;
     ep->verdict = verdict;
     if (fidx != NONE) {
@@ -603,9 +794,12 @@ SealStatus field_seal(Field *f, FiberProvenance prov, size_t authority_id, size_
         ep->state = EP_ACCEPTED;
         f->accepted_episodes++;
         if (fidx != NONE) f->fibers[fidx].accepted_count++;
-        /* Canonical commit order uses opening_epoch and episode_id, never seal arrival order. */
-        for (size_t k = 0; k < ep->n_syms; k++)
-            commit_push(f, ep->origin_id, ep->commit_place, ep->opening_epoch, ep->episode_id, k, ep->syms[k]);
+        /* Proposal-set members record answer validity without pushing to pending until field_proposal_set_close()
+         * closes/expires all siblings so competing alternatives are never concatenated as consecutive facts. */
+        if (!ep->proposal_set_id) {
+            for (size_t k = 0; k < ep->n_syms; k++)
+                commit_push(f, ep->origin_id, ep->commit_place, ep->opening_epoch, ep->episode_id, k, ep->syms[k], 0);
+        }
         return SEAL_OK_ACCEPTED;
     }
     if (verdict == VERDICT_REJECT) {
@@ -618,6 +812,88 @@ SealStatus field_seal(Field *f, FiberProvenance prov, size_t authority_id, size_
     ep->state = EP_EXPIRED;
     f->expired_episodes++;
     if (fidx != NONE) f->fibers[fidx].expired_count++;
+    return SEAL_OK_EXPIRED;
+}
+
+SealStatus field_proposal_set_close(Field *f, FiberProvenance prov, size_t authority_id,
+                                    size_t set_id, size_t winner_episode_id) {
+    if (prov != PROV_EXTERNAL || authority_id == NONE) return SEAL_DENY_AUTH;
+    FieldProposalSet *ps = proposal_set_find(f, set_id);
+    if (!ps) return SEAL_DENY_STALE;
+
+    /* Stale snapshot generation expires the proposal set and all its open siblings with zero commits. */
+    if (ps->snap_gen != f->snap.generation) {
+        if (ps->state == PSET_OPEN) {
+            ps->state = PSET_EXPIRED;
+            for (size_t i = 0; i < f->n_episodes; i++) {
+                FiberEpisode *ep = &f->episodes[i];
+                if (ep->proposal_set_id == set_id && ep->state == EP_OPEN) {
+                    ep->state = EP_EXPIRED;
+                    ep->verdict = VERDICT_EXPIRED;
+                    f->expired_episodes++;
+                }
+            }
+        }
+        return SEAL_DENY_STALE;
+    }
+    if (ps->state != PSET_OPEN) return SEAL_NOOP_DUP;
+
+    FiberEpisode *win = NULL;
+    if (winner_episode_id) {
+        for (size_t i = 0; i < f->n_episodes; i++) {
+            if (f->episodes[i].episode_id == winner_episode_id) {
+                win = &f->episodes[i];
+                break;
+            }
+        }
+        if (!win || win->proposal_set_id != set_id || win->snap_gen != f->snap.generation)
+            return SEAL_DENY_STALE;
+        if (authority_id == win->origin_id) return SEAL_DENY_AUTH;
+        size_t wfidx = field_fiber_find(f, win->origin_id);
+        if (wfidx != NONE && f->fibers[wfidx].generation != win->origin_gen) return SEAL_DENY_STALE;
+        if (win->state == EP_REJECTED || win->state == EP_EXPIRED) return SEAL_DENY_STALE;
+        if (win->state == EP_OPEN) {
+            win->authority_id = authority_id;
+            win->state = EP_ACCEPTED;
+            win->verdict = VERDICT_ACCEPT;
+            f->accepted_episodes++;
+            if (wfidx != NONE) {
+                win->elapsed_ticks = f->fibers[wfidx].local_clock - win->opening_clock;
+                f->fibers[wfidx].accepted_count++;
+                if (f->fibers[wfidx].active_episode == (size_t)(win - f->episodes))
+                    f->fibers[wfidx].active_episode = NONE;
+            }
+        }
+    }
+
+    /* Atomically close/expire every remaining OPEN sibling before queueing the single winner. */
+    for (size_t i = 0; i < f->n_episodes; i++) {
+        FiberEpisode *ep = &f->episodes[i];
+        if (ep->proposal_set_id != set_id || ep == win) continue;
+        if (ep->state == EP_OPEN) {
+            ep->authority_id = authority_id;
+            ep->state = EP_EXPIRED;
+            ep->verdict = VERDICT_EXPIRED;
+            f->expired_episodes++;
+            size_t fidx = field_fiber_find(f, ep->origin_id);
+            if (fidx != NONE && f->fibers[fidx].generation == ep->origin_gen) {
+                ep->elapsed_ticks = f->fibers[fidx].local_clock - ep->opening_clock;
+                f->fibers[fidx].expired_count++;
+                if (f->fibers[fidx].active_episode == i) f->fibers[fidx].active_episode = NONE;
+            }
+        }
+    }
+    for (size_t i = 0; i < f->n_fibers; i++)
+        if (f->fibers[i].proposal_set_id == set_id) f->fibers[i].proposal_set_id = 0;
+
+    ps->authority_id = authority_id;
+    ps->winner_episode_id = winner_episode_id;
+    ps->state = winner_episode_id ? PSET_CLOSED : PSET_EXPIRED;
+    if (win) {
+        for (size_t k = 0; k < win->n_syms; k++)
+            commit_push(f, win->origin_id, ps->commit_place, ps->opening_epoch, win->episode_id, k, win->syms[k], set_id);
+        return SEAL_OK_ACCEPTED;
+    }
     return SEAL_OK_EXPIRED;
 }
 
@@ -648,9 +924,17 @@ void field_step_many(Field *f, size_t steps) {
     size_t sparse_thresh = (size_t)1 << (1 << (1 + 1 + 1));
     bool use_resolved = sn->resolved && !sn->plain;
     bool use_sparse = sn->ground_ordered && !use_resolved && (f->force_sparse || sn->n_ports > sparse_thresh);
+    bool any_free = false, any_ext = false;
+    for (size_t i = 0; i < L; i++) {
+        if (f->fibers[i].mode == FIBER_NAVIGATE || f->fibers[i].mode == FIBER_PROPOSE) any_free = true;
+        if (f->fibers[i].ext_drive_len == sn->n_ports && sn->n_ports) any_ext = true;
+    }
     size_t port_s = use_sparse ? 1 : (sn->n_ports ? sn->n_ports : 1);
     size_t ord_s = use_resolved ? port_s : 1;
-    size_t sp_s = use_sparse ? ((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1)) : 1;
+    size_t sp_free = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1);
+    size_t sp_clamped = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1);
+    size_t sp_s = use_sparse ? (any_free ? sp_free : sp_clamped) : 1;
+    if (use_sparse && any_free && f->d_alloc && f->d_cap_sp > sp_s) sp_s = f->d_cap_sp;
 
     size_t max_act_in = 0, max_prev_in = 0, max_spill_in = 0, max_se_in = 0, max_sv_in = 0, max_st_in = 0;
     for (size_t i = 0; i < L; i++) {
@@ -683,8 +967,10 @@ void field_step_many(Field *f, size_t steps) {
         size_t *h_nse = nought(L, sizeof *h_nse);
         size_t *h_nsv = nought(L, sizeof *h_nsv);
         size_t *h_nst = nought(L, sizeof *h_nst);
+        size_t *h_ext_len = nought(L, sizeof *h_ext_len);
         size_t *h_ovf = nought(L, sizeof *h_ovf);
 
+        size_t *h_ext_drv = (!use_sparse && any_ext) ? nought(f_prod(L, port_s, "field ext drive"), sizeof *h_ext_drv) : NULL;
         word *h_spill = max_spill_in ? nought(f_prod(L, max_spill_in, "field spill"), sizeof *h_spill) : NULL;
         size_t *h_act = max_act_in ? nought(f_prod(L, max_act_in, "field act"), sizeof *h_act) : NULL;
         size_t *h_prev = max_prev_in ? nought(f_prod(L, max_prev_in, "field prev"), sizeof *h_prev) : NULL;
@@ -729,6 +1015,10 @@ void field_step_many(Field *f, size_t steps) {
                 h_stoa[at] = fb->st[k].once_add, h_stos[at] = fb->st[k].once_sub;
                 h_stta[at] = fb->st[k].twice_add, h_stts[at] = fb->st[k].twice_sub;
             }
+            if (h_ext_drv && fb->ext_drive_len == sn->n_ports && sn->n_ports) {
+                h_ext_len[i] = sn->n_ports;
+                for (size_t p = 0; p < sn->n_ports; p++) h_ext_drv[p * L + i] = fb->ext_drive[p];
+            }
         }
 
         Card *c = f->card;
@@ -758,8 +1048,11 @@ void field_step_many(Field *f, size_t steps) {
             card_put(c, f->d_st_d, h_std, nb), card_put(c, f->d_st_oa, h_stoa, nb), card_put(c, f->d_st_os, h_stos, nb);
             card_put(c, f->d_st_ta, h_stta, nb), card_put(c, f->d_st_ts, h_stts, nb);
         }
+        card_put(c, f->d_ext_drive_len, h_ext_len, f_sz_bytes(L));
+        if (h_ext_drv) card_put(c, f->d_ext_drive, h_ext_drv, f_sz_bytes(f_prod(L, port_s, "field ext drive")));
         card_put(c, f->d_overflow, h_ovf, f_sz_bytes(L));
 
+        free(h_ext_drv), free(h_ext_len);
         free(h_spill), free(h_act), free(h_prev);
         free(h_sev), free(h_see), free(h_sed);
         free(h_svv), free(h_svt), free(h_svtop);
@@ -770,7 +1063,7 @@ void field_step_many(Field *f, size_t steps) {
             .n_v = sn->n_v, .tally_len = sn->tally_len, .tube_len = sn->tube_len, .root_len = sn->root_len,
             .deep_most = sn->deep_most, .plain = sn->plain ? 1 : 0, .resolved = use_resolved ? 1 : 0,
             .banded = sn->banded, .band_first = sn->band_first, .ground_len = sn->ground_len,
-            .sparse = use_sparse ? 1 : 0,
+            .g_blk1_len = sn->g_blk1_len, .g_blk2_len = sn->g_blk2_len, .n_hubs = sn->n_hubs, .sparse = use_sparse ? 1 : 0,
             .n_lanes = L, .steps = steps,
             .act_stride = act_s, .port_stride = port_s, .sp_stride = sp_s, .spill_stride = spill_s,
             .se_stride = se_s, .sv_stride = sv_s, .st_stride = st_s,
@@ -782,11 +1075,16 @@ void field_step_many(Field *f, size_t steps) {
             .tube_row_off = sn->d_tube_row_off, .tube_row_len = sn->d_tube_row_len,
             .port_sym = sn->d_port_sym, .port_v = sn->d_port_v, .port_of = sn->d_port_of,
             .ground_sums = sn->d_ground_sums, .root_places = sn->d_root_places,
+            .g_pref = sn->d_g_pref, .g_ord_port = sn->d_g_ord_port, .g_ord_cnt = sn->d_g_ord_cnt,
+            .g_blk_max1 = sn->d_g_blk_max1, .g_blk_max2 = sn->d_g_blk_max2, .g_blk_run = sn->d_g_blk_run,
+            .hub_v = sn->d_hub_v, .hub_off = sn->d_hub_off, .hub_pref = sn->d_hub_pref,
+            .hub_ord_port = sn->d_hub_ord_port, .hub_ord_cnt = sn->d_hub_ord_cnt,
             .mode = f->d_mode, .clamped_sym = f->d_clamped_sym, .rem = f->d_rem, .root_cursor = f->d_root_cursor,
             .spill = f->d_spill, .spill_len = f->d_spill_len,
             .act = f->d_act, .act_len = f->d_act_len, .prev = f->d_prev, .prev_len = f->d_prev_len,
             .chain = f->d_chain, .flow = f->d_flow, .drive = f->d_drive,
             .ord_f = f->d_ord_f, .ord_p = f->d_ord_p, .sp_port = f->d_sp_port, .sp_flow = f->d_sp_flow,
+            .ext_drive = f->d_ext_drive, .ext_drive_len = f->d_ext_drive_len,
             .se_v = f->d_se_v, .se_e = f->d_se_e, .se_d = f->d_se_d, .n_se = f->d_n_se,
             .sv_v = f->d_sv_v, .sv_tot = f->d_sv_tot, .sv_top = f->d_sv_top, .n_sv = f->d_n_sv,
             .st_d = f->d_st_d, .st_oa = f->d_st_oa, .st_os = f->d_st_os, .st_ta = f->d_st_ta, .st_ts = f->d_st_ts,
@@ -800,14 +1098,17 @@ void field_step_many(Field *f, size_t steps) {
         card_wait(c);
 
         card_get(c, h_ovf, f->d_overflow, f_sz_bytes(L));
-        bool any_ovf = false;
-        for (size_t i = 0; i < L; i++)
-            if (h_ovf[i]) any_ovf = true;
-        if (any_ovf) {
+        size_t ovf_mask = 0;
+        for (size_t i = 0; i < L; i++) ovf_mask |= h_ovf[i];
+        if (ovf_mask) {
             free(h_mode), free(h_csym), free(h_rem), free(h_rcur), free(h_splen);
             free(h_alen), free(h_plen), free(h_nse), free(h_nsv), free(h_nst), free(h_ovf);
-            act_s <<= 1, spill_s <<= 1, se_s <<= 1, sv_s <<= 1, st_s <<= 1;
-            if (use_sparse) sp_s <<= 1;
+            if (ovf_mask & 1) act_s <<= 1;
+            if (ovf_mask & ((size_t)1 << 1)) spill_s <<= 1;
+            if (use_sparse && (ovf_mask & ((size_t)1 << (1 + 1)))) sp_s <<= 1;
+            if (ovf_mask & ((size_t)1 << (1 + 1 + 1))) se_s <<= 1;
+            if (ovf_mask & ((size_t)1 << (1 + 1 + 1 + 1))) sv_s <<= 1;
+            if (ovf_mask & ((size_t)1 << (1 + 1 + 1 + 1 + 1))) st_s <<= 1;
             continue;
         }
 
@@ -929,7 +1230,7 @@ void field_step_many(Field *f, size_t steps) {
             if (fb->mode == FIBER_OBSERVE) {
                 fb->active_episode = NONE;
                 for (size_t s = 0; s < steps; s++)
-                    commit_push(f, fb->logical_id, fb->commit_place, base_epoch + s, 0, 0, t_sym[s * L + i]);
+                    commit_push(f, fb->logical_id, fb->commit_place, base_epoch + s, 0, 0, t_sym[s * L + i], 0);
             } else if (fb->mode == FIBER_PROPOSE) {
                 size_t eidx = episode_ensure(f, fb, base_epoch);
                 for (size_t s = 0; s < steps; s++) {
@@ -994,6 +1295,10 @@ size_t field_commit(Field *f, Simplex *s) {
                 }
             }
         }
+        if (c->proposal_set_id) {
+            FieldProposalSet *ps = proposal_set_find(f, c->proposal_set_id);
+            if (ps) ps->drained = true;
+        }
     }
     f->n_pending = 0;
     return n;
@@ -1051,8 +1356,16 @@ void field_save(const Field *f, void *file) {
     wr_bytes(fp, sn->ground_sums, f_sz_bytes(sn->ground_len));
     wr_bytes(fp, sn->root_places, f_w_bytes(sn->root_len));
 
-    wr_sz(fp, f->next_episode_id), wr_sz(fp, f->next_mail_seq), wr_sz(fp, f->step_epoch);
+    wr_sz(fp, f->next_episode_id), wr_sz(fp, f->next_proposal_set_id), wr_sz(fp, f->next_mail_seq), wr_sz(fp, f->step_epoch);
     wr_sz(fp, f->accepted_episodes), wr_sz(fp, f->rejected_episodes), wr_sz(fp, f->expired_episodes);
+
+    wr_sz(fp, f->n_proposal_sets);
+    for (size_t i = 0; i < f->n_proposal_sets; i++) {
+        const FieldProposalSet *ps = &f->proposal_sets[i];
+        wr_sz(fp, ps->set_id), wr_sz(fp, ps->snap_gen), wr_sz(fp, ps->commit_place), wr_sz(fp, ps->opening_epoch);
+        wr_sz(fp, ps->winner_episode_id), wr_sz(fp, ps->authority_id);
+        wr_sz(fp, (size_t)ps->state), wr_sz(fp, ps->drained ? 1 : 0);
+    }
 
     /* Serialize fibers in canonical ascending logical_id order, independent of physical lane permutation. */
     wr_sz(fp, f->n_fibers);
@@ -1060,11 +1373,12 @@ void field_save(const Field *f, void *file) {
     for (size_t oi = 0; oi < f->n_fibers; oi++) {
         const Fiber *fb = &f->fibers[order[oi]];
         wr_sz(fp, fb->logical_id), wr_sz(fp, fb->generation), wr_sz(fp, fb->commit_place), wr_sz(fp, fb->local_clock), wr_sz(fp, fb->mail_seq);
-        wr_sz(fp, (size_t)fb->mode), wr_sz(fp, fb->clamped_sym);
+        wr_sz(fp, (size_t)fb->mode), wr_sz(fp, fb->clamped_sym), wr_sz(fp, fb->proposal_set_id);
         wr_sz(fp, fb->act_len), wr_bytes(fp, fb->act, f_sz_bytes(fb->act_len));
         wr_sz(fp, fb->prev_len), wr_bytes(fp, fb->prev, f_sz_bytes(fb->prev_len));
         wr_sz(fp, fb->remainder), wr_sz(fp, fb->root_cursor);
         wr_sz(fp, fb->spill_len), wr_bytes(fp, fb->spill, f_w_bytes(fb->spill_len));
+        wr_sz(fp, fb->ext_drive_len), wr_bytes(fp, fb->ext_drive, f_sz_bytes(fb->ext_drive_len));
         wr_sz(fp, fb->n_sv), wr_bytes(fp, fb->sv, f_prod(fb->n_sv, sizeof *fb->sv, "sv"));
         wr_sz(fp, fb->n_se), wr_bytes(fp, fb->se, f_prod(fb->n_se, sizeof *fb->se, "se"));
         wr_sz(fp, fb->n_st), wr_bytes(fp, fb->st, f_prod(fb->n_st, sizeof *fb->st, "st"));
@@ -1081,7 +1395,7 @@ void field_save(const Field *f, void *file) {
     for (size_t i = 0; i < f->n_episodes; i++) {
         const FiberEpisode *ep = &f->episodes[i];
         wr_sz(fp, ep->origin_id), wr_sz(fp, ep->origin_gen), wr_sz(fp, ep->snap_gen);
-        wr_sz(fp, ep->episode_id), wr_sz(fp, ep->seq_id), wr_sz(fp, ep->authority_id);
+        wr_sz(fp, ep->episode_id), wr_sz(fp, ep->seq_id), wr_sz(fp, ep->authority_id), wr_sz(fp, ep->proposal_set_id);
         wr_sz(fp, ep->commit_place), wr_sz(fp, ep->opening_clock), wr_sz(fp, ep->opening_epoch);
         wr_sz(fp, ep->elapsed_ticks), wr_sz(fp, ep->pre_wave);
         wr_sz(fp, (size_t)ep->state), wr_sz(fp, (size_t)ep->verdict), wr_sz(fp, ep->committed ? 1 : 0);
@@ -1178,10 +1492,21 @@ void field_load(Field *f, void *file) {
     rd_bytes(fp, sn->port_of, f_sz_bytes(sn->port_of_len));
     rd_bytes(fp, sn->ground_sums, f_sz_bytes(sn->ground_len));
     rd_bytes(fp, sn->root_places, f_w_bytes(sn->root_len));
+    snap_build_ground_index(sn);
     snap_upload(f);
 
-    f->next_episode_id = rd_sz_file(fp), f->next_mail_seq = rd_sz_file(fp), f->step_epoch = rd_sz_file(fp);
+    f->next_episode_id = rd_sz_file(fp), f->next_proposal_set_id = rd_sz_file(fp), f->next_mail_seq = rd_sz_file(fp), f->step_epoch = rd_sz_file(fp);
     f->accepted_episodes = rd_sz_file(fp), f->rejected_episodes = rd_sz_file(fp), f->expired_episodes = rd_sz_file(fp);
+
+    f->n_proposal_sets = rd_sz_file(fp);
+    f->pset_cap = f->n_proposal_sets + 1;
+    f->proposal_sets = nought(f->pset_cap, sizeof *f->proposal_sets);
+    for (size_t i = 0; i < f->n_proposal_sets; i++) {
+        FieldProposalSet *ps = &f->proposal_sets[i];
+        ps->set_id = rd_sz_file(fp), ps->snap_gen = rd_sz_file(fp), ps->commit_place = rd_sz_file(fp), ps->opening_epoch = rd_sz_file(fp);
+        ps->winner_episode_id = rd_sz_file(fp), ps->authority_id = rd_sz_file(fp);
+        ps->state = (ProposalSetState)rd_sz_file(fp), ps->drained = rd_sz_file(fp) != 0;
+    }
 
     f->n_fibers = rd_sz_file(fp);
     f->fiber_cap = f->n_fibers + 1;
@@ -1190,7 +1515,7 @@ void field_load(Field *f, void *file) {
         Fiber *fb = &f->fibers[i];
         fb->logical_id = rd_sz_file(fp), fb->generation = rd_sz_file(fp);
         fb->commit_place = rd_sz_file(fp), fb->local_clock = rd_sz_file(fp), fb->mail_seq = rd_sz_file(fp);
-        fb->mode = (FiberMode)rd_sz_file(fp), fb->clamped_sym = rd_sz_file(fp);
+        fb->mode = (FiberMode)rd_sz_file(fp), fb->clamped_sym = rd_sz_file(fp), fb->proposal_set_id = rd_sz_file(fp);
         fb->act_len = rd_sz_file(fp), fb->act_cap = fb->act_len + 1;
         fb->act = nought(fb->act_cap, sizeof *fb->act), rd_bytes(fp, fb->act, f_sz_bytes(fb->act_len));
         fb->prev_len = rd_sz_file(fp), fb->prev_cap = fb->prev_len + 1;
@@ -1198,6 +1523,8 @@ void field_load(Field *f, void *file) {
         fb->remainder = rd_sz_file(fp), fb->root_cursor = rd_sz_file(fp);
         fb->spill_len = rd_sz_file(fp), fb->spill_cap = fb->spill_len + 1;
         fb->spill = nought(fb->spill_cap, sizeof *fb->spill), rd_bytes(fp, fb->spill, f_w_bytes(fb->spill_len));
+        fb->ext_drive_len = rd_sz_file(fp), fb->ext_drive_cap = fb->ext_drive_len + 1;
+        fb->ext_drive = nought(fb->ext_drive_cap, sizeof *fb->ext_drive), rd_bytes(fp, fb->ext_drive, f_sz_bytes(fb->ext_drive_len));
         fb->n_sv = rd_sz_file(fp), fb->sv_cap = fb->n_sv + 1;
         fb->sv = nought(fb->sv_cap, sizeof *fb->sv), rd_bytes(fp, fb->sv, f_prod(fb->n_sv, sizeof *fb->sv, "sv"));
         fb->n_se = rd_sz_file(fp), fb->se_cap = fb->n_se + 1;
@@ -1220,7 +1547,7 @@ void field_load(Field *f, void *file) {
     for (size_t i = 0; i < f->n_episodes; i++) {
         FiberEpisode *ep = &f->episodes[i];
         ep->origin_id = rd_sz_file(fp), ep->origin_gen = rd_sz_file(fp), ep->snap_gen = rd_sz_file(fp);
-        ep->episode_id = rd_sz_file(fp), ep->seq_id = rd_sz_file(fp), ep->authority_id = rd_sz_file(fp);
+        ep->episode_id = rd_sz_file(fp), ep->seq_id = rd_sz_file(fp), ep->authority_id = rd_sz_file(fp), ep->proposal_set_id = rd_sz_file(fp);
         ep->commit_place = rd_sz_file(fp), ep->opening_clock = rd_sz_file(fp), ep->opening_epoch = rd_sz_file(fp);
         ep->elapsed_ticks = rd_sz_file(fp), ep->pre_wave = rd_sz_file(fp);
         ep->state = (EpisodeState)rd_sz_file(fp), ep->verdict = (FiberVerdict)rd_sz_file(fp);

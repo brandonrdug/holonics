@@ -411,6 +411,8 @@ typedef struct Simplex {
                                   * by itself, shared by their flows */
     void (*bridge)(void *self, const struct Simplex *s, size_t *drive); /* age-0 upper-level bridge before depart/guard */
     void *bridge_self;
+    void (*drive_traced)(void *self, const struct Simplex *s, const size_t *drive); /* read-only observer of final resolved drive */
+    void *drive_trace_self;
     void (*traced)(void *self, struct Simplex *s); /* a reader of the flow she writes from, before the mouth (on the cores), and its self */
     void *trace_self;
 } Simplex;
