@@ -1635,3 +1635,4 @@ import HolonicsResearch.HNN.ReceiverWitness
 import HolonicsResearch.HNN.Stage9BProofs
 import HolonicsResearch.HNN.Stage9CProofs
 import HolonicsResearch.HNN.Stage10Proofs
+import HolonicsResearch.HNN.ContinuationEvidence
