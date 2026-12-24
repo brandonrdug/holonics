@@ -2056,8 +2056,10 @@ static void check_stage10(bool use_card) {
                     if (p1->cont_phase != CF_CONT_ACTOR || p2->cont_phase != p1->cont_phase ||
                         p2->cont_origin != p1->cont_origin || p2->cont_actor != p1->cont_actor ||
                         p2->cont_op != p1->cont_op || p2->cont_dest != p1->cont_dest ||
-                        p2->active_pos != p1->active_pos || cf2.n_cont_laws != a.cf.n_cont_laws)
-                        refuse("stage 10b causa4 mid-continuation round-trip mismatch");
+                        p2->active_pos != p1->active_pos || cf2.n_cont_fronts != a.cf.n_cont_fronts ||
+                        cf2.n_cont_acts != a.cf.n_cont_acts || p2->cont_op_conf != p1->cont_op_conf ||
+                        p2->cont_dest_conf != p1->cont_dest_conf)
+                        refuse("stage 10b causa5 mid-continuation round-trip mismatch");
                     causal_free(&cf2);
                 } else {
                     const char *pr = "Abel gave the book to Devan. Zoia gave the key to Soren.\nSoren thanked ";
@@ -2235,6 +2237,235 @@ static void check_stage10(bool use_card) {
     card_close(card);
 }
 
+static void s11a_check_conservation(const CausalFaces *cf) {
+    for (size_t i = 0; i < cf->n_cont_fronts; i++) {
+        const CausalContFront *f = cf->cont_fronts + i;
+        size_t s = f->outside + f->ambig_other;
+        for (size_t k = 0; k < CF_CONT_SIDES; k++) s += f->lower_slot[k];
+        for (size_t r = 0; r < CF_CONT_AMBIG; r++) s += f->ambig_cnt[r];
+        if (s != f->obs) refuse("stage 11a frontier conservation violated");
+    }
+    for (size_t i = 0; i < cf->n_cont_acts; i++) {
+        const CausalContAction *a = cf->cont_acts + i;
+        size_t s = a->op_other;
+        for (size_t k = 0; k < CF_CONT_OPS; k++)
+            if (a->op_id[k] != NONE) s += a->op_cnt[k];
+        if (s != a->hit) refuse("stage 11a action conservation violated");
+    }
+}
+
+static void s11a_feed(CausalFaces *cf, const char *s, bool learn) {
+    for (; *s; s++) causal_feed(cf, (unsigned char)*s, learn);
+}
+
+static void s11a_setup_reg(Registers *r, bool sep[256], bool rest[256], size_t said[256]) {
+    memset(r, 0, sizeof *r);
+    memset(sep, 0, 256);
+    memset(rest, 0, 256);
+    memset(said, 0, 256 * sizeof *said);
+    sep[' '] = sep['.'] = sep['\n'] = true;
+    rest['.'] = rest['\n'] = true;
+    r->sep = sep, r->rest = rest, r->said = said;
+    r->kinds = 256, r->any = true, r->space = ' ';
+}
+
+static void s11a_warm(CausalFaces *cf, size_t n) {
+    for (size_t i = 0; i < n; i++)
+        s11a_feed(cf, "the dog saw the book to the fox. the cat saw the key to the owl. ", true);
+}
+
+/* Stage 11.A permanent invariants (PHASE11.md + ContinuationEvidence.lean):
+ *  1. Common exposure symmetry (AAAABBBB vs BBBBAAAA vs ABABABAB) and 100-outside + 4-hit rejection;
+ *  2. Partial-identification delayed ownership (shared actor resolved by destination vs unresolved
+ *     actor_before_origin projection, plus UNCERTAIN abstention on distinct actors);
+ *  3. Cross-lane frozen pre-clause quote isolation;
+ *  4. Tight-cap continuation compaction with retained rare verb, generation-checked pending exit remap,
+ *     exact conservation, and causa5 persistence round-trip;
+ *  5. Independent words_seen vs words_eligible denominators. */
+static void check_stage11a(void) {
+    bool sep[256], rest[256];
+    size_t said[256];
+    Registers r;
+    s11a_setup_reg(&r, sep, rest, said);
+
+    /* 1. Common exposure symmetry (AAAABBBB vs BBBBAAAA vs ABABABAB) & words_seen > words_eligible. */
+    {
+        size_t slots_a[3] = {0}, slots_b[3] = {0}, obs_v[3] = {0};
+        for (size_t ord = 0; ord < 3; ord++) {
+            CausalFaces cf;
+            causal_init(&cf, NULL, &r);
+            s11a_warm(&cf, 64);
+            for (size_t i = 0; i < 8; i++) {
+                size_t pick_b = ord == 2 ? (i & 1) : ((i >= 4) ^ ord);
+                char line[160];
+                snprintf(line, sizeof line, "..Pa%zu saw the book to Pb%zu. Pc%zu saw the book to Pd%zu. ", i, i, i, i);
+                s11a_feed(&cf, line, true);
+                snprintf(line, sizeof line, pick_b ? "Pd%zu saw Pc%zu. " : "Pb%zu saw Pa%zu. ", i, i);
+                s11a_feed(&cf, line, true);
+            }
+            s11a_check_conservation(&cf);
+            if (cf.words_seen <= cf.words_eligible || !cf.words_eligible)
+                refuse("stage 11a words_seen and words_eligible not distinct");
+            size_t found = 0;
+            for (size_t i = 0; i < cf.n_cont_fronts; i++) {
+                const CausalContFront *f = cf.cont_fronts + i;
+                if (f->obs == 8 && f->lower_slot[1] == 4 && f->lower_slot[3] == 4 && !f->outside) {
+                    slots_a[ord] = f->lower_slot[1], slots_b[ord] = f->lower_slot[3], obs_v[ord] = f->obs;
+                    found = 1;
+                    break;
+                }
+            }
+            if (!found) refuse("stage 11a AAAABBBB/BBBBAAAA/ABABABAB symmetry failed");
+            causal_free(&cf);
+        }
+        if (obs_v[0] != obs_v[1] || obs_v[0] != obs_v[2] ||
+            slots_a[0] != slots_b[0] || slots_a[1] != slots_b[1] || slots_a[2] != slots_b[2])
+            refuse("stage 11a order symmetry mismatch");
+    }
+
+    /* 2. 100 outside then 4 A: OUTSIDE must win (never erased by lazy birth). */
+    {
+        CausalFaces cf;
+        causal_init(&cf, NULL, &r);
+        s11a_warm(&cf, 80);
+        for (size_t i = 0; i < 100; i++) {
+            char line[160];
+            snprintf(line, sizeof line, "..Oa%zu saw the book to Ob%zu. Oc%zu saw the book to Od%zu. Oe%zu saw Of%zu. ",
+                     i, i, i, i, i, i);
+            s11a_feed(&cf, line, true);
+        }
+        for (size_t i = 0; i < 4; i++) {
+            char line[160];
+            snprintf(line, sizeof line, "..Ha%zu saw the book to Hb%zu. Hc%zu saw the book to Hd%zu. Hb%zu saw Ha%zu. ",
+                     i, i, i, i, i, i);
+            s11a_feed(&cf, line, true);
+        }
+        s11a_check_conservation(&cf);
+        bool saw_dom_outside = false;
+        for (size_t i = 0; i < cf.n_cont_fronts; i++) {
+            const CausalContFront *f = cf.cont_fronts + i;
+            if (f->obs == 104 && f->outside == 100 && f->lower_slot[1] == 4) saw_dom_outside = true;
+        }
+        if (!saw_dom_outside) refuse("stage 11a 100-outside + 4-hit erased outside history");
+        causal_free(&cf);
+    }
+
+    /* 3. Two owners of one actor: unresolved destination preserves L(actor) without inflating outside. */
+    {
+        CausalFaces cf;
+        causal_init(&cf, NULL, &r);
+        s11a_warm(&cf, 64);
+        for (size_t i = 0; i < 16; i++) {
+            char line[160];
+            snprintf(line, sizeof line, "..Sa%zu saw the book to Sb%zu. Sc%zu saw the book to Sb%zu. Sb%zu saw the owl. ",
+                     i, i, i, i, i);
+            s11a_feed(&cf, line, true);
+        }
+        s11a_check_conservation(&cf);
+        size_t want_mask = ((size_t)1 << 1) | ((size_t)1 << 3);
+        bool saw_ambig = false;
+        for (size_t i = 0; i < cf.n_cont_fronts; i++) {
+            const CausalContFront *f = cf.cont_fronts + i;
+            if (f->obs == 16 && !f->outside && !f->lower_slot[1] && !f->lower_slot[3] &&
+                f->ambig_mask[0] == want_mask && f->ambig_cnt[0] == 16)
+                saw_ambig = true;
+        }
+        if (!saw_ambig || cf.cont_learn_ambig < 16)
+            refuse("stage 11a unresolved shared-actor mass not preserved cleanly");
+        causal_free(&cf);
+    }
+
+    /* 4. Cross-lane frozen pre-clause quote isolation. */
+    {
+        CausalFaces cf;
+        causal_init(&cf, NULL, &r);
+        s11a_warm(&cf, 64);
+        for (size_t i = 0; i < 10; i++) {
+            char line[160];
+            snprintf(line, sizeof line, "..La%zu saw the book to Lb%zu. Lc%zu saw the book to Ld%zu. Lb%zu saw La%zu. ",
+                     i, i, i, i, i, i);
+            s11a_feed(&cf, line, true);
+        }
+        /* Lane 0 starts a clause and freezes its quote at byte 0 ('D'). */
+        cf.here = 0;
+        s11a_feed(&cf, "..Abel saw the book to Devan. Zoia saw the book to Soren. D", true);
+        if (!cf.places[0].snap_valid || !cf.places[0].snap_quoted || !cf.places[0].snap_voted)
+            refuse("stage 11a lane 0 did not freeze quote at byte 0");
+        size_t q_n = cf.places[0].snap_n_act;
+        size_t q_pre[CF_CONT_SIDES];
+        memcpy(q_pre, cf.places[0].snap_act_pre, q_n * sizeof *q_pre);
+        /* Lane 1 mutates the table with 12 opposite-order episodes while Lane 0 is mid-clause. */
+        cf.here = 1;
+        for (size_t i = 0; i < 12; i++) {
+            char line[160];
+            snprintf(line, sizeof line, "..Ma%zu saw the book to Mb%zu. Mc%zu saw the book to Md%zu. Md%zu saw Mc%zu. ",
+                     i, i, i, i, i, i);
+            s11a_feed(&cf, line, true);
+        }
+        /* Lane 0's frozen pre-clause quote must remain untouched and drive its cont_gate update! */
+        if (cf.places[0].snap_n_act != q_n ||
+            memcmp(cf.places[0].snap_act_pre, q_pre, q_n * sizeof *q_pre))
+            refuse("stage 11a lane 1 mutated lane 0 frozen quote");
+        CausalGate expected_g = cf.cont_gate;
+        size_t dev_reg = NONE;
+        for (size_t i = 0; i < cf.places[0].n_regs; i++)
+            if (cf.places[0].rlen[i] == 5 && !memcmp(cf.places[0].rbytes + cf.places[0].roff[i], "Devan", 5))
+                dev_reg = i;
+        size_t g_i = 0;
+        while (g_i < cf.places[0].snap_n_act && cf.places[0].snap_act_reg[g_i] != dev_reg) g_i++;
+        if (g_i >= cf.places[0].snap_n_act) refuse("stage 11a Devan missing from frozen quote");
+        causal_gate_observe(&expected_g, cf.places[0].snap_act_rel[g_i], cf.places[0].snap_act_pre[g_i],
+                            (size_t)1 << HOLD_FRACTION, false);
+        cf.here = 0;
+        s11a_feed(&cf, "evan saw Abel. ", true);
+        if (memcmp(expected_g.deficit, cf.cont_gate.deficit, sizeof expected_g.deficit))
+            refuse("stage 11a lane 0 cont_gate did not use frozen pre-clause quote");
+        s11a_check_conservation(&cf);
+        causal_free(&cf);
+    }
+
+    /* 5. Tight-cap continuation compaction + generation-checked exit remap + causa5 round-trip. */
+    {
+        CausalFaces cf;
+        causal_init(&cf, NULL, &r);
+        s11a_warm(&cf, 64);
+        for (size_t i = 0; i < 12; i++) {
+            char line[160];
+            if (i < 10)
+                snprintf(line, sizeof line, "..Ca%zu saw the book to Cb%zu. Cc%zu saw the key to Cd%zu. Cb%zu saw Ca%zu.",
+                         i, i, i, i, i, i);
+            else
+                snprintf(line, sizeof line, "..Ca%zu saw the book to Cb%zu. Cc%zu saw the key to Cd%zu. Ce%zu saw the owl to Cf%zu. Cb%zu saw Ca%zu.",
+                         i, i, i, i, i, i, i, i);
+            s11a_feed(&cf, line, true);
+        }
+        size_t before_acts = cf.n_cont_acts;
+        cf.max_laws = 8;
+        size_t gen0 = cf.cont_gen;
+        causal_compact(&cf);
+        s11a_check_conservation(&cf);
+        if (!cf.n_cont_acts || cf.n_cont_acts >= before_acts || cf.cont_gen != gen0 + 1 || cf.n_cont_acts > 8)
+            refuse("stage 11a compaction did not compact cont_acts and advance cont_gen");
+        for (size_t j = 0; j < cf.places[0].n_cont_exit; j++)
+            if (cf.places[0].cont_exit_gen[j] != cf.cont_gen || cf.places[0].cont_exit_act[j] >= cf.n_cont_acts)
+                refuse("stage 11a pending cont_exit not remapped with updated generation");
+        FILE *tf = tmpfile();
+        if (!tf) refuse("stage 11a tmpfile");
+        causal_io(&(Io){tf, true}, &cf);
+        rewind(tf);
+        CausalFaces cf2;
+        causal_init(&cf2, NULL, &r);
+        causal_io(&(Io){tf, false}, &cf2);
+        fclose(tf);
+        s11a_check_conservation(&cf2);
+        if (cf2.n_cont_fronts != cf.n_cont_fronts || cf2.n_cont_acts != cf.n_cont_acts ||
+            cf2.cont_epoch != cf.cont_epoch || cf2.cont_gen != cf.cont_gen ||
+            cf2.words_seen != cf.words_seen || cf2.words_eligible != cf.words_eligible)
+            refuse("stage 11a causa5 round-trip mismatch");
+        causal_free(&cf2), causal_free(&cf);
+    }
+}
+
 int main(int argc,char **argv) {
     if (argc==3 && !strcmp(argv[1],"check") && !strcmp(argv[2],"card")) {
         check_stage9c(true);
@@ -2254,6 +2485,7 @@ int main(int argc,char **argv) {
         check_stage9b();
         check_stage9c(false);
         check_stage10(false);
+        check_stage11a();
         return 0;
     }
     if (argc<3 || argc>3+LAWS)

@@ -419,16 +419,29 @@ static void run_status(const char *dir) {
     printf("counters: %zu letters; steps: %zu tries kept of %zu; binder: %zu units heard whole, settled %d\n", a.cs.n_letters, a.st.n_kept,
            a.st.n_tries, holarchy_registers_units(&a.reg), a.reg.settled);
     if (a.cf.enabled) {
-        size_t s_ret = 0, s_dis = 0, s_cen = 0, n_pref = 0;
+        size_t s_ret = 0, s_dis = 0, s_cen = 0, s_sup = 0, n_pref = 0;
         for (size_t b = 0; b < CF_DELAY_BINS; b++)
-            s_ret += a.cf.surv_returned[b], s_dis += a.cf.surv_displaced[b], s_cen += a.cf.surv_censored[b];
+            s_ret += a.cf.surv_returned[b], s_dis += a.cf.surv_displaced[b],
+            s_cen += a.cf.surv_censored[b], s_sup += a.cf.surv_superseded[b];
         for (size_t c = 0; c < CF_BYTES; c++)
             if (causal_is_boundary_prefix(&a.cf, c))
                 n_pref++;
         printf("causal: %zu ops, %zu frames, %zu laws, %zu gate episodes (%zu censored, theta %zu/%zu); "
-               "prefixes %zu, survival returned=%zu displaced=%zu censored=%zu\n",
+               "prefixes %zu, survival opened=%zu returned=%zu displaced=%zu censored=%zu superseded=%zu; "
+               "bytes %zu/%zu, words %zu/%zu\n",
                a.cf.n_ops, a.cf.n_frames, a.cf.n_laws, a.cf.gate.episodes, a.cf.gate.censored,
-               causal_gate_theta(&a.cf.gate), (size_t)1 << HOLD_FRACTION, n_pref, s_ret, s_dis, s_cen);
+               causal_gate_theta(&a.cf.gate), (size_t)1 << HOLD_FRACTION, n_pref,
+               a.cf.surv_opened, s_ret, s_dis, s_cen, s_sup,
+               a.cf.bytes_eligible, a.cf.bytes_seen, a.cf.words_eligible, a.cf.words_seen);
+        printf("causal cont: %zu fronts, %zu acts (gen %zu), %zu gate episodes (%zu censored, theta %zu/%zu); "
+               "epoch %zu (hit=%zu ambig=%zu outside=%zu); opps=%zu retries=%zu admitted=%zu recond=%zu completed=%zu "
+               "declined=%zu (no_match=%zu tied=%zu outside=%zu uncertain=%zu)\n",
+               a.cf.n_cont_fronts, a.cf.n_cont_acts, a.cf.cont_gen,
+               a.cf.cont_gate.episodes, a.cf.cont_gate.censored,
+               causal_gate_theta(&a.cf.cont_gate), (size_t)1 << HOLD_FRACTION,
+               a.cf.cont_epoch, a.cf.cont_learn_hit, a.cf.cont_learn_ambig, a.cf.cont_learn_outside,
+               a.cf.cont_opps, a.cf.cont_retries, a.cf.cont_admitted, a.cf.cont_reconditioned, a.cf.cont_completed,
+               a.cf.cont_declined, a.cf.cont_no_match, a.cf.cont_tied, a.cf.cont_outside, a.cf.cont_uncertain);
     }
     if (a.hearing) {
         const Hearing *h = a.hearing;

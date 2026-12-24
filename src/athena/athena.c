@@ -286,7 +286,8 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
                                                                         * web's units faster than the bottom: 5 million vertices after
                                                                         * the rung, 13 million a third into f3) */
             holarchy_compact(h, (size_t)((unsigned __int128)h->lv[0].m.n_v * (a->budget - (a->budget >> 1 >> 1)) / h->lv[1].m.n_v)), compacted = true;
-        if (compacted || (a->cf.max_laws && (a->cf.n_laws >= a->cf.max_laws || a->cf.n_frames >= (a->cf.max_laws << 1))) ||
+        if (compacted || (a->cf.max_laws && (a->cf.n_laws >= a->cf.max_laws || a->cf.n_frames >= (a->cf.max_laws << 1) ||
+                                             a->cf.n_cont_fronts >= a->cf.max_laws || a->cf.n_cont_acts >= a->cf.max_laws)) ||
             (a->cf.max_vocab && a->cf.n_lex >= a->cf.max_vocab))
             causal_compact(&a->cf);
         if (a->save_to && t == a->save_at) {
