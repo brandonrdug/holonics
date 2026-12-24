@@ -1637,3 +1637,5 @@ import HolonicsResearch.HNN.Stage9CProofs
 import HolonicsResearch.HNN.Stage10Proofs
 import HolonicsResearch.HNN.ContinuationEvidence
 import HolonicsResearch.HNN.Stage11CProofs
+import HolonicsResearch.HNN.Stage11EProofs
+import HolonicsResearch.HNN.MultiModalDiffusion

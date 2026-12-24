@@ -63,6 +63,7 @@ typedef struct {
     size_t weight, moves; /* what it is given before a turn: a mantissa, and how many quarter spans it has been moved up */
     Named before, after;  /* the symbols its turns began after, and those that followed them at once (names) */
     size_t then;          /* and how many of its turns she heard a pixel follow at once */
+    size_t grade_mask;    /* bitmask of distinct sensory level-counts (grades) observed in turns joining this figure */
 } Figure;
 
 typedef struct {

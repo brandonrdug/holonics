@@ -179,6 +179,30 @@ static void named_more(Named *m, size_t sym) { /* once more */
     m->n[i]++;
 }
 
+static size_t figure_pop_mask(const Rings *r, size_t other) {
+    if (other == NONE) return 0;
+    size_t mask = 0, occ = 0, g_figs[SPAN_PLACES] = {0};
+    for (size_t c = 0; c < r->n_figure; c++) {
+        size_t gm = r->figure[c].grade_mask;
+        for (size_t g = 0; g < SPAN_PLACES && (gm >> g); g++)
+            if ((gm >> g) & 1) g_figs[g]++;
+        if (named_of(&r->figure[c].before, other)) mask |= gm;
+    }
+    /* Density-witnessed topological connected component on occupied sensory grades
+     * (g_figs[g]^2 >= n_figure, matching Hearing.population_of): sparse silence turns at
+     * intermediate levels cannot bridge disjoint modalities, while contiguous greyscale
+     * variations stay unified (MultiModalDiffusion.lean). */
+    for (size_t g = 0; g < SPAN_PLACES; g++)
+        if (g_figs[g] && (unsigned __int128)g_figs[g] * g_figs[g] >= (unsigned __int128)r->n_figure)
+            occ |= (size_t)1 << g;
+    size_t prev = 0;
+    while (mask != prev) {
+        prev = mask;
+        mask |= ((mask << 1) | (mask >> 1)) & occ;
+    }
+    return mask;
+}
+
 static void dealt(const Rings *r, size_t u, size_t other, size_t *w) { /* each figure's weight and moves, the unfounded one's last */
     size_t total = 0, n = 0, seen = 0, one = (size_t)1 << HOLD_FRACTION, after = 0, after_seen = 0, F = r->n_figure;
     for (size_t c = 0; c < F; c++) total += r->figure[c].held, n += r->figure[c].held_at[u], seen += r->figure[c].held_at[u] != 0;
@@ -619,6 +643,12 @@ static void close_turns(Rings *r, size_t B, const Met *mets, const size_t *fins,
         }
         Figure *f = &r->figure[c];
         f->held++, f->held_at[wait[b].upper]++, f->then += wait[b].then, r->turns++;
+        size_t seen_k = 0, grade = 0;
+        for (size_t i = 0; i < n; i++) {
+            size_t k = mets[b * n + i].kind;
+            if (k < SPAN_PLACES && !(seen_k & ((size_t)1 << k))) seen_k |= (size_t)1 << k, grade++;
+        }
+        if (grade < SPAN_PLACES) f->grade_mask |= (size_t)1 << grade;
         if (wait[b].began != NONE) /* the turn began after a symbol that was none of the rings' kinds */
             named_more(&f->before, wait[b].began), others_room(r, wait[b].began), r->o_began[wait[b].began]++;
         if (wait[b].after != NONE) named_more(&f->after, wait[b].after);
@@ -1058,14 +1088,21 @@ void rings_follow(Rings *r, size_t sym) {
     }
     if (r->reading) return_turn(r, NONE, false);
     entry_inside(r,false);
-    if (r->entry && !rings_place(r)) r->began = r->other;
+    size_t cue = r->other != NONE ? r->other : r->began;
+    if (!rings_place(r)) r->began = r->unpaired && r->unnamed ? NONE : r->other;
     if (r->undealt) deal(r); /* by the symbol before it, while that is still held */
     r->other = r->closed = NONE;
     size_t F = r->n_figure;
     if (r->saying == NONE && r->n_ring && F) { /* she begins to say: a figure is held, picked from the weights as they stand */
-        size_t *given = nought(F, sizeof *given), least = r->live[1];
+        size_t *given = nought(F, sizeof *given), least = r->live[1], pop_mask = figure_pop_mask(r, cue), pop_any = 0;
         for (size_t f = 1; f < F; f++) least = r->live[(f << 1) + 1] < least ? r->live[(f << 1) + 1] : least;
-        for (size_t f = 0; f < F; f++) given[f] = ring_aligned(r->live[f << 1], r->live[(f << 1) + 1] - least);
+        for (size_t f = 0; f < F; f++) {
+            given[f] = ring_aligned(r->live[f << 1], r->live[(f << 1) + 1] - least);
+            if (pop_mask && (r->figure[f].grade_mask & pop_mask) && given[f]) pop_any++;
+        }
+        if (pop_mask && pop_any)
+            for (size_t f = 0; f < F; f++)
+                if (!(r->figure[f].grade_mask & pop_mask)) given[f] = 0;
         r->saying = simplex_pick_of(r->mouth, given, F);
         free(given);
     }
@@ -1107,7 +1144,7 @@ void rings_heed(Rings *r, size_t sym) {
     }
     if (r->reading) return_turn(r, NONE, false);
     entry_inside(r,false);
-    if (r->entry && !rings_place(r)) r->began = r->other;
+    if (!rings_place(r)) r->began = r->unpaired && r->unnamed ? NONE : r->other;
     if (r->undealt) deal(r); /* by the symbol before it, while that is still held */
     r->other = r->closed = NONE, r->saying = NONE;
     size_t p = rings_place(r);
@@ -5027,10 +5064,12 @@ static void io_card(Io *io, Rings *r, bool packed) {
 void rings_io(Io *io, Rings *r) {
     if (r->deferred && (!io->out || !r->card_only)) refuse("a mirror still on the card");
     /* The first state-4 trials wrote two dense copies. Accept that
-     * section on input. The section tag disambiguates an empty state. */
-    char section[] = "cells";
+     * section on input. The section tag disambiguates an empty state
+     * and carries per-figure sensory grade bitmasks ("cellg"). */
+    char section[] = "cellg";
     io_bytes(io,section,sizeof section);
-    bool packed = !memcmp(section,"cells",sizeof section);
+    bool has_grade = !memcmp(section,"cellg",sizeof section);
+    bool packed = has_grade || !memcmp(section,"cells",sizeof section);
     if (!packed && memcmp(section,"rings",sizeof section)) refuse("an unknown figure table");
     if (r->entry) {
         io_word(io,"durations");
@@ -5087,6 +5126,8 @@ void rings_io(Io *io, Rings *r) {
         Figure *f = &r->figure[c];
         io_size(io, &f->held), io_words(io, &f->held_at, upper_places(r), NULL), io_size(io, &f->weight), io_size(io, &f->moves);
         io_named(io, &f->before), io_named(io, &f->after), io_size(io, &f->then);
+        if (has_grade) io_size(io, &f->grade_mask);
+        else if (!io->out) f->grade_mask = 0;
     }
     io_run(io, &r->turn, &r->n_turn, &r->turn_cap, sizeof *r->turn);
     io_size(io, &r->ended_n), io_fixed(io, &r->ended, r->ended_n << 1, sizeof *r->ended);

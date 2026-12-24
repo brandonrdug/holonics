@@ -5,6 +5,7 @@
 #include "panel.h"
 #include "number/number.h"
 #include "simplex/field.h"
+#include "transport/membrane.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -635,11 +636,16 @@ static void check_causal(void) {
     for (const char *c = "Zorb gave the orb to Vexa. Vexa thanked "; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
     if (causal_query_here(&cf, &conf, &sp, &slen) == NONE || conf <= (one >> 1) || slen != 4 || memcmp(sp, "Zorb", 4))
         refuse("causal failed role-swapped unseen-entity binding");
-    /* Zero-shot Tier-2 head-op transfer (met -> greeted) + immediate discharge after Orin arrives */
+    /* Zero-shot Tier-3 transfer (unseen opening verb 'met') with exact query-span deferral:
+     *  - 'greeted' was trained with 'the' -> abstains at 'greeted ', fires 'Orin' after 'greeted the ',
+     *    followed by immediate reunion discharge once 'Orin' arrives. */
     causal_reset(&cf);
     for (const char *c = "Orin met Lyra. Lyra greeted "; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
+    if (causal_query_here(&cf, &conf, &sp, &slen) != NONE && conf > (one >> 1))
+        refuse("causal prematurely skipped determiner on zero-shot transfer");
+    for (const char *c = "the "; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
     if (causal_query_here(&cf, &conf, &sp, &slen) == NONE || conf <= (one >> 1) || slen != 4 || memcmp(sp, "Orin", 4))
-        refuse("causal failed zero-shot head-op transfer");
+        refuse("causal failed zero-shot full-span transfer after 'the'");
     for (const char *c = "Orin "; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
     if (causal_query_here(&cf, &conf, &sp, &slen) != NONE)
         refuse("causal failed immediate reunion discharge");
@@ -2542,6 +2548,243 @@ static void check_stage11b(void) {
     }
 }
 
+/* Stage 11.E permanent invariants:
+ *  1. Non-carrier operator deferral + full query-span retention prevents premature entity jump
+ *     ("The cat chased the mouse. The mouse ran from " abstains for "the"; "... from the " fires "cat");
+ *  2. Specific deferral shadowing overrides coarse carrier laws on exact opening frames
+ *     ("Bryn gave the book to Tera. Tera greeted " fires "Bryn", while
+ *      "The judge spoke to the clerk. The clerk greeted " abstains and "... greeted the " fires "judge");
+ *  3. Strict adjacent continuation op capture (n_clause == 1) prevents stealing distant '=' across carriers;
+ *  4. Boundary-conditioned reconditioning (bnd_sym in af/ap/ar, no domain-blind fallback) prevents
+ *     '\n'-bounded code assignments from hijacking '.'-bounded prose actors. */
+/* Phase 12 permanent invariants:
+ *  1. Rings population-consistent prior: disjoint sensory grades (binary grade-2 vs multi-level grade-6)
+ *     isolate generative figure selection (0% cross-modality bleed) and round-trip "cellg" cleanly;
+ *  2. Membrane gauge-invariant Contact Prototype Lattice, antisymmetric temporal order separation (AB vs BA),
+ *     exact stop-word zero-bias centering, bidirectional Sensory<->Multi-Word tilting, and temporal Simplex
+ *     sequence compression over contact-invariant sensory units. */
+static void check_phase12(void) {
+    /* 1. Rings population-consistent prior & "cellg" persistence. */
+    {
+        Simplex mouth;
+        simplex_init(&mouth, NULL);
+        Rings r;
+        rings_init(&r, 8, &mouth, NULL);
+        r.first = 0, r.zoned = r.by_name = r.centred = r.fine = true;
+        Knower k = rings_knower(&r);
+        unsigned char bin_turn[16], spec_turn[16];
+        for (size_t i = 0; i < 16; i++) {
+            bin_turn[i] = (i % 4 == 1 || i / 4 == 1) ? 7 : 0;
+            spec_turn[i] = (unsigned char)((i + (i / 4)) % 6);
+        }
+        for (size_t rep = 0; rep < 128; rep++) {
+            k.hear(k.self, '0');
+            for (size_t i = 0; i < 16; i++) k.hear(k.self, bin_turn[i]);
+            k.hear(k.self, '0');
+            k.hear(k.self, '\n');
+            if ((rep & 3) == 3) {
+                k.hear(k.self, 'A');
+                for (size_t i = 0; i < 16; i++) k.hear(k.self, spec_turn[i]);
+                k.hear(k.self, 'A');
+                k.hear(k.self, '\n');
+            }
+        }
+        rings_settle(&r);
+        bool saw_g2 = false, saw_g6 = false;
+        for (size_t f = 0; f < r.n_figure; f++) {
+            if (r.figure[f].grade_mask & ((size_t)1 << 2)) saw_g2 = true;
+            if (r.figure[f].grade_mask & ((size_t)1 << 6)) saw_g6 = true;
+        }
+        if (!saw_g2 || !saw_g6) refuse("phase 12 rings failed to track distinct sensory grades");
+        FILE *tf = tmpfile();
+        if (!tf) refuse("phase 12 rings tmpfile");
+        rings_io(&(Io){tf, true}, &r);
+        rewind(tf);
+        Simplex mouth2;
+        simplex_init(&mouth2, NULL);
+        Rings r2;
+        rings_init(&r2, 8, &mouth2, NULL);
+        r2.first = 0, r2.zoned = r2.by_name = r2.centred = r2.fine = true;
+        (void)rings_knower(&r2);
+        rings_io(&(Io){tf, false}, &r2);
+        fclose(tf);
+        if (r2.n_figure != r.n_figure) refuse("phase 12 cellg round-trip figure count mismatch");
+        for (size_t f = 0; f < r.n_figure; f++)
+            if (r2.figure[f].grade_mask != r.figure[f].grade_mask)
+                refuse("phase 12 cellg round-trip lost grade_mask");
+        for (size_t trial = 0; trial < 20; trial++) {
+            rings_rest(&r2);
+            rings_other(&r2, 'A', false);
+            rings_follow(&r2, spec_turn[0]);
+            if (r2.saying >= r2.n_figure || !(r2.figure[r2.saying].grade_mask & ((size_t)1 << 6)))
+                refuse("phase 12 cross-modality bleed: 'A' selected non-grade-6 figure");
+            rings_rest(&r2);
+            rings_other(&r2, 'A', false);
+            rings_heed(&r2, 0);
+            rings_follow(&r2, spec_turn[1]);
+            if (r2.saying >= r2.n_figure || !(r2.figure[r2.saying].grade_mask & ((size_t)1 << 6)))
+                refuse("phase 12 cross-modality bleed after heeded pixel 0: 'A' selected non-grade-6 figure");
+        }
+        rings_free(&r2), simplex_free(&mouth2);
+        rings_free(&r), simplex_free(&mouth);
+    }
+
+    /* 2. Membrane: antisymmetric order separation (AB vs BA), stop-word centering,
+     *    bidirectional Sensory<->Multi-Word tilting, and temporal Simplex compression. */
+    {
+        Chart ch = transport_chart(8, 8);
+        Membrane m;
+        membrane_init(&m, ch, 8, 32, 64);
+        size_t turnA[64], turnB[64], turnC[64];
+        for (size_t y = 0; y < 8; y++) for (size_t x = 0; x < 8; x++) {
+            turnA[y * 8 + x] = (x < 4 && y < 4) ? 7 : 0;
+            turnB[y * 8 + x] = (x >= 4 && y >= 4) ? 7 : 0;
+            turnC[y * 8 + x] = (y + x) % 6;
+        }
+        size_t seqAB[128], seqBA[128], seqCC[128];
+        memcpy(seqAB, turnA, sizeof turnA), memcpy(seqAB + 64, turnB, sizeof turnB);
+        memcpy(seqBA, turnB, sizeof turnB), memcpy(seqBA + 64, turnA, sizeof turnA);
+        memcpy(seqCC, turnC, sizeof turnC), memcpy(seqCC + 64, turnC, sizeof turnC);
+
+        size_t wAB[2] = {0, 1}, wBA[2] = {0, 2}, wCC[2] = {0, 3};
+        for (size_t i = 0; i < 8; i++) {
+            membrane_hear_episode(&m, seqAB, 2, wAB, 2);
+            membrane_hear_episode(&m, seqBA, 2, wBA, 2);
+            membrane_hear_episode(&m, seqCC, 2, wCC, 2);
+        }
+        if (m.n_protos < 3 || m.n_protos > 32) refuse("phase 12 membrane prototype count out of bounds");
+        word *fAB = nought(2 * m.feat_w, sizeof *fAB), *fBA = nought(2 * m.feat_w, sizeof *fBA);
+        word *eAB = nought(m.ep_w, sizeof *eAB), *eBA = nought(m.ep_w, sizeof *eBA);
+        size_t pAB[2], pBA[2];
+        pAB[0] = membrane_route(&m, turnA, fAB, false);
+        pAB[1] = membrane_route(&m, turnB, fAB + m.feat_w, false);
+        pBA[0] = membrane_route(&m, turnB, fBA, false);
+        pBA[1] = membrane_route(&m, turnA, fBA + m.feat_w, false);
+        membrane_episode_encode(&m, fAB, 2, eAB);
+        membrane_episode_encode(&m, fBA, 2, eBA);
+
+        size_t cands[4] = {0, 1, 2, 3}, tiltAB[4] = {0}, tiltBA[4] = {0};
+        membrane_tilt_words(&m, eAB, pAB, 2, cands, 4, tiltAB);
+        membrane_tilt_words(&m, eBA, pBA, 2, cands, 4, tiltBA);
+        size_t one = (size_t)1 << HOLD_FRACTION;
+        if (tiltAB[0] != one || tiltBA[0] != one)
+            refuse("phase 12 membrane stopword violated zero-bias centering");
+        if (tiltAB[1] <= tiltAB[2] || tiltBA[2] <= tiltBA[1])
+            refuse("phase 12 membrane failed antisymmetric order separation on AB vs BA");
+        size_t pC = membrane_route(&m, turnC, NULL, false);
+        size_t *ptilt = nought(m.n_protos, sizeof *ptilt);
+        size_t promptC[1] = {3};
+        membrane_tilt_protos(&m, promptC, 1, ptilt);
+        if (ptilt[pC] <= ptilt[pAB[0]])
+            refuse("phase 12 membrane reverse symbolic->sensory tilt failed");
+        size_t uni_mb = 0;
+        size_t seq_mb = membrane_seq_cost_mb(&m, seqAB, 2, &uni_mb);
+        if (seq_mb >= uni_mb)
+            refuse("phase 12 membrane temporal Simplex failed to beat unigram on repeating sequence");
+
+        free(ptilt), free(eBA), free(eAB), free(fBA), free(fAB);
+        membrane_free(&m);
+    }
+}
+
+static void check_stage11e(void) {
+    bool sep[256], rest[256];
+    size_t said[256];
+    Registers r;
+    s11a_setup_reg(&r, sep, rest, said);
+
+    /* 1 & 2. Non-carrier deferral, full query span, and specific deferral shadowing. */
+    {
+        CausalFaces cf;
+        causal_init(&cf, NULL, &r);
+        const char *warm_ops[] = {"the", "from", "chased", "ran", "spoke", "to", "greeted", "gave", "north", "south", "of", "is"};
+        for (size_t rep = 0; rep < 40; rep++) {
+            for (size_t k = 0; k < sizeof warm_ops / sizeof *warm_ops; k++) {
+                char buf[96];
+                snprintf(buf, sizeof buf, "\n\n%s %s %s %s.\n\n", warm_ops[k], warm_ops[k], warm_ops[k], warm_ops[k]);
+                s11a_feed(&cf, buf, true);
+            }
+        }
+        for (size_t i = 0; i < 16; i++) {
+            char buf[256];
+            snprintf(buf, sizeof buf,
+                     "\n\nThe animalA%zu chased the animalB%zu. The animalB%zu ran from the animalA%zu.\n\n"
+                     "PersonA%zu gave the book to PersonB%zu. PersonB%zu greeted PersonA%zu.\n\n"
+                     "The roleA%zu spoke to the roleB%zu. The roleB%zu greeted the roleA%zu.\n\n",
+                     i, i, i, i, i, i, i, i, i, i, i, i);
+            s11a_feed(&cf, buf, true);
+        }
+        /* Test A1: "... ran from " MUST NOT prematurely predict 'Fox' before "the ". */
+        s11a_feed(&cf, "\n\nThe Fox chased the Hen. The Hen ran from ", false);
+        size_t conf_a1 = 0, len_a1 = 0;
+        const unsigned char *sp_a1 = NULL;
+        size_t best_a1 = causal_query_here(&cf, &conf_a1, &sp_a1, &len_a1);
+        if (best_a1 != NONE && conf_a1 > ((size_t)1 << (HOLD_FRACTION - 1)))
+            refuse("stage 11e prematurely fired entity before intermediate operator 'the'");
+        /* Test A2: "... ran from the " MUST predict 'Fox'. */
+        s11a_feed(&cf, "the ", false);
+        size_t conf_a2 = 0, len_a2 = 0;
+        const unsigned char *sp_a2 = NULL;
+        size_t best_a2 = causal_query_here(&cf, &conf_a2, &sp_a2, &len_a2);
+        if (best_a2 == NONE || conf_a2 <= ((size_t)1 << (HOLD_FRACTION - 1)) ||
+            len_a2 != 3 || memcmp(sp_a2, "Fox", 3) != 0)
+            refuse("stage 11e failed to recover 'Fox' after full span 'ran from the'");
+
+        /* Test B: bare-name verb "Davo gave the book to Fara. Fara greeted " STILL predicts 'Davo'. */
+        s11a_feed(&cf, "\n\nDavo gave the book to Fara. Fara greeted ", false);
+        size_t conf_b = 0, len_b = 0;
+        const unsigned char *sp_b = NULL;
+        size_t best_b = causal_query_here(&cf, &conf_b, &sp_b, &len_b);
+        if (best_b == NONE || conf_b <= ((size_t)1 << (HOLD_FRACTION - 1)) ||
+            len_b != 4 || memcmp(sp_b, "Davo", 4) != 0)
+            refuse("stage 11e broke bare-name return after 'greeted'");
+
+        /* Test C1: specific shadowing on "The Judge spoke to the Clerk. The Clerk greeted " MUST abstain for "the ". */
+        s11a_feed(&cf, "\n\nThe Judge spoke to the Clerk. The Clerk greeted ", false);
+        size_t conf_c1 = 0, len_c1 = 0;
+        const unsigned char *sp_c1 = NULL;
+        size_t best_c1 = causal_query_here(&cf, &conf_c1, &sp_c1, &len_c1);
+        if (best_c1 != NONE && conf_c1 > ((size_t)1 << (HOLD_FRACTION - 1)))
+            refuse("stage 11e failed specific deferral shadowing on 'The Clerk greeted '");
+        /* Test C2: after "the ", MUST recover 'Judge'. */
+        s11a_feed(&cf, "the ", false);
+        size_t conf_c2 = 0, len_c2 = 0;
+        const unsigned char *sp_c2 = NULL;
+        size_t best_c2 = causal_query_here(&cf, &conf_c2, &sp_c2, &len_c2);
+        if (best_c2 == NONE || conf_c2 <= ((size_t)1 << (HOLD_FRACTION - 1)) ||
+            len_c2 != 5 || memcmp(sp_c2, "Judge", 5) != 0)
+            refuse("stage 11e failed to recover 'Judge' after 'The Clerk greeted the '");
+        causal_free(&cf);
+    }
+
+    /* 3 & 4. Strict adjacent op capture (n_clause == 1) and boundary-conditioned reconditioning. */
+    {
+        CausalFaces cf;
+        causal_init(&cf, NULL, &r);
+        for (size_t rep = 0; rep < 40; rep++) {
+            s11a_feed(&cf, "\n\n= = = =.\n\nin in in in.\n\n", true);
+        }
+        for (size_t i = 0; i < 16; i++) {
+            char buf[256];
+            snprintf(buf, sizeof buf,
+                     "\n\nvarA%zu = valA%zu\nvarA%zu = valA%zu\n\n"
+                     "Alpha%zu in Beta%zu. Beta%zu Gamma%zu Delta%zu = Eps%zu.\n\n",
+                     i, i, i, i, i, i, i, i, i, i);
+            s11a_feed(&cf, buf, true);
+        }
+        s11a_feed(&cf, "\n\nSteady in RNA. RNA ", false);
+        if (cf.places[0].n_clause != 1 || !cf.places[0].clause[0].is_carrier)
+            refuse("stage 11e prose recond setup failed");
+        s11a_feed(&cf, "Production = ", false);
+        if (cf.places[0].snap_op_id != NONE)
+            refuse("stage 11e non-adjacent '=' was wrongly captured as snap_op_id");
+        s11a_feed(&cf, "\n\nSpindle = Zero\nSpindle ", false);
+        if (cf.places[0].snap_bnd_sym != (size_t)'\n' + 1)
+            refuse("stage 11e lost newline boundary symbol in snapshot");
+        causal_free(&cf);
+    }
+}
+
 typedef struct {
     size_t *drive;
     size_t cap, n;
@@ -2863,6 +3106,8 @@ int main(int argc,char **argv) {
         check_stage11a();
         check_stage11b();
         check_stage11c(false);
+        check_stage11e();
+        check_phase12();
         return 0;
     }
     if (argc<3 || argc>3+LAWS)
