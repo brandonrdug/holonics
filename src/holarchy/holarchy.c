@@ -1617,9 +1617,8 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
         for (size_t at = 0, *r; at < sc->n_out; at += (r[1 + 1] << 1) + 1 + 1 + 1)
             r = sc->out + at, simplex_lend(m, r[1], r + 1 + 1 + 1, r + 1 + 1 + 1 + r[1 + 1], r[1 + 1]);
     }
-    bool has_locale = h->hold.past.locale && h->hold.past.locale->classes > 1;
-    if (h->voiced && !h->say_began && !has_locale && h->n > 1 && h->hold.n_cls > 1 && h->hold.span) { /* she begins to say: when multi-class
-                                                                                          * Locale is absent, the single class her prompt's units score best is held */
+    if (h->voiced && !h->say_began && h->n > 1 && h->hold.n_cls > 1 && h->hold.span) { /* she begins to say: the class her
+                                                                                          * prompt's units score best is held */
         const Hold *t = &h->hold;
         size_t from = h->prompt_at < t->n_seq ? h->prompt_at : t->n_seq > t->span ? t->n_seq - t->span : 0;
         h->say_began = true, h->said_units = 0;

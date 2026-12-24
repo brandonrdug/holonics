@@ -118,9 +118,10 @@ static Volume under(const Locale *r, const Crossing *c, size_t x) {
  * With N < 2^31 observed units and Q = 2^16, every volume is
  * at most 2N²Q. Even the two-route numerator is below 2^237.
  * The direct route needs only two registers. */
-/* Empirical Bayes shrinkage toward neutral odds (alpha = hold span) prevents 1-count
- * rare/OCR tokens from hijacking the wave while preserving frequent domain evidence
- * (Phase14ScalingProofs.lean: ebRatio_bounds_ge, ebRatio_bounds_le). */
+/* One-sided upper-tail Empirical Bayes shrinkage (alpha = hold span): dampens
+ * positive boosts (rate > one) from rare 1-count typos while preserving negative
+ * out-of-domain evidence (rate <= one, already bounded by c->ground) intact
+ * (Phase14ScalingProofs.lean: ebUpper_preserves_veto, ebUpper_bounds_boost). */
 static size_t relative(Volume root, Volume here, Volume end, Volume next, Volume first, size_t alpha) {
     size_t one = (size_t)1 << HOLD_FRACTION;
     Dividend rate, cap = (Dividend)one * one;
@@ -137,7 +138,7 @@ static size_t relative(Volume root, Volume here, Volume end, Volume next, Volume
         eff_n = next.count + (end.count < first.count ? end.count : first.count);
     }
     if (rate > cap) rate = cap;
-    if (alpha)
+    if (alpha && rate > one)
         rate = ((Dividend)eff_n * rate + (Dividend)alpha * one) / ((Dividend)eff_n + alpha);
     return rate > cap ? (size_t)cap : rate ? (size_t)rate : 1;
 }

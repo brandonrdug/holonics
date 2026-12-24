@@ -62,6 +62,35 @@ theorem ebRatio_typo_vs_domain_concrete :
     ebRatio 500 (20 * Q) alpha Q ≥ 17 * Q := by
   decide
 
+/-- One-sided upper-tail Empirical Bayes shrinkage: dampens positive boosts (`R > Q`)
+    while preserving out-of-domain negative evidence (`R ≤ Q`, already bounded by `c->ground`). -/
+def ebUpperRatio (n R alpha Q : Nat) : Nat :=
+  if Q < R then ebRatio n R alpha Q else R
+
+/-- Theorem 1d (Exact domain-veto preservation):
+    Whenever `R ≤ Q`, `ebUpperRatio` leaves the out-of-domain suppression untouched,
+    whereas symmetric `ebRatio` would lift a 1-count out-of-domain token (`R = Q/100`) to `> 98%` of `Q`. -/
+theorem ebUpper_preserves_veto (n R alpha Q : Nat) (hle : R ≤ Q) :
+    ebUpperRatio n R alpha Q = R := by
+  unfold ebUpperRatio
+  have hnot : ¬ (Q < R) := by omega
+  simp [hnot]
+
+/-- Theorem 1e (Upper-tail boost bound + concrete out-of-domain veto separation): -/
+theorem ebUpper_bounds_boost (n R alpha Q : Nat) (hpos : 0 < n + alpha) (hlt : Q < R) :
+    Q ≤ ebUpperRatio n R alpha Q ∧ ebUpperRatio n R alpha Q ≤ R := by
+  unfold ebUpperRatio
+  simp [hlt]
+  exact ebRatio_bounds_ge n R alpha Q hpos (Nat.le_of_lt hlt)
+
+theorem ebUpper_veto_vs_sym_concrete :
+    let Q := 65536
+    let alpha := 64
+    let ood := Q / 100
+    ebUpperRatio 1 ood alpha Q = ood ∧
+    ebRatio 1 ood alpha Q * 100 > 98 * Q := by
+  decide
+
 /-! ### Part 2: Smooth Linear Duration-Release Ramp -/
 
 /-- Smooth linear release of duration sharpening over `gate = min(heard, span)` units:

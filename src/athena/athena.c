@@ -70,8 +70,7 @@ static void known(Athena *a, const char *name, Knower k) { athena_know_one(a, na
 static bool support(void *self, size_t *tilt, size_t n, size_t *state) {
     Holarchy *h = self;
     Registers *r = h->binder;
-    if (!h->saying || (h->hold.past.locale && h->hold.past.locale->classes > 1) ||
-        (r && r->here < r->n_reach && r->reach[r->here].apart)) return false;
+    if (!h->saying || (r && r->here < r->n_reach && r->reach[r->here].apart)) return false;
     Knower voice = holarchy_voice(h);
     if (!voice.says(h,tilt,n,state)) return false;
     size_t one = (size_t)1 << HOLD_FRACTION;
