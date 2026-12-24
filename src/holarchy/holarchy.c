@@ -1548,6 +1548,13 @@ void holarchy_compact(Holarchy *h, size_t keep) {
     }
 }
 
+void holarchy_share(Holarchy *h) {
+    for (size_t k = 0; k < h->n; k++) {
+        Simplex *m = &h->lv[k].m;
+        if (!m->laid.card && !m->n_spent) simplex_share(m);
+    }
+}
+
 void holarchy_ask(Holarchy *h, bool on) {
     if (on && !h->asking) {
         h->asked_from = h->hold.n_seq;

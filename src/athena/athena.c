@@ -407,6 +407,7 @@ void athena_io(Io *io, Athena *a) {
 }
 
 void athena_save(Athena *a, const char *path) {
+    holarchy_share(&a->h);
     size_t n = strlen(path) + sizeof ".part";
     char *beside = malloc(n);
     snprintf(beside, n, "%s.part", path);

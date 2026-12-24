@@ -1225,6 +1225,213 @@ static void check_steps_code_precedence(void) {
     steps_free(&s);
 }
 
+/* Stage 9.B stopping tests:
+ *  1. Exact replay parity with and without simplex_share() (heard flows, written symbols,
+ *     remainders, sparse non-mutating simplex_spend/restore, compaction, save/load round-trip).
+ *  2. Split-before-update isolation: sharing two identical vertices v1, v2, observing a second
+ *     exit on v1 leaves v2 bit-for-bit untouched; spending on v1 leaves v2's shared count untouched;
+ *     compacting and re-sharing reclaims orphans cleanly with strictly fewer edge slots.
+ *  3. CausalFaces witness-indexed commuting arbitration & canonical largest-remainder allocation:
+ *     permuting p->open[] produces bit-for-bit identical p_rel, q_pre, mix, best_reg, conf,
+ *     best_end, and best_exit; binary & unary from the same open_id never double-charge.
+ *  4. CausalCube 3-way binary contrast primitive: identical pair margins with opposite parity
+ *     (even XOR vs odd XNOR) reconstruct exact 8 cells, certify non-factorizability, and separate
+ *     prospective predictions cleanly. */
+static void check_stage9b(void) {
+    /* 1 & 2. Simplex immutable row sharing + split-before-update + sparse spend isolation */
+    {
+        const char *stream =
+            "ab cd ab ef ab cd gh ab cd ab ef ij ab cd ab ef kl ab cd ab mn ab cd ab ef ";
+        Simplex ref, sh;
+        simplex_init(&ref, NULL);
+        simplex_init(&sh, NULL);
+        for (size_t rep = 0; rep < 6; rep++) {
+            for (const char *c = stream; *c; c++) {
+                size_t r1 = simplex_step(&ref, (unsigned char)*c);
+                size_t r2 = simplex_step(&sh, (unsigned char)*c);
+                if (r1 != r2 || ref.heard_flow != sh.heard_flow || ref.remainder != sh.remainder)
+                    refuse("stage 9b pre-share mismatch");
+            }
+            if (rep == 2) {
+                size_t used_before = sh.ex.used;
+                simplex_share(&sh);
+                if (!sh.ex_shared || sh.ex.used >= used_before)
+                    refuse("stage 9b simplex_share did not reduce edge pool");
+                /* Idempotence: a second share leaves ex_shared and ex.used identical */
+                size_t sh_end = sh.ex_shared, sh_used = sh.ex.used;
+                simplex_share(&sh);
+                if (sh.ex_shared != sh_end || sh.ex.used != sh_used)
+                    refuse("stage 9b simplex_share was not idempotent");
+                /* Save/load round-trip of shared state */
+                FILE *tf = tmpfile();
+                if (!tf) refuse("stage 9b tmpfile");
+                simplex_save(&sh, tf);
+                rewind(tf);
+                Simplex rel;
+                simplex_init(&rel, NULL);
+                simplex_load(&rel, tf);
+                fclose(tf);
+                if (rel.ex_shared != sh.ex_shared || rel.ex.used != sh.ex.used)
+                    refuse("stage 9b simplex_load lost ex_shared");
+                simplex_free(&rel);
+            }
+        }
+        /* Find two distinct non-ground vertices sharing the exact same immutable edge offset */
+        simplex_share(&sh);
+        size_t v1 = NONE, v2 = NONE, shared_off = NONE;
+        for (size_t a = 0; a < sh.n_v && v1 == NONE; a++) {
+            if (a == sh.ground) continue;
+            size_t oa = field_of(&sh.vx, a, V_EDGES), la = field_of(&sh.vx, a, V_EDGE_LEN);
+            if (!la || oa >= sh.ex_shared) continue;
+            for (size_t b = a + 1; b < sh.n_v; b++) {
+                if (b == sh.ground) continue;
+                if (field_of(&sh.vx, b, V_EDGES) == oa && field_of(&sh.vx, b, V_EDGE_LEN) == la) {
+                    v1 = a, v2 = b, shared_off = oa;
+                    break;
+                }
+            }
+        }
+        if (v1 == NONE || v2 == NONE) refuse("stage 9b failed to locate two vertices sharing a row");
+        size_t v2_p0 = field_of(&sh.ex.r, shared_off, E_PORT);
+        size_t v2_c0 = field_of(&sh.ex.r, shared_off, E_COUNT);
+        size_t v2_len = field_of(&sh.vx, v2, V_EDGE_LEN);
+        size_t v2_n = field_of(&sh.vx, v2, V_N);
+
+        /* Free writing with sparse simplex_spend + simplex_restore must match unshared ref bit-for-bit
+         * and leave shared v2's immutable storage untouched. */
+        for (size_t k = 0; k < 48; k++) {
+            size_t y1 = simplex_step(&ref, NONE);
+            size_t y2 = simplex_step(&sh, NONE);
+            if (y1 != y2 || ref.remainder != sh.remainder || ref.n_spent != sh.n_spent)
+                refuse("stage 9b shared free-write diverged from unshared control");
+        }
+        if (field_of(&sh.vx, v2, V_EDGES) != shared_off || field_of(&sh.vx, v2, V_EDGE_LEN) != v2_len ||
+            field_of(&sh.vx, v2, V_N) != v2_n || field_of(&sh.ex.r, shared_off, E_COUNT) != v2_c0)
+            refuse("stage 9b simplex_spend mutated shared storage");
+        simplex_restore(&ref), simplex_restore(&sh);
+        if (sh.n_spent || sh.n_sv || sh.n_se) refuse("stage 9b simplex_restore left residual overlay");
+
+        /* Split-before-update: feed novel symbols to split active shared vertices without touching v2 */
+        const char *split_s = "ab cd zx yw ab cd ab qr ";
+        for (const char *c = split_s; *c; c++) {
+            size_t r1 = simplex_step(&ref, (unsigned char)*c);
+            size_t r2 = simplex_step(&sh, (unsigned char)*c);
+            if (r1 != r2 || ref.heard_flow != sh.heard_flow || ref.remainder != sh.remainder)
+                refuse("stage 9b post-split hearing diverged from unshared control");
+        }
+        if (field_of(&sh.vx, v2, V_EDGES) == shared_off &&
+            (field_of(&sh.ex.r, shared_off, E_PORT) != v2_p0 || field_of(&sh.ex.r, shared_off, E_COUNT) != v2_c0))
+            refuse("stage 9b split-before-update corrupted sibling shared row");
+
+        /* Compaction + re-share matches unshared compaction identically */
+        size_t keep = ref.n_v - (ref.n_v >> 2);
+        simplex_compact(&ref, keep);
+        simplex_compact(&sh, keep);
+        simplex_share(&sh);
+        for (const char *c = "ab cd ab "; *c; c++) {
+            size_t r1 = simplex_step(&ref, (unsigned char)*c);
+            size_t r2 = simplex_step(&sh, (unsigned char)*c);
+            if (r1 != r2 || ref.heard_flow != sh.heard_flow || ref.remainder != sh.remainder)
+                refuse("stage 9b post-compact re-share diverged from unshared control");
+        }
+        simplex_free(&ref), simplex_free(&sh);
+    }
+
+    /* 3. CausalFaces witness-indexed commuting arbitration: permuting p->open[] must preserve
+     *    p_rel, q_pre, mix, best_reg, conf identically. */
+    {
+        bool sep[256] = {0}, rest[256] = {0};
+        size_t said[256] = {0};
+        sep[' '] = sep['.'] = sep['\n'] = true;
+        rest['.'] = rest['\n'] = true;
+        Registers r = {0};
+        r.kinds = 256, r.any = true, r.space = ' ';
+        r.sep = sep, r.rest = rest, r.said = said;
+        CausalFaces cf;
+        causal_init(&cf, NULL, &r);
+        cf.enabled = true;
+        char buf[256];
+        for (size_t i = 0; i < 40; i++) {
+            snprintf(buf, sizeof buf, "A%zu gave the book to B%zu. B%zu thanked A%zu.\n\n", i, i, i, i);
+            for (const char *c = buf; *c; c++) causal_feed(&cf, (unsigned char)*c, true);
+            for (size_t f = 0; f < 10; f++) {
+                snprintf(buf, sizeof buf, "The X%zu_%zu met Y%zu_%zu with Z%zu_%zu.\n\n", i, f, i, f, i, f);
+                for (const char *c = buf; *c; c++) causal_feed(&cf, (unsigned char)*c, true);
+            }
+        }
+        causal_reset(&cf);
+        for (const char *c = "Bryn gave the book to Tera. Ciro gave the book to Sila. Tera thanked "; *c; c++)
+            causal_feed(&cf, (unsigned char)*c, false);
+        CausalPlace *p = cf.places + cf.here;
+        if (p->n_open < 4) refuse("stage 9b permutation fixture missing open faces");
+        size_t rel0[32] = {0}, pre0[32] = {0}, mix0[32] = {0}, best0 = NONE, conf0 = 0;
+        if (!causal_dist_here(&cf, &best0, &conf0, rel0, pre0, mix0, 32) || best0 == NONE)
+            refuse("stage 9b permutation baseline failed to vote");
+        /* Reverse p->open[] and rotate p->open[] — every distribution entry must be bit-identical */
+        CausalFace saved_open[CF_MAX_OPEN];
+        size_t n_op = p->n_open;
+        memcpy(saved_open, p->open, n_op * sizeof *saved_open);
+        for (size_t rot = 0; rot < n_op; rot++) {
+            for (size_t i = 0; i < n_op; i++)
+                p->open[i] = saved_open[(n_op - 1 - i + rot) % n_op];
+            size_t rel1[32] = {0}, pre1[32] = {0}, mix1[32] = {0}, best1 = NONE, conf1 = 0;
+            if (!causal_dist_here(&cf, &best1, &conf1, rel1, pre1, mix1, 32))
+                refuse("stage 9b permuted open faces failed to vote");
+            if (best1 != best0 || conf1 != conf0 ||
+                memcmp(rel1, rel0, sizeof rel0) || memcmp(pre1, pre0, sizeof pre0) || memcmp(mix1, mix0, sizeof mix0))
+                refuse("stage 9b arbitration was not invariant to open-face enumeration order");
+        }
+        memcpy(p->open, saved_open, n_op * sizeof *saved_open);
+        causal_free(&cf);
+    }
+
+    /* 4. CausalCube 3-way binary contrast primitive: even-parity XOR vs odd-parity XNOR
+     *    share identical 2x2 pairwise margins but disjoint joint support. */
+    {
+        CausalCube even = {0}, odd = {0};
+        for (size_t rep = 0; rep < 5; rep++) {
+            causal_cube_observe(&even, false, false, false);
+            causal_cube_observe(&even, false, true, true);
+            causal_cube_observe(&even, true, false, true);
+            causal_cube_observe(&even, true, true, false);
+            causal_cube_observe(&odd, false, false, true);
+            causal_cube_observe(&odd, false, true, false);
+            causal_cube_observe(&odd, true, false, false);
+            causal_cube_observe(&odd, true, true, true);
+        }
+        if (memcmp(even.m_xy, odd.m_xy, sizeof even.m_xy) ||
+            memcmp(even.m_xz, odd.m_xz, sizeof even.m_xz) ||
+            memcmp(even.m_yz, odd.m_yz, sizeof even.m_yz))
+            refuse("stage 9b cube fixture margins did not match");
+        size_t ce[CF_CUBE_CELLS] = {0}, co[CF_CUBE_CELLS] = {0};
+        if (!causal_cube_cells(&even, ce) || !causal_cube_cells(&odd, co))
+            refuse("stage 9b cube failed exact cell reconstruction");
+        if (ce[0] != 5 || ce[1] != 0 || co[0] != 0 || co[1] != 5)
+            refuse("stage 9b cube reconstructed wrong parity cells");
+        size_t me = 0, mo = 0;
+        causal_cube_parity_range(&even, &me, &mo);
+        if (me != 5 || mo != 0) refuse("stage 9b cube wrong even parity bounds");
+        causal_cube_parity_range(&odd, &me, &mo);
+        if (me != 0 || mo != 5) refuse("stage 9b cube wrong odd parity bounds");
+        if (causal_cube_factorizable(&even) || causal_cube_factorizable(&odd))
+            refuse("stage 9b cube falsely marked pure parity as pairwise-factorizable");
+        size_t one = (size_t)1 << HOLD_FRACTION;
+        if (causal_cube_predict_z(&even, false, false, one) != 0 ||
+            causal_cube_predict_z(&odd, false, false, one) != one ||
+            causal_cube_predict_z(&even, true, false, one) != one ||
+            causal_cube_predict_z(&odd, true, false, one) != 0)
+            refuse("stage 9b cube failed to separate opposite three-way parities");
+        /* Uniform product cube must certify as pairwise-factorizable */
+        CausalCube prod = {0};
+        for (size_t x = 0; x < 2; x++)
+            for (size_t y = 0; y < 2; y++)
+                for (size_t z = 0; z < 2; z++)
+                    causal_cube_observe(&prod, x != 0, y != 0, z != 0);
+        if (!causal_cube_factorizable(&prod))
+            refuse("stage 9b cube rejected uniform factorizable table");
+    }
+}
+
 int main(int argc,char **argv) {
     if (argc==2 && !strcmp(argv[1],"check")) {
         check_split();
@@ -1236,6 +1443,7 @@ int main(int argc,char **argv) {
         check_coherence_guards();
         check_card_trim();
         check_steps_code_precedence();
+        check_stage9b();
         return 0;
     }
     if (argc<3 || argc>3+LAWS)

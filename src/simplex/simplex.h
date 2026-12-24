@@ -295,6 +295,9 @@ typedef struct {
     size_t plain;                                   /* each port driven by its flow alone, not met by itself */
 } WriteOps;
 
+typedef struct { size_t v, total, top; } SpentV;
+typedef struct { size_t v, e, delta; } SpentE;
+
 typedef struct Simplex {
     bool read_tables; /* private file views for an asking instance */
     size_t wave; /* W */
@@ -308,6 +311,8 @@ typedef struct Simplex {
     size_t n_v, max_depth;
     Records vx;                   /* the vertices */
     Blocks ex, fx;                /* each vertex's edges, and its faces in the order of their ports: found by halving */
+    size_t ex_shared;             /* immutable packed edge rows [0 .. ex_shared); any mutation splits before update */
+    bool ex_clean;                /* canonical shared layout already holds without intervening mutations */
     size_t *u0_head, link_cap;    /* the faces each vertex starts as a list, newest first, once the card or a reader asks */
     size_t *v_wave, *prev_wave, wave_cap; /* the card's waves: every wave is one pulse W, and the cores read only who is active */
 
@@ -340,6 +345,10 @@ typedef struct Simplex {
     size_t n_stretch, stretch_cap;
 
     size_t *spent, n_spent, spent_cap; /* the counts writing spent, as (vertex, edge), given back when she hears (simplex_spend) */
+    SpentV *spent_v;
+    size_t n_sv, sv_cap;
+    SpentE *spent_e;
+    size_t n_se, se_cap;
     size_t *told, n_told, told_cap;      /* the junctions told this moment (simplex_tell), in the order told */
     size_t *by_mass, by_mass_cap, by_mark_cap; /* masses gathered a port each, and the ports met marked a binary place each:
                                                 * nought between gatherings (simplex_lend) */
@@ -436,6 +445,9 @@ void simplex_pairs_before(Simplex *s, size_t K, size_t *total, size_t *squares);
 /* The medium kept to at most `keep` vertices: its leaves let go, the deepest first, then the fewest counts, then the oldest (on
  * the cores). */
 void simplex_compact(Simplex *s, size_t keep);
+/* Deduplicate identical immutable outgoing edge rows into [0 .. ex_shared) with zero persistent
+ * index overhead. Any subsequent mutation splits the modified vertex before updating (COW). */
+void simplex_share(Simplex *s);
 /* The medium on the cores written to f, and read back into a medium made by simplex_init: hearing on from where it was saved is
  * hearing on without it, word for word (what it can make again, its faces' lists and the card's, is made again as asked). */
 void simplex_save(const Simplex *s, void *file); /* a FILE * */

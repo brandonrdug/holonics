@@ -491,7 +491,7 @@ done:
 /* What a medium and the rings have counted, as one sum: every vertex's counts with what writing spent given back, every tube's
  * credits, and the rings' counts, figures and names. Counts only grow, so a question that leaves it alone taught nothing. */
 static size_t learned(const Simplex *m, const Rings *r) {
-    size_t all = m->n_spent >> 1, cp = r->places * r->nodes * BAND, cc = r->places * r->band_contexts * r->nodes * BAND;
+    size_t all = 0, cp = r->places * r->nodes * BAND, cc = r->places * r->band_contexts * r->nodes * BAND;
     size_t fp = r->places * ring_held(r->ringed) * BAND, fc = r->places * ring_figure_contexts(r->ringed, r->band_contexts, r->n_ring + 1) * ring_held(r->ringed) * BAND;
     for (size_t v = 0; v < m->n_v; v++) all += field_of(&m->vx, v, V_N);
     for (size_t d = 0; d < m->tube_len; d++)

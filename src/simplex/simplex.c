@@ -100,6 +100,50 @@ static inline void vput(Simplex *s, size_t v, size_t f, size_t x) { field_put(&s
 static inline size_t e_port(const Simplex *s, size_t e) { return field_of(&s->ex.r, e, E_PORT); }
 static inline size_t e_count(const Simplex *s, size_t e) { return field_of(&s->ex.r, e, E_COUNT); }
 
+/* Sparse non-mutating spend overlay: simplex_spend never writes to vx or ex.r so shared
+ * immutable rows and MAP_PRIVATE read-only tables stay 100% clean across fibers/workers. */
+static size_t spend_find_v(const Simplex *s, size_t v, size_t *pos) {
+    size_t lo = 0, hi = s->n_sv;
+    while (lo < hi) {
+        size_t mid = lo + ((hi - lo) >> 1);
+        if (s->spent_v[mid].v < v) lo = mid + 1;
+        else hi = mid;
+    }
+    if (pos) *pos = lo;
+    return lo < s->n_sv && s->spent_v[lo].v == v ? lo : NONE;
+}
+
+static size_t spend_find_e(const Simplex *s, size_t v, size_t e, size_t *pos) {
+    size_t lo = 0, hi = s->n_se;
+    while (lo < hi) {
+        size_t mid = lo + ((hi - lo) >> 1);
+        if (s->spent_e[mid].v < v || (s->spent_e[mid].v == v && s->spent_e[mid].e < e)) lo = mid + 1;
+        else hi = mid;
+    }
+    if (pos) *pos = lo;
+    return lo < s->n_se && s->spent_e[lo].v == v && s->spent_e[lo].e == e ? lo : NONE;
+}
+
+static inline size_t v_count(const Simplex *s, size_t v) {
+    size_t n = vf(s, v, V_N);
+    if (!s->n_sv) return n;
+    size_t k = spend_find_v(s, v, NULL);
+    return k == NONE ? n : n - s->spent_v[k].total;
+}
+
+static inline size_t v_top(const Simplex *s, size_t v) {
+    if (!s->n_sv) return vf(s, v, V_TOP);
+    size_t k = spend_find_v(s, v, NULL);
+    return k == NONE ? vf(s, v, V_TOP) : s->spent_v[k].top;
+}
+
+static inline size_t e_eff_count(const Simplex *s, size_t v, size_t e) {
+    size_t c = e_count(s, e);
+    if (!s->n_se) return c;
+    size_t k = spend_find_e(s, v, e, NULL);
+    return k == NONE ? c : c - s->spent_e[k].delta;
+}
+
 static size_t room_class(size_t room) { /* which of 1, 2, 3, 5, 8, ... a run's room is */
     size_t a = 0, b = 1, k = 0;
     while (b < room) {
@@ -168,8 +212,25 @@ static size_t new_vertex(Simplex *s, size_t depth, size_t last) {
     (void)tally_at(s, depth);
     bf_grow(&s->act_v, s->n_v);
     bf_grow(&s->prev_act_v, s->n_v);
-    s->card_dirty = true;
+    s->card_dirty = true, s->ex_clean = false;
     return idx;
+}
+
+/* Split-before-update (COW): copy an immutable shared edge row into a private mutable block. */
+static size_t edge_own(Simplex *s, size_t v) {
+    size_t off = vf(s, v, V_EDGES), len = vf(s, v, V_EDGE_LEN);
+    if (!len || off >= s->ex_shared) return off;
+    size_t noff = blocks_take(&s->ex, room_past(len));
+    records_move(&s->ex.r, noff, off, len);
+    vput(s, v, V_EDGES, noff);
+    s->ex_clean = false;
+    return noff;
+}
+
+static size_t edge_own_at(Simplex *s, size_t v, size_t e) {
+    size_t off = vf(s, v, V_EDGES);
+    if (off >= s->ex_shared) return e;
+    return edge_own(s, v) + (e - off);
 }
 
 static size_t edge_at(const Simplex *s, size_t v, size_t port) { /* where port stands among v's edges, found by halving */
@@ -222,13 +283,20 @@ static void ground_laid(Simplex *s) { /* the ground's running sums laid again wh
  * read by halving (where every place standing after a frequent unit summed every edge it held, level 1's moment on the 1 GB gate
  * took 7 seconds a sixteenth at first and 25 by the fourth). */
 static size_t edge_new(Simplex *s, size_t v, size_t port) {
-    size_t len = vf(s, v, V_EDGE_LEN), off = run_grown(&s->ex, vf(s, v, V_EDGES), len);
+    size_t len = vf(s, v, V_EDGE_LEN), old = vf(s, v, V_EDGES), off;
+    if (len && old < s->ex_shared) {
+        off = blocks_take(&s->ex, room_past(len + 1));
+        records_move(&s->ex.r, off, old, len);
+    } else {
+        off = run_grown(&s->ex, old, len);
+    }
     vput(s, v, V_EDGES, off);
+    s->ex_clean = false;
     size_t at = edge_at(s, v, port), top = vf(s, v, V_TOP);
     if (v == s->ground && port != at) s->ground_unordered = true;
     records_move(&s->ex.r, off + at + 1, off + at, len - at);
     size_t e = off + at;
-    field_put(&s->ex.r, e, E_PORT, port), field_put(&s->ex.r, e, E_COUNT, 0), field_put(&s->ex.r, e, E_EPOCH, s->moments >> EPOCH_PLACES);
+    field_put(&s->ex.r, e, E_PORT, port), field_put(&s->ex.r, e, E_COUNT, 0), field_put(&s->ex.r, e, E_EPOCH, s->forgets ? s->moments >> EPOCH_PLACES : 0);
     vput(s, v, V_EDGE_LEN, len + 1);
     if (len && top >= at) vput(s, v, V_TOP, top + 1);
     if (v != s->ground) s->port_held[port]++;
@@ -258,7 +326,7 @@ static Tube *tube_cell(Simplex *s, size_t w, size_t t) { /* the tube at row w, s
 
 /* The tube of v's class: the places of its depth, of its counts and of its top successor's count, and its successors. */
 static void tube_key(const Simplex *s, size_t v, size_t *wp, size_t *tp) {
-    size_t t = vf(s, v, V_EDGE_LEN), w = places_of(vf(s, v, V_N)) + (SPAN_PLACES + 1) * (places_of(e_count(s, vf(s, v, V_EDGES) + vf(s, v, V_TOP)))
+    size_t t = vf(s, v, V_EDGE_LEN), w = places_of(v_count(s, v)) + (SPAN_PLACES + 1) * (places_of(e_eff_count(s, v, vf(s, v, V_EDGES) + v_top(s, v)))
                                        + (SPAN_PLACES + 1) * places_of(vf(s, v, V_DEPTH)));
     *wp = w, *tp = t;
 }
@@ -280,22 +348,41 @@ static void tally(Tally *t, size_t c, bool in) {
     if (k) *k = in ? *k + 1 : *k - 1;
 }
 
-/* One more count on edge e of v. */
-static void count_down(Simplex *s, size_t v, size_t e) { /* one count fewer on edge e of v, its top found again if it was it */
-    Tally *t = tally_at(s, vf(s, v, V_DEPTH));
-    size_t c = e_count(s, e), off = vf(s, v, V_EDGES), top = vf(s, v, V_TOP);
-    tally(t, c, false);
-    field_put(&s->ex.r, e, E_COUNT, --c);
-    tally(t, c, true);
-    vput(s, v, V_N, vf(s, v, V_N) - 1);
-    if (e - off != top) return;
-    top = 0; /* the least port of those that hold the most, as count_up keeps it: another may tie it now */
-    for (size_t i = 1, len = vf(s, v, V_EDGE_LEN); i < len; i++)
-        if (e_count(s, off + i) > e_count(s, off + top)) top = i;
-    vput(s, v, V_TOP, top);
+/* Record one spend on (v, e) in the private sparse overlay without mutating vx or ex.r. */
+static void spend_overlay_add(Simplex *s, size_t v, size_t e, bool update_tally) {
+    size_t pe = 0, ke = spend_find_e(s, v, e, &pe);
+    size_t cur = e_count(s, e) - (ke != NONE ? s->spent_e[ke].delta : 0);
+    if (update_tally) {
+        Tally *t = tally_at(s, vf(s, v, V_DEPTH));
+        tally(t, cur, false);
+        tally(t, cur - 1, true);
+    }
+    if (ke != NONE) {
+        s->spent_e[ke].delta++;
+    } else {
+        s->spent_e = room_for(s->spent_e, &s->se_cap, s->n_se + 1, sizeof *s->spent_e);
+        if (pe < s->n_se) memmove(s->spent_e + pe + 1, s->spent_e + pe, (s->n_se - pe) * sizeof *s->spent_e);
+        s->spent_e[pe] = (SpentE){v, e, 1};
+        s->n_se++;
+    }
+    size_t pv = 0, kv = spend_find_v(s, v, &pv);
+    if (kv == NONE) {
+        s->spent_v = room_for(s->spent_v, &s->sv_cap, s->n_sv + 1, sizeof *s->spent_v);
+        if (pv < s->n_sv) memmove(s->spent_v + pv + 1, s->spent_v + pv, (s->n_sv - pv) * sizeof *s->spent_v);
+        s->spent_v[pv] = (SpentV){v, 0, vf(s, v, V_TOP)};
+        s->n_sv++;
+        kv = pv;
+    }
+    s->spent_v[kv].total++;
+    size_t off = vf(s, v, V_EDGES);
+    if (e - off != s->spent_v[kv].top) return;
+    size_t top = 0, top_c = e_eff_count(s, v, off);
+    for (size_t i = 1, len = vf(s, v, V_EDGE_LEN); i < len; i++) {
+        size_t ic = e_eff_count(s, v, off + i);
+        if (ic > top_c) top = i, top_c = ic;
+    }
+    s->spent_v[kv].top = top;
 }
-
-static void count_up(Simplex *s, size_t v, size_t e);
 
 size_t simplex_ground_count(const Simplex *s, size_t p, size_t *all) {
     *all = vf(s, s->ground, V_N);
@@ -305,21 +392,27 @@ size_t simplex_ground_count(const Simplex *s, size_t p, size_t *all) {
 void simplex_spend(Simplex *s, size_t y) {
     for (size_t i = 0; i < s->chain_len; i++) {
         size_t v = s->chain[i], e = v != s->ground ? edge_find(s, v, y) : NONE;
-        if (e == NONE || e_count(s, e) <= 1) continue;
-        count_down(s, v, e);
+        if (e == NONE || e_eff_count(s, v, e) <= 1) continue;
+        spend_overlay_add(s, v, e, true);
         s->spent = room_for(s->spent, &s->spent_cap, s->n_spent + 1 + 1, sizeof *s->spent);
         s->spent[s->n_spent++] = v, s->spent[s->n_spent++] = e;
     }
 }
 
-void simplex_restore(Simplex *s) { /* what writing spent, given back */
-    while (s->n_spent) {
-        size_t e = s->spent[--s->n_spent], v = s->spent[--s->n_spent];
-        count_up(s, v, e);
+void simplex_restore(Simplex *s) { /* what writing spent, given back with zero writes to vx/ex.r */
+    for (size_t i = 0; i < s->n_se; i++) {
+        size_t v = s->spent_e[i].v, e = s->spent_e[i].e, d = s->spent_e[i].delta;
+        size_t orig = e_count(s, e), cur = orig - d;
+        Tally *t = tally_at(s, vf(s, v, V_DEPTH));
+        tally(t, cur, false);
+        tally(t, orig, true);
     }
+    s->n_spent = s->n_sv = s->n_se = 0;
 }
 
 static void count_up(Simplex *s, size_t v, size_t e) {
+    e = edge_own_at(s, v, e);
+    s->ex_clean = false;
     Tally *t = tally_at(s, vf(s, v, V_DEPTH));
     size_t c = e_count(s, e);
     tally(t, c, false);
@@ -491,6 +584,7 @@ void simplex_compact(Simplex *s, size_t keep) {
         if (vf(s, v, V_DEPTH) == 1 && nf < lf) s->port_held[vf(s, v, V_LAST)] -= lf - nf;
     }
     blocks_free(&s->ex), blocks_free(&s->fx), s->ex = ex, s->fx = fx;
+    s->ex_shared = 0, s->ex_clean = false;
     for (size_t v = 0; v < n; v++) /* the records of those kept moved down, in order */
         if (!gone[v] && to[v] != v) records_move(&s->vx, to[v], v, 1);
     s->vx.n = kept, s->n_v = kept;
@@ -517,6 +611,156 @@ void simplex_compact(Simplex *s, size_t keep) {
     if (s->v_wave) memset(s->v_wave, 0, s->wave_cap * sizeof *s->v_wave), memset(s->prev_wave, 0, s->wave_cap * sizeof *s->prev_wave);
     s->card_dirty = true;
     free(to), free(gone);
+}
+
+/* ---- exact immutable edge-row payload sharing with zero persistent index overhead ----------------------------------------- */
+
+typedef struct { size_t v, off, len, p0, c0; } ShareKey;
+
+static bool share_eq(const Simplex *s, const ShareKey *a, const ShareKey *b) {
+    if (a->len != b->len || a->p0 != b->p0 || a->c0 != b->c0) return false;
+    if (s->forgets && field_of(&s->ex.r, a->off, E_EPOCH) != field_of(&s->ex.r, b->off, E_EPOCH)) return false;
+    for (size_t i = 1; i < a->len; i++) {
+        if (e_port(s, a->off + i) != e_port(s, b->off + i) || e_count(s, a->off + i) != e_count(s, b->off + i)) return false;
+        if (s->forgets && field_of(&s->ex.r, a->off + i, E_EPOCH) != field_of(&s->ex.r, b->off + i, E_EPOCH)) return false;
+    }
+    return true;
+}
+
+/* Strict total weak order on edge rows (stable on equal rows so lowest vertex id leads each class). */
+static bool share_le(const Simplex *s, const ShareKey *a, const ShareKey *b) {
+    if (a->len != b->len) return a->len < b->len;
+    if (a->p0 != b->p0) return a->p0 < b->p0;
+    if (a->c0 != b->c0) return a->c0 < b->c0;
+    if (s->forgets) {
+        size_t ea = field_of(&s->ex.r, a->off, E_EPOCH), eb = field_of(&s->ex.r, b->off, E_EPOCH);
+        if (ea != eb) return ea < eb;
+    }
+    for (size_t i = 1; i < a->len; i++) {
+        size_t pa = e_port(s, a->off + i), pb = e_port(s, b->off + i);
+        if (pa != pb) return pa < pb;
+        size_t ca = e_count(s, a->off + i), cb = e_count(s, b->off + i);
+        if (ca != cb) return ca < cb;
+        if (s->forgets) {
+            size_t ea = field_of(&s->ex.r, a->off + i, E_EPOCH), eb = field_of(&s->ex.r, b->off + i, E_EPOCH);
+            if (ea != eb) return ea < eb;
+        }
+    }
+    return true;
+}
+
+static void share_sort(const Simplex *s, ShareKey *a, ShareKey *tmp, size_t n) {
+    for (size_t width = 1; width < n; width <<= 1) {
+        for (size_t lo = 0; lo < n; lo += width << 1) {
+            size_t mid = lo + width < n ? lo + width : n;
+            size_t hi = mid + width < n ? mid + width : n;
+            size_t i = lo, j = mid, k = lo;
+            while (i < mid && j < hi) tmp[k++] = share_le(s, a + i, a + j) ? a[i++] : a[j++];
+            while (i < mid) tmp[k++] = a[i++];
+            while (j < hi) tmp[k++] = a[j++];
+        }
+        memcpy(a, tmp, n * sizeof *a);
+    }
+}
+
+void simplex_share(Simplex *s) {
+    if (s->laid.card || !s->n_v || s->ex_clean) return;
+    size_t n = s->n_v;
+    bool *priv = nought(n, sizeof *priv);
+    priv[s->ground] = true;
+    for (size_t i = 0; i < s->n_spent; i += 1 + 1) priv[s->spent[i]] = true;
+
+    ShareKey *keys = nought(n, sizeof *keys);
+    size_t nk = 0, max_p = 0, max_c = 0, max_e = 0;
+    for (size_t v = 0; v < n; v++) {
+        size_t len = vf(s, v, V_EDGE_LEN), off = vf(s, v, V_EDGES);
+        if (!len) continue;
+        for (size_t i = 0; i < len; i++) {
+            size_t p = e_port(s, off + i), c = e_count(s, off + i);
+            size_t ep = s->forgets ? field_of(&s->ex.r, off + i, E_EPOCH) : 0;
+            if (p > max_p) max_p = p;
+            if (c > max_c) max_c = c;
+            if (ep > max_e) max_e = ep;
+        }
+        if (!priv[v]) keys[nk++] = (ShareKey){v, off, len, e_port(s, off), e_count(s, off)};
+    }
+    if (nk > 1) {
+        ShareKey *tmp = nought(nk, sizeof *tmp);
+        share_sort(s, keys, tmp, nk);
+        free(tmp);
+    }
+
+    /* Group identical rows and order unique rows canonically by ascending minimum vertex id. */
+    size_t *grp_start = nought(n, sizeof *grp_start), *grp_cnt = nought(n, sizeof *grp_cnt);
+    size_t shared_edges = 0;
+    for (size_t i = 0; i < nk; ) {
+        size_t j = i + 1;
+        while (j < nk && share_eq(s, keys + i, keys + j)) j++;
+        size_t rep = keys[i].v; /* merge sort is stable, so keys[i].v is the minimum vertex id in this class */
+        grp_start[rep] = i + 1, grp_cnt[rep] = j - i;
+        shared_edges = sum(shared_edges, keys[i].len, "shared edges");
+        i = j;
+    }
+
+    size_t priv_rooms = 0;
+    for (size_t v = 0; v < n; v++) {
+        if (!priv[v]) continue;
+        size_t len = vf(s, v, V_EDGE_LEN);
+        if (len) priv_rooms = sum(priv_rooms, room_past(len), "private edges");
+    }
+
+    Blocks nex = {.r = records_of(E_FIELDS, 0)};
+    field_room(&nex.r, E_PORT, max_p), field_room(&nex.r, E_COUNT, max_c), field_room(&nex.r, E_EPOCH, max_e);
+    size_t total_slots = sum(shared_edges, priv_rooms, "shared edge pool");
+    if (total_slots) records_add(&nex.r, total_slots);
+    nex.used = shared_edges;
+
+    size_t *new_off = nought(n, sizeof *new_off), at = 0;
+    for (size_t v = 0; v < n; v++) {
+        if (!grp_start[v]) continue;
+        size_t st = grp_start[v] - 1, cnt = grp_cnt[v], off = keys[st].off, len = keys[st].len;
+        for (size_t i = 0; i < len; i++) {
+            field_set(&nex.r, at + i, E_PORT, e_port(s, off + i));
+            field_set(&nex.r, at + i, E_COUNT, e_count(s, off + i));
+            field_set(&nex.r, at + i, E_EPOCH, s->forgets ? field_of(&s->ex.r, off + i, E_EPOCH) : 0);
+        }
+        for (size_t k = 0; k < cnt; k++) new_off[keys[st + k].v] = at;
+        at += len;
+    }
+
+    size_t *old_off = s->n_spent ? nought(n, sizeof *old_off) : NULL;
+    for (size_t v = 0; v < n; v++) {
+        if (!priv[v]) continue;
+        size_t len = vf(s, v, V_EDGE_LEN), off = vf(s, v, V_EDGES);
+        if (!len) continue;
+        if (old_off) old_off[v] = off;
+        size_t noff = blocks_take(&nex, room_past(len));
+        for (size_t i = 0; i < len; i++) {
+            field_set(&nex.r, noff + i, E_PORT, e_port(s, off + i));
+            field_set(&nex.r, noff + i, E_COUNT, e_count(s, off + i));
+            field_set(&nex.r, noff + i, E_EPOCH, s->forgets ? field_of(&s->ex.r, off + i, E_EPOCH) : 0);
+        }
+        new_off[v] = noff;
+    }
+
+    for (size_t v = 0; v < n; v++)
+        if (vf(s, v, V_EDGE_LEN)) vput(s, v, V_EDGES, new_off[v]);
+
+    if (s->n_spent) {
+        for (size_t i = 0; i < s->n_spent; i += 1 + 1) {
+            size_t v = s->spent[i];
+            s->spent[i + 1] = new_off[v] + (s->spent[i + 1] - old_off[v]);
+        }
+        s->n_sv = s->n_se = 0;
+        for (size_t i = 0; i < s->n_spent; i += 1 + 1)
+            spend_overlay_add(s, s->spent[i], s->spent[i + 1], false);
+    }
+
+    blocks_free(&s->ex);
+    s->ex = nex;
+    s->ex_shared = shared_edges;
+    s->ex_clean = !s->n_spent;
+    free(old_off), free(new_off), free(grp_cnt), free(grp_start), free(keys), free(priv);
 }
 
 /* Where it is laid, the leaves let go on the card: the deepest bins first and the fewest places of counts in them, whole bins
@@ -769,7 +1013,7 @@ void simplex_save(const Simplex *s, void *file) {
                      s->tally_len, s->tube_len, s->act_len, s->prev_len, s->n_lent, s->n_stretch, s->n_spent, s->n_told,
                      s->n_lent_tubes, s->n_stretch_tubes, s->n_waves, s->here, s->contexts, s->steps, s->heard, s->hits,
                      s->births, s->moments, s->learns, s->heard_flow, s->most_flow, s->remainder, s->n_places, s->captured_hi,
-                     s->captured_lo, s->banded, s->band_first, s->ground_sums_cap, s->band_cap};
+                     s->captured_lo, s->banded, s->band_first, s->ground_sums_cap, s->band_cap, s->ex_shared};
     put_run(f, head, sizeof head / sizeof *head, sizeof *head);
     put(f, s->port_sym, s->n_ports * sizeof *s->port_sym), put(f, s->port_v, s->n_ports * sizeof *s->port_v);
     put(f, s->port_of, s->port_of_len * sizeof *s->port_of);
@@ -835,8 +1079,10 @@ void simplex_load(Simplex *s, void *file) {
                         &s->tally_len, &s->tube_len, &s->act_len, &s->prev_len, &s->n_lent, &s->n_stretch, &s->n_spent, &s->n_told,
                         &s->n_lent_tubes, &s->n_stretch_tubes, &s->n_waves, &s->here, &contexts, &s->steps, &s->heard, &s->hits,
                         &s->births, &s->moments, &learns, &s->heard_flow, &s->most_flow, &s->remainder, &s->n_places, &s->captured_hi,
-                        &s->captured_lo, &s->banded, &s->band_first, &s->ground_sums_cap, &s->band_cap};
-    if (n_head != sizeof fields / sizeof *fields) refuse("a medium saved otherwise");
+                        &s->captured_lo, &s->banded, &s->band_first, &s->ground_sums_cap, &s->band_cap, &s->ex_shared};
+    size_t nf = sizeof fields / sizeof *fields;
+    if (n_head != nf && n_head != nf - 1) refuse("a medium saved otherwise");
+    s->ex_shared = 0;
     for (k = 0; k < n_head; k++) *fields[k] = head[k];
     s->ground_unordered = unordered, s->contexts = contexts, s->learns = learns;
     free(head);
@@ -859,6 +1105,12 @@ void simplex_load(Simplex *s, void *file) {
     s->stretch_cap = s->n_stretch + 1, s->stretch = nought(s->stretch_cap, sizeof *s->stretch);
     for (size_t j = 0; j < s->n_stretch; j++) stretch_loaded(f, &s->stretch[j]);
     s->spent_cap = s->n_spent + 1, s->spent = resized(s->spent, s->spent_cap, sizeof *s->spent), get(f, s->spent, s->n_spent * sizeof *s->spent);
+    s->n_sv = s->n_se = 0;
+    for (size_t i = 0; i < s->n_spent; i += 1 + 1)
+        spend_overlay_add(s, s->spent[i], s->spent[i + 1], false);
+    size_t glen = s->n_v ? vf(s, s->ground, V_EDGE_LEN) : 0;
+    size_t expect_used = sum(s->ex_shared, glen ? room_past(glen) : 0, "shared edges");
+    s->ex_clean = s->ex_shared && !s->n_spent && !s->ex.n_spare && s->ex.used == expect_used;
     s->told_cap = s->n_told + 1, s->told = resized(s->told, s->told_cap, sizeof *s->told), get(f, s->told, s->n_told * sizeof *s->told);
     s->lent_tubes_cap = s->n_lent_tubes + 1, s->lent_tubes = resized(s->lent_tubes, s->lent_tubes_cap, sizeof *s->lent_tubes);
     get(f, s->lent_tubes, s->n_lent_tubes * sizeof *s->lent_tubes);
@@ -978,7 +1230,7 @@ void simplex_free(Simplex *s) {
     release_histories(s);
     bf_free(&s->act_v), bf_free(&s->prev_act_v), bf_free(&s->seen);
     free(s->act_list), free(s->prev_list), free(s->chain), free(s->chain_in), free(s->chain_y), free(s->flow), free(s->subset);
-    free(s->places), free(s->spent), free(s->epochs);
+    free(s->places), free(s->spent), free(s->spent_v), free(s->spent_e), free(s->epochs);
     free(s->lent_tubes), free(s->stretch_tubes), free(s->stretch_spans), free(s->changes);
     free(s->told);
     memset(s, 0, sizeof *s);
@@ -1172,7 +1424,7 @@ static void make_chain(Simplex *s) {
 
 /* Junction v met by a wave: what it holds and how it deals it, or false where it has nothing to deal. */
 static bool deal_at(const Simplex *s, size_t v, size_t wave, Deal *d, const Tube *tb) {
-    size_t n = vf(s, v, V_N), len = vf(s, v, V_EDGE_LEN);
+    size_t n = v_count(s, v), len = vf(s, v, V_EDGE_LEN);
     const Tally *t = &s->tally[vf(s, v, V_DEPTH)];
     size_t den = sum(t->once, t->twice << 1, "a depth's tallies"), disc = t->once, total = 0, shift = 0;
     if (!disc) den = 1, disc = 1; /* no edge of the depth holds one count: one count is held back, not nothing (where places hear
@@ -1219,7 +1471,7 @@ static inline size_t distribute(Simplex *s, size_t v, Deal d, size_t only, FaceV
     if (only != NONE && v == s->ground && ground_in_order(s)) return ground_share(s, &d, only);
     size_t run = 0, done = 0;
     for (size_t e = vf(s, v, V_EDGES), end = e + vf(s, v, V_EDGE_LEN); e < end; e++) {
-        size_t c = e_count(s, e), p = e_port(s, e);
+        size_t c = e_eff_count(s, v, e), p = e_port(s, e);
         if (!c) continue;
         run = sum(run, owed(&d, c), "a junction's run");
         size_t upto = dealt(&d, run);
@@ -2059,7 +2311,7 @@ static void hop(Simplex *s, size_t y) {
 
 static void push(Simplex *s, size_t lo, size_t arc); /* the mouth crossed by hearing: the arc [lo, lo + arc) taken in */
 
-static size_t top_port(const Simplex *s, size_t v) { return e_port(s, vf(s, v, V_EDGES) + vf(s, v, V_TOP)); }
+static size_t top_port(const Simplex *s, size_t v) { return e_port(s, vf(s, v, V_EDGES) + v_top(s, v)); }
 
 static void heard(Simplex *s, size_t y, size_t best, size_t fy) {
     if (!s->steps) return;
@@ -2953,6 +3205,7 @@ static void take_back(Simplex *s) {
     records_free(&s->vx), blocks_free(&s->ex), blocks_free(&s->fx);
     s->vx = records_of(V_FIELDS, (size_t)1 << V_LAST), records_add(&s->vx, n_v);
     s->ex = (Blocks){.r = records_of(E_FIELDS, 0)}, s->fx = (Blocks){.r = records_of(F_FIELDS, 0)};
+    s->ex_shared = 0, s->ex_clean = false;
     s->n_edges = s->n_faces = 0;
     size_t np = s->n_ports, most = sum(L->most_n, 1, "the most counts"), part = (n_v >> (SPAN_PLACES >> 1 >> 1 >> 1)) + 1; /* the
                                                                        * vertices a part at a time, the card's in a part of the room */
@@ -3371,7 +3624,7 @@ static void flow_on_card(Simplex *s, WriteOps *o) {
         }
         size_t run = 0, done = 0;
         for (size_t e = vf(s, v, V_EDGES), end = e + vf(s, v, V_EDGE_LEN); e < end; e++) {
-            size_t c = e_count(s, e);
+            size_t c = e_eff_count(s, v, e);
             if (!c) continue;
             size_t upto = dealt(&d, run = sum(run, owed(&d, c), "a junction's run"));
             sparse_give(w, e_port(s, e), upto - done);
@@ -4080,7 +4333,7 @@ size_t simplex_followers_counted(const Simplex *s, size_t a, size_t *port, size_
     size_t p = a < s->port_of_len ? s->port_of[a] : NONE;
     if (s->laid.card || p == NONE) return 0;
     size_t v = s->port_v[p], off = vf(s, v, V_EDGES), len = vf(s, v, V_EDGE_LEN);
-    for (size_t i = 0; i < len; i++) port[i] = e_port(s, off + i), count[i] = e_count(s, off + i);
+    for (size_t i = 0; i < len; i++) port[i] = e_port(s, off + i), count[i] = e_eff_count(s, v, off + i);
     return len;
 }
 

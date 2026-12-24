@@ -59,6 +59,7 @@ enum {
     CF_MARK_MISS_RAW   = 1,
     CF_MARK_MISS_STRIP = 1 << 1,
     CF_MARK_HIT        = 1 << (1 + 1),
+    CF_CUBE_CELLS      = 1 << (1 + 1 + 1),
     CF_HUB_OFFSET      = 1 << (1 << 1 << 1)
 };
 
@@ -141,5 +142,22 @@ void causal_feed(CausalFaces *cf, size_t sym, bool learn);
 size_t causal_query_here(const CausalFaces *cf, size_t *confidence, const unsigned char **spell, size_t *len);
 bool causal_dist_here(const CausalFaces *cf, size_t *best_reg, size_t *conf,
                       size_t *p_rel, size_t *q_pre, size_t *mix, size_t cap);
+
+/* Exact 2x2x2 three-way binary contrast cube (ReceiverWitness.lean: one_missing_coordinate,
+ * parity, pair_product). Pairwise margins fix 7 of 8 degrees of freedom; storing the single
+ * joint corner n000 reconstructs all 8 joint cells exactly and separates even vs odd parity. */
+typedef struct {
+    size_t n;
+    size_t m_xy[1 + 1][1 + 1];
+    size_t m_xz[1 + 1][1 + 1];
+    size_t m_yz[1 + 1][1 + 1];
+    size_t n000;
+} CausalCube;
+
+void causal_cube_observe(CausalCube *c, bool x, bool y, bool z);
+bool causal_cube_cells(const CausalCube *c, size_t cell[CF_CUBE_CELLS]);
+void causal_cube_parity_range(const CausalCube *c, size_t *min_even, size_t *min_odd);
+bool causal_cube_factorizable(const CausalCube *c);
+size_t causal_cube_predict_z(const CausalCube *c, bool x, bool y, size_t scale);
 
 #endif

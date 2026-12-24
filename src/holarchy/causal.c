@@ -4,6 +4,7 @@
 #include <string.h>
 
 typedef unsigned _BitInt(SPAN_PLACES << 1) CausalWide;
+typedef unsigned _BitInt(SPAN_PLACES << (1 + 1)) CausalQuad;
 
 static size_t delay_bin(size_t dt) {
     if (!dt) return 0;
@@ -608,11 +609,6 @@ static size_t law_lookup_id(CausalFaces *cf, size_t opener, size_t query, bool c
     return id;
 }
 
-static CausalLaw *law_lookup(CausalFaces *cf, size_t opener, size_t query, bool create) {
-    size_t id = law_lookup_id(cf, opener, query, create);
-    return id == NONE ? NULL : cf->laws + id;
-}
-
 static size_t fill_span_seq(const CausalPlace *p, size_t lo, size_t hi, size_t max_span, size_t tag, size_t *out) {
     if (hi <= lo || hi > lo + max_span) return 0;
     size_t k = 0;
@@ -740,9 +736,76 @@ static size_t contact_tag(const CausalPlace *p, const CausalFace *f, const size_
     return tag;
 }
 
-/* Exact cumulative-endpoint candidate pricing over pre-arrival identities [0..nc-1]
- * plus common novelty escape [nc]. Guarantees sum(p_rel) == sum(q_pre) == sum(mix) == one
- * with strict >= 1 cell support per outcome, reconciling learner and writer exactly. */
+typedef struct { size_t idx; CausalWide rem; } LrEntry;
+
+static bool lr_better(LrEntry a, LrEntry b) {
+    return a.rem != b.rem ? a.rem > b.rem : a.idx < b.idx;
+}
+
+static void lr_sort(LrEntry *a, LrEntry *tmp, size_t n) {
+    for (size_t w = 1; w < n; w <<= 1) {
+        for (size_t lo = 0; lo < n; lo += w << 1) {
+            size_t mid = lo + w < n ? lo + w : n;
+            size_t hi = mid + w < n ? mid + w : n;
+            size_t i = lo, j = mid, k = lo;
+            while (i < mid && j < hi) tmp[k++] = lr_better(a[i], a[j]) ? a[i++] : a[j++];
+            while (i < mid) tmp[k++] = a[i++];
+            while (j < hi) tmp[k++] = a[j++];
+        }
+        memcpy(a, tmp, n * sizeof *a);
+    }
+}
+
+/* Exact order-independent Hamilton / largest-remainder allocation:
+ * divides `budget` across `n` nonnegative weights w[0..n-1] summing to `tot > 0`,
+ * breaking remainder ties by canonical ascending index. Guarantees exact mass
+ * conservation (sum(out) == budget), zero allocation to zero-weight slots, and
+ * minimum L2 squared allocation error (Stage9BProofs.lean). */
+static void alloc_largest_remainder(size_t *out, size_t n, const CausalWide *w, size_t budget, CausalWide tot) {
+    if (!n) return;
+    memset(out, 0, n * sizeof *out);
+    if (!budget || !tot) return;
+    LrEntry *ord = nought(n, sizeof *ord), *tmp = nought(n, sizeof *tmp);
+    size_t used = 0;
+    for (size_t i = 0; i < n; i++) {
+        CausalWide num = w[i] * budget;
+        out[i] = (size_t)(num / tot);
+        used += out[i];
+        ord[i] = (LrEntry){i, num % tot};
+    }
+    size_t left = budget - used;
+    if (left) {
+        if (n > 1) lr_sort(ord, tmp, n);
+        for (size_t i = 0; i < left && i < n; i++) out[ord[i].idx]++;
+    }
+    free(tmp), free(ord);
+}
+
+typedef struct {
+    CausalWide w;
+    const CausalLaw *law;
+    size_t law_id, side;
+    bool is_binary;
+} WitnessCell;
+
+static void record_witness(WitnessCell *cell, CausalWide w, const CausalLaw *law,
+                           size_t law_id, size_t side, bool is_binary) {
+    if (!w) return;
+    bool take = false;
+    if (w > cell->w) take = true;
+    else if (w == cell->w) {
+        if (is_binary != cell->is_binary) take = is_binary;
+        else if (law_id != cell->law_id) take = law_id < cell->law_id;
+        else take = side < cell->side;
+    }
+    if (take) *cell = (WitnessCell){w, law, law_id, side, is_binary};
+}
+
+/* Witness-indexed commuting candidate pricing over pre-arrival identities [0..nc-1]
+ * plus common novelty escape [nc]. Deduplicates binary & unary projections within each
+ * opening (open_id, candidate), pools mutually exclusive openings by commutative sum,
+ * and allocates by canonical largest-remainder rounding: invariant to p->open[] order,
+ * exact sum(p_rel) == sum(q_pre) == sum(mix) == one with strict >= 1 cell support. */
 static size_t score_place_dist(CausalFaces *cf, const CausalPlace *p, size_t *best_reg,
                                size_t *p_rel_target, size_t *p_pre_target, size_t target_reg,
                                bool *voted_out, size_t *rel_all, size_t *pre_all, size_t *mix_all,
@@ -762,6 +825,24 @@ static size_t score_place_dist(CausalFaces *cf, const CausalPlace *p, size_t *be
     for (size_t j = 0; j < p->n_clause && nr < CF_MAX_OPEN; j++)
         if (p->clause[j].is_carrier) rpos[nr++] = j;
 
+    size_t oids[CF_MAX_OPEN], n_oid = 0;
+    for (size_t fi = 0; fi < p->n_open && n_oid < CF_MAX_OPEN; fi++) {
+        const CausalFace *f = p->open + fi;
+        if (!f->live || f->discharged) continue;
+        size_t oid = f->open_id, at = 0;
+        while (at < n_oid && oids[at] < oid) at++;
+        if (at < n_oid && oids[at] == oid) continue;
+        for (size_t k = n_oid; k > at; k--) oids[k] = oids[k - 1];
+        oids[at] = oid, n_oid++;
+    }
+    if (!n_oid) {
+        if (best_reg) *best_reg = NONE;
+        if (p_rel_target) *p_rel_target = one;
+        if (p_pre_target) *p_pre_target = one;
+        return 0;
+    }
+
+    WitnessCell *wit = nought(n_oid * nc, sizeof *wit);
     CausalWide *scores = nought(nc + 1, sizeof *scores);
     CausalWide *end_scores = best_end ? nought((nc + 1) * CF_END_KINDS, sizeof *end_scores) : NULL;
     CausalWide *exit_scores = best_exit ? nought((nc + 1) * CF_EXIT_KINDS, sizeof *exit_scores) : NULL;
@@ -789,6 +870,9 @@ static size_t score_place_dist(CausalFaces *cf, const CausalPlace *p, size_t *be
     for (size_t fi = 0; fi < p->n_open; fi++) {
         const CausalFace *f = p->open + fi;
         if (!f->live || f->discharged) continue;
+        size_t oi = 0;
+        while (oi < n_oid && oids[oi] != f->open_id) oi++;
+        if (oi >= n_oid) continue;
         size_t dt = p->clause_tick >= f->open_clause ? p->clause_tick - f->open_clause : 0;
         size_t dbin = delay_bin(dt);
         size_t of_sig = frame_lookup(cf, f->fine_seq, f->seq_len, false);
@@ -806,16 +890,19 @@ static size_t score_place_dist(CausalFaces *cf, const CausalPlace *p, size_t *be
                 size_t conj = side ? f->role_a : f->role_b;
                 size_t cc = 0, cs = 0, ct = 0;
                 size_t tier = boost_fine;
-                const CausalLaw *law = law_lookup(cf, of_sig, af_sig[a], false);
+                size_t lid = law_lookup_id(cf, of_sig, af_sig[a], false);
+                const CausalLaw *law = lid == NONE ? NULL : cf->laws + lid;
                 bool ok = read_law(law, side, dbin, false, &cc, &cs, &ct);
                 if (!ok && oh_sig != NONE) {
                     tier = boost_mid;
-                    law = law_lookup(cf, oh_sig, ah_sig[a], false);
+                    lid = law_lookup_id(cf, oh_sig, ah_sig[a], false);
+                    law = lid == NONE ? NULL : cf->laws + lid;
                     ok = read_law(law, side, dbin, false, &cc, &cs, &ct);
                 }
                 if (!ok) {
                     tier = 1;
-                    law = law_lookup(cf, cf->any_bin_sig, ah_sig[a], false);
+                    lid = law_lookup_id(cf, cf->any_bin_sig, ah_sig[a], false);
+                    law = lid == NONE ? NULL : cf->laws + lid;
                     ok = read_law(law, side, dbin, false, &cc, &cs, &ct);
                 }
                 if (!ok) continue;
@@ -823,39 +910,50 @@ static size_t score_place_dist(CausalFaces *cf, const CausalPlace *p, size_t *be
                 any = true;
                 size_t direct = CF_MAX_OPENER + 1 - (f->span_len <= CF_MAX_OPENER ? f->span_len : CF_MAX_OPENER);
                 size_t rec = recency_weight(dt) * tier * direct;
-                if (cc) {
+                if (cc && conj < nc) {
                     CausalWide w = (CausalWide)cc * gain_scale * rec / (ct + 1);
-                    scores[conj] += w, add_end_vote(end_scores, exit_scores, conj, law, side, w);
+                    record_witness(wit + oi * nc + conj, w, law, lid, side, true);
                 }
-                if (cs) {
+                if (cs && anc < nc) {
                     CausalWide w = (CausalWide)cs * gain_scale * rec / (ct + 1);
-                    scores[anc] += w, add_end_vote(end_scores, exit_scores, anc, law, side, w);
+                    record_witness(wit + oi * nc + anc, w, law, lid, side, true);
                 }
             }
-        } else if (f->is_unary) {
+        } else if (f->is_unary && f->role_a < nc) {
             qf_seq[0] = contact_tag(p, f, rpos, nr);
             size_t qf_sig = frame_lookup(cf, qf_seq, qf_len, false);
             size_t cc = 0, cs = 0, ct = 0;
             size_t tier = boost_uf;
-            const CausalLaw *law = law_lookup(cf, of_sig, qf_sig, false);
+            size_t lid = law_lookup_id(cf, of_sig, qf_sig, false);
+            const CausalLaw *law = lid == NONE ? NULL : cf->laws + lid;
             bool ok = read_law(law, 0, dbin, true, &cc, &cs, &ct);
             if (!ok && f->seq_len > (1 << 1 << 1)) {
                 tier = boost_ub;
                 size_t base_sig = frame_lookup(cf, f->fine_seq, 1 << 1 << 1, false);
-                law = law_lookup(cf, base_sig, qf_sig, false);
+                lid = law_lookup_id(cf, base_sig, qf_sig, false);
+                law = lid == NONE ? NULL : cf->laws + lid;
                 ok = read_law(law, 0, dbin, true, &cc, &cs, &ct);
             }
             if (!ok || cc < third || cc * quarter < ct) continue;
             any = true;
             size_t rec = recency_weight(dt) * tier;
             CausalWide w = (CausalWide)cc * gain_scale * rec / (ct + 1);
-            scores[f->role_a] += w, add_end_vote(end_scores, exit_scores, f->role_a, law, 0, w);
+            record_witness(wit + oi * nc + f->role_a, w, law, lid, 0, false);
         }
     }
 
+    for (size_t oi = 0; oi < n_oid; oi++) {
+        for (size_t r = 0; r < nc; r++) {
+            const WitnessCell *wc = wit + oi * nc + r;
+            if (!wc->w) continue;
+            scores[r] += wc->w;
+            if (wc->law) add_end_vote(end_scores, exit_scores, r, wc->law, wc->side, wc->w);
+        }
+    }
+    free(wit);
+
     size_t slots = nc + 1, budget = one - slots;
     size_t t_idx = target_reg < nc ? target_reg : nc;
-    Quota rel_q = {budget, slots, 0};
     CausalWide tot = 0, best_s = 0;
     size_t best_i = 0, ties = 0;
     for (size_t i = 0; i <= nc; i++) tot += scores[i];
@@ -864,48 +962,39 @@ static size_t score_place_dist(CausalFaces *cf, const CausalPlace *p, size_t *be
         else if (scores[i] == best_s) ties++;
     }
     size_t theta = causal_gate_theta(&cf->gate);
-    size_t r_target = 0, q_target = 0, m_best = 0;
-    CausalWide q_phase = 0, m_phase = 0;
-    for (size_t i = 0; i <= nc; i++) {
-        size_t ri = 1 + quota_take(&rel_q, 1);
-        size_t qi = ri;
-        if (any) {
-            CausalWide debt = scores[i] * budget + q_phase;
-            qi = 1 + (size_t)(debt / tot);
-            q_phase = debt % tot;
-        }
-        CausalWide mnum = (CausalWide)(one - theta) * ri + (CausalWide)theta * qi + m_phase;
-        size_t mi = (size_t)(mnum / one);
-        m_phase = mnum % one;
-        if (rel_all && i < cap) rel_all[i] = ri;
-        if (pre_all && i < cap) pre_all[i] = qi;
-        if (mix_all && i < cap) mix_all[i] = mi;
-        if (i == t_idx) r_target = ri, q_target = qi;
-        if (i == best_i) m_best = mi;
+    size_t *rel_v = nought(slots, sizeof *rel_v);
+    size_t *pre_v = nought(slots, sizeof *pre_v);
+    size_t *mix_v = nought(slots, sizeof *mix_v);
+    CausalWide *mnum = nought(slots, sizeof *mnum);
+    size_t uq = budget / slots, ur = budget % slots;
+    for (size_t i = 0; i < slots; i++) rel_v[i] = 1 + uq + (i < ur ? 1 : 0);
+    if (any) {
+        alloc_largest_remainder(pre_v, slots, scores, budget, tot);
+        for (size_t i = 0; i < slots; i++) pre_v[i]++;
+    } else {
+        memcpy(pre_v, rel_v, slots * sizeof *pre_v);
     }
+    for (size_t i = 0; i < slots; i++)
+        mnum[i] = (CausalWide)(one - theta) * rel_v[i] + (CausalWide)theta * pre_v[i];
+    alloc_largest_remainder(mix_v, slots, mnum, one, (CausalWide)one * one);
+
+    for (size_t i = 0; i < slots; i++) {
+        if (rel_all && i < cap) rel_all[i] = rel_v[i];
+        if (pre_all && i < cap) pre_all[i] = pre_v[i];
+        if (mix_all && i < cap) mix_all[i] = mix_v[i];
+    }
+    size_t r_target = rel_v[t_idx], q_target = pre_v[t_idx], m_best = mix_v[best_i];
+    free(mnum), free(mix_v), free(pre_v), free(rel_v);
+
     if (any && ties == 1 && best_end && end_scores) {
         CausalWide esum = 0;
         for (size_t k = 0; k < CF_END_KINDS; k++) esum += end_scores[best_i * CF_END_KINDS + k];
-        if (esum) {
-            CausalWide ephase = 0;
-            for (size_t k = 0; k < CF_END_KINDS; k++) {
-                CausalWide debt = end_scores[best_i * CF_END_KINDS + k] * one + ephase;
-                best_end[k] = (size_t)(debt / esum);
-                ephase = debt % esum;
-            }
-        }
+        if (esum) alloc_largest_remainder(best_end, CF_END_KINDS, end_scores + best_i * CF_END_KINDS, one, esum);
     }
     if (any && ties == 1 && best_exit && exit_scores) {
         CausalWide xsum = 0;
         for (size_t k = 0; k < CF_EXIT_KINDS; k++) xsum += exit_scores[best_i * CF_EXIT_KINDS + k];
-        if (xsum) {
-            CausalWide xphase = 0;
-            for (size_t k = 0; k < CF_EXIT_KINDS; k++) {
-                CausalWide debt = exit_scores[best_i * CF_EXIT_KINDS + k] * one + xphase;
-                best_exit[k] = (size_t)(debt / xsum);
-                xphase = debt % xsum;
-            }
-        }
+        if (xsum) alloc_largest_remainder(best_exit, CF_EXIT_KINDS, exit_scores + best_i * CF_EXIT_KINDS, one, xsum);
     }
     free(exit_scores);
     free(end_scores);
@@ -1334,7 +1423,7 @@ static bool mix_class_tilt(const CausalFaces *cf, const Simplex *m, size_t *tilt
         return true;
     }
     size_t theta = causal_gate_theta(&cf->gate);
-    CausalWide m_cls[CF_END_KINDS + CF_EXIT_KINDS] = {0}, m_tot = 0, phase = 0;
+    CausalWide m_cls[CF_END_KINDS + CF_EXIT_KINDS] = {0}, m_tot = 0;
     for (size_t k = 0; k < n_cls; k++) {
         if (!cls_flow[k]) continue;
         m_cls[k] = (CausalWide)(one - theta) * cls_flow[k] * q_sum + (CausalWide)theta * active_cls[k] * total;
@@ -1342,12 +1431,7 @@ static bool mix_class_tilt(const CausalFaces *cf, const Simplex *m, size_t *tilt
     }
     if (!m_tot) return false;
     size_t cls_budget[CF_END_KINDS + CF_EXIT_KINDS] = {0};
-    for (size_t k = 0; k < n_cls; k++) {
-        if (!m_cls[k]) continue;
-        CausalWide debt = m_cls[k] * remaining + phase;
-        cls_budget[k] = (size_t)(debt / m_tot);
-        phase = debt % m_tot;
-    }
+    alloc_largest_remainder(cls_budget, n_cls, m_cls, remaining, m_tot);
     Quota qk[CF_END_KINDS + CF_EXIT_KINDS];
     for (size_t k = 0; k < n_cls; k++) qk[k] = (Quota){cls_budget[k], cls_flow[k] ? cls_flow[k] : 1, 0};
     for (size_t i = 0; i < m->n_ports; i++) {
@@ -1438,4 +1522,75 @@ static bool causal_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
 Knower holarchy_causal(CausalFaces *cf) {
     return (Knower){cf, causal_hear, causal_follow, causal_rest_fn, causal_says, true, false,
                     causal_heed, causal_enter, causal_priced, NULL, causal_says_at, NULL, NULL};
+}
+
+/* ---- exact 2x2x2 three-way binary contrast cube (ReceiverWitness.lean) ----------------------------------------------------- */
+
+void causal_cube_observe(CausalCube *c, bool x, bool y, bool z) {
+    size_t bx = x ? 1 : 0, by = y ? 1 : 0, bz = z ? 1 : 0;
+    c->n++;
+    c->m_xy[bx][by]++;
+    c->m_xz[bx][bz]++;
+    c->m_yz[by][bz]++;
+    if (!bx && !by && !bz) c->n000++;
+}
+
+bool causal_cube_cells(const CausalCube *c, size_t cell[CF_CUBE_CELLS]) {
+    size_t i000 = 0, i001 = 1, i010 = 1 << 1, i011 = (1 << 1) | 1;
+    size_t i100 = 1 << (1 + 1), i101 = i100 | 1, i110 = i100 | (1 << 1), i111 = i110 | 1;
+    size_t c000 = c->n000;
+    if (c000 > c->m_xy[0][0] || c000 > c->m_xz[0][0] || c000 > c->m_yz[0][0]) return false;
+    size_t c001 = c->m_xy[0][0] - c000;
+    size_t c010 = c->m_xz[0][0] - c000;
+    size_t c100 = c->m_yz[0][0] - c000;
+    if (c010 > c->m_xy[0][1] || c100 > c->m_xy[1][0] || c100 > c->m_xz[1][0]) return false;
+    size_t c011 = c->m_xy[0][1] - c010;
+    size_t c101 = c->m_xy[1][0] - c100;
+    size_t c110 = c->m_xz[1][0] - c100;
+    if (c110 > c->m_xy[1][1]) return false;
+    size_t c111 = c->m_xy[1][1] - c110;
+    if (c001 + c011 != c->m_xz[0][1] || c101 + c111 != c->m_xz[1][1] ||
+        c001 + c101 != c->m_yz[0][1] || c010 + c110 != c->m_yz[1][0] ||
+        c011 + c111 != c->m_yz[1][1] ||
+        c000 + c001 + c010 + c011 + c100 + c101 + c110 + c111 != c->n)
+        return false;
+    cell[i000] = c000, cell[i001] = c001, cell[i010] = c010, cell[i011] = c011;
+    cell[i100] = c100, cell[i101] = c101, cell[i110] = c110, cell[i111] = c111;
+    return true;
+}
+
+void causal_cube_parity_range(const CausalCube *c, size_t *min_even, size_t *min_odd) {
+    size_t cell[CF_CUBE_CELLS] = {0};
+    if (!causal_cube_cells(c, cell)) {
+        if (min_even) *min_even = 0;
+        if (min_odd) *min_odd = 0;
+        return;
+    }
+    size_t ev[1 << (1 + 1)] = {cell[0], cell[(1 << 1) | 1], cell[(1 << (1 + 1)) | 1], cell[(1 << (1 + 1)) | (1 << 1)]};
+    size_t od[1 << (1 + 1)] = {cell[1], cell[1 << 1], cell[1 << (1 + 1)], cell[(1 << (1 + 1)) | (1 << 1) | 1]};
+    size_t me = ev[0], mo = od[0];
+    for (size_t i = 1; i < (1 << (1 + 1)); i++) {
+        if (ev[i] < me) me = ev[i];
+        if (od[i] < mo) mo = od[i];
+    }
+    if (min_even) *min_even = me;
+    if (min_odd) *min_odd = mo;
+}
+
+bool causal_cube_factorizable(const CausalCube *c) {
+    size_t cell[CF_CUBE_CELLS] = {0};
+    if (!causal_cube_cells(c, cell)) return false;
+    size_t i011 = (1 << 1) | 1, i100 = 1 << (1 + 1), i101 = i100 | 1, i110 = i100 | (1 << 1), i111 = i110 | 1;
+    CausalQuad pe = (CausalQuad)cell[0] * cell[i011] * cell[i101] * cell[i110];
+    CausalQuad po = (CausalQuad)cell[1] * cell[1 << 1] * cell[i100] * cell[i111];
+    return pe == po;
+}
+
+size_t causal_cube_predict_z(const CausalCube *c, bool x, bool y, size_t scale) {
+    size_t cell[CF_CUBE_CELLS] = {0};
+    if (!causal_cube_cells(c, cell)) return scale >> 1;
+    size_t base = ((x ? (size_t)1 : 0) << (1 + 1)) | ((y ? (size_t)1 : 0) << 1);
+    size_t n0 = cell[base], n1 = cell[base | 1], tot = n0 + n1;
+    if (!tot) return scale >> 1;
+    return (size_t)((CausalWide)n1 * scale / tot);
 }
