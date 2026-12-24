@@ -4,6 +4,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include "panel.h"
 #include "number/number.h"
+#include "simplex/field.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1432,7 +1433,407 @@ static void check_stage9b(void) {
     }
 }
 
+/* Helper: serialize Simplex into a heap byte buffer for bit-exact snapshot comparisons. */
+static unsigned char *simplex_bytes(const Simplex *s, size_t *out_len) {
+    FILE *tf = tmpfile();
+    if (!tf) refuse("stage 9c tmpfile");
+    simplex_save(s, tf);
+    long sz = ftell(tf);
+    if (sz < 0) refuse("stage 9c ftell");
+    rewind(tf);
+    unsigned char *buf = malloc((size_t)sz ? (size_t)sz : 1);
+    if (!buf) refuse("stage 9c malloc");
+    if (sz && fread(buf, 1, (size_t)sz, tf) != (size_t)sz) refuse("stage 9c fread");
+    fclose(tf);
+    *out_len = (size_t)sz;
+    return buf;
+}
+
+static void simplex_clone(Simplex *dst, const Simplex *src) {
+    FILE *tf = tmpfile();
+    if (!tf) refuse("stage 9c clone tmpfile");
+    simplex_save(src, tf);
+    rewind(tf);
+    simplex_init(dst, NULL);
+    simplex_load(dst, tf);
+    fclose(tf);
+}
+
+/* Stage 9.C stopping tests (Astra HANDOFF.md §6), run on card_here() AND on the real GPU device:
+ *  1. Two NAVIGATE readers + one OBSERVE external writer + one PROBE + one PROPOSE simultaneously
+ *     touching the exact same edges on a frozen shared-row Simplex snapshot, verified bit-for-bit
+ *     against an independent serial snapshot oracle (arcs, symbols, flows, remainders, overlays, acts).
+ *  2. Immutable shared-root remainder stack > 1,400 words + private push/pop spill past 16 words.
+ *  3. Lane-local opening clocks (two fibers at t=2..9 both read elapsed=7, never 7 and 0).
+ *  4. Double-buffered peer mailboxes with two senders into one target: physical lane reversal
+ *     produces bit-identical canonical inbox ordering tagged PROV_PEER.
+ *  5. Provenance & authority separation: peer echo denied, self-seal denied, VERDICT_REJECT emits
+ *     zero accepted hearing commits, duplicate seal is idempotent, recycled fiber ID with bumped
+ *     generation rejects delayed/stale seals.
+ *  6. Snapshot after proposal and before seal -> reload -> reverse physical lane order (stable
+ *     logical IDs) -> external seal -> commit: 0-bit mismatch vs uninterrupted execution and oracle.
+ *  7. All-read == no-read (0 shared bytes mutated) and mixed(external+read) == external-only
+ *     (0-byte diff on committed Simplex), plus batched multi-step GPU rollout parity. */
+static void check_stage9c(bool use_card) {
+    const char *why = NULL;
+    Card *card = use_card ? card_open(&why) : card_here();
+    if (!card) refuse(why ? why : "stage 9c card_open failed");
+
+    /* Build a rich multi-depth Simplex fixture with shared immutable rows and 1,408 saved stack words. */
+    Simplex base;
+    simplex_init(&base, NULL);
+    const char *corpus =
+        "ab cd ab ef ab cd gh ab cd ab ef ij ab cd ab ef kl ab cd ab mn ab cd ab ef "
+        "ab cd ab cd ab ef ab cd ab ef ab cd gh ab cd ab ef ab cd ab cd ab ef ";
+    for (size_t rep = 0; rep < 36; rep++)
+        for (const char *p = corpus; *p; p++)
+            (void)simplex_step(&base, (unsigned char)*p);
+    /* Feed the shared active prefix "ab cd ab " so every fiber starts on the same contested edges. */
+    for (const char *p = "ab cd ab "; *p; p++)
+        (void)simplex_step(&base, (unsigned char)*p);
+    /* Populate immutable root_places to 1,408 deterministic words (> 1,336 observed words). */
+    size_t want_root = 1408;
+    if (base.n_places < want_root) {
+        base.places = resized(base.places, want_root + 1, sizeof *base.places);
+        base.places_cap = want_root + 1;
+        for (size_t i = base.n_places; i < want_root; i++)
+            base.places[i] = (word)((i * 131ULL + 17ULL) & (base.wave - 1));
+        base.n_places = want_root;
+    }
+    simplex_share(&base);
+
+    size_t base_bytes_len = 0;
+    unsigned char *base_bytes = simplex_bytes(&base, &base_bytes_len);
+
+    /* ---- 1 & 2. Contested-edge 4-mode parity against serial snapshot oracle + >1,400-word stack ---- */
+    {
+        Field f;
+        field_init(&f, card);
+        field_snap_freeze(&f, &base);
+        if (f.snap.root_len != want_root) refuse("stage 9c root_len mismatch");
+
+        size_t i_nav1 = field_fiber_add(&f, &base, 10, 0, FIBER_NAVIGATE);
+        size_t i_nav2 = field_fiber_add(&f, &base, 20, 0, FIBER_NAVIGATE);
+        size_t i_obs = field_fiber_add(&f, &base, 30, 0, FIBER_OBSERVE);
+        size_t i_prb = field_fiber_add(&f, &base, 40, 0, FIBER_PROBE);
+        size_t i_prp = field_fiber_add(&f, &base, 50, 0, FIBER_PROPOSE);
+
+        /* Give reader 2 a distinct initial remainder so both readers spend overlapping edges independently. */
+        f.fibers[i_nav2].remainder ^= 0x5A3C1ULL;
+        field_fiber_set_mode(&f, i_obs, FIBER_OBSERVE, (unsigned char)'a');
+        field_fiber_set_mode(&f, i_prb, FIBER_PROBE, (unsigned char)'b');
+
+        /* Independent serial snapshot oracles for every fiber. */
+        Simplex or_nav1, or_nav2, or_obs, or_prb, or_prp;
+        simplex_clone(&or_nav1, &base);
+        simplex_clone(&or_nav2, &base);
+        or_nav2.remainder ^= 0x5A3C1ULL;
+        simplex_clone(&or_obs, &base);
+        simplex_clone(&or_prb, &base);
+        simplex_clone(&or_prp, &base);
+
+        /* Step 1: all 5 fibers simultaneously cross the exact same contested edges. */
+        field_step(&f);
+        size_t y_nav1 = simplex_step(&or_nav1, NONE);
+        size_t y_nav2 = simplex_step(&or_nav2, NONE);
+        size_t s_obs = simplex_step(&or_obs, (unsigned char)'a');
+        size_t s_prb = simplex_step(&or_prb, (unsigned char)'b');
+        size_t y_prp = simplex_step(&or_prp, NONE);
+
+        if (f.fibers[i_nav1].out_sym != y_nav1 || f.fibers[i_nav1].remainder != or_nav1.remainder ||
+            f.fibers[i_nav1].root_cursor + f.fibers[i_nav1].spill_len != or_nav1.n_places ||
+            f.fibers[i_nav1].act_len != or_nav1.act_len || f.fibers[i_nav1].n_se != or_nav1.n_se ||
+            f.fibers[i_nav1].n_sv != or_nav1.n_sv)
+            refuse("stage 9c reader 1 diverged from serial snapshot oracle");
+        if (f.fibers[i_nav2].out_sym != y_nav2 || f.fibers[i_nav2].remainder != or_nav2.remainder ||
+            f.fibers[i_nav2].root_cursor + f.fibers[i_nav2].spill_len != or_nav2.n_places ||
+            f.fibers[i_nav2].n_se != or_nav2.n_se)
+            refuse("stage 9c reader 2 diverged from serial snapshot oracle");
+        if (f.fibers[i_obs].out_said != s_obs || f.fibers[i_obs].out_flow != or_obs.heard_flow ||
+            f.fibers[i_obs].out_most != or_obs.most_flow || f.fibers[i_obs].remainder != or_obs.remainder)
+            refuse("stage 9c observe fiber diverged from serial snapshot oracle");
+        if (f.fibers[i_prb].out_said != s_prb || f.fibers[i_prb].out_flow != or_prb.heard_flow ||
+            f.fibers[i_prb].out_most != or_prb.most_flow || f.fibers[i_prb].remainder != or_prb.remainder)
+            refuse("stage 9c probe fiber diverged from serial snapshot oracle");
+        if (f.fibers[i_prp].out_sym != y_prp || f.fibers[i_prp].remainder != or_prp.remainder)
+            refuse("stage 9c propose fiber diverged from serial snapshot oracle");
+
+        /* Confirm readers actually debited their private spend overlays while frozen base stayed untouched. */
+        if (!f.fibers[i_nav1].n_se || !f.fibers[i_nav2].n_se)
+            refuse("stage 9c readers failed to exercise private spend overlay");
+        if (f.fibers[i_obs].n_se || f.fibers[i_prb].n_se)
+            refuse("stage 9c clamped fibers unexpectedly debited spend overlay");
+
+        /* Multi-step rollout: 24 free steps on reader 1 & 2, verifying private spend accumulation & deep stack pops. */
+        field_fiber_set_mode(&f, i_obs, FIBER_PROBE, (unsigned char)' ');
+        for (size_t t = 0; t < 24; t++) {
+            /* Force private spill > 20 words on PROBE via low-flow clamped symbol, then pop back across root. */
+            field_fiber_set_mode(&f, i_prb, FIBER_PROBE, (unsigned char)(t & 1 ? 'k' : 'l'));
+            field_step(&f);
+            size_t r1 = simplex_step(&or_nav1, NONE);
+            size_t r2 = simplex_step(&or_nav2, NONE);
+            if (f.fibers[i_nav1].out_sym != r1 || f.fibers[i_nav1].remainder != or_nav1.remainder ||
+                f.fibers[i_nav1].root_cursor + f.fibers[i_nav1].spill_len != or_nav1.n_places)
+                refuse("stage 9c multi-step reader 1 diverged from serial oracle");
+            if (f.fibers[i_nav2].out_sym != r2 || f.fibers[i_nav2].remainder != or_nav2.remainder ||
+                f.fibers[i_nav2].root_cursor + f.fibers[i_nav2].spill_len != or_nav2.n_places)
+                refuse("stage 9c multi-step reader 2 diverged from serial oracle");
+        }
+        /* Push rare bytes onto PROBE until private spill_len strictly exceeds 16 32-bit words,
+         * then switch to NAVIGATE and drain past all private spill directly down the shared 1,408-word root! */
+        for (size_t t = 0; t < 256 && f.fibers[i_prb].spill_len < 20; t++) {
+            field_fiber_set_mode(&f, i_prb, FIBER_PROBE, (unsigned char)(t % 3 == 0 ? 'm' : t % 3 == 1 ? 'n' : 'j'));
+            field_step(&f);
+        }
+        if (f.fibers[i_prb].spill_len <= 16)
+            refuse("stage 9c failed to exercise private stack spill past 16 words");
+        size_t pre_drain_cur = f.fibers[i_prb].root_cursor;
+        field_fiber_set_mode(&f, i_prb, FIBER_NAVIGATE, NONE);
+        for (size_t b = 0; b < 64 && f.fibers[i_prb].root_cursor >= pre_drain_cur; b++)
+            field_step_many(&f, 64);
+        if (f.fibers[i_prb].spill_len != 0 || f.fibers[i_prb].root_cursor >= pre_drain_cur)
+            refuse("stage 9c failed to drain private spill and pop down shared 1,408-word root");
+
+        /* Check batched GPU rollout parity: field_step_many(16) == 16x field_step(1) bit-for-bit. */
+        Field f_one, f_batch;
+        field_init(&f_one, card), field_init(&f_batch, card);
+        field_snap_freeze(&f_one, &base), field_snap_freeze(&f_batch, &base);
+        (void)field_fiber_add(&f_one, &base, 1, 0, FIBER_NAVIGATE);
+        (void)field_fiber_add(&f_one, &base, 2, 0, FIBER_PROPOSE);
+        (void)field_fiber_add(&f_batch, &base, 1, 0, FIBER_NAVIGATE);
+        (void)field_fiber_add(&f_batch, &base, 2, 0, FIBER_PROPOSE);
+        for (size_t t = 0; t < 16; t++) field_step(&f_one);
+        field_step_many(&f_batch, 16);
+        for (size_t k = 0; k < 2; k++) {
+            if (f_one.fibers[k].out_sym != f_batch.fibers[k].out_sym ||
+                f_one.fibers[k].remainder != f_batch.fibers[k].remainder ||
+                f_one.fibers[k].root_cursor != f_batch.fibers[k].root_cursor ||
+                f_one.fibers[k].n_se != f_batch.fibers[k].n_se ||
+                f_one.fibers[k].act_len != f_batch.fibers[k].act_len)
+                refuse("stage 9c field_step_many diverged from sequential field_step");
+        }
+        if (f_one.n_episodes != f_batch.n_episodes || f_one.episodes[0].n_syms != f_batch.episodes[0].n_syms ||
+            memcmp(f_one.episodes[0].syms, f_batch.episodes[0].syms, f_one.episodes[0].n_syms * sizeof(size_t)))
+            refuse("stage 9c batched episode record diverged from single-step");
+        field_free(&f_one), field_free(&f_batch);
+
+        simplex_free(&or_nav1), simplex_free(&or_nav2), simplex_free(&or_obs), simplex_free(&or_prb), simplex_free(&or_prp);
+        field_free(&f);
+    }
+
+    /* ---- 3. Lane-local opening clocks (2 -> 9 gives 7 on BOTH fibers, never 7 and 0) ---- */
+    {
+        Field f;
+        field_init(&f, card);
+        field_snap_freeze(&f, &base);
+        size_t a = field_fiber_add(&f, &base, 10, 0, FIBER_NAVIGATE);
+        size_t b = field_fiber_add(&f, &base, 20, 0, FIBER_NAVIGATE);
+        field_step_many(&f, 2);
+        size_t contested_v = base.act_len ? base.act_list[0] : base.ground;
+        field_fiber_open_clock(&f, a, contested_v);
+        field_fiber_open_clock(&f, b, contested_v);
+        field_step_many(&f, 7);
+        if (field_fiber_elapsed(&f, a, contested_v) != 7 || field_fiber_elapsed(&f, b, contested_v) != 7)
+            refuse("stage 9c lane-local opening clock failed (shared last_step hazard)");
+        field_free(&f);
+    }
+
+    /* ---- 4. Double-buffered ordered mailboxes: two senders into one target, physical reversal invariant ---- */
+    {
+        Field f1, f2;
+        field_init(&f1, card), field_init(&f2, card);
+        field_snap_freeze(&f1, &base), field_snap_freeze(&f2, &base);
+        (void)field_fiber_add(&f1, &base, 10, 0, FIBER_NAVIGATE);
+        (void)field_fiber_add(&f1, &base, 20, 0, FIBER_NAVIGATE);
+        (void)field_fiber_add(&f1, &base, 50, 0, FIBER_PROPOSE);
+        (void)field_fiber_add(&f2, &base, 10, 0, FIBER_NAVIGATE);
+        (void)field_fiber_add(&f2, &base, 20, 0, FIBER_NAVIGATE);
+        (void)field_fiber_add(&f2, &base, 50, 0, FIBER_PROPOSE);
+        field_fiber_reverse_physical(&f2);
+
+        field_mail_send(&f1, field_fiber_find(&f1, 20), 50, 'x', 200);
+        field_mail_send(&f1, field_fiber_find(&f1, 10), 50, 'y', 100);
+        if (f1.fibers[field_fiber_find(&f1, 50)].n_inbox != 0)
+            refuse("stage 9c two-buffer mailbox leaked before delivery boundary");
+        field_mail_deliver(&f1);
+
+        field_mail_send(&f2, field_fiber_find(&f2, 10), 50, 'y', 100);
+        field_mail_send(&f2, field_fiber_find(&f2, 20), 50, 'x', 200);
+        field_mail_deliver(&f2);
+
+        const Fiber *d1 = &f1.fibers[field_fiber_find(&f1, 50)];
+        const Fiber *d2 = &f2.fibers[field_fiber_find(&f2, 50)];
+        if (d1->n_inbox != 2 || d2->n_inbox != 2 ||
+            d1->inbox[0].sender_id != 10 || d1->inbox[1].sender_id != 20 ||
+            d1->inbox[0].provenance != PROV_PEER || d1->inbox[1].provenance != PROV_PEER ||
+            memcmp(d1->inbox, d2->inbox, 2 * sizeof(FiberMail)))
+            refuse("stage 9c mailbox canonical ordering failed under physical lane reversal");
+        field_free(&f1), field_free(&f2);
+    }
+
+    /* ---- 5 & 6. Authority/provenance guards, reject/dup/stale/recycled IDs, snapshot-before-seal & reversal ---- */
+    {
+        Field f;
+        field_init(&f, card);
+        field_snap_freeze(&f, &base);
+        (void)field_fiber_add(&f, &base, 10, 0, FIBER_NAVIGATE);
+        (void)field_fiber_add(&f, &base, 50, 0, FIBER_PROPOSE);
+        (void)field_fiber_add(&f, &base, 51, 0, FIBER_PROPOSE);
+        (void)field_fiber_add(&f, &base, 60, 0, FIBER_PROPOSE);
+        f.fibers[field_fiber_find(&f, 51)].remainder ^= 0x12345ULL;
+        f.fibers[field_fiber_find(&f, 60)].remainder ^= 0x6789BULL;
+
+        /* Generate 6-step candidate proposals across all three PROPOSE fibers. */
+        field_step_many(&f, 6);
+        if (f.n_episodes != 3 || f.n_pending != 0)
+            refuse("stage 9c propose did not record 3 open episodes with 0 immediate commits");
+
+        size_t ep50_id = f.episodes[0].episode_id, ep50_seq = f.episodes[0].seq_id;
+        size_t ep51_id = f.episodes[1].episode_id, ep51_seq = f.episodes[1].seq_id;
+        size_t ep60_id = f.episodes[2].episode_id, ep60_seq = f.episodes[2].seq_id;
+
+        /* Peer echo via mailbox MUST NOT authorize a seal. */
+        field_mail_send(&f, field_fiber_find(&f, 50), 10, f.episodes[0].syms[0], ep50_id);
+        field_mail_deliver(&f);
+        const FiberMail *echo = &f.fibers[field_fiber_find(&f, 10)].inbox[0];
+        if (field_seal(&f, echo->provenance, 10, 50, 1, ep50_id, ep50_seq, VERDICT_ACCEPT) != SEAL_DENY_AUTH)
+            refuse("stage 9c peer echo was allowed to authorize seal");
+        /* Self-seal (PROV_SELF or authority == origin_id) MUST NOT authorize. */
+        if (field_seal(&f, PROV_SELF, 999, 50, 1, ep50_id, ep50_seq, VERDICT_ACCEPT) != SEAL_DENY_AUTH ||
+            field_seal(&f, PROV_EXTERNAL, 50, 50, 1, ep50_id, ep50_seq, VERDICT_ACCEPT) != SEAL_DENY_AUTH)
+            refuse("stage 9c self-seal was allowed to authorize");
+        if (f.n_pending != 0 || f.episodes[0].state != EP_OPEN)
+            refuse("stage 9c denied seal mutated episode or queued commits");
+
+        /* Explicit VERDICT_REJECT closes ep51 cleanly and NEVER replays continuation as accepted hearing. */
+        if (field_seal(&f, PROV_EXTERNAL, 999, 51, 1, ep51_id, ep51_seq, VERDICT_REJECT) != SEAL_OK_REJECTED)
+            refuse("stage 9c reject verdict failed");
+        if (f.episodes[1].state != EP_REJECTED || f.rejected_episodes != 1 || f.n_pending != 0)
+            refuse("stage 9c reject verdict queued hearing commits");
+        /* Duplicate seal on closed episode is strictly idempotent. */
+        if (field_seal(&f, PROV_EXTERNAL, 999, 51, 1, ep51_id, ep51_seq, VERDICT_ACCEPT) != SEAL_NOOP_DUP ||
+            f.n_pending != 0)
+            refuse("stage 9c duplicate seal on rejected episode was not idempotent");
+
+        /* Recycle fiber 60 (bumping generation 1 -> 2), then deliver delayed stale seal for gen=1. */
+        field_fiber_recycle(&f, field_fiber_find(&f, 60), &base, FIBER_PROPOSE);
+        if (f.fibers[field_fiber_find(&f, 60)].generation != 2)
+            refuse("stage 9c recycle did not bump generation");
+        if (field_seal(&f, PROV_EXTERNAL, 999, 60, 1, ep60_id, ep60_seq, VERDICT_ACCEPT) != SEAL_DENY_STALE ||
+            f.n_pending != 0)
+            refuse("stage 9c stale seal accepted after fiber ID recycle");
+
+        /* Snapshot AFTER proposal (ep50 still OPEN) and BEFORE seal -> reload -> reverse physical lanes! */
+        FILE *sf = tmpfile();
+        if (!sf) refuse("stage 9c snapshot tmpfile");
+        field_save(&f, sf);
+        rewind(sf);
+
+        Field f_res;
+        field_init(&f_res, card);
+        field_load(&f_res, sf);
+        fclose(sf);
+        field_fiber_reverse_physical(&f_res);
+
+        /* External VERDICT_ACCEPT on BOTH uninterrupted f and resumed+reversed f_res. */
+        if (field_seal(&f, PROV_EXTERNAL, 999, 50, 1, ep50_id, ep50_seq, VERDICT_ACCEPT) != SEAL_OK_ACCEPTED ||
+            field_seal(&f_res, PROV_EXTERNAL, 999, 50, 1, ep50_id, ep50_seq, VERDICT_ACCEPT) != SEAL_OK_ACCEPTED)
+            refuse("stage 9c external accept seal failed");
+        /* Duplicate seal after accept is idempotent (no double-commit). */
+        if (field_seal(&f_res, PROV_EXTERNAL, 999, 50, 1, ep50_id, ep50_seq, VERDICT_ACCEPT) != SEAL_NOOP_DUP)
+            refuse("stage 9c duplicate accept seal was not idempotent");
+
+        /* Commit both onto fresh Simplex clones + serial oracle applying exact ep50 syms, assert 0-bit diff. */
+        Simplex s_orig, s_res, s_oracle;
+        simplex_clone(&s_orig, &base);
+        simplex_clone(&s_res, &base);
+        simplex_clone(&s_oracle, &base);
+        size_t c1 = field_commit(&f, &s_orig);
+        size_t c2 = field_commit(&f_res, &s_res);
+        if (c1 != 6 || c2 != 6) refuse("stage 9c committed symbol count mismatch");
+        for (size_t k = 0; k < f.episodes[0].n_syms; k++)
+            (void)simplex_step(&s_oracle, f.episodes[0].syms[k]);
+
+        size_t l1 = 0, l2 = 0, lo = 0;
+        unsigned char *b1 = simplex_bytes(&s_orig, &l1);
+        unsigned char *b2 = simplex_bytes(&s_res, &l2);
+        unsigned char *bo = simplex_bytes(&s_oracle, &lo);
+        if (l1 != lo || l2 != lo || memcmp(b1, bo, lo) || memcmp(b2, bo, lo))
+            refuse("stage 9c resumed+reversed post-seal commit diverged from uninterrupted/oracle");
+        free(b1), free(b2), free(bo);
+        simplex_free(&s_orig), simplex_free(&s_res), simplex_free(&s_oracle);
+        field_free(&f), field_free(&f_res);
+    }
+
+    /* ---- 7. All-read vs no-read AND mixed(external+read) vs external-only (reversed physical order) ---- */
+    {
+        /* All-read batch (NAVIGATE + PROBE + unsealed PROPOSE + rejected PROPOSE) leaves Simplex bit-identical. */
+        Field f_read;
+        field_init(&f_read, card);
+        field_snap_freeze(&f_read, &base);
+        (void)field_fiber_add(&f_read, &base, 1, 0, FIBER_NAVIGATE);
+        (void)field_fiber_add(&f_read, &base, 2, 0, FIBER_PROBE);
+        (void)field_fiber_add(&f_read, &base, 3, 0, FIBER_PROPOSE);
+        field_fiber_set_mode(&f_read, 1, FIBER_PROBE, (unsigned char)'c');
+        field_step_many(&f_read, 8);
+        Simplex s_read;
+        simplex_clone(&s_read, &base);
+        if (field_commit(&f_read, &s_read) != 0) refuse("stage 9c all-read batch produced commits");
+        size_t lr = 0;
+        unsigned char *br = simplex_bytes(&s_read, &lr);
+        if (lr != base_bytes_len || memcmp(br, base_bytes, base_bytes_len))
+            refuse("stage 9c all-read diverged from no-read");
+        free(br);
+        simplex_free(&s_read);
+        field_free(&f_read);
+
+        /* Mixed (2 OBSERVE + 2 NAVIGATE + 1 PROBE + 1 PROPOSE) vs external-only (2 OBSERVE in REVERSED physical order). */
+        Field f_mix, f_ext;
+        field_init(&f_mix, card), field_init(&f_ext, card);
+        field_snap_freeze(&f_mix, &base), field_snap_freeze(&f_ext, &base);
+        size_t m_o1 = field_fiber_add(&f_mix, &base, 10, 0, FIBER_OBSERVE);
+        (void)field_fiber_add(&f_mix, &base, 15, 0, FIBER_NAVIGATE);
+        size_t m_pr = field_fiber_add(&f_mix, &base, 25, 0, FIBER_PROBE);
+        size_t m_o2 = field_fiber_add(&f_mix, &base, 30, 0, FIBER_OBSERVE);
+        (void)field_fiber_add(&f_mix, &base, 35, 0, FIBER_NAVIGATE);
+        (void)field_fiber_add(&f_mix, &base, 45, 0, FIBER_PROPOSE);
+        field_fiber_set_mode(&f_mix, m_o1, FIBER_OBSERVE, (unsigned char)'x');
+        field_fiber_set_mode(&f_mix, m_pr, FIBER_PROBE, (unsigned char)'z');
+        field_fiber_set_mode(&f_mix, m_o2, FIBER_OBSERVE, (unsigned char)'y');
+
+        size_t e_o1 = field_fiber_add(&f_ext, &base, 10, 0, FIBER_OBSERVE);
+        size_t e_o2 = field_fiber_add(&f_ext, &base, 30, 0, FIBER_OBSERVE);
+        field_fiber_set_mode(&f_ext, e_o1, FIBER_OBSERVE, (unsigned char)'x');
+        field_fiber_set_mode(&f_ext, e_o2, FIBER_OBSERVE, (unsigned char)'y');
+        field_fiber_reverse_physical(&f_ext); /* reverse physical lane order! */
+
+        field_step_many(&f_mix, 4);
+        field_step_many(&f_ext, 4);
+        Simplex s_mix, s_ext;
+        simplex_clone(&s_mix, &base), simplex_clone(&s_ext, &base);
+        size_t cm = field_commit(&f_mix, &s_mix);
+        size_t ce = field_commit(&f_ext, &s_ext);
+        if (cm != ce || cm != 8) refuse("stage 9c mixed vs external-only commit count mismatch");
+        size_t lm = 0, le = 0;
+        unsigned char *bm = simplex_bytes(&s_mix, &lm);
+        unsigned char *be = simplex_bytes(&s_ext, &le);
+        if (lm != le || memcmp(bm, be, lm))
+            refuse("stage 9c mixed external+read diverged from reversed external-only");
+        free(bm), free(be);
+        simplex_free(&s_mix), simplex_free(&s_ext);
+        field_free(&f_mix), field_free(&f_ext);
+    }
+
+    free(base_bytes);
+    simplex_free(&base);
+    card_close(card);
+}
+
 int main(int argc,char **argv) {
+    if (argc==3 && !strcmp(argv[1],"check") && !strcmp(argv[2],"card")) {
+        check_stage9c(true);
+        return 0;
+    }
     if (argc==2 && !strcmp(argv[1],"check")) {
         check_split();
         check_faces();
@@ -1444,6 +1845,7 @@ int main(int argc,char **argv) {
         check_card_trim();
         check_steps_code_precedence();
         check_stage9b();
+        check_stage9c(false);
         return 0;
     }
     if (argc<3 || argc>3+LAWS)

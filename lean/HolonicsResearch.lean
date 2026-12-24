@@ -1633,3 +1633,4 @@ import HolonicsResearch.HNN.DiscreteTwoClock
 import HolonicsResearch.HNN.BoundaryDuality
 import HolonicsResearch.HNN.ReceiverWitness
 import HolonicsResearch.HNN.Stage9BProofs
+import HolonicsResearch.HNN.Stage9CProofs
