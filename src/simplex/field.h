@@ -114,7 +114,7 @@ typedef struct {
 } Fiber;
 
 typedef struct {
-    size_t logical_id, commit_place, step_seq, episode_id, sub_seq, sym, proposal_set_id;
+    size_t logical_id, commit_place, step_seq, episode_id, sub_seq, sym, proposal_set_id, snap_gen;
 } FieldCommit;
 
 typedef struct {

@@ -452,12 +452,20 @@ static void compact_lex(CausalFaces *cf) {
     cf->lex_cap = new_cap, cf->n_lex = new_cnt;
 }
 
+static bool cont_front_is_pred(const CausalContFront *f) {
+    return f->obs >= CF_MIN_OBS && f->outside * (1 + 1) < f->obs;
+}
+
+static bool cont_act_is_pred(const CausalContAction *a) {
+    return a->hit >= CF_MIN_OBS && a->op_other * (1 + 1) < a->hit;
+}
+
 static void copy_cont_fronts_dfs(const Runs *src, size_t u, size_t *seq, size_t depth,
-                                 const CausalContFront *old_f, size_t old_n, size_t cutoff,
+                                 const CausalContFront *old_f, size_t old_n, const bool *keep_f,
                                  Runs *dst, CausalContFront **new_f, size_t *new_cap, size_t *n_out) {
     const Spelling *sp = src->node + u;
     if (sp->n != NONE && sp->n < old_n) {
-        bool keep = (depth && seq[0] == CF_TAG_CONT_BASE) || old_f[sp->n].obs > cutoff;
+        bool keep = (depth && seq[0] == CF_TAG_CONT_BASE) || keep_f[sp->n];
         if (keep) {
             size_t at = 0;
             for (size_t i = 0; i < depth; i++) at = runs_child(dst, at, seq[i], NONE);
@@ -471,20 +479,35 @@ static void copy_cont_fronts_dfs(const Runs *src, size_t u, size_t *seq, size_t 
     for (size_t c = 0; c < sp->kid_len; c++) {
         size_t v = src->kid[sp->kid_off + c];
         seq[depth] = src->node[v].sym;
-        copy_cont_fronts_dfs(src, v, seq, depth + 1, old_f, old_n, cutoff, dst, new_f, new_cap, n_out);
+        copy_cont_fronts_dfs(src, v, seq, depth + 1, old_f, old_n, keep_f, dst, new_f, new_cap, n_out);
     }
 }
 
+/* Utility-tiered frontier compaction: evict Tier-0 (outside-dominated / sparse) fronts first
+ * with gentle +1 steps below 8 before touching Tier-1 predictive relational frontiers. */
 static void compact_cont_fronts(CausalFaces *cf) {
     if (!cf->n_cont_fronts) return;
-    size_t cutoff = 1;
     size_t target = cf->max_laws ? cf->max_laws - (cf->max_laws >> 1 >> 1) : NONE;
-    for (;;) {
-        size_t kept = 0;
-        for (size_t i = 0; i < cf->n_cont_fronts; i++)
-            if (cf->cont_fronts[i].obs > cutoff) kept++;
-        if (kept <= target || cutoff >= (NONE >> 1)) break;
-        cutoff <<= 1;
+    size_t small_lim = (size_t)1 << (1 + 1 + 1);
+    size_t evict_tier = 0, cutoff = 1, kept = 0;
+    for (evict_tier = 0; evict_tier <= 1; evict_tier++) {
+        cutoff = evict_tier ? 0 : 1;
+        for (;;) {
+            kept = 0;
+            for (size_t i = 0; i < cf->n_cont_fronts; i++) {
+                size_t ti = cont_front_is_pred(cf->cont_fronts + i) ? 1 : 0;
+                if (ti > evict_tier || (ti == evict_tier && cf->cont_fronts[i].obs > cutoff)) kept++;
+            }
+            if (kept <= target || cutoff >= (NONE >> 1)) break;
+            size_t step = cutoff < small_lim ? 1 : (cutoff >> 1);
+            cutoff = cutoff <= (NONE >> 1) - step ? cutoff + step : (NONE >> 1);
+        }
+        if (kept <= target) break;
+    }
+    bool *keep_f = nought(cf->n_cont_fronts, sizeof *keep_f);
+    for (size_t i = 0; i < cf->n_cont_fronts; i++) {
+        size_t ti = cont_front_is_pred(cf->cont_fronts + i) ? 1 : 0;
+        keep_f[i] = ti > evict_tier || (ti == evict_tier && cf->cont_fronts[i].obs > cutoff);
     }
     Runs new_idx;
     runs_init(&new_idx, NONE);
@@ -492,19 +515,19 @@ static void compact_cont_fronts(CausalFaces *cf) {
     size_t new_cap = 0, new_n = 0;
     size_t seq[CF_CONT_KEY_MAX];
     if (cf->cont_fidx.n_nodes)
-        copy_cont_fronts_dfs(&cf->cont_fidx, 0, seq, 0, cf->cont_fronts, cf->n_cont_fronts, cutoff,
+        copy_cont_fronts_dfs(&cf->cont_fidx, 0, seq, 0, cf->cont_fronts, cf->n_cont_fronts, keep_f,
                              &new_idx, &new_f, &new_cap, &new_n);
-    runs_free(&cf->cont_fidx), free(cf->cont_fronts);
+    free(keep_f), runs_free(&cf->cont_fidx), free(cf->cont_fronts);
     cf->cont_fidx = new_idx, cf->cont_fronts = new_f;
     cf->n_cont_fronts = new_n, cf->cont_fronts_cap = new_cap;
 }
 
 static void copy_cont_acts_dfs(const Runs *src, size_t u, size_t *seq, size_t depth,
-                               const CausalContAction *old_a, size_t old_n, size_t cutoff,
+                               const CausalContAction *old_a, size_t old_n, const bool *keep_a,
                                Runs *dst, CausalContAction **new_a, size_t *new_cap,
                                size_t *n_out, size_t *map) {
     const Spelling *sp = src->node + u;
-    if (sp->n != NONE && sp->n < old_n && old_a[sp->n].hit > cutoff) {
+    if (sp->n != NONE && sp->n < old_n && keep_a[sp->n]) {
         size_t at = 0;
         for (size_t i = 0; i < depth; i++) at = runs_child(dst, at, seq[i], NONE);
         size_t nid = (*n_out)++;
@@ -517,22 +540,37 @@ static void copy_cont_acts_dfs(const Runs *src, size_t u, size_t *seq, size_t de
     for (size_t c = 0; c < sp->kid_len; c++) {
         size_t v = src->kid[sp->kid_off + c];
         seq[depth] = src->node[v].sym;
-        copy_cont_acts_dfs(src, v, seq, depth + 1, old_a, old_n, cutoff, dst, new_a, new_cap, n_out, map);
+        copy_cont_acts_dfs(src, v, seq, depth + 1, old_a, old_n, keep_a, dst, new_a, new_cap, n_out, map);
     }
 }
 
+/* Utility-tiered action compaction: protect Tier-1 predictive multi-operator continuation rows
+ * (tracked ops > 50% of hit, hit >= CF_MIN_OBS) from raw cutoff doubling during bulk scaling. */
 static void compact_cont_acts(CausalFaces *cf) {
     if (!cf->n_cont_acts) return;
-    size_t cutoff = 1;
     size_t target = cf->max_laws ? cf->max_laws - (cf->max_laws >> 1 >> 1) : NONE;
-    for (;;) {
-        size_t kept = 0;
-        for (size_t i = 0; i < cf->n_cont_acts; i++)
-            if (cf->cont_acts[i].hit > cutoff) kept++;
-        if (kept <= target || cutoff >= (NONE >> 1)) break;
-        cutoff <<= 1;
+    size_t small_lim = (size_t)1 << (1 + 1 + 1);
+    size_t evict_tier = 0, cutoff = 1, kept = 0;
+    for (evict_tier = 0; evict_tier <= 1; evict_tier++) {
+        cutoff = evict_tier ? 0 : 1;
+        for (;;) {
+            kept = 0;
+            for (size_t i = 0; i < cf->n_cont_acts; i++) {
+                size_t ti = cont_act_is_pred(cf->cont_acts + i) ? 1 : 0;
+                if (ti > evict_tier || (ti == evict_tier && cf->cont_acts[i].hit > cutoff)) kept++;
+            }
+            if (kept <= target || cutoff >= (NONE >> 1)) break;
+            size_t step = cutoff < small_lim ? 1 : (cutoff >> 1);
+            cutoff = cutoff <= (NONE >> 1) - step ? cutoff + step : (NONE >> 1);
+        }
+        if (kept <= target) break;
     }
     size_t old_n = cf->n_cont_acts, old_gen = cf->cont_gen;
+    bool *keep_a = nought(old_n, sizeof *keep_a);
+    for (size_t i = 0; i < old_n; i++) {
+        size_t ti = cont_act_is_pred(cf->cont_acts + i) ? 1 : 0;
+        keep_a[i] = ti > evict_tier || (ti == evict_tier && cf->cont_acts[i].hit > cutoff);
+    }
     size_t *map = resized(NULL, old_n, sizeof *map);
     for (size_t i = 0; i < old_n; i++) map[i] = NONE;
     Runs new_idx;
@@ -541,9 +579,9 @@ static void compact_cont_acts(CausalFaces *cf) {
     size_t new_cap = 0, new_n = 0;
     size_t seq[CF_CONT_KEY_MAX];
     if (cf->cont_aidx.n_nodes)
-        copy_cont_acts_dfs(&cf->cont_aidx, 0, seq, 0, cf->cont_acts, old_n, cutoff,
+        copy_cont_acts_dfs(&cf->cont_aidx, 0, seq, 0, cf->cont_acts, old_n, keep_a,
                            &new_idx, &new_a, &new_cap, &new_n, map);
-    runs_free(&cf->cont_aidx), free(cf->cont_acts);
+    free(keep_a), runs_free(&cf->cont_aidx), free(cf->cont_acts);
     cf->cont_aidx = new_idx, cf->cont_acts = new_a;
     cf->n_cont_acts = new_n, cf->cont_acts_cap = new_cap;
     cf->cont_gen++;
@@ -2845,6 +2883,7 @@ static void step_token(CausalFaces *cf, CausalPlace *p, CausalTok tok, bool clau
     p->snap_n_cand = p->snap_n_act = 0;
     p->snap_actor_reg = p->snap_op_id = p->snap_dest_reg = NONE;
     p->cont_phase = CF_CONT_IDLE;
+    p->active_reg = NONE;
     p->cont_n_ops = p->cont_op_other_w = p->cont_last_wave = 0;
     p->clause_tick++;
     p->n_clause = 0;
@@ -3068,10 +3107,11 @@ void causal_feed(CausalFaces *cf, size_t sym, bool learn) {
                     p->cont_n_ops = kept;
                     p->cont_op = p->cont_ops[0];
                     p->cont_pos++;
-                    if (p->cont_last_wave && p->cont_op_other_w) {
+                    if (p->cont_last_wave && p->cont_op_other_w && f_sym) {
                         size_t nw = (size_t)((CausalWide)p->cont_op_other_w * f_sym / p->cont_last_wave);
-                        p->cont_op_other_w = (f_sym && !nw) ? 1 : nw;
+                        p->cont_op_other_w = nw ? nw : 1;
                     }
+                    p->cont_last_wave = 0;
                     size_t sum_w = 0, one = (size_t)1 << HOLD_FRACTION;
                     for (size_t j = 0; j < kept; j++) sum_w += p->cont_op_w[j];
                     size_t tot_w = sum_w + p->cont_op_other_w;

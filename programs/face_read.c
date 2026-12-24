@@ -3560,13 +3560,66 @@ static void check_phase15(void) {
             }
         }
         steps_hear(&st, 12);
+        steps_compact(&st); /* live mid-learning compaction before steps_weigh must keep arithmetic intact */
         steps_weigh(&st);
         size_t kept_before = st.n_kept;
+        if (!kept_before) refuse("phase 15d live steps_compact blocked arithmetic learning");
         steps_compact(&st);
         if (st.n_kept != kept_before) refuse("phase 15d steps_compact dropped a kept try");
+        for (size_t pi = 0; pi < st.n_pair; pi++) {
+            const Reveals *pr = st.pair + pi;
+            if (!pr->dead && pr->n_ended && !pr->n_pending && !pr->live && pr->n_tries)
+                refuse("phase 15d steps_compact left inconsistent live count");
+        }
         steps_separate(&st);
         if (st.place[0].n_named != 0) refuse("phase 15d steps_separate did not release per-place named cache");
         steps_free(&st);
+    }
+
+    /* 4. Field stale-snapshot pending discard & orphaned open proposal-set expiry on fiber recycle. */
+    {
+        Card *card = card_here();
+        Simplex s;
+        simplex_init(&s, NULL);
+        for (size_t k = 0; k < 24; k++) (void)simplex_step(&s, k % 4);
+        Field f;
+        field_init(&f, card);
+        field_snap_freeze(&f, &s);
+        size_t i0 = field_fiber_add(&f, &s, 10, 0, FIBER_PROPOSE);
+        size_t i1 = field_fiber_add(&f, &s, 20, 0, FIBER_PROPOSE);
+        size_t ps0 = field_proposal_set_begin(&f, 0);
+        size_t ps1 = field_proposal_set_begin(&f, 0);
+        field_fiber_set_proposal_set(&f, i0, ps0);
+        field_fiber_set_proposal_set(&f, i1, ps1);
+        field_step(&f);
+        const FiberEpisode *e1 = &f.episodes[f.fibers[i1].active_episode];
+        if (field_seal(&f, PROV_EXTERNAL, 99, e1->origin_id, e1->origin_gen, e1->episode_id, e1->seq_id, VERDICT_ACCEPT) != SEAL_OK_ACCEPTED)
+            refuse("phase 15d field seal failed");
+        if (field_proposal_set_close(&f, PROV_EXTERNAL, 99, ps1, e1->episode_id) != SEAL_OK_ACCEPTED)
+            refuse("phase 15d field close failed");
+        if (field_commit(&f, &s) != 0)
+            refuse("phase 15d field_commit drained past open epoch-0 frontier");
+        /* Freezing a new snapshot must discard blocked gen-1 pending commits (no stale leak onto gen-2). */
+        field_snap_freeze(&f, &s);
+        if (f.n_pending != 0 || field_commit(&f, &s) != 0)
+            refuse("phase 15d field_snap_freeze leaked stale-generation pending commits");
+        /* Recycling the sole fiber of an open proposal set must expire that set so frontier does not stall. */
+        size_t ps2 = field_proposal_set_begin(&f, 0);
+        size_t ps3 = field_proposal_set_begin(&f, 0);
+        field_fiber_set_proposal_set(&f, i0, ps2);
+        field_fiber_set_proposal_set(&f, i1, ps3);
+        field_step(&f);
+        const FiberEpisode *e3 = &f.episodes[f.fibers[i1].active_episode];
+        if (field_seal(&f, PROV_EXTERNAL, 99, e3->origin_id, e3->origin_gen, e3->episode_id, e3->seq_id, VERDICT_ACCEPT) != SEAL_OK_ACCEPTED)
+            refuse("phase 15d field seal 2 failed");
+        if (field_proposal_set_close(&f, PROV_EXTERNAL, 99, ps3, e3->episode_id) != SEAL_OK_ACCEPTED)
+            refuse("phase 15d field close 2 failed");
+        field_fiber_recycle(&f, i0, &s, FIBER_OBSERVE);
+        if (field_commit(&f, &s) != 1)
+            refuse("phase 15d recycled fiber left orphaned PSET_OPEN pinning frontier");
+        field_free(&f);
+        simplex_free(&s);
+        card_close(card);
     }
 }
 

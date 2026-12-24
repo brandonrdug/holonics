@@ -1113,7 +1113,7 @@ void rings_follow(Rings *r, size_t sym) {
                 if (!(r->figure[f].grade_mask & pop_mask)) given[f] = 0;
         }
         if (r->membrane && r->membrane->episodes &&
-            (!pop_mask || !pop_any || r->membrane->q_n_words || r->membrane->q_len)) {
+            (!pop_mask || !pop_any || r->membrane->q_n_words || r->membrane->q_len || r->membrane->q_tok_len)) {
             size_t *mtilt = nought(F, sizeof *mtilt);
             if (membrane_query_figure_tilt(r->membrane, F, mtilt))
                 for (size_t f = 0; f < F; f++)
@@ -3446,15 +3446,16 @@ void steps_separate(Steps *s) {
 
 /* Semelparous scaffold dissolution (GenerativeFlock.lean: productive_dissolution):
  * dissolve provably sterile unkept scaffolds during budget compaction while preserving
- * 100% of kept tries, active generalizing unkept tries, and pair passage deduplication:
- *  1. Empty READ_PRODUCT shells allocated on unvalued pairs (recycled without ending, so
- *     a future placed scale still activates products lazily);
- *  2. High-rank unkept linear tries (rows >= bound with zero foretold, rows >= 2*bound with
- *     foretold < rows/2, or READ_TURNED with rows >= bound and foretold < rows/4). */
+ * 100% of kept tries, active generalizing tries (foretold > 0), all READ_PLACED tries
+ * (for digit discovery and spawn_turned_all), and pair liveness:
+ *  1. Empty READ_PRODUCT shells on unvalued pairs when removing them cannot drop
+ *     pair->live to 0 on a pair with ended marks (preserving future mark admission);
+ *  2. Strictly sterile unkept READ_WHOLE / READ_TURNED tries with >= 4*bound rows and
+ *     zero foretold stretches. */
 void steps_compact(Steps *s) {
     if (s->reading || !s->n_pair || !s->n_tries) return;
     size_t bound = hold_places(s->heard);
-    size_t two = 1 + 1, four = 1 << (1 + 1);
+    size_t sterile_rows = bound << (1 + 1);
     for (size_t pi = 0; pi < s->n_pair; pi++) {
         Reveals *pair = s->pair + pi;
         if (pair->dead) continue;
@@ -3462,7 +3463,8 @@ void steps_compact(Steps *s) {
             size_t which = pair->tries[q];
             Try *t = s->tries + which;
             if (t->dead || t->kept_at) continue;
-            if (t->read == READ_PRODUCT && !pair->valued && !t->n_rows && !t->n_labels) {
+            if (t->read == READ_PRODUCT && !pair->valued && !t->n_rows && !t->n_labels &&
+                (pair->live > 1 || pair->n_pending || !pair->n_ended)) {
                 try_retired(t);
                 s->n_dead++, pair->live--;
                 memmove(pair->tries + q, pair->tries + q + 1, (pair->n_tries - q - 1) * sizeof *pair->tries);
@@ -3471,12 +3473,8 @@ void steps_compact(Steps *s) {
                 s->free_try[s->n_free_try++] = which;
                 continue;
             }
-            if (t->read >= READ_WHOLE && t->n_rows >= bound) {
-                bool sterile = !t->foretold ||
-                               (t->n_rows >= bound + bound && t->foretold * two < t->n_rows) ||
-                               (t->read >= READ_TURNED && t->foretold * four < t->n_rows);
-                if (sterile) try_dies(s, t);
-            }
+            if (t->read >= READ_WHOLE && t->read != READ_PLACED && !t->foretold && t->n_rows >= sterile_rows)
+                try_dies(s, t);
         }
     }
 }

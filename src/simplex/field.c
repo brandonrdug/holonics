@@ -467,12 +467,18 @@ void field_snap_freeze(Field *f, const Simplex *s) {
     if (sn->root_len) memcpy(sn->root_places, s->places, f_w_bytes(sn->root_len));
     snap_build_ground_index(sn);
 
-    /* Expire all OPEN episodes and OPEN proposal sets belonging to prior snapshot generations and
+    /* Expire all OPEN episodes and OPEN proposal sets belonging to prior snapshot generations,
+     * discard any stale-snapshot pending commits that were not drained before the freeze, and
      * rebase live fibers onto the new snapshot so no stale overlay or proposal spans a snapshot mutation. */
     for (size_t i = 0; i < f->n_proposal_sets; i++) {
         FieldProposalSet *ps = &f->proposal_sets[i];
         if (ps->state == PSET_OPEN && ps->snap_gen != sn->generation) ps->state = PSET_EXPIRED;
     }
+    size_t kept_pend = 0;
+    for (size_t i = 0; i < f->n_pending; i++) {
+        if (f->pending[i].snap_gen == sn->generation) f->pending[kept_pend++] = f->pending[i];
+    }
+    f->n_pending = kept_pend;
     for (size_t i = 0; i < f->n_episodes; i++) {
         FiberEpisode *ep = &f->episodes[i];
         if (ep->state == EP_OPEN && ep->snap_gen != sn->generation) {
@@ -531,11 +537,23 @@ void field_fiber_recycle(Field *f, size_t idx, const Simplex *s, FiberMode mode)
             fb->expired_count++;
         }
     }
+    size_t old_pset = fb->proposal_set_id;
     fb->generation++;
     fb->mode = mode;
     fb->clamped_sym = NONE;
     fb->proposal_set_id = 0;
     fb->active_episode = NONE;
+    if (old_pset) {
+        bool shared = false;
+        for (size_t i = 0; i < f->n_fibers && !shared; i++)
+            if (f->fibers[i].proposal_set_id == old_pset) shared = true;
+        if (!shared) {
+            for (size_t i = 0; i < f->n_proposal_sets; i++) {
+                FieldProposalSet *ps = &f->proposal_sets[i];
+                if (ps->set_id == old_pset && ps->state == PSET_OPEN) { ps->state = PSET_EXPIRED; break; }
+            }
+        }
+    }
     fiber_clone_wave(fb, f, s);
 }
 
@@ -734,7 +752,7 @@ static void commit_push(Field *f, size_t logical_id, size_t commit_place, size_t
                         size_t episode_id, size_t sub_seq, size_t sym, size_t proposal_set_id) {
     if (sym == NONE) return;
     f->pending = room_for(f->pending, &f->pend_cap, f->n_pending + 1, sizeof *f->pending);
-    f->pending[f->n_pending++] = (FieldCommit){logical_id, commit_place, step_seq, episode_id, sub_seq, sym, proposal_set_id};
+    f->pending[f->n_pending++] = (FieldCommit){logical_id, commit_place, step_seq, episode_id, sub_seq, sym, proposal_set_id, f->snap.generation};
 }
 
 SealStatus field_seal(Field *f, FiberProvenance prov, size_t authority_id, size_t origin_id, size_t origin_gen,
@@ -1279,9 +1297,12 @@ static void commit_sort(FieldCommit *a, FieldCommit *tmp, size_t n) {
 
 size_t field_commit(Field *f, Simplex *s) {
     if (!f->n_pending) return 0;
-    FieldCommit *tmp = nought(f->n_pending, sizeof *tmp);
-    commit_sort(f->pending, tmp, f->n_pending);
-    free(tmp);
+    /* Drop any stale-snapshot pending commits before evaluating the active causal frontier. */
+    size_t live = 0;
+    for (size_t i = 0; i < f->n_pending; i++)
+        if (f->pending[i].snap_gen == f->snap.generation) f->pending[live++] = f->pending[i];
+    f->n_pending = live;
+    if (!live) return 0;
     /* Global causal frontier drain barrier: never drain a pending commit at or past the
      * opening epoch of any still-open proposal set on the active snapshot, so split-drain
      * and whole-drain commits produce bit-identical Simplex states under arbitrary close order. */
@@ -1292,6 +1313,10 @@ size_t field_commit(Field *f, Simplex *s) {
             (frontier == NONE || ps->opening_epoch < frontier))
             frontier = ps->opening_epoch;
     }
+    if (frontier == 0) return 0;
+    FieldCommit *tmp = nought(f->n_pending, sizeof *tmp);
+    commit_sort(f->pending, tmp, f->n_pending);
+    free(tmp);
     size_t n = f->n_pending, drain = 0;
     while (drain < n && (frontier == NONE || f->pending[drain].step_seq < frontier)) drain++;
     if (!drain) return 0;

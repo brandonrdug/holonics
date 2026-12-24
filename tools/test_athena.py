@@ -214,18 +214,20 @@ class Fixture(unittest.TestCase):
         end = '\n    return result\n'
         echo = "print(f'<<<{result}>>>')"
         for marker in (echo, echo.replace("'", '"') + '\n    # ',
-                       echo + " # result for grading\n    print('')\n    # End"):
+                       echo + " # result for grading\n    print('')\n    # End",
+                       "print(f'<<<{math.ceil(result)}>>>')",
+                       "print(f'<<<{result}%>>>')"):
             self.assertEqual(curriculum.tinygsm_turn('Q', start + '    ' + marker + end),
                              b'Q\nresult = total - spent')
-        for body in ('print(result)', "print(f'<<<{round(result)}>>>')",
-                     echo + '\n    result += 1', 'if debug:\n        ' + echo,
-                     echo + '\n    print(value)'):
-            self.assertIn(body.splitlines()[-1].strip().encode(),
-                          curriculum.tinygsm_turn('Q', start + '    ' + body + end))
-        self.assertIn(echo.encode(), curriculum.tinygsm_turn('Q', start + '    ' + echo +
-                      '\n    # intermediate\n    result += 1' + end))
-        for code in (start + '    ' + echo, 'result = 3\n' + echo + '\nreturn result'):
-            self.assertIn(echo.encode(), curriculum.tinygsm_turn('Q', code))
+        for body in ('print(result)', echo + '\n    result += 1', echo + '\n    print(value)'):
+            out = curriculum.tinygsm_turn('Q', start + '    ' + body + end)
+            self.assertIn(body.splitlines()[-1].strip().encode(), out)
+            self.assertNotIn(b'<<<', out)
+        out_mid = curriculum.tinygsm_turn('Q', start + '    ' + echo + '\n    # intermediate\n    result += 1' + end)
+        self.assertIn(b'result += 1', out_mid)
+        self.assertNotIn(b'<<<', out_mid)
+        self.assertEqual(curriculum.tinygsm_turn('Q', start + '    ' + echo), b'Q\nresult = total - spent')
+        self.assertIn(echo.encode(), curriculum.tinygsm_turn('Q', 'result = 3\n' + echo + '\nreturn result'))
 
     def test_python_codes_keeps_opening_out_of_request(self):
         row = dict(instruction=' Choose a value ', input='Here is one.', output='v = 5',

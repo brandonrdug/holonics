@@ -678,20 +678,19 @@ static void lex_compact_buf(Membrane *m) {
 static size_t lex_evict_slot(Membrane *m, const unsigned char *bytes, size_t len) {
     if (!m->lex_n) return NONE;
     size_t start = m->episodes % m->lex_n;
-    size_t best_id = NONE, best_ep = NONE;
+    size_t best_id = NONE, best_ep = NONE, sum_ep = 0;
     for (size_t k = 0; k < m->lex_n; k++) {
         size_t id = (start + k) % m->lex_n;
-        if (lex_sym_in_flight(m, id)) continue;
         size_t slot = id < m->word_slot_cap ? m->word_slot[id] : NONE;
         size_t ep = slot == NONE ? 0 : m->words[slot].ep_cnt;
-        if (best_id == NONE || ep < best_ep) {
-            best_id = id, best_ep = ep;
-            if (!best_ep) break;
-        }
+        sum_ep = add_sz(sum_ep, ep);
+        if (lex_sym_in_flight(m, id)) continue;
+        if (best_id == NONE || ep < best_ep) best_id = id, best_ep = ep;
     }
     size_t low_floor = 1 << (1 + 1);
+    size_t eq_mass = sum_ep > m->episodes ? sum_ep : m->episodes;
     if (best_id == NONE) return NONE;
-    if (best_ep > low_floor && (unsigned __int128)best_ep * m->max_words >= (unsigned __int128)m->episodes)
+    if (best_ep > low_floor && (unsigned __int128)best_ep * m->max_words >= (unsigned __int128)eq_mass)
         return NONE;
     size_t slot = best_id < m->word_slot_cap ? m->word_slot[best_id] : NONE;
     if (slot != NONE) {
@@ -775,9 +774,10 @@ const unsigned char *membrane_spell(const Membrane *m, size_t sym_id, size_t *le
 
 static void flush_ep_tok(Membrane *m, size_t **arr, size_t *len, size_t *cap, bool create) {
     if (!m->tok_len) return;
+    if (*len >= MEM_EP_MAX) { m->tok_len = 0; return; }
     size_t id = membrane_intern(m, m->tok, m->tok_len, create);
     m->tok_len = 0;
-    if (id == NONE || *len >= MEM_EP_MAX) return;
+    if (id == NONE) return;
     *arr = nought_for(*arr, cap, add_sz(*len, 1), sizeof(size_t));
     (*arr)[(*len)++] = id;
 }
