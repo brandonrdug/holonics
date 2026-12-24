@@ -71,6 +71,7 @@ typedef struct Athena {
     size_t save_at;           /* the laboratory's: the holarchy alone saved after moment save_at to save_to, and the run ends */
     const char *save_to, *load_from;
     Hearing comparisons, *hearing; /* owned here on the instance, borrowed by the laboratory */
+    Membrane membrane;             /* live cross-modal contact diffusion membrane */
     Cadence entrances;
 } Athena;
 
@@ -92,7 +93,8 @@ void athena_hear_places(Athena *a, const unsigned char *world, size_t bulk);
 
 /* Her state written whole to `path` (beside it first, then renamed over it, so a state is never torn): a format word, what she is
  * made with, then every organ; and read back into an Athena made and known as she was. A state of another format is refused. */
-#define ATHENA_FORMAT "athena-state-9" /* with Level-2 causal boundary closure */
+#define ATHENA_FORMAT "athena-state-a" /* with live cross-modal Membrane */
+#define ATHENA_STATE9 "athena-state-9" /* readable, Level-2 causal boundary closure */
 #define ATHENA_STATE8 "athena-state-8" /* readable, Level-2 causal without boundary closure */
 #define ATHENA_PREVIOUS "athena-state-7" /* readable, without causal faces */
 #define ATHENA_LEGACY "athena-state-6" /* readable, with the first pending origin unknown */

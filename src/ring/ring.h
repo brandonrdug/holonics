@@ -41,6 +41,7 @@
 #include <stdatomic.h>
 #include "hold/hold.h"
 #include "simplex/simplex.h"
+#include "transport/membrane.h"
 
 typedef struct { size_t *at, n, cap; } Factorials; /* lg n!, the sum of hold_lg(i) for i to n, as far as it has been asked */
 
@@ -121,6 +122,7 @@ typedef struct {
 
 typedef struct Rings {
     TurnReader peer;
+    Membrane *membrane;
     bool reading;
     size_t predicted, unsupported;
     size_t kinds, first;         /* the kinds a symbol can be; as a knower, the medium's symbols first to first + kinds - 1 are they */

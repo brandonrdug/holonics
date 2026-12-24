@@ -652,6 +652,7 @@ static void close_turns(Rings *r, size_t B, const Met *mets, const size_t *fins,
         if (wait[b].began != NONE) /* the turn began after a symbol that was none of the rings' kinds */
             named_more(&f->before, wait[b].began), others_room(r, wait[b].began), r->o_began[wait[b].began]++;
         if (wait[b].after != NONE) named_more(&f->after, wait[b].after);
+        if (r->membrane) membrane_stream_fig(r->membrane, c);
         r->closed = c, r->heard_close = true;
     }
     for (; r->laid < r->n_figure; r->laid++) { /* a figure founded: its counts laid on the card, at nought */
@@ -859,6 +860,12 @@ static void wait_turn(Rings *r) {
         bool price = r->peer.read(r->peer.self, r->turn, n, r->ring[0].period, true);
         r->predicted = price ? blind_name(r, r->n_wait) : NONE;
     }
+    if (r->membrane && r->zoned) {
+        size_t *tx = nought(n, sizeof *tx);
+        for (size_t i = 0; i < n; i++) tx[i] = r->turn[i].kind;
+        membrane_stream_turn(r->membrane, tx, n, r->ring[0].period, r->kinds, true);
+        free(tx);
+    }
     r->wait[r->n_wait++] = (Waiting){upper_place(r), r->began, NONE, 0};
     r->n_turn = 0, r->closed = NONE, r->wait_closed = true;
     if (r->n_wait >= (batch ? batch : 1)) settle_once(r);
@@ -1060,6 +1067,7 @@ static void tier_sync(Rings *r) { /* the tier that names where the rings stand: 
 
 void rings_other(Rings *r, size_t sym, bool learns) {
     if (r->reading) return_turn(r, sym, learns);
+    if (r->membrane) membrane_stream_sym(r->membrane, sym, learns);
     if (r->timed) entry_observe(r, sym, learns);
     if (r->names) tier_sync(r), rings_other(r->names, sym, learns);
     r->q_said = false;
@@ -1100,9 +1108,16 @@ void rings_follow(Rings *r, size_t sym) {
             given[f] = ring_aligned(r->live[f << 1], r->live[(f << 1) + 1] - least);
             if (pop_mask && (r->figure[f].grade_mask & pop_mask) && given[f]) pop_any++;
         }
-        if (pop_mask && pop_any)
+        if (pop_mask && pop_any) {
             for (size_t f = 0; f < F; f++)
                 if (!(r->figure[f].grade_mask & pop_mask)) given[f] = 0;
+        } else if (!pop_mask && r->membrane && r->membrane->episodes) {
+            size_t *mtilt = nought(F, sizeof *mtilt);
+            if (membrane_query_figure_tilt(r->membrane, F, mtilt))
+                for (size_t f = 0; f < F; f++)
+                    given[f] = hold_product(given[f], mtilt[f], "a membrane figure tilt") >> HOLD_FRACTION;
+            free(mtilt);
+        }
         r->saying = simplex_pick_of(r->mouth, given, F);
         free(given);
     }
@@ -1120,6 +1135,7 @@ void rings_follow(Rings *r, size_t sym) {
 
 void rings_rest(Rings *r) {
     if (r->reading) return_turn(r, NONE, false);
+    if (r->membrane) membrane_stream_rest(r->membrane);
     r->gap = 0, r->origin = r->composed = false;
     if (r->names) rings_rest(r->names);
     r->q_said = false, r->whole = false, r->n_turn = 0, r->saying = NONE, r->other = r->closed = r->began = NONE, deal(r); }
@@ -1163,6 +1179,12 @@ void rings_heed(Rings *r, size_t sym) {
             if (r->peer.read) {
                 r->reading = true, r->predicted = NONE;
                 (void)r->peer.read(r->peer.self, r->heeded, n, r->ring[0].period, false);
+            }
+            if (r->membrane) {
+                size_t *tx = nought(n, sizeof *tx);
+                for (size_t i = 0; i < n; i++) tx[i] = r->heeded[i].kind;
+                membrane_stream_turn(r->membrane, tx, n, r->ring[0].period, r->kinds, false);
+                free(tx);
             }
             r->heeded_as = room_for(r->heeded_as, &r->heeded_as_cap, n, sizeof *r->heeded_as);
             memcpy(r->heeded_as, r->heeded, n * sizeof *r->heeded), heard_turn(r, r->heeded_as, n), zoned_turn(r, r->heeded, n);

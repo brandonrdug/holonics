@@ -95,6 +95,7 @@ static void instance(Athena *a) {
         a->cs.first = r->first, a->cs.banded = r->kinds;
         a->hearing = &a->comparisons;
         r->peer = hearing_init(a->hearing,r->kinds,a->eye ? a->eye : a->card);
+        r->membrane = &a->membrane;
         a->hearing->turns = r;
         a->hearing->rule = VOTE_COVERAGE;
         r->timed = r->relative = a->entrances.relative = true;
@@ -345,15 +346,16 @@ static void passed_in(void *file) { consumed(&(Io){file, false}); }
 
 void athena_io(Io *io, Athena *a) {
     Made m = a->made;
-    static_assert(sizeof ATHENA_FORMAT == sizeof ATHENA_STATE8 && sizeof ATHENA_FORMAT == sizeof ATHENA_PREVIOUS &&
-                  sizeof ATHENA_FORMAT == sizeof ATHENA_LEGACY);
+    static_assert(sizeof ATHENA_FORMAT == sizeof ATHENA_STATE9 && sizeof ATHENA_FORMAT == sizeof ATHENA_STATE8 &&
+                  sizeof ATHENA_FORMAT == sizeof ATHENA_PREVIOUS && sizeof ATHENA_FORMAT == sizeof ATHENA_LEGACY);
     char tag[] = ATHENA_FORMAT;
     io_bytes(io,tag,sizeof tag);
     bool legacy = !memcmp(tag,ATHENA_LEGACY,sizeof tag);
     bool previous = !memcmp(tag,ATHENA_PREVIOUS,sizeof tag);
     bool state8 = !memcmp(tag,ATHENA_STATE8,sizeof tag);
-    if (!legacy && !previous && !state8 && memcmp(tag,ATHENA_FORMAT,sizeof tag)) refuse("an unknown instance format");
-    a->loaded_format = io->out ? ATHENA_FORMAT : legacy ? ATHENA_LEGACY : previous ? ATHENA_PREVIOUS : state8 ? ATHENA_STATE8 : ATHENA_FORMAT;
+    bool state9 = !memcmp(tag,ATHENA_STATE9,sizeof tag);
+    if (!legacy && !previous && !state8 && !state9 && memcmp(tag,ATHENA_FORMAT,sizeof tag)) refuse("an unknown instance format");
+    a->loaded_format = io->out ? ATHENA_FORMAT : legacy ? ATHENA_LEGACY : previous ? ATHENA_PREVIOUS : state8 ? ATHENA_STATE8 : state9 ? ATHENA_STATE9 : ATHENA_FORMAT;
     size_t *word[] = {&m.levels, &m.places, &m.kinds, &m.first};
     bool *truth[] = {&m.sight, &m.bound, &m.bare};
     for (size_t i = 0; i < sizeof word / sizeof *word; i++) io_size(io, word[i]);
@@ -402,6 +404,10 @@ void athena_io(Io *io, Athena *a) {
     if (io->out || (!previous && !legacy)) {
         if (told) a->organ(a, io->file, "causal");
         causal_io(io, &a->cf);
+    }
+    if (a->made.sight && (io->out || (!state9 && !state8 && !previous && !legacy))) {
+        if (told) a->organ(a, io->file, "membrane");
+        membrane_io(io, &a->membrane);
     }
     io_word(io, "whole");
     if (told) a->organ(a, io->file, NULL);
@@ -454,6 +460,7 @@ size_t athena_say(Athena *a) { return holarchy_say(&a->h); }
 void athena_free(Athena *a) {
     free(a->knower_name), free(a->ledger);
     if (a->hearing == &a->comparisons) hearing_free(a->hearing);
+    membrane_free(&a->membrane);
     cadence_free(&a->entrances);
     steps_free(&a->st), counters_free(&a->cs), causal_free(&a->cf), holarchy_registers_free(&a->reg), holarchy_free(&a->h), rings_free(&a->rings), simplex_free(&a->mouth);
     card_close(a->eye);

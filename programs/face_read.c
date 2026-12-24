@@ -2687,6 +2687,122 @@ static void check_phase12(void) {
     }
 }
 
+static void check_phase13(void) {
+    /* Live Athena cross-modal Membrane integration: persistence ("athena-state-a"),
+     * Sensory->Multi-Word readout, Symbolic->Sensory figure tilt, and zero-shot
+     * Audio->Shared-Word->Vision figure translation with zero direct audio-image pairs. */
+    Crew *crew = crew_open(1);
+    Card *card = card_here();
+    Made m = {.levels = 2, .places = 1, .kinds = 8, .first = 0, .sight = true, .bound = true};
+    Athena a;
+    athena_init(&a, crew, card, m);
+    athena_know(&a, NULL, NULL);
+
+    unsigned char visA[64], visB[64], audA[64], audB[64];
+    for (size_t y = 0; y < 8; y++) for (size_t x = 0; x < 8; x++) {
+        bool in = y >= 1 && y <= 6 && x >= 1 && x <= 6;
+        visA[y * 8 + x] = (in && (y == 1 || y == 6 || x == 1 || x == 6)) ? 7 : 0;
+        visB[y * 8 + x] = (in && (x == y || x == y + 1)) ? 7 : 0;
+        audA[y * 8 + x] = (y == 0 || y == 7) ? 0 : (unsigned char)((x + (y >> 1)) % 6);
+        audB[y * 8 + x] = (y == 0 || y == 7) ? 0 : (unsigned char)((7 - x + (y >> 1)) % 6);
+    }
+    /* Stream: two disjoint modalities bound ONLY through shared multi-byte words "alpha"/"beta".
+     * Include slight 1-px deterministic jitter (like world()) so Rings discovers true 8x8 2D geometry. */
+    const unsigned char *pat[4] = {visA, visB, audA, audB};
+    const char *lbl[4] = {"alpha", "beta", "alpha", "beta"};
+    size_t stream_cap = 1 << 19, stream_len = 0;
+    unsigned char *stream = malloc(stream_cap);
+    if (!stream) refuse("phase 13 stream alloc");
+    for (size_t rep = 0; rep < 180; rep++) {
+        for (size_t step = 0; step < 4; step++) {
+            size_t idx = rep * 4 + step;
+            size_t k = (size_t)(__builtin_popcountll(idx * 13 + 1) + __builtin_popcountll(idx * 29 + 3)) & 3;
+            size_t sh = (size_t)__builtin_popcountll(idx * 7 + 5) & 1;
+            stream[stream_len++] = '\n';
+            for (size_t y = 0; y < 8; y++) for (size_t x = 0; x < 8; x++) {
+                size_t sx = (x + sh) & 7;
+                unsigned char v = pat[k][y * 8 + sx];
+                if ((idx * 7 + y * 3 + x * 5) % 29 == 0) v = (k < 2) ? (unsigned char)(7 - v) : (unsigned char)((v + 1) % 6);
+                stream[stream_len++] = v;
+            }
+            stream[stream_len++] = '\n';
+            size_t wl = strlen(lbl[k]);
+            memcpy(stream + stream_len, lbl[k], wl), stream_len += wl;
+            stream[stream_len++] = '\n';
+        }
+    }
+    athena_hear_places(&a, stream, stream_len);
+    free(stream);
+    if (!a.membrane.chart.levels || a.membrane.episodes < 16 || a.membrane.n_words < 2)
+        refuse("phase 13 live Athena membrane did not populate episodes and words");
+
+    /* Exact persistence across athena_save / athena_load ("athena-state-a"). */
+    char path[96];
+    snprintf(path, sizeof path, "/tmp/athena-p13-%ld.state", (long)getpid());
+    athena_save(&a, path);
+    Athena a2;
+    athena_init(&a2, crew, card, m);
+    athena_know(&a2, NULL, NULL);
+    athena_load(&a2, path);
+    remove(path);
+    if (a2.membrane.n_protos != a.membrane.n_protos || a2.membrane.n_words != a.membrane.n_words ||
+        a2.membrane.episodes != a.membrane.episodes || a2.membrane.lex_n != a.membrane.lex_n)
+        refuse("phase 13 athena_save/load altered live Membrane state");
+
+    size_t id_alpha = membrane_intern(&a2.membrane, (const unsigned char *)"alpha", 5, false);
+    size_t id_beta = membrane_intern(&a2.membrane, (const unsigned char *)"beta", 4, false);
+    if (id_alpha == NONE || id_beta == NONE) refuse("phase 13 lost shared words across reload");
+
+    /* 1. Live Sensory -> Multi-Byte Word readout on reloaded Athena. */
+    holarchy_ask(&a2.h, true);
+    holarchy_reset(&a2.h);
+    holarchy_hear(&a2.h, '\n');
+    for (size_t i = 0; i < 64; i++) holarchy_hear(&a2.h, audA[i]);
+    size_t top_id[2] = {NONE, NONE};
+    Ratio top_sc[2] = {{0, 0}, {0, 0}};
+    if (!membrane_query_words(&a2.membrane, top_id, top_sc, 2) || top_id[0] != id_alpha)
+        refuse("phase 13 live Sensory->Word failed on audA -> alpha");
+
+    holarchy_reset(&a2.h);
+    holarchy_hear(&a2.h, '\n');
+    for (size_t i = 0; i < 64; i++) holarchy_hear(&a2.h, audB[i]);
+    if (!membrane_query_words(&a2.membrane, top_id, top_sc, 2) || top_id[0] != id_beta)
+        refuse("phase 13 live Sensory->Word failed on audB -> beta");
+
+    /* 2. Live Multi-Word Symbolic -> Sensory figure tilt ("alpha " vs "beta "). */
+    size_t F = a2.rings.n_figure;
+    if (F < 2) refuse("phase 13 rings founded too few figures");
+    size_t *tiltA = nought(F, sizeof *tiltA), *tiltB = nought(F, sizeof *tiltB);
+    holarchy_reset(&a2.h);
+    for (const char *p = "alpha "; *p; p++) holarchy_hear(&a2.h, (unsigned char)*p);
+    if (!membrane_query_figure_tilt(&a2.membrane, F, tiltA))
+        refuse("phase 13 Symbolic->Sensory figure tilt did not activate on 'alpha '");
+    holarchy_reset(&a2.h);
+    for (const char *p = "beta "; *p; p++) holarchy_hear(&a2.h, (unsigned char)*p);
+    if (!membrane_query_figure_tilt(&a2.membrane, F, tiltB))
+        refuse("phase 13 Symbolic->Sensory figure tilt did not activate on 'beta '");
+
+    /* 3. Live Zero-Shot Cross-Modal Audio -> Shared Word -> Visual Figure translation! */
+    size_t *tilt_zs = nought(F, sizeof *tilt_zs);
+    holarchy_reset(&a2.h);
+    holarchy_hear(&a2.h, '\n');
+    for (size_t i = 0; i < 64; i++) holarchy_hear(&a2.h, audA[i]);
+    if (!membrane_query_figure_tilt(&a2.membrane, F, tilt_zs))
+        refuse("phase 13 zero-shot Audio->Vision figure tilt did not activate");
+    size_t best_bin_A = 0, best_bin_B = 0;
+    size_t bin_mask = (size_t)1 << 2;
+    for (size_t f = 0; f < F; f++) {
+        if (!(a2.rings.figure[f].grade_mask & bin_mask)) continue;
+        if (tiltA[f] > tiltB[f] && tilt_zs[f] > best_bin_A) best_bin_A = tilt_zs[f];
+        if (tiltB[f] > tiltA[f] && tilt_zs[f] > best_bin_B) best_bin_B = tilt_zs[f];
+    }
+    if (!best_bin_A || best_bin_A <= best_bin_B)
+        refuse("phase 13 zero-shot audA did not selectively tilt visual alpha figures over beta");
+
+    free(tiltA), free(tiltB), free(tilt_zs);
+    athena_free(&a2), athena_free(&a), card_close(card), crew_close(crew);
+}
+
 static void check_stage11e(void) {
     bool sep[256], rest[256];
     size_t said[256];
@@ -3108,6 +3224,7 @@ int main(int argc,char **argv) {
         check_stage11c(false);
         check_stage11e();
         check_phase12();
+        check_phase13();
         return 0;
     }
     if (argc<3 || argc>3+LAWS)
@@ -3124,8 +3241,9 @@ int main(int argc,char **argv) {
     char version[sizeof ATHENA_FORMAT];
     size_t m[7];
     if (!f || fread(version,1,sizeof version,f)!=sizeof version ||
-        (memcmp(version,ATHENA_FORMAT,sizeof version) && memcmp(version,ATHENA_STATE8,sizeof version) &&
-         memcmp(version,ATHENA_PREVIOUS,sizeof version) && memcmp(version,ATHENA_LEGACY,sizeof version)) ||
+        (memcmp(version,ATHENA_FORMAT,sizeof version) && memcmp(version,ATHENA_STATE9,sizeof version) &&
+         memcmp(version,ATHENA_STATE8,sizeof version) && memcmp(version,ATHENA_PREVIOUS,sizeof version) &&
+         memcmp(version,ATHENA_LEGACY,sizeof version)) ||
         fread(m,sizeof *m,7,f)!=7 || m[0]!=2 || fclose(f)) refuse("a two-level state");
     Made made={m[0],m[1],m[2],m[3],m[4]!=0,m[5]!=0,m[6]!=0};
     Athena a;

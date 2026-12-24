@@ -27,8 +27,8 @@ import reads
 
 
 HEADER = b"file\toctets\tsha256\tsegment\tfrom\tto\tmoments\n"
-FORMAT = b"athena-state-9\0"
-PREVIOUS = b"athena-state-8\0"
+FORMAT = b"athena-state-a\0"
+PREVIOUS = b"athena-state-9\0"
 
 
 def history(state):
@@ -42,7 +42,7 @@ def history(state):
     exterior = (state/"heard.tsv").read_bytes()
     layout = struct.Struct("@12N")
     with (state/"state").open("rb") as f:
-        if f.read(len(FORMAT)) not in (FORMAT, PREVIOUS, b"athena-state-7\0", b"athena-state-6\0"):
+        if f.read(len(FORMAT)) not in (FORMAT, PREVIOUS, b"athena-state-8\0", b"athena-state-7\0", b"athena-state-6\0"):
             raise ValueError("unknown instance format")
         head = f.read(layout.size)
         if len(head) != layout.size:

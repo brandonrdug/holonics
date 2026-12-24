@@ -453,6 +453,10 @@ static void run_status(const char *dir) {
                                  k,f.losses,f.trials,e.wins,e.losses,g.wins,g.losses);
         }
     }
+    if (a.membrane.chart.levels)
+        printf("membrane: chart %zux%zu, %zu protos, %zu words (%zu lex), %zu episodes, %zu seq vertices\n",
+               a.membrane.chart.times, a.membrane.chart.channels, a.membrane.n_protos,
+               a.membrane.n_words, a.membrane.lex_n, a.membrane.episodes, a.membrane.seq.n_v);
     printf("returns: %zu predictions, %zu correct, %zu distinctions, %zu contacts, %zu roles; entrances: %zu distinctions, peak %zu\n",
            a.reg.offered,a.reg.arrived,a.reg.condition.address.n_nodes,a.reg.cross.n_nodes,
            a.reg.role.address.n_nodes,a.entrances.rate.address.n_nodes,a.entrances.peak);

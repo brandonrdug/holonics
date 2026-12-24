@@ -3380,7 +3380,8 @@ static void moment_launched(Simplex *s, size_t n, const size_t *place, const siz
             cnt[i] = r - off[i];
         }
         if (r < R) refuse("a junction lent to a place out of the moment's order");
-        memcpy(cnt + n, L->lend, R * J_WORDS * sizeof *L->lend), memcpy(cnt + n + R * J_WORDS, L->lend_w, W * sizeof *L->lend_w);
+        if (R) memcpy(cnt + n, L->lend, R * J_WORDS * sizeof *L->lend);
+        if (W) memcpy(cnt + n + R * J_WORDS, L->lend_w, W * sizeof *L->lend_w);
         size_t told = product(product(n, o->most_told, "what is told"), sum(np << 1, 1, "what is told"), "what is told");
         span_holds(L, S_LENT, sum(all, told, "what is lent")), card_put(card, L->span[S_LENT], L->lend_h, words(all));
         o->lent_off = L->span[S_LENT], o->lent_n = o->lent_off + words(n), o->lent = o->lent_n + words(n);

@@ -58,10 +58,52 @@ typedef struct {
     size_t n_words, words_cap;
     size_t *word_slot;  /* direct map sym_id -> slot (NONE if absent) */
     size_t word_slot_cap;
+
+    /* Exact deterministic byte-span lexicon (sym_id <-> token bytes) */
+    unsigned char *lex_buf;
+    size_t lex_buf_len, lex_buf_cap;
+    size_t *lex_off, *lex_len, lex_n, lex_cap;
+    size_t *lex_ht, lex_ht_cap;
+
+    /* Live streaming episode bridge (synchronized with Rings turns & stream symbols) */
+    size_t max_turns;
+    word *ep_feats;
+    size_t *ep_protos, ep_len, ep_cap, ep_grade, ep_gmask;
+    bool ep_collecting, ep_expect_words, ep_saw_tok;
+    size_t ep_blank_eol;
+    unsigned char tok[1 << (1 + 1 + 1 + 1 + 1)];
+    size_t tok_len;
+    size_t *ep_words, ep_n_words, ep_words_cap;
+    size_t *pre_words, pre_n_words, pre_words_cap;
+    size_t *pend_proto, pend_head, pend_tail, pend_cap;
+    size_t *fig_proto, fig_proto_cap;
+
+    /* Read-only live query state (populated when learn == false, cleared on rest) */
+    word *q_feats;
+    size_t *q_protos, q_len, q_cap, q_grade, q_gmask;
+    size_t *q_words, q_n_words, q_words_cap;
+    unsigned char q_tok[1 << (1 + 1 + 1 + 1 + 1)];
+    size_t q_tok_len;
 } Membrane;
 
 void membrane_init(Membrane *m, Chart chart, size_t kinds, size_t max_protos, size_t max_words);
 void membrane_free(Membrane *m);
+void membrane_io(Io *io, Membrane *m);
+
+/* Exact deterministic token interning (zero collisions, zero magic constants). */
+size_t membrane_intern(Membrane *m, const unsigned char *bytes, size_t len, bool create);
+const unsigned char *membrane_spell(const Membrane *m, size_t sym_id, size_t *len_out);
+
+/* Live unified stream hooks (called by Rings / Athena during both hearing and reading). */
+void membrane_stream_turn(Membrane *m, const size_t *turn, size_t n, size_t period, size_t kinds, bool learn);
+void membrane_stream_fig(Membrane *m, size_t fig);
+void membrane_stream_sym(Membrane *m, size_t sym, bool learn);
+void membrane_stream_rest(Membrane *m);
+
+/* Live cross-modal query & generation helpers (read-only). */
+size_t membrane_query_words(Membrane *m, size_t *sym_ids_out, Ratio *scores_out, size_t max_k);
+bool membrane_figure_tilt(Membrane *m, const size_t *words, size_t n_words, size_t n_fig, size_t *fig_tilt_out);
+bool membrane_query_figure_tilt(Membrane *m, size_t n_fig, size_t *fig_tilt_out);
 
 /* Gauge-invariant contact feature projection (contrast + dyadic Levy areas) and distinct-level grade. */
 void membrane_frame(const Membrane *m, const size_t *turn, word *out_feat, size_t *grade_out);
