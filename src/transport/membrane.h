@@ -74,7 +74,8 @@ typedef struct {
     unsigned char tok[1 << (1 + 1 + 1 + 1 + 1)];
     size_t tok_len;
     size_t *ep_words, ep_n_words, ep_words_cap;
-    size_t *pre_words, pre_n_words, pre_words_cap;
+    unsigned char pre_line[1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)];
+    size_t pre_line_len;
     size_t *pend_proto, pend_head, pend_tail, pend_cap;
     size_t *fig_proto, fig_proto_cap;
 

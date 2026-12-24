@@ -7,6 +7,7 @@
 enum {
     MEM_TOK_MAX = 1 << (1 + 1 + 1 + 1 + 1),
     MEM_EP_MAX = 1 << (1 + 1 + 1 + 1 + 1 + 1),
+    MEM_PRE_MAX = 1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1),
     MEM_DEFAULT_PROTOS = 1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1),
     MEM_DEFAULT_WORDS = 1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1),
 };
@@ -80,7 +81,7 @@ void membrane_free(Membrane *m) {
     }
     free(m->words), free(m->word_slot);
     free(m->lex_buf), free(m->lex_off), free(m->lex_len), free(m->lex_ht);
-    free(m->ep_feats), free(m->ep_protos), free(m->ep_words), free(m->pre_words);
+    free(m->ep_feats), free(m->ep_protos), free(m->ep_words);
     free(m->pend_proto), free(m->fig_proto);
     free(m->q_feats), free(m->q_protos), free(m->q_words);
     *m = (Membrane){0};
@@ -717,9 +718,24 @@ static void close_pending_episode(Membrane *m) {
         return;
     }
     flush_ep_tok(m, &m->ep_words, &m->ep_n_words, &m->ep_words_cap, true);
-    const size_t *w = m->ep_n_words ? m->ep_words : m->pre_words;
-    size_t nw = m->ep_n_words ? m->ep_n_words : m->pre_n_words;
-    commit_precomputed(m, m->ep_feats, m->ep_protos, m->ep_len, m->ep_grade, m->ep_gmask, w, nw);
+    /* Only intern preceding-line tokens when an actual sensory episode commits with no
+     * trailing symbolic passage — reserving 100% of lexicon slots for grounded vocabulary. */
+    if (!m->ep_n_words && m->pre_line_len) {
+        size_t i = 0;
+        while (i < m->pre_line_len && m->ep_n_words < MEM_EP_MAX) {
+            while (i < m->pre_line_len && (size_t)m->pre_line[i] <= (size_t)' ') i++;
+            size_t s = i;
+            while (i < m->pre_line_len && (size_t)m->pre_line[i] > (size_t)' ') i++;
+            if (i > s) {
+                size_t id = membrane_intern(m, m->pre_line + s, i - s, true);
+                if (id != NONE) {
+                    m->ep_words = nought_for(m->ep_words, &m->ep_words_cap, add_sz(m->ep_n_words, 1), sizeof(size_t));
+                    m->ep_words[m->ep_n_words++] = id;
+                }
+            }
+        }
+    }
+    commit_precomputed(m, m->ep_feats, m->ep_protos, m->ep_len, m->ep_grade, m->ep_gmask, m->ep_words, m->ep_n_words);
     m->ep_len = m->ep_grade = m->ep_gmask = m->ep_n_words = m->ep_blank_eol = m->tok_len = 0;
     m->ep_collecting = m->ep_expect_words = m->ep_saw_tok = false;
 }
@@ -756,10 +772,7 @@ void membrane_stream_turn(Membrane *m, const size_t *turn, size_t n, size_t peri
     }
     if (learn) {
         if (m->ep_expect_words) close_pending_episode(m);
-        if (!m->ep_collecting) {
-            flush_ep_tok(m, &m->pre_words, &m->pre_n_words, &m->pre_words_cap, true);
-            m->ep_collecting = true;
-        }
+        if (!m->ep_collecting) m->ep_collecting = true;
         if (m->ep_len >= m->max_turns) close_pending_episode(m), m->ep_collecting = true;
         if (m->ep_len >= m->ep_cap) {
             size_t ncap = room_past(add_sz(m->ep_len, 1));
@@ -831,7 +844,7 @@ void membrane_stream_sym(Membrane *m, size_t sym, bool learn) {
             if (eol) {
                 if (m->ep_saw_tok || m->ep_n_words || m->ep_blank_eol) {
                     close_pending_episode(m);
-                    m->pre_n_words = 0;
+                    m->pre_line_len = 0;
                 } else {
                     m->ep_blank_eol = 1;
                 }
@@ -839,12 +852,8 @@ void membrane_stream_sym(Membrane *m, size_t sym, bool learn) {
         }
         return;
     }
-    if (!sep) {
-        if (m->tok_len < MEM_TOK_MAX) m->tok[m->tok_len++] = (unsigned char)sym;
-    } else {
-        flush_ep_tok(m, &m->pre_words, &m->pre_n_words, &m->pre_words_cap, true);
-        if (eol) m->pre_n_words = 0;
-    }
+    if (eol) m->pre_line_len = 0;
+    else if (m->pre_line_len < MEM_PRE_MAX) m->pre_line[m->pre_line_len++] = (unsigned char)sym;
 }
 
 void membrane_stream_rest(Membrane *m) {
@@ -908,7 +917,10 @@ bool membrane_query_figure_tilt(Membrane *m, size_t n_fig, size_t *fig_tilt_out)
 static void io_ratio(Io *io, Ratio *r) { io_size(io, &r->up), io_size(io, &r->down); }
 
 void membrane_io(Io *io, Membrane *m) {
-    io_word(io, "membrane");
+    char mtag[] = "membran2";
+    io_bytes(io, mtag, sizeof mtag);
+    bool v1 = !memcmp(mtag, "membrane", sizeof mtag);
+    if (!v1 && memcmp(mtag, "membran2", sizeof mtag)) refuse("an unknown membrane section");
     bool active = m->chart.levels != 0;
     io_bool(io, &active);
     if (!active) {
@@ -998,8 +1010,17 @@ void membrane_io(Io *io, Membrane *m) {
     io_size(io, &m->ep_blank_eol), io_size(io, &m->tok_len);
     if (m->tok_len) io_bytes(io, m->tok, m->tok_len);
     io_size(io, &m->ep_n_words), io_fixed(io, &m->ep_words, m->ep_n_words, sizeof(size_t));
-    io_size(io, &m->pre_n_words), io_fixed(io, &m->pre_words, m->pre_n_words, sizeof(size_t));
-    if (!io->out) m->ep_words_cap = m->ep_n_words, m->pre_words_cap = m->pre_n_words;
+    if (!io->out) m->ep_words_cap = m->ep_n_words;
+    if (v1) {
+        size_t skip_n = 0, *skip = NULL;
+        io_size(io, &skip_n), io_fixed(io, &skip, skip_n, sizeof(size_t));
+        free(skip);
+        m->pre_line_len = 0;
+    } else {
+        io_size(io, &m->pre_line_len);
+        if (m->pre_line_len > MEM_PRE_MAX) refuse("a membrane pre-line past its bound");
+        if (m->pre_line_len) io_bytes(io, m->pre_line, m->pre_line_len);
+    }
 
     size_t n_pend = io->out ? m->pend_tail - m->pend_head : 0;
     io_size(io, &n_pend);

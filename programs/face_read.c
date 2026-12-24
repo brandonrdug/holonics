@@ -2710,9 +2710,15 @@ static void check_phase13(void) {
      * Include slight 1-px deterministic jitter (like world()) so Rings discovers true 8x8 2D geometry. */
     const unsigned char *pat[4] = {visA, visB, audA, audB};
     const char *lbl[4] = {"alpha", "beta", "alpha", "beta"};
-    size_t stream_cap = 1 << 19, stream_len = 0;
+    size_t stream_cap = 1 << 20, stream_len = 0;
     unsigned char *stream = malloc(stream_cap);
     if (!stream) refuse("phase 13 stream alloc");
+    /* Prepend 3,000 distinct ungrounded prose words (exceeding MEM_DEFAULT_WORDS=2048) to
+     * prove grounded-only lexicon interning suffers zero starvation on mixed text+sensory streams. */
+    for (size_t u = 0; u < 3000; u++) {
+        int n_w = snprintf((char *)stream + stream_len, stream_cap - stream_len, "ungrounded_%zu%c", u, (u & 7) == 7 ? '\n' : ' ');
+        if (n_w > 0) stream_len += (size_t)n_w;
+    }
     for (size_t rep = 0; rep < 180; rep++) {
         for (size_t step = 0; step < 4; step++) {
             size_t idx = rep * 4 + step;
