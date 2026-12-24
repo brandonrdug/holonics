@@ -2,6 +2,8 @@
    Integrates Astra's Phase 9 consultation Witness theorems with Stage 9.A
    production receiver-equivalence, incidence-separation, and post-rest exit
    conservation invariants. -/
+set_option autoImplicit false
+
 namespace HolonicsResearch.HNN.ReceiverWitness
 
 /-- A finite list of resolved witnesses. A censored window is not a return. -/
@@ -176,5 +178,13 @@ theorem exit_budgets_zero_other (rem m0 m1 : Nat) (hpos : 0 < m0 + m1) :
     rw [Nat.mul_add]
     omega
   exact (Nat.mul_left_cancel hpos hcomb).symm
+
+#print axioms push_potential
+#print axioms conditional_odds
+#print axioms one_missing_coordinate
+#print axioms literal_precedes_projection
+#print axioms projection_fires_only_when_literal_absent
+#print axioms incidence_separates_swap
+#print axioms exit_budgets_zero_other
 
 end HolonicsResearch.HNN.ReceiverWitness

@@ -5,6 +5,8 @@
    3. Witness-indexed pooling deduplication and enumeration-order commutativity.
    4. Canonical largest-remainder allocation: quadratic swap optimality and zero-weight safety.
    5. Exact 2x2x2 three-way binary contrast cube reconstruction from pairwise margins + n000. -/
+set_option autoImplicit false
+
 namespace HolonicsResearch.HNN.Stage9BProofs
 
 /-- Immutable shared store with copy-on-write split-before-update:
@@ -144,5 +146,12 @@ theorem cube_parity_shift_preserves_margins
     d010 + d110 = c010 + c110 ∧ d011 + d111 = c011 + c111 := by
   dsimp only
   omega
+
+#print axioms split_update_isolates_others
+#print axioms spend_overlay_isolates_shared_edge
+#print axioms witness_dedup_no_double_charge
+#print axioms largest_remainder_swap_optimal
+#print axioms cube_reconstruct_exact
+#print axioms cube_parity_shift_preserves_margins
 
 end HolonicsResearch.HNN.Stage9BProofs

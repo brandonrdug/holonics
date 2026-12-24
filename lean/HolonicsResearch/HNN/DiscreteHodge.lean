@@ -1,9 +1,10 @@
 /-
   Discrete Hodge orthogonality and oriented circulation on V = Fin n.
   Core Lean 4 only: no imports, no sorry, no custom axioms.
-  `#print axioms` may list Lean's standard propext / Quot.sound (via omega, funext).
-  Note: written without access to a Lean toolchain, so not yet machine-checked.
+  Machine-checked via `lake build HolonicsResearch.HNN.DiscreteHodge`.
+  `#print axioms` lists only Lean's standard propext / Quot.sound.
 -/
+set_option autoImplicit false
 
 namespace HodgeCirculation
 

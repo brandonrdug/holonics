@@ -1,18 +1,20 @@
 /* field.h: unified 4-mode multi-fiber field over an immutable Simplex snapshot, plain C23 for cores and card.
  *
- * All fibers read the identical frozen snapshot (vx, ex, fx, tally, tube, shared immutable remainder-stack root).
- * Free navigation and proposal debit only lane-private sparse spend overlays (edge deltas, vertex totals/tops, depth
- * tally deltas) and pop down private cursors/spills over the shared root without touching shared storage.
+ * All fibers read the identical frozen snapshot (vx, ex, fx, tally, tube, ground Fenwick sums, shared immutable
+ * remainder-stack root). Free navigation and proposal debit only lane-private sparse spend overlays (edge deltas,
+ * vertex totals/tops, depth tally deltas) and pop down private cursors/spills over the shared root without touching
+ * shared storage.
  * Direction, provenance, and write authority are strictly separated:
  *   - FIBER_OBSERVE  : world-clamped reception -> emits external commit delta
  *   - FIBER_NAVIGATE : free internal rollout   -> private spend overlay, zero persistent credit
  *   - FIBER_PROBE    : frozen-state evaluation -> clamped pricing, zero persistent credit
- *   - FIBER_PROPOSE  : free candidate emission -> records generation-stamped OPEN episode; requires distinct
- *                      PROV_EXTERNAL seal to commit (peer echoes and self-seals are denied; rejects close cleanly
- *                      without replaying the continuation as accepted hearing).
- * Peer messages travel through double-buffered mailboxes sorted canonically by (target_id, sender_id, seq)
- * and tagged PROV_PEER. Authorized external commits reduce in canonical ascending logical_id order, independent
- * of physical lane order.
+ *   - FIBER_PROPOSE  : free candidate emission -> records generation- and snapshot-stamped OPEN episode; requires
+ *                      distinct PROV_EXTERNAL seal on the active snapshot to commit (peer echoes, self-seals,
+ *                      stale snapshots, and recycled generations are denied; rejects close cleanly without
+ *                      replaying the continuation as accepted hearing).
+ * Peer messages travel through double-buffered target-generation-stamped mailboxes sorted canonically by
+ * (target_id, sender_id, seq) and tagged PROV_PEER. Authorized external commits reduce in canonical
+ * (opening_epoch, logical_id, episode_id, sub_seq) order, independent of physical lane order and seal arrival order.
  */
 #ifndef SIMPLEX_FIELD_H
 #define SIMPLEX_FIELD_H
@@ -61,13 +63,13 @@ typedef struct { size_t depth, once_add, once_sub, twice_add, twice_sub; } Fiber
 typedef struct { size_t v, snap_gen, clock; } FiberOpening;
 
 typedef struct {
-    size_t sender_id, target_id, sender_gen, seq, sym, payload;
+    size_t sender_id, target_id, sender_gen, target_gen, seq, sym, payload;
     FiberProvenance provenance;
 } FiberMail;
 
 typedef struct {
     size_t origin_id, origin_gen, snap_gen, episode_id, seq_id, authority_id;
-    size_t commit_place, opening_clock, elapsed_ticks, pre_wave;
+    size_t commit_place, opening_clock, opening_epoch, elapsed_ticks, pre_wave;
     EpisodeState state;
     FiberVerdict verdict;
     bool committed;
@@ -99,39 +101,41 @@ typedef struct {
 } Fiber;
 
 typedef struct {
-    size_t logical_id, commit_place, step_seq, sub_seq, sym;
+    size_t logical_id, commit_place, step_seq, episode_id, sub_seq, sym;
 } FieldCommit;
 
 typedef struct {
     size_t wave, ground, n_ports, port_of_len, n_v, n_ex, n_fx;
     size_t tally_len, tube_len, tube_cells, root_len, deep_most, generation;
-    bool plain;
+    size_t banded, band_first, ground_len;
+    bool plain, resolved, ground_ordered;
     size_t *v_depth, *v_n, *v_edges, *v_edge_len, *v_faces, *v_face_len, *v_top, *v_last;
     size_t *e_port, *e_count, *f_child, *f_port;
     size_t *tally_once, *tally_twice;
     size_t *tube_carried, *tube_missed, *tube_row_off, *tube_row_len;
-    size_t *port_sym, *port_v, *port_of;
+    size_t *port_sym, *port_v, *port_of, *ground_sums;
     word *root_places;
     size_t d_v_depth, d_v_n, d_v_edges, d_v_edge_len, d_v_faces, d_v_face_len, d_v_top, d_v_last;
     size_t d_e_port, d_e_count, d_f_child, d_f_port;
     size_t d_tally_once, d_tally_twice;
     size_t d_tube_carried, d_tube_missed, d_tube_row_off, d_tube_row_len;
-    size_t d_port_sym, d_port_v, d_port_of, d_root_places;
+    size_t d_port_sym, d_port_v, d_port_of, d_ground_sums, d_root_places;
     bool on_card;
 } FieldSnap;
 
 /* Operands passed by value to field.card.c on both CPU stand-in and NVPTX card. */
 typedef struct {
-    size_t wave, ground, n_ports, port_of_len, n_v, tally_len, tube_len, root_len, deep_most, plain;
+    size_t wave, ground, n_ports, port_of_len, n_v, tally_len, tube_len, root_len, deep_most;
+    size_t plain, resolved, banded, band_first, ground_len, sparse;
     size_t n_lanes, steps;
-    size_t act_stride, port_stride, spill_stride, se_stride, sv_stride, st_stride;
+    size_t act_stride, port_stride, sp_stride, spill_stride, se_stride, sv_stride, st_stride;
     size_t v_depth, v_n, v_edges, v_edge_len, v_faces, v_face_len, v_top, v_last;
     size_t e_port, e_count, f_child, f_port;
     size_t tally_once, tally_twice;
     size_t tube_carried, tube_missed, tube_row_off, tube_row_len;
-    size_t port_sym, port_v, port_of, root_places;
+    size_t port_sym, port_v, port_of, ground_sums, root_places;
     size_t mode, clamped_sym, rem, root_cursor, spill, spill_len;
-    size_t act, act_len, prev, prev_len, chain, flow, drive;
+    size_t act, act_len, prev, prev_len, chain, flow, drive, ord_f, ord_p, sp_port, sp_flow;
     size_t se_v, se_e, se_d, n_se;
     size_t sv_v, sv_tot, sv_top, n_sv;
     size_t st_d, st_oa, st_os, st_ta, st_ts, n_st;
@@ -151,9 +155,11 @@ typedef struct {
     FieldCommit *pending;
     size_t n_pending, pend_cap, step_epoch;
     size_t accepted_episodes, rejected_episodes, expired_episodes;
-    size_t d_cap_lanes, d_cap_steps, d_cap_act, d_cap_ports, d_cap_spill, d_cap_se, d_cap_sv, d_cap_st;
+    bool force_sparse;
+    size_t d_cap_lanes, d_cap_steps, d_cap_act, d_cap_ports, d_cap_ord, d_cap_sp;
+    size_t d_cap_spill, d_cap_se, d_cap_sv, d_cap_st;
     size_t d_mode, d_clamped_sym, d_rem, d_root_cursor, d_spill, d_spill_len;
-    size_t d_act, d_act_len, d_prev, d_prev_len, d_chain, d_flow, d_drive;
+    size_t d_act, d_act_len, d_prev, d_prev_len, d_chain, d_flow, d_drive, d_ord_f, d_ord_p, d_sp_port, d_sp_flow;
     size_t d_se_v, d_se_e, d_se_d, d_n_se;
     size_t d_sv_v, d_sv_tot, d_sv_top, d_n_sv;
     size_t d_st_d, d_st_oa, d_st_os, d_st_ta, d_st_ts, d_n_st;
@@ -167,6 +173,7 @@ extern const CardLane field_lanes[];
 void field_init(Field *f, Card *card);
 void field_free(Field *f);
 void field_snap_freeze(Field *f, const Simplex *s);
+void field_set_sparse(Field *f, bool sparse);
 
 size_t field_fiber_add(Field *f, const Simplex *s, size_t logical_id, size_t commit_place, FiberMode mode);
 void field_fiber_recycle(Field *f, size_t idx, const Simplex *s, FiberMode mode);

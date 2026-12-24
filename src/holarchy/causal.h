@@ -56,11 +56,32 @@ enum {
     CF_TAG_SHARED   = 1 << (1 + 1 + 1),
     CF_TAG_SEPARATE = (1 << (1 + 1 + 1)) + 1,
     CF_TAG_OP_HEAD  = (1 << (1 + 1 + 1)) + 1 + 1,
+    CF_TAG_CONT_FULL   = (1 << (1 + 1 + 1)) + 1 + 1 + 1,
+    CF_TAG_CONT_PREV   = (1 << (1 + 1 + 1)) + (1 << (1 + 1)),
+    CF_TAG_CONT_STRUCT = (1 << (1 + 1 + 1)) + (1 << (1 + 1)) + 1,
+    CF_TAG_CONT_RECOND = (1 << (1 + 1 + 1)) + (1 << (1 + 1)) + 1 + 1,
+    CF_MAX_CONT_AGE    = (1 << (1 + 1 + 1)) - 1,
+    CF_CONT_EXIT_MAX   = 1 << (1 + 1),
+    CF_CONT_OPS        = 1 << (1 + 1 + 1),
     CF_MARK_MISS_RAW   = 1,
     CF_MARK_MISS_STRIP = 1 << 1,
     CF_MARK_HIT        = 1 << (1 + 1),
     CF_CUBE_CELLS      = 1 << (1 + 1 + 1),
     CF_HUB_OFFSET      = 1 << (1 << 1 << 1)
+};
+
+enum {
+    CF_CONT_IDLE = 0,
+    CF_CONT_ACTOR,
+    CF_CONT_OP,
+    CF_CONT_DEST
+};
+
+enum {
+    CF_CONT_MODE_JOINT = 0,
+    CF_CONT_MODE_OFF,
+    CF_CONT_MODE_ACTOR,
+    CF_CONT_MODE_NO_ORIGIN
 };
 
 typedef struct {
@@ -74,12 +95,30 @@ typedef struct {
     size_t exit_counts[1 + 1][CF_EXIT_KINDS];
 } CausalLaw;
 
+/* Joint continuation law P(u, side_a, next_op, dest, end, exit | frontier) plus explicit OUTSIDE. */
 typedef struct {
-    bool live, discharged, is_unary;
+    size_t obs, outside;
+    size_t hit[1 + 1];
+    size_t actor_end[1 + 1][CF_END_KINDS];
+    size_t op_id[1 + 1][CF_CONT_OPS];
+    size_t op_cnt[1 + 1][CF_CONT_OPS];
+    size_t op_conj[1 + 1][CF_CONT_OPS];
+    size_t op_same[1 + 1][CF_CONT_OPS];
+    size_t op_end[1 + 1][CF_CONT_OPS][CF_END_KINDS];
+    size_t dest_end[1 + 1][CF_CONT_OPS][CF_END_KINDS];
+    size_t dest_exit[1 + 1][CF_CONT_OPS][CF_EXIT_KINDS];
+} CausalContLaw;
+
+typedef struct {
+    size_t open_id, role_a, role_b, age_bin, span_len, open_op;
+} ContSnapCand;
+
+typedef struct {
+    bool live, discharged, is_unary, from_return;
     size_t fine_seq[CF_MAX_OPENER + 1 + 1];
     size_t seq_len, span_len;
     size_t role_a, role_b;
-    size_t open_clause, open_id;
+    size_t open_clause, open_id, clause_id;
 } CausalFace;
 
 typedef struct {
@@ -92,7 +131,7 @@ typedef struct {
     size_t n_open, open_cap, clause_tick, next_open_id;
     CausalTok *clause;
     size_t n_clause, clause_cap;
-    unsigned char *rbytes;
+    unsigned char *rbytes, *rmid;
     size_t rbytes_n, rbytes_cap;
     size_t *roff, *rlen, n_regs, regs_cap;
     unsigned char word[CF_MAX_WORD];
@@ -104,23 +143,53 @@ typedef struct {
     size_t exit_law[CF_MAX_OPEN];
     size_t exit_side[CF_MAX_OPEN];
     size_t n_exit_pend;
+    size_t prev_clause_op;
+    bool prev_clause_returned, cur_clause_returned;
+    size_t dis_a[CF_MAX_OPEN], dis_b[CF_MAX_OPEN], n_dis;
+    /* Frozen pre-clause frontier for prospective joint continuation learning & conditioning. */
+    bool snap_valid, snap_post_ret;
+    size_t snap_prev_op, snap_n_cand;
+    ContSnapCand snap_cand[CF_MAX_OPEN];
+    size_t snap_actor_reg, snap_actor_end;
+    size_t snap_op_id, snap_op_end;
+    size_t snap_dest_reg, snap_dest_end;
+    /* Active phased joint continuation hypothesis locked to one unresolved origin. */
+    size_t cont_phase, cont_origin, cont_actor, cont_op, cont_dest, cont_pos, cont_rem;
+    size_t cont_actor_end[CF_END_KINDS];
+    size_t cont_op_end[CF_END_KINDS];
+    size_t cont_end[CF_END_KINDS];
+    size_t cont_exit[CF_EXIT_KINDS];
+    size_t cont_exit_law[CF_CONT_EXIT_MAX];
+    size_t cont_exit_side[CF_CONT_EXIT_MAX];
+    size_t cont_exit_slot[CF_CONT_EXIT_MAX];
+    size_t n_cont_exit;
 } CausalPlace;
 
 typedef struct CausalFaces {
     struct Holarchy *h;
     struct Registers *reg;
-    Runs lex, op_trie, frames, law_idx;
+    Runs lex, op_trie, frames, law_idx, cont_idx;
     size_t *lex_n, n_lex, lex_cap, total_words;
     unsigned char *lex_mark, *lex_miss_sym;
+    unsigned char *op_bytes;
+    size_t op_bytes_n, op_bytes_cap;
+    size_t *op_off, *op_len, op_cap;
     size_t n_ops, n_frames, any_bin_sig;
     CausalLaw *laws;
     size_t n_laws, laws_cap, max_laws, max_vocab;
+    CausalContLaw *cont_laws;
+    size_t n_cont_laws, cont_laws_cap;
     size_t lead_hit[CF_BYTES], lead_miss[CF_BYTES];
     size_t lead_var[CF_BYTES], mid_seen[CF_BYTES];
+    size_t surv_opened;
     size_t surv_returned[CF_DELAY_BINS];
     size_t surv_displaced[CF_DELAY_BINS];
     size_t surv_censored[CF_DELAY_BINS];
-    CausalGate gate;
+    size_t surv_superseded[CF_DELAY_BINS];
+    size_t bytes_seen, bytes_eligible, words_seen, words_eligible;
+    size_t cont_attempts, cont_admitted, cont_declined;
+    size_t cont_mode;
+    CausalGate gate, cont_gate;
     CausalPlace *places;
     size_t n_places, places_cap, here;
     bool enabled;
@@ -157,6 +226,7 @@ typedef struct {
 void causal_cube_observe(CausalCube *c, bool x, bool y, bool z);
 bool causal_cube_cells(const CausalCube *c, size_t cell[CF_CUBE_CELLS]);
 void causal_cube_parity_range(const CausalCube *c, size_t *min_even, size_t *min_odd);
+bool causal_cube_support_closed(const CausalCube *c);
 bool causal_cube_factorizable(const CausalCube *c);
 size_t causal_cube_predict_z(const CausalCube *c, bool x, bool y, size_t scale);
 

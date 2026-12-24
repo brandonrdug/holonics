@@ -11,6 +11,8 @@
   Pure Lean 4 core (Init/Nat): zero Mathlib imports, zero sorry, zero custom axioms.
 -/
 
+set_option autoImplicit false
+
 namespace BoundaryDuality
 
 /-! ### Part 1: Exact One-Law ANS Circle-Crossing Bijection (`push` <-> `pop`) -/

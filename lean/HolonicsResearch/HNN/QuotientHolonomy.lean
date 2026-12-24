@@ -3,6 +3,8 @@
   Core Lean only: no imports, no `sorry`, no custom axioms.
 -/
 
+set_option autoImplicit false
+
 namespace PitchClock
 
 abbrev Pitch := Int × Int × Int
@@ -136,5 +138,8 @@ theorem holonomy_invariant (A phi : Nat → Int) (n : Nat) (hcyc : phi n = phi 0
     holonomy (gauge A phi) n = holonomy A n := by
   rw [holonomy_gauge]
   omega
+
+#print axioms holonomy_gauge
+#print axioms holonomy_invariant
 
 end PitchClock

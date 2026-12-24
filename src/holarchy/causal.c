@@ -57,18 +57,31 @@ static bool has_live_open(const CausalPlace *p) {
     return false;
 }
 
-/* Explicit right-censored exposure at a boundary where unresolved faces retire
- * (non-informative survival p_surv == q_surv == one; BoundedAdmission.lean). */
+static bool open_id_has_live(const CausalPlace *p, size_t oid) {
+    for (size_t i = 0; i < p->n_open; i++)
+        if (p->open[i].live && !p->open[i].discharged && p->open[i].open_id == oid) return true;
+    return false;
+}
+
+/* Explicit right-censored exposure at a boundary where unresolved openings retire
+ * (one censored count per unique open_id; BoundedAdmission.lean). */
 static void causal_censor_place(CausalFaces *cf, const CausalPlace *p, bool learn) {
     if (!learn || !has_live_open(p)) return;
+    size_t seen[CF_MAX_OPEN], n_seen = 0;
     for (size_t i = 0; i < p->n_open; i++) {
         const CausalFace *f = p->open + i;
         if (!f->live || f->discharged) continue;
+        bool dup = false;
+        for (size_t k = 0; k < n_seen; k++)
+            if (seen[k] == f->open_id) { dup = true; break; }
+        if (dup) continue;
+        if (n_seen < CF_MAX_OPEN) seen[n_seen++] = f->open_id;
         size_t dt = p->clause_tick >= f->open_clause ? p->clause_tick - f->open_clause : 0;
         cf->surv_censored[delay_bin(dt)]++;
     }
     size_t one = (size_t)1 << HOLD_FRACTION;
     causal_gate_observe(&cf->gate, one, one, one, true);
+    causal_gate_observe(&cf->cont_gate, one, one, one, true);
 }
 
 static size_t sep_end_kind(const Registers *r, size_t sym) {
@@ -99,10 +112,25 @@ static void place_reset(CausalPlace *p) {
     p->active_pos = p->remaining = p->n_exit_pend = 0;
     memset(p->active_end, 0, sizeof p->active_end);
     memset(p->active_exit, 0, sizeof p->active_exit);
+    p->prev_clause_op = NONE;
+    p->prev_clause_returned = p->cur_clause_returned = false;
+    p->n_dis = 0;
+    p->snap_valid = p->snap_post_ret = false;
+    p->snap_prev_op = NONE;
+    p->snap_n_cand = 0;
+    p->snap_actor_reg = p->snap_op_id = p->snap_dest_reg = NONE;
+    p->snap_actor_end = p->snap_op_end = p->snap_dest_end = 0;
+    p->cont_phase = CF_CONT_IDLE;
+    p->cont_origin = p->cont_actor = p->cont_op = p->cont_dest = NONE;
+    p->cont_pos = p->cont_rem = p->n_cont_exit = 0;
+    memset(p->cont_actor_end, 0, sizeof p->cont_actor_end);
+    memset(p->cont_op_end, 0, sizeof p->cont_op_end);
+    memset(p->cont_end, 0, sizeof p->cont_end);
+    memset(p->cont_exit, 0, sizeof p->cont_exit);
 }
 
 static void place_free(CausalPlace *p) {
-    free(p->open), free(p->clause), free(p->rbytes), free(p->roff), free(p->rlen);
+    free(p->open), free(p->clause), free(p->rbytes), free(p->rmid), free(p->roff), free(p->rlen);
     memset(p, 0, sizeof *p);
 }
 
@@ -110,7 +138,13 @@ static CausalPlace *place_at(CausalFaces *cf, size_t k) {
     if (k >= cf->n_places) {
         size_t was = cf->n_places;
         cf->places = nought_for(cf->places, &cf->places_cap, k + 1, sizeof *cf->places);
-        for (size_t i = was; i <= k; i++) cf->places[i].active_reg = NONE;
+        for (size_t i = was; i <= k; i++) {
+            cf->places[i].active_reg = NONE;
+            cf->places[i].prev_clause_op = NONE;
+            cf->places[i].snap_prev_op = NONE;
+            cf->places[i].snap_actor_reg = cf->places[i].snap_op_id = cf->places[i].snap_dest_reg = NONE;
+            cf->places[i].cont_origin = cf->places[i].cont_actor = cf->places[i].cont_op = cf->places[i].cont_dest = NONE;
+        }
         cf->n_places = k + 1;
     }
     return cf->places + k;
@@ -143,6 +177,7 @@ void causal_init(CausalFaces *cf, Holarchy *h, Registers *reg) {
     runs_init(&cf->op_trie, NONE);
     runs_init(&cf->frames, NONE);
     runs_init(&cf->law_idx, NONE);
+    runs_init(&cf->cont_idx, NONE);
     size_t any_seq[1] = {CF_TAG_BIN_ANY};
     cf->any_bin_sig = frame_lookup(cf, any_seq, 1, true);
     (void)place_at(cf, 0);
@@ -161,8 +196,10 @@ void causal_partition(CausalFaces *cf, bool learn) {
 
 void causal_free(CausalFaces *cf) {
     if (cf->h && cf->h->causal == cf) cf->h->causal = NULL;
-    runs_free(&cf->lex), runs_free(&cf->op_trie), runs_free(&cf->frames), runs_free(&cf->law_idx);
-    free(cf->lex_n), free(cf->lex_mark), free(cf->lex_miss_sym), free(cf->laws);
+    runs_free(&cf->lex), runs_free(&cf->op_trie), runs_free(&cf->frames), runs_free(&cf->law_idx), runs_free(&cf->cont_idx);
+    free(cf->lex_n), free(cf->lex_mark), free(cf->lex_miss_sym);
+    free(cf->op_bytes), free(cf->op_off), free(cf->op_len);
+    free(cf->laws), free(cf->cont_laws);
     for (size_t k = 0; k < cf->n_places; k++) place_free(&cf->places[k]);
     free(cf->places);
     memset(cf, 0, sizeof *cf);
@@ -338,6 +375,40 @@ void causal_compact(CausalFaces *cf) {
         compact_lex(cf);
 }
 
+static void op_record_bytes(CausalFaces *cf, size_t id, const unsigned char *w, size_t len) {
+    if (id >= cf->op_cap) {
+        size_t was = cf->op_cap;
+        cf->op_off = nought_for(cf->op_off, &cf->op_cap, id + 1, sizeof *cf->op_off);
+        cf->op_len = resized(cf->op_len, cf->op_cap, sizeof *cf->op_len);
+        memset(cf->op_len + was, 0, (cf->op_cap - was) * sizeof *cf->op_len);
+    }
+    cf->op_bytes = room_for(cf->op_bytes, &cf->op_bytes_cap, cf->op_bytes_n + len + 1, sizeof *cf->op_bytes);
+    cf->op_off[id] = cf->op_bytes_n;
+    cf->op_len[id] = len;
+    if (len) memcpy(cf->op_bytes + cf->op_bytes_n, w, len);
+    cf->op_bytes_n += len;
+}
+
+static void rebuild_op_bytes_dfs(CausalFaces *cf, size_t u, unsigned char *path, size_t depth) {
+    const Spelling *sp = cf->op_trie.node + u;
+    if (sp->n != NONE && sp->n < cf->n_ops) op_record_bytes(cf, sp->n, path, depth);
+    if (depth >= CF_MAX_WORD) return;
+    for (size_t c = 0; c < sp->kid_len; c++) {
+        size_t v = cf->op_trie.kid[sp->kid_off + c];
+        path[depth] = (unsigned char)cf->op_trie.node[v].sym;
+        rebuild_op_bytes_dfs(cf, v, path, depth + 1);
+    }
+}
+
+static void rebuild_op_bytes(CausalFaces *cf) {
+    free(cf->op_bytes), free(cf->op_off), free(cf->op_len);
+    cf->op_bytes = NULL, cf->op_off = cf->op_len = NULL;
+    cf->op_bytes_n = cf->op_bytes_cap = cf->op_cap = 0;
+    if (!cf->n_ops || !cf->op_trie.n_nodes) return;
+    unsigned char path[CF_MAX_WORD];
+    rebuild_op_bytes_dfs(cf, 0, path, 0);
+}
+
 static void io_runs_cf(Io *io, Runs *R) {
     if (!io->out) runs_drop_column(R);
     io_run(io, &R->node, &R->n_nodes, &R->node_cap, sizeof *R->node);
@@ -356,6 +427,8 @@ static void io_place_cf(Io *io, CausalPlace *p, size_t ver) {
         io_size(io, &f->role_a), io_size(io, &f->role_b), io_size(io, &f->open_clause);
         if (ver >= 1 + 1 + 1) io_size(io, &f->open_id);
         else if (!io->out) f->open_id = f->open_clause;
+        if (ver >= (1 << (1 + 1))) io_size(io, &f->clause_id), io_bool(io, &f->from_return);
+        else if (!io->out) f->clause_id = f->open_clause, f->from_return = false;
     }
     io_size(io, &p->clause_tick);
     if (ver >= 1 + 1 + 1) io_size(io, &p->next_open_id);
@@ -372,8 +445,11 @@ static void io_place_cf(Io *io, CausalPlace *p, size_t ver) {
     if (!io->out && p->n_regs) {
         p->roff = nought_for(p->roff, &p->regs_cap, p->n_regs, sizeof *p->roff);
         p->rlen = resized(p->rlen, p->regs_cap, sizeof *p->rlen);
+        p->rmid = resized(p->rmid, p->regs_cap, sizeof *p->rmid);
+        memset(p->rmid, 0, p->regs_cap * sizeof *p->rmid);
     }
     for (size_t i = 0; i < p->n_regs; i++) io_size(io, &p->roff[i]), io_size(io, &p->rlen[i]);
+    if (ver >= (1 << (1 + 1)) && p->n_regs) io_bytes(io, p->rmid, p->n_regs);
     io_size(io, &p->word_len);
     if (p->word_len > CF_MAX_WORD) refuse("a causal word longer than its room");
     io_bytes(io, p->word, p->word_len);
@@ -393,15 +469,52 @@ static void io_place_cf(Io *io, CausalPlace *p, size_t ver) {
         memset(p->active_exit, 0, sizeof p->active_exit);
         p->n_exit_pend = 0;
     }
+    if (ver >= (1 << (1 + 1))) {
+        io_size(io, &p->prev_clause_op);
+        io_bool(io, &p->prev_clause_returned), io_bool(io, &p->cur_clause_returned);
+        io_size(io, &p->n_dis);
+        if (p->n_dis > CF_MAX_OPEN) refuse("causal discharged pairs beyond room");
+        for (size_t i = 0; i < p->n_dis; i++) io_size(io, &p->dis_a[i]), io_size(io, &p->dis_b[i]);
+        io_bool(io, &p->snap_valid), io_bool(io, &p->snap_post_ret);
+        io_size(io, &p->snap_prev_op), io_size(io, &p->snap_n_cand);
+        if (p->snap_n_cand > CF_MAX_OPEN) refuse("causal snap cand beyond room");
+        for (size_t i = 0; i < p->snap_n_cand; i++) io_bytes(io, &p->snap_cand[i], sizeof p->snap_cand[i]);
+        io_size(io, &p->snap_actor_reg), io_size(io, &p->snap_actor_end);
+        io_size(io, &p->snap_op_id), io_size(io, &p->snap_op_end);
+        io_size(io, &p->snap_dest_reg), io_size(io, &p->snap_dest_end);
+        io_size(io, &p->cont_phase), io_size(io, &p->cont_origin), io_size(io, &p->cont_actor);
+        io_size(io, &p->cont_op), io_size(io, &p->cont_dest), io_size(io, &p->cont_pos), io_size(io, &p->cont_rem);
+        for (size_t i = 0; i < CF_END_KINDS; i++)
+            io_size(io, &p->cont_actor_end[i]), io_size(io, &p->cont_op_end[i]), io_size(io, &p->cont_end[i]);
+        for (size_t i = 0; i < CF_EXIT_KINDS; i++) io_size(io, &p->cont_exit[i]);
+        io_size(io, &p->n_cont_exit);
+        if (p->n_cont_exit > CF_CONT_EXIT_MAX) refuse("causal cont exit beyond room");
+        for (size_t i = 0; i < p->n_cont_exit; i++)
+            io_size(io, &p->cont_exit_law[i]), io_size(io, &p->cont_exit_side[i]), io_size(io, &p->cont_exit_slot[i]);
+    } else if (!io->out) {
+        p->prev_clause_op = NONE;
+        p->prev_clause_returned = p->cur_clause_returned = p->snap_valid = p->snap_post_ret = false;
+        p->n_dis = 0;
+        p->snap_prev_op = p->snap_actor_reg = p->snap_op_id = p->snap_dest_reg = NONE;
+        p->snap_n_cand = p->snap_actor_end = p->snap_op_end = p->snap_dest_end = 0;
+        p->cont_phase = CF_CONT_IDLE;
+        p->cont_origin = p->cont_actor = p->cont_op = p->cont_dest = NONE;
+        p->cont_pos = p->cont_rem = p->n_cont_exit = 0;
+        memset(p->cont_actor_end, 0, sizeof p->cont_actor_end);
+        memset(p->cont_op_end, 0, sizeof p->cont_op_end);
+        memset(p->cont_end, 0, sizeof p->cont_end);
+        memset(p->cont_exit, 0, sizeof p->cont_exit);
+    }
 }
 
 void causal_io(Io *io, CausalFaces *cf) {
-    static const char tag1[] = "causal", tag2[] = "causa2", tag3[] = "causa3";
-    static_assert(sizeof tag1 == sizeof tag2 && sizeof tag2 == sizeof tag3);
-    char tag[sizeof tag3];
-    if (io->out) memcpy(tag, tag3, sizeof tag);
+    static const char tag1[] = "causal", tag2[] = "causa2", tag3[] = "causa3", tag4[] = "causa4";
+    static_assert(sizeof tag1 == sizeof tag2 && sizeof tag2 == sizeof tag3 && sizeof tag3 == sizeof tag4);
+    char tag[sizeof tag4];
+    if (io->out) memcpy(tag, tag4, sizeof tag);
     io_bytes(io, tag, sizeof tag);
-    size_t ver = !memcmp(tag, tag3, sizeof tag) ? (1 + 1 + 1) :
+    size_t ver = !memcmp(tag, tag4, sizeof tag) ? ((size_t)1 << (1 + 1)) :
+                 !memcmp(tag, tag3, sizeof tag) ? (1 + 1 + 1) :
                  !memcmp(tag, tag2, sizeof tag) ? (1 + 1) :
                  !memcmp(tag, tag1, sizeof tag) ? 1 : 0;
     if (!ver) refuse("a causal organ of another kind");
@@ -475,6 +588,37 @@ void causal_io(Io *io, CausalFaces *cf) {
     }
     for (size_t j = 0; j <= CF_GRID_M; j++) io_size(io, &cf->gate.deficit[j]);
     io_size(io, &cf->gate.episodes), io_size(io, &cf->gate.censored);
+    if (ver >= (1 << (1 + 1))) {
+        io_runs_cf(io, &cf->cont_idx);
+        io_run(io, &cf->cont_laws, &cf->n_cont_laws, &cf->cont_laws_cap, sizeof *cf->cont_laws);
+        io_run(io, &cf->op_bytes, &cf->op_bytes_n, &cf->op_bytes_cap, sizeof *cf->op_bytes);
+        size_t n_op_meta = cf->n_ops;
+        io_size(io, &n_op_meta);
+        if (!io->out) {
+            free(cf->op_off), free(cf->op_len);
+            cf->op_cap = n_op_meta + 1;
+            cf->op_off = nought(cf->op_cap, sizeof *cf->op_off);
+            cf->op_len = nought(cf->op_cap, sizeof *cf->op_len);
+        }
+        for (size_t i = 0; i < n_op_meta; i++) io_size(io, &cf->op_off[i]), io_size(io, &cf->op_len[i]);
+        io_size(io, &cf->surv_opened);
+        for (size_t b = 0; b < CF_DELAY_BINS; b++) io_size(io, &cf->surv_superseded[b]);
+        io_size(io, &cf->bytes_seen), io_size(io, &cf->bytes_eligible);
+        io_size(io, &cf->words_seen), io_size(io, &cf->words_eligible);
+        io_size(io, &cf->cont_attempts), io_size(io, &cf->cont_admitted), io_size(io, &cf->cont_declined);
+        io_size(io, &cf->cont_mode);
+        for (size_t j = 0; j <= CF_GRID_M; j++) io_size(io, &cf->cont_gate.deficit[j]);
+        io_size(io, &cf->cont_gate.episodes), io_size(io, &cf->cont_gate.censored);
+    } else if (!io->out) {
+        runs_free(&cf->cont_idx), runs_init(&cf->cont_idx, NONE);
+        free(cf->cont_laws), cf->cont_laws = NULL, cf->n_cont_laws = cf->cont_laws_cap = 0;
+        cf->surv_opened = 0;
+        memset(cf->surv_superseded, 0, sizeof cf->surv_superseded);
+        cf->bytes_seen = cf->bytes_eligible = cf->words_seen = cf->words_eligible = 0;
+        cf->cont_attempts = cf->cont_admitted = cf->cont_declined = cf->cont_mode = 0;
+        memset(&cf->cont_gate, 0, sizeof cf->cont_gate);
+        rebuild_op_bytes(cf);
+    }
     size_t np = cf->n_places;
     io_size(io, &np);
     if (!io->out) {
@@ -563,7 +707,9 @@ static size_t op_intern(CausalFaces *cf, const unsigned char *w, size_t len, boo
     }
     if (cf->op_trie.node[at].n == NONE) {
         if (!create || (cf->max_vocab && cf->n_ops >= cf->max_vocab)) return NONE;
-        cf->op_trie.node[at].n = cf->n_ops++;
+        size_t id = cf->n_ops++;
+        cf->op_trie.node[at].n = id;
+        op_record_bytes(cf, id, w, len);
     }
     return cf->op_trie.node[at].n;
 }
@@ -577,11 +723,13 @@ static size_t reg_find(const CausalPlace *p, const unsigned char *w, size_t len)
 static size_t reg_intern(CausalPlace *p, const unsigned char *w, size_t len) {
     size_t found = reg_find(p, w, len);
     if (found != NONE) return found;
-    size_t id = p->n_regs++;
+    size_t id = p->n_regs++, was = p->regs_cap;
     p->roff = room_for(p->roff, &p->regs_cap, p->n_regs, sizeof *p->roff);
     p->rlen = resized(p->rlen, p->regs_cap, sizeof *p->rlen);
+    p->rmid = resized(p->rmid, p->regs_cap, sizeof *p->rmid);
+    if (p->regs_cap > was) memset(p->rmid + was, 0, (p->regs_cap - was) * sizeof *p->rmid);
     p->rbytes = room_for(p->rbytes, &p->rbytes_cap, p->rbytes_n + len + 1, sizeof *p->rbytes);
-    p->roff[id] = p->rbytes_n, p->rlen[id] = len;
+    p->roff[id] = p->rbytes_n, p->rlen[id] = len, p->rmid[id] = 0;
     memcpy(p->rbytes + p->rbytes_n, w, len);
     p->rbytes_n += len;
     return id;
@@ -638,37 +786,56 @@ static size_t fill_head_seq(const CausalPlace *p, size_t lo, size_t hi, size_t *
     return 0;
 }
 
-static void push_face_inline(CausalFaces *cf, CausalPlace *p, bool is_unary, const size_t *fseq,
-                             size_t slen, size_t span_len, size_t a, size_t b, size_t open_id, bool learn) {
+static void push_face_inline(CausalFaces *cf, CausalPlace *p, bool is_unary, bool from_return, const size_t *fseq,
+                             size_t slen, size_t span_len, size_t a, size_t b, size_t open_id, size_t clause_id, bool learn) {
     if (!slen) return;
     if (p->open_cap < CF_MAX_OPEN) p->open = nought_for(p->open, &p->open_cap, CF_MAX_OPEN, sizeof *p->open);
+    bool new_oid = !open_id_has_live(p, open_id);
     size_t slot = NONE, oldest = 0;
     for (size_t i = 0; i < CF_MAX_OPEN; i++) {
         if (p->open[i].live && p->open[i].is_unary == is_unary && p->open[i].seq_len == slen &&
             p->open[i].role_a == a && p->open[i].role_b == b &&
             !memcmp(p->open[i].fine_seq, fseq, slen * sizeof *fseq)) {
+            bool was_live = !p->open[i].discharged;
+            size_t old_oid = p->open[i].open_id;
+            size_t old_dt = p->clause_tick >= p->open[i].open_clause ? p->clause_tick - p->open[i].open_clause : 0;
             p->open[i].open_clause = p->clause_tick;
             p->open[i].open_id = open_id;
+            p->open[i].clause_id = clause_id;
+            p->open[i].from_return = from_return;
             p->open[i].discharged = false;
+            if (learn) {
+                if (was_live && old_oid != open_id && !open_id_has_live(p, old_oid))
+                    cf->surv_superseded[delay_bin(old_dt)]++;
+                if (new_oid && old_oid != open_id) cf->surv_opened++;
+            }
             return;
         }
         if (!p->open[i].live && slot == NONE) slot = i;
         if (p->open[i].live && p->open[i].open_clause < p->open[oldest].open_clause) oldest = i;
     }
+    bool evicted = false;
+    size_t ev_oid = NONE, ev_dt = 0;
     if (slot == NONE) {
         slot = oldest;
-        if (learn && p->open[slot].live && !p->open[slot].discharged) {
-            size_t dt = p->clause_tick >= p->open[slot].open_clause ? p->clause_tick - p->open[slot].open_clause : 0;
-            cf->surv_displaced[delay_bin(dt)]++;
+        if (p->open[slot].live && !p->open[slot].discharged) {
+            evicted = true;
+            ev_oid = p->open[slot].open_id;
+            ev_dt = p->clause_tick >= p->open[slot].open_clause ? p->clause_tick - p->open[slot].open_clause : 0;
         }
     }
     CausalFace *f = p->open + slot;
     memset(f, 0, sizeof *f);
-    f->live = true, f->discharged = false, f->is_unary = is_unary;
+    f->live = true, f->discharged = false, f->is_unary = is_unary, f->from_return = from_return;
     f->seq_len = slen, f->span_len = span_len ? span_len : 1;
     memcpy(f->fine_seq, fseq, slen * sizeof *fseq);
-    f->role_a = a, f->role_b = b, f->open_clause = p->clause_tick, f->open_id = open_id;
+    f->role_a = a, f->role_b = b, f->open_clause = p->clause_tick, f->open_id = open_id, f->clause_id = clause_id;
     if (slot >= p->n_open) p->n_open = slot + 1;
+    if (learn) {
+        if (evicted && ev_oid != open_id && !open_id_has_live(p, ev_oid))
+            cf->surv_displaced[delay_bin(ev_dt)]++;
+        if (new_oid) cf->surv_opened++;
+    }
 }
 
 static size_t recency_weight(size_t dt) {
@@ -726,7 +893,7 @@ static size_t contact_tag(const CausalPlace *p, const CausalFace *f, const size_
         tag = CF_TAG_SEPARATE;
         for (size_t k = 0; k < p->n_open; k++) {
             const CausalFace *g = p->open + k;
-            if (g->is_unary || !g->live || g->discharged || g->open_id != f->open_id) continue;
+            if (g->is_unary || !g->live || g->discharged || g->clause_id != f->clause_id) continue;
             if ((g->role_a == a && g->role_b == f->role_a) || (g->role_b == a && g->role_a == f->role_a)) {
                 tag = CF_TAG_SHARED;
                 break;
@@ -920,7 +1087,8 @@ static size_t score_place_dist(CausalFaces *cf, const CausalPlace *p, size_t *be
                 }
             }
         } else if (f->is_unary && f->role_a < nc) {
-            qf_seq[0] = contact_tag(p, f, rpos, nr);
+            size_t ctag = contact_tag(p, f, rpos, nr);
+            qf_seq[0] = ctag;
             size_t qf_sig = frame_lookup(cf, qf_seq, qf_len, false);
             size_t cc = 0, cs = 0, ct = 0;
             size_t tier = boost_uf;
@@ -933,6 +1101,23 @@ static size_t score_place_dist(CausalFaces *cf, const CausalPlace *p, size_t *be
                 lid = law_lookup_id(cf, base_sig, qf_sig, false);
                 law = lid == NONE ? NULL : cf->laws + lid;
                 ok = read_law(law, 0, dbin, true, &cc, &cs, &ct);
+            }
+            /* Fallback to separate unconditioned unary prior (preserves legacy causa1/causa2 counts
+             * and early cold-start evidence without duplicating votes when conditional evidence exists). */
+            if (!ok && ctag != CF_TAG_EMP_F) {
+                qf_seq[0] = CF_TAG_EMP_F;
+                size_t emp_sig = frame_lookup(cf, qf_seq, qf_len, false);
+                tier = boost_ub;
+                lid = law_lookup_id(cf, of_sig, emp_sig, false);
+                law = lid == NONE ? NULL : cf->laws + lid;
+                ok = read_law(law, 0, dbin, true, &cc, &cs, &ct);
+                if (!ok && f->seq_len > (1 << 1 << 1)) {
+                    tier = 1;
+                    size_t base_sig = frame_lookup(cf, f->fine_seq, 1 << 1 << 1, false);
+                    lid = law_lookup_id(cf, base_sig, emp_sig, false);
+                    law = lid == NONE ? NULL : cf->laws + lid;
+                    ok = read_law(law, 0, dbin, true, &cc, &cs, &ct);
+                }
             }
             if (!ok || cc < third || cc * quarter < ct) continue;
             any = true;
@@ -1090,23 +1275,480 @@ static void observe_arrival(CausalFaces *cf, CausalPlace *p, size_t pre_reg, siz
                     record_obs_sig(cf, p, cf->any_bin_sig, ah_seq, ah_len, side, dbin, out, end_kind, born);
             }
         } else if (f->is_unary) {
-            qf_seq[0] = contact_tag(p, f, rpos, nr);
+            size_t ctag = contact_tag(p, f, rpos, nr);
+            qf_seq[0] = ctag;
             size_t out = pre_reg == f->role_a ? CF_OUT_CONJ : CF_OUT_OTHER;
             bool born = out == CF_OUT_CONJ;
             record_obs(cf, p, f->fine_seq, f->seq_len, qf_seq, qf_len, 0, dbin, out, end_kind, born);
             if (f->seq_len > (1 << 1 << 1))
                 record_obs(cf, p, f->fine_seq, 1 << 1 << 1, qf_seq, qf_len, 0, dbin, out, end_kind, born);
+            if (ctag != CF_TAG_EMP_F) {
+                qf_seq[0] = CF_TAG_EMP_F;
+                record_obs(cf, p, f->fine_seq, f->seq_len, qf_seq, qf_len, 0, dbin, out, end_kind, born);
+                if (f->seq_len > (1 << 1 << 1))
+                    record_obs(cf, p, f->fine_seq, 1 << 1 << 1, qf_seq, qf_len, 0, dbin, out, end_kind, born);
+            }
         }
     }
 }
 
+static size_t cont_lookup_id(CausalFaces *cf, const size_t *seq, size_t len, bool create) {
+    if (!len) return NONE;
+    size_t lim = cf->max_laws ? cf->max_laws : 0;
+    size_t at = 0;
+    for (size_t i = 0; i < len; i++) {
+        size_t next = runs_find(&cf->cont_idx, at, seq[i]);
+        if (next == NONE) {
+            if (!create || (lim && cf->n_cont_laws >= lim)) return NONE;
+            next = runs_child(&cf->cont_idx, at, seq[i], NONE);
+        }
+        at = next;
+    }
+    if (cf->cont_idx.node[at].n == NONE) {
+        if (!create || (lim && cf->n_cont_laws >= lim)) return NONE;
+        size_t id = cf->n_cont_laws++;
+        cf->cont_idx.node[at].n = id;
+        cf->cont_laws = nought_for(cf->cont_laws, &cf->cont_laws_cap, cf->n_cont_laws, sizeof *cf->cont_laws);
+        for (size_t s = 0; s <= 1; s++)
+            for (size_t k = 0; k < CF_CONT_OPS; k++) cf->cont_laws[id].op_id[s][k] = NONE;
+    }
+    return cf->cont_idx.node[at].n;
+}
+
+/* Collect all recent live non-discharged, non-closure binary openings sorted canonically by ascending open_id
+ * (oldest first, newest last; independent of p->open[] permutation and not capped at 2). */
+static size_t collect_live_binary(const CausalPlace *p, ContSnapCand *out) {
+    size_t n = 0;
+    for (size_t fi = 0; fi < p->n_open; fi++) {
+        const CausalFace *f = p->open + fi;
+        if (f->is_unary || f->from_return || !f->live || f->discharged) continue;
+        size_t dt = p->clause_tick >= f->open_clause ? p->clause_tick - f->open_clause : 0;
+        if (dt > CF_MAX_CONT_AGE) continue;
+        size_t oop = (f->seq_len >= 1 + 1 && f->fine_seq[1] >= CF_HUB_OFFSET) ? f->fine_seq[1] : 0;
+        ContSnapCand c = {f->open_id, f->role_a, f->role_b, dt, f->span_len, oop};
+        size_t pos = 0;
+        while (pos < n && out[pos].open_id < c.open_id) pos++;
+        if (pos < n && out[pos].open_id == c.open_id) {
+            if (c.span_len < out[pos].span_len) out[pos] = c;
+            continue;
+        }
+        if (n >= CF_MAX_OPEN) continue;
+        for (size_t k = n; k > pos; k--) out[k] = out[k - 1];
+        out[pos] = c;
+        n++;
+    }
+    return n;
+}
+
+static void cont_fill_keys(size_t live_cnt, bool post_ret, size_t prev_op, size_t idx,
+                           const ContSnapCand *c, bool no_origin,
+                           size_t kf[], size_t *lf, size_t kp[], size_t *lp, size_t ks[], size_t *ls) {
+    size_t three = 1 + 1 + 1;
+    size_t live_bin = live_cnt <= three ? live_cnt : (1 << (1 + 1));
+    size_t r_old = idx < three ? idx : three;
+    size_t r_new = (live_cnt - 1 - idx) < three ? (live_cnt - 1 - idx) : three;
+    size_t pr = post_ret ? 1 : 0;
+    size_t po = prev_op != NONE ? prev_op + CF_HUB_OFFSET : 0;
+    size_t age = c->age_bin, span = c->span_len, oop = c->open_op;
+    if (no_origin) r_old = r_new = age = span = oop = 0;
+
+    size_t nf = 0;
+    kf[nf++] = CF_TAG_CONT_FULL;
+    kf[nf++] = live_bin;
+    kf[nf++] = pr;
+    kf[nf++] = po;
+    kf[nf++] = r_old;
+    kf[nf++] = r_new;
+    kf[nf++] = age;
+    kf[nf++] = span;
+    kf[nf++] = oop;
+    *lf = nf;
+
+    size_t np = 0;
+    kp[np++] = CF_TAG_CONT_PREV;
+    kp[np++] = live_bin;
+    kp[np++] = pr;
+    kp[np++] = po;
+    kp[np++] = r_old;
+    kp[np++] = r_new;
+    kp[np++] = age;
+    kp[np++] = span;
+    *lp = np;
+
+    size_t ns = 0;
+    ks[ns++] = CF_TAG_CONT_STRUCT;
+    ks[ns++] = live_bin;
+    ks[ns++] = pr;
+    ks[ns++] = r_old;
+    ks[ns++] = r_new;
+    ks[ns++] = age;
+    ks[ns++] = span;
+    *ls = ns;
+}
+
+static size_t cont_lookup_best(CausalFaces *cf, size_t live_cnt, bool post_ret, size_t prev_op,
+                               size_t idx, const ContSnapCand *c, size_t *tier_out) {
+    size_t kf[(1 << (1 + 1 + 1)) | 1], kp[1 << (1 + 1 + 1)], ks[1 << (1 + 1 + 1)];
+    size_t lf = 0, lp = 0, ls = 0;
+    bool no_origin = cf->cont_mode == CF_CONT_MODE_NO_ORIGIN;
+    cont_fill_keys(live_cnt, post_ret, prev_op, idx, c, no_origin, kf, &lf, kp, &lp, ks, &ls);
+    size_t id = cont_lookup_id(cf, kf, lf, false);
+    if (id != NONE && cf->cont_laws[id].obs >= CF_MIN_OBS) {
+        if (tier_out) *tier_out = 1 << (1 + 1);
+        return id;
+    }
+    id = cont_lookup_id(cf, kp, lp, false);
+    if (id != NONE && cf->cont_laws[id].obs >= CF_MIN_OBS) {
+        if (tier_out) *tier_out = 1 << 1;
+        return id;
+    }
+    id = cont_lookup_id(cf, ks, ls, false);
+    if (id != NONE && cf->cont_laws[id].obs >= CF_MIN_OBS) {
+        if (tier_out) *tier_out = 1;
+        return id;
+    }
+    return NONE;
+}
+
+static void cont_norm_counts(size_t *out, size_t n, const size_t *cnt, size_t scale) {
+    memset(out, 0, n * sizeof *out);
+    CausalWide w[CF_END_KINDS + CF_EXIT_KINDS] = {0}, tot = 0;
+    for (size_t i = 0; i < n; i++) w[i] = cnt[i], tot += cnt[i];
+    if (tot) alloc_largest_remainder(out, n, w, scale, tot);
+}
+
+static bool cont_extract_joint(const CausalFaces *cf, const CausalContLaw *law, const ContSnapCand *cand,
+                               size_t side, size_t *op_out, size_t *dest_out,
+                               size_t actor_end[CF_END_KINDS], size_t op_end[CF_END_KINDS],
+                               size_t dest_end[CF_END_KINDS], size_t dest_exit[CF_EXIT_KINDS]) {
+    size_t one = (size_t)1 << HOLD_FRACTION;
+    *op_out = NONE, *dest_out = NONE;
+    cont_norm_counts(actor_end, CF_END_KINDS, law->actor_end[side], one);
+    memset(op_end, 0, CF_END_KINDS * sizeof *op_end);
+    memset(dest_end, 0, CF_END_KINDS * sizeof *dest_end);
+    memset(dest_exit, 0, CF_EXIT_KINDS * sizeof *dest_exit);
+    if (cf->cont_mode == CF_CONT_MODE_ACTOR) return false;
+    size_t tot = 0, best_k = NONE, best_c = 0;
+    for (size_t k = 0; k < CF_CONT_OPS; k++) {
+        size_t oid = law->op_id[side][k], c = law->op_cnt[side][k];
+        if (oid == NONE || !c) continue;
+        tot += c;
+        if (best_k == NONE || c > best_c || (c == best_c && oid < law->op_id[side][best_k]))
+            best_k = k, best_c = c;
+    }
+    if (best_k == NONE || best_c < CF_MIN_OBS || best_c * (1 + 1) <= tot) return false;
+    size_t oid = law->op_id[side][best_k];
+    if (oid >= cf->op_cap || !cf->op_len[oid]) return false;
+    *op_out = oid;
+    size_t cc = law->op_conj[side][best_k], cs = law->op_same[side][best_k];
+    size_t three = 1 + 1 + 1;
+    if (cc * three > best_c && cc >= cs) *dest_out = side ? cand->role_a : cand->role_b;
+    else if (cs * three > best_c && cs > cc) *dest_out = side ? cand->role_b : cand->role_a;
+    cont_norm_counts(op_end, CF_END_KINDS, law->op_end[side][best_k], one);
+    cont_norm_counts(dest_end, CF_END_KINDS, law->dest_end[side][best_k], one);
+    cont_norm_counts(dest_exit, CF_EXIT_KINDS, law->dest_exit[side][best_k], one);
+    return true;
+}
+
+/* Score all 2*m candidate (origin, side) initiations jointly against explicit OUTSIDE (slot 2*m).
+ * Exact simplex normalization: sum_i (hit_i(0)+hit_i(1))/obs_i + mean_i(outside_i/obs_i) == 1. */
+static size_t score_cont_frontier(CausalFaces *cf, const ContSnapCand *cand, size_t m,
+                                  bool post_ret, size_t prev_op, size_t target_slot,
+                                  size_t *best_slot, size_t *best_law_id,
+                                  size_t *p_rel_out, size_t *q_pre_out, bool *voted_out) {
+    size_t one = (size_t)1 << HOLD_FRACTION;
+    if (voted_out) *voted_out = false;
+    if (best_slot) *best_slot = NONE;
+    if (best_law_id) *best_law_id = NONE;
+    if (!m || cf->cont_mode == CF_CONT_MODE_OFF) {
+        if (p_rel_out) *p_rel_out = one;
+        if (q_pre_out) *q_pre_out = one;
+        return 0;
+    }
+    size_t slots = (m << 1) + 1;
+    if (slots >= one) {
+        if (p_rel_out) *p_rel_out = one;
+        if (q_pre_out) *q_pre_out = one;
+        return 0;
+    }
+    CausalWide *scores = nought(slots, sizeof *scores);
+    size_t *lid_of = nought(m, sizeof *lid_of);
+    for (size_t i = 0; i < slots; i++) scores[i] = 1;
+    size_t gain = (size_t)1 << (HOLD_FRACTION >> 1);
+    CausalWide out_sum = 0;
+    size_t n_matched = 0;
+    for (size_t i = 0; i < m; i++) {
+        size_t tier = 0;
+        size_t id = cont_lookup_best(cf, m, post_ret, prev_op, i, cand + i, &tier);
+        lid_of[i] = id;
+        if (id == NONE) continue;
+        const CausalContLaw *law = cf->cont_laws + id;
+        n_matched++;
+        scores[i << 1] += (CausalWide)law->hit[0] * gain / law->obs;
+        scores[(i << 1) | 1] += (CausalWide)law->hit[1] * gain / law->obs;
+        out_sum += (CausalWide)law->outside * gain / law->obs;
+    }
+    if (!n_matched) {
+        free(lid_of), free(scores);
+        if (p_rel_out) *p_rel_out = one;
+        if (q_pre_out) *q_pre_out = one;
+        return 0;
+    }
+    scores[m << 1] += out_sum / n_matched;
+
+    size_t budget = one - slots;
+    CausalWide tot = 0, best_s = 0;
+    size_t best_i = 0, ties = 0;
+    for (size_t i = 0; i < slots; i++) {
+        tot += scores[i];
+        if (scores[i] > best_s) best_s = scores[i], best_i = i, ties = 1;
+        else if (scores[i] == best_s) ties++;
+    }
+    size_t theta = causal_gate_theta(&cf->cont_gate);
+    size_t *rel_v = nought(slots, sizeof *rel_v);
+    size_t *pre_v = nought(slots, sizeof *pre_v);
+    size_t *mix_v = nought(slots, sizeof *mix_v);
+    CausalWide *mnum = nought(slots, sizeof *mnum);
+    size_t uq = budget / slots, ur = budget % slots;
+    for (size_t i = 0; i < slots; i++) rel_v[i] = 1 + uq + (i < ur ? 1 : 0);
+    alloc_largest_remainder(pre_v, slots, scores, budget, tot);
+    for (size_t i = 0; i < slots; i++) pre_v[i]++;
+    for (size_t i = 0; i < slots; i++)
+        mnum[i] = (CausalWide)(one - theta) * rel_v[i] + (CausalWide)theta * pre_v[i];
+    alloc_largest_remainder(mix_v, slots, mnum, one, (CausalWide)one * one);
+
+    size_t t_idx = target_slot < slots ? target_slot : (m << 1);
+    if (p_rel_out) *p_rel_out = rel_v[t_idx];
+    if (q_pre_out) *q_pre_out = pre_v[t_idx];
+    if (voted_out) *voted_out = true;
+
+    size_t conf = 0;
+    if (ties == 1 && best_i < (m << 1)) {
+        conf = mix_v[best_i];
+        if (best_slot) *best_slot = best_i;
+        if (best_law_id) *best_law_id = lid_of[best_i >> 1];
+    }
+    free(mnum), free(mix_v), free(pre_v), free(rel_v), free(lid_of), free(scores);
+    return conf;
+}
+
+static size_t cont_op_slot(CausalContLaw *law, size_t side, size_t oid) {
+    size_t empty = NONE, low = 0;
+    for (size_t k = 0; k < CF_CONT_OPS; k++) {
+        if (law->op_id[side][k] == oid) return k;
+        if (law->op_id[side][k] == NONE && empty == NONE) empty = k;
+        if (law->op_cnt[side][k] < law->op_cnt[side][low]) low = k;
+    }
+    size_t s = empty != NONE ? empty : low;
+    if (empty == NONE && law->op_cnt[side][s] > 1) return NONE;
+    law->op_id[side][s] = oid;
+    law->op_cnt[side][s] = law->op_conj[side][s] = law->op_same[side][s] = 0;
+    memset(law->op_end[side][s], 0, sizeof law->op_end[side][s]);
+    memset(law->dest_end[side][s], 0, sizeof law->dest_end[side][s]);
+    memset(law->dest_exit[side][s], 0, sizeof law->dest_exit[side][s]);
+    return s;
+}
+
+static void record_cont_one(CausalFaces *cf, CausalPlace *p, const size_t *seq, size_t len,
+                            bool is_hit, bool is_outside, size_t side,
+                            const ContSnapCand *c, size_t actor_end, size_t op_id, size_t op_end,
+                            size_t dest_reg, size_t dest_end) {
+    size_t id = cont_lookup_id(cf, seq, len, is_hit);
+    if (id == NONE) return;
+    CausalContLaw *law = cf->cont_laws + id;
+    law->obs++;
+    if (is_outside) {
+        law->outside++;
+        return;
+    }
+    if (!is_hit) return;
+    law->hit[side]++;
+    if (actor_end < CF_END_KINDS) law->actor_end[side][actor_end]++;
+    if (op_id == NONE) return;
+    size_t slot = cont_op_slot(law, side, op_id);
+    if (slot == NONE) return;
+    law->op_cnt[side][slot]++;
+    if (op_end < CF_END_KINDS) law->op_end[side][slot][op_end]++;
+    size_t partner = side ? c->role_a : c->role_b;
+    size_t actor = side ? c->role_b : c->role_a;
+    if (dest_reg == partner) law->op_conj[side][slot]++;
+    else if (dest_reg == actor) law->op_same[side][slot]++;
+    if (dest_reg != NONE && dest_end < CF_END_KINDS) {
+        law->dest_end[side][slot][dest_end]++;
+        if (dest_end == CF_END_REST && p->n_cont_exit < CF_CONT_EXIT_MAX) {
+            p->cont_exit_law[p->n_cont_exit] = id;
+            p->cont_exit_side[p->n_cont_exit] = side;
+            p->cont_exit_slot[p->n_cont_exit] = slot;
+            p->n_cont_exit++;
+        }
+    }
+}
+
+static void observe_cont_clause(CausalFaces *cf, CausalPlace *p) {
+    if (!p->snap_valid || !p->snap_n_cand || cf->cont_mode == CF_CONT_MODE_OFF) return;
+    size_t m = p->snap_n_cand;
+    size_t match_i = NONE, match_side = 0;
+    if (p->snap_actor_reg != NONE) {
+        size_t hits = 0;
+        for (size_t i = 0; i < m; i++) {
+            const ContSnapCand *c = p->snap_cand + i;
+            if (p->snap_actor_reg == c->role_a && p->snap_actor_reg != c->role_b)
+                match_i = i, match_side = 0, hits++;
+            else if (p->snap_actor_reg == c->role_b && p->snap_actor_reg != c->role_a)
+                match_i = i, match_side = 1, hits++;
+        }
+        if (hits != 1) match_i = NONE;
+    }
+    size_t target_slot = match_i != NONE ? ((match_i << 1) | match_side) : (m << 1);
+    size_t p_rel = 0, q_pre = 0;
+    bool voted = false;
+    (void)score_cont_frontier(cf, p->snap_cand, m, p->snap_post_ret, p->snap_prev_op,
+                              target_slot, NULL, NULL, &p_rel, &q_pre, &voted);
+    if (voted) causal_gate_observe(&cf->cont_gate, p_rel, q_pre, (size_t)1 << HOLD_FRACTION, false);
+
+    bool is_outside = match_i == NONE;
+    bool no_origin = cf->cont_mode == CF_CONT_MODE_NO_ORIGIN;
+    for (size_t i = 0; i < m; i++) {
+        size_t kf[(1 << (1 + 1 + 1)) | 1], kp[1 << (1 + 1 + 1)], ks[1 << (1 + 1 + 1)];
+        size_t lf = 0, lp = 0, ls = 0;
+        cont_fill_keys(m, p->snap_post_ret, p->snap_prev_op, i, p->snap_cand + i, no_origin,
+                       kf, &lf, kp, &lp, ks, &ls);
+        bool hit = match_i == i;
+        record_cont_one(cf, p, kf, lf, hit, is_outside, match_side, p->snap_cand + i,
+                        p->snap_actor_end, p->snap_op_id, p->snap_op_end, p->snap_dest_reg, p->snap_dest_end);
+        record_cont_one(cf, p, kp, lp, hit, is_outside, match_side, p->snap_cand + i,
+                        p->snap_actor_end, p->snap_op_id, p->snap_op_end, p->snap_dest_reg, p->snap_dest_end);
+        record_cont_one(cf, p, ks, ls, hit, is_outside, match_side, p->snap_cand + i,
+                        p->snap_actor_end, p->snap_op_id, p->snap_op_end, p->snap_dest_reg, p->snap_dest_end);
+        if (hit && !no_origin) {
+            size_t po = p->snap_prev_op != NONE ? p->snap_prev_op + CF_HUB_OFFSET : 0;
+            size_t kr[1 << (1 + 1)] = {
+                CF_TAG_CONT_RECOND, p->snap_post_ret ? 1 : 0, po, p->snap_cand[i].span_len
+            };
+            record_cont_one(cf, p, kr, 1 << (1 + 1), true, false, match_side, p->snap_cand + i,
+                            p->snap_actor_end, p->snap_op_id, p->snap_op_end, p->snap_dest_reg, p->snap_dest_end);
+        }
+    }
+}
+
+static bool only_boundary_prefix(const CausalFaces *cf, const CausalPlace *p) {
+    for (size_t i = 0; i < p->word_len; i++)
+        if (!causal_is_boundary_prefix(cf, p->word[i])) return false;
+    return true;
+}
+
+static bool cont_extract_joint_tiered(CausalFaces *cf, size_t m, bool post_ret, size_t prev_op,
+                                      size_t ci, const ContSnapCand *cand, size_t side, size_t first_lid,
+                                      size_t *op_out, size_t *dest_out,
+                                      size_t actor_end[CF_END_KINDS], size_t op_end[CF_END_KINDS],
+                                      size_t dest_end[CF_END_KINDS], size_t dest_exit[CF_EXIT_KINDS]) {
+    if (first_lid != NONE && cont_extract_joint(cf, cf->cont_laws + first_lid, cand, side, op_out, dest_out,
+                                                actor_end, op_end, dest_end, dest_exit))
+        return true;
+    if (cf->cont_mode == CF_CONT_MODE_ACTOR) return false;
+    bool no_origin = cf->cont_mode == CF_CONT_MODE_NO_ORIGIN;
+    size_t kf[(1 << (1 + 1 + 1)) | 1], kp[1 << (1 + 1 + 1)], ks[1 << (1 + 1 + 1)];
+    size_t lf = 0, lp = 0, ls = 0;
+    cont_fill_keys(m, post_ret, prev_op, ci, cand, no_origin, kf, &lf, kp, &lp, ks, &ls);
+    size_t po = prev_op != NONE ? prev_op + CF_HUB_OFFSET : 0;
+    size_t kr[1 << (1 + 1)] = {CF_TAG_CONT_RECOND, post_ret ? 1 : 0, po, cand->span_len};
+    size_t ids[1 + 1 + 1] = {
+        cont_lookup_id(cf, kp, lp, false),
+        no_origin ? NONE : cont_lookup_id(cf, kr, 1 << (1 + 1), false),
+        cont_lookup_id(cf, ks, ls, false)
+    };
+    size_t tmp_ae[CF_END_KINDS];
+    for (size_t t = 0; t < 1 + 1 + 1; t++) {
+        if (ids[t] == NONE || ids[t] == first_lid) continue;
+        if (cont_extract_joint(cf, cf->cont_laws + ids[t], cand, side, op_out, dest_out,
+                               first_lid != NONE ? tmp_ae : actor_end, op_end, dest_end, dest_exit))
+            return true;
+    }
+    return false;
+}
+
+static bool propose_continuation(CausalFaces *cf, CausalPlace *p) {
+    if (cf->cont_mode == CF_CONT_MODE_OFF || p->n_clause || !only_boundary_prefix(cf, p)) return false;
+    ContSnapCand cand[CF_MAX_OPEN];
+    size_t m = collect_live_binary(p, cand);
+    if (!m) return false;
+    cf->cont_attempts++;
+    size_t one = (size_t)1 << HOLD_FRACTION;
+    size_t best_slot = NONE, best_lid = NONE;
+    size_t conf = score_cont_frontier(cf, cand, m, p->prev_clause_returned, p->prev_clause_op,
+                                      NONE, &best_slot, &best_lid, NULL, NULL, NULL);
+    if (best_slot == NONE || best_lid == NONE || conf <= (one >> 1)) {
+        cf->cont_declined++;
+        return false;
+    }
+    size_t ci = best_slot >> 1, side = best_slot & 1;
+    const ContSnapCand *c = cand + ci;
+    size_t actor = side ? c->role_b : c->role_a;
+    if (actor >= p->n_regs || !p->rlen[actor]) {
+        cf->cont_declined++;
+        return false;
+    }
+    size_t next_op = NONE, next_dest = NONE;
+    (void)cont_extract_joint_tiered(cf, m, p->prev_clause_returned, p->prev_clause_op, ci, c, side, best_lid,
+                                    &next_op, &next_dest, p->cont_actor_end, p->cont_op_end, p->cont_end, p->cont_exit);
+    cf->cont_admitted++;
+    p->cont_phase = CF_CONT_ACTOR;
+    p->cont_origin = c->open_id;
+    p->cont_actor = actor;
+    p->cont_op = next_op;
+    p->cont_dest = next_dest;
+    p->cont_pos = 0;
+    p->cont_rem = conf;
+    p->active_reg = actor;
+    p->active_pos = 0;
+    p->remaining = conf;
+    memcpy(p->active_end, p->cont_actor_end, sizeof p->active_end);
+    memset(p->active_exit, 0, sizeof p->active_exit);
+    return true;
+}
+
+static bool recondition_cont_on_actor(CausalFaces *cf, CausalPlace *p, size_t actor_reg) {
+    if (cf->cont_mode != CF_CONT_MODE_JOINT || !p->snap_valid || !p->snap_n_cand || actor_reg == NONE) return false;
+    size_t m = p->snap_n_cand, match_i = NONE, match_side = 0, hits = 0;
+    for (size_t i = 0; i < m; i++) {
+        const ContSnapCand *c = p->snap_cand + i;
+        if (!open_id_has_live(p, c->open_id)) continue;
+        if (actor_reg == c->role_a && actor_reg != c->role_b) match_i = i, match_side = 0, hits++;
+        else if (actor_reg == c->role_b && actor_reg != c->role_a) match_i = i, match_side = 1, hits++;
+    }
+    if (hits != 1) return false;
+    size_t tier = 0;
+    size_t lid = cont_lookup_best(cf, m, p->snap_post_ret, p->snap_prev_op, match_i, p->snap_cand + match_i, &tier);
+    size_t next_op = NONE, next_dest = NONE;
+    if (!cont_extract_joint_tiered(cf, m, p->snap_post_ret, p->snap_prev_op, match_i, p->snap_cand + match_i,
+                                   match_side, lid, &next_op, &next_dest,
+                                   p->cont_actor_end, p->cont_op_end, p->cont_end, p->cont_exit))
+        return false;
+    size_t one = (size_t)1 << HOLD_FRACTION;
+    size_t theta = causal_gate_theta(&cf->cont_gate);
+    size_t conf = (one >> 1) + (theta >> 1);
+    if (conf >= one) conf = one - 1;
+    p->cont_phase = CF_CONT_OP;
+    p->cont_origin = p->snap_cand[match_i].open_id;
+    p->cont_actor = actor_reg;
+    p->cont_op = next_op;
+    p->cont_dest = next_dest;
+    p->cont_pos = 0;
+    p->cont_rem = conf;
+    return true;
+}
+
 static void step_token(CausalFaces *cf, CausalPlace *p, CausalTok tok, bool clause_end, bool learn) {
     if (!clause_end) {
-        /* Immediate reunion discharge: prevent a resolved causal face from firing a second time
-         * in the same clause before the sentence terminator arrives. */
+        /* Two-phase order-independent reunion discharge:
+         * Phase 1 collects all simultaneous hits and binary->sibling closures read-only;
+         * Phase 2 discharges them and records surv_returned EXACTLY ONCE per unique open_id
+         * that loses its last live non-discharged face (invariant to p->open[] permutation). */
         if (tok.is_carrier && p->n_open && p->n_clause) {
+            bool hit_face[CF_MAX_OPEN] = {0};
+            bool any_hit = false;
             for (size_t fi = 0; fi < p->n_open; fi++) {
-                CausalFace *f = p->open + fi;
+                const CausalFace *f = p->open + fi;
                 if (!f->live || f->discharged || f->open_clause >= p->clause_tick) continue;
                 bool hit = false;
                 if (f->is_unary) {
@@ -1119,20 +1761,47 @@ static void step_token(CausalFaces *cf, CausalPlace *p, CausalTok tok, bool clau
                             break;
                         }
                 }
-                if (hit) {
-                    f->discharged = true;
-                    if (learn) {
-                        size_t dt = p->clause_tick >= f->open_clause ? p->clause_tick - f->open_clause : 0;
-                        cf->surv_returned[delay_bin(dt)]++;
+                if (hit) hit_face[fi] = true, any_hit = true;
+            }
+            if (any_hit) {
+                for (size_t fi = 0; fi < p->n_open; fi++) {
+                    if (!hit_face[fi] || p->open[fi].is_unary) continue;
+                    const CausalFace *f = p->open + fi;
+                    for (size_t ui = 0; ui < p->n_open; ui++) {
+                        const CausalFace *u = p->open + ui;
+                        if (u->live && !u->discharged && u->is_unary && u->clause_id == f->clause_id &&
+                            (u->role_a == f->role_a || u->role_a == f->role_b))
+                            hit_face[ui] = true;
                     }
-                    /* When a binary opening reunites, close its sibling unary projections at the same open_id
-                     * so resolved obligations never linger as zombie faces into later clauses. */
-                    if (!f->is_unary) {
-                        for (size_t ui = 0; ui < p->n_open; ui++) {
-                            CausalFace *u = p->open + ui;
-                            if (u->live && !u->discharged && u->is_unary && u->open_id == f->open_id &&
-                                (u->role_a == f->role_a || u->role_a == f->role_b))
-                                u->discharged = true;
+                }
+                size_t cand_oid[CF_MAX_OPEN], cand_oc[CF_MAX_OPEN], n_cand = 0;
+                for (size_t fi = 0; fi < p->n_open; fi++) {
+                    if (!hit_face[fi]) continue;
+                    size_t oid = p->open[fi].open_id;
+                    bool dup = false;
+                    for (size_t k = 0; k < n_cand; k++)
+                        if (cand_oid[k] == oid) { dup = true; break; }
+                    if (!dup && n_cand < CF_MAX_OPEN) {
+                        cand_oid[n_cand] = oid;
+                        cand_oc[n_cand] = p->open[fi].open_clause;
+                        n_cand++;
+                    }
+                }
+                for (size_t fi = 0; fi < p->n_open; fi++) {
+                    if (!hit_face[fi]) continue;
+                    p->open[fi].discharged = true;
+                    if (!p->open[fi].is_unary && p->n_dis < CF_MAX_OPEN) {
+                        p->dis_a[p->n_dis] = p->open[fi].role_a;
+                        p->dis_b[p->n_dis] = p->open[fi].role_b;
+                        p->n_dis++;
+                    }
+                }
+                for (size_t k = 0; k < n_cand; k++) {
+                    if (!open_id_has_live(p, cand_oid[k])) {
+                        p->cur_clause_returned = true;
+                        if (learn) {
+                            size_t dt = p->clause_tick >= cand_oc[k] ? p->clause_tick - cand_oc[k] : 0;
+                            cf->surv_returned[delay_bin(dt)]++;
                         }
                     }
                 }
@@ -1146,13 +1815,30 @@ static void step_token(CausalFaces *cf, CausalPlace *p, CausalTok tok, bool clau
         return;
     }
 
+    size_t clause_op = NONE, clause_op_glue = NONE, clause_op_fb = NONE;
+    for (size_t j = 0; j < p->n_clause; j++) {
+        if (!p->clause[j].is_op) continue;
+        if (!p->clause[j].is_carrier) {
+            if (!p->clause[j].is_glue && clause_op == NONE) clause_op = p->clause[j].op_id;
+            if (clause_op_glue == NONE) clause_op_glue = p->clause[j].op_id;
+        }
+        if (clause_op_fb == NONE) clause_op_fb = p->clause[j].op_id;
+    }
+    if (clause_op == NONE) clause_op = clause_op_glue != NONE ? clause_op_glue : clause_op_fb;
+    if (learn) observe_cont_clause(cf, p);
+
     size_t rpos[CF_MAX_OPEN], nr = 0;
     for (size_t j = 0; j < p->n_clause && nr < CF_MAX_OPEN; j++)
         if (p->clause[j].is_carrier) rpos[nr++] = j;
 
-    size_t oid = p->next_open_id++;
+    size_t cid = p->clause_tick;
     size_t lim_u = (size_t)1 << (1 + 1);
     size_t lim_b = (size_t)(1 << (1 + 1)) + 1 + 1;
+    size_t n_pairs = 0;
+    for (size_t a = 0; a < nr && a < lim_b; a++)
+        for (size_t b = a + 1; b < nr && b < lim_b; b++)
+            if (rpos[b] > rpos[a] + 1 && rpos[b] <= rpos[a] + 1 + CF_MAX_OPENER) n_pairs++;
+    size_t shared_oid = n_pairs == 1 ? p->next_open_id++ : NONE;
     for (size_t r = 0; r < nr && r < lim_u; r++) {
         size_t rl = rpos[r] && p->clause[rpos[r] - 1].is_op ? p->clause[rpos[r] - 1].op_id + CF_HUB_OFFSET : 0;
         size_t rr = rpos[r] + 1 < p->n_clause && p->clause[rpos[r] + 1].is_op ? p->clause[rpos[r] + 1].op_id + CF_HUB_OFFSET : 0;
@@ -1166,16 +1852,37 @@ static void step_token(CausalFaces *cf, CausalPlace *p, CausalTok tok, bool clau
         }
         size_t fseq[(1 << 1 << 1) + 1] = {CF_TAG_PAR_F, rl, rr, r, head};
         size_t flen = head ? (1 << 1 << 1) + 1 : 1 << 1 << 1;
-        push_face_inline(cf, p, true, fseq, flen, 1, p->clause[rpos[r]].reg_id, NONE, oid, learn);
+        size_t u_oid = shared_oid != NONE ? shared_oid : p->next_open_id++;
+        push_face_inline(cf, p, true, false, fseq, flen, 1, p->clause[rpos[r]].reg_id, NONE, u_oid, cid, learn);
     }
     for (size_t a = 0; a < nr && a < lim_b; a++) {
         for (size_t b = a + 1; b < nr && b < lim_b; b++) {
             size_t fseq[CF_MAX_OPENER + 1 + 1];
             size_t span = rpos[b] - rpos[a] - 1;
             size_t fl = fill_span_seq(p, rpos[a] + 1, rpos[b], CF_MAX_OPENER, CF_TAG_BIN_F, fseq);
-            if (fl) push_face_inline(cf, p, false, fseq, fl, span, p->clause[rpos[a]].reg_id, p->clause[rpos[b]].reg_id, oid, learn);
+            if (fl) {
+                size_t ra = p->clause[rpos[a]].reg_id, rb = p->clause[rpos[b]].reg_id;
+                bool from_ret = false;
+                for (size_t d = 0; d < p->n_dis; d++)
+                    if ((p->dis_a[d] == ra && p->dis_b[d] == rb) || (p->dis_a[d] == rb && p->dis_b[d] == ra)) {
+                        from_ret = true;
+                        break;
+                    }
+                size_t b_oid = shared_oid != NONE ? shared_oid : p->next_open_id++;
+                push_face_inline(cf, p, false, from_ret, fseq, fl, span, ra, rb, b_oid, cid, learn);
+            }
         }
     }
+    if (p->n_clause) {
+        p->prev_clause_op = clause_op;
+        p->prev_clause_returned = p->cur_clause_returned;
+    }
+    p->cur_clause_returned = false;
+    p->n_dis = 0;
+    p->snap_valid = false;
+    p->snap_n_cand = 0;
+    p->snap_actor_reg = p->snap_op_id = p->snap_dest_reg = NONE;
+    p->cont_phase = CF_CONT_IDLE;
     p->clause_tick++;
     p->n_clause = 0;
 }
@@ -1257,8 +1964,11 @@ static void flush_word(CausalFaces *cf, CausalPlace *p, size_t end_kind, bool le
     p->word_len = 0, p->word_after_rest = false;
     memcpy(w, p->word, wlen);
 
+    if (learn) cf->words_seen++, cf->words_eligible++;
+    bool at_boundary = after_rest || (!p->n_clause && !p->clause_tick);
     size_t skip = 0;
-    while (skip + 1 < wlen && causal_is_boundary_prefix(cf, w[skip])) skip++;
+    if (at_boundary)
+        while (skip + 1 < wlen && causal_is_boundary_prefix(cf, w[skip])) skip++;
     const unsigned char *cw = w + skip;
     size_t clen = wlen - skip;
 
@@ -1270,40 +1980,67 @@ static void flush_word(CausalFaces *cf, CausalPlace *p, size_t end_kind, bool le
                        !cf->mid_seen[w[0]] && !cf->mid_seen[w[1]])
         ? lex_find_id(cf, w + 1 + 1, wlen - (1 + 1)) : NONE;
 
+    /* Exact literal identity takes precedence over boundary-prefix projection
+     * (ReceiverWitness.lean: literal_precedence): non-boundary tokens are always literal,
+     * and boundary tokens project only if the full spelling is not already a confirmed
+     * non-boundary literal identity in this passage. */
+    size_t lit_reg = reg_find(p, w, wlen);
+    bool lit_confirmed = lit_reg != NONE && p->rmid && (size_t)p->rmid[lit_reg] != 0;
+    bool use_proj = skip && !lit_confirmed;
+    const unsigned char *ew = use_proj ? cw : w;
+    size_t elen = use_proj ? clen : wlen;
+
     bool pre_car = false, pre_op = false, pre_glue = false;
-    classify_word(cf, cw, clen, false, &pre_car, &pre_op, &pre_glue);
+    classify_word(cf, ew, elen, false, &pre_car, &pre_op, &pre_glue);
     size_t pre_reg = NONE;
     if (pre_car) {
-        /* When certified boundary prefix bytes lead a word (skip > 0), resolve the
-         * core identity first; ordinary words (skip == 0) always stay strictly literal. */
-        pre_reg = skip ? reg_find(p, cw, clen) : reg_find(p, w, wlen);
-        if (pre_reg == NONE && skip) pre_reg = reg_find(p, w, wlen);
+        pre_reg = lit_confirmed ? lit_reg : (use_proj ? reg_find(p, cw, clen) : lit_reg);
+        if (pre_reg == NONE && use_proj) pre_reg = lit_reg;
     }
     if (learn && pre_car && p->n_open && p->n_regs && p->n_clause)
         observe_arrival(cf, p, pre_reg, end_kind);
 
     bool is_car = pre_car, is_op = pre_op, is_glue = pre_glue;
     if (learn) {
-        classify_word(cf, cw, clen, true, &is_car, &is_op, &is_glue);
+        classify_word(cf, ew, elen, true, &is_car, &is_op, &is_glue);
         update_prefix_stats(cf, w, wlen, after_rest, skip, lead_end, sid_pre, sid2_pre);
     }
     size_t reg_id = NONE;
     if (is_car) {
-        reg_id = skip ? reg_intern(p, cw, clen) : reg_intern(p, w, wlen);
+        reg_id = lit_confirmed ? lit_reg : reg_intern(p, ew, elen);
+        if (!at_boundary && reg_id < p->n_regs && p->rmid) p->rmid[reg_id] = 1;
     }
-    size_t op_id = is_op ? op_intern(cf, cw, clen, learn) : NONE;
+    size_t op_id = is_op ? op_intern(cf, ew, elen, learn) : NONE;
     if (is_op && op_id == NONE) is_op = is_glue = false;
     if (!is_car && !is_op) return;
+    if (!p->n_clause) {
+        p->snap_n_cand = collect_live_binary(p, p->snap_cand);
+        p->snap_valid = p->snap_n_cand != 0;
+        p->snap_post_ret = p->prev_clause_returned;
+        p->snap_prev_op = p->prev_clause_op;
+        p->snap_actor_reg = is_car ? reg_id : NONE;
+        p->snap_actor_end = end_kind;
+        p->snap_op_id = NONE, p->snap_op_end = CF_END_SPACE;
+        p->snap_dest_reg = NONE, p->snap_dest_end = CF_END_REST;
+    } else if (p->snap_valid) {
+        if (p->snap_actor_reg != NONE && p->snap_op_id == NONE && is_op && !is_car) {
+            p->snap_op_id = op_id, p->snap_op_end = end_kind;
+        } else if (p->snap_op_id != NONE && p->snap_dest_reg == NONE && is_car) {
+            p->snap_dest_reg = reg_id, p->snap_dest_end = end_kind;
+        }
+    }
     step_token(cf, p, (CausalTok){reg_id, op_id, is_car, is_op, is_glue}, false, learn);
 }
 
 void causal_feed(CausalFaces *cf, size_t sym, bool learn) {
     CausalPlace *p = place_at(cf, cf->here);
     const Registers *r = cf->reg;
+    if (learn) cf->bytes_seen++;
     if (!r || !r->any || sym - r->others < r->n_others || sym >= r->kinds) {
         p->apart = true, p->active_reg = NONE, p->exit_armed = false, p->n_exit_pend = 0;
         return;
     }
+    if (learn) cf->bytes_eligible++;
     p->apart = false;
     if (learn && p->n_exit_pend) {
         size_t ek = exit_sym_kind(cf, r, sym);
@@ -1313,7 +2050,23 @@ void causal_feed(CausalFaces *cf, size_t sym, bool learn) {
         }
         p->n_exit_pend = 0;
     }
+    if (learn && p->n_cont_exit) {
+        size_t ek = exit_sym_kind(cf, r, sym);
+        for (size_t i = 0; i < p->n_cont_exit; i++) {
+            size_t lid = p->cont_exit_law[i];
+            if (lid < cf->n_cont_laws) cf->cont_laws[lid].dest_exit[p->cont_exit_side[i]][p->cont_exit_slot[i]][ek]++;
+        }
+        p->n_cont_exit = 0;
+    }
     if (p->exit_armed) p->exit_armed = false;
+    bool cont_op_done = false, cont_actor_done = false;
+    if (p->cont_phase == CF_CONT_OP) {
+        size_t olen = p->cont_op < cf->op_cap ? cf->op_len[p->cont_op] : 0;
+        const unsigned char *osp = olen ? cf->op_bytes + cf->op_off[p->cont_op] : NULL;
+        if (osp && p->cont_pos < olen && (size_t)osp[p->cont_pos] == sym) p->cont_pos++;
+        else if (osp && p->cont_pos == olen && r->sep[sym] && !r->rest[sym]) cont_op_done = true;
+        else p->cont_phase = CF_CONT_IDLE;
+    }
     if (p->active_reg != NONE) {
         size_t len = p->rlen[p->active_reg];
         const unsigned char *sp = p->rbytes + p->roff[p->active_reg];
@@ -1324,12 +2077,35 @@ void causal_feed(CausalFaces *cf, size_t sym, bool learn) {
                 for (size_t k = 0; k < CF_EXIT_KINDS; k++) has_exit |= p->active_exit[k] != 0;
                 if (has_exit) p->exit_armed = true;
             }
+            if (p->cont_phase == CF_CONT_ACTOR) {
+                if (p->active_pos == len && r->sep[sym] && !r->rest[sym]) cont_actor_done = true;
+                else p->cont_phase = CF_CONT_IDLE;
+            } else if (p->cont_phase == CF_CONT_DEST) {
+                p->cont_phase = CF_CONT_IDLE;
+            }
             p->active_reg = NONE;
         }
     }
     if (r->sep[sym]) {
         flush_word(cf, p, sep_end_kind(r, sym), learn);
         bool is_rest = r->rest[sym];
+        if (cont_actor_done && !is_rest) {
+            if (p->n_clause == 1 && p->clause[0].is_carrier && p->clause[0].reg_id == p->cont_actor &&
+                p->cont_op != NONE && p->cont_op < cf->op_cap && cf->op_len[p->cont_op]) {
+                p->cont_phase = CF_CONT_OP, p->cont_pos = 0;
+            } else {
+                p->cont_phase = CF_CONT_IDLE;
+            }
+        } else if (cont_op_done && !is_rest) {
+            if (p->cont_dest != NONE && p->cont_dest < p->n_regs && open_id_has_live(p, p->cont_origin)) {
+                p->cont_phase = CF_CONT_DEST;
+                p->active_reg = p->cont_dest, p->active_pos = 0, p->remaining = p->cont_rem;
+                memcpy(p->active_end, p->cont_end, sizeof p->active_end);
+                memcpy(p->active_exit, p->cont_exit, sizeof p->active_exit);
+            } else {
+                p->cont_phase = CF_CONT_IDLE;
+            }
+        }
         /* Read cached bracket snapshot r->said[sym] (1 opens, 2 closes) so DeferredHear is 100% race-free */
         size_t brk = r->said ? r->said[sym] : 0;
         if (brk == 1) p->open_brk++;
@@ -1475,12 +2251,63 @@ static bool causal_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
         return true;
     }
 
+    if (p->cont_phase == CF_CONT_OP && p->cont_op != NONE && p->cont_op < cf->op_cap && cf->op_len[p->cont_op]) {
+        size_t olen = cf->op_len[p->cont_op];
+        if (p->cont_pos <= olen) {
+            if (cf->reg && cf->reg->here < cf->reg->n_reach) cf->reg->reach[cf->reg->here].apart = true;
+            simplex_flow(m);
+            memset(tilt, 0, n_sym * sizeof *tilt);
+            if (p->cont_pos == olen) {
+                const Registers *r = cf->reg;
+                size_t cls_flow[CF_END_KINDS] = {0}, total = 0;
+                for (size_t i = 0; i < m->n_ports; i++) {
+                    size_t x = m->port_sym[i];
+                    if (x < r->kinds && x < n_sym && r->sep && r->sep[x]) {
+                        size_t k = sep_end_kind(r, x);
+                        cls_flow[k] += m->flow[i], total += m->flow[i];
+                    }
+                }
+                if (!mix_class_tilt(cf, m, tilt, n_sym, p->cont_rem, CF_END_KINDS, p->cont_op_end, cls_flow, total, true)) {
+                    p->cont_phase = CF_CONT_IDLE;
+                    return false;
+                }
+                *state = 0;
+                return true;
+            }
+            size_t y = cf->op_bytes[cf->op_off[p->cont_op] + p->cont_pos];
+            if (y >= n_sym) { p->cont_phase = CF_CONT_IDLE; return false; }
+            size_t port = y < m->port_of_len ? m->port_of[y] : NONE;
+            size_t f = port == NONE ? 0 : m->flow[port];
+            size_t mass = p->cont_rem;
+            if (!p->cont_pos) mass = exposure_share(mass, f, m->wave);
+            if (!mass) { p->cont_phase = CF_CONT_IDLE; return false; }
+            size_t a = mass * m->wave, b = (one - mass) * f;
+            size_t next = a + b ? (size_t)((CausalWide)a * one / (a + b)) : one - 1;
+            p->cont_rem = next < one ? next : one - 1;
+            tilt[y] = mass;
+            *state = 0;
+            return true;
+        }
+        p->cont_phase = CF_CONT_IDLE;
+    }
+
     if (p->active_reg == NONE) {
-        if (p->word_len || !p->n_open || !p->n_regs) return false;
-        size_t best = NONE;
-        size_t conf = score_place_dist(cf, p, &best, NULL, NULL, NONE, NULL, NULL, NULL, NULL, 0, p->active_end, p->active_exit);
-        if (best == NONE || conf <= (one >> 1)) return false;
-        p->active_reg = best, p->active_pos = 0, p->remaining = conf;
+        if (!p->n_clause && only_boundary_prefix(cf, p)) {
+            if (!propose_continuation(cf, p)) return false;
+        } else if (p->word_len || !p->n_open || !p->n_regs) {
+            return false;
+        } else {
+            size_t best = NONE;
+            size_t conf = score_place_dist(cf, p, &best, NULL, NULL, NONE, NULL, NULL, NULL, NULL, 0, p->active_end, p->active_exit);
+            if (best == NONE || conf <= (one >> 1)) {
+                if (p->n_clause == 1 && p->clause[0].is_carrier && recondition_cont_on_actor(cf, p, p->clause[0].reg_id)) {
+                    /* Immediately issue byte 0 of the reconditioned operator! */
+                    return causal_says(self, tilt, n_sym, state);
+                }
+                return false;
+            }
+            p->active_reg = best, p->active_pos = 0, p->remaining = conf;
+        }
     }
     if (p->active_reg == NONE || p->active_pos > p->rlen[p->active_reg]) return false;
     bool at_end = p->active_pos == p->rlen[p->active_reg];
@@ -1577,9 +2404,25 @@ void causal_cube_parity_range(const CausalCube *c, size_t *min_even, size_t *min
     if (min_odd) *min_odd = mo;
 }
 
+bool causal_cube_support_closed(const CausalCube *c) {
+    size_t cell[CF_CUBE_CELLS] = {0};
+    if (!causal_cube_cells(c, cell)) return false;
+    for (size_t i = 0; i < CF_CUBE_CELLS; i++) {
+        size_t x = i >> (1 + 1), y = (i >> 1) & 1, z = i & 1;
+        bool implied = c->m_xy[x][y] && c->m_xz[x][z] && c->m_yz[y][z];
+        if (implied != (cell[i] != 0)) return false;
+    }
+    return true;
+}
+
 bool causal_cube_factorizable(const CausalCube *c) {
     size_t cell[CF_CUBE_CELLS] = {0};
     if (!causal_cube_cells(c, cell)) return false;
+    for (size_t i = 0; i < CF_CUBE_CELLS; i++) {
+        size_t x = i >> (1 + 1), y = (i >> 1) & 1, z = i & 1;
+        bool implied = c->m_xy[x][y] && c->m_xz[x][z] && c->m_yz[y][z];
+        if (implied != (cell[i] != 0)) return false;
+    }
     size_t i011 = (1 << 1) | 1, i100 = 1 << (1 + 1), i101 = i100 | 1, i110 = i100 | (1 << 1), i111 = i110 | 1;
     CausalQuad pe = (CausalQuad)cell[0] * cell[i011] * cell[i101] * cell[i110];
     CausalQuad po = (CausalQuad)cell[1] * cell[1 << 1] * cell[i100] * cell[i111];

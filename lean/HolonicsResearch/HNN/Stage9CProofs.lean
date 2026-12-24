@@ -17,6 +17,8 @@
   Pure Lean 4 core (`Init`): zero Mathlib imports, zero sorry, zero custom axioms.
 -/
 
+set_option autoImplicit false
+
 namespace Stage9CProofs
 
 /-! ### Part 1: 4-Mode Fiber Boundary & Private Spend Overlay Isolation -/
@@ -430,5 +432,18 @@ theorem conserved_budget_contraction
     have hstrict : (w1 + w2) * M < D * M := Nat.mul_lt_mul_of_pos_right hlt_w hM
     have hnum : w1 * x1 + w2 * x2 < D * M := Nat.lt_of_le_of_lt hsum hstrict
     exact (Nat.div_lt_iff_lt_mul hD).mpr (by rw [Nat.mul_comm M D]; exact hnum)
+
+#print axioms private_spend_isolated_between_fibers
+#print axioms all_read_equals_no_read
+#print axioms external_seal_blocks_self_and_peer
+#print axioms reject_verdict_zero_hearing_replay
+#print axioms seal_idempotent_after_close
+#print axioms stale_generation_denied
+#print axioms shared_root_stack_push_equiv
+#print axioms shared_root_stack_pop_equiv
+#print axioms canonSort_reverse_invariant
+#print axioms local_clock_beats_shared_cell
+#print axioms three_node_loop_blows_up
+#print axioms conserved_budget_contraction
 
 end Stage9CProofs

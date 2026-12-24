@@ -1829,9 +1829,416 @@ static void check_stage9c(bool use_card) {
     card_close(card);
 }
 
+static void s10_hear_str(Athena *a, const char *s) {
+    for (; *s; s++) athena_hear(a, (unsigned char)*s);
+}
+
+static void s10_say_str(Athena *a, char *out, size_t n) {
+    size_t k = 0;
+    for (; k < n; k++) {
+        size_t y = holarchy_say(&a->h);
+        if (y == NONE) break;
+        out[k] = (char)y;
+    }
+    out[k] = 0;
+}
+
+static bool s10_field_eq(const Field *a, const Field *b) {
+    FILE *fa = tmpfile(), *fb = tmpfile();
+    if (!fa || !fb) refuse("stage 10 field compare tmpfile");
+    field_save(a, fa), field_save(b, fb);
+    rewind(fa), rewind(fb);
+    bool same = true;
+    for (;;) {
+        int ca = fgetc(fa), cb = fgetc(fb);
+        if (ca != cb) { same = false; break; }
+        if (ca == EOF) break;
+    }
+    fclose(fa), fclose(fb);
+    return same;
+}
+
+/* Stage 10 end-to-end checks:
+ *   10.A: active-spend simplex_share repack parity, join-closed CausalCube support (255 subsets),
+ *         order-independent opening survival conservation, literal-before-projection precedence;
+ *   10.B: autonomous joint continuation (FIFO vs LIFO, OFF negative control, counterfactual actor
+ *         reconditioning, causa4 mid-continuation causal_io round-trip);
+ *   10.C: Field resolved=0/1 exact Simplex parity, forced sparse vs dense 0-bit parity across all
+ *         4 modes (plain=0/1), canonical physical-permutation save, arrival-order-independent commit
+ *         with committed flag, snapshot-advance expiry & fiber rebase, target-gen mailbox retirement,
+ *         and PROPOSE -> PROBE -> PROPOSE episode discontinuity (on both CPU and RTX card). */
+static void check_stage10(bool use_card) {
+    if (!use_card) {
+        /* 10.A.1: Repack with active spend overlay preserves exact free rollout & remainders. */
+        {
+            Simplex a, b;
+            simplex_init(&a, NULL), simplex_init(&b, NULL);
+            const char *seed = "alpha beta gamma delta alpha beta epsilon alpha gamma delta zeta ";
+            for (size_t rep = 0; rep < 32; rep++)
+                for (const char *s = seed; *s; s++) {
+                    (void)simplex_step(&a, (unsigned char)*s);
+                    (void)simplex_step(&b, (unsigned char)*s);
+                }
+            for (size_t k = 0; k < 24; k++)
+                if (simplex_step(&a, NONE) != simplex_step(&b, NONE))
+                    refuse("stage 10a pre-repack free rollout diverged");
+            simplex_share(&b);
+            for (size_t k = 0; k < 48; k++) {
+                if (simplex_step(&a, NONE) != simplex_step(&b, NONE) || a.remainder != b.remainder)
+                    refuse("stage 10a active-spend simplex_share repack diverged");
+            }
+            simplex_restore(&a), simplex_restore(&b);
+            simplex_free(&a), simplex_free(&b);
+        }
+
+        /* 10.A.2: CausalCube join-closed support check across all 255 non-empty 0/1 subsets. */
+        {
+            size_t accepted = 0, closed = 0;
+            for (size_t bits = 1; bits < 256; bits++) {
+                CausalCube c = {0};
+                for (size_t i = 0; i < 8; i++)
+                    if (bits & ((size_t)1 << i))
+                        causal_cube_observe(&c, (i >> 2) != 0, ((i >> 1) & 1) != 0, (i & 1) != 0);
+                bool join = true;
+                for (size_t i = 0; i < 8; i++) {
+                    size_t x = i >> 2, y = (i >> 1) & 1, z = i & 1;
+                    bool imp = c.m_xy[x][y] && c.m_xz[x][z] && c.m_yz[y][z];
+                    if (imp != ((bits & ((size_t)1 << i)) != 0)) join = false;
+                }
+                bool fac = causal_cube_factorizable(&c);
+                if (fac != join || causal_cube_support_closed(&c) != join)
+                    refuse("stage 10a CausalCube join-closed mismatch");
+                if (bits == (1U | (1U << 3) | (1U << 5)) && fac)
+                    refuse("stage 10a CausalCube accepted non-join-closed 000,011,101");
+                accepted += fac, closed += join;
+            }
+            if (accepted != 165 || closed != 165)
+                refuse("stage 10a CausalCube join-closed census count wrong");
+        }
+
+        /* 10.A.3: Opening survival ledger conservation & literal-before-projection precedence. */
+        {
+            Registers r = {0};
+            bool sep[256] = {0}, rest[256] = {0};
+            r.sep = sep, r.rest = rest, r.kinds = 256, r.any = true, r.space = ' ';
+            sep[' '] = true, sep['.'] = rest['.'] = true;
+            CausalFaces cf;
+            causal_init(&cf, NULL, &r);
+            for (size_t i = 0; i < 1024; i++)
+                for (const char *z = "item "; *z; z++) causal_feed(&cf, (unsigned char)*z, true);
+            for (const char *z = "Zara ara ida eno kai .Zida .Zeno .Zkai . "; *z; z++)
+                causal_feed(&cf, (unsigned char)*z, true);
+            const CausalPlace *p = cf.places;
+            if (!causal_is_boundary_prefix(&cf, 'Z'))
+                refuse("stage 10a boundary prefix Z not learned");
+            size_t lit_id = NONE;
+            for (size_t i = 0; i < p->n_regs; i++)
+                if (p->rlen[i] == 4 && !memcmp(p->rbytes + p->roff[i], "Zara", 4)) lit_id = i;
+            if (lit_id == NONE) refuse("stage 10a literal Zara missing");
+            for (const char *q = "Zara "; *q; q++) causal_feed(&cf, (unsigned char)*q, false);
+            if (!p->n_clause || p->clause[0].reg_id != lit_id)
+                refuse("stage 10a literal Zara was overwritten by projected ara");
+            /* Verify exact opening survival conservation across unique open_ids. */
+            size_t live_oids[CF_MAX_OPEN], n_live = 0;
+            for (size_t i = 0; i < p->n_open; i++) {
+                const CausalFace *f = p->open + i;
+                if (!f->live || f->discharged) continue;
+                bool dup = false;
+                for (size_t k = 0; k < n_live; k++) if (live_oids[k] == f->open_id) { dup = true; break; }
+                if (!dup && n_live < CF_MAX_OPEN) live_oids[n_live++] = f->open_id;
+            }
+            size_t closed_sum = 0;
+            for (size_t b = 0; b < CF_DELAY_BINS; b++)
+                closed_sum += cf.surv_returned[b] + cf.surv_displaced[b] + cf.surv_censored[b] + cf.surv_superseded[b];
+            if (cf.surv_opened != n_live + closed_sum)
+                refuse("stage 10a opening survival ledger violated conservation");
+            causal_free(&cf);
+        }
+
+        /* 10.B: Autonomous joint continuation (FIFO vs LIFO, OFF ablation, actor swap, causa4 mid-roundtrip). */
+        {
+            static const char *tr[] = {
+                "Emma","Liam","Finn","Olivia","Sara","Noah","Omar","Grace",
+                "Lily","Ella","Ivan","Ivy","Rita","Ruby","Dan","Nora",
+                "Nina","Lucy","Carl","Rosa","Eva","Iris","Hugh","Mia",
+                "Ada","Clara","Theo","Lena","Leo","Maya","Owen","Zoe",
+                "Max","Sam","Jack","Ben","Hugo","Paul","Felix","Victor",
+                "Anna","Mark","Luka","Mina","Otto","Vera","Ezra","Lina",
+                "Nils","Oona","Rolf","Sina","Timo","Ursa","Wren","Yara"
+            };
+            static const char *objs[] = {"book","key","map","cup","hat","pen"};
+            static const char *ovbs[] = {"gave","handed","lent","sent","showed"};
+            static const char *an[] = {"dog","fox","mole","wolf","duck","yak","frog","cow","bear","owl","crow","lamb"};
+            static const char *rl[] = {"duke","duchess","monk","painter","sailor","miller","tailor","pilot","nurse","judge"};
+            static const char *ct[] = {"Rome","Berlin","Warsaw","Madrid","Vienna","Lisbon","Kyiv","Dublin"};
+            size_t cap = 1 << 18;
+            char *buf = nought(cap, 1);
+            for (size_t lifo = 0; lifo < 2; lifo++) {
+                size_t len = 0;
+                for (size_t i = 0; i < 180; i++) {
+                    const char *na = tr[(i * 4 + 0) % 56], *nb = tr[(i * 4 + 1) % 56];
+                    const char *nc = tr[(i * 4 + 2) % 56], *nd = tr[(i * 4 + 3) % 56];
+                    const char *o1 = objs[i % 6], *o2 = objs[(i + 1) % 6], *ov = ovbs[i % 5];
+                    const char *sep = (i & 1) ? "\n" : " ";
+                    if (!lifo) {
+                        len += (size_t)snprintf(buf + len, cap - len,
+                            "%s %s the %s to %s. %s %s the %s to %s.%s%s thanked %s. %s thanked %s.\n"
+                            "The %s chased the %s. The %s ran from the %s.\n"
+                            "The %s spoke to the %s. The %s followed the %s.\n"
+                            "%s is north of %s. %s is south of %s.\n",
+                            na, ov, o1, nb, nc, ov, o2, nd, sep, nb, na, nd, nc,
+                            an[i % 12], an[(i + 1) % 12], an[(i + 1) % 12], an[i % 12],
+                            rl[i % 10], rl[(i + 1) % 10], rl[(i + 1) % 10], rl[i % 10],
+                            ct[i % 8], ct[(i + 1) % 8], ct[(i + 1) % 8], ct[i % 8]);
+                    } else {
+                        len += (size_t)snprintf(buf + len, cap - len,
+                            "%s %s the %s to %s. %s %s the %s to %s.%s%s thanked %s. %s thanked %s.\n"
+                            "The %s chased the %s. The %s ran from the %s.\n"
+                            "The %s spoke to the %s. The %s followed the %s.\n"
+                            "%s is north of %s. %s is south of %s.\n",
+                            na, ov, o1, nb, nc, ov, o2, nd, sep, nd, nc, nb, na,
+                            an[i % 12], an[(i + 1) % 12], an[(i + 1) % 12], an[i % 12],
+                            rl[i % 10], rl[(i + 1) % 10], rl[(i + 1) % 10], rl[i % 10],
+                            ct[i % 8], ct[(i + 1) % 8], ct[(i + 1) % 8], ct[i % 8]);
+                    }
+                }
+                Athena a;
+                Card *hc = card_here();
+                Crew *cr = crew_open(0);
+                Made made = {.levels = 2, .places = 1, .kinds = 8, .first = 0, .sight = true, .bound = true};
+                athena_init(&a, cr, hc, made);
+                athena_know(&a, NULL, NULL);
+                for (size_t i = 0; i < len; i++) athena_hear(&a, (unsigned char)buf[i]);
+                athena_weigh(&a);
+                holarchy_ask(&a.h, true);
+                panel_keep(&a);
+
+                char out[64];
+                if (!lifo) {
+                    const char *pr = "Abel gave the book to Devan. Zoia gave the key to Soren.\nDevan thanked ";
+                    panel_afresh(&a); a.h.prompt_at = a.h.hold.n_seq; holarchy_reset(&a.h);
+                    s10_hear_str(&a, pr);
+                    s10_say_str(&a, out, 32);
+                    if (strncmp(out, "Abel. Soren thanked Zoia.", 25) && strncmp(out, "Abel.\nSoren thanked Zoia.", 25))
+                        refuse("stage 10b FIFO autonomous 2nd clause failed");
+
+                    /* OFF ablation declines continuation while keeping 1st return intact. */
+                    a.cf.cont_mode = CF_CONT_MODE_OFF;
+                    panel_afresh(&a); a.h.prompt_at = a.h.hold.n_seq; holarchy_reset(&a.h);
+                    s10_hear_str(&a, pr);
+                    s10_say_str(&a, out, 20);
+                    if (strncmp(out, "Abel.", 5) || !strncmp(out + 6, "Soren ", 6))
+                        refuse("stage 10b OFF mode did not disable continuation cleanly");
+                    a.cf.cont_mode = CF_CONT_MODE_JOINT;
+
+                    /* Counterfactual actor swap reconditions operator & destination cleanly. */
+                    panel_afresh(&a); a.h.prompt_at = a.h.hold.n_seq; holarchy_reset(&a.h);
+                    s10_hear_str(&a, "Abel gave the book to Devan. Zoia gave the key to Soren.\nSoren thanked Zoia. Devan ");
+                    s10_say_str(&a, out, 20);
+                    if (strncmp(out, "thanked Abel.", 13))
+                        refuse("stage 10b counterfactual actor swap failed");
+
+                    /* Mid-continuation causa4 causal_io persistence round-trip. */
+                    panel_afresh(&a); a.h.prompt_at = a.h.hold.n_seq; holarchy_reset(&a.h);
+                    s10_hear_str(&a, pr);
+                    s10_say_str(&a, out, 8);
+                    FILE *cf_fp = tmpfile();
+                    if (!cf_fp) refuse("stage 10b causal_io tmpfile");
+                    Io io_w = {cf_fp, true};
+                    causal_io(&io_w, &a.cf);
+                    CausalFaces cf2;
+                    causal_init(&cf2, NULL, NULL);
+                    rewind(cf_fp);
+                    Io io_r = {cf_fp, false};
+                    causal_io(&io_r, &cf2);
+                    fclose(cf_fp);
+                    const CausalPlace *p1 = &a.cf.places[a.cf.here], *p2 = &cf2.places[cf2.here];
+                    if (p1->cont_phase != CF_CONT_ACTOR || p2->cont_phase != p1->cont_phase ||
+                        p2->cont_origin != p1->cont_origin || p2->cont_actor != p1->cont_actor ||
+                        p2->cont_op != p1->cont_op || p2->cont_dest != p1->cont_dest ||
+                        p2->active_pos != p1->active_pos || cf2.n_cont_laws != a.cf.n_cont_laws)
+                        refuse("stage 10b causa4 mid-continuation round-trip mismatch");
+                    causal_free(&cf2);
+                } else {
+                    const char *pr = "Abel gave the book to Devan. Zoia gave the key to Soren.\nSoren thanked ";
+                    panel_afresh(&a); a.h.prompt_at = a.h.hold.n_seq; holarchy_reset(&a.h);
+                    s10_hear_str(&a, pr);
+                    s10_say_str(&a, out, 32);
+                    if (strncmp(out, "Zoia. Devan thanked Abel.", 25) && strncmp(out, "Zoia.\nDevan thanked Abel.", 25))
+                        refuse("stage 10b LIFO autonomous 2nd clause failed");
+                }
+                holarchy_ask(&a.h, false);
+                athena_free(&a), card_close(hc), crew_close(cr);
+            }
+            free(buf);
+        }
+    }
+
+    /* 10.C: Unified Field resolved=0/1 parity, sparse vs dense parity, and all 5 lifecycle invariants (CPU & GPU). */
+    const char *why = "";
+    Card *card = use_card ? card_open(&why) : card_here();
+    if (!card) refuse("stage 10c card open failed");
+
+    Simplex base;
+    simplex_init(&base, NULL);
+    const char *corpus =
+        "The dog chased the fox. The fox ran from the dog. "
+        "Emma gave the book to Liam. Liam thanked Emma. "
+        "Finn gave the key to Olivia. Olivia thanked Finn. "
+        "Rome is north of Berlin. Berlin is south of Rome. ";
+    for (size_t rep = 0; rep < 24; rep++)
+        for (const char *s = corpus; *s; s++) (void)simplex_step(&base, (unsigned char)*s);
+    simplex_share(&base);
+
+    /* 10.C.1: Exact resolved=0 AND resolved=1 Simplex parity (48 steps). */
+    for (size_t res = 0; res < 2; res++) {
+        Simplex s;
+        simplex_clone(&s, &base);
+        s.resolved = res != 0;
+        Field f;
+        field_init(&f, card);
+        field_snap_freeze(&f, &s);
+        (void)field_fiber_add(&f, &s, 10, 0, FIBER_NAVIGATE);
+        for (size_t k = 0; k < 48; k++) {
+            size_t own = simplex_step(&s, NONE);
+            field_step(&f);
+            const Fiber *fb = &f.fibers[0];
+            if (fb->out_sym != own || fb->remainder != s.remainder ||
+                fb->n_sv != s.n_sv || fb->n_se != s.n_se)
+                refuse(res ? "stage 10c resolved=1 diverged from Simplex" : "stage 10c resolved=0 diverged from Simplex");
+        }
+        field_free(&f), simplex_free(&s);
+    }
+
+    /* 10.C.2: Forced sparse vs dense 0-bit parity across all 4 modes (plain=0 and plain=1). */
+    for (size_t pl = 0; pl < 2; pl++) {
+        Simplex s;
+        simplex_clone(&s, &base);
+        s.plain = pl != 0;
+        Field fd, fs;
+        field_init(&fd, card), field_init(&fs, card);
+        field_set_sparse(&fd, false), field_set_sparse(&fs, true);
+        field_snap_freeze(&fd, &s), field_snap_freeze(&fs, &s);
+        (void)field_fiber_add(&fd, &s, 1, 0, FIBER_OBSERVE);
+        (void)field_fiber_add(&fd, &s, 2, 0, FIBER_PROBE);
+        (void)field_fiber_add(&fd, &s, 3, 0, FIBER_NAVIGATE);
+        (void)field_fiber_add(&fd, &s, 4, 0, FIBER_PROPOSE);
+        (void)field_fiber_add(&fs, &s, 1, 0, FIBER_OBSERVE);
+        (void)field_fiber_add(&fs, &s, 2, 0, FIBER_PROBE);
+        (void)field_fiber_add(&fs, &s, 3, 0, FIBER_NAVIGATE);
+        (void)field_fiber_add(&fs, &s, 4, 0, FIBER_PROPOSE);
+        fd.fibers[3].remainder ^= 0x55555555ULL;
+        fs.fibers[3].remainder ^= 0x55555555ULL;
+        const char *seq = " the book to ";
+        for (size_t t = 0; t < 32; t++) {
+            unsigned char ch = (unsigned char)seq[t % 13];
+            field_fiber_set_mode(&fd, 0, FIBER_OBSERVE, ch), field_fiber_set_mode(&fs, 0, FIBER_OBSERVE, ch);
+            field_fiber_set_mode(&fd, 1, FIBER_PROBE, ch), field_fiber_set_mode(&fs, 1, FIBER_PROBE, ch);
+            field_step(&fd), field_step(&fs);
+            for (size_t i = 0; i < 4; i++) {
+                const Fiber *a = &fd.fibers[i], *b = &fs.fibers[i];
+                if (a->out_sym != b->out_sym || a->out_port != b->out_port || a->out_said != b->out_said ||
+                    a->out_flow != b->out_flow || a->out_lo != b->out_lo || a->out_arc != b->out_arc ||
+                    a->out_most != b->out_most || a->remainder != b->remainder ||
+                    a->n_se != b->n_se || a->n_sv != b->n_sv || a->n_st != b->n_st)
+                    refuse("stage 10c sparse vs dense diverged");
+            }
+        }
+        field_free(&fd), field_free(&fs), simplex_free(&s);
+    }
+
+    /* 10.C.3: All 5 Astra fieldcheck lifecycle invariants. */
+    {
+        Field f, g;
+        field_init(&f, card), field_init(&g, card);
+        field_snap_freeze(&f, &base), field_snap_freeze(&g, &base);
+        (void)field_fiber_add(&f, &base, 20, 0, FIBER_PROPOSE);
+        (void)field_fiber_add(&f, &base, 10, 0, FIBER_PROPOSE);
+        (void)field_fiber_add(&g, &base, 20, 0, FIBER_PROPOSE);
+        (void)field_fiber_add(&g, &base, 10, 0, FIBER_PROPOSE);
+        f.fibers[0].remainder ^= 0x80000000ULL;
+        g.fibers[0].remainder ^= 0x80000000ULL;
+
+        field_step_many(&f, 12);
+        for (size_t i = 0; i < 12; i++) field_step(&g);
+        if (!s10_field_eq(&f, &g)) refuse("stage 10c step_many vs individual save diverged");
+        field_fiber_reverse_physical(&g);
+        if (!s10_field_eq(&f, &g)) refuse("stage 10c canonical save failed under physical reversal");
+        field_fiber_reverse_physical(&g);
+
+        const FiberEpisode *ef0 = &f.episodes[0], *ef1 = &f.episodes[1];
+        const FiberEpisode *eg0 = &g.episodes[0], *eg1 = &g.episodes[1];
+        if (field_seal(&f, PROV_EXTERNAL, 901, ef0->origin_id, ef0->origin_gen, ef0->episode_id, ef0->seq_id, VERDICT_ACCEPT) != SEAL_OK_ACCEPTED ||
+            field_seal(&f, PROV_EXTERNAL, 901, ef1->origin_id, ef1->origin_gen, ef1->episode_id, ef1->seq_id, VERDICT_ACCEPT) != SEAL_OK_ACCEPTED ||
+            field_seal(&g, PROV_EXTERNAL, 901, eg1->origin_id, eg1->origin_gen, eg1->episode_id, eg1->seq_id, VERDICT_ACCEPT) != SEAL_OK_ACCEPTED ||
+            field_seal(&g, PROV_EXTERNAL, 901, eg0->origin_id, eg0->origin_gen, eg0->episode_id, eg0->seq_id, VERDICT_ACCEPT) != SEAL_OK_ACCEPTED)
+            refuse("stage 10c arrival-order accept seals failed");
+        Simplex sa, sb;
+        simplex_clone(&sa, &base), simplex_clone(&sb, &base);
+        size_t na = field_commit(&f, &sa), nb = field_commit(&g, &sb);
+        size_t la = 0, lb = 0;
+        unsigned char *ba = simplex_bytes(&sa, &la), *bb = simplex_bytes(&sb, &lb);
+        if (na != 24 || nb != 24 || la != lb || memcmp(ba, bb, la) ||
+            sa.remainder != sb.remainder || !f.episodes[0].committed || !f.episodes[1].committed)
+            refuse("stage 10c arrival-order commit or committed flag failed");
+        free(ba), free(bb), simplex_free(&sa), simplex_free(&sb);
+        field_free(&f), field_free(&g);
+
+        /* Snapshot advance expires old episodes and rebases fibers. */
+        field_init(&f, card);
+        field_snap_freeze(&f, &base);
+        (void)field_fiber_add(&f, &base, 20, 0, FIBER_PROPOSE);
+        (void)field_fiber_add(&f, &base, 10, 0, FIBER_PROPOSE);
+        field_step_many(&f, 2);
+        Simplex newer;
+        simplex_clone(&newer, &base);
+        (void)simplex_step(&newer, (unsigned char)'A');
+        field_snap_freeze(&f, &newer);
+        const FiberEpisode *old_ep = &f.episodes[0];
+        SealStatus sst = field_seal(&f, PROV_EXTERNAL, 901, old_ep->origin_id, old_ep->origin_gen,
+                                    old_ep->episode_id, old_ep->seq_id, VERDICT_ACCEPT);
+        if (sst != SEAL_DENY_STALE || f.n_pending != 0 || f.fibers[0].n_se != 0)
+            refuse("stage 10c snapshot advance did not deny stale seal or rebase fibers");
+        field_free(&f), simplex_free(&newer);
+
+        /* Target-generation mailbox retirement drops pre-recycle mail. */
+        field_init(&f, card);
+        field_snap_freeze(&f, &base);
+        (void)field_fiber_add(&f, &base, 20, 0, FIBER_PROPOSE);
+        (void)field_fiber_add(&f, &base, 10, 0, FIBER_PROPOSE);
+        field_mail_send(&f, 0, 10, (unsigned char)'x', 17);
+        field_fiber_recycle(&f, 1, &base, FIBER_NAVIGATE);
+        field_mail_deliver(&f);
+        if (f.fibers[1].generation != 2 || f.fibers[1].n_inbox != 0)
+            refuse("stage 10c pre-recycle mail leaked past target generation bump");
+        field_free(&f);
+
+        /* PROPOSE -> PROBE -> PROPOSE discontinuity opens fresh episode. */
+        field_init(&f, card);
+        field_snap_freeze(&f, &base);
+        (void)field_fiber_add(&f, &base, 20, 0, FIBER_PROPOSE);
+        (void)field_fiber_add(&f, &base, 10, 0, FIBER_PROPOSE);
+        field_step_many(&f, 3);
+        size_t first_ep = f.fibers[0].active_episode;
+        field_fiber_set_mode(&f, 0, FIBER_PROBE, (unsigned char)'X');
+        field_step_many(&f, 2);
+        field_fiber_set_mode(&f, 0, FIBER_PROPOSE, NONE);
+        field_step_many(&f, 3);
+        const Fiber *a0 = &f.fibers[0];
+        if (a0->active_episode == first_ep || a0->active_episode >= f.n_episodes ||
+            f.episodes[a0->active_episode].n_syms != 3 || a0->local_clock != 8)
+            refuse("stage 10c PROPOSE/PROBE/PROPOSE merged discontinuous episodes");
+        field_free(&f);
+    }
+
+    simplex_free(&base);
+    card_close(card);
+}
+
 int main(int argc,char **argv) {
     if (argc==3 && !strcmp(argv[1],"check") && !strcmp(argv[2],"card")) {
         check_stage9c(true);
+        check_stage10(true);
         return 0;
     }
     if (argc==2 && !strcmp(argv[1],"check")) {
@@ -1846,6 +2253,7 @@ int main(int argc,char **argv) {
         check_steps_code_precedence();
         check_stage9b();
         check_stage9c(false);
+        check_stage10(false);
         return 0;
     }
     if (argc<3 || argc>3+LAWS)

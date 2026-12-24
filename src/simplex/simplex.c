@@ -746,6 +746,8 @@ void simplex_share(Simplex *s) {
     for (size_t v = 0; v < n; v++)
         if (vf(s, v, V_EDGE_LEN)) vput(s, v, V_EDGES, new_off[v]);
 
+    blocks_free(&s->ex);
+    s->ex = nex;
     if (s->n_spent) {
         for (size_t i = 0; i < s->n_spent; i += 1 + 1) {
             size_t v = s->spent[i];
@@ -756,8 +758,6 @@ void simplex_share(Simplex *s) {
             spend_overlay_add(s, s->spent[i], s->spent[i + 1], false);
     }
 
-    blocks_free(&s->ex);
-    s->ex = nex;
     s->ex_shared = shared_edges;
     s->ex_clean = !s->n_spent;
     free(old_off), free(new_off), free(grp_cnt), free(grp_start), free(keys), free(priv);
