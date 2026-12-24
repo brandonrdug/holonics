@@ -48,6 +48,13 @@ WIKI_NOISE = re.compile(rb'(?i)(?:/[gm]/[0-9a-z_]+|\b(?:disambiguation|wikimedia
 TINYGSM_DEF = re.compile(r'^[ \t]*def\s+simple_math_problem\s*\([^)]*\)\s*(?:->\s*[^:]+)?:\s*\n')
 TINYGSM_DOC = re.compile(r'^[ \t]*(?:"""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\')[ \t]*\n?')
 TINYGSM_RET = re.compile(r'\n[ \t]*return\s+result\s*$')
+# Some shards echo the computed answer in the dataset's grading envelope.
+# A terminal echo of the bare result may have formatting and comments
+# before the final return. Keep calls with computations or later logic.
+TINYGSM_ECHO = re.compile(
+    r"""\nprint\(f(['"])<<<\{result\}>>>\1\)[ \t]*(?:#[^\n]*)?"""
+    r"""(?:\n[ \t]*(?:#[^\n]*|print\((?:''|"")\)[ \t]*(?:#[^\n]*)?)?)*\Z"""
+)
 CONTROL = bytes.maketrans(bytes(c for c in range(32) if c not in (9,10)),b' '*30)
 ROLES = {'wikidata':'wiki'}
 
@@ -118,11 +125,14 @@ def clean(data,key):
 
 
 def tinygsm_turn(question, code):
-    """Unwrap TinyGSM boilerplate (def simple_math_problem() -> int: and duplicated docstring)."""
-    body = TINYGSM_DEF.sub('', code.strip())
+    """Keep the question and computation, removing the TinyGSM answer envelope."""
+    body, wrapped = TINYGSM_DEF.subn('', code.strip())
     body = TINYGSM_DOC.sub('', body, count=1)
     body = textwrap.dedent(body).strip()
-    body = TINYGSM_RET.sub('', body).strip()
+    body, returned = TINYGSM_RET.subn('', body)
+    if wrapped and returned:
+        body = TINYGSM_ECHO.sub('', body)
+    body = body.strip()
     q = question.strip()
     return (q + '\n' + body if body else q).encode('utf-8', 'replace')
 

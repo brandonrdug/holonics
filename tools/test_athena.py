@@ -209,6 +209,24 @@ class Fixture(unittest.TestCase):
         cleaned = curriculum.clean(wiki, "wikidata")
         self.assertEqual(cleaned, b"Ada Lovelace was an English mathematician.")
 
+    def test_tinygsm_only_removes_the_final_grader_echo(self):
+        start = 'def simple_math_problem() -> int:\n    result = total - spent\n'
+        end = '\n    return result\n'
+        echo = "print(f'<<<{result}>>>')"
+        for marker in (echo, echo.replace("'", '"') + '\n    # ',
+                       echo + " # result for grading\n    print('')\n    # End"):
+            self.assertEqual(curriculum.tinygsm_turn('Q', start + '    ' + marker + end),
+                             b'Q\nresult = total - spent')
+        for body in ('print(result)', "print(f'<<<{round(result)}>>>')",
+                     echo + '\n    result += 1', 'if debug:\n        ' + echo,
+                     echo + '\n    print(value)'):
+            self.assertIn(body.splitlines()[-1].strip().encode(),
+                          curriculum.tinygsm_turn('Q', start + '    ' + body + end))
+        self.assertIn(echo.encode(), curriculum.tinygsm_turn('Q', start + '    ' + echo +
+                      '\n    # intermediate\n    result += 1' + end))
+        for code in (start + '    ' + echo, 'result = 3\n' + echo + '\nreturn result'):
+            self.assertIn(echo.encode(), curriculum.tinygsm_turn('Q', code))
+
     def test_python_codes_keeps_opening_out_of_request(self):
         row = dict(instruction=' Choose a value ', input='Here is one.', output='v = 5',
                    text='a field with both voices')

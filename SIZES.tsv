@@ -3,7 +3,7 @@
 # measure	ceiling	what it counts
 rulebook_octets	32600	CLAUDE.md, README.md and, while they stood, AGENTS.md and CONSTRUCTION_STATE.md
 tools_files	52	tracked files under tools/
-tools_lines	12383	every tracked line under tools/
+tools_lines	12411	every tracked line under tools/
 guides_octets	251716	docs/ outside docs/atlas
 atlas_rows	4571	lines of docs/atlas/*.tsv
 records_files	2	tracked files under research/records
