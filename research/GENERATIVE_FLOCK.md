@@ -51,3 +51,14 @@ When two coupled organs have local quadratic potentials $f_i(x) = \frac{1}{2}k_i
 ## 4. Productive Dissolution under Finite Capacity
 
 In any bounded physical substrate ($M_{\text{old}} + M_{\text{new}} \le M$), retaining full occupancy ($M_{\text{old}} = M$) forces $M_{\text{new}} = 0$ and caps total yield at $r_{\text{old}} M$ regardless of how high $r_{\text{new}}$ is (`saturated_preservation_caps_yield`). Dissolving an existing structure to invest in a successor with formation overhead $R$ produces positive net surplus iff $(r_{\text{new}} - r_{\text{old}}) M > R$ (`dissolution_surplus_iff`). Compaction in `Steps` (`2.82 GiB` linear growth) and `Membrane` (`2,048/2,048` full lexicon) is therefore not mere memory hygiene—it is the structural prerequisite for new representations to be born.
+
+---
+
+## 5. Reconciliation with the Theory of Morphodynamic Generation
+
+This module does **not** introduce a second theory of generation alongside the Theory of Morphodynamic Generation ([CAUSAL_FACES.md](CAUSAL_FACES.md), [ZETA_CONSTITUTIVE_UNIFICATION.md](ZETA_CONSTITUTIVE_UNIFICATION.md), [RETURN_PERIODS.md](RETURN_PERIODS.md)). There is only **one** generative motion—boundary-conditioned flow where hearing and writing obey one telescoping potential law $Q(x \mid p) = P(x \mid p)\,H(px)/H(p)$ across the Holarchy—and the four recent formalizations govern its three inseparable facets:
+
+1. **Medium geometry (`ZetaConstitutiveBounds`, `ReturnScales`, `ToroidalReturn`, `ContactResponse`):** Determines which distinctions survive across the spatial–temporal gap between an opening boundary and its returning boundary.
+2. **Flock consensus at a boundary (`GenerativeFlock §§2–3`, `ExchangeWitness`):** Determines how multiple organs (`Simplex`, `FaceBridge`, `Locale`, `CausalFaces`, `Registers`, `Steps`, `Membrane`) fuse their partial projections into *one* boundary potential $H(p)$ via precision-weighted yielding ($\Delta f_1/\Delta f_2 = k_2/k_1$) rather than unilateral override.
+3. **Boundary lifecycle (`GenerativeFlock §§1,4`):** Determines which active boundary structures persist iteroparously across returns (algebraic laws, Tier-2 relational rules, grounded prototypes) and which dissolve semelparously at handoff (discharged open faces, raw transient passages, saturated lexicon slots) so their capacity feeds the next boundary crossing.
+
