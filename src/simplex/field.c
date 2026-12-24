@@ -1282,8 +1282,20 @@ size_t field_commit(Field *f, Simplex *s) {
     FieldCommit *tmp = nought(f->n_pending, sizeof *tmp);
     commit_sort(f->pending, tmp, f->n_pending);
     free(tmp);
-    size_t n = f->n_pending;
-    for (size_t i = 0; i < n; i++) {
+    /* Global causal frontier drain barrier: never drain a pending commit at or past the
+     * opening epoch of any still-open proposal set on the active snapshot, so split-drain
+     * and whole-drain commits produce bit-identical Simplex states under arbitrary close order. */
+    size_t frontier = NONE;
+    for (size_t i = 0; i < f->n_proposal_sets; i++) {
+        const FieldProposalSet *ps = &f->proposal_sets[i];
+        if (ps->state == PSET_OPEN && ps->snap_gen == f->snap.generation &&
+            (frontier == NONE || ps->opening_epoch < frontier))
+            frontier = ps->opening_epoch;
+    }
+    size_t n = f->n_pending, drain = 0;
+    while (drain < n && (frontier == NONE || f->pending[drain].step_seq < frontier)) drain++;
+    if (!drain) return 0;
+    for (size_t i = 0; i < drain; i++) {
         const FieldCommit *c = &f->pending[i];
         if (c->commit_place != s->here) simplex_enter(s, c->commit_place);
         (void)simplex_step(s, c->sym);
@@ -1300,8 +1312,9 @@ size_t field_commit(Field *f, Simplex *s) {
             if (ps) ps->drained = true;
         }
     }
-    f->n_pending = 0;
-    return n;
+    if (drain < n) memmove(f->pending, f->pending + drain, f_prod(n - drain, sizeof *f->pending, "pending shift"));
+    f->n_pending = n - drain;
+    return drain;
 }
 
 /* ---- snapshot-before-seal persistence (canonical logical-ID order) ------------------------------------------------------- */

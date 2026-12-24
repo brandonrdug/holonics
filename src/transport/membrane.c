@@ -646,6 +646,85 @@ static void lex_rehash(Membrane *m, size_t ncap) {
     }
 }
 
+static bool lex_sym_in_flight(const Membrane *m, size_t id) {
+    for (size_t i = 0; i < m->ep_n_words; i++)
+        if (m->ep_words[i] == id) return true;
+    for (size_t i = 0; i < m->q_n_words; i++)
+        if (m->q_words[i] == id) return true;
+    return false;
+}
+
+static void lex_compact_buf(Membrane *m) {
+    size_t tot = 0;
+    for (size_t id = 0; id < m->lex_n; id++) tot = add_sz(tot, m->lex_len[id]);
+    unsigned char *nb = tot ? malloc(tot) : NULL;
+    if (tot && !nb) refuse("a compacted membrane lexicon");
+    size_t pos = 0;
+    for (size_t id = 0; id < m->lex_n; id++) {
+        size_t n = m->lex_len[id];
+        if (n) memcpy(nb + pos, m->lex_buf + m->lex_off[id], n);
+        m->lex_off[id] = pos;
+        pos += n;
+    }
+    free(m->lex_buf);
+    m->lex_buf = nb;
+    m->lex_buf_len = m->lex_buf_cap = tot;
+}
+
+/* Semelparous utility-tiered lexicon eviction (GenerativeFlock.lean: productive_dissolution):
+ * when max_words is saturated, dissolve the lowest-evidence non-in-flight scaffold (orphan or
+ * unproven <= 4 episodes or strictly below uniform equilibrium frequency), scanning cyclically
+ * from episodes % lex_n so newly admitted words survive long enough to establish support. */
+static size_t lex_evict_slot(Membrane *m, const unsigned char *bytes, size_t len) {
+    if (!m->lex_n) return NONE;
+    size_t start = m->episodes % m->lex_n;
+    size_t best_id = NONE, best_ep = NONE;
+    for (size_t k = 0; k < m->lex_n; k++) {
+        size_t id = (start + k) % m->lex_n;
+        if (lex_sym_in_flight(m, id)) continue;
+        size_t slot = id < m->word_slot_cap ? m->word_slot[id] : NONE;
+        size_t ep = slot == NONE ? 0 : m->words[slot].ep_cnt;
+        if (best_id == NONE || ep < best_ep) {
+            best_id = id, best_ep = ep;
+            if (!best_ep) break;
+        }
+    }
+    size_t low_floor = 1 << (1 + 1);
+    if (best_id == NONE) return NONE;
+    if (best_ep > low_floor && (unsigned __int128)best_ep * m->max_words >= (unsigned __int128)m->episodes)
+        return NONE;
+    size_t slot = best_id < m->word_slot_cap ? m->word_slot[best_id] : NONE;
+    if (slot != NONE) {
+        MembraneWord *mw = m->words + slot;
+        mw->ep_cnt = 0;
+        mw->grade_mask = 0;
+        if (mw->proto_cnt && mw->proto_cap) memset(mw->proto_cnt, 0, mul_sz(mw->proto_cap, sizeof(size_t)));
+        memset(mw->cov_sum, 0, mul_sz(m->ep_w, sizeof(Ratio)));
+        memset(mw->cov_unit, 0, mul_sz(m->ep_w, sizeof(word)));
+        mw->cov_dirty = true;
+    }
+    if (len <= m->lex_len[best_id]) {
+        memcpy(m->lex_buf + m->lex_off[best_id], bytes, len);
+        m->lex_len[best_id] = len;
+    } else {
+        m->lex_len[best_id] = 0;
+        size_t buf_lim = mul_sz(m->max_words, MEM_TOK_MAX);
+        if (add_sz(m->lex_buf_len, len) > buf_lim) lex_compact_buf(m);
+        size_t need = add_sz(m->lex_buf_len, len);
+        if (need > m->lex_buf_cap) {
+            size_t ncap = room_past(need);
+            m->lex_buf = resized(m->lex_buf, ncap, sizeof(unsigned char));
+            m->lex_buf_cap = ncap;
+        }
+        m->lex_off[best_id] = m->lex_buf_len;
+        m->lex_len[best_id] = len;
+        memcpy(m->lex_buf + m->lex_buf_len, bytes, len);
+        m->lex_buf_len = need;
+    }
+    lex_rehash(m, m->lex_ht_cap);
+    return best_id;
+}
+
 size_t membrane_intern(Membrane *m, const unsigned char *bytes, size_t len, bool create) {
     if (!len) return NONE;
     if (len > MEM_TOK_MAX) len = MEM_TOK_MAX;
@@ -657,7 +736,8 @@ size_t membrane_intern(Membrane *m, const unsigned char *bytes, size_t len, bool
             pos = (pos + 1) & mask;
         }
     }
-    if (!create || (m->max_words && m->lex_n >= m->max_words)) return NONE;
+    if (!create) return NONE;
+    if (m->max_words && m->lex_n >= m->max_words) return lex_evict_slot(m, bytes, len);
     if (!m->lex_ht_cap || add_sz(m->lex_n, 1) << 1 >= m->lex_ht_cap)
         lex_rehash(m, m->lex_ht_cap ? m->lex_ht_cap << 1 : (size_t)1 << (1 + 1 + 1 + 1));
     size_t id = m->lex_n++;

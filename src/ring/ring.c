@@ -1111,7 +1111,9 @@ void rings_follow(Rings *r, size_t sym) {
         if (pop_mask && pop_any) {
             for (size_t f = 0; f < F; f++)
                 if (!(r->figure[f].grade_mask & pop_mask)) given[f] = 0;
-        } else if (!pop_mask && r->membrane && r->membrane->episodes) {
+        }
+        if (r->membrane && r->membrane->episodes &&
+            (!pop_mask || !pop_any || r->membrane->q_n_words || r->membrane->q_len)) {
             size_t *mtilt = nought(F, sizeof *mtilt);
             if (membrane_query_figure_tilt(r->membrane, F, mtilt))
                 for (size_t f = 0; f < F; f++)
@@ -3436,6 +3438,46 @@ void steps_separate(Steps *s) {
         c->n_line = c->proposed = c->n_clean = 0;
         c->oldest = c->clock, c->n_seg = NONE;
         for (size_t k = 0; k < c->n_since; k++) c->since[k].open = false;
+        /* Per-place named cache is purely memoization of prior partition histories; clear on partition boundary. */
+        for (size_t m = 0; m < c->n_named; m++) free(c->named[m].asked), free(c->named[m].answer.sym);
+        free(c->named), c->named = NULL, c->n_named = c->named_cap = 0;
+    }
+}
+
+/* Semelparous scaffold dissolution (GenerativeFlock.lean: productive_dissolution):
+ * dissolve provably sterile unkept scaffolds during budget compaction while preserving
+ * 100% of kept tries, active generalizing unkept tries, and pair passage deduplication:
+ *  1. Empty READ_PRODUCT shells allocated on unvalued pairs (recycled without ending, so
+ *     a future placed scale still activates products lazily);
+ *  2. High-rank unkept linear tries (rows >= bound with zero foretold, rows >= 2*bound with
+ *     foretold < rows/2, or READ_TURNED with rows >= bound and foretold < rows/4). */
+void steps_compact(Steps *s) {
+    if (s->reading || !s->n_pair || !s->n_tries) return;
+    size_t bound = hold_places(s->heard);
+    size_t two = 1 + 1, four = 1 << (1 + 1);
+    for (size_t pi = 0; pi < s->n_pair; pi++) {
+        Reveals *pair = s->pair + pi;
+        if (pair->dead) continue;
+        for (size_t q = pair->n_tries; q-- > 0;) {
+            size_t which = pair->tries[q];
+            Try *t = s->tries + which;
+            if (t->dead || t->kept_at) continue;
+            if (t->read == READ_PRODUCT && !pair->valued && !t->n_rows && !t->n_labels) {
+                try_retired(t);
+                s->n_dead++, pair->live--;
+                memmove(pair->tries + q, pair->tries + q + 1, (pair->n_tries - q - 1) * sizeof *pair->tries);
+                pair->n_tries--;
+                s->free_try = room_for(s->free_try, &s->free_try_cap, s->n_free_try + 1, sizeof *s->free_try);
+                s->free_try[s->n_free_try++] = which;
+                continue;
+            }
+            if (t->read >= READ_WHOLE && t->n_rows >= bound) {
+                bool sterile = !t->foretold ||
+                               (t->n_rows >= bound + bound && t->foretold * two < t->n_rows) ||
+                               (t->read >= READ_TURNED && t->foretold * four < t->n_rows);
+                if (sterile) try_dies(s, t);
+            }
+        }
     }
 }
 

@@ -3167,20 +3167,76 @@ static void check_stage11c(bool use_card) {
         field_fiber_set_proposal_set(&g2, i1b, p1b); field_fiber_set_proposal_set(&g2, i2b, p2b);
         field_step_many(&g1, 4); field_step_many(&g2, 4);
         if (field_proposal_set_close(&g1, PROV_EXTERNAL, 901, p1a, g1.episodes[0].episode_id) != SEAL_OK_ACCEPTED ||
-            field_proposal_set_close(&g1, PROV_EXTERNAL, 901, p2a, g1.episodes[1].episode_id) != SEAL_OK_ACCEPTED ||
-            field_proposal_set_close(&g2, PROV_EXTERNAL, 901, p2b, g2.episodes[1].episode_id) != SEAL_OK_ACCEPTED ||
-            field_proposal_set_close(&g2, PROV_EXTERNAL, 901, p1b, g2.episodes[0].episode_id) != SEAL_OK_ACCEPTED)
-            refuse("stage 11c reordered two-set close failed");
+            field_proposal_set_close(&g1, PROV_EXTERNAL, 901, p2a, g1.episodes[1].episode_id) != SEAL_OK_ACCEPTED)
+            refuse("stage 11c whole-set two-set close failed");
         Simplex r1, r2;
         simplex_clone(&r1, &base), simplex_clone(&r2, &base);
-        (void)field_commit(&g1, &r1); (void)field_commit(&g2, &r2);
+        size_t d_whole = field_commit(&g1, &r1);
+        /* Split-drain under reversed close order (Phase 15.D causal frontier drain barrier):
+         * closing p2b first MUST park its commits behind still-open p1b, survive save/load +
+         * physical reversal, and drain byte-identically to whole-sets once p1b closes. */
+        if (field_proposal_set_close(&g2, PROV_EXTERNAL, 901, p2b, g2.episodes[1].episode_id) != SEAL_OK_ACCEPTED)
+            refuse("phase 15d split-drain reversed close p2 failed");
+        if (field_commit(&g2, &r2) != 0 || g2.n_pending != 4 || g2.proposal_sets[1].drained)
+            refuse("phase 15d causal frontier barrier failed to hold p2b behind open p1b");
+        FILE *sf2 = tmpfile();
+        if (!sf2) refuse("phase 15d split-drain tmpfile");
+        field_save(&g2, sf2);
+        rewind(sf2);
+        Field g2_res;
+        field_init(&g2_res, card);
+        field_load(&g2_res, sf2);
+        fclose(sf2);
+        field_fiber_reverse_physical(&g2_res);
+        if (field_proposal_set_close(&g2_res, PROV_EXTERNAL, 901, p1b, g2_res.episodes[0].episode_id) != SEAL_OK_ACCEPTED)
+            refuse("phase 15d split-drain close p1 after reload failed");
+        size_t d_split = field_commit(&g2_res, &r2);
         size_t lr1 = 0, lr2 = 0;
         unsigned char *br1 = simplex_bytes(&r1, &lr1), *br2 = simplex_bytes(&r2, &lr2);
-        if (lr1 != lr2 || memcmp(br1, br2, lr1))
-            refuse("stage 11c reordered proposal-set close diverged");
+        if (d_whole != 8 || d_split != 8 || lr1 != lr2 || memcmp(br1, br2, lr1))
+            refuse("phase 15d split-drain reversed proposal-set commit diverged from whole-sets");
         free(br1), free(br2);
         simplex_free(&r1), simplex_free(&r2);
-        field_free(&g1), field_free(&g2);
+        field_free(&g1), field_free(&g2), field_free(&g2_res);
+
+        /* Cross-epoch frontier: earlier epoch S1 drains immediately while later S2 stays open,
+         * whereas closing S2 first parks S2 until S1 closes. */
+        Field ce1, ce2;
+        field_init(&ce1, card), field_init(&ce2, card);
+        field_snap_freeze(&ce1, &base), field_snap_freeze(&ce2, &base);
+        size_t c1a = field_proposal_set_begin(&ce1, 0), c1b = field_proposal_set_begin(&ce2, 0);
+        size_t j1a = field_fiber_add(&ce1, &base, 11, 0, FIBER_PROPOSE);
+        size_t j1b = field_fiber_add(&ce2, &base, 11, 0, FIBER_PROPOSE);
+        field_fiber_set_proposal_set(&ce1, j1a, c1a); field_fiber_set_proposal_set(&ce2, j1b, c1b);
+        field_step_many(&ce1, 3); field_step_many(&ce2, 3);
+        size_t c2a = field_proposal_set_begin(&ce1, 0), c2b = field_proposal_set_begin(&ce2, 0);
+        size_t j2a = field_fiber_add(&ce1, &base, 5, 0, FIBER_PROPOSE);
+        size_t j2b = field_fiber_add(&ce2, &base, 5, 0, FIBER_PROPOSE);
+        ce1.fibers[j2a].remainder ^= 0x3333ULL; ce2.fibers[j2b].remainder ^= 0x3333ULL;
+        field_fiber_set_proposal_set(&ce1, j2a, c2a); field_fiber_set_proposal_set(&ce2, j2b, c2b);
+        field_step_many(&ce1, 3); field_step_many(&ce2, 3);
+        Simplex sc1, sc2;
+        simplex_clone(&sc1, &base), simplex_clone(&sc2, &base);
+        if (field_proposal_set_close(&ce1, PROV_EXTERNAL, 903, c1a, ce1.episodes[0].episode_id) != SEAL_OK_ACCEPTED)
+            refuse("phase 15d cross-epoch close c1 failed");
+        if (field_commit(&ce1, &sc1) != 6) /* c1a ran 6 steps at opening_epoch 0 < c2a opening_epoch 3 */
+            refuse("phase 15d earlier-epoch set did not drain ahead of later open set");
+        if (field_proposal_set_close(&ce1, PROV_EXTERNAL, 903, c2a, ce1.episodes[1].episode_id) != SEAL_OK_ACCEPTED ||
+            field_commit(&ce1, &sc1) != 3)
+            refuse("phase 15d later-epoch set did not drain after closing");
+        if (field_proposal_set_close(&ce2, PROV_EXTERNAL, 903, c2b, ce2.episodes[1].episode_id) != SEAL_OK_ACCEPTED ||
+            field_commit(&ce2, &sc2) != 0)
+            refuse("phase 15d later-epoch set leaked ahead of earlier open set");
+        if (field_proposal_set_close(&ce2, PROV_EXTERNAL, 903, c1b, ce2.episodes[0].episode_id) != SEAL_OK_ACCEPTED ||
+            field_commit(&ce2, &sc2) != 9)
+            refuse("phase 15d cross-epoch delayed drain count wrong");
+        size_t lc1 = 0, lc2 = 0;
+        unsigned char *bc1 = simplex_bytes(&sc1, &lc1), *bc2 = simplex_bytes(&sc2, &lc2);
+        if (lc1 != lc2 || memcmp(bc1, bc2, lc1))
+            refuse("phase 15d cross-epoch split-drain diverged");
+        free(bc1), free(bc2);
+        simplex_free(&sc1), simplex_free(&sc2);
+        field_free(&ce1), field_free(&ce2);
 
         /* Snapshot advance expires open proposal set and denies late close. */
         Field fst;
@@ -3362,6 +3418,158 @@ static void check_phase14(void) {
     }
 }
 
+/* Phase 15 permanent invariants (GenerativeFlock.lean + RETURN_PERIODS.md + PHASE15.md):
+ *  1. 15.B Precision-weighted multi-operator vocation yielding: when two valid return verbs split
+ *     50/50 (neither >50% alone), both are retained with explicit release mass, neither crushes
+ *     the other, and clamping either verb arms its conditional partner destination;
+ *  2. 15.C Semelparous Membrane lexicon eviction: bounded capacity recycles unproven hapax slots
+ *     for recurring novel vocabulary while preserving core high-evidence words and exact IO;
+ *  3. 15.D Steps semelparous scaffold dissolution: steps_compact dissolves empty READ_PRODUCT shells
+ *     and sterile high-rank unkept scaffolds while preserving kept tries and arithmetic answers,
+ *     and steps_separate clears per-place named cache losslessly. */
+static void check_phase15(void) {
+    /* 1. Multi-operator precision-weighted vocation yielding on a 50/50 split two-verb continuation. */
+    {
+        Athena a;
+        Crew *cr = crew_open(0);
+        Card *hc = card_here();
+        Made made = {.levels = 2, .places = 1, .kinds = 8, .first = 0, .sight = false, .bound = true};
+        athena_init(&a, cr, hc, made);
+        athena_know(&a, NULL, NULL);
+        size_t cap = 1 << 19, pos = 0;
+        char *buf = malloc(cap);
+        if (!buf) refuse("phase 15 stream alloc");
+        for (size_t i = 0; i < 320; i++) {
+            char wa[8] = {'f', 'a', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
+            char wb[8] = {'f', 'b', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
+            char wc[8] = {'f', 'c', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
+            char wd[8] = {'f', 'd', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
+            int k = snprintf(buf + pos, cap - pos,
+                             "The %s is on the %s in the %s of %s. The %s is for %s in the %s. ",
+                             wa, wb, wc, wd, wb, wc, wd);
+            if (k > 0) pos += (size_t)k;
+            if (i >= 160 && (i % 2 == 0)) {
+                size_t j = (i - 160) / 2;
+                char ga[8] = {'G', 'a', (char)('a' + (j / 26) % 26), (char)('a' + j % 26), 0};
+                char gb[8] = {'R', 'b', (char)('a' + (j / 26) % 26), (char)('a' + j % 26), 0};
+                const char *verb = (j & 1) ? "greeted" : "thanked";
+                k = snprintf(buf + pos, cap - pos,
+                             "%s gave the book to %s. %s %s %s. ",
+                             ga, gb, gb, verb, ga);
+                if (k > 0) pos += (size_t)k;
+            }
+        }
+        for (size_t i = 0; i < pos; i++) athena_hear(&a, (unsigned char)buf[i]);
+        free(buf);
+        athena_weigh(&a);
+        holarchy_ask(&a.h, true);
+        panel_keep(&a);
+
+        /* Both competing verbs ('thanked ' and 'greeted ') MUST fire via multi-operator vocation
+         * (cont_n_ops == 2 on a 50/50 split where neither verb exceeds 50% alone), neither may
+         * crush the other, and clamping either verb must arm its conditional partner 'Maria'! */
+        const char *verbs[2] = {"thanked ", "greeted "};
+        for (size_t v = 0; v < 2; v++) {
+            panel_afresh(&a); a.h.prompt_at = a.h.hold.n_seq; holarchy_reset(&a.h);
+            s10_hear_str(&a, "Maria gave the book to Owen. Owen ");
+            Choice ch = {.symbol = (unsigned char)verbs[v][0]};
+            holarchy_clamp(&a.h, &ch);
+            if (a.cf.last_trace.act_hit < 32 || a.cf.places[a.cf.here].cont_phase != CF_CONT_OP)
+                refuse("phase 15b multi-operator vocation did not activate on 50/50 split");
+            /* Byte 0 of BOTH competing verbs must have >= 1/8 of wave (far from unilateral crush!). */
+            if (ch.arc < (((size_t)1 << 32) >> 3))
+                refuse("phase 15b multi-operator vocation crushed competing valid verb");
+            for (const char *q = verbs[v] + 1; *q; q++) {
+                Choice c2 = {.symbol = (unsigned char)*q};
+                holarchy_clamp(&a.h, &c2);
+            }
+            char out[16] = {0};
+            s10_say_str(&a, out, 10);
+            if (strncmp(out, "Maria", 5) != 0)
+                refuse("phase 15b multi-operator verb completion failed to arm partner destination");
+        }
+        holarchy_ask(&a.h, false);
+        athena_free(&a), card_close(hc), crew_close(cr);
+    }
+
+    /* 2. Membrane semelparous utility-tiered lexicon eviction + exact save/load round-trip. */
+    {
+        Membrane m;
+        membrane_init(&m, transport_chart(8, 8), 8, 32, 16);
+        size_t t0[64], t1[64];
+        for (size_t i = 0; i < 64; i++) t0[i] = (i & 1) ? 7 : 0, t1[i] = (i & 2) ? 7 : 0;
+        const char *core[4] = {"core0", "core1", "core2", "core3"};
+        for (size_t rep = 0; rep < 10; rep++)
+            for (size_t k = 0; k < 4; k++) {
+                size_t id = membrane_intern(&m, (const unsigned char *)core[k], strlen(core[k]), true);
+                if (id != NONE) membrane_hear_episode(&m, (k & 1) ? t1 : t0, 1, &id, 1);
+            }
+        for (size_t h = 0; h < 12; h++) {
+            char wb[16];
+            snprintf(wb, sizeof wb, "hapax%02zu", h);
+            size_t id = membrane_intern(&m, (const unsigned char *)wb, strlen(wb), true);
+            if (id != NONE) membrane_hear_episode(&m, (h & 1) ? t1 : t0, 1, &id, 1);
+        }
+        const char *novel[8] = {"nova0", "nova1", "nova2", "nova3", "nova4", "nova5", "nova6", "nova7"};
+        for (size_t rep = 0; rep < 8; rep++)
+            for (size_t k = 0; k < 8; k++) {
+                size_t id = membrane_intern(&m, (const unsigned char *)novel[k], strlen(novel[k]), true);
+                if (id != NONE) membrane_hear_episode(&m, (k & 1) ? t1 : t0, 1, &id, 1);
+            }
+        for (size_t k = 0; k < 4; k++) {
+            size_t id = membrane_intern(&m, (const unsigned char *)core[k], strlen(core[k]), false);
+            if (id == NONE || m.word_slot[id] == NONE || m.words[m.word_slot[id]].ep_cnt < 10)
+                refuse("phase 15c membrane eviction lost core high-evidence word");
+        }
+        for (size_t k = 0; k < 8; k++) {
+            size_t id = membrane_intern(&m, (const unsigned char *)novel[k], strlen(novel[k]), false);
+            if (id == NONE || m.word_slot[id] == NONE || m.words[m.word_slot[id]].ep_cnt < 6)
+                refuse("phase 15c membrane eviction failed to admit recurring novel word");
+        }
+        FILE *mf = tmpfile();
+        if (!mf) refuse("phase 15c membrane tmpfile");
+        Io out_io = {mf, true}, in_io = {mf, false};
+        membrane_io(&out_io, &m);
+        rewind(mf);
+        Membrane m2 = {0};
+        membrane_io(&in_io, &m2);
+        fclose(mf);
+        if (m2.lex_n != m.lex_n || m2.n_words != m.n_words || m2.episodes != m.episodes)
+            refuse("phase 15c membrane io round-trip after eviction diverged");
+        for (size_t k = 0; k < 8; k++) {
+            size_t id = membrane_intern(&m2, (const unsigned char *)novel[k], strlen(novel[k]), false);
+            if (id == NONE) refuse("phase 15c reloaded membrane lost evicted-in novel word");
+        }
+        membrane_free(&m2), membrane_free(&m);
+    }
+
+    /* 3. Steps semelparous compaction & steps_separate named cache release preserve arithmetic. */
+    {
+        Steps st;
+        steps_init(&st, 16);
+        for (size_t a = 0; a < 10; a++) {
+            for (size_t b = 0; b < 10; b++) {
+                size_t s = a + b;
+                steps_hear(&st, 12);
+                steps_hear(&st, a);
+                steps_hear(&st, 10);
+                steps_hear(&st, b);
+                steps_hear(&st, 11);
+                if (s >= 10) steps_hear(&st, s / 10);
+                steps_hear(&st, s % 10);
+            }
+        }
+        steps_hear(&st, 12);
+        steps_weigh(&st);
+        size_t kept_before = st.n_kept;
+        steps_compact(&st);
+        if (st.n_kept != kept_before) refuse("phase 15d steps_compact dropped a kept try");
+        steps_separate(&st);
+        if (st.place[0].n_named != 0) refuse("phase 15d steps_separate did not release per-place named cache");
+        steps_free(&st);
+    }
+}
+
 int main(int argc,char **argv) {
     if (argc==3 && !strcmp(argv[1],"check") && !strcmp(argv[2],"card")) {
         check_stage9c(true);
@@ -3389,6 +3597,7 @@ int main(int argc,char **argv) {
         check_phase12();
         check_phase13();
         check_phase14();
+        check_phase15();
         return 0;
     }
     if (argc<3 || argc>3+LAWS)

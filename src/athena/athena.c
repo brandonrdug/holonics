@@ -292,6 +292,7 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
                                              a->cf.n_cont_fronts >= a->cf.max_laws || a->cf.n_cont_acts >= a->cf.max_laws)) ||
             (a->cf.max_vocab && a->cf.n_lex >= a->cf.max_vocab))
             causal_compact(&a->cf);
+        if (compacted) steps_compact(&a->st);
         if (a->save_to && t == a->save_at) {
             FILE *sf = fopen(a->save_to, "wb");
             if (!sf || fwrite(&t, sizeof t, 1, sf) != 1) refuse("a holarchy to save");

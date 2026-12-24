@@ -191,13 +191,23 @@ typedef struct {
     size_t snap_actor_reg, snap_actor_end;
     size_t snap_op_id, snap_op_end;
     size_t snap_dest_reg, snap_dest_end;
-    /* Active phased joint continuation hypothesis with separated conditional pressure. */
+    /* Active phased joint continuation hypothesis with separated conditional pressure
+     * and runtime-only precision-weighted multi-operator vocation flock (GenerativeFlock.lean). */
     size_t cont_phase, cont_origin, cont_actor, cont_op, cont_dest, cont_pos;
     size_t cont_actor_conf, cont_op_conf, cont_dest_conf, cont_rem;
     size_t cont_actor_end[CF_END_KINDS];
     size_t cont_op_end[CF_END_KINDS];
     size_t cont_end[CF_END_KINDS];
     size_t cont_exit[CF_EXIT_KINDS];
+    size_t cont_n_ops, cont_op_other_w, cont_last_wave;
+    size_t cont_ops[CF_CONT_OPS];
+    size_t cont_op_w[CF_CONT_OPS];
+    size_t cont_op_flow[CF_CONT_OPS];
+    size_t cont_op_dest[CF_CONT_OPS];
+    size_t cont_op_dconf[CF_CONT_OPS];
+    size_t cont_op_ends[CF_CONT_OPS][CF_END_KINDS];
+    size_t cont_dest_ends[CF_CONT_OPS][CF_END_KINDS];
+    size_t cont_dest_exits[CF_CONT_OPS][CF_EXIT_KINDS];
     size_t cont_exit_act[CF_CONT_EXIT_MAX];
     size_t cont_exit_gen[CF_CONT_EXIT_MAX];
     size_t cont_exit_slot[CF_CONT_EXIT_MAX];
