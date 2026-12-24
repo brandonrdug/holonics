@@ -1645,3 +1645,4 @@ import HolonicsResearch.Aeon.Production.ZetaConstitutiveBounds
 import HolonicsResearch.Aeon.Production.ReturnScales
 import HolonicsResearch.Physics.ToroidalReturn
 import HolonicsResearch.Physics.ContactResponse
+import HolonicsResearch.Aeon.Production.GenerativeFlock
