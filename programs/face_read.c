@@ -1669,10 +1669,19 @@ static void check_stage9c(bool use_card) {
 
         const Fiber *d1 = &f1.fibers[field_fiber_find(&f1, 50)];
         const Fiber *d2 = &f2.fibers[field_fiber_find(&f2, 50)];
-        if (d1->n_inbox != 2 || d2->n_inbox != 2 ||
-            d1->inbox[0].sender_id != 10 || d1->inbox[1].sender_id != 20 ||
-            d1->inbox[0].provenance != PROV_PEER || d1->inbox[1].provenance != PROV_PEER ||
-            memcmp(d1->inbox, d2->inbox, 2 * sizeof(FiberMail)))
+        bool mail_same = d1->n_inbox == 2 && d2->n_inbox == 2 &&
+            d1->inbox[0].sender_id == 10 && d1->inbox[1].sender_id == 20 &&
+            d1->inbox[0].provenance == PROV_PEER && d1->inbox[1].provenance == PROV_PEER;
+        for (size_t i = 0; mail_same && i < 2; i++)
+            mail_same = d1->inbox[i].sender_id == d2->inbox[i].sender_id &&
+                d1->inbox[i].target_id == d2->inbox[i].target_id &&
+                d1->inbox[i].sender_gen == d2->inbox[i].sender_gen &&
+                d1->inbox[i].target_gen == d2->inbox[i].target_gen &&
+                d1->inbox[i].seq == d2->inbox[i].seq &&
+                d1->inbox[i].sym == d2->inbox[i].sym &&
+                d1->inbox[i].payload == d2->inbox[i].payload &&
+                d1->inbox[i].provenance == d2->inbox[i].provenance;
+        if (!mail_same || memcmp(d1->inbox, d2->inbox, 2 * sizeof(FiberMail)))
             refuse("stage 9c mailbox canonical ordering failed under physical lane reversal");
         field_free(&f1), field_free(&f2);
     }

@@ -964,6 +964,7 @@ static void deferred_hear_begin(DeferredHear *d, Holarchy *h, size_t n, const si
         for (size_t j = 0; j < h->n_knowers; j++)
             if (apart(&h->knower[j])) h->knower[j].enter(h->knower[j].self, place[i]);
     if (any && h->binder) registers_snap(h->binder, n);
+    if (any && h->causal) causal_snap(h->causal);
     if (any) crew_run(h->hold.crew, n, hear_part, &d->e);
     for (size_t j = 0; j < h->n_knowers; j++)
         if (h->knower[j].enter && apart(&h->knower[j]))
@@ -990,6 +991,7 @@ static void knowers_hear_places(void *ctx) { /* beside the medium's moment (leve
         for (size_t j = 0; j < h->n_knowers; j++)
             if (apart(&h->knower[j])) h->knower[j].enter(h->knower[j].self, e->place[i]);
     if (any && h->binder) registers_snap(h->binder, e->n);
+    if (any && h->causal) causal_snap(h->causal);
     if (any) crew_run(h->hold.crew, e->n, hear_part, e);
     for (size_t j = 0; j < h->n_knowers; j++)
         if (h->knower[j].enter && apart(&h->knower[j])) rest[n++] = (Rester){e, &h->knower[j]};
@@ -2857,6 +2859,7 @@ static void edges_learned(Registers *r, Reach *g, Runs *edges, Row *tally, bool 
                 if (r->snap_apart && edges == &r->edges && edges->n_nodes > was) bf_set(&r->edge_born, last & EDGE_BORN_MASK);
             } else continue;
             tally->at[e << 1] += hit, tally->at[(e << 1) + 1]++;
+            r->sec_dirty = true;
         }
     }
 }
@@ -2869,6 +2872,7 @@ static void stretch_ends(Registers *r, Reach *g, bool learn) { /* an edge is bor
         size_t a = runs_child(&r->seconds, 0, g->second_before, NONE), b = runs_child(&r->seconds, a, g->second, NONE);
         r->seconds.node[a].n = r->seconds.node[a].n == NONE ? 1 : r->seconds.node[a].n + 1;
         r->seconds.node[b].n = r->seconds.node[b].n == NONE ? 1 : r->seconds.node[b].n + 1;
+        r->sec_dirty = true;
     }
     g->second_before = g->second, g->second = NONE, g->units = 0;
     edges_learned(r, g, &r->edges, &r->tally, false, from, end);
@@ -3113,7 +3117,13 @@ static void best_second(const Registers *r, Reach *g, size_t first, const Spelli
     *triesp = rbest != NONE && rtotal >= most ? rtotal : s->n;
 }
 static void second_chosen(Registers *r, Reach *g) {
-    if (g->pre.active && g->pre.has_sec && g->pre.sec_node == NONE && r->seconds.n_nodes == r->snap_sec_n) return;
+    if (g->pre.active && g->pre.has_sec) {
+        if (g->pre.sec_node == NONE && r->seconds.n_nodes == r->snap_sec_n) return;
+        if (g->pre.sec_node != NONE && !r->sec_dirty && r->edges.n_nodes == r->snap_edges_n) {
+            if (g->pre.sec_best != NONE) g->hub = g->pre.sec_best, g->hub_at = 0, g->hits = g->pre.sec_most, g->tries = g->pre.sec_tries;
+            return;
+        }
+    }
     size_t ns = g->stretch.n, first = g->stretch.at[ns - 1];
     if (g->units != 1 || g->second_before == NONE || g->from != NONE || g->regs.n / REG != first + 1 || ns < 1 + 1) return; /* the line's one
                                                                         * unit so far a register */
@@ -3305,7 +3315,7 @@ static void registers_snap(Registers *r, size_t n) {
     runs_column(&r->condition.address), runs_column(&r->role.address);
     r->snap_edges_n = r->edges.n_nodes, r->snap_cross_n = r->cross.n_nodes;
     r->snap_role_n = r->role.address.n_nodes, r->snap_cond_n = r->condition.address.n_nodes;
-    r->snap_sec_n = r->seconds.n_nodes;
+    r->snap_sec_n = r->seconds.n_nodes, r->sec_dirty = false;
     bf_clear(&r->edge_born);
 }
 

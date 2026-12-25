@@ -618,16 +618,16 @@ void field_mail_send(Field *f, size_t sender_idx, size_t target_logical_id, size
     size_t tidx = field_fiber_find(f, target_logical_id);
     size_t tgen = tidx != NONE ? f->fibers[tidx].generation : NONE;
     f->outbox = room_for(f->outbox, &f->outbox_cap, f->n_outbox + 1, sizeof *f->outbox);
-    f->outbox[f->n_outbox++] = (FiberMail){
-        .sender_id = src->logical_id,
-        .target_id = target_logical_id,
-        .sender_gen = src->generation,
-        .target_gen = tgen,
-        .seq = ++src->mail_seq,
-        .sym = sym,
-        .payload = payload,
-        .provenance = PROV_PEER
-    };
+    FiberMail *slot = &f->outbox[f->n_outbox++];
+    memset(slot, 0, sizeof *slot);
+    slot->sender_id = src->logical_id;
+    slot->target_id = target_logical_id;
+    slot->sender_gen = src->generation;
+    slot->target_gen = tgen;
+    slot->seq = ++src->mail_seq;
+    slot->sym = sym;
+    slot->payload = payload;
+    slot->provenance = PROV_PEER;
 }
 
 static bool mail_before(const FiberMail *a, const FiberMail *b) {
@@ -642,9 +642,9 @@ static void mail_sort(FiberMail *a, FiberMail *tmp, size_t n) {
     mail_sort(a, tmp, mid);
     mail_sort(a + mid, tmp + mid, n - mid);
     size_t i = 0, j = mid, k = 0;
-    while (i < mid && j < n) tmp[k++] = mail_before(&a[i], &a[j]) ? a[i++] : a[j++];
-    while (i < mid) tmp[k++] = a[i++];
-    while (j < n) tmp[k++] = a[j++];
+    while (i < mid && j < n) memcpy(&tmp[k++], mail_before(&a[i], &a[j]) ? &a[i++] : &a[j++], sizeof *tmp);
+    while (i < mid) memcpy(&tmp[k++], &a[i++], sizeof *tmp);
+    while (j < n) memcpy(&tmp[k++], &a[j++], sizeof *tmp);
     memcpy(a, tmp, n * sizeof *a);
 }
 
@@ -661,7 +661,7 @@ void field_mail_deliver(Field *f) {
         /* Drop mail addressed to a retired target generation (recycled fiber identity). */
         if (m->target_gen != dst->generation) continue;
         dst->inbox = room_for(dst->inbox, &dst->inbox_cap, dst->n_inbox + 1, sizeof *dst->inbox);
-        dst->inbox[dst->n_inbox++] = *m;
+        memcpy(&dst->inbox[dst->n_inbox++], m, sizeof *m);
     }
     f->n_outbox = 0;
 }

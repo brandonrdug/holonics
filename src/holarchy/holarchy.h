@@ -374,7 +374,7 @@ typedef struct Registers {
     Reviews check_role;
     bool anchor, immediate, review, paths, grouped;
     bool earned, conditional, surplus, priced, boundary, continue_path, two_sided, witnessed;
-    bool snap_apart;
+    bool snap_apart, sec_dirty;
     size_t snap_edges_n, snap_cross_n, snap_role_n, snap_cond_n, snap_sec_n;
     BitField edge_born;
 } Registers;

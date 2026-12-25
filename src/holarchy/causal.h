@@ -9,6 +9,7 @@
 
 #include "hold/hold.h"
 #include "holarchy/runs.h"
+#include "simplex/simplex.h"
 #include <stdbool.h>
 #include <stddef.h>
 
@@ -102,6 +103,8 @@ enum {
 typedef struct {
     size_t deficit[CF_GRID_M + 1];
     size_t episodes, censored;
+    size_t theta_cache;
+    bool theta_valid;
 } CausalGate;
 
 typedef struct {
@@ -158,6 +161,41 @@ typedef struct {
     bool is_carrier, is_op, is_glue;
 } CausalTok;
 
+enum {
+    CF_CONT_FKEYS = 1 + 1 + 1 + 1 + 1 + 1,
+    CF_CONT_AKEYS = (1 << (1 + 1)) + 1,
+    CF_BL_OF = 0, CF_BL_OH, CF_BL_ANY, CF_BL_GOF, CF_BL_GOH, CF_BL_GANY, CF_BL_STRIDE
+};
+
+typedef struct {
+    size_t of_sig, oh_sig, base_sig, ctag, qf_sig, emp_sig;
+    size_t lid_q, lid_q_b, lid_e, lid_e_b, bin_off, dt, dbin;
+    bool is_unary, valid;
+} CausalPreFace;
+
+typedef struct {
+    bool active, elig, need_censor, need_quote, pre_snapped, is_sep;
+    bool cont_op_done, cont_actor_done, inc_cont_completed;
+    bool has_word, at_boundary, use_proj, lit_confirmed;
+    bool pre_car, pre_op, pre_glue, has_obs, has_score, pre_voted, has_fids, has_aids;
+    size_t pre_epoch, pre_gen, pre_gate_eps, pre_bnd_gen;
+    size_t end_kind, skip, lead_end, lit_reg, pre_reg, score_pre_reg, pre_p_rel, pre_p_pre, sid_pre, sid2_pre;
+    size_t ew_lex_id, ew_op_id;
+    size_t snap_lex_n, snap_ops_n, snap_frames_n, snap_laws_n, snap_fidx_n, snap_aidx_n;
+    size_t fids[CF_CONT_FKEYS], aids[CF_CONT_AKEYS];
+    size_t nr, r_cap, *rpos, *af_sig, *ag_sig;
+    bool *ag_chg;
+    size_t n_faces, faces_cap;
+    CausalPreFace *faces;
+    size_t n_bin_lids, bin_lids_cap, *bin_lids;
+} CausalPre;
+
+typedef struct {
+    void *wit, *scores, *end_s, *exit_s, *mnum, *lr_ord, *lr_tmp;
+    size_t *rel_v, *pre_v, *mix_v;
+    size_t wit_cap, scores_cap, end_cap, exit_cap, slots_cap, mnum_cap, lr_cap;
+} CausalScoreBuf;
+
 typedef struct {
     CausalFace *open;
     size_t n_open, open_cap, clause_tick, next_open_id;
@@ -212,6 +250,7 @@ typedef struct {
     size_t cont_exit_gen[CF_CONT_EXIT_MAX];
     size_t cont_exit_slot[CF_CONT_EXIT_MAX];
     size_t n_cont_exit;
+    CausalPre pre;
 } CausalPlace;
 
 typedef struct CausalFaces {
@@ -248,8 +287,14 @@ typedef struct CausalFaces {
     CausalGate gate, cont_gate;
     CausalPlace *places;
     size_t n_places, places_cap, here;
-    bool enabled;
+    bool enabled, snap_apart;
+    size_t bnd_gen, moment_gen, snap_lex_n, snap_ops_n, snap_frames_n, snap_laws_n, snap_fidx_n, snap_aidx_n;
+    size_t *law_stamp, law_stamp_cap;
+    BitField frame_born, law_born, front_born;
+    CausalScoreBuf scbuf;
 } CausalFaces;
+
+void causal_snap(CausalFaces *cf);
 
 void causal_init(CausalFaces *cf, struct Holarchy *h, struct Registers *reg);
 void causal_free(CausalFaces *cf);
