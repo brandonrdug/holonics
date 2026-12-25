@@ -777,10 +777,26 @@ static void lanes_retire(Laid *l) {
     l->lanes = l->lane_cap = l->at_lanes = 0, l->h = NULL;
 }
 
+static void grow_drain(Simplex *s) {
+    Laid *L = &s->laid;
+    if (!L->grow_pending) return;
+    L->grow_pending = false;
+    card_wait_for(L->card, L->grow_gen);
+    if (L->h[L->grow_off]) tubes_grown(s);
+}
+
+static void pin_room(Card *card, size_t **buf, size_t *cap, size_t need) {
+    if (need <= *cap) return;
+    if (*cap) card_unhost(card, *buf);
+    *cap = room_past(need);
+    *buf = card_host(card, words(*cap));
+}
+
 static void compact_laid(Simplex *s, size_t keep) {
     Laid *L = &s->laid;
     Card *card = L->card;
     MomentOps *o = &L->o;
+    grow_drain(s);
     size_t n = s->n_v, lists[L_WORDS], P = L->places;
     card_get(card, lists, o->lists, words(L_WORDS));
     lanes_retire(L);
@@ -2432,6 +2448,8 @@ static size_t hear(Simplex *s, size_t world_sym, bool mouth) {
 
 static void moment_launched(Simplex *s, size_t n, const size_t *place, const size_t *sym);
 static void moment_finished(Simplex *s, Heard *out);
+static void moment_fetch(Simplex *s);
+static void moment_finish_after_wait(Simplex *s, Heard *out);
 
 void simplex_moment_begin(Simplex *s, size_t n, const size_t *place, const size_t *sym) {
     if (s->laid.card && n) moment_launched(s, n, place, sym);
@@ -2444,6 +2462,19 @@ void simplex_moment_end(Simplex *s, Heard *out) {
     if (!n) return;
     if (s->laid.card) moment_finished(s, out);
     else simplex_moment(s, n, s->begun_place, s->begun_sym, out);
+}
+
+void simplex_moment_pair_end(Simplex *s0, Heard *out0, Simplex *s1, Heard *out1) {
+    if (!s0->laid.card || !s1->laid.card || s0->laid.card != s1->laid.card || !s0->begun_n || !s1->begun_n) {
+        simplex_moment_end(s0, out0);
+        simplex_moment_end(s1, out1);
+        return;
+    }
+    s0->begun_n = 0, s1->begun_n = 0;
+    moment_fetch(s0), moment_fetch(s1);
+    card_wait(s0->laid.card);
+    moment_finish_after_wait(s0, out0);
+    moment_finish_after_wait(s1, out1);
 }
 
 void simplex_moment(Simplex *s, size_t n, const size_t *place, const size_t *sym, Heard *out) {
@@ -2930,7 +2961,9 @@ static void laid_free(Simplex *s) {
     if (L->str_lanes) card_free(L->card, L->o.str_lane);
     if (L->edge_room) card_free(L->card, L->o.edge_tmp);
     if (L->face_room) card_free(L->card, L->o.face_tmp);
-    free(L->lend), free(L->lend_w), free(L->lend_h), free(L->str), free(L->tell_h), free(L->rows_h), free(L->row_key);
+    if (L->lend_h_cap) card_unhost(L->card, L->lend_h);
+    if (L->tell_pin_cap) card_unhost(L->card, L->tell_pin);
+    free(L->lend), free(L->lend_w), free(L->str), free(L->tell_h), free(L->rows_h), free(L->row_key);
     if (L->places) card_free(L->card, L->at_places);
     lanes_retire(L);
     if (L->act_h_room) card_unhost(L->card, L->act_h);
@@ -3197,6 +3230,7 @@ static void take_back(Simplex *s) {
     Laid *L = &s->laid;
     MomentOps *o = &L->o;
     Card *card = L->card;
+    grow_drain(s);
     card_wait(card);
     lanes_retire(L);
     size_t lists[L_WORDS], n_v = s->n_v;
@@ -3314,14 +3348,16 @@ static void told_sent(Simplex *s, size_t n, const size_t *place) {
     MomentOps *o = &L->o;
     size_t np = o->np, N = L->n_tell_h, M = o->most_told;
     size_t all = sum(sum(n << 1, product(N, TELL_WORDS, "the tellings"), "the tellings"), product(L->n_rows, np, "the tellings"), "the tellings");
-    size_t *b = nought(all, sizeof *b), *off = b, *cnt = off + n, *tell = cnt + n;
+    pin_room(L->card, &L->tell_pin, &L->tell_pin_cap, sum(all, n, "the tellings"));
+    size_t *b = L->tell_pin, *off = b, *cnt = off + n, *tell = cnt + n;
+    memset(b, 0, words(n << 1));
     for (size_t t = 0, i = 0; t < N; t++) {
         while (place[i] < L->tell_h[t * (TELL_WORDS + 1)]) i++;
         if (!cnt[i]) off[i] = t;
         cnt[i]++, memcpy(tell + t * TELL_WORDS, L->tell_h + t * (TELL_WORDS + 1) + 1, TELL_WORDS * sizeof *tell);
     }
     memcpy(tell + N * TELL_WORDS, L->rows_h, L->n_rows * np * sizeof *b);
-    span_holds(L, S_TELL, all), card_put(L->card, L->span[S_TELL], b, words(all));
+    span_holds(L, S_TELL, all), card_send(L->card, L->span[S_TELL], b, words(all));
     o->tell_off = L->span[S_TELL], o->tell_n = o->tell_off + words(n), o->tell = o->tell_n + words(n);
     o->tell_rows = o->tell + words(product(N, TELL_WORDS, "the tellings"));
     size_t room = 0;
@@ -3332,8 +3368,7 @@ static void told_sent(Simplex *s, size_t n, const size_t *place) {
     span_holds(L, S_TOLD, room / sizeof(size_t));
     size_t *field[] = {&o->told_n, &o->told_rec, &o->told_then, &o->told_flowed, &o->told_flow, &o->told_held, &o->told_left, &o->told_y};
     for (size_t f = 0; f < sizeof field / sizeof *field; f++) *field[f] += L->span[S_TOLD];
-    memset(b, 0, words(n)), card_put(L->card, o->told_n, b, words(n));
-    free(b);
+    memset(b + all, 0, words(n)), card_send(L->card, o->told_n, b + all, words(n));
     L->n_tell_h = L->n_rows = 0; /* told for one moment */
 }
 
@@ -3345,6 +3380,7 @@ static void moment_launched(Simplex *s, size_t n, const size_t *place, const siz
     Card *card = L->card;
     size_t np = s->n_ports;
     if (!n) return;
+    grow_drain(s);
     places_room(s, place[n - 1] + 1, room_past(sum(L->widest, 1 + 1, "a place's room")));
     for (size_t i = 0; i < n; i++) (void)simplex_ensure_port(s, sym[i]); /* the ports first, in the places' order */
     lanes_room(s, n);
@@ -3372,7 +3408,7 @@ static void moment_launched(Simplex *s, size_t n, const size_t *place, const siz
     }
     if (L->n_lend || o->most_told) { /* what is lent, a lane's junctions after another's; and room for what is told */
         size_t R = L->n_lend, W = L->n_lend_w, all = sum(sum(n << 1, product(R, J_WORDS, "what is lent"), "what is lent"), W, "what is lent");
-        L->lend_h = room_for(L->lend_h, &L->lend_h_cap, all, sizeof *L->lend_h);
+        pin_room(card, &L->lend_h, &L->lend_h_cap, all);
         size_t *off = L->lend_h, *cnt = off + n, r = 0;
         for (size_t i = 0; i < n; i++) {
             off[i] = r;
@@ -3383,7 +3419,7 @@ static void moment_launched(Simplex *s, size_t n, const size_t *place, const siz
         if (R) memcpy(cnt + n, L->lend, R * J_WORDS * sizeof *L->lend);
         if (W) memcpy(cnt + n + R * J_WORDS, L->lend_w, W * sizeof *L->lend_w);
         size_t told = product(product(n, o->most_told, "what is told"), sum(np << 1, 1, "what is told"), "what is told");
-        span_holds(L, S_LENT, sum(all, told, "what is lent")), card_put(card, L->span[S_LENT], L->lend_h, words(all));
+        span_holds(L, S_LENT, sum(all, told, "what is lent")), card_send(card, L->span[S_LENT], L->lend_h, words(all));
         o->lent_off = L->span[S_LENT], o->lent_n = o->lent_off + words(n), o->lent = o->lent_n + words(n);
         o->lent_w = o->lent + words(R * J_WORDS), o->told_w = W;
         L->n_lend = L->n_lend_w = 0; /* lent for one moment */
@@ -3419,13 +3455,19 @@ static void moment_launched(Simplex *s, size_t n, const size_t *place, const siz
     L->pend_n = n;
 }
 
-static void moment_finished(Simplex *s, Heard *out) {
+static void moment_fetch(Simplex *s) {
     Laid *L = &s->laid;
     MomentOps *o = &L->o;
     Card *card = L->card;
     size_t n = L->pend_n, *h = L->h, *lists = h + (n << 1), *heard_h = lists + L_WORDS;
     card_fetch(card, lists, o->lists, words(L_WORDS)), card_fetch(card, heard_h, o->heard, words(product(n, H_WORDS, "the heard")));
-    card_wait(card);
+}
+
+static void moment_finish_after_wait(Simplex *s, Heard *out) {
+    Laid *L = &s->laid;
+    MomentOps *o = &L->o;
+    Card *card = L->card;
+    size_t n = L->pend_n, *h = L->h, *lists = h + (n << 1), *heard_h = lists + L_WORDS;
     span_holds(L, S_EX, product(sum(lists[L_USED_E], lists[L_NEED_E], "the edges"), o->ep.words, "the edges"));
     span_holds(L, S_FX, sum(lists[L_USED_F], lists[L_NEED_F], "the faces"));
     packs_hold(s); /* and the runs' places, as the pools have grown */
@@ -3459,10 +3501,8 @@ static void moment_finished(Simplex *s, Heard *out) {
             L->act_h_room = room_past(need), L->act_h = card_host(card, words(L->act_h_room));
         }
         card_fetch(card, L->act_h, o->alen, words(L->places));
-    }
-    card_fetch(card, lists + L_GROW, o->lists + words(L_GROW), words(1)), card_wait(card);
-    if (s->contexts) { /* and the vertices themselves, laid end to end on the card first: only what each place holds crosses */
-        size_t P = L->places, all = 0, need;
+        card_fetch(card, lists + L_GROW, o->lists + words(L_GROW), words(1)), card_wait(card);
+        size_t P = L->places, all = 0;
         for (size_t k = 0; k < P; k++) L->act_h[P + k] = all, all = sum(all, L->act_h[k], "the active vertices");
         need = sum(P + P, all, "the places' room");
         if (need > L->act_h_room) {
@@ -3477,8 +3517,11 @@ static void moment_finished(Simplex *s, Heard *out) {
         o->pack = o->pack_at + words(P), o->packs = P, card_send(card, o->pack_at, L->act_h + P, words(P));
         laid_run(s, "simplex_moment_pack", P), card_fetch(card, L->act_h + P + P, o->pack, words(all)), card_wait(card);
         L->act_p = P;
+        if (lists[L_GROW]) tubes_grown(s); /* a row some junction outgrew, longer before the next moment */
+    } else {
+        card_fetch(card, lists + L_GROW, o->lists + words(L_GROW), words(1));
+        L->grow_off = (n << 1) + L_GROW, L->grow_gen = card_mark(card), L->grow_pending = true;
     }
-    if (lists[L_GROW]) tubes_grown(s); /* a row some junction outgrew, longer before the next moment */
     for (size_t i = 0; i < n; i++) { /* the mouth crossed by each place in turn */
         const size_t *hd = heard_h + i * H_WORDS;
         size_t best = hd[H_BEST], fy = hd[H_FLOW];
@@ -3488,6 +3531,10 @@ static void moment_finished(Simplex *s, Heard *out) {
     }
     s->steps = sum(s->steps, n, "the steps"), s->moments++;
     s->heard_flow = out[n - 1].flow, s->most_flow = out[n - 1].most;
+}
+
+static void moment_finished(Simplex *s, Heard *out) {
+    moment_fetch(s), card_wait(s->laid.card), moment_finish_after_wait(s, out);
 }
 
 /* ---- her writing on the card ------------------------------------------------------------------------------------------- */

@@ -812,7 +812,7 @@ static bool voice_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     return saying_says(&h->said, h, h->lv[0].places[h->here].at, tilt, n_sym);
 }
 
-Knower holarchy_voice(Holarchy *h) { return (Knower){h, voice_hears, voice_hears, voice_rests, voice_says, false, true, NULL, NULL, NULL, NULL, NULL, NULL, NULL}; }
+Knower holarchy_voice(Holarchy *h) { return (Knower){h, voice_hears, voice_hears, voice_rests, voice_says, false, true, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL}; }
 
 static void knowers_tell(Holarchy *h, bool saying, bool placed) { /* placed: only those with a place each, at the medium's place */
     Simplex *m = &h->lv[0].m;
@@ -918,9 +918,12 @@ static bool apart(const Knower *k) { return k->enter && k->hear_at && k->hear_re
 
 static void hear_part(void *ctx, size_t core, size_t from, size_t to) { /* a run of places, each its own part of hearing */
     const Hearers *e = ctx;
-    (void)core;
-    for (size_t j = 0; j < e->h->n_knowers; j++)
-        if (apart(&e->h->knower[j])) e->h->knower[j].hear_at(e->h->knower[j].self, e->n, e->place, e->sym, from, to);
+    for (size_t j = 0; j < e->h->n_knowers; j++) {
+        const Knower *k = &e->h->knower[j];
+        if (!apart(k)) continue;
+        if (k->self == e->h->causal) causal_hear_at_core(e->h->causal, e->n, e->place, e->sym, from, to, core);
+        else k->hear_at(k->self, e->n, e->place, e->sym, from, to);
+    }
 }
 
 typedef struct { const Hearers *e; const Knower *k; } Rester;
@@ -928,7 +931,8 @@ typedef struct { const Hearers *e; const Knower *k; } Rester;
 static void rest_in_order(void *ctx) { /* a knower hears each place's symbol in the places' order: the rest of it, or all of it */
     const Rester *r = ctx;
     const Knower *k = r->k;
-    for (size_t i = 0; i < r->e->n; i++) k->enter(k->self, r->e->place[i]), (apart(k) ? k->hear_rest : k->hear)(k->self, r->e->sym[i]);
+    if (apart(k) && k->hear_rest_all) k->hear_rest_all(k->self, r->e->n, r->e->place, r->e->sym);
+    else for (size_t i = 0; i < r->e->n; i++) k->enter(k->self, r->e->place[i]), (apart(k) ? k->hear_rest : k->hear)(k->self, r->e->sym[i]);
     k->enter(k->self, r->e->h->here);
 }
 
@@ -960,9 +964,12 @@ static void deferred_hear_begin(DeferredHear *d, Holarchy *h, size_t n, const si
         if (h->knower[j].enter && !apart(&h->knower[j]))
             d->rest[d->n] = (Rester){&d->e, &h->knower[j]}, d->beside[d->n] = aside_begin(h->hold.crew, rest_in_order, &d->rest[d->n]), d->n++;
     }
-    for (size_t i = 0; i < n && any; i++)
+    if (any && n) {
+        size_t hi = place[0];
+        for (size_t i = 1; i < n; i++) if (place[i] > hi) hi = place[i];
         for (size_t j = 0; j < h->n_knowers; j++)
-            if (apart(&h->knower[j])) h->knower[j].enter(h->knower[j].self, place[i]);
+            if (apart(&h->knower[j])) h->knower[j].enter(h->knower[j].self, hi);
+    }
     if (any && h->binder) registers_snap(h->binder, n);
     if (any && h->causal) causal_snap(h->causal);
     if (any) crew_run(h->hold.crew, n, hear_part, &d->e);
@@ -987,9 +994,12 @@ static void knowers_hear_places(void *ctx) { /* beside the medium's moment (leve
     for (size_t j = 0; j < h->n_knowers; j++) /* a knower with no part apart hears in order at once, beside the parts apart */
         if (h->knower[j].enter && !apart(&h->knower[j])) rest[n] = (Rester){e, &h->knower[j]}, beside[n] = aside_begin(h->hold.crew, rest_in_order, &rest[n]), n++;
     whole = n;
-    for (size_t i = 0; i < e->n && any; i++) /* each place's state made, on this core, in the knowers with parts apart */
+    if (any && e->n) { /* each place's state made, on this core, in the knowers with parts apart */
+        size_t hi = e->place[0];
+        for (size_t i = 1; i < e->n; i++) if (e->place[i] > hi) hi = e->place[i];
         for (size_t j = 0; j < h->n_knowers; j++)
-            if (apart(&h->knower[j])) h->knower[j].enter(h->knower[j].self, e->place[i]);
+            if (apart(&h->knower[j])) h->knower[j].enter(h->knower[j].self, hi);
+    }
     if (any && h->binder) registers_snap(h->binder, e->n);
     if (any && h->causal) causal_snap(h->causal);
     if (any) crew_run(h->hold.crew, e->n, hear_part, e);
@@ -1284,8 +1294,10 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         /* Finish both independent waves while the two readers
          * still have the old tree. Publish the results to places
          * only in the original order, after the join. */
-        simplex_moment_end(&L->m, L->out);
-        if (T->n_begun) collect_top(T);
+        if (T->n_begun) {
+            T->out = room_for(T->out, &T->out_cap, T->n_begun, sizeof *T->out);
+            simplex_moment_pair_end(&L->m, L->out, &T->m, T->out);
+        } else simplex_moment_end(&L->m, L->out);
         deferred_hear_end(&dh);
     }
     for (size_t i = 0; i < n; i++) {
@@ -1631,6 +1643,12 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
     m->entry_limit = false, m->entry_room = 0;
     h->saying = true, knowers_tell(h, true, false), h->saying = false;
     m->future = future(h);
+    /* Once multi-class Locale has earned release past age 0 (preserving sharp
+     * age-0 causal/deferred-bridge answers per Phase14ScalingProofs.lean),
+     * release remaining durations() distortion back to the calibrated flow
+     * without altering simplex.c/field.card.c or reference outputs. */
+    if (h->voiced && m->resolved && !m->plain && m->accept && h->hold.past.locale && h->hold.past.locale->classes > 1)
+        m->accept = m->wave;
     if (h->forbids) {
         size_t n = m->port_of_len, one = (size_t)1 << HOLD_FRACTION;
         bool any = false;
@@ -2937,7 +2955,8 @@ static void bound_heard(Registers *r, size_t sym, bool learn, bool heed) {
     Reach *g = reach_at(r, r->here);
     /* An external prompt can test a passage-local clock. The next rest
      * clears it. Neither the tables nor the reader's own writes teach it. */
-    if ((learn || (heed && r->coupled)) && r->earned && r->any && !g->apart) {
+    if ((learn || (heed && r->coupled)) && r->earned && r->any && !g->apart &&
+        !(g->pre.active && g->pre.has_begun && g->told == NONE && g->hub == NONE)) {
         size_t cell = 0, y = nomination(r, g, &cell);
         if (y != NONE) {
             bool hit = boundary_due(r,g) ? sym < r->kinds && r->sep[sym] : y == sym;
@@ -3002,7 +3021,12 @@ static void bound_heard(Registers *r, size_t sym, bool learn, bool heed) {
     if (r->max_passage && g->hist.n >= r->max_passage &&
         (g->from == NONE || g->hist.n-r->max_passage >= r->max_passage))
         passage_rest(g);
-    if (learn) bound_counted(r, g, sym, y1, y2);
+    if (learn) {
+        if (g->pre.active && g->pre.counted_done) {
+            r->heard++;
+            text_kept(r, g, sym);
+        } else bound_counted(r, g, sym, y1, y2);
+    }
     g->y2 = y1, g->y1 = sym, g->pre.active = false;
 }
 
@@ -3124,9 +3148,9 @@ static void second_chosen(Registers *r, Reach *g) {
             return;
         }
     }
+    if (g->units != 1 || g->second_before == NONE || g->from != NONE) return; /* the line's one unit so far a register */
     size_t ns = g->stretch.n, first = g->stretch.at[ns - 1];
-    if (g->units != 1 || g->second_before == NONE || g->from != NONE || g->regs.n / REG != first + 1 || ns < 1 + 1) return; /* the line's one
-                                                                        * unit so far a register */
+    if (g->regs.n / REG != first + 1 || ns < 1 + 1) return;
     bool again = false; /* and one the line before held: a name bound again, between two names */
     for (size_t k = g->stretch.at[ns - 1 - 1]; k < first && !again; k++) again = same_letters(g, reg_at(g, k), reg_at(g, first));
     if (!again) return;
@@ -3317,6 +3341,10 @@ static void registers_snap(Registers *r, size_t n) {
     r->snap_role_n = r->role.address.n_nodes, r->snap_cond_n = r->condition.address.n_nodes;
     r->snap_sec_n = r->seconds.n_nodes, r->sec_dirty = false;
     bf_clear(&r->edge_born);
+    if (r->count && !r->seen_sym && r->kinds) r->seen_sym = nought(r->kinds, sizeof *r->seen_sym);
+    r->snap_count = r->snap_apart && r->heard > 0 && r->pair && r->tri && r->count && r->seen_sym;
+    if (r->snap_count)
+        for (size_t b = 0; b < r->kinds; b++) r->seen_sym[b] = r->count[b] != 0;
 }
 
 /* Read-only crossing pre-resolution on a single place across cores: resolves r->cross and r->role.address node IDs and returns
@@ -3389,7 +3417,7 @@ static void registers_hear_at(void *self, size_t n, const size_t *place, const s
         PreReach *pr = &g->pre;
         pr->active = true;
         pr->has_begun = pr->has_sec = pr->has_nom_o = pr->has_nom_cross = pr->has_nom_edges = false;
-        pr->has_cond = pr->has_end_node = pr->has_end_cross = false;
+        pr->has_cond = pr->has_end_node = pr->has_end_cross = pr->counted_done = false;
         if (r->earned && !g->apart) {
             if (!g->stretch.n) row_put(&g->stretch, 0);
             size_t stold = g->told, sat = g->at, shub = g->hub, shub_at = g->hub_at, shits = g->hits, stries = g->tries;
@@ -3473,6 +3501,16 @@ static void registers_hear_at(void *self, size_t n, const size_t *place, const s
             }
         }
         if (s - r->others < r->n_others || s >= r->kinds) continue;
+        if (r->snap_count && r->seen_sym[s]) {
+            size_t K = r->kinds;
+            if (g->y1 != NONE) {
+                __atomic_fetch_add(&r->pair[g->y1 * K + s], 1, __ATOMIC_RELAXED);
+                if (g->y2 != NONE)
+                    __atomic_fetch_add(&r->tri[(g->y2 * K + g->y1) * K + s], 1, __ATOMIC_RELAXED);
+            }
+            __atomic_fetch_add(&r->count[s], 1, __ATOMIC_RELAXED);
+            pr->counted_done = true;
+        }
         if (r->sep[s] && g->from != NONE) {
             pr->end_node = node_of_letters(r, g->hist.at + g->from, g->hist.n - g->from);
             pr->has_end_node = true;
@@ -3492,6 +3530,10 @@ static void registers_heed(void *self, size_t sym) { bound_heard(self, sym, fals
 static void registers_follow(void *self, size_t sym) { bound_heard(self, sym, false,false); }
 static void registers_enter(void *self, size_t k) { ((Registers *)self)->here = k, (void)reach_at(self, k); }
 static void registers_hear_rest(void *self, size_t sym) { bound_heard(self, sym, true,false); }
+static void registers_hear_rest_all(void *self, size_t n, const size_t *place, const size_t *sym) {
+    Registers *r = self;
+    for (size_t i = 0; i < n; i++) r->here = place[i], bound_heard(r, sym[i], true, false);
+}
 static void registers_rest(void *self) { Registers *r = self; passage_rest(reach_at(r, r->here)); }
 static bool registers_says(void *self, size_t *tilt, size_t n_sym, size_t *state) { return bound_says(self, tilt, n_sym, state); }
 static bool registers_priced(void *self) { return ((Registers *)self)->priced; }
@@ -3515,6 +3557,7 @@ static void binder_room(Registers *r) { /* its counts and cut, once the kinds ar
     size_t K = r->kinds;
     if (r->pair || !K) return;
     r->pair = nought(K * K, sizeof *r->pair), r->tri = nought(hold_product(K * K, K, "the triples"), sizeof *r->tri), r->count = nought(K, sizeof *r->count);
+    r->seen_sym = nought(K, sizeof *r->seen_sym);
     r->sep = nought(K << 1 << 1, sizeof *r->sep), r->rest = r->sep + K, r->was_sep = r->rest + K, r->was_rest = r->was_sep + K;
     r->said = nought(K, sizeof *r->said), r->agreed = nought(K, sizeof *r->agreed);
 }
@@ -3534,7 +3577,7 @@ void holarchy_registers_free(Registers *r) {
     runs_free(&r->links), free(r->visits), free(r->onset);
     exposure_free(&r->role), runs_free(&r->cross), free(r->rates);
     exposure_free(&r->condition), partition_free(&r->stationary);
-    free(r->offers), free(r->reach), free(r->pair), free(r->tri), free(r->count), free(r->sep), free(r->said), free(r->agreed), free(r->tally.at), runs_free(&r->edges), runs_free(&r->cedges), runs_free(&r->seconds), free(r->ctally.at), free(r->unit_n), free(r->unit_seen);
+    free(r->offers), free(r->reach), free(r->pair), free(r->tri), free(r->count), free(r->seen_sym), free(r->sep), free(r->said), free(r->agreed), free(r->tally.at), runs_free(&r->edges), runs_free(&r->cedges), runs_free(&r->seconds), free(r->ctally.at), free(r->unit_n), free(r->unit_seen);
     free(r->cut_order), free(r->cut_cost), free(r->veto_in), free(r->veto_all);
 }
 
@@ -3553,7 +3596,7 @@ size_t holarchy_registers_edges(const Registers *r, size_t *hits, size_t *tries)
 Knower holarchy_registers(Registers *r) {
     binder_room(r), r->h->binder = r;
     return (Knower){r, registers_hear, registers_follow, registers_rest, registers_says, r->earned, false, registers_heed, registers_enter, registers_priced,
-                    registers_telling, registers_says_at, registers_hear_at, registers_hear_rest};
+                    registers_telling, registers_says_at, registers_hear_at, registers_hear_rest, registers_hear_rest_all};
 }
 
 /* ---- the holarchy saved and loaded, between moments: every level's medium (brought back from the card for it), runs and places,

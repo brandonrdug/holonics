@@ -58,6 +58,80 @@ static void distribute(const Holarchy *h, Locale *r) {
     }
 }
 
+static bool word_byte(const Holarchy *h, size_t x) {
+    return x < ((size_t)1 << CHAR_BIT) && x < h->n_cut0 && h->cut0[x] == CUT_WORD;
+}
+
+/* Populate intra-word CUT_WORD -> CUT_WORD byte-pair counts and word-end counts
+ * from r->units so Locale can veto unseen cross-domain suffix splices where the
+ * whole-word prefix trie has no entry. */
+static void pair_pass(const Holarchy *h, Locale *r, size_t octets) {
+    const Level *l = h->lv;
+    const Runs *tree = &l->runs;
+    for (size_t u = 0; u < h->hold.n_sym && u < r->units.n; u++) {
+        if (!r->units.total[u] || u >= l->n_units || !l->unit_node[u]) continue;
+        size_t node = l->unit_node[u];
+        if (!tree->node[node].parent) continue;
+        size_t last = tree->node[node].sym, nxt = NONE;
+        if (word_byte(h, last)) class_merge(&r->end, last, &r->units, u);
+        for (size_t z = node; z; z = tree->node[z].parent) {
+            size_t sym = tree->node[z].sym;
+            if (nxt != NONE && word_byte(h, sym) && word_byte(h, nxt))
+                class_merge(&r->edge, sym * octets + nxt, &r->units, u);
+            nxt = sym;
+        }
+    }
+}
+
+static void pair_index(const Holarchy *h, Locale *r) {
+    if (!h->n_cut0 || r->edge.count) return;
+    size_t octets = (size_t)1 << CHAR_BIT;
+    class_rows(&r->edge, octets * octets, r->classes);
+    class_rows(&r->end, octets, r->classes);
+    r->edge_tot = nought(octets, sizeof *r->edge_tot);
+    pair_pass(h, r, octets);
+    class_pack(&r->edge), class_pack(&r->end);
+    pair_pass(h, r, octets);
+    for (size_t a = 0; a < octets; a++) {
+        size_t sum = r->end.total[a];
+        for (size_t b = 0; b < octets; b++) sum += r->edge.total[a * octets + b];
+        r->edge_tot[a] = sum;
+    }
+}
+
+/* One-sided intra-word pair veto: when the word-prefix trie left c->rate[x] neutral,
+ * dampen out-of-domain CUT_WORD continuations (ratio < one) without boosting or
+ * touching separators/whitespace (Phase14ScalingProofs.lean: ebUpper_preserves_veto). */
+static bool apply_pair_veto(const Holarchy *h, const Locale *r, Crossing *c, size_t edge, size_t n) {
+    const Level *l = h->lv;
+    size_t at = l->places[h->here].at, octets = (size_t)1 << CHAR_BIT;
+    if (!r->edge.count || !h->n_cut0 || !at || edge != NONE) return false;
+    size_t prev = l->runs.node[at].sym;
+    if (!word_byte(h, prev) || !r->edge_tot[prev]) return false;
+    size_t one = (size_t)1 << HOLD_FRACTION, base = prev * octets, tot_p = r->edge_tot[prev];
+    Wide cls_p = class_read(&r->end, prev, c->weights);
+    for (size_t x = 0; x < octets; x++)
+        if (word_byte(h, x) && r->edge.total[base + x]) cls_p += class_read(&r->edge, base + x, c->weights);
+    if (!cls_p) return false;
+    size_t total = r->total[r->classes];
+    Wide gnd_p = (Wide)c->ground * tot_p;
+    bool changed = false;
+    for (size_t x = 0; x < octets && x < n; x++) {
+        if (c->rate[x] != one || !word_byte(h, x)) continue;
+        size_t tx = r->edge.total[base + x];
+        if (!tx) continue;
+        size_t cx = class_read(&r->edge, base + x, c->weights);
+        Dividend num = ((Dividend)cx * total + (Wide)c->ground * tx) * tot_p;
+        Dividend den = ((Dividend)cls_p * total + gnd_p) * tx;
+        if (!den) continue;
+        Dividend ratio = num * one / den;
+        if (ratio >= one) continue;
+        c->rate[x] = ratio ? (size_t)ratio : 1;
+        changed = true;
+    }
+    return changed;
+}
+
 void locale_index(Holarchy *h) {
     Hold *t = &h->hold;
     hold_locale(t);
@@ -73,6 +147,7 @@ void locale_index(Holarchy *h) {
     r->total = nought(k+1,sizeof *r->total);
     r->total[k] = r->through.total[0];
     for (size_t i = 0; i < k; i++) r->total[i] = class_count(&r->through,0,i);
+    pair_index(h,r);
 }
 
 static size_t prefix_at(const Locale *r, size_t x) {
@@ -170,7 +245,13 @@ const size_t *locale_offer(Holarchy *h, size_t edge) {
      * to that boundary. The prompt has already paid in full above. */
     size_t reply = h->n_wrote > h->wrote_from ? h->n_wrote-h->wrote_from : 0;
     if (c->followed < reply) {
-        while (c->followed < reply) locale_observe(t,c,h->wrote[h->wrote_from+c->followed++]);
+        /* Anti-self-poisoning: once the prompt earns positive class stake, do not
+         * feed zero-support out-of-domain reply tokens back into c->deficit. */
+        while (c->followed < reply) {
+            size_t u = h->wrote[h->wrote_from+c->followed++];
+            if (!c->earned || (u < r->units.n && r->units.total[u] && class_read(&r->units,u,c->weights)))
+                locale_observe(t,c,u);
+        }
         locale_read(t,c);
     }
     if (!c->earned) return NULL;
@@ -180,7 +261,12 @@ const size_t *locale_offer(Holarchy *h, size_t edge) {
     size_t n = l->m.port_of_len, at = l->places[h->here].at;
     const Runs *tree = &l->runs;
     Volume root = under(r,c,0), here = under(r,c,at);
-    if (!here.count) return NULL;
+    if (!here.count) {
+        if (!r->edge.count) return NULL;
+        c->rate = room_for(c->rate,&c->room,n,sizeof *c->rate);
+        for (size_t x = 0; x < n; x++) c->rate[x] = one;
+        return apply_pair_veto(h,r,c,edge,n) ? c->rate : NULL;
+    }
     size_t u = at ? tree->node[at].n : NONE;
     Volume end = volume(r,c,&r->units,u);
     /* A separator may once have begun a longer unit. Only when
@@ -199,5 +285,6 @@ const size_t *locale_offer(Holarchy *h, size_t edge) {
         c->rate[x] = relative(root,here,end,next,first,t->span);
         changed |= c->rate[x] != one;
     }
+    changed |= apply_pair_veto(h,r,c,edge,n);
     return changed ? c->rate : NULL;
 }

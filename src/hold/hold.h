@@ -81,8 +81,8 @@ void class_merge(ClassRows *v, size_t row, const ClassRows *from, size_t which);
 void class_release(ClassRows *v);
 
 typedef struct {
-    size_t classes, nodes, *distinct, *total, *row, rows;
-    ClassRows units, through;
+    size_t classes, nodes, *distinct, *total, *row, rows, *edge_tot;
+    ClassRows units, through, edge, end;
 } Locale;
 
 /* A degree is total squared divided by the sum of squared counts.

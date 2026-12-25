@@ -274,14 +274,16 @@ typedef struct {
                                   * last moment left it, where each place's begin, then them end to end as they crossed; the places */
     size_t *lend, n_lend, lend_cap; /* what is lent for the next moment, a junction J_WORDS */
     size_t *lend_w, n_lend_w, lend_w_cap; /* their ports, then their running masses */
-    size_t *lend_h, lend_h_cap;  /* all of it as it goes to the card */
+    size_t *lend_h, lend_h_cap;  /* all of it as it goes to the card (pinned host memory) */
+    size_t *tell_pin, tell_pin_cap; /* pinned host staging for S_TELL and told_n zeros */
     size_t *tell_h, n_tell_h, tell_h_cap; /* what is told for the next moment, its place and TELL_WORDS each, in the places' order */
     size_t *rows_h, n_rows, rows_cap, *row_key, row_key_cap; /* their tilt rows, a port each, and the rows in the order of their
                                                      * whose, least and sum, to find one told before */
     size_t *str, str_cap;        /* each stretch's places on the card and its span, as the card's table holds them */
     size_t str_places, str_lanes; /* the places each stretch's room holds, the lanes' stretches the lanes' room holds */
     size_t edge_room, face_room; /* the words the old edges copied aside may take, and the faces */
-    size_t pend_n;               /* a moment launched and not yet finished: its places */
+    size_t pend_n, grow_off, grow_gen; /* a moment launched and not yet finished: its places; deferred L_GROW slot and card mark */
+    bool grow_pending;           /* async L_GROW fetch queued, drained before next launch or compact */
     size_t vwidth[M_FIELDS], ewidth[X_FIELDS]; /* the places each field of a vertex and of an edge is packed in */
 } Laid;
 
@@ -559,9 +561,11 @@ typedef struct {
     void (*telling)(void *self, bool many);
     bool (*says_at)(void *self, size_t k, size_t *tilt, size_t n_sym, size_t *state);
     /* And where many places hear at once: `hear_at`, places from to to of the moment's n hearing their symbols, each place's own
-     * part, on any core; then, place by place in order, `enter` and `hear_rest`, what they learn together. None: `hear`. */
+     * part, on any core; then, place by place in order, `enter` and `hear_rest`, what they learn together (or `hear_rest_all`
+     * over the whole moment in one call, skipping laminar places). None: `hear`. */
     void (*hear_at)(void *self, size_t n, const size_t *place, const size_t *sym, size_t from, size_t to);
     void (*hear_rest)(void *self, size_t sym);
+    void (*hear_rest_all)(void *self, size_t n, const size_t *place, const size_t *sym);
 } Knower;
 void simplex_tell(Simplex *s, size_t k, const size_t *tilt, size_t n_sym);
 /* The same, told whole: the junction holds what its tilt moves over all, B / (the least tilt + B) of the wave that reaches it,
@@ -663,6 +667,7 @@ void simplex_moment(Simplex *s, size_t n, const size_t *place, const size_t *sym
  * card works. place and sym are held until it ends; nothing else of the medium is asked of it between them. */
 void simplex_moment_begin(Simplex *s, size_t n, const size_t *place, const size_t *sym);
 void simplex_moment_end(Simplex *s, Heard *out);
+void simplex_moment_pair_end(Simplex *s0, Heard *out0, Simplex *s1, Heard *out1);
 /* The medium laid on the card: moments are heard there, a lane a place, until it is brought back to the cores (card NULL),
  * where she writes. The ground in port order, nothing lent and no stretch. */
 void simplex_lay(Simplex *s, Card *card);

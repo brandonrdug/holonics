@@ -178,11 +178,15 @@ typedef struct {
     bool cont_op_done, cont_actor_done, inc_cont_completed;
     bool has_word, at_boundary, use_proj, lit_confirmed;
     bool pre_car, pre_op, pre_glue, has_obs, has_score, pre_voted, has_fids, has_aids;
+    bool has_quote, quote_voted;
     size_t pre_epoch, pre_gen, pre_gate_eps, pre_bnd_gen;
-    size_t end_kind, skip, lead_end, lit_reg, pre_reg, score_pre_reg, pre_p_rel, pre_p_pre, sid_pre, sid2_pre;
+    size_t end_kind, skip, lead_end, lit_reg, ew_reg, pre_reg, score_pre_reg, pre_p_rel, pre_p_pre, sid_pre, sid2_pre;
     size_t ew_lex_id, ew_op_id;
     size_t snap_lex_n, snap_ops_n, snap_frames_n, snap_laws_n, snap_fidx_n, snap_aidx_n;
     size_t fids[CF_CONT_FKEYS], aids[CF_CONT_AKEYS];
+    size_t quote_fid, quote_tier_idx, quote_n_act;
+    size_t quote_act_reg[CF_CONT_SIDES], quote_act_rel[CF_CONT_SIDES], quote_act_pre[CF_CONT_SIDES];
+    size_t quote_out_rel, quote_out_pre, quote_unc_rel, quote_unc_pre;
     size_t nr, r_cap, *rpos, *af_sig, *ag_sig;
     bool *ag_chg;
     size_t n_faces, faces_cap;
@@ -290,11 +294,16 @@ typedef struct CausalFaces {
     bool enabled, snap_apart;
     size_t bnd_gen, moment_gen, snap_lex_n, snap_ops_n, snap_frames_n, snap_laws_n, snap_fidx_n, snap_aidx_n;
     size_t *law_stamp, law_stamp_cap;
-    BitField frame_born, law_born, front_born;
+    size_t *front_stamp, front_stamp_cap;
+    size_t *exp2_tab;
+    size_t n_shards, **act_idx, *act_n, *act_cap, *shard_elig;
+    bool act_ready;
+    BitField frame_born, law_born, front_born, act_born;
     CausalScoreBuf scbuf;
 } CausalFaces;
 
 void causal_snap(CausalFaces *cf);
+void causal_hear_at_core(CausalFaces *cf, size_t n, const size_t *place, const size_t *sym, size_t from, size_t to, size_t core);
 
 void causal_init(CausalFaces *cf, struct Holarchy *h, struct Registers *reg);
 void causal_free(CausalFaces *cf);

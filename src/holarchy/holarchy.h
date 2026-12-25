@@ -263,7 +263,7 @@ typedef struct { size_t u, lg; bool seen; } PreUnit; /* snapshot check for match
 typedef struct { size_t k, after, nodes[CONTACT_FIELDS], n_nodes; } PreCross; /* pre-resolved r->cross node IDs */
 typedef struct { size_t k, e; } PreEdge; /* pre-resolved r->edges edge ID (or NONE) */
 typedef struct {
-    bool active, has_begun, has_sec, has_nom_o, has_nom_cross, has_nom_edges, has_cond, has_end_node, has_end_cross;
+    bool active, has_begun, has_sec, has_nom_o, has_nom_cross, has_nom_edges, has_cond, has_end_node, has_end_cross, counted_done;
     size_t sec_node, sec_n, sec_best, sec_most, sec_tries;
     Overlap nom_o, end_o;
     PreUnit *nom_u, *end_u;
@@ -374,7 +374,8 @@ typedef struct Registers {
     Reviews check_role;
     bool anchor, immediate, review, paths, grouped;
     bool earned, conditional, surplus, priced, boundary, continue_path, two_sided, witnessed;
-    bool snap_apart, sec_dirty;
+    bool snap_apart, sec_dirty, snap_count;
+    bool *seen_sym;
     size_t snap_edges_n, snap_cross_n, snap_role_n, snap_cond_n, snap_sec_n;
     BitField edge_born;
 } Registers;

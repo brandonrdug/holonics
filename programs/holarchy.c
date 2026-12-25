@@ -547,7 +547,7 @@ static bool walls_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
 }
 
 static Knower walls_knower(Walls *w) {
-    return (Knower){w, walls_hears, walls_hears, walls_rests, walls_says, false, true, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
+    return (Knower){w, walls_hears, walls_hears, walls_rests, walls_says, false, true, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
 }
 
 static void steps_kept(const Steps *st, const char *when) { /* the tries the steps keep and what each foretold */

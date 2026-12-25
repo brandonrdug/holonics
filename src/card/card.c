@@ -74,6 +74,7 @@ struct Card {                                             /* every table grows b
     size_t grain;                                         /* the least the card maps at once */
     size_t seconds, nanoseconds, launches;                /* the cores' time waiting on it (copies, waits, the stand-in's lanes),
                                                            * its nanoseconds round the word; and its launches */
+    size_t work_gen, done_gen;                            /* queued stream operations and the last mark synced past */
     Kernel *kernel;
     Span *span;
     char *name;
@@ -366,6 +367,7 @@ void card_unhost(Card *c, void *p) {
 void card_send(Card *c, size_t at, const void *from, size_t size) {
     own(c);
     if (!size) return;
+    c->work_gen++;
     if (!c->library) memcpy((void *)at, from, size);
     else check(cu.send(at, from, size, NULL), "cuMemcpyHtoDAsync");
 }
@@ -373,6 +375,7 @@ void card_send(Card *c, size_t at, const void *from, size_t size) {
 void card_fetch(Card *c, void *to, size_t at, size_t size) {
     own(c);
     if (!size) return;
+    c->work_gen++;
     if (!c->library) memcpy(to, (const void *)at, size);
     else check(cu.fetch(to, at, size, NULL), "cuMemcpyDtoHAsync");
 }
@@ -381,7 +384,14 @@ void card_wait(Card *c) {
     own(c);
     struct timespec t = now();
     if (c->library) check(cu.wait(), "cuCtxSynchronize");
+    c->done_gen = c->work_gen;
     spent_since(c, t);
+}
+
+size_t card_mark(const Card *c) { return c->work_gen; }
+
+void card_wait_for(Card *c, size_t mark) {
+    if (c->done_gen < mark) card_wait(c);
 }
 
 /* A kernel is found the first time it is asked for, and the card is asked then how many of its lanes to a block keep the most of
@@ -406,6 +416,7 @@ void card_run(Card *c, const char *kernel, size_t lanes, void **args) {
     struct timespec t = now();
     if (!lanes) return;
     c->launches++;
+    c->work_gen++;
     if (!c->library) {                                    /* the stand-in: every lane in turn, on this core */
         size_t k = 0;
         while (k < c->lanes && strcmp(c->lane[k]->name, kernel)) k++;

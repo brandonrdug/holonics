@@ -248,7 +248,7 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     for (size_t j = 0; j < h->n_knowers; j++)
         if ((a->eye && h->knower[j].self == rings) || (!bare && bulk && h->knower[j].self == &a->cs))
             h->knower[j] = (Knower){NULL, inert_hears, inert_hears, inert_rests, inert_says, h->knower[j].beside, h->knower[j].hers,
-                                    NULL, NULL, NULL, NULL, NULL, NULL, NULL};
+                                    NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
     Aside *seeing = a->eye ? aside_begin(a->crew, rings_in_order, &seen) : NULL;
     if (!a->eye) rings_in_order(&seen);
     size_t t1 = now_ms(a);

@@ -25,11 +25,33 @@ static size_t neg_exp2_q16(size_t deficit_q16) {
     return lo;
 }
 
-static size_t causal_gate_theta_raw(const CausalGate *g) {
+static size_t *cf_exp2_tab(CausalFaces *cf) {
+    if (!cf->exp2_tab) cf->exp2_tab = nought((size_t)1 << HOLD_FRACTION, sizeof *cf->exp2_tab);
+    return cf->exp2_tab;
+}
+
+static size_t neg_exp2_q16_tab(size_t deficit_q16, size_t *tab) {
+    size_t one = (size_t)1 << HOLD_FRACTION;
+    size_t top = (size_t)HOLD_FRACTION << HOLD_FRACTION;
+    if (!deficit_q16) return one;
+    if (deficit_q16 >= top) return 0;
+    if (!tab) return neg_exp2_q16(deficit_q16);
+    size_t k = deficit_q16 >> HOLD_FRACTION;
+    size_t f = deficit_q16 & (one - 1);
+    if (!f) return one >> k;
+    size_t v = tab[f];
+    if (!v) {
+        v = neg_exp2_q16(f);
+        tab[f] = v;
+    }
+    return v >> k;
+}
+
+static size_t causal_gate_theta_raw_tab(const CausalGate *g, size_t *tab) {
     size_t one = (size_t)1 << HOLD_FRACTION;
     CausalWide num = 0, den = 0;
     for (size_t j = 0; j <= CF_GRID_M; j++) {
-        size_t w = neg_exp2_q16(g->deficit[j]);
+        size_t w = neg_exp2_q16_tab(g->deficit[j], tab);
         den += w;
         num += (CausalWide)j * w;
     }
@@ -37,11 +59,15 @@ static size_t causal_gate_theta_raw(const CausalGate *g) {
     return (size_t)(num * one / (den * CF_GRID_M));
 }
 
+static size_t causal_gate_theta_raw(const CausalGate *g) {
+    return causal_gate_theta_raw_tab(g, NULL);
+}
+
 size_t causal_gate_theta(const CausalGate *g) {
     return g->theta_valid ? g->theta_cache : causal_gate_theta_raw(g);
 }
 
-void causal_gate_observe(CausalGate *g, size_t p_num, size_t q_num, size_t scale, bool censored) {
+static void causal_gate_observe_tab(CausalGate *g, size_t p_num, size_t q_num, size_t scale, bool censored, size_t *tab) {
     g->episodes++;
     if (censored) g->censored++;
     if (p_num == q_num) return;
@@ -54,8 +80,12 @@ void causal_gate_observe(CausalGate *g, size_t p_num, size_t q_num, size_t scale
         if (g->deficit[j] < best) best = g->deficit[j];
     }
     for (size_t j = 0; j <= CF_GRID_M; j++) g->deficit[j] -= best;
-    g->theta_cache = causal_gate_theta_raw(g);
+    g->theta_cache = causal_gate_theta_raw_tab(g, tab);
     g->theta_valid = true;
+}
+
+void causal_gate_observe(CausalGate *g, size_t p_num, size_t q_num, size_t scale, bool censored) {
+    causal_gate_observe_tab(g, p_num, q_num, scale, censored, NULL);
 }
 
 static bool has_live_open(const CausalPlace *p) {
@@ -184,6 +214,10 @@ static inline bool front_may_exist(const CausalFaces *cf, const size_t *seq, siz
     return len && bf_has(&cf->front_born, cont_born_sym(seq, len));
 }
 
+static inline bool act_may_exist(const CausalFaces *cf, const size_t *seq, size_t len) {
+    return len && bf_has(&cf->act_born, cont_born_sym(seq, len));
+}
+
 static size_t frame_lookup(CausalFaces *cf, const size_t *seq, size_t len, bool create) {
     if (!len) return NONE;
     size_t lim = cf->max_laws ? cf->max_laws << 1 : 0;
@@ -243,9 +277,12 @@ void causal_free(CausalFaces *cf) {
     runs_free(&cf->cont_fidx), runs_free(&cf->cont_aidx);
     free(cf->lex_n), free(cf->lex_mark), free(cf->lex_miss_sym);
     free(cf->op_bytes), free(cf->op_off), free(cf->op_len);
-    free(cf->laws), free(cf->law_stamp), free(cf->cont_fronts), free(cf->cont_acts);
+    free(cf->laws), free(cf->law_stamp), free(cf->front_stamp), free(cf->exp2_tab);
+    free(cf->cont_fronts), free(cf->cont_acts);
+    for (size_t c = 0; c < cf->n_shards; c++) free(cf->act_idx[c]);
+    free(cf->act_idx), free(cf->act_n), free(cf->act_cap), free(cf->shard_elig);
     scbuf_free(&cf->scbuf);
-    bf_free(&cf->frame_born), bf_free(&cf->law_born), bf_free(&cf->front_born);
+    bf_free(&cf->frame_born), bf_free(&cf->law_born), bf_free(&cf->front_born), bf_free(&cf->act_born);
     for (size_t k = 0; k < cf->n_places; k++) place_free(&cf->places[k]);
     free(cf->places);
     memset(cf, 0, sizeof *cf);
@@ -1092,14 +1129,13 @@ static size_t op_intern(CausalFaces *cf, const unsigned char *w, size_t len, boo
 }
 
 static size_t reg_find(const CausalPlace *p, const unsigned char *w, size_t len) {
+    size_t b0 = len ? (size_t)w[0] : 0;
     for (size_t i = 0; i < p->n_regs; i++)
-        if (p->rlen[i] == len && !memcmp(p->rbytes + p->roff[i], w, len)) return i;
+        if (p->rlen[i] == len && (!len || (size_t)p->rbytes[p->roff[i]] == b0) && !memcmp(p->rbytes + p->roff[i], w, len)) return i;
     return NONE;
 }
 
-static size_t reg_intern(CausalPlace *p, const unsigned char *w, size_t len) {
-    size_t found = reg_find(p, w, len);
-    if (found != NONE) return found;
+static size_t reg_append(CausalPlace *p, const unsigned char *w, size_t len) {
     size_t id = p->n_regs++, was = p->regs_cap;
     p->roff = room_for(p->roff, &p->regs_cap, p->n_regs, sizeof *p->roff);
     p->rlen = resized(p->rlen, p->regs_cap, sizeof *p->rlen);
@@ -1110,6 +1146,11 @@ static size_t reg_intern(CausalPlace *p, const unsigned char *w, size_t len) {
     memcpy(p->rbytes + p->rbytes_n, w, len);
     p->rbytes_n += len;
     return id;
+}
+
+static size_t reg_intern(CausalPlace *p, const unsigned char *w, size_t len) {
+    size_t found = reg_find(p, w, len);
+    return found != NONE ? found : reg_append(p, w, len);
 }
 
 static size_t law_lookup_id(CausalFaces *cf, size_t opener, size_t query, bool create) {
@@ -1848,9 +1889,11 @@ static bool score_pre_clean(const CausalFaces *cf, const CausalPlace *p, const C
         return false;
     bool frames_chg = cf->frames.n_nodes != pr->snap_frames_n;
     bool laws_chg = cf->law_idx.n_nodes != pr->snap_laws_n;
-    size_t last_s = p->n_clause ? (p->clause[p->n_clause - 1].is_op ? p->clause[p->n_clause - 1].op_id + CF_HUB_OFFSET : CF_SLOT_GAP) : 0;
-    bool q_in_range = p->n_clause && p->n_clause <= CF_MAX_QUERY;
+    size_t last_s = 0;
+    bool q_in_range = false;
     if (frames_chg) {
+        last_s = p->n_clause ? (p->clause[p->n_clause - 1].is_op ? p->clause[p->n_clause - 1].op_id + CF_HUB_OFFSET : CF_SLOT_GAP) : 0;
+        q_in_range = p->n_clause && p->n_clause <= CF_MAX_QUERY;
         for (size_t r = 0; r < pr->nr; r++) {
             if (pr->af_sig[r] == NONE && frame_may_exist(cf, last_s)) return false;
             if (pr->ag_chg[r] && pr->ag_sig[r] == NONE && (frame_may_exist(cf, last_s) || frame_may_exist(cf, CF_SLOT_GAP)))
@@ -1921,7 +1964,7 @@ static void observe_arrival_pre(CausalFaces *cf, CausalPlace *p, size_t pre_reg,
     bool voted = false;
     if (score_pre_clean(cf, p, pr, pre_reg)) p_rel = pr->pre_p_rel, p_pre = pr->pre_p_pre, voted = pr->pre_voted;
     else (void)score_place_dist_pre(cf, p, pr, &cf->scbuf, NULL, &p_rel, &p_pre, pre_reg, &voted, NULL, NULL, NULL, 0, NULL, NULL);
-    if (voted) causal_gate_observe(&cf->gate, p_rel, p_pre, (size_t)1 << HOLD_FRACTION, false);
+    if (voted) causal_gate_observe_tab(&cf->gate, p_rel, p_pre, (size_t)1 << HOLD_FRACTION, false, cf_exp2_tab(cf));
 
     bool use_pre = pr && pr->has_obs && pr->n_faces == p->n_open;
     size_t rpos_loc[CF_MAX_OPEN], nr = 0;
@@ -2109,6 +2152,7 @@ static size_t cont_act_id(CausalFaces *cf, const size_t *seq, size_t len, bool c
         cf->cont_aidx.node[at].n = id;
         cf->cont_acts = nought_for(cf->cont_acts, &cf->cont_acts_cap, cf->n_cont_acts, sizeof *cf->cont_acts);
         for (size_t k = 0; k < CF_CONT_OPS; k++) cf->cont_acts[id].op_id[k] = NONE;
+        if (cf->snap_apart) bf_set(&cf->act_born, cont_born_sym(seq, len));
     }
     return cf->cont_aidx.node[at].n;
 }
@@ -2266,30 +2310,44 @@ static size_t cont_front_lookup(CausalFaces *cf, const size_t *seq, size_t len, 
 
 static size_t cont_front_best_pre(CausalFaces *cf, const ContSnapCand *cand, size_t m,
                                   bool post_ret, size_t prev_op, size_t bnd_sym, size_t *tier_out,
-                                  const size_t *fids, size_t snap_fidx_n) {
+                                  const size_t *fids, size_t snap_fidx_n, size_t *tier_idx_out) {
+    bool no_origin = cf->cont_mode == CF_CONT_MODE_NO_ORIGIN;
+    bool fok = fids && cf->cont_fidx.n_nodes == snap_fidx_n;
+    size_t four = (size_t)1 << (1 + 1);
+    const size_t tiers[CF_CONT_FKEYS] = {four + 1 + 1, four + 1, four, 1 + 1 + 1, 1 + 1, 1};
+    if (fok && !no_origin) {
+        for (size_t k = 0; k < CF_CONT_FKEYS; k++) {
+            size_t id = fids[k];
+            if (id != NONE && cf->cont_fronts[id].obs >= CF_MIN_OBS) {
+                if (tier_out) *tier_out = tiers[k];
+                if (tier_idx_out) *tier_idx_out = k;
+                return id;
+            }
+        }
+        if (tier_idx_out) *tier_idx_out = CF_CONT_FKEYS;
+        return NONE;
+    }
     size_t kf[CF_CONT_KEY_MAX], kp[CF_CONT_KEY_MAX], ks[CF_CONT_KEY_MAX];
     size_t kr[(1 << (1 + 1 + 1))], ko[(1 << (1 + 1)) + 1], kb[1 << (1 + 1)];
     size_t lf = 0, lp = 0, lr = 0, lo = 0, ls = 0, lb = 0;
-    bool no_origin = cf->cont_mode == CF_CONT_MODE_NO_ORIGIN;
-    bool fok = fids && cf->cont_fidx.n_nodes == snap_fidx_n;
     cont_front_keys(cand, m, post_ret, prev_op, bnd_sym, no_origin, kf, &lf, kp, &lp, kr, &lr, ko, &lo, ks, &ls, kb, &lb);
-    size_t four = (size_t)1 << (1 + 1);
     const size_t *seqs[CF_CONT_FKEYS] = {kf, kp, kr, ko, ks, kb};
     const size_t lens[CF_CONT_FKEYS] = {lf, lp, lr, lo, ls, lb};
-    const size_t tiers[CF_CONT_FKEYS] = {four + 1 + 1, four + 1, four, 1 + 1 + 1, 1 + 1, 1};
     for (size_t k = 0; k < CF_CONT_FKEYS; k++) {
         size_t id = cont_front_lookup(cf, seqs[k], lens[k], fids, fok, k);
         if (id != NONE && cf->cont_fronts[id].obs >= CF_MIN_OBS) {
             if (tier_out) *tier_out = tiers[k];
+            if (tier_idx_out) *tier_idx_out = k;
             return id;
         }
     }
+    if (tier_idx_out) *tier_idx_out = CF_CONT_FKEYS;
     return NONE;
 }
 
 static size_t cont_front_best(CausalFaces *cf, const ContSnapCand *cand, size_t m,
                               bool post_ret, size_t prev_op, size_t bnd_sym, size_t *tier_out) {
-    return cont_front_best_pre(cf, cand, m, post_ret, prev_op, bnd_sym, tier_out, NULL, 0);
+    return cont_front_best_pre(cf, cand, m, post_ret, prev_op, bnd_sym, tier_out, NULL, 0, NULL);
 }
 
 static void cont_act_keys(size_t live_cnt, bool post_ret, size_t prev_op, size_t bnd_sym, size_t idx,
@@ -2505,8 +2563,9 @@ typedef struct {
  * and UNCERTAIN from ONE common-exposure CausalContFront row (ContinuationEvidence.lean). */
 static void score_cont_frontier_pre(CausalFaces *cf, const ContSnapCand *cand, size_t m,
                                     bool post_ret, size_t prev_op, size_t bnd_sym, ContScore *sc,
-                                    const size_t *fids, size_t snap_fidx_n) {
+                                    const size_t *fids, size_t snap_fidx_n, bool need_mix, size_t *tier_idx_out) {
     memset(sc, 0, sizeof *sc);
+    if (tier_idx_out) *tier_idx_out = CF_CONT_FKEYS;
     size_t one = (size_t)1 << HOLD_FRACTION;
     sc->front_id = sc->best_reg = sc->best_slot = NONE;
     sc->out_rel = sc->out_pre = sc->unc_rel = sc->unc_pre = one;
@@ -2514,7 +2573,7 @@ static void score_cont_frontier_pre(CausalFaces *cf, const ContSnapCand *cand, s
     if (!m || cf->cont_mode == CF_CONT_MODE_OFF) return;
 
     size_t tier = 0;
-    size_t fid = cont_front_best_pre(cf, cand, m, post_ret, prev_op, bnd_sym, &tier, fids, snap_fidx_n);
+    size_t fid = cont_front_best_pre(cf, cand, m, post_ret, prev_op, bnd_sym, &tier, fids, snap_fidx_n, tier_idx_out);
     if (fid == NONE) return;
     const CausalContFront *front = cf->cont_fronts + fid;
     sc->front_id = fid, sc->tier = tier, sc->front_obs = front->obs;
@@ -2610,20 +2669,20 @@ static void score_cont_frontier_pre(CausalFaces *cf, const ContSnapCand *cand, s
     for (size_t i = 0; i < n_out; i++) rel_v[i] = 1 + uq + (i < ur ? 1 : 0);
     alloc_largest_remainder(pre_v, n_out, scores, budget, tot);
     for (size_t i = 0; i < n_out; i++) pre_v[i]++;
-    size_t theta = causal_gate_theta(&cf->cont_gate);
-    for (size_t i = 0; i < n_out; i++)
-        mnum[i] = (CausalWide)(one - theta) * rel_v[i] + (CausalWide)theta * pre_v[i];
-    alloc_largest_remainder(mix_v, n_out, mnum, one, (CausalWide)one * one);
-
     for (size_t g = 0; g < n_act; g++) {
         sc->act_rel[g] = rel_v[g];
         sc->act_pre[g] = pre_v[g];
-        sc->act_mix[g] = mix_v[g];
     }
     sc->out_rel = rel_v[n_act], sc->out_pre = pre_v[n_act];
     sc->unc_rel = has_unc ? rel_v[n_act + 1] : rel_v[n_act];
     sc->unc_pre = has_unc ? pre_v[n_act + 1] : pre_v[n_act];
     sc->voted = true;
+    if (!need_mix) return;
+    size_t theta = causal_gate_theta(&cf->cont_gate);
+    for (size_t i = 0; i < n_out; i++)
+        mnum[i] = (CausalWide)(one - theta) * rel_v[i] + (CausalWide)theta * pre_v[i];
+    alloc_largest_remainder(mix_v, n_out, mnum, one, (CausalWide)one * one);
+    for (size_t g = 0; g < n_act; g++) sc->act_mix[g] = mix_v[g];
 
     if (has_unc && best_i == n_act + 1) {
         sc->outcome = CF_CONT_RES_UNCERTAIN;
@@ -2668,7 +2727,7 @@ static void score_cont_frontier_pre(CausalFaces *cf, const ContSnapCand *cand, s
 
 static void score_cont_frontier(CausalFaces *cf, const ContSnapCand *cand, size_t m,
                                 bool post_ret, size_t prev_op, size_t bnd_sym, ContScore *sc) {
-    score_cont_frontier_pre(cf, cand, m, post_ret, prev_op, bnd_sym, sc, NULL, 0);
+    score_cont_frontier_pre(cf, cand, m, post_ret, prev_op, bnd_sym, sc, NULL, 0, true, NULL);
 }
 
 static void freeze_cont_quote_pre(CausalFaces *cf, CausalPlace *p, const size_t *fids, size_t snap_fidx_n) {
@@ -2679,7 +2738,7 @@ static void freeze_cont_quote_pre(CausalFaces *cf, CausalPlace *p, const size_t 
     p->snap_out_rel = p->snap_out_pre = p->snap_unc_rel = p->snap_unc_pre = one;
     if (!p->snap_valid || !p->snap_n_cand || cf->cont_mode == CF_CONT_MODE_OFF) return;
     ContScore sc;
-    score_cont_frontier_pre(cf, p->snap_cand, p->snap_n_cand, p->snap_post_ret, p->snap_prev_op, p->snap_bnd_sym, &sc, fids, snap_fidx_n);
+    score_cont_frontier_pre(cf, p->snap_cand, p->snap_n_cand, p->snap_post_ret, p->snap_prev_op, p->snap_bnd_sym, &sc, fids, snap_fidx_n, false, NULL);
     p->snap_voted = sc.voted;
     p->snap_n_act = sc.n_act;
     for (size_t g = 0; g < sc.n_act; g++) {
@@ -2729,13 +2788,21 @@ static void freeze_cont_snap_pre(CausalFaces *cf, CausalPlace *p, bool quote, Ca
 static void freeze_cont_snap(CausalFaces *cf, CausalPlace *p, bool quote) { freeze_cont_snap_pre(cf, p, quote, NULL); }
 
 static void record_cont_front_one_pre(CausalFaces *cf, const size_t *seq, size_t len, size_t pre_id,
+                                      bool has_fids, bool fok,
                                       size_t kind, size_t resolved_slot, size_t ambig_mask) {
     if (!len) return;
-    size_t id = pre_id != NONE ? pre_id : cont_front_id(cf, seq, len, true);
+    size_t id = pre_id;
+    if (id == NONE) {
+        if (has_fids && seq[0] != CF_TAG_CONT_BASE && cf->max_laws && cf->n_cont_fronts >= cf->max_laws &&
+            (fok || !front_may_exist(cf, seq, len)))
+            return;
+        id = cont_front_id(cf, seq, len, true);
+    }
     if (id == NONE) return;
     CausalContFront *f = cf->cont_fronts + id;
     f->obs++;
     f->last_epoch = cf->cont_epoch;
+    if (cf->snap_apart && id < cf->front_stamp_cap) cf->front_stamp[id] = cf->moment_gen;
     if (kind == 0) {
         f->outside++;
     } else if (kind == 1 && resolved_slot < CF_CONT_SIDES) {
@@ -2772,10 +2839,17 @@ static size_t cont_op_slot(CausalContAction *act, size_t oid) {
 }
 
 static void record_cont_act_one_pre(CausalFaces *cf, CausalPlace *p, const size_t *seq, size_t len, size_t pre_id,
+                                    bool has_aids, bool aok,
                                     const ContSnapCand *c, size_t side, size_t actor_end,
                                     size_t op_id, size_t op_end, size_t dest_reg, size_t dest_end) {
     if (!len) return;
-    size_t id = pre_id != NONE ? pre_id : cont_act_id(cf, seq, len, true);
+    size_t id = pre_id;
+    if (id == NONE) {
+        if (has_aids && cf->max_laws && cf->n_cont_acts >= cf->max_laws &&
+            (aok || !act_may_exist(cf, seq, len)))
+            return;
+        id = cont_act_id(cf, seq, len, true);
+    }
     if (id == NONE) return;
     CausalContAction *act = cf->cont_acts + id;
     act->hit++;
@@ -2875,7 +2949,7 @@ static void observe_cont_clause_pre(CausalFaces *cf, CausalPlace *p, const Causa
             }
             if (!found) p_rel = p->snap_unc_rel, q_pre = p->snap_unc_pre;
         }
-        causal_gate_observe(&cf->cont_gate, p_rel, q_pre, (size_t)1 << HOLD_FRACTION, false);
+        causal_gate_observe_tab(&cf->cont_gate, p_rel, q_pre, (size_t)1 << HOLD_FRACTION, false, cf_exp2_tab(cf));
     }
 
     /* Delayed origin refinement under shared actor (ContinuationEvidence.lean: refinement). */
@@ -2924,11 +2998,13 @@ static void observe_cont_clause_pre(CausalFaces *cf, CausalPlace *p, const Causa
     const size_t *fseq[CF_CONT_FKEYS] = {kf, kp, kr, ko, ks, kb};
     const size_t flen[CF_CONT_FKEYS] = {lf, lp, lr, lo, ls, lb};
     const size_t *fids = pr && pr->has_fids ? pr->fids : NULL;
+    bool has_fids = fids != NULL, fok = has_fids && cf->cont_fidx.n_nodes == pr->snap_fidx_n;
     for (size_t k = 0; k < CF_CONT_FKEYS; k++)
-        record_cont_front_one_pre(cf, fseq[k], flen[k], fids ? fids[k] : NONE, kind, res_slot, rec_mask);
+        record_cont_front_one_pre(cf, fseq[k], flen[k], has_fids ? fids[k] : NONE, has_fids, fok, kind, res_slot, rec_mask);
 
     if (hits == 1 && match_i != NONE) {
         const size_t *aids = pr && pr->has_aids ? pr->aids : NULL;
+        bool has_aids = aids != NULL, aok = has_aids && cf->cont_aidx.n_nodes == pr->snap_aidx_n;
         if (kind == 1) {
             size_t af[(1 << (1 + 1 + 1)) + 1 + 1 + 1], ap[(1 << (1 + 1 + 1)) + 1 + 1];
             size_t as[1 << (1 + 1 + 1)], ab[(1 << (1 + 1)) + (1 + 1)];
@@ -2938,7 +3014,7 @@ static void observe_cont_clause_pre(CausalFaces *cf, CausalPlace *p, const Causa
             const size_t *aseq[CF_CONT_AKEYS - 1] = {af, ap, as, ab};
             const size_t alen[CF_CONT_AKEYS - 1] = {alf, alp, als, alb};
             for (size_t k = 0; k < CF_CONT_AKEYS - 1; k++)
-                record_cont_act_one_pre(cf, p, aseq[k], alen[k], aids ? aids[k] : NONE, p->snap_cand + match_i, match_side,
+                record_cont_act_one_pre(cf, p, aseq[k], alen[k], has_aids ? aids[k] : NONE, has_aids, aok, p->snap_cand + match_i, match_side,
                                         p->snap_actor_end, p->snap_op_id, p->snap_op_end, p->snap_dest_reg, p->snap_dest_end);
         }
         if (!no_origin) {
@@ -2946,7 +3022,7 @@ static void observe_cont_clause_pre(CausalFaces *cf, CausalPlace *p, const Causa
             size_t ar[(1 << (1 + 1)) + 1 + 1] = {
                 CF_TAG_CONT_RECOND, p->snap_post_ret ? 1 : 0, po, p->snap_bnd_sym, p->snap_cand[match_i].span_len, match_side
             };
-            record_cont_act_one_pre(cf, p, ar, (1 << (1 + 1)) + 1 + 1, aids ? aids[CF_CONT_AKEYS - 1] : NONE,
+            record_cont_act_one_pre(cf, p, ar, (1 << (1 + 1)) + 1 + 1, has_aids ? aids[CF_CONT_AKEYS - 1] : NONE, has_aids, aok,
                                     p->snap_cand + match_i, match_side,
                                     p->snap_actor_end, p->snap_op_id, p->snap_op_end, p->snap_dest_reg, p->snap_dest_end);
         }
@@ -3463,7 +3539,9 @@ static void flush_word_pre(CausalFaces *cf, CausalPlace *p, size_t end_kind, boo
     }
     size_t reg_id = NONE;
     if (is_car) {
-        reg_id = lit_confirmed ? lit_reg : reg_intern(p, ew, elen);
+        if (lit_confirmed) reg_id = lit_reg;
+        else if (use_pr && pr->pre_car) reg_id = pr->ew_reg != NONE ? pr->ew_reg : reg_append(p, ew, elen);
+        else reg_id = reg_intern(p, ew, elen);
         if (!at_boundary && reg_id < p->n_regs && p->rmid) p->rmid[reg_id] = 1;
     }
     size_t op_id = NONE;
@@ -3661,6 +3739,45 @@ void causal_feed(CausalFaces *cf, size_t sym, bool learn) {
     }
 }
 
+static bool quote_pre_clean(const CausalFaces *cf, const CausalPre *pr) {
+    if (!pr->has_quote || !pr->has_fids) return false;
+    bool fok = cf->cont_fidx.n_nodes == pr->snap_fidx_n;
+    size_t gen = cf->moment_gen, fcap = cf->front_stamp_cap;
+    const size_t *fst = cf->front_stamp;
+    if (pr->quote_fid != NONE && (pr->quote_fid >= fcap || fst[pr->quote_fid] == gen)) return false;
+    for (size_t k = 0; k < pr->quote_tier_idx; k++) {
+        size_t fid = pr->fids[k];
+        if (fid != NONE) {
+            if (fid >= fcap || fst[fid] == gen) return false;
+        } else if (!fok) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static void apply_quote_pre(CausalPlace *p, const CausalPre *pr) {
+    p->snap_quoted = true;
+    p->snap_voted = pr->quote_voted;
+    p->snap_n_act = pr->quote_n_act;
+    for (size_t g = 0; g < pr->quote_n_act; g++) {
+        p->snap_act_reg[g] = pr->quote_act_reg[g];
+        p->snap_act_rel[g] = pr->quote_act_rel[g];
+        p->snap_act_pre[g] = pr->quote_act_pre[g];
+    }
+    p->snap_out_rel = pr->quote_out_rel, p->snap_out_pre = pr->quote_out_pre;
+    p->snap_unc_rel = pr->quote_unc_rel, p->snap_unc_pre = pr->quote_unc_pre;
+}
+
+static void act_push(CausalFaces *cf, size_t core, size_t idx) {
+    if (cf->act_n[core] >= cf->act_cap[core]) {
+        size_t cap = room_past(cf->act_n[core] + 1);
+        cf->act_idx[core] = resized(cf->act_idx[core], cap, sizeof *cf->act_idx[core]);
+        cf->act_cap[core] = cap;
+    }
+    cf->act_idx[core][cf->act_n[core]++] = idx;
+}
+
 void causal_snap(CausalFaces *cf) {
     cf->snap_apart = cf->enabled && cf->reg && cf->reg->any && cf->reg->kinds;
     if (!cf->snap_apart) return;
@@ -3669,9 +3786,10 @@ void causal_snap(CausalFaces *cf) {
     cf->snap_lex_n = cf->lex.n_nodes, cf->snap_ops_n = cf->op_trie.n_nodes;
     cf->snap_frames_n = cf->frames.n_nodes, cf->snap_laws_n = cf->law_idx.n_nodes;
     cf->snap_fidx_n = cf->cont_fidx.n_nodes, cf->snap_aidx_n = cf->cont_aidx.n_nodes;
-    bf_clear(&cf->frame_born), bf_clear(&cf->law_born), bf_clear(&cf->front_born);
+    bf_clear(&cf->frame_born), bf_clear(&cf->law_born), bf_clear(&cf->front_born), bf_clear(&cf->act_born);
     if (++cf->moment_gen == 0) {
         if (cf->law_stamp && cf->law_stamp_cap) memset(cf->law_stamp, 0, cf->law_stamp_cap * sizeof *cf->law_stamp);
+        if (cf->front_stamp && cf->front_stamp_cap) memset(cf->front_stamp, 0, cf->front_stamp_cap * sizeof *cf->front_stamp);
         cf->moment_gen = 1;
     }
     if (cf->n_laws > cf->law_stamp_cap) {
@@ -3680,13 +3798,35 @@ void causal_snap(CausalFaces *cf) {
         memset(cf->law_stamp + was, 0, (cf->laws_cap - was) * sizeof *cf->law_stamp);
         cf->law_stamp_cap = cf->laws_cap;
     }
+    if (cf->n_cont_fronts > cf->front_stamp_cap) {
+        size_t was = cf->front_stamp_cap;
+        cf->front_stamp = resized(cf->front_stamp, cf->cont_fronts_cap, sizeof *cf->front_stamp);
+        memset(cf->front_stamp + was, 0, (cf->cont_fronts_cap - was) * sizeof *cf->front_stamp);
+        cf->front_stamp_cap = cf->cont_fronts_cap;
+    }
+    size_t *tab = cf_exp2_tab(cf);
+    if (!cf->gate.theta_valid) cf->gate.theta_cache = causal_gate_theta_raw_tab(&cf->gate, tab), cf->gate.theta_valid = true;
+    if (!cf->cont_gate.theta_valid) cf->cont_gate.theta_cache = causal_gate_theta_raw_tab(&cf->cont_gate, tab), cf->cont_gate.theta_valid = true;
+    size_t shards = cf->h ? crew_size(cf->h->hold.crew) : 1;
+    if (!shards) shards = 1;
+    if (shards > cf->n_shards) {
+        size_t was = cf->n_shards;
+        cf->act_idx = resized(cf->act_idx, shards, sizeof *cf->act_idx);
+        cf->act_n = resized(cf->act_n, shards, sizeof *cf->act_n);
+        cf->act_cap = resized(cf->act_cap, shards, sizeof *cf->act_cap);
+        cf->shard_elig = resized(cf->shard_elig, shards, sizeof *cf->shard_elig);
+        for (size_t c = was; c < shards; c++) cf->act_idx[c] = NULL, cf->act_n[c] = cf->act_cap[c] = cf->shard_elig[c] = 0;
+        cf->n_shards = shards;
+    }
+    for (size_t c = 0; c < cf->n_shards; c++) cf->act_n[c] = 0, cf->shard_elig[c] = 0;
+    cf->act_ready = cf->act_idx != NULL && cf->n_shards > 0;
 }
 
-static void causal_hear_at(void *self, size_t n, const size_t *place, const size_t *sym, size_t from, size_t to) {
-    CausalFaces *cf = self;
+static void causal_hear_at_impl(CausalFaces *cf, size_t n, const size_t *place, const size_t *sym, size_t from, size_t to, size_t core, bool use_act) {
     const Registers *r = cf->reg;
     (void)n;
     if (!cf->snap_apart) return;
+    size_t elig = 0;
     CausalScoreBuf sc = {0};
     size_t passage_cap = (size_t)1 << ((HOLD_FRACTION >> 1) + 1 + 1 + 1);
     for (size_t i = from; i < to; i++) {
@@ -3696,31 +3836,56 @@ static void causal_hear_at(void *self, size_t n, const size_t *place, const size
         pr->active = true, pr->elig = pr->need_censor = pr->need_quote = pr->pre_snapped = pr->is_sep = false;
         pr->cont_op_done = pr->cont_actor_done = pr->inc_cont_completed = false;
         pr->has_word = pr->has_obs = pr->has_score = pr->pre_voted = pr->has_fids = pr->has_aids = false;
+        pr->has_quote = pr->quote_voted = false;
         pr->pre_bnd_gen = cf->bnd_gen;
         if (!r || !r->any || s - r->others < r->n_others || s >= r->kinds) {
             p->apart = true, p->active_reg = NONE, p->exit_armed = false, p->n_exit_pend = 0;
+            if (use_act) pr->active = false;
             continue;
         }
-        pr->elig = true, p->apart = false;
+        pr->elig = true, p->apart = false, elig++;
         if (p->exit_armed) p->exit_armed = false;
         pr->cont_op_done = step_cont_op(cf, p, s);
         pr->cont_actor_done = step_active_reg(r, p, s, &pr->inc_cont_completed);
         if (!r->sep[s]) {
             if (!p->word_len) {
-                if (p->rbytes_n > passage_cap) { pr->need_censor = true; continue; }
+                if (p->rbytes_n > passage_cap) {
+                    pr->need_censor = true;
+                    if (use_act) act_push(cf, core, i);
+                    continue;
+                }
                 p->word_after_rest = p->prev_rest;
                 if (!p->n_clause && !p->snap_valid) {
                     freeze_cont_snap_pre(cf, p, false, pr);
-                    if (p->snap_valid && cf->cont_mode != CF_CONT_MODE_OFF) resolve_fids(cf, p, pr);
+                    if (p->snap_valid && cf->cont_mode != CF_CONT_MODE_OFF) {
+                        resolve_fids(cf, p, pr);
+                        ContScore qsc;
+                        score_cont_frontier_pre(cf, p->snap_cand, p->snap_n_cand, p->snap_post_ret, p->snap_prev_op, p->snap_bnd_sym,
+                                                &qsc, pr->fids, pr->snap_fidx_n, false, &pr->quote_tier_idx);
+                        pr->has_quote = true, pr->quote_fid = qsc.front_id;
+                        pr->quote_voted = qsc.voted, pr->quote_n_act = qsc.n_act;
+                        for (size_t g = 0; g < qsc.n_act; g++) {
+                            pr->quote_act_reg[g] = qsc.act_reg[g];
+                            pr->quote_act_rel[g] = qsc.act_rel[g];
+                            pr->quote_act_pre[g] = qsc.act_pre[g];
+                        }
+                        pr->quote_out_rel = qsc.out_rel, pr->quote_out_pre = qsc.out_pre;
+                        pr->quote_unc_rel = qsc.unc_rel, pr->quote_unc_pre = qsc.unc_pre;
+                    }
                     pr->pre_snapped = true, pr->need_quote = p->snap_valid;
                     pr->pre_epoch = cf->cont_epoch, pr->pre_gen = cf->cont_gen, pr->pre_gate_eps = cf->cont_gate.episodes;
                 }
             }
             p->prev_rest = false, p->prev_rest_sym = NONE;
             if (p->word_len < CF_MAX_WORD) p->word[p->word_len++] = (unsigned char)s;
+            if (use_act) {
+                if (pr->pre_snapped || p->n_exit_pend || p->n_cont_exit) act_push(cf, core, i);
+                else pr->active = false;
+            }
             continue;
         }
         pr->is_sep = true, pr->end_kind = sep_end_kind(r, s);
+        if (use_act) act_push(cf, core, i);
         if (p->word_len) {
             pr->has_word = true;
             const unsigned char *w = p->word;
@@ -3742,10 +3907,13 @@ static void causal_hear_at(void *self, size_t n, const size_t *place, const size
             size_t elen = pr->use_proj ? wlen - pr->skip : wlen;
             pr->ew_lex_id = lex_find_id(cf, ew, elen);
             classify_lex_id(cf, ew, elen, pr->ew_lex_id, &pr->pre_car, &pr->pre_op, &pr->pre_glue);
-            pr->pre_reg = NONE;
+            pr->pre_reg = pr->ew_reg = NONE;
             if (pr->pre_car) {
-                pr->pre_reg = pr->lit_confirmed ? pr->lit_reg : (pr->use_proj ? reg_find(p, w + pr->skip, wlen - pr->skip) : pr->lit_reg);
-                if (pr->pre_reg == NONE && pr->use_proj) pr->pre_reg = pr->lit_reg;
+                if (pr->lit_confirmed) pr->ew_reg = pr->pre_reg = pr->lit_reg;
+                else {
+                    pr->ew_reg = pr->use_proj ? reg_find(p, w + pr->skip, wlen - pr->skip) : pr->lit_reg;
+                    pr->pre_reg = pr->ew_reg != NONE ? pr->ew_reg : (pr->use_proj ? pr->lit_reg : NONE);
+                }
             }
             pr->ew_op_id = pr->pre_op ? op_intern(cf, ew, elen, false) : NONE;
             pr->snap_lex_n = cf->lex.n_nodes, pr->snap_ops_n = cf->op_trie.n_nodes;
@@ -3765,17 +3933,23 @@ static void causal_hear_at(void *self, size_t n, const size_t *place, const size
         }
     }
     scbuf_free(&sc);
+    if (use_act) cf->shard_elig[core] += elig;
 }
 
-static void causal_hear_rest(void *self, size_t sym) {
+void causal_hear_at_core(CausalFaces *cf, size_t n, const size_t *place, const size_t *sym, size_t from, size_t to, size_t core) {
+    bool use_act = cf->act_ready && core < cf->n_shards;
+    causal_hear_at_impl(cf, n, place, sym, from, to, core, use_act);
+}
+
+static void causal_hear_at(void *self, size_t n, const size_t *place, const size_t *sym, size_t from, size_t to) {
     CausalFaces *cf = self;
-    CausalPlace *p = place_at(cf, cf->here);
+    cf->act_ready = false;
+    causal_hear_at_impl(cf, n, place, sym, from, to, 0, false);
+}
+
+static void causal_rest_active_one(CausalFaces *cf, CausalPlace *p, size_t sym) {
     CausalPre *pr = &p->pre;
-    if (!cf->snap_apart || !pr->active) { causal_feed(cf, sym, true); return; }
     pr->active = false;
-    cf->bytes_seen++;
-    if (!pr->elig) return;
-    cf->bytes_eligible++;
     if (p->n_exit_pend || p->n_cont_exit) commit_exits(cf, p, sym);
     if (!pr->is_sep) {
         if (pr->need_censor) {
@@ -3789,13 +3963,65 @@ static void causal_hear_rest(void *self, size_t sym) {
         if (pr->pre_snapped) {
             if (cf->cont_epoch != pr->pre_epoch || cf->cont_gen != pr->pre_gen)
                 p->snap_epoch = cf->cont_epoch, p->snap_gen = cf->cont_gen;
-            if (pr->need_quote) freeze_cont_quote_pre(cf, p, pr->has_fids ? pr->fids : NULL, pr->snap_fidx_n);
+            if (pr->need_quote) {
+                if (quote_pre_clean(cf, pr)) apply_quote_pre(p, pr);
+                else freeze_cont_quote_pre(cf, p, pr->has_fids ? pr->fids : NULL, pr->snap_fidx_n);
+            }
         }
         return;
     }
     if (pr->inc_cont_completed) cf->cont_completed++;
     flush_word_pre(cf, p, pr->end_kind, true, pr);
     feed_sep_tail(cf, p, sym, true, pr->cont_actor_done, pr->cont_op_done, pr);
+}
+
+static void causal_hear_rest(void *self, size_t sym) {
+    CausalFaces *cf = self;
+    CausalPlace *p = place_at(cf, cf->here);
+    CausalPre *pr = &p->pre;
+    if (!cf->snap_apart || !pr->active) { causal_feed(cf, sym, true); return; }
+    cf->bytes_seen++;
+    if (!pr->elig) { pr->active = false; return; }
+    cf->bytes_eligible++;
+    causal_rest_active_one(cf, p, sym);
+}
+
+static void causal_hear_rest_all(void *self, size_t n, const size_t *place, const size_t *sym) {
+    CausalFaces *cf = self;
+    if (!cf->snap_apart) {
+        for (size_t i = 0; i < n; i++) {
+            cf->here = place[i];
+            (void)place_at(cf, place[i]);
+            causal_feed(cf, sym[i], true);
+        }
+        return;
+    }
+    cf->bytes_seen += n;
+    if (cf->act_ready) {
+        for (size_t c = 0; c < cf->n_shards; c++) {
+            cf->bytes_eligible += cf->shard_elig[c];
+            const size_t *idx = cf->act_idx[c];
+            size_t m = cf->act_n[c];
+            for (size_t k = 0; k < m; k++) causal_rest_active_one(cf, cf->places + place[idx[k]], sym[idx[k]]);
+        }
+        return;
+    }
+    for (size_t i = 0; i < n; i++) {
+        CausalPlace *p = cf->places + place[i];
+        CausalPre *pr = &p->pre;
+        if (!pr->active) {
+            cf->here = place[i];
+            causal_feed(cf, sym[i], true);
+            continue;
+        }
+        if (!pr->elig) { pr->active = false; continue; }
+        cf->bytes_eligible++;
+        if (!pr->is_sep && !pr->need_censor && !pr->pre_snapped && !p->n_exit_pend && !p->n_cont_exit) {
+            pr->active = false;
+            continue;
+        }
+        causal_rest_active_one(cf, p, sym[i]);
+    }
 }
 
 size_t causal_query_here(const CausalFaces *cf, size_t *confidence, const unsigned char **spell, size_t *len) {
@@ -4183,7 +4409,7 @@ static bool causal_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
 
 Knower holarchy_causal(CausalFaces *cf) {
     return (Knower){cf, causal_hear, causal_follow, causal_rest_fn, causal_says, true, false,
-                    causal_heed, causal_enter, causal_priced, NULL, causal_says_at, causal_hear_at, causal_hear_rest};
+                    causal_heed, causal_enter, causal_priced, NULL, causal_says_at, causal_hear_at, causal_hear_rest, causal_hear_rest_all};
 }
 
 /* ---- exact 2x2x2 three-way binary contrast cube (ReceiverWitness.lean) ----------------------------------------------------- */

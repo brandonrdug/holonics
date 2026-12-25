@@ -1280,7 +1280,7 @@ static bool gate_held(void *self) {
     return r->relative && r->closed == NONE && r->other != NONE && !rings_place(r);
 }
 
-Knower rings_gate(Rings *r) { return (Knower){r, gate_hears, gate_hears, gate_rests, gate_says, false, false, NULL, NULL, gate_held, NULL, NULL, NULL, NULL}; }
+Knower rings_gate(Rings *r) { return (Knower){r, gate_hears, gate_hears, gate_rests, gate_says, false, false, NULL, NULL, gate_held, NULL, NULL, NULL, NULL, NULL}; }
 
 static bool rings_holds(void *self) { /* a figure held for the turn she is saying, the turn not closed */
     const Rings *r = self;
@@ -1293,7 +1293,7 @@ Knower rings_knower(Rings *r) {
         r->knows = true, r->saying = NONE;
         lay(r); /* nothing heard yet: the mirror laid with the counts */
     }
-    return (Knower){r, rings_heard, rings_followed, rings_rested, rings_says, true, true, rings_heeded, NULL, rings_holds, NULL, NULL, NULL, NULL};
+    return (Knower){r, rings_heard, rings_followed, rings_rested, rings_says, true, true, rings_heeded, NULL, rings_holds, NULL, NULL, NULL, NULL, NULL};
 }
 
 void rings_hear(Rings *r, size_t sym) {
@@ -4615,7 +4615,7 @@ static bool counters_says(void *self, size_t *tilt, size_t n_sym, size_t *state)
     return true;
 }
 
-Knower counters_knower(Counters *c) { return (Knower){c, counters_heard, counters_followed, counters_rested, counters_says, false, false, NULL, counters_entered, NULL, NULL, NULL, NULL, NULL}; }
+Knower counters_knower(Counters *c) { return (Knower){c, counters_heard, counters_followed, counters_rested, counters_says, false, false, NULL, counters_entered, NULL, NULL, NULL, NULL, NULL, NULL}; }
 
 static void steps_heard(void *self, size_t sym) {
     if (sym < ((Steps *)self)->kinds || ((Steps *)self)->grows) steps_hear(self, sym);
@@ -4772,7 +4772,7 @@ static bool steps_holds(void *self) {
 
 Knower steps_knower(Steps *s) {
     return (Knower){s, steps_heard, steps_followed, steps_rested, steps_says, false, false, NULL, steps_entered, steps_holds, steps_telling, steps_says_at,
-                    steps_hear_at, steps_hear_rest};
+                    steps_hear_at, steps_hear_rest, NULL};
 }
 
 /* ---- the organs written whole and read back (counters_io, steps_io, rings_io) ------------------------------------------------ */

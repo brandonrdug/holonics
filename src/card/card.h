@@ -46,6 +46,8 @@ void card_fetch(Card *c, void *to, size_t at, size_t size);  /* a copy from the 
 void card_run(Card *c, const char *kernel, size_t lanes, void **args); /* the kernel on `lanes` lanes, `thread_index` 0 on; the card
                                                            * sets them in blocks of the size it finds keeps most of it busy */
 void card_wait(Card *c);                                  /* every launch and copy asked for is done */
+size_t card_mark(const Card *c);                           /* stream position of the latest queued launch or copy */
+void card_wait_for(Card *c, size_t mark);                  /* wait only if the card has not yet synced past `mark` */
 size_t card_waited(const Card *c, size_t *launches, size_t *nanoseconds); /* the cores' seconds waiting on it, and nanoseconds round
                                                            * the word (seconds times 10^9 and them, round the word, is the whole); its launches */
 

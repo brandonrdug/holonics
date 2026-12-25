@@ -14,7 +14,8 @@ void hold_unindex(Hold *h) {
     Locale *r = h->past.locale;
     if (r) {
         class_release(&r->units), class_release(&r->through);
-        free(r->distinct), free(r->total), free(r->row), free(r);
+        class_release(&r->edge), class_release(&r->end);
+        free(r->distinct), free(r->total), free(r->row), free(r->edge_tot), free(r);
     }
     if (h->past.lap) {
         for (size_t k = 0; k < h->past.lap_cap; k++) free(h->past.lap[k].at);
