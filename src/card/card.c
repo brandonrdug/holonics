@@ -34,13 +34,14 @@ static struct {
     Result (*context)(Handle *, unsigned, unsigned);
     Result (*destroy)(Handle);
     Result (*load)(Handle *, const void *);
+    Result (*unload)(Handle);
     Result (*function)(Handle *, Handle, const char *);
     Result (*alloc)(unsigned long long *, size_t);
     Result (*free)(unsigned long long);
-    Result (*put)(unsigned long long, const void *, size_t);
-    Result (*get)(void *, unsigned long long, size_t);
     Result (*launch)(Handle, unsigned, unsigned, unsigned, unsigned, unsigned, unsigned, unsigned, Handle, void **, void **);
-    Result (*wait)(void);
+    Result (*stream_create)(Handle *, unsigned);
+    Result (*stream_wait)(Handle);
+    Result (*stream_destroy)(Handle);
     Result (*error)(Result, const char **);
     Result (*host)(void **, size_t);
     Result (*unhost)(void *);
@@ -68,12 +69,14 @@ typedef struct { char *name; Handle f; unsigned block; } Kernel; /* a kernel fou
 struct Card {                                             /* every table grows by one as it is needed */
     void *library;                                        /* NULL for the stand-in */
     const CardLane **lane;                                /* the stand-in's kernels */
-    Handle context, *module;
+    Handle context, stream, *module;
+    bool owns_context;
     size_t lanes, modules, kernels, spans;
     unsigned device, processors;
     size_t grain;                                         /* the least the card maps at once */
     size_t seconds, nanoseconds, launches;                /* the cores' time waiting on it (copies, waits, the stand-in's lanes),
                                                            * its nanoseconds round the word; and its launches */
+    size_t htod_bytes, dtoh_bytes;                        /* host->card and card->host octets crossed */
     size_t work_gen, done_gen;                            /* queued stream operations and the last mark synced past */
     Kernel *kernel;
     Span *span;
@@ -100,9 +103,10 @@ static bool bind(void *library) {
     struct { void *slot; const char *symbol; } table[] = {
         {&cu.init, "cuInit"}, {&cu.count, "cuDeviceGetCount"}, {&cu.device, "cuDeviceGet"}, {&cu.name, "cuDeviceGetName"},
         {&cu.attribute, "cuDeviceGetAttribute"}, {&cu.context, "cuCtxCreate_v2"}, {&cu.destroy, "cuCtxDestroy_v2"},
-        {&cu.load, "cuModuleLoadData"}, {&cu.function, "cuModuleGetFunction"}, {&cu.alloc, "cuMemAlloc_v2"},
-        {&cu.free, "cuMemFree_v2"}, {&cu.put, "cuMemcpyHtoD_v2"}, {&cu.get, "cuMemcpyDtoH_v2"}, {&cu.launch, "cuLaunchKernel"},
-        {&cu.wait, "cuCtxSynchronize"}, {&cu.error, "cuGetErrorString"}, {&cu.host, "cuMemAllocHost_v2"}, {&cu.unhost, "cuMemFreeHost"},
+        {&cu.load, "cuModuleLoadData"}, {&cu.unload, "cuModuleUnload"}, {&cu.function, "cuModuleGetFunction"}, {&cu.alloc, "cuMemAlloc_v2"},
+        {&cu.free, "cuMemFree_v2"}, {&cu.launch, "cuLaunchKernel"},
+        {&cu.stream_create, "cuStreamCreate"}, {&cu.stream_wait, "cuStreamSynchronize"}, {&cu.stream_destroy, "cuStreamDestroy_v2"},
+        {&cu.error, "cuGetErrorString"}, {&cu.host, "cuMemAllocHost_v2"}, {&cu.unhost, "cuMemFreeHost"},
         {&cu.send, "cuMemcpyHtoDAsync_v2"}, {&cu.fetch, "cuMemcpyDtoHAsync_v2"}, 
        
         {&cu.total, "cuDeviceTotalMem_v2"}, {&cu.grain, "cuMemGetAllocationGranularity"}, {&cu.reserve, "cuMemAddressReserve"},
@@ -136,10 +140,28 @@ Card *card_open(const char **why) {
         if (strlen(c->name) + 1u < len) break;
     }
     check(cu.attribute(&processors, PROCESSORS, device), "cuDeviceGetAttribute");
-    check(cu.context(&c->context, 0, device), "cuCtxCreate"), current = c->context;
+    check(cu.context(&c->context, 0, device), "cuCtxCreate"), current = c->context, c->owns_context = true;
+    check(cu.stream_create(&c->stream, 1), "cuStreamCreate"); /* CU_STREAM_NON_BLOCKING */
     Prop p = {1, 0, {1, device}, NULL, 0, 0, 0, {0}};
     check(cu.grain(&c->grain, &p, 1), "cuMemGetAllocationGranularity"); /* CU_MEM_ALLOC_GRANULARITY_RECOMMENDED */
     c->processors = processors;
+    return c;
+}
+
+Card *card_stream(Card *parent) {
+    if (!parent) return NULL;
+    if (!parent->library) return card_here();
+    own(parent);
+    Card *c = calloc(1, sizeof *c);
+    if (!c) { fputs("card: out of memory\n", stderr); exit(1); }
+    c->library = parent->library;
+    c->context = parent->context;
+    c->owns_context = false;
+    c->device = parent->device;
+    c->processors = parent->processors;
+    c->grain = parent->grain;
+    c->name = strdup(parent->name);
+    check(cu.stream_create(&c->stream, 1), "cuStreamCreate"); /* CU_STREAM_NON_BLOCKING */
     return c;
 }
 
@@ -160,7 +182,15 @@ void card_close(Card *c) {
     for (size_t j = 0; j < c->spans; j++)
         if (c->span[j].at) card_unspan(c, c->span[j].at);
     if (c->library) {
-        check(cu.destroy(c->context), "cuCtxDestroy"), dlclose(c->library);
+        if (c->stream) check(cu.stream_wait(c->stream), "cuStreamSynchronize"), check(cu.stream_destroy(c->stream), "cuStreamDestroy");
+        if (c->owns_context) {
+            check(cu.destroy(c->context), "cuCtxDestroy");
+            if (current == c->context) current = NULL;
+            dlclose(c->library);
+        } else {
+            for (size_t m = 0; m < c->modules; m++)
+                if (c->module[m]) check(cu.unload(c->module[m]), "cuModuleUnload");
+        }
     }
     for (size_t k = 0; k < c->kernels; k++) free(c->kernel[k].name);
     free(c->lane), free(c->module), free(c->kernel), free(c->span), free(c->name), free(c);
@@ -330,13 +360,19 @@ static void spent_since(Card *c, struct timespec t0) {
 }
 
 size_t card_waited(const Card *c, size_t *launches, size_t *nanoseconds) { return *launches = c->launches, *nanoseconds = c->nanoseconds, c->seconds; }
+void card_io_bytes(const Card *c, size_t *htod, size_t *dtoh) {
+    if (htod) *htod = c ? c->htod_bytes : 0;
+    if (dtoh) *dtoh = c ? c->dtoh_bytes : 0;
+}
 
 void card_put(Card *c, size_t at, const void *from, size_t size) {
     own(c);
     struct timespec t = now();
     if (!size) return;
+    c->htod_bytes += size;
     if (!c->library) memcpy((void *)at, from, size);
-    else check(cu.put(at, from, size), "cuMemcpyHtoD");
+    else check(cu.send(at, from, size, c->stream), "cuMemcpyHtoDAsync"), check(cu.stream_wait(c->stream), "cuStreamSynchronize");
+    c->done_gen = c->work_gen;
     spent_since(c, t);
 }
 
@@ -344,8 +380,10 @@ void card_get(Card *c, void *to, size_t at, size_t size) {
     own(c);
     struct timespec t = now();
     if (!size) return;
+    c->dtoh_bytes += size;
     if (!c->library) memcpy(to, (const void *)at, size);
-    else check(cu.get(to, at, size), "cuMemcpyDtoH");
+    else check(cu.fetch(to, at, size, c->stream), "cuMemcpyDtoHAsync"), check(cu.stream_wait(c->stream), "cuStreamSynchronize");
+    c->done_gen = c->work_gen;
     spent_since(c, t);
 }
 
@@ -367,23 +405,25 @@ void card_unhost(Card *c, void *p) {
 void card_send(Card *c, size_t at, const void *from, size_t size) {
     own(c);
     if (!size) return;
+    c->htod_bytes += size;
     c->work_gen++;
     if (!c->library) memcpy((void *)at, from, size);
-    else check(cu.send(at, from, size, NULL), "cuMemcpyHtoDAsync");
+    else check(cu.send(at, from, size, c->stream), "cuMemcpyHtoDAsync");
 }
 
 void card_fetch(Card *c, void *to, size_t at, size_t size) {
     own(c);
     if (!size) return;
+    c->dtoh_bytes += size;
     c->work_gen++;
     if (!c->library) memcpy(to, (const void *)at, size);
-    else check(cu.fetch(to, at, size, NULL), "cuMemcpyDtoHAsync");
+    else check(cu.fetch(to, at, size, c->stream), "cuMemcpyDtoHAsync");
 }
 
 void card_wait(Card *c) {
     own(c);
     struct timespec t = now();
-    if (c->library) check(cu.wait(), "cuCtxSynchronize");
+    if (c->library) check(cu.stream_wait(c->stream), "cuStreamSynchronize");
     c->done_gen = c->work_gen;
     spent_since(c, t);
 }
@@ -430,5 +470,5 @@ void card_run(Card *c, const char *kernel, size_t lanes, void **args) {
     size_t block = k->block; /* too few lanes to fill every processor at its block: halved till they do, while it halves */
     while (!(block & 1) && lanes / block < c->processors) block >>= 1;
     size_t grid = lanes / block + (lanes % block != 0);           /* the driver counts blocks in its own unsigned */
-    check(grid > ~0u ? 1 : cu.launch(k->f, (unsigned)grid, 1, 1, (unsigned)block, 1, 1, 0, NULL, args, NULL), kernel);
+    check(grid > ~0u ? 1 : cu.launch(k->f, (unsigned)grid, 1, 1, (unsigned)block, 1, 1, 0, c->stream, args, NULL), kernel);
 }

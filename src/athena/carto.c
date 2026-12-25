@@ -1,0 +1,613 @@
+/* carto.c: Non-averaging morphodynamic cartography (carto.h).
+ * Zero floats, zero signed types, zero fixed-width types, zero bare literals > 1. */
+#include "athena/carto.h"
+#include <stdlib.h>
+#include <string.h>
+
+typedef unsigned __int128 CartoWide;
+
+static inline size_t carto_milli(void) {
+    size_t a = (size_t)1 << (1 + 1 + 1);
+    size_t b = a << 1;
+    size_t c = (size_t)1 << ((HOLD_FRACTION >> 1) + 1 + 1);
+    return c - b - a;
+}
+
+static inline void acc_wave(size_t *hi, size_t *lo, size_t add, size_t wave) {
+    if (!add || !wave) return;
+    CartoWide s = (CartoWide)*lo + add;
+    *hi += (size_t)(s / wave);
+    *lo = (size_t)(s % wave);
+}
+
+static inline size_t regime_of(size_t flow, size_t wave) {
+    if (flow > (wave >> 1)) return CARTO_LAMINAR;
+    if (flow > (wave >> (1 + 1 + 1 + 1))) return CARTO_STRUCTURAL;
+    return CARTO_COMMIT_FORK;
+}
+
+static inline size_t run_bin(size_t len) {
+    if (!len) return 0;
+    size_t b = hold_places(len) - 1;
+    return b < CARTO_RUN_BINS ? b : CARTO_RUN_BINS - 1;
+}
+
+static inline size_t bits_q16_of(size_t flow, size_t wave) {
+    size_t w_lg = hold_lg(wave);
+    return flow ? w_lg - hold_lg(flow) : w_lg + ((size_t)1 << HOLD_FRACTION);
+}
+
+const char *carto_organ_name(size_t organ) {
+    static const char *const names[CARTO_ORGANS] = {
+        "L1_LENT", "CAUSAL", "REGISTERS", "STEPS_OPENS", "CLASS_VOICE",
+        "DURATIONS", "RELEASE_TEXT", "REGION_LOCALE", "LOCAL_FUTURE",
+        "BRIDGE_ORD", "BRIDGE_STR", "DEPART_GUARD"
+    };
+    return organ < CARTO_ORGANS ? names[organ] : "UNKNOWN";
+}
+
+const char *carto_regime_name(size_t regime) {
+    static const char *const names[CARTO_REGIMES] = {
+        "LAMINAR", "STRUCTURAL", "COMMIT_FORK"
+    };
+    return regime < CARTO_REGIMES ? names[regime] : "UNKNOWN";
+}
+
+const char *carto_phase_name(size_t phase) {
+    static const char *const names[CARTO_PHASES] = {
+        "POST_REST", "POST_SEP", "WORD_INT", "OTHER"
+    };
+    return phase < CARTO_PHASES ? names[phase] : "UNKNOWN";
+}
+
+size_t carto_pair_index(size_t a, size_t b) {
+    if (a > b) { size_t t = a; a = b, b = t; }
+    if (a == b || b >= CARTO_ORGANS) return NONE;
+    return a * CARTO_ORGANS - ((a * (a + 1)) >> 1) + (b - a - 1);
+}
+
+void carto_init(Carto *c) {
+    memset(c, 0, sizeof *c);
+}
+
+void carto_free(Carto *c) {
+    for (size_t i = 0; i < SIMPLEX_STAGES; i++) free(c->stage_buf[i]);
+    for (size_t i = 0; i < CARTO_ORGANS; i++) free(c->org_pre[i]), free(c->org_post[i]);
+    memset(c, 0, sizeof *c);
+}
+
+static void ensure_cap(Carto *c, size_t n) {
+    if (n <= c->cap) return;
+    size_t cap = room_past(n);
+    for (size_t i = 0; i < SIMPLEX_STAGES; i++) c->stage_buf[i] = resized(c->stage_buf[i], cap, sizeof *c->stage_buf[i]);
+    for (size_t i = 0; i < CARTO_ORGANS; i++) {
+        c->org_pre[i] = resized(c->org_pre[i], cap, sizeof *c->org_pre[i]);
+        c->org_post[i] = resized(c->org_post[i], cap, sizeof *c->org_post[i]);
+    }
+    c->cap = cap;
+}
+
+static size_t owner_to_organ(const Holarchy *h, size_t owner) {
+    if (!h || owner >= h->n_knowers) return CARTO_ORG_STEPS_OPENS;
+    const void *self = h->knower[owner].self;
+    if (self == h->causal) return CARTO_ORG_CAUSAL;
+    if (self == h->binder) return CARTO_ORG_REGISTERS;
+    if (self == h) return CARTO_ORG_CLASS;
+    return CARTO_ORG_STEPS_OPENS;
+}
+
+/* Reconstruct exact wave-conserving pre/post distributions for a pre-resolve() lent/told group:
+ * given total mass H held by the group and its port allocation g[p] (sum = H),
+ * the counterfactual wave without the group rescales (flow[p] - g[p]) from (W - H) to W
+ * via exact carried-phase apportionment, conserving sum(pre) == sum(post) == W. */
+static void build_lent_organ(Carto *c, size_t org, const size_t *flow, const size_t *gave, size_t np, size_t wave) {
+    size_t h_tot = 0;
+    for (size_t p = 0; p < np; p++) h_tot += gave[p];
+    if (!h_tot || h_tot > wave) return;
+    size_t *pre = c->org_pre[org], *post = c->org_post[org];
+    memcpy(post, flow, np * sizeof *post);
+    size_t rem_w = wave - h_tot;
+    if (!rem_w) {
+        size_t q = wave / np, r = wave % np;
+        for (size_t p = 0; p < np; p++) pre[p] = q + (p < r ? 1 : 0);
+    } else {
+        CartoWide phase = 0;
+        for (size_t p = 0; p < np; p++) {
+            size_t b = flow[p] >= gave[p] ? flow[p] - gave[p] : 0;
+            CartoWide num = (CartoWide)b * wave + phase;
+            pre[p] = (size_t)(num / rem_w);
+            phase = num % rem_w;
+        }
+    }
+    c->org_active[org] = true;
+}
+
+static size_t lent_dealt_part(size_t held, const Lent *l, size_t i) {
+    if (!held || !l->total || i >= l->len) return 0;
+    size_t t = l->total, sh = 0;
+    while ((t >> sh) >> (SPAN_PLACES >> 1)) sh++;
+    size_t den = t >> sh;
+    if (!den) return 0;
+    size_t a = (size_t)(((CartoWide)held * ((l->before[i] + l->mass[i]) >> sh)) / den);
+    size_t b = (size_t)(((CartoWide)held * (l->before[i] >> sh)) / den);
+    return a >= b ? a - b : 0;
+}
+
+static size_t lent_pre_held(const Simplex *s, size_t j, size_t rem_wave) {
+    const Lent *l = &s->lent[j];
+    if (!l->total || !rem_wave) return 0;
+    size_t K = (size_t)1 << (SPAN_PLACES >> 1 >> 1);
+    if (l->priced) return (size_t)(((CartoWide)rem_wave * l->total) / K);
+    if (l->whole) {
+        size_t all = l->least * K + l->total, ws = 0;
+        while ((all >> ws) >> (SPAN_PLACES >> 1)) ws++;
+        return (all >> ws) ? (size_t)(((CartoWide)rem_wave * (l->total >> ws)) / (all >> ws)) : 0;
+    }
+    size_t cls = hold_places(l->total) < SPAN_PLACES ? hold_places(l->total) : SPAN_PLACES;
+    const Tube *tb = j < s->n_lent_tubes ? &s->lent_tubes[j][cls] : NULL;
+    size_t t = l->total, all = t + l->len, as = 0;
+    while ((all >> as) >> (SPAN_PLACES >> 1)) as++;
+    size_t first = (all >> as) ? (size_t)(((CartoWide)K * (t >> as)) / (all >> as)) : K;
+    if (l->claims) first = t < K ? t : K;
+    size_t hc = (tb ? tb->carried : 0) + first;
+    size_t ht = (tb ? tb->carried + tb->missed : 0) + K, hs = 0;
+    while ((ht >> hs) >> (SPAN_PLACES >> 1)) hs++;
+    return (ht >> hs) ? (size_t)(((CartoWide)rem_wave * (hc >> hs)) / (ht >> hs)) : 0;
+}
+
+static void unpack_flowed(const Lent *l, const size_t *fallback, size_t np, size_t wave, size_t *out) {
+    if (!l || !l->flowed || !l->len) {
+        memcpy(out, fallback, np * sizeof *out);
+        return;
+    }
+    bool *seen = nought(np, sizeof *seen);
+    size_t inc_sum = 0, fb_rem = 0;
+    for (size_t i = 0; i < l->len; i++) {
+        size_t p = l->port[i];
+        if (p < np) seen[p] = true, out[p] = l->flowed[i], inc_sum += l->flowed[i];
+    }
+    for (size_t p = 0; p < np; p++)
+        if (!seen[p]) fb_rem += fallback[p];
+    size_t need = wave >= inc_sum ? wave - inc_sum : 0;
+    size_t miss = 0;
+    for (size_t p = 0; p < np; p++) if (!seen[p]) miss++;
+    if (miss) {
+        if (fb_rem) {
+            CartoWide phase = 0;
+            for (size_t p = 0; p < np; p++) {
+                if (seen[p]) continue;
+                CartoWide num = (CartoWide)fallback[p] * need + phase;
+                out[p] = (size_t)(num / fb_rem);
+                phase = num % fb_rem;
+            }
+        } else {
+            size_t q = need / miss, r = need % miss;
+            for (size_t p = 0; p < np; p++)
+                if (!seen[p]) out[p] = q + (r ? (r--, 1) : 0);
+        }
+    }
+    free(seen);
+}
+
+static void on_stage(void *self, const Simplex *s, size_t stage, const size_t *drive) {
+    Carto *c = self;
+    if (!c || stage >= SIMPLEX_STAGES || !s->n_ports) return;
+    size_t np = s->n_ports;
+    ensure_cap(c, np);
+    c->n_ports = np;
+    c->wave = s->wave;
+    memcpy(c->stage_buf[stage], drive, np * sizeof *drive);
+
+    if (stage == SIMPLEX_STAGE_FLOW) {
+        c->captured = true;
+        memset(c->org_active, 0, sizeof c->org_active);
+        const Holarchy *h = c->h;
+
+        /* 1. Extract exact sequential pre/post snapshots for told knowers (CLASS_VOICE, opens, steps, gate).
+         * Each told[x] recorded the exact flow BEFORE it spoke in l->flowed[], eliminating eclipse by later
+         * whole-wave tellings such as rings_gate (least == 0). */
+        size_t *pre_told = nought(np, sizeof *pre_told);
+        if (s->n_told) {
+            size_t *snap_a = nought(np, sizeof *snap_a), *snap_b = nought(np, sizeof *snap_b);
+            for (size_t x = 0; x < s->n_told; x++) {
+                size_t j = s->told[x];
+                const Lent *l = &s->lent[j];
+                if (!l->len || !l->flowed) continue;
+                unpack_flowed(l, drive, np, s->wave, snap_a);
+                if (!x) memcpy(pre_told, snap_a, np * sizeof *pre_told);
+                if (x + 1 < s->n_told && s->lent[s->told[x + 1]].flowed)
+                    unpack_flowed(&s->lent[s->told[x + 1]], drive, np, s->wave, snap_b);
+                else
+                    memcpy(snap_b, drive, np * sizeof *snap_b);
+                size_t org = (h && h->n_knowers) ? owner_to_organ(h, (j - SIMPLEX_TOLD) % h->n_knowers) : CARTO_ORG_STEPS_OPENS;
+                if (org < CARTO_ORG_DURATIONS) {
+                    if (!c->org_active[org]) {
+                        memcpy(c->org_pre[org], snap_a, np * sizeof *snap_a);
+                        memcpy(c->org_post[org], snap_b, np * sizeof *snap_b);
+                        c->org_active[org] = true;
+                    } else {
+                        /* Compose sequential steps belonging to the same organ group (e.g. opens + steps + gate). */
+                        for (size_t p = 0; p < np; p++) {
+                            size_t cur = c->org_post[org][p];
+                            if (snap_b[p] >= snap_a[p]) c->org_post[org][p] = cur + (snap_b[p] - snap_a[p]);
+                            else c->org_post[org][p] = cur >= (snap_a[p] - snap_b[p]) ? cur - (snap_a[p] - snap_b[p]) : 0;
+                        }
+                    }
+                }
+            }
+            free(snap_a), free(snap_b);
+        } else {
+            memcpy(pre_told, drive, np * sizeof *pre_told);
+        }
+
+        /* 2. Extract exact pre-told shares (CAUSAL, REGISTERS, L1_LENT) against pre_told[]
+         * in the exact precedence order of lents_meet(): priced shares first, then unpriced L1 lendings. */
+        size_t *gave[CARTO_ORG_DURATIONS];
+        bool any[CARTO_ORG_DURATIONS] = {0};
+        for (size_t a = 0; a < CARTO_ORG_DURATIONS; a++) gave[a] = NULL;
+        size_t lim = s->n_lent < SIMPLEX_TOLD ? s->n_lent : SIMPLEX_TOLD;
+        size_t rem_w = s->wave;
+        for (size_t pass = 0; pass <= 1; pass++) {
+            for (size_t j = 0; j < lim; j++) {
+                const Lent *l = &s->lent[j];
+                if (!l->len || !l->total || l->escape) continue;
+                if ((pass == 0) != l->priced) continue;
+                size_t held = lent_pre_held(s, j, rem_w);
+                if (!held) continue;
+                rem_w = rem_w >= held ? rem_w - held : 0;
+                size_t org = CARTO_ORG_L1_LENT;
+                if (l->claims) {
+                    size_t owner = h ? holarchy_share_owner(h, j) : NONE;
+                    org = owner != NONE ? owner_to_organ(h, owner) : CARTO_ORG_STEPS_OPENS;
+                }
+                if (org >= CARTO_ORG_DURATIONS) continue;
+                if (!gave[org]) gave[org] = nought(np, sizeof *gave[org]);
+                for (size_t i = 0; i < l->len; i++) {
+                    size_t p = l->port[i];
+                    if (p < np) gave[org][p] += lent_dealt_part(held, l, i);
+                }
+                any[org] = true;
+            }
+        }
+        for (size_t a = 0; a < CARTO_ORG_DURATIONS; a++) {
+            if (any[a] && !c->org_active[a]) build_lent_organ(c, a, pre_told, gave[a], np, s->wave);
+            free(gave[a]);
+        }
+        free(pre_told);
+        /* Initialize optional bridge channel buffers to flow until bridge_apply fires. */
+        memcpy(c->stage_buf[SIMPLEX_STAGE_BRIDGE_ORD], drive, np * sizeof *drive);
+        memcpy(c->stage_buf[SIMPLEX_STAGE_BRIDGE_STR], drive, np * sizeof *drive);
+    } else if (stage == SIMPLEX_STAGE_BRIDGE_ORD) {
+        memcpy(c->org_pre[CARTO_ORG_BRIDGE_ORD], c->stage_buf[SIMPLEX_STAGE_SPELLING], np * sizeof *drive);
+        memcpy(c->org_post[CARTO_ORG_BRIDGE_ORD], drive, np * sizeof *drive);
+        c->org_active[CARTO_ORG_BRIDGE_ORD] = true;
+    } else if (stage == SIMPLEX_STAGE_BRIDGE_STR) {
+        memcpy(c->org_pre[CARTO_ORG_BRIDGE_STR], c->stage_buf[SIMPLEX_STAGE_SPELLING], np * sizeof *drive);
+        memcpy(c->org_post[CARTO_ORG_BRIDGE_STR], drive, np * sizeof *drive);
+        c->org_active[CARTO_ORG_BRIDGE_STR] = true;
+    }
+}
+
+void carto_attach(Carto *c, Holarchy *h) {
+    c->h = h;
+    c->captured = false;
+    c->have_places = false;
+    h->lv[0].m.stage_traced = on_stage;
+    h->lv[0].m.stage_trace_self = c;
+}
+
+void carto_detach(Carto *c, Holarchy *h) {
+    if (h->lv[0].m.stage_trace_self == c) {
+        h->lv[0].m.stage_traced = NULL;
+        h->lv[0].m.stage_trace_self = NULL;
+    }
+    c->h = NULL;
+}
+
+void carto_flush_runs(CartoMobility *m) {
+    if (m->cur_lam_run) {
+        m->lam_run[run_bin(m->cur_lam_run)]++;
+        m->cur_lam_run = 0;
+    }
+    m->cur_fork_gap = 0;
+    m->have_fork = false;
+}
+
+void carto_begin_passage(Carto *c, const Holarchy *h) {
+    carto_flush_runs(&c->sum.mob);
+    c->captured = false;
+    c->last_n_places = h ? h->lv[0].m.n_places : 0;
+    c->have_places = h != NULL;
+}
+
+static void record_mobility(CartoMobility *m, size_t flow, size_t arc, bool has_arc, size_t wave, size_t phase) {
+    size_t reg = regime_of(flow, wave);
+    if (phase >= CARTO_PHASES) phase = CARTO_PHASE_OTHER;
+    m->steps[reg]++;
+    if (!flow) m->zero_flow[reg]++;
+    m->flow_bits_q16[reg] += bits_q16_of(flow, wave);
+    if (has_arc) m->arc_bits_q16[reg] += bits_q16_of(arc, wave);
+    m->phase_regime[phase][reg]++;
+    if (reg == CARTO_LAMINAR) {
+        m->cur_lam_run++;
+    } else if (m->cur_lam_run) {
+        m->lam_run[run_bin(m->cur_lam_run)]++;
+        m->cur_lam_run = 0;
+    }
+    if (reg == CARTO_COMMIT_FORK) {
+        if (m->have_fork) m->fork_gap[run_bin(m->cur_fork_gap + 1)]++;
+        m->cur_fork_gap = 0;
+        m->have_fork = true;
+    } else if (m->have_fork) {
+        m->cur_fork_gap++;
+    }
+}
+
+void carto_hear_bulk(CartoMobility *m, size_t flow, size_t wave, size_t phase) {
+    record_mobility(m, flow, 0, false, wave, phase);
+}
+
+void carto_step_truth(Carto *c, const Holarchy *h, size_t y, size_t prev_phase) {
+    if (!c->captured || !c->n_ports || !c->wave) return;
+    size_t np = c->n_ports, wave = c->wave;
+    const Simplex *m = &h->lv[0].m;
+
+    /* Copy post-flow resolve stages into organ pre/post slots. */
+    memcpy(c->org_pre[CARTO_ORG_DURATIONS], c->stage_buf[SIMPLEX_STAGE_FLOW], np * sizeof(size_t));
+    memcpy(c->org_post[CARTO_ORG_DURATIONS], c->stage_buf[SIMPLEX_STAGE_DURATIONS], np * sizeof(size_t));
+    c->org_active[CARTO_ORG_DURATIONS] = true;
+
+    memcpy(c->org_pre[CARTO_ORG_RELEASE], c->stage_buf[SIMPLEX_STAGE_DURATIONS], np * sizeof(size_t));
+    memcpy(c->org_post[CARTO_ORG_RELEASE], c->stage_buf[SIMPLEX_STAGE_RELEASE], np * sizeof(size_t));
+    c->org_active[CARTO_ORG_RELEASE] = true;
+
+    memcpy(c->org_pre[CARTO_ORG_REGION], c->stage_buf[SIMPLEX_STAGE_RELEASE], np * sizeof(size_t));
+    memcpy(c->org_post[CARTO_ORG_REGION], c->stage_buf[SIMPLEX_STAGE_REGION], np * sizeof(size_t));
+    c->org_active[CARTO_ORG_REGION] = true;
+
+    memcpy(c->org_pre[CARTO_ORG_LOCAL_FUTURE], c->stage_buf[SIMPLEX_STAGE_REGION], np * sizeof(size_t));
+    memcpy(c->org_post[CARTO_ORG_LOCAL_FUTURE], c->stage_buf[SIMPLEX_STAGE_FUTURE], np * sizeof(size_t));
+    c->org_active[CARTO_ORG_LOCAL_FUTURE] = true;
+
+    memcpy(c->org_pre[CARTO_ORG_DEPART_GUARD], c->stage_buf[SIMPLEX_STAGE_BRIDGE_OUT], np * sizeof(size_t));
+    memcpy(c->org_post[CARTO_ORG_DEPART_GUARD], c->stage_buf[SIMPLEX_STAGE_GUARD], np * sizeof(size_t));
+    c->org_active[CARTO_ORG_DEPART_GUARD] = true;
+
+    size_t py = (y != NONE && y < m->port_of_len) ? m->port_of[y] : NONE;
+    if (py >= np) py = NONE;
+    size_t flow_y = py != NONE ? c->stage_buf[SIMPLEX_STAGE_FLOW][py] : 0;
+    size_t arc_y = py != NONE ? c->stage_buf[SIMPLEX_STAGE_GUARD][py] : 0;
+    size_t reg = py != NONE ? regime_of(flow_y, wave) : CARTO_COMMIT_FORK;
+
+    if (y != NONE) {
+        record_mobility(&c->sum.mob, flow_y, arc_y, true, wave, prev_phase);
+        if (c->have_places) {
+            if (m->n_places > c->last_n_places) c->sum.mob.ans_pushes[reg] += m->n_places - c->last_n_places;
+            else if (c->last_n_places > m->n_places) c->sum.mob.ans_pops[reg] += c->last_n_places - m->n_places;
+        }
+        c->last_n_places = m->n_places;
+        c->have_places = true;
+    }
+
+    CartoComma *cm = &c->sum.comma;
+    cm->steps++;
+    if (py != NONE) cm->truth_steps++;
+
+    /* Whole-step mouth warp TV(flow, final_drive) and realized help/harm. */
+    size_t warp_up = 0;
+    const size_t *f0 = c->stage_buf[SIMPLEX_STAGE_FLOW];
+    const size_t *fn = c->stage_buf[SIMPLEX_STAGE_GUARD];
+    for (size_t p = 0; p < np; p++)
+        if (fn[p] > f0[p]) warp_up += fn[p] - f0[p];
+    acc_wave(&cm->warp_tv_hi, &cm->warp_tv_lo, warp_up, wave);
+    if (py != NONE && arc_y != flow_y) {
+        size_t bf = bits_q16_of(flow_y, wave), ba = bits_q16_of(arc_y, wave);
+        if (ba < bf) cm->warp_help_steps++, cm->warp_help_q16 += bf - ba;
+        else if (ba > bf) cm->warp_harm_steps++, cm->warp_harm_q16 += ba - bf;
+    }
+
+    /* Compute Kirchhoff loudness & realized truth lift for each organ. */
+    size_t loud[CARTO_ORGANS] = {0};
+    for (size_t a = 0; a < CARTO_ORGANS; a++) {
+        if (!c->org_active[a]) continue;
+        const size_t *pre = c->org_pre[a], *post = c->org_post[a];
+        size_t up = 0, dn = 0;
+        for (size_t p = 0; p < np; p++) {
+            if (post[p] > pre[p]) up += post[p] - pre[p];
+            else if (pre[p] > post[p]) dn += pre[p] - post[p];
+        }
+        if (up != dn) cm->kirchhoff_mismatch++;
+        loud[a] = up;
+        if (!up) { c->org_active[a] = false; continue; }
+        cm->active_steps[a]++;
+        acc_wave(&cm->loud_hi[a], &cm->loud_lo[a], up, wave);
+        acc_wave(&cm->loud_reg_hi[a][reg], &cm->loud_reg_lo[a][reg], up, wave);
+        if (up > cm->peak_loud[a]) cm->peak_loud[a] = up;
+        if (py != NONE) {
+            size_t bpre = bits_q16_of(pre[py], wave), bpost = bits_q16_of(post[py], wave);
+            if (bpost < bpre) cm->help_steps[a]++, cm->help_bits_q16[a] += bpre - bpost;
+            else if (bpost > bpre) cm->harm_steps[a]++, cm->harm_bits_q16[a] += bpost - bpre;
+        }
+    }
+
+    /* Exact 66-pair current-opposition friction F_ab and constructive alignment A_ab. */
+    for (size_t a = 0; a < CARTO_ORGANS; a++) {
+        if (!loud[a]) continue;
+        const size_t *pre_a = c->org_pre[a], *post_a = c->org_post[a];
+        for (size_t b = a + 1; b < CARTO_ORGANS; b++) {
+            if (!loud[b]) continue;
+            const size_t *pre_b = c->org_pre[b], *post_b = c->org_post[b];
+            size_t idx = carto_pair_index(a, b);
+            cm->pair_coact[idx]++;
+            size_t fric = 0, align = 0;
+            for (size_t p = 0; p < np; p++) {
+                size_t au = post_a[p] > pre_a[p] ? post_a[p] - pre_a[p] : 0;
+                size_t ad = pre_a[p] > post_a[p] ? pre_a[p] - post_a[p] : 0;
+                size_t bu = post_b[p] > pre_b[p] ? post_b[p] - pre_b[p] : 0;
+                size_t bd = pre_b[p] > post_b[p] ? pre_b[p] - post_b[p] : 0;
+                if (au && bd) fric += au < bd ? au : bd;
+                if (ad && bu) fric += ad < bu ? ad : bu;
+                if (au && bu) align += au < bu ? au : bu;
+                if (ad && bd) align += ad < bd ? ad : bd;
+            }
+            /* Note: sum over ports counts both + and - halves; halve to match TV/Kirchhoff scale [0..W]. */
+            acc_wave(&cm->pair_fric_hi[idx], &cm->pair_fric_lo[idx], fric >> 1, wave);
+            acc_wave(&cm->pair_align_hi[idx], &cm->pair_align_lo[idx], align >> 1, wave);
+        }
+    }
+    c->captured = false;
+}
+
+size_t carto_phase_mi_q16(const CartoMobility *m) {
+    size_t row[CARTO_PHASES] = {0}, col[CARTO_REGIMES] = {0}, tot = 0;
+    for (size_t b = 0; b < CARTO_PHASES; b++)
+        for (size_t r = 0; r < CARTO_REGIMES; r++) {
+            size_t n = m->phase_regime[b][r];
+            row[b] += n, col[r] += n, tot += n;
+        }
+    if (!tot) return 0;
+    size_t lg_tot = hold_lg(tot);
+    CartoWide pos = 0, neg = 0;
+    for (size_t b = 0; b < CARTO_PHASES; b++) {
+        if (!row[b]) continue;
+        size_t lg_r = hold_lg(row[b]);
+        for (size_t r = 0; r < CARTO_REGIMES; r++) {
+            size_t n = m->phase_regime[b][r];
+            if (!n || !col[r]) continue;
+            size_t num_lg = hold_lg(n) + lg_tot;
+            size_t den_lg = lg_r + hold_lg(col[r]);
+            if (num_lg >= den_lg) pos += (CartoWide)n * (num_lg - den_lg);
+            else neg += (CartoWide)n * (den_lg - num_lg);
+        }
+    }
+    return pos > neg ? (size_t)((pos - neg) / tot) : 0;
+}
+
+static inline void merge_wave(size_t *dhi, size_t *dlo, size_t shi, size_t slo, size_t wave) {
+    *dhi += shi;
+    acc_wave(dhi, dlo, slo, wave);
+}
+
+void carto_merge(CartoSummary *dst, const CartoSummary *src) {
+    size_t wave = (size_t)1 << (SPAN_PLACES >> 1);
+    for (size_t r = 0; r < CARTO_REGIMES; r++) {
+        dst->mob.steps[r] += src->mob.steps[r];
+        dst->mob.zero_flow[r] += src->mob.zero_flow[r];
+        dst->mob.flow_bits_q16[r] += src->mob.flow_bits_q16[r];
+        dst->mob.arc_bits_q16[r] += src->mob.arc_bits_q16[r];
+        dst->mob.ans_pushes[r] += src->mob.ans_pushes[r];
+        dst->mob.ans_pops[r] += src->mob.ans_pops[r];
+    }
+    for (size_t b = 0; b < CARTO_RUN_BINS; b++) {
+        dst->mob.lam_run[b] += src->mob.lam_run[b];
+        dst->mob.fork_gap[b] += src->mob.fork_gap[b];
+    }
+    for (size_t p = 0; p < CARTO_PHASES; p++)
+        for (size_t r = 0; r < CARTO_REGIMES; r++)
+            dst->mob.phase_regime[p][r] += src->mob.phase_regime[p][r];
+
+    CartoComma *dc = &dst->comma;
+    const CartoComma *sc = &src->comma;
+    dc->steps += sc->steps;
+    dc->truth_steps += sc->truth_steps;
+    for (size_t a = 0; a < CARTO_ORGANS; a++) {
+        dc->active_steps[a] += sc->active_steps[a];
+        merge_wave(&dc->loud_hi[a], &dc->loud_lo[a], sc->loud_hi[a], sc->loud_lo[a], wave);
+        if (sc->peak_loud[a] > dc->peak_loud[a]) dc->peak_loud[a] = sc->peak_loud[a];
+        for (size_t r = 0; r < CARTO_REGIMES; r++)
+            merge_wave(&dc->loud_reg_hi[a][r], &dc->loud_reg_lo[a][r], sc->loud_reg_hi[a][r], sc->loud_reg_lo[a][r], wave);
+        dc->help_steps[a] += sc->help_steps[a];
+        dc->harm_steps[a] += sc->harm_steps[a];
+        dc->help_bits_q16[a] += sc->help_bits_q16[a];
+        dc->harm_bits_q16[a] += sc->harm_bits_q16[a];
+    }
+    for (size_t i = 0; i < CARTO_PAIRS; i++) {
+        dc->pair_coact[i] += sc->pair_coact[i];
+        merge_wave(&dc->pair_fric_hi[i], &dc->pair_fric_lo[i], sc->pair_fric_hi[i], sc->pair_fric_lo[i], wave);
+        merge_wave(&dc->pair_align_hi[i], &dc->pair_align_lo[i], sc->pair_align_hi[i], sc->pair_align_lo[i], wave);
+    }
+    merge_wave(&dc->warp_tv_hi, &dc->warp_tv_lo, sc->warp_tv_hi, sc->warp_tv_lo, wave);
+    dc->warp_help_steps += sc->warp_help_steps;
+    dc->warp_harm_steps += sc->warp_harm_steps;
+    dc->warp_help_q16 += sc->warp_help_q16;
+    dc->warp_harm_q16 += sc->warp_harm_q16;
+    dc->kirchhoff_mismatch += sc->kirchhoff_mismatch;
+}
+
+static size_t wave_milli_per(size_t hi, size_t lo, size_t denom, size_t wave) {
+    if (!denom || !wave) return 0;
+    CartoWide tot = (CartoWide)hi * wave + lo;
+    return (size_t)((tot * carto_milli()) / ((CartoWide)denom * wave));
+}
+
+static size_t q16_milli_per(size_t q16, size_t denom) {
+    if (!denom) return 0;
+    return (size_t)(((CartoWide)q16 * carto_milli()) / ((CartoWide)denom << HOLD_FRACTION));
+}
+
+void carto_write_tsv(const CartoSummary *s, FILE *out, const char *label) {
+    size_t wave = (size_t)1 << (SPAN_PLACES >> 1), milli = carto_milli();
+    const CartoMobility *m = &s->mob;
+    const CartoComma *c = &s->comma;
+    size_t tot_steps = 0;
+    for (size_t r = 0; r < CARTO_REGIMES; r++) tot_steps += m->steps[r];
+    if (!tot_steps) return;
+
+    for (size_t r = 0; r < CARTO_REGIMES; r++) {
+        size_t n = m->steps[r];
+        fprintf(out, "MOBILITY\t%s\t%s\tsteps=%zu\tshare_pm=%zu\tflow_mb=%zu\tarc_mb=%zu\tzeros=%zu\tans_push=%zu\tans_pop=%zu\n",
+                label, carto_regime_name(r), n,
+                (size_t)((CartoWide)n * milli / tot_steps),
+                q16_milli_per(m->flow_bits_q16[r], n),
+                q16_milli_per(m->arc_bits_q16[r], n),
+                m->zero_flow[r], m->ans_pushes[r], m->ans_pops[r]);
+    }
+    fprintf(out, "PHASE_LOCK\t%s\tmi_mb=%zu", label, q16_milli_per(carto_phase_mi_q16(m), 1));
+    for (size_t p = 0; p < CARTO_PHASES; p++)
+        fprintf(out, "\t%s=%zu,%zu,%zu", carto_phase_name(p),
+                m->phase_regime[p][CARTO_LAMINAR],
+                m->phase_regime[p][CARTO_STRUCTURAL],
+                m->phase_regime[p][CARTO_COMMIT_FORK]);
+    fputc('\n', out);
+
+    fprintf(out, "RUNS\t%s\tlam=", label);
+    for (size_t b = 0; b < CARTO_RUN_BINS; b++) fprintf(out, "%s%zu", b ? "," : "", m->lam_run[b]);
+    fprintf(out, "\tfork_gap=");
+    for (size_t b = 0; b < CARTO_RUN_BINS; b++) fprintf(out, "%s%zu", b ? "," : "", m->fork_gap[b]);
+    fputc('\n', out);
+
+    fprintf(out, "WARP\t%s\tsteps=%zu\ttruth=%zu\ttv_pm=%zu\thelp_n=%zu\thelp_mb=%zu\tharm_n=%zu\tharm_mb=%zu\tkirchhoff_err=%zu\n",
+            label, c->steps, c->truth_steps,
+            wave_milli_per(c->warp_tv_hi, c->warp_tv_lo, c->steps, wave),
+            c->warp_help_steps, q16_milli_per(c->warp_help_q16, c->truth_steps),
+            c->warp_harm_steps, q16_milli_per(c->warp_harm_q16, c->truth_steps),
+            c->kirchhoff_mismatch);
+
+    for (size_t a = 0; a < CARTO_ORGANS; a++) {
+        if (!c->active_steps[a]) continue;
+        fprintf(out, "ORGAN\t%s\t%s\tact=%zu\tloud_pm=%zu\tact_loud_pm=%zu\tpeak_pm=%zu\tlam_pm=%zu\tstr_pm=%zu\tfork_pm=%zu\thelp_n=%zu\thelp_mb=%zu\tharm_n=%zu\tharm_mb=%zu\n",
+                label, carto_organ_name(a), c->active_steps[a],
+                wave_milli_per(c->loud_hi[a], c->loud_lo[a], c->steps, wave),
+                wave_milli_per(c->loud_hi[a], c->loud_lo[a], c->active_steps[a], wave),
+                wave_milli_per(0, c->peak_loud[a], 1, wave),
+                wave_milli_per(c->loud_reg_hi[a][CARTO_LAMINAR], c->loud_reg_lo[a][CARTO_LAMINAR], m->steps[CARTO_LAMINAR], wave),
+                wave_milli_per(c->loud_reg_hi[a][CARTO_STRUCTURAL], c->loud_reg_lo[a][CARTO_STRUCTURAL], m->steps[CARTO_STRUCTURAL], wave),
+                wave_milli_per(c->loud_reg_hi[a][CARTO_COMMIT_FORK], c->loud_reg_lo[a][CARTO_COMMIT_FORK], m->steps[CARTO_COMMIT_FORK], wave),
+                c->help_steps[a], q16_milli_per(c->help_bits_q16[a], c->truth_steps),
+                c->harm_steps[a], q16_milli_per(c->harm_bits_q16[a], c->truth_steps));
+    }
+
+    for (size_t a = 0; a < CARTO_ORGANS; a++) {
+        for (size_t b = a + 1; b < CARTO_ORGANS; b++) {
+            size_t idx = carto_pair_index(a, b);
+            if (!c->pair_coact[idx]) continue;
+            size_t fpm = wave_milli_per(c->pair_fric_hi[idx], c->pair_fric_lo[idx], c->steps, wave);
+            size_t apm = wave_milli_per(c->pair_align_hi[idx], c->pair_align_lo[idx], c->steps, wave);
+            if (!fpm && !apm) continue;
+            fprintf(out, "PAIR\t%s\t%s\t%s\tcoact=%zu\tfric_pm=%zu\talign_pm=%zu\tcoact_fric_pm=%zu\n",
+                    label, carto_organ_name(a), carto_organ_name(b),
+                    c->pair_coact[idx], fpm, apm,
+                    wave_milli_per(c->pair_fric_hi[idx], c->pair_fric_lo[idx], c->pair_coact[idx], wave));
+        }
+    }
+}

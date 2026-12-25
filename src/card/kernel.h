@@ -21,14 +21,14 @@ static inline word thread_count(void) {  /* how many threads the launch has: a l
     return (word)__nvvm_read_ptx_sreg_nctaid_x() * (word)__nvvm_read_ptx_sreg_ntid_x();
 }
 #else
-extern word card_lane, card_lanes;
+extern size_t card_lane, card_lanes;
 #define KERNEL void
 #define CARD_RUN(kernel, Operands) \
     static void kernel##_lane(void *const *operands) { kernel(*(const Operands *)operands[0]); }
 #define CARD_STOP() refuse("a lane past its span") /* the stand-in stops where the card would */
 
-static inline word thread_index(void) { return card_lane; }
-static inline word thread_count(void) { return card_lanes; }
+static inline word thread_index(void) { return (word)card_lane; }
+static inline word thread_count(void) { return (word)card_lanes; }
 #endif
 
 #endif

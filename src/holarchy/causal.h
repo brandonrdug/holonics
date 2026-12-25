@@ -110,9 +110,15 @@ typedef struct {
 } CausalGate;
 
 typedef struct {
+    size_t sym[1 + 1]; /* rest symbol + 1 (0 = unused), ordered by count/weight */
+    size_t cnt[1 + 1];
+} CausalRest;
+
+typedef struct {
     size_t counts[1 + 1][CF_DELAY_BINS][CF_OUTCOMES];
     size_t end_counts[1 + 1][CF_END_KINDS];
     size_t exit_counts[1 + 1][CF_EXIT_KINDS];
+    CausalRest end_rest[1 + 1];
 } CausalLaw;
 
 /* Common-exposure frontier law (ContinuationEvidence.lean: L(H), U(H), complement, projection).
@@ -138,6 +144,9 @@ typedef struct {
     size_t op_end[CF_CONT_OPS][CF_END_KINDS];
     size_t dest_end[CF_CONT_OPS][CF_END_KINDS];
     size_t dest_exit[CF_CONT_OPS][CF_EXIT_KINDS];
+    CausalRest actor_rest;
+    CausalRest op_rest[CF_CONT_OPS];
+    CausalRest dest_rest[CF_CONT_OPS];
 } CausalContAction;
 
 /* Auditable trace of the latest continuation proposal (separate gate, actor, op, dest pressure). */
@@ -216,6 +225,7 @@ typedef struct {
     size_t active_reg, active_pos, remaining;
     size_t active_end[CF_END_KINDS];
     size_t active_exit[CF_EXIT_KINDS];
+    CausalRest active_rest;
     size_t exit_law[CF_MAX_OPEN];
     size_t exit_side[CF_MAX_OPEN];
     size_t n_exit_pend;
@@ -232,9 +242,9 @@ typedef struct {
     size_t snap_act_pre[CF_CONT_SIDES];
     size_t snap_out_rel, snap_out_pre;
     size_t snap_unc_rel, snap_unc_pre;
-    size_t snap_actor_reg, snap_actor_end;
-    size_t snap_op_id, snap_op_end;
-    size_t snap_dest_reg, snap_dest_end;
+    size_t snap_actor_reg, snap_actor_end, snap_actor_sym;
+    size_t snap_op_id, snap_op_end, snap_op_sym;
+    size_t snap_dest_reg, snap_dest_end, snap_dest_sym;
     /* Active phased joint continuation hypothesis with separated conditional pressure
      * and runtime-only precision-weighted multi-operator vocation flock (GenerativeFlock.lean). */
     size_t cont_phase, cont_origin, cont_actor, cont_op, cont_dest, cont_pos;
@@ -243,6 +253,7 @@ typedef struct {
     size_t cont_op_end[CF_END_KINDS];
     size_t cont_end[CF_END_KINDS];
     size_t cont_exit[CF_EXIT_KINDS];
+    CausalRest cont_actor_rest, cont_op_rest, cont_rest;
     size_t cont_n_ops, cont_op_other_w, cont_last_wave;
     size_t cont_ops[CF_CONT_OPS];
     size_t cont_op_w[CF_CONT_OPS];
@@ -252,6 +263,8 @@ typedef struct {
     size_t cont_op_ends[CF_CONT_OPS][CF_END_KINDS];
     size_t cont_dest_ends[CF_CONT_OPS][CF_END_KINDS];
     size_t cont_dest_exits[CF_CONT_OPS][CF_EXIT_KINDS];
+    CausalRest cont_op_rests[CF_CONT_OPS];
+    CausalRest cont_dest_rests[CF_CONT_OPS];
     size_t cont_exit_act[CF_CONT_EXIT_MAX];
     size_t cont_exit_gen[CF_CONT_EXIT_MAX];
     size_t cont_exit_slot[CF_CONT_EXIT_MAX];

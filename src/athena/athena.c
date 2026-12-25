@@ -38,9 +38,8 @@ void athena_init(Athena *a, Crew *crew, Card *card, Made made) {
     Holarchy *h = &a->h;
     holarchy_init(h, made.levels), holarchy_surfaces(h, crew, card);
     counters_init(&a->cs, OCTETS), steps_init(&a->st, OCTETS), a->st.crew = crew; /* a stretch's tries learn on every core */
-    const char *why = "";
-    a->eye = made.sight && made.places > 1 && card && card_processors(card) > 1 ? card_open(&why) : NULL; /* the rings' own: they
-                                                                                    * hear in order beside the places */
+    a->eye = made.sight && made.places > 1 && card && card_processors(card) > 1 ? card_stream(card) : NULL; /* the rings' own stream: they
+                                                                                    * hear in order beside the places on the same context */
     simplex_init(&a->mouth, NULL), rings_init(&a->rings, made.kinds, &a->mouth, a->eye ? a->eye : card), a->rings.first = made.first; /* with a
                                                                                     * card, every figure scores a turn there at once */
     a->rings.crew = crew;
@@ -261,6 +260,7 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     for (size_t k = 0; k < places; k++) most = at[k + 1] - at[k] > most ? at[k + 1] - at[k] : most;
     if (a->card) holarchy_lay(h, a->card);
     size_t spent = 0, counted = 0, W = hold_lg((size_t)1 << (SPAN_PLACES >> 1)), from = 0; /* the bits a letter, the second half of the moments */
+    memset(&a->hear_mob, 0, sizeof a->hear_mob);
     if (a->load_from) {
         FILE *lf = fopen(a->load_from, "rb");
         if (!lf || fread(&from, sizeof from, 1, lf) != 1) refuse("a holarchy to load");
@@ -300,7 +300,12 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
             if (a->log) fprintf(a->log, "saved after moment %zu to %s\n", t, a->save_to);
             exit(0);
         }
-        for (size_t i = 0; t >= most >> 1 && i < m; i++, counted++) spent += h->lv[0].out[i].flow ? W - hold_lg(h->lv[0].out[i].flow) : W + ((size_t)1 << HOLD_FRACTION);
+        size_t wave0 = h->lv[0].m.wave;
+        for (size_t i = 0; t >= most >> 1 && i < m; i++, counted++) {
+            size_t fl = h->lv[0].out[i].flow;
+            spent += fl ? W - hold_lg(fl) : W + ((size_t)1 << HOLD_FRACTION);
+            carto_hear_bulk(&a->hear_mob, fl, wave0, CARTO_PHASE_OTHER);
+        }
         if ((t + 1) % ((most >> 1 >> 1 >> 1 >> 1) + 1) == 0) { /* her way along, a sixteenth at a time */
             if (bare && a->budget && a->log)
                 fprintf(a->log, "heard to moment %zu of %zu in %zu ms, vertices %zu and %zu\n", t + 1, most, now_ms(a) - t1, h->lv[0].m.n_v, h->n > 1 ? h->lv[1].m.n_v : 0);
@@ -442,6 +447,14 @@ void athena_load(Athena *a, const char *path) {
 void athena_bound(Athena *a, size_t budget, size_t deep) {
     a->budget = budget, a->deep_most = deep;
     for (size_t k = 0; k < a->h.n; k++) a->h.lv[k].m.deep_most = deep;
+    size_t places = a->made.places ? a->made.places : 1;
+    if (budget) {
+        a->h.lend_most = budget / places >> 1 >> 1 >> 1;
+        a->h.hold.window = a->h.stretch_most = a->h.lend_most << 1 << 1;
+        a->h.hold.whole = a->h.here;
+    } else {
+        a->h.lend_most = a->h.stretch_most = a->h.hold.window = 0;
+    }
     if (a->st.calibrated) {
         /* The number of finest distinctions is limited by room, not
          * by the length of a training file. A contact has two counts

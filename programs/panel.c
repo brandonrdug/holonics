@@ -257,6 +257,18 @@ enum { GAUGE_HER, GAUGE_HER_N, GAUGE_WORLD, GAUGE_WORLD_N, GAUGE_HER_ZERO, GAUGE
  * nothing can introduce a port for a formerly unseen symbol. A
  * successor may not be present until after its price is read. */
 enum { BACK, HEARD, SAID };
+static size_t carto_phase_of(const Holarchy *h, size_t prev_sym, bool at_start) {
+    if (at_start) return CARTO_PHASE_REST;
+    const Registers *r = h->binder;
+    if (r && prev_sym < r->kinds && r->rest && r->rest[prev_sym]) return CARTO_PHASE_REST;
+    if (prev_sym < h->n_cut0) {
+        size_t c = h->cut0[prev_sym];
+        if (c == CUT_SEP) return CARTO_PHASE_SEP;
+        if (c == CUT_WORD) return CARTO_PHASE_WORD;
+    }
+    return CARTO_PHASE_OTHER;
+}
+
 static void ask_gauged(void *ctx, size_t i, unsigned char *out) {
     const Gauged *g = ctx;
     size_t ways = g->p->choices ? 3 : 2, way = i % ways;
@@ -294,11 +306,29 @@ static void ask_gauged(void *ctx, size_t i, unsigned char *out) {
              * Follow a symbol only after measuring both quantities. */
             Holarchy *h = &g->a->h;
             panel_afresh(g->a), holarchy_reset(h);
-            for (const char *c = prompt; *c; c++) holarchy_hear(h,(unsigned char)*c);
+            Carto carto;
+            bool do_carto = g->p->carto != NULL;
+            if (do_carto) carto_init(&carto);
+            size_t prev_sym = 0;
+            bool at_start = true;
+            for (const char *c = prompt; *c; c++) {
+                prev_sym = (unsigned char)*c, at_start = false;
+                holarchy_hear(h, prev_sym);
+            }
+            if (do_carto) carto_attach(&carto, h), carto_begin_passage(&carto, h);
             for (size_t j = 0; j < n; j++) {
+                size_t ph = do_carto ? carto_phase_of(h, prev_sym, at_start) : 0;
                 Choice choice = {.symbol=sym[j]};
                 holarchy_clamp(h,&choice);
+                if (do_carto) carto_step_truth(&carto, h, sym[j], ph);
+                prev_sym = sym[j], at_start = false;
                 *record++ = choice.flow, *record++ = choice.arc;
+            }
+            if (do_carto) {
+                carto_detach(&carto, h);
+                carto_flush_runs(&carto.sum.mob);
+                memcpy((size_t *)out + GAUGE_WORDS + ROW_BYTES * 2, &carto.sum, sizeof carto.sum);
+                carto_free(&carto);
             }
         }
     }
@@ -478,10 +508,14 @@ static void gauge(Athena *a, const Panel *p, char (*line)[4096], size_t n_rows, 
         }
         fflush(log);
     }
-    size_t ways = p->choices ? 3 : 2, fields = GAUGE_WORDS + (p->choices ? ROW_BYTES*2 : p->prices ? ROW_BYTES : 0);
+    size_t ways = p->choices ? 3 : 2;
+    size_t carto_words = p->carto ? (sizeof(CartoSummary) + sizeof(size_t) - 1) / sizeof(size_t) : 0;
+    size_t fields = GAUGE_WORDS + (p->choices ? ROW_BYTES*2 : p->prices ? ROW_BYTES : 0) + carto_words;
     size_t tasks = hold_product(n_g,ways,"a gauge's passages");
     size_t *got = n_g ? (size_t *)asked_apart(a, p->forks, tasks, 0, 0, 1, fields * sizeof(size_t), ask_gauged, &gd) : NULL;
     size_t (*by_kind)[GAUGE_WORDS + 1] = calloc(kinds_cap, sizeof *by_kind), *first = calloc(kinds_cap, sizeof *first);
+    CartoSummary *kind_carto = p->carto ? calloc(kinds_cap, sizeof *kind_carto) : NULL;
+    CartoSummary all_carto = {0};
     for (size_t i = 0; i < n_g; i++) {
         size_t *x = got + (i*ways+HEARD)*fields, len = strcspn(line[row[i]], ":\t");
         for (size_t j = 0; j < GAUGE_WORDS; j++) x[j] += got[(i*ways+BACK)*fields+j];
@@ -515,6 +549,12 @@ static void gauge(Athena *a, const Panel *p, char (*line)[4096], size_t n_rows, 
         if (k == n_kinds) first[n_kinds++] = row[i];
         for (size_t q = 0; q < GAUGE_WORDS; q++) by_kind[k][q] += x[q];
         by_kind[k][GAUGE_WORDS]++;
+        if (p->carto && p->choices && x[GAUGE_WORLD_N]) {
+            CartoSummary row_sum;
+            memcpy(&row_sum, got + (i*ways+SAID)*fields + GAUGE_WORDS + ROW_BYTES * 2, sizeof row_sum);
+            carto_merge(&kind_carto[k], &row_sum);
+            carto_merge(&all_carto, &row_sum);
+        }
     }
     for (size_t k = 0; k < n_kinds; k++) {
         const size_t *b = by_kind[k];
@@ -522,6 +562,20 @@ static void gauge(Athena *a, const Panel *p, char (*line)[4096], size_t n_rows, 
                 line[first[k]], b[GAUGE_WORDS], b[GAUGE_HER_N] ? (b[GAUGE_HER] / b[GAUGE_HER_N] * 1000) >> HOLD_FRACTION : 0, b[GAUGE_HER_N]);
         if (b[GAUGE_WORLD_N]) fprintf(log, ", the world's own going-on=%zu of %zu", (b[GAUGE_WORLD] / b[GAUGE_WORLD_N] * 1000) >> HOLD_FRACTION, b[GAUGE_WORLD_N]);
         fprintf(log, ", zero-flow=%zu world-zero=%zu raster-octets=%zu\n", b[GAUGE_HER_ZERO], b[GAUGE_WORLD_ZERO], b[GAUGE_PIXELS]);
+    }
+    if (p->carto) {
+        FILE *cf = fopen(p->carto, "w");
+        if (!cf) refuse("a cartography report file");
+        for (size_t k = 0; k < n_kinds; k++) {
+            size_t len = strcspn(line[first[k]], ":\t");
+            char kname[256];
+            if (len >= sizeof kname) len = sizeof kname - 1;
+            memcpy(kname, line[first[k]], len), kname[len] = 0;
+            carto_write_tsv(&kind_carto[k], cf, kname);
+        }
+        carto_write_tsv(&all_carto, cf, "ALL");
+        fclose(cf);
+        free(kind_carto);
     }
     if (got) munmap(got, tasks * fields * sizeof(size_t) + 1);
     free(row), free(by_kind), free(first);

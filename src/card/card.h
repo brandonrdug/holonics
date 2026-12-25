@@ -18,6 +18,7 @@ typedef struct Card Card;
 typedef struct { const char *name; void (*lane)(void *const *operands); } CardLane; /* a kernel as the stand-in runs it */
 
 Card *card_open(const char **why);                         /* NULL, with the reason, where no card answers */
+Card *card_stream(Card *parent);                           /* an independent non-blocking stream sharing parent's context */
 Card *card_here(void);                                    /* the processor standing in for the card: its memory, each kernel
                                                            * the module's own C run lane after lane; for checking anywhere */
 void card_close(Card *c);
@@ -50,5 +51,6 @@ size_t card_mark(const Card *c);                           /* stream position of
 void card_wait_for(Card *c, size_t mark);                  /* wait only if the card has not yet synced past `mark` */
 size_t card_waited(const Card *c, size_t *launches, size_t *nanoseconds); /* the cores' seconds waiting on it, and nanoseconds round
                                                            * the word (seconds times 10^9 and them, round the word, is the whole); its launches */
+void card_io_bytes(const Card *c, size_t *htod, size_t *dtoh); /* total host->card and card->host octets crossed on this handle */
 
 #endif

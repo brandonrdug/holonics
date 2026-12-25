@@ -3632,11 +3632,187 @@ static void check_phase15(void) {
     }
 }
 
+static void check_stage19(bool use_card) {
+    const char *why = NULL;
+    Card *card = use_card ? card_open(&why) : card_here();
+    if (!card) refuse(why ? why : "stage 19 card_open failed");
+    Crew *crew = crew_open(2);
+    Made mk = {2, 2, 0, 0, false, true, false};
+
+    /* 1. Multi-operator flock mid-continuation save/reload parity (causa7) + CausalRest
+     * empirical two-rest disambiguation (zero hardcoded ASCII) + athena_bound reload check. */
+    Athena a;
+    athena_init(&a, crew, card, mk);
+    athena_know(&a, NULL, NULL);
+    athena_bound(&a, 65536, 64);
+    if (!a.h.lend_most || !a.h.stretch_most || !a.h.hold.window) refuse("stage19: athena_bound did not set bounds");
+
+    size_t cap = 1 << 19, slen = 0;
+    char *stream = malloc(cap);
+    if (!stream) refuse("stage19 stream alloc");
+    static const char *const lead[8] = {"The", "An", "One", "Each", "Some", "This", "That", "Every"};
+    static const char *const nouns[16] = {
+        "river", "stone", "cloud", "table", "clock", "bridge", "garden", "window",
+        "letter", "silver", "harbor", "forest", "candle", "mirror", "meadow", "lantern"
+    };
+    static const char *const verbs[12] = {
+        "held", "took", "saw", "ran", "kept", "built",
+        "dug", "won", "lit", "drew", "cut", "met"
+    };
+    static const char *const preps[8] = {"near", "over", "under", "beside", "beyond", "within", "across", "around"};
+    for (size_t i = 0; i < 820; i++) {
+        const char *l0 = lead[i & 7], *l1 = lead[(i + 3) & 7];
+        const char *n0 = nouns[(i * 3) & 15], *n1 = nouns[(i * 5 + 1) & 15];
+        const char *n2 = nouns[(i * 7 + 2) & 15], *n3 = nouns[(i * 11 + 3) & 15];
+        const char *v0 = verbs[i % 12], *v1 = verbs[(i * 5 + 1) % 12];
+        const char *p0 = preps[(i * 3) & 7], *p1 = preps[(i * 5 + 2) & 7];
+        int k = snprintf(stream + slen, cap - slen,
+                         "%s %s %s %s %s. %s %s %s %s %s\n\n",
+                         l0, n0, v0, p0, n1, l1, n2, v1, p1, n3);
+        if (k > 0) slen += (size_t)k;
+        if (i >= 180 && (i % 2 == 0)) {
+            size_t j = (i - 180) / 2;
+            char ga[8] = {'G', 'a', (char)('a' + (j / 26) % 26), (char)('a' + j % 26), 0};
+            char gb[8] = {'R', 'b', (char)('a' + (j / 26) % 26), (char)('a' + j % 26), 0};
+            char gc[8] = {'H', 'c', (char)('a' + (j / 26) % 26), (char)('a' + j % 26), 0};
+            char gd[8] = {'K', 'd', (char)('a' + (j / 26) % 26), (char)('a' + j % 26), 0};
+            const char *v = (j & 1) ? "greeted" : "thanked";
+            k = snprintf(stream + slen, cap - slen,
+                         "%s gave the book to %s. %s %s %s. %s lent the book to %s\n%s paid %s\n\n",
+                         ga, gb, gb, v, ga, gc, gd, gd, gc);
+            if (k > 0) slen += (size_t)k;
+        }
+    }
+    for (size_t i = 0; i < slen; i++) athena_hear(&a, (unsigned char)stream[i]);
+    free(stream);
+    athena_weigh(&a);
+
+    /* Ensure both '.' and '\n' were discovered as rest symbols without ASCII hardcoding. */
+    if (!a.reg.rest || !a.reg.rest['.'] || !a.reg.rest['\n'])
+        refuse("stage19: expected both '.' and '\\n' discovered as rests");
+
+    /* Check CausalRest disambiguation on unseen names:
+     * gave->thanked/greeted ends with '.', lent->paid ends with '\n'. */
+    holarchy_ask(&a.h, true);
+    const char *p_dot = "Zoro gave the book to Kora. Kora thanked ";
+    const char *p_nl  = "Zoro lent the book to Kora\nKora paid ";
+    const char *targ = "Zoro";
+    Choice c_dot_dot = {.symbol = '.'}, c_dot_nl = {.symbol = '\n'};
+    holarchy_reset(&a.h);
+    for (const char *c = p_dot; *c; c++) athena_hear(&a, (unsigned char)*c);
+    for (const char *c = targ; *c; c++) { Choice ch = {.symbol = (unsigned char)*c}; holarchy_clamp(&a.h, &ch); }
+    holarchy_clamp(&a.h, &c_dot_dot);
+    holarchy_reset(&a.h);
+    for (const char *c = p_dot; *c; c++) athena_hear(&a, (unsigned char)*c);
+    for (const char *c = targ; *c; c++) { Choice ch = {.symbol = (unsigned char)*c}; holarchy_clamp(&a.h, &ch); }
+    holarchy_clamp(&a.h, &c_dot_nl);
+    if (c_dot_dot.flow <= c_dot_nl.flow) refuse("stage19: CausalRest did not prefer '.' after gave/thanked");
+
+    Choice c_nl_nl = {.symbol = '\n'}, c_nl_dot = {.symbol = '.'};
+    holarchy_reset(&a.h);
+    for (const char *c = p_nl; *c; c++) athena_hear(&a, (unsigned char)*c);
+    for (const char *c = targ; *c; c++) { Choice ch = {.symbol = (unsigned char)*c}; holarchy_clamp(&a.h, &ch); }
+    holarchy_clamp(&a.h, &c_nl_nl);
+    holarchy_reset(&a.h);
+    for (const char *c = p_nl; *c; c++) athena_hear(&a, (unsigned char)*c);
+    for (const char *c = targ; *c; c++) { Choice ch = {.symbol = (unsigned char)*c}; holarchy_clamp(&a.h, &ch); }
+    holarchy_clamp(&a.h, &c_nl_dot);
+    if (c_nl_nl.flow <= c_nl_dot.flow) refuse("stage19: CausalRest did not prefer '\\n' after lent/paid");
+
+    /* Check Carto zero-drift parity + exact Kirchhoff conservation on a multi-byte continuation. */
+    const char *want = "thanked Zoro. ";
+    Choice base_ch[32], carto_ch[32];
+    size_t wlen = strlen(want);
+    holarchy_reset(&a.h);
+    const char *q_pre = "Zoro gave the book to Kora. Kora ";
+    for (const char *c = q_pre; *c; c++) athena_hear(&a, (unsigned char)*c);
+    for (size_t i = 0; i < wlen; i++) {
+        base_ch[i] = (Choice){.symbol = (unsigned char)want[i]};
+        holarchy_clamp(&a.h, &base_ch[i]);
+    }
+
+    Carto carto;
+    carto_init(&carto);
+    holarchy_reset(&a.h);
+    for (const char *c = q_pre; *c; c++) athena_hear(&a, (unsigned char)*c);
+    carto_attach(&carto, &a.h);
+    carto_begin_passage(&carto, &a.h);
+    for (size_t i = 0; i < wlen; i++) {
+        carto_ch[i] = (Choice){.symbol = (unsigned char)want[i]};
+        holarchy_clamp(&a.h, &carto_ch[i]);
+        carto_step_truth(&carto, &a.h, (unsigned char)want[i], i ? CARTO_PHASE_WORD : CARTO_PHASE_SEP);
+        if (carto_ch[i].flow != base_ch[i].flow || carto_ch[i].arc != base_ch[i].arc)
+            refuse("stage19: Carto altered flow or arc");
+    }
+    carto_detach(&carto, &a.h);
+    carto_flush_runs(&carto.sum.mob);
+    if (carto.sum.comma.kirchhoff_mismatch) refuse("stage19: Kirchhoff conservation mismatch");
+    if (carto.sum.comma.steps != wlen) refuse("stage19: wrong Carto step count");
+    size_t mob_tot = carto.sum.mob.steps[0] + carto.sum.mob.steps[1] + carto.sum.mob.steps[2];
+    if (mob_tot != wlen) refuse("stage19: wrong Carto mobility count");
+    if (!carto.sum.comma.active_steps[CARTO_ORG_CAUSAL]) refuse("stage19: Carto missed active Causal organ");
+    carto_free(&carto);
+
+    /* Mid-continuation multi-op flock save/reload byte-exact parity (causa7). */
+    holarchy_ask(&a.h, false);
+    holarchy_reset(&a.h);
+    for (const char *c = q_pre; *c; c++) athena_hear(&a, (unsigned char)*c);
+    holarchy_ask(&a.h, true);
+    /* Clamp byte 0 of 'thanked' to enter CF_CONT_OP mid-word with active multi-op flock. */
+    Choice first_b = {.symbol = 't'};
+    holarchy_clamp(&a.h, &first_b);
+    CausalPlace *cp1 = &a.cf.places[0];
+    if (cp1->cont_phase != CF_CONT_OP || !cp1->cont_n_ops)
+        refuse("stage19: expected active CF_CONT_OP multi-op flock");
+    holarchy_ask(&a.h, false);
+
+    char tmp_path[128];
+    snprintf(tmp_path, sizeof tmp_path, "/tmp/holonics_stage19_%ld.state", (long)getpid());
+    athena_save(&a, tmp_path);
+
+    Athena a2;
+    athena_init(&a2, crew, card, mk);
+    athena_know(&a2, NULL, NULL);
+    athena_load(&a2, tmp_path);
+    unlink(tmp_path);
+
+    if (a2.h.lend_most != a.h.lend_most || a2.h.stretch_most != a.h.stretch_most || a2.h.hold.window != a.h.hold.window)
+        refuse("stage19: reloaded athena_bound mismatch");
+    CausalPlace *cp2 = &a2.cf.places[0];
+    if (cp2->cont_phase != cp1->cont_phase || cp2->cont_n_ops != cp1->cont_n_ops || cp2->cont_op_other_w != cp1->cont_op_other_w)
+        refuse("stage19: causa7 flock state lost on reload");
+    for (size_t j = 0; j < cp1->cont_n_ops; j++)
+        if (cp2->cont_ops[j] != cp1->cont_ops[j] || cp2->cont_op_w[j] != cp1->cont_op_w[j])
+            refuse("stage19: causa7 op entry mismatch on reload");
+
+    holarchy_ask(&a.h, true);
+    holarchy_ask(&a2.h, true);
+    for (size_t i = 0; i < 16; i++) {
+        size_t s1 = athena_say(&a), s2 = athena_say(&a2);
+        if (s1 != s2) refuse("stage19: mid-op continuation diverged after reload");
+    }
+    holarchy_ask(&a.h, false);
+    holarchy_ask(&a2.h, false);
+
+    /* Verify card_stream opens and closes cleanly on both CPU stand-in and live GPU. */
+    Card *st = card_stream(card);
+    if (!st) refuse("stage19: card_stream returned NULL");
+    size_t htod = 0, dtoh = 0;
+    card_io_bytes(card, &htod, &dtoh);
+    card_close(st);
+
+    athena_free(&a2);
+    athena_free(&a);
+    crew_close(crew);
+    card_close(card);
+}
+
 int main(int argc,char **argv) {
     if (argc==3 && !strcmp(argv[1],"check") && !strcmp(argv[2],"card")) {
         check_stage9c(true);
         check_stage10(true);
         check_stage11c(true);
+        check_stage19(true);
         return 0;
     }
     if (argc==2 && !strcmp(argv[1],"check")) {
@@ -3660,6 +3836,7 @@ int main(int argc,char **argv) {
         check_phase13();
         check_phase14();
         check_phase15();
+        check_stage19(false);
         return 0;
     }
     if (argc<3 || argc>3+LAWS)

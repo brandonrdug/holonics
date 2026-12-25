@@ -14,6 +14,7 @@ typedef struct {
     size_t shown_n[2];
     const char *judge;         /* named rasters: the judge of her drawings outside her (none: no judge) */
     const char *drawn;         /* her drawings as a picture (PGM; none: none) */
+    const char *carto;         /* non-averaging morphodynamic cartography TSV output (none: off) */
     bool taught;               /* after asking each shown raster apart, she is shown them in turn and taught, as she was before */
     size_t forks;              /* the questions asked over so many processes at once (nought: every core's) */
     /* The laboratory's tracer: whether a row labelled so is traced, in which case it hears the prompt itself; and what she said. */

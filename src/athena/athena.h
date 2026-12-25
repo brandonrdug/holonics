@@ -14,6 +14,7 @@
 #define ATHENA_H
 
 #include "holarchy/holarchy.h"
+#include "athena/carto.h"
 #include "ring/ring.h"
 #include "transport/hearing.h"
 
@@ -73,6 +74,7 @@ typedef struct Athena {
     Hearing comparisons, *hearing; /* owned here on the instance, borrowed by the laboratory */
     Membrane membrane;             /* live cross-modal contact diffusion membrane */
     Cadence entrances;
+    CartoMobility hear_mob;        /* zero-extra-PCIe stratified mobility of the last bulk hearing */
 } Athena;
 
 /* Her organs made on `made`, none of them yet a knower: the laboratory may set their fields before athena_know. */

@@ -251,6 +251,9 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
         size_t to = n - from > each ? from + each : n;
         to = segment_end(buf, n, to, P);
         size_t t0 = now_ms();
+        size_t htod0 = 0, dtoh0 = 0, e_htod0 = 0, e_dtoh0 = 0;
+        card_io_bytes(card, &htod0, &dtoh0);
+        card_io_bytes(a->eye, &e_htod0, &e_dtoh0);
         fprintf(stderr, "athena: before the segment the cores hold %zu MB\n", resident_mb());
         athena_hear_places(a, buf + from, to - from);
         fprintf(stderr, "athena: after it, her levels back from the card, %zu MB\n", resident_mb());
@@ -270,9 +273,19 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
         (void)madvise(buf + lo, to - lo, MADV_DONTNEED), (void)posix_fadvise(fileno(f), (off_t)lo, (off_t)(to - lo), POSIX_FADV_DONTNEED);
         struct rusage ru;
         getrusage(RUSAGE_SELF, &ru);
+        size_t htod1 = 0, dtoh1 = 0, e_htod1 = 0, e_dtoh1 = 0;
+        card_io_bytes(card, &htod1, &dtoh1);
+        card_io_bytes(a->eye, &e_htod1, &e_dtoh1);
+        size_t seg_htod = (htod1 - htod0) + (e_htod1 - e_htod0);
+        size_t seg_dtoh = (dtoh1 - dtoh0) + (e_dtoh1 - e_dtoh0);
+        const CartoMobility *hm = &a->hear_mob;
+        size_t hm_tot = hm->steps[0] + hm->steps[1] + hm->steps[2];
         fprintf(stderr, "athena: heard %s segment %zu (octets %zu to %zu of %zu) in %zu ms, %zu moments; state written; the card's room "
-                        "free %zu MB, the cores' memory at most %zu MB; level 0 %zu vertices\n", path, k, from, to, n, ms, a->moments,
-                card_spare(card) >> 20, (size_t)ru.ru_maxrss >> 10, a->h.lv[0].m.n_v);
+                        "free %zu MB, the cores' memory at most %zu MB; level 0 %zu vertices; pcie htod=%zu MB dtoh=%zu MB; "
+                        "mobility lam=%zu/%zu str=%zu/%zu fork=%zu/%zu\n", path, k, from, to, n, ms, a->moments,
+                card_spare(card) >> 20, (size_t)ru.ru_maxrss >> 10, a->h.lv[0].m.n_v,
+                seg_htod >> 20, seg_dtoh >> 20,
+                hm->steps[CARTO_LAMINAR], hm_tot, hm->steps[CARTO_STRUCTURAL], hm_tot, hm->steps[CARTO_COMMIT_FORK], hm_tot);
         from = to;
     }
     if (atomic_load(&stopping)) fprintf(stderr, "athena: told to stop; her state is the last written whole\n");
@@ -310,6 +323,7 @@ static void run_ask(const char *dir, const char *panel, int argc, char **argv) {
         else if (!strncmp(argv[i], "gauge=", 6)) p.gauged = argv[i] + 6;
         else if (!strncmp(argv[i], "forks=", 6)) p.forks = strtoull(argv[i] + 6, NULL, 10);
         else if (!strncmp(argv[i], "drawn=", 6)) p.drawn = argv[i] + 6;
+        else if (!strncmp(argv[i], "carto=", 6)) p.carto = argv[i] + 6;
         else fprintf(stderr, "athena: a question not known: %s\n", argv[i]), exit(1);
     /* A single stream of unnamed examples can be scored again in
      * sequence. The adaptive pass lives only in this process. */
@@ -377,11 +391,13 @@ static void run_talk(const char *dir) {
         lines++;
         holarchy_reset(&a.h);
         for (const char *c = line; *c; c++) athena_hear(&a, (unsigned char)*c); /* heard at her place, and learned */
+        holarchy_ask(&a.h, true);
         for (size_t i = 0; i < 256; i++) { /* a line out, followed and not learned */
             size_t y = athena_say(&a);
             if (y == NONE || y == '\n') break;
             putchar(y < 256 ? (int)y : '?');
         }
+        holarchy_ask(&a.h, false);
         putchar('\n'), fflush(stdout);
     }
     free(line);

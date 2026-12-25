@@ -501,6 +501,10 @@ void bridge_apply(void *self, const Simplex *s, size_t *drive) {
     if (!ok_o && !ok_s) return;
     if (!ok_o) memcpy(fb->last_guided, fb->last_base, s->n_ports * sizeof *drive);
     if (!ok_s) memcpy(fb->last_str, fb->last_base, s->n_ports * sizeof *drive);
+    if (s->stage_traced) {
+        s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_BRIDGE_ORD, fb->last_guided);
+        s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_BRIDGE_STR, fb->last_str);
+    }
 
     pool_three(fb, s->n_ports, s->wave, &fb->lower, &fb->upper, &fb->str_w,
                fb->has_ord, fb->has_str, fb->last_base, fb->last_guided, fb->last_str, drive);

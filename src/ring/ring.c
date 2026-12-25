@@ -315,7 +315,7 @@ static void lay(Rings *r) { /* the figures start again over the rings as they no
         for (size_t i = 0, z = r->zones_c = 1; i < r->n_ring; i++) r->zones_c = z = hold_product(z, zones_along(r->ring[i].period), "the zones");
     for (size_t i = 0; i + 1 < digits_of(r); i++) r->contexts = hold_product(r->contexts, r->kinds, "the contexts"), r->band_contexts <<= 1;
     r->bands = 0;
-    for (size_t k = r->kinds - 1; k; k >>= 1) r->bands++;
+    for (size_t k = r->kinds ? r->kinds - 1 : 0; k; k >>= 1) r->bands++;
     r->bands += !r->bands, r->nodes = ((size_t)1 << r->bands) - 1;
     if (r->bands > 1) r->band_contexts *= r->band_contexts; /* below the coarse band, the digits' coarse places too */
     r->on.g_place = card_alloc(r->card, by_place_room(r)), nought_at(r, r->on.g_place, by_place_room(r));

@@ -4134,8 +4134,13 @@ static void resolve(const Simplex *s, size_t *drive) {
         if (s->port_sym[p]-s->band_first < s->banded) band_flow += f;
     }
     if (sum_flow != s->wave || !live || s->wave > (size_t)1 << (SPAN_PLACES >> 1)) refuse("an unbalanced choice");
+    if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_FLOW, s->flow);
     if (live == 1 || (s->accept == s->wave && !s->banded)) {
         for (size_t p = 0; p < s->n_ports; p++) drive[p] = s->flow[p];
+        if (s->stage_traced) {
+            s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_DURATIONS, drive);
+            s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_RELEASE, drive);
+        }
     } else {
         durations(s,drive,live);
         for (size_t p = 0; p < s->n_ports; p++) total += (Wide)s->flow[p]*drive[p];
@@ -4155,18 +4160,28 @@ static void resolve(const Simplex *s, size_t *drive) {
             given = sum(given,drive[p],"the complete choice");
         }
         if (phase || q.phase || given != s->wave) refuse("a choice with a residual phase");
+        if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_DURATIONS, drive);
         /* Back off from the suffix through the local transitions to
          * the original choice. No stage buys a second outside budget. */
         if (s->accept) release_text(s,drive);
+        if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_RELEASE, drive);
     }
     if (s->region) condition_text(s,drive);
+    if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_REGION, drive);
     if (s->local) corroborated(s,drive,s->local);
+    if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_LOCAL, drive);
     if (s->future) corroborated(s,drive,s->future);
+    if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_FUTURE, drive);
     if (s->spell_time) spelling(s,drive);
+    if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_SPELLING, drive);
     if (s->bridge) s->bridge(s->bridge_self,s,drive);
+    if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_BRIDGE_OUT, drive);
     if (s->waiting) depart(s,drive);
+    if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_DEPART, drive);
     if (s->entry_limit) settle_entry(s,drive);
+    if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_ENTRY, drive);
     if (s->forbid) guard_closed(s,drive);
+    if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_GUARD, drive);
     if (s->drive_traced) s->drive_traced(s->drive_trace_self,s,drive);
 }
 

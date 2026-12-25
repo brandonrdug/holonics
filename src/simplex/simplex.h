@@ -414,11 +414,30 @@ typedef struct Simplex {
                                   * by itself, shared by their flows */
     void (*bridge)(void *self, const struct Simplex *s, size_t *drive); /* age-0 upper-level bridge before depart/guard */
     void *bridge_self;
+    void (*stage_traced)(void *self, const struct Simplex *s, size_t stage, const size_t *drive); /* read-only observer across resolve() stages */
+    void *stage_trace_self;
     void (*drive_traced)(void *self, const struct Simplex *s, const size_t *drive); /* read-only observer of final resolved drive */
     void *drive_trace_self;
     void (*traced)(void *self, struct Simplex *s); /* a reader of the flow she writes from, before the mouth (on the cores), and its self */
     void *trace_self;
 } Simplex;
+
+enum {
+    SIMPLEX_STAGE_FLOW = 0,
+    SIMPLEX_STAGE_DURATIONS,
+    SIMPLEX_STAGE_RELEASE,
+    SIMPLEX_STAGE_REGION,
+    SIMPLEX_STAGE_LOCAL,
+    SIMPLEX_STAGE_FUTURE,
+    SIMPLEX_STAGE_SPELLING,
+    SIMPLEX_STAGE_BRIDGE_ORD,
+    SIMPLEX_STAGE_BRIDGE_STR,
+    SIMPLEX_STAGE_BRIDGE_OUT,
+    SIMPLEX_STAGE_DEPART,
+    SIMPLEX_STAGE_ENTRY,
+    SIMPLEX_STAGE_GUARD,
+    SIMPLEX_STAGES
+};
 
 /* The card's operands for the face sweep (simplex.c and simplex.card.c). */
 typedef struct {
