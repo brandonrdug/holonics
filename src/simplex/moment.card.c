@@ -838,12 +838,12 @@ KERNEL simplex_epochs_clear(MomentOps o) { /* lane v: vertex v crossed in no epo
     if (v < o.n_v) at(o.epochs)[v << 1] = NONE, at(o.epochs)[(v << 1) + 1] = 0;
 }
 
-/* A leaf's bin: crossed in one epoch alone first (a burst, Neon's first-order jet: the epochs less one), then the deepest, then
- * the fewest binary places of counts. */
+/* A leaf's bin: fewest binary places of return persistence (epochs * N, smooth multi-epoch weight across Stokes boundaries),
+ * then deepest leaf first so coherent deep domain chains survive compaction rather than backing off into pooled order-1 hubs. */
 static size_t leaf_bin(MomentOps o, size_t v) {
-    size_t epochs = at(o.epochs)[(v << 1) + 1], burst = epochs > 1 ? 1 : 0;
+    size_t epochs = at(o.epochs)[(v << 1) + 1];
     if ((o.cnone && at(o.cnone)[V(v, M_LAST)]) || at(o.cmark)[v] == 1) return 0; /* ending in or starting from a unit spelled by none below */
-    return (burst * (o.cdepth + 1) + o.cdepth - V(v, M_DEPTH)) * (SPAN_PLACES + 1) + places_of(V(v, M_N)) + 1;
+    return (places_of(epochs) + places_of(V(v, M_N))) * (o.cdepth + 1) + (o.cdepth - V(v, M_DEPTH)) + 1;
 }
 
 /* Lane t: below the vertices, vertex t unmarked; below the places, every vertex of place t's wave, the one before and this one,

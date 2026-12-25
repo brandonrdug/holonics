@@ -3513,16 +3513,21 @@ void steps_separate(Steps *s) {
 
 /* Semelparous scaffold dissolution (GenerativeFlock.lean: productive_dissolution):
  * dissolve provably sterile unkept scaffolds during budget compaction while preserving
- * 100% of kept tries, active generalizing tries (foretold > 0), all READ_PLACED tries
- * (for digit discovery and spawn_turned_all), and pair liveness:
+ * 100% of kept tries, active generalizing tries (foretold > 0), uncollided generalizing
+ * READ_PLACED tries (for digit discovery and spawn_turned_all), and pair liveness:
  *  1. Empty READ_PRODUCT shells on unvalued pairs when removing them cannot drop
  *     pair->live to 0 on a pair with ended marks (preserving future mark admission);
- *  2. Strictly sterile unkept READ_WHOLE / READ_TURNED tries with >= 4*bound rows and
- *     zero foretold stretches. */
+ *  2. Dormant unkept READ_TURNED tries with >= 4 rows and zero foretold stretches:
+ *     permanently dissolved via try_dies once n_rows >= bound, or revocably retired
+ *     below bound when pair liveness permits;
+ *  3. Sterile unkept READ_WHOLE / READ_PLACED / READ_TURNED tries with >= 2*bound rows
+ *     and < 25% prediction hit rate ((foretold << 2) < n_rows), preserving uncollided
+ *     generalizing READ_PLACED tries. */
 void steps_compact(Steps *s) {
     if (s->reading || !s->n_pair || !s->n_tries) return;
     size_t bound = hold_places(s->heard);
-    size_t sterile_rows = bound << (1 + 1);
+    size_t sterile_rows = bound << 1;
+    size_t min_turned = 1 + 1 + 1 + 1;
     for (size_t pi = 0; pi < s->n_pair; pi++) {
         Reveals *pair = s->pair + pi;
         if (pair->dead) continue;
@@ -3541,7 +3546,23 @@ void steps_compact(Steps *s) {
                 pair_cache_sync(s, pi);
                 continue;
             }
-            if (t->read >= READ_WHOLE && t->read != READ_PLACED && !t->foretold && t->n_rows >= sterile_rows)
+            if (t->read >= READ_TURNED && !t->foretold && t->n_rows >= min_turned) {
+                if (t->n_rows >= bound) {
+                    try_dies(s, t);
+                } else if (pair->live > 1 || pair->n_pending || !pair->n_ended) {
+                    try_retired(t);
+                    s->n_dead++, pair->live--;
+                    memmove(pair->tries + q, pair->tries + q + 1, (pair->n_tries - q - 1) * sizeof *pair->tries);
+                    pair->n_tries--;
+                    s->free_try = room_for(s->free_try, &s->free_try_cap, s->n_free_try + 1, sizeof *s->free_try);
+                    s->free_try[s->n_free_try++] = which;
+                    pair_cache_sync(s, pi);
+                }
+                continue;
+            }
+            if (t->read >= READ_WHOLE && t->n_rows >= sterile_rows &&
+                (t->foretold << 1 << 1) < t->n_rows &&
+                (t->read != READ_PLACED || t->collided || !t->foretold))
                 try_dies(s, t);
         }
     }

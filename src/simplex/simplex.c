@@ -536,10 +536,13 @@ void simplex_compact(Simplex *s, size_t keep) {
                     for (size_t i = 0; i < len; i++) dead_pre[field_of(&s->fx.r, off + i, F_CHILD)] = true;
                 }
     }
-    size_t n_bins = sum(product(deepest + 1, SPAN_PLACES + 1, "the leaves' bins"), 1, "the leaves' bins"), *bins = nought(n_bins, sizeof *bins), *bin_of = nought(n, sizeof *bin_of);
+    size_t n_bins = sum(product((SPAN_PLACES << 1) + 1, deepest + 1, "the leaves' bins"), 1, "the leaves' bins"), *bins = nought(n_bins, sizeof *bins), *bin_of = nought(n, sizeof *bin_of);
     for (size_t v = 0; v < n; v++)
-        if (!pin[v] && vf(s, v, V_DEPTH) > 1 && !vf(s, v, V_FACE_LEN))
-            bin_of[v] = none && (none[vf(s, v, V_LAST)] || dead_pre[v]) ? 1 : (deepest - vf(s, v, V_DEPTH)) * (SPAN_PLACES + 1) + places_of(vf(s, v, V_N)) + 1 + 1, bins[bin_of[v] - 1]++;
+        if (!pin[v] && vf(s, v, V_DEPTH) > 1 && !vf(s, v, V_FACE_LEN)) {
+            size_t ep = s->epochs && v < s->epochs_n ? s->epochs[(v << 1) + 1] : 1;
+            bin_of[v] = none && (none[vf(s, v, V_LAST)] || dead_pre[v]) ? 1 : (places_of(ep) + places_of(vf(s, v, V_N))) * (deepest + 1) + (deepest - vf(s, v, V_DEPTH)) + 1 + 1;
+            bins[bin_of[v] - 1]++;
+        }
     size_t need = n - keep, b = 0, had = 0;
     while (b + 1 < n_bins && had + bins[b] < need) had += bins[b++];
     for (size_t v = 0; v < n; v++) gone[v] = bin_of[v] && bin_of[v] - 1 <= b;
@@ -801,7 +804,7 @@ static void compact_laid(Simplex *s, size_t keep) {
     card_get(card, lists, o->lists, words(L_WORDS));
     lanes_retire(L);
     size_t deepest = lists[L_DEEPEST], block = (size_t)1 << (SPAN_PLACES >> 1 >> 1), runs = (n + block - 1) / block;
-    size_t n_bins = sum(product(product(deepest + 1, 1 + 1, "the leaves' bins"), SPAN_PLACES + 1, "the leaves' bins"), 1, "the leaves' bins");
+    size_t n_bins = sum(product((SPAN_PLACES << 1) + 1, deepest + 1, "the leaves' bins"), 1, "the leaves' bins");
     size_t room = (n_bins > runs ? n_bins : runs) + 1;
     size_t *bins = nought(room, sizeof *bins);
     o->n_v = n, o->places = P, o->ports = s->n_ports, o->cdepth = deepest, o->cblock = block;
