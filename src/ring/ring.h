@@ -549,15 +549,19 @@ typedef struct {
     bool open;                /* a stretch since it is running (not before the first of the kind, nor past the bound) */
 } Since;
 
+enum { STEPS_WORDS = 1 << 1 << 1, STEPS_GRID = SPAN_PLACES << 1 << 1 };
+
 /* A place's line. What it heard since each rest kind is the line after that kind's last, so a place keeps the last of what it
  * heard (as many as twice the places and one: a stretch longer than the places is passed over) and where each kind last was. */
 typedef struct {
     size_t *heard, heard_cap, clock; /* the last symbols heard here, a ring, and how many have been */
     Since *since;                    /* the kinds heard here, in order: when each was last, whether its stretch runs, its turns */
     size_t n_since, since_cap;
+    unsigned char *since_at;         /* derived O(1) index into since for kinds < STEPS_GRID */
     size_t oldest;                   /* no later than the clock of the earliest kind open here: no gap passes the bound before it */
     Clean *clean;                    /* by pair, in order */
     size_t n_clean, clean_cap;
+    size_t clean_mask[STEPS_WORDS];  /* derived bitset of rests < STEPS_GRID present in clean */
     size_t *line, n_line, line_cap;  /* what was heard or written since the prompt began, for the kept tries */
     Locations *positions;           /* derived from line, empty on a load */
     size_t positions_cap, indexed;
@@ -583,6 +587,7 @@ typedef struct {
     Reveals *pair;                     /* each (rest, reveal) met, made on its first stretch */
     size_t n_pair, pair_cap, *pair_order; /* and in the order of (rest, reveal), found by halving (by rest times kinds and reveal
                                         * the table was the kinds squared, and a level whose kinds are its units could not hold it) */
+    size_t *pair_idx, *pair_skip, pair_grid_k; /* derived O(1) lookup & dead/spent bitset when kinds <= STEPS_GRID */
     size_t *kept, n_kept, kept_cap;    /* the tries kept, in the order kept */
     size_t *told, told_cap;            /* while many places tell: the kept tries by what they foretold, most first (steps_telling) */
     size_t *scale_of, scale_cap, scale_gen, scale_at; /* derived cache of steps_scale(s, z) by rest; rebuilt lazily when scale_gen moves */
