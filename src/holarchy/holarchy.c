@@ -1396,6 +1396,7 @@ void holarchy_lay(Holarchy *h, Card *card) {
 }
 
 static void addresses_retired(Registers *r, const bool *gone, size_t n_gone);
+static void binder_bound(Registers *r);
 static void renew_spellings(Registers *r);
 
 static void pin_unit(const Level *L, bool *pin, size_t u) {
@@ -1411,7 +1412,10 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
     Runs *R = &L->runs;
     runs_drop_column(R);
     size_t n = R->n_nodes, live = n - R->n_gone;
-    if (live <= keep) return;
+    if (live <= keep) {
+        if (!k) binder_bound(h->binder);
+        return;
+    }
     bool *pin = nought(n, sizeof *pin);
     size_t *bin_of = nought(n, sizeof *bin_of), bins[SPAN_PLACES + 1 + 1] = {0};
     pin[0] = true, pin[L->at] = true;
@@ -1507,7 +1511,7 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
     if (!k && R->n_nodes-R->n_gone != live) {
         h->spelling_epoch = hold_sum(h->spelling_epoch,1,"a spelling epoch");
         if (h->binder) pin[0] = false, addresses_retired(h->binder, pin, n); /* the empty run is let go of never */
-    }
+    } else if (!k) binder_bound(h->binder);
     free(pin), free(bin_of);
     size_t all = 0, at = 0; /* the pool of children packed anew: a node taken again had its children laid at the pool's end, and
                              * the room of those let go was never taken again */
@@ -1647,8 +1651,15 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
      * age-0 causal/deferred-bridge answers per Phase14ScalingProofs.lean),
      * release remaining durations() distortion back to the calibrated flow
      * without altering simplex.c/field.card.c or reference outputs. */
-    if (h->voiced && m->resolved && !m->plain && m->accept && h->hold.past.locale && h->hold.past.locale->classes > 1)
-        m->accept = m->wave;
+    if (h->voiced && m->resolved && !m->plain && m->accept && h->hold.past.locale && h->hold.past.locale->classes > 1) {
+        size_t at = h->lv[0].places[here].at, mu = 0, it = 0;
+        bool at_boundary = !at || (h->n_cut0 && h->lv[0].runs.node[at].sym < h->n_cut0 &&
+                                   h->cut0[h->lv[0].runs.node[at].sym] == CUT_SEP);
+        if (at_boundary) it = simplex_susceptibility(m, &mu);
+        size_t hi_mu = (size_t)1 << (HOLD_FRACTION + 1 + 1);
+        size_t hi_it = (size_t)1 << (HOLD_FRACTION + 1 + 1 + 1);
+        m->accept = (at_boundary && mu >= hi_mu && it >= hi_it) ? (m->wave >> 1) : m->wave;
+    }
     if (h->forbids) {
         size_t n = m->port_of_len, one = (size_t)1 << HOLD_FRACTION;
         bool any = false;
@@ -1938,23 +1949,60 @@ static void forget_conditions(Registers *r) {
  * tries) each leaf's edge numbered anew as it is made. What the binder learned of the units she keeps stays (on the whole rung's
  * world bound at 33.5 million vertices, clearing every edge and second at the one letting go near its end took the far binding
  * rows from 30 to 14). */
-static void kept_under(const Registers *r, const Runs *old, size_t at, Runs *now, size_t to, const Row *was, Row *tally,
-                       const bool *gone, size_t n_gone) {
+static size_t units_count_kept(const Registers *r, const Runs *old, size_t at, const Row *was,
+                               const bool *gone, size_t n_gone, size_t cutoff) {
     const Spelling *v = &old->node[at];
+    size_t kept = 0;
     for (size_t j = 0; j < v->kid_len; j++) {
         size_t c = old->kid[v->kid_off + j], x = old->node[c].sym;
         if (x >= r->kinds && x < WEFT && x - r->kinds < n_gone && gone[x - r->kinds]) continue;
-        size_t d = runs_child(now, to, x, NONE), e = old->node[c].n;
+        const Spelling *ch = &old->node[c];
+        if (!ch->kid_len) {
+            if (cutoff) {
+                size_t score = was ? (ch->n != NONE ? was->at[ch->n << 1] : 0) : (ch->n != NONE ? ch->n : 0);
+                if (score <= cutoff) continue;
+            }
+            kept++;
+        } else {
+            size_t sub = units_count_kept(r, old, c, was, gone, n_gone, cutoff);
+            if (sub || !cutoff) kept += sub + 1;
+        }
+    }
+    return kept;
+}
+
+static bool kept_under(const Registers *r, const Runs *old, size_t at, Runs *now, size_t to, const Row *was, Row *tally,
+                       const bool *gone, size_t n_gone, size_t cutoff) {
+    const Spelling *v = &old->node[at];
+    bool any = false;
+    for (size_t j = 0; j < v->kid_len; j++) {
+        size_t c = old->kid[v->kid_off + j], x = old->node[c].sym;
+        if (x >= r->kinds && x < WEFT && x - r->kinds < n_gone && gone[x - r->kinds]) continue;
+        const Spelling *ch = &old->node[c];
+        if (cutoff && !ch->kid_len) {
+            size_t score = was ? (ch->n != NONE ? was->at[ch->n << 1] : 0) : (ch->n != NONE ? ch->n : 0);
+            if (score <= cutoff) continue;
+        }
+        if (cutoff && ch->kid_len && !units_count_kept(r, old, c, was, gone, n_gone, cutoff)) continue;
+        size_t d = runs_child(now, to, x, NONE), e = ch->n;
         if (tally && e != NONE) now->node[d].n = tally->n >> 1, row_put(tally, was->at[e << 1]), row_put(tally, was->at[(e << 1) + 1]);
         else now->node[d].n = e;
-        kept_under(r, old, c, now, d, was, tally, gone, n_gone);
+        kept_under(r, old, c, now, d, was, tally, gone, n_gone, cutoff);
+        any = true;
     }
+    return any;
 }
 
 static void units_kept(const Registers *r, Runs *R, Row *tally, const bool *gone, size_t n_gone) {
+    size_t cutoff = 0, lim = r->max_contacts;
+    if (lim && R->n_nodes >= lim) {
+        size_t target = lim - (lim >> 1 >> 1);
+        cutoff = 1;
+        while (cutoff < (NONE >> 1) && units_count_kept(r, R, 0, tally, gone, n_gone, cutoff) > target) cutoff <<= 1;
+    }
     Runs now;
     Row fresh = {0};
-    runs_init(&now, NONE), kept_under(r, R, 0, &now, 0, tally, tally ? &fresh : NULL, gone, n_gone);
+    runs_init(&now, NONE), (void)kept_under(r, R, 0, &now, 0, tally, tally ? &fresh : NULL, gone, n_gone, cutoff);
     runs_free(R), *R = now;
     if (tally) free(tally->at), *tally = fresh;
 }
@@ -1966,7 +2014,7 @@ static void units_kept(const Registers *r, Runs *R, Row *tally, const bool *gone
 typedef struct {
     const Registers *r;
     const bool *gone;
-    size_t n_gone, first;
+    size_t n_gone, first, cutoff;
     const Runs *old;
     Runs next;
     size_t cap;
@@ -1975,6 +2023,21 @@ typedef struct {
     Distinction *by;
     bool prune;
 } Retention;
+
+static size_t retain_count(const Retention *t, size_t was, size_t level, size_t cutoff) {
+    const Spelling *v = t->old->node + was;
+    size_t kept = 0;
+    for (size_t i = 0; i < v->kid_len; i++) {
+        size_t c = t->old->kid[v->kid_off + i], x = t->old->node[c].sym;
+        if (level >= t->first && x >= t->r->kinds && x < WEFT && x - t->r->kinds < t->n_gone && t->gone[x - t->r->kinds]) continue;
+        if (level >= t->first && !t->old->node[c].kid_len) {
+            size_t n = t->price ? t->price->by[c].n : t->r->rates[c].carried + t->r->rates[c].missed;
+            if (n <= cutoff) continue;
+        }
+        kept += 1 + retain_count(t, c, level + 1, cutoff);
+    }
+    return kept;
+}
 
 /* Resetting the recent frequency clock can hide an address whose
  * own returns are still decisive. Give that spelling permission to
@@ -2009,7 +2072,7 @@ static void retain_under(Retention *t, size_t was, size_t to, size_t level) {
         if (level >= t->first && x >= t->r->kinds && x < WEFT && x-t->r->kinds < t->n_gone && t->gone[x-t->r->kinds]) continue;
         if (t->prune && level >= t->first && !t->old->node[c].kid_len) {
             size_t n = t->price ? t->price->by[c].n : t->r->rates[c].carried+t->r->rates[c].missed;
-            if (n <= hold_places(n)) continue;
+            if (n <= t->cutoff) continue;
         }
         size_t k = runs_child(&t->next,to,x,0);
         retain_under(t,c,k,level+1);
@@ -2020,13 +2083,31 @@ static void retain_prices(Registers *r, Exposure *price, size_t lexical, const b
     Runs *tree = price ? &price->address : &r->cross;
     if (!tree->n_nodes) return;
     size_t limit = price ? price->limit : r->max_contacts;
-    Retention t = {.r=r,.gone=gone,.n_gone=n_gone,.first=lexical,.old=tree,.price=price,
+    Retention t = {.r=r,.gone=gone,.n_gone=n_gone,.first=lexical,.cutoff=1 + 1,.old=tree,.price=price,
                    .prune=limit && tree->n_nodes >= limit};
+    if (t.prune) {
+        size_t target = limit - (limit >> 1 >> 1);
+        while (t.cutoff < (NONE >> 1) && retain_count(&t, 0, 0, t.cutoff) > target) t.cutoff <<= 1;
+    }
     runs_init(&t.next,0);
     retain_under(&t,0,0,0);
     runs_free(tree), *tree = t.next;
     if (price) free(price->by), price->by = t.by, price->room = t.cap;
     else free(r->rates), r->rates = t.rates, r->rates_cap = t.cap;
+}
+
+static void binder_bound(Registers *r) {
+    if (!r || !r->max_contacts) return;
+    bool over_e = r->edges.n_nodes >= r->max_contacts, over_s = r->seconds.n_nodes >= r->max_contacts;
+    bool over_c = r->cross.n_nodes >= r->max_contacts, over_r = r->role.limit && r->role.address.n_nodes >= r->role.limit;
+    bool over_q = r->condition.limit && r->condition.address.n_nodes >= r->condition.limit;
+    if (!over_e && !over_s && !over_c && !over_r && !over_q) return;
+    if (over_e) units_kept(r, &r->edges, &r->tally, NULL, 0);
+    if (over_s) units_kept(r, &r->seconds, NULL, NULL, 0);
+    if (over_c) retain_prices(r, NULL, CONTACT_NEIGHBOUR, NULL, 0);
+    if (over_r) retain_prices(r, &r->role, ROLE_NEIGHBOUR, NULL, 0);
+    if (over_q) retain_prices(r, &r->condition, OFFER_CUE, NULL, 0);
+    if (over_c || over_r || over_q) renew_spellings(r);
 }
 
 static void addresses_retired(Registers *r, const bool *gone, size_t n_gone) {
@@ -3806,6 +3887,7 @@ void holarchy_registers_io(Io *io, Registers *r) {
         for (size_t k = 0; k < r->n_reach; k++) {
             Reach *g = r->reach+k;
             bf_free(&g->own), free(g->hist.at), free(g->regs.at), free(g->stretch.at), free(g->text.at), free(g->begun.at);
+            free(g->pre.nom_u), free(g->pre.end_u), free(g->pre.nom_c), free(g->pre.end_c), free(g->pre.nom_e);
         }
         free(r->reach), r->reach = nought(reaches + 1, sizeof *r->reach), r->n_reach = reaches;
     }

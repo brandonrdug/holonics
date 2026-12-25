@@ -132,6 +132,7 @@ static void redistribute(Recall *r, size_t y) {
         check = add(check,out);
     }
     if (check != s->wave) refuse("the age redistribution changed total mass");
+    s->flow_valid = false;
 }
 
 size_t recall_step(Recall *r, size_t y) {

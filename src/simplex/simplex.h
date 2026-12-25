@@ -340,6 +340,7 @@ typedef struct Simplex {
 
     size_t *subset, subset_cap; /* scratch for a sparse read, apart from the last full wave */
     size_t *flow, scratch_ports;
+    bool flow_valid;
 
     Lent *lent;                  /* what the level above lends of the next symbol, met before the contexts in their order */
     size_t n_lent, lent_cap;
@@ -579,6 +580,7 @@ void simplex_tell_floored(Simplex *s, size_t k, const size_t *tilt, size_t n_sym
 
 /* The ports' flow (sums to W) for the active vertices as they stand. */
 void simplex_flow(Simplex *s);
+size_t simplex_susceptibility(Simplex *s, size_t *mean_q16);
 /* The same deal on just the requested ports, duplicates allowed, unknowns
  * get zero. Preserves s->flow. As with simplex_flow, the medium is on the cores. */
 void simplex_flow_subset(Simplex *s, const size_t *ports, size_t n, size_t *out);

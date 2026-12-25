@@ -171,11 +171,51 @@ static bool knower_owns(const Holarchy *h, const Simplex *s) {
     return false;
 }
 
-static size_t unit_locale_scale(const Holarchy *h, const FaceBridge *fb, size_t u) {
+typedef unsigned _BitInt(SPAN_PLACES << 1 << 1) BridgeQuad;
+
+static size_t unit_pair_veto_scale(const Holarchy *h, const Locale *r, const Crossing *c,
+                                   size_t u, BridgeWide *cls_cache, bool *have_cache) {
+    size_t one = (size_t)1 << HOLD_FRACTION, best = one, octets = (size_t)1 << CHAR_BIT;
+    const Level *l = &h->lv[0];
+    if (!r->edge.count || !h->n_cut0 || u >= l->n_units || !l->unit_node[u]) return one;
+    const Runs *tree = &l->runs;
+    size_t total = r->total[r->classes], nxt = NONE;
+    for (size_t z = l->unit_node[u]; z; z = tree->node[z].parent) {
+        size_t prev = tree->node[z].sym;
+        if (nxt != NONE && prev < octets && nxt < octets && cut_of(h, prev) == CUT_WORD && cut_of(h, nxt) == CUT_WORD && r->edge_tot[prev]) {
+            size_t base = prev * octets, tx = r->edge.total[base + nxt];
+            if (tx) {
+                if (!have_cache[prev]) {
+                    BridgeWide cp = class_read(&r->end, prev, c->weights);
+                    for (size_t x = 0; x < octets; x++)
+                        if (cut_of(h, x) == CUT_WORD && r->edge.total[base + x]) cp += class_read(&r->edge, base + x, c->weights);
+                    cls_cache[prev] = cp, have_cache[prev] = true;
+                }
+                BridgeWide cls_p = cls_cache[prev];
+                if (cls_p) {
+                    size_t tot_p = r->edge_tot[prev], cx = class_read(&r->edge, base + nxt, c->weights);
+                    BridgeQuad num = ((BridgeQuad)cx * total + (BridgeWide)c->ground * tx) * tot_p;
+                    BridgeQuad den = ((BridgeQuad)cls_p * total + (BridgeWide)c->ground * tot_p) * tx;
+                    if (den) {
+                        BridgeQuad ratio = num * one / den;
+                        size_t r16 = ratio >= one ? one : ratio ? (size_t)ratio : 1;
+                        if (r16 < best) best = r16;
+                    }
+                }
+            }
+        }
+        nxt = prev;
+    }
+    return best;
+}
+
+static size_t unit_locale_scale(const Holarchy *h, const FaceBridge *fb, size_t u,
+                                BridgeWide *cls_cache, bool *have_cache) {
     size_t one = (size_t)1 << HOLD_FRACTION;
     const Locale *r = h->hold.past.locale;
     const Crossing *c = &h->crossing;
-    if (!r || !c->deficit || !c->earned || !fb->root_paid || u >= r->units.n || !r->units.total[u]) return one;
+    if (!r || !c->deficit || !c->earned || !fb->root_paid) return one;
+    if (u >= r->units.n || !r->units.total[u]) return unit_pair_veto_scale(h, r, c, u, cls_cache, have_cache);
     size_t n = r->units.total[u];
     size_t hits = class_read(&r->units, u, c->weights);
     BridgeWide paid = (BridgeWide)hits * fb->root_total + (BridgeWide)c->ground * n;
@@ -198,7 +238,6 @@ typedef struct {
 } VisitCtx;
 
 static void visit_unit(void *ctx, size_t v, size_t u, size_t cells) {
-    (void)v;
     VisitCtx *vc = ctx;
     const Holarchy *h = vc->h;
     FaceBridge *fb = vc->fb;
@@ -208,7 +247,7 @@ static void visit_unit(void *ctx, size_t v, size_t u, size_t cells) {
     size_t at = l->unit_node[u];
     const Spelling *leaf = l->runs.node + at;
     bool is_sep = !leaf->parent && cut_of(h, leaf->sym) == CUT_SEP;
-    if (is_sep && vc->words_only) return;
+    if (is_sep && (vc->words_only || v == NONE)) return;
     if (!is_sep) {
         for (size_t x = at; x; x = l->runs.node[x].parent) {
             size_t sym = l->runs.node[x].sym;
@@ -224,11 +263,12 @@ static void visit_unit(void *ctx, size_t v, size_t u, size_t cells) {
 static BridgeWide finalize_units(const Holarchy *h, FaceBridge *fb) {
     const Level *l = &h->lv[0];
     size_t one = (size_t)1 << HOLD_FRACTION;
-    BridgeWide m2 = 0;
+    BridgeWide m2 = 0, cls_cache[(size_t)1 << CHAR_BIT];
+    bool have_cache[(size_t)1 << CHAR_BIT] = {0};
     for (size_t idx = 0; idx < fb->unit_used; idx++) {
         size_t u = fb->unit_list[idx];
         BridgeSlot *ue = unit_find(fb, u);
-        size_t at = (size_t)ue->b, scale = unit_locale_scale(h, fb, u);
+        size_t at = (size_t)ue->b, scale = unit_locale_scale(h, fb, u, cls_cache, have_cache);
         BridgeWide f = ue->a, w = (f * scale) / one;
         if (!w) w = 1;
         fb->weighted_mass += w, m2 += w * scale;
@@ -271,11 +311,7 @@ void bridge_prepare(Holarchy *h) {
     const Simplex *up = &h->lv[1].m;
     size_t pending = !at ? NONE : sep_u;
     VisitCtx vc = {h, fb, false};
-    (void)simplex_visit_after(up, pending, false, false, visit_unit, &vc);
-    if (!fb->unit_used) {
-        vc.words_only = true;
-        (void)simplex_visit_after(up, pending, false, true, visit_unit, &vc);
-    }
+    (void)simplex_visit_after(up, pending, false, true, visit_unit, &vc);
     BridgeWide eff = fb->unit_used ? finalize_units(h, fb) : 0;
     if (eff) {
         size_t K = eff > up->wave ? up->wave : (size_t)eff;

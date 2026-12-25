@@ -277,12 +277,15 @@ const size_t *locale_offer(Holarchy *h, size_t edge) {
     bool changed = false;
     c->rate = room_for(c->rate,&c->room,n,sizeof *c->rate);
     for (size_t x = 0; x < n; x++) c->rate[x] = one;
+    bool in_word = at && h->n_cut0 && word_byte(h, tree->node[at].sym);
     Paths path = {0};
     for (size_t x; (x = advance(tree,at,!at || end.count,&path)) != NONE;) {
         if (x >= n) continue;
         Volume next = under(r,c,at ? path.next : path.first);
-        Volume first = end.count ? under(r,c,path.first) : (Volume){0};
-        c->rate[x] = relative(root,here,end,next,first,t->span);
+        bool oow_word = in_word && word_byte(h, x) && !next.count;
+        Volume end_x = oow_word ? (Volume){0} : end;
+        Volume first = end_x.count ? under(r,c,path.first) : (Volume){0};
+        c->rate[x] = relative(root,here,end_x,next,first,t->span);
         changed |= c->rate[x] != one;
     }
     changed |= apply_pair_veto(h,r,c,edge,n);
