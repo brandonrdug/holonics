@@ -1,9 +1,10 @@
 /* bridge.c: zero-mutation age-0 Level-1 -> Level-0 PathWitness bridge.
  * Reads Level 1's active faces virtually across a pending separator via
- * simplex_visit_after(), applies the Locale unit Bayes factor once per
- * whole unit at the word boundary (Age0DoobTelescope.lean), and pools
- * Level 0 and Level 1 drives by exact two-remainder crossing before
- * depart(), settle_entry(), and guard_closed() run in resolve(). */
+ * simplex_visit_after(), separates ordered face provenance (v != NONE) from
+ * recent-stretch provenance (v == NONE), applies the Locale unit Bayes factor
+ * once per whole unit at the word boundary (Age0DoobTelescope.lean), and pools
+ * drives by exact integer crossing with optional one-unit continuation and
+ * one-bit fresh renewal (TransferPrice.lean) before depart() in resolve(). */
 #include "holarchy/holarchy.h"
 #include <stdlib.h>
 #include <string.h>
@@ -87,7 +88,7 @@ static BridgeSlot *node_slot(FaceBridge *fb, size_t node, bool create) {
         BridgeSlot *e = fb->node_tab + idx;
         if (e->stamp != fb->gen) {
             if (!create) return NULL;
-            e->key = node, e->stamp = fb->gen, e->a = 0, e->b = 0;
+            e->key = node, e->stamp = fb->gen, e->a = e->b = e->c = e->d = 0;
             fb->node_used++;
             return e;
         }
@@ -103,7 +104,7 @@ static BridgeSlot *unit_slot(FaceBridge *fb, size_t u) {
     for (;;) {
         BridgeSlot *e = fb->unit_tab + idx;
         if (e->stamp != fb->gen) {
-            e->key = u, e->stamp = fb->gen, e->a = 0, e->b = 0;
+            e->key = u, e->stamp = fb->gen, e->a = e->b = e->c = e->d = 0;
             fb->unit_list = room_for(fb->unit_list, &fb->unit_list_cap, fb->unit_used + 1, sizeof *fb->unit_list);
             fb->unit_list[fb->unit_used++] = u;
             return e;
@@ -119,7 +120,7 @@ static BridgeSlot *unit_find(FaceBridge *fb, size_t u) {
     return fb->unit_tab + idx;
 }
 
-void bridge_reset(FaceBridge *fb) {
+static void bridge_clear_unit(FaceBridge *fb) {
     fb->gen++;
     if (!fb->gen) {
         if (fb->node_tab) memset(fb->node_tab, 0, fb->node_cap * sizeof *fb->node_tab);
@@ -128,14 +129,22 @@ void bridge_reset(FaceBridge *fb) {
     }
     fb->node_used = fb->unit_used = 0;
     fb->admitted = fb->weighted_mass = 0;
-    fb->open = fb->blended = false;
+    fb->ord_admitted = fb->str_admitted = fb->ord_wmass = fb->str_wmass = 0;
+    fb->open = fb->blended = fb->has_ord = fb->has_str = fb->saw_word = false;
     fb->last_n = 0;
+}
+
+void bridge_reset(FaceBridge *fb) {
+    bridge_clear_unit(fb);
+    fb->carry_valid = false;
+    fb->carry_base = fb->carry_ord = fb->carry_str = 0;
 }
 
 void bridge_free(FaceBridge *fb) {
     free(fb->node_tab), free(fb->unit_tab), free(fb->unit_list);
-    free(fb->branch), free(fb->last_base), free(fb->last_guided);
-    count_free(&fb->upper), count_free(&fb->lower);
+    free(fb->branch), free(fb->branch_str);
+    free(fb->last_base), free(fb->last_guided), free(fb->last_str), free(fb->last_tmp);
+    count_free(&fb->upper), count_free(&fb->lower), count_free(&fb->str_w), count_free(&fb->tmp_sum);
     split_free(&fb->split);
     memset(fb, 0, sizeof *fb);
 }
@@ -256,29 +265,53 @@ static void visit_unit(void *ctx, size_t v, size_t u, size_t cells) {
     } else if (leaf->sym >= octets) return;
     fb->admitted += cells;
     BridgeSlot *ue = unit_slot(fb, u);
-    ue->a += cells;
-    ue->b = at;
+    if (v != NONE) {
+        ue->a += cells;
+        fb->ord_admitted += cells;
+    } else {
+        ue->b += cells;
+        fb->str_admitted += cells;
+    }
+    ue->c = at;
 }
 
-static BridgeWide finalize_units(const Holarchy *h, FaceBridge *fb) {
+static void finalize_units(const Holarchy *h, FaceBridge *fb, BridgeWide *eff_ord, BridgeWide *eff_str) {
     const Level *l = &h->lv[0];
     size_t one = (size_t)1 << HOLD_FRACTION;
-    BridgeWide m2 = 0, cls_cache[(size_t)1 << CHAR_BIT];
+    BridgeWide m2_o = 0, m2_s = 0, cls_cache[(size_t)1 << CHAR_BIT];
     bool have_cache[(size_t)1 << CHAR_BIT] = {0};
     for (size_t idx = 0; idx < fb->unit_used; idx++) {
         size_t u = fb->unit_list[idx];
         BridgeSlot *ue = unit_find(fb, u);
-        size_t at = (size_t)ue->b, scale = unit_locale_scale(h, fb, u, cls_cache, have_cache);
-        BridgeWide f = ue->a, w = (f * scale) / one;
-        if (!w) w = 1;
-        fb->weighted_mass += w, m2 += w * scale;
-        node_slot(fb, at, true)->b += w;
-        for (size_t x = at; x; x = l->runs.node[x].parent) node_slot(fb, x, true)->a += w;
-        node_slot(fb, 0, true)->a += w;
+        size_t at = (size_t)ue->c, scale = unit_locale_scale(h, fb, u, cls_cache, have_cache);
+        if (ue->a) {
+            BridgeWide w = (ue->a * scale) / one;
+            if (!w) w = 1;
+            fb->ord_wmass += w, m2_o += w * scale;
+            node_slot(fb, at, true)->b += w;
+            for (size_t x = at; x; x = l->runs.node[x].parent) node_slot(fb, x, true)->a += w;
+            node_slot(fb, 0, true)->a += w;
+        }
+        if (ue->b) {
+            BridgeWide w = (ue->b * scale) / one;
+            if (!w) w = 1;
+            fb->str_wmass += w, m2_s += w * scale;
+            node_slot(fb, at, true)->d += w;
+            for (size_t x = at; x; x = l->runs.node[x].parent) node_slot(fb, x, true)->c += w;
+            node_slot(fb, 0, true)->c += w;
+        }
     }
-    if (!m2) return 0;
-    BridgeWide eff = (fb->weighted_mass * fb->weighted_mass * one) / m2;
-    return eff > fb->admitted ? fb->admitted : eff;
+    fb->weighted_mass = fb->ord_wmass + fb->str_wmass;
+    BridgeWide eo = m2_o ? (fb->ord_wmass * fb->ord_wmass * one) / m2_o : 0;
+    BridgeWide es = m2_s ? (fb->str_wmass * fb->str_wmass * one) / m2_s : 0;
+    *eff_ord = eo > fb->ord_admitted ? fb->ord_admitted : eo;
+    *eff_str = es > fb->str_admitted ? fb->str_admitted : es;
+}
+
+static size_t tilt_weight(size_t fresh, size_t carry, size_t wave) {
+    if (!fresh) return 0;
+    size_t v = (size_t)(((BridgeWide)fresh * (carry ? carry : 1)) / (wave ? wave : 1));
+    return v ? v : 1;
 }
 
 void bridge_prepare(Holarchy *h) {
@@ -286,18 +319,18 @@ void bridge_prepare(Holarchy *h) {
     Simplex *m = &h->lv[0].m;
     fb->blended = false;
     if (!h->voiced || h->n <= 1 || !h->n_cut0 || !m->resolved || m->plain || m->laid.card || h->lv[1].m.laid.card) {
-        fb->open = false;
+        fb->open = false, fb->carry_valid = false;
         return;
     }
     if (knower_owns(h, m)) {
-        fb->open = false;
+        fb->open = false, fb->carry_valid = false;
         return;
     }
     size_t at = h->lv[0].places[h->here].at;
     size_t sep_u = sep_unit_at(h, at);
     if (at && sep_u == NONE) return;
 
-    bridge_reset(fb);
+    bridge_clear_unit(fb);
     fb->root_paid = 0, fb->root_count = 0, fb->root_total = 0;
     if (h->hold.past.locale && h->crossing.deficit && h->crossing.earned) {
         const Locale *r = h->hold.past.locale;
@@ -312,11 +345,41 @@ void bridge_prepare(Holarchy *h) {
     size_t pending = !at ? NONE : sep_u;
     VisitCtx vc = {h, fb, false};
     (void)simplex_visit_after(up, pending, false, true, visit_unit, &vc);
-    BridgeWide eff = fb->unit_used ? finalize_units(h, fb) : 0;
-    if (eff) {
-        size_t K = eff > up->wave ? up->wave : (size_t)eff;
-        count_of(&fb->upper, K), count_of(&fb->lower, up->wave), fb->open = true;
+    BridgeWide eo = 0, es = 0;
+    if (fb->unit_used) finalize_units(h, fb, &eo, &es);
+    size_t wave = up->wave;
+    size_t ko = eo > wave ? wave : (size_t)eo;
+    size_t ks = es > wave ? wave : (size_t)es;
+    if (!ko && !ks) {
+        fb->carry_valid = false;
+        return;
     }
+    fb->has_ord = ko != 0, fb->has_str = ks != 0;
+    if (fb->carry_valid) {
+        size_t ib = tilt_weight(wave, fb->carry_base, wave);
+        size_t io = tilt_weight(ko, fb->carry_ord, wave);
+        size_t is = tilt_weight(ks, fb->carry_str, wave);
+        BridgeWide zf = (BridgeWide)wave + ko + ks, zi = (BridgeWide)ib + io + is;
+        size_t fb_w = (size_t)(((BridgeWide)wave * wave) / zf);
+        size_t fo_w = ko ? (size_t)(((BridgeWide)ko * wave) / zf) : 0;
+        size_t fs_w = ks ? (size_t)(((BridgeWide)ks * wave) / zf) : 0;
+        size_t gb_w = (size_t)(((BridgeWide)ib * wave) / zi);
+        size_t go_w = io ? (size_t)(((BridgeWide)io * wave) / zi) : 0;
+        size_t gs_w = is ? (size_t)(((BridgeWide)is * wave) / zi) : 0;
+        if (!fb_w) fb_w = 1;
+        if (ko && !fo_w) fo_w = 1;
+        if (ks && !fs_w) fs_w = 1;
+        if (!gb_w) gb_w = 1;
+        if (io && !go_w) go_w = 1;
+        if (is && !gs_w) gs_w = 1;
+        count_of(&fb->lower, fb_w + gb_w);
+        count_of(&fb->upper, fo_w + go_w);
+        count_of(&fb->str_w, fs_w + gs_w);
+        fb->carry_valid = false;
+    } else {
+        count_of(&fb->lower, wave), count_of(&fb->upper, ko), count_of(&fb->str_w, ks);
+    }
+    fb->open = true;
 }
 
 static bool free_text_port(const Simplex *s, size_t i, size_t base_w) {
@@ -330,6 +393,73 @@ static bool free_text_port(const Simplex *s, size_t i, size_t base_w) {
     return true;
 }
 
+static bool build_channel(const Holarchy *h, FaceBridge *fb, const Simplex *s, size_t prefix,
+                          bool is_str, size_t budget, size_t marks, size_t *out) {
+    size_t octets = (size_t)1 << CHAR_BIT;
+    BridgeSlot *here = node_slot(fb, prefix, false);
+    BridgeWide h_through = here ? (is_str ? here->c : here->a) : 0;
+    if (!h_through) {
+        memcpy(out, fb->last_base, s->n_ports * sizeof *out);
+        return false;
+    }
+    BridgeWide *br = is_str ? fb->branch_str : fb->branch;
+    memset(br, 0, octets * sizeof *br);
+    const Runs *runs = &h->lv[0].runs;
+    BridgeWide end = prefix ? (is_str ? here->d : here->b) : 0, sum = 0;
+    for (size_t i = 0; i < s->n_ports; i++) if (free_text_port(s, i, fb->last_base[i])) {
+        size_t x = s->port_sym[i];
+        if (x >= octets) continue;
+        size_t ch = runs_find(runs, prefix, x);
+        if (ch != NONE) {
+            BridgeSlot *ca = node_slot(fb, ch, false);
+            BridgeWide cv = ca ? (is_str ? ca->c : ca->a) : 0;
+            if (cv) br[x] += cv, sum += cv;
+        }
+    }
+    if (!marks) end = 0;
+    size_t scale = marks ? marks : 1;
+    BridgeWide total = sum * scale + end * marks;
+    if (!total) {
+        memcpy(out, fb->last_base, s->n_ports * sizeof *out);
+        return false;
+    }
+    BridgeWide phase = 0;
+    for (size_t i = 0; i < s->n_ports; i++) {
+        out[i] = fb->last_base[i];
+        if (!free_text_port(s, i, fb->last_base[i])) continue;
+        size_t x = s->port_sym[i];
+        if (x >= octets) continue;
+        BridgeWide weight = br[x] * scale;
+        if (end && cut_of(h, x) == CUT_SEP) weight += end * (fb->last_base[i] - 1);
+        BridgeWide debt = weight * budget + phase;
+        out[i] = 1 + (size_t)(debt / total);
+        phase = debt % total;
+    }
+    if (phase) refuse("fractional phase in bridge_apply");
+    return true;
+}
+
+static void pool_three(FaceBridge *fb, size_t n, size_t wave,
+                       const Count *wb, const Count *wo, const Count *ws,
+                       bool has_o, bool has_s,
+                       const size_t *pb, const size_t *po, const size_t *ps, size_t *out) {
+    if (has_o && has_s) {
+        split_open(&fb->split, wo, ws, wave);
+        split_pool(&fb->split, n, ps, po, fb->last_tmp);
+        count_add(&fb->tmp_sum, wo, ws);
+        split_open(&fb->split, &fb->tmp_sum, wb, wave);
+        split_pool(&fb->split, n, pb, fb->last_tmp, out);
+    } else if (has_o) {
+        split_open(&fb->split, wo, wb, wave);
+        split_pool(&fb->split, n, pb, po, out);
+    } else if (has_s) {
+        split_open(&fb->split, ws, wb, wave);
+        split_pool(&fb->split, n, pb, ps, out);
+    } else {
+        memcpy(out, pb, n * sizeof *out);
+    }
+}
+
 void bridge_apply(void *self, const Simplex *s, size_t *drive) {
     Holarchy *h = self;
     FaceBridge *fb = &h->bridge;
@@ -340,14 +470,14 @@ void bridge_apply(void *self, const Simplex *s, size_t *drive) {
     size_t sep_u = sep_unit_at(h, at);
     size_t prefix = (!at || sep_u != NONE) ? 0 : at;
     BridgeSlot *here = node_slot(fb, prefix, false);
-    if (!here || !here->a) return;
+    if (!here || (!here->a && !here->c)) return;
 
     size_t octets = (size_t)1 << CHAR_BIT;
-    fb->branch = room_for(fb->branch, &fb->branch_cap, octets, sizeof *fb->branch);
-    memset(fb->branch, 0, octets * sizeof *fb->branch);
+    if (fb->branch_cap < octets) {
+        fb->branch = room_for(fb->branch, &fb->branch_cap, octets, sizeof *fb->branch);
+        fb->branch_str = resized(fb->branch_str, fb->branch_cap, sizeof *fb->branch_str);
+    }
 
-    const Runs *runs = &h->lv[0].runs;
-    BridgeWide end = prefix ? here->b : 0, sum = 0;
     size_t budget = 0, marks = 0;
     for (size_t i = 0; i < s->n_ports; i++) if (free_text_port(s, i, drive[i])) {
         size_t x = s->port_sym[i];
@@ -356,44 +486,34 @@ void bridge_apply(void *self, const Simplex *s, size_t *drive) {
         if (cut_of(h, x) == CUT_SEP) marks += drive[i] - 1;
     }
     if (!budget) return;
-    for (size_t i = 0; i < s->n_ports; i++) if (free_text_port(s, i, drive[i])) {
-        size_t x = s->port_sym[i];
-        if (x >= octets) continue;
-        size_t ch = runs_find(runs, prefix, x);
-        if (ch != NONE) {
-            BridgeSlot *ca = node_slot(fb, ch, false);
-            if (ca && ca->a) fb->branch[x] += ca->a, sum += ca->a;
-        }
-    }
-    if (!marks) end = 0;
-    size_t scale = marks ? marks : 1;
-    BridgeWide total = sum * scale + end * marks;
-    if (!total) return;
 
     if (s->n_ports > fb->last_cap) {
         fb->last_base = room_for(fb->last_base, &fb->last_cap, s->n_ports, sizeof *fb->last_base);
         fb->last_guided = resized(fb->last_guided, fb->last_cap, sizeof *fb->last_guided);
+        fb->last_str = resized(fb->last_str, fb->last_cap, sizeof *fb->last_str);
+        fb->last_tmp = resized(fb->last_tmp, fb->last_cap, sizeof *fb->last_tmp);
     }
     fb->last_n = s->n_ports;
     memcpy(fb->last_base, drive, s->n_ports * sizeof *drive);
 
-    BridgeWide phase = 0;
-    for (size_t i = 0; i < s->n_ports; i++) {
-        fb->last_guided[i] = fb->last_base[i];
-        if (!free_text_port(s, i, fb->last_base[i])) continue;
-        size_t x = s->port_sym[i];
-        if (x >= octets) continue;
-        BridgeWide weight = fb->branch[x] * scale;
-        if (end && cut_of(h, x) == CUT_SEP) weight += end * (fb->last_base[i] - 1);
-        BridgeWide debt = weight * budget + phase;
-        fb->last_guided[i] = 1 + (size_t)(debt / total);
-        phase = debt % total;
-    }
-    if (phase) refuse("fractional phase in bridge_apply");
+    bool ok_o = fb->has_ord && build_channel(h, fb, s, prefix, false, budget, marks, fb->last_guided);
+    bool ok_s = fb->has_str && build_channel(h, fb, s, prefix, true, budget, marks, fb->last_str);
+    if (!ok_o && !ok_s) return;
+    if (!ok_o) memcpy(fb->last_guided, fb->last_base, s->n_ports * sizeof *drive);
+    if (!ok_s) memcpy(fb->last_str, fb->last_base, s->n_ports * sizeof *drive);
 
-    split_open(&fb->split, &fb->upper, &fb->lower, s->wave);
-    split_pool(&fb->split, s->n_ports, fb->last_base, fb->last_guided, drive);
+    pool_three(fb, s->n_ports, s->wave, &fb->lower, &fb->upper, &fb->str_w,
+               fb->has_ord, fb->has_str, fb->last_base, fb->last_guided, fb->last_str, drive);
     fb->blended = true;
+}
+
+static size_t count_share(BridgeSplit *p, const Count *num, const Count *den, size_t wave) {
+    if (!num->n || !den->n) return 0;
+    scale_count(&p->a, num, wave, &p->tmp);
+    count_divide(&p->b, &p->residue, &p->a, den);
+    if (p->b.n > 1) return wave;
+    size_t v = p->b.n ? p->b.limb[0] : 0;
+    return v > wave ? wave : v;
 }
 
 void bridge_follow(Holarchy *h, size_t said) {
@@ -405,11 +525,35 @@ void bridge_follow(Holarchy *h, size_t said) {
     }
     const Simplex *m = &h->lv[0].m;
     size_t p = said < m->port_of_len ? m->port_of[said] : NONE;
-    if (p == NONE || p >= fb->last_n || !fb->last_base[p] || !fb->last_guided[p]) {
-        fb->open = false;
+    if (p == NONE || p >= fb->last_n || !fb->last_base[p]) {
+        fb->open = false, fb->carry_valid = false;
         return;
     }
-    scale_count(&fb->upper, &fb->upper, fb->last_guided[p], &fb->split.tmp);
+    if (fb->has_ord && !fb->last_guided[p]) { fb->open = false, fb->carry_valid = false; return; }
+    if (fb->has_str && !fb->last_str[p]) { fb->open = false, fb->carry_valid = false; return; }
     scale_count(&fb->lower, &fb->lower, fb->last_base[p], &fb->split.tmp);
-    if (cut_of(h, said) != CUT_WORD) fb->open = false;
+    if (fb->has_ord) scale_count(&fb->upper, &fb->upper, fb->last_guided[p], &fb->split.tmp);
+    if (fb->has_str) scale_count(&fb->str_w, &fb->str_w, fb->last_str[p], &fb->split.tmp);
+    if (cut_of(h, said) == CUT_WORD) {
+        fb->saw_word = true;
+    } else {
+        if (fb->saw_word && h->n > 1) {
+            size_t wave = h->lv[1].m.wave;
+            count_add(&fb->tmp_sum, &fb->lower, &fb->upper);
+            if (fb->has_str) {
+                Count tot = {0};
+                count_add(&tot, &fb->tmp_sum, &fb->str_w);
+                fb->carry_base = count_share(&fb->split, &fb->lower, &tot, wave);
+                fb->carry_ord = fb->has_ord ? count_share(&fb->split, &fb->upper, &tot, wave) : fb->carry_base;
+                fb->carry_str = count_share(&fb->split, &fb->str_w, &tot, wave);
+                count_free(&tot);
+            } else {
+                fb->carry_base = count_share(&fb->split, &fb->lower, &fb->tmp_sum, wave);
+                fb->carry_ord = fb->has_ord ? count_share(&fb->split, &fb->upper, &fb->tmp_sum, wave) : fb->carry_base;
+                fb->carry_str = fb->carry_base;
+            }
+            fb->carry_valid = true;
+        }
+        fb->open = false;
+    }
 }

@@ -74,33 +74,65 @@ def iter_store_docs(store: Path, dom: str, held: bool = False):
                     yield cleaned
 
 
+def trim_utf8(data: bytes) -> bytes:
+    """Trim any trailing incomplete UTF-8 sequence (lead or continuation bytes)."""
+    n = len(data)
+    if not n:
+        return data
+    # Walk back at most 4 bytes to find the start of the last codepoint.
+    i = n - 1
+    while i >= max(0, n - 4) and (data[i] & 0xC0) == 0x80:
+        i -= 1
+    if i < 0 or (data[i] & 0xC0) == 0x80:
+        return data[: max(0, n - 4)]
+    lead = data[i]
+    if lead < 0x80:
+        need = 1
+    elif (lead & 0xE0) == 0xC0:
+        need = 2
+    elif (lead & 0xF0) == 0xE0:
+        need = 3
+    elif (lead & 0xF8) == 0xF0:
+        need = 4
+    else:
+        return data[:i]
+    return data if n - i >= need else data[:i]
+
+
 def iter_synth_train():
     """Deterministic public synthetic arithmetic + causal relation clauses (disjoint from held names)."""
+    sum_k = 0
+    prod_k = 0
+    rel_k = 0
     idx = 0
     while True:
         buf = bytearray()
         for _ in range(40):
-            a = (idx * 37 + 13) % 90 + 10
-            b = (idx * 53 + 7) % 90 + 10
             if idx % 3 == 0:
+                a = (sum_k * 37 + 13) % 90 + 10
+                b = (sum_k * 53 + 7 + (sum_k // 90) * 11) % 90 + 10
                 buf.extend(f"{a} + {b} = {a + b}\n".encode())
+                sum_k += 1
             elif idx % 3 == 1:
-                x, y = (idx % 12) + 2, ((idx * 7) % 12) + 2
+                x = (prod_k * 5 + 3) % 12 + 2
+                y = (prod_k * 7 + (prod_k // 12) * 3 + 1) % 12 + 2
                 buf.extend(f"{x} * {y} = {x * y}\n".encode())
+                prod_k += 1
             else:
-                n1 = NAMES_TRAIN[(idx * 3) % len(NAMES_TRAIN)]
-                n2 = NAMES_TRAIN[(idx * 3 + 5) % len(NAMES_TRAIN)]
-                n3 = NAMES_TRAIN[(idx * 3 + 11) % len(NAMES_TRAIN)]
-                n4 = NAMES_TRAIN[(idx * 3 + 17) % len(NAMES_TRAIN)]
-                it1 = ITEMS[idx % len(ITEMS)]
-                it2 = ITEMS[(idx + 3) % len(ITEMS)]
-                if idx % 2 == 0:
+                n1 = NAMES_TRAIN[(rel_k * 5) % len(NAMES_TRAIN)]
+                n2 = NAMES_TRAIN[(rel_k * 5 + 7) % len(NAMES_TRAIN)]
+                n3 = NAMES_TRAIN[(rel_k * 5 + 11) % len(NAMES_TRAIN)]
+                n4 = NAMES_TRAIN[(rel_k * 5 + 17) % len(NAMES_TRAIN)]
+                it1 = ITEMS[rel_k % len(ITEMS)]
+                it2 = ITEMS[(rel_k + 3) % len(ITEMS)]
+                if rel_k % 2 == 0:
                     buf.extend(f"{n1} gave the {it1} to {n2}. {n2} thanked {n1}.\n".encode())
                 else:
                     buf.extend(
                         f"{n1} gave the {it1} to {n2}. {n3} sold the {it2} to {n4}. "
                         f"{n2} thanked {n1}. {n4} paid {n3}.\n".encode()
                     )
+                rel_k += 1
             idx += 1
         buf.extend(b"\n")
         yield bytes(buf)
@@ -246,14 +278,15 @@ def main() -> None:
                 except StopIteration:
                     iters[dom] = iter_synth_train() if dom == "synth" else iter_store_docs(store, dom, held=False)
                     doc = next(iters[dom])
-                take = doc[: chunk_target - len(buf)]
-                # Avoid splitting UTF-8 sequence at boundary
-                while take and (take[-1] & 0xC0) == 0x80:
-                    take = take[:-1]
+                take = trim_utf8(doc[: chunk_target - len(buf)])
                 buf.extend(take)
                 buf.extend(b"\n\n")
             rem = target_bytes - written
-            out_chunk = bytes(buf[:rem])
+            if len(buf) > rem:
+                trimmed = trim_utf8(bytes(buf[:rem]))
+                out_chunk = trimmed + b"\n" * (rem - len(trimmed))
+            else:
+                out_chunk = bytes(buf)
             f.write(out_chunk)
             written += len(out_chunk)
             dom_bytes[dom] += len(out_chunk)

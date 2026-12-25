@@ -627,9 +627,9 @@ static void compact_cont_acts(CausalFaces *cf) {
     if (!cf->n_cont_acts) return;
     size_t target = cf->max_laws ? cf->max_laws - (cf->max_laws >> 1 >> 1) : NONE;
     size_t small_lim = (size_t)1 << (1 + 1 + 1);
-    size_t evict_tier = 0, cutoff = 1, kept = 0;
+    size_t evict_tier = 0, cutoff = 1, prev_cut = 0, kept = 0;
     for (evict_tier = 0; evict_tier <= 1; evict_tier++) {
-        cutoff = evict_tier ? 0 : 1;
+        cutoff = evict_tier ? 0 : 1, prev_cut = cutoff;
         for (;;) {
             kept = 0;
             for (size_t i = 0; i < cf->n_cont_acts; i++) {
@@ -637,16 +637,35 @@ static void compact_cont_acts(CausalFaces *cf) {
                 if (ti > evict_tier || (ti == evict_tier && cf->cont_acts[i].hit > cutoff)) kept++;
             }
             if (kept <= target || cutoff >= (NONE >> 1)) break;
+            prev_cut = cutoff;
             size_t step = cutoff < small_lim ? 1 : (cutoff >> 1);
             cutoff = cutoff <= (NONE >> 1) - step ? cutoff + step : (NONE >> 1);
         }
         if (kept <= target) break;
     }
-    size_t old_n = cf->n_cont_acts, old_gen = cf->cont_gen;
+    if (kept < target && cutoff > prev_cut + 1) {
+        size_t lo = prev_cut, hi = cutoff;
+        while (hi > lo + 1) {
+            size_t mid = lo + ((hi - lo) >> 1), c = 0;
+            for (size_t i = 0; i < cf->n_cont_acts; i++) {
+                size_t ti = cont_act_is_pred(cf->cont_acts + i) ? 1 : 0;
+                if (ti > evict_tier || (ti == evict_tier && cf->cont_acts[i].hit > mid)) c++;
+            }
+            if (c <= target) hi = mid;
+            else lo = mid;
+        }
+        cutoff = hi;
+    }
+    size_t old_n = cf->n_cont_acts, old_gen = cf->cont_gen, n_keep = 0;
     bool *keep_a = nought(old_n, sizeof *keep_a);
     for (size_t i = 0; i < old_n; i++) {
         size_t ti = cont_act_is_pred(cf->cont_acts + i) ? 1 : 0;
-        keep_a[i] = ti > evict_tier || (ti == evict_tier && cf->cont_acts[i].hit > cutoff);
+        if (ti > evict_tier || (ti == evict_tier && cf->cont_acts[i].hit > cutoff)) keep_a[i] = true, n_keep++;
+    }
+    for (size_t i = 0; i < old_n && n_keep < target; i++) {
+        if (keep_a[i]) continue;
+        size_t ti = cont_act_is_pred(cf->cont_acts + i) ? 1 : 0;
+        if (ti == evict_tier && cf->cont_acts[i].hit == cutoff) keep_a[i] = true, n_keep++;
     }
     size_t *map = resized(NULL, old_n, sizeof *map);
     for (size_t i = 0; i < old_n; i++) map[i] = NONE;
@@ -2906,13 +2925,19 @@ static void resolve_aids(const CausalFaces *cf, const CausalPlace *p, CausalPre 
     size_t alf = 0, alp = 0, als = 0, alb = 0;
     cont_act_keys(m, p->snap_post_ret, p->snap_prev_op, p->snap_bnd_sym, match_i, p->snap_cand + match_i, match_side, no_origin,
                   af, &alf, ap, &alp, as, &als, ab, &alb);
-    const size_t *seqs[CF_CONT_AKEYS - 1] = {af, ap, as, ab};
-    const size_t lens[CF_CONT_AKEYS - 1] = {alf, alp, als, alb};
-    for (size_t k = 0; k < CF_CONT_AKEYS - 1; k++)
+    const size_t *seqs[1 << (1 + 1)] = {af, ap, as, ab};
+    const size_t lens[1 << (1 + 1)] = {alf, alp, als, alb};
+    size_t four = (size_t)1 << (1 + 1);
+    for (size_t k = 0; k < four; k++)
         pr->aids[k] = cont_slot_of(match_i, m) != NONE ? cont_act_id((CausalFaces *)cf, seqs[k], lens[k], false) : NONE;
     size_t po = p->snap_prev_op != NONE ? p->snap_prev_op + CF_HUB_OFFSET : 0;
-    size_t ar[(1 << (1 + 1)) + 1 + 1] = {CF_TAG_CONT_RECOND, p->snap_post_ret ? 1 : 0, po, p->snap_bnd_sym, p->snap_cand[match_i].span_len, match_side};
-    pr->aids[CF_CONT_AKEYS - 1] = no_origin ? NONE : cont_act_id((CausalFaces *)cf, ar, (1 << (1 + 1)) + 1 + 1, false);
+    const ContSnapCand *mc = p->snap_cand + match_i;
+    size_t ar[(1 << (1 + 1)) + 1 + 1] = {CF_TAG_CONT_RECOND, p->snap_post_ret ? 1 : 0, po, p->snap_bnd_sym, mc->span_len, match_side};
+    size_t ao[(1 << (1 + 1)) + 1] = {CF_TAG_CONT_OOP, p->snap_post_ret ? 1 : 0, mc->open_op, mc->span_len, match_side};
+    size_t ao2[1 << (1 + 1)] = {CF_TAG_CONT_OOP_ANY, mc->open_op, mc->span_len, match_side};
+    pr->aids[four] = no_origin ? NONE : cont_act_id((CausalFaces *)cf, ar, four + 1 + 1, false);
+    pr->aids[four + 1] = (no_origin || !mc->open_op) ? NONE : cont_act_id((CausalFaces *)cf, ao, four + 1, false);
+    pr->aids[four + 1 + 1] = (no_origin || !mc->open_op) ? NONE : cont_act_id((CausalFaces *)cf, ao2, four, false);
     pr->snap_aidx_n = cf->cont_aidx.n_nodes, pr->has_aids = true;
 }
 
@@ -3005,26 +3030,42 @@ static void observe_cont_clause_pre(CausalFaces *cf, CausalPlace *p, const Causa
     if (hits == 1 && match_i != NONE) {
         const size_t *aids = pr && pr->has_aids ? pr->aids : NULL;
         bool has_aids = aids != NULL, aok = has_aids && cf->cont_aidx.n_nodes == pr->snap_aidx_n;
+        size_t four = (size_t)1 << (1 + 1);
         if (kind == 1) {
             size_t af[(1 << (1 + 1 + 1)) + 1 + 1 + 1], ap[(1 << (1 + 1 + 1)) + 1 + 1];
             size_t as[1 << (1 + 1 + 1)], ab[(1 << (1 + 1)) + (1 + 1)];
             size_t alf = 0, alp = 0, als = 0, alb = 0;
             cont_act_keys(m, p->snap_post_ret, p->snap_prev_op, p->snap_bnd_sym, match_i, p->snap_cand + match_i, match_side, no_origin,
                           af, &alf, ap, &alp, as, &als, ab, &alb);
-            const size_t *aseq[CF_CONT_AKEYS - 1] = {af, ap, as, ab};
-            const size_t alen[CF_CONT_AKEYS - 1] = {alf, alp, als, alb};
-            for (size_t k = 0; k < CF_CONT_AKEYS - 1; k++)
+            const size_t *aseq[1 << (1 + 1)] = {af, ap, as, ab};
+            const size_t alen[1 << (1 + 1)] = {alf, alp, als, alb};
+            for (size_t k = 0; k < four; k++)
                 record_cont_act_one_pre(cf, p, aseq[k], alen[k], has_aids ? aids[k] : NONE, has_aids, aok, p->snap_cand + match_i, match_side,
                                         p->snap_actor_end, p->snap_op_id, p->snap_op_end, p->snap_dest_reg, p->snap_dest_end);
         }
         if (!no_origin) {
+            const ContSnapCand *mc = p->snap_cand + match_i;
             size_t po = p->snap_prev_op != NONE ? p->snap_prev_op + CF_HUB_OFFSET : 0;
             size_t ar[(1 << (1 + 1)) + 1 + 1] = {
-                CF_TAG_CONT_RECOND, p->snap_post_ret ? 1 : 0, po, p->snap_bnd_sym, p->snap_cand[match_i].span_len, match_side
+                CF_TAG_CONT_RECOND, p->snap_post_ret ? 1 : 0, po, p->snap_bnd_sym, mc->span_len, match_side
             };
-            record_cont_act_one_pre(cf, p, ar, (1 << (1 + 1)) + 1 + 1, has_aids ? aids[CF_CONT_AKEYS - 1] : NONE, has_aids, aok,
-                                    p->snap_cand + match_i, match_side,
+            record_cont_act_one_pre(cf, p, ar, four + 1 + 1, has_aids ? aids[four] : NONE, has_aids, aok,
+                                    mc, match_side,
                                     p->snap_actor_end, p->snap_op_id, p->snap_op_end, p->snap_dest_reg, p->snap_dest_end);
+            if (mc->open_op) {
+                size_t ao[(1 << (1 + 1)) + 1] = {
+                    CF_TAG_CONT_OOP, p->snap_post_ret ? 1 : 0, mc->open_op, mc->span_len, match_side
+                };
+                record_cont_act_one_pre(cf, p, ao, four + 1, has_aids ? aids[four + 1] : NONE, has_aids, aok,
+                                        mc, match_side,
+                                        p->snap_actor_end, p->snap_op_id, p->snap_op_end, p->snap_dest_reg, p->snap_dest_end);
+                size_t ao2[1 << (1 + 1)] = {
+                    CF_TAG_CONT_OOP_ANY, mc->open_op, mc->span_len, match_side
+                };
+                record_cont_act_one_pre(cf, p, ao2, four, has_aids ? aids[four + 1 + 1] : NONE, has_aids, aok,
+                                        mc, match_side,
+                                        p->snap_actor_end, p->snap_op_id, p->snap_op_end, p->snap_dest_reg, p->snap_dest_end);
+            }
         }
     }
     cf->cont_epoch++;
@@ -3044,12 +3085,17 @@ static bool cont_extract_multi_tiered(CausalFaces *cf, size_t m, bool post_ret, 
     size_t as[1 << (1 + 1 + 1)], ab[(1 << (1 + 1)) + (1 + 1)];
     size_t alf = 0, alp = 0, als = 0, alb = 0;
     cont_act_keys(m, post_ret, prev_op, bnd_sym, ci, cand, side, no_origin, af, &alf, ap, &alp, as, &als, ab, &alb);
+    size_t four = (size_t)1 << (1 + 1);
     size_t po = prev_op != NONE ? prev_op + CF_HUB_OFFSET : 0;
     size_t ar[(1 << (1 + 1)) + 1 + 1] = {CF_TAG_CONT_RECOND, post_ret ? 1 : 0, po, bnd_sym, cand->span_len, side};
-    size_t ids[(1 << (1 + 1)) + 1] = {
+    size_t ao[(1 << (1 + 1)) + 1] = {CF_TAG_CONT_OOP, post_ret ? 1 : 0, cand->open_op, cand->span_len, side};
+    size_t ao2[1 << (1 + 1)] = {CF_TAG_CONT_OOP_ANY, cand->open_op, cand->span_len, side};
+    size_t ids[CF_CONT_AKEYS] = {
         cont_act_id(cf, af, alf, false),
+        (no_origin || !cand->open_op) ? NONE : cont_act_id(cf, ao, four + 1, false),
+        (no_origin || !cand->open_op) ? NONE : cont_act_id(cf, ao2, four, false),
         cont_act_id(cf, ap, alp, false),
-        no_origin ? NONE : cont_act_id(cf, ar, (1 << (1 + 1)) + 1 + 1, false),
+        no_origin ? NONE : cont_act_id(cf, ar, four + 1 + 1, false),
         allow_uncond ? cont_act_id(cf, as, als, false) : NONE,
         allow_uncond ? cont_act_id(cf, ab, alb, false) : NONE
     };
@@ -3057,7 +3103,7 @@ static bool cont_extract_multi_tiered(CausalFaces *cf, size_t m, bool post_ret, 
     size_t tmp_ae[CF_END_KINDS];
     memset(actor_end, 0, CF_END_KINDS * sizeof *actor_end);
     memset(ops, 0, sizeof *ops);
-    for (size_t t = 0; t < (1 << (1 + 1)) + 1; t++) {
+    for (size_t t = 0; t < CF_CONT_AKEYS; t++) {
         if (ids[t] == NONE) continue;
         const CausalContAction *act = cf->cont_acts + ids[t];
         if (act->hit < CF_MIN_OBS) continue;
@@ -3169,6 +3215,7 @@ static bool recondition_cont_on_actor(CausalFaces *cf, CausalPlace *p, size_t ac
         if (!resolved) {
             size_t best_i = NONE, best_side = 0, best_hit = 0, sec_hit = 0;
             size_t best_op = NONE, best_dest = NONE;
+            bool best_has_dest = false;
             for (size_t i = 0; i < m; i++) {
                 const ContSnapCand *c = p->snap_cand + i;
                 if (!open_id_has_live(p, c->open_id)) continue;
@@ -3182,7 +3229,12 @@ static bool recondition_cont_on_actor(CausalFaces *cf, CausalPlace *p, size_t ac
                                                i, c, side, false, &to, t_ae) || !to.act_hit)
                     continue;
                 size_t t_op = to.n_ops ? to.op_id[0] : NONE, t_dest = to.n_ops ? to.dest[0] : NONE;
-                if (to.act_hit > best_hit) {
+                bool t_hd = t_dest != NONE;
+                if (best_has_dest && !t_hd) continue;
+                if (t_hd && !best_has_dest) {
+                    best_has_dest = true, best_hit = to.act_hit, sec_hit = 0;
+                    best_i = i, best_side = side, best_op = t_op, best_dest = t_dest;
+                } else if (to.act_hit > best_hit) {
                     if (best_i != NONE && (t_op != best_op || t_dest != best_dest) && best_hit > sec_hit)
                         sec_hit = best_hit;
                     best_hit = to.act_hit, best_i = i, best_side = side, best_op = t_op, best_dest = t_dest;

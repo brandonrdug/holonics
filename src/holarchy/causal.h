@@ -64,6 +64,8 @@ enum {
     CF_TAG_CONT_BASE   = (1 << (1 + 1 + 1)) + (1 << (1 + 1)) + 1 + 1 + 1,
     CF_TAG_CONT_RECENT = 1 << (1 + 1 + 1 + 1),
     CF_TAG_CONT_PREVOP = (1 << (1 + 1 + 1 + 1)) + 1,
+    CF_TAG_CONT_OOP    = (1 << (1 + 1 + 1 + 1)) + (1 << 1),
+    CF_TAG_CONT_OOP_ANY = (1 << (1 + 1 + 1 + 1)) + (1 << 1) + 1,
     CF_MAX_CONT_AGE    = (1 << (1 + 1 + 1)) - 1,
     CF_CONT_EXIT_MAX   = 1 << (1 + 1),
     CF_CONT_OPS        = 1 << (1 + 1 + 1),
@@ -163,7 +165,7 @@ typedef struct {
 
 enum {
     CF_CONT_FKEYS = 1 + 1 + 1 + 1 + 1 + 1,
-    CF_CONT_AKEYS = (1 << (1 + 1)) + 1,
+    CF_CONT_AKEYS = (1 << (1 + 1)) + 1 + 1 + 1,
     CF_BL_OF = 0, CF_BL_OH, CF_BL_ANY, CF_BL_GOF, CF_BL_GOH, CF_BL_GANY, CF_BL_STRIDE
 };
 

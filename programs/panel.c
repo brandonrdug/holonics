@@ -468,6 +468,16 @@ static void gauge(Athena *a, const Panel *p, char (*line)[4096], size_t n_rows, 
             if (strcspn(k, ",") == len && !strncmp(line[i], k, len)) row[n_g++] = i;
     }
     Gauged gd = {a, p, line, answers, each, row};
+    if (p->prices) {
+        static const char hex[] = "0123456789abcdef";
+        char encoded[2 * WRITE_BYTES + 1];
+        for (size_t i = 0; i < n_g; i++) {
+            const Answer *mine = (const Answer *)(answers + row[i] * each);
+            for (size_t j = 0; j < mine->length; j++) encoded[2 * j] = hex[mine->raw[j] >> 4], encoded[2 * j + 1] = hex[mine->raw[j] & 15];
+            encoded[2 * mine->length] = 0, fprintf(log, "gauge octets=%.*s %s\n", (int)strcspn(line[row[i]], "\t"), line[row[i]], encoded);
+        }
+        fflush(log);
+    }
     size_t ways = p->choices ? 3 : 2, fields = GAUGE_WORDS + (p->choices ? ROW_BYTES*2 : p->prices ? ROW_BYTES : 0);
     size_t tasks = hold_product(n_g,ways,"a gauge's passages");
     size_t *got = n_g ? (size_t *)asked_apart(a, p->forks, tasks, 0, 0, 1, fields * sizeof(size_t), ask_gauged, &gd) : NULL;
@@ -488,17 +498,6 @@ static void gauge(Athena *a, const Panel *p, char (*line)[4096], size_t n_rows, 
             fprintf(log, " first-raster=%zu",start);
         }
         fputc('\n',log);
-        if (p->prices) {
-            /* TSV is a display. Keep the actual octets as well, even
-             * for control characters and incomplete UTF-8 sequences. */
-            static const char hex[] = "0123456789abcdef";
-            const Answer *mine = (const Answer *)(answers + row[i]*each);
-            char encoded[2*WRITE_BYTES+1];
-            for (size_t j = 0; j < mine->length; j++)
-                encoded[2*j] = hex[mine->raw[j]>>4], encoded[2*j+1] = hex[mine->raw[j]&15];
-            encoded[2*mine->length] = 0;
-            fprintf(log,"gauge octets=%.*s %s\n",(int)strcspn(line[row[i]],"\t"),line[row[i]],encoded);
-        }
         if (p->prices && x[GAUGE_WORLD_N]) {
             fprintf(log,"gauge flows=%.*s",(int)strcspn(line[row[i]],"\t"),line[row[i]]);
             for (size_t j = 0; j < x[GAUGE_WORLD_N]; j++) fprintf(log," %zu",x[GAUGE_WORDS+j]);
@@ -581,8 +580,9 @@ void panel_ask(Athena *a, const Panel *p, FILE *out, FILE *log) {
     unsigned char *answers = asked_apart(a, p->forks, n_rows + n_names * asks + n_shown, n_rows, n_names, asks, each, ask_any, &qs);
     for (size_t i = 0; i < n_rows; i++)
         fputs((const char *)answers + i * each, out), h->asked_names += ((const Answer *)answers)[i].named;
+    fflush(out);
     gauge(a, p, line, n_rows, answers, each, log);
-    fflush(out), free(line);
+    free(line);
     fprintf(log, "asked: nothing taught, units the questions named=%zu, the panel and the rasters asked in %zu ms\n", h->asked_names,
             now_ms() - asked_from);
     if (p->times) p->times[0] = now_ms() - asked_from;

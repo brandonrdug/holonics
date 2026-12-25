@@ -1949,14 +1949,8 @@ static size_t lents_give(const Simplex *s, size_t p) {
     return f;
 }
 
-/* The k-th lent junction the wave meets. Those told (simplex_tell) come first, the last told first: each was told the flow as
- * it stood, the junctions told before it in it, so it holds that flow with its own tilt over it and what it leaves goes on to
- * them. Then those lent, in their order. */
-static size_t lent_met(const Simplex *s, size_t k) { return k < s->n_told ? s->told[s->n_told - 1 - k] : k - s->n_told; }
-
-static size_t lents_met(const Simplex *s) { /* how many it meets: those told this moment and those lent */
-    return s->n_told + (s->n_lent < SIMPLEX_TOLD ? s->n_lent : SIMPLEX_TOLD);
-}
+/* The lent junctions the wave meets: those told (simplex_tell) come first, the last told first; then priced shares
+ * (already priced against the full lower flow including L1 lendings); then unpriced L1 lendings. */
 
 /* Each lent junction takes of the wave what its tube holds, before the contexts; with y, its part of y's arc's start and its share
  * of y. */
@@ -1964,8 +1958,15 @@ static void lent_meets(Simplex *s, size_t j, size_t *wave, size_t y, size_t *lo)
 
 static void lents_meet(Simplex *s, size_t *wave, size_t y, size_t *lo) {
     for (size_t j = 0; j < s->n_lent; j++) s->lent[j].held = 0, s->lent[j].y = 0; /* one not met this moment holds nothing */
-    for (size_t k = 0; k < lents_met(s); k++)
-        if (!s->lent[lent_met(s, k)].escape) lent_meets(s, lent_met(s, k), wave, y, lo);
+    size_t lim = s->n_lent < SIMPLEX_TOLD ? s->n_lent : SIMPLEX_TOLD;
+    for (size_t k = 0; k < s->n_told; k++) {
+        size_t j = s->told[s->n_told - 1 - k];
+        if (!s->lent[j].escape) lent_meets(s, j, wave, y, lo);
+    }
+    for (size_t j = 0; j < lim; j++)
+        if (s->lent[j].priced && !s->lent[j].escape) lent_meets(s, j, wave, y, lo);
+    for (size_t j = 0; j < lim; j++)
+        if (!s->lent[j].priced && !s->lent[j].escape) lent_meets(s, j, wave, y, lo);
 }
 
 static void escapes_meet(Simplex *s, size_t *wave, size_t y, size_t *lo) { /* those lent at the escape, after the contexts */
@@ -2041,11 +2042,15 @@ static size_t lents_credit(Simplex *s, size_t y, size_t fy, size_t before, size_
     free(gave);
     for (size_t j = 0; j < s->n_lent && j < SIMPLEX_TOLD; j++) {
         const Lent *l = &s->lent[j];
-        if (!l->held || l->escape) continue;
+        if (!l->held || l->escape || !l->priced) continue;
         /* The returning amount has still passed through this share.
          * Its own receiver already charges the realised observation. */
-        if (l->priced) before = sum(before,l->y,"the priced return");
-        else before = credit(s,LENT_TUBE,j,lent_class(l),l->y,fy,before), ++*n;
+        before = sum(before, l->y, "the priced return");
+    }
+    for (size_t j = 0; j < s->n_lent && j < SIMPLEX_TOLD; j++) {
+        const Lent *l = &s->lent[j];
+        if (!l->held || l->escape || l->priced) continue;
+        before = credit(s, LENT_TUBE, j, lent_class(l), l->y, fy, before), ++*n;
     }
     return before;
 }

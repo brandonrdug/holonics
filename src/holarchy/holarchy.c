@@ -2201,6 +2201,33 @@ static wide shares_apart(const size_t *c1, const size_t *c2, size_t K, size_t *t
     return d;
 }
 
+/* Two-sided boundary test (holarchy.h): a non-primary separator meets the
+ * primary space at least as often as under independence, or is a strongly
+ * self-repeating boundary (e.g. paragraph/line break) whose space + self
+ * contacts together meet independence. Reversal-invariant. */
+static bool two_sided_ok(const Registers *r, size_t b, size_t space) {
+    size_t K = r->kinds, visits = r->count[b];
+    if (!visits) return false;
+    size_t contacts = r->pair[b * K + space] + r->pair[space * K + b];
+    if ((wide)(contacts + hold_places(visits)) * r->heard >= ((wide)visits * r->count[space] << 1)) return true;
+    size_t bb = r->pair[b * K + b];
+    return (wide)bb * r->heard >= ((wide)visits * visits << 1) &&
+           (wide)(contacts + (bb << 1) + hold_places(visits)) * r->heard >= ((wide)visits * r->count[space] << 1);
+}
+
+static bool sep_vetoed_in(const Registers *r, const bool *sep, size_t b, size_t space, size_t *in_out, size_t *all_out) {
+    size_t K = r->kinds;
+    wide in = 0, all = 0;
+    for (size_t x = 0; x < K; x++) {
+        if (sep[x]) continue;
+        wide c = (wide)r->pair[b * K + x] + r->tri[(b * K + space) * K + x];
+        all += c, in += r->pair[space * K + x] ? c : 0;
+    }
+    if (in_out) *in_out = (size_t)in;
+    if (all_out) *all_out = (size_t)all;
+    return all && in << 1 < all;
+}
+
 /* The cut, read off her medium's counts and the binder's own (holarchy.h), into sep, rest and space. */
 static void cut_of(Registers *r, bool *sep, bool *rest, size_t *space) {
     size_t K = r->kinds, *s1 = nought(K * K, sizeof *s1), *s2 = nought(K * K, sizeof *s2), *den = nought(K, sizeof *den), *order = nought(K, sizeof *order), n_order = 0;
@@ -2247,38 +2274,46 @@ static void cut_of(Registers *r, bool *sep, bool *rest, size_t *space) {
                                       * no unit as what follows the space does (a lead octet of UTF-8 is followed by its
                                       * continuations alone: on the whole rung one stood among the separators at every read) */
         if (!sep[b] || b == *space || is_bracket(r, b, 1) || is_bracket(r, b, 1 + 1) || is_rest(r, b)) continue;
-        wide in = 0, all = 0;
-        for (size_t x = 0; x < K; x++) {
-            if (sep[x]) continue;
-            wide c = (wide)r->pair[b * K + x] + r->tri[(b * K + *space) * K + x];
-            all += c, in += r->pair[*space * K + x] ? c : 0;
-        }
-        seps[b] = all && in << 1 < all;
-        r->veto_in[b] = (size_t)in, r->veto_all[b] = (size_t)all;
+        seps[b] = sep_vetoed_in(r, sep, b, *space, &r->veto_in[b], &r->veto_all[b]);
     }
     for (size_t b = 0; b < K; b++) sep[b] = sep[b] && !seps[b];
     bool any = false;
     for (size_t b = 0; b < K; b++) any |= rest[b] = sep[b] && is_rest(r, b);
+    /* Filter interior symbols before selecting any fallback rest, then rescue
+     * any boundary symbol blocked behind a vetoed interior letter in order[]
+     * whenever admitting it saves more than one symbol-width per occurrence. */
+    if (r->two_sided) {
+        for (size_t b = 0; b < K; b++) {
+            if (!sep[b] || b == *space || rest[b] || is_bracket(r, b, 1) || is_bracket(r, b, 1 + 1)) continue;
+            if (!two_sided_ok(r, b, *space)) sep[b] = false;
+        }
+        size_t *scnt = nought(K, sizeof *scnt);
+        for (size_t p = 0; p < r->n_reach; p++) {
+            const size_t *txt = r->reach[p].text.at + r->reach[p].text_from;
+            size_t tn = r->reach[p].text.n - r->reach[p].text_from;
+            for (size_t i = 0; i < tn; i++) if (txt[i] < K) scnt[txt[i]]++;
+        }
+        size_t base_cost = units_cost(r, sep, places);
+        for (size_t k = 0; k < n_order && k < most; k++) {
+            size_t b = order[k];
+            if (sep[b] || b == *space || !scnt[b] || is_bracket(r, b, 1) || is_bracket(r, b, 1 + 1)) continue;
+            if (sep_vetoed_in(r, sep, b, *space, NULL, NULL) || !two_sided_ok(r, b, *space)) continue;
+            sep[b] = true;
+            size_t c1 = units_cost(r, sep, places);
+            if ((wide)c1 + (wide)scnt[b] * places < (wide)base_cost) base_cost = c1;
+            else sep[b] = false;
+        }
+        free(scnt);
+    }
     if (!any) { /* none of the caller's: the separator followed by the most kinds */
-        size_t most = NONE, follows = 0;
+        size_t most_r = NONE, follows = 0;
         for (size_t b = 0; b < K; b++) {
             if (!sep[b] || b == *space || is_bracket(r, b, 1) || is_bracket(r, b, 1 + 1)) continue;
             size_t f = 0;
             for (size_t x = 0; x < K; x++) f += r->pair[b * K + x] != 0;
-            if (most == NONE || f > follows) most = b, follows = f;
+            if (most_r == NONE || f > follows) most_r = b, follows = f;
         }
-        if (most != NONE) rest[most] = true;
-    }
-    /* A common interior symbol can scatter as widely as a separator
-     * and win the prefix search. Ask whether the two neighbouring
-     * positions together meet the primary separator even as often
-     * as they would under independence. A deficit beyond the width
-     * of its count vetoes the split. Rests and brackets have their
-     * own evidence. The test survives reversal of the passage. */
-    if (r->two_sided) for (size_t b = 0; b < K; b++) {
-        if (!sep[b] || b == *space || rest[b] || is_bracket(r,b,1) || is_bracket(r,b,1+1)) continue;
-        size_t visits = r->count[b], contacts = r->pair[b*K+*space]+r->pair[*space*K+b];
-        if ((wide)(contacts+hold_places(visits))*r->heard < ((wide)visits*r->count[*space]<<1)) sep[b] = false;
+        if (most_r != NONE) rest[most_r] = true;
     }
     size_t *after = nought(K * (1 + 1 + 1), sizeof *after), *ap = after + K, *word = ap + K;
     for (size_t x = 0; x < K; x++) word[x] = sep[x] ? 0 : r->pair[*space * K + x];
