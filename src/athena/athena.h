@@ -74,6 +74,8 @@ typedef struct Athena {
     const char *save_to, *load_from;
     Hearing comparisons, *hearing; /* owned here on the instance, borrowed by the laboratory */
     Membrane membrane;             /* live cross-modal contact diffusion membrane */
+    Saying mem_said;               /* Stage 21.B: sensory->symbolic prefix-telescoping projection */
+    size_t mem_q_len;
     Cadence entrances;
     CartoMobility hear_mob;        /* zero-extra-PCIe stratified mobility of the last bulk hearing */
 } Athena;
@@ -96,7 +98,8 @@ void athena_hear_places(Athena *a, const unsigned char *world, size_t bulk);
 
 /* Her state written whole to `path` (beside it first, then renamed over it, so a state is never torn): a format word, what she is
  * made with, then every organ; and read back into an Athena made and known as she was. A state of another format is refused. */
-#define ATHENA_FORMAT "athena-state-b" /* concurrency-agnostic elastic FiberPool state */
+#define ATHENA_FORMAT "athena-state-c" /* Stage 21: transverse CosetAtlas, dynamic depth & closed Membrane */
+#define ATHENA_STATEB "athena-state-b" /* readable, Stage 20 concurrency-agnostic elastic FiberPool state */
 #define ATHENA_STATEA "athena-state-a" /* readable, Stage 19 with live cross-modal Membrane */
 #define ATHENA_STATE9 "athena-state-9" /* readable, Level-2 causal boundary closure */
 #define ATHENA_STATE8 "athena-state-8" /* readable, Level-2 causal without boundary closure */

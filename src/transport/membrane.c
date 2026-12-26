@@ -799,6 +799,14 @@ static void flush_q_tok(Membrane *m) {
     m->q_words[m->q_n_words++] = id;
 }
 
+static bool mem_is_sep(const Membrane *m, size_t sym) {
+    return m->is_sep ? m->is_sep(m->bound_ctx, sym) : (sym <= (size_t)' ');
+}
+
+static bool mem_is_rest(const Membrane *m, size_t sym) {
+    return m->is_rest ? m->is_rest(m->bound_ctx, sym) : (sym == (size_t)'\n');
+}
+
 static void close_pending_episode(Membrane *m) {
     if (!m->ep_len) {
         m->ep_collecting = m->ep_expect_words = m->ep_saw_tok = false;
@@ -811,9 +819,9 @@ static void close_pending_episode(Membrane *m) {
     if (!m->ep_n_words && m->pre_line_len) {
         size_t i = 0;
         while (i < m->pre_line_len && m->ep_n_words < MEM_EP_MAX) {
-            while (i < m->pre_line_len && (size_t)m->pre_line[i] <= (size_t)' ') i++;
+            while (i < m->pre_line_len && mem_is_sep(m, (size_t)m->pre_line[i])) i++;
             size_t s = i;
-            while (i < m->pre_line_len && (size_t)m->pre_line[i] > (size_t)' ') i++;
+            while (i < m->pre_line_len && !mem_is_sep(m, (size_t)m->pre_line[i])) i++;
             if (i > s) {
                 size_t id = membrane_intern(m, m->pre_line + s, i - s, true);
                 if (id != NONE) {
@@ -849,8 +857,12 @@ void membrane_stream_turn(Membrane *m, const size_t *turn, size_t n, size_t peri
     size_t T = n / period, C = period;
     if (m->chart.times != T || m->chart.channels != C || m->kinds != kinds) {
         if (!learn) return;
+        bool (*saved_sep)(const void *, size_t) = m->is_sep;
+        bool (*saved_rest)(const void *, size_t) = m->is_rest;
+        const void *saved_ctx = m->bound_ctx;
         membrane_free(m);
         membrane_init(m, transport_chart(T, C), kinds, MEM_DEFAULT_PROTOS, MEM_DEFAULT_WORDS);
+        m->is_sep = saved_sep, m->is_rest = saved_rest, m->bound_ctx = saved_ctx;
     }
     size_t seen = 0, g = 0;
     for (size_t i = 0; i < n; i++) {
@@ -905,8 +917,8 @@ void membrane_stream_fig(Membrane *m, size_t fig) {
 
 void membrane_stream_sym(Membrane *m, size_t sym, bool learn) {
     if (!m->chart.levels) return;
-    bool sep = sym <= (size_t)' ';
-    bool eol = sym == (size_t)'\n';
+    bool sep = mem_is_sep(m, sym);
+    bool eol = mem_is_rest(m, sym);
     if (!learn) {
         if (!sep) {
             if (m->q_tok_len < MEM_TOK_MAX) m->q_tok[m->q_tok_len++] = (unsigned char)sym;
@@ -1011,8 +1023,14 @@ void membrane_io(Io *io, Membrane *m) {
     if (!v1 && memcmp(mtag, "membran2", sizeof mtag)) refuse("an unknown membrane section");
     bool active = m->chart.levels != 0;
     io_bool(io, &active);
+    bool (*saved_sep)(const void *, size_t) = m->is_sep;
+    bool (*saved_rest)(const void *, size_t) = m->is_rest;
+    const void *saved_ctx = m->bound_ctx;
     if (!active) {
-        if (!io->out) membrane_free(m);
+        if (!io->out) {
+            membrane_free(m);
+            m->is_sep = saved_sep, m->is_rest = saved_rest, m->bound_ctx = saved_ctx;
+        }
         return;
     }
     Chart ch = m->chart;
@@ -1022,6 +1040,7 @@ void membrane_io(Io *io, Membrane *m) {
     if (!io->out) {
         membrane_free(m);
         membrane_init(m, transport_chart(ch.times, ch.channels), kinds, max_p, max_w);
+        m->is_sep = saved_sep, m->is_rest = saved_rest, m->bound_ctx = saved_ctx;
     }
     io_size(io, &m->admit_thr), io_size(io, &m->max_turns), io_size(io, &m->n_protos);
     size_t M = m->n_protos, w = m->feat_w, ew = m->ep_w;
@@ -1123,4 +1142,22 @@ void membrane_io(Io *io, Membrane *m) {
     io_size(io, &n_fp);
     io_fixed(io, &m->fig_proto, n_fp, sizeof(size_t));
     if (!io->out) m->fig_proto_cap = n_fp;
+}
+
+size_t membrane_word_modal(const Membrane *m, const unsigned char *bytes, size_t len,
+                           size_t *proto_out, size_t *cnt_out, size_t cap, size_t *ep_cnt_out) {
+    if (ep_cnt_out) *ep_cnt_out = 0;
+    if (!m || !m->chart.levels || !m->n_protos || !m->n_words || !bytes || !len) return 0;
+    size_t sym = membrane_intern((Membrane *)m, bytes, len, false);
+    if (sym == NONE || sym >= m->word_slot_cap) return 0;
+    size_t slot = m->word_slot[sym];
+    if (slot == NONE || slot >= m->n_words) return 0;
+    const MembraneWord *mw = m->words + slot;
+    if (ep_cnt_out) *ep_cnt_out = mw->ep_cnt;
+    size_t out = 0, lim = mw->proto_cap < m->n_protos ? mw->proto_cap : m->n_protos;
+    for (size_t p = 0; p < lim && out < cap; p++) {
+        if (!mw->proto_cnt[p]) continue;
+        proto_out[out] = p, cnt_out[out] = mw->proto_cnt[p], out++;
+    }
+    return out;
 }

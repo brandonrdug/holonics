@@ -566,8 +566,9 @@ typedef struct {
     Locations *positions;           /* derived from line, empty on a load */
     size_t positions_cap, indexed;
     size_t *seg, n_seg, seg_cap;     /* the stretch that ended at the last symbol heard here (NONE: none), till the tries learn it */
+    bool seg_tail;                   /* true when unblind copied the trailing bound window of a long line into seg */
     Clean *undo;                     /* heard apart (own): each clean run as it was, the reveals not heard before, the ends then */
-    size_t n_undo, undo_cap, *news, n_news, news_cap, stood;
+    size_t n_undo, undo_cap, *news, n_news, news_cap, *news_off, news_off_cap, stood;
     bool own;
     Named_at *named;                 /* what the kept tries last named here: each place's histories are its own (one memory for
                                       * all 4,096 places was named anew at 2,781,912 of 2,789,812 askings, a place's at 871,401) */
@@ -598,6 +599,7 @@ typedef struct {
     bool tellers;                      /* many places telling at once: what the tries keep of their worths is read, not grown */
     bool reading;                      /* the immutable projection keeps only established readings */
     bool calibrated;                   /* the instance measures a reading on its own opportunities */
+    bool unblind;                      /* Stage 21.B: non-consecutive clean runs + inline prose/code math windows */
     size_t ends;                       /* how many pairs have ended */
     Crew *crew;                        /* set by the caller: the cores a stretch's tries learn on, each its own (none: hers alone) */
     bool grows;                        /* set by the caller: its kinds are named as they are heard, past the kinds it was given (a

@@ -182,7 +182,7 @@ enum { H_FLOW, H_LO, H_BEST, H_MOST, H_WORDS };              /* what a place hea
 enum { C_TUBE, C_CARRIED, C_MISSED, C_WORDS };              /* a tube's credit */
 enum { S_VX, S_EX, S_FX, S_TALLY, S_GSUMS, S_PORT_V, S_PORT_HELD, S_LENT, S_TELL, S_TOLD, S_EPOCH, S_SPANS }; /* the arrays that grow where they lie */
 enum { TELL_K, TELL_ROW, TELL_LEAST, TELL_WORDS }; /* a telling sent to the card: whose, its tilts' row (a tilt a port), the least */
-enum { J_PLACE, J_TUBE, J_LEN, J_TOTAL, J_OFF, J_HELD, J_SHIFT, J_Y, J_LO, J_CREDIT, J_CARRIED, J_MISSED, J_CLAIMS, J_WORDS }; /* a lent
+enum { J_PLACE, J_TUBE, J_LEN, J_TOTAL, J_OFF, J_HELD, J_SHIFT, J_Y, J_LO, J_CREDIT, J_CARRIED, J_MISSED, J_CLAIMS, J_ESCAPE, J_WORDS }; /* a lent
        * junction: its place, tube, ports and mass, where its ports lie; what it holds of the wave, gives the world's symbol, gives
        * the ports below it, its tube's credit, and whether it is a share */
 enum { R_N, R_AT, R_TYPES, R_ONCE, R_TWICE, R_HEAD }; /* a place's stretch on the card: how many it holds, where its oldest is,

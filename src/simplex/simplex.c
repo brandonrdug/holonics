@@ -1928,8 +1928,13 @@ void simplex_lend_share(Simplex *s, size_t j, const size_t *port, const size_t *
 }
 
 void simplex_lend_escape(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n) {
-    if (s->laid.card) refuse("a share at the escape lent to a medium laid on the card");
-    simplex_lend_share(s, j, port, mass, n), s->lent[j].escape = true;
+    if (!s->laid.card) {
+        simplex_lend_share(s, j, port, mass, n), s->lent[j].escape = true;
+        return;
+    }
+    simplex_lend(s, j, NULL, NULL, 0); /* its tube, laid */
+    size_t *r = lend_laid(s, j, port, mass, n);
+    if (r) r[J_CLAIMS] = 1, r[J_ESCAPE] = 1;
 }
 
 void simplex_hold_share(Simplex *s, size_t j) {

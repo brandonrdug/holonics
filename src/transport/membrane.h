@@ -85,6 +85,11 @@ typedef struct {
     size_t *q_words, q_n_words, q_words_cap;
     unsigned char q_tok[1 << (1 + 1 + 1 + 1 + 1)];
     size_t q_tok_len;
+
+    /* Non-owning learned boundary callbacks (Stage 21.B: strips hardcoded ASCII when attached). */
+    bool (*is_sep)(const void *ctx, size_t sym);
+    bool (*is_rest)(const void *ctx, size_t sym);
+    const void *bound_ctx;
 } Membrane;
 
 void membrane_init(Membrane *m, Chart chart, size_t kinds, size_t max_protos, size_t max_words);
@@ -137,5 +142,9 @@ void membrane_tilt_protos(Membrane *m, const size_t *words, size_t n_words, size
 
 /* Read-only temporal sensory diffusion cost (millibits per turn) on an unseen multi-turn sensory sequence. */
 size_t membrane_seq_cost_mb(Membrane *m, const size_t *turns, size_t n_turns, size_t *unigram_mb_out);
+
+/* Export prototype co-occurrence for a spelled symbolic unit (feeds CosetAtlas modal_bits). */
+size_t membrane_word_modal(const Membrane *m, const unsigned char *bytes, size_t len,
+                           size_t *proto_out, size_t *cnt_out, size_t cap, size_t *ep_cnt_out);
 
 #endif

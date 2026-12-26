@@ -37,6 +37,7 @@
 #define HOLARCHY_H
 
 #include "hold/hold.h"
+#include "hold/coset.h"
 #include "simplex/simplex.h"
 #include "holarchy/exposure.h"
 #include "holarchy/prerequisites.h"
@@ -196,6 +197,10 @@ typedef struct Holarchy {
                                         * (Neon's per-place masking, Fable's plan work 5: an experiment) */
     bool asking;                       /* what she hears is heeded: a question, from which nothing is learned (holarchy_ask) */
     size_t asked_from, asked_names;    /* where in what the hold heard the questions began; the units the questions named */
+    CosetAtlas cosets;                 /* orthogonal transverse functional equivalence atlas (Stage 21.A) */
+    Simplex coset_m;                   /* quotient Simplex over coset IDs for wave-conserving escape projection */
+    size_t coset_last;                 /* last non-space unit coset seen at her place (NONE: none) */
+    bool coset_escape;                 /* enable wave-conserving coset escape lending on lv[0] */
 } Holarchy;
 
 void locale_index(Holarchy *h);
@@ -203,6 +208,12 @@ const size_t *locale_offer(Holarchy *h, size_t edge);
 
 void holarchy_init(Holarchy *h, size_t levels);
 void holarchy_free(Holarchy *h);
+size_t holarchy_rebuild_cosets(Holarchy *h, const CosetModalFeed *modal);
+size_t holarchy_unit_coset(const void *of, size_t unit);
+size_t holarchy_online_coset(const Holarchy *h, const size_t *left_ctx, size_t n_left,
+                             const size_t *right_ctx, size_t n_right);
+bool holarchy_grow_level(Holarchy *h);
+bool holarchy_maybe_grow(Holarchy *h, size_t budget);
 void holarchy_partition(Holarchy *h, size_t lanes); /* between independent partitions of the stream */
 void holarchy_retire_places(Holarchy *h, const size_t *places, size_t n, size_t live_lanes, bool learn); /* retire only finished lanes */
 void holarchy_adapt_places(Holarchy *h, size_t old_lanes, size_t new_lanes); /* adapt durable holarchy to a new live concurrency */

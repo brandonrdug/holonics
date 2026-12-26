@@ -438,12 +438,16 @@ KERNEL simplex_moment_told_meet(MomentOps o) {
     size_t pl = place_of(o, i), cap = o.cap, na = at(o.alen)[pl], y = at(o.y)[i], nt = at(o.told_n)[i], wave = o.wave;
     size_t *chain = at(o.chain) + i * (cap + 1), *held = at(o.told_held) + i * (cap + 1);
     for (size_t r = nt; r-- > 0;) lent_meet(o, told_rec(o, i, r), &wave, y);
-    for (size_t r = 0, *l = lent_of(o, i); r < lents(o, i); r++) lent_meet(o, l + r * J_WORDS, &wave, y);
+    for (size_t r = 0, *l = lent_of(o, i); r < lents(o, i); r++)
+        if (!l[r * J_WORDS + J_ESCAPE]) lent_meet(o, l + r * J_WORDS, &wave, y);
     for (size_t k = 0; k <= na; k++) {
         size_t v = chain[k], whole;
         Deal d;
-        if (k == na)
-            for (size_t s = 0; s < o.n_str; s++) str_meet(o, i, s, pl, &wave, y); /* the stretches, just before the ground */
+        if (k == na) {
+            for (size_t r = 0, *l = lent_of(o, i); r < lents(o, i); r++)
+                if (l[r * J_WORDS + J_ESCAPE]) lent_meet(o, l + r * J_WORDS, &wave, y);
+            for (size_t s = 0; s < o.n_str; s++) str_meet(o, i, s, pl, &wave, y); /* escape lents & stretches, just before the ground */
+        }
         held[k] = 0;
         if (!V(v, M_N) || !wave || !share_of(o, v, &d, &whole)) continue;
         held[k] = times(wave, d.held) / whole, wave -= held[k];
@@ -551,12 +555,16 @@ KERNEL simplex_moment_path(MomentOps o) {
     size_t *chain = at(o.chain) + b, nt = 0; /* the path in order (simplex_moment_order) */
     size_t len = na + 1, wave = o.wave, *l = lent_of(o, i);
     for (size_t r = told_count(o, i); r-- > 0;) lent_meet(o, told_rec(o, i, r), &wave, y); /* what is told meets the wave first, */
-    for (size_t r = 0; r < lents(o, i); r++) lent_meet(o, l + r * J_WORDS, &wave, y);       /* then what is lent */
+    for (size_t r = 0; r < lents(o, i); r++)
+        if (!l[r * J_WORDS + J_ESCAPE]) lent_meet(o, l + r * J_WORDS, &wave, y); /* then what is lent */
     at(o.chain_len)[i] = len;
     for (size_t k = 0; k < len; k++) {
         size_t v = chain[k], q = b + k;
-        if (k + 1 == len)
-            for (size_t s = 0; s < o.n_str; s++) str_meet(o, i, s, pl, &wave, y); /* the stretches, just before the ground */
+        if (k + 1 == len) {
+            for (size_t r = 0; r < lents(o, i); r++)
+                if (l[r * J_WORDS + J_ESCAPE]) lent_meet(o, l + r * J_WORDS, &wave, y);
+            for (size_t s = 0; s < o.n_str; s++) str_meet(o, i, s, pl, &wave, y); /* escape lents & stretches, just before the ground */
+        }
         Deal *d = deal_at(o, q);
         size_t whole = at(o.chain_y)[q], e = NONE, off = V(v, M_EDGES); /* laid there with its share (simplex_moment_order) */
         size_t lo = v == o.ground ? 0 : edge_look(o, *d, v, y, &e); /* what it deals the ports below the world's symbol, and its edge */
@@ -648,17 +656,26 @@ KERNEL simplex_moment_heard(MomentOps o) {
         }
         u[J_CARRIED] = times(gave, K) / fy, u[J_MISSED] = times(fy - gave, K) / fy, before = plus(before, u[J_HELD] ? u[J_Y] : 0);
     }
-    for (size_t r = 0; r < nl; r++) { /* then what is lent */
+    for (size_t r = 0; r < nl; r++) { /* then what is lent before contexts */
         size_t *j = l + r * J_WORDS;
+        if (j[J_ESCAPE]) continue;
         if (!(j[J_CREDIT] = fy && j[J_HELD])) continue;
         j[J_CARRIED] = times(j[J_Y], K) / fy, j[J_MISSED] = times(fy - before - j[J_Y], K) / fy, before = plus(before, j[J_Y]);
     }
     for (size_t k = 0; fy && k < len; k++) {
         size_t v = chain[k];
-        for (size_t s = 0; k + 1 == len && s < o.n_str; s++) { /* the stretches' credits, before the ground's */
-            size_t *t = str_lane(o, i, s);
-            if (!(t[T_CREDIT] = t[T_HELD] != 0)) continue;
-            t[T_CARRIED] = times(t[T_Y], K) / fy, t[T_MISSED] = times(fy - before - t[T_Y], K) / fy, before = plus(before, t[T_Y]);
+        if (k + 1 == len) {
+            for (size_t r = 0; r < nl; r++) { /* escape lents credited right after contexts, before stretches */
+                size_t *j = l + r * J_WORDS;
+                if (!j[J_ESCAPE]) continue;
+                if (!(j[J_CREDIT] = j[J_HELD] != 0)) continue;
+                j[J_CARRIED] = times(j[J_Y], K) / fy, j[J_MISSED] = times(fy - before - j[J_Y], K) / fy, before = plus(before, j[J_Y]);
+            }
+            for (size_t s = 0; s < o.n_str; s++) { /* the stretches' credits, before the ground's */
+                size_t *t = str_lane(o, i, s);
+                if (!(t[T_CREDIT] = t[T_HELD] != 0)) continue;
+                t[T_CARRIED] = times(t[T_Y], K) / fy, t[T_MISSED] = times(fy - before - t[T_Y], K) / fy, before = plus(before, t[T_Y]);
+            }
         }
         if (!V(v, M_N) || !cin[k]) continue;
         size_t *c = cr + nc++ * C_WORDS;

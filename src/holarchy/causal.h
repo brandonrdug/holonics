@@ -66,6 +66,8 @@ enum {
     CF_TAG_CONT_PREVOP = (1 << (1 + 1 + 1 + 1)) + 1,
     CF_TAG_CONT_OOP    = (1 << (1 + 1 + 1 + 1)) + (1 << 1),
     CF_TAG_CONT_OOP_ANY = (1 << (1 + 1 + 1 + 1)) + (1 << 1) + 1,
+    CF_TAG_COSET_OP    = (1 << (1 + 1 + 1 + 1)) + (1 << (1 + 1)),
+    CF_TAG_CONT_COSET  = (1 << (1 + 1 + 1 + 1)) + (1 << (1 + 1)) + 1,
     CF_MAX_CONT_AGE    = (1 << (1 + 1 + 1)) - 1,
     CF_CONT_EXIT_MAX   = 1 << (1 + 1),
     CF_CONT_OPS        = 1 << (1 + 1 + 1),
@@ -156,7 +158,7 @@ typedef struct {
 } CausalContTrace;
 
 typedef struct {
-    size_t open_id, role_a, role_b, age_bin, span_len, open_op;
+    size_t open_id, role_a, role_b, age_bin, span_len, open_op, open_coset;
 } ContSnapCand;
 
 typedef struct {
@@ -164,22 +166,22 @@ typedef struct {
     size_t fine_seq[CF_MAX_OPENER + 1 + 1];
     size_t seq_len, span_len;
     size_t role_a, role_b;
-    size_t open_clause, open_id, clause_id;
+    size_t open_clause, open_id, clause_id, open_coset;
 } CausalFace;
 
 typedef struct {
-    size_t reg_id, op_id;
+    size_t reg_id, op_id, unit_id;
     bool is_carrier, is_op, is_glue;
 } CausalTok;
 
 enum {
     CF_CONT_FKEYS = 1 + 1 + 1 + 1 + 1 + 1,
-    CF_CONT_AKEYS = (1 << (1 + 1)) + 1 + 1 + 1,
-    CF_BL_OF = 0, CF_BL_OH, CF_BL_ANY, CF_BL_GOF, CF_BL_GOH, CF_BL_GANY, CF_BL_STRIDE
+    CF_CONT_AKEYS = 1 << (1 + 1 + 1),
+    CF_BL_OF = 0, CF_BL_OH, CF_BL_OC, CF_BL_ANY, CF_BL_GOF, CF_BL_GOH, CF_BL_GOC, CF_BL_GANY, CF_BL_STRIDE
 };
 
 typedef struct {
-    size_t of_sig, oh_sig, base_sig, ctag, qf_sig, emp_sig;
+    size_t of_sig, oh_sig, oc_sig, base_sig, ctag, qf_sig, emp_sig;
     size_t lid_q, lid_q_b, lid_e, lid_e_b, bin_off, dt, dbin;
     bool is_unary, valid;
 } CausalPreFace;
@@ -298,6 +300,8 @@ typedef struct CausalFaces {
     size_t surv_superseded[CF_DELAY_BINS];
     size_t bytes_seen, bytes_eligible, words_seen, words_eligible;
     size_t cont_learn_hit, cont_learn_ambig, cont_learn_outside;
+    size_t coset_op_gen, coset_op_cap;
+    bool *coset_op_cls; /* cached O(1) per-coset operator-class bit, invalidated on cosets.generation */
     size_t cont_attempts, cont_opps, cont_retries;
     size_t cont_admitted, cont_reconditioned, cont_completed;
     size_t cont_declined, cont_no_match, cont_tied, cont_outside, cont_uncertain;

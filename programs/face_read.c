@@ -3973,6 +3973,395 @@ static void check_stage20(bool use_card) {
     card_close(card);
 }
 
+static size_t find_unit_id(const Holarchy *h, const char *word) {
+    if (!h || !h->n) return NONE;
+    const Runs *R = &h->lv[0].runs;
+    size_t at = 0;
+    for (const unsigned char *p = (const unsigned char *)word; *p && at != NONE; p++)
+        at = runs_find(R, at, (size_t)*p);
+    return at != NONE ? R->node[at].n : NONE;
+}
+
+static void athena_prompt_say(Athena *a, const char *prompt, char *out, size_t n_out) {
+    holarchy_ask(&a->h, true);
+    holarchy_reset(&a->h);
+    for (const unsigned char *p = (const unsigned char *)prompt; *p; p++)
+        holarchy_hear(&a->h, (size_t)*p);
+    for (size_t i = 0; i < n_out; i++) {
+        size_t y = athena_say(a);
+        out[i] = (y != NONE && y < 256) ? (char)y : '\0';
+    }
+    out[n_out] = '\0';
+    holarchy_ask(&a->h, false);
+}
+
+static void check_stage21(bool use_card) {
+    const char *why = NULL;
+    Card *card = use_card ? card_open(&why) : card_here();
+    if (use_card && (!card || card_stands_in(card))) refuse("stage21: real GPU card required");
+    Crew *crew = crew_open(2);
+
+    /* 21.1: GPU/CPU exact parity + zero-interference for wave-conserving simplex_lend_escape (J_ESCAPE). */
+    {
+        Simplex sc, sg;
+        simplex_init(&sc, NULL);
+        simplex_init(&sg, NULL);
+        simplex_lay(&sg, card);
+        const char *seq = "abXabXabXabXcdYcdYcdYcdYefZefZefZefZ";
+        size_t slen = strlen(seq);
+        for (size_t r = 0; r < 6; r++) {
+            for (size_t i = 0; i < slen; i++) {
+                size_t pl = 0, sym = (size_t)(unsigned char)seq[i];
+                Heard hc = {0}, hg = {0};
+                simplex_moment(&sc, 1, &pl, &sym, &hc);
+                simplex_moment(&sg, 1, &pl, &sym, &hg);
+                if (hc.flow != hg.flow || hc.most != hg.most || hc.said != hg.said)
+                    refuse("stage21: J_ESCAPE warmup CPU/GPU divergence");
+            }
+        }
+        size_t p_x = sc.port_of[(size_t)'X'], p_z = sc.port_of[(size_t)'Z'];
+        if (p_x == NONE || p_z == NONE) refuse("stage21: missing X/Z ports");
+        size_t eports[2] = {p_x, p_z}, emass[2] = {256, 48000};
+
+        /* Case A: exact memorized vertical context "ab" -> must still strongly prefer 'X' despite escape favoring 'Z'. */
+        const char *ctx_mem = "ab";
+        for (size_t i = 0; i < 2; i++) {
+            size_t pl = 0, sym = (size_t)(unsigned char)ctx_mem[i];
+            Heard hc = {0}, hg = {0};
+            simplex_moment(&sc, 1, &pl, &sym, &hc);
+            simplex_moment(&sg, 1, &pl, &sym, &hg);
+        }
+        simplex_enter(&sc, 0);
+        simplex_enter(&sg, 0);
+        simplex_lend_escape(&sc, SIMPLEX_TOLD - 1, eports, emass, 2);
+        simplex_lend_escape(&sg, SIMPLEX_TOLD - 1, eports, emass, 2);
+        {
+            size_t pl = 0, sym = (size_t)'X';
+            Heard hc = {0}, hg = {0};
+            simplex_moment(&sc, 1, &pl, &sym, &hc);
+            simplex_moment(&sg, 1, &pl, &sym, &hg);
+            if (hc.flow != hg.flow || hc.most != hg.most || hc.said != hg.said)
+                refuse("stage21: J_ESCAPE memorized CPU/GPU parity failed");
+            if (hc.said != (size_t)'X') refuse("stage21: J_ESCAPE corrupted memorized vertical context");
+        }
+
+        /* Case B: unseen vertical context "q" (pure escape) -> J_ESCAPE channels escaped wave to 'Z', CPU == GPU bit-exact! */
+        {
+            size_t pl = 0, sym_q = (size_t)'q';
+            Heard hc = {0}, hg = {0};
+            simplex_moment(&sc, 1, &pl, &sym_q, &hc);
+            simplex_moment(&sg, 1, &pl, &sym_q, &hg);
+            /* Read baseline CPU flow on 'Z' before escape lending. */
+            simplex_enter(&sc, 0);
+            simplex_flow(&sc);
+            size_t base_z_flow = sc.flow[p_z];
+            /* Lend escape share favoring 'Z' on both CPU and GPU. */
+            simplex_enter(&sc, 0);
+            simplex_enter(&sg, 0);
+            simplex_lend_escape(&sc, SIMPLEX_TOLD - 1, eports, emass, 2);
+            simplex_lend_escape(&sg, SIMPLEX_TOLD - 1, eports, emass, 2);
+            simplex_flow(&sc);
+            size_t best_p = 0;
+            for (size_t p = 1; p < sc.n_ports; p++)
+                if (sc.flow[p] > sc.flow[best_p]) best_p = p;
+            if (best_p != p_z) refuse("stage21: J_ESCAPE did not make Z the argmax flow port on escape");
+            size_t sym_z = (size_t)'Z';
+            simplex_moment(&sc, 1, &pl, &sym_z, &hc);
+            simplex_moment(&sg, 1, &pl, &sym_z, &hg);
+            if (hc.flow != hg.flow || hc.most != hg.most || hc.said != hg.said)
+                refuse("stage21: J_ESCAPE unseen CPU/GPU parity failed");
+            if (hc.flow <= (base_z_flow << 2))
+                refuse("stage21: J_ESCAPE failed to channel escaped wave to Z");
+        }
+        simplex_free(&sg);
+        simplex_free(&sc);
+    }
+
+    /* 21.2: Zero-dial CosetAtlas MDL discovery + zero-shot unseen-verb relational transfer (CF_TAG_COSET_OP & CF_TAG_CONT_COSET)
+     *       + Registers.cedges + FaceBridge coset backoff + exact persistence. */
+    {
+        size_t cap = 131072, n = 0;
+        unsigned char *corpus = malloc(cap);
+        /* Zipf-like natural mix: unique entity names stay carriers (c^3 < N), verbs ('gave','lent',
+         * 'thanked','warned','avoided') are operators, glue ('the','to','in') is high-freq, and
+         * varied vocabulary settles Registers cut0 naturally with zero hand-injected separators. */
+        static const char *pref[16] = {
+            "Bry", "Ter", "Cir", "Sil", "Dax", "Vel", "Ore", "Kir",
+            "Mil", "Nor", "Jud", "Lin", "Zan", "Fay", "Ror", "Cle"
+        };
+        static const char *suf[12] = {
+            "an", "el", "in", "or", "um", "is", "os", "en", "ar", "ul", "on", "al"
+        };
+        static const char *places[8] = {"park", "hall", "yard", "dock", "room", "road", "lane", "pier"};
+        static const char *adjs[8] = {"quiet", "small", "green", "bright", "stone", "warm", "wide", "old"};
+        for (size_t i = 0; i < 192; i++) {
+            char na[16], nb[16], nc[16], nd[16], ne[16], nf[16];
+            snprintf(na, sizeof na, "%s%s", pref[i % 16], suf[i / 16]);
+            snprintf(nb, sizeof nb, "%s%s", pref[(i + 3) % 16], suf[(i / 16 + 5) % 12]);
+            snprintf(nc, sizeof nc, "%s%s", pref[(i + 5) % 16], suf[(i / 16 + 7) % 12]);
+            snprintf(nd, sizeof nd, "%s%s", pref[(i + 7) % 16], suf[(i / 16 + 9) % 12]);
+            snprintf(ne, sizeof ne, "%s%s", pref[(i + 11) % 16], suf[(i / 16 + 3) % 12]);
+            snprintf(nf, sizeof nf, "%s%s", pref[(i + 13) % 16], suf[(i / 16 + 1) % 12]);
+            const char *v = (i & 1) ? "lent" : "gave";
+            const char *pl = places[i & 7];
+            const char *adj = adjs[(i >> 3) & 7];
+            char line[320];
+            int k = snprintf(line, sizeof line,
+                             "%s %s the book to %s. %s thanked %s.\n\n"
+                             "%s warned %s. %s avoided %s.\n\n"
+                             "%s walked past the %s %s with %s.\n\n",
+                             na, v, nb, nb, na,
+                             nc, nd, nd, nc,
+                             ne, adj, pl, nf);
+            if (k <= 0) refuse("stage21: format line");
+            if (n + (size_t)k + 1 >= cap) { cap <<= 1; corpus = realloc(corpus, cap); }
+            memcpy(corpus + n, line, (size_t)k);
+            n += (size_t)k;
+        }
+        Athena a;
+        Made m = {.levels = 2, .places = 2, .kinds = 2, .first = 0, .sight = false, .bound = true};
+        athena_init(&a, crew, card, m);
+        athena_know(&a, NULL, NULL);
+        a.line = (size_t)'\n';
+        /* Pass 1: settle binder word cuts naturally & populate whole-word Hold history; build CosetAtlas. */
+        athena_hear_places(&a, corpus, n);
+        athena_weigh(&a);
+        if (!a.reg.settled) {
+            athena_hear_places(&a, corpus, n);
+            athena_weigh(&a);
+        }
+        if (a.h.cosets.n_cosets < 2 || !a.h.cosets.surplus_q16) {
+            fprintf(stderr, "stage21 diag: n_units=%zu hold.n_place=%zu hold.n_seq=%zu cosets.n=%zu anchors=%zu tot=%zu surplus=%zu settled=%d\n",
+                    a.h.lv[0].n_units, a.h.hold.n_place, a.h.hold.n_seq, a.h.cosets.n_cosets, a.h.cosets.n_anchors,
+                    a.h.cosets.total_obs, a.h.cosets.surplus_q16, a.reg.settled);
+            refuse("stage21: CosetAtlas failed to discover MDL functional cosets");
+        }
+        size_t u_gave = find_unit_id(&a.h, "gave");
+        size_t u_lent = find_unit_id(&a.h, "lent");
+        size_t u_book = find_unit_id(&a.h, "book");
+        size_t u_the  = find_unit_id(&a.h, "the");
+        size_t u_to   = find_unit_id(&a.h, "to");
+        if (u_gave == NONE || u_lent == NONE || u_book == NONE || u_the == NONE || u_to == NONE) {
+            fprintf(stderr, "stage21 diag units: settled=%d cut0=%zu gave=%zu lent=%zu book=%zu the=%zu to=%zu\n",
+                    a.reg.settled, a.h.n_cut0, u_gave, u_lent, u_book, u_the, u_to);
+            refuse("stage21: expected level-0 units missing");
+        }
+        size_t c_gave = coset_of(&a.h.cosets, u_gave);
+        size_t c_lent = coset_of(&a.h.cosets, u_lent);
+        size_t c_book = coset_of(&a.h.cosets, u_book);
+        if (c_gave == NONE || c_gave != c_lent) {
+            fprintf(stderr, "stage21 diag cosets: n_cosets=%zu anchors=%zu u_gave=%zu(c=%zu) u_lent=%zu(c=%zu) u_book=%zu(c=%zu) settled=%d\n",
+                    a.h.cosets.n_cosets, a.h.cosets.n_anchors, u_gave, c_gave, u_lent, c_lent, u_book, c_book, a.reg.settled);
+            refuse("stage21: gave and lent not unified in same functional coset");
+        }
+        if (c_gave == c_book)
+            refuse("stage21: verb coset collapsed with noun book");
+
+        /* Zero-shot online assignment for unseen verb "handed" from bilateral flanks right=[the, book, to]. */
+        size_t rctx[3] = {u_the, u_book, u_to};
+        size_t c_handed = holarchy_online_coset(&a.h, NULL, 0, rctx, 3);
+        if (c_handed != c_gave)
+            refuse("stage21: zero-shot online flank assignment missed transfer verb coset");
+
+        /* Pass 2: train CausalFaces with CosetAtlas populated so CF_TAG_COSET_OP & CF_TAG_CONT_COSET accumulate! */
+        athena_hear_places(&a, corpus, n);
+        athena_weigh(&a);
+
+        /* Save BEFORE prompting so a and b start from identical ANS remainders! */
+        const char *st_path = "/tmp/stage21_coset_check.state";
+        athena_save(&a, st_path);
+
+        /* Zero-shot unseen names + 0-occurrence unseen verb "handed"! */
+        char ans_op[32], ans_joint[32];
+        athena_prompt_say(&a, "Ayla handed the book to Hana. Hana thanked ", ans_op, 12);
+        if (strncmp(ans_op, "Ayla.", 5) != 0) {
+            const CausalPlace *cp = &a.cf.places[a.cf.here];
+            fprintf(stderr, "stage21 zero-shot op got: '%s' | cf: laws=%zu ops=%zu theta=%zu n_open=%zu n_clause=%zu n_regs=%zu\n",
+                    ans_op, a.cf.n_laws, a.cf.n_ops, causal_gate_theta(&a.cf.gate), cp->n_open, cp->n_clause, cp->n_regs);
+            refuse("stage21: CF_TAG_COSET_OP failed zero-shot unseen verb return");
+        }
+        athena_prompt_say(&a, "Ayla handed the book to Hana. Hana ", ans_joint, 20);
+        if (strncmp(ans_joint, "thanked Ayla.", 13) != 0) {
+            fprintf(stderr, "stage21 zero-shot joint got: '%s'\n", ans_joint);
+            refuse("stage21: CF_TAG_CONT_COSET failed zero-shot unseen verb autonomous continuation");
+        }
+
+        /* Exact save/reload persistence of athena-state-c (CosetAtlas + coset_m + causa8). */
+        Athena b;
+        athena_init(&b, crew, card, m);
+        athena_know(&b, NULL, NULL);
+        athena_load(&b, st_path);
+        unlink(st_path);
+        if (b.h.cosets.n_cosets != a.h.cosets.n_cosets || b.h.cosets.surplus_q16 != a.h.cosets.surplus_q16)
+            refuse("stage21: CosetAtlas persistence mismatch");
+        char ans_op_r[32], ans_reload[32];
+        athena_prompt_say(&b, "Ayla handed the book to Hana. Hana thanked ", ans_op_r, 12);
+        athena_prompt_say(&b, "Ayla handed the book to Hana. Hana ", ans_reload, 20);
+        if (strcmp(ans_op, ans_op_r) != 0 || strcmp(ans_joint, ans_reload) != 0)
+            refuse("stage21: reloaded state diverged on zero-shot transfer");
+
+        athena_free(&b);
+        athena_free(&a);
+        free(corpus);
+    }
+
+    /* 21.3: Cross-Modal Membrane learned boundaries + closed Sensory -> Symbolic generation + CosetModalFeed. */
+    {
+        Athena a;
+        Made m = {.levels = 2, .places = 1, .kinds = 8, .first = 0, .sight = true, .bound = true};
+        athena_init(&a, crew, card, m);
+        athena_know(&a, NULL, NULL);
+        a.line = (size_t)'\n';
+        unsigned char ras_a[64], ras_b[64];
+        for (size_t r = 0; r < 8; r++)
+            for (size_t c = 0; c < 8; c++) {
+                bool in = r >= 1 && r <= 6 && c >= 1 && c <= 6;
+                ras_a[r * 8 + c] = (in && (r == 1 || r == 6 || c == 1 || c == 6)) ? 7 : 0;
+                ras_b[r * 8 + c] = (in && (c == r || c == r + 1)) ? 7 : 0;
+            }
+        size_t cap = 65536, slen = 0;
+        unsigned char *stream = malloc(cap);
+        for (size_t ep = 0; ep < 512; ep++) {
+            size_t k = (size_t)(__builtin_popcountll(ep * 13 + 1) + __builtin_popcountll(ep * 29 + 3)) & 1;
+            const unsigned char *ras = k ? ras_b : ras_a;
+            const char *lbl = k ? "beta" : "alpha";
+            size_t sh = (size_t)__builtin_popcountll(ep * 7 + 5) & 1;
+            if (slen + 80 >= cap) { cap <<= 1; stream = realloc(stream, cap); }
+            stream[slen++] = '\n';
+            for (size_t r = 0; r < 8; r++)
+                for (size_t c = 0; c < 8; c++) {
+                    unsigned char v = ras[r * 8 + ((c + sh) & 7)];
+                    if ((ep * 7 + r * 3 + c * 5) % 29 == 0) v = (unsigned char)(7 - v);
+                    stream[slen++] = v;
+                }
+            stream[slen++] = '\n';
+            size_t wl = strlen(lbl);
+            memcpy(stream + slen, lbl, wl), slen += wl;
+            stream[slen++] = '\n';
+        }
+        athena_hear_places(&a, stream, slen);
+        free(stream);
+        athena_weigh(&a);
+        if (!a.membrane.is_sep || !a.membrane.is_rest)
+            refuse("stage21: Membrane lost learned boundary callbacks after turn re-init");
+        if (a.membrane.n_protos < 2 || a.membrane.n_words < 2 || a.membrane.episodes < 8) {
+            fprintf(stderr, "stage21 mem diag: places=%zu protos=%zu words=%zu eps=%zu chart=%zu\n",
+                    rings_places(&a.rings), a.membrane.n_protos, a.membrane.n_words, a.membrane.episodes, a.membrane.chart.levels);
+            refuse("stage21: Membrane failed to acquire live sensory-symbolic episodes");
+        }
+        /* Query with sensory raster A -> verify sensory->symbolic word knower activates and ranks "alpha" #1. */
+        holarchy_ask(&a.h, true);
+        holarchy_reset(&a.h);
+        holarchy_hear(&a.h, '\n');
+        for (size_t i = 0; i < 64; i++) holarchy_hear(&a.h, (size_t)ras_a[i]);
+        holarchy_hear(&a.h, '\n');
+        size_t top_id = NONE;
+        Ratio top_sc = {0, 0};
+        if (!membrane_query_words(&a.membrane, &top_id, &top_sc, 1) || !top_sc.up)
+            refuse("stage21: Membrane query failed on sensory prompt");
+        size_t llen = 0;
+        const unsigned char *sp = membrane_spell(&a.membrane, top_id, &llen);
+        if (!sp || llen != 5 || memcmp(sp, "alpha", 5) != 0)
+            refuse("stage21: Membrane sensory->symbolic query picked wrong word");
+        size_t first_said = athena_say(&a);
+        if (first_said == NONE || !a.mem_q_len)
+            refuse("stage21: closed sensory->symbolic Saying projection did not activate");
+        holarchy_ask(&a.h, false);
+        athena_free(&a);
+    }
+
+    /* 21.4: Unblinded Steps learning AND answering inline math inside mixed prose lines (> bound & non-consecutive). */
+    {
+        Athena a;
+        Made m = {.levels = 2, .places = 1, .kinds = 2, .first = 0, .sight = false, .bound = true};
+        athena_init(&a, crew, card, m);
+        athena_know(&a, NULL, NULL);
+        a.line = (size_t)'\n';
+        /* Interleave long prose-embedded addition lines (> bound) with distractor prose lines! */
+        size_t cap = 65536, n = 0;
+        unsigned char *buf = malloc(cap);
+        for (size_t i = 0; i < 420; i++) {
+            size_t x = (i * 7 + 3) % 47;
+            size_t y = (i * 11 + 5) % 50;
+            if (x == 27 && y == 18) x = 26; /* keep 27 + 18 strictly unseen */
+            char line[160];
+            int k = snprintf(line, sizeof line,
+                             "The scientist verified that %zu + %zu = %zu\n"
+                             "Meanwhile the archive kept a quiet note.\n",
+                             x, y, x + y);
+            if (k <= 0) refuse("stage21: math format");
+            if (n + (size_t)k + 1 >= cap) { cap <<= 1; buf = realloc(buf, cap); }
+            memcpy(buf + n, line, (size_t)k);
+            n += (size_t)k;
+        }
+        for (size_t i = 0; i < n; i++) athena_hear(&a, (size_t)buf[i]);
+        athena_weigh(&a);
+        if (!a.st.n_kept) refuse("stage21: unblinded Steps kept zero tries on mixed prose inline math");
+        char m1[16], m2[16];
+        athena_prompt_say(&a, "The observer confirmed that 27 + 18 = ", m1, 4);
+        if (strncmp(m1, "45", 2) != 0)
+            refuse("stage21: unblinded Steps failed unseen inline prose addition");
+        athena_prompt_say(&a, "Given x = 5, then 27 + 18 = ", m2, 4);
+        if (strncmp(m2, "45", 2) != 0)
+            refuse("stage21: unblinded Steps failed multi-reveal prose addition");
+        athena_free(&a);
+        free(buf);
+    }
+
+    /* 21.5: Dynamic Holarchy Depth Birth (Level 2 -> Level 3) + GPU/CPU hearing + dynamic reload + generation. */
+    {
+        Athena a;
+        Made m = {.levels = 2, .places = 2, .kinds = 2, .first = 0, .sight = false, .bound = true};
+        athena_init(&a, crew, card, m);
+        athena_know(&a, NULL, NULL);
+        a.line = (size_t)'\n';
+        const char *phrases =
+            "the bright silver river flows past the old stone bridge.\n"
+            "the quiet golden meadow waits beyond the old stone bridge.\n"
+            "the bright silver river meets the quiet golden meadow.\n";
+        const char *phrases2 =
+            "the bright silver river waits beyond the old stone bridge.\n"
+            "the quiet golden meadow flows past the old stone bridge.\n"
+            "the bright silver river meets the quiet golden meadow.\n"
+            "the quiet golden meadow waits beyond the bright silver river.\n";
+        size_t plen = strlen(phrases), plen2 = strlen(phrases2);
+        size_t reps = 120, n = plen * reps;
+        unsigned char *buf = malloc(n);
+        for (size_t i = 0; i < reps; i++) memcpy(buf + i * plen, phrases, plen);
+        athena_hear_places(&a, buf, n);
+        if (!holarchy_maybe_grow(&a.h, 0) || a.h.n != 3)
+            refuse("stage21: holarchy_maybe_grow failed to birth Level 3 on recurring phrases");
+        size_t reps2 = 80, n2 = plen2 * reps2;
+        unsigned char *buf2 = malloc(n2);
+        for (size_t i = 0; i < reps2; i++) memcpy(buf2 + i * plen2, phrases2, plen2);
+        athena_hear_places(&a, buf2, n2);
+        free(buf2);
+        if (!a.h.lv[2].m.n_ports || !a.h.lv[2].m.n_v)
+            refuse("stage21: Level 3 failed to populate phrase medium");
+        char s1[32], s2[32];
+        const char *st_path = "/tmp/stage21_depth3_check.state";
+        athena_save(&a, st_path);
+        athena_prompt_say(&a, "the bright silver ", s1, 20);
+        /* Reload into a fresh Athena initialized with default levels=2 -> must dynamically grow to 3! */
+        Athena b;
+        athena_init(&b, crew, card, m);
+        athena_know(&b, NULL, NULL);
+        athena_load(&b, st_path);
+        unlink(st_path);
+        if (b.h.n != 3 || b.made.levels != 3 || b.h.lv[2].m.n_ports != a.h.lv[2].m.n_ports)
+            refuse("stage21: dynamic Level-3 reload failed");
+        athena_prompt_say(&b, "the bright silver ", s2, 20);
+        if (strcmp(s1, s2) != 0)
+            refuse("stage21: Level-3 reloaded generation diverged");
+        athena_free(&b);
+        athena_free(&a);
+        free(buf);
+    }
+
+    crew_close(crew);
+    card_close(card);
+}
+
 int main(int argc,char **argv) {
     if (argc==3 && !strcmp(argv[1],"check") && !strcmp(argv[2],"card")) {
         check_stage9c(true);
@@ -3980,6 +4369,7 @@ int main(int argc,char **argv) {
         check_stage11c(true);
         check_stage19(true);
         check_stage20(true);
+        check_stage21(true);
         return 0;
     }
     if (argc==2 && !strcmp(argv[1],"check")) {
@@ -4005,6 +4395,7 @@ int main(int argc,char **argv) {
         check_phase15();
         check_stage19(false);
         check_stage20(false);
+        check_stage21(false);
         return 0;
     }
     if (argc<3 || argc>3+LAWS)
@@ -4021,11 +4412,12 @@ int main(int argc,char **argv) {
     char version[sizeof ATHENA_FORMAT];
     size_t m[7];
     if (!f || fread(version,1,sizeof version,f)!=sizeof version ||
-        (memcmp(version,ATHENA_FORMAT,sizeof version) && memcmp(version,ATHENA_STATEA,sizeof version) &&
+        (memcmp(version,ATHENA_FORMAT,sizeof version) && memcmp(version,ATHENA_STATEB,sizeof version) &&
+         memcmp(version,ATHENA_STATEA,sizeof version) &&
          memcmp(version,ATHENA_STATE9,sizeof version) &&
          memcmp(version,ATHENA_STATE8,sizeof version) && memcmp(version,ATHENA_PREVIOUS,sizeof version) &&
          memcmp(version,ATHENA_LEGACY,sizeof version)) ||
-        fread(m,sizeof *m,7,f)!=7 || m[0]!=2 || fclose(f)) refuse("a two-level state");
+        fread(m,sizeof *m,7,f)!=7 || m[0]<2 || fclose(f)) refuse("a two-level state");
     Made made={m[0],m[1],m[2],m[3],m[4]!=0,m[5]!=0,m[6]!=0};
     Athena a;
     Card *card=card_here();

@@ -246,10 +246,15 @@ bool athena_economy_step(Athena *a) {
     if (a->budget && h->lv[0].m.n_v > a->budget) {
         holarchy_compact(h, a->budget - (a->budget >> 1 >> 1));
         compacted = true;
-    } else if (a->budget && h->n > 1 && h->lv[1].m.n_v > a->budget) {
-        size_t keep0 = (size_t)((unsigned __int128)h->lv[0].m.n_v * (a->budget - (a->budget >> 1 >> 1)) / h->lv[1].m.n_v);
-        holarchy_compact(h, keep0 ? keep0 : 1);
-        compacted = true;
+    } else if (a->budget && h->n > 1) {
+        size_t max_hi = 0;
+        for (size_t k = 1; k < h->n; k++)
+            if (h->lv[k].m.n_v > max_hi) max_hi = h->lv[k].m.n_v;
+        if (max_hi > a->budget) {
+            size_t keep0 = (size_t)((unsigned __int128)h->lv[0].m.n_v * (a->budget - (a->budget >> 1 >> 1)) / max_hi);
+            holarchy_compact(h, keep0 ? keep0 : 1);
+            compacted = true;
+        }
     }
     if (compacted ||
         (a->cf.max_laws && (a->cf.n_laws >= a->cf.max_laws || a->cf.n_frames >= (a->cf.max_laws << 1) ||

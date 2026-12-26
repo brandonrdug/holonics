@@ -163,7 +163,7 @@ static bool knower_owns(const Holarchy *h, const Simplex *s) {
     if (h->turn_read && *h->turn_read) return true;
     if (s->spell_time) return true;
     for (size_t j = 0; j < s->n_lent && j < SIMPLEX_TOLD; j++)
-        if (s->lent[j].claims && s->lent[j].len) return true;
+        if (s->lent[j].claims && !s->lent[j].escape && s->lent[j].len) return true;
     for (size_t k = 0; k < s->n_told && h->n_knowers; k++) {
         size_t slot = s->told[k];
         if (!s->lent[slot].whole) continue;
@@ -219,12 +219,50 @@ static size_t unit_pair_veto_scale(const Holarchy *h, const Locale *r, const Cro
 }
 
 static size_t unit_locale_scale(const Holarchy *h, const FaceBridge *fb, size_t u,
-                                BridgeWide *cls_cache, bool *have_cache) {
+                                BridgeWide *cls_cache, bool *have_cache,
+                                size_t *coset_cache, bool *have_coset) {
     size_t one = (size_t)1 << HOLD_FRACTION;
     const Locale *r = h->hold.past.locale;
     const Crossing *c = &h->crossing;
     if (!r || !c->deficit || !c->earned || !fb->root_paid) return one;
-    if (u >= r->units.n || !r->units.total[u]) return unit_pair_veto_scale(h, r, c, u, cls_cache, have_cache);
+    if (u >= r->units.n || !r->units.total[u]) {
+        /* Transverse Coset Locale Backoff (Stage 21.A.4): when an unseen or sparse unit has zero
+         * direct Locale observations, inherit the empirical-Bayes Locale ratio of its functional coset
+         * before falling back to character bigram veto. */
+        if (coset_cache && have_coset && h->cosets.n_cosets > 1) {
+            size_t cid = coset_of(&h->cosets, u);
+            if (cid != NONE && cid < h->cosets.n_cosets) {
+                if (!have_coset[cid]) {
+                    size_t c_tot = 0, c_hits = 0;
+                    size_t e0 = h->cosets.emit_off[cid], e1 = h->cosets.emit_off[cid + 1];
+                    for (size_t e = e0; e < e1; e++) {
+                        size_t mu = h->cosets.emit_unit[e];
+                        if (mu < r->units.n && r->units.total[mu]) {
+                            c_tot += r->units.total[mu];
+                            c_hits += class_read(&r->units, mu, c->weights);
+                        }
+                    }
+                    if (c_tot) {
+                        BridgeWide paid = (BridgeWide)c_hits * fb->root_total + (BridgeWide)c->ground * c_tot;
+                        BridgeWide num = paid * fb->root_count * one;
+                        BridgeWide den = (BridgeWide)c_tot * fb->root_paid;
+                        BridgeWide ratio = den ? num / den : one;
+                        BridgeWide cap = (BridgeWide)one * one;
+                        if (ratio > cap) ratio = cap;
+                        size_t alpha = h->hold.span;
+                        if (alpha && ratio > one)
+                            ratio = ((BridgeWide)c_tot * ratio + (BridgeWide)alpha * one) / ((BridgeWide)c_tot + alpha);
+                        coset_cache[cid] = ratio ? (size_t)ratio : 1;
+                    } else {
+                        coset_cache[cid] = 0;
+                    }
+                    have_coset[cid] = true;
+                }
+                if (coset_cache[cid]) return coset_cache[cid];
+            }
+        }
+        return unit_pair_veto_scale(h, r, c, u, cls_cache, have_cache);
+    }
     size_t n = r->units.total[u];
     size_t hits = class_read(&r->units, u, c->weights);
     BridgeWide paid = (BridgeWide)hits * fb->root_total + (BridgeWide)c->ground * n;
@@ -280,10 +318,13 @@ static void finalize_units(const Holarchy *h, FaceBridge *fb, BridgeWide *eff_or
     size_t one = (size_t)1 << HOLD_FRACTION;
     BridgeWide m2_o = 0, m2_s = 0, cls_cache[(size_t)1 << CHAR_BIT];
     bool have_cache[(size_t)1 << CHAR_BIT] = {0};
+    size_t nc = h->cosets.n_cosets > 1 ? h->cosets.n_cosets : 0;
+    size_t *coset_cache = nc ? nought(nc, sizeof *coset_cache) : NULL;
+    bool *have_coset = nc ? nought(nc, sizeof *have_coset) : NULL;
     for (size_t idx = 0; idx < fb->unit_used; idx++) {
         size_t u = fb->unit_list[idx];
         BridgeSlot *ue = unit_find(fb, u);
-        size_t at = (size_t)ue->c, scale = unit_locale_scale(h, fb, u, cls_cache, have_cache);
+        size_t at = (size_t)ue->c, scale = unit_locale_scale(h, fb, u, cls_cache, have_cache, coset_cache, have_coset);
         if (ue->a) {
             BridgeWide w = (ue->a * scale) / one;
             if (!w) w = 1;
@@ -301,6 +342,7 @@ static void finalize_units(const Holarchy *h, FaceBridge *fb, BridgeWide *eff_or
             node_slot(fb, 0, true)->c += w;
         }
     }
+    free(coset_cache), free(have_coset);
     fb->weighted_mass = fb->ord_wmass + fb->str_wmass;
     BridgeWide eo = m2_o ? (fb->ord_wmass * fb->ord_wmass * one) / m2_o : 0;
     BridgeWide es = m2_s ? (fb->str_wmass * fb->str_wmass * one) / m2_s : 0;

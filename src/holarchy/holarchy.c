@@ -52,6 +52,9 @@ void holarchy_init(Holarchy *h, size_t levels) {
     for (size_t k = 0; k < h->n; k++) level_init(&h->lv[k]), h->lv[k].m.forgets = k != 0; /* above the bottom, units' numbers
                                                                                                  * are named again */
     hold_init(&h->hold);
+    coset_init(&h->cosets);
+    simplex_init(&h->coset_m, NULL);
+    h->coset_last = NONE;
     h->letters = true;
     saying_clear(&h->said, 0);
     h->said_class = NONE, h->last_unit = NONE;
@@ -81,6 +84,7 @@ void holarchy_free(Holarchy *h) {
     free(h->beside), free(h->tilts), free(h->said_at), free(h->said_state), free(h->forbid);
     free(h->through), free(h->ended), free(h->said_drawn), free(h->v_ground), free(h->v_held), saying_free(&h->said);
     bridge_free(&h->bridge), forget_crossing(h), hold_free(&h->hold);
+    coset_free(&h->cosets), simplex_free(&h->coset_m);
     memset(h, 0, sizeof *h);
 }
 
@@ -1117,6 +1121,179 @@ static size_t space_unit(const Holarchy *h) {
     return x != NONE ? L->runs.node[x].n : NONE;
 }
 
+/* Snapshot-safe O(1) lookup for a Level-0 unit's stable functional coset lineage tag (Stage 21.A). */
+size_t holarchy_unit_coset(const void *of, size_t unit) {
+    const Holarchy *h = of;
+    if (!h) return NONE;
+    size_t cid = coset_of(&h->cosets, unit);
+    return cid != NONE ? coset_tag_of(&h->cosets, cid) : NONE;
+}
+
+size_t holarchy_online_coset(const Holarchy *h, const size_t *left_ctx, size_t n_left,
+                             const size_t *right_ctx, size_t n_right) {
+    return h ? coset_assign_online(&h->cosets, left_ctx, n_left, right_ctx, n_right, NULL, 0) : NONE;
+}
+
+/* Rebuild the transverse CosetAtlas and quotient coset Simplex from committed Hold history. */
+size_t holarchy_rebuild_cosets(Holarchy *h, const CosetModalFeed *modal) {
+    if (!h || h->n < 1 + 1) return 0;
+    size_t sp = space_unit(h);
+    size_t nc = coset_build(&h->cosets, &h->hold, h->lv[0].n_units, sp, modal);
+    simplex_free(&h->coset_m);
+    simplex_init(&h->coset_m, NULL);
+    h->coset_last = NONE;
+    h->coset_escape = false;
+    if (nc > 1) {
+        h->coset_m.deep_most = hold_places(h->cosets.total_obs);
+        const Hold *t = &h->hold;
+        for (size_t p = 0; p <= t->n_place; p++) {
+            size_t len = p < t->n_place ? t->place[p].n : t->n_seq;
+            const size_t *seq = p < t->n_place ? t->place[p].seq : t->seq;
+            if (!len) continue;
+            simplex_reset_wave(&h->coset_m);
+            for (size_t i = 0; i < len; i++) {
+                size_t u = seq[i];
+                if (u == sp) continue;
+                size_t cid = coset_of(&h->cosets, u);
+                if (cid != NONE) simplex_step(&h->coset_m, cid);
+            }
+        }
+        simplex_reset_wave(&h->coset_m);
+        h->coset_escape = true;
+    }
+    return nc;
+}
+
+/* Advance the quotient coset Simplex on a completed non-space Level-0 unit at her place,
+ * with deterministic zero-shot online flank assignment when the unit itself is unseen. */
+static void coset_step_unit(Holarchy *h, size_t u) {
+    if (h->cosets.n_cosets <= 1 || h->coset_m.n_ports <= 1) return;
+    size_t sp = space_unit(h);
+    if (u == sp) return;
+    size_t cid = coset_of(&h->cosets, u);
+    if (cid == NONE) {
+        size_t lctx[1 + 1], nl = 0, seq_len = 0;
+        const size_t *seq = heard_at(&h->hold, h->here, &seq_len);
+        for (size_t i = seq_len; i > 0 && nl < (1 + 1); i--) {
+            size_t pu = seq[i - 1];
+            if (pu != sp && pu != u) lctx[nl++] = pu;
+        }
+        if (nl == 1 + 1) {
+            size_t tmp = lctx[0];
+            lctx[0] = lctx[1], lctx[1] = tmp;
+        }
+        cid = coset_assign_online(&h->cosets, lctx, nl, NULL, 0, NULL, 0);
+    }
+    if (cid != NONE && cid < h->coset_m.port_of_len && h->coset_m.port_of[cid] != NONE) {
+        (void)simplex_heed(&h->coset_m, cid);
+        h->coset_last = cid;
+    }
+}
+
+/* Project quotient coset_m predictions onto Level-0 next-letter ports strictly on escape
+ * (after all exact vertical contexts, before stretches/ground — zero interference). */
+static void coset_lend_escape(Holarchy *h) {
+    Simplex *m = &h->lv[0].m;
+    if (!h->coset_escape || h->cosets.n_cosets <= 1 || h->coset_m.n_ports <= 1 ||
+        h->coset_last == NONE || m->laid.card || !m->n_ports || (h->turn_read && *h->turn_read))
+        return;
+    const Level *L = &h->lv[0];
+    size_t at = L->places[h->here].at;
+    bool at_start = !at || (!L->runs.node[at].parent && L->runs.node[at].sym < h->n_cut0 && h->cut0[L->runs.node[at].sym] == CUT_SEP);
+    if (!at_start) return;
+    simplex_flow(&h->coset_m);
+    size_t np = m->n_ports;
+    size_t *acc = nought(np, sizeof *acc);
+    size_t shift = SPAN_PLACES >> 1;
+    bool any = false;
+    for (size_t p = 0; p < h->coset_m.n_ports; p++) {
+        size_t fl = h->coset_m.flow[p];
+        if (!fl) continue;
+        size_t w_c = fl >> shift;
+        if (!w_c) w_c = 1;
+        size_t cid = h->coset_m.port_sym[p];
+        if (cid >= h->cosets.n_cosets) continue;
+        size_t e0 = h->cosets.emit_off[cid], e1 = h->cosets.emit_off[cid + 1];
+        size_t tot = 0;
+        for (size_t e = e0; e < e1; e++) tot += h->cosets.emit_cnt[e];
+        if (!tot) continue;
+        for (size_t e = e0; e < e1; e++) {
+            size_t u = h->cosets.emit_unit[e];
+            if (u >= L->n_units || !L->unit_node[u]) continue;
+            size_t x = L->unit_node[u];
+            while (L->runs.node[x].parent) x = L->runs.node[x].parent;
+            size_t sym = L->runs.node[x].sym;
+            if (sym >= m->port_of_len || m->port_of[sym] == NONE) continue;
+            size_t lp = m->port_of[sym];
+            size_t add = (size_t)((unsigned __int128)w_c * h->cosets.emit_cnt[e] / tot);
+            if (!add) add = 1;
+            acc[lp] += add;
+            any = true;
+        }
+    }
+    if (any) {
+        size_t sum_a = 0, most_c = 0;
+        for (size_t p = 0; p < h->coset_m.n_ports; p++)
+            if (h->coset_m.flow[p] > most_c) most_c = h->coset_m.flow[p];
+        size_t cap_m = most_c >> HOLD_FRACTION;
+        size_t k_max = (size_t)1 << HOLD_FRACTION;
+        if (!cap_m) cap_m = 1;
+        if (cap_m > k_max) cap_m = k_max;
+        for (size_t p = 0; p < np; p++) sum_a += acc[p];
+        h->beside = room_for(h->beside, &h->beside_cap, (np << 1) + 1, sizeof *h->beside);
+        size_t *ports = h->beside, *masses = h->beside + np, cnt = 0;
+        for (size_t p = 0; p < np; p++) {
+            if (!acc[p]) continue;
+            size_t val = sum_a ? (size_t)((unsigned __int128)acc[p] * cap_m / sum_a) : 0;
+            if (!val) val = 1;
+            ports[cnt] = p, masses[cnt++] = val;
+        }
+        if (cnt) simplex_lend_escape(m, SIMPLEX_TOLD - 1, ports, masses, cnt);
+    }
+    free(acc);
+}
+
+/* Dynamic Holarchy depth growth (Stage 21.B): birth Level k+1 when top level exhibits
+ * recurring multi-unit phrase structure with positive MDL surplus inside the vertex budget. */
+bool holarchy_grow_level(Holarchy *h) {
+    if (!h || !h->n) return false;
+    Card *card = h->lv[0].m.laid.card;
+    if (card) holarchy_lay(h, NULL);
+    size_t idx = h->n;
+    h->lv = room_for(h->lv, &h->cap, idx + 1, sizeof *h->lv);
+    Level *L = &h->lv[idx];
+    level_init(L);
+    L->m.forgets = true;
+    L->m.deep_most = h->lv[0].m.deep_most;
+    L->m.crew = h->hold.crew;
+    simplex_write_on(&L->m, h->lv[0].m.writes.card);
+    size_t np = h->lv[idx - 1].n_places;
+    if (np) {
+        L->places_cap = room_past(np);
+        L->places = nought(L->places_cap, sizeof *L->places);
+        L->n_places = np;
+    }
+    h->n++;
+    if (card) holarchy_lay(h, card);
+    return true;
+}
+
+bool holarchy_maybe_grow(Holarchy *h, size_t budget) {
+    if (!h || h->n < 1 + 1) return false;
+    const Level *T = &h->lv[h->n - 1];
+    size_t P = T->m.n_ports, V = T->m.n_v;
+    if (P <= 1 + 1 || V <= P + P) return false;
+    if (T->m.max_depth < 1 + 1 + 1) return false;
+    size_t tot_v = 0;
+    for (size_t k = 0; k < h->n; k++) tot_v += h->lv[k].m.n_v;
+    if (budget && tot_v >= budget + (budget >> 1)) return false;
+    size_t heard_t = T->most ? T->most : T->heard;
+    if (h->n >= hold_places(heard_t + 1)) return false;
+    size_t min_heard = hold_product(P, hold_places(P), "depth surplus");
+    if (T->m.n_edges <= P + P || heard_t <= min_heard) return false;
+    return holarchy_grow_level(h);
+}
+
 /* Whether the knower of level 1's units knows unit u: not the binder's space, and none whose first letter is not the binder's to
  * bind (a raster's pixels are the rings': with them the units' steps tilted her drawings, the outside judge naming 103 of 160 as
  * asked for 110). */
@@ -1218,6 +1395,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         simplex_enter(&L->m, h->here);
     }
     bool hers = !k && n == 1 && place[0] == h->here; /* her own place alone: the knowers tell its wave and hear its symbol */
+    if (hers) coset_lend_escape(h);
     if (hers) knowers_tell(h, false, false);
     else if (!k) knowers_tell_places(h, n, place);
     if (k && !asked)
@@ -1261,8 +1439,10 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
      * Closing a unit writes only its number and the counts. Let the
      * upper level hear those units while the ordered readers finish.
      * Join before any new spelling could move the tree's storage. */
+    bool class_active = h->binder && h->binder->class_of &&
+        (h->binder->class_of != holarchy_unit_coset || h->cosets.n_cosets > 1);
     bool deferred = apart && h->read_structure && h->n == 1+1 &&
-        !h->n_above && (!h->binder || !h->binder->class_of);
+        !h->n_above && !class_active;
     DeferredHear dh = {0};
     Aside *beside = !k && !hers && !deferred ? aside_begin(crew, knowers_hear_places, &e) : NULL;
     if (asked) {
@@ -1282,6 +1462,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         h->units += counting;
         size_t had = L->n_units;
         L->cut[nc] = place[i], unit[nc++] = unit_of(h, L, r->at), L->cuts++;
+        if (hers && !k) coset_step_unit(h, unit[nc - 1]);
         r->at = 0;
         h->asked_names += asked && L->n_units > had;
         if (!k && !counting) lendings_on(&h->places[place[i]], NONE);
@@ -1500,6 +1681,7 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
         if (z->n != NONE && z->n < L->n_units) { /* its unit spelled by nothing, its number waiting to be named again before a new
                                                   * one (holarchy_compact) */
             L->unit_node[z->n] = 0;
+            if (!k && z->n < h->cosets.n_units) h->cosets.unit_coset[z->n] = NONE;
             L->unit_wait = room_for(L->unit_wait, &L->unit_wait_cap, L->n_unit_wait + 1, sizeof *L->unit_wait), L->unit_wait[L->n_unit_wait++] = z->n;
         }
         z->parent = NONE, z->kid_len = 0;
@@ -1597,6 +1779,7 @@ void holarchy_reset(Holarchy *h) {
     if (!h->asking) renew_spellings(h->binder);
     for (size_t k = 0; k < h->n; k++)
         simplex_reset_wave(&h->lv[k].m), h->lv[k].at = h->lv[k].held = h->lv[k].prev = h->lv[k].turned = 0;
+    simplex_reset_wave(&h->coset_m), h->coset_last = NONE;
     if (h->asking && h->hold.here == h->here && h->hold.n_seq > h->asked_from) h->hold.n_seq = h->asked_from; /* the last
                                                                                                               * question let go */
     h->prompt_at = h->hold.n_seq;
@@ -1644,6 +1827,7 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
         preserve(h);
     }
     waiting(h);
+    coset_lend_escape(h);
     m->entry_limit = false, m->entry_room = 0;
     h->saying = true, knowers_tell(h, true, false), h->saying = false;
     m->future = future(h);
@@ -1690,6 +1874,7 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
         }
         if (run_ends(h, k, L, r, sym, most)) {
             unit = unit_of(h, L, r->at), r->at = 0;
+            if (!k) coset_step_unit(h, unit);
             if (!k) lendings_on(&h->places[here], NONE);
             if (!k && h->n > 1) lend_said(h, &h->places[here], unit);
             if (!k && h->knows_above && above_knows(h, unit, space_unit(h))) { /* the knower of level 1's units follows hers */
@@ -1901,6 +2086,7 @@ void holarchy_partition(Holarchy *h, size_t lanes) {
     hold_partition(&h->hold,lanes);
     h->prompt_at = h->n_wrote = h->wrote_from = 0;
     h->last_unit = NONE, h->say_began = h->writing = false;
+    simplex_reset_wave(&h->coset_m), h->coset_last = NONE;
     hold_class(h,NONE);
     for (size_t i = 0; i < h->n_lending; i++) lending_clear(h->lending+i);
     for (size_t k = 0; k < h->n_places; k++) {
@@ -1942,6 +2128,7 @@ void holarchy_retire_places(Holarchy *h, const size_t *places, size_t n, size_t 
         if (pl == h->here) {
             h->prompt_at = h->n_wrote = h->wrote_from = 0;
             h->last_unit = NONE, h->say_began = h->writing = false;
+            simplex_reset_wave(&h->coset_m), h->coset_last = NONE;
             hold_class(h, NONE);
             for (size_t j = 0; j < h->n_lending; j++) lending_clear(h->lending + j);
         }
@@ -1965,6 +2152,7 @@ void holarchy_adapt_places(Holarchy *h, size_t old_lanes, size_t new_lanes) {
     hold_adapt_places(&h->hold, old_lanes, new_lanes);
     h->here = 0, h->prompt_at = h->n_wrote = h->wrote_from = 0;
     h->last_unit = NONE, h->say_began = h->writing = false;
+    simplex_reset_wave(&h->coset_m), h->coset_last = NONE;
     hold_class(h, NONE);
     for (size_t i = 0; i < h->n_lending; i++) lending_clear(h->lending + i);
     for (size_t k = 0; k < h->n_places; k++) {
@@ -3034,6 +3222,7 @@ static size_t edge_made_in(Runs *edges, Row *tally, size_t before, size_t hub) {
 /* A key with its hub put as the hub's class where the caller gives one (a key apart from every unit's), else as it was. */
 static size_t classed(const Registers *r, size_t x) {
     if (!r->class_of || x < r->kinds || x >= WEFT) return x;
+    if (r->class_of == holarchy_unit_coset && r->h && r->h->cosets.n_cosets <= 1) return x;
     const Runs *R = &r->h->lv[0].runs;
     size_t node = x - r->kinds, unit = node < R->n_nodes ? R->node[node].n : NONE, c = unit != NONE ? r->class_of(r->class_of_of, unit) : NONE;
     return c != NONE ? WEFT - 1 - c : x;
@@ -3516,11 +3705,12 @@ static bool bound_says(Registers *r, size_t *tilt, size_t n_sym, size_t *state) 
 }
 
 static void registers_snap(Registers *r, size_t n) {
-    r->snap_apart = r->any && r->kinds && !r->traced && !r->portable && !r->coupled && !r->class_of &&
+    r->snap_apart = r->any && r->kinds && !r->traced && !r->portable && !r->coupled &&
                     r->exchange_rule == NO_EXCHANGE && !r->paths && !r->grouped && !r->published &&
                     hold_places(r->heard + n) == hold_places(r->heard);
     if (!r->snap_apart) return;
     runs_column(&r->edges), runs_column(&r->cross);
+    if (r->class_of) runs_column(&r->cedges);
     runs_column(&r->condition.address), runs_column(&r->role.address);
     r->snap_edges_n = r->edges.n_nodes, r->snap_cross_n = r->cross.n_nodes;
     r->snap_role_n = r->role.address.n_nodes, r->snap_cond_n = r->condition.address.n_nodes;
@@ -3653,6 +3843,10 @@ static void registers_hear_at(void *self, size_t n, const size_t *place, const s
                                     pr->nom_e = room_for(pr->nom_e, &pr->nom_e_cap, cnt + 1, sizeof *pr->nom_e);
                                     pr->nom_e[cnt++] = (PreEdge){k, e};
                                     if (e != NONE) h = r->tally.at[e << 1], t = r->tally.at[(e << 1) + 1];
+                                    if (!h && r->class_of) {
+                                        size_t ck[EDGE_KEYS] = {classed(r, key[0]), classed(r, key[1]), classed(r, key[1 + 1]), key[1 + 1 + 1]}, ce = edge_in(&r->cedges, ck);
+                                        if (ce != NONE) h = r->ctally.at[ce << 1], t = r->ctally.at[(ce << 1) + 1];
+                                    }
                                     if (!h || (h + h <= t && !after)) continue;
                                     if (pick == NONE || (wide)h * pt > (wide)ph * t || ((wide)h * pt == (wide)ph * t && a[REG_ROLE] < reg_at(g, pick)[REG_ROLE]))
                                         pick = k, ph = h, pt = t;
@@ -3893,7 +4087,13 @@ void holarchy_load(Holarchy *h, void *file) {
     Card *card = h->lv[0].m.laid.card;
     if (card) holarchy_lay(h, NULL);
     size_t n_head, *head = get_run(f, &n_head, sizeof(size_t));
-    if (n_head != (1 << 1 << 1 << 1) + 1 + 1 + 1 || head[0] != h->n) refuse("a holarchy saved otherwise");
+    if (n_head != (1 << 1 << 1 << 1) + 1 + 1 + 1 || !head[0]) refuse("a holarchy saved otherwise");
+    size_t saved_levels = head[0];
+    while (h->n < saved_levels) holarchy_grow_level(h);
+    while (h->n > saved_levels) {
+        Level *L = &h->lv[--h->n];
+        simplex_free(&L->m), runs_free(&L->runs), free(L->unit_node), free(L->unit_gone), free(L->unit_wait), free(L->places), free(L->out), free(L->cut), free(L->begun);
+    }
     h->here = head[1], h->held = head[1 + 1 + 1], h->written = head[1 << 1 << 1], h->prompt_at = head[(1 << 1 << 1) + 1];
     h->counted_cap = head[(1 << 1 << 1) + 1 + 1], h->units = head[(1 << 1 << 1) + 1 + 1 + 1], h->letters = head[1 << 1 << 1 << 1];
     h->asked_from = head[(1 << 1 << 1 << 1) + 1], h->asked_names = head[(1 << 1 << 1 << 1) + 1 + 1];

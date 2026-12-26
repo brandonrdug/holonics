@@ -13,11 +13,14 @@ enum { OCTETS = UCHAR_MAX + 1 }; /* the kinds an octet can be: the counters', th
 
 static size_t now_ms(const Athena *a) { return a->clock ? a->clock() : 0; }
 
-/* A symbol a kept try of the steps rests on: the registers' passages rest there. */
+/* A symbol a kept try of the steps rests on, or the discovered natural record delimiter a->line:
+ * the registers' and causal faces' passages rest there even on pure prose/code without arithmetic. */
 static bool rests_steps(const void *of, size_t sym) { /* the rests of her kept codes, the placed readings whose numerals are found: on
                                                      * the web the steps kept readings of markup resting at letters, the binder cut at
                                                      * a, i, l, n, p and t, and at 1 GiB her binding rows fell to none */
-    const Steps *s = of;
+    const Athena *a = of;
+    const Steps *s = &a->st;
+    if (a->line && sym == a->line) return true;
     for (size_t k = 0; k < s->n_kept; k++) {
         const Try *t = &s->tries[s->kept[k]];
         if (!t->dead && t->rest == sym && t->read == READ_PLACED && t->base) return true;
@@ -32,6 +35,162 @@ static size_t brackets_counted(const void *of, size_t sym) { /* the counters' le
 }
 
 static size_t brackets_forbid(const void *of, size_t sym) { return counters_guard(of, sym); }
+
+/* Stage 21.B: Learned boundary callbacks for Membrane (zero hardcoded ASCII once settled). */
+static bool athena_mem_rest(const void *ctx, size_t sym) {
+    const Athena *a = ctx;
+    if (a->line && sym == a->line) return true;
+    if (a->reg.settled && a->reg.rest && sym < a->reg.kinds) {
+        if (a->reg.rest[sym]) return true;
+        bool any = false;
+        for (size_t k = 0; k < a->reg.kinds && !any; k++) any = a->reg.rest[k];
+        if (any) return false;
+    }
+    return sym == (size_t)'\n';
+}
+
+static bool athena_mem_sep(const void *ctx, size_t sym) {
+    const Athena *a = ctx;
+    if (athena_mem_rest(ctx, sym)) return true;
+    if (a->reg.settled && !a->reg.cut_short && a->reg.space != NONE &&
+        a->reg.seen > ((size_t)1 << (1 + 1 + 1 + 1))) {
+        if (a->h.n_cut0 && sym < a->h.n_cut0 && a->h.cut0[sym] != CUT_FREE) return a->h.cut0[sym] == CUT_SEP;
+        if (a->reg.sep && sym < a->reg.kinds) return a->reg.sep[sym];
+    }
+    return sym <= (size_t)' ';
+}
+
+/* Stage 21.B: Cross-modal sensory prototype co-occurrence feed from Membrane into CosetAtlas. */
+static size_t athena_unit_modal(const void *ctx, size_t unit, size_t *proto_out, size_t *cnt_out, size_t cap, size_t *ep_cnt_out) {
+    const Athena *a = ctx;
+    if (ep_cnt_out) *ep_cnt_out = 0;
+    if (!a || !a->made.sight || !a->membrane.chart.levels || !a->h.n) return 0;
+    size_t len = holarchy_spell(&a->h, 0, unit, NULL, 0);
+    if (!len || len > (size_t)1 << (1 + 1 + 1 + 1 + 1)) return 0;
+    size_t syms[1 << (1 + 1 + 1 + 1 + 1)];
+    unsigned char bytes[1 << (1 + 1 + 1 + 1 + 1)];
+    holarchy_spell(&a->h, 0, unit, syms, len);
+    for (size_t i = 0; i < len; i++) {
+        if (syms[i] >= OCTETS) return 0;
+        bytes[i] = (unsigned char)syms[i];
+    }
+    return membrane_word_modal(&a->membrane, bytes, len, proto_out, cnt_out, cap, ep_cnt_out);
+}
+
+/* Stage 21.B: Symmetric Sensory -> Symbolic generation bridge on the Rings knower.
+ * When live sensory turns are present in the prompt (membrane.q_len > 0) and Athena is
+ * speaking text (h.saying), project top grounded words through the prefix-telescoping Saying
+ * trie with bounded Flock odds, preserving exact knower count and backward compatibility. */
+static void athena_sees_hear(void *self, size_t sym) {
+    Athena *a = self;
+    a->sees.hear(a->sees.self, sym);
+}
+static void athena_sees_follow(void *self, size_t sym) {
+    Athena *a = self;
+    a->sees.follow(a->sees.self, sym);
+}
+static void athena_sees_heed(void *self, size_t sym) {
+    Athena *a = self;
+    if (a->sees.heed) a->sees.heed(a->sees.self, sym);
+    else a->sees.follow(a->sees.self, sym);
+}
+static void athena_sees_rest(void *self) {
+    Athena *a = self;
+    a->mem_q_len = 0;
+    saying_clear(&a->mem_said, (size_t)1 << HOLD_FRACTION);
+    a->sees.rest(a->sees.self);
+}
+static bool athena_sees_holds(void *self) {
+    Athena *a = self;
+    return a->sees.holds ? a->sees.holds(a->sees.self) : false;
+}
+static bool athena_sees_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
+    Athena *a = self;
+    bool r_ok = a->sees.says(a->sees.self, tilt, n_sym, state);
+    if (!a->h.saying || !a->membrane.chart.levels || !a->membrane.q_len || !a->membrane.n_words ||
+        (a->h.turn_read && *a->h.turn_read) || !a->h.n || !a->h.lv[0].runs.n_nodes)
+        return r_ok;
+    size_t one = (size_t)1 << HOLD_FRACTION;
+    if (a->mem_q_len != a->membrane.q_len) {
+        saying_clear(&a->mem_said, one);
+        size_t top_k = hold_places(a->membrane.n_words);
+        if (!top_k) top_k = 1;
+        size_t *ids = nought(top_k, sizeof *ids);
+        Ratio *scs = nought(top_k, sizeof *scs);
+        size_t got = membrane_query_words(&a->membrane, ids, scs, top_k);
+        const Runs *R = &a->h.lv[0].runs;
+        size_t max_tilt = one << (1 + 1);
+        for (size_t i = 0; i < got; i++) {
+            if (!scs[i].up) continue;
+            size_t len = 0;
+            const unsigned char *bytes = membrane_spell(&a->membrane, ids[i], &len);
+            if (!bytes || !len) continue;
+            size_t at = 0;
+            for (size_t j = 0; j < len && at != NONE; j++) at = runs_find(R, at, (size_t)bytes[j]);
+            if (at == NONE || R->node[at].n == NONE) continue;
+            size_t u = R->node[at].n;
+            size_t dn = scs[i].down ? scs[i].down : 1;
+            size_t boost = (size_t)((unsigned __int128)one * scs[i].up / dn);
+            size_t w_tilt = one + boost;
+            if (w_tilt > max_tilt) w_tilt = max_tilt;
+            saying_lay(&a->mem_said, &a->h, u, NONE, w_tilt);
+        }
+        free(ids), free(scs);
+        a->mem_q_len = a->membrane.q_len;
+    }
+    bool mem_ok = false;
+    size_t *mt = nought(n_sym + 1, sizeof *mt);
+    for (size_t x = 0; x < n_sym; x++) mt[x] = one;
+    if (a->mem_said.all[SAY_COUNT]) {
+        size_t at = a->h.lv[0].places[a->h.here].at;
+        mem_ok = saying_says(&a->mem_said, &a->h, at, mt, n_sym);
+    } else {
+        /* Fallback when word-level runs have not yet settled: match top grounded sensory words
+         * directly against the current Level-0 run prefix over disjoint non-pixel symbols. */
+        size_t top_k = hold_places(a->membrane.n_words);
+        if (!top_k) top_k = 1;
+        size_t *ids = nought(top_k, sizeof *ids);
+        Ratio *scs = nought(top_k, sizeof *scs);
+        size_t got = membrane_query_words(&a->membrane, ids, scs, top_k);
+        const Runs *R = &a->h.lv[0].runs;
+        size_t at = a->h.lv[0].places[a->h.here].at, clen = 0;
+        size_t cur[1 << (1 + 1 + 1 + 1 + 1)];
+        size_t max_cur = (size_t)1 << (1 + 1 + 1 + 1 + 1);
+        for (size_t z = at; z && clen < max_cur; z = R->node[z].parent) cur[clen++] = R->node[z].sym;
+        for (size_t i = 0; i < (clen >> 1); i++) {
+            size_t tmp = cur[i];
+            cur[i] = cur[clen - 1 - i], cur[clen - 1 - i] = tmp;
+        }
+        size_t max_tilt = one << (1 + 1);
+        for (size_t i = 0; i < got; i++) {
+            if (!scs[i].up) continue;
+            size_t len = 0;
+            const unsigned char *bytes = membrane_spell(&a->membrane, ids[i], &len);
+            if (!bytes || len <= clen) continue;
+            bool match = true;
+            for (size_t j = 0; j < clen && match; j++) match = cur[j] == (size_t)bytes[j];
+            if (!match) continue;
+            size_t nxt = (size_t)bytes[clen];
+            if (nxt >= n_sym || nxt - a->made.first < a->made.kinds) continue;
+            size_t dn = scs[i].down ? scs[i].down : 1;
+            size_t w_tilt = one + (size_t)((unsigned __int128)one * scs[i].up / dn);
+            if (w_tilt > max_tilt) w_tilt = max_tilt;
+            if (w_tilt > mt[nxt]) mt[nxt] = w_tilt, mem_ok = true;
+        }
+        free(ids), free(scs);
+    }
+    if (mem_ok) {
+        if (!r_ok) {
+            for (size_t x = 0; x < n_sym; x++) tilt[x] = one;
+            *state = 0;
+        }
+        /* Merge onto strictly disjoint non-pixel symbols so Rings owns pixels and Membrane owns text. */
+        for (size_t x = 0; x < n_sym; x++)
+            if (x - a->made.first >= a->made.kinds && mt[x] != one) tilt[x] = mt[x];
+    }
+    free(mt);
+    return r_ok || mem_ok;
+}
 
 void athena_init(Athena *a, Crew *crew, Card *card, Made made) {
     *a = (Athena){.made = made, .crew = crew, .card = card, .loaded_format = ATHENA_FORMAT};
@@ -50,7 +209,8 @@ void athena_init(Athena *a, Crew *crew, Card *card, Made made) {
                                                                                                                      * the rings' */
     causal_init(&a->cf, h, &a->reg);
     a->bk = (Bracketing){&a->cs, &a->reg};
-    a->reg.rests = rests_steps, a->reg.rests_of = &a->st, a->reg.bracket = brackets_counted, a->reg.bracket_of = &a->bk, a->reg.kinds = OCTETS;
+    a->reg.rests = rests_steps, a->reg.rests_of = a, a->reg.bracket = brackets_counted, a->reg.bracket_of = &a->bk, a->reg.kinds = OCTETS;
+    saying_clear(&a->mem_said, (size_t)1 << HOLD_FRACTION);
 }
 
 void athena_know_one(Athena *a, const char *name, Knower k) {
@@ -86,6 +246,7 @@ static bool support(void *self, size_t *tilt, size_t n, size_t *state) {
  * one wiring and a corresponding complete state walk. */
 static void instance(Athena *a) {
     a->st.calibrated = true;
+    a->st.unblind = true;
     a->h.lv[0].m.resolved = true;
     a->h.lv[0].m.unified = true;
     a->h.read_structure = true;
@@ -96,6 +257,9 @@ static void instance(Athena *a) {
         a->hearing = &a->comparisons;
         r->peer = hearing_init(a->hearing,r->kinds,a->eye ? a->eye : a->card);
         r->membrane = &a->membrane;
+        a->membrane.is_sep = athena_mem_sep;
+        a->membrane.is_rest = athena_mem_rest;
+        a->membrane.bound_ctx = a;
         a->hearing->turns = r;
         a->hearing->rule = VOTE_COVERAGE;
         r->timed = r->relative = a->entrances.relative = true;
@@ -109,6 +273,7 @@ static void instance(Athena *a) {
          * 12 lost. */
         r->earned = r->conditional = r->anchor = r->immediate = r->review = true;
         r->boundary = r->continue_path = r->two_sided = r->witnessed = true;
+        r->class_of = holarchy_unit_coset, r->class_of_of = &a->h;
         a->cf.enabled = true;
         if (a->h.n > 1) {
             Knower k = holarchy_voice(&a->h);
@@ -133,7 +298,14 @@ void athena_know(Athena *a, AthenaSlot *slot, void *ctx) {
     Knower sees = a->sees = rings_knower(&a->rings);
     if (a->made.sight) h->lv[0].m.banded = a->rings.kinds, h->lv[0].m.band_first = a->made.first; /* her mouth draws a pixel's kinds a
                                                                                                 * band at a time */
-    if (a->made.sight) known(a, "rings", sees), known(a, "gate", rings_gate(&a->rings));
+    if (a->made.sight) {
+        Knower wrapped = sees;
+        wrapped.self = a;
+        wrapped.hear = athena_sees_hear, wrapped.follow = athena_sees_follow;
+        wrapped.rest = athena_sees_rest, wrapped.says = athena_sees_says;
+        wrapped.holds = athena_sees_holds, wrapped.heed = athena_sees_heed;
+        known(a, "rings", wrapped), known(a, "gate", rings_gate(&a->rings));
+    }
 }
 
 typedef struct {
@@ -204,6 +376,21 @@ void athena_weigh(Athena *a) {
     Steps *s = &a->st;
     if (s->reading) refuse("a scale learned in a frozen reading");
     steps_weigh(s);
+    if (a->h.n > 1) {
+        CosetModalFeed modal = {0};
+        const CosetModalFeed *mp = NULL;
+        if (a->made.sight && a->membrane.chart.levels && a->membrane.n_protos && a->membrane.episodes) {
+            modal = (CosetModalFeed){
+                .n_protos = a->membrane.n_protos,
+                .episodes = a->membrane.episodes,
+                .proto_ep_cnt = a->membrane.proto_ep_cnt,
+                .unit_modal = athena_unit_modal,
+                .ctx = a
+            };
+            mp = &modal;
+        }
+        (void)holarchy_rebuild_cosets(&a->h, mp);
+    }
     if (!s->calibrated || !a->bulk || !a->h.n || a->bulk > s->heard) return;
     for (size_t r = 0; r < s->kinds; r++) {
         size_t code = steps_scale(s,r);
@@ -350,9 +537,10 @@ static void passed_in(void *file) { consumed(&(Io){file, false}); }
 
 void athena_io(Io *io, Athena *a) {
     Made m = a->made;
-    static_assert(sizeof ATHENA_FORMAT == sizeof ATHENA_STATEA && sizeof ATHENA_FORMAT == sizeof ATHENA_STATE9 &&
-                  sizeof ATHENA_FORMAT == sizeof ATHENA_STATE8 && sizeof ATHENA_FORMAT == sizeof ATHENA_PREVIOUS &&
-                  sizeof ATHENA_FORMAT == sizeof ATHENA_LEGACY);
+    if (io->out) m.levels = a->h.n;
+    static_assert(sizeof ATHENA_FORMAT == sizeof ATHENA_STATEB && sizeof ATHENA_FORMAT == sizeof ATHENA_STATEA &&
+                  sizeof ATHENA_FORMAT == sizeof ATHENA_STATE9 && sizeof ATHENA_FORMAT == sizeof ATHENA_STATE8 &&
+                  sizeof ATHENA_FORMAT == sizeof ATHENA_PREVIOUS && sizeof ATHENA_FORMAT == sizeof ATHENA_LEGACY);
     char tag[] = ATHENA_FORMAT;
     io_bytes(io,tag,sizeof tag);
     bool legacy = !memcmp(tag,ATHENA_LEGACY,sizeof tag);
@@ -360,15 +548,17 @@ void athena_io(Io *io, Athena *a) {
     bool state8 = !memcmp(tag,ATHENA_STATE8,sizeof tag);
     bool state9 = !memcmp(tag,ATHENA_STATE9,sizeof tag);
     bool statea = !memcmp(tag,ATHENA_STATEA,sizeof tag);
-    if (!legacy && !previous && !state8 && !state9 && !statea && memcmp(tag,ATHENA_FORMAT,sizeof tag)) refuse("an unknown instance format");
-    a->loaded_format = io->out ? ATHENA_FORMAT : legacy ? ATHENA_LEGACY : previous ? ATHENA_PREVIOUS : state8 ? ATHENA_STATE8 : state9 ? ATHENA_STATE9 : statea ? ATHENA_STATEA : ATHENA_FORMAT;
+    bool stateb = !memcmp(tag,ATHENA_STATEB,sizeof tag);
+    if (!legacy && !previous && !state8 && !state9 && !statea && !stateb && memcmp(tag,ATHENA_FORMAT,sizeof tag)) refuse("an unknown instance format");
+    a->loaded_format = io->out ? ATHENA_FORMAT : legacy ? ATHENA_LEGACY : previous ? ATHENA_PREVIOUS : state8 ? ATHENA_STATE8 : state9 ? ATHENA_STATE9 : statea ? ATHENA_STATEA : stateb ? ATHENA_STATEB : ATHENA_FORMAT;
     size_t *word[] = {&m.levels, &m.places, &m.kinds, &m.first};
     bool *truth[] = {&m.sight, &m.bound, &m.bare};
     for (size_t i = 0; i < sizeof word / sizeof *word; i++) io_size(io, word[i]);
     for (size_t i = 0; i < sizeof truth / sizeof *truth; i++) io_bool(io, truth[i]);
-    if (m.levels != a->made.levels || m.kinds != a->made.kinds || m.first != a->made.first || m.sight != a->made.sight ||
+    if (!m.levels || m.kinds != a->made.kinds || m.first != a->made.first || m.sight != a->made.sight ||
         m.bound != a->made.bound || m.bare != a->made.bare)
         refuse("a state of an Athena made otherwise");
+    if (!io->out) a->made.levels = m.levels;
     size_t saved_places = m.places;
     io_size(io, &a->budget), io_size(io, &a->deep_most), io_size(io, &a->line), io_bool(io, &a->hers);
     if (!io->out) athena_bound(a, a->budget, a->deep_most);
@@ -416,6 +606,13 @@ void athena_io(Io *io, Athena *a) {
     if (a->made.sight && (io->out || (!state9 && !state8 && !previous && !legacy))) {
         if (told) a->organ(a, io->file, "membrane");
         membrane_io(io, &a->membrane);
+    }
+    if (io->out || (!stateb && !statea && !state9 && !state8 && !previous && !legacy)) {
+        if (told) a->organ(a, io->file, "cosets");
+        coset_io(io, &a->h.cosets);
+        if (io->out) simplex_save(&a->h.coset_m, io->file);
+        else simplex_load(&a->h.coset_m, io->file);
+        io_size(io, &a->h.coset_last), io_bool(io, &a->h.coset_escape);
     }
     io_word(io, "whole");
     if (!io->out && saved_places != a->made.places && !a->st.reading) {
@@ -486,6 +683,7 @@ void athena_free(Athena *a) {
     free(a->knower_name), free(a->ledger);
     if (a->hearing == &a->comparisons) hearing_free(a->hearing);
     membrane_free(&a->membrane);
+    saying_free(&a->mem_said);
     cadence_free(&a->entrances);
     steps_free(&a->st), counters_free(&a->cs), causal_free(&a->cf), holarchy_registers_free(&a->reg), holarchy_free(&a->h), rings_free(&a->rings), simplex_free(&a->mouth);
     card_close(a->eye);
