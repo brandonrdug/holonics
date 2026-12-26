@@ -601,6 +601,16 @@ void athena_io(Io *io, Athena *a) {
     }
     if (told) a->organ(a, io->file, "binder");
     holarchy_registers_io(io, &a->reg);
+    if (!io->out && a->reg.settled && a->reg.rest && a->reg.kinds) {
+        size_t K = a->reg.kinds;
+        bool stack_m[(size_t)1 << CHAR_BIT];
+        bool *mask = K <= ((size_t)1 << CHAR_BIT) ? stack_m : nought(K, sizeof *mask);
+        for (size_t b = 0; b < K; b++) mask[b] = a->reg.rest[b];
+        if (a->st.rest_sym < K) mask[a->st.rest_sym] = true;
+        if (a->line && a->line < K) mask[a->line] = true;
+        steps_filter_rests(&a->st, mask, K);
+        if (mask != stack_m) free(mask);
+    }
     if (io->out || (!previous && !legacy)) {
         if (told) a->organ(a, io->file, "causal");
         causal_io(io, &a->cf);

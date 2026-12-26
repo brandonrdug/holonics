@@ -431,7 +431,8 @@ void bridge_prepare(Holarchy *h) {
     if (h->n > 1 + 1 && !h->lv[1 + 1].m.laid.card && h->lv[1 + 1].m.n_ports) {
         size_t w1 = up->wave;
         size_t ro = w1 > fb->ord_admitted ? w1 - (size_t)fb->ord_admitted : 0;
-        size_t rs = w1 > fb->str_admitted ? w1 - (size_t)fb->str_admitted : 0;
+        BridgeWide tot1 = fb->ord_admitted + fb->str_admitted;
+        size_t rs = w1 > tot1 ? w1 - (size_t)tot1 : 0;
         if (ro || rs) {
             const Level *L1 = &h->lv[1];
             const Simplex *p2 = &h->lv[1 + 1].m;
@@ -614,10 +615,10 @@ void bridge_apply(void *self, const Simplex *s, size_t *drive) {
         s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_BRIDGE_STR, fb->last_str);
     }
 
-    /* Exact Flock residual yield with L1_LENT (GenerativeFlock.lean, Stage 23.4):
-     * L1_LENT aligns 9.5:1 with prompt-local BRIDGE_STR while opposing corpus-wide BRIDGE_ORD 3.4:1.
-     * When L1_LENT holds H_lent of W, scale ONLY corpus-wide BRIDGE_ORD by residual (W - H_lent) / W,
-     * leaving base and BRIDGE_STR intact. */
+    /* Exact orthogonal Flock consensus with L1_LENT (GenerativeFlock.lean, Stage 24.1):
+     * L1_LENT (inside lower) and BRIDGE_STR are 9.5:1 redundant prompt-local repetition observers,
+     * while BRIDGE_ORD supplies independent corpus-wide diversity. Lift lower precision by (W + H_lent)/W
+     * (never starving BRIDGE_ORD) and discount ONLY redundant BRIDGE_STR by residual (W - H_lent)/W. */
     size_t lent_held = 0;
     if (s->unified) {
         size_t lim = s->n_lent < SIMPLEX_TOLD ? s->n_lent : SIMPLEX_TOLD;
@@ -626,16 +627,23 @@ void bridge_apply(void *self, const Simplex *s, size_t *drive) {
             if (!l->claims && !l->escape && l->held) lent_held += l->held;
         }
     }
-    if (lent_held && s->wave && fb->has_ord) {
-        size_t rem_w = s->wave > lent_held ? s->wave - lent_held : 1;
-        Count wo = {0}, num = {0}, den = {0}, rem = {0};
-        scale_count(&num, &fb->upper, rem_w, &fb->split.tmp);
+    if (lent_held && s->wave) {
+        Count wb = {0}, ws = {0}, num = {0}, den = {0}, rem = {0};
         count_of(&den, s->wave);
-        count_divide(&wo, &rem, &num, &den);
-        if (!wo.n) count_of(&wo, 1);
-        pool_three(fb, s->n_ports, s->wave, &fb->lower, &wo, &fb->str_w,
+        scale_count(&num, &fb->lower, s->wave + lent_held, &fb->split.tmp);
+        count_divide(&wb, &rem, &num, &den);
+        if (!wb.n) count_of(&wb, 1);
+        const Count *str_use = &fb->str_w;
+        if (fb->has_str) {
+            size_t rem_w = s->wave > lent_held ? s->wave - lent_held : 1;
+            scale_count(&num, &fb->str_w, rem_w, &fb->split.tmp);
+            count_divide(&ws, &rem, &num, &den);
+            if (!ws.n) count_of(&ws, 1);
+            str_use = &ws;
+        }
+        pool_three(fb, s->n_ports, s->wave, &wb, &fb->upper, str_use,
                    fb->has_ord, fb->has_str, fb->last_base, fb->last_guided, fb->last_str, drive);
-        count_free(&wo), count_free(&num), count_free(&den), count_free(&rem);
+        count_free(&wb), count_free(&ws), count_free(&num), count_free(&den), count_free(&rem);
     } else {
         pool_three(fb, s->n_ports, s->wave, &fb->lower, &fb->upper, &fb->str_w,
                    fb->has_ord, fb->has_str, fb->last_base, fb->last_guided, fb->last_str, drive);

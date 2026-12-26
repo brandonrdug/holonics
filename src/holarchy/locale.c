@@ -279,7 +279,7 @@ const size_t *locale_offer(Holarchy *h, size_t edge) {
     for (size_t x = 0; x < n; x++) c->rate[x] = one;
     bool in_word = at && h->n_cut0 && word_byte(h, tree->node[at].sym);
     Paths path = {0};
-    bool veto_only = l->m.unified && h->bridge.open;
+    bool veto_only = l->m.unified;
     for (size_t x; (x = advance(tree,at,!at || end.count,&path)) != NONE;) {
         if (x >= n) continue;
         Volume next = under(r,c,at ? path.next : path.first);

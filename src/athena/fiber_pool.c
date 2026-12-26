@@ -356,15 +356,25 @@ bool athena_economy_step(Athena *a) {
         a->made.levels = h->n;
         if (a->rings.entry) a->rings.boundary = &h->lv[0].m;
     }
-    if (a->st.rest_sym == NONE && a->reg.settled && a->reg.rest && a->reg.pair) {
-        size_t best_r = NONE, best_f = 0, K = a->reg.kinds;
-        for (size_t b = 0; b < K; b++) {
-            if (!a->reg.rest[b]) continue;
-            size_t f = 0;
-            for (size_t x = 0; x < K; x++) f += a->reg.pair[b * K + x] != 0;
-            if (best_r == NONE || f > best_f) best_r = b, best_f = f;
+    if (a->reg.settled && a->reg.rest && a->reg.kinds) {
+        size_t K = a->reg.kinds;
+        if (a->st.rest_sym == NONE && a->reg.pair) {
+            size_t best_r = NONE, best_f = 0;
+            for (size_t b = 0; b < K; b++) {
+                if (!a->reg.rest[b]) continue;
+                size_t f = 0;
+                for (size_t x = 0; x < K; x++) f += a->reg.pair[b * K + x] != 0;
+                if (best_r == NONE || f > best_f) best_r = b, best_f = f;
+            }
+            if (best_r != NONE) a->st.rest_sym = best_r;
         }
-        if (best_r != NONE) a->st.rest_sym = best_r;
+        bool stack_m[(size_t)1 << CHAR_BIT];
+        bool *mask = K <= ((size_t)1 << CHAR_BIT) ? stack_m : nought(K, sizeof *mask);
+        for (size_t b = 0; b < K; b++) mask[b] = a->reg.rest[b];
+        if (a->st.rest_sym < K) mask[a->st.rest_sym] = true;
+        if (a->line && a->line < K) mask[a->line] = true;
+        steps_filter_rests(&a->st, mask, K);
+        if (mask != stack_m) free(mask);
     }
     return compacted;
 }

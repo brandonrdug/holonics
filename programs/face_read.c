@@ -4346,6 +4346,7 @@ static void check_stage21(bool use_card) {
             refuse("stage21: Level 3 failed to populate phrase medium");
         char s1[32], s2[32];
         const char *st_path = "/tmp/stage21_depth3_check.state";
+        size_t saved_p2 = a.h.lv[2].m.n_ports;
         athena_save(&a, st_path);
         athena_prompt_say(&a, "the bright silver ", s1, 20);
         /* Reload into a fresh Athena initialized with default levels=2 -> must dynamically grow to match! */
@@ -4354,7 +4355,7 @@ static void check_stage21(bool use_card) {
         athena_know(&b, NULL, NULL);
         athena_load(&b, st_path);
         unlink(st_path);
-        if (b.h.n != a.h.n || b.made.levels != a.h.n || b.h.lv[2].m.n_ports != a.h.lv[2].m.n_ports)
+        if (b.h.n != a.h.n || b.made.levels != a.h.n || b.h.lv[2].m.n_ports != saved_p2)
             refuse("stage21: dynamic Level-3 reload failed");
         athena_prompt_say(&b, "the bright silver ", s2, 20);
         if (strcmp(s1, s2) != 0)
@@ -4758,6 +4759,148 @@ static void check_stage23(bool use_card) {
     card_close(card);
 }
 
+static void check_stage24(bool use_card) {
+    const char *why = NULL;
+    Card *card = use_card ? card_open(&why) : card_here();
+    if (use_card && (!card || card_stands_in(card))) refuse("stage24: real GPU card required");
+    Crew *crew = crew_open(2);
+
+    /* 24.1 & 24.3: Exact L2 Kirchhoff escape + orthogonal L1_LENT x BRIDGE_STR de-duplication
+     *              + unified REGION_LOCALE veto-only (no rate > one even when bridge.open == false). */
+    {
+        Athena a;
+        Made m = {.levels = 2, .places = 4, .kinds = 2, .first = 0, .sight = false, .bound = true};
+        athena_init(&a, crew, card, m);
+        athena_know(&a, NULL, NULL);
+        athena_bound(&a, 262144, 48);
+        a.line = (size_t)'\n';
+        static const char *dom_a[6] = {
+            "the bright silver river flows past the old stone bridge.\n",
+            "the quiet golden meadow waits beyond the old stone bridge.\n",
+            "the bright silver river meets near the tall green cedar.\n",
+            "the warm autumn valley stretches along the clear northern sky.\n",
+            "the cold crystal spring rises over the high granite ridge.\n",
+            "the broad timber dock rests within the dark coastal harbor.\n"
+        };
+        static const char *dom_b[6] = {
+            "static size_t compute_orbit(size_t alpha, size_t beta) { return alpha + beta; }\n",
+            "static size_t verify_charge(size_t gamma, size_t theta) { return gamma + theta; }\n",
+            "static size_t reduce_phase(size_t sigma, size_t kappa) { return sigma + kappa; }\n",
+            "static size_t measure_flux(size_t delta, size_t omega) { return delta + omega; }\n",
+            "static size_t balance_wave(size_t width, size_t depth) { return width + depth; }\n",
+            "static size_t advance_ring(size_t place, size_t count) { return place + count; }\n"
+        };
+        size_t cap = 262144, n = 0;
+        unsigned char *buf = malloc(cap);
+        for (size_t r = 0; r < 180; r++) {
+            const char *const *src = (r & 1) ? dom_b : dom_a;
+            for (size_t k = 0; k < 6; k++) {
+                size_t l = strlen(src[k]);
+                if (n + l + 1 >= cap) { cap <<= 1; buf = realloc(buf, cap); }
+                memcpy(buf + n, src[k], l);
+                n += l;
+            }
+        }
+        athena_hear_stream(&a, buf, n, NULL);
+        if (!a.reg.settled || a.h.n < 3) athena_hear_stream(&a, buf, n, NULL);
+        athena_weigh(&a);
+
+        /* Verify Kirchhoff conservation and no runaway word-echo loop on repeated-token prompt. */
+        holarchy_ask(&a.h, true);
+        holarchy_reset(&a.h);
+        const char *pr = "the bright silver river flows past the old stone bridge. the bright ";
+        for (const char *c = pr; *c; c++) athena_hear(&a, (unsigned char)*c);
+        Carto carto;
+        carto_init(&carto);
+        carto_attach(&carto, &a.h);
+        carto_begin_passage(&carto, &a.h);
+        const char *cont = "silver river meets near the tall green cedar.";
+        for (size_t i = 0; cont[i]; i++) {
+            Choice ch = {.symbol = (unsigned char)cont[i]};
+            holarchy_clamp(&a.h, &ch);
+            carto_step_truth(&carto, &a.h, (unsigned char)cont[i], i ? CARTO_PHASE_WORD : CARTO_PHASE_SEP);
+        }
+        carto_detach(&carto, &a.h);
+        if (carto.sum.comma.kirchhoff_mismatch)
+            refuse("stage24: Kirchhoff mismatch in orthogonal L1_LENT x BRIDGE_STR consensus");
+        carto_free(&carto);
+
+        /* Verify unified REGION_LOCALE never emits rate > one even when bridge.open == false. */
+        a.h.bridge.open = false;
+        const size_t *rates = locale_offer(&a.h, NONE);
+        if (rates) {
+            size_t one = (size_t)1 << HOLD_FRACTION;
+            for (size_t x = 0; x < a.h.lv[0].m.port_of_len; x++)
+                if (rates[x] > one)
+                    refuse("stage24: unified REGION_LOCALE emitted rate > one when bridge closed");
+        }
+        holarchy_ask(&a.h, false);
+
+        /* Check open-ended generation does not lock into "the the the the" echo. */
+        char gen[65];
+        athena_prompt_say(&a, "the bright silver river ", gen, 48);
+        if (strstr(gen, "the the the the")) {
+            fprintf(stderr, "stage24.1 diag echo: '%s'\n", gen);
+            refuse("stage24: orthogonal consensus still hit 4x 'the' echo loop");
+        }
+
+        athena_free(&a);
+        free(buf);
+    }
+
+    /* 24.2: steps_filter_rests retires spurious non-rest letter pairs & blocks re-entry while preserving arithmetic. */
+    {
+        Athena a;
+        Made m = {.levels = 2, .places = 1, .kinds = 2, .first = 0, .sight = false, .bound = true};
+        athena_init(&a, crew, card, m);
+        athena_know(&a, NULL, NULL);
+        a.line = (size_t)'\n';
+        size_t cap = 65536, n = 0;
+        unsigned char *buf = malloc(cap);
+        for (size_t i = 0; i < 300; i++) {
+            size_t x = (i * 7 + 3) % 41, y = (i * 11 + 5) % 43;
+            if (x == 27 && y == 18) x = 26;
+            char line[128];
+            /* Short letter-bounded 'a(x)a' and 'b(x)b' patterns trigger non-rest pairs before filtering! */
+            int k = snprintf(line, sizeof line, "a(x)a\nb(x)b\n%zu + %zu = %zu\n", x, y, x + y);
+            if (k <= 0) refuse("stage24: format steps test");
+            if (n + (size_t)k + 1 >= cap) { cap <<= 1; buf = realloc(buf, cap); }
+            memcpy(buf + n, line, (size_t)k);
+            n += (size_t)k;
+        }
+        for (size_t i = 0; i < n; i++) athena_hear(&a, (size_t)buf[i]);
+        athena_weigh(&a);
+        /* Now apply settled structural rest filter allowing ONLY '\n' (10). */
+        bool allow[256] = {0};
+        allow[(size_t)'\n'] = true;
+        steps_filter_rests(&a.st, allow, 256);
+        for (size_t k = 0; k < a.st.n_kept; k++) {
+            const Try *t = &a.st.tries[a.st.kept[k]];
+            if (!t->dead && t->rest != (size_t)'\n')
+                refuse("stage24: steps_filter_rests failed to retire non-rest kept try");
+        }
+        /* Hearing more non-rest short patterns must NOT create any new non-rest kept tries. */
+        for (size_t i = 0; i < n; i++) athena_hear(&a, (size_t)buf[i]);
+        athena_weigh(&a);
+        for (size_t k = 0; k < a.st.n_kept; k++) {
+            const Try *t = &a.st.tries[a.st.kept[k]];
+            if (!t->dead && t->rest != (size_t)'\n')
+                refuse("stage24: steps_filter_rests allowed non-rest try to re-form");
+        }
+        char out[16];
+        athena_prompt_say(&a, "27 + 18 = ", out, 4);
+        if (strncmp(out, "45", 2) != 0) {
+            fprintf(stderr, "stage24.2 diag math got: '%s'\n", out);
+            refuse("stage24: steps_filter_rests broke newline arithmetic");
+        }
+        athena_free(&a);
+        free(buf);
+    }
+
+    crew_close(crew);
+    card_close(card);
+}
+
 int main(int argc,char **argv) {
     if (argc==3 && !strcmp(argv[1],"check") && !strcmp(argv[2],"card")) {
         check_stage9c(true);
@@ -4768,6 +4911,7 @@ int main(int argc,char **argv) {
         check_stage21(true);
         check_stage22(true);
         check_stage23(true);
+        check_stage24(true);
         return 0;
     }
     if (argc==2 && !strcmp(argv[1],"check")) {
@@ -4796,6 +4940,7 @@ int main(int argc,char **argv) {
         check_stage21(false);
         check_stage22(false);
         check_stage23(false);
+        check_stage24(false);
         return 0;
     }
     if (argc<3 || argc>3+LAWS)

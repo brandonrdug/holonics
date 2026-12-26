@@ -100,25 +100,35 @@ static size_t owner_to_organ(const Holarchy *h, size_t owner) {
  * given total mass H held by the group and its port allocation g[p] (sum = H),
  * the counterfactual wave without the group rescales (flow[p] - g[p]) from (W - H) to W
  * via exact carried-phase apportionment, conserving sum(pre) == sum(post) == W. */
+static void apportion_wave(size_t *dst, const size_t *src, size_t np, size_t wave) {
+    size_t tot = 0;
+    for (size_t p = 0; p < np; p++) tot += src[p];
+    if (!tot) {
+        size_t q = wave / np, r = wave % np;
+        for (size_t p = 0; p < np; p++) dst[p] = q + (p < r ? 1 : 0);
+        return;
+    }
+    if (tot == wave) {
+        if (dst != src) memcpy(dst, src, np * sizeof *dst);
+        return;
+    }
+    CartoWide phase = 0;
+    for (size_t p = 0; p < np; p++) {
+        CartoWide num = (CartoWide)src[p] * wave + phase;
+        dst[p] = (size_t)(num / tot);
+        phase = num % tot;
+    }
+}
+
 static void build_lent_organ(Carto *c, size_t org, const size_t *flow, const size_t *gave, size_t np, size_t wave) {
     size_t h_tot = 0;
     for (size_t p = 0; p < np; p++) h_tot += gave[p];
     if (!h_tot || h_tot > wave) return;
     size_t *pre = c->org_pre[org], *post = c->org_post[org];
     memcpy(post, flow, np * sizeof *post);
-    size_t rem_w = wave - h_tot;
-    if (!rem_w) {
-        size_t q = wave / np, r = wave % np;
-        for (size_t p = 0; p < np; p++) pre[p] = q + (p < r ? 1 : 0);
-    } else {
-        CartoWide phase = 0;
-        for (size_t p = 0; p < np; p++) {
-            size_t b = flow[p] >= gave[p] ? flow[p] - gave[p] : 0;
-            CartoWide num = (CartoWide)b * wave + phase;
-            pre[p] = (size_t)(num / rem_w);
-            phase = num % rem_w;
-        }
-    }
+    apportion_wave(post, post, np, wave);
+    for (size_t p = 0; p < np; p++) pre[p] = post[p] >= gave[p] ? post[p] - gave[p] : 0;
+    apportion_wave(pre, pre, np, wave);
     c->org_active[org] = true;
 }
 
@@ -186,6 +196,7 @@ static void unpack_flowed(const Lent *l, const size_t *fallback, size_t np, size
                 if (!seen[p]) out[p] = q + (r ? (r--, 1) : 0);
         }
     }
+    apportion_wave(out, out, np, wave);
     free(seen);
 }
 
@@ -232,6 +243,7 @@ static void on_stage(void *self, const Simplex *s, size_t stage, const size_t *d
                             if (snap_b[p] >= snap_a[p]) c->org_post[org][p] = cur + (snap_b[p] - snap_a[p]);
                             else c->org_post[org][p] = cur >= (snap_a[p] - snap_b[p]) ? cur - (snap_a[p] - snap_b[p]) : 0;
                         }
+                        apportion_wave(c->org_post[org], c->org_post[org], np, s->wave);
                     }
                 }
             }

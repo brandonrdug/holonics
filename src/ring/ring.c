@@ -3031,6 +3031,8 @@ static void stretch_own(const Steps *s, Course *c, size_t z, Since *at, size_t h
     size_t bound = hold_places(heard), turns = ++(at ? at : since_of(c, z))->turns, n = c->n_seg;
     const size_t *seg = c->seg;
     c->n_undo = c->n_news = 0, c->own = true;
+    if (s->rest_mask && (z >= s->rest_mask_n || !s->rest_mask[z]))
+        return c->n_news = NONE, cleans_let_go(c, z, turns, 0);
     bool long_rest = is_unblind_rest(s, z, bound);
     size_t max_gap = long_rest ? hold_places(bound) : 0;
     if (!c->seg_tail && n > bound) return c->n_news = NONE, cleans_let_go(c, z, turns, max_gap); /* a stretch longer than the places is passed over */
@@ -3540,8 +3542,37 @@ void steps_free(Steps *s) {
         for (size_t i = 0; i < s->pair[at].n_pending; i++) free(s->pair[at].pending[i].label);
         free(s->pair[at].passage), free(s->pair[at].tries), free(s->pair[at].ended), free(s->pair[at].pending);
     }
-    free(s->count), free(s->place), free(s->tries), free(s->free_try), free(s->pair), free(s->pair_order), free(s->pair_idx), free(s->pair_skip), free(s->kept), free(s->told), free(s->scale_of), free(s->scale_known);
+    free(s->count), free(s->place), free(s->tries), free(s->free_try), free(s->pair), free(s->pair_order), free(s->pair_idx), free(s->pair_skip), free(s->kept), free(s->told), free(s->scale_of), free(s->scale_known), free(s->rest_mask);
     memset(s, 0, sizeof *s);
+}
+
+void steps_filter_rests(Steps *s, const bool *allowed, size_t n) {
+    if (!allowed || !n) {
+        free(s->rest_mask), s->rest_mask = NULL, s->rest_mask_n = 0;
+        return;
+    }
+    if (s->rest_mask && s->rest_mask_n == n && !memcmp(s->rest_mask, allowed, n * sizeof *allowed))
+        return;
+    s->rest_mask = resized(s->rest_mask, n, sizeof *s->rest_mask);
+    memcpy(s->rest_mask, allowed, n * sizeof *allowed);
+    s->rest_mask_n = n;
+    if (s->reading) return;
+    bool changed = false;
+    for (size_t pi = 0; pi < s->n_pair; pi++) {
+        Reveals *pair = s->pair + pi;
+        if (pair->dead) continue;
+        size_t z = pair->rest;
+        if (z < n && allowed[z]) continue;
+        pair_ends(s, z, pair->reveal);
+        changed = true;
+    }
+    if (changed) {
+        size_t left = 0;
+        for (size_t k = 0; k < s->n_kept; k++)
+            if (!s->tries[s->kept[k]].dead) s->kept[left++] = s->kept[k];
+        s->n_kept = left, s->discarded = s->n_dead;
+        s->scale_gen++, s->kept_gen++;
+    }
 }
 
 static void steps_widen(Steps *s, size_t sym);

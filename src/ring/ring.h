@@ -601,6 +601,8 @@ typedef struct {
     bool calibrated;                   /* the instance measures a reading on its own opportunities */
     bool unblind;                      /* Stage 21.B: non-consecutive clean runs + inline prose/code math windows */
     size_t rest_sym;                   /* discovered record delimiter gating unblinded long-line tails (NONE = rate band) */
+    bool *rest_mask;                   /* Stage 24.2: structural rest filter from settled Registers (NULL = unfiltered) */
+    size_t rest_mask_n;
     size_t ends;                       /* how many pairs have ended */
     Crew *crew;                        /* set by the caller: the cores a stretch's tries learn on, each its own (none: hers alone) */
     bool grows;                        /* set by the caller: its kinds are named as they are heard, past the kinds it was given (a
@@ -618,6 +620,7 @@ void steps_rest(Steps *s);               /* a new prompt: every state at rest, e
 void steps_separate(Steps *s);           /* none of the incoming places continues its previous stream */
 void steps_retire_place(Steps *s, size_t p); /* retire one place's episode scratch while preserving all learned tries */
 void steps_compact(Steps *s);            /* semelparous dissolution of sterile unkept scaffolds at budget compaction */
+void steps_filter_rests(Steps *s, const bool *allowed, size_t n); /* couple rest discovery to settled structural rests */
 /* The tries weighed now, as they are each time what she has heard doubles, and each kept placed reading's numerals found again:
  * a sitting's end (a school heard last, at 87 MB, would wait till 134 MB to be weighed, its sums kept by no try). */
 void steps_weigh(Steps *s);
