@@ -1,0 +1,627 @@
+import HolonicsResearch.Aeon.Production.TransferPrice
+
+/-!
+# Fibered Lubricity, Quotient Fiber Lifts, and Grand Canonical Cross-Partial Resonance
+
+Formalizes the unified modality-agnostic information-geometry core of Holonics:
+
+1. **Lubricated Macroscopic Sheet Transport (`Lubricity`):**
+   A conserved slow macroscopic sheet wave `μ ∈ Δ(B)` evolves by slip drift
+   `μ̃(b) = (1 - ε) μ(b) + ε w(b)` followed by exact Bayesian transport (`TransferPrice.carry`)
+   over the sheet-conditioned base `P_0(x) = ∑ b, μ̃(b) P(b, x)`.
+   - `lubricated_step_conserved`: exact conservation and positivity.
+   - `neutral_escape_exact`, `neutral_escape_l1_bound`, `neutral_escape_kl_bound`:
+     when hyper-brittle exact micro-faces break on a sheet-neutral novelty, the macroscopic
+     sheet wave moves by at most `2ε` in L1 and `log(1 / (1 - ε))` in KL (lubricated slip
+     without tearing across macroscopic sheets).
+   - `lubricated_free_martingale`: free-generation sheet updates are an exact martingale.
+   - `lubricated_path_lower_bound`: exact multi-switch phase-transition mass bound extending
+     `TransferPrice.path_mass` across arbitrary unannounced sheet transitions.
+
+2. **Minimum-KL Quotient Fiber Lift (`QuotientLift`, bridging `ReturnQuotient` & `TransferPrice`):**
+   For any congruence/quotient map `φ : X → C`, lifting a coarse forecast `q : C → ℝ` back to
+   fine ports by `fiberLift φ P0 q x = P0 x * (q (φ x) / push φ P0 (φ x))`:
+   - `fiberLift_push`: matches the coarse marginal `q` identically.
+   - `fiberLift_pythagorean`: satisfies the exact Pythagorean I-projection identity
+     `D_KL(P ‖ P0) = D_KL(P ‖ fiberLift φ P0 q) + D_KL(q ‖ push φ P0)` for every `P` with
+     marginal `q`.
+   - `fiberLift_gain_eq`: achieves exact zero micro-interference — its information gain on any
+     truth law `r` equals the coarse gain `gain (push φ r) (push φ P0) q`.
+
+3. **Grand Canonical Cross-Partial Resonance (`GrandCanonical` — purely rational, zero `exp`/`log`):**
+   Coupling `G` transverse charts `Q_g = (1 - h_g) P_0 + h_g Q̂_g` over the shared lubricated base
+   `P_0` by `gcWave P0 Q y ∝ P_0(y) ∏_g (Q_g(y) / P_0(y))`:
+   - `gc_odds_form`: exact equivalence with `P_0(y) ∏_g (1 + (h_g / (1 - h_g)) (Q̂_g(y) / P_0(y)))`.
+   - `gc_pos_and_conserved`: positivity and exact probability conservation.
+   - `gc_dropout` & `gc_single_chart`: a broken chart (`Q_k = P_0`) drops out identically; a single
+     active chart reproduces `Q_0` with zero self-squaring.
+   - `gc_pair_Z_cov`: for two charts, `Z_2 = 1 + h_1 h_2 (∑ Q̂_1 Q̂_2 / P_0 - 1)`, unifying exact-face
+     Fisher curvature (`Q̂_1 = Q̂_2 ⇒ χ²`), constructive light-cone resonance (`Cov > 0`), and
+     lubricated conflict slip (`Q̂_1 Q̂_2 = 0 ⇒ Z_2 = 1 - h_1 h_2 > 0`).
+   - `gc_pair_disjoint_slip`: disjoint charts never collapse to `0/0`; they slip to the exact
+     odds-weighted mixture over `P_0`.
+   - `gc_coarse_graining_iia`: exact coarse-graining invariance (IIA) under proportional port
+     refinement, directly repairing `BoundaryDuality.durations_violates_iia`.
+
+No `sorry`, no custom axioms, no `native_decide`.
+-/
+
+set_option autoImplicit false
+noncomputable section
+
+namespace HolonicsResearch.HNN.FiberedResonance
+
+open scoped BigOperators
+open Finset Real
+open HolonicsResearch.Aeon.Production.GenerativeFlock
+open HolonicsResearch.Aeon.Production.TransferPrice
+
+/-! ## Section 1. Lubricated Macroscopic Sheet Transport -/
+
+section Lubricity
+
+variable {B X : Type*} [Fintype B] [Fintype X]
+
+/-- Slip-drifted macroscopic sheet prior with lubricity `ε ∈ [0, 1)`. -/
+def slipMix (ε : ℝ) (μ w : B → ℝ) (b : B) : ℝ :=
+  (1 - ε) * μ b + ε * w b
+
+/-- Macroscopic mixture wave `M(x) = ∑ b, μ(b) * P(b, x)`. -/
+def sheetWave (μ : B → ℝ) (P : B → X → ℝ) (x : X) : ℝ :=
+  ∑ b, μ b * P b x
+
+/-- Exact Bayesian sheet posterior transport (`TransferPrice.carry`). -/
+def sheetCarry (μ : B → ℝ) (P : B → X → ℝ) (x : X) (b : B) : ℝ :=
+  μ b * P b x / sheetWave μ P x
+
+theorem slipMix_sum {ε : ℝ} {μ w : B → ℝ}
+    (hμ1 : ∑ b, μ b = 1) (hw1 : ∑ b, w b = 1) :
+    ∑ b, slipMix ε μ w b = 1 := by
+  unfold slipMix
+  rw [sum_add_distrib, ← mul_sum, ← mul_sum, hμ1, hw1]
+  ring
+
+omit [Fintype B] in
+theorem slipMix_pos {ε : ℝ} {μ w : B → ℝ}
+    (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hμ : ∀ b, 0 < μ b) (hw : ∀ b, 0 < w b) (b : B) :
+    0 < slipMix ε μ w b := by
+  unfold slipMix
+  have h1 : 0 < (1 - ε) * μ b := mul_pos (by linarith) (hμ b)
+  have h2 : 0 ≤ ε * w b := mul_nonneg hε0 (hw b).le
+  linarith
+
+omit [Fintype X] in
+theorem sheetWave_pos [Nonempty B] {μ : B → ℝ} {P : B → X → ℝ} {x : X}
+    (hμ : ∀ b, 0 < μ b) (hP : ∀ b, 0 < P b x) :
+    0 < sheetWave μ P x :=
+  Finset.sum_pos (fun b _ => mul_pos (hμ b) (hP b)) Finset.univ_nonempty
+
+omit [Fintype X] in
+/-- **Theorem 1.1:** Lubricated sheet transport conserves probability mass and positivity. -/
+theorem lubricated_step_conserved [Nonempty B] {ε : ℝ} {μ w : B → ℝ} {P : B → X → ℝ} {x : X}
+    (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hμ : ∀ b, 0 < μ b) (hw : ∀ b, 0 < w b)
+    (hP : ∀ b, 0 < P b x) :
+    (∀ b, 0 < sheetCarry (slipMix ε μ w) P x b) ∧
+      ∑ b, sheetCarry (slipMix ε μ w) P x b = 1 := by
+  have hμ' : ∀ b, 0 < slipMix ε μ w b := slipMix_pos hε0 hε1 hμ hw
+  have hM : 0 < sheetWave (slipMix ε μ w) P x := sheetWave_pos hμ' hP
+  refine ⟨fun b => div_pos (mul_pos (hμ' b) (hP b)) hM, ?_⟩
+  unfold sheetCarry
+  rw [← sum_div]
+  exact div_self hM.ne'
+
+omit [Fintype X] in
+/-- **Theorem 1.2a (Neutral-Escape Invariance):** A sheet-neutral microscopic novelty leaves
+the posterior equal to the slip-drifted prior `slipMix ε μ w`. -/
+theorem neutral_escape_exact {ε : ℝ} {μ w : B → ℝ} {P : B → X → ℝ} {x : X} {c : ℝ}
+    (hμ1 : ∑ b, μ b = 1) (hw1 : ∑ b, w b = 1) (hc : 0 < c)
+    (hneut : ∀ b, P b x = c) (b : B) :
+    sheetCarry (slipMix ε μ w) P x b = slipMix ε μ w b := by
+  unfold sheetCarry sheetWave
+  simp_rw [hneut]
+  rw [← sum_mul, slipMix_sum hμ1 hw1, one_mul, mul_div_cancel_right₀ _ hc.ne']
+
+omit [Fintype X] in
+/-- **Theorem 1.2b (L1 Slip Stability):** Under a neutral microscopic escape, macroscopic sheet
+L1 drift is bounded by `2ε`, completely independent of alphabet or sheet count. -/
+theorem neutral_escape_l1_bound {ε : ℝ} {μ w : B → ℝ} {P : B → X → ℝ} {x : X} {c : ℝ}
+    (hε0 : 0 ≤ ε) (hμ0 : ∀ b, 0 ≤ μ b) (hμ1 : ∑ b, μ b = 1)
+    (hw0 : ∀ b, 0 ≤ w b) (hw1 : ∑ b, w b = 1) (hc : 0 < c)
+    (hneut : ∀ b, P b x = c) :
+    ∑ b, |sheetCarry (slipMix ε μ w) P x b - μ b| ≤ 2 * ε := by
+  have hstep : ∀ b, sheetCarry (slipMix ε μ w) P x b - μ b = ε * (w b - μ b) := by
+    intro b
+    rw [neutral_escape_exact hμ1 hw1 hc hneut b]
+    unfold slipMix
+    ring
+  simp_rw [hstep, abs_mul, abs_of_nonneg hε0]
+  rw [← mul_sum]
+  have htri : ∑ b, |w b - μ b| ≤ 2 := by
+    calc ∑ b, |w b - μ b|
+        ≤ ∑ b, (|w b| + |μ b|) := sum_le_sum fun b _ => abs_sub _ _
+      _ = ∑ b, (w b + μ b) := sum_congr rfl fun b _ => by
+            rw [abs_of_nonneg (hw0 b), abs_of_nonneg (hμ0 b)]
+      _ = (∑ b, w b) + (∑ b, μ b) := sum_add_distrib
+      _ = 2 := by rw [hw1, hμ1]; norm_num
+  nlinarith
+
+omit [Fintype X] in
+/-- **Theorem 1.2c (KL Slip Stability):** Under a neutral microscopic escape, macroscopic sheet
+KL drift is bounded by `log(1 / (1 - ε))`. -/
+theorem neutral_escape_kl_bound {ε : ℝ} {μ w : B → ℝ} {P : B → X → ℝ} {x : X} {c : ℝ}
+    (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hμ : ∀ b, 0 < μ b) (hμ1 : ∑ b, μ b = 1)
+    (hw : ∀ b, 0 < w b) (hw1 : ∑ b, w b = 1) (hc : 0 < c)
+    (hneut : ∀ b, P b x = c) :
+    klDiv μ (sheetCarry (slipMix ε μ w) P x) ≤ Real.log (1 / (1 - ε)) := by
+  unfold klDiv
+  have h1ε : 0 < 1 - ε := by linarith
+  calc ∑ b, μ b * Real.log (μ b / sheetCarry (slipMix ε μ w) P x b)
+      ≤ ∑ b, μ b * Real.log (1 / (1 - ε)) := by
+        refine sum_le_sum fun b _ => ?_
+        rw [neutral_escape_exact hμ1 hw1 hc hneut b]
+        have hsm : (1 - ε) * μ b ≤ slipMix ε μ w b := by
+          unfold slipMix
+          have : 0 ≤ ε * w b := mul_nonneg hε0 (hw b).le
+          linarith
+        have hsm_pos : 0 < slipMix ε μ w b := slipMix_pos hε0 hε1 hμ hw b
+        have hrat : μ b / slipMix ε μ w b ≤ 1 / (1 - ε) := by
+          rw [div_le_div_iff₀ hsm_pos h1ε]
+          nlinarith
+        exact mul_le_mul_of_nonneg_left
+          (Real.log_le_log (div_pos (hμ b) hsm_pos) hrat) (hμ b).le
+    _ = (∑ b, μ b) * Real.log (1 / (1 - ε)) := (sum_mul _ _ _).symm
+    _ = Real.log (1 / (1 - ε)) := by rw [hμ1, one_mul]
+
+/-- **Theorem 1.3 (Free-Generation Sheet Martingale):** Updating the ephemeral sheet wave during
+free emission is an exact martingale (zero expected drift). -/
+theorem lubricated_free_martingale [Nonempty B] {ε : ℝ} {μ w : B → ℝ} {P : B → X → ℝ}
+    (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hμ : ∀ b, 0 < μ b) (hw : ∀ b, 0 < w b)
+    (hP : ∀ b x, 0 < P b x) (hP1 : ∀ b, ∑ x, P b x = 1) (b : B) :
+    ∑ x, sheetWave (slipMix ε μ w) P x * sheetCarry (slipMix ε μ w) P x b =
+      slipMix ε μ w b := by
+  have hμ' : ∀ b', 0 < slipMix ε μ w b' := slipMix_pos hε0 hε1 hμ hw
+  calc ∑ x, sheetWave (slipMix ε μ w) P x * sheetCarry (slipMix ε μ w) P x b
+      = ∑ x, slipMix ε μ w b * P b x := sum_congr rfl fun x _ => by
+          have hM : 0 < sheetWave (slipMix ε μ w) P x := sheetWave_pos hμ' (fun b' => hP b' x)
+          unfold sheetCarry
+          field_simp [hM.ne']
+    _ = slipMix ε μ w b * ∑ x, P b x := (mul_sum _ _ _).symm
+    _ = slipMix ε μ w b := by rw [hP1 b, mul_one]
+
+section MultiSwitch
+variable [DecidableEq B]
+
+/-- Recursive lubricated sheet posterior along an observed sequence with per-step likelihoods `P t b`. -/
+def lubPost (ε : ℝ) (w : B → ℝ) (P : ℕ → B → ℝ) : ℕ → (B → ℝ)
+  | 0 => w
+  | t + 1 => fun b =>
+      let μ' := slipMix ε (lubPost ε w P t) w
+      μ' b * P t b / (∑ b', μ' b' * P t b')
+
+/-- Predictive mixture mass at step `t`. -/
+def lubPred (ε : ℝ) (w : B → ℝ) (P : ℕ → B → ℝ) (t : ℕ) : ℝ :=
+  ∑ b, slipMix ε (lubPost ε w P t) w b * P t b
+
+/-- Unnormalized joint path mass in sheet `b` after `t` observations. -/
+def lubJoint (ε : ℝ) (w : B → ℝ) (P : ℕ → B → ℝ) (t : ℕ) (b : B) : ℝ :=
+  lubPost ε w P t b * ∏ s ∈ range t, lubPred ε w P s
+
+omit [DecidableEq B] in
+lemma lubPost_pos_and_sum [Nonempty B] {ε : ℝ} {w : B → ℝ} {P : ℕ → B → ℝ}
+    (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hw : ∀ b, 0 < w b) (hw1 : ∑ b, w b = 1)
+    (hP : ∀ t b, 0 < P t b) :
+    ∀ t, (∀ b, 0 < lubPost ε w P t b) ∧ ∑ b, lubPost ε w P t b = 1
+  | 0 => ⟨hw, hw1⟩
+  | t + 1 => by
+      obtain ⟨hpos, _⟩ := lubPost_pos_and_sum hε0 hε1 hw hw1 hP t
+      have hμ' : ∀ b, 0 < slipMix ε (lubPost ε w P t) w b := slipMix_pos hε0 hε1 hpos hw
+      have hden : 0 < ∑ b', slipMix ε (lubPost ε w P t) w b' * P t b' :=
+        Finset.sum_pos (fun b' _ => mul_pos (hμ' b') (hP t b')) Finset.univ_nonempty
+      refine ⟨fun b => div_pos (mul_pos (hμ' b) (hP t b)) hden, ?_⟩
+      simp only [lubPost]
+      rw [← sum_div, div_self hden.ne']
+
+omit [DecidableEq B] in
+lemma lubPred_pos [Nonempty B] {ε : ℝ} {w : B → ℝ} {P : ℕ → B → ℝ}
+    (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hw : ∀ b, 0 < w b) (hw1 : ∑ b, w b = 1)
+    (hP : ∀ t b, 0 < P t b) (t : ℕ) :
+    0 < lubPred ε w P t := by
+  obtain ⟨hpos, _⟩ := lubPost_pos_and_sum hε0 hε1 hw hw1 hP t
+  have hμ' : ∀ b, 0 < slipMix ε (lubPost ε w P t) w b := slipMix_pos hε0 hε1 hpos hw
+  exact Finset.sum_pos (fun b _ => mul_pos (hμ' b) (hP t b)) Finset.univ_nonempty
+
+omit [DecidableEq B] in
+lemma lubJoint_sum [Nonempty B] {ε : ℝ} {w : B → ℝ} {P : ℕ → B → ℝ}
+    (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hw : ∀ b, 0 < w b) (hw1 : ∑ b, w b = 1)
+    (hP : ∀ t b, 0 < P t b) (t : ℕ) :
+    ∑ b, lubJoint ε w P t b = ∏ s ∈ range t, lubPred ε w P s := by
+  unfold lubJoint
+  rw [← sum_mul, (lubPost_pos_and_sum hε0 hε1 hw hw1 hP t).2, one_mul]
+
+omit [DecidableEq B] in
+lemma lubJoint_pos [Nonempty B] {ε : ℝ} {w : B → ℝ} {P : ℕ → B → ℝ}
+    (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hw : ∀ b, 0 < w b) (hw1 : ∑ b, w b = 1)
+    (hP : ∀ t b, 0 < P t b) (t : ℕ) (b : B) :
+    0 < lubJoint ε w P t b := by
+  unfold lubJoint
+  exact mul_pos ((lubPost_pos_and_sum hε0 hε1 hw hw1 hP t).1 b)
+    (Finset.prod_pos fun s _ => lubPred_pos hε0 hε1 hw hw1 hP s)
+
+omit [DecidableEq B] in
+lemma lubJoint_step [Nonempty B] {ε : ℝ} {w : B → ℝ} {P : ℕ → B → ℝ}
+    (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hw : ∀ b, 0 < w b) (hw1 : ∑ b, w b = 1)
+    (hP : ∀ t b, 0 < P t b) (t : ℕ) (b : B) :
+    lubJoint ε w P (t + 1) b =
+      ((1 - ε) * lubJoint ε w P t b + ε * w b * ∑ b', lubJoint ε w P t b') * P t b := by
+  have hM : 0 < lubPred ε w P t := lubPred_pos hε0 hε1 hw hw1 hP t
+  rw [lubJoint_sum hε0 hε1 hw hw1 hP t]
+  unfold lubJoint
+  rw [prod_range_succ]
+  have hpost : lubPost ε w P (t + 1) b =
+      slipMix ε (lubPost ε w P t) w b * P t b / lubPred ε w P t := rfl
+  rw [hpost]
+  have hne : lubPred ε w P t ≠ 0 := hM.ne'
+  unfold slipMix
+  field_simp [hne]
+
+/-- Per-transition slip factor along an arbitrary sheet path `seq`: `1 - ε` on stay, `ε * w(b')` on switch. -/
+def switchFactor (ε : ℝ) (w : B → ℝ) (seq : ℕ → B) (t : ℕ) : ℝ :=
+  if seq (t + 1) = seq t then 1 - ε else ε * w (seq (t + 1))
+
+lemma lubJoint_path_ge [Nonempty B] {ε : ℝ} {w : B → ℝ} {P : ℕ → B → ℝ}
+    (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hw : ∀ b, 0 < w b) (hw1 : ∑ b, w b = 1)
+    (hP : ∀ t b, 0 < P t b) (seq : ℕ → B) :
+    ∀ n, w (seq 0) * (∏ t ∈ range n, switchFactor ε w seq t) *
+        (∏ t ∈ range (n + 1), P t (seq t)) ≤ lubJoint ε w P (n + 1) (seq n)
+  | 0 => by
+      simp only [range_zero, prod_empty, mul_one, zero_add, prod_range_one]
+      rw [lubJoint_step hε0 hε1 hw hw1 hP 0 (seq 0)]
+      have h0 : lubJoint ε w P 0 (seq 0) = w (seq 0) := by simp [lubJoint, lubPost]
+      have hs0 : ∑ b', lubJoint ε w P 0 b' = 1 := by
+        rw [lubJoint_sum hε0 hε1 hw hw1 hP 0]; simp
+      rw [h0, hs0]
+      have : ((1 - ε) * w (seq 0) + ε * w (seq 0) * 1) * P 0 (seq 0) = w (seq 0) * P 0 (seq 0) := by ring
+      linarith
+  | n + 1 => by
+      have ih := lubJoint_path_ge hε0 hε1 hw hw1 hP seq n
+      rw [lubJoint_step hε0 hε1 hw hw1 hP (n + 1) (seq (n + 1))]
+      rw [prod_range_succ, prod_range_succ]
+      have hPpos : 0 < P (n + 1) (seq (n + 1)) := hP (n + 1) (seq (n + 1))
+      have hstep : switchFactor ε w seq n * lubJoint ε w P (n + 1) (seq n) ≤
+          (1 - ε) * lubJoint ε w P (n + 1) (seq (n + 1)) +
+            ε * w (seq (n + 1)) * ∑ b', lubJoint ε w P (n + 1) b' := by
+        unfold switchFactor
+        split_ifs with hsame
+        · rw [hsame]
+          have hnonneg : 0 ≤ ε * w (seq n) * ∑ b', lubJoint ε w P (n + 1) b' :=
+            mul_nonneg (mul_nonneg hε0 (hw _).le)
+              (Finset.sum_nonneg fun b' _ => (lubJoint_pos hε0 hε1 hw hw1 hP (n + 1) b').le)
+          linarith
+        · have hle : lubJoint ε w P (n + 1) (seq n) ≤ ∑ b', lubJoint ε w P (n + 1) b' :=
+            Finset.single_le_sum (fun b' _ => (lubJoint_pos hε0 hε1 hw hw1 hP (n + 1) b').le)
+              (Finset.mem_univ (seq n))
+          have hnonneg : 0 ≤ (1 - ε) * lubJoint ε w P (n + 1) (seq (n + 1)) :=
+            mul_nonneg (by linarith) (lubJoint_pos hε0 hε1 hw hw1 hP (n + 1) (seq (n + 1))).le
+          have hmul : ε * w (seq (n + 1)) * lubJoint ε w P (n + 1) (seq n) ≤
+              ε * w (seq (n + 1)) * ∑ b', lubJoint ε w P (n + 1) b' :=
+            mul_le_mul_of_nonneg_left hle (mul_nonneg hε0 (hw _).le)
+          linarith
+      have hsf_nonneg : 0 ≤ switchFactor ε w seq n := by
+        unfold switchFactor
+        split_ifs
+        · linarith
+        · exact mul_nonneg hε0 (hw _).le
+      have hmid : w (seq 0) * (∏ t ∈ range n, switchFactor ε w seq t) * switchFactor ε w seq n *
+          (∏ t ∈ range (n + 1), P t (seq t)) ≤
+          switchFactor ε w seq n * lubJoint ε w P (n + 1) (seq n) := by
+        have := mul_le_mul_of_nonneg_left ih hsf_nonneg
+        linarith
+      have hcomb := le_trans hmid hstep
+      have := mul_le_mul_of_nonneg_right hcomb hPpos.le
+      linarith
+
+/-- **Theorem 1.4 (Exact Multi-Switch Phase-Transition Lower Bound):**
+Across any sequence of `n + 1` steps undergoing arbitrary unannounced sheet switches `seq`,
+the lubricated filter retains at least `w(b_0) · ∏ switchFactor · ∏ P_t(b_t)` of path mass. -/
+theorem lubricated_path_lower_bound [Nonempty B] {ε : ℝ} {w : B → ℝ} {P : ℕ → B → ℝ}
+    (hε0 : 0 ≤ ε) (hε1 : ε < 1) (hw : ∀ b, 0 < w b) (hw1 : ∑ b, w b = 1)
+    (hP : ∀ t b, 0 < P t b) (seq : ℕ → B) (n : ℕ) :
+    w (seq 0) * (∏ t ∈ range n, switchFactor ε w seq t) *
+        (∏ t ∈ range (n + 1), P t (seq t)) ≤
+      ∏ t ∈ range (n + 1), lubPred ε w P t := by
+  rw [← lubJoint_sum hε0 hε1 hw hw1 hP (n + 1)]
+  exact le_trans (lubJoint_path_ge hε0 hε1 hw hw1 hP seq n)
+    (Finset.single_le_sum (fun b _ => (lubJoint_pos hε0 hε1 hw hw1 hP (n + 1) b).le)
+      (Finset.mem_univ (seq n)))
+
+end MultiSwitch
+
+end Lubricity
+
+/-! ## Section 2. Minimum-KL Quotient Fiber Lift -/
+
+section QuotientLift
+
+variable {X C : Type*} [Fintype X] [Fintype C] [DecidableEq C]
+
+/-- Pushforward (coarse marginal) of `p` along a quotient map `φ : X → C`. -/
+def push (φ : X → C) (p : X → ℝ) (c : C) : ℝ :=
+  ∑ x, if φ x = c then p x else 0
+
+/-- Exact `ReturnQuotient.reweight` lift of a coarse law `q : C → ℝ` onto fine ports over `P0`. -/
+def fiberLift (φ : X → C) (P0 : X → ℝ) (q : C → ℝ) (x : X) : ℝ :=
+  P0 x * (q (φ x) / push φ P0 (φ x))
+
+theorem sum_push_mul (φ : X → C) (p : X → ℝ) (g : C → ℝ) :
+    ∑ x, p x * g (φ x) = ∑ c, push φ p c * g c := by
+  unfold push
+  simp_rw [sum_mul]
+  rw [sum_comm (f := fun c x => (if φ x = c then p x else 0) * g c)]
+  refine sum_congr rfl fun x _ => ?_
+  simp [ite_mul]
+
+omit [Fintype C] in
+/-- **Theorem 2.1 (Exact Coarse Marginal):** `fiberLift φ P0 q` pushes forward to `q` identically. -/
+theorem fiberLift_push (φ : X → C) {P0 : X → ℝ} {q : C → ℝ}
+    (hP0c : ∀ c, 0 < push φ P0 c) (c : C) :
+    push φ (fiberLift φ P0 q) c = q c := by
+  unfold push fiberLift
+  have h : ∀ x, (if φ x = c then P0 x * (q (φ x) / push φ P0 (φ x)) else 0) =
+      (if φ x = c then P0 x else 0) * (q c / push φ P0 c) := by
+    intro x
+    split_ifs with hx
+    · rw [hx]
+    · simp
+  simp_rw [h, ← sum_mul]
+  exact mul_div_cancel₀ (q c) (hP0c c).ne'
+
+/-- **Theorem 2.2 (Pythagorean I-Projection):** `fiberLift φ P0 q` is the unique minimum-KL lift
+of coarse law `q` over ambient base `P0`. -/
+theorem fiberLift_pythagorean (φ : X → C) {P P0 : X → ℝ} {q : C → ℝ}
+    (hP : ∀ x, 0 < P x) (hP0 : ∀ x, 0 < P0 x)
+    (hq : ∀ c, 0 < q c) (hP0c : ∀ c, 0 < push φ P0 c)
+    (hmar : ∀ c, push φ P c = q c) :
+    klDiv P P0 = klDiv P (fiberLift φ P0 q) + klDiv q (push φ P0) := by
+  have hLpos : ∀ x, 0 < fiberLift φ P0 q x := fun x =>
+    mul_pos (hP0 x) (div_pos (hq (φ x)) (hP0c (φ x)))
+  have hsplit : ∀ x, P x * Real.log (P x / P0 x) =
+      P x * Real.log (P x / fiberLift φ P0 q x) +
+      P x * Real.log (q (φ x) / push φ P0 (φ x)) := by
+    intro x
+    rw [← mul_add, ← Real.log_mul (div_pos (hP x) (hLpos x)).ne'
+      (div_pos (hq (φ x)) (hP0c (φ x))).ne']
+    congr 2
+    unfold fiberLift
+    field_simp [(hP0 x).ne', (hq (φ x)).ne', (hP0c (φ x)).ne']
+  unfold klDiv
+  calc ∑ x, P x * Real.log (P x / P0 x)
+      = ∑ x, (P x * Real.log (P x / fiberLift φ P0 q x) +
+          P x * Real.log (q (φ x) / push φ P0 (φ x))) :=
+        sum_congr rfl fun x _ => hsplit x
+    _ = (∑ x, P x * Real.log (P x / fiberLift φ P0 q x)) +
+        ∑ x, P x * Real.log (q (φ x) / push φ P0 (φ x)) := sum_add_distrib
+    _ = (∑ x, P x * Real.log (P x / fiberLift φ P0 q x)) +
+        ∑ c, q c * Real.log (q c / push φ P0 c) := by
+        congr 1
+        rw [sum_push_mul φ P (fun c => Real.log (q c / push φ P0 c))]
+        refine sum_congr rfl fun c _ => by rw [hmar c]
+
+/-- **Theorem 2.3 (Zero Micro-Interference):** The fine-port log-ratio gain of `fiberLift φ P0 q`
+on any truth law `r` equals the exact coarse gain `gain (push φ r) (push φ P0) q`. -/
+theorem fiberLift_gain_eq (φ : X → C) {r P0 : X → ℝ} {q : C → ℝ}
+    (hP0 : ∀ x, 0 < P0 x) :
+    gain r P0 (fiberLift φ P0 q) = gain (push φ r) (push φ P0) q := by
+  unfold gain fiberLift
+  have h : ∀ x, r x * Real.log (P0 x * (q (φ x) / push φ P0 (φ x)) / P0 x) =
+      r x * Real.log (q (φ x) / push φ P0 (φ x)) := by
+    intro x
+    rw [mul_div_cancel_left₀ _ (hP0 x).ne']
+  simp_rw [h]
+  exact sum_push_mul φ r (fun c => Real.log (q c / push φ P0 c))
+
+end QuotientLift
+
+/-! ## Section 3. Grand Canonical Cross-Partial Resonance (Purely Algebraic — Zero `exp`/`log`) -/
+
+section GrandCanonical
+
+variable {X G : Type*} [Fintype X] [Fintype G]
+
+/-- Unnormalized grand canonical weight over shared lubricated base `P0`. -/
+def gcWeight (P0 : X → ℝ) (Q : G → X → ℝ) (y : X) : ℝ :=
+  P0 y * ∏ g, (Q g y / P0 y)
+
+/-- Grand canonical resonance partition function `Z`. -/
+def gcZ (P0 : X → ℝ) (Q : G → X → ℝ) : ℝ :=
+  ∑ y, gcWeight P0 Q y
+
+/-- Normalized coupled boundary wave `P_coupled`. -/
+def gcWave (P0 : X → ℝ) (Q : G → X → ℝ) (y : X) : ℝ :=
+  gcWeight P0 Q y / gcZ P0 Q
+
+omit [Fintype X] in
+/-- **Theorem 3.1 (Odds-Ratio Factorization):** When each chart is escape-smoothed
+`Q g y = (1 - h g) P0 y + h g Q̂ g y`, the coupled wave equals the exact grand canonical
+product `∝ P0 y · ∏ g (1 + (h g / (1 - h g)) (Q̂ g y / P0 y))`. -/
+theorem gc_odds_form (P0 : X → ℝ) (h : G → ℝ) (Qhat : G → X → ℝ)
+    (hP0 : ∀ y, 0 < P0 y) (hh : ∀ g, h g ≠ 1) (y : X) :
+    let Q := fun g x => (1 - h g) * P0 x + h g * Qhat g x
+    gcWeight P0 Q y =
+      (∏ g, (1 - h g)) *
+        (P0 y * ∏ g, (1 + (h g / (1 - h g)) * (Qhat g y / P0 y))) := by
+  dsimp only
+  unfold gcWeight
+  have hfac : ∀ g, ((1 - h g) * P0 y + h g * Qhat g y) / P0 y =
+      (1 - h g) * (1 + (h g / (1 - h g)) * (Qhat g y / P0 y)) := by
+    intro g
+    have h1 : 1 - h g ≠ 0 := sub_ne_zero.mpr (hh g).symm
+    field_simp [(hP0 y).ne', h1]
+  simp_rw [hfac, prod_mul_distrib]
+  ring
+
+/-- **Theorem 3.2 (Strict Positivity & Wave Conservation):** `gcWave` is strictly positive
+and sums identically to `1`. -/
+theorem gc_pos_and_conserved [Nonempty X] {P0 : X → ℝ} {Q : G → X → ℝ}
+    (hP0 : ∀ y, 0 < P0 y) (hQ : ∀ g y, 0 < Q g y) :
+    0 < gcZ P0 Q ∧ (∀ y, 0 < gcWave P0 Q y) ∧ ∑ y, gcWave P0 Q y = 1 := by
+  have hw : ∀ y, 0 < gcWeight P0 Q y := fun y =>
+    mul_pos (hP0 y) (Finset.prod_pos fun g _ => div_pos (hQ g y) (hP0 y))
+  have hZ : 0 < gcZ P0 Q := Finset.sum_pos (fun y _ => hw y) Finset.univ_nonempty
+  refine ⟨hZ, fun y => div_pos (hw y) hZ, ?_⟩
+  unfold gcWave
+  rw [← sum_div]
+  exact div_self hZ.ne'
+
+omit [Fintype X] in
+/-- **Theorem 3.3 (Zero-Dilution Chart Dropout):** A broken chart (`Q k = P0`, i.e., `h k = 0`)
+drops out of `gcWeight` identically with zero dilution. -/
+theorem gc_dropout [DecidableEq G] {P0 : X → ℝ} {Q : G → X → ℝ} (k : G)
+    (hP0 : ∀ y, 0 < P0 y) (hdrop : ∀ y, Q k y = P0 y) (y : X) :
+    gcWeight P0 Q y = P0 y * ∏ g ∈ univ.erase k, (Q g y / P0 y) := by
+  unfold gcWeight
+  rw [← mul_prod_erase univ (fun g => Q g y / P0 y) (mem_univ k), hdrop y,
+      div_self (hP0 y).ne', one_mul]
+
+/-- **Theorem 3.4 (Single-Chart Exactness / Zero Self-Squaring):** For one active chart (`Fin 1`),
+`gcWave` reproduces `Q 0` identically (Pauli exclusion: no `r²` distortion). -/
+theorem gc_single_chart {P0 : X → ℝ} {Q : Fin 1 → X → ℝ}
+    (hP0 : ∀ y, 0 < P0 y) (hQ1 : ∑ y, Q 0 y = 1) (y : X) :
+    gcZ P0 Q = 1 ∧ gcWave P0 Q y = Q 0 y := by
+  have hw : ∀ x, gcWeight P0 Q x = Q 0 x := by
+    intro x
+    unfold gcWeight
+    simp only [Fin.prod_univ_one]
+    exact mul_div_cancel₀ (Q 0 x) (hP0 x).ne'
+  have hZ : gcZ P0 Q = 1 := by
+    unfold gcZ
+    simp_rw [hw]
+    exact hQ1
+  refine ⟨hZ, ?_⟩
+  unfold gcWave
+  rw [hw y, hZ, div_one]
+
+/-- **Theorem 3.5 (Pair Partition Function = Radon-Nikodym Covariance):**
+For two escape-smoothed charts over `P0`,
+`Z_2 = 1 + h_1 h_2 (∑ y, Q̂_1(y) Q̂_2(y) / P_0(y) - 1)`. -/
+theorem gc_pair_Z_cov {P0 Qhat1 Qhat2 : X → ℝ} {h1 h2 : ℝ}
+    (hP0 : ∀ y, 0 < P0 y) (hP0_1 : ∑ y, P0 y = 1)
+    (hQ1_1 : ∑ y, Qhat1 y = 1) (hQ2_1 : ∑ y, Qhat2 y = 1) :
+    let Q1 := fun y => (1 - h1) * P0 y + h1 * Qhat1 y
+    let Q2 := fun y => (1 - h2) * P0 y + h2 * Qhat2 y
+    ∑ y, P0 y * (Q1 y / P0 y) * (Q2 y / P0 y) =
+      1 + h1 * h2 * ((∑ y, Qhat1 y * Qhat2 y / P0 y) - 1) := by
+  dsimp only
+  have hexp : ∀ y,
+      P0 y * (((1 - h1) * P0 y + h1 * Qhat1 y) / P0 y) *
+        (((1 - h2) * P0 y + h2 * Qhat2 y) / P0 y) =
+      (1 - h1) * (1 - h2) * P0 y +
+      h1 * (1 - h2) * Qhat1 y +
+      (1 - h1) * h2 * Qhat2 y +
+      h1 * h2 * (Qhat1 y * Qhat2 y / P0 y) := by
+    intro y
+    field_simp [(hP0 y).ne']
+    ring
+  simp_rw [hexp, sum_add_distrib, ← mul_sum, hP0_1, hQ1_1, hQ2_1]
+  ring
+
+/-- **Theorem 3.6 (Automatic Lubricated Conflict Slip):** When two charts directly conflict
+(`∀ y, Q̂_1 y * Q̂_2 y = 0`), `Z_2 = 1 - h_1 h_2 > 0` and the coupled wave slips cleanly
+to the exact odds-weighted mixture over `P0` with zero `0/0` support collapse. -/
+theorem gc_pair_disjoint_slip {P0 Qhat1 Qhat2 : X → ℝ} {h1 h2 : ℝ}
+    (hP0 : ∀ y, 0 < P0 y) (hP0_1 : ∑ y, P0 y = 1)
+    (hQ1_1 : ∑ y, Qhat1 y = 1) (hQ2_1 : ∑ y, Qhat2 y = 1)
+    (hdisj : ∀ y, Qhat1 y * Qhat2 y = 0) (y : X) :
+    let Q1 := fun x => (1 - h1) * P0 x + h1 * Qhat1 x
+    let Q2 := fun x => (1 - h2) * P0 x + h2 * Qhat2 x
+    let Z2 := ∑ x, P0 x * (Q1 x / P0 x) * (Q2 x / P0 x)
+    Z2 = 1 - h1 * h2 ∧
+    P0 y * (Q1 y / P0 y) * (Q2 y / P0 y) / Z2 =
+      ((1 - h1) * (1 - h2) * P0 y + h1 * (1 - h2) * Qhat1 y + h2 * (1 - h1) * Qhat2 y) /
+        (1 - h1 * h2) := by
+  dsimp only
+  have hZ : ∑ x, P0 x * (((1 - h1) * P0 x + h1 * Qhat1 x) / P0 x) *
+      (((1 - h2) * P0 x + h2 * Qhat2 x) / P0 x) = 1 - h1 * h2 := by
+    rw [gc_pair_Z_cov hP0 hP0_1 hQ1_1 hQ2_1]
+    have h0 : ∑ x, Qhat1 x * Qhat2 x / P0 x = 0 :=
+      sum_eq_zero fun x _ => by rw [hdisj x, zero_div]
+    rw [h0]
+    ring
+  refine ⟨hZ, ?_⟩
+  rw [hZ]
+  congr 1
+  have h0y := hdisj y
+  field_simp [(hP0 y).ne']
+  linear_combination h1 * h2 * h0y
+
+/-- **Theorem 3.7 (Exact Coarse-Graining Invariance / IIA):**
+Refining any port proportionally along fibers of a surjection `ψ : X' → X` leaves `gcZ`
+and every coarse probability `push ψ (gcWave P0' Q')` identically invariant — directly
+repairing `BoundaryDuality.durations_violates_iia`. -/
+theorem gc_coarse_graining_iia {X' : Type*} [Fintype X'] [DecidableEq X]
+    (ψ : X' → X) {P0' : X' → ℝ} {Q' : G → X' → ℝ} {P0 : X → ℝ} {Q : G → X → ℝ}
+    (hP0_push : ∀ x, push ψ P0' x = P0 x)
+    (hQ_rat : ∀ g x', Q' g x' / P0' x' = Q g (ψ x') / P0 (ψ x')) :
+    gcZ P0' Q' = gcZ P0 Q ∧
+      ∀ x, push ψ (gcWave P0' Q') x = gcWave P0 Q x := by
+  have hprod : ∀ x', (∏ g, Q' g x' / P0' x') = ∏ g, Q g (ψ x') / P0 (ψ x') := fun x' =>
+    prod_congr rfl fun g _ => hQ_rat g x'
+  have hZ : gcZ P0' Q' = gcZ P0 Q := by
+    unfold gcZ gcWeight
+    simp_rw [hprod]
+    rw [sum_push_mul ψ P0' (fun x => ∏ g, Q g x / P0 x)]
+    exact sum_congr rfl fun x _ => by rw [hP0_push x]
+  refine ⟨hZ, fun x => ?_⟩
+  unfold push gcWave gcWeight
+  rw [hZ]
+  have hterm : ∀ x',
+      (if ψ x' = x then P0' x' * (∏ g, Q' g x' / P0' x') / gcZ P0 Q else 0) =
+      (if ψ x' = x then P0' x' else 0) * ((∏ g, Q g x / P0 x) / gcZ P0 Q) := by
+    intro x'
+    split_ifs with hx
+    · rw [hprod x', hx, mul_div_assoc]
+    · simp
+  simp_rw [hterm, ← sum_mul]
+  have hp : (∑ x', if ψ x' = x then P0' x' else 0) = P0 x := hP0_push x
+  rw [hp, mul_div_assoc]
+
+/-- **Theorem 3.8 (Shared-Ground Neutrality):** For a globally trained chart `Q_g` with its own
+stationary ground `Pbar_g` coupled over a lubricated sheet base `P0`, using `Q_g / Pbar_g`
+leaves `P0` identically invariant when `Q_g` collapses to `Pbar_g` (cross-sheet pinch point),
+whereas dividing by `P0` would erase `P0` and revert to `Pbar_g`. -/
+theorem gc_shared_ground_neutral {P0 Pbar : X → ℝ}
+    (hP0 : ∀ x, 0 < P0 x) (hP0_1 : ∑ y, P0 y = 1)
+    (hPbar : ∀ y, 0 < Pbar y) (hPbar_1 : ∑ y, Pbar y = 1) (y : X) :
+    let w_self := fun x => P0 x * (Pbar x / Pbar x)
+    let w_wrong := fun x => P0 x * (Pbar x / P0 x)
+    w_self y / (∑ x, w_self x) = P0 y ∧ w_wrong y / (∑ x, w_wrong x) = Pbar y := by
+  dsimp only
+  have hs : ∀ x, P0 x * (Pbar x / Pbar x) = P0 x := fun x => by
+    rw [div_self (hPbar x).ne', mul_one]
+  have hw : ∀ x, P0 x * (Pbar x / P0 x) = Pbar x := fun x => by
+    field_simp [(hP0 x).ne']
+  rw [hs y, hw y]
+  simp_rw [hs, hw]
+  rw [hP0_1, hPbar_1, div_one, div_one]
+  exact ⟨rfl, rfl⟩
+
+end GrandCanonical
+
+#print axioms lubricated_step_conserved
+#print axioms neutral_escape_exact
+#print axioms neutral_escape_l1_bound
+#print axioms neutral_escape_kl_bound
+#print axioms lubricated_free_martingale
+#print axioms lubricated_path_lower_bound
+#print axioms fiberLift_push
+#print axioms fiberLift_pythagorean
+#print axioms fiberLift_gain_eq
+#print axioms gc_odds_form
+#print axioms gc_pos_and_conserved
+#print axioms gc_dropout
+#print axioms gc_single_chart
+#print axioms gc_pair_Z_cov
+#print axioms gc_pair_disjoint_slip
+#print axioms gc_coarse_graining_iia
+#print axioms gc_shared_ground_neutral
+
+end HolonicsResearch.HNN.FiberedResonance
