@@ -506,8 +506,30 @@ void bridge_apply(void *self, const Simplex *s, size_t *drive) {
         s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_BRIDGE_STR, fb->last_str);
     }
 
-    pool_three(fb, s->n_ports, s->wave, &fb->lower, &fb->upper, &fb->str_w,
-               fb->has_ord, fb->has_str, fb->last_base, fb->last_guided, fb->last_str, drive);
+    /* Precision-weighted Flock consensus with L1_LENT (GenerativeFlock.lean):
+     * when prompt-local L1_LENT already holds mass H_lent in last_base, lift base precision
+     * proportionally by (W + H_lent) / W so corpus-wide BRIDGE_ORD yields instead of fighting L1_LENT. */
+    size_t lent_held = 0;
+    if (s->unified) {
+        size_t lim = s->n_lent < SIMPLEX_TOLD ? s->n_lent : SIMPLEX_TOLD;
+        for (size_t j = 0; j < lim; j++) {
+            const Lent *l = &s->lent[j];
+            if (!l->claims && !l->escape && l->held) lent_held += l->held;
+        }
+    }
+    if (lent_held && s->wave) {
+        Count wb = {0}, num = {0}, den = {0}, rem = {0};
+        scale_count(&num, &fb->lower, s->wave + lent_held, &fb->split.tmp);
+        count_of(&den, s->wave);
+        count_divide(&wb, &rem, &num, &den);
+        if (!wb.n) count_of(&wb, 1);
+        pool_three(fb, s->n_ports, s->wave, &wb, &fb->upper, &fb->str_w,
+                   fb->has_ord, fb->has_str, fb->last_base, fb->last_guided, fb->last_str, drive);
+        count_free(&wb), count_free(&num), count_free(&den), count_free(&rem);
+    } else {
+        pool_three(fb, s->n_ports, s->wave, &fb->lower, &fb->upper, &fb->str_w,
+                   fb->has_ord, fb->has_str, fb->last_base, fb->last_guided, fb->last_str, drive);
+    }
     fb->blended = true;
 }
 

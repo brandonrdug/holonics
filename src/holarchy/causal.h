@@ -324,6 +324,7 @@ void causal_init(CausalFaces *cf, struct Holarchy *h, struct Registers *reg);
 void causal_free(CausalFaces *cf);
 void causal_reset(CausalFaces *cf);
 void causal_partition(CausalFaces *cf, bool learn);
+void causal_retire_place(CausalFaces *cf, size_t p, bool learn);
 void causal_compact(CausalFaces *cf);
 void causal_io(Io *io, CausalFaces *cf);
 

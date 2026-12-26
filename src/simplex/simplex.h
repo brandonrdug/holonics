@@ -398,6 +398,7 @@ typedef struct Simplex {
     size_t banded, band_first, *band_key, *band_w, band_cap; /* her mouth draws `banded` symbols from `band_first` as one pixel's
                                                   * kinds (the mouth by bands), and the ports' keys and the kinds' weights it lays */
     bool resolved;               /* retain a place per positive port through the final allocation */
+    bool unified;                /* unified single-law wave: bypass durations/release_text distortion (BoundaryDuality.lean) */
     size_t spell_port, spell_time; /* next port and remaining allowance denominator of a certified word, for one choice */
     const Agreement *future;     /* historical continuations by symbol, during one choice */
     const Agreement *local;      /* transitions in the same neighbourhood, before fixing the suffix */
@@ -454,6 +455,8 @@ void simplex_init(Simplex *s, Card *card);
 void simplex_free(Simplex *s);
 void simplex_reset_wave(Simplex *s);
 void simplex_partition(Simplex *s); /* all lanes begin new intervals, learned counts retained */
+void simplex_retire_places(Simplex *s, const size_t *places, size_t n); /* retire only the listed lanes on CPU or laid card */
+void simplex_laid_probe(Simplex *s, size_t n_fibers, size_t stride, size_t *act, size_t *meta, size_t *out); /* read-only GPU/laid probe/pick/hop */
 
 size_t simplex_kind(const Simplex *s, size_t v);
 /* An exact context already held, on the cores. No allocation or activation,

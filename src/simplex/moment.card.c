@@ -1427,6 +1427,117 @@ KERNEL simplex_moment_pack(MomentOps o) {
     for (size_t i = 0, n = at(o.alen)[k], to = at(o.pack_at)[k]; i < n; i++) at(o.pack)[to + i] = at(o.act)[k * o.cap + i];
 }
 
+/* Lane i: retire a single place's ephemeral wave and stretch rings on the card without global stall. */
+KERNEL simplex_moment_retire(MomentOps o) {
+    size_t i = thread_index();
+    if (i >= o.places) return;
+    size_t pl = at(o.y)[i];
+    if (pl >= o.packs) return;
+    at(o.alen)[pl] = 0;
+    at(o.plen)[pl] = 0;
+    for (size_t k = 0; k < o.n_str; k++) {
+        size_t span = str_span(o, k);
+        size_t *r = str_of(o, k, pl);
+        r[R_N] = r[R_AT] = r[R_TYPES] = r[R_ONCE] = r[R_TWICE] = 0;
+        r[R_HEAD + span + span + span] = 0;
+    }
+}
+
+/* Read-only cumulative flow at port p (<= o.np) over a sorted active chain act[0..na) plus ground on live Laid VRAM. */
+static size_t probe_cum(MomentOps o, const size_t *act, size_t na, size_t p) {
+    size_t wave = o.wave, lo = 0, np = o.np;
+    for (size_t k = 0; k <= na; k++) {
+        size_t v = k < na ? act[k] : o.ground, whole = 0;
+        Deal d = {0};
+        if (!V(v, M_N) || !wave || !share_of(o, v, &d, &whole) || !d.total) continue;
+        d.held = times(wave, d.held) / whole;
+        wave -= d.held;
+        if (v == o.ground) {
+            size_t gl = V(v, M_EDGE_LEN);
+            lo = plus(lo, dealt(d, ground_run(o, d, p < gl ? p : gl)));
+        } else {
+            size_t dummy = NONE;
+            lo = plus(lo, dealt(d, edge_look(o, d, v, p, &dummy)));
+        }
+    }
+    size_t base = np ? wave / np : 0, rest = np ? wave % np : 0;
+    lo = plus(lo, plus(times(base, p), p < rest ? p : rest));
+    return lo;
+}
+
+static size_t probe_flow_at(MomentOps o, const size_t *act, size_t na, size_t p) {
+    if (p >= o.np) return 0;
+    size_t a = probe_cum(o, act, na, p), b = probe_cum(o, act, na, p + 1);
+    return b >= a ? b - a : 0;
+}
+
+/* Lane i: read-only live Laid Field fiber step (FIBER_PROBE / FIBER_NAVIGATE / FIBER_PROPOSE) in O(log(np)*na*log(deg))
+ * with zero graph duplication and zero mutation of o.vx/ex/fx.
+ * Inputs:  o.stage_at = act[n * stride], o.stage_e = meta[n * 4] (alen, clamped_port, rem, hop),
+ *          o.from = n_fibers, o.to = act_stride.
+ * Outputs: o.stage_f = out[n * 5] (port, flow, lo, best, most); updates act & meta[0]=alen when hop != 0. */
+KERNEL simplex_moment_probe(MomentOps o) {
+    size_t i = thread_index();
+    if (i >= o.from) return;
+    size_t stride = o.to, np = o.np;
+    size_t *act = at(o.stage_at) + times(i, stride);
+    size_t *meta = at(o.stage_e) + (i << 1 << 1);
+    size_t *out = at(o.stage_f) + times(i, (1 << 1 << 1) + 1);
+    size_t na = meta[0], clamped = meta[1], rem = meta[1 + 1], do_hop = meta[1 + 1 + 1];
+    if (na > stride) na = stride;
+    /* Insertion-sort active contexts deepest-first (tie-break lesser vertex), matching Simplex chain order. */
+    for (size_t a = 1; a < na; a++) {
+        size_t v = act[a], b = a;
+        while (b && deeper(o, v, act[b - 1])) act[b] = act[b - 1], b--;
+        act[b] = v;
+    }
+    size_t best = NONE, most = 0;
+    for (size_t k = 0; k <= na; k++) {
+        size_t v = k < na ? act[k] : o.ground;
+        if (!V(v, M_N)) continue;
+        size_t p = EP(V(v, M_EDGES) + V(v, M_TOP));
+        if (p >= np) continue;
+        size_t f = probe_flow_at(o, act, na, p);
+        if (best == NONE || f > most || (f == most && p < best)) best = p, most = f;
+    }
+    size_t y = NONE, fy = 0, lo = 0;
+    if (clamped != NONE) {
+        y = clamped;
+        if (y < np) lo = probe_cum(o, act, na, y), fy = probe_cum(o, act, na, y + 1) - lo;
+    } else if (np) {
+        size_t half = SPAN_PLACES >> 1;
+        if (!(rem >> half)) {
+            y = best != NONE ? best : 0;
+            lo = probe_cum(o, act, na, y), fy = probe_cum(o, act, na, y + 1) - lo;
+        } else {
+            size_t r = rem & (o.wave - 1), lo_p = 0, hi_p = np;
+            while (lo_p + 1 < hi_p) {
+                size_t mid = lo_p + ((hi_p - lo_p) >> 1);
+                if (probe_cum(o, act, na, mid) <= r) lo_p = mid;
+                else hi_p = mid;
+            }
+            y = lo_p;
+            lo = probe_cum(o, act, na, y), fy = probe_cum(o, act, na, y + 1) - lo;
+        }
+    }
+    out[0] = y, out[1] = fy, out[1 + 1] = lo, out[1 + 1 + 1] = best, out[1 << 1 << 1] = most;
+    if (do_hop && y != NONE && y < np && stride) {
+        size_t pv = at(o.port_v)[y], n_next = 0;
+        /* In-place hop: compute children into tail slots or temp copy via second pass. Since children have strictly
+         * greater depth than parents and act is sorted deepest-first, shift right by 1 from the end after checking! */
+        size_t tmp_n = 0;
+        for (size_t k = 0; k < na; k++) {
+            size_t c = child_of(o, act[k], pv);
+            if (c != NONE && (!o.deep_most || V(c, M_DEPTH) <= o.deep_most)) act[tmp_n++] = c;
+        }
+        if (tmp_n >= stride) tmp_n = stride - 1;
+        for (size_t k = tmp_n; k > 0; k--) act[k] = act[k - 1];
+        act[0] = pv;
+        n_next = tmp_n + 1;
+        meta[0] = n_next;
+    }
+}
+
 /* Lane i's place moves on: what was active is what was, the port it heard fires, and each face from what was to that port. */
 static void move(MomentOps o, size_t i) {
     size_t pl = place_of(o, i), cap = o.cap, *act = at(o.act) + pl * cap, *pv = at(o.prev) + pl * cap, na = at(o.alen)[pl];
@@ -1466,6 +1577,8 @@ CARD_RUN(simplex_moment_order, MomentOps)
 CARD_RUN(simplex_moment_ranks, MomentOps)
 CARD_RUN(simplex_moment_onward, MomentOps)
 CARD_RUN(simplex_moment_pack, MomentOps)
+CARD_RUN(simplex_moment_retire, MomentOps)
+CARD_RUN(simplex_moment_probe, MomentOps)
 CARD_RUN(simplex_moment_flows, MomentOps)
 CARD_RUN(simplex_moment_path, MomentOps)
 CARD_RUN(simplex_moment_heard, MomentOps)
@@ -1521,7 +1634,7 @@ CARD_RUN(simplex_moment_stretch, MomentOps)
 const CardLane moment_lanes[] = {
     {"simplex_moment_fresh", simplex_moment_fresh_lane}, {"simplex_moment_path", simplex_moment_path_lane},
     {"simplex_moment_order", simplex_moment_order_lane},
-    {"simplex_moment_ranks", simplex_moment_ranks_lane}, {"simplex_moment_onward", simplex_moment_onward_lane}, {"simplex_moment_pack", simplex_moment_pack_lane}, {"simplex_moment_flows", simplex_moment_flows_lane},
+    {"simplex_moment_ranks", simplex_moment_ranks_lane}, {"simplex_moment_onward", simplex_moment_onward_lane}, {"simplex_moment_pack", simplex_moment_pack_lane}, {"simplex_moment_retire", simplex_moment_retire_lane}, {"simplex_moment_probe", simplex_moment_probe_lane}, {"simplex_moment_flows", simplex_moment_flows_lane},
     {"simplex_moment_told_meet", simplex_moment_told_meet_lane}, {"simplex_moment_told_flow", simplex_moment_told_flow_lane},
     {"simplex_moment_told_rec", simplex_moment_told_rec_lane},
     {"simplex_moment_heard", simplex_moment_heard_lane},

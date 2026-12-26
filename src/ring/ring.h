@@ -613,6 +613,7 @@ void steps_moment(Steps *s, size_t n, const size_t *place, const size_t *sym);
 void steps_follow(Steps *s, size_t sym); /* a symbol she wrote: the kept tries' line runs on, and nothing is learned */
 void steps_rest(Steps *s);               /* a new prompt: every state at rest, every stretch being heard let go */
 void steps_separate(Steps *s);           /* none of the incoming places continues its previous stream */
+void steps_retire_place(Steps *s, size_t p); /* retire one place's episode scratch while preserving all learned tries */
 void steps_compact(Steps *s);            /* semelparous dissolution of sterile unkept scaffolds at budget compaction */
 /* The tries weighed now, as they are each time what she has heard doubles, and each kept placed reading's numerals found again:
  * a sitting's end (a school heard last, at 87 MB, would wait till 134 MB to be weighed, its sums kept by no try). */

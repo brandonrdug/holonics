@@ -995,7 +995,7 @@ static size_t thin_mask(const HoldPlace *src, size_t n_src, size_t total, size_t
 void hold_partition(Hold *h, size_t lanes) {
     if (h->here >= lanes) refuse("a hold outside its partition");
     hold_unindex(h);
-    size_t room = h->window ? hold_product(lanes,h->window,"the earlier intervals") : NONE;
+    size_t room = h->archive_room ? h->archive_room : (h->window ? hold_product(lanes,h->window,"the earlier intervals") : NONE);
     size_t n = h->n_place > h->here ? h->n_place : h->here+1, live = n < lanes ? n : lanes;
     size_t cap = hold_sum(lanes,n,"the distinct intervals"), used = lanes;
     HoldPlace *src = nought(n,sizeof *src), *next = nought(cap,sizeof *next);
@@ -1065,6 +1065,82 @@ void hold_partition(Hold *h, size_t lanes) {
     h->seq = NULL, h->n_seq = h->seq_cap = 0;
     h->place = next, h->n_place = used, h->place_cap = cap;
     h->part_heard = h->heard;
+    h->archive_units = 0;
+    for (size_t p = lanes; p < used; p++) h->archive_units = hold_sum(h->archive_units, h->place[p].n, "archived intervals");
+}
+
+static void archive_thin(Hold *h, size_t live_lanes, size_t room) {
+    if (!room || h->n_place <= live_lanes) return;
+    size_t n_old = h->n_place - live_lanes, u_old = 0;
+    for (size_t i = 0; i < n_old; i++) u_old = hold_sum(u_old, h->place[live_lanes + i].n, "archived intervals");
+    if (u_old <= room) { h->archive_units = u_old; return; }
+    bool *ko = nought(n_old, sizeof *ko);
+    size_t step = h->heard / (room ? room : 1) + 1;
+    size_t kept = thin_mask(h->place + live_lanes, n_old, u_old, room, room, step, ko);
+    size_t w = live_lanes;
+    for (size_t i = 0; i < n_old; i++) {
+        if (ko[i]) h->place[w++] = h->place[live_lanes + i];
+        else free(h->place[live_lanes + i].seq), h->place[live_lanes + i] = (HoldPlace){0};
+    }
+    free(ko);
+    h->n_place = w;
+    h->archive_units = kept;
+}
+
+void hold_retire_place(Hold *h, size_t p, size_t live_lanes) {
+    if (!live_lanes) live_lanes = 1;
+    if (p >= live_lanes) return;
+    hold_unindex(h);
+    if (h->n_place < live_lanes) {
+        h->place = room_for(h->place, &h->place_cap, live_lanes, sizeof *h->place);
+        memset(h->place + h->n_place, 0, (live_lanes - h->n_place) * sizeof *h->place);
+        h->n_place = live_lanes;
+    }
+    HoldPlace x = {0};
+    if (p == h->here) {
+        x = (HoldPlace){h->seq, h->n_seq, h->seq_cap};
+        h->seq = NULL, h->n_seq = h->seq_cap = 0;
+    } else {
+        x = h->place[p];
+        h->place[p] = (HoldPlace){0};
+    }
+    if (!x.n) { free(x.seq); return; }
+    if (h->window && x.n > h->window) {
+        memmove(x.seq, x.seq + x.n - h->window, h->window * sizeof *x.seq);
+        x.seq = resized(x.seq, h->window, sizeof *x.seq), x.cap = x.n = h->window;
+    }
+    h->place = room_for(h->place, &h->place_cap, h->n_place + 1, sizeof *h->place);
+    h->place[h->n_place++] = x;
+    h->archive_units = hold_sum(h->archive_units, x.n, "archived intervals");
+    size_t room = h->archive_room ? h->archive_room : (h->window ? hold_product(live_lanes, h->window, "the earlier intervals") : 0);
+    if (room && h->archive_units > room + (room >> 1 >> 1)) archive_thin(h, live_lanes, room);
+}
+
+void hold_adapt_places(Hold *h, size_t old_lanes, size_t new_lanes) {
+    if (!new_lanes) new_lanes = 1;
+    hold_unindex(h);
+    size_t n = h->n_place > h->here ? h->n_place : h->here + 1;
+    size_t live_old = old_lanes && old_lanes < n ? old_lanes : n;
+    size_t cap = hold_sum(new_lanes, n, "adapted intervals"), used = new_lanes;
+    HoldPlace *next = nought(cap, sizeof *next);
+    size_t u_arch = 0;
+    for (size_t p = 0; p < n; p++) {
+        HoldPlace x = p == h->here ? (HoldPlace){h->seq, h->n_seq, h->seq_cap} : h->place[p];
+        if (!x.n) { free(x.seq); continue; }
+        if (p < live_old && h->window && x.n > h->window) {
+            memmove(x.seq, x.seq + x.n - h->window, h->window * sizeof *x.seq);
+            x.seq = resized(x.seq, h->window, sizeof *x.seq), x.cap = x.n = h->window;
+        }
+        next[used++] = x;
+        u_arch = hold_sum(u_arch, x.n, "archived intervals");
+    }
+    free(h->place);
+    h->seq = NULL, h->n_seq = h->seq_cap = 0, h->here = 0;
+    h->place = next, h->n_place = used, h->place_cap = cap;
+    h->archive_units = u_arch;
+    h->part_heard = h->heard;
+    size_t room = h->archive_room ? h->archive_room : (h->window ? hold_product(new_lanes, h->window, "the earlier intervals") : 0);
+    if (room && u_arch > room) archive_thin(h, new_lanes, room);
 }
 
 /* ---- writing --------------------------------------------------------------------------------------------------------------- */

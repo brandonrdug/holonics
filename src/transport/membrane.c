@@ -87,6 +87,14 @@ void membrane_free(Membrane *m) {
     *m = (Membrane){0};
 }
 
+void membrane_compact(Membrane *m, size_t max_seq_v) {
+    if (!m || !max_seq_v || !m->chart.levels) return;
+    if (m->seq.n_v > max_seq_v) {
+        size_t keep = max_seq_v - (max_seq_v >> 1 >> 1);
+        simplex_compact(&m->seq, keep ? keep : 1);
+    }
+}
+
 void membrane_frame(const Membrane *m, const size_t *turn, word *out_feat, size_t *grade_out) {
     Chart chart = m->chart;
     size_t n = mul_sz(chart.times, chart.channels);

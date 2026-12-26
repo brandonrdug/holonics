@@ -204,6 +204,8 @@ const size_t *locale_offer(Holarchy *h, size_t edge);
 void holarchy_init(Holarchy *h, size_t levels);
 void holarchy_free(Holarchy *h);
 void holarchy_partition(Holarchy *h, size_t lanes); /* between independent partitions of the stream */
+void holarchy_retire_places(Holarchy *h, const size_t *places, size_t n, size_t live_lanes, bool learn); /* retire only finished lanes */
+void holarchy_adapt_places(Holarchy *h, size_t old_lanes, size_t new_lanes); /* adapt durable holarchy to a new live concurrency */
 /* The card and the cores for the levels: the hold's growth on the card (else a length a core), and every level's sweeps over its
  * ports while she writes on the card. */
 void holarchy_surfaces(Holarchy *h, Crew *crew, Card *card);

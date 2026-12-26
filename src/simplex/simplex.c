@@ -1738,6 +1738,27 @@ void simplex_partition(Simplex *s) {
     }
 }
 
+static void retire_laid(Simplex *s, const size_t *places, size_t n);
+
+void simplex_retire_places(Simplex *s, const size_t *places, size_t n) {
+    if (!n) return;
+    if (s->laid.card) {
+        retire_laid(s, places, n);
+        return;
+    }
+    simplex_restore(s);
+    for (size_t i = 0; i < n; i++) {
+        size_t pl = places[i];
+        if (pl == s->here) {
+            simplex_reset_wave(s);
+        } else if (pl < s->n_waves) {
+            Place *p = s->waves + pl;
+            p->act_len = p->prev_len = 0;
+            stretches_empty(p->stretch, p->n_stretch);
+        }
+    }
+}
+
 /* A stretch met by a wave, as a junction is (deal_of): its successors' discounted counts and what its tube holds. */
 static void stretch_deal(Simplex *s, Stretch *st, size_t wave) {
     st->in = wave, st->y = 0, st->held = 0;
@@ -3640,6 +3661,48 @@ static void moment_finished(Simplex *s, Heard *out) {
     moment_fetch(s), card_wait(s->laid.card), moment_finish_after_wait(s, out);
 }
 
+static void retire_laid(Simplex *s, const size_t *places, size_t n) {
+    Laid *L = &s->laid;
+    MomentOps *o = &L->o;
+    Card *card = L->card;
+    grow_drain(s);
+    size_t m = 0;
+    for (size_t i = 0; i < n; i++)
+        if (places[i] < L->places) m++;
+    if (!m) return;
+    lanes_room(s, m);
+    size_t *h = L->h, w = 0;
+    for (size_t i = 0; i < n; i++)
+        if (places[i] < L->places) h[w++] = places[i];
+    card_send(card, o->y, h, words(m));
+    o->places = m, o->packs = L->places;
+    laid_run(s, "simplex_moment_retire", m);
+}
+
+void simplex_laid_probe(Simplex *s, size_t n_fibers, size_t stride, size_t *act, size_t *meta, size_t *out) {
+    if (!s->laid.card) refuse("laid probe on a medium not laid on the card");
+    if (!n_fibers || !stride) return;
+    Laid *L = &s->laid;
+    MomentOps *o = &L->o;
+    Card *card = L->card;
+    grow_drain(s);
+    size_t act_w = product(n_fibers, stride, "probe acts");
+    size_t meta_w = n_fibers << 1 << 1;
+    size_t out_w = product(n_fibers, (1 << 1 << 1) + 1, "probe outs");
+    o->stage_at = card_alloc(card, words(act_w));
+    o->stage_e = card_alloc(card, words(meta_w));
+    o->stage_f = card_alloc(card, words(out_w));
+    card_put(card, o->stage_at, act, words(act_w));
+    card_put(card, o->stage_e, meta, words(meta_w));
+    o->from = n_fibers, o->to = stride, o->np = s->n_ports, o->ports = s->n_ports, o->n_v = s->n_v;
+    laid_run(s, "simplex_moment_probe", n_fibers);
+    card_get(card, out, o->stage_f, words(out_w));
+    card_get(card, act, o->stage_at, words(act_w));
+    card_get(card, meta, o->stage_e, words(meta_w));
+    card_free(card, o->stage_at), card_free(card, o->stage_e), card_free(card, o->stage_f);
+    o->stage_at = o->stage_e = o->stage_f = 0;
+}
+
 /* ---- her writing on the card ------------------------------------------------------------------------------------------- */
 
 void simplex_write_on(Simplex *s, Card *card) {
@@ -4052,18 +4115,22 @@ static void release_text(const Simplex *s, size_t *drive) {
  * the weights sum to at most W^2, so a dividend is below 2 W^3. */
 static void condition_text(const Simplex *s, size_t *drive) {
     typedef unsigned __int128 Wide;
-    size_t budget = 0;
+    size_t budget = 0, one = (size_t)1 << (SPAN_PLACES >> 1 >> 1);
     Wide total = 0, phase = 0;
     for (size_t p = 0; p < s->n_ports; p++) {
         size_t x = s->port_sym[p];
         if (x-s->band_first < s->banded || !drive[p]) continue;
-        budget += drive[p]-1, total += (Wide)(drive[p]-1)*s->region[x];
+        size_t r = s->region[x];
+        if (s->unified && r > one) r = (one + one) * r / (one + r);
+        budget += drive[p]-1, total += (Wide)(drive[p]-1)*r;
     }
     if (!budget || !total) return;
     for (size_t p = 0; p < s->n_ports; p++) {
         size_t x = s->port_sym[p];
         if (x-s->band_first < s->banded || !drive[p]) continue;
-        Wide share = phase + (Wide)budget*((Wide)(drive[p]-1)*s->region[x]);
+        size_t r = s->region[x];
+        if (s->unified && r > one) r = (one + one) * r / (one + r);
+        Wide share = phase + (Wide)budget*((Wide)(drive[p]-1)*r);
         drive[p] = 1+(size_t)(share/total), phase = share%total;
     }
     if (phase) refuse("an unfinished conditional share");
@@ -4123,7 +4190,7 @@ static void guard_closed(const Simplex *s, size_t *drive) {
  * again, in the original proportions. With k >= 2 live ports on a
  * wave W, each duration is at most (k-1)W. Including the phase the
  * dividend is below (W-k+1)(k-1)W², which fits in two spans. */
-static void resolve(const Simplex *s, size_t *drive) {
+static void resolve(const Simplex *s, size_t *drive, bool commit) {
     typedef unsigned __int128 Wide;
     size_t live = 0, sum_flow = 0, band_flow = 0, band = 0;
     Wide total = 0, phase = 0;
@@ -4135,7 +4202,7 @@ static void resolve(const Simplex *s, size_t *drive) {
     }
     if (sum_flow != s->wave || !live || s->wave > (size_t)1 << (SPAN_PLACES >> 1)) refuse("an unbalanced choice");
     if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_FLOW, s->flow);
-    if (live == 1 || (s->accept == s->wave && !s->banded)) {
+    if (s->unified || live == 1 || (s->accept == s->wave && !s->banded)) {
         for (size_t p = 0; p < s->n_ports; p++) drive[p] = s->flow[p];
         if (s->stage_traced) {
             s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_DURATIONS, drive);
@@ -4182,6 +4249,57 @@ static void resolve(const Simplex *s, size_t *drive) {
     if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_ENTRY, drive);
     if (s->forbid) guard_closed(s,drive);
     if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_GUARD, drive);
+    /* Exact post-consensus Born/meeting commitment for free emission when unified:
+     * resolve() above computes the pure beta=1 calibrated posterior P*; collapsing P* to a
+     * single emitted symbol weights live exits by pairwise meeting intensity P*_p * d_p(P*)
+     * after all organs have fused, without distorting belief calibration or fighting organs. */
+    if (commit && s->unified && live > 1) {
+        size_t np = s->n_ports, band_d = 0, band_c = 0;
+        for (size_t p = 0; p < np; p++)
+            if (s->port_sym[p] - s->band_first < s->banded) band_d += drive[p];
+        Deep *order = nought(live, sizeof *order), *tmp = nought(live, sizeof *tmp);
+        size_t *dur = nought(np, sizeof *dur), k = 0, earlier = 0;
+        for (size_t p = 0; p < np; p++)
+            if (drive[p]) order[k++] = (Deep){drive[p], p};
+        sort_deepest(order, tmp, live);
+        for (size_t i = 0; i < live; i++) {
+            size_t f = order[i].depth;
+            dur[order[i].v] = earlier + (live - i - 1) * f;
+            earlier += f;
+        }
+        free(tmp), free(order);
+        Wide tot = 0, ph = 0;
+        for (size_t p = 0; p < np; p++) tot += (Wide)drive[p] * dur[p];
+        if (tot) {
+            size_t *orig = nought(np, sizeof *orig);
+            memcpy(orig, drive, np * sizeof *orig);
+            for (size_t p = 0; p < np; p++) {
+                Wide part = ph + (Wide)(s->wave - live) * orig[p] * dur[p];
+                drive[p] = (size_t)(part / tot), ph = part % tot;
+                if (s->port_sym[p] - s->band_first < s->banded) band_c += drive[p];
+            }
+            Quota q = {band_c, band_d, 0};
+            for (size_t p = 0; p < np; p++) {
+                if (band_d && s->port_sym[p] - s->band_first < s->banded)
+                    drive[p] = quota_take(&q, orig[p]);
+                drive[p] += orig[p] != 0;
+            }
+            /* Smooth age-gated release back toward P* (Phase14ScalingProofs.lean): keeps 100%
+             * post-consensus Born sharpness at age 0 while preventing late-reply loop lock-in. */
+            size_t rel = s->accept >> 1;
+            if (rel && rel < s->wave) {
+                Wide rph = 0;
+                for (size_t p = 0; p < np; p++) {
+                    if (!orig[p] || s->port_sym[p] - s->band_first < s->banded) continue;
+                    Wide sh = rph + (Wide)(s->wave - rel) * (drive[p] - 1) + (Wide)rel * (orig[p] - 1);
+                    drive[p] = 1 + (size_t)(sh / s->wave), rph = sh % s->wave;
+                }
+                if (rph) refuse("an unfinished commit release");
+            }
+            free(orig);
+        }
+        free(dur);
+    }
     if (s->drive_traced) s->drive_traced(s->drive_trace_self,s,drive);
 }
 
@@ -4245,7 +4363,7 @@ static size_t write_port(Simplex *s, const size_t *tilt, size_t from, size_t to,
         return pick_on_card(s, &o);
     }
     size_t *drive = nought(np, sizeof *drive), all_d = 0, top_r = 0;
-    if (exact) resolve(s,drive);
+    if (exact) resolve(s,drive,!choice);
     else for (size_t p = 0; p < np; p++) {
         size_t f = s->flow[p] >> (SPAN_PLACES >> 1 >> 1);
         if (s->plain) drive[p] = f;
@@ -4465,7 +4583,7 @@ size_t simplex_contexts_give(Simplex *s, size_t p, size_t *ground, size_t *depth
 
 void simplex_drives(Simplex *s, size_t *drive) {
     if (s->resolved && !s->plain) {
-        if (s->n_ports) resolve(s,drive);
+        if (s->n_ports) resolve(s,drive,false);
         return;
     }
     size_t np = s->n_ports, half = SPAN_PLACES >> 1 >> 1;

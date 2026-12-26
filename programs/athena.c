@@ -50,31 +50,11 @@ static atomic_bool stopping; /* told to stop */
 
 static void stop(int sig) { (void)sig, atomic_store(&stopping, true); }
 
-/* What she is made with: two levels, sixteen thousand three hundred and eighty-four places heard at once on the card, a pixel one
- * of eight kinds, the octets nought to seven (the rung's world lays its rasters so), sight and the binder hers. */
-static const Made hers = {.levels = 2, .places = 16384, .kinds = 8, .first = 0, .sight = true, .bound = true};
-
-/* Her bound, from her room on the card: the card's 16 GB less what the desktop and the driver keep (Brandon allows 14 GiB; some 2 GiB
- * more are the desktop's), over the card's octets a vertex of her bottom level takes with all that grows with it and the room its
- * compaction lays beside it: the rung's world heard whole took 37.8 million vertices with 9.2 million above them, the rings and
- * her places, in some 12.2 GB (323 octets a vertex); bound at 33.5 million (384 octets), the card stayed flat at 12.5 GB over the
- * next 181 MB, until a compaction, laying a copy of what it keeps beside the medium, found 3 GB free and not enough. So 512: 25.2
- * million vertices. Set when she is made and kept in her state, so every hearing of hers is bounded alike: past it the medium lets
- * its coldest leaves go (holarchy_compact) to three quarters of it. */
-enum { ROOM_GIB = 12, VERTEX_OCTETS = 512 };
-
-/* Her room on the cores: 16 GiB of a run's 20. The steps' tries and stretches take an eighth of it (after 268 MB of the training
- * stream they held 1.2 GB and grew a gigabyte a segment). Her figures' cells take a quarter of her room on the card. */
-enum { HOST_GIB = 16 };
-
-/* Her depth, from the same room: a moment's lanes (as many as her places, to the next of 1, 2, 3, 5, 8, ...) each take room for as
- * many active contexts as the widest place has (to the next of the same numbers, two over its depth) at some 37 words a context;
- * an eighth of her room for them gives the deepest context she makes active (231 at 16,384 places: the lanes 1.2 GB where, after
- * the rung's world, depth 492 had taken 3.2 GB and the next step up 5.2). */
-static size_t deep_of(size_t places) {
-    size_t lanes = room_past(places), most = ((size_t)ROOM_GIB << 30 >> 3) / (lanes * 37 * sizeof(size_t)), deep = 1;
-    while (room_past(deep + 1 + 2) + 1 <= most) deep++;
-    return deep;
+/* Dynamic hardware-derived Athena instance profile (zero hand-set places/VRAM/host-RAM dials). */
+static Made hw_made(RuntimeCap *rc_out) {
+    RuntimeCap rc = athena_runtime_cap(card, crew);
+    if (rc_out) *rc_out = rc;
+    return (Made){.levels = 2, .places = rc.places_opt, .kinds = 8, .first = 0, .sight = true, .bound = true};
 }
 
 static size_t now_ms(void) {
@@ -139,7 +119,7 @@ static void read_state(Athena *a, const char *dir) {
     athena_load(a, state), free(state);
 }
 
-static void loaded(Athena *a, const char *dir) { made(a,hers), read_state(a,dir); }
+static void loaded(Athena *a, const char *dir) { made(a, hw_made(NULL)), read_state(a, dir); }
 
 /* Her ledger written beside her state (the state holds it: it is the truth, the file a copy). */
 static void ledger_out(const Athena *a, const char *dir) {
@@ -209,10 +189,12 @@ static void run_new(const char *dir) {
     char *state = path_in(dir, "state");
     if (!access(state, F_OK)) fprintf(stderr, "athena: %s holds an Athena already\n", dir), exit(1);
     free(state);
+    RuntimeCap rc = {0};
+    Made m = hw_made(&rc);
     Athena a;
-    made(&a, hers), athena_bound(&a, ((size_t)ROOM_GIB << 30) / VERTEX_OCTETS, deep_of(hers.places)), saved(&a, dir);
-    printf("athena: made in %s, having heard nothing (%s), bound to %zu vertices, contexts %zu deep\n", dir, ATHENA_FORMAT, ((size_t)ROOM_GIB << 30) / VERTEX_OCTETS,
-           deep_of(hers.places));
+    made(&a, m), athena_bound(&a, rc.vertex_budget, rc.deep_most), saved(&a, dir);
+    printf("athena: made in %s, having heard nothing (%s), elastic places %zu (%zu SMs x %zu), bound to %zu vertices, contexts %zu deep\n",
+           dir, ATHENA_FORMAT, m.places, rc.sm_count, rc.warp_size, rc.vertex_budget, rc.deep_most);
     athena_free(&a);
 }
 
@@ -240,9 +222,8 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
     sha256_of(fileno(f), sha);
     (void)posix_fadvise(fileno(f), (off_t)0, (off_t)0, POSIX_FADV_DONTNEED); /* what the hash read let go from the cores' cache: a run's memory
                                                                * counts it, and in f4 a run passed its 20 GB holding 13 */
-    /* A segment is half her places squared (134 MB at 16,384 places): her places squared took 26 minutes of a run's 30 in f4, at a
-     * tenth of a second a moment, and the next segment more. Each file is heard on from the octet her ledger reached. */
-    size_t P = a->made.places, each = hold_product(P, P, "a segment") >> 1, from, k = heard_through(a, sha, &from);
+    RuntimeCap rc = athena_runtime_cap(card, crew);
+    size_t P = a->made.places, each = rc.segment_bytes, from, k = heard_through(a, sha, &from);
     if (from >= n && !again) return (buf ? munmap(buf, n) : 0), fclose(f), 0;
     if (from >= n) from = 0, k = 0; /* a file heard whole is heard again from its first */
     size_t heard = 0;
@@ -255,7 +236,8 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
         card_io_bytes(card, &htod0, &dtoh0);
         card_io_bytes(a->eye, &e_htod0, &e_dtoh0);
         fprintf(stderr, "athena: before the segment the cores hold %zu MB\n", resident_mb());
-        athena_hear_places(a, buf + from, to - from);
+        FiberPoolStats fstats = {0};
+        athena_hear_stream(a, buf + from, to - from, &fstats);
         fprintf(stderr, "athena: after it, her levels back from the card, %zu MB\n", resident_mb());
         if (a->dropped) fprintf(stderr, "athena: told to stop more than a minute from the segment's end: segment %zu let go\n", k), exit(0);
         if (!a->made.bare) athena_weigh(a); /* a sitting's end: what she has tried is weighed */
@@ -267,8 +249,9 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
         a->ledger_n += (size_t)len;
         size_t writing = now_ms();
         saved(a, dir), timed(dir, path, k, ms), heard++;
-        fprintf(stderr,"athena: overlapping work in ms, places %zu, figures %zu, waiting for counters %zu, then save %zu\n",
-                a->places_ms,a->rings_ms,a->counters_ms,now_ms()-writing);
+        fprintf(stderr,"athena: overlapping work in ms, places %zu (gpu %zu host %zu, episodes %zu retires %zu peak_lanes %zu), figures %zu, waiting for counters %zu, then save %zu\n",
+                a->places_ms, fstats.gpu_ms, fstats.host_ms, fstats.episodes, fstats.retired_lanes, fstats.peak_active,
+                a->rings_ms, a->counters_ms, now_ms()-writing);
         size_t page = (size_t)sysconf(_SC_PAGESIZE), lo = from - from % page; /* the segment's pages let go as heard */
         (void)madvise(buf + lo, to - lo, MADV_DONTNEED), (void)posix_fadvise(fileno(f), (off_t)lo, (off_t)(to - lo), POSIX_FADV_DONTNEED);
         struct rusage ru;
@@ -298,9 +281,12 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
  * so a chain of runs each hears one and none waits on another. */
 static int run_hear(const char *dir, char **paths, int n, bool one) {
     static Athena a; /* hers, and the asides' */
-    made(&a,hers);
+    RuntimeCap rc = {0};
+    made(&a, hw_made(&rc));
     a.rings.card_only = a.eye && a.rings.entry;
     read_state(&a,dir);
+    /* Adapt budget/depth dynamically to live hardware if the checkpoint was trained on smaller or different hardware. */
+    if (!a.budget || a.deep_most < rc.deep_most) athena_bound(&a, rc.vertex_budget, rc.deep_most);
     a.log = stderr;
     size_t heard = 0;
     for (int i = 0; i < n && !atomic_load(&stopping) && (!one || !heard); i++) heard += hear_file(&a, dir, paths[i], one ? 1 : NONE, !one);
@@ -328,13 +314,9 @@ static void run_ask(const char *dir, const char *panel, int argc, char **argv) {
     /* A single stream of unnamed examples can be scored again in
      * sequence. The adaptive pass lives only in this process. */
     p.taught = p.shown[0] && !p.shown[1] && !p.judge;
-    made(&a,hers), a.st.reading = !p.taught, read_state(&a,dir);
-    /* The loaded tables are shared. Expenditure on many different
-     * paths dirties pages in each worker. On the first GiB a worker
-     * could touch a tenth of the parent. Allow an eighth per worker
-     * and leave a GiB of the run's twenty for output and page tables.
-     * This is a sizing estimate. The run monitor measures the group. */
-    size_t held = resident_mb(), whole = (HOST_GIB + HOST_GIB/4 - 1) << 10;
+    RuntimeCap rc = {0};
+    made(&a, hw_made(&rc)), a.st.reading = !p.taught, read_state(&a, dir);
+    size_t held = resident_mb(), whole = rc.host_budget_mb;
     size_t child = held/8 > 1024 ? held/8 : 1024;
     size_t fit = held < whole ? (whole-held)/child : 0;
     if (!fit) fit = 1;
@@ -364,7 +346,7 @@ static void said(Athena *a, const char *prompt, size_t n, FILE *out) {
 
 static void run_say(const char *dir, const char *prompt, size_t n) {
     static Athena a;
-    made(&a,hers), a.st.reading = true, read_state(&a,dir);
+    made(&a, hw_made(NULL)), a.st.reading = true, read_state(&a, dir);
     if (prompt) said(&a,prompt,n,stdout), putchar('\n');
     else {
         char *line = NULL;
@@ -418,7 +400,7 @@ static void symbol_out(size_t x) { /* a symbol as she writes it: a line's end \n
 
 static void run_status(const char *dir) {
     static Athena a;
-    made(&a,hers), a.rings.card_only = true, read_state(&a,dir);
+    made(&a, hw_made(NULL)), a.st.reading = true, a.rings.card_only = true, read_state(&a, dir);
     size_t segments = 0, octets = 0;
     for (const char *l = a.ledger; l && *l; l = strchr(l, '\n') ? strchr(l, '\n') + 1 : "") {
         const char *f = l;

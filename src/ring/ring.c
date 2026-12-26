@@ -3497,18 +3497,20 @@ void steps_rest(Steps *s) { /* and every stretch being heard let go: what comes 
 /* The same lane in a new partition is a different interval of the
  * source. A run of evidence for a reveal cannot bridge that gap.
  * Leave every complete equation, price and clock in place. */
+void steps_retire_place(Steps *s, size_t p) {
+    if (p >= s->n_place) return;
+    Course *c = s->place + p;
+    unindex(c);
+    c->n_line = c->proposed = c->n_clean = 0;
+    memset(c->clean_mask, 0, sizeof c->clean_mask);
+    c->oldest = c->clock, c->n_seg = NONE;
+    for (size_t k = 0; k < c->n_since; k++) c->since[k].open = false;
+    for (size_t m = 0; m < c->n_named; m++) free(c->named[m].asked), free(c->named[m].answer.sym);
+    free(c->named), c->named = NULL, c->n_named = c->named_cap = 0;
+}
+
 void steps_separate(Steps *s) {
-    for (size_t p = 0; p < s->n_place; p++) {
-        Course *c = s->place+p;
-        unindex(c);
-        c->n_line = c->proposed = c->n_clean = 0;
-        memset(c->clean_mask, 0, sizeof c->clean_mask);
-        c->oldest = c->clock, c->n_seg = NONE;
-        for (size_t k = 0; k < c->n_since; k++) c->since[k].open = false;
-        /* Per-place named cache is purely memoization of prior partition histories; clear on partition boundary. */
-        for (size_t m = 0; m < c->n_named; m++) free(c->named[m].asked), free(c->named[m].answer.sym);
-        free(c->named), c->named = NULL, c->n_named = c->named_cap = 0;
-    }
+    for (size_t p = 0; p < s->n_place; p++) steps_retire_place(s, p);
 }
 
 /* Semelparous scaffold dissolution (GenerativeFlock.lean: productive_dissolution):

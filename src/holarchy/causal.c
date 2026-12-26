@@ -287,6 +287,12 @@ void causal_partition(CausalFaces *cf, bool learn) {
     }
 }
 
+void causal_retire_place(CausalFaces *cf, size_t p, bool learn) {
+    if (p >= cf->n_places) return;
+    causal_censor_place(cf, cf->places + p, learn);
+    place_reset(cf->places + p);
+}
+
 static void scbuf_free(CausalScoreBuf *sc) {
     free(sc->wit), free(sc->scores), free(sc->end_s), free(sc->exit_s);
     free(sc->rel_v), free(sc->pre_v), free(sc->mix_v);

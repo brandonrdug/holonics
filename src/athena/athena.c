@@ -87,6 +87,7 @@ static bool support(void *self, size_t *tilt, size_t n, size_t *state) {
 static void instance(Athena *a) {
     a->st.calibrated = true;
     a->h.lv[0].m.resolved = true;
+    a->h.lv[0].m.unified = true;
     a->h.read_structure = true;
     a->h.forbids = brackets_forbid, a->h.forbids_of = &a->cs;
     if (a->made.sight) {
@@ -215,7 +216,14 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     Rings *rings = &a->rings;
     size_t places = a->made.places;
     bool sight = a->made.sight, bare = a->made.bare;
-    if (a->budget) h->lend_most = a->budget / places >> 1 >> 1 >> 1, h->hold.window = h->stretch_most = h->lend_most << 1 << 1, h->hold.whole = h->here; /* the
+    if (a->budget) {
+        size_t share = a->budget / places >> 1 >> 1 >> 1;
+        size_t deep_b = hold_places(a->budget);
+        size_t cap_l = hold_product(deep_b, deep_b, "lend cap");
+        h->lend_most = share < cap_l ? share : cap_l;
+        h->hold.window = h->stretch_most = h->lend_most << 1 << 1;
+        h->hold.whole = h->here;
+    } /* the
                 * lendings, the hold and the stretches bounded with the medium: its budget shared by the places, a lending's units
                 * some eight runs each (on a gigabyte at 16,384 places the lendings to 256 units held 33 million runs at 3,800
                 * moments, and grew; and level 1's card moment, counting stretches to 16,384 units at every place, took 2 seconds a
@@ -271,7 +279,6 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
         for (size_t k = 0; k < places; k++)
             if (at[k] + t < at[k + 1]) place[m] = k, sym[m++] = buf[at[k] + t];
         size_t was_ms = now_ms(a), was_cls = h->hold.n_cls, was_reads = a->reg.reads, was_kept = a->st.n_kept, was_heard = a->st.heard;
-        bool compacted = false;
         holarchy_moment(h, m, place, sym);
         size_t took = now_ms(a) - was_ms;
         if (a->log && hold_places(took) >= HOLD_FRACTION) /* a moment of half a minute or more: what grew in it */
@@ -282,17 +289,7 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
             a->dropped = true, atomic_store(&cancel,true);
             break;
         }
-        if (a->budget && h->lv[0].m.n_v > a->budget) holarchy_compact(h, a->budget - (a->budget >> 1 >> 1)), compacted = true;
-        else if (a->budget && h->n > 1 && h->lv[1].m.n_v > a->budget) /* level 1 past the same bound: every level compacted by the
-                                                                        * share that brings it to three quarters (level 1 grows on the
-                                                                        * web's units faster than the bottom: 5 million vertices after
-                                                                        * the rung, 13 million a third into f3) */
-            holarchy_compact(h, (size_t)((unsigned __int128)h->lv[0].m.n_v * (a->budget - (a->budget >> 1 >> 1)) / h->lv[1].m.n_v)), compacted = true;
-        if (compacted || (a->cf.max_laws && (a->cf.n_laws >= a->cf.max_laws || a->cf.n_frames >= (a->cf.max_laws << 1) ||
-                                             a->cf.n_cont_fronts >= a->cf.max_laws || a->cf.n_cont_acts >= a->cf.max_laws)) ||
-            (a->cf.max_vocab && a->cf.n_lex >= a->cf.max_vocab))
-            causal_compact(&a->cf);
-        if (compacted) steps_compact(&a->st);
+        bool compacted = athena_economy_step(a);
         if (a->save_to && t == a->save_at) {
             FILE *sf = fopen(a->save_to, "wb");
             if (!sf || fwrite(&t, sizeof t, 1, sf) != 1) refuse("a holarchy to save");
@@ -353,23 +350,26 @@ static void passed_in(void *file) { consumed(&(Io){file, false}); }
 
 void athena_io(Io *io, Athena *a) {
     Made m = a->made;
-    static_assert(sizeof ATHENA_FORMAT == sizeof ATHENA_STATE9 && sizeof ATHENA_FORMAT == sizeof ATHENA_STATE8 &&
-                  sizeof ATHENA_FORMAT == sizeof ATHENA_PREVIOUS && sizeof ATHENA_FORMAT == sizeof ATHENA_LEGACY);
+    static_assert(sizeof ATHENA_FORMAT == sizeof ATHENA_STATEA && sizeof ATHENA_FORMAT == sizeof ATHENA_STATE9 &&
+                  sizeof ATHENA_FORMAT == sizeof ATHENA_STATE8 && sizeof ATHENA_FORMAT == sizeof ATHENA_PREVIOUS &&
+                  sizeof ATHENA_FORMAT == sizeof ATHENA_LEGACY);
     char tag[] = ATHENA_FORMAT;
     io_bytes(io,tag,sizeof tag);
     bool legacy = !memcmp(tag,ATHENA_LEGACY,sizeof tag);
     bool previous = !memcmp(tag,ATHENA_PREVIOUS,sizeof tag);
     bool state8 = !memcmp(tag,ATHENA_STATE8,sizeof tag);
     bool state9 = !memcmp(tag,ATHENA_STATE9,sizeof tag);
-    if (!legacy && !previous && !state8 && !state9 && memcmp(tag,ATHENA_FORMAT,sizeof tag)) refuse("an unknown instance format");
-    a->loaded_format = io->out ? ATHENA_FORMAT : legacy ? ATHENA_LEGACY : previous ? ATHENA_PREVIOUS : state8 ? ATHENA_STATE8 : state9 ? ATHENA_STATE9 : ATHENA_FORMAT;
+    bool statea = !memcmp(tag,ATHENA_STATEA,sizeof tag);
+    if (!legacy && !previous && !state8 && !state9 && !statea && memcmp(tag,ATHENA_FORMAT,sizeof tag)) refuse("an unknown instance format");
+    a->loaded_format = io->out ? ATHENA_FORMAT : legacy ? ATHENA_LEGACY : previous ? ATHENA_PREVIOUS : state8 ? ATHENA_STATE8 : state9 ? ATHENA_STATE9 : statea ? ATHENA_STATEA : ATHENA_FORMAT;
     size_t *word[] = {&m.levels, &m.places, &m.kinds, &m.first};
     bool *truth[] = {&m.sight, &m.bound, &m.bare};
     for (size_t i = 0; i < sizeof word / sizeof *word; i++) io_size(io, word[i]);
     for (size_t i = 0; i < sizeof truth / sizeof *truth; i++) io_bool(io, truth[i]);
-    if (m.levels != a->made.levels || m.places != a->made.places || m.kinds != a->made.kinds || m.first != a->made.first || m.sight != a->made.sight ||
+    if (m.levels != a->made.levels || m.kinds != a->made.kinds || m.first != a->made.first || m.sight != a->made.sight ||
         m.bound != a->made.bound || m.bare != a->made.bare)
         refuse("a state of an Athena made otherwise");
+    size_t saved_places = m.places;
     io_size(io, &a->budget), io_size(io, &a->deep_most), io_size(io, &a->line), io_bool(io, &a->hers);
     if (!io->out) athena_bound(a, a->budget, a->deep_most);
     io_size(io, &a->ledger_n), io_fixed(io, &a->ledger, a->ledger_n, 1); /* what she has heard */
@@ -388,6 +388,7 @@ void athena_io(Io *io, Athena *a) {
     consumed(io);
     if (a->rings.entry) a->rings.boundary = &a->h.lv[0].m;
     a->h.lv[0].m.resolved = a->st.calibrated;
+    a->h.lv[0].m.unified = a->st.calibrated;
     if (told) a->organ(a, io->file, "counters");
     counters_io(io, &a->cs);
     if (told) a->organ(a, io->file, "steps");
@@ -417,6 +418,11 @@ void athena_io(Io *io, Athena *a) {
         membrane_io(io, &a->membrane);
     }
     io_word(io, "whole");
+    if (!io->out && saved_places != a->made.places && !a->st.reading) {
+        holarchy_adapt_places(&a->h, saved_places, a->made.places);
+        if (!a->made.bare) steps_separate(&a->st);
+        athena_bound(a, a->budget, a->deep_most);
+    }
     if (told) a->organ(a, io->file, NULL);
 }
 
@@ -449,11 +455,15 @@ void athena_bound(Athena *a, size_t budget, size_t deep) {
     for (size_t k = 0; k < a->h.n; k++) a->h.lv[k].m.deep_most = deep;
     size_t places = a->made.places ? a->made.places : 1;
     if (budget) {
-        a->h.lend_most = budget / places >> 1 >> 1 >> 1;
+        size_t share = budget / places >> 1 >> 1 >> 1;
+        size_t deep_b = hold_places(budget);
+        size_t cap_l = hold_product(deep_b, deep_b, "lend cap");
+        a->h.lend_most = share < cap_l ? share : cap_l;
         a->h.hold.window = a->h.stretch_most = a->h.lend_most << 1 << 1;
+        a->h.hold.archive_room = budget >> 1;
         a->h.hold.whole = a->h.here;
     } else {
-        a->h.lend_most = a->h.stretch_most = a->h.hold.window = 0;
+        a->h.lend_most = a->h.stretch_most = a->h.hold.window = a->h.hold.archive_room = 0;
     }
     if (a->st.calibrated) {
         /* The number of finest distinctions is limited by room, not

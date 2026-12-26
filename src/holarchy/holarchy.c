@@ -1651,7 +1651,7 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
      * age-0 causal/deferred-bridge answers per Phase14ScalingProofs.lean),
      * release remaining durations() distortion back to the calibrated flow
      * without altering simplex.c/field.card.c or reference outputs. */
-    if (h->voiced && m->resolved && !m->plain && m->accept && h->hold.past.locale && h->hold.past.locale->classes > 1) {
+    if (!m->unified && h->voiced && m->resolved && !m->plain && m->accept && h->hold.past.locale && h->hold.past.locale->classes > 1) {
         size_t at = h->lv[0].places[here].at, mu = 0, it = 0;
         bool at_boundary = !at || (h->n_cut0 && h->lv[0].runs.node[at].sym < h->n_cut0 &&
                                    h->cut0[h->lv[0].runs.node[at].sym] == CUT_SEP);
@@ -1668,6 +1668,7 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
         m->forbid = any ? h->forbid : NULL, m->n_forbid = any ? n : 0;
     }
     bridge_prepare(h);
+    if (m->unified && h->bridge.open) m->region = NULL; /* FaceBridge applies Locale once per word (Age0DoobTelescope.lean) */
     m->bridge = h->bridge.open ? bridge_apply : NULL, m->bridge_self = h;
     size_t said = choice ? simplex_clamp(m,choice) : simplex_step(m,NONE), most = m->most_flow, sym = said;
     m->bridge = NULL, m->bridge_self = NULL;
@@ -1922,6 +1923,74 @@ void holarchy_partition(Holarchy *h, size_t lanes) {
         }
     }
     if (h->causal) causal_partition(h->causal, !h->asking);
+}
+
+void holarchy_retire_places(Holarchy *h, const size_t *places, size_t n, size_t live_lanes, bool learn) {
+    if (!n) return;
+    if (h->crossing.ready || h->crossing.deficit) forget_crossing(h);
+    for (size_t k = 0; k < h->n; k++) {
+        Level *l = h->lv + k;
+        simplex_retire_places(&l->m, places, n);
+        for (size_t i = 0; i < n; i++) {
+            size_t pl = places[i];
+            if (pl == h->here) l->at = l->held = l->prev = l->turned = 0;
+            if (pl < l->n_places) l->places[pl] = (Run){.heard = l->places[pl].heard};
+        }
+    }
+    for (size_t i = 0; i < n; i++) {
+        size_t pl = places[i];
+        if (pl == h->here) {
+            h->prompt_at = h->n_wrote = h->wrote_from = 0;
+            h->last_unit = NONE, h->say_began = h->writing = false;
+            hold_class(h, NONE);
+            for (size_t j = 0; j < h->n_lending; j++) lending_clear(h->lending + j);
+        }
+        if (pl < h->n_places) {
+            Lendings *p = h->places + pl;
+            p->prompt_at = 0;
+            for (size_t j = 0; j < p->n_lending; j++) lending_clear(p->lending + j);
+        }
+        hold_retire_place(&h->hold, pl, live_lanes);
+        if (h->binder && pl < h->binder->n_reach) {
+            Reach *g = h->binder->reach + pl;
+            passage_rest(g), g->apart = false, g->y1 = g->y2 = NONE;
+        }
+        if (h->causal) causal_retire_place(h->causal, pl, learn);
+    }
+}
+
+void holarchy_adapt_places(Holarchy *h, size_t old_lanes, size_t new_lanes) {
+    if (!new_lanes) new_lanes = 1;
+    forget_crossing(h);
+    hold_adapt_places(&h->hold, old_lanes, new_lanes);
+    h->here = 0, h->prompt_at = h->n_wrote = h->wrote_from = 0;
+    h->last_unit = NONE, h->say_began = h->writing = false;
+    hold_class(h, NONE);
+    for (size_t i = 0; i < h->n_lending; i++) lending_clear(h->lending + i);
+    for (size_t k = 0; k < h->n_places; k++) {
+        Lendings *p = h->places + k;
+        p->prompt_at = 0;
+        for (size_t i = 0; i < p->n_lending; i++) lending_clear(p->lending + i);
+    }
+    for (size_t k = 0; k < h->n; k++) {
+        Level *l = h->lv + k;
+        simplex_partition(&l->m);
+        simplex_enter(&l->m, 0);
+        l->at = l->held = l->prev = l->turned = 0;
+        for (size_t p = 0; p < l->n_places; p++) l->places[p] = (Run){.heard = l->places[p].heard};
+    }
+    Registers *r = h->binder;
+    if (r) {
+        r->published = 0, r->here = 0;
+        for (size_t p = 0; p < r->n_reach; p++) {
+            Reach *g = r->reach + p;
+            passage_rest(g), g->apart = false, g->y1 = g->y2 = NONE;
+        }
+    }
+    if (h->causal) {
+        causal_partition(h->causal, false);
+        h->causal->here = 0;
+    }
 }
 
 /* An observation quoted without any spelling detail is still meaningful.
@@ -3772,6 +3841,7 @@ static void holarchy_more(Io *io, Holarchy *h) {
     io_size(io, &h->cut0_of), io_run(io, &h->cut0, &h->n_cut0, &h->cut0_cap, sizeof *h->cut0);
     io_size(io, &h->last_unit), io_run(io, &h->first, &h->n_first, &h->first_cap, sizeof *h->first);
     io_size(io, &h->wrote_from), io_run(io, &h->wrote, &h->n_wrote, &h->wrote_cap, sizeof *h->wrote);
+    if (!io->out) free(h->wrote_in), h->wrote_in = NULL;
     io_fixed(io, &h->wrote_in, h->n_wrote, sizeof *h->wrote_in);
     if (!io->out) h->wrote_in = resized(h->wrote_in, h->wrote_cap, sizeof *h->wrote_in); /* its room the units' (holarchy_say) */
     io_size(io, &h->said_class), io_size(io, &h->said_units), io_bool(io, &h->writing), io_bool(io, &h->say_began);
@@ -3780,6 +3850,7 @@ static void holarchy_more(Io *io, Holarchy *h) {
          * the completed units. Keep its exact remaining prefix sums. */
         io_word(io,"spoken class");
         Saying *s = &h->said;
+        if (!io->out) free(h->said_drawn), h->said_drawn = NULL, free(s->sum), s->sum = NULL;
         io_size(io,&h->said_drawn_cap), io_fixed(io,&h->said_drawn,h->said_drawn_cap,sizeof *h->said_drawn);
         io_size(io,&s->rest), io_bytes(io,s->all,sizeof s->all);
         io_runs(io,&s->runs);

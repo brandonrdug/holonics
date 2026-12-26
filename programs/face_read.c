@@ -3,6 +3,7 @@
  * No new durable state. Every question starts from the same snapshot. */
 #define _POSIX_C_SOURCE 200809L
 #include "panel.h"
+#include "athena/fiber_pool.h"
 #include "number/number.h"
 #include "simplex/field.h"
 #include "transport/membrane.h"
@@ -3807,12 +3808,178 @@ static void check_stage19(bool use_card) {
     card_close(card);
 }
 
+static void check_stage20(bool use_card) {
+    const char *why = NULL;
+    Card *card = use_card ? card_open(&why) : card_here();
+    if (!card) refuse(why ? why : "stage 20 card_open failed");
+    Crew *crew = crew_open(2);
+
+    /* 1. Per-lane simplex_retire_places isolation & CPU/GPU parity. */
+    Simplex sc, sg;
+    simplex_init(&sc, NULL);
+    simplex_init(&sg, NULL);
+    simplex_lay(&sg, card);
+    static const char *const lanes4[4] = {
+        "the quick brown fox jumps over the lazy dog again and again.",
+        "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda.",
+        "one two three four five six seven eight nine ten eleven twelve.",
+        "north south east west up down left right near far high low."
+    };
+    size_t pl[4] = {0, 1, 2, 3}, sy[4];
+    Heard oc[4], og[4];
+    for (size_t t = 0; t < 24; t++) {
+        for (size_t k = 0; k < 4; k++) sy[k] = (unsigned char)lanes4[k][t];
+        simplex_moment(&sc, 4, pl, sy, oc);
+        simplex_moment(&sg, 4, pl, sy, og);
+        for (size_t k = 0; k < 4; k++)
+            if (oc[k].flow != og[k].flow || oc[k].most != og[k].most || oc[k].said != og[k].said)
+                refuse("stage20: pre-retire CPU/GPU parity mismatch");
+    }
+    size_t ret[2] = {1, 3};
+    simplex_retire_places(&sc, ret, 2);
+    simplex_retire_places(&sg, ret, 2);
+    /* Verify retired lanes lost their active context while live lanes retained theirs. */
+    simplex_enter(&sc, 1);
+    if (sc.act_len != 0) refuse("stage20: retired lane 1 kept active contexts");
+    simplex_enter(&sc, 3);
+    if (sc.act_len != 0) refuse("stage20: retired lane 3 kept active contexts");
+    simplex_enter(&sc, 0);
+    if (sc.act_len == 0) refuse("stage20: live lane 0 lost active contexts on peer retirement");
+    simplex_enter(&sc, 2);
+    if (sc.act_len == 0) refuse("stage20: live lane 2 lost active contexts on peer retirement");
+    simplex_enter(&sc, 0);
+
+    for (size_t t = 24; t < 44; t++) {
+        for (size_t k = 0; k < 4; k++) sy[k] = (unsigned char)lanes4[k][t];
+        simplex_moment(&sc, 4, pl, sy, oc);
+        simplex_moment(&sg, 4, pl, sy, og);
+        for (size_t k = 0; k < 4; k++)
+            if (oc[k].flow != og[k].flow || oc[k].most != og[k].most || oc[k].said != og[k].said)
+                refuse("stage20: post-retire CPU/GPU parity mismatch");
+    }
+
+    /* 2. Live Laid-backed Field (zero graph copy, zero take_back, external seal + commit). */
+    size_t v_before = sg.n_v;
+    Field fld;
+    field_init(&fld, card);
+    field_attach_laid(&fld, &sg);
+    size_t f_probe = field_fiber_add(&fld, &sg, 10, 0, FIBER_PROBE);
+    size_t f_prop = field_fiber_add(&fld, &sg, 20, 1, FIBER_PROPOSE);
+    const char *probe_txt = "the quick ";
+    for (size_t i = 0; i < 6; i++) {
+        field_fiber_set_mode(&fld, f_probe, FIBER_PROBE, (unsigned char)probe_txt[i]);
+        field_step_laid(&fld, &sg);
+        if (!fld.fibers[f_probe].out_flow) refuse("stage20: field_step_laid zero probe flow");
+        if (sg.n_v != v_before) refuse("stage20: field_step_laid mutated live Simplex before commit");
+    }
+    size_t ep_idx = fld.fibers[f_prop].active_episode;
+    if (ep_idx == NONE || ep_idx >= fld.n_episodes) refuse("stage20: field_step_laid did not open proposal episode");
+    const FiberEpisode *ep = &fld.episodes[ep_idx];
+    SealStatus st = field_seal(&fld, PROV_EXTERNAL, 777, fld.fibers[f_prop].logical_id,
+                               fld.fibers[f_prop].generation, ep->episode_id, ep->seq_id, VERDICT_ACCEPT);
+    if (st != SEAL_OK_ACCEPTED) refuse("stage20: external seal rejected");
+    size_t committed = field_commit_laid(&fld, &sg);
+    if (committed != 6) refuse("stage20: field_commit_laid committed wrong count");
+    field_free(&fld);
+    simplex_lay(&sg, NULL);
+    simplex_free(&sg);
+    simplex_free(&sc);
+
+    /* 3. Dynamic RuntimeCap + modality-agnostic delimiter auto-discovery + FiberPool streaming +
+     *    concurrency-agnostic athena-state-b save/load (places=6 -> places=10) + unified wave check. */
+    RuntimeCap rc = athena_runtime_cap(card, crew);
+    if (!rc.places_opt || !rc.vertex_budget || !rc.deep_most || !rc.segment_bytes)
+        refuse("stage20: invalid RuntimeCap");
+
+    size_t cap = 1 << 14, slen = 0;
+    unsigned char *buf = malloc(cap);
+    if (!buf) refuse("stage20 buf");
+    for (size_t i = 0; i < 80 && slen + 160 < cap; i++) {
+        int k = snprintf((char *)buf + slen, cap - slen,
+                         "Ayla gave the book to Hana. Hana thanked Ayla. Line %zu ends cleanly.\n\n", i);
+        if (k > 0) slen += (size_t)k;
+    }
+    size_t n_eps = 0;
+    FiberEpisodeSpan *eps = fiber_pool_index(buf, slen, 0, 512, 32, &n_eps);
+    if (n_eps < 4) refuse("stage20: fiber_pool_index failed to split episodes");
+    for (size_t i = 0; i < n_eps; i++) {
+        size_t end = eps[i].start + eps[i].len;
+        if (end < slen && buf[end - 1] != '\n')
+            refuse("stage20: discover_line_sym did not break on natural newline");
+    }
+    free(eps);
+
+    Made mk6 = {.levels = 2, .places = 6, .kinds = 0, .first = 0, .sight = false, .bound = true, .bare = false};
+    Athena a6;
+    athena_init(&a6, crew, card, mk6);
+    athena_know(&a6, NULL, NULL);
+    athena_bound(&a6, 65536, 48);
+    if (!a6.h.lv[0].m.unified) refuse("stage20: unified wave not enabled on instance");
+    FiberPoolStats stats = {0};
+    athena_hear_stream(&a6, buf, slen, &stats);
+    if (!stats.episodes || !stats.retired_lanes) refuse("stage20: FiberPool did not stream/retire lanes");
+    athena_weigh(&a6);
+    (void)athena_economy_step(&a6);
+
+    char tmp_path[128];
+    snprintf(tmp_path, sizeof tmp_path, "/tmp/holonics_stage20_%ld.state", (long)getpid());
+    athena_save(&a6, tmp_path);
+
+    /* Reload 6-lane checkpoint directly into a 10-lane Athena instance! */
+    Made mk10 = mk6;
+    mk10.places = 10;
+    Athena a10;
+    athena_init(&a10, crew, card, mk10);
+    athena_know(&a10, NULL, NULL);
+    athena_load(&a10, tmp_path);
+    unlink(tmp_path);
+    if (a10.made.places != 10 || !a10.h.lv[0].m.unified)
+        refuse("stage20: concurrency-agnostic reload failed");
+    /* Continue hearing on 10 lanes cleanly. */
+    athena_hear_stream(&a10, buf, slen >> 2, &stats);
+    athena_weigh(&a10);
+
+    /* Verify unified wave has 0 DURATIONS / 0 RELEASE_TEXT eddies and 0 Kirchhoff error. */
+    holarchy_ask(&a10.h, true);
+    holarchy_reset(&a10.h);
+    const char *q = "Ayla gave the book to Hana. Hana ";
+    for (const char *c = q; *c; c++) athena_hear(&a10, (unsigned char)*c);
+    Carto carto;
+    carto_init(&carto);
+    carto_attach(&carto, &a10.h);
+    carto_begin_passage(&carto, &a10.h);
+    const char *w = "thanked Ayla.";
+    for (size_t i = 0; w[i]; i++) {
+        Choice ch = {.symbol = (unsigned char)w[i]};
+        holarchy_clamp(&a10.h, &ch);
+        carto_step_truth(&carto, &a10.h, (unsigned char)w[i], i ? CARTO_PHASE_WORD : CARTO_PHASE_SEP);
+    }
+    carto_detach(&carto, &a10.h);
+    if (carto.sum.comma.kirchhoff_mismatch) refuse("stage20: Kirchhoff mismatch in unified wave");
+    if (carto.sum.comma.active_steps[CARTO_ORG_DURATIONS] || carto.sum.comma.active_steps[CARTO_ORG_RELEASE])
+        refuse("stage20: DURATIONS or RELEASE_TEXT still active in unified wave");
+    carto_free(&carto);
+
+    /* Verify membrane_compact runs safely on a live Membrane. */
+    Membrane mem = {0};
+    membrane_init(&mem, transport_chart(8, 8), 8, 16, 16);
+    membrane_compact(&mem, 8);
+    membrane_free(&mem);
+
+    free(buf);
+    athena_free(&a10);
+    athena_free(&a6);
+    crew_close(crew);
+    card_close(card);
+}
+
 int main(int argc,char **argv) {
     if (argc==3 && !strcmp(argv[1],"check") && !strcmp(argv[2],"card")) {
         check_stage9c(true);
         check_stage10(true);
         check_stage11c(true);
         check_stage19(true);
+        check_stage20(true);
         return 0;
     }
     if (argc==2 && !strcmp(argv[1],"check")) {
@@ -3837,6 +4004,7 @@ int main(int argc,char **argv) {
         check_phase14();
         check_phase15();
         check_stage19(false);
+        check_stage20(false);
         return 0;
     }
     if (argc<3 || argc>3+LAWS)
@@ -3853,7 +4021,8 @@ int main(int argc,char **argv) {
     char version[sizeof ATHENA_FORMAT];
     size_t m[7];
     if (!f || fread(version,1,sizeof version,f)!=sizeof version ||
-        (memcmp(version,ATHENA_FORMAT,sizeof version) && memcmp(version,ATHENA_STATE9,sizeof version) &&
+        (memcmp(version,ATHENA_FORMAT,sizeof version) && memcmp(version,ATHENA_STATEA,sizeof version) &&
+         memcmp(version,ATHENA_STATE9,sizeof version) &&
          memcmp(version,ATHENA_STATE8,sizeof version) && memcmp(version,ATHENA_PREVIOUS,sizeof version) &&
          memcmp(version,ATHENA_LEGACY,sizeof version)) ||
         fread(m,sizeof *m,7,f)!=7 || m[0]!=2 || fclose(f)) refuse("a two-level state");

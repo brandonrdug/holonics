@@ -196,6 +196,7 @@ extern const CardLane field_lanes[];
 void field_init(Field *f, Card *card);
 void field_free(Field *f);
 void field_snap_freeze(Field *f, const Simplex *s);
+void field_attach_laid(Field *f, const Simplex *s); /* bind Field directly to GPU-resident Laid Simplex (zero graph copy) */
 void field_set_sparse(Field *f, bool sparse);
 
 size_t field_fiber_add(Field *f, const Simplex *s, size_t logical_id, size_t commit_place, FiberMode mode);
@@ -217,9 +218,11 @@ void field_mail_deliver(Field *f);
 
 void field_step(Field *f);
 void field_step_many(Field *f, size_t steps);
+void field_step_laid(Field *f, Simplex *s); /* execute PROBE/NAVIGATE/PROPOSE/OBSERVE fibers directly against live Laid VRAM */
 SealStatus field_seal(Field *f, FiberProvenance prov, size_t authority_id, size_t origin_id, size_t origin_gen,
                       size_t episode_id, size_t seq_id, FiberVerdict verdict);
 size_t field_commit(Field *f, Simplex *s);
+size_t field_commit_laid(Field *f, Simplex *s); /* commit sealed external updates directly onto live Laid VRAM */
 
 void field_save(const Field *f, void *file);
 void field_load(Field *f, void *file);

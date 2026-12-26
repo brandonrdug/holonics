@@ -89,6 +89,7 @@ typedef struct {
 
 void membrane_init(Membrane *m, Chart chart, size_t kinds, size_t max_protos, size_t max_words);
 void membrane_free(Membrane *m);
+void membrane_compact(Membrane *m, size_t max_seq_v);
 void membrane_io(Io *io, Membrane *m);
 
 /* Exact deterministic token interning (zero collisions, zero magic constants). */

@@ -1274,6 +1274,137 @@ void field_step_many(Field *f, size_t steps) {
 
 void field_step(Field *f) { field_step_many(f, 1); }
 
+void field_attach_laid(Field *f, const Simplex *s) {
+    if (!s->laid.card) refuse("field_attach_laid requires a simplex laid on card");
+    size_t next_gen = f->snap.generation + 1;
+    snap_release_card(f);
+    snap_free_host(&f->snap);
+    FieldSnap *sn = &f->snap;
+    memset(sn, 0, sizeof *sn);
+    sn->generation = next_gen;
+    sn->wave = s->wave;
+    sn->ground = s->ground;
+    sn->n_ports = s->n_ports;
+    sn->port_of_len = s->port_of_len;
+    sn->n_v = s->n_v;
+    sn->root_len = s->n_places;
+    sn->deep_most = s->deep_most;
+    sn->plain = s->plain;
+    sn->resolved = s->resolved;
+    sn->ground_ordered = !s->ground_unordered;
+    sn->port_sym = nought(sn->n_ports ? sn->n_ports : 1, sizeof *sn->port_sym);
+    sn->port_v = nought(sn->n_ports ? sn->n_ports : 1, sizeof *sn->port_v);
+    if (sn->n_ports) {
+        memcpy(sn->port_sym, s->port_sym, f_sz_bytes(sn->n_ports));
+        memcpy(sn->port_v, s->port_v, f_sz_bytes(sn->n_ports));
+    }
+    sn->port_of = nought(sn->port_of_len ? sn->port_of_len : 1, sizeof *sn->port_of);
+    if (sn->port_of_len) memcpy(sn->port_of, s->port_of, f_sz_bytes(sn->port_of_len));
+    sn->root_places = nought(sn->root_len ? sn->root_len : 1, sizeof *sn->root_places);
+    if (sn->root_len) memcpy(sn->root_places, s->places, f_w_bytes(sn->root_len));
+    for (size_t i = 0; i < f->n_episodes; i++) {
+        if (f->episodes[i].state == EP_OPEN && f->episodes[i].snap_gen != next_gen) {
+            f->episodes[i].state = EP_EXPIRED;
+            f->episodes[i].verdict = VERDICT_EXPIRED;
+            f->expired_episodes++;
+        }
+    }
+    for (size_t i = 0; i < f->n_proposal_sets; i++)
+        if (f->proposal_sets[i].state == PSET_OPEN && f->proposal_sets[i].snap_gen != next_gen)
+            f->proposal_sets[i].state = PSET_EXPIRED;
+    for (size_t i = 0; i < f->n_fibers; i++) {
+        f->fibers[i].active_episode = NONE;
+        f->fibers[i].n_se = f->fibers[i].n_sv = f->fibers[i].n_st = 0;
+    }
+}
+
+void field_step_laid(Field *f, Simplex *s) {
+    if (!s->laid.card) refuse("field_step_laid requires a simplex laid on card");
+    size_t L = f->n_fibers;
+    if (!L) return;
+    size_t half = SPAN_PLACES >> 1;
+    size_t stride = 1 + 1;
+    for (size_t i = 0; i < L; i++) {
+        size_t need = f->fibers[i].act_len + 1 + 1;
+        if (need > stride) stride = need;
+    }
+    size_t *act = nought(f_prod(L, stride, "laid field act"), sizeof *act);
+    size_t *meta = nought(L << 1 << 1, sizeof *meta);
+    size_t *out = nought(f_prod(L, (1 << 1 << 1) + 1, "laid field out"), sizeof *out);
+    for (size_t i = 0; i < L; i++) {
+        Fiber *fb = &f->fibers[i];
+        size_t na = fb->act_len < stride ? fb->act_len : stride;
+        if (na) memcpy(act + i * stride, fb->act, na * sizeof *act);
+        size_t clamped = NONE;
+        if (fb->mode == FIBER_OBSERVE || fb->mode == FIBER_PROBE) {
+            clamped = fb->clamped_sym < s->port_of_len ? s->port_of[fb->clamped_sym] : NONE;
+            if (clamped == NONE) clamped = s->n_ports;
+        }
+        size_t *m = meta + (i << 1 << 1);
+        m[0] = na;
+        m[1] = clamped;
+        m[1 + 1] = fb->remainder;
+        m[1 + 1 + 1] = 1;
+    }
+    simplex_laid_probe(s, L, stride, act, meta, out);
+    size_t base_epoch = f->step_epoch;
+    f->step_epoch = f_sum(f->step_epoch, 1, "field step epoch");
+    size_t *order = canonical_fiber_order(f);
+    for (size_t oi = 0; oi < L; oi++) {
+        size_t i = order[oi];
+        Fiber *fb = &f->fibers[i];
+        const size_t *o = out + i * ((1 << 1 << 1) + 1);
+        size_t y = o[0], fy = o[1], lo = o[1 + 1], best = o[1 + 1 + 1], most = o[1 << 1 << 1];
+        size_t na_new = meta[i << 1 << 1];
+        fb->prev_len = fb->act_len;
+        fb->prev = room_for(fb->prev, &fb->prev_cap, fb->prev_len ? fb->prev_len : 1, sizeof *fb->prev);
+        if (fb->prev_len) memcpy(fb->prev, fb->act, fb->prev_len * sizeof *fb->prev);
+        fb->act_len = na_new;
+        fb->act = room_for(fb->act, &fb->act_cap, na_new ? na_new : 1, sizeof *fb->act);
+        if (na_new) memcpy(fb->act, act + i * stride, na_new * sizeof *fb->act);
+        size_t sym_out = (y != NONE && y < s->n_ports) ? s->port_sym[y] :
+                         ((fb->mode == FIBER_OBSERVE || fb->mode == FIBER_PROBE) ? fb->clamped_sym : NONE);
+        fb->out_port = y < s->n_ports ? y : NONE;
+        fb->out_sym = sym_out;
+        fb->out_said = (best != NONE && best < s->n_ports) ? s->port_sym[best] : NONE;
+        fb->out_flow = fy, fb->out_lo = lo, fb->out_arc = fy, fb->out_most = most;
+        /* Update carried remainder identically to simplex_pick / simplex_take on unified single-law flow. */
+        if (fb->mode == FIBER_NAVIGATE || fb->mode == FIBER_PROPOSE) {
+            if ((fb->remainder >> half) && fy) {
+                size_t r = fb->remainder & (s->wave - 1);
+                size_t hi = lo + fy;
+                size_t off = r >= lo && r < hi ? r - lo : 0;
+                fb->remainder = f_sum(f_prod(fy, fb->remainder >> half, "laid rem narrow"), off, "laid rem");
+                while (!(fb->remainder >> half)) {
+                    if (fb->spill_len) {
+                        fb->remainder = (fb->remainder << half) | fb->spill[--fb->spill_len];
+                    } else if (fb->root_cursor) {
+                        fb->remainder = (fb->remainder << half) | f->snap.root_places[--fb->root_cursor];
+                    } else break;
+                }
+            }
+        } else if (fy) {
+            if (fb->remainder >> half >= fy) {
+                fb->spill = room_for(fb->spill, &fb->spill_cap, fb->spill_len + 1, sizeof *fb->spill);
+                fb->spill[fb->spill_len++] = (word)(fb->remainder & (s->wave - 1));
+                fb->remainder >>= half;
+            }
+            fb->remainder = f_sum(f_prod(fb->remainder / fy, s->wave, "laid rem wide"), lo + fb->remainder % fy, "laid rem");
+        }
+        if (fb->mode == FIBER_OBSERVE) {
+            fb->active_episode = NONE;
+            commit_push(f, fb->logical_id, fb->commit_place, base_epoch, 0, 0, sym_out, 0);
+        } else if (fb->mode == FIBER_PROPOSE) {
+            size_t eidx = episode_ensure(f, fb, base_epoch);
+            episode_record(&f->episodes[eidx], sym_out, fy, fy, most);
+        } else {
+            fb->active_episode = NONE;
+        }
+        fb->local_clock = f_sum(fb->local_clock, 1, "fiber local clock");
+    }
+    free(order), free(act), free(meta), free(out);
+}
+
 /* ---- canonical logical-ID external commit -------------------------------------------------------------------------------- */
 
 static bool commit_before(const FieldCommit *a, const FieldCommit *b) {
@@ -1324,6 +1455,51 @@ size_t field_commit(Field *f, Simplex *s) {
         const FieldCommit *c = &f->pending[i];
         if (c->commit_place != s->here) simplex_enter(s, c->commit_place);
         (void)simplex_step(s, c->sym);
+        if (c->episode_id) {
+            for (size_t j = 0; j < f->n_episodes; j++) {
+                if (f->episodes[j].episode_id == c->episode_id) {
+                    f->episodes[j].committed = true;
+                    break;
+                }
+            }
+        }
+        if (c->proposal_set_id) {
+            FieldProposalSet *ps = proposal_set_find(f, c->proposal_set_id);
+            if (ps) ps->drained = true;
+        }
+    }
+    if (drain < n) memmove(f->pending, f->pending + drain, f_prod(n - drain, sizeof *f->pending, "pending shift"));
+    f->n_pending = n - drain;
+    return drain;
+}
+
+size_t field_commit_laid(Field *f, Simplex *s) {
+    if (!s->laid.card) return field_commit(f, s);
+    if (!f->n_pending) return 0;
+    size_t live = 0;
+    for (size_t i = 0; i < f->n_pending; i++)
+        if (f->pending[i].snap_gen == f->snap.generation) f->pending[live++] = f->pending[i];
+    f->n_pending = live;
+    if (!live) return 0;
+    size_t frontier = NONE;
+    for (size_t i = 0; i < f->n_proposal_sets; i++) {
+        const FieldProposalSet *ps = &f->proposal_sets[i];
+        if (ps->state == PSET_OPEN && ps->snap_gen == f->snap.generation &&
+            (frontier == NONE || ps->opening_epoch < frontier))
+            frontier = ps->opening_epoch;
+    }
+    if (frontier == 0) return 0;
+    FieldCommit *tmp = nought(f->n_pending, sizeof *tmp);
+    commit_sort(f->pending, tmp, f->n_pending);
+    free(tmp);
+    size_t n = f->n_pending, drain = 0;
+    while (drain < n && (frontier == NONE || f->pending[drain].step_seq < frontier)) drain++;
+    if (!drain) return 0;
+    Heard out = {0};
+    for (size_t i = 0; i < drain; i++) {
+        const FieldCommit *c = &f->pending[i];
+        size_t pl = c->commit_place, sym = c->sym;
+        simplex_moment(s, 1, &pl, &sym, &out);
         if (c->episode_id) {
             for (size_t j = 0; j < f->n_episodes; j++) {
                 if (f->episodes[j].episode_id == c->episode_id) {

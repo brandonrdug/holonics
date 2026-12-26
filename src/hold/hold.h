@@ -134,6 +134,8 @@ typedef struct {
     size_t span;                 /* the stretch a class is held across: nought while no split pays */
     size_t window;               /* set by the caller: the most of each place's last units kept (nought: all), a bounded medium's,
                                   * so what the hold keeps is bounded with it (the classes grow on what is kept) */
+    size_t archive_room;         /* optional explicit archive unit ceiling decoupled from concurrency (nought: lanes * window) */
+    size_t archive_units;        /* transient archived unit count past live lanes for O(1) amortized thinning */
     size_t whole;                /* set by the caller with a window: the place whose units are all kept (hers, where a prompt
                                   * begins and the holarchy counts from where it began) */
     Class *cls;
@@ -222,6 +224,8 @@ void hold_hear(Hold *h, size_t sym);
 void hold_heed(Hold *h, size_t sym); /* a symbol heard at her place as she is asked: taken in order, and nothing grows */
 void hold_enter(Hold *h, size_t k); /* place k's units become the ones she hears and writes after */
 void hold_partition(Hold *h, size_t lanes); /* retire the current intervals before reusing their physical lanes */
+void hold_retire_place(Hold *h, size_t p, size_t live_lanes); /* retire one completed lane into archive without touching live peers */
+void hold_adapt_places(Hold *h, size_t old_lanes, size_t new_lanes); /* re-home live lanes across concurrency changes */
 
 void hold_card(Hold *h, Card *card); /* the growth on the card, its kernels loaded: the same classes as on the cores */
 

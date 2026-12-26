@@ -215,6 +215,14 @@ size_t card_spare(Card *c) {
     return room;
 }
 
+size_t card_total(Card *c) {
+    own(c);
+    if (!c->library) return ~(size_t)0;
+    size_t total = 0;
+    check(cu.total(&total, c->device), "cuDeviceTotalMem");
+    return total;
+}
+
 void card_load(Card *c, const char *module, const CardLane *lanes) {
     own(c);
     if (!c->library) {
@@ -356,7 +364,14 @@ static struct timespec now(void) {
 
 static void spent_since(Card *c, struct timespec t0) {
     struct timespec t = now();
-    c->seconds += (size_t)(t.tv_sec - t0.tv_sec), c->nanoseconds += (size_t)t.tv_nsec - (size_t)t0.tv_nsec;
+    size_t ten = ((size_t)1 << (1 + 1 + 1)) + 1 + 1, k3 = ten * ten * ten, billion = k3 * k3 * k3;
+    size_t ds = (size_t)(t.tv_sec - t0.tv_sec);
+    size_t dn = (size_t)t.tv_nsec >= (size_t)t0.tv_nsec
+                    ? (size_t)t.tv_nsec - (size_t)t0.tv_nsec
+                    : (ds--, billion + (size_t)t.tv_nsec - (size_t)t0.tv_nsec);
+    c->seconds += ds;
+    c->nanoseconds += dn;
+    if (c->nanoseconds >= billion) c->seconds++, c->nanoseconds -= billion;
 }
 
 size_t card_waited(const Card *c, size_t *launches, size_t *nanoseconds) { return *launches = c->launches, *nanoseconds = c->nanoseconds, c->seconds; }
