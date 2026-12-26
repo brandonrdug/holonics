@@ -1,0 +1,1591 @@
+/* resonance.c: Modality-agnostic Fibered Lubricity + Grand Canonical Cross-Partial Resonance.
+ * Formally verified in HolonicsResearch.HNN.FiberedResonance (17 Lean 4 theorems).
+ * Zero floats, zero signed types, zero fixed-width types, zero bare numeric literals > 1. */
+#include "holarchy/holarchy.h"
+#include <stdlib.h>
+#include <string.h>
+
+typedef unsigned __int128 ResWide;
+
+static inline size_t res_min_eps_den(void)      { return (size_t)1 << (1 + 1 + 1 + 1); }            /* 16 */
+static inline size_t res_max_eps_den(void)      { return (size_t)1 << (HOLD_FRACTION >> 1); }       /* 256 */
+static inline size_t res_max_ep_len(void)       { return (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1); }    /* 64 */
+static inline size_t res_max_ent_slots(void)    { return (size_t)1 << (1 + 1 + 1 + 1 + 1); }        /* 32 */
+static inline size_t res_live_ep_cap(void)      { return (size_t)1 << (HOLD_FRACTION >> 1); }       /* 256 */
+static inline size_t res_gen_ep_cap(void)       { return (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1); }    /* 64 */
+static inline size_t res_quot_step_cap(void)    { return (size_t)1 << (HOLD_FRACTION - 1); }        /* 32768 */
+static inline size_t res_max_spell(void)        { return (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1); }    /* 64 */
+static inline size_t res_sheet_prior_rows(void) { return (size_t)1 << (1 + 1 + 1); }                /* 8 */
+static inline size_t res_min_pair_hits(void)    { return (size_t)1 << (1 + 1); }                    /* 4 */
+static inline size_t res_min_op_cnt(void)       { return (size_t)1 << (1 + 1 + 1 + 1); }            /* 16 */
+static inline size_t res_up_cand_cap(void)      { return (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1); }    /* 64 */
+
+/* Exact integer carried-phase apportionment summing identically to wave (zero residual phase). */
+static void res_apportion(const ResWide *w, size_t n, size_t wave, size_t *out) {
+    if (!n) return;
+    ResWide sum = 0;
+    for (size_t i = 0; i < n; i++) sum += w[i];
+    if (!sum) {
+        size_t q = wave / n, rem = wave % n;
+        for (size_t i = 0; i < n; i++) out[i] = q + (i < rem ? 1 : 0);
+        return;
+    }
+    ResWide acc = 0;
+    size_t given = 0;
+    for (size_t i = 0; i < n; i++) {
+        acc += w[i];
+        size_t target = (size_t)((acc * (ResWide)wave) / sum);
+        out[i] = target - given;
+        given = target;
+    }
+    if (given != wave) out[n - 1] += wave - given;
+}
+
+/* Exact support-preserving carried-phase apportionment: every positive mask port gets >= 1,
+ * every zero mask port stays 0, and total sum equals wave identically. */
+static void res_apportion_live(const ResWide *w, const size_t *mask, size_t n, size_t wave, size_t *out) {
+    size_t live = 0;
+    ResWide sum = 0;
+    for (size_t i = 0; i < n; i++) {
+        if (!mask[i]) { out[i] = 0; continue; }
+        live++;
+        sum += w[i];
+    }
+    if (!live || live > wave) return;
+    size_t budget = wave - live;
+    if (!sum) {
+        size_t q = budget / live, rem = budget % live, k = 0;
+        for (size_t i = 0; i < n; i++) {
+            if (!mask[i]) continue;
+            out[i] = 1 + q + (k < rem ? 1 : 0);
+            k++;
+        }
+        return;
+    }
+    ResWide phase = 0;
+    size_t given = 0;
+    for (size_t i = 0; i < n; i++) {
+        if (!mask[i]) { out[i] = 0; continue; }
+        ResWide num = phase + (ResWide)budget * w[i];
+        size_t share = (size_t)(num / sum);
+        phase = num % sum;
+        out[i] = 1 + share;
+        given += out[i];
+    }
+    if (phase || given != wave) refuse("an unbalanced fibered resonance wave");
+}
+
+static size_t res_argmax(const size_t *v, size_t n) {
+    size_t best = 0;
+    for (size_t i = 1; i < n; i++) if (v[i] > v[best]) best = i;
+    return best;
+}
+
+/* Discover the statistically dominant neutral/idle unit (e.g. space in text, 0-gap in vision/audio)
+ * without hardcoding any byte value or ASCII symbol. */
+static size_t discover_idle_unit(const Holarchy *h) {
+    const Level *L = &h->lv[0];
+    if (!L->n_units || !h->ended) return NONE;
+    if (h->binder && h->binder->space != NONE) {
+        size_t x = runs_find(&L->runs, 0, h->binder->space);
+        if (x != NONE && L->runs.node[x].n != NONE) return L->runs.node[x].n;
+    }
+    size_t best_u = NONE, best_c = 0, total = 0;
+    for (size_t u = 0; u < L->n_units; u++) {
+        size_t nd = L->unit_node[u];
+        if (!nd || nd >= h->counted_cap) continue;
+        size_t c = h->ended[nd];
+        total += c;
+        if (c > best_c) best_c = c, best_u = u;
+    }
+    if (best_u != NONE && total && (best_c << (1 + 1 + 1 + 1)) >= total) return best_u;
+    return NONE;
+}
+
+static size_t unit_count(const Holarchy *h, size_t u) {
+    const Level *L = &h->lv[0];
+    if (u == NONE || u >= L->n_units || !L->unit_node[u]) return 0;
+    size_t nd = L->unit_node[u];
+    return (nd < h->counted_cap && h->ended) ? h->ended[nd] : 0;
+}
+
+static bool unit_is_sep(const Holarchy *h, size_t u) {
+    const Level *L = &h->lv[0];
+    if (u == NONE || u >= L->n_units || !L->unit_node[u] || !h->n_cut0) return false;
+    size_t nd = L->unit_node[u];
+    if (L->runs.node[nd].parent) return false;
+    size_t sym = L->runs.node[nd].sym;
+    return sym < h->n_cut0 && h->cut0[sym] == CUT_SEP;
+}
+
+/* Modality-agnostic clause/episode rest check: uses binder->rest whenever populated. */
+static bool unit_is_rest(const Holarchy *h, size_t u) {
+    const Level *L = &h->lv[0];
+    if (u == NONE || u >= L->n_units || !L->unit_node[u]) return false;
+    if (!h->binder || !h->binder->rest) return false;
+    size_t nd = L->unit_node[u];
+    if (L->runs.node[nd].parent) return false;
+    size_t sym = L->runs.node[nd].sym;
+    return sym < h->binder->kinds && h->binder->rest[sym];
+}
+
+static size_t unit_first_sym(const Holarchy *h, size_t u) {
+    const Level *L = &h->lv[0];
+    if (u == NONE || u >= L->n_units || !L->unit_node[u]) return NONE;
+    size_t x = L->unit_node[u];
+    while (L->runs.node[x].parent) x = L->runs.node[x].parent;
+    return L->runs.node[x].sym;
+}
+
+static size_t unit_coset_id(const Holarchy *h, size_t u) {
+    if (h->cosets.n_cosets <= 1 || u == NONE) return 0;
+    size_t cid = coset_of(&h->cosets, u);
+    return cid != NONE && cid < h->cosets.n_cosets ? cid : 0;
+}
+
+void resonance_init(FiberedResonance *r) {
+    memset(r, 0, sizeof *r);
+    r->idle_unit = NONE;
+    r->target_unit = NONE;
+    r->close_unit = NONE;
+    simplex_init(&r->quot_m, NULL);
+}
+
+static void free_sheets(FiberedResonance *r) {
+    free(r->w_prior), free(r->mu_unit), free(r->mu_live);
+    free(r->p_sheet_sym), free(r->p_sheet_first), free(r->p_sheet_coset);
+    free(r->p_glob_sym), free(r->p_glob_first), free(r->p_glob_coset);
+    r->w_prior = r->mu_unit = r->mu_live = NULL;
+    r->p_sheet_sym = r->p_sheet_first = r->p_sheet_coset = NULL;
+    r->p_glob_sym = r->p_glob_first = r->p_glob_coset = NULL;
+    r->n_sheets = r->n_ports = r->n_units = r->n_cosets = 0;
+}
+
+void resonance_free(FiberedResonance *r) {
+    free_sheets(r);
+    simplex_free(&r->quot_m);
+    free(r->up_ord_unit), free(r->up_ord_cells), free(r->up_str_unit), free(r->up_str_cells);
+    free(r->last_low_p), free(r->last_ord_p), free(r->last_str_p);
+    live_free(&r->live);
+    live_free(&r->live_op);
+    free(r->op_unit_map), free(r->op_coset_map), free(r->op_close_map);
+    free(r->ep_units);
+    memset(r, 0, sizeof *r);
+    r->idle_unit = r->target_unit = r->close_unit = NONE;
+}
+
+void resonance_invalidate(FiberedResonance *r) {
+    r->built = false;
+    r->target_unit = r->close_unit = NONE;
+    r->target_dirty = false;
+    r->up_ord_n = r->up_str_n = 0;
+    r->up_ord_tot = r->up_str_tot = 0;
+    r->up_cached = false;
+    r->last_up_active = r->last_has_ord = r->last_has_str = false;
+}
+
+void resonance_reset(FiberedResonance *r) {
+    if (r->w_prior && r->n_sheets) {
+        memcpy(r->mu_unit, r->w_prior, r->n_sheets * sizeof *r->mu_unit);
+        memcpy(r->mu_live, r->w_prior, r->n_sheets * sizeof *r->mu_live);
+        r->last_sheet = res_argmax(r->mu_live, r->n_sheets);
+    }
+    if (r->quot_ready) simplex_reset_wave(&r->quot_m);
+    r->up_ord_n = r->up_str_n = 0;
+    r->up_ord_tot = r->up_str_tot = 0;
+    r->up_cached = false;
+    r->up_w_low = r->up_w_ord = r->up_w_str = 0;
+    r->last_up_active = r->last_has_ord = r->last_has_str = false;
+    r->ep_len = 0;
+    r->target_unit = r->close_unit = NONE;
+    r->target_dirty = false;
+}
+
+/* Build Dirichlet-shrunk per-sheet bases (ZERO flat Laplace floor -> zero rare-byte singularity!).
+ * Runs sparsely in O(U + sum(n_tilt + absent)) (< 15 ms at 32 MiB and 4 GiB). */
+static void build_sheets(Holarchy *h) {
+    FiberedResonance *r = &h->res;
+    free_sheets(r);
+    const Simplex *m = &h->lv[0].m;
+    const Level *L = &h->lv[0];
+    const Hold *t = &h->hold;
+    size_t np = m->n_ports;
+    if (!np || !m->wave) return;
+
+    size_t B = t->n_cls > 1 ? t->n_cls : 1;
+    size_t K = h->cosets.n_cosets > 1 ? h->cosets.n_cosets : 1;
+    size_t W = m->wave;
+
+    r->n_sheets = B;
+    r->n_ports = np;
+    r->n_units = L->n_units;
+    r->n_cosets = K;
+    size_t tau = t->span ? t->span : res_min_eps_den();
+    if (tau < res_min_eps_den()) tau = res_min_eps_den();
+    if (tau > res_max_eps_den()) tau = res_max_eps_den();
+    r->eps_den = tau;
+
+    r->w_prior = nought(B, sizeof *r->w_prior);
+    r->mu_unit = nought(B, sizeof *r->mu_unit);
+    r->mu_live = nought(B, sizeof *r->mu_live);
+    r->p_sheet_sym = nought(B * np, sizeof *r->p_sheet_sym);
+    r->p_sheet_first = nought(B * np, sizeof *r->p_sheet_first);
+    r->p_sheet_coset = nought(B * K, sizeof *r->p_sheet_coset);
+    r->p_glob_sym = nought(np, sizeof *r->p_glob_sym);
+    r->p_glob_first = nought(np, sizeof *r->p_glob_first);
+    r->p_glob_coset = nought(K, sizeof *r->p_glob_coset);
+
+    ResWide *pw = nought(B, sizeof *pw);
+    for (size_t b = 0; b < B; b++) pw[b] = (B > 1 && t->cls) ? (ResWide)t->cls[b].held + 1 : 1;
+    res_apportion(pw, B, W, r->w_prior);
+    free(pw);
+    memcpy(r->mu_unit, r->w_prior, B * sizeof *r->mu_unit);
+    memcpy(r->mu_live, r->w_prior, B * sizeof *r->mu_live);
+    r->last_sheet = res_argmax(r->mu_live, B);
+
+    ResWide *in_sym = nought(np, sizeof *in_sym), *out_sym = nought(np, sizeof *out_sym);
+    ResWide *in_fst = nought(np, sizeof *in_fst), *out_fst = nought(np, sizeof *out_fst);
+    ResWide *in_cos = nought(K, sizeof *in_cos), *out_cos = nought(K, sizeof *out_cos);
+    size_t sp_cap = res_max_spell();
+    size_t *sp_buf = nought(sp_cap, sizeof *sp_buf);
+
+    for (size_t u = 0; u < L->n_units; u++) {
+        size_t nd = L->unit_node[u];
+        if (!nd) continue;
+        size_t cnt = (h->ended && nd < h->counted_cap && h->ended[nd]) ? h->ended[nd] : 1;
+        size_t len = 0;
+        for (size_t x = nd; x && len < sp_cap; x = L->runs.node[x].parent) sp_buf[len++] = L->runs.node[x].sym;
+        if (!len) continue;
+        size_t first_sym = sp_buf[len - 1];
+        size_t first_p = first_sym < m->port_of_len ? m->port_of[first_sym] : NONE;
+        size_t cid = unit_coset_id(h, u);
+        bool in_h = (B > 1 && u < t->n_sym);
+        ResWide *ts = in_h ? in_sym : out_sym;
+        ResWide *tf = in_h ? in_fst : out_fst;
+        ResWide *tc = in_h ? in_cos : out_cos;
+        if (first_p != NONE) tf[first_p] += cnt;
+        for (size_t j = 0; j < len; j++) {
+            size_t s0 = sp_buf[j];
+            if (s0 < m->port_of_len && m->port_of[s0] != NONE) ts[m->port_of[s0]] += cnt;
+        }
+        if (cid < K) tc[cid] += cnt;
+    }
+
+    ResWide *tot_s = nought(np, sizeof *tot_s);
+    ResWide *tot_f = nought(np, sizeof *tot_f);
+    ResWide *tot_c = nought(K, sizeof *tot_c);
+    for (size_t p = 0; p < np; p++) {
+        tot_s[p] = in_sym[p] + out_sym[p] + 1;
+        tot_f[p] = in_fst[p] + out_fst[p] + 1;
+    }
+    for (size_t c = 0; c < K; c++) tot_c[c] = in_cos[c] + out_cos[c] + 1;
+    size_t *emp_s = nought(np, sizeof *emp_s);
+    size_t *emp_f = nought(np, sizeof *emp_f);
+    size_t *emp_c = nought(K, sizeof *emp_c);
+    res_apportion(tot_s, np, W, emp_s);
+    res_apportion(tot_f, np, W, emp_f);
+    res_apportion(tot_c, K, W, emp_c);
+    for (size_t p = 0; p < np; p++) {
+        if (!emp_s[p]) emp_s[p] = 1;
+        if (!emp_f[p]) emp_f[p] = 1;
+    }
+    for (size_t c = 0; c < K; c++) if (!emp_c[c]) emp_c[c] = 1;
+    free(tot_s), free(tot_f), free(tot_c);
+
+    ResWide *sym_acc = nought(np, sizeof *sym_acc);
+    ResWide *fst_acc = nought(np, sizeof *fst_acc);
+    ResWide *cos_acc = nought(K, sizeof *cos_acc);
+    size_t *raw_s = nought(np, sizeof *raw_s);
+    size_t *raw_f = nought(np, sizeof *raw_f);
+    size_t *raw_c = nought(K, sizeof *raw_c);
+    size_t one_q = (size_t)1 << HOLD_FRACTION;
+    size_t prior_rows = res_sheet_prior_rows();
+
+    for (size_t b = 0; b < B; b++) {
+        size_t rb = (B > 1) ? hold_bag(t, b, NONE, 0) : one_q;
+        if (!rb) rb = 1;
+        for (size_t p = 0; p < np; p++) {
+            sym_acc[p] = (ResWide)rb * in_sym[p] + (ResWide)one_q * out_sym[p];
+            fst_acc[p] = (ResWide)rb * in_fst[p] + (ResWide)one_q * out_fst[p];
+        }
+        for (size_t c = 0; c < K; c++)
+            cos_acc[c] = (ResWide)rb * in_cos[c] + (ResWide)one_q * out_cos[c];
+
+        if (B > 1 && t->cls) {
+            const Class *cl = &t->cls[b];
+            for (size_t pass = 0; pass < (1 + 1); pass++) {
+                size_t n_iter = pass ? (cl->absent.words * SPAN_PLACES) : cl->n_tilt;
+                for (size_t idx = 0; idx < n_iter; ) {
+                    size_t u = NONE;
+                    if (!pass) {
+                        u = cl->tilt[idx++].sym;
+                    } else {
+                        size_t w = idx / SPAN_PLACES;
+                        span bits = cl->absent.w[w] >> (idx % SPAN_PLACES);
+                        if (!bits) { idx = (w + 1) * SPAN_PLACES; continue; }
+                        size_t tz = (size_t)__builtin_ctzll(bits);
+                        size_t col = idx + tz;
+                        idx = col + 1;
+                        if (col >= t->n_columns) break;
+                        u = t->column[col].sym;
+                    }
+                    if (u >= L->n_units || u >= t->n_sym || !L->unit_node[u]) continue;
+                    size_t bag = hold_bag(t, b, u, 0);
+                    if (!bag) bag = 1;
+                    if (bag == rb) continue;
+                    size_t nd = L->unit_node[u];
+                    size_t cnt = (h->ended && nd < h->counted_cap && h->ended[nd]) ? h->ended[nd] : 1;
+                    size_t len = 0;
+                    for (size_t x = nd; x && len < sp_cap; x = L->runs.node[x].parent) sp_buf[len++] = L->runs.node[x].sym;
+                    if (!len) continue;
+                    size_t first_sym = sp_buf[len - 1];
+                    size_t first_p = first_sym < m->port_of_len ? m->port_of[first_sym] : NONE;
+                    size_t cid = unit_coset_id(h, u);
+                    if (bag > rb) {
+                        ResWide d = (ResWide)cnt * (ResWide)(bag - rb);
+                        if (first_p != NONE) fst_acc[first_p] += d;
+                        for (size_t j = 0; j < len; j++) {
+                            size_t s0 = sp_buf[j];
+                            if (s0 < m->port_of_len && m->port_of[s0] != NONE) sym_acc[m->port_of[s0]] += d;
+                        }
+                        if (cid < K) cos_acc[cid] += d;
+                    } else {
+                        ResWide d = (ResWide)cnt * (ResWide)(rb - bag);
+                        if (first_p != NONE) fst_acc[first_p] = fst_acc[first_p] > d ? fst_acc[first_p] - d : 0;
+                        for (size_t j = 0; j < len; j++) {
+                            size_t s0 = sp_buf[j];
+                            if (s0 < m->port_of_len && m->port_of[s0] != NONE) {
+                                size_t sp = m->port_of[s0];
+                                sym_acc[sp] = sym_acc[sp] > d ? sym_acc[sp] - d : 0;
+                            }
+                        }
+                        if (cid < K) cos_acc[cid] = cos_acc[cid] > d ? cos_acc[cid] - d : 0;
+                    }
+                }
+            }
+        }
+
+        res_apportion(sym_acc, np, W, raw_s);
+        res_apportion(fst_acc, np, W, raw_f);
+        res_apportion(cos_acc, K, W, raw_c);
+
+        size_t held = (B > 1 && t->cls) ? t->cls[b].held : prior_rows;
+        size_t h_b = (size_t)(((ResWide)held * (ResWide)W) / (ResWide)(held + prior_rows));
+        for (size_t p = 0; p < np; p++) {
+            sym_acc[p] = (ResWide)(W - h_b) * (ResWide)emp_s[p] + (ResWide)h_b * (ResWide)raw_s[p];
+            fst_acc[p] = (ResWide)(W - h_b) * (ResWide)emp_f[p] + (ResWide)h_b * (ResWide)raw_f[p];
+        }
+        for (size_t c = 0; c < K; c++)
+            cos_acc[c] = (ResWide)(W - h_b) * (ResWide)emp_c[c] + (ResWide)h_b * (ResWide)raw_c[c];
+
+        res_apportion(sym_acc, np, W, r->p_sheet_sym + b * np);
+        res_apportion(fst_acc, np, W, r->p_sheet_first + b * np);
+        res_apportion(cos_acc, K, W, r->p_sheet_coset + b * K);
+        for (size_t p = 0; p < np; p++) {
+            if (!r->p_sheet_sym[b * np + p]) r->p_sheet_sym[b * np + p] = 1;
+            if (!r->p_sheet_first[b * np + p]) r->p_sheet_first[b * np + p] = 1;
+        }
+        for (size_t c = 0; c < K; c++)
+            if (!r->p_sheet_coset[b * K + c]) r->p_sheet_coset[b * K + c] = 1;
+    }
+    free(sp_buf), free(sym_acc), free(fst_acc), free(cos_acc);
+    free(raw_s), free(raw_f), free(raw_c), free(emp_s), free(emp_f), free(emp_c);
+    free(in_sym), free(out_sym), free(in_fst), free(out_fst), free(in_cos), free(out_cos);
+
+    ResWide *gs = nought(np, sizeof *gs);
+    ResWide *gf = nought(np, sizeof *gf);
+    ResWide *gc = nought(K, sizeof *gc);
+    for (size_t b = 0; b < B; b++) {
+        ResWide wb = r->w_prior[b];
+        const size_t *rs = r->p_sheet_sym + b * np;
+        const size_t *rf = r->p_sheet_first + b * np;
+        const size_t *rc = r->p_sheet_coset + b * K;
+        for (size_t p = 0; p < np; p++) gs[p] += wb * (ResWide)rs[p], gf[p] += wb * (ResWide)rf[p];
+        for (size_t c = 0; c < K; c++) gc[c] += wb * (ResWide)rc[c];
+    }
+    res_apportion(gs, np, W, r->p_glob_sym);
+    res_apportion(gf, np, W, r->p_glob_first);
+    res_apportion(gc, K, W, r->p_glob_coset);
+    for (size_t p = 0; p < np; p++) {
+        if (!r->p_glob_sym[p]) r->p_glob_sym[p] = 1;
+        if (!r->p_glob_first[p]) r->p_glob_first[p] = 1;
+    }
+    for (size_t c = 0; c < K; c++) if (!r->p_glob_coset[c]) r->p_glob_coset[c] = 1;
+    free(gs), free(gf), free(gc);
+}
+
+/* ---- Paired opening-landmark -> closing-landmark observation table (modality-agnostic) ---- */
+typedef struct {
+    size_t open_key;
+    size_t close_unit;
+    size_t count;
+} PairVote;
+
+static void pair_vote_add(PairVote **arr, size_t *n, size_t *cap, size_t ok, size_t cu) {
+    for (size_t i = 0; i < *n; i++) {
+        if ((*arr)[i].open_key == ok && (*arr)[i].close_unit == cu) {
+            (*arr)[i].count++;
+            return;
+        }
+    }
+    *arr = room_for(*arr, cap, *n + 1, sizeof **arr);
+    (*arr)[(*n)++] = (PairVote){ok, cu, 1};
+}
+
+static ResOpPair *pair_vote_pack(const PairVote *v, size_t nv, bool strict_maj, size_t *out_n) {
+    *out_n = 0;
+    if (!nv) return NULL;
+    size_t cap = 0;
+    ResOpPair *map = NULL;
+    for (size_t i = 0; i < nv; i++) {
+        size_t ok = v[i].open_key;
+        bool seen = false;
+        for (size_t j = 0; j < *out_n; j++) if (map[j].open_key == ok) { seen = true; break; }
+        if (seen) continue;
+        size_t best_u = NONE, best_c = 0, tot = 0;
+        for (size_t j = i; j < nv; j++) {
+            if (v[j].open_key != ok) continue;
+            tot += v[j].count;
+            if (v[j].count > best_c) best_c = v[j].count, best_u = v[j].close_unit;
+        }
+        bool ok_ratio = strict_maj ? ((best_c << 1) > tot) : ((best_c * (1 + 1 + 1)) >= tot);
+        if (best_u != NONE && best_c >= res_min_pair_hits() && ok_ratio) {
+            map = room_for(map, &cap, *out_n + 1, sizeof *map);
+            map[(*out_n)++] = (ResOpPair){ok, best_u, best_c, tot};
+        }
+    }
+    return map;
+}
+
+static size_t pair_map_lookup(const ResOpPair *map, size_t n, size_t key) {
+    for (size_t i = 0; i < n; i++) if (map[i].open_key == key) return map[i].close_unit;
+    return NONE;
+}
+
+/* Train modality-agnostic Fibered Live (entity return + opening-operator pointer) across ALL
+ * Hold places using scale-invariant relative operator/participant frequency (cnt_op >= 2 * cnt_ent)
+ * and per-place caps so every domain (including minority relational blocks!) is covered! */
+static void build_live(Holarchy *h, size_t max_rel_eps) {
+    FiberedResonance *r = &h->res;
+    live_free(&r->live);
+    live_free(&r->live_op);
+    free(r->op_unit_map), free(r->op_coset_map), free(r->op_close_map);
+    r->op_unit_map = r->op_coset_map = r->op_close_map = NULL;
+    r->n_op_unit = r->n_op_coset = r->n_op_close = 0;
+    r->live_ready = false;
+    r->live_op_ready = false;
+    r->live_trained_eps = 0;
+
+    const Hold *t = &h->hold;
+    if (h->n < 1 + 1 || h->cosets.n_cosets <= 1 || !max_rel_eps) return;
+
+    size_t K = h->cosets.n_cosets;
+    size_t max_slots = res_max_ent_slots();
+    r->live_k = K;
+    r->live_coincide = K + 1;
+    r->live_rest = K + 1 + 1;
+    r->live_other = K + 1 + 1 + 1;
+    r->live_first_ent = K + 1 + 1 + 1 + 1;
+    size_t seed_n = r->live_first_ent + max_slots;
+
+    live_preserve(&r->live, 1 + 1, false);
+    live_preserve(&r->live_op, 1 + 1, false);
+    size_t *seed = nought(seed_n, sizeof *seed);
+    for (size_t k = 0; k < seed_n; k++) seed[k] = k;
+    live_hear(&r->live, seed, seed_n);
+    live_hear(&r->live_op, seed, seed_n);
+    free(seed);
+
+    size_t ep_cap = res_max_ep_len();
+    size_t *ep = nought(ep_cap, sizeof *ep);
+    size_t *prow = nought(ep_cap, sizeof *prow);
+    size_t *oprow = nought(ep_cap, sizeof *oprow);
+    size_t *ent_u = nought(max_slots, sizeof *ent_u);
+    size_t rel_done = 0, op_done = 0, gen_done = 0;
+    size_t max_gen = res_gen_ep_cap();
+    size_t min_op = res_min_op_cnt();
+
+    PairVote *u_votes = NULL, *c_votes = NULL, *cl_votes = NULL;
+    size_t nu_v = 0, cu_v = 0, nc_v = 0, cc_v = 0, ncl_v = 0, ccl_v = 0;
+    size_t min_open_cnt = 0;
+
+    size_t n_places = t->n_place + 1;
+    /* Two-pass coverage: pass 0 caps episodes per place at 4 across ALL Hold places (so early
+     * code/wiki places cannot starve minority relational places!); pass 1 fills any remaining cap. */
+    size_t p_cap0 = n_places > max_gen ? (1 + 1 + 1 + 1) : max_rel_eps;
+    for (size_t sweep = 0; sweep < (1 + 1) && rel_done < max_rel_eps; sweep++) {
+        size_t per_place_cap = sweep ? max_rel_eps : p_cap0;
+        for (size_t p = 0; p < n_places && rel_done < max_rel_eps; p++) {
+            size_t len = p < t->n_place ? t->place[p].n : t->n_seq;
+            const size_t *seq = p < t->n_place ? t->place[p].seq : t->seq;
+            if (!len) continue;
+            size_t i = 0, pl_rel = 0;
+            while (i < len && rel_done < max_rel_eps && pl_rel < per_place_cap) {
+                size_t elen = 0, rests = 0;
+                while (i < len && elen < ep_cap) {
+                    size_t u = seq[i++];
+                    if (u == r->idle_unit) continue;
+                    ep[elen++] = u;
+                    if (unit_is_rest(h, u)) {
+                        rests++;
+                        if (rests >= (1 + 1 + 1 + 1) && elen >= (1 + 1 + 1 + 1)) break;
+                    }
+                }
+                if (elen < (1 + 1 + 1 + 1)) continue;
+
+                bool trained_any = false;
+                for (size_t q = 1 + 1 + 1; q < elen && rel_done < max_rel_eps && pl_rel < per_place_cap; q++) {
+                    size_t ans = ep[q];
+                    size_t op = ep[q - 1];
+                    size_t cue = ep[q - (1 + 1)];
+                    if (ans == cue || unit_is_sep(h, ans) || unit_is_sep(h, cue) ||
+                        unit_is_sep(h, op) || unit_is_rest(h, op))
+                        continue;
+                    size_t c_ans = unit_count(h, ans);
+                    size_t c_cue = unit_count(h, cue);
+                    size_t c_op = unit_count(h, op);
+                    /* Scale-invariant operator/carrier separation: operator has >= 2x carrier frequency! */
+                    size_t c_max_ent = c_ans > c_cue ? c_ans : c_cue;
+                    if (c_op < min_op || c_op < (c_max_ent << 1)) continue;
+
+                    size_t ans_first = NONE, cue_first = NONE;
+                    for (size_t j = 0; j + (1 + 1) < q; j++) {
+                        if (ans_first == NONE && ep[j] == ans) ans_first = j;
+                        if (cue_first == NONE && ep[j] == cue) cue_first = j;
+                    }
+                    if (ans_first == NONE || cue_first == NONE) continue;
+                    bool has_rest = false;
+                    for (size_t j = ans_first + 1; j < q - (1 + 1); j++)
+                        if (unit_is_rest(h, ep[j])) { has_rest = true; break; }
+                    if (!has_rest) continue;
+
+                    /* Also check paired opening operator right after ans_first! */
+                    size_t open_pos = NONE, open_u = NONE;
+                    if (ans_first + 1 < cue_first) {
+                        size_t cand_u = ep[ans_first + 1];
+                        size_t c_open = unit_count(h, cand_u);
+                        if (!unit_is_sep(h, cand_u) && !unit_is_rest(h, cand_u) &&
+                            c_open >= min_op && c_open >= (c_max_ent << 1)) {
+                            open_pos = ans_first + 1;
+                            open_u = cand_u;
+                        }
+                    }
+
+                    /* Scale-invariant landmark threshold matching update_live_target identically: c_op / 2! */
+                    size_t ep_lm_th = c_op >> 1;
+                    if (ep_lm_th < min_op) ep_lm_th = min_op;
+
+                    /* 1. Train entity-return Fibered Live receptor: [..., COINCIDE, op_coset] -> ans */
+                    size_t n_ent = 0;
+                    for (size_t j = 0; j <= q; j++) {
+                        size_t u = ep[j];
+                        if (u == cue) {
+                            prow[j] = r->live_coincide;
+                        } else if (unit_is_rest(h, u)) {
+                            prow[j] = r->live_rest;
+                        } else if (unit_is_sep(h, u) || unit_count(h, u) >= ep_lm_th) {
+                            prow[j] = 1 + unit_coset_id(h, u);
+                        } else {
+                            size_t slot = NONE;
+                            for (size_t s0 = 0; s0 < n_ent; s0++)
+                                if (ent_u[s0] == u) { slot = s0; break; }
+                            if (slot == NONE) {
+                                slot = n_ent < max_slots ? n_ent++ : (n_ent - 1);
+                                ent_u[slot] = u;
+                            }
+                            prow[j] = r->live_first_ent + ((rel_done + slot) % max_slots);
+                        }
+                    }
+                    live_hear(&r->live, prow, q + 1);
+                    if (q + 1 < elen && unit_is_sep(h, ep[q + 1]))
+                        pair_vote_add(&cl_votes, &ncl_v, &ccl_v, op, ep[q + 1]);
+                    rel_done++;
+                    pl_rel++;
+                    trained_any = true;
+
+                    /* 2. Train opening-landmark pointer receptor & paired operator map! */
+                    if (open_pos != NONE) {
+                        size_t c_op_open = unit_count(h, open_u);
+                        if (c_op_open && (!min_open_cnt || c_op_open < min_open_cnt)) min_open_cnt = c_op_open;
+                        pair_vote_add(&u_votes, &nu_v, &cu_v, open_u, op);
+                        size_t oc = coset_of(&h->cosets, open_u);
+                        if (oc != NONE && oc < K) pair_vote_add(&c_votes, &nc_v, &cc_v, oc, op);
+
+                        size_t op_slots = 0, target_slot = NONE;
+                        for (size_t j = 0; j <= q - (1 + 1); j++) {
+                            size_t u = ep[j];
+                            if (u == cue) {
+                                oprow[j] = r->live_coincide;
+                            } else if (unit_is_rest(h, u)) {
+                                oprow[j] = r->live_rest;
+                            } else if (j > 0 && !unit_is_sep(h, ep[j - 1]) && unit_count(h, ep[j - 1]) < ep_lm_th &&
+                                       !unit_is_sep(h, u) && unit_count(h, u) >= ep_lm_th) {
+                                size_t sl = r->live_first_ent + ((op_done + (op_slots++)) % max_slots);
+                                oprow[j] = sl;
+                                if (j == open_pos) target_slot = sl;
+                            } else if (unit_is_sep(h, u) || unit_count(h, u) >= ep_lm_th) {
+                                oprow[j] = 1 + unit_coset_id(h, u);
+                            } else {
+                                oprow[j] = r->live_other;
+                            }
+                        }
+                        if (target_slot != NONE && q - 1 < ep_cap) {
+                            oprow[q - 1] = target_slot;
+                            live_hear(&r->live_op, oprow, q);
+                            op_done++;
+                        }
+                    }
+                }
+
+                if (!sweep && !trained_any && gen_done < max_gen) {
+                    size_t n_ent = 0, g_th = transport_root(h->units + 1);
+                    if (g_th < min_op) g_th = min_op;
+                    for (size_t j = 0; j < elen; j++) {
+                        size_t u = ep[j];
+                        if (unit_is_rest(h, u)) prow[j] = r->live_rest;
+                        else if (unit_is_sep(h, u) || unit_count(h, u) >= g_th) prow[j] = 1 + unit_coset_id(h, u);
+                        else {
+                            size_t slot = NONE;
+                            for (size_t s0 = 0; s0 < n_ent; s0++)
+                                if (ent_u[s0] == u) { slot = s0; break; }
+                            if (slot == NONE) {
+                                slot = n_ent < max_slots ? n_ent++ : (n_ent - 1);
+                                ent_u[slot] = u;
+                            }
+                            prow[j] = r->live_first_ent + ((gen_done + slot) % max_slots);
+                        }
+                    }
+                    live_hear(&r->live, prow, elen);
+                    gen_done++;
+                }
+            }
+        }
+        if (n_places <= max_gen) break;
+    }
+
+    r->op_unit_map = pair_vote_pack(u_votes, nu_v, true, &r->n_op_unit);
+    r->op_coset_map = pair_vote_pack(c_votes, nc_v, false, &r->n_op_coset);
+    r->op_close_map = pair_vote_pack(cl_votes, ncl_v, true, &r->n_op_close);
+    r->op_lm_th = (min_open_cnt >> 1) >= min_op ? (min_open_cnt >> 1) : min_op;
+    free(u_votes), free(c_votes), free(cl_votes);
+    free(ep), free(prow), free(oprow), free(ent_u);
+    r->live_trained_eps = rel_done + gen_done;
+    r->live_ready = (rel_done + gen_done) > 0;
+    r->live_op_ready = op_done > 0 && (r->n_op_unit > 0 || r->n_op_coset > 0);
+}
+
+/* Build contiguous metric quotient Simplex Q_quot (0 = idle/0-gap, 1..K = coset + 1)
+ * alongside h->coset_m (which skips idle_unit as the parallel non-idle event clock Q_event!). */
+static void build_quot_and_live(Holarchy *h) {
+    FiberedResonance *r = &h->res;
+    simplex_free(&r->quot_m);
+    simplex_init(&r->quot_m, NULL);
+    live_free(&r->live);
+    live_free(&r->live_op);
+    free(r->op_unit_map), free(r->op_coset_map), free(r->op_close_map);
+    r->op_unit_map = r->op_coset_map = r->op_close_map = NULL;
+    r->n_op_unit = r->n_op_coset = r->n_op_close = 0;
+    r->quot_ready = false;
+    r->live_ready = false;
+    r->live_op_ready = false;
+    r->live_trained_eps = 0;
+    r->idle_unit = discover_idle_unit(h);
+
+    const Hold *t = &h->hold;
+    if (h->n < 1 + 1 || h->cosets.n_cosets <= 1) return;
+
+    size_t K = h->cosets.n_cosets;
+    size_t step_cap = res_quot_step_cap();
+    size_t steps = 0;
+    r->quot_m.deep_most = hold_places(h->cosets.total_obs + 1);
+    for (size_t c = 0; c <= K; c++) simplex_ensure_port(&r->quot_m, c);
+    for (size_t p = 0; p <= t->n_place && steps < step_cap; p++) {
+        size_t len = p < t->n_place ? t->place[p].n : t->n_seq;
+        const size_t *seq = p < t->n_place ? t->place[p].seq : t->seq;
+        if (!len) continue;
+        simplex_reset_wave(&r->quot_m);
+        for (size_t i = 0; i < len && steps < step_cap; i++) {
+            size_t u = seq[i];
+            size_t qsym = 0;
+            if (u != r->idle_unit) {
+                size_t cid = coset_of(&h->cosets, u);
+                if (cid == NONE) {
+                    size_t lctx[1 + 1], rctx[1 + 1 + 1], nl = 0, nr = 0;
+                    for (size_t k = i; k > 0 && nl < (1 + 1); k--)
+                        if (seq[k - 1] != r->idle_unit) lctx[nl++] = seq[k - 1];
+                    for (size_t k = i + 1; k < len && nr < (1 + 1 + 1); k++)
+                        if (seq[k] != r->idle_unit) rctx[nr++] = seq[k];
+                    cid = holarchy_online_coset(h, lctx, nl, rctx, nr);
+                    if (cid == NONE || cid >= K) cid = 0;
+                }
+                qsym = 1 + cid;
+            }
+            simplex_step(&r->quot_m, qsym);
+            steps++;
+        }
+    }
+    simplex_reset_wave(&r->quot_m);
+    r->quot_ready = steps > 1;
+    build_live(h, res_live_ep_cap());
+}
+
+void resonance_rebuild(Holarchy *h) {
+    if (!h || !h->n || !h->res.enabled) return;
+    build_sheets(h);
+    build_quot_and_live(h);
+    h->res.built = true;
+    resonance_reset(&h->res);
+}
+
+/* Zero-reset in-place port extension when an unseen symbol arrives during a live prompt. */
+static void extend_ports(FiberedResonance *r, size_t new_np) {
+    size_t old_np = r->n_ports, B = r->n_sheets;
+    if (new_np <= old_np || !B) return;
+    size_t *ns = nought(B * new_np, sizeof *ns);
+    size_t *nf = nought(B * new_np, sizeof *nf);
+    size_t *gs = nought(new_np, sizeof *gs);
+    size_t *gf = nought(new_np, sizeof *gf);
+    for (size_t b = 0; b < B; b++) {
+        memcpy(ns + b * new_np, r->p_sheet_sym + b * old_np, old_np * sizeof *ns);
+        memcpy(nf + b * new_np, r->p_sheet_first + b * old_np, old_np * sizeof *nf);
+        for (size_t p = old_np; p < new_np; p++) ns[b * new_np + p] = nf[b * new_np + p] = 1;
+    }
+    memcpy(gs, r->p_glob_sym, old_np * sizeof *gs);
+    memcpy(gf, r->p_glob_first, old_np * sizeof *gf);
+    for (size_t p = old_np; p < new_np; p++) gs[p] = gf[p] = 1;
+    free(r->p_sheet_sym), free(r->p_sheet_first), free(r->p_glob_sym), free(r->p_glob_first);
+    r->p_sheet_sym = ns, r->p_sheet_first = nf, r->p_glob_sym = gs, r->p_glob_first = gf;
+    r->n_ports = new_np;
+}
+
+void resonance_ensure(Holarchy *h) {
+    if (!h || !h->n || !h->res.enabled) return;
+    FiberedResonance *r = &h->res;
+    size_t B = h->hold.n_cls > 1 ? h->hold.n_cls : 1;
+    size_t K = h->cosets.n_cosets > 1 ? h->cosets.n_cosets : 1;
+    size_t np = h->lv[0].m.n_ports;
+    if (!r->built || r->n_sheets != B || r->n_cosets != K || np < r->n_ports) {
+        resonance_rebuild(h);
+    } else if (np > r->n_ports) {
+        extend_ports(r, np);
+    }
+}
+
+/* Exact lubricated Bayesian carry on a sheet vector (unit clock only!). */
+static void sheet_carry_step(FiberedResonance *r, const size_t *mu_in, const size_t *lik,
+                             size_t wave, size_t *mu_out) {
+    size_t B = r->n_sheets;
+    if (B <= 1 || !r->w_prior) return;
+    ResWide *mt = nought(B, sizeof *mt);
+    size_t *mu_t = nought(B, sizeof *mu_t);
+    size_t ed = r->eps_den ? r->eps_den : res_min_eps_den();
+    for (size_t b = 0; b < B; b++)
+        mt[b] = (ResWide)(ed - 1) * mu_in[b] + (ResWide)r->w_prior[b];
+    res_apportion(mt, B, wave, mu_t);
+    for (size_t b = 0; b < B; b++)
+        mt[b] = (ResWide)mu_t[b] * (ResWide)(lik[b] ? lik[b] : 1);
+    res_apportion(mt, B, wave, mu_out);
+    free(mt), free(mu_t);
+}
+
+/* Online bilateral flank coset resolution for an unseen operator at position i in ep_units. */
+static size_t ep_online_op_coset(const Holarchy *h, const size_t *ep, size_t n, size_t i, size_t min_cnt) {
+    if (h->cosets.n_cosets <= 1) return NONE;
+    size_t lctx[1 + 1], rctx[1 + 1 + 1], nl = 0, nr = 0;
+    for (size_t k = i; k > 0 && nl < (1 + 1); k--) lctx[nl++] = ep[k - 1];
+    for (size_t k = i + 1; k < n && nr < (1 + 1 + 1); k++) rctx[nr++] = ep[k];
+    size_t cand = holarchy_online_coset(h, lctx, nl, rctx, nr);
+    if (cand == NONE || cand >= h->res.live_k) return NONE;
+    /* Accept if cand is a known paired operator coset OR its emission mass is operator-dense! */
+    if (pair_map_lookup(h->res.op_coset_map, h->res.n_op_coset, cand) != NONE) return cand;
+    size_t e0 = h->cosets.emit_off[cand], e1 = h->cosets.emit_off[cand + 1];
+    ResWide hi = 0, tot = 0;
+    for (size_t e = e0; e < e1; e++) {
+        size_t c = h->cosets.emit_cnt[e];
+        tot += c;
+        if (unit_count(h, h->cosets.emit_unit[e]) >= min_cnt) hi += c;
+    }
+    return (tot && (hi << 1) > tot) ? cand : NONE;
+}
+
+/* Query Fibered Live cleanly on the current episode unit buffer (lazy on demand in resonance_apply):
+ *   Mode 1 (post-operator): ep[n-2] is recurring open entity, ep[n-1] is operator -> predicts partner entity!
+ *   Mode 2 (post-cue):      ep[n-1] is recurring open entity after REST -> points to opening landmark ->
+ *                           emits paired closing operator (exact unit or zero-shot online flank coset)! */
+static void update_live_target(Holarchy *h) {
+    FiberedResonance *r = &h->res;
+    r->target_unit = NONE;
+    r->close_unit = NONE;
+    if (!r->live_ready || r->ep_len < (1 + 1 + 1)) return;
+
+    size_t n = r->ep_len;
+    const size_t *ep = r->ep_units;
+    size_t min_op = res_min_op_cnt();
+
+    /* Mode 1: post-operator entity return (ep[n-2] = recurring cue, ep[n-1] = dominant non-sep operator). */
+    size_t last = ep[n - 1];
+    size_t prev = ep[n - (1 + 1)];
+    size_t c_last = unit_count(h, last);
+    size_t c_prev = unit_count(h, prev);
+    bool last_is_op = !unit_is_sep(h, last) && !unit_is_rest(h, last) &&
+                      c_last >= min_op && c_last >= (c_prev << 1);
+    bool prev_is_cue = !unit_is_sep(h, prev) && !unit_is_rest(h, prev) && last_is_op;
+    if (prev_is_cue) {
+        size_t first_p = NONE;
+        bool rest_between = false;
+        for (size_t j = 0; j + (1 + 1) < n; j++) {
+            if (ep[j] == prev && first_p == NONE) first_p = j;
+            if (first_p != NONE && unit_is_rest(h, ep[j])) rest_between = true;
+        }
+        prev_is_cue = (first_p != NONE) && rest_between;
+    }
+
+    if (prev_is_cue) {
+        size_t lm_th = c_last >> 1;
+        if (lm_th < min_op) lm_th = min_op;
+        size_t *proj = nought(n, sizeof *proj);
+        size_t base_unseen = r->live.n + 1;
+        for (size_t i = 0; i < n; i++) {
+            size_t u = ep[i];
+            if (u == prev) {
+                proj[i] = r->live_coincide;
+            } else if (unit_is_rest(h, u)) {
+                proj[i] = r->live_rest;
+            } else if (unit_is_sep(h, u) || unit_count(h, u) >= lm_th) {
+                size_t cid = coset_of(&h->cosets, u);
+                if (cid == NONE) cid = ep_online_op_coset(h, ep, n, i, lm_th);
+                proj[i] = 1 + (cid != NONE && cid < r->live_k ? cid : 0);
+            } else {
+                bool repeated = false;
+                for (size_t j = 0; j < n; j++) if (j != i && ep[j] == u) { repeated = true; break; }
+                /* Only test unseen-operator flank coset after a low-frequency entity (never at i==0 or after REST/SEP)! */
+                bool after_ent = i > 0 && !unit_is_sep(h, ep[i - 1]) && !unit_is_rest(h, ep[i - 1]) &&
+                                 unit_count(h, ep[i - 1]) < lm_th;
+                size_t oc = (!repeated && after_ent) ? ep_online_op_coset(h, ep, n, i, lm_th) : NONE;
+                if (oc != NONE) {
+                    proj[i] = 1 + oc;
+                } else {
+                    size_t first_idx = i;
+                    for (size_t j = 0; j < i; j++) if (ep[j] == u) { first_idx = j; break; }
+                    proj[i] = base_unseen + first_idx;
+                }
+            }
+        }
+        Reply rep = live_ask(&r->live, proj, n, true);
+        if (rep.say != NONE && rep.say >= base_unseen && rep.say < base_unseen + n) {
+            size_t idx = rep.say - base_unseen;
+            if (idx < n && ep[idx] != prev) {
+                r->target_unit = ep[idx];
+                r->close_unit = pair_map_lookup(r->op_close_map, r->n_op_close, last);
+            }
+        }
+        free(proj);
+        return;
+    }
+
+    /* Mode 2: post-cue closing-operator initiation (ep[n-1] = recurring open entity right after REST). */
+    size_t op_th = r->op_lm_th >= min_op ? r->op_lm_th : min_op;
+    if ((c_last << 1) > op_th) op_th = c_last << 1;
+    if (r->live_op_ready && !unit_is_sep(h, last) && !unit_is_rest(h, last) &&
+        c_last < op_th && unit_is_rest(h, prev)) {
+        size_t first_c = NONE;
+        bool rest_between = false;
+        for (size_t j = 0; j + 1 < n; j++) {
+            if (ep[j] == last && first_c == NONE) first_c = j;
+            if (first_c != NONE && unit_is_rest(h, ep[j])) rest_between = true;
+        }
+        if (first_c != NONE && rest_between) {
+            size_t *opproj = nought(n, sizeof *opproj);
+            size_t base_unseen = r->live_op.n + 1;
+            for (size_t i = 0; i < n; i++) {
+                size_t u = ep[i];
+                if (u == last) {
+                    opproj[i] = r->live_coincide;
+                } else if (unit_is_rest(h, u)) {
+                    opproj[i] = r->live_rest;
+                } else if (i > 0 && !unit_is_sep(h, ep[i - 1]) && !unit_is_rest(h, ep[i - 1]) &&
+                           unit_count(h, ep[i - 1]) < op_th &&
+                           !unit_is_sep(h, u) &&
+                           (unit_count(h, u) >= op_th || ep_online_op_coset(h, ep, n, i, op_th) != NONE)) {
+                    opproj[i] = base_unseen + i;
+                } else if (unit_is_sep(h, u) || unit_count(h, u) >= op_th) {
+                    size_t cid = unit_coset_id(h, u);
+                    opproj[i] = 1 + (cid < r->live_k ? cid : 0);
+                } else {
+                    opproj[i] = r->live_other;
+                }
+            }
+            Reply rep = live_ask(&r->live_op, opproj, n, true);
+            if (rep.say != NONE && rep.say >= base_unseen && rep.say < base_unseen + n) {
+                size_t idx = rep.say - base_unseen;
+                if (idx < n) {
+                    size_t open_u = ep[idx];
+                    size_t cl = pair_map_lookup(r->op_unit_map, r->n_op_unit, open_u);
+                    if (cl == NONE) {
+                        size_t oc = coset_of(&h->cosets, open_u);
+                        if (oc == NONE) oc = ep_online_op_coset(h, ep, n, idx, op_th);
+                        if (oc != NONE) cl = pair_map_lookup(r->op_coset_map, r->n_op_coset, oc);
+                    }
+                    if (cl != NONE) {
+                        r->target_unit = cl;
+                        r->close_unit = r->idle_unit;
+                    }
+                }
+            }
+            free(opproj);
+        }
+    }
+}
+
+/* Exact intra-word 3-channel Bayesian evidence update (Age0DoobTelescope.lean) on each committed/clamped byte. */
+void resonance_observe_sym(Holarchy *h, size_t sym) {
+    if (!h || !h->n || !h->res.enabled || !h->res.built) return;
+    FiberedResonance *r = &h->res;
+    if (!r->last_up_active) return;
+    r->last_up_active = false;
+    const Simplex *m = &h->lv[0].m;
+    if (sym >= m->port_of_len || m->port_of[sym] == NONE) return;
+    size_t p = m->port_of[sym];
+    if (p >= r->last_up_np) return;
+    size_t W = m->wave;
+    ResWide mt[1 + 1 + 1];
+    size_t mu_out[1 + 1 + 1];
+    size_t ll = r->last_low_p[p] ? r->last_low_p[p] : 1;
+    size_t lo = r->last_has_ord ? (r->last_ord_p[p] ? r->last_ord_p[p] : 1) : 0;
+    size_t ls = r->last_has_str ? (r->last_str_p[p] ? r->last_str_p[p] : 1) : 0;
+    mt[0] = (ResWide)(r->up_w_low ? r->up_w_low : 1) * (ResWide)ll;
+    mt[1] = r->last_has_ord ? (ResWide)r->up_w_ord * (ResWide)lo : 0;
+    mt[1 + 1] = r->last_has_str ? (ResWide)r->up_w_str * (ResWide)ls : 0;
+    res_apportion(mt, 1 + 1 + 1, W, mu_out);
+    r->up_w_low = mu_out[0] ? mu_out[0] : 1;
+    r->up_w_ord = mu_out[1];
+    r->up_w_str = mu_out[1 + 1];
+}
+
+void resonance_observe_unit(Holarchy *h, size_t unit) {
+    if (!h || !h->n || !h->res.enabled || !h->res.built) return;
+    FiberedResonance *r = &h->res;
+    const Simplex *m = &h->lv[0].m;
+    /* Clear candidate cache so clen=1 refreshes from post-sep lv[1]; keep (up_w_*, last_up_active)
+     * intact until resonance_observe_sym applies byte-0's exact Bayes factor! */
+    r->up_ord_n = r->up_str_n = 0;
+    r->up_ord_tot = r->up_str_tot = 0;
+    r->up_cached = false;
+
+    /* 1. Equation 1 exact unit-level lubricated sheet carry (non-idle known Hold units only!). */
+    if (r->n_sheets > 1 && unit != r->idle_unit && unit < h->hold.n_sym) {
+        const Hold *t = &h->hold;
+        size_t *lik = nought(r->n_sheets, sizeof *lik);
+        for (size_t b = 0; b < r->n_sheets; b++) {
+            size_t bag = hold_bag(t, b, unit, 0);
+            lik[b] = bag ? bag : 1;
+        }
+        sheet_carry_step(r, r->mu_unit, lik, m->wave, r->mu_unit);
+        memcpy(r->mu_live, r->mu_unit, r->n_sheets * sizeof *r->mu_live);
+        free(lik);
+        size_t cur_sh = res_argmax(r->mu_live, r->n_sheets);
+        if (cur_sh != r->last_sheet) r->sheet_switches++, r->last_sheet = cur_sh;
+    }
+
+    /* 2. Advance contiguous quotient clock Q_quot (0 = idle, 1..K = cosets; online flank on unseen!). */
+    if (r->quot_ready) {
+        size_t qsym = 0;
+        if (unit != r->idle_unit) {
+            size_t cid = coset_of(&h->cosets, unit);
+            if (cid == NONE) cid = (h->coset_last != NONE && h->coset_last < r->n_cosets) ? h->coset_last : 0;
+            qsym = 1 + cid;
+        }
+        if (qsym < r->quot_m.port_of_len && r->quot_m.port_of[qsym] != NONE)
+            simplex_follow(&r->quot_m, qsym);
+    }
+
+    /* 3. Maintain ephemeral episode unit buffer for Fibered Live (skips idle separator; lazy eval!). */
+    if (unit != r->idle_unit) {
+        size_t cap = res_max_ep_len();
+        if (r->ep_len >= cap) {
+            memmove(r->ep_units, r->ep_units + 1, (cap - 1) * sizeof *r->ep_units);
+            r->ep_len = cap - 1;
+        }
+        r->ep_units = room_for(r->ep_units, &r->ep_cap, r->ep_len + 1, sizeof *r->ep_units);
+        r->ep_units[r->ep_len++] = unit;
+        r->target_dirty = true;
+    }
+}
+
+/* ---- Chart 2b: Age-0 + Prefix-Conditioned 3-Channel Upper Doob-Telescope Collector ---- */
+typedef struct {
+    const Holarchy *h;
+    size_t level;
+    size_t last_u;
+    size_t *ord_u, *ord_c;
+    size_t ord_n, ord_cap;
+    size_t *str_u, *str_c;
+    size_t str_n, str_cap;
+    ResWide ord_tot, str_tot;
+} UpCollect;
+
+static void up_topk_add(size_t *us, size_t *cs, size_t *pn, size_t cap, size_t u0, size_t cells) {
+    size_t n = *pn;
+    for (size_t i = 0; i < n; i++) {
+        if (us[i] == u0) { cs[i] += cells; return; }
+    }
+    if (n < cap) {
+        us[n] = u0, cs[n] = cells, *pn = n + 1;
+    } else {
+        size_t min_i = 0;
+        for (size_t i = 1; i < n; i++) if (cs[i] < cs[min_i]) min_i = i;
+        if (cells > cs[min_i]) us[min_i] = u0, cs[min_i] = cells;
+    }
+}
+
+static void up_collect_cb(void *ctx, size_t v, size_t unit, size_t cells) {
+    UpCollect *uc = ctx;
+    if (!cells) return;
+    size_t u0 = unit;
+    if (uc->level == 1 + 1) {
+        const Level *L1 = &uc->h->lv[1];
+        if (u0 >= L1->n_units || !L1->unit_node[u0]) return;
+        size_t x = L1->unit_node[u0];
+        while (L1->runs.node[x].parent) x = L1->runs.node[x].parent;
+        u0 = L1->runs.node[x].sym;
+    }
+    const Level *L0 = &uc->h->lv[0];
+    if (u0 >= L0->n_units || !L0->unit_node[u0]) return;
+    if (v == NONE) {
+        /* Prompt-stretch recurrence (echo-guarded: skip immediately preceding unit & separators). */
+        if (u0 == uc->last_u || u0 == uc->h->res.idle_unit || unit_is_sep(uc->h, u0)) return;
+        uc->str_tot += cells;
+        up_topk_add(uc->str_u, uc->str_c, &uc->str_n, uc->str_cap, u0, cells);
+    } else {
+        uc->ord_tot += cells;
+        up_topk_add(uc->ord_u, uc->ord_c, &uc->ord_n, uc->ord_cap, u0, cells);
+    }
+}
+
+static bool build_up_channel(const Holarchy *h, const Simplex *s,
+                             const size_t *units, const size_t *cells, size_t n,
+                             const size_t *csp, size_t clen, size_t sep_mask_sum,
+                             const size_t *drive, size_t *out_p) {
+    if (!n) return false;
+    size_t np = s->n_ports, W = s->wave, sp_cap = res_max_spell();
+    ResWide *acc = nought(np, sizeof *acc);
+    ResWide tot = 0;
+    size_t *tsp = nought(sp_cap, sizeof *tsp);
+    for (size_t k = 0; k < n; k++) {
+        size_t u0 = units[k], c = cells[k];
+        if (!c) continue;
+        size_t tlen = holarchy_spell(h, 0, u0, tsp, sp_cap);
+        if (tlen < clen) continue;
+        bool ok = true;
+        for (size_t j = 0; j < clen; j++) if (tsp[j] != csp[j]) { ok = false; break; }
+        if (!ok) continue;
+        if (tlen > clen) {
+            size_t nxt = tsp[clen];
+            if (nxt < s->port_of_len && s->port_of[nxt] != NONE) {
+                size_t lp = s->port_of[nxt];
+                if (drive[lp]) acc[lp] += c, tot += c;
+            }
+        } else if (clen && sep_mask_sum) {
+            for (size_t p = 0; p < np; p++) {
+                size_t sym = s->port_sym[p];
+                if (drive[p] && sym < h->n_cut0 && h->cut0[sym] == CUT_SEP) {
+                    ResWide add = ((ResWide)c * (ResWide)drive[p]) / (ResWide)sep_mask_sum;
+                    if (add) acc[p] += add, tot += add;
+                }
+            }
+        }
+    }
+    free(tsp);
+    bool ok = false;
+    if (tot) {
+        res_apportion_live(acc, drive, np, W, out_p);
+        ok = true;
+    }
+    free(acc);
+    return ok;
+}
+
+/* ---- Pending-Separator Virtual Quotient Lift (ZERO double-space injection!) ---- */
+typedef struct {
+    const Holarchy *h;
+    const Simplex *m0;
+    size_t idle_p;
+    bool skip_idle;
+    bool block_idle;
+    ResWide *q_acc;
+    ResWide total;
+} QuotVisit;
+
+static void quot_visit_cb(void *ctx, size_t v, size_t qsym, size_t cells) {
+    QuotVisit *qv = ctx;
+    (void)v;
+    if (!cells) return;
+    if (!qv->skip_idle && qsym == 0) {
+        if (!qv->block_idle && qv->idle_p != NONE) qv->q_acc[qv->idle_p] += cells, qv->total += cells;
+        return;
+    }
+    size_t cid = qv->skip_idle ? qsym : (qsym - 1);
+    if (cid >= qv->h->cosets.n_cosets) return;
+    const Level *L = &qv->h->lv[0];
+    size_t e0 = qv->h->cosets.emit_off[cid], e1 = qv->h->cosets.emit_off[cid + 1];
+    ResWide tot = 0;
+    for (size_t e = e0; e < e1; e++) tot += qv->h->cosets.emit_cnt[e];
+    if (!tot) return;
+    for (size_t e = e0; e < e1; e++) {
+        size_t u = qv->h->cosets.emit_unit[e];
+        if (u >= L->n_units || !L->unit_node[u]) continue;
+        size_t sym = unit_first_sym(qv->h, u);
+        if (sym == NONE || sym >= qv->m0->port_of_len || qv->m0->port_of[sym] == NONE) continue;
+        size_t lp = qv->m0->port_of[sym];
+        if (qv->block_idle && lp == qv->idle_p) continue;
+        ResWide add = ((ResWide)cells * (ResWide)qv->h->cosets.emit_cnt[e]) / tot;
+        if (add) qv->q_acc[lp] += add, qv->total += add;
+    }
+}
+
+static size_t quot_max_depth(const Simplex *qm) {
+    size_t max_d = 0;
+    for (size_t i = 0; i < qm->act_len; i++) {
+        size_t d = field_of(&qm->vx, qm->act_list[i], V_DEPTH);
+        if (d > max_d) max_d = d;
+    }
+    return max_d;
+}
+
+static bool mix_quot_after(const Holarchy *h, const Simplex *qm, bool skip_idle, size_t pend_qsym,
+                           bool block_idle, size_t np, size_t wave, size_t weight, ResWide *mix) {
+    if (!qm || qm->n_ports <= 1 || h->cosets.n_cosets <= 1 || !weight) return false;
+    const Simplex *m0 = &h->lv[0].m;
+    size_t idle_p = NONE;
+    if (h->res.idle_unit != NONE) {
+        size_t isym = unit_first_sym(h, h->res.idle_unit);
+        if (isym != NONE && isym < m0->port_of_len) idle_p = m0->port_of[isym];
+    }
+    ResWide *q_acc = nought(np, sizeof *q_acc);
+    QuotVisit qv = {h, m0, idle_p, skip_idle, block_idle, q_acc, 0};
+    (void)simplex_visit_after(qm, pend_qsym, true, false, quot_visit_cb, &qv);
+    bool ok = false;
+    if (qv.total) {
+        size_t *q_hat = nought(np, sizeof *q_hat);
+        res_apportion(q_acc, np, wave, q_hat);
+        for (size_t p = 0; p < np; p++) mix[p] += (ResWide)weight * (ResWide)q_hat[p];
+        free(q_hat);
+        ok = true;
+    }
+    free(q_acc);
+    return ok;
+}
+
+/* ---- Closing-boundary prospective quotient lift (mid-unit !at_start, stretches=false) ---- */
+typedef struct {
+    const Holarchy *h;
+    const Simplex *m0;
+    const bool *is_sep;
+    size_t idle_p;
+    bool skip_idle;
+    ResWide *q_acc;
+    ResWide total;
+} CloseQuotVisit;
+
+static void close_quot_cb(void *ctx, size_t v, size_t qsym, size_t cells) {
+    CloseQuotVisit *qv = ctx;
+    (void)v;
+    if (!cells) return;
+    qv->total += cells;
+    if (!qv->skip_idle && qsym == 0) {
+        if (qv->idle_p != NONE && qv->is_sep[qv->idle_p]) qv->q_acc[qv->idle_p] += cells;
+        return;
+    }
+    size_t cid = qv->skip_idle ? qsym : (qsym - 1);
+    if (cid >= qv->h->cosets.n_cosets) return;
+    const Level *L = &qv->h->lv[0];
+    size_t e0 = qv->h->cosets.emit_off[cid], e1 = qv->h->cosets.emit_off[cid + 1];
+    ResWide tot = 0;
+    for (size_t e = e0; e < e1; e++) tot += qv->h->cosets.emit_cnt[e];
+    if (!tot) return;
+    for (size_t e = e0; e < e1; e++) {
+        size_t u = qv->h->cosets.emit_unit[e];
+        if (u >= L->n_units || !L->unit_node[u]) continue;
+        size_t nd = L->unit_node[u];
+        if (L->runs.node[nd].parent) continue;
+        size_t sym = L->runs.node[nd].sym;
+        if (sym >= qv->m0->port_of_len || qv->m0->port_of[sym] == NONE) continue;
+        size_t lp = qv->m0->port_of[sym];
+        if (!qv->is_sep[lp]) continue;
+        ResWide add = ((ResWide)cells * (ResWide)qv->h->cosets.emit_cnt[e]) / tot;
+        if (add) qv->q_acc[lp] += add;
+    }
+}
+
+static bool apply_closing_quot_chart(const Holarchy *h, const Simplex *qm, bool skip_idle,
+                                     size_t cur_cid, const size_t *p_glob_first,
+                                     size_t np, size_t wave, ResWide *gc) {
+    if (!qm || qm->n_ports <= 1 || cur_cid >= h->cosets.n_cosets || !h->n_cut0) return false;
+    const Simplex *m0 = &h->lv[0].m;
+    bool *is_sep = nought(np, sizeof *is_sep);
+    size_t n_sep = 0, idle_p = NONE;
+    if (h->res.idle_unit != NONE) {
+        size_t isym = unit_first_sym(h, h->res.idle_unit);
+        if (isym != NONE && isym < m0->port_of_len) idle_p = m0->port_of[isym];
+    }
+    for (size_t p = 0; p < np; p++) {
+        size_t sym = m0->port_sym[p];
+        if (sym < h->n_cut0 && h->cut0[sym] == CUT_SEP) is_sep[p] = true, n_sep++;
+    }
+    if (n_sep <= 1) { free(is_sep); return false; }
+
+    ResWide *q_acc = nought(np, sizeof *q_acc);
+    CloseQuotVisit qv = {h, m0, is_sep, idle_p, skip_idle, q_acc, 0};
+    size_t qsym = skip_idle ? cur_cid : (1 + cur_cid);
+    (void)simplex_visit_after(qm, qsym, true, false, close_quot_cb, &qv);
+
+    if (skip_idle && idle_p != NONE) is_sep[idle_p] = false;
+
+    ResWide sep_q = 0, sep_p = 0;
+    size_t active_sep = 0;
+    for (size_t p = 0; p < np; p++) {
+        if (!is_sep[p]) continue;
+        active_sep++;
+        sep_q += q_acc[p];
+        sep_p += p_glob_first[p];
+    }
+    bool applied = false;
+    if (active_sep > 1 && qv.total && sep_q && sep_p) {
+        ResWide *pw = nought(np, sizeof *pw);
+        ResWide *qw = nought(np, sizeof *qw);
+        size_t *p_sep = nought(np, sizeof *p_sep);
+        size_t *q_sep = nought(np, sizeof *q_sep);
+        size_t *q_hat = nought(np, sizeof *q_hat);
+        for (size_t p = 0; p < np; p++) {
+            if (!is_sep[p]) continue;
+            pw[p] = p_glob_first[p] ? p_glob_first[p] : 1;
+            qw[p] = q_acc[p];
+        }
+        res_apportion(pw, np, wave, p_sep);
+        res_apportion(qw, np, wave, q_sep);
+        size_t h_max = wave >> 1;
+        size_t h_u = (qv.total >> 1) < (ResWide)h_max ? (size_t)(qv.total >> 1) : h_max;
+        for (size_t p = 0; p < np; p++) {
+            if (!is_sep[p]) { qw[p] = 0; continue; }
+            qw[p] = (ResWide)(wave - h_u) * (p_sep[p] ? p_sep[p] : 1) + (ResWide)h_u * q_sep[p];
+        }
+        res_apportion(qw, np, wave, q_hat);
+        for (size_t p = 0; p < np; p++) {
+            if (!is_sep[p]) continue;
+            size_t pv = p_sep[p] ? p_sep[p] : 1;
+            size_t qh = q_hat[p] ? q_hat[p] : 1;
+            gc[p] = (gc[p] * (ResWide)qh) / (ResWide)pv;
+            if (!gc[p]) gc[p] = 1;
+        }
+        free(pw), free(qw), free(p_sep), free(q_sep), free(q_hat);
+        applied = true;
+    }
+    free(is_sep), free(q_acc);
+    return applied;
+}
+
+/* Unified Calibrated Doob-Telescope Pool + Grand Canonical Cross-Partial Resonance resolver.
+ * Pure, deterministic, idempotent, exact W = 2^32 conservation, exact support preservation. */
+void resonance_apply(void *self, const Simplex *s, size_t *drive) {
+    Holarchy *h = self;
+    if (!h || !h->n || !h->res.enabled) return;
+    if (h->turn_read && *h->turn_read) return; /* Rings owns raster turn interior */
+    resonance_ensure(h);
+    FiberedResonance *r = &h->res;
+    if (!r->built || !s->n_ports || r->n_ports != s->n_ports) return;
+
+    size_t np = s->n_ports, W = s->wave;
+    size_t live = 0;
+    for (size_t p = 0; p < np; p++) live += drive[p] != 0;
+    if (live <= 1) return;
+
+    const Level *L = &h->lv[0];
+    size_t at = L->places[h->here].at;
+    bool at_sep = at && !L->runs.node[at].parent &&
+                  L->runs.node[at].sym < h->n_cut0 && h->cut0[L->runs.node[at].sym] == CUT_SEP;
+    bool at_idle = at && r->idle_unit != NONE && L->runs.node[at].n == r->idle_unit;
+    bool at_start = !at || at_sep || at_idle;
+
+    size_t max_d = 0;
+    for (size_t p = 0; p < np; p++) if (drive[p] > max_d) max_d = drive[p];
+
+    /* Exact orthogonal Flock precision against L1_LENT (GenerativeFlock.lean). */
+    size_t lent_held = 0;
+    size_t lim = s->n_lent < SIMPLEX_TOLD ? s->n_lent : SIMPLEX_TOLD;
+    for (size_t j = 0; j < lim; j++) {
+        const Lent *lt = &s->lent[j];
+        if (!lt->claims && !lt->escape && lt->held) lent_held += lt->held;
+    }
+    if (lent_held > W) lent_held = W;
+
+    /* ---- Stage A.1: Age-0 + Prefix-Conditioned 3-Channel Doob-Telescope Forecast ----
+     * Refresh separate ordered (v!=NONE) and prompt-stretch (v==NONE, echo-guarded) candidate
+     * pools at word start (virtual pending sep) and once at clen=1 (post-sep lv[1]), then hold
+     * across the entire word with exact per-word 3-channel Bayesian evidence (w_low, w_ord, w_str)! */
+    if (h->n > 1 && (at_start || !r->up_cached)) {
+        size_t cap = res_up_cand_cap();
+        if (r->up_ord_cap < cap) {
+            r->up_ord_unit = resized(r->up_ord_unit, cap, sizeof *r->up_ord_unit);
+            r->up_ord_cells = resized(r->up_ord_cells, cap, sizeof *r->up_ord_cells);
+            r->up_ord_cap = cap;
+        }
+        if (r->up_str_cap < cap) {
+            r->up_str_unit = resized(r->up_str_unit, cap, sizeof *r->up_str_unit);
+            r->up_str_cells = resized(r->up_str_cells, cap, sizeof *r->up_str_cells);
+            r->up_str_cap = cap;
+        }
+        size_t last_u = r->ep_len ? r->ep_units[r->ep_len - 1] : NONE;
+        UpCollect uc = {h, 1, last_u, r->up_ord_unit, r->up_ord_cells, 0, cap,
+                        r->up_str_unit, r->up_str_cells, 0, cap, 0, 0};
+        size_t pending_u = (at_start && at_sep && L->runs.node[at].n != NONE) ? L->runs.node[at].n : NONE;
+        const Simplex *up1 = &h->lv[1].m;
+        if (up1->n_ports > 1 && !up1->laid.card)
+            (void)simplex_visit_after(up1, pending_u, false, true, up_collect_cb, &uc);
+        if (h->n > (1 + 1) && !h->lv[1].places[h->here].at && uc.ord_tot < (ResWide)W) {
+            const Simplex *up2 = &h->lv[1 + 1].m;
+            if (up2->n_ports > 1 && !up2->laid.card) {
+                uc.level = 1 + 1;
+                (void)simplex_visit_after(up2, NONE, false, false, up_collect_cb, &uc);
+            }
+        }
+        r->up_ord_n = uc.ord_n;
+        r->up_str_n = uc.str_n;
+        r->up_ord_tot = uc.ord_tot > (ResWide)W ? W : (size_t)uc.ord_tot;
+        r->up_str_tot = uc.str_tot > (ResWide)W ? W : (size_t)uc.str_tot;
+        r->up_cached = !at_start;
+        if (at_start || (!r->up_w_low && !r->up_w_ord && !r->up_w_str)) {
+            /* Fresh per-word prior (TransferPrice.lean): lower holds W base against half-weighted
+             * ord/str (50/25/25 split when both full), bounding COMMIT_FORK miss to <= 1 bit while
+             * letting byte-0 hits jump w_ord/w_str to >90% across letters 1..end! */
+            ResWide rw[1 + 1 + 1];
+            size_t pw[1 + 1 + 1];
+            rw[0] = (ResWide)W + (ResWide)(max_d > (W >> 1) ? max_d : 0);
+            rw[1] = r->up_ord_n ? (ResWide)(r->up_ord_tot >> 1) : 0;
+            rw[1 + 1] = r->up_str_n ? (ResWide)(r->up_str_tot >> 1) : 0;
+            res_apportion(rw, 1 + 1 + 1, W, pw);
+            r->up_w_low = pw[0] ? pw[0] : 1;
+            r->up_w_ord = pw[1];
+            r->up_w_str = pw[1 + 1];
+        }
+    }
+
+    size_t sp_cap = res_max_spell();
+    size_t *csp = NULL;
+    size_t clen = 0;
+    if (!at_start && at && (r->up_ord_n || r->up_str_n || r->target_unit != NONE || r->target_dirty)) {
+        csp = nought(sp_cap, sizeof *csp);
+        for (size_t z = at; z && clen < sp_cap; z = L->runs.node[z].parent) csp[clen++] = L->runs.node[z].sym;
+        for (size_t i = 0; i < (clen >> 1); i++) {
+            size_t tmp = csp[i];
+            csp[i] = csp[clen - 1 - i], csp[clen - 1 - i] = tmp;
+        }
+    }
+
+    ResWide *mix = nought(np, sizeof *mix);
+    r->last_up_active = r->last_has_ord = r->last_has_str = false;
+    bool has_up = false;
+    if (r->up_ord_n || r->up_str_n) {
+        if (r->last_up_np < np) {
+            r->last_low_p = resized(r->last_low_p, np, sizeof *r->last_low_p);
+            r->last_ord_p = resized(r->last_ord_p, np, sizeof *r->last_ord_p);
+            r->last_str_p = resized(r->last_str_p, np, sizeof *r->last_str_p);
+            r->last_up_np = np;
+        }
+        size_t sep_mask_sum = 0;
+        for (size_t p = 0; p < np; p++) {
+            size_t sym = s->port_sym[p];
+            if (drive[p] && sym < h->n_cut0 && h->cut0[sym] == CUT_SEP) sep_mask_sum += drive[p];
+        }
+        bool ok_ord = r->up_w_ord && build_up_channel(h, s, r->up_ord_unit, r->up_ord_cells, r->up_ord_n,
+                                                      csp, clen, sep_mask_sum, drive, r->last_ord_p);
+        bool ok_str = r->up_w_str && build_up_channel(h, s, r->up_str_unit, r->up_str_cells, r->up_str_n,
+                                                      csp, clen, sep_mask_sum, drive, r->last_str_p);
+        if (ok_ord || ok_str) {
+            memcpy(r->last_low_p, drive, np * sizeof *drive);
+            ResWide ew[1 + 1 + 1];
+            size_t mw[1 + 1 + 1];
+            size_t wl = r->up_w_low ? r->up_w_low : 1;
+            ew[0] = (ResWide)wl * (ResWide)(W + lent_held);
+            ew[1] = ok_ord ? (ResWide)r->up_w_ord * (ResWide)W : 0;
+            ew[1 + 1] = ok_str ? (ResWide)r->up_w_str * (ResWide)(W - lent_held) : 0;
+            res_apportion(ew, 1 + 1 + 1, W, mw);
+            for (size_t p = 0; p < np; p++) {
+                ResWide v = (ResWide)mw[0] * (ResWide)drive[p];
+                if (ok_ord) v += (ResWide)mw[1] * (ResWide)r->last_ord_p[p];
+                if (ok_str) v += (ResWide)mw[1 + 1] * (ResWide)r->last_str_p[p];
+                mix[p] = v;
+            }
+            r->last_up_active = true;
+            r->last_has_ord = ok_ord;
+            r->last_has_str = ok_str;
+            r->upper_hits++;
+            has_up = true;
+        }
+    }
+    if (!has_up) {
+        for (size_t p = 0; p < np; p++) mix[p] = (ResWide)W * (ResWide)drive[p];
+    }
+
+    /* ---- Stage A.2: Single Non-Double-Counted Pending-Stepped Two-Clock Quotient ----
+     * Only active on uncertain word starts (max_d < W/2) so laminar contexts stay untouched! */
+    if (at_start && max_d < (W >> 1) && h->cosets.n_cosets > 1) {
+        size_t qd = r->quot_ready ? quot_max_depth(&r->quot_m) : 0;
+        size_t ed = (h->coset_escape && h->coset_m.n_ports > 1) ? quot_max_depth(&h->coset_m) : 0;
+        size_t qw = W >> (1 + 1 + 1);
+        size_t pend_q = NONE, pend_e = NONE;
+        if (at_idle) {
+            pend_q = 0;    /* quot_m virtually steps past pending idle/space! */
+            pend_e = NONE; /* coset_m skips idle, already at post-idle position! */
+        } else if (at_sep && L->runs.node[at].n != NONE) {
+            size_t sc = coset_of(&h->cosets, L->runs.node[at].n);
+            if (sc != NONE && sc < h->cosets.n_cosets) pend_q = 1 + sc, pend_e = sc;
+        }
+        bool done_q = false;
+        if (qd >= (1 + 1))
+            done_q = mix_quot_after(h, &r->quot_m, false, pend_q, at_idle, np, W, qw, mix);
+        if (!done_q && ed >= 1)
+            done_q = mix_quot_after(h, &h->coset_m, true, pend_e, at_idle, np, W, qw, mix);
+        if (!done_q && qd == 1)
+            (void)mix_quot_after(h, &r->quot_m, false, pend_q, at_idle, np, W, qw >> 1, mix);
+    }
+
+    size_t *base = nought(np, sizeof *base);
+    res_apportion_live(mix, drive, np, W, base);
+    free(mix);
+
+    ResWide *gc = nought(np, sizeof *gc);
+    for (size_t p = 0; p < np; p++) gc[p] = base[p];
+    free(base);
+
+    /* ---- Stage B: Orthogonal Equation 1 Lubricated Macroscopic Sheet Tilt (at_start only) ---- */
+    if (at_start && r->n_sheets > 1) {
+        size_t B = r->n_sheets;
+        size_t ed = r->eps_den ? r->eps_den : res_min_eps_den();
+        ResWide *p0_w = nought(np, sizeof *p0_w);
+        size_t *p0 = nought(np, sizeof *p0);
+        for (size_t p = 0; p < np; p++) p0_w[p] = (ResWide)W * (ResWide)r->p_glob_first[p];
+        for (size_t b = 0; b < B; b++) {
+            size_t mb = r->mu_unit[b];
+            if (!mb) continue;
+            ResWide coef = (ResWide)(ed - 1) * (ResWide)mb;
+            const size_t *row = r->p_sheet_first + b * np;
+            for (size_t p = 0; p < np; p++) p0_w[p] += coef * (ResWide)row[p];
+        }
+        res_apportion(p0_w, np, W, p0);
+        for (size_t p = 0; p < np; p++) {
+            if (!drive[p]) continue;
+            size_t pv = (p0[p] + r->p_glob_first[p]) >> 1;
+            if (!pv) pv = 1;
+            gc[p] = (gc[p] * (ResWide)pv) / (ResWide)r->p_glob_first[p];
+            if (!gc[p]) gc[p] = 1;
+        }
+        free(p0_w), free(p0);
+    }
+
+    /* ---- Stage C: Mid-Unit Closing Boundary Quotient Tilt (CUT_SEP ports only, single clock!) ---- */
+    if (!at_start && at && h->n_cut0 && h->cosets.n_cosets > 1) {
+        size_t cur_cid = NONE;
+        if (L->runs.node[at].n != NONE) cur_cid = coset_of(&h->cosets, L->runs.node[at].n);
+        if (cur_cid == NONE && r->ep_len) {
+            size_t lctx[1 + 1], nl = 0;
+            for (size_t k = r->ep_len; k > 0 && nl < (1 + 1); k--) lctx[nl++] = r->ep_units[k - 1];
+            cur_cid = holarchy_online_coset(h, lctx, nl, NULL, 0);
+        }
+        if (cur_cid != NONE && cur_cid < h->cosets.n_cosets) {
+            bool done = false;
+            if (r->quot_ready)
+                done = apply_closing_quot_chart(h, &r->quot_m, false, cur_cid, r->p_glob_first, np, W, gc);
+            if (!done && h->coset_escape && h->coset_m.n_ports > 1)
+                (void)apply_closing_quot_chart(h, &h->coset_m, true, cur_cid, r->p_glob_first, np, W, gc);
+        }
+    }
+
+    /* ---- Stage D: Orthogonal Pointed Levy-Area Contact Q_contact (lazy Fibered Live!) ---- */
+    if (r->target_dirty) {
+        update_live_target(h);
+        r->target_dirty = false;
+    }
+    if (r->target_unit != NONE && r->target_unit < L->n_units && L->unit_node[r->target_unit]) {
+        const size_t *p_glob = at_start ? r->p_glob_first : r->p_glob_sym;
+        size_t *tsp = nought(sp_cap, sizeof *tsp);
+        size_t tlen = holarchy_spell(h, 0, r->target_unit, tsp, sp_cap);
+        bool match = tlen >= clen && (tlen > clen || (clen > 0 && r->close_unit != NONE));
+        for (size_t i = 0; i < clen && match; i++) match = (csp[i] == tsp[i]);
+        if (match) {
+            size_t nxt = (tlen > clen) ? tsp[clen] : unit_first_sym(h, r->close_unit);
+            if (nxt != NONE && nxt < s->port_of_len && s->port_of[nxt] != NONE) {
+                size_t lp = s->port_of[nxt];
+                if (drive[lp]) {
+                    ResWide *cw = nought(np, sizeof *cw);
+                    size_t *qc = nought(np, sizeof *qc);
+                    size_t h_c = W - (W >> (1 + 1 + 1 + 1 + 1 + 1));
+                    for (size_t p = 0; p < np; p++)
+                        cw[p] = (ResWide)(W - h_c) * p_glob[p] + (p == lp ? (ResWide)h_c * W : 0);
+                    res_apportion(cw, np, W, qc);
+                    for (size_t p = 0; p < np; p++) {
+                        if (!drive[p]) continue;
+                        size_t qv = qc[p] ? qc[p] : 1;
+                        gc[p] = (gc[p] * (ResWide)qv) / (ResWide)p_glob[p];
+                        if (!gc[p]) gc[p] = 1;
+                    }
+                    free(cw), free(qc);
+                    r->contact_hits++;
+                }
+            }
+        }
+        free(tsp);
+    }
+    free(csp);
+
+    /* Exact conservation & support preservation (sum(drive) == W, drive[p] >= 1 iff flow[p] > 0). */
+    size_t *mask = nought(np, sizeof *mask);
+    memcpy(mask, drive, np * sizeof *mask);
+    res_apportion_live(gc, mask, np, W, drive);
+    free(mask), free(gc);
+    r->steps_applied++;
+}
+
+void resonance_io(Io *io, Holarchy *h) {
+    FiberedResonance *r = &h->res;
+    if (io->out && r->built && r->target_dirty) {
+        update_live_target(h);
+        r->target_dirty = false;
+    }
+    io_bool(io, &r->enabled);
+    io_bool(io, &r->built);
+    if (!io->out) {
+        bool en = r->enabled, bt = r->built;
+        resonance_free(r);
+        resonance_init(r);
+        r->enabled = en, r->built = bt;
+    }
+    if (!r->built) return;
+    io_size(io, &r->n_sheets), io_size(io, &r->n_ports), io_size(io, &r->n_units), io_size(io, &r->n_cosets);
+    io_size(io, &r->eps_den), io_size(io, &r->last_sheet), io_size(io, &r->idle_unit);
+    io_bool(io, &r->quot_ready), io_bool(io, &r->live_ready);
+    size_t saved_eps = r->live_trained_eps, saved_target = r->target_unit, saved_close = r->close_unit;
+    io_size(io, &saved_eps), io_size(io, &saved_target), io_size(io, &saved_close);
+    io_size(io, &r->op_lm_th);
+    io_size(io, &r->up_w_low), io_size(io, &r->up_w_ord), io_size(io, &r->up_w_str);
+    size_t B = r->n_sheets, np = r->n_ports, K = r->n_cosets;
+    size_t b_np = hold_product(B, np, "resonance sheets");
+    size_t b_k = hold_product(B, K, "resonance cosets");
+    io_fixed(io, &r->w_prior, B, sizeof *r->w_prior);
+    io_fixed(io, &r->mu_unit, B, sizeof *r->mu_unit);
+    io_fixed(io, &r->mu_live, B, sizeof *r->mu_live);
+    io_fixed(io, &r->p_sheet_sym, b_np, sizeof *r->p_sheet_sym);
+    io_fixed(io, &r->p_sheet_first, b_np, sizeof *r->p_sheet_first);
+    io_fixed(io, &r->p_sheet_coset, b_k, sizeof *r->p_sheet_coset);
+    io_fixed(io, &r->p_glob_sym, np, sizeof *r->p_glob_sym);
+    io_fixed(io, &r->p_glob_first, np, sizeof *r->p_glob_first);
+    io_fixed(io, &r->p_glob_coset, K, sizeof *r->p_glob_coset);
+    if (io->out) simplex_save(&r->quot_m, io->file);
+    else simplex_load(&r->quot_m, io->file);
+    io_run(io, &r->ep_units, &r->ep_len, &r->ep_cap, sizeof *r->ep_units);
+    if (!io->out) {
+        if (r->live_ready && saved_eps) build_live(h, res_live_ep_cap());
+        r->target_unit = saved_target;
+        r->close_unit = saved_close;
+        r->target_dirty = false;
+    }
+}

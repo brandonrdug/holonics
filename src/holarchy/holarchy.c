@@ -56,6 +56,7 @@ void holarchy_init(Holarchy *h, size_t levels) {
     hold_init(&h->hold);
     coset_init(&h->cosets);
     simplex_init(&h->coset_m, NULL);
+    resonance_init(&h->res);
     h->coset_last = NONE;
     h->letters = true;
     saying_clear(&h->said, 0);
@@ -85,7 +86,7 @@ void holarchy_free(Holarchy *h) {
     free(h->places), free(h->scratch), free(h->knower), free(h->above), free(h->told), free(h->wrote), free(h->wrote_in);
     free(h->beside), free(h->tilts), free(h->said_at), free(h->said_state), free(h->forbid);
     free(h->through), free(h->ended), free(h->said_drawn), free(h->v_ground), free(h->v_held), saying_free(&h->said);
-    bridge_free(&h->bridge), forget_crossing(h), hold_free(&h->hold);
+    resonance_free(&h->res), forget_crossing(h), hold_free(&h->hold);
     coset_free(&h->cosets), simplex_free(&h->coset_m);
     memset(h, 0, sizeof *h);
 }
@@ -515,7 +516,7 @@ static size_t next_letter(const Level *l, size_t at, size_t u) {
  * return is a single occurrence in a class bag of one span.
  * Restore the ordinary class on its first completion. The saying
  * and the drawn counts already cross a save together. */
-static void preserve(Holarchy *h) {
+static void preserve_class(Holarchy *h) {
     if (!h->binder || !h->binder->witnessed || h->said_class == NONE) return;
     Hold *t = &h->hold;
     Level *l = h->lv;
@@ -775,7 +776,7 @@ static const Agreement *future(Holarchy *h) {
      * (Phase14ScalingProofs.lean: smoothAccept_boundaries, smoothAccept_mono_and_le). */
     size_t heard = t->n_seq - from, age = h->n_wrote > h->wrote_from ? h->n_wrote-h->wrote_from-1 : 0;
     size_t gate = heard < t->span ? heard : t->span;
-    h->lv->m.region = locale_offer(h,edge);
+    if (!h->res.enabled) h->lv->m.region = locale_offer(h,edge);
     if (gate && age < gate) h->lv->m.accept = (size_t)((unsigned __int128)h->lv->m.accept * age / gate);
     if (c->n <= 1) return NULL;
     h->lv->m.local = local_moves(h,at);
@@ -927,9 +928,9 @@ static void hear_part(void *ctx, size_t core, size_t from, size_t to) { /* a run
     for (size_t j = 0; j < e->h->n_knowers; j++) {
         const Knower *k = &e->h->knower[j];
         if (!apart(k)) continue;
-        if (k->self == e->h->causal) causal_hear_at_core(e->h->causal, e->n, e->place, e->sym, from, to, core);
-        else k->hear_at(k->self, e->n, e->place, e->sym, from, to);
+        k->hear_at(k->self, e->n, e->place, e->sym, from, to);
     }
+    (void)core;
 }
 
 typedef struct { const Hearers *e; const Knower *k; } Rester;
@@ -977,7 +978,6 @@ static void deferred_hear_begin(DeferredHear *d, Holarchy *h, size_t n, const si
             if (apart(&h->knower[j])) h->knower[j].enter(h->knower[j].self, hi);
     }
     if (any && h->binder) registers_snap(h->binder, n);
-    if (any && h->causal) causal_snap(h->causal);
     if (any) crew_run(h->hold.crew, n, hear_part, &d->e);
     for (size_t j = 0; j < h->n_knowers; j++)
         if (h->knower[j].enter && apart(&h->knower[j]))
@@ -1007,7 +1007,6 @@ static void knowers_hear_places(void *ctx) { /* beside the medium's moment (leve
             if (apart(&h->knower[j])) h->knower[j].enter(h->knower[j].self, hi);
     }
     if (any && h->binder) registers_snap(h->binder, e->n);
-    if (any && h->causal) causal_snap(h->causal);
     if (any) crew_run(h->hold.crew, e->n, hear_part, e);
     for (size_t j = 0; j < h->n_knowers; j++)
         if (h->knower[j].enter && apart(&h->knower[j])) rest[n++] = (Rester){e, &h->knower[j]};
@@ -1406,7 +1405,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         simplex_enter(&L->m, h->here);
     }
     bool hers = !k && n == 1 && place[0] == h->here; /* her own place alone: the knowers tell its wave and hear its symbol */
-    if (hers) coset_lend_escape(h);
+    if (hers && !h->res.enabled) coset_lend_escape(h);
     if (hers) knowers_tell(h, false, false);
     else if (!k) knowers_tell_places(h, n, place);
     if (k && !asked)
@@ -1452,7 +1451,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
      * Join before any new spelling could move the tree's storage. */
     bool class_active = h->binder && h->binder->class_of &&
         h->binder->class_of != holarchy_unit_coset;
-    bool deferred = apart && h->read_structure && h->n == 1+1 &&
+    bool deferred = apart && h->read_structure && h->n >= 1+1 &&
         !h->n_above && !class_active;
     DeferredHear dh = {0};
     Aside *beside = !k && !hers && !deferred ? aside_begin(crew, knowers_hear_places, &e) : NULL;
@@ -1473,7 +1472,10 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         h->units += counting;
         size_t had = L->n_units;
         L->cut[nc] = place[i], unit[nc++] = unit_of(h, L, r->at), L->cuts++;
-        if (hers && !k) coset_step_unit(h, unit[nc - 1]);
+        if (hers && !k) {
+            coset_step_unit(h, unit[nc - 1]);
+            if (h->res.enabled) resonance_observe_unit(h, unit[nc - 1]);
+        }
         r->at = 0;
         h->asked_names += asked && L->n_units > had;
         if (!k && !counting) lendings_on(&h->places[place[i]], NONE);
@@ -1495,6 +1497,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     for (size_t i = 0; i < n; i++) {
         Run *r = &L->places[place[i]];
         if (!top) r->at = L->cut[i] != NONE ? L->cut[i] : runs_child(&L->runs, r->at, sym[i], NONE);
+        if (!k && hers && h->res.enabled) resonance_observe_sym(h, sym[i]);
         if (!k) r->turned = turned(h, sym[i]) ? r->turned + 1 : 0;
         if (!apart) r->prev = r->held, r->held = L->out[i].most;
         if (!asked && ++r->heard > L->most) L->most = r->heard;
@@ -1776,7 +1779,8 @@ void holarchy_ask(Holarchy *h, bool on) {
             (!h->hold.past.start || h->hold.here >= h->hold.past.places ||
              h->hold.past.length[h->hold.here] != h->asked_from))
             hold_index(&h->hold,h->asked_from);
-        if (h->voiced && h->binder && h->binder->witnessed) locale_index(h);
+        if (!h->res.enabled && h->voiced && h->binder && h->binder->witnessed) locale_index(h);
+        if (h->res.enabled) resonance_ensure(h);
         renew_spellings(h->binder);
         recurrence_prepare(h->binder);
     }
@@ -1786,7 +1790,7 @@ void holarchy_ask(Holarchy *h, bool on) {
 }
 
 void holarchy_reset(Holarchy *h) {
-    bridge_reset(&h->bridge);
+    resonance_reset(&h->res);
     forget_crossing(h);
     if (!h->asking) renew_spellings(h->binder);
     for (size_t k = 0; k < h->n; k++)
@@ -1836,26 +1840,13 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
         size_t from = h->prompt_at < t->n_seq ? h->prompt_at : t->n_seq > t->span ? t->n_seq - t->span : 0;
         h->say_began = true, h->said_units = 0;
         hold_class(h, hold_begin(t, t->seq ? t->seq + from : NULL, t->n_seq - from));
-        preserve(h);
+        preserve_class(h);
     }
     waiting(h);
-    coset_lend_escape(h);
+    if (!h->res.enabled) coset_lend_escape(h);
     m->entry_limit = false, m->entry_room = 0;
     h->saying = true, knowers_tell(h, true, false), h->saying = false;
-    m->future = future(h);
-    /* Once multi-class Locale has earned release past age 0 (preserving sharp
-     * age-0 causal/deferred-bridge answers per Phase14ScalingProofs.lean),
-     * release remaining durations() distortion back to the calibrated flow
-     * without altering simplex.c/field.card.c or reference outputs. */
-    if (!m->unified && h->voiced && m->resolved && !m->plain && m->accept && h->hold.past.locale && h->hold.past.locale->classes > 1) {
-        size_t at = h->lv[0].places[here].at, mu = 0, it = 0;
-        bool at_boundary = !at || (h->n_cut0 && h->lv[0].runs.node[at].sym < h->n_cut0 &&
-                                   h->cut0[h->lv[0].runs.node[at].sym] == CUT_SEP);
-        if (at_boundary) it = simplex_susceptibility(m, &mu);
-        size_t hi_mu = (size_t)1 << (HOLD_FRACTION + 1 + 1);
-        size_t hi_it = (size_t)1 << (HOLD_FRACTION + 1 + 1 + 1);
-        m->accept = (at_boundary && mu >= hi_mu && it >= hi_it) ? (m->wave >> 1) : m->wave;
-    }
+    m->future = h->res.enabled ? NULL : future(h);
     if (h->forbids) {
         size_t n = m->port_of_len, one = (size_t)1 << HOLD_FRACTION;
         bool any = false;
@@ -1863,12 +1854,10 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
         for (size_t x = 0; x < n; x++) h->forbid[x] = h->forbids(h->forbids_of, x), any |= h->forbid[x] < one;
         m->forbid = any ? h->forbid : NULL, m->n_forbid = any ? n : 0;
     }
-    bridge_prepare(h);
-    if (m->unified && h->bridge.open) m->region = NULL; /* FaceBridge applies Locale once per word (Age0DoobTelescope.lean) */
-    m->bridge = h->bridge.open ? bridge_apply : NULL, m->bridge_self = h;
+    if (h->res.enabled) m->region = NULL, m->local = NULL, m->bridge = resonance_apply, m->bridge_self = h;
+    else m->bridge = NULL, m->bridge_self = NULL;
     size_t said = choice ? simplex_clamp(m,choice) : simplex_step(m,NONE), most = m->most_flow, sym = said;
     m->bridge = NULL, m->bridge_self = NULL;
-    bridge_follow(h, said);
     m->future = m->local = NULL, m->waiting = NULL;
     m->region = NULL, m->accept = 0;
     m->forbid = NULL, m->n_forbid = 0;
@@ -1886,7 +1875,10 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
         }
         if (run_ends(h, k, L, r, sym, most)) {
             unit = unit_of(h, L, r->at), r->at = 0;
-            if (!k) coset_step_unit(h, unit);
+            if (!k) {
+                coset_step_unit(h, unit);
+                if (h->res.enabled) resonance_observe_unit(h, unit);
+            }
             if (!k) lendings_on(&h->places[here], NONE);
             if (!k && h->n > 1) lend_said(h, &h->places[here], unit);
             if (!k && h->knows_above && above_knows(h, unit, space_unit(h))) { /* the knower of level 1's units follows hers */
@@ -1911,6 +1903,7 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
         }
         size_t next = runs_find(&L->runs, r->at, sym);
         r->at = next != NONE ? next : runs_child(&L->runs, r->at, sym, NONE), r->held = most;
+        if (!k && h->res.enabled) resonance_observe_sym(h, sym);
         if (!k) r->turned = turned(h, sym) ? r->turned + 1 : 0;
         if (!k) lendings_on(&h->places[here], sym);
         if (unit == NONE || k + 1 == h->n) break;
@@ -2099,6 +2092,7 @@ void holarchy_partition(Holarchy *h, size_t lanes) {
     h->prompt_at = h->n_wrote = h->wrote_from = 0;
     h->last_unit = NONE, h->say_began = h->writing = false;
     simplex_reset_wave(&h->coset_m), h->coset_last = NONE;
+    resonance_reset(&h->res);
     hold_class(h,NONE);
     for (size_t i = 0; i < h->n_lending; i++) lending_clear(h->lending+i);
     for (size_t k = 0; k < h->n_places; k++) {
@@ -2120,7 +2114,6 @@ void holarchy_partition(Holarchy *h, size_t lanes) {
             passage_rest(g), g->apart = false, g->y1 = g->y2 = NONE;
         }
     }
-    if (h->causal) causal_partition(h->causal, !h->asking);
 }
 
 void holarchy_retire_places(Holarchy *h, const size_t *places, size_t n, size_t live_lanes, bool learn) {
@@ -2141,6 +2134,7 @@ void holarchy_retire_places(Holarchy *h, const size_t *places, size_t n, size_t 
             h->prompt_at = h->n_wrote = h->wrote_from = 0;
             h->last_unit = NONE, h->say_began = h->writing = false;
             simplex_reset_wave(&h->coset_m), h->coset_last = NONE;
+            resonance_reset(&h->res);
             hold_class(h, NONE);
             for (size_t j = 0; j < h->n_lending; j++) lending_clear(h->lending + j);
         }
@@ -2154,8 +2148,8 @@ void holarchy_retire_places(Holarchy *h, const size_t *places, size_t n, size_t 
             Reach *g = h->binder->reach + pl;
             passage_rest(g), g->apart = false, g->y1 = g->y2 = NONE;
         }
-        if (h->causal) causal_retire_place(h->causal, pl, learn);
     }
+    (void)learn;
 }
 
 void holarchy_adapt_places(Holarchy *h, size_t old_lanes, size_t new_lanes) {
@@ -2165,6 +2159,7 @@ void holarchy_adapt_places(Holarchy *h, size_t old_lanes, size_t new_lanes) {
     h->here = 0, h->prompt_at = h->n_wrote = h->wrote_from = 0;
     h->last_unit = NONE, h->say_began = h->writing = false;
     simplex_reset_wave(&h->coset_m), h->coset_last = NONE;
+    resonance_reset(&h->res);
     hold_class(h, NONE);
     for (size_t i = 0; i < h->n_lending; i++) lending_clear(h->lending + i);
     for (size_t k = 0; k < h->n_places; k++) {
@@ -2186,10 +2181,6 @@ void holarchy_adapt_places(Holarchy *h, size_t old_lanes, size_t new_lanes) {
             Reach *g = r->reach + p;
             passage_rest(g), g->apart = false, g->y1 = g->y2 = NONE;
         }
-    }
-    if (h->causal) {
-        causal_partition(h->causal, false);
-        h->causal->here = 0;
     }
 }
 
@@ -4131,7 +4122,7 @@ void holarchy_save(Holarchy *h, void *file) {
 }
 
 void holarchy_load(Holarchy *h, void *file) {
-    bridge_reset(&h->bridge);
+    resonance_invalidate(&h->res);
     forget_crossing(h);
     FILE *f = file; /* into a holarchy made as the saved one was (holarchy_init, holarchy_surfaces), laid
                                              * on the card again where it is laid */

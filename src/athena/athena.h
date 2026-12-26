@@ -39,7 +39,6 @@ typedef struct Athena {
     Simplex mouth;            /* the rings' remainder */
     Rings rings;              /* the figures of a turn: sight and sound laid as rasters */
     Registers reg;            /* the binder */
-    CausalFaces cf;           /* Level-2 open causal faces */
     Bracketing bk;
     Crew *crew;               /* the cores */
     Card *card, *eye;         /* the card, and the rings' own context on it where they hear beside the places */
@@ -98,7 +97,8 @@ void athena_hear_places(Athena *a, const unsigned char *world, size_t bulk);
 
 /* Her state written whole to `path` (beside it first, then renamed over it, so a state is never torn): a format word, what she is
  * made with, then every organ; and read back into an Athena made and known as she was. A state of another format is refused. */
-#define ATHENA_FORMAT "athena-state-c" /* Stage 21: transverse CosetAtlas, dynamic depth & closed Membrane */
+#define ATHENA_FORMAT "athena-state-d" /* Stage 25: unified FiberedResonance (Lubricated Sheets + Grand Canonical Resonance) */
+#define ATHENA_STATEC "athena-state-c" /* legacy Stage 21-24 format */
 #define ATHENA_STATEB "athena-state-b" /* readable, Stage 20 concurrency-agnostic elastic FiberPool state */
 #define ATHENA_STATEA "athena-state-a" /* readable, Stage 19 with live cross-modal Membrane */
 #define ATHENA_STATE9 "athena-state-9" /* readable, Level-2 causal boundary closure */

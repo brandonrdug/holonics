@@ -29,11 +29,11 @@ static size_t gib_shift(void) {
 static size_t parse_meminfo_kib(const char *line, const char *prefix) {
     size_t plen = strlen(prefix);
     if (strncmp(line, prefix, plen)) return 0;
-    const char *p = line + plen;
-    while (*p == ' ' || *p == '\t') p++;
+    const unsigned char *p = (const unsigned char *)line + plen;
+    while ((size_t)*p == (size_t)' ' || (size_t)*p == (size_t)'\t') p++;
     size_t v = 0, ten = dec_ten();
-    while (*p >= '0' && *p <= '9') {
-        size_t d = (size_t)(*p - '0');
+    while ((size_t)*p >= (size_t)'0' && (size_t)*p <= (size_t)'9') {
+        size_t d = (size_t)*p - (size_t)'0';
         v = hold_sum(hold_product(v, ten, "meminfo"), d, "meminfo");
         p++;
     }
@@ -44,12 +44,17 @@ static size_t host_ram_bytes(void) {
     size_t total_kib = 0, avail_kib = 0;
     FILE *f = fopen("/proc/meminfo", "r");
     if (f) {
-        char buf[1 << (1 + 1 + 1 + 1 + 1 + 1 + 1)];
-        while (fgets(buf, sizeof buf, f)) {
-            if (!total_kib) total_kib = parse_meminfo_kib(buf, "MemTotal:");
-            if (!avail_kib) avail_kib = parse_meminfo_kib(buf, "MemAvailable:");
-        }
+        unsigned char raw[(size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)];
+        size_t nr = fread(raw, 1, sizeof raw - 1, f);
+        raw[nr] = 0;
         fclose(f);
+        const unsigned char *cur = raw;
+        while ((size_t)*cur) {
+            if (!total_kib) total_kib = parse_meminfo_kib((const char *)cur, "MemTotal:");
+            if (!avail_kib) avail_kib = parse_meminfo_kib((const char *)cur, "MemAvailable:");
+            while ((size_t)*cur && (size_t)*cur != dec_ten()) cur++;
+            if ((size_t)*cur) cur++;
+        }
     }
     size_t kib = avail_kib ? avail_kib : total_kib;
     if (!kib) return (size_t)1 << (gib_shift() + (1 << 1)); /* 16 GiB fallback */
@@ -339,20 +344,14 @@ bool athena_economy_step(Athena *a) {
             compacted = true;
         }
     }
-    if (compacted ||
-        (a->cf.max_laws && (a->cf.n_laws >= a->cf.max_laws || a->cf.n_frames >= (a->cf.max_laws << 1) ||
-                            a->cf.n_cont_fronts >= a->cf.max_laws || a->cf.n_cont_acts >= a->cf.max_laws)) ||
-        (a->cf.max_vocab && a->cf.n_lex >= a->cf.max_vocab)) {
-        causal_compact(&a->cf);
-    }
-    if (compacted) steps_compact(&a->st);
+    if (compacted) steps_compact(&a->st), resonance_invalidate(&a->h.res);
     if (a->budget && a->membrane.chart.levels) {
         size_t mem_v_cap = a->budget >> (1 + 1 + 1 + 1); /* 1/16 of bottom vertex budget for Membrane.seq */
         if (mem_v_cap < ((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)))
             mem_v_cap = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1);
         membrane_compact(&a->membrane, mem_v_cap);
     }
-    if (!a->made.bare && a->reg.settled && h->n_cut0 && holarchy_maybe_grow(h, a->budget)) {
+    if (!a->made.bare && holarchy_maybe_grow(h, a->budget)) {
         a->made.levels = h->n;
         if (a->rings.entry) a->rings.boundary = &h->lv[0].m;
     }
@@ -898,7 +897,8 @@ void athena_play_laid(Athena *a, const unsigned char *const *prompts, const size
         if (ep_idx[i] == NONE || ep_idx[i] >= f.n_episodes) continue;
         const FiberEpisode *ep = &f.episodes[ep_idx[i]];
         size_t rlen = ep->n_syms < max_reply ? ep->n_syms : max_reply;
-        for (size_t j = 0; j < rlen; j++) reply_buf[j] = ep->syms[j] < ((size_t)1 << CHAR_BIT) ? (unsigned char)ep->syms[j] : 0;
+        for (size_t j = 0; j < rlen; j++)
+            reply_buf[j] = (unsigned char)(ep->syms[j] < ((size_t)1 << CHAR_BIT) ? ep->syms[j] : 0);
         reply_buf[rlen] = 0;
         bool ok = judge ? judge(judge_ctx, prompts[i], prompt_lens[i], reply_buf, rlen) : false;
         FiberVerdict v = ok ? VERDICT_ACCEPT : VERDICT_REJECT;

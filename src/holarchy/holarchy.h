@@ -41,8 +41,7 @@
 #include "simplex/simplex.h"
 #include "holarchy/exposure.h"
 #include "holarchy/prerequisites.h"
-#include "holarchy/bridge.h"
-#include "holarchy/causal.h"
+#include "holarchy/resonance.h"
 
 typedef struct {
     size_t at, held, heard;
@@ -111,13 +110,11 @@ typedef struct {
 } Saying;
 
 struct Registers;
-struct CausalFaces;
 typedef struct Holarchy {
     Level *lv;
     size_t n, cap;
     size_t spelling_epoch;             /* invalidates ephemeral port addresses across compaction */
     struct Registers *binder;          /* the binder knowing her letters (holarchy_registers), which reads her medium's counts */
-    struct CausalFaces *causal;        /* Level-2 open causal faces (retired on partition beside binder) */
     size_t *cut0;                      /* level 0's cut, the separators the binder's last two cuts agree on as the moment began: by
                                         * symbol below n_cut0, CUT_SEP where a run ends before and after it, CUT_WORD where it does
                                         * not, CUT_FREE (not the binder's to bind) where a run ends as its certainty halves */
@@ -183,7 +180,7 @@ typedef struct Holarchy {
     size_t said_class, said_units, *said_drawn, said_drawn_cap;
     Saying said;
     Crossing crossing;                 /* ordered, temporary view of the same retained units */
-    FaceBridge bridge;                 /* ephemeral age-0 upper-to-lower PathWitness bridge */
+    FiberedResonance res;              /* unified modality-agnostic Fibered Lubricity + Grand Canonical Resonance */
     struct LocalSpelling *local;       /* transitions within the intervals after those cuts */
     size_t *v_ground, *v_held, v_cap;  /* a saying's room: by symbol */
     bool many;                         /* the moment is of many places */
@@ -396,7 +393,6 @@ typedef struct Registers {
 void holarchy_registers_init(Registers *r, Holarchy *h);
 void holarchy_registers_free(Registers *r);
 Knower holarchy_registers(Registers *r);
-Knower holarchy_causal(CausalFaces *cf);
 size_t holarchy_registers_edges(const Registers *r, size_t *hits, size_t *tries); /* how many edges, and their hits and tries */
 size_t holarchy_registers_units(const Registers *r); /* how many units it has heard whole */
 /* The binder written whole (io->out), or read back into one made as it was (holarchy_registers_init, the caller's fields set): its

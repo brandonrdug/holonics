@@ -39,9 +39,9 @@ static inline size_t bits_q16_of(size_t flow, size_t wave) {
 
 const char *carto_organ_name(size_t organ) {
     static const char *const names[CARTO_ORGANS] = {
-        "L1_LENT", "CAUSAL", "REGISTERS", "STEPS_OPENS", "CLASS_VOICE",
+        "L1_LENT", "RESONANCE_K", "REGISTERS", "STEPS_OPENS", "CLASS_VOICE",
         "DURATIONS", "RELEASE_TEXT", "REGION_LOCALE", "LOCAL_FUTURE",
-        "BRIDGE_ORD", "BRIDGE_STR", "DEPART_GUARD"
+        "RESONANCE", "BRIDGE_STR", "DEPART_GUARD"
     };
     return organ < CARTO_ORGANS ? names[organ] : "UNKNOWN";
 }
@@ -90,7 +90,6 @@ static void ensure_cap(Carto *c, size_t n) {
 static size_t owner_to_organ(const Holarchy *h, size_t owner) {
     if (!h || owner >= h->n_knowers) return CARTO_ORG_STEPS_OPENS;
     const void *self = h->knower[owner].self;
-    if (self == h->causal) return CARTO_ORG_CAUSAL;
     if (self == h->binder) return CARTO_ORG_REGISTERS;
     if (self == h) return CARTO_ORG_CLASS;
     return CARTO_ORG_STEPS_OPENS;

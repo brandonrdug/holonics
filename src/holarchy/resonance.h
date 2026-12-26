@@ -1,0 +1,122 @@
+/* resonance.h: Modality-agnostic Fibered Lubricity + Grand Canonical Cross-Partial Resonance.
+ *
+ * Implements the unified two-equation law formally verified in
+ * HolonicsResearch.HNN.FiberedResonance (zero floats, zero exp/log, zero bare literals > 1,
+ * exact conservation of W = 2^32, exact IIA coarse-graining invariance, identical calibrated
+ * beta=1 wave across clamping and writing, and uniform across all modalities):
+ *
+ *   1. Lubricated Macroscopic Sheet Transport (slow slip plane over Hold sheets, unit clock):
+ *        mu_tilde(b) = (1 - eps) mu(b) + eps w_prior(b),   eps = 1 / tau_sheet
+ *        P_0^(t)(p)  = sum_b mu_tilde(b) P_b^base(p)       (Dirichlet-shrunk toward P_glob)
+ *        mu_{t+1}(b) = mu_tilde(b) P_b(u_t) / M_t(u_t)
+ *
+ *   2. Calibrated Multi-Scale Doob-Telescope Pool + Orthogonal Grand Canonical Resonance:
+ *        P_mix(p)    ~ w_low Q_exact(p) + w_up Q_upper_prefix(p) + w_q Q_coset(p)
+ *        P_coupled(p)~ P_mix(p) * (P_0^(t)(p)   / P_glob_first(p))    (at unit start)
+ *                               * (Q_close(p)   / P_sep(p))           (mid-unit CUT_SEP ports only)
+ *                               * (Q_contact(p) / P_glob(p))          (orthogonal Fibered Live contact)
+ */
+#ifndef HOLARCHY_RESONANCE_H
+#define HOLARCHY_RESONANCE_H
+
+#include "simplex/simplex.h"
+#include "transport/transport.h"
+
+struct Holarchy;
+
+typedef struct {
+    size_t open_key;
+    size_t close_unit;
+    size_t hits;
+    size_t total;
+} ResOpPair;
+
+typedef struct {
+    bool enabled;
+    bool built;
+
+    /* Equation 1: Lubricated Macroscopic Sheet Transport (unit clock, Dirichlet-shrunk) */
+    size_t n_sheets;          /* B = h->hold.n_cls (or 1 when unsplit) */
+    size_t n_ports;           /* cached lv[0].m.n_ports */
+    size_t n_units;           /* cached lv[0].n_units */
+    size_t n_cosets;          /* cached h->cosets.n_cosets */
+    size_t eps_den;           /* critical lubricity denominator tau_sheet (eps = 1 / eps_den) */
+    size_t *w_prior;          /* [B] stationary sheet prior, sums to W */
+    size_t *mu_unit;          /* [B] conserved sheet wave at last closed unit, sums to W */
+    size_t *mu_live;          /* [B] mirror of mu_unit (maintained for telemetry parity) */
+    size_t *p_sheet_sym;      /* [B * n_ports] per-sheet interior symbol base (Dirichlet-shrunk) */
+    size_t *p_sheet_first;    /* [B * n_ports] per-sheet unit-start symbol base (Dirichlet-shrunk) */
+    size_t *p_sheet_coset;    /* [B * n_cosets] per-sheet coset base for unseen-unit carry */
+    size_t *p_glob_sym;       /* [n_ports] global stationary symbol ground P_bar_sym */
+    size_t *p_glob_first;     /* [n_ports] global stationary unit-start ground P_bar_first */
+    size_t *p_glob_coset;     /* [n_cosets] global stationary coset ground */
+
+    /* Equation 2 Chart 2a: Contiguous Metric Quotient Simplex Q_quot (0 = idle, 1..K = cosets) */
+    Simplex quot_m;
+    size_t idle_unit;         /* statistically dominant neutral/idle unit (NONE if none) */
+    bool quot_ready;
+
+    /* Equation 2 Chart 2b: Age-0 + Prefix-Conditioned 3-Channel Doob-Telescope Cache */
+    size_t *up_ord_unit;      /* cached top-K ordered face candidates from lv[1]/lv[2] */
+    size_t *up_ord_cells;
+    size_t up_ord_n, up_ord_cap, up_ord_tot;
+    size_t *up_str_unit;      /* cached top-K recent-stretch candidates from lv[1] (echo-guarded) */
+    size_t *up_str_cells;
+    size_t up_str_n, up_str_cap, up_str_tot;
+    size_t up_w_low, up_w_ord, up_w_str; /* exact per-word 3-channel Bayesian evidence (sum == W) */
+    size_t *last_low_p;       /* previous step Q_low probability per port */
+    size_t *last_ord_p;       /* previous step Q_ord probability per port */
+    size_t *last_str_p;       /* previous step Q_str probability per port */
+    size_t last_up_np;
+    bool last_up_active;
+    bool last_has_ord;
+    bool last_has_str;
+    bool up_cached;           /* true once mid-unit post-sep upper cache is populated */
+
+    /* Equation 2 Chart 4: Fibered Live Pointed Levy-Area Contact (src/transport/live.c) */
+    Live live;                /* post-operator entity return receptor */
+    Live live_op;             /* post-cue opening-landmark pointer receptor */
+    size_t live_k;            /* coset count K captured when Live was built */
+    size_t live_coincide;     /* landmark ID for recurrence coincidence */
+    size_t live_rest;         /* landmark ID for episode/clause rest boundary */
+    size_t live_other;        /* landmark ID for non-cue open entities in live_op */
+    size_t live_first_ent;    /* first non-landmark candidate entity/operator slot ID */
+    size_t live_trained_eps;  /* episodes trained into Live */
+    size_t op_lm_th;          /* learned scale-invariant operator landmark threshold (min_op_cnt / 2) */
+    ResOpPair *op_unit_map;   /* observed (open_unit -> dominant close_unit) pairs */
+    size_t n_op_unit;
+    ResOpPair *op_coset_map;  /* observed (open_coset -> dominant close_unit) pairs */
+    size_t n_op_coset;
+    ResOpPair *op_close_map;  /* observed (close_op -> dominant post-return boundary sep) pairs */
+    size_t n_op_close;
+    size_t *ep_units;         /* ephemeral current prompt/reply unit episode buffer */
+    size_t ep_len, ep_cap;
+    size_t target_unit;       /* active Fibered Live pointed target unit being spelled (NONE if none) */
+    size_t close_unit;        /* active Fibered Live excursion closer unit (NONE if none) */
+    bool live_ready;
+    bool live_op_ready;
+    bool target_dirty;        /* lazy recompute flag: avoids running live_ask during bulk hearing */
+
+    /* Read-only telemetry */
+    size_t steps_applied;
+    size_t contact_hits;
+    size_t upper_hits;
+    size_t sheet_switches;
+    size_t last_sheet;
+} FiberedResonance;
+
+void resonance_init(FiberedResonance *r);
+void resonance_free(FiberedResonance *r);
+void resonance_invalidate(FiberedResonance *r);
+void resonance_reset(FiberedResonance *r);
+
+void resonance_rebuild(struct Holarchy *h);
+void resonance_ensure(struct Holarchy *h);
+
+void resonance_observe_sym(struct Holarchy *h, size_t sym);
+void resonance_observe_unit(struct Holarchy *h, size_t unit);
+
+void resonance_apply(void *self, const Simplex *s, size_t *drive);
+void resonance_io(Io *io, struct Holarchy *h);
+
+#endif

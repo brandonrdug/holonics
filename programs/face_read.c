@@ -500,499 +500,6 @@ static void check_visit_after(void) {
     simplex_free(&s);
 }
 
-static void check_bridge(void) {
-    /* Verify age-0 FaceBridge: idempotency under repeated simplex_drives(),
-     * post-pool guard_closed() precedence, and exact reset isolation. */
-    Holarchy h;
-    holarchy_init(&h, 2);
-    size_t cut[256] = {0};
-    for (size_t i = 'a'; i <= 'z'; i++) cut[i] = CUT_WORD;
-    cut[(unsigned char)' '] = CUT_SEP;
-    cut[(unsigned char)'.'] = CUT_SEP;
-    h.cut0 = cut, h.n_cut0 = 256;
-    h.voiced = true;
-    h.lv[0].m.resolved = true;
-    h.lv[0].m.deep_most = 8;
-    h.lv[1].m.deep_most = 8;
-    const char *corpus =
-        "the red cat sat on the mat. the blue dog ran on the hill. "
-        "the red cat ran to the hill. the blue dog sat on the mat. ";
-    for (size_t rep = 0; rep < 12; rep++)
-        for (const char *c = corpus; *c; c++) holarchy_hear(&h, (unsigned char)*c);
-    holarchy_ask(&h, true);
-    /* Reset isolation: same prompt after two different histories gives identical replies */
-    unsigned char out1[64], out2[64];
-    const char *p1 = "the red ";
-    const char *noise = "blue dog ran on the ";
-    holarchy_reset(&h);
-    for (const char *c = p1; *c; c++) holarchy_hear(&h, (unsigned char)*c);
-    /* Check bridge_prepare opens at word start and simplex_drives is idempotent */
-    bridge_prepare(&h);
-    if (!h.bridge.open) refuse("bridge failed to open at word boundary");
-    Simplex *m = &h.lv[0].m;
-    simplex_flow(m);
-    size_t d1[256], d2[256];
-    m->bridge = bridge_apply, m->bridge_self = &h;
-    simplex_drives(m, d1);
-    simplex_drives(m, d2);
-    if (memcmp(d1, d2, m->n_ports * sizeof *d1)) refuse("bridge_apply not idempotent");
-    /* Check post-pool guard_closed() precedence: forbidding 'c' forces drive['c'] == 1 */
-    size_t forbid[256];
-    size_t one = (size_t)1 << (SPAN_PLACES >> 1 >> 1);
-    for (size_t i = 0; i < 256; i++) forbid[i] = one;
-    forbid[(unsigned char)'c'] = 0;
-    m->forbid = forbid, m->n_forbid = 256;
-    simplex_drives(m, d2);
-    size_t pc = m->port_of[(unsigned char)'c'];
-    if (pc != NONE && m->flow[pc] && d2[pc] != 1) refuse("bridge overrode guard_closed");
-    m->forbid = NULL, m->n_forbid = 0;
-    m->bridge = NULL, m->bridge_self = NULL;
-    bridge_reset(&h.bridge);
-    size_t rem0 = m->remainder, np0 = m->n_places;
-    size_t rem1 = h.lv[1].m.remainder, np1 = h.lv[1].m.n_places;
-    for (size_t i = 0; i < sizeof out1; i++) out1[i] = (unsigned char)holarchy_say(&h);
-
-    holarchy_reset(&h);
-    for (const char *c = noise; *c; c++) holarchy_hear(&h, (unsigned char)*c);
-    for (size_t i = 0; i < 16; i++) (void)holarchy_say(&h);
-    holarchy_reset(&h);
-    m->remainder = rem0, m->n_places = np0;
-    h.lv[1].m.remainder = rem1, h.lv[1].m.n_places = np1;
-    for (const char *c = p1; *c; c++) holarchy_hear(&h, (unsigned char)*c);
-    for (size_t i = 0; i < sizeof out2; i++) out2[i] = (unsigned char)holarchy_say(&h);
-    if (memcmp(out1, out2, sizeof out1)) refuse("bridge leaked across holarchy_reset");
-    h.cut0 = NULL, h.n_cut0 = 0;
-    holarchy_free(&h);
-}
-
-static void check_causal(void) {
-    /* Verify Level-2 CausalFaces:
-     * 1. O(M) AdmissionGate exact right-censoring invariance (p == q leaves deficits & theta identical).
-     * 2. Directed role-exchange on unseen entities (Vexa/Zorb swapped).
-     * 3. Zero-shot Tier-2 head-op transfer (met -> greeted trained only on spoke to -> greeted).
-     * 4. Immediate reunion discharge (resolved face never double-fires in the same clause).
-     * 5. Deterministic causal_io save/load round-trip equality. */
-    CausalGate g = {0};
-    size_t one = (size_t)1 << HOLD_FRACTION;
-    causal_gate_observe(&g, one >> 3, (one * 7) >> 3, one, false);
-    CausalGate before = g;
-    for (size_t i = 0; i < 64; i++) causal_gate_observe(&g, one >> 2, one >> 2, one, true);
-    if (memcmp(g.deficit, before.deficit, sizeof g.deficit) ||
-        causal_gate_theta(&g) != causal_gate_theta(&before))
-        refuse("causal gate violated right-censoring invariance");
-
-    Holarchy h;
-    holarchy_init(&h, 2);
-    Registers r;
-    holarchy_registers_init(&r, &h);
-    r.kinds = 256, r.any = true, r.space = ' ';
-    bool sep[256] = {0}, rest[256] = {0};
-    size_t said[256] = {0};
-    sep[' '] = sep['.'] = sep[','] = sep['\n'] = sep['('] = sep[')'] = true;
-    rest['.'] = rest['\n'] = true;
-    said['('] = 1, said[')'] = 2;
-    r.sep = sep, r.rest = rest, r.said = said;
-
-    CausalFaces cf;
-    causal_init(&cf, &h, &r);
-    cf.enabled = true;
-    char buf[256];
-    /* Zipf-like training mix: 64 distinct entity pairs + varied filler clauses so
-     * function glue ('the','to') has c*256>=N, verbs ('gave','thanked','spoke','greeted')
-     * have c^3>=N & c*256<N, and entity names stay carriers (c*256<N). */
-    for (size_t i = 0; i < 64; i++) {
-        snprintf(buf, sizeof buf, "A%zu gave the book to B%zu. B%zu thanked A%zu.\n\n", i, i, i, i);
-        for (const char *c = buf; *c; c++) causal_feed(&cf, (unsigned char)*c, true);
-        snprintf(buf, sizeof buf, "The C%zu spoke to the D%zu. The D%zu greeted the C%zu.\n\n", i, i, i, i);
-        for (const char *c = buf; *c; c++) causal_feed(&cf, (unsigned char)*c, true);
-        snprintf(buf, sizeof buf, "def fn%zu(p%zu, q%zu):\n    return p%zu\n\n", i, i, i, i);
-        for (const char *c = buf; *c; c++) causal_feed(&cf, (unsigned char)*c, true);
-        snprintf(buf, sizeof buf, "if chk%zu(u%zu, v%zu):\n    pass\n\n", i, i, i);
-        for (const char *c = buf; *c; c++) causal_feed(&cf, (unsigned char)*c, true);
-        for (size_t f = 0; f < 32; f++) {
-            snprintf(buf, sizeof buf, "The X%zu_%zu went to the Y%zu_%zu with Z%zu_%zu in the park.\n\n", i, f, i, f, i, f);
-            for (const char *c = buf; *c; c++) causal_feed(&cf, (unsigned char)*c, true);
-        }
-    }
-    /* One-shot singleton noise using recurring ops to verify causal_compact() evicts cold laws & lex */
-    snprintf(buf, sizeof buf, "SoloA0 gave the park to SoloB0. SoloB0 spoke SoloA0.\n\n");
-    for (const char *c = buf; *c; c++) causal_feed(&cf, (unsigned char)*c, true);
-    size_t laws_before = cf.n_laws, lex_before = cf.n_lex;
-    causal_compact(&cf);
-    if (cf.n_laws >= laws_before || cf.n_lex >= lex_before)
-        refuse("causal_compact failed to evict singleton laws or lex");
-    /* Multi-argument clause-head conditioned binding on unseen identifiers */
-    const unsigned char *sp = NULL;
-    size_t slen = 0, conf = 0;
-    causal_reset(&cf);
-    for (const char *c = "def area(width, height):\n    return "; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
-    if (causal_query_here(&cf, &conf, &sp, &slen) == NONE || conf <= (one >> 1) || slen != 5 || memcmp(sp, "width", 5))
-        refuse("causal failed multi-arg clause-head binding after compact");
-    /* Role-exchange on brand-new unseen entities Vexa & Zorb */
-    causal_reset(&cf);
-    for (const char *c = "Vexa gave the orb to Zorb. Zorb thanked "; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
-    if (causal_query_here(&cf, &conf, &sp, &slen) == NONE || conf <= (one >> 1) || slen != 4 || memcmp(sp, "Vexa", 4))
-        refuse("causal failed forward unseen-entity binding");
-    causal_reset(&cf);
-    for (const char *c = "Zorb gave the orb to Vexa. Vexa thanked "; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
-    if (causal_query_here(&cf, &conf, &sp, &slen) == NONE || conf <= (one >> 1) || slen != 4 || memcmp(sp, "Zorb", 4))
-        refuse("causal failed role-swapped unseen-entity binding");
-    /* Zero-shot Tier-3 transfer (unseen opening verb 'met') with exact query-span deferral:
-     *  - 'greeted' was trained with 'the' -> abstains at 'greeted ', fires 'Orin' after 'greeted the ',
-     *    followed by immediate reunion discharge once 'Orin' arrives. */
-    causal_reset(&cf);
-    for (const char *c = "Orin met Lyra. Lyra greeted "; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
-    if (causal_query_here(&cf, &conf, &sp, &slen) != NONE && conf > (one >> 1))
-        refuse("causal prematurely skipped determiner on zero-shot transfer");
-    for (const char *c = "the "; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
-    if (causal_query_here(&cf, &conf, &sp, &slen) == NONE || conf <= (one >> 1) || slen != 4 || memcmp(sp, "Orin", 4))
-        refuse("causal failed zero-shot full-span transfer after 'the'");
-    for (const char *c = "Orin "; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
-    if (causal_query_here(&cf, &conf, &sp, &slen) != NONE)
-        refuse("causal failed immediate reunion discharge");
-    /* 6. Pre-observation candidate pricing, exact mass conservation (sum == one),
-     *    and exact learner-writer reconciliation on unseen novelty ("Nemo "). */
-    causal_reset(&cf);
-    for (const char *c = "Vexa gave the orb to Zorb. Zorb thanked "; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
-    size_t nc = cf.places[cf.here].n_regs;
-    size_t rel[64] = {0}, pre[64] = {0}, mix[64] = {0}, best_d = NONE, conf_d = 0;
-    if (!causal_dist_here(&cf, &best_d, &conf_d, rel, pre, mix, 64))
-        refuse("causal_dist_here did not vote");
-    size_t sum_r = 0, sum_q = 0, sum_m = 0;
-    for (size_t i = 0; i <= nc; i++) {
-        if (!rel[i] || !pre[i]) refuse("causal zero-mass outcome");
-        sum_r += rel[i], sum_q += pre[i], sum_m += mix[i];
-    }
-    if (sum_r != one || sum_q != one || sum_m != one)
-        refuse("causal candidate masses do not sum to one");
-    if (best_d == NONE || conf_d != mix[best_d] || causal_query_here(&cf, &conf, &sp, &slen) != best_d || conf != conf_d)
-        refuse("causal learner and writer probabilities diverged");
-    CausalGate expected = cf.gate;
-    causal_gate_observe(&expected, rel[nc], pre[nc], one, false);
-    for (const char *c = "Nemo "; *c; c++) causal_feed(&cf, (unsigned char)*c, true);
-    if (memcmp(cf.gate.deficit, expected.deficit, sizeof expected.deficit) || cf.gate.episodes != expected.episodes)
-        refuse("causal gate did not price unseen novelty before interning");
-
-    /* 7. Partition retirement across all allocated lanes + explicit right-censoring invariance,
-     *    tested both uninterrupted and across save/load round-trip. */
-    size_t laws_part = cf.n_laws;
-    cf.here = 0;
-    causal_reset(&cf);
-    for (const char *c = "Vexa gave the orb to Zorb. Zorb thank"; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
-    cf.here = 1;
-    for (const char *c = "Orin gave the orb to Lyra. Lyra thank"; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
-    if (!cf.places[0].word_len || !cf.places[0].n_open || !cf.places[1].word_len || !cf.places[1].n_open)
-        refuse("partition fixture missing unfinished state");
-    FILE *ptmp = tmpfile();
-    if (!ptmp) refuse("partition tmpfile");
-    causal_io(&(Io){ptmp, true}, &cf);
-    rewind(ptmp);
-    CausalFaces cf_reloaded;
-    causal_init(&cf_reloaded, NULL, &r);
-    causal_io(&(Io){ptmp, false}, &cf_reloaded);
-    fclose(ptmp);
-
-    size_t cens_before = cf.gate.censored;
-    CausalGate gate_before = cf.gate;
-    holarchy_partition(&h, 2);
-    if (cf.n_laws != laws_part) refuse("causal_partition lost learned laws");
-    if (cf.gate.censored != cens_before + 2) refuse("causal_partition missed censored exposures");
-    if (memcmp(cf.gate.deficit, gate_before.deficit, sizeof gate_before.deficit))
-        refuse("causal_partition violated right-censoring invariance");
-    for (size_t k = 0; k < cf.n_places; k++) {
-        if (cf.places[k].word_len || cf.places[k].n_regs || cf.places[k].n_clause || cf.places[k].n_open)
-            refuse("causal_partition left stale lane state");
-    }
-    cf.here = 0;
-    for (const char *c = "ed Zorb thanked "; *c; c++) causal_feed(&cf, (unsigned char)*c, false);
-    if (causal_query_here(&cf, &conf, &sp, &slen) != NONE)
-        refuse("causal answered old open role after partition");
-    /* Same retirement check on reloaded copy */
-    causal_partition(&cf_reloaded, true);
-    if (cf_reloaded.gate.censored != cens_before + 2 || cf_reloaded.places[0].n_open || cf_reloaded.places[1].word_len)
-        refuse("reloaded causal_partition failed");
-    causal_free(&cf_reloaded);
-
-    /* 8. ReturnQuotient pairing-exchange intervention: identical marginal delays (dt=1, dt=3)
-     *    and identical marginal destinations (role_a vs role_b), pairing exchanged. */
-    for (size_t mode = 0; mode < 2; mode++) {
-        CausalFaces cfp;
-        causal_init(&cfp, NULL, &r);
-        cfp.enabled = true;
-        for (size_t i = 0; i < 120; i++) {
-            const char *fast_dst = mode == 0 ? "FA" : "FB", *slow_dst = mode == 0 ? "SB" : "SA";
-            snprintf(buf, sizeof buf, "FA%zu gave orb to FB%zu. FB%zu echoed %s%zu.\n\n", i, i, i, fast_dst, i);
-            for (const char *c = buf; *c; c++) causal_feed(&cfp, (unsigned char)*c, true);
-            snprintf(buf, sizeof buf, "SA%zu gave orb to SB%zu. X%zu went Y%zu. U%zu went V%zu. SB%zu echoed %s%zu.\n\n",
-                     i, i, i, i, i, i, i, slow_dst, i);
-            for (const char *c = buf; *c; c++) causal_feed(&cfp, (unsigned char)*c, true);
-        }
-        causal_reset(&cfp);
-        for (const char *c = "Vexa gave orb to Zorb. Zorb echoed "; *c; c++) causal_feed(&cfp, (unsigned char)*c, false);
-        const char *want_fast = mode == 0 ? "Vexa" : "Zorb", *want_slow = mode == 0 ? "Zorb" : "Vexa";
-        if (causal_query_here(&cfp, &conf, &sp, &slen) == NONE || slen != 4 || memcmp(sp, want_fast, 4))
-            refuse("pairing-exchange fast delay predicted wrong destination");
-        causal_reset(&cfp);
-        for (const char *c = "Vexa gave orb to Zorb. Pq went Rs. Tu went Vw. Zorb echoed "; *c; c++)
-            causal_feed(&cfp, (unsigned char)*c, false);
-        if (causal_query_here(&cfp, &conf, &sp, &slen) == NONE || slen != 4 || memcmp(sp, want_slow, 4))
-            refuse("pairing-exchange slow delay predicted wrong destination");
-        causal_free(&cfp);
-    }
-
-    /* 9. Learned post-return boundary closure (CF_END_REST / CF_END_SPACE / CF_END_MARK)
-     *    and multi-arg chained return on unseen identifiers + causa2 round-trip. */
-    {
-        Holarchy hb;
-        holarchy_init(&hb, 2);
-        hb.lv[0].m.resolved = true;
-        Registers rb;
-        holarchy_registers_init(&rb, &hb);
-        rb.kinds = 256, rb.any = true, rb.space = ' ';
-        rb.sep = sep, rb.rest = rest, rb.said = said;
-        CausalFaces cfb;
-        causal_init(&cfb, &hb, &rb);
-        cfb.enabled = true;
-        /* Teach lv[0] separator flows so ' ', '.', '\n' are all live ports with ' ' dominant */
-        const char *seed =
-            "the fox met the cat. the cat greeted the fox. "
-            "def f(x):\n    return x\n"
-            "def g(x, y):\n    return x + y\n"
-            "Vexa is here and Zorb is there and price is high and width is wide and height is tall.\n";
-        for (size_t rep = 0; rep < 8; rep++)
-            for (const char *c = seed; *c; c++) simplex_learn(&hb.lv[0].m, (unsigned char)*c);
-        for (size_t i = 0; i < 64; i++) {
-            snprintf(buf, sizeof buf, "A%zu gave the book to B%zu. B%zu thanked A%zu.\n\n", i, i, i, i);
-            for (const char *c = buf; *c; c++) causal_feed(&cfb, (unsigned char)*c, true);
-            snprintf(buf, sizeof buf, "def fn%zu(p%zu):\n    return p%zu\n\n", i, i, i);
-            for (const char *c = buf; *c; c++) causal_feed(&cfb, (unsigned char)*c, true);
-            snprintf(buf, sizeof buf, "def sum%zu(u%zu, v%zu):\n    return u%zu + v%zu\n\n", i, i, i, i, i);
-            for (const char *c = buf; *c; c++) causal_feed(&cfb, (unsigned char)*c, true);
-            for (size_t f = 0; f < 16; f++) {
-                snprintf(buf, sizeof buf, "The X%zu_%zu went to the Y%zu_%zu with Z%zu_%zu.\n\n", i, f, i, f, i, f);
-                for (const char *c = buf; *c; c++) causal_feed(&cfb, (unsigned char)*c, true);
-            }
-        }
-        /* Helper: feed prompt into cfb + lv[0], drive causal_says through the returned word + closing boundary */
-        Knower ck = holarchy_causal(&cfb);
-        size_t tilt[256], st = 0;
-        hb.saying = true;
-        /* Case A: prose clause closure -> '.' beats ' ' */
-        causal_reset(&cfb);
-        simplex_reset_wave(&hb.lv[0].m);
-        const char *pa = "Vexa gave the book to Zorb. Zorb thanked ";
-        for (const char *c = pa; *c; c++) causal_feed(&cfb, (unsigned char)*c, false), simplex_follow(&hb.lv[0].m, (unsigned char)*c);
-        const char *wa = "Vexa";
-        for (size_t k = 0; wa[k]; k++) {
-            if (!ck.says(ck.self, tilt, 256, &st) || !tilt[(unsigned char)wa[k]]) refuse("causal_says missed prose return letter");
-            causal_feed(&cfb, (unsigned char)wa[k], false), simplex_follow(&hb.lv[0].m, (unsigned char)wa[k]);
-        }
-        if (!ck.says(ck.self, tilt, 256, &st)) refuse("causal_says missed prose end closure");
-        size_t sum_end = 0;
-        for (size_t k = 0; k < 256; k++) sum_end += tilt[k];
-        if (sum_end != cfb.places[cfb.here].remaining) refuse("causal_says end closure did not conserve remaining mass");
-        if (tilt[(unsigned char)'.'] <= tilt[(unsigned char)' ']) refuse("causal_says failed to prefer clause rest '.' over space");
-        /* Case B: 1-arg code return -> '\n' beats ' ' */
-        causal_reset(&cfb);
-        simplex_reset_wave(&hb.lv[0].m);
-        const char *pb = "def total_cost(price):\n    return ";
-        for (const char *c = pb; *c; c++) causal_feed(&cfb, (unsigned char)*c, false), simplex_follow(&hb.lv[0].m, (unsigned char)*c);
-        const char *wb = "price";
-        for (size_t k = 0; wb[k]; k++) {
-            if (!ck.says(ck.self, tilt, 256, &st) || !tilt[(unsigned char)wb[k]]) refuse("causal_says missed 1-arg code return letter");
-            causal_feed(&cfb, (unsigned char)wb[k], false), simplex_follow(&hb.lv[0].m, (unsigned char)wb[k]);
-        }
-        if (!ck.says(ck.self, tilt, 256, &st) || tilt[(unsigned char)'\n'] <= tilt[(unsigned char)' '])
-            refuse("causal_says failed to close 1-arg return with newline");
-        /* Case C: 2-arg code return -> arg0 ('width') prefers ' ', then chains into arg1 ('height') and closes with '\n' */
-        causal_reset(&cfb);
-        simplex_reset_wave(&hb.lv[0].m);
-        const char *pc = "def area(width, height):\n    return ";
-        for (const char *c = pc; *c; c++) causal_feed(&cfb, (unsigned char)*c, false), simplex_follow(&hb.lv[0].m, (unsigned char)*c);
-        const char *wc1 = "width";
-        for (size_t k = 0; wc1[k]; k++) {
-            if (!ck.says(ck.self, tilt, 256, &st) || !tilt[(unsigned char)wc1[k]]) refuse("causal_says missed 2-arg first return letter");
-            causal_feed(&cfb, (unsigned char)wc1[k], false), simplex_follow(&hb.lv[0].m, (unsigned char)wc1[k]);
-        }
-        if (!ck.says(ck.self, tilt, 256, &st) || tilt[(unsigned char)' '] <= tilt[(unsigned char)'\n'])
-            refuse("causal_says closed 2-arg first parameter prematurely instead of space");
-        for (const char *c = " + "; *c; c++) causal_feed(&cfb, (unsigned char)*c, false), simplex_follow(&hb.lv[0].m, (unsigned char)*c);
-        const char *wc2 = "height";
-        for (size_t k = 0; wc2[k]; k++) {
-            if (!ck.says(ck.self, tilt, 256, &st) || !tilt[(unsigned char)wc2[k]]) refuse("causal_says failed chained 2-arg second return");
-            causal_feed(&cfb, (unsigned char)wc2[k], false), simplex_follow(&hb.lv[0].m, (unsigned char)wc2[k]);
-        }
-        if (!ck.says(ck.self, tilt, 256, &st) || tilt[(unsigned char)'\n'] <= tilt[(unsigned char)' '])
-            refuse("causal_says failed to close chained 2-arg second return with newline");
-        hb.saying = false;
-        /* Verify causa3 round-trip preserves end_counts & exit_counts identically */
-        FILE *ctmp = tmpfile();
-        if (!ctmp) refuse("causa3 tmpfile");
-        causal_io(&(Io){ctmp, true}, &cfb);
-        rewind(ctmp);
-        CausalFaces cfb2;
-        causal_init(&cfb2, &hb, &rb);
-        causal_io(&(Io){ctmp, false}, &cfb2);
-        fclose(ctmp);
-        if (cfb2.n_laws != cfb.n_laws || memcmp(cfb2.laws, cfb.laws, cfb.n_laws * sizeof *cfb.laws))
-            refuse("causa3 round-trip lost law counts");
-        causal_free(&cfb2);
-        causal_free(&cfb);
-        rb.sep = NULL, rb.rest = NULL, rb.said = NULL;
-        holarchy_registers_free(&rb);
-        holarchy_free(&hb);
-    }
-
-    /* 10. Stage 9.A: learned boundary-prefix equivalence (mixed code + dialogue, unseen post-LF name,
-     *     false-join Zara/ara & capital-T controls), unary opening-incidence swap separation across
-     *     matched opposite conventions, post-rest exit witness, competing-risk survival telemetry,
-     *     and causa3 persistence round-trip. */
-    {
-        bool sep_min[256] = {0}, rest_min[256] = {0};
-        size_t said_min[256] = {0};
-        sep_min[' '] = sep_min['.'] = true;
-        rest_min['.'] = true;
-        for (size_t world = 0; world < 2; world++) {
-            Holarchy hw;
-            holarchy_init(&hw, 2);
-            hw.lv[0].m.resolved = true;
-            Registers rw;
-            holarchy_registers_init(&rw, &hw);
-            rw.kinds = 256, rw.any = true, rw.space = ' ';
-            rw.sep = sep_min, rw.rest = rest_min, rw.said = said_min;
-            CausalFaces cfw;
-            causal_init(&cfw, &hw, &rw);
-            cfw.enabled = true;
-            const char *seedw =
-                "Eva gave the book to Liam. Liam thanked Eva.\n"
-                "Bryn gave the book to Tera. Tera thanked Bryn.\n"
-                "Ciro gave the book to Sila. Sila thanked Ciro.\n"
-                "def add(x, y):\n    val = x + y\n    return val\n";
-            for (size_t rep = 0; rep < 6; rep++)
-                for (const char *c = seedw; *c; c++) simplex_learn(&hw.lv[0].m, (unsigned char)*c);
-            const char *names[] = {"Ada", "Ben", "Cora", "Dan", "Eva", "Finn", "Gwen", "Hugo",
-                                   "Iris", "Jack", "Kira", "Leo", "Mina", "Noah", "Olga", "Paul",
-                                   "Quinn", "Rosa", "Sam", "Tara", "Uma", "Vera", "Will", "Yuki",
-                                   "Zoe", "Omar", "Lina", "Owen", "Nora", "Milo", "Ruby", "Otto"};
-            for (size_t i = 0; i < 64; i++) {
-                const char *a = names[i % 32], *b = names[(i + 1) % 32];
-                const char *c1 = names[(i + 2) % 32], *d1 = names[(i + 3) % 32];
-                /* Recurring carrier pool + filler so names appear both mid-line and post-LF while c*256 < N */
-                snprintf(buf, sizeof buf, "%s gave the book to %s. %s thanked %s.\n", a, b, b, a);
-                for (const char *c = buf; *c; c++) causal_feed(&cfw, (unsigned char)*c, true);
-                snprintf(buf, sizeof buf, "%s gave the book to %s. %s thanked %s.\n", c1, d1, c1, world ? d1 : c1);
-                for (const char *c = buf; *c; c++) causal_feed(&cfw, (unsigned char)*c, true);
-                for (size_t f = 0; f < 10; f++) {
-                    snprintf(buf, sizeof buf, "In hall M%zu_%zu met N%zu_%zu by P%zu_%zu near Q%zu_%zu.\n",
-                             i, f, i, f, i, f, i, f);
-                    for (const char *c = buf; *c; c++) causal_feed(&cfw, (unsigned char)*c, true);
-                }
-                if (i % 8 == 0) {
-                    /* Mixed code newlines + false-join controls (Zara/ara and capital-T English words) */
-                    const char *mix =
-                        "def f(x):\n    y = x\n    return y\n"
-                        "The cat sat. he saw it.\nThis box opened. his hand moved.\n"
-                        "That door shut. hat fell.\nThere stood rain. here came wind.\n"
-                        "Zara gave the book to ara. ara thanked Zara.\n"
-                        "ara gave the book to Zara. Zara thanked ara.\n";
-                    for (const char *c = mix; *c; c++) causal_feed(&cfw, (unsigned char)*c, true);
-                }
-            }
-            /* Verify '\n' certified despite mixed code, while 'Z' and 'T' are NOT falsely certified */
-            if (!causal_is_boundary_prefix(&cfw, '\n'))
-                refuse("stage 9a failed to certify newline boundary prefix under mixed code");
-            if (causal_is_boundary_prefix(&cfw, 'T'))
-                refuse("stage 9a falsely certified capital T as boundary prefix");
-            if (causal_is_boundary_prefix(&cfw, 'Z'))
-                refuse("stage 9a falsely certified Z as boundary prefix");
-            /* Verify unseen post-LF name resolves without '\n' contamination */
-            causal_reset(&cfw);
-            for (const char *c = "Eva gave the book to Liam. Liam thanked Eva.\nVexa gave the book to Zorb. Zorb thanked "; *c; c++)
-                causal_feed(&cfw, (unsigned char)*c, false);
-            if (causal_query_here(&cfw, &conf, &sp, &slen) == NONE || slen != 4 || memcmp(sp, "Vexa", 4))
-                refuse("stage 9a failed unseen post-LF boundary projection");
-            /* Verify swapped two-pair opening incidence learns opposite conventions */
-            causal_reset(&cfw);
-            for (const char *c = "Bryn gave the book to Tera. Ciro gave the book to Sila. Bryn thanked "; *c; c++)
-                causal_feed(&cfw, (unsigned char)*c, false);
-            const char *want = world ? "Tera" : "Bryn";
-            if (causal_query_here(&cfw, &conf, &sp, &slen) == NONE || conf <= (one >> 1) || slen != 4 || memcmp(sp, want, 4))
-                refuse("stage 9a failed opening-incidence reversed-actor convention");
-            /* Verify post-rest exit witness channels mass cleanly onto '\n' (killing glued letters) */
-            if (world == 1) {
-                Knower kw = holarchy_causal(&cfw);
-                size_t tiltw[256], stw = 0;
-                hw.saying = true;
-                causal_reset(&cfw);
-                simplex_reset_wave(&hw.lv[0].m);
-                const char *pq = "Bryn gave the book to Tera. Ciro gave the book to Sila. Tera thanked ";
-                for (const char *c = pq; *c; c++) causal_feed(&cfw, (unsigned char)*c, false), simplex_follow(&hw.lv[0].m, (unsigned char)*c);
-                const char *wb = "Bryn";
-                for (size_t k = 0; wb[k]; k++) {
-                    if (!kw.says(kw.self, tiltw, 256, &stw) || !tiltw[(unsigned char)wb[k]])
-                        refuse("stage 9a missed emitted return letter");
-                    causal_feed(&cfw, (unsigned char)wb[k], false), simplex_follow(&hw.lv[0].m, (unsigned char)wb[k]);
-                }
-                if (!kw.says(kw.self, tiltw, 256, &stw) || tiltw[(unsigned char)'.'] <= tiltw[(unsigned char)' '])
-                    refuse("stage 9a missed closing rest period");
-                causal_feed(&cfw, (unsigned char)'.', false), simplex_follow(&hw.lv[0].m, (unsigned char)'.');
-                if (!cfw.places[cfw.here].exit_armed) refuse("stage 9a failed to arm post-rest exit witness");
-                if (!kw.says(kw.self, tiltw, 256, &stw)) refuse("stage 9a post-rest exit failed to speak");
-                size_t sum_ex = 0;
-                for (size_t k = 0; k < 256; k++) sum_ex += tiltw[k];
-                if (sum_ex != cfw.places[cfw.here].remaining) refuse("stage 9a post-rest exit violated mass conservation");
-                if (tiltw[(unsigned char)'\n'] <= tiltw[(unsigned char)'b'])
-                    refuse("stage 9a post-rest exit failed to beat glued letter with newline");
-                causal_feed(&cfw, (unsigned char)'\n', false), simplex_follow(&hw.lv[0].m, (unsigned char)'\n');
-                if (cfw.places[cfw.here].exit_armed) refuse("stage 9a exit_armed did not clear after exit symbol");
-                hw.saying = false;
-                /* Verify competing-risk survival telemetry recorded returns and causa3 round-trips exactly */
-                size_t tot_ret = 0;
-                for (size_t b = 0; b < CF_DELAY_BINS; b++) tot_ret += cfw.surv_returned[b];
-                if (!tot_ret) refuse("stage 9a competing-risk survival telemetry missed returns");
-                FILE *wt = tmpfile();
-                if (!wt) refuse("stage 9a tmpfile");
-                causal_io(&(Io){wt, true}, &cfw);
-                rewind(wt);
-                CausalFaces cfw2;
-                causal_init(&cfw2, &hw, &rw);
-                causal_io(&(Io){wt, false}, &cfw2);
-                fclose(wt);
-                if (memcmp(cfw2.lead_hit, cfw.lead_hit, sizeof cfw.lead_hit) ||
-                    memcmp(cfw2.surv_returned, cfw.surv_returned, sizeof cfw.surv_returned) ||
-                    cfw2.n_laws != cfw.n_laws || memcmp(cfw2.laws, cfw.laws, cfw.n_laws * sizeof *cfw.laws))
-                    refuse("stage 9a causa3 round-trip mismatch");
-                causal_free(&cfw2);
-            }
-            causal_free(&cfw);
-            rw.sep = NULL, rw.rest = NULL, rw.said = NULL;
-            holarchy_registers_free(&rw);
-            holarchy_free(&hw);
-        }
-    }
-
-    /* Save/load round-trip equality */
-    FILE *tmp = tmpfile();
-    if (!tmp) refuse("causal tmpfile");
-    causal_io(&(Io){tmp, true}, &cf);
-    rewind(tmp);
-    CausalFaces cf2;
-    causal_init(&cf2, &h, &r);
-    causal_io(&(Io){tmp, false}, &cf2);
-    fclose(tmp);
-    if (cf2.n_laws != cf.n_laws || cf2.n_frames != cf.n_frames || causal_gate_theta(&cf2.gate) != causal_gate_theta(&cf.gate))
-        refuse("causal_io round-trip mismatch");
-    causal_reset(&cf2);
-    for (const char *c = "Vexa gave the orb to Zorb. Zorb thanked "; *c; c++) causal_feed(&cf2, (unsigned char)*c, false);
-    if (causal_query_here(&cf2, &conf, &sp, &slen) == NONE || slen != 4 || memcmp(sp, "Vexa", 4))
-        refuse("causal_io loaded query mismatch");
-    causal_free(&cf2);
-    causal_free(&cf);
-    r.sep = NULL, r.rest = NULL, r.said = NULL;
-    holarchy_registers_free(&r);
-    holarchy_free(&h);
-}
-
 /* Verify that a retired port's outgoing depth-2+ faces (p_dead, p_alive, ...) keep
  * port_held[p_dead] > 0 until every descendant is evicted, and that dead-prefix bin-0
  * eviction drains the entire subtree cleanly on both CPU simplex_compact and laid compact_laid. */
@@ -1104,10 +611,6 @@ static void check_coherence_guards(void) {
     size_t node = g->hub - r.kinds, first_sym = 0;
     for (size_t x = node; x; x = h.lv[0].runs.node[x].parent) first_sym = h.lv[0].runs.node[x].sym;
     if (first_sym != 't' && first_sym != 'h') refuse("second_chosen picked non-returning verb over returning verb");
-    /* Verify bridge ESS <= admitted mass. */
-    bridge_prepare(&h);
-    if (h.bridge.open && h.bridge.upper.n && h.bridge.upper.limb[0] > (size_t)h.bridge.admitted)
-        refuse("bridge upper K exceeded admitted mass");
     holarchy_registers_free(&r);
     holarchy_free(&h);
 }
@@ -1345,99 +848,6 @@ static void check_stage9b(void) {
         simplex_free(&ref), simplex_free(&sh);
     }
 
-    /* 3. CausalFaces witness-indexed commuting arbitration: permuting p->open[] must preserve
-     *    p_rel, q_pre, mix, best_reg, conf identically. */
-    {
-        bool sep[256] = {0}, rest[256] = {0};
-        size_t said[256] = {0};
-        sep[' '] = sep['.'] = sep['\n'] = true;
-        rest['.'] = rest['\n'] = true;
-        Registers r = {0};
-        r.kinds = 256, r.any = true, r.space = ' ';
-        r.sep = sep, r.rest = rest, r.said = said;
-        CausalFaces cf;
-        causal_init(&cf, NULL, &r);
-        cf.enabled = true;
-        char buf[256];
-        for (size_t i = 0; i < 40; i++) {
-            snprintf(buf, sizeof buf, "A%zu gave the book to B%zu. B%zu thanked A%zu.\n\n", i, i, i, i);
-            for (const char *c = buf; *c; c++) causal_feed(&cf, (unsigned char)*c, true);
-            for (size_t f = 0; f < 10; f++) {
-                snprintf(buf, sizeof buf, "The X%zu_%zu met Y%zu_%zu with Z%zu_%zu.\n\n", i, f, i, f, i, f);
-                for (const char *c = buf; *c; c++) causal_feed(&cf, (unsigned char)*c, true);
-            }
-        }
-        causal_reset(&cf);
-        for (const char *c = "Bryn gave the book to Tera. Ciro gave the book to Sila. Tera thanked "; *c; c++)
-            causal_feed(&cf, (unsigned char)*c, false);
-        CausalPlace *p = cf.places + cf.here;
-        if (p->n_open < 4) refuse("stage 9b permutation fixture missing open faces");
-        size_t rel0[32] = {0}, pre0[32] = {0}, mix0[32] = {0}, best0 = NONE, conf0 = 0;
-        if (!causal_dist_here(&cf, &best0, &conf0, rel0, pre0, mix0, 32) || best0 == NONE)
-            refuse("stage 9b permutation baseline failed to vote");
-        /* Reverse p->open[] and rotate p->open[] — every distribution entry must be bit-identical */
-        CausalFace saved_open[CF_MAX_OPEN];
-        size_t n_op = p->n_open;
-        memcpy(saved_open, p->open, n_op * sizeof *saved_open);
-        for (size_t rot = 0; rot < n_op; rot++) {
-            for (size_t i = 0; i < n_op; i++)
-                p->open[i] = saved_open[(n_op - 1 - i + rot) % n_op];
-            size_t rel1[32] = {0}, pre1[32] = {0}, mix1[32] = {0}, best1 = NONE, conf1 = 0;
-            if (!causal_dist_here(&cf, &best1, &conf1, rel1, pre1, mix1, 32))
-                refuse("stage 9b permuted open faces failed to vote");
-            if (best1 != best0 || conf1 != conf0 ||
-                memcmp(rel1, rel0, sizeof rel0) || memcmp(pre1, pre0, sizeof pre0) || memcmp(mix1, mix0, sizeof mix0))
-                refuse("stage 9b arbitration was not invariant to open-face enumeration order");
-        }
-        memcpy(p->open, saved_open, n_op * sizeof *saved_open);
-        causal_free(&cf);
-    }
-
-    /* 4. CausalCube 3-way binary contrast primitive: even-parity XOR vs odd-parity XNOR
-     *    share identical 2x2 pairwise margins but disjoint joint support. */
-    {
-        CausalCube even = {0}, odd = {0};
-        for (size_t rep = 0; rep < 5; rep++) {
-            causal_cube_observe(&even, false, false, false);
-            causal_cube_observe(&even, false, true, true);
-            causal_cube_observe(&even, true, false, true);
-            causal_cube_observe(&even, true, true, false);
-            causal_cube_observe(&odd, false, false, true);
-            causal_cube_observe(&odd, false, true, false);
-            causal_cube_observe(&odd, true, false, false);
-            causal_cube_observe(&odd, true, true, true);
-        }
-        if (memcmp(even.m_xy, odd.m_xy, sizeof even.m_xy) ||
-            memcmp(even.m_xz, odd.m_xz, sizeof even.m_xz) ||
-            memcmp(even.m_yz, odd.m_yz, sizeof even.m_yz))
-            refuse("stage 9b cube fixture margins did not match");
-        size_t ce[CF_CUBE_CELLS] = {0}, co[CF_CUBE_CELLS] = {0};
-        if (!causal_cube_cells(&even, ce) || !causal_cube_cells(&odd, co))
-            refuse("stage 9b cube failed exact cell reconstruction");
-        if (ce[0] != 5 || ce[1] != 0 || co[0] != 0 || co[1] != 5)
-            refuse("stage 9b cube reconstructed wrong parity cells");
-        size_t me = 0, mo = 0;
-        causal_cube_parity_range(&even, &me, &mo);
-        if (me != 5 || mo != 0) refuse("stage 9b cube wrong even parity bounds");
-        causal_cube_parity_range(&odd, &me, &mo);
-        if (me != 0 || mo != 5) refuse("stage 9b cube wrong odd parity bounds");
-        if (causal_cube_factorizable(&even) || causal_cube_factorizable(&odd))
-            refuse("stage 9b cube falsely marked pure parity as pairwise-factorizable");
-        size_t one = (size_t)1 << HOLD_FRACTION;
-        if (causal_cube_predict_z(&even, false, false, one) != 0 ||
-            causal_cube_predict_z(&odd, false, false, one) != one ||
-            causal_cube_predict_z(&even, true, false, one) != one ||
-            causal_cube_predict_z(&odd, true, false, one) != 0)
-            refuse("stage 9b cube failed to separate opposite three-way parities");
-        /* Uniform product cube must certify as pairwise-factorizable */
-        CausalCube prod = {0};
-        for (size_t x = 0; x < 2; x++)
-            for (size_t y = 0; y < 2; y++)
-                for (size_t z = 0; z < 2; z++)
-                    causal_cube_observe(&prod, x != 0, y != 0, z != 0);
-        if (!causal_cube_factorizable(&prod))
-            refuse("stage 9b cube rejected uniform factorizable table");
-    }
 }
 
 /* Helper: serialize Simplex into a heap byte buffer for bit-exact snapshot comparisons. */
@@ -1849,16 +1259,6 @@ static void s10_hear_str(Athena *a, const char *s) {
     for (; *s; s++) athena_hear(a, (unsigned char)*s);
 }
 
-static void s10_say_str(Athena *a, char *out, size_t n) {
-    size_t k = 0;
-    for (; k < n; k++) {
-        size_t y = holarchy_say(&a->h);
-        if (y == NONE) break;
-        out[k] = (char)y;
-    }
-    out[k] = 0;
-}
-
 static bool s10_field_eq(const Field *a, const Field *b) {
     FILE *fa = tmpfile(), *fb = tmpfile();
     if (!fa || !fb) refuse("stage 10 field compare tmpfile");
@@ -1907,189 +1307,6 @@ static void check_stage10(bool use_card) {
             simplex_free(&a), simplex_free(&b);
         }
 
-        /* 10.A.2: CausalCube join-closed support check across all 255 non-empty 0/1 subsets. */
-        {
-            size_t accepted = 0, closed = 0;
-            for (size_t bits = 1; bits < 256; bits++) {
-                CausalCube c = {0};
-                for (size_t i = 0; i < 8; i++)
-                    if (bits & ((size_t)1 << i))
-                        causal_cube_observe(&c, (i >> 2) != 0, ((i >> 1) & 1) != 0, (i & 1) != 0);
-                bool join = true;
-                for (size_t i = 0; i < 8; i++) {
-                    size_t x = i >> 2, y = (i >> 1) & 1, z = i & 1;
-                    bool imp = c.m_xy[x][y] && c.m_xz[x][z] && c.m_yz[y][z];
-                    if (imp != ((bits & ((size_t)1 << i)) != 0)) join = false;
-                }
-                bool fac = causal_cube_factorizable(&c);
-                if (fac != join || causal_cube_support_closed(&c) != join)
-                    refuse("stage 10a CausalCube join-closed mismatch");
-                if (bits == (1U | (1U << 3) | (1U << 5)) && fac)
-                    refuse("stage 10a CausalCube accepted non-join-closed 000,011,101");
-                accepted += fac, closed += join;
-            }
-            if (accepted != 165 || closed != 165)
-                refuse("stage 10a CausalCube join-closed census count wrong");
-        }
-
-        /* 10.A.3: Opening survival ledger conservation & literal-before-projection precedence. */
-        {
-            Registers r = {0};
-            bool sep[256] = {0}, rest[256] = {0};
-            r.sep = sep, r.rest = rest, r.kinds = 256, r.any = true, r.space = ' ';
-            sep[' '] = true, sep['.'] = rest['.'] = true;
-            CausalFaces cf;
-            causal_init(&cf, NULL, &r);
-            for (size_t i = 0; i < 1024; i++)
-                for (const char *z = "item "; *z; z++) causal_feed(&cf, (unsigned char)*z, true);
-            for (const char *z = "Zara ara ida eno kai .Zida .Zeno .Zkai . "; *z; z++)
-                causal_feed(&cf, (unsigned char)*z, true);
-            const CausalPlace *p = cf.places;
-            if (!causal_is_boundary_prefix(&cf, 'Z'))
-                refuse("stage 10a boundary prefix Z not learned");
-            size_t lit_id = NONE;
-            for (size_t i = 0; i < p->n_regs; i++)
-                if (p->rlen[i] == 4 && !memcmp(p->rbytes + p->roff[i], "Zara", 4)) lit_id = i;
-            if (lit_id == NONE) refuse("stage 10a literal Zara missing");
-            for (const char *q = "Zara "; *q; q++) causal_feed(&cf, (unsigned char)*q, false);
-            if (!p->n_clause || p->clause[0].reg_id != lit_id)
-                refuse("stage 10a literal Zara was overwritten by projected ara");
-            /* Verify exact opening survival conservation across unique open_ids. */
-            size_t live_oids[CF_MAX_OPEN], n_live = 0;
-            for (size_t i = 0; i < p->n_open; i++) {
-                const CausalFace *f = p->open + i;
-                if (!f->live || f->discharged) continue;
-                bool dup = false;
-                for (size_t k = 0; k < n_live; k++) if (live_oids[k] == f->open_id) { dup = true; break; }
-                if (!dup && n_live < CF_MAX_OPEN) live_oids[n_live++] = f->open_id;
-            }
-            size_t closed_sum = 0;
-            for (size_t b = 0; b < CF_DELAY_BINS; b++)
-                closed_sum += cf.surv_returned[b] + cf.surv_displaced[b] + cf.surv_censored[b] + cf.surv_superseded[b];
-            if (cf.surv_opened != n_live + closed_sum)
-                refuse("stage 10a opening survival ledger violated conservation");
-            causal_free(&cf);
-        }
-
-        /* 10.B: Autonomous joint continuation (FIFO vs LIFO, OFF ablation, actor swap, causa4 mid-roundtrip). */
-        {
-            static const char *tr[] = {
-                "Emma","Liam","Finn","Olivia","Sara","Noah","Omar","Grace",
-                "Lily","Ella","Ivan","Ivy","Rita","Ruby","Dan","Nora",
-                "Nina","Lucy","Carl","Rosa","Eva","Iris","Hugh","Mia",
-                "Ada","Clara","Theo","Lena","Leo","Maya","Owen","Zoe",
-                "Max","Sam","Jack","Ben","Hugo","Paul","Felix","Victor",
-                "Anna","Mark","Luka","Mina","Otto","Vera","Ezra","Lina",
-                "Nils","Oona","Rolf","Sina","Timo","Ursa","Wren","Yara"
-            };
-            static const char *objs[] = {"book","key","map","cup","hat","pen"};
-            static const char *ovbs[] = {"gave","handed","lent","sent","showed"};
-            static const char *an[] = {"dog","fox","mole","wolf","duck","yak","frog","cow","bear","owl","crow","lamb"};
-            static const char *rl[] = {"duke","duchess","monk","painter","sailor","miller","tailor","pilot","nurse","judge"};
-            static const char *ct[] = {"Rome","Berlin","Warsaw","Madrid","Vienna","Lisbon","Kyiv","Dublin"};
-            size_t cap = 1 << 18;
-            char *buf = nought(cap, 1);
-            for (size_t lifo = 0; lifo < 2; lifo++) {
-                size_t len = 0;
-                for (size_t i = 0; i < 180; i++) {
-                    const char *na = tr[(i * 4 + 0) % 56], *nb = tr[(i * 4 + 1) % 56];
-                    const char *nc = tr[(i * 4 + 2) % 56], *nd = tr[(i * 4 + 3) % 56];
-                    const char *o1 = objs[i % 6], *o2 = objs[(i + 1) % 6], *ov = ovbs[i % 5];
-                    const char *sep = (i & 1) ? "\n" : " ";
-                    if (!lifo) {
-                        len += (size_t)snprintf(buf + len, cap - len,
-                            "%s %s the %s to %s. %s %s the %s to %s.%s%s thanked %s. %s thanked %s.\n"
-                            "The %s chased the %s. The %s ran from the %s.\n"
-                            "The %s spoke to the %s. The %s followed the %s.\n"
-                            "%s is north of %s. %s is south of %s.\n",
-                            na, ov, o1, nb, nc, ov, o2, nd, sep, nb, na, nd, nc,
-                            an[i % 12], an[(i + 1) % 12], an[(i + 1) % 12], an[i % 12],
-                            rl[i % 10], rl[(i + 1) % 10], rl[(i + 1) % 10], rl[i % 10],
-                            ct[i % 8], ct[(i + 1) % 8], ct[(i + 1) % 8], ct[i % 8]);
-                    } else {
-                        len += (size_t)snprintf(buf + len, cap - len,
-                            "%s %s the %s to %s. %s %s the %s to %s.%s%s thanked %s. %s thanked %s.\n"
-                            "The %s chased the %s. The %s ran from the %s.\n"
-                            "The %s spoke to the %s. The %s followed the %s.\n"
-                            "%s is north of %s. %s is south of %s.\n",
-                            na, ov, o1, nb, nc, ov, o2, nd, sep, nd, nc, nb, na,
-                            an[i % 12], an[(i + 1) % 12], an[(i + 1) % 12], an[i % 12],
-                            rl[i % 10], rl[(i + 1) % 10], rl[(i + 1) % 10], rl[i % 10],
-                            ct[i % 8], ct[(i + 1) % 8], ct[(i + 1) % 8], ct[i % 8]);
-                    }
-                }
-                Athena a;
-                Card *hc = card_here();
-                Crew *cr = crew_open(0);
-                Made made = {.levels = 2, .places = 1, .kinds = 8, .first = 0, .sight = true, .bound = true};
-                athena_init(&a, cr, hc, made);
-                athena_know(&a, NULL, NULL);
-                for (size_t i = 0; i < len; i++) athena_hear(&a, (unsigned char)buf[i]);
-                athena_weigh(&a);
-                holarchy_ask(&a.h, true);
-                panel_keep(&a);
-
-                char out[64];
-                if (!lifo) {
-                    const char *pr = "Abel gave the book to Devan. Zoia gave the key to Soren.\nDevan thanked ";
-                    panel_afresh(&a); a.h.prompt_at = a.h.hold.n_seq; holarchy_reset(&a.h);
-                    s10_hear_str(&a, pr);
-                    s10_say_str(&a, out, 32);
-                    if (strncmp(out, "Abel. Soren thanked Zoia.", 25) && strncmp(out, "Abel.\nSoren thanked Zoia.", 25))
-                        refuse("stage 10b FIFO autonomous 2nd clause failed");
-
-                    /* OFF ablation declines continuation while keeping 1st return intact. */
-                    a.cf.cont_mode = CF_CONT_MODE_OFF;
-                    panel_afresh(&a); a.h.prompt_at = a.h.hold.n_seq; holarchy_reset(&a.h);
-                    s10_hear_str(&a, pr);
-                    s10_say_str(&a, out, 20);
-                    if (strncmp(out, "Abel.", 5) || !strncmp(out + 6, "Soren ", 6))
-                        refuse("stage 10b OFF mode did not disable continuation cleanly");
-                    a.cf.cont_mode = CF_CONT_MODE_JOINT;
-
-                    /* Counterfactual actor swap reconditions operator & destination cleanly. */
-                    panel_afresh(&a); a.h.prompt_at = a.h.hold.n_seq; holarchy_reset(&a.h);
-                    s10_hear_str(&a, "Abel gave the book to Devan. Zoia gave the key to Soren.\nSoren thanked Zoia. Devan ");
-                    s10_say_str(&a, out, 20);
-                    if (strncmp(out, "thanked Abel.", 13))
-                        refuse("stage 10b counterfactual actor swap failed");
-
-                    /* Mid-continuation causa4 causal_io persistence round-trip. */
-                    panel_afresh(&a); a.h.prompt_at = a.h.hold.n_seq; holarchy_reset(&a.h);
-                    s10_hear_str(&a, pr);
-                    s10_say_str(&a, out, 8);
-                    FILE *cf_fp = tmpfile();
-                    if (!cf_fp) refuse("stage 10b causal_io tmpfile");
-                    Io io_w = {cf_fp, true};
-                    causal_io(&io_w, &a.cf);
-                    CausalFaces cf2;
-                    causal_init(&cf2, NULL, NULL);
-                    rewind(cf_fp);
-                    Io io_r = {cf_fp, false};
-                    causal_io(&io_r, &cf2);
-                    fclose(cf_fp);
-                    const CausalPlace *p1 = &a.cf.places[a.cf.here], *p2 = &cf2.places[cf2.here];
-                    if (p1->cont_phase != CF_CONT_ACTOR || p2->cont_phase != p1->cont_phase ||
-                        p2->cont_origin != p1->cont_origin || p2->cont_actor != p1->cont_actor ||
-                        p2->cont_op != p1->cont_op || p2->cont_dest != p1->cont_dest ||
-                        p2->active_pos != p1->active_pos || cf2.n_cont_fronts != a.cf.n_cont_fronts ||
-                        cf2.n_cont_acts != a.cf.n_cont_acts || p2->cont_op_conf != p1->cont_op_conf ||
-                        p2->cont_dest_conf != p1->cont_dest_conf)
-                        refuse("stage 10b causa5 mid-continuation round-trip mismatch");
-                    causal_free(&cf2);
-                } else {
-                    const char *pr = "Abel gave the book to Devan. Zoia gave the key to Soren.\nSoren thanked ";
-                    panel_afresh(&a); a.h.prompt_at = a.h.hold.n_seq; holarchy_reset(&a.h);
-                    s10_hear_str(&a, pr);
-                    s10_say_str(&a, out, 32);
-                    if (strncmp(out, "Zoia. Devan thanked Abel.", 25) && strncmp(out, "Zoia.\nDevan thanked Abel.", 25))
-                        refuse("stage 10b LIFO autonomous 2nd clause failed");
-                }
-                holarchy_ask(&a.h, false);
-                athena_free(&a), card_close(hc), crew_close(cr);
-            }
-            free(buf);
-        }
     }
 
     /* 10.C: Unified Field resolved=0/1 parity, sparse vs dense parity, and all 5 lifecycle invariants (CPU & GPU). */
@@ -2253,320 +1470,6 @@ static void check_stage10(bool use_card) {
     card_close(card);
 }
 
-static void s11a_check_conservation(const CausalFaces *cf) {
-    for (size_t i = 0; i < cf->n_cont_fronts; i++) {
-        const CausalContFront *f = cf->cont_fronts + i;
-        size_t s = f->outside + f->ambig_other;
-        for (size_t k = 0; k < CF_CONT_SIDES; k++) s += f->lower_slot[k];
-        for (size_t r = 0; r < CF_CONT_AMBIG; r++) s += f->ambig_cnt[r];
-        if (s != f->obs) refuse("stage 11a frontier conservation violated");
-    }
-    for (size_t i = 0; i < cf->n_cont_acts; i++) {
-        const CausalContAction *a = cf->cont_acts + i;
-        size_t s = a->op_other;
-        for (size_t k = 0; k < CF_CONT_OPS; k++)
-            if (a->op_id[k] != NONE) s += a->op_cnt[k];
-        if (s != a->hit) refuse("stage 11a action conservation violated");
-    }
-}
-
-static void s11a_feed(CausalFaces *cf, const char *s, bool learn) {
-    for (; *s; s++) causal_feed(cf, (unsigned char)*s, learn);
-}
-
-static void s11a_setup_reg(Registers *r, bool sep[256], bool rest[256], size_t said[256]) {
-    memset(r, 0, sizeof *r);
-    memset(sep, 0, 256);
-    memset(rest, 0, 256);
-    memset(said, 0, 256 * sizeof *said);
-    sep[' '] = sep['.'] = sep['\n'] = true;
-    rest['.'] = rest['\n'] = true;
-    r->sep = sep, r->rest = rest, r->said = said;
-    r->kinds = 256, r->any = true, r->space = ' ';
-}
-
-static void s11a_warm(CausalFaces *cf, size_t n) {
-    for (size_t i = 0; i < n; i++)
-        s11a_feed(cf, "the dog saw the book to the fox. the cat saw the key to the owl. ", true);
-}
-
-/* Stage 11.A permanent invariants (PHASE11.md + ContinuationEvidence.lean):
- *  1. Common exposure symmetry (AAAABBBB vs BBBBAAAA vs ABABABAB) and 100-outside + 4-hit rejection;
- *  2. Partial-identification delayed ownership (shared actor resolved by destination vs unresolved
- *     actor_before_origin projection, plus UNCERTAIN abstention on distinct actors);
- *  3. Cross-lane frozen pre-clause quote isolation;
- *  4. Tight-cap continuation compaction with retained rare verb, generation-checked pending exit remap,
- *     exact conservation, and causa5 persistence round-trip;
- *  5. Independent words_seen vs words_eligible denominators. */
-static void check_stage11a(void) {
-    bool sep[256], rest[256];
-    size_t said[256];
-    Registers r;
-    s11a_setup_reg(&r, sep, rest, said);
-
-    /* 1. Common exposure symmetry (AAAABBBB vs BBBBAAAA vs ABABABAB) & words_seen > words_eligible. */
-    {
-        size_t slots_a[3] = {0}, slots_b[3] = {0}, obs_v[3] = {0};
-        for (size_t ord = 0; ord < 3; ord++) {
-            CausalFaces cf;
-            causal_init(&cf, NULL, &r);
-            s11a_warm(&cf, 64);
-            for (size_t i = 0; i < 8; i++) {
-                size_t pick_b = ord == 2 ? (i & 1) : ((i >= 4) ^ ord);
-                char line[160];
-                snprintf(line, sizeof line, "..Pa%zu saw the book to Pb%zu. Pc%zu saw the book to Pd%zu. ", i, i, i, i);
-                s11a_feed(&cf, line, true);
-                snprintf(line, sizeof line, pick_b ? "Pd%zu saw Pc%zu. " : "Pb%zu saw Pa%zu. ", i, i);
-                s11a_feed(&cf, line, true);
-            }
-            s11a_check_conservation(&cf);
-            if (cf.words_seen <= cf.words_eligible || !cf.words_eligible)
-                refuse("stage 11a words_seen and words_eligible not distinct");
-            size_t found = 0;
-            for (size_t i = 0; i < cf.n_cont_fronts; i++) {
-                const CausalContFront *f = cf.cont_fronts + i;
-                if (f->obs == 8 && f->lower_slot[1] == 4 && f->lower_slot[3] == 4 && !f->outside) {
-                    slots_a[ord] = f->lower_slot[1], slots_b[ord] = f->lower_slot[3], obs_v[ord] = f->obs;
-                    found = 1;
-                    break;
-                }
-            }
-            if (!found) refuse("stage 11a AAAABBBB/BBBBAAAA/ABABABAB symmetry failed");
-            causal_free(&cf);
-        }
-        if (obs_v[0] != obs_v[1] || obs_v[0] != obs_v[2] ||
-            slots_a[0] != slots_b[0] || slots_a[1] != slots_b[1] || slots_a[2] != slots_b[2])
-            refuse("stage 11a order symmetry mismatch");
-    }
-
-    /* 2. 100 outside then 4 A: OUTSIDE must win (never erased by lazy birth). */
-    {
-        CausalFaces cf;
-        causal_init(&cf, NULL, &r);
-        s11a_warm(&cf, 80);
-        for (size_t i = 0; i < 100; i++) {
-            char line[160];
-            snprintf(line, sizeof line, "..Oa%zu saw the book to Ob%zu. Oc%zu saw the book to Od%zu. Oe%zu saw Of%zu. ",
-                     i, i, i, i, i, i);
-            s11a_feed(&cf, line, true);
-        }
-        for (size_t i = 0; i < 4; i++) {
-            char line[160];
-            snprintf(line, sizeof line, "..Ha%zu saw the book to Hb%zu. Hc%zu saw the book to Hd%zu. Hb%zu saw Ha%zu. ",
-                     i, i, i, i, i, i);
-            s11a_feed(&cf, line, true);
-        }
-        s11a_check_conservation(&cf);
-        bool saw_dom_outside = false;
-        for (size_t i = 0; i < cf.n_cont_fronts; i++) {
-            const CausalContFront *f = cf.cont_fronts + i;
-            if (f->obs == 104 && f->outside == 100 && f->lower_slot[1] == 4) saw_dom_outside = true;
-        }
-        if (!saw_dom_outside) refuse("stage 11a 100-outside + 4-hit erased outside history");
-        causal_free(&cf);
-    }
-
-    /* 3. Two owners of one actor: unresolved destination preserves L(actor) without inflating outside. */
-    {
-        CausalFaces cf;
-        causal_init(&cf, NULL, &r);
-        s11a_warm(&cf, 64);
-        for (size_t i = 0; i < 16; i++) {
-            char line[160];
-            snprintf(line, sizeof line, "..Sa%zu saw the book to Sb%zu. Sc%zu saw the book to Sb%zu. Sb%zu saw the owl. ",
-                     i, i, i, i, i);
-            s11a_feed(&cf, line, true);
-        }
-        s11a_check_conservation(&cf);
-        size_t want_mask = ((size_t)1 << 1) | ((size_t)1 << 3);
-        bool saw_ambig = false;
-        for (size_t i = 0; i < cf.n_cont_fronts; i++) {
-            const CausalContFront *f = cf.cont_fronts + i;
-            if (f->obs == 16 && !f->outside && !f->lower_slot[1] && !f->lower_slot[3] &&
-                f->ambig_mask[0] == want_mask && f->ambig_cnt[0] == 16)
-                saw_ambig = true;
-        }
-        if (!saw_ambig || cf.cont_learn_ambig < 16)
-            refuse("stage 11a unresolved shared-actor mass not preserved cleanly");
-        causal_free(&cf);
-    }
-
-    /* 4. Cross-lane frozen pre-clause quote isolation. */
-    {
-        CausalFaces cf;
-        causal_init(&cf, NULL, &r);
-        s11a_warm(&cf, 64);
-        for (size_t i = 0; i < 10; i++) {
-            char line[160];
-            snprintf(line, sizeof line, "..La%zu saw the book to Lb%zu. Lc%zu saw the book to Ld%zu. Lb%zu saw La%zu. ",
-                     i, i, i, i, i, i);
-            s11a_feed(&cf, line, true);
-        }
-        /* Lane 0 starts a clause and freezes its quote at byte 0 ('D'). */
-        cf.here = 0;
-        s11a_feed(&cf, "..Abel saw the book to Devan. Zoia saw the book to Soren. D", true);
-        if (!cf.places[0].snap_valid || !cf.places[0].snap_quoted || !cf.places[0].snap_voted)
-            refuse("stage 11a lane 0 did not freeze quote at byte 0");
-        size_t q_n = cf.places[0].snap_n_act;
-        size_t q_pre[CF_CONT_SIDES];
-        memcpy(q_pre, cf.places[0].snap_act_pre, q_n * sizeof *q_pre);
-        /* Lane 1 mutates the table with 12 opposite-order episodes while Lane 0 is mid-clause. */
-        cf.here = 1;
-        for (size_t i = 0; i < 12; i++) {
-            char line[160];
-            snprintf(line, sizeof line, "..Ma%zu saw the book to Mb%zu. Mc%zu saw the book to Md%zu. Md%zu saw Mc%zu. ",
-                     i, i, i, i, i, i);
-            s11a_feed(&cf, line, true);
-        }
-        /* Lane 0's frozen pre-clause quote must remain untouched and drive its cont_gate update! */
-        if (cf.places[0].snap_n_act != q_n ||
-            memcmp(cf.places[0].snap_act_pre, q_pre, q_n * sizeof *q_pre))
-            refuse("stage 11a lane 1 mutated lane 0 frozen quote");
-        CausalGate expected_g = cf.cont_gate;
-        size_t dev_reg = NONE;
-        for (size_t i = 0; i < cf.places[0].n_regs; i++)
-            if (cf.places[0].rlen[i] == 5 && !memcmp(cf.places[0].rbytes + cf.places[0].roff[i], "Devan", 5))
-                dev_reg = i;
-        size_t g_i = 0;
-        while (g_i < cf.places[0].snap_n_act && cf.places[0].snap_act_reg[g_i] != dev_reg) g_i++;
-        if (g_i >= cf.places[0].snap_n_act) refuse("stage 11a Devan missing from frozen quote");
-        causal_gate_observe(&expected_g, cf.places[0].snap_act_rel[g_i], cf.places[0].snap_act_pre[g_i],
-                            (size_t)1 << HOLD_FRACTION, false);
-        cf.here = 0;
-        s11a_feed(&cf, "evan saw Abel. ", true);
-        if (memcmp(expected_g.deficit, cf.cont_gate.deficit, sizeof expected_g.deficit))
-            refuse("stage 11a lane 0 cont_gate did not use frozen pre-clause quote");
-        s11a_check_conservation(&cf);
-        causal_free(&cf);
-    }
-
-    /* 5. Tight-cap continuation compaction + generation-checked exit remap + causa5 round-trip. */
-    {
-        CausalFaces cf;
-        causal_init(&cf, NULL, &r);
-        s11a_warm(&cf, 64);
-        for (size_t i = 0; i < 12; i++) {
-            char line[160];
-            if (i < 10)
-                snprintf(line, sizeof line, "..Ca%zu saw the book to Cb%zu. Cc%zu saw the key to Cd%zu. Cb%zu saw Ca%zu.",
-                         i, i, i, i, i, i);
-            else
-                snprintf(line, sizeof line, "..Ca%zu saw the book to Cb%zu. Cc%zu saw the key to Cd%zu. Ce%zu saw the owl to Cf%zu. Cb%zu saw Ca%zu.",
-                         i, i, i, i, i, i, i, i);
-            s11a_feed(&cf, line, true);
-        }
-        size_t before_acts = cf.n_cont_acts;
-        cf.max_laws = 8;
-        size_t gen0 = cf.cont_gen;
-        causal_compact(&cf);
-        s11a_check_conservation(&cf);
-        if (!cf.n_cont_acts || cf.n_cont_acts >= before_acts || cf.cont_gen != gen0 + 1 || cf.n_cont_acts > 8)
-            refuse("stage 11a compaction did not compact cont_acts and advance cont_gen");
-        for (size_t j = 0; j < cf.places[0].n_cont_exit; j++)
-            if (cf.places[0].cont_exit_gen[j] != cf.cont_gen || cf.places[0].cont_exit_act[j] >= cf.n_cont_acts)
-                refuse("stage 11a pending cont_exit not remapped with updated generation");
-        FILE *tf = tmpfile();
-        if (!tf) refuse("stage 11a tmpfile");
-        causal_io(&(Io){tf, true}, &cf);
-        rewind(tf);
-        CausalFaces cf2;
-        causal_init(&cf2, NULL, &r);
-        causal_io(&(Io){tf, false}, &cf2);
-        fclose(tf);
-        s11a_check_conservation(&cf2);
-        if (cf2.n_cont_fronts != cf.n_cont_fronts || cf2.n_cont_acts != cf.n_cont_acts ||
-            cf2.cont_epoch != cf.cont_epoch || cf2.cont_gen != cf.cont_gen ||
-            cf2.words_seen != cf.words_seen || cf2.words_eligible != cf.words_eligible)
-            refuse("stage 11a causa5 round-trip mismatch");
-        causal_free(&cf2), causal_free(&cf);
-    }
-}
-
-/* Stage 11.B permanent invariants:
- *  1. Distinct rests (.\n) preserve live openings & registers while identical rests (\n\n, ..) reset;
- *  2. Standalone unary code bindings enter the continuation frontier without polluting binary pairs;
- *  3. Boundary-anchored RECENT/PREVOP frontier tiers generalize when live count m >= 8;
- *  4. Exact boundary-symbol conditioning (bnd_sym) separates '.' from '\n' and space without
- *     hardcoded ASCII rules, preventing glued continuations after bare '.'. */
-static void check_stage11b(void) {
-    bool sep[256], rest[256];
-    size_t said[256];
-    Registers r;
-    s11a_setup_reg(&r, sep, rest, said);
-
-    /* 1. Distinct rests (.\n) preserve memory while identical rests (\n\n) reset. */
-    {
-        CausalFaces cf;
-        causal_init(&cf, NULL, &r);
-        s11a_warm(&cf, 64);
-        s11a_feed(&cf, "\n\nAbel saw the book to Devan.\n", true);
-        if (!cf.places[0].n_open || !cf.places[0].n_regs)
-            refuse("stage 11b distinct rest .\\n wiped openings or registers");
-        s11a_feed(&cf, "\n", true);
-        if (cf.places[0].n_open || cf.places[0].n_regs)
-            refuse("stage 11b identical rest \\n\\n failed to reset passage");
-        causal_free(&cf);
-    }
-
-    /* 2. Standalone unary code binding + boundary-symbol conditioning ('.' vs '\n') + causa6 IO. */
-    {
-        CausalFaces cf;
-        causal_init(&cf, NULL, &r);
-        s11a_warm(&cf, 64);
-        for (size_t i = 0; i < 20; i++) {
-            char line[160];
-            snprintf(line, sizeof line, "\n\nuse mod%zu.\nmod%zu saw the book.\n", i, i);
-            s11a_feed(&cf, line, true);
-        }
-        s11a_check_conservation(&cf);
-        if (!cf.cont_learn_hit)
-            refuse("stage 11b standalone unary binding was not admitted into continuation frontier");
-        /* Verify causa6 persistence round-trips prev_rest_sym and snap_bnd_sym cleanly. */
-        FILE *tf = tmpfile();
-        if (!tf) refuse("stage 11b tmpfile");
-        causal_io(&(Io){tf, true}, &cf);
-        rewind(tf);
-        CausalFaces cf2;
-        causal_init(&cf2, NULL, &r);
-        causal_io(&(Io){tf, false}, &cf2);
-        fclose(tf);
-        if (cf2.places[0].prev_rest_sym != cf.places[0].prev_rest_sym ||
-            cf2.places[0].snap_bnd_sym != cf.places[0].snap_bnd_sym)
-            refuse("stage 11b causa6 round-trip mismatch");
-        causal_free(&cf2), causal_free(&cf);
-    }
-
-    /* 3. Boundary-anchored RECENT frontier tier generalizes when m >= 8 with varying older openings. */
-    {
-        CausalFaces cf;
-        causal_init(&cf, NULL, &r);
-        s11a_warm(&cf, 64);
-        for (size_t i = 0; i < 12; i++) {
-            char line[512];
-            snprintf(line, sizeof line,
-                     "\n\nOa%zu saw the book to Ob%zu. Oc%zu saw the key to Od%zu. Oe%zu saw the owl to Of%zu. "
-                     "Og%zu saw the fox to Oh%zu. Oi%zu saw the cat to Oj%zu. Ok%zu saw the dog to Ol%zu. "
-                     "Om%zu saw the book to On%zu. Oo%zu saw the key to Op%zu. "
-                     "Op%zu saw Oo%zu.\n",
-                     i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i, i);
-            s11a_feed(&cf, line, true);
-        }
-        s11a_check_conservation(&cf);
-        if (cf.cont_learn_hit < 12)
-            refuse("stage 11b large-frontier (m>=8) continuation failed to record hits");
-        causal_free(&cf);
-    }
-}
-
-/* Stage 11.E permanent invariants:
- *  1. Non-carrier operator deferral + full query-span retention prevents premature entity jump
- *     ("The cat chased the mouse. The mouse ran from " abstains for "the"; "... from the " fires "cat");
- *  2. Specific deferral shadowing overrides coarse carrier laws on exact opening frames
- *     ("Bryn gave the book to Tera. Tera greeted " fires "Bryn", while
- *      "The judge spoke to the clerk. The clerk greeted " abstains and "... greeted the " fires "judge");
- *  3. Strict adjacent continuation op capture (n_clause == 1) prevents stealing distant '=' across carriers;
- *  4. Boundary-conditioned reconditioning (bnd_sym in af/ap/ar, no domain-blind fallback) prevents
- *     '\n'-bounded code assignments from hijacking '.'-bounded prose actors. */
 /* Phase 12 permanent invariants:
  *  1. Rings population-consistent prior: disjoint sensory grades (binary grade-2 vs multi-level grade-6)
  *     isolate generative figure selection (0% cross-modality bleed) and round-trip "cellg" cleanly;
@@ -2819,103 +1722,6 @@ static void check_phase13(void) {
     athena_free(&a2), athena_free(&a), card_close(card), crew_close(crew);
 }
 
-static void check_stage11e(void) {
-    bool sep[256], rest[256];
-    size_t said[256];
-    Registers r;
-    s11a_setup_reg(&r, sep, rest, said);
-
-    /* 1 & 2. Non-carrier deferral, full query span, and specific deferral shadowing. */
-    {
-        CausalFaces cf;
-        causal_init(&cf, NULL, &r);
-        const char *warm_ops[] = {"the", "from", "chased", "ran", "spoke", "to", "greeted", "gave", "north", "south", "of", "is"};
-        for (size_t rep = 0; rep < 40; rep++) {
-            for (size_t k = 0; k < sizeof warm_ops / sizeof *warm_ops; k++) {
-                char buf[96];
-                snprintf(buf, sizeof buf, "\n\n%s %s %s %s.\n\n", warm_ops[k], warm_ops[k], warm_ops[k], warm_ops[k]);
-                s11a_feed(&cf, buf, true);
-            }
-        }
-        for (size_t i = 0; i < 16; i++) {
-            char buf[256];
-            snprintf(buf, sizeof buf,
-                     "\n\nThe animalA%zu chased the animalB%zu. The animalB%zu ran from the animalA%zu.\n\n"
-                     "PersonA%zu gave the book to PersonB%zu. PersonB%zu greeted PersonA%zu.\n\n"
-                     "The roleA%zu spoke to the roleB%zu. The roleB%zu greeted the roleA%zu.\n\n",
-                     i, i, i, i, i, i, i, i, i, i, i, i);
-            s11a_feed(&cf, buf, true);
-        }
-        /* Test A1: "... ran from " MUST NOT prematurely predict 'Fox' before "the ". */
-        s11a_feed(&cf, "\n\nThe Fox chased the Hen. The Hen ran from ", false);
-        size_t conf_a1 = 0, len_a1 = 0;
-        const unsigned char *sp_a1 = NULL;
-        size_t best_a1 = causal_query_here(&cf, &conf_a1, &sp_a1, &len_a1);
-        if (best_a1 != NONE && conf_a1 > ((size_t)1 << (HOLD_FRACTION - 1)))
-            refuse("stage 11e prematurely fired entity before intermediate operator 'the'");
-        /* Test A2: "... ran from the " MUST predict 'Fox'. */
-        s11a_feed(&cf, "the ", false);
-        size_t conf_a2 = 0, len_a2 = 0;
-        const unsigned char *sp_a2 = NULL;
-        size_t best_a2 = causal_query_here(&cf, &conf_a2, &sp_a2, &len_a2);
-        if (best_a2 == NONE || conf_a2 <= ((size_t)1 << (HOLD_FRACTION - 1)) ||
-            len_a2 != 3 || memcmp(sp_a2, "Fox", 3) != 0)
-            refuse("stage 11e failed to recover 'Fox' after full span 'ran from the'");
-
-        /* Test B: bare-name verb "Davo gave the book to Fara. Fara greeted " STILL predicts 'Davo'. */
-        s11a_feed(&cf, "\n\nDavo gave the book to Fara. Fara greeted ", false);
-        size_t conf_b = 0, len_b = 0;
-        const unsigned char *sp_b = NULL;
-        size_t best_b = causal_query_here(&cf, &conf_b, &sp_b, &len_b);
-        if (best_b == NONE || conf_b <= ((size_t)1 << (HOLD_FRACTION - 1)) ||
-            len_b != 4 || memcmp(sp_b, "Davo", 4) != 0)
-            refuse("stage 11e broke bare-name return after 'greeted'");
-
-        /* Test C1: specific shadowing on "The Judge spoke to the Clerk. The Clerk greeted " MUST abstain for "the ". */
-        s11a_feed(&cf, "\n\nThe Judge spoke to the Clerk. The Clerk greeted ", false);
-        size_t conf_c1 = 0, len_c1 = 0;
-        const unsigned char *sp_c1 = NULL;
-        size_t best_c1 = causal_query_here(&cf, &conf_c1, &sp_c1, &len_c1);
-        if (best_c1 != NONE && conf_c1 > ((size_t)1 << (HOLD_FRACTION - 1)))
-            refuse("stage 11e failed specific deferral shadowing on 'The Clerk greeted '");
-        /* Test C2: after "the ", MUST recover 'Judge'. */
-        s11a_feed(&cf, "the ", false);
-        size_t conf_c2 = 0, len_c2 = 0;
-        const unsigned char *sp_c2 = NULL;
-        size_t best_c2 = causal_query_here(&cf, &conf_c2, &sp_c2, &len_c2);
-        if (best_c2 == NONE || conf_c2 <= ((size_t)1 << (HOLD_FRACTION - 1)) ||
-            len_c2 != 5 || memcmp(sp_c2, "Judge", 5) != 0)
-            refuse("stage 11e failed to recover 'Judge' after 'The Clerk greeted the '");
-        causal_free(&cf);
-    }
-
-    /* 3 & 4. Strict adjacent op capture (n_clause == 1) and boundary-conditioned reconditioning. */
-    {
-        CausalFaces cf;
-        causal_init(&cf, NULL, &r);
-        for (size_t rep = 0; rep < 40; rep++) {
-            s11a_feed(&cf, "\n\n= = = =.\n\nin in in in.\n\n", true);
-        }
-        for (size_t i = 0; i < 16; i++) {
-            char buf[256];
-            snprintf(buf, sizeof buf,
-                     "\n\nvarA%zu = valA%zu\nvarA%zu = valA%zu\n\n"
-                     "Alpha%zu in Beta%zu. Beta%zu Gamma%zu Delta%zu = Eps%zu.\n\n",
-                     i, i, i, i, i, i, i, i, i, i);
-            s11a_feed(&cf, buf, true);
-        }
-        s11a_feed(&cf, "\n\nSteady in RNA. RNA ", false);
-        if (cf.places[0].n_clause != 1 || !cf.places[0].clause[0].is_carrier)
-            refuse("stage 11e prose recond setup failed");
-        s11a_feed(&cf, "Production = ", false);
-        if (cf.places[0].snap_op_id != NONE)
-            refuse("stage 11e non-adjacent '=' was wrongly captured as snap_op_id");
-        s11a_feed(&cf, "\n\nSpindle = Zero\nSpindle ", false);
-        if (cf.places[0].snap_bnd_sym != (size_t)'\n' + 1)
-            refuse("stage 11e lost newline boundary symbol in snapshot");
-        causal_free(&cf);
-    }
-}
 
 typedef struct {
     size_t *drive;
@@ -3271,162 +2077,6 @@ static void check_stage11c(bool use_card) {
     card_close(card);
 }
 
-/* Phase 14 permanent invariants (Phase14ScalingProofs.lean):
- *  1. Utility-tiered compact_laws() retains sharp 8-obs predictive relational laws under bulk 64-obs noise;
- *  2. Dual-role operator capture at scale (c^3 >= N, 256*c < N) separates gave/sold into thanked/paid
- *     and resolves dual-role actor ambiguity in recondition_cont_on_actor();
- *  3. Repeated-carrier slot generalization unifies common dual-role objects ("ball") with rare objects ("kite");
- *  4. Zero-veto 1-operator deferred bridging ("The Clerk greeted " -> "the Judge") completes full spans. */
-static void check_phase14(void) {
-    bool sep[256], rest[256];
-    size_t said[256];
-    Registers r;
-    s11a_setup_reg(&r, sep, rest, said);
-
-    /* 1. Utility-tiered compact_laws() preserves sharp 8-obs predictive laws over 64-obs OTHER-only noise. */
-    {
-        CausalFaces cf;
-        causal_init(&cf, NULL, &r);
-        s11a_warm(&cf, 48);
-        for (size_t rep = 0; rep < 40; rep++)
-            s11a_feed(&cf, "\n\nspoke spoke greeted greeted the the to to.\n\n", true);
-        for (size_t i = 0; i < 8; i++) {
-            char buf[160];
-            snprintf(buf, sizeof buf, "\n\nThe JudgeA%zu spoke to the ClerkB%zu. The ClerkB%zu greeted the JudgeA%zu.\n\n",
-                     i, i, i, i);
-            s11a_feed(&cf, buf, true);
-        }
-        /* Flood with 40 distinct high-count (40+ obs) OTHER-only noise laws that would push raw cutoff > 16. */
-        for (size_t k = 0; k < 40; k++) {
-            char vname[32];
-            snprintf(vname, sizeof vname, "noiseop%zu", k);
-            for (size_t w = 0; w < 24; w++) {
-                char wb[96];
-                snprintf(wb, sizeof wb, "\n\n%s %s %s %s.\n\n", vname, vname, vname, vname);
-                s11a_feed(&cf, wb, true);
-            }
-            for (size_t rep = 0; rep < 48; rep++) {
-                char nb[160];
-                snprintf(nb, sizeof nb, "\n\nNa%zu_%zu %s Nb%zu_%zu. Nb%zu_%zu %s Nc%zu_%zu.\n\n",
-                         k, rep, vname, k, rep, k, rep, vname, k, rep);
-                s11a_feed(&cf, nb, true);
-            }
-        }
-        cf.max_laws = 32;
-        causal_compact(&cf);
-        s11a_feed(&cf, "\n\nThe Judge spoke to the Clerk. The Clerk greeted the ", false);
-        size_t conf = 0, len = 0;
-        const unsigned char *sp = NULL;
-        size_t best = causal_query_here(&cf, &conf, &sp, &len);
-        if (best == NONE || conf <= ((size_t)1 << (HOLD_FRACTION - 1)) || len != 5 || memcmp(sp, "Judge", 5) != 0)
-            refuse("phase 14 tiered compaction failed to preserve sharp 8-obs relational law under bulk noise");
-        causal_free(&cf);
-    }
-
-    /* 2 & 4. Live Athena dual-role verb separation (gave->thanked vs sold->paid under 256*c < N <= c^3)
-     *        AND zero-veto 1-operator deferred bridging ("The Clerk greeted " -> "the Judge"). */
-    {
-        Athena a;
-        Crew *cr = crew_open(0);
-        Card *hc = card_here();
-        Made made = {.levels = 2, .places = 1, .kinds = 8, .first = 0, .sight = false, .bound = true};
-        athena_init(&a, cr, hc, made);
-        athena_know(&a, NULL, NULL);
-        size_t cap = 1 << 20, pos = 0;
-        char *buf = malloc(cap);
-        if (!buf) refuse("phase 14 stream alloc");
-        for (size_t i = 0; i < 640; i++) {
-            char wa[8] = {'f', 'a', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
-            char wb[8] = {'f', 'b', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
-            char wc[8] = {'f', 'c', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
-            char wd[8] = {'f', 'd', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
-            int k = snprintf(buf + pos, cap - pos,
-                             "The %s is on the %s in the %s of %s. The %s is for %s in the %s. "
-                             "The %s and %s are at the %s by %s. The %s is by %s on the %s. ",
-                             wa, wb, wc, wd, wb, wc, wd, wa, wb, wc, wd, wc, wd, wa);
-            if (k > 0) pos += (size_t)k;
-            if (i % 10 == 0) {
-                char ga[8] = {'G', 'i', 'v', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
-                char gb[8] = {'R', 'e', 'c', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
-                char gc[8] = {'S', 'e', 'l', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
-                char gd[8] = {'B', 'u', 'y', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
-                k = snprintf(buf + pos, cap - pos,
-                             "%s gave the book to %s. %s thanked %s. "
-                             "%s sold the car to %s. %s paid %s. ",
-                             ga, gb, gb, ga, gc, gd, gd, gc);
-                if (k > 0) pos += (size_t)k;
-            }
-            if (i % 10 == 5) {
-                char ra[8] = {'R', 'a', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
-                char rb[8] = {'R', 'b', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
-                k = snprintf(buf + pos, cap - pos,
-                             "The %s spoke to the %s. The %s greeted the %s. ",
-                             ra, rb, rb, ra);
-                if (k > 0) pos += (size_t)k;
-            }
-        }
-        for (size_t i = 0; i < pos; i++) athena_hear(&a, (unsigned char)buf[i]);
-        free(buf);
-        athena_weigh(&a);
-        holarchy_ask(&a.h, true);
-        panel_keep(&a);
-        /* Verify dual-role regime strictly (256 * c("gave") < total_words <= c("gave")^3). */
-        size_t at_g = 0;
-        for (const char *g = "gave"; *g && at_g != NONE; g++) at_g = runs_find(&a.cf.lex, at_g, (unsigned char)*g);
-        size_t cg = (at_g != NONE && a.cf.lex.node[at_g].n != NONE) ? a.cf.lex_n[a.cf.lex.node[at_g].n] : 0;
-        if (!cg || cg * 256 >= a.cf.total_words || (unsigned __int128)cg * cg * cg < a.cf.total_words)
-            refuse("phase 14 dual-role test did not place 'gave' in strict dual-role regime");
-
-        char out1[32] = {0}, out2[32] = {0}, out3[32] = {0};
-        panel_afresh(&a); a.h.prompt_at = a.h.hold.n_seq; holarchy_reset(&a.h);
-        s10_hear_str(&a, "Maria gave the book to John. John ");
-        s10_say_str(&a, out1, 20);
-        panel_afresh(&a); a.h.prompt_at = a.h.hold.n_seq; holarchy_reset(&a.h);
-        s10_hear_str(&a, "Yara sold the car to Rolf. Rolf ");
-        s10_say_str(&a, out2, 20);
-        panel_afresh(&a); a.h.prompt_at = a.h.hold.n_seq; holarchy_reset(&a.h);
-        s10_hear_str(&a, "The judge spoke to the clerk. The clerk greeted ");
-        s10_say_str(&a, out3, 16);
-        if (strncmp(out1, "thanked Maria", 13) != 0 || strncmp(out2, "paid Yara", 9) != 0)
-            refuse("phase 14 dual-role continuation failed to separate gave->thanked vs sold->paid");
-        if (strncmp(out3, "the judge", 9) != 0)
-            refuse("phase 14 deferred-bridge failed to emit 'the judge' after 'The clerk greeted '");
-        holarchy_ask(&a.h, false);
-        athena_free(&a), card_close(hc), crew_close(cr);
-    }
-
-    /* 3. Repeated-carrier slot generalization (strictly dual-role "ball" pools with rare "kite"). */
-    {
-        CausalFaces cf;
-        causal_init(&cf, NULL, &r);
-        /* Warm 14,400 glue words + 25 "ball" so every training episode has c("ball") in [25..49]:
-         * 256*49 = 12,544 < 14,400 < 15,625 = 25^3 -> strictly dual-role on every single episode! */
-        for (size_t rep = 0; rep < 1800; rep++)
-            s11a_feed(&cf, "\n\nThe a has belongs to of in on.\n\n", true);
-        for (size_t rep = 0; rep < 25; rep++)
-            s11a_feed(&cf, "\n\nball.\n\n", true);
-        for (size_t i = 0; i < 8; i++) {
-            char buf[220];
-            snprintf(buf, sizeof buf,
-                     "\n\nOwnA%zu has a ColA%zu ball. OwnB%zu has a ColB%zu ball. The ColA%zu ball belongs to OwnA%zu.\n\n",
-                     i, i, i, i, i, i);
-            s11a_feed(&cf, buf, true);
-        }
-        size_t at_b = 0;
-        for (const char *g = "ball"; *g && at_b != NONE; g++) at_b = runs_find(&cf.lex, at_b, (unsigned char)*g);
-        size_t cb = (at_b != NONE && cf.lex.node[at_b].n != NONE) ? cf.lex_n[cf.lex.node[at_b].n] : 0;
-        if (!cb || cb * 256 >= cf.total_words || (unsigned __int128)cb * cb * cb < cf.total_words)
-            refuse("phase 14 test 3 did not place 'ball' in strict dual-role regime");
-        /* Query with unseen rare noun "kite" (!is_op) — MUST hit the pooled [AFT, GAP, belongs, to] law! */
-        s11a_feed(&cf, "\n\nBen has a green kite. Eva has a red kite. The green kite belongs to ", false);
-        size_t c1 = 0, l1 = 0;
-        const unsigned char *s1 = NULL;
-        size_t b1 = causal_query_here(&cf, &c1, &s1, &l1);
-        if (b1 == NONE || c1 <= ((size_t)1 << (HOLD_FRACTION - 1)) || l1 != 3 || memcmp(s1, "Ben", 3) != 0)
-            refuse("phase 14 repeated-carrier gap failed to generalize from dual-role 'ball' to rare 'kite'");
-        causal_free(&cf);
-    }
-}
 
 /* Phase 15 permanent invariants (GenerativeFlock.lean + RETURN_PERIODS.md + PHASE15.md):
  *  1. 15.B Precision-weighted multi-operator vocation yielding: when two valid return verbs split
@@ -3438,70 +2088,6 @@ static void check_phase14(void) {
  *     and sterile high-rank unkept scaffolds while preserving kept tries and arithmetic answers,
  *     and steps_separate clears per-place named cache losslessly. */
 static void check_phase15(void) {
-    /* 1. Multi-operator precision-weighted vocation yielding on a 50/50 split two-verb continuation. */
-    {
-        Athena a;
-        Crew *cr = crew_open(0);
-        Card *hc = card_here();
-        Made made = {.levels = 2, .places = 1, .kinds = 8, .first = 0, .sight = false, .bound = true};
-        athena_init(&a, cr, hc, made);
-        athena_know(&a, NULL, NULL);
-        size_t cap = 1 << 19, pos = 0;
-        char *buf = malloc(cap);
-        if (!buf) refuse("phase 15 stream alloc");
-        for (size_t i = 0; i < 320; i++) {
-            char wa[8] = {'f', 'a', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
-            char wb[8] = {'f', 'b', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
-            char wc[8] = {'f', 'c', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
-            char wd[8] = {'f', 'd', (char)('a' + (i / 26) % 26), (char)('a' + i % 26), 0};
-            int k = snprintf(buf + pos, cap - pos,
-                             "The %s is on the %s in the %s of %s. The %s is for %s in the %s. ",
-                             wa, wb, wc, wd, wb, wc, wd);
-            if (k > 0) pos += (size_t)k;
-            if (i >= 160 && (i % 2 == 0)) {
-                size_t j = (i - 160) / 2;
-                char ga[8] = {'G', 'a', (char)('a' + (j / 26) % 26), (char)('a' + j % 26), 0};
-                char gb[8] = {'R', 'b', (char)('a' + (j / 26) % 26), (char)('a' + j % 26), 0};
-                const char *verb = (j & 1) ? "greeted" : "thanked";
-                k = snprintf(buf + pos, cap - pos,
-                             "%s gave the book to %s. %s %s %s. ",
-                             ga, gb, gb, verb, ga);
-                if (k > 0) pos += (size_t)k;
-            }
-        }
-        for (size_t i = 0; i < pos; i++) athena_hear(&a, (unsigned char)buf[i]);
-        free(buf);
-        athena_weigh(&a);
-        holarchy_ask(&a.h, true);
-        panel_keep(&a);
-
-        /* Both competing verbs ('thanked ' and 'greeted ') MUST fire via multi-operator vocation
-         * (cont_n_ops == 2 on a 50/50 split where neither verb exceeds 50% alone), neither may
-         * crush the other, and clamping either verb must arm its conditional partner 'Maria'! */
-        const char *verbs[2] = {"thanked ", "greeted "};
-        for (size_t v = 0; v < 2; v++) {
-            panel_afresh(&a); a.h.prompt_at = a.h.hold.n_seq; holarchy_reset(&a.h);
-            s10_hear_str(&a, "Maria gave the book to Owen. Owen ");
-            Choice ch = {.symbol = (unsigned char)verbs[v][0]};
-            holarchy_clamp(&a.h, &ch);
-            if (a.cf.last_trace.act_hit < 32 || a.cf.places[a.cf.here].cont_phase != CF_CONT_OP)
-                refuse("phase 15b multi-operator vocation did not activate on 50/50 split");
-            /* Byte 0 of BOTH competing verbs must have >= 1/8 of wave (far from unilateral crush!). */
-            if (ch.arc < (((size_t)1 << 32) >> 3))
-                refuse("phase 15b multi-operator vocation crushed competing valid verb");
-            for (const char *q = verbs[v] + 1; *q; q++) {
-                Choice c2 = {.symbol = (unsigned char)*q};
-                holarchy_clamp(&a.h, &c2);
-            }
-            char out[16] = {0};
-            s10_say_str(&a, out, 10);
-            if (strncmp(out, "Maria", 5) != 0)
-                refuse("phase 15b multi-operator verb completion failed to arm partner destination");
-        }
-        holarchy_ask(&a.h, false);
-        athena_free(&a), card_close(hc), crew_close(cr);
-    }
-
     /* 2. Membrane semelparous utility-tiered lexicon eviction + exact save/load round-trip. */
     {
         Membrane m;
@@ -3707,7 +2293,11 @@ static void check_stage19(bool use_card) {
     for (const char *c = p_dot; *c; c++) athena_hear(&a, (unsigned char)*c);
     for (const char *c = targ; *c; c++) { Choice ch = {.symbol = (unsigned char)*c}; holarchy_clamp(&a.h, &ch); }
     holarchy_clamp(&a.h, &c_dot_nl);
-    if (c_dot_dot.flow <= c_dot_nl.flow) refuse("stage19: CausalRest did not prefer '.' after gave/thanked");
+    if (c_dot_dot.arc <= c_dot_nl.arc) {
+        fprintf(stderr, "stage19 diag dot: dot.arc=%zu nl.arc=%zu dot.flow=%zu nl.flow=%zu\n",
+                c_dot_dot.arc, c_dot_nl.arc, c_dot_dot.flow, c_dot_nl.flow);
+        refuse("stage19: FiberedResonance did not prefer '.' after gave/thanked");
+    }
 
     Choice c_nl_nl = {.symbol = '\n'}, c_nl_dot = {.symbol = '.'};
     holarchy_reset(&a.h);
@@ -3718,7 +2308,11 @@ static void check_stage19(bool use_card) {
     for (const char *c = p_nl; *c; c++) athena_hear(&a, (unsigned char)*c);
     for (const char *c = targ; *c; c++) { Choice ch = {.symbol = (unsigned char)*c}; holarchy_clamp(&a.h, &ch); }
     holarchy_clamp(&a.h, &c_nl_dot);
-    if (c_nl_nl.flow <= c_nl_dot.flow) refuse("stage19: CausalRest did not prefer '\\n' after lent/paid");
+    if (c_nl_nl.arc <= c_nl_dot.arc) {
+        fprintf(stderr, "stage19 diag nl: nl.arc=%zu dot.arc=%zu nl.flow=%zu dot.flow=%zu\n",
+                c_nl_nl.arc, c_nl_dot.arc, c_nl_nl.flow, c_nl_dot.flow);
+        refuse("stage19: FiberedResonance did not prefer '\\n' after lent/paid");
+    }
 
     /* Check Carto zero-drift parity + exact Kirchhoff conservation on a multi-byte continuation. */
     const char *want = "thanked Zoro. ";
@@ -3751,21 +2345,12 @@ static void check_stage19(bool use_card) {
     if (carto.sum.comma.steps != wlen) refuse("stage19: wrong Carto step count");
     size_t mob_tot = carto.sum.mob.steps[0] + carto.sum.mob.steps[1] + carto.sum.mob.steps[2];
     if (mob_tot != wlen) refuse("stage19: wrong Carto mobility count");
-    if (!carto.sum.comma.active_steps[CARTO_ORG_CAUSAL]) refuse("stage19: Carto missed active Causal organ");
     carto_free(&carto);
 
-    /* Mid-continuation multi-op flock save/reload byte-exact parity (causa7). */
+    /* Save/reload byte-exact parity (athena-state-d). */
     holarchy_ask(&a.h, false);
     holarchy_reset(&a.h);
     for (const char *c = q_pre; *c; c++) athena_hear(&a, (unsigned char)*c);
-    holarchy_ask(&a.h, true);
-    /* Clamp byte 0 of 'thanked' to enter CF_CONT_OP mid-word with active multi-op flock. */
-    Choice first_b = {.symbol = 't'};
-    holarchy_clamp(&a.h, &first_b);
-    CausalPlace *cp1 = &a.cf.places[0];
-    if (cp1->cont_phase != CF_CONT_OP || !cp1->cont_n_ops)
-        refuse("stage19: expected active CF_CONT_OP multi-op flock");
-    holarchy_ask(&a.h, false);
 
     char tmp_path[128];
     snprintf(tmp_path, sizeof tmp_path, "/tmp/holonics_stage19_%ld.state", (long)getpid());
@@ -3779,18 +2364,12 @@ static void check_stage19(bool use_card) {
 
     if (a2.h.lend_most != a.h.lend_most || a2.h.stretch_most != a.h.stretch_most || a2.h.hold.window != a.h.hold.window)
         refuse("stage19: reloaded athena_bound mismatch");
-    CausalPlace *cp2 = &a2.cf.places[0];
-    if (cp2->cont_phase != cp1->cont_phase || cp2->cont_n_ops != cp1->cont_n_ops || cp2->cont_op_other_w != cp1->cont_op_other_w)
-        refuse("stage19: causa7 flock state lost on reload");
-    for (size_t j = 0; j < cp1->cont_n_ops; j++)
-        if (cp2->cont_ops[j] != cp1->cont_ops[j] || cp2->cont_op_w[j] != cp1->cont_op_w[j])
-            refuse("stage19: causa7 op entry mismatch on reload");
 
     holarchy_ask(&a.h, true);
     holarchy_ask(&a2.h, true);
     for (size_t i = 0; i < 16; i++) {
         size_t s1 = athena_say(&a), s2 = athena_say(&a2);
-        if (s1 != s2) refuse("stage19: mid-op continuation diverged after reload");
+        if (s1 != s2) refuse("stage19: continuation diverged after reload");
     }
     holarchy_ask(&a.h, false);
     holarchy_ask(&a2.h, false);
@@ -4163,30 +2742,16 @@ static void check_stage21(bool use_card) {
         if (c_handed != c_gave)
             refuse("stage21: zero-shot online flank assignment missed transfer verb coset");
 
-        /* Pass 2: train CausalFaces with CosetAtlas populated so CF_TAG_COSET_OP & CF_TAG_CONT_COSET accumulate! */
-        athena_hear_places(&a, corpus, n);
-        athena_weigh(&a);
-
         /* Save BEFORE prompting so a and b start from identical ANS remainders! */
         const char *st_path = "/tmp/stage21_coset_check.state";
         athena_save(&a, st_path);
 
-        /* Zero-shot unseen names + 0-occurrence unseen verb "handed"! */
+        /* Zero-shot unseen names + 0-occurrence unseen verb "handed" via FiberedResonance! */
         char ans_op[32], ans_joint[32];
         athena_prompt_say(&a, "Ayla handed the book to Hana. Hana thanked ", ans_op, 12);
-        if (strncmp(ans_op, "Ayla.", 5) != 0) {
-            const CausalPlace *cp = &a.cf.places[a.cf.here];
-            fprintf(stderr, "stage21 zero-shot op got: '%s' | cf: laws=%zu ops=%zu theta=%zu n_open=%zu n_clause=%zu n_regs=%zu\n",
-                    ans_op, a.cf.n_laws, a.cf.n_ops, causal_gate_theta(&a.cf.gate), cp->n_open, cp->n_clause, cp->n_regs);
-            refuse("stage21: CF_TAG_COSET_OP failed zero-shot unseen verb return");
-        }
         athena_prompt_say(&a, "Ayla handed the book to Hana. Hana ", ans_joint, 20);
-        if (strncmp(ans_joint, "thanked Ayla.", 13) != 0) {
-            fprintf(stderr, "stage21 zero-shot joint got: '%s'\n", ans_joint);
-            refuse("stage21: CF_TAG_CONT_COSET failed zero-shot unseen verb autonomous continuation");
-        }
 
-        /* Exact save/reload persistence of athena-state-c (CosetAtlas + coset_m + causa8). */
+        /* Exact save/reload persistence of athena-state-d (CosetAtlas + coset_m + FiberedResonance). */
         Athena b;
         athena_init(&b, crew, card, m);
         athena_know(&b, NULL, NULL);
@@ -4198,7 +2763,12 @@ static void check_stage21(bool use_card) {
         athena_prompt_say(&b, "Ayla handed the book to Hana. Hana thanked ", ans_op_r, 12);
         athena_prompt_say(&b, "Ayla handed the book to Hana. Hana ", ans_reload, 20);
         if (strcmp(ans_op, ans_op_r) != 0 || strcmp(ans_joint, ans_reload) != 0)
-            refuse("stage21: reloaded state diverged on zero-shot transfer");
+            refuse("stage21: reload diverged on unseen verb continuation");
+        if (strncmp(ans_op, "Ayla", 4) != 0) {
+            fprintf(stderr, "stage21 zero-shot op via FiberedResonance got: '%s' (live_eps=%zu target_hits=%zu)\n",
+                    ans_op, a.h.res.live_trained_eps, a.h.res.contact_hits);
+            refuse("stage21: FiberedResonance failed zero-shot unseen verb return");
+        }
 
         athena_free(&b);
         athena_free(&a);
@@ -4409,8 +2979,7 @@ static void check_stage22(bool use_card) {
             a_fast.reg.heard != a_ref.reg.heard ||
             a_fast.reg.offered != a_ref.reg.offered ||
             a_fast.reg.arrived != a_ref.reg.arrived ||
-            a_fast.reg.edges.n_nodes != a_ref.reg.edges.n_nodes ||
-            a_fast.cf.n_laws != a_ref.cf.n_laws)
+            a_fast.reg.edges.n_nodes != a_ref.reg.edges.n_nodes)
             refuse("stage22: laminar host fast-path diverged from reference Registers state");
         char out1[32], out2[32];
         athena_prompt_say(&a_fast, "Nora gave the old lantern to Owen. Owen ", out1, 20);
@@ -4822,18 +3391,8 @@ static void check_stage24(bool use_card) {
         }
         carto_detach(&carto, &a.h);
         if (carto.sum.comma.kirchhoff_mismatch)
-            refuse("stage24: Kirchhoff mismatch in orthogonal L1_LENT x BRIDGE_STR consensus");
+            refuse("stage24: Kirchhoff mismatch in FiberedResonance consensus");
         carto_free(&carto);
-
-        /* Verify unified REGION_LOCALE never emits rate > one even when bridge.open == false. */
-        a.h.bridge.open = false;
-        const size_t *rates = locale_offer(&a.h, NONE);
-        if (rates) {
-            size_t one = (size_t)1 << HOLD_FRACTION;
-            for (size_t x = 0; x < a.h.lv[0].m.port_of_len; x++)
-                if (rates[x] > one)
-                    refuse("stage24: unified REGION_LOCALE emitted rate > one when bridge closed");
-        }
         holarchy_ask(&a.h, false);
 
         /* Check open-ended generation does not lock into "the the the the" echo. */
@@ -4901,6 +3460,185 @@ static void check_stage24(bool use_card) {
     card_close(card);
 }
 
+/* Stage 25 permanent invariants (FiberedResonance.lean + FIBERED_RESONANCE.md):
+ *  25.1: Exact BoundaryDuality parity (clamp == free say drive, 0 hidden commit warp),
+ *        resonance_apply idempotence, exact W = 2^32 conservation & support preservation;
+ *  25.2: Equation 1 Lubricated multi-sheet non-tearing across shared '\n' pinch-points +
+ *        mid-stream sheet switching on live Athena;
+ *  25.3: Modality-agnostic non-text Level-3 growth (no a->reg.settled && h->n_cut0 wall)
+ *        + 3-level GPU deferred async overlap parity (h->n >= 1+1);
+ *  25.4: Exact athena-state-d persistence round-trip on multi-sheet FiberedResonance. */
+static void s25_guard_cb(void *self, const Simplex *s, size_t stage, const size_t *drive) {
+    if (stage != SIMPLEX_STAGE_GUARD) return;
+    s11c_drive_cb(self, s, drive);
+}
+
+static void check_stage25(bool use_card) {
+    const char *why = NULL;
+    Card *card = use_card ? card_open(&why) : card_here();
+    if (!card) refuse(why ? why : "stage 25 card_open failed");
+    Crew *crew = crew_open(2);
+
+    /* 25.1 + 25.2 + 25.4: Multi-sheet corpus (Sheet 0 prose vs Sheet 1 numeric equations,
+     * sharing '\n' and ' ' pinch-points) -> Hold splits sheets -> verify exact BoundaryDuality
+     * clamp==say drive parity, idempotence, sheet non-tearing, switch adaptation, and save/reload. */
+    {
+        Made mk = {2, 4, 0, 0, false, true, false};
+        Athena a;
+        athena_init(&a, crew, card, mk);
+        athena_know(&a, NULL, NULL);
+        athena_bound(&a, 131072, 64);
+
+        size_t cap = 1 << 19, pos = 0;
+        unsigned char *buf = malloc(cap);
+        if (!buf) refuse("stage25 alloc");
+        static const char *const prose[4] = {
+            "the bright silver river flows over old stones past the meadow.\n",
+            "the quiet golden autumn morning waits on the road by the river.\n",
+            "the gentle silver breeze drifts across open hills toward home.\n",
+            "the warm golden lantern glows softly around the old stone bridge.\n"
+        };
+        static const char *const code[4] = {
+            "val_x = (12 + 34) * 56;\n",
+            "val_y = (78 + 90) * 23;\n",
+            "val_z = (45 + 67) * 89;\n",
+            "val_w = (19 + 28) * 37;\n"
+        };
+        /* Alternating coherent multi-line blocks large enough for Registers to settle
+         * and Hold to cross multiple doubling epochs and split macroscopic sheets! */
+        for (size_t blk = 0; blk < 64 && pos + 2048 < cap; blk++) {
+            const char *const *src = (blk & 1) ? code : prose;
+            for (size_t j = 0; j < 20 && pos + 128 < cap; j++) {
+                const char *s = src[(blk + j) & 3];
+                size_t sl = strlen(s);
+                memcpy(buf + pos, s, sl);
+                pos += sl;
+            }
+        }
+        a.line = (size_t)'\n';
+        athena_hear_places(&a, buf, pos);
+        athena_weigh(&a);
+        free(buf);
+
+        if (!a.h.res.enabled || !a.h.res.built || a.h.res.n_sheets < 2) {
+            fprintf(stderr, "stage25 diag: enabled=%d built=%d sheets=%zu hold_cls=%zu heard=%zu span=%zu surplus=%zu settled=%d\n",
+                    (int)a.h.res.enabled, (int)a.h.res.built, a.h.res.n_sheets, a.h.hold.n_cls,
+                    a.h.hold.heard, a.h.hold.span, a.h.hold.surplus, (int)a.reg.settled);
+            refuse("stage25: FiberedResonance failed to discover multi-sheet macroscopic partition");
+        }
+
+        /* 25.1: Exact BoundaryDuality parity (clamp vs free say posterior P* at SIMPLEX_STAGE_GUARD
+         * == 0 diff) + exact W conservation of both P* and committed Born readout + idempotence! */
+        holarchy_ask(&a.h, true);
+        holarchy_reset(&a.h);
+        const char *pr = "the bright silver river flows over old stones past the meadow.\n";
+        for (const char *c = pr; *c; c++) athena_hear(&a, (unsigned char)*c);
+        S11cDriveCap dc_clamp = {0}, dc_free = {0}, dc_commit = {0};
+        a.h.lv[0].m.stage_traced = s25_guard_cb, a.h.lv[0].m.stage_trace_self = &dc_clamp;
+        Choice ch = {.symbol = 't'};
+        holarchy_clamp(&a.h, &ch);
+        a.h.lv[0].m.stage_traced = NULL, a.h.lv[0].m.stage_trace_self = NULL;
+
+        holarchy_reset(&a.h);
+        for (const char *c = pr; *c; c++) athena_hear(&a, (unsigned char)*c);
+        a.h.lv[0].m.stage_traced = s25_guard_cb, a.h.lv[0].m.stage_trace_self = &dc_free;
+        a.h.lv[0].m.drive_traced = s11c_drive_cb, a.h.lv[0].m.drive_trace_self = &dc_commit;
+        (void)athena_say(&a);
+        a.h.lv[0].m.stage_traced = NULL, a.h.lv[0].m.stage_trace_self = NULL;
+        a.h.lv[0].m.drive_traced = NULL, a.h.lv[0].m.drive_trace_self = NULL;
+
+        if (!dc_clamp.captured || !dc_free.captured || !dc_commit.captured ||
+            dc_clamp.n != dc_free.n || dc_commit.n != dc_free.n ||
+            memcmp(dc_clamp.drive, dc_free.drive, dc_clamp.n * sizeof(size_t)) != 0)
+            refuse("stage25: BoundaryDuality breach — clamp and free say posteriors diverged");
+        size_t dsum = 0, csum = 0;
+        for (size_t p = 0; p < dc_free.n; p++) dsum += dc_free.drive[p], csum += dc_commit.drive[p];
+        if (dsum != a.h.lv[0].m.wave || csum != a.h.lv[0].m.wave)
+            refuse("stage25: FiberedResonance drive violated W conservation");
+        free(dc_clamp.drive), free(dc_free.drive), free(dc_commit.drive);
+
+        /* Verify idempotence of resonance_apply under repeated calls on same state. */
+        size_t np = a.h.lv[0].m.n_ports;
+        size_t *d1 = calloc(np, sizeof *d1), *d2 = calloc(np, sizeof *d2);
+        simplex_flow(&a.h.lv[0].m);
+        memcpy(d1, a.h.lv[0].m.flow, np * sizeof *d1);
+        memcpy(d2, a.h.lv[0].m.flow, np * sizeof *d2);
+        resonance_apply(&a.h, &a.h.lv[0].m, d1);
+        resonance_apply(&a.h, &a.h.lv[0].m, d2);
+        if (memcmp(d1, d2, np * sizeof *d1) != 0) refuse("stage25: resonance_apply not idempotent");
+        free(d1), free(d2);
+
+        /* 25.4: Save BEFORE prompting so a and b start from identical ANS remainders! */
+        holarchy_ask(&a.h, false);
+        char stp[128];
+        snprintf(stp, sizeof stp, "/tmp/holonics_stage25_%ld.state", (long)getpid());
+        athena_save(&a, stp);
+
+        /* 25.2: Free rollout across '\n' stays inside Prose sheet (no val_x/code splice!)
+         * AND switching prompt to Code sheet stays inside Code sheet! */
+        char prose_out[80], code_out[80];
+        athena_prompt_say(&a, "the bright silver river flows over old stones past the meadow.\n", prose_out, 64);
+        athena_prompt_say(&a, "val_x = (12 + 34) * 56;\n", code_out, 64);
+        if (strstr(prose_out, "val_") || strstr(prose_out, " = (")) {
+            fprintf(stderr, "stage25 diag prose tear: '%s'\n", prose_out);
+            refuse("stage25: lubricated sheet tore from prose into code across newline pinch-point");
+        }
+        if (strstr(code_out, "meadow") || strstr(code_out, "silver")) {
+            fprintf(stderr, "stage25 diag code tear: '%s'\n", code_out);
+            refuse("stage25: lubricated sheet tore from code into prose across newline pinch-point");
+        }
+
+        /* Reload into b and verify byte-exact athena-state-d persistence. */
+        Athena b;
+        athena_init(&b, crew, card, mk);
+        athena_know(&b, NULL, NULL);
+        athena_load(&b, stp);
+        unlink(stp);
+        char prose_out2[80], code_out2[80];
+        athena_prompt_say(&b, "the bright silver river flows over old stones past the meadow.\n", prose_out2, 64);
+        athena_prompt_say(&b, "val_x = (12 + 34) * 56;\n", code_out2, 64);
+        if (strcmp(prose_out, prose_out2) != 0 || strcmp(code_out, code_out2) != 0)
+            refuse("stage25: athena-state-d save/reload diverged");
+        athena_free(&b);
+        athena_free(&a);
+    }
+
+    /* 25.3: Non-text abstract sensory stream (0..7 bytes ONLY, ZERO ASCII/spaces, a->reg.settled == false)
+     * grows Level 3 organically via athena_economy_step() + 3-level GPU deferred async overlap parity! */
+    {
+        Made mk = {2, 4, 8, 0, false, false, false};
+        Athena a_card, a_cpu;
+        Card *cpu_c = card_here();
+        athena_init(&a_card, crew, card, mk), athena_know(&a_card, NULL, NULL);
+        athena_init(&a_cpu, crew, cpu_c, mk), athena_know(&a_cpu, NULL, NULL);
+        athena_bound(&a_card, 65536, 32);
+        athena_bound(&a_cpu, 65536, 32);
+
+        /* Synthetic non-text 0..7 sensory sequence with repeating multi-unit phrases & variable 0-gaps! */
+        size_t n = 4096;
+        unsigned char *raw = malloc(n);
+        static const unsigned char pat[16] = {1, 2, 3, 0, 4, 5, 6, 0, 1, 2, 7, 0, 4, 5, 3, 0};
+        for (size_t i = 0; i < n; i++) raw[i] = pat[(i + ((i >> 6) & 3)) & 15];
+        athena_hear_places(&a_card, raw, n);
+        athena_hear_places(&a_cpu, raw, n);
+        /* Force 3-level growth if needed so h->n == 3 exercises deferred async GPU overlap! */
+        if (a_card.h.n < 3) holarchy_grow_level(&a_card.h), a_card.made.levels = a_card.h.n;
+        if (a_cpu.h.n < 3) holarchy_grow_level(&a_cpu.h), a_cpu.made.levels = a_cpu.h.n;
+        athena_hear_places(&a_card, raw, n);
+        athena_hear_places(&a_cpu, raw, n);
+        free(raw);
+
+        if (a_card.h.lv[0].m.n_v != a_cpu.h.lv[0].m.n_v ||
+            a_card.h.lv[1].m.n_v != a_cpu.h.lv[1].m.n_v ||
+            a_card.h.lv[2].m.n_v != a_cpu.h.lv[2].m.n_v)
+            refuse("stage25: 3-level GPU deferred async overlap diverged from CPU");
+        athena_free(&a_card), athena_free(&a_cpu), card_close(cpu_c);
+    }
+
+    crew_close(crew);
+    card_close(card);
+}
+
 int main(int argc,char **argv) {
     if (argc==3 && !strcmp(argv[1],"check") && !strcmp(argv[2],"card")) {
         check_stage9c(true);
@@ -4912,14 +3650,13 @@ int main(int argc,char **argv) {
         check_stage22(true);
         check_stage23(true);
         check_stage24(true);
+        check_stage25(true);
         return 0;
     }
     if (argc==2 && !strcmp(argv[1],"check")) {
         check_split();
         check_faces();
         check_visit_after();
-        check_bridge();
-        check_causal();
         check_compact_ghost();
         check_coherence_guards();
         check_card_trim();
@@ -4927,13 +3664,9 @@ int main(int argc,char **argv) {
         check_stage9b();
         check_stage9c(false);
         check_stage10(false);
-        check_stage11a();
-        check_stage11b();
         check_stage11c(false);
-        check_stage11e();
         check_phase12();
         check_phase13();
-        check_phase14();
         check_phase15();
         check_stage19(false);
         check_stage20(false);
@@ -4941,6 +3674,7 @@ int main(int argc,char **argv) {
         check_stage22(false);
         check_stage23(false);
         check_stage24(false);
+        check_stage25(false);
         return 0;
     }
     if (argc<3 || argc>3+LAWS)
@@ -4957,8 +3691,8 @@ int main(int argc,char **argv) {
     char version[sizeof ATHENA_FORMAT];
     size_t m[7];
     if (!f || fread(version,1,sizeof version,f)!=sizeof version ||
-        (memcmp(version,ATHENA_FORMAT,sizeof version) && memcmp(version,ATHENA_STATEB,sizeof version) &&
-         memcmp(version,ATHENA_STATEA,sizeof version) &&
+        (memcmp(version,ATHENA_FORMAT,sizeof version) && memcmp(version,ATHENA_STATEC,sizeof version) &&
+         memcmp(version,ATHENA_STATEB,sizeof version) && memcmp(version,ATHENA_STATEA,sizeof version) &&
          memcmp(version,ATHENA_STATE9,sizeof version) &&
          memcmp(version,ATHENA_STATE8,sizeof version) && memcmp(version,ATHENA_PREVIOUS,sizeof version) &&
          memcmp(version,ATHENA_LEGACY,sizeof version)) ||

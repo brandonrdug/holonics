@@ -573,14 +573,15 @@ class Medium:
         self.moments += 1
 
     def heed(self, sym):
-        """The world's symbol as she is asked: read as she hears it, its stretches moved on, and nothing counted, credited,
-        divided or taken into the mouth. Returns what she would have said."""
+        """The world's symbol as she is asked: read as she hears it, its stretches moved on and its remainder carried,
+        and nothing counted, credited or divided. Returns what she would have said."""
         if self.spent:
             self.restore()
         flow = self.flow()
         best = self.best(flow)
         y = self.ensure_port(sym)
         flow += [0] * (len(self.port_sym) - len(flow))
+        self.take(flow, y)
         self.heard_flow, self.most_flow = flow[y], flow[best] if best is not None else 0
         for st in self.stretch:
             st.push(y)

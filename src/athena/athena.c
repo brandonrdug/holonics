@@ -208,7 +208,6 @@ void athena_init(Athena *a, Crew *crew, Card *card, Made made) {
     h->masked = true;     /* a run of the places not ended by a separator ends where the certainty halved a symbol before */
     holarchy_registers_init(&a->reg, h), a->reg.others = made.first, a->reg.n_others = made.sight ? made.kinds : 0; /* a raster is
                                                                                                                      * the rings' */
-    causal_init(&a->cf, h, &a->reg);
     a->bk = (Bracketing){&a->cs, &a->reg};
     a->reg.rests = rests_steps, a->reg.rests_of = a, a->reg.bracket = brackets_counted, a->reg.bracket_of = &a->bk, a->reg.kinds = OCTETS;
     saying_clear(&a->mem_said, (size_t)1 << HOLD_FRACTION);
@@ -250,6 +249,7 @@ static void instance(Athena *a) {
     a->st.unblind = true;
     a->h.lv[0].m.resolved = true;
     a->h.lv[0].m.unified = true;
+    a->h.res.enabled = true;
     a->h.read_structure = true;
     a->h.forbids = brackets_forbid, a->h.forbids_of = &a->cs;
     if (a->made.sight) {
@@ -275,11 +275,13 @@ static void instance(Athena *a) {
         r->earned = r->conditional = r->anchor = r->immediate = r->review = true;
         r->boundary = r->continue_path = r->two_sided = r->witnessed = true;
         r->class_of = holarchy_unit_coset, r->class_of_of = &a->h;
-        a->cf.enabled = true;
         if (a->h.n > 1) {
-            Knower k = holarchy_voice(&a->h);
-            a->h.voiced = true, k.says = support;
-            known(a,"class",k);
+            a->h.voiced = true;
+            if (!a->h.res.enabled) {
+                Knower k = holarchy_voice(&a->h);
+                k.says = support;
+                known(a,"class",k);
+            }
         }
     }
 }
@@ -293,7 +295,6 @@ void athena_know(Athena *a, AthenaSlot *slot, void *ctx) {
     if (slot) slot(ctx, a, SLOT_FIRST);
     if (!a->made.bare) known(a, "opens", a->opens), known(a, "steps", a->adds);
     if (slot) slot(ctx, a, SLOT_STEPS);
-    if (a->made.bound && a->cf.enabled) known(a, "causal", holarchy_causal(&a->cf));
     if (a->made.bound) known(a, "registers", holarchy_registers(&a->reg));
     if (slot) slot(ctx, a, SLOT_BINDER);
     Knower sees = a->sees = rings_knower(&a->rings);
@@ -392,6 +393,7 @@ void athena_weigh(Athena *a) {
         }
         (void)holarchy_rebuild_cosets(&a->h, mp);
     }
+    if (a->h.res.enabled) resonance_rebuild(&a->h);
     if (!s->calibrated || !a->bulk || !a->h.n || a->bulk > s->heard) return;
     for (size_t r = 0; r < s->kinds; r++) {
         size_t code = steps_scale(s,r);
@@ -540,19 +542,16 @@ static void passed_in(void *file) { consumed(&(Io){file, false}); }
 void athena_io(Io *io, Athena *a) {
     Made m = a->made;
     if (io->out) m.levels = a->h.n;
-    static_assert(sizeof ATHENA_FORMAT == sizeof ATHENA_STATEB && sizeof ATHENA_FORMAT == sizeof ATHENA_STATEA &&
-                  sizeof ATHENA_FORMAT == sizeof ATHENA_STATE9 && sizeof ATHENA_FORMAT == sizeof ATHENA_STATE8 &&
-                  sizeof ATHENA_FORMAT == sizeof ATHENA_PREVIOUS && sizeof ATHENA_FORMAT == sizeof ATHENA_LEGACY);
+    static_assert(sizeof ATHENA_FORMAT == sizeof ATHENA_STATEC && sizeof ATHENA_FORMAT == sizeof ATHENA_STATEB &&
+                  sizeof ATHENA_FORMAT == sizeof ATHENA_STATEA && sizeof ATHENA_FORMAT == sizeof ATHENA_STATE9 &&
+                  sizeof ATHENA_FORMAT == sizeof ATHENA_STATE8 && sizeof ATHENA_FORMAT == sizeof ATHENA_PREVIOUS &&
+                  sizeof ATHENA_FORMAT == sizeof ATHENA_LEGACY);
     char tag[] = ATHENA_FORMAT;
     io_bytes(io,tag,sizeof tag);
     bool legacy = !memcmp(tag,ATHENA_LEGACY,sizeof tag);
     bool previous = !memcmp(tag,ATHENA_PREVIOUS,sizeof tag);
-    bool state8 = !memcmp(tag,ATHENA_STATE8,sizeof tag);
-    bool state9 = !memcmp(tag,ATHENA_STATE9,sizeof tag);
-    bool statea = !memcmp(tag,ATHENA_STATEA,sizeof tag);
-    bool stateb = !memcmp(tag,ATHENA_STATEB,sizeof tag);
-    if (!legacy && !previous && !state8 && !state9 && !statea && !stateb && memcmp(tag,ATHENA_FORMAT,sizeof tag)) refuse("an unknown instance format");
-    a->loaded_format = io->out ? ATHENA_FORMAT : legacy ? ATHENA_LEGACY : previous ? ATHENA_PREVIOUS : state8 ? ATHENA_STATE8 : state9 ? ATHENA_STATE9 : statea ? ATHENA_STATEA : stateb ? ATHENA_STATEB : ATHENA_FORMAT;
+    if (!legacy && !previous && memcmp(tag,ATHENA_FORMAT,sizeof tag)) refuse("an unknown instance format");
+    a->loaded_format = io->out ? ATHENA_FORMAT : legacy ? ATHENA_LEGACY : previous ? ATHENA_PREVIOUS : ATHENA_FORMAT;
     size_t *word[] = {&m.levels, &m.places, &m.kinds, &m.first};
     bool *truth[] = {&m.sight, &m.bound, &m.bare};
     for (size_t i = 0; i < sizeof word / sizeof *word; i++) io_size(io, word[i]);
@@ -611,20 +610,17 @@ void athena_io(Io *io, Athena *a) {
         steps_filter_rests(&a->st, mask, K);
         if (mask != stack_m) free(mask);
     }
-    if (io->out || (!previous && !legacy)) {
-        if (told) a->organ(a, io->file, "causal");
-        causal_io(io, &a->cf);
-    }
-    if (a->made.sight && (io->out || (!state9 && !state8 && !previous && !legacy))) {
+    if (a->made.sight && (io->out || (!previous && !legacy))) {
         if (told) a->organ(a, io->file, "membrane");
         membrane_io(io, &a->membrane);
     }
-    if (io->out || (!stateb && !statea && !state9 && !state8 && !previous && !legacy)) {
+    if (io->out || (!previous && !legacy)) {
         if (told) a->organ(a, io->file, "cosets");
         coset_io(io, &a->h.cosets);
         if (io->out) simplex_save(&a->h.coset_m, io->file);
         else simplex_load(&a->h.coset_m, io->file);
         io_size(io, &a->h.coset_last), io_bool(io, &a->h.coset_escape);
+        resonance_io(io, &a->h);
     }
     io_word(io, "whole");
     if (!io->out && saved_places != a->made.places && !a->st.reading) {
@@ -682,8 +678,6 @@ void athena_bound(Athena *a, size_t budget, size_t deep) {
         a->entrances.rate.limit = a->reg.condition.limit = a->reg.role.limit = block;
         a->reg.max_contacts = block+block;
         a->reg.max_passage = hold_product(hold_places(budget),hold_places(budget),"a passage");
-        a->cf.max_laws = block >> 1;
-        a->cf.max_vocab = block >> 1;
     }
 }
 
@@ -700,7 +694,7 @@ void athena_free(Athena *a) {
     membrane_free(&a->membrane);
     saying_free(&a->mem_said);
     cadence_free(&a->entrances);
-    steps_free(&a->st), counters_free(&a->cs), causal_free(&a->cf), holarchy_registers_free(&a->reg), holarchy_free(&a->h), rings_free(&a->rings), simplex_free(&a->mouth);
+    steps_free(&a->st), counters_free(&a->cs), holarchy_registers_free(&a->reg), holarchy_free(&a->h), rings_free(&a->rings), simplex_free(&a->mouth);
     card_close(a->eye);
     *a = (Athena){0};
 }

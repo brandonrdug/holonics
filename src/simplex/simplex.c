@@ -2457,7 +2457,7 @@ static void heard(Simplex *s, size_t y, size_t best, size_t fy) {
  * The same numbers simplex_flow lays out for every port; after it the flow array holds nothing to read (heard_flow, most_flow). */
 /* A place hears port y: the deal read off the medium as the moment began (np ports then), the mouth crossed, and what it changes
  * kept to be met at the moment's end (meet): the tubes' credits, the contexts whose counts return, the context it divides. */
-static Heard listen(Simplex *s, size_t y, size_t np, bool mouth) {
+static Heard listen(Simplex *s, size_t y, size_t np, bool mouth, bool carry) {
     s->flow_valid = false;
     make_chain(s);
     size_t wave = s->wave, lo = 0, fy = 0, best = NONE, most = 0;
@@ -2511,10 +2511,8 @@ static Heard listen(Simplex *s, size_t y, size_t np, bool mouth) {
         f = sum(f, lents_give(s, p), "a port's flow");
         if (best == NONE || f > most || (f == most && p < best)) best = p, most = f;
     }
-    if (mouth) {
-        if (fy) push(s, lo, fy);
-        heard(s, y, best, fy);
-    }
+    if (carry && fy) push(s, lo, fy);
+    if (mouth) heard(s, y, best, fy);
     change(s, y);
     tubes_credit(s, y, fy, s->chain_y);
     size_t at = s->n_changes;
@@ -2554,7 +2552,7 @@ static void move_on(Simplex *s, size_t y) {
 
 static size_t hear(Simplex *s, size_t world_sym, bool mouth) {
     size_t np = s->n_ports, y = simplex_ensure_port(s, world_sym), at = s->n_changes;
-    Heard h = listen(s, y, np, mouth);
+    Heard h = listen(s, y, np, mouth, mouth);
     (void)meet(s, at);
     s->n_changes = at;
     move_on(s, y), s->moments++;
@@ -2608,7 +2606,7 @@ void simplex_moment(Simplex *s, size_t n, const size_t *place, const size_t *sym
     simplex_restore(s);
     if (!ground_in_order(s)) refuse("places with the ground out of order");
     for (size_t i = 0; i < n; i++) (void)simplex_ensure_port(s, sym[i]); /* the ports first, in the places' order */
-    for (size_t i = 0; i < n; i++) simplex_enter(s, place[i]), out[i] = listen(s, s->port_of[sym[i]], np, true);
+    for (size_t i = 0; i < n; i++) simplex_enter(s, place[i]), out[i] = listen(s, s->port_of[sym[i]], np, true, true);
     for (size_t i = 0, c = at; i < n; i++) c = meet(s, c);
     for (size_t i = 0; i < n; i++) simplex_enter(s, place[i]), move_on(s, s->port_of[sym[i]]);
     simplex_enter(s, here);
@@ -4120,13 +4118,12 @@ static void release_text(const Simplex *s, size_t *drive) {
  * the weights sum to at most W^2, so a dividend is below 2 W^3. */
 static void condition_text(const Simplex *s, size_t *drive) {
     typedef unsigned __int128 Wide;
-    size_t budget = 0, one = (size_t)1 << (SPAN_PLACES >> 1 >> 1);
+    size_t budget = 0;
     Wide total = 0, phase = 0;
     for (size_t p = 0; p < s->n_ports; p++) {
         size_t x = s->port_sym[p];
         if (x-s->band_first < s->banded || !drive[p]) continue;
         size_t r = s->region[x];
-        if (s->unified && r > one) r = (one + one) * r / (one + r);
         budget += drive[p]-1, total += (Wide)(drive[p]-1)*r;
     }
     if (!budget || !total) return;
@@ -4134,7 +4131,6 @@ static void condition_text(const Simplex *s, size_t *drive) {
         size_t x = s->port_sym[p];
         if (x-s->band_first < s->banded || !drive[p]) continue;
         size_t r = s->region[x];
-        if (s->unified && r > one) r = (one + one) * r / (one + r);
         Wide share = phase + (Wide)budget*((Wide)(drive[p]-1)*r);
         drive[p] = 1+(size_t)(share/total), phase = share%total;
     }
@@ -4254,32 +4250,23 @@ static void resolve(const Simplex *s, size_t *drive, bool commit) {
     if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_ENTRY, drive);
     if (s->forbid) guard_closed(s,drive);
     if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_GUARD, drive);
-    /* Exact post-consensus Born/meeting commitment for free emission when unified:
-     * resolve() above computes the pure beta=1 calibrated posterior P*; collapsing P* to a
-     * single emitted symbol weights live exits by pairwise meeting intensity P*_p * d_p(P*)
-     * after all organs have fused, without distorting belief calibration or fighting organs. */
+    /* Exact Born / Gibbs beta=2 readout for free emission when unified:
+     * all organs and FiberedResonance above compute the bit-identical calibrated beta=1
+     * posterior P* for both clamp and say (BoundaryDuality at SIMPLEX_STAGE_GUARD);
+     * collapsing P* to one physical action weights exits by two-wave meeting intensity P*^2
+     * while conserving W = 2^32 and pixel-band internal proportions. */
     if (commit && s->unified && live > 1) {
         size_t np = s->n_ports, band_d = 0, band_c = 0;
-        for (size_t p = 0; p < np; p++)
-            if (s->port_sym[p] - s->band_first < s->banded) band_d += drive[p];
-        Deep *order = nought(live, sizeof *order), *tmp = nought(live, sizeof *tmp);
-        size_t *dur = nought(np, sizeof *dur), k = 0, earlier = 0;
-        for (size_t p = 0; p < np; p++)
-            if (drive[p]) order[k++] = (Deep){drive[p], p};
-        sort_deepest(order, tmp, live);
-        for (size_t i = 0; i < live; i++) {
-            size_t f = order[i].depth;
-            dur[order[i].v] = earlier + (live - i - 1) * f;
-            earlier += f;
-        }
-        free(tmp), free(order);
         Wide tot = 0, ph = 0;
-        for (size_t p = 0; p < np; p++) tot += (Wide)drive[p] * dur[p];
+        for (size_t p = 0; p < np; p++) {
+            if (s->port_sym[p] - s->band_first < s->banded) band_d += drive[p];
+            tot += (Wide)drive[p] * (Wide)drive[p];
+        }
         if (tot) {
             size_t *orig = nought(np, sizeof *orig);
             memcpy(orig, drive, np * sizeof *orig);
             for (size_t p = 0; p < np; p++) {
-                Wide part = ph + (Wide)(s->wave - live) * orig[p] * dur[p];
+                Wide part = ph + (Wide)(s->wave - live) * (Wide)orig[p] * (Wide)orig[p];
                 drive[p] = (size_t)(part / tot), ph = part % tot;
                 if (s->port_sym[p] - s->band_first < s->banded) band_c += drive[p];
             }
@@ -4289,21 +4276,9 @@ static void resolve(const Simplex *s, size_t *drive, bool commit) {
                     drive[p] = quota_take(&q, orig[p]);
                 drive[p] += orig[p] != 0;
             }
-            /* Smooth age-gated release back toward P* (Phase14ScalingProofs.lean): keeps 100%
-             * post-consensus Born sharpness at age 0 while preventing late-reply loop lock-in. */
-            size_t rel = s->accept >> 1;
-            if (rel && rel < s->wave) {
-                Wide rph = 0;
-                for (size_t p = 0; p < np; p++) {
-                    if (!orig[p] || s->port_sym[p] - s->band_first < s->banded) continue;
-                    Wide sh = rph + (Wide)(s->wave - rel) * (drive[p] - 1) + (Wide)rel * (orig[p] - 1);
-                    drive[p] = 1 + (size_t)(sh / s->wave), rph = sh % s->wave;
-                }
-                if (rph) refuse("an unfinished commit release");
-            }
+            if (ph || q.phase) refuse("an unfinished born readout");
             free(orig);
         }
-        free(dur);
     }
     if (s->drive_traced) s->drive_traced(s->drive_trace_self,s,drive);
 }
@@ -4544,8 +4519,8 @@ size_t simplex_heed(Simplex *s, size_t sym) {
     if (s->laid.card) refuse("a symbol heeded while the medium is laid on the card");
     simplex_restore(s);
     size_t np = s->n_ports, y = simplex_ensure_port(s, sym), at = s->n_changes, said = NONE;
-    if (np && ground_in_order(s)) { /* read as she hears, and what it would change let go */
-        Heard h = listen(s, y, np, false);
+    if (np && ground_in_order(s)) { /* read as she hears, folding the prompt's own ANS remainder while letting learning changes go */
+        Heard h = listen(s, y, np, false, true);
         s->n_changes = at, said = h.said, s->heard_flow = h.flow, s->most_flow = h.most;
     } else {
         simplex_flow(s);
@@ -4556,6 +4531,7 @@ size_t simplex_heed(Simplex *s, size_t sym) {
         }
         said = best != NONE ? s->port_sym[best] : NONE, s->most_flow = best != NONE ? s->flow[best] : 0;
         s->heard_flow = y < np ? s->flow[y] : 0;
+        if (y < np && s->flow[y]) simplex_take_of(s, s->flow, np, y);
     }
     stretches_push(s, y), hop(s, y), s->steps++, s->moments++;
     return said;
