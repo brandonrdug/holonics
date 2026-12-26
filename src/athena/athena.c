@@ -13,8 +13,9 @@ enum { OCTETS = UCHAR_MAX + 1 }; /* the kinds an octet can be: the counters', th
 
 static size_t now_ms(const Athena *a) { return a->clock ? a->clock() : 0; }
 
-/* A symbol a kept try of the steps rests on, or the discovered natural record delimiter a->line:
- * the registers' and causal faces' passages rest there even on pure prose/code without arithmetic. */
+/* A symbol a kept try of the steps rests on, or the verified record delimiter a->line
+ * (never a letter — discover_line_sym enforces terminator + bilateral word-boundary laws;
+ * when a->line == 0, Registers falls through to exposure_rest() + cut_of()). */
 static bool rests_steps(const void *of, size_t sym) { /* the rests of her kept codes, the placed readings whose numerals are found: on
                                                      * the web the steps kept readings of markup resting at letters, the binder cut at
                                                      * a, i, l, n, p and t, and at 1 GiB her binding rows fell to none */
@@ -39,13 +40,13 @@ static size_t brackets_forbid(const void *of, size_t sym) { return counters_guar
 /* Stage 21.B: Learned boundary callbacks for Membrane (zero hardcoded ASCII once settled). */
 static bool athena_mem_rest(const void *ctx, size_t sym) {
     const Athena *a = ctx;
-    if (a->line && sym == a->line) return true;
     if (a->reg.settled && a->reg.rest && sym < a->reg.kinds) {
         if (a->reg.rest[sym]) return true;
         bool any = false;
         for (size_t k = 0; k < a->reg.kinds && !any; k++) any = a->reg.rest[k];
         if (any) return false;
     }
+    if (a->line && sym == a->line) return true;
     return sym == (size_t)'\n';
 }
 
@@ -403,6 +404,7 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     Rings *rings = &a->rings;
     size_t places = a->made.places;
     bool sight = a->made.sight, bare = a->made.bare;
+    if (a->line) a->st.rest_sym = a->line;
     if (a->budget) {
         size_t share = a->budget / places >> 1 >> 1 >> 1;
         size_t deep_b = hold_places(a->budget);
@@ -675,7 +677,10 @@ void athena_bound(Athena *a, size_t budget, size_t deep) {
     }
 }
 
-void athena_hear(Athena *a, size_t symbol) { holarchy_hear(&a->h, symbol); }
+void athena_hear(Athena *a, size_t symbol) {
+    if (a->line && a->st.rest_sym == NONE) a->st.rest_sym = a->line;
+    holarchy_hear(&a->h, symbol);
+}
 
 size_t athena_say(Athena *a) { return holarchy_say(&a->h); }
 

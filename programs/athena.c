@@ -264,9 +264,12 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
         const CartoMobility *hm = &a->hear_mob;
         size_t hm_tot = hm->steps[0] + hm->steps[1] + hm->steps[2];
         fprintf(stderr, "athena: heard %s segment %zu (octets %zu to %zu of %zu) in %zu ms, %zu moments; state written; the card's room "
-                        "free %zu MB, the cores' memory at most %zu MB; level 0 %zu vertices; pcie htod=%zu MB dtoh=%zu MB; "
+                        "free %zu MB, the cores' memory at most %zu MB; level 0 %zu vertices; cosets %zu (anchors %zu); steps %zu kept; "
+                        "reg_laminar %zu/%zu; pcie htod=%zu MB dtoh=%zu MB; "
                         "mobility lam=%zu/%zu str=%zu/%zu fork=%zu/%zu\n", path, k, from, to, n, ms, a->moments,
                 card_spare(card) >> 20, (size_t)ru.ru_maxrss >> 10, a->h.lv[0].m.n_v,
+                a->h.cosets.n_cosets, a->h.cosets.n_anchors, a->st.n_kept,
+                a->reg.laminar_fast, a->reg.laminar_total,
                 seg_htod >> 20, seg_dtoh >> 20,
                 hm->steps[CARTO_LAMINAR], hm_tot, hm->steps[CARTO_STRUCTURAL], hm_tot, hm->steps[CARTO_COMMIT_FORK], hm_tot);
         from = to;
@@ -455,6 +458,9 @@ static void run_status(const char *dir) {
         printf("membrane: chart %zux%zu, %zu protos, %zu words (%zu lex), %zu episodes, %zu seq vertices\n",
                a.membrane.chart.times, a.membrane.chart.channels, a.membrane.n_protos,
                a.membrane.n_words, a.membrane.lex_n, a.membrane.episodes, a.membrane.seq.n_v);
+    if (a.h.cosets.n_cosets)
+        printf("cosets: %zu leaves, %zu anchors, %zu units mapped, surplus %zu (Q16 bits)\n",
+               a.h.cosets.n_cosets, a.h.cosets.n_anchors, a.h.cosets.n_units, a.h.cosets.surplus_q16);
     printf("returns: %zu predictions, %zu correct, %zu distinctions, %zu contacts, %zu roles; entrances: %zu distinctions, peak %zu\n",
            a.reg.offered,a.reg.arrived,a.reg.condition.address.n_nodes,a.reg.cross.n_nodes,
            a.reg.role.address.n_nodes,a.entrances.rate.address.n_nodes,a.entrances.peak);

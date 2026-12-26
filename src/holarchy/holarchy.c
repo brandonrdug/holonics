@@ -1823,7 +1823,7 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
         const Hold *t = &h->hold;
         size_t from = h->prompt_at < t->n_seq ? h->prompt_at : t->n_seq > t->span ? t->n_seq - t->span : 0;
         h->say_began = true, h->said_units = 0;
-        hold_class(h, hold_begin(t, t->seq + from, t->n_seq - from));
+        hold_class(h, hold_begin(t, t->seq ? t->seq + from : NULL, t->n_seq - from));
         preserve(h);
     }
     waiting(h);
@@ -2413,7 +2413,9 @@ static size_t units_cost(const Registers *r, const bool *seps, size_t places) {
     size_t *depth = NULL, depth_cap = 0, total = 0, cost = 0;
     depth = room_for(depth, &depth_cap, 1, sizeof *depth), depth[0] = 0;
     for (size_t p = 0; p < r->n_reach; p++) {
-        const size_t *text = r->reach[p].text.at + r->reach[p].text_from, n = r->reach[p].text.n - r->reach[p].text_from;
+        size_t n = r->reach[p].text.n - r->reach[p].text_from;
+        if (!n) continue;
+        const size_t *text = r->reach[p].text.at + r->reach[p].text_from;
         for (size_t i = 0, at = 0; i <= n; i++) {
             bool sep = i < n && seps[text[i]];
             if ((i == n || sep) && at) U.node[at].n++, total++, at = 0;
@@ -2546,8 +2548,9 @@ static void cut_of(Registers *r, bool *sep, bool *rest, size_t *space) {
         }
         size_t *scnt = nought(K, sizeof *scnt);
         for (size_t p = 0; p < r->n_reach; p++) {
-            const size_t *txt = r->reach[p].text.at + r->reach[p].text_from;
             size_t tn = r->reach[p].text.n - r->reach[p].text_from;
+            if (!tn) continue;
+            const size_t *txt = r->reach[p].text.at + r->reach[p].text_from;
             for (size_t i = 0; i < tn; i++) if (txt[i] < K) scnt[txt[i]]++;
         }
         size_t base_cost = units_cost(r, sep, places);
@@ -3422,6 +3425,7 @@ static void choose_begun(Reach *g) {
             for (size_t i = 0; i < 1 + 1 + 1 + 1; i++) row_put(&g->begun, c[i]);
         }
     } else {
+        if (!g->begun.n) { g->begun_n = n; return; }
         for (size_t i = 0; i < g->begun.n; i += 1 + 1 + 1 + 1) {
             const size_t *a = reg_at(g, g->begun.at[i]), m = g->begun_n;
             if (a[REG_LEN] <= n || memcmp(g->hist.at + a[REG_AT] + m, g->hist.at + g->from + m, (n - m) * sizeof *g->hist.at)) continue;
@@ -3792,7 +3796,7 @@ static void registers_hear_at(void *self, size_t n, const size_t *place, const s
         PreReach *pr = &g->pre;
         pr->active = true;
         pr->has_begun = pr->has_sec = pr->has_nom_o = pr->has_nom_cross = pr->has_nom_edges = false;
-        pr->has_cond = pr->has_end_node = pr->has_end_cross = pr->counted_done = false;
+        pr->has_cond = pr->has_end_node = pr->has_end_cross = pr->counted_done = pr->laminar_done = false;
         if (r->earned && !g->apart) {
             if (!g->stretch.n) row_put(&g->stretch, 0);
             size_t stold = g->told, sat = g->at, shub = g->hub, shub_at = g->hub_at, shits = g->hits, stries = g->tries;
@@ -3889,6 +3893,22 @@ static void registers_hear_at(void *self, size_t n, const size_t *place, const s
             }
             __atomic_fetch_add(&r->count[s], 1, __ATOMIC_RELAXED);
             pr->counted_done = true;
+            /* Stage 22.A: Exact bit-identical laminar host fast-path.
+             * On word-interior non-separator bytes where parallel pre-pass proved zero nomination,
+             * zero offer evaluation, zero passage overflow, and zero text_kept sampling, execute the
+             * per-place history append on worker cores so serial commit collapses to r->heard++. */
+            if (!r->no_laminar && r->any && !r->sep[s] &&
+                g->from != NONE && g->told == NONE && g->hub == NONE &&
+                !g->branches && !r->published && g->stretch.n &&
+                (!r->max_passage || g->hist.n + 1 < r->max_passage) &&
+                r->stride > 1 && (place[i] % r->stride) &&
+                (!r->earned || g->apart || pr->has_begun)) {
+                g->apart = false, g->hub_at = 0;
+                row_put(&g->hist, s);
+                g->y2 = g->y1, g->y1 = s;
+                pr->active = false, pr->laminar_done = true;
+                continue;
+            }
         }
         if (r->sep[s] && g->from != NONE) {
             pr->end_node = node_of_letters(r, g->hist.at + g->from, g->hist.n - g->from);
@@ -3908,10 +3928,29 @@ static void registers_hear(void *self, size_t sym) { bound_heard(self, sym, true
 static void registers_heed(void *self, size_t sym) { bound_heard(self, sym, false,true); }
 static void registers_follow(void *self, size_t sym) { bound_heard(self, sym, false,false); }
 static void registers_enter(void *self, size_t k) { ((Registers *)self)->here = k, (void)reach_at(self, k); }
-static void registers_hear_rest(void *self, size_t sym) { bound_heard(self, sym, true,false); }
+static void registers_hear_rest(void *self, size_t sym) {
+    Registers *r = self;
+    if (r->here < r->n_reach && r->reach[r->here].pre.laminar_done) {
+        r->reach[r->here].pre.laminar_done = false;
+        r->heard++, r->laminar_fast++, r->laminar_total++;
+        return;
+    }
+    r->laminar_total++;
+    bound_heard(self, sym, true, false);
+}
 static void registers_hear_rest_all(void *self, size_t n, const size_t *place, const size_t *sym) {
     Registers *r = self;
-    for (size_t i = 0; i < n; i++) r->here = place[i], bound_heard(r, sym[i], true, false);
+    r->laminar_total += n;
+    for (size_t i = 0; i < n; i++) {
+        size_t pl = place[i];
+        if (pl < r->n_reach && r->reach[pl].pre.laminar_done) {
+            r->reach[pl].pre.laminar_done = false;
+            r->heard++, r->laminar_fast++;
+            continue;
+        }
+        r->here = pl, bound_heard(r, sym[i], true, false);
+    }
+    if (n) r->here = place[n - 1];
 }
 static void registers_rest(void *self) { Registers *r = self; passage_rest(reach_at(r, r->here)); }
 static bool registers_says(void *self, size_t *tilt, size_t n_sym, size_t *state) { return bound_says(self, tilt, n_sym, state); }

@@ -28,11 +28,27 @@ typedef struct {
     size_t gpu_ms, host_ms;
 } FiberPoolStats;
 
+typedef struct {
+    size_t episodes, rounds, total_visits, min_visits, max_visits;
+    size_t total_gain_q16, bytes_heard;
+    size_t *visits; /* optional caller-freed per-episode visit counts if requested */
+} FiberEcologyStats;
+
+typedef bool (*AthenaPlayJudge)(const void *ctx, const unsigned char *prompt, size_t n_prompt,
+                                const unsigned char *reply, size_t n_reply);
+
+typedef struct {
+    size_t prompts, accepted, rejected, committed;
+} AthenaPlayStats;
+
 /* Query live GPU SMs, VRAM headroom, CPU cores, and host RAM to derive elastic runtime bounds. */
 RuntimeCap athena_runtime_cap(Card *card, Crew *crew);
 
 /* Compute maximum active context depth from usable VRAM and live lane count. */
 size_t athena_deep_for(size_t vram_usable, size_t places);
+
+/* Deterministic golden-ratio coprime stride for zero-RNG episode interleaving. */
+size_t fiber_fib_coprime(size_t n);
 
 /* Index natural unbroken episodes (paragraph -> line -> unbroken span) grouped into warp cohorts. */
 FiberEpisodeSpan *fiber_pool_index(const unsigned char *buf, size_t bulk, size_t line_sym,
@@ -43,5 +59,16 @@ bool athena_economy_step(struct Athena *a);
 
 /* Stream unbroken natural episodes across elastic lanes with per-lane GPU/host retirement and zero global stall. */
 void athena_hear_stream(struct Athena *a, const unsigned char *buf, size_t bulk, FiberPoolStats *stats_out);
+
+/* Exact integer friction-plasticity active episode ecology (golden-stride + Bresenham/sigma-delta herding,
+ * non-zero floor, plasticity-yield weighting that distinguishes learnable structure from incompressible noise). */
+void athena_hear_ecology(struct Athena *a, const unsigned char *buf, size_t bulk,
+                         size_t rounds, size_t target_len, bool keep_visits, FiberEcologyStats *stats_out);
+
+/* Closed-loop live PROPOSE + external-judge field_seal + field_commit_laid directly on GPU-resident
+ * Laid Simplex (zero teardown, zero take_back, zero self-credit on rejected proposals). */
+void athena_play_laid(struct Athena *a, const unsigned char *const *prompts, const size_t *prompt_lens,
+                      size_t n_prompts, size_t max_reply, AthenaPlayJudge judge, const void *judge_ctx,
+                      AthenaPlayStats *stats_out);
 
 #endif

@@ -4362,6 +4362,189 @@ static void check_stage21(bool use_card) {
     card_close(card);
 }
 
+static bool stage22_play_judge(const void *ctx, const unsigned char *prompt, size_t n_prompt,
+                               const unsigned char *reply, size_t n_reply) {
+    (void)ctx;
+    (void)reply;
+    return n_prompt >= 2 && prompt[0] == 'A' && n_reply > 0;
+}
+
+static void check_stage22(bool use_card) {
+    const char *why = NULL;
+    Card *card = use_card ? card_open(&why) : card_here();
+    if (use_card && (!card || card_stands_in(card))) refuse("stage22: real GPU card required");
+    Crew *crew = crew_open(2);
+
+    /* 22.1: Exact bit-identical laminar host fast-path parity in Registers (no_laminar=false vs true). */
+    {
+        Athena a_fast, a_ref;
+        Made m = {.levels = 2, .places = 8, .kinds = 2, .first = 0, .sight = false, .bound = true};
+        athena_init(&a_fast, crew, card, m);
+        athena_init(&a_ref, crew, card, m);
+        athena_know(&a_fast, NULL, NULL);
+        athena_know(&a_ref, NULL, NULL);
+        a_fast.line = a_ref.line = (size_t)'\n';
+        a_ref.reg.no_laminar = true;
+
+        const char *sample =
+            "Nora gave the old lantern to Owen. Owen thanked Nora.\n"
+            "Mila lent the silver compass to Liam. Liam thanked Mila.\n"
+            "The quiet harbor kept its beacon glowing across the dark water.\n";
+        size_t slen = strlen(sample), reps = 240, n = slen * reps;
+        unsigned char *buf = malloc(n);
+        for (size_t i = 0; i < reps; i++) memcpy(buf + i * slen, sample, slen);
+        athena_hear_places(&a_fast, buf, n);
+        athena_hear_places(&a_ref, buf, n);
+        if (!a_fast.reg.laminar_fast || a_ref.reg.laminar_fast)
+            refuse("stage22: laminar host fast-path did not activate cleanly");
+        if (a_fast.h.lv[0].m.n_v != a_ref.h.lv[0].m.n_v ||
+            a_fast.h.lv[1].m.n_v != a_ref.h.lv[1].m.n_v ||
+            a_fast.reg.heard != a_ref.reg.heard ||
+            a_fast.reg.offered != a_ref.reg.offered ||
+            a_fast.reg.arrived != a_ref.reg.arrived ||
+            a_fast.reg.edges.n_nodes != a_ref.reg.edges.n_nodes ||
+            a_fast.cf.n_laws != a_ref.cf.n_laws)
+            refuse("stage22: laminar host fast-path diverged from reference Registers state");
+        char out1[32], out2[32];
+        athena_prompt_say(&a_fast, "Nora gave the old lantern to Owen. Owen ", out1, 20);
+        athena_prompt_say(&a_ref, "Nora gave the old lantern to Owen. Owen ", out2, 20);
+        if (strcmp(out1, out2) != 0)
+            refuse("stage22: laminar host fast-path diverged in generation");
+        free(buf);
+        athena_free(&a_fast);
+        athena_free(&a_ref);
+    }
+
+    /* 22.2: Exact integer friction-plasticity active episode ecology (defeats high-entropy noise trap). */
+    {
+        if (fiber_fib_coprime(12) != 5 && fiber_fib_coprime(12) != 7)
+            refuse("stage22: fiber_fib_coprime failed coprime check");
+        size_t cap = 16384, n = 0;
+        unsigned char *buf = malloc(cap);
+        size_t ep_kind[6] = {0, 0, 1, 1, 2, 2};
+        size_t lcg = 123456789u;
+        for (size_t e = 0; e < 6; e++) {
+            size_t start = n;
+            if (ep_kind[e] == 0) {
+                const char *lam = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n";
+                size_t l = strlen(lam);
+                while (n - start < 480) { memcpy(buf + n, lam, l); n += l; }
+            } else if (ep_kind[e] == 1) {
+                for (size_t j = 0; j < 480; j++) {
+                    lcg = lcg * 6364136223846793005ULL + 1442695040888963407ULL;
+                    unsigned char ch = (unsigned char)(33 + ((lcg >> 32) % 90));
+                    buf[n++] = ch;
+                }
+                buf[n++] = '\n';
+            } else {
+                const char *rich_a =
+                    "fn compute_orbit(alpha, beta) { return alpha * beta + delta; }\n"
+                    "fn verify_charge(gamma, theta) { return gamma * theta + omega; }\n"
+                    "fn reduce_phase(sigma, kappa) { return sigma * kappa + lambda; }\n";
+                const char *rich_b =
+                    "struct Lattice { size_t period; size_t weight; size_t phase; };\n"
+                    "struct Current { size_t influx; size_t efflux; size_t comma; };\n"
+                    "struct Channel { size_t width; size_t impedance; size_t flux; };\n";
+                const char *src = (e == 4) ? rich_a : rich_b;
+                size_t l = strlen(src);
+                while (n - start < 480) { memcpy(buf + n, src, l); n += l; }
+            }
+            buf[n++] = '\n';
+        }
+        Athena a1, a2;
+        Made m = {.levels = 2, .places = 2, .kinds = 2, .first = 0, .sight = false, .bound = true};
+        athena_init(&a1, crew, card, m);
+        athena_init(&a2, crew, card, m);
+        athena_know(&a1, NULL, NULL);
+        athena_know(&a2, NULL, NULL);
+        a1.line = a2.line = (size_t)'\n';
+        FiberEcologyStats st1 = {0}, st2 = {0};
+        athena_hear_ecology(&a1, buf, n, 4, 460, true, &st1);
+        athena_hear_ecology(&a2, buf, n, 4, 460, true, &st2);
+        if (st1.episodes != 6 || st1.min_visits < 1 || !st1.total_gain_q16)
+            refuse("stage22: ecology routing failed floor or plasticity gain");
+        if (st1.total_visits != st2.total_visits || st1.total_gain_q16 != st2.total_gain_q16 ||
+            memcmp(st1.visits, st2.visits, st1.episodes * sizeof *st1.visits) != 0)
+            refuse("stage22: ecology routing is not 100% deterministic");
+        size_t v_lam = st1.visits[0] + st1.visits[1];
+        size_t v_noise = st1.visits[2] + st1.visits[3];
+        size_t v_struct = st1.visits[4] + st1.visits[5];
+        if (v_struct <= v_noise || v_struct <= v_lam) {
+            fprintf(stderr, "stage22 ecology visits: lam=%zu noise=%zu struct=%zu\n", v_lam, v_noise, v_struct);
+            refuse("stage22: plasticity routing failed to prioritize learnable structure over noise and laminar");
+        }
+        free(st1.visits), free(st2.visits), free(buf);
+        athena_free(&a1), athena_free(&a2);
+    }
+
+    /* 22.3: Closed-loop live GPU-resident Laid Field play (zero teardown, external-only seal, 0 reject self-credit). */
+    {
+        Athena a;
+        Made m = {.levels = 2, .places = 4, .kinds = 2, .first = 0, .sight = false, .bound = true};
+        athena_init(&a, crew, card, m);
+        athena_know(&a, NULL, NULL);
+        a.line = (size_t)'\n';
+        const char *seed = "A:hello world\nA:hello world\nR:reject path\nR:reject path\n";
+        size_t slen = strlen(seed), n = slen * 20;
+        unsigned char *buf = malloc(n);
+        for (size_t i = 0; i < 20; i++) memcpy(buf + i * slen, seed, slen);
+        athena_hear_stream(&a, buf, n, NULL);
+        holarchy_lay(&a.h, card);
+        const unsigned char *ps[2] = {(const unsigned char *)"A:hello ", (const unsigned char *)"R:reject "};
+        size_t plens[2] = {8, 9};
+        AthenaPlayStats pst = {0};
+        athena_play_laid(&a, ps, plens, 2, 5, stage22_play_judge, NULL, &pst);
+        if (!a.h.lv[0].m.laid.card)
+            refuse("stage22: athena_play_laid tore down live Laid residency");
+        if (pst.accepted != 1 || pst.rejected != 1 || pst.committed != 5)
+            refuse("stage22: closed-loop live Laid play seal/commit mismatch");
+        holarchy_lay(&a.h, NULL);
+        size_t n_v_mid = a.h.lv[0].m.n_v, n_e_mid = a.h.lv[0].m.n_edges;
+        holarchy_lay(&a.h, card);
+        const unsigned char *rej_p[1] = {(const unsigned char *)"R:reject "};
+        size_t rej_l[1] = {9};
+        AthenaPlayStats pst_rej = {0};
+        athena_play_laid(&a, rej_p, rej_l, 1, 5, stage22_play_judge, NULL, &pst_rej);
+        holarchy_lay(&a.h, NULL);
+        if (pst_rej.accepted != 0 || pst_rej.rejected != 1 || pst_rej.committed != 0 ||
+            a.h.lv[0].m.n_v != n_v_mid || a.h.lv[0].m.n_edges != n_e_mid)
+            refuse("stage22: rejected proposal polluted live Simplex state");
+        free(buf);
+        athena_free(&a);
+    }
+
+    /* 22.4: Zero-ASCII discover_line_sym & Registers boundary integrity on doubled-letter prose ("ll"). */
+    {
+        Athena a;
+        Made m = {.levels = 2, .places = 2, .kinds = 2, .first = 0, .sight = false, .bound = true};
+        athena_init(&a, crew, card, m);
+        athena_know(&a, NULL, NULL);
+        /* Leave a.line = 0! Prose packed with "ll" ("will", "all", "still", "tell", "well", "small", "hall") */
+        const char *para =
+            "All of them will still tell the same story about the small stone hall by the river. Still\n"
+            "the quiet captain will call his men from the old hill before the ship sails away. Well,\n"
+            "all kept their skill in mind and walked along the low road into the town. All bells\n"
+            "rang while the warm light fell across the wide harbor and the chill swell rolled in.\n\n";
+        size_t plen = strlen(para), reps = 140, n = plen * reps;
+        unsigned char *buf = malloc(n);
+        for (size_t i = 0; i < reps; i++) memcpy(buf + i * plen, para, plen);
+        athena_hear_stream(&a, buf, n, NULL);
+        if (a.line != (size_t)'\n') {
+            fprintf(stderr, "stage22.4 diag: discovered a.line=%zu (expected 10)\n", a.line);
+            refuse("stage22: discover_line_sym misidentified doubled-letter prose delimiter");
+        }
+        if (a.reg.sep && a.reg.sep[(size_t)'l'])
+            refuse("stage22: letter 'l' polluted Registers word separators");
+        if (a.reg.rest && a.reg.rest[(size_t)'l'])
+            refuse("stage22: letter 'l' polluted Registers clause rests");
+        free(buf);
+        athena_free(&a);
+    }
+
+    crew_close(crew);
+    card_close(card);
+}
+
 int main(int argc,char **argv) {
     if (argc==3 && !strcmp(argv[1],"check") && !strcmp(argv[2],"card")) {
         check_stage9c(true);
@@ -4370,6 +4553,7 @@ int main(int argc,char **argv) {
         check_stage19(true);
         check_stage20(true);
         check_stage21(true);
+        check_stage22(true);
         return 0;
     }
     if (argc==2 && !strcmp(argv[1],"check")) {
@@ -4396,6 +4580,7 @@ int main(int argc,char **argv) {
         check_stage19(false);
         check_stage20(false);
         check_stage21(false);
+        check_stage22(false);
         return 0;
     }
     if (argc<3 || argc>3+LAWS)

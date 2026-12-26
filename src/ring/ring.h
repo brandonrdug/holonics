@@ -600,6 +600,7 @@ typedef struct {
     bool reading;                      /* the immutable projection keeps only established readings */
     bool calibrated;                   /* the instance measures a reading on its own opportunities */
     bool unblind;                      /* Stage 21.B: non-consecutive clean runs + inline prose/code math windows */
+    size_t rest_sym;                   /* discovered record delimiter gating unblinded long-line tails (NONE = rate band) */
     size_t ends;                       /* how many pairs have ended */
     Crew *crew;                        /* set by the caller: the cores a stretch's tries learn on, each its own (none: hers alone) */
     bool grows;                        /* set by the caller: its kinds are named as they are heard, past the kinds it was given (a
