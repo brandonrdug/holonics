@@ -4329,8 +4329,14 @@ static void check_stage21(bool use_card) {
         unsigned char *buf = malloc(n);
         for (size_t i = 0; i < reps; i++) memcpy(buf + i * plen, phrases, plen);
         athena_hear_places(&a, buf, n);
-        if (!holarchy_maybe_grow(&a.h, 0) || a.h.n != 3)
+        if (a.h.n < 3 && !holarchy_maybe_grow(&a.h, 0)) {
+            fprintf(stderr, "stage21.5 diag: n=%zu P=%zu V=%zu d=%zu e=%zu heard=%zu most=%zu\n",
+                    a.h.n, a.h.lv[1].m.n_ports, a.h.lv[1].m.n_v, a.h.lv[1].m.max_depth,
+                    a.h.lv[1].m.n_edges, a.h.lv[1].heard, a.h.lv[1].most);
             refuse("stage21: holarchy_maybe_grow failed to birth Level 3 on recurring phrases");
+        }
+        if (a.h.n < 3)
+            refuse("stage21: Level 3 not active on recurring phrases");
         size_t reps2 = 80, n2 = plen2 * reps2;
         unsigned char *buf2 = malloc(n2);
         for (size_t i = 0; i < reps2; i++) memcpy(buf2 + i * plen2, phrases2, plen2);
@@ -4342,13 +4348,13 @@ static void check_stage21(bool use_card) {
         const char *st_path = "/tmp/stage21_depth3_check.state";
         athena_save(&a, st_path);
         athena_prompt_say(&a, "the bright silver ", s1, 20);
-        /* Reload into a fresh Athena initialized with default levels=2 -> must dynamically grow to 3! */
+        /* Reload into a fresh Athena initialized with default levels=2 -> must dynamically grow to match! */
         Athena b;
         athena_init(&b, crew, card, m);
         athena_know(&b, NULL, NULL);
         athena_load(&b, st_path);
         unlink(st_path);
-        if (b.h.n != 3 || b.made.levels != 3 || b.h.lv[2].m.n_ports != a.h.lv[2].m.n_ports)
+        if (b.h.n != a.h.n || b.made.levels != a.h.n || b.h.lv[2].m.n_ports != a.h.lv[2].m.n_ports)
             refuse("stage21: dynamic Level-3 reload failed");
         athena_prompt_say(&b, "the bright silver ", s2, 20);
         if (strcmp(s1, s2) != 0)
@@ -4545,6 +4551,213 @@ static void check_stage22(bool use_card) {
     card_close(card);
 }
 
+static void check_stage23(bool use_card) {
+    const char *why = NULL;
+    Card *card = use_card ? card_open(&why) : card_here();
+    if (use_card && (!card || card_stands_in(card))) refuse("stage23: real GPU card required");
+    Crew *crew = crew_open(2);
+
+    /* 23.1: Stretch-Before-Escape + Zero Ground Starvation + exact CPU/GPU parity. */
+    {
+        Simplex sc, sg;
+        simplex_init(&sc, NULL);
+        simplex_init(&sg, NULL);
+        simplex_stretch(&sc, 16);
+        simplex_stretch(&sg, 16);
+        simplex_lay(&sg, card);
+        /* Seed vocabulary including 'X', 'Y', 'Z', 'G' (ground-only), and unseen escape 'q'. */
+        const char *seed = "abGabGabGcdZcdZcdZefXefXefXefXefXefX";
+        for (size_t i = 0; seed[i]; i++) {
+            size_t pl = 0, sym = (size_t)(unsigned char)seed[i];
+            Heard hc = {0}, hg = {0};
+            simplex_moment(&sc, 1, &pl, &sym, &hc);
+            simplex_moment(&sg, 1, &pl, &sym, &hg);
+            if (hc.flow != hg.flow || hc.most != hg.most || hc.said != hg.said)
+                refuse("stage23: stretch-escape warmup CPU/GPU divergence");
+        }
+        /* Push 'X' strongly into the local 16-symbol stretch window. */
+        const char *local = "XXXXXXXXXXXX";
+        for (size_t i = 0; local[i]; i++) {
+            size_t pl = 0, sym = (size_t)(unsigned char)local[i];
+            Heard hc = {0}, hg = {0};
+            simplex_moment(&sc, 1, &pl, &sym, &hc);
+            simplex_moment(&sg, 1, &pl, &sym, &hg);
+            if (hc.flow != hg.flow || hc.most != hg.most || hc.said != hg.said)
+                refuse("stage23: stretch warmup CPU/GPU divergence");
+        }
+        /* Unseen context 'q' triggers pure escape -> stretch('X') MUST run BEFORE J_ESCAPE('Z'),
+         * and ground-only 'G' MUST still receive positive flow (zero ground starvation). */
+        {
+            size_t pl = 0, sym_q = (size_t)'q';
+            Heard hc = {0}, hg = {0};
+            simplex_moment(&sc, 1, &pl, &sym_q, &hc);
+            simplex_moment(&sg, 1, &pl, &sym_q, &hg);
+        }
+        size_t p_x = sc.port_of[(size_t)'X'], p_z = sc.port_of[(size_t)'Z'], p_g = sc.port_of[(size_t)'G'];
+        if (p_x == NONE || p_z == NONE || p_g == NONE) refuse("stage23: missing X/Z/G ports");
+        size_t eports[1] = {p_z}, emass[1] = {32768}; /* half-wave capped coset escape favoring 'Z' */
+        simplex_enter(&sc, 0);
+        simplex_enter(&sg, 0);
+        simplex_lend_escape(&sc, SIMPLEX_TOLD - 1, eports, emass, 1);
+        simplex_lend_escape(&sg, SIMPLEX_TOLD - 1, eports, emass, 1);
+        simplex_flow(&sc);
+        if (sc.flow[p_x] <= sc.flow[p_z])
+            refuse("stage23: J_ESCAPE starved prompt-local stretch");
+        if (!sc.flow[p_g])
+            refuse("stage23: J_ESCAPE starved ground port to zero flow");
+        {
+            size_t pl = 0, sym_g = (size_t)'G';
+            Heard hc = {0}, hg = {0};
+            simplex_moment(&sc, 1, &pl, &sym_g, &hc);
+            simplex_moment(&sg, 1, &pl, &sym_g, &hg);
+            if (hc.flow != hg.flow || hc.most != hg.most || hc.said != hg.said)
+                refuse("stage23: stretch-before-escape CPU/GPU parity failed");
+            if (!hc.flow) refuse("stage23: ground flow collapsed to zero");
+        }
+        simplex_free(&sg);
+        simplex_free(&sc);
+    }
+
+    /* 23.2: Selective unblinded Steps (hold_places gap + seg_tail filter + non-numeral READ_PLACED dedup). */
+    {
+        Athena a;
+        Made m = {.levels = 2, .places = 1, .kinds = 2, .first = 0, .sight = false, .bound = true};
+        athena_init(&a, crew, card, m);
+        athena_know(&a, NULL, NULL);
+        a.line = (size_t)'\n';
+        size_t cap = 131072, n = 0;
+        unsigned char *buf = malloc(cap);
+        for (size_t i = 0; i < 360; i++) {
+            size_t x = (i * 7 + 3) % 47, y = (i * 11 + 5) % 50;
+            if (x == 27 && y == 18) x = 26;
+            char line[256];
+            int k = snprintf(line, sizeof line,
+                             "The researcher confirmed that %zu + %zu = %zu\n"
+                             "Meanwhile the long archival report described several ordinary letters and words across the valley.\n"
+                             "Another lengthy prose sentence continued without any arithmetic equation anywhere inside the clause.\n",
+                             x, y, x + y);
+            if (k <= 0) refuse("stage23: format math prose");
+            if (n + (size_t)k + 1 >= cap) { cap <<= 1; buf = realloc(buf, cap); }
+            memcpy(buf + n, line, (size_t)k);
+            n += (size_t)k;
+        }
+        for (size_t i = 0; i < n; i++) athena_hear(&a, (size_t)buf[i]);
+        athena_weigh(&a);
+        if (!a.st.n_kept || a.st.n_kept > 24) {
+            fprintf(stderr, "stage23.2 diag: n_tries=%zu n_kept=%zu\n", a.st.n_tries, a.st.n_kept);
+            refuse("stage23: selective unblinded Steps kept count out of bounds");
+        }
+        char out[16];
+        athena_prompt_say(&a, "The observer verified that 27 + 18 = ", out, 4);
+        if (strncmp(out, "45", 2) != 0) {
+            fprintf(stderr, "stage23.2 diag: got '%s'\n", out);
+            refuse("stage23: selective unblinded Steps lost inline prose addition");
+        }
+        athena_free(&a);
+        free(buf);
+    }
+
+    /* 23.3 & 23.4: Live organic Level-3 birth in athena_hear_stream + flat_root + recursive L2->L1->FaceBridge
+     *              + L1_LENT residual yield & REGION_LOCALE veto-only conservation + save/load parity. */
+    {
+        Athena a;
+        Made m = {.levels = 2, .places = 4, .kinds = 2, .first = 0, .sight = true, .bound = true};
+        athena_init(&a, crew, card, m);
+        athena_know(&a, NULL, NULL);
+        athena_bound(&a, 262144, 48);
+        a.line = (size_t)'\n';
+        /* Enough distinct vocabulary + strong recurring multi-word phrases so Registers settles
+         * word boundaries AND Level 1 surpasses the half-MDL depth gate organically mid-stream! */
+        static const char *p1[12] = {
+            "the bright silver river", "the quiet golden meadow",
+            "the old stone bridge", "the tall green cedar",
+            "the dark coastal harbor", "the narrow mountain trail",
+            "the warm autumn valley", "the clear northern sky",
+            "the cold crystal spring", "the high granite ridge",
+            "the deep pine forest", "the broad timber dock"
+        };
+        static const char *p2[12] = {
+            "flows past", "waits beyond", "meets near", "shines above",
+            "stretches along", "turns beside", "rises over", "winds under",
+            "runs behind", "drifts toward", "climbs across", "rests within"
+        };
+        size_t cap = 262144, n = 0;
+        unsigned char *buf = malloc(cap);
+        for (size_t i = 0; i < 2400; i++) {
+            const char *a1 = p1[i % 12];
+            const char *v1 = p2[(i / 12) % 12];
+            const char *b1 = p1[(i + 5) % 12];
+            char line[160];
+            int k = snprintf(line, sizeof line, "%s %s %s.\n", a1, v1, b1);
+            if (k <= 0) refuse("stage23: format phrase stream");
+            if (n + (size_t)k + 1 >= cap) { cap <<= 1; buf = realloc(buf, cap); }
+            memcpy(buf + n, line, (size_t)k);
+            n += (size_t)k;
+        }
+        FiberPoolStats stats = {0};
+        athena_hear_stream(&a, buf, n, &stats);
+        if (!a.reg.settled || a.h.n < 3) athena_hear_stream(&a, buf, n, &stats);
+        athena_weigh(&a);
+        if (!a.reg.settled || !a.h.n_cut0)
+            refuse("stage23: Registers failed to settle on phrase stream");
+        if (a.h.n < 3 || a.made.levels != a.h.n) {
+            fprintf(stderr, "stage23.3 diag: h.n=%zu made.levels=%zu L1: v=%zu p=%zu d=%zu heard=%zu most=%zu\n",
+                    a.h.n, a.made.levels, a.h.lv[1].m.n_v, a.h.lv[1].m.n_ports, a.h.lv[1].m.max_depth,
+                    a.h.lv[1].heard, a.h.lv[1].most);
+            refuse("stage23: athena_hear_stream failed to organically birth Level 3");
+        }
+        if (!a.h.lv[1].runs.flat_root || !a.h.lv[1].runs.root_kid || !a.h.lv[1].n_units || !a.h.lv[2].m.n_ports)
+            refuse("stage23: Level-3 flat_root or phrase population missing");
+        if (a.rings.entry && a.rings.boundary != &a.h.lv[0].m)
+            refuse("stage23: rings.boundary became stale after organic Level-3 growth");
+
+        /* Verify Kirchhoff conservation with L2->L1->FaceBridge + L1_LENT residual yield + REGION_LOCALE veto-only. */
+        holarchy_ask(&a.h, true);
+        holarchy_reset(&a.h);
+        const char *pr = "the bright silver river flows past the old stone bridge. the bright silver ";
+        for (const char *c = pr; *c; c++) athena_hear(&a, (unsigned char)*c);
+        Carto carto;
+        carto_init(&carto);
+        carto_attach(&carto, &a.h);
+        carto_begin_passage(&carto, &a.h);
+        const char *cont = "river flows past the old stone bridge.";
+        for (size_t i = 0; cont[i]; i++) {
+            Choice ch = {.symbol = (unsigned char)cont[i]};
+            holarchy_clamp(&a.h, &ch);
+            carto_step_truth(&carto, &a.h, (unsigned char)cont[i], i ? CARTO_PHASE_WORD : CARTO_PHASE_SEP);
+        }
+        carto_detach(&carto, &a.h);
+        if (carto.sum.comma.kirchhoff_mismatch)
+            refuse("stage23: Kirchhoff mismatch with live Level-3 FaceBridge and residual yield");
+        carto_free(&carto);
+        holarchy_ask(&a.h, false);
+
+        /* Exact save/reload persistence across organic Level-3 growth. */
+        char st_path[128];
+        snprintf(st_path, sizeof st_path, "/tmp/stage23_level3_%ld.state", (long)getpid());
+        athena_save(&a, st_path);
+        char s1[32], s2[32];
+        athena_prompt_say(&a, "the bright silver ", s1, 24);
+        Athena b;
+        athena_init(&b, crew, card, m);
+        athena_know(&b, NULL, NULL);
+        athena_load(&b, st_path);
+        unlink(st_path);
+        if (b.h.n != a.h.n || b.made.levels != a.h.n || !b.h.lv[1].runs.flat_root || !b.h.lv[1].runs.root_kid)
+            refuse("stage23: Level-3 flat_root save/load mismatch");
+        athena_prompt_say(&b, "the bright silver ", s2, 24);
+        if (strcmp(s1, s2) != 0)
+            refuse("stage23: Level-3 reloaded generation diverged");
+
+        athena_free(&b);
+        athena_free(&a);
+        free(buf);
+    }
+
+    crew_close(crew);
+    card_close(card);
+}
+
 int main(int argc,char **argv) {
     if (argc==3 && !strcmp(argv[1],"check") && !strcmp(argv[2],"card")) {
         check_stage9c(true);
@@ -4554,6 +4767,7 @@ int main(int argc,char **argv) {
         check_stage20(true);
         check_stage21(true);
         check_stage22(true);
+        check_stage23(true);
         return 0;
     }
     if (argc==2 && !strcmp(argv[1],"check")) {
@@ -4581,6 +4795,7 @@ int main(int argc,char **argv) {
         check_stage20(false);
         check_stage21(false);
         check_stage22(false);
+        check_stage23(false);
         return 0;
     }
     if (argc<3 || argc>3+LAWS)

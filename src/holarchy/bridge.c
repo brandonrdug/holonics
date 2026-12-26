@@ -350,6 +350,47 @@ static void finalize_units(const Holarchy *h, FaceBridge *fb, BridgeWide *eff_or
     *eff_str = es > fb->str_admitted ? fb->str_admitted : es;
 }
 
+typedef struct {
+    const Holarchy *h;
+    VisitCtx *vc;
+    size_t cur1, res_ord, res_str, wave;
+} PhraseCtx;
+
+/* Recursive Level-2 -> Level-1 -> Age-0 FaceBridge phrase projection (Stage 23.3):
+ * projects active Level-2 multi-word phrases through Level-1's phrase spelling tree
+ * strictly conditioned on current prefix cur1, scaled by Level-1's residual escape wave
+ * so total wave across Level 1 + Level 2 conserves W = 2^32. */
+static void visit_phrase(void *ctx, size_t v2, size_t u2, size_t cells) {
+    const PhraseCtx *pc = ctx;
+    const Holarchy *h = pc->h;
+    const Level *L1 = &h->lv[1];
+    if (u2 >= L1->n_units || !L1->unit_node[u2] || !pc->wave) return;
+    size_t res = v2 != NONE ? pc->res_ord : pc->res_str;
+    if (!res) return;
+    size_t scaled = (size_t)(((BridgeWide)cells * res) / pc->wave);
+    if (!scaled) return;
+    const Runs *r1 = &L1->runs;
+    size_t node = L1->unit_node[u2];
+    size_t word_u = NONE;
+    if (pc->cur1) {
+        size_t child = NONE;
+        for (size_t x = node; x; x = r1->node[x].parent) {
+            if (x == pc->cur1) { word_u = child != NONE ? r1->node[child].sym : NONE; break; }
+            child = x;
+        }
+        if (word_u == NONE) return;
+    } else {
+        size_t first = 0;
+        for (size_t x = node; x; x = r1->node[x].parent) first = x;
+        if (first) word_u = r1->node[first].sym;
+    }
+    if (word_u != NONE) {
+        VisitCtx wvc = *pc->vc;
+        wvc.words_only = true;
+        visit_unit(&wvc, v2 != NONE ? 1 : NONE, word_u, scaled);
+    }
+}
+
 static size_t tilt_weight(size_t fresh, size_t carry, size_t wave) {
     if (!fresh) return 0;
     size_t v = (size_t)(((BridgeWide)fresh * (carry ? carry : 1)) / (wave ? wave : 1));
@@ -387,6 +428,31 @@ void bridge_prepare(Holarchy *h) {
     size_t pending = !at ? NONE : sep_u;
     VisitCtx vc = {h, fb, false};
     (void)simplex_visit_after(up, pending, false, true, visit_unit, &vc);
+    if (h->n > 1 + 1 && !h->lv[1 + 1].m.laid.card && h->lv[1 + 1].m.n_ports) {
+        size_t w1 = up->wave;
+        size_t ro = w1 > fb->ord_admitted ? w1 - (size_t)fb->ord_admitted : 0;
+        size_t rs = w1 > fb->str_admitted ? w1 - (size_t)fb->str_admitted : 0;
+        if (ro || rs) {
+            const Level *L1 = &h->lv[1];
+            const Simplex *p2 = &h->lv[1 + 1].m;
+            size_t at1 = L1->places[h->here].at;
+            size_t cur1 = pending != NONE ? runs_find(&L1->runs, at1, pending) : at1;
+            if (cur1 != NONE) {
+                PhraseCtx pc = {h, &vc, cur1, ro, rs, w1};
+                (void)simplex_visit_after(p2, NONE, false, true, visit_phrase, &pc);
+                if (cur1 && L1->runs.node[cur1].n != NONE) {
+                    PhraseCtx pc2 = {h, &vc, 0, ro, rs, w1};
+                    (void)simplex_visit_after(p2, L1->runs.node[cur1].n, false, true, visit_phrase, &pc2);
+                }
+            } else if (at1 && L1->runs.node[at1].n != NONE) {
+                size_t p_node = runs_find(&L1->runs, 0, pending);
+                if (p_node != NONE) {
+                    PhraseCtx pc2 = {h, &vc, p_node, ro, rs, w1};
+                    (void)simplex_visit_after(p2, L1->runs.node[at1].n, false, true, visit_phrase, &pc2);
+                }
+            }
+        }
+    }
     BridgeWide eo = 0, es = 0;
     if (fb->unit_used) finalize_units(h, fb, &eo, &es);
     size_t wave = up->wave;
@@ -548,9 +614,10 @@ void bridge_apply(void *self, const Simplex *s, size_t *drive) {
         s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_BRIDGE_STR, fb->last_str);
     }
 
-    /* Precision-weighted Flock consensus with L1_LENT (GenerativeFlock.lean):
-     * when prompt-local L1_LENT already holds mass H_lent in last_base, lift base precision
-     * proportionally by (W + H_lent) / W so corpus-wide BRIDGE_ORD yields instead of fighting L1_LENT. */
+    /* Exact Flock residual yield with L1_LENT (GenerativeFlock.lean, Stage 23.4):
+     * L1_LENT aligns 9.5:1 with prompt-local BRIDGE_STR while opposing corpus-wide BRIDGE_ORD 3.4:1.
+     * When L1_LENT holds H_lent of W, scale ONLY corpus-wide BRIDGE_ORD by residual (W - H_lent) / W,
+     * leaving base and BRIDGE_STR intact. */
     size_t lent_held = 0;
     if (s->unified) {
         size_t lim = s->n_lent < SIMPLEX_TOLD ? s->n_lent : SIMPLEX_TOLD;
@@ -559,15 +626,16 @@ void bridge_apply(void *self, const Simplex *s, size_t *drive) {
             if (!l->claims && !l->escape && l->held) lent_held += l->held;
         }
     }
-    if (lent_held && s->wave) {
-        Count wb = {0}, num = {0}, den = {0}, rem = {0};
-        scale_count(&num, &fb->lower, s->wave + lent_held, &fb->split.tmp);
+    if (lent_held && s->wave && fb->has_ord) {
+        size_t rem_w = s->wave > lent_held ? s->wave - lent_held : 1;
+        Count wo = {0}, num = {0}, den = {0}, rem = {0};
+        scale_count(&num, &fb->upper, rem_w, &fb->split.tmp);
         count_of(&den, s->wave);
-        count_divide(&wb, &rem, &num, &den);
-        if (!wb.n) count_of(&wb, 1);
-        pool_three(fb, s->n_ports, s->wave, &wb, &fb->upper, &fb->str_w,
+        count_divide(&wo, &rem, &num, &den);
+        if (!wo.n) count_of(&wo, 1);
+        pool_three(fb, s->n_ports, s->wave, &fb->lower, &wo, &fb->str_w,
                    fb->has_ord, fb->has_str, fb->last_base, fb->last_guided, fb->last_str, drive);
-        count_free(&wb), count_free(&num), count_free(&den), count_free(&rem);
+        count_free(&wo), count_free(&num), count_free(&den), count_free(&rem);
     } else {
         pool_three(fb, s->n_ports, s->wave, &fb->lower, &fb->upper, &fb->str_w,
                    fb->has_ord, fb->has_str, fb->last_base, fb->last_guided, fb->last_str, drive);

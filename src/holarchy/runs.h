@@ -19,6 +19,8 @@ typedef struct {                      /* runs, a tree from node 0, the empty run
     size_t *kid, n_kid, kid_cap;      /* the pool of each node's children in order */
     size_t *symbols, symbol_cap;      /* derived labels of live children, at their offsets in kid */
     size_t *gone, n_gone, gone_cap;   /* the nodes let go (holarchy_compact), a parent of none each: taken again before new ones */
+    size_t *root_kid, root_cap;       /* optional O(1) root index when flat_root is enabled (upper-level phrase trees) */
+    bool flat_root;
 } Runs;
 
 static inline size_t new_node(Runs *R, size_t parent, size_t sym, size_t n) {
@@ -33,7 +35,25 @@ static inline void runs_init(Runs *R, size_t n) { memset(R, 0, sizeof *R), (void
 
 static inline void runs_drop_column(Runs *R) { free(R->symbols), R->symbols = NULL, R->symbol_cap = 0; }
 
-static inline void runs_free(Runs *R) { free(R->node), free(R->kid), free(R->gone), free(R->symbols), memset(R, 0, sizeof *R); }
+static inline void runs_free(Runs *R) { free(R->node), free(R->kid), free(R->gone), free(R->symbols), free(R->root_kid), memset(R, 0, sizeof *R); }
+
+static inline void runs_rebuild_root(Runs *R) {
+    free(R->root_kid), R->root_kid = NULL, R->root_cap = 0;
+    if (!R->flat_root || !R->n_nodes) return;
+    const Spelling *root = &R->node[0];
+    size_t max_sym = 0;
+    for (size_t i = 0; i < root->kid_len; i++) {
+        size_t sym = R->node[R->kid[root->kid_off + i]].sym;
+        if (sym + 1 > max_sym) max_sym = sym + 1;
+    }
+    if (!max_sym) return;
+    R->root_cap = room_past(max_sym);
+    R->root_kid = nought(R->root_cap, sizeof *R->root_kid);
+    for (size_t i = 0; i < root->kid_len; i++) {
+        size_t ch = R->kid[root->kid_off + i];
+        R->root_kid[R->node[ch].sym] = ch;
+    }
+}
 
 /* The register searches the same trees at every place. Read the
  * keys in pool order without an extra scattered node lookup at
@@ -63,13 +83,21 @@ static inline size_t runs_halve(const Runs *R, size_t at, size_t sym, size_t *lo
 }
 
 static inline size_t runs_find(const Runs *R, size_t at, size_t sym) {
+    if (R->flat_root && !at)
+        return sym < R->root_cap && R->root_kid[sym] ? R->root_kid[sym] : NONE;
     size_t lo;
     return runs_halve(R, at, sym, &lo);
 }
 
 static inline size_t runs_child(Runs *R, size_t at, size_t sym, size_t n) { /* the node past `at` by sym, made (holding n) if new */
-    size_t lo, k = runs_halve(R, at, sym, &lo);
-    if (k != NONE) return k;
+    size_t lo, k;
+    if (R->flat_root && !at) {
+        if (sym < R->root_cap && R->root_kid[sym]) return R->root_kid[sym];
+        lo = R->node[0].kid_len;
+    } else {
+        k = runs_halve(R, at, sym, &lo);
+        if (k != NONE) return k;
+    }
     if (R->node[at].kid_len == R->node[at].kid_cap) {
         size_t ncap = room_past(R->node[at].kid_len + 1), noff = R->n_kid;
         if (ckd_add(&R->n_kid, R->n_kid, ncap)) refuse("a tree's runs");
@@ -84,13 +112,26 @@ static inline size_t runs_child(Runs *R, size_t at, size_t sym, size_t n) { /* t
     }
     k = new_node(R, at, sym, n);
     size_t *kid = R->kid + R->node[at].kid_off;
-    memmove(kid + lo + 1, kid + lo, (R->node[at].kid_len - lo) * sizeof *kid);
-    if (R->symbols) {
-        size_t *keys = R->symbols + R->node[at].kid_off;
-        memmove(keys+lo+1,keys+lo,(R->node[at].kid_len-lo)*sizeof *keys);
-        keys[lo] = sym;
+    if (!(R->flat_root && !at)) {
+        memmove(kid + lo + 1, kid + lo, (R->node[at].kid_len - lo) * sizeof *kid);
+        if (R->symbols) {
+            size_t *keys = R->symbols + R->node[at].kid_off;
+            memmove(keys+lo+1,keys+lo,(R->node[at].kid_len-lo)*sizeof *keys);
+            keys[lo] = sym;
+        }
+    } else if (R->symbols) {
+        R->symbols[R->node[0].kid_off + lo] = sym;
     }
     kid[lo] = k, R->node[at].kid_len++;
+    if (R->flat_root && !at) {
+        if (sym >= R->root_cap) {
+            size_t old = R->root_cap, cap = room_past(sym + 1);
+            R->root_kid = resized(R->root_kid, cap, sizeof *R->root_kid);
+            memset(R->root_kid + old, 0, (cap - old) * sizeof *R->root_kid);
+            R->root_cap = cap;
+        }
+        R->root_kid[sym] = k;
+    }
     return k;
 }
 #endif

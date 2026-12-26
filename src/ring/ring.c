@@ -3032,7 +3032,7 @@ static void stretch_own(const Steps *s, Course *c, size_t z, Since *at, size_t h
     const size_t *seg = c->seg;
     c->n_undo = c->n_news = 0, c->own = true;
     bool long_rest = is_unblind_rest(s, z, bound);
-    size_t max_gap = long_rest ? bound : 0;
+    size_t max_gap = long_rest ? hold_places(bound) : 0;
     if (!c->seg_tail && n > bound) return c->n_news = NONE, cleans_let_go(c, z, turns, max_gap); /* a stretch longer than the places is passed over */
     if (c->seg_tail && !long_rest) return c->n_news = NONE, cleans_let_go(c, z, turns, 0);
     size_t dom_sep = NONE, dom_cnt = 0;
@@ -3062,7 +3062,12 @@ static void stretch_own(const Steps *s, Course *c, size_t z, Since *at, size_t h
         Clean *run = clean_of(c, z, sym);
         c->undo = room_for(c->undo, &c->undo_cap, c->n_undo + 1, sizeof *c->undo), c->undo[c->n_undo++] = *run;
         if (again) { run->clean = 0; continue; }
-        bool contiguous = long_rest ? (run->last && turns >= run->last && turns - run->last <= bound)
+        if (c->seg_tail) {
+            bool iso = i && seg[i - 1] == dom_sep && i + 1 < n && seg[i + 1] == dom_sep;
+            bool rare = s->heard && sym < s->kinds && hold_product(s->count[sym], bound, "reveal rate") <= s->heard;
+            if (!iso && !rare) { run->clean = 0; continue; }
+        }
+        bool contiguous = long_rest ? (run->last && turns >= run->last && turns - run->last <= max_gap)
                                     : (run->last + 1 == turns);
         run->clean = contiguous ? run->clean + 1 : 1, run->last = turns;
         size_t pos;
@@ -3460,7 +3465,28 @@ static void turned_prune(const Steps *s, const Reveals *pair, size_t m, bool *de
 }
 
 static bool adds(Steps *s, const Reveals *pair, size_t which) {
-    const Try *t = &s->tries[which];
+    Try *t = &s->tries[which];
+    if (t->read == READ_PLACED && !digits(s, t)) {
+        bool has_whole = false;
+        for (size_t q = 0; q < pair->n_tries; q++) {
+            const Try *u = &s->tries[pair->tries[q]];
+            has_whole |= u->mark == t->mark && u->read == READ_WHOLE && u->kept_at && !u->dead && u->n_rows <= t->n_rows;
+        }
+        if (has_whole) {
+            bool novel = false;
+            for (size_t k = 0; k < pair->n_passages && !novel; k++) {
+                if (!foretells(s, which, &pair->passage[k])) continue;
+                bool known = false;
+                for (size_t q = 0; q < pair->n_tries && !known; q++) {
+                    const Try *u = &s->tries[pair->tries[q]];
+                    known = u->mark == t->mark && u->read == READ_WHOLE && u->kept_at && !u->dead &&
+                            u->n_rows <= t->n_rows && foretells(s, pair->tries[q], &pair->passage[k]);
+                }
+                if (!known) novel = true;
+            }
+            if (!novel) return false;
+        }
+    }
     if (t->read < READ_TURNED) return true;
     bool any = false;
     for (size_t q = 0; q < pair->n_tries; q++) {

@@ -49,8 +49,10 @@ void holarchy_init(Holarchy *h, size_t levels) {
     memset(h, 0, sizeof *h);
     h->lv = room_for(h->lv, &h->cap, levels ? levels : 1, sizeof *h->lv);
     h->n = levels ? levels : 1;
-    for (size_t k = 0; k < h->n; k++) level_init(&h->lv[k]), h->lv[k].m.forgets = k != 0; /* above the bottom, units' numbers
-                                                                                                 * are named again */
+    for (size_t k = 0; k < h->n; k++) {
+        level_init(&h->lv[k]), h->lv[k].m.forgets = k != 0; /* above the bottom, units' numbers are named again */
+        if (k) h->lv[k].runs.flat_root = true;
+    }
     hold_init(&h->hold);
     coset_init(&h->cosets);
     simplex_init(&h->coset_m, NULL);
@@ -1235,17 +1237,16 @@ static void coset_lend_escape(Holarchy *h) {
         size_t sum_a = 0, most_c = 0;
         for (size_t p = 0; p < h->coset_m.n_ports; p++)
             if (h->coset_m.flow[p] > most_c) most_c = h->coset_m.flow[p];
-        size_t cap_m = most_c >> HOLD_FRACTION;
-        size_t k_max = (size_t)1 << HOLD_FRACTION;
-        if (!cap_m) cap_m = 1;
+        size_t cap_m = most_c >> (HOLD_FRACTION + 1);
+        size_t k_max = (size_t)1 << (HOLD_FRACTION - 1);
         if (cap_m > k_max) cap_m = k_max;
         for (size_t p = 0; p < np; p++) sum_a += acc[p];
         h->beside = room_for(h->beside, &h->beside_cap, (np << 1) + 1, sizeof *h->beside);
         size_t *ports = h->beside, *masses = h->beside + np, cnt = 0;
-        for (size_t p = 0; p < np; p++) {
+        for (size_t p = 0; p < np && cap_m && sum_a; p++) {
             if (!acc[p]) continue;
-            size_t val = sum_a ? (size_t)((unsigned __int128)acc[p] * cap_m / sum_a) : 0;
-            if (!val) val = 1;
+            size_t val = (size_t)((unsigned __int128)acc[p] * cap_m / sum_a);
+            if (!val) continue;
             ports[cnt] = p, masses[cnt++] = val;
         }
         if (cnt) simplex_lend_escape(m, SIMPLEX_TOLD - 1, ports, masses, cnt);
@@ -1263,15 +1264,23 @@ bool holarchy_grow_level(Holarchy *h) {
     h->lv = room_for(h->lv, &h->cap, idx + 1, sizeof *h->lv);
     Level *L = &h->lv[idx];
     level_init(L);
+    L->runs.flat_root = true;
     L->m.forgets = true;
+    L->m.unified = h->lv[0].m.unified;
     L->m.deep_most = h->lv[0].m.deep_most;
     L->m.crew = h->hold.crew;
     simplex_write_on(&L->m, h->lv[0].m.writes.card);
+    if (idx >= 1 + 1 && !h->lv[idx - 1].runs.flat_root) {
+        h->lv[idx - 1].runs.flat_root = true;
+        runs_rebuild_root(&h->lv[idx - 1].runs);
+    }
     size_t np = h->lv[idx - 1].n_places;
     if (np) {
         L->places_cap = room_past(np);
         L->places = nought(L->places_cap, sizeof *L->places);
         L->n_places = np;
+        simplex_enter(&L->m, np - 1);
+        simplex_enter(&L->m, h->here);
     }
     h->n++;
     if (card) holarchy_lay(h, card);
@@ -1283,14 +1292,16 @@ bool holarchy_maybe_grow(Holarchy *h, size_t budget) {
     const Level *T = &h->lv[h->n - 1];
     size_t P = T->m.n_ports, V = T->m.n_v;
     if (P <= 1 + 1 || V <= P + P) return false;
-    if (T->m.max_depth < 1 + 1 + 1) return false;
+    size_t depth = T->m.laid.card ? T->m.laid.deepest : T->m.max_depth;
+    if (depth < 1 + 1 + 1) return false;
     size_t tot_v = 0;
     for (size_t k = 0; k < h->n; k++) tot_v += h->lv[k].m.n_v;
     if (budget && tot_v >= budget + (budget >> 1)) return false;
-    size_t heard_t = T->most ? T->most : T->heard;
+    size_t heard_t = T->m.steps > T->most ? T->m.steps : T->most;
     if (h->n >= hold_places(heard_t + 1)) return false;
-    size_t min_heard = hold_product(P, hold_places(P), "depth surplus");
-    if (T->m.n_edges <= P + P || heard_t <= min_heard) return false;
+    size_t half_lg = hold_places(P) >> 1;
+    size_t min_heard = hold_product(P, half_lg ? half_lg : 1, "depth surplus");
+    if ((!T->m.laid.card && T->m.n_edges <= P + P) || heard_t <= min_heard) return false;
     return holarchy_grow_level(h);
 }
 
@@ -1440,7 +1451,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
      * upper level hear those units while the ordered readers finish.
      * Join before any new spelling could move the tree's storage. */
     bool class_active = h->binder && h->binder->class_of &&
-        (h->binder->class_of != holarchy_unit_coset || h->cosets.n_cosets > 1);
+        h->binder->class_of != holarchy_unit_coset;
     bool deferred = apart && h->read_structure && h->n == 1+1 &&
         !h->n_above && !class_active;
     DeferredHear dh = {0};
@@ -1709,6 +1720,7 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
         memcpy(pool + at, R->kid + z->kid_off, z->kid_len * sizeof *pool), z->kid_off = at, z->kid_cap = room_past(z->kid_len), at += z->kid_cap;
     }
     free(R->kid), R->kid = pool, R->n_kid = at, R->kid_cap = all + 1;
+    if (R->flat_root) runs_rebuild_root(R);
 }
 
 void holarchy_compact(Holarchy *h, size_t keep) {
@@ -4146,6 +4158,7 @@ void holarchy_load(Holarchy *h, void *file) {
         free(lh), simplex_load(&L->m, f);
         if (h->passed) h->passed(f);
         runs_loaded(f, &L->runs);
+        if (k) { L->runs.flat_root = true; runs_rebuild_root(&L->runs); }
         if (h->passed) h->passed(f);
         L->unit_cap = L->n_units + 1, L->unit_node = resized(L->unit_node, L->unit_cap, sizeof *L->unit_node), get(f, L->unit_node, L->n_units * sizeof *L->unit_node);
         L->places_cap = L->n_places + 1, L->places = resized(L->places, L->places_cap, sizeof *L->places), get(f, L->places, L->n_places * sizeof *L->places);

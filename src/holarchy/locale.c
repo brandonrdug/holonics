@@ -279,13 +279,16 @@ const size_t *locale_offer(Holarchy *h, size_t edge) {
     for (size_t x = 0; x < n; x++) c->rate[x] = one;
     bool in_word = at && h->n_cut0 && word_byte(h, tree->node[at].sym);
     Paths path = {0};
+    bool veto_only = l->m.unified && h->bridge.open;
     for (size_t x; (x = advance(tree,at,!at || end.count,&path)) != NONE;) {
         if (x >= n) continue;
         Volume next = under(r,c,at ? path.next : path.first);
         bool oow_word = in_word && word_byte(h, x) && !next.count;
         Volume end_x = oow_word ? (Volume){0} : end;
         Volume first = end_x.count ? under(r,c,path.first) : (Volume){0};
-        c->rate[x] = relative(root,here,end_x,next,first,t->span);
+        size_t rate = relative(root,here,end_x,next,first,t->span);
+        if (veto_only && rate > one) rate = one;
+        c->rate[x] = rate;
         changed |= c->rate[x] != one;
     }
     changed |= apply_pair_veto(h,r,c,edge,n);

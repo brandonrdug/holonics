@@ -352,6 +352,10 @@ bool athena_economy_step(Athena *a) {
             mem_v_cap = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1);
         membrane_compact(&a->membrane, mem_v_cap);
     }
+    if (!a->made.bare && a->reg.settled && h->n_cut0 && holarchy_maybe_grow(h, a->budget)) {
+        a->made.levels = h->n;
+        if (a->rings.entry) a->rings.boundary = &h->lv[0].m;
+    }
     if (a->st.rest_sym == NONE && a->reg.settled && a->reg.rest && a->reg.pair) {
         size_t best_r = NONE, best_f = 0, K = a->reg.kinds;
         for (size_t b = 0; b < K; b++) {

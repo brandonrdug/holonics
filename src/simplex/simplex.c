@@ -2110,7 +2110,7 @@ static void flow_at(Simplex *s, const size_t *ports, size_t n, size_t *out) {
     for (size_t i = 0; i < s->chain_len; i++) {
         size_t v = s->chain[i];
         if (!i) lents_meet(s, &wave, NONE, NULL);
-        if (i == stretch_place(s)) escapes_meet(s, &wave, NONE, NULL), stretches_meet(s, &wave, NONE, NULL);
+        if (i == stretch_place(s)) stretches_meet(s, &wave, NONE, NULL), escapes_meet(s, &wave, NONE, NULL);
         s->chain_in[i] = wave;
         if (!vf(s, v, V_N) || !wave) continue;
         if (sparse && v == s->ground) {
@@ -2370,7 +2370,7 @@ static void tubes_credit(Simplex *s, size_t y, size_t fy, const size_t *a) { /* 
     for (size_t i = 0; fy && i < s->chain_len; i++) {
         size_t v = s->chain[i], w, t;
         if (!i) before = lents_credit(s, y, fy, before, &n);
-        if (i == stretch_place(s)) before = escapes_credit(s, fy, before, &n), before = stretches_credit(s, fy, before, &n);
+        if (i == stretch_place(s)) before = stretches_credit(s, fy, before, &n), before = escapes_credit(s, fy, before, &n);
         if (!vf(s, v, V_N) || !s->chain_in[i]) continue;
         tube_place(s, v, &w, &t);
         before = credit(s, CLASS_TUBE, w, t, a[i], fy, before), n++;
@@ -2474,7 +2474,7 @@ static Heard listen(Simplex *s, size_t y, size_t np, bool mouth) {
         size_t v = s->chain[i];
         Deal d;
         if (!i) lents_meet(s, &wave, y, &lo);
-        if (i == stretch_place(s)) escapes_meet(s, &wave, y, &lo), stretches_meet(s, &wave, y, &lo);
+        if (i == stretch_place(s)) stretches_meet(s, &wave, y, &lo), escapes_meet(s, &wave, y, &lo);
         s->chain_in[i] = wave, s->chain_y[i] = 0;
         if (!vf(s, v, V_N) || !wave || !deal_of(s, v, wave, &d)) continue;
         wave -= d.held;
@@ -3832,7 +3832,7 @@ static void flow_on_card(Simplex *s, WriteOps *o) {
     for (size_t i = 0; i < s->chain_len; i++) {
         size_t v = s->chain[i];
         if (!i) lents_meet(s, &wave, NONE, NULL);
-        if (i == stretch_place(s)) escapes_meet(s, &wave, NONE, NULL), stretches_meet(s, &wave, NONE, NULL);
+        if (i == stretch_place(s)) stretches_meet(s, &wave, NONE, NULL), escapes_meet(s, &wave, NONE, NULL);
         s->chain_in[i] = wave;
         Deal d;
         if (!vf(s, v, V_N) || !wave || !deal_of(s, v, wave, &d)) continue;
@@ -4573,7 +4573,7 @@ size_t simplex_contexts_give(Simplex *s, size_t p, size_t *ground, size_t *depth
     for (size_t i = 0; i < s->chain_len; i++) {
         size_t v = s->chain[i];
         if (!i) lents_meet(s, &wave, NONE, NULL);
-        if (i == stretch_place(s)) escapes_meet(s, &wave, NONE, NULL), stretches_meet(s, &wave, NONE, NULL);
+        if (i == stretch_place(s)) stretches_meet(s, &wave, NONE, NULL), escapes_meet(s, &wave, NONE, NULL);
         if (!vf(s, v, V_N) || !wave) continue;
         size_t g = junction(s, v, wave, p);
         all = sum(all, g, "a port's gift");
