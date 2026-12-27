@@ -19,6 +19,7 @@
 #ifndef HOLARCHY_RESONANCE_H
 #define HOLARCHY_RESONANCE_H
 
+#include "holarchy/runs.h"
 #include "simplex/simplex.h"
 #include "transport/transport.h"
 
@@ -62,6 +63,9 @@ typedef struct {
     size_t *macro_u_val;      /* Q16 average positive excess mass per (u, m) */
     size_t *macro_u_tot;      /* [n_units] prior-weighted corpus excess (cross-basin contrast) */
     size_t macro_u_nnz;
+    Runs doob_runs;           /* compact content-unit spelling trie for exact Doob h-transform */
+    unsigned short *doob_h;   /* [doob_runs.n_nodes * M] Q11 normalized harmonic potentials (H_m(0) == 1) */
+    size_t *doob_z;           /* [M] Q11 per-basin mean normalization factor Z_m so E[L_m / Z_m] == 1 */
 
     /* Equation 2 Chart 2a: Contiguous Metric Quotient Simplex Q_quot (0 = idle, 1..K = cosets) */
     Simplex quot_m;

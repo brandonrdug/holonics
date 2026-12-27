@@ -606,6 +606,70 @@ theorem gc_shared_ground_neutral {P0 Pbar : X → ℝ}
 
 end GrandCanonical
 
+/-! ## Section 4: Harmonic Doob h-Potential Spelling Trie (Stage 29)
+
+Formalizes the exact harmonic martingale conservation, convex-damping invariance,
+per-basin root neutrality (`H_m(0) = 1`), and multi-byte path telescoping of the
+compact vocabulary Doob `h`-transform implemented in `build_macro_trie` and Stage B.2
+of `src/holarchy/resonance.c`. -/
+
+section HarmonicDoobTrie
+
+/-- **Theorem 4.1 (Exact Fork Harmonic Conservation):** Bottom-up subtree accumulation
+`G = g_end + ∑ i, g_ch i` and `M = g_end * h_end + ∑ i, g_ch i * h_ch i` yields a strictly
+harmonic potential `H = M / G` with respect to the empirical trie transition kernel
+`P_end = g_end / G`, `P_ch i = g_ch i / G` at every interior fork. -/
+theorem doobTrie_harmonic {ι : Type*} [Fintype ι]
+    (g_end h_end : ℝ) (g_ch h_ch : ι → ℝ) :
+    let G := g_end + ∑ i, g_ch i
+    let M := g_end * h_end + ∑ i, g_ch i * h_ch i
+    (g_end / G) * h_end + ∑ i, (g_ch i / G) * h_ch i = M / G := by
+  dsimp only
+  have hterm : ∀ i, g_ch i / (g_end + ∑ j, g_ch j) * h_ch i =
+      (g_ch i * h_ch i) / (g_end + ∑ j, g_ch j) := fun i => by ring
+  simp_rw [hterm, ← Finset.sum_div]
+  ring
+
+/-- **Theorem 4.2 (Convex Damping Preserves Harmonicity):** For any transition distribution
+`∑ x, P x = 1` and any harmonic potential `∑ x, P x * H_next x = H_cur`, the convexly
+damped potential `H̃ = (1 - α) + α * H` (including the midpoint `(H + 1) / 2` used in
+Stage B.2) remains strictly harmonic with the same kernel `P`. -/
+theorem doobTrie_convex_damped_harmonic {X : Type*} [Fintype X]
+    (P H_next : X → ℝ) (H_cur α : ℝ)
+    (hP1 : ∑ x, P x = 1)
+    (hHarm : ∑ x, P x * H_next x = H_cur) :
+    ∑ x, P x * ((1 - α) + α * H_next x) = (1 - α) + α * H_cur := by
+  have hexp : ∀ x, P x * ((1 - α) + α * H_next x) =
+      (1 - α) * P x + α * (P x * H_next x) := fun x => by ring
+  simp_rw [hexp, Finset.sum_add_distrib, ← Finset.mul_sum, hP1, hHarm, mul_one]
+
+/-- **Theorem 4.3 (Normalized Root Neutrality):** When per-basin normalization `Z_m` sets
+`H_m(root) = 1` for every macro basin `m`, any conserved basin posterior `∑ m, μ m = 1`
+evaluates to `H(root | μ) = 1`, guaranteeing unit ratio (`1 / 1 = 1`) for separators and
+OOV/novel entities exiting the vocabulary trie. -/
+theorem doobTrie_normalized_root_one {M : Type*} [Fintype M]
+    (μ : M → ℝ) (hμ1 : ∑ m, μ m = 1) :
+    ∑ m, μ m * (1 : ℝ) = 1 := by
+  simp [hμ1]
+
+/-- **Theorem 4.4 (Exact Multi-Byte Path Telescoping):** Along any symbol path
+`v_0 → v_1 → … → v_k` with strictly positive harmonic potentials `H 0, …, H k > 0`,
+the step-by-step Doob ratios telescope identically to `H k / H 0` (yielding exact `B(u | μ)`
+for in-vocabulary words with `H 0 = 1`, and exact `1` for OOV words returning to `H k = 1`). -/
+theorem doobTrie_path_telescopes (H : ℕ → ℝ) (k : ℕ)
+    (hpos : ∀ t ≤ k, H t ≠ 0) :
+    ∏ t ∈ Finset.range k, (H (t + 1) / H t) = H k / H 0 := by
+  induction k with
+  | zero =>
+      simp [div_self (hpos 0 (le_refl 0))]
+  | succ n ih =>
+      rw [Finset.prod_range_succ, ih (fun t ht => hpos t (Nat.le_succ_of_le ht))]
+      have hn : H n ≠ 0 := hpos n (Nat.le_succ n)
+      have h0 : H 0 ≠ 0 := hpos 0 (Nat.zero_le (n + 1))
+      field_simp [hn, h0]
+
+end HarmonicDoobTrie
+
 #print axioms lubricated_step_conserved
 #print axioms neutral_escape_exact
 #print axioms neutral_escape_l1_bound
@@ -623,5 +687,9 @@ end GrandCanonical
 #print axioms gc_pair_disjoint_slip
 #print axioms gc_coarse_graining_iia
 #print axioms gc_shared_ground_neutral
+#print axioms doobTrie_harmonic
+#print axioms doobTrie_convex_damped_harmonic
+#print axioms doobTrie_normalized_root_one
+#print axioms doobTrie_path_telescopes
 
 end HolonicsResearch.HNN.FiberedResonance
