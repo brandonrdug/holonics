@@ -151,12 +151,30 @@ void resonance_init(FiberedResonance *r) {
     simplex_init(&r->quot_m, NULL);
 }
 
-/* Bounded hyperbolic sheet Bayes factor in Q16: maps [0, inf) monotonically into [one/16, 16*one]
- * (identity at bag == one). Prevents 1-word self-splicing sheet tears (NonTearing) while preserving
- * 2-3 word domain transitions (SwitchAdaptation, 16^3 = 4096x). */
+/* Exact dimensionless Q16 shard Bayes factor P_b(u) / P_global(u) = (num * 2^16) / den.
+ * Unlike hold_bag() / hold_full_bag(), which include a multiplicative factor of h->hold.span
+ * (saturating sat_sheet() for all non-absent shards when span >> 1), hold_ratio_q16 is
+ * strictly centered at 1.0 (one_q) across tilts, rest, and measured absences. */
+static inline size_t tilt_ratio_q16(size_t num, size_t den) {
+    if (!den) den = 1;
+    ResWide q = ((ResWide)num << HOLD_FRACTION) / (ResWide)den;
+    size_t cap = (size_t)1 << (HOLD_FRACTION + (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)); /* 256x safety cap */
+    return q > (ResWide)cap ? cap : (q ? (size_t)q : 1);
+}
+
+static inline size_t hold_ratio_q16(const Hold *t, size_t b, size_t u) {
+    size_t num, den;
+    hold_ratio(t, b, u, &num, &den);
+    return tilt_ratio_q16(num, den);
+}
+
+/* Bounded hyperbolic sheet Bayes factor in Q16: maps [0, inf) monotonically into [one/8, 8*one]
+ * (identity at bag == one, unified +/-3 bits curvature bound matching sat_byte). Prevents 1-shard
+ * overfitting & self-reinforcing echo attractors under true dimensionless hold_ratio_q16 while
+ * preserving multi-word domain lock (64x contrast/word -> 262,144x over 3 content words). */
 static size_t sat_sheet(size_t bag) {
     size_t one = (size_t)1 << HOLD_FRACTION;
-    size_t cap = (size_t)1 << (1 + 1 + 1 + 1); /* 16 */
+    size_t cap = (size_t)1 << (1 + 1 + 1); /* 8 */
     if (bag >= one) {
         ResWide num = (ResWide)cap * (ResWide)bag * (ResWide)one;
         ResWide den = (ResWide)bag + (ResWide)(cap - 1) * (ResWide)one;
@@ -190,12 +208,12 @@ static void fiber_couple(FiberedResonance *r, size_t wave) {
 
 static void free_macro(FiberedResonance *r) {
     free(r->basin_of), free(r->w_macro_prior), free(r->mu_macro), free(r->p_macro_first);
-    free(r->macro_u_off), free(r->macro_u_m), free(r->macro_u_val), free(r->macro_u_tot);
+    free(r->macro_u_row), free(r->macro_lik);
     runs_free(&r->doob_runs), free(r->doob_h), free(r->doob_z);
     r->basin_of = r->w_macro_prior = r->mu_macro = r->p_macro_first = NULL;
-    r->macro_u_off = r->macro_u_m = r->macro_u_val = r->macro_u_tot = NULL;
+    r->macro_u_row = NULL, r->macro_lik = NULL;
     r->doob_h = NULL, r->doob_z = NULL;
-    r->n_macro = r->macro_u_nnz = 0;
+    r->n_macro = r->n_macro_u = 0;
 }
 
 static void free_sheets(FiberedResonance *r) {
@@ -285,7 +303,7 @@ static void build_sheets_part(void *ctx, size_t core, size_t from, size_t to) {
     size_t *sp_buf = sc->sp_buf + core * sp_cap;
 
     for (size_t b = from; b < to; b++) {
-        size_t rb = (B > 1) ? hold_bag(t, b, NONE, 0) : one_q;
+        size_t rb = (B > 1) ? hold_ratio_q16(t, b, NONE) : one_q;
         if (!rb) rb = 1;
         for (size_t p = 0; p < np; p++) {
             sym_acc[p] = (ResWide)rb * sc->in_sym[p] + (ResWide)one_q * sc->out_sym[p];
@@ -296,12 +314,11 @@ static void build_sheets_part(void *ctx, size_t core, size_t from, size_t to) {
 
         if (B > 1 && t->cls) {
             const Class *cl = &t->cls[b];
-            /* Pass 0: Paying tilt entries (sparse; direct hold_full_bag with zero binary search!). */
+            /* Pass 0: Paying tilt entries (sparse; direct dimensionless tilt ratio with zero binary search!). */
             for (size_t idx = 0; idx < cl->n_tilt; idx++) {
                 size_t u = cl->tilt[idx].sym;
                 if (u >= L->n_units || u >= t->n_sym || !L->unit_node[u]) continue;
-                size_t bag = hold_full_bag(t, cl->tilt[idx]);
-                if (!bag) bag = 1;
+                size_t bag = tilt_ratio_q16(cl->tilt[idx].num, cl->tilt[idx].den);
                 if (bag == rb) continue;
                 size_t nd = L->unit_node[u];
                 size_t cnt = (h->ended && nd < h->counted_cap && h->ended[nd]) ? h->ended[nd] : 1;
@@ -333,10 +350,10 @@ static void build_sheets_part(void *ctx, size_t core, size_t from, size_t to) {
                 }
             }
             /* Pass 1: Absent columns — g.count cancels algebraically in absent_tilt so every absent column
-             * in sheet b shares one constant bag_abs = floor(span * 2^16 / (held * span + 1))! */
+             * in sheet b shares one constant dimensionless ratio_abs = floor(2^16 / (held * span + 1))! */
             if (cl->absent.words && t->n_columns) {
                 size_t den_abs = hold_product(cl->held, t->span, "the class size") + 1;
-                size_t bag_abs = (size_t)(((ResWide)t->span << HOLD_FRACTION) / (ResWide)den_abs);
+                size_t bag_abs = (size_t)(((ResWide)one_q) / (ResWide)den_abs);
                 if (!bag_abs) bag_abs = 1;
                 if (bag_abs != rb) {
                     memset(abs_s, 0, np * sizeof *abs_s);
@@ -611,7 +628,7 @@ static void build_macro_trie(Holarchy *h) {
     const Hold *t = &h->hold;
     const Level *L = &h->lv[0];
     size_t M = r->n_macro, U = r->n_units, nc = t->n_columns;
-    if (M <= 1 || !nc || !r->macro_u_off) return;
+    if (M <= 1 || !nc || !r->macro_lik || !r->macro_u_row) return;
     runs_free(&r->doob_runs), free(r->doob_h), free(r->doob_z);
     r->doob_h = NULL, r->doob_z = NULL;
     runs_init(&r->doob_runs, NONE);
@@ -697,6 +714,66 @@ static void build_macro_trie(Holarchy *h) {
     free(tr_g), free(tr_m);
 }
 
+typedef struct {
+    const Hold *t;
+    const FiberedResonance *r;
+    const size_t *m_mass;
+    const size_t *col_row;
+    size_t B, M, U, n_rows, one_q;
+    ResWide *acc_num;
+    size_t *acc_cov;
+    size_t *raw_r;
+} MacroLikCtx;
+
+static void macro_lik_part(void *ctx, size_t core, size_t from, size_t to) {
+    MacroLikCtx *mc = ctx;
+    const Hold *t = mc->t;
+    const FiberedResonance *r = mc->r;
+    size_t B = mc->B, U = mc->U, n_rows = mc->n_rows, one_q = mc->one_q;
+    ResWide *acc_num = mc->acc_num + core * n_rows;
+    size_t *acc_cov = mc->acc_cov + core * n_rows;
+    for (size_t m = from; m < to; m++) {
+        memset(acc_num, 0, n_rows * sizeof *acc_num);
+        memset(acc_cov, 0, n_rows * sizeof *acc_cov);
+        size_t wm = mc->m_mass[m];
+        for (size_t b = 0; b < B; b++) {
+            if (r->basin_of[b] != m) continue;
+            const Class *cl = &t->cls[b];
+            size_t wb = cl->held + 1;
+            for (size_t i = 0; i < cl->n_tilt; i++) {
+                size_t u = cl->tilt[i].sym;
+                if (u >= U) continue;
+                size_t row = r->macro_u_row[u];
+                if (row == NONE) continue;
+                size_t den_t = cl->tilt[i].den ? cl->tilt[i].den : 1;
+                ResWide rb = ((ResWide)cl->tilt[i].num << HOLD_FRACTION) / (ResWide)den_t;
+                acc_num[row] += (ResWide)wb * rb;
+                acc_cov[row] += wb;
+            }
+            for (size_t w0 = 0; w0 < cl->absent.words; w0++) {
+                span bits = cl->absent.w[w0];
+                while (bits) {
+                    size_t tz = (size_t)__builtin_ctzll(bits);
+                    size_t c = w0 * SPAN_PLACES + tz;
+                    bits &= bits - 1;
+                    if (c < t->n_columns) {
+                        size_t row = mc->col_row[c];
+                        if (row != NONE) acc_cov[row] += wb;
+                    }
+                }
+            }
+        }
+        size_t *dst = mc->raw_r + m * n_rows;
+        size_t den = wm + 1;
+        for (size_t row = 0; row < n_rows; row++) {
+            size_t uncov = wm > acc_cov[row] ? wm - acc_cov[row] : 0;
+            ResWide num = acc_num[row] + (ResWide)(uncov + 1) * (ResWide)one_q;
+            size_t rv = (size_t)(num / (ResWide)den);
+            dst[row] = rv ? rv : 1;
+        }
+    }
+}
+
 static void build_macro_basins(Holarchy *h) {
     FiberedResonance *r = &h->res;
     free_macro(r);
@@ -743,7 +820,7 @@ static void build_macro_basins(Holarchy *h) {
                 if (u == r->idle_unit || unit_is_sep(h, u) || unit_is_rest(h, u)) continue;
                 if (cl->tilt[i].num <= cl->tilt[i].den) continue;
                 if (df[u] < (1 + 1) || (df[u] << 1) > B) continue;
-                size_t bag = hold_bag(t, b, u, 0);
+                size_t bag = tilt_ratio_q16(cl->tilt[i].num, cl->tilt[i].den);
                 if (bag <= one_q) continue;
                 size_t ex = sat_sheet(bag) - one_q;
                 size_t sc = (ex >> (HOLD_FRACTION >> 1)) * (B / df[u]) + 1;
@@ -1016,79 +1093,69 @@ static void build_macro_basins(Holarchy *h) {
     }
     free(pf_acc);
 
-    /* Sparse CSR aggregation of positive excess lift (sat_sheet(bag) - one) per (unit, basin). */
-    size_t *u_deg = nought(U, sizeof *u_deg);
-    size_t *u_seen = nought(U, sizeof *u_seen);
-    for (size_t m = 0; m < M; m++) {
-        size_t tag = m + 1;
-        for (size_t b = 0; b < B; b++) {
-            if (r->basin_of[b] != m) continue;
-            const Class *cl = &t->cls[b];
-            for (size_t i = 0; i < cl->n_tilt; i++) {
-                size_t u = cl->tilt[i].sym;
-                if (u >= U || u >= t->n_sym || !L->unit_node[u]) continue;
-                if (cl->tilt[i].num <= cl->tilt[i].den) continue;
-                if (u_seen[u] != tag) u_seen[u] = tag, u_deg[u]++;
-            }
+    /* Exact bilateral (presence + measured absence) macroscopic basin likelihood table L_m(u).
+     * Combines positive tilts, negative tilts, and measured zero-count absences (cl->absent)
+     * across all shards b in basin m, then normalizes by prior mean so sum_m w_m L_m(u) == 1. */
+    r->macro_u_row = nought(U, sizeof *r->macro_u_row);
+    for (size_t u = 0; u < U; u++) r->macro_u_row[u] = NONE;
+    size_t *col_row = nought(t->n_columns + 1, sizeof *col_row);
+    size_t n_rows = 0;
+    for (size_t c = 0; c < t->n_columns; c++) {
+        size_t u = t->column[c].sym;
+        if (u < U && u < t->n_sym && L->unit_node[u]) {
+            if (r->macro_u_row[u] == NONE) r->macro_u_row[u] = n_rows++;
+            col_row[c] = r->macro_u_row[u];
+        } else {
+            col_row[c] = NONE;
         }
     }
-    r->macro_u_off = nought(U + 1, sizeof *r->macro_u_off);
-    size_t nnz = 0;
-    for (size_t u = 0; u < U; u++) r->macro_u_off[u] = nnz, nnz += u_deg[u];
-    r->macro_u_off[U] = nnz;
-    r->macro_u_nnz = nnz;
-    r->macro_u_m = nought(nnz + 1, sizeof *r->macro_u_m);
-    r->macro_u_val = nought(nnz + 1, sizeof *r->macro_u_val);
-    r->macro_u_tot = nought(U, sizeof *r->macro_u_tot);
+    for (size_t b = 0; b < B; b++) {
+        const Class *cl = &t->cls[b];
+        for (size_t i = 0; i < cl->n_tilt; i++) {
+            size_t u = cl->tilt[i].sym;
+            if (u < U && u < t->n_sym && L->unit_node[u] && r->macro_u_row[u] == NONE)
+                r->macro_u_row[u] = n_rows++;
+        }
+    }
+    r->n_macro_u = n_rows;
+    if (n_rows) {
+        size_t cores = crew_size(h->hold.crew);
+        size_t *raw_r = nought(M * n_rows, sizeof *raw_r);
+        MacroLikCtx mc = {
+            .t = t,
+            .r = r,
+            .m_mass = m_mass,
+            .col_row = col_row,
+            .B = B,
+            .M = M,
+            .U = U,
+            .n_rows = n_rows,
+            .one_q = one_q,
+            .acc_num = nought(cores * n_rows, sizeof *mc.acc_num),
+            .acc_cov = nought(cores * n_rows, sizeof *mc.acc_cov),
+            .raw_r = raw_r,
+        };
+        crew_run(h->hold.crew, M, macro_lik_part, &mc);
+        free(mc.acc_num), free(mc.acc_cov);
 
-    size_t *u_cur = nought(U, sizeof *u_cur);
-    memcpy(u_cur, r->macro_u_off, U * sizeof *u_cur);
-    ResWide *u_acc = nought(U, sizeof *u_acc);
-    size_t *u_hit = nought(U, sizeof *u_hit);
-    memset(u_seen, 0, U * sizeof *u_seen);
-    for (size_t m = 0; m < M; m++) {
-        size_t tag = m + 1, nh = 0;
-        for (size_t b = 0; b < B; b++) {
-            if (r->basin_of[b] != m) continue;
-            const Class *cl = &t->cls[b];
-            size_t wb = cl->held + 1;
-            for (size_t i = 0; i < cl->n_tilt; i++) {
-                size_t u = cl->tilt[i].sym;
-                if (u >= U || u >= t->n_sym || !L->unit_node[u]) continue;
-                if (cl->tilt[i].num <= cl->tilt[i].den) continue;
-                size_t bag = hold_bag(t, b, u, 0);
-                if (bag <= one_q) continue;
-                size_t ex = sat_sheet(bag) - one_q;
-                if (u_seen[u] != tag) u_seen[u] = tag, u_acc[u] = 0, u_hit[nh++] = u;
-                u_acc[u] += (ResWide)wb * (ResWide)ex;
+        r->macro_lik = nought(n_rows * M, sizeof *r->macro_lik);
+        size_t sh = res_doob_sh();
+        for (size_t row = 0; row < n_rows; row++) {
+            ResWide mean_w = 0;
+            for (size_t m = 0; m < M; m++)
+                mean_w += (ResWide)r->w_macro_prior[m] * (ResWide)raw_r[m * n_rows + row];
+            size_t mean = (size_t)(mean_w / (ResWide)W);
+            if (!mean) mean = 1;
+            unsigned short *dst = r->macro_lik + row * M;
+            for (size_t m = 0; m < M; m++) {
+                size_t ratio = (size_t)(((ResWide)raw_r[m * n_rows + row] * (ResWide)one_q) / (ResWide)mean);
+                size_t lq = sat_sheet(ratio) >> sh;
+                dst[m] = (unsigned short)(lq ? lq : 1);
             }
         }
-        size_t denom = m_mass[m] ? m_mass[m] : 1;
-        for (size_t i = 0; i < nh; i++) {
-            size_t u = u_hit[i];
-            size_t val = (size_t)(u_acc[u] / (ResWide)denom);
-            if (!val) val = 1;
-            size_t pos = u_cur[u]++;
-            r->macro_u_m[pos] = m;
-            r->macro_u_val[pos] = val;
-        }
+        free(raw_r);
     }
-    /* Trim each unit's actual populated count cleanly (in case num > den had bag <= one_q) & compute contrast tot. */
-    size_t wpos = 0;
-    for (size_t u = 0; u < U; u++) {
-        size_t s0 = r->macro_u_off[u], e0 = u_cur[u];
-        r->macro_u_off[u] = wpos;
-        ResWide tot_ex = 0;
-        for (size_t k = s0; k < e0; k++) {
-            size_t mm = r->macro_u_m[k], vv = r->macro_u_val[k];
-            r->macro_u_m[wpos] = mm, r->macro_u_val[wpos] = vv, wpos++;
-            tot_ex += (ResWide)r->w_macro_prior[mm] * (ResWide)vv;
-        }
-        r->macro_u_tot[u] = (size_t)(tot_ex / (ResWide)W);
-    }
-    r->macro_u_off[U] = wpos;
-    r->macro_u_nnz = wpos;
-    free(m_mass), free(u_deg), free(u_seen), free(u_cur), free(u_acc), free(u_hit);
+    free(col_row), free(m_mass);
     build_macro_trie(h);
 }
 
@@ -1548,43 +1615,30 @@ static void sheet_carry_step(FiberedResonance *r, const size_t *mu_in, const siz
     vec_carry_step(r->w_prior, r->n_sheets, ed, mu_in, lik, wave, mu_out);
 }
 
-/* Exact cross-basin macroscopic likelihood vector L_macro(m, unit) in Q16 (O(M <= 32) ops). */
+/* Exact bilateral cross-basin macroscopic likelihood vector L_macro(m, unit) in Q16 (O(M <= 32) ops). */
 static void macro_unit_liks(const FiberedResonance *r, size_t u, size_t *lik_out) {
     size_t M = r->n_macro, one = (size_t)1 << HOLD_FRACTION;
     if (!M) return;
-    if (!r->macro_u_off || u >= r->n_units || !r->macro_u_tot[u]) {
+    if (!r->macro_lik || !r->macro_u_row || u >= r->n_units || r->macro_u_row[u] == NONE) {
         for (size_t m = 0; m < M; m++) lik_out[m] = one;
         return;
     }
-    size_t den = one + r->macro_u_tot[u];
-    size_t base = sat_sheet((size_t)(((ResWide)one * (ResWide)one) / (ResWide)den));
-    for (size_t m = 0; m < M; m++) lik_out[m] = base;
-    for (size_t k = r->macro_u_off[u]; k < r->macro_u_off[u + 1]; k++) {
-        size_t m = r->macro_u_m[k];
-        if (m < M) {
-            size_t ratio = (size_t)(((ResWide)(one + r->macro_u_val[k]) * (ResWide)one) / (ResWide)den);
-            lik_out[m] = sat_sheet(ratio);
-        }
-    }
+    size_t sh = res_doob_sh();
+    const unsigned short *row = r->macro_lik + r->macro_u_row[u] * M;
+    for (size_t m = 0; m < M; m++) lik_out[m] = (size_t)row[m] << sh;
 }
 
-/* Exact O(deg(u)) expected macroscopic basin Bayes factor B_macro(u | mu_macro) in Q16. */
+/* Exact O(M <= 32) expected bilateral macroscopic basin Bayes factor B_macro(u | mu_macro) in Q16. */
 static size_t macro_sheet_factor(const FiberedResonance *r, size_t u, size_t wave) {
     size_t one = (size_t)1 << HOLD_FRACTION;
-    if (r->n_macro <= 1 || !r->mu_macro || !r->macro_u_off || u >= r->n_units || !r->macro_u_tot[u])
+    if (r->n_macro <= 1 || !r->mu_macro || !r->macro_lik || !r->macro_u_row ||
+        u >= r->n_units || r->macro_u_row[u] == NONE)
         return one;
-    size_t den = one + r->macro_u_tot[u];
-    size_t base = sat_sheet((size_t)(((ResWide)one * (ResWide)one) / (ResWide)den));
-    ResWide acc = (ResWide)wave * (ResWide)base;
-    for (size_t k = r->macro_u_off[u]; k < r->macro_u_off[u + 1]; k++) {
-        size_t m = r->macro_u_m[k];
-        if (m < r->n_macro) {
-            size_t ratio = (size_t)(((ResWide)(one + r->macro_u_val[k]) * (ResWide)one) / (ResWide)den);
-            size_t lm = sat_sheet(ratio);
-            if (lm > base) acc += (ResWide)r->mu_macro[m] * (ResWide)(lm - base);
-        }
-    }
-    size_t f = (size_t)(acc / (ResWide)wave);
+    size_t M = r->n_macro, sh = res_doob_sh();
+    const unsigned short *row = r->macro_lik + r->macro_u_row[u] * M;
+    ResWide acc = 0;
+    for (size_t m = 0; m < M; m++) acc += (ResWide)r->mu_macro[m] * (ResWide)row[m];
+    size_t f = (size_t)((acc << sh) / (ResWide)wave);
     return f ? f : 1;
 }
 
@@ -1803,7 +1857,7 @@ static size_t unit_sheet_factor(const Holarchy *h, size_t u0, const size_t *act_
     const Hold *t = &h->hold;
     ResWide acc = 0;
     for (size_t i = 0; i < n_act; i++)
-        acc += (ResWide)act_w[i] * (ResWide)sat_sheet(hold_bag(t, act_b[i], u0, 0));
+        acc += (ResWide)act_w[i] * (ResWide)sat_sheet(hold_ratio_q16(t, act_b[i], u0));
     size_t f = (size_t)(acc / act_sum);
     return f ? f : 1;
 }
@@ -1833,14 +1887,24 @@ void resonance_observe_unit(Holarchy *h, size_t unit) {
     r->up_cached = false;
 
     /* 1. Two-Scale Lubricated Sheet Carry: slow coagulated macroscopic basins (tau=256)
-     *    coupled with fast micro-shard carry (bounded curvature via sat_sheet!). */
+     *    coupled with fast micro-shard carry (bounded curvature via sat_sheet, guarded against
+     *    duplicate-witness double-counting so repeated separators/tokens cannot manufacture
+     *    runaway self-reinforcing 1-shard echo attractors!). */
     if (r->n_sheets > 1 && unit != r->idle_unit && unit < h->hold.n_sym) {
         const Hold *t = &h->hold;
-        size_t *lik = nought(r->n_sheets, sizeof *lik);
-        for (size_t b = 0; b < r->n_sheets; b++) lik[b] = sat_sheet(hold_bag(t, b, unit, 0));
-        sheet_carry_step(r, r->mu_unit, lik, m->wave, r->mu_unit);
-        free(lik);
-        if (r->n_macro > 1 && r->mu_macro) {
+        bool is_sep_u = unit_is_sep(h, unit);
+        bool recent_dup = false;
+        size_t dup_win = (size_t)1 << (1 + 1); /* last 4 non-idle units */
+        for (size_t k = 0; k < dup_win && k < r->ep_len; k++) {
+            if (r->ep_units[r->ep_len - 1 - k] == unit) { recent_dup = true; break; }
+        }
+        if (!is_sep_u && !recent_dup) {
+            size_t *lik = nought(r->n_sheets, sizeof *lik);
+            for (size_t b = 0; b < r->n_sheets; b++) lik[b] = sat_sheet(hold_ratio_q16(t, b, unit));
+            sheet_carry_step(r, r->mu_unit, lik, m->wave, r->mu_unit);
+            free(lik);
+        }
+        if (r->n_macro > 1 && r->mu_macro && !(r->ep_len && r->ep_units[r->ep_len - 1] == unit)) {
             size_t mlik[(size_t)1 << (1 + 1 + 1 + 1 + 1)];
             macro_unit_liks(r, unit, mlik);
             vec_carry_step(r->w_macro_prior, r->n_macro, res_max_eps_den(), r->mu_macro, mlik, m->wave, r->mu_macro);
@@ -2141,6 +2205,7 @@ static bool apply_closing_quot_chart(const Holarchy *h, const Simplex *qm, bool 
     }
     bool applied = false;
     if (active_sep > 1 && qv.total && sep_q && sep_p) {
+        const FiberedResonance *r = &h->res;
         ResWide *pw = nought(np, sizeof *pw);
         ResWide *qw = nought(np, sizeof *qw);
         size_t *p_sep = nought(np, sizeof *p_sep);
@@ -2160,15 +2225,60 @@ static bool apply_closing_quot_chart(const Holarchy *h, const Simplex *qm, bool 
             qw[p] = (ResWide)(wave - h_u) * (p_sep[p] ? p_sep[p] : 1) + (ResWide)h_u * q_sep[p];
         }
         res_apportion(qw, np, wave, q_hat);
+
+        /* Couple with active macroscopic basin's closing-separator distribution (e.g. Python '(' / '\n'
+         * vs C/Java ';') bounded symmetrically by sat_byte and conserved strictly within CUT_SEP! */
+        size_t *m_sep = NULL;
+        if (r->n_macro > 1 && r->mu_macro && r->p_macro_first) {
+            ResWide *mw = nought(np, sizeof *mw);
+            size_t M = r->n_macro, edm = res_max_eps_den();
+            for (size_t p = 0; p < np; p++) {
+                if (!is_sep[p]) continue;
+                mw[p] = (ResWide)wave * (ResWide)(p_glob_first[p] ? p_glob_first[p] : 1);
+            }
+            for (size_t m = 0; m < M; m++) {
+                size_t mm = r->mu_macro[m];
+                if (!mm) continue;
+                ResWide coef = (ResWide)(edm - 1) * (ResWide)mm;
+                const size_t *row = r->p_macro_first + m * np;
+                for (size_t p = 0; p < np; p++)
+                    if (is_sep[p]) mw[p] += coef * (ResWide)row[p];
+            }
+            m_sep = nought(np, sizeof *m_sep);
+            res_apportion(mw, np, wave, m_sep);
+            free(mw);
+        }
+
+        ResWide *gc_sep = nought(np, sizeof *gc_sep);
+        ResWide sep_before = 0, sep_after = 0;
+        size_t one_q = (size_t)1 << HOLD_FRACTION;
         for (size_t p = 0; p < np; p++) {
-            if (!is_sep[p]) continue;
+            if (!is_sep[p] || !gc[p]) continue;
+            sep_before += gc[p];
             size_t pv = p_sep[p] ? p_sep[p] : 1;
             size_t qh = q_hat[p] ? q_hat[p] : 1;
-            gc[p] = (gc[p] * (ResWide)qh) / (ResWide)pv;
-            if (!gc[p]) gc[p] = 1;
+            size_t lq = sat_byte(qh, pv);
+            size_t lm = one_q;
+            if (m_sep) {
+                size_t mv = (m_sep[p] + pv) >> 1;
+                lm = sat_byte(mv ? mv : 1, pv);
+            }
+            ResWide g1 = (gc[p] * (ResWide)lq) >> HOLD_FRACTION;
+            ResWide g2 = (g1 * (ResWide)lm) >> HOLD_FRACTION;
+            if (!g2) g2 = 1;
+            gc_sep[p] = g2;
+            sep_after += g2;
         }
+        if (sep_before && sep_after) {
+            for (size_t p = 0; p < np; p++) {
+                if (!is_sep[p] || !gc[p]) continue;
+                ResWide g = (gc_sep[p] * sep_before) / sep_after;
+                gc[p] = g ? g : 1;
+            }
+            applied = true;
+        }
+        free(gc_sep), free(m_sep);
         free(pw), free(qw), free(p_sep), free(q_sep), free(q_hat);
-        applied = true;
     }
     free(is_sep), free(q_acc);
     return applied;

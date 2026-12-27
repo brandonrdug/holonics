@@ -58,11 +58,9 @@ typedef struct {
     size_t *w_macro_prior;    /* [M] stationary macro basin prior, sums to W */
     size_t *mu_macro;         /* [M] slow macroscopic basin wave (tau = res_max_eps_den), sums to W */
     size_t *p_macro_first;    /* [M * n_ports] coagulated macro unit-start base */
-    size_t *macro_u_off;      /* [n_units + 1] CSR offsets into macro_u_m / macro_u_val */
-    size_t *macro_u_m;        /* basin IDs with positive excess lift for unit u */
-    size_t *macro_u_val;      /* Q16 average positive excess mass per (u, m) */
-    size_t *macro_u_tot;      /* [n_units] prior-weighted corpus excess (cross-basin contrast) */
-    size_t macro_u_nnz;
+    size_t *macro_u_row;      /* [n_units] dense row index (0..n_macro_u-1, or NONE if neutral) */
+    unsigned short *macro_lik;/* [n_macro_u * M] Q11 bilateral (presence+absence) normalized L_m(u) */
+    size_t n_macro_u;
     Runs doob_runs;           /* compact content-unit spelling trie for exact Doob h-transform */
     unsigned short *doob_h;   /* [doob_runs.n_nodes * M] Q11 normalized harmonic potentials (H_m(0) == 1) */
     size_t *doob_z;           /* [M] Q11 per-basin mean normalization factor Z_m so E[L_m / Z_m] == 1 */

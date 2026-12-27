@@ -145,17 +145,18 @@ Repetition recurrence_read(const Registers *r, const Reach *g) {
     votes(s,key,n,lag,count);
     Repetition result = {0};
     for (size_t l = n; l >= lag; l--) {
-        size_t *row = count+l*b, best = 0, high = 0, next = 0, total = 0;
+        size_t *row = count+l*b, best = 0, high = 0, next = 0;
         for (size_t d = 1; d <= l; d++) {
-            total += row[d];
             if (row[d] > high) next = high, high = row[d], best = d;
             else if (row[d] > next) next = row[d];
         }
         /* A well observed absence blocks a shorter analogy. Admit
-         * a unique winner above uniform occurrence over the suffix.
-         * Among returns its observed share prices the spelling. */
+         * a unique winner observed more than once above uniform
+         * occurrence over the suffix. Price the return unconditionally
+         * under the (l+1)-ary symmetric Dirichlet prior over the l
+         * return distances plus non-return: (high + 1) / (row[0] + l + 1). */
         if (!high && row[0] > 1+hold_places(row[0])) break;
-        if (high > next && (unsigned __int128)high*l > row[0]) {
+        if (high > 1 && high > next && (unsigned __int128)high*l > row[0]) {
             /* A shorter suffix cannot erase evidence against its
              * particular candidate. In a longer context of length j
              * a uniform return to each position would give m/j
@@ -167,7 +168,14 @@ Repetition recurrence_read(const Registers *r, const Reach *g) {
                 size_t m = longer[0];
                 if (m > (unsigned __int128)j*(longer[best]+hold_places(m))) opposed = true;
             }
-            if (!opposed) result = words[best], result.rate = exposure_rate(high,total);
+            if (!opposed) {
+                size_t unit = (size_t)1 << HOLD_FRACTION;
+                size_t den = hold_sum(row[0], l + 1, "recurrence Dirichlet");
+                size_t rate = (size_t)(((unsigned __int128)(high + 1) * unit) / den);
+                if (!rate) rate = 1;
+                if (rate >= unit) rate = unit - 1;
+                result = words[best], result.rate = rate;
+            }
             break;
         }
     }

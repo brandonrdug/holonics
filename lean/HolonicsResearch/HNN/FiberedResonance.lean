@@ -670,6 +670,97 @@ theorem doobTrie_path_telescopes (H : ℕ → ℝ) (k : ℕ)
 
 end HarmonicDoobTrie
 
+/-! ## Section 5: Stage 30 Structural Laws (Conserved Closing Subspace, Bilateral Basin Normalization,
+`(l+1)`-ary Dirichlet Recurrence, and Dimensionless Curvature Centering)
+
+Formalizes the four exact invariants established in Stage 30 across `src/holarchy/resonance.c`
+and `src/holarchy/recurrence.c`. -/
+
+section Stage30Laws
+
+/-- **Theorem 5.1 (Strict `CUT_SEP` Subspace Conservation — Orthogonality of Stage C to Stage B.2):**
+Rescaling separator ports `S` by `gc_sep x * (∑_{y ∈ S} gc y) / (∑_{y ∈ S} gc_sep y)` while leaving
+non-separator ports untouched conserves both the total separator mass and total continuation mass
+identically, guaranteeing zero interference with Stage B.2's continue-vs-close harmonic ratio. -/
+theorem closingQuot_subspace_conserved {X : Type*} [Fintype X] [DecidableEq X]
+    (S : Finset X) (gc gc_sep : X → ℝ)
+    (hpos : ∑ x ∈ S, gc_sep x ≠ 0) :
+    let sb := ∑ x ∈ S, gc x
+    let sa := ∑ x ∈ S, gc_sep x
+    let gc' := fun x => if x ∈ S then gc_sep x * sb / sa else gc x
+    (∑ x ∈ S, gc' x = sb) ∧ (∑ x ∈ Sᶜ, gc' x = ∑ x ∈ Sᶜ, gc x) := by
+  dsimp only
+  constructor
+  · have h1 : ∑ x ∈ S, (if x ∈ S then gc_sep x * (∑ y ∈ S, gc y) / (∑ y ∈ S, gc_sep y) else gc x) =
+        ∑ x ∈ S, (gc_sep x * (∑ y ∈ S, gc y) / (∑ y ∈ S, gc_sep y)) :=
+      Finset.sum_congr rfl fun x hx => if_pos hx
+    rw [h1, ← Finset.sum_div, ← Finset.sum_mul, mul_div_cancel_left₀ _ hpos]
+  · refine Finset.sum_congr rfl fun x hx => ?_
+    rw [if_neg (Finset.mem_compl.mp hx)]
+
+/-- **Theorem 5.2 (Exact Bilateral Macro-Basin Martingale Normalization):**
+For any prior `w` and bilateral (presence + measured absence) basin rates `R`, normalizing by
+`Z = ∑ j, w j * R j ≠ 0` gives `∑ m, w m * (R m / Z) = 1` identically. -/
+theorem bilateralMacro_normalized {M : Type*} [Fintype M]
+    (w R : M → ℝ) (hZ : ∑ j, w j * R j ≠ 0) :
+    ∑ m, w m * (R m / (∑ j, w j * R j)) = 1 := by
+  have h : ∀ m, w m * (R m / (∑ j, w j * R j)) = (w m * R m) / (∑ j, w j * R j) := fun m => by ring
+  simp_rw [h, ← Finset.sum_div]
+  exact div_self hZ
+
+/-- **Theorem 5.3 (Exact Absence Separation):** Under bilateral aggregation, any basin `m`
+with zero empirical rate `R m = 0` maps to exact `0` before curvature clamping (unlike positive-only
+excess ratios whose absent floor stays bounded below by `1 / (1 + ∑ w_j e_j)`). -/
+theorem bilateralMacro_absence_vanishes {M : Type*} [Fintype M]
+    (w R : M → ℝ) (m : M) (hm : R m = 0) :
+    R m / (∑ j, w j * R j) = 0 := by
+  rw [hm, zero_div]
+
+/-- **Theorem 5.4 (`(l+1)`-ary Dirichlet Recurrence Posterior Bounds):**
+For `0 ≤ h ≤ n` and suffix length `l ≥ 1`, the categorical symmetric Dirichlet posterior
+`(h + 1) / (n + l + 1)` over the `l` return distances plus non-return lies strictly in `(0, 1)`,
+never exceeds the binary Laplace posterior `(h + 1) / (n + 2)` (strictly smaller for `l > 1`),
+and evaluates to the exact uniform prior `1 / (l + 1)` at `h = n = 0`. -/
+theorem dirichletRecurrence_bounds (h n l : ℝ)
+    (hh : 0 ≤ h) (hhl : h ≤ n) (hl : 1 ≤ l) :
+    0 < (h + 1) / (n + l + 1) ∧
+    (h + 1) / (n + l + 1) < 1 ∧
+    (h + 1) / (n + l + 1) ≤ (h + 1) / (n + 2) ∧
+    ((0 : ℝ) + 1) / (0 + l + 1) = 1 / (l + 1) := by
+  have hnum : 0 < h + 1 := by linarith
+  have hden : 0 < n + l + 1 := by linarith
+  have hden2 : 0 < n + 2 := by linarith
+  refine ⟨div_pos hnum hden, ?_, ?_, ?_⟩
+  · rw [div_lt_one hden]; linarith
+  · exact div_le_div_of_nonneg_left hnum.le hden2 (by linarith)
+  · ring
+
+/-- **Theorem 5.5 (Dimensionless Curvature Limiter Centering & Bounds):**
+For curvature cap `c > 1`, the hyperbolic saturator `sat_hi c r = c * r / (r + c - 1)` (for `r ≥ 1`)
+and `sat_lo c r = ((c - 1) * r + 1) / c` (for `0 ≤ r < 1`) are strictly centered at `r = 1`
+(`sat_hi c 1 = 1`, `sat_lo c 1 = 1`) and strictly bounded in `[1 / c, c)`. -/
+theorem sat_sheet_centered_and_bounded (c r : ℝ) (hc : 1 < c) (hr : 0 ≤ r) :
+    (c * 1 / (1 + c - 1) = 1) ∧
+    (((c - 1) * 1 + 1) / c = 1) ∧
+    (1 ≤ r → 1 ≤ c * r / (r + c - 1) ∧ c * r / (r + c - 1) < c) ∧
+    (r ≤ 1 → 1 / c ≤ ((c - 1) * r + 1) / c ∧ ((c - 1) * r + 1) / c ≤ 1) := by
+  have hc0 : c ≠ 0 := by linarith
+  have hcpos : 0 < c := by linarith
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · field_simp [hc0]; ring
+  · field_simp [hc0]; ring
+  · intro hr1
+    have hden : 0 < r + c - 1 := by linarith
+    constructor
+    · rw [le_div_iff₀ hden]; nlinarith
+    · rw [div_lt_iff₀ hden]; nlinarith
+  · intro hr1
+    constructor
+    · rw [div_le_div_iff_of_pos_right hcpos]; nlinarith
+    · rw [div_le_one hcpos]; nlinarith
+
+end Stage30Laws
+
 #print axioms lubricated_step_conserved
 #print axioms neutral_escape_exact
 #print axioms neutral_escape_l1_bound
@@ -691,5 +782,10 @@ end HarmonicDoobTrie
 #print axioms doobTrie_convex_damped_harmonic
 #print axioms doobTrie_normalized_root_one
 #print axioms doobTrie_path_telescopes
+#print axioms closingQuot_subspace_conserved
+#print axioms bilateralMacro_normalized
+#print axioms bilateralMacro_absence_vanishes
+#print axioms dirichletRecurrence_bounds
+#print axioms sat_sheet_centered_and_bounded
 
 end HolonicsResearch.HNN.FiberedResonance
