@@ -1295,7 +1295,7 @@ bool holarchy_maybe_grow(Holarchy *h, size_t budget) {
     if (depth < 1 + 1 + 1) return false;
     size_t tot_v = 0;
     for (size_t k = 0; k < h->n; k++) tot_v += h->lv[k].m.n_v;
-    if (budget && tot_v >= budget + (budget >> 1)) return false;
+    if (budget && tot_v >= (budget << 1)) return false;
     size_t heard_t = T->m.steps > T->most ? T->m.steps : T->most;
     if (h->n >= hold_places(heard_t + 1)) return false;
     size_t half_lg = hold_places(P) >> 1;

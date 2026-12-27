@@ -119,17 +119,21 @@ RuntimeCap athena_runtime_cap(Card *card, Crew *crew) {
         rc.places_max = rc.places_opt << 1;
     }
 
-    /* Exact vertex budget from usable VRAM and real bytes/vertex (384 B/vtx with compact at_lanes,
-     * 512 B/vtx if lane count exceeds 4096). */
-    size_t vtx_bytes = rc.places_opt <= ((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1))
-                           ? (((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)) + ((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1))) /* 384 */
-                           : ((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)); /* 512 */
-    rc.vertex_budget = rc.vram_usable / vtx_bytes;
-    rc.deep_most = athena_deep_for(rc.vram_usable, rc.places_opt);
-
-    /* Host budget (3/4 of available RAM, MB) and checkpoint segment size decoupled from places^2/2. */
+    /* Host budget (3/4 of available RAM, MB) and dual VRAM + Host-RAM vertex budget:
+     * 256 B/L0_vtx on GPU (384 B above 4096 lanes) and 512 B/L0_vtx on host across L0+L1+L2+L3
+     * + compact peak, so large-RAM machines unlock full VRAM while small-RAM hosts never thrash swap. */
     size_t host_safe = rc.host_ram - (rc.host_ram >> (1 + 1));
     rc.host_budget_mb = host_safe >> mib_shift();
+    size_t vtx_vram_b = rc.places_opt <= ((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1))
+                            ? ((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)) /* 256 */
+                            : (((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)) + ((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1))); /* 384 */
+    size_t vtx_host_b = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1); /* 512 */
+    size_t vb_vram = rc.vram_usable / vtx_vram_b;
+    size_t vb_host = host_safe / vtx_host_b;
+    rc.vertex_budget = vb_vram < vb_host ? vb_vram : vb_host;
+    rc.deep_most = athena_deep_for(rc.vram_usable, rc.places_opt);
+
+    /* Checkpoint segment size decoupled from places^2/2. */
     size_t seg_128m = (size_t)1 << (mib_shift() + (1 + 1 + 1 + 1 + 1 + 1 + 1)); /* 128 MiB */
     size_t seg_32m = seg_128m >> (1 + 1);
     size_t seg_ram = rc.host_ram >> (1 + 1 + 1 + 1 + 1 + 1); /* host_ram / 64 */

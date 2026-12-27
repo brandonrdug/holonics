@@ -91,6 +91,10 @@ typedef struct {
     size_t n_op_close;
     size_t *ep_units;         /* ephemeral current prompt/reply unit episode buffer */
     size_t ep_len, ep_cap;
+    size_t *rel_pool;         /* persisted L0-unit relational exemplars (survives Hold rolling window) */
+    size_t rel_pool_n, rel_pool_cap;
+    size_t *rel_off;          /* [n_rel_eps + 1] offsets into rel_pool */
+    size_t n_rel_eps, rel_off_cap;
     size_t target_unit;       /* active Fibered Live pointed target unit being spelled (NONE if none) */
     size_t close_unit;        /* active Fibered Live excursion closer unit (NONE if none) */
     bool live_ready;

@@ -9,7 +9,7 @@ typedef unsigned __int128 ResWide;
 
 static inline size_t res_min_eps_den(void)      { return (size_t)1 << (1 + 1 + 1 + 1); }            /* 16 */
 static inline size_t res_max_eps_den(void)      { return (size_t)1 << (HOLD_FRACTION >> 1); }       /* 256 */
-static inline size_t res_max_ep_len(void)       { return (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1); }    /* 64 */
+static inline size_t res_max_ep_len(void)       { return (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1); } /* 128 */
 static inline size_t res_max_ent_slots(void)    { return (size_t)1 << (1 + 1 + 1 + 1 + 1); }        /* 32 */
 static inline size_t res_live_ep_cap(void)      { return (size_t)1 << (HOLD_FRACTION >> 1); }       /* 256 */
 static inline size_t res_gen_ep_cap(void)       { return (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1); }    /* 64 */
@@ -169,7 +169,7 @@ void resonance_free(FiberedResonance *r) {
     live_free(&r->live);
     live_free(&r->live_op);
     free(r->op_unit_map), free(r->op_coset_map), free(r->op_close_map);
-    free(r->ep_units);
+    free(r->ep_units), free(r->rel_pool), free(r->rel_off);
     memset(r, 0, sizeof *r);
     r->idle_unit = r->target_unit = r->close_unit = NONE;
 }
@@ -465,6 +465,137 @@ static size_t pair_map_lookup(const ResOpPair *map, size_t n, size_t key) {
 /* Train modality-agnostic Fibered Live (entity return + opening-operator pointer) across ALL
  * Hold places using scale-invariant relative operator/participant frequency (cnt_op >= 2 * cnt_ent)
  * and per-place caps so every domain (including minority relational blocks!) is covered! */
+static void rel_pool_add(FiberedResonance *r, const size_t *ep, size_t elen, size_t max_eps) {
+    if (!elen || r->n_rel_eps >= max_eps) return;
+    for (size_t e = 0; e < r->n_rel_eps; e++) {
+        size_t s = r->rel_off[e], len = r->rel_off[e + 1] - s;
+        if (len == elen && !memcmp(r->rel_pool + s, ep, elen * sizeof *ep)) return;
+    }
+    if (!r->n_rel_eps) {
+        r->rel_off = room_for(r->rel_off, &r->rel_off_cap, 1 + 1, sizeof *r->rel_off);
+        r->rel_off[0] = 0;
+    }
+    r->rel_pool = room_for(r->rel_pool, &r->rel_pool_cap, r->rel_pool_n + elen, sizeof *r->rel_pool);
+    memcpy(r->rel_pool + r->rel_pool_n, ep, elen * sizeof *ep);
+    r->rel_pool_n += elen;
+    r->rel_off = room_for(r->rel_off, &r->rel_off_cap, r->n_rel_eps + 1 + 1, sizeof *r->rel_off);
+    r->rel_off[++r->n_rel_eps] = r->rel_pool_n;
+}
+
+typedef struct {
+    size_t *prow, *oprow, *ent_u;
+    size_t ep_cap, max_slots, min_op, max_rel_eps, K;
+    size_t rel_done, op_done, min_open_cnt;
+    PairVote *u_votes, *c_votes, *cl_votes;
+    size_t nu_v, cu_v, nc_v, cc_v, ncl_v, ccl_v;
+} LiveBuildCtx;
+
+static bool train_live_episode(Holarchy *h, LiveBuildCtx *bc, const size_t *ep, size_t elen,
+                               size_t *pl_rel, size_t per_place_cap, bool *paired_out) {
+    FiberedResonance *r = &h->res;
+    bool trained_any = false, has_pair = false;
+    for (size_t q = 1 + 1 + 1; q < elen && bc->rel_done < bc->max_rel_eps && *pl_rel < per_place_cap; q++) {
+        size_t ans = ep[q];
+        size_t op = ep[q - 1];
+        size_t cue = ep[q - (1 + 1)];
+        if (ans == cue || unit_is_sep(h, ans) || unit_is_sep(h, cue) ||
+            unit_is_sep(h, op) || unit_is_rest(h, op))
+            continue;
+        size_t c_ans = unit_count(h, ans);
+        size_t c_cue = unit_count(h, cue);
+        size_t c_op = unit_count(h, op);
+        size_t c_max_ent = c_ans > c_cue ? c_ans : c_cue;
+        if (c_op < bc->min_op || c_op < (c_max_ent << 1)) continue;
+
+        size_t ans_first = NONE, cue_first = NONE;
+        for (size_t j = 0; j + (1 + 1) < q; j++) {
+            if (ans_first == NONE && ep[j] == ans) ans_first = j;
+            if (cue_first == NONE && ep[j] == cue) cue_first = j;
+        }
+        if (ans_first == NONE || cue_first == NONE) continue;
+        bool has_rest = false;
+        for (size_t j = ans_first + 1; j < q - (1 + 1); j++)
+            if (unit_is_rest(h, ep[j])) { has_rest = true; break; }
+        if (!has_rest) continue;
+
+        size_t open_pos = NONE, open_u = NONE;
+        if (ans_first + 1 < cue_first) {
+            size_t cand_u = ep[ans_first + 1];
+            size_t c_open = unit_count(h, cand_u);
+            if (!unit_is_sep(h, cand_u) && !unit_is_rest(h, cand_u) &&
+                c_open >= bc->min_op && c_open >= (c_max_ent << 1)) {
+                open_pos = ans_first + 1;
+                open_u = cand_u;
+            }
+        }
+
+        size_t ep_lm_th = c_op >> 1;
+        if (ep_lm_th < bc->min_op) ep_lm_th = bc->min_op;
+
+        size_t n_ent = 0;
+        for (size_t j = 0; j <= q; j++) {
+            size_t u = ep[j];
+            if (u == cue) {
+                bc->prow[j] = r->live_coincide;
+            } else if (unit_is_rest(h, u)) {
+                bc->prow[j] = r->live_rest;
+            } else if (unit_is_sep(h, u) || unit_count(h, u) >= ep_lm_th) {
+                bc->prow[j] = 1 + unit_coset_id(h, u);
+            } else {
+                size_t slot = NONE;
+                for (size_t s0 = 0; s0 < n_ent; s0++)
+                    if (bc->ent_u[s0] == u) { slot = s0; break; }
+                if (slot == NONE) {
+                    slot = n_ent < bc->max_slots ? n_ent++ : (n_ent - 1);
+                    bc->ent_u[slot] = u;
+                }
+                bc->prow[j] = r->live_first_ent + ((bc->rel_done + slot) % bc->max_slots);
+            }
+        }
+        live_hear(&r->live, bc->prow, q + 1);
+        if (q + 1 < elen && unit_is_sep(h, ep[q + 1]))
+            pair_vote_add(&bc->cl_votes, &bc->ncl_v, &bc->ccl_v, op, ep[q + 1]);
+        bc->rel_done++;
+        (*pl_rel)++;
+        trained_any = true;
+
+        if (open_pos != NONE) {
+            has_pair = true;
+            size_t c_op_open = unit_count(h, open_u);
+            if (c_op_open && (!bc->min_open_cnt || c_op_open < bc->min_open_cnt)) bc->min_open_cnt = c_op_open;
+            pair_vote_add(&bc->u_votes, &bc->nu_v, &bc->cu_v, open_u, op);
+            size_t oc = coset_of(&h->cosets, open_u);
+            if (oc != NONE && oc < bc->K) pair_vote_add(&bc->c_votes, &bc->nc_v, &bc->cc_v, oc, op);
+
+            size_t op_slots = 0, target_slot = NONE;
+            for (size_t j = 0; j <= q - (1 + 1); j++) {
+                size_t u = ep[j];
+                if (u == cue) {
+                    bc->oprow[j] = r->live_coincide;
+                } else if (unit_is_rest(h, u)) {
+                    bc->oprow[j] = r->live_rest;
+                } else if (j > 0 && !unit_is_sep(h, ep[j - 1]) && unit_count(h, ep[j - 1]) < ep_lm_th &&
+                           !unit_is_sep(h, u) && unit_count(h, u) >= ep_lm_th) {
+                    size_t sl = r->live_first_ent + ((bc->op_done + (op_slots++)) % bc->max_slots);
+                    bc->oprow[j] = sl;
+                    if (j == open_pos) target_slot = sl;
+                } else if (unit_is_sep(h, u) || unit_count(h, u) >= ep_lm_th) {
+                    bc->oprow[j] = 1 + unit_coset_id(h, u);
+                } else {
+                    bc->oprow[j] = r->live_other;
+                }
+            }
+            if (target_slot != NONE && q - 1 < bc->ep_cap) {
+                bc->oprow[q - 1] = target_slot;
+                live_hear(&r->live_op, bc->oprow, q);
+                bc->op_done++;
+            }
+        }
+    }
+    if (paired_out) *paired_out = has_pair;
+    return trained_any;
+}
+
 static void build_live(Holarchy *h, size_t max_rel_eps) {
     FiberedResonance *r = &h->res;
     live_free(&r->live);
@@ -498,29 +629,56 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
 
     size_t ep_cap = res_max_ep_len();
     size_t *ep = nought(ep_cap, sizeof *ep);
-    size_t *prow = nought(ep_cap, sizeof *prow);
-    size_t *oprow = nought(ep_cap, sizeof *oprow);
-    size_t *ent_u = nought(max_slots, sizeof *ent_u);
-    size_t rel_done = 0, op_done = 0, gen_done = 0;
-    size_t max_gen = res_gen_ep_cap();
-    size_t min_op = res_min_op_cnt();
+    LiveBuildCtx bc = {
+        .prow = nought(ep_cap, sizeof *bc.prow),
+        .oprow = nought(ep_cap, sizeof *bc.oprow),
+        .ent_u = nought(max_slots, sizeof *bc.ent_u),
+        .ep_cap = ep_cap,
+        .max_slots = max_slots,
+        .min_op = res_min_op_cnt(),
+        .max_rel_eps = max_rel_eps,
+        .K = K,
+    };
+    size_t gen_done = 0, max_gen = res_gen_ep_cap();
 
-    PairVote *u_votes = NULL, *c_votes = NULL, *cl_votes = NULL;
-    size_t nu_v = 0, cu_v = 0, nc_v = 0, cc_v = 0, ncl_v = 0, ccl_v = 0;
-    size_t min_open_cnt = 0;
+    /* Pass A: Replay persisted relational exemplars through current live cosets (survives Hold
+     * rolling-window eviction and compaction across arbitrary stream scale!). */
+    const Level *L0 = &h->lv[0];
+    if (r->n_rel_eps && r->rel_pool && r->rel_off) {
+        size_t w_ep = 0, w_pos = 0;
+        for (size_t e = 0; e < r->n_rel_eps; e++) {
+            size_t s0 = r->rel_off[e], len = r->rel_off[e + 1] - s0;
+            bool alive = len >= (1 + 1 + 1 + 1) && len <= ep_cap;
+            for (size_t j = 0; j < len && alive; j++) {
+                size_t u = r->rel_pool[s0 + j];
+                if (u >= L0->n_units || !L0->unit_node[u]) alive = false;
+            }
+            if (!alive) continue;
+            if (w_pos != s0) memmove(r->rel_pool + w_pos, r->rel_pool + s0, len * sizeof *r->rel_pool);
+            r->rel_off[w_ep] = w_pos;
+            w_pos += len;
+            w_ep++;
+            r->rel_off[w_ep] = w_pos;
+            if (bc.rel_done < max_rel_eps) {
+                size_t dummy = 0;
+                (void)train_live_episode(h, &bc, r->rel_pool + r->rel_off[w_ep - 1], len, &dummy, max_rel_eps, NULL);
+            }
+        }
+        r->n_rel_eps = w_ep;
+        r->rel_pool_n = w_pos;
+    }
 
+    /* Pass B: Harvest fresh relational exemplars from Hold (archived into rel_pool for future sittings). */
     size_t n_places = t->n_place + 1;
-    /* Two-pass coverage: pass 0 caps episodes per place at 4 across ALL Hold places (so early
-     * code/wiki places cannot starve minority relational places!); pass 1 fills any remaining cap. */
     size_t p_cap0 = n_places > max_gen ? (1 + 1 + 1 + 1) : max_rel_eps;
-    for (size_t sweep = 0; sweep < (1 + 1) && rel_done < max_rel_eps; sweep++) {
+    for (size_t sweep = 0; sweep < (1 + 1) && bc.rel_done < max_rel_eps; sweep++) {
         size_t per_place_cap = sweep ? max_rel_eps : p_cap0;
-        for (size_t p = 0; p < n_places && rel_done < max_rel_eps; p++) {
+        for (size_t p = 0; p < n_places && bc.rel_done < max_rel_eps; p++) {
             size_t len = p < t->n_place ? t->place[p].n : t->n_seq;
             const size_t *seq = p < t->n_place ? t->place[p].seq : t->seq;
             if (!len) continue;
             size_t i = 0, pl_rel = 0;
-            while (i < len && rel_done < max_rel_eps && pl_rel < per_place_cap) {
+            while (i < len && bc.rel_done < max_rel_eps && pl_rel < per_place_cap) {
                 size_t elen = 0, rests = 0;
                 while (i < len && elen < ep_cap) {
                     size_t u = seq[i++];
@@ -533,129 +691,29 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
                 }
                 if (elen < (1 + 1 + 1 + 1)) continue;
 
-                bool trained_any = false;
-                for (size_t q = 1 + 1 + 1; q < elen && rel_done < max_rel_eps && pl_rel < per_place_cap; q++) {
-                    size_t ans = ep[q];
-                    size_t op = ep[q - 1];
-                    size_t cue = ep[q - (1 + 1)];
-                    if (ans == cue || unit_is_sep(h, ans) || unit_is_sep(h, cue) ||
-                        unit_is_sep(h, op) || unit_is_rest(h, op))
-                        continue;
-                    size_t c_ans = unit_count(h, ans);
-                    size_t c_cue = unit_count(h, cue);
-                    size_t c_op = unit_count(h, op);
-                    /* Scale-invariant operator/carrier separation: operator has >= 2x carrier frequency! */
-                    size_t c_max_ent = c_ans > c_cue ? c_ans : c_cue;
-                    if (c_op < min_op || c_op < (c_max_ent << 1)) continue;
-
-                    size_t ans_first = NONE, cue_first = NONE;
-                    for (size_t j = 0; j + (1 + 1) < q; j++) {
-                        if (ans_first == NONE && ep[j] == ans) ans_first = j;
-                        if (cue_first == NONE && ep[j] == cue) cue_first = j;
-                    }
-                    if (ans_first == NONE || cue_first == NONE) continue;
-                    bool has_rest = false;
-                    for (size_t j = ans_first + 1; j < q - (1 + 1); j++)
-                        if (unit_is_rest(h, ep[j])) { has_rest = true; break; }
-                    if (!has_rest) continue;
-
-                    /* Also check paired opening operator right after ans_first! */
-                    size_t open_pos = NONE, open_u = NONE;
-                    if (ans_first + 1 < cue_first) {
-                        size_t cand_u = ep[ans_first + 1];
-                        size_t c_open = unit_count(h, cand_u);
-                        if (!unit_is_sep(h, cand_u) && !unit_is_rest(h, cand_u) &&
-                            c_open >= min_op && c_open >= (c_max_ent << 1)) {
-                            open_pos = ans_first + 1;
-                            open_u = cand_u;
-                        }
-                    }
-
-                    /* Scale-invariant landmark threshold matching update_live_target identically: c_op / 2! */
-                    size_t ep_lm_th = c_op >> 1;
-                    if (ep_lm_th < min_op) ep_lm_th = min_op;
-
-                    /* 1. Train entity-return Fibered Live receptor: [..., COINCIDE, op_coset] -> ans */
-                    size_t n_ent = 0;
-                    for (size_t j = 0; j <= q; j++) {
-                        size_t u = ep[j];
-                        if (u == cue) {
-                            prow[j] = r->live_coincide;
-                        } else if (unit_is_rest(h, u)) {
-                            prow[j] = r->live_rest;
-                        } else if (unit_is_sep(h, u) || unit_count(h, u) >= ep_lm_th) {
-                            prow[j] = 1 + unit_coset_id(h, u);
-                        } else {
-                            size_t slot = NONE;
-                            for (size_t s0 = 0; s0 < n_ent; s0++)
-                                if (ent_u[s0] == u) { slot = s0; break; }
-                            if (slot == NONE) {
-                                slot = n_ent < max_slots ? n_ent++ : (n_ent - 1);
-                                ent_u[slot] = u;
-                            }
-                            prow[j] = r->live_first_ent + ((rel_done + slot) % max_slots);
-                        }
-                    }
-                    live_hear(&r->live, prow, q + 1);
-                    if (q + 1 < elen && unit_is_sep(h, ep[q + 1]))
-                        pair_vote_add(&cl_votes, &ncl_v, &ccl_v, op, ep[q + 1]);
-                    rel_done++;
-                    pl_rel++;
-                    trained_any = true;
-
-                    /* 2. Train opening-landmark pointer receptor & paired operator map! */
-                    if (open_pos != NONE) {
-                        size_t c_op_open = unit_count(h, open_u);
-                        if (c_op_open && (!min_open_cnt || c_op_open < min_open_cnt)) min_open_cnt = c_op_open;
-                        pair_vote_add(&u_votes, &nu_v, &cu_v, open_u, op);
-                        size_t oc = coset_of(&h->cosets, open_u);
-                        if (oc != NONE && oc < K) pair_vote_add(&c_votes, &nc_v, &cc_v, oc, op);
-
-                        size_t op_slots = 0, target_slot = NONE;
-                        for (size_t j = 0; j <= q - (1 + 1); j++) {
-                            size_t u = ep[j];
-                            if (u == cue) {
-                                oprow[j] = r->live_coincide;
-                            } else if (unit_is_rest(h, u)) {
-                                oprow[j] = r->live_rest;
-                            } else if (j > 0 && !unit_is_sep(h, ep[j - 1]) && unit_count(h, ep[j - 1]) < ep_lm_th &&
-                                       !unit_is_sep(h, u) && unit_count(h, u) >= ep_lm_th) {
-                                size_t sl = r->live_first_ent + ((op_done + (op_slots++)) % max_slots);
-                                oprow[j] = sl;
-                                if (j == open_pos) target_slot = sl;
-                            } else if (unit_is_sep(h, u) || unit_count(h, u) >= ep_lm_th) {
-                                oprow[j] = 1 + unit_coset_id(h, u);
-                            } else {
-                                oprow[j] = r->live_other;
-                            }
-                        }
-                        if (target_slot != NONE && q - 1 < ep_cap) {
-                            oprow[q - 1] = target_slot;
-                            live_hear(&r->live_op, oprow, q);
-                            op_done++;
-                        }
-                    }
-                }
+                bool has_pair = false;
+                bool trained_any = train_live_episode(h, &bc, ep, elen, &pl_rel, per_place_cap, &has_pair);
+                if (has_pair) rel_pool_add(r, ep, elen, max_rel_eps);
 
                 if (!sweep && !trained_any && gen_done < max_gen) {
                     size_t n_ent = 0, g_th = transport_root(h->units + 1);
-                    if (g_th < min_op) g_th = min_op;
+                    if (g_th < bc.min_op) g_th = bc.min_op;
                     for (size_t j = 0; j < elen; j++) {
                         size_t u = ep[j];
-                        if (unit_is_rest(h, u)) prow[j] = r->live_rest;
-                        else if (unit_is_sep(h, u) || unit_count(h, u) >= g_th) prow[j] = 1 + unit_coset_id(h, u);
+                        if (unit_is_rest(h, u)) bc.prow[j] = r->live_rest;
+                        else if (unit_is_sep(h, u) || unit_count(h, u) >= g_th) bc.prow[j] = 1 + unit_coset_id(h, u);
                         else {
                             size_t slot = NONE;
                             for (size_t s0 = 0; s0 < n_ent; s0++)
-                                if (ent_u[s0] == u) { slot = s0; break; }
+                                if (bc.ent_u[s0] == u) { slot = s0; break; }
                             if (slot == NONE) {
                                 slot = n_ent < max_slots ? n_ent++ : (n_ent - 1);
-                                ent_u[slot] = u;
+                                bc.ent_u[slot] = u;
                             }
-                            prow[j] = r->live_first_ent + ((gen_done + slot) % max_slots);
+                            bc.prow[j] = r->live_first_ent + ((gen_done + slot) % max_slots);
                         }
                     }
-                    live_hear(&r->live, prow, elen);
+                    live_hear(&r->live, bc.prow, elen);
                     gen_done++;
                 }
             }
@@ -663,15 +721,15 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
         if (n_places <= max_gen) break;
     }
 
-    r->op_unit_map = pair_vote_pack(u_votes, nu_v, true, &r->n_op_unit);
-    r->op_coset_map = pair_vote_pack(c_votes, nc_v, false, &r->n_op_coset);
-    r->op_close_map = pair_vote_pack(cl_votes, ncl_v, true, &r->n_op_close);
-    r->op_lm_th = (min_open_cnt >> 1) >= min_op ? (min_open_cnt >> 1) : min_op;
-    free(u_votes), free(c_votes), free(cl_votes);
-    free(ep), free(prow), free(oprow), free(ent_u);
-    r->live_trained_eps = rel_done + gen_done;
-    r->live_ready = (rel_done + gen_done) > 0;
-    r->live_op_ready = op_done > 0 && (r->n_op_unit > 0 || r->n_op_coset > 0);
+    r->op_unit_map = pair_vote_pack(bc.u_votes, bc.nu_v, true, &r->n_op_unit);
+    r->op_coset_map = pair_vote_pack(bc.c_votes, bc.nc_v, false, &r->n_op_coset);
+    r->op_close_map = pair_vote_pack(bc.cl_votes, bc.ncl_v, true, &r->n_op_close);
+    r->op_lm_th = (bc.min_open_cnt >> 1) >= bc.min_op ? (bc.min_open_cnt >> 1) : bc.min_op;
+    free(bc.u_votes), free(bc.c_votes), free(bc.cl_votes);
+    free(ep), free(bc.prow), free(bc.oprow), free(bc.ent_u);
+    r->live_trained_eps = bc.rel_done + gen_done;
+    r->live_ready = (bc.rel_done + gen_done) > 0;
+    r->live_op_ready = bc.op_done > 0 && (r->n_op_unit > 0 || r->n_op_coset > 0);
 }
 
 /* Build contiguous metric quotient Simplex Q_quot (0 = idle/0-gap, 1..K = coset + 1)
@@ -962,6 +1020,47 @@ void resonance_observe_sym(Holarchy *h, size_t sym) {
     r->up_w_str = mu_out[1 + 1];
 }
 
+/* Bounded hyperbolic sheet Bayes factor in Q16: maps [0, inf) monotonically into [one/16, 16*one]
+ * (identity at bag == one). Prevents 1-word self-splicing sheet tears (NonTearing) while preserving
+ * 2-3 word domain transitions (SwitchAdaptation, 16^3 = 4096x). */
+static size_t sat_sheet(size_t bag) {
+    size_t one = (size_t)1 << HOLD_FRACTION;
+    size_t cap = (size_t)1 << (1 + 1 + 1 + 1); /* 16 */
+    if (bag >= one) {
+        ResWide num = (ResWide)cap * (ResWide)bag * (ResWide)one;
+        ResWide den = (ResWide)bag + (ResWide)(cap - 1) * (ResWide)one;
+        return (size_t)(num / den);
+    }
+    return (size_t)(((ResWide)bag * (ResWide)(cap - 1) + (ResWide)one) / (ResWide)cap);
+}
+
+/* Exact sparse active-sheet whole-unit Bayes factor B_sheet(u0 | mu) in Q16 (1..31 active sheets). */
+static size_t unit_sheet_factor(const Holarchy *h, size_t u0, const size_t *act_b,
+                                const size_t *act_w, size_t n_act, ResWide act_sum) {
+    size_t one = (size_t)1 << HOLD_FRACTION;
+    if (!n_act || !act_sum || u0 >= h->hold.n_sym) return one;
+    const Hold *t = &h->hold;
+    ResWide acc = 0;
+    for (size_t i = 0; i < n_act; i++)
+        acc += (ResWide)act_w[i] * (ResWide)sat_sheet(hold_bag(t, act_b[i], u0, 0));
+    size_t f = (size_t)(acc / act_sum);
+    return f ? f : 1;
+}
+
+/* Pure periodic-orbit detector on ep_units: true if appending `nxt` would enter a 3rd consecutive
+ * cycle of period p in 2..8 (preserves genuine 2-fold parallel templates in wiki/code while
+ * breaking runaway limit-cycle echoes under Born readout). */
+static bool ep_closes_cycle(const size_t *ep, size_t n, size_t nxt) {
+    size_t max_p = (size_t)1 << (1 + 1 + 1); /* 8 */
+    for (size_t p = 1 + 1; p <= max_p && n >= (p << 1); p++) {
+        if (ep[n - p] != nxt || ep[n - (p << 1)] != nxt) continue;
+        if (ep[n - 1] != ep[n - 1 - p]) continue;
+        if (p == (1 + 1) || ep[n - (1 + 1)] == ep[n - (1 + 1) - p])
+            return true;
+    }
+    return false;
+}
+
 void resonance_observe_unit(Holarchy *h, size_t unit) {
     if (!h || !h->n || !h->res.enabled || !h->res.built) return;
     FiberedResonance *r = &h->res;
@@ -972,14 +1071,11 @@ void resonance_observe_unit(Holarchy *h, size_t unit) {
     r->up_ord_tot = r->up_str_tot = 0;
     r->up_cached = false;
 
-    /* 1. Equation 1 exact unit-level lubricated sheet carry (non-idle known Hold units only!). */
+    /* 1. Equation 1 exact unit-level lubricated sheet carry (bounded curvature via sat_sheet!). */
     if (r->n_sheets > 1 && unit != r->idle_unit && unit < h->hold.n_sym) {
         const Hold *t = &h->hold;
         size_t *lik = nought(r->n_sheets, sizeof *lik);
-        for (size_t b = 0; b < r->n_sheets; b++) {
-            size_t bag = hold_bag(t, b, unit, 0);
-            lik[b] = bag ? bag : 1;
-        }
+        for (size_t b = 0; b < r->n_sheets; b++) lik[b] = sat_sheet(hold_bag(t, b, unit, 0));
         sheet_carry_step(r, r->mu_unit, lik, m->wave, r->mu_unit);
         memcpy(r->mu_live, r->mu_unit, r->n_sheets * sizeof *r->mu_live);
         free(lik);
@@ -1016,6 +1112,9 @@ void resonance_observe_unit(Holarchy *h, size_t unit) {
 typedef struct {
     const Holarchy *h;
     size_t level;
+    size_t cur1_node; /* active prefix node in lv[1].runs when reading lv[2] phrases (0 = fresh phrase) */
+    size_t lv2_scale; /* residual wave factor (0..W) scaling lv[2] contributions */
+    size_t wave;
     size_t last_u;
     size_t *ord_u, *ord_c;
     size_t ord_n, ord_cap;
@@ -1042,12 +1141,31 @@ static void up_collect_cb(void *ctx, size_t v, size_t unit, size_t cells) {
     UpCollect *uc = ctx;
     if (!cells) return;
     size_t u0 = unit;
-    if (uc->level == 1 + 1) {
+    if (uc->level >= 1 + 1) {
+        size_t lv = uc->level;
+        while (lv > 1 + 1) {
+            const Level *Lk = &uc->h->lv[lv - 1];
+            if (u0 >= Lk->n_units || !Lk->unit_node[u0]) return;
+            size_t x = Lk->unit_node[u0];
+            while (Lk->runs.node[x].parent) x = Lk->runs.node[x].parent;
+            u0 = Lk->runs.node[x].sym;
+            lv--;
+        }
         const Level *L1 = &uc->h->lv[1];
         if (u0 >= L1->n_units || !L1->unit_node[u0]) return;
         size_t x = L1->unit_node[u0];
-        while (L1->runs.node[x].parent) x = L1->runs.node[x].parent;
+        if (!uc->cur1_node) {
+            while (L1->runs.node[x].parent) x = L1->runs.node[x].parent;
+        } else {
+            /* Exact Level-2 prefix alignment: match phrases whose prefix contains cur1_node! */
+            while (x && L1->runs.node[x].parent != uc->cur1_node) x = L1->runs.node[x].parent;
+            if (!x) return;
+        }
         u0 = L1->runs.node[x].sym;
+        if (uc->lv2_scale < uc->wave) {
+            cells = (size_t)(((ResWide)cells * (ResWide)uc->lv2_scale) / (ResWide)uc->wave);
+            if (!cells) return;
+        }
     }
     const Level *L0 = &uc->h->lv[0];
     if (u0 >= L0->n_units || !L0->unit_node[u0]) return;
@@ -1334,20 +1452,115 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
             r->up_str_cells = resized(r->up_str_cells, cap, sizeof *r->up_str_cells);
             r->up_str_cap = cap;
         }
-        size_t last_u = r->ep_len ? r->ep_units[r->ep_len - 1] : NONE;
-        UpCollect uc = {h, 1, last_u, r->up_ord_unit, r->up_ord_cells, 0, cap,
-                        r->up_str_unit, r->up_str_cells, 0, cap, 0, 0};
         size_t pending_u = (at_start && at_sep && L->runs.node[at].n != NONE) ? L->runs.node[at].n : NONE;
+        size_t last_u = r->ep_len ? r->ep_units[r->ep_len - 1] : NONE;
+        size_t prev_u = r->ep_len > 1 ? r->ep_units[r->ep_len - (1 + 1)] : NONE;
+        if (pending_u != NONE && pending_u != r->idle_unit) {
+            prev_u = last_u;
+            last_u = pending_u;
+        }
+        UpCollect uc = {h, 1, 0, W, W, last_u, r->up_ord_unit, r->up_ord_cells, 0, cap,
+                        r->up_str_unit, r->up_str_cells, 0, cap, 0, 0};
         const Simplex *up1 = &h->lv[1].m;
         if (up1->n_ports > 1 && !up1->laid.card)
             (void)simplex_visit_after(up1, pending_u, false, true, up_collect_cb, &uc);
-        if (h->n > (1 + 1) && !h->lv[1].places[h->here].at && uc.ord_tot < (ResWide)W) {
+
+        /* Full prefix-aligned Level-2 phrase compounding (active even mid-phrase when at1 != 0!). */
+        if (h->n > (1 + 1) && uc.ord_tot < (ResWide)W) {
+            const Level *L1 = &h->lv[1];
             const Simplex *up2 = &h->lv[1 + 1].m;
             if (up2->n_ports > 1 && !up2->laid.card) {
                 uc.level = 1 + 1;
-                (void)simplex_visit_after(up2, NONE, false, false, up_collect_cb, &uc);
+                uc.lv2_scale = W - (size_t)uc.ord_tot;
+                size_t at1 = L1->places[h->here].at;
+                size_t cur1 = (pending_u != NONE) ? runs_find(&L1->runs, at1, pending_u) : at1;
+                if (cur1 != NONE) {
+                    uc.cur1_node = cur1;
+                    (void)simplex_visit_after(up2, NONE, false, false, up_collect_cb, &uc);
+                    if (cur1 && L1->runs.node[cur1].n != NONE) {
+                        uc.cur1_node = 0;
+                        (void)simplex_visit_after(up2, L1->runs.node[cur1].n, false, false, up_collect_cb, &uc);
+                    }
+                } else if (at1 && L1->runs.node[at1].n != NONE) {
+                    size_t p_node = runs_find(&L1->runs, 0, pending_u);
+                    uc.cur1_node = (p_node != NONE) ? p_node : 0;
+                    (void)simplex_visit_after(up2, L1->runs.node[at1].n, false, false, up_collect_cb, &uc);
+                }
             }
         }
+
+        /* Arbitrary higher-level (Level 3+) phrase-of-phrase compounding on residual wave. */
+        for (size_t lv = 1 + 1 + 1; lv < h->n && uc.ord_tot < (ResWide)W; lv++) {
+            const Simplex *upl = &h->lv[lv].m;
+            if (upl->n_ports <= 1 || upl->laid.card) continue;
+            uc.level = lv;
+            uc.cur1_node = 0;
+            uc.lv2_scale = W - (size_t)uc.ord_tot;
+            (void)simplex_visit_after(upl, NONE, false, false, up_collect_cb, &uc);
+        }
+
+        /* Modality-agnostic episodic transition resonance from r->ep_units:
+         * accumulates natural multiplicity (repeated document structures earn stronger weight)
+         * while blocking immediate period-2..8 limit cycles so Born readout never loops. */
+        if (r->ep_len >= (1 + 1) && last_u != NONE) {
+            size_t rare_th = h->units >> (1 + 1 + 1 + 1 + 1 + 1 + 1); /* < 1/128 of corpus units */
+            bool last_rare = !unit_is_sep(h, last_u) && !unit_is_rest(h, last_u) &&
+                             unit_count(h, last_u) <= rare_th;
+            size_t end_i = r->ep_len - 1;
+            if (pending_u != NONE && pending_u != r->idle_unit) end_i = r->ep_len;
+            for (size_t i = 0; i + 1 < end_i; i++) {
+                if (r->ep_units[i] != last_u) continue;
+                size_t nxt = r->ep_units[i + 1];
+                if (nxt == last_u || nxt == r->idle_unit || nxt >= L->n_units || !L->unit_node[nxt]) continue;
+                if (ep_closes_cycle(r->ep_units, r->ep_len, nxt)) continue;
+                bool bi = (i > 0 && prev_u != NONE && r->ep_units[i - 1] == prev_u);
+                if (bi) {
+                    size_t w2 = W >> 1;
+                    uc.ord_tot += w2;
+                    up_topk_add(uc.ord_u, uc.ord_c, &uc.ord_n, uc.ord_cap, nxt, w2);
+                } else if (last_rare && !unit_is_sep(h, nxt) && !unit_is_rest(h, nxt)) {
+                    size_t w1 = W >> (1 + 1);
+                    uc.str_tot += w1;
+                    up_topk_add(uc.str_u, uc.str_c, &uc.str_n, uc.str_cap, nxt, w1);
+                }
+            }
+        }
+
+        /* Whole-unit lubricated macroscopic sheet wall B_sheet(u0 | mu_unit) applied once per word! */
+        if (r->n_sheets > 1 && (uc.ord_n || uc.str_n)) {
+            size_t thresh = W >> (HOLD_FRACTION - (1 + 1 + 1 + 1 + 1 + 1)); /* >= W/1024 (~0.1%) */
+            size_t max_act = res_max_ent_slots(); /* cap at top 32 active sheets */
+            size_t *act_b = nought(max_act, sizeof *act_b);
+            size_t *act_w = nought(max_act, sizeof *act_w);
+            size_t n_act = 0;
+            ResWide act_sum = 0;
+            for (size_t b = 0; b < r->n_sheets; b++) {
+                size_t mb = r->mu_unit[b];
+                if (mb < thresh) continue;
+                if (n_act < max_act) {
+                    act_b[n_act] = b, act_w[n_act] = mb, n_act++;
+                } else {
+                    size_t mi = 0;
+                    for (size_t j = 1; j < n_act; j++) if (act_w[j] < act_w[mi]) mi = j;
+                    if (mb > act_w[mi]) act_b[mi] = b, act_w[mi] = mb;
+                }
+            }
+            for (size_t j = 0; j < n_act; j++) act_sum += act_w[j];
+            if (n_act && act_sum) {
+                for (size_t k = 0; k < uc.ord_n; k++) {
+                    size_t bf = unit_sheet_factor(h, uc.ord_u[k], act_b, act_w, n_act, act_sum);
+                    size_t sc = (size_t)(((ResWide)uc.ord_c[k] * (ResWide)bf) >> HOLD_FRACTION);
+                    uc.ord_c[k] = sc ? sc : 1;
+                }
+                for (size_t k = 0; k < uc.str_n; k++) {
+                    size_t bf = unit_sheet_factor(h, uc.str_u[k], act_b, act_w, n_act, act_sum);
+                    size_t sc = (size_t)(((ResWide)uc.str_c[k] * (ResWide)bf) >> HOLD_FRACTION);
+                    uc.str_c[k] = sc ? sc : 1;
+                }
+            }
+            free(act_b), free(act_w);
+        }
+
         r->up_ord_n = uc.ord_n;
         r->up_str_n = uc.str_n;
         r->up_ord_tot = uc.ord_tot > (ResWide)W ? W : (size_t)uc.ord_tot;
@@ -1516,20 +1729,26 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
             if (nxt != NONE && nxt < s->port_of_len && s->port_of[nxt] != NONE) {
                 size_t lp = s->port_of[nxt];
                 if (drive[lp]) {
-                    ResWide *cw = nought(np, sizeof *cw);
-                    size_t *qc = nought(np, sizeof *qc);
-                    size_t h_c = W - (W >> (1 + 1 + 1 + 1 + 1 + 1));
-                    for (size_t p = 0; p < np; p++)
-                        cw[p] = (ResWide)(W - h_c) * p_glob[p] + (p == lp ? (ResWide)h_c * W : 0);
-                    res_apportion(cw, np, W, qc);
-                    for (size_t p = 0; p < np; p++) {
-                        if (!drive[p]) continue;
-                        size_t qv = qc[p] ? qc[p] : 1;
-                        gc[p] = (gc[p] * (ResWide)qv) / (ResWide)p_glob[p];
-                        if (!gc[p]) gc[p] = 1;
+                    /* Respect already-laminar lower witnesses (e.g. Registers >= 98%) while spelling
+                     * the target word, and always allow the closing boundary punctuation at clen == tlen
+                     * so corpus space bigrams (e.g. "Ayla ") cannot suppress the returning period. */
+                    size_t lam_hi = W - (W >> (1 + 1 + 1 + 1 + 1 + 1));
+                    if (clen == tlen || max_d < lam_hi || drive[lp] == max_d) {
+                        ResWide *cw = nought(np, sizeof *cw);
+                        size_t *qc = nought(np, sizeof *qc);
+                        size_t h_c = W - (W >> (1 + 1 + 1 + 1 + 1 + 1));
+                        for (size_t p = 0; p < np; p++)
+                            cw[p] = (ResWide)(W - h_c) * p_glob[p] + (p == lp ? (ResWide)h_c * W : 0);
+                        res_apportion(cw, np, W, qc);
+                        for (size_t p = 0; p < np; p++) {
+                            if (!drive[p]) continue;
+                            size_t qv = qc[p] ? qc[p] : 1;
+                            gc[p] = (gc[p] * (ResWide)qv) / (ResWide)p_glob[p];
+                            if (!gc[p]) gc[p] = 1;
+                        }
+                        free(cw), free(qc);
+                        r->contact_hits++;
                     }
-                    free(cw), free(qc);
-                    r->contact_hits++;
                 }
             }
         }
@@ -1559,6 +1778,10 @@ void resonance_io(Io *io, Holarchy *h) {
         resonance_init(r);
         r->enabled = en, r->built = bt;
     }
+    io_run(io, &r->rel_pool, &r->rel_pool_n, &r->rel_pool_cap, sizeof *r->rel_pool);
+    size_t rel_off_n = r->n_rel_eps ? r->n_rel_eps + 1 : 0;
+    io_run(io, &r->rel_off, &rel_off_n, &r->rel_off_cap, sizeof *r->rel_off);
+    r->n_rel_eps = rel_off_n > 1 ? rel_off_n - 1 : 0;
     if (!r->built) return;
     io_size(io, &r->n_sheets), io_size(io, &r->n_ports), io_size(io, &r->n_units), io_size(io, &r->n_cosets);
     io_size(io, &r->eps_den), io_size(io, &r->last_sheet), io_size(io, &r->idle_unit);
