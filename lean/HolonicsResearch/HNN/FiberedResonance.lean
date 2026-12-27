@@ -843,6 +843,110 @@ theorem preserveEvidence_sound :
 
 end Stage32Laws
 
+/-! ## Section 7: Stage 33 Multi-Chart Cumulant & Disjoint-Cut Factorization Laws
+
+Formalizes the three-chart Radon-Nikodym cumulant expansion (`gc_triple_Z_cumulant`),
+an explicit pairwise-blind 3-way frustration witness (`gc_triple_pairwise_blind_witness`),
+and a fiber box-freezing factorization law (`gc_disjoint_cut_factorization`) proving
+exact zero cross-interference between disjointly supported quotient charts. -/
+
+section Stage33Laws
+
+/-- **Theorem 7.1 (Exact Three-Chart Partition Function = Pairwise Covariances + Irreducible 3-Cumulant):**
+For three escape-smoothed charts `Q_k(y) = (1 - h_k) P_0(y) + h_k Q̂_k(y)` over a strictly positive
+ground `P_0` with `∑ P_0 = ∑ Q̂_k = 1`, let `δ_k(y) = Q̂_k(y) / P_0(y) - 1`. Then
+`Z_3 = 1 + h_1 h_2 Cov_{12} + h_1 h_3 Cov_{13} + h_2 h_3 Cov_{23} + h_1 h_2 h_3 κ_3`,
+where `κ_3 = ∑_y P_0(y) δ_1(y) δ_2(y) δ_3(y)` is the irreducible 3-chart cumulant invisible to all pairs. -/
+theorem gc_triple_Z_cumulant {X : Type*} [Fintype X]
+    {P0 Qhat1 Qhat2 Qhat3 : X → ℝ} {h1 h2 h3 : ℝ}
+    (hP0 : ∀ y, 0 < P0 y) (hP0_1 : ∑ y, P0 y = 1)
+    (hQ1_1 : ∑ y, Qhat1 y = 1) (hQ2_1 : ∑ y, Qhat2 y = 1) (hQ3_1 : ∑ y, Qhat3 y = 1) :
+    let Q1 := fun y => (1 - h1) * P0 y + h1 * Qhat1 y
+    let Q2 := fun y => (1 - h2) * P0 y + h2 * Qhat2 y
+    let Q3 := fun y => (1 - h3) * P0 y + h3 * Qhat3 y
+    let d1 := fun y => Qhat1 y / P0 y - 1
+    let d2 := fun y => Qhat2 y / P0 y - 1
+    let d3 := fun y => Qhat3 y / P0 y - 1
+    ∑ y, P0 y * (Q1 y / P0 y) * (Q2 y / P0 y) * (Q3 y / P0 y) =
+      1 + h1 * h2 * (∑ y, P0 y * d1 y * d2 y)
+        + h1 * h3 * (∑ y, P0 y * d1 y * d3 y)
+        + h2 * h3 * (∑ y, P0 y * d2 y * d3 y)
+        + h1 * h2 * h3 * (∑ y, P0 y * d1 y * d2 y * d3 y) := by
+  dsimp only
+  have hd1 : ∑ y, P0 y * (Qhat1 y / P0 y - 1) = 0 := by
+    have : ∀ y, P0 y * (Qhat1 y / P0 y - 1) = Qhat1 y - P0 y := fun y => by
+      field_simp [(hP0 y).ne']
+    simp_rw [this, Finset.sum_sub_distrib, hQ1_1, hP0_1, sub_self]
+  have hd2 : ∑ y, P0 y * (Qhat2 y / P0 y - 1) = 0 := by
+    have : ∀ y, P0 y * (Qhat2 y / P0 y - 1) = Qhat2 y - P0 y := fun y => by
+      field_simp [(hP0 y).ne']
+    simp_rw [this, Finset.sum_sub_distrib, hQ2_1, hP0_1, sub_self]
+  have hd3 : ∑ y, P0 y * (Qhat3 y / P0 y - 1) = 0 := by
+    have : ∀ y, P0 y * (Qhat3 y / P0 y - 1) = Qhat3 y - P0 y := fun y => by
+      field_simp [(hP0 y).ne']
+    simp_rw [this, Finset.sum_sub_distrib, hQ3_1, hP0_1, sub_self]
+  have hexp : ∀ y,
+      P0 y * (((1 - h1) * P0 y + h1 * Qhat1 y) / P0 y) *
+        (((1 - h2) * P0 y + h2 * Qhat2 y) / P0 y) *
+        (((1 - h3) * P0 y + h3 * Qhat3 y) / P0 y) =
+      P0 y
+        + h1 * (P0 y * (Qhat1 y / P0 y - 1))
+        + h2 * (P0 y * (Qhat2 y / P0 y - 1))
+        + h3 * (P0 y * (Qhat3 y / P0 y - 1))
+        + h1 * h2 * (P0 y * (Qhat1 y / P0 y - 1) * (Qhat2 y / P0 y - 1))
+        + h1 * h3 * (P0 y * (Qhat1 y / P0 y - 1) * (Qhat3 y / P0 y - 1))
+        + h2 * h3 * (P0 y * (Qhat2 y / P0 y - 1) * (Qhat3 y / P0 y - 1))
+        + h1 * h2 * h3 * (P0 y * (Qhat1 y / P0 y - 1) * (Qhat2 y / P0 y - 1) * (Qhat3 y / P0 y - 1)) := by
+    intro y
+    field_simp [(hP0 y).ne']
+    ring
+  simp_rw [hexp, Finset.sum_add_distrib, ← Finset.mul_sum, hP0_1, hd1, hd2, hd3]
+  ring
+
+/-- **Theorem 7.2 (Pairwise-Blind 3-Way Cumulant Witness):**
+On a 4-state uniform ground `P_0 = 1/4`, three parity-coupled charts have identical zero
+pairwise covariances (`Cov_{12} = Cov_{13} = Cov_{23} = 0`), yet strictly nonzero 3-chart
+cumulant `κ_3 = 1/8` (so unary + pairwise measurements cannot determine `Z_3`). -/
+theorem gc_triple_pairwise_blind_witness :
+    let P0 : Fin 4 → ℝ := fun _ => 1 / 4
+    let d1 : Fin 4 → ℝ := ![1 / 2, 1 / 2, -1 / 2, -1 / 2]
+    let d2 : Fin 4 → ℝ := ![1 / 2, -1 / 2, 1 / 2, -1 / 2]
+    let d3 : Fin 4 → ℝ := ![1 / 2, -1 / 2, -1 / 2, 1 / 2]
+    (∑ y, P0 y * d1 y = 0) ∧
+    (∑ y, P0 y * d2 y = 0) ∧
+    (∑ y, P0 y * d3 y = 0) ∧
+    (∑ y, P0 y * d1 y * d2 y = 0) ∧
+    (∑ y, P0 y * d1 y * d3 y = 0) ∧
+    (∑ y, P0 y * d2 y * d3 y = 0) ∧
+    (∑ y, P0 y * d1 y * d2 y * d3 y = 1 / 8) := by
+  dsimp only
+  simp [Fin.sum_univ_four]
+  norm_num
+
+/-- **Theorem 7.3 (Disjoint-Cut Box-Freezing Factorization):**
+If chart 1 is constant along the fibers of a projection `ψ : X → Y` (`d_1 x = f (ψ x)`)
+and chart 2 has zero `P_0`-weighted residual on every fiber (`∑_{x : ψ x = y} P_0 x * d_2 x = 0`),
+then `Cov_{P_0}(d_1, d_2) = 0` identically (exact zero cross-interference between disjoint cuts). -/
+theorem gc_disjoint_cut_factorization {X Y : Type*} [Fintype X] [Fintype Y] [DecidableEq Y]
+    (ψ : X → Y) (P0 d2 : X → ℝ) (f : Y → ℝ)
+    (hfib : ∀ y, ∑ x ∈ Finset.univ.filter (fun x => ψ x = y), P0 x * d2 x = 0) :
+    ∑ x, P0 x * f (ψ x) * d2 x = 0 := by
+  have hpart : ∑ x : X, P0 x * f (ψ x) * d2 x =
+      ∑ y : Y, ∑ x ∈ Finset.univ.filter (fun x => ψ x = y), P0 x * f (ψ x) * d2 x := by
+    rw [← Finset.sum_fiberwise_of_maps_to (g := ψ) (t := Finset.univ) (fun _ _ => Finset.mem_univ _)]
+  rw [hpart]
+  refine Finset.sum_eq_zero fun y _ => ?_
+  have hpull : ∑ x ∈ Finset.univ.filter (fun x => ψ x = y), P0 x * f (ψ x) * d2 x =
+      f y * ∑ x ∈ Finset.univ.filter (fun x => ψ x = y), P0 x * d2 x := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun x hx => ?_
+    have hxy : ψ x = y := (Finset.mem_filter.mp hx).2
+    rw [hxy]
+    ring
+  rw [hpull, hfib y, mul_zero]
+
+end Stage33Laws
+
 #print axioms lubricated_step_conserved
 #print axioms neutral_escape_exact
 #print axioms neutral_escape_l1_bound
@@ -873,5 +977,8 @@ end Stage32Laws
 #print axioms coarseLive_boundary_orientation_separation
 #print axioms logIdf_monotone_and_bounded
 #print axioms preserveEvidence_sound
+#print axioms gc_triple_Z_cumulant
+#print axioms gc_triple_pairwise_blind_witness
+#print axioms gc_disjoint_cut_factorization
 
 end HolonicsResearch.HNN.FiberedResonance

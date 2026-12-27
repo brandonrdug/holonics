@@ -1642,6 +1642,7 @@ import HolonicsResearch.HNN.Stage11EProofs
 import HolonicsResearch.HNN.MultiModalDiffusion
 import HolonicsResearch.HNN.Phase14ScalingProofs
 import HolonicsResearch.HNN.FiberedResonance
+import HolonicsResearch.HNN.ChartSubmodularity
 import HolonicsResearch.Aeon.Production.ZetaConstitutiveBounds
 import HolonicsResearch.Aeon.Production.ReturnScales
 import HolonicsResearch.Physics.ToroidalReturn

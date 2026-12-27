@@ -1,5 +1,6 @@
 /* resonance.c: Modality-agnostic Fibered Lubricity + Grand Canonical Cross-Partial Resonance.
- * Formally verified in HolonicsResearch.HNN.FiberedResonance (30 Lean 4 theorems).
+ * Formally verified in HolonicsResearch.HNN.FiberedResonance (33 Lean 4 theorems)
+ * and HolonicsResearch.HNN.ChartSubmodularity (5 Lean 4 theorems).
  * Zero floats, zero signed types, zero fixed-width types, zero bare numeric literals > 1. */
 #include "holarchy/holarchy.h"
 #include <stdlib.h>
@@ -2449,8 +2450,9 @@ static bool apply_closing_quot_chart(const Holarchy *h, const Simplex *qm, bool 
                 size_t mv = (m_sep[p] + pv) >> 1;
                 lm = sat_byte(mv ? mv : 1, pv);
             }
-            ResWide g1 = (gc[p] * (ResWide)lq) >> HOLD_FRACTION;
-            ResWide g2 = (g1 * (ResWide)lm) >> HOLD_FRACTION;
+            ResWide lcomb = ((ResWide)lq * (ResWide)lm) >> HOLD_FRACTION;
+            size_t lc = sat_sheet(lcomb ? (size_t)lcomb : 1);
+            ResWide g2 = (gc[p] * (ResWide)lc) >> HOLD_FRACTION;
             if (!g2) g2 = 1;
             gc_sep[p] = g2;
             sep_after += g2;
@@ -2732,9 +2734,10 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
         for (size_t p = 0; p < np; p++) mix[p] = (ResWide)W * (ResWide)drive[p];
     }
 
-    /* ---- Stage A.2: Single Non-Double-Counted Pending-Stepped Two-Clock Quotient ----
-     * Only active on uncertain word starts (max_d < W/2) so laminar contexts stay untouched! */
-    if (at_start && max_d < (W >> 1) && h->cosets.n_cosets > 1) {
+    /* ---- Stage A.2: Submodular Fallback Pending-Stepped Two-Clock Quotient ----
+     * Only active when BOTH L0 is non-laminar (max_d < W/2) AND Stage A.1 has no upper forecast
+     * (!has_up), preventing coarse coset dilution of sharp multi-word L1/L2 forecasts! */
+    if (!has_up && at_start && max_d < (W >> 1) && h->cosets.n_cosets > 1) {
         size_t qd = r->quot_ready ? quot_max_depth(&r->quot_m) : 0;
         size_t ed = (h->coset_escape && h->coset_m.n_ports > 1) ? quot_max_depth(&h->coset_m) : 0;
         size_t qw = W >> (1 + 1 + 1);
@@ -2763,8 +2766,10 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
     for (size_t p = 0; p < np; p++) gc[p] = base[p];
     free(base);
 
-    /* ---- Stage B.1: Conserved Two-Scale Lubricated Byte-0 Sheet Tilt (at_start only) ---- */
-    if (at_start && r->n_sheets > 1) {
+    /* ---- Stage B.1: Conserved Two-Scale Lubricated Byte-0 Sheet Tilt (non-laminar word starts) ----
+     * Respects truly laminar L0 byte-0 syntax (max_d >= 3W/4) while staying active at 2-domain
+     * pinch points (~50/50 prose vs code after newline) so sheet switching never tears! */
+    if (at_start && max_d < W - (W >> (1 + 1)) && r->n_sheets > 1) {
         size_t B = r->n_sheets;
         size_t ed = r->eps_den ? r->eps_den : res_min_eps_den();
         ResWide *p0_w = nought(np, sizeof *p0_w);
@@ -2834,15 +2839,11 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
         }
     }
 
-    /* ---- Stage C: Mid-Unit Closing Boundary Quotient Tilt (CUT_SEP ports only, single clock!) ---- */
-    if (!at_start && at && h->n_cut0 && h->cosets.n_cosets > 1) {
-        size_t cur_cid = NONE;
-        if (L->runs.node[at].n != NONE) cur_cid = coset_of(&h->cosets, L->runs.node[at].n);
-        if (cur_cid == NONE && r->ep_len) {
-            size_t lctx[1 + 1], nl = 0;
-            for (size_t k = r->ep_len; k > 0 && nl < (1 + 1); k--) lctx[nl++] = r->ep_units[k - 1];
-            cur_cid = holarchy_online_coset(h, lctx, nl, NULL, 0);
-        }
+    /* ---- Stage C: Submodular Mid-Unit Closing Boundary Quotient Tilt (CUT_SEP only) ----
+     * Fires only on non-laminar (!has_up && max_d < W/2) exact-unit prefixes so OOV code
+     * identifiers and laminar syntactic delimiters are never overridden by coarse coset bias. */
+    if (!has_up && !at_start && at && max_d < (W >> 1) && h->n_cut0 && h->cosets.n_cosets > 1) {
+        size_t cur_cid = (L->runs.node[at].n != NONE) ? coset_of(&h->cosets, L->runs.node[at].n) : NONE;
         if (cur_cid != NONE && cur_cid < h->cosets.n_cosets) {
             bool done = false;
             if (r->quot_ready)
