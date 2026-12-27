@@ -1146,17 +1146,19 @@ size_t holarchy_rebuild_cosets(Holarchy *h, const CosetModalFeed *modal) {
     h->coset_escape = false;
     if (nc > 1) {
         h->coset_m.deep_most = hold_places(h->cosets.total_obs);
+        size_t step_cap = (size_t)1 << (HOLD_FRACTION + 1 + 1);
+        size_t steps = 0;
         const Hold *t = &h->hold;
-        for (size_t p = 0; p <= t->n_place; p++) {
+        for (size_t p = 0; p <= t->n_place && steps < step_cap; p++) {
             size_t len = p < t->n_place ? t->place[p].n : t->n_seq;
             const size_t *seq = p < t->n_place ? t->place[p].seq : t->seq;
             if (!len) continue;
             simplex_reset_wave(&h->coset_m);
-            for (size_t i = 0; i < len; i++) {
+            for (size_t i = 0; i < len && steps < step_cap; i++) {
                 size_t u = seq[i];
                 if (u == sp) continue;
                 size_t cid = coset_of(&h->cosets, u);
-                if (cid != NONE) simplex_step(&h->coset_m, cid);
+                if (cid != NONE) simplex_step(&h->coset_m, cid), steps++;
             }
         }
         simplex_reset_wave(&h->coset_m);
@@ -3105,18 +3107,33 @@ static void crossing_along(Registers *r, Reach *g, Overlap o, size_t from, size_
     size_t best = NONE, strength = 0, free_count = 0, age = hold_places(o.age);
     size_t cue = acquaintance(r,g->last);
     bool use_pc = pc != NULL && cue == pre_cue;
-    for (size_t k = o.from; k < o.to; k++) {
-        const size_t *a = reg_at(g,k);
-        if (!available(g,a)) continue;
-        Contact here = {0};
-        const PreCross *p = use_pc && free_count < n_pc && pc[free_count].k == k && contact_after(r,a) == pc[free_count].after ? &pc[free_count] : NULL;
-        size_t chance = neighbourhood_along(r,a,cue,age,NONE,&here,p ? p->nodes : NULL,p ? p->n_nodes : 0);
-        if (!learn && r->traced) {
-            fprintf(stderr, "CONTACT %s role=%zu span=%zu+%zu after=%zu before=%zu cue=%zu age=%zu strength=%zu\n",
-                    r->traced,k,a[REG_AT],a[REG_LEN],a[REG_LEFT],contact_after(r,a),cue,o.age,chance);
+    if (use_pc) {
+        for (size_t idx = 0; idx < n_pc; idx++) {
+            size_t k = pc[idx].k;
+            const size_t *a = reg_at(g,k);
+            Contact here = {0};
+            const PreCross *p = contact_after(r,a) == pc[idx].after ? &pc[idx] : NULL;
+            size_t chance = neighbourhood_along(r,a,cue,age,NONE,&here,p ? p->nodes : NULL,p ? p->n_nodes : 0);
+            if (!learn && r->traced) {
+                fprintf(stderr, "CONTACT %s role=%zu span=%zu+%zu after=%zu before=%zu cue=%zu age=%zu strength=%zu\n",
+                        r->traced,k,a[REG_AT],a[REG_LEN],a[REG_LEFT],contact_after(r,a),cue,o.age,chance);
+            }
+            free_count++;
+            if (best == NONE || chance > strength) best = k, strength = chance, paid = here;
         }
-        free_count++;
-        if (best == NONE || chance > strength) best = k, strength = chance, paid = here;
+    } else {
+        for (size_t k = o.from; k < o.to; k++) {
+            const size_t *a = reg_at(g,k);
+            if (!available(g,a)) continue;
+            Contact here = {0};
+            size_t chance = neighbourhood_along(r,a,cue,age,NONE,&here,NULL,0);
+            if (!learn && r->traced) {
+                fprintf(stderr, "CONTACT %s role=%zu span=%zu+%zu after=%zu before=%zu cue=%zu age=%zu strength=%zu\n",
+                        r->traced,k,a[REG_AT],a[REG_LEN],a[REG_LEFT],contact_after(r,a),cue,o.age,chance);
+            }
+            free_count++;
+            if (best == NONE || chance > strength) best = k, strength = chance, paid = here;
+        }
     }
     if (best == NONE) return;
     const size_t *a = reg_at(g,best);
@@ -3256,8 +3273,12 @@ static void edges_learned(Registers *r, Reach *g, Runs *edges, Row *tally, bool 
                 e = edge_made_in(edges, tally, before, last);
                 if (r->snap_apart && edges == &r->edges && edges->n_nodes > was) bf_set(&r->edge_born, last & EDGE_BORN_MASK);
             } else continue;
-            tally->at[e << 1] += hit, tally->at[(e << 1) + 1]++;
-            r->sec_dirty = true;
+            size_t h_was = tally->at[e << 1], t_was = tally->at[(e << 1) + 1];
+            bool maj_was = h_was && h_was + h_was > t_was;
+            size_t h_now = h_was + hit, t_now = t_was + 1;
+            tally->at[e << 1] = h_now, tally->at[(e << 1) + 1] = t_now;
+            if (r->snap_apart && (maj_was != (h_now && h_now + h_now > t_now) || (r->class_of && !h_was && hit)))
+                r->sec_dirty = true, bf_set(&r->sec_flip, (key[0] + key[1] + key[1 + 1]) & EDGE_BORN_MASK);
         }
     }
 }
@@ -3270,7 +3291,6 @@ static void stretch_ends(Registers *r, Reach *g, bool learn) { /* an edge is bor
         size_t a = runs_child(&r->seconds, 0, g->second_before, NONE), b = runs_child(&r->seconds, a, g->second, NONE);
         r->seconds.node[a].n = r->seconds.node[a].n == NONE ? 1 : r->seconds.node[a].n + 1;
         r->seconds.node[b].n = r->seconds.node[b].n == NONE ? 1 : r->seconds.node[b].n + 1;
-        r->sec_dirty = true;
     }
     g->second_before = g->second, g->second = NONE, g->units = 0;
     edges_learned(r, g, &r->edges, &r->tally, false, from, end);
@@ -3463,29 +3483,44 @@ static void choose(Registers *r, Reach *g) {
         else crossing(r, g, o, NONE, 0);
         if (g->told != NONE || g->hub != NONE) return;
     }
-    size_t pick = NONE, ph = 0, pt = 0, idx = 0;
+    size_t pick = NONE, ph = 0, pt = 0;
     bool after = g->last < r->kinds ? is_bracket(r, g->last, 1) : g->last != START && g->last != WEFT;
     bool use_e = use_pre && g->pre.has_nom_edges;
     bool check_born = r->edges.n_nodes > r->snap_edges_n && bf_has(&r->edge_born, g->last & EDGE_BORN_MASK);
-    for (size_t k = o.from; k < o.to; k++) {
-        const size_t *a = reg_at(g, k);
-        if (!available(g,a)) continue;
-        size_t key[EDGE_KEYS] = {g->last, a[REG_LEFT], a[REG_RIGHT], (a[REG_ROLE] == 0) | (a[REG_OPEN] << 1)}, e, h = 0, t = 0;
-        if (use_e && idx < g->pre.n_nom_e && g->pre.nom_e[idx].k == k) {
-            e = g->pre.nom_e[idx].e;
-            if (e == NONE && check_born) e = edge_of(r, key);
-        } else e = edge_of(r, key);
-        idx++;
-        if (e != NONE) h = r->tally.at[e << 1], t = r->tally.at[(e << 1) + 1];
-        if (!h && r->class_of) { /* never hit by its units: by their classes */
-            size_t ck[EDGE_KEYS] = {classed(r, key[0]), classed(r, key[1]), classed(r, key[1 + 1]), key[1 + 1 + 1]}, ce = edge_in(&r->cedges, ck);
-            if (ce != NONE) h = r->ctally.at[ce << 1], t = r->ctally.at[(ce << 1) + 1];
+    if (use_e) {
+        for (size_t idx = 0; idx < g->pre.n_nom_e; idx++) {
+            size_t k = g->pre.nom_e[idx].k;
+            const size_t *a = reg_at(g, k);
+            size_t e = g->pre.nom_e[idx].e, h = 0, t = 0;
+            if (e == NONE && check_born) {
+                size_t key[EDGE_KEYS] = {g->last, a[REG_LEFT], a[REG_RIGHT], (a[REG_ROLE] == 0) | (a[REG_OPEN] << 1)};
+                e = edge_of(r, key);
+            }
+            if (e != NONE) h = r->tally.at[e << 1], t = r->tally.at[(e << 1) + 1];
+            if (!h && r->class_of) {
+                size_t ck[EDGE_KEYS] = {classed(r, g->last), classed(r, a[REG_LEFT]), classed(r, a[REG_RIGHT]), (a[REG_ROLE] == 0) | (a[REG_OPEN] << 1)};
+                size_t ce = edge_in(&r->cedges, ck);
+                if (ce != NONE) h = r->ctally.at[ce << 1], t = r->ctally.at[(ce << 1) + 1];
+            }
+            if (!h || (h + h <= t && !after)) continue;
+            if (pick == NONE || (wide)h * pt > (wide)ph * t || ((wide)h * pt == (wide)ph * t && a[REG_ROLE] < reg_at(g, pick)[REG_ROLE])) pick = k, ph = h, pt = t;
         }
-        if (!h || (h + h <= t && !after)) continue; /* an edge hit at least once tells, how far her tubes learn by its share
-                                                     * (bound_says); one hit less often than not, only after a unit or an opening
-                                                     * bracket: at a stretch's start it echoed the line before (blocks closed 1 of 4
-                                                     * where 4), and after a comma or a closer it named where a mark was to close */
-        if (pick == NONE || (wide)h * pt > (wide)ph * t || ((wide)h * pt == (wide)ph * t && a[REG_ROLE] < reg_at(g, pick)[REG_ROLE])) pick = k, ph = h, pt = t;
+    } else {
+        for (size_t k = o.from; k < o.to; k++) {
+            const size_t *a = reg_at(g, k);
+            if (!available(g,a)) continue;
+            size_t key[EDGE_KEYS] = {g->last, a[REG_LEFT], a[REG_RIGHT], (a[REG_ROLE] == 0) | (a[REG_OPEN] << 1)}, e = edge_of(r, key), h = 0, t = 0;
+            if (e != NONE) h = r->tally.at[e << 1], t = r->tally.at[(e << 1) + 1];
+            if (!h && r->class_of) { /* never hit by its units: by their classes */
+                size_t ck[EDGE_KEYS] = {classed(r, key[0]), classed(r, key[1]), classed(r, key[1 + 1]), key[1 + 1 + 1]}, ce = edge_in(&r->cedges, ck);
+                if (ce != NONE) h = r->ctally.at[ce << 1], t = r->ctally.at[(ce << 1) + 1];
+            }
+            if (!h || (h + h <= t && !after)) continue; /* an edge hit at least once tells, how far her tubes learn by its share
+                                                         * (bound_says); one hit less often than not, only after a unit or an opening
+                                                         * bracket: at a stretch's start it echoed the line before (blocks closed 1 of 4
+                                                         * where 4), and after a comma or a closer it named where a mark was to close */
+            if (pick == NONE || (wide)h * pt > (wide)ph * t || ((wide)h * pt == (wide)ph * t && a[REG_ROLE] < reg_at(g, pick)[REG_ROLE])) pick = k, ph = h, pt = t;
+        }
     }
     if (pick != NONE) g->told = pick, g->at = 0, g->hits = ph, g->tries = pt;
 }
@@ -3493,6 +3528,15 @@ static void choose(Registers *r, Reach *g) {
 /* None told after the stretch's first unit, a register the stretch before held (a name bound again): its second, the one the stretches before followed theirs with most (the verb of a line
  * from the verb of the line before: after "gave", "thanked" 410 times of 1,631, "greeted" 407, "hugged" and "called" 399 each); the
  * register after it is then told as the edges tell (Brandon, December 16: the name two units on). */
+static bool hub_has(const Registers *r, size_t hub) {
+    return hub > r->kinds && hub - r->kinds < r->h->lv[0].runs.n_nodes;
+}
+static size_t edge_before(const Runs *edges, size_t k1, size_t k2, size_t k3) {
+    size_t at = runs_find(edges, 0, k1);
+    if (at != NONE) at = runs_find(edges, at, k2);
+    if (at != NONE) at = runs_find(edges, at, k3);
+    return at;
+}
 static bool second_returns(const Registers *r, Reach *g, size_t first, size_t v) {
     for (size_t k = g->stretch.at[g->stretch.n - 1 - 1]; k < first; k++) {
         const size_t *a = reg_at(g, k);
@@ -3509,11 +3553,49 @@ static bool second_returns(const Registers *r, Reach *g, size_t first, size_t v)
 }
 static void best_second(const Registers *r, Reach *g, size_t first, const Spelling *s, size_t *bestp, size_t *mostp, size_t *triesp) {
     size_t best = NONE, most = 0, rbest = NONE, rmost = 0, rtotal = 0;
+    size_t prev = g->stretch.at[g->stretch.n - 1 - 1];
+    size_t be[SPAN_PLACES], bc[SPAN_PLACES], n_bef = 0;
+    bool hoisted = (first - prev) <= SPAN_PLACES;
+    if (hoisted) {
+        for (size_t k = prev; k < first; k++) {
+            const size_t *a = reg_at(g, k);
+            if (!available(g, a)) continue;
+            size_t fl = (a[REG_ROLE] == 0) | (a[REG_OPEN] << 1);
+            size_t eb = edge_before(&r->edges, a[REG_LEFT], a[REG_RIGHT], fl);
+            size_t cb = r->class_of ? edge_before(&r->cedges, classed(r, a[REG_LEFT]), classed(r, a[REG_RIGHT]), fl) : NONE;
+            if (eb != NONE || cb != NONE) be[n_bef] = eb, bc[n_bef] = cb, n_bef++;
+        }
+    }
     for (size_t c = 0; c < s->kid_len; c++) {
         const Spelling *e = &r->seconds.node[r->seconds.kid[s->kid_off + c]];
-        if (e->n == NONE || e->n <= 1 || !hub_len(r, e->sym)) continue;
+        if (e->n == NONE || e->n <= 1 || !hub_has(r, e->sym)) continue;
         if (e->n > most) best = e->sym, most = e->n;
-        if (second_returns(r, g, first, e->sym)) {
+        bool ret = false;
+        if (hoisted) {
+            size_t cv = NONE;
+            for (size_t j = 0; j < n_bef && !ret; j++) {
+                size_t h = 0, t = 0;
+                if (be[j] != NONE) {
+                    size_t at = runs_find(&r->edges, be[j], e->sym);
+                    if (at != NONE && r->edges.node[at].n != NONE) {
+                        size_t en = r->edges.node[at].n;
+                        h = r->tally.at[en << 1], t = r->tally.at[(en << 1) + 1];
+                    }
+                }
+                if (!h && bc[j] != NONE) {
+                    if (cv == NONE) cv = classed(r, e->sym);
+                    size_t at = runs_find(&r->cedges, bc[j], cv);
+                    if (at != NONE && r->cedges.node[at].n != NONE) {
+                        size_t ce = r->cedges.node[at].n;
+                        h = r->ctally.at[ce << 1], t = r->ctally.at[(ce << 1) + 1];
+                    }
+                }
+                if (h && h + h > t) ret = true;
+            }
+        } else {
+            ret = second_returns(r, g, first, e->sym);
+        }
+        if (ret) {
             rtotal += e->n;
             if (e->n > rmost) rbest = e->sym, rmost = e->n;
         }
@@ -3521,10 +3603,21 @@ static void best_second(const Registers *r, Reach *g, size_t first, const Spelli
     *bestp = rbest != NONE ? rbest : best, *mostp = rbest != NONE ? rmost : most;
     *triesp = rbest != NONE && rtotal >= most ? rtotal : s->n;
 }
+static bool sec_edges_clean(const Registers *r, Reach *g) {
+    if (!r->sec_dirty) return true;
+    size_t ns = g->stretch.n, first = g->stretch.at[ns - 1];
+    for (size_t k = g->stretch.at[ns - 1 - 1]; k < first; k++) {
+        const size_t *a = reg_at(g, k);
+        size_t fl = (a[REG_ROLE] == 0) | (a[REG_OPEN] << 1);
+        if (bf_has(&r->sec_flip, (a[REG_LEFT] + a[REG_RIGHT] + fl) & EDGE_BORN_MASK)) return false;
+        if (r->class_of && bf_has(&r->sec_flip, (classed(r, a[REG_LEFT]) + classed(r, a[REG_RIGHT]) + fl) & EDGE_BORN_MASK)) return false;
+    }
+    return true;
+}
 static void second_chosen(Registers *r, Reach *g) {
     if (g->pre.active && g->pre.has_sec) {
         if (g->pre.sec_node == NONE && r->seconds.n_nodes == r->snap_sec_n) return;
-        if (g->pre.sec_node != NONE && !r->sec_dirty && r->edges.n_nodes == r->snap_edges_n) {
+        if (g->pre.sec_node != NONE && r->seconds.node[g->pre.sec_node].n == g->pre.sec_n && sec_edges_clean(r, g)) {
             if (g->pre.sec_best != NONE) g->hub = g->pre.sec_best, g->hub_at = 0, g->hits = g->pre.sec_most, g->tries = g->pre.sec_tries;
             return;
         }
@@ -3722,7 +3815,7 @@ static void registers_snap(Registers *r, size_t n) {
     r->snap_edges_n = r->edges.n_nodes, r->snap_cross_n = r->cross.n_nodes;
     r->snap_role_n = r->role.address.n_nodes, r->snap_cond_n = r->condition.address.n_nodes;
     r->snap_sec_n = r->seconds.n_nodes, r->sec_dirty = false;
-    bf_clear(&r->edge_born);
+    bf_clear(&r->edge_born), bf_clear(&r->sec_flip);
     if (r->count && !r->seen_sym && r->kinds) r->seen_sym = nought(r->kinds, sizeof *r->seen_sym);
     r->snap_count = r->snap_apart && r->heard > 0 && r->pair && r->tri && r->count && r->seen_sym;
     if (r->snap_count)
@@ -3896,21 +3989,50 @@ static void registers_hear_at(void *self, size_t n, const size_t *place, const s
             }
             __atomic_fetch_add(&r->count[s], 1, __ATOMIC_RELAXED);
             pr->counted_done = true;
-            /* Stage 22.A: Exact bit-identical laminar host fast-path.
-             * On word-interior non-separator bytes where parallel pre-pass proved zero nomination,
-             * zero offer evaluation, zero passage overflow, and zero text_kept sampling, execute the
-             * per-place history append on worker cores so serial commit collapses to r->heard++. */
-            if (!r->no_laminar && r->any && !r->sep[s] &&
-                g->from != NONE && g->told == NONE && g->hub == NONE &&
+            /* Stage 22.A / Stage 28: Exact bit-identical laminar host fast-path.
+             * Handles three zero-global-mutation per-place cases on worker cores so serial commit
+             * collapses to r->heard++:
+             *   1. Word-interior (!sep, from != NONE) with no nomination/offer;
+             *   2. Word-start (!sep, from == NONE) with proven empty nomination (stretch < 2 or nom_u == 0);
+             *   3. Repeated non-rest separator (sep, !rest, from == NONE) with proven empty nomination. */
+            if (!r->no_laminar && r->any &&
+                g->told == NONE && g->hub == NONE &&
                 !g->branches && !r->published && g->stretch.n &&
                 (!r->max_passage || g->hist.n + 1 < r->max_passage) &&
-                r->stride > 1 && (place[i] % r->stride) &&
-                (!r->earned || g->apart || pr->has_begun)) {
-                g->apart = false, g->hub_at = 0;
-                row_put(&g->hist, s);
-                g->y2 = g->y1, g->y1 = s;
-                pr->active = false, pr->laminar_done = true;
-                continue;
+                r->stride > 1 && (place[i] % r->stride)) {
+                if (!r->sep[s] && g->from != NONE && (!r->earned || g->apart || pr->has_begun)) {
+                    g->apart = false, g->hub_at = 0;
+                    row_put(&g->hist, s);
+                    g->y2 = g->y1, g->y1 = s;
+                    pr->active = false, pr->laminar_done = true;
+                    continue;
+                }
+                if (g->from == NONE && (!r->sep[s] || !r->rest[s]) &&
+                    (!r->earned || g->apart ||
+                     (g->stretch.n < (1 + 1) && !pr->has_sec) ||
+                     (pr->has_nom_o && pr->nom_o.from == NONE && !pr->has_sec))) {
+                    if (r->earned && !g->apart) g->remaining = 0;
+                    g->apart = false, g->hub_at = 0;
+                    if (r->sep[s]) {
+                        g->composed = false;
+                        row_put(&g->hist, s);
+                        if (s != r->space) {
+                            if (g->pending != NONE)
+                                reg_at(g, g->pending)[REG_RIGHT] = s,
+                                reg_at(g, g->pending)[REG_BEFORE] = is_bracket(r, s, 1),
+                                g->pending = NONE;
+                            g->open = is_bracket(r, s, 1) ? g->open + 1
+                                    : is_bracket(r, s, 1 + 1) && g->open ? g->open - 1 : g->open;
+                            g->last = s;
+                        }
+                    } else {
+                        g->from = g->hist.n, g->begun_n = 0;
+                        row_put(&g->hist, s);
+                    }
+                    g->y2 = g->y1, g->y1 = s;
+                    pr->active = false, pr->laminar_done = true;
+                    continue;
+                }
             }
         }
         if (r->sep[s] && g->from != NONE) {
@@ -3992,7 +4114,7 @@ void holarchy_registers_free(Registers *r) {
         bf_free(&g->own), free(g->hist.at), free(g->regs.at), free(g->stretch.at), free(g->text.at), free(g->begun.at);
         free(g->pre.nom_u), free(g->pre.end_u), free(g->pre.nom_c), free(g->pre.end_c), free(g->pre.nom_e);
     }
-    bf_free(&r->edge_born);
+    bf_free(&r->edge_born), bf_free(&r->sec_flip);
     if (r->h && r->h->binder == r) r->h->binder = NULL;
     runs_free(&r->encounters), free(r->exchange), free(r->candidates);
     runs_free(&r->links), free(r->visits), free(r->onset);

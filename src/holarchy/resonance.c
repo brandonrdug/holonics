@@ -165,6 +165,29 @@ static size_t sat_sheet(size_t bag) {
     return (size_t)(((ResWide)bag * (ResWide)(cap - 1) + (ResWide)one) / (ResWide)cap);
 }
 
+/* Bounded hyperbolic first-symbol Bayes factor in Q16: maps [0, inf) monotonically into [one/8, 8*one]
+ * (identity at num == den). Eliminates unbounded rare-byte singularities (e.g. '#', '`') in Stage B
+ * while preserving +/-3 bits of genuine domain-starter lift across all modalities. */
+static size_t sat_byte(size_t num, size_t den) {
+    size_t one = (size_t)1 << HOLD_FRACTION;
+    size_t cap = (size_t)1 << (1 + 1 + 1); /* 8 */
+    if (!den) den = 1;
+    if (num >= den) {
+        ResWide n = (ResWide)cap * (ResWide)num * (ResWide)one;
+        ResWide d = (ResWide)num + (ResWide)(cap - 1) * (ResWide)den;
+        return (size_t)(n / d);
+    }
+    return (size_t)((((ResWide)num * (ResWide)(cap - 1) + (ResWide)den) * (ResWide)one) / ((ResWide)cap * (ResWide)den));
+}
+
+/* Singularity-free telemetry mirror (keeps mu_unit pure fine-scale so Stage A.1/B couple
+ * fine and macro orthogonally once at calibrated beta=1 without squaring mu_macro). */
+static void fiber_couple(FiberedResonance *r, size_t wave) {
+    (void)wave;
+    if (r->n_sheets && r->mu_unit && r->mu_live)
+        memcpy(r->mu_live, r->mu_unit, r->n_sheets * sizeof *r->mu_live);
+}
+
 static void free_macro(FiberedResonance *r) {
     free(r->basin_of), free(r->w_macro_prior), free(r->mu_macro), free(r->p_macro_first);
     free(r->macro_u_off), free(r->macro_u_m), free(r->macro_u_val), free(r->macro_u_tot);
@@ -226,8 +249,172 @@ void resonance_reset(FiberedResonance *r) {
     r->target_dirty = false;
 }
 
+/* Precomputed per-column spelling metadata + parallel sheet builder (eliminates hundreds of millions
+ * of binary searches and pointer-chasing trie walks across Hold's absent bitfields; 100% bit-identical). */
+typedef struct {
+    const Holarchy *h;
+    FiberedResonance *r;
+    const ResWide *in_sym, *out_sym, *in_fst, *out_fst, *in_cos, *out_cos;
+    const size_t *emp_s, *emp_f, *emp_c;
+    const size_t *col_cnt, *col_fp, *col_cid, *col_off, *col_len, *col_ports;
+    size_t B, np, K, W, sp_cap, one_q, prior_rows;
+    ResWide *sym_acc, *fst_acc, *cos_acc;
+    size_t *abs_s, *abs_f, *abs_c, *raw_s, *raw_f, *raw_c, *sp_buf;
+} SheetBuildCtx;
+
+static void build_sheets_part(void *ctx, size_t core, size_t from, size_t to) {
+    SheetBuildCtx *sc = ctx;
+    const Holarchy *h = sc->h;
+    FiberedResonance *r = sc->r;
+    const Hold *t = &h->hold;
+    const Level *L = &h->lv[0];
+    const Simplex *m = &L->m;
+    size_t B = sc->B, np = sc->np, K = sc->K, W = sc->W;
+    size_t sp_cap = sc->sp_cap, one_q = sc->one_q, prior_rows = sc->prior_rows;
+    ResWide *sym_acc = sc->sym_acc + core * np;
+    ResWide *fst_acc = sc->fst_acc + core * np;
+    ResWide *cos_acc = sc->cos_acc + core * K;
+    size_t *abs_s = sc->abs_s + core * np;
+    size_t *abs_f = sc->abs_f + core * np;
+    size_t *abs_c = sc->abs_c + core * K;
+    size_t *raw_s = sc->raw_s + core * np;
+    size_t *raw_f = sc->raw_f + core * np;
+    size_t *raw_c = sc->raw_c + core * K;
+    size_t *sp_buf = sc->sp_buf + core * sp_cap;
+
+    for (size_t b = from; b < to; b++) {
+        size_t rb = (B > 1) ? hold_bag(t, b, NONE, 0) : one_q;
+        if (!rb) rb = 1;
+        for (size_t p = 0; p < np; p++) {
+            sym_acc[p] = (ResWide)rb * sc->in_sym[p] + (ResWide)one_q * sc->out_sym[p];
+            fst_acc[p] = (ResWide)rb * sc->in_fst[p] + (ResWide)one_q * sc->out_fst[p];
+        }
+        for (size_t c = 0; c < K; c++)
+            cos_acc[c] = (ResWide)rb * sc->in_cos[c] + (ResWide)one_q * sc->out_cos[c];
+
+        if (B > 1 && t->cls) {
+            const Class *cl = &t->cls[b];
+            /* Pass 0: Paying tilt entries (sparse; direct hold_full_bag with zero binary search!). */
+            for (size_t idx = 0; idx < cl->n_tilt; idx++) {
+                size_t u = cl->tilt[idx].sym;
+                if (u >= L->n_units || u >= t->n_sym || !L->unit_node[u]) continue;
+                size_t bag = hold_full_bag(t, cl->tilt[idx]);
+                if (!bag) bag = 1;
+                if (bag == rb) continue;
+                size_t nd = L->unit_node[u];
+                size_t cnt = (h->ended && nd < h->counted_cap && h->ended[nd]) ? h->ended[nd] : 1;
+                size_t len = 0;
+                for (size_t x = nd; x && len < sp_cap; x = L->runs.node[x].parent) sp_buf[len++] = L->runs.node[x].sym;
+                if (!len) continue;
+                size_t first_sym = sp_buf[len - 1];
+                size_t first_p = first_sym < m->port_of_len ? m->port_of[first_sym] : NONE;
+                size_t cid = unit_coset_id(h, u);
+                if (bag > rb) {
+                    ResWide d = (ResWide)cnt * (ResWide)(bag - rb);
+                    if (first_p != NONE) fst_acc[first_p] += d;
+                    for (size_t j = 0; j < len; j++) {
+                        size_t s0 = sp_buf[j];
+                        if (s0 < m->port_of_len && m->port_of[s0] != NONE) sym_acc[m->port_of[s0]] += d;
+                    }
+                    if (cid < K) cos_acc[cid] += d;
+                } else {
+                    ResWide d = (ResWide)cnt * (ResWide)(rb - bag);
+                    if (first_p != NONE) fst_acc[first_p] = fst_acc[first_p] > d ? fst_acc[first_p] - d : 0;
+                    for (size_t j = 0; j < len; j++) {
+                        size_t s0 = sp_buf[j];
+                        if (s0 < m->port_of_len && m->port_of[s0] != NONE) {
+                            size_t sp = m->port_of[s0];
+                            sym_acc[sp] = sym_acc[sp] > d ? sym_acc[sp] - d : 0;
+                        }
+                    }
+                    if (cid < K) cos_acc[cid] = cos_acc[cid] > d ? cos_acc[cid] - d : 0;
+                }
+            }
+            /* Pass 1: Absent columns — g.count cancels algebraically in absent_tilt so every absent column
+             * in sheet b shares one constant bag_abs = floor(span * 2^16 / (held * span + 1))! */
+            if (cl->absent.words && t->n_columns) {
+                size_t den_abs = hold_product(cl->held, t->span, "the class size") + 1;
+                size_t bag_abs = (size_t)(((ResWide)t->span << HOLD_FRACTION) / (ResWide)den_abs);
+                if (!bag_abs) bag_abs = 1;
+                if (bag_abs != rb) {
+                    memset(abs_s, 0, np * sizeof *abs_s);
+                    memset(abs_f, 0, np * sizeof *abs_f);
+                    memset(abs_c, 0, K * sizeof *abs_c);
+                    for (size_t w = 0; w < cl->absent.words; w++) {
+                        span bits = cl->absent.w[w];
+                        while (bits) {
+                            size_t tz = (size_t)__builtin_ctzll(bits);
+                            size_t col = w * SPAN_PLACES + tz;
+                            bits &= bits - 1;
+                            if (col >= t->n_columns) break;
+                            size_t cnt = sc->col_cnt[col];
+                            if (!cnt) continue;
+                            size_t fp = sc->col_fp[col];
+                            if (fp != NONE) abs_f[fp] += cnt;
+                            size_t off = sc->col_off[col], sl = sc->col_len[col];
+                            for (size_t j = 0; j < sl; j++) abs_s[sc->col_ports[off + j]] += cnt;
+                            size_t cid = sc->col_cid[col];
+                            if (cid < K) abs_c[cid] += cnt;
+                        }
+                    }
+                    if (bag_abs > rb) {
+                        size_t diff = bag_abs - rb;
+                        for (size_t p = 0; p < np; p++) {
+                            if (abs_s[p]) sym_acc[p] += (ResWide)abs_s[p] * (ResWide)diff;
+                            if (abs_f[p]) fst_acc[p] += (ResWide)abs_f[p] * (ResWide)diff;
+                        }
+                        for (size_t c = 0; c < K; c++)
+                            if (abs_c[c]) cos_acc[c] += (ResWide)abs_c[c] * (ResWide)diff;
+                    } else {
+                        size_t diff = rb - bag_abs;
+                        for (size_t p = 0; p < np; p++) {
+                            if (abs_s[p]) {
+                                ResWide d = (ResWide)abs_s[p] * (ResWide)diff;
+                                sym_acc[p] = sym_acc[p] > d ? sym_acc[p] - d : 0;
+                            }
+                            if (abs_f[p]) {
+                                ResWide d = (ResWide)abs_f[p] * (ResWide)diff;
+                                fst_acc[p] = fst_acc[p] > d ? fst_acc[p] - d : 0;
+                            }
+                        }
+                        for (size_t c = 0; c < K; c++) {
+                            if (abs_c[c]) {
+                                ResWide d = (ResWide)abs_c[c] * (ResWide)diff;
+                                cos_acc[c] = cos_acc[c] > d ? cos_acc[c] - d : 0;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        res_apportion(sym_acc, np, W, raw_s);
+        res_apportion(fst_acc, np, W, raw_f);
+        res_apportion(cos_acc, K, W, raw_c);
+
+        size_t held = (B > 1 && t->cls) ? t->cls[b].held : prior_rows;
+        size_t h_b = (size_t)(((ResWide)held * (ResWide)W) / (ResWide)(held + prior_rows));
+        for (size_t p = 0; p < np; p++) {
+            sym_acc[p] = (ResWide)(W - h_b) * (ResWide)sc->emp_s[p] + (ResWide)h_b * (ResWide)raw_s[p];
+            fst_acc[p] = (ResWide)(W - h_b) * (ResWide)sc->emp_f[p] + (ResWide)h_b * (ResWide)raw_f[p];
+        }
+        for (size_t c = 0; c < K; c++)
+            cos_acc[c] = (ResWide)(W - h_b) * (ResWide)sc->emp_c[c] + (ResWide)h_b * (ResWide)raw_c[c];
+
+        res_apportion(sym_acc, np, W, r->p_sheet_sym + b * np);
+        res_apportion(fst_acc, np, W, r->p_sheet_first + b * np);
+        res_apportion(cos_acc, K, W, r->p_sheet_coset + b * K);
+        for (size_t p = 0; p < np; p++) {
+            if (!r->p_sheet_sym[b * np + p]) r->p_sheet_sym[b * np + p] = 1;
+            if (!r->p_sheet_first[b * np + p]) r->p_sheet_first[b * np + p] = 1;
+        }
+        for (size_t c = 0; c < K; c++)
+            if (!r->p_sheet_coset[b * K + c]) r->p_sheet_coset[b * K + c] = 1;
+    }
+}
+
 /* Build Dirichlet-shrunk per-sheet bases (ZERO flat Laplace floor -> zero rare-byte singularity!).
- * Runs sparsely in O(U + sum(n_tilt + absent)) (< 15 ms at 32 MiB and 4 GiB). */
+ * Precomputes absent-column metadata once and runs across Crew cores (100% bit-identical). */
 static void build_sheets(Holarchy *h) {
     FiberedResonance *r = &h->res;
     free_sheets(r);
@@ -317,104 +504,66 @@ static void build_sheets(Holarchy *h) {
     for (size_t c = 0; c < K; c++) if (!emp_c[c]) emp_c[c] = 1;
     free(tot_s), free(tot_f), free(tot_c);
 
-    ResWide *sym_acc = nought(np, sizeof *sym_acc);
-    ResWide *fst_acc = nought(np, sizeof *fst_acc);
-    ResWide *cos_acc = nought(K, sizeof *cos_acc);
-    size_t *raw_s = nought(np, sizeof *raw_s);
-    size_t *raw_f = nought(np, sizeof *raw_f);
-    size_t *raw_c = nought(K, sizeof *raw_c);
-    size_t one_q = (size_t)1 << HOLD_FRACTION;
-    size_t prior_rows = res_sheet_prior_rows();
-
-    for (size_t b = 0; b < B; b++) {
-        size_t rb = (B > 1) ? hold_bag(t, b, NONE, 0) : one_q;
-        if (!rb) rb = 1;
-        for (size_t p = 0; p < np; p++) {
-            sym_acc[p] = (ResWide)rb * in_sym[p] + (ResWide)one_q * out_sym[p];
-            fst_acc[p] = (ResWide)rb * in_fst[p] + (ResWide)one_q * out_fst[p];
+    /* Precompute compact column spelling metadata once for O(n_columns) instead of O(B * n_columns). */
+    size_t ncol = (B > 1) ? t->n_columns : 0;
+    size_t *col_cnt = ncol ? nought(ncol, sizeof *col_cnt) : NULL;
+    size_t *col_fp = ncol ? nought(ncol, sizeof *col_fp) : NULL;
+    size_t *col_cid = ncol ? nought(ncol, sizeof *col_cid) : NULL;
+    size_t *col_off = ncol ? nought(ncol, sizeof *col_off) : NULL;
+    size_t *col_len = ncol ? nought(ncol, sizeof *col_len) : NULL;
+    size_t *col_ports = NULL, col_ports_n = 0, col_ports_cap = 0;
+    for (size_t col = 0; col < ncol; col++) {
+        size_t u = t->column[col].sym;
+        if (u >= L->n_units || u >= t->n_sym || !L->unit_node[u]) continue;
+        size_t nd = L->unit_node[u];
+        size_t len = 0;
+        for (size_t x = nd; x && len < sp_cap; x = L->runs.node[x].parent) sp_buf[len++] = L->runs.node[x].sym;
+        if (!len) continue;
+        col_cnt[col] = (h->ended && nd < h->counted_cap && h->ended[nd]) ? h->ended[nd] : 1;
+        size_t first_sym = sp_buf[len - 1];
+        col_fp[col] = first_sym < m->port_of_len ? m->port_of[first_sym] : NONE;
+        col_cid[col] = unit_coset_id(h, u);
+        col_off[col] = col_ports_n;
+        col_ports = room_for(col_ports, &col_ports_cap, col_ports_n + len, sizeof *col_ports);
+        size_t pl = 0;
+        for (size_t j = 0; j < len; j++) {
+            size_t s0 = sp_buf[j];
+            if (s0 < m->port_of_len && m->port_of[s0] != NONE) col_ports[col_ports_n + pl++] = m->port_of[s0];
         }
-        for (size_t c = 0; c < K; c++)
-            cos_acc[c] = (ResWide)rb * in_cos[c] + (ResWide)one_q * out_cos[c];
-
-        if (B > 1 && t->cls) {
-            const Class *cl = &t->cls[b];
-            for (size_t pass = 0; pass < (1 + 1); pass++) {
-                size_t n_iter = pass ? (cl->absent.words * SPAN_PLACES) : cl->n_tilt;
-                for (size_t idx = 0; idx < n_iter; ) {
-                    size_t u = NONE;
-                    if (!pass) {
-                        u = cl->tilt[idx++].sym;
-                    } else {
-                        size_t w = idx / SPAN_PLACES;
-                        span bits = cl->absent.w[w] >> (idx % SPAN_PLACES);
-                        if (!bits) { idx = (w + 1) * SPAN_PLACES; continue; }
-                        size_t tz = (size_t)__builtin_ctzll(bits);
-                        size_t col = idx + tz;
-                        idx = col + 1;
-                        if (col >= t->n_columns) break;
-                        u = t->column[col].sym;
-                    }
-                    if (u >= L->n_units || u >= t->n_sym || !L->unit_node[u]) continue;
-                    size_t bag = hold_bag(t, b, u, 0);
-                    if (!bag) bag = 1;
-                    if (bag == rb) continue;
-                    size_t nd = L->unit_node[u];
-                    size_t cnt = (h->ended && nd < h->counted_cap && h->ended[nd]) ? h->ended[nd] : 1;
-                    size_t len = 0;
-                    for (size_t x = nd; x && len < sp_cap; x = L->runs.node[x].parent) sp_buf[len++] = L->runs.node[x].sym;
-                    if (!len) continue;
-                    size_t first_sym = sp_buf[len - 1];
-                    size_t first_p = first_sym < m->port_of_len ? m->port_of[first_sym] : NONE;
-                    size_t cid = unit_coset_id(h, u);
-                    if (bag > rb) {
-                        ResWide d = (ResWide)cnt * (ResWide)(bag - rb);
-                        if (first_p != NONE) fst_acc[first_p] += d;
-                        for (size_t j = 0; j < len; j++) {
-                            size_t s0 = sp_buf[j];
-                            if (s0 < m->port_of_len && m->port_of[s0] != NONE) sym_acc[m->port_of[s0]] += d;
-                        }
-                        if (cid < K) cos_acc[cid] += d;
-                    } else {
-                        ResWide d = (ResWide)cnt * (ResWide)(rb - bag);
-                        if (first_p != NONE) fst_acc[first_p] = fst_acc[first_p] > d ? fst_acc[first_p] - d : 0;
-                        for (size_t j = 0; j < len; j++) {
-                            size_t s0 = sp_buf[j];
-                            if (s0 < m->port_of_len && m->port_of[s0] != NONE) {
-                                size_t sp = m->port_of[s0];
-                                sym_acc[sp] = sym_acc[sp] > d ? sym_acc[sp] - d : 0;
-                            }
-                        }
-                        if (cid < K) cos_acc[cid] = cos_acc[cid] > d ? cos_acc[cid] - d : 0;
-                    }
-                }
-            }
-        }
-
-        res_apportion(sym_acc, np, W, raw_s);
-        res_apportion(fst_acc, np, W, raw_f);
-        res_apportion(cos_acc, K, W, raw_c);
-
-        size_t held = (B > 1 && t->cls) ? t->cls[b].held : prior_rows;
-        size_t h_b = (size_t)(((ResWide)held * (ResWide)W) / (ResWide)(held + prior_rows));
-        for (size_t p = 0; p < np; p++) {
-            sym_acc[p] = (ResWide)(W - h_b) * (ResWide)emp_s[p] + (ResWide)h_b * (ResWide)raw_s[p];
-            fst_acc[p] = (ResWide)(W - h_b) * (ResWide)emp_f[p] + (ResWide)h_b * (ResWide)raw_f[p];
-        }
-        for (size_t c = 0; c < K; c++)
-            cos_acc[c] = (ResWide)(W - h_b) * (ResWide)emp_c[c] + (ResWide)h_b * (ResWide)raw_c[c];
-
-        res_apportion(sym_acc, np, W, r->p_sheet_sym + b * np);
-        res_apportion(fst_acc, np, W, r->p_sheet_first + b * np);
-        res_apportion(cos_acc, K, W, r->p_sheet_coset + b * K);
-        for (size_t p = 0; p < np; p++) {
-            if (!r->p_sheet_sym[b * np + p]) r->p_sheet_sym[b * np + p] = 1;
-            if (!r->p_sheet_first[b * np + p]) r->p_sheet_first[b * np + p] = 1;
-        }
-        for (size_t c = 0; c < K; c++)
-            if (!r->p_sheet_coset[b * K + c]) r->p_sheet_coset[b * K + c] = 1;
+        col_len[col] = pl;
+        col_ports_n += pl;
     }
-    free(sp_buf), free(sym_acc), free(fst_acc), free(cos_acc);
-    free(raw_s), free(raw_f), free(raw_c), free(emp_s), free(emp_f), free(emp_c);
+    free(sp_buf);
+
+    size_t cores = h->hold.crew ? crew_size(h->hold.crew) : 1;
+    if (!cores) cores = 1;
+    SheetBuildCtx sc = {
+        .h = h, .r = r,
+        .in_sym = in_sym, .out_sym = out_sym,
+        .in_fst = in_fst, .out_fst = out_fst,
+        .in_cos = in_cos, .out_cos = out_cos,
+        .emp_s = emp_s, .emp_f = emp_f, .emp_c = emp_c,
+        .col_cnt = col_cnt, .col_fp = col_fp, .col_cid = col_cid,
+        .col_off = col_off, .col_len = col_len, .col_ports = col_ports,
+        .B = B, .np = np, .K = K, .W = W, .sp_cap = sp_cap,
+        .one_q = (size_t)1 << HOLD_FRACTION, .prior_rows = res_sheet_prior_rows(),
+        .sym_acc = nought(cores * np, sizeof *sc.sym_acc),
+        .fst_acc = nought(cores * np, sizeof *sc.fst_acc),
+        .cos_acc = nought(cores * K, sizeof *sc.cos_acc),
+        .abs_s = nought(cores * np, sizeof *sc.abs_s),
+        .abs_f = nought(cores * np, sizeof *sc.abs_f),
+        .abs_c = nought(cores * K, sizeof *sc.abs_c),
+        .raw_s = nought(cores * np, sizeof *sc.raw_s),
+        .raw_f = nought(cores * np, sizeof *sc.raw_f),
+        .raw_c = nought(cores * K, sizeof *sc.raw_c),
+        .sp_buf = nought(cores * sp_cap, sizeof *sc.sp_buf),
+    };
+    crew_run(h->hold.crew, B, build_sheets_part, &sc);
+    free(sc.sym_acc), free(sc.fst_acc), free(sc.cos_acc);
+    free(sc.abs_s), free(sc.abs_f), free(sc.abs_c);
+    free(sc.raw_s), free(sc.raw_f), free(sc.raw_c), free(sc.sp_buf);
+    free(col_cnt), free(col_fp), free(col_cid), free(col_off), free(col_len), free(col_ports);
+    free(emp_s), free(emp_f), free(emp_c);
     free(in_sym), free(out_sym), free(in_fst), free(out_fst), free(in_cos), free(out_cos);
 
     ResWide *gs = nought(np, sizeof *gs);
@@ -461,42 +610,58 @@ static void build_macro_basins(Holarchy *h) {
     if (B <= M_cap) {
         for (size_t b = 0; b < B; b++) r->basin_of[b] = b;
     } else {
-        /* 1. Extract top-32 positive-lift signature units per fine shard. */
+        /* 1. Compute corpus-wide positive-lift document frequency FIRST so top-32 shard signatures
+         *    exclusively select shared discriminating vocabulary (2 <= df <= B/2) by exact TF-IDF,
+         *    never wasting slots on single-shard hapax tokens. */
         size_t *sig_off = nought(B + 1, sizeof *sig_off);
         size_t *sig_u = nought(B * sig_cap + 1, sizeof *sig_u);
         size_t *sig_w = nought(B * sig_cap + 1, sizeof *sig_w);
         size_t *df = nought(U, sizeof *df);
+        for (size_t b = 0; b < B; b++) {
+            const Class *cl = &t->cls[b];
+            for (size_t i = 0; i < cl->n_tilt; i++) {
+                size_t u = cl->tilt[i].sym;
+                if (u >= U || u >= t->n_sym || !L->unit_node[u]) continue;
+                if (u == r->idle_unit || unit_is_sep(h, u) || unit_is_rest(h, u)) continue;
+                if (cl->tilt[i].num > cl->tilt[i].den) df[u]++;
+            }
+        }
         size_t tot_sig = 0;
         for (size_t b = 0; b < B; b++) {
             const Class *cl = &t->cls[b];
             size_t loc_u[(size_t)1 << (1 + 1 + 1 + 1 + 1)];
             size_t loc_w[(size_t)1 << (1 + 1 + 1 + 1 + 1)];
+            size_t loc_sc[(size_t)1 << (1 + 1 + 1 + 1 + 1)];
             size_t nl = 0;
             for (size_t i = 0; i < cl->n_tilt; i++) {
                 size_t u = cl->tilt[i].sym;
                 if (u >= U || u >= t->n_sym || !L->unit_node[u]) continue;
                 if (u == r->idle_unit || unit_is_sep(h, u) || unit_is_rest(h, u)) continue;
                 if (cl->tilt[i].num <= cl->tilt[i].den) continue;
+                if (df[u] < (1 + 1) || (df[u] << 1) > B) continue;
                 size_t bag = hold_bag(t, b, u, 0);
                 if (bag <= one_q) continue;
                 size_t ex = sat_sheet(bag) - one_q;
+                size_t sc = (ex >> (HOLD_FRACTION >> 1)) * (B / df[u]) + 1;
                 if (nl < sig_cap) {
-                    loc_u[nl] = u, loc_w[nl] = ex, nl++;
+                    loc_u[nl] = u, loc_w[nl] = ex, loc_sc[nl] = sc, nl++;
                 } else {
                     size_t mi = 0;
-                    for (size_t j = 1; j < nl; j++) if (loc_w[j] < loc_w[mi]) mi = j;
-                    if (ex > loc_w[mi]) loc_u[mi] = u, loc_w[mi] = ex;
+                    for (size_t j = 1; j < nl; j++) if (loc_sc[j] < loc_sc[mi]) mi = j;
+                    if (sc > loc_sc[mi]) loc_u[mi] = u, loc_w[mi] = ex, loc_sc[mi] = sc;
                 }
             }
             sig_off[b] = tot_sig;
             for (size_t j = 0; j < nl; j++) {
                 sig_u[tot_sig] = loc_u[j];
                 sig_w[tot_sig] = loc_w[j];
-                df[loc_u[j]]++;
                 tot_sig++;
             }
         }
         sig_off[B] = tot_sig;
+        /* Recompute signature-level df for exact inverted-index sizing. */
+        memset(df, 0, U * sizeof *df);
+        for (size_t k = 0; k < tot_sig; k++) df[sig_u[k]]++;
 
         /* 2. Build sparse inverted index for discriminating units (2 <= df <= B/2). */
         size_t *inv_off = nought(U + 1, sizeof *inv_off);
@@ -517,17 +682,27 @@ static void build_macro_basins(Holarchy *h) {
         }
         free(inv_cur);
 
-        /* 3. Deterministic farthest-first medoid seeding across B shards. */
+        /* 3. Deterministic coverage-weighted farthest-first hub seeding across B shards
+         *    (selects dense, high-mass distinct regimes rather than tiny zero-overlap outliers). */
         size_t *seeds = nought(M, sizeof *seeds);
         bool *is_seed = nought(B, sizeof *is_seed);
+        size_t *hub = nought(B, sizeof *hub);
         size_t *max_sim = nought(B, sizeof *max_sim);
         size_t *tmp_sim = nought(B, sizeof *tmp_sim);
         size_t *touched = nought(B, sizeof *touched);
-        size_t s0 = 0, best_h = 0;
         for (size_t b = 0; b < B; b++) {
-            if (sig_off[b + 1] > sig_off[b] && t->cls[b].held >= best_h) {
-                if (t->cls[b].held > best_h || !best_h) best_h = t->cls[b].held, s0 = b;
+            size_t deg = 0;
+            for (size_t k = sig_off[b]; k < sig_off[b + 1]; k++) {
+                size_t u = sig_u[k];
+                if (df[u] >= (1 + 1) && (df[u] << 1) <= B) deg += df[u] - 1;
             }
+            hub[b] = deg;
+        }
+        size_t s0 = 0;
+        ResWide best_hub = 0;
+        for (size_t b = 0; b < B; b++) {
+            ResWide sc = (ResWide)(hub[b] + 1) * (ResWide)(t->cls[b].held + 1);
+            if (sig_off[b + 1] > sig_off[b] && sc > best_hub) best_hub = sc, s0 = b;
         }
         seeds[0] = s0, is_seed[s0] = true;
         for (size_t m = 1; m < M; m++) {
@@ -547,24 +722,27 @@ static void build_macro_basins(Holarchy *h) {
                 if (tmp_sim[b] > max_sim[b]) max_sim[b] = tmp_sim[b];
                 tmp_sim[b] = 0;
             }
-            size_t best_b = NONE, best_sim = NONE, best_held = 0;
+            size_t best_b = NONE;
+            ResWide best_sc = 0;
             size_t min_sig = 1 + 1 + 1 + 1;
             for (size_t pass = 0; pass < (1 + 1) && best_b == NONE; pass++) {
                 for (size_t b = 0; b < B; b++) {
                     if (is_seed[b]) continue;
                     size_t slen = sig_off[b + 1] - sig_off[b];
                     if (!pass && slen < min_sig) continue;
-                    size_t sm = max_sim[b], hl = t->cls[b].held;
-                    if (best_b == NONE || sm < best_sim || (sm == best_sim && hl > best_held))
-                        best_b = b, best_sim = sm, best_held = hl;
+                    ResWide num = (ResWide)(hub[b] + 1) * (ResWide)(t->cls[b].held + 1);
+                    ResWide den = (ResWide)max_sim[b] + 1;
+                    ResWide sc = num / den;
+                    if (best_b == NONE || sc > best_sc) best_b = b, best_sc = sc;
                 }
             }
             if (best_b == NONE) { M = m; break; }
             seeds[m] = best_b, is_seed[best_b] = true;
         }
-        free(is_seed), free(max_sim), free(tmp_sim), free(touched);
+        free(is_seed), free(hub), free(max_sim), free(tmp_sim), free(touched);
 
-        /* 4. Initial assignment to nearest medoid seed via sparse inverted index. */
+        /* 4. Initial assignment to nearest medoid seed (zero-overlap shards stay unassigned on iter 0
+         *    so orphan shards never pollute M00's centroid). */
         size_t *b_score = nought(B * M, sizeof *b_score);
         for (size_t m = 0; m < M; m++) {
             size_t s = seeds[m];
@@ -577,16 +755,17 @@ static void build_macro_basins(Holarchy *h) {
             }
         }
         for (size_t b = 0; b < B; b++) {
-            size_t best_m = b % M, best_v = 0;
+            size_t best_m = NONE, best_v = 0;
             for (size_t m = 0; m < M; m++) {
                 size_t v = b_score[b * M + m];
                 if (v > best_v) best_v = v, best_m = m;
             }
             r->basin_of[b] = best_m;
         }
+        for (size_t m = 0; m < M; m++) r->basin_of[seeds[m]] = m;
         free(b_score), free(seeds), free(inv_off), free(inv_b);
 
-        /* 5. Three passes of exact sparse centroid coagulation + Hold.trans episode continuity. */
+        /* 5. Five passes of exact sparse centroid coagulation + Hold.trans episode continuity. */
         size_t cent_cap = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1); /* 128 top units/basin */
         size_t *acc_u = nought(U, sizeof *acc_u);
         size_t *acc_mark = nought(U, sizeof *acc_mark);
@@ -600,7 +779,7 @@ static void build_macro_basins(Holarchy *h) {
         size_t *u_m_wt = nought(M * cent_cap + 1, sizeof *u_m_wt);
         ResWide *m_sc = nought(M, sizeof *m_sc);
         size_t mark_gen = 1;
-        for (size_t iter = 0; iter < (1 + 1 + 1); iter++) {
+        for (size_t iter = 0; iter < (1 + 1 + 1 + 1 + 1); iter++) {
             size_t tot_c = 0;
             memset(u_m_cnt, 0, U * sizeof *u_m_cnt);
             for (size_t m = 0; m < M; m++) {
@@ -668,7 +847,7 @@ static void build_macro_basins(Holarchy *h) {
                             size_t tz = (size_t)__builtin_ctzll(bits);
                             size_t col = w0 * SPAN_PLACES + tz;
                             bits &= bits - 1;
-                            if (col < B && col != b)
+                            if (col < B && col != b && r->basin_of[col] < M)
                                 m_sc[r->basin_of[col]] += (ResWide)t->trans.count[idx] << (HOLD_FRACTION >> 1);
                             idx++;
                         }
@@ -684,6 +863,7 @@ static void build_macro_basins(Holarchy *h) {
             memcpy(r->basin_of, next_basin, B * sizeof *r->basin_of);
             free(next_basin);
         }
+        for (size_t b = 0; b < B; b++) if (r->basin_of[b] >= M) r->basin_of[b] = 0;
         free(acc_u), free(acc_mark), free(u_list), free(c_u), free(c_w), free(c_off);
         free(u_m_off), free(u_m_cnt), free(u_m_id), free(u_m_wt), free(m_sc);
         free(sig_off), free(sig_u), free(sig_w), free(df);
@@ -1513,13 +1693,13 @@ void resonance_observe_unit(Holarchy *h, size_t unit) {
         size_t *lik = nought(r->n_sheets, sizeof *lik);
         for (size_t b = 0; b < r->n_sheets; b++) lik[b] = sat_sheet(hold_bag(t, b, unit, 0));
         sheet_carry_step(r, r->mu_unit, lik, m->wave, r->mu_unit);
-        memcpy(r->mu_live, r->mu_unit, r->n_sheets * sizeof *r->mu_live);
         free(lik);
         if (r->n_macro > 1 && r->mu_macro) {
             size_t mlik[(size_t)1 << (1 + 1 + 1 + 1 + 1)];
             macro_unit_liks(r, unit, mlik);
             vec_carry_step(r->w_macro_prior, r->n_macro, res_max_eps_den(), r->mu_macro, mlik, m->wave, r->mu_macro);
         }
+        fiber_couple(r, m->wave);
         size_t cur_sh = res_argmax(r->mu_live, r->n_sheets);
         if (cur_sh != r->last_sheet) r->sheet_switches++, r->last_sheet = cur_sh;
     }
@@ -1978,7 +2158,7 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
             size_t n_act = 0;
             ResWide act_sum = 0;
             for (size_t b = 0; b < r->n_sheets; b++) {
-                size_t mb = r->mu_unit[b];
+                size_t mb = r->mu_live[b];
                 if (mb < thresh) continue;
                 if (n_act < max_act) {
                     act_b[n_act] = b, act_w[n_act] = mb, n_act++;
@@ -2130,7 +2310,7 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
         size_t *p0 = nought(np, sizeof *p0);
         for (size_t p = 0; p < np; p++) p0_w[p] = (ResWide)W * (ResWide)r->p_glob_first[p];
         for (size_t b = 0; b < B; b++) {
-            size_t mb = r->mu_unit[b];
+            size_t mb = r->mu_live[b];
             if (!mb) continue;
             ResWide coef = (ResWide)(ed - 1) * (ResWide)mb;
             const size_t *row = r->p_sheet_first + b * np;
@@ -2156,8 +2336,8 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
         for (size_t p = 0; p < np; p++) {
             if (!drive[p]) continue;
             size_t pv = (p0[p] + r->p_glob_first[p]) >> 1;
-            if (!pv) pv = 1;
-            gc[p] = (gc[p] * (ResWide)pv) / (ResWide)r->p_glob_first[p];
+            size_t lf = sat_byte(pv ? pv : 1, r->p_glob_first[p]);
+            gc[p] = (gc[p] * (ResWide)lf) >> HOLD_FRACTION;
             if (!gc[p]) gc[p] = 1;
         }
         free(p0_w), free(p0);
@@ -2289,6 +2469,7 @@ void resonance_io(Io *io, Holarchy *h) {
                 memcpy(r->mu_macro, saved_mu_m, saved_m * sizeof *r->mu_macro);
             free(saved_mu_m);
         }
+        fiber_couple(r, h->lv[0].m.wave);
         if (r->live_ready && saved_eps) build_live(h, res_live_ep_cap());
         r->target_unit = saved_target;
         r->close_unit = saved_close;

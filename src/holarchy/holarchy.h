@@ -388,7 +388,7 @@ typedef struct Registers {
     size_t laminar_fast, laminar_total;
     bool *seen_sym;
     size_t snap_edges_n, snap_cross_n, snap_role_n, snap_cond_n, snap_sec_n;
-    BitField edge_born;
+    BitField edge_born, sec_flip;
 } Registers;
 void holarchy_registers_init(Registers *r, Holarchy *h);
 void holarchy_registers_free(Registers *r);
