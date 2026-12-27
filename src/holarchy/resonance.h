@@ -88,8 +88,12 @@ typedef struct {
     bool up_cached;           /* true once mid-unit post-sep upper cache is populated */
 
     /* Equation 2 Chart 4: Fibered Live Pointed Levy-Area Contact (src/transport/live.c) */
-    Live live;                /* post-operator entity return receptor */
+    Live live;                /* post-operator entity return receptor (fine cosets) */
+    Live live_coarse;         /* post-operator entity return fallback (coarse structural landmarks) */
     Live live_op;             /* post-cue opening-landmark pointer receptor */
+    size_t *coarse_ops;       /* distinct closing-operator unit IDs indexed in live_coarse */
+    Evidence *coarse_ev;      /* Mode-1 positive vs negative trigger evidence per coarse_ops[i] */
+    size_t n_coarse_ops, coarse_ops_cap;
     size_t live_k;            /* coset count K captured when Live was built */
     size_t live_coincide;     /* landmark ID for recurrence coincidence */
     size_t live_rest;         /* landmark ID for episode/clause rest boundary */

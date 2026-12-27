@@ -1,5 +1,5 @@
 /* resonance.c: Modality-agnostic Fibered Lubricity + Grand Canonical Cross-Partial Resonance.
- * Formally verified in HolonicsResearch.HNN.FiberedResonance (17 Lean 4 theorems).
+ * Formally verified in HolonicsResearch.HNN.FiberedResonance (30 Lean 4 theorems).
  * Zero floats, zero signed types, zero fixed-width types, zero bare numeric literals > 1. */
 #include "holarchy/holarchy.h"
 #include <stdlib.h>
@@ -233,7 +233,10 @@ void resonance_free(FiberedResonance *r) {
     free(r->up_ord_unit), free(r->up_ord_cells), free(r->up_str_unit), free(r->up_str_cells);
     free(r->last_low_p), free(r->last_ord_p), free(r->last_str_p);
     live_free(&r->live);
+    live_free(&r->live_coarse);
     live_free(&r->live_op);
+    free(r->coarse_ops), free(r->coarse_ev);
+    r->coarse_ops = NULL, r->coarse_ev = NULL, r->n_coarse_ops = r->coarse_ops_cap = 0;
     free(r->op_unit_map), free(r->op_coset_map), free(r->op_close_map);
     free(r->ep_units), free(r->rel_pool), free(r->rel_off);
     memset(r, 0, sizeof *r);
@@ -823,7 +826,7 @@ static void build_macro_basins(Holarchy *h) {
                 size_t bag = tilt_ratio_q16(cl->tilt[i].num, cl->tilt[i].den);
                 if (bag <= one_q) continue;
                 size_t ex = sat_sheet(bag) - one_q;
-                size_t sc = (ex >> (HOLD_FRACTION >> 1)) * (B / df[u]) + 1;
+                size_t sc = (ex >> (HOLD_FRACTION >> 1)) * hold_places(B / df[u]) + 1;
                 if (nl < sig_cap) {
                     loc_u[nl] = u, loc_w[nl] = ex, loc_sc[nl] = sc, nl++;
                 } else {
@@ -891,7 +894,7 @@ static void build_macro_basins(Holarchy *h) {
             for (size_t k = sig_off[prev]; k < sig_off[prev + 1]; k++) {
                 size_t u = sig_u[k];
                 if (df[u] < (1 + 1) || (df[u] << 1) > B) continue;
-                size_t idf = B / df[u];
+                size_t idf = hold_places(B / df[u]);
                 for (size_t p = inv_off[u]; p < inv_off[u + 1]; p++) {
                     size_t b = inv_b[p];
                     if (!tmp_sim[b]) touched[nt++] = b;
@@ -930,7 +933,7 @@ static void build_macro_basins(Holarchy *h) {
             for (size_t k = sig_off[s]; k < sig_off[s + 1]; k++) {
                 size_t u = sig_u[k];
                 if (df[u] < (1 + 1) || (df[u] << 1) > B) continue;
-                size_t idf = B / df[u];
+                size_t idf = hold_places(B / df[u]);
                 for (size_t p = inv_off[u]; p < inv_off[u + 1]; p++)
                     b_score[inv_b[p] * M + m] += idf;
             }
@@ -984,7 +987,7 @@ static void build_macro_basins(Holarchy *h) {
                 size_t nt = 0;
                 for (size_t i = 0; i < nu; i++) {
                     size_t u = u_list[i];
-                    size_t wv = ((acc_u[u] << (HOLD_FRACTION >> 1)) / b_mass) * (B / df[u]);
+                    size_t wv = ((acc_u[u] << (HOLD_FRACTION >> 1)) / b_mass) * hold_places(B / df[u]);
                     if (!wv) wv = 1;
                     if (nt < cent_cap) {
                         top_u[nt] = u, top_w[nt] = wv, nt++;
@@ -1235,6 +1238,23 @@ typedef struct {
     size_t nu_v, cu_v, nc_v, cc_v, ncl_v, ccl_v;
 } LiveBuildCtx;
 
+static size_t coarse_op_slot(FiberedResonance *r, size_t op, bool create) {
+    size_t cap_ops = r->live_k;
+    for (size_t i = 0; i < r->n_coarse_ops; i++)
+        if (r->coarse_ops[i] == op) return i;
+    if (!create || r->n_coarse_ops >= cap_ops) return NONE;
+    if (r->n_coarse_ops >= r->coarse_ops_cap) {
+        size_t old_cap = r->coarse_ops_cap;
+        r->coarse_ops = room_for(r->coarse_ops, &r->coarse_ops_cap, r->n_coarse_ops + 1, sizeof *r->coarse_ops);
+        size_t ev_cap = old_cap;
+        r->coarse_ev = nought_for(r->coarse_ev, &ev_cap, r->coarse_ops_cap, sizeof *r->coarse_ev);
+    }
+    size_t slot = r->n_coarse_ops++;
+    r->coarse_ops[slot] = op;
+    r->coarse_ev[slot] = (Evidence){0};
+    return slot;
+}
+
 static bool train_live_episode(Holarchy *h, LiveBuildCtx *bc, const size_t *ep, size_t elen,
                                size_t *pl_rel, size_t per_place_cap, bool *paired_out) {
     FiberedResonance *r = &h->res;
@@ -1277,15 +1297,21 @@ static bool train_live_episode(Holarchy *h, LiveBuildCtx *bc, const size_t *ep, 
         size_t ep_lm_th = c_op >> 1;
         if (ep_lm_th < bc->min_op) ep_lm_th = bc->min_op;
 
-        size_t n_ent = 0;
+        size_t op_slot = coarse_op_slot(r, op, true);
+        size_t n_ent = 0, cn = 0;
+        bc->oprow[cn++] = r->live_rest;
         for (size_t j = 0; j <= q; j++) {
             size_t u = ep[j];
+            size_t ctok = 0;
             if (u == cue) {
                 bc->prow[j] = r->live_coincide;
+                ctok = r->live_coincide;
             } else if (unit_is_rest(h, u)) {
                 bc->prow[j] = r->live_rest;
+                ctok = r->live_rest;
             } else if (unit_is_sep(h, u) || unit_count(h, u) >= ep_lm_th) {
                 bc->prow[j] = 1 + unit_coset_id(h, u);
+                ctok = (j == q - 1 && op_slot != NONE) ? (1 + op_slot) : r->live_other;
             } else {
                 size_t slot = NONE;
                 for (size_t s0 = 0; s0 < n_ent; s0++)
@@ -1294,10 +1320,22 @@ static bool train_live_episode(Holarchy *h, LiveBuildCtx *bc, const size_t *ep, 
                     slot = n_ent < bc->max_slots ? n_ent++ : (n_ent - 1);
                     bc->ent_u[slot] = u;
                 }
-                bc->prow[j] = r->live_first_ent + ((bc->rel_done + slot) % bc->max_slots);
+                size_t ent_id = r->live_first_ent + ((bc->rel_done + slot) % bc->max_slots);
+                bc->prow[j] = ent_id;
+                ctok = ent_id;
             }
+            /* Collapse contiguous interior landmarks/rests into a single structural bridge so every
+             * participant keeps its exact (-REST, +LM) / (-LM, +REST) boundary orientation regardless
+             * of intervening clause length or fine coset splitting. */
+            if (ctok == r->live_other && cn && bc->oprow[cn - 1] == r->live_other) continue;
+            if (ctok == r->live_rest && cn && bc->oprow[cn - 1] == r->live_rest) continue;
+            bc->oprow[cn++] = ctok;
         }
         live_hear(&r->live, bc->prow, q + 1);
+        if (op_slot != NONE && cn >= (1 + 1 + 1)) {
+            live_hear(&r->live_coarse, bc->oprow, cn);
+            witness(&r->coarse_ev[op_slot], true, false);
+        }
         if (q + 1 < elen && unit_is_sep(h, ep[q + 1]))
             pair_vote_add(&bc->cl_votes, &bc->ncl_v, &bc->ccl_v, op, ep[q + 1]);
         bc->rel_done++;
@@ -1344,7 +1382,10 @@ static bool train_live_episode(Holarchy *h, LiveBuildCtx *bc, const size_t *ep, 
 static void build_live(Holarchy *h, size_t max_rel_eps) {
     FiberedResonance *r = &h->res;
     live_free(&r->live);
+    live_free(&r->live_coarse);
     live_free(&r->live_op);
+    free(r->coarse_ops), free(r->coarse_ev);
+    r->coarse_ops = NULL, r->coarse_ev = NULL, r->n_coarse_ops = r->coarse_ops_cap = 0;
     free(r->op_unit_map), free(r->op_coset_map), free(r->op_close_map);
     r->op_unit_map = r->op_coset_map = r->op_close_map = NULL;
     r->n_op_unit = r->n_op_coset = r->n_op_close = 0;
@@ -1365,10 +1406,12 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
     size_t seed_n = r->live_first_ent + max_slots;
 
     live_preserve(&r->live, 1 + 1, false);
+    live_preserve(&r->live_coarse, 1 + 1, false);
     live_preserve(&r->live_op, 1 + 1, false);
     size_t *seed = nought(seed_n, sizeof *seed);
     for (size_t k = 0; k < seed_n; k++) seed[k] = k;
     live_hear(&r->live, seed, seed_n);
+    live_hear(&r->live_coarse, seed, seed_n);
     live_hear(&r->live_op, seed, seed_n);
     free(seed);
 
@@ -1376,7 +1419,7 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
     size_t *ep = nought(ep_cap, sizeof *ep);
     LiveBuildCtx bc = {
         .prow = nought(ep_cap, sizeof *bc.prow),
-        .oprow = nought(ep_cap, sizeof *bc.oprow),
+        .oprow = nought(ep_cap + 1 + 1, sizeof *bc.oprow),
         .ent_u = nought(max_slots, sizeof *bc.ent_u),
         .ep_cap = ep_cap,
         .max_slots = max_slots,
@@ -1466,6 +1509,101 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
         if (n_places <= max_gen) break;
     }
 
+    /* Mode-1 Negative Audit Pass: score every registered coarse_ops[] against Mode-1 non-return
+     * prose triggers across Hold so prose function words (in, to, of, the, is) accumulate exact
+     * losses and fail preserve(coarse_ev[slot]) while genuine closing operators survive cleanly. */
+    if (r->n_coarse_ops) {
+        size_t neg_heard = 0;
+        for (size_t p = 0; p < n_places; p++) {
+            size_t len = p < t->n_place ? t->place[p].n : t->n_seq;
+            const size_t *seq = p < t->n_place ? t->place[p].seq : t->seq;
+            if (!len) continue;
+            size_t i = 0;
+            while (i < len) {
+                size_t elen = 0, rests = 0;
+                while (i < len && elen < ep_cap) {
+                    size_t u = seq[i++];
+                    if (u == r->idle_unit) continue;
+                    ep[elen++] = u;
+                    if (unit_is_rest(h, u)) {
+                        rests++;
+                        if (rests >= (1 + 1 + 1 + 1) && elen >= (1 + 1 + 1 + 1)) break;
+                    }
+                }
+                if (elen < (1 + 1 + 1 + 1)) continue;
+                for (size_t q = 1 + 1 + 1; q < elen; q++) {
+                    size_t op = ep[q - 1];
+                    size_t op_slot = coarse_op_slot(r, op, false);
+                    if (op_slot == NONE) continue;
+                    size_t cue = ep[q - (1 + 1)];
+                    size_t ans = ep[q];
+                    if (unit_is_sep(h, cue) || unit_is_rest(h, cue) ||
+                        unit_is_sep(h, op) || unit_is_rest(h, op))
+                        continue;
+                    size_t c_cue = unit_count(h, cue), c_op = unit_count(h, op);
+                    if (c_op < bc.min_op || c_op < (c_cue << 1)) continue;
+                    size_t cue_first = NONE;
+                    bool rest_between = false;
+                    for (size_t j = 0; j + (1 + 1) < q; j++) {
+                        if (ep[j] == cue && cue_first == NONE) cue_first = j;
+                        if (cue_first != NONE && unit_is_rest(h, ep[j])) rest_between = true;
+                    }
+                    if (cue_first == NONE || !rest_between) continue;
+                    bool is_pos = false;
+                    if (ans != cue && !unit_is_sep(h, ans) && !unit_is_rest(h, ans) &&
+                        c_op >= (unit_count(h, ans) << 1)) {
+                        size_t ans_first = NONE;
+                        for (size_t j = 0; j + (1 + 1) < q; j++)
+                            if (ep[j] == ans) { ans_first = j; break; }
+                        if (ans_first != NONE) {
+                            for (size_t j = ans_first + 1; j < q - (1 + 1); j++)
+                                if (unit_is_rest(h, ep[j])) { is_pos = true; break; }
+                        }
+                    }
+                    if (!is_pos) {
+                        witness(&r->coarse_ev[op_slot], false, true);
+                        if (neg_heard < max_gen) {
+                            size_t n_ent = 0, cn = 0, lm_th = c_op >> 1;
+                            if (lm_th < bc.min_op) lm_th = bc.min_op;
+                            bc.oprow[cn++] = r->live_rest;
+                            for (size_t j = 0; j < q; j++) {
+                                size_t u = ep[j], ctok = 0;
+                                if (u == cue) ctok = r->live_coincide;
+                                else if (unit_is_rest(h, u)) ctok = r->live_rest;
+                                else if (j == q - 1) ctok = 1 + op_slot;
+                                else if (unit_is_sep(h, u) || unit_count(h, u) >= lm_th) ctok = r->live_other;
+                                else {
+                                    size_t slot = NONE;
+                                    for (size_t s0 = 0; s0 < n_ent; s0++)
+                                        if (bc.ent_u[s0] == u) { slot = s0; break; }
+                                    if (slot == NONE) {
+                                        slot = n_ent < max_slots ? n_ent++ : (n_ent - 1);
+                                        bc.ent_u[slot] = u;
+                                    }
+                                    ctok = r->live_first_ent + ((neg_heard + slot) % max_slots);
+                                }
+                                if (ctok == r->live_other && cn && bc.oprow[cn - 1] == r->live_other) continue;
+                                if (ctok == r->live_rest && cn && bc.oprow[cn - 1] == r->live_rest) continue;
+                                bc.oprow[cn++] = ctok;
+                            }
+                            /* Append an entity slot absent from prefix -> exact Silence witness in live.c! */
+                            size_t sil = r->live_first_ent + ((neg_heard + max_slots - 1) % max_slots);
+                            for (size_t off = 0; off < max_slots; off++) {
+                                size_t cand = r->live_first_ent + ((neg_heard + max_slots - 1 - off) % max_slots);
+                                bool used = false;
+                                for (size_t j = 0; j < cn; j++) if (bc.oprow[j] == cand) { used = true; break; }
+                                if (!used) { sil = cand; break; }
+                            }
+                            bc.oprow[cn++] = sil;
+                            live_hear(&r->live_coarse, bc.oprow, cn);
+                            neg_heard++;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     r->op_unit_map = pair_vote_pack(bc.u_votes, bc.nu_v, true, &r->n_op_unit);
     r->op_coset_map = pair_vote_pack(bc.c_votes, bc.nc_v, false, &r->n_op_coset);
     r->op_close_map = pair_vote_pack(bc.cl_votes, bc.ncl_v, true, &r->n_op_close);
@@ -1494,7 +1632,10 @@ static void build_quot_and_live(Holarchy *h) {
     simplex_free(&r->quot_m);
     simplex_init(&r->quot_m, NULL);
     live_free(&r->live);
+    live_free(&r->live_coarse);
     live_free(&r->live_op);
+    free(r->coarse_ops), free(r->coarse_ev);
+    r->coarse_ops = NULL, r->coarse_ev = NULL, r->n_coarse_ops = r->coarse_ops_cap = 0;
     free(r->op_unit_map), free(r->op_coset_map), free(r->op_close_map);
     r->op_unit_map = r->op_coset_map = r->op_close_map = NULL;
     r->n_op_unit = r->n_op_coset = r->n_op_close = 0;
@@ -1731,7 +1872,7 @@ static void update_live_target(Holarchy *h) {
     if (prev_is_cue) {
         size_t lm_th = c_last >> 1;
         if (lm_th < min_op) lm_th = min_op;
-        size_t *proj = nought(n, sizeof *proj);
+        size_t *proj = nought(n + 1, sizeof *proj);
         size_t base_unseen = r->live.n + 1;
         for (size_t i = 0; i < n; i++) {
             size_t u = ep[i];
@@ -1758,6 +1899,51 @@ static void update_live_target(Holarchy *h) {
             }
         }
         Reply rep = live_ask(&r->live, proj, n, true);
+        if (rep.say == NONE || rep.say < base_unseen || rep.say >= base_unseen + n) {
+            /* Coarse structural fallback: collapses contiguous interior landmarks into one bridge
+             * and anchors episode start with REST, staying invariant to fine coset splits, unseen
+             * opening operators, and clause length while preserving closing-operator identity! */
+            size_t op_slot = coarse_op_slot(r, last, false);
+            if (op_slot != NONE && preserve(r->coarse_ev[op_slot])) {
+                size_t base_c = r->live_coarse.n + 1;
+                size_t cn = 0;
+                proj[cn++] = r->live_rest;
+                for (size_t i = 0; i < n; i++) {
+                    size_t u = ep[i];
+                    size_t ctok = 0;
+                    if (u == prev) {
+                        ctok = r->live_coincide;
+                    } else if (unit_is_rest(h, u)) {
+                        ctok = r->live_rest;
+                    } else if (i == n - 1) {
+                        ctok = 1 + op_slot;
+                    } else if (unit_is_sep(h, u) || unit_count(h, u) >= lm_th) {
+                        ctok = r->live_other;
+                    } else {
+                        bool repeated = false;
+                        for (size_t j = 0; j < n; j++) if (j != i && ep[j] == u) { repeated = true; break; }
+                        bool after_ent = i > 0 && !unit_is_sep(h, ep[i - 1]) && !unit_is_rest(h, ep[i - 1]) &&
+                                         unit_count(h, ep[i - 1]) < lm_th;
+                        bool before_lm = i + 1 < n - 1 && !unit_is_sep(h, ep[i + 1]) && !unit_is_rest(h, ep[i + 1]) &&
+                                         unit_count(h, ep[i + 1]) >= lm_th;
+                        bool is_unseen_op = !repeated && after_ent &&
+                                            (before_lm || ep_online_op_coset(h, ep, n, i, lm_th) != NONE);
+                        if (is_unseen_op) {
+                            ctok = r->live_other;
+                        } else {
+                            size_t first_idx = i;
+                            for (size_t j = 0; j < i; j++) if (ep[j] == u) { first_idx = j; break; }
+                            ctok = base_c + first_idx;
+                        }
+                    }
+                    if (ctok == r->live_other && cn && proj[cn - 1] == r->live_other) continue;
+                    if (ctok == r->live_rest && cn && proj[cn - 1] == r->live_rest) continue;
+                    proj[cn++] = ctok;
+                }
+                rep = live_ask(&r->live_coarse, proj, cn, true);
+                base_unseen = base_c;
+            }
+        }
         if (rep.say != NONE && rep.say >= base_unseen && rep.say < base_unseen + n) {
             size_t idx = rep.say - base_unseen;
             if (idx < n && ep[idx] != prev) {

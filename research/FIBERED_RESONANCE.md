@@ -1,7 +1,7 @@
 # Fibered Lubricity and Grand Canonical Cross-Partial Resonance
 
 *Date: 2026-12-26*
-*Formal verification:* [`lean/HolonicsResearch/HNN/FiberedResonance.lean`](../lean/HolonicsResearch/HNN/FiberedResonance.lean) (17 theorems, Lean `v4.33.0`, zero `sorry`, standard axioms `[propext, Classical.choice, Quot.sound]` only).
+*Formal verification:* [`lean/HolonicsResearch/HNN/FiberedResonance.lean`](../lean/HolonicsResearch/HNN/FiberedResonance.lean) (30 theorems, Lean `v4.33.0`, zero `sorry`, standard axioms `[propext, Classical.choice, Quot.sound]` only).
 
 ---
 
