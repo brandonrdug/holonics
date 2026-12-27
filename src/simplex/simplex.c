@@ -873,6 +873,7 @@ static void compact_laid(Simplex *s, size_t keep) {
     Laid *L = &s->laid;
     Card *card = L->card;
     MomentOps *o = &L->o;
+    size_t io_prev = card_io_tag(card, CARD_IO_COMPACT);
     grow_drain(s);
     size_t n = s->n_v, lists[L_WORDS], P = L->places;
     card_get(card, lists, o->lists, words(L_WORDS));
@@ -970,6 +971,7 @@ static void compact_laid(Simplex *s, size_t keep) {
     card_free(card, o->cto), card_free(card, o->cbins);
     o->cto = o->cbins = o->cvx = 0;
     free(bins);
+    card_io_tag(card, io_prev);
 }
 
 /* ---- the medium saved and loaded, on the cores: what it holds, word for word, and nothing it can make again --------------------- */
@@ -2211,33 +2213,45 @@ static size_t q16_lg(size_t n) {
     return (k << q) | frac;
 }
 
-size_t simplex_susceptibility(Simplex *s, size_t *mean_q16) {
+size_t simplex_wave_susceptibility(const size_t *dist, size_t np, size_t wave, size_t *mean_q16) {
     typedef unsigned _BitInt(SPAN_PLACES << 1) Wide;
-    if (!s->n_ports || s->laid.card) {
+    if (!dist || !np || !wave) {
         if (mean_q16) *mean_q16 = 0;
         return 0;
     }
-    simplex_flow(s);
-    size_t np = s->n_ports, W = s->wave, lgW = q16_lg(W), q = SPAN_PLACES >> 1 >> 1;
+    size_t lgW = q16_lg(wave), q = SPAN_PLACES >> 1 >> 1;
     Wide sum_fh = 0;
     for (size_t p = 0; p < np; p++) {
-        size_t f = s->flow[p];
+        size_t f = dist[p];
         if (!f) continue;
         size_t h = lgW > q16_lg(f) ? lgW - q16_lg(f) : 0;
         sum_fh += (Wide)f * h;
     }
-    size_t mu = (size_t)(sum_fh / W);
+    size_t mu = (size_t)(sum_fh / wave);
     if (mean_q16) *mean_q16 = mu;
     Wide sum_var = 0;
     for (size_t p = 0; p < np; p++) {
-        size_t f = s->flow[p];
+        size_t f = dist[p];
         if (!f) continue;
         size_t h = lgW > q16_lg(f) ? lgW - q16_lg(f) : 0;
         size_t d = h > mu ? h - mu : mu - h;
         size_t d2 = (size_t)(((Wide)d * d) >> q);
         sum_var += (Wide)f * d2;
     }
-    return (size_t)(sum_var / W);
+    return (size_t)(sum_var / wave);
+}
+
+size_t simplex_susceptibility(Simplex *s, size_t *mean_q16) {
+    if (!s || !s->n_ports) {
+        if (mean_q16) *mean_q16 = 0;
+        return 0;
+    }
+    if (!s->laid.card) simplex_flow(s);
+    if (!s->flow) {
+        if (mean_q16) *mean_q16 = 0;
+        return 0;
+    }
+    return simplex_wave_susceptibility(s->flow, s->n_ports, s->wave, mean_q16);
 }
 
 static bool stretch_deal_at(const Simplex *s, size_t k, size_t n, size_t types, size_t once, size_t twice,
@@ -3517,8 +3531,17 @@ static void take_back(Simplex *s) {
 
 void simplex_lay(Simplex *s, Card *card) {
     if (card == s->laid.card) return;
-    if (s->laid.card) take_back(s);
-    if (card) lay(s, card);
+    if (s->laid.card) {
+        size_t prev = card_io_tag(s->laid.card, CARD_IO_TAKE_BACK);
+        Card *was = s->laid.card;
+        take_back(s);
+        card_io_tag(was, prev);
+    }
+    if (card) {
+        size_t prev = card_io_tag(card, CARD_IO_LAY);
+        lay(s, card);
+        card_io_tag(card, prev);
+    }
 }
 
 
@@ -3529,6 +3552,7 @@ void simplex_lay(Simplex *s, Card *card) {
 static void told_sent(Simplex *s, size_t n, const size_t *place) {
     Laid *L = &s->laid;
     MomentOps *o = &L->o;
+    size_t io_prev = card_io_tag(L->card, CARD_IO_TELL);
     size_t np = o->np, N = L->n_tell_h, M = o->most_told;
     size_t all = sum(sum(n << 1, product(N, TELL_WORDS, "the tellings"), "the tellings"), product(L->n_rows, np, "the tellings"), "the tellings");
     pin_room(L->card, &L->tell_pin, &L->tell_pin_cap, sum(all, n, "the tellings"));
@@ -3553,6 +3577,7 @@ static void told_sent(Simplex *s, size_t n, const size_t *place) {
     for (size_t f = 0; f < sizeof field / sizeof *field; f++) *field[f] += L->span[S_TOLD];
     memset(b + all, 0, words(n)), card_send(L->card, o->told_n, b + all, words(n));
     L->n_tell_h = L->n_rows = 0; /* told for one moment */
+    card_io_tag(L->card, io_prev);
 }
 
 /* A laid moment in two halves: launched (its kernels up to the asks, none waited on) and finished (the asks read back, the edges
@@ -3602,7 +3627,9 @@ static void moment_launched(Simplex *s, size_t n, const size_t *place, const siz
         if (R) memcpy(cnt + n, L->lend, R * J_WORDS * sizeof *L->lend);
         if (W) memcpy(cnt + n + R * J_WORDS, L->lend_w, W * sizeof *L->lend_w);
         size_t told = product(product(n, o->most_told, "what is told"), sum(np << 1, 1, "what is told"), "what is told");
+        size_t io_prev = card_io_tag(card, CARD_IO_LENT);
         span_holds(L, S_LENT, sum(all, told, "what is lent")), card_send(card, L->span[S_LENT], L->lend_h, words(all));
+        card_io_tag(card, io_prev);
         o->lent_off = L->span[S_LENT], o->lent_n = o->lent_off + words(n), o->lent = o->lent_n + words(n);
         o->lent_w = o->lent + words(R * J_WORDS), o->told_w = W;
         L->n_lend = L->n_lend_w = 0; /* lent for one moment */
@@ -3613,8 +3640,10 @@ static void moment_launched(Simplex *s, size_t n, const size_t *place, const siz
         L->str_lanes = product(L->lanes, o->n_str, "the lanes' stretches");
         o->str_lane = card_alloc(card, words(product(L->str_lanes, T_WORDS, "the lanes' stretches")));
     }
+    size_t io_step = card_io_tag(card, CARD_IO_STEP);
     card_send(card, o->y, h, words(n << 1));
     lists[L_LANES] = 0, card_send(card, o->lists + words(L_LANES), lists + L_LANES, words(1));
+    card_io_tag(card, io_step);
     laid_run(s, "simplex_moment_lanes", n); /* the places' paths' lanes laid end to end, as many as the card counts: the kernels
                                               * over them stride across a launch the card holds at once, and nothing is read back */
     size_t path_lanes = product(n, o->cap + 1, "the lanes' room");
@@ -3642,8 +3671,10 @@ static void moment_fetch(Simplex *s) {
     Laid *L = &s->laid;
     MomentOps *o = &L->o;
     Card *card = L->card;
+    size_t io_prev = card_io_tag(card, CARD_IO_STEP);
     size_t n = L->pend_n, *h = L->h, *lists = h + (n << 1), *heard_h = lists + L_WORDS;
     card_fetch(card, lists, o->lists, words(L_WORDS)), card_fetch(card, heard_h, o->heard, words(product(n, H_WORDS, "the heard")));
+    card_io_tag(card, io_prev);
 }
 
 static void moment_finish_after_wait(Simplex *s, Heard *out) {
@@ -3702,7 +3733,9 @@ static void moment_finish_after_wait(Simplex *s, Heard *out) {
         L->act_p = P;
         if (lists[L_GROW]) tubes_grown(s); /* a row some junction outgrew, longer before the next moment */
     } else {
+        size_t io_prev = card_io_tag(card, CARD_IO_STEP);
         card_fetch(card, lists + L_GROW, o->lists + words(L_GROW), words(1));
+        card_io_tag(card, io_prev);
         L->grow_off = (n << 1) + L_GROW, L->grow_gen = card_mark(card), L->grow_pending = true;
     }
     for (size_t i = 0; i < n; i++) { /* the mouth crossed by each place in turn */
@@ -4306,12 +4339,11 @@ static void resolve(const Simplex *s, size_t *drive, bool commit) {
     if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_ENTRY, drive);
     if (s->forbid) guard_closed(s,drive);
     if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_GUARD, drive);
-    /* Exact Born / Gibbs beta=2 readout for free emission when unified:
-     * all organs and FiberedResonance above compute the bit-identical calibrated beta=1
-     * posterior P* for both clamp and say (BoundaryDuality at SIMPLEX_STAGE_GUARD);
-     * collapsing P* to one physical action weights exits by two-wave meeting intensity P*^2
-     * while conserving W = 2^32 and pixel-band internal proportions. */
-    if (commit && s->unified && live > 1) {
+    /* BoundaryDuality (BoundaryDuality.lean): by default, clamp and free say emit the exact
+     * bit-identical calibrated beta=1 posterior P* (born_readout == false). Opt-in diagnostic
+     * Born beta=2 squaring fires only when s->born_readout is explicitly enabled, and is always
+     * tapped at SIMPLEX_STAGE_BORN so Carto sees and prices every bit of distortion. */
+    if (commit && s->born_readout && live > 1) {
         size_t np = s->n_ports, band_d = 0, band_c = 0;
         Wide tot = 0, ph = 0;
         for (size_t p = 0; p < np; p++) {
@@ -4336,6 +4368,7 @@ static void resolve(const Simplex *s, size_t *drive, bool commit) {
             free(orig);
         }
     }
+    if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_BORN, drive);
     if (s->drive_traced) s->drive_traced(s->drive_trace_self,s,drive);
 }
 

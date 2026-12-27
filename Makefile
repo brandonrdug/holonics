@@ -89,6 +89,7 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) card build/athena_m
 	build/transport card=here | diff - reference/TRANSPORT.txt
 	build/sanitized/transport | diff - reference/TRANSPORT.txt
 	python3 tools/test_transport.py build/sanitized/transport
+	python3 tools/obligation_check.py
 
 check-card: build/numbers build/simplex build/hold build/holarchy build/rings build/transport build/athena build/face_read card
 	build/numbers card | diff - reference/NUMBERS.txt

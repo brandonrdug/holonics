@@ -77,6 +77,7 @@ struct Card {                                             /* every table grows b
     size_t seconds, nanoseconds, launches;                /* the cores' time waiting on it (copies, waits, the stand-in's lanes),
                                                            * its nanoseconds round the word; and its launches */
     size_t htod_bytes, dtoh_bytes;                        /* host->card and card->host octets crossed */
+    size_t io_tag, htod_by[CARD_IO_TAGS], dtoh_by[CARD_IO_TAGS];
     size_t work_gen, done_gen;                            /* queued stream operations and the last mark synced past */
     Kernel *kernel;
     Span *span;
@@ -380,11 +381,26 @@ void card_io_bytes(const Card *c, size_t *htod, size_t *dtoh) {
     if (dtoh) *dtoh = c ? c->dtoh_bytes : 0;
 }
 
+size_t card_io_tag(Card *c, size_t tag) {
+    if (!c) return CARD_IO_OTHER;
+    size_t prev = c->io_tag;
+    c->io_tag = tag < CARD_IO_TAGS ? tag : CARD_IO_OTHER;
+    return prev;
+}
+
+void card_io_breakdown(const Card *c, size_t htod[CARD_IO_TAGS], size_t dtoh[CARD_IO_TAGS]) {
+    for (size_t i = 0; i < CARD_IO_TAGS; i++) {
+        if (htod) htod[i] = c ? c->htod_by[i] : 0;
+        if (dtoh) dtoh[i] = c ? c->dtoh_by[i] : 0;
+    }
+}
+
 void card_put(Card *c, size_t at, const void *from, size_t size) {
     own(c);
     struct timespec t = now();
     if (!size) return;
     c->htod_bytes += size;
+    c->htod_by[c->io_tag] += size;
     if (!c->library) memcpy((void *)at, from, size);
     else check(cu.send(at, from, size, c->stream), "cuMemcpyHtoDAsync"), check(cu.stream_wait(c->stream), "cuStreamSynchronize");
     c->done_gen = c->work_gen;
@@ -396,6 +412,7 @@ void card_get(Card *c, void *to, size_t at, size_t size) {
     struct timespec t = now();
     if (!size) return;
     c->dtoh_bytes += size;
+    c->dtoh_by[c->io_tag] += size;
     if (!c->library) memcpy(to, (const void *)at, size);
     else check(cu.fetch(to, at, size, c->stream), "cuMemcpyDtoHAsync"), check(cu.stream_wait(c->stream), "cuStreamSynchronize");
     c->done_gen = c->work_gen;
@@ -421,6 +438,7 @@ void card_send(Card *c, size_t at, const void *from, size_t size) {
     own(c);
     if (!size) return;
     c->htod_bytes += size;
+    c->htod_by[c->io_tag] += size;
     c->work_gen++;
     if (!c->library) memcpy((void *)at, from, size);
     else check(cu.send(at, from, size, c->stream), "cuMemcpyHtoDAsync");
@@ -430,6 +448,7 @@ void card_fetch(Card *c, void *to, size_t at, size_t size) {
     own(c);
     if (!size) return;
     c->dtoh_bytes += size;
+    c->dtoh_by[c->io_tag] += size;
     c->work_gen++;
     if (!c->library) memcpy(to, (const void *)at, size);
     else check(cu.fetch(to, at, size, c->stream), "cuMemcpyDtoHAsync");

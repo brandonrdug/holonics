@@ -399,6 +399,7 @@ typedef struct Simplex {
                                                   * kinds (the mouth by bands), and the ports' keys and the kinds' weights it lays */
     bool resolved;               /* retain a place per positive port through the final allocation */
     bool unified;                /* unified single-law wave: bypass durations/release_text distortion (BoundaryDuality.lean) */
+    bool born_readout;           /* opt-in diagnostic beta=2 readout warp (default false; strictly tapped in Carto) */
     size_t spell_port, spell_time; /* next port and remaining allowance denominator of a certified word, for one choice */
     const Agreement *future;     /* historical continuations by symbol, during one choice */
     const Agreement *local;      /* transitions in the same neighbourhood, before fixing the suffix */
@@ -431,12 +432,17 @@ enum {
     SIMPLEX_STAGE_LOCAL,
     SIMPLEX_STAGE_FUTURE,
     SIMPLEX_STAGE_SPELLING,
-    SIMPLEX_STAGE_BRIDGE_ORD,
-    SIMPLEX_STAGE_BRIDGE_STR,
+    SIMPLEX_STAGE_RES_A1,
+    SIMPLEX_STAGE_RES_A2,
+    SIMPLEX_STAGE_RES_B1,
+    SIMPLEX_STAGE_RES_B2,
+    SIMPLEX_STAGE_RES_C,
+    SIMPLEX_STAGE_RES_LIVE,
     SIMPLEX_STAGE_BRIDGE_OUT,
     SIMPLEX_STAGE_DEPART,
     SIMPLEX_STAGE_ENTRY,
     SIMPLEX_STAGE_GUARD,
+    SIMPLEX_STAGE_BORN,
     SIMPLEX_STAGES
 };
 
@@ -602,6 +608,7 @@ void simplex_tell_floored(Simplex *s, size_t k, const size_t *tilt, size_t n_sym
 
 /* The ports' flow (sums to W) for the active vertices as they stand. */
 void simplex_flow(Simplex *s);
+size_t simplex_wave_susceptibility(const size_t *dist, size_t np, size_t wave, size_t *mean_q16);
 size_t simplex_susceptibility(Simplex *s, size_t *mean_q16);
 /* The same deal on just the requested ports, duplicates allowed, unknowns
  * get zero. Preserves s->flow. As with simplex_flow, the medium is on the cores. */

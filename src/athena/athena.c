@@ -493,7 +493,9 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
         for (size_t i = 0; t >= most >> 1 && i < m; i++, counted++) {
             size_t fl = h->lv[0].out[i].flow;
             spent += fl ? W - hold_lg(fl) : W + ((size_t)1 << HOLD_FRACTION);
-            carto_hear_bulk(&a->hear_mob, fl, wave0, CARTO_PHASE_OTHER);
+            size_t k = place[i];
+            size_t ph = t ? carto_sym_phase(h, buf[at[k] + t - 1]) : CARTO_PHASE_REST;
+            carto_hear_bulk(&a->hear_mob, fl, wave0, ph);
         }
         if ((t + 1) % ((most >> 1 >> 1 >> 1 >> 1) + 1) == 0) { /* her way along, a sixteenth at a time */
             if (bare && a->budget && a->log)

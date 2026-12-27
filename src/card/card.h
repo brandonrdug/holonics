@@ -52,6 +52,19 @@ size_t card_mark(const Card *c);                           /* stream position of
 void card_wait_for(Card *c, size_t mark);                  /* wait only if the card has not yet synced past `mark` */
 size_t card_waited(const Card *c, size_t *launches, size_t *nanoseconds); /* the cores' seconds waiting on it, and nanoseconds round
                                                            * the word (seconds times 10^9 and them, round the word, is the whole); its launches */
+enum {
+    CARD_IO_OTHER = 0,
+    CARD_IO_LAY,
+    CARD_IO_TAKE_BACK,
+    CARD_IO_LENT,
+    CARD_IO_TELL,
+    CARD_IO_STEP,
+    CARD_IO_COMPACT,
+    CARD_IO_TAGS
+};
+
 void card_io_bytes(const Card *c, size_t *htod, size_t *dtoh); /* total host->card and card->host octets crossed on this handle */
+size_t card_io_tag(Card *c, size_t tag);                        /* set active telemetry tag, returning previous tag */
+void card_io_breakdown(const Card *c, size_t htod[CARD_IO_TAGS], size_t dtoh[CARD_IO_TAGS]);
 
 #endif

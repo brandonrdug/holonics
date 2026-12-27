@@ -28,6 +28,7 @@
  * stopped in goes on where she stopped. */
 #define _DEFAULT_SOURCE /* posix_fadvise and madvise: what she has read and written let go from the cache */
 #include "panel.h"
+#include "athena/geom_audit.h"
 
 #include <stdatomic.h>
 
@@ -233,7 +234,9 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
         to = segment_end(buf, n, to, P);
         size_t t0 = now_ms();
         size_t htod0 = 0, dtoh0 = 0, e_htod0 = 0, e_dtoh0 = 0;
+        size_t bh0[CARD_IO_TAGS] = {0}, bd0[CARD_IO_TAGS] = {0};
         card_io_bytes(card, &htod0, &dtoh0);
+        card_io_breakdown(card, bh0, bd0);
         card_io_bytes(a->eye, &e_htod0, &e_dtoh0);
         fprintf(stderr, "athena: before the segment the cores hold %zu MB\n", resident_mb());
         FiberPoolStats fstats = {0};
@@ -257,20 +260,28 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
         struct rusage ru;
         getrusage(RUSAGE_SELF, &ru);
         size_t htod1 = 0, dtoh1 = 0, e_htod1 = 0, e_dtoh1 = 0;
+        size_t bh1[CARD_IO_TAGS] = {0}, bd1[CARD_IO_TAGS] = {0};
         card_io_bytes(card, &htod1, &dtoh1);
+        card_io_breakdown(card, bh1, bd1);
         card_io_bytes(a->eye, &e_htod1, &e_dtoh1);
         size_t seg_htod = (htod1 - htod0) + (e_htod1 - e_htod0);
         size_t seg_dtoh = (dtoh1 - dtoh0) + (e_dtoh1 - e_dtoh0);
+        size_t b_tot[CARD_IO_TAGS];
+        for (size_t bi = 0; bi < CARD_IO_TAGS; bi++) b_tot[bi] = (bh1[bi] - bh0[bi]) + (bd1[bi] - bd0[bi]);
+        size_t eye_tot = (e_htod1 - e_htod0) + (e_dtoh1 - e_dtoh0);
         const CartoMobility *hm = &a->hear_mob;
         size_t hm_tot = hm->steps[0] + hm->steps[1] + hm->steps[2];
         fprintf(stderr, "athena: heard %s segment %zu (octets %zu to %zu of %zu) in %zu ms, %zu moments; state written; the card's room "
                         "free %zu MB, the cores' memory at most %zu MB; level 0 %zu vertices; cosets %zu (anchors %zu); steps %zu kept; "
-                        "reg_laminar %zu/%zu; pcie htod=%zu MB dtoh=%zu MB; "
+                        "reg_laminar %zu/%zu; pcie htod=%zu MB dtoh=%zu MB (lay=%zu back=%zu lent=%zu tell=%zu step=%zu cmp=%zu oth=%zu eye=%zu); "
                         "mobility lam=%zu/%zu str=%zu/%zu fork=%zu/%zu\n", path, k, from, to, n, ms, a->moments,
                 card_spare(card) >> 20, (size_t)ru.ru_maxrss >> 10, a->h.lv[0].m.n_v,
                 a->h.cosets.n_cosets, a->h.cosets.n_anchors, a->st.n_kept,
                 a->reg.laminar_fast, a->reg.laminar_total,
                 seg_htod >> 20, seg_dtoh >> 20,
+                b_tot[CARD_IO_LAY] >> 20, b_tot[CARD_IO_TAKE_BACK] >> 20, b_tot[CARD_IO_LENT] >> 20,
+                b_tot[CARD_IO_TELL] >> 20, b_tot[CARD_IO_STEP] >> 20, b_tot[CARD_IO_COMPACT] >> 20,
+                b_tot[CARD_IO_OTHER] >> 20, eye_tot >> 20,
                 hm->steps[CARTO_LAMINAR], hm_tot, hm->steps[CARTO_STRUCTURAL], hm_tot, hm->steps[CARTO_COMMIT_FORK], hm_tot);
         from = to;
     }
@@ -668,6 +679,41 @@ static void check_retirement(Athena *one, Athena *two, Made m, const unsigned ch
         if (holarchy_say(&one->h)!=holarchy_say(&two->h)) refuse("a different writing after a bounded retirement");
 }
 
+static void run_geom(const char *dir, const char *label, const char *passage_file) {
+    static Athena a;
+    made(&a, hw_made(NULL)), a.st.reading = true, a.rings.card_only = true, read_state(&a, dir);
+    if (a.h.res.enabled) resonance_ensure(&a.h);
+    GeomReport rep = {0};
+    geom_audit_state(&a, &rep);
+    if (passage_file) {
+        FILE *pf = fopen(passage_file, "r");
+        if (!pf) fprintf(stderr, "athena geom: cannot open %s\n", passage_file), exit(1);
+        char *line = NULL;
+        size_t cap = 0;
+        ssize_t got;
+        while ((got = getline(&line, &cap, pf)) > 0) {
+            while (got > 0 && (line[got - 1] == '\n' || line[got - 1] == '\r')) line[--got] = 0;
+            char *tab = strchr(line, '\t');
+            if (!tab) continue;
+            *tab = 0;
+            const unsigned char *pr = (const unsigned char *)line;
+            const unsigned char *ct = (const unsigned char *)(tab + 1);
+            geom_audit_passage(&a, pr, strlen(line), ct, strlen(tab + 1), &rep.contour);
+        }
+        free(line), fclose(pf);
+    }
+    geom_audit_write_tsv(&rep, stdout, label ? label : dir);
+    athena_free(&a);
+}
+
+typedef struct { size_t *drive, n, cap; bool ok; } CheckDriveCap;
+static void check_drive_cb(void *self, const Simplex *s, const size_t *drive) {
+    CheckDriveCap *d = self;
+    if (s->n_ports > d->cap) d->drive = resized(d->drive, s->n_ports, sizeof *d->drive), d->cap = s->n_ports;
+    memcpy(d->drive, drive, s->n_ports * sizeof *d->drive);
+    d->n = s->n_ports, d->ok = true;
+}
+
 static void run_check(void) {
     check_ending();
     size_t n;
@@ -731,14 +777,22 @@ static void run_check(void) {
     holarchy_surfaces(&one.h,crew,NULL), holarchy_surfaces(&two.h,crew,NULL);
     holarchy_ask(&one.h,true), holarchy_ask(&two.h,true);
     Simplex *given = &one.h.lv[0].m, *tested = &two.h.lv[0].m;
+    CheckDriveCap cap_say = {0};
+    given->drive_traced = check_drive_cb, given->drive_trace_self = &cap_say;
     for (size_t k = 0; k < 64; k++) {
+        cap_say.ok = false;
         Choice c = {.symbol=athena_say(&one)};
         holarchy_clamp(&two.h,&c);
+        size_t port_say = c.symbol < given->port_of_len ? given->port_of[c.symbol] : NONE;
+        size_t arc_say = (cap_say.ok && port_say != NONE && port_say < cap_say.n) ? cap_say.drive[port_say] : 0;
         if (!c.arc || c.arc > given->wave || c.flow != given->flow[given->port_of[c.symbol]] ||
+            c.arc != arc_say ||
             given->n_spent != tested->n_spent ||
             (given->n_spent && memcmp(given->spent,tested->spent,given->n_spent*sizeof *given->spent)))
             refuse("a different cost for a letter actually said");
     }
+    given->drive_traced = NULL, given->drive_trace_self = NULL;
+    free(cap_say.drive);
     Choice unknown = {.symbol=255};
     holarchy_clamp(&two.h,&unknown);
     if (unknown.flow || unknown.arc) refuse("a letter present before its arrival");
@@ -770,7 +824,8 @@ int main(int argc, char **argv) {
     else if (argc >= 3 && argc <= 5 && !strcmp(argv[1], "say")) run_say(argv[2], argc >= 4 ? argv[3] : NULL, argc == 5 ? strtoull(argv[4], NULL, 10) : 64);
     else if (argc == 3 && !strcmp(argv[1], "talk")) run_talk(argv[2]);
     else if (argc == 3 && !strcmp(argv[1], "status")) run_status(argv[2]);
-    else fprintf(stderr, "usage: athena new|hear|next|ask|say|talk|status DIR ..., or athena check\n"), exit(1);
+    else if (argc >= 3 && argc <= 5 && !strcmp(argv[1], "geom")) run_geom(argv[2], argc >= 4 ? argv[3] : NULL, argc == 5 ? argv[4] : NULL);
+    else fprintf(stderr, "usage: athena new|hear|next|ask|say|talk|status|geom DIR ..., or athena check\n"), exit(1);
     crew_close(crew), card_close(card);
     return status;
 }

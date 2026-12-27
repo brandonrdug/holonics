@@ -496,6 +496,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     size_t t1 = s_now_ms(a);
 
     size_t active_cap = used < n_eps ? used : n_eps;
+    size_t *lane_start = nought(places, sizeof *lane_start);
     size_t *lane_pos = nought(places, sizeof *lane_pos);
     size_t *lane_end = nought(places, sizeof *lane_end);
     bool *lane_live = nought(places, sizeof *lane_live);
@@ -505,6 +506,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
 
     size_t next_ep = 0, live_count = 0;
     for (size_t k = 0; k < active_cap && next_ep < n_eps; k++) {
+        lane_start[k] = eps[next_ep].start;
         lane_pos[k] = eps[next_ep].start;
         lane_end[k] = eps[next_ep].start + eps[next_ep].len;
         lane_live[k] = true;
@@ -537,7 +539,10 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
         for (size_t i = 0; bytes_done >= (bulk >> 1) && i < m; i++, counted++) {
             size_t fl = h->lv[0].out[i].flow;
             spent += fl ? W - hold_lg(fl) : W + ((size_t)1 << HOLD_FRACTION);
-            carto_hear_bulk(&a->hear_mob, fl, wave0, CARTO_PHASE_OTHER);
+            size_t k = place[i];
+            size_t pos_k = lane_pos[k];
+            size_t ph = (pos_k > lane_start[k] + 1) ? carto_sym_phase(h, buf[pos_k - (1 + 1)]) : CARTO_PHASE_REST;
+            carto_hear_bulk(&a->hear_mob, fl, wave0, ph);
         }
 
         /* Per-lane natural episode retirement & immediate re-binding without global take_back! */
@@ -558,6 +563,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
             retired_total += n_ret;
             for (size_t i = 0; i < n_ret && next_ep < n_eps; i++) {
                 size_t k = retire[i];
+                lane_start[k] = eps[next_ep].start;
                 lane_pos[k] = eps[next_ep].start;
                 lane_end[k] = eps[next_ep].start + eps[next_ep].len;
                 lane_live[k] = true;
@@ -596,7 +602,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     a->places_ms = s_now_ms(a) - t1, a->spent = spent, a->counted = counted, a->bulk = bulk, a->moments = t;
     if (a->card && !a->dropped && !(bare && a->budget)) holarchy_lay(h, NULL);
 
-    free(eps), free(lane_pos), free(lane_end), free(lane_live), free(place), free(sym), free(retire);
+    free(eps), free(lane_start), free(lane_pos), free(lane_end), free(lane_live), free(place), free(sym), free(retire);
 
     aside_end(seeing);
     if (rings->deferred && !a->dropped && !rings->card_only) rings_restore(rings);

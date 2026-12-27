@@ -2733,6 +2733,12 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
     if (!has_up) {
         for (size_t p = 0; p < np; p++) mix[p] = (ResWide)W * (ResWide)drive[p];
     }
+    if (s->stage_traced) {
+        size_t *snap = nought(np, sizeof *snap);
+        res_apportion_live(mix, drive, np, W, snap);
+        s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_RES_A1, snap);
+        free(snap);
+    }
 
     /* ---- Stage A.2: Submodular Fallback Pending-Stepped Two-Clock Quotient ----
      * Only active when BOTH L0 is non-laminar (max_d < W/2) AND Stage A.1 has no upper forecast
@@ -2760,6 +2766,7 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
 
     size_t *base = nought(np, sizeof *base);
     res_apportion_live(mix, drive, np, W, base);
+    if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_RES_A2, base);
     free(mix);
 
     ResWide *gc = nought(np, sizeof *gc);
@@ -2808,6 +2815,12 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
         }
         free(p0_w), free(p0);
     }
+    if (s->stage_traced) {
+        size_t *snap = nought(np, sizeof *snap);
+        res_apportion_live(gc, drive, np, W, snap);
+        s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_RES_B1, snap);
+        free(snap);
+    }
 
     /* ---- Stage B.2: Exact Mid-Word Harmonic Macro-Basin Doob h-Transform (bytes 1..k..SEP) ----
      * Stage B.1 provides conserved byte-0 lift (~H(v_1)) across both separators and content starters;
@@ -2838,6 +2851,12 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
             }
         }
     }
+    if (s->stage_traced) {
+        size_t *snap = nought(np, sizeof *snap);
+        res_apportion_live(gc, drive, np, W, snap);
+        s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_RES_B2, snap);
+        free(snap);
+    }
 
     /* ---- Stage C: Submodular Mid-Unit Closing Boundary Quotient Tilt (CUT_SEP only) ----
      * Fires only on non-laminar (!has_up && max_d < W/2) exact-unit prefixes so OOV code
@@ -2851,6 +2870,12 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
             if (!done && h->coset_escape && h->coset_m.n_ports > 1)
                 (void)apply_closing_quot_chart(h, &h->coset_m, true, cur_cid, r->p_glob_first, np, W, gc);
         }
+    }
+    if (s->stage_traced) {
+        size_t *snap = nought(np, sizeof *snap);
+        res_apportion_live(gc, drive, np, W, snap);
+        s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_RES_C, snap);
+        free(snap);
     }
 
     /* ---- Stage D: Orthogonal Pointed Levy-Area Contact Q_contact (lazy Fibered Live!) ---- */
@@ -2903,6 +2928,7 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
     size_t *mask = nought(np, sizeof *mask);
     memcpy(mask, drive, np * sizeof *mask);
     res_apportion_live(gc, mask, np, W, drive);
+    if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_RES_LIVE, drive);
     free(mask), free(gc);
     r->steps_applied++;
 }

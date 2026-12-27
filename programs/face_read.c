@@ -4,6 +4,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include "panel.h"
 #include "athena/fiber_pool.h"
+#include "athena/geom_audit.h"
 #include "number/number.h"
 #include "simplex/field.h"
 #include "transport/membrane.h"
@@ -2341,7 +2342,7 @@ static void check_stage19(bool use_card) {
     }
     carto_detach(&carto, &a.h);
     carto_flush_runs(&carto.sum.mob);
-    if (carto.sum.comma.kirchhoff_mismatch) refuse("stage19: Kirchhoff conservation mismatch");
+    if (carto.sum.comma.simplex_sum_mismatch) refuse("stage19: simplex conservation mismatch");
     if (carto.sum.comma.steps != wlen) refuse("stage19: wrong Carto step count");
     size_t mob_tot = carto.sum.mob.steps[0] + carto.sum.mob.steps[1] + carto.sum.mob.steps[2];
     if (mob_tot != wlen) refuse("stage19: wrong Carto mobility count");
@@ -2534,8 +2535,8 @@ static void check_stage20(bool use_card) {
         carto_step_truth(&carto, &a10.h, (unsigned char)w[i], i ? CARTO_PHASE_WORD : CARTO_PHASE_SEP);
     }
     carto_detach(&carto, &a10.h);
-    if (carto.sum.comma.kirchhoff_mismatch) refuse("stage20: Kirchhoff mismatch in unified wave");
-    if (carto.sum.comma.active_steps[CARTO_ORG_DURATIONS] || carto.sum.comma.active_steps[CARTO_ORG_RELEASE])
+    if (carto.sum.comma.simplex_sum_mismatch) refuse("stage20: simplex conservation mismatch in unified wave");
+    if (carto.sum.comma.legacy_dur_rel_steps)
         refuse("stage20: DURATIONS or RELEASE_TEXT still active in unified wave");
     carto_free(&carto);
 
@@ -3297,8 +3298,8 @@ static void check_stage23(bool use_card) {
             carto_step_truth(&carto, &a.h, (unsigned char)cont[i], i ? CARTO_PHASE_WORD : CARTO_PHASE_SEP);
         }
         carto_detach(&carto, &a.h);
-        if (carto.sum.comma.kirchhoff_mismatch)
-            refuse("stage23: Kirchhoff mismatch with live Level-3 FaceBridge and residual yield");
+        if (carto.sum.comma.simplex_sum_mismatch)
+            refuse("stage23: simplex conservation mismatch with live Level-3 FaceBridge and residual yield");
         carto_free(&carto);
         holarchy_ask(&a.h, false);
 
@@ -3390,8 +3391,8 @@ static void check_stage24(bool use_card) {
             carto_step_truth(&carto, &a.h, (unsigned char)cont[i], i ? CARTO_PHASE_WORD : CARTO_PHASE_SEP);
         }
         carto_detach(&carto, &a.h);
-        if (carto.sum.comma.kirchhoff_mismatch)
-            refuse("stage24: Kirchhoff mismatch in FiberedResonance consensus");
+        if (carto.sum.comma.simplex_sum_mismatch)
+            refuse("stage24: simplex conservation mismatch in FiberedResonance consensus");
         carto_free(&carto);
         holarchy_ask(&a.h, false);
 
@@ -3549,8 +3550,9 @@ static void check_stage25(bool use_card) {
 
         if (!dc_clamp.captured || !dc_free.captured || !dc_commit.captured ||
             dc_clamp.n != dc_free.n || dc_commit.n != dc_free.n ||
-            memcmp(dc_clamp.drive, dc_free.drive, dc_clamp.n * sizeof(size_t)) != 0)
-            refuse("stage25: BoundaryDuality breach — clamp and free say posteriors diverged");
+            memcmp(dc_clamp.drive, dc_free.drive, dc_clamp.n * sizeof(size_t)) != 0 ||
+            memcmp(dc_clamp.drive, dc_commit.drive, dc_clamp.n * sizeof(size_t)) != 0)
+            refuse("stage25: BoundaryDuality breach — clamp, guard, and committed say posteriors diverged");
         size_t dsum = 0, csum = 0;
         for (size_t p = 0; p < dc_free.n; p++) dsum += dc_free.drive[p], csum += dc_commit.drive[p];
         if (dsum != a.h.lv[0].m.wave || csum != a.h.lv[0].m.wave)
@@ -3639,6 +3641,235 @@ static void check_stage25(bool use_card) {
     card_close(card);
 }
 
+/* ---- Stage 34: Lean-to-C23 Conformance Locks (BoundaryDuality, Carto v2, Hodge-Stokes, DtN, Kunneth, Zeta, Farey) ---- */
+static void check_stage34(bool use_card) {
+    const char *why = NULL;
+    Card *card = use_card ? card_open(&why) : card_here();
+    if (!card) refuse(why ? why : "stage34: card open failed");
+    Crew *crew = crew_open(2);
+
+    /* 34.1: Exact Discrete Hodge-Stokes (HodgeTime.lean hollowTriangle vs filledTriangle + DiscreteHodge orthogonality). */
+    {
+        /* Pure directed 3-cycle 0 -> 1 -> 2 -> 0: balanced (div == 0), zero exact gradient! */
+        size_t T_cyc[9] = {
+            0, 10, 0,
+            0, 0, 10,
+            10, 0, 0
+        };
+        GeomHodge hollow = {0}, filled = {0};
+        geom_hodge_analyze(3, T_cyc, false, &hollow);
+        geom_hodge_analyze(3, T_cyc, true, &filled);
+        if (hollow.n_e != 3 || hollow.n_f != 0 || hollow.rank_d0 != 2 || hollow.rank_d1 != 0 || hollow.betti_1 != 1)
+            refuse("stage34: hollowTriangle homology mismatch (expected betti1=1)");
+        if (hollow.div_energy_q16 != 0 || hollow.exact_grad_share_q16 != 0 ||
+            hollow.coexact_curl_share_q16 != 0 || hollow.harmonic_share_q16 != 65536)
+            refuse("stage34: hollowTriangle must be 100% harmonic");
+        if (filled.n_e != 3 || filled.n_f != 1 || filled.rank_d0 != 2 || filled.rank_d1 != 1 || filled.betti_1 != 0)
+            refuse("stage34: filledTriangle homology mismatch (expected betti1=0)");
+        if (filled.exact_grad_share_q16 != 0 || filled.harmonic_share_q16 != 0 ||
+            filled.coexact_curl_share_q16 < 65530)
+            refuse("stage34: filledTriangle must be 100% coexact curl");
+
+        /* Pure tree gradient 0 -> 1 -> 2: 100% exact gradient! */
+        size_t T_tree[9] = {
+            0, 12, 0,
+            0, 0, 12,
+            0, 0, 0
+        };
+        GeomHodge tree = {0};
+        geom_hodge_analyze(3, T_tree, true, &tree);
+        if (tree.betti_1 != 0 || tree.exact_grad_share_q16 < 65530 ||
+            tree.coexact_curl_share_q16 != 0 || tree.harmonic_share_q16 != 0)
+            refuse("stage34: tree flow must be 100% exact gradient");
+
+        /* Mixed 4-vertex complex (filled triangle 0-1-2 + open 4-cycle 0-1-3-2 + asymmetric reverse flows):
+         * verify Hodge orthogonality (<grad,curl> = <grad,harm> = <curl,harm> == 0) & reversibility break! */
+        size_t T_mix[16] = {
+            0, 20, 4, 15,
+            5, 0, 18, 2,
+            16, 3, 0, 14,
+            1, 11, 2, 0
+        };
+        GeomHodge mix = {0};
+        geom_hodge_analyze(4, T_mix, true, &mix);
+        size_t sum_sh = mix.exact_grad_share_q16 + mix.coexact_curl_share_q16 + mix.harmonic_share_q16;
+        if (mix.orth_grad_curl_q16 > 2 || mix.orth_grad_harm_q16 > 2 || mix.orth_curl_harm_q16 > 2 ||
+            sum_sh < 65528 || sum_sh > 65544 || mix.n_tri_cycles == 0 || mix.reversibility_breaks == 0)
+            refuse("stage34: mixed Hodge orthogonality / Pythagorean energy / reversibility break failed");
+    }
+
+    /* 34.2: Exact Schur / Dirichlet-to-Neumann (Objects/Membrane.lean series_path_dtn & energy_on_boundary). */
+    {
+        /* Series path 0 --(c=4)-- 2 --(c=4)-- 1; boundary {0,1}, interior {2}.
+         * Max degree = 8 (at node 2); c_eff = (4*4)/(4+4) = 2; normalized 2/8 = 0.25 -> 16384 in Q16! */
+        size_t W_path[9] = {
+            0, 0, 4,
+            0, 0, 4,
+            4, 4, 0
+        };
+        size_t ub[2] = {0, 65536};
+        GeomDtN dtn = {0};
+        geom_dtn_analyze(3, W_path, 2, ub, &dtn);
+        if (dtn.neck_rank != 1 || dtn.max_row_sum_err_q16 > 1 || dtn.max_sym_err_q16 > 1 ||
+            dtn.energy_err_q16 > 1 || dtn.eff_cond_q16 < 16382 || dtn.eff_cond_q16 > 16386)
+            refuse("stage34: Objects/Membrane series_path_dtn / energy_on_boundary failed");
+    }
+
+    /* 34.3: Kunneth 4-cycle rank (FacesOnCycles), Renewal Zeta (ReturnScales & Zeta), Farey & Susceptibility. */
+    {
+        /* Separable G(r,c) = u(r) + v(c) => squares_nonzero == 0, kunneth_rank == 0! */
+        size_t G_sep[16];
+        for (size_t r = 0; r < 4; r++)
+            for (size_t c = 0; c < 4; c++) G_sep[r * 4 + c] = (r + 1) * 100 + (c + 1) * 7;
+        GeomFaceKunneth fk_sep = {0};
+        geom_kunneth_matrix(4, 4, G_sep, &fk_sep);
+        if (fk_sep.squares_nonzero != 0 || fk_sep.kunneth_rank != 0)
+            refuse("stage34: FacesOnCycles separable matrix must have 0 nonzero squares and Kunneth rank 0");
+
+        /* Non-separable diagonal 3x3 matrix => kunneth_rank == 2! */
+        size_t G_diag[9] = {1000, 0, 0, 0, 1000, 0, 0, 0, 1000};
+        GeomFaceKunneth fk_diag = {0};
+        geom_kunneth_matrix(3, 3, G_diag, &fk_diag);
+        if (fk_diag.squares_nonzero == 0 || fk_diag.kunneth_rank != 2)
+            refuse("stage34: FacesOnCycles 3x3 identity must have Kunneth rank 2");
+
+        /* ReturnScales.renewal_curvature: constant lag tau=4, comp=50, open=50 => K=1/2, Var=0,
+         * curv_within = 0, curv_repeat = (1/2)/(1/4) * 16 = 32 -> 32 << 16 = 2097152! */
+        size_t F_h[16] = {0}, V_h[16] = {0};
+        F_h[4] = 50;
+        V_h[0] = 100;
+        GeomZeta zt = {0};
+        geom_zeta_returns(F_h, V_h, 16, 50, &zt);
+        if (zt.var_tau_q16 != 0 || zt.curv_within_q16 != 0 ||
+            zt.curv_repeat_q16 < 2097150 || zt.curv_repeat_q16 > 2097154)
+            refuse("stage34: ReturnScales renewal_curvature exact identity failed");
+
+        /* Zeta.lean Newton traces on 3-state matrix (cycle 0->1->2->0 + self-loop at 0). */
+        size_t M3[9] = {1, 1, 0, 0, 0, 1, 1, 0, 0};
+        geom_zeta_matrix(3, M3, &zt);
+        if (zt.trace_n[0] != 1 || zt.trace_n[1] != 1 || zt.trace_n[2] != 4 ||
+            !zt.char_c1_neg || zt.char_c1_mag != 1 || zt.char_c2_mag != 0)
+            refuse("stage34: Zeta Newton trace identity failed");
+
+        /* Farey.theMediantConditionIsUnimodularity on Fibonacci convergent 377/233. */
+        size_t fp = 0, fq = 0, fdet = 0;
+        geom_farey_convergent(377, 233, 256, &fp, &fq, &fdet);
+        if (fp != 377 || fq != 233 || fdet != 1)
+            refuse("stage34: Farey unimodularity determinant != 1");
+
+        /* Exact Q16 susceptibility on uniform (I=0) vs (1/2, 1/4, 1/8, 1/8) (mu=1.75, I=0.6875=45056). */
+        size_t W = (size_t)1 << 32, mu_u = 0, mu_s = 0;
+        size_t d_unif[4] = {W >> 2, W >> 2, W >> 2, W >> 2};
+        size_t d_skew[4] = {W >> 1, W >> 2, W >> 3, W >> 3};
+        size_t I_u = simplex_wave_susceptibility(d_unif, 4, W, &mu_u);
+        size_t I_s = simplex_wave_susceptibility(d_skew, 4, W, &mu_s);
+        if (I_u > 4 || mu_u < 131064 || mu_u > 131080 ||
+            mu_s < 114680 || mu_s > 114696 || I_s < 45040 || I_s > 45072)
+            refuse("stage34: simplex_wave_susceptibility calibration mismatch");
+    }
+
+    /* 34.4: Live Athena BoundaryDuality, Carto v2 sub-stage decomposition, opt-in Born tap,
+     *       geom_audit_state/passage, and 0-byte card_io_breakdown reconciliation! */
+    {
+        Made mk = {2, 4, 0, 0, false, true, false};
+        Athena a;
+        athena_init(&a, crew, card, mk);
+        athena_know(&a, NULL, NULL);
+        athena_bound(&a, 131072, 64);
+
+        size_t h0 = 0, d0 = 0, bh0[CARD_IO_TAGS] = {0}, bd0[CARD_IO_TAGS] = {0};
+        card_io_bytes(card, &h0, &d0);
+        card_io_breakdown(card, bh0, bd0);
+
+        size_t cap = 1 << 18, pos = 0;
+        unsigned char *buf = malloc(cap);
+        static const char *const sA[2] = {
+            "the bright silver river flows over old stones past the meadow.\n",
+            "the warm golden lantern glows softly around the old stone bridge.\n"
+        };
+        static const char *const sB[2] = {
+            "val_x = (12 + 34) * 56;\n",
+            "val_y = (78 + 90) * 23;\n"
+        };
+        for (size_t blk = 0; blk < 48 && pos + 1024 < cap; blk++) {
+            const char *const *src = (blk & 1) ? sB : sA;
+            for (size_t j = 0; j < 16 && pos + 128 < cap; j++) {
+                const char *s = src[(blk + j) & 1];
+                size_t sl = strlen(s);
+                memcpy(buf + pos, s, sl), pos += sl;
+            }
+        }
+        a.line = (size_t)'\n';
+        athena_hear_stream(&a, buf, pos, NULL);
+        athena_weigh(&a);
+        free(buf);
+
+        /* Verify 0-byte PCIe breakdown reconciliation (S34-1). */
+        size_t h1 = 0, d1 = 0, bh1[CARD_IO_TAGS] = {0}, bd1[CARD_IO_TAGS] = {0};
+        card_io_bytes(card, &h1, &d1);
+        card_io_breakdown(card, bh1, bd1);
+        size_t sh = 0, sd = 0;
+        for (size_t i = 0; i < CARD_IO_TAGS; i++) sh += bh1[i] - bh0[i], sd += bd1[i] - bd0[i];
+        if (sh != h1 - h0 || sd != d1 - d0)
+            refuse("stage34: card_io_breakdown failed exact 0-byte reconciliation");
+
+        /* Verify Carto v2 decomposes FiberedResonance sub-stages AND leaves BORN_READOUT == 0 by default! */
+        holarchy_ask(&a.h, true);
+        holarchy_reset(&a.h);
+        const char *pr = "the bright silver river flows over old stones past the meadow.\n";
+        const char *ct = "the warm golden lantern glows softly around the old stone bridge.\n";
+        for (const char *p = pr; *p; p++) athena_hear(&a, (unsigned char)*p);
+        Carto c_def;
+        carto_init(&c_def);
+        carto_attach(&c_def, &a.h);
+        carto_begin_passage(&c_def, &a.h);
+        for (size_t i = 0; ct[i]; i++) {
+            Choice ch = {.symbol = (unsigned char)ct[i]};
+            holarchy_clamp(&a.h, &ch);
+            carto_step_truth(&c_def, &a.h, (unsigned char)ct[i], i ? CARTO_PHASE_WORD : CARTO_PHASE_REST);
+        }
+        carto_detach(&c_def, &a.h);
+        if (c_def.sum.comma.simplex_sum_mismatch || c_def.sum.comma.legacy_dur_rel_steps ||
+            c_def.sum.comma.active_steps[CARTO_ORG_BORN] || !c_def.sum.comma.within_I_sum_q16 ||
+            (!c_def.sum.comma.active_steps[CARTO_ORG_RES_A1] && !c_def.sum.comma.active_steps[CARTO_ORG_RES_B1]))
+            refuse("stage34: Carto v2 failed sub-stage / susceptibility / BoundaryDuality check");
+        carto_free(&c_def);
+
+        /* Verify opt-in born_readout is strictly visible in Carto BORN_READOUT organ during free say! */
+        holarchy_reset(&a.h);
+        for (const char *p = pr; *p; p++) athena_hear(&a, (unsigned char)*p);
+        a.h.lv[0].m.born_readout = true;
+        Carto c_born;
+        carto_init(&c_born);
+        carto_attach(&c_born, &a.h);
+        carto_begin_passage(&c_born, &a.h);
+        for (size_t i = 0; i < 8; i++) {
+            size_t y = athena_say(&a);
+            carto_step_truth(&c_born, &a.h, y, CARTO_PHASE_WORD);
+        }
+        carto_detach(&c_born, &a.h);
+        a.h.lv[0].m.born_readout = false;
+        if (c_born.sum.comma.simplex_sum_mismatch || !c_born.sum.comma.active_steps[CARTO_ORG_BORN])
+            refuse("stage34: opt-in born_readout was invisible to Carto CARTO_ORG_BORN");
+        carto_free(&c_born);
+        holarchy_ask(&a.h, false);
+
+        /* Verify full live geom_audit_state + geom_audit_passage run cleanly with exact Hodge/DtN residuals! */
+        GeomReport rep = {0};
+        geom_audit_state(&a, &rep);
+        geom_audit_passage(&a, (const unsigned char *)pr, strlen(pr), (const unsigned char *)ct, strlen(ct), &rep.contour);
+        if (!rep.adelic.shell_verts[1] || !rep.contour.p_steps || !rep.contour.p_within_I_q16 ||
+            rep.hodge_macro.orth_grad_curl_q16 > 4 || rep.hodge_macro.orth_grad_harm_q16 > 4 ||
+            rep.dtn_sheets.energy_err_q16 > 4)
+            refuse("stage34: live geom_audit_state / geom_audit_passage invariant failed");
+
+        athena_free(&a);
+    }
+
+    crew_close(crew);
+    card_close(card);
+}
+
 int main(int argc,char **argv) {
     if (argc==3 && !strcmp(argv[1],"check") && !strcmp(argv[2],"card")) {
         check_stage9c(true);
@@ -3651,6 +3882,7 @@ int main(int argc,char **argv) {
         check_stage23(true);
         check_stage24(true);
         check_stage25(true);
+        check_stage34(true);
         return 0;
     }
     if (argc==2 && !strcmp(argv[1],"check")) {
@@ -3675,6 +3907,7 @@ int main(int argc,char **argv) {
         check_stage23(false);
         check_stage24(false);
         check_stage25(false);
+        check_stage34(false);
         return 0;
     }
     if (argc<3 || argc>3+LAWS)
