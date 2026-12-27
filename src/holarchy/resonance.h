@@ -51,6 +51,18 @@ typedef struct {
     size_t *p_glob_first;     /* [n_ports] global stationary unit-start ground P_bar_first */
     size_t *p_glob_coset;     /* [n_cosets] global stationary coset ground */
 
+    /* Two-Scale Macroscopic Sheet Coagulation (Solve et Coagula: B fine shards -> M <= 32 topic basins) */
+    size_t n_macro;           /* M <= 32 coagulated macroscopic basins (0 if uncoagulated) */
+    size_t *basin_of;         /* [B] fine shard b -> macro basin m */
+    size_t *w_macro_prior;    /* [M] stationary macro basin prior, sums to W */
+    size_t *mu_macro;         /* [M] slow macroscopic basin wave (tau = res_max_eps_den), sums to W */
+    size_t *p_macro_first;    /* [M * n_ports] coagulated macro unit-start base */
+    size_t *macro_u_off;      /* [n_units + 1] CSR offsets into macro_u_m / macro_u_val */
+    size_t *macro_u_m;        /* basin IDs with positive excess lift for unit u */
+    size_t *macro_u_val;      /* Q16 average positive excess mass per (u, m) */
+    size_t *macro_u_tot;      /* [n_units] prior-weighted corpus excess (cross-basin contrast) */
+    size_t macro_u_nnz;
+
     /* Equation 2 Chart 2a: Contiguous Metric Quotient Simplex Q_quot (0 = idle, 1..K = cosets) */
     Simplex quot_m;
     size_t idle_unit;         /* statistically dominant neutral/idle unit (NONE if none) */

@@ -670,18 +670,74 @@ static bool share_le(const Simplex *s, const ShareKey *a, const ShareKey *b) {
     return true;
 }
 
-static void share_sort(const Simplex *s, ShareKey *a, ShareKey *tmp, size_t n) {
+static void share_sort_seq(const Simplex *s, ShareKey *a, ShareKey *tmp, size_t n) {
+    ShareKey *src = a, *dst = tmp;
     for (size_t width = 1; width < n; width <<= 1) {
         for (size_t lo = 0; lo < n; lo += width << 1) {
             size_t mid = lo + width < n ? lo + width : n;
             size_t hi = mid + width < n ? mid + width : n;
             size_t i = lo, j = mid, k = lo;
-            while (i < mid && j < hi) tmp[k++] = share_le(s, a + i, a + j) ? a[i++] : a[j++];
-            while (i < mid) tmp[k++] = a[i++];
-            while (j < hi) tmp[k++] = a[j++];
+            while (i < mid && j < hi) dst[k++] = share_le(s, src + i, src + j) ? src[i++] : src[j++];
+            while (i < mid) dst[k++] = src[i++];
+            while (j < hi) dst[k++] = src[j++];
         }
-        memcpy(a, tmp, n * sizeof *a);
+        ShareKey *sw = src;
+        src = dst, dst = sw;
     }
+    if (src != a) memcpy(a, src, n * sizeof *a);
+}
+
+typedef struct {
+    const Simplex *s;
+    ShareKey *src, *dst;
+    size_t n, width, n_runs;
+} ShareSortCtx;
+
+static void share_chunk_part(void *ctx, size_t core, size_t from, size_t to) {
+    ShareSortCtx *c = ctx;
+    (void)core;
+    for (size_t r = from; r < to; r++) {
+        size_t lo = r * c->width;
+        size_t hi = lo + c->width < c->n ? lo + c->width : c->n;
+        if (hi > lo + 1) share_sort_seq(c->s, c->src + lo, c->dst + lo, hi - lo);
+    }
+}
+
+static void share_merge_part(void *ctx, size_t core, size_t from, size_t to) {
+    ShareSortCtx *c = ctx;
+    (void)core;
+    for (size_t p = from; p < to; p++) {
+        size_t lo = (p << 1) * c->width;
+        size_t mid = lo + c->width < c->n ? lo + c->width : c->n;
+        size_t hi = mid + c->width < c->n ? mid + c->width : c->n;
+        size_t i = lo, j = mid, k = lo;
+        while (i < mid && j < hi) c->dst[k++] = share_le(c->s, c->src + i, c->src + j) ? c->src[i++] : c->src[j++];
+        while (i < mid) c->dst[k++] = c->src[i++];
+        while (j < hi) c->dst[k++] = c->src[j++];
+    }
+}
+
+static void share_sort(const Simplex *s, ShareKey *a, ShareKey *tmp, size_t n) {
+    size_t cores = s->crew ? crew_size(s->crew) : 1;
+    size_t min_par = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1); /* 4096 */
+    if (cores <= 1 || n < min_par) {
+        share_sort_seq(s, a, tmp, n);
+        return;
+    }
+    size_t runs = cores << 1;
+    size_t chunk = (n + runs - 1) / runs;
+    if (chunk < 1) chunk = 1;
+    runs = (n + chunk - 1) / chunk;
+    ShareSortCtx ctx = {s, a, tmp, n, chunk, runs};
+    crew_run(s->crew, runs, share_chunk_part, &ctx);
+    for (size_t w = chunk; w < n; w <<= 1) {
+        size_t pairs = (n + (w << 1) - 1) / (w << 1);
+        ctx.width = w, ctx.n_runs = pairs;
+        crew_run(s->crew, pairs, share_merge_part, &ctx);
+        ShareKey *sw = ctx.src;
+        ctx.src = ctx.dst, ctx.dst = sw;
+    }
+    if (ctx.src != a) memcpy(a, ctx.src, n * sizeof *a);
 }
 
 void simplex_share(Simplex *s) {

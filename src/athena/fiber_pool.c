@@ -567,6 +567,8 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
         }
 
         bool compacted = athena_economy_step(a);
+        if (!bare && !compacted && a->budget && !(t & (((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)) - 1)))
+            steps_compact(&a->st);
 
         if (a->stop && atomic_load(a->stop) && t > 0 && bytes_done < bulk) {
             size_t elapsed = s_now_ms(a) - t1;

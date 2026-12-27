@@ -378,6 +378,7 @@ void athena_weigh(Athena *a) {
     Steps *s = &a->st;
     if (s->reading) refuse("a scale learned in a frozen reading");
     steps_weigh(s);
+    if (a->budget) steps_compact(s);
     if (a->h.n > 1) {
         CosetModalFeed modal = {0};
         const CosetModalFeed *mp = NULL;
@@ -631,6 +632,10 @@ void athena_io(Io *io, Athena *a) {
     if (told) a->organ(a, io->file, NULL);
 }
 
+static size_t io_buf_bytes(void) {
+    return (size_t)1 << ((1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) << 1); /* 4 MiB */
+}
+
 void athena_save(Athena *a, const char *path) {
     holarchy_share(&a->h);
     size_t n = strlen(path) + sizeof ".part";
@@ -638,21 +643,28 @@ void athena_save(Athena *a, const char *path) {
     snprintf(beside, n, "%s.part", path);
     FILE *f = fopen(beside, "wb");
     if (!f) refuse("a state's file");
+    size_t bsz = io_buf_bytes();
+    char *iobuf = malloc(bsz);
+    if (iobuf) (void)setvbuf(f, iobuf, _IOFBF, bsz);
     athena_io(&(Io){f, true}, a);
     if (fflush(f) || fsync(fileno(f))) refuse("a state written whole");
     (void)posix_fadvise(fileno(f), (off_t)0, (off_t)0, POSIX_FADV_DONTNEED); /* its pages let go from the cores' cache, written: a run's memory
                                                                * counts them (12.7 GB of her state at 1.9 GB heard) */
     if (fclose(f) || rename(beside, path)) refuse("a state written whole");
-    free(beside);
+    free(iobuf), free(beside);
 }
 
 void athena_load(Athena *a, const char *path) {
     FILE *f = fopen(path, "rb");
     if (!f) refuse("a state to read");
+    size_t bsz = io_buf_bytes();
+    char *iobuf = malloc(bsz);
+    if (iobuf) (void)setvbuf(f, iobuf, _IOFBF, bsz);
     athena_io(&(Io){f, false}, a);
     if (fgetc(f) != EOF) refuse("a state with more than her in it");
     (void)posix_fadvise(fileno(f), (off_t)0, (off_t)0, POSIX_FADV_DONTNEED); /* and read */
     fclose(f);
+    free(iobuf);
 }
 
 void athena_bound(Athena *a, size_t budget, size_t deep) {
