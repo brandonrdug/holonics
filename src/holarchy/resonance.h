@@ -57,6 +57,7 @@ typedef struct {
     size_t *w_prior;          /* [B] stationary sheet prior, sums to W */
     size_t *mu_unit;          /* [B] conserved sheet wave at last closed unit, sums to W */
     size_t *mu_live;          /* [B] mirror of mu_unit (maintained for telemetry parity) */
+    size_t *mu_prompt;        /* [B] prompt-anchored sheet basin (anti-self-poisoning during say) */
     size_t *p_sheet_sym;      /* [B * n_ports] per-sheet interior symbol base (Dirichlet-shrunk) */
     size_t *p_sheet_first;    /* [B * n_ports] per-sheet unit-start symbol base (Dirichlet-shrunk) */
     size_t *p_sheet_coset;    /* [B * n_cosets] per-sheet coset base for unseen-unit carry */
@@ -69,6 +70,8 @@ typedef struct {
     size_t *basin_of;         /* [B] fine shard b -> macro basin m */
     size_t *w_macro_prior;    /* [M] stationary macro basin prior, sums to W */
     size_t *mu_macro;         /* [M] slow macroscopic basin wave, sums to W */
+    size_t *mu_macro_prompt;  /* [M] prompt-anchored macro basin (anti-self-poisoning during say) */
+    bool prompt_anchored;
     size_t *p_macro_first;    /* [M * n_ports] coagulated macro unit-start base */
     size_t *macro_u_row;      /* [n_units] dense row index (0..n_macro_u-1, or NONE if neutral) */
     unsigned short *macro_lik;/* [n_macro_u * M] Q11 bilateral (presence+absence) normalized L_m(u) */
@@ -153,11 +156,12 @@ void resonance_rebuild(struct Holarchy *h);
 void resonance_ensure(struct Holarchy *h);
 
 void resonance_observe_sym(struct Holarchy *h, size_t sym);
-void resonance_observe_unit(struct Holarchy *h, size_t unit);
+void resonance_observe_unit(struct Holarchy *h, size_t unit, bool from_say);
 
 void resonance_apply(void *self, const Simplex *s, size_t *drive);
 void resonance_io(Io *io, struct Holarchy *h);
 size_t resonance_withdrawal_radius(size_t F, size_t f, size_t N, size_t V, size_t D);
 size_t resonance_vocation_compromise(size_t k1, size_t k2, size_t a1, size_t a2);
+bool resonance_op_certified(const FiberedResonance *r, size_t op);
 
 #endif

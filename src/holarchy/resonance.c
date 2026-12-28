@@ -175,63 +175,44 @@ static inline size_t hold_ratio_q16(const Hold *t, size_t b, size_t u) {
     return tilt_ratio_q16(num, den);
 }
 
-/* Bounded hyperbolic sheet Bayes factor in Q16: maps [0, inf) monotonically into [one/8, 8*one]
- * (identity at bag == one, unified +/-3 bits curvature bound matching sat_byte). Prevents 1-shard
- * overfitting & self-reinforcing echo attractors under true dimensionless hold_ratio_q16 while
- * preserving multi-word domain lock (64x contrast/word -> 262,144x over 3 content words). */
+/* Bounded hyperbolic sheet Bayes factor in Q16: maps [0, inf) into [one/8, 8*one]. */
 static size_t sat_sheet(size_t bag) {
-    size_t one = (size_t)1 << HOLD_FRACTION;
-    size_t cap = (size_t)1 << (1 + 1 + 1); /* 8 */
-    if (bag >= one) {
-        ResWide num = (ResWide)cap * (ResWide)bag * (ResWide)one;
-        ResWide den = (ResWide)bag + (ResWide)(cap - 1) * (ResWide)one;
-        return (size_t)(num / den);
-    }
+    size_t one = (size_t)1 << HOLD_FRACTION, cap = (size_t)1 << (1 + 1 + 1);
+    if (bag >= one) return (size_t)(((ResWide)cap * (ResWide)bag * (ResWide)one) / ((ResWide)bag + (ResWide)(cap - 1) * (ResWide)one));
     return (size_t)(((ResWide)bag * (ResWide)(cap - 1) + (ResWide)one) / (ResWide)cap);
 }
 
-/* Bounded hyperbolic first-symbol Bayes factor in Q16: maps [0, inf) monotonically into [one/8, 8*one]
- * (identity at num == den). Eliminates unbounded rare-byte singularities (e.g. '#', '`') in Stage B
- * while preserving +/-3 bits of genuine domain-starter lift across all modalities. */
+/* Bounded hyperbolic first-symbol Bayes factor in Q16: maps [0, inf) into [one/8, 8*one]. */
 static size_t sat_byte(size_t num, size_t den) {
-    size_t one = (size_t)1 << HOLD_FRACTION;
-    size_t cap = (size_t)1 << (1 + 1 + 1); /* 8 */
+    size_t one = (size_t)1 << HOLD_FRACTION, cap = (size_t)1 << (1 + 1 + 1);
     if (!den) den = 1;
-    if (num >= den) {
-        ResWide n = (ResWide)cap * (ResWide)num * (ResWide)one;
-        ResWide d = (ResWide)num + (ResWide)(cap - 1) * (ResWide)den;
-        return (size_t)(n / d);
-    }
+    if (num >= den) return (size_t)(((ResWide)cap * (ResWide)num * (ResWide)one) / ((ResWide)num + (ResWide)(cap - 1) * (ResWide)den));
     return (size_t)((((ResWide)num * (ResWide)(cap - 1) + (ResWide)den) * (ResWide)one) / ((ResWide)cap * (ResWide)den));
 }
 
-/* Singularity-free telemetry mirror (keeps mu_unit pure fine-scale so Stage A.1/B couple
- * fine and macro orthogonally once at calibrated beta=1 without squaring mu_macro). */
 static void fiber_couple(FiberedResonance *r, size_t wave) {
     (void)wave;
-    if (r->n_sheets && r->mu_unit && r->mu_live)
-        memcpy(r->mu_live, r->mu_unit, r->n_sheets * sizeof *r->mu_live);
+    if (r->n_sheets && r->mu_unit && r->mu_live) memcpy(r->mu_live, r->mu_unit, r->n_sheets * sizeof *r->mu_live);
 }
 
 static void free_macro(FiberedResonance *r) {
-    free(r->basin_of), free(r->w_macro_prior), free(r->mu_macro), free(r->p_macro_first);
+    free(r->basin_of), free(r->w_macro_prior), free(r->mu_macro), free(r->mu_macro_prompt), free(r->p_macro_first);
     free(r->macro_u_row), free(r->macro_lik), free(r->macro_lik_tmp);
     runs_free(&r->doob_runs), free(r->doob_h), free(r->doob_z);
-    r->basin_of = r->w_macro_prior = r->mu_macro = r->p_macro_first = NULL;
-    r->macro_u_row = r->macro_lik_tmp = NULL, r->macro_lik = NULL;
-    r->doob_h = NULL, r->doob_z = NULL;
+    r->basin_of = r->w_macro_prior = r->mu_macro = r->mu_macro_prompt = r->p_macro_first = NULL;
+    r->macro_u_row = r->macro_lik_tmp = NULL, r->macro_lik = NULL, r->doob_h = NULL, r->doob_z = NULL;
     r->n_macro = r->n_macro_u = 0;
 }
 
 static void free_sheets(FiberedResonance *r) {
     free_macro(r);
-    free(r->w_prior), free(r->mu_unit), free(r->mu_live);
+    free(r->w_prior), free(r->mu_unit), free(r->mu_live), free(r->mu_prompt);
     free(r->p_sheet_sym), free(r->p_sheet_first), free(r->p_sheet_coset);
     free(r->p_glob_sym), free(r->p_glob_first), free(r->p_glob_coset);
-    r->w_prior = r->mu_unit = r->mu_live = NULL;
+    r->w_prior = r->mu_unit = r->mu_live = r->mu_prompt = NULL;
     r->p_sheet_sym = r->p_sheet_first = r->p_sheet_coset = NULL;
     r->p_glob_sym = r->p_glob_first = r->p_glob_coset = NULL;
-    r->n_sheets = r->n_ports = r->n_units = r->n_cosets = 0;
+    r->n_sheets = r->n_ports = r->n_units = r->n_cosets = 0, r->prompt_anchored = false;
 }
 
 void resonance_free(FiberedResonance *r) {
@@ -265,10 +246,14 @@ void resonance_reset(FiberedResonance *r) {
     if (r->w_prior && r->n_sheets) {
         memcpy(r->mu_unit, r->w_prior, r->n_sheets * sizeof *r->mu_unit);
         memcpy(r->mu_live, r->w_prior, r->n_sheets * sizeof *r->mu_live);
+        if (r->mu_prompt) memcpy(r->mu_prompt, r->w_prior, r->n_sheets * sizeof *r->mu_prompt);
         r->last_sheet = res_argmax(r->mu_live, r->n_sheets);
     }
-    if (r->w_macro_prior && r->n_macro)
+    if (r->w_macro_prior && r->n_macro) {
         memcpy(r->mu_macro, r->w_macro_prior, r->n_macro * sizeof *r->mu_macro);
+        if (r->mu_macro_prompt) memcpy(r->mu_macro_prompt, r->w_macro_prior, r->n_macro * sizeof *r->mu_macro_prompt);
+    }
+    r->prompt_anchored = false;
     if (r->quot_ready) simplex_reset_wave(&r->quot_m);
     r->up_ord_n = r->up_str_n = 0;
     r->up_ord_tot = r->up_str_tot = 0;
@@ -465,20 +450,20 @@ static void build_sheets(Holarchy *h) {
     r->w_prior = nought(B, sizeof *r->w_prior);
     r->mu_unit = nought(B, sizeof *r->mu_unit);
     r->mu_live = nought(B, sizeof *r->mu_live);
+    r->mu_prompt = nought(B, sizeof *r->mu_prompt);
     r->p_sheet_sym = nought(B * np, sizeof *r->p_sheet_sym);
     r->p_sheet_first = nought(B * np, sizeof *r->p_sheet_first);
     r->p_sheet_coset = nought(B * K, sizeof *r->p_sheet_coset);
     r->p_glob_sym = nought(np, sizeof *r->p_glob_sym);
     r->p_glob_first = nought(np, sizeof *r->p_glob_first);
     r->p_glob_coset = nought(K, sizeof *r->p_glob_coset);
-
     ResWide *pw = nought(B, sizeof *pw);
     for (size_t b = 0; b < B; b++) pw[b] = (B > 1 && t->cls) ? (ResWide)t->cls[b].held + 1 : 1;
-    res_apportion(pw, B, W, r->w_prior);
-    free(pw);
+    res_apportion(pw, B, W, r->w_prior), free(pw);
     memcpy(r->mu_unit, r->w_prior, B * sizeof *r->mu_unit);
     memcpy(r->mu_live, r->w_prior, B * sizeof *r->mu_live);
-    r->last_sheet = res_argmax(r->mu_live, B);
+    memcpy(r->mu_prompt, r->w_prior, B * sizeof *r->mu_prompt);
+    r->prompt_anchored = false, r->last_sheet = res_argmax(r->mu_live, B);
 
     ResWide *in_sym = nought(np, sizeof *in_sym), *out_sym = nought(np, sizeof *out_sym);
     ResWide *in_fst = nought(np, sizeof *in_fst), *out_fst = nought(np, sizeof *out_fst);
@@ -613,22 +598,10 @@ static void build_sheets(Holarchy *h) {
     free(gs), free(gf), free(gc);
 }
 
-/* Two-Scale Macroscopic Sheet Coagulation (Solve et Coagula):
- * Coagulates B fine Hold shards into M <= 32 emergent macroscopic topic/modality basins using
- * exact integer tilt-signature IDF overlap + Hold.trans episode continuity (zero labels, zero
- * floats, zero RNG, 100% modality-agnostic). Dilutes 8 KiB shard splices ~100x while rescuing
- * open-vocabulary prose words absent from any single 10 KiB shard. */
-static inline size_t res_doob_sh(void) { return 1 + 1 + 1 + 1 + 1; } /* Q16 -> Q11 (1.0 = 2048, max 16.0 = 32768) */
+/* Two-scale macroscopic sheet coagulation and exact harmonic Doob h-potential trie. */
+static inline size_t res_doob_sh(void) { return 1 + 1 + 1 + 1 + 1; }
 static inline size_t res_doob_one(void) { return (size_t)1 << (HOLD_FRACTION - res_doob_sh()); }
-
 static void macro_unit_liks(const FiberedResonance *r, size_t u, size_t *lik_out);
-
-/* Build exact compact harmonic Doob h-potential trie over non-separator Hold content units:
- *   Z_m    = (sum_u c(u) L_m(u)) / (sum_u c(u))
- *   H_m(v) = (sum_{u in sub(v)} c(u) L_m(u) / Z_m) / (sum_{u in sub(v)} c(u))
- * Guarantees H_m(root=0) == 1 for every basin m (zero OOV/identifier/number bias and zero
- * separator runaway), exact harmonic martingale conservation at every fork, and exact
- * telescoping prod_{t=0..k} H(v_{t+1})/H(v_t) = B_norm(u | mu_macro) across every content unit. */
 static void build_macro_trie(Holarchy *h) {
     FiberedResonance *r = &h->res;
     const Hold *t = &h->hold;
@@ -1061,6 +1034,7 @@ static void build_macro_basins(Holarchy *h) {
     r->n_macro = M;
     r->w_macro_prior = nought(M, sizeof *r->w_macro_prior);
     r->mu_macro = nought(M, sizeof *r->mu_macro);
+    r->mu_macro_prompt = nought(M, sizeof *r->mu_macro_prompt);
     r->p_macro_first = nought(M * np, sizeof *r->p_macro_first);
     r->macro_lik_tmp = nought(M, sizeof *r->macro_lik_tmp);
 
@@ -1073,6 +1047,7 @@ static void build_macro_basins(Holarchy *h) {
     }
     res_apportion(mw, M, W, r->w_macro_prior);
     memcpy(r->mu_macro, r->w_macro_prior, M * sizeof *r->mu_macro);
+    memcpy(r->mu_macro_prompt, r->w_macro_prior, M * sizeof *r->mu_macro_prompt);
     free(mw);
 
     ResWide *pf_acc = nought(M * np, sizeof *pf_acc);
@@ -1269,6 +1244,8 @@ static bool op_certified(const FiberedResonance *r, size_t op, size_t *cert_q16_
     }
     return true;
 }
+
+bool resonance_op_certified(const FiberedResonance *r, size_t op) { return r && op_certified(r, op, NULL); }
 
 static bool train_live_episode(Holarchy *h, LiveBuildCtx *bc, const size_t *ep, size_t elen,
                                size_t place_id, size_t *pl_rel, size_t per_place_cap, bool *paired_out) {
@@ -2054,41 +2031,49 @@ static bool ep_closes_cycle(const size_t *ep, size_t n, size_t nxt) {
     return false;
 }
 
-void resonance_observe_unit(Holarchy *h, size_t unit) {
+void resonance_observe_unit(Holarchy *h, size_t unit, bool from_say) {
     if (!h || !h->n || !h->res.enabled || !h->res.built) return;
     FiberedResonance *r = &h->res;
     const Simplex *m = &h->lv[0].m;
-    /* Clear candidate cache so clen=1 refreshes from post-sep lv[1]; keep (up_w_*, last_up_active)
-     * intact until resonance_observe_sym applies byte-0's exact Bayes factor! */
-    r->up_ord_n = r->up_str_n = 0;
-    r->up_ord_tot = r->up_str_tot = 0;
-    r->up_cached = false;
+    r->up_ord_n = r->up_str_n = 0, r->up_ord_tot = r->up_str_tot = 0, r->up_cached = false;
 
     if (r->n_sheets > 1 && h->hold.cls && r->n_sheets <= h->hold.n_cls && unit != r->idle_unit && unit < h->hold.n_sym) {
         const Hold *t = &h->hold;
         size_t prev_u = r->ep_len ? r->ep_units[r->ep_len - 1] : NONE;
         bool at_wall = prev_u != NONE && t->past.sides.joint && hold_wall(t, prev_u, unit);
-        bool is_sep_u = unit_is_sep(h, unit);
-        bool recent_dup = false;
+        bool is_sep_u = unit_is_sep(h, unit), recent_dup = false;
         size_t dup_win = (size_t)1 << (1 + 1);
-        for (size_t k = 0; k < dup_win && k < r->ep_len; k++) {
+        for (size_t k = 0; k < dup_win && k < r->ep_len; k++)
             if (r->ep_units[r->ep_len - 1 - k] == unit) { recent_dup = true; break; }
+        if (!from_say) r->prompt_anchored = false;
+        else if (!r->prompt_anchored) {
+            if (r->mu_prompt) memcpy(r->mu_prompt, r->mu_unit, r->n_sheets * sizeof *r->mu_prompt);
+            if (r->mu_macro_prompt && r->mu_macro && r->n_macro)
+                memcpy(r->mu_macro_prompt, r->mu_macro, r->n_macro * sizeof *r->mu_macro_prompt);
+            r->prompt_anchored = true;
         }
-        size_t ed_base = r->eps_den ? r->eps_den : res_min_eps_den();
-        size_t ed_eff = at_wall ? ed_base : (ed_base << 1);
-        if (!is_sep_u && !recent_dup) {
+        size_t ed_base = r->eps_den ? r->eps_den : res_min_eps_den(), ed_eff = at_wall ? ed_base : (ed_base << 1);
+        bool locked = from_say && r->prompt_anchored && r->n_macro > 1 && r->mu_macro_prompt && m->wave &&
+                      r->mu_macro_prompt[res_argmax(r->mu_macro_prompt, r->n_macro)] >= (m->wave >> 1);
+        bool poison = false;
+        if (locked && r->macro_lik && r->macro_u_row && unit < r->n_units && r->macro_u_row[unit] != NONE) {
+            const unsigned short *row = r->macro_lik + r->macro_u_row[unit] * r->n_macro;
+            ResWide msup = 0;
+            for (size_t mm = 0; mm < r->n_macro; mm++) msup += (ResWide)r->mu_macro_prompt[mm] * (ResWide)row[mm];
+            if ((size_t)((msup << res_doob_sh()) / (ResWide)m->wave) < ((size_t)1 << (HOLD_FRACTION - (1 + 1)))) poison = true;
+        }
+        if (!poison && !is_sep_u && !recent_dup) {
             size_t *lik = nought(r->n_sheets, sizeof *lik);
             for (size_t b = 0; b < r->n_sheets; b++) lik[b] = sat_sheet(hold_ratio_q16(t, b, unit));
-            vec_carry_step(r->w_prior, r->n_sheets, ed_eff, r->mu_unit, lik, m->wave, r->mu_unit);
+            vec_carry_step(locked && r->mu_prompt ? r->mu_prompt : r->w_prior, r->n_sheets, ed_eff, r->mu_unit, lik, m->wave, r->mu_unit);
             free(lik);
         }
-        if (r->n_macro > 1 && r->mu_macro && r->macro_lik_tmp && prev_u != unit) {
+        if (!poison && r->n_macro > 1 && r->mu_macro && r->macro_lik_tmp && prev_u != unit) {
             macro_unit_liks(r, unit, r->macro_lik_tmp);
             size_t ed_m = ed_eff > res_max_eps_den() ? ed_eff : res_max_eps_den();
-            vec_carry_step(r->w_macro_prior, r->n_macro, ed_m, r->mu_macro, r->macro_lik_tmp, m->wave, r->mu_macro);
+            vec_carry_step(locked ? r->mu_macro_prompt : r->w_macro_prior, r->n_macro, ed_m, r->mu_macro, r->macro_lik_tmp, m->wave, r->mu_macro);
         }
-        fiber_couple(r, m->wave);
-        r->emp_obs++;
+        fiber_couple(r, m->wave), r->emp_obs++;
         size_t cur_sh = res_argmax(r->mu_live, r->n_sheets);
         if (cur_sh != r->last_sheet) r->sheet_switches++, r->emp_sw++, r->last_sheet = cur_sh;
     }
@@ -2815,35 +2800,25 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
     if (s->stage_traced) {
         size_t *snap = nought(np, sizeof *snap);
         res_apportion_live(gc, drive, np, W, snap);
-        s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_RES_B1, snap);
-        free(snap);
+        s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_RES_B1, snap), free(snap);
     }
 
-    /* ---- Stage B.2: Exact Mid-Word Harmonic Macro-Basin Doob h-Transform (bytes 1..k..SEP) ----
-     * Stage B.1 provides conserved byte-0 lift (~H(v_1)) across both separators and content starters;
-     * Stage B.2 refines bytes 1..k..SEP via R(x | v) = H(vx | mu) / H(v | mu), cancelling H(v_1)
-     * and telescoping cleanly to B_norm(u | mu_macro) across L0 + L1 + L2 + Q with beta_macro = 1! */
+    /* Stage B.2: exact mid-word harmonic macro-basin Doob h-transform (O(M)). */
     if (!at_start && clen && r->n_macro > 1 && r->doob_h && r->doob_runs.n_nodes > 1) {
         size_t cur_v = 0;
-        for (size_t i = 0; i < clen && cur_v != NONE; i++)
-            cur_v = runs_find(&r->doob_runs, cur_v, csp[i]);
+        for (size_t i = 0; i < clen && cur_v != NONE; i++) cur_v = runs_find(&r->doob_runs, cur_v, csp[i]);
         if (cur_v != NONE) {
-            size_t q11_one = res_doob_one();
-            size_t h_cur = (doob_trie_eval(r, cur_v, W) + q11_one) >> 1;
+            size_t q11_one = res_doob_one(), h_cur = (doob_trie_eval(r, cur_v, W) + q11_one) >> 1;
             if (!h_cur) h_cur = 1;
             for (size_t p = 0; p < np; p++) {
                 if (!drive[p]) continue;
                 size_t sym = s->port_sym[p];
-                size_t h_raw;
-                if (sym < h->n_cut0 && h->cut0[sym] == CUT_SEP) {
-                    h_raw = doob_end_eval(r, cur_v, W);
-                } else {
-                    size_t ch = runs_find(&r->doob_runs, cur_v, sym);
-                    h_raw = (ch != NONE) ? doob_trie_eval(r, ch, W) : q11_one;
-                }
+                bool is_sep_s = sym < h->n_cut0 && h->cut0[sym] == CUT_SEP;
+                size_t ch = is_sep_s ? NONE : runs_find(&r->doob_runs, cur_v, sym);
+                if (!is_sep_s && ch == NONE) continue;
+                size_t h_raw = is_sep_s ? doob_end_eval(r, cur_v, W) : doob_trie_eval(r, ch, W);
                 size_t h_nxt = (h_raw + q11_one) >> 1;
-                if (!h_nxt) h_nxt = 1;
-                gc[p] = (gc[p] * (ResWide)h_nxt) / (ResWide)h_cur;
+                gc[p] = (gc[p] * (ResWide)(h_nxt ? h_nxt : 1)) / (ResWide)h_cur;
                 if (!gc[p]) gc[p] = 1;
             }
         }
@@ -2851,19 +2826,13 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
     if (s->stage_traced) {
         size_t *snap = nought(np, sizeof *snap);
         res_apportion_live(gc, drive, np, W, snap);
-        s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_RES_B2, snap);
-        free(snap);
+        s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_RES_B2, snap), free(snap);
     }
-
-    /* ---- Stage C: Submodular Mid-Unit Closing Boundary Quotient Tilt (CUT_SEP only) ----
-     * Fires only on non-laminar (!has_up && max_d < W/2) exact-unit prefixes so OOV code
-     * identifiers and laminar syntactic delimiters are never overridden by coarse coset bias. */
+    /* Stage C: submodular mid-unit closing boundary quotient tilt (CUT_SEP only). */
     if (!has_up && !at_start && at && max_d < (W >> 1) && h->n_cut0 && h->cosets.n_cosets > 1) {
         size_t cur_cid = (L->runs.node[at].n != NONE) ? coset_of(&h->cosets, L->runs.node[at].n) : NONE;
         if (cur_cid != NONE && cur_cid < h->cosets.n_cosets) {
-            bool done = false;
-            if (r->quot_ready)
-                done = apply_closing_quot_chart(h, &r->quot_m, false, cur_cid, r->p_glob_first, np, W, gc);
+            bool done = r->quot_ready && apply_closing_quot_chart(h, &r->quot_m, false, cur_cid, r->p_glob_first, np, W, gc);
             if (!done && h->coset_escape && h->coset_m.n_ports > 1)
                 (void)apply_closing_quot_chart(h, &h->coset_m, true, cur_cid, r->p_glob_first, np, W, gc);
         }
@@ -2871,8 +2840,7 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
     if (s->stage_traced) {
         size_t *snap = nought(np, sizeof *snap);
         res_apportion_live(gc, drive, np, W, snap);
-        s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_RES_C, snap);
-        free(snap);
+        s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_RES_C, snap), free(snap);
     }
 
     /* ---- Stage D: Orthogonal Pointed Levy-Area Contact Q_contact (lazy Fibered Live!) ---- */
@@ -2962,6 +2930,9 @@ void resonance_io(Io *io, Holarchy *h) {
     size_t B = r->n_sheets, np = r->n_ports, K = r->n_cosets;
     size_t b_np = hold_product(B, np, "resonance sheets"), b_k = hold_product(B, K, "resonance cosets");
     io_fixed(io, &r->w_prior, B, sizeof *r->w_prior), io_fixed(io, &r->mu_unit, B, sizeof *r->mu_unit), io_fixed(io, &r->mu_live, B, sizeof *r->mu_live);
+    if (!io->out && B) {
+        r->mu_prompt = nought(B, sizeof *r->mu_prompt), memcpy(r->mu_prompt, r->mu_unit, B * sizeof *r->mu_prompt), r->prompt_anchored = false;
+    }
     io_fixed(io, &r->p_sheet_sym, b_np, sizeof *r->p_sheet_sym), io_fixed(io, &r->p_sheet_first, b_np, sizeof *r->p_sheet_first);
     io_fixed(io, &r->p_sheet_coset, b_k, sizeof *r->p_sheet_coset);
     io_fixed(io, &r->p_glob_sym, np, sizeof *r->p_glob_sym), io_fixed(io, &r->p_glob_first, np, sizeof *r->p_glob_first);
@@ -2976,7 +2947,10 @@ void resonance_io(Io *io, Holarchy *h) {
         if (saved_m) io_fixed(io, &saved_mu_m, saved_m, sizeof *saved_mu_m);
         build_macro_basins(h);
         if (saved_mu_m) {
-            if (r->n_macro == saved_m && r->mu_macro) memcpy(r->mu_macro, saved_mu_m, saved_m * sizeof *r->mu_macro);
+            if (r->n_macro == saved_m && r->mu_macro) {
+                memcpy(r->mu_macro, saved_mu_m, saved_m * sizeof *r->mu_macro);
+                if (r->mu_macro_prompt) memcpy(r->mu_macro_prompt, saved_mu_m, saved_m * sizeof *r->mu_macro_prompt);
+            }
             free(saved_mu_m);
         }
         fiber_couple(r, h->lv[0].m.wave);

@@ -2906,15 +2906,18 @@ static void spawn_base_all(Steps *s, size_t z, size_t r, size_t trigger, const s
 static void reveal_new(Steps *s, size_t z, const size_t *seg, size_t n, size_t i) {
     size_t K = s->kinds, bound = hold_places(s->heard), first;
     Reveals *pair = pair_of(s, z, seg[i]);
-    size_t lo;
+    size_t lo, cap_p = bound * bound;
     if (known_at(pair, seg, n, &lo)) return; /* a stretch heard before says nothing new, and her contexts know it too */
-    pair->passage = room_for(pair->passage, &pair->passages_cap, pair->n_passages + 1, sizeof *pair->passage);
-    memmove(pair->passage + lo + 1, pair->passage + lo, (pair->n_passages - lo) * sizeof *pair->passage);
-    pair->passage[lo] = (Passage){nought(n, sizeof *seg), n}, memcpy(pair->passage[lo].sym, seg, n * sizeof *seg), pair->n_passages++;
-    if (pair->n_passages > bound * bound && !foretelling(s, pair, bound)) { /* past the places squared in stretches: some try
-                                                                             * of theirs must be foretelling */
-        pair_ends(s, z, seg[i]);
-        return;
+    bool stored = pair->n_passages < cap_p || !foretelling(s, pair, bound);
+    if (stored) {
+        pair->passage = room_for(pair->passage, &pair->passages_cap, pair->n_passages + 1, sizeof *pair->passage);
+        memmove(pair->passage + lo + 1, pair->passage + lo, (pair->n_passages - lo) * sizeof *pair->passage);
+        pair->passage[lo] = (Passage){nought(n, sizeof *seg), n}, memcpy(pair->passage[lo].sym, seg, n * sizeof *seg), pair->n_passages++;
+        if (pair->n_passages > cap_p && !foretelling(s, pair, bound)) { /* past the places squared in stretches: some try
+                                                                         * of theirs must be foretelling */
+            pair_ends(s, z, seg[i]);
+            return;
+        }
     }
     const size_t *label = seg + i + 1;
     size_t ln = n - i - 1;
@@ -2963,7 +2966,7 @@ static void reveal_new(Steps *s, size_t z, const size_t *seg, size_t n, size_t i
         h++, n_marks = h;
     }
     lessons_learned(&ls);
-    spawn_base_all(s, z, seg[i], lo, promote, n_promote);
+    if (stored) spawn_base_all(s, z, seg[i], lo, promote, n_promote);
     for (size_t h = 0; h < n_marks; h++) {
         size_t m = marks[h];
         if (!placed_blocked(s, pair_seen(s, z, seg[i]), m)) continue;
@@ -3560,11 +3563,12 @@ void steps_filter_rests(Steps *s, const bool *allowed, size_t n) {
     bool changed = false;
     for (size_t pi = 0; pi < s->n_pair; pi++) {
         Reveals *pair = s->pair + pi;
-        if (pair->dead) continue;
-        size_t z = pair->rest;
-        if (z < n && allowed[z]) continue;
-        pair_ends(s, z, pair->reveal);
-        changed = true;
+        if (pair->dead || (pair->rest < n && allowed[pair->rest])) continue;
+        bool has_kept = false;
+        for (size_t j = 0; j < pair->n_tries && !has_kept; j++)
+            has_kept = s->tries[pair->tries[j]].kept_at && !s->tries[pair->tries[j]].dead;
+        if (has_kept) continue;
+        pair_ends(s, pair->rest, pair->reveal), changed = true;
     }
     if (changed) {
         size_t left = 0;

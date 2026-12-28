@@ -402,13 +402,18 @@ static void run_talk(const char *dir) {
     size_t cap = 0;
     ObligationLedger led;
     obligation_ledger_init(&led);
+    holarchy_reset(&a.h);
+    obligation_ledger_reset(&led);
     while (!atomic_load(&stopping) && getline(&line,&cap,stdin) >= 0) {
+        line[strcspn(line, "\r\n")] = 0;
+        if (!line[0]) {
+            holarchy_reset(&a.h), obligation_ledger_reset(&led);
+            continue;
+        }
         lines++;
-        holarchy_reset(&a.h);
-        obligation_ledger_reset(&led);
         for (const char *c = line; *c; c++) {
             size_t sy = (unsigned char)*c;
-            athena_hear(&a, sy); /* heard at her place, and learned */
+            athena_hear(&a, sy); /* heard at her place, and learned across turns */
             obligation_ledger_observe(&led, &a, sy, false);
         }
         size_t deep = hold_places(a.h.lv[0].m.steps + 1);

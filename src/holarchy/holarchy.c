@@ -1486,7 +1486,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         L->cut[nc] = place[i], unit[nc++] = unit_of(h, L, r->at), L->cuts++;
         if (hers && !k) {
             coset_step_unit(h, unit[nc - 1]);
-            if (h->res.enabled) resonance_observe_unit(h, unit[nc - 1]);
+            if (h->res.enabled) resonance_observe_unit(h, unit[nc - 1], false);
             if (h->on_unit && above_knows(h, unit[nc - 1], space_unit(h)))
                 h->on_unit(h->on_unit_ctx, unit[nc - 1], !asked);
         }
@@ -1900,7 +1900,7 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
             unit = unit_of(h, L, r->at), r->at = 0;
             if (!k) {
                 coset_step_unit(h, unit);
-                if (h->res.enabled) resonance_observe_unit(h, unit);
+                if (h->res.enabled) resonance_observe_unit(h, unit, true);
                 if (h->on_unit && above_knows(h, unit, space_unit(h)))
                     h->on_unit(h->on_unit_ctx, unit, false);
             }
