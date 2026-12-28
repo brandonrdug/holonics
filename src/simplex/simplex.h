@@ -713,6 +713,7 @@ void simplex_enter(Simplex *s, size_t k);
 void simplex_take(Simplex *s, const size_t *drive, size_t y);
 void simplex_take_of(Simplex *s, const size_t *drive, size_t n, size_t y); /* the same over n drives of the hearer's own */
 void simplex_take_at(Simplex *s, size_t below, size_t at, size_t total); /* the same, given the drives below y, y's, and all */
-size_t simplex_probe_drive(Simplex *s, size_t *drive_out, size_t cap);   /* zero-mutation calibrated wave readout */
+size_t simplex_probe_drive(Simplex *s, size_t *drive_out, size_t cap);
+void simplex_prune_unheard(Simplex *s);   /* zero-mutation calibrated wave readout */
 
 #endif

@@ -1800,8 +1800,12 @@ void holarchy_ask(Holarchy *h, bool on) {
         renew_spellings(h->binder);
         recurrence_prepare(h->binder);
     }
-    if (!on && h->asking && h->hold.n_seq > h->asked_from)
-        h->hold.n_seq = h->asked_from, h->prompt_at = h->prompt_at < h->asked_from ? h->prompt_at : h->asked_from;
+    if (!on && h->asking) {
+        if (h->hold.n_seq > h->asked_from)
+            h->hold.n_seq = h->asked_from, h->prompt_at = h->prompt_at < h->asked_from ? h->prompt_at : h->asked_from;
+        for (size_t k = 0; k < h->n; k++) simplex_prune_unheard(&h->lv[k].m);
+        simplex_prune_unheard(&h->coset_m);
+    }
     h->asking = on;
 }
 
@@ -1809,9 +1813,12 @@ void holarchy_reset(Holarchy *h) {
     resonance_reset(&h->res);
     forget_crossing(h);
     if (!h->asking) renew_spellings(h->binder);
-    for (size_t k = 0; k < h->n; k++)
+    for (size_t k = 0; k < h->n; k++) {
         simplex_reset_wave(&h->lv[k].m), h->lv[k].at = h->lv[k].held = h->lv[k].prev = h->lv[k].turned = 0;
+        if (h->asking) simplex_prune_unheard(&h->lv[k].m);
+    }
     simplex_reset_wave(&h->coset_m), h->coset_last = NONE;
+    if (h->asking) simplex_prune_unheard(&h->coset_m);
     if (h->asking && h->hold.here == h->here && h->hold.n_seq > h->asked_from) h->hold.n_seq = h->asked_from; /* the last
                                                                                                               * question let go */
     h->prompt_at = h->hold.n_seq;

@@ -4780,6 +4780,27 @@ size_t simplex_heed(Simplex *s, size_t sym) {
     return said;
 }
 
+void simplex_prune_unheard(Simplex *s) {
+    if (!s || s->laid.card || s->ground_unordered || !s->n_v) return;
+    simplex_restore(s);
+    size_t g_len = vf(s, s->ground, V_EDGE_LEN);
+    if (s->n_ports <= g_len) return;
+    simplex_reset_wave(s);
+    while (s->n_ports > g_len) {
+        size_t p = s->n_ports - 1;
+        size_t v = s->port_v[p];
+        if (s->port_held[p] || vf(s, v, V_EDGE_LEN) || vf(s, v, V_FACE_LEN) || v + 1 != s->n_v) break;
+        size_t sym = s->port_sym[p];
+        if (sym < s->port_of_len && s->port_of[sym] == p) s->port_of[sym] = NONE;
+        if (s->epochs && (v << 1) + 1 < s->epochs_cap) s->epochs[v << 1] = 0, s->epochs[(v << 1) + 1] = 0;
+        s->n_ports--;
+        s->n_v--;
+        if (s->epochs_n > s->n_v) s->epochs_n = s->n_v;
+        if (s->vx.n > s->n_v) s->vx.n = s->n_v;
+    }
+    s->flow_valid = false, s->card_dirty = true;
+}
+
 /* ---- the dissection's readings (programs/holarchy.c `dissect`) -------------------------------------------------------- */
 
 size_t simplex_contexts_give(Simplex *s, size_t p, size_t *ground, size_t *depth) {
