@@ -1286,20 +1286,53 @@ static void led_sync_relational(ObligationLedger *led, const Athena *a, size_t l
         while (c1 < n && !led_unit_is_rest(a, ep[c1])) c1++;
         bool closed = (c1 < n) || tail_rest;
 
-        /* Classify clause [c0..c1): check for learned opening operator or closing operator. */
+        /* Classify clause [c0..c1): certified closing operators take strict precedence over coarse
+         * opening-operator coset guesses, and rare content nouns never hijack op_coset_map. */
         size_t open_op = NONE, exp_cl = NONE, close_pos = NONE, close_u = NONE;
         for (size_t i = c0; i < c1; i++) {
             size_t u = ep[i];
             if (led_unit_is_sep(h, u) || u == r->idle_unit) continue;
-            size_t cl = led_pair_lookup(r->op_unit_map, r->n_op_unit, u);
-            if (cl == NONE && h->cosets.n_cosets > 1) {
-                size_t cid = coset_of(&h->cosets, u);
-                if (cid != NONE && cid < r->live_k) cl = led_pair_lookup(r->op_coset_map, r->n_op_coset, cid);
+            bool is_close = led_is_certified_close_op(r, u);
+            if (close_u == NONE && is_close) close_u = u, close_pos = i;
+            if (!is_close && open_op == NONE) {
+                size_t cl = led_pair_lookup(r->op_unit_map, r->n_op_unit, u);
+                if (cl == NONE && h->cosets.n_cosets > 1 && led_unit_count(h, u) >= op_th) {
+                    size_t cid = coset_of(&h->cosets, u);
+                    if (cid != NONE && cid < r->live_k) cl = led_pair_lookup(r->op_coset_map, r->n_op_coset, cid);
+                }
+                if (cl != NONE) open_op = u, exp_cl = cl;
             }
-            if (cl != NONE && open_op == NONE) open_op = u, exp_cl = cl;
-            if (close_u == NONE && led_is_certified_close_op(r, u)) close_u = u, close_pos = i;
         }
-        if (open_op != NONE) {
+        bool matched_close = false;
+        if (close_u != NONE) {
+            for (size_t pass = 0; pass < (1 + 1) && !matched_close; pass++) {
+                for (size_t k = 0; k < led->n_rel; k++) {
+                    RelObligation *ob = &led->rel[k];
+                    if (ob->resolved) continue;
+                    if (!pass && ob->close_op != NONE && ob->close_op != close_u) continue;
+                    bool a_pre = false, b_pre = false, a_post = false, b_post = false;
+                    for (size_t i = c0; i < c1; i++) {
+                        if (i < close_pos) {
+                            if (ep[i] == ob->ent_a) a_pre = true;
+                            if (ep[i] == ob->ent_b) b_pre = true;
+                        } else if (i > close_pos) {
+                            if (ep[i] == ob->ent_a) a_post = true;
+                            if (ep[i] == ob->ent_b) b_post = true;
+                        }
+                    }
+                    if (!a_pre && !b_pre) continue;
+                    matched_close = true;
+                    if (b_pre && !a_pre) led->rel_cue_b = true, led->rel_cue_known = true;
+                    else if (a_pre && !b_pre) led->rel_cue_b = false, led->rel_cue_known = true;
+                    bool matched_return = (a_pre && b_post) || (b_pre && a_post);
+                    if (matched_return && closed) {
+                        ob->resolved = true;
+                        break;
+                    }
+                }
+            }
+        }
+        if (!matched_close && close_u == NONE && open_op != NONE) {
             size_t ent_a = NONE, ent_b = NONE;
             for (size_t i = c0; i < c1; i++) {
                 size_t u = ep[i];
@@ -1312,29 +1345,6 @@ static void led_sync_relational(ObligationLedger *led, const Athena *a, size_t l
                 led->rel = room_for(led->rel, &led->rel_cap, led->n_rel + 1, sizeof *led->rel);
                 size_t cr = led_pair_lookup(r->op_close_map, r->n_op_close, exp_cl);
                 led->rel[led->n_rel++] = (RelObligation){open_op, exp_cl, cr, ent_a, ent_b, false};
-            }
-        } else if (close_u != NONE) {
-            for (size_t k = 0; k < led->n_rel; k++) {
-                RelObligation *ob = &led->rel[k];
-                if (ob->resolved) continue;
-                if (ob->close_op != NONE && ob->close_op != close_u) continue;
-                bool a_pre = false, b_pre = false, a_post = false, b_post = false;
-                for (size_t i = c0; i < c1; i++) {
-                    if (i < close_pos) {
-                        if (ep[i] == ob->ent_a) a_pre = true;
-                        if (ep[i] == ob->ent_b) b_pre = true;
-                    } else if (i > close_pos) {
-                        if (ep[i] == ob->ent_a) a_post = true;
-                        if (ep[i] == ob->ent_b) b_post = true;
-                    }
-                }
-                if (b_pre && !a_pre) led->rel_cue_b = true, led->rel_cue_known = true;
-                else if (a_pre && !b_pre) led->rel_cue_b = false, led->rel_cue_known = true;
-                bool matched_return = (a_pre || b_pre) && (a_post || b_post);
-                if (matched_return && closed) {
-                    ob->resolved = true;
-                    break;
-                }
             }
         }
         c0 = c1;
