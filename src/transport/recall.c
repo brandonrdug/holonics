@@ -320,8 +320,13 @@ void unit_age_train_hold(UnitAge *u) {
     }
     unit_rest(u), simplex_reset_wave(m1), simplex_enter(m1, saved_here);
     if (scratch < m1->n_waves) {
-        free(m1->waves[scratch].act), free(m1->waves[scratch].act_wave), free(m1->waves[scratch].prev);
-        m1->waves[scratch] = (Place){0}, m1->n_waves = keep_nw;
+        Place *sw = &m1->waves[scratch];
+        for (size_t j = 0; j < sw->n_stretch; j++) free(sw->stretch[j].ring), free(sw->stretch[j].node);
+        for (size_t j = 0; j < sw->n_lent; j++)
+            free(sw->lent[j].port), free(sw->lent[j].mass), free(sw->lent[j].before), free(sw->lent[j].flowed), free(sw->lent[j].then);
+        free(sw->stretch), free(sw->lent), free(sw->told);
+        free(sw->act), free(sw->act_wave), free(sw->prev);
+        *sw = (Place){0}, m1->n_waves = keep_nw;
     }
     m1->steps = saved_steps, m1->moments = saved_moments, m1->learns = was_learns, h->many = was_many;
 }

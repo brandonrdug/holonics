@@ -918,6 +918,17 @@ static size_t leaf_bin(MomentOps o, size_t v) {
     size_t inflect = o.inflect_bin ? (ep_w >> half) : 0;
     if ((o.cnone && at(o.cnone)[V(v, M_LAST)]) || at(o.cmark)[v] == 1) return 0; /* ending in or starting from a unit spelled by none below */
     size_t eff_n = o.inflect_bin ? (inflect ? inflect : 1) : V(v, M_N);
+    size_t vn = V(v, M_N), el = V(v, M_EDGE_LEN), lp = V(v, M_LAST);
+    if (el && vn && lp < o.ports) {
+        size_t bv = at(o.port_v)[lp];
+        if (bv < o.n_v && V(bv, M_EDGE_LEN)) {
+            size_t vt = V(v, M_EDGES) + V(v, M_TOP), bt = V(bv, M_EDGES) + V(bv, M_TOP);
+            if (EP(vt) != EP(bt) && (EC(vt) << 1) > vn) {
+                size_t sh = (el == 1 && vn > 1) ? (1 + 1) : 1;
+                eff_n = eff_n <= (SIZE_MAX >> sh) ? (eff_n << sh) : SIZE_MAX;
+            }
+        }
+    }
     return (places_of(epochs) + places_of(eff_n)) * (o.cdepth + 1) + (o.cdepth - V(v, M_DEPTH)) + 1;
 }
 

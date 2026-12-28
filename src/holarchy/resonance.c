@@ -1743,6 +1743,20 @@ static void macro_unit_liks(const FiberedResonance *r, size_t u, size_t *lik_out
     for (size_t m = 0; m < M; m++) lik_out[m] = (size_t)row[m] << sh;
 }
 
+/* Exact O(M <= 32) expected bilateral prompt macro-basin Bayes factor B_macro(u | mu_macro_prompt) in Q16. */
+size_t resonance_macro_prompt_support(const FiberedResonance *r, size_t unit, size_t wave) {
+    size_t one = (size_t)1 << HOLD_FRACTION;
+    if (!r || !wave || r->n_macro <= 1 || !r->macro_lik || !r->macro_u_row || unit >= r->n_units || r->macro_u_row[unit] == NONE)
+        return one;
+    const size_t *mu = (r->prompt_anchored && r->mu_macro_prompt) ? r->mu_macro_prompt : r->mu_macro;
+    if (!mu) return one;
+    const unsigned short *row = r->macro_lik + r->macro_u_row[unit] * r->n_macro;
+    ResWide acc = 0;
+    for (size_t m = 0; m < r->n_macro; m++) acc += (ResWide)mu[m] * (ResWide)row[m];
+    size_t f = (size_t)((acc << res_doob_sh()) / (ResWide)wave);
+    return f ? f : 1;
+}
+
 /* Exact O(M <= 32) expected bilateral macroscopic basin Bayes factor B_macro(u | mu_macro) in Q16. */
 static size_t macro_sheet_factor(const FiberedResonance *r, size_t u, size_t wave) {
     size_t one = (size_t)1 << HOLD_FRACTION;

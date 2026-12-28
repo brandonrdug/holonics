@@ -2908,7 +2908,12 @@ static void reveal_new(Steps *s, size_t z, const size_t *seg, size_t n, size_t i
     Reveals *pair = pair_of(s, z, seg[i]);
     size_t lo, cap_p = bound * bound;
     if (known_at(pair, seg, n, &lo)) return; /* a stretch heard before says nothing new, and her contexts know it too */
-    bool stored = pair->n_passages < cap_p || !foretelling(s, pair, bound);
+    bool need_mark = false;
+    if (pair->n_passages >= cap_p && foretelling(s, pair, bound)) {
+        for (size_t at = 0; at <= i && !need_mark; at++)
+            if (!pair_has_base(s, pair, at ? seg[at - 1] : K)) need_mark = true;
+    }
+    bool stored = pair->n_passages < cap_p || !foretelling(s, pair, bound) || need_mark;
     if (stored) {
         pair->passage = room_for(pair->passage, &pair->passages_cap, pair->n_passages + 1, sizeof *pair->passage);
         memmove(pair->passage + lo + 1, pair->passage + lo, (pair->n_passages - lo) * sizeof *pair->passage);

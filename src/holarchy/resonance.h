@@ -163,5 +163,6 @@ void resonance_io(Io *io, struct Holarchy *h);
 size_t resonance_withdrawal_radius(size_t F, size_t f, size_t N, size_t V, size_t D);
 size_t resonance_vocation_compromise(size_t k1, size_t k2, size_t a1, size_t a2);
 bool resonance_op_certified(const FiberedResonance *r, size_t op);
+size_t resonance_macro_prompt_support(const FiberedResonance *r, size_t unit, size_t wave);
 
 #endif

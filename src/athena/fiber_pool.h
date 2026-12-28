@@ -98,6 +98,7 @@ typedef struct {
     size_t discharged;
     size_t rel_open;
     size_t delim_depth;
+    size_t forks;
     bool stopped_by_face;
 } AthenaReplyStats;
 
@@ -156,7 +157,10 @@ bool obligation_ledger_apply_cue(const ObligationLedger *led, const struct Athen
 bool athena_boundary_face_stop(const struct Athena *a, const ObligationLedger *led, size_t last_sym,
                                const size_t *next_drive, size_t np);
 
-/* Stage 37: Unified reply generator governed by ObligationLedger + learned BoundaryFace (zero hardcoded '\n'/256). */
+/* Stage 37/40: Unified reply generator governed by ObligationLedger + learned BoundaryFace,
+ * with Stage 40 susceptibility-triggered (L12) incremental multi-fiber trajectory selection (k_beam > 1). */
+size_t athena_reply_beam(struct Athena *a, unsigned char *out, size_t cap,
+                         ObligationLedger *led, size_t k_beam, AthenaReplyStats *stats_out);
 size_t athena_reply(struct Athena *a, unsigned char *out, size_t cap,
                     ObligationLedger *led, AthenaReplyStats *stats_out);
 

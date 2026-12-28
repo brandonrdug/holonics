@@ -1298,6 +1298,48 @@ bool holarchy_grow_level(Holarchy *h) {
     return true;
 }
 
+/* L25 TransferPrice.earned_iff: exact integer empirical mutual information N*JSD(w,p) vs establishment fee P*lg(P+1). */
+bool holarchy_transfer_price_earned(const Simplex *s, size_t *gain_q16, size_t *fee_q16) {
+    if (gain_q16) *gain_q16 = 0;
+    if (fee_q16) *fee_q16 = 0;
+    if (!s || s->n_ports <= 1 || s->laid.card) return false;
+    size_t P = s->n_ports, N = 0;
+    size_t *gc = nought(P, sizeof *gc);
+    unsigned __int128 cond_h = 0;
+    for (size_t p = 0; p < P; p++) {
+        size_t v = s->port_v[p];
+        if (v >= s->n_v) continue;
+        size_t vn = field_of(&s->vx, v, V_N);
+        size_t off = field_of(&s->vx, v, V_EDGES), el = field_of(&s->vx, v, V_EDGE_LEN);
+        if (!vn || !el) continue;
+        unsigned __int128 sum_c = 0;
+        size_t row_n = 0;
+        for (size_t i = 0; i < el; i++) {
+            size_t ep = field_of(&s->ex.r, off + i, E_PORT), ec = field_of(&s->ex.r, off + i, E_COUNT);
+            if (!ec || ep >= P) continue;
+            gc[ep] += ec, row_n += ec;
+            sum_c += (unsigned __int128)ec * hold_lg(ec);
+        }
+        if (row_n) {
+            unsigned __int128 rl = (unsigned __int128)row_n * hold_lg(row_n);
+            if (rl > sum_c) cond_h += rl - sum_c;
+            N += row_n;
+        }
+    }
+    unsigned __int128 marg_h = 0, sum_g = 0;
+    for (size_t q = 0; q < P; q++) if (gc[q]) sum_g += (unsigned __int128)gc[q] * hold_lg(gc[q]);
+    free(gc);
+    if (N) {
+        unsigned __int128 nl = (unsigned __int128)N * hold_lg(N);
+        if (nl > sum_g) marg_h = nl - sum_g;
+    }
+    unsigned __int128 gain = marg_h > cond_h ? marg_h - cond_h : 0;
+    unsigned __int128 fee = (unsigned __int128)P * hold_lg(P + 1);
+    if (gain_q16) *gain_q16 = gain > SIZE_MAX ? SIZE_MAX : (size_t)gain;
+    if (fee_q16) *fee_q16 = fee > SIZE_MAX ? SIZE_MAX : (size_t)fee;
+    return gain > fee;
+}
+
 bool holarchy_maybe_grow(Holarchy *h, size_t budget) {
     if (!h || h->n < 1 + 1) return false;
     const Level *T = &h->lv[h->n - 1];
@@ -1313,6 +1355,7 @@ bool holarchy_maybe_grow(Holarchy *h, size_t budget) {
     size_t half_lg = hold_places(P) >> 1;
     size_t min_heard = hold_product(P, half_lg ? half_lg : 1, "depth surplus");
     if ((!T->m.laid.card && T->m.n_edges <= P + P) || heard_t <= min_heard) return false;
+    if (!T->m.laid.card && !holarchy_transfer_price_earned(&T->m, NULL, NULL)) return false;
     return holarchy_grow_level(h);
 }
 
@@ -1901,18 +1944,18 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
             if (!k) {
                 coset_step_unit(h, unit);
                 if (h->res.enabled) resonance_observe_unit(h, unit, true);
-                if (h->on_unit && above_knows(h, unit, space_unit(h)))
+                if (!h->rollout_probe && h->on_unit && above_knows(h, unit, space_unit(h)))
                     h->on_unit(h->on_unit_ctx, unit, false);
             }
             if (!k) lendings_on(&h->places[here], NONE);
-            if (!k && h->n > 1) lend_said(h, &h->places[here], unit);
-            if (!k && h->knows_above && above_knows(h, unit, space_unit(h))) { /* the knower of level 1's units follows hers */
+            if (!k && !h->rollout_probe && h->n > 1) lend_said(h, &h->places[here], unit);
+            if (!k && !h->rollout_probe && h->knows_above && above_knows(h, unit, space_unit(h))) { /* the knower of level 1's units follows hers */
                 for (size_t j = 0; j < h->n_above; j++) {
                     if (h->above[j].enter) h->above[j].enter(h->above[j].self, here);
                     h->above[j].follow(h->above[j].self, unit);
                 }
             }
-            if (!k && h->said_class != NONE) { /* the unit she said is drawn from the class's bag, and at a stretch's end the
+            if (!k && !h->rollout_probe && h->said_class != NONE) { /* the unit she said is drawn from the class's bag, and at a stretch's end the
                                                 * next class is dealt */
                 if (unit >= h->said_drawn_cap) {
                     size_t cap = room_past(unit + 1);

@@ -407,6 +407,7 @@ void athena_weigh(Athena *a) {
         (void)holarchy_rebuild_cosets(&a->h, mp);
         unit_age_train_hold(&a->unit_age);
     }
+    if (a->n_verified && !a->consolidating) athena_verified_consolidate(a);
     if (a->h.res.enabled) resonance_rebuild(&a->h);
     if (!s->calibrated || !a->bulk || !a->h.n || a->bulk > s->heard) return;
     for (size_t r = 0; r < s->kinds; r++) {
@@ -673,6 +674,20 @@ void athena_save(Athena *a, const char *path) {
                                                                * counts them (12.7 GB of her state at 1.9 GB heard) */
     if (fclose(f) || rename(beside, path)) refuse("a state written whole");
     free(iobuf), free(beside);
+    if (a->n_verified) {
+        size_t rn = strlen(path) + sizeof ".ring";
+        char *rp = malloc(rn);
+        snprintf(rp, rn, "%s.ring", path);
+        FILE *rf = fopen(rp, "wb");
+        if (rf) {
+            Io rio = {rf, true};
+            io_size(&rio, &a->n_verified), io_size(&rio, &a->verified_bytes);
+            if (a->n_verified) io_fixed(&rio, &a->verified_off, a->n_verified + 1, sizeof *a->verified_off);
+            if (a->verified_bytes) io_fixed(&rio, &a->verified_buf, a->verified_bytes, 1);
+            fclose(rf);
+        }
+        free(rp);
+    }
 }
 
 void athena_load(Athena *a, const char *path) {
@@ -686,6 +701,20 @@ void athena_load(Athena *a, const char *path) {
     (void)posix_fadvise(fileno(f), (off_t)0, (off_t)0, POSIX_FADV_DONTNEED); /* and read */
     fclose(f);
     free(iobuf);
+    size_t rn = strlen(path) + sizeof ".ring";
+    char *rp = malloc(rn);
+    snprintf(rp, rn, "%s.ring", path);
+    FILE *rf = fopen(rp, "rb");
+    if (rf) {
+        Io rio = {rf, false};
+        free(a->verified_buf), free(a->verified_off);
+        a->verified_buf = NULL, a->verified_off = NULL, a->verified_cap = a->verified_off_cap = 0;
+        io_size(&rio, &a->n_verified), io_size(&rio, &a->verified_bytes);
+        if (a->n_verified) io_fixed(&rio, &a->verified_off, a->n_verified + 1, sizeof *a->verified_off), a->verified_off_cap = a->n_verified + 1;
+        if (a->verified_bytes) io_fixed(&rio, &a->verified_buf, a->verified_bytes, 1), a->verified_cap = a->verified_bytes;
+        fclose(rf);
+    }
+    free(rp);
 }
 
 void athena_bound(Athena *a, size_t budget, size_t deep) {
@@ -721,9 +750,53 @@ void athena_hear(Athena *a, size_t symbol) {
 
 size_t athena_say(Athena *a) { return holarchy_say(&a->h); }
 
+bool athena_verified_record(Athena *a, const unsigned char *prompt, size_t pl, const unsigned char *reply, size_t rl) {
+    if (!a || !prompt || !reply || !pl || !rl) return false;
+    size_t tot = pl + rl, ring_max = (size_t)1 << ((1 + 1 + 1 + 1 + 1) << (1 + 1)); /* 1 MiB */
+    if (tot > ring_max) return false;
+    for (size_t i = 0; i < a->n_verified; i++) {
+        size_t s = a->verified_off[i], len = a->verified_off[i + 1] - s;
+        if (len == tot && !memcmp(a->verified_buf + s, prompt, pl) && !memcmp(a->verified_buf + s + pl, reply, rl))
+            return false;
+    }
+    while (a->n_verified && a->verified_bytes + tot > ring_max) {
+        size_t drop = a->verified_off[1] - a->verified_off[0];
+        memmove(a->verified_buf, a->verified_buf + drop, a->verified_bytes - drop);
+        a->verified_bytes -= drop;
+        for (size_t i = 0; i < a->n_verified; i++) a->verified_off[i] = a->verified_off[i + 1] - drop;
+        a->n_verified--;
+    }
+    if (!a->n_verified) {
+        a->verified_off = room_for(a->verified_off, &a->verified_off_cap, 1 + 1, sizeof *a->verified_off);
+        a->verified_off[0] = 0;
+    }
+    a->verified_buf = room_for(a->verified_buf, &a->verified_cap, a->verified_bytes + tot, 1);
+    memcpy(a->verified_buf + a->verified_bytes, prompt, pl);
+    memcpy(a->verified_buf + a->verified_bytes + pl, reply, rl);
+    a->verified_bytes += tot;
+    a->verified_off = room_for(a->verified_off, &a->verified_off_cap, a->n_verified + 1 + 1, sizeof *a->verified_off);
+    a->verified_off[++a->n_verified] = a->verified_bytes;
+    return true;
+}
+
+void athena_verified_consolidate(Athena *a) {
+    if (!a || !a->n_verified || a->st.reading || a->consolidating) return;
+    a->consolidating = true;
+    bool was_asking = a->h.asking;
+    if (was_asking) holarchy_ask(&a->h, false);
+    for (size_t i = 0; i < a->n_verified; i++) {
+        size_t s = a->verified_off[i], e = a->verified_off[i + 1];
+        holarchy_reset(&a->h);
+        for (size_t j = s; j < e; j++) athena_hear(a, (size_t)a->verified_buf[j]);
+        holarchy_close(&a->h);
+    }
+    if (was_asking) holarchy_ask(&a->h, true);
+    a->consolidating = false;
+}
+
 void athena_free(Athena *a) {
     athena_unlay(a);
-    free(a->knower_name), free(a->ledger);
+    free(a->knower_name), free(a->ledger), free(a->verified_buf), free(a->verified_off);
     if (a->hearing == &a->comparisons) hearing_free(a->hearing);
     membrane_free(&a->membrane);
     saying_free(&a->mem_said);

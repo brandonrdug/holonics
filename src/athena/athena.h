@@ -80,6 +80,9 @@ typedef struct Athena {
     Cadence entrances;
     UnitAge unit_age;              /* Stage 35: crossing-clock dyadic lag-law knower (recall.c) */
     CartoMobility hear_mob;        /* zero-extra-PCIe stratified mobility of the last bulk hearing */
+    unsigned char *verified_buf;   /* Stage 40: PROV_EXTERNAL verified-skill consolidation ring */
+    size_t *verified_off, n_verified, verified_bytes, verified_cap, verified_off_cap;
+    bool consolidating;
 } Athena;
 
 /* Her organs made on `made`, none of them yet a knower: the laboratory may set their fields before athena_know. */
@@ -119,6 +122,8 @@ void athena_bound(Athena *a, size_t budget, size_t deep);
 
 void athena_hear(Athena *a, size_t symbol);  /* one symbol at her place, everything learning */
 size_t athena_say(Athena *a);                /* one symbol from her wave, nothing learning (NONE: she has heard nothing) */
+bool athena_verified_record(Athena *a, const unsigned char *prompt, size_t pl, const unsigned char *reply, size_t rl);
+void athena_verified_consolidate(Athena *a);
 void athena_unlay(Athena *a);                /* Stage 36: cleanly flush persistent card state and detach Membrane card */
 void athena_free(Athena *a);
 

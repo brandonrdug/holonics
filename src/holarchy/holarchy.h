@@ -200,6 +200,7 @@ typedef struct Holarchy {
     bool coset_escape;                 /* enable wave-conserving coset escape lending on lv[0] */
     void (*on_unit)(void *ctx, size_t unit, bool learn); /* Stage 35: single-place unit observer (UnitAge) */
     void *on_unit_ctx;
+    bool rollout_probe; /* Stage 40: read-only lookahead probe (reads Lendings/said without mutating them) */
 } Holarchy;
 
 void locale_index(Holarchy *h);
@@ -213,6 +214,7 @@ size_t holarchy_unit_coset(const void *of, size_t unit);
 size_t holarchy_online_coset(const Holarchy *h, const size_t *left_ctx, size_t n_left,
                              const size_t *right_ctx, size_t n_right);
 bool holarchy_grow_level(Holarchy *h);
+bool holarchy_transfer_price_earned(const Simplex *s, size_t *gain_q16, size_t *fee_q16);
 bool holarchy_maybe_grow(Holarchy *h, size_t budget);
 void holarchy_partition(Holarchy *h, size_t lanes); /* between independent partitions of the stream */
 void holarchy_retire_places(Holarchy *h, const size_t *places, size_t n, size_t live_lanes, bool learn); /* retire only finished lanes */

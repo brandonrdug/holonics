@@ -547,6 +547,15 @@ void simplex_compact(Simplex *s, size_t keep) {
             size_t ep = s->inflect_bin ? (ep_w & mask) : ep_w;
             size_t inf = s->inflect_bin ? (ep_w >> half) : 0;
             size_t eff_n = s->inflect_bin ? (inf ? inf : 1) : vf(s, v, V_N);
+            /* L24 ReturnQuotient.preservation: protect leaves whose dominant continuation disagrees with their depth-1 quotient. */
+            size_t vn = vf(s, v, V_N), el = vf(s, v, V_EDGE_LEN), bv = s->port_v[vf(s, v, V_LAST)];
+            if (el && vn && bv < n && vf(s, bv, V_EDGE_LEN)) {
+                size_t vt = vf(s, v, V_EDGES) + vf(s, v, V_TOP), bt = vf(s, bv, V_EDGES) + vf(s, bv, V_TOP);
+                if (e_port(s, vt) != e_port(s, bt) && (e_count(s, vt) << 1) > vn) {
+                    size_t sh = (el == 1 && vn > 1) ? (1 + 1) : 1;
+                    eff_n = eff_n <= (SIZE_MAX >> sh) ? (eff_n << sh) : SIZE_MAX;
+                }
+            }
             bin_of[v] = none && (none[vf(s, v, V_LAST)] || dead_pre[v]) ? 1 : (places_of(ep) + places_of(eff_n)) * (deepest + 1) + (deepest - vf(s, v, V_DEPTH)) + 1 + 1;
             bins[bin_of[v] - 1]++;
         }
@@ -1230,6 +1239,13 @@ void simplex_load(Simplex *s, void *file) {
         P->n_stretch = get_n(f), P->stretch_cap = P->n_stretch + 1, P->stretch = nought(P->stretch_cap, sizeof *P->stretch);
         for (size_t j = 0; j < P->n_stretch; j++) stretch_loaded(f, &P->stretch[j]);
         P->told = get_run(f, &P->n_told, sizeof *P->told), P->told_cap = P->n_told + 1;
+        if (w == s->here) {
+            for (size_t j = 0; j < P->n_stretch; j++) free(P->stretch[j].ring), free(P->stretch[j].node);
+            for (size_t j = 0; j < P->n_lent; j++)
+                free(P->lent[j].port), free(P->lent[j].mass), free(P->lent[j].before), free(P->lent[j].flowed), free(P->lent[j].then);
+            free(P->act), free(P->prev), free(P->lent), free(P->stretch), free(P->told);
+            *P = (Place){0};
+        }
     }
     s->places_cap = s->n_places + 1, s->places = resized(s->places, s->places_cap, sizeof *s->places), get(f, s->places, s->n_places * sizeof *s->places);
     s->band_key = resized(s->band_key, s->band_cap + 1, sizeof *s->band_key), s->band_w = resized(s->band_w, s->band_cap + 1, sizeof *s->band_w);

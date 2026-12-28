@@ -4692,7 +4692,18 @@ static void check_stage37(bool use_card) {
         for (size_t i = 0; i < 4; i++) {
             char r[64];
             AthenaReplyStats rs = {0};
-            size_t rl = s37_reply_prompt(&a, (const char *)cp[i], r, sizeof r, &rs);
+            ObligationLedger led;
+            obligation_ledger_init(&led);
+            holarchy_ask(&a.h, true);
+            holarchy_reset(&a.h);
+            for (size_t j = 0; j < cl[i]; j++) {
+                athena_hear(&a, (size_t)cp[i][j]);
+                obligation_ledger_observe(&led, &a, (size_t)cp[i][j], false);
+            }
+            size_t rl = athena_reply_beam(&a, (unsigned char *)r, sizeof r - 1, &led, 2, &rs);
+            r[rl] = 0;
+            holarchy_ask(&a.h, false);
+            obligation_ledger_free(&led);
             if (s37_judge_exec_expr(NULL, cp[i], cl[i], (const unsigned char *)r, rl)) pre_pass++;
         }
         size_t acc_exec = 0;
@@ -4705,14 +4716,187 @@ static void check_stage37(bool use_card) {
         for (size_t i = 0; i < 4; i++) {
             char r[64];
             AthenaReplyStats rs = {0};
-            size_t rl = s37_reply_prompt(&a, (const char *)cp[i], r, sizeof r, &rs);
+            ObligationLedger led;
+            obligation_ledger_init(&led);
+            holarchy_ask(&a.h, true);
+            holarchy_reset(&a.h);
+            for (size_t j = 0; j < cl[i]; j++) {
+                athena_hear(&a, (size_t)cp[i][j]);
+                obligation_ledger_observe(&led, &a, (size_t)cp[i][j], false);
+            }
+            size_t rl = athena_reply_beam(&a, (unsigned char *)r, sizeof r - 1, &led, 2, &rs);
+            r[rl] = 0;
+            holarchy_ask(&a.h, false);
+            obligation_ledger_free(&led);
             if (s37_judge_exec_expr(NULL, cp[i], cl[i], (const unsigned char *)r, rl)) post_pass++;
         }
-        if (!acc_exec || post_pass <= pre_pass || post_pass < 3) {
+        if (!acc_exec || post_pass <= pre_pass || post_pass < 4) {
             fprintf(stderr, "stage37 exec diag: pre=%zu/4 post=%zu/4 acc=%zu\n", pre_pass, post_pass, acc_exec);
             refuse("stage37: executed-expression PROV_EXTERNAL verification loop did not improve pass rate");
         }
         athena_free(&a);
+    }
+
+    crew_close(crew);
+    card_close(card);
+}
+
+/* ---- Stage 40: ReturnQuotient, TransferPrice, Susceptibility-Triggered Multi-Fiber Beam & VerifiedRing ---- */
+static void check_stage40(bool use_card) {
+    const char *why = NULL;
+    Card *card = use_card ? card_open(&why) : card_here();
+    if (!card) refuse(why ? why : "stage40: card open failed");
+    Crew *crew = crew_open(2);
+
+    /* 40.1: L25 TransferPrice.earned_iff (zero-gain i.i.d. fails; structured deterministic cycle earns fee). */
+    {
+        Simplex s_iid, s_str;
+        simplex_init(&s_iid, NULL), simplex_init(&s_str, NULL);
+        for (size_t i = 0; i < 64; i++) {
+            for (size_t a = 0; a < 4; a++)
+                for (size_t b = 0; b < 4; b++) {
+                    simplex_step(&s_iid, a), simplex_step(&s_iid, b);
+                }
+        }
+        size_t g_iid = 0, f_iid = 0;
+        if (holarchy_transfer_price_earned(&s_iid, &g_iid, &f_iid))
+            refuse("stage40: L25 TransferPrice earned on uniform i.i.d. transitions");
+        for (size_t i = 0; i < 64; i++)
+            for (size_t a = 0; a < 4; a++) simplex_step(&s_str, a);
+        size_t g_str = 0, f_str = 0;
+        if (!holarchy_transfer_price_earned(&s_str, &g_str, &f_str) || g_str <= f_str)
+            refuse("stage40: L25 TransferPrice failed to earn on structured cycle");
+        simplex_free(&s_iid), simplex_free(&s_str);
+    }
+
+    /* 40.2: L24 ReturnQuotient.preservation (distinct-continuation leaf survives compaction over redundant leaf). */
+    {
+        Simplex s;
+        simplex_init(&s, NULL);
+        for (size_t i = 0; i < 24; i++) {
+            simplex_reset_wave(&s); simplex_step(&s, 'a'); simplex_step(&s, 'b'); simplex_step(&s, 'x');
+            simplex_reset_wave(&s); simplex_step(&s, 'c'); simplex_step(&s, 'b'); simplex_step(&s, 'x');
+        }
+        for (size_t i = 0; i < 8; i++) {
+            simplex_reset_wave(&s); simplex_step(&s, 'd'); simplex_step(&s, 'b'); simplex_step(&s, 'y');
+            simplex_reset_wave(&s); simplex_step(&s, 'e'); simplex_step(&s, 'b'); simplex_step(&s, 'x');
+        }
+        simplex_reset_wave(&s);
+        size_t keep = s.n_v > 2 ? s.n_v - 2 : s.n_v;
+        simplex_compact(&s, keep);
+        simplex_reset_wave(&s);
+        simplex_step(&s, 'd'); simplex_step(&s, 'b');
+        simplex_flow(&s);
+        size_t py = s.port_of['y'], px = s.port_of['x'];
+        if (py == NONE || px == NONE || s.flow[py] <= s.flow[px])
+            refuse("stage40: L24 ReturnQuotient compaction lost distinct continuation leaf db->y");
+        simplex_free(&s);
+    }
+
+    /* 40.3: L12 Susceptibility-triggered multi-fiber beam + VerifiedRing consolidation & .ring persistence. */
+    {
+        Athena a = {0};
+        Made m = {.levels = 2, .places = 4, .kinds = 2, .first = 0, .sight = false, .bound = true};
+        athena_init(&a, crew, card, m), athena_know(&a, NULL, NULL);
+        size_t cap = 1 << 18, pos = 0;
+        unsigned char *buf = malloc(cap);
+        static const char *const pref[16] = {
+            "Bry", "Ter", "Cir", "Sil", "Dax", "Vel", "Ore", "Kir",
+            "Mil", "Nor", "Jud", "Lin", "Zan", "Fay", "Ror", "Cle"
+        };
+        static const char *const suf[12] = {
+            "an", "el", "in", "or", "um", "is", "os", "en", "ar", "ul", "on", "al"
+        };
+        static const char *const sea_n[8] = {"harbor", "anchor", "sail", "tide", "beacon", "pier", "vessel", "wave"};
+        static const char *const sea_a[8] = {"salty", "tidal", "coastal", "wooden", "narrow", "foggy", "calm", "blue"};
+        static const char *const mtn_n[8] = {"summit", "glacier", "canyon", "ridge", "pine", "cliff", "valley", "trail"};
+        static const char *const mtn_a[8] = {"steep", "frozen", "granite", "alpine", "rocky", "windy", "high", "cold"};
+        for (size_t blk = 0; blk < 48 && pos + 4096 < cap; blk++) {
+            const char *const *nn = (blk & 1) ? mtn_n : sea_n;
+            const char *const *aa = (blk & 1) ? mtn_a : sea_a;
+            for (size_t r = 0; r < 6 && pos + 256 < cap; r++) {
+                size_t i = blk * 6 + r;
+                const char *v = (i & 1) ? "lent" : "gave";
+                int k = snprintf((char *)buf + pos, cap - pos,
+                                 "%s%s %s the book to %s%s. %s%s thanked %s%s.\n\n"
+                                 "%s%s walked past the %s %s near the %s %s with %s%s.\n\n",
+                                 pref[i % 16], suf[(i / 16) % 12], v,
+                                 pref[(i + 3) % 16], suf[(i / 16 + 5) % 12],
+                                 pref[(i + 3) % 16], suf[(i / 16 + 5) % 12],
+                                 pref[i % 16], suf[(i / 16) % 12],
+                                 pref[(i + 7) % 16], suf[(i / 16 + 3) % 12],
+                                 aa[i & 7], nn[(i + 1) & 7], aa[(i + 3) & 7], nn[(i + 5) & 7],
+                                 pref[(i + 11) % 16], suf[(i / 16 + 7) % 12]);
+                if (k > 0) pos += (size_t)k;
+            }
+        }
+        a.line = '\n';
+        athena_hear_places(&a, buf, pos);
+        athena_hear_places(&a, buf, pos);
+        athena_weigh(&a);
+        free(buf);
+
+        const char *pr = "Zoro gave the book to Kora. Kora thanked ";
+        holarchy_ask(&a.h, true);
+        holarchy_reset(&a.h);
+        ObligationLedger led;
+        obligation_ledger_init(&led);
+        for (const char *c = pr; *c; c++) {
+            athena_hear(&a, (unsigned char)*c);
+            obligation_ledger_observe(&led, &a, (unsigned char)*c, false);
+        }
+        unsigned char out[64];
+        AthenaReplyStats rs = {0};
+        size_t n = athena_reply_beam(&a, out, 32, &led, 4, &rs);
+        out[n] = 0;
+        holarchy_ask(&a.h, false);
+        obligation_ledger_free(&led);
+        if (n != 5 || memcmp(out, "Zoro.", 5) || !rs.stopped_by_face) {
+            fprintf(stderr, "stage40 beam diag: n=%zu out='%s' stop=%d\n", n, (char *)out, (int)rs.stopped_by_face);
+            refuse("stage40: athena_reply_beam failed exact relational closure");
+        }
+
+        /* Trigger L12 susceptibility multi-fiber beam fork on an open ambiguous prompt and verify zero corruption. */
+        holarchy_ask(&a.h, true);
+        holarchy_reset(&a.h);
+        const char *amb = "Zoro ";
+        for (const char *c = amb; *c; c++) athena_hear(&a, (unsigned char)*c);
+        AthenaReplyStats rs_amb = {0};
+        size_t n_amb = athena_reply_beam(&a, out, 24, NULL, 4, &rs_amb);
+        holarchy_ask(&a.h, false);
+        if (!n_amb || !rs_amb.forks)
+            refuse("stage40: L12 susceptibility beam did not fork on ambiguous prompt");
+
+        /* Confirm post-beam relational closure remains exact (zero AthenaRolloutSnap contamination). */
+        holarchy_ask(&a.h, true);
+        holarchy_reset(&a.h);
+        obligation_ledger_init(&led);
+        for (const char *c = pr; *c; c++) {
+            athena_hear(&a, (unsigned char)*c);
+            obligation_ledger_observe(&led, &a, (unsigned char)*c, false);
+        }
+        n = athena_reply_beam(&a, out, 32, &led, 4, &rs);
+        out[n] = 0;
+        holarchy_ask(&a.h, false);
+        obligation_ledger_free(&led);
+        if (n != 5 || memcmp(out, "Zoro.", 5) || !rs.stopped_by_face)
+            refuse("stage40: AthenaRolloutSnap corrupted state after multi-fiber beam");
+
+        if (!athena_verified_record(&a, (const unsigned char *)"# fn: add\ndef f(a,b): return ", 29,
+                                    (const unsigned char *)"a + b\n", 6) || a.n_verified != 1)
+            refuse("stage40: VerifiedRing failed to record PROV_EXTERNAL episode");
+        athena_weigh(&a);
+        char sp[64], rp[72];
+        snprintf(sp, sizeof sp, "/tmp/athena-s40-%ld", (long)getpid());
+        snprintf(rp, sizeof rp, "%s.ring", sp);
+        athena_save(&a, sp);
+        Athena b = {0};
+        athena_init(&b, crew, card, m), athena_know(&b, NULL, NULL);
+        athena_load(&b, sp);
+        if (b.n_verified != 1 || b.verified_bytes != 35)
+            refuse("stage40: VerifiedRing .ring persistence failed across save/load");
+        unlink(sp), unlink(rp);
+        athena_free(&a), athena_free(&b);
     }
 
     crew_close(crew);
@@ -4735,6 +4919,7 @@ int main(int argc,char **argv) {
         check_stage35(true);
         check_stage36(true);
         check_stage37(true);
+        check_stage40(true);
         return 0;
     }
     if (argc==2 && !strcmp(argv[1],"check")) {
@@ -4763,6 +4948,7 @@ int main(int argc,char **argv) {
         check_stage35(false);
         check_stage36(false);
         check_stage37(false);
+        check_stage40(false);
         return 0;
     }
     if (argc<3 || argc>3+LAWS)

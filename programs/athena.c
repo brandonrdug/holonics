@@ -358,39 +358,103 @@ static void run_ask(const char *dir, const char *panel, int argc, char **argv) {
     athena_free(&a);
 }
 
-/* What she says after a prompt: n symbols, nothing learned. */
-static void said(Athena *a, const char *prompt, size_t n, FILE *out) {
+static void said_beam(Athena *a, const char *prompt, size_t n, size_t k_beam, FILE *out) {
     holarchy_ask(&a->h, true), holarchy_reset(&a->h);
-    for (const char *c = prompt; *c; c++) /* written as she says: \k a pixel of kind k, \n a line's end */
-        if (*c == '\\' && c[1] >= '0' && (size_t)(c[1] - '0') < a->made.kinds) athena_hear(a, a->made.first + (size_t)(*++c - '0'));
-        else if (*c == '\\' && c[1] == 'n') athena_hear(a, '\n'), c++;
-        else athena_hear(a, (unsigned char)*c);
-    for (size_t i = 0; i < n; i++) {
-        size_t y = athena_say(a);
-        if (y == NONE) break;
-        if (y - a->made.first < a->made.kinds) fprintf(out, "\\%zu", y - a->made.first); /* a pixel */
-        else if (y == '\n') fputs("\\n", out);
-        else fputc((int)y, out);
+    ObligationLedger led;
+    obligation_ledger_init(&led);
+    for (const char *c = prompt; *c; c++) {
+        size_t sy = (*c == '\\' && c[1] >= '0' && (size_t)(c[1] - '0') < a->made.kinds) ? (a->made.first + (size_t)(*++c - '0'))
+                  : (*c == '\\' && c[1] == 'n') ? (c++, (size_t)'\n') : (unsigned char)*c;
+        athena_hear(a, sy);
+        if (k_beam > 1) obligation_ledger_observe(&led, a, sy, false);
     }
+    if (k_beam > 1) {
+        unsigned char *buf = nought(n + 1, 1);
+        AthenaReplyStats rs = {0};
+        size_t got = athena_reply_beam(a, buf, n, &led, k_beam, &rs);
+        for (size_t i = 0; i < got; i++) {
+            size_t y = buf[i];
+            if (y - a->made.first < a->made.kinds) fprintf(out, "\\%zu", y - a->made.first);
+            else if (y == '\n') fputs("\\n", out);
+            else fputc((int)y, out);
+        }
+        free(buf);
+    } else {
+        for (size_t i = 0; i < n; i++) {
+            size_t y = athena_say(a);
+            if (y == NONE) break;
+            if (y - a->made.first < a->made.kinds) fprintf(out, "\\%zu", y - a->made.first);
+            else if (y == '\n') fputs("\\n", out);
+            else fputc((int)y, out);
+        }
+    }
+    obligation_ledger_free(&led);
     holarchy_ask(&a->h, false);
 }
 
-static void run_say(const char *dir, const char *prompt, size_t n) {
+static void said(Athena *a, const char *prompt, size_t n, FILE *out) { said_beam(a, prompt, n, 0, out); }
+
+static void run_say(const char *dir, const char *prompt, size_t n, size_t k_beam) {
     static Athena a;
     made(&a, hw_made(NULL)), a.st.reading = true, read_state(&a, dir);
-    if (prompt) said(&a,prompt,n,stdout), putchar('\n');
+    if (prompt) said_beam(&a, prompt, n, k_beam, stdout), putchar('\n');
     else {
         char *line = NULL;
         size_t cap = 0;
         panel_keep(&a);
         while (getline(&line,&cap,stdin) >= 0) {
             line[strcspn(line,"\r\n")] = 0;
-            panel_rewind(&a), said(&a,line,n,stdout), putchar('\n'), fflush(stdout);
+            panel_rewind(&a), said_beam(&a, line, n, k_beam, stdout), putchar('\n'), fflush(stdout);
         }
         if (ferror(stdin)) refuse("a prompt");
         free(line);
     }
     athena_free(&a);
+}
+
+typedef struct { const unsigned char *const *wants; const size_t *wlens; const unsigned char *const *prompts; const size_t *plens; size_t n; } PlayTsvJudge;
+
+static bool play_tsv_judge(const void *ctx, const unsigned char *pr, size_t pl, const unsigned char *rep, size_t rl) {
+    const PlayTsvJudge *j = ctx;
+    for (size_t i = 0; i < j->n; i++)
+        if (pl == j->plens[i] && !memcmp(pr, j->prompts[i], pl))
+            return rl >= j->wlens[i] && !memcmp(rep, j->wants[i], j->wlens[i]);
+    return false;
+}
+
+static void run_play(const char *dir, const char *tsv_path, size_t k_cand, size_t max_reply) {
+    static Athena a;
+    loaded(&a, dir);
+    FILE *f = fopen(tsv_path, "rb");
+    if (!f) fprintf(stderr, "athena: cannot open %s\n", tsv_path), exit(1);
+    unsigned char **prs = NULL, **wts = NULL;
+    size_t *pls = NULL, *wls = NULL, np = 0, cap = 0;
+    char *line = NULL;
+    size_t lcap = 0;
+    while (getline(&line, &lcap, f) >= 0) {
+        line[strcspn(line, "\r\n")] = 0;
+        char *tab = strchr(line, '\t');
+        if (!tab || tab == line || !tab[1]) continue;
+        *tab = 0;
+        if (np >= cap) {
+            cap = cap ? cap * 2 : 16;
+            prs = resized(prs, cap, sizeof *prs), wts = resized(wts, cap, sizeof *wts);
+            pls = resized(pls, cap, sizeof *pls), wls = resized(wls, cap, sizeof *wls);
+        }
+        pls[np] = strlen(line), wls[np] = strlen(tab + 1);
+        prs[np] = malloc(pls[np] + 1), memcpy(prs[np], line, pls[np] + 1);
+        wts[np] = malloc(wls[np] + 1), memcpy(wts[np], tab + 1, wls[np] + 1);
+        np++;
+    }
+    fclose(f), free(line);
+    PlayTsvJudge j = {(const unsigned char *const *)wts, wls, (const unsigned char *const *)prs, pls, np};
+    AthenaHolarchyPlayStats ps = {0};
+    athena_play_holarchy(&a, (const unsigned char *const *)prs, pls, np, k_cand, max_reply, true, play_tsv_judge, &j, &ps);
+    printf("athena play: prompts=%zu candidates=%zu accepted=%zu rejected=%zu committed=%zu stopped=%zu verified=%zu\n",
+           ps.prompts, ps.candidates, ps.accepted, ps.rejected, ps.committed_syms, ps.stopped_by_face, a.n_verified);
+    if (ps.committed_syms) saved(&a, dir);
+    for (size_t i = 0; i < np; i++) free(prs[i]), free(wts[i]);
+    free(prs), free(wts), free(pls), free(wls), athena_free(&a);
 }
 
 static void run_talk(const char *dir) {
@@ -421,7 +485,7 @@ static void run_talk(const char *dir) {
         if (lim < (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1)) lim = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1);
         unsigned char *reply = nought(lim + 1, sizeof *reply);
         AthenaReplyStats rs = {0};
-        size_t got = athena_reply(&a, reply, lim, &led, &rs);
+        size_t got = athena_reply_beam(&a, reply, lim, &led, 4, &rs);
         for (size_t i = 0; i < got; i++) putchar((int)reply[i]);
         if (!got || reply[got - 1] != '\n') putchar('\n');
         fflush(stdout);
@@ -853,11 +917,28 @@ int main(int argc, char **argv) {
     else if (argc >= 4 && !strcmp(argv[1], "hear")) run_hear(argv[2], argv + 3, argc - 3, false);
     else if (argc >= 4 && !strcmp(argv[1], "next")) status = run_hear(argv[2], argv + 3, argc - 3, true);
     else if (argc >= 4 && !strcmp(argv[1], "ask")) run_ask(argv[2], argv[3], argc - 4, argv + 4);
-    else if (argc >= 3 && argc <= 5 && !strcmp(argv[1], "say")) run_say(argv[2], argc >= 4 ? argv[3] : NULL, argc == 5 ? strtoull(argv[4], NULL, 10) : 64);
+    else if (argc >= 3 && argc <= 6 && !strcmp(argv[1], "say")) {
+        size_t k_beam = 0, n_say = 64;
+        const char *pr = NULL;
+        for (int i = 3; i < argc; i++) {
+            if (!strncmp(argv[i], "beam=", 5)) k_beam = strtoull(argv[i] + 5, NULL, 10);
+            else if (!pr) pr = argv[i];
+            else n_say = strtoull(argv[i], NULL, 10);
+        }
+        run_say(argv[2], pr, n_say, k_beam);
+    }
+    else if (argc >= 4 && argc <= 6 && !strcmp(argv[1], "play")) {
+        size_t k_c = 4, m_r = 64;
+        for (int i = 4; i < argc; i++) {
+            if (!strncmp(argv[i], "k=", 2)) k_c = strtoull(argv[i] + 2, NULL, 10);
+            else if (!strncmp(argv[i], "max=", 4)) m_r = strtoull(argv[i] + 4, NULL, 10);
+        }
+        run_play(argv[2], argv[3], k_c, m_r);
+    }
     else if (argc == 3 && !strcmp(argv[1], "talk")) run_talk(argv[2]);
     else if (argc == 3 && !strcmp(argv[1], "status")) run_status(argv[2]);
     else if (argc >= 3 && argc <= 5 && !strcmp(argv[1], "geom")) run_geom(argv[2], argc >= 4 ? argv[3] : NULL, argc == 5 ? argv[4] : NULL);
-    else fprintf(stderr, "usage: athena new|hear|next|ask|say|talk|status|geom DIR ..., or athena check\n"), exit(1);
+    else fprintf(stderr, "usage: athena new|hear|next|ask|say|play|talk|status|geom DIR ..., or athena check\n"), exit(1);
     crew_close(crew), card_close(card);
     return status;
 }
