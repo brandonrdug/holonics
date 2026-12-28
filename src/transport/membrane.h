@@ -107,9 +107,19 @@ typedef struct {
     unsigned char *coh_turns;
     size_t *coh_labels, coh_n, coh_cap;
     size_t *aln_pairs, aln_n, aln_cap;
+
+    /* Stage 36: Live GPU transport.card.c attachment + stationary-frame contour suppression. */
+    Card *card;
+    Comparisons gpu_cmp;
+    bool gpu_cmp_on;
+    Verdict q_gpu_cmp;
+    size_t cont_proto, cont_run, cont_mean, cont_mad, cont_trans;
+    size_t cont_skips, cont_absences;
 } Membrane;
 
 void membrane_init(Membrane *m, Chart chart, size_t kinds, size_t max_protos, size_t max_words);
+void membrane_attach_card(Membrane *m, Card *card);
+void membrane_gram_refresh(Membrane *m);
 void membrane_free(Membrane *m);
 void membrane_compact(Membrane *m, size_t max_seq_v);
 void membrane_io(Io *io, Membrane *m);

@@ -84,6 +84,8 @@ void membrane_init(Membrane *m, Chart chart, size_t kinds, size_t max_protos, si
         .grade_bg = nought(mul_sz(add_sz(kinds, 1), ep_w), sizeof(Ratio)),
         .align_dim = MEM_ALN_DIM,
         .q_cohort = {NONE, NONE, NONE, 0, 0},
+        .q_gpu_cmp = {NONE, NONE, NONE, 0, 0},
+        .cont_proto = NONE,
     };
     simplex_init(&m->seq, NULL);
     cohorts_init(&m->cohorts, chart, true);
@@ -93,6 +95,8 @@ void membrane_init(Membrane *m, Chart chart, size_t kinds, size_t max_protos, si
 }
 
 void membrane_free(Membrane *m) {
+    if (m->gpu_cmp_on) comparisons_free(&m->gpu_cmp), m->gpu_cmp_on = false;
+    m->card = NULL;
     simplex_free(&m->seq);
     if (m->cohorts_on) cohorts_free(&m->cohorts);
     if (m->align_on) alignment_free(&m->align);
@@ -148,6 +152,61 @@ static void gram_refresh_row(Membrane *m, size_t idx) {
         m->proto_gram[mul_sz(idx, cap) + j] = d;
         m->proto_gram[mul_sz(j, cap) + idx] = d;
     }
+}
+
+/* Stage 36: Full symmetric prototype contact Gram refresh powered by transport.card.c (`transport_dot`)
+ * when a Card is attached, falling back bit-identically to transport_dot_at on CPU. */
+void membrane_gram_refresh(Membrane *m) {
+    if (!m || m->n_protos < 1 + 1 || !m->feat_w) return;
+    size_t M = m->n_protos, cap = m->max_protos, w = m->feat_w;
+    if (m->card) {
+        size_t cells = mul_sz(M, M), bytes = mul_sz(cells, sizeof(word));
+        size_t room = mul_sz(mul_sz(M, w), sizeof(word));
+        word *cols = nought(mul_sz(M, w), sizeof *cols), *out = nought(cells, sizeof *out);
+        for (size_t j = 0; j < M; j++)
+            for (size_t i = 0; i < w; i++) cols[mul_sz(i, M) + j] = m->proto_unit[mul_sz(j, w) + i];
+        ContactOps op = {card_alloc(m->card, room), card_alloc(m->card, bytes), M, w};
+        card_put(m->card, op.data, cols, room);
+        free(cols);
+        card_run(m->card, "transport_dot", cells, (void *[]){&op});
+        card_get(m->card, out, op.out, bytes);
+        card_free(m->card, op.out), card_free(m->card, op.data);
+        for (size_t i = 0; i < M; i++)
+            for (size_t j = 0; j < M; j++)
+                m->proto_gram[mul_sz(i, cap) + j] = i == j ? (Ratio){0, 0} : unpacked_way(out[mul_sz(i, M) + j]);
+        free(out);
+        return;
+    }
+    for (size_t i = 0; i < M; i++) {
+        m->proto_gram[mul_sz(i, cap) + i] = (Ratio){0, 0};
+        for (size_t j = i + 1; j < M; j++) {
+            Ratio d = transport_dot_at(m->proto_unit + mul_sz(i, w), m->proto_unit + mul_sz(j, w), w, 1);
+            m->proto_gram[mul_sz(i, cap) + j] = d;
+            m->proto_gram[mul_sz(j, cap) + i] = d;
+        }
+    }
+}
+
+void membrane_attach_card(Membrane *m, Card *card) {
+    if (!m || !m->chart.levels || m->card == card) return;
+    if (m->gpu_cmp_on) comparisons_free(&m->gpu_cmp), m->gpu_cmp_on = false;
+    m->card = card;
+    if (!card) return;
+    card_load(card, "transport", transport_lanes);
+    comparisons_init(&m->gpu_cmp, m->chart, card);
+    m->gpu_cmp_on = true;
+    size_t tn = mul_sz(m->chart.times, m->chart.channels);
+    if (m->coh_n && tn) {
+        size_t *tbuf = nought(tn, sizeof *tbuf);
+        for (size_t k = 0; k < m->coh_n; k++) {
+            const unsigned char *src = m->coh_turns + mul_sz(k, tn);
+            for (size_t j = 0; j < tn; j++) tbuf[j] = src[j];
+            m->q_gpu_cmp = comparisons_read(&m->gpu_cmp, tbuf);
+            comparisons_hear(&m->gpu_cmp, m->coh_labels[k]);
+        }
+        free(tbuf);
+    }
+    if (m->n_protos >= 1 + 1) membrane_gram_refresh(m);
 }
 
 /* Online grade-preserving merge of the two closest prototypes within the largest occupied
@@ -386,7 +445,33 @@ static void commit_precomputed(Membrane *m, const word *feats, const size_t *pro
                                size_t ep_grade, size_t ep_gmask, const size_t *words, size_t n_words) {
     if (!n_turns || !m->chart.levels) return;
     simplex_reset_wave(&m->seq);
-    for (size_t t = 0; t < n_turns; t++) simplex_learn(&m->seq, protos[t]);
+    m->cont_proto = NONE, m->cont_run = 0;
+    for (size_t t = 0; t < n_turns; t++) {
+        size_t p = protos[t];
+        if (p == m->cont_proto) {
+            m->cont_run++;
+            if (m->cont_run > 1 + 1) {
+                m->cont_skips++;
+                continue; /* stationary sensory frame bypasses redundant m->seq vertex churn */
+            }
+        } else {
+            if (m->cont_run > 1 + 1) {
+                if (m->cont_trans && m->cont_run + m->cont_mad < m->cont_mean) m->cont_absences++;
+                size_t diff = m->cont_run > m->cont_mean ? m->cont_run - m->cont_mean : m->cont_mean - m->cont_run;
+                size_t sh = hold_places(m->cont_trans + 1);
+                if (!m->cont_trans) m->cont_mean = m->cont_run, m->cont_mad = 0;
+                else {
+                    if (m->cont_run > m->cont_mean) m->cont_mean += diff >> sh;
+                    else m->cont_mean -= diff >> sh;
+                    if (diff > m->cont_mad) m->cont_mad += (diff - m->cont_mad) >> sh;
+                    else m->cont_mad -= (m->cont_mad - diff) >> sh;
+                }
+                m->cont_trans++;
+            }
+            m->cont_proto = p, m->cont_run = 1;
+        }
+        simplex_learn(&m->seq, p);
+    }
     simplex_learn(&m->seq, m->end_sym);
 
     word *ep = nought(m->ep_w, sizeof *ep);
@@ -480,6 +565,10 @@ static void membrane_feed_cohorts(Membrane *m, const size_t *turn, size_t label,
     if (record && m->coh_n >= MEM_COH_CAP) return;
     (void)cohorts_read(&m->cohorts, turn);
     cohorts_hear(&m->cohorts, label);
+    if (m->gpu_cmp_on) {
+        m->q_gpu_cmp = comparisons_read(&m->gpu_cmp, turn);
+        comparisons_hear(&m->gpu_cmp, label);
+    }
     if (record) {
         size_t tn = mul_sz(m->chart.times, m->chart.channels);
         if (m->coh_n >= m->coh_cap) {
@@ -1252,6 +1341,9 @@ void membrane_io(Io *io, Membrane *m) {
     if (!v1 && !v2) {
         size_t tn = mul_sz(m->chart.times, m->chart.channels);
         size_t aw = add_sz(m->align_dim, m->align_dim);
+        bool has_ft = io->out ? (m->ep_len && m->ep_first_turn != NULL) : false;
+        io_bool(io, &has_ft);
+        if (has_ft) io_fixed(io, &m->ep_first_turn, tn, sizeof *m->ep_first_turn);
         io_size(io, &m->coh_n);
         if (m->coh_n > MEM_COH_CAP) refuse("membrane cohort history past bound");
         io_fixed(io, &m->coh_turns, mul_sz(m->coh_n, tn), sizeof *m->coh_turns);

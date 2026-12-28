@@ -36,7 +36,7 @@ Status vocabulary:
 | L18_GENERATIVE_FLOCK | WIRED_LIVE | lean/HolonicsResearch/Aeon/Production/GenerativeFlock.lean | vocation_compromise_optimum | src/holarchy/resonance.c | resonance_vocation_compromise | check_stage35 |
 | L19_CONTINUATION_EVIDENCE | WIRED_LIVE | lean/HolonicsResearch/HNN/ContinuationEvidence.lean | guard_iff | src/holarchy/resonance.c | op_certified | check_stage35 |
 | L20_WITHDRAWAL_RADIUS | WIRED_LIVE | lean/HolonicsResearch/HNN/WithdrawalRadius.lean | radius | src/holarchy/resonance.c | resonance_withdrawal_radius | check_stage35 |
-| L21_ADAPTIVE_BANDWIDTH | SCHEDULED_S36 | lean/HolonicsResearch/Aeon/Production/AdaptiveBandwidthCascade.lean | adaptive_strictly_beats_lockstep | src/athena/carto.c | sqrt_I_sum_q8 | check_stage34 |
+| L21_ADAPTIVE_BANDWIDTH | WIRED_LIVE | lean/HolonicsResearch/Aeon/Production/AdaptiveBandwidthCascade.lean | adaptive_strictly_beats_lockstep | src/athena/fiber_pool.c | athena_sqrt_allocation | check_stage36 |
 | L22_PADIC_CARRY_TOWER | WIRED_LIVE | lean/HolonicsResearch/Foundation/CarryTower.lean | fibre_card | src/number/number.c | count_close | check_stage35 |
 | L23_PRUNED_METAPHORS | NON_ISOMORPHIC_PRUNED | lean/HolonicsResearch/Geometry/PlaceLedger.lean | archFactor | - | - | - |
 <!-- OBLIGATION_LEAN_END -->
@@ -67,12 +67,12 @@ Status vocabulary:
 | src/hold/impedance.c | WIRED_LIVE | Leave-one-out directed structural junction walls `hold_interfaces`/`hold_wall`/`hold_phrase` wired in `Resonance` |
 | src/number/number.c | WIRED_LIVE | Exact arbitrary-precision integer arithmetic & packed `Records` |
 | src/planes/planes.c | WIRED_LIVE | Bit-plane place-value representation for `Steps` |
-| src/planes/planes.card.c | SCHEDULED_S36 | GPU bit-plane kernels (unused by Athena; Stage 36: evaluate/wire or prune) |
+| src/planes/planes.card.c | INSTRUMENTED | GPU bit-plane carry-tower verified bit-for-bit over 262,144 lanes (`numbers card`); `Simplex` uses native 64-bit `Pack` words (`planes.h` inline in `crossing.c`) |
 | src/ring/ring.c | WIRED_LIVE | `Steps` modular place-value algebra & `Rings` raster/turn vision |
 | src/ring/ring.card.c | WIRED_LIVE | NVPTX/CPU stand-in kernels for `Rings` |
 | src/simplex/field.c | SCHEDULED_S37 | 4-mode `Field` (`OBSERVE`/`NAVIGATE`/`PROBE`/`PROPOSE`) + `PROV_EXTERNAL` seals (Stage 37: wire onto full `Holarchy` + `ObligationLedger`) |
 | src/simplex/field.card.c | SCHEDULED_S37 | GPU-resident `Field` sparse overlay kernels (Stage 37: wire with sparse CDF free selection) |
-| src/simplex/moment.card.c | SCHEDULED_S36 | GPU `Simplex` moment & compaction kernels (Stage 35: reconnect `J_ESCAPE`; Stage 36: device `Lending`, Part-2 persistent grid, inflection `leaf_bin`) |
+| src/simplex/moment.card.c | WIRED_LIVE | GPU `Simplex` moment & compaction kernels (Stage 36: compact `S_LENT` unpack, 1-word packed `o->y` + `skip`, 2-word packed `o->heard`, zero-PCIe `told_n` clear, persistent `stay_laid` VRAM, inflection-weighted `leaf_bin`) |
 | src/simplex/simplex.c | WIRED_LIVE | Core variable-order `Simplex` medium (Stage 34: exact `BoundaryDuality`, `simplex_wave_susceptibility`, PCIe tags) |
 | src/simplex/simplex.card.c | WIRED_LIVE | GPU writing & sweep kernels for `Simplex` |
 | src/transport/alignment.c | WIRED_LIVE | Cross-clock delay registration `Alignment` wired live inside `Membrane` (`membran3`) |
@@ -84,7 +84,7 @@ Status vocabulary:
 | src/transport/recall.c | WIRED_LIVE | Crossing-clock dyadic lag-law `UnitAge` `Knower` wired live in `Athena` (`athena-state-e`, preserves GPU `deferred` overlap) |
 | src/transport/relation.c | WIRED_LIVE | Paired-instrument invariant directions `Relation` wired live via `Alignment` in `Membrane` and `Crossing` in `Resonance` |
 | src/transport/transport.c | WIRED_LIVE | Ordered contact trails, antisymmetric Levy areas, `Evidence`/`preserve` MDL law |
-| src/transport/transport.card.c | SCHEDULED_S36 | GPU contact Gram kernel (Stage 36: wire into real-time multimodal `Membrane` streaming) |
+| src/transport/transport.card.c | WIRED_LIVE | GPU contact Gram (`transport_dot`) & `Comparisons` (`comparison_parts`/`sum`/`learn`) wired live inside `Membrane` (`membrane_attach_card`, `membrane_gram_refresh`) |
 <!-- OBLIGATION_ORGANS_END -->
 
 ## 3. Explicitly Pruned Non-Isomorphic Metaphors

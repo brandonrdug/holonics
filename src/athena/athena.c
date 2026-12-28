@@ -584,7 +584,7 @@ void athena_io(Io *io, Athena *a) {
     bool told = io->out && a->organ;
     if (told) a->organ(a, io->file, "levels");
     a->h.passed = io->out ? passed_out : passed_in;
-    if (io->out) rings_settle(&a->rings), holarchy_save(&a->h, io->file);
+    if (io->out) athena_unlay(a), rings_settle(&a->rings), holarchy_save(&a->h, io->file);
     else {
         for (size_t i=0; i<a->h.n; i++) a->h.lv[i].m.read_tables=a->st.reading;
         holarchy_load(&a->h,io->file);
@@ -718,6 +718,7 @@ void athena_hear(Athena *a, size_t symbol) {
 size_t athena_say(Athena *a) { return holarchy_say(&a->h); }
 
 void athena_free(Athena *a) {
+    athena_unlay(a);
     free(a->knower_name), free(a->ledger);
     if (a->hearing == &a->comparisons) hearing_free(a->hearing);
     membrane_free(&a->membrane);

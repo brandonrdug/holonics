@@ -23,14 +23,30 @@ typedef struct {
     size_t start, len, bucket;
 } FiberEpisodeSpan;
 
+/* Stage 36: Fixed 64 B/place stationary-contour carrier (zero floats, zero magic dials).
+ * Locks predictable laminar fixed-point or period-2 contours to suppress redundant face/vertex
+ * churn while symmetrically detecting both unexpected onset and unexpected early absence. */
+typedef struct {
+    size_t anchor_sym;    /* repeating symbol (or cycle anchor) of the active contour */
+    size_t expected_sym;  /* predicted next symbol */
+    size_t period;        /* 0 = fixed-point, 2 = alternating cycle */
+    size_t run_len;       /* consecutive laminar matches on the active contour */
+    size_t mean_run;      /* integer EWMA-by-shift run expectation from prior closed runs */
+    size_t var_mad;       /* integer mean absolute deviation of closed run lengths */
+    size_t carrier_hits;  /* total bypassed laminar hits (separate from structural V_N) */
+    size_t transitions;   /* closed contour runs (self-calibrating shift = hold_places(transitions + 1)) */
+} ContourCarrier;
+
 typedef struct {
     size_t episodes, retired_lanes, peak_active, final_active;
-    size_t gpu_ms, host_ms;
+    size_t gpu_ms, host_ms, lay_ms;
+    size_t contour_skips, absence_breaks, adaptive_save_pm;
 } FiberPoolStats;
 
 typedef struct {
     size_t episodes, rounds, total_visits, min_visits, max_visits;
     size_t total_gain_q16, bytes_heard;
+    size_t adapt_cost_q16, lockstep_cost_q16;
     size_t *visits; /* optional caller-freed per-episode visit counts if requested */
 } FiberEcologyStats;
 
@@ -56,6 +72,15 @@ FiberEpisodeSpan *fiber_pool_index(const unsigned char *buf, size_t bulk, size_t
 
 /* Unified cross-organ Solve-et-Coagula compaction step across Holarchy, CausalFaces, Steps, Membrane. */
 bool athena_economy_step(struct Athena *a);
+
+/* Stage 36: Advance a per-place ContourCarrier; returns true when locked in a stationary contour,
+ * and sets *absence_surprise_out > 0 on unexpected early contour termination (ABSENCE_BREAK). */
+bool contour_carrier_step(ContourCarrier *c, size_t sym, bool laminar, size_t *absence_surprise_out);
+
+/* Stage 36 (L21_ADAPTIVE_BANDWIDTH, AdaptiveBandwidthCascade.lean): Exact integer sqrtAllocation
+ * r_t* = B * isqrt(I_t) / sum_s isqrt(I_s) and discretization costs J(r_adapt) <= J(r_lockstep). */
+void athena_sqrt_allocation(const size_t *I, size_t n, size_t B, size_t *r_out,
+                            size_t *adapt_cost_q16, size_t *lockstep_cost_q16);
 
 /* Stream unbroken natural episodes across elastic lanes with per-lane GPU/host retirement and zero global stall. */
 void athena_hear_stream(struct Athena *a, const unsigned char *buf, size_t bulk, FiberPoolStats *stats_out);

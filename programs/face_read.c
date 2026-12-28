@@ -3860,8 +3860,13 @@ static void check_stage34(bool use_card) {
         geom_audit_passage(&a, (const unsigned char *)pr, strlen(pr), (const unsigned char *)ct, strlen(ct), &rep.contour);
         if (!rep.adelic.shell_verts[1] || !rep.contour.p_steps || !rep.contour.p_within_I_q16 ||
             rep.hodge_macro.orth_grad_curl_q16 > 4 || rep.hodge_macro.orth_grad_harm_q16 > 4 ||
-            rep.dtn_sheets.energy_err_q16 > 4)
+            rep.dtn_sheets.energy_err_q16 > 4) {
+            fprintf(stderr, "stage34 diag: sh1=%zu p_steps=%zu p_I=%zu ogc=%zu ogh=%zu dtn_e=%zu\n",
+                    rep.adelic.shell_verts[1], rep.contour.p_steps, rep.contour.p_within_I_q16,
+                    rep.hodge_macro.orth_grad_curl_q16, rep.hodge_macro.orth_grad_harm_q16,
+                    rep.dtn_sheets.energy_err_q16);
             refuse("stage34: live geom_audit_state / geom_audit_passage invariant failed");
+        }
 
         athena_free(&a);
     }
@@ -4102,6 +4107,198 @@ static void check_stage35(bool use_card) {
     card_close(card);
 }
 
+/* ---- Stage 36: Bandwidth Unlock, ContourCarrier Noise Plasticity & Live transport.card.c Conformance ---- */
+static void check_stage36(bool use_card) {
+    const char *why = NULL;
+    Card *card = use_card ? card_open(&why) : card_here();
+    if (!card) refuse(why ? why : "stage36: card open failed");
+    Crew *crew = crew_open(2);
+
+    /* 36.1: L21_ADAPTIVE_BANDWIDTH (AdaptiveBandwidthCascade.lean): exact integer sqrtAllocation
+     *       strictly beats lockstep on non-constant susceptibility and equals lockstep on constant I. */
+    {
+        size_t I_var[4] = {1, 9, 25, 100}, r_var[4] = {0};
+        size_t ja = 0, jl = 0;
+        athena_sqrt_allocation(I_var, 4, 1000, r_var, &ja, &jl);
+        if (r_var[0] + r_var[1] + r_var[2] + r_var[3] != 1000)
+            refuse("stage36: L21 sqrtAllocation budget conservation failed");
+        if (!(r_var[0] < r_var[1] && r_var[1] < r_var[2] && r_var[2] < r_var[3]))
+            refuse("stage36: L21 sqrtAllocation monotonicity failed");
+        if (!(ja < jl))
+            refuse("stage36: L21 adaptive_strictly_beats_lockstep failed");
+
+        size_t I_eq[4] = {16, 16, 16, 16}, r_eq[4] = {0};
+        size_t ja2 = 0, jl2 = 0;
+        athena_sqrt_allocation(I_eq, 4, 1000, r_eq, &ja2, &jl2);
+        if (r_eq[0] != 250 || r_eq[1] != 250 || r_eq[2] != 250 || r_eq[3] != 250 || ja2 != jl2)
+            refuse("stage36: L21 constant susceptibility equality failed");
+    }
+
+    /* 36.2: ContourCarrier fixed-point + period-2 lock and ABSENCE_BREAK inflection surprise. */
+    {
+        ContourCarrier cc = {.anchor_sym = NONE, .expected_sym = NONE};
+        size_t locks = 0, abs_s = 0;
+        for (size_t rep = 0; rep < 3; rep++) {
+            size_t run_n = rep < 2 ? 20 : 4;
+            for (size_t t = 0; t < run_n; t++) {
+                if (contour_carrier_step(&cc, (size_t)'=', true, &abs_s)) locks++;
+            }
+            (void)contour_carrier_step(&cc, (size_t)'!', false, &abs_s);
+            if (rep == 2 && !abs_s)
+                refuse("stage36: ContourCarrier failed to fire ABSENCE_BREAK on early contour break");
+        }
+        if (!locks) refuse("stage36: ContourCarrier fixed-point failed to lock");
+
+        ContourCarrier c2 = {.anchor_sym = NONE, .expected_sym = NONE};
+        size_t p2_locks = 0;
+        for (size_t t = 0; t < 12; t++) {
+            if (contour_carrier_step(&c2, (t & 1) ? (size_t)'b' : (size_t)'a', true, &abs_s)) p2_locks++;
+        }
+        if (p2_locks < 4) refuse("stage36: ContourCarrier period-2 contour failed to lock");
+    }
+
+    /* 36.3: Persistent stay_laid VRAM across consecutive segments + packed o->y / H_WORDS=2 +
+     *       compact S_LENT unpack + ContourCarrier + inflect_bin: bit-identical CPU vs GPU parity,
+     *       plus live L21 athena_hear_ecology strictly beating lockstep! */
+    {
+        size_t seg_cap = 1 << 16, p0 = 0, p1 = 0;
+        unsigned char *seg0 = malloc(seg_cap);
+        unsigned char *seg1 = malloc(seg_cap);
+        static const char *const names[8] = {"Mila", "Toro", "Kira", "Dax", "Sila", "Ciro", "Bryn", "Nora"};
+        for (size_t i = 0; i < 64 && p0 + 512 < seg_cap; i++) {
+            int k = snprintf((char *)seg0 + p0, seg_cap - p0,
+                             "%s gave the map to %s. %s thanked %s.\n"
+                             "================================================================\n",
+                             names[i & 7], names[(i + 3) & 7], names[(i + 3) & 7], names[i & 7]);
+            if (k > 0) p0 += (size_t)k;
+        }
+        for (size_t i = 0; i < 64 && p1 + 512 < seg_cap; i++) {
+            int k = snprintf((char *)seg1 + p1, seg_cap - p1,
+                             "%s lent the key to %s. %s called %s.\n"
+                             "abababababababababababababababababababababababababababababababab\n",
+                             names[(i + 1) & 7], names[(i + 5) & 7], names[(i + 5) & 7], names[(i + 1) & 7]);
+            if (k > 0) p1 += (size_t)k;
+        }
+
+        Made mk = {2, 8, 2, 0, false, true, false};
+        Athena a_stay, a_ref;
+        athena_init(&a_stay, crew, card, mk);
+        athena_know(&a_stay, NULL, NULL);
+        athena_bound(&a_stay, 16384, 64);
+        a_stay.line = (size_t)'\n';
+        a_stay.stay_laid = true;
+
+        athena_init(&a_ref, crew, NULL, mk);
+        athena_know(&a_ref, NULL, NULL);
+        athena_bound(&a_ref, 16384, 64);
+        a_ref.line = (size_t)'\n';
+
+        FiberPoolStats s0 = {0}, s1 = {0}, r0 = {0}, r1 = {0};
+        athena_hear_stream(&a_stay, seg0, p0, &s0);
+        if (!a_stay.h.lv[0].m.laid.card)
+            refuse("stage36: stay_laid failed to keep levels resident on card after segment 0");
+        a_stay.stay_laid = false;
+        athena_hear_stream(&a_stay, seg1, p1, &s1);
+        if (a_stay.h.lv[0].m.laid.card)
+            refuse("stage36: athena_hear_stream failed to unlay when stay_laid=false");
+
+        athena_hear_stream(&a_ref, seg0, p0, &r0);
+        athena_hear_stream(&a_ref, seg1, p1, &r1);
+
+        if (!s0.contour_skips || !s1.contour_skips)
+            refuse("stage36: ContourCarrier did not suppress stationary filler runs");
+        if (!s0.adaptive_save_pm || !s1.adaptive_save_pm)
+            refuse("stage36: L21 susceptibility savings telemetry was zero on mixed signal+filler");
+
+        /* Exact bit-for-bit parity between CPU unlaid-each-segment and GPU persistent stay_laid! */
+        const Simplex *ms = &a_stay.h.lv[0].m, *mr = &a_ref.h.lv[0].m;
+        if (ms->n_v != mr->n_v || ms->n_edges != mr->n_edges || ms->n_faces != mr->n_faces ||
+            ms->hits != mr->hits || ms->captured_hi != mr->captured_hi || ms->captured_lo != mr->captured_lo ||
+            ms->remainder != mr->remainder || s0.contour_skips != r0.contour_skips ||
+            s1.contour_skips != r1.contour_skips) {
+            fprintf(stderr, "stage36 parity mismatch: gpu(v=%zu e=%zu f=%zu hits=%zu rem=%zu sk=%zu,%zu) vs cpu(v=%zu e=%zu f=%zu hits=%zu rem=%zu sk=%zu,%zu)\n",
+                    ms->n_v, ms->n_edges, ms->n_faces, ms->hits, ms->remainder, s0.contour_skips, s1.contour_skips,
+                    mr->n_v, mr->n_edges, mr->n_faces, mr->hits, mr->remainder, r0.contour_skips, r1.contour_skips);
+            refuse("stage36: GPU stay_laid + packed o->y/heard + S_LENT diverged from CPU reference");
+        }
+
+        /* Live L21 athena_hear_ecology on mixed signal + filler episodes: adapt_cost < lockstep_cost. */
+        FiberEcologyStats es = {0};
+        athena_hear_ecology(&a_stay, seg0, p0, 3, 256, false, &es);
+        if (!es.adapt_cost_q16 || !es.lockstep_cost_q16 || !(es.adapt_cost_q16 < es.lockstep_cost_q16))
+            refuse("stage36: live athena_hear_ecology L21 adapt_cost did not strictly beat lockstep");
+
+        free(seg0), free(seg1);
+        athena_free(&a_ref), athena_free(&a_stay);
+    }
+
+    /* 36.4: transport.card.c LIVE inside Membrane (transport_dot Gram + GPU Comparisons parity)
+     *       + sensory contour suppression inside commit_precomputed. */
+    {
+        Chart ch = transport_chart(8, 8);
+        Membrane m_cpu, m_gpu;
+        membrane_init(&m_cpu, ch, 16, 32, 32);
+        membrane_init(&m_gpu, ch, 16, 32, 32);
+        membrane_attach_card(&m_gpu, card);
+        if (!m_gpu.card || !m_gpu.gpu_cmp_on)
+            refuse("stage36: membrane_attach_card failed to arm GPU Comparisons");
+
+        size_t tA[64], tB[64], tC[64];
+        for (size_t i = 0; i < 64; i++) {
+            size_t r = i >> 3, c = i & 7;
+            tA[i] = (r < 4) ? 7 : 0;
+            tB[i] = (r >= 4) ? 7 : 0;
+            tC[i] = ((r + c) & 1) ? (r < 4 ? 7 : 2) : (c < 4 ? 5 : 0);
+        }
+        size_t ep_rep[64 * 6];
+        for (size_t t = 0; t < 6; t++) memcpy(ep_rep + t * 64, tA, sizeof tA);
+        size_t ep_alt[64 * 2];
+        memcpy(ep_alt, tB, sizeof tB), memcpy(ep_alt + 64, tC, sizeof tC);
+        size_t w0 = 0, w1 = 1;
+
+        Comparisons cmp_ref;
+        comparisons_init(&cmp_ref, ch, NULL);
+        for (size_t rep = 0; rep < 12; rep++) {
+            membrane_hear_episode(&m_cpu, ep_rep, 6, &w0, 1);
+            membrane_hear_episode(&m_gpu, ep_rep, 6, &w0, 1);
+            (void)comparisons_read(&cmp_ref, ep_rep), comparisons_hear(&cmp_ref, w0);
+
+            membrane_hear_episode(&m_cpu, ep_alt, 2, &w1, 1);
+            membrane_hear_episode(&m_gpu, ep_alt, 2, &w1, 1);
+            (void)comparisons_read(&cmp_ref, ep_alt), comparisons_hear(&cmp_ref, w1);
+        }
+        if (!m_gpu.cont_skips)
+            refuse("stage36: Membrane stationary sensory contour suppression did not activate");
+
+        membrane_gram_refresh(&m_cpu);
+        membrane_gram_refresh(&m_gpu);
+        size_t M = m_cpu.n_protos;
+        if (M < 3 || m_gpu.n_protos != M)
+            refuse("stage36: Membrane prototype count mismatch between CPU and GPU");
+        for (size_t i = 0; i < M; i++)
+            for (size_t j = 0; j < M; j++) {
+                Ratio a = m_cpu.proto_gram[i * m_cpu.max_protos + j];
+                Ratio b = m_gpu.proto_gram[i * m_gpu.max_protos + j];
+                if (a.up != b.up || a.down != b.down)
+                    refuse("stage36: transport_dot GPU Gram matrix diverged from CPU");
+            }
+        Verdict q_ref = comparisons_read(&cmp_ref, ep_alt);
+        Verdict q_gpu = comparisons_read(&m_gpu.gpu_cmp, ep_alt);
+        if (q_ref.winner != q_gpu.winner || q_ref.potential != q_gpu.potential ||
+            q_ref.wins != q_gpu.wins || q_ref.defeats != q_gpu.defeats)
+            refuse("stage36: transport.card.c GPU Comparisons inside Membrane diverged from CPU");
+
+        membrane_attach_card(&m_gpu, NULL);
+        if (m_gpu.card || m_gpu.gpu_cmp_on)
+            refuse("stage36: membrane_attach_card(NULL) failed to detach");
+        comparisons_free(&cmp_ref);
+        membrane_free(&m_gpu), membrane_free(&m_cpu);
+    }
+
+    crew_close(crew);
+    card_close(card);
+}
+
 int main(int argc,char **argv) {
     if (argc==3 && !strcmp(argv[1],"check") && !strcmp(argv[2],"card")) {
         check_stage9c(true);
@@ -4116,6 +4313,7 @@ int main(int argc,char **argv) {
         check_stage25(true);
         check_stage34(true);
         check_stage35(true);
+        check_stage36(true);
         return 0;
     }
     if (argc==2 && !strcmp(argv[1],"check")) {
@@ -4142,6 +4340,7 @@ int main(int argc,char **argv) {
         check_stage25(false);
         check_stage34(false);
         check_stage35(false);
+        check_stage36(false);
         return 0;
     }
     if (argc<3 || argc>3+LAWS)

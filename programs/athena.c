@@ -210,7 +210,7 @@ static size_t segment_end(const unsigned char *buf, size_t n, size_t at, size_t 
 
 /* FILE heard from where her ledger left it (a file heard whole, from its first again; one: none such, and only the next
  * segment), at most `most` segments; how many she heard. */
-static size_t hear_file(Athena *a, const char *dir, const char *path, size_t most, bool again) {
+static size_t hear_file(Athena *a, const char *dir, const char *path, size_t most, bool again, size_t *since_save, bool save_end) {
     if (strpbrk(path,"\t\r\n")) refuse("a separator in a ledger path");
     FILE *f = fopen(path, "rb");
     if (!f) fprintf(stderr, "athena: cannot open %s\n", path), exit(1);
@@ -232,6 +232,10 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
     for (; from < n && !atomic_load(&stopping) && heard < most; k++) {
         size_t to = n - from > each ? from + each : n;
         to = segment_end(buf, n, to, P);
+        size_t seg_len = to - from;
+        size_t next_acc = since_save ? *since_save + seg_len : each;
+        bool will_save = (most == 1) || (next_acc >= each) || (to >= n && save_end);
+        a->stay_laid = !will_save;
         size_t t0 = now_ms();
         size_t htod0 = 0, dtoh0 = 0, e_htod0 = 0, e_dtoh0 = 0;
         size_t bh0[CARD_IO_TAGS] = {0}, bd0[CARD_IO_TAGS] = {0};
@@ -240,10 +244,10 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
         card_io_bytes(a->eye, &e_htod0, &e_dtoh0);
         fprintf(stderr, "athena: before the segment the cores hold %zu MB\n", resident_mb());
         FiberPoolStats fstats = {0};
-        athena_hear_stream(a, buf + from, to - from, &fstats);
-        fprintf(stderr, "athena: after it, her levels back from the card, %zu MB\n", resident_mb());
+        athena_hear_stream(a, buf + from, seg_len, &fstats);
+        fprintf(stderr, "athena: after it, her levels %s, %zu MB\n", a->stay_laid ? "kept on card" : "back from the card", resident_mb());
         if (a->dropped) fprintf(stderr, "athena: told to stop more than a minute from the segment's end: segment %zu let go\n", k), exit(0);
-        if (!a->made.bare) athena_weigh(a); /* a sitting's end: what she has tried is weighed */
+        if (will_save && !a->made.bare) athena_weigh(a); /* a sitting's end: what she has tried is weighed */
         size_t ms = now_ms() - t0;
         size_t room = strlen(path) + 256;
         a->ledger = resized(a->ledger,hold_sum(a->ledger_n,room,"a ledger"),1);
@@ -251,10 +255,18 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
         if (len < 0 || (size_t)len >= room) refuse("a ledger row");
         a->ledger_n += (size_t)len;
         size_t writing = now_ms();
-        saved(a, dir), timed(dir, path, k, ms), heard++;
-        fprintf(stderr,"athena: overlapping work in ms, places %zu (gpu %zu host %zu, episodes %zu retires %zu peak_lanes %zu), figures %zu, waiting for counters %zu, then save %zu\n",
-                a->places_ms, fstats.gpu_ms, fstats.host_ms, fstats.episodes, fstats.retired_lanes, fstats.peak_active,
-                a->rings_ms, a->counters_ms, now_ms()-writing);
+        if (will_save) {
+            saved(a, dir), timed(dir, path, k, ms);
+            if (since_save) *since_save = 0;
+        } else {
+            timed(dir, path, k, ms);
+            if (since_save) *since_save = next_acc;
+        }
+        heard++;
+        fprintf(stderr,"athena: overlapping work in ms, places %zu (gpu %zu host %zu lay %zu, episodes %zu retires %zu peak_lanes %zu, skips %zu abs %zu adapt_pm %zu), figures %zu, waiting for counters %zu, then save %zu\n",
+                a->places_ms, fstats.gpu_ms, fstats.host_ms, fstats.lay_ms, fstats.episodes, fstats.retired_lanes, fstats.peak_active,
+                fstats.contour_skips, fstats.absence_breaks, fstats.adaptive_save_pm,
+                a->rings_ms, a->counters_ms, will_save ? now_ms()-writing : 0);
         size_t page = (size_t)sysconf(_SC_PAGESIZE), lo = from - from % page; /* the segment's pages let go as heard */
         (void)madvise(buf + lo, to - lo, MADV_DONTNEED), (void)posix_fadvise(fileno(f), (off_t)lo, (off_t)(to - lo), POSIX_FADV_DONTNEED);
         struct rusage ru;
@@ -302,8 +314,13 @@ static int run_hear(const char *dir, char **paths, int n, bool one) {
     /* Adapt budget/depth dynamically to live hardware if the checkpoint was trained on smaller or different hardware. */
     if (!a.budget || a.deep_most < rc.deep_most) athena_bound(&a, rc.vertex_budget, rc.deep_most);
     a.log = stderr;
-    size_t heard = 0;
-    for (int i = 0; i < n && !atomic_load(&stopping) && (!one || !heard); i++) heard += hear_file(&a, dir, paths[i], one ? 1 : NONE, !one);
+    size_t heard = 0, since_save = 0;
+    for (int i = 0; i < n && !atomic_load(&stopping) && (!one || !heard); i++)
+        heard += hear_file(&a, dir, paths[i], one ? 1 : NONE, !one, &since_save, i + 1 == n);
+    if (since_save && !a.dropped) {
+        if (!a.made.bare) athena_weigh(&a);
+        saved(&a, dir);
+    }
     athena_free(&a);
     if (one && !heard) fprintf(stderr, "athena: every segment of the files heard\n");
     return one && !heard ? 1 + 1 : 0;

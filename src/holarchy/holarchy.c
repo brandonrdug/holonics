@@ -1093,18 +1093,28 @@ static void ends_part(void *ctx, size_t core, size_t from, size_t to) { /* wheth
     for (size_t i = from; i < to; i++) m->L->cut[i] = run_ends(m->h, k, m->L, &m->L->places[m->place[i]], m->sym[i], m->L->out[i].most);
 }
 
-static void counts_part(void *ctx, size_t core, size_t from, size_t to) { /* each closing place's unit heard once more, at its run
-                                                                           * and every run it passed through (sums, so in any order),
-                                                                           * and its lendings begun again */
+static void ends_counts_part(void *ctx, size_t core, size_t from, size_t to) { /* fused ends_part + counts_part at L0 */
     Moment *m = ctx;
     Holarchy *h = m->h;
     (void)core;
     for (size_t i = from; i < to; i++) {
-        if (!m->L->cut[i]) continue;
+        bool end = run_ends(h, 0, m->L, &m->L->places[m->place[i]], m->sym[i], m->L->out[i].most);
+        m->L->cut[i] = end;
+        if (!end) continue;
         size_t at = m->L->places[m->place[i]].at;
         __atomic_fetch_add(&h->ended[at], 1, __ATOMIC_RELAXED);
         for (size_t x = at; x; x = m->L->runs.node[x].parent) __atomic_fetch_add(&h->through[x], 1, __ATOMIC_RELAXED);
         lendings_on(&h->places[m->place[i]], NONE);
+    }
+}
+
+static void runs_on_part(void *ctx, size_t core, size_t from, size_t to) { /* fused runs_part + on_part at L0 */
+    Moment *m = ctx;
+    (void)core;
+    for (size_t i = from; i < to; i++) {
+        Run *r = &m->L->places[m->place[i]];
+        m->L->cut[i] = runs_find(&m->L->runs, r->at, m->sym[i]);
+        lendings_on(&m->h->places[m->place[i]], m->sym[i]);
     }
 }
 
@@ -1465,9 +1475,9 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     if (deferred) deferred_hear_begin(&dh, h, n, place, sym);
     else aside_end(beside);
     size_t nc = 0, *unit = L->cut + n;
-    if (!top) crew_run(crew, n, ends_part, &mo);
     bool counting = !k && !asked && !top; /* the units' counts and the lendings, on every core */
-    if (counting) counted_room(h), crew_run(crew, n, counts_part, &mo);
+    if (counting) counted_room(h), crew_run(crew, n, ends_counts_part, &mo);
+    else if (!top) crew_run(crew, n, ends_part, &mo);
     for (size_t i = 0; i < n && !top; i++) {
         Run *r = &L->places[place[i]];
         if (!L->cut[i]) continue;
@@ -1486,7 +1496,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     }
     if (nc && k + 1 < h->n) level_moment(h, k + 1, nc, L->cut, unit);
     if (k == 1 && h->knows_above) above_heard(h, n, place, sym, asked);
-    if (!top) crew_run(crew, n, runs_part, &mo); /* the runs found on every core, the new ones made in the places' order */
+    if (!top) crew_run(crew, n, !k ? runs_on_part : runs_part, &mo); /* fused runs + lendings_on at L0 */
     Level *T = &h->lv[h->n - 1];
     if (deferred) {
         /* Finish both independent waves while the two readers
@@ -1506,7 +1516,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         if (!apart) r->prev = r->held, r->held = L->out[i].most;
         if (!asked && ++r->heard > L->most) L->most = r->heard;
     }
-    if (!k) crew_run(crew, n, on_part, &mo);
+    if (!k && top) crew_run(crew, n, on_part, &mo);
     if (apart) { /* what each place heard, the card's moment ended */
         if (!deferred) simplex_moment_end(&L->m, L->out);
         for (size_t i = 0; i < n; i++) L->places[place[i]].prev = L->places[place[i]].held, L->places[place[i]].held = L->out[i].most;

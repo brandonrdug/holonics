@@ -178,13 +178,14 @@ enum { X_PORT, X_COUNT, X_SUM, X_EPOCH, X_FIELDS };        /* an edge on the car
 typedef struct { size_t words, at[M_FIELDS], shift[M_FIELDS], mask[M_FIELDS]; } Pack; /* a record's fields packed in its words, each
        * field as many binary places as it may need and whole within a word (one that would pass the word's end starts the next);
        * a field that may hold none holds it as every place set */
-enum { H_FLOW, H_LO, H_BEST, H_MOST, H_WORDS };              /* what a place heard */
+enum { H_FLOW_LO, H_MOST_BEST, H_WORDS };                   /* what a place heard, packed bit-exact into 2 words */
 enum { C_TUBE, C_CARRIED, C_MISSED, C_WORDS };              /* a tube's credit */
 enum { S_VX, S_EX, S_FX, S_TALLY, S_GSUMS, S_PORT_V, S_PORT_HELD, S_LENT, S_TELL, S_TOLD, S_EPOCH, S_SPANS }; /* the arrays that grow where they lie */
 enum { TELL_K, TELL_ROW, TELL_LEAST, TELL_WORDS }; /* a telling sent to the card: whose, its tilts' row (a tilt a port), the least */
 enum { J_PLACE, J_TUBE, J_LEN, J_TOTAL, J_OFF, J_HELD, J_SHIFT, J_Y, J_LO, J_CREDIT, J_CARRIED, J_MISSED, J_CLAIMS, J_ESCAPE, J_WORDS }; /* a lent
        * junction: its place, tube, ports and mass, where its ports lie; what it holds of the wave, gives the world's symbol, gives
        * the ports below it, its tube's credit, and whether it is a share */
+enum { JIN_PL_TUBE, JIN_LEN_FL, JIN_TOTAL, JIN_OFF_IN, JIN_OFF_OUT, JIN_WORDS }; /* compact 5-word upload unpacked on-card */
 enum { R_N, R_AT, R_TYPES, R_ONCE, R_TWICE, R_HEAD }; /* a place's stretch on the card: how many it holds, where its oldest is,
        * the ports it holds, those held once, twice; then its ring of `span`, its ports in order, their counts, and the counts before
        * each port (span + 1) */
@@ -246,6 +247,8 @@ typedef struct {
     size_t creator, rank, rank_to, vid;             /* a new face's maker, ranked, and its vertex */
     size_t n_lent, lent_off, lent_n, lent, lent_w;  /* what is lent this moment: how many junctions, each lane's first and how
                                                      * many, the junctions, their ports and running masses */
+    size_t lent_in, lent_win;                       /* compact uploaded lent headers and packed (port,mass) body */
+    size_t inflect_bin, y_packed;                   /* Stage 36: inflection-weighted leaf_bin & 1-word packed (port,skip,place) */
     size_t lent_tube, lent_room;                    /* the lent junctions' tubes, and the junctions they have room for */
     size_t n_str, str, str_tube, str_lane;          /* the stretches: how many, where each one's places lie and its span (two
                                                      * words a stretch), their tubes, each lane's stretches this moment */
@@ -272,10 +275,10 @@ typedef struct {
     size_t *h;                   /* the processor's side of what crosses each moment: the ports and places, the lists, the heard */
     size_t *act_h, act_h_room, act_p; /* where a knower asks for them (contexts): how many vertices each place has active as its
                                   * last moment left it, where each place's begin, then them end to end as they crossed; the places */
-    size_t *lend, n_lend, lend_cap; /* what is lent for the next moment, a junction J_WORDS */
-    size_t *lend_w, n_lend_w, lend_w_cap; /* their ports, then their running masses */
+    size_t *lend, n_lend, lend_cap; /* what is lent for the next moment, compact JIN_WORDS each */
+    size_t *lend_w, n_lend_w, lend_w_cap, n_lend_w_out; /* compact input words and unpacked output extent */
     size_t *lend_h, lend_h_cap;  /* all of it as it goes to the card (pinned host memory) */
-    size_t *tell_pin, tell_pin_cap; /* pinned host staging for S_TELL and told_n zeros */
+    size_t *tell_pin, tell_pin_cap; /* pinned host staging for S_TELL */
     size_t *tell_h, n_tell_h, tell_h_cap; /* what is told for the next moment, its place and TELL_WORDS each, in the places' order */
     size_t *rows_h, n_rows, rows_cap, *row_key, row_key_cap; /* their tilt rows, a port each, and the rows in the order of their
                                                      * whose, least and sum, to find one told before */
@@ -408,6 +411,9 @@ typedef struct Simplex {
     size_t n_forbid;
     bool entry_limit;            /* only for this choice after a self-supplied cue */
     size_t entry_room;           /* clock's allowance, in cells of this wave */
+    bool inflect_bin;            /* Stage 36: track inflection hits in high half of epochs & weight leaf_bin by them */
+    const bool *lane_skip;       /* Stage 36: optional per-lane locked-contour mask skipping redundant face birth */
+    size_t lane_skip_n;
     size_t accept;               /* share paid for by the observed context */
     const Departures *waiting;   /* departures at this age of a repeated unit */
     size_t repeated;

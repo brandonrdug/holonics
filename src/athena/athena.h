@@ -64,6 +64,7 @@ typedef struct Athena {
                                * the clock more is let go. After both asides return, dropped tells the caller to discard this instance. */
     size_t stop_within;
     bool dropped;
+    bool stay_laid;           /* Stage 36: keep Holarchy laid on card across consecutive segments until save/unlay */
     char *ledger;             /* what she has heard, a line a segment (programs/athena.c), kept in her state */
     size_t ledger_n;
     const char *loaded_format; /* outer format tag of the loaded state (ATHENA_FORMAT / PREVIOUS / LEGACY) */
@@ -118,6 +119,7 @@ void athena_bound(Athena *a, size_t budget, size_t deep);
 
 void athena_hear(Athena *a, size_t symbol);  /* one symbol at her place, everything learning */
 size_t athena_say(Athena *a);                /* one symbol from her wave, nothing learning (NONE: she has heard nothing) */
+void athena_unlay(Athena *a);                /* Stage 36: cleanly flush persistent card state and detach Membrane card */
 void athena_free(Athena *a);
 
 #endif
