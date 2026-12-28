@@ -57,6 +57,55 @@ typedef struct {
     size_t prompts, accepted, rejected, committed;
 } AthenaPlayStats;
 
+/* Stage 37: Per-fiber multi-clause obligation cavity stack & learned modality-agnostic BoundaryFace. */
+typedef struct {
+    size_t open_op;     /* learned opening operator unit (L0) */
+    size_t close_op;    /* expected closing operator unit (L0) */
+    size_t close_rest;  /* expected closing boundary rest unit (NONE: any learned rest) */
+    size_t ent_a;       /* first participant unit (e.g. actor) */
+    size_t ent_b;       /* second participant unit (e.g. partner) */
+    bool resolved;      /* true once discharged by matching closing clause + rest */
+} RelObligation;
+
+typedef struct {
+    RelObligation *rel;
+    size_t n_rel, rel_cap;
+    size_t rel_open;          /* unresolved relational obligations */
+    bool rel_cue_b;           /* learned cue convention: true = ent_b first, false = ent_a first */
+    bool rel_cue_known;       /* true once observed from prompt or prior discharged clause */
+    size_t delim_depth;       /* unclosed paired delimiter depth from Counters */
+    size_t live_open_depth;   /* unclosed paired frame depth from live_boundary_face */
+    size_t live_expected_close;
+    bool live_silence_wins;
+    bool live_boundary_closed;
+    bool step_open;           /* active Steps calculation awaiting its learned rest */
+    size_t step_rest;         /* learned Steps rest symbol for active calculation */
+    bool sensory_open;        /* active Rings/Membrane sensory turn awaiting completion */
+    size_t opened;            /* total obligations opened across prompt + reply */
+    size_t discharged;        /* total obligations discharged during reply */
+    size_t content_units;     /* non-rest/non-idle units closed during reply */
+    size_t reply_syms;        /* symbols emitted since reply began */
+    size_t last_ep_len;       /* synced r->ep_len cursor */
+    bool just_closed_delim;
+    bool just_discharged_step;
+    bool just_discharged_rel;
+} ObligationLedger;
+
+typedef struct {
+    size_t emitted;
+    size_t opened;
+    size_t discharged;
+    size_t rel_open;
+    size_t delim_depth;
+    bool stopped_by_face;
+} AthenaReplyStats;
+
+typedef struct {
+    size_t prompts, candidates, proposal_sets;
+    size_t accepted, rejected, expired, committed_syms;
+    size_t stopped_by_face, field_steps;
+} AthenaHolarchyPlayStats;
+
 /* Query live GPU SMs, VRAM headroom, CPU cores, and host RAM to derive elastic runtime bounds. */
 RuntimeCap athena_runtime_cap(Card *card, Crew *crew);
 
@@ -95,5 +144,29 @@ void athena_hear_ecology(struct Athena *a, const unsigned char *buf, size_t bulk
 void athena_play_laid(struct Athena *a, const unsigned char *const *prompts, const size_t *prompt_lens,
                       size_t n_prompts, size_t max_reply, AthenaPlayJudge judge, const void *judge_ctx,
                       AthenaPlayStats *stats_out);
+
+/* Stage 37: Per-fiber ObligationLedger & modality-agnostic learned BoundaryFace stop gate. */
+void obligation_ledger_init(ObligationLedger *led);
+void obligation_ledger_reset(ObligationLedger *led);
+void obligation_ledger_free(ObligationLedger *led);
+bool athena_is_learned_rest(const struct Athena *a, size_t sym);
+void obligation_ledger_observe(ObligationLedger *led, const struct Athena *a, size_t sym, bool in_reply);
+bool obligation_ledger_apply_cue(const ObligationLedger *led, const struct Athena *a, size_t *drive, size_t np);
+bool athena_boundary_face_stop(const struct Athena *a, const ObligationLedger *led, size_t last_sym,
+                               const size_t *next_drive, size_t np);
+
+/* Stage 37: Unified reply generator governed by ObligationLedger + learned BoundaryFace (zero hardcoded '\n'/256). */
+size_t athena_reply(struct Athena *a, unsigned char *out, size_t cap,
+                    ObligationLedger *led, AthenaReplyStats *stats_out);
+
+/* Stage 37: Full-Holarchy closed-loop GPU/CPU Field + field.card.c + FieldProposalSet + PROV_EXTERNAL
+ * online agency loop (ext_drive from L0..Lk + Resonance + Registers + Steps + Counters + UnitAge + Membrane,
+ * ObligationLedger + BoundaryFace stop gate, canonical field_commit_with onto full Athena). */
+void athena_play_holarchy(struct Athena *a, const unsigned char *const *prompts, const size_t *prompt_lens,
+                          size_t n_prompts, size_t k_candidates, size_t max_reply, bool reweigh,
+                          AthenaPlayJudge judge, const void *judge_ctx, AthenaHolarchyPlayStats *stats_out);
+
+/* Stage 37: Live sparse GPU/CPU field.card.c free rollout on Athena's higher-level unit Simplex (lv[1].m). */
+size_t athena_play_sparse_upper(struct Athena *a, size_t n_fibers, size_t steps, size_t *out_units);
 
 #endif

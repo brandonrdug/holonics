@@ -48,7 +48,7 @@ Status vocabulary:
 |---|---|---|
 | src/athena/athena.c | WIRED_LIVE | Top-level Athena lifecycle, streaming hooks, learned Membrane boundary callbacks |
 | src/athena/carto.c | INSTRUMENTED | Stage 34 v2 non-averaging cartography: 12 live organs (incl. Resonance A1..LIVE + Born), susceptibility, 3-chart frustration |
-| src/athena/fiber_pool.c | WIRED_LIVE | Elastic GPU fiber pool hearing (`athena_play_laid` silo expansion scheduled in Stage 37) |
+| src/athena/fiber_pool.c | WIRED_LIVE | Elastic GPU fiber pool, L21 adaptive allocation, `ContourCarrier`, `ObligationLedger`, `BoundaryFace`, and full-Holarchy `athena_play_holarchy` |
 | src/athena/geom_audit.c | INSTRUMENTED | Stage 34 zero-float Hodge-Stokes, Schur/DtN, Kunneth, Renewal Zeta, Adelic/Farey & Contour-Inflection engine |
 | src/card/card.c | WIRED_LIVE | CUDA Driver API & CPU stand-in + Stage 34 0-byte reconciled PCIe phase breakdown (`card_io_breakdown`) |
 | src/cores/cores.c | WIRED_LIVE | POSIX worker crew pool (`B`-moment batching barrier reduction scheduled in Stage 36) |
@@ -70,8 +70,8 @@ Status vocabulary:
 | src/planes/planes.card.c | INSTRUMENTED | GPU bit-plane carry-tower verified bit-for-bit over 262,144 lanes (`numbers card`); `Simplex` uses native 64-bit `Pack` words (`planes.h` inline in `crossing.c`) |
 | src/ring/ring.c | WIRED_LIVE | `Steps` modular place-value algebra & `Rings` raster/turn vision |
 | src/ring/ring.card.c | WIRED_LIVE | NVPTX/CPU stand-in kernels for `Rings` |
-| src/simplex/field.c | SCHEDULED_S37 | 4-mode `Field` (`OBSERVE`/`NAVIGATE`/`PROBE`/`PROPOSE`) + `PROV_EXTERNAL` seals (Stage 37: wire onto full `Holarchy` + `ObligationLedger`) |
-| src/simplex/field.card.c | SCHEDULED_S37 | GPU-resident `Field` sparse overlay kernels (Stage 37: wire with sparse CDF free selection) |
+| src/simplex/field.c | WIRED_LIVE | 4-mode `Field` (`OBSERVE`/`NAVIGATE`/`PROBE`/`PROPOSE`) + `FieldProposalSet` causal barrier + `PROV_EXTERNAL` seals + `field_commit_with` wired onto full `Holarchy` (`athena_play_holarchy`) |
+| src/simplex/field.card.c | WIRED_LIVE | GPU-resident `Field` dense `ext_drive` (`athena_play_holarchy`) & sparse CDF free selection (`athena_play_sparse_upper`) kernels wired live on RTX card & CPU stand-in |
 | src/simplex/moment.card.c | WIRED_LIVE | GPU `Simplex` moment & compaction kernels (Stage 36: compact `S_LENT` unpack, 1-word packed `o->y` + `skip`, 2-word packed `o->heard`, zero-PCIe `told_n` clear, persistent `stay_laid` VRAM, inflection-weighted `leaf_bin`) |
 | src/simplex/simplex.c | WIRED_LIVE | Core variable-order `Simplex` medium (Stage 34: exact `BoundaryDuality`, `simplex_wave_susceptibility`, PCIe tags) |
 | src/simplex/simplex.card.c | WIRED_LIVE | GPU writing & sweep kernels for `Simplex` |
@@ -79,7 +79,7 @@ Status vocabulary:
 | src/transport/cohort.c | WIRED_LIVE | Retroactive population/cohort drift split `Cohorts` wired live inside `Membrane` (`membran3`) |
 | src/transport/comparison.c | WIRED_LIVE | Directed edge-covector `Comparisons`/`Sheets` wired via `Rings` and `Membrane.cohorts` across modalities |
 | src/transport/hearing.c | WIRED_LIVE | Turn-based sensory hearing peer wired to `Rings` |
-| src/transport/live.c | SCHEDULED_S37 | Pointed Levy-area `Live` receptor (Stage 35: full `live_trace().close` + `[L,U]`/`WithdrawalRadius`; Stage 37: `BoundaryFace`) |
+| src/transport/live.c | WIRED_LIVE | Pointed Levy-area `Live` receptor (`live_trace().close` + `[L,U]`/`WithdrawalRadius` in `Resonance`, `live_boundary_face` wired into `ObligationLedger` + `BoundaryFace`) |
 | src/transport/membrane.c | WIRED_LIVE | Symmetric cross-modal `Membrane` (`membrane_tilt_words` live in `Athena`, live `m->seq` query, arbitrary sensory grades, `Cohorts` + `Alignment`, `membran3`) |
 | src/transport/recall.c | WIRED_LIVE | Crossing-clock dyadic lag-law `UnitAge` `Knower` wired live in `Athena` (`athena-state-e`, preserves GPU `deferred` overlap) |
 | src/transport/relation.c | WIRED_LIVE | Paired-instrument invariant directions `Relation` wired live via `Alignment` in `Membrane` and `Crossing` in `Resonance` |

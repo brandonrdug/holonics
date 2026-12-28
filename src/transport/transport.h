@@ -164,10 +164,21 @@ typedef struct { size_t depth, wins, losses, cut, retained, pairs, receivers, pr
 typedef struct { Receptor *port; size_t n, room; bool unoriented; Retained *policy; } Live;
 typedef struct { size_t say, close; } Reply; /* NONE on a tie, no return, or no evidence */
 
+/* Stage 37: Modality-agnostic learned boundary face & open-frame stack readout from Live. */
+typedef struct {
+    size_t open_depth;     /* unclosed paired frames currently on Live's stack */
+    size_t expected_close; /* innermost expected closing port (NONE when open_depth == 0) */
+    size_t reply;          /* predicted in-passage pointed return (NONE on silence/tie) */
+    Ratio silence_margin;  /* margin of silence slot s[n] over strongest in-passage candidate */
+    bool silence_wins;     /* true when silence strictly beats all in-passage ports */
+    bool boundary_closed;  /* open_depth == 0 && reply == NONE */
+} LiveBoundary;
+
 /* Opt into past-only comparisons on a fresh Live. A depth limit of zero lets
  * Simplex grow the context. The other options are experimental controls. */
 void live_preserve(Live *l, size_t limit, bool force_cut);
 Reply live_trace(const Live *l, const size_t *row, size_t n, bool reduce, LiveTrace *trace);
+void live_boundary_face(const Live *l, const size_t *row, size_t n, bool reduce, LiveBoundary *out);
 void live_hear(Live *l, const size_t *row, size_t n);
 Reply live_ask(const Live *l, const size_t *row, size_t n, bool reduce);
 void live_free(Live *l);

@@ -4299,6 +4299,426 @@ static void check_stage36(bool use_card) {
     card_close(card);
 }
 
+/* ---- Stage 37: Closed-Loop Continuous Agency (Field + field.card.c + live.c BoundaryFace + ObligationLedger) ---- */
+
+static bool s37_judge_always_false(const void *ctx, const unsigned char *pr, size_t pl,
+                                   const unsigned char *rep, size_t rl) {
+    (void)ctx, (void)pr, (void)pl, (void)rep, (void)rl;
+    return false;
+}
+
+/* Judge for Convention B ("X alpha Y -> Y."): accepts iff reply begins with the second name followed by '.'. */
+static bool s37_judge_conv_b(const void *ctx, const unsigned char *pr, size_t pl,
+                             const unsigned char *rep, size_t rl) {
+    (void)ctx;
+    const char *p = (const char *)pr;
+    const char *mid = NULL;
+    for (size_t i = 0; i + 7 <= pl; i++)
+        if (!memcmp(p + i, " alpha ", 7)) { mid = p + i + 7; break; }
+    if (!mid) return false;
+    const char *end = mid;
+    while ((size_t)(end - p) < pl && *end != ' ') end++;
+    size_t blen = (size_t)(end - mid);
+    if (!blen || rl < blen + 1) return false;
+    return !memcmp(rep, mid, blen) && rep[blen] == '.';
+}
+
+/* Executable expression verifier judge: parses "calc(A,B) => " prompt and verifies reply evaluates to A+B followed by '.'. */
+static bool s37_judge_exec_expr(const void *ctx, const unsigned char *pr, size_t pl,
+                                const unsigned char *rep, size_t rl) {
+    (void)ctx;
+    size_t a = 0, b = 0, i = 0;
+    while (i < pl && (pr[i] < '0' || pr[i] > '9')) i++;
+    if (i >= pl) return false;
+    while (i < pl && pr[i] >= '0' && pr[i] <= '9') a = a * 10 + (size_t)(pr[i++] - '0');
+    while (i < pl && (pr[i] < '0' || pr[i] > '9')) i++;
+    if (i >= pl) return false;
+    while (i < pl && pr[i] >= '0' && pr[i] <= '9') b = b * 10 + (size_t)(pr[i++] - '0');
+    while (rl && (rep[rl - 1] == '\n' || rep[rl - 1] == '\r')) rl--;
+    if (!rl || rep[rl - 1] != '.') return false;
+    size_t j = 0, lhs = 0, rhs = 0, num = 0;
+    bool has_plus = false, has_eq = false, in_num = false;
+    while (j + 1 < rl) {
+        unsigned char c = rep[j++];
+        if (c >= '0' && c <= '9') num = num * 10 + (size_t)(c - '0'), in_num = true;
+        else if (c == '+' && in_num && !has_eq) lhs += num, num = 0, in_num = false, has_plus = true;
+        else if (c == '=' && in_num && !has_eq) lhs += num, num = 0, in_num = false, has_eq = true;
+        else return false;
+    }
+    if (!in_num) return false;
+    if (has_eq) {
+        rhs = num;
+        return has_plus && lhs == a + b && rhs == a + b;
+    }
+    return num == a + b;
+}
+
+static size_t s37_reply_prompt(Athena *a, const char *prompt, char *out, size_t cap, AthenaReplyStats *rs) {
+    ObligationLedger led;
+    obligation_ledger_init(&led);
+    holarchy_ask(&a->h, true);
+    holarchy_reset(&a->h);
+    for (const char *p = prompt; *p; p++) {
+        size_t sy = (unsigned char)*p;
+        athena_hear(a, sy);
+        obligation_ledger_observe(&led, a, sy, false);
+    }
+    size_t n = athena_reply(a, (unsigned char *)out, cap - 1, &led, rs);
+    out[n] = 0;
+    holarchy_ask(&a->h, false);
+    obligation_ledger_free(&led);
+    return n;
+}
+
+static void check_stage37(bool use_card) {
+    const char *why = NULL;
+    Card *card = use_card ? card_open(&why) : card_here();
+    if (!card) refuse(why ? why : "stage37: card open failed");
+    Crew *crew = crew_open(2);
+
+    /* 37.1: live_boundary_face paired-frame stack & silence-margin verification (src/transport/live.c). */
+    {
+        Live l = {0};
+        live_preserve(&l, 0, false);
+        /* Ports in order of arrival: 0=opA, 1=tokX, 2=clA, 3=opB, 4=tokY, 5=clB, 6=cue, 7=end.
+         * Distinct multiplicities and isolated episodes certify (0,2) and (3,5) with zero balance ties. */
+        const size_t ep1[] = {0, 0, 1, 2, 3, 4, 5, 2, 6, 7};
+        const size_t ep2[] = {0, 3, 3, 4, 5, 1, 5, 2, 6, 7};
+        const size_t ep3[] = {0, 1, 2, 7};
+        const size_t ep4[] = {3, 4, 5, 7};
+        for (size_t rep = 0; rep < 32; rep++) {
+            live_hear(&l, ep1, sizeof ep1 / sizeof *ep1);
+            live_hear(&l, ep2, sizeof ep2 / sizeof *ep2);
+            live_hear(&l, ep3, sizeof ep3 / sizeof *ep3);
+            live_hear(&l, ep4, sizeof ep4 / sizeof *ep4);
+        }
+        LiveBoundary lb = {0};
+        const size_t q_open2[] = {0, 3, 1};
+        live_boundary_face(&l, q_open2, sizeof q_open2 / sizeof *q_open2, true, &lb);
+        if (lb.open_depth != 2 || lb.expected_close != 5 || lb.boundary_closed)
+            refuse("stage37: live_boundary_face failed nested open_depth=2 check");
+
+        const size_t q_open1[] = {0, 3, 1, 5};
+        live_boundary_face(&l, q_open1, sizeof q_open1 / sizeof *q_open1, true, &lb);
+        if (lb.open_depth != 1 || lb.expected_close != 2 || lb.boundary_closed)
+            refuse("stage37: live_boundary_face failed partial close open_depth=1 check");
+
+        const size_t q_closed[] = {0, 3, 1, 5, 2, 7};
+        live_boundary_face(&l, q_closed, sizeof q_closed / sizeof *q_closed, true, &lb);
+        if (lb.open_depth != 0 || lb.expected_close != NONE || !lb.boundary_closed)
+            refuse("stage37: live_boundary_face failed closed boundary check");
+        live_free(&l);
+    }
+
+    /* 37.2: Zero post-answer drift across 1-, 2-, 3-, and 5-clause relational obligations + arithmetic +
+     *       nested bracket closure using ObligationLedger + learned modality-agnostic BoundaryFace. */
+    {
+        Made mk = {2, 4, 2, 0, false, true, false};
+        Athena a;
+        athena_init(&a, crew, card, mk);
+        athena_know(&a, NULL, NULL);
+
+        size_t cap = 1 << 19, pos = 0;
+        unsigned char *buf = malloc(cap);
+        static const char *const pref[16] = {
+            "Bry", "Ter", "Cir", "Sil", "Dax", "Vel", "Ore", "Kir",
+            "Mil", "Nor", "Jud", "Lin", "Zan", "Fay", "Ror", "Cle"
+        };
+        static const char *const suf[12] = {
+            "an", "el", "in", "or", "um", "is", "os", "en", "ar", "ul", "on", "al"
+        };
+        static const char *const subjs[4] = {"the cat", "the dog", "a bird", "my aunt"};
+        static const char *const verbs[4] = {"saw", "fed", "met", "heard"};
+        static const char *const objs[4] = {"the fox", "a cow", "her son", "the king"};
+        static const char *const sea_n[8] = {"harbor", "anchor", "sail", "tide", "beacon", "pier", "vessel", "wave"};
+        static const char *const sea_a[8] = {"salty", "tidal", "coastal", "wooden", "narrow", "foggy", "calm", "blue"};
+        static const char *const mtn_n[8] = {"summit", "glacier", "canyon", "ridge", "pine", "cliff", "valley", "trail"};
+        static const char *const mtn_a[8] = {"steep", "frozen", "granite", "alpine", "rocky", "windy", "high", "cold"};
+        for (size_t blk = 0; blk < 48 && pos + 4096 < cap; blk++) {
+            const char *const *nn = (blk & 1) ? mtn_n : sea_n;
+            const char *const *aa = (blk & 1) ? mtn_a : sea_a;
+            for (size_t r = 0; r < 6 && pos + 256 < cap; r++) {
+                size_t m = blk * 6 + r;
+                const char *v = (m & 1) ? "lent" : "gave";
+                int k = snprintf((char *)buf + pos, cap - pos,
+                                 "%s%s %s the book to %s%s. %s%s thanked %s%s.\n\n"
+                                 "%s%s walked past the %s %s near the %s %s with %s%s.\n\n",
+                                 pref[m % 16], suf[(m / 16) % 12], v,
+                                 pref[(m + 3) % 16], suf[(m / 16 + 5) % 12],
+                                 pref[(m + 3) % 16], suf[(m / 16 + 5) % 12],
+                                 pref[m % 16], suf[(m / 16) % 12],
+                                 pref[(m + 7) % 16], suf[(m / 16 + 3) % 12],
+                                 aa[m & 7], nn[(m + 1) & 7], aa[(m + 3) & 7], nn[(m + 5) & 7],
+                                 pref[(m + 11) % 16], suf[(m / 16 + 7) % 12]);
+                if (k > 0) pos += (size_t)k;
+            }
+        }
+        a.line = (size_t)'\n';
+        athena_hear_places(&a, buf, pos);
+        athena_hear_places(&a, buf, pos);
+        athena_weigh(&a);
+
+        size_t pos2 = 0;
+        for (size_t m = 0; m < 640 && pos2 + 256 < cap; m++) {
+            size_t x = (m * 7 + 3) % 47, y = (m * 11 + 5) % 50;
+            if (x == 23 && y == 19) x = 22;
+            int k = snprintf((char *)buf + pos2, cap - pos2, "%zu+%zu=%zu\n", x, y, x + y);
+            if (k > 0) pos2 += (size_t)k;
+            if (m % 4 == 0) {
+                k = snprintf((char *)buf + pos2, cap - pos2, "%zu-%zu=%zu\n", x + y, y, x);
+                if (k > 0) pos2 += (size_t)k;
+            }
+            if (m % 3 == 0) {
+                k = snprintf((char *)buf + pos2, cap - pos2, "(%s (%s %s) %s)\n",
+                             subjs[m & 3], verbs[(m >> 2) & 3], objs[(m >> 4) & 3], subjs[(m + 1) & 3]);
+                if (k > 0) pos2 += (size_t)k;
+            } else if (m % 5 == 0) {
+                k = snprintf((char *)buf + pos2, cap - pos2, "(%s %s %s)\n",
+                             subjs[(m + 2) & 3], verbs[(m >> 1) & 3], objs[(m >> 3) & 3]);
+                if (k > 0) pos2 += (size_t)k;
+            }
+        }
+        Athena a_mb;
+        Made mk_mb = {2, 1, 2, 0, false, true, false};
+        athena_init(&a_mb, crew, card, mk_mb), athena_know(&a_mb, NULL, NULL);
+        a_mb.line = (size_t)'\n';
+        for (size_t pass = 0; pass < 2; pass++)
+            for (size_t i = 0; i < pos2; i++) athena_hear(&a_mb, (size_t)buf[i]);
+        athena_weigh(&a_mb);
+        free(buf);
+
+        char rep[256];
+        AthenaReplyStats rs = {0};
+
+        /* 1-clause unseen relational -> exact "Zoro." with ZERO post-answer drift. */
+        s37_reply_prompt(&a, "Zoro gave the book to Kora. Kora thanked ", rep, sizeof rep, &rs);
+        if (!rs.stopped_by_face || rs.rel_open || strcmp(rep, "Zoro.") != 0) {
+            fprintf(stderr, "stage37 1-clause diag: '%s' stop=%d rel_open=%zu\n", rep, (int)rs.stopped_by_face, rs.rel_open);
+            refuse("stage37: 1-clause BoundaryFace zero-drift failed");
+        }
+
+        /* 2-clause unseen relational -> exact "Zoro. Taro thanked Nila." with ZERO drift. */
+        s37_reply_prompt(&a, "Zoro gave the book to Kora. Nila gave the book to Taro. Kora thanked ", rep, sizeof rep, &rs);
+        if (!rs.stopped_by_face || rs.rel_open || strcmp(rep, "Zoro. Taro thanked Nila.") != 0) {
+            fprintf(stderr, "stage37 2-clause diag: '%s' stop=%d rel_open=%zu\n", rep, (int)rs.stopped_by_face, rs.rel_open);
+            refuse("stage37: 2-clause ObligationLedger continuation + zero-drift failed");
+        }
+
+        /* 3-clause unseen relational -> exact 3 discharged clauses, ZERO drift. */
+        s37_reply_prompt(&a,
+                         "Zoro gave the book to Kora. Nila gave the book to Taro. Mavi gave the book to Rexo. Kora thanked ",
+                         rep, sizeof rep, &rs);
+        if (!rs.stopped_by_face || rs.rel_open ||
+            strcmp(rep, "Zoro. Taro thanked Nila. Rexo thanked Mavi.") != 0) {
+            fprintf(stderr, "stage37 3-clause diag: '%s' stop=%d rel_open=%zu\n", rep, (int)rs.stopped_by_face, rs.rel_open);
+            refuse("stage37: 3-clause ObligationLedger continuation + zero-drift failed");
+        }
+
+        /* 5-clause unseen relational -> all 5 clauses resolved cleanly, ZERO drift. */
+        s37_reply_prompt(&a,
+                         "Zoro gave the book to Kora. Nila gave the book to Taro. Mavi gave the book to Rexo. "
+                         "Luma gave the book to Piko. Vexa gave the book to Doru. Kora thanked ",
+                         rep, sizeof rep, &rs);
+        if (!rs.stopped_by_face || rs.rel_open ||
+            strcmp(rep, "Zoro. Taro thanked Nila. Rexo thanked Mavi. Piko thanked Luma. Doru thanked Vexa.") != 0) {
+            fprintf(stderr, "stage37 5-clause diag: '%s' stop=%d rel_open=%zu\n", rep, (int)rs.stopped_by_face, rs.rel_open);
+            refuse("stage37: 5-clause ObligationLedger continuation + zero-drift failed");
+        }
+
+        /* Arithmetic calculation obligation -> exact "42\n" with ZERO drift. */
+        s37_reply_prompt(&a_mb, "23+19=", rep, sizeof rep, &rs);
+        if (!rs.stopped_by_face || strcmp(rep, "42\n") != 0) {
+            fprintf(stderr, "stage37 math diag: '%s' stop=%d\n", rep, (int)rs.stopped_by_face);
+            refuse("stage37: arithmetic BoundaryFace zero-drift failed");
+        }
+
+        /* Nested bracket obligation -> keeps going past inner ')' and stops cleanly at outer ')'. */
+        s37_reply_prompt(&a_mb, "(the cat (saw ", rep, sizeof rep, &rs);
+        if (!rs.stopped_by_face || rs.delim_depth || !rs.emitted || rep[rs.emitted - 1] != ')') {
+            fprintf(stderr, "stage37 bracket diag: '%s' stop=%d dd=%zu\n", rep, (int)rs.stopped_by_face, rs.delim_depth);
+            refuse("stage37: nested bracket BoundaryFace zero-drift failed");
+        }
+        athena_free(&a_mb);
+
+        /* 37.3: Sparse upper-level field.card.c GPU == CPU bit-exact parity on a.h.lv[1].m. */
+        size_t u_gpu[8] = {0}, u_cpu[8] = {0};
+        size_t vg = athena_play_sparse_upper(&a, 8, 6, u_gpu);
+        Card *saved_c = a.card;
+        a.card = NULL;
+        size_t vc = athena_play_sparse_upper(&a, 8, 6, u_cpu);
+        a.card = saved_c;
+        if (vg != 8 || vc != 8 || memcmp(u_gpu, u_cpu, sizeof u_gpu) != 0)
+            refuse("stage37: sparse field.card.c upper-level GPU vs CPU parity failed");
+
+        athena_free(&a);
+    }
+
+    /* 37.4: PROV_EXTERNAL authority enforcement, FieldProposalSet barrier, GPU == CPU parity on
+     *       athena_play_holarchy, and genuine online rule-shift adaptation (Convention A -> Convention B). */
+    {
+        Made mk = {2, 2, 2, 0, false, true, false};
+        Athena a_gpu, a_cpu;
+        Card *chere = card_here();
+        athena_init(&a_gpu, crew, card, mk), athena_know(&a_gpu, NULL, NULL);
+        athena_init(&a_cpu, crew, chere, mk), athena_know(&a_cpu, NULL, NULL);
+
+        size_t cap = 1 << 17, pos = 0;
+        unsigned char *buf = malloc(cap);
+        static const char *const nm[12] = {
+            "Aris", "Bela", "Cora", "Dion", "Elio", "Fina",
+            "Gale", "Hera", "Ivor", "Juno", "Kael", "Lira"
+        };
+        for (size_t i = 0; i < 288 && pos + 128 < cap; i++) {
+            size_t p = i % 12;
+            const char *x = nm[p], *y = nm[(p + 1) % 12];
+            const char *ans = ((i / 12) % 4 == 0) ? y : x;
+            int k = snprintf((char *)buf + pos, cap - pos, "%s alpha %s -> %s.\n", x, y, ans);
+            if (k > 0) pos += (size_t)k;
+        }
+        a_gpu.line = a_cpu.line = (size_t)'\n';
+        athena_hear_places(&a_gpu, buf, pos), athena_weigh(&a_gpu);
+        athena_hear_places(&a_cpu, buf, pos), athena_weigh(&a_cpu);
+        free(buf);
+
+        size_t nv0 = a_gpu.h.lv[0].m.n_v, ne0 = a_gpu.h.lv[0].m.n_edges, rem0 = a_gpu.h.lv[0].m.remainder;
+        const unsigned char *rej_p[1] = {(const unsigned char *)"Aris alpha Bela -> "};
+        size_t rej_l[1] = {strlen((const char *)rej_p[0])};
+        AthenaHolarchyPlayStats st_rej = {0};
+        athena_play_holarchy(&a_gpu, rej_p, rej_l, 1, 2, 24, false, s37_judge_always_false, NULL, &st_rej);
+        if (st_rej.accepted != 0 || st_rej.committed_syms != 0 ||
+            a_gpu.h.lv[0].m.n_v != nv0 || a_gpu.h.lv[0].m.n_edges != ne0 || a_gpu.h.lv[0].m.remainder != rem0)
+            refuse("stage37: rejected athena_play_holarchy contaminated Athena state");
+
+        {
+            Field fg;
+            field_init(&fg, card);
+            field_snap_freeze(&fg, &a_gpu.h.lv[0].m);
+            size_t ps1 = field_proposal_set_begin(&fg, 0);
+            size_t f1 = field_fiber_add(&fg, &a_gpu.h.lv[0].m, 10, 0, FIBER_PROPOSE);
+            field_fiber_set_proposal_set(&fg, f1, ps1);
+            field_step(&fg);
+            size_t ps2 = field_proposal_set_begin(&fg, 0);
+            size_t f2 = field_fiber_add(&fg, &a_gpu.h.lv[0].m, 20, 0, FIBER_PROPOSE);
+            field_fiber_set_proposal_set(&fg, f2, ps2);
+            field_step(&fg);
+            const FiberEpisode *e1 = &fg.episodes[fg.fibers[f1].active_episode];
+            const FiberEpisode *e2 = &fg.episodes[fg.fibers[f2].active_episode];
+            if (field_seal(&fg, PROV_SELF, 99, e1->origin_id, e1->origin_gen, e1->episode_id, e1->seq_id, VERDICT_ACCEPT) != SEAL_DENY_AUTH ||
+                field_seal(&fg, PROV_PEER, 99, e1->origin_id, e1->origin_gen, e1->episode_id, e1->seq_id, VERDICT_ACCEPT) != SEAL_DENY_AUTH ||
+                field_seal(&fg, PROV_EXTERNAL, e1->origin_id, e1->origin_id, e1->origin_gen, e1->episode_id, e1->seq_id, VERDICT_ACCEPT) != SEAL_DENY_AUTH)
+                refuse("stage37: Field failed to deny PROV_SELF/PROV_PEER/same-origin seal");
+            if (field_proposal_set_close(&fg, PROV_EXTERNAL, 99, ps2, e2->episode_id) != SEAL_OK_ACCEPTED)
+                refuse("stage37: FieldProposalSet close ps2 failed");
+            if (field_commit_with(&fg, NULL, NULL) != 0)
+                refuse("stage37: FieldProposalSet causal frontier barrier leaked past open ps1");
+            if (field_proposal_set_close(&fg, PROV_EXTERNAL, 99, ps1, e1->episode_id) != SEAL_OK_ACCEPTED)
+                refuse("stage37: FieldProposalSet close ps1 failed");
+            if (field_commit_with(&fg, NULL, NULL) == 0)
+                refuse("stage37: FieldProposalSet did not drain once barrier cleared");
+            field_free(&fg);
+        }
+
+        char pre_rep[64] = {0}, pre_rep_c[64] = {0};
+        AthenaReplyStats pre_rs = {0}, pre_rs_c = {0};
+        s37_reply_prompt(&a_gpu, "Aris alpha Bela -> ", pre_rep, sizeof pre_rep, &pre_rs);
+        s37_reply_prompt(&a_cpu, "Aris alpha Bela -> ", pre_rep_c, sizeof pre_rep_c, &pre_rs_c);
+        if (strncmp(pre_rep, "Aris", 4) != 0 || strcmp(pre_rep, pre_rep_c) != 0) {
+            fprintf(stderr, "stage37 pre-shift diag: gpu='%s' cpu='%s'\n", pre_rep, pre_rep_c);
+            refuse("stage37: baseline failed to learn Convention A before shift");
+        }
+
+        const unsigned char *shift_p[4] = {
+            (const unsigned char *)"Aris alpha Bela -> ",
+            (const unsigned char *)"Cora alpha Dion -> ",
+            (const unsigned char *)"Elio alpha Fina -> ",
+            (const unsigned char *)"Gale alpha Hera -> "
+        };
+        size_t shift_l[4];
+        for (size_t i = 0; i < 4; i++) shift_l[i] = strlen((const char *)shift_p[i]);
+        size_t tot_acc_g = 0, tot_acc_c = 0;
+        for (size_t round = 0; round < 6; round++) {
+            AthenaHolarchyPlayStats sg = {0}, sc = {0};
+            athena_play_holarchy(&a_gpu, shift_p, shift_l, 4, 8, 16, round == 5, s37_judge_conv_b, NULL, &sg);
+            athena_play_holarchy(&a_cpu, shift_p, shift_l, 4, 8, 16, round == 5, s37_judge_conv_b, NULL, &sc);
+            if (sg.accepted != sc.accepted || sg.rejected != sc.rejected ||
+                sg.committed_syms != sc.committed_syms || sg.stopped_by_face != sc.stopped_by_face)
+                refuse("stage37: athena_play_holarchy GPU vs CPU parity mismatch");
+            tot_acc_g += sg.accepted, tot_acc_c += sc.accepted;
+        }
+        if (a_gpu.h.lv[0].m.n_v != a_cpu.h.lv[0].m.n_v ||
+            a_gpu.h.lv[0].m.n_edges != a_cpu.h.lv[0].m.n_edges ||
+            a_gpu.h.lv[0].m.remainder != a_cpu.h.lv[0].m.remainder)
+            refuse("stage37: post-commit full Athena GPU vs CPU state diverged");
+
+        char post_rep[64] = {0};
+        AthenaReplyStats post_rs = {0};
+        s37_reply_prompt(&a_gpu, "Aris alpha Bela -> ", post_rep, sizeof post_rep, &post_rs);
+        if (!tot_acc_g || strncmp(post_rep, "Bela.", 5) != 0 || !post_rs.stopped_by_face) {
+            fprintf(stderr, "stage37 post-shift diag: acc=%zu rep='%s' stop=%d\n", tot_acc_g, post_rep, (int)post_rs.stopped_by_face);
+            refuse("stage37: PROV_EXTERNAL online rule-shift failed to adapt to Convention B");
+        }
+        athena_free(&a_gpu), athena_free(&a_cpu);
+        card_close(chere);
+    }
+
+    /* 37.5: Executed-expression verification loop via athena_play_holarchy + PROV_EXTERNAL. */
+    {
+        Made mk = {2, 2, 2, 0, false, true, false};
+        Athena a;
+        athena_init(&a, crew, card, mk), athena_know(&a, NULL, NULL);
+        size_t cap = 1 << 16, pos = 0;
+        unsigned char *buf = malloc(cap);
+        static const size_t xs[4] = {1, 2, 3, 4}, ys[4] = {2, 3, 4, 2};
+        for (size_t i = 0; i < 108 && pos + 64 < cap; i++) {
+            size_t p = i % 4;
+            size_t x = xs[p], y = ys[p];
+            size_t ans = ((i / 4) % 3 == 0) ? (x + y) : (x + y + 1);
+            int k = snprintf((char *)buf + pos, cap - pos, "calc(%zu,%zu) => %zu+%zu=%zu.\n", x, y, x, y, ans);
+            if (k > 0) pos += (size_t)k;
+        }
+        a.line = (size_t)'\n';
+        athena_hear_places(&a, buf, pos), athena_weigh(&a);
+        free(buf);
+
+        const unsigned char *cp[4] = {
+            (const unsigned char *)"calc(1,2) => ",
+            (const unsigned char *)"calc(2,3) => ",
+            (const unsigned char *)"calc(3,4) => ",
+            (const unsigned char *)"calc(4,2) => "
+        };
+        size_t cl[4];
+        for (size_t i = 0; i < 4; i++) cl[i] = strlen((const char *)cp[i]);
+        size_t pre_pass = 0;
+        for (size_t i = 0; i < 4; i++) {
+            char r[64];
+            AthenaReplyStats rs = {0};
+            size_t rl = s37_reply_prompt(&a, (const char *)cp[i], r, sizeof r, &rs);
+            if (s37_judge_exec_expr(NULL, cp[i], cl[i], (const unsigned char *)r, rl)) pre_pass++;
+        }
+        size_t acc_exec = 0;
+        for (size_t round = 0; round < 12; round++) {
+            AthenaHolarchyPlayStats st = {0};
+            athena_play_holarchy(&a, cp, cl, 4, 6, 16, round == 11, s37_judge_exec_expr, NULL, &st);
+            acc_exec += st.accepted;
+        }
+        size_t post_pass = 0;
+        for (size_t i = 0; i < 4; i++) {
+            char r[64];
+            AthenaReplyStats rs = {0};
+            size_t rl = s37_reply_prompt(&a, (const char *)cp[i], r, sizeof r, &rs);
+            if (s37_judge_exec_expr(NULL, cp[i], cl[i], (const unsigned char *)r, rl)) post_pass++;
+        }
+        if (!acc_exec || post_pass <= pre_pass || post_pass < 3) {
+            fprintf(stderr, "stage37 exec diag: pre=%zu/4 post=%zu/4 acc=%zu\n", pre_pass, post_pass, acc_exec);
+            refuse("stage37: executed-expression PROV_EXTERNAL verification loop did not improve pass rate");
+        }
+        athena_free(&a);
+    }
+
+    crew_close(crew);
+    card_close(card);
+}
+
 int main(int argc,char **argv) {
     if (argc==3 && !strcmp(argv[1],"check") && !strcmp(argv[2],"card")) {
         check_stage9c(true);
@@ -4314,6 +4734,7 @@ int main(int argc,char **argv) {
         check_stage34(true);
         check_stage35(true);
         check_stage36(true);
+        check_stage37(true);
         return 0;
     }
     if (argc==2 && !strcmp(argv[1],"check")) {
@@ -4341,6 +4762,7 @@ int main(int argc,char **argv) {
         check_stage34(false);
         check_stage35(false);
         check_stage36(false);
+        check_stage37(false);
         return 0;
     }
     if (argc<3 || argc>3+LAWS)

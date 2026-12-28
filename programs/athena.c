@@ -400,19 +400,29 @@ static void run_talk(const char *dir) {
     size_t lines = 0;
     char *line = NULL;
     size_t cap = 0;
+    ObligationLedger led;
+    obligation_ledger_init(&led);
     while (!atomic_load(&stopping) && getline(&line,&cap,stdin) >= 0) {
         lines++;
         holarchy_reset(&a.h);
-        for (const char *c = line; *c; c++) athena_hear(&a, (unsigned char)*c); /* heard at her place, and learned */
-        holarchy_ask(&a.h, true);
-        for (size_t i = 0; i < 256; i++) { /* a line out, followed and not learned */
-            size_t y = athena_say(&a);
-            if (y == NONE || y == '\n') break;
-            putchar(y < 256 ? (int)y : '?');
+        obligation_ledger_reset(&led);
+        for (const char *c = line; *c; c++) {
+            size_t sy = (unsigned char)*c;
+            athena_hear(&a, sy); /* heard at her place, and learned */
+            obligation_ledger_observe(&led, &a, sy, false);
         }
-        holarchy_ask(&a.h, false);
-        putchar('\n'), fflush(stdout);
+        size_t deep = hold_places(a.h.lv[0].m.steps + 1);
+        size_t lim = hold_product(deep, deep, "talk limit");
+        if (lim < (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1)) lim = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1);
+        unsigned char *reply = nought(lim + 1, sizeof *reply);
+        AthenaReplyStats rs = {0};
+        size_t got = athena_reply(&a, reply, lim, &led, &rs);
+        for (size_t i = 0; i < got; i++) putchar((int)reply[i]);
+        if (!got || reply[got - 1] != '\n') putchar('\n');
+        fflush(stdout);
+        free(reply);
     }
+    obligation_ledger_free(&led);
     free(line);
     if (!lines) { athena_free(&a); return; }
     char entry[256];

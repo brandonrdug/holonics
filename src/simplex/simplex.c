@@ -4514,6 +4514,16 @@ static void resolve(const Simplex *s, size_t *drive, bool commit) {
     if (s->drive_traced) s->drive_traced(s->drive_trace_self,s,drive);
 }
 
+size_t simplex_probe_drive(Simplex *s, size_t *drive_out, size_t cap) {
+    if (!s || !s->n_ports || s->laid.card) return 0;
+    simplex_flow(s);
+    size_t np = s->n_ports;
+    if (!drive_out || cap < np) return np;
+    if (s->resolved && !s->plain) resolve(s, drive_out, false);
+    else memcpy(drive_out, s->flow, np * sizeof *drive_out);
+    return np;
+}
+
 static size_t write_port(Simplex *s, const size_t *tilt, size_t from, size_t to, Choice *choice) {
     Writes *w = &s->writes;
     size_t np = s->n_ports, best_p = NONE, best_f = 0;

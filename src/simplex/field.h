@@ -117,6 +117,8 @@ typedef struct {
     size_t logical_id, commit_place, step_seq, episode_id, sub_seq, sym, proposal_set_id, snap_gen;
 } FieldCommit;
 
+typedef void (*FieldCommitSink)(void *ctx, const FieldCommit *commit);
+
 typedef struct {
     size_t wave, ground, n_ports, port_of_len, n_v, n_ex, n_fx;
     size_t tally_len, tube_len, tube_cells, root_len, deep_most, generation;
@@ -223,6 +225,7 @@ SealStatus field_seal(Field *f, FiberProvenance prov, size_t authority_id, size_
                       size_t episode_id, size_t seq_id, FiberVerdict verdict);
 size_t field_commit(Field *f, Simplex *s);
 size_t field_commit_laid(Field *f, Simplex *s); /* commit sealed external updates directly onto live Laid VRAM */
+size_t field_commit_with(Field *f, FieldCommitSink sink, void *ctx); /* canonical barrier-checked commit into arbitrary sink */
 
 void field_save(const Field *f, void *file);
 void field_load(Field *f, void *file);

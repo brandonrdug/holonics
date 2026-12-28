@@ -438,6 +438,64 @@ Reply live_trace(const Live *l, const size_t *row, size_t n, bool reduce, LiveTr
     return r;
 }
 
+void live_boundary_face(const Live *l, const size_t *row, size_t n, bool reduce, LiveBoundary *out) {
+    if (!out) return;
+    *out = (LiveBoundary){.open_depth = 0, .expected_close = NONE, .reply = NONE, .silence_margin = {0, 0},
+                          .silence_wins = false, .boundary_closed = true};
+    if (!l || !row || !n) return;
+    if (l->policy) {
+        const Retained *p = l->policy;
+        Frame *stack = nought(n, sizeof *stack);
+        size_t *path = nought(n, sizeof *path);
+        Ratio *s = nought(n + 1, sizeof *s);
+        size_t k = 0, depth = 0;
+        for (size_t i = 0; i < n; i++) (void)advance(l, row[i], path, &k, stack, &depth, reduce, NULL);
+        out->open_depth = depth;
+        if (depth) out->expected_close = p->link[stack[depth - 1].edge].last;
+        size_t m = cue(l, path, k);
+        if (m) {
+            const Receptor *q = &l->port[path[m - 1]];
+            size_t used = 1;
+            for (size_t d = 1; ++d <= m && (!p->limit || d <= p->limit); ) {
+                size_t v = simplex_context(&p->contexts, path + m - d, d);
+                if (v == NONE || v >= p->room) break;
+                const Query *f = p->query + v;
+                if (f->fallback == used && preserve(f->detail)) used = d, q = &f->read;
+            }
+            scores(q, path, m, s, l->unoriented);
+            s[m] = (Ratio){0, 0};
+            size_t a = best(path, s, m, NONE), b = best(path, s, m, a);
+            if (a < m && greater(s[a], s[b])) out->reply = path[a];
+            else if (a == m && b < m && greater(s[m], s[b]))
+                out->silence_wins = true, out->silence_margin = reverse_way(s[b]);
+        }
+        out->boundary_closed = !out->open_depth && out->reply == NONE;
+        free(stack), free(path), free(s);
+        return;
+    }
+    size_t *x = nought(n, sizeof *x), len = 0;
+    for (size_t i = 0; i < n; i++) len = append(l, x, len, row[i], reduce);
+    for (size_t j = len; j; j--) {
+        size_t p = x[j - 1];
+        if (p < l->n && l->port[p].mate != NONE && p < l->port[p].mate) {
+            if (out->expected_close == NONE) out->expected_close = l->port[p].mate;
+            out->open_depth++;
+        }
+    }
+    if (len && x[len - 1] < l->n) {
+        Ratio *s = nought(len + 1, sizeof *s);
+        scores(l->port + x[len - 1], x, len, s, l->unoriented);
+        s[len] = (Ratio){0, 0};
+        size_t a = best(x, s, len, NONE), b = best(x, s, len, a);
+        if (a < len && greater(s[a], s[b])) out->reply = x[a];
+        else if (a == len && b < len && greater(s[len], s[b]))
+            out->silence_wins = true, out->silence_margin = reverse_way(s[b]);
+        free(s);
+    }
+    out->boundary_closed = !out->open_depth && out->reply == NONE;
+    free(x);
+}
+
 void live_free(Live *l) {
     Retained *p = l->policy;
     if (p) {

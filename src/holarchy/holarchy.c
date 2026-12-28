@@ -1943,6 +1943,47 @@ void holarchy_clamp(Holarchy *h, Choice *choice) {
     if (said != choice->symbol) refuse("a forced passage");
 }
 
+size_t holarchy_probe_drive(Holarchy *h, size_t *drive_out, size_t cap) {
+    if (!h || !h->n) return 0;
+    Simplex *m = &h->lv[0].m;
+    if (!m->n_ports || m->laid.card) return 0;
+    if (!drive_out || cap < m->n_ports) return m->n_ports;
+    size_t was = moment_begun(h, h->here), here = h->here;
+    if (h->n > 1 && !(h->turn_read && *h->turn_read)) {
+        Scratch *sc = &h->scratch[0];
+        sc->n_out = 0, lend_down(h, sc, &h->places[here], 0);
+        for (size_t at = 0, *r; at < sc->n_out; at += (r[1 + 1] << 1) + 1 + 1 + 1)
+            r = sc->out + at, simplex_lend(m, r[1], r + 1 + 1 + 1, r + 1 + 1 + 1 + r[1 + 1], r[1 + 1]);
+    }
+    waiting(h);
+    coset_lend_escape(h);
+    m->entry_limit = false, m->entry_room = 0;
+    h->saying = true, knowers_tell(h, true, false), h->saying = false;
+    m->future = h->res.enabled ? NULL : future(h);
+    if (h->forbids) {
+        size_t n = m->port_of_len, one = (size_t)1 << HOLD_FRACTION;
+        bool any = false;
+        h->forbid = room_for(h->forbid, &h->forbid_cap, n + 1, sizeof *h->forbid);
+        for (size_t x = 0; x < n; x++) h->forbid[x] = h->forbids(h->forbids_of, x), any |= h->forbid[x] < one;
+        m->forbid = any ? h->forbid : NULL, m->n_forbid = any ? n : 0;
+    }
+    if (h->res.enabled) m->region = NULL, m->local = NULL, m->bridge = resonance_apply, m->bridge_self = h;
+    else m->bridge = NULL, m->bridge_self = NULL;
+    size_t got = simplex_probe_drive(m, drive_out, cap);
+    m->bridge = NULL, m->bridge_self = NULL;
+    m->future = m->local = NULL, m->waiting = NULL;
+    m->region = NULL, m->accept = 0;
+    m->forbid = NULL, m->n_forbid = 0;
+    m->entry_limit = false;
+    m->spell_port = m->spell_time = 0;
+    for (size_t j = 0; j < m->n_lent; j++)
+        m->lent[j].len = 0, m->lent[j].total = 0, m->lent[j].held = 0, m->lent[j].escape = false;
+    m->n_told = 0;
+    m->flow_valid = false;
+    moment_ended(h, was);
+    return got;
+}
+
 size_t holarchy_walled(Holarchy *h, size_t wall, size_t near, const size_t *first, size_t n_first) {
     Simplex *m = h->n > 1 ? &h->lv[1].m : NULL;
     if (!m || !m->n_ports || wall >= m->port_of_len || m->port_of[wall] == NONE || h->last_unit == NONE) return NONE;
