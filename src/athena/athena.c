@@ -219,7 +219,7 @@ void athena_init(Athena *a, Crew *crew, Card *card, Made made) {
                                                                                                                      * the rings' */
     a->bk = (Bracketing){&a->cs, &a->reg};
     a->reg.rests = rests_steps, a->reg.rests_of = a, a->reg.bracket = brackets_counted, a->reg.bracket_of = &a->bk, a->reg.kinds = OCTETS;
-    a->unit_age = (UnitAge){.h = &a->h, .relative = true};
+    a->unit_age = (UnitAge){.h = &a->h, .relative = true, .paired = true};
     a->h.on_unit = athena_on_unit, a->h.on_unit_ctx = a;
     saying_clear(&a->mem_said, (size_t)1 << HOLD_FRACTION);
 }

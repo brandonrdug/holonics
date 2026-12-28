@@ -289,39 +289,41 @@ void unit_age_free(UnitAge *u) {
     *u = (UnitAge){0};
 }
 
-/* Train the dyadic crossing-clock lag law over committed Hold places without touching GPU moments. */
+/* Train the dyadic crossing-clock lag law over committed Hold places with read-only L1 stepping. */
 void unit_age_train_hold(UnitAge *u) {
     if (!u || !u->h || u->h->n <= 1) return;
-    const Holarchy *h = u->h;
-    const Simplex *m1 = &h->lv[1].m;
+    Holarchy *h = u->h;
+    Simplex *m1 = &h->lv[1].m;
     const Hold *t = &h->hold;
     if (m1->n_ports <= 1 || m1->laid.card || !t->span) return;
-    size_t n_places = t->n_place + 1;
-    size_t max_p = (size_t)1 << (1 + 1 + 1 + 1); /* up to 16 sampled places */
-    size_t stride = n_places > max_p ? n_places / max_p : 1;
+    size_t n_places = t->n_place + 1, max_p = (size_t)1 << (1 + 1 + 1 + 1), stride = n_places > max_p ? n_places / max_p : 1;
     size_t win = t->span < ((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1)) ? t->span : ((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1));
-    bool was_many = h->many;
-    ((Holarchy *)h)->many = false;
+    bool was_many = h->many, was_learns = m1->learns;
+    size_t saved_here = m1->here, saved_nw = m1->n_waves, saved_steps = m1->steps, saved_moments = m1->moments;
+    size_t keep_nw = saved_nw > saved_here ? saved_nw : saved_here + 1, scratch = keep_nw;
+    h->many = false, m1->learns = false, simplex_enter(m1, scratch);
     for (size_t p = 0; p < n_places; p += stride) {
         size_t len = p < t->n_place ? t->place[p].n : t->n_seq;
         const size_t *seq = p < t->n_place ? t->place[p].seq : t->seq;
         if (len <= 1) continue;
-        unit_rest(u);
-        size_t start = len > win ? len - win : 0;
-        for (size_t i = start; i < len; i++) {
+        unit_rest(u), simplex_reset_wave(m1);
+        for (size_t i = len > win ? len - win : 0; i < len; i++) {
             size_t sym = seq[i];
             if (h->binder && h->binder->space != NONE) {
                 const Level *L0 = &h->lv[0];
                 if (sym < L0->n_units && L0->unit_node[sym] && !L0->runs.node[L0->unit_node[sym]].parent &&
-                    L0->runs.node[L0->unit_node[sym]].sym == h->binder->space)
-                    continue;
+                    L0->runs.node[L0->unit_node[sym]].sym == h->binder->space) continue;
             }
             if (u->n) unit_prepare(u);
-            unit_visit(u, sym, true);
+            unit_visit(u, sym, true), simplex_follow(m1, sym);
         }
     }
-    unit_rest(u);
-    ((Holarchy *)h)->many = was_many;
+    unit_rest(u), simplex_reset_wave(m1), simplex_enter(m1, saved_here);
+    if (scratch < m1->n_waves) {
+        free(m1->waves[scratch].act), free(m1->waves[scratch].act_wave), free(m1->waves[scratch].prev);
+        m1->waves[scratch] = (Place){0}, m1->n_waves = keep_nw;
+    }
+    m1->steps = saved_steps, m1->moments = saved_moments, m1->learns = was_learns, h->many = was_many;
 }
 
 void unit_age_io(Io *io, UnitAge *u) {
@@ -332,37 +334,24 @@ void unit_age_io(Io *io, UnitAge *u) {
     if (!io->out) {
         u->epoch = u->h ? u->h->spelling_epoch : 0;
         if (u->rule) free(u->rule->split), free(u->rule), u->rule = NULL;
-        if (cap) {
-            u->rule = nought(1, sizeof *u->rule);
-            u->rule->cap = cap;
-            u->rule->split = nought(cap, sizeof *u->rule->split);
-        }
+        if (cap) u->rule = nought(1, sizeof *u->rule), u->rule->cap = cap, u->rule->split = nought(cap, sizeof *u->rule->split);
     }
     for (size_t i = 0; i < cap; i++) {
         Split *s = &u->rule->split[i];
-        io_size(io, &s->error.up), io_size(io, &s->error.down);
-        io_size(io, &s->saving.up), io_size(io, &s->saving.down);
+        io_size(io, &s->error.up), io_size(io, &s->error.down), io_size(io, &s->saving.up), io_size(io, &s->saving.down);
         io_size(io, &s->trials), io_size(io, &s->variance);
     }
-    /* Persist live passage visits so mid-saying checkpointing is 100% bit-identical. */
     size_t n_seen = u->n;
     io_size(io, &u->step), io_size(io, &n_seen), io_bool(io, &u->dirty);
     if (!io->out) {
         for (size_t i = 0; i < u->n; i++) u->last[u->seen[i]] = 0;
         u->n = n_seen, u->pending = u->active = false;
-        if (n_seen) {
-            u->seen = room_for(u->seen, &u->seen_cap, n_seen, sizeof *u->seen);
-        }
+        if (n_seen) u->seen = room_for(u->seen, &u->seen_cap, n_seen, sizeof *u->seen);
     }
     for (size_t i = 0; i < n_seen; i++) {
-        size_t port = io->out ? u->seen[i] : 0;
-        size_t at_step = io->out ? (port < u->last_cap ? u->last[port] : 0) : 0;
+        size_t port = io->out ? u->seen[i] : 0, at_step = io->out ? (port < u->last_cap ? u->last[port] : 0) : 0;
         io_size(io, &port), io_size(io, &at_step);
-        if (!io->out) {
-            u->seen[i] = port;
-            u->last = nought_for(u->last, &u->last_cap, port + 1, sizeof *u->last);
-            u->last[port] = at_step;
-        }
+        if (!io->out) u->seen[i] = port, u->last = nought_for(u->last, &u->last_cap, port + 1, sizeof *u->last), u->last[port] = at_step;
     }
     if (!io->out && n_seen) u->dirty = true;
 }
