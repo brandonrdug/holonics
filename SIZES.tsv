@@ -4,7 +4,7 @@
 rulebook_octets	32600	CLAUDE.md, README.md and, while they stood, AGENTS.md and CONSTRUCTION_STATE.md
 tools_files	57	tracked files under tools/
 tools_lines	14265	every tracked line under tools/
-guides_octets	297529	docs/ outside docs/atlas
+guides_octets	294425	docs/ outside docs/atlas
 atlas_rows	4571	lines of docs/atlas/*.tsv
 records_files	2	tracked files under research/records
 research_octets	283463	everything tracked under research/
