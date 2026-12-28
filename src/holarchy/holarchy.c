@@ -1355,7 +1355,15 @@ bool holarchy_maybe_grow(Holarchy *h, size_t budget) {
     size_t half_lg = hold_places(P) >> 1;
     size_t min_heard = hold_product(P, half_lg ? half_lg : 1, "depth surplus");
     if ((!T->m.laid.card && T->m.n_edges <= P + P) || heard_t <= min_heard) return false;
-    if (!T->m.laid.card && !holarchy_transfer_price_earned(&T->m, NULL, NULL)) return false;
+    Card *card = h->lv[h->n - 1].m.laid.card;
+    if (card) {
+        size_t m0 = h->lv[0].m.moments;
+        if (!m0 || (m0 & (m0 - 1))) return false;
+        simplex_lay(&h->lv[h->n - 1].m, NULL);
+    }
+    bool ok = h->lv[h->n - 1].m.n_edges > P + P && holarchy_transfer_price_earned(&h->lv[h->n - 1].m, NULL, NULL);
+    if (card) simplex_lay(&h->lv[h->n - 1].m, card);
+    if (!ok) return false;
     return holarchy_grow_level(h);
 }
 
@@ -1900,7 +1908,7 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
         for (size_t at = 0, *r; at < sc->n_out; at += (r[1 + 1] << 1) + 1 + 1 + 1)
             r = sc->out + at, simplex_lend(m, r[1], r + 1 + 1 + 1, r + 1 + 1 + 1 + r[1 + 1], r[1 + 1]);
     }
-    if (h->voiced && !h->say_began && h->n > 1 && h->hold.n_cls > 1 && h->hold.span) { /* she begins to say: the class her
+    if (h->voiced && !h->res.enabled && !h->say_began && h->n > 1 && h->hold.n_cls > 1 && h->hold.span) { /* she begins to say: the class her
                                                                                           * prompt's units score best is held */
         const Hold *t = &h->hold;
         size_t from = h->prompt_at < t->n_seq ? h->prompt_at : t->n_seq > t->span ? t->n_seq - t->span : 0;
@@ -1955,7 +1963,7 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
                     h->above[j].follow(h->above[j].self, unit);
                 }
             }
-            if (!k && !h->rollout_probe && h->said_class != NONE) { /* the unit she said is drawn from the class's bag, and at a stretch's end the
+            if (!k && !h->rollout_probe && !h->res.enabled && h->said_class != NONE) { /* the unit she said is drawn from the class's bag, and at a stretch's end the
                                                 * next class is dealt */
                 if (unit >= h->said_drawn_cap) {
                     size_t cap = room_past(unit + 1);
@@ -2572,15 +2580,85 @@ static wide shares_apart(const size_t *c1, const size_t *c2, size_t K, size_t *t
     return d;
 }
 
+/* Left-right transition symmetry (reversal-invariant): interior operand/alphabet symbols
+ * (e.g. hex digits in disassembly, permutation digits in Cayley tables) have nearly symmetric
+ * left and right neighbour distributions and touch the primary space less than half as often
+ * as their visits, unlike asymmetric boundaries or space-flanked standalone delimiters. */
+static void lr_asym(const Registers *r, size_t b, wide *asym_out, wide *tot_out) {
+    size_t K = r->kinds;
+    wide asym = 0, tot = 0;
+    for (size_t x = 0; x < K; x++) {
+        size_t l = r->pair[x * K + b], rt = r->pair[b * K + x];
+        asym += l > rt ? l - rt : rt - l;
+        tot += (wide)l + rt;
+    }
+    *asym_out = asym, *tot_out = tot;
+}
+
+static bool sym_interior_veto(const Registers *r, size_t b, size_t space) {
+    size_t K = r->kinds, visits = r->count[b];
+    if (!visits) return true;
+    size_t contacts = r->pair[b * K + space] + r->pair[space * K + b];
+    wide asym = 0, tot = 0;
+    lr_asym(r, b, &asym, &tot);
+    return (asym << 1) <= tot && contacts < visits;
+}
+
+static bool dir_branch_ok(const Registers *r, size_t b, size_t space, wide asym, wide tot) {
+    if (!tot || (asym << 1) <= tot + (tot >> 1)) return false;
+    size_t K = r->kinds, bwd_o = 0, fwd_o = 0, need = hold_places(r->seen);
+    for (size_t x = 0; x < K; x++) {
+        if (x == b || x == space) continue;
+        bwd_o += r->pair[x * K + b] != 0;
+        fwd_o += r->pair[b * K + x] != 0;
+    }
+    size_t hi = bwd_o > fwd_o ? bwd_o : fwd_o;
+    size_t lo = bwd_o < fwd_o ? bwd_o : fwd_o;
+    size_t min_hi = need > 1 ? need - 1 : 1;
+    return hi >= min_hi && hi >= ((lo + 1) << 1);
+}
+
+/* Word-edge letter veto (reversal-invariant): a symbol glued to at most one non-space
+ * neighbour on each side (not an arrow/multi-char delimiter made of separators or a
+ * space-touching partner) is a letter of a fixed word stem (e.g. opcode letters), not
+ * a codec boundary. */
+static bool sep_word_edge_veto(const Registers *r, const bool *sep, size_t b, size_t space) {
+    size_t K = r->kinds, bwd_o = 0, fwd_o = 0, bwd_ns = 0, fwd_ns = 0;
+    size_t lone_l = NONE, lone_r = NONE;
+    for (size_t x = 0; x < K; x++) {
+        if (x == b || x == space) continue;
+        bool l = r->pair[x * K + b] != 0, rt = r->pair[b * K + x] != 0;
+        if (l) {
+            bwd_o++;
+            if (!sep[x]) bwd_ns++, lone_l = x;
+        }
+        if (rt) {
+            fwd_o++;
+            if (!sep[x]) fwd_ns++, lone_r = x;
+        }
+    }
+    if (bwd_o <= 1 && fwd_o <= 1 && bwd_ns >= 1 && fwd_ns >= 1) return true;
+    if (bwd_o == 1 && !fwd_o && bwd_ns == 1 && lone_l != NONE &&
+        !r->pair[space * K + lone_l] && !r->pair[lone_l * K + space]) return true;
+    if (fwd_o == 1 && !bwd_o && fwd_ns == 1 && lone_r != NONE &&
+        !r->pair[space * K + lone_r] && !r->pair[lone_r * K + space]) return true;
+    return false;
+}
+
 /* Two-sided boundary test (holarchy.h): a non-primary separator meets the
- * primary space at least as often as under independence, or is a strongly
- * self-repeating boundary (e.g. paragraph/line break) whose space + self
- * contacts together meet independence. Reversal-invariant. */
+ * primary space at least as often as under independence, shows strongly asymmetric
+ * directional fan-out (e.g. ':', ',', '\t', '\n' in structured listings), or is a
+ * strongly asymmetric self-repeating boundary whose space + self contacts meet
+ * independence. Reversal-invariant. */
 static bool two_sided_ok(const Registers *r, size_t b, size_t space) {
     size_t K = r->kinds, visits = r->count[b];
-    if (!visits) return false;
+    if (!visits || sym_interior_veto(r, b, space)) return false;
     size_t contacts = r->pair[b * K + space] + r->pair[space * K + b];
     if ((wide)(contacts + hold_places(visits)) * r->heard >= ((wide)visits * r->count[space] << 1)) return true;
+    wide asym = 0, tot = 0;
+    lr_asym(r, b, &asym, &tot);
+    if (dir_branch_ok(r, b, space, asym, tot)) return true;
+    if ((asym << 1) <= tot) return false;
     size_t bb = r->pair[b * K + b];
     return (wide)bb * r->heard >= ((wide)visits * visits << 1) &&
            (wide)(contacts + (bb << 1) + hold_places(visits)) * r->heard >= ((wide)visits * r->count[space] << 1);
@@ -2597,6 +2675,47 @@ static bool sep_vetoed_in(const Registers *r, const bool *sep, size_t b, size_t 
     if (in_out) *in_out = (size_t)in;
     if (all_out) *all_out = (size_t)all;
     return all && in << 1 < all;
+}
+
+static bool sep_vetoed_pre(const Registers *r, const bool *sep, size_t b, size_t space) {
+    size_t K = r->kinds;
+    wide in = 0, all = 0;
+    for (size_t x = 0; x < K; x++) {
+        if (sep[x]) continue;
+        wide c = (wide)r->pair[x * K + b] + r->tri[(x * K + space) * K + b];
+        all += c, in += r->pair[x * K + space] ? c : 0;
+    }
+    return all && in << 1 < all;
+}
+
+static bool bracket_boundary_ok(const Registers *r, const bool *sep, size_t b, size_t space) {
+    if (sym_interior_veto(r, b, space) || sep_word_edge_veto(r, sep, b, space)) return false;
+    wide asym = 0, tot = 0;
+    lr_asym(r, b, &asym, &tot);
+    if (dir_branch_ok(r, b, space, asym, tot)) return true;
+    size_t K = r->kinds;
+    size_t br = is_bracket(r, b, 1) ? 1 : 1 + 1;
+    if (br == 1) {
+        size_t in = 0, all = 0;
+        if (sep_vetoed_in(r, sep, b, space, &in, &all)) return false;
+        return all ? true : r->pair[space * K + b] != 0;
+    }
+    wide all = 0;
+    for (size_t x = 0; x < K; x++)
+        if (!sep[x]) all += (wide)r->pair[x * K + b] + r->tri[(x * K + space) * K + b];
+    if (sep_vetoed_pre(r, sep, b, space)) return false;
+    return all ? true : r->pair[b * K + space] != 0;
+}
+
+static bool bilateral_space_ok(const Registers *r, size_t b) {
+    size_t K = r->kinds, bwd = 0, fwd = 0, need = hold_places(r->seen);
+    if (!r->count[b] || need <= 1) return false;
+    for (size_t x = 0; x < K; x++) {
+        if (x == b) continue;
+        bwd += r->pair[x * K + b] != 0;
+        fwd += r->pair[b * K + x] != 0;
+    }
+    return bwd >= need && fwd >= need;
 }
 
 /* The cut, read off her medium's counts and the binder's own (holarchy.h), into sep, rest and space. */
@@ -2634,6 +2753,21 @@ static void cut_of(Registers *r, bool *sep, bool *rest, size_t *space) {
     *space = NONE;
     for (size_t b = 0; b < K; b++) /* the space: the commonest separator that is no bracket and no rest of the caller's */
         if (sep[b] && !is_bracket(r, b, 1) && !is_bracket(r, b, 1 + 1) && !is_rest(r, b) && (*space == NONE || r->count[b] > r->count[*space])) *space = b;
+    if (r->two_sided) {
+        size_t dom = NONE;
+        for (size_t b = 0; b < K; b++)
+            if (r->count[b] && !is_rest(r, b) && (dom == NONE || r->count[b] > r->count[dom])) dom = b;
+        if (dom != NONE && !sep[dom] && bilateral_space_ok(r, dom)) {
+            if (*space == NONE || !bilateral_space_ok(r, *space)) {
+                sep[dom] = true, *space = dom;
+            } else if (r->count[dom] > (r->count[*space] << 1)) {
+                size_t base_c = units_cost(r, sep, places);
+                sep[dom] = true;
+                if (units_cost(r, sep, places) < base_c) *space = dom;
+                else sep[dom] = false;
+            }
+        }
+    }
     if (*space == NONE) {
         for (size_t b = 0; b < K; b++) rest[b] = sep[b] && is_rest(r, b);
         free(s1), free(s2), free(den), free(order), free(num), free(seps);
@@ -2650,14 +2784,26 @@ static void cut_of(Registers *r, bool *sep, bool *rest, size_t *space) {
     for (size_t b = 0; b < K; b++) sep[b] = sep[b] && !seps[b];
     bool any = false;
     for (size_t b = 0; b < K; b++) any |= rest[b] = sep[b] && is_rest(r, b);
-    /* Filter interior symbols before selecting any fallback rest, then rescue
-     * any boundary symbol blocked behind a vetoed interior letter in order[]
+    /* Filter false-bracket and interior operand symbols before selecting any fallback rest,
+     * then rescue any boundary symbol blocked behind a vetoed interior letter in order[]
      * whenever admitting it saves more than one symbol-width per occurrence. */
     if (r->two_sided) {
         for (size_t b = 0; b < K; b++) {
-            if (!sep[b] || b == *space || rest[b] || is_bracket(r, b, 1) || is_bracket(r, b, 1 + 1)) continue;
-            if (!two_sided_ok(r, b, *space)) sep[b] = false;
+            if (!sep[b] || b == *space) continue;
+            if (rest[b]) {
+                bool caller_rest = r->rests && r->rests(r->rests_of, b);
+                if (sep_word_edge_veto(r, sep, b, *space) || (!caller_rest && sym_interior_veto(r, b, *space)))
+                    sep[b] = false, rest[b] = false;
+                continue;
+            }
+            if (is_bracket(r, b, 1) || is_bracket(r, b, 1 + 1)) {
+                if (!bracket_boundary_ok(r, sep, b, *space)) sep[b] = false;
+            } else if (!two_sided_ok(r, b, *space) || sep_word_edge_veto(r, sep, b, *space)) {
+                sep[b] = false;
+            }
         }
+        any = false;
+        for (size_t b = 0; b < K; b++) any |= rest[b];
         size_t *scnt = nought(K, sizeof *scnt);
         for (size_t p = 0; p < r->n_reach; p++) {
             size_t tn = r->reach[p].text.n - r->reach[p].text_from;
@@ -2666,10 +2812,16 @@ static void cut_of(Registers *r, bool *sep, bool *rest, size_t *space) {
             for (size_t i = 0; i < tn; i++) if (txt[i] < K) scnt[txt[i]]++;
         }
         size_t base_cost = units_cost(r, sep, places);
-        for (size_t k = 0; k < n_order && k < most; k++) {
+        for (size_t k = 0; k < n_order; k++) {
             size_t b = order[k];
             if (sep[b] || b == *space || !scnt[b] || is_bracket(r, b, 1) || is_bracket(r, b, 1 + 1)) continue;
-            if (sep_vetoed_in(r, sep, b, *space, NULL, NULL) || !two_sided_ok(r, b, *space)) continue;
+            if (k >= most) {
+                wide asym = 0, tot = 0;
+                lr_asym(r, b, &asym, &tot);
+                if (!dir_branch_ok(r, b, *space, asym, tot)) continue;
+            }
+            if (sep_vetoed_in(r, sep, b, *space, NULL, NULL) || !two_sided_ok(r, b, *space) ||
+                sep_word_edge_veto(r, sep, b, *space)) continue;
             sep[b] = true;
             size_t c1 = units_cost(r, sep, places);
             if ((wide)c1 + (wide)scnt[b] * places < (wide)base_cost) base_cost = c1;
@@ -2677,12 +2829,15 @@ static void cut_of(Registers *r, bool *sep, bool *rest, size_t *space) {
         }
         free(scnt);
     }
-    if (!any) { /* none of the caller's: the separator followed by the most kinds */
+    if (!any) { /* none of the caller's: the separator with the widest distinct neighbours (reversal-invariant) */
         size_t most_r = NONE, follows = 0;
         for (size_t b = 0; b < K; b++) {
             if (!sep[b] || b == *space || is_bracket(r, b, 1) || is_bracket(r, b, 1 + 1)) continue;
             size_t f = 0;
-            for (size_t x = 0; x < K; x++) f += r->pair[b * K + x] != 0;
+            for (size_t x = 0; x < K; x++) {
+                f += r->pair[b * K + x] != 0;
+                if (r->two_sided) f += r->pair[x * K + b] != 0;
+            }
             if (most_r == NONE || f > follows) most_r = b, follows = f;
         }
         if (most_r != NONE) rest[most_r] = true;
@@ -2696,6 +2851,7 @@ static void cut_of(Registers *r, bool *sep, bool *rest, size_t *space) {
         for (size_t x = 0; x < K; x++) ap[x] = sep[x] ? 0 : r->pair[p * K + x] + r->tri[(p * K + *space) * K + x];
         for (size_t b = 0; b < K; b++) {
             if (!sep[b] || b == *space || primary[b] || is_bracket(r, b, 1) || is_bracket(r, b, 1 + 1) || is_rest(r, b)) continue;
+            if (r->two_sided && sym_interior_veto(r, b, *space)) continue;
             size_t tb = 0, tp, ts;
             for (size_t x = 0; x < K; x++) tb += after[x] = sep[x] ? 0 : r->pair[b * K + x] + r->tri[(b * K + *space) * K + x];
             wide a = shares_apart(after, ap, K, &tp), c = shares_apart(after, word, K, &ts);

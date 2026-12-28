@@ -1,72 +1,801 @@
-/* pins.c: Epoch 2.0 contract stub for PinStack & tension/mutual-loss circulation (Track T3). */
+/* pins.c: Domain-General Closed-Mode PinStack (Hodge/DtN + Maxwell-Calladine + L16 Chiral 3-Cycle)
+ * and BoundaryDuality-Faithful Multi-Fiber Circulation (L05 Anti-Lock + L18 Flock Mutual Loss + Gamma=0).
+ * Zero floats, zero RNG, zero signed types, zero fixed-width types, zero bare literals > 1. */
 #include "holarchy/pins.h"
 #include "athena/athena.h"
 
 #include <stdlib.h>
+#include <string.h>
+
+typedef unsigned __int128 PinWide;
+
+typedef struct {
+    size_t open_op;    /* opening operator unit (NONE if retroactive exchange witness) */
+    size_t close_op;   /* expected closing operator unit (NONE if open) */
+    size_t close_rest; /* expected closing boundary rest unit (NONE if any learned rest) */
+    size_t ent_a;      /* directed source entity unit A */
+    size_t ent_b;      /* directed target entity unit B */
+    size_t cycle_id;   /* 0 = standalone exchange pin, >0 = chiral k-entity cycle ID (L16) */
+    size_t cycle_pos;  /* edge index within chiral cycle */
+    size_t cycle_len;  /* cycle order (2 = pair exchange, 3 = chiral 3-cycle, ...) */
+    size_t condensed;  /* DtN Schur boundary constraints condensed from closed sub-frames */
+    bool resolved;     /* true once discharged by matching directed return + rest */
+} ChiralPin;
+
+typedef struct {
+    size_t letter;     /* Counters letter index */
+    size_t opened_at;  /* symbol clock when opened */
+    size_t condensed;  /* Schur-condensed sub-frame constraints from interior closures */
+} DelimFrame;
 
 struct PinBody {
-    size_t dummy;
+    ChiralPin *pins;
+    size_t n_pins, pins_cap;
+    DelimFrame *delims;
+    size_t n_delims, delims_cap;
+    size_t *hist_u;    /* bounded ring of recent non-idle/non-sep units for L05 cycle check */
+    size_t hist_n, hist_cap, hist_head;
+    size_t next_cycle_id;
+    size_t step_rest;  /* active Steps rest symbol (NONE if closed) */
+    size_t prompt_delim_open;
+    size_t prev_sym;
+    size_t last_ep_len;
+    size_t condensed_total;
+    bool cue_b;
+    bool cue_known;
+    bool sensory_open;
+    bool just_closed_delim;
+    bool just_closed_step;
+    bool just_closed_chiral;
+    bool in_word;
 };
 
+static inline size_t pin_one(void) { return (size_t)1 << HOLD_FRACTION; }
+static inline size_t pin_spell_cap(void) { return SPAN_PLACES; }
+static inline size_t pin_hist_default(void) { return SPAN_PLACES; }
+static inline size_t pin_cycle_span(void) { return (size_t)1 << (1 + 1); } /* max short-lock period = 4 */
+
+static size_t pin_unit_count(const Holarchy *h, size_t u) {
+    const Level *L = &h->lv[0];
+    if (u >= L->n_units || !L->unit_node[u]) return 0;
+    size_t nd = L->unit_node[u];
+    return (nd < h->counted_cap && h->ended) ? h->ended[nd] : 0;
+}
+
+static size_t pin_unit_first_sym(const Holarchy *h, size_t u) {
+    const Level *L = &h->lv[0];
+    if (u >= L->n_units || !L->unit_node[u]) return NONE;
+    size_t x = L->unit_node[u];
+    while (L->runs.node[x].parent) x = L->runs.node[x].parent;
+    return L->runs.node[x].sym;
+}
+
+static bool pin_unit_is_sep(const Holarchy *h, size_t u) {
+    const Level *L = &h->lv[0];
+    if (u >= L->n_units || !L->unit_node[u] || !h->n_cut0) return false;
+    size_t nd = L->unit_node[u];
+    if (L->runs.node[nd].parent) return false;
+    size_t s = L->runs.node[nd].sym;
+    return s < h->n_cut0 && h->cut0[s] == CUT_SEP;
+}
+
+static bool pin_unit_is_rest(const Athena *a, size_t u) {
+    const Level *L = &a->h.lv[0];
+    if (u >= L->n_units || !L->unit_node[u]) return false;
+    size_t nd = L->unit_node[u];
+    if (L->runs.node[nd].parent) return false;
+    return athena_is_learned_rest(a, L->runs.node[nd].sym);
+}
+
+static bool pin_sym_is_sep_or_idle(const Athena *a, size_t sym) {
+    if (sym == NONE) return true;
+    const Holarchy *h = &a->h;
+    if (h->n_cut0 && sym < h->n_cut0 && h->cut0[sym] == CUT_SEP) return true;
+    if (a->line && sym == a->line) return true;
+    if (athena_is_learned_rest(a, sym)) return true;
+    if (h->res.built && h->res.idle_unit != NONE && sym == pin_unit_first_sym(h, h->res.idle_unit)) return true;
+    return false;
+}
+
+static size_t pin_pair_lookup(const ResOpPair *map, size_t n, size_t key) {
+    for (size_t i = 0; i < n; i++) if (map[i].open_key == key) return map[i].close_unit;
+    return NONE;
+}
+
+static void pin_hist_push(struct PinBody *b, size_t u) {
+    if (!b->hist_cap) {
+        b->hist_cap = pin_hist_default();
+        b->hist_u = nought(b->hist_cap, sizeof *b->hist_u);
+    }
+    b->hist_u[b->hist_head] = u;
+    b->hist_head = (b->hist_head + 1) % b->hist_cap;
+    if (b->hist_n < b->hist_cap) b->hist_n++;
+}
+
+static size_t pin_hist_back(const struct PinBody *b, size_t back) {
+    if (!b->hist_cap || back >= b->hist_n) return NONE;
+    size_t idx = (b->hist_head + b->hist_cap - 1 - back) % b->hist_cap;
+    return b->hist_u[idx];
+}
+
+/* Measure zero-progress short-period closed-loop lock period p in [1..4] (L05 FaceCurrents).
+ * Note: `u` has already been pushed to back=0 of `b->hist_u` by pin_stack_observe. */
+static size_t pin_detect_short_lock(const struct PinBody *b, size_t u) {
+    if (!b || b->hist_n <= 1 || u == NONE) return 0;
+    size_t max_p = pin_cycle_span();
+    if (pin_hist_back(b, 1) == u) return 1;
+    for (size_t p = 1 + 1; p <= max_p && b->hist_n > p; p++) {
+        if (pin_hist_back(b, p) == u) {
+            bool match = (p == (1 + 1)) || (b->hist_n > (p + 1) && pin_hist_back(b, 1) == pin_hist_back(b, p + 1));
+            if (match) return p;
+        }
+    }
+    return 0;
+}
+
 void pin_stack_init(PinStack *ps) {
+    if (!ps) return;
     *ps = (PinStack){0};
-    ps->body = nought(1, sizeof *ps->body);
+    struct PinBody *b = nought(1, sizeof *b);
+    b->step_rest = NONE;
+    b->prev_sym = NONE;
+    ps->body = b;
 }
 
 void pin_stack_reset(PinStack *ps) {
     if (!ps) return;
     struct PinBody *b = ps->body;
     *ps = (PinStack){.body = b};
-    if (b) b->dummy = 0;
+    if (!b) return;
+    b->n_pins = 0;
+    b->n_delims = 0;
+    b->hist_n = 0;
+    b->hist_head = 0;
+    b->next_cycle_id = 0;
+    b->step_rest = NONE;
+    b->prompt_delim_open = 0;
+    b->prev_sym = NONE;
+    b->last_ep_len = 0;
+    b->condensed_total = 0;
+    b->cue_b = false;
+    b->cue_known = false;
+    b->sensory_open = false;
+    b->just_closed_delim = false;
+    b->just_closed_step = false;
+    b->just_closed_chiral = false;
+    b->in_word = false;
 }
 
 void pin_stack_free(PinStack *ps) {
     if (!ps) return;
-    free(ps->body);
+    struct PinBody *b = ps->body;
+    if (b) {
+        free(b->pins);
+        free(b->delims);
+        free(b->hist_u);
+        free(b);
+    }
     *ps = (PinStack){0};
 }
 
 void pin_stack_copy(PinStack *dst, const PinStack *src) {
     if (!dst || !src) return;
     if (!dst->body) dst->body = nought(1, sizeof *dst->body);
-    struct PinBody *b = dst->body;
+    struct PinBody *db = dst->body;
+    ChiralPin *dp = db->pins;
+    size_t dpc = db->pins_cap;
+    DelimFrame *dd = db->delims;
+    size_t ddc = db->delims_cap;
+    size_t *dh = db->hist_u;
+    size_t dhc = db->hist_cap;
+
     *dst = *src;
-    dst->body = b;
-    if (src->body) *dst->body = *src->body;
+    dst->body = db;
+    if (src->body) {
+        const struct PinBody *sb = src->body;
+        *db = *sb;
+        db->pins = dp, db->pins_cap = dpc;
+        db->delims = dd, db->delims_cap = ddc;
+        db->hist_u = dh, db->hist_cap = dhc;
+        if (sb->n_pins) {
+            db->pins = room_for(db->pins, &db->pins_cap, sb->n_pins, sizeof *db->pins);
+            memcpy(db->pins, sb->pins, sb->n_pins * sizeof *db->pins);
+        }
+        if (sb->n_delims) {
+            db->delims = room_for(db->delims, &db->delims_cap, sb->n_delims, sizeof *db->delims);
+            memcpy(db->delims, sb->delims, sb->n_delims * sizeof *db->delims);
+        }
+        if (sb->hist_n && sb->hist_cap) {
+            db->hist_u = room_for(db->hist_u, &db->hist_cap, sb->hist_cap, sizeof *db->hist_u);
+            memcpy(db->hist_u, sb->hist_u, sb->hist_cap * sizeof *db->hist_u);
+        } else {
+            db->hist_n = 0;
+            db->hist_head = 0;
+        }
+    }
 }
 
-void pin_stack_observe(PinStack *ps, const Athena *a, size_t sym, bool in_reply) {
-    (void)a, (void)sym;
-    if (!ps) return;
-    if (in_reply) ps->reply_syms++;
+/* Link newly added directed relation (ent_a -> ent_b) into a chiral 3-cycle (L16) if existing
+ * unresolved pins form a matching closed oriented triangle (A -> B, B -> C, C -> A). */
+static void pin_try_link_chiral3(struct PinBody *b, size_t new_idx) {
+    if (new_idx >= b->n_pins) return;
+    size_t a = b->pins[new_idx].ent_a, c = b->pins[new_idx].ent_b;
+    if (a == NONE || c == NONE || a == c) return;
+    for (size_t i = 0; i < new_idx; i++) {
+        if (b->pins[i].resolved || b->pins[i].ent_a != c) continue;
+        size_t mid = b->pins[i].ent_b;
+        if (mid == NONE || mid == a || mid == c) continue;
+        for (size_t j = 0; j < new_idx; j++) {
+            if (j == i || b->pins[j].resolved) continue;
+            if (b->pins[j].ent_a == mid && b->pins[j].ent_b == a) {
+                size_t cid = ++b->next_cycle_id;
+                b->pins[i].cycle_id = cid, b->pins[i].cycle_pos = 0, b->pins[i].cycle_len = 1 + 1 + 1;
+                b->pins[j].cycle_id = cid, b->pins[j].cycle_pos = 1, b->pins[j].cycle_len = 1 + 1 + 1;
+                b->pins[new_idx].cycle_id = cid, b->pins[new_idx].cycle_pos = 1 + 1, b->pins[new_idx].cycle_len = 1 + 1 + 1;
+                return;
+            }
+        }
+    }
 }
 
-bool pin_stack_apply_drive(const PinStack *ps, const Athena *a, size_t *drive, size_t np) {
-    (void)ps, (void)a, (void)drive, (void)np;
+/* DtN Schur boundary condensation when a relational or delimiter sub-frame closes:
+ * dissolve transient interior while transferring its constraint count onto enclosing open frame. */
+static void pin_condense_close(struct PinBody *b, size_t mass, size_t cycle_id) {
+    if (cycle_id) {
+        for (size_t k = 0; k < b->n_pins; k++) {
+            if (!b->pins[k].resolved && b->pins[k].cycle_id == cycle_id) {
+                b->pins[k].condensed += mass;
+                return;
+            }
+        }
+    }
+    if (b->n_delims) {
+        b->delims[b->n_delims - 1].condensed += mass;
+        return;
+    }
+    b->condensed_total += mass;
+}
+
+static bool pin_has_open_edge(const struct PinBody *b, size_t open_op, size_t ent_a, size_t ent_b) {
+    for (size_t k = 0; k < b->n_pins; k++) {
+        const ChiralPin *p = &b->pins[k];
+        if (!p->resolved && p->open_op == open_op && p->ent_a == ent_a && p->ent_b == ent_b)
+            return true;
+    }
     return false;
 }
 
+/* Sync only the trailing clause of r->ep_units into persistent b->pins[] without ever discarding
+ * earlier unresolved pins when ep_units rolls past 128+ neutral intervening units! */
+static void pin_sync_relational(PinStack *ps, const Athena *a, size_t last_sym, bool in_reply) {
+    struct PinBody *b = ps->body;
+    const Holarchy *h = &a->h;
+    const FiberedResonance *r = &h->res;
+    if (!b || !r->built || !h->n || !r->ep_len) return;
+
+    const size_t *ep = r->ep_units;
+    size_t n = r->ep_len;
+    size_t op_th = r->op_lm_th ? r->op_lm_th : (1 + 1 + 1 + 1);
+    bool tail_rest = athena_is_learned_rest(a, last_sym);
+
+    /* Record newly appended non-idle/non-sep units into bounded cycle history ring. */
+    size_t start_new = b->last_ep_len < n ? b->last_ep_len : n;
+    for (size_t i = start_new; i < n; i++) {
+        size_t u = ep[i];
+        if (u != r->idle_unit && !pin_unit_is_sep(h, u) && !pin_unit_is_rest(a, u)) {
+            pin_hist_push(b, u);
+            if (in_reply) ps->content_units++;
+        }
+    }
+
+    /* Walk every newly updated clause in ep_units so multi-unit batches never miss a pin. */
+    size_t cursor = start_new;
+    while (cursor > 0 && !pin_unit_is_rest(a, ep[cursor - 1])) cursor--;
+    while (cursor < n) {
+        while (cursor < n && pin_unit_is_rest(a, ep[cursor])) cursor++;
+        if (cursor >= n) break;
+        size_t c0 = cursor;
+        while (cursor < n && !pin_unit_is_rest(a, ep[cursor])) cursor++;
+        size_t c1 = cursor;
+        bool closed = (c1 < n) || tail_rest;
+        if (c0 >= c1) continue;
+
+    size_t open_op = NONE, open_pos = NONE, exp_cl = NONE, close_u = NONE, close_pos = NONE;
+    for (size_t i = c0; i < c1; i++) {
+        size_t u = ep[i];
+        if (pin_unit_is_sep(h, u) || u == r->idle_unit) continue;
+        bool is_close = resonance_op_certified(r, u);
+        if (close_u == NONE && is_close) close_u = u, close_pos = i;
+        if (!is_close && open_op == NONE) {
+            for (size_t j = 0; j < r->n_op_unit; j++) {
+                const ResOpPair *pr = &r->op_unit_map[j];
+                if (pr->open_key == u && resonance_op_certified(r, pr->close_unit) &&
+                    (pr->hits << (1 + 1)) >= pr->total * (1 + 1 + 1)) {
+                    open_op = u, open_pos = i, exp_cl = pr->close_unit;
+                    break;
+                }
+            }
+        }
+    }
+
+    bool matched_close = false;
+    if (close_u != NONE) {
+        for (size_t pass = 0; pass < (1 + 1) && !matched_close; pass++) {
+            for (size_t k = 0; k < b->n_pins; k++) {
+                ChiralPin *p = &b->pins[k];
+                if (p->resolved) continue;
+                if (!pass && p->close_op != NONE && p->close_op != close_u) continue;
+                bool a_pre = false, b_pre = false, a_post = false, b_post = false;
+                for (size_t i = c0; i < c1; i++) {
+                    if (i < close_pos) {
+                        if (ep[i] == p->ent_a) a_pre = true;
+                        if (ep[i] == p->ent_b) b_pre = true;
+                    } else if (i > close_pos) {
+                        if (ep[i] == p->ent_a) a_post = true;
+                        if (ep[i] == p->ent_b) b_post = true;
+                    }
+                }
+                if (!a_pre && !b_pre) continue;
+                matched_close = true;
+                if (b_pre && !a_pre) b->cue_b = true, b->cue_known = true;
+                else if (a_pre && !b_pre) b->cue_b = false, b->cue_known = true;
+                bool matched_return = (a_pre && b_post) || (b_pre && a_post);
+                if (matched_return && closed) {
+                    p->resolved = true;
+                    pin_condense_close(b, 1 + p->condensed, p->cycle_id);
+                    b->just_closed_chiral = true;
+                    ps->just_closed = true;
+                    if (in_reply) ps->closed_pins++;
+                    break;
+                }
+            }
+        }
+        /* Retroactive exchange witness for certified closing op after an unseen opening verb. */
+        if (!matched_close && c0 && !closed) {
+            size_t cue_u = NONE;
+            for (size_t i = close_pos; i > c0; i--) {
+                size_t u = ep[i - 1];
+                if (!pin_unit_is_sep(h, u) && u != r->idle_unit && pin_unit_count(h, u) < op_th) { cue_u = u; break; }
+            }
+            if (cue_u != NONE) {
+                size_t p1 = c0, ent_a = NONE;
+                while (p1 > 0 && ent_a == NONE) {
+                    while (p1 > 0 && pin_unit_is_rest(a, ep[p1 - 1])) p1--;
+                    size_t p0 = p1;
+                    while (p0 > 0 && !pin_unit_is_rest(a, ep[p0 - 1])) p0--;
+                    bool has_cue = false;
+                    for (size_t i = p0; i < p1; i++) if (ep[i] == cue_u) { has_cue = true; break; }
+                    if (has_cue) {
+                        for (size_t i = p0; i < p1; i++) {
+                            size_t u = ep[i];
+                            if (u != cue_u && !pin_unit_is_sep(h, u) && u != r->idle_unit && pin_unit_count(h, u) < op_th) {
+                                ent_a = u;
+                                break;
+                            }
+                        }
+                    }
+                    p1 = p0;
+                }
+                if (ent_a != NONE && !pin_has_open_edge(b, NONE, ent_a, cue_u)) {
+                    b->pins = room_for(b->pins, &b->pins_cap, b->n_pins + 1, sizeof *b->pins);
+                    size_t cr = pin_pair_lookup(r->op_close_map, r->n_op_close, close_u);
+                    size_t idx = b->n_pins++;
+                    b->pins[idx] = (ChiralPin){NONE, close_u, cr, ent_a, cue_u, 0, 0, 1 + 1, 0, false};
+                    pin_try_link_chiral3(b, idx);
+                }
+            }
+        }
+    }
+
+    if (!matched_close && close_u == NONE && open_op != NONE && open_pos != NONE) {
+        size_t ent_a = NONE, ent_b = NONE;
+        for (size_t i = c0; i < c1; i++) {
+            size_t u = ep[i];
+            if (u == open_op || u == r->idle_unit || pin_unit_is_sep(h, u) ||
+                pin_unit_is_rest(a, u) || pin_unit_count(h, u) >= op_th)
+                continue;
+            if (i < open_pos && ent_a == NONE) ent_a = u;
+            else if (i > open_pos && u != ent_a) ent_b = u;
+        }
+        if (ent_a != NONE && ent_b != NONE && !pin_has_open_edge(b, open_op, ent_a, ent_b)) {
+            b->pins = room_for(b->pins, &b->pins_cap, b->n_pins + 1, sizeof *b->pins);
+            size_t cr = pin_pair_lookup(r->op_close_map, r->n_op_close, exp_cl);
+            size_t idx = b->n_pins++;
+            b->pins[idx] = (ChiralPin){open_op, exp_cl, cr, ent_a, ent_b, 0, 0, 1 + 1, 0, false};
+            pin_try_link_chiral3(b, idx);
+        }
+    }
+    } /* end clause walk */
+
+    /* Compact resolved pins only when all members of their cycle_id are resolved (preserving closed cycles!). */
+    size_t write_k = 0;
+    for (size_t k = 0; k < b->n_pins; k++) {
+        bool keep = !b->pins[k].resolved;
+        if (!keep && b->pins[k].cycle_id) {
+            for (size_t j = 0; j < b->n_pins; j++)
+                if (!b->pins[j].resolved && b->pins[j].cycle_id == b->pins[k].cycle_id) { keep = true; break; }
+        }
+        if (keep) {
+            if (write_k != k) b->pins[write_k] = b->pins[k];
+            write_k++;
+        }
+    }
+    b->n_pins = write_k;
+}
+
+void pin_stack_observe(PinStack *ps, const Athena *a, size_t sym, bool in_reply) {
+    if (!ps || !a) return;
+    if (!ps->body) pin_stack_init(ps);
+    struct PinBody *b = ps->body;
+    b->just_closed_delim = b->just_closed_step = b->just_closed_chiral = false;
+    ps->just_closed = false;
+    if (in_reply) ps->reply_syms++;
+
+    /* 1. Paired delimiter/scope frames from Counters with DtN Schur interior condensation. */
+    size_t prev_dd = ps->delim_open;
+    const Word *cw = (!a->made.bare && a->cs.n_place && a->cs.here < a->cs.n_place)
+                         ? &a->cs.place[a->cs.here]
+                         : NULL;
+    size_t cur_dd = cw ? cw->n_word : 0;
+    if (cur_dd < prev_dd) {
+        size_t cond = 0;
+        while (b->n_delims > cur_dd) {
+            cond += 1 + b->delims[--b->n_delims].condensed;
+            if (in_reply) ps->closed_pins++;
+        }
+        if (b->n_delims) b->delims[b->n_delims - 1].condensed += cond;
+        else b->condensed_total += cond;
+        b->just_closed_delim = true;
+        ps->just_closed = true;
+    } else if (cur_dd > prev_dd && cw) {
+        b->delims = room_for(b->delims, &b->delims_cap, cur_dd, sizeof *b->delims);
+        while (b->n_delims < cur_dd) {
+            size_t idx = b->n_delims++;
+            b->delims[idx] = (DelimFrame){cw->word[idx].letter, cw->word[idx].opened, 0};
+        }
+    }
+    ps->delim_open = cur_dd;
+    if (!in_reply) b->prompt_delim_open = cur_dd;
+
+    /* 2. Active algebraic/step frames from Steps. */
+    if (!a->made.bare) {
+        if (ps->step_open && sym == b->step_rest) {
+            ps->step_open = 0;
+            b->step_rest = NONE;
+            b->just_closed_step = true;
+            ps->just_closed = true;
+            pin_condense_close(b, 1, 0);
+            if (in_reply) ps->closed_pins++;
+        } else if (!ps->step_open && a->st.n_place) {
+            size_t pred = steps_said_at(&a->st, a->st.here);
+            if (pred != NONE) {
+                for (size_t k = 0; k < a->st.n_kept; k++) {
+                    const Try *t = &a->st.tries[a->st.kept[k]];
+                    if (!t->dead && t->read == READ_PLACED && t->base && pred != t->rest &&
+                        (!a->h.n_cut0 || t->reveal >= a->h.n_cut0 || a->h.cut0[t->reveal] == CUT_SEP)) {
+                        ps->step_open = 1;
+                        b->step_rest = t->rest;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    b->sensory_open = a->made.sight && a->rings.reading;
+    b->in_word = !pin_sym_is_sep_or_idle(a, sym);
+
+    /* 3. Persistent relational & L16 chiral k-entity cycle pins. */
+    const FiberedResonance *r = &a->h.res;
+    if (r->built && a->h.n && (r->ep_len != b->last_ep_len || athena_is_learned_rest(a, sym))) {
+        pin_sync_relational(ps, a, sym, in_reply);
+        b->last_ep_len = r->ep_len;
+    }
+
+    size_t copen = 0;
+    for (size_t k = 0; k < b->n_pins; k++)
+        if (!b->pins[k].resolved) copen++;
+    ps->chiral_open = copen;
+    ps->open_pins = ps->delim_open + ps->chiral_open + ps->step_open;
+    b->prev_sym = sym;
+}
+
+static void pin_tilt_port(size_t *drive, size_t np, size_t wave, size_t lp) {
+    if (!drive || !np || lp >= np || !wave) return;
+    size_t max_d = drive[lp];
+    for (size_t p = 0; p < np; p++) if (drive[p] > max_d) max_d = drive[p];
+    if (!max_d) return;
+    PinWide lp_w = (PinWide)max_d << HOLD_FRACTION, tot = 0;
+    for (size_t p = 0; p < np; p++)
+        if (drive[p]) tot += p == lp ? lp_w : (PinWide)drive[p];
+    if (!tot) return;
+    size_t given = 0;
+    for (size_t p = 0; p < np; p++) {
+        if (!drive[p]) continue;
+        PinWide w = p == lp ? lp_w : (PinWide)drive[p];
+        size_t d = (size_t)((w * wave) / tot);
+        if (!d) d = 1;
+        drive[p] = d, given += d;
+    }
+    if (given < wave) drive[lp] += wave - given;
+    else if (given > wave && drive[lp] > given - wave) drive[lp] -= given - wave;
+}
+
+bool pin_stack_apply_drive(const PinStack *ps, const Athena *a, size_t *drive, size_t np) {
+    if (!ps || !ps->body || !a || !drive || !np || !ps->chiral_open || !a->h.n) return false;
+    const struct PinBody *b = ps->body;
+    const Holarchy *h = &a->h;
+    const FiberedResonance *r = &h->res;
+    if (!r->built) return false;
+    const Level *L = &h->lv[0];
+    const Simplex *m0 = &L->m;
+    if (m0->n_ports != np) return false;
+
+    size_t at = L->places[h->here].at;
+    bool at_rest = at && !L->runs.node[at].parent && athena_is_learned_rest(a, L->runs.node[at].sym);
+    bool at_idle = at && r->idle_unit != NONE && L->runs.node[at].n == r->idle_unit;
+    bool at_sep = at && !L->runs.node[at].parent && L->runs.node[at].sym < h->n_cut0 &&
+                  h->cut0[L->runs.node[at].sym] == CUT_SEP;
+    size_t idle_sym = r->idle_unit != NONE ? pin_unit_first_sym(h, r->idle_unit) : NONE;
+
+    if (at_rest && idle_sym != NONE && idle_sym < m0->port_of_len && m0->port_of[idle_sym] != NONE) {
+        size_t lp = m0->port_of[idle_sym];
+        if (lp < np && drive[lp]) {
+            pin_tilt_port(drive, np, m0->wave, lp);
+            return true;
+        }
+    }
+
+    size_t c0 = r->ep_len;
+    while (c0 > 0 && !pin_unit_is_rest(a, r->ep_units[c0 - 1])) c0--;
+    const ChiralPin *ob = NULL;
+    size_t cue_u = NONE, ret_u = NONE;
+    for (size_t k = 0; k < b->n_pins && !ob; k++) {
+        if (b->pins[k].resolved) continue;
+        for (size_t i = c0; i < r->ep_len; i++) {
+            if (r->ep_units[i] == b->pins[k].ent_b) { ob = &b->pins[k], cue_u = ob->ent_b, ret_u = ob->ent_a; break; }
+            if (r->ep_units[i] == b->pins[k].ent_a) { ob = &b->pins[k], cue_u = ob->ent_a, ret_u = ob->ent_b; break; }
+        }
+    }
+    if (!ob) {
+        /* Prioritize unresolved chiral cycle edges (L16) in cycle order. */
+        size_t best_k = NONE;
+        for (size_t k = 0; k < b->n_pins; k++) {
+            if (b->pins[k].resolved) continue;
+            if (best_k == NONE ||
+                (b->pins[k].cycle_id && (!b->pins[best_k].cycle_id || b->pins[k].cycle_pos < b->pins[best_k].cycle_pos)))
+                best_k = k;
+        }
+        if (best_k == NONE) return false;
+        ob = &b->pins[best_k];
+        cue_u = b->cue_known ? (b->cue_b ? ob->ent_b : ob->ent_a) : ob->ent_b;
+        ret_u = cue_u == ob->ent_b ? ob->ent_a : ob->ent_b;
+    }
+
+    bool has_cue = false, has_op = false;
+    for (size_t i = c0; i < r->ep_len; i++) {
+        if (r->ep_units[i] == cue_u) has_cue = true;
+        if (ob->close_op != NONE && r->ep_units[i] == ob->close_op) has_op = true;
+    }
+    size_t target_u = NONE, end_sym = idle_sym;
+    if (!has_cue) {
+        if (r->target_unit != NONE || c0 < r->ep_len) return false;
+        target_u = cue_u;
+    } else if (!has_op && ob->close_op != NONE) {
+        if (r->target_unit != NONE) return false;
+        target_u = ob->close_op;
+    } else if (has_cue && has_op) {
+        if (r->target_unit == ret_u) return false;
+        target_u = ret_u;
+        end_sym = ob->close_rest != NONE ? pin_unit_first_sym(h, ob->close_rest) : NONE;
+    }
+    if (target_u == NONE || target_u >= L->n_units || !L->unit_node[target_u]) return false;
+
+    size_t sp_cap = pin_spell_cap();
+    size_t csp[SPAN_PLACES], tsp[SPAN_PLACES], clen = 0;
+    if (at && !at_sep && !at_idle && !at_rest) {
+        for (size_t z = at; z && clen < sp_cap; z = L->runs.node[z].parent) csp[clen++] = L->runs.node[z].sym;
+        for (size_t i = 0; i < (clen >> 1); i++) {
+            size_t tmp = csp[i];
+            csp[i] = csp[clen - 1 - i], csp[clen - 1 - i] = tmp;
+        }
+    }
+    size_t tlen = holarchy_spell(h, 0, target_u, tsp, sp_cap);
+    if (!tlen || clen > tlen) return false;
+    for (size_t i = 0; i < clen; i++) if (csp[i] != tsp[i]) return false;
+    size_t nxt = clen < tlen ? tsp[clen] : end_sym;
+    if (nxt == NONE || nxt >= m0->port_of_len || m0->port_of[nxt] == NONE) return false;
+    size_t lp = m0->port_of[nxt];
+    if (lp >= np || !drive[lp]) return false;
+    pin_tilt_port(drive, np, m0->wave, lp);
+    return true;
+}
+
+/* Context-conditioned rest closure: prevents premature closure on interior punctuation such as
+ * `self.` in Python, `a->b.` in C, or `3.14` in decimals, purely from calibrated wave reflection
+ * and open delimiter/frame state (zero ASCII or language hardcodes). */
 bool pin_stack_context_rest(const Athena *a, const PinStack *ps, size_t sym,
                             const size_t *next_drive, size_t np) {
-    (void)ps, (void)next_drive, (void)np;
-    return athena_is_learned_rest(a, sym);
+    if (!a || !athena_is_learned_rest(a, sym)) return false;
+    if (ps && ps->delim_open) return false;
+    const struct PinBody *b = ps ? ps->body : NULL;
+    bool primary_rest = (a->line && sym == a->line) || (b && b->just_closed_step) || (b && b->just_closed_chiral);
+    if (primary_rest) return true;
+    if (!next_drive || !np || !a->h.n) return true;
+
+    const Simplex *m0 = &a->h.lv[0].m;
+    size_t lim = np < m0->n_ports ? np : m0->n_ports;
+    size_t sep_mass = 0, cont_mass = 0, max_d = 0, best_p = 0;
+    for (size_t p = 0; p < lim; p++) {
+        size_t d = next_drive[p];
+        if (!d) continue;
+        if (d > max_d) max_d = d, best_p = p;
+        size_t sp = m0->port_sym[p];
+        if (pin_sym_is_sep_or_idle(a, sp)) sep_mass += d;
+        else cont_mass += d;
+    }
+    if (!sep_mass && !cont_mass) return true;
+    /* Interior member-access / decimal / namespace rest: calibrated continuation overwhelmingly
+     * prefers an immediate non-separator symbol over a separator/space/newline/end-of-clause! */
+    if (cont_mass > sep_mass) return false;
+    size_t tot = sep_mass + cont_mass;
+    size_t bsym = best_p < lim ? m0->port_sym[best_p] : NONE;
+    if (max_d >= (tot >> 1) && !pin_sym_is_sep_or_idle(a, bsym)) return false;
+    return true;
 }
 
 bool pin_stack_should_close(const PinStack *ps, const Athena *a, size_t last_sym,
                             const size_t *next_drive, size_t np) {
-    (void)ps, (void)a, (void)last_sym, (void)next_drive, (void)np;
+    if (!ps || !a || !ps->reply_syms) return false;
+    const struct PinBody *b = ps->body;
+    if (ps->open_pins || (b && b->sensory_open)) return false;
+    if (!pin_stack_context_rest(a, ps, last_sym, next_drive, np)) return false;
+    if (b && (b->just_closed_chiral || b->just_closed_step)) return true;
+    if (b && b->just_closed_delim && b->prompt_delim_open && ps->closed_pins) return true;
+    if (ps->content_units) return true;
     return false;
 }
 
+/* BoundaryDuality-faithful multi-fiber circulation selector (L05 anti-lock + L18 Flock mutual loss
+ * + HolonicWorldReturnDeposit Gamma=0 halt; zero scalar rewards, zero repetition hacks). */
 size_t pin_circulate_select(Athena *a, PinStack *ps, const PinRolloutOps *ops,
                             const size_t *base_drive, size_t np, size_t k_fibers,
                             size_t max_rem, bool *forked_out) {
-    (void)ps, (void)ops, (void)k_fibers, (void)max_rem;
     if (forked_out) *forked_out = false;
     if (!a || !base_drive || !np || !a->h.n) return NONE;
-    const Simplex *m0 = &a->h.lv[0].m;
-    size_t best_p = NONE, best_d = 0;
-    for (size_t p = 0; p < np && p < m0->n_ports; p++)
+    const Level *L0 = &a->h.lv[0];
+    const Simplex *m0 = &L0->m;
+    size_t lim_np = np < m0->n_ports ? np : m0->n_ports;
+    size_t best_p = 0, best_d = 0;
+    for (size_t p = 0; p < lim_np; p++)
         if (base_drive[p] > best_d) best_d = base_drive[p], best_p = p;
-    return best_p != NONE ? m0->port_sym[best_p] : NONE;
+    if (!best_d) return NONE;
+
+    size_t W = m0->wave ? m0->wave : ((size_t)1 << (SPAN_PLACES >> 1));
+    size_t one = pin_one(), lgW = hold_lg(W), lg_one = hold_lg(one);
+    bool can_roll = ps && ops && ops->snap_take && ops->snap_restore && ops->snap_free &&
+                    ops->probe_drive && ops->step_sym && k_fibers > 1 && max_rem > 0;
+    if (!can_roll) return m0->port_sym[best_p];
+
+    size_t suscept = ops->wave_suscept_q16 ? ops->wave_suscept_q16(base_drive, lim_np, W) : 0;
+    size_t at = L0->places[a->h.here].at;
+    bool at_bound = !at || (a->h.res.idle_unit != NONE && L0->runs.node[at].n == a->h.res.idle_unit) ||
+                    (!L0->runs.node[at].parent && pin_sym_is_sep_or_idle(a, L0->runs.node[at].sym));
+    /* Fork strictly at high-susceptibility boundaries (L12_ZETA_SUSCEPTIBILITY). */
+    if (!at_bound || (ops->wave_suscept_q16 && suscept < (one >> 1)) ||
+        best_d > W - (W >> (1 + 1 + 1)))
+        return m0->port_sym[best_p];
+
+    size_t *tp = nought(k_fibers, sizeof *tp), *td = nought(k_fibers, sizeof *td), n_top = 0;
+    size_t floor_d = W / ((k_fibers << (1 + 1)) + 1);
+    if (!floor_d) floor_d = 1;
+    for (size_t p = 0; p < lim_np; p++) {
+        size_t d = base_drive[p];
+        if (d < floor_d) continue;
+        size_t ins = n_top;
+        while (ins > 0 && d > td[ins - 1]) ins--;
+        if (ins < k_fibers) {
+            size_t sh = n_top < k_fibers ? n_top : k_fibers - 1;
+            for (size_t s = sh; s > ins; s--) tp[s] = tp[s - 1], td[s] = td[s - 1];
+            tp[ins] = p, td[ins] = d;
+            if (n_top < k_fibers) n_top++;
+        }
+    }
+    if (n_top <= 1) {
+        size_t sym = m0->port_sym[n_top ? tp[0] : best_p];
+        free(tp), free(td);
+        return sym;
+    }
+
+    if (forked_out) *forked_out = true;
+    void *snap = ops->snap_take(a, ps);
+    size_t dyn_h = hold_places(a->h.units + 1);
+    if (dyn_h < CHAR_BIT) dyn_h = CHAR_BIT;
+    size_t horizon = max_rem < dyn_h ? max_rem : dyn_h;
+    size_t np_cap = lim_np + 1;
+    size_t *tmp_drv = nought(np_cap, sizeof *tmp_drv);
+    size_t best_cand = tp[0], best_loss = SIZE_MAX;
+    size_t max_lock_p = pin_cycle_span();
+    size_t closed0 = ps->closed_pins;
+    size_t open0 = ps->open_pins;
+
+    for (size_t c = 0; c < n_top; c++) {
+        ops->snap_restore(a, ps, snap);
+        size_t sym = m0->port_sym[tp[c]];
+        size_t d0 = td[c] ? td[c] : 1;
+        size_t nll_q16 = lgW > hold_lg(d0) ? lgW - hold_lg(d0) : 0;
+        size_t basin_kl_q16 = 0;
+        size_t antilock_q16 = 0;
+        size_t prev_ep = a->h.res.ep_len;
+        size_t prev_closed = ps->closed_pins;
+        size_t prev_open = ps->open_pins;
+        size_t steps = 1;
+        bool closed_unit = false;
+
+        ops->step_sym(a, ps, sym);
+
+        for (size_t st = 1; st < horizon; st++) {
+            const FiberedResonance *r = &a->h.res;
+            while (prev_ep < r->ep_len) {
+                size_t u = r->ep_units[prev_ep];
+                if (u != r->idle_unit && !pin_unit_is_sep(&a->h, u) && !pin_unit_is_rest(a, u)) {
+                    closed_unit = true;
+                    /* 1. L18 GenerativeFlock mutual-loss basin divergence (prompt-anchored, zero reward). */
+                    size_t msup = resonance_macro_prompt_support(r, u, W);
+                    if (msup < one) {
+                        size_t lg_ms = hold_lg(msup ? msup : 1);
+                        if (lg_one > lg_ms) basin_kl_q16 += lg_one - lg_ms;
+                    }
+                    /* 2. L05 FaceCurrents anti-lock dissipation: strictly zero-progress echo cycles only. */
+                    if (ps->body && ps->closed_pins == prev_closed && ps->open_pins >= prev_open) {
+                        size_t lp = pin_detect_short_lock(ps->body, u);
+                        if (lp) {
+                            size_t inv = (max_lock_p + 1 - lp);
+                            antilock_q16 += (one * inv) / max_lock_p;
+                        }
+                    }
+                    prev_closed = ps->closed_pins;
+                    prev_open = ps->open_pins;
+                }
+                prev_ep++;
+            }
+
+            size_t cur_np = a->h.lv[0].m.n_ports;
+            if (cur_np > np_cap) np_cap = cur_np, tmp_drv = resized(tmp_drv, np_cap, sizeof *tmp_drv);
+            size_t got = ops->probe_drive(a, ps, tmp_drv, np_cap);
+            bool valid_d = (got == cur_np && cur_np > 0);
+
+            /* 3. HolonicWorldReturnDeposit intrinsic Gamma=0 halt. */
+            if (pin_stack_should_close(ps, a, sym, valid_d ? tmp_drv : NULL, cur_np)) break;
+            if (!valid_d) break;
+            if (closed_unit && ops->wave_suscept_q16 &&
+                ops->wave_suscept_q16(tmp_drv, cur_np, W) < (one >> 1))
+                break;
+
+            size_t bp2 = 0, bd2 = 0;
+            for (size_t p = 0; p < cur_np; p++)
+                if (tmp_drv[p] > bd2) bd2 = tmp_drv[p], bp2 = p;
+            if (!bd2) break;
+            nll_q16 += lgW > hold_lg(bd2) ? lgW - hold_lg(bd2) : 0;
+            sym = a->h.lv[0].m.port_sym[bp2];
+            ops->step_sym(a, ps, sym);
+            steps++;
+        }
+
+        /* Exact per-step variational mutual loss + unresolved PinStack residual tension (zero bonus). */
+        size_t tot_loss = (nll_q16 + basin_kl_q16 + antilock_q16) / steps;
+        size_t discharged = ps->closed_pins > closed0 ? ps->closed_pins - closed0 : 0;
+        size_t residual = ps->open_pins;
+        if (residual > 0 || (open0 > 0 && !discharged)) {
+            size_t tension_q16 = (residual * one) / (steps + 1);
+            tot_loss += tension_q16;
+        }
+        if (tot_loss < best_loss) best_loss = tot_loss, best_cand = tp[c];
+    }
+
+    ops->snap_restore(a, ps, snap);
+    ops->snap_free(snap);
+    free(tmp_drv);
+    free(tp), free(td);
+    return m0->port_sym[best_cand];
 }

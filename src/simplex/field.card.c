@@ -1374,41 +1374,45 @@ KERNEL field_fiber_step(FieldOps o) {
             }
         } else {
             /* Dense path (Level-0 byte Simplex, including exact resolved = true durations() + resolve()). */
-            for (size_t p = 0; p < np; p++) flow[p * L + lane] = 0;
-            for (size_t i = 0; i < chain_len && np; i++) {
-                size_t v = chain[i * L + lane];
-                size_t held = 0, den = 0, disc = 0, total = 0, dshift = 0;
-                if (!f_vertex_deal(&o, v_depth, v_edges, v_edge_len, t_once, t_twice, tb_car, tb_mis, tb_off, tb_len,
-                                   sv_v, sv_tot, sv_top, n_sv, se_v, se_e, se_d, n_se,
-                                   st_d, st_oa, st_os, st_ta, st_ts, n_st, L, lane, v, wave, half, K,
-                                   &held, &den, &disc, &total, &dshift))
-                    continue;
-                size_t eoff = v_edges[v], elen = v_edge_len[v], run = 0, done = 0;
-                for (size_t e = eoff, end = eoff + elen; e < end; e++) {
-                    size_t c = f_e_count(&o, se_v, se_e, se_d, L, lane, n_se, v, e);
-                    if (!c) continue;
-                    size_t p = e_port[e];
-                    run = f_add(run, f_mul(c, den) - disc);
-                    size_t upto = f_dealt(held, total, dshift, run);
-                    flow[p * L + lane] = f_add(flow[p * L + lane], upto - done);
-                    done = upto;
-                }
-                wave -= done;
-            }
-            if (np) {
-                size_t base = wave / np, rest = wave % np;
-                for (size_t p = 0; p < np; p++) flow[p * L + lane] = f_add(flow[p * L + lane], base + (p < rest ? 1 : 0));
-            }
-
+            size_t ext_len = o.ext_drive_len ? rd_sz(o.ext_drive_len)[lane] : 0;
+            bool use_ext = (mode != FIBER_OBSERVE && mode != FIBER_PROBE && np && ext_len == np && o.ext_drive);
             size_t best_p = NONE, best_f = 0;
-            for (size_t i = 0; i < chain_len && np; i++) {
-                size_t v = chain[i * L + lane];
-                if (!rd_sz(o.v_n)[v]) continue;
-                size_t tp = e_port[v_edges[v] + f_v_top(&o, sv_v, sv_top, L, lane, n_sv, v)];
-                size_t tf = flow[tp * L + lane];
-                if (best_p == NONE || tf > best_f || (tf == best_f && tp < best_p)) best_p = tp, best_f = tf;
+            if (!use_ext) {
+                for (size_t p = 0; p < np; p++) flow[p * L + lane] = 0;
+                for (size_t i = 0; i < chain_len && np; i++) {
+                    size_t v = chain[i * L + lane];
+                    size_t held = 0, den = 0, disc = 0, total = 0, dshift = 0;
+                    if (!f_vertex_deal(&o, v_depth, v_edges, v_edge_len, t_once, t_twice, tb_car, tb_mis, tb_off, tb_len,
+                                       sv_v, sv_tot, sv_top, n_sv, se_v, se_e, se_d, n_se,
+                                       st_d, st_oa, st_os, st_ta, st_ts, n_st, L, lane, v, wave, half, K,
+                                       &held, &den, &disc, &total, &dshift))
+                        continue;
+                    size_t eoff = v_edges[v], elen = v_edge_len[v], run = 0, done = 0;
+                    for (size_t e = eoff, end = eoff + elen; e < end; e++) {
+                        size_t c = f_e_count(&o, se_v, se_e, se_d, L, lane, n_se, v, e);
+                        if (!c) continue;
+                        size_t p = e_port[e];
+                        run = f_add(run, f_mul(c, den) - disc);
+                        size_t upto = f_dealt(held, total, dshift, run);
+                        flow[p * L + lane] = f_add(flow[p * L + lane], upto - done);
+                        done = upto;
+                    }
+                    wave -= done;
+                }
+                if (np) {
+                    size_t base = wave / np, rest = wave % np;
+                    for (size_t p = 0; p < np; p++) flow[p * L + lane] = f_add(flow[p * L + lane], base + (p < rest ? 1 : 0));
+                }
+
+                for (size_t i = 0; i < chain_len && np; i++) {
+                    size_t v = chain[i * L + lane];
+                    if (!rd_sz(o.v_n)[v]) continue;
+                    size_t tp = e_port[v_edges[v] + f_v_top(&o, sv_v, sv_top, L, lane, n_sv, v)];
+                    size_t tf = flow[tp * L + lane];
+                    if (best_p == NONE || tf > best_f || (tf == best_f && tp < best_p)) best_p = tp, best_f = tf;
+                }
+                most_flow = best_p != NONE ? best_f : 0;
             }
-            most_flow = best_p != NONE ? best_f : 0;
 
             if (mode == FIBER_OBSERVE || mode == FIBER_PROBE) {
                 out_sym = clamped_sym;
@@ -1434,8 +1438,7 @@ KERNEL field_fiber_step(FieldOps o) {
                 }
             } else if (np) {
                 size_t total_d = 0, most_p = 0, most_d = 0;
-                size_t ext_len = o.ext_drive_len ? rd_sz(o.ext_drive_len)[lane] : 0;
-                if (ext_len == np && o.ext_drive) {
+                if (use_ext) {
                     const size_t *ed = rd_sz(o.ext_drive);
                     for (size_t p = 0; p < np; p++) {
                         size_t d = ed[p * L + lane];
@@ -1443,6 +1446,7 @@ KERNEL field_fiber_step(FieldOps o) {
                         total_d = f_add(total_d, d);
                         if (!p || d > most_d) most_p = p, most_d = d;
                     }
+                    most_flow = most_d;
                 } else if (o.resolved) {
                     f_durations_resolve(&o, port_sym, L, lane, flow, drive, ord_f, ord_p);
                     for (size_t p = 0; p < np; p++) {
@@ -1488,7 +1492,7 @@ KERNEL field_fiber_step(FieldOps o) {
                 }
                 out_sym = port_sym[y];
                 out_said = out_sym;
-                out_flow = flow[y * L + lane];
+                out_flow = use_ext ? drive[y * L + lane] : flow[y * L + lane];
                 for (size_t i = 0; i < chain_len; i++) {
                     size_t v = chain[i * L + lane];
                     if (v == o.ground) continue;

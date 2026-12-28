@@ -201,7 +201,7 @@ void membrane_attach_card(Membrane *m, Card *card) {
         for (size_t k = 0; k < m->coh_n; k++) {
             const unsigned char *src = m->coh_turns + mul_sz(k, tn);
             for (size_t j = 0; j < tn; j++) tbuf[j] = src[j];
-            m->q_gpu_cmp = comparisons_read(&m->gpu_cmp, tbuf);
+            (void)comparisons_read(&m->gpu_cmp, tbuf);
             comparisons_hear(&m->gpu_cmp, m->coh_labels[k]);
         }
         free(tbuf);
@@ -566,7 +566,7 @@ static void membrane_feed_cohorts(Membrane *m, const size_t *turn, size_t label,
     (void)cohorts_read(&m->cohorts, turn);
     cohorts_hear(&m->cohorts, label);
     if (m->gpu_cmp_on) {
-        m->q_gpu_cmp = comparisons_read(&m->gpu_cmp, turn);
+        (void)comparisons_read(&m->gpu_cmp, turn);
         comparisons_hear(&m->gpu_cmp, label);
     }
     if (record) {
@@ -696,20 +696,68 @@ Ratio membrane_score_word(Membrane *m, const word *ep_feat, const size_t *protos
     return membrane_score_episode(m, NULL, ep_feat, protos, n_turns, word_sym);
 }
 
+static bool membrane_align_project(const Membrane *m, const size_t *protos, size_t n_turns,
+                                   size_t *proj_x, unsigned __int128 *proj_tot) {
+    *proj_tot = 0;
+    if (!m || !m->align_sealed || !m->align_dim || m->align_dim > MEM_ALN_DIM || !protos || !n_turns)
+        return false;
+    if (m->align_rel.from != m->align_dim || m->align_rel.to != m->align_dim) return false;
+    size_t lo = 0, len = n_turns;
+    if (len > 1 && m->align_lag.up) {
+        size_t sh = m->align_lag.up < len ? m->align_lag.up : len - 1;
+        lo = sh, len -= sh;
+    } else if (len > 1 && m->align_lag.down) {
+        size_t sh = m->align_lag.down < len ? m->align_lag.down : len - 1;
+        len -= sh;
+    }
+    size_t y[MEM_ALN_DIM] = {0};
+    for (size_t i = 0; i < len; i++) y[protos[lo + i] % m->align_dim]++;
+    bool ok = relation_ports(&m->align_rel, y, NULL, proj_x);
+    if (!ok) {
+        Pair *pv = nought(m->align_dim, sizeof *pv);
+        if (relation_read(&m->align_rel, y, NULL, pv)) {
+            for (size_t b = 0; b < m->align_dim; b++) {
+                proj_x[b] = 0;
+                if (pv[b].fore.n == 1 && !pv[b].back.n) proj_x[b] = (size_t)pv[b].fore.limb[0];
+            }
+            ok = true;
+        }
+        for (size_t b = 0; b < m->align_dim; b++) count_free(&pv[b].fore), count_free(&pv[b].back);
+        free(pv);
+    }
+    if (!ok) return false;
+    unsigned __int128 tot = 0;
+    for (size_t b = 0; b < m->align_dim; b++) tot += proj_x[b];
+    if (!tot) return false;
+    *proj_tot = tot;
+    return true;
+}
+
 void membrane_tilt_words(Membrane *m, const word *ep_feat, const size_t *protos, size_t n_turns,
                          const size_t *cand_syms, size_t n_cand, size_t *tilt_out) {
     size_t one = (size_t)1 << HOLD_FRACTION;
+    size_t proj_x[MEM_ALN_DIM] = {0};
+    unsigned __int128 proj_tot = 0;
+    bool has_align = membrane_align_project(m, protos, n_turns, proj_x, &proj_tot);
     for (size_t i = 0; i < n_cand; i++) {
         Ratio s = membrane_score_word(m, ep_feat, protos, n_turns, cand_syms[i]);
+        size_t t = one;
         if (s.up) {
             size_t cap = s.up < CONTACT_ONE ? s.up : CONTACT_ONE;
-            tilt_out[i] = one + (size_t)((unsigned __int128)one * cap / CONTACT_ONE);
+            t = one + (size_t)((unsigned __int128)one * cap / CONTACT_ONE);
         } else if (s.down) {
             size_t cap = s.down < CONTACT_ONE ? s.down : CONTACT_ONE;
-            tilt_out[i] = one - (size_t)((unsigned __int128)(one >> 1) * cap / CONTACT_ONE);
-        } else {
-            tilt_out[i] = one;
+            t = one - (size_t)((unsigned __int128)(one >> 1) * cap / CONTACT_ONE);
         }
+        if (has_align && proj_tot) {
+            size_t b = cand_syms[i] % m->align_dim;
+            if (proj_x[b]) {
+                size_t mul = one + (size_t)(((unsigned __int128)(one >> (1 + 1 + 1)) * proj_x[b]) / proj_tot);
+                t = (size_t)(((unsigned __int128)t * mul) >> HOLD_FRACTION);
+                if (!t) t = 1;
+            }
+        }
+        tilt_out[i] = t;
     }
 }
 
@@ -957,11 +1005,11 @@ static void flush_q_tok(Membrane *m) {
 }
 
 static bool mem_is_sep(const Membrane *m, size_t sym) {
-    return m->is_sep ? m->is_sep(m->bound_ctx, sym) : (sym <= (size_t)' ');
+    return m->is_sep ? m->is_sep(m->bound_ctx, sym) : false;
 }
 
 static bool mem_is_rest(const Membrane *m, size_t sym) {
-    return m->is_rest ? m->is_rest(m->bound_ctx, sym) : (sym == (size_t)'\n');
+    return m->is_rest ? m->is_rest(m->bound_ctx, sym) : false;
 }
 
 static void close_pending_episode(Membrane *m) {
@@ -1059,6 +1107,7 @@ void membrane_stream_turn(Membrane *m, const size_t *turn, size_t n, size_t peri
     word *dst = m->q_feats + mul_sz(m->q_len, m->feat_w);
     m->q_protos[m->q_len++] = membrane_route(m, turn, dst, false);
     if (m->cohorts_on && m->cohorts.n) m->q_cohort = cohorts_read(&m->cohorts, turn);
+    if (m->gpu_cmp_on) m->q_gpu_cmp = comparisons_read(&m->gpu_cmp, turn);
     if (g > m->q_grade) m->q_grade = g;
     m->q_gmask |= grade_bit(g);
 }
@@ -1120,6 +1169,7 @@ void membrane_stream_sym(Membrane *m, size_t sym, bool learn) {
 void membrane_stream_rest(Membrane *m) {
     m->q_len = m->q_grade = m->q_gmask = m->q_n_words = m->q_tok_len = 0;
     m->q_cohort = (Verdict){NONE, NONE, NONE, 0, 0};
+    m->q_gpu_cmp = (Verdict){NONE, NONE, NONE, 0, 0};
 }
 
 /* ---- Live cross-modal query & figure-tilt helpers ------------------------------------------------ */
@@ -1128,12 +1178,24 @@ size_t membrane_query_words(Membrane *m, size_t *sym_ids_out, Ratio *scores_out,
     if (!m->chart.levels || !m->q_len || !m->n_words || !max_k) return 0;
     word *ep = nought(m->ep_w, sizeof *ep);
     membrane_episode_encode(m, m->q_feats, m->q_len, ep);
+    size_t proj_x[MEM_ALN_DIM] = {0};
+    unsigned __int128 proj_tot = 0;
+    bool has_align = membrane_align_project(m, m->q_protos, m->q_len, proj_x, &proj_tot);
     size_t got = 0;
     for (size_t i = 0; i < m->n_words; i++) {
         size_t sym = m->words[i].sym_id;
         Ratio sc = membrane_score_episode(m, m->q_feats, ep, m->q_protos, m->q_len, sym);
         if (m->cohorts_on && m->cohorts.n > 1 && m->q_cohort.winner == sym)
             sc = joint(sc, (Ratio){CONTACT_ONE >> (1 + 1), 0});
+        else if (m->gpu_cmp_on && m->q_gpu_cmp.winner == sym && m->q_gpu_cmp.wins > m->q_gpu_cmp.defeats)
+            sc = joint(sc, (Ratio){CONTACT_ONE >> (1 + 1), 0});
+        if (has_align && proj_tot) {
+            size_t b = sym % m->align_dim;
+            if (proj_x[b]) {
+                size_t bonus = (size_t)(((unsigned __int128)(CONTACT_ONE >> (1 + 1 + 1)) * proj_x[b]) / proj_tot);
+                if (bonus) sc = joint(sc, (Ratio){bonus, 0});
+            }
+        }
         size_t pos = got;
         while (pos > 0 && ratio_gt(sc, scores_out[pos - 1])) pos--;
         if (pos < max_k) {

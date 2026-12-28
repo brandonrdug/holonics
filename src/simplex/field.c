@@ -1318,6 +1318,48 @@ void field_attach_laid(Field *f, const Simplex *s) {
     }
 }
 
+static size_t laid_on_circle(size_t wave, size_t run, size_t total, size_t shift) {
+    size_t a = run >> shift, b = total >> shift;
+    return a == b ? wave : f_prod(a, wave, "laid circle") / b;
+}
+
+static void laid_pick_ext_drive(const size_t *ed, size_t np, size_t wave, size_t rem,
+                                size_t root_cur, size_t spill_len, size_t *y_out,
+                                size_t *lo_out, size_t *arc_out, size_t *d_out,
+                                size_t *most_out, bool *narrow_out) {
+    size_t half = SPAN_PLACES >> 1;
+    size_t total_d = 0, most_p = 0, most_d = 0;
+    for (size_t p = 0; p < np; p++) {
+        size_t d = ed[p];
+        total_d = f_sum(total_d, d, "laid ext total");
+        if (!p || d > most_d) most_p = p, most_d = d;
+    }
+    *most_out = most_d;
+    if (!total_d) {
+        *y_out = 0, *lo_out = 0, *arc_out = 0, *d_out = 0, *narrow_out = false;
+        return;
+    }
+    size_t shift = 0;
+    while (total_d >> shift > wave) shift++;
+    if (!(rem >> half) && !spill_len && !root_cur) {
+        size_t run = 0;
+        for (size_t p = 0; p < most_p; p++) run += ed[p];
+        size_t lo = laid_on_circle(wave, run, total_d, shift);
+        size_t hi = laid_on_circle(wave, run + ed[most_p], total_d, shift);
+        *y_out = most_p, *lo_out = lo, *arc_out = hi - lo, *d_out = ed[most_p], *narrow_out = false;
+        return;
+    }
+    size_t run = 0, lo = 0, hi = 0, y = 0, r = rem & (wave - 1);
+    for (y = 0; y < np; y++) {
+        run += ed[y];
+        hi = laid_on_circle(wave, run, total_d, shift);
+        if (r < hi) break;
+        lo = hi;
+    }
+    if (y >= np) y = np - 1;
+    *y_out = y, *lo_out = lo, *arc_out = hi - lo, *d_out = ed[y], *narrow_out = true;
+}
+
 void field_step_laid(Field *f, Simplex *s) {
     if (!s->laid.card) refuse("field_step_laid requires a simplex laid on card");
     size_t L = f->n_fibers;
@@ -1331,6 +1373,13 @@ void field_step_laid(Field *f, Simplex *s) {
     size_t *act = nought(f_prod(L, stride, "laid field act"), sizeof *act);
     size_t *meta = nought(L << 1 << 1, sizeof *meta);
     size_t *out = nought(f_prod(L, (1 << 1 << 1) + 1, "laid field out"), sizeof *out);
+    bool *has_ext = nought(L, sizeof *has_ext);
+    bool *ext_narrow = nought(L, sizeof *ext_narrow);
+    size_t *ext_y = nought(L, sizeof *ext_y);
+    size_t *ext_lo = nought(L, sizeof *ext_lo);
+    size_t *ext_arc = nought(L, sizeof *ext_arc);
+    size_t *ext_d = nought(L, sizeof *ext_d);
+    size_t *ext_most = nought(L, sizeof *ext_most);
     for (size_t i = 0; i < L; i++) {
         Fiber *fb = &f->fibers[i];
         size_t na = fb->act_len < stride ? fb->act_len : stride;
@@ -1339,6 +1388,12 @@ void field_step_laid(Field *f, Simplex *s) {
         if (fb->mode == FIBER_OBSERVE || fb->mode == FIBER_PROBE) {
             clamped = fb->clamped_sym < s->port_of_len ? s->port_of[fb->clamped_sym] : NONE;
             if (clamped == NONE) clamped = s->n_ports;
+        } else if (s->n_ports && fb->ext_drive && fb->ext_drive_len == s->n_ports) {
+            has_ext[i] = true;
+            laid_pick_ext_drive(fb->ext_drive, s->n_ports, s->wave, fb->remainder,
+                                fb->root_cursor, fb->spill_len,
+                                &ext_y[i], &ext_lo[i], &ext_arc[i], &ext_d[i], &ext_most[i], &ext_narrow[i]);
+            clamped = ext_y[i];
         }
         size_t *m = meta + (i << 1 << 1);
         m[0] = na;
@@ -1355,6 +1410,7 @@ void field_step_laid(Field *f, Simplex *s) {
         Fiber *fb = &f->fibers[i];
         const size_t *o = out + i * ((1 << 1 << 1) + 1);
         size_t y = o[0], fy = o[1], lo = o[1 + 1], best = o[1 + 1 + 1], most = o[1 << 1 << 1];
+        size_t arc = fy;
         size_t na_new = meta[i << 1 << 1];
         fb->prev_len = fb->act_len;
         fb->prev = room_for(fb->prev, &fb->prev_cap, fb->prev_len ? fb->prev_len : 1, sizeof *fb->prev);
@@ -1362,12 +1418,40 @@ void field_step_laid(Field *f, Simplex *s) {
         fb->act_len = na_new;
         fb->act = room_for(fb->act, &fb->act_cap, na_new ? na_new : 1, sizeof *fb->act);
         if (na_new) memcpy(fb->act, act + i * stride, na_new * sizeof *fb->act);
+        if (has_ext[i]) {
+            y = ext_y[i], fy = ext_d[i], lo = ext_lo[i], arc = ext_arc[i], most = ext_most[i];
+            size_t sym_out = y < s->n_ports ? s->port_sym[y] : NONE;
+            fb->out_port = y < s->n_ports ? y : NONE;
+            fb->out_sym = sym_out;
+            fb->out_said = sym_out;
+            fb->out_flow = fy, fb->out_lo = lo, fb->out_arc = arc, fb->out_most = most;
+            if (ext_narrow[i] && arc) {
+                size_t r = fb->remainder & (s->wave - 1);
+                size_t off = r >= lo ? r - lo : 0;
+                fb->remainder = f_sum(f_prod(arc, fb->remainder >> half, "laid ext rem narrow"), off, "laid ext rem");
+                while (!(fb->remainder >> half)) {
+                    if (fb->spill_len) {
+                        fb->remainder = (fb->remainder << half) | fb->spill[--fb->spill_len];
+                    } else if (fb->root_cursor) {
+                        fb->remainder = (fb->remainder << half) | f->snap.root_places[--fb->root_cursor];
+                    } else break;
+                }
+            }
+            if (fb->mode == FIBER_PROPOSE) {
+                size_t eidx = episode_ensure(f, fb, base_epoch);
+                episode_record(&f->episodes[eidx], sym_out, fy, arc, most);
+            } else {
+                fb->active_episode = NONE;
+            }
+            fb->local_clock = f_sum(fb->local_clock, 1, "fiber local clock");
+            continue;
+        }
         size_t sym_out = (y != NONE && y < s->n_ports) ? s->port_sym[y] :
                          ((fb->mode == FIBER_OBSERVE || fb->mode == FIBER_PROBE) ? fb->clamped_sym : NONE);
         fb->out_port = y < s->n_ports ? y : NONE;
         fb->out_sym = sym_out;
         fb->out_said = (best != NONE && best < s->n_ports) ? s->port_sym[best] : NONE;
-        fb->out_flow = fy, fb->out_lo = lo, fb->out_arc = fy, fb->out_most = most;
+        fb->out_flow = fy, fb->out_lo = lo, fb->out_arc = arc, fb->out_most = most;
         /* Update carried remainder identically to simplex_pick / simplex_take on unified single-law flow. */
         if (fb->mode == FIBER_NAVIGATE || fb->mode == FIBER_PROPOSE) {
             if ((fb->remainder >> half) && fy) {
@@ -1396,13 +1480,14 @@ void field_step_laid(Field *f, Simplex *s) {
             commit_push(f, fb->logical_id, fb->commit_place, base_epoch, 0, 0, sym_out, 0);
         } else if (fb->mode == FIBER_PROPOSE) {
             size_t eidx = episode_ensure(f, fb, base_epoch);
-            episode_record(&f->episodes[eidx], sym_out, fy, fy, most);
+            episode_record(&f->episodes[eidx], sym_out, fy, arc, most);
         } else {
             fb->active_episode = NONE;
         }
         fb->local_clock = f_sum(fb->local_clock, 1, "fiber local clock");
     }
     free(order), free(act), free(meta), free(out);
+    free(has_ext), free(ext_narrow), free(ext_y), free(ext_lo), free(ext_arc), free(ext_d), free(ext_most);
 }
 
 /* ---- canonical logical-ID external commit -------------------------------------------------------------------------------- */

@@ -390,6 +390,7 @@ size_t simplex_ground_count(const Simplex *s, size_t p, size_t *all) {
 }
 
 void simplex_spend(Simplex *s, size_t y) {
+    if (s->rollout_probe) return;
     s->flow_valid = false;
     for (size_t i = 0; i < s->chain_len; i++) {
         size_t v = s->chain[i], e = v != s->ground ? edge_find(s, v, y) : NONE;
@@ -4647,10 +4648,16 @@ static size_t step_with(Simplex *s, size_t world_sym, Choice *choice) {
     if (world_sym != NONE && s->n_ports && ground_in_order(s)) return hear(s, world_sym, true);
     size_t y = NONE, said = NONE;
     if (world_sym == NONE && s->n_ports) {
+        if (s->rollout_probe && choice && (choice->symbol >= s->port_of_len || s->port_of[choice->symbol] == NONE)) {
+            choice->flow = choice->arc = 0;
+            return NONE;
+        }
         y = write_port(s,NULL,0,0,choice);
         said = s->port_sym[y];
-        if (s->learns) tubes_return(s, y), counts_return(s, y), divide(s, y);
-        else simplex_spend(s, y);
+        if (!s->rollout_probe) {
+            if (s->learns) tubes_return(s, y), counts_return(s, y), divide(s, y);
+            else simplex_spend(s, y);
+        }
     } else {
         simplex_flow(s);
         size_t best_p = NONE;
@@ -4673,9 +4680,9 @@ static size_t step_with(Simplex *s, size_t world_sym, Choice *choice) {
         divide(s, y);
     }
 
-    if (world_sym != NONE || s->learns) stretches_push(s, y); /* a stretch holds what she heard, and what she wrote only as she learns it */
+    if ((world_sym != NONE || s->learns) && !s->rollout_probe) stretches_push(s, y); /* a stretch holds what she heard, and what she wrote only as she learns it */
     hop(s, y);
-    s->steps++, s->moments++;
+    if (!s->rollout_probe) s->steps++, s->moments++;
     return said;
 }
 

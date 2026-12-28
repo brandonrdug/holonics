@@ -37,28 +37,33 @@ static size_t brackets_counted(const void *of, size_t sym) { /* the counters' le
 
 static size_t brackets_forbid(const void *of, size_t sym) { return counters_guard(of, sym); }
 
-/* Stage 21.B: Learned boundary callbacks for Membrane (zero hardcoded ASCII once settled). */
+/* Stage 21.B / Epoch 2: Learned boundary callbacks for Membrane unified with athena_is_learned_rest.
+ * Once a->reg.settled or a->line is set, zero ASCII assumptions apply (unsettled cuts are ignored). */
 static bool athena_mem_rest(const void *ctx, size_t sym) {
     const Athena *a = ctx;
-    if (a->reg.settled && a->reg.rest && sym < a->reg.kinds) {
-        if (a->reg.rest[sym]) return true;
-        bool any = false;
-        for (size_t k = 0; k < a->reg.kinds && !any; k++) any = a->reg.rest[k];
-        if (any) return false;
+    if (a->reg.settled) {
+        if (athena_is_learned_rest(a, sym)) return true;
+        if (a->reg.rest && a->reg.kinds) {
+            for (size_t k = 0; k < a->reg.kinds; k++)
+                if (a->reg.rest[k]) return false;
+        }
+        return false;
     }
-    if (a->line && sym == a->line) return true;
+    if (a->line) return sym == a->line;
     return sym == (size_t)'\n';
 }
 
 static bool athena_mem_sep(const void *ctx, size_t sym) {
     const Athena *a = ctx;
     if (athena_mem_rest(ctx, sym)) return true;
+    if (a->made.sight && sym - a->made.first < a->made.kinds) return true;
     if (a->reg.settled && !a->reg.cut_short && a->reg.space != NONE &&
         a->reg.seen > ((size_t)1 << (1 + 1 + 1 + 1))) {
         if (a->h.n_cut0 && sym < a->h.n_cut0 && a->h.cut0[sym] != CUT_FREE) return a->h.cut0[sym] == CUT_SEP;
         if (a->reg.sep && sym < a->reg.kinds) return a->reg.sep[sym];
     }
-    return sym <= (size_t)' ';
+    if (a->line) return sym == a->line;
+    return !a->reg.settled && sym == (size_t)' ';
 }
 
 /* Stage 21.B: Cross-modal sensory prototype co-occurrence feed from Membrane into CosetAtlas. */
@@ -288,6 +293,8 @@ static void instance(Athena *a) {
         r->boundary = r->continue_path = r->two_sided = r->witnessed = true;
         r->class_of = holarchy_unit_coset, r->class_of_of = &a->h;
         if (a->h.n > 1) {
+            /* Keep voiced=true until holarchy.c/recurrence.c decouple waiting()/laps,
+             * locale_index, recurrence_prepare, and athena-state-e "spoken class" I/O. */
             a->h.voiced = true;
             if (!a->h.res.enabled) {
                 Knower k = holarchy_voice(&a->h);
@@ -309,6 +316,11 @@ void athena_know(Athena *a, AthenaSlot *slot, void *ctx) {
     if (slot) slot(ctx, a, SLOT_STEPS);
     if (a->made.bound) known(a, "registers", holarchy_registers(&a->reg));
     if (a->h.n > 1 && !a->made.bare) known(a, "unit_age", unit_age_knower(&a->unit_age));
+    if (!a->made.bare) {
+        Knower jk = joint_knower(&a->joint);
+        jk.hers = a->hers;
+        known(a, "joint", jk);
+    }
     if (slot) slot(ctx, a, SLOT_BINDER);
     Knower sees = a->sees = rings_knower(&a->rings);
     if (a->made.sight) h->lv[0].m.banded = a->rings.kinds, h->lv[0].m.band_first = a->made.first; /* her mouth draws a pixel's kinds a
@@ -390,6 +402,7 @@ static void revisit(Athena *a, size_t rest) {
 void athena_weigh(Athena *a) {
     Steps *s = &a->st;
     if (s->reading) refuse("a scale learned in a frozen reading");
+    if (a->n_verified && !a->consolidating) athena_verified_consolidate(a);
     steps_weigh(s);
     if (a->budget) steps_compact(s);
     if (a->h.n > 1) {
@@ -408,7 +421,7 @@ void athena_weigh(Athena *a) {
         (void)holarchy_rebuild_cosets(&a->h, mp);
         unit_age_train_hold(&a->unit_age);
     }
-    if (a->n_verified && !a->consolidating) athena_verified_consolidate(a);
+    joint_weigh(&a->joint);
     if (a->h.res.enabled) resonance_rebuild(&a->h);
     if (!s->calibrated || !a->bulk || !a->h.n || a->bulk > s->heard) return;
     for (size_t r = 0; r < s->kinds; r++) {
@@ -688,6 +701,7 @@ void athena_save(Athena *a, const char *path) {
             io_size(&rio, &a->n_verified), io_size(&rio, &a->verified_bytes);
             if (a->n_verified) io_fixed(&rio, &a->verified_off, a->n_verified + 1, sizeof *a->verified_off);
             if (a->verified_bytes) io_fixed(&rio, &a->verified_buf, a->verified_bytes, 1);
+            io_size(&rio, &a->verified_consolidated);
             fclose(rf);
         }
         free(rp);
@@ -716,6 +730,9 @@ void athena_load(Athena *a, const char *path) {
         io_size(&rio, &a->n_verified), io_size(&rio, &a->verified_bytes);
         if (a->n_verified) io_fixed(&rio, &a->verified_off, a->n_verified + 1, sizeof *a->verified_off), a->verified_off_cap = a->n_verified + 1;
         if (a->verified_bytes) io_fixed(&rio, &a->verified_buf, a->verified_bytes, 1), a->verified_cap = a->verified_bytes;
+        size_t cons = 0;
+        if (fread(&cons, sizeof cons, 1, rf) == 1 && cons <= a->n_verified) a->verified_consolidated = cons;
+        else a->verified_consolidated = a->n_verified;
         fclose(rf);
     }
     free(rp);
@@ -769,6 +786,7 @@ bool athena_verified_record(Athena *a, const unsigned char *prompt, size_t pl, c
         a->verified_bytes -= drop;
         for (size_t i = 0; i < a->n_verified; i++) a->verified_off[i] = a->verified_off[i + 1] - drop;
         a->n_verified--;
+        if (a->verified_consolidated) a->verified_consolidated--;
     }
     if (!a->n_verified) {
         a->verified_off = room_for(a->verified_off, &a->verified_off_cap, 1 + 1, sizeof *a->verified_off);
@@ -785,15 +803,17 @@ bool athena_verified_record(Athena *a, const unsigned char *prompt, size_t pl, c
 
 void athena_verified_consolidate(Athena *a) {
     if (!a || !a->n_verified || a->st.reading || a->consolidating) return;
+    if (a->verified_consolidated >= a->n_verified) return;
     a->consolidating = true;
     bool was_asking = a->h.asking;
     if (was_asking) holarchy_ask(&a->h, false);
-    for (size_t i = 0; i < a->n_verified; i++) {
+    for (size_t i = a->verified_consolidated; i < a->n_verified; i++) {
         size_t s = a->verified_off[i], e = a->verified_off[i + 1];
         holarchy_reset(&a->h);
         for (size_t j = s; j < e; j++) athena_hear(a, (size_t)a->verified_buf[j]);
         holarchy_close(&a->h);
     }
+    a->verified_consolidated = a->n_verified;
     if (was_asking) holarchy_ask(&a->h, true);
     a->consolidating = false;
 }

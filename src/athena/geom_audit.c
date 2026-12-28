@@ -1127,10 +1127,24 @@ void geom_audit_state(const Athena *a, GeomReport *out) {
         audit_mesoscopic_seq(K, c_seq, c_len, &out->hodge_coset, &out->face_coset, &out->zeta_coset,
                              out->adelic.place_pairs ? NULL : &out->adelic);
 
-        /* G5: Ultrametricity test on coset transition-induced L1 metric (triples where d(x,z) > max(d(x,y),d(y,z))). */
+        /* G1b (Epoch 2): Sparse Hodge-Stokes on thresholded coset transition matrix (edges >= mean, fill_triangles=false). */
         size_t *Tc = nought(K * K, sizeof *Tc);
         for (size_t t = 0; t + 1 < c_len; t++)
             if (c_seq[t] < K && c_seq[t + 1] < K) Tc[c_seq[t] * K + c_seq[t + 1]]++;
+        GeomWide w_sum = 0;
+        size_t w_cnt = 0;
+        for (size_t i = 0; i < K; i++)
+            for (size_t j = 0; j < K; j++)
+                if (i != j && Tc[i * K + j]) w_sum += Tc[i * K + j], w_cnt++;
+        size_t w_mean = w_cnt ? (size_t)(w_sum / w_cnt) : 0;
+        size_t *T_sparse = nought(K * K, sizeof *T_sparse);
+        for (size_t i = 0; i < K; i++)
+            for (size_t j = 0; j < K; j++)
+                if (i != j && Tc[i * K + j] >= w_mean) T_sparse[i * K + j] = Tc[i * K + j];
+        geom_hodge_analyze(K, T_sparse, false, &out->hodge_sparse);
+        free(T_sparse);
+
+        /* G5: Ultrametricity test on coset transition-induced L1 metric (triples where d(x,z) > max(d(x,y),d(y,z))). */
         size_t lim_k = K > (1 << (1 + 1 + 1 + 1)) ? (1 << (1 + 1 + 1 + 1)) : K;
         for (size_t x = 0; x < lim_k; x++) {
             for (size_t y = x + 1; y < lim_k; y++) {
@@ -1147,6 +1161,38 @@ void geom_audit_state(const Athena *a, GeomReport *out) {
         free(Tc);
     }
     free(m_seq), free(c_seq);
+
+    /* G7 & G9 (Epoch 2): Sample Hold unit sequence (for GEOM_LOCK) and spelled byte stream (for GEOM_NORMAL). */
+    if (take) {
+        size_t max_bytes = (size_t)1 << GEOM_Q16; /* 64 KiB microscopy window */
+        size_t sp_cap = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1); /* 128 bytes max per unit */
+        size_t *u_seq = nought(take, sizeof *u_seq);
+        unsigned char *b_seq = nought(max_bytes, sizeof *b_seq);
+        unsigned char *sp_buf = nought(sp_cap, sizeof *sp_buf);
+        const Level *L0 = &h->lv[0];
+        size_t u_len = 0, b_len = 0, seen = 0;
+        size_t byte_lim = (size_t)1 << CHAR_BIT;
+        for (size_t p = 0; p <= hd->n_place && seen < take; p++) {
+            const size_t *sq = p == hd->n_place ? hd->seq : hd->place[p].seq;
+            size_t nl = p == hd->n_place ? hd->n_seq : hd->place[p].n;
+            for (size_t i = 0; i < nl && seen < take; i++, seen++) {
+                size_t u = sq[i];
+                u_seq[u_len++] = u;
+                if (b_len < max_bytes && u < L0->n_units && L0->unit_node && L0->unit_node[u]) {
+                    size_t sl = 0;
+                    for (size_t x = L0->unit_node[u]; x && sl < sp_cap; x = L0->runs.node[x].parent) {
+                        size_t sym = L0->runs.node[x].sym;
+                        if (sym < byte_lim) sp_buf[sl++] = (unsigned char)sym;
+                    }
+                    for (size_t j = sl; j > 0 && b_len < max_bytes; j--)
+                        b_seq[b_len++] = sp_buf[j - 1];
+                }
+            }
+        }
+        if (u_len >= (1 + 1)) geom_audit_lock(u_seq, u_len, &out->lock);
+        if (b_len) geom_audit_normal(b_seq, b_len, &out->normal);
+        free(sp_buf), free(b_seq), free(u_seq);
+    }
 
     /* G5: Ultrametric depth shells on Level-0 Simplex trie (bounded vertex stride for speed). */
     const Simplex *s0 = &h->lv[0].m;
@@ -1390,12 +1436,12 @@ static size_t q16_to_milli(size_t q16) {
     return (size_t)(((GeomWide)q16 * geom_milli()) >> GEOM_Q16);
 }
 
-static void write_hodge_row(FILE *out, const char *label, const char *graph, const GeomHodge *g) {
+static void write_hodge_row(FILE *out, const char *tag, const char *label, const char *graph, const GeomHodge *g) {
     if (!g->n_e) return;
-    fprintf(out, "GEOM_HODGE\t%s\t%s\tV=%zu\tE=%zu\tF=%zu\tcomp=%zu\trank_d0=%zu\trank_d1=%zu\tbetti1=%zu"
+    fprintf(out, "%s\t%s\t%s\tV=%zu\tE=%zu\tF=%zu\tcomp=%zu\trank_d0=%zu\trank_d1=%zu\tbetti1=%zu"
                  "\tdiv_pm=%zu\tgrad_pm=%zu\tcurl_pm=%zu\tharm_pm=%zu\tsym_pm=%zu\tanti_pm=%zu"
                  "\torth_gc_pm=%zu\torth_gh_pm=%zu\torth_ch_pm=%zu\ttri_cyc=%zu\trev_brk=%zu\tmax_aff_mb=%zu\n",
-            label, graph, g->n_v, g->n_e, g->n_f, g->components, g->rank_d0, g->rank_d1, g->betti_1,
+            tag, label, graph, g->n_v, g->n_e, g->n_f, g->components, g->rank_d0, g->rank_d1, g->betti_1,
             q16_to_milli(g->div_energy_q16), q16_to_milli(g->exact_grad_share_q16),
             q16_to_milli(g->coexact_curl_share_q16), q16_to_milli(g->harmonic_share_q16),
             q16_to_milli(g->sym_share_q16), q16_to_milli(g->anti_share_q16),
@@ -1428,8 +1474,9 @@ static void write_zeta_row(FILE *out, const char *label, const char *graph, cons
 
 void geom_audit_write_tsv(const GeomReport *r, FILE *out, const char *label) {
     if (!r || !out) return;
-    write_hodge_row(out, label, "MACRO", &r->hodge_macro);
-    write_hodge_row(out, label, "COSET", &r->hodge_coset);
+    write_hodge_row(out, "GEOM_HODGE", label, "MACRO", &r->hodge_macro);
+    write_hodge_row(out, "GEOM_HODGE", label, "COSET", &r->hodge_coset);
+    write_hodge_row(out, "GEOM_HODGE_SPARSE", label, "COSET", &r->hodge_sparse);
     if (r->dtn_sheets.n_total) {
         const GeomDtN *d = &r->dtn_sheets;
         fprintf(out, "GEOM_DTN\t%s\tV=%zu\tbnd=%zu\tint=%zu\tneck_rank=%zu\trow_err_m=%zu\tsym_err_m=%zu"
@@ -1474,22 +1521,333 @@ void geom_audit_write_tsv(const GeomReport *r, FILE *out, const char *label) {
                 q16_to_milli(ct->induct_q16[k]), q16_to_milli(ct->impedance_q16[k]),
                 q16_to_milli(ct->power_trans_q16[k]));
     }
+
+    if (r->normal.n_bytes) {
+        const GeomNormal *nm = &r->normal;
+        fprintf(out, "GEOM_NORMAL\t%s\tbytes=%zu\tbyte_h1_mb=%zu\tcut_def_pm=%zu\tbit_h1_mb=",
+                label, nm->n_bytes, q16_to_milli(nm->byte_h1_q16), q16_to_milli(nm->cut_defect_q16));
+        for (size_t b = 0; b < GEOM_TRACE_N; b++)
+            fprintf(out, "%s%zu", b ? "," : "", q16_to_milli(nm->bit_h1_q16[b]));
+        fprintf(out, "\tlag_mi_mb=");
+        for (size_t k = 0; k < GEOM_TRACE_N; k++)
+            fprintf(out, "%s%zu", k ? "," : "", q16_to_milli(nm->lag_mi_q16[k]));
+        fprintf(out, "\tnib_i3_12_mb=%s%zu\tnib_i3_24_mb=%s%zu\tlonib_i3_12_mb=%s%zu\n",
+                nm->nib_i3_12_neg ? "-" : "+", q16_to_milli(nm->nib_i3_12_mag_q16),
+                nm->nib_i3_24_neg ? "-" : "+", q16_to_milli(nm->nib_i3_24_mag_q16),
+                nm->lonib_i3_12_neg ? "-" : "+", q16_to_milli(nm->lonib_i3_12_mag_q16));
+    }
+
+    if (r->persist.n_taps) {
+        const GeomPersist *ps = &r->persist;
+        fprintf(out, "GEOM_PERSIST\t%s\ttaps=", label);
+        for (size_t k = 0; k < ps->n_taps; k++)
+            fprintf(out, "%s%zu", k ? "," : "", ps->taps[k]);
+        fprintf(out, "\traw_tv_pm=");
+        for (size_t k = 0; k < ps->n_taps; k++)
+            fprintf(out, "%s%zu", k ? "," : "", q16_to_milli(ps->raw_tv_q16[k]));
+        fprintf(out, "\tres_tv_pm=");
+        for (size_t k = 0; k < ps->n_taps; k++)
+            fprintf(out, "%s%zu", k ? "," : "", q16_to_milli(ps->res_tv_q16[k]));
+        fputc('\n', out);
+    }
+
+    if (r->lock.n_units) {
+        const GeomLock *lk = &r->lock;
+        fprintf(out, "GEOM_LOCK\t%s\tunits=%zu\tret=%zu\tret_h_mb=%zu\tlock_le4_pm=%zu"
+                     "\tdom1=%zu\tdom2=%zu\tfarey=%zu/%zu\n",
+                label, lk->n_units, lk->returns_total, q16_to_milli(lk->ret_h_q16),
+                q16_to_milli(lk->lock_le4_q16), lk->dom_lag1, lk->dom_lag2, lk->dom_p, lk->dom_q);
+    }
 }
 
-/* Epoch 2.0 contract stubs for Microscopy v3 (implemented in Track T4). */
+/* ---- Epoch 2 Microscopy v3: G7 GEOM_NORMAL, G8 GEOM_PERSIST, G9 GEOM_LOCK ---- */
+
+static void compute_triple_i3_q16(size_t d, const size_t *xs, const size_t *ys, const size_t *zs,
+                                  size_t n, size_t *mag_out, bool *neg_out) {
+    *mag_out = 0, *neg_out = false;
+    if (!d || !n) return;
+    size_t d2 = d * d, d3 = d2 * d;
+    size_t *cx = nought(d, sizeof *cx), *cy = nought(d, sizeof *cy), *cz = nought(d, sizeof *cz);
+    size_t *cxy = nought(d2, sizeof *cxy), *cxz = nought(d2, sizeof *cxz), *cyz = nought(d2, sizeof *cyz);
+    size_t *cxyz = nought(d3, sizeof *cxyz);
+    for (size_t t = 0; t < n; t++) {
+        size_t x = xs[t], y = ys[t], z = zs[t];
+        cx[x]++, cy[y]++, cz[z]++;
+        cxy[x * d + y]++, cxz[x * d + z]++, cyz[y * d + z]++;
+        cxyz[(x * d + y) * d + z]++;
+    }
+    size_t hx = discrete_ent_q16(cx, d, n);
+    size_t hy = discrete_ent_q16(cy, d, n);
+    size_t hz = discrete_ent_q16(cz, d, n);
+    size_t hxy = discrete_ent_q16(cxy, d2, n);
+    size_t hxz = discrete_ent_q16(cxz, d2, n);
+    size_t hyz = discrete_ent_q16(cyz, d2, n);
+    size_t hxyz = discrete_ent_q16(cxyz, d3, n);
+    size_t pos = hx + hy + hz + hxyz;
+    size_t neg = hxy + hxz + hyz;
+    if (pos >= neg) *mag_out = pos - neg, *neg_out = false;
+    else *mag_out = neg - pos, *neg_out = true;
+    free(cx), free(cy), free(cz), free(cxy), free(cxz), free(cyz), free(cxyz);
+}
+
 void geom_audit_normal(const unsigned char *buf, size_t n, GeomNormal *out) {
-    (void)buf, (void)n;
-    if (out) memset(out, 0, sizeof *out);
+    if (!out) return;
+    memset(out, 0, sizeof *out);
+    if (!buf || !n) return;
+    out->n_bytes = n;
+
+    size_t B = (size_t)1 << CHAR_BIT;
+    size_t *cnt_b = nought(B, sizeof *cnt_b);
+    for (size_t i = 0; i < n; i++) cnt_b[(size_t)buf[i]]++;
+    out->byte_h1_q16 = discrete_ent_q16(cnt_b, B, n);
+    free(cnt_b);
+
+    /* Per-bit-plane marginal entropy H_1 in Q16 bits. */
+    for (size_t b = 0; b < GEOM_TRACE_N; b++) {
+        size_t ones = 0;
+        for (size_t i = 0; i < n; i++) ones += (((size_t)buf[i] >> b) & 1);
+        size_t pair_c[1 + 1] = {n - ones, ones};
+        out->bit_h1_q16[b] = discrete_ent_q16(pair_c, 1 + 1, n);
+    }
+
+    /* Lag-tau MI for tau in {1,2,4,8,16,32,64,128} and exact cut-current defect at tau=1. */
+    if (n > 1) {
+        size_t *c_left = nought(B, sizeof *c_left);
+        size_t *c_right = nought(B, sizeof *c_right);
+        size_t *c_pair = nought(B * B, sizeof *c_pair);
+        for (size_t k = 0; k < GEOM_TRACE_N; k++) {
+            size_t tau = (size_t)1 << k;
+            if (n <= tau) break;
+            size_t nt = n - tau;
+            memset(c_left, 0, B * sizeof *c_left);
+            memset(c_right, 0, B * sizeof *c_right);
+            memset(c_pair, 0, B * B * sizeof *c_pair);
+            for (size_t t = 0; t < nt; t++) {
+                size_t x = (size_t)buf[t], y = (size_t)buf[t + tau];
+                c_left[x]++, c_right[y]++, c_pair[x * B + y]++;
+            }
+            if (!k) {
+                GeomWide max_def = 0;
+                for (size_t x = 0; x < B; x++) {
+                    if (!c_left[x]) continue;
+                    for (size_t y = 0; y < B; y++) {
+                        if (!c_right[y]) continue;
+                        GeomWide lhs = (GeomWide)nt * c_pair[x * B + y];
+                        GeomWide rhs = (GeomWide)c_left[x] * c_right[y];
+                        GeomWide d = lhs >= rhs ? lhs - rhs : rhs - lhs;
+                        if (d > max_def) max_def = d;
+                    }
+                }
+                out->cut_defect_q16 = q16_ratio_u128(max_def, (GeomWide)nt * nt);
+            }
+            size_t lg_nt = hold_lg(nt);
+            GeomWide pos = 0, neg = 0;
+            for (size_t x = 0; x < B; x++) {
+                if (!c_left[x]) continue;
+                size_t lg_x = hold_lg(c_left[x]);
+                for (size_t y = 0; y < B; y++) {
+                    size_t cxy = c_pair[x * B + y];
+                    if (!cxy || !c_right[y]) continue;
+                    size_t nl = hold_lg(cxy) + lg_nt;
+                    size_t dl = lg_x + hold_lg(c_right[y]);
+                    if (nl >= dl) pos += (GeomWide)cxy * (nl - dl);
+                    else neg += (GeomWide)cxy * (dl - nl);
+                }
+            }
+            out->lag_mi_q16[k] = pos > neg ? (size_t)((pos - neg) / nt) : 0;
+        }
+        free(c_left), free(c_right), free(c_pair);
+    }
+
+    /* Exact signed 3-way interaction I_3 on nibbles (1,2), nibbles (2,4), and low-nibbles (1,2). */
+    size_t nib_sh = 1 + 1 + 1 + 1;
+    size_t d_nib = (size_t)1 << nib_sh;
+    size_t mask_nib = d_nib - 1;
+    size_t nn = n << 1;
+    size_t *nib = nought(nn, sizeof *nib);
+    for (size_t i = 0; i < n; i++) {
+        size_t v = (size_t)buf[i];
+        nib[i << 1] = v >> nib_sh;
+        nib[(i << 1) + 1] = v & mask_nib;
+    }
+    if (nn > (1 + 1)) {
+        compute_triple_i3_q16(d_nib, nib, nib + 1, nib + (1 + 1), nn - (1 + 1),
+                              &out->nib_i3_12_mag_q16, &out->nib_i3_12_neg);
+    }
+    size_t s4 = 1 + 1 + 1 + 1;
+    if (nn > s4) {
+        size_t m = nn - s4;
+        size_t *y2 = nought(m, sizeof *y2);
+        size_t *z4 = nought(m, sizeof *z4);
+        for (size_t t = 0; t < m; t++) {
+            y2[t] = nib[t + (1 + 1)];
+            z4[t] = nib[t + s4];
+        }
+        compute_triple_i3_q16(d_nib, nib, y2, z4, m,
+                              &out->nib_i3_24_mag_q16, &out->nib_i3_24_neg);
+        free(y2), free(z4);
+    }
+    free(nib);
+
+    if (n > (1 + 1)) {
+        size_t *lon = nought(n, sizeof *lon);
+        for (size_t i = 0; i < n; i++) lon[i] = (size_t)buf[i] & mask_nib;
+        compute_triple_i3_q16(d_nib, lon, lon + 1, lon + (1 + 1), n - (1 + 1),
+                              &out->lonib_i3_12_mag_q16, &out->lonib_i3_12_neg);
+        free(lon);
+    }
+}
+
+static size_t wave_tv_q16(const size_t *a, size_t na, const size_t *b, size_t nb, size_t wave) {
+    if (!wave) return 0;
+    size_t n = na > nb ? na : nb;
+    GeomWide l1 = 0;
+    for (size_t i = 0; i < n; i++) {
+        size_t va = i < na ? a[i] : 0;
+        size_t vb = i < nb ? b[i] : 0;
+        l1 += va >= vb ? va - vb : vb - va;
+    }
+    return q16_ratio_u128(l1 >> 1, wave);
 }
 
 void geom_audit_persist(Athena *a, const unsigned char *pr_a, size_t la,
                         const unsigned char *pr_b, size_t lb,
                         const unsigned char *neutral, size_t ln, GeomPersist *out) {
-    (void)a, (void)pr_a, (void)la, (void)pr_b, (void)lb, (void)neutral, (void)ln;
-    if (out) memset(out, 0, sizeof *out);
+    if (!out) return;
+    memset(out, 0, sizeof *out);
+    if (!a || !a->h.n || !neutral || !ln) return;
+    Holarchy *h = &a->h;
+    Simplex *s = &h->lv[0].m;
+    const FiberedResonance *r = &h->res;
+    size_t W = s->wave;
+    if (!W) return;
+
+    size_t nt = 0;
+    for (size_t k = 0; k < GEOM_TRACE_N; k++) {
+        size_t tap = ((size_t)1 << k) - 1;
+        if (tap >= ln) break;
+        out->taps[nt++] = tap;
+    }
+    if (!nt) return;
+    out->n_taps = nt;
+
+    size_t *raw_a[GEOM_TRACE_N] = {0}, *res_a[GEOM_TRACE_N] = {0};
+    size_t np_a[GEOM_TRACE_N] = {0};
+    size_t np_cap = s->n_ports;
+    size_t *drv = np_cap ? nought(np_cap, sizeof *drv) : NULL;
+
+    bool was_asking = h->asking;
+    if (!was_asking) holarchy_ask(h, true);
+
+    /* Pass A: prompt A + neutral suffix, capturing bare L0 Simplex and full Holarchy+Resonance drives. */
+    holarchy_reset(h);
+    for (size_t i = 0; i < la; i++) athena_hear(a, (size_t)pr_a[i]);
+    size_t ti = 0;
+    for (size_t t = 0; t < ln; t++) {
+        size_t cur_np = s->n_ports;
+        if (cur_np > np_cap) np_cap = cur_np, drv = resized(drv, np_cap, sizeof *drv);
+        simplex_flow(s);
+        memcpy(drv, s->flow, cur_np * sizeof *drv);
+        if (r->enabled && r->built) resonance_apply(h, s, drv);
+        if (ti < nt && t == out->taps[ti]) {
+            np_a[ti] = cur_np;
+            raw_a[ti] = cur_np ? nought(cur_np, sizeof *raw_a[ti]) : NULL;
+            res_a[ti] = cur_np ? nought(cur_np, sizeof *res_a[ti]) : NULL;
+            if (cur_np) {
+                memcpy(raw_a[ti], s->flow, cur_np * sizeof *raw_a[ti]);
+                memcpy(res_a[ti], drv, cur_np * sizeof *res_a[ti]);
+            }
+            ti++;
+        }
+        if (ti < nt) {
+            Choice ch = {.symbol = (size_t)neutral[t]};
+            holarchy_clamp(h, &ch);
+        } else break;
+    }
+
+    /* Pass B: prompt B + neutral suffix, recording exact d_TV(tau) against Pass A snapshots. */
+    holarchy_reset(h);
+    for (size_t i = 0; i < lb; i++) athena_hear(a, (size_t)pr_b[i]);
+    ti = 0;
+    for (size_t t = 0; t < ln; t++) {
+        size_t cur_np = s->n_ports;
+        if (cur_np > np_cap) np_cap = cur_np, drv = resized(drv, np_cap, sizeof *drv);
+        simplex_flow(s);
+        memcpy(drv, s->flow, cur_np * sizeof *drv);
+        if (r->enabled && r->built) resonance_apply(h, s, drv);
+        if (ti < nt && t == out->taps[ti]) {
+            out->raw_tv_q16[ti] = wave_tv_q16(raw_a[ti], np_a[ti], s->flow, cur_np, W);
+            out->res_tv_q16[ti] = wave_tv_q16(res_a[ti], np_a[ti], drv, cur_np, W);
+            ti++;
+        }
+        if (ti < nt) {
+            Choice ch = {.symbol = (size_t)neutral[t]};
+            holarchy_clamp(h, &ch);
+        } else break;
+    }
+
+    holarchy_reset(h);
+    if (!was_asking) holarchy_ask(h, false);
+    for (size_t k = 0; k < nt; k++) free(raw_a[k]), free(res_a[k]);
+    free(drv);
+}
+
+static size_t lock_hash_u(size_t u) {
+    size_t s = 1 + 1 + 1 + 1 + 1;
+    return (u >> s) ^ (u << s) ^ u;
 }
 
 void geom_audit_lock(const size_t *units, size_t n, GeomLock *out) {
-    (void)units, (void)n;
-    if (out) memset(out, 0, sizeof *out);
+    if (!out) return;
+    memset(out, 0, sizeof *out);
+    if (!units || n < (1 + 1)) return;
+    out->n_units = n;
+
+    size_t ht_cap = 1 << (1 + 1 + 1 + 1);
+    while (ht_cap < (n << 1)) ht_cap <<= 1;
+    size_t ht_mask = ht_cap - 1;
+    size_t *ht_key = nought(ht_cap, sizeof *ht_key);
+    size_t *ht_pos = nought(ht_cap, sizeof *ht_pos);
+    for (size_t i = 0; i < ht_cap; i++) ht_key[i] = NONE;
+
+    size_t max_lag = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1); /* 4096 */
+    size_t *hist = nought(max_lag, sizeof *hist);
+    size_t ret_all = 0, ret_hist = 0, ret_le4 = 0;
+    size_t le4 = 1 + 1 + 1 + 1;
+
+    for (size_t t = 0; t < n; t++) {
+        size_t u = units[t];
+        if (u == NONE) continue;
+        size_t slot = lock_hash_u(u) & ht_mask;
+        while (ht_key[slot] != NONE && ht_key[slot] != u) slot = (slot + 1) & ht_mask;
+        if (ht_key[slot] == u) {
+            size_t lag = t - ht_pos[slot];
+            if (lag) {
+                ret_all++;
+                if (lag <= le4) ret_le4++;
+                if (lag < max_lag) hist[lag]++, ret_hist++;
+            }
+        }
+        ht_key[slot] = u, ht_pos[slot] = t;
+    }
+    free(ht_key), free(ht_pos);
+
+    out->returns_total = ret_all;
+    if (ret_all) out->lock_le4_q16 = (size_t)(((GeomWide)ret_le4 << GEOM_Q16) / ret_all);
+    if (ret_hist) out->ret_h_q16 = discrete_ent_q16(hist, max_lag, ret_hist);
+
+    size_t d1 = 0, c1 = 0, d2 = 0, c2 = 0;
+    for (size_t lag = 1; lag < max_lag; lag++) {
+        size_t c = hist[lag];
+        if (!c) continue;
+        if (c > c1) d2 = d1, c2 = c1, d1 = lag, c1 = c;
+        else if (c > c2) d2 = lag, c2 = c;
+    }
+    free(hist);
+    out->dom_lag1 = d1;
+    out->dom_lag2 = d2;
+    if (d1 && d2) {
+        size_t max_q = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1);
+        geom_farey_convergent(d1, d2, max_q, &out->dom_p, &out->dom_q, NULL);
+    }
 }

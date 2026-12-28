@@ -21,7 +21,7 @@ _VAR_RE = re.compile(r"(?m)^(?:static\s+)?const\s+CardLane\s+([A-Za-z_][A-Za-z0-
 
 
 def strip_comments(src: str) -> str:
-    return _CMT_RE.sub(" ", src)
+    return _CMT_RE.sub(lambda m: "\n" * m.group(0).count("\n") or " ", src)
 
 
 def extract_functions(clean_src: str) -> list[tuple[str, bool, set[str]]]:
@@ -68,8 +68,79 @@ def compute_prod_reachability(src_clean: dict[str, str]):
     return {f for f, _ in vis}, vis, fexp, fn_toks
 
 
+_GPU_BYPASS_RE = re.compile(r"!\s*[A-Za-z_][A-Za-z0-9_.\->]*laid\.card\b")
+
+
+def split_args(arg_str: str) -> list[str]:
+    args, cur, depth = [], [], 0
+    for ch in arg_str:
+        if ch == "(": depth += 1
+        elif ch == ")": depth -= 1
+        elif ch == "," and depth == 0:
+            args.append("".join(cur).strip()); cur = []; continue
+        cur.append(ch)
+    if cur or args: args.append("".join(cur).strip())
+    return args
+
+
+def audit_causal_honesty(oid: str, csym: str, clean: dict[str, str]) -> list[str]:
+    """Detect hollow WIRED_LIVE claims: GPU-bypassed gates & telemetry-only freed output buffers."""
+    findings: list[str] = []
+    call_re = re.compile(rf"\b{re.escape(csym)}\s*\(")
+    for rel, body in sorted(clean.items()):
+        if not rel.startswith("src/") or not rel.endswith(".c"): continue
+        if csym not in body: continue
+        lines = body.splitlines()
+        for idx, line in enumerate(lines):
+            if csym not in line: continue
+            m = call_re.search(line)
+            if not m: continue
+            # Skip function definitions/declarations at column 0 returning a type ending with '{'
+            if re.match(rf"^(?:static\s+|inline\s+|[A-Za-z_][A-Za-z0-9_\s\*]*\s+){re.escape(csym)}\s*\(", line):
+                if "{" in line or line.rstrip().endswith(";"):
+                    continue
+            lineno = idx + 1
+            # 1. GPU-bypassed gate: !...laid.card guarding the call on this line or enclosing if line
+            ctx_window = "\n".join(lines[max(0, idx - 1): idx + 1])
+            if _GPU_BYPASS_RE.search(ctx_window) and re.search(r"\bif\s*\(", ctx_window):
+                findings.append(f"{oid}: GPU-bypassed gate '{csym}' guarded by !...laid.card in {rel}:{lineno}")
+            # 2. Telemetry-only output buffer: allocated, passed to csym(...), and freed with zero reads in between
+            # Extract balanced call argument list
+            start = m.end()
+            pos = sum(len(l) + 1 for l in lines[:idx]) + start
+            depth, j = 1, pos
+            while j < len(body) and depth > 0:
+                depth += 1 if body[j] == "(" else (-1 if body[j] == ")" else 0)
+                j += 1
+            arg_str = body[pos:j - 1]
+            # Restrict analysis to the remainder of the enclosing block/function after this call
+            tail_start = j
+            if tail_start < len(body) and body[tail_start:tail_start + 1] == ";":
+                tail_start += 1
+            bdepth, k = 0, tail_start
+            while k < len(body) and bdepth >= 0:
+                if body[k] == "{": bdepth += 1
+                elif body[k] == "}": bdepth -= 1
+                k += 1
+            tail = body[tail_start:k]
+            # Pre-context inside same block for allocation check
+            pre_start = max(0, pos - 400)
+            pre = body[pre_start:pos]
+            for arg in split_args(arg_str):
+                if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", arg): continue
+                alloc_re = re.compile(rf"\b{re.escape(arg)}\s*=\s*(?:nought|malloc|calloc|resized)\s*\(")
+                if not alloc_re.search(pre): continue
+                free_m = re.search(rf"\bfree\s*\(\s*{re.escape(arg)}\s*\)", tail)
+                if not free_m: continue
+                between = tail[:free_m.start()]
+                if not re.search(rf"\b{re.escape(arg)}\b", between):
+                    findings.append(f"{oid}: telemetry-only call '{csym}' — buffer '{arg}' freed unread in {rel}:{lineno}")
+    return findings
+
+
 def main() -> int:
-    errors, text = [], OBL_DOC.read_text(encoding="utf-8")
+    strict_causal = "--allow-causal-warn" not in sys.argv[1:]
+    errors, causal_warns, text = [], [], OBL_DOC.read_text(encoding="utf-8")
     pblob = "\n".join((ROOT / p).read_text(encoding="utf-8", errors="ignore") for p in ("programs/face_read.c", "programs/athena.c", "programs/panel.c"))
     all_f = sorted(glob.glob(str(ROOT / "src/*/*.c"))) + sorted(glob.glob(str(ROOT / "src/*/*.h"))) + [str(ROOT / p) for p in PROD_ROOTS]
     blobs = {str(Path(p).relative_to(ROOT)): Path(p).read_text(encoding="utf-8", errors="ignore") for p in all_f}
@@ -95,6 +166,8 @@ def main() -> int:
             if tsym != "-" and tsym not in pblob: errors.append(f"{oid}: test '{tsym}' missing in programs/")
             if st in ("WIRED_LIVE", "MULTIMODAL_LIVE") and (cf not in preach or (csym not in pfn_names and csym not in ptoks)):
                 errors.append(f"{oid}: claimed {st} but '{csym}' in {cf} is not production-reachable")
+            if st in ("WIRED_LIVE", "MULTIMODAL_LIVE") and csym != "-":
+                causal_warns.extend(audit_causal_honesty(oid, csym, clean))
 
     org_rows, reg, ocnt = parse_table(text, "<!-- OBLIGATION_ORGANS_START -->", "<!-- OBLIGATION_ORGANS_END -->"), set(), {}
     for row in org_rows:
@@ -115,12 +188,18 @@ def main() -> int:
     if errors:
         for e in errors: print(f"OBLIGATION_FAIL: {e}", file=sys.stderr)
         return 1
+    if causal_warns:
+        tag = "OBLIGATION_FAIL" if strict_causal else "OBLIGATION_WARN"
+        for w in causal_warns: print(f"{tag}: {w}", file=sys.stderr)
+        if strict_causal:
+            return 1
     cr = len([f for f in preach if f.startswith("src/") and f.endswith(".c")])
     print(f"OBLIGATION_CHECK lean={len(lean_rows)} (live={cnt.get('WIRED_LIVE',0)} inst={cnt.get('INSTRUMENTED',0)} "
-          f"s40={cnt.get('SCHEDULED_S40',0)} pruned={cnt.get('NON_ISOMORPHIC_PRUNED',0)}) "
+          f"e2={cnt.get('SCHEDULED_E2',0)} pruned={cnt.get('NON_ISOMORPHIC_PRUNED',0)}) "
           f"organs={len(reg)}/{len(actual_c)} (live={ocnt.get('WIRED_LIVE',0)} mm={ocnt.get('MULTIMODAL_LIVE',0)} "
-          f"inst={ocnt.get('INSTRUMENTED',0)} s40={ocnt.get('SCHEDULED_S40',0)} lab={ocnt.get('LAB_ONLY',0)} "
-          f"dorm={ocnt.get('DORMANT_OR_WRITE_ONLY',0)}) prod_reach={cr}/{len(actual_c)} prod_fns={len(pfns)} ok=1")
+          f"inst={ocnt.get('INSTRUMENTED',0)} e2={ocnt.get('SCHEDULED_E2',0)} lab={ocnt.get('LAB_ONLY',0)} "
+          f"dorm={ocnt.get('DORMANT_OR_WRITE_ONLY',0)}) prod_reach={cr}/{len(actual_c)} prod_fns={len(pfns)} "
+          f"causal_warn={len(causal_warns)} ok=1")
     return 0
 
 

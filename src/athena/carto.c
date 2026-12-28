@@ -302,6 +302,7 @@ void carto_attach(Carto *c, Holarchy *h) {
     c->h = h;
     c->captured = false;
     c->have_places = false;
+    c->have_h = false;
     h->lv[0].m.stage_traced = on_stage;
     h->lv[0].m.stage_trace_self = c;
 }
@@ -328,6 +329,8 @@ void carto_begin_passage(Carto *c, const Holarchy *h) {
     c->captured = false;
     c->last_n_places = h ? h->lv[0].m.n_places : 0;
     c->have_places = h != NULL;
+    c->last_h_q16 = 0;
+    c->have_h = false;
 }
 
 static void record_mobility(CartoMobility *m, size_t flow, size_t arc, bool has_arc, size_t wave, size_t phase) {
@@ -394,13 +397,20 @@ void carto_step_truth(Carto *c, const Holarchy *h, size_t y, size_t prev_phase) 
 
     if (y != NONE) {
         record_mobility(&c->sum.mob, flow_y, arc_y, true, wave, prev_phase);
-        if (c->have_places) {
-            if (m->n_places > c->last_n_places) c->sum.mob.ans_pushes[reg] += m->n_places - c->last_n_places;
-            else if (c->last_n_places > m->n_places) c->sum.mob.ans_pops[reg] += c->last_n_places - m->n_places;
-        }
-        c->last_n_places = m->n_places;
-        c->have_places = true;
     }
+    if (c->have_places) {
+        if (m->n_places > c->last_n_places) {
+            size_t d = m->n_places - c->last_n_places;
+            c->sum.mob.ans_pushes[reg] += d;
+            cm->ans_push_live += d;
+        } else if (c->last_n_places > m->n_places) {
+            size_t d = c->last_n_places - m->n_places;
+            c->sum.mob.ans_pops[reg] += d;
+            cm->ans_pop_live += d;
+        }
+    }
+    c->last_n_places = m->n_places;
+    c->have_places = true;
 
     cm->steps++;
     if (py != NONE) cm->truth_steps++;
@@ -416,6 +426,12 @@ void carto_step_truth(Carto *c, const Holarchy *h, size_t y, size_t prev_phase) 
         size_t hy = bits_q16_of(arc_y, wave);
         cm->realized_h_sum_q16 += hy;
         cm->realized_h_sq_sum_q16 += (size_t)(((CartoWide)hy * hy) >> HOLD_FRACTION);
+        if (c->have_h) {
+            if (hy < c->last_h_q16) cm->closure_gain_q16 += c->last_h_q16 - hy;
+            else if (hy > c->last_h_q16) cm->closure_loss_q16 += hy - c->last_h_q16;
+        }
+        c->last_h_q16 = hy;
+        c->have_h = true;
     }
 
     /* Whole-step mouth warp TV(flow, final_drive) and realized help/harm. */
@@ -578,6 +594,10 @@ void carto_merge(CartoSummary *dst, const CartoSummary *src) {
     dc->realized_h_sq_sum_q16 += sc->realized_h_sq_sum_q16;
     dc->frust3_steps += sc->frust3_steps;
     dc->frust3_triples += sc->frust3_triples;
+    dc->closure_gain_q16 += sc->closure_gain_q16;
+    dc->closure_loss_q16 += sc->closure_loss_q16;
+    dc->ans_push_live += sc->ans_push_live;
+    dc->ans_pop_live += sc->ans_pop_live;
 }
 
 static size_t wave_milli_per(size_t hi, size_t lo, size_t denom, size_t wave) {
@@ -648,6 +668,14 @@ void carto_write_tsv(const CartoSummary *s, FILE *out, const char *label) {
                 label, q16_milli_per(c->mu_sum_q16, c->steps),
                 q16_milli_per(e_I, 1), q16_milli_per(var_mu, 1), q16_milli_per(var_h, 1), save_pm);
         fprintf(out, "FRUST3\t%s\tsteps=%zu\ttriples=%zu\n", label, c->frust3_steps, c->frust3_triples);
+        size_t cg = c->closure_gain_q16, cl = c->closure_loss_q16;
+        bool net_pos = cg >= cl;
+        fprintf(out, "CARTO_FUN\t%s\tclosure_gain_mb=%zu\tclosure_loss_mb=%zu\tnet_closure_mb=%s%zu"
+                     "\tans_push_live=%zu\tans_pop_live=%zu\n",
+                label, q16_milli_per(cg, c->truth_steps), q16_milli_per(cl, c->truth_steps),
+                net_pos ? "+" : "-",
+                q16_milli_per(net_pos ? cg - cl : cl - cg, c->truth_steps),
+                c->ans_push_live, c->ans_pop_live);
     }
 
     for (size_t a = 0; a < CARTO_ORGANS; a++) {

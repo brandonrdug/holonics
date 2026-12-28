@@ -4903,6 +4903,96 @@ static void check_stage40(bool use_card) {
     card_close(card);
 }
 
+static bool e2_world_cb(const void *ctx, const unsigned char *pr, size_t pl,
+                        const unsigned char *dr, size_t dl,
+                        unsigned char *wout, size_t wcap, size_t *wlen, bool *closed) {
+    (void)ctx, (void)pr, (void)pl;
+    const char *want = "1230";
+    size_t wl = 4;
+    bool ok = dl >= wl && !memcmp(dr, want, wl);
+    *closed = ok;
+    if (ok) { *wlen = 0; return true; }
+    if (wl > wcap) wl = wcap;
+    memcpy(wout, want, wl);
+    *wlen = wl;
+    return true;
+}
+
+/* Epoch 2 unified integration check: CoupledJoint (Cayley + relabel), PinStack, answered-act play,
+ * and Microscopy v3 (GEOM_NORMAL / GEOM_LOCK). */
+static void check_epoch2(bool use_card) {
+    const char *why = "";
+    Card *card = use_card ? card_open(&why) : card_here();
+    if (!card) refuse(why);
+    Crew *crew = crew_open(2);
+    Made made = {.levels = 2, .places = 1, .kinds = 8, .first = 0, .sight = false, .bound = true};
+
+    /* 1. CoupledJoint: Cayley S4 1-move + chart-equivariant relabelling + answered-act play */
+    Athena a;
+    athena_init(&a, crew, card, made), athena_know(&a, NULL, NULL);
+    const char *cay[] = {
+        "S=0123 M=U -> 1230\n", "S=1230 M=U -> 2301\n", "S=2301 M=U -> 3012\n", "S=3012 M=U -> 0123\n",
+        "S=0132 M=U -> 1320\n", "S=1320 M=U -> 3201\n", "S=0213 M=U -> 2130\n", "S=2130 M=U -> 1302\n",
+        "S=0123 M=F -> 1023\n", "S=1023 M=F -> 0123\n", "S=2301 M=F -> 3201\n", "S=3201 M=F -> 2301\n",
+        "S=0132 M=F -> 1032\n", "S=1032 M=F -> 0132\n", "S=0213 M=F -> 2013\n", "S=2013 M=F -> 0213\n"
+    };
+    for (size_t rep = 0; rep < 3; rep++)
+        for (size_t i = 0; i < sizeof cay / sizeof *cay; i++)
+            for (const char *p = cay[i]; *p; p++) athena_hear(&a, (unsigned char)*p);
+    athena_weigh(&a);
+    if (!a.joint.laws_perm) refuse("epoch2: CoupledJoint failed to discover Cayley permutation law");
+    holarchy_ask(&a.h, true), holarchy_reset(&a.h);
+    const char *q_rel = "S=abcd M=U -> ";
+    for (const char *p = q_rel; *p; p++) athena_hear(&a, (unsigned char)*p);
+    char got[5] = {0};
+    for (size_t k = 0; k < 4; k++) {
+        size_t y = athena_say(&a);
+        if (y == NONE) refuse("epoch2: premature EOF on relabelled Cayley query");
+        got[k] = (char)y;
+    }
+    if (memcmp(got, "bcda", 4)) refuse("epoch2: CoupledJoint failed chart-equivariant relabelled S=abcd M=U");
+    holarchy_ask(&a.h, false);
+
+    /* 2. Answered-act play (L30_PLAY_ANSWERED_ACT) with concrete world consequence w = W(d) */
+    const unsigned char *prs[1] = {(const unsigned char *)"S=0123 M=U -> "};
+    size_t pls[1] = {14};
+    AthenaAnsweredStats as = {0};
+    athena_play_answered(&a, prs, pls, 1, 2, 8, false, e2_world_cb, NULL, &as);
+    if (!as.prompts || (!as.closed_exact && !as.answered_updates))
+        refuse("epoch2: athena_play_answered produced neither exact closure nor world update");
+
+    /* 3. Microscopy v3: GEOM_NORMAL detects negative I_3 on pure (a, b, a^b) XOR triples + GEOM_LOCK */
+    unsigned char xor_buf[1536];
+    size_t x = 1, yv = 3;
+    for (size_t i = 0; i < 512; i++) {
+        x = (x + 5) & 15;
+        yv = (yv + 7 + (i >> 4)) & 15;
+        xor_buf[i * 3] = (unsigned char)x;
+        xor_buf[i * 3 + 1] = (unsigned char)yv;
+        xor_buf[i * 3 + 2] = (unsigned char)(x ^ yv);
+    }
+    GeomNormal gn = {0};
+    geom_audit_normal(xor_buf, sizeof xor_buf, &gn);
+    if (!gn.n_bytes || !gn.lonib_i3_12_neg || !gn.lonib_i3_12_mag_q16)
+        refuse("epoch2: GEOM_NORMAL failed to detect negative 3-way synergy I_3 < 0");
+    size_t u_seq[64];
+    for (size_t i = 0; i < 64; i++) u_seq[i] = i % 5;
+    GeomLock gl = {0};
+    geom_audit_lock(u_seq, 64, &gl);
+    if (!gl.returns_total || gl.dom_lag1 != 5) refuse("epoch2: GEOM_LOCK failed period-5 detection");
+
+    /* 4. PinStack lifecycle & copy safety */
+    PinStack ps, ps2;
+    pin_stack_init(&ps), pin_stack_init(&ps2);
+    pin_stack_observe(&ps, &a, (unsigned char)'(', true);
+    pin_stack_copy(&ps2, &ps);
+    if (ps2.reply_syms != ps.reply_syms) refuse("epoch2: pin_stack_copy mismatch");
+    pin_stack_free(&ps2), pin_stack_free(&ps);
+
+    athena_free(&a);
+    crew_close(crew), card_close(card);
+}
+
 int main(int argc,char **argv) {
     if (argc==3 && !strcmp(argv[1],"check") && !strcmp(argv[2],"card")) {
         check_stage9c(true);
@@ -4920,6 +5010,7 @@ int main(int argc,char **argv) {
         check_stage36(true);
         check_stage37(true);
         check_stage40(true);
+        check_epoch2(true);
         return 0;
     }
     if (argc==2 && !strcmp(argv[1],"check")) {
@@ -4949,6 +5040,7 @@ int main(int argc,char **argv) {
         check_stage36(false);
         check_stage37(false);
         check_stage40(false);
+        check_epoch2(false);
         return 0;
     }
     if (argc<3 || argc>3+LAWS)

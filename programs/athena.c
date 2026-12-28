@@ -202,10 +202,18 @@ static void run_new(const char *dir) {
 /* Where a segment that would end at `at` ends: at the line's end after it where one comes within a place's share, else at `at`.
  * The books of f4 are 780 MB of one line, and a segment that waited for its end held a gigabyte: 64,019 moments, past a run's 30
  * minutes. */
-static size_t segment_end(const unsigned char *buf, size_t n, size_t at, size_t share) {
+static size_t segment_end(const Athena *a, const unsigned char *buf, size_t n, size_t at, size_t share) {
+    if (!a || !at || at >= n) return at;
+    bool use_learned = a->reg.settled || a->reg.any || a->line != 0;
+    if (!use_learned) return at;
     size_t to = at;
-    while (to < n && to - at < share && buf[to - 1] != '\n') to++;
-    return to < n && buf[to - 1] != '\n' ? at : to;
+    while (to < n && to - at < share) {
+        size_t sym = (size_t)buf[to - 1];
+        if ((a->line && sym == a->line) || athena_is_learned_rest(a, sym)) return to;
+        to++;
+    }
+    size_t sym = to < n ? (size_t)buf[to - 1] : 0;
+    return (to < n && !((a->line && sym == a->line) || athena_is_learned_rest(a, sym))) ? at : to;
 }
 
 /* FILE heard from where her ledger left it (a file heard whole, from its first again; one: none such, and only the next
@@ -231,7 +239,7 @@ static size_t hear_file(Athena *a, const char *dir, const char *path, size_t mos
     signal(SIGINT, stop), signal(SIGTERM, stop);
     for (; from < n && !atomic_load(&stopping) && heard < most; k++) {
         size_t to = n - from > each ? from + each : n;
-        to = segment_end(buf, n, to, P);
+        to = segment_end(a, buf, n, to, P);
         size_t seg_len = to - from;
         size_t next_acc = since_save ? *since_save + seg_len : each;
         bool will_save = (most == 1) || (next_acc >= each) || (to >= n && save_end);
@@ -422,7 +430,29 @@ static bool play_tsv_judge(const void *ctx, const unsigned char *pr, size_t pl, 
     return false;
 }
 
-static void run_play(const char *dir, const char *tsv_path, size_t k_cand, size_t max_reply) {
+static bool play_tsv_world(const void *ctx, const unsigned char *pr, size_t pl,
+                           const unsigned char *draft, size_t dl,
+                           unsigned char *world_out, size_t world_cap,
+                           size_t *world_len, bool *closed_out) {
+    const PlayTsvJudge *j = ctx;
+    if (world_len) *world_len = 0;
+    if (closed_out) *closed_out = false;
+    for (size_t i = 0; i < j->n; i++) {
+        if (pl == j->plens[i] && !memcmp(pr, j->prompts[i], pl)) {
+            if (dl >= j->wlens[i] && !memcmp(draft, j->wants[i], j->wlens[i])) {
+                if (closed_out) *closed_out = true;
+                return true;
+            }
+            size_t copy_n = j->wlens[i] < world_cap ? j->wlens[i] : world_cap;
+            if (world_out && copy_n) memcpy(world_out, j->wants[i], copy_n);
+            if (world_len) *world_len = copy_n;
+            return false;
+        }
+    }
+    return false;
+}
+
+static void run_play(const char *dir, const char *tsv_path, size_t k_cand, size_t max_reply, bool answered) {
     static Athena a;
     loaded(&a, dir);
     FILE *f = fopen(tsv_path, "rb");
@@ -448,11 +478,19 @@ static void run_play(const char *dir, const char *tsv_path, size_t k_cand, size_
     }
     fclose(f), free(line);
     PlayTsvJudge j = {(const unsigned char *const *)wts, wls, (const unsigned char *const *)prs, pls, np};
-    AthenaHolarchyPlayStats ps = {0};
-    athena_play_holarchy(&a, (const unsigned char *const *)prs, pls, np, k_cand, max_reply, true, play_tsv_judge, &j, &ps);
-    printf("athena play: prompts=%zu candidates=%zu accepted=%zu rejected=%zu committed=%zu stopped=%zu verified=%zu\n",
-           ps.prompts, ps.candidates, ps.accepted, ps.rejected, ps.committed_syms, ps.stopped_by_face, a.n_verified);
-    if (ps.committed_syms) saved(&a, dir);
+    if (answered) {
+        AthenaAnsweredStats as = {0};
+        athena_play_answered(&a, (const unsigned char *const *)prs, pls, np, k_cand, max_reply, true, play_tsv_world, &j, &as);
+        printf("athena play answered: prompts=%zu drafts=%zu closed=%zu updated=%zu committed=%zu gamma0=%zu delta_lnz_q16=%zu verified=%zu\n",
+               as.prompts, as.drafts, as.closed_exact, as.answered_updates, as.committed_syms, as.gamma_zero_halts, as.delta_lnz_q16, a.n_verified);
+        if (as.committed_syms || as.answered_updates || as.closed_exact) saved(&a, dir);
+    } else {
+        AthenaHolarchyPlayStats ps = {0};
+        athena_play_holarchy(&a, (const unsigned char *const *)prs, pls, np, k_cand, max_reply, true, play_tsv_judge, &j, &ps);
+        printf("athena play: prompts=%zu candidates=%zu accepted=%zu rejected=%zu committed=%zu stopped=%zu verified=%zu\n",
+               ps.prompts, ps.candidates, ps.accepted, ps.rejected, ps.committed_syms, ps.stopped_by_face, a.n_verified);
+        if (ps.committed_syms) saved(&a, dir);
+    }
     for (size_t i = 0; i < np; i++) free(prs[i]), free(wts[i]);
     free(prs), free(wts), free(pls), free(wls), athena_free(&a);
 }
@@ -549,6 +587,9 @@ static void run_status(const char *dir) {
     if (a.h.cosets.n_cosets)
         printf("cosets: %zu leaves, %zu anchors, %zu units mapped, surplus %zu (Q16 bits)\n",
                a.h.cosets.n_cosets, a.h.cosets.n_anchors, a.h.cosets.n_units, a.h.cosets.surplus_q16);
+    printf("joint: frames=%zu laws_perm=%zu laws_alu=%zu laws_action=%zu hits=%zu tries=%zu\n",
+           a.joint.frames, a.joint.laws_perm, a.joint.laws_alu, a.joint.laws_action,
+           a.joint.hits, a.joint.tries);
     printf("returns: %zu predictions, %zu correct, %zu distinctions, %zu contacts, %zu roles; entrances: %zu distinctions, peak %zu\n",
            a.reg.offered,a.reg.arrived,a.reg.condition.address.n_nodes,a.reg.cross.n_nodes,
            a.reg.role.address.n_nodes,a.entrances.rate.address.n_nodes,a.entrances.peak);
@@ -927,13 +968,20 @@ int main(int argc, char **argv) {
         }
         run_say(argv[2], pr, n_say, k_beam);
     }
-    else if (argc >= 4 && argc <= 6 && !strcmp(argv[1], "play")) {
+    else if (argc >= 4 && argc <= 7 && !strcmp(argv[1], "play")) {
         size_t k_c = 4, m_r = 64;
+        bool answered = false;
+        const char *tsv = argv[3];
+        if (!strncmp(tsv, "answered=", 9)) {
+            answered = true;
+            tsv = tsv + 9;
+        }
         for (int i = 4; i < argc; i++) {
             if (!strncmp(argv[i], "k=", 2)) k_c = strtoull(argv[i] + 2, NULL, 10);
             else if (!strncmp(argv[i], "max=", 4)) m_r = strtoull(argv[i] + 4, NULL, 10);
+            else if (!strcmp(argv[i], "answered") || !strcmp(argv[i], "answered=1")) answered = true;
         }
-        run_play(argv[2], argv[3], k_c, m_r);
+        run_play(argv[2], tsv, k_c, m_r, answered);
     }
     else if (argc == 3 && !strcmp(argv[1], "talk")) run_talk(argv[2]);
     else if (argc == 3 && !strcmp(argv[1], "status")) run_status(argv[2]);

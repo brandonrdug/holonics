@@ -2906,23 +2906,15 @@ static void spawn_base_all(Steps *s, size_t z, size_t r, size_t trigger, const s
 static void reveal_new(Steps *s, size_t z, const size_t *seg, size_t n, size_t i) {
     size_t K = s->kinds, bound = hold_places(s->heard), first;
     Reveals *pair = pair_of(s, z, seg[i]);
-    size_t lo, cap_p = bound * bound;
+    size_t lo;
     if (known_at(pair, seg, n, &lo)) return; /* a stretch heard before says nothing new, and her contexts know it too */
-    bool need_mark = false;
-    if (pair->n_passages >= cap_p && foretelling(s, pair, bound)) {
-        for (size_t at = 0; at <= i && !need_mark; at++)
-            if (!pair_has_base(s, pair, at ? seg[at - 1] : K)) need_mark = true;
-    }
-    bool stored = pair->n_passages < cap_p || !foretelling(s, pair, bound) || need_mark;
-    if (stored) {
-        pair->passage = room_for(pair->passage, &pair->passages_cap, pair->n_passages + 1, sizeof *pair->passage);
-        memmove(pair->passage + lo + 1, pair->passage + lo, (pair->n_passages - lo) * sizeof *pair->passage);
-        pair->passage[lo] = (Passage){nought(n, sizeof *seg), n}, memcpy(pair->passage[lo].sym, seg, n * sizeof *seg), pair->n_passages++;
-        if (pair->n_passages > cap_p && !foretelling(s, pair, bound)) { /* past the places squared in stretches: some try
-                                                                         * of theirs must be foretelling */
-            pair_ends(s, z, seg[i]);
-            return;
-        }
+    pair->passage = room_for(pair->passage, &pair->passages_cap, pair->n_passages + 1, sizeof *pair->passage);
+    memmove(pair->passage + lo + 1, pair->passage + lo, (pair->n_passages - lo) * sizeof *pair->passage);
+    pair->passage[lo] = (Passage){nought(n, sizeof *seg), n}, memcpy(pair->passage[lo].sym, seg, n * sizeof *seg), pair->n_passages++;
+    if (pair->n_passages > bound * bound && !foretelling(s, pair, bound)) { /* past the places squared in stretches: some try
+                                                                             * of theirs must be foretelling */
+        pair_ends(s, z, seg[i]);
+        return;
     }
     const size_t *label = seg + i + 1;
     size_t ln = n - i - 1;
@@ -2971,7 +2963,7 @@ static void reveal_new(Steps *s, size_t z, const size_t *seg, size_t n, size_t i
         h++, n_marks = h;
     }
     lessons_learned(&ls);
-    if (stored) spawn_base_all(s, z, seg[i], lo, promote, n_promote);
+    spawn_base_all(s, z, seg[i], lo, promote, n_promote);
     for (size_t h = 0; h < n_marks; h++) {
         size_t m = marks[h];
         if (!placed_blocked(s, pair_seen(s, z, seg[i]), m)) continue;
