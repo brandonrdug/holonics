@@ -50,7 +50,9 @@ Statuses: `WIRED_LIVE` (production-reachable & causally active), `MULTIMODAL_LIV
 | src/holarchy/actions.c | DORMANT_OR_WRITE_ONLY | Lab operator composition (prod-banned) |
 | src/holarchy/exposure.c | WIRED_LIVE | Adaptive exposure clocks & warrants (`Registers`) |
 | src/holarchy/holarchy.c | WIRED_LIVE | Multi-level Holarchy, Registers, Lending, organic growth |
+| src/holarchy/joint.c | SCHEDULED_E2 | Epoch 2 `CoupledJoint` Cayley action, positional move & bit-plane organ (Track T2) |
 | src/holarchy/locale.c | WIRED_LIVE | Prompt-relative locale & `locale_veto_drive` (`Resonance.mu_unit`) |
+| src/holarchy/pins.c | SCHEDULED_E2 | Epoch 2 `PinStack` Hodge/DtN closed-mode & mutual-loss circulation (Track T3) |
 | src/holarchy/prerequisites.c | DORMANT_OR_WRITE_ONLY | Lab prerequisite discovery (prod-banned) |
 | src/holarchy/recurrence.c | WIRED_LIVE | Dirichlet multi-lag recurrence (`Registers`) |
 | src/holarchy/resonance.c | WIRED_LIVE | `FiberedResonance` (prompt-anchored macro-basin anti-poisoning, `doobTrie_harmonic`) |

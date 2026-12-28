@@ -139,7 +139,14 @@ typedef struct {
     bool target_dirty;        /* lazy recompute flag: avoids running live_trace during bulk hearing */
     size_t emp_obs, emp_sw;   /* live empirical scattering observations & wall switches */
 
-    /* Read-only telemetry */
+    /* Read-only telemetry & Epoch 2 Flock / closed-mode pin integration */
+    bool use_coset_m;         /* Epoch 2: unify quot_m with h->coset_m (zero duplicate quotient Simplex) */
+    size_t *pin_macro;        /* [M] non-decaying closed-mode harmonic pin amplitudes across intervening bytes */
+    size_t pin_macro_n;
+    size_t pin_macro_cap;
+    size_t flock_steps;       /* steps resolved via L18 precision-weighted Pythagorean Flock consensus */
+    size_t flock_jsd_sum_q16; /* cumulative Flock mutual-loss JSD_pi(p) in Q16 bits */
+    size_t l_tpow_min_q16;    /* minimum inter-level impedance power transmission Tpow (Q16) */
     size_t steps_applied;
     size_t contact_hits;
     size_t upper_hits;

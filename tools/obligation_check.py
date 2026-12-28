@@ -8,7 +8,7 @@ ROOT, OBL_DOC = Path(__file__).resolve().parent.parent, Path(__file__).resolve()
 PROD_ROOTS = ("programs/athena.c", "programs/panel.c")
 VALID_STATUSES = {
     "WIRED_LIVE", "MULTIMODAL_LIVE", "INSTRUMENTED", "LAB_ONLY", "DORMANT_OR_WRITE_ONLY",
-    "SCHEDULED_S35", "SCHEDULED_S36", "SCHEDULED_S37", "SCHEDULED_S40", "NON_ISOMORPHIC_PRUNED",
+    "SCHEDULED_S35", "SCHEDULED_S36", "SCHEDULED_S37", "SCHEDULED_S40", "SCHEDULED_E2", "NON_ISOMORPHIC_PRUNED",
 }
 _ID_RE = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]*\b")
 _CMT_RE = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)

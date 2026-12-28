@@ -119,9 +119,43 @@ typedef struct {
     size_t p_within_I_q16, p_between_var_mu_q16, p_realized_var_h_q16, p_adaptive_save_pm;
 } GeomContour;
 
+/* G7 (Epoch 2): Multi-radix Normality, Cut-Current Defect & Signed 3-Way Synergy I_3 (NormalPhases, WindowTest). */
+typedef struct {
+    size_t n_bytes;
+    size_t byte_h1_q16;                   /* 1-byte marginal entropy H_1 in Q16 bits (max 8 * 2^16) */
+    size_t cut_defect_q16;                /* max normalized cut-current |N*C(aw)-C(a)C'(w)|/N^2 in Q16 */
+    size_t bit_h1_q16[GEOM_TRACE_N];      /* per-bit-plane H_1 in Q16 bits (8 bit-planes) */
+    size_t lag_mi_q16[GEOM_TRACE_N];      /* lag-tau mutual information for tau in {1,2,4,8,16,32,64,128} */
+    size_t nib_i3_12_mag_q16;             /* |I_3(nib_t; nib_{t+1}; nib_{t+2})| in Q16 bits */
+    bool nib_i3_12_neg;                   /* true => synergistic (I_3 < 0) */
+    size_t nib_i3_24_mag_q16;             /* |I_3(nib_t; nib_{t+2}; nib_{t+4})| in Q16 bits */
+    bool nib_i3_24_neg;
+    size_t lonib_i3_12_mag_q16;           /* low-nibble 3-way |I_3| in Q16 bits */
+    bool lonib_i3_12_neg;
+} GeomNormal;
+
+/* G8 (Epoch 2): Counterfactual Prompt-Swap Persistence d_TV(tau) across 8 dyadic taps {0,1,3,7,15,31,63,127}. */
+typedef struct {
+    size_t n_taps;
+    size_t taps[GEOM_TRACE_N];
+    size_t raw_tv_q16[GEOM_TRACE_N];      /* bare L0 Simplex d_TV(tau) in Q16 */
+    size_t res_tv_q16[GEOM_TRACE_N];      /* full Holarchy + Resonance d_TV(tau) in Q16 */
+} GeomPersist;
+
+/* G9 (Epoch 2): Return-Period Entropy & Rational Mode-Locking Diagnostics. */
+typedef struct {
+    size_t n_units;
+    size_t returns_total;
+    size_t ret_h_q16;                     /* return-lag Shannon entropy H(tau) in Q16 bits */
+    size_t lock_le4_q16;                  /* fraction of returns with lag <= 4 in Q16 */
+    size_t dom_lag1, dom_lag2;            /* two dominant return lags */
+    size_t dom_p, dom_q;                  /* Farey convergent of dom_lag1 / dom_lag2 */
+} GeomLock;
+
 typedef struct {
     GeomHodge hodge_macro;
     GeomHodge hodge_coset;
+    GeomHodge hodge_sparse;
     GeomDtN dtn_sheets;
     GeomFaceKunneth face_macro;
     GeomFaceKunneth face_coset;
@@ -129,6 +163,9 @@ typedef struct {
     GeomZeta zeta_coset;
     GeomAdelic adelic;
     GeomContour contour;
+    GeomNormal normal;
+    GeomPersist persist;
+    GeomLock lock;
 } GeomReport;
 
 /* Unit-testable zero-float primitives (locked against Lean 4 theorems in face_read.c). */
@@ -143,6 +180,11 @@ void geom_farey_convergent(size_t num, size_t den, size_t max_q, size_t *p_out, 
 void geom_audit_state(const Athena *a, GeomReport *out);
 void geom_audit_passage(Athena *a, const unsigned char *prompt, size_t plen,
                         const unsigned char *cont, size_t clen, GeomContour *io_contour);
+void geom_audit_normal(const unsigned char *buf, size_t n, GeomNormal *out);
+void geom_audit_persist(Athena *a, const unsigned char *pr_a, size_t la,
+                        const unsigned char *pr_b, size_t lb,
+                        const unsigned char *neutral, size_t ln, GeomPersist *out);
+void geom_audit_lock(const size_t *units, size_t n, GeomLock *out);
 void geom_audit_write_tsv(const GeomReport *r, FILE *out, const char *label);
 
 #endif

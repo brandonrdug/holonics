@@ -2385,3 +2385,14 @@ size_t athena_play_sparse_upper(Athena *a, size_t n_fibers, size_t steps, size_t
     if (!a->card) card_close(fc);
     return valid;
 }
+
+/* Epoch 2.0 contract stub for answered-act play (implemented in Track T1). */
+void athena_play_answered(Athena *a,
+                          const unsigned char *const *prompts, const size_t *prompt_lens,
+                          size_t n_prompts, size_t k_candidates, size_t max_reply,
+                          bool reweigh, AthenaWorldReturn world, const void *world_ctx,
+                          AthenaAnsweredStats *stats_out) {
+    (void)a, (void)prompts, (void)prompt_lens, (void)n_prompts, (void)k_candidates;
+    (void)max_reply, (void)reweigh, (void)world, (void)world_ctx;
+    if (stats_out) *stats_out = (AthenaAnsweredStats){0};
+}

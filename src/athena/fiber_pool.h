@@ -174,4 +174,26 @@ void athena_play_holarchy(struct Athena *a, const unsigned char *const *prompts,
 /* Stage 37: Live sparse GPU/CPU field.card.c free rollout on Athena's higher-level unit Simplex (lv[1].m). */
 size_t athena_play_sparse_upper(struct Athena *a, size_t n_fibers, size_t steps, size_t *out_units);
 
+/* Epoch 2 (L30_PLAY_ANSWERED_ACT: AnsweredAct.lean + HolonicWorldReturnDeposit.lean):
+ * Concrete world-consequence channel w = W(d). Given prompt and draft reply d, writes the concrete
+ * world consequence w into world_out[0..world_cap), setting *world_len and *closed_out (true iff
+ * reflection Gamma = 0). Deposits paired (d, w) evidence with zero self-credit and zero discarded misses. */
+typedef bool (*AthenaWorldReturn)(const void *ctx,
+                                  const unsigned char *prompt, size_t n_prompt,
+                                  const unsigned char *draft, size_t n_draft,
+                                  unsigned char *world_out, size_t world_cap,
+                                  size_t *world_len, bool *closed_out);
+
+typedef struct {
+    size_t prompts, drafts, closed_exact, answered_updates;
+    size_t committed_syms, field_steps, gamma_zero_halts;
+    size_t delta_lnz_q16;
+} AthenaAnsweredStats;
+
+void athena_play_answered(struct Athena *a,
+                          const unsigned char *const *prompts, const size_t *prompt_lens,
+                          size_t n_prompts, size_t k_candidates, size_t max_reply,
+                          bool reweigh, AthenaWorldReturn world, const void *world_ctx,
+                          AthenaAnsweredStats *stats_out);
+
 #endif

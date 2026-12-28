@@ -14,6 +14,8 @@
 #define ATHENA_H
 
 #include "holarchy/holarchy.h"
+#include "holarchy/joint.h"
+#include "holarchy/pins.h"
 #include "athena/carto.h"
 #include "athena/fiber_pool.h"
 #include "ring/ring.h"
@@ -79,9 +81,10 @@ typedef struct Athena {
     size_t mem_q_len;
     Cadence entrances;
     UnitAge unit_age;              /* Stage 35: crossing-clock dyadic lag-law knower (recall.c) */
+    CoupledJoint joint;            /* Epoch 2: coupled-joint Cayley action, positional move & bit-plane organ */
     CartoMobility hear_mob;        /* zero-extra-PCIe stratified mobility of the last bulk hearing */
     unsigned char *verified_buf;   /* Stage 40: PROV_EXTERNAL verified-skill consolidation ring */
-    size_t *verified_off, n_verified, verified_bytes, verified_cap, verified_off_cap;
+    size_t *verified_off, n_verified, verified_consolidated, verified_bytes, verified_cap, verified_off_cap;
     bool consolidating;
 } Athena;
 
@@ -103,7 +106,8 @@ void athena_hear_places(Athena *a, const unsigned char *world, size_t bulk);
 
 /* Her state written whole to `path` (beside it first, then renamed over it, so a state is never torn): a format word, what she is
  * made with, then every organ; and read back into an Athena made and known as she was. A state of another format is refused. */
-#define ATHENA_FORMAT "athena-state-e" /* Stage 35: unified UnitAge + symmetric Membrane/Cohorts/Alignment + Lean Resonance */
+#define ATHENA_FORMAT "athena-state-f" /* Epoch 2: CoupledJoint Cayley/bit-plane organ + unified PinStack/Flock */
+#define ATHENA_STATEE "athena-state-e" /* readable, Stage 35-40 format (st_s38_unified) */
 #define ATHENA_STATED "athena-state-d" /* readable, Stage 25-34 format (st_2g / st_4g / st_5g) */
 #define ATHENA_STATEC "athena-state-c" /* legacy Stage 21-24 format */
 #define ATHENA_STATEB "athena-state-b" /* readable, Stage 20 concurrency-agnostic elastic FiberPool state */

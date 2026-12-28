@@ -4965,7 +4965,8 @@ int main(int argc,char **argv) {
     char version[sizeof ATHENA_FORMAT];
     size_t m[7];
     if (!f || fread(version,1,sizeof version,f)!=sizeof version ||
-        (memcmp(version,ATHENA_FORMAT,sizeof version) && memcmp(version,ATHENA_STATED,sizeof version) &&
+        (memcmp(version,ATHENA_FORMAT,sizeof version) && memcmp(version,ATHENA_STATEE,sizeof version) &&
+         memcmp(version,ATHENA_STATED,sizeof version) &&
          memcmp(version,ATHENA_STATEC,sizeof version) &&
          memcmp(version,ATHENA_STATEB,sizeof version) && memcmp(version,ATHENA_STATEA,sizeof version) &&
          memcmp(version,ATHENA_STATE9,sizeof version) &&

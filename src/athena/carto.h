@@ -103,6 +103,11 @@ typedef struct {
     /* Exact 3-chart frustration witnesses (ChartSubmodularity.three_lines_frustration_witness). */
     size_t frust3_steps;                /* steps with >= 1 frustrated organ triple (<v_a,v_b>,<v_b,v_c>,<v_c,v_a> < 0) */
     size_t frust3_triples;              /* total frustrated triples across steps */
+    /* Epoch 2 CARTO_FUN: loop-closure rate d ln Z / dt & live ANS stack telemetry. */
+    size_t closure_gain_q16;            /* cumulative positive surprise drop (closure gain) in Q16 bits */
+    size_t closure_loss_q16;            /* cumulative surprise rise in Q16 bits */
+    size_t ans_push_live;               /* live ANS stack word pushes during passage */
+    size_t ans_pop_live;                /* live ANS stack word pops during passage */
 } CartoComma;
 
 /* Compact serializable summary suitable for shared-memory panel worker aggregation. */
@@ -125,6 +130,8 @@ typedef struct {
     bool org_active[CARTO_ORGANS];
     size_t last_n_places;
     bool have_places;
+    size_t last_h_q16;
+    bool have_h;
 } Carto;
 
 const char *carto_organ_name(size_t organ);

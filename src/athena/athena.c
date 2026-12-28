@@ -220,6 +220,7 @@ void athena_init(Athena *a, Crew *crew, Card *card, Made made) {
     a->bk = (Bracketing){&a->cs, &a->reg};
     a->reg.rests = rests_steps, a->reg.rests_of = a, a->reg.bracket = brackets_counted, a->reg.bracket_of = &a->bk, a->reg.kinds = OCTETS;
     a->unit_age = (UnitAge){.h = &a->h, .relative = true, .paired = true};
+    joint_init(&a->joint, &a->h, OCTETS);
     a->h.on_unit = athena_on_unit, a->h.on_unit_ctx = a;
     saying_clear(&a->mem_said, (size_t)1 << HOLD_FRACTION);
 }
@@ -559,7 +560,8 @@ static void passed_in(void *file) { consumed(&(Io){file, false}); }
 void athena_io(Io *io, Athena *a) {
     Made m = a->made;
     if (io->out) m.levels = a->h.n;
-    static_assert(sizeof ATHENA_FORMAT == sizeof ATHENA_STATED && sizeof ATHENA_FORMAT == sizeof ATHENA_STATEC &&
+    static_assert(sizeof ATHENA_FORMAT == sizeof ATHENA_STATEE && sizeof ATHENA_FORMAT == sizeof ATHENA_STATED &&
+                  sizeof ATHENA_FORMAT == sizeof ATHENA_STATEC &&
                   sizeof ATHENA_FORMAT == sizeof ATHENA_STATEB && sizeof ATHENA_FORMAT == sizeof ATHENA_STATEA &&
                   sizeof ATHENA_FORMAT == sizeof ATHENA_STATE9 && sizeof ATHENA_FORMAT == sizeof ATHENA_STATE8 &&
                   sizeof ATHENA_FORMAT == sizeof ATHENA_PREVIOUS && sizeof ATHENA_FORMAT == sizeof ATHENA_LEGACY);
@@ -568,8 +570,9 @@ void athena_io(Io *io, Athena *a) {
     bool legacy = !memcmp(tag,ATHENA_LEGACY,sizeof tag);
     bool previous = !memcmp(tag,ATHENA_PREVIOUS,sizeof tag);
     bool stated = !memcmp(tag,ATHENA_STATED,sizeof tag);
-    if (!legacy && !previous && !stated && memcmp(tag,ATHENA_FORMAT,sizeof tag)) refuse("an unknown instance format");
-    a->loaded_format = io->out ? ATHENA_FORMAT : legacy ? ATHENA_LEGACY : previous ? ATHENA_PREVIOUS : stated ? ATHENA_STATED : ATHENA_FORMAT;
+    bool statee = !memcmp(tag,ATHENA_STATEE,sizeof tag);
+    if (!legacy && !previous && !stated && !statee && memcmp(tag,ATHENA_FORMAT,sizeof tag)) refuse("an unknown instance format");
+    a->loaded_format = io->out ? ATHENA_FORMAT : legacy ? ATHENA_LEGACY : previous ? ATHENA_PREVIOUS : stated ? ATHENA_STATED : statee ? ATHENA_STATEE : ATHENA_FORMAT;
     size_t *word[] = {&m.levels, &m.places, &m.kinds, &m.first};
     bool *truth[] = {&m.sight, &m.bound, &m.bare};
     for (size_t i = 0; i < sizeof word / sizeof *word; i++) io_size(io, word[i]);
@@ -645,6 +648,7 @@ void athena_io(Io *io, Athena *a) {
         resonance_io(io, &a->h);
     }
     if (io->out || (!stated && !previous && !legacy)) unit_age_io(io, &a->unit_age);
+    if (io->out || (!statee && !stated && !previous && !legacy)) joint_io(io, &a->joint);
     io_word(io, "whole");
     if (!io->out && saved_places != a->made.places && !a->st.reading) {
         holarchy_adapt_places(&a->h, saved_places, a->made.places);
@@ -801,6 +805,7 @@ void athena_free(Athena *a) {
     membrane_free(&a->membrane);
     saying_free(&a->mem_said);
     unit_age_free(&a->unit_age);
+    joint_free(&a->joint);
     cadence_free(&a->entrances);
     steps_free(&a->st), counters_free(&a->cs), holarchy_registers_free(&a->reg), holarchy_free(&a->h), rings_free(&a->rings), simplex_free(&a->mouth);
     card_close(a->eye);

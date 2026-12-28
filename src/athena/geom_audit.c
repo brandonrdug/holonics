@@ -1475,3 +1475,21 @@ void geom_audit_write_tsv(const GeomReport *r, FILE *out, const char *label) {
                 q16_to_milli(ct->power_trans_q16[k]));
     }
 }
+
+/* Epoch 2.0 contract stubs for Microscopy v3 (implemented in Track T4). */
+void geom_audit_normal(const unsigned char *buf, size_t n, GeomNormal *out) {
+    (void)buf, (void)n;
+    if (out) memset(out, 0, sizeof *out);
+}
+
+void geom_audit_persist(Athena *a, const unsigned char *pr_a, size_t la,
+                        const unsigned char *pr_b, size_t lb,
+                        const unsigned char *neutral, size_t ln, GeomPersist *out) {
+    (void)a, (void)pr_a, (void)la, (void)pr_b, (void)lb, (void)neutral, (void)ln;
+    if (out) memset(out, 0, sizeof *out);
+}
+
+void geom_audit_lock(const size_t *units, size_t n, GeomLock *out) {
+    (void)units, (void)n;
+    if (out) memset(out, 0, sizeof *out);
+}
