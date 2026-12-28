@@ -169,6 +169,7 @@ static inline size_t tilt_ratio_q16(size_t num, size_t den) {
 }
 
 static inline size_t hold_ratio_q16(const Hold *t, size_t b, size_t u) {
+    if (!t || !t->cls || b >= t->n_cls) return (size_t)1 << HOLD_FRACTION;
     size_t num, den;
     hold_ratio(t, b, u, &num, &den);
     return tilt_ratio_q16(num, den);
@@ -2063,7 +2064,7 @@ void resonance_observe_unit(Holarchy *h, size_t unit) {
     r->up_ord_tot = r->up_str_tot = 0;
     r->up_cached = false;
 
-    if (r->n_sheets > 1 && unit != r->idle_unit && unit < h->hold.n_sym) {
+    if (r->n_sheets > 1 && h->hold.cls && r->n_sheets <= h->hold.n_cls && unit != r->idle_unit && unit < h->hold.n_sym) {
         const Hold *t = &h->hold;
         size_t prev_u = r->ep_len ? r->ep_units[r->ep_len - 1] : NONE;
         bool at_wall = prev_u != NONE && t->past.sides.joint && hold_wall(t, prev_u, unit);

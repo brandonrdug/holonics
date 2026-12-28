@@ -74,6 +74,7 @@ typedef struct {
     bool rel_cue_b;           /* learned cue convention: true = ent_b first, false = ent_a first */
     bool rel_cue_known;       /* true once observed from prompt or prior discharged clause */
     size_t delim_depth;       /* unclosed paired delimiter depth from Counters */
+    size_t prompt_delim_depth;/* Counters delimiter depth open at the end of the prompt */
     size_t live_open_depth;   /* unclosed paired frame depth from live_boundary_face */
     size_t live_expected_close;
     bool live_silence_wins;

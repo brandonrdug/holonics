@@ -1368,6 +1368,7 @@ void obligation_ledger_observe(ObligationLedger *led, const Athena *a, size_t sy
         if (in_reply) led->discharged += prev_dd - cur_dd;
     }
     led->delim_depth = cur_dd;
+    if (!in_reply) led->prompt_delim_depth = cur_dd;
 
     /* 2. Placed arithmetic calculation cavity directly from learned Steps tries. */
     if (!a->made.bare && a->st.n_kept) {
@@ -1537,9 +1538,8 @@ bool athena_boundary_face_stop(const Athena *a, const ObligationLedger *led, siz
         return false;
     bool is_rest = athena_is_learned_rest(a, last_sym);
     if (led->just_discharged_rel || led->just_discharged_step) return true;
-    if (led->just_closed_delim && led->discharged) return true;
-    if (led->live_silence_wins && led->live_boundary_closed && is_rest && led->content_units) return true;
-    if (!led->opened && is_rest && led->content_units) return true;
+    if (led->just_closed_delim && led->prompt_delim_depth && led->discharged) return true;
+    if (is_rest && led->content_units) return true;
     (void)next_drive, (void)np;
     return false;
 }
