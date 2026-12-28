@@ -288,3 +288,81 @@ void unit_age_free(UnitAge *u) {
     saying_free(&u->saying);
     *u = (UnitAge){0};
 }
+
+/* Train the dyadic crossing-clock lag law over committed Hold places without touching GPU moments. */
+void unit_age_train_hold(UnitAge *u) {
+    if (!u || !u->h || u->h->n <= 1) return;
+    const Holarchy *h = u->h;
+    const Simplex *m1 = &h->lv[1].m;
+    const Hold *t = &h->hold;
+    if (m1->n_ports <= 1 || m1->laid.card || !t->span) return;
+    size_t n_places = t->n_place + 1;
+    size_t max_p = (size_t)1 << (1 + 1 + 1 + 1); /* up to 16 sampled places */
+    size_t stride = n_places > max_p ? n_places / max_p : 1;
+    size_t win = t->span < ((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1)) ? t->span : ((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1));
+    bool was_many = h->many;
+    ((Holarchy *)h)->many = false;
+    for (size_t p = 0; p < n_places; p += stride) {
+        size_t len = p < t->n_place ? t->place[p].n : t->n_seq;
+        const size_t *seq = p < t->n_place ? t->place[p].seq : t->seq;
+        if (len <= 1) continue;
+        unit_rest(u);
+        size_t start = len > win ? len - win : 0;
+        for (size_t i = start; i < len; i++) {
+            size_t sym = seq[i];
+            if (h->binder && h->binder->space != NONE) {
+                const Level *L0 = &h->lv[0];
+                if (sym < L0->n_units && L0->unit_node[sym] && !L0->runs.node[L0->unit_node[sym]].parent &&
+                    L0->runs.node[L0->unit_node[sym]].sym == h->binder->space)
+                    continue;
+            }
+            if (u->n) unit_prepare(u);
+            unit_visit(u, sym, true);
+        }
+    }
+    unit_rest(u);
+    ((Holarchy *)h)->many = was_many;
+}
+
+void unit_age_io(Io *io, UnitAge *u) {
+    io_word(io, "unitage1");
+    size_t cap = u->rule ? u->rule->cap : 0;
+    io_size(io, &cap), io_size(io, &u->moved), io_size(io, &u->trials), io_size(io, &u->epoch);
+    io_bool(io, &u->relative), io_bool(io, &u->paired);
+    if (!io->out) {
+        u->epoch = u->h ? u->h->spelling_epoch : 0;
+        if (u->rule) free(u->rule->split), free(u->rule), u->rule = NULL;
+        if (cap) {
+            u->rule = nought(1, sizeof *u->rule);
+            u->rule->cap = cap;
+            u->rule->split = nought(cap, sizeof *u->rule->split);
+        }
+    }
+    for (size_t i = 0; i < cap; i++) {
+        Split *s = &u->rule->split[i];
+        io_size(io, &s->error.up), io_size(io, &s->error.down);
+        io_size(io, &s->saving.up), io_size(io, &s->saving.down);
+        io_size(io, &s->trials), io_size(io, &s->variance);
+    }
+    /* Persist live passage visits so mid-saying checkpointing is 100% bit-identical. */
+    size_t n_seen = u->n;
+    io_size(io, &u->step), io_size(io, &n_seen), io_bool(io, &u->dirty);
+    if (!io->out) {
+        for (size_t i = 0; i < u->n; i++) u->last[u->seen[i]] = 0;
+        u->n = n_seen, u->pending = u->active = false;
+        if (n_seen) {
+            u->seen = room_for(u->seen, &u->seen_cap, n_seen, sizeof *u->seen);
+        }
+    }
+    for (size_t i = 0; i < n_seen; i++) {
+        size_t port = io->out ? u->seen[i] : 0;
+        size_t at_step = io->out ? (port < u->last_cap ? u->last[port] : 0) : 0;
+        io_size(io, &port), io_size(io, &at_step);
+        if (!io->out) {
+            u->seen[i] = port;
+            u->last = nought_for(u->last, &u->last_cap, port + 1, sizeof *u->last);
+            u->last[port] = at_step;
+        }
+    }
+    if (!io->out && n_seen) u->dirty = true;
+}

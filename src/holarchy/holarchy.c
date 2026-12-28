@@ -1198,7 +1198,7 @@ static void coset_step_unit(Holarchy *h, size_t u) {
 static void coset_lend_escape(Holarchy *h) {
     Simplex *m = &h->lv[0].m;
     if (!h->coset_escape || h->cosets.n_cosets <= 1 || h->coset_m.n_ports <= 1 ||
-        h->coset_last == NONE || m->laid.card || !m->n_ports || (h->turn_read && *h->turn_read))
+        h->coset_last == NONE || !m->n_ports || (h->turn_read && *h->turn_read))
         return;
     const Level *L = &h->lv[0];
     size_t at = L->places[h->here].at;
@@ -1407,7 +1407,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         simplex_enter(&L->m, h->here);
     }
     bool hers = !k && n == 1 && place[0] == h->here; /* her own place alone: the knowers tell its wave and hear its symbol */
-    if (hers && !h->res.enabled) coset_lend_escape(h);
+    if (hers) coset_lend_escape(h);
     if (hers) knowers_tell(h, false, false);
     else if (!k) knowers_tell_places(h, n, place);
     if (k && !asked)
@@ -1477,6 +1477,8 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         if (hers && !k) {
             coset_step_unit(h, unit[nc - 1]);
             if (h->res.enabled) resonance_observe_unit(h, unit[nc - 1]);
+            if (h->on_unit && above_knows(h, unit[nc - 1], space_unit(h)))
+                h->on_unit(h->on_unit_ctx, unit[nc - 1], !asked);
         }
         r->at = 0;
         h->asked_names += asked && L->n_units > had;
@@ -1781,7 +1783,9 @@ void holarchy_ask(Holarchy *h, bool on) {
             (!h->hold.past.start || h->hold.here >= h->hold.past.places ||
              h->hold.past.length[h->hold.here] != h->asked_from))
             hold_index(&h->hold,h->asked_from);
-        if (!h->res.enabled && h->voiced && h->binder && h->binder->witnessed) locale_index(h);
+        if (h->res.enabled && h->hold.past.start && !h->hold.past.sides.joint)
+            hold_interfaces(&h->hold);
+        if (h->voiced && h->binder && h->binder->witnessed) locale_index(h);
         if (h->res.enabled) resonance_ensure(h);
         renew_spellings(h->binder);
         recurrence_prepare(h->binder);
@@ -1845,7 +1849,7 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
         preserve_class(h);
     }
     waiting(h);
-    if (!h->res.enabled) coset_lend_escape(h);
+    coset_lend_escape(h);
     m->entry_limit = false, m->entry_room = 0;
     h->saying = true, knowers_tell(h, true, false), h->saying = false;
     m->future = h->res.enabled ? NULL : future(h);
@@ -1880,6 +1884,8 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
             if (!k) {
                 coset_step_unit(h, unit);
                 if (h->res.enabled) resonance_observe_unit(h, unit);
+                if (h->on_unit && above_knows(h, unit, space_unit(h)))
+                    h->on_unit(h->on_unit_ctx, unit, false);
             }
             if (!k) lendings_on(&h->places[here], NONE);
             if (!k && h->n > 1) lend_said(h, &h->places[here], unit);

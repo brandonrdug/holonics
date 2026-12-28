@@ -18,6 +18,7 @@
 #include "athena/fiber_pool.h"
 #include "ring/ring.h"
 #include "transport/hearing.h"
+#include "transport/voice.h"
 
 #include <stdatomic.h>
 #include <stdio.h>
@@ -76,6 +77,7 @@ typedef struct Athena {
     Saying mem_said;               /* Stage 21.B: sensory->symbolic prefix-telescoping projection */
     size_t mem_q_len;
     Cadence entrances;
+    UnitAge unit_age;              /* Stage 35: crossing-clock dyadic lag-law knower (recall.c) */
     CartoMobility hear_mob;        /* zero-extra-PCIe stratified mobility of the last bulk hearing */
 } Athena;
 
@@ -97,7 +99,8 @@ void athena_hear_places(Athena *a, const unsigned char *world, size_t bulk);
 
 /* Her state written whole to `path` (beside it first, then renamed over it, so a state is never torn): a format word, what she is
  * made with, then every organ; and read back into an Athena made and known as she was. A state of another format is refused. */
-#define ATHENA_FORMAT "athena-state-d" /* Stage 25: unified FiberedResonance (Lubricated Sheets + Grand Canonical Resonance) */
+#define ATHENA_FORMAT "athena-state-e" /* Stage 35: unified UnitAge + symmetric Membrane/Cohorts/Alignment + Lean Resonance */
+#define ATHENA_STATED "athena-state-d" /* readable, Stage 25-34 format (st_2g / st_4g / st_5g) */
 #define ATHENA_STATEC "athena-state-c" /* legacy Stage 21-24 format */
 #define ATHENA_STATEB "athena-state-b" /* readable, Stage 20 concurrency-agnostic elastic FiberPool state */
 #define ATHENA_STATEA "athena-state-a" /* readable, Stage 19 with live cross-modal Membrane */

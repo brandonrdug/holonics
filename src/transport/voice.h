@@ -18,6 +18,8 @@ typedef struct {
 } UnitAge;
 
 void unit_age_free(UnitAge *u);
+void unit_age_train_hold(UnitAge *u);
+void unit_age_io(Io *io, UnitAge *u);
 Knower unit_age_above(UnitAge *u);
 Knower unit_age_knower(UnitAge *u);
 #endif

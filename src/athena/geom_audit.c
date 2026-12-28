@@ -1019,8 +1019,23 @@ void geom_audit_state(const Athena *a, GeomReport *out) {
     for (size_t p = 0; p < hd->n_place; p++) total_u += hd->place[p].n;
     size_t take = total_u < max_scan ? total_u : max_scan;
 
-    /* Build macro-basin sequence & sheet transition graph for DtN. */
-    size_t M = (r->built && r->n_macro > 1 && r->n_macro <= GEOM_MAX_V) ? r->n_macro : 0;
+    /* Build macro-basin sequence & sheet transition graph for DtN (project top-32 if dynamic M > 32). */
+    size_t M_all = (r->built && r->n_macro > 1) ? r->n_macro : 0;
+    size_t M = M_all > GEOM_MAX_V ? GEOM_MAX_V : M_all;
+    size_t *macro_idx = M ? nought(M, sizeof *macro_idx) : NULL;
+    if (M) {
+        bool *used_m = nought(M_all, sizeof *used_m);
+        for (size_t k = 0; k < M; k++) {
+            size_t best = 0, bv = 0;
+            for (size_t m = 0; m < M_all; m++) {
+                if (used_m[m]) continue;
+                size_t wv = r->w_macro_prior ? r->w_macro_prior[m] : 1;
+                if (wv >= bv) bv = wv, best = m;
+            }
+            used_m[best] = true, macro_idx[k] = best;
+        }
+        free(used_m);
+    }
     size_t K_all = h->cosets.n_cosets;
     size_t K = K_all > GEOM_MAX_V ? GEOM_MAX_V : K_all;
 
@@ -1075,7 +1090,7 @@ void geom_audit_state(const Athena *a, GeomReport *out) {
                     size_t row = r->macro_u_row[u];
                     if (row != NONE) {
                         for (size_t m = 0; m < M; m++)
-                            m_votes[m] += r->macro_lik[row * M + m];
+                            m_votes[m] += r->macro_lik[row * M_all + macro_idx[m]];
                     }
                     win_u++;
                     if (win_u >= span) {
@@ -1090,7 +1105,7 @@ void geom_audit_state(const Athena *a, GeomReport *out) {
         }
         free(m_votes);
     }
-    free(coset_cnt), free(coset_map);
+    free(coset_cnt), free(coset_map), free(macro_idx);
 
     if (m_seq && m_len >= (1 + 1 + 1)) {
         audit_mesoscopic_seq(M, m_seq, m_len, &out->hodge_macro, &out->face_macro, &out->zeta_macro, &out->adelic);

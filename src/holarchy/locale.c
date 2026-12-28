@@ -294,3 +294,83 @@ const size_t *locale_offer(Holarchy *h, size_t edge) {
     changed |= apply_pair_veto(h,r,c,edge,n);
     return changed ? c->rate : NULL;
 }
+
+/* Stage 35: Unify Locale's one-sided intra-word pair veto with FiberedResonance's live
+ * conserved sheet posterior mu_unit (strictly rate <= one, never boosts, never touches
+ * separators, conserves W = 2^32 identically: ebUpper_preserves_veto). */
+bool locale_veto_drive(Holarchy *h, size_t *drive, size_t np) {
+    if (!h || !h->n || !h->res.enabled || !h->res.built || h->res.n_sheets <= 1 || !h->n_cut0 || !np)
+        return false;
+    const Level *l = &h->lv[0];
+    size_t at = l->places[h->here].at, octets = (size_t)1 << CHAR_BIT;
+    if (!at || !l->runs.node[at].parent) return false;
+    size_t prev = l->runs.node[at].sym;
+    if (!word_byte(h, prev)) return false;
+    Hold *t = &h->hold;
+    if (!t->past.locale) locale_index(h);
+    Locale *r = t->past.locale;
+    if (!r || !r->classes || !r->edge.count || !r->edge_tot || !r->edge_tot[prev] || r->classes != h->res.n_sheets)
+        return false;
+    size_t k = r->classes, one = (size_t)1 << HOLD_FRACTION, W = l->m.wave;
+    size_t *w = nought(k, sizeof *w);
+    size_t sh = (SPAN_PLACES >> 1) - HOLD_FRACTION;
+    Wide ground = 0;
+    for (size_t b = 0; b < k; b++) {
+        size_t mb = h->res.mu_unit[b] >> sh;
+        w[b] = mb;
+        ground += (Wide)r->distinct[b] * mb;
+    }
+    if (!ground) { free(w); return false; }
+    size_t base = prev * octets, tot_p = r->edge_tot[prev];
+    size_t *cx_x = nought(octets, sizeof *cx_x);
+    Wide cls_p = class_read(&r->end, prev, w);
+    for (size_t x = 0; x < octets; x++)
+        if (word_byte(h, x) && r->edge.total[base + x]) {
+            cx_x[x] = class_read(&r->edge, base + x, w);
+            cls_p += cx_x[x];
+        }
+    free(w);
+    if (!cls_p) { free(cx_x); return false; }
+    size_t total = r->total[k];
+    Dividend gnd_p = (Dividend)ground * tot_p;
+    size_t *scaled = nought(np, sizeof *scaled);
+    size_t live = 0;
+    Wide sum_w = 0;
+    bool changed = false;
+    for (size_t p = 0; p < np; p++) {
+        if (!drive[p]) continue;
+        live++;
+        size_t sym = l->m.port_sym[p], rate = one;
+        if (sym < octets && word_byte(h, sym)) {
+            size_t tx = r->edge.total[base + sym];
+            if (tx) {
+                size_t cx = cx_x[sym];
+                Dividend num = ((Dividend)cx * total + (Dividend)ground * tx) * tot_p;
+                Dividend den = ((Dividend)cls_p * total + gnd_p) * tx;
+                if (den) {
+                    Dividend rat = num * one / den;
+                    if (rat < one) rate = rat ? (size_t)rat : 1, changed = true;
+                }
+            }
+        }
+        size_t v = (size_t)(((Wide)drive[p] * (Wide)rate) >> HOLD_FRACTION);
+        scaled[p] = v ? v : 1;
+        sum_w += scaled[p];
+    }
+    free(cx_x);
+    if (changed && live && live <= W && sum_w) {
+        size_t budget = W - live, given = 0;
+        Wide phase = 0;
+        for (size_t p = 0; p < np; p++) {
+            if (!drive[p]) continue;
+            Wide num = phase + (Wide)budget * scaled[p];
+            size_t share = (size_t)(num / sum_w);
+            phase = num % sum_w;
+            drive[p] = 1 + share;
+            given += drive[p];
+        }
+        if (phase || given != W) refuse("an unbalanced locale veto wave");
+    }
+    free(scaled);
+    return changed;
+}

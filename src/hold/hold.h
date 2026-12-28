@@ -176,7 +176,7 @@ typedef struct {
 typedef struct {
     size_t *which, *query;
     Continuation *word;
-    size_t n, cap, matched, depth;
+    size_t n, cap, matched, depth, which_cap, query_cap;
 } Phrase;
 typedef struct {
     Witness *site;

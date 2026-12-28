@@ -15,6 +15,8 @@
 #define TRANSPORT_MEMBRANE_H
 
 #include "simplex/simplex.h"
+#include "transport/alignment.h"
+#include "transport/cohort.h"
 #include "transport/transport.h"
 
 typedef struct {
@@ -90,6 +92,21 @@ typedef struct {
     bool (*is_sep)(const void *ctx, size_t sym);
     bool (*is_rest)(const void *ctx, size_t sym);
     const void *bound_ctx;
+
+    /* Stage 35: Live non-stationary Cohorts (cohort.c + comparison.c) & cross-clock Alignment (alignment.c + relation.c). */
+    Cohorts cohorts;
+    bool cohorts_on;
+    Verdict q_cohort;
+    Alignment align;
+    bool align_on;
+    size_t align_dim;
+    Ratio align_lag;
+    Relation align_rel;
+    bool align_sealed;
+    size_t *ep_first_turn;
+    unsigned char *coh_turns;
+    size_t *coh_labels, coh_n, coh_cap;
+    size_t *aln_pairs, aln_n, aln_cap;
 } Membrane;
 
 void membrane_init(Membrane *m, Chart chart, size_t kinds, size_t max_protos, size_t max_words);

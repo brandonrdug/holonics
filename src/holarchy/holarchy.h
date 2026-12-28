@@ -198,10 +198,13 @@ typedef struct Holarchy {
     Simplex coset_m;                   /* quotient Simplex over coset IDs for wave-conserving escape projection */
     size_t coset_last;                 /* last non-space unit coset seen at her place (NONE: none) */
     bool coset_escape;                 /* enable wave-conserving coset escape lending on lv[0] */
+    void (*on_unit)(void *ctx, size_t unit, bool learn); /* Stage 35: single-place unit observer (UnitAge) */
+    void *on_unit_ctx;
 } Holarchy;
 
 void locale_index(Holarchy *h);
 const size_t *locale_offer(Holarchy *h, size_t edge);
+bool locale_veto_drive(Holarchy *h, size_t *drive, size_t np);
 
 void holarchy_init(Holarchy *h, size_t levels);
 void holarchy_free(Holarchy *h);

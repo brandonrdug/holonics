@@ -32,12 +32,12 @@ Status vocabulary:
 | L14_PHASE_CARRY | INSTRUMENTED | lean/Holonics/Geometry/PhaseCarry.lean | carry_cocycle | src/athena/geom_audit.c | carry_noncoboundary_cert | check_stage34 |
 | L15_PLACE_LEDGER_NATURAL | INSTRUMENTED | lean/HolonicsResearch/Geometry/PlaceLedger.lean | height | src/athena/geom_audit.c | mean_arch_lg_q16 | check_stage34 |
 | L16_EXCHANGE_CHIRAL3 | INSTRUMENTED | lean/HolonicsResearch/HNN/ExchangeWitness.lean | blind_swaps | tools/stage34_hard_eval.py | chiral_3cycle | check_stage34 |
-| L17_FIBERED_RESONANCE | SCHEDULED_S35 | lean/HolonicsResearch/HNN/FiberedResonance.lean | doobTrie_harmonic | src/holarchy/resonance.c | resonance_apply | check_stage25 |
-| L18_GENERATIVE_FLOCK | SCHEDULED_S35 | lean/HolonicsResearch/Aeon/Production/GenerativeFlock.lean | vocation_compromise_optimum | src/holarchy/resonance.c | resonance_apply | check_stage25 |
-| L19_CONTINUATION_EVIDENCE | SCHEDULED_S35 | lean/HolonicsResearch/HNN/ContinuationEvidence.lean | interval | src/holarchy/resonance.c | build_live | check_stage10 |
-| L20_WITHDRAWAL_RADIUS | SCHEDULED_S35 | lean/HolonicsResearch/HNN/WithdrawalRadius.lean | radius | src/holarchy/resonance.c | build_live | check_stage10 |
+| L17_FIBERED_RESONANCE | WIRED_LIVE | lean/HolonicsResearch/HNN/FiberedResonance.lean | doobTrie_harmonic | src/holarchy/resonance.c | resonance_apply | check_stage35 |
+| L18_GENERATIVE_FLOCK | WIRED_LIVE | lean/HolonicsResearch/Aeon/Production/GenerativeFlock.lean | vocation_compromise_optimum | src/holarchy/resonance.c | resonance_vocation_compromise | check_stage35 |
+| L19_CONTINUATION_EVIDENCE | WIRED_LIVE | lean/HolonicsResearch/HNN/ContinuationEvidence.lean | guard_iff | src/holarchy/resonance.c | op_certified | check_stage35 |
+| L20_WITHDRAWAL_RADIUS | WIRED_LIVE | lean/HolonicsResearch/HNN/WithdrawalRadius.lean | radius | src/holarchy/resonance.c | resonance_withdrawal_radius | check_stage35 |
 | L21_ADAPTIVE_BANDWIDTH | SCHEDULED_S36 | lean/HolonicsResearch/Aeon/Production/AdaptiveBandwidthCascade.lean | adaptive_strictly_beats_lockstep | src/athena/carto.c | sqrt_I_sum_q8 | check_stage34 |
-| L22_PADIC_CARRY_TOWER | SCHEDULED_S35 | lean/HolonicsResearch/Foundation/CarryTower.lean | fibre_card | src/athena/geom_audit.c | shell_pool_loss_q16 | check_stage34 |
+| L22_PADIC_CARRY_TOWER | WIRED_LIVE | lean/HolonicsResearch/Foundation/CarryTower.lean | fibre_card | src/number/number.c | count_close | check_stage35 |
 | L23_PRUNED_METAPHORS | NON_ISOMORPHIC_PRUNED | lean/HolonicsResearch/Geometry/PlaceLedger.lean | archFactor | - | - | - |
 <!-- OBLIGATION_LEAN_END -->
 
@@ -54,17 +54,17 @@ Status vocabulary:
 | src/cores/cores.c | WIRED_LIVE | POSIX worker crew pool (`B`-moment batching barrier reduction scheduled in Stage 36) |
 | src/holarchy/actions.c | WIRED_LIVE | Typed operator action composition in `Holarchy` |
 | src/holarchy/exposure.c | WIRED_LIVE | Exact integer adaptive exposure clocks & warrants |
-| src/holarchy/holarchy.c | WIRED_LIVE | Multi-level hierarchy, Registers, Lending, organic level growth (Stage 35: reconnect `J_ESCAPE`, unify bulk/say) |
-| src/holarchy/locale.c | SCHEDULED_S35 | Prompt-relative locale evidence (bypassed under `res.enabled`; Stage 35: unify or delete cleanly) |
+| src/holarchy/holarchy.c | WIRED_LIVE | Multi-level hierarchy, Registers, Lending, organic level growth, GPU/CPU `J_ESCAPE`, live `on_unit` crossing clock hook |
+| src/holarchy/locale.c | WIRED_LIVE | Prompt-relative locale evidence & Stage 35 live one-sided intra-word `locale_veto_drive` unified with `Resonance.mu_unit` |
 | src/holarchy/prerequisites.c | WIRED_LIVE | Conditional prerequisite discovery in `Registers` |
 | src/holarchy/recurrence.c | WIRED_LIVE | Dirichlet multi-lag recurrence law |
-| src/holarchy/resonance.c | SCHEDULED_S35 | FiberedResonance unified bridge (Stage 35: freeze LoC, leaf-bounded harmonic Doob, `vocation_compromise_optimum`, `[L,U]`, empirical `tau_scat`, remove `M<=32`/`rel_pool<=256`) |
+| src/holarchy/resonance.c | WIRED_LIVE | FiberedResonance unified bridge (Stage 35: negative-net LoC, leaf-bounded `doobTrie_harmonic`, `vocation_compromise_optimum`, `[L,U]` + `WithdrawalRadius`, empirical `tau_scat`, dynamic `M` & `rel_pool`, `live_trace().close`) |
 | src/hold/columns.c | WIRED_LIVE | Shared ground column & absence bitfield accounting |
-| src/hold/coset.c | WIRED_LIVE | Divisive PMI CosetAtlas (Stage 35: unify class ownership & reconnect GPU `J_ESCAPE`) |
-| src/hold/crossing.c | SCHEDULED_S35 | Address-priced ordered-contact retrieval with single-place anti-self-corroboration (Stage 35: integrate robustness guard) |
+| src/hold/coset.c | WIRED_LIVE | Divisive PMI CosetAtlas & live CPU/GPU `J_ESCAPE` escape lending |
+| src/hold/crossing.c | WIRED_LIVE | Address-priced ordered-contact retrieval & corroborated `hold_complete` fallback wired in `Resonance` |
 | src/hold/hold.c | WIRED_LIVE | MDL divisive sheet clustering & Markov transition table `trans` |
 | src/hold/hold.card.c | WIRED_LIVE | NVPTX/CPU stand-in kernels for `Hold` |
-| src/hold/impedance.c | SCHEDULED_S35 | Leave-one-out directed structural junction walls `contact_converges`/`hold_wall` (Stage 35: wire into `Resonance`/`Live`) |
+| src/hold/impedance.c | WIRED_LIVE | Leave-one-out directed structural junction walls `hold_interfaces`/`hold_wall`/`hold_phrase` wired in `Resonance` |
 | src/number/number.c | WIRED_LIVE | Exact arbitrary-precision integer arithmetic & packed `Records` |
 | src/planes/planes.c | WIRED_LIVE | Bit-plane place-value representation for `Steps` |
 | src/planes/planes.card.c | SCHEDULED_S36 | GPU bit-plane kernels (unused by Athena; Stage 36: evaluate/wire or prune) |
@@ -75,14 +75,14 @@ Status vocabulary:
 | src/simplex/moment.card.c | SCHEDULED_S36 | GPU `Simplex` moment & compaction kernels (Stage 35: reconnect `J_ESCAPE`; Stage 36: device `Lending`, Part-2 persistent grid, inflection `leaf_bin`) |
 | src/simplex/simplex.c | WIRED_LIVE | Core variable-order `Simplex` medium (Stage 34: exact `BoundaryDuality`, `simplex_wave_susceptibility`, PCIe tags) |
 | src/simplex/simplex.card.c | WIRED_LIVE | GPU writing & sweep kernels for `Simplex` |
-| src/transport/alignment.c | SCHEDULED_S35 | Cross-clock delay registration `Alignment` (test-only; Stage 35: wire into multimodal audio/vision clock alignment) |
-| src/transport/cohort.c | SCHEDULED_S35 | Retroactive population/cohort drift split `Cohorts` (test-only; Stage 35: wire into non-stationary stream drift) |
-| src/transport/comparison.c | SCHEDULED_S35 | Directed edge-covector `Comparisons`/`Sheets` (Rings-only; Stage 35: generalize across modalities) |
+| src/transport/alignment.c | WIRED_LIVE | Cross-clock delay registration `Alignment` wired live inside `Membrane` (`membran3`) |
+| src/transport/cohort.c | WIRED_LIVE | Retroactive population/cohort drift split `Cohorts` wired live inside `Membrane` (`membran3`) |
+| src/transport/comparison.c | WIRED_LIVE | Directed edge-covector `Comparisons`/`Sheets` wired via `Rings` and `Membrane.cohorts` across modalities |
 | src/transport/hearing.c | WIRED_LIVE | Turn-based sensory hearing peer wired to `Rings` |
-| src/transport/live.c | SCHEDULED_S37 | Pointed Levy-area `Live` receptor (`live_trace().close` discarded in `resonance.c`; Stage 35 full scores, Stage 37 `BoundaryFace`) |
-| src/transport/membrane.c | SCHEDULED_S35 | Cross-modal prototype `Membrane` (`membrane_tilt_words` 0 prod callers, `m->seq` unqueried, `0..7` wall; Stage 35: symmetric loop) |
-| src/transport/recall.c | SCHEDULED_S35 | Crossing-clock dyadic lag-law `UnitAge` `Knower` (0 prod callers; Stage 35: wire into `Athena`) |
-| src/transport/relation.c | SCHEDULED_S35 | Paired-instrument invariant directions `Relation` (used via `Alignment`; Stage 35: multimodal invariants) |
+| src/transport/live.c | SCHEDULED_S37 | Pointed Levy-area `Live` receptor (Stage 35: full `live_trace().close` + `[L,U]`/`WithdrawalRadius`; Stage 37: `BoundaryFace`) |
+| src/transport/membrane.c | WIRED_LIVE | Symmetric cross-modal `Membrane` (`membrane_tilt_words` live in `Athena`, live `m->seq` query, arbitrary sensory grades, `Cohorts` + `Alignment`, `membran3`) |
+| src/transport/recall.c | WIRED_LIVE | Crossing-clock dyadic lag-law `UnitAge` `Knower` wired live in `Athena` (`athena-state-e`, preserves GPU `deferred` overlap) |
+| src/transport/relation.c | WIRED_LIVE | Paired-instrument invariant directions `Relation` wired live via `Alignment` in `Membrane` and `Crossing` in `Resonance` |
 | src/transport/transport.c | WIRED_LIVE | Ordered contact trails, antisymmetric Levy areas, `Evidence`/`preserve` MDL law |
 | src/transport/transport.card.c | SCHEDULED_S36 | GPU contact Gram kernel (Stage 36: wire into real-time multimodal `Membrane` streaming) |
 <!-- OBLIGATION_ORGANS_END -->

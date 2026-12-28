@@ -119,24 +119,25 @@ static bool athena_sees_says(void *self, size_t *tilt, size_t n_sym, size_t *sta
         size_t *ids = nought(top_k, sizeof *ids);
         Ratio *scs = nought(top_k, sizeof *scs);
         size_t got = membrane_query_words(&a->membrane, ids, scs, top_k);
+        size_t *wt = got ? nought(got, sizeof *wt) : NULL;
+        if (got) {
+            word *ep = nought(a->membrane.ep_w, sizeof *ep);
+            membrane_episode_encode(&a->membrane, a->membrane.q_feats, a->membrane.q_len, ep);
+            membrane_tilt_words(&a->membrane, ep, a->membrane.q_protos, a->membrane.q_len, ids, got, wt);
+            free(ep);
+        }
         const Runs *R = &a->h.lv[0].runs;
-        size_t max_tilt = one << (1 + 1);
         for (size_t i = 0; i < got; i++) {
-            if (!scs[i].up) continue;
+            if (!scs[i].up || wt[i] <= one) continue;
             size_t len = 0;
             const unsigned char *bytes = membrane_spell(&a->membrane, ids[i], &len);
             if (!bytes || !len) continue;
             size_t at = 0;
             for (size_t j = 0; j < len && at != NONE; j++) at = runs_find(R, at, (size_t)bytes[j]);
             if (at == NONE || R->node[at].n == NONE) continue;
-            size_t u = R->node[at].n;
-            size_t dn = scs[i].down ? scs[i].down : 1;
-            size_t boost = (size_t)((unsigned __int128)one * scs[i].up / dn);
-            size_t w_tilt = one + boost;
-            if (w_tilt > max_tilt) w_tilt = max_tilt;
-            saying_lay(&a->mem_said, &a->h, u, NONE, w_tilt);
+            saying_lay(&a->mem_said, &a->h, R->node[at].n, NONE, wt[i]);
         }
-        free(ids), free(scs);
+        free(wt), free(ids), free(scs);
         a->mem_q_len = a->membrane.q_len;
     }
     bool mem_ok = false;
@@ -193,6 +194,14 @@ static bool athena_sees_says(void *self, size_t *tilt, size_t n_sym, size_t *sta
     return r_ok || mem_ok;
 }
 
+static void athena_on_unit(void *ctx, size_t unit, bool learn) {
+    Athena *a = ctx;
+    if (!a || a->h.n <= 1) return;
+    Knower up = unit_age_above(&a->unit_age);
+    if (learn) up.hear(up.self, unit);
+    else up.follow(up.self, unit);
+}
+
 void athena_init(Athena *a, Crew *crew, Card *card, Made made) {
     *a = (Athena){.made = made, .crew = crew, .card = card, .loaded_format = ATHENA_FORMAT};
     Holarchy *h = &a->h;
@@ -210,6 +219,8 @@ void athena_init(Athena *a, Crew *crew, Card *card, Made made) {
                                                                                                                      * the rings' */
     a->bk = (Bracketing){&a->cs, &a->reg};
     a->reg.rests = rests_steps, a->reg.rests_of = a, a->reg.bracket = brackets_counted, a->reg.bracket_of = &a->bk, a->reg.kinds = OCTETS;
+    a->unit_age = (UnitAge){.h = &a->h, .relative = true};
+    a->h.on_unit = athena_on_unit, a->h.on_unit_ctx = a;
     saying_clear(&a->mem_said, (size_t)1 << HOLD_FRACTION);
 }
 
@@ -296,6 +307,7 @@ void athena_know(Athena *a, AthenaSlot *slot, void *ctx) {
     if (!a->made.bare) known(a, "opens", a->opens), known(a, "steps", a->adds);
     if (slot) slot(ctx, a, SLOT_STEPS);
     if (a->made.bound) known(a, "registers", holarchy_registers(&a->reg));
+    if (a->h.n > 1 && !a->made.bare) known(a, "unit_age", unit_age_knower(&a->unit_age));
     if (slot) slot(ctx, a, SLOT_BINDER);
     Knower sees = a->sees = rings_knower(&a->rings);
     if (a->made.sight) h->lv[0].m.banded = a->rings.kinds, h->lv[0].m.band_first = a->made.first; /* her mouth draws a pixel's kinds a
@@ -393,6 +405,7 @@ void athena_weigh(Athena *a) {
             mp = &modal;
         }
         (void)holarchy_rebuild_cosets(&a->h, mp);
+        unit_age_train_hold(&a->unit_age);
     }
     if (a->h.res.enabled) resonance_rebuild(&a->h);
     if (!s->calibrated || !a->bulk || !a->h.n || a->bulk > s->heard) return;
@@ -545,16 +558,17 @@ static void passed_in(void *file) { consumed(&(Io){file, false}); }
 void athena_io(Io *io, Athena *a) {
     Made m = a->made;
     if (io->out) m.levels = a->h.n;
-    static_assert(sizeof ATHENA_FORMAT == sizeof ATHENA_STATEC && sizeof ATHENA_FORMAT == sizeof ATHENA_STATEB &&
-                  sizeof ATHENA_FORMAT == sizeof ATHENA_STATEA && sizeof ATHENA_FORMAT == sizeof ATHENA_STATE9 &&
-                  sizeof ATHENA_FORMAT == sizeof ATHENA_STATE8 && sizeof ATHENA_FORMAT == sizeof ATHENA_PREVIOUS &&
-                  sizeof ATHENA_FORMAT == sizeof ATHENA_LEGACY);
+    static_assert(sizeof ATHENA_FORMAT == sizeof ATHENA_STATED && sizeof ATHENA_FORMAT == sizeof ATHENA_STATEC &&
+                  sizeof ATHENA_FORMAT == sizeof ATHENA_STATEB && sizeof ATHENA_FORMAT == sizeof ATHENA_STATEA &&
+                  sizeof ATHENA_FORMAT == sizeof ATHENA_STATE9 && sizeof ATHENA_FORMAT == sizeof ATHENA_STATE8 &&
+                  sizeof ATHENA_FORMAT == sizeof ATHENA_PREVIOUS && sizeof ATHENA_FORMAT == sizeof ATHENA_LEGACY);
     char tag[] = ATHENA_FORMAT;
     io_bytes(io,tag,sizeof tag);
     bool legacy = !memcmp(tag,ATHENA_LEGACY,sizeof tag);
     bool previous = !memcmp(tag,ATHENA_PREVIOUS,sizeof tag);
-    if (!legacy && !previous && memcmp(tag,ATHENA_FORMAT,sizeof tag)) refuse("an unknown instance format");
-    a->loaded_format = io->out ? ATHENA_FORMAT : legacy ? ATHENA_LEGACY : previous ? ATHENA_PREVIOUS : ATHENA_FORMAT;
+    bool stated = !memcmp(tag,ATHENA_STATED,sizeof tag);
+    if (!legacy && !previous && !stated && memcmp(tag,ATHENA_FORMAT,sizeof tag)) refuse("an unknown instance format");
+    a->loaded_format = io->out ? ATHENA_FORMAT : legacy ? ATHENA_LEGACY : previous ? ATHENA_PREVIOUS : stated ? ATHENA_STATED : ATHENA_FORMAT;
     size_t *word[] = {&m.levels, &m.places, &m.kinds, &m.first};
     bool *truth[] = {&m.sight, &m.bound, &m.bare};
     for (size_t i = 0; i < sizeof word / sizeof *word; i++) io_size(io, word[i]);
@@ -625,6 +639,7 @@ void athena_io(Io *io, Athena *a) {
         io_size(io, &a->h.coset_last), io_bool(io, &a->h.coset_escape);
         resonance_io(io, &a->h);
     }
+    if (io->out || (!stated && !previous && !legacy)) unit_age_io(io, &a->unit_age);
     io_word(io, "whole");
     if (!io->out && saved_places != a->made.places && !a->st.reading) {
         holarchy_adapt_places(&a->h, saved_places, a->made.places);
@@ -707,6 +722,7 @@ void athena_free(Athena *a) {
     if (a->hearing == &a->comparisons) hearing_free(a->hearing);
     membrane_free(&a->membrane);
     saying_free(&a->mem_said);
+    unit_age_free(&a->unit_age);
     cadence_free(&a->entrances);
     steps_free(&a->st), counters_free(&a->cs), holarchy_registers_free(&a->reg), holarchy_free(&a->h), rings_free(&a->rings), simplex_free(&a->mouth);
     card_close(a->eye);

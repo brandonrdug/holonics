@@ -20,6 +20,7 @@
 #define HOLARCHY_RESONANCE_H
 
 #include "holarchy/runs.h"
+#include "hold/hold.h"
 #include "simplex/simplex.h"
 #include "transport/transport.h"
 
@@ -31,6 +32,17 @@ typedef struct {
     size_t hits;
     size_t total;
 } ResOpPair;
+
+/* Exact ContinuationEvidence [L(H), U(H)] + WithdrawalRadius multi-place diagonal per operator. */
+typedef struct {
+    Evidence ev;
+    size_t lower_hits;
+    size_t upper_hits;
+    size_t missed;
+    size_t diag;
+    size_t last_place;
+    size_t place_hits;
+} ResOpEv;
 
 typedef struct {
     bool enabled;
@@ -52,18 +64,20 @@ typedef struct {
     size_t *p_glob_first;     /* [n_ports] global stationary unit-start ground P_bar_first */
     size_t *p_glob_coset;     /* [n_cosets] global stationary coset ground */
 
-    /* Two-Scale Macroscopic Sheet Coagulation (Solve et Coagula: B fine shards -> M <= 32 topic basins) */
-    size_t n_macro;           /* M <= 32 coagulated macroscopic basins (0 if uncoagulated) */
+    /* Two-Scale Macroscopic Sheet Coagulation (Solve et Coagula: dynamic M = O(sqrt(B)) basins) */
+    size_t n_macro;           /* dynamic coagulated macroscopic basins (0 if uncoagulated) */
     size_t *basin_of;         /* [B] fine shard b -> macro basin m */
     size_t *w_macro_prior;    /* [M] stationary macro basin prior, sums to W */
-    size_t *mu_macro;         /* [M] slow macroscopic basin wave (tau = res_max_eps_den), sums to W */
+    size_t *mu_macro;         /* [M] slow macroscopic basin wave, sums to W */
     size_t *p_macro_first;    /* [M * n_ports] coagulated macro unit-start base */
     size_t *macro_u_row;      /* [n_units] dense row index (0..n_macro_u-1, or NONE if neutral) */
     unsigned short *macro_lik;/* [n_macro_u * M] Q11 bilateral (presence+absence) normalized L_m(u) */
     size_t n_macro_u;
-    Runs doob_runs;           /* compact content-unit spelling trie for exact Doob h-transform */
-    unsigned short *doob_h;   /* [doob_runs.n_nodes * M] Q11 normalized harmonic potentials (H_m(0) == 1) */
+    size_t *macro_lik_tmp;    /* [M] reusable scratch for dynamic M (zero fixed stack cap) */
+    Runs doob_runs;           /* compact content-unit spelling trie for exact leaf-bounded Doob h-transform */
+    unsigned short *doob_h;   /* [doob_runs.n_nodes * M] Q11 exact harmonic potentials (H_m(0) == 1) */
     size_t *doob_z;           /* [M] Q11 per-basin mean normalization factor Z_m so E[L_m / Z_m] == 1 */
+    Phrase phrase;            /* Stage 35: Impedance role-compatible structural phrase buffer */
 
     /* Equation 2 Chart 2a: Contiguous Metric Quotient Simplex Q_quot (0 = idle, 1..K = cosets) */
     Simplex quot_m;
@@ -92,8 +106,9 @@ typedef struct {
     Live live_coarse;         /* post-operator entity return fallback (coarse structural landmarks) */
     Live live_op;             /* post-cue opening-landmark pointer receptor */
     size_t *coarse_ops;       /* distinct closing-operator unit IDs indexed in live_coarse */
-    Evidence *coarse_ev;      /* Mode-1 positive vs negative trigger evidence per coarse_ops[i] */
+    ResOpEv *coarse_ev;       /* [L(H), U(H)] + WithdrawalRadius multi-place evidence per coarse_ops[i] */
     size_t n_coarse_ops, coarse_ops_cap;
+    size_t live_places;       /* number of distinct Hold places scanned during build_live */
     size_t live_k;            /* coset count K captured when Live was built */
     size_t live_coincide;     /* landmark ID for recurrence coincidence */
     size_t live_rest;         /* landmark ID for episode/clause rest boundary */
@@ -113,11 +128,13 @@ typedef struct {
     size_t rel_pool_n, rel_pool_cap;
     size_t *rel_off;          /* [n_rel_eps + 1] offsets into rel_pool */
     size_t n_rel_eps, rel_off_cap;
-    size_t target_unit;       /* active Fibered Live pointed target unit being spelled (NONE if none) */
+    size_t target_unit;       /* active Fibered Live / Crossing pointed target unit (NONE if none) */
     size_t close_unit;        /* active Fibered Live excursion closer unit (NONE if none) */
+    size_t target_cert_q16;   /* GenerativeFlock certainty stiffness in [0, 2^16] */
     bool live_ready;
     bool live_op_ready;
-    bool target_dirty;        /* lazy recompute flag: avoids running live_ask during bulk hearing */
+    bool target_dirty;        /* lazy recompute flag: avoids running live_trace during bulk hearing */
+    size_t emp_obs, emp_sw;   /* live empirical scattering observations & wall switches */
 
     /* Read-only telemetry */
     size_t steps_applied;
@@ -140,5 +157,7 @@ void resonance_observe_unit(struct Holarchy *h, size_t unit);
 
 void resonance_apply(void *self, const Simplex *s, size_t *drive);
 void resonance_io(Io *io, struct Holarchy *h);
+size_t resonance_withdrawal_radius(size_t F, size_t f, size_t N, size_t V, size_t D);
+size_t resonance_vocation_compromise(size_t k1, size_t k2, size_t a1, size_t a2);
 
 #endif

@@ -3870,6 +3870,238 @@ static void check_stage34(bool use_card) {
     card_close(card);
 }
 
+/* ---- Stage 35: Organ Unification & Lean-Faithful Resonance Conformance (L17-L20, L22 + all 10 organs) ---- */
+static void check_stage35(bool use_card) {
+    const char *why = NULL;
+    Card *card = use_card ? card_open(&why) : card_here();
+    if (!card) refuse(why ? why : "stage35: card open failed");
+    Crew *crew = crew_open(2);
+
+    /* 35.1: Exact Lean<->C checks for L18 (GenerativeFlock.vocation_compromise_optimum),
+     *       L20 (WithdrawalRadius.radius: conservative, unanimous, rescale, room),
+     *       and L22 (CarryTower.fibre_card & value_addCarry). */
+    {
+        /* L18: k1=3, k2=9, a1=1000, a2=5000 => x* = (3000+45000)/12 = 4000;
+         * sacrifice ratio (k1*(x*-a1)^2) / (k2*(x*-a2)^2) = (3*9e6)/(9*1e6) = 3 == k2/k1! */
+        size_t xs = resonance_vocation_compromise(3, 9, 1000, 5000);
+        if (xs != 4000) refuse("stage35: L18 vocation_compromise_optimum exact value mismatch");
+        size_t d1 = xs - 1000, d2 = 5000 - xs;
+        if (3 * d1 * d1 != 3 * (9 * d2 * d2))
+            refuse("stage35: L18 vocation_sacrifice_ratio identity failed");
+
+        /* L20: WithdrawalRadius.lean theorems conservative, unanimous, rescale, room. */
+        if (resonance_withdrawal_radius(5, 2, 3, 2, 2) != 0)
+            refuse("stage35: L20 WithdrawalRadius.conservative failed");
+        if (resonance_withdrawal_radius(2, 1, 5 * 3, 5 * 3, 5 * 9) != 4)
+            refuse("stage35: L20 WithdrawalRadius.unanimous failed");
+        if (resonance_withdrawal_radius(7 * 5, 7 * 2, 11 * 10, 11 * 9, 121 * 15) !=
+            resonance_withdrawal_radius(5, 2, 10, 9, 15))
+            refuse("stage35: L20 WithdrawalRadius.rescale invariance failed");
+        if (resonance_withdrawal_radius(2, 1, 10, 10, 100) != 0)
+            refuse("stage35: L20 WithdrawalRadius.room single-place self-corroboration failed");
+
+        /* L22: CarryTower.lean value_addCarry, value_truncate, and exact fibre_card = b^(n-m). */
+        Count ca = {0}, cb = {0}, cs = {0}, cw = {0}, cr = {0}, cr2 = {0}, cq = {0};
+        count_of(&ca, 93), count_of(&cb, 75);
+        count_add(&cs, &ca, &cb);
+        count_close(&cw, &cr, &cs, PATH, 7); /* 93 + 75 = 168 = 1 * 128 + 40 */
+        if (cw.n != 1 || cw.limb[0] != 1 || cr.n != 1 || cr.limb[0] != 40)
+            refuse("stage35: L22 CarryTower value_addCarry closure mismatch");
+        count_release(&cq, &cr2, &cs, 3); /* truncate to m=3 bits: 168 mod 8 == 0 == ((93%8)+(75%8))%8 */
+        if (cr2.n != 0 || cq.n != 1 || cq.limb[0] != 21)
+            refuse("stage35: L22 CarryTower value_truncate mismatch");
+        size_t fibre = 0, target_face = 5; /* m=3, n=7, b=2 => fibre_card = 2^(7-3) = 16 */
+        for (size_t x = 0; x < 128; x++) {
+            Count cx = {0}, qx = {0}, rx = {0};
+            count_of(&cx, x);
+            count_release(&qx, &rx, &cx, 3);
+            size_t face = rx.n ? rx.limb[0] : 0;
+            if (face == target_face) fibre++;
+            count_free(&cx), count_free(&qx), count_free(&rx);
+        }
+        if (fibre != 16) refuse("stage35: L22 CarryTower fibre_card != 2^(n-m)");
+        count_free(&ca), count_free(&cb), count_free(&cs), count_free(&cw),
+            count_free(&cr), count_free(&cr2), count_free(&cq);
+    }
+
+    /* 35.2: Live Athena organ unification — leaf-bounded L17 Doob harmonic trie, L19/L20 op_certified,
+     *       J_ESCAPE under res.enabled, Impedance hold_interfaces/hold_wall/hold_phrase, Crossing,
+     *       Locale locale_veto_drive exact W conservation, UnitAge crossing clock + athena-state-e IO. */
+    {
+        Made mk = {2, 4, 2, 0, false, true, false};
+        Athena a;
+        athena_init(&a, crew, card, mk);
+        athena_know(&a, NULL, NULL);
+
+        size_t cap = 1 << 19, pos = 0;
+        unsigned char *buf = malloc(cap);
+        static const char *const pref[16] = {
+            "Bry", "Ter", "Cir", "Sil", "Dax", "Vel", "Ore", "Kir",
+            "Mil", "Nor", "Jud", "Lin", "Zan", "Fay", "Ror", "Cle"
+        };
+        static const char *const suf[12] = {
+            "an", "el", "in", "or", "um", "is", "os", "en", "ar", "ul", "on", "al"
+        };
+        static const char *const sea_n[8] = {"harbor", "anchor", "sail", "tide", "beacon", "pier", "vessel", "wave"};
+        static const char *const sea_a[8] = {"salty", "tidal", "coastal", "wooden", "narrow", "foggy", "calm", "blue"};
+        static const char *const mtn_n[8] = {"summit", "glacier", "canyon", "ridge", "pine", "cliff", "valley", "trail"};
+        static const char *const mtn_a[8] = {"steep", "frozen", "granite", "alpine", "rocky", "windy", "high", "cold"};
+        for (size_t blk = 0; blk < 48 && pos + 4096 < cap; blk++) {
+            const char *const *nn = (blk & 1) ? mtn_n : sea_n;
+            const char *const *aa = (blk & 1) ? mtn_a : sea_a;
+            for (size_t r = 0; r < 6 && pos + 256 < cap; r++) {
+                size_t m = blk * 6 + r;
+                const char *v = (m & 1) ? "lent" : "gave";
+                int k = snprintf((char *)buf + pos, cap - pos,
+                                 "%s%s %s the book to %s%s. %s%s thanked %s%s.\n\n"
+                                 "%s%s walked past the %s %s near the %s %s with %s%s.\n\n",
+                                 pref[m % 16], suf[(m / 16) % 12], v,
+                                 pref[(m + 3) % 16], suf[(m / 16 + 5) % 12],
+                                 pref[(m + 3) % 16], suf[(m / 16 + 5) % 12],
+                                 pref[m % 16], suf[(m / 16) % 12],
+                                 pref[(m + 7) % 16], suf[(m / 16 + 3) % 12],
+                                 aa[m & 7], nn[(m + 1) & 7], aa[(m + 3) & 7], nn[(m + 5) & 7],
+                                 pref[(m + 11) % 16], suf[(m / 16 + 7) % 12]);
+                if (k > 0) pos += (size_t)k;
+            }
+        }
+        a.line = (size_t)'\n';
+        athena_hear_places(&a, buf, pos);
+        athena_hear_places(&a, buf, pos);
+        athena_weigh(&a);
+        free(buf);
+
+        /* Verify UnitAge trained on Hold places without breaking GPU deferred overlap (n_above == 0). */
+        if (a.h.n_above != 0 || !a.unit_age.trials)
+            refuse("stage35: UnitAge failed to train or broke h->n_above == 0 GPU overlap invariant");
+
+        /* Verify L17 leaf-bounded harmonic Doob trie: root H_m(0) == 2048 for every macro basin m. */
+        if (!a.h.res.built || !a.h.res.doob_h || a.h.res.n_macro < 2)
+            refuse("stage35: L17 macro Doob trie missing");
+        size_t M = a.h.res.n_macro;
+        for (size_t m = 0; m < M; m++)
+            if (a.h.res.doob_h[m] != 2048)
+                refuse("stage35: L17 doobTrie_harmonic root normalization != 1.0");
+
+        /* Verify L19/L20 ContinuationEvidence [L(H), U(H)] + WithdrawalRadius populated on coarse_ev. */
+        if (!a.h.res.live_ready || !a.h.res.n_coarse_ops || a.h.res.live_places <= 1) {
+            fprintf(stderr, "stage35 diag: live=%d ops=%zu places=%zu cosets=%zu settled=%d rest_dot=%d\n",
+                    (int)a.h.res.live_ready, a.h.res.n_coarse_ops, a.h.res.live_places,
+                    a.h.cosets.n_cosets, (int)a.reg.settled, (int)(a.reg.rest && a.reg.rest['.']));
+            refuse("stage35: L19/L20 Fibered Live multi-place evidence missing");
+        }
+        bool any_cert = false;
+        for (size_t i = 0; i < a.h.res.n_coarse_ops; i++) {
+            const ResOpEv *oe = &a.h.res.coarse_ev[i];
+            if (oe->lower_hits > oe->upper_hits)
+                refuse("stage35: L19 ContinuationEvidence violated L(H) <= U(H)");
+            if (preserve(oe->ev) && oe->lower_hits > oe->missed) any_cert = true;
+        }
+        if (!any_cert) refuse("stage35: L19/L20 no relational operator earned certification");
+
+        /* Verify Impedance hold_interfaces, hold_wall, hold_phrase, Locale veto W conservation,
+         * and J_ESCAPE live under res.enabled! */
+        holarchy_ask(&a.h, true);
+        if (!a.h.hold.past.sides.joint || !a.h.hold.past.locale)
+            refuse("stage35: Impedance interfaces or Locale index missing under res.enabled");
+        holarchy_reset(&a.h);
+        const char *q = "Zoro gave the book to Kora. Kora thanked ";
+        for (const char *p = q; *p; p++) athena_hear(&a, (unsigned char)*p);
+        /* Trigger mid-word byte so locale_veto_drive runs and check exact W conservation. */
+        Choice ch1 = {.symbol = 'Z'}, ch2 = {.symbol = 'o'};
+        holarchy_clamp(&a.h, &ch1);
+        holarchy_clamp(&a.h, &ch2);
+        size_t np = a.h.lv[0].m.n_ports;
+        size_t *drv = calloc(np, sizeof *drv);
+        simplex_flow(&a.h.lv[0].m);
+        memcpy(drv, a.h.lv[0].m.flow, np * sizeof *drv);
+        (void)locale_veto_drive(&a.h, drv, np);
+        size_t dsum = 0;
+        for (size_t p = 0; p < np; p++) dsum += drv[p];
+        free(drv);
+        if (dsum != a.h.lv[0].m.wave)
+            refuse("stage35: locale_veto_drive violated exact W conservation");
+        holarchy_ask(&a.h, false);
+
+        /* Verify athena-state-e save/reload preserves UnitAge + Resonance bit-identically! */
+        char stp[128];
+        snprintf(stp, sizeof stp, "/tmp/holonics_stage35_%ld.state", (long)getpid());
+        athena_save(&a, stp);
+        Athena b;
+        athena_init(&b, crew, card, mk);
+        athena_know(&b, NULL, NULL);
+        athena_load(&b, stp);
+        unlink(stp);
+        if (b.unit_age.trials != a.unit_age.trials || b.h.res.n_macro != a.h.res.n_macro)
+            refuse("stage35: athena-state-e UnitAge/Resonance persistence mismatch");
+        char out1[48], out2[48];
+        athena_prompt_say(&a, "Zoro gave the book to Kora. Kora thanked ", out1, 16);
+        athena_prompt_say(&b, "Zoro gave the book to Kora. Kora thanked ", out2, 16);
+        if (strcmp(out1, out2) != 0)
+            refuse("stage35: athena-state-e reloaded rollout diverged");
+        if (strncmp(out1, "Zoro", 4) != 0) {
+            fprintf(stderr, "stage35 diag rel reply: '%s'\n", out1);
+            refuse("stage35: certified Live return failed on unseen Zoro/Kora");
+        }
+        athena_free(&b), athena_free(&a);
+    }
+
+    /* 35.3: Symmetric Multimodal Membrane — >63 sensory grades (kinds=128), live Cohorts + Comparisons,
+     *       live Alignment + Relation, live m->seq query inside membrane_query_figure_tilt,
+     *       membran3 persistence round-trip, and live Athena athena_sees_says membrane_tilt_words! */
+    {
+        Chart ch = transport_chart(8, 8);
+        Membrane m;
+        membrane_init(&m, ch, 128, 32, 32);
+        if (!m.cohorts_on || !m.align_on) refuse("stage35: Membrane Cohorts/Alignment failed to initialize");
+        size_t tA[64], tB[64], tHi[64];
+        for (size_t i = 0; i < 64; i++) {
+            tA[i] = (i < 32) ? 7 : 0;
+            tB[i] = (i >= 32) ? 7 : 0;
+            tHi[i] = (i * 2) % 128; /* 64 distinct sensory levels (> 63 old grade wall!) */
+        }
+        size_t seqAB[128], seqBA[128];
+        memcpy(seqAB, tA, sizeof tA), memcpy(seqAB + 64, tB, sizeof tB);
+        memcpy(seqBA, tB, sizeof tB), memcpy(seqBA + 64, tA, sizeof tA);
+        size_t w0 = 0, w1 = 1, w2 = 2;
+        for (size_t rep = 0; rep < 24; rep++) {
+            membrane_hear_episode(&m, seqAB, 2, &w0, 1);
+            membrane_hear_episode(&m, seqBA, 2, &w1, 1);
+            membrane_hear_episode(&m, tHi, 1, &w2, 1);
+        }
+        if (!m.coh_n || !m.aln_n) refuse("stage35: Membrane failed to feed Cohorts or Alignment");
+
+        /* Map figures to prototypes and verify membrane_query_figure_tilt uses live m->seq! */
+        size_t pA = membrane_route(&m, tA, NULL, false);
+        size_t pB = membrane_route(&m, tB, NULL, false);
+        m.fig_proto_cap = 2;
+        m.fig_proto = nought(2, sizeof *m.fig_proto);
+        m.fig_proto[0] = pA, m.fig_proto[1] = pB;
+        membrane_stream_rest(&m);
+        membrane_stream_turn(&m, tA, 64, 8, 128, false);
+        size_t ftilt[2] = {0, 0};
+        bool tilted = membrane_query_figure_tilt(&m, 2, ftilt);
+        if (!tilted || !ftilt[0] || !ftilt[1])
+            refuse("stage35: live m->seq query in membrane_query_figure_tilt did not activate");
+
+        /* Verify membran3 persistence round-trip replays Cohorts & Alignment identically! */
+        FILE *tf = tmpfile();
+        if (!tf) refuse("stage35: membran3 tmpfile");
+        membrane_io(&(Io){tf, true}, &m);
+        rewind(tf);
+        Membrane m2 = {0};
+        membrane_io(&(Io){tf, false}, &m2);
+        fclose(tf);
+        if (m2.coh_n != m.coh_n || m2.aln_n != m.aln_n || m2.n_protos != m.n_protos ||
+            m2.cohorts.n != m.cohorts.n || m2.align_sealed != m.align_sealed)
+            refuse("stage35: membran3 Cohorts/Alignment persistence mismatch");
+        membrane_free(&m2), membrane_free(&m);
+    }
+
+    crew_close(crew);
+    card_close(card);
+}
+
 int main(int argc,char **argv) {
     if (argc==3 && !strcmp(argv[1],"check") && !strcmp(argv[2],"card")) {
         check_stage9c(true);
@@ -3883,6 +4115,7 @@ int main(int argc,char **argv) {
         check_stage24(true);
         check_stage25(true);
         check_stage34(true);
+        check_stage35(true);
         return 0;
     }
     if (argc==2 && !strcmp(argv[1],"check")) {
@@ -3908,6 +4141,7 @@ int main(int argc,char **argv) {
         check_stage24(false);
         check_stage25(false);
         check_stage34(false);
+        check_stage35(false);
         return 0;
     }
     if (argc<3 || argc>3+LAWS)
@@ -3924,7 +4158,8 @@ int main(int argc,char **argv) {
     char version[sizeof ATHENA_FORMAT];
     size_t m[7];
     if (!f || fread(version,1,sizeof version,f)!=sizeof version ||
-        (memcmp(version,ATHENA_FORMAT,sizeof version) && memcmp(version,ATHENA_STATEC,sizeof version) &&
+        (memcmp(version,ATHENA_FORMAT,sizeof version) && memcmp(version,ATHENA_STATED,sizeof version) &&
+         memcmp(version,ATHENA_STATEC,sizeof version) &&
          memcmp(version,ATHENA_STATEB,sizeof version) && memcmp(version,ATHENA_STATEA,sizeof version) &&
          memcmp(version,ATHENA_STATE9,sizeof version) &&
          memcmp(version,ATHENA_STATE8,sizeof version) && memcmp(version,ATHENA_PREVIOUS,sizeof version) &&

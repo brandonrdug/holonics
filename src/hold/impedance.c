@@ -190,6 +190,7 @@ static bool compatible(const Hold *h, size_t x, size_t y) {
 }
 
 static void offer(Phrase *p, size_t site, size_t unit) {
+    if (unit >= p->which_cap) return;
     if (!p->which[unit]) {
         p->word = room_for(p->word,&p->cap,p->n+1,sizeof *p->word);
         p->word[p->n++] = (Continuation){.unit=unit,.last=NONE};
@@ -210,10 +211,11 @@ void hold_phrase(const Hold *h, Phrase *p, const size_t *recent, size_t n, size_
     const Crossings *a = &h->past;
     const Interfaces *v = &a->sides;
     if (!v->joint) return;
-    for (size_t i = 0; i < p->n; i++) p->which[p->word[i].unit] = 0;
+    for (size_t i = 0; i < p->n; i++)
+        if (p->word[i].unit < p->which_cap) p->which[p->word[i].unit] = 0;
     p->n = p->matched = p->depth = 0;
     if (!n || !h->span) return;
-    if (!p->query) p->query = nought(h->span,sizeof *p->query);
+    p->query = nought_for(p->query, &p->query_cap, h->span, sizeof *p->query);
     size_t i = n + (next != NONE), k = 0;
     while (i && k < h->span) {
         --i;
@@ -228,7 +230,7 @@ void hold_phrase(const Hold *h, Phrase *p, const size_t *recent, size_t n, size_
         if (hits && hits < least) pick = j, least = hits;
     }
     if (least == a->start[h->n_sym]/h->span) return;
-    if (!p->which) p->which = nought(h->n_sym,sizeof *p->which);
+    p->which = nought_for(p->which, &p->which_cap, h->n_sym, sizeof *p->which);
     p->depth = k;
     size_t u = p->query[pick];
     for (size_t j = a->start[u]; j < a->start[u+1]; j++) {
