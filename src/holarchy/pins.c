@@ -118,16 +118,19 @@ static size_t pin_hist_back(const struct PinBody *b, size_t back) {
     return b->hist_u[idx];
 }
 
-/* Measure zero-progress short-period closed-loop lock period p in [1..4] (L05 FaceCurrents).
- * Note: `u` has already been pushed to back=0 of `b->hist_u` by pin_stack_observe. */
+/* Measure zero-progress closed-loop cycle period p across the full hist_u[] ring (L05 FaceCurrents).
+ * Detects immediate repeats (p=1), 2-cycles (p=2), and any directed unit-edge revisit
+ * (hist[p] == u && hist[p+1] == hist[1]) up to hist_cap (64 units), breaking 10-12-word loops
+ * without any ad-hoc repetition penalty. Note: `u` is already pushed at back=0. */
 static size_t pin_detect_short_lock(const struct PinBody *b, size_t u) {
     if (!b || b->hist_n <= 1 || u == NONE) return 0;
-    size_t max_p = pin_cycle_span();
     if (pin_hist_back(b, 1) == u) return 1;
-    for (size_t p = 1 + 1; p <= max_p && b->hist_n > p; p++) {
+    size_t prev_u = pin_hist_back(b, 1);
+    size_t lim = b->hist_n < b->hist_cap ? b->hist_n : b->hist_cap;
+    for (size_t p = 1 + 1; p < lim; p++) {
         if (pin_hist_back(b, p) == u) {
-            bool match = (p == (1 + 1)) || (b->hist_n > (p + 1) && pin_hist_back(b, 1) == pin_hist_back(b, p + 1));
-            if (match) return p;
+            if (p == (1 + 1)) return p;
+            if (p + 1 < lim && pin_hist_back(b, p + 1) == prev_u) return p;
         }
     }
     return 0;
@@ -746,12 +749,13 @@ size_t pin_circulate_select(Athena *a, PinStack *ps, const PinRolloutOps *ops,
                         size_t lg_ms = hold_lg(msup ? msup : 1);
                         if (lg_one > lg_ms) basin_kl_q16 += lg_one - lg_ms;
                     }
-                    /* 2. L05 FaceCurrents anti-lock dissipation: strictly zero-progress echo cycles only. */
+                    /* 2. L05 FaceCurrents anti-lock dissipation: strictly zero-progress closed cycles (period 1..64). */
                     if (ps->body && ps->closed_pins == prev_closed && ps->open_pins >= prev_open) {
                         size_t lp = pin_detect_short_lock(ps->body, u);
                         if (lp) {
-                            size_t inv = (max_lock_p + 1 - lp);
-                            antilock_q16 += (one * inv) / max_lock_p;
+                            size_t cap_p = ps->body->hist_cap ? ps->body->hist_cap : pin_hist_default();
+                            size_t inv = lp <= max_lock_p ? (max_lock_p + 1 - lp) : 1;
+                            antilock_q16 += one + (one * inv) / max_lock_p + (one * (cap_p - (lp < cap_p ? lp : cap_p - 1))) / cap_p;
                         }
                     }
                     prev_closed = ps->closed_pins;

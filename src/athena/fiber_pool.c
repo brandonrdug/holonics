@@ -1589,7 +1589,7 @@ bool athena_boundary_face_stop(const Athena *a, const ObligationLedger *led, siz
     if (led->delim_depth || led->rel_open || led->step_open || led->sensory_open ||
         (!led->n_rel && led->live_open_depth))
         return false;
-    bool is_rest = athena_is_learned_rest(a, last_sym);
+    bool is_rest = pin_stack_context_rest(a, NULL, last_sym, next_drive, np);
     if (led->just_discharged_rel || led->just_discharged_step) return true;
     if (led->just_closed_delim && led->prompt_delim_depth && led->discharged) return true;
     if (is_rest && led->content_units) {
