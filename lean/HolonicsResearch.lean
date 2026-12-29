@@ -1650,3 +1650,9 @@ import HolonicsResearch.Physics.ContactResponse
 import HolonicsResearch.Aeon.Production.GenerativeFlock
 import HolonicsResearch.Aeon.Production.AdaptiveBandwidthCascade
 import HolonicsResearch.Aeon.Production.TransferPrice
+import HolonicsResearch.Foundation.DynamicPrecision
+import HolonicsResearch.HNN.LogChartEnclosure
+import HolonicsResearch.Mathematics.RadixRelativity
+import HolonicsResearch.HNN.HarderNarasimhanFiltration
+import HolonicsResearch.HNN.PartitionFlagMetric
+import HolonicsResearch.Geometry.LiouvillePlaceConservation

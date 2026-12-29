@@ -16,7 +16,7 @@ step outside the repository that cannot be undone waits for him. His messages ar
 
 ## The machine's bounds
 
-- Integers with their remainders: no float, no random draw, no seed, no hash that scatters addresses.
+- Dynamic bit-fields with carried remainders (no IEEE float, no static exactness): no value is exact and none is stored as a float; an integer register (`|·|_2`) and a float (`|·|_∞`) are rational cuts at two Ostrowski places, and neither is the value. Width is a dynamic tolerance (`unit × count + rest`, widened on demand by Ziv receiver-cut enclosures via [`src/number`](src/number/number.h) — never a frozen silent-truncating `Q16` wall or fixed `W`). Mathematical `exp`/`log` are canonical charts navigated by certified arbitrary-precision `Count` enclosures (`DynamicPrecision`, `LogChartEnclosure`). No random draw, no seed, no hash that scatters addresses.
 - No privileged sign: a quantity is a count ([`src/number`](src/number/number.h)); a direction is which half of a `Pair` holds it,
   or which way a path is crossed.
 - No fixed sizes: widths, depths and the complex grow from what she hears.

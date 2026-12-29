@@ -21,7 +21,7 @@ shallower active vertex, and so on, stopping at the first vertex that already ha
 shallow one counts the distinct deeper contexts through which a symbol first came: counts of counts, recursively down to the
 ground. Each depth d keeps its frequencies of frequencies, N1(d) and N2(d), the edges holding one count and two.
 
-**The wave.** A pulse W = 2^32 enters the deepest active vertex. Vertex i is a junction: of the W_i that reaches it, it holds
+**The wave.** A conserved pulse `W` (held at `2^32` in the current C library, dynamic in the theory — never a static exactness wall; see `Foundation/DynamicPrecision.lean`) enters the deepest active vertex. Vertex i is a junction: of the W_i that reaches it, it holds
 H_i W_i and deals that among its successors as (c(w) − D) / (n − D T), with D = N1(d) / (N1(d) + 2 N2(d)); the rest goes on to the
 next shallower active vertex, then to the ground, then evenly to every port. Every split is a floor whose remainder goes on, so the
 ports always hold all of W. With H_i = (n − D T) / n this is interpolated Kneser-Ney: p(w) = (c(w) − D)⁺ / n + (D T / n) p'(w).

@@ -15,9 +15,9 @@ Across Stages 9–24, `Simplex` (`src/simplex/simplex.c`) forced all context thr
 
 ---
 
-## 2. The Unifying Law (Two Exact Rational Equations)
+## 2. The Unifying Law (Two Conserved Rational / Log-Chart Equations)
 
-No floats, no `exp`/`log`, no $QK^\top$, no byte-range walls, no zero-stripping, and **one identical law for both hearing and writing**.
+No IEEE floats, no $QK^\top$, no byte-range walls, no zero-stripping, and **one identical law for both hearing and writing** (rational product form in `FiberedResonance.lean`, identically equivalent to unclamped additive log-chart softmax in `LogChartEnclosure.lean`).
 
 ### Equation 1 — Lubricated Macroscopic Sheet Transport (Slow Slip Plane)
 
@@ -46,7 +46,7 @@ The transverse charts are uniform across all modalities:
 - $Q_{\text{event}}$: parallel non-idle event-clock quotient `Simplex` (advances only on non-idle crossings $\phi(y) \neq 0$, lifted conditionally so the idle port ratio is identically $1$, bridging arbitrary-length metric `0`-gaps without stripping `0`).
 - $Q_{\text{contact}}$: pointed Lévy-area non-contiguous incidence (`src/transport/live.c`) over quotient-fiber and recurrence-coincidence landmarks $(\phi(x), \mathbf{1}[x = x_{\text{cue}}])$, plus unsupervised balanced excursion quotienting (`Live.balance` + `e->interior`).
 
-Key algebraic properties (all verified in `FiberedResonance.lean` with zero `exp`/`log`):
+Key algebraic properties (verified in `FiberedResonance.lean`; unclamped additive log-chart equivalence verified in `LogChartEnclosure.lean`):
 - **Shared-ground neutrality (`gc_shared_ground_neutral`):** dividing a globally trained chart by its own ground $\bar{P}_g$ leaves $P_0^{(t)}$ identically untouched when $Q_g$ collapses to $\bar{P}_g$ on a cross-sheet pinch point (whereas dividing by $P_0^{(t)}$ inverts the sheet prior).
 - **Zero-dilution dropout & zero self-squaring (`gc_dropout`, `gc_single_chart`):** a broken chart ($h_k = 0$) drops out identically; one active chart reproduces $Q_0$ exactly.
 - **Radon–Nikodym covariance & automatic conflict slip (`gc_pair_Z_cov`, `gc_pair_disjoint_slip`):** $Z_2 = 1 + h_1 h_2 \operatorname{Cov}_{P_0}(\hat{r}_1, \hat{r}_2)$. Coinciding charts resonate constructively; disjoint conflicting charts never hit $0/0$ and slip cleanly to the exact odds-weighted mixture with $Z_2 = 1 - h_1 h_2 > 0$.

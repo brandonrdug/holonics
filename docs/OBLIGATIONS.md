@@ -48,7 +48,7 @@ Checked by `tools/obligation_check.py` (BFS from `programs/{athena,panel}.c`). S
 | src/athena/athena.c | WIRED_LIVE | Lifecycle, streaming, Membrane hooks |
 | src/athena/carto.c | INSTRUMENTED | Cartography v2 + `CARTO_FUN` |
 | src/athena/fiber_pool.c | WIRED_LIVE | FiberPool, Contour, Ledger, play |
-| src/athena/geom_audit.c | INSTRUMENTED | Zero-float Microscopy v3 (`athena geom`) |
+| src/athena/geom_audit.c | INSTRUMENTED | IEEE-float-free Microscopy v3 (`athena geom`) |
 | src/card/card.c | WIRED_LIVE | CUDA Driver, CPU stand-in |
 | src/cores/cores.c | WIRED_LIVE | POSIX crew pool |
 | src/holarchy/actions.c | WIRED_LIVE | Cayley actions (`CoupledJoint`) |
@@ -66,7 +66,7 @@ Checked by `tools/obligation_check.py` (BFS from `programs/{athena,panel}.c`). S
 | src/hold/hold.c | WIRED_LIVE | MDL sheet clustering |
 | src/hold/hold.card.c | WIRED_LIVE | NVPTX/CPU `Hold` kernels |
 | src/hold/impedance.c | WIRED_LIVE | Junction walls (`Resonance`) |
-| src/number/number.c | WIRED_LIVE | Exact arithmetic, `Quota` |
+| src/number/number.c | WIRED_LIVE | Dynamic-width `Count` arithmetic, `Quota` |
 | src/planes/planes.c | WIRED_LIVE | Bit-plane XOR/carry laws (`CoupledJoint`) |
 | src/planes/planes.card.c | LAB_ONLY | GPU bit-plane kernels |
 | src/ring/ring.c | WIRED_LIVE | `Steps`, `Counters`, `Rings` |

@@ -21,7 +21,7 @@ Finite-lattice formalization of:
    dimension/capacity loss `loss(a) = δ(Q) - δ(P) + δ(ker a)` across multi-stage coarse-graining
    towers.
 
-Zero `sorry`, zero ultrafilters, zero `exp`/`log`, standard Lean axioms only.
+Zero `sorry`, zero ultrafilters, standard Lean axioms only.
 -/
 
 namespace HolonicsResearch.HNN.ChartSubmodularity
@@ -33,7 +33,7 @@ section SubmodularActivation
 variable {X G : Type*} [Fintype X] [DecidableEq G]
 
 /-- Pointwise best score over a chart subset `I` with baseline floor `base x` (tropical max-plus
-envelope over `I`, computable in exact integer Q16 arithmetic with zero floats). -/
+envelope over `I`, computable via dynamic-width `Count`/enclosure arithmetic with zero IEEE floats). -/
 noncomputable def coverVal (base : X → ℝ) (score : G → X → ℝ) (I : Finset G) (x : X) : ℝ :=
   I.fold max (base x) (fun g => score g x)
 

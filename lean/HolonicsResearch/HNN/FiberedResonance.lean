@@ -28,7 +28,7 @@ Formalizes the unified modality-agnostic information-geometry core of Holonics:
    - `fiberLift_gain_eq`: achieves exact zero micro-interference — its information gain on any
      truth law `r` equals the coarse gain `gain (push φ r) (push φ P0) q`.
 
-3. **Grand Canonical Cross-Partial Resonance (`GrandCanonical` — purely rational, zero `exp`/`log`):**
+3. **Grand Canonical Cross-Partial Resonance (`GrandCanonical` — rational form, equivalent to unclamped log-chart softmax in `LogChartEnclosure.lean`):**
    Coupling `G` transverse charts `Q_g = (1 - h_g) P_0 + h_g Q̂_g` over the shared lubricated base
    `P_0` by `gcWave P0 Q y ∝ P_0(y) ∏_g (Q_g(y) / P_0(y))`:
    - `gc_odds_form`: exact equivalence with `P_0(y) ∏_g (1 + (h_g / (1 - h_g)) (Q̂_g(y) / P_0(y)))`.
