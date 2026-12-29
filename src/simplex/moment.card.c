@@ -486,7 +486,7 @@ KERNEL simplex_moment_told_flow(MomentOps o) {
         for (size_t r = 0, *l = lent_of(o, i); r < lents(o, i); r++) f = plus(f, lent_share(o, l + r * J_WORDS, p));
         if (p == y_of(o, i)) at(o.told_y)[i] = f; /* the world's symbol's flow as it is told */
         const size_t *tl = at(o.tell) + (at(o.tell_off)[i] + o.told_round) * TELL_WORDS, *row = at(o.tell_rows) + tl[TELL_ROW] * np;
-        size_t over = (row[p] < top ? row[p] : top) - tl[TELL_LEAST]; /* its mass, in the flow's place */
+        size_t over = (row[p] < top ? row[p] : top) - tl[TELL_LEAST]; /* matches reference/simplex.py:530; see simplex.c told() */
         at(o.told_flow)[i * np + p] = times(plus(f, 1), over >> (half >> 1)) >> (half >> 1);
     }
 }
@@ -930,16 +930,16 @@ static size_t leaf_bin(MomentOps o, size_t v) {
     if ((o.cnone && at(o.cnone)[lp]) || at(o.cmark)[v] == 1) return 0; /* ending in or starting from a unit spelled by none below */
     size_t eff_n = o.inflect_bin ? (inflect ? inflect : 1) : V(v, M_N);
     size_t vn = V(v, M_N), el = V(v, M_EDGE_LEN), n_ports = o.ports, avg_ph = o.n_v / (n_ports ? n_ports : 1);
-    size_t max_major = (SPAN_PLACES << 1) - 1, ep_cap = (1 + 1 + 1) << 1, rar_cap = (size_t)1 << (1 + 1);
+    size_t max_major = (SPAN_PLACES << 1) - 1; enum : size_t { LEAF_EP_CAP = 6, LEAF_RAR_CAP = 4, LEAF_PURITY_SOLO = 3, LEAF_PURITY_DIS = 3 }; size_t ep_cap = LEAF_EP_CAP, rar_cap = LEAF_RAR_CAP;
     size_t purity = 0, rarity = 0;
     if (el && vn && lp < n_ports) { /* Iteroparous purity / TransferPrice surplus & noise self-abnegation */
         size_t vt = V(v, M_EDGES) + V(v, M_TOP), top_c = EC(vt), bv = at(o.port_v)[lp];
         bool disagrees = bv < o.n_v && V(bv, M_EDGE_LEN) && EP(vt) != EP(V(bv, M_EDGES) + V(bv, M_TOP));
         bool maj = (top_c << 1) > vn;
         if (maj) purity += 1 + 1;
-        if ((top_c << (1 + 1)) >= vn * (1 + 1 + 1)) purity += 1 + 1;
-        if (el == 1 && vn > 1) purity += 1 + 1 + 1;
-        if (disagrees) purity += maj ? rar_cap : (1 + 1 + 1);
+        if (top_c >= vn || vn - top_c <= (vn >> 1 >> 1)) purity += 1 << 1;
+        if (el == 1 && vn > 1) purity += LEAF_PURITY_SOLO;
+        if (disagrees) purity += maj ? rar_cap : LEAF_PURITY_DIS;
         if (el >= rar_cap && !maj && !disagrees) eff_n >>= 1, ep >>= 1;
     }
     if (lp < n_ports && at(o.port_held)[lp] < avg_ph) {
@@ -1693,7 +1693,29 @@ CARD_RUN(simplex_moment_ranks, MomentOps)
 CARD_RUN(simplex_moment_onward, MomentOps)
 CARD_RUN(simplex_moment_pack, MomentOps)
 CARD_RUN(simplex_moment_retire, MomentOps)
+static size_t card_lg(size_t n) {
+    size_t top = places_of(n) - 1, half = SPAN_PLACES >> 1, frac = half >> 1, y = top >= half - 1 ? n >> (top - (half - 1)) : n << ((half - 1) - top), r = top << frac;
+    for (size_t i = 0; i < frac; i++) { y = (y * y) >> (half - 1); if (y >> half) y >>= 1, r |= (size_t)1 << (frac - 1 - i); }
+    return r;
+}
+KERNEL simplex_moment_transfer(MomentOps o) {
+    size_t t = thread_index(), stride = thread_count(), np = o.np, half = SPAN_PLACES >> 1, mask = ((size_t)1 << half) - 1, etot = 0;
+    for (size_t v = t; v < o.n_v; v += stride) etot += V(v, M_EDGE_LEN);
+    if (etot) ADD(&at(o.stage_e)[np], etot);
+    for (size_t p = t; p < np; p += stride) {
+        size_t v = at(o.port_v)[p], rn = 0, slo = 0, shi = 0;
+        if (v < o.n_v && V(v, M_N)) for (size_t off = V(v, M_EDGES), el = V(v, M_EDGE_LEN), i = 0; i < el; i++) {
+            size_t ep = EP(off + i), ec = EC(off + i);
+            if (!ec || ep >= np) continue;
+            ADD(&at(o.stage_at)[ep], ec), rn += ec;
+            size_t lg = card_lg(ec), lo = (ec & mask) * lg, hi = (ec >> half) * lg, p0 = lo + (hi << half), p1 = slo + p0;
+            if (p0 < lo) shi++; if (p1 < slo) shi++; slo = p1, shi += hi >> half;
+        }
+        at(o.stage_e)[p] = rn, at(o.stage_f)[p << 1] = slo, at(o.stage_f)[(p << 1) + 1] = shi;
+    }
+}
 CARD_RUN(simplex_moment_probe, MomentOps)
+CARD_RUN(simplex_moment_transfer, MomentOps)
 CARD_RUN(simplex_moment_flows, MomentOps)
 CARD_RUN(simplex_moment_path, MomentOps)
 CARD_RUN(simplex_moment_heard, MomentOps)
@@ -1751,7 +1773,7 @@ CARD_RUN(simplex_moment_stretch, MomentOps)
 const CardLane moment_lanes[] = {
     {"simplex_moment_fresh", simplex_moment_fresh_lane}, {"simplex_moment_path", simplex_moment_path_lane},
     {"simplex_moment_order", simplex_moment_order_lane},
-    {"simplex_moment_ranks", simplex_moment_ranks_lane}, {"simplex_moment_onward", simplex_moment_onward_lane}, {"simplex_moment_pack", simplex_moment_pack_lane}, {"simplex_moment_retire", simplex_moment_retire_lane}, {"simplex_moment_probe", simplex_moment_probe_lane}, {"simplex_moment_flows", simplex_moment_flows_lane},
+    {"simplex_moment_ranks", simplex_moment_ranks_lane}, {"simplex_moment_onward", simplex_moment_onward_lane}, {"simplex_moment_pack", simplex_moment_pack_lane}, {"simplex_moment_retire", simplex_moment_retire_lane}, {"simplex_moment_probe", simplex_moment_probe_lane}, {"simplex_moment_transfer", simplex_moment_transfer_lane}, {"simplex_moment_flows", simplex_moment_flows_lane},
     {"simplex_moment_told_meet", simplex_moment_told_meet_lane}, {"simplex_moment_told_flow", simplex_moment_told_flow_lane},
     {"simplex_moment_told_rec", simplex_moment_told_rec_lane},
     {"simplex_moment_heard", simplex_moment_heard_lane},

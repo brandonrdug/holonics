@@ -29,7 +29,8 @@ typedef unsigned __int128 u128_t;
 typedef struct { u128_t *sy, *sx, *syy, *sxx, *syx; size_t n; } ApproxHalf;
 struct ApproxLag { ApproxHalf h[1 + 1]; size_t sh_y, sh_x; };
 static size_t u128_places(u128_t v) { size_t hi = (size_t)(v >> SPAN_PLACES); return hi ? SPAN_PLACES + hold_places(hi) : hold_places((size_t)v); }
-static size_t apx_cap(void) { return SPAN_PLACES - (HOLD_FRACTION >> 1) - (1 + 1 + 1 + 1); }
+enum : size_t { APX_HEADROOM = 4, APX_FACTORS = 3, APX_SPLIT_HEADROOM = 4, APX_WAIT_IDX = 8, APX_ZERO_BG_SH = 3 };
+static size_t apx_cap(void) { return SPAN_PLACES - (HOLD_FRACTION >> 1) - APX_HEADROOM; }
 static u128_t apx_v(const u128_t *a, const u128_t *b, size_t i, size_t m) { return !m ? a[i] : (m == 1 ? b[i] : a[i] + b[i]); }
 static void apx_half_init(ApproxHalf *h, size_t f, size_t t) {
     h->sy = nought(f, sizeof *h->sy), h->sx = nought(t, sizeof *h->sx), h->syy = nought(f, sizeof *h->syy);
@@ -46,7 +47,7 @@ static void apx_shift(ApproxLag *l, size_t f, size_t t, size_t d, bool is_x) {
     if (is_x) l->sh_x += d; else l->sh_y += d;
 }
 static void apx_hear(ApproxLag *l, size_t f, size_t t, const size_t *y, const size_t *x) {
-    size_t bits = SPAN_PLACES / (1 + 1 + 1), lim = (size_t)1 << bits, my = 0, mx = 0;
+    size_t bits = SPAN_PLACES / APX_FACTORS, lim = (size_t)1 << bits, my = 0, mx = 0;
     for (size_t a = 0; a < f; a++) if (y[a] > my) my = y[a];
     for (size_t b = 0; b < t; b++) if (x[b] > mx) mx = x[b];
     if ((my >> l->sh_y) >= lim) apx_shift(l, f, t, hold_places(my >> l->sh_y) - bits + 1, false);
@@ -98,7 +99,7 @@ static bool apx_split_ok(const ApproxLag *l, size_t f, size_t t) {
     }
     if (!ne || !no || same <= opp) return false;
     u128_t hi = ne > no ? ne : no;
-    size_t ncap = SPAN_PLACES - (1 + 1 + 1 + 1), sn = u128_places(hi) > ncap ? u128_places(hi) - ncap : 0;
+    size_t ncap = SPAN_PLACES - APX_SPLIT_HEADROOM, sn = u128_places(hi) > ncap ? u128_places(hi) - ncap : 0;
     u128_t ds = (same - opp) >> sn;
     return ((ds * ds) << (1 + 1)) >= (ne >> sn) * (no >> sn);
 }
@@ -134,12 +135,12 @@ static ApproxReg apx_eval(const Alignment *s, ApproxMap *out) {
         if (ns[i] >= min_n && (best == NONE || sc[i] > bsc)) best = i, bsc = sc[i], bn = ns[i];
     }
     ApproxReg reg = {.from = f, .to = t};
-    size_t wait_idx = s->apx_n > (1 << (1 + 1 + 1)) ? (1 << (1 + 1 + 1)) : (s->apx_n - 1);
+    size_t wait_idx = s->apx_n > APX_WAIT_IDX ? APX_WAIT_IDX : (s->apx_n - 1);
     if (best == NONE || s->apx_n < ((1 + 1) << 1) + 1 || ns[wait_idx] < min_n) { free(sc), free(ns), free(oth); return reg; }
     for (size_t i = 0; i < s->apx_n; i++) if (i != best && ns[i] >= (min_n >> 1)) oth[m++] = sc[i];
     for (size_t i = 1; i < m; i++) { size_t v = oth[i], j = i; while (j && oth[j - 1] > v) oth[j] = oth[j - 1], j--; oth[j] = v; }
     size_t bg = !m ? 0 : ((m & 1) ? oth[m >> 1] : ((oth[(m >> 1) - 1] + oth[m >> 1]) >> 1));
-    size_t prat = bg ? (size_t)(((u128_t)bsc << HOLD_FRACTION) / bg) : (bsc ? ((size_t)1 << (HOLD_FRACTION + (1 + 1 + 1))) : 0);
+    size_t prat = bg ? (size_t)(((u128_t)bsc << HOLD_FRACTION) / bg) : (bsc ? ((size_t)1 << (HOLD_FRACTION + APX_ZERO_BG_SH)) : 0);
     reg = (ApproxReg){delay(best), bsc, prat, bn, f, t, false};
     size_t na = 0, nb = 0, sca = apx_score(s->apx + best, f, t, 0, &na), scb = apx_score(s->apx + best, f, t, 1, &nb);
     size_t hf = (size_t)1 << (HOLD_FRACTION + (1 + 1)), fl = hf * (1 + (1 << 1));

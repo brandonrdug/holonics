@@ -74,7 +74,7 @@ typedef struct {
  * its edges and its faces lie in their pools and how many, which edge holds the most counts (the least port where several do), and
  * the port of its context's last symbol (none for the ground). A port vertex is the one its port names; every other is a face's. */
 enum { V_DEPTH, V_N, V_EDGES, V_EDGE_LEN, V_FACES, V_FACE_LEN, V_TOP, V_LAST, V_FIELDS };
-enum { EPOCH_PLACES = SPAN_PLACES >> 1 >> 1 >> 1 }; /* an epoch: a byte's places of moments */
+enum : size_t { EPOCH_PLACES = SPAN_PLACES >> 1 >> 1 >> 1 }; /* an epoch: a byte's places of moments */
 enum { E_PORT, E_COUNT, E_EPOCH, E_FIELDS };  /* an edge: the port it goes to, its count, the epoch it was made in */
 enum { F_CHILD, F_PORT, F_FIELDS };  /* a face at its start: the vertex it leads to, the port of its other vertex */
 
@@ -563,7 +563,7 @@ size_t simplex_lent_gives(const Simplex *s, size_t j, size_t p);
  * after it gave, against the symbol's whole flow. (Credited with what it held alone, a knower told before one that is always
  * right held nothing and learned nothing.) A saying is told just before its wave's own step. A tilt is at most 2^16 times (2^32 as written); a symbol at or past n_sym
  * has a tilt of one. Nothing is told while the medium is laid on the card. */
-enum { SIMPLEX_TOLD = SPAN_PLACES >> 1 };
+enum : size_t { SIMPLEX_TOLD = SPAN_PLACES >> 1 };
 typedef struct {
     void *self;
     void (*hear)(void *self, size_t sym);   /* the world's symbol: its state moves on and its tables learn */
@@ -710,6 +710,7 @@ void simplex_moment_pair_end(Simplex *s0, Heard *out0, Simplex *s1, Heard *out1)
 /* The medium laid on the card: moments are heard there, a lane a place, until it is brought back to the cores (card NULL),
  * where she writes. The ground in port order, nothing lent and no stretch. */
 void simplex_lay(Simplex *s, Card *card);
+bool simplex_laid_transfer(const Simplex *s, size_t *gc, size_t *n_out, unsigned __int128 *cond_h_out, size_t *edges_out);
 /* Place k's wave becomes the medium's: what she writes, follows or is lent goes through it. */
 void simplex_enter(Simplex *s, size_t k);
 void simplex_take(Simplex *s, const size_t *drive, size_t y);

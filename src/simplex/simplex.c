@@ -543,7 +543,7 @@ void simplex_compact(Simplex *s, size_t keep) {
     size_t half = SPAN_PLACES >> 1, mask = ((size_t)1 << half) - 1;
     size_t n_bins = sum(product((SPAN_PLACES << 1) + 1, deepest + 1, "the leaves' bins"), 1, "the leaves' bins"), *bins = nought(n_bins, sizeof *bins), *bin_of = nought(n, sizeof *bin_of);
     size_t n_ports = s->n_ports, avg_ph = n / (n_ports ? n_ports : 1);
-    size_t max_major = (SPAN_PLACES << 1) - 1, ep_cap = (1 + 1 + 1) << 1, rar_cap = (size_t)1 << (1 + 1);
+    size_t max_major = (SPAN_PLACES << 1) - 1; enum : size_t { LEAF_EP_CAP = 6, LEAF_RAR_CAP = 4, LEAF_PURITY_SOLO = 3, LEAF_PURITY_DIS = 3 }; size_t ep_cap = LEAF_EP_CAP, rar_cap = LEAF_RAR_CAP;
     for (size_t v = 0; v < n; v++)
         if (!pin[v] && vf(s, v, V_DEPTH) > 1 && !vf(s, v, V_FACE_LEN)) {
             size_t ep_w = s->epochs && v < s->epochs_n ? s->epochs[(v << 1) + 1] : 1;
@@ -555,9 +555,9 @@ void simplex_compact(Simplex *s, size_t keep) {
                 bool disagrees = bv < n && vf(s, bv, V_EDGE_LEN) && e_port(s, vt) != e_port(s, vf(s, bv, V_EDGES) + vf(s, bv, V_TOP));
                 bool maj = (top_c << 1) > vn;
                 if (maj) purity += 1 + 1;
-                if ((top_c << (1 + 1)) >= vn * (1 + 1 + 1)) purity += 1 + 1;
-                if (el == 1 && vn > 1) purity += 1 + 1 + 1;
-                if (disagrees) purity += maj ? rar_cap : (1 + 1 + 1);
+                if (top_c >= vn || vn - top_c <= (vn >> 1 >> 1)) purity += 1 << 1;
+                if (el == 1 && vn > 1) purity += LEAF_PURITY_SOLO;
+                if (disagrees) purity += maj ? rar_cap : LEAF_PURITY_DIS;
                 if (el >= rar_cap && !maj && !disagrees) eff_n >>= 1, ep >>= 1;
             }
             if (lp < n_ports && s->port_held && s->port_held[lp] < avg_ph) {
@@ -2246,41 +2246,19 @@ void simplex_flow(Simplex *s) {
 static size_t q16_lg(size_t n) {
     typedef unsigned _BitInt(SPAN_PLACES << 1) Wide;
     if (!n) return 0;
-    size_t k = places_of(n) - 1, q = SPAN_PLACES >> 1 >> 1, frac = 0;
-    size_t norm = k >= q ? (n >> (k - q)) : (n << (q - k));
-    size_t one = (size_t)1 << q;
-    for (size_t b = q; b-- > 0;) {
-        norm = (size_t)(((Wide)norm * norm) >> q);
-        if (norm >= (one << 1)) norm >>= 1, frac |= (size_t)1 << b;
-    }
+    size_t p = SPAN_PLACES - 1, k = places_of(n) - 1, q = SPAN_PLACES >> 1 >> 1, frac = 0, norm = n << (p - k);
+    for (size_t b = q; b-- > 0;) { Wide sq = ((Wide)norm * norm) >> p; if (sq >> SPAN_PLACES) sq >>= 1, frac |= (size_t)1 << b; norm = (size_t)sq; }
     return (k << q) | frac;
 }
-
 size_t simplex_wave_susceptibility(const size_t *dist, size_t np, size_t wave, size_t *mean_q16) {
     typedef unsigned _BitInt(SPAN_PLACES << 1) Wide;
-    if (!dist || !np || !wave) {
-        if (mean_q16) *mean_q16 = 0;
-        return 0;
-    }
+    if (!dist || !np || !wave) { if (mean_q16) *mean_q16 = 0; return 0; }
     size_t lgW = q16_lg(wave), q = SPAN_PLACES >> 1 >> 1;
-    Wide sum_fh = 0;
-    for (size_t p = 0; p < np; p++) {
-        size_t f = dist[p];
-        if (!f) continue;
-        size_t h = lgW > q16_lg(f) ? lgW - q16_lg(f) : 0;
-        sum_fh += (Wide)f * h;
-    }
+    Wide sum_fh = 0, sum_var = 0;
+    for (size_t p = 0; p < np; p++) if (dist[p]) { size_t h = lgW > q16_lg(dist[p]) ? lgW - q16_lg(dist[p]) : 0; sum_fh += (Wide)dist[p] * h; }
     size_t mu = (size_t)(sum_fh / wave);
     if (mean_q16) *mean_q16 = mu;
-    Wide sum_var = 0;
-    for (size_t p = 0; p < np; p++) {
-        size_t f = dist[p];
-        if (!f) continue;
-        size_t h = lgW > q16_lg(f) ? lgW - q16_lg(f) : 0;
-        size_t d = h > mu ? h - mu : mu - h;
-        size_t d2 = (size_t)(((Wide)d * d) >> q);
-        sum_var += (Wide)f * d2;
-    }
+    for (size_t p = 0; p < np; p++) if (dist[p]) { size_t h = lgW > q16_lg(dist[p]) ? lgW - q16_lg(dist[p]) : 0, d = h > mu ? h - mu : mu - h; sum_var += (Wide)dist[p] * (size_t)(((Wide)d * d) >> q); }
     return (size_t)(sum_var / wave);
 }
 
@@ -4973,6 +4951,30 @@ void simplex_tell_floored(Simplex *s, size_t k, const size_t *tilt, size_t n_sym
 
 static void told_laid(Simplex *s, size_t k, const size_t *tilt, size_t n_sym, bool floored);
 
+bool simplex_laid_transfer(const Simplex *s, size_t *gc, size_t *n_out, unsigned __int128 *cond_h_out, size_t *edges_out) {
+    if (!s || !s->laid.card || !s->n_ports || !s->n_v) return false;
+    Card *card = s->laid.card; MomentOps op = s->laid.o;
+    size_t np = s->n_ports, n_v = s->n_v, *rn = nought(np + 1, sizeof *rn), *sc = nought(np << 1, sizeof *sc), N = 0;
+    card_wait(card);
+    op.n_v = n_v, op.np = np, op.ports = np;
+    op.stage_at = card_alloc(card, words(np)), op.stage_e = card_alloc(card, words(np + 1)), op.stage_f = card_alloc(card, words(np << 1));
+    card_put(card, op.stage_at, gc, words(np)), card_put(card, op.stage_e, rn, words(np + 1));
+    size_t need = n_v > np ? n_v : np, res = card_resident(card, "simplex_moment_transfer"), lanes = need < res ? need : res;
+    void *args[] = {&op};
+    if (lanes) card_run(card, "simplex_moment_transfer", lanes, args);
+    card_get(card, gc, op.stage_at, words(np)), card_get(card, rn, op.stage_e, words(np + 1)), card_get(card, sc, op.stage_f, words(np << 1));
+    card_free(card, op.stage_at), card_free(card, op.stage_e), card_free(card, op.stage_f);
+    unsigned __int128 cond = 0;
+    for (size_t p = 0; p < np; p++) if (rn[p]) {
+        unsigned __int128 sum_c = ((unsigned __int128)sc[(p << 1) + 1] << SPAN_PLACES) | sc[p << 1];
+        size_t top = places_of(rn[p]) - 1, h = SPAN_PLACES >> 1, fr = h >> 1, y = top >= h - 1 ? rn[p] >> (top - (h - 1)) : rn[p] << ((h - 1) - top), lg = top << fr;
+        for (size_t i = 0; i < fr; i++) { y = (y * y) >> (h - 1); if (y >> h) y >>= 1, lg |= (size_t)1 << (fr - 1 - i); }
+        unsigned __int128 rl = (unsigned __int128)rn[p] * lg; if (rl > sum_c) cond += rl - sum_c; N += rn[p];
+    }
+    if (n_out) *n_out = N; if (cond_h_out) *cond_h_out = cond; if (edges_out) *edges_out = rn[np];
+    free(rn), free(sc); return true;
+}
+
 static void told(Simplex *s, size_t k, const size_t *tilt, size_t n_sym, bool whole, bool floored) {
     if (!s->n_ports) return;
     if (s->laid.card) { /* on the card a telling's masses are formed from the place's flow there, as she hears */
@@ -4991,6 +4993,7 @@ static void told(Simplex *s, size_t k, const size_t *tilt, size_t n_sym, bool wh
     size_t *port = nought(s->n_ports << 1, sizeof *port), *mass = port + s->n_ports;
     for (size_t p = 0; p < s->n_ports; p++) {
         size_t t = s->port_sym[p] < n_sym ? tilt[s->port_sym[p]] : one, over = (t < top ? t : top) - least;
+        /* Matches reference/simplex.py:530; lifting over>>8 requires coupled fix to lents_credit:2164's 0->65535 cliff. */
         size_t m = product(sum(s->flow[p], 1, "a told flow"), over >> (half >> 1), "a told mass") >> (half >> 1);
         if (m) port[n] = p, mass[n++] = m;
     }

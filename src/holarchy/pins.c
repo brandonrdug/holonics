@@ -236,9 +236,10 @@ static void pin_try_link_chiral3(struct PinBody *b, size_t new_idx) {
             if (j == i || b->pins[j].resolved) continue;
             if (b->pins[j].ent_a == mid && b->pins[j].ent_b == a) {
                 size_t cid = ++b->next_cycle_id;
-                b->pins[i].cycle_id = cid, b->pins[i].cycle_pos = 0, b->pins[i].cycle_len = 1 + 1 + 1;
-                b->pins[j].cycle_id = cid, b->pins[j].cycle_pos = 1, b->pins[j].cycle_len = 1 + 1 + 1;
-                b->pins[new_idx].cycle_id = cid, b->pins[new_idx].cycle_pos = 1 + 1, b->pins[new_idx].cycle_len = 1 + 1 + 1;
+                enum : size_t { CHIRAL_POS_A, CHIRAL_POS_B, CHIRAL_POS_C, CHIRAL_LEN };
+                b->pins[i].cycle_id = cid, b->pins[i].cycle_pos = CHIRAL_POS_A, b->pins[i].cycle_len = CHIRAL_LEN;
+                b->pins[j].cycle_id = cid, b->pins[j].cycle_pos = CHIRAL_POS_B, b->pins[j].cycle_len = CHIRAL_LEN;
+                b->pins[new_idx].cycle_id = cid, b->pins[new_idx].cycle_pos = CHIRAL_POS_C, b->pins[new_idx].cycle_len = CHIRAL_LEN;
                 return;
             }
         }
@@ -291,7 +292,7 @@ static void pin_sync_relational(PinStack *ps, const Athena *a, size_t last_sym, 
 
     const size_t *ep = r->ep_units;
     size_t n = r->ep_len;
-    size_t op_th = r->op_lm_th ? r->op_lm_th : (1 + 1 + 1 + 1);
+    enum : size_t { DEFAULT_OP_TH = 4 }; size_t op_th = r->op_lm_th ? r->op_lm_th : DEFAULT_OP_TH;
     bool tail_rest = athena_is_learned_rest(a, last_sym);
 
     /* Record newly appended non-idle/non-sep units into bounded cycle history ring. */
@@ -326,7 +327,7 @@ static void pin_sync_relational(PinStack *ps, const Athena *a, size_t last_sym, 
         for (size_t j = 0; j < r->n_op_unit; j++) {
             const ResOpPair *pr = &r->op_unit_map[j];
             if (pr->open_key == u && resonance_pair_certified(r, pr->open_key, pr->close_unit) &&
-                (pr->hits << (1 + 1)) >= pr->total * (1 + 1 + 1)) {
+                (pr->hits >= pr->total || pr->total - pr->hits <= (pr->total >> 1 >> 1))) {
                 is_open = true;
                 if (open_op == NONE) open_op = u, open_pos = i, exp_cl = pr->close_unit;
                 break;
@@ -716,11 +717,11 @@ size_t pin_circulate_select(Athena *a, PinStack *ps, const PinRolloutOps *ops,
                     (!L0->runs.node[at].parent && pin_sym_is_sep_or_idle(a, L0->runs.node[at].sym));
     /* Fork at high-susceptibility boundaries (relaxed gently so confident lag<=4 locks enter L05). */
     if (!at_bound || (ops->wave_suscept_q16 && suscept < (one >> (1 + 1))) ||
-        best_d > W - (W >> (1 + 1 + 1 + 1)))
+        best_d > W - (W >> 4))
         return m0->port_sym[best_p];
 
     size_t *tp = nought(k_fibers, sizeof *tp), *td = nought(k_fibers, sizeof *td), n_top = 0;
-    size_t floor_d = W / ((k_fibers << (1 + 1 + 1)) + 1);
+    enum : size_t { FORK_FLOOR_SHIFT = 3 }; size_t floor_d = W / ((k_fibers << FORK_FLOOR_SHIFT) + 1);
     if (!floor_d) floor_d = 1;
     for (size_t p = 0; p < lim_np; p++) {
         size_t d = base_drive[p];

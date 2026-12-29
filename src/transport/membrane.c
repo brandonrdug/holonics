@@ -695,7 +695,7 @@ void membrane_tilt_words(Membrane *m, const word *ep_feat, const size_t *protos,
         if (has_align && proj_tot) {
             size_t b = cand_syms[i] % m->align_dim;
             if (proj_x[b]) {
-                size_t mul = one + (size_t)(((unsigned __int128)(one >> (1 + 1 + 1)) * proj_x[b]) / proj_tot);
+                enum : size_t { ALIGN_BONUS_SH = 3 }; size_t mul = one + (size_t)(((unsigned __int128)(one >> ALIGN_BONUS_SH) * proj_x[b]) / proj_tot);
                 t = (size_t)(((unsigned __int128)t * mul) >> HOLD_FRACTION);
                 if (!t) t = 1;
             }
@@ -765,7 +765,7 @@ size_t membrane_seq_cost_mb(Membrane *m, const size_t *turns, size_t n_turns, si
         size_t ubits16 = hold_lg(uni_den) > hold_lg(uc) ? hold_lg(uni_den) - hold_lg(uc) : 0;
         uni_cost = add_sz(uni_cost, ubits16); simplex_heed(&m->seq, p);
     }
-    size_t five = (1 << (1 + 1)) + 1, thou = mul_sz((size_t)1 << (1 + 1 + 1), mul_sz(five, mul_sz(five, five)));
+    enum : size_t { MILLIBITS = 1000 }; size_t thou = MILLIBITS;
     if (unigram_mb_out) *unigram_mb_out = (size_t)((unsigned __int128)uni_cost * thou / ((unsigned __int128)n_turns * one));
     return (size_t)((unsigned __int128)seq_cost * thou / ((unsigned __int128)n_turns * one));
 }
@@ -1070,7 +1070,7 @@ size_t membrane_query_words(Membrane *m, size_t *sym_ids_out, Ratio *scores_out,
         if (has_align && proj_tot) {
             size_t b = sym % m->align_dim;
             if (proj_x[b]) {
-                size_t bonus = (size_t)(((unsigned __int128)(CONTACT_ONE >> (1 + 1 + 1)) * proj_x[b]) / proj_tot);
+                enum : size_t { ALIGN_BONUS_SH = 3 }; size_t bonus = (size_t)(((unsigned __int128)(CONTACT_ONE >> ALIGN_BONUS_SH) * proj_x[b]) / proj_tot);
                 if (bonus) sc = joint(sc, (Ratio){bonus, 0});
             }
         }

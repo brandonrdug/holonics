@@ -78,7 +78,7 @@ typedef struct {
     size_t n_macro_u;
     size_t *macro_lik_tmp;    /* [M] reusable scratch for dynamic M (zero fixed stack cap) */
     Runs doob_runs;           /* compact content-unit spelling trie for exact leaf-bounded Doob h-transform */
-    unsigned short *doob_h;   /* [doob_runs.n_nodes * M] Q11 exact harmonic potentials (H_m(0) == 1) */
+    unsigned *doob_h;         /* [doob_runs.n_nodes * M] Q11 exact harmonic potentials (H_m(0) == 1) */
     size_t *doob_z;           /* [M] Q11 per-basin mean normalization factor Z_m so E[L_m / Z_m] == 1 */
     Phrase phrase;            /* Stage 35: Impedance role-compatible structural phrase buffer */
 

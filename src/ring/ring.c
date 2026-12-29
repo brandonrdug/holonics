@@ -2375,7 +2375,7 @@ static Since *since_of(Course *c, size_t k) { /* a kind's record at the place, m
     if (k < STEPS_GRID) {
         if (!c->since_at) {
             c->since_at = nought(STEPS_GRID, sizeof *c->since_at);
-            for (size_t j = 0; j < c->n_since && c->since[j].kind < STEPS_GRID; j++) c->since_at[c->since[j].kind] = (unsigned char)j;
+            for (size_t j = 0; j < c->n_since && c->since[j].kind < STEPS_GRID; j++) c->since_at[c->since[j].kind] = j < UCHAR_MAX ? (unsigned char)j : UCHAR_MAX;
         }
         size_t idx = c->since_at[k];
         if (idx < c->n_since && c->since[idx].kind == k) return &c->since[idx];
@@ -2391,7 +2391,7 @@ static Since *since_of(Course *c, size_t k) { /* a kind's record at the place, m
         memmove(c->since + lo + 1, c->since + lo, (c->n_since - lo) * sizeof *c->since), c->n_since++;
         c->since[lo] = (Since){k, 0, 0, false};
         if (c->since_at && k < STEPS_GRID)
-            for (size_t j = lo; j < c->n_since && c->since[j].kind < STEPS_GRID; j++) c->since_at[c->since[j].kind] = (unsigned char)j;
+            for (size_t j = lo; j < c->n_since && c->since[j].kind < STEPS_GRID; j++) c->since_at[c->since[j].kind] = j < UCHAR_MAX ? (unsigned char)j : UCHAR_MAX;
     }
     return &c->since[lo];
 }
@@ -5370,7 +5370,7 @@ enum { G_PLACE, G_CONTEXT, F_PLACE, F_CONTEXT, G_COARSE, F_COARSE, P_PLACE, P_CO
  * counts in place order. Zeroes need no count and even the largest
  * count keeps every place. No table-sized scratch or prior density. */
 static void io_cells(Io *io, size_t *cells, size_t n, bool fresh, size_t *mirror) {
-    enum { STRIPE = SPAN_PLACES * SPAN_PLACES };
+    enum : size_t { STRIPE = SPAN_PLACES * SPAN_PLACES };
     size_t value[STRIPE];
     for (size_t k = 0; k < n;) {
         span found[SPAN_PLACES] = {0};

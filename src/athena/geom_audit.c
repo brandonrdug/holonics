@@ -647,27 +647,16 @@ void geom_kunneth_matrix(size_t rows, size_t cols, const size_t *G_q16, GeomFace
 
 /* ---- G4: Empirical Renewal Zeta, Two-Term Curvature & Collatz-Wielandt Pole Bracket ---- */
 
-/* Exact zero-float 2^{-k/16} in Q16 derived purely via 4 applications of integer isqrt! */
 static void build_pow2_neg_q4(size_t *lut, size_t n_lut) {
-    GeomWide one16 = (GeomWide)1 << GEOM_Q16;
-    GeomWide r2 = geom_isqrt128((GeomWide)(1 + 1) << (GEOM_Q16 << 1));
-    GeomWide r4 = geom_isqrt128(r2 << GEOM_Q16);
-    GeomWide r8 = geom_isqrt128(r4 << GEOM_Q16);
-    GeomWide r16 = geom_isqrt128(r8 << GEOM_Q16); /* exact Q16 2^(1/16) */
-    GeomWide inv16 = (one16 * one16) / r16;        /* exact Q16 2^(-1/16) */
-    GeomWide cur = one16;
-    for (size_t k = 0; k < n_lut; k++) {
-        lut[k] = (size_t)cur;
-        cur = (cur * inv16) >> GEOM_Q16;
-    }
+    GeomWide one32 = (GeomWide)1 << GEOM_Q32, r2 = geom_isqrt128((GeomWide)(1 << 1) << (GEOM_Q32 << 1));
+    GeomWide r16 = geom_isqrt128(geom_isqrt128(geom_isqrt128(r2 << GEOM_Q32) << GEOM_Q32) << GEOM_Q32);
+    GeomWide inv16 = u128_shl_div(one32, GEOM_Q32, r16), cur = one32, half_q = (GeomWide)1 << (GEOM_Q16 - 1);
+    for (size_t k = 0; k < n_lut; k++) { lut[k] = (size_t)((cur + half_q) >> GEOM_Q16); cur = u128_mul_shr(cur, inv16, GEOM_Q32); }
 }
-
 static size_t pow2_neg_q4_val(const size_t *lut16, size_t beta_q4, size_t tau) {
-    size_t prod = beta_q4 * tau;
-    size_t sh = prod >> GEOM_Q4;
-    size_t rem = prod & (((size_t)1 << GEOM_Q4) - 1);
-    if (sh >= GEOM_Q16) return 0;
-    return lut16[rem] >> sh;
+    if (beta_q4 && tau > SIZE_MAX / beta_q4) return 0;
+    size_t prod = beta_q4 * tau, sh = prod >> GEOM_Q4, rem = prod & (((size_t)1 << GEOM_Q4) - 1);
+    return sh > GEOM_Q16 + 1 ? 0 : (sh ? (lut16[rem] + ((size_t)1 << (sh - 1))) >> sh : lut16[rem]);
 }
 
 void geom_zeta_returns(const size_t *F_hist, const size_t *V_hist, size_t max_lag, size_t open_cnt, GeomZeta *out) {
@@ -1165,7 +1154,7 @@ void geom_audit_state(const Athena *a, GeomReport *out) {
     /* G7 & G9 (Epoch 2): Sample Hold unit sequence (for GEOM_LOCK) and spelled byte stream (for GEOM_NORMAL). */
     if (take) {
         size_t max_bytes = (size_t)1 << GEOM_Q16; /* 64 KiB microscopy window */
-        size_t sp_cap = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1); /* 128 bytes max per unit */
+        enum : size_t { AUDIT_SPELL_CAP = 128 }; size_t sp_cap = AUDIT_SPELL_CAP;
         size_t *u_seq = nought(take, sizeof *u_seq);
         unsigned char *b_seq = nought(max_bytes, sizeof *b_seq);
         unsigned char *sp_buf = nought(sp_cap, sizeof *sp_buf);
@@ -1660,7 +1649,7 @@ void geom_audit_normal(const unsigned char *buf, size_t n, GeomNormal *out) {
     }
 
     /* Exact signed 3-way interaction I_3 on nibbles (1,2), nibbles (2,4), and low-nibbles (1,2). */
-    size_t nib_sh = 1 + 1 + 1 + 1;
+    size_t nib_sh = CHAR_BIT >> 1;
     size_t d_nib = (size_t)1 << nib_sh;
     size_t mask_nib = d_nib - 1;
     size_t nn = n << 1;
@@ -1674,7 +1663,7 @@ void geom_audit_normal(const unsigned char *buf, size_t n, GeomNormal *out) {
         compute_triple_i3_q16(d_nib, nib, nib + 1, nib + (1 + 1), nn - (1 + 1),
                               &out->nib_i3_12_mag_q16, &out->nib_i3_12_neg);
     }
-    size_t s4 = 1 + 1 + 1 + 1;
+    enum : size_t { NIB_LAG_4 = 4 }; size_t s4 = NIB_LAG_4;
     if (nn > s4) {
         size_t m = nn - s4;
         size_t *y2 = nought(m, sizeof *y2);
@@ -1793,7 +1782,7 @@ void geom_audit_persist(Athena *a, const unsigned char *pr_a, size_t la,
 }
 
 static size_t lock_hash_u(size_t u) {
-    size_t s = 1 + 1 + 1 + 1 + 1;
+    enum : size_t { LOCK_HASH_SHIFT = 5 }; size_t s = LOCK_HASH_SHIFT;
     return (u >> s) ^ (u << s) ^ u;
 }
 
@@ -1803,17 +1792,17 @@ void geom_audit_lock(const size_t *units, size_t n, GeomLock *out) {
     if (!units || n < (1 + 1)) return;
     out->n_units = n;
 
-    size_t ht_cap = 1 << (1 + 1 + 1 + 1);
+    enum : size_t { LOCK_HT_INIT = 16 }; size_t ht_cap = LOCK_HT_INIT;
     while (ht_cap < (n << 1)) ht_cap <<= 1;
     size_t ht_mask = ht_cap - 1;
     size_t *ht_key = nought(ht_cap, sizeof *ht_key);
     size_t *ht_pos = nought(ht_cap, sizeof *ht_pos);
     for (size_t i = 0; i < ht_cap; i++) ht_key[i] = NONE;
 
-    size_t max_lag = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1); /* 4096 */
+    enum : size_t { LOCK_MAX_LAG = 4096 }; size_t max_lag = LOCK_MAX_LAG;
     size_t *hist = nought(max_lag, sizeof *hist);
     size_t ret_all = 0, ret_hist = 0, ret_le4 = 0;
-    size_t le4 = 1 + 1 + 1 + 1;
+    enum : size_t { LOCK_SHORT_LAG = 4 }; size_t le4 = LOCK_SHORT_LAG;
 
     for (size_t t = 0; t < n; t++) {
         size_t u = units[t];
@@ -1847,7 +1836,7 @@ void geom_audit_lock(const size_t *units, size_t n, GeomLock *out) {
     out->dom_lag1 = d1;
     out->dom_lag2 = d2;
     if (d1 && d2) {
-        size_t max_q = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1);
+        enum : size_t { LOCK_MAX_FAREY_Q = 256 }; size_t max_q = LOCK_MAX_FAREY_Q;
         geom_farey_convergent(d1, d2, max_q, &out->dom_p, &out->dom_q, NULL);
     }
 }

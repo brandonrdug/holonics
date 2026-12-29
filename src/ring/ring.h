@@ -549,7 +549,7 @@ typedef struct {
     bool open;                /* a stretch since it is running (not before the first of the kind, nor past the bound) */
 } Since;
 
-enum { STEPS_WORDS = 1 << 1 << 1, STEPS_GRID = SPAN_PLACES << 1 << 1 };
+enum : size_t { STEPS_WORDS = 1 << 1 << 1, STEPS_GRID = SPAN_PLACES << 1 << 1 };
 
 /* A place's line. What it heard since each rest kind is the line after that kind's last, so a place keeps the last of what it
  * heard (as many as twice the places and one: a stretch longer than the places is passed over) and where each kind last was. */
