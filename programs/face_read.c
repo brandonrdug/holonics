@@ -4993,10 +4993,8 @@ static void check_epoch2(bool use_card) {
 
     /* 5. Epoch 2.3: Chiral 3-cycle + unseen intervening prose + interior `self.` non-stop */
     {
-        Athena ac;
-        Made mc = {.levels = 2, .places = 4, .kinds = 8, .first = 0, .sight = false, .bound = true};
-        athena_init(&ac, crew, card, mc), athena_know(&ac, NULL, NULL);
-        ac.line = (size_t)'\n';
+        Athena ac; Made mc = {.levels = 2, .places = 4, .kinds = 8, .first = 0, .sight = false, .bound = true};
+        athena_init(&ac, crew, card, mc), athena_know(&ac, NULL, NULL), ac.line = (size_t)'\n';
         static const char *const pf[16] = {"Bry","Ter","Cir","Sil","Dax","Vel","Ore","Kir","Mil","Nor","Jud","Lin","Zan","Fay","Ror","Cle"};
         static const char *const sf[12] = {"an","el","in","or","um","is","os","en","ar","ul","on","al"};
         static const char *const it[6] = {"book","key","map","ring","lamp","note"};
@@ -5004,13 +5002,10 @@ static void check_epoch2(bool use_card) {
             "In terms of energy, the system remains stable.", "The density increased across the outer boundary.",
             "Further experiments confirmed the measured gradient.", "Both samples stayed aligned during the interval."
         };
-        size_t cap = 1 << 19, pos = 0;
-        unsigned char *buf = malloc(cap);
+        size_t cap = 1 << 19, pos = 0; unsigned char *buf = malloc(cap);
         for (size_t m = 0; m < 288 && pos + 512 < cap; m++) {
             char a0[8], b0[8], c0[8];
-            snprintf(a0, sizeof a0, "%s%s", pf[m % 16], sf[(m / 16) % 12]);
-            snprintf(b0, sizeof b0, "%s%s", pf[(m + 3) % 16], sf[(m / 16 + 5) % 12]);
-            snprintf(c0, sizeof c0, "%s%s", pf[(m + 7) % 16], sf[(m / 16 + 9) % 12]);
+            snprintf(a0, sizeof a0, "%s%s", pf[m % 16], sf[(m / 16) % 12]), snprintf(b0, sizeof b0, "%s%s", pf[(m + 3) % 16], sf[(m / 16 + 5) % 12]), snprintf(c0, sizeof c0, "%s%s", pf[(m + 7) % 16], sf[(m / 16 + 9) % 12]);
             int n = m % 3 == 0 ? snprintf((char *)buf + pos, cap - pos, "%s gave the %s to %s. %s %s thanked %s.\n\n", a0, it[m % 6], b0, br[m & 3], b0, a0)
                   : m % 3 == 1 ? snprintf((char *)buf + pos, cap - pos, "%s lent the %s to %s. %s %s repaid %s.\n\n", b0, it[(m + 1) % 6], c0, br[m & 3], c0, b0)
                                : snprintf((char *)buf + pos, cap - pos, "%s sent the %s to %s. %s %s wrote %s.\n\n", c0, it[(m + 2) % 6], a0, br[m & 3], a0, c0);
@@ -5019,56 +5014,33 @@ static void check_epoch2(bool use_card) {
         const char *cs = "self.value = 3.14\nself.value = 3.14\nself.count = 2.71\nself.next = 1.41\n";
         for (size_t k = 0; k < 24 && pos + 128 < cap; k++) memcpy(buf + pos, cs, strlen(cs)), pos += strlen(cs);
         athena_hear_places(&ac, buf, pos), athena_hear_places(&ac, buf, pos), athena_weigh(&ac), free(buf);
-        char rep[256] = {0};
-        AthenaReplyStats rs = {0};
+        char rep[256] = {0}; AthenaReplyStats rs = {0};
         s37_reply_prompt(&ac, "Ayla gave the book to Gale. Gale lent the key to Ivor. Ivor sent the map to Ayla. The measured pressure changed rapidly over time. Gale thanked ", rep, sizeof rep, &rs);
-        if (!rs.stopped_by_face || strcmp(rep, "Ayla. Ivor repaid Gale. Ayla wrote Ivor.") != 0) {
-            fprintf(stderr, "epoch2.3 chiral diag: '%s' stop=%d\n", rep, (int)rs.stopped_by_face);
-            refuse("epoch2.3: chiral 3-cycle multi-clause continuation failed");
-        }
+        if (!rs.stopped_by_face || strcmp(rep, "Ayla. Ivor repaid Gale. Ayla wrote Ivor.") != 0) refuse("epoch2.3: chiral 3-cycle multi-clause continuation failed");
         holarchy_ask(&ac.h, true), holarchy_reset(&ac.h);
         for (const char *p = "self."; *p; p++) athena_hear(&ac, (unsigned char)*p);
         size_t np = ac.h.lv[0].m.n_ports, *drv = nought(np + 1, sizeof *drv);
-        if (holarchy_probe_drive(&ac.h, drv, np + 1) == np && pin_stack_context_rest(&ac, NULL, (unsigned char)'.', drv, np))
-            refuse("epoch2.3: pin_stack_context_rest falsely closed interior `self.`");
+        if (holarchy_probe_drive(&ac.h, drv, np + 1) == np && pin_stack_context_rest(&ac, NULL, (unsigned char)'.', drv, np)) refuse("epoch2.3: pin_stack_context_rest falsely closed interior `self.`");
         free(drv), holarchy_ask(&ac.h, false), athena_free(&ac);
     }
 
     /* 6. Epoch 2.3: Zero-hardcode TemplateLaw — (x,y)->(a,b)/(p0,q1) + reload + byte-permuted cipher */
     {
-        Athena at, at2, acp;
-        Made mt = {.levels = 2, .places = 1, .kinds = 8, .first = 0, .sight = false, .bound = true};
-        athena_init(&at, crew, card, mt), athena_know(&at, NULL, NULL);
-        athena_init(&acp, crew, card, mt), athena_know(&acp, NULL, NULL);
-        const char *specs[] = {
-            "# fn: add | def f(x, y): return x + y\n", "# fn: sub | def f(x, y): return x - y\n",
-            "# fn: mul | def f(x, y): return x * y\n", "# fn: sum_sq | def f(x, y): return x * x + y * y\n",
-            "# fn: avg_floor | def f(x, y): return (x + y) // 2\n",
-        };
-        for (size_t r = 0; r < 4; r++)
-            for (size_t i = 0; i < 5; i++)
-                for (const char *p = specs[i]; *p; p++) {
-                    unsigned char c = (unsigned char)*p;
-                    athena_hear(&at, c), athena_hear(&acp, (c == ' ' || c == '\n') ? c : (unsigned char)(c ^ 1));
-                }
+        Athena at, at2, acp; Made mt = {.levels = 2, .places = 1, .kinds = 8, .first = 0, .sight = false, .bound = true};
+        athena_init(&at, crew, card, mt), athena_know(&at, NULL, NULL), athena_init(&acp, crew, card, mt), athena_know(&acp, NULL, NULL);
+        const char *specs[] = {"# fn: add | def f(x, y): return x + y\n", "# fn: sub | def f(x, y): return x - y\n", "# fn: mul | def f(x, y): return x * y\n", "# fn: sum_sq | def f(x, y): return x * x + y * y\n", "# fn: avg_floor | def f(x, y): return (x + y) // 2\n"};
+        for (size_t r = 0; r < 4; r++) for (size_t i = 0; i < 5; i++) for (const char *p = specs[i]; *p; p++) { unsigned char c = (unsigned char)*p; athena_hear(&at, c), athena_hear(&acp, (c == ' ' || c == '\n') ? c : (unsigned char)(c ^ 1)); }
         athena_weigh(&at), athena_weigh(&acp);
-        const char *qs[] = {
-            "# fn: add | def f(a, b): return ", "a + b\n",
-            "# fn: sum_sq | def f(a, b): return ", "a * a + b * b\n",
-            "# fn: avg_floor | def f(p0, q1): return ", "(p0 + q1) // 2\n",
-        };
+        const char *qs[] = {"# fn: add | def f(a, b): return ", "a + b\n", "# fn: sum_sq | def f(a, b): return ", "a * a + b * b\n", "# fn: avg_floor | def f(p0, q1): return ", "(p0 + q1) // 2\n"};
         for (size_t i = 0; i < 6; i += 2) {
             holarchy_ask(&at.h, true), holarchy_reset(&at.h);
             for (const char *p = qs[i]; *p; p++) athena_hear(&at, (unsigned char)*p);
-            for (size_t k = 0; qs[i + 1][k]; k++)
-                if (athena_say(&at) != (size_t)(unsigned char)qs[i + 1][k]) refuse("epoch2.3: TemplateLaw substitution failed");
+            for (size_t k = 0; qs[i + 1][k]; k++) if (athena_say(&at) != (size_t)(unsigned char)qs[i + 1][k]) refuse("epoch2.3: TemplateLaw substitution failed");
             holarchy_ask(&at.h, false);
         }
-        const char *tp = "/tmp/e23_tmpl_test.state";
-        FILE *fp = fopen(tp, "wb"); if (!fp) refuse("epoch2.3: open write tmp state");
+        const char *tp = "/tmp/e23_tmpl_test.state"; FILE *fp = fopen(tp, "wb"); if (!fp) refuse("epoch2.3: open write tmp state");
         Io w = {.file = fp, .out = true}; joint_io(&w, &at.joint); fclose(fp);
-        athena_init(&at2, crew, card, mt), athena_know(&at2, NULL, NULL);
-        fp = fopen(tp, "rb"); if (!fp) refuse("epoch2.3: open read tmp state");
+        athena_init(&at2, crew, card, mt), athena_know(&at2, NULL, NULL), fp = fopen(tp, "rb"); if (!fp) refuse("epoch2.3: open read tmp state");
         Io rd = {.file = fp, .out = false}; joint_io(&rd, &at2.joint); fclose(fp), remove(tp);
         if (!at2.joint.settled) refuse("epoch2.3: TemplateLaw did not re-derive on joint_io load");
         holarchy_ask(&acp.h, true), holarchy_reset(&acp.h);
@@ -5076,6 +5048,32 @@ static void check_epoch2(bool use_card) {
         for (const char *p = cq; *p; p++) { unsigned char c = (unsigned char)*p; athena_hear(&acp, (c == ' ' || c == '\n') ? c : (unsigned char)(c ^ 1)); }
         for (size_t k = 0; ce[k]; k++) { unsigned char wc = (unsigned char)ce[k]; if (athena_say(&acp) != ((wc == ' ' || wc == '\n') ? wc : (size_t)(unsigned char)(wc ^ 1))) refuse("epoch2.3: TemplateLaw cipher failed"); }
         holarchy_ask(&acp.h, false), athena_free(&at2), athena_free(&at), athena_free(&acp);
+    }
+
+    /* 7. Epoch 2.4: Macro-basin domain lock under neutral bridge `self.` (n_macro>=2) + geom_audit_persist */
+    {
+        Athena ad; Made md = {.levels = 2, .places = 4, .kinds = 8, .first = 0, .sight = false, .bound = true};
+        athena_init(&ad, crew, card, md), athena_know(&ad, NULL, NULL), ad.line = (size_t)'\n';
+        size_t cap = 1 << 16, pos = 0; unsigned char *buf = malloc(cap);
+        for (size_t k = 0; k < 24 && pos + 256 < cap; k++) pos += (size_t)snprintf((char *)buf + pos, cap - pos, "pyfunc worker_%zu(obj): return obj + self.items_list\nclass store_%zu: buf = self.items_list\n\n", k, k);
+        for (size_t k = 0; k < 32 && pos + 256 < cap; k++) pos += (size_t)snprintf((char *)buf + pos, cap - pos, "theorem thm_%zu : forall x, self.lemma_eq_univ := by simp\naxiom ax_%zu : self.lemma_eq_univ := by rfl\n\n", k, k);
+        for (size_t r = 0; r < 4; r++) athena_hear_places(&ad, buf, pos);
+        athena_weigh(&ad), resonance_ensure(&ad.h), free(buf);
+        if (ad.h.res.n_macro < 2) refuse("epoch2.4: expected n_macro >= 2 on 2-domain corpus");
+        const char *pa = "pyfunc worker_1(obj): return obj + self.", *pb = "theorem thm_1 : forall x, self.", *neu = "self.items";
+        char ra[16] = {0}, rb[16] = {0};
+        holarchy_ask(&ad.h, true), holarchy_reset(&ad.h);
+        for (const char *p = pa; *p; p++) athena_hear(&ad, (unsigned char)*p);
+        for (size_t i = 0; i < 5; i++) ra[i] = (char)athena_say(&ad);
+        holarchy_reset(&ad.h);
+        for (const char *p = pb; *p; p++) athena_hear(&ad, (unsigned char)*p);
+        for (size_t i = 0; i < 5; i++) rb[i] = (char)athena_say(&ad);
+        holarchy_ask(&ad.h, false);
+        if (strcmp(ra, "items") || strcmp(rb, "lemma")) { fprintf(stderr, "epoch2.4 bridge diag: ra='%s' rb='%s'\n", ra, rb); refuse("epoch2.4: domain splice across neutral bridge"); }
+        GeomPersist gp = {0}; geom_audit_persist(&ad, (const unsigned char *)pa, strlen(pa), (const unsigned char *)pb, strlen(pb), (const unsigned char *)neu, strlen(neu), &gp);
+        bool any_tv = false; for (size_t k = 0; k < gp.n_taps; k++) any_tv |= gp.res_tv_q16[k] > 0;
+        if (!gp.n_taps || !any_tv) refuse("epoch2.4: geom_audit_persist missing taps or positive res_tv");
+        athena_free(&ad);
     }
 
     crew_close(crew), card_close(card);

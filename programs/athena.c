@@ -567,8 +567,8 @@ static void run_status(const char *dir) {
     if (a.h.res.enabled) {
         resonance_ensure(&a.h);
         printf("resonance: enabled sheets=%zu eps=1/%zu quot_ports=%zu live_eps=%zu idle_unit=%zu\n",
-               a.h.res.n_sheets, a.h.res.eps_den, a.h.res.quot_m.n_ports, a.h.res.live_trained_eps,
-               a.h.res.idle_unit == NONE ? 0 : a.h.res.idle_unit);
+               a.h.res.n_sheets, a.h.res.eps_den, a.h.res.use_coset_m ? a.h.coset_m.n_ports : a.h.res.quot_m.n_ports,
+               a.h.res.live_trained_eps, a.h.res.idle_unit == NONE ? 0 : a.h.res.idle_unit);
     }
     if (a.hearing) {
         const Hearing *h = a.hearing;
@@ -833,9 +833,12 @@ static void run_geom(const char *dir, const char *label, const char *passage_fil
             char *tab = strchr(line, '\t');
             if (!tab) continue;
             *tab = 0;
-            const unsigned char *pr = (const unsigned char *)line;
-            const unsigned char *ct = (const unsigned char *)(tab + 1);
-            geom_audit_passage(&a, pr, strlen(line), ct, strlen(tab + 1), &rep.contour);
+            char *tab2 = strchr(tab + 1, '\t');
+            if (tab2) {
+                *tab2 = 0;
+                geom_audit_persist(&a, (const unsigned char *)line, strlen(line), (const unsigned char *)(tab + 1),
+                                   strlen(tab + 1), (const unsigned char *)(tab2 + 1), strlen(tab2 + 1), &rep.persist);
+            } else geom_audit_passage(&a, (const unsigned char *)line, strlen(line), (const unsigned char *)(tab + 1), strlen(tab + 1), &rep.contour);
         }
         free(line), fclose(pf);
     }

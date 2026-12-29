@@ -144,6 +144,7 @@ typedef struct {
     size_t *pin_macro;        /* [M] non-decaying closed-mode harmonic pin amplitudes across intervening bytes */
     size_t pin_macro_n;
     size_t pin_macro_cap;
+    size_t poison_run;        /* consecutive low-support content units before releasing pin_macro */
     size_t flock_steps;       /* steps resolved via L18 precision-weighted Pythagorean Flock consensus */
     size_t flock_jsd_sum_q16; /* cumulative Flock mutual-loss JSD_pi(p) in Q16 bits */
     size_t l_tpow_min_q16;    /* minimum inter-level impedance power transmission Tpow (Q16) */

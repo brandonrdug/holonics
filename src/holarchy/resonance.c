@@ -287,16 +287,12 @@ void resonance_reset(FiberedResonance *r) {
         if (r->pin_macro && r->pin_macro_n == r->n_macro)
             memcpy(r->pin_macro, r->w_macro_prior, r->n_macro * sizeof *r->pin_macro);
     }
-    r->prompt_anchored = false;
+    r->prompt_anchored = false, r->poison_run = 0;
     if (!r->use_coset_m && r->quot_ready) simplex_reset_wave(&r->quot_m);
-    r->up_ord_n = r->up_str_n = 0;
-    r->up_ord_tot = r->up_str_tot = 0;
-    r->up_cached = false;
-    r->up_w_low = r->up_w_ord = r->up_w_str = 0;
-    r->last_up_active = r->last_has_ord = r->last_has_str = false;
-    r->ep_len = 0;
+    r->up_ord_n = r->up_str_n = r->up_ord_tot = r->up_str_tot = 0, r->up_cached = false;
+    r->up_w_low = r->up_w_ord = r->up_w_str = 0, r->ep_len = 0;
+    r->last_up_active = r->last_has_ord = r->last_has_str = r->target_dirty = false;
     r->target_unit = r->close_unit = NONE;
-    r->target_dirty = false;
 }
 
 /* Precomputed per-column spelling metadata + parallel sheet builder (eliminates hundreds of millions
@@ -2028,29 +2024,30 @@ void resonance_observe_unit(Holarchy *h, size_t unit, bool from_say) {
         size_t dup_win = (size_t)1 << (1 + 1);
         for (size_t k = 0; k < dup_win && k < r->ep_len; k++)
             if (r->ep_units[r->ep_len - 1 - k] == unit) { recent_dup = true; break; }
-        if (!from_say) r->prompt_anchored = false;
+        if (!from_say) r->prompt_anchored = false, r->poison_run = 0;
         else if (!r->prompt_anchored) {
             if (r->mu_prompt) memcpy(r->mu_prompt, r->mu_unit, r->n_sheets * sizeof *r->mu_prompt);
             if (r->mu_macro_prompt && r->mu_macro && r->n_macro)
                 memcpy(r->mu_macro_prompt, r->mu_macro, r->n_macro * sizeof *r->mu_macro_prompt);
             if (r->pin_macro && r->mu_macro && r->pin_macro_n == r->n_macro)
                 memcpy(r->pin_macro, r->mu_macro, r->n_macro * sizeof *r->pin_macro);
-            r->prompt_anchored = true;
+            r->prompt_anchored = true, r->poison_run = 0;
         }
         size_t ed_base = r->eps_den ? r->eps_den : res_min_eps_den(), ed_eff = at_wall ? ed_base : (ed_base << 1);
-        /* Closed-mode persistence: hold pin_macro & mu_prompt with zero exponential slip across
-         * neutral intervening text; only dissolve/update on high-surprise domain inflection. */
+        /* Closed-mode persistence: hold pin_macro & mu_prompt across neutral text; release only after
+         * sustained consecutive low-support content units at a Hold wall (no single-token unlock). */
         bool has_pin = from_say && r->prompt_anchored && r->n_macro > 1 && r->pin_macro && r->pin_macro_n == r->n_macro && m->wave;
-        bool pin_crisp = has_pin && r->w_macro_prior &&
-                         r->pin_macro[res_argmax(r->pin_macro, r->n_macro)] > r->w_macro_prior[res_argmax(r->w_macro_prior, r->n_macro)];
-        bool locked = pin_crisp;
+        bool locked = has_pin && r->w_macro_prior &&
+                      r->pin_macro[res_argmax(r->pin_macro, r->n_macro)] > r->w_macro_prior[res_argmax(r->w_macro_prior, r->n_macro)];
         bool poison = false;
-        if (locked && r->macro_lik && r->macro_u_row && unit < r->n_units && r->macro_u_row[unit] != NONE) {
+        if (locked && !is_sep_u && r->macro_lik && r->macro_u_row && unit < r->n_units && r->macro_u_row[unit] != NONE) {
             const unsigned short *row = r->macro_lik + r->macro_u_row[unit] * r->n_macro;
             ResWide msup = 0;
             for (size_t mm = 0; mm < r->n_macro; mm++) msup += (ResWide)r->pin_macro[mm] * (ResWide)row[mm];
             if ((size_t)((msup << res_doob_sh()) / (ResWide)m->wave) < ((size_t)1 << (HOLD_FRACTION - (1 + 1)))) poison = true;
         }
+        if (poison) r->poison_run++;
+        else if (!is_sep_u) r->poison_run = 0;
         if (!poison && !is_sep_u && !recent_dup) {
             size_t *lik = nought(r->n_sheets, sizeof *lik);
             for (size_t b = 0; b < r->n_sheets; b++) lik[b] = sat_sheet(hold_ratio_q16(t, b, unit));
@@ -2063,8 +2060,7 @@ void resonance_observe_unit(Holarchy *h, size_t unit, bool from_say) {
             vec_carry_step(locked ? r->pin_macro : r->w_macro_prior, r->n_macro, ed_m, r->mu_macro, r->macro_lik_tmp, m->wave, r->mu_macro);
             if (!from_say && r->pin_macro && r->pin_macro_n == r->n_macro)
                 memcpy(r->pin_macro, r->mu_macro, r->n_macro * sizeof *r->pin_macro);
-        } else if (poison && at_wall && r->n_macro > 1 && r->mu_macro && r->pin_macro && r->pin_macro_n == r->n_macro && r->macro_lik_tmp) {
-            /* High-surprise domain inflection at a Hold wall: smoothly release closed-mode pin. */
+        } else if (poison && at_wall && r->poison_run >= (1 + 1) && r->n_macro > 1 && r->pin_macro && r->pin_macro_n == r->n_macro && r->macro_lik_tmp) {
             macro_unit_liks(r, unit, r->macro_lik_tmp);
             size_t ed_m = ed_eff > res_max_eps_den() ? ed_eff : res_max_eps_den();
             vec_carry_step(r->w_macro_prior, r->n_macro, ed_m, r->pin_macro, r->macro_lik_tmp, m->wave, r->pin_macro);
@@ -2483,11 +2479,12 @@ static void res_scale_pool(const Holarchy *h, size_t *us, size_t *cs, size_t n,
                            const size_t *act_b, const size_t *act_w, size_t n_act, ResWide act_sum, size_t W) {
     const FiberedResonance *r = &h->res;
     size_t one_q = (size_t)1 << HOLD_FRACTION;
+    bool has_m = r->n_macro > 1 && r->mu_macro && r->macro_lik;
     for (size_t k = 0; k < n; k++) {
         size_t u0 = us[k];
         size_t bf_f = (n_act && act_sum) ? unit_sheet_factor(h, u0, act_b, act_w, n_act, act_sum) : one_q;
-        size_t bf = r->n_macro > 1 ? (((bf_f * (1 + 1 + 1)) + one_q) >> (1 + 1)) : bf_f;
-        if (r->n_macro > 1 && u0 != r->idle_unit && unit_is_sep(h, u0))
+        size_t bf = has_m ? ((bf_f + one_q) >> 1) : bf_f;
+        if (has_m && u0 != r->idle_unit)
             bf = sat_sheet((size_t)(((ResWide)bf * (ResWide)macro_sheet_factor(r, u0, W)) >> HOLD_FRACTION));
         size_t sc = (size_t)(((ResWide)cs[k] * (ResWide)bf) >> HOLD_FRACTION);
         cs[k] = sc ? sc : 1;
@@ -2771,14 +2768,15 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
     trace_stage(s, SIMPLEX_STAGE_RES_A2, cons);
 
     /* Chart B.1: Two-Scale Lubricated Byte-0 Sheet + Closed-Mode Pinned Macro Basin Tilt */
-    if (at_start && max_d < W - (W >> (1 + 1)) && r->n_sheets > 1) {
-        size_t B = r->n_sheets, ed = r->eps_den ? r->eps_den : res_min_eps_den(), k_sh = 0, k_ma = 0, k_pm = 0;
+    bool sharp = max_d >= W - (W >> (1 + 1));
+    bool macro_anc = r->prompt_anchored && r->n_macro > 1 && r->mu_macro && r->p_macro_first && r->pin_macro && r->pin_macro_n == r->n_macro &&
+                     r->w_macro_prior && r->pin_macro[res_argmax(r->pin_macro, r->n_macro)] > r->w_macro_prior[res_argmax(r->w_macro_prior, r->n_macro)];
+    if (at_start && (!sharp || macro_anc) && r->n_sheets > 1) {
+        size_t B = r->n_sheets, ed = r->eps_den ? r->eps_den : res_min_eps_den(), k_sh = 0, k_ma = 0, k_pm = 0, kp_sh = 0, kl_sh = 0;
         ResWide *p0_w = nought(np, sizeof *p0_w);
         size_t *p0 = nought(np, sizeof *p0);
-        size_t kp_sh = 0, kl_sh = 0;
         for (size_t b = 0; b < B; b++) if (r->mu_live[b] > kl_sh) kl_sh = r->mu_live[b];
-        if (r->prompt_anchored && r->mu_prompt)
-            for (size_t b = 0; b < B; b++) if (r->mu_prompt[b] > kp_sh) kp_sh = r->mu_prompt[b];
+        if (r->prompt_anchored && r->mu_prompt) for (size_t b = 0; b < B; b++) if (r->mu_prompt[b] > kp_sh) kp_sh = r->mu_prompt[b];
         for (size_t p = 0; p < np; p++) p0_w[p] = (ResWide)W * (ResWide)r->p_glob_first[p];
         for (size_t b = 0; b < B; b++) {
             size_t mb = (r->prompt_anchored && r->mu_prompt) ? resonance_vocation_compromise(kl_sh, kp_sh, r->mu_live[b], r->mu_prompt[b]) : r->mu_live[b];
@@ -2806,17 +2804,20 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
             for (size_t p = 0; p < np; p++) p0[p] = resonance_vocation_compromise(k_sh, k_ma, p0[p], pm[p]);
             free(pm);
         }
-        size_t k_bas = k_sh > k_ma ? k_sh : k_ma;
-        for (size_t p = 0; p < np; p++) {
-            if (!p_base[p]) { cw_buf[p] = 0; continue; }
-            size_t lf_raw = sat_byte(p0[p] ? p0[p] : 1, r->p_glob_first[p]);
-            size_t lf = resonance_vocation_compromise(max_d, k_bas, one_q, lf_raw);
-            cw_buf[p] = ((ResWide)cons[p] * (ResWide)lf) >> HOLD_FRACTION;
-            if (!cw_buf[p]) cw_buf[p] = 1;
+        size_t k_bas = k_sh > k_ma ? k_sh : k_ma, pk = res_argmax(p_base, np);
+        bool sharp_opp = sharp && p0[pk] < r->p_glob_first[pk];
+        if (!sharp || sharp_opp) {
+            for (size_t p = 0; p < np; p++) {
+                if (!p_base[p]) { cw_buf[p] = 0; continue; }
+                size_t lf_raw = sat_byte(p0[p] ? p0[p] : 1, r->p_glob_first[p]);
+                size_t lf = sharp_opp ? lf_raw : resonance_vocation_compromise(max_d, k_bas, one_q, lf_raw);
+                cw_buf[p] = ((ResWide)cons[p] * (ResWide)lf) >> HOLD_FRACTION;
+                if (!cw_buf[p]) cw_buf[p] = 1;
+            }
+            res_apportion_live(cw_buf, p_base, np, W, cand);
+            (void)flock_fuse(cand, k_bas, p_base, env, acc, &k_sum, &h_sum, cons, np, W, sharp_opp);
         }
         free(p0_w), free(p0);
-        res_apportion_live(cw_buf, p_base, np, W, cand);
-        (void)flock_fuse(cand, k_bas, p_base, env, acc, &k_sum, &h_sum, cons, np, W, false);
     }
     trace_stage(s, SIMPLEX_STAGE_RES_B1, cons);
 

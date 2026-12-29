@@ -341,7 +341,7 @@ bool athena_economy_step(Athena *a) {
     } else if (a->budget && a->card && !card_stands_in(a->card) &&
                !(h->lv[0].m.moments & (((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1)) - 1)) &&
                h->lv[0].m.n_v > (a->budget >> (1 + 1)) &&
-               card_spare(a->card) < (card_total(a->card) >> (1 + 1 + 1))) {
+               card_spare(a->card) < ((card_total(a->card) >> (1 + 1 + 1 + 1)) + (card_total(a->card) >> (1 + 1 + 1 + 1 + 1)))) {
         holarchy_compact(h, h->lv[0].m.n_v - (h->lv[0].m.n_v >> (1 + 1)));
         compacted = true;
     } else if (a->budget && h->n > 1) {
@@ -2478,6 +2478,7 @@ void athena_play_answered(Athena *a,
             holarchy_reset(&a->h);
             for (size_t j = 0; j < pl; j++) athena_hear(a, (size_t)pr[j]);
             for (size_t j = 0; j < pend_wl[p]; j++) athena_hear(a, (size_t)pend_w[p][j]);
+            if (a->line && (!pend_wl[p] || pend_w[p][pend_wl[p] - 1] != a->line)) athena_hear(a, a->line);
             holarchy_close(&a->h);
             committed += pl + pend_wl[p];
             size_t before_n = a->n_verified;
