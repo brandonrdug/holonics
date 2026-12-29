@@ -338,6 +338,12 @@ bool athena_economy_step(Athena *a) {
     if (a->budget && h->lv[0].m.n_v > a->budget) {
         holarchy_compact(h, a->budget - (a->budget >> 1 >> 1));
         compacted = true;
+    } else if (a->budget && a->card && !card_stands_in(a->card) &&
+               !(h->lv[0].m.moments & (((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1)) - 1)) &&
+               h->lv[0].m.n_v > (a->budget >> (1 + 1)) &&
+               card_spare(a->card) < (card_total(a->card) >> (1 + 1 + 1))) {
+        holarchy_compact(h, h->lv[0].m.n_v - (h->lv[0].m.n_v >> (1 + 1)));
+        compacted = true;
     } else if (a->budget && h->n > 1) {
         size_t max_hi = 0;
         for (size_t k = 1; k < h->n; k++)
