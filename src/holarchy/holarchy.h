@@ -110,6 +110,12 @@ typedef struct {
 } Saying;
 
 struct Registers;
+typedef struct {
+    bool live, any, was_any;
+    size_t kinds, space, was_space;
+    bool rest[(size_t)1 << CHAR_BIT], was_rest[(size_t)1 << CHAR_BIT], sep[(size_t)1 << CHAR_BIT], bracket[(size_t)1 << CHAR_BIT];
+} BinderSnap;
+
 typedef struct Holarchy {
     Level *lv;
     size_t n, cap;
@@ -201,6 +207,7 @@ typedef struct Holarchy {
     void (*on_unit)(void *ctx, size_t unit, bool learn); /* Stage 35: single-place unit observer (UnitAge) */
     void *on_unit_ctx;
     bool rollout_probe; /* Stage 40: read-only lookahead probe (reads Lendings/said without mutating them) */
+    BinderSnap binder_snap; /* Epoch 3.2: immutable pre-moment binder snapshot for race-free aside knowers */
 } Holarchy;
 
 void locale_index(Holarchy *h);

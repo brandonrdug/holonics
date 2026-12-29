@@ -995,9 +995,33 @@ typedef struct {
     bool inline_all;
 } DeferredHear;
 
+static void binder_snap_begin(Holarchy *h) {
+    BinderSnap *sn = &h->binder_snap;
+    const Registers *r = h->binder;
+    sn->live = false;
+    if (!r) return;
+    size_t cap = (size_t)1 << CHAR_BIT, lim = r->kinds < cap ? r->kinds : cap;
+    sn->any = r->any, sn->was_any = r->was_any, sn->kinds = lim, sn->space = r->space, sn->was_space = r->was_space;
+    if (r->rest && lim) memcpy(sn->rest, r->rest, lim * sizeof *sn->rest); else memset(sn->rest, 0, lim * sizeof *sn->rest);
+    if (r->was_rest && lim) memcpy(sn->was_rest, r->was_rest, lim * sizeof *sn->was_rest); else memset(sn->was_rest, 0, lim * sizeof *sn->was_rest);
+    bool any_sep = false;
+    for (size_t s = 0; s < h->n_cut0 && s < cap && !any_sep; s++) any_sep = h->cut0[s] == CUT_SEP;
+    if (r->sep && lim) {
+        memcpy(sn->sep, r->sep, lim * sizeof *sn->sep);
+        for (size_t s = 0; s < lim && !any_sep; s++) any_sep = sn->sep[s];
+    } else memset(sn->sep, 0, lim * sizeof *sn->sep);
+    if (r->bracket && !any_sep) {
+        for (size_t s = 0; s < lim; s++) sn->bracket[s] = r->bracket(r->bracket_of, s) != 0;
+    } else memset(sn->bracket, 0, lim * sizeof *sn->bracket);
+    sn->live = true;
+}
+
+static void binder_snap_end(Holarchy *h) { h->binder_snap.live = false; }
+
 static void deferred_hear_begin(DeferredHear *d, Holarchy *h, size_t n, const size_t *place, const size_t *sym) {
     d->e = (Hearers){h, n, place, sym};
     d->n = 0;
+    binder_snap_begin(h);
     d->inline_all = h->n_knowers >= sizeof d->rest / sizeof *d->rest;
     if (d->inline_all) {
         d->beside[0] = aside_begin(h->hold.crew, knowers_hear_places, &d->e);
@@ -1023,13 +1047,16 @@ static void deferred_hear_begin(DeferredHear *d, Holarchy *h, size_t n, const si
 }
 
 static void deferred_hear_end(DeferredHear *d) {
-    if (d->inline_all) { aside_end(d->beside[0]); return; }
+    if (d->inline_all) { aside_end(d->beside[0]), binder_snap_end(d->e.h); return; }
     for (size_t j = 0; j < d->n; j++) aside_end(d->beside[j]);
+    binder_snap_end(d->e.h);
 }
 
 static void knowers_hear_places(void *ctx) { /* beside the medium's moment (level_moment) */
     Hearers *e = ctx;
     Holarchy *h = e->h;
+    bool own_snap = !h->binder_snap.live;
+    if (own_snap) binder_snap_begin(h);
     bool any = false;
     for (size_t j = 0; j < h->n_knowers; j++) any |= apart(&h->knower[j]);
     Rester rest[h->n_knowers + 1];
@@ -1051,6 +1078,7 @@ static void knowers_hear_places(void *ctx) { /* beside the medium's moment (leve
     for (size_t j = whole; j + 1 < n; j++) beside[j] = aside_begin(h->hold.crew, rest_in_order, &rest[j]);
     if (n > whole) rest_in_order(&rest[n - 1]);
     for (size_t j = 0; j < (n > whole ? n - 1 : n); j++) aside_end(beside[j]);
+    if (own_snap) binder_snap_end(h);
 }
 
 /* ---- places ------------------------------------------------------------------------------------------------------------- */
@@ -1375,7 +1403,9 @@ bool holarchy_maybe_grow(Holarchy *h, size_t budget) {
     for (size_t k = 0; k < h->n; k++) tot_v += h->lv[k].m.n_v;
     size_t heard_t = T->m.steps > T->most ? T->m.steps : T->most, half_lg = hold_places(P) >> 1;
     if ((budget && tot_v >= (budget << 1)) || h->n >= hold_places(heard_t + 1) || heard_t <= hold_product(P, half_lg ? half_lg : 1, "depth surplus")) return false;
-    if (!T->m.laid.card ? !holarchy_transfer_price_earned(&T->m, NULL, NULL) : (!transfer_price_of(&T->m, NULL, NULL, &edges) || edges <= P + P)) return false;
+    if (T->m.laid.card) {
+        if (!transfer_price_of(&T->m, NULL, NULL, &edges) || edges <= P + P) return false;
+    } else if (!holarchy_transfer_price_earned(&T->m, NULL, NULL)) return false;
     return holarchy_grow_level(h);
 }
 

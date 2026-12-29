@@ -19,6 +19,7 @@
     WideBits blo = (WideBits)b.lo << db, bhi = (WideBits)b.hi << db;
     size_t need;
     if (ckd_add(&need, g.v, (size_t)1)) return false;
+    if (gmax >= (TYPED_SPAN_BITS << 1) || (WideBits)need > (~(WideBits)0 >> gmax)) return false;
     WideBits thresh = (WideBits)need << gmax;
     bool a_leads = alo >= bhi && (alo - bhi) >= thresh;
     bool b_leads = blo >= ahi && (blo - ahi) >= thresh;

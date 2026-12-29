@@ -38,6 +38,12 @@ Checked by `tools/obligation_check.py` (BFS from `programs/{athena,panel}.c`). S
 | L29_HANDED_MUTUAL_LOSS | WIRED_LIVE | lean/HolonicsResearch/HNN/HandedCycle.lean | three_state_cycle_has_a_hand | src/holarchy/pins.c | pin_circulate_select | check_epoch2 |
 | L30_PLAY_ANSWERED_ACT | WIRED_LIVE | lean/HolonicsResearch/Foundation/Play.lean | joint_probe_reads_weave | src/athena/fiber_pool.c | athena_play_answered | check_epoch2 |
 | L31_UNFOLDING_TABLE_CHAIN | WIRED_LIVE | lean/HolonicsResearch/Mathematics/Unfolding.lean | operand_lt | src/holarchy/joint.c | joint_knower | check_epoch2 |
+| L32_DYNAMIC_PRECISION | LAB_ONLY | lean/HolonicsResearch/Foundation/DynamicPrecision.lean | ziv_orders_pair | src/number/chart.c | chart_ziv_order | - |
+| L33_LOG_CHART_ENCLOSURE | LAB_ONLY | lean/HolonicsResearch/HNN/LogChartEnclosure.lean | logAdd_tail_certificate | src/number/chart.h | chart64_log2_add_tail | - |
+| L34_PARTFLAG_METRIC | INSTRUMENTED | lean/HolonicsResearch/HNN/PartitionFlagMetric.lean | chartDefect_eq_zero_of_isChart | src/athena/geom_audit.c | geom_partition_flag_analyze | - |
+| L35_LIOUVILLE_PLACE | INSTRUMENTED | lean/HolonicsResearch/Geometry/LiouvillePlaceConservation.lean | height_eq_loc_add_hid | src/athena/geom_audit.c | geom_liouville_analyze | - |
+| L36_INVERSION_CASCADE | WIRED_LIVE | lean/HolonicsResearch/Computation/InversionCascade.lean | additive_cascade_le_product | src/athena/athena.c | athena_say | - |
+| L37_HN_FILTRATION | WIRED_LIVE | lean/HolonicsResearch/HNN/HarderNarasimhanFiltration.lean | maximizer_antitone_and_slope | src/simplex/simplex.c | simplex_compact | check_stage40 |
 <!-- OBLIGATION_LEAN_END -->
 
 ## 2. C23 Source Organ Registry
@@ -66,6 +72,7 @@ Checked by `tools/obligation_check.py` (BFS from `programs/{athena,panel}.c`). S
 | src/hold/hold.c | WIRED_LIVE | MDL sheet clustering |
 | src/hold/hold.card.c | WIRED_LIVE | NVPTX/CPU `Hold` kernels |
 | src/hold/impedance.c | WIRED_LIVE | Junction walls (`Resonance`) |
+| src/number/chart.c | LAB_ONLY | Outward dyadic enclosures & Ziv cuts (`typed.h`, `chart.h`, `test_typed_chart`) |
 | src/number/number.c | WIRED_LIVE | Dynamic-width `Count` arithmetic, `Quota` |
 | src/planes/planes.c | WIRED_LIVE | Bit-plane XOR/carry laws (`CoupledJoint`) |
 | src/planes/planes.card.c | LAB_ONLY | GPU bit-plane kernels |
