@@ -301,34 +301,32 @@ static void discover_delims(CoupledJoint *j) {
     size_t K = j->kinds;
     if (!K || b->n_seen < J_TWO || j->heard < (b->n_seen * J_FOUR)) return;
 
-    /* 1. Exact single-domain record terminator: high left diversity (variable outputs) and
-     * concentrated right follower (fixed record starter >= 50%), non-self-repeating. */
     size_t best_rec = NONE, best_tok = NONE;
-    unsigned __int128 best_rn = 0, best_rd = 1;
-    for (size_t s = 0; s < K; s++) {
-        size_t c = b->sym_cnt[s];
-        if (c < J_FOUR) continue;
-        size_t bb = b->pair[s * K + s];
-        if ((bb << 1) >= c) continue;
-        size_t bwd_d = 0, fwd_d = 0, max_fwd = 0;
-        for (size_t x = 0; x < K; x++) {
-            size_t lc = b->pair[x * K + s], rc = b->pair[s * K + x];
-            bwd_d += lc != 0;
-            fwd_d += rc != 0;
-            if (rc > max_fwd) max_fwd = rc;
+    /* 1. Multi-domain agreed binder: once two Holarchy cuts agree on primary rest & space, adopt
+     * them directly (immune to rare UTF-8 lead octets like 0xF0 that have 100% follower concentration). */
+    if (j->h && j->h->binder && j->h->binder->any && j->h->binder->rest &&
+        j->h->binder->space != NONE && j->h->binder->space < K) {
+        const Registers *reg = j->h->binder;
+        size_t sp = reg->space;
+        size_t rk = reg->kinds < K ? reg->kinds : K;
+        size_t best_rc = 0;
+        for (size_t s = 0; s < rk; s++) {
+            if (s == sp || !reg->rest[s]) continue;
+            size_t c = b->sym_cnt[s];
+            if (c >= J_FOUR && c > best_rc) best_rec = s, best_rc = c;
         }
-        if (bwd_d < J_TWO || !fwd_d || bwd_d < fwd_d || (max_fwd << 1) < c) continue;
-        unsigned __int128 num = (unsigned __int128)bwd_d * max_fwd * max_fwd * (c - bb);
-        unsigned __int128 den = (unsigned __int128)fwd_d * c * c * c;
-        bool tie_rest = j->h && j->h->binder && j->h->binder->rest && s < j->h->binder->kinds && j->h->binder->rest[s];
-        if (best_rec == NONE || num * best_rd > best_rn * den || (num * best_rd == best_rn * den && tie_rest)) {
-            best_rec = s, best_rn = num, best_rd = den;
-        }
+        if (best_rec != NONE && b->sym_cnt[sp] >= J_FOUR) best_tok = sp;
+        else best_rec = NONE;
     }
-    if (best_rec != NONE) {
-        size_t best_tc = 0;
+
+    /* 2. Exact single-domain record terminator: frequent (>= 1 per 128 bytes), high left diversity,
+     * concentrated NON-SPACE right follower (>= 50%), non-self-repeating. */
+    if (best_rec == NONE) {
+        /* Identify dominant bilateral token separator first so operators followed by space
+         * (e.g. ' = ', ', ', ': ') are never mistaken for record terminators. */
+        size_t dom_tok = NONE, dom_tc = 0;
         for (size_t s = 0; s < K; s++) {
-            if (s == best_rec || !b->sym_cnt[s]) continue;
+            if (!b->sym_cnt[s]) continue;
             size_t bwd_d = 0, fwd_d = 0;
             for (size_t x = 0; x < K; x++) {
                 if (x == s) continue;
@@ -336,28 +334,47 @@ static void discover_delims(CoupledJoint *j) {
                 fwd_d += b->pair[s * K + x] != 0;
             }
             if (bwd_d < J_TWO || fwd_d < J_TWO) continue;
-            if (best_tok == NONE || b->sym_cnt[s] > best_tc) best_tok = s, best_tc = b->sym_cnt[s];
+            if (dom_tok == NONE || b->sym_cnt[s] > dom_tc) dom_tok = s, dom_tc = b->sym_cnt[s];
         }
-        if (best_tok == NONE) best_rec = NONE;
+        unsigned __int128 best_rn = 0, best_rd = 1;
+        for (size_t s = 0; s < K; s++) {
+            size_t c = b->sym_cnt[s];
+            if (s == dom_tok || c < J_FOUR || c * (J_BYTE_KINDS >> 1) < j->heard) continue;
+            size_t bb = b->pair[s * K + s];
+            if ((bb << 1) >= c) continue;
+            size_t bwd_d = 0, fwd_d = 0, max_fwd = 0, max_sym = NONE;
+            for (size_t x = 0; x < K; x++) {
+                size_t lc = b->pair[x * K + s], rc = b->pair[s * K + x];
+                bwd_d += lc != 0;
+                fwd_d += rc != 0;
+                if (rc > max_fwd) max_fwd = rc, max_sym = x;
+            }
+            if (bwd_d < J_TWO || !fwd_d || bwd_d < fwd_d || (max_fwd << 1) < c || max_sym == dom_tok) continue;
+            unsigned __int128 num = (unsigned __int128)bwd_d * max_fwd * max_fwd * (c - bb);
+            unsigned __int128 den = (unsigned __int128)fwd_d * c * c * c;
+            bool tie_rest = j->h && j->h->binder && j->h->binder->rest && s < j->h->binder->kinds && j->h->binder->rest[s];
+            if (best_rec == NONE || num * best_rd > best_rn * den || (num * best_rd == best_rn * den && tie_rest)) {
+                best_rec = s, best_rn = num, best_rd = den;
+            }
+        }
+        if (best_rec != NONE && dom_tok != NONE) best_tok = dom_tok;
+        else best_rec = NONE;
     }
 
-    /* 2. Multi-domain fallback: when no single byte begins >= 50% of all lines (mixed prose/code/math),
-     * adopt Holarchy binder's learned primary line rest and space directly (zero ASCII). */
-    if (best_rec == NONE && j->h && j->h->binder) {
+    /* 3. Early single-cut binder fallback for multi-domain streams before two cuts agree. */
+    if (best_rec == NONE && j->h && j->h->binder && j->h->binder->was_any && j->h->binder->was_rest &&
+        j->h->binder->was_space != NONE && j->h->binder->was_space < K) {
         const Registers *reg = j->h->binder;
-        const bool *rr = (reg->any && reg->rest) ? reg->rest : (reg->was_any ? reg->was_rest : NULL);
-        size_t sp = (reg->any && reg->space != NONE) ? reg->space : (reg->was_any ? reg->was_space : NONE);
-        if (rr && sp != NONE && sp < K) {
-            size_t rk = reg->kinds < K ? reg->kinds : K;
-            size_t best_rc = 0;
-            for (size_t s = 0; s < rk; s++) {
-                if (s == sp || !rr[s]) continue;
-                size_t c = b->sym_cnt[s];
-                if (c >= J_FOUR && c > best_rc) best_rec = s, best_rc = c;
-            }
-            if (best_rec != NONE && b->sym_cnt[sp] >= J_FOUR) best_tok = sp;
-            else best_rec = NONE;
+        size_t sp = reg->was_space;
+        size_t rk = reg->kinds < K ? reg->kinds : K;
+        size_t best_rc = 0;
+        for (size_t s = 0; s < rk; s++) {
+            if (s == sp || !reg->was_rest[s]) continue;
+            size_t c = b->sym_cnt[s];
+            if (c >= J_FOUR && c > best_rc) best_rec = s, best_rc = c;
         }
+        if (best_rec != NONE && b->sym_cnt[sp] >= J_FOUR) best_tok = sp;
+        else best_rec = NONE;
     }
 
     if (best_rec == NONE) {

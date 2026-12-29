@@ -2641,7 +2641,7 @@ void athena_play_answered(Athena *a,
                 obligation_ledger_observe(&led, a, sy, false);
             }
             AthenaReplyStats rs = {0};
-            size_t k_b = c ? (1 + 1) : 1;
+            size_t k_b = 1;
             size_t dl = athena_reply_beam(a, draft, max_reply, &led, k_b, &rs);
             draft[dl] = 0;
             n_drafts++;

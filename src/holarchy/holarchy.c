@@ -2851,12 +2851,21 @@ static void cut_of(Registers *r, bool *sep, bool *rest, size_t *space) {
         for (size_t x = 0; x < K; x++) ap[x] = sep[x] ? 0 : r->pair[p * K + x] + r->tri[(p * K + *space) * K + x];
         for (size_t b = 0; b < K; b++) {
             if (!sep[b] || b == *space || primary[b] || is_bracket(r, b, 1) || is_bracket(r, b, 1 + 1) || is_rest(r, b)) continue;
-            if (r->two_sided && sym_interior_veto(r, b, *space) &&
-                r->pair[b * K + *space] <= (r->pair[*space * K + b] << 1)) continue;
+            bool right_space_punct = r->pair[b * K + *space] > (r->pair[*space * K + b] << 1);
+            if (r->two_sided && sym_interior_veto(r, b, *space) && !right_space_punct) continue;
             size_t tb = 0, tp, ts;
             for (size_t x = 0; x < K; x++) tb += after[x] = sep[x] ? 0 : r->pair[b * K + x] + r->tri[(b * K + *space) * K + x];
             wide a = shares_apart(after, ap, K, &tp), c = shares_apart(after, word, K, &ts);
-            if (tb && tp && ts && a * ts < c * tp) rest[b] = true;
+            if (tb && tp && ts && a * ts < c * tp) {
+                rest[b] = true;
+            } else if (r->two_sided && right_space_punct) {
+                /* Dual-role punctuation (e.g. '.' in code+prose corpora): check space-followed trigram
+                 * followers so interior member-access uses (self.x) do not drown out sentence closures (". The"). */
+                size_t tb2 = 0, tp2, ts2;
+                for (size_t x = 0; x < K; x++) tb2 += after[x] = sep[x] ? 0 : r->tri[(b * K + *space) * K + x];
+                wide a2 = shares_apart(after, ap, K, &tp2), c2 = shares_apart(after, word, K, &ts2);
+                if (tb2 && tp2 && ts2 && a2 * ts2 < c2 * tp2) rest[b] = true;
+            }
         }
     }
     free(s1), free(s2), free(den), free(order), free(num), free(seps), free(after), free(primary);
