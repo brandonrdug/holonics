@@ -112,16 +112,31 @@ static size_t unit_of(const Holarchy *h, Level *L, size_t at) {
 /* ---- what level 1 lends down: the units it last heard, as the next symbols of the run level 0 is hearing ---------------------- */
 
 /* Unit u into the lending or out of it, w of it, on each run it begins with. */
-static void laid(const Holarchy *h, Scratch *sc, Lending *g, size_t u, size_t w, bool on) {
+static const size_t *unit_spell(const Holarchy *h, Scratch *sc, size_t u, size_t *stk, size_t stk_cap, size_t *out_len) {
     const Level *L = &h->lv[0];
+    size_t n = 0;
+    for (size_t at = L->unit_node[u]; at; at = L->runs.node[at].parent) {
+        if (n < stk_cap) stk[n++] = L->runs.node[at].sym;
+        else { n = 0; break; }
+    }
+    if (n || !L->unit_node[u]) {
+        for (size_t i = 0; i < (n >> 1); i++) { size_t tmp = stk[i]; stk[i] = stk[n - 1 - i]; stk[n - 1 - i] = tmp; }
+        *out_len = n;
+        return stk;
+    }
     size_t len = 0;
     for (size_t at = L->unit_node[u]; at; at = L->runs.node[at].parent) len++;
     sc->spell = room_for(sc->spell, &sc->spell_cap, len + 1, sizeof *sc->spell);
     size_t i = len;
     for (size_t at = L->unit_node[u]; at; at = L->runs.node[at].parent) sc->spell[--i] = L->runs.node[at].sym;
+    *out_len = len;
+    return sc->spell;
+}
+
+static void laid_spell(Lending *g, const size_t *spell, size_t len, size_t w, bool on) {
     for (size_t at = 0, k = 0; k < len; k++) {
         size_t was = g->runs.n_nodes;
-        at = on ? runs_child(&g->runs, at, sc->spell[k], 0) : runs_find(&g->runs, at, sc->spell[k]);
+        at = on ? runs_child(&g->runs, at, spell[k], 0) : runs_find(&g->runs, at, spell[k]);
         Spelling *r = &g->runs.node[at];
         if (on && !r->n && g->runs.n_nodes == was) g->dead--; /* an old run begun again */
         r->n = on ? r->n + w : r->n - w;
@@ -129,21 +144,44 @@ static void laid(const Holarchy *h, Scratch *sc, Lending *g, size_t u, size_t w,
     }
 }
 
+static void laid(const Holarchy *h, Scratch *sc, Lending *g, size_t u, size_t w, bool on) {
+    size_t stk[SPAN_PLACES], len = 0;
+    const size_t *sp = unit_spell(h, sc, u, stk, SPAN_PLACES, &len);
+    laid_spell(g, sp, len, w, on);
+}
+
 static void lay(const Holarchy *h, Scratch *sc, Lending *g, size_t u, bool on) { laid(h, sc, g, u, 1, on), g->held = on ? g->held + 1 : g->held - 1; }
 
-static void lending_clear(Lending *g) { runs_free(&g->runs), runs_init(&g->runs, 0), g->at = 0, g->dead = 0, g->held = 0; }
+static void lending_clear(Lending *g) {
+    Runs *R = &g->runs;
+    if (R->node_cap) {
+        R->n_nodes = 1, R->n_kid = 0, R->n_gone = 0;
+        R->node[0] = (Spelling){.parent = NONE, .sym = NONE, .n = 0};
+        if (R->root_kid && R->root_cap) memset(R->root_kid, 0, R->root_cap * sizeof *R->root_kid);
+        R->flat_root = true;
+    } else {
+        runs_free(R), runs_init(R, 0), R->flat_root = true;
+    }
+    g->at = 0, g->dead = 0, g->held = 0;
+}
 
 /* Level 1 has heard a unit at a place, whose units are seq[0..n): each of its lendings takes it and lets its oldest go. */
 static void lend_heard(const Holarchy *h, Scratch *sc, Lendings *P, const size_t *seq, size_t n) {
     size_t since = P->prompt_at < n ? P->prompt_at : n;
+    size_t new_stk[SPAN_PLACES], new_len = 0;
+    const size_t *new_sp = NULL;
     for (size_t j = 0; j < P->n_lending; j++) {
         Lending *g = &P->lending[j];
         /* A full window replacing one unit by the same unit has
          * exactly the same prefix counts, including the dead count. */
-        bool full = n-since > g->span;
-        if (!full || seq[n-1] != seq[n-1-g->span]) {
-            lay(h,sc,g,seq[n-1],true);
-            if (full) lay(h,sc,g,seq[n-1-g->span],false);
+        bool full = n - since > g->span;
+        if (!full || seq[n - 1] != seq[n - 1 - g->span]) {
+            if (!new_sp) new_sp = unit_spell(h, sc, seq[n - 1], new_stk, SPAN_PLACES, &new_len);
+            laid_spell(g, new_sp, new_len, 1, true), g->held++;
+            if (full) {
+                lay(h, sc, g, seq[n - 1 - g->span], false);
+                if (new_sp != new_stk) new_sp = NULL; /* sc->spell may have been reallocated */
+            }
         }
         if (g->dead << 1 > g->runs.n_nodes) { /* most of its runs begin none of its units: laid again */
             lending_clear(g);
@@ -153,7 +191,7 @@ static void lend_heard(const Holarchy *h, Scratch *sc, Lendings *P, const size_t
     for (size_t span = P->n_lending ? P->lending[P->n_lending - 1].span << 1 << 1 : 1 << 1 << 1; span << 1 <= n + 1 && !h->asking && (!h->lend_most || span <= h->lend_most); span <<= 1 << 1) {
         P->lending = room_for(P->lending, &P->lending_cap, P->n_lending + 1, sizeof *P->lending);
         Lending *g = &P->lending[P->n_lending++];
-        *g = (Lending){.span = span}, runs_init(&g->runs, 0);
+        *g = (Lending){.span = span}, runs_init(&g->runs, 0), g->runs.flat_root = true;
         for (size_t i = n - since > span ? n - span : since; i < n; i++) lay(h, sc, g, seq[i], true);
     }
 }
@@ -1270,7 +1308,6 @@ static void coset_lend_escape(Holarchy *h) {
 bool holarchy_grow_level(Holarchy *h) {
     if (!h || !h->n) return false;
     Card *card = h->lv[0].m.laid.card;
-    if (card) holarchy_lay(h, NULL);
     size_t idx = h->n;
     h->lv = room_for(h->lv, &h->cap, idx + 1, sizeof *h->lv);
     Level *L = &h->lv[idx];
@@ -1294,7 +1331,7 @@ bool holarchy_grow_level(Holarchy *h) {
         simplex_enter(&L->m, h->here);
     }
     h->n++;
-    if (card) holarchy_lay(h, card);
+    if (card) simplex_lay(&h->lv[idx].m, card);
     return true;
 }
 
@@ -1338,7 +1375,7 @@ bool holarchy_maybe_grow(Holarchy *h, size_t budget) {
     for (size_t k = 0; k < h->n; k++) tot_v += h->lv[k].m.n_v;
     size_t heard_t = T->m.steps > T->most ? T->m.steps : T->most, half_lg = hold_places(P) >> 1;
     if ((budget && tot_v >= (budget << 1)) || h->n >= hold_places(heard_t + 1) || heard_t <= hold_product(P, half_lg ? half_lg : 1, "depth surplus")) return false;
-    if (!holarchy_transfer_price_earned(&h->lv[h->n - 1].m, NULL, NULL) || (T->m.laid.card && (!transfer_price_of(&T->m, NULL, NULL, &edges) || edges <= P + P))) return false;
+    if (!T->m.laid.card ? !holarchy_transfer_price_earned(&T->m, NULL, NULL) : (!transfer_price_of(&T->m, NULL, NULL, &edges) || edges <= P + P)) return false;
     return holarchy_grow_level(h);
 }
 
@@ -4435,6 +4472,7 @@ static Lending *lendings_loaded(FILE *f, size_t *n, size_t *cap) {
     for (size_t j = 0; j < *n; j++) {
         size_t lh[1 << 1 << 1];
         get(f, lh, sizeof lh), g[j] = (Lending){.span = lh[0], .at = lh[1], .dead = lh[1 + 1], .held = lh[1 + 1 + 1]}, runs_loaded(f, &g[j].runs);
+        g[j].runs.flat_root = true, runs_rebuild_root(&g[j].runs);
     }
     return g;
 }
