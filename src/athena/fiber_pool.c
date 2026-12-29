@@ -330,6 +330,14 @@ FiberEpisodeSpan *fiber_pool_index(const unsigned char *buf, size_t bulk, size_t
     return eps;
 }
 
+static void compact_membrane_step(Athena *a) {
+    if (!a->budget || a->mem_snap_live || !a->membrane.chart.levels) return;
+    size_t mem_v_cap = a->budget >> (1 + 1 + 1 + 1); /* 1/16 of bottom vertex budget for Membrane.seq */
+    if (mem_v_cap < ((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)))
+        mem_v_cap = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1);
+    membrane_compact(&a->membrane, mem_v_cap);
+}
+
 /* Unified cross-organ Solve-et-Coagula compaction under one global budget envelope:
  * compacts Holarchy L0/L1, CausalFaces, Steps, and Membrane.seq coherently. */
 bool athena_economy_step(Athena *a) {
@@ -355,12 +363,7 @@ bool athena_economy_step(Athena *a) {
         }
     }
     if (compacted) steps_compact(&a->st), resonance_invalidate(&a->h.res);
-    if (a->budget && a->membrane.chart.levels) {
-        size_t mem_v_cap = a->budget >> (1 + 1 + 1 + 1); /* 1/16 of bottom vertex budget for Membrane.seq */
-        if (mem_v_cap < ((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)))
-            mem_v_cap = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1);
-        membrane_compact(&a->membrane, mem_v_cap);
-    }
+    compact_membrane_step(a);
     if (!a->made.bare && holarchy_maybe_grow(h, a->budget)) {
         a->made.levels = h->n;
         if (a->rings.entry) a->rings.boundary = &h->lv[0].m;
@@ -803,6 +806,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
 
     aside_end(seeing);
     athena_mem_snap_end(a);
+    compact_membrane_step(a);
     if (rings->deferred && !a->dropped && !rings->card_only) rings_restore(rings);
     if (h->n_knowers) memcpy(h->knower, was, h->n_knowers * sizeof *was);
     free(was);

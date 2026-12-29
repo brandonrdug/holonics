@@ -4160,11 +4160,8 @@ static bool lefts(const Steps *s, Try *t, bool make) {
 }
 
 static bool read_exactly(const Steps *s, Try *t, const Vector *history, Said *out) {
-    size_t shortest = NONE, longest = 0, n_frame;
-    for (size_t j = 0; j < t->n_labels; j++) {
-        shortest = t->label_n[j] < shortest ? t->label_n[j] : shortest;
-        longest = t->label_n[j] > longest ? t->label_n[j] : longest;
-    }
+    size_t longest = 0, n_frame;
+    for (size_t j = 0; j < t->n_labels; j++) longest = t->label_n[j] > longest ? t->label_n[j] : longest;
     size_t *kinds = nought(longest + 1, sizeof *kinds);
     n_frame = frame(s, t, t, kinds);
     bool made = lefts(s, t, false);
@@ -4255,13 +4252,13 @@ static bool read_off(const Steps *s, Try *t, const Vector *history, Said *out) {
 }
 
 static void written_in(const Steps *s, const Try *t, size_t number, Said *out) {
-    size_t n = 0, shortest = NONE, *rev = nought(SPAN_PLACES + 1, sizeof *rev);
+    size_t n = 0, longest = 0, *rev = nought(SPAN_PLACES + 1, sizeof *rev);
     do { /* the number written in the base, the last place first */
         size_t d = number % t->base, k = kind_of_digit(s, t, d);
         rev[n++] = k, number /= t->base;
     } while (number);
-    for (size_t j = 0; j < t->n_labels; j++) shortest = t->label_n[j] < shortest ? t->label_n[j] : shortest;
-    out->sym = room_for(out->sym, &out->cap, n + (shortest != NONE ? shortest : 0) + 1, sizeof *out->sym);
+    for (size_t j = 0; j < t->n_labels; j++) longest = t->label_n[j] > longest ? t->label_n[j] : longest;
+    out->sym = room_for(out->sym, &out->cap, n + longest + 1, sizeof *out->sym);
     out->n = frame(s, t, t, out->sym); /* in the kinds every label it heard begins with, then the number */
     for (size_t i = 0; i < n; i++) out->sym[out->n++] = rev[n - 1 - i];
     free(rev);
