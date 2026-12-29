@@ -471,6 +471,7 @@ void simplex_reset_wave(Simplex *s);
 void simplex_partition(Simplex *s); /* all lanes begin new intervals, learned counts retained */
 void simplex_retire_places(Simplex *s, const size_t *places, size_t n); /* retire only the listed lanes on CPU or laid card */
 void simplex_laid_probe(Simplex *s, size_t n_fibers, size_t stride, size_t *act, size_t *meta, size_t *out); /* read-only GPU/laid probe/pick/hop */
+bool simplex_laid_transfer_price(Simplex *s); /* read-only on-card n_edges > 2P && gain > fee check (avoids take_back/lay) */
 
 size_t simplex_kind(const Simplex *s, size_t v);
 /* An exact context already held, on the cores. No allocation or activation,

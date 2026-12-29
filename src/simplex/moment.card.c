@@ -465,13 +465,40 @@ KERNEL simplex_moment_told_meet(MomentOps o) {
         held[k] = times(wave, d.held) / whole, wave -= held[k];
     }
     at(o.told_left)[i] = wave;
+    size_t single_flag = (size_t)1 << (SPAN_PLACES - 1);
+    const size_t *tl = at(o.tell) + (at(o.tell_off)[i] + o.told_round) * TELL_WORDS;
+    if (tl[TELL_ROW] & single_flag) {
+        size_t np = o.np, half = SPAN_PLACES >> 1 >> 1, p = tl[TELL_ROW] & ~single_flag, over = tl[TELL_LEAST];
+        size_t f = plus(np ? wave / np : 0, np && p < wave % np);
+        for (size_t k = 0; k <= na; k++) {
+            size_t v = chain[k], whole;
+            Deal d;
+            if (!held[k] || !share_of(o, v, &d, &whole)) continue;
+            d.held = held[k], f = plus(f, edge_share(o, d, v, p));
+        }
+        for (size_t s = 0; s < o.n_str; s++) f = plus(f, str_share(o, i, s, pl, p));
+        for (size_t r = 0; r < nt; r++) f = plus(f, lent_share(o, told_rec(o, i, r), p));
+        for (size_t r = 0, *l = lent_of(o, i); r < lents(o, i); r++) f = plus(f, lent_share(o, l + r * J_WORDS, p));
+        size_t m = times(plus(f, 1), over >> (half >> 1)) >> (half >> 1);
+        if (!m) return;
+        size_t *rec = told_rec(o, i, nt), off = o.told_w + (i * o.most_told + nt) * ((np << 1) + 1);
+        size_t *port = at(o.lent_w) + off, *run = port + 1;
+        port[0] = p, run[0] = 0, run[1] = m;
+        for (size_t w = 0; w < J_WORDS; w++) rec[w] = 0;
+        rec[J_PLACE] = pl, rec[J_TUBE] = SIMPLEX_TOLD + tl[TELL_K], rec[J_LEN] = 1, rec[J_TOTAL] = m, rec[J_OFF] = off;
+        for (size_t x = 0; x < nt; x++) told_then(o, i, nt)[x] = told_rec(o, i, x)[J_HELD];
+        *told_flowed(o, i, nt) = p == y ? f : 0, at(o.told_n)[i] = nt + 1;
+    }
 }
 
 KERNEL simplex_moment_told_flow(MomentOps o) {
     size_t np = o.np, lanes = times(o.places, np), half = SPAN_PLACES >> 1 >> 1, top = (size_t)1 << half << half;
+    size_t single_flag = (size_t)1 << (SPAN_PLACES - 1);
     for (size_t t = thread_index(); t < lanes; t += thread_count()) {
         size_t i = t / np, p = t % np;
         if (!told_now(o, i)) continue;
+        const size_t *tl = at(o.tell) + (at(o.tell_off)[i] + o.told_round) * TELL_WORDS;
+        if (tl[TELL_ROW] & single_flag) continue;
         size_t pl = place_of(o, i), cap = o.cap, na = at(o.alen)[pl], nt = at(o.told_n)[i], wave = at(o.told_left)[i];
         const size_t *chain = at(o.chain) + i * (cap + 1), *held = at(o.told_held) + i * (cap + 1);
         size_t f = plus(np ? wave / np : 0, np && p < wave % np);
@@ -485,7 +512,7 @@ KERNEL simplex_moment_told_flow(MomentOps o) {
         for (size_t r = 0; r < nt; r++) f = plus(f, lent_share(o, told_rec(o, i, r), p));
         for (size_t r = 0, *l = lent_of(o, i); r < lents(o, i); r++) f = plus(f, lent_share(o, l + r * J_WORDS, p));
         if (p == y_of(o, i)) at(o.told_y)[i] = f; /* the world's symbol's flow as it is told */
-        const size_t *tl = at(o.tell) + (at(o.tell_off)[i] + o.told_round) * TELL_WORDS, *row = at(o.tell_rows) + tl[TELL_ROW] * np;
+        const size_t *row = at(o.tell_rows) + tl[TELL_ROW] * np;
         size_t over = (row[p] < top ? row[p] : top) - tl[TELL_LEAST]; /* its mass, in the flow's place */
         at(o.told_flow)[i * np + p] = times(plus(f, 1), over >> (half >> 1)) >> (half >> 1);
     }
@@ -494,10 +521,11 @@ KERNEL simplex_moment_told_flow(MomentOps o) {
 KERNEL simplex_moment_told_rec(MomentOps o) {
     size_t i = thread_index();
     if (!told_now(o, i)) return;
+    const size_t *tl = at(o.tell) + (at(o.tell_off)[i] + o.told_round) * TELL_WORDS;
+    if (tl[TELL_ROW] & ((size_t)1 << (SPAN_PLACES - 1))) return;
     size_t pl = place_of(o, i), np = o.np, *flow = at(o.told_flow) + i * np, nt = at(o.told_n)[i], n = 0, y = y_of(o, i);
     for (size_t p = 0; p < np; p++) n += flow[p] != 0;
     if (!n) return;
-    const size_t *tl = at(o.tell) + (at(o.tell_off)[i] + o.told_round) * TELL_WORDS;
     size_t *rec = told_rec(o, i, nt), off = o.told_w + (i * o.most_told + nt) * ((np << 1) + 1), *port = at(o.lent_w) + off, *run = port + n;
     for (size_t p = 0, q = 0, total = 0; p < np; p++)
         if (flow[p]) port[q] = p, run[q++] = total, total = plus(total, flow[p]), run[n] = total;
@@ -1304,18 +1332,18 @@ KERNEL simplex_moment_emerge(MomentOps o) {
     } else eput(o, to + at_, p, 0), ADD(&at(o.port_held)[p], 1);
 }
 
-/* Lane c: an edge of a merged run whose node of the run's running sums has its lowest set binary place at elevel, laid again from
- * its count and the nodes below it (laid at the launches before), once the moment's counts are all in (simplex_moment_move). */
+/* Lane t: vertex t's merged edge run's Fenwick running sums, built in-place in one pass once the moment's counts are all in. */
 KERNEL simplex_moment_esums(MomentOps o) {
-    size_t c = thread_index(), t;
-    if (c >= at(o.lists)[L_ELANES]) return;
-    const size_t *a = edges_of(o, c, &t);
-    size_t j = c - a[EA_BASE] + 1, off = a[EA_NEW], low = j & (~j + 1);
-    if (low != (size_t)1 << o.elevel) return;
-    size_t r = EC(off + j - 1);
-    for (size_t i = 1; i < low; i <<= 1) r = plus(r, eget(o, off + j - 1 - i, X_SUM));
-    size_t *word = eword(o, off + j - 1, X_SUM), was = __atomic_load_n(word, __ATOMIC_RELAXED);
-    while (!__atomic_compare_exchange_n(word, &was, field_on(&o.ep, was, X_SUM, r), false, __ATOMIC_RELAXED, __ATOMIC_RELAXED)) {}
+    size_t t = thread_index();
+    if (t >= at(o.lists)[L_ETOUCH]) return;
+    const size_t *a = at(o.edge_at) + t * EA_WORDS;
+    if (!a[EA_COUNT]) return;
+    size_t off = a[EA_NEW], n = a[EA_COUNT];
+    for (size_t j = 1; j <= n; j++) {
+        size_t low = j & (~j + 1), r = EC(off + j - 1);
+        for (size_t i = 1; i < low; i <<= 1) r = plus(r, eget(o, off + j - 1 - i, X_SUM));
+        eset(o, off + j - 1, X_SUM, r);
+    }
 }
 
 /* A vertex asked for faces: room for them with the faces it had (simplex_moment_fmerge), the run moved where it is full. */
@@ -1444,6 +1472,7 @@ static bool above(MomentOps o, size_t v, size_t j, size_t top) { /* edge j holds
  * the moment counted, the least port among those holding most. */
 KERNEL simplex_moment_tops(MomentOps o) {
     size_t t = thread_index(), lanes = times(o.places, o.cap + 1), v, j;
+    if (!t) at(o.lists)[L_LANES] = 0; /* cleared for the next moment without a host DMA */
     if (t < lanes) {
         size_t i = t / (o.cap + 1), k = t % (o.cap + 1);
         if (i >= o.places || k >= at(o.n_counted)[i] || !at(o.has)[t]) return;
@@ -1697,6 +1726,52 @@ CARD_RUN(simplex_moment_probe, MomentOps)
 CARD_RUN(simplex_moment_flows, MomentOps)
 CARD_RUN(simplex_moment_path, MomentOps)
 CARD_RUN(simplex_moment_heard, MomentOps)
+static size_t tp_lg(size_t n) {
+    size_t top = places_of(n) - 1, half = SPAN_PLACES >> 1, frac = half >> 1;
+    size_t y = top >= half - 1 ? n >> (top - (half - 1)) : n << ((half - 1) - top), r = top << frac;
+    for (size_t i = 0; i < frac; i++) {
+        y = (y * y) >> (half - 1);
+        if (y >> half) y >>= 1, r |= (size_t)1 << (frac - 1 - i);
+    }
+    return r;
+}
+
+static void tp_mul_add(size_t a, size_t b, size_t *lo, size_t *hi) {
+    size_t half = SPAN_PLACES >> 1, mask = ((size_t)1 << half) - 1;
+    size_t a0 = a & mask, a1 = a >> half, b0 = b & mask, b1 = b >> half;
+    size_t p0 = a0 * b0, p1 = a0 * b1, p2 = a1 * b0, p3 = a1 * b1;
+    size_t mid = (p0 >> half) + (p1 & mask) + (p2 & mask);
+    size_t plo = (p0 & mask) | (mid << half), phi = p3 + (p1 >> half) + (p2 >> half) + (mid >> half);
+    size_t nlo = *lo + plo;
+    *hi += phi + (nlo < *lo), *lo = nlo;
+}
+
+/* Read-only L25 TransferPrice statistics on laid VRAM (avoids full take_back/lay on power-of-2 moments). */
+KERNEL simplex_moment_tp(MomentOps o) {
+    size_t i = thread_index();
+    if (i < o.n_v) {
+        size_t el = V(i, M_EDGE_LEN);
+        if (el && __atomic_load_n(at(o.stage_f), __ATOMIC_RELAXED) <= (o.from << 1)) ADD(at(o.stage_f), el);
+    }
+    if (i >= o.from) return;
+    size_t *out = at(o.stage_e) + i * (1 + 1 + 1);
+    out[0] = out[1] = out[1 + 1] = 0;
+    size_t v = at(o.port_v)[i];
+    if (v >= o.n_v || !V(v, M_N)) return;
+    size_t off = V(v, M_EDGES), el = V(v, M_EDGE_LEN), rn = 0, sc_lo = 0, sc_hi = 0;
+    for (size_t j = 0; j < el; j++) {
+        size_t ep = EP(off + j), ec = EC(off + j);
+        if (!ec || ep >= o.from) continue;
+        ADD(&at(o.stage_at)[ep], ec), rn += ec, tp_mul_add(ec, tp_lg(ec), &sc_lo, &sc_hi);
+    }
+    if (!rn) return;
+    size_t rl_lo = 0, rl_hi = 0;
+    tp_mul_add(rn, tp_lg(rn), &rl_lo, &rl_hi);
+    out[0] = rn;
+    if (rl_hi > sc_hi || (rl_hi == sc_hi && rl_lo > sc_lo))
+        out[1] = rl_lo - sc_lo, out[1 + 1] = rl_hi - sc_hi - (rl_lo < sc_lo);
+}
+
 CARD_RUN(simplex_moment_count, MomentOps)
 CARD_RUN(simplex_moment_told_meet, MomentOps)
 CARD_RUN(simplex_moment_told_flow, MomentOps)
@@ -1745,13 +1820,14 @@ CARD_RUN(simplex_moment_ecopy, MomentOps)
 CARD_RUN(simplex_moment_etail, MomentOps)
 CARD_RUN(simplex_moment_emerge, MomentOps)
 CARD_RUN(simplex_moment_esums, MomentOps)
+CARD_RUN(simplex_moment_tp, MomentOps)
 CARD_RUN(simplex_moment_stretch, MomentOps)
 
 #ifndef __NVPTX__
 const CardLane moment_lanes[] = {
     {"simplex_moment_fresh", simplex_moment_fresh_lane}, {"simplex_moment_path", simplex_moment_path_lane},
     {"simplex_moment_order", simplex_moment_order_lane},
-    {"simplex_moment_ranks", simplex_moment_ranks_lane}, {"simplex_moment_onward", simplex_moment_onward_lane}, {"simplex_moment_pack", simplex_moment_pack_lane}, {"simplex_moment_retire", simplex_moment_retire_lane}, {"simplex_moment_probe", simplex_moment_probe_lane}, {"simplex_moment_flows", simplex_moment_flows_lane},
+    {"simplex_moment_ranks", simplex_moment_ranks_lane}, {"simplex_moment_onward", simplex_moment_onward_lane}, {"simplex_moment_pack", simplex_moment_pack_lane}, {"simplex_moment_retire", simplex_moment_retire_lane}, {"simplex_moment_probe", simplex_moment_probe_lane}, {"simplex_moment_tp", simplex_moment_tp_lane}, {"simplex_moment_flows", simplex_moment_flows_lane},
     {"simplex_moment_told_meet", simplex_moment_told_meet_lane}, {"simplex_moment_told_flow", simplex_moment_told_flow_lane},
     {"simplex_moment_told_rec", simplex_moment_told_rec_lane},
     {"simplex_moment_heard", simplex_moment_heard_lane},

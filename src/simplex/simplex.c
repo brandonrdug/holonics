@@ -3026,11 +3026,24 @@ static void told_laid(Simplex *s, size_t k, const size_t *tilt, size_t n_sym, bo
     if (L->n_tell_h && L->tell_h[(L->n_tell_h - 1) * (TELL_WORDS + 1)] > s->here) refuse("a telling to a place out of the moment's order");
     L->rows_h = room_for(L->rows_h, &L->rows_cap, product(L->n_rows + 1, np, "the tilt rows"), sizeof *L->rows_h);
     size_t *row = L->rows_h + L->n_rows * np;
+    size_t single_flag = (size_t)1 << (SPAN_PLACES - 1);
+    size_t hot_n = 0, hot_p = 0, hot_over = 0;
     for (size_t p = 0; p < np; p++) {
         size_t t = s->port_sym[p] < n_sym ? tilt[s->port_sym[p]] : one;
         row[p] = t, least = t < least ? t : least, all = sum(all, t, "a row's sum");
     }
     if (floored) least = 0;
+    for (size_t p = 0; p < np && hot_n <= 1; p++) {
+        size_t capped = row[p] < top ? row[p] : top;
+        if (capped > least) hot_n++, hot_p = p, hot_over = capped - least;
+    }
+    if (hot_n == 1 && hot_p < single_flag) {
+        L->tell_h = room_for(L->tell_h, &L->tell_h_cap, product(L->n_tell_h + 1, TELL_WORDS + 1, "the tellings"), sizeof *L->tell_h);
+        size_t *t = L->tell_h + L->n_tell_h++ * (TELL_WORDS + 1);
+        t[0] = s->here, t[1 + TELL_K] = k, t[1 + TELL_ROW] = single_flag | hot_p, t[1 + TELL_LEAST] = hot_over;
+        if (SIMPLEX_TOLD + k + 1 > s->n_lent_tubes) lent_tubes_laid(s, SIMPLEX_TOLD + k + 1);
+        return;
+    }
     size_t key[1 + 1 + 1] = {k, least, all}, lo = 0, hi = L->n_rows, r = NONE; /* rows by key, a row's index after its key */
     while (lo < hi) {
         size_t mid = lo + ((hi - lo) >> 1);
@@ -3737,7 +3750,7 @@ static void moment_launched(Simplex *s, size_t n, const size_t *place, const siz
     places_room(s, place[n - 1] + 1, room_past(sum(L->widest, 1 + 1, "a place's room")));
     for (size_t i = 0; i < n; i++) (void)simplex_ensure_port(s, sym[i]); /* the ports first, in the places' order */
     lanes_room(s, n);
-    size_t *h = L->h, *lists = h + (n << 1);
+    size_t *h = L->h;
     size_t y_half = SPAN_PLACES >> 1, port_bits = y_half - 1;
     bool pack_y = s->n_ports < ((size_t)1 << port_bits) && place[n - 1] < ((size_t)1 << y_half);
     if (pack_y) {
@@ -3801,6 +3814,7 @@ static void moment_launched(Simplex *s, size_t n, const size_t *place, const siz
         o->told_w = W_out;
         L->n_lend = L->n_lend_w = L->n_lend_w_out = 0; /* lent for one moment */
     }
+    bool told_has_rows = L->n_rows > 0;
     if (o->most_told) told_sent(s, n, place);
     if (o->n_str && product(L->lanes, o->n_str, "the lanes' stretches") > L->str_lanes) { /* each lane's stretches this moment */
         if (L->str_lanes) card_free(card, o->str_lane);
@@ -3809,7 +3823,6 @@ static void moment_launched(Simplex *s, size_t n, const size_t *place, const siz
     }
     size_t io_step = card_io_tag(card, CARD_IO_STEP);
     card_send(card, o->y, h, words(pack_y ? n : (n << 1)));
-    lists[L_LANES] = 0, card_send(card, o->lists + words(L_LANES), lists + L_LANES, words(1));
     card_io_tag(card, io_step);
     laid_run(s, "simplex_moment_lanes", n); /* clears lent_off/lent_n & told_n on-card, builds path lane map */
     if (o->n_lent) laid_run(s, "simplex_moment_lent_unpack", o->n_lent);
@@ -3817,9 +3830,11 @@ static void moment_launched(Simplex *s, size_t n, const size_t *place, const siz
     size_t path_lanes = product(n, o->cap + 1, "the lanes' room");
     o->n_lanes = path_lanes;
     laid_run_most(s, "simplex_moment_order", path_lanes); /* each place's path in order, told and walked */
-    for (o->told_round = 0; o->told_round < o->most_told; o->told_round++) /* told in turn */
-        laid_run(s, "simplex_moment_told_meet", n), laid_run_most(s, "simplex_moment_told_flow", product(n, np, "what is told")),
-            laid_run(s, "simplex_moment_told_rec", n);
+    for (o->told_round = 0; o->told_round < o->most_told; o->told_round++) { /* told in turn */
+        laid_run(s, "simplex_moment_told_meet", n);
+        if (told_has_rows)
+            laid_run_most(s, "simplex_moment_told_flow", product(n, np, "what is told")), laid_run(s, "simplex_moment_told_rec", n);
+    }
     o->stride = (size_t)1 << (places_of(n) >> 1); /* the ranking's blocks: about as many as the lanes in each */
     laid_run(s, "simplex_moment_path", n);
     laid_run_most(s, "simplex_moment_ranks", path_lanes);
@@ -3870,8 +3885,7 @@ static void moment_finish_after_wait(Simplex *s, Heard *out) {
     laid_run(s, "simplex_moment_fcopy", lists[L_FLANES]), laid_run(s, "simplex_moment_fmerge", lists[L_FLANES]);
     size_t moving = sum(lists[L_ETOUCH], lists[L_FTOUCH], "the asked"), lanes = lists[L_REQ] > n ? lists[L_REQ] : n;
     laid_run(s, "simplex_moment_onward", product(n, o->cap, "the lanes")), laid_run(s, "simplex_moment_move", moving > lanes ? moving : lanes);
-    for (o->elevel = 0; lists[L_ELANES] >> o->elevel; o->elevel++) /* the merged runs' running sums, the moment's counts all in, */
-        laid_run(s, "simplex_moment_esums", lists[L_ELANES]);       /* a binary place at a time, the lowest first */
+    laid_run(s, "simplex_moment_esums", lists[L_ETOUCH]); /* each merged run's running sums in one pass per vertex */
     laid_run(s, "simplex_moment_tops", sum(product(n, o->cap + 1, "the lanes"), lists[L_REQ], "the counted"));
     laid_run(s, "simplex_moment_touched", sum(lists[L_TOUCHED], lists[L_REQ], "the counted"));
     s->n_v = sum(s->n_v, lists[L_BORN], "the vertices"), s->births += lists[L_BORN], s->n_faces += lists[L_BORN];
@@ -3971,6 +3985,53 @@ void simplex_laid_probe(Simplex *s, size_t n_fibers, size_t stride, size_t *act,
     card_get(card, meta, o->stage_e, words(meta_w));
     card_free(card, o->stage_at), card_free(card, o->stage_e), card_free(card, o->stage_f);
     o->stage_at = o->stage_e = o->stage_f = 0;
+}
+
+static size_t simplex_tp_lg(size_t n) {
+    size_t top = places_of(n) - 1, half = SPAN_PLACES >> 1;
+    size_t y = top >= half - 1 ? n >> (top - (half - 1)) : n << ((half - 1) - top), r = top << (half >> 1);
+    for (size_t i = 0; i < (half >> 1); i++) {
+        y = (y * y) >> (half - 1);
+        if (y >> half) y >>= 1, r |= (size_t)1 << ((half >> 1) - 1 - i);
+    }
+    return r;
+}
+
+bool simplex_laid_transfer_price(Simplex *s) {
+    if (!s || !s->laid.card || s->n_ports <= 1) return false;
+    Laid *L = &s->laid;
+    MomentOps *o = &L->o;
+    Card *card = L->card;
+    grow_drain(s);
+    size_t P = s->n_ports, row_w = product(P, 1 + 1 + 1, "tp rows");
+    size_t *gc = nought(P, sizeof *gc), *rows = nought(row_w, sizeof *rows), edge_sum = 0;
+    o->stage_at = card_alloc(card, words(P)), o->stage_e = card_alloc(card, words(row_w)), o->stage_f = card_alloc(card, words(1));
+    card_put(card, o->stage_at, gc, words(P)), card_put(card, o->stage_f, &edge_sum, words(1));
+    o->from = P, o->ports = P, o->n_v = s->n_v;
+    laid_run(s, "simplex_moment_tp", s->n_v > P ? s->n_v : P);
+    card_get(card, &edge_sum, o->stage_f, words(1));
+    card_get(card, gc, o->stage_at, words(P));
+    card_get(card, rows, o->stage_e, words(row_w));
+    card_free(card, o->stage_at), card_free(card, o->stage_e), card_free(card, o->stage_f);
+    o->stage_at = o->stage_e = o->stage_f = 0;
+    if (edge_sum <= P + P) { free(gc), free(rows); return false; }
+    unsigned __int128 cond_h = 0, marg_h = 0, sum_g = 0;
+    size_t N = 0;
+    for (size_t p = 0; p < P; p++) {
+        size_t rn = rows[p * (1 + 1 + 1)];
+        if (rn) {
+            N += rn;
+            cond_h += ((unsigned __int128)rows[p * (1 + 1 + 1) + 1 + 1] << SPAN_PLACES) | rows[p * (1 + 1 + 1) + 1];
+        }
+        if (gc[p]) sum_g += (unsigned __int128)gc[p] * simplex_tp_lg(gc[p]);
+    }
+    free(gc), free(rows);
+    if (N) {
+        unsigned __int128 nl = (unsigned __int128)N * simplex_tp_lg(N);
+        if (nl > sum_g) marg_h = nl - sum_g;
+    }
+    unsigned __int128 gain = marg_h > cond_h ? marg_h - cond_h : 0, fee = (unsigned __int128)P * simplex_tp_lg(P + 1);
+    return gain > fee;
 }
 
 /* ---- her writing on the card ------------------------------------------------------------------------------------------- */
