@@ -16,7 +16,7 @@
 #include <stdint.h>
 
 typedef unsigned long long span;                      /* the processor's widest register */
-enum { SPAN_PLACES = sizeof(span) * CHAR_BIT };
+enum : size_t { SPAN_PLACES = sizeof(span) * CHAR_BIT };
 
 typedef struct { span *limb; size_t n, cap; } Count; /* n places of radix 2^SPAN_PLACES in use, the top one not nought; nought uses none */
 typedef enum { BELOW, SAME, ABOVE } Way;              /* which way one count lies from another */
@@ -29,7 +29,7 @@ void count_free(Count *x);
 void count_of(Count *x, size_t v);
 void count_copy(Count *z, const Count *a);
 size_t count_width(const Count *x);                       /* the binary places it uses */
-int count_bit(const Count *x, size_t k);                  /* binary place k */
+bool count_bit(const Count *x, size_t k);                  /* binary place k */
 Way count_order(const Count *a, const Count *b);       /* where a lies from b */
 
 void count_add(Count *z, const Count *a, const Count *b);
@@ -44,7 +44,7 @@ size_t count_decimal(char *out, size_t size, const Count *x);             /* x i
 void count_close(Count *winding, Count *residue, const Count *x, Edge e, size_t n); /* x = winding m + residue, residue below m */
 
 size_t common_stride(size_t a, size_t b); /* greatest common divisor, including (0,0) giving 0 */
-int residues_coprime(const size_t *m, size_t k);                                /* no two of the k rings share a factor */
+bool residues_coprime(const size_t *m, size_t k);                                /* no two of the k rings share a factor */
 void residues_of(size_t *r, const Count *x, const size_t *m, size_t k);            /* x on each ring */
 void residues_join(Count *x, const size_t *r, const size_t *m, size_t k);          /* the one count below the rings' product with those residues */
 
