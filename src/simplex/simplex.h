@@ -254,6 +254,7 @@ typedef struct {
                                                      * words a stretch), their tubes, each lane's stretches this moment */
     size_t most_told, told_round;                   /* what is told this moment: the most tellings a lane has (nought: none), the
                                                      * one being told */
+    size_t n_tell, tell_in;                         /* compact (lane, TELL_WORDS) tellings unpacked on-card */
     size_t tell_off, tell_n, tell, tell_rows;       /* each lane's first telling and how many, the tellings, their tilt rows */
     size_t told_held, told_left, told_y;           /* a telling's round: what each junction of a lane's path holds, the wave left,
                                                      * the world's symbol's flow */

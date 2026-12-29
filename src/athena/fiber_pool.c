@@ -599,10 +599,12 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     Knower *was = malloc((h->n_knowers + 1) * sizeof *was);
     if (h->n_knowers) memcpy(was, h->knower, h->n_knowers * sizeof *was);
     for (size_t j = 0; j < h->n_knowers; j++)
-        if ((a->eye && h->knower[j].self == rings) || (!bare && bulk && h->knower[j].self == &a->cs))
+        if ((a->eye && (h->knower[j].self == rings || h->knower[j].self == a)) || (!bare && bulk && h->knower[j].self == &a->cs))
             h->knower[j] = (Knower){NULL, s_inert_hears, s_inert_hears, s_inert_rests, s_inert_says,
                                     h->knower[j].beside, h->knower[j].hers,
                                     NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
+    if (a->card && a->membrane.chart.levels && !a->membrane.card) membrane_attach_card(&a->membrane, a->card);
+    athena_mem_snap_begin(a);
     Aside *seeing = a->eye ? aside_begin(a->crew, stream_rings_in_order, &seen) : NULL;
     if (!a->eye) stream_rings_in_order(&seen);
     size_t t1 = s_now_ms(a);
@@ -630,7 +632,6 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
 
     size_t t_lay0 = s_now_ms(a);
     if (a->card && !h->lv[0].m.laid.card) holarchy_lay(h, a->card);
-    if (a->card && a->membrane.chart.levels && !a->membrane.card) membrane_attach_card(&a->membrane, a->card);
     size_t lay_ms = s_now_ms(a) - t_lay0;
     size_t t_stream0 = s_now_ms(a);
     size_t gpu0_ms = card_wait_ms(a->card);
@@ -651,7 +652,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     size_t target_active = active_cap;
     size_t active_min = (active_cap + 1) >> 1;
     if (!active_min) active_min = 1;
-    size_t cur_ac_q16 = 0, cur_lc_q16 = 0, cur_slot = 0;
+    size_t cur_ac_q16 = 0, cur_lc_q16 = 0, cur_slot = 0, prev_slot = NONE;
 
     size_t t = 0, bytes_done = 0;
     size_t progress_step = (est_moments >> (1 + 1 + 1 + 1)) + 1;
@@ -719,7 +720,8 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
                 retire[n_ret++] = k;
             }
         }
-        if (I_coh_n > 1 && (n_ret || !(t % comp_stride))) {
+        if (I_coh_n > 1 && (cur_slot != prev_slot || !(t % comp_stride))) {
+            prev_slot = cur_slot;
             /* Causal L21_ADAPTIVE_BANDWIDTH scheduling: sqrtAllocation modulates both
              * active lane concurrency (target_active) and economy/steps compaction stride. */
             athena_sqrt_allocation(I_coh, I_coh_n, hold_product(I_coh_n, mean_r, "stream sqrt B"),
@@ -774,7 +776,8 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
 
         t++;
         if (t % progress_step == 0 && a->progress) a->progress(a, t, est_moments);
-        size_t held = a->held_most && a->log ? a->held_most() : 0;
+        size_t rss_mask = ((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1)) - 1;
+        size_t held = a->held_most && a->log && (compacted || !(t & rss_mask)) ? a->held_most() : 0;
         if (held > a->held_told + (a->held_told >> 1 >> 1 >> 1)) {
             fprintf(a->log,
                     "athena: moment %zu raised the cores' memory at most to %zu MB in %zu ms (vertices %zu and %zu%s; the steps heard %zu to %zu)\n",
@@ -793,6 +796,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     free(eps), free(lane_start), free(lane_pos), free(lane_end), free(lane_live), free(place), free(sym), free(retire);
 
     aside_end(seeing);
+    athena_mem_snap_end(a);
     if (rings->deferred && !a->dropped && !rings->card_only) rings_restore(rings);
     if (h->n_knowers) memcpy(h->knower, was, h->n_knowers * sizeof *was);
     free(was);

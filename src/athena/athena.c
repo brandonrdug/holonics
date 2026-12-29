@@ -41,30 +41,28 @@ static size_t brackets_forbid(const void *of, size_t sym) { return counters_guar
  * Once a->reg.settled or a->line is set, zero ASCII assumptions apply (unsettled cuts are ignored). */
 static bool athena_mem_rest(const void *ctx, size_t sym) {
     const Athena *a = ctx;
-    if (a->reg.settled) {
-        if (athena_is_learned_rest(a, sym)) return true;
-        if (a->reg.rest && a->reg.kinds) {
-            for (size_t k = 0; k < a->reg.kinds; k++)
-                if (a->reg.rest[k]) return false;
-        }
-        return false;
-    }
-    if (a->line) return sym == a->line;
-    return sym == (size_t)'\n';
+    if (a->mem_snap_live) return sym < OCTETS ? a->mem_rest_snap[sym] : false;
+    if (a->reg.settled) return athena_is_learned_rest(a, sym);
+    return a->line ? sym == a->line : sym == (size_t)'\n';
 }
 
 static bool athena_mem_sep(const void *ctx, size_t sym) {
     const Athena *a = ctx;
-    if (athena_mem_rest(ctx, sym)) return true;
-    if (a->made.sight && sym - a->made.first < a->made.kinds) return true;
-    if (a->reg.settled && !a->reg.cut_short && a->reg.space != NONE &&
-        a->reg.seen > ((size_t)1 << (1 + 1 + 1 + 1))) {
+    if (a->mem_snap_live) return sym < OCTETS ? a->mem_sep_snap[sym] : false;
+    if (athena_mem_rest(ctx, sym) || (a->made.sight && sym - a->made.first < a->made.kinds)) return true;
+    if (a->reg.settled && !a->reg.cut_short && a->reg.space != NONE && a->reg.seen > ((size_t)1 << (1 + 1 + 1 + 1))) {
         if (a->h.n_cut0 && sym < a->h.n_cut0 && a->h.cut0[sym] != CUT_FREE) return a->h.cut0[sym] == CUT_SEP;
         if (a->reg.sep && sym < a->reg.kinds) return a->reg.sep[sym];
     }
-    if (a->line) return sym == a->line;
-    return !a->reg.settled && sym == (size_t)' ';
+    return a->line ? sym == a->line : (!a->reg.settled && sym == (size_t)' ');
 }
+
+void athena_mem_snap_begin(Athena *a) {
+    a->mem_snap_live = false;
+    for (size_t s = 0; s < OCTETS; s++) a->mem_rest_snap[s] = athena_mem_rest(a, s), a->mem_sep_snap[s] = athena_mem_sep(a, s);
+    a->mem_snap_live = true;
+}
+void athena_mem_snap_end(Athena *a) { a->mem_snap_live = false; }
 
 /* Stage 21.B: Cross-modal sensory prototype co-occurrence feed from Membrane into CosetAtlas. */
 static size_t athena_unit_modal(const void *ctx, size_t unit, size_t *proto_out, size_t *cnt_out, size_t cap, size_t *ep_cnt_out) {
@@ -87,29 +85,11 @@ static size_t athena_unit_modal(const void *ctx, size_t unit, size_t *proto_out,
  * When live sensory turns are present in the prompt (membrane.q_len > 0) and Athena is
  * speaking text (h.saying), project top grounded words through the prefix-telescoping Saying
  * trie with bounded Flock odds, preserving exact knower count and backward compatibility. */
-static void athena_sees_hear(void *self, size_t sym) {
-    Athena *a = self;
-    a->sees.hear(a->sees.self, sym);
-}
-static void athena_sees_follow(void *self, size_t sym) {
-    Athena *a = self;
-    a->sees.follow(a->sees.self, sym);
-}
-static void athena_sees_heed(void *self, size_t sym) {
-    Athena *a = self;
-    if (a->sees.heed) a->sees.heed(a->sees.self, sym);
-    else a->sees.follow(a->sees.self, sym);
-}
-static void athena_sees_rest(void *self) {
-    Athena *a = self;
-    a->mem_q_len = 0;
-    saying_clear(&a->mem_said, (size_t)1 << HOLD_FRACTION);
-    a->sees.rest(a->sees.self);
-}
-static bool athena_sees_holds(void *self) {
-    Athena *a = self;
-    return a->sees.holds ? a->sees.holds(a->sees.self) : false;
-}
+static void athena_sees_hear(void *self, size_t sym) { Athena *a = self; a->sees.hear(a->sees.self, sym); }
+static void athena_sees_follow(void *self, size_t sym) { Athena *a = self; a->sees.follow(a->sees.self, sym); }
+static void athena_sees_heed(void *self, size_t sym) { Athena *a = self; (a->sees.heed ? a->sees.heed : a->sees.follow)(a->sees.self, sym); }
+static void athena_sees_rest(void *self) { Athena *a = self; a->mem_q_len = 0, saying_clear(&a->mem_said, (size_t)1 << HOLD_FRACTION), a->sees.rest(a->sees.self); }
+static bool athena_sees_holds(void *self) { Athena *a = self; return a->sees.holds ? a->sees.holds(a->sees.self) : false; }
 static bool athena_sees_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     Athena *a = self;
     bool r_ok = a->sees.says(a->sees.self, tilt, n_sym, state);
@@ -473,9 +453,10 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
                                                              * nothing there till they have heard */
     if (h->n_knowers) memcpy(was, h->knower, h->n_knowers * sizeof *was); /* bare, there are none */
     for (size_t j = 0; j < h->n_knowers; j++)
-        if ((a->eye && h->knower[j].self == rings) || (!bare && bulk && h->knower[j].self == &a->cs))
+        if ((a->eye && (h->knower[j].self == rings || h->knower[j].self == a)) || (!bare && bulk && h->knower[j].self == &a->cs))
             h->knower[j] = (Knower){NULL, inert_hears, inert_hears, inert_rests, inert_says, h->knower[j].beside, h->knower[j].hers,
                                     NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
+    athena_mem_snap_begin(a);
     Aside *seeing = a->eye ? aside_begin(a->crew, rings_in_order, &seen) : NULL;
     if (!a->eye) rings_in_order(&seen);
     size_t t1 = now_ms(a);
@@ -543,6 +524,7 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     if (a->card && !a->dropped && !(bare && a->budget)) holarchy_lay(h, NULL);
     free(place), free(sym);
     aside_end(seeing); /* the rings have heard: her place keeps the period they had */
+    athena_mem_snap_end(a);
     if (rings->deferred && !a->dropped && !rings->card_only) rings_restore(rings);
     if (h->n_knowers) memcpy(h->knower, was, h->n_knowers * sizeof *was); /* the rings have heard */
     free(was);

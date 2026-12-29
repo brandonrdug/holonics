@@ -22,6 +22,7 @@
 #include "transport/hearing.h"
 #include "transport/voice.h"
 
+#include <limits.h>
 #include <stdatomic.h>
 #include <stdio.h>
 
@@ -86,7 +87,13 @@ typedef struct Athena {
     unsigned char *verified_buf;   /* Stage 40: PROV_EXTERNAL verified-skill consolidation ring */
     size_t *verified_off, n_verified, verified_consolidated, verified_bytes, verified_cap, verified_off_cap;
     bool consolidating;
+    bool mem_rest_snap[UCHAR_MAX + 1]; /* Epoch 2.1.5: immutable boundary snapshot for concurrent seeing aside */
+    bool mem_sep_snap[UCHAR_MAX + 1];
+    bool mem_snap_live;
 } Athena;
+
+void athena_mem_snap_begin(Athena *a);
+void athena_mem_snap_end(Athena *a);
 
 /* Her organs made on `made`, none of them yet a knower: the laboratory may set their fields before athena_know. */
 void athena_init(Athena *a, Crew *crew, Card *card, Made made);

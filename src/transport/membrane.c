@@ -586,14 +586,13 @@ static void membrane_feed_cohorts(Membrane *m, const size_t *turn, size_t label,
 
 static void membrane_feed_align_vec(Membrane *m, const size_t *y, const size_t *x, bool record) {
     if (!m->align_on || m->align_sealed || !m->align_dim) return;
-    if (record && m->aln_n >= MEM_ALN_CAP) return;
     alignment_hear(&m->align, y, x);
     Registration reg = alignment_read(&m->align);
-    if (reg.span) {
+    if (reg.span && reg.span->rank) {
         m->align_lag = reg.delay;
         if (alignment_take(&m->align, &m->align_rel)) m->align_sealed = true, m->align_on = false;
     }
-    if (record) {
+    if (record && m->aln_n < MEM_ALN_CAP) {
         size_t w = add_sz(m->align_dim, m->align_dim);
         if (m->aln_n >= m->aln_cap) {
             size_t ncap = room_past(add_sz(m->aln_n, 1));
@@ -607,7 +606,7 @@ static void membrane_feed_align_vec(Membrane *m, const size_t *y, const size_t *
 }
 
 static void membrane_feed_align(Membrane *m, const size_t *protos, size_t n_p, const size_t *words, size_t n_w) {
-    if (!m->align_on || m->align_sealed || !m->align_dim || !n_p || !n_w || m->aln_n >= MEM_ALN_CAP) return;
+    if (!m->align_on || m->align_sealed || !m->align_dim || !n_p || !n_w) return;
     size_t y[MEM_ALN_DIM] = {0}, x[MEM_ALN_DIM] = {0};
     for (size_t i = 0; i < n_p; i++) y[protos[i] % m->align_dim]++;
     for (size_t i = 0; i < n_w; i++) x[words[i] % m->align_dim]++;

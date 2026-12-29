@@ -514,7 +514,7 @@ KERNEL simplex_moment_lanes(MomentOps o) {
     size_t i = thread_index();
     if (i >= o.places) return;
     if (o.n_lent) at(o.lent_off)[i] = 0, at(o.lent_n)[i] = 0;
-    if (o.most_told) at(o.told_n)[i] = 0;
+    if (o.most_told) at(o.tell_off)[i] = 0, at(o.tell_n)[i] = 0, at(o.told_n)[i] = 0;
     size_t na = at(o.alen)[place_of(o, i)], first = ADD(&at(o.lists)[L_LANES], na + 1);
     at(o.lane_first)[i] = first;
     for (size_t k = 0; k <= na; k++) at(o.lane_at)[first + k] = i;
@@ -550,6 +550,19 @@ KERNEL simplex_moment_lent_unpack(MomentOps o) {
         size_t nw = (len << 1) + 1;
         for (size_t k = 0; k < nw; k++) dp[k] = src[k];
     }
+}
+
+/* Lane r: unpack compact (lane, TELL_WORDS) upload into o.tell and compute tell_off/tell_n on-device. */
+KERNEL simplex_moment_tell_unpack(MomentOps o) {
+    size_t r = thread_index();
+    if (r >= o.n_tell) return;
+    size_t step = TELL_WORDS + 1;
+    const size_t *in = at(o.tell_in) + r * step;
+    size_t lane = in[0];
+    size_t *out = at(o.tell) + r * TELL_WORDS;
+    for (size_t w = 0; w < TELL_WORDS; w++) out[w] = in[w + 1];
+    if (!r || at(o.tell_in)[(r - 1) * step] != lane) at(o.tell_off)[lane] = r;
+    ADD(&at(o.tell_n)[lane], 1);
 }
 
 static void lane_of(MomentOps o, size_t t, size_t *i, size_t *k) { /* lane t of the moment as (place lane, junction on its path) */
@@ -1688,6 +1701,7 @@ CARD_RUN(simplex_moment_divide, MomentOps)
 CARD_RUN(simplex_moment_firsts, MomentOps)
 CARD_RUN(simplex_moment_lanes, MomentOps)
 CARD_RUN(simplex_moment_lent_unpack, MomentOps)
+CARD_RUN(simplex_moment_tell_unpack, MomentOps)
 CARD_RUN(simplex_moment_pairs, MomentOps)
 CARD_RUN(simplex_epochs_clear, MomentOps)
 CARD_RUN(simplex_pack_rooms, MomentOps)
@@ -1737,7 +1751,7 @@ const CardLane moment_lanes[] = {
     {"simplex_moment_count", simplex_moment_count_lane}, {"simplex_moment_faces", simplex_moment_faces_lane},
     {"simplex_moment_blocks", simplex_moment_blocks_lane}, {"simplex_moment_rank", simplex_moment_rank_lane},
     {"simplex_moment_divide", simplex_moment_divide_lane}, {"simplex_moment_firsts", simplex_moment_firsts_lane},
-    {"simplex_moment_lanes", simplex_moment_lanes_lane}, {"simplex_moment_lent_unpack", simplex_moment_lent_unpack_lane}, {"simplex_moment_pairs", simplex_moment_pairs_lane},
+    {"simplex_moment_lanes", simplex_moment_lanes_lane}, {"simplex_moment_lent_unpack", simplex_moment_lent_unpack_lane}, {"simplex_moment_tell_unpack", simplex_moment_tell_unpack_lane}, {"simplex_moment_pairs", simplex_moment_pairs_lane},
     {"simplex_epochs_clear", simplex_epochs_clear_lane}, {"simplex_pack_rooms", simplex_pack_rooms_lane},
     {"simplex_pack_move", simplex_pack_move_lane}, {"simplex_pack_copy", simplex_pack_copy_lane}, {"simplex_pack_back", simplex_pack_back_lane}, {"simplex_compact_clear", simplex_compact_clear_lane}, {"simplex_compact_hold", simplex_compact_hold_lane}, {"simplex_compact_dead", simplex_compact_dead_lane},
     {"simplex_compact_bins", simplex_compact_bins_lane}, {"simplex_compact_gone", simplex_compact_gone_lane}, {"simplex_compact_edges", simplex_compact_edges_lane},

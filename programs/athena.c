@@ -818,7 +818,7 @@ static void check_retirement(Athena *one, Athena *two, Made m, const unsigned ch
 
 static void run_geom(const char *dir, const char *label, const char *passage_file) {
     static Athena a;
-    made(&a, hw_made(NULL)), a.st.reading = true, a.rings.card_only = true, read_state(&a, dir);
+    made(&a, hw_made(NULL)), a.st.reading = true, a.rings.card_only = !passage_file, read_state(&a, dir);
     if (a.h.res.enabled) resonance_ensure(&a.h);
     GeomReport rep = {0};
     geom_audit_state(&a, &rep);

@@ -3682,19 +3682,27 @@ static void told_sent(Simplex *s, size_t n, const size_t *place) {
     MomentOps *o = &L->o;
     size_t io_prev = card_io_tag(L->card, CARD_IO_TELL);
     size_t np = o->np, N = L->n_tell_h, M = o->most_told;
-    size_t all = sum(sum(n << 1, product(N, TELL_WORDS, "the tellings"), "the tellings"), product(L->n_rows, np, "the tellings"), "the tellings");
-    pin_room(L->card, &L->tell_pin, &L->tell_pin_cap, all);
-    size_t *b = L->tell_pin, *off = b, *cnt = off + n, *tell = cnt + n;
-    memset(b, 0, words(n << 1));
+    size_t raw_tell = product(N, TELL_WORDS + 1, "the tellings");
+    size_t raw_rows = product(L->n_rows, np, "the tellings");
+    size_t in_w = sum(raw_tell, raw_rows, "the tellings");
+    size_t dev_w = sum(in_w, sum(n << 1, product(N, TELL_WORDS, "the tellings"), "the tellings"), "the tellings");
+    pin_room(L->card, &L->tell_pin, &L->tell_pin_cap, in_w);
+    size_t *b = L->tell_pin;
     for (size_t t = 0, i = 0; t < N; t++) {
-        while (place[i] < L->tell_h[t * (TELL_WORDS + 1)]) i++;
-        if (!cnt[i]) off[i] = t;
-        cnt[i]++, memcpy(tell + t * TELL_WORDS, L->tell_h + t * (TELL_WORDS + 1) + 1, TELL_WORDS * sizeof *tell);
+        size_t pl = L->tell_h[t * (TELL_WORDS + 1)];
+        while (place[i] < pl) i++;
+        if (i >= n || place[i] != pl) refuse("a telling to a place out of the moment's order");
+        b[t * (TELL_WORDS + 1)] = i;
+        memcpy(b + t * (TELL_WORDS + 1) + 1, L->tell_h + t * (TELL_WORDS + 1) + 1, TELL_WORDS * sizeof *b);
     }
-    memcpy(tell + N * TELL_WORDS, L->rows_h, L->n_rows * np * sizeof *b);
-    span_holds(L, S_TELL, all), card_send(L->card, L->span[S_TELL], b, words(all));
-    o->tell_off = L->span[S_TELL], o->tell_n = o->tell_off + words(n), o->tell = o->tell_n + words(n);
-    o->tell_rows = o->tell + words(product(N, TELL_WORDS, "the tellings"));
+    if (raw_rows) memcpy(b + raw_tell, L->rows_h, raw_rows * sizeof *b);
+    span_holds(L, S_TELL, dev_w), card_send(L->card, L->span[S_TELL], b, words(in_w));
+    o->n_tell = N;
+    o->tell_in = L->span[S_TELL];
+    o->tell_rows = o->tell_in + words(raw_tell);
+    o->tell_off = o->tell_rows + words(raw_rows);
+    o->tell_n = o->tell_off + words(n);
+    o->tell = o->tell_n + words(n);
     size_t room = 0;
     o->told_n = carve(&room, n), o->told_rec = carve(&room, product(product(n, M, "what is told"), J_WORDS, "what is told"));
     o->told_then = carve(&room, product(product(n, M, "what is told"), M, "what is told")), o->told_flowed = carve(&room, product(n, M, "what is told"));
@@ -3703,7 +3711,7 @@ static void told_sent(Simplex *s, size_t n, const size_t *place) {
     span_holds(L, S_TOLD, room / sizeof(size_t));
     size_t *field[] = {&o->told_n, &o->told_rec, &o->told_then, &o->told_flowed, &o->told_flow, &o->told_held, &o->told_left, &o->told_y};
     for (size_t f = 0; f < sizeof field / sizeof *field; f++) *field[f] += L->span[S_TOLD];
-    L->n_tell_h = L->n_rows = 0; /* told for one moment (o->told_n cleared on-card in simplex_moment_lanes) */
+    L->n_tell_h = L->n_rows = 0; /* told for one moment (tell_off/tell_n/told_n cleared on-card in simplex_moment_lanes) */
     card_io_tag(L->card, io_prev);
 }
 
@@ -3744,7 +3752,7 @@ static void moment_launched(Simplex *s, size_t n, const size_t *place, const siz
         L->tally_words = tw;
     }
     if (tube_side(L->most_n) > o->tube_p || tube_side(sum(L->deepest, 1, "a depth")) > o->tube_d) tubes_widened(s);
-    o->places = n, o->np = np, o->ports = s->n_ports, o->n_v = s->n_v, o->n_lent = L->n_lend, o->most_told = 0;
+    o->places = n, o->np = np, o->ports = s->n_ports, o->n_v = s->n_v, o->n_lent = L->n_lend, o->most_told = 0, o->n_tell = 0;
     o->epoch = s->moments >> EPOCH_PLACES, o->epochs = L->span[S_EPOCH]; /* an epoch: a byte's places of moments */
     o->inflect_bin = s->inflect_bin ? 1 : 0;
     o->y_packed = pack_y ? 1 : 0;
@@ -3795,6 +3803,7 @@ static void moment_launched(Simplex *s, size_t n, const size_t *place, const siz
     card_io_tag(card, io_step);
     laid_run(s, "simplex_moment_lanes", n); /* clears lent_off/lent_n & told_n on-card, builds path lane map */
     if (o->n_lent) laid_run(s, "simplex_moment_lent_unpack", o->n_lent);
+    if (o->most_told) laid_run(s, "simplex_moment_tell_unpack", o->n_tell);
     size_t path_lanes = product(n, o->cap + 1, "the lanes' room");
     o->n_lanes = path_lanes;
     laid_run_most(s, "simplex_moment_order", path_lanes); /* each place's path in order, told and walked */
