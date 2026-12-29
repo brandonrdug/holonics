@@ -19,7 +19,7 @@ static span bring_down(span r, span d, span m, span *q) {
     for (size_t k = SPAN_PLACES; k--;) {
         bool past = r >> (SPAN_PLACES - 1);      /* the doubled remainder passes the top: m goes */
         r = r << 1 | (d >> k & 1), past = past || r >= m, r -= past ? m : 0;
-        if (q) *q = *q << 1 | past;
+        if (q) *q = *q << 1 | (past ? (span)1 : (span)0);
     }
     return r;
 }
@@ -51,7 +51,7 @@ size_t count_width(const Count *x) {
     return w;
 }
 
-int count_bit(const Count *x, size_t k) { return k / SPAN_PLACES < x->n ? (int)(x->limb[k / SPAN_PLACES] >> (k % SPAN_PLACES) & 1) : 0; }
+bool count_bit(const Count *x, size_t k) { return k / SPAN_PLACES < x->n && ((x->limb[k / SPAN_PLACES] >> (k % SPAN_PLACES)) & 1) != 0; }
 
 Way count_order(const Count *a, const Count *b) {
     if (a->n != b->n) return a->n < b->n ? BELOW : ABOVE;
@@ -167,9 +167,9 @@ void count_release(Count *q, Count *r, const Count *x, size_t k) {
     take(q, &Q), take(r, &R);
 }
 
-static void shift_in(Count *x, int bit) {   /* x 2 + bit */
+static void shift_in(Count *x, bool bit) {   /* x 2 + bit */
     reserve(x, x->n + 1);
-    size_t c = (size_t)bit;
+    size_t c = bit ? 1 : 0;
     for (size_t i = 0; i < x->n; i++) {
         size_t v = x->limb[i];
         x->limb[i] = v << 1 | c, c = v >> (SPAN_PLACES - 1);
@@ -217,7 +217,7 @@ size_t count_decimal(char *out, size_t size, const Count *x) { /* ten, the reade
     count_copy(&t, x);
     do d = room_for(d, &cap, n + 1, 1), d[n++] = (char)('0' + divide_small(&t, &t, 10)); while (t.n);
     for (size_t i = 0; i < n && i + 1 < size; i++) out[i] = d[n - 1 - i];
-    if (size) out[n < size ? n : size - 1] = 0;
+    if (size) out[n < size ? n : size - 1] = (char)0;
     count_free(&t), free(d);
     return n;
 }
@@ -238,13 +238,13 @@ void count_close(Count *winding, Count *residue, const Count *x, Edge e, size_t 
         count_release(&w, &y, &y, n);
     } else if (e == RING) {
         while (count_width(&y) > n) count_release(&h, &l, &y, n), count_add(&w, &w, &h), count_add(&y, &h, &l);
-        int full = count_width(&y) == n;
+        bool full = count_width(&y) == n;
         for (size_t k = 0; k < n && full; k++) full = count_bit(&y, k);
         if (full) count_add_small(&w, 1), count_of(&y, 0);
     } else {
         Count ones = {0}, one = {0};
         count_of(&one, 1);
-        for (size_t k = 0; k < n; k++) shift_in(&ones, 1);                 /* 2^n - 1 */
+        for (size_t k = 0; k < n; k++) shift_in(&ones, true);                 /* 2^n - 1 */
         while (count_width(&y) > 2 * (size_t)n)
             count_release(&h, &l, &y, 2 * (size_t)n), count_multiply(&t, &h, &ones), count_add(&w, &w, &t), count_add(&y, &h, &l);
         count_release(&h, &l, &y, n);                                      /* y = h 2^n + l */
@@ -268,11 +268,11 @@ size_t common_stride(size_t a, size_t b) {
     return a;
 }
 
-int residues_coprime(const size_t *m, size_t k) {
+bool residues_coprime(const size_t *m, size_t k) {
     for (size_t i = 0; i < k; i++)
         for (size_t j = i + 1; j < k; j++)
-            if (common_stride(m[i],m[j]) != 1) return 0;
-    return 1;
+            if (common_stride(m[i],m[j]) != 1) return false;
+    return true;
 }
 
 void residues_of(size_t *r, const Count *x, const size_t *m, size_t k) {
@@ -466,10 +466,10 @@ void io_bytes(Io *io, void *p, size_t bytes) {
 void io_size(Io *io, size_t *x) { io_bytes(io, x, sizeof *x); }
 
 void io_bool(Io *io, bool *x) {
-    size_t v = *x;
+    size_t v = *x ? 1 : 0;
     io_size(io, &v);
     if (v > 1) refuse("a state read: a truth that is neither");
-    *x = v;
+    *x = v != 0;
 }
 
 void io_fixed(Io *io, void *at, size_t n, size_t each) {

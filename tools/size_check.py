@@ -10,6 +10,10 @@ engine's crates doubled in the nineteen days after a plan to consolidate them. A
   size_check.py write --raise M..  The same, and the named measures' ceilings rise to today's size. The diff of SIZES.tsv then shows
                                    the rise, and the change that makes it says why.
 
+  size_check.py --check-unary-dials [--max N] [PATH...]
+                                   Detects unary `1 + 1 + 1` literal smuggling (3+ summed `1`s) in C/H files.
+                                   Prints per-file breakdown and total; exits 1 if total > N (default 0).
+
 Sizes are read from the paths git tracks, in the working tree. ROOT is the directory above this file.
 """
 import os
@@ -91,7 +95,45 @@ def read_table():
     return rows
 
 
+ONE_TERM = r"(?:\(\s*(?:size_t|span|word|unsigned(?:\s+long(?:\s+long)?)?)\s*\)\s*)?1[uUlLwWbB]*"
+UNARY_DIAL = re.compile(rf"(?<![A-Za-z0-9_.]){ONE_TERM}(?:\s*\+\s*{ONE_TERM}){{2,}}(?![A-Za-z0-9_.])")
+
+
+def strip_keep_lines(text):  # blank comments, strings, and char literals while preserving newlines
+    pat = re.compile(r"//[^\n]*|/\*[\s\S]*?\*/|\"([^\"\\]|\\.)*\"|'([^'\\]|\\.)*'")
+    return pat.sub(lambda m: "\n" * m.group(0).count("\n") if m.group(0).startswith("/*") else ("0" if m.group(0).startswith("'") else '""'), text)
+
+
+def check_unary_dials(paths, max_allowed=0):
+    total = 0
+    by_mod = {}
+    for p in paths:
+        full = p if os.path.isabs(p) else os.path.join(ROOT, p)
+        with open(full, encoding="utf-8", errors="replace") as f:
+            stripped = strip_keep_lines(f.read())
+        hits = []
+        for idx, line in enumerate(stripped.splitlines(), 1):
+            for m in UNARY_DIAL.finditer(line):
+                hits.append((idx, m.group(0).strip()))
+        if hits:
+            rel = os.path.relpath(full, ROOT).replace("\\", "/")
+            mod = "/".join(rel.split("/")[:2])
+            by_mod[mod] = by_mod.get(mod, 0) + len(hits)
+            total += len(hits)
+            print(f"{rel}: {len(hits)} (first: L{hits[0][0]} `{hits[0][1]}`)")
+    print(f"UNARY_DIALS total={total} max={max_allowed} by_mod={dict(sorted(by_mod.items()))}")
+    return 1 if total > max_allowed else 0
+
+
 def main(argv):
+    if argv[:1] == ["--check-unary-dials"]:
+        rest = argv[1:]
+        max_allowed = 0
+        if len(rest) >= 2 and rest[0] == "--max":
+            max_allowed = int(rest[1])
+            rest = rest[2:]
+        paths = rest or [p for p in tracked() if p.startswith("src/") and p.endswith((".c", ".h"))]
+        return check_unary_dials(paths, max_allowed=max_allowed)
     now, rows = measures(), read_table()
     unknown = sorted(set(now) ^ {name for name, _, _ in rows})
     if unknown:
