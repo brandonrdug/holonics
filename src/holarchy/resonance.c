@@ -1458,7 +1458,7 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
                     ep[elen++] = u;
                     if (unit_is_rest(h, u)) {
                         rests++;
-                        if (rests >= (1 + 1 + 1 + 1) && elen >= (1 + 1 + 1 + 1)) break;
+                        if (rests >= ((size_t)1 << (1 + 1 + 1)) && elen >= (1 + 1 + 1 + 1)) break;
                     }
                 }
                 if (elen < (1 + 1 + 1 + 1)) continue;
@@ -1488,7 +1488,7 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
                     ep[elen++] = u;
                     if (unit_is_rest(h, u)) {
                         rests++;
-                        if (rests >= (1 + 1 + 1 + 1) && elen >= (1 + 1 + 1 + 1)) break;
+                        if (rests >= ((size_t)1 << (1 + 1 + 1)) && elen >= (1 + 1 + 1 + 1)) break;
                     }
                 }
                 if (elen < (1 + 1 + 1 + 1)) continue;

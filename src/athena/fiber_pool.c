@@ -1181,17 +1181,10 @@ static size_t led_unit_first_sym(const Holarchy *h, size_t u) {
     while (L->runs.node[x].parent) x = L->runs.node[x].parent;
     return L->runs.node[x].sym;
 }
-
 static size_t led_unit_count(const Holarchy *h, size_t u) {
     const Level *L = &h->lv[0];
-    if (u >= L->n_units) return 0;
-    size_t nd = L->unit_node[u];
+    size_t nd = u < L->n_units ? L->unit_node[u] : 0;
     return nd && nd < h->counted_cap ? h->ended[nd] : 0;
-}
-
-static size_t led_pair_lookup(const ResOpPair *map, size_t n, size_t key) {
-    for (size_t i = 0; i < n; i++) if (map[i].open_key == key) return map[i].close_unit;
-    return NONE;
 }
 
 bool athena_is_learned_rest(const Athena *a, size_t sym) {
@@ -1228,11 +1221,8 @@ static bool led_unit_is_rest(const Athena *a, size_t u) {
     const Level *L = &a->h.lv[0];
     if (u >= L->n_units || !L->unit_node[u]) return false;
     size_t nd = L->unit_node[u];
-    if (L->runs.node[nd].parent) return false;
-    return athena_is_learned_rest(a, L->runs.node[nd].sym);
+    return !L->runs.node[nd].parent && athena_is_learned_rest(a, L->runs.node[nd].sym);
 }
-
-static bool led_is_certified_close_op(const FiberedResonance *r, size_t u) { return resonance_op_certified(r, u); }
 
 void obligation_ledger_init(ObligationLedger *led) {
     if (!led) return;
@@ -1307,123 +1297,16 @@ static void led_sync_live_boundary(ObligationLedger *led, const Athena *a, size_
 }
 
 static void led_sync_relational(ObligationLedger *led, const Athena *a, size_t last_sym, bool in_reply) {
-    const Holarchy *h = &a->h;
-    const FiberedResonance *r = &h->res;
-    if (!r->built || !h->n) return;
+    if (!a->h.res.built || !a->h.n) return;
     size_t prev_open = led->rel_open;
-    led->n_rel = 0;
-    const size_t *ep = r->ep_units;
-    size_t n = r->ep_len;
-    size_t op_th = r->op_lm_th ? r->op_lm_th : (1 + 1 + 1 + 1);
-    bool tail_rest = athena_is_learned_rest(a, last_sym);
-
-    size_t c0 = 0;
-    while (c0 < n) {
-        if (led_unit_is_rest(a, ep[c0])) { c0++; continue; }
-        size_t c1 = c0;
-        while (c1 < n && !led_unit_is_rest(a, ep[c1])) c1++;
-        bool closed = (c1 < n) || tail_rest;
-
-        size_t open_op = NONE, open_pos = NONE, exp_cl = NONE, close_pos = NONE, close_u = NONE;
-        for (size_t i = c0; i < c1; i++) {
-            size_t u = ep[i];
-            if (led_unit_is_sep(h, u) || u == r->idle_unit) continue;
-            bool is_close = led_is_certified_close_op(r, u);
-            if (close_u == NONE && is_close) close_u = u, close_pos = i;
-            if (!is_close && open_op == NONE) {
-                for (size_t j = 0; j < r->n_op_unit; j++) {
-                    const ResOpPair *pr = &r->op_unit_map[j];
-                    if (pr->open_key == u && resonance_op_certified(r, pr->close_unit) &&
-                        (pr->hits << (1 + 1)) >= pr->total * (1 + 1 + 1)) {
-                        open_op = u, open_pos = i, exp_cl = pr->close_unit;
-                        break;
-                    }
-                }
-            }
-        }
-        bool matched_close = false;
-        if (close_u != NONE) {
-            for (size_t pass = 0; pass < (1 + 1) && !matched_close; pass++) {
-                for (size_t k = 0; k < led->n_rel; k++) {
-                    RelObligation *ob = &led->rel[k];
-                    if (ob->resolved) continue;
-                    if (!pass && ob->close_op != NONE && ob->close_op != close_u) continue;
-                    bool a_pre = false, b_pre = false, a_post = false, b_post = false;
-                    for (size_t i = c0; i < c1; i++) {
-                        if (i < close_pos) {
-                            if (ep[i] == ob->ent_a) a_pre = true;
-                            if (ep[i] == ob->ent_b) b_pre = true;
-                        } else if (i > close_pos) {
-                            if (ep[i] == ob->ent_a) a_post = true;
-                            if (ep[i] == ob->ent_b) b_post = true;
-                        }
-                    }
-                    if (!a_pre && !b_pre) continue;
-                    matched_close = true;
-                    if (b_pre && !a_pre) led->rel_cue_b = true, led->rel_cue_known = true;
-                    else if (a_pre && !b_pre) led->rel_cue_b = false, led->rel_cue_known = true;
-                    bool matched_return = (a_pre && b_post) || (b_pre && a_post);
-                    if (matched_return && closed) { ob->resolved = true; break; }
-                }
-            }
-            /* Retroactive exchange witness: certified close_u after an unseen opening verb. */
-            if (!matched_close && c0) {
-                size_t cue_u = NONE;
-                for (size_t i = close_pos; i > c0; i--) {
-                    size_t u = ep[i - 1];
-                    if (!led_unit_is_sep(h, u) && u != r->idle_unit && led_unit_count(h, u) < op_th) { cue_u = u; break; }
-                }
-                if (cue_u != NONE) {
-                    size_t p1 = c0, ent_a = NONE;
-                    while (p1 > 0 && ent_a == NONE) {
-                        while (p1 > 0 && led_unit_is_rest(a, ep[p1 - 1])) p1--;
-                        size_t p0 = p1;
-                        while (p0 > 0 && !led_unit_is_rest(a, ep[p0 - 1])) p0--;
-                        bool has_cue = false;
-                        for (size_t i = p0; i < p1; i++) if (ep[i] == cue_u) { has_cue = true; break; }
-                        if (has_cue) {
-                            for (size_t i = p0; i < p1; i++) {
-                                size_t u = ep[i];
-                                if (u != cue_u && !led_unit_is_sep(h, u) && u != r->idle_unit && led_unit_count(h, u) < op_th) {
-                                    ent_a = u;
-                                    break;
-                                }
-                            }
-                        }
-                        p1 = p0;
-                    }
-                    if (ent_a != NONE) {
-                        bool a_post = false;
-                        for (size_t i = close_pos + 1; i < c1; i++) if (ep[i] == ent_a) { a_post = true; break; }
-                        led->rel = room_for(led->rel, &led->rel_cap, led->n_rel + 1, sizeof *led->rel);
-                        size_t cr = led_pair_lookup(r->op_close_map, r->n_op_close, close_u);
-                        led->rel[led->n_rel++] = (RelObligation){NONE, close_u, cr, ent_a, cue_u, a_post && closed};
-                        matched_close = true;
-                    }
-                }
-            }
-        }
-        if (!matched_close && close_u == NONE && open_op != NONE && open_pos != NONE) {
-            size_t ent_a = NONE, ent_b = NONE;
-            for (size_t i = c0; i < c1; i++) {
-                size_t u = ep[i];
-                if (u == open_op || u == r->idle_unit || led_unit_is_sep(h, u) || led_unit_is_rest(a, u) || led_unit_count(h, u) >= op_th) continue;
-                if (i < open_pos && ent_a == NONE) ent_a = u;
-                else if (i > open_pos && u != ent_a) ent_b = u;
-            }
-            if (ent_a != NONE && ent_b != NONE) {
-                led->rel = room_for(led->rel, &led->rel_cap, led->n_rel + 1, sizeof *led->rel);
-                led->rel[led->n_rel++] = (RelObligation){open_op, exp_cl, led_pair_lookup(r->op_close_map, r->n_op_close, exp_cl), ent_a, ent_b, false};
-            }
-        }
-        c0 = c1;
-    }
-
-    size_t new_open = 0;
-    for (size_t k = 0; k < led->n_rel; k++) if (!led->rel[k].resolved) new_open++;
+    PinStack ps;
+    pin_stack_init(&ps), pin_stack_observe(&ps, a, last_sym, in_reply);
+    size_t new_open = ps.chiral_open;
     if (in_reply && new_open < prev_open) led->just_discharged_rel = true, led->discharged += prev_open - new_open;
-    if (led->n_rel > led->opened) led->opened = led->n_rel;
+    if (new_open > led->opened) led->opened = new_open;
     led->rel_open = new_open;
+    if (new_open) led->n_rel = new_open;
+    pin_stack_free(&ps);
 }
 
 void obligation_ledger_observe(ObligationLedger *led, const Athena *a, size_t sym, bool in_reply) {
@@ -1469,124 +1352,14 @@ void obligation_ledger_observe(ObligationLedger *led, const Athena *a, size_t sy
     }
 }
 
-static void led_apportion_tilt(size_t *drive, size_t np, size_t wave, size_t lp) {
-    if (!drive || !np || lp >= np || !wave) return;
-    size_t max_d = drive[lp];
-    for (size_t p = 0; p < np; p++)
-        if (drive[p] > max_d) max_d = drive[p];
-    if (!max_d) return;
-    /* Give the certified unresolved obligation's next symbol clear calibrated dominance (2^16 x max_d)
-     * even against a stale single-clause target_unit boost, while strictly preserving full support
-     * (>= 1 on every active port) and exact W = 2^32 wave conservation. */
-    unsigned __int128 lp_w = (unsigned __int128)max_d << HOLD_FRACTION;
-    unsigned __int128 tot = 0;
-    for (size_t p = 0; p < np; p++) {
-        if (!drive[p]) continue;
-        tot += p == lp ? lp_w : (unsigned __int128)drive[p];
-    }
-    if (!tot) return;
-    size_t given = 0;
-    for (size_t p = 0; p < np; p++) {
-        if (!drive[p]) continue;
-        unsigned __int128 w = p == lp ? lp_w : (unsigned __int128)drive[p];
-        size_t d = (size_t)((w * wave) / tot);
-        if (!d) d = 1;
-        drive[p] = d, given += d;
-    }
-    if (given < wave) drive[lp] += wave - given;
-    else if (given > wave) {
-        size_t ex = given - wave;
-        if (drive[lp] > ex) drive[lp] -= ex;
-    }
-}
-
 bool obligation_ledger_apply_cue(const ObligationLedger *led, const Athena *a, size_t *drive, size_t np) {
     if (!led || !a || !drive || !np || !led->rel_open || !a->h.n) return false;
-    const Holarchy *h = &a->h;
-    const FiberedResonance *r = &h->res;
-    if (!r->built) return false;
-    const Level *L = &h->lv[0];
-    const Simplex *m0 = &L->m;
-    if (m0->n_ports != np) return false;
-
-    size_t at = L->places[h->here].at;
-    bool at_rest = at && !L->runs.node[at].parent && athena_is_learned_rest(a, L->runs.node[at].sym);
-    bool at_idle = at && r->idle_unit != NONE && L->runs.node[at].n == r->idle_unit;
-    bool at_sep = at && !L->runs.node[at].parent && L->runs.node[at].sym < h->n_cut0 &&
-                  h->cut0[L->runs.node[at].sym] == CUT_SEP;
-    size_t idle_sym = r->idle_unit != NONE ? led_unit_first_sym(h, r->idle_unit) : NONE;
-
-    /* Immediately after closing rest ('.'), emit learned idle separator (' ') before next clause cue. */
-    if (at_rest && idle_sym != NONE && idle_sym < m0->port_of_len && m0->port_of[idle_sym] != NONE) {
-        size_t lp = m0->port_of[idle_sym];
-        if (lp < np && drive[lp]) {
-            led_apportion_tilt(drive, np, m0->wave, lp);
-            return true;
-        }
-    }
-
-    /* Inspect trailing clause after last rest in ep_units to match active unresolved obligation. */
-    size_t c0 = r->ep_len;
-    while (c0 > 0 && !led_unit_is_rest(a, r->ep_units[c0 - 1])) c0--;
-    const RelObligation *ob = NULL;
-    size_t cue_u = NONE, ret_u = NONE;
-    for (size_t k = 0; k < led->n_rel && !ob; k++) {
-        if (led->rel[k].resolved) continue;
-        for (size_t i = c0; i < r->ep_len; i++) {
-            if (r->ep_units[i] == led->rel[k].ent_b) { ob = &led->rel[k], cue_u = ob->ent_b, ret_u = ob->ent_a; break; }
-            if (r->ep_units[i] == led->rel[k].ent_a) { ob = &led->rel[k], cue_u = ob->ent_a, ret_u = ob->ent_b; break; }
-        }
-    }
-    if (!ob) {
-        for (size_t k = 0; k < led->n_rel; k++)
-            if (!led->rel[k].resolved) { ob = &led->rel[k]; break; }
-        if (!ob) return false;
-        cue_u = led->rel_cue_known ? (led->rel_cue_b ? ob->ent_b : ob->ent_a) : ob->ent_b;
-        ret_u = cue_u == ob->ent_b ? ob->ent_a : ob->ent_b;
-    }
-
-    bool has_cue = false, has_op = false;
-    for (size_t i = c0; i < r->ep_len; i++) {
-        if (r->ep_units[i] == cue_u) has_cue = true;
-        if (ob->close_op != NONE && r->ep_units[i] == ob->close_op) has_op = true;
-    }
-
-    size_t target_u = NONE, end_sym = idle_sym;
-    if (!has_cue) {
-        /* Only initiate a new return clause at a clean clause boundary, never mid-sentence. */
-        if (r->target_unit != NONE || c0 < r->ep_len) return false;
-        target_u = cue_u;
-    } else if (!has_op && ob->close_op != NONE) {
-        if (r->target_unit != NONE) return false;
-        target_u = ob->close_op;
-    } else if (has_cue && has_op) {
-        /* If Resonance already targets the live unresolved partner, defer to it cleanly;
-         * only intervene when Live targeted NONE or a stale already-discharged entity! */
-        if (r->target_unit == ret_u) return false;
-        target_u = ret_u;
-        end_sym = ob->close_rest != NONE ? led_unit_first_sym(h, ob->close_rest) : NONE;
-    }
-    if (target_u == NONE || target_u >= L->n_units || !L->unit_node[target_u]) return false;
-
-    size_t sp_cap = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1);
-    size_t csp[1 << (1 + 1 + 1 + 1 + 1 + 1)], tsp[1 << (1 + 1 + 1 + 1 + 1 + 1)];
-    size_t clen = 0;
-    if (at && !at_sep && !at_idle && !at_rest) {
-        for (size_t z = at; z && clen < sp_cap; z = L->runs.node[z].parent) csp[clen++] = L->runs.node[z].sym;
-        for (size_t i = 0; i < (clen >> 1); i++) {
-            size_t tmp = csp[i];
-            csp[i] = csp[clen - 1 - i], csp[clen - 1 - i] = tmp;
-        }
-    }
-    size_t tlen = holarchy_spell(h, 0, target_u, tsp, sp_cap);
-    if (!tlen || clen > tlen) return false;
-    for (size_t i = 0; i < clen; i++) if (csp[i] != tsp[i]) return false;
-    size_t nxt = clen < tlen ? tsp[clen] : end_sym;
-    if (nxt == NONE || nxt >= m0->port_of_len || m0->port_of[nxt] == NONE) return false;
-    size_t lp = m0->port_of[nxt];
-    if (lp >= np || !drive[lp]) return false;
-    led_apportion_tilt(drive, np, m0->wave, lp);
-    return true;
+    PinStack ps;
+    pin_stack_init(&ps);
+    pin_stack_observe(&ps, a, NONE, false);
+    bool ok = pin_stack_apply_drive(&ps, a, drive, np);
+    pin_stack_free(&ps);
+    return ok;
 }
 
 bool athena_boundary_face_stop(const Athena *a, const ObligationLedger *led, size_t last_sym,
@@ -2150,6 +1923,7 @@ size_t athena_reply_beam(Athena *a, unsigned char *out, size_t cap,
     bool was_asking = a->h.asking;
     if (!was_asking) holarchy_ask(&a->h, true);
     if (a->h.res.enabled) resonance_ensure(&a->h);
+    pin_stack_observe(&ps, a, NONE, false);
 
     PinRolloutOps ops = {
         .snap_take = pin_ops_snap_take,
@@ -2170,7 +1944,7 @@ size_t athena_reply_beam(Athena *a, unsigned char *out, size_t cap,
         if (np > np_cap) np_cap = np, drv = resized(drv, np_cap, sizeof *drv);
         size_t got = holarchy_probe_drive(&a->h, drv, np_cap);
         size_t sym = NONE;
-        bool cued = got == np && (obligation_ledger_apply_cue(L, a, drv, np) || pin_stack_apply_drive(&ps, a, drv, np));
+        bool cued = got == np && pin_stack_apply_drive(&ps, a, drv, np);
         if (cued) {
             size_t y = simplex_pick_of(&a->h.lv[0].m, drv, np);
             sym = y < np ? a->h.lv[0].m.port_sym[y] : NONE;
@@ -2199,7 +1973,7 @@ size_t athena_reply_beam(Athena *a, unsigned char *out, size_t cap,
         if (np2 > np_cap) np_cap = np2, drv = resized(drv, np_cap, sizeof *drv);
         size_t got2 = np2 ? holarchy_probe_drive(&a->h, drv, np_cap) : 0;
         bool pin_stop = pin_stack_should_close(&ps, a, sym, got2 == np2 ? drv : NULL, np2);
-        bool led_stop = athena_boundary_face_stop(a, L, sym, got2 == np2 ? drv : NULL, np2);
+        bool led_stop = !ps.open_pins && athena_boundary_face_stop(a, L, sym, got2 == np2 ? drv : NULL, np2);
         if (pin_stop || led_stop) { stopped = true; break; }
     }
     free(drv);
