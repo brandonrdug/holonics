@@ -294,6 +294,7 @@ void resonance_reset(FiberedResonance *r) {
     r->up_w_low = r->up_w_ord = r->up_w_str = 0, r->ep_len = 0;
     r->last_up_active = r->last_has_ord = r->last_has_str = r->target_dirty = false;
     r->target_unit = r->close_unit = NONE;
+    r->reset_gen++;
 }
 
 /* Precomputed per-column spelling metadata + parallel sheet builder (eliminates hundreds of millions

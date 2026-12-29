@@ -1852,7 +1852,10 @@ size_t athena_reply_beam(Athena *a, unsigned char *out, size_t cap,
             if (forked) forks++;
             if (sym != NONE) { Choice ch = {.symbol = sym}; holarchy_clamp(&a->h, &ch); }
         } else {
+            bool was_sup = a->pins_suppressed;
+            a->pins_suppressed = true;
             sym = athena_say(a);
+            a->pins_suppressed = was_sup;
         }
         if (sym == NONE) break;
         if (out) out[emitted] = (unsigned char)(sym < ((size_t)1 << CHAR_BIT) ? sym : 0);
