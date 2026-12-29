@@ -2851,7 +2851,8 @@ static void cut_of(Registers *r, bool *sep, bool *rest, size_t *space) {
         for (size_t x = 0; x < K; x++) ap[x] = sep[x] ? 0 : r->pair[p * K + x] + r->tri[(p * K + *space) * K + x];
         for (size_t b = 0; b < K; b++) {
             if (!sep[b] || b == *space || primary[b] || is_bracket(r, b, 1) || is_bracket(r, b, 1 + 1) || is_rest(r, b)) continue;
-            if (r->two_sided && sym_interior_veto(r, b, *space)) continue;
+            if (r->two_sided && sym_interior_veto(r, b, *space) &&
+                r->pair[b * K + *space] <= (r->pair[*space * K + b] << 1)) continue;
             size_t tb = 0, tp, ts;
             for (size_t x = 0; x < K; x++) tb += after[x] = sep[x] ? 0 : r->pair[b * K + x] + r->tri[(b * K + *space) * K + x];
             wide a = shares_apart(after, ap, K, &tp), c = shares_apart(after, word, K, &ts);

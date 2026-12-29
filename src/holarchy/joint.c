@@ -141,6 +141,7 @@ typedef struct {
     AluBinding *alu;
     size_t n_alu, alu_cap;
     size_t first_pred_slot;
+    size_t last_frame;
     bool has_law;
 } JointSchema;
 
@@ -152,6 +153,9 @@ struct JointBody {
     size_t *pair;
     size_t *bind_in;
     size_t *bind_edge;
+    size_t *bind_standalone;
+    size_t *bind_kv_recs;
+    size_t *bind_rec_hits;
     size_t n_seen;
     size_t rec_sep, tok_sep, bind_sym;
     bool binary_skip;
@@ -296,13 +300,10 @@ static void discover_delims(CoupledJoint *j) {
     JointBody *b = j->body;
     size_t K = j->kinds;
     if (!K || b->n_seen < J_TWO || j->heard < (b->n_seen * J_FOUR)) return;
-    if (b->n_seen > (J_BYTE_KINDS >> 1) && b->rec_sep == NONE) {
-        b->binary_skip = true;
-        return;
-    }
-    /* Record terminator: high left diversity (variable outputs) and concentrated right follower
-     * (fixed record starter), non-self-repeating. Compare strictly via cross-multiplication. */
-    size_t best_rec = NONE;
+
+    /* 1. Exact single-domain record terminator: high left diversity (variable outputs) and
+     * concentrated right follower (fixed record starter >= 50%), non-self-repeating. */
+    size_t best_rec = NONE, best_tok = NONE;
     unsigned __int128 best_rn = 0, best_rd = 1;
     for (size_t s = 0; s < K; s++) {
         size_t c = b->sym_cnt[s];
@@ -324,22 +325,47 @@ static void discover_delims(CoupledJoint *j) {
             best_rec = s, best_rn = num, best_rd = den;
         }
     }
-    if (best_rec == NONE) return;
-
-    /* Token delimiter: highest-frequency symbol != rec_sep with bilateral branching. */
-    size_t best_tok = NONE, best_tc = 0;
-    for (size_t s = 0; s < K; s++) {
-        if (s == best_rec || !b->sym_cnt[s]) continue;
-        size_t bwd_d = 0, fwd_d = 0;
-        for (size_t x = 0; x < K; x++) {
-            if (x == s) continue;
-            bwd_d += b->pair[x * K + s] != 0;
-            fwd_d += b->pair[s * K + x] != 0;
+    if (best_rec != NONE) {
+        size_t best_tc = 0;
+        for (size_t s = 0; s < K; s++) {
+            if (s == best_rec || !b->sym_cnt[s]) continue;
+            size_t bwd_d = 0, fwd_d = 0;
+            for (size_t x = 0; x < K; x++) {
+                if (x == s) continue;
+                bwd_d += b->pair[x * K + s] != 0;
+                fwd_d += b->pair[s * K + x] != 0;
+            }
+            if (bwd_d < J_TWO || fwd_d < J_TWO) continue;
+            if (best_tok == NONE || b->sym_cnt[s] > best_tc) best_tok = s, best_tc = b->sym_cnt[s];
         }
-        if (bwd_d < J_TWO || fwd_d < J_TWO) continue;
-        if (best_tok == NONE || b->sym_cnt[s] > best_tc) best_tok = s, best_tc = b->sym_cnt[s];
+        if (best_tok == NONE) best_rec = NONE;
     }
-    if (best_tok == NONE) return;
+
+    /* 2. Multi-domain fallback: when no single byte begins >= 50% of all lines (mixed prose/code/math),
+     * adopt Holarchy binder's learned primary line rest and space directly (zero ASCII). */
+    if (best_rec == NONE && j->h && j->h->binder) {
+        const Registers *reg = j->h->binder;
+        const bool *rr = (reg->any && reg->rest) ? reg->rest : (reg->was_any ? reg->was_rest : NULL);
+        size_t sp = (reg->any && reg->space != NONE) ? reg->space : (reg->was_any ? reg->was_space : NONE);
+        if (rr && sp != NONE && sp < K) {
+            size_t rk = reg->kinds < K ? reg->kinds : K;
+            size_t best_rc = 0;
+            for (size_t s = 0; s < rk; s++) {
+                if (s == sp || !rr[s]) continue;
+                size_t c = b->sym_cnt[s];
+                if (c >= J_FOUR && c > best_rc) best_rec = s, best_rc = c;
+            }
+            if (best_rec != NONE && b->sym_cnt[sp] >= J_FOUR) best_tok = sp;
+            else best_rec = NONE;
+        }
+    }
+
+    if (best_rec == NONE) {
+        if (b->n_seen > (J_BYTE_KINDS >> 1) && b->rec_sep == NONE && j->heard >= (J_RAW_CAP << J_TWO) &&
+            (!j->h || !j->h->binder || (!j->h->binder->any && !j->h->binder->was_any)))
+            b->binary_skip = true;
+        return;
+    }
 
     bool changed = b->rec_sep != best_rec || b->tok_sep != best_tok;
     b->rec_sep = best_rec;
@@ -347,10 +373,72 @@ static void discover_delims(CoupledJoint *j) {
     if (changed && b->n_schema) body_clear_schemas(b);
 }
 
-static size_t discover_bind_from_places(JointBody *b, size_t K) {
+static void observe_bind_record(JointBody *b, size_t K, const size_t *buf, size_t len, JointSpan **sp, size_t *cap) {
+    if (len < J_FOUR || b->tok_sep == NONE) return;
+    size_t nt = split_tokens(buf, len, b->tok_sep, sp, cap);
+    for (size_t t = 0; t < nt; t++) {
+        const size_t *w = buf + (*sp)[t].off;
+        size_t wl = (*sp)[t].len;
+        if (!wl) continue;
+        if (wl == 1 && w[0] < K) b->bind_standalone[w[0]]++;
+        if (w[0] < K) b->bind_edge[w[0]]++;
+        if (wl > 1 && w[wl - 1] < K) b->bind_edge[w[wl - 1]]++;
+        for (size_t k = 1; k + 1 < wl; k++) {
+            size_t sym = w[k];
+            if (sym < K) {
+                b->bind_in[sym]++;
+                if (wl - 1 - k <= J_FOUR) {
+                    bool dup = false;
+                    for (size_t q = 0; q < wl && !dup; q++)
+                        if (q != k && w[q] == sym) dup = true;
+                    if (!dup) b->bind_rec_hits[sym]++;
+                }
+            }
+        }
+    }
+    for (size_t t = 0; t < nt; t++) {
+        const size_t *w = buf + (*sp)[t].off;
+        size_t wl = (*sp)[t].len;
+        for (size_t k = 1; k + 1 < wl; k++) {
+            size_t sym = w[k];
+            if (sym < K && b->bind_rec_hits[sym]) {
+                if (b->bind_rec_hits[sym] >= J_TWO) b->bind_kv_recs[sym]++;
+                b->bind_rec_hits[sym] = 0;
+            }
+        }
+    }
+}
+
+static size_t select_bind_sym(const CoupledJoint *j, const JointBody *b, size_t K) {
+    /* Unified single-domain & multi-domain key-value binder selection (zero ASCII):
+     * Admit symbols that either never appear at token edges (pure single-domain binder) OR appear
+     * standalone in prose/code/math (multi-domain operator), never a binder separator, ranked by
+     * multi-key-val record count * prefix diversity. */
+    const Registers *reg = j->h ? j->h->binder : NULL;
+    size_t best = NONE, best_sc = 0;
+    for (size_t s = 0; s < K; s++) {
+        if (s == b->rec_sep || s == b->tok_sep || b->bind_kv_recs[s] < J_TWO) continue;
+        bool pure = !b->bind_edge[s];
+        bool is_reg_sep = reg && reg->sep && s < reg->kinds && reg->sep[s];
+        bool multi = !is_reg_sep && b->bind_kv_recs[s] >= J_FOUR && b->bind_standalone[s] >= J_TWO &&
+                     b->bind_standalone[s] * (J_FOUR << J_TWO) >= b->bind_in[s];
+        if (!pure && !multi) continue;
+        size_t pfx_d = 0;
+        for (size_t x = 0; x < K; x++) pfx_d += b->pair[x * K + s] != 0;
+        if (pfx_d < J_TWO) continue;
+        size_t sc = b->bind_kv_recs[s] * pfx_d;
+        if (best == NONE || sc > best_sc) best = s, best_sc = sc;
+    }
+    return best;
+}
+
+static size_t discover_bind_from_places(CoupledJoint *j, JointBody *b, size_t K) {
     if (b->rec_sep == NONE || b->tok_sep == NONE) return 0;
     memset(b->bind_in, 0, K * sizeof *b->bind_in);
     memset(b->bind_edge, 0, K * sizeof *b->bind_edge);
+    memset(b->bind_standalone, 0, K * sizeof *b->bind_standalone);
+    memset(b->bind_kv_recs, 0, K * sizeof *b->bind_kv_recs);
+    memset(b->bind_rec_hits, 0, K * sizeof *b->bind_rec_hits);
     JointSpan *sp = NULL;
     size_t cap = 0, n_recs = 0;
     for (size_t p = 0; p < b->n_place; p++) {
@@ -358,7 +446,6 @@ static size_t discover_bind_from_places(JointBody *b, size_t K) {
         if (!pl->len) continue;
         size_t st = 0, i = 0;
         if (p > 0) {
-            /* Non-zero places in multi-place hearing start mid-record: skip to first rec_sep. */
             while (i < pl->len && pl->buf[i] != b->rec_sep) i++;
             if (i >= pl->len) continue;
             st = ++i;
@@ -368,32 +455,13 @@ static size_t discover_bind_from_places(JointBody *b, size_t K) {
             size_t len = i - st;
             if (len >= J_FOUR) {
                 n_recs++;
-                const size_t *buf = pl->buf + st;
-                size_t nt = split_tokens(buf, len, b->tok_sep, &sp, &cap);
-                for (size_t t = 0; t < nt; t++) {
-                    const size_t *w = buf + sp[t].off;
-                    size_t wl = sp[t].len;
-                    if (!wl) continue;
-                    if (w[0] < K) b->bind_edge[w[0]]++;
-                    if (wl > 1 && w[wl - 1] < K) b->bind_edge[w[wl - 1]]++;
-                    for (size_t k = 1; k + 1 < wl; k++)
-                        if (w[k] < K) b->bind_in[w[k]]++;
-                }
+                observe_bind_record(b, K, pl->buf + st, len, &sp, &cap);
             }
             st = i + 1;
         }
     }
     free(sp);
-    size_t best = NONE, best_sc = 0;
-    for (size_t s = 0; s < K; s++) {
-        if (s == b->rec_sep || s == b->tok_sep || b->bind_edge[s] || b->bind_in[s] < J_TWO) continue;
-        size_t pfx_d = 0;
-        for (size_t x = 0; x < K; x++) pfx_d += b->pair[x * K + s] != 0;
-        if (pfx_d < J_TWO) continue;
-        size_t sc = b->bind_in[s] * pfx_d;
-        if (best == NONE || sc > best_sc) best = s, best_sc = sc;
-    }
-    b->bind_sym = best;
+    b->bind_sym = select_bind_sym(j, b, K);
     return n_recs;
 }
 
@@ -495,13 +563,39 @@ static void ingest_record(CoupledJoint *j, const size_t *buf, size_t len) {
             }
         }
         if (match == NONE) {
-            if (b->n_schema >= J_SCHEMA_CAP) { free(sp); return; }
-            b->schema = nought_for(b->schema, &b->schema_cap, b->n_schema + 1, sizeof *b->schema);
-            match = b->n_schema++;
+            /* Fast-path & Solve-et-Coagula schema economy: on multi-domain corpora where a key-value
+             * binder exists, do not let singleton prose/code lines without key-value bindings crowd out
+             * structured algebraic schemas; dissolve transient (!has_law) singletons when at cap. */
+            size_t n_kv = 0;
+            for (size_t t = 0; t < nt; t++)
+                if (find_bind_pos(buf + sp[t].off, sp[t].len, b->bind_sym) != NONE) n_kv++;
+            if (b->bind_sym != NONE && !n_kv && b->n_schema >= (J_SCHEMA_CAP >> 1)) {
+                free(sp);
+                return;
+            }
+            if (b->n_schema >= J_SCHEMA_CAP) {
+                size_t vic = NONE;
+                for (size_t s = 0; s < b->n_schema; s++) {
+                    if (b->schema[s].has_law) continue;
+                    if (vic == NONE || b->schema[s].n_rec < b->schema[vic].n_rec ||
+                        (b->schema[s].n_rec == b->schema[vic].n_rec && b->schema[s].last_frame < b->schema[vic].last_frame))
+                        vic = s;
+                }
+                if (vic == NONE || (b->schema[vic].n_rec >= J_MIN_SUPPORT && !n_kv)) {
+                    free(sp);
+                    return;
+                }
+                schema_free(&b->schema[vic]);
+                match = vic;
+            } else {
+                b->schema = nought_for(b->schema, &b->schema_cap, b->n_schema + 1, sizeof *b->schema);
+                match = b->n_schema++;
+            }
             JointSchema *sc = &b->schema[match];
             sc->n_toks = nt;
             sc->slot = nought(nt, sizeof *sc->slot);
             sc->first_pred_slot = NONE;
+            sc->last_frame = j->frames;
             for (size_t t = 0; t < nt; t++) {
                 const size_t *w = buf + sp[t].off;
                 size_t wl = sp[t].len;
@@ -527,6 +621,7 @@ static void ingest_record(CoupledJoint *j, const size_t *buf, size_t len) {
         }
         JointSchema *sc = &b->schema[match];
         j->frames++;
+        sc->last_frame = j->frames;
         if (flip) {
             for (size_t t = 0; t < nt; t++) {
                 JointSlot *sl = &sc->slot[t];
@@ -1639,7 +1734,7 @@ static void clear_place_bufs(JointBody *b) {
 static void replay_all_places(CoupledJoint *j, bool force) {
     JointBody *b = j->body;
     if (b->rec_sep == NONE || b->tok_sep == NONE) return;
-    size_t n_recs = discover_bind_from_places(b, j->kinds);
+    size_t n_recs = discover_bind_from_places(j, b, j->kinds);
     size_t need_r = b->n_place > 1 ? (J_BYTE_KINDS >> 1) : J_MIN_SUPPORT;
     if (!force && n_recs < need_r) {
         /* Wait for enough complete un-truncated records before committing bind_sym and raw_done. */
@@ -1726,6 +1821,7 @@ static void joint_enter_cb(void *self, size_t place) {
 }
 
 static void buffer_sym(CoupledJoint *j, size_t sym, bool learn) {
+    if (!learn && j->h && j->h->turn_read && *j->h->turn_read) return;
     JointBody *b = j->body;
     size_t K = j->kinds;
     JointPlace *pl = place_at(b, b->cur_place);
@@ -1738,6 +1834,9 @@ static void buffer_sym(CoupledJoint *j, size_t sym, bool learn) {
         if (!b->sym_cnt[sym]++) b->n_seen++;
         if (pl->has_last && pl->last_sym < K) b->pair[pl->last_sym * K + sym]++;
         j->heard++;
+        bool binder_ready = j->h && j->h->binder &&
+            ((j->h->binder->any && j->h->binder->rest) || (j->h->binder->was_any && j->h->binder->was_rest));
+        if (b->binary_skip && binder_ready) b->binary_skip = false;
         if (!b->raw_done && b->rec_sep == NONE && !b->binary_skip) {
             size_t pcap = b->n_place > 1 ? J_PLACE_BUF_CAP : J_RAW_CAP;
             if (pl->len < pcap) {
@@ -1745,7 +1844,7 @@ static void buffer_sym(CoupledJoint *j, size_t sym, bool learn) {
                 pl->buf[pl->len++] = sym;
             }
             size_t min_h = b->n_place > 1 ? (J_RAW_CAP << 1) : (J_BYTE_KINDS << 1);
-            if (!(j->heard & (j->heard - 1)) && (b->n_seen > (J_BYTE_KINDS >> 1) || j->heard >= min_h)) {
+            if (!(j->heard & (j->heard - 1)) && j->heard >= min_h) {
                 discover_delims(j);
                 if (b->binary_skip) clear_place_bufs(b);
                 else if (b->rec_sep != NONE && b->tok_sep != NONE) {
@@ -1761,8 +1860,22 @@ static void buffer_sym(CoupledJoint *j, size_t sym, bool learn) {
     if (b->binary_skip || b->rec_sep == NONE) return;
     if (sym == b->rec_sep) {
         if (learn && pl->len) {
+            if (!j->settled) {
+                JointSpan *bsp = NULL;
+                size_t bcap = 0;
+                observe_bind_record(b, K, pl->buf, pl->len, &bsp, &bcap);
+                free(bsp);
+                if (b->bind_sym == NONE || !(j->frames & (J_BYTE_KINDS - 1))) {
+                    size_t nb = select_bind_sym(j, b, K);
+                    if (nb != NONE && nb != b->bind_sym) {
+                        b->bind_sym = nb;
+                        body_clear_schemas(b);
+                    }
+                }
+            }
             ingest_record(j, pl->buf, pl->len);
-            if (b->dirty && (!(j->frames & (j->frames - 1)) || (j->frames <= (J_FOUR << J_TWO) && !(j->frames & J_TWO))))
+            if (b->dirty && (!(j->frames & (j->frames - 1)) || !(j->frames & (J_RAW_CAP - 1)) ||
+                             (j->frames <= (J_FOUR << J_TWO) && !(j->frames & J_TWO))))
                 joint_weigh(j);
         }
         pl->len = 0;
@@ -1823,7 +1936,7 @@ static bool joint_says_cb(void *self, size_t *tilt, size_t n_sym, size_t *state)
 static bool joint_says_at_cb(void *self, size_t place, size_t *tilt, size_t n_sym, size_t *state) {
     CoupledJoint *j = self;
     if (!j || !j->enabled || !j->body || !j->settled) return false;
-    if (j->h && j->h->turn_read && *j->h->turn_read) return false;
+    if (j->h && j->h->asking && j->h->turn_read && *j->h->turn_read) return false;
     size_t pred = predict_next_sym(j, place);
     if (pred == NONE || pred >= n_sym) return false;
     size_t peak = (size_t)1 << HOLD_FRACTION << HOLD_FRACTION;
@@ -1840,6 +1953,9 @@ void joint_init(CoupledJoint *j, Holarchy *h, size_t kinds) {
     b->pair = nought(hold_product(kinds ? kinds : 1, kinds ? kinds : 1, "joint pair"), sizeof *b->pair);
     b->bind_in = nought(kinds ? kinds : 1, sizeof *b->bind_in);
     b->bind_edge = nought(kinds ? kinds : 1, sizeof *b->bind_edge);
+    b->bind_standalone = nought(kinds ? kinds : 1, sizeof *b->bind_standalone);
+    b->bind_kv_recs = nought(kinds ? kinds : 1, sizeof *b->bind_kv_recs);
+    b->bind_rec_hits = nought(kinds ? kinds : 1, sizeof *b->bind_rec_hits);
     b->guard_law.kind = PRIOR_SINGLE;
     j->body = b;
 }
@@ -1852,6 +1968,7 @@ void joint_free(CoupledJoint *j) {
         for (size_t p = 0; p < b->n_place; p++) free(b->place[p].buf);
         free(b->place);
         free(b->sym_cnt), free(b->pair), free(b->bind_in), free(b->bind_edge);
+        free(b->bind_standalone), free(b->bind_kv_recs), free(b->bind_rec_hits);
         free(b->raw_ring), free(b->scratch_out);
         prerequisites_free(&b->guard_law);
         recent_free(&b->guard_recent);
@@ -1920,7 +2037,11 @@ void joint_io(Io *io, CoupledJoint *j) {
     if (has_stats) {
         if (!io->out) {
             free(b->sym_cnt), free(b->pair), free(b->bind_in), free(b->bind_edge);
+            free(b->bind_standalone), free(b->bind_kv_recs), free(b->bind_rec_hits);
             b->sym_cnt = b->pair = b->bind_in = b->bind_edge = NULL;
+            b->bind_standalone = nought(K, sizeof *b->bind_standalone);
+            b->bind_kv_recs = nought(K, sizeof *b->bind_kv_recs);
+            b->bind_rec_hits = nought(K, sizeof *b->bind_rec_hits);
         }
         io_fixed(io, &b->sym_cnt, K, sizeof *b->sym_cnt);
         io_fixed(io, &b->pair, hold_product(K, K, "joint pair"), sizeof *b->pair);

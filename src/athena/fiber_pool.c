@@ -698,11 +698,14 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
             unsigned __int128 eh2 = h_sq / m, eh = h_sum / m;
             unsigned __int128 var_t = eh2 > eh * eh ? eh2 - eh * eh : 0;
             if (!var_t) var_t = 1;
-            size_t slot = I_coh_n < I_coh_cap ? I_coh_n++ : (n_I_mom % I_coh_cap);
+            size_t stride_m = (est_moments / I_coh_cap) + 1;
+            size_t slot = (n_I_mom / stride_m) % I_coh_cap;
+            if (slot + 1 > I_coh_n) I_coh_n = slot + 1;
             cur_slot = slot;
             n_I_mom++;
             size_t cap_v = SIZE_MAX >> (1 + 1 + 1 + 1);
-            I_coh[slot] += (size_t)(var_t > cap_v ? cap_v : var_t);
+            size_t add_v = (size_t)(var_t > cap_v ? cap_v : var_t);
+            I_coh[slot] = (I_coh[slot] > cap_v - add_v) ? cap_v : I_coh[slot] + add_v;
         }
 
         /* Per-lane natural episode retirement & immediate re-binding without global take_back! */
@@ -2638,7 +2641,7 @@ void athena_play_answered(Athena *a,
                 obligation_ledger_observe(&led, a, sy, false);
             }
             AthenaReplyStats rs = {0};
-            size_t k_b = c ? c + 1 : 1;
+            size_t k_b = c ? (1 + 1) : 1;
             size_t dl = athena_reply_beam(a, draft, max_reply, &led, k_b, &rs);
             draft[dl] = 0;
             n_drafts++;
@@ -2657,24 +2660,23 @@ void athena_play_answered(Athena *a,
                 if (wlen > wcap) wlen = wcap;
                 wbuf[wlen] = 0;
                 bool dup_w = (prev_wlen == wlen && !memcmp(prev_w, wbuf, wlen));
-                if (!dup_w) {
-                    size_t pre_q16 = measure_answer_surprise_q16(a, pr, pl, wbuf, wlen);
-                    holarchy_ask(&a->h, false);
-                    holarchy_reset(&a->h);
-                    for (size_t j = 0; j < pl; j++) athena_hear(a, (size_t)pr[j]);
-                    for (size_t j = 0; j < wlen; j++) athena_hear(a, (size_t)wbuf[j]);
-                    holarchy_close(&a->h);
-                    committed += pl + wlen;
-                    size_t before_n = a->n_verified;
-                    if (athena_verified_record(a, pr, pl, wbuf, wlen) && a->n_verified > before_n &&
-                        a->verified_consolidated == before_n)
-                        a->verified_consolidated = a->n_verified;
-                    answered_updates++;
-                    size_t post_q16 = measure_answer_surprise_q16(a, pr, pl, wbuf, wlen);
-                    if (pre_q16 > post_q16) delta_lnz_q16 += pre_q16 - post_q16;
-                    memcpy(prev_w, wbuf, wlen);
-                    prev_wlen = wlen;
-                }
+                if (dup_w) break;
+                size_t pre_q16 = measure_answer_surprise_q16(a, pr, pl, wbuf, wlen);
+                holarchy_ask(&a->h, false);
+                holarchy_reset(&a->h);
+                for (size_t j = 0; j < pl; j++) athena_hear(a, (size_t)pr[j]);
+                for (size_t j = 0; j < wlen; j++) athena_hear(a, (size_t)wbuf[j]);
+                holarchy_close(&a->h);
+                committed += pl + wlen;
+                size_t before_n = a->n_verified;
+                if (athena_verified_record(a, pr, pl, wbuf, wlen) && a->n_verified > before_n &&
+                    a->verified_consolidated == before_n)
+                    a->verified_consolidated = a->n_verified;
+                answered_updates++;
+                size_t post_q16 = measure_answer_surprise_q16(a, pr, pl, wbuf, wlen);
+                if (pre_q16 > post_q16) delta_lnz_q16 += pre_q16 - post_q16;
+                memcpy(prev_w, wbuf, wlen);
+                prev_wlen = wlen;
             }
         }
     }
