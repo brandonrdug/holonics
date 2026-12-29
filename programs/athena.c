@@ -452,6 +452,14 @@ static bool play_tsv_world(const void *ctx, const unsigned char *pr, size_t pl,
     return false;
 }
 
+static unsigned char *unescape_tsv(const char *s, size_t *out_len) {
+    unsigned char *out = malloc(strlen(s) + 1);
+    size_t n = 0;
+    for (const char *c = s; *c; c++)
+        out[n++] = (*c == '\\' && c[1] == 'n') ? (c++, '\n') : (*c == '\\' && c[1] == 't') ? (c++, '\t') : (*c == '\\' && c[1] == '\\') ? (c++, '\\') : (unsigned char)*c;
+    return out[n] = 0, *out_len = n, out;
+}
+
 static void run_play(const char *dir, const char *tsv_path, size_t k_cand, size_t max_reply, bool answered) {
     static Athena a;
     loaded(&a, dir);
@@ -471,9 +479,8 @@ static void run_play(const char *dir, const char *tsv_path, size_t k_cand, size_
             prs = resized(prs, cap, sizeof *prs), wts = resized(wts, cap, sizeof *wts);
             pls = resized(pls, cap, sizeof *pls), wls = resized(wls, cap, sizeof *wls);
         }
-        pls[np] = strlen(line), wls[np] = strlen(tab + 1);
-        prs[np] = malloc(pls[np] + 1), memcpy(prs[np], line, pls[np] + 1);
-        wts[np] = malloc(wls[np] + 1), memcpy(wts[np], tab + 1, wls[np] + 1);
+        prs[np] = unescape_tsv(line, &pls[np]);
+        wts[np] = unescape_tsv(tab + 1, &wls[np]);
         np++;
     }
     fclose(f), free(line);

@@ -22,9 +22,8 @@ enum : size_t {
     J_SCHEMA_CAP = J_BYTE_KINDS, J_RAW_CAP = J_BYTE_KINDS << J_FOUR,
     J_PLACE_BUF_CAP = J_BYTE_KINDS << J_TWO, J_MIN_SUPPORT = J_FOUR,
     J_BP_HIST = CHAR_BIT, J_BP_NIB = J_FOUR, J_BP_NIB_STATES = J_SIXTEEN,
-    J_BP_NIB_MASK = J_SIXTEEN - 1, J_BP_CTX_BLKS = J_FOUR,
-    J_BP_NIB_OPS = J_FOUR, J_BP_MIN_TOT = SPAN_PLACES,
-    J_BP_CTX_MIN = J_SIXTEEN << 1, J_BP_CHECK = SPAN_PLACES
+    J_BP_NIB_MASK = J_SIXTEEN - 1,
+    J_BP_NIB_OPS = J_FOUR, J_BP_MIN_TOT = SPAN_PLACES, J_BP_CHECK = SPAN_PLACES
 };
 
 enum AluKind { ALU_NONE = 0, ALU_ADD, ALU_SUB, ALU_XOR, ALU_AFFINE, ALU_ACTION, ALU_COMP_ZB, ALU_COMP_ZA, ALU_COMP_AZ, ALU_COMP_BZ };
@@ -63,7 +62,6 @@ struct JointBody {
     OpLaw *ops; size_t n_ops, ops_cap;
     Prerequisites guard_law; Recent guard_recent; size_t prev_op_hash;
     Block bp_eq[CHAR_BIT], bp_ne[CHAR_BIT], bp_nib_hit[J_TWO], bp_nib_miss[J_TWO];
-    Block bp_ctx_one[CHAR_BIT][J_BP_CTX_BLKS], bp_ctx_zero[CHAR_BIT][J_BP_CTX_BLKS];
     BpBitRule bp_rule[CHAR_BIT]; BpNibRule bp_nib_rule[J_TWO];
     size_t bp_seen, bp_n_rules, bp_bit_one[CHAR_BIT]; bool bp_dirty;
 };
@@ -99,10 +97,7 @@ static void tmpl_free(TemplateLaw *tl) {
     free(tl->br), *tl = (TemplateLaw){0};
 }
 static void bp_free_blocks(JointBody *b) {
-    for (size_t k = 0; k < CHAR_BIT; k++) {
-        block_free(&b->bp_eq[k]), block_free(&b->bp_ne[k]);
-        for (size_t bi = 0; bi < J_BP_CTX_BLKS; bi++) block_free(&b->bp_ctx_one[k][bi]), block_free(&b->bp_ctx_zero[k][bi]);
-    }
+    for (size_t k = 0; k < CHAR_BIT; k++) block_free(&b->bp_eq[k]), block_free(&b->bp_ne[k]);
     for (size_t nh = 0; nh < J_TWO; nh++) block_free(&b->bp_nib_hit[nh]), block_free(&b->bp_nib_miss[nh]);
     memset(b->bp_rule, 0, sizeof b->bp_rule), memset(b->bp_nib_rule, 0, sizeof b->bp_nib_rule);
     memset(b->bp_bit_one, 0, sizeof b->bp_bit_one);
@@ -1373,17 +1368,23 @@ static void discover_templates(CoupledJoint *j) {
         }
     }
     bool *used = npool ? nought(npool, sizeof *used) : NULL, *tried = npool ? nought(npool, sizeof *tried) : NULL;
-    for (size_t pass = 0; pass < J_TWO; pass++) {
+    for (size_t pass = 0; pass < J_TWO + 1; pass++) {
         if (npool) memset(tried, 0, npool * sizeof *tried);
         for (size_t g0 = npool; g0-- > 0; ) {
             if (used[g0] || tried[g0]) continue;
-            size_t *grp = nought(g_lim, sizeof *grp), ng = 0;
-            for (size_t i = g0 + 1; i-- > 0; )
-                if (!used[i] && !tried[i] && pool[g0].multi == pool[i].multi && tmpl_atom_eq(&pool[g0], 0, &pool[i], 0) &&
-                    (pass || tmpl_atom_eq(&pool[g0], 1, &pool[i], 1))) {
-                    tried[i] = true;
-                    if (ng < g_lim) grp[ng++] = i;
-                }
+            size_t *grp = nought(g_lim, sizeof *grp), ng = 0, a0 = NONE, a1 = NONE, a2 = NONE, anc = NONE;
+            if (!pass) {
+                for (size_t t = J_TWO + 1; t < pool[g0].na && anc == NONE; t++) if (pool[g0].is_sep[t]) anc = t;
+                if (anc != NONE && anc + J_TWO < pool[g0].na && !pool[g0].is_sep[anc + 1] && !pool[g0].is_sep[anc + J_TWO]) a0 = anc, a1 = anc + 1, a2 = anc + J_TWO;
+                else if (anc != NONE && anc >= J_FOUR + 1) a0 = anc - J_TWO, a1 = anc - 1, a2 = anc;
+            }
+            for (size_t i = g0 + 1; i-- > 0; ) {
+                if (used[i] || tried[i] || pool[g0].multi != pool[i].multi || !tmpl_atom_eq(&pool[g0], 0, &pool[i], 0) ||
+                    (pass < J_TWO && !tmpl_atom_eq(&pool[g0], 1, &pool[i], 1))) continue;
+                if (!pass && (a2 == NONE ? pool[i].na != pool[g0].na : (pool[i].na <= a2 || !tmpl_atom_eq(&pool[g0], a0, &pool[i], a0) ||
+                    !tmpl_atom_eq(&pool[g0], a1, &pool[i], a1) || !tmpl_atom_eq(&pool[g0], a2, &pool[i], a2)))) continue;
+                tried[i] = true; if (ng < g_lim) grp[ng++] = i;
+            }
             if (ng < J_TWO) { free(grp); continue; }
             size_t min_na = pool[grp[0]].na, op_idx = NONE;
             for (size_t i = 1; i < ng; i++) if (pool[grp[i]].na < min_na) min_na = pool[grp[i]].na;
@@ -1588,13 +1589,7 @@ static void bp_observe(CoupledJoint *j, JointPlace *pl, size_t sym, bool learn) 
             if (hm) block_raise(&b->bp_nib_hit[nh], hm);
             if (mm) block_raise(&b->bp_nib_miss[nh], mm);
         }
-        size_t cl = (((size_t)pl->bp_ring[1] & J_BP_NIB_MASK) << J_BP_NIB) | ((size_t)pl->bp_ring[0] & J_BP_NIB_MASK);
-        size_t ch = ((((size_t)pl->bp_ring[1] >> J_BP_NIB) & J_BP_NIB_MASK) << J_BP_NIB) | (((size_t)pl->bp_ring[0] >> J_BP_NIB) & J_BP_NIB_MASK);
-        for (size_t k = 0; k < CHAR_BIT; k++) {
-            size_t ctx = k < J_BP_NIB ? cl : ch; span bit = (span)1 << (ctx % SPAN_PLACES);
-            if ((sym >> k) & 1) b->bp_bit_one[k]++, block_raise(&b->bp_ctx_one[k][ctx / SPAN_PLACES], bit);
-            else block_raise(&b->bp_ctx_zero[k][ctx / SPAN_PLACES], bit);
-        }
+        for (size_t k = 0; k < CHAR_BIT; k++) if ((sym >> k) & 1) b->bp_bit_one[k]++;
         b->bp_seen++, b->bp_dirty = true;
     }
     for (size_t i = J_BP_HIST - 1; i > 0; i--) pl->bp_ring[i] = pl->bp_ring[i - 1];
@@ -1655,7 +1650,7 @@ static void bp_weigh(CoupledJoint *j) {
         block_free(&tot); if (b->bp_nib_rule[nh].active) n_act++;
     }
     b->bp_n_rules = n_act, b->bp_dirty = false;
-    if (n_act || (b->binary_skip && b->bp_seen >= J_BP_MIN_TOT)) j->settled = true;
+    if (n_act) j->settled = true;
 }
 static size_t bp_scale_down(size_t val, size_t mv, size_t hv) {
     size_t out = (size_t)(((unsigned __int128)val * (mv + 1)) / (hv + 1));
@@ -1669,9 +1664,7 @@ static bool bp_predict_tilt(const CoupledJoint *j, size_t place_id, size_t *tilt
     size_t lim = n_sym < J_BYTE_KINDS ? n_sym : J_BYTE_KINDS;
     size_t top = (size_t)1 << HOLD_FRACTION << HOLD_FRACTION;
     size_t mask_bit = 0, val_bit = 0, bh[CHAR_BIT] = {0}, bm[CHAR_BIT] = {0};
-    bool any = false, use_ctx = (b->binary_skip || (b->n_seen > (J_BYTE_KINDS >> 1) && !j->laws_perm && !j->laws_alu)) && b->bp_seen >= J_BP_CTX_MIN;
-    size_t cl = (((size_t)pl->bp_ring[1] & J_BP_NIB_MASK) << J_BP_NIB) | ((size_t)pl->bp_ring[0] & J_BP_NIB_MASK);
-    size_t ch = ((((size_t)pl->bp_ring[1] >> J_BP_NIB) & J_BP_NIB_MASK) << J_BP_NIB) | (((size_t)pl->bp_ring[0] >> J_BP_NIB) & J_BP_NIB_MASK);
+    bool any = false;
     for (size_t k = 0; k < CHAR_BIT; k++) {
         const BpBitRule *r = &b->bp_rule[k];
         if (r->active && r->d1 <= pl->bp_len && (!r->d2 || r->d2 <= pl->bp_len)) {
@@ -1680,16 +1673,6 @@ static bool bp_predict_tilt(const CoupledJoint *j, size_t place_id, size_t *tilt
             if (r->inv) p ^= 1;
             mask_bit |= (size_t)1 << k; if (p) val_bit |= (size_t)1 << k;
             bh[k] = r->hit, bm[k] = r->miss, any = true;
-        } else if (use_ctx && bp_bit_osc(b, k)) {
-            size_t ctx = k < J_BP_NIB ? cl : ch, bi = ctx / SPAN_PLACES, ln = ctx % SPAN_PLACES;
-            size_t o = bp_lane_val(&b->bp_ctx_one[k][bi], ln), z = bp_lane_val(&b->bp_ctx_zero[k][bi], ln), tv = o + z;
-            if (tv >= J_BP_CTX_MIN) {
-                size_t hi = o > z ? o : z, lo = tv - hi;
-                if (bp_beats_marg(b, k, hi, lo, tv)) {
-                    mask_bit |= (size_t)1 << k; if (o > z) val_bit |= (size_t)1 << k;
-                    bh[k] = hi, bm[k] = lo, any = true;
-                }
-            }
         }
     }
     size_t nm[J_TWO] = {0}, nv[J_TWO] = {0}; bool nact[J_TWO] = {false, false};
@@ -1955,7 +1938,7 @@ void joint_weigh(CoupledJoint *j) {
         else if (b->ops[o].kind != ALU_NONE) la++;
     }
     j->laws_perm = lp, j->laws_alu = la, j->laws_action = lac;
-    j->settled = (lp + la + lac + b->n_tmpl + b->bp_n_rules) > 0 || (b->binary_skip && b->bp_seen >= J_BP_MIN_TOT);
+    j->settled = (lp + la + lac + b->n_tmpl + b->bp_n_rules) > 0;
     rebuild_law_first_sym(j);
 }
 
@@ -2133,10 +2116,7 @@ static void joint_io_ext(Io *io, CoupledJoint *j) {
     io_size(io, &b->bp_seen), io_size(io, &b->bp_n_rules), io_bool(io, &b->bp_dirty);
     io_bytes(io, b->bp_bit_one, sizeof b->bp_bit_one);
     io_bytes(io, b->bp_rule, sizeof b->bp_rule), io_bytes(io, b->bp_nib_rule, sizeof b->bp_nib_rule);
-    for (size_t k = 0; k < CHAR_BIT; k++) {
-        io_block(io, &b->bp_eq[k]), io_block(io, &b->bp_ne[k]);
-        for (size_t bi = 0; bi < J_BP_CTX_BLKS; bi++) io_block(io, &b->bp_ctx_one[k][bi]), io_block(io, &b->bp_ctx_zero[k][bi]);
-    }
+    for (size_t k = 0; k < CHAR_BIT; k++) io_block(io, &b->bp_eq[k]), io_block(io, &b->bp_ne[k]);
     for (size_t nh = 0; nh < J_TWO; nh++) io_block(io, &b->bp_nib_hit[nh]), io_block(io, &b->bp_nib_miss[nh]);
 }
 

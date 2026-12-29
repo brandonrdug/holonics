@@ -1274,11 +1274,9 @@ static bool train_live_episode(Holarchy *h, LiveBuildCtx *bc, const size_t *ep, 
         if (ans == cue || unit_is_sep(h, ans) || unit_is_sep(h, cue) ||
             unit_is_sep(h, op) || unit_is_rest(h, op))
             continue;
-        size_t c_ans = unit_count(h, ans);
-        size_t c_cue = unit_count(h, cue);
-        size_t c_op = unit_count(h, op);
+        size_t c_ans = unit_count(h, ans), c_cue = unit_count(h, cue), c_op = unit_count(h, op);
         size_t c_max_ent = c_ans > c_cue ? c_ans : c_cue;
-        if (c_op < bc->min_op || c_op < (c_max_ent << 1)) continue;
+        if (op == ans || op == cue || c_op < bc->min_op || (c_op << 1) < c_max_ent) continue;
 
         size_t ans_first = NONE, cue_first = NONE;
         for (size_t j = 0; j + (1 + 1) < q; j++) {
@@ -1295,14 +1293,15 @@ static bool train_live_episode(Holarchy *h, LiveBuildCtx *bc, const size_t *ep, 
         for (size_t j = 0; j + (1 + 1) < q && open_pos == NONE; j++) {
             if (ep[j] != ans) continue;
             size_t cand_u = ep[j + 1];
-            if (unit_is_sep(h, cand_u) || unit_is_rest(h, cand_u)) continue;
+            if (cand_u == ans || cand_u == cue || unit_is_sep(h, cand_u) || unit_is_rest(h, cand_u)) continue;
             size_t c_open = unit_count(h, cand_u);
-            if (c_open < bc->min_op || c_open < (c_max_ent << 1)) continue;
+            if (c_open < bc->min_op || (c_open << 1) < c_max_ent) continue;
             for (size_t k = j + (1 + 1); k < q && !unit_is_rest(h, ep[k]); k++)
                 if (ep[k] == cue) { open_pos = j + 1, open_u = cand_u; break; }
         }
+        if (c_op < (c_max_ent << 1) && open_pos == NONE) continue;
 
-        size_t ep_lm_th = c_op >> 1;
+        size_t ep_lm_th = c_op >= (c_max_ent << 1) ? (c_op >> 1) : (c_max_ent << 1);
         if (ep_lm_th < bc->min_op) ep_lm_th = bc->min_op;
 
         size_t op_slot = coarse_op_slot(r, op, true);
@@ -1317,7 +1316,7 @@ static bool train_live_episode(Holarchy *h, LiveBuildCtx *bc, const size_t *ep, 
             } else if (unit_is_rest(h, u)) {
                 bc->prow[j] = r->live_rest;
                 ctok = r->live_rest;
-            } else if (unit_is_sep(h, u) || unit_count(h, u) >= ep_lm_th) {
+            } else if (j == q - 1 || j == open_pos || unit_is_sep(h, u) || unit_count(h, u) >= ep_lm_th) {
                 bc->prow[j] = 1 + unit_coset_id(h, u);
                 ctok = (j == q - 1 && op_slot != NONE) ? (1 + op_slot) : r->live_other;
             } else {
@@ -1378,8 +1377,8 @@ static bool train_live_episode(Holarchy *h, LiveBuildCtx *bc, const size_t *ep, 
                 size_t u = ep[j];
                 if (u == cue) bc->oprow[j] = r->live_coincide;
                 else if (unit_is_rest(h, u)) bc->oprow[j] = r->live_rest;
-                else if (j > 0 && !unit_is_sep(h, ep[j - 1]) && unit_count(h, ep[j - 1]) < ep_lm_th &&
-                         !unit_is_sep(h, u) && unit_count(h, u) >= ep_lm_th) {
+                else if (j == open_pos || (j > 0 && !unit_is_sep(h, ep[j - 1]) && unit_count(h, ep[j - 1]) < ep_lm_th &&
+                         !unit_is_sep(h, u) && unit_count(h, u) >= ep_lm_th)) {
                     size_t sl = r->live_first_ent + ((bc->op_done + (op_slots++)) % bc->max_slots);
                     bc->oprow[j] = sl;
                     if (j == open_pos) target_slot = sl;
@@ -1516,7 +1515,7 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
                         unit_is_sep(h, op) || unit_is_rest(h, op))
                         continue;
                     size_t c_cue = unit_count(h, cue), c_op = unit_count(h, op);
-                    if (c_op < bc.min_op || c_op < (c_cue << 1)) continue;
+                    if (c_op < bc.min_op || (c_op << 1) < c_cue) continue;
                     size_t cue_first = NONE;
                     bool rest_between = false;
                     for (size_t j = 0; j + (1 + 1) < q; j++) {
@@ -1526,7 +1525,7 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
                     if (cue_first == NONE || !rest_between) continue;
                     bool is_pos = false;
                     if (ans != cue && !unit_is_sep(h, ans) && !unit_is_rest(h, ans) &&
-                        c_op >= (unit_count(h, ans) << 1)) {
+                        (c_op << 1) >= unit_count(h, ans)) {
                         size_t ans_first = NONE;
                         for (size_t j = 0; j + (1 + 1) < q; j++)
                             if (ep[j] == ans) { ans_first = j; break; }
@@ -1822,8 +1821,14 @@ static void update_live_target(Holarchy *h) {
     if (r->live_ready && n >= (1 + 1 + 1)) {
         size_t last = ep[n - 1], prev = ep[n - (1 + 1)];
         size_t c_last = unit_count(h, last), c_prev = unit_count(h, prev), cert = 0;
-        bool last_is_op = !unit_is_sep(h, last) && !unit_is_rest(h, last) &&
-                          c_last >= min_op && c_last >= (c_prev << 1) && op_certified(r, last, &cert);
+        bool last_is_op = false;
+        if (!unit_is_sep(h, last) && !unit_is_rest(h, last) && c_last >= min_op) {
+            if (c_last >= (c_prev << 1) && op_certified(r, last, &cert)) last_is_op = true;
+            else if ((c_last << 1) >= c_prev) {
+                for (size_t j = 0; j + (1 + 1) < n && !last_is_op; j++)
+                    if (pair_certified(r, ep[j], last, &cert)) last_is_op = true;
+            }
+        }
         bool prev_is_cue = !unit_is_sep(h, prev) && !unit_is_rest(h, prev) && last_is_op;
         if (prev_is_cue) {
             size_t first_p = NONE;
@@ -1835,7 +1840,7 @@ static void update_live_target(Holarchy *h) {
             prev_is_cue = (first_p != NONE) && rest_between;
         }
         if (prev_is_cue) {
-            size_t lm_th = c_last >> 1;
+            size_t lm_th = c_last >= (c_prev << 1) ? (c_last >> 1) : (c_prev << 1);
             if (lm_th < min_op) lm_th = min_op;
             size_t *proj = nought(n + 1, sizeof *proj);
             size_t base_unseen = r->live.n + 1;
@@ -1843,7 +1848,8 @@ static void update_live_target(Holarchy *h) {
                 size_t u = ep[i];
                 if (u == prev) proj[i] = r->live_coincide;
                 else if (unit_is_rest(h, u)) proj[i] = r->live_rest;
-                else if (unit_is_sep(h, u) || unit_count(h, u) >= lm_th) proj[i] = 1 + unit_coset_id(h, u);
+                else if (i == n - 1 || pair_map_lookup(r->op_unit_map, r->n_op_unit, u) == last ||
+                         unit_is_sep(h, u) || unit_count(h, u) >= lm_th) proj[i] = 1 + unit_coset_id(h, u);
                 else {
                     bool repeated = false;
                     for (size_t j = 0; j < n; j++) if (j != i && ep[j] == u) { repeated = true; break; }
@@ -1870,7 +1876,8 @@ static void update_live_target(Holarchy *h) {
                         if (u == prev) ctok = r->live_coincide;
                         else if (unit_is_rest(h, u)) ctok = r->live_rest;
                         else if (i == n - 1) ctok = 1 + op_slot;
-                        else if (unit_is_sep(h, u) || unit_count(h, u) >= lm_th) ctok = r->live_other;
+                        else if (pair_map_lookup(r->op_unit_map, r->n_op_unit, u) == last ||
+                                 unit_is_sep(h, u) || unit_count(h, u) >= lm_th) ctok = r->live_other;
                         else {
                             bool repeated = false;
                             for (size_t j = 0; j < n; j++) if (j != i && ep[j] == u) { repeated = true; break; }

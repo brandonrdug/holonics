@@ -407,7 +407,7 @@ static void pin_sync_relational(PinStack *ps, const Athena *a, size_t last_sym, 
         for (size_t i = c0; i < c1; i++) {
             size_t u = ep[i];
             if (u == open_op || u == r->idle_unit || pin_unit_is_sep(h, u) ||
-                pin_unit_is_rest(a, u) || pin_unit_count(h, u) >= op_th)
+                pin_unit_is_rest(a, u) || (pin_unit_count(h, u) >= op_th && i + 1 != open_pos && i + 1 != c1))
                 continue;
             if (i < open_pos && ent_a == NONE) ent_a = u;
             else if (i > open_pos && u != ent_a) ent_b = u;
