@@ -793,6 +793,7 @@ void athena_verified_consolidate(Athena *a) {
         size_t s = a->verified_off[i], e = a->verified_off[i + 1];
         holarchy_reset(&a->h);
         for (size_t j = s; j < e; j++) athena_hear(a, (size_t)a->verified_buf[j]);
+        if (a->line && (e <= s || a->verified_buf[e - 1] != a->line)) athena_hear(a, a->line);
         holarchy_close(&a->h);
     }
     a->verified_consolidated = a->n_verified;

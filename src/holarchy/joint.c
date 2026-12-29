@@ -37,11 +37,11 @@ typedef struct { size_t *name, name_len, alpha_id, kind, comp1, comp2, support; 
 typedef struct { size_t alpha_len, *sym, *val, *inv, *sym_to_val, *sym_to_idx, id_idx; bool has_ring, has_xor_only; } AlphaChart;
 typedef struct { size_t kind, out_s, in_s, sel1_s, sel2_s, width; bool split_sel; } PermLaw;
 typedef struct { size_t out_s, op_s, a_s, b_s, dst_s, arg1_s, arg2_s, a_src_s, b_src_s, alpha_id, fixed_comp, fixed_op; bool has_fixed_op, is_composed; size_t support; } AluBinding;
-typedef struct { size_t n_toks; JointSlot *slot; JointRec *rec; size_t n_rec, rec_cap; PermLaw *perm; size_t n_perm, perm_cap; AluBinding *alu; size_t n_alu, alu_cap, first_pred_slot, last_frame; bool has_law; } JointSchema;
+typedef struct { size_t n_toks; JointSlot *slot; JointRec *rec; size_t n_rec, rec_cap; PermLaw *perm; size_t n_perm, perm_cap; AluBinding *alu; size_t n_alu, alu_cap, first_pred_slot, last_frame; bool has_law, has_tmpl; } JointSchema;
 typedef struct { size_t kind, arg_idx, *bytes, len; } TmplPiece;
 typedef struct { size_t *op, op_len; TmplPiece *tail; size_t n_tail; } TmplBranch;
 typedef struct { bool *is_arg, *is_op; size_t **lit, *lit_len, n_pfx, op_idx, *arg_pos, n_args; TmplBranch *br; size_t n_br, br_cap; } TemplateLaw;
-typedef struct { const size_t *bytes; size_t bytes_len, na; JointSpan *a; bool *is_sep; } TmplRec;
+typedef struct { const size_t *bytes; size_t bytes_len, na, sc_idx; JointSpan *a; bool *is_sep; } TmplRec;
 enum { TMPL_LIT = 0, TMPL_ARG };
 
 typedef struct JointBody JointBody;
@@ -172,9 +172,8 @@ static void body_clear_laws(JointBody *b) {
     for (size_t i = 0; i < b->n_ops; i++) op_free(&b->ops[i]);
     free(b->ops), b->ops = NULL, b->n_ops = b->ops_cap = 0;
     for (size_t i = 0; i < b->n_schema; i++) {
-        b->schema[i].n_perm = 0;
-        b->schema[i].n_alu = 0;
-        b->schema[i].has_law = false;
+        b->schema[i].n_perm = b->schema[i].n_alu = 0;
+        b->schema[i].has_law = b->schema[i].has_tmpl = false;
         b->schema[i].first_pred_slot = NONE;
     }
     prerequisites_free(&b->guard_law);
@@ -536,34 +535,19 @@ static void ingest_record(CoupledJoint *j, const size_t *buf, size_t len) {
             }
         }
         if (match == NONE) {
-            /* Fast-path & Solve-et-Coagula schema economy: on multi-domain corpora where a key-value
-             * binder exists, do not let singleton prose/code lines without key-value bindings crowd out
-             * structured algebraic schemas; dissolve transient (!has_law) singletons when at cap. */
-            size_t n_kv = 0;
-            for (size_t t = 0; t < nt; t++)
-                if (find_bind_pos(buf + sp[t].off, sp[t].len, b->bind_sym) != NONE) n_kv++;
-            if (b->bind_sym != NONE && !n_kv && b->n_schema >= J_SCHEMA_CAP) {
-                bool matched_pfx = false;
-                for (size_t s = 0; s < b->n_schema && !matched_pfx; s++) {
-                    const JointSchema *sc = &b->schema[s];
-                    if (sc->n_toks >= J_FOUR && nt >= J_TWO && sc->slot[0].is_const &&
-                        span_eq(buf + sp[0].off, sp[0].len, sc->slot[0].pfx, sc->slot[0].pfx_len))
-                        matched_pfx = true;
-                }
-                if (!matched_pfx) { free(sp); return; }
-            }
+            /* Solve-et-Coagula schema economy: protect live algebraic/template laws (has_law || has_tmpl)
+             * and dissolve transient non-law scaffolds (singletons first, then oldest LRU frame). */
             if (b->n_schema >= J_SCHEMA_CAP) {
                 size_t vic = NONE;
                 for (size_t s = 0; s < b->n_schema; s++) {
-                    if (b->schema[s].has_law) continue;
-                    if (vic == NONE || b->schema[s].n_rec < b->schema[vic].n_rec ||
-                        (b->schema[s].n_rec == b->schema[vic].n_rec && b->schema[s].last_frame < b->schema[vic].last_frame))
+                    if (b->schema[s].has_law || b->schema[s].has_tmpl) continue;
+                    bool v_low = vic != NONE && b->schema[vic].n_rec < J_MIN_SUPPORT;
+                    bool s_low = b->schema[s].n_rec < J_MIN_SUPPORT;
+                    if (vic == NONE || (s_low && !v_low) ||
+                        (s_low == v_low && b->schema[s].last_frame < b->schema[vic].last_frame))
                         vic = s;
                 }
-                if (vic == NONE || (b->schema[vic].n_rec >= J_MIN_SUPPORT && !n_kv)) {
-                    free(sp);
-                    return;
-                }
+                if (vic == NONE) { free(sp); return; }
                 schema_free(&b->schema[vic]);
                 match = vic;
             } else {
@@ -1516,10 +1500,12 @@ static void tmpl_build_seps(const CoupledJoint *j, JointBody *b, bool *seps, siz
     memset(seps, 0, K * sizeof *seps);
     if (b->tok_sep < K) seps[b->tok_sep] = true;
     if (b->rec_sep < K) seps[b->rec_sep] = true;
+    bool learned_seps = false;
     if (j->h && j->h->n_cut0)
-        for (size_t s = 0; s < j->h->n_cut0 && s < K; s++) if (j->h->cut0[s] == CUT_SEP) seps[s] = true;
+        for (size_t s = 0; s < j->h->n_cut0 && s < K; s++) if (j->h->cut0[s] == CUT_SEP) seps[s] = true, learned_seps = true;
     if (j->h && j->h->binder && j->h->binder->sep)
-        for (size_t s = 0; s < j->h->binder->kinds && s < K; s++) if (j->h->binder->sep[s]) seps[s] = true;
+        for (size_t s = 0; s < j->h->binder->kinds && s < K; s++) if (j->h->binder->sep[s]) seps[s] = true, learned_seps = true;
+    if (learned_seps) return;
     size_t *flank = nought(K, sizeof *flank);
     JointSpan sp[J_PLACE_BUF_CAP];
     for (size_t s = 0; s < b->n_schema; s++) {
@@ -1558,147 +1544,155 @@ static void discover_templates(CoupledJoint *j) {
     size_t npool = 0, pcap = 0;
     JointSpan tmp_a[J_PLACE_BUF_CAP];
     bool tmp_s[J_PLACE_BUF_CAP];
+    size_t r_lim = J_BYTE_KINDS >> J_TWO, g_lim = J_BYTE_KINDS >> 1;
     for (size_t s = 0; s < b->n_schema; s++) {
         if (b->schema[s].has_law) continue;
-        for (size_t r = 0; r < b->schema[s].n_rec; r++) {
+        size_t nr = b->schema[s].n_rec, r0 = nr > r_lim ? nr - r_lim : 0;
+        for (size_t r = r0; r < nr; r++) {
             const JointRec *rc = &b->schema[s].rec[r];
             size_t na = tmpl_subtok(rc->bytes, rc->bytes_len, b->tok_sep, b->tmpl_sep, K, tmp_a, tmp_s, J_PLACE_BUF_CAP);
             if (na == NONE || na < J_FOUR) continue;
             pool = room_for(pool, &pcap, npool + 1, sizeof *pool);
             TmplRec *tr = &pool[npool++];
-            *tr = (TmplRec){rc->bytes, rc->bytes_len, na, nought(na, sizeof *tr->a), nought(na, sizeof *tr->is_sep)};
+            *tr = (TmplRec){rc->bytes, rc->bytes_len, na, s, nought(na, sizeof *tr->a), nought(na, sizeof *tr->is_sep)};
             memcpy(tr->a, tmp_a, na * sizeof *tr->a), memcpy(tr->is_sep, tmp_s, na * sizeof *tr->is_sep);
         }
     }
-    bool *used = npool ? nought(npool, sizeof *used) : NULL;
-    for (size_t g0 = 0; g0 < npool; g0++) {
-        if (used[g0]) continue;
-        size_t *grp = nought(npool, sizeof *grp), ng = 0;
-        for (size_t i = g0; i < npool; i++) if (!used[i] && tmpl_atom_eq(&pool[g0], 0, &pool[i], 0)) grp[ng++] = i;
-        if (ng < J_TWO) { used[g0] = true, free(grp); continue; }
-        size_t min_na = pool[grp[0]].na, op_idx = NONE;
-        for (size_t i = 1; i < ng; i++) if (pool[grp[i]].na < min_na) min_na = pool[grp[i]].na;
-        for (size_t t = 1; t < min_na && op_idx == NONE; t++) {
-            size_t diff = 0;
-            for (size_t i = 1; i < ng; i++) if (!tmpl_atom_eq(&pool[grp[0]], t, &pool[grp[i]], t)) diff++;
-            if (diff && !pool[grp[0]].is_sep[t]) op_idx = t;
-        }
-        if (op_idx == NONE) { for (size_t i = 0; i < ng; i++) used[grp[i]] = true; free(grp); continue; }
-        size_t ng2 = 0;
-        for (size_t i = 0; i < ng; i++) {
-            bool ok = true;
-            for (size_t t = 0; t < op_idx && ok; t++) ok = tmpl_atom_eq(&pool[grp[0]], t, &pool[grp[i]], t);
-            if (ok) grp[ng2++] = grp[i];
-        }
-        if ((ng = ng2) < J_TWO) { used[g0] = true, free(grp); continue; }
-        size_t n_pfx = op_idx + 1;
-        bool *var_pos = nought(min_na, sizeof *var_pos);
-        for (; n_pfx < min_na; n_pfx++) {
-            bool stop = false, varies = false;
-            for (size_t i = 0; i < ng && !stop; i++) {
-                const TmplRec *ri = &pool[grp[i]];
-                if (!ri->is_sep[n_pfx])
-                    for (size_t q = 0; q < n_pfx; q++)
-                        if (q != op_idx && !ri->is_sep[q] && tmpl_atom_eq(ri, q, ri, n_pfx)) { stop = true; break; }
+    bool *used = npool ? nought(npool, sizeof *used) : NULL, *tried = npool ? nought(npool, sizeof *tried) : NULL;
+    for (size_t pass = 0; pass < J_TWO; pass++) {
+        if (npool) memset(tried, 0, npool * sizeof *tried);
+        for (size_t g0 = npool; g0-- > 0; ) {
+            if (used[g0] || tried[g0]) continue;
+            size_t *grp = nought(g_lim, sizeof *grp), ng = 0;
+            for (size_t i = g0 + 1; i-- > 0; )
+                if (!used[i] && !tried[i] && tmpl_atom_eq(&pool[g0], 0, &pool[i], 0) &&
+                    (pass || tmpl_atom_eq(&pool[g0], 1, &pool[i], 1))) {
+                    tried[i] = true;
+                    if (ng < g_lim) grp[ng++] = i;
+                }
+            if (ng < J_TWO) { free(grp); continue; }
+            size_t min_na = pool[grp[0]].na, op_idx = NONE;
+            for (size_t i = 1; i < ng; i++) if (pool[grp[i]].na < min_na) min_na = pool[grp[i]].na;
+            for (size_t t = 1; t < min_na && op_idx == NONE; t++) {
+                size_t diff = 0;
+                for (size_t i = 1; i < ng; i++) if (!tmpl_atom_eq(&pool[grp[0]], t, &pool[grp[i]], t)) diff++;
+                if (diff && !pool[grp[0]].is_sep[t]) op_idx = t;
             }
-            for (size_t i = 1; i < ng && !stop; i++) if (!tmpl_atom_eq(&pool[grp[0]], n_pfx, &pool[grp[i]], n_pfx)) varies = true;
-            if (!stop && varies)
-                for (size_t i = 0; i < ng && !stop; i++)
-                    for (size_t j2 = i + 1; j2 < ng && !stop; j2++) {
-                        if (tmpl_atom_eq(&pool[grp[i]], op_idx, &pool[grp[j2]], op_idx)) continue;
-                        bool same_a = true;
-                        for (size_t q = op_idx + 1; q < n_pfx && same_a; q++)
-                            if (var_pos[q]) same_a = tmpl_atom_eq(&pool[grp[i]], q, &pool[grp[j2]], q);
-                        if (same_a && !tmpl_atom_eq(&pool[grp[i]], n_pfx, &pool[grp[j2]], n_pfx)) stop = true;
-                    }
-            if (stop) break;
-            if (varies) var_pos[n_pfx] = true;
-        }
-        size_t ng3 = 0, n_ops = 0;
-        for (size_t i = 0; i < ng; i++) {
-            bool ok = true;
-            for (size_t q = 0; q < n_pfx && ok; q++)
-                if (q != op_idx && !var_pos[q]) ok = tmpl_atom_eq(&pool[grp[0]], q, &pool[grp[i]], q);
-            if (ok) grp[ng3++] = grp[i];
-        }
-        ng = ng3;
-        for (size_t i = 0; i < ng; i++) {
-            bool dup = false;
-            for (size_t k = 0; k < i && !dup; k++) dup = tmpl_atom_eq(&pool[grp[i]], op_idx, &pool[grp[k]], op_idx);
-            if (!dup) n_ops++;
-        }
-        if (n_pfx <= op_idx + 1 || n_ops < J_TWO) {
-            for (size_t i = 0; i < ng; i++) used[grp[i]] = true;
-            free(var_pos), free(grp); continue;
-        }
-        bool *is_arg = nought(n_pfx, sizeof *is_arg);
-        size_t n_args = 0;
-        for (size_t q = 0; q < n_pfx; q++) {
-            if (q == op_idx || pool[grp[0]].is_sep[q]) continue;
-            if (var_pos[q]) { is_arg[q] = true, n_args++; continue; }
-            size_t recur = 0;
+            if (op_idx == NONE) { free(grp); continue; }
+            size_t ng2 = 0;
             for (size_t i = 0; i < ng; i++) {
-                const TmplRec *ri = &pool[grp[i]];
+                bool ok = true;
+                for (size_t t = 0; t < op_idx && ok; t++) ok = tmpl_atom_eq(&pool[grp[0]], t, &pool[grp[i]], t);
+                if (ok) grp[ng2++] = grp[i];
+            }
+            if ((ng = ng2) < J_TWO) { free(grp); continue; }
+            size_t n_pfx = op_idx + 1;
+            bool *var_pos = nought(min_na, sizeof *var_pos);
+            for (; n_pfx < min_na; n_pfx++) {
+                bool stop = false, varies = false;
+                for (size_t i = 0; i < ng && !stop; i++) {
+                    const TmplRec *ri = &pool[grp[i]];
+                    if (!ri->is_sep[n_pfx])
+                        for (size_t q = 0; q < n_pfx; q++)
+                            if (q != op_idx && !ri->is_sep[q] && tmpl_atom_eq(ri, q, ri, n_pfx)) { stop = true; break; }
+                }
+                for (size_t i = 1; i < ng && !stop; i++) if (!tmpl_atom_eq(&pool[grp[0]], n_pfx, &pool[grp[i]], n_pfx)) varies = true;
+                if (!stop && varies)
+                    for (size_t i = 0; i < ng && !stop; i++)
+                        for (size_t j2 = i + 1; j2 < ng && !stop; j2++) {
+                            if (tmpl_atom_eq(&pool[grp[i]], op_idx, &pool[grp[j2]], op_idx)) continue;
+                            bool same_a = true;
+                            for (size_t q = op_idx + 1; q < n_pfx && same_a; q++)
+                                if (var_pos[q]) same_a = tmpl_atom_eq(&pool[grp[i]], q, &pool[grp[j2]], q);
+                            if (same_a && !tmpl_atom_eq(&pool[grp[i]], n_pfx, &pool[grp[j2]], n_pfx)) stop = true;
+                        }
+                if (stop) break;
+                if (varies) var_pos[n_pfx] = true;
+            }
+            size_t ng3 = 0, n_ops = 0;
+            for (size_t i = 0; i < ng; i++) {
+                bool ok = true;
+                for (size_t q = 0; q < n_pfx && ok; q++)
+                    if (q != op_idx && !var_pos[q]) ok = tmpl_atom_eq(&pool[grp[0]], q, &pool[grp[i]], q);
+                if (ok) grp[ng3++] = grp[i];
+            }
+            ng = ng3;
+            for (size_t i = 0; i < ng; i++) {
                 bool dup = false;
-                for (size_t k = 0; k < i && !dup; k++) dup = tmpl_atom_eq(ri, op_idx, &pool[grp[k]], op_idx);
+                for (size_t k = 0; k < i && !dup; k++) dup = tmpl_atom_eq(&pool[grp[i]], op_idx, &pool[grp[k]], op_idx);
+                if (!dup) n_ops++;
+            }
+            if (n_pfx <= op_idx + 1 || n_ops < J_TWO) { free(var_pos), free(grp); continue; }
+            bool *is_arg = nought(n_pfx, sizeof *is_arg);
+            size_t n_args = 0;
+            for (size_t q = 0; q < n_pfx; q++) {
+                if (q == op_idx || pool[grp[0]].is_sep[q]) continue;
+                if (var_pos[q]) { is_arg[q] = true, n_args++; continue; }
+                size_t recur = 0;
+                for (size_t i = 0; i < ng; i++) {
+                    const TmplRec *ri = &pool[grp[i]];
+                    bool dup = false;
+                    for (size_t k = 0; k < i && !dup; k++) dup = tmpl_atom_eq(ri, op_idx, &pool[grp[k]], op_idx);
+                    if (dup) continue;
+                    for (size_t t = n_pfx; t < ri->na; t++) if (!ri->is_sep[t] && tmpl_atom_eq(ri, q, ri, t)) { recur++; break; }
+                }
+                if (recur >= J_TWO) is_arg[q] = true, n_args++;
+            }
+            free(var_pos);
+            if (!n_args) { free(is_arg), free(grp); continue; }
+            TemplateLaw tl = {
+                .is_arg = is_arg, .is_op = nought(n_pfx, sizeof *tl.is_op),
+                .lit = nought(n_pfx, sizeof *tl.lit), .lit_len = nought(n_pfx, sizeof *tl.lit_len),
+                .n_pfx = n_pfx, .op_idx = op_idx, .arg_pos = nought(n_args, sizeof *tl.arg_pos), .n_args = n_args
+            };
+            tl.is_op[op_idx] = true;
+            for (size_t q = 0, ai = 0; q < n_pfx; q++) {
+                if (is_arg[q]) tl.arg_pos[ai++] = q;
+                else if (q != op_idx) {
+                    const TmplRec *r0 = &pool[grp[0]];
+                    tl.lit[q] = dup_words(r0->bytes + r0->a[q].off, r0->a[q].len), tl.lit_len[q] = r0->a[q].len;
+                }
+            }
+            size_t chk_buf[J_PLACE_BUF_CAP];
+            for (size_t i = 0; i < ng; i++) {
+                const TmplRec *r0 = &pool[grp[i]];
+                bool dup = false;
+                for (size_t k = 0; k < i && !dup; k++) dup = tmpl_atom_eq(r0, op_idx, &pool[grp[k]], op_idx);
                 if (dup) continue;
-                for (size_t t = n_pfx; t < ri->na; t++) if (!ri->is_sep[t] && tmpl_atom_eq(ri, q, ri, t)) { recur++; break; }
+                size_t cur = r0->a[n_pfx - 1].off + r0->a[n_pfx - 1].len, npc = 0, pcc = 0;
+                TmplPiece *pcs = NULL;
+                for (size_t t = n_pfx; t < r0->na; t++) {
+                    size_t ma = NONE;
+                    if (!r0->is_sep[t])
+                        for (size_t k = 0; k < n_args; k++) if (tmpl_atom_eq(r0, tl.arg_pos[k], r0, t)) { ma = k; break; }
+                    if (ma == NONE) continue;
+                    if (r0->a[t].off > cur) tmpl_push_pc(&pcs, &npc, &pcc, TMPL_LIT, 0, r0->bytes + cur, r0->a[t].off - cur);
+                    tmpl_push_pc(&pcs, &npc, &pcc, TMPL_ARG, ma, NULL, 0);
+                    cur = r0->a[t].off + r0->a[t].len;
+                }
+                if (r0->bytes_len > cur) tmpl_push_pc(&pcs, &npc, &pcc, TMPL_LIT, 0, r0->bytes + cur, r0->bytes_len - cur);
+                TmplBranch br = {dup_words(r0->bytes + r0->a[op_idx].off, r0->a[op_idx].len), r0->a[op_idx].len, pcs, npc};
+                bool br_ok = npc > 0;
+                for (size_t k = 0; k < ng && br_ok; k++) {
+                    const TmplRec *rk = &pool[grp[k]];
+                    if (!tmpl_atom_eq(r0, op_idx, rk, op_idx)) continue;
+                    JointSpan args[J_PLACE_BUF_CAP];
+                    for (size_t a2 = 0; a2 < n_args; a2++) args[a2] = rk->a[tl.arg_pos[a2]];
+                    size_t tst = rk->a[n_pfx - 1].off + rk->a[n_pfx - 1].len, clen = 0;
+                    br_ok = tmpl_instantiate(&br, args, rk->bytes, chk_buf, J_PLACE_BUF_CAP, &clen) &&
+                            span_eq(chk_buf, clen, rk->bytes + tst, rk->bytes_len - tst);
+                }
+                if (br_ok) tl.br = room_for(tl.br, &tl.br_cap, tl.n_br + 1, sizeof *tl.br), tl.br[tl.n_br++] = br;
+                else { free(br.op); for (size_t k = 0; k < br.n_tail; k++) free(br.tail[k].bytes); free(br.tail); }
             }
-            if (recur >= J_TWO) is_arg[q] = true, n_args++;
+            if (tl.n_br >= J_TWO) {
+                for (size_t i = 0; i < ng; i++) used[grp[i]] = true, b->schema[pool[grp[i]].sc_idx].has_tmpl = true;
+                b->tmpl = room_for(b->tmpl, &b->tmpl_cap, b->n_tmpl + 1, sizeof *b->tmpl), b->tmpl[b->n_tmpl++] = tl;
+            } else tmpl_free(&tl);
+            free(grp);
         }
-        free(var_pos);
-        if (!n_args) { for (size_t i = 0; i < ng; i++) used[grp[i]] = true; free(is_arg), free(grp); continue; }
-        TemplateLaw tl = {
-            .is_arg = is_arg, .is_op = nought(n_pfx, sizeof *tl.is_op),
-            .lit = nought(n_pfx, sizeof *tl.lit), .lit_len = nought(n_pfx, sizeof *tl.lit_len),
-            .n_pfx = n_pfx, .op_idx = op_idx, .arg_pos = nought(n_args, sizeof *tl.arg_pos), .n_args = n_args
-        };
-        tl.is_op[op_idx] = true;
-        for (size_t q = 0, ai = 0; q < n_pfx; q++) {
-            if (is_arg[q]) tl.arg_pos[ai++] = q;
-            else if (q != op_idx) {
-                const TmplRec *r0 = &pool[grp[0]];
-                tl.lit[q] = dup_words(r0->bytes + r0->a[q].off, r0->a[q].len), tl.lit_len[q] = r0->a[q].len;
-            }
-        }
-        size_t chk_buf[J_PLACE_BUF_CAP];
-        for (size_t i = 0; i < ng; i++) {
-            const TmplRec *r0 = &pool[grp[i]];
-            bool dup = false;
-            for (size_t k = 0; k < i && !dup; k++) dup = tmpl_atom_eq(r0, op_idx, &pool[grp[k]], op_idx);
-            if (dup) continue;
-            size_t cur = r0->a[n_pfx - 1].off + r0->a[n_pfx - 1].len, npc = 0, pcc = 0;
-            TmplPiece *pcs = NULL;
-            for (size_t t = n_pfx; t < r0->na; t++) {
-                size_t ma = NONE;
-                if (!r0->is_sep[t])
-                    for (size_t k = 0; k < n_args; k++) if (tmpl_atom_eq(r0, tl.arg_pos[k], r0, t)) { ma = k; break; }
-                if (ma == NONE) continue;
-                if (r0->a[t].off > cur) tmpl_push_pc(&pcs, &npc, &pcc, TMPL_LIT, 0, r0->bytes + cur, r0->a[t].off - cur);
-                tmpl_push_pc(&pcs, &npc, &pcc, TMPL_ARG, ma, NULL, 0);
-                cur = r0->a[t].off + r0->a[t].len;
-            }
-            if (r0->bytes_len > cur) tmpl_push_pc(&pcs, &npc, &pcc, TMPL_LIT, 0, r0->bytes + cur, r0->bytes_len - cur);
-            TmplBranch br = {dup_words(r0->bytes + r0->a[op_idx].off, r0->a[op_idx].len), r0->a[op_idx].len, pcs, npc};
-            bool br_ok = npc > 0;
-            for (size_t k = 0; k < ng && br_ok; k++) {
-                const TmplRec *rk = &pool[grp[k]];
-                if (!tmpl_atom_eq(r0, op_idx, rk, op_idx)) continue;
-                JointSpan args[J_PLACE_BUF_CAP];
-                for (size_t a2 = 0; a2 < n_args; a2++) args[a2] = rk->a[tl.arg_pos[a2]];
-                size_t tst = rk->a[n_pfx - 1].off + rk->a[n_pfx - 1].len, clen = 0;
-                br_ok = tmpl_instantiate(&br, args, rk->bytes, chk_buf, J_PLACE_BUF_CAP, &clen) &&
-                        span_eq(chk_buf, clen, rk->bytes + tst, rk->bytes_len - tst);
-            }
-            if (br_ok) tl.br = room_for(tl.br, &tl.br_cap, tl.n_br + 1, sizeof *tl.br), tl.br[tl.n_br++] = br;
-            else { free(br.op); for (size_t k = 0; k < br.n_tail; k++) free(br.tail[k].bytes); free(br.tail); }
-        }
-        for (size_t i = 0; i < ng; i++) used[grp[i]] = true;
-        free(grp);
-        if (tl.n_br >= J_TWO) b->tmpl = room_for(b->tmpl, &b->tmpl_cap, b->n_tmpl + 1, sizeof *b->tmpl), b->tmpl[b->n_tmpl++] = tl;
-        else tmpl_free(&tl);
     }
-    free(used);
+    free(tried), free(used);
     for (size_t i = 0; i < npool; i++) free(pool[i].a), free(pool[i].is_sep);
     free(pool);
 }
