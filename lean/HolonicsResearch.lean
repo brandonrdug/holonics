@@ -1656,3 +1656,7 @@ import HolonicsResearch.Mathematics.RadixRelativity
 import HolonicsResearch.HNN.HarderNarasimhanFiltration
 import HolonicsResearch.HNN.PartitionFlagMetric
 import HolonicsResearch.Geometry.LiouvillePlaceConservation
+import HolonicsResearch.Geometry.CrossingBlankets
+import HolonicsResearch.Physics.ConstitutiveMedium
+import HolonicsResearch.Mathematics.RelativeAxisCodec
+import HolonicsResearch.Foundation.ContinuingHolon
