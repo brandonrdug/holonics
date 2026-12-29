@@ -1660,3 +1660,4 @@ import HolonicsResearch.Geometry.CrossingBlankets
 import HolonicsResearch.Physics.ConstitutiveMedium
 import HolonicsResearch.Mathematics.RelativeAxisCodec
 import HolonicsResearch.Foundation.ContinuingHolon
+import HolonicsResearch.Computation.InversionCascade
