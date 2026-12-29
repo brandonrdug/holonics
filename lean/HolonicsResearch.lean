@@ -1661,3 +1661,5 @@ import HolonicsResearch.Physics.ConstitutiveMedium
 import HolonicsResearch.Mathematics.RelativeAxisCodec
 import HolonicsResearch.Foundation.ContinuingHolon
 import HolonicsResearch.Computation.InversionCascade
+import HolonicsResearch.Geometry.SubgroupChainHolonomy
+import HolonicsResearch.Foundation.AdelicDiagonal
