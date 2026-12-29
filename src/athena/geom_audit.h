@@ -152,6 +152,17 @@ typedef struct {
     size_t dom_p, dom_q;                  /* Farey convergent of dom_lag1 / dom_lag2 */
 } GeomLock;
 
+/* G10 (Epoch 3.2): Partition-Entropy Chart Metric, Finite Flag Meet-Pairing & Sorted Quorum (PartitionFlagMetric.lean). */
+typedef struct {
+    size_t n_obs, h_f_q16, h_g_q16, h_fg_q16, chart_defect_q16, var_info_q16;
+    size_t flag_pair_rk, quorum_half_rk;
+    bool is_chart;
+} GeomPartFlag;
+/* G11 (Epoch 3.2): Local-Global Place Height Split & Liouville Coincidence Conservation (LiouvillePlaceConservation.lean). */
+typedef struct {
+    size_t n_places, height_tot_q16, sum_loc_q16, hid_q16, hid_share_pm;
+    size_t liouville_pairs, liouville_cert_eq, liouville_max_exc_q16;
+} GeomLiouville;
 typedef struct {
     GeomHodge hodge_macro;
     GeomHodge hodge_coset;
@@ -166,6 +177,8 @@ typedef struct {
     GeomNormal normal;
     GeomPersist persist;
     GeomLock lock;
+    GeomPartFlag part_flag;
+    GeomLiouville liouville;
 } GeomReport;
 
 /* Unit-testable zero-float primitives (locked against Lean 4 theorems in face_read.c). */
@@ -185,6 +198,8 @@ void geom_audit_persist(Athena *a, const unsigned char *pr_a, size_t la,
                         const unsigned char *pr_b, size_t lb,
                         const unsigned char *neutral, size_t ln, GeomPersist *out);
 void geom_audit_lock(const size_t *units, size_t n, GeomLock *out);
+void geom_partition_flag_analyze(size_t nf, size_t ng, const size_t *f_seq, const size_t *g_seq, size_t n, GeomPartFlag *out);
+void geom_liouville_analyze(size_t n_x, size_t n_p, const size_t *T, const GeomPartFlag *pf, GeomLiouville *out);
 void geom_audit_write_tsv(const GeomReport *r, FILE *out, const char *label);
 
 #endif

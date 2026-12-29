@@ -90,6 +90,9 @@ typedef struct Athena {
     bool mem_rest_snap[UCHAR_MAX + 1]; /* Epoch 2.1.5: immutable boundary snapshot for concurrent seeing aside */
     bool mem_sep_snap[UCHAR_MAX + 1];
     bool mem_snap_live;
+    PinStack live_pins; /* Epoch 3.2: live in-episode pivot deposition (InversionCascade.lean) */
+    size_t pins_reset_gen;
+    bool pins_suppressed;
 } Athena;
 
 void athena_mem_snap_begin(Athena *a);

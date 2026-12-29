@@ -749,9 +749,35 @@ void athena_bound(Athena *a, size_t budget, size_t deep) {
 void athena_hear(Athena *a, size_t symbol) {
     if (a->line && a->st.rest_sym == NONE) a->st.rest_sym = a->line;
     holarchy_hear(&a->h, symbol);
+    if (a->h.asking && a->h.res.enabled && !a->pins_suppressed && !a->h.rollout_probe) {
+        if (a->pins_reset_gen != a->h.res.reset_gen) pin_stack_reset(&a->live_pins), a->pins_reset_gen = a->h.res.reset_gen;
+        pin_stack_observe(&a->live_pins, a, symbol, false);
+    }
 }
 
-size_t athena_say(Athena *a) { return holarchy_say(&a->h); }
+size_t athena_say(Athena *a) {
+    bool live = a->h.asking && a->h.res.enabled && !a->pins_suppressed && !a->h.rollout_probe;
+    if (live) {
+        if (a->pins_reset_gen != a->h.res.reset_gen) pin_stack_reset(&a->live_pins), a->pins_reset_gen = a->h.res.reset_gen;
+        if (a->live_pins.chiral_open && a->h.n && a->h.lv[0].m.n_ports) {
+            size_t np = a->h.lv[0].m.n_ports, *drv = nought(np + 1, sizeof *drv), sym = NONE;
+            if (holarchy_probe_drive(&a->h, drv, np + 1) == np && pin_stack_apply_drive(&a->live_pins, a, drv, np)) {
+                size_t y = simplex_pick_of(&a->h.lv[0].m, drv, np);
+                sym = y < np ? a->h.lv[0].m.port_sym[y] : NONE;
+            }
+            free(drv);
+            if (sym != NONE) {
+                Choice ch = {.symbol = sym};
+                holarchy_clamp(&a->h, &ch);
+                pin_stack_observe(&a->live_pins, a, sym, true);
+                return sym;
+            }
+        }
+    }
+    size_t sym = holarchy_say(&a->h);
+    if (live && sym != NONE) pin_stack_observe(&a->live_pins, a, sym, true);
+    return sym;
+}
 
 bool athena_verified_record(Athena *a, const unsigned char *prompt, size_t pl, const unsigned char *reply, size_t rl) {
     if (!a || !prompt || !reply || !pl || !rl) return false;
@@ -809,6 +835,7 @@ void athena_free(Athena *a) {
     saying_free(&a->mem_said);
     unit_age_free(&a->unit_age);
     joint_free(&a->joint);
+    pin_stack_free(&a->live_pins);
     cadence_free(&a->entrances);
     steps_free(&a->st), counters_free(&a->cs), holarchy_registers_free(&a->reg), holarchy_free(&a->h), rings_free(&a->rings), simplex_free(&a->mouth);
     card_close(a->eye);

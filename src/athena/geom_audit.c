@@ -19,21 +19,9 @@ enum {
     GEOM_MAX_LAG = 1 << (1 + 1 + 1 + 1 + 1 + 1) /* 64 */
 };
 
-static inline size_t geom_milli(void) {
-    size_t a = (size_t)1 << (1 + 1 + 1);
-    size_t b = a << 1;
-    size_t c = (size_t)1 << ((HOLD_FRACTION >> 1) + 1 + 1);
-    return c - b - a;
-}
-
-static inline size_t geom_m61(void) {
-    return ((size_t)1 << (SPAN_PLACES - (1 + 1 + 1))) - 1;
-}
-
-static inline size_t geom_gcd(size_t a, size_t b) {
-    while (b) { size_t t = a % b; a = b, b = t; }
-    return a;
-}
+static inline size_t geom_milli(void) { size_t a = (size_t)1 << (1 + 1 + 1); return ((size_t)1 << ((HOLD_FRACTION >> 1) + 1 + 1)) - (a << 1) - a; }
+static inline size_t geom_m61(void) { return ((size_t)1 << (SPAN_PLACES - (1 + 1 + 1))) - 1; }
+static inline size_t geom_gcd(size_t a, size_t b) { while (b) { size_t t = a % b; a = b, b = t; } return a; }
 
 static inline GeomWide geom_isqrt128(GeomWide x) {
     GeomWide res = 0, bit = (GeomWide)1 << ((SPAN_PLACES << 1) - (1 + 1));
@@ -76,60 +64,28 @@ static GeomWide u128_shl_div(GeomWide a, size_t sh, GeomWide b) {
 static GeomWide u128_mul_shr(GeomWide a, GeomWide b, size_t sh) {
     if (!a || !b) return 0;
     size_t half = SPAN_PLACES;
-    GeomWide mask = ((GeomWide)1 << half) - 1;
-    GeomWide a0 = a & mask, a1 = a >> half;
-    GeomWide b0 = b & mask, b1 = b >> half;
-    GeomWide p00 = a0 * b0;
-    GeomWide p01 = a0 * b1;
-    GeomWide p10 = a1 * b0;
-    GeomWide p11 = a1 * b1;
+    GeomWide mask = ((GeomWide)1 << half) - 1, a0 = a & mask, a1 = a >> half, b0 = b & mask, b1 = b >> half;
+    GeomWide p00 = a0 * b0, p01 = a0 * b1, p10 = a1 * b0, p11 = a1 * b1;
     GeomWide mid = (p00 >> half) + (p01 & mask) + (p10 & mask);
-    GeomWide lo = (p00 & mask) | ((mid & mask) << half);
-    GeomWide hi = p11 + (p01 >> half) + (p10 >> half) + (mid >> half);
+    GeomWide lo = (p00 & mask) | ((mid & mask) << half), hi = p11 + (p01 >> half) + (p10 >> half) + (mid >> half);
     if (sh == 0) return lo;
     if (sh >= (SPAN_PLACES << 1)) return 0;
     if (sh >= SPAN_PLACES) return hi >> (sh - SPAN_PLACES);
     return (lo >> sh) | (hi << ((SPAN_PLACES << 1) - sh));
 }
 
-static inline GS gs_mul_q32(GS a, GS b) {
-    return gs_of(u128_mul_shr(a.mag, b.mag, GEOM_Q32), a.neg != b.neg);
-}
-
-static inline GS gs_div_q32(GS a, GS b) {
-    if (!b.mag) return gs_zero();
-    return gs_of(u128_shl_div(a.mag, GEOM_Q32, b.mag), a.neg != b.neg);
-}
-
+static inline GS gs_mul_q32(GS a, GS b) { return gs_of(u128_mul_shr(a.mag, b.mag, GEOM_Q32), a.neg != b.neg); }
+static inline GS gs_div_q32(GS a, GS b) { return b.mag ? gs_of(u128_shl_div(a.mag, GEOM_Q32, b.mag), a.neg != b.neg) : gs_zero(); }
 /* Exact finite-field arithmetic over Mersenne prime M_61 = 2^61 - 1. */
-static inline size_t m61_add(size_t a, size_t b) {
-    size_t p = geom_m61(), s = a + b;
-    return s >= p ? s - p : s;
-}
-
-static inline size_t m61_sub(size_t a, size_t b) {
-    size_t p = geom_m61();
-    return a >= b ? a - b : p - (b - a);
-}
-
-static inline size_t m61_mul(size_t a, size_t b) {
-    size_t p = geom_m61();
-    return (size_t)(((GeomWide)a * (GeomWide)b) % p);
-}
-
+static inline size_t m61_add(size_t a, size_t b) { size_t p = geom_m61(), s = a + b; return s >= p ? s - p : s; }
+static inline size_t m61_sub(size_t a, size_t b) { size_t p = geom_m61(); return a >= b ? a - b : p - (b - a); }
+static inline size_t m61_mul(size_t a, size_t b) { return (size_t)(((GeomWide)a * (GeomWide)b) % geom_m61()); }
 static size_t m61_pow(size_t base, size_t exp) {
     size_t res = 1;
-    while (exp) {
-        if (exp & 1) res = m61_mul(res, base);
-        base = m61_mul(base, base);
-        exp >>= 1;
-    }
+    for (; exp; base = m61_mul(base, base), exp >>= 1) if (exp & 1) res = m61_mul(res, base);
     return res;
 }
-
-static inline size_t m61_inv(size_t a) {
-    return a ? m61_pow(a, geom_m61() - (1 + 1)) : 0;
-}
+static inline size_t m61_inv(size_t a) { return a ? m61_pow(a, geom_m61() - (1 + 1)) : 0; }
 
 static size_t m61_rank_dense(size_t rows, size_t cols, size_t *A) {
     size_t r = 0;
@@ -166,37 +122,23 @@ static bool solve_q32(size_t n, GS *A, GS *b, GS *x) {
         aug[i * (n + 1) + n] = b[i];
     }
     for (size_t col = 0; col < n; col++) {
-        size_t piv = col;
-        GeomWide best = aug[col * (n + 1) + col].mag;
-        for (size_t r = col + 1; r < n; r++) {
-            if (aug[r * (n + 1) + col].mag > best) best = aug[r * (n + 1) + col].mag, piv = r;
-        }
+        size_t piv = col; GeomWide best = aug[col * (n + 1) + col].mag;
+        for (size_t r = col + 1; r < n; r++) if (aug[r * (n + 1) + col].mag > best) best = aug[r * (n + 1) + col].mag, piv = r;
         if (!best) { free(aug); return false; }
-        if (piv != col) {
-            for (size_t k = col; k <= n; k++) {
-                GS t = aug[col * (n + 1) + k];
-                aug[col * (n + 1) + k] = aug[piv * (n + 1) + k];
-                aug[piv * (n + 1) + k] = t;
-            }
-        }
+        if (piv != col) for (size_t k = col; k <= n; k++) { GS t = aug[col * (n + 1) + k]; aug[col * (n + 1) + k] = aug[piv * (n + 1) + k], aug[piv * (n + 1) + k] = t; }
         GS diag = aug[col * (n + 1) + col];
         for (size_t r = col + 1; r < n; r++) {
-            GS f_raw = aug[r * (n + 1) + col];
-            if (!f_raw.mag) continue;
-            GS f = gs_div_q32(f_raw, diag);
-            aug[r * (n + 1) + col] = gs_zero();
-            for (size_t k = col + 1; k <= n; k++)
-                aug[r * (n + 1) + k] = gs_sub(aug[r * (n + 1) + k], gs_mul_q32(f, aug[col * (n + 1) + k]));
+            GS f_raw = aug[r * (n + 1) + col]; if (!f_raw.mag) continue;
+            GS f = gs_div_q32(f_raw, diag); aug[r * (n + 1) + col] = gs_zero();
+            for (size_t k = col + 1; k <= n; k++) aug[r * (n + 1) + k] = gs_sub(aug[r * (n + 1) + k], gs_mul_q32(f, aug[col * (n + 1) + k]));
         }
     }
     for (size_t i = n; i-- > 0;) {
         GS s = aug[i * (n + 1) + n];
-        for (size_t j = i + 1; j < n; j++)
-            s = gs_sub(s, gs_mul_q32(aug[i * (n + 1) + j], x[j]));
+        for (size_t j = i + 1; j < n; j++) s = gs_sub(s, gs_mul_q32(aug[i * (n + 1) + j], x[j]));
         x[i] = gs_div_q32(s, aug[i * (n + 1) + i]);
     }
-    free(aug);
-    return true;
+    free(aug); return true;
 }
 
 /* ---- G1: Discrete Hodge-Stokes Split (HodgeReceiver, HodgeTime, DiscreteHodge, FaceCurrents, Dirac) ---- */
@@ -228,132 +170,78 @@ void geom_hodge_analyze(size_t n_v, const size_t *T, bool fill_triangles, GeomHo
     /* 1. Build undirected edge set E (canonical orientation u < v) and signed antisymmetric flux J_e = T_uv - T_vu. */
     size_t n_e = 0;
     GeomWide sym_sq = 0, anti_sq = 0;
-    for (size_t u = 0; u < n_v; u++) {
-        for (size_t v = u + 1; v < n_v; v++) {
-            size_t fwd = T[u * n_v + v], rev = T[v * n_v + u];
-            if (!fwd && !rev) continue;
-            e_idx[u * n_v + v] = e_idx[v * n_v + u] = n_e;
-            edges[n_e++] = (GeomEdge){u, v};
-            GeomWide s = (GeomWide)fwd + (GeomWide)rev;
-            GeomWide a = fwd >= rev ? (GeomWide)(fwd - rev) : (GeomWide)(rev - fwd);
-            sym_sq += s * s;
-            anti_sq += a * a;
-        }
+    for (size_t u = 0; u < n_v; u++) for (size_t v = u + 1; v < n_v; v++) {
+        size_t fwd = T[u * n_v + v], rev = T[v * n_v + u];
+        if (!fwd && !rev) continue;
+        e_idx[u * n_v + v] = e_idx[v * n_v + u] = n_e, edges[n_e++] = (GeomEdge){u, v};
+        GeomWide s = (GeomWide)fwd + (GeomWide)rev, a = fwd >= rev ? (GeomWide)(fwd - rev) : (GeomWide)(rev - fwd);
+        sym_sq += s * s, anti_sq += a * a;
     }
     out->n_e = n_e;
     if (!n_e) { free(edges), free(e_idx); return; }
-    out->sym_share_q16 = q16_ratio_u128(sym_sq, sym_sq + anti_sq);
-    out->anti_share_q16 = q16_ratio_u128(anti_sq, sym_sq + anti_sq);
-
+    out->sym_share_q16 = q16_ratio_u128(sym_sq, sym_sq + anti_sq), out->anti_share_q16 = q16_ratio_u128(anti_sq, sym_sq + anti_sq);
     /* Exact 3-cycle reversibility cross-product & log-affinity (FaceCurrents). */
-    for (size_t i = 0; i < n_v; i++) {
-        for (size_t j = i + 1; j < n_v; j++) {
-            for (size_t k = j + 1; k < n_v; k++) {
-                size_t a = T[i * n_v + j], b = T[j * n_v + k], c = T[k * n_v + i];
-                size_t d = T[i * n_v + k], e = T[k * n_v + j], f = T[j * n_v + i];
-                if (!a || !b || !c || !d || !e || !f) continue;
-                out->n_tri_cycles++;
-                GeomWide p_fwd = (GeomWide)a * (GeomWide)b;
-                GeomWide p_rev = (GeomWide)d * (GeomWide)e;
-                bool eq = (p_fwd <= (~(GeomWide)0) / c && p_rev <= (~(GeomWide)0) / f)
-                              ? (p_fwd * c == p_rev * f)
-                              : false;
-                if (!eq) out->reversibility_breaks++;
-                size_t lg_fwd = hold_lg(a) + hold_lg(b) + hold_lg(c);
-                size_t lg_rev = hold_lg(d) + hold_lg(e) + hold_lg(f);
-                size_t aff = lg_fwd >= lg_rev ? lg_fwd - lg_rev : lg_rev - lg_fwd;
-                if (aff > out->max_cycle_affinity_q16) out->max_cycle_affinity_q16 = aff;
-            }
-        }
+    for (size_t i = 0; i < n_v; i++) for (size_t j = i + 1; j < n_v; j++) for (size_t k = j + 1; k < n_v; k++) {
+        size_t a = T[i * n_v + j], b = T[j * n_v + k], c = T[k * n_v + i], d = T[i * n_v + k], e = T[k * n_v + j], f = T[j * n_v + i];
+        if (!a || !b || !c || !d || !e || !f) continue;
+        out->n_tri_cycles++;
+        GeomWide p_fwd = (GeomWide)a * (GeomWide)b, p_rev = (GeomWide)d * (GeomWide)e;
+        if (!(p_fwd <= (~(GeomWide)0) / c && p_rev <= (~(GeomWide)0) / f && p_fwd * c == p_rev * f)) out->reversibility_breaks++;
+        size_t lg_fwd = hold_lg(a) + hold_lg(b) + hold_lg(c), lg_rev = hold_lg(d) + hold_lg(e) + hold_lg(f);
+        size_t aff = lg_fwd >= lg_rev ? lg_fwd - lg_rev : lg_rev - lg_fwd;
+        if (aff > out->max_cycle_affinity_q16) out->max_cycle_affinity_q16 = aff;
     }
-
     /* Scale J into Q32 cleanly (normalize by max |J_e| so ||J|| stays comfortably inside Q32 range). */
     size_t max_j = 0;
     for (size_t e = 0; e < n_e; e++) {
-        size_t u = edges[e].u, v = edges[e].v;
-        size_t fwd = T[u * n_v + v], rev = T[v * n_v + u];
-        size_t a = fwd >= rev ? fwd - rev : rev - fwd;
+        size_t fwd = T[edges[e].u * n_v + edges[e].v], rev = T[edges[e].v * n_v + edges[e].u], a = fwd >= rev ? fwd - rev : rev - fwd;
         if (a > max_j) max_j = a;
     }
     if (!max_j) { free(edges), free(e_idx); return; }
-
     GS *J = nought(n_e, sizeof *J);
-    GeomWide q32_one = (GeomWide)1 << GEOM_Q32;
-    GeomWide j_norm_sq = 0;
+    GeomWide q32_one = (GeomWide)1 << GEOM_Q32, j_norm_sq = 0;
     for (size_t e = 0; e < n_e; e++) {
-        size_t u = edges[e].u, v = edges[e].v;
-        size_t fwd = T[u * n_v + v], rev = T[v * n_v + u];
+        size_t fwd = T[edges[e].u * n_v + edges[e].v], rev = T[edges[e].v * n_v + edges[e].u];
         bool neg = rev > fwd;
-        size_t a = neg ? rev - fwd : fwd - rev;
-        GeomWide sc = u128_shl_div(a, GEOM_Q32, max_j);
-        J[e] = gs_of(sc, neg);
-        j_norm_sq += u128_mul_shr(sc, sc, GEOM_Q32);
+        GeomWide sc = u128_shl_div(neg ? rev - fwd : fwd - rev, GEOM_Q32, max_j);
+        J[e] = gs_of(sc, neg), j_norm_sq += u128_mul_shr(sc, sc, GEOM_Q32);
     }
     out->total_energy_hi = (size_t)(j_norm_sq >> GEOM_Q32);
 
     /* 2. Connected components (exact rank(d_0) = n_v - components) + boundary divergence d_0^T J. */
-    size_t *comp = nought(n_v, sizeof *comp);
-    size_t *queue = nought(n_v, sizeof *queue);
+    size_t *comp = nought(n_v, sizeof *comp), *queue = nought(n_v, sizeof *queue), n_comp = 0;
     for (size_t i = 0; i < n_v; i++) comp[i] = NONE;
-    size_t n_comp = 0;
     for (size_t s = 0; s < n_v; s++) {
         if (comp[s] != NONE) continue;
         size_t hd = 0, tl = 0;
-        comp[s] = n_comp, queue[tl++] = s;
-        while (hd < tl) {
-            size_t u = queue[hd++];
-            for (size_t v = 0; v < n_v; v++) {
-                if (v != u && comp[v] == NONE && edge_find(e_idx, n_v, u, v) != NONE)
-                    comp[v] = n_comp, queue[tl++] = v;
-            }
-        }
+        for (comp[s] = n_comp, queue[tl++] = s; hd < tl; )
+            for (size_t u = queue[hd++], v = 0; v < n_v; v++)
+                if (v != u && comp[v] == NONE && edge_find(e_idx, n_v, u, v) != NONE) comp[v] = n_comp, queue[tl++] = v;
         n_comp++;
     }
-    out->components = n_comp;
-    out->rank_d0 = n_v - n_comp;
-
+    out->components = n_comp, out->rank_d0 = n_v - n_comp;
     /* Divergence div[v] = (d_0^T J)[v] = sum_{u->v} J_uv - sum_{v->w} J_vw; note (d_0 phi)_e = phi[v] - phi[u]. */
     GS *div_v = nought(n_v, sizeof *div_v);
-    for (size_t e = 0; e < n_e; e++) {
-        div_v[edges[e].u] = gs_sub(div_v[edges[e].u], J[e]);
-        div_v[edges[e].v] = gs_add(div_v[edges[e].v], J[e]);
-    }
+    for (size_t e = 0; e < n_e; e++) div_v[edges[e].u] = gs_sub(div_v[edges[e].u], J[e]), div_v[edges[e].v] = gs_add(div_v[edges[e].v], J[e]);
     GeomWide div_sq = 0;
     for (size_t v = 0; v < n_v; v++) div_sq += u128_mul_shr(div_v[v].mag, div_v[v].mag, GEOM_Q32);
     out->div_energy_q16 = q16_ratio_u128(div_sq, j_norm_sq);
-
     /* 3. Exact gradient projection J_grad = d_0 phi via (d_0^T d_0) phi = d_0^T J (pin 1 root per component). */
-    GS *L0 = nought(n_v * n_v, sizeof *L0);
-    GS *rhs0 = nought(n_v, sizeof *rhs0);
-    GS *phi = nought(n_v, sizeof *phi);
-    bool *is_root = nought(n_v, sizeof *is_root);
-    bool *comp_pinned = nought(n_comp, sizeof *comp_pinned);
-    for (size_t v = 0; v < n_v; v++) {
-        if (!comp_pinned[comp[v]]) comp_pinned[comp[v]] = true, is_root[v] = true;
-    }
+    GS *L0 = nought(n_v * n_v, sizeof *L0), *rhs0 = nought(n_v, sizeof *rhs0), *phi = nought(n_v, sizeof *phi);
+    bool *is_root = nought(n_v, sizeof *is_root), *comp_pinned = nought(n_comp, sizeof *comp_pinned);
+    for (size_t v = 0; v < n_v; v++) if (!comp_pinned[comp[v]]) comp_pinned[comp[v]] = true, is_root[v] = true;
     for (size_t e = 0; e < n_e; e++) {
-        size_t u = edges[e].u, v = edges[e].v;
-        L0[u * n_v + u] = gs_add(L0[u * n_v + u], gs_of(q32_one, false));
-        L0[v * n_v + v] = gs_add(L0[v * n_v + v], gs_of(q32_one, false));
-        L0[u * n_v + v] = gs_sub(L0[u * n_v + v], gs_of(q32_one, false));
-        L0[v * n_v + u] = gs_sub(L0[v * n_v + u], gs_of(q32_one, false));
+        size_t u = edges[e].u, v = edges[e].v; GS one_g = gs_of(q32_one, false);
+        L0[u * n_v + u] = gs_add(L0[u * n_v + u], one_g), L0[v * n_v + v] = gs_add(L0[v * n_v + v], one_g);
+        L0[u * n_v + v] = gs_sub(L0[u * n_v + v], one_g), L0[v * n_v + u] = gs_sub(L0[v * n_v + u], one_g);
     }
     for (size_t v = 0; v < n_v; v++) {
-        if (is_root[v]) {
-            for (size_t k = 0; k < n_v; k++) L0[v * n_v + k] = gs_zero();
-            L0[v * n_v + v] = gs_of(q32_one, false);
-            rhs0[v] = gs_zero();
-        } else {
-            rhs0[v] = div_v[v];
-        }
+        if (is_root[v]) { for (size_t k = 0; k < n_v; k++) L0[v * n_v + k] = gs_zero(); L0[v * n_v + v] = gs_of(q32_one, false), rhs0[v] = gs_zero(); }
+        else rhs0[v] = div_v[v];
     }
     (void)solve_q32(n_v, L0, rhs0, phi);
-    GS *J_grad = nought(n_e, sizeof *J_grad);
-    GS *J_res = nought(n_e, sizeof *J_res);
-    for (size_t e = 0; e < n_e; e++) {
-        J_grad[e] = gs_sub(phi[edges[e].v], phi[edges[e].u]);
-        J_res[e] = gs_sub(J[e], J_grad[e]);
-    }
+    GS *J_grad = nought(n_e, sizeof *J_grad), *J_res = nought(n_e, sizeof *J_res);
+    for (size_t e = 0; e < n_e; e++) J_grad[e] = gs_sub(phi[edges[e].v], phi[edges[e].u]), J_res[e] = gs_sub(J[e], J_grad[e]);
     free(comp), free(queue), free(div_v), free(L0), free(rhs0), free(phi), free(is_root), free(comp_pinned);
 
     /* 4. Oriented 2-cells F = triangles (i < j < k) with all 3 edges present. */
@@ -1073,38 +961,47 @@ void geom_audit_state(const Athena *a, GeomReport *out) {
         if (n_win > (1 + 1 + 1)) m_seq = nought(n_win, sizeof *m_seq);
     }
 
+    size_t *pf_m = (M > 1 && K > 1 && take) ? nought(take, sizeof *pf_m) : NULL;
+    size_t *pf_c = (M > 1 && K > 1 && take) ? nought(take, sizeof *pf_c) : NULL;
+    size_t pf_n = 0;
     if (c_seq || m_seq) {
         size_t span = hd->span ? hd->span : (1 << (1 + 1 + 1 + 1 + 1 + 1));
         size_t *m_votes = M > 1 ? nought(M, sizeof *m_votes) : NULL;
-        size_t win_u = 0, seen = 0;
+        size_t win_u = 0, seen = 0, cur_m = 0;
         for (size_t p = 0; p <= hd->n_place && seen < take; p++) {
             const size_t *sq = p == hd->n_place ? hd->seq : hd->place[p].seq;
             size_t nl = p == hd->n_place ? hd->n_seq : hd->place[p].n;
             for (size_t i = 0; i < nl && seen < take; i++, seen++) {
-                size_t u = sq[i];
+                size_t u = sq[i], cur_c = NONE;
                 if (c_seq) {
                     size_t c = coset_of(&h->cosets, u);
-                    if (c < K_all && coset_map[c] != NONE) c_seq[c_len++] = coset_map[c];
+                    if (c < K_all && coset_map[c] != NONE) cur_c = coset_map[c], c_seq[c_len++] = cur_c;
                 }
                 if (m_seq && u < r->n_units && r->macro_u_row && r->macro_lik) {
                     size_t row = r->macro_u_row[u];
-                    if (row != NONE) {
-                        for (size_t m = 0; m < M; m++)
-                            m_votes[m] += r->macro_lik[row * M_all + macro_idx[m]];
-                    }
-                    win_u++;
-                    if (win_u >= span) {
+                    if (row != NONE)
+                        for (size_t m = 0; m < M; m++) m_votes[m] += r->macro_lik[row * M_all + macro_idx[m]];
+                    if (++win_u >= span) {
                         size_t bm = 0, bv = 0;
                         for (size_t m = 0; m < M; m++) if (m_votes[m] > bv) bv = m_votes[m], bm = m;
-                        m_seq[m_len++] = bm;
+                        cur_m = bm, m_seq[m_len++] = bm;
                         memset(m_votes, 0, M * sizeof *m_votes);
                         win_u = 0;
                     }
+                    if (pf_m && pf_c && cur_c != NONE && m_len) pf_m[pf_n] = cur_m, pf_c[pf_n] = cur_c, pf_n++;
                 }
             }
         }
         free(m_votes);
     }
+    if (pf_m && pf_c && pf_n >= (1 + 1)) {
+        geom_partition_flag_analyze(M, K, pf_m, pf_c, pf_n, &out->part_flag);
+        size_t *Tmc = nought(M * K, sizeof *Tmc);
+        for (size_t t = 0; t < pf_n; t++) Tmc[pf_m[t] * K + pf_c[t]]++;
+        geom_liouville_analyze(M, K, Tmc, &out->part_flag, &out->liouville);
+        free(Tmc);
+    }
+    free(pf_m), free(pf_c);
     free(coset_cnt), free(coset_map), free(macro_idx);
 
     if (m_seq && m_len >= (1 + 1 + 1)) {
@@ -1128,34 +1025,22 @@ void geom_audit_state(const Athena *a, GeomReport *out) {
                              out->adelic.place_pairs ? NULL : &out->adelic);
 
         /* G1b (Epoch 2): Sparse Hodge-Stokes on thresholded coset transition matrix (edges >= mean, fill_triangles=false). */
-        size_t *Tc = nought(K * K, sizeof *Tc);
-        for (size_t t = 0; t + 1 < c_len; t++)
-            if (c_seq[t] < K && c_seq[t + 1] < K) Tc[c_seq[t] * K + c_seq[t + 1]]++;
+        size_t *Tc = nought(K * K, sizeof *Tc), *T_sparse = nought(K * K, sizeof *T_sparse), w_cnt = 0;
         GeomWide w_sum = 0;
-        size_t w_cnt = 0;
-        for (size_t i = 0; i < K; i++)
-            for (size_t j = 0; j < K; j++)
-                if (i != j && Tc[i * K + j]) w_sum += Tc[i * K + j], w_cnt++;
+        for (size_t t = 0; t + 1 < c_len; t++) if (c_seq[t] < K && c_seq[t + 1] < K) Tc[c_seq[t] * K + c_seq[t + 1]]++;
+        for (size_t i = 0; i < K; i++) for (size_t j = 0; j < K; j++) if (i != j && Tc[i * K + j]) w_sum += Tc[i * K + j], w_cnt++;
         size_t w_mean = w_cnt ? (size_t)(w_sum / w_cnt) : 0;
-        size_t *T_sparse = nought(K * K, sizeof *T_sparse);
-        for (size_t i = 0; i < K; i++)
-            for (size_t j = 0; j < K; j++)
-                if (i != j && Tc[i * K + j] >= w_mean) T_sparse[i * K + j] = Tc[i * K + j];
+        for (size_t i = 0; i < K; i++) for (size_t j = 0; j < K; j++) if (i != j && Tc[i * K + j] >= w_mean) T_sparse[i * K + j] = Tc[i * K + j];
         geom_hodge_analyze(K, T_sparse, false, &out->hodge_sparse);
         free(T_sparse);
-
         /* G5: Ultrametricity test on coset transition-induced L1 metric (triples where d(x,z) > max(d(x,y),d(y,z))). */
         size_t lim_k = K > (1 << (1 + 1 + 1 + 1)) ? (1 << (1 + 1 + 1 + 1)) : K;
-        for (size_t x = 0; x < lim_k; x++) {
-            for (size_t y = x + 1; y < lim_k; y++) {
-                size_t dxy = sym_dist_l1(Tc, K, x, y);
-                for (size_t z = y + 1; z < lim_k; z++) {
-                    size_t dyz = sym_dist_l1(Tc, K, y, z);
-                    size_t dxz = sym_dist_l1(Tc, K, x, z);
-                    size_t mx = dxy > dyz ? dxy : dyz;
-                    out->adelic.coset_sim_triples++;
-                    if (dxz > mx) out->adelic.coset_sim_violations++;
-                }
+        for (size_t x = 0; x < lim_k; x++) for (size_t y = x + 1; y < lim_k; y++) {
+            size_t dxy = sym_dist_l1(Tc, K, x, y);
+            for (size_t z = y + 1; z < lim_k; z++) {
+                size_t dyz = sym_dist_l1(Tc, K, y, z), dxz = sym_dist_l1(Tc, K, x, z);
+                out->adelic.coset_sim_triples++;
+                if (dxz > (dxy > dyz ? dxy : dyz)) out->adelic.coset_sim_violations++;
             }
         }
         free(Tc);
@@ -1164,28 +1049,20 @@ void geom_audit_state(const Athena *a, GeomReport *out) {
 
     /* G7 & G9 (Epoch 2): Sample Hold unit sequence (for GEOM_LOCK) and spelled byte stream (for GEOM_NORMAL). */
     if (take) {
-        size_t max_bytes = (size_t)1 << GEOM_Q16; /* 64 KiB microscopy window */
-        size_t sp_cap = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1); /* 128 bytes max per unit */
+        size_t max_bytes = (size_t)1 << GEOM_Q16, sp_cap = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1), u_len = 0, b_len = 0, seen = 0, byte_lim = (size_t)1 << CHAR_BIT;
         size_t *u_seq = nought(take, sizeof *u_seq);
-        unsigned char *b_seq = nought(max_bytes, sizeof *b_seq);
-        unsigned char *sp_buf = nought(sp_cap, sizeof *sp_buf);
+        unsigned char *b_seq = nought(max_bytes, sizeof *b_seq), *sp_buf = nought(sp_cap, sizeof *sp_buf);
         const Level *L0 = &h->lv[0];
-        size_t u_len = 0, b_len = 0, seen = 0;
-        size_t byte_lim = (size_t)1 << CHAR_BIT;
         for (size_t p = 0; p <= hd->n_place && seen < take; p++) {
             const size_t *sq = p == hd->n_place ? hd->seq : hd->place[p].seq;
             size_t nl = p == hd->n_place ? hd->n_seq : hd->place[p].n;
             for (size_t i = 0; i < nl && seen < take; i++, seen++) {
-                size_t u = sq[i];
-                u_seq[u_len++] = u;
+                size_t u = sq[i]; u_seq[u_len++] = u;
                 if (b_len < max_bytes && u < L0->n_units && L0->unit_node && L0->unit_node[u]) {
                     size_t sl = 0;
-                    for (size_t x = L0->unit_node[u]; x && sl < sp_cap; x = L0->runs.node[x].parent) {
-                        size_t sym = L0->runs.node[x].sym;
-                        if (sym < byte_lim) sp_buf[sl++] = (unsigned char)sym;
-                    }
-                    for (size_t j = sl; j > 0 && b_len < max_bytes; j--)
-                        b_seq[b_len++] = sp_buf[j - 1];
+                    for (size_t x = L0->unit_node[u]; x && sl < sp_cap; x = L0->runs.node[x].parent)
+                        if (L0->runs.node[x].sym < byte_lim) sp_buf[sl++] = (unsigned char)L0->runs.node[x].sym;
+                    for (size_t j = sl; j > 0 && b_len < max_bytes; j--) b_seq[b_len++] = sp_buf[j - 1];
                 }
             }
         }
@@ -1198,27 +1075,15 @@ void geom_audit_state(const Athena *a, GeomReport *out) {
     const Simplex *s0 = &h->lv[0].m;
     out->adelic.n_depths = GEOM_MAX_DEPTH;
     size_t step_v = s0->n_v > max_scan ? s0->n_v / max_scan : 1;
-    GeomWide pool_acc[GEOM_MAX_DEPTH] = {0};
-    GeomWide pool_mass[GEOM_MAX_DEPTH] = {0};
+    GeomWide pool_acc[GEOM_MAX_DEPTH] = {0}, pool_mass[GEOM_MAX_DEPTH] = {0};
     for (size_t v = 0; v < s0->n_v; v += step_v) {
-        size_t d = field_of(&s0->vx, v, V_DEPTH);
+        size_t d = field_of(&s0->vx, v, V_DEPTH), vn = field_of(&s0->vx, v, V_N), el = field_of(&s0->vx, v, V_EDGE_LEN), e0 = field_of(&s0->vx, v, V_EDGES);
         if (d >= GEOM_MAX_DEPTH) d = GEOM_MAX_DEPTH - 1;
-        size_t vn = field_of(&s0->vx, v, V_N);
-        size_t el = field_of(&s0->vx, v, V_EDGE_LEN);
-        size_t e0 = field_of(&s0->vx, v, V_EDGES);
-        out->adelic.shell_verts[d]++;
-        out->adelic.shell_edges[d] += el;
-        out->adelic.shell_mass[d] += vn;
+        out->adelic.shell_verts[d]++, out->adelic.shell_edges[d] += el, out->adelic.shell_mass[d] += vn;
         if (vn > 1 && el > 1 && e0 + el <= s0->ex.used) {
-            /* Exact local conditional entropy H(next | v) in Q16 bits; pooling loss at d measures branching spread. */
-            size_t lg_vn = hold_lg(vn);
-            GeomWide h_sum = 0;
-            for (size_t e = 0; e < el; e++) {
-                size_t ec = field_of(&s0->ex.r, e0 + e, E_COUNT);
-                if (ec) h_sum += (GeomWide)ec * (lg_vn - hold_lg(ec));
-            }
-            pool_acc[d] += h_sum;
-            pool_mass[d] += vn;
+            size_t lg_vn = hold_lg(vn); GeomWide h_sum = 0;
+            for (size_t e = 0; e < el; e++) { size_t ec = field_of(&s0->ex.r, e0 + e, E_COUNT); if (ec) h_sum += (GeomWide)ec * (lg_vn - hold_lg(ec)); }
+            pool_acc[d] += h_sum, pool_mass[d] += vn;
         }
     }
     for (size_t d = 0; d < GEOM_MAX_DEPTH; d++)
@@ -1278,20 +1143,13 @@ void geom_audit_state(const Athena *a, GeomReport *out) {
     size_t s0_steps = h->lv[0].m.steps ? h->lv[0].m.steps : 1;
     for (size_t k = 0; k < n_lv; k++) {
         const Simplex *sk = &h->lv[k].m;
-        size_t sk_steps = sk->steps ? sk->steps : 1;
-        size_t c_q = (size_t)(((GeomWide)sk_steps << GEOM_Q16) / s0_steps);
-        if (!c_q) c_q = 1;
-        /* Permittivity proxy: log2(n_ports) per unit crossing; Inertia proxy: mean bytes per level-k step. */
+        size_t sk_steps = sk->steps ? sk->steps : 1, c_q = (size_t)(((GeomWide)sk_steps << GEOM_Q16) / s0_steps);
         size_t eps_q = sk->n_ports > 1 ? hold_lg(sk->n_ports) : ((size_t)1 << GEOM_Q16);
         size_t ind_q = (size_t)(((GeomWide)s0_steps << GEOM_Q16) / sk_steps);
-        if (!ind_q) ind_q = 1;
-        GeomWide z_sq = u128_shl_div(ind_q, GEOM_Q16, eps_q);
-        size_t z_q = (size_t)geom_isqrt128(z_sq << GEOM_Q16);
-        if (!z_q) z_q = 1;
-        out->contour.speed_q16[k] = c_q;
-        out->contour.perm_q16[k] = eps_q;
-        out->contour.induct_q16[k] = ind_q;
-        out->contour.impedance_q16[k] = z_q;
+        if (!c_q) c_q = 1; if (!ind_q) ind_q = 1;
+        size_t z_q = (size_t)geom_isqrt128(u128_shl_div(ind_q, GEOM_Q16, eps_q) << GEOM_Q16);
+        out->contour.speed_q16[k] = c_q, out->contour.perm_q16[k] = eps_q;
+        out->contour.induct_q16[k] = ind_q, out->contour.impedance_q16[k] = z_q ? z_q : 1;
     }
     for (size_t k = 0; k + 1 < n_lv; k++) {
         GeomWide z1 = out->contour.impedance_q16[k], z2 = out->contour.impedance_q16[k + 1];
@@ -1412,17 +1270,10 @@ void geom_audit_passage(Athena *a, const unsigned char *prompt, size_t plen,
         c->p_scat_infl_offdiag_q16 = infl_tot ? (size_t)(((GeomWide)infl_off << GEOM_Q16) / infl_tot) : 0;
         c->p_scat_cont_offdiag_q16 = cont_tot ? (size_t)(((GeomWide)cont_off << GEOM_Q16) / cont_tot) : 0;
 
-        size_t e_I = (size_t)(I_sum / n);
-        size_t e_mu = (size_t)(mu_sum / n);
-        size_t e_mu2 = (size_t)(mu_sq / n);
-        size_t m_mu2 = (size_t)(((GeomWide)e_mu * e_mu) >> GEOM_Q16);
-        size_t e_h = (size_t)(h_sum / n);
-        size_t e_h2 = (size_t)(h_sq / n);
-        size_t m_h2 = (size_t)(((GeomWide)e_h * e_h) >> GEOM_Q16);
-        size_t e_sqI = (size_t)(sqI_sum / n);
-        size_t sq_e = e_sqI * e_sqI;
-        c->p_within_I_q16 = e_I;
-        c->p_between_var_mu_q16 = e_mu2 > m_mu2 ? e_mu2 - m_mu2 : 0;
+        size_t e_I = (size_t)(I_sum / n), e_mu = (size_t)(mu_sum / n), e_mu2 = (size_t)(mu_sq / n);
+        size_t m_mu2 = (size_t)(((GeomWide)e_mu * e_mu) >> GEOM_Q16), e_h = (size_t)(h_sum / n), e_h2 = (size_t)(h_sq / n);
+        size_t m_h2 = (size_t)(((GeomWide)e_h * e_h) >> GEOM_Q16), e_sqI = (size_t)(sqI_sum / n), sq_e = e_sqI * e_sqI;
+        c->p_within_I_q16 = e_I, c->p_between_var_mu_q16 = e_mu2 > m_mu2 ? e_mu2 - m_mu2 : 0;
         c->p_realized_var_h_q16 = e_h2 > m_h2 ? e_h2 - m_h2 : 0;
         c->p_adaptive_save_pm = (e_I && e_I > sq_e) ? (size_t)(((GeomWide)(e_I - sq_e) * geom_milli()) / e_I) : 0;
     }
@@ -1432,122 +1283,53 @@ void geom_audit_passage(Athena *a, const unsigned char *prompt, size_t plen,
 
 /* ---- Exact Non-Averaging TSV Output ---- */
 
-static size_t q16_to_milli(size_t q16) {
-    return (size_t)(((GeomWide)q16 * geom_milli()) >> GEOM_Q16);
-}
-
+static size_t q16_to_milli(size_t q16) { return (size_t)(((GeomWide)q16 * geom_milli()) >> GEOM_Q16); }
 static void write_hodge_row(FILE *out, const char *tag, const char *label, const char *graph, const GeomHodge *g) {
     if (!g->n_e) return;
-    fprintf(out, "%s\t%s\t%s\tV=%zu\tE=%zu\tF=%zu\tcomp=%zu\trank_d0=%zu\trank_d1=%zu\tbetti1=%zu"
-                 "\tdiv_pm=%zu\tgrad_pm=%zu\tcurl_pm=%zu\tharm_pm=%zu\tsym_pm=%zu\tanti_pm=%zu"
-                 "\torth_gc_pm=%zu\torth_gh_pm=%zu\torth_ch_pm=%zu\ttri_cyc=%zu\trev_brk=%zu\tmax_aff_mb=%zu\n",
-            tag, label, graph, g->n_v, g->n_e, g->n_f, g->components, g->rank_d0, g->rank_d1, g->betti_1,
-            q16_to_milli(g->div_energy_q16), q16_to_milli(g->exact_grad_share_q16),
-            q16_to_milli(g->coexact_curl_share_q16), q16_to_milli(g->harmonic_share_q16),
-            q16_to_milli(g->sym_share_q16), q16_to_milli(g->anti_share_q16),
-            q16_to_milli(g->orth_grad_curl_q16), q16_to_milli(g->orth_grad_harm_q16),
-            q16_to_milli(g->orth_curl_harm_q16), g->n_tri_cycles, g->reversibility_breaks,
-            q16_to_milli(g->max_cycle_affinity_q16));
+    fprintf(out, "%s\t%s\t%s\tV=%zu\tE=%zu\tF=%zu\tcomp=%zu\trank_d0=%zu\trank_d1=%zu\tbetti1=%zu\tdiv_pm=%zu\tgrad_pm=%zu\tcurl_pm=%zu\tharm_pm=%zu\tsym_pm=%zu\tanti_pm=%zu\torth_gc_pm=%zu\torth_gh_pm=%zu\torth_ch_pm=%zu\ttri_cyc=%zu\trev_brk=%zu\tmax_aff_mb=%zu\n",
+            tag, label, graph, g->n_v, g->n_e, g->n_f, g->components, g->rank_d0, g->rank_d1, g->betti_1, q16_to_milli(g->div_energy_q16), q16_to_milli(g->exact_grad_share_q16), q16_to_milli(g->coexact_curl_share_q16), q16_to_milli(g->harmonic_share_q16), q16_to_milli(g->sym_share_q16), q16_to_milli(g->anti_share_q16), q16_to_milli(g->orth_grad_curl_q16), q16_to_milli(g->orth_grad_harm_q16), q16_to_milli(g->orth_curl_harm_q16), g->n_tri_cycles, g->reversibility_breaks, q16_to_milli(g->max_cycle_affinity_q16));
 }
-
 static void write_kunneth_row(FILE *out, const char *label, const char *graph, const GeomFaceKunneth *f) {
     if (!f->triples_total && !f->squares_total) return;
-    fprintf(out, "GEOM_FACES\t%s\t%s\ttriples=%zu\tchi3_pm=%zu\tsq_tot=%zu\tsq_nz=%zu\tmean_sq_mb=%zu"
-                 "\tkunneth_rank=%zu\ti3_mb=%s%zu\n",
-            label, graph, f->triples_total, q16_to_milli(f->chirality_q16),
-            f->squares_total, f->squares_nonzero, q16_to_milli(f->mean_abs_square_q16),
-            f->kunneth_rank, f->i3_neg ? "-" : "+", q16_to_milli(f->i3_mag_q16));
+    fprintf(out, "GEOM_FACES\t%s\t%s\ttriples=%zu\tchi3_pm=%zu\tsq_tot=%zu\tsq_nz=%zu\tmean_sq_mb=%zu\tkunneth_rank=%zu\ti3_mb=%s%zu\n",
+            label, graph, f->triples_total, q16_to_milli(f->chirality_q16), f->squares_total, f->squares_nonzero, q16_to_milli(f->mean_abs_square_q16), f->kunneth_rank, f->i3_neg ? "-" : "+", q16_to_milli(f->i3_mag_q16));
 }
-
 static void write_zeta_row(FILE *out, const char *label, const char *graph, const GeomZeta *z) {
     if (!z->n_states && !z->returns_completed) return;
-    fprintf(out, "GEOM_ZETA\t%s\t%s\td=%zu\tret=%zu\topen=%zu\tK_pm=%zu\tmu_tau_m=%zu\tvar_tau_m=%zu"
-                 "\tcurv_in_m=%zu\tcurv_rep_m=%zu\trenew_err_pm=%zu\tbeta_lo_q4=%zu\tbeta_hi_q4=%zu"
-                 "\tpeak_C_m=%zu\tpeak_beta_q4=%zu\tfreeze_pm=%zu\ttr1=%zu\ttr2=%zu\ttr3=%zu\n",
-            label, graph, z->n_states, z->returns_completed, z->returns_open,
-            q16_to_milli(z->survival_K_q16), q16_to_milli(z->mean_tau_q16), q16_to_milli(z->var_tau_q16),
-            q16_to_milli(z->curv_within_q16), q16_to_milli(z->curv_repeat_q16),
-            q16_to_milli(z->renewal_resid_q16), z->beta_lo_q4, z->beta_hi_q4,
-            q16_to_milli(z->peak_heat_cap_q16), z->peak_heat_beta_q4,
-            q16_to_milli(z->freeze_wall_ratio_q16), z->trace_n[0], z->trace_n[1], z->trace_n[1 + 1]);
+    fprintf(out, "GEOM_ZETA\t%s\t%s\td=%zu\tret=%zu\topen=%zu\tK_pm=%zu\tmu_tau_m=%zu\tvar_tau_m=%zu\tcurv_in_m=%zu\tcurv_rep_m=%zu\trenew_err_pm=%zu\tbeta_lo_q4=%zu\tbeta_hi_q4=%zu\tpeak_C_m=%zu\tpeak_beta_q4=%zu\tfreeze_pm=%zu\ttr1=%zu\ttr2=%zu\ttr3=%zu\n",
+            label, graph, z->n_states, z->returns_completed, z->returns_open, q16_to_milli(z->survival_K_q16), q16_to_milli(z->mean_tau_q16), q16_to_milli(z->var_tau_q16), q16_to_milli(z->curv_within_q16), q16_to_milli(z->curv_repeat_q16), q16_to_milli(z->renewal_resid_q16), z->beta_lo_q4, z->beta_hi_q4, q16_to_milli(z->peak_heat_cap_q16), z->peak_heat_beta_q4, q16_to_milli(z->freeze_wall_ratio_q16), z->trace_n[0], z->trace_n[1], z->trace_n[1 + 1]);
 }
-
 void geom_audit_write_tsv(const GeomReport *r, FILE *out, const char *label) {
     if (!r || !out) return;
     write_hodge_row(out, "GEOM_HODGE", label, "MACRO", &r->hodge_macro);
     write_hodge_row(out, "GEOM_HODGE", label, "COSET", &r->hodge_coset);
     write_hodge_row(out, "GEOM_HODGE_SPARSE", label, "COSET", &r->hodge_sparse);
-    if (r->dtn_sheets.n_total) {
-        const GeomDtN *d = &r->dtn_sheets;
-        fprintf(out, "GEOM_DTN\t%s\tV=%zu\tbnd=%zu\tint=%zu\tneck_rank=%zu\trow_err_m=%zu\tsym_err_m=%zu"
-                     "\te_full_m=%zu\te_dtn_m=%zu\te_err_m=%zu\teff_cond_m=%zu\n",
-                label, d->n_total, d->n_boundary, d->n_interior, d->neck_rank,
-                q16_to_milli(d->max_row_sum_err_q16), q16_to_milli(d->max_sym_err_q16),
-                q16_to_milli(d->energy_full_q16), q16_to_milli(d->energy_dtn_q16),
-                q16_to_milli(d->energy_err_q16), q16_to_milli(d->eff_cond_q16));
-    }
-    write_kunneth_row(out, label, "MACRO", &r->face_macro);
-    write_kunneth_row(out, label, "COSET", &r->face_coset);
-    write_zeta_row(out, label, "MACRO", &r->zeta_macro);
-    write_zeta_row(out, label, "COSET", &r->zeta_coset);
-
+    if (r->dtn_sheets.n_total) { const GeomDtN *d = &r->dtn_sheets; fprintf(out, "GEOM_DTN\t%s\tV=%zu\tbnd=%zu\tint=%zu\tneck_rank=%zu\trow_err_m=%zu\tsym_err_m=%zu\te_full_m=%zu\te_dtn_m=%zu\te_err_m=%zu\teff_cond_m=%zu\n", label, d->n_total, d->n_boundary, d->n_interior, d->neck_rank, q16_to_milli(d->max_row_sum_err_q16), q16_to_milli(d->max_sym_err_q16), q16_to_milli(d->energy_full_q16), q16_to_milli(d->energy_dtn_q16), q16_to_milli(d->energy_err_q16), q16_to_milli(d->eff_cond_q16)); }
+    write_kunneth_row(out, label, "MACRO", &r->face_macro), write_kunneth_row(out, label, "COSET", &r->face_coset);
+    write_zeta_row(out, label, "MACRO", &r->zeta_macro), write_zeta_row(out, label, "COSET", &r->zeta_coset);
     const GeomAdelic *ad = &r->adelic;
-    fprintf(out, "GEOM_ADELIC\t%s\tfarey=%zu/%zu\tdet=%zu\tcarry_laps=%zu\tnoncob=%zu"
-                 "\tcoset_dmax=%zu\tultramet_viol=%zu/%zu\tplace_pairs=%zu\tarch_mb=%zu\tfin_mb=%zu\n",
-            label, ad->farey_p, ad->farey_q, ad->farey_unimod_det, ad->carry_laps, ad->carry_noncoboundary_cert,
-            ad->coset_depth_max, ad->coset_sim_violations, ad->coset_sim_triples,
-            ad->place_pairs, q16_to_milli(ad->mean_arch_lg_q16), q16_to_milli(ad->mean_fin_lg_q16));
-    for (size_t d = 0; d < ad->n_depths; d++) {
-        if (!ad->shell_verts[d]) continue;
-        fprintf(out, "GEOM_SHELL\t%s\td=%zu\tverts=%zu\tedges=%zu\tmass=%zu\tpool_loss_mb=%zu\n",
-                label, d, ad->shell_verts[d], ad->shell_edges[d], ad->shell_mass[d],
-                q16_to_milli(ad->shell_pool_loss_q16[d]));
-    }
-
+    fprintf(out, "GEOM_ADELIC\t%s\tfarey=%zu/%zu\tdet=%zu\tcarry_laps=%zu\tnoncob=%zu\tcoset_dmax=%zu\tultramet_viol=%zu/%zu\tplace_pairs=%zu\tarch_mb=%zu\tfin_mb=%zu\n", label, ad->farey_p, ad->farey_q, ad->farey_unimod_det, ad->carry_laps, ad->carry_noncoboundary_cert, ad->coset_depth_max, ad->coset_sim_violations, ad->coset_sim_triples, ad->place_pairs, q16_to_milli(ad->mean_arch_lg_q16), q16_to_milli(ad->mean_fin_lg_q16));
+    for (size_t d = 0; d < ad->n_depths; d++) if (ad->shell_verts[d]) fprintf(out, "GEOM_SHELL\t%s\td=%zu\tverts=%zu\tedges=%zu\tmass=%zu\tpool_loss_mb=%zu\n", label, d, ad->shell_verts[d], ad->shell_edges[d], ad->shell_mass[d], q16_to_milli(ad->shell_pool_loss_q16[d]));
     const GeomContour *ct = &r->contour;
-    fprintf(out, "GEOM_CONTOUR\t%s\tsheets=%zu\tL_pos_mb=%zu\tL_omit_mb=%zu\tsteps=%zu\tcont=%zu\tinfl=%zu"
-                 "\tomit_ev=%zu\tomit_mb=%zu\tslip_pm=%zu\tslip_over=%zu\tinfl_off_pm=%zu\tcont_off_pm=%zu"
-                 "\temp_tau=%zu\twithin_I_mb2=%zu\tvar_mu_mb2=%zu\tvar_h_mb2=%zu\tadapt_save_pm=%zu\n",
-            label, ct->n_sheets_audited, q16_to_milli(ct->present_lift_q16), q16_to_milli(ct->omission_odds_q16),
-            ct->p_steps, ct->p_contour_steps, ct->p_inflect_steps, ct->p_omission_events,
-            ct->p_omission_events ? q16_to_milli(ct->p_omission_bits_q16 / ct->p_omission_events) : 0,
-            q16_to_milli(ct->p_mean_slip_q16), ct->p_slip_over_eps,
-            q16_to_milli(ct->p_scat_infl_offdiag_q16), q16_to_milli(ct->p_scat_cont_offdiag_q16),
-            ct->p_emp_tau_scat, q16_to_milli(ct->p_within_I_q16), q16_to_milli(ct->p_between_var_mu_q16),
-            q16_to_milli(ct->p_realized_var_h_q16), ct->p_adaptive_save_pm);
-    for (size_t k = 0; k < ct->n_levels; k++) {
-        fprintf(out, "GEOM_CONSTIT\t%s\tlv=%zu\tc_pm=%zu\teps_mb=%zu\tind_m=%zu\tZ_m=%zu\tTpow_next_pm=%zu\n",
-                label, k, q16_to_milli(ct->speed_q16[k]), q16_to_milli(ct->perm_q16[k]),
-                q16_to_milli(ct->induct_q16[k]), q16_to_milli(ct->impedance_q16[k]),
-                q16_to_milli(ct->power_trans_q16[k]));
-    }
+    fprintf(out, "GEOM_CONTOUR\t%s\tsheets=%zu\tL_pos_mb=%zu\tL_omit_mb=%zu\tsteps=%zu\tcont=%zu\tinfl=%zu\tomit_ev=%zu\tomit_mb=%zu\tslip_pm=%zu\tslip_over=%zu\tinfl_off_pm=%zu\tcont_off_pm=%zu\temp_tau=%zu\twithin_I_mb2=%zu\tvar_mu_mb2=%zu\tvar_h_mb2=%zu\tadapt_save_pm=%zu\n", label, ct->n_sheets_audited, q16_to_milli(ct->present_lift_q16), q16_to_milli(ct->omission_odds_q16), ct->p_steps, ct->p_contour_steps, ct->p_inflect_steps, ct->p_omission_events, ct->p_omission_events ? q16_to_milli(ct->p_omission_bits_q16 / ct->p_omission_events) : 0, q16_to_milli(ct->p_mean_slip_q16), ct->p_slip_over_eps, q16_to_milli(ct->p_scat_infl_offdiag_q16), q16_to_milli(ct->p_scat_cont_offdiag_q16), ct->p_emp_tau_scat, q16_to_milli(ct->p_within_I_q16), q16_to_milli(ct->p_between_var_mu_q16), q16_to_milli(ct->p_realized_var_h_q16), ct->p_adaptive_save_pm);
+    for (size_t k = 0; k < ct->n_levels; k++) fprintf(out, "GEOM_CONSTIT\t%s\tlv=%zu\tc_pm=%zu\teps_mb=%zu\tind_m=%zu\tZ_m=%zu\tTpow_next_pm=%zu\n", label, k, q16_to_milli(ct->speed_q16[k]), q16_to_milli(ct->perm_q16[k]), q16_to_milli(ct->induct_q16[k]), q16_to_milli(ct->impedance_q16[k]), q16_to_milli(ct->power_trans_q16[k]));
 
     if (r->normal.n_bytes) {
         const GeomNormal *nm = &r->normal;
-        fprintf(out, "GEOM_NORMAL\t%s\tbytes=%zu\tbyte_h1_mb=%zu\tcut_def_pm=%zu\tbit_h1_mb=",
-                label, nm->n_bytes, q16_to_milli(nm->byte_h1_q16), q16_to_milli(nm->cut_defect_q16));
-        for (size_t b = 0; b < GEOM_TRACE_N; b++)
-            fprintf(out, "%s%zu", b ? "," : "", q16_to_milli(nm->bit_h1_q16[b]));
+        fprintf(out, "GEOM_NORMAL\t%s\tbytes=%zu\tbyte_h1_mb=%zu\tcut_def_pm=%zu\tbit_h1_mb=", label, nm->n_bytes, q16_to_milli(nm->byte_h1_q16), q16_to_milli(nm->cut_defect_q16));
+        for (size_t b = 0; b < GEOM_TRACE_N; b++) fprintf(out, "%s%zu", b ? "," : "", q16_to_milli(nm->bit_h1_q16[b]));
         fprintf(out, "\tlag_mi_mb=");
-        for (size_t k = 0; k < GEOM_TRACE_N; k++)
-            fprintf(out, "%s%zu", k ? "," : "", q16_to_milli(nm->lag_mi_q16[k]));
-        fprintf(out, "\tnib_i3_12_mb=%s%zu\tnib_i3_24_mb=%s%zu\tlonib_i3_12_mb=%s%zu\n",
-                nm->nib_i3_12_neg ? "-" : "+", q16_to_milli(nm->nib_i3_12_mag_q16),
-                nm->nib_i3_24_neg ? "-" : "+", q16_to_milli(nm->nib_i3_24_mag_q16),
-                nm->lonib_i3_12_neg ? "-" : "+", q16_to_milli(nm->lonib_i3_12_mag_q16));
+        for (size_t k = 0; k < GEOM_TRACE_N; k++) fprintf(out, "%s%zu", k ? "," : "", q16_to_milli(nm->lag_mi_q16[k]));
+        fprintf(out, "\tnib_i3_12_mb=%s%zu\tnib_i3_24_mb=%s%zu\tlonib_i3_12_mb=%s%zu\n", nm->nib_i3_12_neg ? "-" : "+", q16_to_milli(nm->nib_i3_12_mag_q16), nm->nib_i3_24_neg ? "-" : "+", q16_to_milli(nm->nib_i3_24_mag_q16), nm->lonib_i3_12_neg ? "-" : "+", q16_to_milli(nm->lonib_i3_12_mag_q16));
     }
-
     if (r->persist.n_taps) {
         const GeomPersist *ps = &r->persist;
         fprintf(out, "GEOM_PERSIST\t%s\ttaps=", label);
-        for (size_t k = 0; k < ps->n_taps; k++)
-            fprintf(out, "%s%zu", k ? "," : "", ps->taps[k]);
+        for (size_t k = 0; k < ps->n_taps; k++) fprintf(out, "%s%zu", k ? "," : "", ps->taps[k]);
         fprintf(out, "\traw_tv_pm=");
-        for (size_t k = 0; k < ps->n_taps; k++)
-            fprintf(out, "%s%zu", k ? "," : "", q16_to_milli(ps->raw_tv_q16[k]));
+        for (size_t k = 0; k < ps->n_taps; k++) fprintf(out, "%s%zu", k ? "," : "", q16_to_milli(ps->raw_tv_q16[k]));
         fprintf(out, "\tres_tv_pm=");
-        for (size_t k = 0; k < ps->n_taps; k++)
-            fprintf(out, "%s%zu", k ? "," : "", q16_to_milli(ps->res_tv_q16[k]));
+        for (size_t k = 0; k < ps->n_taps; k++) fprintf(out, "%s%zu", k ? "," : "", q16_to_milli(ps->res_tv_q16[k]));
         fputc('\n', out);
     }
 
@@ -1558,6 +1340,18 @@ void geom_audit_write_tsv(const GeomReport *r, FILE *out, const char *label) {
                 label, lk->n_units, lk->returns_total, q16_to_milli(lk->ret_h_q16),
                 q16_to_milli(lk->lock_le4_q16), lk->dom_lag1, lk->dom_lag2, lk->dom_p, lk->dom_q);
     }
+    if (r->part_flag.n_obs) {
+        const GeomPartFlag *pf = &r->part_flag;
+        fprintf(out, "GEOM_PARTFLAG\t%s\tn=%zu\tHf_mb=%zu\tHg_mb=%zu\tHfg_mb=%zu\tdefect_mb=%zu\tVI_mb=%zu\tis_chart=%zu\tflag_pair=%zu\tquorum_rk=%zu\n",
+                label, pf->n_obs, q16_to_milli(pf->h_f_q16), q16_to_milli(pf->h_g_q16), q16_to_milli(pf->h_fg_q16),
+                q16_to_milli(pf->chart_defect_q16), q16_to_milli(pf->var_info_q16), (size_t)pf->is_chart, pf->flag_pair_rk, pf->quorum_half_rk);
+    }
+    if (r->liouville.n_places) {
+        const GeomLiouville *lv = &r->liouville;
+        fprintf(out, "GEOM_LIOUVILLE\t%s\tplaces=%zu\theight_mb=%zu\tsum_loc_mb=%zu\thid_mb=%zu\thid_pm=%zu\tpairs=%zu\tcert_eq=%zu\tmax_exc_mb=%zu\n",
+                label, lv->n_places, q16_to_milli(lv->height_tot_q16), q16_to_milli(lv->sum_loc_q16),
+                q16_to_milli(lv->hid_q16), lv->hid_share_pm, lv->liouville_pairs, lv->liouville_cert_eq, q16_to_milli(lv->liouville_max_exc_q16));
+    }
 }
 
 /* ---- Epoch 2 Microscopy v3: G7 GEOM_NORMAL, G8 GEOM_PERSIST, G9 GEOM_LOCK ---- */
@@ -1566,27 +1360,15 @@ static void compute_triple_i3_q16(size_t d, const size_t *xs, const size_t *ys, 
                                   size_t n, size_t *mag_out, bool *neg_out) {
     *mag_out = 0, *neg_out = false;
     if (!d || !n) return;
-    size_t d2 = d * d, d3 = d2 * d;
-    size_t *cx = nought(d, sizeof *cx), *cy = nought(d, sizeof *cy), *cz = nought(d, sizeof *cz);
-    size_t *cxy = nought(d2, sizeof *cxy), *cxz = nought(d2, sizeof *cxz), *cyz = nought(d2, sizeof *cyz);
-    size_t *cxyz = nought(d3, sizeof *cxyz);
+    size_t d2 = d * d, d3 = d2 * d, *cx = nought(d, sizeof *cx), *cy = nought(d, sizeof *cy), *cz = nought(d, sizeof *cz);
+    size_t *cxy = nought(d2, sizeof *cxy), *cxz = nought(d2, sizeof *cxz), *cyz = nought(d2, sizeof *cyz), *cxyz = nought(d3, sizeof *cxyz);
     for (size_t t = 0; t < n; t++) {
         size_t x = xs[t], y = ys[t], z = zs[t];
-        cx[x]++, cy[y]++, cz[z]++;
-        cxy[x * d + y]++, cxz[x * d + z]++, cyz[y * d + z]++;
-        cxyz[(x * d + y) * d + z]++;
+        cx[x]++, cy[y]++, cz[z]++, cxy[x * d + y]++, cxz[x * d + z]++, cyz[y * d + z]++, cxyz[(x * d + y) * d + z]++;
     }
-    size_t hx = discrete_ent_q16(cx, d, n);
-    size_t hy = discrete_ent_q16(cy, d, n);
-    size_t hz = discrete_ent_q16(cz, d, n);
-    size_t hxy = discrete_ent_q16(cxy, d2, n);
-    size_t hxz = discrete_ent_q16(cxz, d2, n);
-    size_t hyz = discrete_ent_q16(cyz, d2, n);
-    size_t hxyz = discrete_ent_q16(cxyz, d3, n);
-    size_t pos = hx + hy + hz + hxyz;
-    size_t neg = hxy + hxz + hyz;
-    if (pos >= neg) *mag_out = pos - neg, *neg_out = false;
-    else *mag_out = neg - pos, *neg_out = true;
+    size_t pos = discrete_ent_q16(cx, d, n) + discrete_ent_q16(cy, d, n) + discrete_ent_q16(cz, d, n) + discrete_ent_q16(cxyz, d3, n);
+    size_t neg = discrete_ent_q16(cxy, d2, n) + discrete_ent_q16(cxz, d2, n) + discrete_ent_q16(cyz, d2, n);
+    *mag_out = pos >= neg ? pos - neg : neg - pos, *neg_out = pos < neg;
     free(cx), free(cy), free(cz), free(cxy), free(cxz), free(cyz), free(cxyz);
 }
 
@@ -1850,4 +1632,68 @@ void geom_audit_lock(const size_t *units, size_t n, GeomLock *out) {
         size_t max_q = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1);
         geom_farey_convergent(d1, d2, max_q, &out->dom_p, &out->dom_q, NULL);
     }
+}
+/* ---- G10 & G11 (Epoch 3.2): PartitionFlagMetric & LiouvillePlaceConservation ---- */
+static size_t pf_pop(size_t m) { size_t c = 0; for (; m; m &= m - 1) c++; return c; }
+void geom_partition_flag_analyze(size_t nf, size_t ng, const size_t *f_seq, const size_t *g_seq, size_t n, GeomPartFlag *out) {
+    if (!out) return;
+    memset(out, 0, sizeof *out);
+    if (!nf || !ng || !f_seq || !g_seq || !n) return;
+    size_t *cf = nought(nf, sizeof *cf), *cg = nought(ng, sizeof *cg), *cfg = nought(nf * ng, sizeof *cfg), ok = 0;
+    for (size_t t = 0; t < n; t++)
+        if (f_seq[t] < nf && g_seq[t] < ng) cf[f_seq[t]]++, cg[g_seq[t]]++, cfg[f_seq[t] * ng + g_seq[t]]++, ok++;
+    out->n_obs = ok;
+    if (ok) {
+        size_t hf = discrete_ent_q16(cf, nf, ok), hg = discrete_ent_q16(cg, ng, ok), hfg = discrete_ent_q16(cfg, nf * ng, ok);
+        size_t sum_m = hf + hg;
+        out->h_f_q16 = hf, out->h_g_q16 = hg, out->h_fg_q16 = hfg;
+        out->chart_defect_q16 = sum_m > hfg ? sum_m - hfg : 0;
+        out->var_info_q16 = (hfg << 1) > sum_m ? (hfg << 1) - sum_m : 0;
+        out->is_chart = (out->chart_defect_q16 == 0);
+        size_t kf = nf < CHAR_BIT ? nf : CHAR_BIT, kg = ng < SPAN_PLACES ? ng : SPAN_PLACES;
+        size_t X[CHAR_BIT] = {0}, Y[CHAR_BIT] = {0}, Z[CHAR_BIT] = {0}, ord[SPAN_PLACES] = {0}, s[CHAR_BIT + 1] = {0};
+        for (size_t i = 0; i < kf; i++) for (size_t j = 0; j < kg; j++) if (cfg[i * ng + j]) X[i] |= (size_t)1 << j;
+        for (size_t j = 0; j < kg; j++) ord[j] = j;
+        for (size_t i = 0; i < kg; i++) for (size_t j = i + 1; j < kg; j++) if (cg[ord[j]] > cg[ord[i]]) { size_t tmp = ord[i]; ord[i] = ord[j], ord[j] = tmp; }
+        for (size_t r = 0; r < kf; r++) {
+            for (size_t i = r; i < kf; i++) Y[r] |= X[i];
+            for (size_t j = r; j < kg; j++) Z[r] |= (size_t)1 << ord[j];
+        }
+        size_t fp = 0;
+        for (size_t i = 0; i < kf; i++) for (size_t j = 0; j < kf; j++) fp += pf_pop(Y[i] & Z[j]);
+        out->flag_pair_rk = fp;
+        s[0] = ~((size_t)0);
+        for (size_t j = 0; j < kf; j++) for (size_t r = j + 1; r > 0; r--) s[r] |= s[r - 1] & X[j];
+        out->quorum_half_rk = pf_pop(s[(kf + 1) >> 1]);
+    }
+    free(cf), free(cg), free(cfg);
+}
+void geom_liouville_analyze(size_t n_x, size_t n_p, const size_t *T, const GeomPartFlag *pf, GeomLiouville *out) {
+    if (!out) return;
+    memset(out, 0, sizeof *out);
+    if (!n_x || !n_p || !T || !pf || !pf->n_obs) return;
+    /* Exact identity: H(f,g) = (H(f|g) + H(g|f)) + I(f;g) = sum_loc + hid (LiouvillePlaceConservation.lean). */
+    size_t h_tot = pf->h_fg_q16, hid = pf->chart_defect_q16, sum_loc = h_tot > hid ? h_tot - hid : 0;
+    out->n_places = n_p, out->height_tot_q16 = h_tot, out->sum_loc_q16 = sum_loc, out->hid_q16 = hid;
+    out->hid_share_pm = h_tot ? (size_t)(((GeomWide)hid * geom_milli()) / h_tot) : 0;
+    size_t *hx = nought(n_x, sizeof *hx);
+    for (size_t x = 0; x < n_x; x++) {
+        size_t tx = 0; for (size_t p = 0; p < n_p; p++) tx += T[x * n_p + p];
+        hx[x] = tx ? discrete_ent_q16(T + x * n_p, n_p, tx) + hold_lg(tx) : 0;
+    }
+    for (size_t x = 0; x < n_x; x++) for (size_t y = x + 1; y < n_x; y++) {
+        size_t rk = 0, agree = 0; GeomWide exc = 0;
+        for (size_t p = 0; p < n_p; p++) {
+            size_t a = T[x * n_p + p], b = T[y * n_p + p];
+            if (a && b) rk++;
+        }
+        for (size_t p = 0; p < n_p; p++) {
+            size_t a = T[x * n_p + p], b = T[y * n_p + p], mn = a < b ? a : b;
+            if (mn) { agree++; size_t lv = hold_lg(mn), rk_q = rk << GEOM_Q16; if (lv > rk_q) exc += lv - rk_q; }
+        }
+        out->liouville_pairs++;
+        if (exc > out->liouville_max_exc_q16) out->liouville_max_exc_q16 = (size_t)exc;
+        if (agree && (GeomWide)agree * ((size_t)1 << GEOM_Q16) > (GeomWide)hx[x] + hx[y]) out->liouville_cert_eq++;
+    }
+    free(hx);
 }

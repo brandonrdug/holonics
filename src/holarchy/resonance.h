@@ -153,6 +153,7 @@ typedef struct {
     size_t upper_hits;
     size_t sheet_switches;
     size_t last_sheet;
+    size_t reset_gen;
 } FiberedResonance;
 
 void resonance_init(FiberedResonance *r);
