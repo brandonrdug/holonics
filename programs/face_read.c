@@ -5079,6 +5079,95 @@ static void check_epoch2(bool use_card) {
     crew_close(crew), card_close(card);
 }
 
+/* Epoch 3: Iteroparous CPU==GPU compaction, prose-robust 3-cycle chiral circulation,
+ * Tier-2 residual-bounded cross-clock alignment, live planes.c BitPlaneLaw, and multiline TemplateLaw. */
+static void check_epoch3(bool use_card) {
+    const char *why = NULL;
+    Card *card = use_card ? card_open(&why) : card_here();
+    if (!card) card = card_here();
+    Crew *crew = crew_open(2);
+    { /* 3.1: Iteroparous Basin-Surplus Compaction CPU == GPU parity */
+        Simplex sc, sg; simplex_init(&sc, NULL), simplex_init(&sg, NULL); sc.inflect_bin = sg.inflect_bin = true;
+        const char *domA = "x86: 48 89 e5 mov rbp rsp\nx86: 48 89 07 mov rdi rax\n";
+        for (size_t r = 0, al = strlen(domA); r < 12; r++) for (size_t i = 0; i < al; i++) simplex_step(&sc, (unsigned char)domA[i]), simplex_step(&sg, (unsigned char)domA[i]);
+        for (size_t i = 0, st = 1; i < 4096; i++) { st = st * 1103515245 + 12345; size_t c = (size_t)'a' + ((st >> 16) % 24); simplex_step(&sc, c), simplex_step(&sg, c); }
+        size_t keep = sc.n_v >> 1; simplex_compact(&sc, keep);
+        simplex_lay(&sg, card), simplex_compact(&sg, keep), simplex_restore(&sg);
+        if (sc.n_v != sg.n_v || sc.n_edges != sg.n_edges || sc.n_faces != sg.n_faces) refuse("epoch3.1: CPU vs GPU iteroparous compaction parity mismatch");
+        simplex_free(&sc), simplex_free(&sg);
+    }
+    { /* 3.2: Paired conditional 3-cycle certification under prose distractor interference */
+        Athena a; Made m = {.levels = 2, .places = 4, .kinds = 8, .first = 0, .sight = false, .bound = true};
+        athena_init(&a, crew, card, m), athena_know(&a, NULL, NULL), a.line = (size_t)'\n';
+        static const char *const it[6] = {"book","key","map","ring","lamp","note"};
+        static const char *const pf[16] = {"Bry","Ter","Cir","Sil","Dax","Vel","Ore","Kir","Mil","Nor","Jud","Lin","Zan","Fay","Ror","Cle"};
+        static const char *const sf[12] = {"an","el","in","or","um","is","os","en","ar","ul","on","al"};
+        static const char *const ds[4] = {"The quiet historian %s wrote several notes about %s and repaid the old debt before sunset.\n\n", "After morning study, %s wrote two letters from %s while merchants repaid every loan in town.\n\n",
+            "During winter travel, %s wrote clear summaries near %s and repaid every harbor guide promptly.\n\n", "Before dusk arrived, %s wrote brief reports with %s after clerks repaid the central bureau.\n\n"};
+        size_t cap = 1 << 19, pos = 0; unsigned char *buf = malloc(cap);
+        for (size_t i = 0; i < 192 && pos + 512 < cap; i++) {
+            char x[8], y[8], z[8];
+            snprintf(x, sizeof x, "%s%s", pf[i % 16], sf[(i / 16) % 12]), snprintf(y, sizeof y, "%s%s", pf[(i + 3) % 16], sf[(i / 16 + 5) % 12]), snprintf(z, sizeof z, "%s%s", pf[(i + 7) % 16], sf[(i / 16 + 9) % 12]);
+            pos += (size_t)snprintf((char *)buf + pos, cap - pos, "%s gave the %s to %s. %s lent the %s to %s. %s sent the %s to %s. In terms of energy, the system remains stable. %s thanked %s. %s repaid %s. %s wrote %s.\n\n", x, it[i % 6], y, y, it[(i + 1) % 6], z, z, it[(i + 2) % 6], x, y, x, z, y, x, z);
+            for (size_t d = 0; d < 2 && pos + 256 < cap; d++) pos += (size_t)snprintf((char *)buf + pos, cap - pos, ds[(i + d) & 3], x, z);
+        }
+        athena_hear_places(&a, buf, pos), athena_hear_places(&a, buf, pos), athena_weigh(&a), resonance_ensure(&a.h), free(buf);
+        const char *q = "Ayla gave the book to Gale. Gale lent the key to Ivor. Ivor sent the map to Ayla. In terms of energy, the system remains stable. Gale thanked ";
+        char out[96] = {0}; AthenaReplyStats rs = {0};
+        s37_reply_prompt(&a, q, out, sizeof out, &rs);
+        if (strncmp(out, "Ayla. Ivor repaid Gale. Ayla wrote Ivor.", 40)) { fprintf(stderr, "epoch3.2 got='%s'\n", out); refuse("epoch3.2: 3-cycle failed under prose distractors"); }
+        const char *pq = "The quiet historian Bryan wrote "; PinStack ps; pin_stack_init(&ps); holarchy_ask(&a.h, true), holarchy_reset(&a.h);
+        for (const char *p = pq; *p; p++) athena_hear(&a, (unsigned char)*p), pin_stack_observe(&ps, &a, (unsigned char)*p, false);
+        if (ps.chiral_open) refuse("epoch3.2: prose false-trigger opened chiral pin");
+        pin_stack_free(&ps), holarchy_ask(&a.h, false), athena_free(&a);
+    }
+    { /* 3.3: Tier-2 residual-bounded cross-clock alignment (quant>>4 lag+2) & negative control */
+        Alignment al, neg; alignment_init(&al, 4, 4), alignment_init(&neg, 4, 4);
+        size_t hist[256][4], sh = 1, sn = 99;
+        for (size_t t = 0; t < 200; t++) {
+            size_t x[4], y[4], nx[4];
+            for (size_t j = 0; j < 4; j++) { sh = sh * 1103515245 + 12345; sn = sn * 1103515245 + 12345; hist[t][j] = ((sh >> 12) % 256) + 1; x[j] = hist[t][j]; nx[j] = ((sn >> 12) % 256) + 1; }
+            const size_t *src = t >= 2 ? hist[t - 2] : hist[0];
+            for (size_t j = 0; j < 4; j++) y[j] = (src[(j + 1) % 4] + (src[(j + 2) % 4] >> 1)) >> 4;
+            alignment_hear(&al, y, x), alignment_hear(&neg, y, nx);
+        }
+        ApproxReg ra = alignment_read_approx(&al), rn = alignment_read_approx(&neg);
+        if (!ra.sealed || ra.delay.up != 2 || ra.delay.down != 0) refuse("epoch3.3: Tier-2 failed to seal quant>>4 lag=+2");
+        if (rn.sealed) refuse("epoch3.3: Tier-2 false positive on independent stream");
+        ApproxMap am = {0}; if (!alignment_take_approx(&al, &am) || !am.sealed) refuse("epoch3.3: alignment_take_approx failed");
+        size_t yp[4] = {0}, yn[4] = {0}; approx_map_project(&am, hist[50], yp, yn);
+        approx_map_free(&am), alignment_free(&al), alignment_free(&neg);
+    }
+    { /* 3.4: Live planes.c BitPlaneLaw (GF2 3-way XOR) & multiline TemplateLaw (nl_ab_unseen) */
+        Athena ab; Made mb = {.levels = 2, .places = 1, .kinds = 8, .first = 0, .sight = false, .bound = false};
+        athena_init(&ab, crew, card, mb), athena_know(&ab, NULL, NULL);
+        unsigned char seq[1600] = {0x5Au, 0xA3u, 0x3Cu, 0xC6u, 0x91u};
+        for (size_t t = 5; t < 1600; t++) seq[t] = (unsigned char)(seq[t - 1] ^ seq[t - 5]);
+        for (size_t t = 0; t < 1500; t++) athena_hear(&ab, seq[t]);
+        athena_weigh(&ab);
+        if (!ab.joint.settled) refuse("epoch3.4: BitPlaneLaw did not settle on GF2 XOR stream");
+        holarchy_ask(&ab.h, true); size_t ok_xor = 0;
+        for (size_t t = 1500; t < 1532; t++) {
+            holarchy_reset(&ab.h);
+            for (size_t k = t - 5; k < t; k++) athena_hear(&ab, seq[k]);
+            if (athena_say(&ab) == seq[t]) ok_xor++;
+        }
+        if (ok_xor < 28) { fprintf(stderr, "epoch3.4 xor ok=%zu/32\n", ok_xor); refuse("epoch3.4: BitPlaneLaw XOR accuracy too low"); }
+        holarchy_ask(&ab.h, false), athena_free(&ab);
+        Athena am; Made mm = {.levels = 2, .places = 1, .kinds = 8, .first = 0, .sight = false, .bound = true};
+        athena_init(&am, crew, card, mm), athena_know(&am, NULL, NULL), am.line = (size_t)'\n';
+        const char *ml = "# fn: add\ndef f(x, y): return x + y\n\n# fn: sub\ndef f(x, y): return x - y\n\n# fn: mul\ndef f(x, y): return x * y\n\n# fn: sum_sq\ndef f(x, y): return x * x + y * y\n\n";
+        for (size_t r = 0, mll = strlen(ml); r < 6; r++) for (size_t i = 0; i < mll; i++) athena_hear(&am, (unsigned char)ml[i]);
+        athena_weigh(&am); const char *mq = "# fn: sum_sq\ndef f(a, b): return "; char got[32] = {0};
+        holarchy_ask(&am.h, true), holarchy_reset(&am.h);
+        for (const char *p = mq; *p; p++) athena_hear(&am, (unsigned char)*p);
+        for (size_t i = 0; i < 13; i++) got[i] = (char)athena_say(&am);
+        if (strcmp(got, "a * a + b * b")) { fprintf(stderr, "epoch3.4 nl_ab got='%s'\n", got); refuse("epoch3.4: multiline TemplateLaw failed"); }
+        holarchy_ask(&am.h, false), athena_free(&am);
+    }
+    crew_close(crew), card_close(card);
+}
+
 int main(int argc,char **argv) {
     if (argc==3 && !strcmp(argv[1],"check") && !strcmp(argv[2],"card")) {
         check_stage9c(true);
@@ -5097,6 +5186,7 @@ int main(int argc,char **argv) {
         check_stage37(true);
         check_stage40(true);
         check_epoch2(true);
+        check_epoch3(true);
         return 0;
     }
     if (argc==2 && !strcmp(argv[1],"check")) {
@@ -5127,6 +5217,7 @@ int main(int argc,char **argv) {
         check_stage37(false);
         check_stage40(false);
         check_epoch2(false);
+        check_epoch3(false);
         return 0;
     }
     if (argc<3 || argc>3+LAWS)

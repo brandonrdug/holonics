@@ -67,7 +67,7 @@ Checked by `tools/obligation_check.py` (BFS from `programs/{athena,panel}.c`). S
 | src/hold/hold.card.c | WIRED_LIVE | NVPTX/CPU `Hold` kernels |
 | src/hold/impedance.c | WIRED_LIVE | Junction walls (`Resonance`) |
 | src/number/number.c | WIRED_LIVE | Exact arithmetic, `Quota` |
-| src/planes/planes.c | LAB_ONLY | Bit-plane carry tower |
+| src/planes/planes.c | WIRED_LIVE | Bit-plane XOR/carry laws (`CoupledJoint`) |
 | src/planes/planes.card.c | LAB_ONLY | GPU bit-plane kernels |
 | src/ring/ring.c | WIRED_LIVE | `Steps`, `Counters`, `Rings` |
 | src/ring/ring.card.c | MULTIMODAL_LIVE | GPU `Rings` kernels |

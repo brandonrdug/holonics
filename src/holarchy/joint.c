@@ -12,23 +12,26 @@
 #include "transport/relation.h"
 
 #include <limits.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 enum : size_t {
-    J_TWO = 1 << 1,
-    J_FOUR = J_TWO << 1,
-    J_BYTE_KINDS = (size_t)1 << CHAR_BIT,
-    J_REC_CAP = (size_t)1 << (HOLD_FRACTION - (J_TWO << 1)),
-    J_SCHEMA_CAP = J_BYTE_KINDS,
-    J_RAW_CAP = J_BYTE_KINDS << J_FOUR,
-    J_PLACE_BUF_CAP = J_BYTE_KINDS << J_TWO,
-    J_MIN_SUPPORT = J_FOUR
+    J_TWO = 1 << 1, J_FOUR = J_TWO << 1, J_EIGHT = J_FOUR << 1, J_SIXTEEN = J_EIGHT << 1,
+    J_BYTE_KINDS = (size_t)1 << CHAR_BIT, J_REC_CAP = (size_t)1 << (HOLD_FRACTION - J_FOUR),
+    J_SCHEMA_CAP = J_BYTE_KINDS, J_RAW_CAP = J_BYTE_KINDS << J_FOUR,
+    J_PLACE_BUF_CAP = J_BYTE_KINDS << J_TWO, J_MIN_SUPPORT = J_FOUR,
+    J_BP_HIST = CHAR_BIT, J_BP_NIB = J_FOUR, J_BP_NIB_STATES = J_SIXTEEN,
+    J_BP_NIB_MASK = J_SIXTEEN - 1, J_BP_CTX_BLKS = J_FOUR,
+    J_BP_NIB_OPS = J_FOUR, J_BP_MIN_TOT = SPAN_PLACES,
+    J_BP_CTX_MIN = J_SIXTEEN << 1, J_BP_CHECK = SPAN_PLACES
 };
 
 enum AluKind { ALU_NONE = 0, ALU_ADD, ALU_SUB, ALU_XOR, ALU_AFFINE, ALU_ACTION, ALU_COMP_ZB, ALU_COMP_ZA, ALU_COMP_AZ, ALU_COMP_BZ };
 enum PermKind { PERM_NONE = 0, PERM_SINGLE, PERM_COMP_LR, PERM_COMP_RL, PERM_SPLIT_FIRST, PERM_SPLIT_SECOND };
-typedef struct { size_t *buf, len, cap, last_sym; bool has_last; } JointPlace;
+typedef struct { size_t *buf, len, cap, *prev_buf, prev_len, prev_cap, last_sym, bp_len; bool has_last; unsigned char bp_ring[J_BP_HIST]; } JointPlace;
+typedef struct { bool active, inv; size_t d1, d2, hit, miss; } BpBitRule;
+typedef struct { bool active, cross; size_t op, d1, d2, hit, miss; } BpNibRule;
 typedef struct { size_t off, len; } JointSpan;
 typedef struct { bool is_keyval, is_const; size_t *pfx, pfx_len, *key, key_len, min_len, max_len; } JointSlot;
 typedef struct { size_t *bytes, bytes_len; JointSpan *tok; } JointRec;
@@ -41,115 +44,50 @@ typedef struct { size_t n_toks; JointSlot *slot; JointRec *rec; size_t n_rec, re
 typedef struct { size_t kind, arg_idx, *bytes, len; } TmplPiece;
 typedef struct { size_t *op, op_len; TmplPiece *tail; size_t n_tail; } TmplBranch;
 typedef struct { bool *is_arg, *is_op; size_t **lit, *lit_len, n_pfx, op_idx, *arg_pos, n_args; TmplBranch *br; size_t n_br, br_cap; } TemplateLaw;
-typedef struct { const size_t *bytes; size_t bytes_len, na, sc_idx; JointSpan *a; bool *is_sep; } TmplRec;
+typedef struct { const size_t *bytes; size_t bytes_len, na, sc_idx; JointSpan *a; bool *is_sep, multi; } TmplRec;
 enum { TMPL_LIT = 0, TMPL_ARG };
 
 typedef struct JointBody JointBody;
 typedef struct JointSnapBody JointSnapBody;
 struct JointBody {
-    size_t *sym_cnt;
-    size_t *pair;
-    size_t *bind_in;
-    size_t *bind_edge;
-    size_t *bind_standalone;
-    size_t *bind_kv_recs;
-    size_t *bind_rec_hits;
-    size_t n_seen;
-    size_t rec_sep, tok_sep, bind_sym;
-    bool binary_skip;
-    bool dirty;
-    size_t cur_place;
+    size_t *sym_cnt, *pair, *bind_in, *bind_edge, *bind_standalone, *bind_kv_recs, *bind_rec_hits;
+    size_t n_seen, rec_sep, tok_sep, bind_sym, cur_place, n_place, place_cap;
+    bool binary_skip, dirty, raw_done, law_any_free_first;
     JointPlace *place;
-    size_t n_place, place_cap;
-    size_t *raw_ring;
-    size_t raw_len, raw_cap;
-    bool raw_done;
-    size_t pending_pred;
-    bool *law_first_sym;
-    size_t law_first_cap;
-    bool law_any_free_first;
-    JointSchema *schema;
-    size_t n_schema, schema_cap;
-    TemplateLaw *tmpl;
-    size_t n_tmpl, tmpl_cap;
-    bool *tmpl_sep;
-    size_t tmpl_sep_cap;
-    MoveMap *moves;
-    size_t n_moves, moves_cap;
-    AlphaChart *alpha;
-    size_t n_alpha, alpha_cap;
-    OpLaw *ops;
-    size_t n_ops, ops_cap;
-    Prerequisites guard_law;
-    Recent guard_recent;
-    size_t prev_op_hash;
+    size_t *raw_ring, raw_len, raw_cap, pending_pred, law_first_cap;
+    bool *law_first_sym, *tmpl_sep;
+    JointSchema *schema; size_t n_schema, schema_cap;
+    TemplateLaw *tmpl; size_t n_tmpl, tmpl_cap, tmpl_sep_cap;
+    MoveMap *moves; size_t n_moves, moves_cap;
+    AlphaChart *alpha; size_t n_alpha, alpha_cap;
+    OpLaw *ops; size_t n_ops, ops_cap;
+    Prerequisites guard_law; Recent guard_recent; size_t prev_op_hash;
+    Block bp_eq[CHAR_BIT], bp_ne[CHAR_BIT], bp_nib_hit[J_TWO], bp_nib_miss[J_TWO];
+    Block bp_ctx_one[CHAR_BIT][J_BP_CTX_BLKS], bp_ctx_zero[CHAR_BIT][J_BP_CTX_BLKS];
+    BpBitRule bp_rule[CHAR_BIT]; BpNibRule bp_nib_rule[J_TWO];
+    size_t bp_seen, bp_n_rules, bp_bit_one[CHAR_BIT]; bool bp_dirty;
 };
 
 struct JointSnapBody {
-    size_t cur_place;
-    size_t active_len;
-    size_t *active_buf;
-    size_t last_sym;
-    bool has_last;
-    size_t pending_pred;
-    size_t hits;
-    size_t tries;
+    size_t cur_place, active_len, *active_buf, prev_len, *prev_buf, last_sym, bp_len, pending_pred, hits, tries;
+    bool has_last; unsigned char bp_ring[J_BP_HIST];
 };
 
 /* ---- helpers -------------------------------------------------------------------------------- */
 
-static bool span_eq(const size_t *a, size_t al, const size_t *b, size_t bl) {
-    if (al != bl) return false;
-    return !al || !memcmp(a, b, al * sizeof *a);
-}
-
-static size_t *dup_words(const size_t *src, size_t n) {
-    if (!n) return NULL;
-    size_t *p = nought(n, sizeof *p);
-    memcpy(p, src, n * sizeof *p);
-    return p;
-}
-
-static size_t hash_span(const size_t *a, size_t n) {
-    size_t h = 1;
-    for (size_t i = 0; i < n; i++) h = (h * (J_BYTE_KINDS + 1)) ^ (a[i] + 1);
-    return h;
-}
-
-static bool has_prefix(const size_t *tok, size_t tlen, const size_t *pfx, size_t plen) {
-    return tlen >= plen && (!plen || !memcmp(tok, pfx, plen * sizeof *tok));
-}
-
-static void slot_free(JointSlot *sl) {
-    free(sl->pfx), free(sl->key);
-    *sl = (JointSlot){0};
-}
-
-static void rec_free(JointRec *r) {
-    free(r->bytes), free(r->tok);
-    *r = (JointRec){0};
-}
-
+static bool span_eq(const size_t *a, size_t al, const size_t *b, size_t bl) { return al == bl && (!al || !memcmp(a, b, al * sizeof *a)); }
+static size_t *dup_words(const size_t *src, size_t n) { if (!n) return NULL; size_t *p = nought(n, sizeof *p); memcpy(p, src, n * sizeof *p); return p; }
+static size_t hash_span(const size_t *a, size_t n) { size_t h = 1; for (size_t i = 0; i < n; i++) h = (h * (J_BYTE_KINDS + 1)) ^ (a[i] + 1); return h; }
+static bool has_prefix(const size_t *tok, size_t tlen, const size_t *pfx, size_t plen) { return tlen >= plen && (!plen || !memcmp(tok, pfx, plen * sizeof *tok)); }
+static void slot_free(JointSlot *sl) { free(sl->pfx), free(sl->key), *sl = (JointSlot){0}; }
+static void rec_free(JointRec *r) { free(r->bytes), free(r->tok), *r = (JointRec){0}; }
 static void schema_free(JointSchema *sc) {
     for (size_t i = 0; i < sc->n_toks; i++) slot_free(&sc->slot[i]);
-    free(sc->slot);
     for (size_t i = 0; i < sc->n_rec; i++) rec_free(&sc->rec[i]);
-    free(sc->rec), free(sc->perm), free(sc->alu);
-    *sc = (JointSchema){0};
+    free(sc->slot), free(sc->rec), free(sc->perm), free(sc->alu), *sc = (JointSchema){0};
 }
-
-static void alpha_free(AlphaChart *a) {
-    free(a->sym), free(a->val), free(a->inv), free(a->sym_to_val), free(a->sym_to_idx);
-    *a = (AlphaChart){0};
-}
-
-static void op_free(OpLaw *op) {
-    free(op->name);
-    if (op->rel_ok) relation_free(&op->rel);
-    if (op->act_ok) actions_free(&op->act);
-    *op = (OpLaw){0};
-}
-
+static void alpha_free(AlphaChart *a) { free(a->sym), free(a->val), free(a->inv), free(a->sym_to_val), free(a->sym_to_idx), *a = (AlphaChart){0}; }
+static void op_free(OpLaw *op) { free(op->name); if (op->rel_ok) relation_free(&op->rel); if (op->act_ok) actions_free(&op->act); *op = (OpLaw){0}; }
 static void tmpl_free(TemplateLaw *tl) {
     for (size_t i = 0; i < tl->n_pfx; i++) free(tl->lit[i]);
     free(tl->is_arg), free(tl->is_op), free(tl->lit), free(tl->lit_len), free(tl->arg_pos);
@@ -159,6 +97,16 @@ static void tmpl_free(TemplateLaw *tl) {
         free(tl->br[i].tail);
     }
     free(tl->br), *tl = (TemplateLaw){0};
+}
+static void bp_free_blocks(JointBody *b) {
+    for (size_t k = 0; k < CHAR_BIT; k++) {
+        block_free(&b->bp_eq[k]), block_free(&b->bp_ne[k]);
+        for (size_t bi = 0; bi < J_BP_CTX_BLKS; bi++) block_free(&b->bp_ctx_one[k][bi]), block_free(&b->bp_ctx_zero[k][bi]);
+    }
+    for (size_t nh = 0; nh < J_TWO; nh++) block_free(&b->bp_nib_hit[nh]), block_free(&b->bp_nib_miss[nh]);
+    memset(b->bp_rule, 0, sizeof b->bp_rule), memset(b->bp_nib_rule, 0, sizeof b->bp_nib_rule);
+    memset(b->bp_bit_one, 0, sizeof b->bp_bit_one);
+    b->bp_seen = b->bp_n_rules = 0, b->bp_dirty = false;
 }
 
 static void body_clear_laws(JointBody *b) {
@@ -171,63 +119,45 @@ static void body_clear_laws(JointBody *b) {
     free(b->alpha), b->alpha = NULL, b->n_alpha = b->alpha_cap = 0;
     for (size_t i = 0; i < b->n_ops; i++) op_free(&b->ops[i]);
     free(b->ops), b->ops = NULL, b->n_ops = b->ops_cap = 0;
-    for (size_t i = 0; i < b->n_schema; i++) {
-        b->schema[i].n_perm = b->schema[i].n_alu = 0;
-        b->schema[i].has_law = b->schema[i].has_tmpl = false;
-        b->schema[i].first_pred_slot = NONE;
-    }
-    prerequisites_free(&b->guard_law);
-    b->guard_law.kind = PRIOR_SINGLE;
-    recent_free(&b->guard_recent);
-    b->prev_op_hash = 0;
+    for (size_t i = 0; i < b->n_schema; i++)
+        b->schema[i].n_perm = b->schema[i].n_alu = 0, b->schema[i].has_law = b->schema[i].has_tmpl = false, b->schema[i].first_pred_slot = NONE;
+    prerequisites_free(&b->guard_law), b->guard_law.kind = PRIOR_SINGLE;
+    recent_free(&b->guard_recent), b->prev_op_hash = 0;
     if (b->law_first_sym && b->law_first_cap) memset(b->law_first_sym, 0, b->law_first_cap * sizeof *b->law_first_sym);
     b->law_any_free_first = false;
 }
-
 static void body_clear_schemas(JointBody *b) {
     body_clear_laws(b);
     for (size_t i = 0; i < b->n_schema; i++) schema_free(&b->schema[i]);
     free(b->schema), b->schema = NULL, b->n_schema = b->schema_cap = 0;
 }
-
 static JointPlace *place_at(JointBody *b, size_t p) {
-    if (p >= b->n_place) {
-        size_t need = p + 1;
-        b->place = nought_for(b->place, &b->place_cap, need, sizeof *b->place);
-        b->n_place = need;
-    }
+    if (p >= b->n_place) { size_t need = p + 1; b->place = nought_for(b->place, &b->place_cap, need, sizeof *b->place); b->n_place = need; }
     return &b->place[p];
 }
-
 static size_t split_tokens(const size_t *buf, size_t len, size_t tok_sep, JointSpan **out, size_t *cap) {
     size_t n = 0, i = 0;
     while (i < len) {
         while (i < len && buf[i] == tok_sep) i++;
         if (i == len) break;
-        size_t st = i;
-        while (i < len && buf[i] != tok_sep) i++;
-        *out = room_for(*out, cap, n + 1, sizeof **out);
-        (*out)[n++] = (JointSpan){st, i - st};
+        size_t st = i; while (i < len && buf[i] != tok_sep) i++;
+        *out = room_for(*out, cap, n + 1, sizeof **out), (*out)[n++] = (JointSpan){st, i - st};
     }
     return n;
 }
-
 static size_t split_tokens_into(const size_t *buf, size_t len, size_t tok_sep, JointSpan *out, size_t max_out) {
     size_t n = 0, i = 0;
     while (i < len) {
         while (i < len && buf[i] == tok_sep) i++;
         if (i == len) break;
-        size_t st = i;
-        while (i < len && buf[i] != tok_sep) i++;
+        size_t st = i; while (i < len && buf[i] != tok_sep) i++;
         if (n >= max_out) return NONE;
         out[n++] = (JointSpan){st, i - st};
     }
     return n;
 }
-
 static void rebuild_law_first_sym(CoupledJoint *j) {
-    JointBody *b = j->body;
-    size_t K = j->kinds ? j->kinds : 1;
+    JointBody *b = j->body; size_t K = j->kinds ? j->kinds : 1;
     if (b->law_first_cap != K || !b->law_first_sym)
         free(b->law_first_sym), b->law_first_sym = nought(K, sizeof *b->law_first_sym), b->law_first_cap = K;
     else memset(b->law_first_sym, 0, K * sizeof *b->law_first_sym);
@@ -236,15 +166,13 @@ static void rebuild_law_first_sym(CoupledJoint *j) {
         const JointSchema *sc = &b->schema[s];
         if (!sc->has_law || sc->first_pred_slot == NONE || !sc->n_toks) continue;
         const JointSlot *s0 = &sc->slot[0];
-        if ((s0->is_const || s0->is_keyval) && s0->pfx_len > 0 && s0->pfx[0] < j->kinds)
-            b->law_first_sym[s0->pfx[0]] = true;
+        if ((s0->is_const || s0->is_keyval) && s0->pfx_len > 0 && s0->pfx[0] < j->kinds) b->law_first_sym[s0->pfx[0]] = true;
         else b->law_any_free_first = true;
     }
     for (size_t i = 0; i < b->n_tmpl; i++) {
         const TemplateLaw *tl = &b->tmpl[i];
         if (!tl->n_br || !tl->n_pfx) continue;
-        if (!tl->is_op[0] && !tl->is_arg[0] && tl->lit_len[0] && tl->lit[0][0] < j->kinds)
-            b->law_first_sym[tl->lit[0][0]] = true;
+        if (!tl->is_op[0] && !tl->is_arg[0] && tl->lit_len[0] && tl->lit[0][0] < j->kinds) b->law_first_sym[tl->lit[0][0]] = true;
         else b->law_any_free_first = true;
     }
 }
@@ -297,16 +225,18 @@ static void discover_delims(CoupledJoint *j) {
             if (s == dom_tok || c < J_FOUR || c * (J_BYTE_KINDS >> 1) < j->heard) continue;
             size_t bb = b->pair[s * K + s];
             if ((bb << 1) >= c) continue;
-            size_t bwd_d = 0, fwd_d = 0, max_fwd = 0, max_sym = NONE;
+            size_t bwd_d = 0, fwd_d = 0, max_fwd = 0, max_sym = NONE, cn = c - bb;
             for (size_t x = 0; x < K; x++) {
+                if (x == s) continue;
                 size_t lc = b->pair[x * K + s], rc = b->pair[s * K + x];
                 bwd_d += lc != 0;
                 fwd_d += rc != 0;
                 if (rc > max_fwd) max_fwd = rc, max_sym = x;
             }
-            if (bwd_d < J_TWO || !fwd_d || bwd_d < fwd_d || (max_fwd << 1) < c || max_sym == dom_tok) continue;
-            unsigned __int128 num = (unsigned __int128)bwd_d * max_fwd * max_fwd * (c - bb);
-            unsigned __int128 den = (unsigned __int128)fwd_d * c * c * c;
+            if (bwd_d < J_TWO || !fwd_d || bwd_d < fwd_d || max_sym == dom_tok) continue;
+            if ((max_fwd << 1) < cn && !(bwd_d >= J_FOUR && bwd_d > fwd_d * J_TWO && (max_fwd << 1) + J_TWO >= cn)) continue;
+            unsigned __int128 num = (unsigned __int128)bwd_d * bwd_d * max_fwd * max_fwd * cn;
+            unsigned __int128 den = (unsigned __int128)fwd_d * cn * cn * c;
             bool tie_rest = j->h && j->h->binder && j->h->binder->rest && s < j->h->binder->kinds && j->h->binder->rest[s];
             if (best_rec == NONE || num * best_rd > best_rn * den || (num * best_rd == best_rn * den && tie_rest)) {
                 best_rec = s, best_rn = num, best_rd = den;
@@ -349,105 +279,61 @@ static void observe_bind_record(JointBody *b, size_t K, const size_t *buf, size_
     if (len < J_FOUR || b->tok_sep == NONE) return;
     size_t nt = split_tokens(buf, len, b->tok_sep, sp, cap);
     for (size_t t = 0; t < nt; t++) {
-        const size_t *w = buf + (*sp)[t].off;
-        size_t wl = (*sp)[t].len;
-        if (!wl) continue;
+        const size_t *w = buf + (*sp)[t].off; size_t wl = (*sp)[t].len; if (!wl) continue;
         if (wl == 1 && w[0] < K) b->bind_standalone[w[0]]++;
         if (w[0] < K) b->bind_edge[w[0]]++;
         if (wl > 1 && w[wl - 1] < K) b->bind_edge[w[wl - 1]]++;
-        for (size_t k = 1; k + 1 < wl; k++) {
-            size_t sym = w[k];
-            if (sym < K) {
-                b->bind_in[sym]++;
-                if (wl - 1 - k <= J_FOUR) {
-                    bool dup = false;
-                    for (size_t q = 0; q < wl && !dup; q++)
-                        if (q != k && w[q] == sym) dup = true;
-                    if (!dup) b->bind_rec_hits[sym]++;
-                }
+        for (size_t k = 1; k + 1 < wl; k++) if (w[k] < K) {
+            size_t sym = w[k]; b->bind_in[sym]++;
+            if (wl - 1 - k <= J_FOUR) {
+                bool dup = false; for (size_t q = 0; q < wl && !dup; q++) if (q != k && w[q] == sym) dup = true;
+                if (!dup) b->bind_rec_hits[sym]++;
             }
         }
     }
     for (size_t t = 0; t < nt; t++) {
-        const size_t *w = buf + (*sp)[t].off;
-        size_t wl = (*sp)[t].len;
+        const size_t *w = buf + (*sp)[t].off; size_t wl = (*sp)[t].len;
         for (size_t k = 1; k + 1 < wl; k++) {
             size_t sym = w[k];
-            if (sym < K && b->bind_rec_hits[sym]) {
-                if (b->bind_rec_hits[sym] >= J_TWO) b->bind_kv_recs[sym]++;
-                b->bind_rec_hits[sym] = 0;
-            }
+            if (sym < K && b->bind_rec_hits[sym]) { if (b->bind_rec_hits[sym] >= J_TWO) b->bind_kv_recs[sym]++; b->bind_rec_hits[sym] = 0; }
         }
     }
 }
-
 static size_t select_bind_sym(const CoupledJoint *j, const JointBody *b, size_t K) {
-    /* Unified single-domain & multi-domain key-value binder selection (zero ASCII):
-     * Admit symbols that either never appear at token edges (pure single-domain binder) OR appear
-     * standalone in prose/code/math (multi-domain operator), never a binder separator, ranked by
-     * multi-key-val record count * prefix diversity. */
-    const Registers *reg = j->h ? j->h->binder : NULL;
-    size_t best = NONE, best_sc = 0;
+    const Registers *reg = j->h ? j->h->binder : NULL; size_t best = NONE, best_sc = 0;
     for (size_t s = 0; s < K; s++) {
         if (s == b->rec_sep || s == b->tok_sep || b->bind_kv_recs[s] < J_TWO) continue;
-        bool pure = !b->bind_edge[s];
-        bool is_reg_sep = reg && reg->sep && s < reg->kinds && reg->sep[s];
+        bool pure = !b->bind_edge[s], is_reg_sep = reg && reg->sep && s < reg->kinds && reg->sep[s];
         bool multi = !is_reg_sep && b->bind_kv_recs[s] >= J_FOUR && b->bind_standalone[s] >= J_TWO &&
                      b->bind_standalone[s] * (J_FOUR << J_TWO) >= b->bind_in[s];
         if (!pure && !multi) continue;
-        size_t pfx_d = 0;
-        for (size_t x = 0; x < K; x++) pfx_d += b->pair[x * K + s] != 0;
+        size_t pfx_d = 0; for (size_t x = 0; x < K; x++) pfx_d += b->pair[x * K + s] != 0;
         if (pfx_d < J_TWO) continue;
-        size_t sc = b->bind_kv_recs[s] * pfx_d;
-        if (best == NONE || sc > best_sc) best = s, best_sc = sc;
+        size_t sc = b->bind_kv_recs[s] * pfx_d; if (best == NONE || sc > best_sc) best = s, best_sc = sc;
     }
     return best;
 }
-
 static size_t discover_bind_from_places(CoupledJoint *j, JointBody *b, size_t K) {
     if (b->rec_sep == NONE || b->tok_sep == NONE) return 0;
-    memset(b->bind_in, 0, K * sizeof *b->bind_in);
-    memset(b->bind_edge, 0, K * sizeof *b->bind_edge);
-    memset(b->bind_standalone, 0, K * sizeof *b->bind_standalone);
-    memset(b->bind_kv_recs, 0, K * sizeof *b->bind_kv_recs);
+    memset(b->bind_in, 0, K * sizeof *b->bind_in), memset(b->bind_edge, 0, K * sizeof *b->bind_edge);
+    memset(b->bind_standalone, 0, K * sizeof *b->bind_standalone), memset(b->bind_kv_recs, 0, K * sizeof *b->bind_kv_recs);
     memset(b->bind_rec_hits, 0, K * sizeof *b->bind_rec_hits);
-    JointSpan *sp = NULL;
-    size_t cap = 0, n_recs = 0;
+    JointSpan *sp = NULL; size_t cap = 0, n_recs = 0;
     for (size_t p = 0; p < b->n_place; p++) {
-        const JointPlace *pl = &b->place[p];
-        if (!pl->len) continue;
+        const JointPlace *pl = &b->place[p]; if (!pl->len) continue;
         size_t st = 0, i = 0;
-        if (p > 0) {
-            while (i < pl->len && pl->buf[i] != b->rec_sep) i++;
-            if (i >= pl->len) continue;
-            st = ++i;
-        }
-        for (; i < pl->len; i++) {
-            if (pl->buf[i] != b->rec_sep) continue;
-            size_t len = i - st;
-            if (len >= J_FOUR) {
-                n_recs++;
-                observe_bind_record(b, K, pl->buf + st, len, &sp, &cap);
-            }
+        if (p > 0) { while (i < pl->len && pl->buf[i] != b->rec_sep) i++; if (i >= pl->len) continue; st = ++i; }
+        for (; i < pl->len; i++) if (pl->buf[i] == b->rec_sep) {
+            if (i - st >= J_FOUR) n_recs++, observe_bind_record(b, K, pl->buf + st, i - st, &sp, &cap);
             st = i + 1;
         }
     }
-    free(sp);
-    b->bind_sym = select_bind_sym(j, b, K);
-    return n_recs;
+    free(sp); b->bind_sym = select_bind_sym(j, b, K); return n_recs;
 }
-
 static size_t find_bind_pos(const size_t *tok, size_t tlen, size_t bind_sym) {
-    if (bind_sym == NONE || tlen <= J_TWO) {
-        if (bind_sym == NONE || tlen < J_TWO) return NONE;
-    }
+    if (bind_sym == NONE || tlen < J_TWO) return NONE;
     size_t pos = NONE;
-    for (size_t i = 1; i + 1 < tlen; i++) {
-        if (tok[i] == bind_sym) {
-            if (pos != NONE) return NONE;
-            pos = i;
-        }
-    }
+    for (size_t i = 1; i + 1 < tlen; i++) if (tok[i] == bind_sym) { if (pos != NONE) return NONE; pos = i; }
     return pos;
 }
 
@@ -626,15 +512,11 @@ static void ingest_record(CoupledJoint *j, const size_t *buf, size_t len) {
 
 /* ---- Sub-Engine A: chart-equivariant positional permutations (helical.move-is-identity) ----- */
 
-static bool add_or_verify_move(JointBody *b, const size_t *sel, size_t sel_len, size_t width,
-                               const size_t *pi, size_t support) {
+static bool add_or_verify_move(JointBody *b, const size_t *sel, size_t sel_len, size_t width, const size_t *pi, size_t support) {
     for (size_t i = 0; i < b->n_moves; i++) {
         MoveMap *m = &b->moves[i];
         if (m->width == width && span_eq(m->sel, m->sel_len, sel, sel_len)) {
-            if (!memcmp(m->pi, pi, width * sizeof *pi)) {
-                m->support += support;
-                return true;
-            }
+            if (!memcmp(m->pi, pi, width * sizeof *pi)) return m->support += support, true;
             return false;
         }
     }
@@ -642,17 +524,13 @@ static bool add_or_verify_move(JointBody *b, const size_t *sel, size_t sel_len, 
     b->moves[b->n_moves++] = (MoveMap){dup_words(sel, sel_len), sel_len, width, dup_words(pi, width), support};
     return true;
 }
-
 static const MoveMap *find_move(const JointBody *b, const size_t *sel, size_t sel_len, size_t width) {
     for (size_t i = 0; i < b->n_moves; i++)
-        if (b->moves[i].width == width && span_eq(b->moves[i].sel, b->moves[i].sel_len, sel, sel_len))
-            return &b->moves[i];
+        if (b->moves[i].width == width && span_eq(b->moves[i].sel, b->moves[i].sel_len, sel, sel_len)) return &b->moves[i];
     return NULL;
 }
-
 static bool slot_is_fixed_var(const JointSchema *sc, size_t s, size_t min_w) {
-    const JointSlot *sl = &sc->slot[s];
-    return !sl->is_const && sl->min_len == sl->max_len && sl->min_len >= min_w;
+    const JointSlot *sl = &sc->slot[s]; return !sl->is_const && sl->min_len == sl->max_len && sl->min_len >= min_w;
 }
 
 /* Learn 1-move positional permutations pi[0..L-1] (independent of symbol identity!). */
@@ -851,63 +729,33 @@ static void discover_moves_composed(JointBody *b, JointSchema *sc) {
 /* Exact modular addition via bit-sliced planes_add (planes.h) over a single lane. */
 static size_t bp_add_mod(size_t a, size_t b, size_t mod) {
     if (!mod) return 0;
-    size_t wa = hold_places(a ? a : 1);
-    size_t wb = hold_places(b ? b : 1);
-    size_t wz = (wa > wb ? wa : wb) + 1;
+    size_t wa = hold_places(a ? a : 1), wb = hold_places(b ? b : 1), wz = (wa > wb ? wa : wb) + 1, s = 0;
     span pa[SPAN_PLACES], pb[SPAN_PLACES], pz[SPAN_PLACES + 1];
     for (size_t k = 0; k < wa; k++) pa[k] = (span)((a >> k) & 1);
     for (size_t k = 0; k < wb; k++) pb[k] = (span)((b >> k) & 1);
     planes_add(pz, wz, pa, wa, pb, wb, 1);
-    size_t s = 0;
-    for (size_t k = 0; k < wz; k++)
-        if (pz[k] & 1) s |= (size_t)1 << k;
+    for (size_t k = 0; k < wz; k++) if (pz[k] & 1) s |= (size_t)1 << k;
     return s >= mod ? s - mod : s;
 }
-
-static size_t bp_sub_mod(size_t a, size_t b, size_t mod) {
-    if (!mod) return 0;
-    return bp_add_mod(a, b ? mod - b : 0, mod);
-}
-
-/* Bit-plane XOR via plane_add with zero carry propagation (planes.h). */
+static size_t bp_sub_mod(size_t a, size_t b, size_t mod) { return mod ? bp_add_mod(a, b ? mod - b : 0, mod) : 0; }
 static size_t bp_xor(size_t a, size_t b) {
     size_t w = hold_places((a | b) ? (a | b) : 1), out = 0;
-    for (size_t k = 0; k < w; k++) {
-        span carry = 0;
-        span d = plane_add((span)((a >> k) & 1), (span)((b >> k) & 1), &carry);
-        if (d & 1) out |= (size_t)1 << k;
-    }
+    for (size_t k = 0; k < w; k++) { span c = 0; if (plane_add((span)((a >> k) & 1), (span)((b >> k) & 1), &c) & 1) out |= (size_t)1 << k; }
     return out;
 }
-
 static size_t eval_single_op(const JointBody *b, size_t op_id, size_t va, size_t vb) {
     if (op_id == NONE || op_id >= b->n_ops) return NONE;
-    const OpLaw *op = &b->ops[op_id];
-    const AlphaChart *ac = &b->alpha[op->alpha_id];
-    size_t R = ac->alpha_len;
+    const OpLaw *op = &b->ops[op_id]; const AlphaChart *ac = &b->alpha[op->alpha_id]; size_t R = ac->alpha_len;
     if (va >= R || vb >= R) return NONE;
     switch (op->kind) {
     case ALU_ADD: return bp_add_mod(va, vb, R);
     case ALU_SUB: return bp_sub_mod(va, vb, R);
     case ALU_XOR: return bp_xor(va, vb);
-    case ALU_AFFINE:
-        if (op->rel_ok) {
-            size_t y[1 + J_TWO] = {1, va, vb}, out[1] = {0};
-            if (relation_ports(&op->rel, y, NULL, out) && out[0] < R) return out[0];
-        }
-        return NONE;
-    case ALU_ACTION:
-        if (op->act_ok) {
-            size_t ia = ac->inv[va], ib = ac->inv[vb];
-            size_t x[J_TWO] = {ac->sym_to_idx[ia], ac->sym_to_idx[ib]};
-            ActionReading rd = actions_read((Actions *)&op->act, x, NONE);
-            if (rd.state != NONE && rd.state < R) return ac->val[rd.state];
-        }
-        return NONE;
+    case ALU_AFFINE: if (op->rel_ok) { size_t y[1 + J_TWO] = {1, va, vb}, out[1] = {0}; if (relation_ports(&op->rel, y, NULL, out) && out[0] < R) return out[0]; } return NONE;
+    case ALU_ACTION: if (op->act_ok) { size_t x[J_TWO] = {ac->sym_to_idx[ac->inv[va]], ac->sym_to_idx[ac->inv[vb]]}; ActionReading rd = actions_read((Actions *)&op->act, x, NONE); if (rd.state != NONE && rd.state < R) return ac->val[rd.state]; } return NONE;
     default: return NONE;
     }
 }
-
 static size_t eval_comp_op(const JointBody *b, size_t kind, size_t op1, size_t op2, size_t va, size_t vb) {
     size_t z = eval_single_op(b, op1, va, vb);
     if (z == NONE) return NONE;
@@ -919,26 +767,17 @@ static size_t eval_comp_op(const JointBody *b, size_t kind, size_t op1, size_t o
     default: return NONE;
     }
 }
-
 static size_t eval_any_op(const JointBody *b, size_t op_id, size_t va, size_t vb) {
     if (op_id == NONE || op_id >= b->n_ops) return NONE;
     const OpLaw *op = &b->ops[op_id];
-    if (op->kind >= ALU_COMP_ZB && op->kind <= ALU_COMP_BZ)
-        return eval_comp_op(b, op->kind, op->comp1, op->comp2, va, vb);
-    return eval_single_op(b, op_id, va, vb);
+    return (op->kind >= ALU_COMP_ZB && op->kind <= ALU_COMP_BZ) ? eval_comp_op(b, op->kind, op->comp1, op->comp2, va, vb) : eval_single_op(b, op_id, va, vb);
 }
-
 static size_t find_op_by_name(const JointBody *b, const size_t *name, size_t nlen) {
-    for (size_t i = 0; i < b->n_ops; i++)
-        if (b->ops[i].kind != ALU_NONE && span_eq(b->ops[i].name, b->ops[i].name_len, name, nlen))
-            return i;
+    for (size_t i = 0; i < b->n_ops; i++) if (b->ops[i].kind != ALU_NONE && span_eq(b->ops[i].name, b->ops[i].name_len, name, nlen)) return i;
     return NONE;
 }
-
 static size_t find_keyval_slot_by_key(const JointSchema *sc, const size_t *key, size_t klen, size_t before) {
-    for (size_t t = before; t-- > 0;)
-        if (sc->slot[t].is_keyval && span_eq(sc->slot[t].key, sc->slot[t].key_len, key, klen))
-            return t;
+    for (size_t t = before; t-- > 0;) if (sc->slot[t].is_keyval && span_eq(sc->slot[t].key, sc->slot[t].key_len, key, klen)) return t;
     return NONE;
 }
 
@@ -946,8 +785,7 @@ static size_t find_keyval_slot_by_key(const JointSchema *sc, const size_t *key, 
 static size_t table_identity(const size_t *tbl, size_t R) {
     size_t best = NONE, best_hits = 0;
     for (size_t e = 0; e < R; e++) {
-        size_t hits = 0;
-        bool ok = true;
+        size_t hits = 0; bool ok = true;
         for (size_t a = 0; a < R && ok; a++) {
             size_t r1 = tbl[a * R + e], r2 = tbl[e * R + a];
             if (r1 != NONE) { if (r1 != a) ok = false; else hits++; }
@@ -957,83 +795,57 @@ static size_t table_identity(const size_t *tbl, size_t R) {
     }
     return best;
 }
-
-/* Recover a Z/R isomorphism from partial Cayley table tbl[R*R] with identity e and generator g
- * via 3-way equation propagation (handles missing entries from held-out pairs or multi-place splits). */
 static bool try_cyclic_chart(const size_t *tbl, size_t R, size_t e, size_t g, size_t *idx_to_val) {
-    bool *known = nought(R, sizeof *known);
-    bool *used_v = nought(R, sizeof *used_v);
-    known[e] = true, idx_to_val[e] = 0, used_v[0] = true;
-    known[g] = true, idx_to_val[g] = 1, used_v[1] = true;
+    bool *known = nought(R, sizeof *known), *used_v = nought(R, sizeof *used_v), ok = true, prog = true;
+    known[e] = true, idx_to_val[e] = 0, used_v[0] = true, known[g] = true, idx_to_val[g] = 1, used_v[1] = true;
     size_t n_known = J_TWO;
-    bool ok = true, prog = true;
     while (prog && ok && n_known < R) {
         prog = false;
-        for (size_t a = 0; a < R && ok; a++) {
-            for (size_t c = 0; c < R && ok; c++) {
-                size_t z = tbl[a * R + c];
-                if (z == NONE || z >= R) continue;
-                size_t nk = (size_t)known[a] + (size_t)known[c] + (size_t)known[z];
-                if (nk != J_TWO) continue;
-                size_t target = NONE, v = 0;
-                if (known[a] && known[c]) target = z, v = bp_add_mod(idx_to_val[a], idx_to_val[c], R);
-                else if (known[a] && known[z]) target = c, v = bp_sub_mod(idx_to_val[z], idx_to_val[a], R);
-                else target = a, v = bp_sub_mod(idx_to_val[z], idx_to_val[c], R);
-                if (v >= R || used_v[v]) { ok = false; break; }
-                known[target] = true, idx_to_val[target] = v, used_v[v] = true;
-                n_known++, prog = true;
-            }
+        for (size_t a = 0; a < R && ok; a++) for (size_t c = 0; c < R && ok; c++) {
+            size_t z = tbl[a * R + c]; if (z == NONE || z >= R) continue;
+            if ((size_t)known[a] + (size_t)known[c] + (size_t)known[z] != J_TWO) continue;
+            size_t target = known[a] && known[c] ? z : known[a] && known[z] ? c : a;
+            size_t v = known[a] && known[c] ? bp_add_mod(idx_to_val[a], idx_to_val[c], R)
+                     : known[a] && known[z] ? bp_sub_mod(idx_to_val[z], idx_to_val[a], R)
+                     : bp_sub_mod(idx_to_val[z], idx_to_val[c], R);
+            if (v >= R || used_v[v]) { ok = false; break; }
+            known[target] = true, idx_to_val[target] = v, used_v[v] = true, n_known++, prog = true;
         }
     }
-    free(known), free(used_v);
-    if (!ok || n_known != R) return false;
+    free(known), free(used_v); if (!ok || n_known != R) return false;
     size_t verified = 0;
-    for (size_t a = 0; a < R; a++)
-        for (size_t c = 0; c < R; c++) {
-            size_t z = tbl[a * R + c];
-            if (z == NONE) continue;
-            if (bp_add_mod(idx_to_val[a], idx_to_val[c], R) != idx_to_val[z]) return false;
-            verified++;
-        }
+    for (size_t a = 0; a < R; a++) for (size_t c = 0; c < R; c++) {
+        size_t z = tbl[a * R + c]; if (z == NONE) continue;
+        if (bp_add_mod(idx_to_val[a], idx_to_val[c], R) != idx_to_val[z]) return false;
+        verified++;
+    }
     return verified >= J_MIN_SUPPORT;
 }
-
 static size_t verify_xor_chart(const size_t *tbl, size_t R, const size_t *idx_to_val) {
-    if (R & (R - 1)) return 0;
-    size_t verified = 0;
-    for (size_t a = 0; a < R; a++)
-        for (size_t c = 0; c < R; c++) {
-            size_t z = tbl[a * R + c];
-            if (z == NONE) continue;
-            if (bp_xor(idx_to_val[a], idx_to_val[c]) != idx_to_val[z]) return 0;
-            verified++;
-        }
+    if (R & (R - 1)) return 0; size_t verified = 0;
+    for (size_t a = 0; a < R; a++) for (size_t c = 0; c < R; c++) {
+        size_t z = tbl[a * R + c]; if (z == NONE) continue;
+        if (bp_xor(idx_to_val[a], idx_to_val[c]) != idx_to_val[z]) return 0; verified++;
+    }
     return verified;
 }
-
 static size_t verify_sub_chart(const size_t *tbl, size_t R, const size_t *idx_to_val) {
     size_t verified = 0;
-    for (size_t a = 0; a < R; a++)
-        for (size_t c = 0; c < R; c++) {
-            size_t z = tbl[a * R + c];
-            if (z == NONE) continue;
-            if (bp_sub_mod(idx_to_val[a], idx_to_val[c], R) != idx_to_val[z]) return 0;
-            verified++;
-        }
+    for (size_t a = 0; a < R; a++) for (size_t c = 0; c < R; c++) {
+        size_t z = tbl[a * R + c]; if (z == NONE) continue;
+        if (bp_sub_mod(idx_to_val[a], idx_to_val[c], R) != idx_to_val[z]) return 0; verified++;
+    }
     return verified;
 }
 
 /* Discover elementary Abelian 2-group (Z/2)^k chart from an involution table alone. */
 static bool try_xor_only_chart(const size_t *tbl, size_t R, size_t e, size_t *idx_to_val) {
     if (R < J_TWO || (R & (R - 1))) return false;
-    bool *in_span = nought(R, sizeof *in_span);
-    size_t *members = nought(R, sizeof *members), nm = 0;
+    bool *in_span = nought(R, sizeof *in_span); size_t *members = nought(R, sizeof *members), nm = 0, bit = 1;
     in_span[e] = true, idx_to_val[e] = 0, members[nm++] = e;
-    size_t bit = 1;
     while (nm < R) {
         size_t g = NONE;
-        for (size_t x = 0; x < R; x++)
-            if (!in_span[x] && tbl[x * R + x] == e) { g = x; break; }
+        for (size_t x = 0; x < R; x++) if (!in_span[x] && tbl[x * R + x] == e) { g = x; break; }
         if (g == NONE) { free(in_span), free(members); return false; }
         size_t prev_nm = nm;
         for (size_t i = 0; i < prev_nm; i++) {
@@ -1046,11 +858,7 @@ static bool try_xor_only_chart(const size_t *tbl, size_t R, size_t e, size_t *id
     free(in_span), free(members);
     return verify_xor_chart(tbl, R, idx_to_val) >= J_MIN_SUPPORT;
 }
-
-static size_t gcd_sz(size_t a, size_t b) {
-    while (b) { size_t t = a % b; a = b, b = t; }
-    return a;
-}
+static size_t gcd_sz(size_t a, size_t b) { while (b) { size_t t = a % b; a = b, b = t; } return a; }
 
 /* Discover single-digit ALU schemas (r0=a r1=b | OP r2 r0 r1 -> r2=c) using planes.h, relation.h,
  * actions.h, and prerequisites.h — zero hardcoded digits or opcodes. */
@@ -1506,32 +1314,36 @@ static void tmpl_build_seps(const CoupledJoint *j, JointBody *b, bool *seps, siz
     if (j->h && j->h->binder && j->h->binder->sep)
         for (size_t s = 0; s < j->h->binder->kinds && s < K; s++) if (j->h->binder->sep[s]) seps[s] = true, learned_seps = true;
     if (learned_seps) return;
-    size_t *flank = nought(K, sizeof *flank);
+    size_t *flank = nought(K, sizeof *flank), *f_seen = nought(K, sizeof *f_seen), rid = 0;
     JointSpan sp[J_PLACE_BUF_CAP];
     for (size_t s = 0; s < b->n_schema; s++) {
         if (b->schema[s].has_law) continue;
         for (size_t r = 0; r < b->schema[s].n_rec; r++) {
-            const JointRec *rc = &b->schema[s].rec[r];
+            const JointRec *rc = &b->schema[s].rec[r]; rid++;
+            bool has_rec = false;
+            for (size_t q = 0; q < rc->bytes_len && !has_rec; q++) has_rec = rc->bytes[q] == b->rec_sep;
+            if (has_rec) continue;
             size_t nt = split_tokens_into(rc->bytes, rc->bytes_len, b->tok_sep, sp, J_PLACE_BUF_CAP);
             if (nt == NONE || nt < J_FOUR) continue;
             for (size_t t = 1; t < nt; t++) {
-                size_t tl = sp[t].len;
-                if (!tl || tl > J_FOUR) continue;
+                size_t tl = sp[t].len; if (!tl || tl > J_FOUR) continue;
                 const size_t *tw = rc->bytes + sp[t].off;
                 for (size_t q = 0; q < nt; q++) {
                     if (q == t || sp[q].len <= tl) continue;
                     const size_t *qw = rc->bytes + sp[q].off;
                     for (size_t p = 0; p + tl <= sp[q].len; p++) {
                         if (memcmp(qw + p, tw, tl * sizeof *tw)) continue;
-                        if (p && qw[p - 1] < K && qw[p - 1] != b->tok_sep) flank[qw[p - 1]]++;
-                        if (p + tl < sp[q].len && qw[p + tl] < K && qw[p + tl] != b->tok_sep) flank[qw[p + tl]]++;
+                        if (p && qw[p - 1] < K && qw[p - 1] != b->tok_sep && f_seen[qw[p - 1]] != rid)
+                            f_seen[qw[p - 1]] = rid, flank[qw[p - 1]]++;
+                        if (p + tl < sp[q].len && qw[p + tl] < K && qw[p + tl] != b->tok_sep && f_seen[qw[p + tl]] != rid)
+                            f_seen[qw[p + tl]] = rid, flank[qw[p + tl]]++;
                     }
                 }
             }
         }
     }
     for (size_t s = 0; s < K; s++) if (flank[s] >= J_TWO && s != b->tok_sep && s != b->rec_sep) seps[s] = true;
-    free(flank);
+    free(flank), free(f_seen);
 }
 static void discover_templates(CoupledJoint *j) {
     JointBody *b = j->body;
@@ -1552,9 +1364,11 @@ static void discover_templates(CoupledJoint *j) {
             const JointRec *rc = &b->schema[s].rec[r];
             size_t na = tmpl_subtok(rc->bytes, rc->bytes_len, b->tok_sep, b->tmpl_sep, K, tmp_a, tmp_s, J_PLACE_BUF_CAP);
             if (na == NONE || na < J_FOUR) continue;
+            bool multi = false;
+            for (size_t t = 0; t < na && !multi; t++) multi = tmp_s[t] && rc->bytes[tmp_a[t].off] == b->rec_sep;
             pool = room_for(pool, &pcap, npool + 1, sizeof *pool);
             TmplRec *tr = &pool[npool++];
-            *tr = (TmplRec){rc->bytes, rc->bytes_len, na, s, nought(na, sizeof *tr->a), nought(na, sizeof *tr->is_sep)};
+            *tr = (TmplRec){rc->bytes, rc->bytes_len, na, s, nought(na, sizeof *tr->a), nought(na, sizeof *tr->is_sep), multi};
             memcpy(tr->a, tmp_a, na * sizeof *tr->a), memcpy(tr->is_sep, tmp_s, na * sizeof *tr->is_sep);
         }
     }
@@ -1565,7 +1379,7 @@ static void discover_templates(CoupledJoint *j) {
             if (used[g0] || tried[g0]) continue;
             size_t *grp = nought(g_lim, sizeof *grp), ng = 0;
             for (size_t i = g0 + 1; i-- > 0; )
-                if (!used[i] && !tried[i] && tmpl_atom_eq(&pool[g0], 0, &pool[i], 0) &&
+                if (!used[i] && !tried[i] && pool[g0].multi == pool[i].multi && tmpl_atom_eq(&pool[g0], 0, &pool[i], 0) &&
                     (pass || tmpl_atom_eq(&pool[g0], 1, &pool[i], 1))) {
                     tried[i] = true;
                     if (ng < g_lim) grp[ng++] = i;
@@ -1723,6 +1537,186 @@ static size_t predict_template_sym(const CoupledJoint *j, const size_t *buf, siz
     }
     return NONE;
 }
+/* ---- Sub-Engine D: bit-sliced BitPlaneLaw (planes.c Block counters: XOR, carry-tower, nib-ctx) -- */
+static size_t bp_nibble_add(size_t a, size_t b) {
+    span c = 0, out = 0;
+    for (size_t k = 0; k < J_BP_NIB; k++) out |= (plane_add((span)((a >> k) & 1), (span)((b >> k) & 1), &c) & 1) << k;
+    return (size_t)out;
+}
+static size_t bp_nibble_sub(size_t a, size_t b) { return bp_nibble_add(a, (J_BP_NIB_STATES - b) & J_BP_NIB_MASK); }
+static size_t bp_nibble_xor(size_t a, size_t b) {
+    span out = 0;
+    for (size_t k = 0; k < J_BP_NIB; k++) { span c = 0; out |= (plane_add((span)((a >> k) & 1), (span)((b >> k) & 1), &c) & 1) << k; }
+    return (size_t)out;
+}
+static size_t bp_eval_nib(size_t op, size_t a, size_t b) {
+    return !op ? bp_nibble_add(a, b) : op == 1 ? bp_nibble_sub(a, b) : op == J_TWO ? bp_nibble_sub(b, a) : bp_nibble_xor(a, b);
+}
+static size_t bp_lane_val(const Block *blk, size_t lane) {
+    Count c = {0}; block_get(&c, blk, lane); size_t v = c.n ? (size_t)c.limb[0] : 0; count_free(&c); return v;
+}
+static void bp_observe(CoupledJoint *j, JointPlace *pl, size_t sym, bool learn) {
+    JointBody *b = j->body; if (sym >= J_BYTE_KINDS) { pl->bp_len = 0; return; }
+    if (learn && pl->bp_len >= J_TWO) {
+        for (size_t k = 0; k < CHAR_BIT; k++) {
+            size_t yk = (sym >> k) & 1, lane = 0; span eq_m = 0, ne_m = 0;
+            for (size_t d2 = J_TWO; d2 <= J_BP_HIST; d2++) for (size_t d1 = 1; d1 < d2; d1++, lane++)
+                if (d2 <= pl->bp_len) {
+                    if (((((size_t)pl->bp_ring[d1 - 1] >> k) ^ ((size_t)pl->bp_ring[d2 - 1] >> k)) & 1) == yk) eq_m |= (span)1 << lane; else ne_m |= (span)1 << lane;
+                }
+            for (size_t d = 1; d <= J_BP_HIST; d++, lane++) if (d <= pl->bp_len) {
+                if ((((size_t)pl->bp_ring[d - 1] >> k) & 1) == yk) eq_m |= (span)1 << lane; else ne_m |= (span)1 << lane;
+            }
+            if (eq_m) block_raise(&b->bp_eq[k], eq_m);
+            if (ne_m) block_raise(&b->bp_ne[k], ne_m);
+        }
+        for (size_t nh = 0; nh < J_TWO; nh++) {
+            size_t sh = nh ? J_BP_NIB : 0, csh = nh ? 0 : J_BP_NIB, yn = (sym >> sh) & J_BP_NIB_MASK, lane = 0;
+            span hm = 0, mm = 0;
+            for (size_t d2 = J_TWO; d2 <= J_BP_NIB; d2++)
+                for (size_t d1 = 1; d1 < d2; d1++) {
+                    if (d2 > pl->bp_len) { lane += J_BP_NIB_OPS + J_TWO; continue; }
+                    size_t a = ((size_t)pl->bp_ring[d1 - 1] >> sh) & J_BP_NIB_MASK, c = ((size_t)pl->bp_ring[d2 - 1] >> sh) & J_BP_NIB_MASK;
+                    for (size_t op = 0; op < J_BP_NIB_OPS; op++, lane++)
+                        if (bp_eval_nib(op, a, c) == yn) hm |= (span)1 << lane; else mm |= (span)1 << lane;
+                    size_t xa = ((size_t)pl->bp_ring[d1 - 1] >> csh) & J_BP_NIB_MASK, xc = ((size_t)pl->bp_ring[d2 - 1] >> csh) & J_BP_NIB_MASK;
+                    if (bp_nibble_add(xa, xc) == yn) hm |= (span)1 << lane; else mm |= (span)1 << lane;
+                    lane++;
+                    if (bp_nibble_xor(xa, xc) == yn) hm |= (span)1 << lane; else mm |= (span)1 << lane;
+                    lane++;
+                }
+            if (hm) block_raise(&b->bp_nib_hit[nh], hm);
+            if (mm) block_raise(&b->bp_nib_miss[nh], mm);
+        }
+        size_t cl = (((size_t)pl->bp_ring[1] & J_BP_NIB_MASK) << J_BP_NIB) | ((size_t)pl->bp_ring[0] & J_BP_NIB_MASK);
+        size_t ch = ((((size_t)pl->bp_ring[1] >> J_BP_NIB) & J_BP_NIB_MASK) << J_BP_NIB) | (((size_t)pl->bp_ring[0] >> J_BP_NIB) & J_BP_NIB_MASK);
+        for (size_t k = 0; k < CHAR_BIT; k++) {
+            size_t ctx = k < J_BP_NIB ? cl : ch; span bit = (span)1 << (ctx % SPAN_PLACES);
+            if ((sym >> k) & 1) b->bp_bit_one[k]++, block_raise(&b->bp_ctx_one[k][ctx / SPAN_PLACES], bit);
+            else block_raise(&b->bp_ctx_zero[k][ctx / SPAN_PLACES], bit);
+        }
+        b->bp_seen++, b->bp_dirty = true;
+    }
+    for (size_t i = J_BP_HIST - 1; i > 0; i--) pl->bp_ring[i] = pl->bp_ring[i - 1];
+    pl->bp_ring[0] = (unsigned char)sym;
+    if (pl->bp_len < J_BP_HIST) pl->bp_len++;
+}
+static bool bp_better(size_t hv, size_t mv, size_t bh, size_t bm) {
+    return (unsigned __int128)hv * (bm + 1) > (unsigned __int128)bh * (mv + 1);
+}
+static bool bp_bit_osc(const JointBody *b, size_t k) {
+    size_t o = b->bp_bit_one[k], z = b->bp_seen >= o ? b->bp_seen - o : 0;
+    return o >= J_EIGHT && z >= J_EIGHT;
+}
+static bool bp_beats_marg(const JointBody *b, size_t k, size_t hv, size_t mv, size_t tv) {
+    size_t o = b->bp_bit_one[k], z = b->bp_seen >= o ? b->bp_seen - o : 0, mk = o < z ? o : z;
+    return hv * J_SIXTEEN >= tv * (J_SIXTEEN - 1) && (unsigned __int128)(mv << J_TWO) * b->bp_seen < (unsigned __int128)mk * tv;
+}
+static void bp_weigh(CoupledJoint *j) {
+    JointBody *b = j->body; size_t n_act = 0;
+    for (size_t k = 0; k < CHAR_BIT; k++) {
+        b->bp_rule[k] = (BpBitRule){0}; if (!bp_bit_osc(b, k)) continue;
+        span below = 0, same = 0, above = 0; Block tot = {0};
+        block_order(&below, &same, &above, &b->bp_eq[k], &b->bp_ne[k]), block_add(&tot, &b->bp_eq[k], &b->bp_ne[k]);
+        size_t lane = 0, bh = 0, bm = 0;
+        for (size_t d2 = J_TWO; d2 <= J_BP_HIST; d2++) for (size_t d1 = 1; d1 < d2; d1++, lane++) {
+            span m = (span)1 << lane; if (!(above & m) && !(below & m)) continue;
+            bool inv = (below & m) != 0; size_t tv = bp_lane_val(&tot, lane); if (tv < J_BP_MIN_TOT) continue;
+            size_t hv = bp_lane_val(inv ? &b->bp_ne[k] : &b->bp_eq[k], lane), mv = tv - hv;
+            if (bp_beats_marg(b, k, hv, mv, tv) && (!b->bp_rule[k].active || bp_better(hv, mv, bh, bm)))
+                b->bp_rule[k] = (BpBitRule){true, inv, d1, d2, hv, mv}, bh = hv, bm = mv;
+        }
+        for (size_t d = 1; d <= J_BP_HIST; d++, lane++) {
+            if (!b->binary_skip && b->n_seen <= (J_BYTE_KINDS >> 1)) continue;
+            span m = (span)1 << lane; if (!(above & m) && !(below & m)) continue;
+            bool inv = (below & m) != 0; size_t tv = bp_lane_val(&tot, lane); if (tv < J_BP_MIN_TOT) continue;
+            size_t hv = bp_lane_val(inv ? &b->bp_ne[k] : &b->bp_eq[k], lane), mv = tv - hv;
+            if (bp_beats_marg(b, k, hv, mv, tv) && (!b->bp_rule[k].active || bp_better(hv, mv, bh, bm)))
+                b->bp_rule[k] = (BpBitRule){true, inv, d, 0, hv, mv}, bh = hv, bm = mv;
+        }
+        block_free(&tot); if (b->bp_rule[k].active) n_act++;
+    }
+    for (size_t nh = 0; nh < J_TWO; nh++) {
+        b->bp_nib_rule[nh] = (BpNibRule){0}; size_t sh = nh ? J_BP_NIB : 0, osc = 0;
+        for (size_t q = 0; q < J_BP_NIB; q++) osc += bp_bit_osc(b, sh + q);
+        if (osc < J_TWO) continue;
+        span below = 0, same = 0, above = 0; Block tot = {0};
+        block_order(&below, &same, &above, &b->bp_nib_hit[nh], &b->bp_nib_miss[nh]), block_add(&tot, &b->bp_nib_hit[nh], &b->bp_nib_miss[nh]);
+        size_t lane = 0, bh = 0, bm = 0;
+        for (size_t d2 = J_TWO; d2 <= J_BP_NIB; d2++) for (size_t d1 = 1; d1 < d2; d1++)
+            for (size_t op = 0; op < J_BP_NIB_OPS + J_TWO; op++, lane++) {
+                if (!(above & ((span)1 << lane))) continue;
+                size_t tv = bp_lane_val(&tot, lane); if (tv < J_BP_MIN_TOT) continue;
+                size_t hv = bp_lane_val(&b->bp_nib_hit[nh], lane), mv = tv - hv; bool cross = op >= J_BP_NIB_OPS;
+                size_t rop = cross ? (op == J_BP_NIB_OPS ? 0 : J_TWO + 1) : op;
+                if (hv * J_SIXTEEN >= tv * (J_SIXTEEN - 1) && (!b->bp_nib_rule[nh].active || bp_better(hv, mv, bh, bm)))
+                    b->bp_nib_rule[nh] = (BpNibRule){true, cross, rop, d1, d2, hv, mv}, bh = hv, bm = mv;
+            }
+        block_free(&tot); if (b->bp_nib_rule[nh].active) n_act++;
+    }
+    b->bp_n_rules = n_act, b->bp_dirty = false;
+    if (n_act || (b->binary_skip && b->bp_seen >= J_BP_MIN_TOT)) j->settled = true;
+}
+static size_t bp_scale_down(size_t val, size_t mv, size_t hv) {
+    size_t out = (size_t)(((unsigned __int128)val * (mv + 1)) / (hv + 1));
+    return out ? out : 1;
+}
+static bool bp_predict_tilt(const CoupledJoint *j, size_t place_id, size_t *tilt, size_t n_sym) {
+    const JointBody *b = j->body;
+    if (!b || place_id >= b->n_place) return false;
+    const JointPlace *pl = &b->place[place_id];
+    if (pl->bp_len < J_TWO || n_sym < J_TWO) return false;
+    size_t lim = n_sym < J_BYTE_KINDS ? n_sym : J_BYTE_KINDS;
+    size_t top = (size_t)1 << HOLD_FRACTION << HOLD_FRACTION;
+    size_t mask_bit = 0, val_bit = 0, bh[CHAR_BIT] = {0}, bm[CHAR_BIT] = {0};
+    bool any = false, use_ctx = (b->binary_skip || (b->n_seen > (J_BYTE_KINDS >> 1) && !j->laws_perm && !j->laws_alu)) && b->bp_seen >= J_BP_CTX_MIN;
+    size_t cl = (((size_t)pl->bp_ring[1] & J_BP_NIB_MASK) << J_BP_NIB) | ((size_t)pl->bp_ring[0] & J_BP_NIB_MASK);
+    size_t ch = ((((size_t)pl->bp_ring[1] >> J_BP_NIB) & J_BP_NIB_MASK) << J_BP_NIB) | (((size_t)pl->bp_ring[0] >> J_BP_NIB) & J_BP_NIB_MASK);
+    for (size_t k = 0; k < CHAR_BIT; k++) {
+        const BpBitRule *r = &b->bp_rule[k];
+        if (r->active && r->d1 <= pl->bp_len && (!r->d2 || r->d2 <= pl->bp_len)) {
+            size_t p = ((size_t)pl->bp_ring[r->d1 - 1] >> k) & 1;
+            if (r->d2) p ^= ((size_t)pl->bp_ring[r->d2 - 1] >> k) & 1;
+            if (r->inv) p ^= 1;
+            mask_bit |= (size_t)1 << k; if (p) val_bit |= (size_t)1 << k;
+            bh[k] = r->hit, bm[k] = r->miss, any = true;
+        } else if (use_ctx && bp_bit_osc(b, k)) {
+            size_t ctx = k < J_BP_NIB ? cl : ch, bi = ctx / SPAN_PLACES, ln = ctx % SPAN_PLACES;
+            size_t o = bp_lane_val(&b->bp_ctx_one[k][bi], ln), z = bp_lane_val(&b->bp_ctx_zero[k][bi], ln), tv = o + z;
+            if (tv >= J_BP_CTX_MIN) {
+                size_t hi = o > z ? o : z, lo = tv - hi;
+                if (bp_beats_marg(b, k, hi, lo, tv)) {
+                    mask_bit |= (size_t)1 << k; if (o > z) val_bit |= (size_t)1 << k;
+                    bh[k] = hi, bm[k] = lo, any = true;
+                }
+            }
+        }
+    }
+    size_t nm[J_TWO] = {0}, nv[J_TWO] = {0}; bool nact[J_TWO] = {false, false};
+    for (size_t nh = 0; nh < J_TWO; nh++) {
+        const BpNibRule *nr = &b->bp_nib_rule[nh];
+        if (!nr->active || nr->d2 > pl->bp_len) continue;
+        size_t sh = nr->cross ? (nh ? 0 : J_BP_NIB) : (nh ? J_BP_NIB : 0);
+        size_t a = ((size_t)pl->bp_ring[nr->d1 - 1] >> sh) & J_BP_NIB_MASK, c = ((size_t)pl->bp_ring[nr->d2 - 1] >> sh) & J_BP_NIB_MASK;
+        nm[nh] = (size_t)J_BP_NIB_MASK << (nh ? J_BP_NIB : 0);
+        nv[nh] = bp_eval_nib(nr->op, a, c) << (nh ? J_BP_NIB : 0);
+        nact[nh] = true, any = true;
+    }
+    if (!any) return false;
+    if (!tilt) return true;
+    size_t lo_t = top, hi_t = 0;
+    for (size_t x = 0; x < n_sym; x++) {
+        size_t v = top;
+        if (x < lim) {
+            for (size_t k = 0; k < CHAR_BIT; k++)
+                if ((mask_bit & ((size_t)1 << k)) && (((x ^ val_bit) >> k) & 1)) v = bp_scale_down(v, bm[k], bh[k]);
+            for (size_t nh = 0; nh < J_TWO; nh++)
+                if (nact[nh] && (x & nm[nh]) != nv[nh]) v = bp_scale_down(v, b->bp_nib_rule[nh].miss, b->bp_nib_rule[nh].hit);
+        }
+        tilt[x] = v; if (v < lo_t) lo_t = v; if (v > hi_t) hi_t = v;
+    }
+    return lo_t < hi_t;
+}
 /* ---- prediction (BoundaryDuality-faithful across hear/ask/say) ------------------------------ */
 
 static bool compute_slot_prediction(const CoupledJoint *j, const JointSchema *sc, size_t slot_idx,
@@ -1806,50 +1800,78 @@ static size_t predict_next_sym(const CoupledJoint *j, size_t place_id) {
     if (!j->settled || b->rec_sep == NONE || b->tok_sep == NONE || !b->n_schema || place_id >= b->n_place) return NONE;
     const JointPlace *pl = &b->place[place_id];
     const size_t *buf = pl->buf;
-    size_t len = pl->len, i0 = 0;
-    if (!len) return NONE;
+    size_t len = pl->len, i0 = 0, p0 = 0;
+    if (!len && !pl->prev_len) return NONE;
     while (i0 < len && buf[i0] == b->tok_sep) i0++;
-    if (i0 == len) return NONE;
-    if (!b->law_any_free_first && (buf[i0] >= j->kinds || !b->law_first_sym || !b->law_first_sym[buf[i0]])) return NONE;
-    bool trailing_sep = buf[len - 1] == b->tok_sep;
-    JointSpan sp[J_PLACE_BUF_CAP], ps[J_PLACE_BUF_CAP];
-    size_t nt = split_tokens_into(buf, len, b->tok_sep, sp, J_PLACE_BUF_CAP);
-    if (nt == NONE || !nt) return NONE;
-    size_t n_complete = trailing_sep ? nt : nt - 1;
-    const size_t *part = trailing_sep ? NULL : buf + sp[n_complete].off;
-    size_t part_len = trailing_sep ? 0 : sp[n_complete].len, pred = NONE, out_buf[J_PLACE_BUF_CAP];
-    for (size_t s = 0; s < b->n_schema && pred == NONE; s++) {
-        const JointSchema *sc = &b->schema[s];
-        if (!sc->has_law || sc->first_pred_slot == NONE || n_complete < sc->first_pred_slot ||
-            n_complete > sc->n_toks || sc->n_toks > J_PLACE_BUF_CAP) continue;
-        bool match = true;
-        for (size_t t = 0; t < n_complete && match; t++) {
-            const JointSlot *sl = &sc->slot[t];
-            const size_t *w = buf + sp[t].off;
-            size_t wl = sp[t].len;
-            if (sl->is_const) match = span_eq(w, wl, sl->pfx, sl->pfx_len), ps[t] = sp[t];
-            else if (sl->is_keyval)
-                match = has_prefix(w, wl, sl->pfx, sl->pfx_len),
-                ps[t] = (JointSpan){sp[t].off + sl->pfx_len, wl >= sl->pfx_len ? wl - sl->pfx_len : 0};
-            else ps[t] = sp[t];
+    while (p0 < pl->prev_len && pl->prev_buf[p0] == b->tok_sep) p0++;
+    if (i0 == len && p0 == pl->prev_len) return NONE;
+    bool ok1 = i0 < len && buf[i0] < j->kinds && b->law_first_sym && b->law_first_sym[buf[i0]];
+    bool ok2 = p0 < pl->prev_len && pl->prev_buf[p0] < j->kinds && b->law_first_sym && b->law_first_sym[pl->prev_buf[p0]];
+    if (!b->law_any_free_first && !ok1 && !ok2) return NONE;
+    size_t pred = NONE;
+    if (i0 < len && (b->law_any_free_first || ok1)) {
+        bool trailing_sep = buf[len - 1] == b->tok_sep;
+        JointSpan sp[J_PLACE_BUF_CAP], ps[J_PLACE_BUF_CAP];
+        size_t nt = split_tokens_into(buf, len, b->tok_sep, sp, J_PLACE_BUF_CAP);
+        if (nt != NONE && nt) {
+            size_t n_complete = trailing_sep ? nt : nt - 1;
+            const size_t *part = trailing_sep ? NULL : buf + sp[n_complete].off;
+            size_t part_len = trailing_sep ? 0 : sp[n_complete].len, out_buf[J_PLACE_BUF_CAP];
+            for (size_t s = 0; s < b->n_schema && pred == NONE; s++) {
+                const JointSchema *sc = &b->schema[s];
+                if (!sc->has_law || sc->first_pred_slot == NONE || n_complete < sc->first_pred_slot ||
+                    n_complete > sc->n_toks || sc->n_toks > J_PLACE_BUF_CAP) continue;
+                bool match = true;
+                for (size_t t = 0; t < n_complete && match; t++) {
+                    const JointSlot *sl = &sc->slot[t]; const size_t *w = buf + sp[t].off; size_t wl = sp[t].len;
+                    if (sl->is_const) match = span_eq(w, wl, sl->pfx, sl->pfx_len), ps[t] = sp[t];
+                    else if (sl->is_keyval) match = has_prefix(w, wl, sl->pfx, sl->pfx_len),
+                        ps[t] = (JointSpan){sp[t].off + sl->pfx_len, wl >= sl->pfx_len ? wl - sl->pfx_len : 0};
+                    else ps[t] = sp[t];
+                }
+                if (!match) continue;
+                if (n_complete == sc->n_toks) { pred = trailing_sep ? NONE : b->rec_sep; continue; }
+                size_t full_len = 0;
+                if (!compute_slot_prediction(j, sc, n_complete, buf, ps, n_complete, out_buf, J_PLACE_BUF_CAP, &full_len)) continue;
+                if (trailing_sep) { if (full_len) pred = out_buf[0]; }
+                else if (part_len < full_len && has_prefix(out_buf, full_len, part, part_len)) pred = out_buf[part_len];
+                else if (part_len == full_len && has_prefix(out_buf, full_len, part, part_len))
+                    pred = n_complete + 1 < sc->n_toks ? b->tok_sep : b->rec_sep;
+            }
         }
-        if (!match) continue;
-        if (n_complete == sc->n_toks) { pred = trailing_sep ? NONE : b->rec_sep; continue; }
-        size_t full_len = 0;
-        if (!compute_slot_prediction(j, sc, n_complete, buf, ps, n_complete, out_buf, J_PLACE_BUF_CAP, &full_len)) continue;
-        if (trailing_sep) { if (full_len) pred = out_buf[0]; }
-        else if (part_len < full_len && has_prefix(out_buf, full_len, part, part_len)) pred = out_buf[part_len];
-        else if (part_len == full_len && has_prefix(out_buf, full_len, part, part_len))
-            pred = n_complete + 1 < sc->n_toks ? b->tok_sep : b->rec_sep;
+        if (pred == NONE && b->n_tmpl) pred = predict_template_sym(j, buf, len);
     }
-    if (pred == NONE && b->n_tmpl) pred = predict_template_sym(j, buf, len);
+    if (pred == NONE && b->n_tmpl && pl->prev_len && pl->prev_len + 1 + len <= J_PLACE_BUF_CAP) {
+        size_t pair[J_PLACE_BUF_CAP], plen = pl->prev_len + 1 + len;
+        memcpy(pair, pl->prev_buf, pl->prev_len * sizeof *pair);
+        pair[pl->prev_len] = b->rec_sep;
+        if (len) memcpy(pair + pl->prev_len + 1, buf, len * sizeof *pair);
+        pred = predict_template_sym(j, pair, plen);
+    }
     return pred;
 }
 
 /* ---- public API & Knower callbacks ---------------------------------------------------------- */
 
+static void ingest_with_prev(CoupledJoint *j, JointPlace *pl, const size_t *buf, size_t len) {
+    JointBody *b = j->body;
+    ingest_record(j, buf, len);
+    if (pl->prev_len && pl->prev_len + 1 + len <= J_PLACE_BUF_CAP) {
+        size_t pair[J_PLACE_BUF_CAP], plen = pl->prev_len + 1 + len;
+        memcpy(pair, pl->prev_buf, pl->prev_len * sizeof *pair);
+        pair[pl->prev_len] = b->rec_sep;
+        memcpy(pair + pl->prev_len + 1, buf, len * sizeof *pair);
+        ingest_record(j, pair, plen);
+    }
+    if (len <= J_PLACE_BUF_CAP) {
+        pl->prev_buf = room_for(pl->prev_buf, &pl->prev_cap, len, sizeof *pl->prev_buf);
+        memcpy(pl->prev_buf, buf, len * sizeof *pl->prev_buf);
+        pl->prev_len = len;
+    } else pl->prev_len = 0;
+}
+
 static void clear_place_bufs(JointBody *b) {
-    for (size_t p = 0; p < b->n_place; p++) b->place[p].len = 0;
+    for (size_t p = 0; p < b->n_place; p++) b->place[p].len = b->place[p].prev_len = 0;
     free(b->raw_ring), b->raw_ring = NULL, b->raw_len = b->raw_cap = 0;
 }
 
@@ -1877,7 +1899,8 @@ static void replay_all_places(CoupledJoint *j, bool force) {
         }
         for (; i < pl->len; i++) {
             if (pl->buf[i] == b->rec_sep) {
-                if (i > st) ingest_record(j, pl->buf + st, i - st);
+                if (i > st) ingest_with_prev(j, pl, pl->buf + st, i - st);
+                else pl->prev_len = 0;
                 st = i + 1;
             }
         }
@@ -1896,6 +1919,7 @@ void joint_weigh(CoupledJoint *j) {
         if (b->binary_skip) clear_place_bufs(b);
         else if (b->rec_sep != NONE && b->tok_sep != NONE) replay_all_places(j, true);
     }
+    if (b->bp_dirty) bp_weigh(j);
     if (!b->dirty) return;
     b->dirty = false;
     body_clear_laws(b);
@@ -1930,27 +1954,25 @@ void joint_weigh(CoupledJoint *j) {
         if (b->ops[o].kind == ALU_ACTION) lac++;
         else if (b->ops[o].kind != ALU_NONE) la++;
     }
-    j->laws_perm = lp, j->laws_alu = la, j->laws_action = lac, j->settled = (lp + la + lac + b->n_tmpl) > 0;
+    j->laws_perm = lp, j->laws_alu = la, j->laws_action = lac;
+    j->settled = (lp + la + lac + b->n_tmpl + b->bp_n_rules) > 0 || (b->binary_skip && b->bp_seen >= J_BP_MIN_TOT);
     rebuild_law_first_sym(j);
 }
 
 static void joint_enter_cb(void *self, size_t place) {
-    CoupledJoint *j = self;
-    if (!j || !j->body) return;
-    j->body->cur_place = place;
-    (void)place_at(j->body, place);
+    CoupledJoint *j = self; if (!j || !j->body) return;
+    j->body->cur_place = place; (void)place_at(j->body, place);
 }
 
 static void buffer_sym(CoupledJoint *j, size_t sym, bool learn) {
     if (!learn && j->h && j->h->turn_read && *j->h->turn_read) return;
-    JointBody *b = j->body;
-    size_t K = j->kinds;
+    JointBody *b = j->body; size_t K = j->kinds;
     JointPlace *pl = place_at(b, b->cur_place);
+    bp_observe(j, pl, sym, learn);
     if (learn && sym < K) {
+        if (b->bp_dirty && b->bp_seen >= J_BP_MIN_TOT && !(b->bp_seen & (J_BP_CHECK - 1))) bp_weigh(j);
         if (b->pending_pred != NONE) {
-            j->tries++;
-            if (b->pending_pred == sym) j->hits++;
-            b->pending_pred = NONE;
+            j->tries++; if (b->pending_pred == sym) j->hits++; b->pending_pred = NONE;
         }
         if (!b->sym_cnt[sym]++) b->n_seen++;
         if (pl->has_last && pl->last_sym < K) b->pair[pl->last_sym * K + sym]++;
@@ -1960,21 +1982,16 @@ static void buffer_sym(CoupledJoint *j, size_t sym, bool learn) {
         if (b->binary_skip && binder_ready) b->binary_skip = false;
         if (!b->raw_done && b->rec_sep == NONE && !b->binary_skip) {
             size_t pcap = b->n_place > 1 ? J_PLACE_BUF_CAP : J_RAW_CAP;
-            if (pl->len < pcap) {
-                pl->buf = room_for(pl->buf, &pl->cap, pl->len + 1, sizeof *pl->buf);
-                pl->buf[pl->len++] = sym;
-            }
+            if (pl->len < pcap) pl->buf = room_for(pl->buf, &pl->cap, pl->len + 1, sizeof *pl->buf), pl->buf[pl->len++] = sym;
             size_t min_h = b->n_place > 1 ? (J_RAW_CAP << 1) : (J_BYTE_KINDS << 1);
             if (!(j->heard & (j->heard - 1)) && j->heard >= min_h) {
                 discover_delims(j);
                 if (b->binary_skip) clear_place_bufs(b);
                 else if (b->rec_sep != NONE && b->tok_sep != NONE) {
-                    replay_all_places(j, false);
-                    if (b->raw_done && b->dirty) joint_weigh(j);
+                    replay_all_places(j, false); if (b->raw_done && b->dirty) joint_weigh(j);
                 }
             }
-            pl->last_sym = sym, pl->has_last = true;
-            return;
+            pl->last_sym = sym, pl->has_last = true; return;
         }
     }
     pl->last_sym = sym, pl->has_last = true;
@@ -1982,62 +1999,39 @@ static void buffer_sym(CoupledJoint *j, size_t sym, bool learn) {
     if (sym == b->rec_sep) {
         if (learn && pl->len) {
             if (!j->settled) {
-                JointSpan *bsp = NULL;
-                size_t bcap = 0;
-                observe_bind_record(b, K, pl->buf, pl->len, &bsp, &bcap);
-                free(bsp);
+                JointSpan *bsp = NULL; size_t bcap = 0;
+                observe_bind_record(b, K, pl->buf, pl->len, &bsp, &bcap); free(bsp);
                 if (b->bind_sym == NONE || !(j->frames & (J_BYTE_KINDS - 1))) {
                     size_t nb = select_bind_sym(j, b, K);
-                    if (nb != NONE && nb != b->bind_sym) {
-                        b->bind_sym = nb;
-                        body_clear_schemas(b);
-                    }
+                    if (nb != NONE && nb != b->bind_sym) b->bind_sym = nb, body_clear_schemas(b);
                 }
             }
-            ingest_record(j, pl->buf, pl->len);
+            ingest_with_prev(j, pl, pl->buf, pl->len);
             if (b->dirty && (!(j->frames & (j->frames - 1)) || !(j->frames & (J_RAW_CAP - 1)) ||
-                             (j->frames <= (J_FOUR << J_TWO) && !(j->frames & J_TWO))))
-                joint_weigh(j);
-        }
-        pl->len = 0;
-        return;
+                             (j->frames <= (J_FOUR << J_TWO) && !(j->frames & J_TWO)))) joint_weigh(j);
+        } else if (pl->len && pl->len <= J_PLACE_BUF_CAP) {
+            pl->prev_buf = room_for(pl->prev_buf, &pl->prev_cap, pl->len, sizeof *pl->prev_buf);
+            memcpy(pl->prev_buf, pl->buf, pl->len * sizeof *pl->prev_buf); pl->prev_len = pl->len;
+        } else pl->prev_len = 0;
+        pl->len = 0; return;
     }
-    if (pl->len < J_PLACE_BUF_CAP) {
-        pl->buf = room_for(pl->buf, &pl->cap, pl->len + 1, sizeof *pl->buf);
-        pl->buf[pl->len++] = sym;
-    } else {
-        pl->len = 0;
-    }
+    if (pl->len < J_PLACE_BUF_CAP) pl->buf = room_for(pl->buf, &pl->cap, pl->len + 1, sizeof *pl->buf), pl->buf[pl->len++] = sym;
+    else pl->len = 0;
 }
 
 static void joint_hear_cb(void *self, size_t sym) {
     CoupledJoint *j = self;
-    if (!j || !j->enabled || !j->body) return;
-    buffer_sym(j, sym, true);
+    if (j && j->enabled && j->body) buffer_sym(j, sym, !(j->h && j->h->asking));
 }
-
-static void joint_follow_cb(void *self, size_t sym) {
-    CoupledJoint *j = self;
-    if (!j || !j->enabled || !j->body) return;
-    buffer_sym(j, sym, false);
-}
-
-static void joint_heed_cb(void *self, size_t sym) {
-    CoupledJoint *j = self;
-    if (!j || !j->enabled || !j->body) return;
-    buffer_sym(j, sym, false);
-}
-
-static void joint_rest_cb(void *self) {
-    CoupledJoint *j = self;
-    joint_reset(j);
-}
+static void joint_follow_cb(void *self, size_t sym) { CoupledJoint *j = self; if (j && j->enabled && j->body) buffer_sym(j, sym, false); }
+static void joint_heed_cb(void *self, size_t sym) { CoupledJoint *j = self; if (j && j->enabled && j->body) buffer_sym(j, sym, false); }
+static void joint_rest_cb(void *self) { joint_reset(self); }
 
 static bool joint_holds_cb(void *self) {
     CoupledJoint *j = self;
     if (!j || !j->enabled || !j->body || !j->settled) return false;
     if (j->h && j->h->turn_read && *j->h->turn_read) return false;
-    return predict_next_sym(j, j->body->cur_place) != NONE;
+    return predict_next_sym(j, j->body->cur_place) != NONE || bp_predict_tilt(j, j->body->cur_place, NULL, j->kinds);
 }
 
 static bool joint_says_cb(void *self, size_t *tilt, size_t n_sym, size_t *state) {
@@ -2045,13 +2039,15 @@ static bool joint_says_cb(void *self, size_t *tilt, size_t n_sym, size_t *state)
     if (!j || !j->enabled || !j->body || !j->settled) return false;
     if (j->h && j->h->turn_read && *j->h->turn_read) return false;
     size_t pred = predict_next_sym(j, j->body->cur_place);
-    if (pred == NONE || pred >= n_sym) return false;
-    /* Symmetric sharp deterministic tilt (identical across hear/ask/say — BoundaryDuality). */
-    size_t peak = (size_t)1 << HOLD_FRACTION << HOLD_FRACTION;
-    for (size_t x = 0; x < n_sym; x++) tilt[x] = x == pred ? peak : 0;
-    *state = 0;
-    if (!j->h || (!j->h->asking && !j->h->rollout_probe)) j->body->pending_pred = pred;
-    return true;
+    if (pred != NONE && pred < n_sym) {
+        size_t peak = (size_t)1 << HOLD_FRACTION << HOLD_FRACTION;
+        for (size_t x = 0; x < n_sym; x++) tilt[x] = x == pred ? peak : 0;
+        *state = 0;
+        if (!j->h || (!j->h->asking && !j->h->rollout_probe)) j->body->pending_pred = pred;
+        return true;
+    }
+    if (bp_predict_tilt(j, j->body->cur_place, tilt, n_sym)) { *state = 0; return true; }
+    return false;
 }
 
 static bool joint_says_at_cb(void *self, size_t place, size_t *tilt, size_t n_sym, size_t *state) {
@@ -2059,11 +2055,13 @@ static bool joint_says_at_cb(void *self, size_t place, size_t *tilt, size_t n_sy
     if (!j || !j->enabled || !j->body || !j->settled) return false;
     if (j->h && j->h->asking && j->h->turn_read && *j->h->turn_read) return false;
     size_t pred = predict_next_sym(j, place);
-    if (pred == NONE || pred >= n_sym) return false;
-    size_t peak = (size_t)1 << HOLD_FRACTION << HOLD_FRACTION;
-    for (size_t x = 0; x < n_sym; x++) tilt[x] = x == pred ? peak : 0;
-    *state = 0;
-    return true;
+    if (pred != NONE && pred < n_sym) {
+        size_t peak = (size_t)1 << HOLD_FRACTION << HOLD_FRACTION;
+        for (size_t x = 0; x < n_sym; x++) tilt[x] = x == pred ? peak : 0;
+        *state = 0; return true;
+    }
+    if (bp_predict_tilt(j, place, tilt, n_sym)) { *state = 0; return true; }
+    return false;
 }
 
 void joint_init(CoupledJoint *j, Holarchy *h, size_t kinds) {
@@ -2083,36 +2081,63 @@ void joint_free(CoupledJoint *j) {
     if (!j) return;
     JointBody *b = j->body;
     if (b) {
-        body_clear_schemas(b);
-        for (size_t p = 0; p < b->n_place; p++) free(b->place[p].buf);
-        free(b->place);
-        free(b->sym_cnt), free(b->pair), free(b->bind_in), free(b->bind_edge);
+        body_clear_schemas(b), bp_free_blocks(b);
+        for (size_t p = 0; p < b->n_place; p++) free(b->place[p].buf), free(b->place[p].prev_buf);
+        free(b->place), free(b->sym_cnt), free(b->pair), free(b->bind_in), free(b->bind_edge);
         free(b->bind_standalone), free(b->bind_kv_recs), free(b->bind_rec_hits);
         free(b->raw_ring), free(b->law_first_sym), free(b->tmpl_sep);
-        prerequisites_free(&b->guard_law);
-        recent_free(&b->guard_recent);
-        free(b);
+        prerequisites_free(&b->guard_law), recent_free(&b->guard_recent), free(b);
     }
     *j = (CoupledJoint){0};
 }
-
 void joint_reset(CoupledJoint *j) {
     if (!j || !j->body) return;
-    JointBody *b = j->body;
-    b->pending_pred = NONE;
-    if (b->cur_place < b->n_place) b->place[b->cur_place].len = 0, b->place[b->cur_place].has_last = false;
+    JointBody *b = j->body; b->pending_pred = NONE;
+    if (b->cur_place < b->n_place) {
+        JointPlace *pl = &b->place[b->cur_place];
+        pl->len = pl->prev_len = pl->bp_len = 0, pl->has_last = false;
+    }
 }
-
 Knower joint_knower(CoupledJoint *j) {
     return (Knower){.self = j, .hear = joint_hear_cb, .follow = joint_follow_cb, .rest = joint_rest_cb,
                     .says = joint_says_cb, .beside = false, .hers = true, .heed = joint_heed_cb,
                     .enter = joint_enter_cb, .holds = joint_holds_cb, .says_at = joint_says_at_cb};
 }
-
 static void io_words(Io *io, size_t **ptr, size_t *n) {
-    io_size(io, n);
-    if (!io->out) free(*ptr), *ptr = NULL;
-    if (*n) io_fixed(io, ptr, *n, sizeof **ptr);
+    io_size(io, n); if (!io->out) free(*ptr), *ptr = NULL; if (*n) io_fixed(io, ptr, *n, sizeof **ptr);
+}
+static void io_block(Io *io, Block *blk) {
+    io_size(io, &blk->w);
+    if (!io->out) free(blk->plane), blk->plane = NULL, blk->cap = blk->w;
+    if (blk->w) io_fixed(io, &blk->plane, blk->w, sizeof *blk->plane);
+}
+static void joint_io_ext(Io *io, CoupledJoint *j) {
+    JointBody *b = j->body;
+    if (io->out) {
+        bool any = b->bp_seen > 0;
+        for (size_t p = 0; p < b->n_place && !any; p++) any = b->place[p].prev_len > 0 || b->place[p].bp_len > 0;
+        if (!any) return;
+        io_word(io, "jext");
+    } else {
+        fpos_t pos; char peek[sizeof "jext"];
+        if (fgetpos(io->file, &pos)) return;
+        size_t got = fread(peek, 1, sizeof peek, io->file);
+        if (got != sizeof peek || memcmp(peek, "jext", sizeof peek)) { clearerr(io->file), (void)fsetpos(io->file, &pos); return; }
+    }
+    for (size_t p = 0; p < b->n_place; p++) {
+        io_words(io, &b->place[p].prev_buf, &b->place[p].prev_len);
+        if (!io->out) b->place[p].prev_cap = b->place[p].prev_len;
+        io_size(io, &b->place[p].bp_len);
+        io_bytes(io, b->place[p].bp_ring, sizeof b->place[p].bp_ring);
+    }
+    io_size(io, &b->bp_seen), io_size(io, &b->bp_n_rules), io_bool(io, &b->bp_dirty);
+    io_bytes(io, b->bp_bit_one, sizeof b->bp_bit_one);
+    io_bytes(io, b->bp_rule, sizeof b->bp_rule), io_bytes(io, b->bp_nib_rule, sizeof b->bp_nib_rule);
+    for (size_t k = 0; k < CHAR_BIT; k++) {
+        io_block(io, &b->bp_eq[k]), io_block(io, &b->bp_ne[k]);
+        for (size_t bi = 0; bi < J_BP_CTX_BLKS; bi++) io_block(io, &b->bp_ctx_one[k][bi]), io_block(io, &b->bp_ctx_zero[k][bi]);
+    }
+    for (size_t nh = 0; nh < J_TWO; nh++) io_block(io, &b->bp_nib_hit[nh]), io_block(io, &b->bp_nib_miss[nh]);
 }
 
 void joint_io(Io *io, CoupledJoint *j) {
@@ -2149,7 +2174,7 @@ void joint_io(Io *io, CoupledJoint *j) {
     size_t np = b->n_place;
     io_size(io, &np);
     if (!io->out) {
-        for (size_t p = 0; p < b->n_place; p++) free(b->place[p].buf);
+        for (size_t p = 0; p < b->n_place; p++) free(b->place[p].buf), free(b->place[p].prev_buf);
         free(b->place), b->place = NULL, b->n_place = b->place_cap = 0;
         if (np) b->place = nought(np, sizeof *b->place), b->n_place = b->place_cap = np;
     }
@@ -2186,59 +2211,44 @@ void joint_io(Io *io, CoupledJoint *j) {
             io_fixed(io, &rc->tok, sc->n_toks, sizeof *rc->tok);
         }
     }
+    if (!io->out) bp_free_blocks(b);
+    joint_io_ext(io, j);
     if (!io->out && b->raw_done && b->n_schema) {
         bool was_dirty = b->dirty, was_settled = j->settled;
         size_t lp = j->laws_perm, la = j->laws_alu, lac = j->laws_action;
         b->dirty = true;
         joint_weigh(j);
-        b->dirty = was_dirty, j->settled = was_settled || b->n_tmpl > 0;
+        b->dirty = was_dirty, j->settled = was_settled || b->n_tmpl > 0 || b->bp_n_rules > 0;
         j->laws_perm = lp, j->laws_alu = la, j->laws_action = lac;
     }
     if (!io->out) rebuild_law_first_sym(j);
 }
 
 void joint_snap_take(const CoupledJoint *j, JointSnap *snap) {
-    *snap = (JointSnap){0};
-    if (!j || !j->body) return;
-    const JointBody *b = j->body;
-    JointSnapBody *sb = nought(1, sizeof *sb);
-    sb->cur_place = b->cur_place;
-    sb->pending_pred = b->pending_pred;
-    sb->hits = j->hits;
-    sb->tries = j->tries;
+    *snap = (JointSnap){0}; if (!j || !j->body) return;
+    const JointBody *b = j->body; JointSnapBody *sb = nought(1, sizeof *sb);
+    sb->cur_place = b->cur_place, sb->pending_pred = b->pending_pred, sb->hits = j->hits, sb->tries = j->tries;
     if (b->cur_place < b->n_place) {
         const JointPlace *pl = &b->place[b->cur_place];
-        sb->active_len = pl->len;
-        sb->active_buf = dup_words(pl->buf, pl->len);
-        sb->last_sym = pl->last_sym;
-        sb->has_last = pl->has_last;
+        sb->active_len = pl->len, sb->active_buf = dup_words(pl->buf, pl->len);
+        sb->prev_len = pl->prev_len, sb->prev_buf = dup_words(pl->prev_buf, pl->prev_len);
+        sb->last_sym = pl->last_sym, sb->has_last = pl->has_last, sb->bp_len = pl->bp_len;
+        memcpy(sb->bp_ring, pl->bp_ring, sizeof sb->bp_ring);
     }
     snap->body = sb;
 }
-
 void joint_snap_restore(CoupledJoint *j, const JointSnap *snap) {
     if (!j || !j->body || !snap || !snap->body) return;
-    JointBody *b = j->body;
-    const JointSnapBody *sb = snap->body;
-    b->cur_place = sb->cur_place;
-    b->pending_pred = sb->pending_pred;
-    j->hits = sb->hits;
-    j->tries = sb->tries;
+    JointBody *b = j->body; const JointSnapBody *sb = snap->body;
+    b->cur_place = sb->cur_place, b->pending_pred = sb->pending_pred, j->hits = sb->hits, j->tries = sb->tries;
     JointPlace *pl = place_at(b, sb->cur_place);
-    if (sb->active_len) {
-        pl->buf = room_for(pl->buf, &pl->cap, sb->active_len, sizeof *pl->buf);
-        memcpy(pl->buf, sb->active_buf, sb->active_len * sizeof *pl->buf);
-    }
-    pl->len = sb->active_len;
-    pl->last_sym = sb->last_sym;
-    pl->has_last = sb->has_last;
+    if (sb->active_len) pl->buf = room_for(pl->buf, &pl->cap, sb->active_len, sizeof *pl->buf), memcpy(pl->buf, sb->active_buf, sb->active_len * sizeof *pl->buf);
+    if (sb->prev_len) pl->prev_buf = room_for(pl->prev_buf, &pl->prev_cap, sb->prev_len, sizeof *pl->prev_buf), memcpy(pl->prev_buf, sb->prev_buf, sb->prev_len * sizeof *pl->prev_buf);
+    pl->len = sb->active_len, pl->prev_len = sb->prev_len, pl->last_sym = sb->last_sym, pl->has_last = sb->has_last, pl->bp_len = sb->bp_len;
+    memcpy(pl->bp_ring, sb->bp_ring, sizeof pl->bp_ring);
 }
-
 void joint_snap_free(JointSnap *snap) {
     if (!snap) return;
-    if (snap->body) {
-        free(snap->body->active_buf);
-        free(snap->body);
-    }
+    if (snap->body) free(snap->body->active_buf), free(snap->body->prev_buf), free(snap->body);
     *snap = (JointSnap){0};
 }

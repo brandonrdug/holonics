@@ -1550,67 +1550,50 @@ typedef struct {
     ObligationLedger led;
 } AthenaRolloutSnap;
 
-static void row_snap_save(size_t **dst, size_t *cap, const Row *r) {
-    if (!r->n) return;
-    *dst = room_for(*dst, cap, r->n, sizeof **dst);
-    memcpy(*dst, r->at, r->n * sizeof **dst);
+static void buf_snap_copy(void **dst, size_t *cap, const void *src, size_t n, size_t esz) {
+    if (!n || !src) return;
+    *dst = room_for(*dst, cap, n, esz);
+    memcpy(*dst, src, n * esz);
 }
-
-static void row_snap_load(Row *r, const size_t *src, size_t n) {
-    r->n = n;
-    if (!n) return;
-    r->at = room_for(r->at, &r->cap, n, sizeof *r->at);
-    memcpy(r->at, src, n * sizeof *r->at);
+static void row_snap_save(size_t **dst, size_t *cap, const Row *r) { buf_snap_copy((void **)dst, cap, r->at, r->n, sizeof **dst); }
+static void row_snap_load(Row *r, const size_t *src, size_t n) { r->n = n; buf_snap_copy((void **)&r->at, &r->cap, src, n, sizeof *r->at); }
+static void bf_snap_save(span **dst, size_t *cap, const BitField *b) { buf_snap_copy((void **)dst, cap, b->w, b->words, sizeof **dst); }
+static void bf_snap_load(BitField *b, const span *src, size_t words) {
+    bf_clear(b);
+    if (words && src) { b->words = words; buf_snap_copy((void **)&b->w, &b->cap, src, words, sizeof *b->w); }
 }
 
 static void stretch_snap_save(StretchSnap *d, const Stretch *s) {
     d->head = *s;
-    if (s->ring && s->ring_cap) {
-        d->ring = room_for(d->ring, &d->ring_cap, s->ring_cap, sizeof *d->ring);
-        memcpy(d->ring, s->ring, s->ring_cap * sizeof *d->ring);
-    }
-    if (s->node && s->n_node) {
-        d->node = room_for(d->node, &d->node_cap, s->n_node, sizeof *d->node);
-        memcpy(d->node, s->node, s->n_node * sizeof *d->node);
-    }
+    buf_snap_copy((void **)&d->ring, &d->ring_cap, s->ring, s->ring_cap, sizeof *d->ring);
+    buf_snap_copy((void **)&d->node, &d->node_cap, s->node, s->n_node, sizeof *d->node);
 }
 
 static void stretch_snap_load(const StretchSnap *d, Stretch *s) {
-    size_t *r = s->ring, rcap = s->ring_cap;
+    size_t *r = s->ring, rcap = s->ring_cap, ncap = s->node_cap;
     Held *nd = s->node;
-    size_t ncap = s->node_cap;
-    *s = d->head;
-    s->ring = r, s->ring_cap = rcap, s->node = nd, s->node_cap = ncap;
-    if (d->head.ring && d->head.ring_cap) {
-        s->ring = room_for(s->ring, &s->ring_cap, d->head.ring_cap, sizeof *s->ring);
-        memcpy(s->ring, d->ring, d->head.ring_cap * sizeof *s->ring);
-    }
-    if (d->head.node && d->head.n_node) {
-        s->node = room_for(s->node, &s->node_cap, d->head.n_node, sizeof *s->node);
-        memcpy(s->node, d->node, d->head.n_node * sizeof *s->node);
-    }
+    *s = d->head, s->ring = r, s->ring_cap = rcap, s->node = nd, s->node_cap = ncap;
+    if (d->head.ring) buf_snap_copy((void **)&s->ring, &s->ring_cap, d->ring, d->head.ring_cap, sizeof *s->ring);
+    if (d->head.node) buf_snap_copy((void **)&s->node, &s->node_cap, d->node, d->head.n_node, sizeof *s->node);
 }
 
 static void wave_snap_save(WaveSnap *w, const Simplex *s) {
-    w->act_len = s->act_len, w->prev_len = s->prev_len, w->chain_len = s->chain_len;
-    w->n_places = s->n_places, w->remainder = s->remainder;
-    w->most_flow = s->most_flow, w->heard_flow = s->heard_flow, w->flow_valid = s->flow_valid;
+    w->act_len = s->act_len, w->prev_len = s->prev_len, w->chain_len = s->chain_len, w->n_places = s->n_places;
+    w->remainder = s->remainder, w->most_flow = s->most_flow, w->heard_flow = s->heard_flow, w->flow_valid = s->flow_valid;
     if (s->act_len) {
         size_t oc = w->act_cap;
-        w->act = room_for(w->act, &w->act_cap, s->act_len, sizeof *w->act);
+        buf_snap_copy((void **)&w->act, &w->act_cap, s->act_list, s->act_len, sizeof *w->act);
         if (w->act_cap != oc) w->act_w = resized(w->act_w, w->act_cap, sizeof *w->act_w);
-        memcpy(w->act, s->act_list, s->act_len * sizeof *w->act);
         for (size_t i = 0; i < s->act_len; i++) w->act_w[i] = s->v_wave ? s->v_wave[s->act_list[i]] : 0;
     }
     if (s->prev_len) {
         size_t oc = w->prev_cap;
-        w->prev = room_for(w->prev, &w->prev_cap, s->prev_len, sizeof *w->prev);
+        buf_snap_copy((void **)&w->prev, &w->prev_cap, s->prev_list, s->prev_len, sizeof *w->prev);
         if (w->prev_cap != oc) w->prev_w = resized(w->prev_w, w->prev_cap, sizeof *w->prev_w);
-        memcpy(w->prev, s->prev_list, s->prev_len * sizeof *w->prev);
         for (size_t i = 0; i < s->prev_len; i++) w->prev_w[i] = s->prev_wave ? s->prev_wave[s->prev_list[i]] : 0;
     }
-    if (s->chain_len) { w->chain = room_for(w->chain, &w->chain_cap, s->chain_len, sizeof *w->chain); memcpy(w->chain, s->chain, s->chain_len * sizeof *w->chain); }
-    if (s->n_places) { w->places = room_for(w->places, &w->places_cap, s->n_places, sizeof *w->places); memcpy(w->places, s->places, s->n_places * sizeof *w->places); }
+    buf_snap_copy((void **)&w->chain, &w->chain_cap, s->chain, s->chain_len, sizeof *w->chain);
+    buf_snap_copy((void **)&w->places, &w->places_cap, s->places, s->n_places, sizeof *w->places);
     if (w->n_st != s->n_stretch) {
         for (size_t j = 0; j < w->n_st; j++) free(w->st[j].ring), free(w->st[j].node);
         free(w->st), w->st = s->n_stretch ? nought(s->n_stretch, sizeof *w->st) : NULL, w->n_st = s->n_stretch;
@@ -1619,43 +1602,22 @@ static void wave_snap_save(WaveSnap *w, const Simplex *s) {
 }
 
 static void bf_unset_bit(BitField *b, size_t idx) {
-    size_t wi = idx / SPAN_PLACES;
-    if (wi < b->words) b->w[wi] &= ~((span)1 << (idx % SPAN_PLACES));
+    if (idx / SPAN_PLACES < b->words) b->w[idx / SPAN_PLACES] &= ~((span)1 << (idx % SPAN_PLACES));
 }
 
 static void wave_snap_load(const WaveSnap *w, Simplex *s) {
-    for (size_t i = 0; i < s->act_len; i++) {
-        bf_unset_bit(&s->act_v, s->act_list[i]);
-        if (s->v_wave) s->v_wave[s->act_list[i]] = 0;
-    }
-    for (size_t i = 0; i < s->prev_len; i++) {
-        bf_unset_bit(&s->prev_act_v, s->prev_list[i]);
-        if (s->prev_wave) s->prev_wave[s->prev_list[i]] = 0;
-    }
-    if (w->act_len) {
-        s->act_list = room_for(s->act_list, &s->act_cap, w->act_len, sizeof *s->act_list);
-        memcpy(s->act_list, w->act, w->act_len * sizeof *s->act_list);
-        for (size_t i = 0; i < w->act_len; i++) {
-            bf_set(&s->act_v, w->act[i]);
-            if (s->v_wave) s->v_wave[w->act[i]] = w->act_w[i];
-        }
-    }
-    if (w->prev_len) {
-        s->prev_list = room_for(s->prev_list, &s->prev_cap, w->prev_len, sizeof *s->prev_list);
-        memcpy(s->prev_list, w->prev, w->prev_len * sizeof *s->prev_list);
-        for (size_t i = 0; i < w->prev_len; i++) {
-            bf_set(&s->prev_act_v, w->prev[i]);
-            if (s->prev_wave) s->prev_wave[w->prev[i]] = w->prev_w[i];
-        }
-    }
-    if (w->chain_len) { s->chain = room_for(s->chain, &s->chain_cap, w->chain_len, sizeof *s->chain); memcpy(s->chain, w->chain, w->chain_len * sizeof *s->chain); }
-    if (w->n_places) { s->places = room_for(s->places, &s->places_cap, w->n_places, sizeof *s->places); memcpy(s->places, w->places, w->n_places * sizeof *s->places); }
+    for (size_t i = 0; i < s->act_len; i++) { bf_unset_bit(&s->act_v, s->act_list[i]); if (s->v_wave) s->v_wave[s->act_list[i]] = 0; }
+    for (size_t i = 0; i < s->prev_len; i++) { bf_unset_bit(&s->prev_act_v, s->prev_list[i]); if (s->prev_wave) s->prev_wave[s->prev_list[i]] = 0; }
+    buf_snap_copy((void **)&s->act_list, &s->act_cap, w->act, w->act_len, sizeof *s->act_list);
+    for (size_t i = 0; i < w->act_len; i++) { bf_set(&s->act_v, w->act[i]); if (s->v_wave) s->v_wave[w->act[i]] = w->act_w[i]; }
+    buf_snap_copy((void **)&s->prev_list, &s->prev_cap, w->prev, w->prev_len, sizeof *s->prev_list);
+    for (size_t i = 0; i < w->prev_len; i++) { bf_set(&s->prev_act_v, w->prev[i]); if (s->prev_wave) s->prev_wave[w->prev[i]] = w->prev_w[i]; }
+    buf_snap_copy((void **)&s->chain, &s->chain_cap, w->chain, w->chain_len, sizeof *s->chain);
+    buf_snap_copy((void **)&s->places, &s->places_cap, w->places, w->n_places, sizeof *s->places);
     for (size_t j = 0; j < w->n_st && j < s->n_stretch; j++) stretch_snap_load(&w->st[j], &s->stretch[j]);
     for (size_t j = 0; j < s->n_lent; j++) s->lent[j].len = 0, s->lent[j].total = 0, s->lent[j].held = 0, s->lent[j].escape = false;
-    s->n_told = 0;
-    s->act_len = w->act_len, s->prev_len = w->prev_len, s->chain_len = w->chain_len;
-    s->n_places = w->n_places, s->remainder = w->remainder;
-    s->most_flow = w->most_flow, s->heard_flow = w->heard_flow, s->flow_valid = false;
+    s->n_told = 0, s->act_len = w->act_len, s->prev_len = w->prev_len, s->chain_len = w->chain_len;
+    s->n_places = w->n_places, s->remainder = w->remainder, s->most_flow = w->most_flow, s->heard_flow = w->heard_flow, s->flow_valid = false;
 }
 
 static void wave_snap_free(WaveSnap *w) {
@@ -1666,12 +1628,8 @@ static void wave_snap_free(WaveSnap *w) {
 static void led_copy(ObligationLedger *dst, const ObligationLedger *src) {
     RelObligation *buf = dst->rel;
     size_t cap = dst->rel_cap;
-    *dst = *src;
-    dst->rel = buf, dst->rel_cap = cap;
-    if (src->n_rel) {
-        dst->rel = room_for(dst->rel, &dst->rel_cap, src->n_rel, sizeof *dst->rel);
-        memcpy(dst->rel, src->rel, src->n_rel * sizeof *dst->rel);
-    }
+    *dst = *src, dst->rel = buf, dst->rel_cap = cap;
+    buf_snap_copy((void **)&dst->rel, &dst->rel_cap, src->rel, src->n_rel, sizeof *dst->rel);
 }
 
 static void athena_snap_save_full(AthenaRolloutSnap *sn, const Athena *a, const ObligationLedger *led, const PinStack *ps) {
@@ -1685,107 +1643,66 @@ static void athena_snap_save_full(AthenaRolloutSnap *sn, const Athena *a, const 
     for (size_t k = 0; k < h->n; k++) wave_snap_save(&sn->lv[k], &h->lv[k].m), sn->lv_run[k] = h->lv[k].places[h->here];
     wave_snap_save(&sn->coset_w, &h->coset_m), wave_snap_save(&sn->quot_w, &r->quot_m);
     sn->coset_last = h->coset_last, sn->last_unit = h->last_unit, sn->say_began = h->say_began;
-    sn->prompt_anchored = r->prompt_anchored, sn->target_dirty = r->target_dirty;
-    sn->target_unit = r->target_unit, sn->close_unit = r->close_unit, sn->target_cert_q16 = r->target_cert_q16, sn->last_sheet = r->last_sheet;
+    sn->prompt_anchored = r->prompt_anchored, sn->target_dirty = r->target_dirty, sn->target_unit = r->target_unit;
+    sn->close_unit = r->close_unit, sn->target_cert_q16 = r->target_cert_q16, sn->last_sheet = r->last_sheet;
     sn->up_w_low = r->up_w_low, sn->up_w_ord = r->up_w_ord, sn->up_w_str = r->up_w_str;
     if (r->n_sheets && r->mu_unit) {
-        if (sn->n_sheets != r->n_sheets) {
-            free(sn->mu_unit), free(sn->mu_prompt);
-            sn->mu_unit = nought(r->n_sheets, sizeof *sn->mu_unit);
-            sn->mu_prompt = nought(r->n_sheets, sizeof *sn->mu_prompt);
-            sn->n_sheets = r->n_sheets;
-        }
+        if (sn->n_sheets != r->n_sheets) free(sn->mu_unit), free(sn->mu_prompt), sn->mu_unit = nought(r->n_sheets, sizeof *sn->mu_unit), sn->mu_prompt = nought(r->n_sheets, sizeof *sn->mu_prompt), sn->n_sheets = r->n_sheets;
         memcpy(sn->mu_unit, r->mu_unit, r->n_sheets * sizeof *sn->mu_unit);
-        if (r->mu_prompt) memcpy(sn->mu_prompt, r->mu_prompt, r->n_sheets * sizeof *sn->mu_prompt);
+        if (r->mu_prompt) memcpy(sn->mu_prompt, r->mu_prompt, r->n_sheets * sizeof *r->mu_prompt);
     }
     if (r->n_macro && r->mu_macro) {
-        if (sn->n_macro != r->n_macro) {
-            free(sn->mu_macro), free(sn->mu_macro_prompt);
-            sn->mu_macro = nought(r->n_macro, sizeof *sn->mu_macro);
-            sn->mu_macro_prompt = nought(r->n_macro, sizeof *sn->mu_macro_prompt);
-            sn->n_macro = r->n_macro;
-        }
+        if (sn->n_macro != r->n_macro) free(sn->mu_macro), free(sn->mu_macro_prompt), sn->mu_macro = nought(r->n_macro, sizeof *sn->mu_macro), sn->mu_macro_prompt = nought(r->n_macro, sizeof *sn->mu_macro_prompt), sn->n_macro = r->n_macro;
         memcpy(sn->mu_macro, r->mu_macro, r->n_macro * sizeof *sn->mu_macro);
-        if (r->mu_macro_prompt) memcpy(sn->mu_macro_prompt, r->mu_macro_prompt, r->n_macro * sizeof *sn->mu_macro_prompt);
+        if (r->mu_macro_prompt) memcpy(sn->mu_macro_prompt, r->mu_macro_prompt, r->n_macro * sizeof *r->mu_macro_prompt);
     }
     sn->ep_len = r->ep_len;
-    if (r->ep_len) { sn->ep_units = room_for(sn->ep_units, &sn->ep_cap, r->ep_len, sizeof *sn->ep_units); memcpy(sn->ep_units, r->ep_units, r->ep_len * sizeof *sn->ep_units); }
+    buf_snap_copy((void **)&sn->ep_units, &sn->ep_cap, r->ep_units, r->ep_len, sizeof *sn->ep_units);
     if (h->places && h->here < h->n_places) {
         const Lendings *ld = &h->places[h->here];
         sn->n_lend = ld->n_lending;
-        if (ld->n_lending) {
-            sn->lend_at = room_for(sn->lend_at, &sn->lend_cap, ld->n_lending, sizeof *sn->lend_at);
-            for (size_t j = 0; j < ld->n_lending; j++) sn->lend_at[j] = ld->lending[j].at;
-        }
+        if (ld->n_lending) { sn->lend_at = room_for(sn->lend_at, &sn->lend_cap, ld->n_lending, sizeof *sn->lend_at); for (size_t j = 0; j < ld->n_lending; j++) sn->lend_at[j] = ld->lending[j].at; }
     } else sn->n_lend = 0;
     if (!a->made.bare && a->cs.n_place && a->cs.here < a->cs.n_place) {
         const Word *cw = &a->cs.place[a->cs.here];
         sn->cs_n_word = cw->n_word, sn->cs_clock = cw->clock;
-        if (cw->n_word) { sn->cs_word = room_for(sn->cs_word, &sn->cs_word_cap, cw->n_word, sizeof *sn->cs_word); memcpy(sn->cs_word, cw->word, cw->n_word * sizeof *sn->cs_word); }
+        buf_snap_copy((void **)&sn->cs_word, &sn->cs_word_cap, cw->word, cw->n_word, sizeof *sn->cs_word);
     }
     if (!a->made.bare && a->st.n_place && a->st.here < a->st.n_place) {
         const Course *cp = &a->st.place[a->st.here];
         sn->st_n_line = cp->n_line, sn->st_prop = cp->proposed, sn->st_pred = cp->prediction, sn->st_pos = cp->position;
-        if (cp->n_line && cp->line) {
-            sn->st_line = room_for(sn->st_line, &sn->st_line_cap, cp->n_line, sizeof *sn->st_line);
-            memcpy(sn->st_line, cp->line, cp->n_line * sizeof *sn->st_line);
-        }
+        buf_snap_copy((void **)&sn->st_line, &sn->st_line_cap, cp->line, cp->n_line, sizeof *sn->st_line);
     }
     if (a->made.bound && a->reg.n_reach && a->reg.here < a->reg.n_reach) {
         const Reach *g = &a->reg.reach[a->reg.here];
         sn->reg.valid = true, sn->reg.head = *g, sn->reg.published = a->reg.published;
-        row_snap_save(&sn->reg.hist, &sn->reg.hist_cap, &g->hist);
-        row_snap_save(&sn->reg.regs, &sn->reg.regs_cap, &g->regs);
-        row_snap_save(&sn->reg.stretch, &sn->reg.stretch_cap, &g->stretch);
-        row_snap_save(&sn->reg.text, &sn->reg.text_cap, &g->text);
-        row_snap_save(&sn->reg.begun, &sn->reg.begun_cap, &g->begun);
-        if (g->own.words && g->own.w) {
-            sn->reg.own = room_for(sn->reg.own, &sn->reg.own_cap, g->own.words, sizeof *sn->reg.own);
-            memcpy(sn->reg.own, g->own.w, g->own.words * sizeof *sn->reg.own);
-        }
-        if (g->recent.n && g->recent.at) {
-            sn->reg.recent_at = room_for(sn->reg.recent_at, &sn->reg.recent_at_cap, g->recent.n, sizeof *sn->reg.recent_at);
-            memcpy(sn->reg.recent_at, g->recent.at, g->recent.n * sizeof *sn->reg.recent_at);
-        }
-        if (g->recent.bits.words && g->recent.bits.w) {
-            sn->reg.recent_bits = room_for(sn->reg.recent_bits, &sn->reg.recent_bits_cap, g->recent.bits.words, sizeof *sn->reg.recent_bits);
-            memcpy(sn->reg.recent_bits, g->recent.bits.w, g->recent.bits.words * sizeof *sn->reg.recent_bits);
-        }
-        if (g->recent.spare.words && g->recent.spare.w) {
-            sn->reg.recent_spare = room_for(sn->reg.recent_spare, &sn->reg.recent_spare_cap, g->recent.spare.words, sizeof *sn->reg.recent_spare);
-            memcpy(sn->reg.recent_spare, g->recent.spare.w, g->recent.spare.words * sizeof *sn->reg.recent_spare);
-        }
+        row_snap_save(&sn->reg.hist, &sn->reg.hist_cap, &g->hist), row_snap_save(&sn->reg.regs, &sn->reg.regs_cap, &g->regs);
+        row_snap_save(&sn->reg.stretch, &sn->reg.stretch_cap, &g->stretch), row_snap_save(&sn->reg.text, &sn->reg.text_cap, &g->text);
+        row_snap_save(&sn->reg.begun, &sn->reg.begun_cap, &g->begun), bf_snap_save(&sn->reg.own, &sn->reg.own_cap, &g->own);
+        buf_snap_copy((void **)&sn->reg.recent_at, &sn->reg.recent_at_cap, g->recent.at, g->recent.n, sizeof *sn->reg.recent_at);
+        bf_snap_save(&sn->reg.recent_bits, &sn->reg.recent_bits_cap, &g->recent.bits);
+        bf_snap_save(&sn->reg.recent_spare, &sn->reg.recent_spare_cap, &g->recent.spare);
     } else sn->reg.valid = false;
-    joint_snap_free(&sn->joint);
-    joint_snap_take(&a->joint, &sn->joint);
-    if (ps) {
-        if (!sn->pins.body) pin_stack_init(&sn->pins);
-        pin_stack_copy(&sn->pins, ps);
-        sn->has_pins = true;
-    } else sn->has_pins = false;
+    joint_snap_free(&sn->joint), joint_snap_take(&a->joint, &sn->joint);
+    if (ps) { if (!sn->pins.body) pin_stack_init(&sn->pins); pin_stack_copy(&sn->pins, ps); sn->has_pins = true; } else sn->has_pins = false;
     if (led) led_copy(&sn->led, led);
 }
 
-static void athena_snap_save(AthenaRolloutSnap *sn, const Athena *a, const ObligationLedger *led) {
-    athena_snap_save_full(sn, a, led, NULL);
-}
+static void athena_snap_save(AthenaRolloutSnap *sn, const Athena *a, const ObligationLedger *led) { athena_snap_save_full(sn, a, led, NULL); }
 
 static void athena_snap_load_full(AthenaRolloutSnap *sn, Athena *a, ObligationLedger *led, PinStack *ps) {
     Holarchy *h = &a->h;
     FiberedResonance *r = &h->res;
     runs_undo_rollback(&sn->runs_undo, h);
     for (size_t k = 0; k < sn->n_lv && k < h->n; k++) {
-        wave_snap_load(&sn->lv[k], &h->lv[k].m);
-        h->lv[k].places[h->here] = sn->lv_run[k];
-        h->lv[k].at = sn->lv_run[k].at, h->lv[k].held = sn->lv_run[k].held;
-        h->lv[k].prev = sn->lv_run[k].prev, h->lv[k].turned = sn->lv_run[k].turned;
+        wave_snap_load(&sn->lv[k], &h->lv[k].m), h->lv[k].places[h->here] = sn->lv_run[k];
+        h->lv[k].at = sn->lv_run[k].at, h->lv[k].held = sn->lv_run[k].held, h->lv[k].prev = sn->lv_run[k].prev, h->lv[k].turned = sn->lv_run[k].turned;
     }
     wave_snap_load(&sn->coset_w, &h->coset_m), wave_snap_load(&sn->quot_w, &r->quot_m);
     h->coset_last = sn->coset_last, h->last_unit = sn->last_unit, h->say_began = sn->say_began;
-    r->prompt_anchored = sn->prompt_anchored, r->target_dirty = sn->target_dirty;
-    r->target_unit = sn->target_unit, r->close_unit = sn->close_unit, r->target_cert_q16 = sn->target_cert_q16, r->last_sheet = sn->last_sheet;
-    r->up_w_low = sn->up_w_low, r->up_w_ord = sn->up_w_ord, r->up_w_str = sn->up_w_str;
-    r->up_cached = false, r->last_up_active = false;
+    r->prompt_anchored = sn->prompt_anchored, r->target_dirty = sn->target_dirty, r->target_unit = sn->target_unit;
+    r->close_unit = sn->close_unit, r->target_cert_q16 = sn->target_cert_q16, r->last_sheet = sn->last_sheet;
+    r->up_w_low = sn->up_w_low, r->up_w_ord = sn->up_w_ord, r->up_w_str = sn->up_w_str, r->up_cached = false, r->last_up_active = false;
     if (sn->n_sheets && sn->n_sheets == r->n_sheets && r->mu_unit) {
         memcpy(r->mu_unit, sn->mu_unit, sn->n_sheets * sizeof *r->mu_unit);
         if (r->mu_live) memcpy(r->mu_live, sn->mu_unit, sn->n_sheets * sizeof *r->mu_live);
@@ -1796,66 +1713,33 @@ static void athena_snap_load_full(AthenaRolloutSnap *sn, Athena *a, ObligationLe
         if (r->mu_macro_prompt && sn->mu_macro_prompt) memcpy(r->mu_macro_prompt, sn->mu_macro_prompt, sn->n_macro * sizeof *r->mu_macro_prompt);
     }
     r->ep_len = sn->ep_len;
-    if (sn->ep_len) { r->ep_units = room_for(r->ep_units, &r->ep_cap, sn->ep_len, sizeof *r->ep_units); memcpy(r->ep_units, sn->ep_units, sn->ep_len * sizeof *r->ep_units); }
-    if (h->places && h->here < h->n_places && sn->n_lend) {
-        Lendings *ld = &h->places[h->here];
-        for (size_t j = 0; j < sn->n_lend && j < ld->n_lending; j++) ld->lending[j].at = sn->lend_at[j];
-    }
+    buf_snap_copy((void **)&r->ep_units, &r->ep_cap, sn->ep_units, sn->ep_len, sizeof *r->ep_units);
+    if (h->places && h->here < h->n_places && sn->n_lend)
+        for (size_t j = 0; j < sn->n_lend && j < h->places[h->here].n_lending; j++) h->places[h->here].lending[j].at = sn->lend_at[j];
     if (!a->made.bare && a->cs.n_place && a->cs.here < a->cs.n_place) {
         Word *cw = &a->cs.place[a->cs.here];
         cw->n_word = sn->cs_n_word, cw->clock = sn->cs_clock;
-        if (sn->cs_n_word) { cw->word = room_for(cw->word, &cw->word_cap, sn->cs_n_word, sizeof *cw->word); memcpy(cw->word, sn->cs_word, sn->cs_n_word * sizeof *cw->word); }
+        buf_snap_copy((void **)&cw->word, &cw->word_cap, sn->cs_word, sn->cs_n_word, sizeof *cw->word);
     }
     if (!a->made.bare && a->st.n_place && a->st.here < a->st.n_place) {
         Course *cp = &a->st.place[a->st.here];
         cp->n_line = sn->st_n_line, cp->proposed = sn->st_prop, cp->prediction = sn->st_pred, cp->position = sn->st_pos;
-        if (cp->indexed) {
-            for (size_t i = 0; i < cp->positions_cap; i++) cp->positions[i].n = 0;
-            cp->indexed = 0;
-        }
-        if (sn->st_n_line && sn->st_line) {
-            cp->line = room_for(cp->line, &cp->line_cap, sn->st_n_line, sizeof *cp->line);
-            memcpy(cp->line, sn->st_line, sn->st_n_line * sizeof *cp->line);
-        }
+        if (cp->indexed) { for (size_t i = 0; i < cp->positions_cap; i++) cp->positions[i].n = 0; cp->indexed = 0; }
+        buf_snap_copy((void **)&cp->line, &cp->line_cap, sn->st_line, sn->st_n_line, sizeof *cp->line);
     }
     if (sn->reg.valid && a->made.bound && a->reg.n_reach && a->reg.here < a->reg.n_reach) {
         Reach *g = &a->reg.reach[a->reg.here];
         Row hist = g->hist, regs = g->regs, stretch = g->stretch, text = g->text, begun = g->begun;
-        BitField own = g->own;
-        Recent recent = g->recent;
-        PreReach pre = g->pre;
-        *g = sn->reg.head;
-        g->hist = hist, g->regs = regs, g->stretch = stretch, g->text = text, g->begun = begun;
+        BitField own = g->own; Recent recent = g->recent; PreReach pre = g->pre;
+        *g = sn->reg.head, g->hist = hist, g->regs = regs, g->stretch = stretch, g->text = text, g->begun = begun;
         g->own = own, g->recent = recent, g->pre = pre, g->pre.active = false;
-        row_snap_load(&g->hist, sn->reg.hist, sn->reg.head.hist.n);
-        row_snap_load(&g->regs, sn->reg.regs, sn->reg.head.regs.n);
-        row_snap_load(&g->stretch, sn->reg.stretch, sn->reg.head.stretch.n);
-        row_snap_load(&g->text, sn->reg.text, sn->reg.head.text.n);
-        row_snap_load(&g->begun, sn->reg.begun, sn->reg.head.begun.n);
-        bf_clear(&g->own);
-        if (sn->reg.head.own.words && sn->reg.own) {
-            g->own.w = room_for(g->own.w, &g->own.cap, sn->reg.head.own.words, sizeof *g->own.w);
-            g->own.words = sn->reg.head.own.words;
-            memcpy(g->own.w, sn->reg.own, sn->reg.head.own.words * sizeof *g->own.w);
-        }
-        g->recent.tick = sn->reg.head.recent.tick;
-        g->recent.n = sn->reg.head.recent.n;
-        if (sn->reg.head.recent.n && sn->reg.recent_at) {
-            g->recent.at = room_for(g->recent.at, &g->recent.cap, sn->reg.head.recent.n, sizeof *g->recent.at);
-            memcpy(g->recent.at, sn->reg.recent_at, sn->reg.head.recent.n * sizeof *g->recent.at);
-        }
-        bf_clear(&g->recent.bits);
-        if (sn->reg.head.recent.bits.words && sn->reg.recent_bits) {
-            g->recent.bits.w = room_for(g->recent.bits.w, &g->recent.bits.cap, sn->reg.head.recent.bits.words, sizeof *g->recent.bits.w);
-            g->recent.bits.words = sn->reg.head.recent.bits.words;
-            memcpy(g->recent.bits.w, sn->reg.recent_bits, sn->reg.head.recent.bits.words * sizeof *g->recent.bits.w);
-        }
-        bf_clear(&g->recent.spare);
-        if (sn->reg.head.recent.spare.words && sn->reg.recent_spare) {
-            g->recent.spare.w = room_for(g->recent.spare.w, &g->recent.spare.cap, sn->reg.head.recent.spare.words, sizeof *g->recent.spare.w);
-            g->recent.spare.words = sn->reg.head.recent.spare.words;
-            memcpy(g->recent.spare.w, sn->reg.recent_spare, sn->reg.head.recent.spare.words * sizeof *g->recent.spare.w);
-        }
+        row_snap_load(&g->hist, sn->reg.hist, sn->reg.head.hist.n), row_snap_load(&g->regs, sn->reg.regs, sn->reg.head.regs.n);
+        row_snap_load(&g->stretch, sn->reg.stretch, sn->reg.head.stretch.n), row_snap_load(&g->text, sn->reg.text, sn->reg.head.text.n);
+        row_snap_load(&g->begun, sn->reg.begun, sn->reg.head.begun.n), bf_snap_load(&g->own, sn->reg.own, sn->reg.head.own.words);
+        g->recent.tick = sn->reg.head.recent.tick, g->recent.n = sn->reg.head.recent.n;
+        buf_snap_copy((void **)&g->recent.at, &g->recent.cap, sn->reg.recent_at, sn->reg.head.recent.n, sizeof *g->recent.at);
+        bf_snap_load(&g->recent.bits, sn->reg.recent_bits, sn->reg.head.recent.bits.words);
+        bf_snap_load(&g->recent.spare, sn->reg.recent_spare, sn->reg.head.recent.spare.words);
         a->reg.published = sn->reg.published;
     }
     joint_snap_restore(&a->joint, &sn->joint);
@@ -1863,9 +1747,7 @@ static void athena_snap_load_full(AthenaRolloutSnap *sn, Athena *a, ObligationLe
     if (led) led_copy(led, &sn->led);
 }
 
-static void athena_snap_load(AthenaRolloutSnap *sn, Athena *a, ObligationLedger *led) {
-    athena_snap_load_full(sn, a, led, NULL);
-}
+static void athena_snap_load(AthenaRolloutSnap *sn, Athena *a, ObligationLedger *led) { athena_snap_load_full(sn, a, led, NULL); }
 
 static void athena_snap_free(AthenaRolloutSnap *sn) {
     for (size_t k = 0; k < sn->n_lv; k++) wave_snap_free(&sn->lv[k]);

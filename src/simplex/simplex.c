@@ -542,22 +542,32 @@ void simplex_compact(Simplex *s, size_t keep) {
     }
     size_t half = SPAN_PLACES >> 1, mask = ((size_t)1 << half) - 1;
     size_t n_bins = sum(product((SPAN_PLACES << 1) + 1, deepest + 1, "the leaves' bins"), 1, "the leaves' bins"), *bins = nought(n_bins, sizeof *bins), *bin_of = nought(n, sizeof *bin_of);
+    size_t n_ports = s->n_ports, avg_ph = n / (n_ports ? n_ports : 1);
+    size_t max_major = (SPAN_PLACES << 1) - 1, ep_cap = (1 + 1 + 1) << 1, rar_cap = (size_t)1 << (1 + 1);
     for (size_t v = 0; v < n; v++)
         if (!pin[v] && vf(s, v, V_DEPTH) > 1 && !vf(s, v, V_FACE_LEN)) {
             size_t ep_w = s->epochs && v < s->epochs_n ? s->epochs[(v << 1) + 1] : 1;
-            size_t ep = s->inflect_bin ? (ep_w & mask) : ep_w;
-            size_t inf = s->inflect_bin ? (ep_w >> half) : 0;
+            size_t ep = s->inflect_bin ? (ep_w & mask) : ep_w, inf = s->inflect_bin ? (ep_w >> half) : 0;
             size_t eff_n = s->inflect_bin ? (inf ? inf : 1) : vf(s, v, V_N);
-            /* L24 ReturnQuotient.preservation: protect leaves whose dominant continuation disagrees with their depth-1 quotient. */
-            size_t vn = vf(s, v, V_N), el = vf(s, v, V_EDGE_LEN), bv = s->port_v[vf(s, v, V_LAST)];
-            if (el && vn && bv < n && vf(s, bv, V_EDGE_LEN)) {
-                size_t vt = vf(s, v, V_EDGES) + vf(s, v, V_TOP), bt = vf(s, bv, V_EDGES) + vf(s, bv, V_TOP);
-                if (e_port(s, vt) != e_port(s, bt) && (e_count(s, vt) << 1) > vn) {
-                    size_t sh = (el == 1 && vn > 1) ? (1 + 1) : 1;
-                    eff_n = eff_n <= (SIZE_MAX >> sh) ? (eff_n << sh) : SIZE_MAX;
-                }
+            size_t vn = vf(s, v, V_N), el = vf(s, v, V_EDGE_LEN), lp = vf(s, v, V_LAST), purity = 0, rarity = 0;
+            if (el && vn && lp < n_ports) { /* Iteroparous purity / TransferPrice surplus & noise self-abnegation */
+                size_t vt = vf(s, v, V_EDGES) + vf(s, v, V_TOP), top_c = e_count(s, vt), bv = s->port_v[lp];
+                bool disagrees = bv < n && vf(s, bv, V_EDGE_LEN) && e_port(s, vt) != e_port(s, vf(s, bv, V_EDGES) + vf(s, bv, V_TOP));
+                bool maj = (top_c << 1) > vn;
+                if (maj) purity += 1 + 1;
+                if ((top_c << (1 + 1)) >= vn * (1 + 1 + 1)) purity += 1 + 1;
+                if (el == 1 && vn > 1) purity += 1 + 1 + 1;
+                if (disagrees) purity += maj ? rar_cap : (1 + 1 + 1);
+                if (el >= rar_cap && !maj && !disagrees) eff_n >>= 1, ep >>= 1;
             }
-            bin_of[v] = none && (none[vf(s, v, V_LAST)] || dead_pre[v]) ? 1 : (places_of(ep) + places_of(eff_n)) * (deepest + 1) + (deepest - vf(s, v, V_DEPTH)) + 1 + 1;
+            if (lp < n_ports && s->port_held && s->port_held[lp] < avg_ph) {
+                size_t ph = s->port_held[lp];
+                rarity = places_of(avg_ph / (ph ? ph : 1));
+                if (rarity > rar_cap) rarity = rar_cap;
+            }
+            size_t ep_p = places_of(ep), major = (ep_p > ep_cap ? ep_cap : ep_p) + places_of(eff_n) + purity + rarity;
+            if (major > max_major) major = max_major;
+            bin_of[v] = none && (none[lp] || dead_pre[v]) ? 1 : major * (deepest + 1) + (deepest - vf(s, v, V_DEPTH)) + 1 + 1;
             bins[bin_of[v] - 1]++;
         }
     size_t need = n - keep, b = 0, had = 0;

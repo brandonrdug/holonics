@@ -925,24 +925,31 @@ KERNEL simplex_epochs_clear(MomentOps o) { /* lane v: vertex v crossed in no epo
  * using inflection-bearing crossings (high half of epochs word) when inflect_bin is active so stationary background filler
  * never earns immortality over rare high-surprise domain or relational leaves. */
 static size_t leaf_bin(MomentOps o, size_t v) {
-    size_t ep_w = at(o.epochs)[(v << 1) + 1];
-    size_t half = SPAN_PLACES >> 1, mask = ((size_t)1 << half) - 1;
-    size_t epochs = o.inflect_bin ? (ep_w & mask) : ep_w;
-    size_t inflect = o.inflect_bin ? (ep_w >> half) : 0;
-    if ((o.cnone && at(o.cnone)[V(v, M_LAST)]) || at(o.cmark)[v] == 1) return 0; /* ending in or starting from a unit spelled by none below */
+    size_t ep_w = at(o.epochs)[(v << 1) + 1], half = SPAN_PLACES >> 1, mask = ((size_t)1 << half) - 1;
+    size_t ep = o.inflect_bin ? (ep_w & mask) : ep_w, inflect = o.inflect_bin ? (ep_w >> half) : 0, lp = V(v, M_LAST);
+    if ((o.cnone && at(o.cnone)[lp]) || at(o.cmark)[v] == 1) return 0; /* ending in or starting from a unit spelled by none below */
     size_t eff_n = o.inflect_bin ? (inflect ? inflect : 1) : V(v, M_N);
-    size_t vn = V(v, M_N), el = V(v, M_EDGE_LEN), lp = V(v, M_LAST);
-    if (el && vn && lp < o.ports) {
-        size_t bv = at(o.port_v)[lp];
-        if (bv < o.n_v && V(bv, M_EDGE_LEN)) {
-            size_t vt = V(v, M_EDGES) + V(v, M_TOP), bt = V(bv, M_EDGES) + V(bv, M_TOP);
-            if (EP(vt) != EP(bt) && (EC(vt) << 1) > vn) {
-                size_t sh = (el == 1 && vn > 1) ? (1 + 1) : 1;
-                eff_n = eff_n <= (SIZE_MAX >> sh) ? (eff_n << sh) : SIZE_MAX;
-            }
-        }
+    size_t vn = V(v, M_N), el = V(v, M_EDGE_LEN), n_ports = o.ports, avg_ph = o.n_v / (n_ports ? n_ports : 1);
+    size_t max_major = (SPAN_PLACES << 1) - 1, ep_cap = (1 + 1 + 1) << 1, rar_cap = (size_t)1 << (1 + 1);
+    size_t purity = 0, rarity = 0;
+    if (el && vn && lp < n_ports) { /* Iteroparous purity / TransferPrice surplus & noise self-abnegation */
+        size_t vt = V(v, M_EDGES) + V(v, M_TOP), top_c = EC(vt), bv = at(o.port_v)[lp];
+        bool disagrees = bv < o.n_v && V(bv, M_EDGE_LEN) && EP(vt) != EP(V(bv, M_EDGES) + V(bv, M_TOP));
+        bool maj = (top_c << 1) > vn;
+        if (maj) purity += 1 + 1;
+        if ((top_c << (1 + 1)) >= vn * (1 + 1 + 1)) purity += 1 + 1;
+        if (el == 1 && vn > 1) purity += 1 + 1 + 1;
+        if (disagrees) purity += maj ? rar_cap : (1 + 1 + 1);
+        if (el >= rar_cap && !maj && !disagrees) eff_n >>= 1, ep >>= 1;
     }
-    return (places_of(epochs) + places_of(eff_n)) * (o.cdepth + 1) + (o.cdepth - V(v, M_DEPTH)) + 1;
+    if (lp < n_ports && at(o.port_held)[lp] < avg_ph) {
+        size_t ph = at(o.port_held)[lp];
+        rarity = places_of(avg_ph / (ph ? ph : 1));
+        if (rarity > rar_cap) rarity = rar_cap;
+    }
+    size_t ep_p = places_of(ep), major = (ep_p > ep_cap ? ep_cap : ep_p) + places_of(eff_n) + purity + rarity;
+    if (major > max_major) major = max_major;
+    return major * (o.cdepth + 1) + (o.cdepth - V(v, M_DEPTH)) + 1;
 }
 
 /* Lane t: below the vertices, vertex t unmarked; below the places, every vertex of place t's wave, the one before and this one,

@@ -125,13 +125,15 @@ static size_t pin_hist_back(const struct PinBody *b, size_t back) {
  * without any ad-hoc repetition penalty. Note: `u` is already pushed at back=0. */
 static size_t pin_detect_short_lock(const struct PinBody *b, size_t u) {
     if (!b || b->hist_n <= 1 || u == NONE) return 0;
-    if (pin_hist_back(b, 1) == u) return 1;
     size_t prev_u = pin_hist_back(b, 1);
+    if (prev_u == u) return 1;
     size_t lim = b->hist_n < b->hist_cap ? b->hist_n : b->hist_cap;
+    size_t max_p = pin_cycle_span(), hits = 0;
     for (size_t p = 1 + 1; p < lim; p++) {
         if (pin_hist_back(b, p) == u) {
             if (p == (1 + 1)) return p;
             if (p + 1 < lim && pin_hist_back(b, p + 1) == prev_u) return p;
+            if (p <= max_p && ++hits >= (1 + 1)) return p;
         }
     }
     return 0;
@@ -318,18 +320,20 @@ static void pin_sync_relational(PinStack *ps, const Athena *a, size_t last_sym, 
     for (size_t i = c0; i < c1; i++) {
         size_t u = ep[i];
         if (pin_unit_is_sep(h, u) || u == r->idle_unit) continue;
-        bool is_close = resonance_op_certified(r, u);
-        if (close_u == NONE && is_close) close_u = u, close_pos = i;
-        if (!is_close && open_op == NONE) {
-            for (size_t j = 0; j < r->n_op_unit; j++) {
-                const ResOpPair *pr = &r->op_unit_map[j];
-                if (pr->open_key == u && resonance_op_certified(r, pr->close_unit) &&
-                    (pr->hits << (1 + 1)) >= pr->total * (1 + 1 + 1)) {
-                    open_op = u, open_pos = i, exp_cl = pr->close_unit;
-                    break;
-                }
+        bool pin_close = false, is_open = false;
+        for (size_t k = 0; k < b->n_pins; k++)
+            if (!b->pins[k].resolved && b->pins[k].close_op == u) { pin_close = true; break; }
+        for (size_t j = 0; j < r->n_op_unit; j++) {
+            const ResOpPair *pr = &r->op_unit_map[j];
+            if (pr->open_key == u && resonance_pair_certified(r, pr->open_key, pr->close_unit) &&
+                (pr->hits << (1 + 1)) >= pr->total * (1 + 1 + 1)) {
+                is_open = true;
+                if (open_op == NONE) open_op = u, open_pos = i, exp_cl = pr->close_unit;
+                break;
             }
         }
+        bool is_close = pin_close || (!is_open && resonance_op_certified(r, u));
+        if (close_u == NONE && is_close) close_u = u, close_pos = i;
     }
 
     bool matched_close = false;
@@ -398,7 +402,7 @@ static void pin_sync_relational(PinStack *ps, const Athena *a, size_t last_sym, 
         }
     }
 
-    if (!matched_close && close_u == NONE && open_op != NONE && open_pos != NONE) {
+    if (closed && !matched_close && close_u == NONE && open_op != NONE && open_pos != NONE) {
         size_t ent_a = NONE, ent_b = NONE;
         for (size_t i = c0; i < c1; i++) {
             size_t u = ep[i];
@@ -610,7 +614,12 @@ bool pin_stack_apply_drive(const PinStack *ps, const Athena *a, size_t *drive, s
         target_u = ob->close_op;
     } else if (has_cue && has_op) {
         target_u = ret_u;
-        end_sym = ob->close_rest != NONE ? pin_unit_first_sym(h, ob->close_rest) : NONE;
+        size_t cr = ob->close_rest;
+        if (cr == NONE) {
+            for (size_t j = r->ep_len; j-- > 0; )
+                if (pin_unit_is_rest(a, r->ep_units[j])) { cr = r->ep_units[j]; break; }
+        }
+        end_sym = cr != NONE ? pin_unit_first_sym(h, cr) : NONE;
     }
     if (target_u == NONE || target_u >= L->n_units || !L->unit_node[target_u]) return false;
 
@@ -705,13 +714,13 @@ size_t pin_circulate_select(Athena *a, PinStack *ps, const PinRolloutOps *ops,
     size_t at = L0->places[a->h.here].at;
     bool at_bound = !at || (a->h.res.idle_unit != NONE && L0->runs.node[at].n == a->h.res.idle_unit) ||
                     (!L0->runs.node[at].parent && pin_sym_is_sep_or_idle(a, L0->runs.node[at].sym));
-    /* Fork strictly at high-susceptibility boundaries (L12_ZETA_SUSCEPTIBILITY). */
-    if (!at_bound || (ops->wave_suscept_q16 && suscept < (one >> 1)) ||
-        best_d > W - (W >> (1 + 1 + 1)))
+    /* Fork at high-susceptibility boundaries (relaxed gently so confident lag<=4 locks enter L05). */
+    if (!at_bound || (ops->wave_suscept_q16 && suscept < (one >> (1 + 1))) ||
+        best_d > W - (W >> (1 + 1 + 1 + 1)))
         return m0->port_sym[best_p];
 
     size_t *tp = nought(k_fibers, sizeof *tp), *td = nought(k_fibers, sizeof *td), n_top = 0;
-    size_t floor_d = W / ((k_fibers << (1 + 1)) + 1);
+    size_t floor_d = W / ((k_fibers << (1 + 1 + 1)) + 1);
     if (!floor_d) floor_d = 1;
     for (size_t p = 0; p < lim_np; p++) {
         size_t d = base_drive[p];
@@ -776,7 +785,8 @@ size_t pin_circulate_select(Athena *a, PinStack *ps, const PinRolloutOps *ops,
                         if (lp) {
                             size_t cap_p = ps->body->hist_cap ? ps->body->hist_cap : pin_hist_default();
                             size_t inv = lp <= max_lock_p ? (max_lock_p + 1 - lp) : 1;
-                            antilock_q16 += one + (one * inv) / max_lock_p + (one * (cap_p - (lp < cap_p ? lp : cap_p - 1))) / cap_p;
+                            size_t boost = lp <= max_lock_p ? (one << (1 + 1)) : one;
+                            antilock_q16 += boost + ((one << 1) * inv) / max_lock_p + (one * (cap_p - (lp < cap_p ? lp : cap_p - 1))) / cap_p;
                         }
                     }
                     prev_closed = ps->closed_pins;

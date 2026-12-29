@@ -103,6 +103,7 @@ typedef struct {
     Ratio align_lag;
     Relation align_rel;
     bool align_sealed;
+    ApproxMap align_approx;
     size_t *ep_first_turn;
     unsigned char *coh_turns;
     size_t *coh_labels, coh_n, coh_cap;
