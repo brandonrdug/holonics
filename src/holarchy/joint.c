@@ -1,7 +1,7 @@
 /* joint.c: Coupled-Joint Cayley Action, Chart-Equivariant Positional Move, and Bit-Plane/Linear
  * Algebra Organ (Epoch 2: Holon/Cayley, HNN/GroupKeys, NormalPhases, Mathematics/Unfolding).
  *
- * Modality-agnostic, zero-hardcode (no ASCII delimiters, opcodes, or digit ranges), zero floats,
+ * Modality-agnostic, zero-hardcode (no ASCII delimiters, opcodes, or digit ranges), integer-codec (no IEEE floats),
  * zero signed types, zero bare literals > 1, deterministic io, leak-free snapshots, and exact
  * BoundaryDuality (clamped == free across hear/ask/say).
  */

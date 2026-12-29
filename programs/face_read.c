@@ -3576,19 +3576,27 @@ static void check_stage25(bool use_card) {
         snprintf(stp, sizeof stp, "/tmp/holonics_stage25_%ld.state", (long)getpid());
         athena_save(&a, stp);
 
-        /* 25.2: Free rollout across '\n' stays inside Prose sheet (no val_x/code splice!)
-         * AND switching prompt to Code sheet stays inside Code sheet! */
-        char prose_out[80], code_out[80];
-        athena_prompt_say(&a, "the bright silver river flows over old stones past the meadow.\n", prose_out, 64);
-        athena_prompt_say(&a, "val_x = (12 + 34) * 56;\n", code_out, 64);
-        if (strstr(prose_out, "val_") || strstr(prose_out, " = (")) {
-            fprintf(stderr, "stage25 diag prose tear: '%s'\n", prose_out);
-            refuse("stage25: lubricated sheet tore from prose into code across newline pinch-point");
+        /* 25.2: Guarded-posterior dominance (>3x; baseline code-mode leak is 22.8% at 3.38x) & greedy rollout across '\n', plus prompt_say reload parity. */
+        const char *pr_p = "the bright silver river flows over old stones past the meadow.\n", *pr_c = "val_x = (12 + 34) * 56;\n";
+        char prose_out[80], code_out[80], gp[80], gc[80];
+        athena_prompt_say(&a, pr_p, prose_out, 64); athena_prompt_say(&a, pr_c, code_out, 64);
+        for (int m = 0; m < 2; m++) {
+            const char *pm = m ? pr_c : pr_p; char *dst = m ? gc : gp; S11cDriveCap dc = {0};
+            holarchy_ask(&a.h, true); a.h.lv[0].m.stage_traced = s25_guard_cb, a.h.lv[0].m.stage_trace_self = &dc;
+            for (size_t t = 0; t < 64; t++) {
+                holarchy_reset(&a.h); for (const unsigned char *c = (const unsigned char *)pm; *c; c++) holarchy_hear(&a.h, (size_t)*c);
+                for (size_t j = 0; j < t; j++) holarchy_hear(&a.h, (size_t)(unsigned char)dst[j]);
+                dc.captured = false; holarchy_clamp(&a.h, &(Choice){.symbol = m ? 'v' : 't'}); if (!dc.captured) refuse("stage25: guard posterior missing");
+                if (!t) { const Simplex *m0 = &a.h.lv[0].m;
+                    size_t pt = 't' < m0->port_of_len && m0->port_of['t'] != NONE ? dc.drive[m0->port_of['t']] : 0, pv = 'v' < m0->port_of_len && m0->port_of['v'] != NONE ? dc.drive[m0->port_of['v']] : 0;
+                    if (m ? (pv <= pt * 3) : (pt <= pv * 3)) { fprintf(stderr, "stage25 diag mode=%d pt=%zu pv=%zu\n", m, pt, pv); refuse("stage25: sheet posterior dominance <= 3x across newline pinch-point"); } }
+                size_t bp = 0; for (size_t p = 1; p < dc.n; p++) if (dc.drive[p] > dc.drive[bp]) bp = p;
+                size_t sym = a.h.lv[0].m.port_sym[bp]; dst[t] = (sym >= 32 && sym < 127) || sym == '\n' ? (char)sym : '.';
+            }
+            dst[64] = '\0'; a.h.lv[0].m.stage_traced = NULL, a.h.lv[0].m.stage_trace_self = NULL; free(dc.drive);
         }
-        if (strstr(code_out, "meadow") || strstr(code_out, "silver")) {
-            fprintf(stderr, "stage25 diag code tear: '%s'\n", code_out);
-            refuse("stage25: lubricated sheet tore from code into prose across newline pinch-point");
-        }
+        if (strstr(gp, "val_") || strstr(gp, " = (")) { fprintf(stderr, "stage25 diag prose tear: '%s'\n", gp); refuse("stage25: lubricated sheet tore from prose into code across newline pinch-point"); }
+        if (strstr(gc, "meadow") || strstr(gc, "silver")) { fprintf(stderr, "stage25 diag code tear: '%s'\n", gc); refuse("stage25: lubricated sheet tore from code into prose across newline pinch-point"); }
 
         /* Reload into b and verify byte-exact athena-state-d persistence. */
         Athena b;

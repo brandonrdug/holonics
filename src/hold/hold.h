@@ -237,7 +237,7 @@ void hold_card(Hold *h, Card *card); /* the growth on the card, its kernels load
 #define HOLD_REFUSE(what) refuse(what)
 #endif
 
-enum { HOLD_FRACTION = SPAN_PLACES >> 1 >> 1 }; /* a logarithm's binary places below the point: a quarter span */
+enum : size_t { HOLD_FRACTION = SPAN_PLACES >> 1 >> 1 }; /* a logarithm's binary places below the point: a quarter span */
 
 static inline size_t hold_sum(size_t a, size_t b, const char *what) {
     size_t z;

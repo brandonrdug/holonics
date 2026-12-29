@@ -1,4 +1,4 @@
-/* resonance.c: FiberedResonance + GenerativeFlock + ContinuationEvidence + WithdrawalRadius (zero-float C23). */
+/* resonance.c: FiberedResonance + GenerativeFlock + ContinuationEvidence + WithdrawalRadius (C23 integer-codec, dynamic-precision). */
 #include "holarchy/holarchy.h"
 #include <stdlib.h>
 #include <string.h>
@@ -632,7 +632,7 @@ static void build_macro_trie(Holarchy *h) {
     if (V <= 1) { free(col_v), runs_free(&r->doob_runs); return; }
     size_t *tr_g = nought(V, sizeof *tr_g), *tr_m = nought(V * M, sizeof *tr_m);
     ResWide *tot_raw = nought(M, sizeof *tot_raw);
-    size_t tot_g = 0, q11_one = res_doob_one(), q11_max = q11_one << (1 + 1 + 1 + 1), q11_min = q11_one >> (1 + 1 + 1 + 1);
+    enum : size_t { DOOB_CLAMP_SHIFT = 4 }; size_t tot_g = 0, q11_one = res_doob_one(), q11_max = q11_one << DOOB_CLAMP_SHIFT, q11_min = q11_one >> DOOB_CLAMP_SHIFT;
     for (size_t c = 0; c < nc; c++) {
         if (col_v[c] == NONE) continue;
         size_t u = t->column[c].sym;
@@ -675,12 +675,12 @@ static void build_macro_trie(Holarchy *h) {
     size_t g0 = tr_g[0], *root_h = r->doob_z + M;
     for (size_t m = 0; m < M; m++) { size_t rh = g0 ? (tr_m[m] / g0) : q11_one; root_h[m] = rh ? rh : 1; }
     r->doob_h = nought(V * M, sizeof *r->doob_h);
-    for (size_t m = 0; m < M; m++) r->doob_h[m] = (unsigned short)q11_one;
+    for (size_t m = 0; m < M; m++) r->doob_h[m] = (unsigned)q11_one;
     for (size_t v = 1; v < V; v++) {
         size_t gv = tr_g[v];
         for (size_t m = 0; m < M; m++) {
             size_t val = gv ? (size_t)(((ResWide)(tr_m[v * M + m] / gv) * (ResWide)q11_one) / (ResWide)root_h[m]) : q11_one;
-            r->doob_h[v * M + m] = (unsigned short)(val ? val : 1);
+            r->doob_h[v * M + m] = val ? (val > ~(unsigned)0 ? ~(unsigned)0 : (unsigned)val) : 1;
         }
     }
     free(tr_g), free(tr_m);
@@ -1247,7 +1247,7 @@ static bool pair_certified(const FiberedResonance *r, size_t open_u, size_t clos
     const ResOpPair *pr = NULL;
     for (size_t i = 0; i < r->n_op_unit; i++)
         if (r->op_unit_map[i].open_key == open_u && r->op_unit_map[i].close_unit == close_u) { pr = &r->op_unit_map[i]; break; }
-    if (!pr || pr->hits < res_min_pair_hits() || (pr->hits << (1 + 1)) < pr->total * (1 + 1 + 1)) return false;
+    if (!pr || pr->hits < res_min_pair_hits() || (pr->hits < pr->total && pr->total - pr->hits > (pr->total >> 1 >> 1))) return false;
     if (op_certified(r, close_u, cert_q16_out)) return true;
     size_t slot = NONE;
     for (size_t i = 0; i < r->n_coarse_ops; i++) if (r->coarse_ops[i] == close_u) { slot = i; break; }
@@ -1409,7 +1409,7 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
     if (h->n < 1 + 1 || h->cosets.n_cosets <= 1 || !max_rel_eps) return;
     size_t K = h->cosets.n_cosets, max_slots = res_max_ent_slots();
     r->live_k = K, r->live_coincide = K + 1, r->live_rest = K + 1 + 1;
-    r->live_other = K + 1 + 1 + 1, r->live_first_ent = K + 1 + 1 + 1 + 1;
+    r->live_other = r->live_rest + 1, r->live_first_ent = r->live_other + 1;
     size_t seed_n = r->live_first_ent + max_slots;
     live_preserve(&r->live, 1 + 1, false), live_preserve(&r->live_coarse, 1 + 1, false), live_preserve(&r->live_op, 1 + 1, false);
     size_t *seed = nought(seed_n, sizeof *seed);
@@ -1442,7 +1442,7 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
     }
     bool *seen_rel = init_rel ? nought(init_rel, sizeof *seen_rel) : NULL;
     size_t p_cap0 = n_places > 1 ? (max_rel_eps / n_places) : max_rel_eps;
-    if (p_cap0 < (1 + 1 + 1 + 1)) p_cap0 = 1 + 1 + 1 + 1;
+    enum : size_t { LIVE_MIN_PLACE_EPS = 4 }; if (p_cap0 < LIVE_MIN_PLACE_EPS) p_cap0 = LIVE_MIN_PLACE_EPS;
     for (size_t sweep = 0; sweep < (1 + 1) && bc.rel_done < max_rel_eps; sweep++) {
         size_t per_place_cap = sweep ? max_rel_eps : p_cap0;
         bc.pair_cap = sweep ? 0 : (dcap >> (1 + 1));
@@ -1460,7 +1460,7 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
                     if (unit_is_rest(h, u)) {
                         rests++;
                         bool para = elen > 1 && unit_is_rest(h, ep[elen - (1 + 1)]);
-                        if ((para || rests >= ((size_t)1 << (1 + 1 + 1 + 1))) && elen >= (1 + 1 + 1 + 1)) break;
+                        enum : size_t { LIVE_EP_MAX_RESTS = 16, LIVE_EP_MIN_LEN = 4 }; if ((para || rests >= LIVE_EP_MAX_RESTS) && elen >= LIVE_EP_MIN_LEN) break;
                     }
                 }
                 if (elen < (1 + 1 + 1 + 1)) continue;
@@ -1501,7 +1501,7 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
                     ep[elen++] = u;
                     if (unit_is_rest(h, u)) {
                         rests++;
-                        if (rests >= ((size_t)1 << (1 + 1 + 1)) && elen >= (1 + 1 + 1 + 1)) break;
+                        enum : size_t { NEG_EP_MAX_RESTS = 8, NEG_EP_MIN_LEN = 4 }; if (rests >= NEG_EP_MAX_RESTS && elen >= NEG_EP_MIN_LEN) break;
                     }
                 }
                 if (elen < (1 + 1 + 1 + 1)) continue;
@@ -1757,7 +1757,7 @@ static size_t doob_trie_eval(const FiberedResonance *r, size_t v, size_t wave) {
         return q11_one;
     size_t kc = 0, kp = 0;
     res_macro_peaks(r, &kc, &kp);
-    const unsigned short *row = r->doob_h + v * r->n_macro;
+    const unsigned *row = r->doob_h + v * r->n_macro;
     ResWide acc = 0;
     for (size_t m = 0; m < r->n_macro; m++) acc += (ResWide)res_macro_eff_at(r, m, kc, kp) * (ResWide)row[m];
     size_t hv = (size_t)(acc / (ResWide)wave);
@@ -1770,7 +1770,7 @@ static size_t doob_end_eval(const FiberedResonance *r, size_t v, size_t wave) {
         return q11_one;
     size_t u = r->doob_runs.node[v].n, M = r->n_macro, kc = 0, kp = 0;
     res_macro_peaks(r, &kc, &kp);
-    size_t q11_max = q11_one << (1 + 1 + 1 + 1), q11_min = q11_one >> (1 + 1 + 1 + 1);
+    enum : size_t { DOOB_CLAMP_SHIFT = 4 }; size_t q11_max = q11_one << DOOB_CLAMP_SHIFT, q11_min = q11_one >> DOOB_CLAMP_SHIFT;
     size_t row_id = (r->macro_lik && r->macro_u_row && u < r->n_units) ? r->macro_u_row[u] : NONE;
     const unsigned short *row = row_id != NONE ? r->macro_lik + row_id * M : NULL;
     ResWide acc = 0;
@@ -2740,11 +2740,10 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
         bool ok_str = r->up_w_str && build_up_channel(h, s, r->up_str_unit, r->up_str_cells, r->up_str_n, csp, clen, sep_mask_sum, p_base, r->last_str_p);
         if (ok_ord || ok_str) {
             memcpy(r->last_low_p, p_base, np * sizeof *p_base);
-            ResWide ew[1 + 1 + 1] = {(ResWide)(r->up_w_low ? r->up_w_low : 1) * (ResWide)(W + lent_held),
-                                     ok_ord ? (ResWide)r->up_w_ord * (ResWide)W : 0,
-                                     ok_str ? (ResWide)r->up_w_str * (ResWide)(W - lent_held) : 0};
-            size_t mw[1 + 1 + 1];
-            res_apportion(ew, 1 + 1 + 1, W, mw);
+            enum : size_t { CH_LOW, CH_ORD, CH_STR, CH_COUNT };
+            ResWide ew[CH_COUNT] = {(ResWide)(r->up_w_low ? r->up_w_low : 1) * (ResWide)(W + lent_held),
+                                    ok_ord ? (ResWide)r->up_w_ord * (ResWide)W : 0, ok_str ? (ResWide)r->up_w_str * (ResWide)(W - lent_held) : 0};
+            size_t mw[CH_COUNT]; res_apportion(ew, CH_COUNT, W, mw);
             for (size_t p = 0; p < np; p++) {
                 ResWide v = (ResWide)mw[0] * (ResWide)p_base[p];
                 if (ok_ord) v += (ResWide)mw[1] * (ResWide)r->last_ord_p[p];

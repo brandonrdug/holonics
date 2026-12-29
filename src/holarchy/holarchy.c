@@ -1298,72 +1298,47 @@ bool holarchy_grow_level(Holarchy *h) {
     return true;
 }
 
-/* L25 TransferPrice.earned_iff: exact integer empirical mutual information N*JSD(w,p) vs establishment fee P*lg(P+1). */
-bool holarchy_transfer_price_earned(const Simplex *s, size_t *gain_q16, size_t *fee_q16) {
-    if (gain_q16) *gain_q16 = 0;
-    if (fee_q16) *fee_q16 = 0;
-    if (!s || s->n_ports <= 1 || s->laid.card) return false;
-    size_t P = s->n_ports, N = 0;
-    size_t *gc = nought(P, sizeof *gc);
-    unsigned __int128 cond_h = 0;
-    for (size_t p = 0; p < P; p++) {
-        size_t v = s->port_v[p];
-        if (v >= s->n_v) continue;
-        size_t vn = field_of(&s->vx, v, V_N);
-        size_t off = field_of(&s->vx, v, V_EDGES), el = field_of(&s->vx, v, V_EDGE_LEN);
-        if (!vn || !el) continue;
-        unsigned __int128 sum_c = 0;
-        size_t row_n = 0;
-        for (size_t i = 0; i < el; i++) {
-            size_t ep = field_of(&s->ex.r, off + i, E_PORT), ec = field_of(&s->ex.r, off + i, E_COUNT);
-            if (!ec || ep >= P) continue;
-            gc[ep] += ec, row_n += ec;
-            sum_c += (unsigned __int128)ec * hold_lg(ec);
-        }
-        if (row_n) {
-            unsigned __int128 rl = (unsigned __int128)row_n * hold_lg(row_n);
-            if (rl > sum_c) cond_h += rl - sum_c;
-            N += row_n;
+static bool transfer_price_of(const Simplex *s, size_t *gain_q16, size_t *fee_q16, size_t *edges_out) {
+    if (gain_q16) *gain_q16 = 0; if (fee_q16) *fee_q16 = 0; if (edges_out) *edges_out = 0;
+    if (!s || s->n_ports <= 1) return false;
+    size_t P = s->n_ports, N = 0, *gc = nought(P, sizeof *gc);
+    unsigned __int128 cond_h = 0, marg_h = 0, sum_g = 0;
+    if (s->laid.card) {
+        if (!simplex_laid_transfer(s, gc, &N, &cond_h, edges_out)) { free(gc); return false; }
+    } else {
+        if (edges_out) *edges_out = s->n_edges;
+        for (size_t p = 0; p < P; p++) {
+            size_t v = s->port_v[p];
+            if (v >= s->n_v) continue;
+            size_t vn = field_of(&s->vx, v, V_N), off = field_of(&s->vx, v, V_EDGES), el = field_of(&s->vx, v, V_EDGE_LEN), row_n = 0;
+            if (!vn || !el) continue;
+            unsigned __int128 sum_c = 0;
+            for (size_t i = 0; i < el; i++) {
+                size_t ep = field_of(&s->ex.r, off + i, E_PORT), ec = field_of(&s->ex.r, off + i, E_COUNT);
+                if (!ec || ep >= P) continue;
+                gc[ep] += ec, row_n += ec, sum_c += (unsigned __int128)ec * hold_lg(ec);
+            }
+            if (row_n) { unsigned __int128 rl = (unsigned __int128)row_n * hold_lg(row_n); if (rl > sum_c) cond_h += rl - sum_c; N += row_n; }
         }
     }
-    unsigned __int128 marg_h = 0, sum_g = 0;
     for (size_t q = 0; q < P; q++) if (gc[q]) sum_g += (unsigned __int128)gc[q] * hold_lg(gc[q]);
     free(gc);
-    if (N) {
-        unsigned __int128 nl = (unsigned __int128)N * hold_lg(N);
-        if (nl > sum_g) marg_h = nl - sum_g;
-    }
-    unsigned __int128 gain = marg_h > cond_h ? marg_h - cond_h : 0;
-    unsigned __int128 fee = (unsigned __int128)P * hold_lg(P + 1);
-    if (gain_q16) *gain_q16 = gain > SIZE_MAX ? SIZE_MAX : (size_t)gain;
-    if (fee_q16) *fee_q16 = fee > SIZE_MAX ? SIZE_MAX : (size_t)fee;
+    if (N) { unsigned __int128 nl = (unsigned __int128)N * hold_lg(N); if (nl > sum_g) marg_h = nl - sum_g; }
+    unsigned __int128 gain = marg_h > cond_h ? marg_h - cond_h : 0, fee = (unsigned __int128)P * hold_lg(P + 1);
+    if (gain_q16) *gain_q16 = gain > SIZE_MAX ? SIZE_MAX : (size_t)gain; if (fee_q16) *fee_q16 = fee > SIZE_MAX ? SIZE_MAX : (size_t)fee;
     return gain > fee;
 }
-
+/* L25 TransferPrice.earned_iff: exact integer empirical mutual information N*JSD(w,p) vs establishment fee P*lg(P+1). */
+bool holarchy_transfer_price_earned(const Simplex *s, size_t *gain_q16, size_t *fee_q16) { return transfer_price_of(s, gain_q16, fee_q16, NULL); }
 bool holarchy_maybe_grow(Holarchy *h, size_t budget) {
     if (!h || h->n < 1 + 1) return false;
     const Level *T = &h->lv[h->n - 1];
-    size_t P = T->m.n_ports, V = T->m.n_v;
-    if (P <= 1 + 1 || V <= P + P) return false;
-    size_t depth = T->m.laid.card ? T->m.laid.deepest : T->m.max_depth;
-    if (depth < 1 + 1 + 1) return false;
-    size_t tot_v = 0;
+    size_t P = T->m.n_ports, V = T->m.n_v, depth = T->m.laid.card ? T->m.laid.deepest : T->m.max_depth, tot_v = 0, edges = 0;
+    enum : size_t { MIN_GROW_DEPTH = 3 }; if (P <= 1 + 1 || V <= P + P || depth < MIN_GROW_DEPTH || (!T->m.laid.card && T->m.n_edges <= P + P)) return false;
     for (size_t k = 0; k < h->n; k++) tot_v += h->lv[k].m.n_v;
-    if (budget && tot_v >= (budget << 1)) return false;
-    size_t heard_t = T->m.steps > T->most ? T->m.steps : T->most;
-    if (h->n >= hold_places(heard_t + 1)) return false;
-    size_t half_lg = hold_places(P) >> 1;
-    size_t min_heard = hold_product(P, half_lg ? half_lg : 1, "depth surplus");
-    if ((!T->m.laid.card && T->m.n_edges <= P + P) || heard_t <= min_heard) return false;
-    Card *card = h->lv[h->n - 1].m.laid.card;
-    if (card) {
-        size_t m0 = h->lv[0].m.moments;
-        if (!m0 || (m0 & (m0 - 1))) return false;
-        simplex_lay(&h->lv[h->n - 1].m, NULL);
-    }
-    bool ok = h->lv[h->n - 1].m.n_edges > P + P && holarchy_transfer_price_earned(&h->lv[h->n - 1].m, NULL, NULL);
-    if (card) simplex_lay(&h->lv[h->n - 1].m, card);
-    if (!ok) return false;
+    size_t heard_t = T->m.steps > T->most ? T->m.steps : T->most, half_lg = hold_places(P) >> 1;
+    if ((budget && tot_v >= (budget << 1)) || h->n >= hold_places(heard_t + 1) || heard_t <= hold_product(P, half_lg ? half_lg : 1, "depth surplus")) return false;
+    if (!holarchy_transfer_price_earned(&h->lv[h->n - 1].m, NULL, NULL) || (T->m.laid.card && (!transfer_price_of(&T->m, NULL, NULL, &edges) || edges <= P + P))) return false;
     return holarchy_grow_level(h);
 }
 

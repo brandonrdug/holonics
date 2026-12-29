@@ -332,9 +332,7 @@ FiberEpisodeSpan *fiber_pool_index(const unsigned char *buf, size_t bulk, size_t
 
 static void compact_membrane_step(Athena *a) {
     if (!a->budget || a->mem_snap_live || !a->membrane.chart.levels) return;
-    size_t mem_v_cap = a->budget >> (1 + 1 + 1 + 1); /* 1/16 of bottom vertex budget for Membrane.seq */
-    if (mem_v_cap < ((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)))
-        mem_v_cap = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1);
+    enum : size_t { MEM_BUDGET_SHIFT = 4, MEM_MIN_CAP = 1024 }; size_t mem_v_cap = a->budget >> MEM_BUDGET_SHIFT; if (mem_v_cap < MEM_MIN_CAP) mem_v_cap = MEM_MIN_CAP;
     membrane_compact(&a->membrane, mem_v_cap);
 }
 
@@ -347,9 +345,9 @@ bool athena_economy_step(Athena *a) {
         holarchy_compact(h, a->budget - (a->budget >> 1 >> 1));
         compacted = true;
     } else if (a->budget && a->card && !card_stands_in(a->card) &&
-               !(h->lv[0].m.moments & (((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1)) - 1)) &&
+               !(h->lv[0].m.moments & (64 - 1)) &&
                h->lv[0].m.n_v > (a->budget >> (1 + 1)) &&
-               card_spare(a->card) < ((card_total(a->card) >> (1 + 1 + 1 + 1)) + (card_total(a->card) >> (1 + 1 + 1 + 1 + 1)))) {
+               card_spare(a->card) < ((card_total(a->card) >> 4) + (card_total(a->card) >> 5))) {
         holarchy_compact(h, h->lv[0].m.n_v - (h->lv[0].m.n_v >> (1 + 1)));
         compacted = true;
     } else if (a->budget && h->n > 1) {
@@ -655,7 +653,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     size_t I_coh_cap = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1), I_coh_n = 0;
     size_t *I_coh = nought(I_coh_cap, sizeof *I_coh);
     size_t *r_alloc = nought(I_coh_cap, sizeof *r_alloc);
-    size_t base_comp_stride = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1);
+    enum : size_t { BASE_COMP_STRIDE = 256 }; size_t base_comp_stride = BASE_COMP_STRIDE;
     size_t comp_stride = base_comp_stride;
     size_t mean_r = (size_t)1 << (1 + 1);
     size_t target_active = active_cap;
@@ -785,7 +783,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
 
         t++;
         if (t % progress_step == 0 && a->progress) a->progress(a, t, est_moments);
-        size_t rss_mask = ((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1)) - 1;
+        enum : size_t { RSS_MASK = 63 }; size_t rss_mask = RSS_MASK;
         size_t held = a->held_most && a->log && (compacted || !(t & rss_mask)) ? a->held_most() : 0;
         if (held > a->held_told + (a->held_told >> 1 >> 1 >> 1)) {
             fprintf(a->log,
@@ -2041,7 +2039,7 @@ void athena_play_holarchy(Athena *a, const unsigned char *const *prompts, const 
         }
         size_t np = m0->n_ports;
         size_t *drv = nought(np + 1, sizeof *drv);
-        size_t fork_thr = m0->wave >> (1 + 1 + 1 + 1 + 1 + 1 + 1);
+        enum : size_t { FORK_THR_SHIFT = 7 }; size_t fork_thr = m0->wave >> FORK_THR_SHIFT;
         bool was_asking = a->h.asking;
         if (!was_asking) holarchy_ask(&a->h, true);
 
@@ -2287,7 +2285,7 @@ void athena_play_answered(Athena *a,
     if (a->h.res.enabled) resonance_ensure(&a->h);
 
     size_t wcap = max_reply;
-    if (wcap < ((size_t)1 << (1 + 1 + 1 + 1 + 1 + 1))) wcap = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1);
+    enum : size_t { MIN_REPLY_WCAP = 64 }; if (wcap < MIN_REPLY_WCAP) wcap = MIN_REPLY_WCAP;
     unsigned char *draft = nought(max_reply + 1, sizeof *draft);
     unsigned char *wbuf = nought(wcap + 1, sizeof *wbuf);
     unsigned char **pend_w = nought(n_prompts, sizeof *pend_w);

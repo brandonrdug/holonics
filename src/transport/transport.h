@@ -36,7 +36,10 @@ static inline Ratio divided(Ratio x, size_t n) { return (Ratio){x.up / n, x.down
 /* A view holds a unit vector to one part in CONTACT_ONE, rounded toward rest. Each card word
  * carries two halves, of which at most one is occupied, for both the vector and its contacts. */
 #define CONTACT_ONE (((size_t)1 << HOLD_FRACTION) - 1)
-static inline word packed_way(Ratio x) { return (word)(x.up | (x.down << HOLD_FRACTION)); }
+static inline word packed_way(Ratio x) {
+    size_t u = x.up > x.down ? x.up - x.down : 0, d = x.down > x.up ? x.down - x.up : 0;
+    return (word)((u > CONTACT_ONE ? CONTACT_ONE : u) | ((d > CONTACT_ONE ? CONTACT_ONE : d) << HOLD_FRACTION));
+}
 static inline Ratio unpacked_way(word x) { return (Ratio){x & CONTACT_ONE, x >> HOLD_FRACTION}; }
 
 typedef struct {

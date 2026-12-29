@@ -50,7 +50,7 @@ static bool athena_mem_sep(const void *ctx, size_t sym) {
     const Athena *a = ctx;
     if (a->mem_snap_live) return sym < OCTETS ? a->mem_sep_snap[sym] : false;
     if (athena_mem_rest(ctx, sym) || (a->made.sight && sym - a->made.first < a->made.kinds)) return true;
-    if (a->reg.settled && !a->reg.cut_short && a->reg.space != NONE && a->reg.seen > ((size_t)1 << (1 + 1 + 1 + 1))) {
+    enum : size_t { MEM_SEP_MIN_SEEN = 16 }; if (a->reg.settled && !a->reg.cut_short && a->reg.space != NONE && a->reg.seen > MEM_SEP_MIN_SEEN) {
         if (a->h.n_cut0 && sym < a->h.n_cut0 && a->h.cut0[sym] != CUT_FREE) return a->h.cut0[sym] == CUT_SEP;
         if (a->reg.sep && sym < a->reg.kinds) return a->reg.sep[sym];
     }
