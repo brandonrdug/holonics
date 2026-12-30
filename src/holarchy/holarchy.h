@@ -214,10 +214,6 @@ typedef struct Holarchy {
     bool bulk_stream;       /* Epoch 3.4: true strictly inside athena_hear_stream bulk ingestion */
 } Holarchy;
 
-void locale_index(Holarchy *h);
-const size_t *locale_offer(Holarchy *h, size_t edge);
-bool locale_veto_drive(Holarchy *h, size_t *drive, size_t np);
-
 void holarchy_init(Holarchy *h, size_t levels);
 void holarchy_bump_spell_cache(Holarchy *h);
 void holarchy_free(Holarchy *h);

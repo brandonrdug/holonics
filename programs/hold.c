@@ -531,116 +531,6 @@ static void fixture(Locale *r, size_t n, const size_t counts[][2]) {
         for (size_t x = 0; x < counts[i][j]; x++) class_add(&r->units,i,j);
 }
 
-/* Compare the compact prefix table to every terminal under
- * every prefix. Include singleton supports, internal terminals
- * and paths with a common nonempty prefix. */
-static void prefix_check(void) {
-    /* A short suffix at many different places can take the raw
-     * count past the contact limit before the complete spans do. */
-    size_t lengths[] = {0, (size_t)1 << (SPAN_PLACES >> 1)};
-    Hold large = {.n_sym=1, .span=1, .past.start=lengths};
-    hold_locale(&large);
-    if (large.past.locale) refuse("a table without its contacts");
-    enum { N=8 };
-    Level l = {0};
-    Holarchy h = {.lv=&l};
-    size_t node[N];
-    l.n_units=N, l.unit_node=node;
-    runs_init(&l.runs,NONE);
-    for (size_t i=0; i<N; i++) {
-        size_t x = runs_child(&l.runs,0,N,NONE);
-        for (size_t k=i+1; k; k>>=1) x = runs_child(&l.runs,x,k%2,NONE);
-        node[i] = x, l.runs.node[x].n=i;
-    }
-    for (size_t live=1; live<(1<<N); live++) {
-        Hold *t = &h.hold;
-        t->n_sym=N;
-        Locale *r = t->past.locale = nought(1,sizeof *r);
-        size_t counts[N][2]={0};
-        for (size_t i=0; i<N; i++) if ((live>>i)&1) {
-            counts[i][0]=i+1, counts[i][1]=3*i;
-        }
-        fixture(r,N,counts);
-        locale_index(&h);
-        size_t code[1<<N] = {0}, count=0;
-        for (size_t x=0; x<l.runs.n_nodes; x++) {
-            size_t a=0,b=0,mask=0;
-            for (size_t i=0; i<N; i++) if ((live>>i)&1) {
-                size_t at=node[i];
-                while (at!=NONE && at!=x) at=l.runs.node[at].parent;
-                if (at==NONE) continue;
-                a+=i+1, b+=3*i, mask|=(size_t)1<<i;
-            }
-            if (!mask) {
-                if (r->row[x]) refuse("an occupied absent prefix");
-                continue;
-            }
-            if (!code[mask]) code[mask]=r->row[x],count++;
-            size_t row=r->row[x]-r->row[0];
-            if (code[mask]!=r->row[x] || row>=r->rows ||
-                class_count(&r->through,row,0)!=a || class_count(&r->through,row,1)!=b ||
-                r->through.total[row]!=a+b)
-                refuse("a changed prefix population");
-        }
-        if (count!=r->rows) refuse("duplicate prefix populations");
-        hold_unindex(t);
-    }
-    runs_free(&l.runs);
-}
-
-/* A symbol can continue a word without ever beginning one. The
- * first use of that symbol as a start during an unrelated question
- * must not change the offers on this prefix. Include a common edge
- * and test with and without a terminal on the prefix itself. */
-static void interior_check(bool terminal) {
-    enum { COMMON=2, START=4, INSIDE=5, PORTS=6, WORDS=4 };
-    Run place = {0};
-    size_t node[WORDS];
-    Level l = {.places=&place,.n_units=WORDS,.unit_node=node};
-    Holarchy h = {.lv=&l};
-    runs_init(&l.runs,NONE);
-    node[3] = place.at = runs_child(&l.runs,0,START,terminal ? 3 : NONE);
-    node[0] = runs_child(&l.runs,place.at,INSIDE,0);
-    node[1] = runs_child(&l.runs,place.at,COMMON,1);
-    node[2] = runs_child(&l.runs,0,COMMON,2);
-    Hold *t = &h.hold;
-    t->n_sym = WORDS;
-    Locale *r = t->past.locale = nought(1,sizeof *r);
-    size_t counts[][2] = {{2,1},{1,2},{0,2},{2,2}};
-    if (!terminal) counts[3][0]=counts[3][1]=0;
-    fixture(r,WORDS,counts);
-    locale_index(&h);
-    Crossing *c = &h.crossing;
-    c->weights = nought(2,sizeof *c->weights);
-    c->deficit = nought(3,sizeof *c->deficit);
-    c->observations = 2;
-    c->deficit[1] = c->deficit[2] = (HOLD_FRACTION+1)<<HOLD_FRACTION;
-    locale_read(t,c);
-    l.m.port_of_len = PORTS, l.m.wave = (size_t)1<<32;
-    size_t saved[PORTS];
-    const size_t *first = locale_offer(&h,NONE);
-    if (!first || first[INSIDE] == (size_t)1<<HOLD_FRACTION) refuse("an unpriced interior");
-    memcpy(saved,first,sizeof saved);
-    (void)runs_child(&l.runs,0,INSIDE,NONE);
-    const size_t *again = locale_offer(&h,NONE);
-    if (!again || memcmp(saved,again,sizeof saved)) refuse("a question changed an older path");
-    /* At first contact wrote has not yet been filled. After one
-     * closure its initial two cells duplicate the prompt. */
-    crossing_free(c);
-    size_t seq[]={0,0,1,2};
-    t->seq=seq, t->n_seq=2, t->span=4;
-    h.wrote_from=7;
-    (void)locale_offer(&h,NONE);
-    if (c->observations!=2 || c->followed) refuse("a previous prompt survived");
-    h.wrote=seq, h.wrote_from=2, h.n_wrote=3;
-    (void)locale_offer(&h,NONE), (void)locale_offer(&h,NONE);
-    if (c->observations!=3 || c->followed!=1) refuse("a repeated question");
-    h.n_wrote++;
-    (void)locale_offer(&h,NONE);
-    if (c->observations!=4 || c->followed!=2) refuse("a lost reply");
-    crossing_free(c), hold_unindex(t), runs_free(&l.runs);
-}
-
 /* Splitting a prompt's deficit in half preserves the exact initial
  * posterior while retaining an undecayed external anchor against
  * self-generated reply drift. */
@@ -676,7 +566,7 @@ static void prompt_anchor_check(void) {
 
 int main(int argc, char **argv) {
     columns_check();
-    contact_check(), role_check(), phrase_check(), prefix_check(), interior_check(false), interior_check(true), prompt_anchor_check();
+    contact_check(), role_check(), phrase_check(), prompt_anchor_check();
     crossing_check(), partition_check(), reservoir_check(), previous_check(), origin_check(32), origin_check(40);
     duration_check(), returns_check(), completion_check();
     Card *card = NULL; /* card=here: the processor standing in for the card; card: the card */

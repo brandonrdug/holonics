@@ -3274,7 +3274,7 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
     r->flock_steps++;
     if (h_bar > h_avg) r->flock_jsd_sum_q16 += h_bar - h_avg;
     memcpy(drive, cons, np * sizeof *drive);
-    if (!at_start && at) (void)locale_veto_drive(h, drive, np);
+    /* Legacy locale_veto_drive retired in Holonics v2 Phase 1 (replaced by native ScaleHolon basin carry). */
     trace_stage(s, SIMPLEX_STAGE_RES_LIVE, drive);
     free(p_base), free(cons), free(env), free(cand), free(cw_buf), free(acc);
     r->steps_applied++;

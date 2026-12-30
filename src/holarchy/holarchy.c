@@ -1,6 +1,5 @@
 /* holarchy.c: levels of the medium (holarchy.h). */
 #include "holarchy/holarchy.h"
-#include "holarchy/recurrence.h"
 
 #include <stdckdint.h>
 #include <stdio.h>
@@ -865,7 +864,7 @@ static const Agreement *future(Holarchy *h) {
      * (Phase14ScalingProofs.lean: smoothAccept_boundaries, smoothAccept_mono_and_le). */
     size_t heard = t->n_seq - from, age = h->n_wrote > h->wrote_from ? h->n_wrote-h->wrote_from-1 : 0;
     size_t gate = heard < t->span ? heard : t->span;
-    if (!h->res.enabled) h->lv->m.region = locale_offer(h,edge);
+    h->lv->m.region = NULL;
     if (gate && age < gate) h->lv->m.accept = (size_t)((unsigned __int128)h->lv->m.accept * age / gate);
     if (c->n <= 1) return NULL;
     h->lv->m.local = local_moves(h,at);
@@ -1997,10 +1996,8 @@ void holarchy_ask(Holarchy *h, bool on) {
             hold_index(&h->hold,h->asked_from);
         if (h->res.enabled && h->hold.past.start && !h->hold.past.sides.joint)
             hold_interfaces(&h->hold);
-        if (h->voiced && h->binder && h->binder->witnessed) locale_index(h);
         if (h->res.enabled) resonance_ensure(h);
         renew_spellings(h->binder);
-        recurrence_prepare(h->binder);
     }
     if (!on && h->asking) {
         if (h->hold.n_seq > h->asked_from)
@@ -2048,7 +2045,6 @@ void holarchy_close(Holarchy *h) {
 static size_t saying_step(Holarchy *h, Choice *choice) {
     Simplex *m = &h->lv[0].m;
     if (!m->n_ports) return NONE;
-    if (!h->asking && !h->say_began) recurrence_prepare(h->binder);
     size_t was = moment_begun(h, h->here), here = h->here;
     /* A run inside a completed turn can predict its own continuation,
      * but has no measurement at the turn boundary. The whole turn
@@ -4248,31 +4244,10 @@ static bool alternatives(Registers *r, Reach *g, size_t *out, size_t n) {
  * already decisive path or use an invented occurrence as a witness.
  * Follow the winner through the usual mismatches and end-of-unit
  * budget. The outstanding path already belongs to the saved Reach. */
-static bool recurrence_offer(Registers *r, Reach *g) {
-    Holarchy *h = r->h;
-    size_t one = (size_t)1 << HOLD_FRACTION;
-    if (!h->saying || h->n_wrote || g->remaining > (one>>1)) return false;
-    Repetition p = recurrence_read(r,g);
-    if (!p.rate) return false;
-    size_t x = node_of_letters(r,g->hist.at+p.at,p.length);
-    if (x == NONE) return false;
-    size_t slot = NONE;
-    for (size_t i = 0; i < g->regs.n/REG; i++) {
-        const size_t *a = reg_at(g,i);
-        if (a[REG_AT] == p.at && a[REG_LEN] == p.length) { slot = i; break; }
-    }
-    if (slot != NONE && bf_has(&g->own,slot)) return false;
-    g->told = slot, g->at = 0;
-    g->hub = slot == NONE ? r->kinds+x : NONE, g->hub_at = 0;
-    g->hits = g->remaining = p.rate, g->tries = one;
-    return true;
-}
-
 static bool bound_says(Registers *r, size_t *tilt, size_t n_sym, size_t *state) {
     Reach *g = reach_at(r, r->here);
     if (g->apart || !r->any) return false;
     size_t cell = 0, y = nomination(r, g, &cell);
-    if (r->recurrence && recurrence_offer(r,g)) y = nomination(r,g,&cell);
     if (y == NONE || y >= n_sym) return false;
     /* Following a spelling leaves it in the context. It cannot also
      * become independent evidence for lending that spelling back.
@@ -4727,7 +4702,6 @@ static void binder_room(Registers *r) { /* its counts and cut, once the kinds ar
 }
 
 void holarchy_registers_free(Registers *r) {
-    recurrence_clear(r);
     forget_conditions(r), free(r->pending);
     bf_free(&r->honoured), bf_free(&r->previous), bf_free(&r->connectors);
     for (size_t k = 0; k < r->n_reach; k++) {
@@ -4975,7 +4949,6 @@ static void io_reach(Io *io, Reach *g) {
 }
 
 void holarchy_registers_io(Io *io, Registers *r) {
-    if (!io->out) recurrence_clear(r);
     io_word(io, "binder");
     if (r->portable || r->conditioned || r->paths || r->exchange_rule != NO_EXCHANGE || r->n_exchange ||
         r->prior.n || r->pending_n || r->stationary.ports)

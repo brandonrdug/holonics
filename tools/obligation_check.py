@@ -141,7 +141,7 @@ def audit_causal_honesty(oid: str, csym: str, clean: dict[str, str]) -> list[str
 def main() -> int:
     strict_causal = "--allow-causal-warn" not in sys.argv[1:]
     errors, causal_warns, text = [], [], OBL_DOC.read_text(encoding="utf-8")
-    pblob = "\n".join((ROOT / p).read_text(encoding="utf-8", errors="ignore") for p in ("programs/face_read.c", "programs/athena.c", "programs/panel.c"))
+    pblob = "\n".join((ROOT / p).read_text(encoding="utf-8", errors="ignore") for p in ("programs/athena.c", "programs/panel.c", "programs/holarchy.c", "programs/simplex.c", "archive/legacy_face_read.c") if (ROOT / p).is_file())
     all_f = sorted(glob.glob(str(ROOT / "src/*/*.c"))) + sorted(glob.glob(str(ROOT / "src/*/*.h"))) + [str(ROOT / p) for p in PROD_ROOTS]
     blobs = {str(Path(p).relative_to(ROOT)): Path(p).read_text(encoding="utf-8", errors="ignore") for p in all_f}
     clean = {k: strip_comments(v) for k, v in blobs.items()}
