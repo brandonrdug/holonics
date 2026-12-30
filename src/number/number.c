@@ -482,6 +482,40 @@ void io_fixed(Io *io, void *at, size_t n, size_t each) {
     io_bytes(io, p, bytes);
 }
 
+void io_sparse_sizes(Io *io, size_t **at, size_t n) {
+    size_t nz = 0, wi = 1, wv = 1, max_v = 0, bytes = 0;
+    if (io->out) {
+        const size_t *p = *at;
+        for (size_t i = 0; i < n; i++) if (p[i]) { nz++; if (p[i] > max_v) max_v = p[i]; }
+        for (size_t t = n ? n - 1 : 0; t >>= CHAR_BIT; ) wi++;
+        for (size_t t = max_v; t >>= CHAR_BIT; ) wv++;
+    }
+    io_size(io, &nz), io_size(io, &wi), io_size(io, &wv);
+    if (nz > n || !wi || wi > sizeof(size_t) || !wv || wv > sizeof(size_t)) refuse("a sparse array past its bound");
+    if (!io->out) free(*at), *at = nought(n + 1, sizeof **at);
+    if (!nz) return;
+    if (ckd_mul(&bytes, nz, wi + wv)) refuse("a sparse array");
+    unsigned char *buf = nought(bytes, 1), *q = buf;
+    if (io->out) {
+        const size_t *p = *at;
+        for (size_t i = 0; i < n; i++) if (p[i]) {
+            for (size_t b = 0; b < wi; b++) *q++ = (unsigned char)(i >> (b * CHAR_BIT));
+            for (size_t b = 0; b < wv; b++) *q++ = (unsigned char)(p[i] >> (b * CHAR_BIT));
+        }
+        io_bytes(io, buf, bytes);
+    } else {
+        io_bytes(io, buf, bytes);
+        for (size_t k = 0; k < nz; k++) {
+            size_t idx = 0, val = 0;
+            for (size_t b = 0; b < wi; b++) idx |= (size_t)(*q++) << (b * CHAR_BIT);
+            for (size_t b = 0; b < wv; b++) val |= (size_t)(*q++) << (b * CHAR_BIT);
+            if (idx >= n) refuse("a sparse index past its bound");
+            (*at)[idx] = val;
+        }
+    }
+    free(buf);
+}
+
 void io_run(Io *io, void *at, size_t *n, size_t *cap, size_t each) {
     io_size(io, n), io_fixed(io, at, *n, each);
     if (!io->out && cap) *cap = *n + 1;

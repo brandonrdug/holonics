@@ -3361,7 +3361,7 @@ void holarchy_registers_io(Io *io, Registers *r) {
     io_bool(io, &room);
     if (room && !io->out) binder_room(r);
     if (room) {
-        io_fixed(io, &r->pair, K * K, sizeof *r->pair);
+        io_sparse_sizes(io, &r->pair, K * K);
         io_fixed(io, &r->count, K, sizeof *r->count), io_bytes(io, r->seen_sym, K * sizeof *r->seen_sym);
         io_bytes(io, r->sep, (K << HOLARCHY_PAIR) * sizeof *r->sep);
         io_fixed(io, &r->said, K, sizeof *r->said), io_bytes(io, r->agreed, K * sizeof *r->agreed);
@@ -3370,15 +3370,24 @@ void holarchy_registers_io(Io *io, Registers *r) {
     for (size_t i = 0; i < sizeof word / sizeof *word; i++) io_size(io, word[i]);
     bool *truth[] = {&r->settled, &r->wants, &r->any, &r->was_any, &r->any_agreed, &r->cut_short};
     for (size_t i = 0; i < sizeof truth / sizeof *truth; i++) io_bool(io, truth[i]);
-    size_t reaches = r->n_reach;
-    io_size(io, &reaches);
+    size_t reaches = r->n_reach, live = 0;
+    if (io->out) for (size_t k = 0; k < reaches; k++)
+        live += (r->reach[k].text.n > r->reach[k].text_from || r->reach[k].y1 != NONE || r->reach[k].y2 != NONE || r->reach[k].apart);
+    io_size(io, &reaches), io_size(io, &live);
+    if (live > reaches) refuse("binder reaches past its bound");
     if (!io->out) {
         for (size_t k = 0; k < r->n_reach; k++) free(r->reach[k].text.at);
         free(r->reach), r->reach = nought(reaches + 1, sizeof *r->reach), r->n_reach = reaches;
+        for (size_t k = 0; k < reaches; k++) r->reach[k] = (Reach){.y1 = NONE, .y2 = NONE};
         if (!r->stride) r->stride = 1;
     }
-    for (size_t k = 0; k < r->n_reach; k++) {
-        Reach *g = &r->reach[k];
+    for (size_t i = 0, k = 0; i < live; i++) {
+        if (io->out) while (k < reaches && r->reach[k].text.n == r->reach[k].text_from &&
+                            r->reach[k].y1 == NONE && r->reach[k].y2 == NONE && !r->reach[k].apart) k++;
+        size_t idx = k++;
+        io_size(io, &idx);
+        if (idx >= reaches) refuse("a binder reach past its bound");
+        Reach *g = &r->reach[idx];
         io_sample(io, g, K), io_size(io, &g->y1), io_size(io, &g->y2), io_bool(io, &g->apart);
     }
     io_run(io, &r->cut_order, &r->n_cut_order, NULL, sizeof *r->cut_order);

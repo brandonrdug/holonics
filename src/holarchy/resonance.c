@@ -384,7 +384,7 @@ static void build_sheets(Holarchy *h) {
                     if (col != b) sw += cnt;
                 }
         }
-        if (tot) tau = (size_t)(tot / (sw + 1));
+        if (tot) tau = (size_t)((tot * (ResWide)(t->span ? t->span : 1)) / (sw + 1));
     }
     r->eps_den = tau < RES_QUAD ? RES_QUAD : tau, r->emp_obs = r->emp_sw = 0;
     r->w_prior = nought(B, sizeof *r->w_prior), r->mu_unit = nought(B, sizeof *r->mu_unit);
@@ -1286,12 +1286,14 @@ void resonance_observe_unit(Holarchy *h, size_t unit, bool from_say) {
     size_t W = h->lv[0].m.wave;
     r->up_ord_n = r->up_str_n = r->up_ord_tot = r->up_str_tot = 0, r->up_cached = false;
     res_chord_sync(r);
-    size_t wk = 0;
-    for (size_t i = 0; i < r->n_chords; i++) {
-        ResChord *c = &r->chords[i];
-        if (c->pos < c->len && c->seq[c->pos] == unit && ++c->pos < c->len) r->chords[wk++] = *c;
+    if (unit != r->idle_unit) {
+        size_t wk = 0;
+        for (size_t i = 0; i < r->n_chords; i++) {
+            ResChord *c = &r->chords[i];
+            if (c->pos < c->len && c->seq[c->pos] == unit && ++c->pos < c->len) r->chords[wk++] = *c;
+        }
+        r->n_chords = wk;
     }
-    r->n_chords = wk;
     bool is_anc = !from_say && res_anchor_record(h, unit);
     if (r->n_sheets > 1 && h->hold.cls && r->n_sheets <= h->hold.n_cls && unit != r->idle_unit && unit < h->hold.n_sym) {
         const Hold *t = &h->hold;
@@ -1466,6 +1468,24 @@ static void res_collect_upper(Holarchy *h, size_t pending_u, bool sep_only, bool
     size_t W = uc->wave, last_u = r->ep_len ? r->ep_units[r->ep_len - 1] : NONE, prev_u = r->ep_len > 1 ? r->ep_units[r->ep_len - RES_PAIR] : NONE;
     if (pending_u != NONE && pending_u != r->idle_unit) prev_u = last_u, last_u = pending_u;
     uc->h = h, uc->level = 1, uc->lv2_scale = W, uc->last_u = last_u;
+    const Simplex *up1 = &h->lv[1].m;
+    if (up1->n_ports > 1 && !up1->laid.card) (void)simplex_visit_after(up1, pending_u, l1_depth1, true, up_collect_cb, uc);
+    bool sep_wants_idle = false;
+    if (!sep_only && pending_u != NONE && pending_u != r->idle_unit && (unit_is_sep(h, pending_u) || unit_is_rest(h, pending_u))) {
+        ResWide idle_c = 0;
+        for (size_t i = 0; i < uc->ord_n; i++) if (uc->ord_u[i] == r->idle_unit) idle_c += uc->ord_c[i];
+        sep_wants_idle = idle_c && (idle_c << 1) >= uc->ord_tot;
+    }
+    if (sep_wants_idle) {
+        size_t wk = 0;
+        ResWide nt = 0;
+        for (size_t i = 0; i < uc->ord_n; i++)
+            if (uc->ord_u[i] == r->idle_unit || unit_is_sep(h, uc->ord_u[i]) || unit_is_rest(h, uc->ord_u[i]))
+                uc->ord_u[wk] = uc->ord_u[i], uc->ord_c[wk] = uc->ord_c[i], uc->ord_k[wk] = uc->ord_k[i], nt += uc->ord_c[i], wk++;
+        if (wk) uc->ord_n = wk, uc->ord_tot = nt;
+        uc->str_n = 0, uc->str_tot = 0;
+        return;
+    }
     if (!sep_only) {
         res_chord_sync(r);
         for (size_t i = 0; i < r->n_chords; i++) {
@@ -1476,8 +1496,6 @@ static void res_collect_upper(Holarchy *h, size_t pending_u, bool sep_only, bool
             if (sync_chords && !h->rollout_probe) r->chord_hits++;
         }
     }
-    const Simplex *up1 = &h->lv[1].m;
-    if (up1->n_ports > 1 && !up1->laid.card) (void)simplex_visit_after(up1, pending_u, l1_depth1, true, up_collect_cb, uc);
     size_t live_cur[CHAR_BIT] = {0};
     for (size_t k = 1; k < h->n && k < CHAR_BIT; k++) live_cur[k] = h->lv[k].places[h->here].at;
     size_t at1 = live_cur[1], cur1 = pending_u != NONE ? runs_find(&h->lv[1].runs, at1, pending_u) : at1;
@@ -1485,31 +1503,41 @@ static void res_collect_upper(Holarchy *h, size_t pending_u, bool sep_only, bool
     if (!r->ablate_lv2 && h->n > RES_PAIR) {
         const Level *L1 = &h->lv[1];
         const Simplex *up2 = &h->lv[RES_PAIR].m;
-        size_t resid = uc->ord_tot < (ResWide)W ? W - (size_t)uc->ord_tot : 0, fl2 = up2->act_len > 1 ? (W >> RES_PAIR) : 0, sc2 = resid > fl2 ? resid : fl2;
+        size_t resid = uc->ord_tot < (ResWide)W ? W - (size_t)uc->ord_tot : 0, fl2 = up2->act_len > 1 ? (W >> RES_TRIPLE) : 0, sc2 = resid > fl2 ? resid : fl2;
         if (sc2 && up2->n_ports > 1 && !up2->laid.card) {
+            bool d1_2 = resid > (W >> 1);
             uc->level = RES_PAIR, uc->lv2_scale = sc2, memcpy(uc->cur_node, live_cur, sizeof live_cur);
             if (cur1 != NONE) {
-                uc->cur_node[1] = cur1, (void)simplex_visit_after(up2, NONE, false, false, up_collect_cb, uc);
-                if (cur1 && L1->runs.node[cur1].n < L1->n_units) uc->cur_node[1] = 0, (void)simplex_visit_after(up2, L1->runs.node[cur1].n, false, false, up_collect_cb, uc);
+                uc->cur_node[1] = cur1, (void)simplex_visit_after(up2, NONE, d1_2, false, up_collect_cb, uc);
+                if (cur1 && L1->runs.node[cur1].n < L1->n_units) uc->cur_node[1] = 0, (void)simplex_visit_after(up2, L1->runs.node[cur1].n, d1_2, false, up_collect_cb, uc);
             } else if (at1 && L1->runs.node[at1].n < L1->n_units)
-                uc->cur_node[1] = p_node != NONE ? p_node : 0, (void)simplex_visit_after(up2, L1->runs.node[at1].n, false, false, up_collect_cb, uc);
+                uc->cur_node[1] = p_node != NONE ? p_node : 0, (void)simplex_visit_after(up2, L1->runs.node[at1].n, d1_2, false, up_collect_cb, uc);
         }
     }
     for (size_t lv = RES_TRIPLE; !r->ablate_lv3 && lv < h->n && lv < CHAR_BIT; lv++) {
         const Simplex *upl = &h->lv[lv].m;
         if (upl->n_ports <= 1 || upl->laid.card) continue;
-        size_t resid = uc->ord_tot < (ResWide)W ? W - (size_t)uc->ord_tot : 0, fll = upl->act_len > 1 ? (W / CHAR_BIT) : 0;
+        size_t at_prev = live_cur[lv - 1];
+        bool prev_u_ok = at_prev && h->lv[lv - 1].runs.node[at_prev].n < h->lv[lv - 1].n_units;
+        bool adv3_ok = lv == RES_TRIPLE && at1 && h->lv[1].runs.node[at1].n < h->lv[1].n_units;
+        size_t resid = uc->ord_tot < (ResWide)W ? W - (size_t)uc->ord_tot : 0, fll = (upl->act_len > 1 || prev_u_ok || adv3_ok) ? (W >> RES_QUAD) : 0;
         size_t scl = (size_t)(((ResWide)(resid > fll ? resid : fll) * res_cum_tpow_q16(h, lv)) >> HOLD_FRACTION);
         if (!scl) continue;
         uc->level = lv, uc->lv2_scale = scl, memcpy(uc->cur_node, live_cur, sizeof live_cur);
         uc->cur_node[1] = cur1 != NONE ? cur1 : (p_node != NONE ? p_node : 0);
-        size_t at_prev = live_cur[lv - 1];
-        (void)simplex_visit_after(upl, NONE, false, false, up_collect_cb, uc);
-        if (at_prev && h->lv[lv - 1].runs.node[at_prev].n < h->lv[lv - 1].n_units)
-            uc->cur_node[lv - 1] = 0, (void)simplex_visit_after(upl, h->lv[lv - 1].runs.node[at_prev].n, false, false, up_collect_cb, uc);
-        if (lv == RES_TRIPLE && at1 && h->lv[1].runs.node[at1].n < h->lv[1].n_units) {
+        (void)simplex_visit_after(upl, NONE, true, false, up_collect_cb, uc);
+        if (prev_u_ok) {
+            for (size_t z = 1; z < lv; z++) uc->cur_node[z] = 0;
+            (void)simplex_visit_after(upl, h->lv[lv - 1].runs.node[at_prev].n, true, false, up_collect_cb, uc);
+        }
+        if (adv3_ok) {
             size_t at2_adv = runs_find(&h->lv[RES_PAIR].runs, at_prev, h->lv[1].runs.node[at1].n);
-            if (at2_adv != NONE) uc->cur_node[RES_PAIR] = at2_adv, uc->cur_node[1] = p_node != NONE ? p_node : 0, (void)simplex_visit_after(upl, NONE, false, false, up_collect_cb, uc);
+            if (at2_adv != NONE) {
+                memcpy(uc->cur_node, live_cur, sizeof live_cur), uc->cur_node[RES_PAIR] = at2_adv, uc->cur_node[1] = p_node != NONE ? p_node : 0;
+                (void)simplex_visit_after(upl, NONE, true, false, up_collect_cb, uc);
+                if (h->lv[RES_PAIR].runs.node[at2_adv].n < h->lv[RES_PAIR].n_units)
+                    uc->cur_node[RES_PAIR] = uc->cur_node[1] = 0, (void)simplex_visit_after(upl, h->lv[RES_PAIR].runs.node[at2_adv].n, true, false, up_collect_cb, uc);
+            }
         }
     }
     if (sync_chords && !h->rollout_probe) {
@@ -1524,11 +1552,6 @@ static void res_collect_upper(Holarchy *h, size_t pending_u, bool sep_only, bool
         r->n_chords = wk, r->chord_last_ep_len = r->ep_len, r->chord_last_unit = r->ep_len ? r->ep_units[r->ep_len - 1] : NONE;
     }
     if (sep_only) return;
-    if (pending_u != NONE && pending_u != r->idle_unit && (unit_is_sep(h, pending_u) || unit_is_rest(h, pending_u))) {
-        ResWide idle_c = 0;
-        for (size_t i = 0; i < uc->ord_n; i++) if (uc->ord_u[i] == r->idle_unit) idle_c += uc->ord_c[i];
-        if (idle_c && (idle_c << 1) >= uc->ord_tot) return;
-    }
     for (size_t j = 0; r->n_anchors && last_u != NONE && j < r->n_anchors; j++) {
         size_t nxt = r->anchor_next[j];
         if (r->anchors[j] == last_u && nxt != NONE && nxt != last_u && nxt != r->idle_unit && nxt < L->n_units && L->unit_node[nxt] && !ep_closes_cycle(r->ep_units, r->ep_len, nxt))
@@ -1687,7 +1710,7 @@ static size_t res_filter_proposed(const Holarchy *h, bool sep_only, const UpColl
         else if (!echo) fb_u[nfb] = u, fb_w[nfb] = (w >> (CHAR_BIT >> 1)) ? (w >> (CHAR_BIT >> 1)) : 1, nfb++;
     }
     *had_non_echo = (nk + nfb) > 0;
-    if (!nk && !nfb) return 0;
+    if (!nk && (locked || !nfb)) return 0;
     size_t *su_out = nk ? keep_u : fb_u, *sw_out = nk ? keep_w : fb_w, ns = nk ? nk : nfb, n_out = 0;
     for (size_t i = 0; i < ns && n_out < cap; i++) {
         size_t best = i;
@@ -1862,7 +1885,10 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
         if (!sharp || sharp_opp) {
             for (size_t p = 0; p < np; p++) {
                 if (!p_base[p]) { cw_buf[p] = 0; continue; }
-                cw_buf[p] = ((ResWide)cons[p] * (p0[p] ? p0[p] : 1)) / (ResWide)(r->p_glob_first[p] ? r->p_glob_first[p] : 1);
+                ResWide pg = r->p_glob_first[p] ? r->p_glob_first[p] : 1;
+                ResWide pn = p0[p] ? p0[p] : 1;
+                if (has_up && !sharp_opp && pn > pg) pn = (pn + pg) >> 1;
+                cw_buf[p] = ((ResWide)cons[p] * (pn ? pn : 1)) / pg;
                 if (!cw_buf[p]) cw_buf[p] = 1;
             }
             res_apportion_live(cw_buf, p_base, np, W, cand);
