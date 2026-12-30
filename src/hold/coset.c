@@ -627,17 +627,40 @@ size_t coset_assign_online(const CosetAtlas *a, const size_t *left_ctx, size_t n
 }
 
 void coset_io(Io *io, CosetAtlas *a) {
-    char tag[] = "coset1";
+    char tag[] = "coset2";
     io_bytes(io, tag, sizeof tag);
-    if (memcmp(tag, "coset1", sizeof tag)) refuse("an unknown coset atlas");
+    if (memcmp(tag, "coset2", sizeof tag)) refuse("an unknown coset atlas");
     if (!io->out) coset_free(a);
     size_t *w[] = {&a->n_units, &a->space_unit, &a->n_anchors, &a->n_modal, &a->feat_bits, &a->feat_words,
                    &a->n_cosets, &a->n_nodes, &a->total_obs, &a->surplus_q16, &a->generation, &a->next_tag, &a->emit_n};
     for (size_t i = 0; i < sizeof w / sizeof *w; i++) io_size(io, w[i]);
     if (!a->n_cosets) return;
+    word sentinel = (word)~(word)0;
+    bool pack_uc = a->n_cosets < (size_t)sentinel;
+    io_bool(io, &pack_uc);
     io_fixed(io, &a->anchor_unit, a->n_anchors, sizeof *a->anchor_unit);
-    io_fixed(io, &a->anchor_of, a->n_units, sizeof *a->anchor_of);
-    io_fixed(io, &a->unit_coset, a->n_units, sizeof *a->unit_coset);
+    if (!io->out) {
+        a->anchor_of = nought(a->n_units, sizeof *a->anchor_of);
+        for (size_t u = 0; u < a->n_units; u++) a->anchor_of[u] = NONE;
+        for (size_t k = 0; k < a->n_anchors; k++)
+            if (a->anchor_unit[k] < a->n_units) a->anchor_of[a->anchor_unit[k]] = k;
+    }
+    if (pack_uc) {
+        word *tmp = nought(a->n_units, sizeof *tmp);
+        if (io->out) {
+            for (size_t u = 0; u < a->n_units; u++)
+                tmp[u] = a->unit_coset[u] == NONE ? sentinel : (word)a->unit_coset[u];
+            io_bytes(io, tmp, c_prod(a->n_units, sizeof *tmp));
+        } else {
+            io_bytes(io, tmp, c_prod(a->n_units, sizeof *tmp));
+            a->unit_coset = nought(a->n_units, sizeof *a->unit_coset);
+            for (size_t u = 0; u < a->n_units; u++)
+                a->unit_coset[u] = tmp[u] == sentinel ? NONE : (size_t)tmp[u];
+        }
+        free(tmp);
+    } else {
+        io_fixed(io, &a->unit_coset, a->n_units, sizeof *a->unit_coset);
+    }
     io_fixed(io, &a->coset_tag, a->n_cosets, sizeof *a->coset_tag);
     io_fixed(io, &a->coset_members, a->n_cosets, sizeof *a->coset_members);
     io_fixed(io, &a->coset_obs, a->n_cosets, sizeof *a->coset_obs);

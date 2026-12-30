@@ -545,24 +545,34 @@ static void discover_delims(CoupledJoint *j) {
     size_t K = j->kinds;
     if (!K || b->n_seen < J_TWO || j->heard < (b->n_seen * J_FOUR)) return;
 
+    size_t active_seen = 0, act_div = J_BYTE_KINDS << J_TWO;
+    for (size_t s = 0; s < K; s++) {
+        size_t c = b->sym_cnt[s];
+        if (c >= J_FOUR && (j->heard < J_RAW_CAP || c * act_div >= j->heard)) active_seen++;
+    }
+    size_t min_rec_cnt = j->heard / act_div;
+    if (min_rec_cnt < J_FOUR) min_rec_cnt = J_FOUR;
+    bool mixed_bin = b->ext_lane_binary != NULL || b->any_lane_binary;
     size_t best_rec = NONE, best_tok = NONE;
     /* 1. Multi-domain agreed binder: once two Holarchy cuts agree on primary rest & space, adopt
-     * them directly (immune to rare UTF-8 lead octets like 0xF0 that have 100% follower concentration). */
+     * them directly (immune to rare UTF-8 lead octets like 0xF0 that have 100% follower concentration).
+     * When mixed binary + symbolic lanes are active, BoundaryCutter is not yet lane-filtered, so run
+     * intrinsic symbolic-only discovery first whenever active_seen <= 128. */
     size_t sp_now = jb_space(j);
-    if (jb_any(j) && sp_now != NONE && sp_now < K) {
+    if (!mixed_bin && jb_any(j) && sp_now != NONE && sp_now < K) {
         size_t rk = jb_kinds(j) < K ? jb_kinds(j) : K, best_rc = 0;
         for (size_t s = 0; s < rk; s++) {
             if (s == sp_now || !jb_rest(j, s)) continue;
             size_t c = b->sym_cnt[s];
-            if (c >= J_FOUR && c > best_rc) best_rec = s, best_rc = c;
+            if (c >= min_rec_cnt && c > best_rc) best_rec = s, best_rc = c;
         }
-        if (best_rec != NONE && b->sym_cnt[sp_now] >= J_FOUR) best_tok = sp_now;
+        if (best_rec != NONE && b->sym_cnt[sp_now] >= min_rec_cnt) best_tok = sp_now;
         else best_rec = NONE;
     }
 
     /* 2. Exact single-domain record terminator: frequent (>= 1 per 128 bytes), high left diversity,
      * concentrated NON-SPACE right follower (>= 50%), non-self-repeating. */
-    if (best_rec == NONE && b->n_seen <= (J_BYTE_KINDS >> 1)) {
+    if (best_rec == NONE && (b->n_seen <= (J_BYTE_KINDS >> 1) || active_seen <= (J_BYTE_KINDS >> 1))) {
         /* Identify dominant bilateral token separator first so operators followed by space
          * (e.g. ' = ', ', ', ': ') are never mistaken for record terminators. */
         size_t dom_tok = NONE, dom_tc = 0;
@@ -643,6 +653,19 @@ static void discover_delims(CoupledJoint *j) {
         } else best_rec = NONE;
     }
 
+    /* 2b. If mixed binary + symbolic lanes fell through step 2, accept agreed binder only for
+     * frequent symbolic rests. */
+    if (best_rec == NONE && mixed_bin && jb_any(j) && sp_now != NONE && sp_now < K) {
+        size_t rk = jb_kinds(j) < K ? jb_kinds(j) : K, best_rc = 0;
+        for (size_t s = 0; s < rk; s++) {
+            if (s == sp_now || !jb_rest(j, s)) continue;
+            size_t c = b->sym_cnt[s];
+            if (c >= min_rec_cnt && c > best_rc) best_rec = s, best_rc = c;
+        }
+        if (best_rec != NONE && b->sym_cnt[sp_now] >= min_rec_cnt) best_tok = sp_now;
+        else best_rec = NONE;
+    }
+
     /* 3. Early single-cut binder fallback for multi-domain streams before two cuts agree. */
     size_t sp_was = jb_was_space(j);
     if (best_rec == NONE && jb_was_any(j) && sp_was != NONE && sp_was < K) {
@@ -650,14 +673,14 @@ static void discover_delims(CoupledJoint *j) {
         for (size_t s = 0; s < rk; s++) {
             if (s == sp_was || !jb_was_rest(j, s)) continue;
             size_t c = b->sym_cnt[s];
-            if (c >= J_FOUR && c > best_rc) best_rec = s, best_rc = c;
+            if (c >= min_rec_cnt && c > best_rc) best_rec = s, best_rc = c;
         }
-        if (best_rec != NONE && b->sym_cnt[sp_was] >= J_FOUR) best_tok = sp_was;
+        if (best_rec != NONE && b->sym_cnt[sp_was] >= min_rec_cnt) best_tok = sp_was;
         else best_rec = NONE;
     }
 
     if (best_rec == NONE) {
-        if (b->n_seen > (J_BYTE_KINDS >> 1) && b->rec_sep == NONE && j->heard >= (J_RAW_CAP << J_TWO) && !jb_any(j) && !jb_was_any(j))
+        if (active_seen > (J_BYTE_KINDS >> 1) && b->rec_sep == NONE && j->heard >= (J_RAW_CAP << J_TWO) && !jb_any(j) && !jb_was_any(j))
             b->binary_skip = true;
         return;
     }
