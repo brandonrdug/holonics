@@ -102,16 +102,16 @@ def op_apply(op_name: str, a: int, b: int) -> int:
 
 def op_infix_sym(op_name: str) -> str:
     return {
-        "add5": "+",
-        "sub5": "-",
-        "add6": "+",
-        "sub6": "-",
-        "add": "+",
-        "sub": "-",
+        "add5": "^",
+        "sub5": "~",
+        "add6": "%",
+        "sub6": "/",
+        "add": "&",
+        "sub": "!",
         "s3": "#",
         "d4": "@",
-        "add8": "+",
-        "sub8": "-",
+        "add8": "*",
+        "sub8": ";",
         "add_raw": "+",
     }[op_name]
 
@@ -999,6 +999,7 @@ def run_panel(cli: AthenaCLI, base_filter: Optional[int] = None) -> Dict:
                     "binder_settled": st["binder_settled"],
                     "shape_line_present": st["shape_line_present"],
                     "shape_id": st["shape_id"],
+                    "shape_fields": st["shape_fields"],
                 },
             }
 
@@ -1081,7 +1082,7 @@ def run_panel(cli: AthenaCLI, base_filter: Optional[int] = None) -> Dict:
         # Probe 3: Zero-Shot k-Anchor Cross-Codec Transfer (k in {2, 4, 8})
         # ------------------------------------------------------------------
         base_transfer_data = render_codec_corpus("c1_infix", splits, repeats=2) + render_codec_corpus("c3_call_eq", splits, repeats=1)
-        base_tr_dir, _, _ = _train_temp(cli, root, "p3_base", base_transfer_data)
+        base_tr_dir, _, base_tr_st = _train_temp(cli, root, "p3_base", base_transfer_data)
         anchor_pool = [q for q in splits["mod10"][0] if q[0] == "add"][:16] + [q for q in splits["mod10"][0] if q[0] == "sub"][:16]
         anchor_pool = coprime_order(anchor_pool, 7)
         target_specs = [
@@ -1285,11 +1286,21 @@ def run_panel(cli: AthenaCLI, base_filter: Optional[int] = None) -> Dict:
             "trace_swap_by_len": {f"len{k}": round(_mean(v), 6) for k, v in sorted(by_len.items())},
         }
 
-    # Shape ID match across all models with a reported `shape:` line
+    # Shape ID match: prefer direct multi-codec `id_match_pm` from `shape:` telemetry
+    multi_match_pms: List[float] = []
+    for st_cand in (j_id_st, base_tr_st):
+        if st_cand.get("shape_line_present") and "id_match_pm" in st_cand.get("shape_fields", {}):
+            try:
+                multi_match_pms.append(int(st_cand["shape_fields"]["id_match_pm"]) / 1000.0)
+            except ValueError:
+                pass
     present_shapes = {k: v for k, v in shape_ids.items() if v is not None}
     ref_shape = shape_ids.get("c1_infix")
-    if ref_shape is not None and present_shapes:
-        shape_id_match: Optional[float] = round(
+    if multi_match_pms:
+        shape_id_match: Optional[float] = round(_mean(multi_match_pms), 6)
+        shape_status = f"present(j_id={j_id_st['shape_raw']} | p3={base_tr_st['shape_raw']})"
+    elif ref_shape is not None and present_shapes:
+        shape_id_match = round(
             sum(1 for v in present_shapes.values() if v == ref_shape) / len(present_shapes), 6
         )
         shape_status = "present"
