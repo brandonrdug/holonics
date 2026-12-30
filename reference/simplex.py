@@ -299,8 +299,8 @@ class Medium:
         gave the symbol and debited with what reached it and was given further on, in parts of K of the whole. Returned as
         (tube, carried, missed), each read off the medium as the moment began."""
         out = []
-        if not fy:  # no arc returns: each telling that held some of the wave missed it whole
-            return [(le.tube.setdefault(sum(le.mass.values()).bit_length(), [0, 0]), 0, K) for le in (self.lent[j] for j in self.told) if le.held]
+        if not fy:  # no arc returns: debit each telling by its wave exposure held * K // WAVE
+            return [(le.tube.setdefault(sum(le.mass.values()).bit_length(), [0, 0]), 0, le.held * K // WAVE) for le in (self.lent[j] for j in self.told) if le.held]
         a = [self.junction(v, w, None, y) if self.n[v] and w else 0 for v, w in zip(self.chain, self.chain_in)]
         before = 0
         for i, v in enumerate(self.chain):
@@ -319,7 +319,8 @@ class Medium:
                 for x in range(len(told) - 1, -1, -1):
                     le = told[x]
                     if le.held or gave[x]:
-                        out.append((le.tube.setdefault(sum(le.mass.values()).bit_length(), [0, 0]), gave[x] * K // fy, (fy - gave[x]) * K // fy))
+                        wk = max(le.held * K // WAVE, gave[x] * K // fy)
+                        out.append((le.tube.setdefault(sum(le.mass.values()).bit_length(), [0, 0]), wk * gave[x] // fy, wk * (fy - gave[x]) // fy))
                         before += le.share.get(y, 0) if le.held else 0
                 for le in self.lent[:TOLD]:
                     if le.held:
@@ -527,7 +528,7 @@ class Medium:
         least = min(min(t), top)
         flow = self.flow()
         then = [self.lent[j].held for j in self.told]
-        mass = {p: ((flow[p] + 1) * ((min(t[p], top) - least) >> (quarter // 2))) >> (quarter // 2) for p in range(len(t))}
+        mass = {p: ((flow[p] + 1) * (min(t[p], top) - least)) >> quarter for p in range(len(t))}
         if any(mass.values()):
             self.lend(TOLD + k, mass)
             le = self.lent[TOLD + k]

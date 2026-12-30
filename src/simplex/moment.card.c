@@ -479,7 +479,8 @@ KERNEL simplex_moment_told_meet(MomentOps o) {
         for (size_t s = 0; s < o.n_str; s++) f = plus(f, str_share(o, i, s, pl, p));
         for (size_t r = 0; r < nt; r++) f = plus(f, lent_share(o, told_rec(o, i, r), p));
         for (size_t r = 0, *l = lent_of(o, i); r < lents(o, i); r++) f = plus(f, lent_share(o, l + r * J_WORDS, p));
-        size_t m = times(plus(f, 1), over >> (half >> 1)) >> (half >> 1);
+        size_t mask = ((size_t)1 << half) - 1, tf = plus(f, 1);
+        size_t m = plus(times(tf, over >> half), times(tf, over & mask) >> half);
         if (!m) return;
         size_t *rec = told_rec(o, i, nt), off = o.told_w + (i * o.most_told + nt) * ((np << 1) + 1);
         size_t *port = at(o.lent_w) + off, *run = port + 1;
@@ -513,8 +514,9 @@ KERNEL simplex_moment_told_flow(MomentOps o) {
         for (size_t r = 0, *l = lent_of(o, i); r < lents(o, i); r++) f = plus(f, lent_share(o, l + r * J_WORDS, p));
         if (p == y_of(o, i)) at(o.told_y)[i] = f; /* the world's symbol's flow as it is told */
         const size_t *row = at(o.tell_rows) + tl[TELL_ROW] * np;
-        size_t over = (row[p] < top ? row[p] : top) - tl[TELL_LEAST]; /* matches reference/simplex.py:530; see simplex.c told() */
-        at(o.told_flow)[i * np + p] = times(plus(f, 1), over >> (half >> 1)) >> (half >> 1);
+        size_t over = (row[p] < top ? row[p] : top) - tl[TELL_LEAST];
+        size_t mask = ((size_t)1 << half) - 1, tf = plus(f, 1);
+        at(o.told_flow)[i * np + p] = plus(times(tf, over >> half), times(tf, over & mask) >> half);
     }
 }
 
@@ -742,11 +744,13 @@ KERNEL simplex_moment_heard(MomentOps o) {
     for (size_t x = nt; x-- > 0;) {
         size_t *u = told_rec(o, i, x), gave = u[J_CARRIED];
         if (!(u[J_CREDIT] = fy ? u[J_HELD] || gave : u[J_HELD] != 0)) continue;
-        if (!fy) { /* no flow for the world's symbol: a telling that held some of the wave missed it whole */
-            u[J_CARRIED] = 0, u[J_MISSED] = K;
+        size_t qk = o.wave ? times(u[J_HELD], K) / o.wave : 0;
+        if (!fy) { /* no flow for the world's symbol: debit by direct wave exposure */
+            u[J_CARRIED] = 0, u[J_MISSED] = qk;
             continue;
         }
-        u[J_CARRIED] = times(gave, K) / fy, u[J_MISSED] = times(fy - gave, K) / fy, before = plus(before, u[J_HELD] ? u[J_Y] : 0);
+        size_t pk = times(gave, K) / fy, wk = qk > pk ? qk : pk;
+        u[J_CARRIED] = times(wk, gave) / fy, u[J_MISSED] = times(wk, fy - gave) / fy, before = plus(before, u[J_HELD] ? u[J_Y] : 0);
     }
     for (size_t r = 0; r < nl; r++) { /* then what is lent before contexts */
         size_t *j = l + r * J_WORDS;
