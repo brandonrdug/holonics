@@ -1291,8 +1291,7 @@ typedef struct {
     size_t anchors[SPAN_PLACES >> 1], anchor_cnt[SPAN_PLACES >> 1], anchor_next[SPAN_PLACES >> 1];
     size_t n_anchors, anchor_last_idx;
     bool anchor_last_valid;
-    ResChord chords[CHAR_BIT];
-    size_t n_chords, chord_last_ep_len, chord_last_unit, chord_hits;
+    size_t scope_buf[SPAN_PLACES], scope_len, scope_open_pos[CHAR_BIT << 1], scope_open_let[CHAR_BIT << 1], scope_depth;
     size_t target_unit, close_unit, target_cert_q16, last_sheet, up_w_low, up_w_ord, up_w_str;
     Open *cs_word;
     size_t cs_n_word, cs_word_cap, cs_clock;
@@ -1407,9 +1406,9 @@ static void athena_snap_save(AthenaRolloutSnap *sn, const Athena *a, const PinSt
     memcpy(sn->anchors, r->anchors, sizeof sn->anchors);
     memcpy(sn->anchor_cnt, r->anchor_cnt, sizeof sn->anchor_cnt);
     memcpy(sn->anchor_next, r->anchor_next, sizeof sn->anchor_next);
-    sn->n_chords = r->n_chords, sn->chord_last_ep_len = r->chord_last_ep_len;
-    sn->chord_last_unit = r->chord_last_unit, sn->chord_hits = r->chord_hits;
-    memcpy(sn->chords, r->chords, sizeof sn->chords);
+    sn->scope_len = h->scope_len, sn->scope_depth = h->scope_depth;
+    if (h->scope_len) memcpy(sn->scope_buf, h->scope_buf, h->scope_len * sizeof *sn->scope_buf);
+    if (h->scope_depth) memcpy(sn->scope_open_pos, h->scope_open_pos, h->scope_depth * sizeof *sn->scope_open_pos), memcpy(sn->scope_open_let, h->scope_open_let, h->scope_depth * sizeof *sn->scope_open_let);
     sn->ep_len = r->ep_len;
     buf_snap_copy((void **)&sn->ep_units, &sn->ep_cap, r->ep_units, r->ep_len, sizeof *sn->ep_units);
     if (h->places && h->here < h->n_places) {
@@ -1465,9 +1464,9 @@ static void athena_snap_load(AthenaRolloutSnap *sn, Athena *a, PinStack *ps) {
     memcpy(r->anchors, sn->anchors, sizeof r->anchors);
     memcpy(r->anchor_cnt, sn->anchor_cnt, sizeof r->anchor_cnt);
     memcpy(r->anchor_next, sn->anchor_next, sizeof r->anchor_next);
-    r->n_chords = sn->n_chords, r->chord_last_ep_len = sn->chord_last_ep_len;
-    r->chord_last_unit = sn->chord_last_unit, r->chord_hits = sn->chord_hits;
-    memcpy(r->chords, sn->chords, sizeof r->chords);
+    h->scope_len = sn->scope_len, h->scope_depth = sn->scope_depth;
+    if (sn->scope_len) memcpy(h->scope_buf, sn->scope_buf, sn->scope_len * sizeof *h->scope_buf);
+    if (sn->scope_depth) memcpy(h->scope_open_pos, sn->scope_open_pos, sn->scope_depth * sizeof *h->scope_open_pos), memcpy(h->scope_open_let, sn->scope_open_let, sn->scope_depth * sizeof *h->scope_open_let);
     r->ep_len = sn->ep_len;
     buf_snap_copy((void **)&r->ep_units, &r->ep_cap, sn->ep_units, sn->ep_len, sizeof *r->ep_units);
     if (h->places && h->here < h->n_places && sn->n_lend)

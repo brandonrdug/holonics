@@ -41,6 +41,13 @@ static size_t brackets_counted(const void *of, size_t sym) { /* the counters' le
 }
 
 static size_t brackets_forbid(const void *of, size_t sym) { return counters_guard(of, sym); }
+static size_t brackets_role(const void *of, size_t sym) {
+    const Counters *c = of;
+    if (!c || !c->n_letters || sym >= c->kinds) return 0;
+    if (c->opens[sym]) return ((c->opens[sym] - 1) << 1) | 1;
+    if (c->shuts[sym]) return c->shuts[sym] << 1;
+    return 0;
+}
 
 /* Stage 21.B / Epoch 2: Learned boundary callbacks for Membrane unified with athena_is_learned_rest.
  * Once a->reg.settled or a->line is set, zero ASCII assumptions apply (unsettled cuts are ignored). */
@@ -232,6 +239,7 @@ static void instance(Athena *a) {
     a->h.res.enabled = true;
     a->h.read_structure = true;
     a->h.forbids = brackets_forbid, a->h.forbids_of = &a->cs;
+    a->h.delim_role = brackets_role, a->h.delim_role_of = &a->cs;
     if (a->made.sight) {
         Rings *r = &a->rings;
         a->cs.first = r->first, a->cs.banded = r->kinds;
@@ -388,6 +396,8 @@ void athena_weigh(Athena *a) {
         size_t coset_cap = (size_t)1 << (CHAR_BIT + (1 << 1) + 1);
         if (a->budget && a->h.coset_m.n_v > coset_cap)
             simplex_compact(&a->h.coset_m, coset_cap);
+        if (a->budget && a->h.scope_m.n_v > coset_cap)
+            simplex_compact(&a->h.scope_m, coset_cap);
         unit_age_train_hold(&a->unit_age);
     }
     joint_weigh(&a->joint);
@@ -643,9 +653,11 @@ void athena_io(Io *io, Athena *a) {
     if (told) a->organ(a, io->file, "cosets");
     coset_io(io, &a->h.cosets);
     if (told) a->organ(a, io->file, "coset_m");
-    if (io->out) simplex_save(&a->h.coset_m, io->file);
-    else simplex_load(&a->h.coset_m, io->file);
+    if (io->out) simplex_save(&a->h.coset_m, io->file), simplex_save(&a->h.scope_m, io->file);
+    else simplex_load(&a->h.coset_m, io->file), simplex_load(&a->h.scope_m, io->file);
     io_size(io, &a->h.coset_last), io_bool(io, &a->h.coset_escape);
+    for (size_t i = 0; i < (CHAR_BIT << 1); i++) io_size(io, &a->h.scope_open_cid[i]);
+    if (!io->out) a->h.scope_len = a->h.scope_depth = 0;
     if (told) a->organ(a, io->file, "resonance");
     resonance_io(io, &a->h);
     if (told) a->organ(a, io->file, "unit_age");

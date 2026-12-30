@@ -35,14 +35,9 @@ typedef struct {
 } ResOpEv;
 
 typedef struct {
-    size_t seq[CHAR_BIT];
-    size_t len, pos, weight, level;
-} ResChord;
-
-typedef struct {
     bool enabled, built, prompt_anchored, live_ready, target_dirty;
     bool last_up_active, last_has_ord, last_has_str, up_cached, anchor_last_valid;
-    bool ablate_lv2, ablate_lv3, ablate_basin, ablate_coset; /* runtime-only ablations (not serialized) */
+    bool ablate_lv2, ablate_lv3, ablate_basin, ablate_coset, ablate_scope; /* runtime-only ablations (not serialized) */
 
     /* Equation 1: Lubricated Macroscopic Sheet Transport & Two-Scale Macro Basins */
     size_t n_sheets, n_ports, n_units, n_cosets, eps_den, n_macro, n_macro_u, idle_unit;
@@ -73,8 +68,6 @@ typedef struct {
     size_t *pin_macro, pin_macro_n, pin_macro_cap, poison_run;
     size_t flock_steps, flock_jsd_sum_q16, l_tpow_min_q16, steps_applied, contact_hits, upper_hits;
     size_t sheet_switches, last_sheet, reset_gen;
-    ResChord chords[CHAR_BIT];
-    size_t n_chords, chord_last_ep_len, chord_last_unit, chord_hits;
     size_t anchors[SPAN_PLACES >> 1], anchor_cnt[SPAN_PLACES >> 1], anchor_next[SPAN_PLACES >> 1];
     size_t n_anchors, anchor_last_idx;
 
