@@ -281,41 +281,60 @@ static void discover_delims(ShapeEngine *se) {
     if (b->bc.primary_tok_sep == NONE) b->bc.primary_tok_sep = best_tok;
     if (changed) { b->bind_settled = false; if (b->n_schema) body_clear_schemas(b); }
 }
-static void record_call(ShapeBody *b, const size_t *prev2, size_t p2len, const size_t *prev, size_t plen, const size_t *buf, size_t len, size_t rsep);
-static void ingest_with_prev(ShapeEngine *se, ShapePlace *pl, const size_t *buf, size_t len, size_t rsep);
-
+static void record_call_tsep(ShapeBody *b, const size_t *prev2, size_t p2len, const size_t *prev, size_t plen, const size_t *buf, size_t len, size_t rsep, size_t tsep_hint);
+static void ingest_with_prev_tsep(ShapeEngine *se, ShapePlace *pl, const size_t *buf, size_t len, size_t rsep, size_t tsep_hint);
+static size_t rsep_tok_sep(const ShapeBody *b, size_t rsep) {
+    if (rsep == b->rec_sep) return b->tok_sep;
+    for (size_t i = 0; i < b->n_calls; i++) if (b->calls[i].rec_sep == rsep) return b->calls[i].tok_sep;
+    return NONE; }
+static bool has_local_trig(const size_t *buf, size_t len, size_t sep) {
+    size_t oc[SH_BYTE] = {0}, ec[SH_BYTE] = {0}, sa[SH_BYTE] = {0}, nr = 0, st = 0;
+    for (size_t i = 0; i <= len; i++) {
+        if (i < len && buf[i] != sep) continue;
+        if (i > st) {
+            size_t cr[SH_BYTE] = {0}; nr++;
+            for (size_t k = st; k < i; k++) { size_t x = buf[k]; if (x >= SH_BYTE) continue; cr[x]++; if (k == st || k + 1 == i) ec[x]++; if (k > st && buf[k - 1] == x) sa[x]++; }
+            for (size_t x = 0; x < SH_BYTE; x++) if (cr[x] == 1 && !ec[x] && !sa[x]) oc[x]++; }
+        st = i + 1; }
+    for (size_t x = 0; x < SH_BYTE; x++) if (x != sep && !ec[x] && !sa[x] && oc[x] >= SH_TWO && oc[x] * SH_FOUR >= nr * SH_THREE) return true;
+    return false; }
+static size_t pick_tok_sep_span(const size_t *buf, size_t len, size_t rsep) {
+    size_t cnt[SH_BYTE] = {0}, sa[SH_BYTE] = {0}, in_r[SH_BYTE] = {0}, mu_r[SH_BYTE] = {0}, rc[SH_BYTE] = {0}, best = NONE, bsc = 0;
+    bool prev_b[SH_BYTE][SH_BYTE] = {{0}}, next_b[SH_BYTE][SH_BYTE] = {{0}};
+    for (size_t i = 0; i <= len; i++) {
+        if (i == len || buf[i] == rsep) { for (size_t s = 0; s < SH_BYTE; s++) if (rc[s]) { in_r[s]++; if (rc[s] >= SH_TWO) mu_r[s]++; rc[s] = 0; } }
+        else if (buf[i] < SH_BYTE) {
+            size_t x = buf[i]; cnt[x]++, rc[x]++;
+            if (i && buf[i - 1] != rsep && buf[i - 1] < SH_BYTE) { if (buf[i - 1] == x) sa[x]++; else prev_b[x][buf[i - 1]] = next_b[buf[i - 1]][x] = true; } } }
+    for (size_t s = 0; s < SH_BYTE; s++) {
+        if (s == rsep || cnt[s] < SH_FOUR || sa[s] * SH_FOUR >= cnt[s] || mu_r[s] < SH_TWO || mu_r[s] * SH_TWO < in_r[s]) continue;
+        size_t bd = 0, fd = 0; for (size_t x = 0; x < SH_BYTE; x++) { if (prev_b[s][x]) bd++; if (next_b[s][x]) fd++; }
+        if (bd >= SH_TWO && fd >= SH_TWO && mu_r[s] * bd * fd > bsc) best = s, bsc = mu_r[s] * bd * fd; }
+    return best; }
 /* Detect a ciphered/secondary rec_sep inside an unsplit buffer (e.g. S_256 block after ASCII block). */
 static void discover_extra_rsep(ShapeEngine *se, ShapePlace *pl, bool eof) {
-    ShapeBody *b = se->body; size_t len = pl->len, min_len = eof ? (SH_FOUR * SH_THREE) : (SH_SIXTEEN << 1), min_c = eof ? SH_TWO : SH_MIN_SUP; if (len < min_len || b->n_extra_rsep >= SH_MAX_RSEPS) return;
-    const size_t *buf = sh_pl_cbuf(pl); size_t cnt[SH_BYTE] = {0}, sadj[SH_BYTE] = {0}, fpos[SH_BYTE], best = NONE, max_c = 0, best_fp = 0;
+    ShapeBody *b = se->body; size_t len = pl->len, min_len = eof ? (SH_FOUR * SH_THREE) : (SH_SIXTEEN << 1), min_c = eof ? SH_TWO : SH_MIN_SUP;
+    if (len < min_len || b->n_extra_rsep >= SH_MAX_RSEPS) return;
+    const size_t *buf = sh_pl_cbuf(pl); if (buf_has_sym(buf, len, b->rec_sep)) return;
+    size_t cnt[SH_BYTE] = {0}, sadj[SH_BYTE] = {0}, fpos[SH_BYTE], cand_c[SH_BYTE] = {0}, best = NONE, max_c = 0, best_fp = 0;
     for (size_t i = 0; i < SH_BYTE; i++) fpos[i] = NONE;
-    for (size_t i = 0; i < len; i++) {
-        size_t x = buf[i]; if (x >= SH_BYTE) continue; if (!cnt[x]++) fpos[x] = i; if (i && buf[i] == buf[i - 1]) sadj[x]++;
-    }
-    size_t cand_c[SH_BYTE] = {0};
+    for (size_t i = 0; i < len; i++) { size_t x = buf[i]; if (x >= SH_BYTE) continue; if (!cnt[x]++) fpos[x] = i; if (i && buf[i] == buf[i - 1]) sadj[x]++; }
     for (size_t s = 0; s < SH_BYTE; s++) {
-        if (sh_is_rsep(b, s) || s == b->tok_sep || cnt[s] < min_c || sadj[s] || (eof && cnt[s] < SH_MIN_SUP && buf[len - 1] != s)) continue; bool in_prev = false;
-        for (size_t i = 0; i < b->n_calls && !in_prev; i++)
-            if (b->calls[i].rec_sep != s && buf_has_sym(b->calls[i].bytes, b->calls[i].len, s)) in_prev = true;
-        if (in_prev) continue;
-        bool ls[SH_BYTE] = {0}, rs[SH_BYTE] = {0}, ok = true; size_t ld = 0, rd = 0, prev_p = NONE, min_g = len, max_g = 0;
+        if (sh_is_rsep(b, s) || cnt[s] < min_c || sadj[s] || (eof && cnt[s] < SH_MIN_SUP && buf[len - 1] != s)) continue;
+        bool in_prev = (s == b->tok_sep), ls[SH_BYTE] = {0}, rs[SH_BYTE] = {0}, ok = true; size_t ld = 0, rd = 0, prev_p = NONE, min_g = len, max_g = 0;
+        for (size_t i = 0; i < b->n_calls && !in_prev; i++) if (b->calls[i].rec_sep != s && buf_has_sym(b->calls[i].bytes, b->calls[i].len, s)) in_prev = true;
         for (size_t i = 0; i < len && ok; i++) if (buf[i] == s) {
-            size_t gap = prev_p == NONE ? i : i - prev_p - 1;
-            if (prev_p != NONE && gap < SH_THREE) { ok = false; break; }
+            size_t gap = prev_p == NONE ? i : i - prev_p - 1; if (prev_p != NONE && gap < SH_THREE) { ok = false; break; }
             if (gap < min_g) min_g = gap; if (gap > max_g) max_g = gap;
             if (i && buf[i - 1] < SH_BYTE && !ls[buf[i - 1]]) ls[buf[i - 1]] = true, ld++;
-            if (i + 1 < len && buf[i + 1] < SH_BYTE && !rs[buf[i + 1]]) rs[buf[i + 1]] = true, rd++; prev_p = i;
-        }
-        if (!ok || !ld || (cnt[s] >= SH_MIN_SUP && (!rd || ld + rd < SH_THREE)) || max_g > (min_g << SH_TWO)) continue; cand_c[s] = cnt[s]; if (cnt[s] > max_c) max_c = cnt[s];
-    }
-    for (size_t s = 0; s < SH_BYTE; s++)
-        if (cand_c[s] && cand_c[s] * SH_FOUR >= max_c * SH_THREE && (best == NONE || fpos[s] > best_fp)) best = s, best_fp = fpos[s];
-    if (best == NONE) return; b->extra_rsep[b->n_extra_rsep++] = best; size_t st = 0;
-    for (size_t i = 0; i < len; i++) if (buf[i] == best) {
-        if (i > st) ingest_with_prev(se, pl, buf + st, i - st, best); st = i + 1;
-    }
-    if (st < len) memmove(sh_pl_buf(pl), buf + st, (len - st) * sizeof(size_t)); pl->len = len - st;
-}
+            if (i + 1 < len && buf[i + 1] < SH_BYTE && !rs[buf[i + 1]]) rs[buf[i + 1]] = true, rd++; prev_p = i; }
+        if (!ok || !ld || (cnt[s] >= SH_MIN_SUP && (!rd || ld + rd < SH_THREE)) || max_g > (min_g << SH_TWO) || (in_prev && !has_local_trig(buf, len, s))) continue;
+        cand_c[s] = cnt[s]; if (cnt[s] > max_c) max_c = cnt[s]; }
+    for (size_t s = 0; s < SH_BYTE; s++) if (cand_c[s] && cand_c[s] * SH_FOUR >= max_c * SH_THREE && (best == NONE || fpos[s] > best_fp)) best = s, best_fp = fpos[s];
+    if (best == NONE) return;
+    size_t lt = pick_tok_sep_span(buf, len, best), st = 0; b->extra_rsep[b->n_extra_rsep++] = best;
+    for (size_t i = 0; i < len; i++) if (buf[i] == best) { if (i > st) ingest_with_prev_tsep(se, pl, buf + st, i - st, best, lt); st = i + 1; }
+    if (st < len) memmove(sh_pl_buf(pl), buf + st, (len - st) * sizeof(size_t)); pl->len = len - st; }
 static size_t find_bind_pos(const size_t *tok, size_t tlen, size_t bind_sym) {
     if (bind_sym == NONE || tlen < SH_TWO) return NONE; size_t pos = NONE;
     for (size_t i = 1; i + 1 < tlen; i++) if (tok[i] == bind_sym) { if (pos != NONE) return NONE; pos = i; }
@@ -351,12 +370,12 @@ static size_t select_bind_sym(const ShapeEngine *se, const ShapeBody *b, size_t 
         if (pfx_d < SH_TWO) continue; size_t sc = b->bind_kv_recs[s] * pfx_d;
         if (best == NONE || sc > best_sc) best = s, best_sc = sc; }
     return best; }
-static void record_call(ShapeBody *b, const size_t *prev2, size_t p2len, const size_t *prev, size_t plen, const size_t *buf, size_t len, size_t rsep) {
+static void record_call_tsep(ShapeBody *b, const size_t *prev2, size_t p2len, const size_t *prev, size_t plen, const size_t *buf, size_t len, size_t rsep, size_t tsep_hint) {
     if (!len || len > SH_PLACE_BUF || b->n_calls >= (SH_RAW_CAP >> 1)) return; bool keep_p2 = p2len >= SH_EIGHT && plen >= SH_FOUR;
     for (size_t i = 0; i < b->n_calls; i++)
         if (b->calls[i].rec_sep == rsep && sh_span_eq(b->calls[i].bytes, b->calls[i].len, buf, len) && sh_span_eq(b->calls[i].prev_bytes, b->calls[i].prev_len, prev, plen) &&
             (!keep_p2 || sh_span_eq(b->calls[i].prev2_bytes, b->calls[i].prev2_len, prev2, p2len))) return;
-    size_t tsep = (b->tok_sep != NONE && b->tok_sep != rsep && buf_has_sym(buf, len, b->tok_sep)) ? b->tok_sep : NONE; b->calls = room_for(b->calls, &b->calls_cap, b->n_calls + 1, sizeof *b->calls);
+    size_t tsep = (tsep_hint != NONE && tsep_hint != rsep && buf_has_sym(buf, len, tsep_hint)) ? tsep_hint : NONE; b->calls = room_for(b->calls, &b->calls_cap, b->n_calls + 1, sizeof *b->calls);
     b->calls[b->n_calls++] = (RawCallRec){.bytes = sh_dup_words(buf, len), .len = len, .prev_bytes = plen ? sh_dup_words(prev, plen) : NULL,
                                           .prev_len = plen, .prev2_bytes = keep_p2 ? sh_dup_words(prev2, p2len) : NULL, .prev2_len = keep_p2 ? p2len : 0, .rec_sep = rsep, .tok_sep = tsep};
     b->dirty = true; }
@@ -429,8 +448,8 @@ static void ingest_record(ShapeEngine *se, const size_t *buf, size_t len) {
         }
     }
     if (sp != sp_stk) free(sp); }
-static void ingest_with_prev(ShapeEngine *se, ShapePlace *pl, const size_t *buf, size_t len, size_t rsep) {
-    ShapeBody *b = se->body; record_call(b, pl->prev2_buf, pl->prev2_len, pl->prev_buf, pl->prev_len, buf, len, rsep); ingest_record(se, buf, len);
+static void ingest_with_prev_tsep(ShapeEngine *se, ShapePlace *pl, const size_t *buf, size_t len, size_t rsep, size_t tsep_hint) {
+    ShapeBody *b = se->body; record_call_tsep(b, pl->prev2_buf, pl->prev2_len, pl->prev_buf, pl->prev_len, buf, len, rsep, tsep_hint); if (rsep == b->rec_sep) ingest_record(se, buf, len);
     if (pl->prev_len && pl->prev_len + 1 + len <= SH_PLACE_BUF && rsep == b->rec_sep) {
         size_t pair[SH_PLACE_BUF], plen = pl->prev_len + 1 + len; memcpy(pair, pl->prev_buf, pl->prev_len * sizeof *pair), pair[pl->prev_len] = rsep;
         memcpy(pair + pl->prev_len + 1, buf, len * sizeof *pair), ingest_record(se, pair, plen); }
@@ -440,6 +459,7 @@ static void ingest_with_prev(ShapeEngine *se, ShapePlace *pl, const size_t *buf,
     if (len <= SH_PLACE_BUF)
         pl->prev_buf = room_for(pl->prev_buf, &pl->prev_cap, len, sizeof *pl->prev_buf), memcpy(pl->prev_buf, buf, len * sizeof *pl->prev_buf), pl->prev_len = len;
     else pl->prev_len = 0; }
+static void ingest_with_prev(ShapeEngine *se, ShapePlace *pl, const size_t *buf, size_t len, size_t rsep) { ingest_with_prev_tsep(se, pl, buf, len, rsep, rsep_tok_sep(se->body, rsep)); }
 static void clear_place_bufs(ShapeBody *b) {
     for (size_t p = 0; p < b->n_place; p++) b->place[p].len = b->place[p].prev_len = b->place[p].prev2_len = b->place[p].par_state = 0; free(b->raw_ring), b->raw_ring = NULL, b->raw_len = b->raw_cap = 0;
 }
@@ -640,6 +660,17 @@ static void shape_finish_rec(ShapeEngine *se, ShapePlace *pl, size_t rsep, bool 
     } else pl->prev_len = pl->prev2_len = 0;
     pl->len = 0;
 }
+static void score_pred(ShapeEngine *se, size_t pred, CutSRState cut, bool is_echo, size_t op_i, size_t sym) {
+    ShapeBody *b = se->body; bool hit = (pred == sym); se->tries++; if (hit) se->hits++, se->tel.causal_nll_gain_q16 += hold_lg(se->kinds);
+    if (cut == CUT_OPEN_TRIG) { se->tel.cut_open_try++; if (hit) se->tel.cut_open_hit++; cut_sr_record_outcome(&b->bc.cut, true, hit); }
+    else if (is_echo) { se->tel.cut_echo_try++; if (hit) se->tel.cut_echo_hit++; else se->tel.cut_false_echo++; cut_sr_record_outcome(&b->bc.cut, false, !hit); }
+    else { se->tel.cut_trig_try++; if (hit) se->tel.cut_trig_hit++; }
+    if (op_i != NONE && op_i < b->n_ops) { if (hit) b->ops[op_i].ev.carried++; else b->ops[op_i].ev.missed++; } }
+static void score_place_live(ShapeEngine *se, size_t pid, size_t sym, size_t par_st) {
+    ShapeBody *b = se->body; if (!se->settled || se->ablate_shape || !b->n_ops || pid >= b->n_place || sym >= se->kinds || (b->ext_lane_binary && pid < b->ext_lane_binary_n && b->ext_lane_binary[pid]) || (se->h && se->h->turn_read && *se->h->turn_read)) return;
+    ShapePlace *pl = &b->place[pid]; bool pop = false; if (par_st == 1) { if (!pl->len || sh_pl_cbuf(pl)[pl->len - 1] != sym) return; pl->len--, pop = true; }
+    CutSRState st = CUT_IDLE; bool is_echo = false; size_t op_i = NONE, pred = sh_predict_next_sym(se, pid, &st, &is_echo, &op_i);
+    if (pop) pl->len++; if (pred != NONE) score_pred(se, pred, st, is_echo, op_i, sym); }
 static void buffer_sym(ShapeEngine *se, size_t sym, bool learn) {
     if (!learn && se->h && se->h->turn_read && *se->h->turn_read) return;
     ShapeBody *b = se->body; size_t K = se->kinds; ShapePlace *pl = place_at(b, b->cur_place); bool lane_bin = b->binary_skip;
@@ -654,15 +685,7 @@ static void buffer_sym(ShapeEngine *se, size_t sym, bool learn) {
     if (learn && sym < K) {
         if ((!b->ext_lane_binary || lane_bin) && b->bp_dirty && b->bp_seen >= SH_BP_MIN_TOT &&
             (!(b->bp_seen & (SH_BP_CHECK - 1)) || !(b->bp_seen & (b->bp_seen - 1)))) sh_bp_weigh(se);
-        if (b->pending_pred != NONE) {
-            bool hit = (b->pending_pred == sym); se->tries++;
-            if (hit) se->hits++, se->tel.causal_nll_gain_q16 += hold_lg(K);
-            if (b->pending_cut == CUT_OPEN_TRIG) { se->tel.cut_open_try++; if (hit) se->tel.cut_open_hit++; cut_sr_record_outcome(&b->bc.cut, true, hit); }
-            else if (b->pending_is_echo) { se->tel.cut_echo_try++; if (hit) se->tel.cut_echo_hit++; else se->tel.cut_false_echo++; cut_sr_record_outcome(&b->bc.cut, false, !hit); }
-            else { se->tel.cut_trig_try++; if (hit) se->tel.cut_trig_hit++; }
-            if (b->pending_op_idx != NONE && b->pending_op_idx < b->n_ops) { if (hit) b->ops[b->pending_op_idx].ev.carried++; else b->ops[b->pending_op_idx].ev.missed++; }
-            b->pending_pred = b->pending_op_idx = NONE;
-        }
+        if (b->pending_pred != NONE) score_pred(se, b->pending_pred, b->pending_cut, b->pending_is_echo, b->pending_op_idx, sym), b->pending_pred = b->pending_op_idx = NONE;
         if (b->ext_lane_binary && lane_bin) { pl->last_sym = sym, pl->has_last = true; return; }
         if (!b->sym_cnt[sym]++) b->n_seen++;
         if (pl->has_last && pl->last_sym < K) b->pair[pl->last_sym * K + sym]++;
@@ -813,17 +836,22 @@ static void shape_hear_rest_all_cb(void *self, size_t n, const size_t *place, co
         while (j && b->par_rec_pos[j - 1] > key) b->par_rec_pos[j] = b->par_rec_pos[j - 1], j--;
         b->par_rec_pos[j] = key;
     }
+    if (learn && se->settled && !se->ablate_shape && b->n_ops && b->par_done_total == n)
+        for (size_t i = 0; i < n; i++) if (place[i] < b->n_place && (size_t)b->place[place[i]].par_state) score_place_live(se, place[i], sym[i], (size_t)b->place[place[i]].par_state);
     for (size_t r = 0; r < b->par_rec_n; r++) {
-        size_t pid = place[b->par_rec_pos[r]]; ShapePlace *pl = &b->place[pid]; pl->par_state = 0, b->cur_place = pid, shape_finish_rec(se, pl, sym[b->par_rec_pos[r]], learn);
+        size_t idx = b->par_rec_pos[r], pid = place[idx]; ShapePlace *pl = &b->place[pid];
+        if (learn && b->par_done_total != n) score_place_live(se, pid, sym[idx], SH_TWO);
+        pl->par_state = 0, b->cur_place = pid, shape_finish_rec(se, pl, sym[idx], learn);
     }
     if (b->par_done_total != n) for (size_t i = 0, rp = 0; i < n; i++) {
         if (rp < b->par_rec_n && b->par_rec_pos[rp] == i) { rp++; continue; }
         size_t pid = place[i];
         if (pid < b->n_place && (size_t)b->place[pid].par_state != 0) {
             size_t st = b->place[pid].par_state; b->place[pid].par_state = 0;
-            if (st == 1) continue;
-            if (st == SH_TWO) { b->cur_place = pid, shape_finish_rec(se, &b->place[pid], sym[i], learn); continue; }
+            if (st == 1) { if (learn) score_place_live(se, pid, sym[i], 1); continue; }
+            if (st == SH_TWO) { if (learn) score_place_live(se, pid, sym[i], SH_TWO); b->cur_place = pid, shape_finish_rec(se, &b->place[pid], sym[i], learn); continue; }
         }
+        if (learn && b->pending_pred == NONE) score_place_live(se, pid, sym[i], 0);
         b->cur_place = pid, buffer_sym(se, sym[i], learn);
     }
     b->par_rec_n = b->par_done_total = 0, atomic_store_explicit(&b->par_have_state, false, memory_order_release);
@@ -892,24 +920,13 @@ void shape_observe_binary(ShapeEngine *se, const unsigned char *buf, size_t len)
 }
 void shape_observe_spans(ShapeEngine *se, const unsigned char *buf, const PortCodecSpans *cs) {
     if (!se || !se->enabled || !se->body || !buf || !cs) return;
-    ShapeBody *b = se->body; const bool *prev_ext = b->ext_lane_binary; size_t prev_en = b->ext_lane_binary_n, prev_pl = b->cur_place;
-    for (size_t k = 0; k < cs->n; k++)
-        if (cs->span[k].kind == CODEC_BINARY) shape_observe_binary(se, buf + cs->span[k].start, cs->span[k].len);
-    static const bool sym_only = false;
-    bool has_bin = cs->binary_bytes > 0;
-    shape_set_lane_binary(se, has_bin ? &sym_only : NULL, has_bin ? 1 : 0);
-    b->cur_place = 0, (void)place_at(b, 0);
-    size_t prev_end = NONE;
-    for (size_t k = 0; k < cs->n; k++) {
-        const CodecSpan *sp = &cs->span[k]; if (sp->kind != CODEC_SYMBOLIC) continue;
-        if (prev_end != NONE && sp->start != prev_end) {
-            if (b->raw_done) shape_reset_place(se, 0); else b->place[0].has_last = false;
-        }
-        for (size_t i = sp->start, e = sp->start + sp->len; i < e; i++) buffer_sym(se, (size_t)buf[i], true);
-        prev_end = sp->start + sp->len;
-    }
-    b->ext_lane_binary = prev_ext, b->ext_lane_binary_n = prev_en, b->cur_place = prev_pl;
-}
+    ShapeBody *b = se->body; const bool *pe = b->ext_lane_binary; size_t pen = b->ext_lane_binary_n, pp = b->cur_place, prev_end = NONE; static const bool sym_only = false;
+    for (size_t k = 0; k < cs->n; k++) if (cs->span[k].kind == CODEC_BINARY) shape_observe_binary(se, buf + cs->span[k].start, cs->span[k].len);
+    shape_set_lane_binary(se, cs->binary_bytes ? &sym_only : NULL, cs->binary_bytes ? 1 : 0); b->cur_place = 0, (void)place_at(b, 0);
+    for (size_t k = 0; k < cs->n; k++) if (cs->span[k].kind == CODEC_SYMBOLIC) {
+        if (prev_end != NONE && cs->span[k].start != prev_end) { if (b->raw_done) shape_reset_place(se, 0); else b->place[0].has_last = false; }
+        for (size_t i = cs->span[k].start, e = i + cs->span[k].len; i < e; i++) buffer_sym(se, (size_t)buf[i], true); prev_end = cs->span[k].start + cs->span[k].len; }
+    b->ext_lane_binary = pe, b->ext_lane_binary_n = pen, b->cur_place = pp; }
 bool shape_byte_is_cue(const ShapeEngine *se, size_t sym) { return se && se->body && boundary_codec_is_cue(&se->body->bc, sym); }
 size_t shape_primary_rec_sep(const ShapeEngine *se) { return (se && se->body) ? (se->body->bc.primary_rec_sep != NONE ? se->body->bc.primary_rec_sep : se->body->rec_sep) : NONE; }
 size_t shape_primary_tok_sep(const ShapeEngine *se) { return (se && se->body) ? (se->body->bc.primary_tok_sep != NONE ? se->body->bc.primary_tok_sep : se->body->tok_sep) : NONE; }
@@ -955,122 +972,58 @@ void shape_io(Io *io, ShapeEngine *se) {
         io_fixed(io, &b->bind_standalone, K, sizeof *b->bind_standalone), io_fixed(io, &b->bind_kv_recs, K, sizeof *b->bind_kv_recs);
     }
     size_t np = b->n_place; io_size(io, &np);
-    if (!io->out) {
-        for (size_t p = 0; p < b->n_place; p++) free(b->place[p].buf), free(b->place[p].prev_buf), free(b->place[p].prev2_buf);
-        free(b->place), b->place = np ? nought(np, sizeof *b->place) : NULL, b->n_place = b->place_cap = np;
-    }
+    if (!io->out) { for (size_t p = 0; p < b->n_place; p++) free(b->place[p].buf), free(b->place[p].prev_buf), free(b->place[p].prev2_buf); free(b->place), b->place = np ? nought(np, sizeof *b->place) : NULL, b->n_place = b->place_cap = np; }
     for (size_t p = 0; p < b->n_place; p++) {
         ShapePlace *pl = &b->place[p];
         if (io->out) { size_t len = pl->len; io_size(io, &len); if (len) io_bytes(io, (void *)sh_pl_cbuf(pl), len * sizeof(size_t)); }
-        else {
-            size_t len = 0; io_size(io, &len), pl->len = len;
-            if (len <= SH_INLINE_CAP) { if (len) io_bytes(io, pl->ibuf, len * sizeof(size_t)); pl->buf = NULL, pl->cap = 0; }
-            else pl->buf = nought(len, sizeof(size_t)), pl->cap = len, io_bytes(io, pl->buf, len * sizeof(size_t));
-        }
-        io_words(io, &pl->prev_buf, &pl->prev_len), io_words(io, &pl->prev2_buf, &pl->prev2_len);
-        if (!io->out) pl->prev_cap = pl->prev_len, pl->prev2_cap = pl->prev2_len;
-        io_size(io, &pl->last_sym), io_bool(io, &pl->has_last), io_size(io, &pl->bp_len), io_bytes(io, pl->bp_ring, sizeof pl->bp_ring);
-    }
-    size_t nc = b->n_calls; io_size(io, &nc);
-    if (!io->out) calls_free(b), b->calls = nc ? nought(nc, sizeof *b->calls) : NULL, b->n_calls = b->calls_cap = nc;
-    for (size_t i = 0; i < b->n_calls; i++)
-        io_words(io, &b->calls[i].bytes, &b->calls[i].len), io_words(io, &b->calls[i].prev_bytes, &b->calls[i].prev_len), io_words(io, &b->calls[i].prev2_bytes, &b->calls[i].prev2_len),
-        io_size(io, &b->calls[i].rec_sep), io_size(io, &b->calls[i].tok_sep);
-    size_t ns = b->n_schema; io_size(io, &ns);
-    if (!io->out) body_clear_schemas(b), b->schema = ns ? nought(ns, sizeof *b->schema) : NULL, b->n_schema = b->schema_cap = ns;
+        else { size_t len = 0; io_size(io, &len), pl->len = len; if (len <= SH_INLINE_CAP) { if (len) io_bytes(io, pl->ibuf, len * sizeof(size_t)); pl->buf = NULL, pl->cap = 0; } else pl->buf = nought(len, sizeof(size_t)), pl->cap = len, io_bytes(io, pl->buf, len * sizeof(size_t)); }
+        io_words(io, &pl->prev_buf, &pl->prev_len), io_words(io, &pl->prev2_buf, &pl->prev2_len); if (!io->out) pl->prev_cap = pl->prev_len, pl->prev2_cap = pl->prev2_len;
+        io_size(io, &pl->last_sym), io_bool(io, &pl->has_last), io_size(io, &pl->bp_len), io_bytes(io, pl->bp_ring, sizeof pl->bp_ring); }
+    size_t nc = b->n_calls; io_size(io, &nc); if (!io->out) calls_free(b), b->calls = nc ? nought(nc, sizeof *b->calls) : NULL, b->n_calls = b->calls_cap = nc;
+    for (size_t i = 0; i < b->n_calls; i++) io_words(io, &b->calls[i].bytes, &b->calls[i].len), io_words(io, &b->calls[i].prev_bytes, &b->calls[i].prev_len), io_words(io, &b->calls[i].prev2_bytes, &b->calls[i].prev2_len), io_size(io, &b->calls[i].rec_sep), io_size(io, &b->calls[i].tok_sep);
+    size_t ns = b->n_schema; io_size(io, &ns); if (!io->out) body_clear_schemas(b), b->schema = ns ? nought(ns, sizeof *b->schema) : NULL, b->n_schema = b->schema_cap = ns;
     for (size_t s = 0; s < b->n_schema; s++) {
-        ShSchema *sc = &b->schema[s]; io_size(io, &sc->n_toks);
-        if (!io->out && sc->n_toks) sc->slot = nought(sc->n_toks, sizeof *sc->slot);
-        for (size_t t = 0; t < sc->n_toks; t++) {
-            ShSlot *sl = &sc->slot[t]; io_bool(io, &sl->is_keyval), io_bool(io, &sl->is_const);
-            io_words(io, &sl->pfx, &sl->pfx_len), io_words(io, &sl->key, &sl->key_len); io_size(io, &sl->min_len), io_size(io, &sl->max_len);
-        }
-        size_t nr = sc->n_rec; io_size(io, &nr);
-        if (!io->out && nr) sc->rec = nought(nr, sizeof *sc->rec), sc->n_rec = sc->rec_cap = nr, sc->rec_ord = nought(nr, sizeof *sc->rec_ord), sc->rec_ord_cap = nr;
-        if (s < SH_SCHEMA_CAP) b->sc_nt[s] = sc->n_toks;
-        for (size_t r = 0; r < sc->n_rec; r++) {
-            io_words(io, &sc->rec[r].bytes, &sc->rec[r].bytes_len);
-            if (!io->out) sc->rec[r].tok = NULL;
-            io_fixed(io, &sc->rec[r].tok, sc->n_toks, sizeof *sc->rec[r].tok);
-        }
+        ShSchema *sc = &b->schema[s]; io_size(io, &sc->n_toks); if (!io->out && sc->n_toks) sc->slot = nought(sc->n_toks, sizeof *sc->slot);
+        for (size_t t = 0; t < sc->n_toks; t++) { ShSlot *sl = &sc->slot[t]; io_bool(io, &sl->is_keyval), io_bool(io, &sl->is_const); io_words(io, &sl->pfx, &sl->pfx_len), io_words(io, &sl->key, &sl->key_len); io_size(io, &sl->min_len), io_size(io, &sl->max_len); }
+        size_t nr = sc->n_rec; io_size(io, &nr); if (!io->out && nr) sc->rec = nought(nr, sizeof *sc->rec), sc->n_rec = sc->rec_cap = nr, sc->rec_ord = nought(nr, sizeof *sc->rec_ord), sc->rec_ord_cap = nr; if (s < SH_SCHEMA_CAP) b->sc_nt[s] = sc->n_toks;
+        for (size_t r = 0; r < sc->n_rec; r++) { io_words(io, &sc->rec[r].bytes, &sc->rec[r].bytes_len); if (!io->out) sc->rec[r].tok = NULL; io_fixed(io, &sc->rec[r].tok, sc->n_toks, sizeof *sc->rec[r].tok); }
         io_size(io, &sc->last_frame);
         if (!io->out) {
             sc->first_pred_slot = NONE, sc->is_multi = false;
             for (size_t r = 0; r < sc->n_rec; r++) {
                 if (!sc->is_multi && buf_has_sym(sc->rec[r].bytes, sc->rec[r].bytes_len, b->rec_sep)) sc->is_multi = true;
-                size_t lo = 0, hi = r;
-                while (lo < hi) {
-                    size_t mid = lo + ((hi - lo) >> 1);
-                    if (rec_cmp_buf(&sc->rec[sc->rec_ord[mid]], sc->rec[r].bytes, sc->rec[r].bytes_len) == 1) lo = mid + 1; else hi = mid;
-                }
-                if (lo < r) memmove(sc->rec_ord + lo + 1, sc->rec_ord + lo, (r - lo) * sizeof *sc->rec_ord);
-                sc->rec_ord[lo] = r;
-            }
-        }
-    }
+                size_t lo = 0, hi = r; while (lo < hi) { size_t mid = lo + ((hi - lo) >> 1); if (rec_cmp_buf(&sc->rec[sc->rec_ord[mid]], sc->rec[r].bytes, sc->rec[r].bytes_len) == 1) lo = mid + 1; else hi = mid; }
+                if (lo < r) memmove(sc->rec_ord + lo + 1, sc->rec_ord + lo, (r - lo) * sizeof *sc->rec_ord); sc->rec_ord[lo] = r; } } }
     if (!io->out) sh_bp_free_blocks(b);
     io_size(io, &b->bp_seen), io_size(io, &b->bp_n_rules), io_size(io, &b->bp_last_weigh), io_bool(io, &b->bp_dirty); io_bytes(io, b->bp_bit_one, sizeof b->bp_bit_one);
-    for (size_t k = 0; k < CHAR_BIT; k++) {
-        io_bool(io, &b->bp_rule[k].active), io_bool(io, &b->bp_rule[k].inv); io_size(io, &b->bp_rule[k].d1), io_size(io, &b->bp_rule[k].d2), io_size(io, &b->bp_rule[k].hit), io_size(io, &b->bp_rule[k].miss);
-        io_bool(io, &b->bp_x_rule[k].active), io_bool(io, &b->bp_x_rule[k].inv);
-        io_size(io, &b->bp_x_rule[k].d), io_size(io, &b->bp_x_rule[k].j), io_size(io, &b->bp_x_rule[k].hit), io_size(io, &b->bp_x_rule[k].miss);
-    }
-    for (size_t nh = 0; nh < SH_TWO; nh++) {
-        io_bool(io, &b->bp_nib_rule[nh].active), io_bool(io, &b->bp_nib_rule[nh].cross); io_size(io, &b->bp_nib_rule[nh].op), io_size(io, &b->bp_nib_rule[nh].d1), io_size(io, &b->bp_nib_rule[nh].d2);
-        io_size(io, &b->bp_nib_rule[nh].hit), io_size(io, &b->bp_nib_rule[nh].miss);
-    }
-    for (size_t k = 0; k < CHAR_BIT; k++)
-        io_block(io, &b->bp_eq[k]), io_block(io, &b->bp_ne[k]), io_block(io, &b->bp_x_eq[k]), io_block(io, &b->bp_x_ne[k]);
+    for (size_t k = 0; k < CHAR_BIT; k++) { io_bool(io, &b->bp_rule[k].active), io_bool(io, &b->bp_rule[k].inv); io_size(io, &b->bp_rule[k].d1), io_size(io, &b->bp_rule[k].d2), io_size(io, &b->bp_rule[k].hit), io_size(io, &b->bp_rule[k].miss); io_bool(io, &b->bp_x_rule[k].active), io_bool(io, &b->bp_x_rule[k].inv); io_size(io, &b->bp_x_rule[k].d), io_size(io, &b->bp_x_rule[k].j), io_size(io, &b->bp_x_rule[k].hit), io_size(io, &b->bp_x_rule[k].miss); }
+    for (size_t nh = 0; nh < SH_TWO; nh++) { io_bool(io, &b->bp_nib_rule[nh].active), io_bool(io, &b->bp_nib_rule[nh].cross); io_size(io, &b->bp_nib_rule[nh].op), io_size(io, &b->bp_nib_rule[nh].d1), io_size(io, &b->bp_nib_rule[nh].d2), io_size(io, &b->bp_nib_rule[nh].hit), io_size(io, &b->bp_nib_rule[nh].miss); }
+    for (size_t k = 0; k < CHAR_BIT; k++) io_block(io, &b->bp_eq[k]), io_block(io, &b->bp_ne[k]), io_block(io, &b->bp_x_eq[k]), io_block(io, &b->bp_x_ne[k]);
     for (size_t nh = 0; nh < SH_TWO; nh++) io_block(io, &b->bp_nib_hit[nh]), io_block(io, &b->bp_nib_miss[nh]);
-    io_size(io, &b->tmpl_sep_cap);
-    if (!io->out) free(b->tmpl_sep), b->tmpl_sep = b->tmpl_sep_cap ? nought(b->tmpl_sep_cap, sizeof *b->tmpl_sep) : NULL;
-    if (b->tmpl_sep_cap) io_bytes(io, b->tmpl_sep, b->tmpl_sep_cap * sizeof *b->tmpl_sep);
-    size_t nt = b->n_tmpl; io_size(io, &nt);
-    if (!io->out) { for (size_t i = 0; i < b->n_tmpl; i++) sh_tmpl_free(&b->tmpl[i]); free(b->tmpl), b->tmpl = nt ? nought(nt, sizeof *b->tmpl) : NULL, b->n_tmpl = b->tmpl_cap = nt; }
+    io_size(io, &b->tmpl_sep_cap); if (!io->out) free(b->tmpl_sep), b->tmpl_sep = b->tmpl_sep_cap ? nought(b->tmpl_sep_cap, sizeof *b->tmpl_sep) : NULL; if (b->tmpl_sep_cap) io_bytes(io, b->tmpl_sep, b->tmpl_sep_cap * sizeof *b->tmpl_sep);
+    size_t nt = b->n_tmpl; io_size(io, &nt); if (!io->out) { for (size_t i = 0; i < b->n_tmpl; i++) sh_tmpl_free(&b->tmpl[i]); free(b->tmpl), b->tmpl = nt ? nought(nt, sizeof *b->tmpl) : NULL, b->n_tmpl = b->tmpl_cap = nt; }
     for (size_t i = 0; i < b->n_tmpl; i++) {
         TemplateLaw *tl = &b->tmpl[i]; io_size(io, &tl->n_pfx), io_size(io, &tl->op_idx), io_size(io, &tl->n_args);
         if (!io->out) tl->is_arg = NULL, tl->is_op = NULL, tl->lit = tl->n_pfx ? nought(tl->n_pfx, sizeof *tl->lit) : NULL, tl->lit_len = NULL, tl->arg_pos = NULL;
         if (tl->n_pfx) { io_fixed(io, &tl->is_arg, tl->n_pfx, sizeof *tl->is_arg); io_fixed(io, &tl->is_op, tl->n_pfx, sizeof *tl->is_op); io_fixed(io, &tl->lit_len, tl->n_pfx, sizeof *tl->lit_len); }
         for (size_t q = 0; q < tl->n_pfx; q++) { if (tl->lit_len[q]) { if (!io->out) tl->lit[q] = NULL; io_fixed(io, &tl->lit[q], tl->lit_len[q], sizeof *tl->lit[q]); } }
         if (tl->n_args) io_fixed(io, &tl->arg_pos, tl->n_args, sizeof *tl->arg_pos);
-        size_t nb = tl->n_br; io_size(io, &nb);
-        if (!io->out) tl->br = nb ? nought(nb, sizeof *tl->br) : NULL, tl->n_br = tl->br_cap = nb;
+        size_t nb = tl->n_br; io_size(io, &nb); if (!io->out) tl->br = nb ? nought(nb, sizeof *tl->br) : NULL, tl->n_br = tl->br_cap = nb;
         for (size_t bi = 0; bi < tl->n_br; bi++) {
-            TmplBranch *br = &tl->br[bi]; io_words(io, &br->op, &br->op_len); size_t npc = br->n_tail; io_size(io, &npc);
-            if (!io->out) br->tail = npc ? nought(npc, sizeof *br->tail) : NULL, br->n_tail = npc;
-            for (size_t k = 0; k < br->n_tail; k++) {
-                io_size(io, &br->tail[k].kind), io_size(io, &br->tail[k].arg_idx); io_words(io, &br->tail[k].bytes, &br->tail[k].len);
-            }
-        }
-    }
+            TmplBranch *br = &tl->br[bi]; io_words(io, &br->op, &br->op_len); size_t npc = br->n_tail; io_size(io, &npc); if (!io->out) br->tail = npc ? nought(npc, sizeof *br->tail) : NULL, br->n_tail = npc;
+            for (size_t k = 0; k < br->n_tail; k++) io_size(io, &br->tail[k].kind), io_size(io, &br->tail[k].arg_idx), io_words(io, &br->tail[k].bytes, &br->tail[k].len); } }
     for (size_t s = 0; s < b->n_schema; s++) io_bool(io, &b->schema[s].has_tmpl), io_bool(io, &b->schema[s].weighed), io_size(io, &b->schema[s].hits);
-    if (!io->out && b->raw_done && (b->n_schema || b->n_calls)) {
-        ShapeTelemetry st = se->tel; sh_rebuild_laws(se, false, false), se->tel = st;
-    } else if (!io->out) sh_rebuild_first_sym(se);
-}
+    if (!io->out && b->raw_done && (b->n_schema || b->n_calls)) { ShapeTelemetry st = se->tel; sh_rebuild_laws(se, false, false), se->tel = st; } else if (!io->out) sh_rebuild_first_sym(se); }
 void shape_snap_take(const ShapeEngine *se, ShapeSnap *snap) {
     *snap = (ShapeSnap){0}; if (!se || !se->body) return;
-    const ShapeBody *b = se->body; struct ShapeSnapBody *sb = nought(1, sizeof *sb); sb->cur_place = b->cur_place, sb->pending_pred = b->pending_pred, sb->pending_cut = b->pending_cut;
-    sb->pending_is_echo = b->pending_is_echo, sb->hits = se->hits, sb->tries = se->tries;
-    if (b->cur_place < b->n_place) {
-        const ShapePlace *pl = &b->place[b->cur_place]; sb->active_len = pl->len, sb->active_buf = sh_dup_words(sh_pl_cbuf(pl), pl->len);
-        sb->prev_len = pl->prev_len, sb->prev_buf = sh_dup_words(pl->prev_buf, pl->prev_len); sb->prev2_len = pl->prev2_len, sb->prev2_buf = sh_dup_words(pl->prev2_buf, pl->prev2_len);
-        sb->last_sym = pl->last_sym, sb->has_last = pl->has_last, sb->bp_len = pl->bp_len; memcpy(sb->bp_ring, pl->bp_ring, sizeof sb->bp_ring);
-    }
-    snap->body = sb;
-}
+    const ShapeBody *b = se->body; struct ShapeSnapBody *sb = nought(1, sizeof *sb); sb->cur_place = b->cur_place, sb->pending_pred = b->pending_pred, sb->pending_cut = b->pending_cut, sb->pending_is_echo = b->pending_is_echo, sb->hits = se->hits, sb->tries = se->tries;
+    if (b->cur_place < b->n_place) { const ShapePlace *pl = &b->place[b->cur_place]; sb->active_len = pl->len, sb->active_buf = sh_dup_words(sh_pl_cbuf(pl), pl->len), sb->prev_len = pl->prev_len, sb->prev_buf = sh_dup_words(pl->prev_buf, pl->prev_len), sb->prev2_len = pl->prev2_len, sb->prev2_buf = sh_dup_words(pl->prev2_buf, pl->prev2_len), sb->last_sym = pl->last_sym, sb->has_last = pl->has_last, sb->bp_len = pl->bp_len; memcpy(sb->bp_ring, pl->bp_ring, sizeof sb->bp_ring); }
+    snap->body = sb; }
 void shape_snap_restore(ShapeEngine *se, const ShapeSnap *snap) {
     if (!se || !se->body || !snap || !snap->body) return;
-    ShapeBody *b = se->body; const struct ShapeSnapBody *sb = snap->body; b->cur_place = sb->cur_place, b->pending_pred = sb->pending_pred, b->pending_cut = sb->pending_cut;
-    b->pending_is_echo = sb->pending_is_echo, se->hits = sb->hits, se->tries = sb->tries; ShapePlace *pl = place_at(b, sb->cur_place);
+    ShapeBody *b = se->body; const struct ShapeSnapBody *sb = snap->body; b->cur_place = sb->cur_place, b->pending_pred = sb->pending_pred, b->pending_cut = sb->pending_cut, b->pending_is_echo = sb->pending_is_echo, se->hits = sb->hits, se->tries = sb->tries; ShapePlace *pl = place_at(b, sb->cur_place);
     if (sb->active_len) pl_copy_in(pl, sb->active_buf, sb->active_len);
     if (sb->prev_len) pl->prev_buf = room_for(pl->prev_buf, &pl->prev_cap, sb->prev_len, sizeof *pl->prev_buf), memcpy(pl->prev_buf, sb->prev_buf, sb->prev_len * sizeof *pl->prev_buf);
     if (sb->prev2_len) pl->prev2_buf = room_for(pl->prev2_buf, &pl->prev2_cap, sb->prev2_len, sizeof *pl->prev2_buf), memcpy(pl->prev2_buf, sb->prev2_buf, sb->prev2_len * sizeof *pl->prev2_buf);
-    pl->len = sb->active_len, pl->prev_len = sb->prev_len, pl->prev2_len = sb->prev2_len; pl->last_sym = sb->last_sym, pl->has_last = sb->has_last, pl->bp_len = sb->bp_len;
-    memcpy(pl->bp_ring, sb->bp_ring, sizeof pl->bp_ring);
-}
-void shape_snap_free(ShapeSnap *snap) {
-    if (!snap) return;
-    if (snap->body) free(snap->body->active_buf), free(snap->body->prev_buf), free(snap->body->prev2_buf), free(snap->body);
-    *snap = (ShapeSnap){0};
-}
+    pl->len = sb->active_len, pl->prev_len = sb->prev_len, pl->prev2_len = sb->prev2_len, pl->last_sym = sb->last_sym, pl->has_last = sb->has_last, pl->bp_len = sb->bp_len; memcpy(pl->bp_ring, sb->bp_ring, sizeof pl->bp_ring); }
+void shape_snap_free(ShapeSnap *snap) { if (snap && snap->body) free(snap->body->active_buf), free(snap->body->prev_buf), free(snap->body->prev2_buf), free(snap->body); if (snap) *snap = (ShapeSnap){0}; }

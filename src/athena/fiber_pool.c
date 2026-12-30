@@ -11,38 +11,16 @@
 #include <string.h>
 
 enum : size_t {
-    FP_TWO = 1 << 1,
-    FP_THREE = FP_TWO | 1,
-    FP_FOUR = FP_TWO << 1,
-    FP_FIVE = FP_FOUR | 1,
-    FP_SIX = FP_THREE << 1,
-    FP_SEVEN = FP_SIX | 1,
-    FP_NINE = CHAR_BIT | 1,
-    FP_TEN = CHAR_BIT | FP_TWO,
-    FP_TWELVE = CHAR_BIT | FP_FOUR,
-    FP_TWENTY = FP_TEN << 1,
-    FP_THIRTY = FP_TEN + FP_TWENTY,
-    FP_WARP = (size_t)1 << FP_FIVE,                  /* 32: CUDA warp invariant */
-    FP_MIN_DEEP = (size_t)1 << FP_NINE,              /* 512: healthy context depth floor at 28K+ places */
-    FP_WORDS_PER_CTX = FP_WARP + FP_FOUR + 1,        /* 37: moment.card.c scratch words/ctx */
-    FP_MIN_SAMPLE = (size_t)1 << FP_NINE,            /* 512 */
-    FP_SLICES = (size_t)1 << FP_FOUR,                /* 16 */
-    FP_WIN_4K = (size_t)1 << FP_TWELVE,              /* 4096 */
-    FP_VTX_BASE_K = (size_t)1 << FP_TWELVE,          /* 4096 */
-    FP_VTX_VRAM_LO = (size_t)1 << CHAR_BIT,          /* 256 */
-    FP_VTX_VRAM_HI = FP_VTX_VRAM_LO + ((size_t)1 << FP_SEVEN), /* 384 */
-    FP_VTX_HOST_B = (size_t)1 << FP_NINE,            /* 512 */
-    FP_SEG_128M = (size_t)1 << (FP_TWENTY + FP_SEVEN),
-    FP_SEG_32M = FP_SEG_128M >> FP_TWO,
-    FP_GIB_FALLBACK_SH = FP_THIRTY + FP_TWO,         /* 4 GiB */
-    FP_RD_MIN = FP_SLICES + CHAR_BIT,                /* 24 */
-    FP_BASE_COMP_STRIDE = (size_t)1 << CHAR_BIT,     /* 256 */
-    FP_MEM_BUDGET_SH = FP_FOUR,
-    FP_MEM_MIN_CAP = (size_t)1 << FP_TEN,            /* 1024 */
-    FP_I_COH_CAP = (size_t)1 << FP_SIX,              /* 64 */
-    FP_MIN_REPLY_WCAP = SPAN_PLACES,                 /* 64 */
-    FP_RSS_MASK = SPAN_PLACES - 1,                   /* 63 */
-    FP_QUARTERS = FP_FOUR
+    FP_TWO = 1 << 1, FP_THREE = FP_TWO | 1, FP_FOUR = FP_TWO << 1, FP_FIVE = FP_FOUR | 1, FP_SIX = FP_THREE << 1, FP_SEVEN = FP_SIX | 1,
+    FP_NINE = CHAR_BIT | 1, FP_TEN = CHAR_BIT | FP_TWO, FP_TWELVE = CHAR_BIT | FP_FOUR, FP_TWENTY = FP_TEN << 1, FP_THIRTY = FP_TEN + FP_TWENTY,
+    FP_WARP = (size_t)1 << FP_FIVE, FP_MIN_DEEP = (size_t)1 << FP_NINE, FP_WORDS_PER_CTX = FP_WARP + FP_FOUR + 1,
+    FP_MIN_SAMPLE = (size_t)1 << FP_NINE, FP_SLICES = (size_t)1 << FP_FOUR, FP_WIN_4K = (size_t)1 << FP_TWELVE,
+    FP_VTX_BASE_K = (size_t)1 << FP_TWELVE, FP_VTX_VRAM_LO = (size_t)1 << CHAR_BIT,
+    FP_VTX_VRAM_HI = FP_VTX_VRAM_LO + ((size_t)1 << FP_SEVEN), FP_VTX_HOST_B = (size_t)1 << FP_NINE,
+    FP_SEG_128M = (size_t)1 << (FP_TWENTY + FP_SEVEN), FP_SEG_32M = FP_SEG_128M >> FP_TWO,
+    FP_GIB_FALLBACK_SH = FP_THIRTY + FP_TWO, FP_RD_MIN = FP_SLICES + CHAR_BIT, FP_BASE_COMP_STRIDE = (size_t)1 << CHAR_BIT,
+    FP_MEM_BUDGET_SH = FP_FOUR, FP_MEM_MIN_CAP = (size_t)1 << FP_TEN, FP_I_COH_CAP = (size_t)1 << FP_SIX,
+    FP_MIN_REPLY_WCAP = SPAN_PLACES, FP_RSS_MASK = SPAN_PLACES - 1, FP_QUARTERS = FP_FOUR
 };
 
 static size_t dec_ten(void) { return FP_TEN; }
@@ -332,7 +310,7 @@ FiberEpisodeSpan *fiber_pool_index_codec(const unsigned char *buf, size_t bulk, 
     if (cs) {
         for (size_t i = 0; i < cs->n; i++) {
             const CodecSpan *sp = &cs->span[i];
-            if (sp->kind != CODEC_SYMBOLIC) continue;
+            if (sp->kind == CODEC_SENSORY) continue;
             index_range(buf, sp->start, sp->start + sp->len, sp->kind, line_sym, target_len, &eps, &n, &cap);
         }
     } else {
@@ -665,6 +643,15 @@ void athena_unlay(Athena *a) {
     if (a->membrane.chart.levels) membrane_attach_card(&a->membrane, NULL);
 }
 
+typedef struct { Knower sk; size_t n; const size_t *place, *sym; } FpShapeBinCtx;
+static void fp_shape_bin_part(void *ctx, size_t core, size_t from, size_t to) { const FpShapeBinCtx *s = ctx; (void)core; s->sk.hear_at(s->sk.self, s->n, s->place, s->sym, from, to); }
+static size_t fp_split_bin(size_t m, size_t *place, size_t *sym, bool *cm, bool *pm, const bool *lb, size_t *bp, size_t *bs) {
+    size_t sm = 0, bm = 0;
+    for (size_t i = 0; i < m; i++) {
+        size_t k = place[i]; if (lb[k]) bp[bm] = k, bs[bm++] = sym[i];
+        else place[sm] = k, sym[sm] = sym[i], cm[sm] = cm[i], pm[sm] = pm[i], sm++; }
+    return memcpy(place + sm, bp, bm * sizeof *place), memcpy(sym + sm, bs, bm * sizeof *sym), sm; }
+
 /* Continuous elastic FiberPool ingestion with strict PortCodec separation, per-lane CODEC_BINARY
  * routing into CoupledJoint, Steps prose skip, parallel CartoMobility, and CondensedChord. */
 void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberPoolStats *stats_out) {
@@ -676,7 +663,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     PortCodecConfig ccfg = {.first = a->made.first, .kinds = a->made.kinds, .sight = sight};
     HearSession hs = {0};
     port_codec_segment(buf, bulk, &ccfg, &hs.cspans);
-    size_t work_bytes = hs.cspans.symbolic_bytes;
+    size_t work_bytes = hs.cspans.symbolic_bytes + hs.cspans.binary_bytes;
     size_t deep = hold_places(hold_sum(a->st.heard, work_bytes ? work_bytes : 1, "what she has heard"));
     size_t min_ep = hold_product(deep, deep, "a share");
     size_t used_est = min_ep ? work_bytes / min_ep : places;
@@ -688,7 +675,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     size_t n_eps = 0;
     FiberEpisodeSpan *eps = fiber_pool_index_codec(buf, bulk, &hs.cspans, a->line, target_len, FP_WARP, &n_eps);
     bool defer_eye = sight && hs.cspans.sensory_bytes > 0 && n_eps > 0;
-    athena_hear_begin(a, &hs, buf, bulk, work_bytes, defer_eye, true, true);
+    athena_hear_begin(a, &hs, buf, bulk, work_bytes, defer_eye, true, false);
     size_t used = hs.used;
 
     if (!n_eps) {
@@ -709,6 +696,8 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     size_t *active_lanes = nought(places, sizeof *active_lanes);
     size_t *place = nought(places, sizeof *place);
     size_t *sym = nought(places, sizeof *sym);
+    size_t *bplace = hs.cspans.binary_bytes ? nought(places, sizeof *bplace) : NULL;
+    size_t *bsym = hs.cspans.binary_bytes ? nought(places, sizeof *bsym) : NULL;
     size_t *retire = nought(places, sizeof *retire);
     size_t n_ret_pend = 0;
     bool active_dirty = true;
@@ -788,18 +777,27 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
         size_t q_idx = work_bytes ? (bytes_done << FP_TWO) / work_bytes : 0;
         if (q_idx >= FP_QUARTERS) q_idx = FP_QUARTERS - 1;
         size_t mom_t0 = s_now_ms(a);
-        h->chord_skip = chord_mask, h->chord_skip_n = m;
-        a->st.chord_skip = chord_mask, a->st.chord_skip_n = m;
-        a->st.prose_skip = prose_mask, a->st.prose_skip_n = m;
-        shape_set_lane_binary(&a->shape, lane_binary, places);
-        holarchy_registers_set_lane_binary(&a->reg, lane_binary, places);
+        size_t sym_m = bplace ? fp_split_bin(m, place, sym, chord_mask, prose_mask, lane_binary, bplace, bsym) : m;
+        size_t bin_m = m - sym_m;
         size_t was_ms = mom_t0, was_heard = a->st.heard;
-        holarchy_moment(h, m, place, sym);
-        holarchy_registers_set_lane_binary(&a->reg, NULL, 0);
+        shape_set_lane_binary(&a->shape, lane_binary, places);
+        if (sym_m) {
+            h->chord_skip = chord_mask, h->chord_skip_n = sym_m;
+            a->st.chord_skip = chord_mask, a->st.chord_skip_n = sym_m;
+            a->st.prose_skip = prose_mask, a->st.prose_skip_n = sym_m;
+            holarchy_registers_set_lane_binary(&a->reg, lane_binary, places);
+            holarchy_moment(h, sym_m, place, sym);
+            holarchy_registers_set_lane_binary(&a->reg, NULL, 0);
+            h->chord_skip = NULL, h->chord_skip_n = 0;
+            a->st.chord_skip = NULL, a->st.chord_skip_n = 0;
+            a->st.prose_skip = NULL, a->st.prose_skip_n = 0;
+        }
+        if (bin_m && !bare) {
+            Knower sk = shape_knower(&a->shape); size_t hi = place[sym_m]; for (size_t i = sym_m + 1; i < m; i++) if (place[i] > hi) hi = place[i];
+            sk.enter(sk.self, hi);
+            if (par_fp && bin_m >= (SPAN_PLACES << FP_TWO)) { FpShapeBinCtx sbp = {sk, bin_m, place + sym_m, sym + sym_m}; sk.telling(sk.self, true); crew_run(a->crew, bin_m, fp_shape_bin_part, &sbp); sk.telling(sk.self, false); }
+            sk.hear_rest_all(sk.self, bin_m, place + sym_m, sym + sym_m); }
         shape_set_lane_binary(&a->shape, NULL, 0);
-        h->chord_skip = NULL, h->chord_skip_n = 0;
-        a->st.chord_skip = NULL, a->st.chord_skip_n = 0;
-        a->st.prose_skip = NULL, a->st.prose_skip_n = 0;
         bytes_done += m;
         q_bytes[q_idx] += m;
         q_skips[q_idx] += mom_skips;
@@ -810,23 +808,25 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
         size_t w_bits = (SPAN_PLACES >> 1) + 1;
         bool half_done = bytes_done >= (work_bytes >> 1);
         unsigned __int128 h_sum = 0, h_sq = 0;
-        FpPostCtx fpp = {
-            .h = h, .place = place, .sym = sym, .sep_tbl = sep_tbl, .lane_binary = lane_binary,
-            .chords = chords, .wave0 = wave0, .lg_w0 = lg_w0, .hi_thr = hi_thr,
-            .w_bits = w_bits, .W = W, .half_done = half_done
-        };
-        if (par_fp) crew_run(a->crew, m, fp_post_part, &fpp);
-        else fp_post_part(&fpp, 0, 0, m);
-        for (size_t c = 0; c < (par_fp ? n_cores : 1); c++) {
-            h_sum += fpp.acc[c].h_sum, h_sq += fpp.acc[c].h_sq;
-            spent += fpp.acc[c].spent, counted += fpp.acc[c].counted;
-            absence_breaks += fpp.acc[c].absence_breaks;
-            drift_wakes += fpp.acc[c].drift_wakes, dark_wakes += fpp.acc[c].dark_wakes;
-            if (half_done) merge_carto_mob(&a->hear_mob, &fpp.acc[c].mob);
+        if (sym_m) {
+            FpPostCtx fpp = {
+                .h = h, .place = place, .sym = sym, .sep_tbl = sep_tbl, .lane_binary = lane_binary,
+                .chords = chords, .wave0 = wave0, .lg_w0 = lg_w0, .hi_thr = hi_thr,
+                .w_bits = w_bits, .W = W, .half_done = half_done
+            };
+            if (par_fp) crew_run(a->crew, sym_m, fp_post_part, &fpp);
+            else fp_post_part(&fpp, 0, 0, sym_m);
+            for (size_t c = 0; c < (par_fp ? n_cores : 1); c++) {
+                h_sum += fpp.acc[c].h_sum, h_sq += fpp.acc[c].h_sq;
+                spent += fpp.acc[c].spent, counted += fpp.acc[c].counted;
+                absence_breaks += fpp.acc[c].absence_breaks;
+                drift_wakes += fpp.acc[c].drift_wakes, dark_wakes += fpp.acc[c].dark_wakes;
+                if (half_done) merge_carto_mob(&a->hear_mob, &fpp.acc[c].mob);
+            }
         }
         q_ms[q_idx] += s_now_ms(a) - mom_t0;
-        if (m > 1) {
-            unsigned __int128 eh2 = h_sq / m, eh = h_sum / m;
+        if (sym_m > 1) {
+            unsigned __int128 eh2 = h_sq / sym_m, eh = h_sum / sym_m;
             unsigned __int128 var_t = eh2 > eh * eh ? eh2 - eh * eh : 0;
             if (!var_t) var_t = 1;
             size_t stride_m = (est_moments / FP_I_COH_CAP) + 1;
@@ -974,39 +974,18 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
                 q_ms[FP_THREE] ? (q_bytes[FP_THREE] * (dec_ten() * dec_ten()) / ((size_t)1 << FP_TWENTY) * mil) / q_ms[FP_THREE] : 0);
     }
 
-    free(chords), free(chord_mask), free(prose_mask);
-    free(eps), free(lane_start), free(lane_pos), free(lane_end), free(lane_live), free(lane_binary), free(lane_digit), free(lane_arith);
-    free(active_lanes), free(place), free(sym), free(retire);
-
-    compact_membrane_step(a);
-    athena_hear_end(a, &hs, bulk, t, spent, counted);
-
+    free(chords), free(chord_mask), free(prose_mask), free(eps), free(lane_start), free(lane_pos), free(lane_end), free(lane_live);
+    free(lane_binary), free(lane_digit), free(lane_arith), free(active_lanes), free(place), free(sym), free(bplace), free(bsym), free(retire);
+    compact_membrane_step(a), athena_hear_end(a, &hs, bulk, t, spent, counted);
     if (stats_out) {
-        stats_out->episodes = n_eps;
-        stats_out->retired_lanes = retired_total;
-        stats_out->peak_active = peak_active;
-        stats_out->final_active = active_cap;
-        stats_out->gpu_ms = gpu1_ms >= gpu0_ms ? gpu1_ms - gpu0_ms : 0;
-        stats_out->host_ms = a->places_ms >= stats_out->gpu_ms ? a->places_ms - stats_out->gpu_ms : 0;
-        stats_out->lay_ms = lay_ms;
-        stats_out->contour_skips = chord_skips;
-        stats_out->absence_breaks = absence_breaks;
-        stats_out->chord_lock_pm = chord_lock_pm;
-        stats_out->drift_wakes = drift_wakes;
-        stats_out->dark_wakes = dark_wakes;
-        size_t save_pm = 0;
+        stats_out->episodes = n_eps, stats_out->retired_lanes = retired_total, stats_out->peak_active = peak_active, stats_out->final_active = active_cap;
+        stats_out->gpu_ms = gpu1_ms >= gpu0_ms ? gpu1_ms - gpu0_ms : 0, stats_out->host_ms = a->places_ms >= stats_out->gpu_ms ? a->places_ms - stats_out->gpu_ms : 0;
+        stats_out->lay_ms = lay_ms, stats_out->contour_skips = chord_skips, stats_out->absence_breaks = absence_breaks;
+        stats_out->chord_lock_pm = chord_lock_pm, stats_out->drift_wakes = drift_wakes, stats_out->dark_wakes = dark_wakes;
         if (I_coh_n > 1) {
-            if (!cur_lc_q16)
-                athena_sqrt_allocation(I_coh, I_coh_n, hold_product(I_coh_n, mean_r, "stream sqrt B"),
-                                       r_alloc, &cur_ac_q16, &cur_lc_q16);
-            if (cur_lc_q16 > cur_ac_q16 && cur_lc_q16)
-                save_pm = (size_t)(((unsigned __int128)(cur_lc_q16 - cur_ac_q16) * mil) / cur_lc_q16);
-        }
-        stats_out->adaptive_save_pm = save_pm;
-    }
-    free(r_alloc);
-    free(I_coh);
-}
+            if (!cur_lc_q16) athena_sqrt_allocation(I_coh, I_coh_n, hold_product(I_coh_n, mean_r, "stream sqrt B"), r_alloc, &cur_ac_q16, &cur_lc_q16);
+            if (cur_lc_q16 > cur_ac_q16 && cur_lc_q16) stats_out->adaptive_save_pm = (size_t)(((unsigned __int128)(cur_lc_q16 - cur_ac_q16) * mil) / cur_lc_q16); } }
+    free(r_alloc), free(I_coh); }
 
 /* ---- Learned Rest Predicate ----------------------------------------------------------------------------------------------- */
 
