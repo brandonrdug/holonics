@@ -163,8 +163,9 @@ void membrane_tilt_words(Membrane *m, const word *ep_feat, const size_t *protos,
 /* Symbolic -> Sensory prototype weights given a multi-word text prompt (nonnegative integer weights). */
 void membrane_tilt_protos(Membrane *m, const size_t *words, size_t n_words, size_t *proto_tilt_out);
 
-/* Export prototype co-occurrence for a spelled symbolic unit (feeds CosetAtlas modal_bits). */
+/* Export prototype co-occurrence and sensory grade_mask for a spelled symbolic unit (feeds CosetAtlas v4). */
 size_t membrane_word_modal(const Membrane *m, const unsigned char *bytes, size_t len,
-                           size_t *proto_out, size_t *cnt_out, size_t cap, size_t *ep_cnt_out);
+                           size_t *proto_out, size_t *cnt_out, size_t cap,
+                           size_t *ep_cnt_out, size_t *grade_mask_out);
 
 #endif

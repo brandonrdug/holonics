@@ -1297,8 +1297,10 @@ void membrane_io(Io *io, Membrane *m) {
     }
 }
 size_t membrane_word_modal(const Membrane *m, const unsigned char *bytes, size_t len,
-                           size_t *proto_out, size_t *cnt_out, size_t cap, size_t *ep_cnt_out) {
+                           size_t *proto_out, size_t *cnt_out, size_t cap,
+                           size_t *ep_cnt_out, size_t *grade_mask_out) {
     if (ep_cnt_out) *ep_cnt_out = 0;
+    if (grade_mask_out) *grade_mask_out = 0;
     if (!m || !m->chart.levels || !m->n_protos || !m->n_words || !bytes || !len) return 0;
     size_t sym = membrane_intern((Membrane *)m, bytes, len, false);
     if (sym == NONE || sym >= m->word_slot_cap) return 0;
@@ -1306,6 +1308,7 @@ size_t membrane_word_modal(const Membrane *m, const unsigned char *bytes, size_t
     if (slot == NONE || slot >= m->n_words) return 0;
     const MembraneWord *mw = m->words + slot;
     if (ep_cnt_out) *ep_cnt_out = mw->ep_cnt;
+    if (grade_mask_out) *grade_mask_out = mw->grade_mask;
     size_t out = 0, lim = mw->proto_cap < m->n_protos ? mw->proto_cap : m->n_protos;
     for (size_t p = 0; p < lim && out < cap; p++) {
         if (!mw->proto_cnt[p]) continue;

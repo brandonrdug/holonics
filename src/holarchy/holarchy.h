@@ -48,7 +48,76 @@ typedef struct {
     size_t *uw_depth, uw_depth_cap, *uw_slot, uw_slot_cap, *uw_pl, *uw_sy, uw_buf_cap;
     span *uw_bits;
     size_t uw_bits_cap;
+    bool quotient_ports;              /* Phase v4.C: lv[k] (k>=2) operates on compact quotient-motif alphabet */
 } Level;
+
+/* Dynamic Scope Boundary Memory (Phase v4.C): replaces static K+let erasure. */
+enum : size_t {
+    SCOPE_MAX_FRAMES = CHAR_BIT << 1,
+    SCOPE_BUF_CAP    = SPAN_PLACES,
+    Q_TAG_FACET      = 0,
+    Q_TAG_PORTAL     = 1,
+    Q_TAG_LIT        = 1 << 1,
+    Q_TAG_MASK       = (1 << (1 << 1)) - 1,
+    Q_TAG_SHIFT      = 1 << 1
+};
+static inline size_t q_pack(size_t tag, size_t val) { return (val << Q_TAG_SHIFT) | (tag & Q_TAG_MASK); }
+static inline size_t q_tag(size_t sym) { return sym & Q_TAG_MASK; }
+static inline size_t q_val(size_t sym) { return sym >> Q_TAG_SHIFT; }
+
+typedef struct {
+    size_t let;
+    size_t ret_class;
+    size_t len_band;
+    size_t export_kind;
+    size_t dom_facet;
+    size_t obs;
+    size_t defect_sum_q16;
+    bool specialized;
+} ScopePortal;
+
+typedef struct {
+    size_t scope_id;
+    size_t parent_id;
+    size_t open_pos;
+    size_t open_let;
+    size_t open_cid;
+    size_t dom_cid;
+    size_t interior_len;
+    size_t export_kind;
+} ScopeFrame;
+
+typedef struct {
+    size_t buf[SCOPE_BUF_CAP];
+    size_t len;
+    ScopeFrame frames[SCOPE_MAX_FRAMES];
+    size_t depth;
+    ScopePortal *portals;
+    size_t n_portals;
+    size_t portals_cap;
+    size_t next_scope_id;
+    size_t last_portal_idx;
+    bool audit_pending;
+    size_t obs_closes;
+    size_t obs_exports_promoted;
+    size_t obs_slots_retired;
+    size_t obs_mp_violations;
+    size_t obs_defect_sum_q16;
+    size_t obs_refine_splits;
+    size_t obs_backoffs;
+} ScopeTable;
+
+/* Co-wired quotient-compound L1->L2 observables (Phase v4.C). */
+typedef struct {
+    size_t q_l2_vocab;
+    size_t q_l2_tokens;
+    size_t q_l2_comp_ratio_q16;
+    size_t q_l2_hapax_pm;
+    size_t q_l2_depth2_pm;
+    size_t q_l1_l2_tpow_pm;
+    size_t q_fiber_kl_q16;
+    size_t q_l2_ablate_hit;
+} QuotStats;
 
 typedef struct {                       /* the last `span` units level 1 heard at a place, laid on a tree of level 0's runs */
     size_t span;
@@ -144,6 +213,8 @@ typedef struct Holarchy {
     const void *forbids_of;
     size_t (*delim_role)(const void *of, size_t sym); /* 0: none, odd: opens (v>>1), even>=2: closes ((v>>1)-1) */
     const void *delim_role_of;
+    bool (*shape_cue)(const void *of, size_t sym); /* pure-conduct ShapeEngine cue callback (zero ASCII) */
+    const void *shape_cue_of;
     size_t *forbid;
     size_t forbid_cap;
     size_t said_class, said_units, *said_drawn, said_drawn_cap;
@@ -162,12 +233,14 @@ typedef struct Holarchy {
                                         * (Neon's per-place masking, Fable's plan work 5: an experiment) */
     bool asking;                       /* what she hears is heeded: a question, from which nothing is learned (holarchy_ask) */
     size_t asked_from, asked_names;    /* where in what the hold heard the questions began; the units the questions named */
-    CosetAtlas cosets;                 /* orthogonal transverse functional equivalence atlas (Stage 21.A) */
+    CosetAtlas cosets;                 /* multi-facet stratified CosetAtlas v4 (Phase v4.C) */
     Simplex coset_m;                   /* quotient Simplex over coset IDs for wave-conserving escape projection */
-    Simplex scope_m;                   /* Stage B2: DtN Schur interior-eliminated quotient Simplex (K + letter portals) */
-    size_t scope_buf[SPAN_PLACES], scope_len;
-    size_t scope_open_pos[CHAR_BIT << 1], scope_open_let[CHAR_BIT << 1], scope_depth;
-    size_t scope_open_cid[CHAR_BIT << 1];
+    Simplex scope_m;                   /* dynamic ScopeTable quotient Simplex (K + typed portal_idx) */
+    ScopeTable scope_tab;              /* dynamic scope boundary memory + inline MP/defect audit */
+    QuotStats quot_stats;              /* co-wired L1->L2 quotient-compound observables */
+    size_t *q_lit_unit, q_lit_n, q_lit_cap; /* compact literal index -> raw L0 unit for Q_LIT */
+    size_t *q_lit_id, q_lit_u_cap;     /* raw L0 unit -> compact literal index (NONE if absent) */
+    size_t q_ctx_buf[SCOPE_BUF_CAP], q_ctx_len; /* live quotient stream suffix for lv[2] */
     size_t coset_last, coset_prev;     /* last two non-space unit cosets seen at her place (NONE: none) */
     bool coset_escape;                 /* enable wave-conserving coset escape lending on lv[0] */
     void (*on_unit)(void *ctx, size_t unit, bool learn); /* Stage 35: single-place unit observer (UnitAge) */
@@ -192,6 +265,13 @@ size_t holarchy_unit_coset(const void *of, size_t unit);
 size_t holarchy_online_coset(const Holarchy *h, const size_t *left_ctx, size_t n_left,
                              const size_t *right_ctx, size_t n_right);
 size_t holarchy_unit_delim(const Holarchy *h, size_t unit);
+size_t holarchy_unit_cf(const void *of, size_t unit);
+size_t holarchy_quot_sym(const Holarchy *h, size_t u, size_t scope_portal_idx);
+size_t holarchy_quot_sym_intern(Holarchy *h, size_t u, size_t scope_portal_idx);
+size_t holarchy_scope_current_id(const Holarchy *h);
+void holarchy_scope_free(ScopeTable *st);
+void holarchy_scope_io(Io *io, Holarchy *h);
+void holarchy_quot_io(Io *io, Holarchy *h);
 bool holarchy_grow_level(Holarchy *h);
 bool holarchy_maybe_grow(Holarchy *h, size_t budget);
 void holarchy_partition(Holarchy *h, size_t lanes); /* between independent partitions of the stream */

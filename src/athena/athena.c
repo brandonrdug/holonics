@@ -74,31 +74,38 @@ static bool athena_mem_sep(const void *ctx, size_t sym) {
     return bc_sep != NONE && sym == bc_sep;
 }
 
+static bool shape_cue_cb(const void *of, size_t sym) {
+    return shape_byte_is_cue((const ShapeEngine *)of, sym);
+}
+
 static size_t res_bridge_count(const void *ctx) {
     const Holarchy *h = ctx;
-    return h ? h->res.n_slots : 0;
+    if (!h) return 0;
+    size_t cnt = 0;
+    for (size_t i = 0; i < h->res.frame.n_slots; i++)
+        if (h->res.frame.slots[i].alive) cnt++;
+    return cnt;
 }
 static bool res_bridge_get(const void *ctx, size_t idx, size_t *unit_out, size_t *cid_out, size_t *depth_out) {
     const Holarchy *h = ctx;
-    if (!h || idx >= h->res.n_slots) return false;
-    const ResSlot *sl = &h->res.slots[idx];
-    if (unit_out) *unit_out = sl->unit;
-    if (cid_out) *cid_out = sl->cid;
-    if (depth_out) *depth_out = sl->depth;
-    return true;
+    if (!h) return false;
+    size_t seen = 0;
+    for (size_t i = 0; i < h->res.frame.n_slots; i++) {
+        const RelSlot *sl = &h->res.frame.slots[i];
+        if (!sl->alive) continue;
+        if (seen++ == idx) {
+            if (unit_out) *unit_out = sl->unit;
+            if (cid_out) *cid_out = sl->tax_facet;
+            if (depth_out) *depth_out = sl->scope_depth;
+            return true;
+        }
+    }
+    return false;
 }
 static void res_bridge_bind(void *ctx, size_t unit, size_t cid, size_t depth) {
     Holarchy *h = ctx;
     if (!h) return;
-    FiberedResonance *r = &h->res;
-    for (size_t i = 0; i < r->n_slots; i++)
-        if (r->slots[i].unit == unit) {
-            r->slots[i].cid = cid, r->slots[i].depth = depth, r->slots[i].hits++, r->slots[i].last_ep = r->slot_clock;
-            return;
-        }
-    size_t cap = SPAN_PLACES >> 1;
-    size_t sl = r->n_slots < cap ? r->n_slots++ : (r->slot_clock % cap);
-    r->slots[sl] = (ResSlot){unit, cid, NONE, depth, 1, r->slot_clock};
+    rel_frame_bind_temp(&h->res.frame, unit, cid, depth, holarchy_scope_current_id(h), true, !h->rollout_probe);
 }
 
 void athena_mem_snap_begin(Athena *a) {
@@ -109,9 +116,11 @@ void athena_mem_snap_begin(Athena *a) {
 void athena_mem_snap_end(Athena *a) { a->mem_snap_live = false; }
 
 /* Stage 21.B: Cross-modal sensory prototype co-occurrence feed from Membrane into CosetAtlas. */
-static size_t athena_unit_modal(const void *ctx, size_t unit, size_t *proto_out, size_t *cnt_out, size_t cap, size_t *ep_cnt_out) {
+static size_t athena_unit_modal(const void *ctx, size_t unit, size_t *proto_out, size_t *cnt_out,
+                                size_t cap, size_t *ep_cnt_out, size_t *grade_mask_out) {
     const Athena *a = ctx;
     if (ep_cnt_out) *ep_cnt_out = 0;
+    if (grade_mask_out) *grade_mask_out = 0;
     if (!a || !a->made.sight || !a->membrane.chart.levels || !a->h.n) return 0;
     size_t len = holarchy_spell(&a->h, 0, unit, NULL, 0);
     if (!len || len > WORD_BUF_MAX) return 0;
@@ -122,7 +131,7 @@ static size_t athena_unit_modal(const void *ctx, size_t unit, size_t *proto_out,
         if (syms[i] >= OCTETS) return 0;
         bytes[i] = (unsigned char)syms[i];
     }
-    return membrane_word_modal(&a->membrane, bytes, len, proto_out, cnt_out, cap, ep_cnt_out);
+    return membrane_word_modal(&a->membrane, bytes, len, proto_out, cnt_out, cap, ep_cnt_out, grade_mask_out);
 }
 
 /* Stage 21.B: Symmetric Sensory -> Symbolic generation bridge on the Rings knower.
@@ -274,6 +283,7 @@ static void instance(Athena *a) {
     a->h.read_structure = true;
     a->h.forbids = brackets_forbid, a->h.forbids_of = &a->cs;
     a->h.delim_role = brackets_role, a->h.delim_role_of = &a->cs;
+    a->h.shape_cue = shape_cue_cb, a->h.shape_cue_of = &a->shape;
     if (a->made.sight) {
         Rings *r = &a->rings;
         a->cs.first = r->first, a->cs.banded = r->kinds;
@@ -436,7 +446,7 @@ void athena_hear_grow(Athena *a) {
         a->made.levels = h->n;
         for (size_t k = 0; k < h->n; k++) {
             h->lv[k].m.unified = a->st.calibrated;
-            h->lv[k].m.deep_most = (h->n > 1 && a->deep_most > (CHAR_BIT << 1)) ? (CHAR_BIT << 1) : a->deep_most;
+            h->lv[k].m.deep_most = (!k && h->n > 1 && a->deep_most > (CHAR_BIT << 1)) ? (CHAR_BIT << 1) : a->deep_most;
         }
         if (a->rings.entry) a->rings.boundary = &h->lv[0].m;
     }
@@ -751,9 +761,10 @@ void athena_io(Io *io, Athena *a) {
     if (io->out) simplex_save(&a->h.coset_m, io->file), simplex_save(&a->h.scope_m, io->file);
     else simplex_load(&a->h.coset_m, io->file), simplex_load(&a->h.scope_m, io->file);
     io_size(io, &a->h.coset_last), io_bool(io, &a->h.coset_escape);
-    for (size_t i = 0; i < (CHAR_BIT << 1); i++) io_size(io, &a->h.scope_open_cid[i]);
+    holarchy_scope_io(io, &a->h);
+    holarchy_quot_io(io, &a->h);
     io_chunk_end(io, ck);
-    if (!io->out) a->h.scope_len = a->h.scope_depth = 0, a->h.coset_prev = NONE;
+    if (!io->out) a->h.coset_prev = NONE;
     if (told) a->organ(a, io->file, "resonance");
     ck = io_chunk_begin(io, "resonanc");
     resonance_io(io, &a->h);
@@ -850,7 +861,7 @@ void athena_bound(Athena *a, size_t budget, size_t deep) {
     a->budget = budget, a->deep_most = deep;
     size_t l0_cap = CHAR_BIT << 1;
     for (size_t k = 0; k < a->h.n; k++)
-        a->h.lv[k].m.deep_most = (a->h.n > 1 && deep > l0_cap) ? l0_cap : deep;
+        a->h.lv[k].m.deep_most = (!k && a->h.n > 1 && deep > l0_cap) ? l0_cap : deep;
     size_t places = a->made.places ? a->made.places : 1;
     if (budget) {
         size_t share = budget / places >> 1 >> 1 >> 1;

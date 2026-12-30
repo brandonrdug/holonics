@@ -353,6 +353,9 @@ static void run_ask(const char *dir, const char *panel, int argc, char **argv) {
         else if (!strcmp(argv[i], "no-lv2")) no_lv2 = true;
         else if (!strcmp(argv[i], "no-lv3")) no_lv3 = true;
         else if (!strcmp(argv[i], "no-basin")) no_basin = true;
+        else if (!strcmp(argv[i], "no-scope")) a.h.res.ablate_scope = true;
+        else if (!strcmp(argv[i], "no-coset")) a.h.res.ablate_coset = true;
+        else if (!strcmp(argv[i], "no-slots")) a.h.res.ablate_slots = true;
         else if (!strcmp(argv[i], "no-shape") || !strcmp(argv[i], "--ablate-shape")) no_shape = true;
         else fprintf(stderr, "athena: a question not known: %s\n", argv[i]), exit(1);
     p.taught = p.shown[0] && !p.shown[1] && !p.judge;
@@ -404,10 +407,12 @@ static void said_beam(Athena *a, const char *prompt, size_t n, size_t k_beam, FI
 static void said(Athena *a, const char *prompt, size_t n, FILE *out) { said_beam(a, prompt, n, 0, out); }
 
 static void run_say(const char *dir, const char *prompt, size_t n, size_t k_beam,
-                    bool no_lv2, bool no_lv3, bool no_basin, bool no_shape) {
+                    bool no_lv2, bool no_lv3, bool no_basin, bool no_shape,
+                    bool no_scope, bool no_coset, bool no_slots) {
     static Athena a;
     made(&a, hw_made(NULL)), a.st.reading = true, read_state(&a, dir);
     a.h.res.ablate_lv2 = no_lv2, a.h.res.ablate_lv3 = no_lv3, a.h.res.ablate_basin = no_basin;
+    a.h.res.ablate_scope = no_scope, a.h.res.ablate_coset = no_coset, a.h.res.ablate_slots = no_slots;
     a.shape.ablate_shape = no_shape;
     if (prompt) said_beam(&a, prompt, n, k_beam, stdout), putchar('\n');
     else {
@@ -548,10 +553,22 @@ static void run_status(const char *dir) {
            a.loaded_format ? a.loaded_format : ATHENA_FORMAT, a.made.levels, a.made.places, a.made.kinds, a.made.first);
     printf("heard: %zu segments, %zu octets (DIR/heard.tsv)\n", segments, octets);
     for (size_t k = 0; k < a.h.n; k++) {
-        size_t px = 0;
-        if (!k && a.made.sight) for (size_t p = 0; p < a.h.lv[0].m.n_ports; p++) px += a.h.lv[0].m.port_sym[p] - a.made.first < a.made.kinds;
+        size_t px_sen = 0, px_bin = 0;
+        if (!k && a.made.sight) {
+            bool has_sen = a.organs.codec_bytes[CODEC_SENSORY] > 0;
+            bool only_bin = !has_sen && a.organs.codec_bytes[CODEC_BINARY] > 0;
+            for (size_t p = 0; p < a.h.lv[0].m.n_ports; p++) {
+                if (a.h.lv[0].m.port_sym[p] - a.made.first < a.made.kinds) {
+                    if (only_bin) px_bin++;
+                    else px_sen++;
+                }
+            }
+        }
         printf("level %zu: %zu vertices, %zu ports, %zu units%s", k, a.h.lv[k].m.n_v, a.h.lv[k].m.n_ports, a.h.lv[k].n_units, (!k && a.made.sight) ? "" : "\n");
-        if (!k && a.made.sight) printf(", %zu pixel_ports\n", px);
+        if (!k && a.made.sight) {
+            if (px_bin) printf(", %zu pixel_ports (%zu bin_low)\n", px_sen, px_bin);
+            else printf(", %zu pixel_ports\n", px_sen);
+        }
     }
     printf("rings: %zu figures (%zu MB of cells), %zu rings and %zu above, the turn %zu places\n", a.rings.n_figure, rings_figures_octets(&a.rings) >> 20,
            a.rings.n_ring, a.rings.n_above, rings_places(&a.rings));
@@ -577,9 +594,30 @@ static void run_status(const char *dir) {
         printf("membrane: chart %zux%zu, %zu protos, %zu words (%zu lex), %zu episodes, %zu seq vertices\n",
                a.membrane.chart.times, a.membrane.chart.channels, a.membrane.n_protos,
                a.membrane.n_words, a.membrane.lex_n, a.membrane.episodes, a.membrane.seq.n_v);
-    if (a.h.cosets.n_cosets)
-        printf("cosets: %zu leaves, %zu anchors, %zu units mapped, surplus %zu (Q16 bits)\n",
-               a.h.cosets.n_cosets, a.h.cosets.n_anchors, a.h.cosets.n_units, a.h.cosets.surplus_q16);
+    if (a.h.cosets.n_cosets) {
+        const CosetObs *co = &a.h.cosets.obs;
+        printf("cosets: %zu leaves, %zu anchors, %zu strata, %zu units mapped, surplus %zu (Q16 bits) purity_pm=%zu coll=%zu metamers=%zu i3_syn=%zu repulse=%zu mknn_pm=%zu cknna_pm=%zu roles=%zu\n",
+               a.h.cosets.n_cosets, a.h.cosets.n_anchors, a.h.cosets.n_strata, a.h.cosets.n_units, a.h.cosets.surplus_q16,
+               (co->purity_q16 * 1000u) >> HOLD_FRACTION, co->collision_cnt, co->metamer_witnesses,
+               co->synergy_i3_cnt, co->repulse_bits_cnt, (co->mknn_q16 * 1000u) >> HOLD_FRACTION,
+               (co->cknna_q16 * 1000u) >> HOLD_FRACTION, co->role_buckets);
+    }
+    {
+        const RelFrame *rf = &a.h.res.frame;
+        printf("relframe: slots=%zu edges=%zu born=%zu q=%zu hits=%zu disambig=%zu asym=%zu exports=%zu\n",
+               rf->n_slots, rf->n_edges, rf->obs_edges_born, rf->obs_role_queries,
+               rf->obs_role_hits, rf->obs_role_disambig, rf->obs_chiral_asym, rf->obs_scope_exports);
+        const ScopeTable *st = &a.h.scope_tab;
+        printf("scope: portals=%zu closes=%zu promoted=%zu retired=%zu mp_viol=%zu defect_mb=%zu splits=%zu backoffs=%zu\n",
+               st->n_portals, st->obs_closes, st->obs_exports_promoted, st->obs_slots_retired,
+               st->obs_mp_violations, (st->obs_defect_sum_q16 * 1000u) >> HOLD_FRACTION,
+               st->obs_refine_splits, st->obs_backoffs);
+        const QuotStats *qs = &a.h.quot_stats;
+        bool qp2 = a.h.n > 2 && a.h.lv[2].quotient_ports;
+        printf("quot: l2_qports=%d vocab=%zu tokens=%zu comp_x_q16=%zu hapax_pm=%zu depth2_pm=%zu tpow12_pm=%zu ablate_hit=%zu\n",
+               qp2 ? 1 : 0, qs->q_l2_vocab, qs->q_l2_tokens, qs->q_l2_comp_ratio_q16,
+               qs->q_l2_hapax_pm, qs->q_l2_depth2_pm, qs->q_l1_l2_tpow_pm, qs->q_l2_ablate_hit);
+    }
     const ShapeTelemetry *st = &a.shape.tel;
     size_t id_match_pm = (st->shape_id_match_q16 * 1000u) >> HOLD_FRACTION;
     printf("shape: codecs=%zu canon=%zu merged=%zu/%zu id_match_pm=%zu sq_def_q16=%zu smith_gcd=%zu wiggles=%zu cut_open=%zu/%zu hits=%zu/%zu\n",
@@ -788,6 +826,28 @@ static void run_geom(const char *dir, const char *label, const char *passage_fil
         free(line), fclose(pf);
     }
     geom_audit_write_tsv(&rep, stdout, label ? label : dir);
+    {
+        const char *lb = label ? label : dir;
+        const CosetObs *co = &a.h.cosets.obs;
+        fprintf(stdout, "GEOM_COSET\t%s\tleaves=%zu\tstrata=%zu\tanchors=%zu\tpurity_pm=%zu\tcoll=%zu\tmetamers=%zu\ti3_syn=%zu\trepulse=%zu\tmknn_pm=%zu\tcknna_pm=%zu\troles=%zu\n",
+                lb, a.h.cosets.n_cosets, a.h.cosets.n_strata, a.h.cosets.n_anchors,
+                (co->purity_q16 * 1000u) >> HOLD_FRACTION, co->collision_cnt, co->metamer_witnesses,
+                co->synergy_i3_cnt, co->repulse_bits_cnt, (co->mknn_q16 * 1000u) >> HOLD_FRACTION,
+                (co->cknna_q16 * 1000u) >> HOLD_FRACTION, co->role_buckets);
+        const RelFrame *rf = &a.h.res.frame;
+        fprintf(stdout, "GEOM_RELFRAME\t%s\tslots=%zu\tedges=%zu\tborn=%zu\tq=%zu\thits=%zu\tdisambig=%zu\tasym=%zu\texports=%zu\n",
+                lb, rf->n_slots, rf->n_edges, rf->obs_edges_born, rf->obs_role_queries,
+                rf->obs_role_hits, rf->obs_role_disambig, rf->obs_chiral_asym, rf->obs_scope_exports);
+        const ScopeTable *st = &a.h.scope_tab;
+        fprintf(stdout, "GEOM_SCOPE\t%s\tportals=%zu\tcloses=%zu\tpromoted=%zu\tretired=%zu\tmp_viol=%zu\tdefect_mb=%zu\tsplits=%zu\tbackoffs=%zu\n",
+                lb, st->n_portals, st->obs_closes, st->obs_exports_promoted, st->obs_slots_retired,
+                st->obs_mp_violations, (st->obs_defect_sum_q16 * 1000u) >> HOLD_FRACTION,
+                st->obs_refine_splits, st->obs_backoffs);
+        const QuotStats *qs = &a.h.quot_stats;
+        fprintf(stdout, "GEOM_QUOT\t%s\tl2_qports=%d\tvocab=%zu\ttokens=%zu\tcomp_q16=%zu\thapax_pm=%zu\tdepth2_pm=%zu\ttpow12_pm=%zu\tablate_hit=%zu\n",
+                lb, (a.h.n > 2 && a.h.lv[2].quotient_ports) ? 1 : 0, qs->q_l2_vocab, qs->q_l2_tokens,
+                qs->q_l2_comp_ratio_q16, qs->q_l2_hapax_pm, qs->q_l2_depth2_pm, qs->q_l1_l2_tpow_pm, qs->q_l2_ablate_hit);
+    }
     athena_free(&a);
 }
 
@@ -904,20 +964,24 @@ int main(int argc, char **argv) {
     else if (argc >= 4 && !strcmp(argv[1], "hear")) run_hear(argv[2], argv + 3, argc - 3, false);
     else if (argc >= 4 && !strcmp(argv[1], "next")) status = run_hear(argv[2], argv + 3, argc - 3, true);
     else if (argc >= 4 && !strcmp(argv[1], "ask")) run_ask(argv[2], argv[3], argc - 4, argv + 4);
-    else if (argc >= 3 && argc <= 9 && !strcmp(argv[1], "say")) {
+    else if (argc >= 3 && argc <= 12 && !strcmp(argv[1], "say")) {
         size_t k_beam = 0, n_say = 64;
         bool no_lv2 = false, no_lv3 = false, no_basin = false, no_shape = false;
+        bool no_scope = false, no_coset = false, no_slots = false;
         const char *pr = NULL;
         for (int i = 3; i < argc; i++) {
             if (!strncmp(argv[i], "beam=", 5)) k_beam = strtoull(argv[i] + 5, NULL, 10);
             else if (!strcmp(argv[i], "no-lv2")) no_lv2 = true;
             else if (!strcmp(argv[i], "no-lv3")) no_lv3 = true;
             else if (!strcmp(argv[i], "no-basin")) no_basin = true;
+            else if (!strcmp(argv[i], "no-scope")) no_scope = true;
+            else if (!strcmp(argv[i], "no-coset")) no_coset = true;
+            else if (!strcmp(argv[i], "no-slots")) no_slots = true;
             else if (!strcmp(argv[i], "no-shape") || !strcmp(argv[i], "--ablate-shape")) no_shape = true;
             else if (!pr) pr = argv[i];
             else n_say = strtoull(argv[i], NULL, 10);
         }
-        run_say(argv[2], pr, n_say, k_beam, no_lv2, no_lv3, no_basin, no_shape);
+        run_say(argv[2], pr, n_say, k_beam, no_lv2, no_lv3, no_basin, no_shape, no_scope, no_coset, no_slots);
     }
     else if (argc >= 4 && argc <= 7 && !strcmp(argv[1], "play")) {
         size_t k_c = 4, m_r = 64;
