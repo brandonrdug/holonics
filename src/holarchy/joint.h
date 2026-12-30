@@ -40,8 +40,8 @@ void joint_init(CoupledJoint *j, Holarchy *h, size_t kinds);
 void joint_free(CoupledJoint *j);
 void joint_reset(CoupledJoint *j);
 void joint_weigh(CoupledJoint *j);
+void joint_compact(CoupledJoint *j);
 void joint_set_lane_binary(CoupledJoint *j, const bool *lane_binary, size_t n_places);
-bool joint_is_binary(const CoupledJoint *j);
 Knower joint_knower(CoupledJoint *j);
 void joint_io(Io *io, CoupledJoint *j);
 

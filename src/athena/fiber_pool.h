@@ -73,9 +73,6 @@ RuntimeCap athena_runtime_cap(Card *card, Crew *crew);
 /* Compute maximum active context depth from usable VRAM and live lane count. */
 size_t athena_deep_for(size_t vram_usable, size_t places);
 
-/* Deterministic golden-ratio coprime stride for zero-RNG episode interleaving. */
-size_t fiber_fib_coprime(size_t n);
-
 /* Index natural unbroken episodes (skipping CODEC_SENSORY when cs != NULL) grouped into warp cohorts. */
 FiberEpisodeSpan *fiber_pool_index_codec(const unsigned char *buf, size_t bulk, const PortCodecSpans *cs,
                                          size_t line_sym, size_t target_len, size_t warp_size, size_t *n_out);
@@ -92,10 +89,6 @@ void athena_sqrt_allocation(const size_t *I, size_t n, size_t B, size_t *r_out,
 /* Stream unbroken natural episodes across elastic lanes with PortCodec separation and per-lane retirement. */
 void athena_hear_stream(struct Athena *a, const unsigned char *buf, size_t bulk, FiberPoolStats *stats_out);
 
-/* Exact integer friction-plasticity active episode ecology. */
-void athena_hear_ecology(struct Athena *a, const unsigned char *buf, size_t bulk,
-                         size_t rounds, size_t target_len, bool keep_visits, FiberEcologyStats *stats_out);
-
 /* Learned rest predicate shared by Membrane, segment_end, and PinStack. */
 bool athena_is_learned_rest(const struct Athena *a, size_t sym);
 
@@ -103,11 +96,6 @@ bool athena_is_learned_rest(const struct Athena *a, size_t sym);
  * with susceptibility-triggered multi-fiber trajectory selection (k_beam > 1). */
 size_t athena_reply_beam(struct Athena *a, unsigned char *out, size_t cap,
                          size_t k_beam, AthenaReplyStats *stats_out);
-size_t athena_reply(struct Athena *a, unsigned char *out, size_t cap,
-                    AthenaReplyStats *stats_out);
-
-/* Live sparse GPU/CPU field.card.c free rollout on Athena's higher-level unit Simplex (lv[1].m). */
-size_t athena_play_sparse_upper(struct Athena *a, size_t n_fibers, size_t steps, size_t *out_units);
 
 /* Concrete world-consequence channel w = W(d) (AnsweredAct.lean + HolonicWorldReturnDeposit.lean). */
 typedef bool (*AthenaWorldReturn)(const void *ctx,

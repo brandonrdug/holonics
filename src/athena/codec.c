@@ -121,13 +121,6 @@ void port_codec_spans_free(PortCodecSpans *cs) {
     *cs = (PortCodecSpans){0};
 }
 
-bool port_codec_has_arith_cue(const unsigned char *buf, size_t len) {
-    if (!buf) return false;
-    for (size_t i = 0; i < len; i++)
-        if (port_codec_is_arith_cue((size_t)buf[i])) return true;
-    return false;
-}
-
 static bool is_sensory_run_real(const unsigned char *buf, size_t s, size_t e, size_t bulk, const PortCodecConfig *cfg) {
     if (e - s < CODEC_SENSORY_MIN_RUN) return false;
     if (!has_two_distinct(buf + s, e - s)) return false;

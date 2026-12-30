@@ -2052,12 +2052,33 @@ void steps_separate(Steps *s) {
  *  3. Sterile unkept READ_WHOLE / READ_PLACED / READ_TURNED tries with >= 2*bound rows
  *     and < 25% prediction hit rate ((foretold << 2) < n_rows), preserving uncollided
  *     generalizing READ_PLACED tries. */
+static void course_trim_idle(Course *c) {
+    if (c->n_line || c->n_clean || c->n_named || c->proposed || c->own || c->indexed) return;
+    if (c->n_seg != NONE && c->n_seg != 0) return;
+    for (size_t k = 0; k < c->n_since; k++)
+        if (c->since[k].open) return;
+    for (size_t i = 0; i < c->positions_cap; i++) free(c->positions[i].at);
+    free(c->positions), c->positions = NULL, c->positions_cap = 0;
+    free(c->heard), c->heard = NULL, c->heard_cap = 0;
+    free(c->since), c->since = NULL, c->n_since = c->since_cap = 0;
+    free(c->since_at), c->since_at = NULL;
+    free(c->clean), c->clean = NULL, c->clean_cap = 0;
+    memset(c->clean_mask, 0, sizeof c->clean_mask);
+    free(c->line), c->line = NULL, c->line_cap = 0, c->line_bits_ok = false;
+    free(c->line_cnt), c->line_cnt = NULL;
+    free(c->undo), c->undo = NULL, c->undo_cap = 0, c->n_undo = 0;
+    free(c->news), c->news = NULL, c->news_cap = 0, c->n_news = 0;
+    free(c->news_off), c->news_off = NULL, c->news_off_cap = 0;
+    free(c->seg), c->seg = NULL, c->seg_cap = 0, c->n_seg = NONE;
+    c->clock = c->oldest = c->stood = 0, c->seg_tail = false;
+}
+
 void steps_compact(Steps *s) {
-    if (s->reading || !s->n_pair || !s->n_tries) return;
+    if (s->reading) return;
     size_t bound = hold_places(s->heard);
     size_t sterile_rows = bound << 1;
     size_t min_turned = (size_t)1 << (1 << 1);
-    for (size_t pi = 0; pi < s->n_pair; pi++) {
+    for (size_t pi = 0; s->n_tries && pi < s->n_pair; pi++) {
         Reveals *pair = s->pair + pi;
         if (pair->dead) continue;
         for (size_t q = pair->n_tries; q-- > 0;) {
@@ -2107,6 +2128,15 @@ void steps_compact(Steps *s) {
                 free(pair->passage), pair->passage = NULL, pair->n_passages = pair->passages_cap = 0;
             }
         }
+    }
+    for (size_t p = 0; p < s->n_place; p++) course_trim_idle(&s->place[p]);
+    while (s->n_place > s->here + 1) {
+        const Course *c = &s->place[s->n_place - 1];
+        if (c->heard || c->n_since || c->n_clean || c->n_line || c->n_undo || c->n_named ||
+            c->proposed || c->own || c->indexed || c->clock || c->stood ||
+            (c->n_news != 0 && c->n_news != NONE) || (c->n_seg != NONE && c->n_seg != 0))
+            break;
+        s->n_place--;
     }
 }
 

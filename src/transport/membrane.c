@@ -529,24 +529,6 @@ static void membrane_feed_align(Membrane *m, const size_t *protos, size_t n_p, c
     for (size_t i = 0; i < n_w; i++) x[words[i] % m->align_dim]++;
     membrane_feed_align_vec(m, y, x, true);
 }
-void membrane_hear_episode(Membrane *m, const size_t *turns, size_t n_turns,
-                           const size_t *words, size_t n_words) {
-    if (!n_turns) return;
-    size_t turn_n = mul_sz(m->chart.times, m->chart.channels);
-    word *feats = nought(mul_sz(n_turns, m->feat_w), sizeof *feats);
-    size_t *protos = nought(n_turns, sizeof *protos), ep_grade = 0, ep_gmask = 0;
-    for (size_t t = 0; t < n_turns; t++) {
-        const size_t *tr = turns + mul_sz(t, turn_n);
-        size_t g = turn_grade(tr, turn_n, m->kinds);
-        if (g > ep_grade) ep_grade = g;
-        ep_gmask |= grade_bit(g); protos[t] = membrane_route(m, tr, feats + mul_sz(t, m->feat_w), true);
-    }
-    commit_precomputed(m, feats, protos, n_turns, ep_grade, ep_gmask, words, n_words);
-    if (n_words) {
-        membrane_feed_cohorts(m, turns, words[0], true); membrane_feed_align(m, protos, n_turns, words, n_words);
-    }
-    free(protos), free(feats);
-}
 Ratio membrane_score_episode(Membrane *m, const word *turn_feats, const word *ep_feat,
                              const size_t *protos, size_t n_turns, size_t word_sym) {
     size_t slot = word_intern(m, word_sym, false);
@@ -743,31 +725,6 @@ void membrane_tilt_protos(Membrane *m, const size_t *words, size_t n_words, size
         }
     }
     free(acc);
-}
-size_t membrane_seq_cost_mb(Membrane *m, const size_t *turns, size_t n_turns, size_t *unigram_mb_out) {
-    if (!n_turns || !m->n_protos) return 0;
-    size_t turn_n = mul_sz(m->chart.times, m->chart.channels), one = (size_t)1 << HOLD_FRACTION;
-    size_t tot_proto = 0;
-    for (size_t k = 0; k < m->n_protos; k++) tot_proto = add_sz(tot_proto, m->proto_cnt[k]);
-    size_t uni_den = add_sz(tot_proto, m->n_protos);
-    simplex_reset_wave(&m->seq);
-    size_t seq_cost = 0, uni_cost = 0, W_lg = hold_lg((size_t)1 << (SPAN_PLACES >> 1));
-    for (size_t t = 0; t < n_turns; t++) {
-        size_t p = membrane_route(m, turns + mul_sz(t, turn_n), NULL, false);
-        simplex_flow(&m->seq);
-        size_t port = p < m->seq.port_of_len ? m->seq.port_of[p] : NONE;
-        size_t f = port == NONE ? 0 : m->seq.flow[port];
-        size_t w = m->seq.wave ? m->seq.wave : 1, f_eff = f ? f : 1;
-        size_t bits16 = hold_lg(w) > hold_lg(f_eff) ? hold_lg(w) - hold_lg(f_eff) : 0;
-        if (!f && bits16 < W_lg) bits16 = W_lg;
-        seq_cost = add_sz(seq_cost, bits16);
-        size_t uc = add_sz(m->proto_cnt[p], 1);
-        size_t ubits16 = hold_lg(uni_den) > hold_lg(uc) ? hold_lg(uni_den) - hold_lg(uc) : 0;
-        uni_cost = add_sz(uni_cost, ubits16); simplex_heed(&m->seq, p);
-    }
-    enum : size_t { MILLIBITS = 1000 }; size_t thou = MILLIBITS;
-    if (unigram_mb_out) *unigram_mb_out = (size_t)((unsigned __int128)uni_cost * thou / ((unsigned __int128)n_turns * one));
-    return (size_t)((unsigned __int128)seq_cost * thou / ((unsigned __int128)n_turns * one));
 }
 /* ---- Exact byte-span lexicon --------------------------------------------------------------------- */
 static size_t lex_hash(const unsigned char *s, size_t n) {
@@ -1141,12 +1098,57 @@ bool membrane_query_figure_tilt(Membrane *m, size_t n_fig, size_t *fig_tilt_out)
     return any;
 }
 /* ---- Exact persistence --------------------------------------------------------------------------- */
+static void io_var_sz(Io *io, size_t *v) {
+    enum : size_t { VB = CHAR_BIT - 1, VH = (size_t)1 << VB, VL = VH - 1 };
+    if (io->out) {
+        size_t x = *v;
+        unsigned char buf[sizeof(size_t) + (1 << 1)];
+        size_t n = 0;
+        do {
+            size_t lo = x & VL;
+            x >>= VB;
+            buf[n++] = (unsigned char)(lo | (x ? VH : 0));
+        } while (x);
+        io_bytes(io, buf, n);
+    } else {
+        size_t x = 0, sh = 0;
+        for (;;) {
+            unsigned char b = 0;
+            io_bytes(io, &b, 1);
+            if (sh >= SPAN_PLACES) refuse("a varint past its width");
+            x |= (size_t)(b & VL) << sh;
+            if (!(b & VH)) break;
+            sh += VB;
+        }
+        *v = x;
+    }
+}
+static void io_ratio_packed(Io *io, Ratio *r) {
+    if (io->out) {
+        if (!r->up && !r->down) { size_t z = 0; io_var_sz(io, &z); return; }
+        if ((!r->up || !r->down) && !((r->up | r->down) >> (SPAN_PLACES - 1))) {
+            size_t tag = ((r->up | r->down) << 1) | (size_t)(r->down != 0);
+            io_var_sz(io, &tag);
+            return;
+        }
+        size_t esc = 1;
+        io_var_sz(io, &esc), io_var_sz(io, &r->up), io_var_sz(io, &r->down);
+    } else {
+        size_t tag = 0;
+        io_var_sz(io, &tag);
+        if (!tag) *r = (Ratio){0, 0};
+        else if (tag == 1) io_var_sz(io, &r->up), io_var_sz(io, &r->down);
+        else *r = (tag & 1) ? (Ratio){0, tag >> 1} : (Ratio){tag >> 1, 0};
+    }
+}
 static void io_ratio(Io *io, Ratio *r) { io_size(io, &r->up), io_size(io, &r->down); }
 void membrane_io(Io *io, Membrane *m) {
-    char mtag[] = "membran3"; io_bytes(io, mtag, sizeof mtag);
+    char mtag[] = "membran4"; io_bytes(io, mtag, sizeof mtag);
     bool v1 = !memcmp(mtag, "membrane", sizeof mtag);
     bool v2 = !memcmp(mtag, "membran2", sizeof mtag);
-    if (!v1 && !v2 && memcmp(mtag, "membran3", sizeof mtag)) refuse("an unknown membrane section");
+    bool v3 = !memcmp(mtag, "membran3", sizeof mtag);
+    bool v4 = !memcmp(mtag, "membran4", sizeof mtag);
+    if (!v1 && !v2 && !v3 && !v4) refuse("an unknown membrane section");
     bool active = m->chart.levels != 0;
     io_bool(io, &active);
     bool (*saved_sep)(const void *, size_t) = m->is_sep;
@@ -1173,18 +1175,37 @@ void membrane_io(Io *io, Membrane *m) {
         m->proto_unit = nought(mul_sz(M, w), sizeof(word)); m->proto_cnt = nought(M, sizeof(size_t));
         m->proto_ep_cnt = nought(M, sizeof(size_t)); m->proto_grade = nought(M, sizeof(size_t));
     }
-    for (size_t i = 0; i < mul_sz(M, w); i++) io_ratio(io, m->proto_sum + i);
-    if (M) io_bytes(io, m->proto_unit, mul_sz(mul_sz(M, w), sizeof(word)));
+    for (size_t i = 0; i < mul_sz(M, w); i++) (v4 ? io_ratio_packed : io_ratio)(io, m->proto_sum + i);
+    if (!v4 && M) io_bytes(io, m->proto_unit, mul_sz(mul_sz(M, w), sizeof(word)));
     if (M) io_bytes(io, m->proto_cnt, mul_sz(M, sizeof(size_t)));
     if (M) io_bytes(io, m->proto_ep_cnt, mul_sz(M, sizeof(size_t)));
     if (M) io_bytes(io, m->proto_grade, mul_sz(M, sizeof(size_t)));
-    for (size_t i = 0; i < M; i++)
-        for (size_t j = 0; j < M; j++)
-            io_ratio(io, m->proto_gram + mul_sz(i, m->max_protos) + j);
+    if (v4 && !io->out && M) {
+        for (size_t k = 0; k < M; k++) {
+            const Ratio *ps = m->proto_sum + mul_sz(k, w);
+            word *pu = m->proto_unit + mul_sz(k, w);
+            if (m->proto_cnt[k] <= 1) for (size_t i = 0; i < w; i++) pu[i] = packed_way(ps[i]);
+            else transport_project(pu, ps, w);
+        }
+    }
+    if (v4) {
+        for (size_t i = 0; i < M; i++) {
+            if (!io->out) m->proto_gram[mul_sz(i, m->max_protos) + i] = (Ratio){0, 0};
+            for (size_t j = i + 1; j < M; j++) {
+                Ratio *cell = m->proto_gram + mul_sz(i, m->max_protos) + j;
+                io_ratio_packed(io, cell);
+                if (!io->out) m->proto_gram[mul_sz(j, m->max_protos) + i] = *cell;
+            }
+        }
+    } else {
+        for (size_t i = 0; i < M; i++)
+            for (size_t j = 0; j < M; j++)
+                io_ratio(io, m->proto_gram + mul_sz(i, m->max_protos) + j);
+    }
     if (io->out) simplex_save(&m->seq, io->file);
     else simplex_load(&m->seq, io->file);
     io_size(io, &m->episodes); io_bytes(io, m->grade_ep, mul_sz(add_sz(m->kinds, 1), sizeof(size_t)));
-    for (size_t i = 0; i < mul_sz(add_sz(m->kinds, 1), ew); i++) io_ratio(io, m->grade_bg + i);
+    for (size_t i = 0; i < mul_sz(add_sz(m->kinds, 1), ew); i++) (v4 ? io_ratio_packed : io_ratio)(io, m->grade_bg + i);
     io_size(io, &m->n_words);
     if (!io->out && m->n_words) { m->words_cap = m->n_words; m->words = nought(m->n_words, sizeof *m->words); }
     for (size_t i = 0; i < m->n_words; i++) {
@@ -1196,10 +1217,10 @@ void membrane_io(Io *io, Membrane *m) {
         }
         for (size_t k = 0; k < M; k++) {
             size_t c = io->out ? (k < mw->proto_cap ? mw->proto_cnt[k] : 0) : 0;
-            io_size(io, &c);
+            (v4 ? io_var_sz : io_size)(io, &c);
             if (!io->out) mw->proto_cnt[k] = c;
         }
-        for (size_t k = 0; k < ew; k++) io_ratio(io, mw->cov_sum + k);
+        for (size_t k = 0; k < ew; k++) (v4 ? io_ratio_packed : io_ratio)(io, mw->cov_sum + k);
         io_bytes(io, mw->cov_unit, mul_sz(ew, sizeof(word)));
         if (!io->out) {
             if (mw->sym_id >= m->word_slot_cap) {

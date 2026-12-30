@@ -288,19 +288,82 @@ static bool counters_says(void *self, size_t *tilt, size_t n_sym, size_t *state)
 Knower counters_knower(Counters *c) { return (Knower){c, counters_heard, counters_followed, counters_rested, counters_says, false, false, NULL, counters_entered, NULL, NULL, NULL, NULL, NULL, NULL}; }
 
 
+static void io_sparse_sz(Io *io, size_t **p, size_t n) {
+    if (!io->out) free(*p), *p = nought(n + 1, sizeof **p);
+    size_t nz = 0;
+    if (io->out) for (size_t i = 0; i < n; i++) nz += (*p)[i] != 0;
+    io_size(io, &nz);
+    if (!nz) return;
+    bool ok = n <= UINT_MAX;
+    if (io->out) for (size_t i = 0; i < n && ok; i++) if ((*p)[i] > UINT_MAX) ok = false;
+    unsigned char w = io->out ? (unsigned char)(ok ? sizeof(word) : sizeof(size_t)) : 0;
+    io_bytes(io, &w, 1);
+    size_t wd = w;
+    if (wd == sizeof(word)) {
+        word *b = nought(nz << 1, sizeof *b);
+        if (io->out) {
+            size_t q = 0;
+            for (size_t i = 0; i < n; i++) if ((*p)[i]) b[q++] = (word)i, b[q++] = (word)(*p)[i];
+            io_bytes(io, b, (nz << 1) * sizeof *b);
+        } else {
+            io_bytes(io, b, (nz << 1) * sizeof *b);
+            for (size_t i = 0; i < nz; i++) {
+                size_t idx = b[i << 1];
+                if (idx >= n) refuse("a counter cell past its table");
+                (*p)[idx] = b[(i << 1) + 1];
+            }
+        }
+        free(b);
+    } else if (wd == sizeof(size_t)) {
+        size_t *b = nought(nz << 1, sizeof *b);
+        if (io->out) {
+            size_t q = 0;
+            for (size_t i = 0; i < n; i++) if ((*p)[i]) b[q++] = i, b[q++] = (*p)[i];
+            io_bytes(io, b, (nz << 1) * sizeof *b);
+        } else {
+            io_bytes(io, b, (nz << 1) * sizeof *b);
+            for (size_t i = 0; i < nz; i++) {
+                size_t idx = b[i << 1];
+                if (idx >= n) refuse("a counter cell past its table");
+                (*p)[idx] = b[(i << 1) + 1];
+            }
+        }
+        free(b);
+    } else refuse("an unknown counter width");
+}
+
 void counters_io(Io *io, Counters *c) {
     size_t K = c->kinds;
-    io_word(io, "counters"), io_size(io, &K);
+    io_word(io, "counter2"), io_size(io, &K);
     if (K != c->kinds) refuse("counters of other kinds");
     if (atomic_load(&c->beside)) refuse("counters written while they hear beside");
     io_size(io, &c->heard), io_size(io, &c->bound);
-    ring_io_words(io, &c->count, K, NULL), ring_io_words(io, &c->ahead, K * K, NULL), ring_io_words(io, &c->level, K * K, NULL);
-    for (size_t j = 0; j < K * K; j++) { /* every pair: what its table has counted, when it was kept, and the table it is tried by */
-        Counter *p = &c->pair[j];
-        bool tried = p->table != NULL;
-        io_size(io, &p->counted), io_size(io, &p->kept_at), io_bool(io, &tried);
-        if (!io->out) free(p->table), p->table = NULL;
-        if (tried) ring_io_words(io, &p->table, (c->bound + c->bound + 1) * K, NULL);
+    io_sparse_sz(io, &c->count, K), io_sparse_sz(io, &c->ahead, K * K), io_sparse_sz(io, &c->level, K * K);
+    if (io->out) {
+        size_t live = 0;
+        for (size_t j = 0; j < K * K; j++)
+            live += c->pair[j].counted || c->pair[j].kept_at || c->pair[j].table != NULL;
+        io_size(io, &live);
+        for (size_t j = 0; j < K * K; j++) {
+            Counter *p = &c->pair[j];
+            if (!p->counted && !p->kept_at && !p->table) continue;
+            bool tried = p->table != NULL;
+            io_size(io, &j), io_size(io, &p->counted), io_size(io, &p->kept_at), io_bool(io, &tried);
+            if (tried) io_sparse_sz(io, &p->table, (c->bound + c->bound + 1) * K);
+        }
+    } else {
+        for (size_t j = 0; j < K * K; j++) free(c->pair[j].table), c->pair[j] = (Counter){0};
+        size_t live = 0;
+        io_size(io, &live);
+        for (size_t i = 0; i < live; i++) {
+            size_t j = 0;
+            bool tried = false;
+            io_size(io, &j);
+            if (j >= K * K) refuse("a counter pair past its table");
+            Counter *p = &c->pair[j];
+            io_size(io, &p->counted), io_size(io, &p->kept_at), io_bool(io, &tried);
+            if (tried) io_sparse_sz(io, &p->table, (c->bound + c->bound + 1) * K);
+        }
     }
     io_run(io, &c->tried, &c->n_tried, &c->tried_cap, sizeof *c->tried);
     io_run(io, &c->letter, &c->n_letters, &c->letters_cap, sizeof *c->letter); /* a letter is words alone */

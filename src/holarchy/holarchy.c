@@ -89,10 +89,11 @@ void holarchy_free(Holarchy *h) {
 }
 
 /* The unit the run at `at` is, named if new. */
+enum : size_t { UNIT_SEEN_ONCE = ~(size_t)0 - 1 };
 static size_t unit_of(const Holarchy *h, Level *L, size_t at) {
     size_t k = (size_t)(L - h->lv);
     const Simplex *above = k + 1 < h->n ? &h->lv[k + 1].m : NULL;
-    if (L->runs.node[at].n == NONE) {
+    if (L->runs.node[at].n == NONE || L->runs.node[at].n == UNIT_SEEN_ONCE) {
         if (!h->asking && L->n_unit_gone) { /* a unit let go named again (never in a frozen question) */
             size_t u = L->unit_gone[--L->n_unit_gone];
             if (CHECKED && above && !above->laid.card && simplex_port_holders(above, u)) refuse("a unit's number named again while the level above holds it");
@@ -1026,7 +1027,8 @@ bool holarchy_grow_level(Holarchy *h) {
     L->runs.flat_root = true;
     L->m.forgets = true;
     L->m.unified = h->lv[0].m.unified;
-    L->m.deep_most = h->lv[0].m.deep_most;
+    L->m.inflect_bin = h->lv[0].m.inflect_bin;
+    L->m.deep_most = h->n > HOLARCHY_PAIR ? h->lv[1].m.deep_most : h->lv[0].m.deep_most;
     L->m.crew = h->hold.crew;
     simplex_write_on(&L->m, h->lv[0].m.writes.card);
     if (idx >= 1 + 1 && !h->lv[idx - 1].runs.flat_root) {
@@ -1056,37 +1058,50 @@ static bool transfer_price_of(const Simplex *s, size_t *gain_q16, size_t *fee_q1
     unsigned __int128 cond_h = 0, marg_h = 0, sum_g = 0;
     if (s->laid.card) {
         if (!simplex_laid_transfer(s, gc, &N, &cond_h, edges_out)) { free(gc); return false; }
-        for (size_t q = 0; q < P; q++) if (gc[q]) active_P++;
+        for (size_t q = 0; q < P; q++) if (gc[q] > 1) active_P++;
+        for (size_t q = 0; q < P; q++) if (gc[q] > 1) sum_g += (unsigned __int128)gc[q] * hold_lg(gc[q]);
     } else {
         if (edges_out) *edges_out = s->n_edges;
         for (size_t p = 0; p < P; p++) {
             size_t v = s->port_v[p];
             if (v >= s->n_v) continue;
-            size_t vn = field_of(&s->vx, v, V_N), off = field_of(&s->vx, v, V_EDGES), el = field_of(&s->vx, v, V_EDGE_LEN), row_n = 0;
-            if (!vn || !el) continue;
-            unsigned __int128 sum_c = 0;
+            size_t off = field_of(&s->vx, v, V_EDGES), el = field_of(&s->vx, v, V_EDGE_LEN);
+            if (!field_of(&s->vx, v, V_N) || !el) continue;
             for (size_t i = 0; i < el; i++) {
                 size_t ep = field_of(&s->ex.r, off + i, E_PORT), ec = field_of(&s->ex.r, off + i, E_COUNT);
-                if (!ec || ep >= P) continue;
-                gc[ep] += ec, row_n += ec, sum_c += (unsigned __int128)ec * hold_lg(ec);
+                if (ec && ep < P) gc[ep] += ec;
             }
-            if (row_n) {
-                active_P++;
-                unsigned __int128 rl = (unsigned __int128)row_n * hold_lg(row_n);
-                if (rl > sum_c) cond_h += rl - sum_c;
-                N += row_n;
+        }
+        /* Per TransferPrice.lean / RETURN_PERIODS.md: only recurring ports (gc[q] >= 2) have a return period. */
+        for (size_t q = 0; q < P; q++) if (gc[q] > 1) active_P++, sum_g += (unsigned __int128)gc[q] * hold_lg(gc[q]);
+        if (active_P > 1) {
+            for (size_t p = 0; p < P; p++) {
+                size_t v = s->port_v[p];
+                if (v >= s->n_v) continue;
+                size_t off = field_of(&s->vx, v, V_EDGES), el = field_of(&s->vx, v, V_EDGE_LEN), row_n = 0;
+                if (!field_of(&s->vx, v, V_N) || !el) continue;
+                unsigned __int128 sum_c = 0;
+                for (size_t i = 0; i < el; i++) {
+                    size_t ep = field_of(&s->ex.r, off + i, E_PORT), ec = field_of(&s->ex.r, off + i, E_COUNT);
+                    if (!ec || ep >= P || gc[ep] < HOLARCHY_PAIR) continue;
+                    row_n += ec, sum_c += (unsigned __int128)ec * hold_lg(ec);
+                }
+                if (row_n) {
+                    unsigned __int128 rl = (unsigned __int128)row_n * hold_lg(row_n);
+                    if (rl > sum_c) cond_h += rl - sum_c;
+                    N += row_n;
+                }
             }
         }
     }
-    for (size_t q = 0; q < P; q++) if (gc[q]) sum_g += (unsigned __int128)gc[q] * hold_lg(gc[q]);
     free(gc);
-    if (N && !active_P) active_P = P;
     if (active_p_out) *active_p_out = active_P;
+    if (active_P <= 1) return false;
     if (N) { unsigned __int128 nl = (unsigned __int128)N * hold_lg(N); if (nl > sum_g) marg_h = nl - sum_g; }
     unsigned __int128 gain = marg_h > cond_h ? marg_h - cond_h : 0, fee = (unsigned __int128)active_P * hold_lg(active_P + 1);
     if (gain_q16) *gain_q16 = gain > SIZE_MAX ? SIZE_MAX : (size_t)gain;
     if (fee_q16) *fee_q16 = fee > SIZE_MAX ? SIZE_MAX : (size_t)fee;
-    return active_P > 1 && gain > fee;
+    return gain > fee;
 }
 /* L25 TransferPrice.earned_iff: exact integer empirical mutual information N*JSD(w,p) vs active_P*lg(active_P+1). */
 bool holarchy_transfer_price_earned(const Simplex *s, size_t *gain_q16, size_t *fee_q16) {
@@ -1100,9 +1115,9 @@ bool holarchy_maybe_grow(Holarchy *h, size_t budget) {
     if (P <= HOLARCHY_PAIR || depth < MIN_GROW_DEPTH) return false;
     for (size_t k = 0; k < h->n; k++) tot_v += h->lv[k].m.n_v;
     size_t heard_t = T->m.steps > T->most ? T->m.steps : T->most;
-    if ((budget && tot_v >= (budget << 1)) || h->n >= hold_places(heard_t + 1)) return false;
+    if ((budget && tot_v >= (budget << 1)) || h->n >= hold_places(heard_t + 1) || h->n >= ((size_t)1 << HOLARCHY_PAIR)) return false;
     bool earned = transfer_price_of(&T->m, NULL, NULL, &edges, &active_P);
-    if (!earned || active_P <= 1 || heard_t <= active_P || V <= active_P + active_P || edges <= active_P + active_P) return false;
+    if (!earned || active_P <= 1 || heard_t <= active_P || V <= P + active_P + active_P || edges <= active_P + active_P) return false;
     return holarchy_grow_level(h);
 }
 
@@ -1296,6 +1311,10 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     for (size_t i = 0; i < n && !top; i++) {
         Run *r = &L->places[place[i]];
         if (!L->cut[i]) continue;
+        if (k && !asked && L->m.unified && L->runs.node[r->at].n == NONE) {
+            L->runs.node[r->at].n = UNIT_SEEN_ONCE, r->at = 0;
+            continue;
+        }
         h->units += counting;
         size_t had = L->n_units;
         L->cut[nc] = place[i], unit[nc++] = unit_of(h, L, r->at), L->cuts++;
@@ -1395,6 +1414,7 @@ void holarchy_registers_read(Holarchy *h);
 void holarchy_moment(Holarchy *h, size_t n, const size_t *place, const size_t *sym) {
     if (h->crossing.ready || h->crossing.deficit) crossing_free(&h->crossing);
     h->writing = h->say_began = false, h->many = n > 1;
+    h->say_len = h->say_pos = 0, h->say_need_sep = false;
     if (!n) return;
     if (h->carry && n > 1) h->turn_period = h->carry(h->carry_of, h->heard_all); /* as the rings had it, having heard as much */
     h->heard_all += n;
@@ -1543,16 +1563,28 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
 
 void holarchy_compact(Holarchy *h, size_t keep) {
     size_t was = h->lv[0].m.n_v;
+    bool any_over = was > keep;
+    for (size_t k = 1; k < h->n && !any_over; k++) {
+        size_t fk = keep >> (k + 1);
+        if (fk < (keep >> (HOLARCHY_PAIR + 1))) fk = keep >> (HOLARCHY_PAIR + 1);
+        any_over = h->lv[k].m.n_v > h->lv[k].m.n_ports + 1 + fk;
+    }
     /* Settle the upper runs before pinning their parts below. Use the
      * bottom's share, targeting at most one run per retained vertex. */
-    for (size_t left = h->n; left && was > keep;) {
+    for (size_t left = h->n; left && any_over;) {
         size_t k = --left;
-        size_t share = (size_t)((unsigned __int128)(h->lv[k].runs.n_nodes - h->lv[k].runs.n_gone) * keep / was);
+        size_t base = was > keep ? was : keep;
+        size_t share = (size_t)((unsigned __int128)(h->lv[k].runs.n_nodes - h->lv[k].runs.n_gone) * keep / base);
         runs_compact(h, k, share < keep ? share : keep);
     }
-    for (size_t k = 0; k < h->n && was > keep; k++) { /* each level by the bottom's share: the bottom to keep, the levels above alike */
+    for (size_t k = 0; k < h->n && any_over; k++) { /* L0 capped to keep; upper levels keep real faces above port shells */
         Simplex *m = &h->lv[k].m;
-        size_t n = m->n_v, to = k ? (size_t)((unsigned __int128)n * keep / was) : keep;
+        size_t to = keep;
+        if (k) {
+            size_t fk = keep >> (k + 1);
+            if (fk < (keep >> (HOLARCHY_PAIR + 1))) fk = keep >> (HOLARCHY_PAIR + 1);
+            to = m->n_ports + 1 + fk;
+        }
         bool *none = NULL; /* above the bottom, what it holds of the units the level below spells by nothing let go first: their
                             * numbers wait while anything here holds their ports (at 2 GiB, 2,189,253 of level 1's 3,314,702 ports) */
         if (k && h->lv[k - 1].n_unit_wait && m->n_ports) {
@@ -1562,9 +1594,13 @@ void holarchy_compact(Holarchy *h, size_t keep) {
                 size_t u = below->unit_wait[i], p = u < m->port_of_len ? m->port_of[u] : NONE;
                 if (p != NONE) none[p] = true;
             }
+            if (m->n_v <= to && m->n_v > m->n_ports + 1) to = m->n_v - 1;
         }
-        m->spelled_by_none = none, simplex_compact(m, to), m->spelled_by_none = NULL, free(none); /* where it is laid, on the card */
+        m->spelled_by_none = none, simplex_compact(m, to);
+        if (!k && m->n_v > keep + (keep >> HOLARCHY_PAIR)) simplex_compact(m, keep);
+        m->spelled_by_none = NULL, free(none);
     }
+    if (any_over && h->coset_m.n_v > keep) simplex_compact(&h->coset_m, keep);
     for (size_t k = 0; k + 1 < h->n; k++) { /* a unit let go is named again once nothing of the level above holds its port */
         Level *L = &h->lv[k];
         Simplex *up = &h->lv[k + 1].m;
@@ -1578,6 +1614,25 @@ void holarchy_compact(Holarchy *h, size_t keep) {
         }
         L->n_unit_wait = w;
     }
+}
+
+size_t holarchy_condense(Holarchy *h, size_t min_keep) {
+    if (!h || !h->n) return 0;
+    size_t dissolved = 0;
+    for (size_t k = 0; k < h->n; k++) {
+        size_t floor_k = k ? (min_keep >> (1 + 1)) : min_keep;
+        dissolved += simplex_condense(&h->lv[k].m, floor_k);
+    }
+    if (dissolved) {
+        for (size_t left = h->n; left;) {
+            size_t k = --left;
+            size_t live = h->lv[k].runs.n_nodes - h->lv[k].runs.n_gone;
+            size_t cap_r = h->lv[k].m.n_v << 1;
+            if (cap_r < min_keep) cap_r = min_keep;
+            if (live > cap_r) runs_compact(h, k, cap_r);
+        }
+    }
+    return dissolved;
 }
 
 void holarchy_share(Holarchy *h) {
@@ -1618,6 +1673,7 @@ void holarchy_reset(Holarchy *h) {
     for (size_t j = 0; j < h->n_lending; j++) lending_clear(&h->lending[j]);
     h->n_wrote = h->wrote_from = h->said_units = h->held = h->written = h->n_tilt = 0;
     h->last_unit = NONE, h->say_began = h->writing = false, h->said_class = NONE;
+    h->say_len = h->say_pos = 0, h->say_need_sep = false;
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].rest(h->knower[i].self);
     for (size_t j = 0; j < h->n_above; j++) h->above[j].rest(h->above[j].self);
 }
@@ -1709,7 +1765,95 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
     return said;
 }
 
-size_t holarchy_say(Holarchy *h) { return saying_step(h,NULL); }
+static bool unit_is_sep_h(const Holarchy *h, size_t u) {
+    const Level *L = &h->lv[0];
+    if (u == NONE || u >= L->n_units || !L->unit_node[u] || !h->n_cut0) return false;
+    size_t nd = L->unit_node[u];
+    return !L->runs.node[nd].parent && L->runs.node[nd].sym < h->n_cut0 && h->cut0[L->runs.node[nd].sym] == CUT_SEP;
+}
+static bool spell_valid_say(const Holarchy *h, size_t u, size_t *out, size_t *out_len) {
+    const Simplex *m = &h->lv[0].m;
+    size_t cap = SPAN_PLACES >> 1, one = (size_t)1 << HOLD_FRACTION, len = holarchy_spell(h, 0, u, NULL, 0);
+    if (!len || len > cap) return false;
+    (void)holarchy_spell(h, 0, u, out, len);
+    for (size_t i = 0; i < len; i++)
+        if (out[i] >= m->port_of_len || m->port_of[out[i]] == NONE || (h->forbids && h->forbids(h->forbids_of, out[i]) == 0)) return false;
+    if (h->forbids && h->forbids(h->forbids_of, out[0]) < (one >> HOLARCHY_PAIR)) return false;
+    return *out_len = len, true;
+}
+static bool exact_knower_fires(Holarchy *h) {
+    Simplex *m = &h->lv[0].m;
+    size_t n_sym = m->port_of_len, sharp_t = ((size_t)1 << HOLD_FRACTION) << HOLD_FRACTION;
+    if (!h->n_knowers || !n_sym) return false;
+    h->told = room_for(h->told, &h->told_cap, n_sym + 1, sizeof *h->told);
+    for (size_t i = 0; i < h->n_knowers; i++) {
+        if (h->knower[i].self == h->binder || h->knower[i].says == voice_says) continue;
+        size_t state = 0, nonzero = 0, max_t = 0;
+        if (!h->knower[i].says(h->knower[i].self, h->told, n_sym, &state)) continue;
+        for (size_t p = 0; p < m->n_ports; p++) {
+            size_t t = m->port_sym[p] < n_sym ? h->told[m->port_sym[p]] : 0;
+            if (t) nonzero++;
+            if (t > max_t) max_t = t;
+        }
+        if (nonzero == 1 || (!h->knower[i].beside && max_t >= sharp_t)) return true;
+    }
+    return false;
+}
+size_t holarchy_say(Holarchy *h) {
+    Simplex *m = &h->lv[0].m;
+    if (!m->n_ports) return NONE;
+    if (!h->rollout_probe && h->say_pos < h->say_len) {
+        size_t sym = h->say_buf[h->say_pos++];
+        if (!m->learns && sym < m->port_of_len && m->port_of[sym] != NONE && !(h->forbids && h->forbids(h->forbids_of, sym) == 0))
+            return saying_step(h, &(Choice){.symbol = sym});
+        return h->say_len = h->say_pos = 0, h->say_need_sep = false, saying_step(h, NULL);
+    }
+    if (!h->rollout_probe && !m->learns && h->n > 1 && h->lv[1].m.n_ports > 1 && h->n_cut0 && h->res.enabled && !(h->turn_read && *h->turn_read)) {
+        if (!h->res.built) resonance_ensure(h);
+        const Level *L0 = &h->lv[0];
+        size_t at = L0->at;
+        bool at_sep = at && !L0->runs.node[at].parent && L0->runs.node[at].sym < h->n_cut0 && h->cut0[L0->runs.node[at].sym] == CUT_SEP;
+        bool at_idle = at && h->res.idle_unit != NONE && L0->runs.node[at].n == h->res.idle_unit;
+        bool at_start = !at || at_sep || at_idle, need_sep_now = h->say_need_sep && at && !at_sep && L0->runs.node[at].n != NONE;
+        if (h->say_need_sep && !need_sep_now) h->say_need_sep = false;
+        if (h->res.built && (at_start || need_sep_now) && !exact_knower_fires(h)) {
+            size_t sp[SPAN_PLACES >> 1], sp_len = 0;
+            if (!need_sep_now && at_start && !h->res.ablate_basin && h->res.target_unit != NONE && spell_valid_say(h, h->res.target_unit, sp, &sp_len)) {
+                bool tgt_echo = h->res.ep_len && (h->res.ep_units[h->res.ep_len - 1] == h->res.target_unit ||
+                                (h->res.ep_len > 1 && h->res.ep_units[h->res.ep_len - HOLARCHY_PAIR] == h->res.target_unit));
+                if (!tgt_echo) {
+                    memcpy(h->say_buf, sp, sp_len * sizeof *sp), h->say_len = sp_len, h->say_pos = 1;
+                    h->say_need_sep = !unit_is_sep_h(h, h->res.target_unit);
+                    return saying_step(h, &(Choice){.symbol = h->say_buf[0]});
+                }
+            }
+            size_t pending_u = (need_sep_now || (at_sep && L0->runs.node[at].n != NONE)) ? L0->runs.node[at].n : (at_idle ? h->res.idle_unit : NONE);
+            enum : size_t { SAY_CAND_CAP = SPAN_PLACES << 1 };
+            size_t cu[SAY_CAND_CAP], cw[SAY_CAND_CAP], vu[SAY_CAND_CAP], vw[SAY_CAND_CAP], drv2[SAY_CAND_CAP], nv = 0, max_w = 0;
+            size_t nc = resonance_propose_units(h, pending_u, need_sep_now, cu, cw, SAY_CAND_CAP);
+            for (size_t i = 0; i < nc; i++)
+                if (spell_valid_say(h, cu[i], sp, &sp_len)) { vu[nv] = cu[i], vw[nv] = cw[i], max_w = cw[i] > max_w ? cw[i] : max_w, nv++; }
+            if (nv) {
+                size_t dust = max_w >> (HOLARCHY_PAIR + 1), max_bits = SPAN_PLACES - hold_places(nv) - 1, shift = 0;
+                while ((max_w >> shift) >= ((size_t)1 << max_bits)) shift++;
+                for (size_t i = 0; i < nv; i++) { size_t ws = vw[i] >> shift; drv2[i] = vw[i] < dust ? 0 : (ws ? ws : 1); }
+                size_t idx = simplex_pick_of(&h->lv[1].m, drv2, nv);
+                if (idx < nv && spell_valid_say(h, vu[idx], h->say_buf, &sp_len)) {
+                    h->say_len = sp_len, h->say_pos = 1, h->say_need_sep = !unit_is_sep_h(h, vu[idx]);
+                    return saying_step(h, &(Choice){.symbol = h->say_buf[0]});
+                }
+            }
+            if (need_sep_now) {
+                h->say_need_sep = false;
+                if (h->res.idle_unit != NONE && spell_valid_say(h, h->res.idle_unit, h->say_buf, &sp_len)) {
+                    h->say_len = sp_len, h->say_pos = 1;
+                    return saying_step(h, &(Choice){.symbol = h->say_buf[0]});
+                }
+            }
+        }
+    }
+    return saying_step(h, NULL);
+}
 
 void holarchy_clamp(Holarchy *h, Choice *choice) {
     if (!h->asking || !choice) refuse("a forced passage");
@@ -1915,6 +2059,7 @@ void holarchy_partition(Holarchy *h, size_t lanes) {
     hold_partition(&h->hold, lanes);
     h->prompt_at = h->n_wrote = h->wrote_from = 0;
     h->last_unit = NONE, h->say_began = h->writing = false, h->said_class = NONE;
+    h->say_len = h->say_pos = 0, h->say_need_sep = false;
     simplex_reset_wave(&h->coset_m), h->coset_last = NONE;
     resonance_reset(&h->res);
     for (size_t i = 0; i < h->n_lending; i++) lending_clear(h->lending + i);
@@ -1946,7 +2091,7 @@ void holarchy_retire_places(Holarchy *h, const size_t *places, size_t n, size_t 
         for (size_t i = 0; i < n; i++) {
             size_t pl = places[i];
             if (pl == h->here) l->at = l->held = l->prev = l->turned = 0;
-            if (pl < l->n_places) l->places[pl] = (Run){.heard = l->places[pl].heard};
+            if (pl < l->n_places) l->places[pl] = (Run){0};
         }
     }
     for (size_t i = 0; i < n; i++) {
@@ -1954,6 +2099,7 @@ void holarchy_retire_places(Holarchy *h, const size_t *places, size_t n, size_t 
         if (pl == h->here) {
             h->prompt_at = h->n_wrote = h->wrote_from = 0;
             h->last_unit = NONE, h->say_began = h->writing = false, h->said_class = NONE;
+            h->say_len = h->say_pos = 0, h->say_need_sep = false;
             simplex_reset_wave(&h->coset_m), h->coset_last = NONE;
             resonance_reset(&h->res);
             for (size_t j = 0; j < h->n_lending; j++) lending_clear(h->lending + j);
@@ -1978,6 +2124,7 @@ void holarchy_adapt_places(Holarchy *h, size_t old_lanes, size_t new_lanes) {
     hold_adapt_places(&h->hold, old_lanes, new_lanes);
     h->here = 0, h->prompt_at = h->n_wrote = h->wrote_from = 0;
     h->last_unit = NONE, h->say_began = h->writing = false, h->said_class = NONE;
+    h->say_len = h->say_pos = 0, h->say_need_sep = false;
     simplex_reset_wave(&h->coset_m), h->coset_last = NONE;
     resonance_reset(&h->res);
     for (size_t i = 0; i < h->n_lending; i++) lending_clear(h->lending + i);
@@ -2373,8 +2520,13 @@ static void text_kept(Registers *r, Reach *g, size_t pl, size_t sym) {
     }
 }
 
+static inline bool reg_lane_is_binary(const Registers *r, size_t place) {
+    return r->ext_lane_binary && place < r->ext_lane_binary_n && r->ext_lane_binary[place];
+}
+
 static void bound_hear(Registers *r, size_t sym, bool learn) {
     Reach *g = reach_at(r, r->here);
+    if (reg_lane_is_binary(r, r->here)) { g->y1 = g->y2 = NONE; g->apart = true; return; }
     if (sym - r->others < r->n_others || sym >= r->kinds) { g->apart = true; return; }
     if (!learn || !r->pair) return;
     size_t K = r->kinds;
@@ -2403,6 +2555,7 @@ static void registers_hear_at(void *self, size_t n, const size_t *place, const s
     for (size_t i = from; i < to; i++) {
         size_t s = sym[i], pl = place[i];
         Reach *g = &r->reach[pl];
+        if (reg_lane_is_binary(r, pl)) { g->y1 = g->y2 = NONE; g->apart = true; g->pre.laminar_done = false; continue; }
         if (s - r->others < r->n_others || s >= K || !r->seen_sym[s] || g->hub != NONE || g->hub_at) continue;
         if (batch) {
             if (g->y1 != NONE) {
@@ -2440,6 +2593,11 @@ static void registers_telling(void *self, bool many) { (void)self, (void)many; }
 
 static void registers_hear_rest(void *self, size_t sym) {
     Registers *r = self;
+    if (reg_lane_is_binary(r, r->here)) {
+        Reach *g = reach_at(r, r->here);
+        g->y1 = g->y2 = NONE; g->apart = true; g->pre.laminar_done = false;
+        return;
+    }
     if (r->here < r->n_reach && r->reach[r->here].pre.laminar_done) {
         Reach *g = &r->reach[r->here];
         g->pre.laminar_done = false, r->heard++, r->laminar_fast++, r->laminar_total++;
@@ -2454,6 +2612,11 @@ static void registers_hear_rest_all(void *self, size_t n, const size_t *place, c
     Registers *r = self;
     for (size_t i = 0; i < n; i++) {
         size_t pl = place[i];
+        if (reg_lane_is_binary(r, pl)) {
+            Reach *g = reach_at(r, pl);
+            g->y1 = g->y2 = NONE; g->apart = true; g->pre.laminar_done = false;
+            continue;
+        }
         if (pl < r->n_reach && r->reach[pl].pre.laminar_done) {
             Reach *g = &r->reach[pl];
             g->pre.laminar_done = false, r->heard++, r->laminar_fast++, r->laminar_total++;
@@ -2467,6 +2630,10 @@ static void registers_hear_rest_all(void *self, size_t n, const size_t *place, c
 }
 
 void holarchy_registers_init(Registers *r, Holarchy *h) { *r = (Registers){.h = h, .stride = 1, .space = NONE, .was_space = NONE}; }
+void holarchy_registers_set_lane_binary(Registers *r, const bool *mask, size_t n) {
+    if (!r) return;
+    r->ext_lane_binary = mask, r->ext_lane_binary_n = mask ? n : 0;
+}
 
 static void binder_room(Registers *r) {
     size_t K = r->kinds;
@@ -2517,14 +2684,180 @@ static void *get_run(FILE *f, size_t *n, size_t each) {
     return p;
 }
 
+enum : word { PACK_NONE = UINT_MAX, PACK_SEEN = UINT_MAX - 1 };
+static inline bool fits_pack(size_t v) { return v < PACK_SEEN || v == NONE || v == UNIT_SEEN_ONCE; }
+static inline word to_pack(size_t v) { return v == NONE ? PACK_NONE : v == UNIT_SEEN_ONCE ? PACK_SEEN : (word)v; }
+static inline size_t from_pack(word v) { return v == PACK_NONE ? NONE : v == PACK_SEEN ? UNIT_SEEN_ONCE : (size_t)v; }
+
+static void put_sz_packed(FILE *f, const size_t *a, size_t n) {
+    put_n(f, n);
+    if (!n) return;
+    bool ok = true;
+    for (size_t i = 0; i < n && ok; i++) ok = fits_pack(a[i]);
+    unsigned char w = (unsigned char)(ok ? sizeof(word) : sizeof(size_t));
+    put(f, &w, 1);
+    if (ok) {
+        word *b = nought(n, sizeof *b);
+        for (size_t i = 0; i < n; i++) b[i] = to_pack(a[i]);
+        put(f, b, hold_product(n, sizeof *b, "packed run saved"));
+        free(b);
+    } else put(f, a, hold_product(n, sizeof *a, "a run saved"));
+}
+static size_t *get_sz_packed(FILE *f, size_t *n) {
+    *n = get_n(f);
+    size_t *a = nought(*n + 1, sizeof *a);
+    if (!*n) return a;
+    unsigned char w = 0;
+    get(f, &w, 1);
+    if (w == sizeof(word)) {
+        word *b = nought(*n, sizeof *b);
+        get(f, b, hold_product(*n, sizeof *b, "packed run loaded"));
+        for (size_t i = 0; i < *n; i++) a[i] = from_pack(b[i]);
+        free(b);
+    } else if (w == sizeof(size_t)) get(f, a, hold_product(*n, sizeof *a, "a run loaded"));
+    else refuse("an unknown packed width");
+    return a;
+}
+static void put_sparse_units(FILE *f, const size_t *a, size_t n) {
+    size_t live = 0;
+    bool ok = n < PACK_SEEN;
+    for (size_t i = 0; i < n; i++) if (a[i]) { live++; if (!fits_pack(a[i])) ok = false; }
+    put_n(f, live);
+    if (!live) return;
+    unsigned char w = (unsigned char)(ok ? sizeof(word) : sizeof(size_t));
+    put(f, &w, 1);
+    if (ok) {
+        word *b = nought(live << 1, sizeof *b);
+        size_t q = 0;
+        for (size_t i = 0; i < n; i++) if (a[i]) b[q++] = (word)i, b[q++] = to_pack(a[i]);
+        put(f, b, hold_product(live << 1, sizeof *b, "unit nodes saved"));
+        free(b);
+    } else {
+        size_t *b = nought(live << 1, sizeof *b);
+        size_t q = 0;
+        for (size_t i = 0; i < n; i++) if (a[i]) b[q++] = i, b[q++] = a[i];
+        put(f, b, hold_product(live << 1, sizeof *b, "unit nodes saved"));
+        free(b);
+    }
+}
+static void get_sparse_units(FILE *f, size_t *a, size_t n) {
+    memset(a, 0, hold_product(n, sizeof *a, "unit nodes"));
+    size_t live = get_n(f);
+    if (!live) return;
+    unsigned char w = 0;
+    get(f, &w, 1);
+    if (w == sizeof(word)) {
+        word *b = nought(live << 1, sizeof *b);
+        get(f, b, hold_product(live << 1, sizeof *b, "unit nodes loaded"));
+        for (size_t i = 0; i < live; i++) {
+            size_t u = b[i << 1];
+            if (u >= n) refuse("a unit past its level");
+            a[u] = from_pack(b[(i << 1) + 1]);
+        }
+        free(b);
+    } else if (w == sizeof(size_t)) {
+        size_t *b = nought(live << 1, sizeof *b);
+        get(f, b, hold_product(live << 1, sizeof *b, "unit nodes loaded"));
+        for (size_t i = 0; i < live; i++) {
+            size_t u = b[i << 1];
+            if (u >= n) refuse("a unit past its level");
+            a[u] = b[(i << 1) + 1];
+        }
+        free(b);
+    } else refuse("an unknown unit width");
+}
+static void put_delta_gone(FILE *f, const size_t *a, size_t n) {
+    enum : size_t { VB = CHAR_BIT - 1, VH = (size_t)1 << VB, VL = VH - 1 };
+    put_n(f, n);
+    if (!n) return;
+    unsigned char *buf = nought(hold_product(n, sizeof(size_t) + (1 << 1), "gone buf"), 1);
+    size_t len = 0, prev = 0;
+    for (size_t i = 0; i < n; i++) {
+        size_t cur = a[i], d = cur >= prev ? ((cur - prev) << 1) : (((prev - cur) << 1) | 1);
+        prev = cur;
+        do {
+            size_t lo = d & VL;
+            d >>= VB;
+            buf[len++] = (unsigned char)(lo | (d ? VH : 0));
+        } while (d);
+    }
+    put_run(f, buf, len, 1);
+    free(buf);
+}
+static size_t *get_delta_gone(FILE *f, size_t *n) {
+    enum : size_t { VB = CHAR_BIT - 1, VH = (size_t)1 << VB, VL = VH - 1 };
+    *n = get_n(f);
+    size_t *a = nought(*n + 1, sizeof *a);
+    if (!*n) return a;
+    size_t blen = 0;
+    unsigned char *buf = get_run(f, &blen, 1);
+    size_t at = 0, prev = 0;
+    for (size_t i = 0; i < *n; i++) {
+        size_t d = 0, sh = 0;
+        for (;;) {
+            if (at >= blen || sh >= SPAN_PLACES) refuse("a gone delta past its bound");
+            unsigned char b = buf[at++];
+            d |= (size_t)(b & VL) << sh;
+            if (!(b & VH)) break;
+            sh += VB;
+        }
+        prev = (d & 1) ? (prev - (d >> 1)) : (prev + (d >> 1));
+        a[i] = prev;
+    }
+    free(buf);
+    return a;
+}
+
 static void runs_saved(FILE *f, const Runs *R) {
-    put_run(f, R->node, R->n_nodes, sizeof *R->node), put_run(f, R->kid, R->n_kid, sizeof *R->kid), put_run(f, R->gone, R->n_gone, sizeof *R->gone);
+    enum : size_t { SP_F = (1 << (1 << 1)) + (1 << 1) };
+    put_n(f, R->n_nodes);
+    if (R->n_nodes) {
+        bool ok = true;
+        for (size_t i = 0; i < R->n_nodes && ok; i++) {
+            const Spelling *s = &R->node[i];
+            ok = fits_pack(s->parent) && fits_pack(s->sym) && fits_pack(s->kid_off) &&
+                 fits_pack(s->kid_len) && fits_pack(s->kid_cap) && fits_pack(s->n);
+        }
+        unsigned char w = (unsigned char)(ok ? sizeof(word) : sizeof(size_t));
+        put(f, &w, 1);
+        if (ok) {
+            word *b = nought(hold_product(R->n_nodes, SP_F, "runs saved"), sizeof *b);
+            for (size_t i = 0; i < R->n_nodes; i++) {
+                const Spelling *s = &R->node[i];
+                size_t o = i * SP_F;
+                b[o] = to_pack(s->parent), b[o + 1] = to_pack(s->sym);
+                b[o + (1 << 1)] = to_pack(s->kid_off), b[o + (1 << 1) + 1] = to_pack(s->kid_len);
+                b[o + (1 << (1 << 1))] = to_pack(s->kid_cap), b[o + (1 << (1 << 1)) + 1] = to_pack(s->n);
+            }
+            put(f, b, hold_product(hold_product(R->n_nodes, SP_F, "runs saved"), sizeof *b, "runs saved"));
+            free(b);
+        } else put(f, R->node, hold_product(R->n_nodes, sizeof *R->node, "runs saved"));
+    }
+    put_sz_packed(f, R->kid, R->n_kid), put_sz_packed(f, R->gone, R->n_gone);
 }
 static void runs_loaded(FILE *f, Runs *R) {
+    enum : size_t { SP_F = (1 << (1 << 1)) + (1 << 1) };
     runs_free(R);
-    R->node = get_run(f, &R->n_nodes, sizeof *R->node), R->node_cap = R->n_nodes + 1;
-    R->kid = get_run(f, &R->n_kid, sizeof *R->kid), R->kid_cap = R->n_kid + 1;
-    R->gone = get_run(f, &R->n_gone, sizeof *R->gone), R->gone_cap = R->n_gone + 1;
+    R->n_nodes = get_n(f), R->node_cap = R->n_nodes + 1;
+    R->node = nought(R->node_cap, sizeof *R->node);
+    if (R->n_nodes) {
+        unsigned char w = 0;
+        get(f, &w, 1);
+        if (w == sizeof(word)) {
+            word *b = nought(hold_product(R->n_nodes, SP_F, "runs loaded"), sizeof *b);
+            get(f, b, hold_product(hold_product(R->n_nodes, SP_F, "runs loaded"), sizeof *b, "runs loaded"));
+            for (size_t i = 0; i < R->n_nodes; i++) {
+                size_t o = i * SP_F;
+                R->node[i] = (Spelling){from_pack(b[o]), from_pack(b[o + 1]),
+                                        from_pack(b[o + (1 << 1)]), from_pack(b[o + (1 << 1) + 1]),
+                                        from_pack(b[o + (1 << (1 << 1))]), from_pack(b[o + (1 << (1 << 1)) + 1])};
+            }
+            free(b);
+        } else if (w == sizeof(size_t)) get(f, R->node, hold_product(R->n_nodes, sizeof *R->node, "runs loaded"));
+        else refuse("an unknown spelling width");
+    }
+    R->kid = get_sz_packed(f, &R->n_kid), R->kid_cap = R->n_kid + 1;
+    R->gone = get_sz_packed(f, &R->n_gone), R->gone_cap = R->n_gone + 1;
 }
 static void lendings_saved(FILE *f, const Lending *g, size_t n) { /* field by field: a state is written the same each time it is the same */
     put_n(f, n);
@@ -2554,6 +2887,9 @@ static void holarchy_more(Io *io, Holarchy *h) {
     io_fixed(io, &h->wrote_in, h->n_wrote, sizeof *h->wrote_in);
     if (!io->out) h->wrote_in = resized(h->wrote_in, h->wrote_cap, sizeof *h->wrote_in); /* its room the units' (holarchy_say) */
     io_size(io, &h->said_class), io_size(io, &h->said_units), io_bool(io, &h->writing), io_bool(io, &h->say_began);
+    io_size(io, &h->say_len), io_size(io, &h->say_pos), io_bool(io, &h->say_need_sep);
+    if (h->say_len > (SPAN_PLACES >> 1) || h->say_pos > h->say_len) refuse("a saying buffer past its bound");
+    for (size_t i = 0; i < h->say_len; i++) io_size(io, &h->say_buf[i]);
 }
 
 static bool runs_trim_for_save(Runs *R) {
@@ -2588,29 +2924,92 @@ static bool runs_trim_for_save(Runs *R) {
     return trimmed;
 }
 
+static bool runs_repack_tombstones(Holarchy *h, size_t k) {
+    Level *L = &h->lv[k];
+    Runs *R = &L->runs;
+    if (!R->n_nodes || R->symbols || R->n_gone <= (R->n_nodes >> (1 + 1))) return false;
+    runs_drop_column(R);
+    size_t n = R->n_nodes, live = 1;
+    size_t *map = nought(n, sizeof *map);
+    map[0] = 0;
+    for (size_t x = 1; x < n; x++) map[x] = R->node[x].parent != NONE ? live++ : NONE;
+    if (live == n) { free(map); return false; }
+    Spelling *nn = nought(live + 1, sizeof *nn);
+    for (size_t x = 0; x < n; x++) {
+        if (map[x] == NONE) continue;
+        Spelling sp = R->node[x];
+        if (x) sp.parent = map[sp.parent];
+        for (size_t i = 0; i < sp.kid_len; i++) R->kid[sp.kid_off + i] = map[R->kid[sp.kid_off + i]];
+        nn[map[x]] = sp;
+    }
+    free(R->node);
+    R->node = nn, R->n_nodes = live, R->node_cap = live + 1, R->n_gone = 0;
+    for (size_t u = 0; u < L->n_units; u++)
+        if (L->unit_node[u]) L->unit_node[u] = map[L->unit_node[u]];
+    if (L->at < n && map[L->at] != NONE) L->at = map[L->at];
+    for (size_t p = 0; p < L->n_places; p++)
+        if (L->places[p].at < n && map[L->places[p].at] != NONE) L->places[p].at = map[L->places[p].at];
+    if (!k && h->counted_cap) {
+        size_t *nt = nought(live + 1, sizeof *nt), *ne = nought(live + 1, sizeof *ne);
+        for (size_t x = 0; x < n && x < h->counted_cap; x++)
+            if (map[x] != NONE) nt[map[x]] = h->through[x], ne[map[x]] = h->ended[x];
+        free(h->through), free(h->ended);
+        h->through = nt, h->ended = ne, h->counted_cap = live;
+    }
+    free(map);
+    if (R->flat_root) runs_rebuild_root(R);
+    return true;
+}
+
 void holarchy_save(Holarchy *h, void *file) {
     FILE *f = file;
     Card *card = h->lv[0].m.laid.parent_card;
     if (card) holarchy_lay(h, NULL);
     bool trimmed = false;
-    for (size_t k = 0; k < h->n; k++)
+    for (size_t k = 0; k < h->n; k++) {
+        if (runs_repack_tombstones(h, k)) trimmed = true;
         if (runs_trim_for_save(&h->lv[k].runs)) trimmed = true;
+    }
+    for (size_t k = 1; k < h->n; k++) {
+        const Level *below = &h->lv[k - 1];
+        if (!below->n_units || !h->lv[k].m.n_ports) continue;
+        bool *dead = nought(below->n_units, sizeof *dead);
+        bool any_dead = false;
+        for (size_t u = 0; u < below->n_units; u++) if (!below->unit_node[u]) dead[u] = true, any_dead = true;
+        if (any_dead && simplex_reap_dead_ports(&h->lv[k].m, dead, below->n_units)) trimmed = true;
+        free(dead);
+    }
     if (trimmed) holarchy_bump_spell_cache(h);
-    size_t head[] = {h->n, h->here, h->n_places, h->held, h->written, h->prompt_at, h->counted_cap, h->units, h->letters, h->asked_from, h->asked_names};
+    size_t save_p = h->n_places;
+    for (size_t k = 0; k < h->n; k++) if (h->lv[k].n_places > save_p) save_p = h->lv[k].n_places;
+    while (save_p > h->here + 1) {
+        size_t p = save_p - 1;
+        bool emp = p >= h->n_places || (!h->places[p].n_lending && !h->places[p].prompt_at);
+        for (size_t k = 0; k < h->n && emp; k++) {
+            if (p >= h->lv[k].n_places) continue;
+            const Run *r = &h->lv[k].places[p];
+            emp = !r->at && !r->held && !r->heard && !r->prev && !r->turned;
+        }
+        if (!emp) break;
+        save_p--;
+    }
+    size_t hp_save = save_p < h->n_places ? save_p : h->n_places;
+    size_t head[] = {h->n, h->here, hp_save, h->held, h->written, h->prompt_at, h->counted_cap, h->units, h->letters, h->asked_from, h->asked_names};
     put_run(f, head, sizeof head / sizeof *head, sizeof *head);
     for (size_t k = 0; k < h->n; k++) {
         const Level *L = &h->lv[k];
-        size_t lh[] = {L->n_units, L->at, L->held, L->heard, L->most, L->n_places, L->cuts, L->stretched};
+        size_t lp_save = save_p < L->n_places ? save_p : L->n_places;
+        size_t lh[] = {L->n_units, L->at, L->held, L->heard, L->most, lp_save, L->cuts, L->stretched};
         put_run(f, lh, sizeof lh / sizeof *lh, sizeof *lh), simplex_save(&L->m, f);
         if (h->passed) h->passed(f);
         runs_saved(f, &L->runs);
         if (h->passed) h->passed(f);
-        put(f, L->unit_node, L->n_units * sizeof *L->unit_node), put(f, L->places, L->n_places * sizeof *L->places);
-        put_run(f, L->unit_gone, L->n_unit_gone, sizeof *L->unit_gone), put_run(f, L->unit_wait, L->n_unit_wait, sizeof *L->unit_wait);
+        put_sparse_units(f, L->unit_node, L->n_units), put(f, L->places, lp_save * sizeof *L->places);
+        put_delta_gone(f, L->unit_gone, L->n_unit_gone), put_sz_packed(f, L->unit_wait, L->n_unit_wait);
     }
     lendings_saved(f, h->lending, h->n_lending);
-    for (size_t p = 0; p < h->n_places; p++) lendings_saved(f, h->places[p].lending, h->places[p].n_lending), put_n(f, h->places[p].prompt_at);
-    put(f, h->through, h->counted_cap * sizeof *h->through), put(f, h->ended, h->counted_cap * sizeof *h->ended);
+    for (size_t p = 0; p < hp_save; p++) lendings_saved(f, h->places[p].lending, h->places[p].n_lending), put_n(f, h->places[p].prompt_at);
+    put_sz_packed(f, h->through, h->counted_cap), put_sz_packed(f, h->ended, h->counted_cap);
     if (h->passed) h->passed(f);
     hold_save(&h->hold, f);
     holarchy_more(&(Io){f, true}, h);
@@ -2648,17 +3047,19 @@ void holarchy_load(Holarchy *h, void *file) {
         runs_loaded(f, &L->runs);
         L->runs.flat_root = true; runs_rebuild_root(&L->runs);
         if (h->passed) h->passed(f);
-        L->unit_cap = L->n_units + 1, L->unit_node = resized(L->unit_node, L->unit_cap, sizeof *L->unit_node), get(f, L->unit_node, L->n_units * sizeof *L->unit_node);
+        L->unit_cap = L->n_units + 1, L->unit_node = resized(L->unit_node, L->unit_cap, sizeof *L->unit_node), get_sparse_units(f, L->unit_node, L->n_units);
         L->places_cap = L->n_places + 1, L->places = resized(L->places, L->places_cap, sizeof *L->places), get(f, L->places, L->n_places * sizeof *L->places);
-        free(L->unit_gone), L->unit_gone = get_run(f, &L->n_unit_gone, sizeof *L->unit_gone), L->unit_gone_cap = L->n_unit_gone + 1;
-        free(L->unit_wait), L->unit_wait = get_run(f, &L->n_unit_wait, sizeof *L->unit_wait), L->unit_wait_cap = L->n_unit_wait + 1;
+        free(L->unit_gone), L->unit_gone = get_delta_gone(f, &L->n_unit_gone), L->unit_gone_cap = L->n_unit_gone + 1;
+        free(L->unit_wait), L->unit_wait = get_sz_packed(f, &L->n_unit_wait), L->unit_wait_cap = L->n_unit_wait + 1;
     }
     lendings_free(h->lending, h->n_lending), h->lending = lendings_loaded(f, &h->n_lending, &h->lending_cap);
     for (size_t p = 0; p < h->n_places; p++) lendings_free(h->places[p].lending, h->places[p].n_lending);
     free(h->places), h->n_places = n_places, h->places_cap = n_places + 1, h->places = nought(h->places_cap, sizeof *h->places);
     for (size_t p = 0; p < n_places; p++) h->places[p].lending = lendings_loaded(f, &h->places[p].n_lending, &h->places[p].lending_cap), h->places[p].prompt_at = get_n(f);
-    h->through = resized(h->through, h->counted_cap + 1, sizeof *h->through), h->ended = resized(h->ended, h->counted_cap + 1, sizeof *h->ended);
-    get(f, h->through, h->counted_cap * sizeof *h->through), get(f, h->ended, h->counted_cap * sizeof *h->ended);
+    size_t n_th = 0, n_en = 0;
+    free(h->through), h->through = get_sz_packed(f, &n_th);
+    free(h->ended), h->ended = get_sz_packed(f, &n_en);
+    if (n_th != h->counted_cap || n_en != h->counted_cap) refuse("counted runs of the wrong length");
     if (h->passed) h->passed(f);
     hold_load(&h->hold, f), holarchy_more(&(Io){f, false}, h);
     if (card) holarchy_lay(h, card);

@@ -156,7 +156,7 @@ typedef struct {
     size_t g_pref, g_ord_port, g_ord_cnt, g_blk_max1, g_blk_max2, g_blk_run;
     size_t hub_v, hub_off, hub_pref, hub_ord_port, hub_ord_cnt;
     size_t mode, clamped_sym, rem, root_cursor, spill, spill_len;
-    size_t act, act_len, prev, prev_len, chain, flow, drive, ord_f, ord_p, sp_port, sp_flow;
+    size_t act, act_len, prev, prev_len, chain, flow, drive, sp_port, sp_flow;
     size_t ext_drive, ext_drive_len;
     size_t se_v, se_e, se_d, n_se;
     size_t sv_v, sv_tot, sv_top, n_sv;
@@ -183,7 +183,7 @@ typedef struct {
     size_t d_cap_lanes, d_cap_steps, d_cap_act, d_cap_ports, d_cap_ord, d_cap_sp;
     size_t d_cap_spill, d_cap_se, d_cap_sv, d_cap_st;
     size_t d_mode, d_clamped_sym, d_rem, d_root_cursor, d_spill, d_spill_len;
-    size_t d_act, d_act_len, d_prev, d_prev_len, d_chain, d_flow, d_drive, d_ord_f, d_ord_p, d_sp_port, d_sp_flow;
+    size_t d_act, d_act_len, d_prev, d_prev_len, d_chain, d_flow, d_drive, d_sp_port, d_sp_flow;
     size_t d_ext_drive, d_ext_drive_len;
     size_t d_se_v, d_se_e, d_se_d, d_n_se;
     size_t d_sv_v, d_sv_tot, d_sv_top, d_n_sv;
@@ -202,21 +202,10 @@ void field_attach_laid(Field *f, const Simplex *s); /* bind Field directly to GP
 void field_set_sparse(Field *f, bool sparse);
 
 size_t field_fiber_add(Field *f, const Simplex *s, size_t logical_id, size_t commit_place, FiberMode mode);
-void field_fiber_recycle(Field *f, size_t idx, const Simplex *s, FiberMode mode);
-void field_fiber_reverse_physical(Field *f);
 size_t field_fiber_find(const Field *f, size_t logical_id);
-void field_fiber_set_mode(Field *f, size_t idx, FiberMode mode, size_t clamped_sym);
-void field_fiber_set_ext_drive(Field *f, size_t idx, const size_t *drive, size_t n);
-void field_fiber_open_clock(Field *f, size_t idx, size_t v);
-size_t field_fiber_elapsed(const Field *f, size_t idx, size_t v);
 
-size_t field_proposal_set_begin(Field *f, size_t commit_place);
-void field_fiber_set_proposal_set(Field *f, size_t idx, size_t set_id);
 SealStatus field_proposal_set_close(Field *f, FiberProvenance prov, size_t authority_id,
                                     size_t set_id, size_t winner_episode_id);
-
-void field_mail_send(Field *f, size_t sender_idx, size_t target_logical_id, size_t sym, size_t payload);
-void field_mail_deliver(Field *f);
 
 void field_step(Field *f);
 void field_step_many(Field *f, size_t steps);
@@ -224,10 +213,6 @@ void field_step_laid(Field *f, Simplex *s); /* execute PROBE/NAVIGATE/PROPOSE/OB
 SealStatus field_seal(Field *f, FiberProvenance prov, size_t authority_id, size_t origin_id, size_t origin_gen,
                       size_t episode_id, size_t seq_id, FiberVerdict verdict);
 size_t field_commit(Field *f, Simplex *s);
-size_t field_commit_laid(Field *f, Simplex *s); /* commit sealed external updates directly onto live Laid VRAM */
 size_t field_commit_with(Field *f, FieldCommitSink sink, void *ctx); /* canonical barrier-checked commit into arbitrary sink */
-
-void field_save(const Field *f, void *file);
-void field_load(Field *f, void *file);
 
 #endif

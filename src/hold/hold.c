@@ -1032,83 +1032,6 @@ void hold_heed(Hold *h, size_t sym) {
     h->seq[h->n_seq++] = sym;
 }
 
-/* Refit on the current intervals. Read the same paid divisions
- * as the hold at the span it found. At most one class per place in
- * that span. Try the largest remaining population each time.
- * At each place include only its most recent complete stretches. */
-typedef struct { size_t *rows, n, *sy, kinds; bool whole; } Group;
-
-void hold_locale(Hold *h) {
-    Crossings *a = &h->past;
-    if (a->locale || !a->start || !h->span || !h->n_sym) return;
-    /* The contact table sees the incomplete intervals as well.
-     * Its count must fit even when all the complete rows do. */
-    if (hold_places(a->start[h->n_sym]) > SPAN_PLACES >> 1) return;
-    Locale *r = a->locale = nought(1,sizeof *r);
-    size_t span = h->span, n = 0, S = h->n_sym;
-    for (size_t i = 0; i < a->places; i++) n += a->length[i]/span;
-    if (n <= 1) return;
-    size_t cells = hold_product(n,span,"the current stretches");
-    if (hold_places(cells) >= SPAN_PLACES >> 1) return;
-    size_t max = span < n ? span : n, count = 1, used = 0;
-    Hold now = {.n_sym=S,.flat=nought(cells,sizeof *now.flat)};
-    Group *g = nought(max,sizeof *g);
-    g->rows = nought(n,sizeof *g->rows), g->sy = nought(S,sizeof *g->sy);
-    bool *seen = nought(S,sizeof *seen);
-    for (size_t i = 0; i < a->places; i++) {
-        size_t width, len = a->length[i];
-        const size_t *text = units_of(h,i,&width);
-        if (len > width) refuse("a current stretch past its place");
-        for (size_t j = len%span; j < len; j += span) {
-            g->rows[g->n++] = used;
-            for (size_t t = j; t < j+span; t++) {
-                size_t u = text[t];
-                if (u >= S) refuse("a current unit without a place");
-                now.flat[used++] = u;
-                seen[u] = true;
-            }
-        }
-    }
-    if (used != cells || g->n != n) refuse("a missing stretch");
-    for (size_t u = 0; u < S; u++) if (seen[u]) g->sy[g->kinds++] = u;
-    free(seen);
-    Scratch work = {0};
-    Pool p = {.h=&now,.x=&work};
-    while (count < max) {
-        Group *q = NULL;
-        for (size_t i = 0; i < count; i++)
-            if (!g[i].whole && g[i].n>1 && (!q || g[i].n>q->n)) q = g+i;
-        if (!q) break;
-        Halves v = {0};
-        size_t gain = 0;
-        if (!fission_step(&now,q->rows,q->n,span,q->sy,q->kinds,scratch_of(&p,0),&gain,&v)) {
-            q->whole = true;
-            continue;
-        }
-        free(q->rows), free(q->sy), free(v.below);
-        *q = (Group){v.rows[0],v.n[0],v.syms[0],v.n_sy[0],false};
-        g[count++] = (Group){v.rows[1],v.n[1],v.syms[1],v.n_sy[1],false};
-    }
-    scratch_free(&work);
-    if (count > 1) {
-        r->classes = count;
-        r->distinct = nought(count,sizeof *r->distinct);
-        class_rows(&r->units,S,count);
-        for (size_t i = 0; i < count; i++)
-            for (size_t j = 0; j < g[i].kinds; j++) class_mark(&r->units,g[i].sy[j],i);
-        class_pack(&r->units);
-        for (size_t i = 0; i < count; i++) {
-            Group w = g[i];
-            r->distinct[i] = w.kinds;
-            for (size_t j = 0; j < w.n; j++)
-                for (size_t t = w.rows[j]; t < w.rows[j]+span; t++)
-                    class_add(&r->units,now.flat[t],i);
-        }
-    }
-    for (size_t i = 0; i < count; i++) free(g[i].rows), free(g[i].sy);
-    free(g), free(now.flat);
-}
-
 /* A deficit is measured from the best score after a complete
  * observation. Keep the residue of its release, in spanths. */
 void locale_observe(const Hold *h, Crossing *c, size_t u) {
@@ -1509,15 +1432,44 @@ static void *get_run(FILE *f, size_t *n, size_t each) {
     return p;
 }
 
+static bool seq_fits_word(const size_t *seq, size_t n, size_t wlim) {
+    for (size_t i = 0; i < n; i++)
+        if (seq[i] >= wlim) return false;
+    return true;
+}
+static void put_seq(FILE *f, const size_t *seq, size_t n, bool packed32) {
+    if (!n) return;
+    if (!packed32) { put(f, seq, hold_product(n, sizeof *seq, "a run saved")); return; }
+    word *tmp = nought(n, sizeof *tmp);
+    for (size_t i = 0; i < n; i++) tmp[i] = (word)seq[i];
+    put(f, tmp, hold_product(n, sizeof *tmp, "a run saved"));
+    free(tmp);
+}
+static void get_seq(FILE *f, size_t *seq, size_t n, bool packed32) {
+    if (!n) return;
+    if (!packed32) { get(f, seq, hold_product(n, sizeof *seq, "a run loaded")); return; }
+    word *tmp = nought(n, sizeof *tmp);
+    get(f, tmp, hold_product(n, sizeof *tmp, "a run loaded"));
+    for (size_t i = 0; i < n; i++) seq[i] = (size_t)tmp[i];
+    free(tmp);
+}
+
 void hold_save(const Hold *h, void *file) {
     FILE *f = file; /* no class growing: the flat units are made again as the classes next grow */
     if (h->part_heard!=NONE && h->part_heard>h->heard) refuse("a future partition origin");
-    size_t head[] = {h->n_seq, h->here, h->n_place, h->heard, h->longest, h->n_sym, h->span, h->n_cls,
-                     h->surplus,h->n_columns,h->part_heard};
+    size_t n_save_place = h->n_place;
+    while (n_save_place > h->here + 1 && !h->place[n_save_place - 1].n) n_save_place--;
+    if (n_save_place == 1 && !h->place[0].n && !h->n_seq) n_save_place = 0;
+    size_t wlim = (size_t)1 << (SPAN_PLACES >> 1);
+    bool packed32 = h->n_sym < wlim && seq_fits_word(h->seq, h->n_seq, wlim);
+    for (size_t p = 0; p < n_save_place && packed32; p++)
+        packed32 = seq_fits_word(h->place[p].seq, h->place[p].n, wlim);
+    size_t head[] = {h->n_seq, h->here, n_save_place, h->heard, h->longest, h->n_sym, h->span, h->n_cls,
+                     h->surplus,h->n_columns,h->part_heard,(size_t)packed32};
     put_run(f,head,sizeof head/sizeof *head,sizeof *head);
     if (h->n_columns) put(f,h->column,h->n_columns*sizeof *h->column);
-    put(f, h->seq, h->n_seq * sizeof *h->seq);
-    for (size_t p = 0; p < h->n_place; p++) put_run(f, h->place[p].seq, h->place[p].n, sizeof *h->place[p].seq);
+    put_seq(f, h->seq, h->n_seq, packed32);
+    for (size_t p = 0; p < n_save_place; p++) put_n(f, h->place[p].n), put_seq(f, h->place[p].seq, h->place[p].n, packed32);
     for (size_t c = 0; c < h->n_cls; c++) {
         const Class *k = &h->cls[c]; /* field by field: a state is written the same each time it is the same */
         size_t ch[] = {k->n_tilt, k->rest_num, k->rest_den, k->unit, k->held};
@@ -1542,10 +1494,12 @@ void hold_load(Hold *h, void *file) {
     free(h->place), h->place = NULL;
     size_t n_head, *head = get_run(f, &n_head, sizeof(size_t));
     size_t prior = (1 << 1 << 1 << 1) + 1; /* the original head, with no shared counts */
-    if (n_head < prior || n_head > prior+1+1) refuse("a hold saved otherwise");
+    size_t pack_idx = prior + (1 << 1);
+    if (n_head < prior || n_head > pack_idx + 1) refuse("a hold saved otherwise");
     h->n_seq = head[0], h->here = head[1], h->n_place = head[1 + 1], h->heard = head[1 + 1 + 1], h->longest = head[1 << 1 << 1];
     h->old_header = n_head <= prior+1;
     h->part_heard = h->old_header ? (h->heard ? NONE : 0) : head[prior+1];
+    bool packed32 = n_head > pack_idx && head[pack_idx] != 0;
     if (h->part_heard!=NONE && h->part_heard>h->heard) refuse("a future partition origin");
     h->n_sym = head[(1 << 1 << 1) + 1], h->span = head[(1 << 1 << 1) + 1 + 1], h->n_cls = head[(1 << 1 << 1) + 1 + 1 + 1], h->surplus = head[1 << 1 << 1 << 1];
     h->n_columns = n_head > prior ? head[prior] : 0;
@@ -1559,11 +1513,15 @@ void hold_load(Hold *h, void *file) {
                 (i && h->column[i-1].sym >= h->column[i].sym)) refuse("an unordered shared ground");
     }
     free(head);
-    h->seq_cap = h->n_seq + 1, h->seq = resized(h->seq, h->seq_cap, sizeof *h->seq), get(f, h->seq, h->n_seq * sizeof *h->seq);
+    h->seq_cap = h->n_seq + 1, h->seq = resized(h->seq, h->seq_cap, sizeof *h->seq), get_seq(f, h->seq, h->n_seq, packed32);
     h->place_cap = h->n_place + 1, h->place = nought(h->place_cap, sizeof *h->place);
     for (size_t p = 0; p < h->n_place; p++) { /* none: a place entered takes what is heard (hold_enter), and so its room is not lost */
-        h->place[p].seq = get_run(f, &h->place[p].n, sizeof *h->place[p].seq), h->place[p].cap = h->place[p].n + 1;
-        if (!h->place[p].n) free(h->place[p].seq), h->place[p].seq = NULL, h->place[p].cap = 0;
+        h->place[p].n = get_n(f);
+        if (h->place[p].n) {
+            h->place[p].cap = h->place[p].n + 1;
+            h->place[p].seq = nought(h->place[p].cap, sizeof *h->place[p].seq);
+            get_seq(f, h->place[p].seq, h->place[p].n, packed32);
+        }
     }
     h->cls = nought(h->n_cls + 1, sizeof *h->cls);
     for (size_t c = 0; c < h->n_cls; c++) {

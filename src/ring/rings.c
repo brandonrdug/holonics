@@ -1505,16 +1505,17 @@ enum { G_PLACE, G_CONTEXT, F_PLACE, F_CONTEXT, G_COARSE, F_COARSE, P_PLACE, P_CO
  * count. Lay one span of such addresses together, then all their
  * counts in place order. Zeroes need no count and even the largest
  * count keeps every place. No table-sized scratch or prior density. */
-static void io_cells(Io *io, size_t *cells, size_t n, bool fresh, size_t *mirror) {
-    enum : size_t { STRIPE = SPAN_PLACES * SPAN_PLACES };
+static void io_cells(Io *io, size_t *cells, size_t n, bool fresh, size_t *mirror, bool narrow) {
+    enum : size_t { STRIPE = SPAN_PLACES * SPAN_PLACES, W1 = 1, W2 = 1 << 1, W4 = 1 << (1 << 1), W8 = sizeof(size_t) };
     size_t value[STRIPE];
     for (size_t k = 0; k < n;) {
         span found[SPAN_PLACES] = {0};
         size_t len = n-k < STRIPE ? n-k : STRIPE;
-        size_t words = (len-1)/SPAN_PLACES+1, used = 0;
+        size_t words = (len-1)/SPAN_PLACES+1, used = 0, mx = 0;
         if (io->out) {
             for (size_t i = 0; i < len; i++) if (cells[k+i]) {
                 found[i/SPAN_PLACES] |= (span)1 << (i%SPAN_PLACES);
+                if (cells[k+i] > mx) mx = cells[k+i];
                 value[used++] = cells[k+i];
             }
         }
@@ -1523,7 +1524,28 @@ static void io_cells(Io *io, size_t *cells, size_t n, bool fresh, size_t *mirror
             if (len%SPAN_PLACES && (found[words-1] >> (len%SPAN_PLACES))) refuse("a cell outside its table");
             for (size_t i = 0; i < words; i++) used += stdc_count_ones(found[i]);
         }
-        io_bytes(io,value,used*sizeof *value);
+        if (narrow && used) {
+            unsigned char w = io->out ? (unsigned char)(mx <= UCHAR_MAX ? W1 : mx <= USHRT_MAX ? W2 : mx <= UINT_MAX ? W4 : W8) : 0;
+            io_bytes(io, &w, 1);
+            size_t wd = w;
+            if (wd == W1) {
+                unsigned char b1[STRIPE];
+                if (io->out) { for (size_t i = 0; i < used; i++) b1[i] = (unsigned char)value[i]; io_bytes(io, b1, used); }
+                else { io_bytes(io, b1, used); for (size_t i = 0; i < used; i++) value[i] = b1[i]; }
+            } else if (wd == W2) {
+                unsigned short b2[STRIPE];
+                if (io->out) { for (size_t i = 0; i < used; i++) b2[i] = (unsigned short)value[i]; io_bytes(io, b2, used * sizeof *b2); }
+                else { io_bytes(io, b2, used * sizeof *b2); for (size_t i = 0; i < used; i++) value[i] = b2[i]; }
+            } else if (wd == W4) {
+                word b4[STRIPE];
+                if (io->out) { for (size_t i = 0; i < used; i++) b4[i] = (word)value[i]; io_bytes(io, b4, used * sizeof *b4); }
+                else { io_bytes(io, b4, used * sizeof *b4); for (size_t i = 0; i < used; i++) value[i] = b4[i]; }
+            } else if (wd == W8) {
+                io_bytes(io, value, used * sizeof *value);
+            } else refuse("an unknown cell width");
+        } else {
+            io_bytes(io,value,used*sizeof *value);
+        }
         if (!io->out) {
             if (!fresh) memset(cells+k,0,len*sizeof *cells);
             size_t at = 0;
@@ -1539,7 +1561,7 @@ static void io_cells(Io *io, size_t *cells, size_t n, bool fresh, size_t *mirror
     }
 }
 
-static void io_card(Io *io, Rings *r, bool packed) {
+static void io_card(Io *io, Rings *r, bool packed, bool narrow) {
     RingOps *o = &r->on;
     size_t room[COUNTS] = {by_place_room(r), by_context_room(r), r->laid * fig_place_room(r), r->laid * fig_context_room(r),
                            r->zones_c ? by_coarse_room(r) : 0, r->zones_c ? r->laid * fig_coarse_room(r) : 0, r->pools_laid * fig_place_room(r),
@@ -1582,7 +1604,7 @@ static void io_card(Io *io, Rings *r, bool packed) {
                  * The physical device still gets the entire chunk. */
                 size_t *mirror = r->knows && !r->deferred && i < P_PLACE ?
                                  host[i]+at/sizeof(size_t) : NULL;
-                io_cells(io,(size_t *)block,n/sizeof(size_t),fresh,io->out ? NULL : mirror);
+                io_cells(io,(size_t *)block,n/sizeof(size_t),fresh,io->out ? NULL : mirror,narrow);
                 if (io->out && mirror && memcmp(mirror,b,n)) refuse("a figure's two surfaces disagree");
             } else io_bytes(io,b,n);
             if (!io->out && !fresh) card_put(r->card,addr[i]+at,b,n);
@@ -1598,9 +1620,10 @@ void rings_io(Io *io, Rings *r) {
     /* The first state-4 trials wrote two dense copies. Accept that
      * section on input. The section tag disambiguates an empty state
      * and carries per-figure sensory grade bitmasks ("cellg"). */
-    char section[] = "cellg";
+    char section[] = "cellv";
     io_bytes(io,section,sizeof section);
-    bool has_grade = !memcmp(section,"cellg",sizeof section);
+    bool narrow = !memcmp(section,"cellv",sizeof section);
+    bool has_grade = narrow || !memcmp(section,"cellg",sizeof section);
     bool packed = has_grade || !memcmp(section,"cells",sizeof section);
     if (!packed && memcmp(section,"rings",sizeof section)) refuse("an unknown figure table");
     if (r->entry) {
@@ -1650,7 +1673,10 @@ void rings_io(Io *io, Rings *r) {
     for (size_t i = 0; i < r->n_tried; i++) {
         Tried *t = &r->tried[i];
         io_size(io, &t->period), io_size(io, &t->at), io_size(io, &t->n);
-        ring_io_words(io, &t->count, hold_product(hold_product(t->period, r->places, "a table"), BAND, "a table"), NULL);
+        size_t tn = hold_product(hold_product(t->period, r->places, "a table"), BAND, "a table");
+        if (!io->out) t->count = nought(tn + 1, sizeof *t->count);
+        if (packed) io_cells(io, t->count, tn, !io->out, NULL, narrow);
+        else ring_io_words(io, &t->count, tn, NULL);
     }
     io_size(io, &r->n_figure);
     if (!io->out) free(r->figure), r->figure = nought(r->n_figure + 1, sizeof *r->figure), r->figure_cap = r->n_figure + 1;
@@ -1695,5 +1721,5 @@ void rings_io(Io *io, Rings *r) {
     io_whole(io, &r->q, &r->q_cap, (r->n_figure + 1) * K);
     io_size(io, &r->o_cap);
     ring_io_words(io, &r->o_seen, r->o_cap, NULL), ring_io_words(io, &r->o_began, r->o_cap, NULL), ring_io_words(io, &r->pool_of, r->o_cap, NULL);
-    io_card(io,r,packed);
+    io_card(io,r,packed,narrow);
 }

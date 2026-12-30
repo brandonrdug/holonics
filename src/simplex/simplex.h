@@ -1,36 +1,8 @@
-/* simplex.h: the medium, one step for listening, writing and learning (docs/CONCEPTS.md states it with its plain twins).
- *
- * Complex. Vertices are contexts: the ground (the empty context), one port a symbol (the context of one symbol), and the dual
- * vertex of each face. A face sigma = (u0, u1) -> v fires at a moment when u0 was active the moment before and u1 is active now,
- * so v holds the context u0's then u1's: the active vertices at a moment are every held context that ends there, each once. A
- * vertex's depth is its context's length. Faces are born where she misses (division); the complex is a tree. (Fusion, gluing
- * vertices whose futures agree, never ran on the stream and left on December 14; its last tree is b747cbd2f.)
- *
- * Counts of counts. Each vertex holds, for each port it has been followed by, a count c(w): at the deepest active vertex the times
- * w followed it; at every shallower one the number of distinct deeper vertices through which w first arrived there (a new edge
- * below sends one count up, an old one stops the return). Each vertex keeps its total n and its distinct successors T; each depth
- * keeps how many of its edges hold one count and how many two, N1 and N2: frequencies of frequencies.
- *
- * Wave. A pulse of W = 2^(SPAN_PLACES/2) enters the deepest active vertex. Each vertex is a junction: it holds part of what arrives,
- * deals what it holds among its successors as c(w) - D, D = N1 / (N1 + 2 N2) at its depth, and passes the rest to the next shallower
- * active vertex, then the ground, then evenly to every port. A junction deals by the floors of its running sum, so its shares tile
- * exactly what it holds, and what it does not hold goes on: the ports hold all of W. Hearing then costs what is active: one
- * context's shares are read off its edges, the ground's off a tree of its running sums, and the even rest in closed form. How much a junction holds is its tube's: junctions are classed by (the places of n, T), and when the world's symbol comes its
- * flow returns along the junctions it came through, crediting each class with the part its junction gave and debiting it with the
- * part that reached it and was given further on. A class holds (carried + h) / (carried + missed + K), with h / K = (n - D T) / n
- * as Kneser-Ney would hold. Plain twin: interpolated Kneser-Ney (Chen and Goodman, 1998) over an unbounded, data-grown context set,
- * deterministic as the sequence memoizer's minimal-path approximation (Wood and others, 2009), with its interpolation weights
- * learned online by expectation-maximization over classes of contexts, as PPMZ's secondary escape estimation classes its escapes.
- *
- * Boundary. Listening: the world's symbol is compared with what she would have said (a hit when it is the same): of the ports each
- * active context and the ground holds most counts for, the one with the most flow. It returns along the
- * active vertices (the counts above), and divides one context: the shallowest of two moments ago not yet followed by the last
- * symbol is extended by it, one face a symbol heard. Writing: nothing is clamped, and nothing learns. A mouth fires on a coincidence,
- * as a face does: its drive is the flow met by itself, f^2, and one mouth fires a moment (simplex_pick), with no draw and no pick of
- * the most. Which mouth is a division of her one carried remainder, the whole number the world pushed in as she heard: hearing and
- * writing are one map crossed two ways. Plain twin: sampling at temperature 1/2, with an asymmetric numeral system's decoder (Duda)
- * run on what its coder took in where a sampler draws.
- */
+/* simplex.h: the medium, one step for listening, writing and learning (docs/CONCEPTS.md).
+ * Vertices are contexts: ground, one port per symbol, and dual vertices of faces sigma = (u0, u1) -> v.
+ * Each vertex holds successor counts c(w), total n, and distinct successors T; each depth tracks N1 and N2.
+ * A pulse W enters the deepest active vertex and deals c(w) - D (D = N1 / (N1 + 2 N2)) down to ground,
+ * with learned tube weights (carried + h) / (carried + missed + K) and an ANS remainder mouth. */
 #ifndef SIMPLEX_H
 #define SIMPLEX_H
 
@@ -119,23 +91,9 @@ typedef struct {
     size_t held, den, disc, total, shift; /* how it dealt this moment (held nought: it dealt nothing) */
 } Stretch;
 
-/* The card's part in her writing (simplex_write_on): the flow over every port, the drive and the pick's running sums, a lane a
- * port. What stays while she writes without learning, the ground's and each stretch's discounted counts before each port, is laid
- * there once and again whenever hearing has changed it (`key`, what it was laid from); the junctions of the wave's path and what is
- * lent are dealt by the processor, their few shares sent each moment. */
 typedef struct {
     Card *card;
-    size_t *key, n_key, key_cap;          /* what the runs on the card were laid from */
-    size_t ports, stretches, sparse, gathers; /* the room laid on the card for each */
-    size_t flow, drive, tilt, ground_run, blocks, red; /* a port each (the blocks' three each, fewer), and one */
-    size_t stretch_run, stretch_len, stretch_deal; /* a stretch each, its runs a port each */
-    size_t sp_port, sp_flow, gather, gathered;
-    size_t *sp_port_h, *sp_flow_h, n_sp, sp_cap; /* the moment's few shares, gathered on the processor */
-    size_t *run_h, run_cap;                       /* a junction's runs, laid out on the processor before they cross */
-    size_t g_run;                                 /* the ground's whole run */
-    bool tilted;
-    size_t weigh_key, keyed, weight, weight_cap;  /* each port's key and how many are there; the keys' weights and their room */
-} Writes;
+} Writes; /* retained for holarchy.c writes.card forwarding (simplex.card.c retired) */
 
 typedef struct { size_t held, den, disc, total, shift; } Deal; /* what a junction holds, and its successors' discounted counts */
 
@@ -162,15 +120,8 @@ typedef struct { size_t mass, diagonal; } Agreement;
 typedef struct { size_t trials, exits; unsigned __int128 diagonal; } Departures;
 size_t simplex_exit_radius(const Departures *a, size_t exits, size_t total);
 
-/* The medium laid on the card (simplex_lay), where moments are heard a lane a place: a vertex as M_FIELDS words, its edges' and its
- * faces' pools as runs (a run's room the least Fibonacci number at or above its length, as on the cores), each edge its port, its count and its node of its vertex's running sums, its edges in the order of their ports but for a tail
- * of new ones no longer than the square root of its run (merged in when it grows past it), and each face one word (its vertex, whose last is its port),
- * a depth's tallies two, the tubes a table whose rows are the places of a junction's counts, of its top successor's and of its
- * depth, each row as long as the most successors a junction of the row has had, and the ground's running sums. Each place keeps its active and previous vertices there; what a place hears and what it
- * changes are kept a lane a place until its changes meet. What the level above lends a place for the moment is sent with it, a
- * junction a record and its ports and running masses after, and the lent junctions' tubes lie in a table of their own. Each
- * place's stretches lie there too, a stretch's ports in order with their counts, met before the ground and moved on as the moment
- * ends. */
+/* The medium laid on the card (simplex_lay), one lane per place: packed M_FIELDS vertices, Fibonacci edge/face runs with a
+ * sorted prefix and sqrt tail (Fenwick sums), depth tallies, tube table, ground Fenwick sums, lent junctions, and stretches. */
 enum { M_DEPTH, M_LAST, M_N, M_TOP, M_EDGES, M_EDGE_LEN, M_SORTED, M_FACES, M_FACE_LEN, M_ASKED, M_FACES_ASKED, M_FIELDS }; /* a
        * vertex on the card: its run of edges is in its ports' order up to M_SORTED, a tail after it in the order made */
 enum { X_PORT, X_COUNT, X_SUM, X_EPOCH, X_FIELDS };        /* an edge on the card: its port, its count, its node of its vertex's
@@ -229,9 +180,8 @@ typedef struct {
     size_t credit, n_credit, counted, n_counted, u0, u1; /* each lane's changes: credits, returning contexts, what it divides */
     size_t next, rv, ry, rp, re, fnext, lists, touched; /* the edges asked for (vertex, port, lane, the edge made) and the faces,
                                                      * listed a vertex */
-    size_t edge_at, edge_tmp, erank, elevel;       /* each vertex asked for edges, EA_WORDS; its old edges copied aside, then
-                                                     * its tail's and new ports in order; the ranking's blocks of their lanes;
-                                                     * the binary place of the running sums laid at this launch */
+    size_t edge_at, edge_tmp, erank;                /* each vertex asked for edges, EA_WORDS; its old edges copied aside, then
+                                                     * its tail's and new ports in order; the ranking's blocks of their lanes */
     size_t lane_at, lane_first, n_lanes;            /* the lanes of the places' paths, a junction each: each one's place lane,
                                                      * each place lane's first, and how many */
     size_t forgets;                                 /* compaction lets go edges held once an epoch (Simplex.forgets) */
@@ -249,7 +199,7 @@ typedef struct {
     size_t n_lent, lent_off, lent_n, lent, lent_w;  /* what is lent this moment: how many junctions, each lane's first and how
                                                      * many, the junctions, their ports and running masses */
     size_t lent_in, lent_win;                       /* compact uploaded lent headers and packed (port,mass) body */
-    size_t inflect_bin, y_packed;                   /* Stage 36: inflection-weighted leaf_bin & 1-word packed (port,skip,place) */
+    size_t inflect_bin, y_packed, unified;          /* inflection-weighted leaf_bin, 1-word packed (port,skip,place), surprise-gated divide */
     size_t lent_tube, lent_room;                    /* the lent junctions' tubes, and the junctions they have room for */
     size_t n_str, str, str_tube, str_lane;          /* the stretches: how many, where each one's places lie and its span (two
                                                      * words a stretch), their tubes, each lane's stretches this moment */
@@ -293,16 +243,6 @@ typedef struct {
     size_t vwidth[M_FIELDS], ewidth[X_FIELDS]; /* the places each field of a vertex and of an edge is packed in */
 } Laid;
 
-/* The card's operands for her writing's kernels (simplex.c and simplex.card.c). */
-typedef struct {
-    size_t n_ports, flow, drive, tilt, ground_run, ground_len, g_held, g_total, g_shift;
-    size_t stretch_run, stride, stretch_len, stretch_deal, n_stretch, base, rest;
-    size_t sp_port, sp_flow, n_sp, gather, gathered, n_gather;
-    size_t shift, block, n_blocks, blocks, red;
-    size_t key, weight;                             /* each port's key and each key's weight, or nought */
-    size_t plain;                                   /* each port driven by its flow alone, not met by itself */
-} WriteOps;
-
 typedef struct { size_t v, total, top; } SpentV;
 typedef struct { size_t v, e, delta; } SpentE;
 
@@ -330,7 +270,6 @@ typedef struct Simplex {
 
     size_t n_faces, face_cap;
     Face *face;                   /* the faces as they were born, kept once the card or a reader asks (simplex_faces) */
-    size_t *f_u0, *f_u1, f_cap;
 
     Tally *tally;
     size_t tally_len, tally_cap;
@@ -387,7 +326,6 @@ typedef struct Simplex {
     Writes writes;               /* her writing's sweeps over every port, on the card once simplex_write_on gives one */
     const size_t *weigh_key, *weight; /* while she writes: the first n_weigh ports' keys, each key's weight to 2^-16 (simplex_weigh) */
     size_t n_weigh, n_weight;
-    bool card_dirty;
     size_t begun_n;               /* a moment begun on the cores, held till it ends (simplex_moment_begin): its places and symbols */
     const size_t *begun_place, *begun_sym;
     size_t deep_most;             /* set by the caller: no context deeper than this is made active (nought: any). A place's active
@@ -398,9 +336,6 @@ typedef struct Simplex {
     const bool *spelled_by_none;  /* set by the caller for a compaction (nought: none): by port, a unit the level below lets go and
                                    * spells by nothing, its number waiting till nothing here holds it. What holds it is let go first:
                                    * an edge to it, a context ending in it and that context's edges, a leaf of it before any other */
-    size_t d_v_cap, d_f_cap, d_bf_cap;
-    size_t d_prev_bf, d_act_bf, d_prev_wave, d_v_wave;
-    size_t d_f_u0, d_f_u1, d_f_out;
     size_t banded, band_first, *band_key, *band_w, band_cap; /* her mouth draws `banded` symbols from `band_first` as one pixel's
                                                   * kinds (the mouth by bands), and the ports' keys and the kinds' weights it lays */
     bool resolved;               /* retain a place per positive port through the final allocation */
@@ -455,14 +390,7 @@ enum {
     SIMPLEX_STAGES
 };
 
-/* The card's operands for the face sweep (simplex.c and simplex.card.c). */
-typedef struct {
-    size_t n_faces, bf_words;
-    size_t prev_bf, act_bf, prev_wave, v_wave;
-    size_t f_u0, f_u1, f_out;
-} SimplexOps;
-
-extern const CardLane simplex_lanes[], moment_lanes[];
+extern const CardLane moment_lanes[];
 
 void simplex_write_on(Simplex *s, Card *card); /* her writing's sweeps over every port on the card: the same symbols written */
 
@@ -487,6 +415,10 @@ void simplex_pairs_before(Simplex *s, size_t K, size_t *total, size_t *squares);
 /* The medium kept to at most `keep` vertices: its leaves let go, the deepest first, then the fewest counts, then the oldest (on
  * the cores). */
 void simplex_compact(Simplex *s, size_t keep);
+/* Dissolve unpinned zero-recoil and unconfirmed singleton leaves (plus spelled_by_none dead leaves), keeping at least
+ * `min_keep` vertices and never touching confirmed diverging leaves. Works on CPU and laid card. Returns vertices dissolved. */
+size_t simplex_condense(Simplex *s, size_t min_keep);
+size_t simplex_reap_dead_ports(Simplex *s, const bool *dead_sym, size_t dead_len);
 /* Deduplicate identical immutable outgoing edge rows into [0 .. ex_shared) with zero persistent
  * index overhead. Any subsequent mutation splits the modified vertex before updating (COW). */
 void simplex_share(Simplex *s);
@@ -679,16 +611,7 @@ static inline size_t simplex_weighed(size_t t, size_t w) {
     if (a <= half) return z >> (half - a);
     return z >> (SPAN_PLACES - (a - half)) ? ~(size_t)0 : z << (a - half);
 }
-/* The mouth by bands. The K = `banded` symbols from `band_first` are kinds of one thing (the greys of a pixel, or lit and not): the
- * pixel's drive is shared by the kinds' flows, each kind its flow times the pixel's. Met by itself over sixteen kinds at once, a
- * pixel half nought and half ink spread over fifteen greys gave the ink a sixteenth of its drive; on 2,000 grey digits her
- * pixels were 123 in 1,000 inked against the world's 179. Drawn a band at a time, the flow met by itself at each band's two
- * sides (nought or not, then the Gray code's places, the coarse first), 186 and 179; but two kinds were then one band, each
- * its flow's square, and a figure averaging many digits gave its faint strokes to nought: on the whole rung the centred figures
- * held 83 inked in 1,000 and were drawn as asked 87 of 160 by the outside judge, main's 1,772 figures 111 and 109. By their
- * flows, 135 and 126, main's 131 and 120 (December 16, Brandon). The kinds together drive as their flows met by themselves, so
- * a pixel or another symbol is drawn as before and only how the kinds share it moves. Laid as each kind's weight on her mouth
- * (simplex_weigh) from the kinds' flows as she writes, on the cores and the card alike. */
+/* The mouth by bands: K = `banded` symbols from `band_first` share the band's drive by their flows via simplex_weigh. */
 /* Writing spends what she heard: each context the wave came through, the ground aside, gives up one of its counts for port y,
  * never its last, so a path she has written wears as she writes it again. What she spent comes back when she next hears. */
 void simplex_spend(Simplex *s, size_t y);

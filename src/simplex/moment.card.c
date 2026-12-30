@@ -155,7 +155,7 @@ static bool shallower(MomentOps o, size_t a, size_t b) {
 
 static size_t tube_index(MomentOps o, size_t v) { /* v's class's tube in the table */
     size_t pn = places_of(V(v, M_N)), pt = places_of(EC(V(v, M_EDGES) + V(v, M_TOP))), pd = places_of(V(v, M_DEPTH));
-    size_t t = V(v, M_EDGE_LEN);
+    size_t el = V(v, M_EDGE_LEN), t = o.unified ? places_of(el) : el;
     if (pn >= o.tube_p || pt >= o.tube_p || pd >= o.tube_d) CARD_STOP();
     const size_t *row = at(o.tube_row) + (((pd * o.tube_p + pt) * o.tube_p + pn) << 1);
     if (t >= row[1]) CARD_STOP();
@@ -775,11 +775,12 @@ KERNEL simplex_moment_heard(MomentOps o) {
     }
     at(o.n_counted)[i] = nn;
     size_t u1 = NONE, u0 = NONE, *pv = at(o.prev) + pl * cap, npv = at(o.plen)[pl];
-    if (!skip_of(o, i)) {
+    if (!skip_of(o, i) && !(o.unified && fy >= (o.wave >> 1))) {
         for (size_t k = 0; k < na; k++)
             if (is_port(o, act[k])) u1 = act[k];
         for (size_t k = 0; u1 != NONE && k < npv; k++) { /* the shallowest context of two moments ago not yet followed by u1 */
             size_t cu = pv[k];
+            if (o.deep_most && V(cu, M_DEPTH) >= o.deep_most) continue;
             if (child_of(o, cu, u1) != NONE) continue;
             if (u0 == NONE || shallower(o, cu, u0)) u0 = cu;
         }
@@ -951,7 +952,7 @@ static size_t leaf_bin(MomentOps o, size_t v) {
     size_t vn = V(v, M_N), el = V(v, M_EDGE_LEN), n_ports = o.ports, avg_ph = o.n_v / (n_ports ? n_ports : 1);
     size_t max_major = (SPAN_PLACES << 1) - 1, rar_cap = CHAR_BIT >> 1, half_b = (size_t)1 << half;
     size_t slope_q = 0, rarity = 0;
-    if (el && vn && lp < n_ports) { /* Harder-Narasimhan slope mu = deg / rk (HarderNarasimhanFiltration.lean) */
+    if (el && vn > 1 && lp < n_ports) { /* Harder-Narasimhan slope mu = deg / rk (HarderNarasimhanFiltration.lean); singletons sit in major 0 */
         size_t vt = V(v, M_EDGES) + V(v, M_TOP), top_c = EC(vt), bv = at(o.port_v)[lp];
         size_t tc = top_c, dv = vn, gain = 1, rep = places_of(top_c + 1);
         while (tc >= half_b) tc >>= 1, dv >>= 1;
@@ -959,30 +960,27 @@ static size_t leaf_bin(MomentOps o, size_t v) {
         if (rep > CHAR_BIT) rep = CHAR_BIT;
         if (bv < o.n_v && V(bv, M_EDGE_LEN)) {
             size_t bt_idx = V(bv, M_EDGES) + V(bv, M_TOP), bn = V(bv, M_N), bt = EC(bt_idx);
-            if (EP(vt) != EP(bt_idx)) {
-                gain = 1 + places_of(bn / (bn > bt ? bn - bt : 1));
-                slope_q = (pure * gain * rep) / rk;
-            } else {
+            if (EP(vt) != EP(bt_idx)) gain = 1 + places_of(bn / (bn > bt ? bn - bt : 1));
+            else {
                 size_t btc = bt, bdv = bn;
                 while (btc >= half_b) btc >>= 1, bdv >>= 1;
                 size_t bpure = bdv ? (btc << CHAR_BIT) / bdv : 0;
                 /* Zero-recoil redundant leaf matching parent top port within 1/4 purity dissolves first. */
-                if (pure <= bpure + (bpure >> (1 << 1)) && bpure <= pure + (pure >> (1 << 1)))
-                    slope_q = 0;
-                else
-                    slope_q = (pure * gain * rep) / rk;
+                if (pure <= bpure + (bpure >> (1 << 1)) && bpure <= pure + (pure >> (1 << 1))) gain = 0;
             }
-        } else {
-            slope_q = (pure * gain * rep) / rk;
         }
+        slope_q = (pure * gain * rep) / rk;
     }
-    if (lp < n_ports && at(o.port_held)[lp] < avg_ph) {
-        size_t ph = at(o.port_held)[lp];
-        rarity = places_of(avg_ph / (ph ? ph : 1));
-        if (rarity > rar_cap) rarity = rar_cap;
+    size_t major = 0;
+    if (slope_q) {
+        if (lp < n_ports && at(o.port_held)[lp] < avg_ph) {
+            size_t ph = at(o.port_held)[lp];
+            rarity = places_of(avg_ph / (ph ? ph : 1));
+            if (rarity > rar_cap) rarity = rar_cap;
+        }
+        major = places_of(slope_q) + rarity;
+        if (major > max_major) major = max_major;
     }
-    size_t major = places_of(slope_q) + rarity;
-    if (major > max_major) major = max_major;
     return major * (o.cdepth + 1) + (o.cdepth - V(v, M_DEPTH)) + 1;
 }
 
@@ -1078,7 +1076,8 @@ KERNEL simplex_compact_edges(MomentOps o) {
         if (EC(off + j) > EC(off + top) || (EC(off + j) == EC(off + top) && EP(off + j) < EP(off + top))) top = j;
     vput(o, v, M_N, V(v, M_N) - counts), vput(o, v, M_EDGE_LEN, kept), vput(o, v, M_SORTED, in_order), vput(o, v, M_TOP, top);
     size_t pn = places_of(V(v, M_N)), pt = places_of(kept ? EC(off + top) : 0), pd = places_of(dep), w = (pd * o.tube_p + pt) * o.tube_p + pn;
-    if (kept >= at(o.tube_row)[(w << 1) + 1]) MAX(&at(o.tube_need)[w], kept + 1), OR(&at(o.lists)[L_GROW], 1); /* its class's row
+    size_t kt = o.unified ? places_of(kept) : kept;
+    if (kt >= at(o.tube_row)[(w << 1) + 1]) MAX(&at(o.tube_need)[w], kt + 1), OR(&at(o.lists)[L_GROW], 1); /* its class's row
                                                                                                           * long enough for it */
     for (size_t j = 0; j < in_order; j++) eset(o, off + j, X_SUM, EC(off + j));
     for (size_t j = 1; j <= in_order; j++) /* each node's sum into its parent's, the lowest first */
@@ -1599,8 +1598,8 @@ KERNEL simplex_moment_touched(MomentOps o) {
     size_t v = counted_v(o)[t], off = V(v, M_EDGES), len = V(v, M_EDGE_LEN);
     size_t pn = places_of(V(v, M_N)), pt = places_of(EC(off + V(v, M_TOP))), pd = places_of(V(v, M_DEPTH));
     if (pn >= o.tube_p || pt >= o.tube_p || pd >= o.tube_d) CARD_STOP();
-    size_t w = (pd * o.tube_p + pt) * o.tube_p + pn;
-    if (len >= at(o.tube_row)[(w << 1) + 1]) MAX(&at(o.tube_need)[w], len + 1), OR(&at(o.lists)[L_GROW], 1);
+    size_t w = (pd * o.tube_p + pt) * o.tube_p + pn, lt = o.unified ? places_of(len) : len;
+    if (lt >= at(o.tube_row)[(w << 1) + 1]) MAX(&at(o.tube_need)[w], lt + 1), OR(&at(o.lists)[L_GROW], 1);
 }
 
 /* Lane k: place k's active vertices laid end to end from pack_at[k], for the processor to read (contexts). */

@@ -204,7 +204,7 @@ static size_t new_vertex(Simplex *s, size_t depth, size_t last) {
     (void)tally_at(s, depth);
     bf_grow(&s->act_v, s->n_v);
     bf_grow(&s->prev_act_v, s->n_v);
-    s->card_dirty = true, s->ex_clean = false;
+    s->ex_clean = false;
     return idx;
 }
 
@@ -318,7 +318,8 @@ static Tube *tube_cell(Simplex *s, size_t w, size_t t) { /* the tube at row w, s
 
 /* The tube of v's class: the places of its depth, of its counts and of its top successor's count, and its successors. */
 static void tube_key(const Simplex *s, size_t v, size_t *wp, size_t *tp) {
-    size_t t = vf(s, v, V_EDGE_LEN), w = places_of(v_count(s, v)) + (SPAN_PLACES + 1) * (places_of(e_eff_count(s, v, vf(s, v, V_EDGES) + v_top(s, v)))
+    size_t el = vf(s, v, V_EDGE_LEN), t = s->unified ? places_of(el) : el;
+    size_t w = places_of(v_count(s, v)) + (SPAN_PLACES + 1) * (places_of(e_eff_count(s, v, vf(s, v, V_EDGES) + v_top(s, v)))
                                        + (SPAN_PLACES + 1) * places_of(vf(s, v, V_DEPTH)));
     *wp = w, *tp = t;
 }
@@ -494,17 +495,28 @@ void simplex_pairs_before(Simplex *s, size_t K, size_t *total, size_t *squares) 
  * first over every depth, 1,849, and more of the panel's rows lost).
  * Its counts were credited to the shallower contexts as its edges were born, so every context it leaves says what it said; its
  * edges leave their depth's tallies. The vertices kept are numbered again in order, their runs laid anew. On the cores only. */
-static void compact_laid(Simplex *s, size_t keep);
+static bool pick_bins(const size_t *bins, size_t n_bins, size_t deepest, size_t need, bool only_zero, size_t *out_b) {
+    size_t b = 0, had = 0;
+    if (only_zero) {
+        size_t cap_b = deepest + 1 < n_bins ? deepest + 1 : n_bins - 1, stop = NONE;
+        for (size_t i = 0; i <= cap_b && had + bins[i] <= need; i++) had += bins[i], stop = i;
+        if (stop == NONE || !had) return false;
+        *out_b = stop;
+        return true;
+    }
+    while (b + 1 < n_bins && had + bins[b] < need) had += bins[b++];
+    *out_b = b;
+    return true;
+}
+
+static size_t compact_laid_with(Simplex *s, size_t keep, bool only_zero);
 static size_t words(size_t n);
 
-void simplex_compact(Simplex *s, size_t keep) {
+static size_t compact_with(Simplex *s, size_t keep, bool only_zero) {
     size_t n = s->n_v;
-    if (n <= keep) return;
-    if (s->laid.card) {
-        compact_laid(s, keep);
-        return;
-    }
-    bool *pin = nought(n, sizeof *pin), *gone = nought(n, sizeof *gone), *leaf = nought(n, sizeof *leaf);
+    if (n <= keep) return 0;
+    if (s->laid.card) return compact_laid_with(s, keep, only_zero);
+    bool *pin = nought(n, sizeof *pin);
     pin[s->ground] = true;
     for (size_t p = 0; p < s->n_ports; p++) pin[s->port_v[p]] = true;
     for (size_t i = 0; i < s->act_len; i++) pin[s->act_list[i]] = true;
@@ -539,7 +551,7 @@ void simplex_compact(Simplex *s, size_t keep) {
     for (size_t v = 0; v < n; v++)
         if (!pin[v] && vf(s, v, V_DEPTH) > 1 && !vf(s, v, V_FACE_LEN)) {
             size_t vn = vf(s, v, V_N), el = vf(s, v, V_EDGE_LEN), lp = vf(s, v, V_LAST), slope_q = 0, rarity = 0;
-            if (el && vn && lp < n_ports) { /* Harder-Narasimhan slope mu = deg / rk (HarderNarasimhanFiltration.lean) */
+            if (el && vn > 1 && lp < n_ports) { /* Harder-Narasimhan slope mu = deg / rk; unconfirmed singletons sit in major 0 */
                 size_t vt = vf(s, v, V_EDGES) + vf(s, v, V_TOP), top_c = e_count(s, vt), bv = s->port_v[lp];
                 size_t tc = top_c, dv = vn, gain = 1, rep = places_of(top_c + 1);
                 while (tc >= half_b) tc >>= 1, dv >>= 1;
@@ -547,56 +559,55 @@ void simplex_compact(Simplex *s, size_t keep) {
                 if (rep > CHAR_BIT) rep = CHAR_BIT;
                 if (bv < n && vf(s, bv, V_EDGE_LEN)) {
                     size_t bt_idx = vf(s, bv, V_EDGES) + vf(s, bv, V_TOP), bn = vf(s, bv, V_N), bt = e_count(s, bt_idx);
-                    if (e_port(s, vt) != e_port(s, bt_idx)) {
-                        gain = 1 + places_of(bn / (bn > bt ? bn - bt : 1));
-                        slope_q = (pure * gain * rep) / rk;
-                    } else {
+                    if (e_port(s, vt) != e_port(s, bt_idx)) gain = 1 + places_of(bn / (bn > bt ? bn - bt : 1));
+                    else {
                         size_t btc = bt, bdv = bn;
                         while (btc >= half_b) btc >>= 1, bdv >>= 1;
                         size_t bpure = bdv ? (btc << CHAR_BIT) / bdv : 0;
                         /* Zero-recoil redundant leaf matching parent top port within 1/4 purity dissolves first. */
-                        if (pure <= bpure + (bpure >> (1 << 1)) && bpure <= pure + (pure >> (1 << 1)))
-                            slope_q = 0;
-                        else
-                            slope_q = (pure * gain * rep) / rk;
+                        if (pure <= bpure + (bpure >> (1 << 1)) && bpure <= pure + (pure >> (1 << 1))) gain = 0;
                     }
-                } else {
-                    slope_q = (pure * gain * rep) / rk;
                 }
+                slope_q = (pure * gain * rep) / rk;
             }
-            if (lp < n_ports && s->port_held && s->port_held[lp] < avg_ph) {
-                size_t ph = s->port_held[lp];
-                rarity = places_of(avg_ph / (ph ? ph : 1));
-                if (rarity > rar_cap) rarity = rar_cap;
+            size_t major = 0;
+            if (slope_q) {
+                if (lp < n_ports && s->port_held && s->port_held[lp] < avg_ph) {
+                    size_t ph = s->port_held[lp];
+                    rarity = places_of(avg_ph / (ph ? ph : 1));
+                    if (rarity > rar_cap) rarity = rar_cap;
+                }
+                major = places_of(slope_q) + rarity;
+                if (major > max_major) major = max_major;
             }
-            size_t major = places_of(slope_q) + rarity;
-            if (major > max_major) major = max_major;
             bin_of[v] = none && (none[lp] || dead_pre[v]) ? 1 : major * (deepest + 1) + (deepest - vf(s, v, V_DEPTH)) + 1 + 1;
             bins[bin_of[v] - 1]++;
         }
-    size_t need = n - keep, b = 0, had = 0;
-    while (b + 1 < n_bins && had + bins[b] < need) had += bins[b++];
-    for (size_t v = 0; v < n; v++) gone[v] = bin_of[v] && bin_of[v] - 1 <= b;
-    free(dead_pre), free(bins), free(bin_of);
-    free(pin), free(leaf);
-    size_t *to = nought(n, sizeof *to), kept = 0; /* each vertex kept, its number anew */
-    for (size_t v = 0; v < n; v++) to[v] = gone[v] ? NONE : kept++;
+    size_t b = 0;
+    if (!pick_bins(bins, n_bins, deepest, n - keep, only_zero, &b)) {
+        free(dead_pre), free(bins), free(bin_of), free(pin);
+        return 0;
+    }
+    size_t *to = nought(n, sizeof *to), kept = 0; /* each vertex kept, its number anew; NONE if let go */
+    for (size_t v = 0; v < n; v++) to[v] = (bin_of[v] && bin_of[v] - 1 <= b) ? NONE : kept++;
+    free(dead_pre), free(bins), free(bin_of), free(pin);
     for (size_t v = 0; v < n; v++) { /* a leaf let go leaves its depth's tallies */
-        if (!gone[v]) continue;
+        if (to[v] != NONE) continue;
         Tally *t = tally_at(s, vf(s, v, V_DEPTH));
         for (size_t e = vf(s, v, V_EDGES), end = e + vf(s, v, V_EDGE_LEN); e < end; e++) tally(t, e_count(s, e), false), s->port_held[e_port(s, e)]--;
         s->n_edges -= vf(s, v, V_EDGE_LEN), s->n_faces--, s->port_held[vf(s, v, V_LAST)]--;
     }
     Blocks ex = {.r = records_of(E_FIELDS, 0)}, fx = {.r = records_of(F_FIELDS, 0)};
+    bool prune_edges = !only_zero && s->forgets;
     for (size_t v = 0; v < n; v++) { /* the runs of those kept laid anew, a face leading to a leaf let go left out */
-        if (gone[v]) continue;
+        if (to[v] == NONE) continue;
         size_t ne = vf(s, v, V_EDGE_LEN), oe = vf(s, v, V_EDGES), nf = 0, of = vf(s, v, V_FACES), lf = vf(s, v, V_FACE_LEN), kept_e = 0;
         size_t at_e = ne ? blocks_take(&ex, room_past(ne)) : 0, now = s->moments >> EPOCH_PLACES, top = 0;
         Tally *t = tally_at(s, vf(s, v, V_DEPTH));
         bool dead = none && v != s->ground && none[vf(s, v, V_LAST)]; /* a context ending in a unit spelled by none: what follows it */
         for (size_t i = 0; i < ne; i++) {
             size_t c = e_count(s, oe + i), p = e_port(s, oe + i);
-            if (s->forgets && v != s->ground && ((c == 1 && field_of(&s->ex.r, oe + i, E_EPOCH) < now) || dead || (none && none[p]))) { /* held
+            if (prune_edges && v != s->ground && ((c == 1 && field_of(&s->ex.r, oe + i, E_EPOCH) < now) || dead || (none && none[p]))) { /* held
                                                                      * once an epoch, or held of a unit spelled by none: let go */
                 tally(t, c, false), s->port_held[p]--, s->n_edges--, vput(s, v, V_N, vf(s, v, V_N) - c);
                 continue;
@@ -607,11 +618,11 @@ void simplex_compact(Simplex *s, size_t keep) {
             kept_e++;
         }
         vput(s, v, V_EDGE_LEN, kept_e), vput(s, v, V_TOP, top);
-        for (size_t i = 0; i < lf; i++) nf += !gone[field_of(&s->fx.r, of + i, F_CHILD)];
+        for (size_t i = 0; i < lf; i++) nf += to[field_of(&s->fx.r, of + i, F_CHILD)] != NONE;
         size_t at_f = nf ? blocks_take(&fx, room_past(nf)) : 0;
         for (size_t i = 0, j = 0; i < lf; i++) {
             size_t c = field_of(&s->fx.r, of + i, F_CHILD);
-            if (gone[c]) continue;
+            if (to[c] == NONE) continue;
             field_put(&fx.r, at_f + j, F_CHILD, to[c]), field_put(&fx.r, at_f + j, F_PORT, field_of(&s->fx.r, of + i, F_PORT)), j++;
         }
         vput(s, v, V_EDGES, at_e), vput(s, v, V_FACES, at_f), vput(s, v, V_FACE_LEN, nf);
@@ -622,12 +633,12 @@ void simplex_compact(Simplex *s, size_t keep) {
     blocks_free(&s->ex), blocks_free(&s->fx), s->ex = ex, s->fx = fx;
     s->ex_shared = 0, s->ex_clean = false, s->flow_valid = false;
     for (size_t v = 0; v < n; v++) /* the records of those kept moved down, in order */
-        if (!gone[v] && to[v] != v) records_move(&s->vx, to[v], v, 1);
+        if (to[v] != NONE && to[v] != v) records_move(&s->vx, to[v], v, 1);
     s->vx.n = kept, s->n_v = kept;
     if (s->epochs) { /* the epochs follow the vertices kept */
         size_t covered = 0;
         for (size_t v = 0; v < n && v < s->epochs_n; v++)
-            if (!gone[v]) s->epochs[to[v] << 1] = s->epochs[v << 1], s->epochs[(to[v] << 1) + 1] = s->epochs[(v << 1) + 1], covered = to[v] + 1;
+            if (to[v] != NONE) s->epochs[to[v] << 1] = s->epochs[v << 1], s->epochs[(to[v] << 1) + 1] = s->epochs[(v << 1) + 1], covered = to[v] + 1;
         s->epochs_n = covered;
     }
     for (size_t p = 0; p < s->n_ports; p++) s->port_v[p] = to[s->port_v[p]];
@@ -658,8 +669,141 @@ void simplex_compact(Simplex *s, size_t keep) {
     for (size_t i = 0; i < s->prev_len; i++) bf_set(&s->prev_act_v, s->prev_list[i]);
     free(s->face), free(s->u0_head), s->face = NULL, s->u0_head = NULL, s->face_cap = s->link_cap = 0;
     if (s->v_wave) memset(s->v_wave, 0, s->wave_cap * sizeof *s->v_wave), memset(s->prev_wave, 0, s->wave_cap * sizeof *s->prev_wave);
-    s->card_dirty = true;
-    free(to), free(gone);
+    free(to);
+    return n - kept;
+}
+
+static void stretch_mark_tree(const Stretch *st, size_t x, size_t np, bool *pin_p) {
+    if (x == NONE) return;
+    if (st->node[x].port < np) pin_p[st->node[x].port] = true;
+    stretch_mark_tree(st, st->node[x].left, np, pin_p);
+    stretch_mark_tree(st, st->node[x].right, np, pin_p);
+}
+static void stretch_remap_tree(Stretch *st, size_t x, const size_t *pmap) {
+    if (x == NONE) return;
+    st->node[x].port = pmap[st->node[x].port];
+    stretch_remap_tree(st, st->node[x].left, pmap);
+    stretch_remap_tree(st, st->node[x].right, pmap);
+}
+static void mark_place_ports(const Lent *lt, size_t nl, const Stretch *st, size_t ns, size_t np, bool *pin_p) {
+    for (size_t j = 0; j < nl; j++)
+        for (size_t i = 0; i < lt[j].len; i++) if (lt[j].port[i] < np) pin_p[lt[j].port[i]] = true;
+    for (size_t k = 0; k < ns; k++) {
+        for (size_t i = 0; i < st[k].n; i++) if (st[k].ring[i] < np) pin_p[st[k].ring[i]] = true;
+        stretch_mark_tree(&st[k], st[k].root, np, pin_p);
+    }
+}
+static void remap_place_ports(Lent *lt, size_t nl, Stretch *st, size_t ns, const size_t *pmap) {
+    for (size_t j = 0; j < nl; j++)
+        for (size_t i = 0; i < lt[j].len; i++) lt[j].port[i] = pmap[lt[j].port[i]];
+    for (size_t k = 0; k < ns; k++) {
+        for (size_t i = 0; i < st[k].n; i++) st[k].ring[i] = pmap[st[k].ring[i]];
+        stretch_remap_tree(&st[k], st[k].root, pmap);
+    }
+}
+static void ports_counted(Simplex *s);
+size_t simplex_reap_dead_ports(Simplex *s, const bool *dead_sym, size_t dead_len) {
+    if (!s || s->laid.card || !dead_sym || !s->n_ports || s->banded || s->ground_unordered || s->n_spent) return 0;
+    simplex_restore(s);
+    ports_counted(s);
+    size_t n = s->n_v, np = s->n_ports;
+    bool *pin_v = nought(n, sizeof *pin_v), *pin_p = nought(np, sizeof *pin_p), *dead_v = nought(n, sizeof *dead_v);
+    pin_v[s->ground] = true;
+    for (size_t i = 0; i < s->act_len; i++) pin_v[s->act_list[i]] = true;
+    for (size_t i = 0; i < s->prev_len; i++) pin_v[s->prev_list[i]] = true;
+    mark_place_ports(s->lent, s->n_lent, s->stretch, s->n_stretch, np, pin_p);
+    for (size_t w = 0; w < s->n_waves; w++) {
+        const Place *P = &s->waves[w];
+        for (size_t i = 0; i < P->act_len; i++) pin_v[P->act[i]] = true;
+        for (size_t i = 0; i < P->prev_len; i++) pin_v[P->prev[i]] = true;
+        mark_place_ports(P->lent, P->n_lent, P->stretch, P->n_stretch, np, pin_p);
+    }
+    size_t *pmap = nought(np, sizeof *pmap), *vmap = nought(n, sizeof *vmap), new_p = 0, new_v = 0;
+    for (size_t p = 0; p < np; p++) {
+        size_t sym = s->port_sym[p], v = s->port_v[p];
+        if (sym < dead_len && dead_sym[sym] && !s->port_held[p] && !pin_p[p] && !pin_v[v] &&
+            !vf(s, v, V_EDGE_LEN) && !vf(s, v, V_FACE_LEN)) pmap[p] = NONE, dead_v[v] = true;
+        else pmap[p] = new_p++;
+    }
+    free(pin_v), free(pin_p);
+    if (new_p == np) { free(dead_v), free(pmap), free(vmap); return 0; }
+    for (size_t v = 0; v < n; v++) vmap[v] = dead_v[v] ? NONE : new_v++;
+    free(dead_v);
+    Blocks ex = {.r = records_of(E_FIELDS, 0)}, fx = {.r = records_of(F_FIELDS, 0)};
+    for (size_t v = 0; v < n; v++) {
+        if (vmap[v] == NONE) continue;
+        size_t ne = vf(s, v, V_EDGE_LEN), oe = vf(s, v, V_EDGES), lf = vf(s, v, V_FACE_LEN), of = vf(s, v, V_FACES), ke = 0, top = 0;
+        size_t at_e = ne ? blocks_take(&ex, room_past(ne)) : 0;
+        Tally *t0 = v == s->ground ? tally_at(s, 0) : NULL;
+        for (size_t i = 0; i < ne; i++) {
+            size_t p = e_port(s, oe + i), c = e_count(s, oe + i);
+            if (pmap[p] == NONE) {
+                if (t0) tally(t0, c, false);
+                s->n_edges--, vput(s, v, V_N, vf(s, v, V_N) - c);
+                continue;
+            }
+            if (v == s->ground && pmap[p] != ke) s->ground_unordered = true;
+            field_put(&ex.r, at_e + ke, E_PORT, pmap[p]), field_put(&ex.r, at_e + ke, E_COUNT, c);
+            field_put(&ex.r, at_e + ke, E_EPOCH, field_of(&s->ex.r, oe + i, E_EPOCH));
+            if (!ke || c > field_of(&ex.r, at_e + top, E_COUNT)) top = ke;
+            ke++;
+        }
+        vput(s, v, V_EDGES, at_e), vput(s, v, V_EDGE_LEN, ke), vput(s, v, V_TOP, top);
+        size_t at_f = lf ? blocks_take(&fx, room_past(lf)) : 0;
+        for (size_t i = 0; i < lf; i++)
+            field_put(&fx.r, at_f + i, F_CHILD, vmap[field_of(&s->fx.r, of + i, F_CHILD)]),
+            field_put(&fx.r, at_f + i, F_PORT, pmap[field_of(&s->fx.r, of + i, F_PORT)]);
+        vput(s, v, V_FACES, at_f);
+        if (v != s->ground) vput(s, v, V_LAST, pmap[vf(s, v, V_LAST)]);
+    }
+    blocks_free(&s->ex), blocks_free(&s->fx), s->ex = ex, s->fx = fx;
+    s->ex_shared = 0, s->ex_clean = false, s->flow_valid = false;
+    for (size_t v = 0; v < n; v++) if (vmap[v] != NONE && vmap[v] != v) records_move(&s->vx, vmap[v], v, 1);
+    s->vx.n = s->n_v = new_v;
+    if (s->epochs) {
+        size_t cov = 0;
+        for (size_t v = 0; v < n && v < s->epochs_n; v++)
+            if (vmap[v] != NONE) s->epochs[vmap[v] << 1] = s->epochs[v << 1], s->epochs[(vmap[v] << 1) + 1] = s->epochs[(v << 1) + 1], cov = vmap[v] + 1;
+        s->epochs_n = cov;
+    }
+    for (size_t i = 0; i < s->port_of_len; i++) s->port_of[i] = NONE;
+    size_t max_po = 0;
+    for (size_t p = 0; p < np; p++) {
+        if (pmap[p] == NONE) continue;
+        size_t q = pmap[p], sym = s->port_sym[p];
+        s->port_sym[q] = sym, s->port_v[q] = vmap[s->port_v[p]], s->port_held[q] = s->port_held[p], s->port_of[sym] = q;
+        if (sym + 1 > max_po) max_po = sym + 1;
+    }
+    s->n_ports = new_p, s->port_of_len = max_po, s->ground = vmap[s->ground];
+    free(s->ground_sums), s->ground_sums = NULL, s->ground_sums_cap = 0, ground_laid(s);
+    for (size_t i = 0; i < s->act_len; i++) s->act_list[i] = vmap[s->act_list[i]];
+    for (size_t i = 0; i < s->prev_len; i++) s->prev_list[i] = vmap[s->prev_list[i]];
+    for (size_t i = 0; i < s->chain_len; i++) s->chain[i] = s->chain[i] < n ? vmap[s->chain[i]] : s->chain[i];
+    remap_place_ports(s->lent, s->n_lent, s->stretch, s->n_stretch, pmap);
+    for (size_t w = 0; w < s->n_waves; w++) {
+        Place *P = &s->waves[w];
+        for (size_t i = 0; i < P->act_len; i++) P->act[i] = vmap[P->act[i]];
+        for (size_t i = 0; i < P->prev_len; i++) P->prev[i] = vmap[P->prev[i]];
+        remap_place_ports(P->lent, P->n_lent, P->stretch, P->n_stretch, pmap);
+    }
+    bf_clear(&s->act_v), bf_clear(&s->prev_act_v), bf_clear(&s->seen);
+    for (size_t i = 0; i < s->act_len; i++) bf_set(&s->act_v, s->act_list[i]);
+    for (size_t i = 0; i < s->prev_len; i++) bf_set(&s->prev_act_v, s->prev_list[i]);
+    free(s->face), free(s->u0_head), s->face = NULL, s->u0_head = NULL, s->face_cap = s->link_cap = 0;
+    if (s->v_wave) memset(s->v_wave, 0, s->wave_cap * sizeof *s->v_wave), memset(s->prev_wave, 0, s->wave_cap * sizeof *s->prev_wave);
+    free(pmap), free(vmap);
+    return np - new_p;
+}
+
+void simplex_compact(Simplex *s, size_t keep) { (void)compact_with(s, keep, false); }
+size_t simplex_condense(Simplex *s, size_t min_keep) {
+    size_t total = 0;
+    for (size_t pass = 0; pass < CHAR_BIT && s->n_v > min_keep; pass++) {
+        size_t d = compact_with(s, min_keep, true);
+        if (!d) break;
+        total += d;
+    }
+    return total;
 }
 
 /* ---- exact immutable edge-row payload sharing with zero persistent index overhead ----------------------------------------- */
@@ -671,52 +815,34 @@ static inline size_t share_epoch_eff(const Simplex *s, size_t off, size_t c, siz
     return field_of(&s->ex.r, off, E_EPOCH) >= now ? 1 : 0;
 }
 
-static bool share_eq(const Simplex *s, const ShareKey *a, const ShareKey *b) {
-    if (a->len != b->len || a->p0 != b->p0 || a->c0 != b->c0) return false;
+/* 0: a < b, 1: a == b, 1 << 1: a > b (stable on equal rows so lowest vertex id leads each class). */
+static size_t share_cmp(const Simplex *s, const ShareKey *a, const ShareKey *b) {
+    if (a->len != b->len) return a->len < b->len ? 0 : 1 << 1;
     size_t now = s->forgets ? (s->moments >> EPOCH_PLACES) : 0;
-    if (s->forgets && share_epoch_eff(s, a->off, a->c0, now) != share_epoch_eff(s, b->off, b->c0, now)) return false;
-    for (size_t i = 1; i < a->len; i++) {
-        size_t ca = e_count(s, a->off + i), cb = e_count(s, b->off + i);
-        if (e_port(s, a->off + i) != e_port(s, b->off + i) || ca != cb) return false;
-        if (s->forgets && share_epoch_eff(s, a->off + i, ca, now) != share_epoch_eff(s, b->off + i, cb, now)) return false;
-    }
-    return true;
-}
-
-/* Strict total weak order on edge rows (stable on equal rows so lowest vertex id leads each class). */
-static bool share_le(const Simplex *s, const ShareKey *a, const ShareKey *b) {
-    if (a->len != b->len) return a->len < b->len;
-    if (a->p0 != b->p0) return a->p0 < b->p0;
-    if (a->c0 != b->c0) return a->c0 < b->c0;
-    size_t now = s->forgets ? (s->moments >> EPOCH_PLACES) : 0;
-    if (s->forgets) {
-        size_t ea = share_epoch_eff(s, a->off, a->c0, now), eb = share_epoch_eff(s, b->off, b->c0, now);
-        if (ea != eb) return ea < eb;
-    }
-    for (size_t i = 1; i < a->len; i++) {
-        size_t pa = e_port(s, a->off + i), pb = e_port(s, b->off + i);
-        if (pa != pb) return pa < pb;
-        size_t ca = e_count(s, a->off + i), cb = e_count(s, b->off + i);
-        if (ca != cb) return ca < cb;
+    for (size_t i = 0; i < a->len; i++) {
+        size_t pa = i ? e_port(s, a->off + i) : a->p0, pb = i ? e_port(s, b->off + i) : b->p0;
+        if (pa != pb) return pa < pb ? 0 : 1 << 1;
+        size_t ca = i ? e_count(s, a->off + i) : a->c0, cb = i ? e_count(s, b->off + i) : b->c0;
+        if (ca != cb) return ca < cb ? 0 : 1 << 1;
         if (s->forgets) {
             size_t ea = share_epoch_eff(s, a->off + i, ca, now), eb = share_epoch_eff(s, b->off + i, cb, now);
-            if (ea != eb) return ea < eb;
+            if (ea != eb) return ea < eb ? 0 : 1 << 1;
         }
     }
-    return true;
+    return 1;
+}
+
+static void share_merge_range(const Simplex *s, ShareKey *src, ShareKey *dst, size_t lo, size_t w, size_t n) {
+    size_t mid = lo + w < n ? lo + w : n, hi = mid + w < n ? mid + w : n, i = lo, j = mid, k = lo;
+    while (i < mid && j < hi) dst[k++] = share_cmp(s, src + i, src + j) <= 1 ? src[i++] : src[j++];
+    while (i < mid) dst[k++] = src[i++];
+    while (j < hi) dst[k++] = src[j++];
 }
 
 static void share_sort_seq(const Simplex *s, ShareKey *a, ShareKey *tmp, size_t n) {
     ShareKey *src = a, *dst = tmp;
     for (size_t width = 1; width < n; width <<= 1) {
-        for (size_t lo = 0; lo < n; lo += width << 1) {
-            size_t mid = lo + width < n ? lo + width : n;
-            size_t hi = mid + width < n ? mid + width : n;
-            size_t i = lo, j = mid, k = lo;
-            while (i < mid && j < hi) dst[k++] = share_le(s, src + i, src + j) ? src[i++] : src[j++];
-            while (i < mid) dst[k++] = src[i++];
-            while (j < hi) dst[k++] = src[j++];
-        }
+        for (size_t lo = 0; lo < n; lo += width << 1) share_merge_range(s, src, dst, lo, width, n);
         ShareKey *sw = src;
         src = dst, dst = sw;
     }
@@ -733,8 +859,7 @@ static void share_chunk_part(void *ctx, size_t core, size_t from, size_t to) {
     ShareSortCtx *c = ctx;
     (void)core;
     for (size_t r = from; r < to; r++) {
-        size_t lo = r * c->width;
-        size_t hi = lo + c->width < c->n ? lo + c->width : c->n;
+        size_t lo = r * c->width, hi = lo + c->width < c->n ? lo + c->width : c->n;
         if (hi > lo + 1) share_sort_seq(c->s, c->src + lo, c->dst + lo, hi - lo);
     }
 }
@@ -742,15 +867,7 @@ static void share_chunk_part(void *ctx, size_t core, size_t from, size_t to) {
 static void share_merge_part(void *ctx, size_t core, size_t from, size_t to) {
     ShareSortCtx *c = ctx;
     (void)core;
-    for (size_t p = from; p < to; p++) {
-        size_t lo = (p << 1) * c->width;
-        size_t mid = lo + c->width < c->n ? lo + c->width : c->n;
-        size_t hi = mid + c->width < c->n ? mid + c->width : c->n;
-        size_t i = lo, j = mid, k = lo;
-        while (i < mid && j < hi) c->dst[k++] = share_le(c->s, c->src + i, c->src + j) ? c->src[i++] : c->src[j++];
-        while (i < mid) c->dst[k++] = c->src[i++];
-        while (j < hi) c->dst[k++] = c->src[j++];
-    }
+    for (size_t p = from; p < to; p++) share_merge_range(c->s, c->src, c->dst, (p << 1) * c->width, c->width, c->n);
 }
 
 static void share_sort(const Simplex *s, ShareKey *a, ShareKey *tmp, size_t n) {
@@ -808,7 +925,7 @@ void simplex_share(Simplex *s) {
     size_t shared_edges = 0;
     for (size_t i = 0; i < nk; ) {
         size_t j = i + 1;
-        while (j < nk && share_eq(s, keys + i, keys + j)) j++;
+        while (j < nk && share_cmp(s, keys + i, keys + j) == 1) j++;
         size_t rep = keys[i].v; /* merge sort is stable, so keys[i].v is the minimum vertex id in this class */
         grp_start[rep] = i + 1, grp_cnt[rep] = j - i;
         shared_edges = sum(shared_edges, keys[i].len, "shared edges");
@@ -905,7 +1022,7 @@ static void pin_room(Card *card, size_t **buf, size_t *cap, size_t need) {
     *buf = card_host(card, words(*cap));
 }
 
-static void compact_laid(Simplex *s, size_t keep) {
+static size_t compact_laid_with(Simplex *s, size_t keep, bool only_zero) {
     Laid *L = &s->laid;
     Card *card = L->card;
     MomentOps *o = &L->o;
@@ -932,11 +1049,11 @@ static void compact_laid(Simplex *s, size_t keep) {
         for (size_t d = 1; d < deepest; d++) o->cbin = d, laid_run(s, "simplex_compact_dead", n);
     laid_run(s, "simplex_compact_bins", n);
     card_get(card, bins, o->cbins, words(n_bins));
-    size_t need = n - keep, b = 0, had = 0;
-    while (b + 1 < n_bins && had + bins[b] < need) had += bins[b++];
+    size_t b = 0, dissolved = 0;
+    if (!pick_bins(bins, n_bins, deepest, n - keep, only_zero, &b)) goto done;
     lists[L_GONE_E] = lists[L_GONE_V] = lists[L_GROW] = 0, card_put(card, o->lists, lists, words(L_WORDS));
     o->cbin = b, laid_run(s, "simplex_compact_gone", n);
-    if ((o->forgets = s->forgets)) { /* and the kept ones' edges held once an epoch, their classes' rows long enough */
+    if ((o->forgets = !only_zero && s->forgets)) { /* and the kept ones' edges held once an epoch, their classes' rows long enough */
         laid_run(s, "simplex_compact_edges", n);
         card_get(card, lists + L_GROW, o->lists + words(L_GROW), words(1));
         if (lists[L_GROW]) tubes_grown(s);
@@ -1005,26 +1122,22 @@ static void compact_laid(Simplex *s, size_t keep) {
     }
     span_trim(L, S_FX, lists[L_USED_F]);
     if (pack_e || pack_f) card_put(card, o->lists, lists, words(L_WORDS));
+    dissolved = n - kept;
+done:
+    if (o->cnone) card_free(card, o->cnone), o->cnone = 0;
+    if (o->cmark) card_free(card, o->cmark), o->cmark = 0;
     card_free(card, o->cto), card_free(card, o->cbins);
     o->cto = o->cbins = o->cvx = 0;
-    free(bins);
-    card_io_tag(card, io_prev);
+    free(bins), card_io_tag(card, io_prev);
+    return dissolved;
 }
 
 /* ---- the medium saved and loaded, on the cores: what it holds, word for word, and nothing it can make again --------------------- */
 
-static void put(FILE *f, const void *p, size_t bytes) {
-    if (bytes && fwrite(p, 1, bytes, f) != bytes) refuse("a medium saved");
-}
-static void get(FILE *f, void *p, size_t bytes) {
-    if (bytes && fread(p, 1, bytes, f) != bytes) refuse("a medium loaded");
-}
+static void put(FILE *f, const void *p, size_t bytes) { if (bytes && fwrite(p, 1, bytes, f) != bytes) refuse("a medium saved"); }
+static void get(FILE *f, void *p, size_t bytes) { if (bytes && fread(p, 1, bytes, f) != bytes) refuse("a medium loaded"); }
 static void put_n(FILE *f, size_t n) { put(f, &n, sizeof n); }
-static size_t get_n(FILE *f) {
-    size_t n;
-    get(f, &n, sizeof n);
-    return n;
-}
+static size_t get_n(FILE *f) { size_t n; get(f, &n, sizeof n); return n; }
 static void put_run(FILE *f, const void *p, size_t n, size_t each) { put_n(f, n), put(f, p, product(n, each, "a run saved")); }
 static void *get_run(FILE *f, size_t *n, size_t each) { /* room for one more than it holds */
     *n = get_n(f);
@@ -1139,23 +1252,30 @@ size_t simplex_port_holders(const Simplex *s, size_t sym) {
     return n;
 }
 
+static bool wave_empty(const Place *P) {
+    if (P->act_len || P->prev_len || P->n_lent || P->n_told) return false;
+    for (size_t k = 0; k < P->n_stretch; k++) if (P->stretch[k].n) return false;
+    return true;
+}
+
 void simplex_save(const Simplex *s, void *file) {
     FILE *f = file;
     if (s->laid.card) refuse("the medium saved while it is laid on the card");
-    size_t head[] = {s->wave, s->ground, s->n_ports, s->port_of_len, s->n_v, s->max_depth, s->n_edges, s->ground_unordered, s->n_faces,
-                     s->tally_len, s->tube_len, s->act_len, s->prev_len, s->n_lent, s->n_stretch, s->n_spent, s->n_told,
-                     s->n_lent_tubes, s->n_stretch_tubes, s->n_waves, s->here, s->contexts, s->steps, s->heard, s->hits,
+    size_t tl_save = s->tube_len, nw_save = s->n_waves, po_save = 0;
+    while (tl_save && !s->tube[tl_save - 1].len) tl_save--;
+    while (nw_save > s->here + 1 && wave_empty(&s->waves[nw_save - 1])) nw_save--;
+    for (size_t p = 0; p < s->n_ports; p++) if (s->port_sym[p] + 1 > po_save) po_save = s->port_sym[p] + 1;
+    size_t gl = s->n_v ? vf(s, s->ground, V_EDGE_LEN) : 0, gs_save = gl < s->ground_sums_cap ? gl : s->ground_sums_cap;
+    size_t head[] = {s->wave, s->ground, s->n_ports, po_save, s->n_v, s->max_depth, s->n_edges, s->ground_unordered, s->n_faces,
+                     s->tally_len, tl_save, s->act_len, s->prev_len, s->n_lent, s->n_stretch, s->n_spent, s->n_told,
+                     s->n_lent_tubes, s->n_stretch_tubes, nw_save, s->here, s->contexts, s->steps, s->heard, s->hits,
                      s->births, s->moments, s->learns, s->heard_flow, s->most_flow, s->remainder, s->n_places, s->captured_hi,
-                     s->captured_lo, s->banded, s->band_first, s->ground_sums_cap, s->band_cap, s->ex_shared};
+                     s->captured_lo, s->banded, s->band_first, gs_save, s->band_cap, s->ex_shared};
     put_run(f, head, sizeof head / sizeof *head, sizeof *head);
     put(f, s->port_sym, s->n_ports * sizeof *s->port_sym), put(f, s->port_v, s->n_ports * sizeof *s->port_v);
-    put(f, s->port_of, s->port_of_len * sizeof *s->port_of);
     records_saved(f, &s->vx), blocks_saved(f, &s->ex), blocks_saved(f, &s->fx);
-    size_t gl = s->n_v ? vf(s, s->ground, V_EDGE_LEN) : 0, *gs = nought(s->ground_sums_cap + 1, sizeof *gs); /* the running sums of the
-                                                    * ground's edges, and nought past them where the room is the medium's alone */
-    if (gl) memcpy(gs, s->ground_sums, (gl < s->ground_sums_cap ? gl : s->ground_sums_cap) * sizeof *gs);
-    put(f, gs, s->ground_sums_cap * sizeof *gs), free(gs), put(f, s->tally, s->tally_len * sizeof *s->tally);
-    for (size_t r = 0; r < s->tube_len; r++) put_run(f, s->tube[r].at, s->tube[r].len, sizeof *s->tube[r].at);
+    put(f, s->ground_sums, gs_save * sizeof *s->ground_sums), put(f, s->tally, s->tally_len * sizeof *s->tally);
+    for (size_t r = 0; r < tl_save; r++) put_run(f, s->tube[r].at, s->tube[r].len, sizeof *s->tube[r].at);
     put(f, s->act_list, s->act_len * sizeof *s->act_list), put(f, s->prev_list, s->prev_len * sizeof *s->prev_list);
     put_run(f, s->seen.w, s->seen.words, sizeof *s->seen.w);
     for (size_t j = 0; j < s->n_lent; j++) lent_saved(f, &s->lent[j]);
@@ -1163,17 +1283,31 @@ void simplex_save(const Simplex *s, void *file) {
     put(f, s->spent, s->n_spent * sizeof *s->spent), put(f, s->told, s->n_told * sizeof *s->told);
     put(f, s->lent_tubes, s->n_lent_tubes * sizeof *s->lent_tubes);
     put(f, s->stretch_tubes, s->n_stretch_tubes * sizeof *s->stretch_tubes), put_run(f, s->stretch_spans, s->n_stretch_tubes, sizeof *s->stretch_spans);
-    for (size_t w = 0; w < s->n_waves; w++) {
+    for (size_t w = 0; w < nw_save; w++) {
         const Place *P = &s->waves[w];
+        bool emp = wave_empty(P);
         put_run(f, P->act, P->act_len, sizeof *P->act), put_run(f, P->prev, P->prev_len, sizeof *P->prev), put_n(f, P->n_lent);
         for (size_t j = 0; j < P->n_lent; j++) lent_saved(f, &P->lent[j]);
-        put_n(f, P->n_stretch);
-        for (size_t k = 0; k < P->n_stretch; k++) stretch_saved(f, &P->stretch[k]);
+        put_n(f, emp ? 0 : P->n_stretch);
+        for (size_t k = 0; !emp && k < P->n_stretch; k++) stretch_saved(f, &P->stretch[k]);
         put_run(f, P->told, P->n_told, sizeof *P->told);
     }
     put(f, s->places, s->n_places * sizeof *s->places);
     put(f, s->band_key, s->band_cap * sizeof *s->band_key), put(f, s->band_w, s->band_cap * sizeof *s->band_w);
-    put_run(f, s->epochs, s->epochs ? s->epochs_n << 1 : 0, sizeof *s->epochs);
+    size_t n_ep = s->epochs ? s->epochs_n << 1 : 0;
+    bool ep32 = n_ep > 0;
+    for (size_t i = 0; i < n_ep && ep32; i++) if (s->epochs[i] > UINT_MAX) ep32 = false;
+    put_n(f, n_ep);
+    if (n_ep) {
+        unsigned char w = (unsigned char)(ep32 ? sizeof(word) : sizeof(size_t));
+        put(f, &w, 1);
+        if (ep32) {
+            word *ep = nought(n_ep, sizeof *ep);
+            for (size_t i = 0; i < n_ep; i++) ep[i] = (word)s->epochs[i];
+            put(f, ep, product(n_ep, sizeof *ep, "epochs saved"));
+            free(ep);
+        } else put(f, s->epochs, product(n_ep, sizeof *s->epochs, "epochs saved"));
+    }
 }
 
 /* Reloading replaces the nested rows as well as their counts.
@@ -1222,7 +1356,9 @@ void simplex_load(Simplex *s, void *file) {
     free(head);
     s->port_cap = s->n_ports + 1, s->port_sym = resized(s->port_sym, s->port_cap, sizeof *s->port_sym), s->port_v = resized(s->port_v, s->port_cap, sizeof *s->port_v);
     get(f, s->port_sym, s->n_ports * sizeof *s->port_sym), get(f, s->port_v, s->n_ports * sizeof *s->port_v);
-    s->port_of = resized(s->port_of, s->port_of_len + 1, sizeof *s->port_of), get(f, s->port_of, s->port_of_len * sizeof *s->port_of);
+    s->port_of = resized(s->port_of, s->port_of_len + 1, sizeof *s->port_of);
+    for (size_t i = 0; i < s->port_of_len; i++) s->port_of[i] = NONE;
+    for (size_t p = 0; p < s->n_ports; p++) if (s->port_sym[p] < s->port_of_len) s->port_of[s->port_sym[p]] = p;
     records_loaded(f,&s->vx,s->read_tables), blocks_loaded(f,&s->ex,s->read_tables), blocks_loaded(f,&s->fx,s->read_tables);
     s->ground_sums = resized(s->ground_sums, s->ground_sums_cap + 1, sizeof *s->ground_sums), get(f, s->ground_sums, s->ground_sums_cap * sizeof *s->ground_sums);
     s->tally_cap = s->tally_len + 1, s->tally = resized(s->tally, s->tally_cap, sizeof *s->tally), get(f, s->tally, s->tally_len * sizeof *s->tally);
@@ -1273,10 +1409,21 @@ void simplex_load(Simplex *s, void *file) {
     s->places_cap = s->n_places + 1, s->places = resized(s->places, s->places_cap, sizeof *s->places), get(f, s->places, s->n_places * sizeof *s->places);
     s->band_key = resized(s->band_key, s->band_cap + 1, sizeof *s->band_key), s->band_w = resized(s->band_w, s->band_cap + 1, sizeof *s->band_w);
     get(f, s->band_key, s->band_cap * sizeof *s->band_key), get(f, s->band_w, s->band_cap * sizeof *s->band_w);
-    size_t n_ep;
-    free(s->epochs), s->epochs = get_run(f, &n_ep, sizeof *s->epochs), s->epochs_cap = n_ep + 1, s->epochs_n = n_ep >> 1;
-    if (!n_ep) free(s->epochs), s->epochs = NULL, s->epochs_cap = s->epochs_n = 0;
-    free(s->face), free(s->u0_head), s->face = NULL, s->u0_head = NULL, s->face_cap = s->link_cap = 0, s->card_dirty = true;
+    size_t n_ep = get_n(f);
+    free(s->epochs), s->epochs = NULL, s->epochs_cap = s->epochs_n = 0;
+    if (n_ep) {
+        unsigned char w = 0;
+        get(f, &w, 1);
+        s->epochs = nought(n_ep + 1, sizeof *s->epochs), s->epochs_cap = n_ep + 1, s->epochs_n = n_ep >> 1;
+        if (w == sizeof(word)) {
+            word *ep = nought(n_ep, sizeof *ep);
+            get(f, ep, product(n_ep, sizeof *ep, "epochs loaded"));
+            for (size_t i = 0; i < n_ep; i++) s->epochs[i] = ep[i];
+            free(ep);
+        } else if (w == sizeof(size_t)) get(f, s->epochs, product(n_ep, sizeof *s->epochs, "epochs loaded"));
+        else refuse("an unknown epoch width");
+    }
+    free(s->face), free(s->u0_head), s->face = NULL, s->u0_head = NULL, s->face_cap = s->link_cap = 0;
     s->port_held = resized(s->port_held, s->port_cap, sizeof *s->port_held), ports_counted(s); /* counted afresh, not saved */
     cold(&s->vx), cold(&s->ex.r), cold(&s->fx.r);
     if (s->n_ports > s->scratch_ports) { /* the flows' room, a port each, as a port made gives it */
@@ -1313,7 +1460,6 @@ void simplex_init(Simplex *s, Card *card) {
     s->vx = records_of(V_FIELDS, (size_t)1 << V_LAST);
     s->ex.r = records_of(E_FIELDS, 0), s->fx.r = records_of(F_FIELDS, 0);
     s->ground = new_vertex(s, 0, NONE);
-    s->card_dirty = true;
 }
 
 static void laid_free(Simplex *s);
@@ -1324,7 +1470,7 @@ void simplex_free(Simplex *s) {
     records_free(&s->vx), blocks_free(&s->ex), blocks_free(&s->fx);
     free(s->u0_head), free(s->v_wave), free(s->prev_wave);
     free(s->ground_sums);
-    free(s->face), free(s->f_u0), free(s->f_u1);
+    free(s->face);
     free(s->tally);
     release_histories(s);
     bf_free(&s->act_v), bf_free(&s->prev_act_v), bf_free(&s->seen);
@@ -1430,7 +1576,6 @@ static size_t face_dual(Simplex *s, size_t u0, size_t u1) { /* the vertex of fac
     if (s->face) face_kept(s, cu0, cu1, vd);
     s->n_faces++;
     s->births++;
-    s->card_dirty = true;
     return vd;
 }
 
@@ -2374,6 +2519,7 @@ static void divided(const Simplex *s, size_t *u0, size_t *u1) { /* the context t
     if (*u1 == NONE || !s->prev_len) return;
     for (size_t i = 0; i < s->prev_len; i++) {
         size_t cu = s->prev_list[i];
+        if (s->deep_most && vf(s, cu, V_DEPTH) >= s->deep_most) continue;
         if (child_of(s, cu, *u1) != NONE) continue;
         if (*u0 == NONE || shallower(s, cu, *u0)) *u0 = cu;
     }
@@ -2560,7 +2706,7 @@ static Heard listen(Simplex *s, size_t y, size_t np, bool mouth, bool carry) {
         if (edge_find(s, s->chain[i], y) != NONE) break;
     }
     size_t u0 = NONE, u1 = NONE;
-    if (!s->lane_skip || !s->lane_skip_n) divided(s, &u0, &u1);
+    if ((!s->lane_skip || !s->lane_skip_n) && !(s->unified && fy >= (s->wave >> 1))) divided(s, &u0, &u1);
     change(s, u0), change(s, u1);
     return (Heard){best != NONE ? s->port_sym[best] : NONE, fy, most};
 }
@@ -2767,6 +2913,7 @@ static void tubes_up(Simplex *s) {
     Laid *L = &s->laid;
     MomentOps *o = &L->o;
     o->tube_p = tube_side(L->most_n), o->tube_d = tube_side(sum(L->deepest, 1, "a depth")), o->deep_most = s->deep_most;
+    o->unified = s->unified ? 1 : 0;
     for (size_t w = 0; w < s->tube_len; w++) { /* sides as wide as any tube the cores hold */
         size_t pn = w % (SPAN_PLACES + 1), pt = w / (SPAN_PLACES + 1) % (SPAN_PLACES + 1), pd = w / (SPAN_PLACES + 1) / (SPAN_PLACES + 1);
         if (!s->tube[w].len) continue;
@@ -2829,16 +2976,20 @@ static void tubes_grown(Simplex *s) {
     size_t rows = tube_rows(o), *need = nought(rows, sizeof *need), *was = nought(rows << 1, sizeof *was), *to = nought(rows << 1, sizeof *to);
     card_get(card, need, o->tube_need, words(rows)), card_get(card, was, o->tube_row, words(rows << 1));
     size_t cells = 0;
-    size_t floor_len = (!s->forgets && o->ports <= ((size_t)1 << (CHAR_BIT + 1))) ? room_past(sum(o->ports, 1, "the tubes")) : room_past(o->tube_p << 1 << 1 << 1);
+    size_t floor_len = s->unified ? (SPAN_PLACES + 1)
+                     : (!s->forgets && o->ports <= ((size_t)1 << (CHAR_BIT + 1))) ? room_past(sum(o->ports, 1, "the tubes")) : room_past(o->tube_p << 1 << 1 << 1);
     for (size_t r = 0; r < rows; r++) {
         if (need[r]) (void)tube_cell(s, cores_row(o, r), need[r] - 1); /* the cores' row as long, should the table be laid again */
         size_t old_len = was[(r << 1) + 1], len = old_len;
-        if (need[r] > old_len || !old_len) {
-            size_t want = old_len ? (old_len << 1 << 1 << 1 << 1) : floor_len;
-            if (floor_len > want) want = floor_len;
-            if (need[r] > want) want = need[r] << 1;
-            if (old_len && want < old_len) want = old_len;
-            len = want == floor_len ? floor_len : room_past(want);
+        if (need[r] > old_len || (!s->unified && !old_len)) {
+            if (s->unified) len = need[r] > floor_len ? room_past(need[r]) : floor_len;
+            else {
+                size_t want = old_len ? (old_len << 1 << 1 << 1 << 1) : floor_len;
+                if (floor_len > want) want = floor_len;
+                if (need[r] > want) want = need[r] << 1;
+                if (old_len && want < old_len) want = old_len;
+                len = want == floor_len ? floor_len : room_past(want);
+            }
         }
         to[r << 1] = cells, to[(r << 1) + 1] = len, cells = sum(cells, len, "the tubes");
     }
@@ -3626,7 +3777,6 @@ static void take_back(Simplex *s) {
         s->face = NULL, s->u0_head = NULL, s->face_cap = s->link_cap = 0;
         (void)simplex_faces(s);
     }
-    s->card_dirty = true;
 }
 
 void simplex_lay(Simplex *s, Card *card) {
@@ -3740,6 +3890,8 @@ static void moment_launched(Simplex *s, size_t n, const size_t *place, const siz
     o->epoch = s->moments >> EPOCH_PLACES, o->epochs = L->span[S_EPOCH]; /* an epoch: a byte's places of moments */
     o->inflect_bin = s->inflect_bin ? 1 : 0;
     o->y_packed = pack_y ? 1 : 0;
+    o->deep_most = s->deep_most;
+    o->unified = s->unified ? 1 : 0;
     for (size_t t = 0, i = 0, c = 0; t < L->n_tell_h; t++) { /* the most tellings a lane has */
         while (i < n && place[i] < L->tell_h[t * (TELL_WORDS + 1)]) i++, c = 0;
         if (i == n || place[i] != L->tell_h[t * (TELL_WORDS + 1)]) refuse("a telling to a place the moment does not hear");
@@ -3855,6 +4007,7 @@ static void moment_finish_after_wait(Simplex *s, Heard *out) {
     }
     s->n_v = sum(s->n_v, lists[L_BORN], "the vertices"), s->births += lists[L_BORN], s->n_faces += lists[L_BORN];
     L->deepest = lists[L_DEEPEST], L->widest = lists[L_WIDEST];
+    s->max_depth = L->deepest;
     if (s->contexts) { /* each place's count of active vertices, for a knower that reads them */
         size_t need = sum(L->places, L->places, "the places' room");
         if (need > L->act_h_room) {
@@ -4180,7 +4333,11 @@ static size_t step_with(Simplex *s, size_t world_sym, Choice *choice) {
         y = write_port(s,NULL,0,0,choice);
         said = s->port_sym[y];
         if (!s->rollout_probe) {
-            if (s->learns) tubes_return(s, y), counts_return(s, y), divide(s, y);
+            if (s->learns) {
+                size_t fy = s->flow[y];
+                tubes_return(s, y), counts_return(s, y);
+                if (!(s->unified && fy >= (s->wave >> 1))) divide(s, y);
+            }
             else simplex_spend(s, y);
         }
     } else {
@@ -4202,7 +4359,7 @@ static size_t step_with(Simplex *s, size_t world_sym, Choice *choice) {
         s->heard_flow = s->flow[y];
         tubes_return(s, y);
         counts_return(s, y);
-        divide(s, y);
+        if (!(s->unified && s->heard_flow >= (s->wave >> 1))) divide(s, y);
     }
 
     if ((world_sym != NONE || s->learns) && !s->rollout_probe) stretches_push(s, y); /* a stretch holds what she heard, and what she wrote only as she learns it */
@@ -4293,7 +4450,7 @@ void simplex_learn(Simplex *s, size_t sym) {
     s->heard_flow = s->flow[y];
     tubes_return(s, y);
     counts_return(s, y);
-    divide(s, y);
+    if (!(s->unified && s->heard_flow >= (s->wave >> 1))) divide(s, y);
     stretches_push(s, y);
     hop(s, y);
     s->steps++, s->moments++;
@@ -4346,7 +4503,7 @@ void simplex_prune_unheard(Simplex *s) {
         if (s->epochs_n > s->n_v) s->epochs_n = s->n_v;
         if (s->vx.n > s->n_v) s->vx.n = s->n_v;
     }
-    s->flow_valid = false, s->card_dirty = true;
+    s->flow_valid = false;
 }
 
 /* ---- the dissection's readings (programs/holarchy.c `dissect`) -------------------------------------------------------- */

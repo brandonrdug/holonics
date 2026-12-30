@@ -61,9 +61,6 @@ static inline bool port_codec_is_sensory_byte(size_t sym, const PortCodecConfig 
     return cfg && cfg->sight && cfg->kinds && (sym - cfg->first < cfg->kinds);
 }
 
-/* Return true if buf[0..len) contains an arithmetic/equation delimiter. */
-bool port_codec_has_arith_cue(const unsigned char *buf, size_t len);
-
 /* Pack all spans matching `kind` into a newly allocated contiguous buffer (returns NULL if 0 bytes). */
 unsigned char *port_codec_pack_kind(const unsigned char *buf, const PortCodecSpans *cs, CodecKind kind, size_t *len_out);
 

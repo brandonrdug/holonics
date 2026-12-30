@@ -212,6 +212,9 @@ typedef struct Holarchy {
     const bool *chord_skip; /* Epoch 3.4: warrant-guarded per-lane CondensedChord laminar skip mask (stream only) */
     size_t chord_skip_n;
     bool bulk_stream;       /* Epoch 3.4: true strictly inside athena_hear_stream bulk ingestion */
+    size_t say_buf[SPAN_PLACES >> 1]; /* pending committed whole-unit bytes for holarchy_say */
+    size_t say_len, say_pos;
+    bool say_need_sep;
 } Holarchy;
 
 void holarchy_init(Holarchy *h, size_t levels);
@@ -276,7 +279,7 @@ typedef struct { size_t *at, n, cap; } Row; /* a row of words that grows */
 enum { REG_AT, REG_LEN, REG_ROLE, REG_LEFT, REG_UNIT, REG_RIGHT, REG_OPEN, REG_BEFORE, REG_TICK, REG_NEXT, REG }; /* a register: where its letters begin in
                                        * the passage and how many, its role, the hub before it, its unit (NONE: none heard whole),
                                        * the hub after it (NONE: none), whether a bracket was open, whether one opens after it */
-enum { EDGE_KEYS = 1 + 1 + 1 + 1 };  /* an edge's keys: the hub before the register here, and the register before's hub before, hub
+enum { EDGE_KEYS = 1 << (1 + 1) };    /* an edge's keys: the hub before the register here, and the register before's hub before, hub
                                      * after, and role (first or not) with its bracket */
 enum { CONTACT_AGE, CONTACT_BRACKET, CONTACT_NEIGHBOUR, CONTACT_CUE, CONTACT_FIELDS };
 enum { ROLE_AGE, ROLE_BRACKET, ROLE_STRENGTH, ROLE_ORDER, ROLE_SHARED, ROLE_FREE, ROLE_NEIGHBOUR, ROLE_CUE, ROLE_FIELDS };
@@ -402,8 +405,11 @@ typedef struct Registers {
     bool *seen_sym;
     size_t snap_edges_n, snap_cross_n, snap_role_n, snap_cond_n, snap_sec_n;
     BitField edge_born, sec_flip;
+    const bool *ext_lane_binary;       /* caller-owned mask isolating CODEC_BINARY lanes from BoundaryCutter */
+    size_t ext_lane_binary_n;
 } Registers;
 void holarchy_registers_init(Registers *r, Holarchy *h);
+void holarchy_registers_set_lane_binary(Registers *r, const bool *mask, size_t n);
 void holarchy_registers_free(Registers *r);
 Knower holarchy_registers(Registers *r);
 size_t holarchy_registers_edges(const Registers *r, size_t *hits, size_t *tries); /* how many edges, and their hits and tries */
@@ -449,6 +455,8 @@ void holarchy_lay(Holarchy *h, Card *card);
 /* Every level's medium kept within bounds: the bottom to `keep` vertices where it holds more, each level above by the same share,
  * their coldest leaves let go (simplex_compact), brought back from the card for it and laid again. */
 void holarchy_compact(Holarchy *h, size_t keep);
+/* Dissolve strictly unconfirmed (V_N <= 1) and zero-recoil (slope_q == 0) leaves across every level (ReturnQuotient semelparity). */
+size_t holarchy_condense(Holarchy *h, size_t min_keep);
 void holarchy_share(Holarchy *h);
 /* The holarchy written to f between moments, and read back into one made as it was: hearing on from it is hearing on without it,
  * word for word. Every medium is brought back from the card for it and laid again; the knowers are the caller's to save. */
