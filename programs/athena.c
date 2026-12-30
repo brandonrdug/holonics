@@ -398,9 +398,11 @@ static void said_beam(Athena *a, const char *prompt, size_t n, size_t k_beam, FI
 
 static void said(Athena *a, const char *prompt, size_t n, FILE *out) { said_beam(a, prompt, n, 0, out); }
 
-static void run_say(const char *dir, const char *prompt, size_t n, size_t k_beam) {
+static void run_say(const char *dir, const char *prompt, size_t n, size_t k_beam,
+                    bool no_lv2, bool no_lv3, bool no_basin) {
     static Athena a;
     made(&a, hw_made(NULL)), a.st.reading = true, read_state(&a, dir);
+    a.h.res.ablate_lv2 = no_lv2, a.h.res.ablate_lv3 = no_lv3, a.h.res.ablate_basin = no_basin;
     if (prompt) said_beam(&a, prompt, n, k_beam, stdout), putchar('\n');
     else {
         char *line = NULL;
@@ -885,15 +887,19 @@ int main(int argc, char **argv) {
     else if (argc >= 4 && !strcmp(argv[1], "hear")) run_hear(argv[2], argv + 3, argc - 3, false);
     else if (argc >= 4 && !strcmp(argv[1], "next")) status = run_hear(argv[2], argv + 3, argc - 3, true);
     else if (argc >= 4 && !strcmp(argv[1], "ask")) run_ask(argv[2], argv[3], argc - 4, argv + 4);
-    else if (argc >= 3 && argc <= 6 && !strcmp(argv[1], "say")) {
+    else if (argc >= 3 && argc <= 9 && !strcmp(argv[1], "say")) {
         size_t k_beam = 0, n_say = 64;
+        bool no_lv2 = false, no_lv3 = false, no_basin = false;
         const char *pr = NULL;
         for (int i = 3; i < argc; i++) {
             if (!strncmp(argv[i], "beam=", 5)) k_beam = strtoull(argv[i] + 5, NULL, 10);
+            else if (!strcmp(argv[i], "no-lv2")) no_lv2 = true;
+            else if (!strcmp(argv[i], "no-lv3")) no_lv3 = true;
+            else if (!strcmp(argv[i], "no-basin")) no_basin = true;
             else if (!pr) pr = argv[i];
             else n_say = strtoull(argv[i], NULL, 10);
         }
-        run_say(argv[2], pr, n_say, k_beam);
+        run_say(argv[2], pr, n_say, k_beam, no_lv2, no_lv3, no_basin);
     }
     else if (argc >= 4 && argc <= 7 && !strcmp(argv[1], "play")) {
         size_t k_c = 4, m_r = 64;

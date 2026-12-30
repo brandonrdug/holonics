@@ -418,6 +418,7 @@ void simplex_compact(Simplex *s, size_t keep);
 /* Dissolve unpinned zero-recoil and unconfirmed singleton leaves (plus spelled_by_none dead leaves), keeping at least
  * `min_keep` vertices and never touching confirmed diverging leaves. Works on CPU and laid card. Returns vertices dissolved. */
 size_t simplex_condense(Simplex *s, size_t min_keep);
+size_t simplex_reap_dead_ports(Simplex *s, const bool *dead_sym, size_t dead_len);
 /* Deduplicate identical immutable outgoing edge rows into [0 .. ex_shared) with zero persistent
  * index overhead. Any subsequent mutation splits the modified vertex before updating (COW). */
 void simplex_share(Simplex *s);

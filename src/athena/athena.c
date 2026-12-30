@@ -385,12 +385,13 @@ void athena_weigh(Athena *a) {
             mp = &modal;
         }
         (void)holarchy_rebuild_cosets(&a->h, mp);
-        size_t coset_cap = (size_t)1 << (CHAR_BIT << 1);
+        size_t coset_cap = (size_t)1 << (CHAR_BIT + (1 << 1) + 1);
         if (a->budget && a->h.coset_m.n_v > coset_cap)
             simplex_compact(&a->h.coset_m, coset_cap);
         unit_age_train_hold(&a->unit_age);
     }
     joint_weigh(&a->joint);
+    if (a->budget) joint_compact(&a->joint);
     if (a->h.hold.grow_owed) hold_grow(&a->h.hold);
     if (a->h.res.enabled) resonance_rebuild(&a->h);
     if (!s->calibrated || !a->bulk || !a->h.n || a->bulk > s->heard) return;
@@ -521,12 +522,16 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
         if (a->rings.entry) a->rings.boundary = &h->lv[0].m;
     }
     if (a->budget && !a->dropped && !a->st.reading) {
-        size_t min_keep = (size_t)1 << (CHAR_BIT << 1);
-        size_t keep_target = h->lv[0].m.steps >> (CHAR_BIT - ((1 << 1) | 1));
+        size_t min_keep = (size_t)1 << (CHAR_BIT + (CHAR_BIT >> 1) + 1);
+        size_t keep_target = h->lv[0].m.steps >> (CHAR_BIT + (1 << 1));
         if (keep_target < min_keep) keep_target = min_keep;
         if (keep_target > a->budget) keep_target = a->budget;
+        bool did_c = holarchy_condense(h, min_keep) > 0;
         if (h->lv[0].m.n_v > keep_target) {
             holarchy_compact(h, keep_target);
+            did_c = true;
+        }
+        if (did_c) {
             steps_compact(&a->st);
             resonance_invalidate(&h->res);
         }
@@ -734,7 +739,7 @@ void athena_bound(Athena *a, size_t budget, size_t deep) {
         size_t share = budget / places >> 1 >> 1 >> 1;
         size_t deep_b = hold_places(budget);
         size_t cap_l = hold_product(deep_b, deep_b, "lend cap");
-        size_t arch_cap = (size_t)1 << (CHAR_BIT << 1);
+        size_t arch_cap = (size_t)1 << ((CHAR_BIT << 1) + 1);
         a->h.lend_most = share < cap_l ? share : cap_l;
         a->h.hold.window = a->h.stretch_most = a->h.lend_most << 1 << 1;
         a->h.hold.archive_room = (budget >> 1) < arch_cap ? (budget >> 1) : arch_cap;
@@ -799,14 +804,16 @@ size_t athena_say(Athena *a) {
     bool live = a->h.asking && a->h.res.enabled && !a->pins_suppressed && !a->h.rollout_probe;
     if (live) {
         if (a->pins_reset_gen != a->h.res.reset_gen) pin_stack_reset(&a->live_pins), a->pins_reset_gen = a->h.res.reset_gen;
-        if (a->live_pins.chiral_open && a->h.n && a->h.lv[0].m.n_ports) {
+        if (a->live_pins.chiral_open && a->h.res.live_ready && a->h.res.n_coarse_ops && a->h.n && a->h.lv[0].m.n_ports) {
             size_t np = a->h.lv[0].m.n_ports, *drv = nought(np + 1, sizeof *drv), sym = NONE;
             if (holarchy_probe_drive(&a->h, drv, np + 1) == np && pin_stack_apply_drive(&a->live_pins, a, drv, np)) {
-                size_t y = simplex_pick_of(&a->h.lv[0].m, drv, np);
-                sym = y < np ? a->h.lv[0].m.port_sym[y] : NONE;
+                size_t best_y = 0;
+                for (size_t p = 1; p < np; p++) if (drv[p] > drv[best_y]) best_y = p;
+                sym = drv[best_y] ? a->h.lv[0].m.port_sym[best_y] : NONE;
             }
             free(drv);
             if (sym != NONE) {
+                a->h.say_len = a->h.say_pos = 0, a->h.say_need_sep = false;
                 Choice ch = {.symbol = sym};
                 holarchy_clamp(&a->h, &ch);
                 pin_stack_observe(&a->live_pins, a, sym, true);

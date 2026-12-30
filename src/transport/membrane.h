@@ -149,11 +149,6 @@ size_t membrane_route(Membrane *m, const size_t *turn, word *out_feat, bool lear
 /* Ordered episode signature Psi(Phi) = (pooled sum, antisymmetric order moment), width m->ep_w. */
 void membrane_episode_encode(const Membrane *m, const word *turn_feats, size_t n_turns, word *out_ep);
 
-/* Observe a paired multi-turn sensory episode and multi-word symbolic passage.
- * `turns` is n_turns * (chart.times * chart.channels) sensory symbols; `words` is n_words symbol IDs. */
-void membrane_hear_episode(Membrane *m, const size_t *turns, size_t n_turns,
-                           const size_t *words, size_t n_words);
-
 /* Score a candidate symbolic unit against an unseen sensory episode (exact integer Ratio).
  * Optional `turn_feats` (n_turns * feat_w) enables tropical max-turn peak contact localization. */
 Ratio membrane_score_word(Membrane *m, const word *ep_feat, const size_t *protos,
@@ -167,9 +162,6 @@ void membrane_tilt_words(Membrane *m, const word *ep_feat, const size_t *protos,
 
 /* Symbolic -> Sensory prototype weights given a multi-word text prompt (nonnegative integer weights). */
 void membrane_tilt_protos(Membrane *m, const size_t *words, size_t n_words, size_t *proto_tilt_out);
-
-/* Read-only temporal sensory diffusion cost (millibits per turn) on an unseen multi-turn sensory sequence. */
-size_t membrane_seq_cost_mb(Membrane *m, const size_t *turns, size_t n_turns, size_t *unigram_mb_out);
 
 /* Export prototype co-occurrence for a spelled symbolic unit (feeds CosetAtlas modal_bits). */
 size_t membrane_word_modal(const Membrane *m, const unsigned char *bytes, size_t len,

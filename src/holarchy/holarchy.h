@@ -455,6 +455,8 @@ void holarchy_lay(Holarchy *h, Card *card);
 /* Every level's medium kept within bounds: the bottom to `keep` vertices where it holds more, each level above by the same share,
  * their coldest leaves let go (simplex_compact), brought back from the card for it and laid again. */
 void holarchy_compact(Holarchy *h, size_t keep);
+/* Dissolve strictly unconfirmed (V_N <= 1) and zero-recoil (slope_q == 0) leaves across every level (ReturnQuotient semelparity). */
+size_t holarchy_condense(Holarchy *h, size_t min_keep);
 void holarchy_share(Holarchy *h);
 /* The holarchy written to f between moments, and read back into one made as it was: hearing on from it is hearing on without it,
  * word for word. Every medium is brought back from the card for it and laid again; the knowers are the caller's to save. */

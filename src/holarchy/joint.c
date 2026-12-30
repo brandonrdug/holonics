@@ -59,7 +59,7 @@ typedef struct { size_t *name, name_len, alpha_id, kind, comp1, comp2, support; 
 typedef struct { size_t alpha_len, *sym, *val, *inv, *sym_to_val, *sym_to_idx, id_idx; bool has_ring, has_xor_only; } AlphaChart;
 typedef struct { size_t kind, out_s, in_s, sel1_s, sel2_s, width; bool split_sel; } PermLaw;
 typedef struct { size_t out_s, op_s, a_s, b_s, dst_s, arg1_s, arg2_s, a_src_s, b_src_s, alpha_id, fixed_comp, fixed_op; bool has_fixed_op, is_composed; size_t support; } AluBinding;
-typedef struct { size_t n_toks; JointSlot *slot; JointRec *rec; size_t n_rec, rec_cap, *rec_ord, rec_ord_cap; PermLaw *perm; size_t n_perm, perm_cap; AluBinding *alu; size_t n_alu, alu_cap, first_pred_slot, last_frame; bool has_law, has_tmpl, weighed; } JointSchema;
+typedef struct { size_t n_toks; JointSlot *slot; JointRec *rec; size_t n_rec, rec_cap, *rec_ord, rec_ord_cap; PermLaw *perm; size_t n_perm, perm_cap; AluBinding *alu; size_t n_alu, alu_cap, first_pred_slot, last_frame; bool has_law, has_tmpl, weighed, is_multi; } JointSchema;
 typedef struct { size_t kind, arg_idx, *bytes, len; } TmplPiece;
 typedef struct { size_t *op, op_len; TmplPiece *tail; size_t n_tail; } TmplBranch;
 typedef struct { bool *is_arg, *is_op; size_t **lit, *lit_len, n_pfx, op_idx, *arg_pos, n_args; TmplBranch *br; size_t n_br, br_cap; } TemplateLaw;
@@ -223,26 +223,37 @@ static JointPlace *place_at(JointBody *b, size_t p) {
     if (p >= b->n_place) { size_t need = p + 1; b->place = nought_for(b->place, &b->place_cap, need, sizeof *b->place); b->n_place = need; }
     return &b->place[p];
 }
-static size_t split_tokens(const size_t *buf, size_t len, size_t tok_sep, JointSpan **out, size_t *cap) {
+static bool buf_has_sym(const size_t *buf, size_t len, size_t sym) {
+    if (sym == NONE) return false;
+    for (size_t i = 0; i < len; i++) if (buf[i] == sym) return true;
+    return false;
+}
+static size_t split_tokens_sep(const size_t *buf, size_t len, size_t sep1, size_t sep2, JointSpan **out, size_t *cap) {
     size_t n = 0, i = 0;
     while (i < len) {
-        while (i < len && buf[i] == tok_sep) i++;
+        while (i < len && (buf[i] == sep1 || buf[i] == sep2)) i++;
         if (i == len) break;
-        size_t st = i; while (i < len && buf[i] != tok_sep) i++;
+        size_t st = i; while (i < len && buf[i] != sep1 && buf[i] != sep2) i++;
         *out = room_for(*out, cap, n + 1, sizeof **out), (*out)[n++] = (JointSpan){st, i - st};
     }
     return n;
 }
-static size_t split_tokens_into(const size_t *buf, size_t len, size_t tok_sep, JointSpan *out, size_t max_out) {
+static size_t split_tokens_sep_into(const size_t *buf, size_t len, size_t sep1, size_t sep2, JointSpan *out, size_t max_out) {
     size_t n = 0, i = 0;
     while (i < len) {
-        while (i < len && buf[i] == tok_sep) i++;
+        while (i < len && (buf[i] == sep1 || buf[i] == sep2)) i++;
         if (i == len) break;
-        size_t st = i; while (i < len && buf[i] != tok_sep) i++;
+        size_t st = i; while (i < len && buf[i] != sep1 && buf[i] != sep2) i++;
         if (n >= max_out) return NONE;
         out[n++] = (JointSpan){st, i - st};
     }
     return n;
+}
+static size_t split_tokens(const size_t *buf, size_t len, size_t tok_sep, JointSpan **out, size_t *cap) {
+    return split_tokens_sep(buf, len, tok_sep, tok_sep, out, cap);
+}
+static size_t split_tokens_into(const size_t *buf, size_t len, size_t tok_sep, JointSpan *out, size_t max_out) {
+    return split_tokens_sep_into(buf, len, tok_sep, tok_sep, out, max_out);
 }
 static void rebuild_law_first_sym(CoupledJoint *j) {
     JointBody *b = j->body; size_t K = j->kinds ? j->kinds : 1;
@@ -552,7 +563,7 @@ static void discover_delims(CoupledJoint *j) {
     }
     size_t min_rec_cnt = j->heard / act_div;
     if (min_rec_cnt < J_FOUR) min_rec_cnt = J_FOUR;
-    bool mixed_bin = b->ext_lane_binary != NULL || b->any_lane_binary;
+    bool mixed_bin = b->any_lane_binary;
     size_t best_rec = NONE, best_tok = NONE;
     /* 1. Multi-domain agreed binder: once two Holarchy cuts agree on primary rest & space, adopt
      * them directly (immune to rare UTF-8 lead octets like 0xF0 that have 100% follower concentration).
@@ -779,8 +790,8 @@ static size_t find_bind_pos(const size_t *tok, size_t tlen, size_t bind_sym) {
 /* ---- record ingestion & schema discovery ---------------------------------------------------- */
 
 static bool schema_match_record(const JointSchema *sc, const size_t *buf, const JointSpan *sp, size_t nt,
-                                size_t bind_sym, bool *flip_const) {
-    if (sc->n_toks != nt) return false;
+                                size_t bind_sym, bool multi, bool *flip_const) {
+    if (sc->n_toks != nt || sc->is_multi != multi) return false;
     size_t diff_non_kv = 0, exact_ok = 0;
     for (size_t t = 0; t < nt; t++) {
         const JointSlot *sl = &sc->slot[t];
@@ -839,16 +850,17 @@ static size_t schema_find_rec(const JointSchema *sc, const size_t *buf, size_t l
 static void ingest_record(CoupledJoint *j, const size_t *buf, size_t len) {
     JointBody *b = j->body;
     if (len < J_FOUR || b->rec_sep == NONE || b->tok_sep == NONE) return;
+    bool multi = buf_has_sym(buf, len, b->rec_sep);
     JointSpan sp_stack[J_PLACE_BUF_CAP], *sp = sp_stack;
-    size_t cap = 0, nt = split_tokens_into(buf, len, b->tok_sep, sp_stack, J_PLACE_BUF_CAP);
-    if (nt == NONE) nt = split_tokens(buf, len, b->tok_sep, &sp, &cap);
+    size_t cap = 0, nt = split_tokens_sep_into(buf, len, b->tok_sep, multi ? b->rec_sep : b->tok_sep, sp_stack, J_PLACE_BUF_CAP);
+    if (nt == NONE) nt = split_tokens_sep(buf, len, b->tok_sep, multi ? b->rec_sep : b->tok_sep, &sp, &cap);
     if (nt < J_SCHEMA_CAP && nt >= J_TWO) {
         size_t match = NONE;
         bool flip = false;
         for (size_t s = 0; s < b->n_schema; s++) {
-            if (b->sc_nt[s] != nt) continue;
+            if (b->sc_nt[s] != nt || b->schema[s].is_multi != multi) continue;
             bool fl = false;
-            if (schema_match_record(&b->schema[s], buf, sp, nt, b->bind_sym, &fl)) {
+            if (schema_match_record(&b->schema[s], buf, sp, nt, b->bind_sym, multi, &fl)) {
                 /* Prefer exact const match over flipping an existing const slot. */
                 if (!fl) { match = s, flip = false; break; }
                 if (match == NONE) match = s, flip = true;
@@ -877,11 +889,15 @@ static void ingest_record(CoupledJoint *j, const size_t *buf, size_t len) {
         }
         if (match == NONE) {
             /* Solve-et-Coagula schema economy: protect live algebraic/template laws (has_law || has_tmpl)
-             * and dissolve transient non-law scaffolds (singletons first, then oldest LRU frame). */
-            if (b->n_schema >= J_SCHEMA_CAP) {
+             * and cap multi-line template scaffolds to J_SCHEMA_CAP/4 so they never evict single-line laws. */
+            size_t n_multi = 0;
+            if (multi) for (size_t s = 0; s < b->n_schema; s++) n_multi += b->schema[s].is_multi;
+            bool cap_hit = b->n_schema >= J_SCHEMA_CAP || (multi && n_multi >= (J_SCHEMA_CAP >> J_TWO));
+            if (cap_hit) {
                 size_t vic = NONE;
                 for (size_t s = 0; s < b->n_schema; s++) {
                     if (b->schema[s].has_law || b->schema[s].has_tmpl) continue;
+                    if (multi && n_multi >= (J_SCHEMA_CAP >> J_TWO) && !b->schema[s].is_multi) continue;
                     bool v_low = vic != NONE && b->schema[vic].n_rec < J_MIN_SUPPORT;
                     bool s_low = b->schema[s].n_rec < J_MIN_SUPPORT;
                     if (vic == NONE || (s_low && !v_low) ||
@@ -898,6 +914,7 @@ static void ingest_record(CoupledJoint *j, const size_t *buf, size_t len) {
             JointSchema *sc = &b->schema[match];
             b->sc_nt[match] = nt;
             sc->n_toks = nt;
+            sc->is_multi = multi;
             sc->slot = nought(nt, sizeof *sc->slot);
             sc->first_pred_slot = NONE;
             sc->last_frame = j->frames;
@@ -949,8 +966,7 @@ static void ingest_record(CoupledJoint *j, const size_t *buf, size_t len) {
             }
         }
         /* Semelparous frame condensation: bound raw sc->rec hoarding only after joint_weigh has weighed sc. */
-        size_t rec_lim = (sc->has_law || sc->has_tmpl) ? (J_BYTE_KINDS << 1)
-                       : sc->weighed ? J_BYTE_KINDS : J_REC_CAP;
+        size_t rec_lim = (sc->has_law || sc->has_tmpl || sc->weighed) ? (J_BYTE_KINDS << 1) : J_REC_CAP;
         if (sc->n_rec < rec_lim) {
             bool found = false;
             size_t ins = schema_find_rec(sc, buf, len, &found);
@@ -3039,22 +3055,22 @@ void joint_weigh(CoupledJoint *j) {
     b->dirty = false;
     body_clear_laws(b);
 
-    /* Phase 1: discover atomic 1-byte positional permutations & single-op ALU/group laws. */
-    for (size_t s = 0; s < b->n_schema; s++) discover_moves_single(b, &b->schema[s], false);
-    for (size_t s = 0; s < b->n_schema; s++) discover_alu_single(j, &b->schema[s]);
+    /* Phase 1: discover atomic 1-byte positional permutations & single-op ALU/group laws (single-line schemas only). */
+    for (size_t s = 0; s < b->n_schema; s++) if (!b->schema[s].is_multi) discover_moves_single(b, &b->schema[s], false);
+    for (size_t s = 0; s < b->n_schema; s++) if (!b->schema[s].is_multi) discover_alu_single(j, &b->schema[s]);
 
     /* Phase 2: compose 2-move direct/trace permutations & 2-op direct/trace ALU laws, then multi-byte moves. */
-    for (size_t s = 0; s < b->n_schema; s++) discover_moves_composed(b, &b->schema[s]);
-    for (size_t s = 0; s < b->n_schema; s++) discover_moves_single(b, &b->schema[s], true);
-    for (size_t s = 0; s < b->n_schema; s++) discover_alu_direct_composed(b, &b->schema[s]);
-    for (size_t s = 0; s < b->n_schema; s++) discover_alu_trace(b, &b->schema[s]);
+    for (size_t s = 0; s < b->n_schema; s++) if (!b->schema[s].is_multi) discover_moves_composed(b, &b->schema[s]);
+    for (size_t s = 0; s < b->n_schema; s++) if (!b->schema[s].is_multi) discover_moves_single(b, &b->schema[s], true);
+    for (size_t s = 0; s < b->n_schema; s++) if (!b->schema[s].is_multi) discover_alu_direct_composed(b, &b->schema[s]);
+    for (size_t s = 0; s < b->n_schema; s++) if (!b->schema[s].is_multi) discover_alu_trace(b, &b->schema[s]);
     discover_templates(j);
 
     /* Compute earliest predicted slot & update summary counters. */
     size_t lp = 0, la = 0, lac = 0;
     for (size_t s = 0; s < b->n_schema; s++) {
         JointSchema *sc = &b->schema[s];
-        if (sc->n_rec >= J_BYTE_KINDS) sc->weighed = true;
+        if (sc->n_rec >= (J_BYTE_KINDS << 1)) sc->weighed = true;
         if (!sc->has_law) continue;
         size_t first = NONE;
         for (size_t p = 0; p < sc->n_perm; p++) {
@@ -3074,6 +3090,25 @@ void joint_weigh(CoupledJoint *j) {
     b->bind_settled = la > 0 || (b->bind_sym != NONE && b->bind_kv_recs[b->bind_sym] >= J_MIN_SUPPORT);
     j->settled = (lp + la + lac + b->n_tmpl + b->bp_n_rules) > 0;
     rebuild_law_first_sym(j);
+}
+
+void joint_compact(CoupledJoint *j) {
+    if (!j || !j->body) return;
+    JointBody *b = j->body;
+    for (size_t s = 0; s < b->n_schema; s++) {
+        JointSchema *sc = &b->schema[s];
+        if (sc->has_law || sc->has_tmpl || !sc->n_rec) continue;
+        for (size_t r = 0; r < sc->n_rec; r++) rec_free(&sc->rec[r]);
+        free(sc->rec), free(sc->rec_ord);
+        sc->rec = NULL, sc->rec_ord = NULL, sc->n_rec = sc->rec_cap = sc->rec_ord_cap = 0;
+    }
+    if (b->n_place > b->cur_place + 1) {
+        for (size_t p = b->cur_place + 1; p < b->n_place; p++) {
+            free(b->place[p].buf), free(b->place[p].prev_buf), free(b->place[p].prev2_buf);
+            b->place[p] = (JointPlace){0};
+        }
+        b->n_place = b->cur_place + 1;
+    }
 }
 
 static void joint_enter_cb(void *self, size_t place) {
@@ -3451,7 +3486,7 @@ static void joint_finish_rec(CoupledJoint *j, JointPlace *pl, bool learn) {
                 }
             }
             ingest_with_prev(j, pl, pl_cbuf(pl), pl->len);
-            size_t wmask = j->frames < (J_RAW_CAP << J_FOUR) ? (J_RAW_CAP - 1) : ((J_RAW_CAP << J_FOUR) - 1);
+            size_t wmask = j->frames < (J_RAW_CAP << J_FOUR) ? (J_RAW_CAP - 1) : ((J_RAW_CAP << J_TWO) - 1);
             if (b->dirty && (!(j->frames & (j->frames - 1)) || !(j->frames & wmask) ||
                              (j->frames <= (J_FOUR << J_TWO) && !(j->frames & J_TWO)))) joint_weigh(j);
         } else {
@@ -3573,9 +3608,6 @@ void joint_set_lane_binary(CoupledJoint *j, const bool *lane_binary, size_t n_pl
     if (!j || !j->body) return;
     j->body->ext_lane_binary = lane_binary;
     j->body->ext_lane_binary_n = lane_binary ? n_places : 0;
-}
-bool joint_is_binary(const CoupledJoint *j) {
-    return j && j->body && (j->body->binary_skip || j->body->any_lane_binary);
 }
 Knower joint_knower(CoupledJoint *j) {
     return (Knower){.self = j, .hear = joint_hear_cb, .follow = joint_follow_cb, .rest = joint_rest_cb,
@@ -3732,9 +3764,11 @@ void joint_io(Io *io, CoupledJoint *j) {
             io_fixed(io, &rc->tok, sc->n_toks, sizeof *rc->tok);
         }
         if (!io->out) {
+            sc->is_multi = false;
             for (size_t r = 0; r < sc->n_rec; r++) {
                 bool found = false;
                 const JointRec *rc = &sc->rec[r];
+                if (!sc->is_multi && buf_has_sym(rc->bytes, rc->bytes_len, b->rec_sep)) sc->is_multi = true;
                 size_t lo = 0, hi = r;
                 while (lo < hi) {
                     size_t mid = lo + ((hi - lo) >> 1);

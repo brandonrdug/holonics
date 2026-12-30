@@ -193,7 +193,6 @@ typedef struct {
     size_t ground;
     bool ready;
 } Crossing;
-void hold_locale(Hold *h);
 void locale_observe(const Hold *h, Crossing *c, size_t u);
 void locale_read(const Hold *h, Crossing *c);
 size_t contact_degree(ContactCounts a);

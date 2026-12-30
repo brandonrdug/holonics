@@ -1490,8 +1490,8 @@ static void res_collect_upper(Holarchy *h, size_t pending_u, bool sep_only, bool
             uc->level = RES_PAIR, uc->lv2_scale = sc2, memcpy(uc->cur_node, live_cur, sizeof live_cur);
             if (cur1 != NONE) {
                 uc->cur_node[1] = cur1, (void)simplex_visit_after(up2, NONE, false, false, up_collect_cb, uc);
-                if (cur1 && L1->runs.node[cur1].n != NONE) uc->cur_node[1] = 0, (void)simplex_visit_after(up2, L1->runs.node[cur1].n, false, false, up_collect_cb, uc);
-            } else if (at1 && L1->runs.node[at1].n != NONE)
+                if (cur1 && L1->runs.node[cur1].n < L1->n_units) uc->cur_node[1] = 0, (void)simplex_visit_after(up2, L1->runs.node[cur1].n, false, false, up_collect_cb, uc);
+            } else if (at1 && L1->runs.node[at1].n < L1->n_units)
                 uc->cur_node[1] = p_node != NONE ? p_node : 0, (void)simplex_visit_after(up2, L1->runs.node[at1].n, false, false, up_collect_cb, uc);
         }
     }
@@ -1505,9 +1505,9 @@ static void res_collect_upper(Holarchy *h, size_t pending_u, bool sep_only, bool
         uc->cur_node[1] = cur1 != NONE ? cur1 : (p_node != NONE ? p_node : 0);
         size_t at_prev = live_cur[lv - 1];
         (void)simplex_visit_after(upl, NONE, false, false, up_collect_cb, uc);
-        if (at_prev && h->lv[lv - 1].runs.node[at_prev].n != NONE)
+        if (at_prev && h->lv[lv - 1].runs.node[at_prev].n < h->lv[lv - 1].n_units)
             uc->cur_node[lv - 1] = 0, (void)simplex_visit_after(upl, h->lv[lv - 1].runs.node[at_prev].n, false, false, up_collect_cb, uc);
-        if (lv == RES_TRIPLE && at1 && h->lv[1].runs.node[at1].n != NONE) {
+        if (lv == RES_TRIPLE && at1 && h->lv[1].runs.node[at1].n < h->lv[1].n_units) {
             size_t at2_adv = runs_find(&h->lv[RES_PAIR].runs, at_prev, h->lv[1].runs.node[at1].n);
             if (at2_adv != NONE) uc->cur_node[RES_PAIR] = at2_adv, uc->cur_node[1] = p_node != NONE ? p_node : 0, (void)simplex_visit_after(upl, NONE, false, false, up_collect_cb, uc);
         }
@@ -1524,6 +1524,11 @@ static void res_collect_upper(Holarchy *h, size_t pending_u, bool sep_only, bool
         r->n_chords = wk, r->chord_last_ep_len = r->ep_len, r->chord_last_unit = r->ep_len ? r->ep_units[r->ep_len - 1] : NONE;
     }
     if (sep_only) return;
+    if (pending_u != NONE && pending_u != r->idle_unit && (unit_is_sep(h, pending_u) || unit_is_rest(h, pending_u))) {
+        ResWide idle_c = 0;
+        for (size_t i = 0; i < uc->ord_n; i++) if (uc->ord_u[i] == r->idle_unit) idle_c += uc->ord_c[i];
+        if (idle_c && (idle_c << 1) >= uc->ord_tot) return;
+    }
     for (size_t j = 0; r->n_anchors && last_u != NONE && j < r->n_anchors; j++) {
         size_t nxt = r->anchor_next[j];
         if (r->anchors[j] == last_u && nxt != NONE && nxt != last_u && nxt != r->idle_unit && nxt < L->n_units && L->unit_node[nxt] && !ep_closes_cycle(r->ep_units, r->ep_len, nxt))
@@ -1611,6 +1616,32 @@ static bool flock_fuse(const size_t *cand, size_t k_cand, const size_t *base, si
 }
 static void trace_stage(const Simplex *s, size_t stage, const size_t *d) { if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, stage, d); }
 
+/* SparseChordTower §5: suppress any zero-tension repeated content bigram or recent non-function echo. */
+static bool ep_has_content_bigram(const Holarchy *h, const FiberedResonance *r, size_t prev_c, size_t next_c) {
+    if (prev_c == NONE || next_c == NONE || !r->ep_len) return false;
+    size_t prev_seen = NONE;
+    for (size_t i = 0; i < r->ep_len; i++) {
+        size_t eu = r->ep_units[i];
+        if (eu == r->idle_unit || unit_is_sep(h, eu) || unit_is_rest(h, eu)) continue;
+        if (prev_seen == prev_c && eu == next_c) return true;
+        prev_seen = eu;
+    }
+    return false;
+}
+static bool ep_recent_rare_echo(const Holarchy *h, const FiberedResonance *r, size_t u) {
+    size_t rare_th = h->units / (SPAN_PLACES << 1);
+    if (!rare_th) rare_th = 1;
+    if (res_unit_count(h, u) > rare_th) return false;
+    size_t seen_c = 0;
+    for (size_t i = r->ep_len; i-- > 0 && seen_c < (CHAR_BIT << 1); ) {
+        size_t eu = r->ep_units[i];
+        if (eu == r->idle_unit || unit_is_sep(h, eu) || unit_is_rest(h, eu)) continue;
+        if (eu == u) return true;
+        seen_c++;
+    }
+    return false;
+}
+
 /* Whole-unit candidate proposal for unified holarchy_say() emission. */
 static size_t res_filter_proposed(const Holarchy *h, bool sep_only, const UpCollect *uc,
                                    size_t *out_u, size_t *out_w, size_t cap, bool *had_non_echo) {
@@ -1637,13 +1668,21 @@ static size_t res_filter_proposed(const Holarchy *h, bool sep_only, const UpColl
         if (eu != r->idle_unit && !unit_is_sep(h, eu) && !unit_is_rest(h, eu)) { last_content_u = eu; break; }
     }
     res_macro_peaks(r, &kc, &kp);
-    bool locked = !sep_only && res_macro_locked(r, kp);
+    bool locked = !r->ablate_basin && res_macro_locked(r, kp);
     size_t keep_u[SPAN_PLACES << 1], keep_w[SPAN_PLACES << 1], nk = 0, fb_u[SPAN_PLACES << 1], fb_w[SPAN_PLACES << 1], nfb = 0;
     for (size_t i = 0; i < nm; i++) {
         size_t u = mu[i], w = mw[i];
-        if (sep_only || unit_is_sep(h, u) || unit_is_rest(h, u)) { keep_u[nk] = u, keep_w[nk] = w, nk++; continue; }
-        bool echo = (u == last_content_u) || ep_closes_cycle(r->ep_units, r->ep_len, u);
-        bool out_basin = locked && macro_sheet_factor(r, u, W) < (one_q >> RES_PAIR);
+        bool is_sep = unit_is_sep(h, u) || unit_is_rest(h, u);
+        if (u == r->idle_unit) { keep_u[nk] = u, keep_w[nk] = w, nk++; continue; }
+        if (is_sep) {
+            bool sep_out = locked && macro_sheet_factor(r, u, W) < (one_q >> 1);
+            if (!sep_out) keep_u[nk] = u, keep_w[nk] = w, nk++;
+            else fb_u[nfb] = u, fb_w[nfb] = (w >> (CHAR_BIT >> 1)) ? (w >> (CHAR_BIT >> 1)) : 1, nfb++;
+            continue;
+        }
+        bool echo = (u == last_content_u) || ep_closes_cycle(r->ep_units, r->ep_len, u) ||
+                    ep_has_content_bigram(h, r, last_content_u, u) || ep_recent_rare_echo(h, r, u);
+        bool out_basin = locked && macro_sheet_factor(r, u, W) < (one_q >> 1);
         if (!echo && !out_basin) keep_u[nk] = u, keep_w[nk] = w, nk++;
         else if (!echo) fb_u[nfb] = u, fb_w[nfb] = (w >> (CHAR_BIT >> 1)) ? (w >> (CHAR_BIT >> 1)) : 1, nfb++;
     }
@@ -1669,13 +1708,26 @@ size_t resonance_propose_units(Holarchy *h, size_t pending_u, bool sep_only, siz
         UpCollect uc = {.wave = W, .ord_u = ou, .ord_c = oc, .ord_k = ok, .ord_cap = ucap, .str_u = su, .str_c = sc, .str_k = sk, .str_cap = ucap};
         res_collect_upper(h, pending_u, sep_only, false, d1, &uc);
         uc.last_u = pending_u;
-        if (!sep_only && (uc.ord_n || uc.str_n)) {
+        if (uc.ord_n || uc.str_n) {
+            /* Preserve exact L1 separator-vs-content balance: rescale content pool mean to pre-scale sum. */
+            ResWide pre_ord = 0, pre_str = 0;
+            for (size_t i = 0; i < uc.ord_n; i++) if (uc.ord_u[i] != r->idle_unit) pre_ord += uc.ord_c[i];
+            for (size_t i = 0; i < uc.str_n; i++) if (uc.str_u[i] != r->idle_unit) pre_str += uc.str_c[i];
             size_t *act_b = NULL, *act_w = NULL;
             ResWide act_sum = 0;
             size_t n_act = res_gather_active_sheets(h, W, &act_b, &act_w, &act_sum);
             if ((n_act && act_sum) || r->n_macro > 1) {
                 res_scale_pool(h, uc.ord_u, uc.ord_c, uc.ord_n, act_b, act_w, n_act, act_sum, W);
                 res_scale_pool(h, uc.str_u, uc.str_c, uc.str_n, act_b, act_w, n_act, act_sum, W);
+                ResWide post_ord = 0, post_str = 0;
+                for (size_t i = 0; i < uc.ord_n; i++) if (uc.ord_u[i] != r->idle_unit) post_ord += uc.ord_c[i];
+                for (size_t i = 0; i < uc.str_n; i++) if (uc.str_u[i] != r->idle_unit) post_str += uc.str_c[i];
+                if (pre_ord && post_ord > pre_ord)
+                    for (size_t i = 0; i < uc.ord_n; i++)
+                        if (uc.ord_u[i] != r->idle_unit) { size_t nv = (size_t)(((ResWide)uc.ord_c[i] * pre_ord) / post_ord); uc.ord_c[i] = nv ? nv : 1; }
+                if (pre_str && post_str > pre_str)
+                    for (size_t i = 0; i < uc.str_n; i++)
+                        if (uc.str_u[i] != r->idle_unit) { size_t nv = (size_t)(((ResWide)uc.str_c[i] * pre_str) / post_str); uc.str_c[i] = nv ? nv : 1; }
             }
         }
         bool had = false;

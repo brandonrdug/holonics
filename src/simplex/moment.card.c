@@ -155,7 +155,7 @@ static bool shallower(MomentOps o, size_t a, size_t b) {
 
 static size_t tube_index(MomentOps o, size_t v) { /* v's class's tube in the table */
     size_t pn = places_of(V(v, M_N)), pt = places_of(EC(V(v, M_EDGES) + V(v, M_TOP))), pd = places_of(V(v, M_DEPTH));
-    size_t t = V(v, M_EDGE_LEN);
+    size_t el = V(v, M_EDGE_LEN), t = o.unified ? places_of(el) : el;
     if (pn >= o.tube_p || pt >= o.tube_p || pd >= o.tube_d) CARD_STOP();
     const size_t *row = at(o.tube_row) + (((pd * o.tube_p + pt) * o.tube_p + pn) << 1);
     if (t >= row[1]) CARD_STOP();
@@ -1076,7 +1076,8 @@ KERNEL simplex_compact_edges(MomentOps o) {
         if (EC(off + j) > EC(off + top) || (EC(off + j) == EC(off + top) && EP(off + j) < EP(off + top))) top = j;
     vput(o, v, M_N, V(v, M_N) - counts), vput(o, v, M_EDGE_LEN, kept), vput(o, v, M_SORTED, in_order), vput(o, v, M_TOP, top);
     size_t pn = places_of(V(v, M_N)), pt = places_of(kept ? EC(off + top) : 0), pd = places_of(dep), w = (pd * o.tube_p + pt) * o.tube_p + pn;
-    if (kept >= at(o.tube_row)[(w << 1) + 1]) MAX(&at(o.tube_need)[w], kept + 1), OR(&at(o.lists)[L_GROW], 1); /* its class's row
+    size_t kt = o.unified ? places_of(kept) : kept;
+    if (kt >= at(o.tube_row)[(w << 1) + 1]) MAX(&at(o.tube_need)[w], kt + 1), OR(&at(o.lists)[L_GROW], 1); /* its class's row
                                                                                                           * long enough for it */
     for (size_t j = 0; j < in_order; j++) eset(o, off + j, X_SUM, EC(off + j));
     for (size_t j = 1; j <= in_order; j++) /* each node's sum into its parent's, the lowest first */
@@ -1597,8 +1598,8 @@ KERNEL simplex_moment_touched(MomentOps o) {
     size_t v = counted_v(o)[t], off = V(v, M_EDGES), len = V(v, M_EDGE_LEN);
     size_t pn = places_of(V(v, M_N)), pt = places_of(EC(off + V(v, M_TOP))), pd = places_of(V(v, M_DEPTH));
     if (pn >= o.tube_p || pt >= o.tube_p || pd >= o.tube_d) CARD_STOP();
-    size_t w = (pd * o.tube_p + pt) * o.tube_p + pn;
-    if (len >= at(o.tube_row)[(w << 1) + 1]) MAX(&at(o.tube_need)[w], len + 1), OR(&at(o.lists)[L_GROW], 1);
+    size_t w = (pd * o.tube_p + pt) * o.tube_p + pn, lt = o.unified ? places_of(len) : len;
+    if (lt >= at(o.tube_row)[(w << 1) + 1]) MAX(&at(o.tube_need)[w], lt + 1), OR(&at(o.lists)[L_GROW], 1);
 }
 
 /* Lane k: place k's active vertices laid end to end from pack_at[k], for the processor to read (contexts). */
