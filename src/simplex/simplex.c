@@ -3229,6 +3229,7 @@ static void lanes_room(Simplex *s, size_t n) {
     Laid *L = &s->laid;
     MomentOps *o = &L->o;
     if (n <= L->lanes && L->lane_cap == o->cap) return;
+    grow_drain(s);
     if (n < L->lanes) n = L->lanes;
     lanes_retire(L);
     size_t lanes = room_past(n), path = product(lanes, o->cap + 1, "the lanes' room"), asks = product(lanes, o->cap + 1 + 1, "the lanes' room");

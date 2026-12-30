@@ -113,6 +113,9 @@ static void pair_shl(Pair *dst, const Pair *src, size_t k) {
     *dst = t;
 }
 
+static Way pair_cmp(const Pair *a, const Pair *b);
+Way chart_pair_order(const Pair *a, const Pair *b) { return pair_cmp(a, b); }
+
 static Way pair_cmp(const Pair *a, const Pair *b) {
     Count lhs = {0}, rhs = {0};
     count_add(&lhs, &a->fore, &b->back);

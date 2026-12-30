@@ -93,6 +93,7 @@ typedef struct Athena {
     PinStack live_pins; /* Epoch 3.2: live in-episode pivot deposition (InversionCascade.lean) */
     size_t pins_reset_gen;
     bool pins_suppressed;
+    size_t last_grow_moment;
 } Athena;
 
 void athena_mem_snap_begin(Athena *a);

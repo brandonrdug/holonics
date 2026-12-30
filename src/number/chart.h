@@ -49,6 +49,7 @@ void signed_dyadic_copy(SignedDyadic *dst, const SignedDyadic *src);
 void signed_dyadic_point(SignedDyadic *out, const Pair *p, GrainShift g);
 void signed_dyadic_neg(SignedDyadic *out, const SignedDyadic *x);
 void signed_dyadic_coarsen(SignedDyadic *out, const SignedDyadic *x, GrainShift target);
+Way chart_pair_order(const Pair *a, const Pair *b);
 EncOrder signed_dyadic_order(const SignedDyadic *a, const SignedDyadic *b);
 void signed_dyadic_add(SignedDyadic *out, const SignedDyadic *a, const SignedDyadic *b, GrainShift g);
 void signed_dyadic_sub(SignedDyadic *out, const SignedDyadic *a, const SignedDyadic *b, GrainShift g);

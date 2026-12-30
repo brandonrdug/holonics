@@ -748,7 +748,7 @@ void athena_bound(Athena *a, size_t budget, size_t deep) {
 
 void athena_hear(Athena *a, size_t symbol) {
     if (a->line && a->st.rest_sym == NONE) a->st.rest_sym = a->line;
-    Card *laid = (a->h.asking && a->h.n && a->h.lv[0].m.laid.card) ? a->h.lv[0].m.laid.card : NULL;
+    Card *laid = (a->h.asking && a->h.n && a->h.lv[0].m.laid.parent_card) ? a->h.lv[0].m.laid.parent_card : NULL;
     if (laid) holarchy_lay(&a->h, NULL);
     holarchy_hear(&a->h, symbol);
     if (a->h.asking && a->h.res.enabled && !a->pins_suppressed && !a->h.rollout_probe) {
@@ -759,7 +759,7 @@ void athena_hear(Athena *a, size_t symbol) {
 }
 
 size_t athena_say(Athena *a) {
-    Card *laid = (a->h.n && a->h.lv[0].m.laid.card) ? a->h.lv[0].m.laid.card : NULL;
+    Card *laid = (a->h.n && a->h.lv[0].m.laid.parent_card) ? a->h.lv[0].m.laid.parent_card : NULL;
     if (laid) holarchy_lay(&a->h, NULL);
     bool live = a->h.asking && a->h.res.enabled && !a->pins_suppressed && !a->h.rollout_probe;
     if (live) {

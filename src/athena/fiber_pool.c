@@ -366,9 +366,15 @@ bool athena_economy_step(Athena *a) {
     }
     if (compacted) steps_compact(&a->st), resonance_invalidate(&a->h.res);
     compact_membrane_step(a);
-    if (!a->made.bare && (!h->lv[h->n - 1].m.laid.card || !(h->lv[0].m.moments & (((size_t)1 << CHAR_BIT) - 1))) && holarchy_maybe_grow(h, a->budget)) {
-        a->made.levels = h->n;
-        if (a->rings.entry) a->rings.boundary = &h->lv[0].m;
+    size_t m0_now = h->lv[0].m.moments;
+    bool grow_due = !h->lv[h->n - 1].m.laid.card || m0_now < a->last_grow_moment ||
+                    (m0_now - a->last_grow_moment) >= ((size_t)1 << CHAR_BIT);
+    if (!a->made.bare && grow_due) {
+        a->last_grow_moment = m0_now;
+        if (holarchy_maybe_grow(h, a->budget)) {
+            a->made.levels = h->n;
+            if (a->rings.entry) a->rings.boundary = &h->lv[0].m;
+        }
     }
     if ((a->reg.settled || a->reg.any) && a->reg.rest && a->reg.kinds) {
         size_t K = a->reg.kinds;
@@ -1512,6 +1518,7 @@ static void runs_undo_rollback(RunsUndo *u, Holarchy *h) {
         free(e->old_kids), free(e->old_syms);
         e->old_kids = e->old_syms = NULL;
     }
+    holarchy_bump_spell_cache(h);
 }
 
 static void runs_undo_free(RunsUndo *u) {

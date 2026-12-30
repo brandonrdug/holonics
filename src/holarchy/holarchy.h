@@ -120,6 +120,7 @@ typedef struct Holarchy {
     Level *lv;
     size_t n, cap;
     size_t spelling_epoch;             /* invalidates ephemeral port addresses across compaction */
+    size_t spell_cache_uid;            /* unserialized process-unique token invalidating TLS unit_spell cache */
     struct Registers *binder;          /* the binder knowing her letters (holarchy_registers), which reads her medium's counts */
     size_t *cut0;                      /* level 0's cut, the separators the binder's last two cuts agree on as the moment began: by
                                         * symbol below n_cut0, CUT_SEP where a run ends before and after it, CUT_WORD where it does
@@ -215,6 +216,7 @@ const size_t *locale_offer(Holarchy *h, size_t edge);
 bool locale_veto_drive(Holarchy *h, size_t *drive, size_t np);
 
 void holarchy_init(Holarchy *h, size_t levels);
+void holarchy_bump_spell_cache(Holarchy *h);
 void holarchy_free(Holarchy *h);
 size_t holarchy_rebuild_cosets(Holarchy *h, const CosetModalFeed *modal);
 size_t holarchy_unit_coset(const void *of, size_t unit);

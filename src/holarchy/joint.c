@@ -129,6 +129,8 @@ static void tmpl_free(TemplateLaw *tl) {
     }
     free(tl->br), *tl = (TemplateLaw){0};
 }
+static _Atomic size_t e33_bp_uid;
+static _Atomic size_t e33_tmpl_uid;
 static void bp_free_blocks(JointBody *b) {
     for (size_t k = 0; k < CHAR_BIT; k++) block_free(&b->bp_eq[k]), block_free(&b->bp_ne[k]), block_free(&b->bp_x_eq[k]), block_free(&b->bp_x_ne[k]);
     for (size_t nh = 0; nh < J_TWO; nh++) block_free(&b->bp_nib_hit[nh]), block_free(&b->bp_nib_miss[nh]);
@@ -142,7 +144,6 @@ static void bp_free_blocks(JointBody *b) {
     memset(b->bp_rule, 0, sizeof b->bp_rule), memset(b->bp_x_rule, 0, sizeof b->bp_x_rule), memset(b->bp_nib_rule, 0, sizeof b->bp_nib_rule);
     memset(b->bp_bit_one, 0, sizeof b->bp_bit_one);
     b->bp_seen = b->bp_n_rules = 0, b->bp_dirty = b->bp_acc_dirty = false;
-    static _Atomic size_t e33_bp_uid;
     b->bp_weigh_gen = ++e33_bp_uid;
 }
 
@@ -169,6 +170,7 @@ static void body_clear_laws(JointBody *b) {
     b->tmpl_min_op_idx = NONE, b->tmpl_multi_max_op_idx = 0;
     memset(b->tmpl_multi_late_off, 0, sizeof b->tmpl_multi_late_off);
     memset(b->tmpl_sep_mask, 0, sizeof b->tmpl_sep_mask);
+    b->tmpl_gen = ++e33_tmpl_uid;
 }
 static void body_clear_schemas(JointBody *b) {
     body_clear_laws(b);
@@ -449,7 +451,6 @@ static void rebuild_law_first_sym(CoupledJoint *j) {
             b->tmpl_op_hits[sp->off + sp->len++] = (TmplOpHit){i, br};
         }
     }
-    static _Atomic size_t e33_tmpl_uid;
     b->tmpl_gen = ++e33_tmpl_uid;
 }
 
@@ -2490,7 +2491,6 @@ static void bp_weigh(CoupledJoint *j) {
         block_free(&tot); if (b->bp_nib_rule[nh].active) n_act++;
     }
     b->bp_n_rules = n_act, b->bp_dirty = false;
-    static _Atomic size_t e33_bp_uid;
     b->bp_weigh_gen = ++e33_bp_uid;
     if (n_act) j->settled = true;
 }
@@ -3239,6 +3239,7 @@ void joint_io(Io *io, CoupledJoint *j) {
     }
     if (!io->out) bp_free_blocks(b);
     joint_io_ext(io, j);
+    if (!io->out) b->bp_weigh_gen = ++e33_bp_uid;
     if (!io->out && b->raw_done && b->n_schema) {
         bool was_dirty = b->dirty, was_bp_dirty = b->bp_dirty, was_settled = j->settled;
         size_t lp = j->laws_perm, la = j->laws_alu, lac = j->laws_action;

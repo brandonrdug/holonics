@@ -1442,7 +1442,8 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
         r->n_rel_eps = w_ep, r->rel_pool_n = w_pos, init_rel = w_ep;
     }
     bool *seen_rel = init_rel ? nought(init_rel, sizeof *seen_rel) : NULL;
-    size_t p_cap0 = n_places > 1 ? (max_rel_eps / n_places) : max_rel_eps;
+    size_t cap_ref = max_rel_eps > dcap ? max_rel_eps : dcap;
+    size_t p_cap0 = n_places > 1 ? (cap_ref / n_places) : cap_ref;
     enum : size_t { LIVE_MIN_PLACE_EPS = 4 }; if (p_cap0 < LIVE_MIN_PLACE_EPS) p_cap0 = LIVE_MIN_PLACE_EPS;
     for (size_t sweep = 0; sweep < (1 + 1) && bc.rel_done < max_rel_eps; sweep++) {
         size_t per_place_cap = sweep ? max_rel_eps : p_cap0;
@@ -2512,10 +2513,11 @@ static void res_scale_pool(const Holarchy *h, size_t *us, size_t *cs, size_t n,
  * strictly positive support on mask[p] != 0). */
 static void res_logchart_tilt(const size_t *cons, const size_t *p0, const size_t *p_glob,
                               const size_t *mask, size_t np, size_t wave, size_t *out) {
-    const GrainShift g = grain_shift(HOLD_FRACTION - (HOLD_FRACTION >> (1 + 1)));
-    const GrainShift g_tail = grain_shift(HOLD_FRACTION >> 1);
+    const GrainShift g = grain_shift(HOLD_FRACTION);
     SignedDyadic *sc = nought(np, sizeof *sc);
     bool *has = nought(np, sizeof *has);
+    bool *is_tail = nought(np, sizeof *is_tail);
+    Count lead_num = {0}, lead_den = {0};
     size_t lead = NONE;
     for (size_t p = 0; p < np; p++) {
         if (!mask[p]) continue;
@@ -2526,23 +2528,33 @@ static void res_logchart_tilt(const size_t *cons, const size_t *p0, const size_t
         if (p0[p] != p_glob[p]) count_multiply(&cnum, &cc, &cp0);
         else count_copy(&cnum, &cc), count_of(&cpg, 1);
         chart_log2_ratio(&sc[p], &cnum, &cpg, g);
-        count_free(&cc), count_free(&cp0), count_free(&cnum), count_free(&cpg);
         has[p] = true;
-        if (lead == NONE) lead = p;
-        else {
+        bool take = lead == NONE;
+        if (!take) {
             EncOrder ord = signed_dyadic_order(&sc[p], &sc[lead]);
-            if (ord == ENC_ABOVE || (ord == ENC_OVERLAP && count_order(&sc[p].hi.fore, &sc[lead].hi.fore) == ABOVE))
-                lead = p;
+            if (ord == ENC_OVERLAP)
+                ord = chart_ziv_log2_cmp(&cnum, &cpg, &lead_num, &lead_den,
+                                         grain_shift(HOLD_FRACTION << 1), grain_shift(SPAN_PLACES), NULL);
+            take = ord == ENC_ABOVE || (ord == ENC_OVERLAP && chart_pair_order(&sc[p].hi, &sc[lead].hi) == ABOVE);
         }
+        if (take) {
+            lead = p;
+            count_copy(&lead_num, &cnum), count_copy(&lead_den, &cpg);
+        }
+        count_free(&cc), count_free(&cp0), count_free(&cnum), count_free(&cpg);
     }
+    count_free(&lead_num), count_free(&lead_den);
     if (lead == NONE) {
-        free(sc), free(has);
+        free(sc), free(has), free(is_tail);
         memcpy(out, cons, np * sizeof *out);
         return;
     }
+    /* Pass 2: Certified Grand-Canonical log-partition log_z = log2(sum_p 2^(sc[p]))
+     * via chart64_log2_add_tail (O(1) tail fast-path) and chart_log2_add (exact outward carry). */
     SignedDyadic log_z = {0};
     signed_dyadic_copy(&log_z, &sc[lead]);
     bool have_z64 = !log_z.lo.back.n && !log_z.hi.back.n && log_z.lo.fore.n <= 1 && log_z.hi.fore.n <= 1;
+    bool z64_ahead = false;
     DyadicEnc64 z64 = {0};
     if (have_z64) {
         z64 = (DyadicEnc64){
@@ -2551,13 +2563,8 @@ static void res_logchart_tilt(const size_t *cons, const size_t *p0, const size_t
             .g = log_z.g
         };
     }
-    ResWide *w = nought(np, sizeof *w);
-    size_t thresh_full = g.v + 1;
-    bool carried_once = false;
     for (size_t p = 0; p < np; p++) {
-        if (!has[p]) continue;
-        if (p == lead) { w[p] = (ResWide)1 << g.v; continue; }
-        bool tail_ok = false;
+        if (!has[p] || p == lead) continue;
         if (have_z64 && !sc[p].lo.back.n && !sc[p].hi.back.n && sc[p].lo.fore.n <= 1 && sc[p].hi.fore.n <= 1) {
             DyadicEnc64 sp64 = {
                 .lo = sc[p].lo.fore.n ? (size_t)sc[p].lo.fore.limb[0] : 0,
@@ -2565,24 +2572,43 @@ static void res_logchart_tilt(const size_t *cons, const size_t *p0, const size_t
                 .g = sc[p].g
             };
             DyadicEnc64 z_next = {0};
-            if (chart64_log2_add_tail(z64, sp64, g_tail, &z_next)) tail_ok = true;
+            if (chart64_log2_add_tail(z64, sp64, g, &z_next)) {
+                z64 = z_next, z64_ahead = true, is_tail[p] = true;
+                continue;
+            }
         }
+        if (z64_ahead) {
+            count_of(&log_z.lo.fore, z64.lo), count_of(&log_z.hi.fore, z64.hi);
+            z64_ahead = false;
+        }
+        SignedDyadic lz_next = {0};
+        chart_log2_add(&lz_next, &log_z, &sc[p], g);
+        signed_dyadic_free(&log_z);
+        log_z = lz_next;
+        have_z64 = !log_z.lo.back.n && !log_z.hi.back.n && log_z.lo.fore.n <= 1 && log_z.hi.fore.n <= 1;
+        if (have_z64) {
+            z64 = (DyadicEnc64){
+                .lo = log_z.lo.fore.n ? (size_t)log_z.lo.fore.limb[0] : 0,
+                .hi = log_z.hi.fore.n ? (size_t)log_z.hi.fore.limb[0] : 0,
+                .g = log_z.g
+            };
+        }
+    }
+    if (z64_ahead) count_of(&log_z.lo.fore, z64.lo), count_of(&log_z.hi.fore, z64.hi);
+    /* Pass 3: Normalized Boltzmann weights w[p] = 2^(-(log_z - sc[p])) at grain g. */
+    ResWide *w = nought(np, sizeof *w);
+    size_t thresh_full = g.v + 1;
+    for (size_t p = 0; p < np; p++) {
+        if (!has[p]) continue;
+        if (is_tail[p]) { w[p] = (ResWide)1; continue; }
         SignedDyadic d = {0};
-        signed_dyadic_sub(&d, &sc[lead], &sc[p], g);
+        signed_dyadic_sub(&d, &log_z, &sc[p], g);
         if (d.lo.back.n) { pair_free(&d.lo); count_of(&d.lo.fore, 0); count_of(&d.lo.back, 0); }
         if (d.hi.back.n) { pair_free(&d.hi); count_of(&d.hi.fore, 0); count_of(&d.hi.back, 0); }
-        /* logAdd_tail_certificate: when d_lo >= g + 1, 0 < 2^(-d) < 2^(-g), so outward hi == 1 ULP. */
         if (!d.lo.back.n && d.lo.fore.n && (d.lo.fore.n > 1 || (size_t)d.lo.fore.limb[0] >= (thresh_full << g.v))) {
             w[p] = (ResWide)1;
             signed_dyadic_free(&d);
             continue;
-        }
-        if (!tail_ok && !carried_once) {
-            SignedDyadic lz_next = {0};
-            chart_log2_add(&lz_next, &log_z, &sc[p], g);
-            signed_dyadic_free(&log_z);
-            log_z = lz_next;
-            carried_once = true;
         }
         SignedDyadic wp = {0};
         chart_pow2_neg(&wp, &d, g);
@@ -2593,7 +2619,7 @@ static void res_logchart_tilt(const size_t *cons, const size_t *p0, const size_t
     res_apportion_live(w, mask, np, wave, out);
     for (size_t p = 0; p < np; p++) if (has[p]) signed_dyadic_free(&sc[p]);
     signed_dyadic_free(&log_z);
-    free(sc), free(has), free(w);
+    free(sc), free(has), free(is_tail), free(w);
 }
 
 /* Unified Calibrated Doob-Telescope Pool + Grand Canonical Cross-Partial Resonance resolver. */
@@ -3073,10 +3099,7 @@ void resonance_io(Io *io, Holarchy *h) {
         }
         res_update_impedance(h);
         fiber_couple(r, h->lv[0].m.wave);
-        if (r->live_ready && saved_eps) {
-            size_t live_cap = res_dyn_rel_cap(h);
-            build_live(h, saved_eps > live_cap ? saved_eps : live_cap);
-        }
+        if (r->live_ready && saved_eps) build_live(h, saved_eps);
         r->target_unit = saved_target, r->close_unit = saved_close, r->target_cert_q16 = 0, r->target_dirty = false;
         if (r->live_ready && r->ep_len && saved_target != NONE) {
             update_live_target(h);

@@ -45,8 +45,15 @@ static void level_init(Level *L) {
     runs_init(&L->runs, NONE);
 }
 
+static _Atomic size_t e33_spell_uid;
+
+void holarchy_bump_spell_cache(Holarchy *h) {
+    if (h) h->spell_cache_uid = ++e33_spell_uid;
+}
+
 void holarchy_init(Holarchy *h, size_t levels) {
     memset(h, 0, sizeof *h);
+    h->spell_cache_uid = ++e33_spell_uid;
     h->lv = room_for(h->lv, &h->cap, levels ? levels : 1, sizeof *h->lv);
     h->n = levels ? levels : 1;
     for (size_t k = 0; k < h->n; k++) {
@@ -119,16 +126,18 @@ typedef struct {
 } SpellSlot;
 typedef struct {
     const Spelling *node_ptr;
-    size_t n_nodes, n_gone, n_units, n_unit_gone, epoch, gen;
+    size_t uid, n_nodes, n_gone, n_units, n_unit_gone, epoch, gen;
     SpellSlot slot[SPELL_CACHE_SZ];
 } SpellCache;
 static _Thread_local SpellCache e33_sc;
 
 static const size_t *unit_spell(const Holarchy *h, Scratch *sc, size_t u, size_t *stk, size_t stk_cap, size_t *out_len) {
     const Level *L = &h->lv[0];
-    if (e33_sc.node_ptr != L->runs.node || e33_sc.n_nodes != L->runs.n_nodes || e33_sc.n_gone != L->runs.n_gone ||
+    if (e33_sc.uid != h->spell_cache_uid || e33_sc.node_ptr != L->runs.node ||
+        e33_sc.n_nodes != L->runs.n_nodes || e33_sc.n_gone != L->runs.n_gone ||
         e33_sc.n_units != L->n_units || e33_sc.n_unit_gone != L->n_unit_gone || e33_sc.epoch != h->spelling_epoch) {
-        e33_sc.node_ptr = L->runs.node, e33_sc.n_nodes = L->runs.n_nodes, e33_sc.n_gone = L->runs.n_gone;
+        e33_sc.uid = h->spell_cache_uid, e33_sc.node_ptr = L->runs.node;
+        e33_sc.n_nodes = L->runs.n_nodes, e33_sc.n_gone = L->runs.n_gone;
         e33_sc.n_units = L->n_units, e33_sc.n_unit_gone = L->n_unit_gone, e33_sc.epoch = h->spelling_epoch;
         if (!++e33_sc.gen) memset(e33_sc.slot, 0, sizeof e33_sc.slot), e33_sc.gen = 1;
     }
@@ -2090,7 +2099,7 @@ size_t holarchy_probe_drive(Holarchy *h, size_t *drive_out, size_t cap) {
     Simplex *m = &h->lv[0].m;
     if (!m->n_ports) return 0;
     if (!drive_out || cap < m->n_ports) return m->n_ports;
-    Card *card = m->laid.card;
+    Card *card = m->laid.parent_card;
     if (card) holarchy_lay(h, NULL);
     size_t was = moment_begun(h, h->here), here = h->here;
     if (h->n > 1 && !(h->turn_read && *h->turn_read)) {
@@ -4672,7 +4681,7 @@ static void holarchy_more(Io *io, Holarchy *h) {
 
 void holarchy_save(Holarchy *h, void *file) {
     FILE *f = file;
-    Card *card = h->lv[0].m.laid.card;
+    Card *card = h->lv[0].m.laid.parent_card;
     if (card) holarchy_lay(h, NULL);
     size_t head[] = {h->n, h->here, h->n_places, h->held, h->written, h->prompt_at, h->counted_cap, h->units, h->letters, h->asked_from, h->asked_names};
     put_run(f, head, sizeof head / sizeof *head, sizeof *head);
@@ -4700,8 +4709,9 @@ void holarchy_load(Holarchy *h, void *file) {
     forget_crossing(h);
     FILE *f = file; /* into a holarchy made as the saved one was (holarchy_init, holarchy_surfaces), laid
                                              * on the card again where it is laid */
-    Card *card = h->lv[0].m.laid.card;
+    Card *card = h->lv[0].m.laid.parent_card;
     if (card) holarchy_lay(h, NULL);
+    h->spell_cache_uid = ++e33_spell_uid;
     size_t n_head, *head = get_run(f, &n_head, sizeof(size_t));
     if (n_head != (1 << 1 << 1 << 1) + 1 + 1 + 1 || !head[0]) refuse("a holarchy saved otherwise");
     size_t saved_levels = head[0];
