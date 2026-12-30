@@ -19,12 +19,14 @@ typedef struct { const char *name; void (*lane)(void *const *operands); } CardLa
 
 Card *card_open(const char **why);                         /* NULL, with the reason, where no card answers */
 Card *card_stream(Card *parent);                           /* an independent non-blocking stream sharing parent's context */
+void card_rollup_to(Card *child, Card *parent);              /* fold child's wait/launch/io counters into parent's queries */
 Card *card_here(void);                                    /* the processor standing in for the card: its memory, each kernel
                                                            * the module's own C run lane after lane; for checking anywhere */
 void card_close(Card *c);
 const char *card_name(const Card *c);
 bool card_stands_in(const Card *c);                         /* its addresses are ordinary processor addresses */
 size_t card_processors(const Card *c);                       /* its streaming multiprocessors */
+size_t card_threads_per_sm(const Card *c);                   /* max resident threads per multiprocessor (stand-in: 1) */
 size_t card_resident(Card *c, const char *kernel);           /* the lanes of a kernel it holds at once (the stand-in: one) */
 size_t card_spare(Card *c);                                  /* the octets free on it now (the stand-in: as many as there may be) */
 size_t card_total(Card *c);                                  /* the octets total on it (the stand-in: as many as there may be) */

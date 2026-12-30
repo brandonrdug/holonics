@@ -51,7 +51,7 @@ void holarchy_init(Holarchy *h, size_t levels) {
     h->n = levels ? levels : 1;
     for (size_t k = 0; k < h->n; k++) {
         level_init(&h->lv[k]), h->lv[k].m.forgets = k != 0; /* above the bottom, units' numbers are named again */
-        if (k) h->lv[k].runs.flat_root = true;
+        h->lv[k].runs.flat_root = true;
     }
     hold_init(&h->hold);
     coset_init(&h->cosets);
@@ -183,7 +183,7 @@ static void lend_heard(const Holarchy *h, Scratch *sc, Lendings *P, const size_t
                 if (new_sp != new_stk) new_sp = NULL; /* sc->spell may have been reallocated */
             }
         }
-        if (g->dead << 1 > g->runs.n_nodes) { /* most of its runs begin none of its units: laid again */
+        if (g->runs.n_nodes > (g->span << 1 << 1) && g->dead > g->runs.n_nodes - (g->runs.n_nodes >> 1 >> 1)) { /* most of its runs begin none of its units: laid again */
             lending_clear(g);
             for (size_t i = n - since > g->span ? n - g->span : since; i < n; i++) lay(h, sc, g, seq[i], true);
         }
@@ -1592,9 +1592,6 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     if (!top) crew_run(crew, n, !k ? runs_on_part : runs_part, &mo); /* fused runs + lendings_on at L0 */
     Level *T = &h->lv[h->n - 1];
     if (deferred) {
-        /* Finish both independent waves while the two readers
-         * still have the old tree. Publish the results to places
-         * only in the original order, after the join. */
         if (T->n_begun) {
             T->out = room_for(T->out, &T->out_cap, T->n_begun, sizeof *T->out);
             simplex_moment_pair_end(&L->m, L->out, &T->m, T->out);
@@ -4590,7 +4587,7 @@ void holarchy_load(Holarchy *h, void *file) {
         free(lh), simplex_load(&L->m, f);
         if (h->passed) h->passed(f);
         runs_loaded(f, &L->runs);
-        if (k) { L->runs.flat_root = true; runs_rebuild_root(&L->runs); }
+        L->runs.flat_root = true; runs_rebuild_root(&L->runs);
         if (h->passed) h->passed(f);
         L->unit_cap = L->n_units + 1, L->unit_node = resized(L->unit_node, L->unit_cap, sizeof *L->unit_node), get(f, L->unit_node, L->n_units * sizeof *L->unit_node);
         L->places_cap = L->n_places + 1, L->places = resized(L->places, L->places_cap, sizeof *L->places), get(f, L->places, L->n_places * sizeof *L->places);

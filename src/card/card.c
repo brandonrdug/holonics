@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <sys/mman.h>
 #include <unistd.h>
+#include <limits.h>
 #include <stdlib.h>
 #include <stdint.h>
 #include <string.h>
@@ -61,18 +62,20 @@ static struct {
     Result (*current)(Handle);
 } cu;
 
-enum : unsigned { PROCESSORS = 16 };                     /* CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT */
+enum : unsigned { PROCESSORS = 16, THREADS_PER_SM = 39 };    /* CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT, MAX_THREADS_PER_MULTIPROCESSOR */
 
 typedef struct { unsigned long long at; size_t reserved, held; unsigned long long *chunk; size_t *size, n; } Span;
 typedef struct { char *name; Handle f; unsigned block; } Kernel; /* a kernel found once: its lanes to a block */
+enum : size_t { KHASH_MASK = ((size_t)1 << (CHAR_BIT - 1)) - 1 };
 
 struct Card {                                             /* every table grows by one as it is needed */
     void *library;                                        /* NULL for the stand-in */
     const CardLane **lane;                                /* the stand-in's kernels */
     Handle context, stream, *module;
+    Card *rollup;                                         /* optional parent handle receiving stats */
     bool owns_context;
     size_t lanes, modules, kernels, spans;
-    unsigned device, processors;
+    unsigned device, processors, threads_per_sm;
     size_t grain;                                         /* the least the card maps at once */
     size_t seconds, nanoseconds, launches;                /* the cores' time waiting on it (copies, waits, the stand-in's lanes),
                                                            * its nanoseconds round the word; and its launches */
@@ -80,6 +83,7 @@ struct Card {                                             /* every table grows b
     size_t io_tag, htod_by[CARD_IO_TAGS], dtoh_by[CARD_IO_TAGS];
     size_t work_gen, done_gen;                            /* queued stream operations and the last mark synced past */
     Kernel *kernel;
+    size_t khash[KHASH_MASK + 1];                         /* open-addressed name->kernel+1 cache */
     Span *span;
     char *name;
 };
@@ -131,7 +135,7 @@ Card *card_open(const char **why) {
     if (cu.init(0) || cu.count(&devices) || !devices) { *why = "the driver finds no card"; dlclose(library); return NULL; }
     Card *c = calloc(1, sizeof *c);
     if (!c) { fputs("card: out of memory\n", stderr); exit(1); }
-    unsigned device, processors = 0;
+    unsigned device, processors = 0, threads_per_sm = 0;
     c->library = library;
     check(cu.device(&device, 0), "cuDeviceGet");
     c->device = device;
@@ -141,11 +145,13 @@ Card *card_open(const char **why) {
         if (strlen(c->name) + 1u < len) break;
     }
     check(cu.attribute(&processors, PROCESSORS, device), "cuDeviceGetAttribute");
+    check(cu.attribute(&threads_per_sm, THREADS_PER_SM, device), "cuDeviceGetAttribute");
     check(cu.context(&c->context, 0, device), "cuCtxCreate"), current = c->context, c->owns_context = true;
     check(cu.stream_create(&c->stream, 1), "cuStreamCreate"); /* CU_STREAM_NON_BLOCKING */
     Prop p = {1, 0, {1, device}, NULL, 0, 0, 0, {0}};
     check(cu.grain(&c->grain, &p, 1), "cuMemGetAllocationGranularity"); /* CU_MEM_ALLOC_GRANULARITY_RECOMMENDED */
     c->processors = processors;
+    c->threads_per_sm = threads_per_sm ? threads_per_sm : 1;
     return c;
 }
 
@@ -160,10 +166,15 @@ Card *card_stream(Card *parent) {
     c->owns_context = false;
     c->device = parent->device;
     c->processors = parent->processors;
+    c->threads_per_sm = parent->threads_per_sm;
     c->grain = parent->grain;
     c->name = strdup(parent->name);
     check(cu.stream_create(&c->stream, 1), "cuStreamCreate"); /* CU_STREAM_NON_BLOCKING */
     return c;
+}
+
+void card_rollup_to(Card *child, Card *parent) {
+    if (child && child != parent) child->rollup = parent;
 }
 
 size_t card_lane, card_lanes;
@@ -173,6 +184,7 @@ Card *card_here(void) {
     if (!c) { fputs("card: out of memory\n", stderr); exit(1); }
     c->name = strdup("the processor, standing in");
     c->processors = 1;
+    c->threads_per_sm = 1;
     c->grain = (size_t)sysconf(_SC_PAGESIZE);
     return c;
 }
@@ -200,6 +212,7 @@ void card_close(Card *c) {
 const char *card_name(const Card *c) { return c->name; }
 bool card_stands_in(const Card *c) { return c && !c->library; }
 size_t card_processors(const Card *c) { return c->processors; }
+size_t card_threads_per_sm(const Card *c) { return c && c->threads_per_sm ? c->threads_per_sm : 1; }
 
 static const Kernel *kernel_of(Card *c, const char *name);
 
@@ -373,6 +386,11 @@ static void spent_since(Card *c, struct timespec t0) {
     c->seconds += ds;
     c->nanoseconds += dn;
     if (c->nanoseconds >= billion) c->seconds++, c->nanoseconds -= billion;
+    if (c->rollup) {
+        c->rollup->seconds += ds;
+        c->rollup->nanoseconds += dn;
+        if (c->rollup->nanoseconds >= billion) c->rollup->seconds++, c->rollup->nanoseconds -= billion;
+    }
 }
 
 size_t card_waited(const Card *c, size_t *launches, size_t *nanoseconds) { return *launches = c->launches, *nanoseconds = c->nanoseconds, c->seconds; }
@@ -401,6 +419,7 @@ void card_put(Card *c, size_t at, const void *from, size_t size) {
     if (!size) return;
     c->htod_bytes += size;
     c->htod_by[c->io_tag] += size;
+    if (c->rollup) c->rollup->htod_bytes += size, c->rollup->htod_by[c->io_tag] += size;
     if (!c->library) memcpy((void *)at, from, size);
     else check(cu.send(at, from, size, c->stream), "cuMemcpyHtoDAsync"), check(cu.stream_wait(c->stream), "cuStreamSynchronize");
     c->done_gen = c->work_gen;
@@ -413,6 +432,7 @@ void card_get(Card *c, void *to, size_t at, size_t size) {
     if (!size) return;
     c->dtoh_bytes += size;
     c->dtoh_by[c->io_tag] += size;
+    if (c->rollup) c->rollup->dtoh_bytes += size, c->rollup->dtoh_by[c->io_tag] += size;
     if (!c->library) memcpy(to, (const void *)at, size);
     else check(cu.fetch(to, at, size, c->stream), "cuMemcpyDtoHAsync"), check(cu.stream_wait(c->stream), "cuStreamSynchronize");
     c->done_gen = c->work_gen;
@@ -439,6 +459,7 @@ void card_send(Card *c, size_t at, const void *from, size_t size) {
     if (!size) return;
     c->htod_bytes += size;
     c->htod_by[c->io_tag] += size;
+    if (c->rollup) c->rollup->htod_bytes += size, c->rollup->htod_by[c->io_tag] += size;
     c->work_gen++;
     if (!c->library) memcpy((void *)at, from, size);
     else check(cu.send(at, from, size, c->stream), "cuMemcpyHtoDAsync");
@@ -449,6 +470,7 @@ void card_fetch(Card *c, void *to, size_t at, size_t size) {
     if (!size) return;
     c->dtoh_bytes += size;
     c->dtoh_by[c->io_tag] += size;
+    if (c->rollup) c->rollup->dtoh_bytes += size, c->rollup->dtoh_by[c->io_tag] += size;
     c->work_gen++;
     if (!c->library) memcpy(to, (const void *)at, size);
     else check(cu.fetch(to, at, size, c->stream), "cuMemcpyDtoHAsync");
@@ -470,9 +492,19 @@ void card_wait_for(Card *c, size_t mark) {
 
 /* A kernel is found the first time it is asked for, and the card is asked then how many of its lanes to a block keep the most of
  * its processors busy, given what the kernel itself takes (registers, memory), and how many lanes that is at once. */
+static size_t khash_of(const char *s) {
+    size_t h = (size_t)s[0];
+    for (size_t i = 0; s[i]; i++) h = (h << 1) + h + (unsigned char)s[i];
+    return h & KHASH_MASK;
+}
+
 static const Kernel *kernel_of(Card *c, const char *name) {
-    for (size_t k = 0; k < c->kernels; k++)
-        if (!strcmp(c->kernel[k].name, name)) return &c->kernel[k];
+    size_t h = khash_of(name);
+    for (size_t step = 0; step <= KHASH_MASK; step++) {
+        size_t slot = c->khash[(h + step) & KHASH_MASK];
+        if (!slot) break;
+        if (!strcmp(c->kernel[slot - 1].name, name)) return &c->kernel[slot - 1];
+    }
     Handle f = NULL;
     for (size_t m = 0; m < c->modules && !f; m++)
         if (cu.function(&f, c->module[m], name)) f = NULL;
@@ -481,17 +513,23 @@ static const Kernel *kernel_of(Card *c, const char *name) {
     if (!grid || !block) { fprintf(stderr, "card: no kernel %s the card can run in the loaded modules\n", name); exit(1); }
     c->kernel = more(c->kernel, c->kernels + 1u, sizeof *c->kernel);
     c->kernel[c->kernels] = (Kernel){strdup(name), f, block};
-    return &c->kernel[c->kernels++];
+    size_t idx = c->kernels++;
+    for (size_t step = 0; step <= KHASH_MASK; step++) {
+        size_t *p = &c->khash[(h + step) & KHASH_MASK];
+        if (!*p) { *p = idx + 1; break; }
+    }
+    return &c->kernel[idx];
 }
 
 
 void card_run(Card *c, const char *kernel, size_t lanes, void **args) {
     own(c);
-    struct timespec t = now();
     if (!lanes) return;
     c->launches++;
+    if (c->rollup) c->rollup->launches++;
     c->work_gen++;
     if (!c->library) {                                    /* the stand-in: every lane in turn, on this core */
+        struct timespec t = now();
         size_t k = 0;
         while (k < c->lanes && strcmp(c->lane[k]->name, kernel)) k++;
         if (k == c->lanes) { fprintf(stderr, "card: the stand-in holds no kernel %s\n", kernel); exit(1); }

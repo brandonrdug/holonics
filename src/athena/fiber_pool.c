@@ -96,15 +96,19 @@ RuntimeCap athena_runtime_cap(Card *card, Crew *crew) {
         rc.vram_usable = spare_safe < desktop_cap ? spare_safe : desktop_cap;
         if (rc.vram_usable < gib) rc.vram_usable = rc.vram_spare;
 
-        /* Elastic SM x warp concurrency (zero power-of-2 requirement):
-         * e.g. RTX 4080 Super (80 SMs) -> places_min=2560, places_opt=2560, places_max=5120;
-         * Colab T4 (40 SMs) -> 1280..2560; Colab L4 (58 SMs) -> 1856..3712. */
+        /* Elastic SM x resident-thread concurrency (zero power-of-2 requirement):
+         * start at one quarter of max resident threads per SM, stepping down by one
+         * warp/SM until VRAM sustains >= 64 context depth. */
+        size_t tp_sm = card_threads_per_sm(card);
         size_t sm_warp = hold_product(rc.sm_count, rc.warp_size, "sm warp");
+        size_t quarter = hold_product(rc.sm_count, tp_sm >> 1 >> 1, "sm quarter");
         rc.places_min = sm_warp;
-        rc.places_opt = sm_warp;
-        rc.places_max = sm_warp << 1;
+        rc.places_opt = quarter >= sm_warp ? (quarter / sm_warp) * sm_warp : sm_warp;
+        rc.places_max = rc.places_opt << 1;
         /* Ensure even tiny GPUs retain reasonable depth (>= 64). */
         size_t min_deep = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1);
+        while (rc.places_opt > sm_warp && athena_deep_for(rc.vram_usable, rc.places_opt) < min_deep)
+            rc.places_opt -= sm_warp;
         while (rc.places_opt > rc.warp_size && athena_deep_for(rc.vram_usable, rc.places_opt) < min_deep)
             rc.places_opt >>= 1;
         if (rc.places_min > rc.places_opt) rc.places_min = rc.places_opt;
@@ -362,7 +366,7 @@ bool athena_economy_step(Athena *a) {
     }
     if (compacted) steps_compact(&a->st), resonance_invalidate(&a->h.res);
     compact_membrane_step(a);
-    if (!a->made.bare && holarchy_maybe_grow(h, a->budget)) {
+    if (!a->made.bare && (!h->lv[h->n - 1].m.laid.card || !(h->lv[0].m.moments & (((size_t)1 << CHAR_BIT) - 1))) && holarchy_maybe_grow(h, a->budget)) {
         a->made.levels = h->n;
         if (a->rings.entry) a->rings.boundary = &h->lv[0].m;
     }
@@ -657,8 +661,6 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     size_t comp_stride = base_comp_stride;
     size_t mean_r = (size_t)1 << (1 + 1);
     size_t target_active = active_cap;
-    size_t active_min = (active_cap + 1) >> 1;
-    if (!active_min) active_min = 1;
     size_t cur_ac_q16 = 0, cur_lc_q16 = 0, cur_slot = 0, prev_slot = NONE;
 
     size_t t = 0, bytes_done = 0;
@@ -729,17 +731,15 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
         }
         if (I_coh_n > 1 && (cur_slot != prev_slot || !(t % comp_stride))) {
             prev_slot = cur_slot;
-            /* Causal L21_ADAPTIVE_BANDWIDTH scheduling: sqrtAllocation modulates both
-             * active lane concurrency (target_active) and economy/steps compaction stride. */
+            /* Causal L21_ADAPTIVE_BANDWIDTH scheduling: sqrtAllocation modulates compaction
+             * stride while keeping all hardware-derived GPU lanes fed (no idle SMs). */
             athena_sqrt_allocation(I_coh, I_coh_n, hold_product(I_coh_n, mean_r, "stream sqrt B"),
                                    r_alloc, &cur_ac_q16, &cur_lc_q16);
             size_t cur_r = r_alloc[cur_slot] ? r_alloc[cur_slot] : 1;
             comp_stride = hold_product(base_comp_stride, mean_r, "comp stride") / cur_r;
             if (!comp_stride) comp_stride = 1;
             if (comp_stride > (base_comp_stride << 1)) comp_stride = base_comp_stride << 1;
-            target_active = hold_product(active_cap, cur_r, "target active") / mean_r;
-            if (target_active < active_min) target_active = active_min;
-            if (target_active > active_cap) target_active = active_cap;
+            target_active = active_cap;
         }
         if (n_ret) {
             holarchy_retire_places(h, retire, n_ret, places, true);
