@@ -2972,6 +2972,23 @@ static void reveal_new(Steps *s, size_t z, const size_t *seg, size_t n, size_t i
         pair_ends(s, z, seg[i]);
         return;
     }
+    /* Semelparous passage cap: once a calibrated pair already holds a kept try and >= bound^2
+     * distinct passages, stop hoarding raw line copies forever. */
+    if (s->calibrated && pair->n_passages >= bound * bound) {
+        bool has_kept = false, has_unkept_base = false;
+        for (size_t q = 0; q < pair->n_tries; q++) {
+            const Try *t = &s->tries[pair->tries[q]];
+            if (t->dead) continue;
+            if (t->kept_at) has_kept = true;
+            else if (t->read >= READ_WHOLE) has_unkept_base = true;
+        }
+        if (has_kept && pair->valued && !has_unkept_base) {
+            pair->n_passages--;
+            free(pair->passage[lo].sym);
+            memmove(pair->passage + lo, pair->passage + lo + 1, (pair->n_passages - lo) * sizeof *pair->passage);
+            return;
+        }
+    }
     const size_t *label = seg + i + 1;
     size_t ln = n - i - 1;
     bool numbered = s->calibrated && pair->valued;
@@ -3772,6 +3789,19 @@ void steps_compact(Steps *s) {
                 (t->read != READ_PLACED || t->collided || !t->foretold))
                 try_dies(s, t);
         }
+        if (s->calibrated && pair->valued && pair->n_passages > bound * bound) {
+            bool has_kept = false, has_unkept_base = false;
+            for (size_t q = 0; q < pair->n_tries; q++) {
+                const Try *t = &s->tries[pair->tries[q]];
+                if (t->dead) continue;
+                if (t->kept_at) has_kept = true;
+                else if (t->read >= READ_WHOLE) has_unkept_base = true;
+            }
+            if (has_kept && !has_unkept_base) {
+                for (size_t i = 0; i < pair->n_passages; i++) free(pair->passage[i].sym);
+                free(pair->passage), pair->passage = NULL, pair->n_passages = pair->passages_cap = 0;
+            }
+        }
     }
 }
 
@@ -3822,7 +3852,7 @@ static void weigh_tries(void *ctx, size_t core, size_t from, size_t to) {
 /* Place c's own part of hearing sym when she has heard `heard` symbols: its line and ring, the stretch since sym's last that ends
  * there (into c->seg, its length in c->n_seg; NONE: none), and the kinds' stretches past the bound let go. It touches place c
  * alone, so many places hear their own parts on many cores at once. */
-static Since *heard_own(Course *c, size_t sym, size_t heard, bool unblind) {
+static Since *heard_own_ex(Course *c, size_t sym, size_t heard, bool unblind, bool need_seg) {
     if (c->indexed) unindex(c);
     size_t bound = hold_places(heard), now = c->clock;
     c->line = room_for(c->line, &c->line_cap, c->n_line + 1, sizeof *c->line), c->line[c->n_line++] = sym;
@@ -3870,7 +3900,9 @@ static Since *heard_own(Course *c, size_t sym, size_t heard, bool unblind) {
     Since *at = since_of(c, sym);
     if (at->open && now - at->last > 1) { /* a stretch since the last of this kind ends */
         size_t full = now - at->last - 1;
-        if (full <= bound) {
+        if (!need_seg) {
+            c->n_seg = 0;
+        } else if (full <= bound) {
             c->n_seg = full;
             c->seg = room_for(c->seg, &c->seg_cap, c->n_seg + 1, sizeof *c->seg);
             size_t start = pow2 ? (at->last + 1) & (cap - 1) : (at->last + 1) % cap;
@@ -3903,6 +3935,9 @@ static Since *heard_own(Course *c, size_t sym, size_t heard, bool unblind) {
     }
     c->oldest = oldest;
     return at;
+}
+static Since *heard_own(Course *c, size_t sym, size_t heard, bool unblind) {
+    return heard_own_ex(c, sym, heard, unblind, true);
 }
 
 /* The kinds doubled past sym (Steps.grows): each try's equations laid again on the wider columns (a column's place, segment and kind
@@ -5177,21 +5212,91 @@ static void steps_telling(void *self, bool many) { /* before many places tell at
 static void steps_hear_at(void *self, size_t n, const size_t *place, const size_t *sym, size_t from, size_t to) {
     Steps *s = self;
     if (s->reading) refuse("a lesson in a frozen reading");
+    const bool *cskip = (s->chord_skip && s->chord_skip_n >= n) ? s->chord_skip : NULL;
     size_t nth = 0; /* the places before that hear: she will have heard as many more */
     for (size_t i = 0; i < from && i < n; i++) nth += sym[i] < s->kinds;
     for (size_t i = from; i < to; i++) {
-        if (sym[i] >= s->kinds) continue;
+        if (i + (1 << (1 << 1)) < to && place[i + (1 << (1 << 1))] < s->n_place)
+            __builtin_prefetch(&s->place[place[i + (1 << (1 << 1))]], 1, 1);
+        size_t sy = sym[i];
+        if (sy >= s->kinds) continue;
         Course *c = &s->place[place[i]];
         size_t next_h = s->heard + ++nth, next_b = hold_places(next_h);
-        Since *at = heard_own(c, sym[i], next_h, is_unblind_rest(s, sym[i], next_b));
+        bool unblind = is_unblind_rest(s, sy, next_b);
+        if (cskip && cskip[i] && s->calibrated && c->n_seg == NONE && !c->proposed && !unblind) {
+            c->own = false;
+            continue;
+        }
+        bool need_seg = !s->rest_mask || (sy < s->rest_mask_n && s->rest_mask[sy]);
+        Since *at = heard_own_ex(c, sy, next_h, unblind, need_seg);
         c->own = false, c->stood = s->n_dead + s->ends;
         c->stood_tail = c->seg_tail, c->stood_bound = next_b, c->stood_skip = s->skip_gen;
-        if (c->n_seg != NONE) stretch_own(s, c, sym[i], at, s->heard + nth);
+        if (c->n_seg != NONE) stretch_own(s, c, sy, at, next_h);
     }
 }
 
 static void steps_hear_rest(void *self, size_t sym) {
     if (sym < ((Steps *)self)->kinds) heard_rest(self, sym);
+}
+
+static size_t steps_next_pow2(size_t x) {
+    if (!x) return 1;
+    size_t b = hold_places(x);
+    return b < SPAN_PLACES ? ((size_t)1 << b) : SIZE_MAX;
+}
+
+static void steps_hear_rest_all(void *self, size_t n, const size_t *place, const size_t *sym) {
+    Steps *s = self;
+    enum : size_t { S_GRID = (size_t)1 << CHAR_BIT };
+    size_t skip_cnt = 0;
+    size_t lcnt[S_GRID] = {0};
+    bool batch = s->kinds <= S_GRID;
+    size_t next_pow2 = steps_next_pow2(s->heard);
+    size_t cur_bound = hold_places(s->heard + 1);
+    for (size_t i = 0; i < n; i++) {
+        if (i + (1 << (1 << 1)) < n && place[i + (1 << (1 << 1))] < s->n_place)
+            __builtin_prefetch(&s->place[place[i + (1 << (1 << 1))]], 1, 1);
+        size_t sy = sym[i];
+        if (sy >= s->kinds) continue;
+        size_t pl = place[i];
+        Course *c = &s->place[pl];
+        bool noop_own = c->own && c->n_news == NONE &&
+            (c->stood_tail ? c->stood == s->n_dead + s->ends
+                           : (c->stood_skip == s->skip_gen && c->stood_bound == cur_bound));
+        bool noop_empty = !c->own && c->n_seg == NONE;
+        if ((noop_empty || noop_own) && !c->proposed && s->discarded == s->n_dead &&
+            s->heard + skip_cnt + 1 < next_pow2) {
+            if (noop_own) c->own = false;
+            if (batch) lcnt[sy]++;
+            else s->count[sy]++;
+            skip_cnt++;
+            continue;
+        }
+        if (skip_cnt) {
+            size_t before = s->heard, after = before + skip_cnt;
+            if (batch) {
+                for (size_t q = 0; q < s->kinds; q++) if (lcnt[q]) s->count[q] += lcnt[q], lcnt[q] = 0;
+            }
+            s->heard = after;
+            skip_cnt = 0;
+            if (hold_places(before) != hold_places(after)) tries_weighed(s);
+            next_pow2 = steps_next_pow2(s->heard);
+            cur_bound = hold_places(s->heard + 1);
+        }
+        s->here = pl;
+        heard_rest(s, sy);
+        next_pow2 = steps_next_pow2(s->heard);
+        cur_bound = hold_places(s->heard + 1);
+    }
+    if (skip_cnt) {
+        size_t before = s->heard, after = before + skip_cnt;
+        if (batch) {
+            for (size_t q = 0; q < s->kinds; q++) if (lcnt[q]) s->count[q] += lcnt[q];
+        }
+        s->heard = after;
+        if (hold_places(before) != hold_places(after)) tries_weighed(s);
+    }
+    if (n) s->here = place[n - 1];
 }
 
 typedef struct { Steps *s; size_t n; const size_t *place, *sym; } StepsMoment;
@@ -5230,7 +5335,7 @@ static bool steps_holds(void *self) {
 
 Knower steps_knower(Steps *s) {
     return (Knower){s, steps_heard, steps_followed, steps_rested, steps_says, false, false, NULL, steps_entered, steps_holds, steps_telling, steps_says_at,
-                    steps_hear_at, steps_hear_rest, NULL};
+                    steps_hear_at, steps_hear_rest, steps_hear_rest_all};
 }
 
 /* ---- the organs written whole and read back (counters_io, steps_io, rings_io) ------------------------------------------------ */

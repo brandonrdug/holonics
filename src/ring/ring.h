@@ -607,6 +607,8 @@ typedef struct {
     size_t rest_mask_n;
     size_t ends, skip_gen;                       /* how many pairs have ended; flips whenever pair_skipped changes */
     Crew *crew;                        /* set by the caller: the cores a stretch's tries learn on, each its own (none: hers alone) */
+    const bool *chord_skip;            /* Epoch 3.4: warrant-guarded per-lane CondensedChord skip mask (stream only) */
+    size_t chord_skip_n;
     bool grows;                        /* set by the caller: its kinds are named as they are heard, past the kinds it was given (a
                                         * level's units), its columns laid again each time they double */
 } Steps;

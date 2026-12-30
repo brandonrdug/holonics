@@ -47,7 +47,7 @@ bool warrant_step(Warrant *w, size_t incumbent, size_t alternative) {
     size_t unit = (size_t)1 << HOLD_FRACTION;
     if (!incumbent || incumbent >= unit || !alternative || alternative >= unit) refuse("an unpriced alternative");
     w->tick = hold_sum(w->tick, 1, "a local clock");
-    if (incumbent == alternative) return false;
+    if (incumbent == alternative || (!w->places && !w->lower && alternative < incumbent)) return false;
     size_t lower = w->lower ? w->lower : unit;
     /* unit <= x < 2 unit^3. Renormalise only towards a smaller
      * claim, including the first step after a change of direction. */
@@ -68,8 +68,14 @@ size_t exposure_prior(Tube observed, size_t prior) {
     size_t unit = (size_t)1 << HOLD_FRACTION;
     if (!prior || prior >= unit) refuse("a closed prior");
     size_t n = hold_sum(observed.carried, observed.missed, "an observed contact");
+    if (!n) return prior;
     size_t den = hold_sum(n, 1 + 1, "the two possible continuations");
-    size_t q = (size_t)(((unsigned __int128)observed.carried * unit + prior + prior) / den);
+    size_t q;
+    if (observed.carried <= (SIZE_MAX >> HOLD_FRACTION) &&
+        observed.carried * unit <= SIZE_MAX - (prior + prior))
+        q = (observed.carried * unit + prior + prior) / den;
+    else
+        q = (size_t)(((unsigned __int128)observed.carried * unit + prior + prior) / den);
     return q ? q : 1;
 }
 
@@ -196,12 +202,14 @@ size_t exposure_along(Exposure *s, const size_t *key, size_t n, size_t world, si
     for (size_t i = 0; ; i++) {
         if (k >= s->room) s->by = nought_for(s->by, &s->room, k+1, sizeof *s->by);
         Distinction *a = s->by + k;
-        size_t used = a->clock.tick, local = exposure_rate(a->hits, a->n);
+        size_t used = a->clock.tick;
+        size_t local = a->n ? exposure_rate(a->hits, a->n) : ((size_t)1 << (HOLD_FRACTION - 1));
         bool keep = !i || a->open;
         size_t before = keep ? local : rate;
         if (keep) d = i;
         if (learn) {
-            size_t recent = exposure_rate(a->new_hits,a->new_n);
+            size_t recent = (a->new_n == a->n && a->new_hits == a->hits) ? local
+                          : (a->new_n ? exposure_rate(a->new_hits, a->new_n) : ((size_t)1 << (HOLD_FRACTION - 1)));
             bool renew = compare_rates(s,a,i != 0,returned(rate,world),returned(local,world),returned(recent,world));
             a->hits += world, a->new_hits += world;
             if (renew) a->hits = a->new_hits;

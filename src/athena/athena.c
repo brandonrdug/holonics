@@ -402,6 +402,7 @@ void athena_weigh(Athena *a) {
         unit_age_train_hold(&a->unit_age);
     }
     joint_weigh(&a->joint);
+    if (a->h.hold.grow_owed) hold_grow(&a->h.hold);
     if (a->h.res.enabled) resonance_rebuild(&a->h);
     if (!s->calibrated || !a->bulk || !a->h.n || a->bulk > s->heard) return;
     for (size_t r = 0; r < s->kinds; r++) {

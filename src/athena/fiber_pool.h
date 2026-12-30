@@ -37,10 +37,28 @@ typedef struct {
     size_t transitions;   /* closed contour runs (self-calibrating shift = hold_places(transitions + 1)) */
 } ContourCarrier;
 
+/* Epoch 3.4: Warrant-guarded CondensedChord carrier (SparseChordTower.lean).
+ * Locks low-surprise laminar interiors to suppress host organ wakeups while enforcing:
+ *   1. Cumulative warrant drift bound: drift_q16 < (hold_places(ticks + 1) << 1) << HOLD_FRACTION,
+ *   2. Boundary wake guard (never skip cut0 separators or rest bytes),
+ *   3. Dark-information / I3 < 0 wake guard (never skip binary_skip or open Registers crossing). */
+typedef struct {
+    size_t run_len;        /* consecutive low-surprise matches */
+    size_t ticks;          /* ticks since last wake/reset */
+    size_t drift_q16;      /* cumulative Q16 warrant drift */
+    size_t lock_hits;      /* total chord_skip ticks */
+    size_t drift_wakes;    /* locks broken by surprise or warrant drift */
+    size_t dark_wakes;     /* locks broken/suppressed by dark/binary_skip or open crossing */
+    bool locked;           /* armed for interior chord_skip */
+    bool has_prev;         /* previous symbol cached for carto phase (avoids random buf[pos-2]) */
+    unsigned char prev_sym;
+} CondensedChord;
+
 typedef struct {
     size_t episodes, retired_lanes, peak_active, final_active;
     size_t gpu_ms, host_ms, lay_ms;
     size_t contour_skips, absence_breaks, adaptive_save_pm;
+    size_t chord_lock_pm, drift_wakes, dark_wakes;
 } FiberPoolStats;
 
 typedef struct {

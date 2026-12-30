@@ -949,24 +949,37 @@ static void knowers_enter(Holarchy *h, size_t k) { /* place k's state in every k
         if (h->knower[i].enter) h->knower[i].enter(h->knower[i].self, k);
 }
 
-typedef struct { Holarchy *h; const size_t *place; size_t n_sym, n_placed, n, ways; } Tellers;
+typedef struct { Holarchy *h; const size_t *place; size_t n_sym, n_placed, n, ways; bool any_said; } Tellers;
 
-static bool tells_placed(const Holarchy *h, size_t j) { return h->knower[j].enter && !h->knower[j].beside; }
+static bool registers_says_at(void *self, size_t k, size_t *tilt, size_t n_sym, size_t *state);
+static bool tells_placed(const Holarchy *h, size_t j) {
+    return h->knower[j].enter && !h->knower[j].beside && h->knower[j].says_at != registers_says_at;
+}
 
 /* The places a way apart, their knowers saying where each stands: the world's places lie in order, so a stretch of it that holds
  * all the saying (a school) is shared over every core and not left to one. */
 static void tell_part(void *ctx, size_t core, size_t from, size_t to) {
-    const Tellers *t = ctx;
+    Tellers *t = ctx;
     Holarchy *h = t->h;
+    const bool *cskip = (h->chord_skip && h->chord_skip_n >= t->n) ? h->chord_skip : NULL;
+    bool local_any = false;
     (void)core;
     for (size_t way = from; way < to; way++)
         for (size_t base = way * SPAN_PLACES; base < t->n; base += t->ways * SPAN_PLACES)
-            for (size_t i = base; i < base + SPAN_PLACES && i < t->n; i++)
+            for (size_t i = base; i < base + SPAN_PLACES && i < t->n; i++) {
+                if (cskip && cskip[i]) {
+                    for (size_t q = 0; q < t->n_placed; q++) h->said_at[i * t->n_placed + q] = false;
+                    continue;
+                }
                 for (size_t j = 0, q = 0; j < h->n_knowers; j++)
                     if (tells_placed(h, j)) {
                         size_t at = i * t->n_placed + q++;
-                        h->said_at[at] = h->knower[j].says_at(h->knower[j].self, t->place[i], h->tilts + at * t->n_sym, t->n_sym, &h->said_state[at]);
+                        bool ok = h->knower[j].says_at(h->knower[j].self, t->place[i], h->tilts + at * t->n_sym, t->n_sym, &h->said_state[at]);
+                        h->said_at[at] = ok;
+                        local_any = local_any || ok;
                     }
+            }
+    if (local_any) __atomic_store_n(&t->any_said, true, __ATOMIC_RELAXED);
 }
 
 /* Many places at once: each place's knowers tell its wave in order, having said on every core at once where each can (says_at). */
@@ -988,20 +1001,22 @@ static void knowers_tell_places(Holarchy *h, size_t n, const size_t *place) {
     for (size_t j = 0; j < h->n_knowers; j++)
         if (h->knower[j].enter && h->knower[j].telling) h->knower[j].telling(h->knower[j].self, true);
     if (placed) {
-        Tellers t = {h, place, m->port_of_len, placed, n, crew_size(h->hold.crew)};
+        Tellers t = {h, place, m->port_of_len, placed, n, crew_size(h->hold.crew), false};
         h->tilts = room_for(h->tilts, &h->tilts_cap, n * placed * t.n_sym + 1, sizeof *h->tilts);
         h->said_at = room_for(h->said_at, &h->said_cap, n * placed + 1, sizeof *h->said_at);
         h->said_state = resized(h->said_state, h->said_cap, sizeof *h->said_state);
         crew_run(h->hold.crew, t.ways, tell_part, &t);
         for (size_t j = 0; j < h->n_knowers; j++)
             if (h->knower[j].enter && h->knower[j].telling) h->knower[j].telling(h->knower[j].self, false);
-        for (size_t i = 0; i < n; i++) {
-            simplex_enter(m, place[i]);
-            for (size_t j = 0, q = 0; j < h->n_knowers; j++)
-                if (tells_placed(h, j) && h->said_at[i * placed + q++])
-                    simplex_tell(m, j + h->n_knowers * h->said_state[i * placed + q - 1], h->tilts + (i * placed + q - 1) * t.n_sym, t.n_sym);
+        if (__atomic_load_n(&t.any_said, __ATOMIC_RELAXED)) {
+            for (size_t i = 0; i < n; i++) {
+                simplex_enter(m, place[i]);
+                for (size_t j = 0, q = 0; j < h->n_knowers; j++)
+                    if (tells_placed(h, j) && h->said_at[i * placed + q++])
+                        simplex_tell(m, j + h->n_knowers * h->said_state[i * placed + q - 1], h->tilts + (i * placed + q - 1) * t.n_sym, t.n_sym);
+            }
+            simplex_enter(m, h->here);
         }
-        simplex_enter(m, h->here);
     } else {
         for (size_t j = 0; j < h->n_knowers; j++)
             if (h->knower[j].enter && h->knower[j].telling) h->knower[j].telling(h->knower[j].self, false);
@@ -1213,35 +1228,49 @@ static void ends_part(void *ctx, size_t core, size_t from, size_t to) { /* wheth
     for (size_t i = from; i < to; i++) m->L->cut[i] = run_ends(m->h, k, m->L, &m->L->places[m->place[i]], m->sym[i], m->L->out[i].most);
 }
 
+static inline bool skip_bulk_lend(const Holarchy *h) {
+    return h->bulk_stream && h->res.enabled && h->cut0 && h->n_cut0;
+}
+
 static void ends_counts_part(void *ctx, size_t core, size_t from, size_t to) { /* fused ends_part + counts_part at L0 */
     Moment *m = ctx;
     Holarchy *h = m->h;
+    bool no_lend = skip_bulk_lend(h);
     (void)core;
     for (size_t i = from; i < to; i++) {
-        bool end = run_ends(h, 0, m->L, &m->L->places[m->place[i]], m->sym[i], m->L->out[i].most);
+        size_t pl = m->place[i];
+        bool end = run_ends(h, 0, m->L, &m->L->places[pl], m->sym[i], m->L->out[i].most);
         m->L->cut[i] = end;
         if (!end) continue;
-        size_t at = m->L->places[m->place[i]].at;
+        size_t at = m->L->places[pl].at;
         __atomic_fetch_add(&h->ended[at], 1, __ATOMIC_RELAXED);
         for (size_t x = at; x; x = m->L->runs.node[x].parent) __atomic_fetch_add(&h->through[x], 1, __ATOMIC_RELAXED);
-        lendings_on(&h->places[m->place[i]], NONE);
+        if (!no_lend || pl == h->here) lendings_on(&h->places[pl], NONE);
     }
 }
 
 static void runs_on_part(void *ctx, size_t core, size_t from, size_t to) { /* fused runs_part + on_part at L0 */
     Moment *m = ctx;
+    Holarchy *h = m->h;
+    bool no_lend = skip_bulk_lend(h);
     (void)core;
     for (size_t i = from; i < to; i++) {
-        Run *r = &m->L->places[m->place[i]];
+        size_t pl = m->place[i];
+        Run *r = &m->L->places[pl];
         m->L->cut[i] = runs_find(&m->L->runs, r->at, m->sym[i]);
-        lendings_on(&m->h->places[m->place[i]], m->sym[i]);
+        if (!no_lend || pl == h->here) lendings_on(&h->places[pl], m->sym[i]);
     }
 }
 
 static void on_part(void *ctx, size_t core, size_t from, size_t to) {
     Moment *m = ctx;
+    Holarchy *h = m->h;
+    bool no_lend = skip_bulk_lend(h);
     (void)core;
-    for (size_t i = from; i < to; i++) lendings_on(&m->h->places[m->place[i]], m->sym[i]);
+    for (size_t i = from; i < to; i++) {
+        size_t pl = m->place[i];
+        if (!no_lend || pl == h->here) lendings_on(&h->places[pl], m->sym[i]);
+    }
 }
 
 /* The unit the binder's space is, or NONE: no unit of the level above's knower. */
@@ -1498,6 +1527,10 @@ static void cut_taken(Holarchy *h) {
     for (size_t b = 0; b < h->n_cut0; b++)
         h->cut0[b] = b - r->others < r->n_others ? CUT_FREE : r->agreed[b] ? CUT_SEP :
             CUT_WORD;
+    if (skip_bulk_lend(h))
+        for (size_t p = 0; p < h->n_places; p++)
+            if (p != h->here && h->places[p].lending)
+                lendings_free(h->places[p].lending, h->places[p].n_lending), h->places[p] = (Lendings){0};
 }
 
 /* Whether a place's run ends before `sym`: at the bottom, once the binder has read a cut, before and after each separator, so
@@ -1550,18 +1583,43 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
             }
             h->n_wrote = h->wrote_from = 0;
         }
-        crew_run(crew, n, heard_part, &mo);
+        if (skip_bulk_lend(h)) {
+            for (size_t i = 0; i < n; i++)
+                if (place[i] == h->here) {
+                    size_t len = 0;
+                    const size_t *seq = heard_at(&h->hold, h->here, &len);
+                    lend_heard(h, &h->scratch[0], &h->places[h->here], seq, len);
+                    break;
+                }
+        } else {
+            crew_run(crew, n, heard_part, &mo);
+        }
     }
     if (!k && h->n > 1 && !(asked && h->turn_read && *h->turn_read)) { /* what each place lends, worked on every core and lent in the places' order */
-        for (size_t c = 0; c < h->n_scratch; c++) h->scratch[c].n_out = 0;
-        crew_run(crew, n, down_part, &mo);
-        for (size_t c = 0; c < h->n_scratch; c++)
-            for (size_t at = 0, *r; at < h->scratch[c].n_out; at += (r[1 + 1] << 1) + 1 + 1 + 1) {
-                r = h->scratch[c].out + at;
-                simplex_enter(&L->m, place[r[0]]);
-                simplex_lend(&L->m, r[1], r + 1 + 1 + 1, r + 1 + 1 + 1 + r[1 + 1], r[1 + 1]);
-            }
-        simplex_enter(&L->m, h->here);
+        if (skip_bulk_lend(h)) {
+            for (size_t i = 0; i < n; i++)
+                if (place[i] == h->here) {
+                    h->scratch[0].n_out = 0;
+                    lend_down(h, &h->scratch[0], &h->places[h->here], i);
+                    for (size_t at = 0, *r; at < h->scratch[0].n_out; at += (r[1 + 1] << 1) + (1 + 1) + 1) {
+                        r = h->scratch[0].out + at;
+                        simplex_enter(&L->m, place[r[0]]);
+                        simplex_lend(&L->m, r[1], r + (1 + 1) + 1, r + (1 + 1) + 1 + r[1 + 1], r[1 + 1]);
+                    }
+                    simplex_enter(&L->m, h->here);
+                    break;
+                }
+        } else {
+            for (size_t c = 0; c < h->n_scratch; c++) h->scratch[c].n_out = 0;
+            crew_run(crew, n, down_part, &mo);
+            for (size_t c = 0; c < h->n_scratch; c++)
+                for (size_t at = 0, *r; at < h->scratch[c].n_out; at += (r[1 + 1] << 1) + 1 + 1 + 1) {
+                    r = h->scratch[c].out + at;
+                    simplex_enter(&L->m, place[r[0]]);
+                    simplex_lend(&L->m, r[1], r + 1 + 1 + 1, r + 1 + 1 + 1 + r[1 + 1], r[1 + 1]);
+                }
+            simplex_enter(&L->m, h->here);
+        }
     }
     bool hers = !k && n == 1 && place[0] == h->here; /* her own place alone: the knowers tell its wave and hear its symbol */
     if (hers) coset_lend_escape(h);
@@ -1639,7 +1697,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         }
         r->at = 0;
         h->asked_names += asked && L->n_units > had;
-        if (!k && !counting) lendings_on(&h->places[place[i]], NONE);
+        if (!k && !counting && (!skip_bulk_lend(h) || place[i] == h->here)) lendings_on(&h->places[place[i]], NONE);
     }
     if (nc && k + 1 < h->n) level_moment(h, k + 1, nc, L->cut, unit);
     if (k == 1 && h->knows_above) above_heard(h, n, place, sym, asked);
@@ -3717,8 +3775,52 @@ static void stretch_ends(Registers *r, Reach *g, bool learn) { /* an edge is bor
     row_put(&g->stretch, end);
 }
 
-/* A unit's letters, from level 0's runs (its key less the kinds is its node): how many, and the i-th. */
+/* A unit's letters, from level 0's runs (its key less the kinds is its node): cached per thread to avoid
+ * repeated parent-pointer DRAM walks across nomination, bound_heard, and registers_hear_at. */
+enum : size_t { HUB_CACHE_SZ = (size_t)1 << CHAR_BIT, HUB_CACHE_LEN = (size_t)1 << (1 << (1 << 1)) };
+typedef struct {
+    size_t node, gen, len;
+    unsigned char sym[HUB_CACHE_LEN];
+} HubSlot;
+typedef struct {
+    const Spelling *node_ptr;
+    size_t uid, n_nodes, n_gone, epoch, gen;
+    HubSlot slot[HUB_CACHE_SZ];
+} HubCache;
+static _Thread_local HubCache e34_hc;
+
+static const HubSlot *hub_cached(const Registers *r, size_t hub) {
+    const Holarchy *h = r->h;
+    const Level *L = &h->lv[0];
+    size_t node = hub - r->kinds;
+    if (node >= L->runs.n_nodes) return NULL;
+    if (e34_hc.uid != h->spell_cache_uid || e34_hc.node_ptr != L->runs.node ||
+        e34_hc.n_nodes != L->runs.n_nodes || e34_hc.n_gone != L->runs.n_gone ||
+        e34_hc.epoch != h->spelling_epoch) {
+        e34_hc.uid = h->spell_cache_uid, e34_hc.node_ptr = L->runs.node;
+        e34_hc.n_nodes = L->runs.n_nodes, e34_hc.n_gone = L->runs.n_gone;
+        e34_hc.epoch = h->spelling_epoch;
+        if (!++e34_hc.gen) memset(e34_hc.slot, 0, sizeof e34_hc.slot), e34_hc.gen = 1;
+    }
+    HubSlot *sl = &e34_hc.slot[node & (HUB_CACHE_SZ - 1)];
+    if (sl->gen == e34_hc.gen && sl->node == node) return sl;
+    size_t len = 0;
+    size_t stk[HUB_CACHE_LEN];
+    bool ok = true;
+    for (size_t x = node; x && x < L->runs.n_nodes; x = L->runs.node[x].parent) {
+        size_t sy = L->runs.node[x].sym;
+        if (len >= HUB_CACHE_LEN || sy >= ((size_t)1 << CHAR_BIT)) { ok = false; break; }
+        stk[len++] = sy;
+    }
+    if (!ok) return NULL;
+    sl->node = node, sl->gen = e34_hc.gen, sl->len = len;
+    for (size_t i = 0; i < len; i++) sl->sym[i] = (unsigned char)stk[len - 1 - i];
+    return sl;
+}
+
 static size_t hub_len(const Registers *r, size_t hub) {
+    const HubSlot *sl = hub_cached(r, hub);
+    if (sl) return sl->len;
     const Runs *R = &r->h->lv[0].runs;
     size_t len = 0;
     for (size_t x = hub - r->kinds; x && x < R->n_nodes; x = R->node[x].parent) len++;
@@ -3726,6 +3828,8 @@ static size_t hub_len(const Registers *r, size_t hub) {
 }
 
 static size_t hub_letter(const Registers *r, size_t hub, size_t i) {
+    const HubSlot *sl = hub_cached(r, hub);
+    if (sl && i < sl->len) return sl->sym[i];
     const Runs *R = &r->h->lv[0].runs;
     size_t x = hub - r->kinds;
     for (size_t up = hub_len(r, hub) - 1 - i; up; up--) x = R->node[x].parent;
@@ -3806,8 +3910,10 @@ static void bound_heard(Registers *r, size_t sym, bool learn, bool heed) {
     /* After a composed unit closes, its depth survives for the next
      * boundary only. A mismatch gives no such protection. */
     if (g->hub != NONE) {
-        if (g->hub_at < hub_len(r, g->hub) && hub_letter(r, g->hub, g->hub_at) == sym) {
-            if (++g->hub_at == hub_len(r, g->hub)) g->hub = NONE;
+        const HubSlot *sl = hub_cached(r, g->hub);
+        size_t hlen = sl ? sl->len : hub_len(r, g->hub);
+        if (g->hub_at < hlen && (sl ? (size_t)sl->sym[g->hub_at] : hub_letter(r, g->hub, g->hub_at)) == sym) {
+            if (++g->hub_at == hlen) g->hub = NONE;
         } else g->hub = NONE, g->hub_at = 0;
     } else g->hub_at = 0;
     if (g->told != NONE) { /* the register told, its letters and the symbol after them, while she follows them */
@@ -4074,8 +4180,10 @@ static size_t nomination(Registers *r, Reach *g, size_t *cell) {
     if (g->told == NONE && g->hub == NONE) choose(r, g);
     size_t y, depth;
     if (g->hub != NONE) {
-        if (g->hub_at >= hub_len(r, g->hub)) return g->hub = NONE;
-        y = hub_letter(r, g->hub, g->hub_at);
+        const HubSlot *sl = hub_cached(r, g->hub);
+        size_t hlen = sl ? sl->len : hub_len(r, g->hub);
+        if (g->hub_at >= hlen) return g->hub = NONE;
+        y = sl ? (size_t)sl->sym[g->hub_at] : hub_letter(r, g->hub, g->hub_at);
         depth = g->hub_at;
     } else if (g->told != NONE) {
         size_t i = reg_at(g, g->told)[REG_AT] + g->at;
@@ -4314,17 +4422,62 @@ static void registers_hear_at(void *self, size_t n, const size_t *place, const s
     Registers *r = self;
     (void)n;
     if (!r->snap_apart) return;
-    enum : size_t { C_GRID = (size_t)1 << CHAR_BIT, C_MASK = C_GRID - 1 };
-    size_t lcnt[C_GRID] = {0}, lpair_k[C_GRID], lpair_v[C_GRID] = {0}, ltri_k[C_GRID], ltri_v[C_GRID] = {0};
-    bool batch = r->snap_count && r->kinds <= C_GRID;
+    enum : size_t { K_GRID = (size_t)1 << CHAR_BIT, C_GRID = (size_t)1 << (CHAR_BIT + (1 << 1)), C_MASK = C_GRID - 1 };
+    size_t lcnt[K_GRID] = {0}, lpair_k[C_GRID], lpair_v[C_GRID] = {0}, ltri_k[C_GRID], ltri_v[C_GRID] = {0};
+    size_t dirty_p[C_GRID], np_d = 0, dirty_t[C_GRID], nt_d = 0;
+    bool batch = r->snap_count && r->kinds <= K_GRID;
     size_t K_cnt = r->kinds;
+    const bool *cskip = (r->h && r->h->chord_skip && r->h->chord_skip_n >= n) ? r->h->chord_skip : NULL;
     for (size_t i = from; i < to; i++) {
-        Reach *g = &r->reach[place[i]];
+        size_t pl = place[i];
+        Reach *g = &r->reach[pl];
         size_t s = sym[i];
         PreReach *pr = &g->pre;
         pr->active = true;
         pr->has_begun = pr->has_sec = pr->has_nom_o = pr->has_nom_cross = pr->has_nom_edges = false;
         pr->has_cond = pr->has_end_node = pr->has_end_cross = pr->counted_done = pr->laminar_done = false;
+        /* Epoch 3.4: warrant-guarded CondensedChord laminar fast-path skips matched_log, pre_crossing,
+         * edge_of, and exposure_path completely on locked fluent word interiors (zero serial bound_heard). */
+        if (cskip && cskip[i] && !r->no_laminar && r->any &&
+            g->told == NONE && g->hub == NONE && !g->apart &&
+            !g->branches && !r->published && g->stretch.n &&
+            (!r->max_passage || g->hist.n + 1 < r->max_passage) &&
+            r->stride > 1 && (pl % r->stride) &&
+            s - r->others >= r->n_others && s < r->kinds &&
+            r->snap_count && r->seen_sym[s] && !r->sep[s]) {
+            if (batch) {
+                if (g->y1 != NONE) {
+                    size_t pk = g->y1 * K_cnt + s, ps = (pk ^ (pk >> CHAR_BIT)) & C_MASK;
+                    if (!lpair_v[ps]) dirty_p[np_d++] = ps;
+                    else if (lpair_k[ps] != pk) __atomic_fetch_add(&r->pair[lpair_k[ps]], lpair_v[ps], __ATOMIC_RELAXED), lpair_v[ps] = 0;
+                    lpair_k[ps] = pk, lpair_v[ps]++;
+                    if (g->y2 != NONE) {
+                        size_t tk = (g->y2 * K_cnt + g->y1) * K_cnt + s, ts = (tk ^ (tk >> CHAR_BIT) ^ (tk >> (CHAR_BIT << 1))) & C_MASK;
+                        if (!ltri_v[ts]) dirty_t[nt_d++] = ts;
+                        else if (ltri_k[ts] != tk) __atomic_fetch_add(&r->tri[ltri_k[ts]], ltri_v[ts], __ATOMIC_RELAXED), ltri_v[ts] = 0;
+                        ltri_k[ts] = tk, ltri_v[ts]++;
+                    }
+                }
+                lcnt[s]++;
+            } else {
+                size_t K = r->kinds;
+                if (g->y1 != NONE) {
+                    __atomic_fetch_add(&r->pair[g->y1 * K + s], 1, __ATOMIC_RELAXED);
+                    if (g->y2 != NONE)
+                        __atomic_fetch_add(&r->tri[(g->y2 * K + g->y1) * K + s], 1, __ATOMIC_RELAXED);
+                }
+                __atomic_fetch_add(&r->count[s], 1, __ATOMIC_RELAXED);
+            }
+            if (g->from == NONE) {
+                if (r->earned) g->remaining = 0;
+                g->from = g->hist.n, g->begun_n = 0;
+            }
+            g->hub_at = 0;
+            row_put(&g->hist, s);
+            g->y2 = g->y1, g->y1 = s;
+            pr->active = false, pr->counted_done = true, pr->laminar_done = true;
+            continue;
+        }
         if (r->earned && !g->apart) {
             if (!g->stretch.n) row_put(&g->stretch, 0);
             size_t stold = g->told, sat = g->at, shub = g->hub, shub_at = g->hub_at, shits = g->hits, stries = g->tries;
@@ -4416,11 +4569,13 @@ static void registers_hear_at(void *self, size_t n, const size_t *place, const s
             if (batch) {
                 if (g->y1 != NONE) {
                     size_t pk = g->y1 * K_cnt + s, ps = (pk ^ (pk >> CHAR_BIT)) & C_MASK;
-                    if (lpair_v[ps] && lpair_k[ps] != pk) __atomic_fetch_add(&r->pair[lpair_k[ps]], lpair_v[ps], __ATOMIC_RELAXED), lpair_v[ps] = 0;
+                    if (!lpair_v[ps]) dirty_p[np_d++] = ps;
+                    else if (lpair_k[ps] != pk) __atomic_fetch_add(&r->pair[lpair_k[ps]], lpair_v[ps], __ATOMIC_RELAXED), lpair_v[ps] = 0;
                     lpair_k[ps] = pk, lpair_v[ps]++;
                     if (g->y2 != NONE) {
                         size_t tk = (g->y2 * K_cnt + g->y1) * K_cnt + s, ts = (tk ^ (tk >> CHAR_BIT) ^ (tk >> (CHAR_BIT << 1))) & C_MASK;
-                        if (ltri_v[ts] && ltri_k[ts] != tk) __atomic_fetch_add(&r->tri[ltri_k[ts]], ltri_v[ts], __ATOMIC_RELAXED), ltri_v[ts] = 0;
+                        if (!ltri_v[ts]) dirty_t[nt_d++] = ts;
+                        else if (ltri_k[ts] != tk) __atomic_fetch_add(&r->tri[ltri_k[ts]], ltri_v[ts], __ATOMIC_RELAXED), ltri_v[ts] = 0;
                         ltri_k[ts] = tk, ltri_v[ts]++;
                     }
                 }
@@ -4496,9 +4651,13 @@ static void registers_hear_at(void *self, size_t n, const size_t *place, const s
     if (batch) {
         for (size_t q = 0; q < K_cnt; q++)
             if (lcnt[q]) __atomic_fetch_add(&r->count[q], lcnt[q], __ATOMIC_RELAXED);
-        for (size_t q = 0; q < C_GRID; q++) {
-            if (lpair_v[q]) __atomic_fetch_add(&r->pair[lpair_k[q]], lpair_v[q], __ATOMIC_RELAXED);
-            if (ltri_v[q]) __atomic_fetch_add(&r->tri[ltri_k[q]], ltri_v[q], __ATOMIC_RELAXED);
+        for (size_t q = 0; q < np_d; q++) {
+            size_t ps = dirty_p[q];
+            __atomic_fetch_add(&r->pair[lpair_k[ps]], lpair_v[ps], __ATOMIC_RELAXED);
+        }
+        for (size_t q = 0; q < nt_d; q++) {
+            size_t ts = dirty_t[q];
+            __atomic_fetch_add(&r->tri[ltri_k[ts]], ltri_v[ts], __ATOMIC_RELAXED);
         }
     }
 }
@@ -4521,6 +4680,8 @@ static void registers_hear_rest_all(void *self, size_t n, const size_t *place, c
     Registers *r = self;
     r->laminar_total += n;
     for (size_t i = 0; i < n; i++) {
+        if (i + (1 << (1 << 1)) < n && place[i + (1 << (1 << 1))] < r->n_reach)
+            __builtin_prefetch(&r->reach[place[i + (1 << (1 << 1))]], 0, 1);
         if (i + 1 < n && place[i + 1] < r->n_reach) {
             const Reach *ng = &r->reach[place[i + 1]];
             __builtin_prefetch(ng, 0, 1);
@@ -4679,10 +4840,39 @@ static void holarchy_more(Io *io, Holarchy *h) {
     }
 }
 
+static void runs_trim_for_save(Runs *R) {
+    if (!R || !R->n_nodes) return;
+    size_t hi = 1;
+    for (size_t x = 1; x < R->n_nodes; x++)
+        if (R->node[x].parent != NONE) hi = x + 1;
+    if (hi < R->n_nodes) {
+        R->n_nodes = hi;
+        size_t w = 0;
+        for (size_t i = 0; i < R->n_gone; i++)
+            if (R->gone[i] < hi) R->gone[w++] = R->gone[i];
+        R->n_gone = w;
+    }
+    size_t live_kids = 0;
+    for (size_t x = 0; x < R->n_nodes; x++)
+        if (!x || R->node[x].parent != NONE) live_kids += R->node[x].kid_len;
+    if (R->n_kid > live_kids + (live_kids >> 1) && R->n_kid > ((size_t)1 << CHAR_BIT)) {
+        size_t *nk = nought(live_kids ? live_kids : 1, sizeof *nk), at = 0;
+        for (size_t x = 0; x < R->n_nodes; x++) {
+            Spelling *sp = &R->node[x];
+            if (x && sp->parent == NONE) { sp->kid_off = 0, sp->kid_len = 0; continue; }
+            if (sp->kid_len) memcpy(nk + at, R->kid + sp->kid_off, sp->kid_len * sizeof *nk);
+            sp->kid_off = at, at += sp->kid_len;
+        }
+        free(R->kid);
+        R->kid = nk, R->n_kid = at, R->kid_cap = live_kids ? live_kids : 1;
+    }
+}
+
 void holarchy_save(Holarchy *h, void *file) {
     FILE *f = file;
     Card *card = h->lv[0].m.laid.parent_card;
     if (card) holarchy_lay(h, NULL);
+    for (size_t k = 0; k < h->n; k++) runs_trim_for_save(&h->lv[k].runs);
     size_t head[] = {h->n, h->here, h->n_places, h->held, h->written, h->prompt_at, h->counted_cap, h->units, h->letters, h->asked_from, h->asked_names};
     put_run(f, head, sizeof head / sizeof *head, sizeof *head);
     for (size_t k = 0; k < h->n; k++) {
