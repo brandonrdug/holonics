@@ -86,6 +86,7 @@ size_t counters_guard(const Counters *c, size_t sym) {
     if (!c->rows) return one;
     size_t empty = c->rows[sym], total = 0;
     for (size_t r = 0; r <= c->n_letters; r++) total += c->rows[r * c->kinds + sym];
+    if ((empty << (CHAR_BIT >> 1)) < total) return 0;
     size_t rate = (size_t)(((unsigned __int128)(empty + 1) << HOLD_FRACTION) / (total + 1));
     return rate ? rate : 1;
 }

@@ -147,7 +147,6 @@ typedef struct Holarchy {
     Saying said;
     Crossing crossing;                 /* ordered, temporary view of the same retained units */
     FiberedResonance res;              /* unified modality-agnostic Fibered Lubricity + Grand Canonical Resonance */
-    struct LocalSpelling *local;       /* transitions within the intervals after those cuts */
     size_t *v_ground, *v_held, v_cap;  /* a saying's room: by symbol */
     bool many;                         /* the moment is of many places */
     bool read_structure;               /* placed knowers only read the spelling tree's structure during a moment */
@@ -175,9 +174,6 @@ typedef struct Holarchy {
     span heard0_bits[((size_t)1 << CHAR_BIT) / SPAN_PLACES];
     bool heard0_hi, cut0_safe;
     size_t cut0_safe_of, cut0_safe_tp;
-    size_t say_buf[SPAN_PLACES >> 1]; /* pending committed whole-unit bytes for holarchy_say */
-    size_t say_len, say_pos;
-    bool say_need_sep;
 } Holarchy;
 
 void holarchy_init(Holarchy *h, size_t levels);

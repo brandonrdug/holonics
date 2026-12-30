@@ -1190,7 +1190,6 @@ static void set_rollout_probe(Athena *a, bool on) {
     h->rollout_probe = on;
     for (size_t k = 0; k < h->n; k++) h->lv[k].m.rollout_probe = on;
     h->coset_m.rollout_probe = on;
-    h->res.quot_m.rollout_probe = on;
 }
 
 static void runs_undo_push_node(RunsUndo *u, const Holarchy *h, size_t lv, size_t parent, size_t sym) {
@@ -1283,7 +1282,7 @@ typedef struct {
 } ReachSnap;
 
 typedef struct {
-    WaveSnap *lv, coset_w, quot_w;
+    WaveSnap *lv, coset_w;
     Run *lv_run;
     size_t n_lv, coset_last, last_unit;
     bool say_began, prompt_anchored, target_dirty;
@@ -1384,7 +1383,7 @@ static void athena_snap_save(AthenaRolloutSnap *sn, const Athena *a, const PinSt
         sn->lv = nought(h->n, sizeof *sn->lv), sn->lv_run = nought(h->n, sizeof *sn->lv_run), sn->n_lv = h->n;
     }
     for (size_t k = 0; k < h->n; k++) wave_snap_save(&sn->lv[k], &h->lv[k].m), sn->lv_run[k] = h->lv[k].places[h->here];
-    wave_snap_save(&sn->coset_w, &h->coset_m), wave_snap_save(&sn->quot_w, &r->quot_m);
+    wave_snap_save(&sn->coset_w, &h->coset_m);
     sn->coset_last = h->coset_last, sn->last_unit = h->last_unit, sn->say_began = h->say_began;
     sn->prompt_anchored = r->prompt_anchored, sn->target_dirty = r->target_dirty, sn->target_unit = r->target_unit;
     sn->close_unit = r->close_unit, sn->target_cert_q16 = r->target_cert_q16, sn->last_sheet = r->last_sheet;
@@ -1445,7 +1444,7 @@ static void athena_snap_load(AthenaRolloutSnap *sn, Athena *a, PinStack *ps) {
         wave_snap_load(&sn->lv[k], &h->lv[k].m), h->lv[k].places[h->here] = sn->lv_run[k];
         h->lv[k].at = sn->lv_run[k].at, h->lv[k].held = sn->lv_run[k].held, h->lv[k].prev = sn->lv_run[k].prev, h->lv[k].turned = sn->lv_run[k].turned;
     }
-    wave_snap_load(&sn->coset_w, &h->coset_m), wave_snap_load(&sn->quot_w, &r->quot_m);
+    wave_snap_load(&sn->coset_w, &h->coset_m);
     h->coset_last = sn->coset_last, h->last_unit = sn->last_unit, h->say_began = sn->say_began;
     r->prompt_anchored = sn->prompt_anchored, r->target_dirty = sn->target_dirty, r->target_unit = sn->target_unit;
     r->close_unit = sn->close_unit, r->target_cert_q16 = sn->target_cert_q16, r->last_sheet = sn->last_sheet;
@@ -1496,7 +1495,7 @@ static void athena_snap_load(AthenaRolloutSnap *sn, Athena *a, PinStack *ps) {
 
 static void athena_snap_free(AthenaRolloutSnap *sn) {
     for (size_t k = 0; k < sn->n_lv; k++) wave_snap_free(&sn->lv[k]);
-    free(sn->lv), free(sn->lv_run), wave_snap_free(&sn->coset_w), wave_snap_free(&sn->quot_w);
+    free(sn->lv), free(sn->lv_run), wave_snap_free(&sn->coset_w);
     free(sn->mu_unit), free(sn->mu_prompt), free(sn->mu_macro), free(sn->mu_macro_prompt), free(sn->pin_macro);
     free(sn->ep_units), free(sn->lend_at), free(sn->cs_word), free(sn->st_line);
     free(sn->reg.text);

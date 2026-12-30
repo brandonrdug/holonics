@@ -40,19 +40,18 @@ typedef struct {
 } ResChord;
 
 typedef struct {
-    bool enabled, built, prompt_anchored, quot_ready, live_ready, target_dirty, use_coset_m;
+    bool enabled, built, prompt_anchored, live_ready, target_dirty;
     bool last_up_active, last_has_ord, last_has_str, up_cached, anchor_last_valid;
     bool ablate_lv2, ablate_lv3, ablate_basin; /* runtime-only ablations (not serialized) */
 
     /* Equation 1: Lubricated Macroscopic Sheet Transport & Two-Scale Macro Basins */
     size_t n_sheets, n_ports, n_units, n_cosets, eps_den, n_macro, n_macro_u, idle_unit;
     size_t *w_prior, *mu_unit, *mu_live, *mu_prompt;
-    size_t *p_sheet_sym, *p_sheet_first, *p_sheet_coset, *p_glob_sym, *p_glob_first, *p_glob_coset;
+    size_t *p_sheet_first, *p_glob_sym, *p_glob_first;
     size_t *basin_of, *w_macro_prior, *mu_macro, *mu_macro_prompt, *p_macro_first;
     size_t *macro_u_row, *macro_log_q16, *macro_lik_tmp;
     unsigned short *macro_lik;
     Phrase phrase;
-    Simplex quot_m;
 
     /* Equation 2: Age-0 + Prefix-Conditioned 3-Channel Doob-Telescope Cache */
     size_t *up_ord_unit, *up_ord_cells, up_ord_n, up_ord_cap, up_ord_tot;
@@ -97,8 +96,6 @@ void resonance_observe_sym(struct Holarchy *h, size_t sym);
 void resonance_observe_unit(struct Holarchy *h, size_t unit, bool from_say);
 
 void resonance_apply(void *self, const Simplex *s, size_t *drive);
-size_t resonance_propose_units(struct Holarchy *h, size_t pending_u, bool sep_only,
-                               size_t *out_u, size_t *out_w, size_t cap);
 void resonance_io(Io *io, struct Holarchy *h);
 size_t resonance_withdrawal_radius(size_t F, size_t f, size_t N, size_t V, size_t D);
 size_t resonance_vocation_compromise(size_t k1, size_t k2, size_t a1, size_t a2);
