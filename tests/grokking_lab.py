@@ -935,12 +935,34 @@ def parse_status_v4(text: str, state_bytes: int) -> Dict:
                     break
         elif line.startswith("phase:"):
             info["phase_line_present"] = True
+            pmap = {
+                "pos_q16": "interf_pos",
+                "neg_q16": "interf_neg",
+                "cancel": "cancel",
+                "poison": "poison",
+                "gamma_q16": "turn_gamma",
+                "mm_heat_q16": "millman_heat",
+                "mm_dep": "millman_dep",
+            }
             for k, v in _parse_kv_pairs(line).items():
-                info["phase"][k] = _to_int(v)
+                iv = _to_int(v)
+                info["phase"][k] = iv
+                if k in pmap:
+                    info["phase"][pmap[k]] = iv
         elif line.startswith("smith:"):
             info["smith_line_present"] = True
+            smap = {
+                "tpow_pm": "tpow",
+                "halt_dist_q16": "halt_dist",
+                "lift_ret": "lift_ret",
+                "face_ret": "face_ret",
+                "skew_red": "skew_red",
+            }
             for k, v in _parse_kv_pairs(line).items():
-                info["smith"][k] = _to_int(v)
+                iv = _to_int(v)
+                info["smith"][k] = iv
+                if k in smap:
+                    info["smith"][smap[k]] = iv
         elif line.startswith("organs:"):
             m = re.search(r"codec\s+sym=(\d+)\s+sen=(\d+)\s+bin=(\d+)", line)
             if m:
@@ -1274,14 +1296,17 @@ def _extract_v4d_geom(geom: Dict) -> Dict:
         matches = {k: v for k, v in geom.items() if k == prefix or k.startswith(prefix + "_")}
         if matches:
             out[prefix] = matches
-    for key in ("GEOM_BASIN", "CARTO_BASIN", "GEOM_INFO_CHEM"):
+    for key in ("GEOM_BASIN", "CARTO_BASIN", "GEOM_INFO_CHEM", "GEOM_PLATONIC"):
         if key in geom:
             out[key] = geom[key]
     return out
 
 
 def _extract_spectral_gap(geom: Dict) -> Optional[int]:
-    """Extract discrete Fiedler / spectral gap proxy when emitted by v4.D microscope."""
+    """Extract discrete Fiedler / spectral gap proxy from GEOM_PLATONIC or v4.D microscope."""
+    plat = geom.get("GEOM_PLATONIC")
+    if isinstance(plat, dict) and "fiedler_l2_q16" in plat:
+        return _to_int(plat["fiedler_l2_q16"])
     for key in ("GEOM_HODGE_SPARSE_COSET", "GEOM_HODGE_COSET", "GEOM_HODGE_MACRO"):
         row = geom.get(key)
         if isinstance(row, dict):
@@ -1527,6 +1552,27 @@ def eval_rung(
     gp_var = _parse_geom_persist(geom_var)
     constit = _summarize_constit(geom_role)
     elapsed_s = round(time.monotonic() - t0, 3)
+
+    # Fold live GEOM_INFO_CHEM, CARTO_BASIN, GEOM_SMITH, and GEOM_SYMP telemetry into phase/smith.
+    ic_rows = geom_role.get("GEOM_INFO_CHEM") or []
+    ic_row = ic_rows[-1] if isinstance(ic_rows, list) and ic_rows else (ic_rows if isinstance(ic_rows, dict) else {})
+    cb_rows = geom_role.get("CARTO_BASIN") or []
+    cb_row = cb_rows[-1] if isinstance(cb_rows, list) and cb_rows else (cb_rows if isinstance(cb_rows, dict) else {})
+    if ic_row or cb_row:
+        st["phase_line_present"] = True
+        ph_m = st["phase"]
+        ph_m["millman_dep"] = max(ph_m["millman_dep"], _to_int(ic_row.get("mm_dep")), _to_int(cb_row.get("millman_deposits")))
+        ph_m["millman_heat"] = max(ph_m["millman_heat"], _to_int(ic_row.get("mm_heat_q16")), _to_int(cb_row.get("millman_heat_mb2")))
+        ph_m["cancel"] = max(ph_m["cancel"], _to_int(ic_row.get("canc")), _to_int(cb_row.get("interf_cancel_pm")))
+        ph_m["turn_gamma"] = max(ph_m["turn_gamma"], _to_int(ic_row.get("gamma_q16")), _to_int(cb_row.get("turn_gamma_pm")))
+    gs_row = geom_role.get("GEOM_SMITH") or {}
+    sy_row = geom_role.get("GEOM_SYMP") or {}
+    if isinstance(gs_row, dict) and gs_row:
+        st["smith_line_present"] = True
+        st["smith"]["tpow"] = max(st["smith"]["tpow"], _to_int(gs_row.get("tpow_pm")))
+        st["smith"]["halt_dist"] = max(st["smith"]["halt_dist"], _to_int(gs_row.get("halt_dist_q16")))
+    if isinstance(sy_row, dict) and sy_row:
+        st["smith"]["lift_ret"] = max(st["smith"]["lift_ret"], _to_int(sy_row.get("lift_ret")))
 
     criteria = {
         "c1_codec_ood_acc": round(codec_acc, 6),
