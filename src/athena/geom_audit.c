@@ -21,6 +21,8 @@ enum {
 };
 
 static inline size_t geom_milli(void) { size_t a = (size_t)1 << (1 + 1 + 1); return ((size_t)1 << ((HOLD_FRACTION >> 1) + 1 + 1)) - (a << 1) - a; }
+static size_t q16_to_milli(size_t q16);
+static size_t wave_tv_q16(const size_t *a, size_t na, const size_t *b, size_t nb, size_t wave);
 static inline size_t geom_m61(void) { return f61_prime(); }
 static inline size_t geom_gcd(size_t a, size_t b) { while (b) { size_t t = a % b; a = b, b = t; } return a; }
 
@@ -793,6 +795,436 @@ static void collect_returns(size_t d, const size_t *seq, size_t len, size_t *F_h
     free(last);
 }
 
+/* ---- Sparse Commuting-Square Operator Hodge (L0..L3, zero clique fill, zero GEOM_MAX_V=32 cap) ---- */
+
+typedef struct { size_t e_ab, e_bd, e_ac, e_cd; bool s_ab, s_bd, s_ac, s_cd; } GeomSq;
+
+static size_t csr_lookup(const size_t *row_off, const size_t *col_idx, const size_t *val, size_t u, size_t v) {
+    for (size_t k = row_off[u]; k < row_off[u + 1]; k++) if (col_idx[k] == v) return val[k];
+    return 0;
+}
+static size_t edge_csr_find(const size_t *u_off, const size_t *u_dst, const size_t *u_eid, size_t u, size_t v, bool *neg_out) {
+    size_t lo = u < v ? u : v, hi = u < v ? v : u;
+    if (neg_out) *neg_out = u > v;
+    for (size_t k = u_off[lo]; k < u_off[lo + 1]; k++) if (u_dst[k] == hi) return u_eid[k];
+    return NONE;
+}
+static void sparse_lap_cg_q32(size_t n_v, size_t n_e, const GeomEdge *edges, const bool *is_root,
+                              const GS *rhs, GS *phi) {
+    GS *r_v = nought(n_v, sizeof *r_v), *p_v = nought(n_v, sizeof *p_v), *Ap = nought(n_v, sizeof *Ap);
+    GeomWide rs_old = 0;
+    for (size_t v = 0; v < n_v; v++) {
+        r_v[v] = is_root[v] ? gs_zero() : rhs[v];
+        p_v[v] = r_v[v];
+        rs_old += u128_mul_shr(r_v[v].mag, r_v[v].mag, GEOM_Q32);
+    }
+    size_t max_it = n_v < ((size_t)1 << CHAR_BIT) ? n_v : ((size_t)1 << CHAR_BIT);
+    if (max_it < (1 << (1 << 1))) max_it = 1 << (1 << 1);
+    for (size_t it = 0; it < max_it && rs_old > ((GeomWide)1 << (1 << (1 << 1))); it++) {
+        memset(Ap, 0, n_v * sizeof *Ap);
+        for (size_t e = 0; e < n_e; e++) {
+            size_t u = edges[e].u, v = edges[e].v;
+            GS diff = gs_sub(p_v[u], p_v[v]);
+            Ap[u] = gs_add(Ap[u], diff), Ap[v] = gs_sub(Ap[v], diff);
+        }
+        GeomWide pAp = 0;
+        for (size_t v = 0; v < n_v; v++) {
+            if (is_root[v]) { Ap[v] = gs_zero(); continue; }
+            GS pr = gs_mul_q32(p_v[v], Ap[v]);
+            if (!pr.neg) pAp += pr.mag;
+        }
+        if (!pAp) break;
+        GS alpha = gs_div_q32(gs_of(rs_old, false), gs_of(pAp, false));
+        GeomWide rs_new = 0;
+        for (size_t v = 0; v < n_v; v++) {
+            if (is_root[v]) continue;
+            phi[v] = gs_add(phi[v], gs_mul_q32(alpha, p_v[v]));
+            r_v[v] = gs_sub(r_v[v], gs_mul_q32(alpha, Ap[v]));
+            rs_new += u128_mul_shr(r_v[v].mag, r_v[v].mag, GEOM_Q32);
+        }
+        if (!rs_new) break;
+        GS beta = gs_div_q32(gs_of(rs_new, false), gs_of(rs_old, false));
+        for (size_t v = 0; v < n_v; v++) if (!is_root[v]) p_v[v] = gs_add(r_v[v], gs_mul_q32(beta, p_v[v]));
+        rs_old = rs_new;
+    }
+    free(r_v), free(p_v), free(Ap);
+}
+
+void geom_hodge_commuting(size_t n_v, const size_t *row_off, const size_t *col_idx, const size_t *val, GeomHodge *out) {
+    memset(out, 0, sizeof *out);
+    if (!n_v || !row_off || !col_idx || !val) return;
+    out->n_v = n_v;
+    /* 1. Build undirected sparse CSR edge list (u < v) and antisymmetric flux J_e = T_uv - T_vu. */
+    size_t *deg_u = nought(n_v, sizeof *deg_u), *deg_all = nought(n_v, sizeof *deg_all), e_cap = 0, n_e = 0;
+    GeomEdge *edges = NULL;
+    size_t *e_fwd = NULL, *e_rev = NULL;
+    GeomWide sym_sq = 0, anti_sq = 0;
+    for (size_t u = 0; u < n_v; u++) {
+        for (size_t k = row_off[u]; k < row_off[u + 1]; k++) {
+            size_t v = col_idx[k], w = val[k];
+            if (u == v || !w || v >= n_v) continue;
+            deg_all[u] += w;
+            size_t rev = csr_lookup(row_off, col_idx, val, v, u);
+            if (u > v && rev) continue;
+            size_t lo = u < v ? u : v, hi = u < v ? v : u;
+            size_t fwd = u < v ? w : rev, rv = u < v ? rev : w;
+            if (n_e >= e_cap) {
+                size_t nc = room_past(n_e + 1);
+                edges = resized(edges, nc, sizeof *edges), e_fwd = resized(e_fwd, nc, sizeof *e_fwd), e_rev = resized(e_rev, nc, sizeof *e_rev), e_cap = nc;
+            }
+            edges[n_e] = (GeomEdge){lo, hi}, e_fwd[n_e] = fwd, e_rev[n_e] = rv, n_e++;
+            deg_u[lo]++;
+            GeomWide s = (GeomWide)fwd + (GeomWide)rv, a = fwd >= rv ? (GeomWide)(fwd - rv) : (GeomWide)(rv - fwd);
+            sym_sq += s * s, anti_sq += a * a;
+        }
+    }
+    out->n_e = n_e;
+    if (!n_e) { free(deg_u), free(deg_all), free(edges), free(e_fwd), free(e_rev); return; }
+    out->sym_share_q16 = q16_ratio_u128(sym_sq, sym_sq + anti_sq), out->anti_share_q16 = q16_ratio_u128(anti_sq, sym_sq + anti_sq);
+    size_t *u_off = nought(n_v + 1, sizeof *u_off), *u_cur = nought(n_v, sizeof *u_cur);
+    for (size_t u = 0; u < n_v; u++) u_off[u + 1] = u_off[u] + deg_u[u];
+    memcpy(u_cur, u_off, n_v * sizeof *u_cur);
+    size_t *u_dst = nought(n_e, sizeof *u_dst), *u_eid = nought(n_e, sizeof *u_eid);
+    for (size_t e = 0; e < n_e; e++) {
+        size_t pos = u_cur[edges[e].u]++;
+        u_dst[pos] = edges[e].v, u_eid[pos] = e;
+    }
+    free(deg_u), free(u_cur);
+    size_t max_j = 0;
+    for (size_t e = 0; e < n_e; e++) {
+        size_t a = e_fwd[e] >= e_rev[e] ? e_fwd[e] - e_rev[e] : e_rev[e] - e_fwd[e];
+        if (a > max_j) max_j = a;
+    }
+    if (!max_j) { free(deg_all), free(edges), free(e_fwd), free(e_rev), free(u_off), free(u_dst), free(u_eid); return; }
+    GS *J = nought(n_e, sizeof *J);
+    GeomWide j_norm_sq = 0;
+    for (size_t e = 0; e < n_e; e++) {
+        bool neg = e_rev[e] > e_fwd[e];
+        GeomWide sc = u128_shl_div(neg ? e_rev[e] - e_fwd[e] : e_fwd[e] - e_rev[e], GEOM_Q32, max_j);
+        J[e] = gs_of(sc, neg), j_norm_sq += u128_mul_shr(sc, sc, GEOM_Q32);
+    }
+    out->total_energy_hi = (size_t)(j_norm_sq >> GEOM_Q32);
+    /* Connected components via union-find (O(E)). */
+    size_t *par = nought(n_v, sizeof *par);
+    for (size_t i = 0; i < n_v; i++) par[i] = i;
+    for (size_t e = 0; e < n_e; e++) {
+        size_t a = edges[e].u, b = edges[e].v;
+        while (par[a] != a) par[a] = par[par[a]], a = par[a];
+        while (par[b] != b) par[b] = par[par[b]], b = par[b];
+        if (a != b) par[a < b ? b : a] = a < b ? a : b;
+    }
+    bool *is_root = nought(n_v, sizeof *is_root);
+    size_t n_comp = 0;
+    for (size_t i = 0; i < n_v; i++) {
+        size_t r = i; while (par[r] != r) r = par[r];
+        if (!is_root[r]) is_root[r] = true, n_comp++;
+    }
+    free(par);
+    out->components = n_comp, out->rank_d0 = n_v - n_comp;
+    GS *div_v = nought(n_v, sizeof *div_v), *phi = nought(n_v, sizeof *phi);
+    size_t *v_deg = nought(n_v, sizeof *v_deg);
+    for (size_t e = 0; e < n_e; e++) {
+        size_t u = edges[e].u, v = edges[e].v;
+        div_v[u] = gs_sub(div_v[u], J[e]), div_v[v] = gs_add(div_v[v], J[e]);
+        v_deg[u]++, v_deg[v]++;
+    }
+    GeomWide div_sq = 0;
+    for (size_t v = 0; v < n_v; v++) if (v_deg[v]) div_sq += u128_mul_shr(div_v[v].mag, div_v[v].mag, GEOM_Q32) / v_deg[v];
+    free(v_deg);
+    out->div_energy_q16 = q16_ratio_u128(div_sq, j_norm_sq << 1);
+    sparse_lap_cg_q32(n_v, n_e, edges, is_root, div_v, phi);
+    GS *J_grad = nought(n_e, sizeof *J_grad), *J_res = nought(n_e, sizeof *J_res);
+    for (size_t e = 0; e < n_e; e++) J_grad[e] = gs_sub(phi[edges[e].v], phi[edges[e].u]), J_res[e] = gs_sub(J[e], J_grad[e]);
+    free(div_v), free(phi), free(is_root);
+    /* 2. Commuting-square 2-cells ONLY: (deg_a + 1) * |T_ab*T_bd - T_ac*T_cd| <= max(p1, p2). */
+    size_t max_sq = (size_t)1 << (CHAR_BIT + (1 << 1)), n_f = 0, sq_cap = 0;
+    GeomSq *sqs = NULL;
+    for (size_t a = 0; a < n_v && n_f < max_sq; a++) {
+        size_t r0 = row_off[a], r1 = row_off[a + 1], tol_d = ((r1 - r0) + 1) << 1;
+        for (size_t i = r0; i < r1 && n_f < max_sq; i++) {
+            size_t b = col_idx[i], tab = val[i];
+            if (b == a || !tab || b >= n_v) continue;
+            for (size_t j = i + 1; j < r1 && n_f < max_sq; j++) {
+                size_t c = col_idx[j], tac = val[j];
+                if (c == a || c == b || !tac || c >= n_v) continue;
+                for (size_t kb = row_off[b]; kb < row_off[b + 1] && n_f < max_sq; kb++) {
+                    size_t d = col_idx[kb], tbd = val[kb];
+                    if (d == a || d == b || d == c || !tbd || d >= n_v) continue;
+                    size_t tcd = csr_lookup(row_off, col_idx, val, c, d);
+                    if (!tcd) continue;
+                    GeomWide p1 = (GeomWide)tab * (GeomWide)tbd, p2 = (GeomWide)tac * (GeomWide)tcd;
+                    GeomWide diff = p1 >= p2 ? p1 - p2 : p2 - p1, mx = p1 >= p2 ? p1 : p2;
+                    if ((GeomWide)tol_d * diff > mx) continue;
+                    bool sab = false, sbd = false, sac = false, scd = false;
+                    size_t eab = edge_csr_find(u_off, u_dst, u_eid, a, b, &sab);
+                    size_t ebd = edge_csr_find(u_off, u_dst, u_eid, b, d, &sbd);
+                    size_t eac = edge_csr_find(u_off, u_dst, u_eid, a, c, &sac);
+                    size_t ecd = edge_csr_find(u_off, u_dst, u_eid, c, d, &scd);
+                    if (eab == NONE || ebd == NONE || eac == NONE || ecd == NONE) continue;
+                    if (n_f >= sq_cap) sq_cap = room_past(n_f + 1), sqs = resized(sqs, sq_cap, sizeof *sqs);
+                    sqs[n_f++] = (GeomSq){eab, ebd, eac, ecd, sab, sbd, !sac, !scd};
+                    break;
+                }
+            }
+        }
+    }
+    out->n_f = n_f;
+    /* 3. Exact rank(d_1) over F_{2^61-1} with sparse 4-entry square rows. */
+    size_t rank_d1 = 0, p_mod = geom_m61();
+    if (n_f) {
+        size_t **basis = nought(n_e, sizeof *basis), *row = nought(n_e, sizeof *row);
+        for (size_t f = 0; f < n_f; f++) {
+            memset(row, 0, n_e * sizeof *row);
+            const GeomSq *q = &sqs[f];
+            size_t es[1 << (1 << 1)] = {q->e_ab, q->e_bd, q->e_ac, q->e_cd};
+            bool sg[1 << (1 << 1)] = {q->s_ab, q->s_bd, q->s_ac, q->s_cd};
+            for (size_t z = 0; z < (1 << (1 << 1)); z++)
+                row[es[z]] = sg[z] ? m61_sub(row[es[z]], 1) : m61_add(row[es[z]], 1);
+            for (size_t c = 0; c < n_e; c++) {
+                size_t v = row[c];
+                if (!v) continue;
+                if (!basis[c]) {
+                    size_t inv = m61_inv(v);
+                    basis[c] = nought(n_e, sizeof *basis[c]);
+                    for (size_t k = c; k < n_e; k++) basis[c][k] = m61_mul(row[k], inv);
+                    rank_d1++;
+                    break;
+                }
+                for (size_t k = c; k < n_e; k++) row[k] = m61_sub(row[k], m61_mul(v, basis[c][k]));
+            }
+        }
+        for (size_t c = 0; c < n_e; c++) free(basis[c]);
+        free(basis), free(row);
+    }
+    (void)p_mod;
+    out->rank_d1 = rank_d1;
+    out->betti_1 = n_e >= out->rank_d0 + rank_d1 ? n_e - out->rank_d0 - rank_d1 : 0;
+    /* 4. Exact coexact curl projection J_curl = d_1^T psi via Q32 CG on (d_1 d_1^T) psi = d_1 J_res. */
+    GS *J_curl = nought(n_e, sizeof *J_curl), *J_harm = nought(n_e, sizeof *J_harm);
+    if (n_f && rank_d1) {
+        GS *psi = nought(n_f, sizeof *psi), *r_v = nought(n_f, sizeof *r_v), *p_v = nought(n_f, sizeof *p_v);
+        GS *Ap = nought(n_f, sizeof *Ap), *te = nought(n_e, sizeof *te);
+        GeomWide rs_old = 0;
+        for (size_t f = 0; f < n_f; f++) {
+            const GeomSq *q = &sqs[f];
+            GS c = gs_zero();
+            c = q->s_ab ? gs_sub(c, J_res[q->e_ab]) : gs_add(c, J_res[q->e_ab]);
+            c = q->s_bd ? gs_sub(c, J_res[q->e_bd]) : gs_add(c, J_res[q->e_bd]);
+            c = q->s_ac ? gs_sub(c, J_res[q->e_ac]) : gs_add(c, J_res[q->e_ac]);
+            c = q->s_cd ? gs_sub(c, J_res[q->e_cd]) : gs_add(c, J_res[q->e_cd]);
+            r_v[f] = p_v[f] = c, rs_old += u128_mul_shr(c.mag, c.mag, GEOM_Q32);
+        }
+        size_t max_it = rank_d1 + (1 << (1 << (1 << 1)));
+        if (max_it > ((size_t)1 << (CHAR_BIT - 1))) max_it = (size_t)1 << (CHAR_BIT - 1);
+        for (size_t it = 0; it < max_it && rs_old > ((GeomWide)1 << (1 << (1 << 1))); it++) {
+            memset(te, 0, n_e * sizeof *te);
+            for (size_t f = 0; f < n_f; f++) {
+                if (!p_v[f].mag) continue;
+                const GeomSq *q = &sqs[f];
+                te[q->e_ab] = q->s_ab ? gs_sub(te[q->e_ab], p_v[f]) : gs_add(te[q->e_ab], p_v[f]);
+                te[q->e_bd] = q->s_bd ? gs_sub(te[q->e_bd], p_v[f]) : gs_add(te[q->e_bd], p_v[f]);
+                te[q->e_ac] = q->s_ac ? gs_sub(te[q->e_ac], p_v[f]) : gs_add(te[q->e_ac], p_v[f]);
+                te[q->e_cd] = q->s_cd ? gs_sub(te[q->e_cd], p_v[f]) : gs_add(te[q->e_cd], p_v[f]);
+            }
+            GeomWide pAp = 0;
+            for (size_t f = 0; f < n_f; f++) {
+                const GeomSq *q = &sqs[f];
+                GS y = gs_zero();
+                y = q->s_ab ? gs_sub(y, te[q->e_ab]) : gs_add(y, te[q->e_ab]);
+                y = q->s_bd ? gs_sub(y, te[q->e_bd]) : gs_add(y, te[q->e_bd]);
+                y = q->s_ac ? gs_sub(y, te[q->e_ac]) : gs_add(y, te[q->e_ac]);
+                y = q->s_cd ? gs_sub(y, te[q->e_cd]) : gs_add(y, te[q->e_cd]);
+                Ap[f] = y;
+                GS pr = gs_mul_q32(p_v[f], y);
+                if (!pr.neg) pAp += pr.mag;
+            }
+            if (!pAp) break;
+            GS alpha = gs_div_q32(gs_of(rs_old, false), gs_of(pAp, false));
+            GeomWide rs_new = 0;
+            for (size_t f = 0; f < n_f; f++) {
+                psi[f] = gs_add(psi[f], gs_mul_q32(alpha, p_v[f]));
+                r_v[f] = gs_sub(r_v[f], gs_mul_q32(alpha, Ap[f]));
+                rs_new += u128_mul_shr(r_v[f].mag, r_v[f].mag, GEOM_Q32);
+            }
+            if (!rs_new) break;
+            GS beta = gs_div_q32(gs_of(rs_new, false), gs_of(rs_old, false));
+            for (size_t f = 0; f < n_f; f++) p_v[f] = gs_add(r_v[f], gs_mul_q32(beta, p_v[f]));
+            rs_old = rs_new;
+        }
+        for (size_t f = 0; f < n_f; f++) {
+            if (!psi[f].mag) continue;
+            const GeomSq *q = &sqs[f];
+            J_curl[q->e_ab] = q->s_ab ? gs_sub(J_curl[q->e_ab], psi[f]) : gs_add(J_curl[q->e_ab], psi[f]);
+            J_curl[q->e_bd] = q->s_bd ? gs_sub(J_curl[q->e_bd], psi[f]) : gs_add(J_curl[q->e_bd], psi[f]);
+            J_curl[q->e_ac] = q->s_ac ? gs_sub(J_curl[q->e_ac], psi[f]) : gs_add(J_curl[q->e_ac], psi[f]);
+            J_curl[q->e_cd] = q->s_cd ? gs_sub(J_curl[q->e_cd], psi[f]) : gs_add(J_curl[q->e_cd], psi[f]);
+        }
+        free(psi), free(r_v), free(p_v), free(Ap), free(te);
+    }
+    for (size_t e = 0; e < n_e; e++) J_harm[e] = gs_sub(J_res[e], J_curl[e]);
+    GeomWide g_sq = 0, c_sq = 0, h_sq = 0;
+    GS ip_gc = gs_zero(), ip_gh = gs_zero(), ip_ch = gs_zero();
+    for (size_t e = 0; e < n_e; e++) {
+        g_sq += u128_mul_shr(J_grad[e].mag, J_grad[e].mag, GEOM_Q32);
+        c_sq += u128_mul_shr(J_curl[e].mag, J_curl[e].mag, GEOM_Q32);
+        h_sq += u128_mul_shr(J_harm[e].mag, J_harm[e].mag, GEOM_Q32);
+        ip_gc = gs_add(ip_gc, gs_mul_q32(J_grad[e], J_curl[e]));
+        ip_gh = gs_add(ip_gh, gs_mul_q32(J_grad[e], J_harm[e]));
+        ip_ch = gs_add(ip_ch, gs_mul_q32(J_curl[e], J_harm[e]));
+    }
+    out->exact_grad_share_q16 = q16_ratio_u128(g_sq, j_norm_sq);
+    out->coexact_curl_share_q16 = q16_ratio_u128(c_sq, j_norm_sq);
+    out->harmonic_share_q16 = q16_ratio_u128(h_sq, j_norm_sq);
+    out->orth_grad_curl_q16 = q16_ratio_u128(ip_gc.mag, j_norm_sq);
+    out->orth_grad_harm_q16 = q16_ratio_u128(ip_gh.mag, j_norm_sq);
+    out->orth_curl_harm_q16 = q16_ratio_u128(ip_ch.mag, j_norm_sq);
+    free(sqs), free(J), free(J_grad), free(J_res), free(J_curl), free(J_harm);
+    free(deg_all), free(edges), free(e_fwd), free(e_rev), free(u_off), free(u_dst), free(u_eid);
+}
+
+static void hodge_dense_as_csr(size_t d, const size_t *T, GeomHodge *out) {
+    size_t *ro = nought(d + 1, sizeof *ro), nnz = 0;
+    for (size_t i = 0; i < d; i++) {
+        for (size_t j = 0; j < d; j++) if (i != j && T[i * d + j]) nnz++;
+        ro[i + 1] = nnz;
+    }
+    size_t *ci = nought(nnz ? nnz : 1, sizeof *ci), *vl = nought(nnz ? nnz : 1, sizeof *vl), k = 0;
+    for (size_t i = 0; i < d; i++)
+        for (size_t j = 0; j < d; j++)
+            if (i != j && T[i * d + j]) ci[k] = j, vl[k] = T[i * d + j], k++;
+    geom_hodge_commuting(d, ro, ci, vl, out);
+    free(ro), free(ci), free(vl);
+}
+
+/* Extract top-max_v active ports directly from Simplex h->lv[k].m transition operator (CSR). */
+static size_t simplex_port_csr(const Simplex *s, size_t max_v, size_t **ro_out, size_t **ci_out, size_t **vl_out) {
+    *ro_out = NULL, *ci_out = NULL, *vl_out = NULL;
+    if (!s || s->n_ports <= 1 || s->n_v <= 1 || !max_v) return 0;
+    size_t np = s->n_ports, K = np < max_v ? np : max_v;
+    size_t *pmap = nought(np, sizeof *pmap), *pcnt = nought(np, sizeof *pcnt);
+    for (size_t p = 0; p < np; p++) {
+        size_t tot = 0;
+        pmap[p] = NONE;
+        pcnt[p] = simplex_ground_count(s, p, &tot);
+    }
+    size_t chosen = 0;
+    for (size_t k = 0; k < K; k++) {
+        size_t best = NONE, bv = 0;
+        for (size_t p = 0; p < np; p++) if (pmap[p] == NONE && pcnt[p] > bv) bv = pcnt[p], best = p;
+        if (best == NONE) break;
+        pmap[best] = chosen++;
+    }
+    free(pcnt);
+    if (chosen <= 1) { free(pmap); return 0; }
+    size_t *ro = nought(chosen + 1, sizeof *ro), *ci = NULL, *vl = NULL, nnz = 0, cap = 0;
+    size_t *acc = nought(chosen, sizeof *acc), *touched = nought(chosen, sizeof *touched);
+    bool *seen = nought(chosen, sizeof *seen);
+    for (size_t p = 0; p < np; p++) {
+        size_t u = pmap[p];
+        if (u == NONE) continue;
+        ro[u] = nnz;
+    }
+    /* Map each selected port directly via its depth-1 port vertex edges (exact operator transitions). */
+    size_t *ord_p = nought(chosen, sizeof *ord_p);
+    for (size_t p = 0; p < np; p++) if (pmap[p] != NONE) ord_p[pmap[p]] = p;
+    for (size_t u = 0; u < chosen; u++) {
+        ro[u] = nnz;
+        size_t p = ord_p[u], v = p + 1, nt = 0;
+        if (v < s->n_v) {
+            size_t e0 = field_of(&s->vx, v, V_EDGES), el = field_of(&s->vx, v, V_EDGE_LEN);
+            for (size_t e = 0; e < el && e0 + e < s->ex.used; e++) {
+                size_t dst_p = field_of(&s->ex.r, e0 + e, E_PORT), ec = field_of(&s->ex.r, e0 + e, E_COUNT);
+                if (!ec || dst_p >= np) continue;
+                size_t dst = pmap[dst_p];
+                if (dst == NONE || dst == u) continue;
+                if (!seen[dst]) seen[dst] = true, touched[nt++] = dst, acc[dst] = ec;
+                else acc[dst] += ec;
+            }
+        }
+        if (nnz + nt > cap) cap = room_past(nnz + nt), ci = resized(ci, cap, sizeof *ci), vl = resized(vl, cap, sizeof *vl);
+        for (size_t i = 0; i < nt; i++) {
+            size_t d = touched[i];
+            ci[nnz] = d, vl[nnz] = acc[d], nnz++, acc[d] = 0, seen[d] = false;
+        }
+    }
+    ro[chosen] = nnz;
+    free(pmap), free(ord_p), free(acc), free(touched), free(seen);
+    if (!nnz) { free(ro), free(ci), free(vl); return 0; }
+    *ro_out = ro, *ci_out = ci, *vl_out = vl;
+    return chosen;
+}
+
+void geom_hodge_operator(const Simplex *s, size_t max_v, GeomHodge *out) {
+    memset(out, 0, sizeof *out);
+    size_t *ro = NULL, *ci = NULL, *vl = NULL;
+    size_t nv = simplex_port_csr(s, max_v, &ro, &ci, &vl);
+    if (nv > 1) geom_hodge_commuting(nv, ro, ci, vl, out);
+    free(ro), free(ci), free(vl);
+}
+
+/* Exact integer Fiedler lambda_2 proxy via projected shifted Laplacian power iteration (0 floats). */
+static size_t csr_fiedler_l2_q16(size_t n_v, const size_t *ro, const size_t *ci, const size_t *vl) {
+    if (n_v <= 1 || !ro || !ci || !vl) return 0;
+    size_t *deg = nought(n_v, sizeof *deg), max_deg = 0;
+    for (size_t u = 0; u < n_v; u++) {
+        for (size_t k = ro[u]; k < ro[u + 1]; k++) {
+            size_t v = ci[k], w = vl[k];
+            if (u != v && w && v < n_v) deg[u] += w, deg[v] += w;
+        }
+    }
+    for (size_t u = 0; u < n_v; u++) if (deg[u] > max_deg) max_deg = deg[u];
+    if (!max_deg) { free(deg); return 0; }
+    GS *x = nought(n_v, sizeof *x), *y = nought(n_v, sizeof *y);
+    GeomWide one32 = (GeomWide)1 << GEOM_Q32;
+    /* Deterministic zero-mean seed orthogonal to 1. */
+    for (size_t u = 0; u < n_v; u++) x[u] = gs_of(one32, (u & 1) != 0);
+    if (n_v & 1) x[n_v - 1] = gs_zero();
+    for (size_t it = 0; it < (1 << (1 << (1 << 1))); it++) {
+        /* y = (2*max_deg*I - L_sym) x where L_sym = (deg*I - W_sym) / max_deg. */
+        GS mean = gs_zero();
+        for (size_t u = 0; u < n_v; u++) {
+            GeomWide c = u128_shl_div((max_deg << 1) - deg[u], GEOM_Q32, max_deg);
+            y[u] = gs_mul_q32(gs_of(c, false), x[u]);
+        }
+        for (size_t u = 0; u < n_v; u++) {
+            for (size_t k = ro[u]; k < ro[u + 1]; k++) {
+                size_t v = ci[k], w = vl[k];
+                if (u == v || !w || v >= n_v) continue;
+                GS gw = gs_of(u128_shl_div(w, GEOM_Q32, max_deg), false);
+                y[u] = gs_add(y[u], gs_mul_q32(gw, x[v]));
+                y[v] = gs_add(y[v], gs_mul_q32(gw, x[u]));
+            }
+        }
+        for (size_t u = 0; u < n_v; u++) mean = gs_add(mean, y[u]);
+        mean = gs_of(mean.mag / n_v, mean.neg);
+        GeomWide mx = 0;
+        for (size_t u = 0; u < n_v; u++) { y[u] = gs_sub(y[u], mean); if (y[u].mag > mx) mx = y[u].mag; }
+        if (!mx) break;
+        for (size_t u = 0; u < n_v; u++) x[u] = gs_of(u128_shl_div(y[u].mag, GEOM_Q32, mx), y[u].neg);
+    }
+    /* Rayleigh quotient x^T L_sym x / x^T x in Q16. */
+    GS num = gs_zero(); GeomWide den = 0;
+    for (size_t u = 0; u < n_v; u++) {
+        GS lu = gs_mul_q32(gs_of(u128_shl_div(deg[u], GEOM_Q32, max_deg), false), x[u]);
+        y[u] = lu;
+    }
+    for (size_t u = 0; u < n_v; u++) {
+        for (size_t k = ro[u]; k < ro[u + 1]; k++) {
+            size_t v = ci[k], w = vl[k];
+            if (u == v || !w || v >= n_v) continue;
+            GS gw = gs_of(u128_shl_div(w, GEOM_Q32, max_deg), false);
+            y[u] = gs_sub(y[u], gs_mul_q32(gw, x[v]));
+            y[v] = gs_sub(y[v], gs_mul_q32(gw, x[u]));
+        }
+    }
+    for (size_t u = 0; u < n_v; u++) {
+        num = gs_add(num, gs_mul_q32(x[u], y[u]));
+        den += u128_mul_shr(x[u].mag, x[u].mag, GEOM_Q32);
+    }
+    free(deg), free(x), free(y);
+    return (num.neg || !den) ? 0 : q16_ratio_u128(num.mag, den);
+}
+
 static void audit_mesoscopic_seq(size_t d, const size_t *seq, size_t len,
                                  GeomHodge *hg, GeomFaceKunneth *fk, GeomZeta *zt, GeomAdelic *ad_opt) {
     if (!d || d > GEOM_MAX_V || len < (1 + 1)) return;
@@ -800,7 +1232,7 @@ static void audit_mesoscopic_seq(size_t d, const size_t *seq, size_t len,
     for (size_t t = 0; t + 1 < len; t++) {
         if (seq[t] < d && seq[t + 1] < d) T[seq[t] * d + seq[t + 1]]++;
     }
-    geom_hodge_analyze(d, T, true, hg);
+    hodge_dense_as_csr(d, T, hg);
 
     /* Log-count Kunneth matrix G_q16[i,j] = hold_lg(T_ij + 1). */
     size_t *G = nought(d * d, sizeof *G);
@@ -985,7 +1417,7 @@ void geom_audit_state(const Athena *a, GeomReport *out) {
         for (size_t i = 0; i < K; i++) for (size_t j = 0; j < K; j++) if (i != j && Tc[i * K + j]) w_sum += Tc[i * K + j], w_cnt++;
         size_t w_mean = w_cnt ? (size_t)(w_sum / w_cnt) : 0;
         for (size_t i = 0; i < K; i++) for (size_t j = 0; j < K; j++) if (i != j && Tc[i * K + j] >= w_mean) T_sparse[i * K + j] = Tc[i * K + j];
-        geom_hodge_analyze(K, T_sparse, false, &out->hodge_sparse);
+        hodge_dense_as_csr(K, T_sparse, &out->hodge_sparse);
         free(T_sparse);
         /* G5: Ultrametricity test on coset transition-induced L1 metric (triples where d(x,z) > max(d(x,y),d(y,z))). */
         size_t lim_k = K > (1 << (1 + 1 + 1 + 1)) ? (1 << (1 + 1 + 1 + 1)) : K;
@@ -1111,6 +1543,185 @@ void geom_audit_state(const Athena *a, GeomReport *out) {
         GeomWide den = (z1 + z2) * (z1 + z2);
         out->contour.power_trans_q16[k] = den ? (size_t)(u128_shl_div((z1 * z2) << (1 + 1), GEOM_Q16, den)) : 0;
     }
+
+    /* Phase v4.D: Sparse commuting-square operator Hodge on h->lv[k].m (L0..L3, up to 256 ports). */
+    size_t n_op_lv = h->n < (1 << (1 << 1)) ? h->n : (1 << (1 << 1));
+    out->n_hodge_op = n_op_lv;
+    for (size_t k = 0; k < n_op_lv; k++)
+        geom_hodge_operator(&h->lv[k].m, (size_t)1 << CHAR_BIT, &out->hodge_op[k]);
+
+    /* G12: GEOM_SMITH (live SmithState / SolenoidLift + SmithChart.lean operator impedance). */
+    {
+        GeomSmith *gs = &out->smith;
+        const SmithState *sm = pin_stack_smith(&a->live_pins);
+        const SolenoidLift *lf = pin_stack_lift(&a->live_pins);
+        size_t mil = geom_milli(), one = (size_t)1 << GEOM_Q16;
+        if (sm && sm->steps) {
+            gs->gre_mag_pm = q16_to_milli(sm->cur.gamma.re_mag), gs->gre_neg = sm->cur.gamma.re_neg;
+            gs->gim_mag_pm = q16_to_milli(sm->cur.gamma.im_mag), gs->gim_neg = sm->cur.gamma.im_neg;
+            gs->tpow_pm = q16_to_milli(sm->cur.tpow_q16), gs->vswr_q8 = sm->cur.vswr_q8, gs->rho_q16 = sm->cur.rho_q16;
+            gs->winding_pos = sm->winding_pos, gs->winding_neg = sm->winding_neg, gs->halt_dist_q16 = sm->halt_dist_q16;
+            size_t stot = sm->spiral_in + sm->spiral_out;
+            gs->spiral_contract_pm = stot ? (size_t)(((GeomWide)sm->spiral_in * mil) / stot) : 0;
+            gs->cross_basin_tpow_pm = sm->cross_basin_tpow_pm;
+            gs->open_pole_gap_q16 = sm->open_pole_gap_q16, gs->renewal_peak_gamma_q16 = sm->renewal_peak_gamma_q16;
+        } else {
+            size_t z0 = out->contour.impedance_q16[0] ? out->contour.impedance_q16[0] : one;
+            size_t z1 = (n_lv > 1 && out->contour.impedance_q16[1]) ? out->contour.impedance_q16[1] : z0;
+            size_t x_q = (a->live_pins.open_pins << GEOM_Q16) + (r->last_h_meet_q16 >> 1);
+            SmithPoint pt;
+            smith_cayley_q32(z1, x_q, false, z0, &pt);
+            gs->gre_mag_pm = q16_to_milli(pt.gamma.re_mag), gs->gre_neg = pt.gamma.re_neg;
+            gs->gim_mag_pm = q16_to_milli(pt.gamma.im_mag), gs->gim_neg = pt.gamma.im_neg;
+            gs->tpow_pm = q16_to_milli(pt.tpow_q16), gs->vswr_q8 = pt.vswr_q8, gs->rho_q16 = pt.rho_q16;
+            gs->halt_dist_q16 = pt.gamma_sq_q16;
+            gs->cross_basin_tpow_pm = q16_to_milli(r->l_tpow_min_q16);
+            gs->open_pole_gap_q16 = one >= out->zeta_coset.survival_K_q16 ? one - out->zeta_coset.survival_K_q16 : 0;
+            gs->renewal_peak_gamma_q16 = out->zeta_coset.survival_K_q16;
+        }
+        if (lf) gs->skew_redirects = lf->skew_redirects, gs->lift_w = lf->lift_w, gs->lift_s = lf->lift_s;
+    }
+
+    /* G13, G14, G16, G17: Sparse operator CSR directly on h->lv[0].m (and h->coset_m for Platonic Fiedler). */
+    size_t *oro = NULL, *oci = NULL, *ovl = NULL;
+    size_t onv = simplex_port_csr(&h->lv[0].m, (size_t)1 << CHAR_BIT, &oro, &oci, &ovl);
+    if (onv > 1) {
+        /* G13: Onsager gap >= 0, max edge artanh, PartitionedHodgeEnergy (exact cut_cross_A + cut_cross_B == 0), Max-Principle. */
+        GeomHodgeEnergy *he = &out->hodge_energy;
+        size_t half_v = onv >> 1, n_bi = 0;
+        GeomWide gap_sum = 0;
+        GS cross_a = gs_zero(), cross_b = gs_zero();
+        GeomWide cut_div_sq = 0;
+        for (size_t u = 0; u < onv; u++) {
+            for (size_t k = oro[u]; k < oro[u + 1]; k++) {
+                size_t v = oci[k], f = ovl[k];
+                if (u >= v || !f || v >= onv) continue;
+                size_t b = csr_lookup(oro, oci, ovl, v, u);
+                if (!b) continue;
+                size_t hi = f >= b ? f : b, lo = f >= b ? b : f, diff = hi - lo, sum = hi + lo;
+                size_t lg_r = hold_lg(hi) - hold_lg(lo), artanh = lg_r >> 1;
+                if (artanh > he->max_edge_artanh_q16) he->max_edge_artanh_q16 = artanh;
+                GeomWide ep = (GeomWide)diff * lg_r;
+                GeomWide quad = ((GeomWide)(diff << 1) * diff << GEOM_Q16) / (sum ? sum : 1);
+                if (ep > quad) gap_sum += ep - quad;
+                n_bi++;
+                if ((u < half_v) != (v < half_v)) {
+                    GS flux = gs_of((GeomWide)diff, f < b);
+                    cut_div_sq += (GeomWide)diff * diff;
+                    if (u < half_v) cross_a = gs_add(cross_a, flux), cross_b = gs_sub(cross_b, flux);
+                    else cross_b = gs_add(cross_b, flux), cross_a = gs_sub(cross_a, flux);
+                }
+            }
+        }
+        he->n_edges_checked = n_bi;
+        if (n_bi) he->onsager_gap_q16 = (size_t)(gap_sum / n_bi);
+        he->cut_div_q16 = (size_t)(cut_div_sq > ((GeomWide)1 << GEOM_Q16) ? (cut_div_sq >> GEOM_Q16) : cut_div_sq);
+        he->cut_cross_a_mag = (size_t)(cross_a.mag > SIZE_MAX ? SIZE_MAX : cross_a.mag), he->cut_cross_a_neg = cross_a.neg;
+        he->cut_cross_b_mag = (size_t)(cross_b.mag > SIZE_MAX ? SIZE_MAX : cross_b.mag), he->cut_cross_b_neg = cross_b.neg;
+        const ScopeTable *st = &h->scope_tab;
+        if (st->obs_closes) {
+            size_t def_mean = (st->obs_defect_sum_q16) / (st->obs_closes ? st->obs_closes : 1);
+            size_t bnd_q = ((size_t)1 << GEOM_Q16) + def_mean;
+            he->max_princ_ratio_q16 = (size_t)(((GeomWide)((size_t)1 << GEOM_Q16) << GEOM_Q16) / (bnd_q ? bnd_q : 1));
+        } else {
+            he->max_princ_ratio_q16 = (size_t)1 << GEOM_Q16;
+        }
+
+        /* G14: m61 rank loss, Brent/Floyd greedy orbit, biorthogonal defect, skew ratio & Cayley norm error. */
+        GeomSymp *sy = &out->symp;
+        size_t rd = onv < GEOM_MAX_V ? onv : GEOM_MAX_V, *mat = nought(rd * rd, sizeof *mat), pm = geom_m61();
+        for (size_t u = 0; u < rd; u++)
+            for (size_t k = oro[u]; k < oro[u + 1]; k++)
+                if (oci[k] < rd) mat[u * rd + oci[k]] = ovl[k] % pm;
+        size_t rk = m61_rank_dense(rd, rd, mat);
+        sy->m61_rank_loss = rd >= rk ? rd - rk : 0;
+        /* Greedy argmax orbit from vertex 0 (Floyd tortoise/hare). */
+        size_t *nxt = nought(onv, sizeof *nxt);
+        for (size_t u = 0; u < onv; u++) {
+            size_t bu = u, bw = 0;
+            for (size_t k = oro[u]; k < oro[u + 1]; k++) if (ovl[k] > bw) bw = ovl[k], bu = oci[k];
+            nxt[u] = bu;
+        }
+        size_t tor = nxt[0], hare = nxt[nxt[0]], lim_o = onv << 1;
+        for (size_t it = 0; it < lim_o && tor != hare; it++) tor = nxt[tor], hare = nxt[nxt[hare]];
+        if (tor == hare) {
+            size_t mu = 0;
+            for (tor = 0; tor != hare && mu < onv; mu++) tor = nxt[tor], hare = nxt[hare];
+            size_t lam = 1;
+            for (hare = nxt[tor]; tor != hare && lam < onv; lam++) hare = nxt[hare];
+            sy->orbit_transient = mu, sy->orbit_period = lam;
+        }
+        for (size_t h_i = 0; h_i < (1 << (1 << 1)); h_i++) {
+            size_t steps_h = (size_t)1 << h_i, dist = 0;
+            bool *vis = nought(onv, sizeof *vis);
+            for (size_t s0 = 0; s0 < rd; s0++) {
+                size_t cur = s0;
+                for (size_t z = 0; z < steps_h; z++) cur = nxt[cur];
+                if (!vis[cur]) vis[cur] = true, dist++;
+            }
+            sy->beam_distinct[h_i] = dist;
+            free(vis);
+        }
+        free(nxt), free(mat);
+        const SolenoidLift *lf = pin_stack_lift(&a->live_pins);
+        if (lf) sy->face_returns = lf->face_returns, sy->lift_returns = lf->lift_returns;
+        if (out->n_hodge_op && out->hodge_op[0].n_e)
+            sy->skew_ratio_q16 = out->hodge_op[0].anti_share_q16;
+        /* Cayley norm check on unit vector via SmithPoint passivity identity. */
+        size_t g_sq = out->smith.halt_dist_q16, t_q = (size_t)(((GeomWide)out->smith.tpow_pm << GEOM_Q16) / geom_milli());
+        size_t csum = g_sq + t_q, one_q = (size_t)1 << GEOM_Q16;
+        sy->cayley_norm_err_q16 = csum >= one_q ? csum - one_q : one_q - csum;
+        /* Biorthogonal defect: unit -> coset -> top-emit round-trip. */
+        const CosetAtlas *ca = &h->cosets;
+        if (ca->n_cosets > 1 && ca->emit_off && ca->emit_unit) {
+            size_t tot_c = ca->n_cosets < GEOM_MAX_V ? ca->n_cosets : GEOM_MAX_V, bad = 0;
+            for (size_t c = 0; c < tot_c; c++) {
+                if (ca->emit_off[c + 1] <= ca->emit_off[c]) { bad++; continue; }
+                size_t top_u = ca->emit_unit[ca->emit_off[c]];
+                if (coset_of(ca, top_u) != c) bad++;
+            }
+            sy->biorth_defects = bad, sy->biorth_total = tot_c;
+        }
+        /* G17 Platonic Fiedler spectral gap lambda_2. */
+        out->info_chem.fiedler_l2_q16 = csr_fiedler_l2_q16(onv, oro, oci, ovl);
+        out->info_chem.platonic_v = onv;
+    }
+    free(oro), free(oci), free(ovl);
+
+    /* G16: Basin saddle dwell max (from Millman) & leaf/core ratio (from Level 0 vertex degree distribution). */
+    {
+        GeomBasin *bn = &out->basin;
+        size_t max_dw = 0, leaf_c = 0, core_c = 0, s_lim = s0->n_v < max_scan ? s0->n_v : max_scan;
+        for (size_t mi = 0; mi < MILL_PAIRS; mi++) if (r->millman[mi].dwell_steps > max_dw) max_dw = r->millman[mi].dwell_steps;
+        bn->saddle_dwell_max = max_dw;
+        for (size_t v = 1; v < s_lim; v++) {
+            size_t el = field_of(&s0->vx, v, V_EDGE_LEN);
+            if (el <= 1) leaf_c++;
+            else core_c++;
+        }
+        if (core_c) bn->leaf_core_ratio_q16 = q16_ratio_u128(leaf_c, core_c);
+    }
+
+    /* G17: Live Info-Chemistry readout from v4.A-D live structs. */
+    {
+        GeomInfoChem *ic = &out->info_chem;
+        ic->coset_leaves = h->cosets.n_cosets, ic->coset_coll = h->cosets.obs.collision_cnt;
+        ic->coset_metamers = h->cosets.obs.metamer_witnesses;
+        ic->coset_purity_pm = q16_to_milli(h->cosets.obs.purity_q16);
+        ic->coset_cknna_pm = q16_to_milli(h->cosets.obs.cknna_q16);
+        ic->rel_edges = r->frame.obs_edges_born, ic->rel_disambig = r->frame.obs_role_disambig;
+        ic->scope_portals = h->scope_tab.n_portals, ic->scope_splits = h->scope_tab.obs_refine_splits;
+        ic->quot_tpow_pm = h->quot_stats.q_l1_l2_tpow_pm;
+        size_t mh = 0, md = 0;
+        for (size_t mi = 0; mi < MILL_PAIRS; mi++) {
+            if (r->millman[mi].heat_q16 > mh) mh = r->millman[mi].heat_q16;
+            md += r->millman[mi].deposits;
+        }
+        ic->millman_heat_max_q16 = mh, ic->millman_deposits_tot = md;
+        ic->shape_canon = a->shape.tel.n_canon_laws, ic->shape_sq_def_q16 = a->shape.tel.sq_defect_q16;
+        ic->interf_cancel_ports = r->cancel_ports, ic->interf_pos_q16 = r->interf_pos_q16, ic->interf_neg_q16 = r->interf_neg_q16;
+        ic->turn_gamma_q16 = r->gamma_turn_q16;
+    }
 }
 
 /* ---- G6: Streaming Passage Audit (Contour vs Omission-Inflection Scattering + Empirical tau_scat) ---- */
@@ -1122,8 +1733,12 @@ static size_t argmax_arr(const size_t *arr, size_t n) {
 }
 
 void geom_audit_passage(Athena *a, const unsigned char *prompt, size_t plen,
-                        const unsigned char *cont, size_t clen, GeomContour *c) {
-    if (!a || !a->h.n || !c || !clen) return;
+                        const unsigned char *cont, size_t clen, GeomReport *rep) {
+    if (!a || !a->h.n || !rep || !clen) return;
+    GeomContour *c = &rep->contour;
+    GeomAnalyticRes *ar = &rep->analytic_res;
+    GeomBasin *bn = &rep->basin;
+    GeomSymp *sy = &rep->symp;
     Holarchy *h = &a->h;
     const FiberedResonance *r = &h->res;
     Simplex *s = &h->lv[0].m;
@@ -1147,14 +1762,49 @@ void geom_audit_passage(Athena *a, const unsigned char *prompt, size_t plen,
 
     size_t np = s->n_ports;
     size_t *drv = np ? nought(np, sizeof *drv) : NULL;
+    size_t *drv_pert = np ? nought(np, sizeof *drv_pert) : NULL;
+    GeomWide base_c2 = 0, res_c2 = 0, gdf_num = 0, gdf_den = 0, area_sum = 0;
+    size_t prev_lift = 0, prev_h = 0, area_n = 0, eps_k_n = 1 << (1 << 1);
+    GeomWide fp_acc[1 << (1 << 1)] = {0}, ff_acc[1 << (1 << 1)] = {0};
 
     for (size_t i = 0; i < clen; i++) {
         size_t y = cont[i];
         size_t cur_np = s->n_ports;
-        if (cur_np > np) np = cur_np, drv = resized(drv, np, sizeof *drv);
+        if (cur_np > np) np = cur_np, drv = resized(drv, np, sizeof *drv), drv_pert = resized(drv_pert, np, sizeof *drv_pert);
         simplex_flow(s);
         memcpy(drv, s->flow, cur_np * sizeof *drv);
         if (r->enabled && r->built) resonance_apply(h, s, drv);
+        size_t py_a = (y < s->port_of_len) ? s->port_of[y] : NONE;
+        size_t bf_y = (py_a != NONE && py_a < cur_np) ? s->flow[py_a] : 0;
+        size_t rf_y = (py_a != NONE && py_a < cur_np) ? drv[py_a] : 0;
+        if (py_a != NONE && py_a < cur_np) {
+            size_t db = W > bf_y ? W - bf_y : 0, dr = W > rf_y ? W - rf_y : 0;
+            base_c2 += ((GeomWide)db * db) / (bf_y ? bf_y : 1);
+            res_c2 += ((GeomWide)dr * dr) / (rf_y ? rf_y : 1);
+            if (cur_np > 1) {
+                memcpy(drv_pert, s->flow, cur_np * sizeof *drv_pert);
+                size_t pk_q = argmax_arr(s->flow, cur_np), eps0 = W >> (CHAR_BIT >> 1);
+                if (drv_pert[pk_q] > eps0) {
+                    drv_pert[pk_q] -= eps0, drv_pert[py_a] += eps0;
+                    if (r->enabled && r->built) resonance_apply(h, s, drv_pert);
+                    size_t dr_y = drv_pert[py_a] >= rf_y ? drv_pert[py_a] - rf_y : rf_y - drv_pert[py_a];
+                    gdf_num += dr_y, gdf_den += eps0;
+                }
+                for (size_t ek = 0; ek < eps_k_n; ek++) {
+                    size_t ep = W >> (ek + (1 << 1));
+                    if (!ep || drv[pk_q] <= ep) continue;
+                    memcpy(drv_pert, s->flow, cur_np * sizeof *drv_pert);
+                    drv_pert[pk_q] -= ep, drv_pert[py_a] += ep;
+                    if (r->enabled && r->built) resonance_apply(h, s, drv_pert);
+                    size_t tv_p = wave_tv_q16(drv, cur_np, drv_pert, cur_np, W);
+                    fp_acc[ek] += tv_p;
+                    size_t tv_f = wave_tv_q16(s->flow, cur_np, drv_pert, cur_np, W);
+                    ff_acc[ek] += tv_f;
+                    if (tv_p > bn->fli_max_q16) bn->fli_max_q16 = tv_p;
+                }
+            }
+            ar->steps_eval++;
+        }
 
         size_t mu_q = 0;
         size_t I_q = simplex_wave_susceptibility(drv, cur_np, W, &mu_q);
@@ -1194,6 +1844,16 @@ void geom_audit_passage(Athena *a, const unsigned char *prompt, size_t plen,
 
         Choice ch = {.symbol = y};
         holarchy_clamp(h, &ch);
+        {
+            const SolenoidLift *lf = pin_stack_lift(&a->live_pins);
+            size_t cur_lift = lf ? lf->lift_w : i;
+            if (i > 0) {
+                size_t om0 = prev_lift * h_y, om1 = cur_lift * (prev_h ? prev_h : 1);
+                size_t diff_o = om1 >= om0 ? om1 - om0 : om0 - om1;
+                area_sum += om0 ? q16_ratio_u128(diff_o, om0) : 0, area_n++;
+            }
+            prev_lift = cur_lift, prev_h = h_y;
+        }
 
         /* Measure sheet-wave TV slip s_t and macro-basin scattering after clamp! */
         if (prev_mu && B == r->n_sheets) {
@@ -1232,7 +1892,25 @@ void geom_audit_passage(Athena *a, const unsigned char *prompt, size_t plen,
         c->p_realized_var_h_q16 = e_h2 > m_h2 ? e_h2 - m_h2 : 0;
         c->p_adaptive_save_pm = (e_I && e_I > sq_e) ? (size_t)(((GeomWide)(e_I - sq_e) * geom_milli()) / e_I) : 0;
     }
-    free(prev_mu), free(drv);
+    if (ar->steps_eval) {
+        size_t n_e = ar->steps_eval;
+        ar->base_chi2_q16 = (size_t)((base_c2 / W) / n_e);
+        ar->res_chi2_q16 = (size_t)((res_c2 / W) / n_e);
+        ar->div_res_q16 = ar->base_chi2_q16 >= ar->res_chi2_q16 ? ar->base_chi2_q16 - ar->res_chi2_q16 : ar->res_chi2_q16 - ar->base_chi2_q16;
+        ar->gdf_ratio_pm = gdf_den ? (size_t)((gdf_num * geom_milli()) / gdf_den) : 0;
+        for (size_t ek = 0; ek < eps_k_n; ek++) {
+            bn->eps_fp_q16[ek] = (size_t)(fp_acc[ek] / n_e);
+            bn->eps_ff_q16[ek] = (size_t)(ff_acc[ek] / n_e);
+        }
+        for (size_t ek = 0; ek + 1 < eps_k_n; ek++) {
+            size_t l0 = bn->eps_fp_q16[ek] ? hold_lg(bn->eps_fp_q16[ek]) : 0;
+            size_t l1 = bn->eps_fp_q16[ek + 1] ? hold_lg(bn->eps_fp_q16[ek + 1]) : 0;
+            bn->slope_neg[ek] = l1 < l0;
+            bn->slope_hat_q16[ek] = l1 >= l0 ? l1 - l0 : l0 - l1;
+        }
+    }
+    if (area_n) sy->symp_area_ratio_q16 = (size_t)(area_sum / area_n);
+    free(prev_mu), free(drv), free(drv_pert);
     holarchy_ask(h, false);
 }
 
@@ -1306,6 +1984,59 @@ void geom_audit_write_tsv(const GeomReport *r, FILE *out, const char *label) {
         fprintf(out, "GEOM_LIOUVILLE\t%s\tplaces=%zu\theight_mb=%zu\tsum_loc_mb=%zu\thid_mb=%zu\thid_pm=%zu\tpairs=%zu\tcert_eq=%zu\tmax_exc_mb=%zu\n",
                 label, lv->n_places, q16_to_milli(lv->height_tot_q16), q16_to_milli(lv->sum_loc_q16),
                 q16_to_milli(lv->hid_q16), lv->hid_share_pm, lv->liouville_pairs, lv->liouville_cert_eq, q16_to_milli(lv->liouville_max_exc_q16));
+    }
+    for (size_t k = 0; k < r->n_hodge_op; k++) {
+        char gn[CHAR_BIT];
+        snprintf(gn, sizeof gn, "OP_L%zu", k);
+        write_hodge_row(out, "GEOM_HODGE_OP", label, gn, &r->hodge_op[k]);
+    }
+    {
+        const GeomSmith *gs = &r->smith;
+        fprintf(out, "GEOM_SMITH\t%s\tgre_pm=%s%zu\tgim_pm=%s%zu\ttpow_pm=%zu\tvswr_q8=%zu\trho_q16=%zu\twinding_z4=%s%zu\thalt_dist_q16=%zu\tspiral_contract_pm=%zu\tcross_basin_tpow_pm=%zu\topen_pole_gap_q16=%zu\trenewal_peak_gamma_q16=%zu\tskew_red=%zu\n",
+                label, gs->gre_neg ? "-" : "+", gs->gre_mag_pm, gs->gim_neg ? "-" : "+", gs->gim_mag_pm,
+                gs->tpow_pm, gs->vswr_q8, gs->rho_q16,
+                gs->winding_neg > gs->winding_pos ? "-" : "+",
+                gs->winding_neg > gs->winding_pos ? gs->winding_neg - gs->winding_pos : gs->winding_pos - gs->winding_neg,
+                gs->halt_dist_q16, gs->spiral_contract_pm, gs->cross_basin_tpow_pm,
+                gs->open_pole_gap_q16, gs->renewal_peak_gamma_q16, gs->skew_redirects);
+    }
+    {
+        const GeomHodgeEnergy *he = &r->hodge_energy;
+        bool cancel_ok = (he->cut_cross_a_mag == he->cut_cross_b_mag) && (!he->cut_cross_a_mag || he->cut_cross_a_neg != he->cut_cross_b_neg);
+        fprintf(out, "GEOM_HODGE_ENERGY\t%s\tedges=%zu\tonsager_gap_q16=%zu\tmax_artanh_q16=%zu\tcut_div_q16=%zu\tcross_a=%s%zu\tcross_b=%s%zu\tcross_zero=%d\tmax_princ_q16=%zu\n",
+                label, he->n_edges_checked, he->onsager_gap_q16, he->max_edge_artanh_q16, he->cut_div_q16,
+                he->cut_cross_a_neg ? "-" : "+", he->cut_cross_a_mag, he->cut_cross_b_neg ? "-" : "+", he->cut_cross_b_mag,
+                cancel_ok ? 1 : 0, he->max_princ_ratio_q16);
+    }
+    {
+        const GeomSymp *sy = &r->symp;
+        fprintf(out, "GEOM_SYMP\t%s\tbeam=%zu,%zu,%zu,%zu\trank_loss=%zu\ttrans=%zu\tperiod=%zu\tsymp_area_q16=%zu\tface_ret=%zu\tlift_ret=%zu\tbiorth=%zu/%zu\tskew_q16=%zu\tcayley_err_q16=%zu\n",
+                label, sy->beam_distinct[0], sy->beam_distinct[1], sy->beam_distinct[1 << 1], sy->beam_distinct[(1 << 1) | 1],
+                sy->m61_rank_loss, sy->orbit_transient, sy->orbit_period, sy->symp_area_ratio_q16,
+                sy->face_returns, sy->lift_returns, sy->biorth_defects, sy->biorth_total,
+                sy->skew_ratio_q16, sy->cayley_norm_err_q16);
+    }
+    {
+        const GeomAnalyticRes *ar = &r->analytic_res;
+        fprintf(out, "GEOM_ANALYTIC_RES\t%s\tsteps=%zu\tbase_chi2_q16=%zu\tres_chi2_q16=%zu\tdiv_res_q16=%zu\tgdf_ratio_pm=%zu\n",
+                label, ar->steps_eval, ar->base_chi2_q16, ar->res_chi2_q16, ar->div_res_q16, ar->gdf_ratio_pm);
+    }
+    {
+        const GeomBasin *bn = &r->basin;
+        fprintf(out, "GEOM_BASIN\t%s\tfp=%zu,%zu,%zu,%zu\tff=%zu,%zu,%zu,%zu\tslope=%s%zu,%s%zu,%s%zu\tfli_max_q16=%zu\tsaddle_dwell_max=%zu\tleaf_core_q16=%zu\n",
+                label, bn->eps_fp_q16[0], bn->eps_fp_q16[1], bn->eps_fp_q16[1 << 1], bn->eps_fp_q16[(1 << 1) | 1],
+                bn->eps_ff_q16[0], bn->eps_ff_q16[1], bn->eps_ff_q16[1 << 1], bn->eps_ff_q16[(1 << 1) | 1],
+                bn->slope_neg[0] ? "-" : "+", bn->slope_hat_q16[0], bn->slope_neg[1] ? "-" : "+", bn->slope_hat_q16[1],
+                bn->slope_neg[1 << 1] ? "-" : "+", bn->slope_hat_q16[1 << 1], bn->fli_max_q16, bn->saddle_dwell_max, bn->leaf_core_ratio_q16);
+    }
+    {
+        const GeomInfoChem *ic = &r->info_chem;
+        fprintf(out, "GEOM_INFO_CHEM\t%s\tleaves=%zu\tcoll=%zu\tmetamers=%zu\tpurity_pm=%zu\tcknna_pm=%zu\trel_edges=%zu\tdisambig=%zu\tportals=%zu\tsplits=%zu\ttpow12_pm=%zu\tmm_heat_q16=%zu\tmm_dep=%zu\tcanon=%zu\tsq_def_q16=%zu\tcanc=%zu\tgamma_q16=%zu\n",
+                label, ic->coset_leaves, ic->coset_coll, ic->coset_metamers, ic->coset_purity_pm, ic->coset_cknna_pm,
+                ic->rel_edges, ic->rel_disambig, ic->scope_portals, ic->scope_splits, ic->quot_tpow_pm,
+                ic->millman_heat_max_q16, ic->millman_deposits_tot, ic->shape_canon, ic->shape_sq_def_q16,
+                ic->interf_cancel_ports, ic->turn_gamma_q16);
+        fprintf(out, "GEOM_PLATONIC\t%s\tV=%zu\tfiedler_l2_q16=%zu\n", label, ic->platonic_v, ic->fiedler_l2_q16);
     }
 }
 

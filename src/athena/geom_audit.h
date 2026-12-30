@@ -163,10 +163,72 @@ typedef struct {
     size_t n_places, height_tot_q16, sum_loc_q16, hid_q16, hid_share_pm;
     size_t liouville_pairs, liouville_cert_eq, liouville_max_exc_q16;
 } GeomLiouville;
+/* G12 (Phase v4.D): Live Gaussian-rational Smith Chart (SmithChart.lean). */
+typedef struct {
+    size_t gre_mag_pm, gim_mag_pm;
+    bool gre_neg, gim_neg;
+    size_t tpow_pm, vswr_q8, rho_q16;
+    size_t winding_pos, winding_neg;
+    size_t halt_dist_q16, spiral_contract_pm, cross_basin_tpow_pm;
+    size_t open_pole_gap_q16, renewal_peak_gamma_q16;
+    size_t skew_redirects, lift_w, lift_s;
+} GeomSmith;
+
+/* G13 (Phase v4.D): Port-Hamiltonian Onsager gap, PartitionedHodgeEnergy & ScopeTable Max-Principle. */
+typedef struct {
+    size_t onsager_gap_q16;
+    size_t max_edge_artanh_q16;
+    size_t cut_div_q16;
+    size_t cut_cross_a_mag, cut_cross_b_mag;
+    bool cut_cross_a_neg, cut_cross_b_neg;
+    size_t max_princ_ratio_q16;
+    size_t n_edges_checked;
+} GeomHodgeEnergy;
+
+/* G14 (Phase v4.D): Symplectic beam diversity, rank loss, cycle orbit, lift vs face returns & Cayley norm. */
+typedef struct {
+    size_t beam_distinct[1 << (1 << 1)];
+    size_t m61_rank_loss;
+    size_t orbit_transient, orbit_period;
+    size_t symp_area_ratio_q16;
+    size_t face_returns, lift_returns;
+    size_t biorth_defects, biorth_total;
+    size_t skew_ratio_q16;
+    size_t cayley_norm_err_q16;
+} GeomSymp;
+
+/* G15 (Phase v4.D): Analytic resonance chi^2, divergence & Ye GDF sensitivity. */
+typedef struct {
+    size_t base_chi2_q16, res_chi2_q16, div_res_q16, gdf_ratio_pm;
+    size_t steps_eval;
+} GeomAnalyticRes;
+
+/* G16 (Phase v4.D): Basin dyadic perturbation slope, FLI, saddle dwell & leaf/core ratio. */
+typedef struct {
+    size_t eps_fp_q16[1 << (1 << 1)];
+    size_t eps_ff_q16[1 << (1 << 1)];
+    size_t slope_hat_q16[1 << (1 << 1)];
+    bool slope_neg[1 << (1 << 1)];
+    size_t fli_max_q16;
+    size_t saddle_dwell_max;
+    size_t leaf_core_ratio_q16;
+} GeomBasin;
+
+/* G17 (Phase v4.D): Live Info-Chemistry & Platonic spectral gap (Fiedler lambda_2). */
+typedef struct {
+    size_t coset_leaves, coset_coll, coset_metamers, coset_purity_pm, coset_cknna_pm;
+    size_t rel_edges, rel_disambig, scope_portals, scope_splits, quot_tpow_pm;
+    size_t millman_heat_max_q16, millman_deposits_tot, shape_canon, shape_sq_def_q16;
+    size_t interf_cancel_ports, interf_pos_q16, interf_neg_q16, turn_gamma_q16;
+    size_t fiedler_l2_q16, platonic_v;
+} GeomInfoChem;
+
 typedef struct {
     GeomHodge hodge_macro;
     GeomHodge hodge_coset;
     GeomHodge hodge_sparse;
+    GeomHodge hodge_op[1 << (1 << 1)];
+    size_t n_hodge_op;
     GeomDtN dtn_sheets;
     GeomFaceKunneth face_macro;
     GeomFaceKunneth face_coset;
@@ -179,10 +241,18 @@ typedef struct {
     GeomLock lock;
     GeomPartFlag part_flag;
     GeomLiouville liouville;
+    GeomSmith smith;
+    GeomHodgeEnergy hodge_energy;
+    GeomSymp symp;
+    GeomAnalyticRes analytic_res;
+    GeomBasin basin;
+    GeomInfoChem info_chem;
 } GeomReport;
 
 /* Unit-testable zero-float primitives (locked against Lean 4 theorems in face_read.c). */
 void geom_hodge_analyze(size_t n_v, const size_t *T, bool fill_triangles, GeomHodge *out);
+void geom_hodge_commuting(size_t n_v, const size_t *row_off, const size_t *col_idx, const size_t *val, GeomHodge *out);
+void geom_hodge_operator(const Simplex *s, size_t max_v, GeomHodge *out);
 void geom_dtn_analyze(size_t n_v, const size_t *W_sym, size_t n_b, const size_t *u_b_q16, GeomDtN *out);
 void geom_kunneth_matrix(size_t rows, size_t cols, const size_t *G_q16, GeomFaceKunneth *out);
 void geom_zeta_returns(const size_t *F_hist, const size_t *V_hist, size_t max_lag, size_t open_cnt, GeomZeta *out);
@@ -192,7 +262,7 @@ void geom_farey_convergent(size_t num, size_t den, size_t max_q, size_t *p_out, 
 /* Full read-only checkpoint & passage geometric audit over any saved/live Athena state. */
 void geom_audit_state(const Athena *a, GeomReport *out);
 void geom_audit_passage(Athena *a, const unsigned char *prompt, size_t plen,
-                        const unsigned char *cont, size_t clen, GeomContour *io_contour);
+                        const unsigned char *cont, size_t clen, GeomReport *rep);
 void geom_audit_normal(const unsigned char *buf, size_t n, GeomNormal *out);
 void geom_audit_persist(Athena *a, const unsigned char *pr_a, size_t la,
                         const unsigned char *pr_b, size_t lb,

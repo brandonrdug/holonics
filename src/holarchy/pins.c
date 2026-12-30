@@ -51,12 +51,128 @@ struct PinBody {
     bool just_closed_chiral;
     bool in_word;
     bool post_rest;
+    SmithState smith;
+    SolenoidLift lift;
 };
 
 static inline size_t pin_one(void) { return (size_t)1 << HOLD_FRACTION; }
 static inline size_t pin_spell_cap(void) { return SPAN_PLACES; }
 static inline size_t pin_hist_default(void) { return SPAN_PLACES; }
 static inline size_t pin_cycle_span(void) { return (size_t)1 << (1 + 1); } /* max short-lock period = 4 */
+
+static size_t pin_isqrt(PinWide x) {
+    PinWide res = 0, bit = (PinWide)1 << ((SPAN_PLACES << 1) - (1 << 1));
+    while (bit > x) bit >>= (1 << 1);
+    for (; bit; bit >>= (1 << 1)) {
+        if (x >= res + bit) x -= res + bit, res = (res >> 1) + bit;
+        else res >>= 1;
+    }
+    return (size_t)res;
+}
+
+/* Exact Gaussian-rational Smith primitive (SmithChart.lean: gaussian_smith_exact). */
+void smith_cayley_q32(size_t p, size_t q_mag, bool q_neg, size_t d, SmithPoint *out) {
+    if (!out) return;
+    memset(out, 0, sizeof *out);
+    size_t one = pin_one();
+    if (!d) {
+        out->gamma.re_mag = one, out->gamma_sq_q16 = one, out->vswr_q8 = one;
+        return;
+    }
+    size_t shift_lim = (size_t)1 << ((SPAN_PLACES >> 1) + (HOLD_FRACTION >> 1));
+    while (p >= shift_lim || q_mag >= shift_lim || d >= shift_lim) {
+        p >>= 1, q_mag >>= 1, d = (d >> 1) ? (d >> 1) : 1;
+    }
+    PinWide pw = p, qw = q_mag, dw = d;
+    PinWide p2 = pw * pw, q2 = qw * qw, d2 = dw * dw, pq2 = p2 + q2, pd = pw + dw;
+    PinWide den = pd * pd + q2;
+    if (!den) den = 1;
+    PinWide nre_mag = pq2 >= d2 ? pq2 - d2 : d2 - pq2;
+    bool nre_neg = pq2 < d2;
+    PinWide nim_mag = (qw * dw) << 1;
+    PinWide re_q = (nre_mag << HOLD_FRACTION) / den;
+    PinWide im_q = (nim_mag << HOLD_FRACTION) / den;
+    PinWide four_pd = (pw * dw) << (1 << 1);
+    PinWide tp_q = (four_pd << HOLD_FRACTION) / den;
+    size_t tpow = tp_q > one ? one : (size_t)tp_q;
+    size_t g_sq = one >= tpow ? one - tpow : 0;
+    size_t g_mag = pin_isqrt((PinWide)g_sq << HOLD_FRACTION);
+    size_t op_g = one + g_mag;
+    size_t om_g = op_g ? (size_t)(((PinWide)tpow << HOLD_FRACTION) / op_g) : 0;
+    size_t rho = (hold_lg(op_g) - hold_lg(om_g ? om_g : 1)) >> 1;
+    PinWide vswr = ((PinWide)op_g << CHAR_BIT) / (PinWide)(om_g ? om_g : 1);
+    size_t quad = nre_neg ? (q_neg ? (1 << 1) : 1) : (q_neg ? ((1 << 1) | 1) : 0);
+    out->gamma.re_mag = re_q > one ? one : (size_t)re_q;
+    out->gamma.re_neg = out->gamma.re_mag ? nre_neg : false;
+    out->gamma.im_mag = im_q > one ? one : (size_t)im_q;
+    out->gamma.im_neg = out->gamma.im_mag ? q_neg : false;
+    out->gamma_sq_q16 = g_sq, out->tpow_q16 = tpow, out->rho_q16 = rho;
+    out->vswr_q8 = vswr > SIZE_MAX ? SIZE_MAX : (size_t)vswr;
+    out->quadrant = quad, out->exact_passive = (g_sq <= one);
+}
+
+/* Exact 8-angle Pythagorean Horner renewal curve over hist_u[] (ReturnScales + pythagorean_phasor_norm_exact). */
+void smith_renewal_curve(const size_t *hist_u, size_t hist_n, size_t hist_cap, size_t hist_head,
+                         size_t *open_pole_gap_q16, size_t *peak_gamma_q16) {
+    if (open_pole_gap_q16) *open_pole_gap_q16 = pin_one();
+    if (peak_gamma_q16) *peak_gamma_q16 = 0;
+    if (!hist_u || !hist_cap || hist_n <= 1) return;
+    size_t lim = hist_n < hist_cap ? hist_n : hist_cap;
+    size_t f_hist[SPAN_PLACES] = {0}, comp = 0, open_c = 0;
+    for (size_t i = 0; i < lim; i++) {
+        size_t u = hist_u[(hist_head + hist_cap - 1 - i) % hist_cap], lag = 0;
+        for (size_t j = i + 1; j < lim; j++) {
+            size_t v = hist_u[(hist_head + hist_cap - 1 - j) % hist_cap];
+            if (v == u) { lag = j - i; break; }
+        }
+        if (lag && lag < SPAN_PLACES) f_hist[lag]++, comp++;
+        else open_c++;
+    }
+    size_t one = pin_one(), tot = comp + open_c;
+    size_t k_q = tot ? (size_t)(((PinWide)comp << HOLD_FRACTION) / tot) : 0;
+    if (open_pole_gap_q16) *open_pole_gap_q16 = one >= k_q ? one - k_q : 0;
+    if (!comp) return;
+    enum : size_t { PY_THREE = (1 << 1) | 1, PY_FOUR = 1 << (1 << 1), PY_FIVE = (1 << (1 << 1)) | 1 };
+    const size_t pr[CHAR_BIT] = {1, PY_FOUR, PY_THREE, 0, PY_THREE, PY_FOUR, 1, PY_FOUR};
+    const bool   prn[CHAR_BIT] = {false, false, false, false, true, true, true, false};
+    const size_t pi[CHAR_BIT] = {0, PY_THREE, PY_FOUR, 1, PY_FOUR, PY_THREE, 0, PY_THREE};
+    const bool   pin_n[CHAR_BIT] = {false, true, true, true, true, true, false, false};
+    const size_t pd[CHAR_BIT] = {1, PY_FIVE, PY_FIVE, 1, PY_FIVE, PY_FIVE, 1, PY_FIVE};
+    size_t peak = 0, max_lag = SPAN_PLACES;
+    while (max_lag > 1 && !f_hist[max_lag - 1]) max_lag--;
+    for (size_t ang = 0; ang < CHAR_BIT; ang++) {
+        size_t ar = 0, ai = 0; bool arn = false, ain = false;
+        size_t zr = pr[ang], zi = pi[ang], zd = pd[ang]; bool zrn = prn[ang], zin = pin_n[ang];
+        for (size_t lag = max_lag; lag-- > 1; ) {
+            PinWide rr = ((PinWide)ar * zr) / zd, ii = ((PinWide)ai * zi) / zd;
+            bool rrn = arn != zrn, iin = (ain == zin);
+            PinWide nr_mag; bool nr_neg;
+            if (rrn == iin) nr_mag = rr + ii, nr_neg = rrn;
+            else if (rr >= ii) nr_mag = rr - ii, nr_neg = rrn;
+            else nr_mag = ii - rr, nr_neg = iin;
+            PinWide ri = ((PinWide)ar * zi) / zd, ir = ((PinWide)ai * zr) / zd;
+            bool rin = arn != zin, irn = ain != zrn;
+            PinWide ni_mag; bool ni_neg;
+            if (rin == irn) ni_mag = ri + ir, ni_neg = rin;
+            else if (ri >= ir) ni_mag = ri - ir, ni_neg = rin;
+            else ni_mag = ir - ri, ni_neg = irn;
+            PinWide fk = f_hist[lag] ? (((PinWide)f_hist[lag] << HOLD_FRACTION) / comp) : 0;
+            if (fk) {
+                if (!nr_neg) nr_mag += fk;
+                else if (nr_mag >= fk) nr_mag -= fk;
+                else nr_mag = fk - nr_mag, nr_neg = false;
+            }
+            ar = nr_mag > one ? one : (size_t)nr_mag, arn = nr_neg;
+            ai = ni_mag > one ? one : (size_t)ni_mag, ain = ni_neg;
+        }
+        size_t mag = pin_isqrt((PinWide)ar * ar + (PinWide)ai * ai);
+        if (mag > peak) peak = mag;
+    }
+    if (peak_gamma_q16) *peak_gamma_q16 = peak > one ? one : peak;
+}
+
+const SmithState *pin_stack_smith(const PinStack *ps) { return (ps && ps->body) ? &ps->body->smith : NULL; }
+const SolenoidLift *pin_stack_lift(const PinStack *ps) { return (ps && ps->body) ? &ps->body->lift : NULL; }
 
 static size_t pin_unit_count(const Holarchy *h, size_t u) {
     const Level *L = &h->lv[0];
@@ -175,6 +291,8 @@ void pin_stack_reset(PinStack *ps) {
     b->n_pins = b->n_delims = b->hist_n = b->hist_head = b->next_cycle_id = b->prompt_delim_open = b->last_ep_len = b->condensed_total = b->idle_streak = 0;
     b->step_rest = b->prev_sym = b->last_ep_tail = b->last_ep_prev = NONE;
     b->cue_b = b->cue_known = b->sensory_open = b->just_closed_delim = b->just_closed_step = b->just_closed_chiral = b->in_word = b->post_rest = false;
+    memset(&b->smith, 0, sizeof b->smith);
+    memset(&b->lift, 0, sizeof b->lift);
 }
 void pin_stack_free(PinStack *ps) {
     if (!ps) return;
@@ -527,14 +645,61 @@ void pin_stack_observe(PinStack *ps, const Athena *a, size_t sym, bool in_reply)
     ps->chiral_open = copen;
     ps->open_pins = ps->delim_open + ps->chiral_open + ps->step_open;
     b->prev_sym = sym;
+
+    /* 4. Live SmithState + SolenoidLift update (SmithChart.lean, every clamped & free step). */
+    SmithState *sm = &b->smith;
+    size_t one = pin_one(), W = a->h.n ? a->h.lv[0].m.wave : one;
+    size_t flow_y = (a->h.n && a->h.lv[0].m.heard_flow) ? a->h.lv[0].m.heard_flow : (W >> 1);
+    size_t ref_f = (a->h.n && a->h.lv[0].m.most_flow) ? a->h.lv[0].m.most_flow : (W >> 1);
+    size_t r_t = ref_f ? (size_t)(((PinWide)(flow_y ? flow_y : 1) << HOLD_FRACTION) / ref_f) : one;
+    if (r_t > (one << CHAR_BIT)) r_t = one << CHAR_BIT;
+    size_t dr_mag = sm->have_prev ? (r_t >= sm->prev_r_q16 ? r_t - sm->prev_r_q16 : sm->prev_r_q16 - r_t) : 0;
+    size_t x_mag = (ps->open_pins << HOLD_FRACTION) + dr_mag;
+    bool x_neg = (!ps->open_pins) && (ps->just_closed || (sm->have_prev && r_t < sm->prev_r_q16));
+    if (!ps->open_pins && !dr_mag) x_mag = 0, x_neg = false;
+    SmithPoint pt;
+    smith_cayley_q32(r_t, x_mag, x_neg, one, &pt);
+    if (sm->have_prev) {
+        size_t dq = (pt.quadrant + (1 << (1 << 1)) - sm->prev_quad) & ((1 << (1 << 1)) - 1);
+        if (dq == 1) sm->winding_pos++;
+        else if (dq == ((1 << 1) | 1)) sm->winding_neg++;
+        if (pt.gamma_sq_q16 < sm->cur.gamma_sq_q16) sm->spiral_in++, sm->spiral_out_streak = 0;
+        else if (pt.gamma_sq_q16 > sm->cur.gamma_sq_q16) sm->spiral_out++, sm->spiral_out_streak++;
+    }
+    sm->cur = pt, sm->r_t_q16 = r_t, sm->x_t_mag_q16 = x_mag, sm->x_t_neg = x_neg;
+    sm->path_len_hyp_q16 += pt.rho_q16, sm->halt_dist_q16 = pt.gamma_sq_q16;
+    sm->prev_r_q16 = r_t, sm->prev_quad = pt.quadrant, sm->have_prev = true, sm->steps++;
+    size_t mil = ((size_t)1 << (CHAR_BIT + (1 << 1))) - (CHAR_BIT + CHAR_BIT + CHAR_BIT);
+    sm->cross_basin_tpow_pm = (size_t)(((PinWide)a->h.res.l_tpow_min_q16 * mil) >> HOLD_FRACTION);
+    if (b->hist_n > 1 && (!(sm->steps & (CHAR_BIT - 1)) || ps->just_closed))
+        smith_renewal_curve(b->hist_u, b->hist_n, b->hist_cap, b->hist_head, &sm->open_pole_gap_q16, &sm->renewal_peak_gamma_q16);
+    b->lift.lift_s++;
+    if (sym != NONE && sym == b->prev_sym && b->idle_streak >= (1 << 1)) {
+        b->lift.face_returns++;
+        if (!ps->just_closed) b->lift.lift_returns++;
+    } else if (b->hist_n > 1 && sym != NONE && !pin_sym_is_sep_or_idle(a, sym) && !is_rest_s) {
+        size_t hu = pin_hist_back(b, 0);
+        if (hu != NONE && pin_detect_short_lock(b, hu)) {
+            b->lift.face_returns++;
+            if (!ps->just_closed) b->lift.lift_returns++;
+        } else b->lift.lift_w++;
+    } else b->lift.lift_w++;
 }
 
-static void pin_tilt_port(size_t *drive, size_t np, size_t wave, size_t lp) {
+static void pin_tilt_port(const PinStack *ps, size_t *drive, size_t np, size_t wave, size_t lp) {
     if (!drive || !np || lp >= np || !wave) return;
     size_t max_d = drive[lp];
     for (size_t p = 0; p < np; p++) if (drive[p] > max_d) max_d = drive[p];
     if (!max_d) return;
-    PinWide lp_w = (PinWide)max_d << HOLD_FRACTION, tot = 0;
+    /* Smith-impedance-matched scaling (replaces brute max_d << 16 override). */
+    size_t one = pin_one();
+    size_t tpow = (ps && ps->body && ps->body->smith.cur.tpow_q16) ? ps->body->smith.cur.tpow_q16 : (one >> 1);
+    size_t denom = tpow + (one >> (1 << 1));
+    size_t gain_q = (one << 1) + (size_t)(((PinWide)one * (one - (tpow >> 1))) / (denom ? denom : 1));
+    if (ps && ps->chiral_open && gain_q < (one << (1 << (1 << 1)))) gain_q = one << (1 << (1 << 1));
+    if (gain_q > (one << CHAR_BIT)) gain_q = one << CHAR_BIT;
+    PinWide lp_w = ((PinWide)max_d * (PinWide)gain_q) >> HOLD_FRACTION, tot = 0;
+    if (!lp_w) lp_w = 1;
     for (size_t p = 0; p < np; p++)
         if (drive[p]) tot += p == lp ? lp_w : (PinWide)drive[p];
     if (!tot) return;
@@ -573,7 +738,7 @@ bool pin_stack_apply_drive(const PinStack *ps, const Athena *a, size_t *drive, s
         size_t lp = m0->port_of[idle_sym];
         if (lp < np) {
             if (!drive[lp]) drive[lp] = 1;
-            pin_tilt_port(drive, np, m0->wave, lp);
+            pin_tilt_port(ps, drive, np, m0->wave, lp);
             return true;
         }
     }
@@ -655,7 +820,7 @@ bool pin_stack_apply_drive(const PinStack *ps, const Athena *a, size_t *drive, s
     size_t lp = m0->port_of[nxt];
     if (lp >= np) return false;
     if (!drive[lp]) drive[lp] = 1;
-    pin_tilt_port(drive, np, m0->wave, lp);
+    pin_tilt_port(ps, drive, np, m0->wave, lp);
     return true;
 }
 
@@ -742,16 +907,6 @@ static bool pin_score_ep_units(const Athena *a, PinStack *ps, size_t *prev_ep, s
     return hit_cycle;
 }
 
-static size_t pin_rollout_loss(size_t nll_q16, size_t basin_kl_q16, size_t antilock_q16,
-                               size_t steps, size_t closed0, size_t open0, const PinStack *ps, size_t one) {
-    size_t tot_loss = (nll_q16 + basin_kl_q16 + antilock_q16) / (steps ? steps : 1);
-    size_t discharged = ps->closed_pins > closed0 ? ps->closed_pins - closed0 : 0;
-    size_t residual = ps->open_pins;
-    if (residual > 0 || (open0 > 0 && !discharged)) tot_loss += (residual * one) / (steps + 1);
-    if (ps->body && ps->body->idle_streak > CHAR_BIT) tot_loss += (ps->body->idle_streak - CHAR_BIT) * one;
-    return tot_loss;
-}
-
 static bool pin_top2_ports(const size_t *drv, size_t np, size_t floor_d, size_t *bp1, size_t *bd1,
                            size_t *bp2, size_t *bd2) {
     *bp1 = *bp2 = 0, *bd1 = *bd2 = 0;
@@ -771,8 +926,70 @@ static bool pin_at_word_bound(const Athena *a) {
            (!L0->runs.node[at].parent && pin_sym_is_sep_or_idle(a, L0->runs.node[at].sym));
 }
 
-/* BoundaryDuality-faithful multi-fiber circulation selector (L05 anti-lock + L18 Flock mutual loss
- * + HolonicWorldReturnDeposit Gamma=0 halt; zero scalar rewards, zero repetition hacks). */
+static bool pin_port_is_return(const Athena *a, const PinStack *ps, size_t port) {
+    if (!a || !ps || !ps->body || !a->h.n) return false;
+    const Level *L0 = &a->h.lv[0];
+    if (port >= L0->m.n_ports) return false;
+    size_t sym = L0->m.port_sym[port];
+    const struct PinBody *b = ps->body;
+    size_t idle_sym = (a->h.res.built && a->h.res.idle_unit != NONE) ? pin_unit_first_sym(&a->h, a->h.res.idle_unit) : NONE;
+    if (sym == idle_sym && sym == b->prev_sym && b->idle_streak >= 1) return true;
+    if (sym == b->prev_sym && b->idle_streak >= (1 << 1)) return true;
+    if (pin_sym_is_sep_or_idle(a, sym)) return false;
+    size_t at = L0->places[a->h.here].at;
+    size_t nxt = runs_find(&L0->runs, at, sym);
+    if (nxt == NONE) return false;
+    size_t u = L0->runs.node[nxt].n;
+    if (u == NONE || u == a->h.res.idle_unit || pin_unit_is_sep(&a->h, u)) return false;
+    size_t lim = b->hist_n < b->hist_cap ? b->hist_n : b->hist_cap;
+    for (size_t k = 0; k < lim; k++)
+        if (pin_hist_back(b, k) == u) return true;
+    return false;
+}
+
+static size_t pin_cayley_jr_pick(const Athena *a, PinStack *ps, const size_t *drv, size_t np,
+                                 bool ablate_j, bool *redirected_out) {
+    if (redirected_out) *redirected_out = false;
+    if (!drv || !np) return 0;
+    size_t best_p = 0, best_d = 0, best_fwd_p = NONE, best_fwd_d = 0, best_rest_p = NONE, best_rest_d = 0;
+    for (size_t p = 0; p < np; p++) {
+        size_t d = drv[p];
+        if (!d) continue;
+        if (d > best_d) best_d = d, best_p = p;
+        size_t sym = a->h.lv[0].m.port_sym[p];
+        if (athena_is_learned_rest(a, sym)) { if (d > best_rest_d) best_rest_d = d, best_rest_p = p; }
+        else if (!pin_port_is_return(a, ps, p) && !pin_sym_is_sep_or_idle(a, sym)) { if (d > best_fwd_d) best_fwd_d = d, best_fwd_p = p; }
+    }
+    if (!best_d) return 0;
+    bool is_ret = pin_port_is_return(a, ps, best_p);
+    bool at_wb = pin_at_word_bound(a);
+    bool best_sep = pin_sym_is_sep_or_idle(a, a->h.lv[0].m.port_sym[best_p]);
+    bool smith_out = at_wb && !best_sep && ps && ps->body && ps->body->smith.spiral_out_streak >= (1 << 1);
+    if (!ablate_j && (is_ret || smith_out) && best_fwd_p != NONE && best_fwd_p != best_p) {
+        if (ps && ps->body) ps->body->lift.skew_redirects++;
+        if (redirected_out) *redirected_out = true;
+        return best_fwd_p;
+    }
+    if (!ablate_j && ps && !ps->open_pins && ps->content_units && best_rest_p != NONE &&
+        a->h.res.gamma_turn_q16 && best_rest_d >= (best_d >> (1 << 1)))
+        return best_rest_p;
+    return best_p;
+}
+
+typedef struct { size_t lift_returns, x_end_mag, halt_plus_nll; } PinScore;
+static bool pin_score_better(PinScore a, PinScore b) {
+    if (a.lift_returns != b.lift_returns) return a.lift_returns < b.lift_returns;
+    if (a.x_end_mag != b.x_end_mag) return a.x_end_mag < b.x_end_mag;
+    return a.halt_plus_nll < b.halt_plus_nll;
+}
+static PinScore pin_eval_score(const PinStack *ps, size_t lift_ret0, size_t nll_q16, size_t steps) {
+    size_t lr = (ps && ps->body && ps->body->lift.lift_returns > lift_ret0) ? (ps->body->lift.lift_returns - lift_ret0) : 0;
+    size_t x_end = (ps && ps->body) ? ps->body->smith.x_t_mag_q16 : (ps ? (ps->open_pins << HOLD_FRACTION) : 0);
+    size_t hd = (ps && ps->body) ? ps->body->smith.halt_dist_q16 : 0;
+    return (PinScore){lr, x_end, hd + (nll_q16 / (steps ? steps : 1))};
+}
+
+/* BoundaryDuality-faithful multi-fiber circulation selector with live Smith Chart & Cayley (J, R). */
 size_t pin_circulate_select(Athena *a, PinStack *ps, const PinRolloutOps *ops,
                             const size_t *base_drive, size_t np, size_t k_fibers,
                             size_t max_rem, bool *forked_out) {
@@ -786,14 +1003,20 @@ size_t pin_circulate_select(Athena *a, PinStack *ps, const PinRolloutOps *ops,
         if (base_drive[p] > best_d) best_d = base_drive[p], best_p = p;
     if (!best_d) return NONE;
 
+    bool ablate_j = a->h.res.ablate_smith_j;
     size_t W = m0->wave ? m0->wave : ((size_t)1 << (SPAN_PLACES >> 1)), one = pin_one(), lgW = hold_lg(W), lg_one = hold_lg(one);
+    bool best_ret = ps ? pin_port_is_return(a, ps, best_p) : false;
+    bool smith_risk = ps && ps->body && (ps->body->smith.cur.tpow_q16 < (one >> 1) || ps->body->smith.spiral_out_streak >= (1 << 1));
     bool can_roll = ps && ops && ops->snap_take && ops->snap_restore && ops->snap_free && ops->probe_drive && ops->step_sym && k_fibers > 1 && max_rem > 0;
-    if (!can_roll) return m0->port_sym[best_p];
+    if (!can_roll) {
+        size_t pick = (!ablate_j && (best_ret || smith_risk)) ? pin_cayley_jr_pick(a, ps, base_drive, lim_np, ablate_j, NULL) : best_p;
+        return m0->port_sym[pick];
+    }
     size_t suscept = ops->wave_suscept_q16 ? ops->wave_suscept_q16(base_drive, lim_np, W) : 0;
     bool idle_run = ps->body && ps->body->idle_streak >= CHAR_BIT;
     bool at_bound = pin_at_word_bound(a), echo_armed = idle_run || (ps->body && pin_recent_repeat(ps->body));
-    if (!at_bound || (!echo_armed && ops->wave_suscept_q16 && suscept < (one >> (1 + 1))) ||
-        (!echo_armed && best_d > W - (W >> (HOLD_FRACTION >> (1 + 1))))) return m0->port_sym[best_p];
+    if (!best_ret && !smith_risk && (!at_bound || (!echo_armed && ops->wave_suscept_q16 && suscept < (one >> (1 + 1))) ||
+        (!echo_armed && best_d > W - (W >> (HOLD_FRACTION >> (1 + 1)))))) return m0->port_sym[best_p];
     size_t *tp = nought(k_fibers, sizeof *tp), *td = nought(k_fibers, sizeof *td), n_top = 0;
     enum : size_t { FORK_FLOOR_SHIFT = 3 }; size_t floor_d = W / ((k_fibers << FORK_FLOOR_SHIFT) + 1);
     if (!floor_d) floor_d = 1;
@@ -809,13 +1032,20 @@ size_t pin_circulate_select(Athena *a, PinStack *ps, const PinRolloutOps *ops,
             if (n_top < k_fibers) n_top++;
         }
     }
+    if (!ablate_j && (best_ret || smith_risk) && n_top == 1) {
+        size_t pick = pin_cayley_jr_pick(a, ps, base_drive, lim_np, false, forked_out);
+        size_t sym = m0->port_sym[pick];
+        free(tp), free(td);
+        return sym;
+    }
     if (n_top <= 1) { size_t sym = m0->port_sym[n_top ? tp[0] : best_p]; free(tp), free(td); return sym; }
     if (forked_out) *forked_out = true;
     void *snap = ops->snap_take(a, ps);
     size_t dyn_h = hold_places(a->h.units + 1);
     if (dyn_h < CHAR_BIT) dyn_h = CHAR_BIT;
     size_t horizon = max_rem < dyn_h ? max_rem : dyn_h, np_cap = lim_np + 1, *tmp_drv = nought(np_cap, sizeof *tmp_drv);
-    size_t best_cand = tp[0], best_loss = SIZE_MAX, max_lock_p = pin_cycle_span(), closed0 = ps->closed_pins, open0 = ps->open_pins;
+    size_t best_cand = tp[0], max_lock_p = pin_cycle_span(), lift_ret0 = ps->body ? ps->body->lift.lift_returns : 0;
+    PinScore best_sc = {SIZE_MAX, SIZE_MAX, SIZE_MAX};
     for (size_t c = 0; c < n_top; c++) {
         ops->snap_restore(a, ps, snap);
         size_t sym = m0->port_sym[tp[c]], d0 = td[c] ? td[c] : 1, nll_q16 = lgW > hold_lg(d0) ? lgW - hold_lg(d0) : 0;
@@ -842,10 +1072,11 @@ size_t pin_circulate_select(Athena *a, PinStack *ps, const PinRolloutOps *ops,
                 alt_nll = nll_q16 + (lgW > hold_lg(bd2) ? lgW - hold_lg(bd2) : 0);
                 alt_bkl = basin_kl_q16, alt_al = antilock_q16, alt_prev_ep = prev_ep, alt_pc = prev_closed, alt_po = prev_open, alt_uc = units_closed, alt_cu = closed_unit;
             }
-            nll_q16 += lgW > hold_lg(bd1) ? lgW - hold_lg(bd1) : 0, sym = a->h.lv[0].m.port_sym[bp1], ops->step_sym(a, ps, sym), steps++;
+            size_t pk = pin_cayley_jr_pick(a, ps, tmp_drv, cur_np, ablate_j, NULL), pd = tmp_drv[pk] ? tmp_drv[pk] : 1;
+            nll_q16 += lgW > hold_lg(pd) ? lgW - hold_lg(pd) : 0, sym = a->h.lv[0].m.port_sym[pk], ops->step_sym(a, ps, sym), steps++;
             if (pin_score_ep_units(a, ps, &prev_ep, &prev_closed, &prev_open, W, one, lg_one, max_lock_p, &closed_unit, &basin_kl_q16, &antilock_q16, &units_closed)) saw_cycle = true;
         }
-        size_t tot_loss = pin_rollout_loss(nll_q16, basin_kl_q16, antilock_q16, steps, closed0, open0, ps, one);
+        PinScore sc = pin_eval_score(ps, lift_ret0, nll_q16 + basin_kl_q16 + antilock_q16, steps);
         if (saw_cycle && alt_snap && alt_sym != NONE) {
             ops->snap_restore(a, ps, alt_snap);
             size_t b_steps = alt_st + 1, b_nll = alt_nll, b_bkl = alt_bkl, b_al = alt_al, b_ep = alt_prev_ep, b_pc = alt_pc, b_po = alt_po, b_uc = alt_uc, b_sym = alt_sym;
@@ -859,17 +1090,16 @@ size_t pin_circulate_select(Athena *a, PinStack *ps, const PinRolloutOps *ops,
                 bool valid_d = (got == cur_np && cur_np > 0);
                 if (pin_stack_should_close(ps, a, b_sym, valid_d ? tmp_drv : NULL, cur_np) || !valid_d) break;
                 if (b_uc >= (1 + 1) && ops->wave_suscept_q16 && ops->wave_suscept_q16(tmp_drv, cur_np, W) < (one >> 1)) break;
-                size_t bp1 = 0, bd1 = 0;
-                for (size_t p = 0; p < cur_np; p++) if (tmp_drv[p] > bd1) bd1 = tmp_drv[p], bp1 = p;
-                if (!bd1) break;
-                b_nll += lgW > hold_lg(bd1) ? lgW - hold_lg(bd1) : 0, b_sym = a->h.lv[0].m.port_sym[bp1], ops->step_sym(a, ps, b_sym), b_steps++;
+                size_t pk = pin_cayley_jr_pick(a, ps, tmp_drv, cur_np, ablate_j, NULL), pd = tmp_drv[pk];
+                if (!pd) break;
+                b_nll += lgW > hold_lg(pd) ? lgW - hold_lg(pd) : 0, b_sym = a->h.lv[0].m.port_sym[pk], ops->step_sym(a, ps, b_sym), b_steps++;
                 (void)pin_score_ep_units(a, ps, &b_ep, &b_pc, &b_po, W, one, lg_one, max_lock_p, &b_cu, &b_bkl, &b_al, &b_uc);
             }
-            size_t alt_loss = pin_rollout_loss(b_nll, b_bkl, b_al, b_steps, closed0, open0, ps, one);
-            if (alt_loss < tot_loss) tot_loss = alt_loss;
+            PinScore alt_sc = pin_eval_score(ps, lift_ret0, b_nll + b_bkl + b_al, b_steps);
+            if (pin_score_better(alt_sc, sc)) sc = alt_sc;
         }
         if (alt_snap) ops->snap_free(alt_snap);
-        if (tot_loss < best_loss) best_loss = tot_loss, best_cand = tp[c];
+        if (pin_score_better(sc, best_sc)) best_sc = sc, best_cand = tp[c];
     }
     ops->snap_restore(a, ps, snap), ops->snap_free(snap), free(tmp_drv), free(tp), free(td);
     return m0->port_sym[best_cand];

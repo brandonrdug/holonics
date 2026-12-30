@@ -12,15 +12,15 @@ Checked by `tools/obligation_check.py` (BFS from `programs/{athena,panel}.c`). S
 | L03_HODGE_TIME | INSTRUMENTED | lean/Holonics/Aeon/Production/HodgeTime.lean | hollowTriangle_winding_not_boundary_determined | src/athena/geom_audit.c | geom_hodge_analyze | check_stage34 |
 | L04_DISCRETE_HODGE | INSTRUMENTED | lean/HolonicsResearch/HNN/DiscreteHodge.lean | hodge_orthogonality | src/athena/geom_audit.c | geom_hodge_analyze | check_stage34 |
 | L05_FACE_CURRENTS | WIRED_LIVE | lean/HolonicsResearch/HNN/FaceCurrents.lean | dissipation | src/holarchy/pins.c | pin_circulate_select | check_epoch2 |
-| L06_DTN_MEMBRANE | INSTRUMENTED | lean/Holonics/Objects/Membrane.lean | series_path_dtn | src/athena/geom_audit.c | geom_dtn_analyze | check_stage34 |
-| L07_DTN_TUBE_TOWER | INSTRUMENTED | lean/HolonicsResearch/Holon/DtNTubeTower.lean | neck_rank | src/athena/geom_audit.c | geom_dtn_analyze | check_stage34 |
+| L06_DTN_MEMBRANE | WIRED_LIVE | lean/Holonics/Objects/Membrane.lean | series_path_dtn | src/holarchy/holarchy.c | scope_table_step | check_stage34 |
+| L07_DTN_TUBE_TOWER | WIRED_LIVE | lean/HolonicsResearch/Holon/DtNTubeTower.lean | neck_rank | src/holarchy/resonance.c | rel_frame_close_scope | check_stage34 |
 | L08_FACES_ON_CYCLES | INSTRUMENTED | lean/HolonicsResearch/Compression/FacesOnCycles.lean | square_zero_iff_separable | src/athena/geom_audit.c | geom_kunneth_matrix | check_stage34 |
 | L09_CHART_SUBMODULARITY | WIRED_LIVE | lean/HolonicsResearch/HNN/ChartSubmodularity.lean | three_lines_frustration_witness | src/holarchy/resonance.c | flock_marginal | check_epoch2 |
 | L10_ZETA_TRACES | INSTRUMENTED | lean/Holonics/Aeon/Production/Zeta.lean | transferDet_derivative | src/athena/geom_audit.c | geom_zeta_matrix | check_stage34 |
-| L11_RETURN_SCALES | INSTRUMENTED | lean/HolonicsResearch/Aeon/Production/ReturnScales.lean | renewal_curvature | src/athena/geom_audit.c | geom_zeta_returns | check_stage34 |
+| L11_RETURN_SCALES | WIRED_LIVE | lean/HolonicsResearch/Aeon/Production/ReturnScales.lean | renewal_curvature | src/holarchy/pins.c | smith_renewal_curve | check_v4 |
 | L12_ZETA_SUSCEPTIBILITY | WIRED_LIVE | lean/HolonicsResearch/Aeon/Production/ZetaConstitutiveBounds.lean | canonical_quadruple_identity | src/simplex/simplex.c | simplex_wave_susceptibility | check_stage40 |
 | L13_FAREY_UNIMODULAR | INSTRUMENTED | lean/HolonicsResearch/Geometry/Farey.lean | theMediantConditionIsUnimodularity | src/athena/geom_audit.c | geom_farey_convergent | check_stage34 |
-| L14_PHASE_CARRY | INSTRUMENTED | lean/Holonics/Geometry/PhaseCarry.lean | carry_cocycle | src/athena/geom_audit.c | carry_noncoboundary_cert | check_stage34 |
+| L14_PHASE_CARRY | WIRED_LIVE | lean/Holonics/Geometry/PhaseCarry.lean | carry_cocycle | src/holarchy/shape_chart.c | sh_format_int_chart | check_stage34 |
 | L15_PLACE_LEDGER_NATURAL | INSTRUMENTED | lean/HolonicsResearch/Geometry/PlaceLedger.lean | height | src/athena/geom_audit.c | mean_arch_lg_q16 | check_stage34 |
 | L16_EXCHANGE_CHIRAL3 | WIRED_LIVE | lean/HolonicsResearch/HNN/ExchangeWitness.lean | blind_swaps | src/holarchy/pins.c | pin_stack_observe | check_epoch2 |
 | L17_FIBERED_RESONANCE | WIRED_LIVE | lean/HolonicsResearch/HNN/FiberedResonance.lean | doobTrie_harmonic | src/holarchy/resonance.c | resonance_apply | check_stage35 |
@@ -32,7 +32,7 @@ Checked by `tools/obligation_check.py` (BFS from `programs/{athena,panel}.c`). S
 | L23_PRUNED_METAPHORS | NON_ISOMORPHIC_PRUNED | lean/HolonicsResearch/Geometry/PlaceLedger.lean | archFactor | - | - | - |
 | L24_RETURN_QUOTIENT | WIRED_LIVE | lean/HolonicsResearch/HNN/ReturnQuotient.lean | preservation | src/simplex/simplex.c | simplex_compact | check_stage40 |
 | L25_TRANSFER_PRICE | WIRED_LIVE | lean/HolonicsResearch/Aeon/Production/TransferPrice.lean | earned_iff | src/holarchy/holarchy.c | transfer_price_of | check_stage40 |
-| L26_NORMAL_PHASES | INSTRUMENTED | lean/HolonicsResearch/HNN/NormalPhases.lean | normal_iff_defect | src/athena/geom_audit.c | geom_audit_normal | check_epoch2 |
+| L26_NORMAL_PHASES | WIRED_LIVE | lean/HolonicsResearch/HNN/NormalPhases.lean | normal_iff_defect | src/hold/coset.c | coset_assign_phase_online | check_epoch2 |
 | L27_WINDOW_RADIX | INSTRUMENTED | lean/HolonicsResearch/HNN/WindowTest.lean | short_questions | src/athena/geom_audit.c | geom_audit_normal | check_epoch2 |
 | L28_EFFECTIVE_TENSION | WIRED_LIVE | lean/HolonicsResearch/HNN/EffectiveTension.lean | tension_le_residual | src/athena/fiber_pool.c | athena_sqrt_allocation | check_epoch2 |
 | L29_HANDED_MUTUAL_LOSS | WIRED_LIVE | lean/HolonicsResearch/HNN/HandedCycle.lean | three_state_cycle_has_a_hand | src/holarchy/pins.c | pin_circulate_select | check_epoch2 |
@@ -46,6 +46,7 @@ Checked by `tools/obligation_check.py` (BFS from `programs/{athena,panel}.c`). S
 | L37_HN_FILTRATION | WIRED_LIVE | lean/HolonicsResearch/HNN/HarderNarasimhanFiltration.lean | maximizer_antitone_and_slope | src/simplex/simplex.c | simplex_compact | check_stage40 |
 | L38_CONTINUOUS_CREDIT | WIRED_LIVE | lean/HolonicsResearch/HNN/ContinuousCredit.lean | cont_conservation | src/simplex/simplex.c | lents_credit | - |
 | L39_SPARSE_CHORD_TOWER | WIRED_LIVE | lean/HolonicsResearch/Aeon/Production/SparseChordTower.lean | chord_wake_mismatch_bound | src/athena/fiber_pool.c | athena_hear_stream | check_epoch34 |
+| L40_SMITH_CHART | WIRED_LIVE | lean/HolonicsResearch/Physics/SmithChart.lean | gaussian_smith_exact | src/holarchy/pins.c | smith_cayley_q32 | check_v4 |
 <!-- OBLIGATION_LEAN_END -->
 
 ## 2. C23 Source Organ Registry

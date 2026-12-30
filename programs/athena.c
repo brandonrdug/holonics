@@ -339,6 +339,7 @@ static void run_ask(const char *dir, const char *panel, int argc, char **argv) {
     Panel p = {.rows = panel, .gauged = "prose,world,fresh,dialogue,code,theory,science,logic,math,transcript,harness,acts,wiki,books",
                .asks = 16, .prices = true, .choices = true};
     bool no_lv2 = false, no_lv3 = false, no_basin = false, no_shape = false;
+    bool no_phase = false, no_turn_damp = false, no_smith_j = false;
     for (int i = 0; i < argc; i++)
         if (!strncmp(argv[i], "shown=", 6) && strrchr(argv[i], ':') && p.shown[0] && !p.shown[1])
             p.shown[1] = argv[i] + 6, p.shown_n[1] = strtoull(strrchr(argv[i], ':') + 1, NULL, 10), *strrchr(argv[i], ':') = 0;
@@ -357,11 +358,15 @@ static void run_ask(const char *dir, const char *panel, int argc, char **argv) {
         else if (!strcmp(argv[i], "no-coset")) a.h.res.ablate_coset = true;
         else if (!strcmp(argv[i], "no-slots")) a.h.res.ablate_slots = true;
         else if (!strcmp(argv[i], "no-shape") || !strcmp(argv[i], "--ablate-shape")) no_shape = true;
+        else if (!strcmp(argv[i], "no-phase")) no_phase = true;
+        else if (!strcmp(argv[i], "no-turn-damp")) no_turn_damp = true;
+        else if (!strcmp(argv[i], "no-smith-j")) no_smith_j = true;
         else fprintf(stderr, "athena: a question not known: %s\n", argv[i]), exit(1);
     p.taught = p.shown[0] && !p.shown[1] && !p.judge;
     RuntimeCap rc = {0};
     made(&a, hw_made(&rc)), a.st.reading = !p.taught, read_state(&a, dir);
     a.h.res.ablate_lv2 = no_lv2, a.h.res.ablate_lv3 = no_lv3, a.h.res.ablate_basin = no_basin;
+    a.h.res.ablate_phase = no_phase, a.h.res.ablate_turn_damp = no_turn_damp, a.h.res.ablate_smith_j = no_smith_j;
     a.shape.ablate_shape = no_shape;
     size_t held = resident_mb(), whole = rc.host_budget_mb;
     size_t child = held/8 > 1024 ? held/8 : 1024;
@@ -408,11 +413,13 @@ static void said(Athena *a, const char *prompt, size_t n, FILE *out) { said_beam
 
 static void run_say(const char *dir, const char *prompt, size_t n, size_t k_beam,
                     bool no_lv2, bool no_lv3, bool no_basin, bool no_shape,
-                    bool no_scope, bool no_coset, bool no_slots) {
+                    bool no_scope, bool no_coset, bool no_slots,
+                    bool no_phase, bool no_turn_damp, bool no_smith_j) {
     static Athena a;
     made(&a, hw_made(NULL)), a.st.reading = true, read_state(&a, dir);
     a.h.res.ablate_lv2 = no_lv2, a.h.res.ablate_lv3 = no_lv3, a.h.res.ablate_basin = no_basin;
     a.h.res.ablate_scope = no_scope, a.h.res.ablate_coset = no_coset, a.h.res.ablate_slots = no_slots;
+    a.h.res.ablate_phase = no_phase, a.h.res.ablate_turn_damp = no_turn_damp, a.h.res.ablate_smith_j = no_smith_j;
     a.shape.ablate_shape = no_shape;
     if (prompt) said_beam(&a, prompt, n, k_beam, stdout), putchar('\n');
     else {
@@ -617,6 +624,21 @@ static void run_status(const char *dir) {
         printf("quot: l2_qports=%d vocab=%zu tokens=%zu comp_x_q16=%zu hapax_pm=%zu depth2_pm=%zu tpow12_pm=%zu ablate_hit=%zu\n",
                qp2 ? 1 : 0, qs->q_l2_vocab, qs->q_l2_tokens, qs->q_l2_comp_ratio_q16,
                qs->q_l2_hapax_pm, qs->q_l2_depth2_pm, qs->q_l1_l2_tpow_pm, qs->q_l2_ablate_hit);
+        const FiberedResonance *rs = &a.h.res;
+        size_t mh = 0, md = 0;
+        for (size_t mi = 0; mi < MILL_PAIRS; mi++) {
+            if (rs->millman[mi].heat_q16 > mh) mh = rs->millman[mi].heat_q16;
+            md += rs->millman[mi].deposits;
+        }
+        printf("phase: pos_q16=%zu neg_q16=%zu cancel=%zu poison=%zu gamma_q16=%zu mm_heat_q16=%zu mm_dep=%zu\n",
+               rs->interf_pos_q16, rs->interf_neg_q16, rs->cancel_ports, rs->poison_events,
+               rs->gamma_turn_q16, mh, md);
+        const SmithState *sm = pin_stack_smith(&a.live_pins);
+        const SolenoidLift *lf = pin_stack_lift(&a.live_pins);
+        printf("smith: steps=%zu tpow_pm=%zu halt_dist_q16=%zu skew_red=%zu face_ret=%zu lift_ret=%zu\n",
+               sm ? sm->steps : 0, sm ? ((sm->cur.tpow_q16 * 1000u) >> HOLD_FRACTION) : 0,
+               sm ? sm->halt_dist_q16 : 0, lf ? lf->skew_redirects : 0,
+               lf ? lf->face_returns : 0, lf ? lf->lift_returns : 0);
     }
     const ShapeTelemetry *st = &a.shape.tel;
     size_t id_match_pm = (st->shape_id_match_q16 * 1000u) >> HOLD_FRACTION;
@@ -821,7 +843,7 @@ static void run_geom(const char *dir, const char *label, const char *passage_fil
                 geom_audit_persist(&a, (const unsigned char *)line, strlen(line), (const unsigned char *)(tab + 1),
                                    strlen(tab + 1), (const unsigned char *)(tab2 + 1), strlen(tab2 + 1), &rep.persist);
             }
-            geom_audit_passage(&a, (const unsigned char *)line, strlen(line), (const unsigned char *)(tab + 1), strlen(tab + 1), &rep.contour);
+            geom_audit_passage(&a, (const unsigned char *)line, strlen(line), (const unsigned char *)(tab + 1), strlen(tab + 1), &rep);
         }
         free(line), fclose(pf);
     }
@@ -859,7 +881,42 @@ static void check_drive_cb(void *self, const Simplex *s, const size_t *drive) {
     d->n = s->n_ports, d->ok = true;
 }
 
+static void check_v4(void) {
+    /* 1. H.0216 single-chart G=1 exact identity & G=2 opposing-route exact cancellation to 0. */
+    size_t W = (size_t)1 << 32, q0[4] = {W / 2, W / 4, W / 8, W / 8};
+    ResWide out_w[4] = {0};
+    size_t canc = 0, pq = 0, nq = 0;
+    ResPhaseChart c1 = {q0, W, {{1, false}, {0, false}}};
+    (void)res_phase_superpose(&c1, 1, 4, W, out_w, &canc, &pq, &nq, false);
+    for (size_t i = 0; i < 4; i++)
+        if (out_w[i] != (ResWide)q0[i] * W) refuse("H.0216 G=1 identity broke");
+    ResPhaseChart c2[2] = {{q0, W, {{1, false}, {0, false}}}, {q0, W, {{1, true}, {0, false}}}};
+    (void)res_phase_superpose(c2, 2, 4, W, out_w, &canc, &pq, &nq, false);
+    for (size_t i = 0; i < 4; i++) if (out_w[i] != 0) refuse("H.0216 G=2 cancellation nonzero");
+    if (canc != 4) refuse("H.0216 cancel_ports mismatch");
+    /* 2. Millman passive dwell never cools; deposit strictly cools; 180-deg flip takes exact half-step. */
+    Holarchy mh;
+    holarchy_init(&mh, 2);
+    size_t h0 = (size_t)1 << 15;
+    res_millman_observe(&mh.res, MILL_MACRO_PIN, h0);
+    for (size_t t = 0; t < 16; t++) res_millman_observe(&mh.res, MILL_MACRO_PIN, h0 >> 2);
+    if (mh.res.millman[MILL_MACRO_PIN].heat_q16 != h0) refuse("Millman dwell cooled heat");
+    resonance_record_deposit(&mh, MILL_MACRO_PIN);
+    if (mh.res.millman[MILL_MACRO_PIN].heat_q16 >= h0 || mh.res.millman[MILL_MACRO_PIN].deposits != 1)
+        refuse("Millman deposit failed to cool heat");
+    size_t one_q = (size_t)1 << HOLD_FRACTION;
+    size_t td_half = res_turn_damp_compromise(100, 100, 1000, 0, 0, one_q, false);
+    if (td_half != 333) refuse("Turn-damped 180-deg flip half-step mismatch");
+    holarchy_free(&mh);
+    /* 3. SmithChart.lean exact Gaussian-rational passivity (z = 1 + i -> Gamma=(1+2i)/5, T_pow=4/5). */
+    SmithPoint sp;
+    smith_cayley_q32(1, 1, false, 1, &sp);
+    if (!sp.exact_passive || sp.tpow_q16 != ((one_q * 4) / 5) || sp.gamma_sq_q16 != (one_q - sp.tpow_q16))
+        refuse("smith_cayley_q32 reactive witness mismatch");
+}
+
 static void run_check(void) {
+    check_v4();
     size_t n;
     unsigned char *w = world(LINES, &n);
     size_t half = n / 2;
@@ -964,10 +1021,11 @@ int main(int argc, char **argv) {
     else if (argc >= 4 && !strcmp(argv[1], "hear")) run_hear(argv[2], argv + 3, argc - 3, false);
     else if (argc >= 4 && !strcmp(argv[1], "next")) status = run_hear(argv[2], argv + 3, argc - 3, true);
     else if (argc >= 4 && !strcmp(argv[1], "ask")) run_ask(argv[2], argv[3], argc - 4, argv + 4);
-    else if (argc >= 3 && argc <= 12 && !strcmp(argv[1], "say")) {
+    else if (argc >= 3 && argc <= 15 && !strcmp(argv[1], "say")) {
         size_t k_beam = 0, n_say = 64;
         bool no_lv2 = false, no_lv3 = false, no_basin = false, no_shape = false;
         bool no_scope = false, no_coset = false, no_slots = false;
+        bool no_phase = false, no_turn_damp = false, no_smith_j = false;
         const char *pr = NULL;
         for (int i = 3; i < argc; i++) {
             if (!strncmp(argv[i], "beam=", 5)) k_beam = strtoull(argv[i] + 5, NULL, 10);
@@ -977,11 +1035,15 @@ int main(int argc, char **argv) {
             else if (!strcmp(argv[i], "no-scope")) no_scope = true;
             else if (!strcmp(argv[i], "no-coset")) no_coset = true;
             else if (!strcmp(argv[i], "no-slots")) no_slots = true;
+            else if (!strcmp(argv[i], "no-phase")) no_phase = true;
+            else if (!strcmp(argv[i], "no-turn-damp")) no_turn_damp = true;
+            else if (!strcmp(argv[i], "no-smith-j")) no_smith_j = true;
             else if (!strcmp(argv[i], "no-shape") || !strcmp(argv[i], "--ablate-shape")) no_shape = true;
             else if (!pr) pr = argv[i];
             else n_say = strtoull(argv[i], NULL, 10);
         }
-        run_say(argv[2], pr, n_say, k_beam, no_lv2, no_lv3, no_basin, no_shape, no_scope, no_coset, no_slots);
+        run_say(argv[2], pr, n_say, k_beam, no_lv2, no_lv3, no_basin, no_shape, no_scope, no_coset, no_slots,
+                no_phase, no_turn_damp, no_smith_j);
     }
     else if (argc >= 4 && argc <= 7 && !strcmp(argv[1], "play")) {
         size_t k_c = 4, m_r = 64;

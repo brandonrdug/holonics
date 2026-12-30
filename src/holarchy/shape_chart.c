@@ -517,10 +517,12 @@ size_t sh_canon_register_or_merge(ShapeEngine *se, size_t op_id) {
         cl->support += op->support; if (ac->has_carry_cocycle) cl->has_carry_cocycle = true;
         if (has_other) {
             se->tel.n_merged_pairs++; se->tel.shape_id_match_q16 = (size_t)(((FieldWide)se->tel.n_merged_pairs << HOLD_FRACTION) / se->tel.n_equiv_probes);
+            if (se->h) resonance_record_deposit(se->h, MILL_L0_SHAPE);
         }
         return ci;
     }
     b->canon = room_for(b->canon, &b->canon_cap, b->n_canon + 1, sizeof *b->canon); size_t cid = b->n_canon++;
+    if (se->h) resonance_record_deposit(se->h, MILL_L0_SHAPE);
     b->canon[cid] = (CanonLaw){.canon_id = cid, .kind = sk, .alu_kind = op->kind, .alpha_id = op->alpha_id, .base = ac->alpha_len,
                                .mod_m = op->mod_m, .turn_sym = ac->turn_sym, .has_carry_cocycle = ac->has_carry_cocycle, .is_echo = op->is_echo, .support = op->support,
                                .wiggle = {.comm_tested = true, .is_commutative = (op->kind == ALU_ADD || op->kind == ALU_MUL || op->kind == ALU_XOR)}};

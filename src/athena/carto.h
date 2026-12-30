@@ -108,6 +108,16 @@ typedef struct {
     size_t closure_loss_q16;            /* cumulative surprise rise in Q16 bits */
     size_t ans_push_live;               /* live ANS stack word pushes during passage */
     size_t ans_pop_live;                /* live ANS stack word pops during passage */
+    /* Phase v4.D CARTO_BASIN streaming telemetry. */
+    size_t macro_switches;
+    size_t poison_events;
+    size_t beam_escape_ok;
+    size_t interf_pos_q16;
+    size_t interf_neg_q16;
+    size_t interf_cancel_ports;
+    size_t millman_heat_q16;
+    size_t millman_deposits;
+    size_t turn_gamma_sum_q16;
 } CartoComma;
 
 /* Compact serializable summary suitable for shared-memory panel worker aggregation. */
@@ -132,6 +142,7 @@ typedef struct {
     bool have_places;
     size_t last_h_q16;
     bool have_h;
+    size_t last_macro_sw, last_poison_ev, last_interf_pos, last_interf_neg, last_cancel;
 } Carto;
 
 const char *carto_organ_name(size_t organ);

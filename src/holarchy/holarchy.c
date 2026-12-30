@@ -1210,6 +1210,7 @@ static bool scope_table_step(Holarchy *h, size_t u, size_t cid, size_t K,
                 if (!p->specialized && p->defect_sum_q16 > 0 && p->obs >= CHAR_BIT && st->n_portals < max_p) {
                     p->specialized = true;
                     st->obs_refine_splits++;
+                    resonance_record_deposit(h, MILL_L0_SCOPE);
                 }
             }
         }
@@ -1272,9 +1273,9 @@ static bool scope_table_step(Holarchy *h, size_t u, size_t cid, size_t K,
     return false;
 }
 
-static size_t quot_tpow_q16(const Simplex *a, const Simplex *b) {
-    if (!a || !b || !a->steps || !b->steps) return 0;
-    size_t s0 = a->steps ? a->steps : 1, sb = b->steps ? b->steps : 1;
+static size_t quot_tpow_q16(const Simplex *a, const Simplex *b, size_t a_steps_override) {
+    if (!a || !b || !b->steps) return 0;
+    size_t s0 = a_steps_override ? a_steps_override : (a->steps ? a->steps : 1), sb = b->steps ? b->steps : 1;
     size_t eps_a = a->n_ports > 1 ? hold_lg(a->n_ports) : ((size_t)1 << HOLD_FRACTION);
     size_t eps_b = b->n_ports > 1 ? hold_lg(b->n_ports) : ((size_t)1 << HOLD_FRACTION);
     size_t ind_a = (size_t)1 << HOLD_FRACTION;
@@ -1304,7 +1305,7 @@ static size_t quot_tpow_q16(const Simplex *a, const Simplex *b) {
     return tpow > one ? (size_t)one : (size_t)tpow;
 }
 
-static void refresh_quot_stats(Holarchy *h) {
+static void refresh_quot_stats(Holarchy *h, size_t s1_replay_steps) {
     QuotStats *qs = &h->quot_stats;
     size_t keep_hit = qs->q_l2_ablate_hit;
     memset(qs, 0, sizeof *qs);
@@ -1329,7 +1330,7 @@ static void refresh_quot_stats(Holarchy *h) {
     size_t mil = ((size_t)1 << (CHAR_BIT + (1 << 1))) - (CHAR_BIT + CHAR_BIT + CHAR_BIT);
     if (s2->n_ports) qs->q_l2_hapax_pm = (size_t)(((unsigned __int128)hapax * mil) / s2->n_ports);
     if (act_v) qs->q_l2_depth2_pm = (size_t)(((unsigned __int128)dep2 * mil) / act_v);
-    qs->q_l1_l2_tpow_pm = (size_t)(((unsigned __int128)quot_tpow_q16(s1, s2) * mil) >> HOLD_FRACTION);
+    qs->q_l1_l2_tpow_pm = (size_t)(((unsigned __int128)quot_tpow_q16(s1, s2, s1_replay_steps) * mil) >> HOLD_FRACTION);
 }
 
 static void lv2_quot_reset(Level *L2) {
@@ -1344,9 +1345,10 @@ static void lv2_quot_reset(Level *L2) {
 size_t holarchy_rebuild_cosets(Holarchy *h, const CosetModalFeed *modal) {
     holarchy_flush_upper(h);
     if (!h || h->n < 1 + 1) return 0;
-    size_t sp = space_unit(h);
+    size_t sp = space_unit(h), prev_nc = h->cosets.n_cosets, prev_mm = h->cosets.obs.metamer_witnesses;
     CosetConductFeed cf = {.unit_cf = holarchy_unit_cf, .ctx = h};
     size_t nc = coset_build_v4(&h->cosets, &h->hold, h->lv[0].n_units, sp, modal, &cf);
+    if (nc > prev_nc || h->cosets.obs.metamer_witnesses > prev_mm) resonance_record_deposit(h, MILL_L0_COSET);
     simplex_free(&h->coset_m), simplex_init(&h->coset_m, NULL);
     simplex_free(&h->scope_m), simplex_init(&h->scope_m, NULL);
     holarchy_scope_free(&h->scope_tab);
@@ -1385,13 +1387,14 @@ size_t holarchy_rebuild_cosets(Holarchy *h, const CosetModalFeed *modal) {
         }
         for (size_t k = HOLARCHY_PAIR + 1; k < h->n; k++) h->lv[k].quotient_ports = use_q;
 
-        size_t step_cap = (size_t)1 << (HOLD_FRACTION + HOLARCHY_PAIR);
         const Hold *t = &h->hold;
         size_t n_pl = t->n_place > t->here ? t->n_place : t->here + 1, raw_tot = 0;
         for (size_t p = 0; p < n_pl; p++) raw_tot += p == t->here ? t->n_seq : t->place[p].n;
+        size_t base_cap = (size_t)1 << (HOLD_FRACTION + HOLARCHY_PAIR), max_cap = (size_t)1 << (HOLD_FRACTION + CHAR_BIT);
+        size_t step_cap = raw_tot > base_cap ? (raw_tot < max_cap ? raw_tot : max_cap) : base_cap;
         size_t p_stride = raw_tot > step_cap ? (raw_tot + step_cap - 1) / step_cap : 1;
         if (p_stride > n_pl) p_stride = 1;
-        size_t steps = 0;
+        size_t steps = 0, raw_replayed = 0;
         bool seed_lv2 = use_q && h->n > HOLARCHY_PAIR && !h->lv[HOLARCHY_PAIR].m.laid.card;
         for (size_t p = 0; p < n_pl && steps < step_cap; p += p_stride) {
             size_t len = p == t->here ? t->n_seq : t->place[p].n;
@@ -1403,6 +1406,7 @@ size_t holarchy_rebuild_cosets(Holarchy *h, const CosetModalFeed *modal) {
             rel_frame_reset_live(&h->res.frame);
             for (size_t i = 0; i < len && steps < step_cap; i++) {
                 size_t u = seq[i];
+                raw_replayed++;
                 if (u == sp) continue;
                 size_t cid = coset_of(&h->cosets, u);
                 if (cid == NONE) continue;
@@ -1429,7 +1433,9 @@ size_t holarchy_rebuild_cosets(Holarchy *h, const CosetModalFeed *modal) {
                         size_t most = L2->m.n_ports ? simplex_most(&L2->m) : 0;
                         simplex_step(&L2->m, qsym);
                         if (L2->at && ((coset_cf_of(&h->cosets, u) & CF_CUT_REST) || most < L2->held - (L2->held >> 1))) {
+                            size_t prev_u2 = L2->n_units;
                             (void)unit_of(h, L2, L2->at);
+                            if (L2->n_units > prev_u2) resonance_record_deposit(h, MILL_L0_UPPER);
                             L2->cuts++, L2->at = 0;
                         }
                         size_t nxt = runs_find(&L2->runs, L2->at, qsym);
@@ -1444,7 +1450,7 @@ size_t holarchy_rebuild_cosets(Holarchy *h, const CosetModalFeed *modal) {
         h->scope_tab.len = h->scope_tab.depth = 0, h->scope_tab.audit_pending = false, h->q_ctx_len = 0;
         rel_frame_reset_live(&h->res.frame);
         h->coset_escape = true;
-        refresh_quot_stats(h);
+        refresh_quot_stats(h, raw_replayed);
     }
     return nc;
 }
