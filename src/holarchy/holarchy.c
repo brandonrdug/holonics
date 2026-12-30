@@ -1021,13 +1021,17 @@ size_t holarchy_rebuild_cosets(Holarchy *h, const CosetModalFeed *modal) {
     h->coset_last = NONE;
     h->coset_escape = false;
     if (nc > 1) {
-        h->coset_m.deep_most = hold_places(h->cosets.total_obs);
-        size_t step_cap = (size_t)1 << (HOLD_FRACTION + 1 + 1);
-        size_t steps = 0;
+        h->coset_m.deep_most = hold_places(nc) + HOLARCHY_PAIR;
+        size_t step_cap = (size_t)1 << (HOLD_FRACTION + HOLARCHY_PAIR);
         const Hold *t = &h->hold;
-        for (size_t p = 0; p <= t->n_place && steps < step_cap; p++) {
-            size_t len = p < t->n_place ? t->place[p].n : t->n_seq;
-            const size_t *seq = p < t->n_place ? t->place[p].seq : t->seq;
+        size_t n_pl = t->n_place > t->here ? t->n_place : t->here + 1, raw_tot = 0;
+        for (size_t p = 0; p < n_pl; p++) raw_tot += p == t->here ? t->n_seq : t->place[p].n;
+        size_t p_stride = raw_tot > step_cap ? (raw_tot + step_cap - 1) / step_cap : 1;
+        if (p_stride > n_pl) p_stride = 1;
+        size_t steps = 0;
+        for (size_t p = 0; p < n_pl && steps < step_cap; p += p_stride) {
+            size_t len = p == t->here ? t->n_seq : t->place[p].n;
+            const size_t *seq = p == t->here ? t->seq : t->place[p].seq;
             if (!len) continue;
             simplex_reset_wave(&h->coset_m);
             for (size_t i = 0; i < len && steps < step_cap; i++) {
@@ -1051,13 +1055,14 @@ static void coset_step_unit(Holarchy *h, size_t u) {
     if (u == sp) return;
     size_t cid = coset_of(&h->cosets, u);
     if (cid == NONE) {
-        size_t lctx[1 + 1], nl = 0, seq_len = 0;
-        const size_t *seq = heard_at(&h->hold, h->here, &seq_len);
-        for (size_t i = seq_len; i > 0 && nl < (1 + 1); i--) {
+        size_t lctx[HOLARCHY_PAIR], nl = 0, seq_len = 0;
+        const size_t *seq = (h->res.enabled && h->res.ep_len) ? (seq_len = h->res.ep_len, h->res.ep_units)
+                                                               : heard_at(&h->hold, h->here, &seq_len);
+        for (size_t i = seq_len; i > 0 && nl < HOLARCHY_PAIR; i--) {
             size_t pu = seq[i - 1];
             if (pu != sp && pu != u) lctx[nl++] = pu;
         }
-        if (nl == 1 + 1) {
+        if (nl == HOLARCHY_PAIR) {
             size_t tmp = lctx[0];
             lctx[0] = lctx[1], lctx[1] = tmp;
         }
@@ -1216,6 +1221,11 @@ static bool run_ends(const Holarchy *h, size_t k, const Level *L, const Run *r, 
     if (!k && sym < h->n_cut0 && last < h->n_cut0 && h->cut0[sym] && h->cut0[last])
         return h->cut0[sym] == CUT_SEP || h->cut0[last] == CUT_SEP;
     if (!k && h->masked && h->many) return r->held < r->prev - (r->prev >> 1); /* masked: the certainty halved a symbol before */
+    if (k == 1 && h->n_cut0) {
+        size_t sp = space_unit(h);
+        if (sp != NONE && sym == sp) return false; /* never split a word from its trailing space before L2 */
+        if (most < L->m.wave / SPAN_PLACES) return true; /* high-surprise (>=6b) word boundary: emit reusable L1 phrase */
+    }
     return most < r->held - (r->held >> 1);
 }
 
@@ -1524,12 +1534,13 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
                 r->at = runs_child(&L->runs, r->at, sym[i], NONE);
             }
     } else {
+        size_t sp1 = (k == 1 && h->n_cut0) ? space_unit(h) : NONE;
         for (size_t i = 0; i < n; i++) {
             Run *r = &L->places[place[i]];
             if (!top) r->at = L->cut[i] != NONE ? L->cut[i] : runs_child(&L->runs, r->at, sym[i], NONE);
             if (!k && hers && h->res.enabled) resonance_observe_sym(h, sym[i]);
             if (!k) r->turned = turned(h, sym[i]) ? r->turned + 1 : 0;
-            if (!apart) r->prev = r->held, r->held = L->out[i].most;
+            if (!apart && !(sp1 != NONE && sym[i] == sp1)) r->prev = r->held, r->held = L->out[i].most;
             if (!asked && ++r->heard > L->most) L->most = r->heard;
         }
     }
@@ -1989,7 +2000,9 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
             if (!k && !h->rollout_probe && h->n > 1) lend_said(h, &h->places[here], unit);
         }
         size_t next = runs_find(&L->runs, r->at, sym);
-        r->at = next != NONE ? next : runs_child(&L->runs, r->at, sym, NONE), r->held = most;
+        bool hold_sp = k == 1 && h->n_cut0 && sym == space_unit(h);
+        r->at = next != NONE ? next : runs_child(&L->runs, r->at, sym, NONE);
+        if (!hold_sp) r->held = most;
         if (!k && h->res.enabled) resonance_observe_sym(h, sym);
         if (!k) r->turned = turned(h, sym) ? r->turned + 1 : 0;
         if (!k) lendings_on(&h->places[here], sym);
