@@ -67,7 +67,7 @@ typedef struct {
     ResOpPair *op_unit_map, *op_coset_map, *op_close_map;
     size_t n_op_unit, n_op_coset, n_op_close;
     size_t *ep_units, ep_len, ep_cap, *rel_pool, rel_pool_n, rel_pool_cap, *rel_off, n_rel_eps, rel_off_cap;
-    size_t target_unit, close_unit, target_cert_q16, emp_obs, emp_sw;
+    size_t target_unit, close_unit, trail_rest_sym, target_cert_q16, emp_obs, emp_sw;
 
     /* Telemetry, Closed-Mode Macro Pins & Runtime Chords/Anchors */
     size_t *pin_macro, pin_macro_n, pin_macro_cap, poison_run;
@@ -105,5 +105,6 @@ size_t resonance_vocation_compromise(size_t k1, size_t k2, size_t a1, size_t a2)
 bool resonance_op_certified(const FiberedResonance *r, size_t op);
 bool resonance_pair_certified(const FiberedResonance *r, size_t open_u, size_t close_u);
 size_t resonance_macro_prompt_support(const FiberedResonance *r, size_t unit, size_t wave);
+size_t resonance_stem_unit(const struct Holarchy *h, size_t u, size_t *trail_out);
 
 #endif
