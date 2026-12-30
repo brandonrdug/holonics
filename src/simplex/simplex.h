@@ -201,15 +201,18 @@ enum { EA_COUNT, EA_BASE, EA_LEN, EA_SORTED, EA_OLD, EA_NEW, EA_TOP, EA_WORDS };
                                                             * lanes merging them and the first, its edges before and those in order,
                                                             * their run before and after, its top's port */
 typedef struct {
+    size_t from, to, vx, vx_to, ex, ex_to;
+    Pack vp, vq, ep, eq;
+} RepackOps;
+typedef struct {
     size_t places, np, ports, ground, wave, n_v, cap, stride; /* counts: this moment's places, the ports as it began and
                                                      * once its new ones are made, the ground, W, the vertices once its ports are
                                                      * made, a place's room, the ranking's block */
-    size_t from, to;                                /* counts: fresh room for vertices, from and to */
+    size_t from, to;                                /* counts: fresh room for vertices, from and to; efblocks split */
     size_t tube_p, tube_d;                          /* counts: the tubes' table's sides */
     size_t deep_most;                               /* counts: no context deeper is made active (nought: any) */
     size_t vx, ex, fx, tally, tube, gsums, port_v, port_held; /* the medium */
-    Pack vp, ep, vq, eq;                            /* a vertex's and an edge's fields as packed; as they were, while laid again */
-    size_t vx_to, ex_to;                            /* the vertices and edges laid again */
+    Pack vp, ep;                                    /* a vertex's and an edge's fields as packed */
     size_t stage_at, stage_e, stage_f;              /* a part of the vertices brought back: where each one's runs gather, and them */
     size_t tube_row, tube_need;                     /* each row of the tubes' table: where its cells lie and how many, and how
                                                      * many it must hold once the moment ends */
@@ -219,12 +222,10 @@ typedef struct {
     size_t y, act, alen, prev, plen;                /* each lane's port and place; each place's active and previous vertices */
     size_t pack, pack_at, pack_room, packs;         /* each place's active vertices end to end, where each place's begin, the
                                                      * room, and the places packed */
-    size_t chain, chain_len, chain_in, chain_y, heard; /* each lane's wave's path: the junctions, the wave that reached each and
-                                                     * what each gave the world's symbol; what the lane heard */
-    size_t deal, part, has, tops, topflow, top_order, n_tops, left; /* on the path: how each deals, what it gave the ports before the world's
+    size_t chain, chain_len, chain_y, heard;        /* each lane's wave's path: the junctions, what each gave the world's symbol; what the lane heard */
+    size_t deal, part, has, tops, topflow, left;    /* on the path: how each deals, what it gave the ports before the world's
                                                      * symbol, whether it has met it, the port it holds most for and that port's flow
-                                                     * from the path; a lane's junctions in the order of those ports, how
-                                                     * many, and the wave left past the ground */
+                                                     * from the path, and the wave left past the ground */
     size_t credit, n_credit, counted, n_counted, u0, u1; /* each lane's changes: credits, returning contexts, what it divides */
     size_t next, rv, ry, rp, re, fnext, lists, touched; /* the edges asked for (vertex, port, lane, the edge made) and the faces,
                                                      * listed a vertex */
@@ -265,7 +266,7 @@ typedef struct {
 } MomentOps;
 
 typedef struct {
-    Card *card, *loaded;         /* where the medium lies while laid; the card the moment's kernels are loaded on */
+    Card *card, *loaded, *parent_card, *own_stream; /* where the medium lies while laid; the card loaded; caller card & optional own stream */
     MomentOps o;
     size_t span[S_SPANS], held[S_SPANS]; /* the medium's growing arrays, and what each holds in octets */
     size_t places, lanes, lane_cap; /* the room laid: places, lanes, and the place's room the lanes were laid for */
@@ -280,6 +281,7 @@ typedef struct {
     size_t *lend_w, n_lend_w, lend_w_cap, n_lend_w_out; /* compact input words and unpacked output extent */
     size_t *lend_h, lend_h_cap;  /* all of it as it goes to the card (pinned host memory) */
     size_t *tell_pin, tell_pin_cap; /* pinned host staging for S_TELL */
+    size_t *retire_h, retire_cap, retire_gen; /* dedicated pinned staging for async retire_laid */
     size_t *tell_h, n_tell_h, tell_h_cap; /* what is told for the next moment, its place and TELL_WORDS each, in the places' order */
     size_t *rows_h, n_rows, rows_cap, *row_key, row_key_cap; /* their tilt rows, a port each, and the rows in the order of their
                                                      * whose, least and sum, to find one told before */
