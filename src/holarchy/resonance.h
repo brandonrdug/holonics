@@ -127,12 +127,15 @@ typedef struct {
     bool ablate_phase, ablate_turn_damp, ablate_smith_j; /* Phase v4.D runtime-only ablations (not serialized) */
     bool cut_sr_open_trig;        /* runtime CutSR state from ShapeEngine (not serialized) */
     size_t cut_sr_echo_damp_q16;  /* Q16 contact-echo multiplier on CUT_OPEN_TRIG (0 = un-damped) */
+    bool smith_have;              /* runtime SmithState mirror from PinStack (not serialized) */
+    size_t smith_tpow_q16, smith_spiral_out_streak, smith_open_pins;
 
     /* Equation 1: Lubricated Macroscopic Sheet Transport & Two-Scale Macro Basins */
     size_t n_sheets, n_ports, n_units, n_cosets, eps_den, n_macro, n_macro_u, idle_unit;
     size_t *w_prior, *mu_unit, *mu_live, *mu_prompt;
     size_t *p_sheet_first, *p_glob_sym, *p_glob_first;
     size_t *p_coset_first, *p_coset_prior, *p_coset_glob_first;
+    bool *coset_port_seen, *macro_port_abs;
     size_t *basin_of, *w_macro_prior, *mu_macro, *mu_macro_prompt, *p_macro_first;
     size_t *macro_u_row, *macro_log_q16, *macro_lik_tmp;
     unsigned short *macro_lik;
@@ -205,6 +208,7 @@ ResWide res_phase_superpose(const ResPhaseChart *charts, size_t G, size_t np, si
 size_t res_millman_meet_q16(const size_t *a, const size_t *b, size_t n, size_t W);
 void res_millman_observe(FiberedResonance *r, size_t pair_id, size_t h_meet_q16);
 void resonance_record_deposit(struct Holarchy *h, size_t pair_id);
+void resonance_set_smith(FiberedResonance *r, size_t tpow_q16, size_t spiral_out_streak, size_t open_pins);
 bool resonance_op_certified(const FiberedResonance *r, size_t op);
 bool resonance_pair_certified(const FiberedResonance *r, size_t open_u, size_t close_u);
 size_t resonance_macro_prompt_support(const FiberedResonance *r, size_t unit, size_t wave);
