@@ -132,7 +132,8 @@ static bool is_sensory_run_real(const unsigned char *buf, size_t s, size_t e, si
         bool valid_label = (s == 1 || is_line_end(buf[s - C_TWO]));
         if (!valid_label && !valid_utf8_step(buf, left_ctx, s)) return false;
     }
-    if (e < bulk && !is_line_end(buf[e]) && !valid_utf8_step(buf, e, bulk)) return false;
+    bool close_match = s > 0 && e < bulk && (size_t)buf[e] == (size_t)buf[s - 1] && (e + 1 == bulk || is_line_end(buf[e + 1]));
+    if (e < bulk && !is_line_end(buf[e]) && !close_match && !valid_utf8_step(buf, e, bulk)) return false;
     return true;
 }
 

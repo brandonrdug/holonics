@@ -161,6 +161,60 @@ static bool unit_is_rest(const Holarchy *h, size_t u) {
     size_t nd = L->unit_node[u];
     return !L->runs.node[nd].parent && L->runs.node[nd].sym < h->binder->kinds && h->binder->rest[L->runs.node[nd].sym];
 }
+static inline bool ep_is_rest(const Holarchy *h, size_t u) { return u == NONE || unit_is_rest(h, u); }
+size_t resonance_stem_unit(const Holarchy *h, size_t u, size_t *trail_out) {
+    if (trail_out) *trail_out = NONE;
+    if (!h || !h->n || u == NONE) return NONE;
+    const Level *L = &h->lv[0];
+    if (u >= L->n_units || !L->unit_node[u]) return NONE;
+    size_t nd = L->unit_node[u], par = L->runs.node[nd].parent;
+    if (!par) return NONE;
+    size_t su = L->runs.node[par].n;
+    if (su == NONE || su >= L->n_units || !L->unit_node[su]) return NONE;
+    if (trail_out) *trail_out = L->runs.node[nd].sym;
+    return su;
+}
+static size_t res_discover_trail_rest(const Holarchy *h, const size_t *ep, size_t elen) {
+    size_t scnt[(size_t)1 << CHAR_BIT] = {0}, best_s = NONE, best_c = 0;
+    const Registers *b = h->binder;
+    size_t K = b ? b->kinds : 0, sp = (b && b->space < K) ? b->space : NONE;
+    for (size_t i = 0; i < elen; i++) {
+        size_t ts = NONE, su = resonance_stem_unit(h, ep[i], &ts);
+        if (su == NONE || ts >= ((size_t)1 << CHAR_BIT)) continue;
+        if ((h->n_cut0 && ts < h->n_cut0 && h->cut0[ts] == CUT_SEP) || (b && b->rest && ts < K && b->rest[ts])) continue;
+        bool dup = false, bare = false;
+        for (size_t j = 0; j < i && !dup; j++) dup = ep[j] == ep[i];
+        if (dup) continue;
+        for (size_t j = 0; j < elen && !bare; j++) bare = ep[j] == su;
+        if (bare) scnt[ts]++;
+    }
+    for (size_t s0 = 0; s0 < ((size_t)1 << CHAR_BIT); s0++) {
+        if (scnt[s0] < RES_PAIR) continue;
+        if (b && b->pair && sp != NONE && s0 < K) {
+            size_t bwd = b->pair[sp * K + s0], fwd = b->pair[s0 * K + sp];
+            for (size_t k = 0; b->rest && k < K; k++) if (b->rest[k]) fwd += b->pair[s0 * K + k];
+            if (fwd <= (bwd << RES_TRIPLE)) continue;
+        }
+        if (scnt[s0] > best_c) best_c = scnt[s0], best_s = s0;
+    }
+    return best_s;
+}
+static size_t res_expand_ep(const Holarchy *h, const size_t *ep, size_t elen, size_t ts, size_t *out, size_t cap) {
+    size_t n = 0;
+    const Level *L = &h->lv[0];
+    for (size_t i = 0; i < elen && n < cap; i++) {
+        size_t u = ep[i], s_out = NONE, su = ts != NONE ? resonance_stem_unit(h, u, &s_out) : NONE;
+        if (ts != NONE && su != NONE && s_out == ts) {
+            out[n++] = su;
+            if (n < cap) out[n++] = NONE;
+        } else if (ts != NONE && u < L->n_units && L->unit_node[u] && L->runs.node[L->unit_node[u]].parent &&
+                   L->runs.node[L->unit_node[u]].sym == ts) {
+            out[n++] = u;
+            if (n < cap) out[n++] = NONE;
+        } else out[n++] = u;
+    }
+    return n;
+}
 static size_t unit_first_sym(const Holarchy *h, size_t u) {
     const Level *L = &h->lv[0];
     if (u == NONE || u >= L->n_units || !L->unit_node[u]) return NONE;
@@ -227,7 +281,7 @@ static void free_sheets(FiberedResonance *r) {
 }
 void resonance_init(FiberedResonance *r) {
     memset(r, 0, sizeof *r);
-    r->idle_unit = r->target_unit = r->close_unit = r->chord_last_unit = NONE, r->use_coset_m = true;
+    r->idle_unit = r->target_unit = r->close_unit = r->trail_rest_sym = r->chord_last_unit = NONE, r->use_coset_m = true;
     simplex_init(&r->quot_m, NULL);
 }
 void resonance_free(FiberedResonance *r) {
@@ -241,7 +295,7 @@ void resonance_free(FiberedResonance *r) {
     free(r->sc_csp), free(r->sc_tsp), free(r->sc_ord_k), free(r->sc_str_k);
     free(r->sc_vec_mt), free(r->sc_vec_mu), free(r->sc_lik), free(r->sc_anc_mu);
     memset(r, 0, sizeof *r);
-    r->idle_unit = r->target_unit = r->close_unit = r->chord_last_unit = NONE, r->use_coset_m = true;
+    r->idle_unit = r->target_unit = r->close_unit = r->trail_rest_sym = r->chord_last_unit = NONE, r->use_coset_m = true;
     for (size_t i = 0; i < (SPAN_PLACES >> 1); i++) r->anchor_next[i] = NONE;
 }
 void resonance_invalidate(FiberedResonance *r) {
@@ -855,19 +909,19 @@ static bool train_live_episode(Holarchy *h, LiveBuildCtx *bc, const size_t *ep, 
     bool trained = false, has_pair = false;
     for (size_t q = RES_TRIPLE; q < elen && bc->rel_done < bc->max_rel_eps && *pl_rel < per_place_cap; q++) {
         size_t ans = ep[q], op = ep[q - 1], cue = ep[q - RES_PAIR];
-        if (ans == cue || op == ans || op == cue || unit_is_sep(h, ans) || unit_is_sep(h, cue) || unit_is_sep(h, op) || unit_is_rest(h, op)) continue;
+        if (ans == cue || op == ans || op == cue || ep_is_rest(h, ans) || ep_is_rest(h, cue) || ep_is_rest(h, op) || unit_is_sep(h, ans) || unit_is_sep(h, cue) || unit_is_sep(h, op)) continue;
         size_t c_ans = res_unit_count(h, ans), c_cue = res_unit_count(h, cue), c_op = res_unit_count(h, op), c_max = c_ans > c_cue ? c_ans : c_cue;
         if (c_op < bc->min_op || (c_op << 1) < c_max) continue;
         size_t ans_f = NONE, cue_f = NONE, open_pos = NONE, open_u = NONE;
         bool has_rest = false;
         for (size_t j = 0; j + RES_PAIR < q; j++) { if (ans_f == NONE && ep[j] == ans) ans_f = j; if (cue_f == NONE && ep[j] == cue) cue_f = j; }
         if (ans_f == NONE || cue_f == NONE) continue;
-        for (size_t j = ans_f + 1; j < q - RES_PAIR && !has_rest; j++) has_rest = unit_is_rest(h, ep[j]);
+        for (size_t j = ans_f + 1; j < q - RES_PAIR && !has_rest; j++) has_rest = ep_is_rest(h, ep[j]);
         if (!has_rest) continue;
         for (size_t j = 0; j + RES_PAIR < q && open_pos == NONE; j++) {
             size_t cu = ep[j + 1];
-            if (ep[j] != ans || cu == ans || cu == cue || unit_is_sep(h, cu) || unit_is_rest(h, cu) || res_unit_count(h, cu) < bc->min_op || (res_unit_count(h, cu) << 1) < c_max) continue;
-            for (size_t k = j + RES_PAIR; k < q && !unit_is_rest(h, ep[k]); k++) if (ep[k] == cue) { open_pos = j + 1, open_u = cu; break; }
+            if (ep[j] != ans || cu == ans || cu == cue || unit_is_sep(h, cu) || ep_is_rest(h, cu) || res_unit_count(h, cu) < bc->min_op || (res_unit_count(h, cu) << 1) < c_max) continue;
+            for (size_t k = j + RES_PAIR; k < q && !ep_is_rest(h, ep[k]); k++) if (ep[k] == cue) { open_pos = j + 1, open_u = cu; break; }
         }
         if (c_op < (c_max << 1) && open_pos == NONE) continue;
         size_t ep_lm_th = c_op >= (c_max << 1) ? (c_op >> 1) : (c_max << 1), op_slot = coarse_op_slot(r, op, true), n_ent = 0;
@@ -880,7 +934,7 @@ static bool train_live_episode(Holarchy *h, LiveBuildCtx *bc, const size_t *ep, 
         for (size_t j = 0; j <= q; j++) {
             size_t u = ep[j];
             if (u == cue) bc->prow[j] = r->live_coincide;
-            else if (unit_is_rest(h, u)) bc->prow[j] = r->live_rest;
+            else if (ep_is_rest(h, u)) bc->prow[j] = r->live_rest;
             else if (j == q - 1 || j == open_pos || unit_is_sep(h, u) || res_unit_count(h, u) >= ep_lm_th) bc->prow[j] = 1 + unit_coset_id(h, u);
             else {
                 size_t slot = NONE;
@@ -917,7 +971,7 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
     live_free(&r->live), free(r->coarse_ops), free(r->coarse_ev), free(r->op_unit_map), free(r->op_coset_map), free(r->op_close_map);
     r->coarse_ops = NULL, r->coarse_ev = NULL, r->n_coarse_ops = r->coarse_ops_cap = 0;
     r->op_unit_map = r->op_coset_map = r->op_close_map = NULL, r->n_op_unit = r->n_op_coset = r->n_op_close = r->live_trained_eps = 0;
-    r->live_ready = false;
+    r->trail_rest_sym = NONE, r->live_ready = false;
     const Hold *t = &h->hold;
     if (h->n < RES_PAIR || h->cosets.n_cosets <= 1 || !max_rel_eps) return;
     size_t K = h->cosets.n_cosets, max_slots = res_max_ent_slots();
@@ -926,9 +980,10 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
     live_preserve(&r->live, RES_PAIR, false);
     for (size_t k = 0; k < seed_n; k++) seed[k] = k;
     live_hear(&r->live, seed, seed_n), free(seed);
-    size_t ep_cap = res_max_ep_len(), *ep = nought(ep_cap, sizeof *ep), n_places = t->n_place + 1;
-    LiveBuildCtx bc = {.prow = nought(ep_cap, sizeof *bc.prow), .ent_u = nought(max_slots, sizeof *bc.ent_u),
-                       .ep_cap = ep_cap, .max_slots = max_slots, .min_op = res_min_op_cnt(h), .max_rel_eps = max_rel_eps, .K = K};
+    size_t ep_cap = res_max_ep_len(), exp_cap = ep_cap << 1, *ep = nought(ep_cap, sizeof *ep), *exp = nought(exp_cap, sizeof *exp), n_places = t->n_place + 1;
+    size_t trail_votes[(size_t)1 << CHAR_BIT] = {0};
+    LiveBuildCtx bc = {.prow = nought(exp_cap, sizeof *bc.prow), .ent_u = nought(max_slots, sizeof *bc.ent_u),
+                       .ep_cap = exp_cap, .max_slots = max_slots, .min_op = res_min_op_cnt(h), .max_rel_eps = max_rel_eps, .K = K};
     r->live_places = n_places;
     const Level *L0 = &h->lv[0];
     size_t *pl_pos = nought(n_places, sizeof *pl_pos), init_rel = 0, dcap = res_dyn_rel_cap(h);
@@ -965,17 +1020,32 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
                 for (size_t e = 0; e < init_rel; e++)
                     if (r->rel_off[e + 1] - r->rel_off[e] == elen && !memcmp(r->rel_pool + r->rel_off[e], ep, elen * sizeof *ep)) { seen_rel[e] = true; break; }
                 bool has_pair = false;
-                (void)train_live_episode(h, &bc, ep, elen, n_places + p, &pl_rel, per_p, &has_pair);
-                if (has_pair) rel_pool_add(r, ep, elen, max_rel_eps);
+                size_t ts = res_discover_trail_rest(h, ep, elen);
+                size_t xn = ts != NONE ? res_expand_ep(h, ep, elen, ts, exp, exp_cap) : elen;
+                (void)train_live_episode(h, &bc, ts != NONE ? exp : ep, xn, n_places + p, &pl_rel, per_p, &has_pair);
+                if (has_pair) {
+                    if (ts != NONE) trail_votes[ts]++;
+                    rel_pool_add(r, ep, elen, max_rel_eps);
+                }
             }
             pl_pos[p] = i;
         }
     }
     bc.pair_cap = 0;
     for (size_t e = 0; e < init_rel && bc.rel_done < max_rel_eps; e++) {
-        size_t dummy = 0;
-        if (!seen_rel[e]) (void)train_live_episode(h, &bc, r->rel_pool + r->rel_off[e], r->rel_off[e + 1] - r->rel_off[e], e, &dummy, max_rel_eps, NULL);
+        size_t dummy = 0, len_e = r->rel_off[e + 1] - r->rel_off[e];
+        const size_t *pe = r->rel_pool + r->rel_off[e];
+        if (!seen_rel[e]) {
+            bool hp = false;
+            size_t ts = res_discover_trail_rest(h, pe, len_e);
+            size_t xn = ts != NONE ? res_expand_ep(h, pe, len_e, ts, exp, exp_cap) : len_e;
+            (void)train_live_episode(h, &bc, ts != NONE ? exp : pe, xn, e, &dummy, max_rel_eps, &hp);
+            if (hp && ts != NONE) trail_votes[ts]++;
+        }
     }
+    size_t best_ts = NONE, best_tv = 0;
+    for (size_t s0 = 0; s0 < ((size_t)1 << CHAR_BIT); s0++) if (trail_votes[s0] > best_tv) best_tv = trail_votes[s0], best_ts = s0;
+    if (best_ts != NONE && best_tv >= res_min_pair_hits()) r->trail_rest_sym = best_ts;
     free(seen_rel), free(pl_pos);
     for (size_t p = 0; r->n_coarse_ops && p < n_places; p++) {
         size_t len = p < t->n_place ? t->place[p].n : t->n_seq;
@@ -988,17 +1058,19 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
                 ep[elen++] = u;
                 if (unit_is_rest(h, u) && ++rests >= RES_NEG_EP_MAX_RESTS && elen >= RES_QUAD) break;
             }
-            for (size_t q = RES_TRIPLE; elen >= RES_QUAD && q < elen; q++) {
-                size_t op = ep[q - 1], op_slot = coarse_op_slot(r, op, false), cue = ep[q - RES_PAIR], ans = ep[q];
-                if (op_slot == NONE || unit_is_sep(h, cue) || unit_is_rest(h, cue) || unit_is_sep(h, op) || unit_is_rest(h, op)) continue;
+            const size_t *np_ep = r->trail_rest_sym != NONE ? exp : ep;
+            size_t np_n = r->trail_rest_sym != NONE ? res_expand_ep(h, ep, elen, r->trail_rest_sym, exp, exp_cap) : elen;
+            for (size_t q = RES_TRIPLE; np_n >= RES_QUAD && q < np_n; q++) {
+                size_t op = np_ep[q - 1], op_slot = coarse_op_slot(r, op, false), cue = np_ep[q - RES_PAIR], ans = np_ep[q];
+                if (op_slot == NONE || unit_is_sep(h, cue) || ep_is_rest(h, cue) || unit_is_sep(h, op) || ep_is_rest(h, op)) continue;
                 size_t c_op = res_unit_count(h, op), cue_f = NONE;
                 if (c_op < bc.min_op || (c_op << 1) < res_unit_count(h, cue)) continue;
                 bool rest_mid = false, is_pos = false;
-                for (size_t j = 0; j + RES_PAIR < q; j++) { if (ep[j] == cue && cue_f == NONE) cue_f = j; if (cue_f != NONE && unit_is_rest(h, ep[j])) rest_mid = true; }
+                for (size_t j = 0; j + RES_PAIR < q; j++) { if (np_ep[j] == cue && cue_f == NONE) cue_f = j; if (cue_f != NONE && ep_is_rest(h, np_ep[j])) rest_mid = true; }
                 if (cue_f == NONE || !rest_mid) continue;
-                if (ans != cue && !unit_is_sep(h, ans) && !unit_is_rest(h, ans) && (c_op << 1) >= res_unit_count(h, ans))
+                if (ans != cue && !unit_is_sep(h, ans) && !ep_is_rest(h, ans) && (c_op << 1) >= res_unit_count(h, ans))
                     for (size_t j = 0; j + RES_PAIR < q && !is_pos; j++)
-                        if (ep[j] == ans) for (size_t k = j + 1; k < q - RES_PAIR && !is_pos; k++) is_pos = unit_is_rest(h, ep[k]);
+                        if (np_ep[j] == ans) for (size_t k = j + 1; k < q - RES_PAIR && !is_pos; k++) is_pos = ep_is_rest(h, np_ep[k]);
                 if (!is_pos) witness(&r->coarse_ev[op_slot].ev, false, true), r->coarse_ev[op_slot].missed++;
             }
         }
@@ -1014,7 +1086,7 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
     }
     if (!win_min) win_min = bc.min_open_cnt;
     r->op_lm_th = (win_min >> 1) >= bc.min_op ? (win_min >> 1) : bc.min_op;
-    free(bc.u_votes), free(bc.c_votes), free(bc.cl_votes), free(ep), free(bc.prow), free(bc.ent_u);
+    free(bc.u_votes), free(bc.c_votes), free(bc.cl_votes), free(ep), free(exp), free(bc.prow), free(bc.ent_u);
     r->live_trained_eps = bc.rel_done, r->live_ready = bc.rel_done > 0;
 }
 static void build_live_only(Holarchy *h) {
@@ -1022,7 +1094,7 @@ static void build_live_only(Holarchy *h) {
     live_free(&r->live), free(r->coarse_ops), free(r->coarse_ev), free(r->op_unit_map), free(r->op_coset_map), free(r->op_close_map);
     r->coarse_ops = NULL, r->coarse_ev = NULL, r->n_coarse_ops = r->coarse_ops_cap = 0;
     r->op_unit_map = r->op_coset_map = r->op_close_map = NULL, r->n_op_unit = r->n_op_coset = r->n_op_close = r->live_trained_eps = 0;
-    r->quot_ready = r->live_ready = false, r->use_coset_m = true, r->idle_unit = discover_idle_unit(h);
+    r->trail_rest_sym = NONE, r->quot_ready = r->live_ready = false, r->use_coset_m = true, r->idle_unit = discover_idle_unit(h);
     if (h->n >= RES_PAIR && h->cosets.n_cosets > 1) build_live(h, res_dyn_rel_cap(h));
 }
 void resonance_rebuild(Holarchy *h) {
@@ -1151,19 +1223,20 @@ static void update_live_target(Holarchy *h) {
     FiberedResonance *r = &h->res;
     r->target_unit = r->close_unit = NONE, r->target_cert_q16 = 0;
     if (r->ep_len < RES_PAIR) return;
-    size_t n = r->ep_len, min_op = res_min_op_cnt(h);
+    size_t n = r->ep_len, min_op = res_min_op_cnt(h), exp_buf[SPAN_PLACES << RES_PAIR];
     const size_t *ep = r->ep_units;
+    if (r->trail_rest_sym != NONE) n = res_expand_ep(h, r->ep_units, r->ep_len, r->trail_rest_sym, exp_buf, SPAN_PLACES << RES_PAIR), ep = exp_buf;
     if (r->live_ready && n >= RES_TRIPLE) {
         size_t last = ep[n - 1], prev = ep[n - RES_PAIR], c_last = res_unit_count(h, last), c_prev = res_unit_count(h, prev), cert = 0;
         bool last_op = false, prev_cue = false;
-        if (!unit_is_sep(h, last) && !unit_is_rest(h, last) && c_last >= min_op) {
+        if (!unit_is_sep(h, last) && !ep_is_rest(h, last) && c_last >= min_op) {
             if (c_last >= (c_prev << 1) && op_certified(r, last, &cert)) last_op = true;
             else if ((c_last << 1) >= c_prev)
                 for (size_t j = 0; j + RES_PAIR < n && !last_op; j++) last_op = pair_certified(r, ep[j], last, &cert);
         }
-        if (last_op && !unit_is_sep(h, prev) && !unit_is_rest(h, prev)) {
+        if (last_op && !unit_is_sep(h, prev) && !ep_is_rest(h, prev)) {
             size_t fp = NONE;
-            for (size_t j = 0; j + RES_PAIR < n; j++) { if (ep[j] == prev && fp == NONE) fp = j; if (fp != NONE && unit_is_rest(h, ep[j])) { prev_cue = true; break; } }
+            for (size_t j = 0; j + RES_PAIR < n; j++) { if (ep[j] == prev && fp == NONE) fp = j; if (fp != NONE && ep_is_rest(h, ep[j])) { prev_cue = true; break; } }
         }
         if (prev_cue) {
             size_t lm_th = c_last >= (c_prev << 1) ? (c_last >> 1) : (c_prev << 1);
@@ -1173,10 +1246,10 @@ static void update_live_target(Holarchy *h) {
             for (size_t i = 0; i < n; i++) {
                 size_t u = ep[i];
                 if (u == prev) proj[i] = r->live_coincide;
-                else if (unit_is_rest(h, u)) proj[i] = r->live_rest;
+                else if (ep_is_rest(h, u)) proj[i] = r->live_rest;
                 else if (i == n - 1 || pair_map_lookup(r->op_unit_map, r->n_op_unit, u) == last || unit_is_sep(h, u) || res_unit_count(h, u) >= lm_th) proj[i] = 1 + unit_coset_id(h, u);
                 else {
-                    bool rep = false, after_e = i > 0 && !unit_is_sep(h, ep[i - 1]) && !unit_is_rest(h, ep[i - 1]) && res_unit_count(h, ep[i - 1]) < lm_th;
+                    bool rep = false, after_e = i > 0 && !unit_is_sep(h, ep[i - 1]) && !ep_is_rest(h, ep[i - 1]) && res_unit_count(h, ep[i - 1]) < lm_th;
                     for (size_t j = 0; j < n && !rep; j++) rep = j != i && ep[j] == u;
                     size_t oc = (!rep && after_e) ? ep_online_op_coset(h, ep, n, i, lm_th) : NONE;
                     if (oc != NONE) proj[i] = 1 + oc;
@@ -1187,7 +1260,7 @@ static void update_live_target(Holarchy *h) {
             Reply rep = live_trace(&r->live, proj, n, true, &tr);
             if (rep.say != NONE && rep.say >= base_u && rep.say < base_u + n && ep[rep.say - base_u] != prev) {
                 r->target_unit = ep[rep.say - base_u], r->close_unit = pair_map_lookup(r->op_close_map, r->n_op_close, last);
-                if (r->close_unit == NONE && rep.close == r->live_rest && h->binder && h->binder->rest)
+                if (r->close_unit == NONE && r->trail_rest_sym == NONE && rep.close == r->live_rest && h->binder && h->binder->rest)
                     for (size_t j = n; j-- > 0; ) if (unit_is_rest(h, ep[j])) { r->close_unit = ep[j]; break; }
                 r->target_cert_q16 = cert;
                 return;
@@ -1195,9 +1268,9 @@ static void update_live_target(Holarchy *h) {
         }
     }
     const Hold *t = &h->hold;
-    if (t->past.start && t->span > RES_PAIR && n >= RES_TRIPLE) {
-        size_t clen = n - 1 < t->span - 1 ? n - 1 : t->span - 1;
-        Completion comp = hold_complete(t, ep + (n - 1 - clen), clen, ep[n - 1]);
+    if (t->past.start && t->span > RES_PAIR && r->ep_len >= RES_TRIPLE) {
+        size_t rn = r->ep_len, clen = rn - 1 < t->span - 1 ? rn - 1 : t->span - 1;
+        Completion comp = hold_complete(t, r->ep_units + (rn - 1 - clen), clen, r->ep_units[rn - 1]);
         if (comp.tests > 1 && comp.unit < h->lv[0].n_units && h->lv[0].unit_node[comp.unit])
             r->target_unit = comp.unit, r->close_unit = comp.boundary < h->lv[0].n_units ? comp.boundary : NONE,
             r->target_cert_q16 = (size_t)(((ResWide)comp.tests << HOLD_FRACTION) / (ResWide)(comp.tests + 1));
@@ -1904,10 +1977,11 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
     if (r->target_unit != NONE && r->target_unit < L->n_units && L->unit_node[r->target_unit]) {
         const size_t *p_glob = at_start ? r->p_glob_first : r->p_glob_sym;
         size_t *tsp = r->sc_tsp, tlen = holarchy_spell(h, 0, r->target_unit, tsp, sp_cap);
-        bool match = tlen >= clen && (tlen > clen || (clen > 0 && r->close_unit != NONE));
+        size_t close_s = r->close_unit != NONE ? unit_first_sym(h, r->close_unit) : r->trail_rest_sym;
+        bool match = tlen >= clen && (tlen > clen || (clen > 0 && close_s != NONE));
         for (size_t i = 0; i < clen && match; i++) match = csp[i] == tsp[i];
         if (match) {
-            size_t nxt = tlen > clen ? tsp[clen] : unit_first_sym(h, r->close_unit);
+            size_t nxt = tlen > clen ? tsp[clen] : close_s;
             size_t lp = (nxt != NONE && nxt < s->port_of_len) ? s->port_of[nxt] : NONE;
             if (lp != NONE && p_base[lp] && (!clen || clen == tlen || max_d < W - (W / SPAN_PLACES) || p_base[lp] == max_d)) {
                 ResWide *cw = r->sc_cw;

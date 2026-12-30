@@ -565,15 +565,12 @@ static void discover_delims(CoupledJoint *j) {
     if (min_rec_cnt < J_FOUR) min_rec_cnt = J_FOUR;
     bool mixed_bin = b->any_lane_binary;
     size_t best_rec = NONE, best_tok = NONE;
-    /* 1. Multi-domain agreed binder: once two Holarchy cuts agree on primary rest & space, adopt
-     * them directly (immune to rare UTF-8 lead octets like 0xF0 that have 100% follower concentration).
-     * When mixed binary + symbolic lanes are active, BoundaryCutter is not yet lane-filtered, so run
-     * intrinsic symbolic-only discovery first whenever active_seen <= 128. */
-    size_t sp_now = jb_space(j);
-    if (!mixed_bin && jb_any(j) && sp_now != NONE && sp_now < K) {
+    /* 1. Multi-domain binder: adopt agreed (or single-cut) rest & space directly before heuristics. */
+    size_t sp_now = jb_any(j) ? jb_space(j) : jb_was_space(j);
+    if (!mixed_bin && (jb_any(j) || jb_was_any(j)) && sp_now != NONE && sp_now < K) {
         size_t rk = jb_kinds(j) < K ? jb_kinds(j) : K, best_rc = 0;
         for (size_t s = 0; s < rk; s++) {
-            if (s == sp_now || !jb_rest(j, s)) continue;
+            if (s == sp_now || !(jb_any(j) ? jb_rest(j, s) : jb_was_rest(j, s))) continue;
             size_t c = b->sym_cnt[s];
             if (c >= min_rec_cnt && c > best_rc) best_rec = s, best_rc = c;
         }
@@ -657,36 +654,20 @@ static void discover_delims(CoupledJoint *j) {
                     fbwd += b->pair[x * K + best_f] != 0;
                     ffwd += b->pair[best_f * K + x] != 0;
                 }
-                if (!fbwd || ffwd < J_TWO) break;
+                if (!fbwd || ffwd < J_TWO || fbwd < ffwd || (b->pair[best_f * K + dom_tok] << 1) >= fcnt - fbb) break;
                 best_rec = best_f;
             }
             best_tok = dom_tok;
         } else best_rec = NONE;
     }
-
-    /* 2b. If mixed binary + symbolic lanes fell through step 2, accept agreed binder only for
-     * frequent symbolic rests. */
-    if (best_rec == NONE && mixed_bin && jb_any(j) && sp_now != NONE && sp_now < K) {
+    if (best_rec == NONE && mixed_bin && (jb_any(j) || jb_was_any(j)) && sp_now != NONE && sp_now < K) {
         size_t rk = jb_kinds(j) < K ? jb_kinds(j) : K, best_rc = 0;
         for (size_t s = 0; s < rk; s++) {
-            if (s == sp_now || !jb_rest(j, s)) continue;
+            if (s == sp_now || !(jb_any(j) ? jb_rest(j, s) : jb_was_rest(j, s))) continue;
             size_t c = b->sym_cnt[s];
             if (c >= min_rec_cnt && c > best_rc) best_rec = s, best_rc = c;
         }
         if (best_rec != NONE && b->sym_cnt[sp_now] >= min_rec_cnt) best_tok = sp_now;
-        else best_rec = NONE;
-    }
-
-    /* 3. Early single-cut binder fallback for multi-domain streams before two cuts agree. */
-    size_t sp_was = jb_was_space(j);
-    if (best_rec == NONE && jb_was_any(j) && sp_was != NONE && sp_was < K) {
-        size_t rk = jb_kinds(j) < K ? jb_kinds(j) : K, best_rc = 0;
-        for (size_t s = 0; s < rk; s++) {
-            if (s == sp_was || !jb_was_rest(j, s)) continue;
-            size_t c = b->sym_cnt[s];
-            if (c >= min_rec_cnt && c > best_rc) best_rec = s, best_rc = c;
-        }
-        if (best_rec != NONE && b->sym_cnt[sp_was] >= min_rec_cnt) best_tok = sp_was;
         else best_rec = NONE;
     }
 
@@ -3549,6 +3530,11 @@ static void joint_post_par(CoupledJoint *j) {
             body_clear_schemas(b), clear_place_bufs(b);
             j->laws_perm = j->laws_alu = j->laws_action = 0, j->settled = b->bp_n_rules > 0;
         }
+    }
+    if (!b->binary_skip && b->raw_done && b->rec_sep != NONE && !b->n_law_schemas && jb_any(j) && !jb_sep(j, b->rec_sep)) {
+        b->rec_sep = b->tok_sep = b->bind_sym = NONE, b->raw_done = b->dirty = b->bind_settled = false;
+        body_clear_schemas(b), clear_place_bufs(b);
+        j->laws_perm = j->laws_alu = j->laws_action = j->laws_tmpl = 0, j->settled = b->bp_n_rules > 0;
     }
     if (b->bp_dirty && b->bp_seen >= J_BP_MIN_TOT) {
         bool do_bp = b->bp_seen < J_RAW_CAP
