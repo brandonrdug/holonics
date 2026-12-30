@@ -2161,8 +2161,10 @@ static size_t lents_credit(Simplex *s, size_t y, size_t fy, size_t before, size_
     for (size_t x = nt; x-- > 0;) {
         const Lent *l = &s->lent[s->told[x]];
         if (!l->held && !gave[x]) continue;
+        size_t qk = s->wave ? product(l->held, K, "a tube's exposure") / s->wave : 0;
+        size_t pk = product(gave[x], K, "a tube's credit") / fy, wk = qk > pk ? qk : pk;
         change(s, LENT_TUBE), change(s, s->told[x]), change(s, lent_class(l));
-        change(s, product(gave[x], K, "a tube's credit") / fy), change(s, product(fy - gave[x], K, "a tube's debit") / fy);
+        change(s, product(wk, gave[x], "a tube's credit") / fy), change(s, product(wk, fy - gave[x], "a tube's debit") / fy);
         before = sum(before, l->held ? l->y : 0, "the returning flow"), ++*n;
     }
     free(gave);
@@ -2451,11 +2453,12 @@ static void tubes_credit(Simplex *s, size_t y, size_t fy, const size_t *a) { /* 
                                                                     * their number first, to be met at the moment's end */
     size_t before = 0, at = s->n_changes, n = 0, K = (size_t)1 << (SPAN_PLACES >> 1 >> 1);
     change(s, 0);
-    for (size_t x = 0; !fy && x < s->n_told; x++) { /* the world's symbol had no flow: no arc returns, and each telling that held
-                                                     * some of the wave missed it whole (December 18, the share at the door: a
-                                                     * telling that took the wave and missed was never debited, and held it on) */
+    for (size_t x = 0; !fy && x < s->n_told; x++) { /* the world's symbol had no flow: debit each telling by its wave exposure */
         const Lent *l = &s->lent[s->told[x]];
-        if (l->held) change(s, LENT_TUBE), change(s, s->told[x]), change(s, lent_class(l)), change(s, 0), change(s, K), n++;
+        if (l->held) {
+            size_t qk = s->wave ? product(l->held, K, "a tube's exposure") / s->wave : 0;
+            change(s, LENT_TUBE), change(s, s->told[x]), change(s, lent_class(l)), change(s, 0), change(s, qk), n++;
+        }
     }
     for (size_t i = 0; fy && i < s->chain_len; i++) {
         size_t v = s->chain[i], w, t;
@@ -5004,10 +5007,11 @@ static void told(Simplex *s, size_t k, const size_t *tilt, size_t n_sym, bool wh
     size_t *then = nought(s->n_told ? s->n_told : 1, sizeof *then); /* what each junction told before it holds of this flow */
     for (size_t e = 0; e < s->n_told; e++) then[e] = s->lent[s->told[e]].held;
     size_t *port = nought(s->n_ports << 1, sizeof *port), *mass = port + s->n_ports;
+    size_t mask = one - 1;
     for (size_t p = 0; p < s->n_ports; p++) {
         size_t t = s->port_sym[p] < n_sym ? tilt[s->port_sym[p]] : one, over = (t < top ? t : top) - least;
-        /* Matches reference/simplex.py:530; lifting over>>8 requires coupled fix to lents_credit:2164's 0->65535 cliff. */
-        size_t m = product(sum(s->flow[p], 1, "a told flow"), over >> (half >> 1), "a told mass") >> (half >> 1);
+        size_t tf = sum(s->flow[p], 1, "a told flow");
+        size_t m = sum(product(tf, over >> half, "a told mass"), product(tf, over & mask, "a told mass") >> half, "a told mass");
         if (m) port[n] = p, mass[n++] = m;
     }
     /* A repeated event is no longer the sole continuation if

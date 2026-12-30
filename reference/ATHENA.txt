@@ -1,6 +1,6 @@
 athena persists: a world of 57406 octets heard in two halves as 8 places, by one Athena and by another that read the first's state after the first half: the same state, octet for octet
 what she holds: 29772 and 3376 vertices, rings of 64 places and 4 figures, 1 letters of the counters, 3 tries of the steps kept, 0 units the binder heard whole (settled 0)
-after 'the cat ' one says 'fed her son.\n25+25=50\n(f' and the other 'fed her son.\n25+25=50\n(f'
-after '12+3' one says '4+6=40\n(saw (her son) a ' and the other '4+6=40\n(saw (her son) a '
-after '(fed ' one says 'the king) my aunt saw a ' and the other 'the king) my aunt saw a '
-after 'B' one says '8+42=80\n(saw (her son) t' and the other '8+42=80\n(saw (her son) t'
+after 'the cat ' one says 'saw a cow.\n44+46=90\n(saw' and the other 'saw a cow.\n44+46=90\n(saw'
+after '12+3' one says '4=60\n(saw (the fox) my a' and the other '4=60\n(saw (the fox) my a'
+after '(fed ' one says '(the fox) the cat)\nR\0\0\0\0' and the other '(the fox) the cat)\nR\0\0\0\0'
+after 'B' one says '8+22=30\n(met (the king) ' and the other '8+22=30\n(met (the king) '
