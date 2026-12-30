@@ -35,7 +35,7 @@ typedef enum : size_t {
 typedef struct { size_t off, len; } BcSpan;
 typedef struct { size_t bytes[BC_MAX_SPAN], len, open_hits, total_hits; bool paired_line, is_echo; } TriggerSpan;
 typedef struct {
-    size_t id, rec_sep, tok_sep, arg_sep[BC_MAX_ARG_SEP], n_arg_sep, bind_sym, open_br, close_br, turn_sym;
+    size_t id, rec_sep, tok_sep, arg_sep[BC_MAX_ARG_SEP], n_arg_sep, bind_sym, open_br, close_br, turn_sym, pipe_sep, step_sep;
     TriggerSpan trig[BC_MAX_TRIG];
     size_t n_trig, n_records, pair_left_h_q16, pair_cond_h_q16, n_op_syms, n_arg_syms;
     FixityKind fixity;
@@ -43,7 +43,7 @@ typedef struct {
 } CodecEntry;
 typedef struct { CutSRState state; size_t codec_id, trig_idx, trig_end; bool open_is_paired; Tube open_ev, echo_ev; } CutSRMachine;
 typedef struct {
-    BcSpan op, args[BC_MAX_ARGS], out_keys[BC_MAX_ARGS], outs[BC_MAX_ARGS];
+    BcSpan op, args[BC_MAX_ARGS], out_keys[BC_MAX_ARGS], outs[BC_MAX_ARGS], out_reg;
     size_t n_args, n_outs, arg_frame[BC_MAX_ARGS], depth, parent, codec_id, trig_idx, trig_pos, resp_off;
     FixityKind fixity;
     bool open_trig;
@@ -76,5 +76,7 @@ void cut_sr_record_outcome(CutSRMachine *cm, bool was_open_trig, bool answered_n
 size_t cut_sr_echo_damp_q16(const CutSRMachine *cm);
 bool boundary_codec_parse_fixity(const BoundaryCodec *bc, const size_t *prev_buf, size_t prev_len,
                                  const size_t *buf, size_t len, size_t codec_hint, CallForest *out);
+bool boundary_codec_parse_def(const CodecEntry *ce, const size_t *p2, size_t p2l, const size_t *p1, size_t p1l,
+                              BcSpan *fn_out, BcSpan prm[1 << 1], CallForest *body_out);
 void boundary_codec_io(Io *io, BoundaryCodec *bc);
 #endif
