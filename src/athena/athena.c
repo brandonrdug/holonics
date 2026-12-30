@@ -517,7 +517,7 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
         a->made.levels = h->n;
         for (size_t k = 0; k < h->n; k++) {
             h->lv[k].m.unified = a->st.calibrated;
-            h->lv[k].m.deep_most = (!k && h->n > 1 && a->deep_most > (CHAR_BIT << 1)) ? (CHAR_BIT << 1) : a->deep_most;
+            h->lv[k].m.deep_most = (h->n > 1 && a->deep_most > (CHAR_BIT << 1)) ? (CHAR_BIT << 1) : a->deep_most;
         }
         if (a->rings.entry) a->rings.boundary = &h->lv[0].m;
     }
@@ -733,7 +733,7 @@ void athena_bound(Athena *a, size_t budget, size_t deep) {
     a->budget = budget, a->deep_most = deep;
     size_t l0_cap = CHAR_BIT << 1;
     for (size_t k = 0; k < a->h.n; k++)
-        a->h.lv[k].m.deep_most = (!k && a->h.n > 1 && deep > l0_cap) ? l0_cap : deep;
+        a->h.lv[k].m.deep_most = (a->h.n > 1 && deep > l0_cap) ? l0_cap : deep;
     size_t places = a->made.places ? a->made.places : 1;
     if (budget) {
         size_t share = budget / places >> 1 >> 1 >> 1;
@@ -741,7 +741,9 @@ void athena_bound(Athena *a, size_t budget, size_t deep) {
         size_t cap_l = hold_product(deep_b, deep_b, "lend cap");
         size_t arch_cap = (size_t)1 << ((CHAR_BIT << 1) + 1);
         a->h.lend_most = share < cap_l ? share : cap_l;
-        a->h.hold.window = a->h.stretch_most = a->h.lend_most << 1 << 1;
+        size_t str_cap = (size_t)1 << (CHAR_BIT - (1 << 1));
+        a->h.hold.window = a->h.lend_most << 1 << 1;
+        a->h.stretch_most = a->h.hold.window < str_cap ? a->h.hold.window : str_cap;
         a->h.hold.archive_room = (budget >> 1) < arch_cap ? (budget >> 1) : arch_cap;
         a->h.hold.whole = a->h.here;
     } else {

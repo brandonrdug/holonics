@@ -1,38 +1,4 @@
-/* holarchy.h: levels of the medium, each hearing the units of the level below (docs/CONCEPTS.md).
- *
- * A holon is a whole made of parts that is itself a part. Here a unit of one level is a run of that level's symbols, and it is one
- * symbol of the level above. Each level is a medium (src/simplex) that listens, writes and learns by the one step. A unit ends where
- * its level's certainty halves: the most the wave gives one port before a symbol is below half of what it gave before the last, so
- * at least one binary place of certainty was lost. Plain twin: Harris's segmentation by successor variety (1955), with the units then
- * heard by a context model of their own, as a word-level n-gram model hears words.
- *
- * Writing. The top level deals its next unit, one symbol a moment by carried remainders as a level deals its symbols, and each level
- * below spells it: follows its parts as if it heard them, without learning, so its context stays where the writing is. Level 1 holds
- * a class across a stretch of its units (src/hold): when it is the top, each port's drive is tilted by the class's share of its
- * symbol over the ground's, and at a stretch's end the same carried remainder picks the next class.
- *
- * Lending. Level 1 lends down what it last heard: 4, 16, 64, ... of its last units, each laid on a tree of runs of its own as they
- * come and go; while level 0 hears a run, each stretch's units that begin with it are lent as the symbols that would come next, a
- * junction of level 0 (src/simplex) a stretch. A stretch that holds no more units than the stretch below it holds the same
- * units and is not lent: after a new start every stretch holds the prompt's few units, and lent once a stretch they were the
- * same evidence as many times as the place had stretches. Plain twin: a word cache over a letter model.
- *
- * Knowers. A part of her beside the contexts that keeps a state the bottom's symbols act on (src/ring: what is open, where a
- * sum stands) hears every symbol her place hears and tells the bottom's wave what its state expects (simplex_tell), a junction
- * of its own for each kind of state, when she hears and when she writes.
- *
- * Saying. She writes one bottom symbol a moment from the bottom's wave (holarchy_say): it is lent what level 1 lends and told
- * what the knowers say as when she hears, the mouth picks under its flow, and every level moves on as it does when she hears,
- * its certainty closing its units. Nothing learns. The lendings are her last units and no count of hers, so they move on with
- * her own: each lets its oldest go as it does when she hears, and takes her unit only where it holds none that begins so.
- * (Left at the prompt's units, she wrote its words again and again; taking every unit she wrote, a unit was lent the more for
- * being written and written again.) When she hears again they hold what she heard. Where the top level deals a unit and the levels below spell it (holarchy_write), nothing the bottom knows
- * of a unit past its first letter can weigh it.
- *
- * Places. Many places of a world are heard at once, a moment at each level (simplex_moment): each place has its own run and
- * certainty at every level, its own units in the hold and its own lendings, and the units the places cut in a moment are the next
- * moment of the level above.
- */
+/* holarchy.h: recursive Holarchy levels, lending, knowers, and wave-ring upper hierarchy (docs/CONCEPTS.md). */
 #ifndef HOLARCHY_H
 #define HOLARCHY_H
 
@@ -51,6 +17,10 @@ typedef struct {
 
 enum { CUT_FREE, CUT_WORD, CUT_SEP };
 enum Interval { CONTACTS, DISTANCE, LEFT_FIRST, RIGHT_FIRST };
+
+typedef struct {
+    size_t *place, *sym, len, cap;
+} UpperWave;
 
 typedef struct {
     Simplex m;                        /* the level's medium */
@@ -73,6 +43,11 @@ typedef struct {
     Heard *out;                       /* what each place of a moment heard */
     size_t out_cap, *cut, cut_cap;    /* the places that closed a unit in a moment of n, the units from n on */
     size_t *begun, begun_cap, n_begun; /* the top's moment begun and not yet ended: its places, then its units (Fable's plan, work 5) */
+    UpperWave *uw;                    /* Phase 3 wave-ring: batched upper-level moments preserving strict per-lane FIFO */
+    size_t uw_head, uw_count, uw_cap;
+    size_t *uw_depth, uw_depth_cap, *uw_slot, uw_slot_cap, *uw_pl, *uw_sy, uw_buf_cap;
+    span *uw_bits;
+    size_t uw_bits_cap;
 } Level;
 
 typedef struct {                       /* the last `span` units level 1 heard at a place, laid on a tree of level 0's runs */
@@ -93,14 +68,7 @@ typedef struct {
     size_t n_lending, lending_cap, prompt_at;
 } Lendings;
 
-/* A saying laid on level 0's runs: what a level above knows of the next unit, a tilt τ(u) for each unit it names and one tilt for
- * every other, said of the next letter (holarchy_says). With w(u) a weight for each unit and D(r, x) the units below run r's child
- * by letter x, the next letter's tilt is the mean tilt over D(r, x), weighed by w, over the mean over the units that go on from r;
- * and, as often as r is itself a whole unit, the same over the units that could begin, over the mean over all. Along a unit's
- * letters the factors telescope to its tilt over the mean, so the whole tilt is delivered for any weights; the weights decide
- * where along the unit it lands (with the count, a rare unit's lands at the letter where it parts from the common units that
- * begin as it does). It is its own tree of the runs its units pass through, each run with the masses (w τ), weights and counts
- * of its units through it and of the unit it is; every other unit is weighed by its count and worth `rest`. */
+/* Saying trie over level-0 runs delivering unit tilts via telescoping letter factors (holarchy_says). */
 enum { SAY_MASS, SAY_WEIGHT, SAY_COUNT, SAY_FIELDS };
 typedef struct {
     Runs runs;                         /* the runs its units pass through, from the empty run */
@@ -149,15 +117,6 @@ typedef struct Holarchy {
                                         * place on the card, and its counting grows with it) */
     size_t n_lending, lending_cap;
     Knower *knower;                    /* the knowers of the bottom level, in the order given */
-    Knower *above;                     /* the knowers of level 1's units (holarchy_know_above; Fable's plan, works 3 and 4), the
-                                        * binder's space and a raster's units not among them. Each hears each unit a place closes,
-                                        * heeds a question's and follows hers, its place each place's; what one says comes to her
-                                        * letters by a knower of the bottom's own (the program's) */
-    size_t n_above, above_cap;
-    bool knows_above;
-    /* An optional batch method for a sole knower of the upper symbols.
-     * Reads no state of the medium being updated on the card. */
-    void (*above_moment)(void *self, size_t n, const size_t *place, const size_t *unit);
     void (*above_share)(void *self, Simplex *m); /* set by the caller: a share lent level 1 at her place, before it hears her unit */
     void *above_share_of;
     void (*below_share)(void *self, Simplex *m, size_t at); /* set by the caller: a share lent level 0 at her place, before it
@@ -212,12 +171,17 @@ typedef struct Holarchy {
     const bool *chord_skip; /* Epoch 3.4: warrant-guarded per-lane CondensedChord laminar skip mask (stream only) */
     size_t chord_skip_n;
     bool bulk_stream;       /* Epoch 3.4: true strictly inside athena_hear_stream bulk ingestion */
+    bool uw_flushing;       /* Phase 3: draining wave-ring upper hierarchy */
+    span heard0_bits[((size_t)1 << CHAR_BIT) / SPAN_PLACES];
+    bool heard0_hi, cut0_safe;
+    size_t cut0_safe_of, cut0_safe_tp;
     size_t say_buf[SPAN_PLACES >> 1]; /* pending committed whole-unit bytes for holarchy_say */
     size_t say_len, say_pos;
     bool say_need_sep;
 } Holarchy;
 
 void holarchy_init(Holarchy *h, size_t levels);
+void holarchy_flush_upper(Holarchy *h);
 void holarchy_bump_spell_cache(Holarchy *h);
 void holarchy_free(Holarchy *h);
 size_t holarchy_rebuild_cosets(Holarchy *h, const CosetModalFeed *modal);
@@ -225,7 +189,6 @@ size_t holarchy_unit_coset(const void *of, size_t unit);
 size_t holarchy_online_coset(const Holarchy *h, const size_t *left_ctx, size_t n_left,
                              const size_t *right_ctx, size_t n_right);
 bool holarchy_grow_level(Holarchy *h);
-bool holarchy_transfer_price_earned(const Simplex *s, size_t *gain_q16, size_t *fee_q16);
 bool holarchy_maybe_grow(Holarchy *h, size_t budget);
 void holarchy_partition(Holarchy *h, size_t lanes); /* between independent partitions of the stream */
 void holarchy_retire_places(Holarchy *h, const size_t *places, size_t n, size_t live_lanes, bool learn); /* retire only finished lanes */
@@ -243,7 +206,6 @@ void holarchy_know(Holarchy *h, Knower k);
  * registration order. Only knowers with a share occupy a column. */
 size_t holarchy_share_slot(const Holarchy *h, size_t knower, size_t state);
 size_t holarchy_share_owner(const Holarchy *h, size_t slot);
-void holarchy_know_above(Holarchy *h, Knower k); /* a knower of level 1's units */
 
 /* The class she holds as she says, as a knower of her letters. Her writer from the top level down tilts level 1's mouth by the
  * class held, and a unit so dealt is spelled blind; her one writer says a letter a moment, so the class speaks in letters: for
@@ -276,135 +238,56 @@ Knower holarchy_voice(Holarchy *h);
  * raster's kinds) are not hers to bind. Why by role: registers paired by role cost q across a cut, and q^m in the passage's own
  * order (lean/HolonicsResearch/Coupling/CartographicRealizability.lean, paired_code_good_chart_even_cut, _bad_chart_exponential). */
 typedef struct { size_t *at, n, cap; } Row; /* a row of words that grows */
-enum { REG_AT, REG_LEN, REG_ROLE, REG_LEFT, REG_UNIT, REG_RIGHT, REG_OPEN, REG_BEFORE, REG_TICK, REG_NEXT, REG }; /* a register: where its letters begin in
-                                       * the passage and how many, its role, the hub before it, its unit (NONE: none heard whole),
-                                       * the hub after it (NONE: none), whether a bracket was open, whether one opens after it */
-enum { EDGE_KEYS = 1 << (1 + 1) };    /* an edge's keys: the hub before the register here, and the register before's hub before, hub
-                                     * after, and role (first or not) with its bracket */
-enum { CONTACT_AGE, CONTACT_BRACKET, CONTACT_NEIGHBOUR, CONTACT_CUE, CONTACT_FIELDS };
-enum { ROLE_AGE, ROLE_BRACKET, ROLE_STRENGTH, ROLE_ORDER, ROLE_SHARED, ROLE_FREE, ROLE_NEIGHBOUR, ROLE_CUE, ROLE_FIELDS };
-enum { OFFER_LANE, OFFER_DEPTH, OFFER_CELL, OFFER_CUT, OFFER_OPEN, OFFER_LAST, OFFER_CUE, OFFER_FIELDS };
-typedef struct { size_t from, to, shared, age, pivot, heard; } Overlap;
-typedef struct { size_t u, lg; bool seen; } PreUnit; /* snapshot check for matched() across cores */
-typedef struct { size_t k, after, nodes[CONTACT_FIELDS], n_nodes; } PreCross; /* pre-resolved r->cross node IDs */
-typedef struct { size_t k, e; } PreEdge; /* pre-resolved r->edges edge ID (or NONE) */
 typedef struct {
-    bool active, has_begun, has_sec, has_nom_o, has_nom_cross, has_nom_edges, has_cond, has_end_node, has_end_cross, counted_done, laminar_done;
-    size_t sec_node, sec_n, sec_best, sec_most, sec_tries;
-    Overlap nom_o, end_o;
-    PreUnit *nom_u, *end_u;
-    size_t n_nom_u, nom_u_cap, n_end_u, end_u_cap;
-    size_t nom_cue, end_cue;
-    PreCross *nom_c, *end_c;
-    size_t n_nom_c, nom_c_cap, n_end_c, end_c_cap;
-    size_t nom_role_best, nom_role_sp, nom_role_after, nom_role_nodes[ROLE_FIELDS + 1], n_nom_role_nodes;
-    size_t end_role_best, end_role_sp, end_role_after, end_role_nodes[ROLE_FIELDS + 1], n_end_role_nodes;
-    PreEdge *nom_e;
-    size_t n_nom_e, nom_e_cap;
-    size_t cond_lane, cond_depth_p, cond_cell, cond_next, cond_cue, cond_nodes[OFFER_FIELDS + 1], n_cond_nodes;
-    size_t end_node;
-} PreReach;
-typedef struct {
-    Row hist, regs, stretch;           /* the passage's symbols since its rest; its registers; where each stretch's begin */
-    size_t from, last, open, pending;  /* the unit begun (NONE: none), the hub last, brackets open, the register whose hub after is
-                                        * still to come (NONE: none) */
-    size_t units, second, second_before; /* the units of the stretch so far, its second unit (NONE: none yet), the stretch before's */
-    size_t hub, hub_at;                /* a unit told as the stretch's second, from the stretch before's (NONE: none), and how far */
-    size_t remaining, branches;         /* path share given its heard prefix, possible alternative openings */
-    Review order;                       /* authority to use an order-specific forecast in this passage */
-    Recent recent;                      /* last heard bits at variable contacts, for this place only */
-    size_t told, at, hits, tries, y1, y2; /* the register told (NONE: none), how far, its edge's hits and tries; the last two symbols
-                                           * heard */
-    bool apart;                        /* the last symbol was another's */
-    bool composed;                     /* part of the current spelling came from her own mouth */
-    BitField own;                      /* completed registers with some part composed here */
     Row text;                          /* the place's last symbols heard, for the cut: from text_from on */
     size_t text_from;
-    Row begun;                         /* while a word is begun, the registers it may end as (choose), four words each; not written */
-    size_t begun_n;                    /* the word's letters they were found or narrowed for; nought: not yet found for this word */
-    PreReach pre;                      /* derived per-moment trie resolutions across cores; not written */
+    size_t y1, y2;                     /* the last two symbols heard */
+    bool apart;                        /* the last symbol was another's */
+    bool laminar_done;                 /* per-moment parallel BoundaryCutter flag */
 } Reach;
-typedef struct {
-    size_t weight, word, most, posterior;
-} Onset;
 typedef struct Registers {
     Holarchy *h;
     size_t kinds;              /* set by the caller: the symbols bound are those below it (nought: none bound) */
-    size_t *pair, *tri, *count; /* the binder's own counts of each pair and triple of symbols heard in a row at a place, and of each */
+    size_t *pair, *count;      /* the binder's own counts of each pair of symbols heard in a row at a place, and of each */
     size_t heard, seen;        /* the symbols heard, and the kinds heard at least once */
-    size_t stride, kept;       /* the places whose text is kept (every stride-th), and the symbols kept in all: each place keeps
-                                * as many of its last as a cut reads from (seen squared times its places), and the places
-                                * kept halve as they hold twice that, so the cut reads a sample of bounded size, not the corpus */
+    size_t stride, kept;       /* the places whose text is kept (every stride-th), and the symbols kept in all */
     bool settled, wants;       /* two cuts have agreed; a cut is to be read as the moment ends */
     bool *sep, *rest, *was_sep, *was_rest; /* by symbol: the separators and the rests, and the last cut's */
     size_t space, was_space;
     bool any, was_any;         /* a cut has been read; the last one was */
     bool *agreed, any_agreed;  /* by symbol: a separator of this cut and the last, which level 0 cuts at; any such */
     size_t reads;              /* how often those have moved (level 0 takes them anew) */
-    size_t *unit_n, unit_cap;  /* by node of level 0's runs (the units are level 0's: it keeps no trie of its own): how often a unit
-                                * was heard whole there, and */
-    bool *unit_seen;           /* whether a unit heard whole begins with its letters: a unit she has a name for */
-    size_t n_units;
-    Runs edges;                /* the edges, a tree of their four keys, each leaf's n where its hits and tries lie in tally */
-    Row tally;                 /* by edge: its hits, then its tries */
-    Runs seconds;              /* a stretch's second unit after the stretch before's: the units as keys, each node's n how often
-                                * (the verb of a line from the verb of the line before: "gave" then "thanked") */
-    Runs cedges;               /* the same keyed by the hubs' classes, where the caller gives them (class_of): an edge never hit */
-    Row ctally;                /* by its units falls back to its classes' (Fable's plan, work 4) */
-    size_t (*class_of)(const void *of, size_t unit); /* set by the caller: level 1's class of a unit of level 0, NONE for none */
+    size_t (*class_of)(const void *of, size_t unit);
     const void *class_of_of;
     Reach *reach;              /* each place's passage; `here` the one heard, followed and told */
     size_t n_reach, here;
     size_t others, n_others;   /* set by the caller: symbols others to n_others past it are not hers to bind */
-    bool (*rests)(const void *of, size_t sym); /* set by the caller: whether a symbol rests the passage (none: only a prompt's start) */
+    bool (*rests)(const void *of, size_t sym); /* set by the caller: whether a symbol rests the passage */
     const void *rests_of;
     size_t (*bracket)(const void *of, size_t sym); /* set by the caller: 1 where a symbol opens a bracket, 2 where it closes one */
     const void *bracket_of;
-    size_t *said;              /* by symbol, as the last cut asked: 1 opens a bracket, 2 closes one, 3 rests (the caller's) */
-    /* The last cut's margins, for the dissection: the symbols by how much they scatter, the cost of cutting at the first k of them
-     * (k from one, 2^-16 places), the k taken, and each separator's veto: of what follows it past one space, how much (in) begins
-     * units as what follows the space does, of all (a separator stays while in passes half all). */
+    size_t *said;              /* by symbol, as the last cut asked: 1 opens a bracket, 2 closes one, 3 rests */
     size_t *cut_order, n_cut_order, *cut_cost, n_cut_cost, cut_k, *veto_in, *veto_all, veto_cap;
-    bool tell_cuts;            /* set by the caller: each cut printed as it is read (the dissection's history of the cut) */
-    bool cut_short;            /* the last cut's count stood at the most its search tried: no least found, so it settles nothing */
-    /* A return is a share of its own, quoted from continuations it foretold.
-     * One receiver per prefix length and level of support for the earlier edge. */
-    Tube *offers;
-    size_t offers_cap, offered, arrived;
+    bool tell_cuts, cut_short;
+    size_t offered, arrived;
     Exposure condition, role;
-    struct Recurrence *recurrence;    /* derived from active places at a reading */
-    Partition stationary;
     bool portable, coupled;
-    Runs cross, links, encounters;
+    Runs cross, encounters;
     Exchange *exchange;
-    struct PairAddress *candidates;
-    size_t candidate_cap;
-    size_t n_exchange, room_exchange;
+    size_t n_exchange;
     enum ExchangeRule exchange_rule;
     bool conditioned, mute_prior, nearest;
     Prerequisites prior;
-    Receipt *pending;
-    size_t pending_n, pending_cap, proposed, jointly;
-    /* Address recognition survives one ordinary census if it was
-     * involved in a paid prediction that actually came true. */
+    size_t proposed, jointly;
     bool remember, roles, retain_counts;
     enum Interval interval;
-    BitField honoured, previous, connectors;
-    size_t *visits, visits_cap;
-    Onset *onset;
-    size_t onset_cap, published;
-    Tube *rates;
-    size_t rates_cap;
-    size_t max_contacts, max_passage; /* room of the instance, zero leaves the laboratory unbounded */
+    size_t max_contacts, max_passage;
     const char *traced;
-    Reviews check_role;
     bool anchor, immediate, review, paths, grouped;
     bool earned, conditional, surplus, priced, boundary, continue_path, two_sided, witnessed;
     bool snap_apart, sec_dirty, snap_count, no_laminar;
     size_t laminar_fast, laminar_total;
     bool *seen_sym;
-    size_t snap_edges_n, snap_cross_n, snap_role_n, snap_cond_n, snap_sec_n;
-    BitField edge_born, sec_flip;
     const bool *ext_lane_binary;       /* caller-owned mask isolating CODEC_BINARY lanes from BoundaryCutter */
     size_t ext_lane_binary_n;
 } Registers;
@@ -455,6 +338,7 @@ void holarchy_lay(Holarchy *h, Card *card);
 /* Every level's medium kept within bounds: the bottom to `keep` vertices where it holds more, each level above by the same share,
  * their coldest leaves let go (simplex_compact), brought back from the card for it and laid again. */
 void holarchy_compact(Holarchy *h, size_t keep);
+bool holarchy_reap_dead_ports(Holarchy *h);
 /* Dissolve strictly unconfirmed (V_N <= 1) and zero-recoil (slope_q == 0) leaves across every level (ReturnQuotient semelparity). */
 size_t holarchy_condense(Holarchy *h, size_t min_keep);
 void holarchy_share(Holarchy *h);

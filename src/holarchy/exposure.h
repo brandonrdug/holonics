@@ -27,7 +27,6 @@ typedef struct { Review by[1+1][HOLD_FRACTION+1]; } Reviews;
 /* Realised prices of any two positive distributions. Return the choice
  * at the start of the tick and price a change only for subsequent ticks. */
 bool review_step(Review *v, size_t usual, size_t alternative);
-size_t reviewed(Reviews *v, size_t received, size_t revised, size_t world);
 enum ExchangeRule { NO_EXCHANGE, EXCHANGE_EARNED, EXCHANGE_SHARED_TIME, EXCHANGE_DIRECTED, EXCHANGE_POOLED };
 /* A shared receipt and its two directions. The directed control uses
  * only the corresponding side. A return of zero means no earned vote. */
@@ -55,7 +54,6 @@ typedef struct Exposure {
 /* Zero-initialised. A previously offered binary result (0, 1) advances
  * every visited clock. NONE is a read. Both report the pre-arrival rate. */
 size_t exposure(Exposure *s, const size_t *key, size_t n, size_t world, size_t *depth);
-size_t exposure_path(const Exposure *s, const size_t *key, size_t n, size_t *nodes);
 size_t exposure_along(Exposure *s, const size_t *key, size_t n, size_t world, size_t *depth,
                       const size_t *nodes, size_t n_nodes, size_t snap_nodes);
 void exposure_free(Exposure *s);

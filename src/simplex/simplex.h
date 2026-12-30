@@ -171,8 +171,7 @@ typedef struct {
     size_t free, freed;                             /* the runs let go, a list a room (edges' rooms, then faces'), and those a
                                                      * moment let go: where, its room, and whether faces */
     size_t y, act, alen, prev, plen;                /* each lane's port and place; each place's active and previous vertices */
-    size_t pack, pack_at, pack_room, packs;         /* each place's active vertices end to end, where each place's begin, the
-                                                     * room, and the places packed */
+    size_t packs;                                   /* live place bound for retire */
     size_t chain, chain_len, chain_y, heard;        /* each lane's wave's path: the junctions, what each gave the world's symbol; what the lane heard */
     size_t deal, part, has, tops, topflow, left;    /* on the path: how each deals, what it gave the ports before the world's
                                                      * symbol, whether it has met it, the port it holds most for and that port's flow
@@ -225,8 +224,6 @@ typedef struct {
     size_t most_n, widest, deepest, tally_words; /* the most counts a vertex may hold, the most active vertices a place has had,
                                   * the deepest vertex, the tallies laid */
     size_t *h;                   /* the processor's side of what crosses each moment: the ports and places, the lists, the heard */
-    size_t *act_h, act_h_room, act_p; /* where a knower asks for them (contexts): how many vertices each place has active as its
-                                  * last moment left it, where each place's begin, then them end to end as they crossed; the places */
     size_t *lend, n_lend, lend_cap; /* what is lent for the next moment, compact JIN_WORDS each */
     size_t *lend_w, n_lend_w, lend_w_cap, n_lend_w_out; /* compact input words and unpacked output extent */
     size_t *lend_h, lend_h_cap;  /* all of it as it goes to the card (pinned host memory) */
@@ -307,7 +304,6 @@ typedef struct Simplex {
     size_t *stretch_spans, n_stretch_tubes, stretch_tubes_cap, stretch_spans_cap;
     Place *waves;                        /* the places' waves, while another's is the medium's */
     size_t n_waves, waves_cap, here;     /* and the place whose wave it is */
-    bool contexts;                       /* a knower reads each place's active vertices (simplex_active_at) */
     size_t *changes, n_changes, changes_cap; /* what a moment changes, met at its end: credits, counts, a division */
     size_t steps, heard, hits, births; /* steps: a place's moment each; moments: one however many places hear */
     size_t moments;
@@ -405,9 +401,6 @@ size_t simplex_kind(const Simplex *s, size_t v);
 /* An exact context already held, on the cores. No allocation or activation,
  * even if a query includes names the medium has never heard. */
 size_t simplex_context(const Simplex *s, const size_t *symbols, size_t n);
-/* Place k's active vertices as its last moment left them, into *n how many: laid on the card, as they crossed at that moment's end
- * (with `contexts` set). Nothing may move while they are read. */
-const size_t *simplex_active_at(const Simplex *s, size_t k, size_t *n);
 const Face *simplex_faces(Simplex *s); /* the faces as they were born, laid out on first asking and kept from then on */
 /* Each context of two symbols b x held (both below K), with the contexts y b x deeper than it: into total[b K + x] the sum of their
  * counts' totals, into squares[b K + x] the sum of their squares (both added to). Read on the cores: not while laid on the card. */
@@ -542,27 +535,16 @@ void simplex_tell(Simplex *s, size_t k, const size_t *tilt, size_t n_sym);
  * and not what its tube has learned, so the flow is the contexts' times the tilt exactly. For a state that is hers to fix as
  * she says: the tube's hold is how far the state could be trusted as a guess when she heard. */
 void simplex_tell_whole(Simplex *s, size_t k, const size_t *tilt, size_t n_sym);
-/* The same, its tilt over nothing: a port's mass is the flow the wave gives it times its tilt, the least tilt said not taken
- * off, so a symbol its tilt only floors is still said in the junction, by its floor. For a saying that foretells some symbols
- * and may be wrong about the rest (a letter no unit she has heard begins). */
-void simplex_tell_floored(Simplex *s, size_t k, const size_t *tilt, size_t n_sym);
 
 /* The ports' flow (sums to W) for the active vertices as they stand. */
 void simplex_flow(Simplex *s);
 size_t simplex_wave_susceptibility(const size_t *dist, size_t np, size_t wave, size_t *mean_q16);
-size_t simplex_susceptibility(Simplex *s, size_t *mean_q16);
 /* The same deal on just the requested ports, duplicates allowed, unknowns
  * get zero. Preserves s->flow. As with simplex_flow, the medium is on the cores. */
 void simplex_flow_subset(Simplex *s, const size_t *ports, size_t n, size_t *out);
-/* Read the part paid by active faces on the cores. Pass each
- * positive contribution as (context, symbol, cells) in deal order.
- * Symbols may occur more than once. The return is the total paid.
- * Only depths above one. Leaves the flow, tubes and scratch intact.
- * The receiver must not change the medium during the visit. */
-typedef void (*FaceVisit)(void *, size_t, size_t, size_t);
-size_t simplex_visit_faces(const Simplex *s, FaceVisit visit, void *ctx);
 /* Read the part paid by active faces (and optionally depth-1 vertices and stretches)
  * after virtually following `pending_sym` (or NONE for current state). Leaves *s intact. */
+typedef void (*FaceVisit)(void *, size_t, size_t, size_t);
 size_t simplex_visit_after(const Simplex *s, size_t pending_sym, bool depth1, bool stretches,
                            FaceVisit visit, void *ctx);
 /* What the flow would give the symbol `wall` were she to follow the n symbols of `path` from here: the wave moved by each, the

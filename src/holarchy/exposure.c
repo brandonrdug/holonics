@@ -104,18 +104,6 @@ bool review_step(Review *v, size_t usual, size_t alternative) {
     return before;
 }
 
-size_t reviewed(Reviews *v, size_t received, size_t revised, size_t world) {
-    size_t unit = (size_t)1 << HOLD_FRACTION;
-    if (!received || !revised || received >= unit || revised >= unit || (world != NONE && world > 1))
-        refuse("a review with a closed exit");
-    bool right = received > unit-received;
-    size_t depth = hold_places(right ? unit-received : received);
-    Review *cell = &v->by[right][depth];
-    size_t chosen = cell->revise ? revised : received;
-    if (world != NONE) (void)review_step(cell,returned(received,world),returned(revised,world));
-    return chosen;
-}
-
 Offer exchange_offer(Exchange *e, bool reverse, enum ExchangeRule rule, size_t world, Offer parent) {
     if (rule == NO_EXCHANGE) return parent;
     if (world != NONE && world > 1) refuse("a nonbinary exchange");
@@ -171,18 +159,6 @@ static bool compare_rates(Exposure *s, Distinction *a, bool detail,
     if (renew) a->n = a->new_n, s->renewed++;
     if (!a->renewal.lower) a->new_n = 0;
     return renew;
-}
-
-size_t exposure_path(const Exposure *s, const size_t *key, size_t n, size_t *nodes) {
-    if (!s->address.n_nodes) return 0;
-    size_t k = 0, len = 0;
-    for (size_t i = 0; ; i++) {
-        nodes[len++] = k;
-        if (i == n) break;
-        k = runs_find(&s->address, k, key[i]);
-        if (k == NONE) break;
-    }
-    return len;
 }
 
 size_t exposure_along(Exposure *s, const size_t *key, size_t n, size_t world, size_t *depth,

@@ -224,6 +224,7 @@ void hold_init(Hold *h);
 void hold_grow(Hold *h);
 void hold_free(Hold *h);
 void hold_hear(Hold *h, size_t sym);
+void hold_hear_places(Hold *h, size_t n, const size_t *place, const size_t *sym); /* batch append across sorted places */
 void hold_heed(Hold *h, size_t sym); /* a symbol heard at her place as she is asked: taken in order, and nothing grows */
 void hold_enter(Hold *h, size_t k); /* place k's units become the ones she hears and writes after */
 void hold_partition(Hold *h, size_t lanes); /* retire the current intervals before reusing their physical lanes */

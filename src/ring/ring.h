@@ -1,39 +1,4 @@
-/* ring.h: state that turns, and a class held across a whole turn (docs/CONCEPTS.md, Rings).
- *
- * The medium's state is a window: every symbol sets it. A ring is state that turns. It is a circular line of d places with a head:
- * each time it is turned the head leaves the symbol of that moment at its place and moves on, so what lies under the head is the
- * symbol it took one turn ago, and the head's place is the ring's phase. The first ring is turned by every symbol and each ring
- * after it by the carry of the one before, so the phases together are a number in mixed radix: the place in a whole turn of all.
- *
- * No period is given. Every period from one up is tried at once: a period tried counts each symbol at its phase and at the place
- * the kept rings already give. What a table of counts costs is the places it would have taken to say its symbols one by one, each
- * by the counts before it and one more for every kind: lg (t + K - 1)! - lg (K - 1)! - sum lg c! for a cell of t symbols of K
- * kinds, which charges a table for its cells without a cost being named. A period is kept when its table says what it counted in
- * fewer places than the same counts without the phase, by more than it takes to name it: the places of how many periods are tried
- * and of how much she has heard. The period that saves most is kept, each time what she has heard doubles, and the periods tried
- * grow with what she has heard. A ring of one place has one phase and saves nothing; a ring whose period is a multiple of the true
- * one knows no more and has more cells; so the true one is kept.
- *
- * A figure is a class of whole turns, held across a turn: set at the carry of the last ring and left alone by every symbol inside
- * it. Each figure scores the turn being heard symbol by symbol; a figure not yet founded stands beside them with the ground's shares;
- * at the carry the turn joins the figure that scored it best. A symbol's share under a figure is its counts at (figure, place, what
- * the rings hold there and the symbol before), and below that the junction of its two parents, (figure, place) and (place, what the
- * rings hold and the symbol before), with (place) divided out. Hearing mixes the figures by what each has scored so far, and the
- * mouth's carried remainder takes each symbol by that mixture; writing, the same remainder picks one figure at the carry by how many
- * what each is given, and it is held for the turn. Plain twin: a mixture of templates over a raster (Bernoulli mixtures fitted in
- * one pass with hard assignment) with a causal neighbourhood.
- *
- * A ring kept among whole turns that figures already hold is weighed against them: it lengthens the turn, and the figures start
- * again over the longer one, only where its phase saves more a symbol than the figures do over the ground. Else it is kept above
- * the turn. The rings above turn on each whole turn, and what a figure is given before a turn is its share of the turns held at
- * that place of the rings above, over its share of all turns, a figure not yet founded counted as one turn.
- *
- * The card. The counts lie on the card (or on the processor standing in for it), and a whole turn is scored there at its carry:
- * a lane a figure runs the turn's symbols through that figure's shares, each figure on its own, its weight a mantissa in a span's
- * upper half and how many quarter spans it has been moved up; then a lane a symbol lines the figures' weights up and sums the
- * mixture's drive; then a lane a symbol adds the turn's counts to the figure it joined and to the ground. The processor keeps the
- * rings, takes each symbol into the mouth by its drive, and writes.
- */
+/* ring.h: periodic Rings, Figures, paired Counters, and arithmetic Steps (docs/CONCEPTS.md). */
 #ifndef RING_H
 #define RING_H
 
@@ -206,16 +171,8 @@ typedef struct Rings {
      * As a knower the rings say what follows a whole turn from the tier, and inside a turn from their own figures of whole turns
      * at each place: one figure a name draws blocks, its name's turns averaged at coarse zones (December 15, Neon's Phase B2:
      * these were two rings, each finding its own). */
-    /* Zoned, a turn is scored by each figure in two frames, moved to its centre and as heard, and counted in the one its figure
-     * codes it shorter (as heard where they tie); a figure is founded as its first turn was heard. A written digit moved is the same
-     * digit, and a sound keeps where it lies among the bands (December 17, the whole rung: moved alone named 477 of the 500 written
-     * and 305 of the 500 spoken, as heard alone 472 and 343, both 489 and 341; the frame of a new figure taken from the ground, 479
-     * and 303, every spoken turn then joining moved). */
-    bool centred;                /* set by the caller before it is laid: one set of figures, several a name, each turn joining the
-                                  * one of its name that scored it best (or founding one), its cells at a fine place and a coarse
-                                  * zone about the turn's own centre, the fine backing off to the coarse, in the context of the four
-                                  * neighbours already heard (left, above-left, above, above-right); inside a turn, about the middle
-                                  * (December 15, Fable's plan, work 2) */
+    /* Zoned/centred turns are scored in both centred and as-heard frames, using the shorter code. */
+    bool centred;                /* multiple figures per name at fine place + coarse centred zone */
     size_t zones_c;              /* the coarse zones (centred) */
     size_t *k_coarse, *kf_coarse; /* their counts on the cores' mirror: the ground's, the figures' */
     size_t upleft;               /* the symbol the first ring's head passed last: above-left of the next place (centred) */
@@ -266,23 +223,7 @@ size_t rings_place(const Rings *r);  /* the place she is at in it */
  * the turn. Returns how many symbols she wrote: the places, or nought while there is no figure. */
 size_t rings_write(Rings *r, size_t *out);
 
-/* The rings as a knower of a medium's symbols (simplex.h, Knower). The figures score a whole turn at its carry, each symbol by
- * the weights the symbols before it left; the same weights kept as the turn is heard are what the figures know before each
- * symbol comes. Their mixture's share of every kind at this place is the saying, a share of its own beside the contexts and no
- * tilt on them: the figures' shares already count the symbol before, as the contexts do. Her own symbol
- * turns the rings and steps the weights and nothing is counted; one figure is held for a turn she says, picked by the rings'
- * mouth when she begins and at each carry, as when the rings write. A new prompt deals the figures afresh and leaves the rings
- * where they stand: a ring has no first place to go back to. The counts are mirrored on the cores as each turn joins its figure,
- * so it says beside a card as beside the processor standing in.
- *
- * Names. A symbol that is none of the rings' kinds does not turn them. It rests the kept ones: a raster comes as pixels on end,
- * and what follows such a symbol begins a turn at its first place, a turn cut short let go (so a ring's phase, which has no first
- * place of its own, takes one from the text beside the raster). And it is heard: each figure counts the symbol its turns began
- * after and the symbol that followed them at once, and each such symbol how often a turn began after it. A symbol heard just
- * before a turn deals the figures by the turns that began after it. When a turn she heard has closed, every figure says which
- * symbols follow by what it scored of the whole turn, and a pixel only as often as one followed; when she said the turn, the
- * figure she held says it. After a symbol that is no pixel the rings say a pixel as often as a turn began after it. The state
- * says which of the three sayings it is (0 inside a turn, 1 after one, 2 after another symbol), a tube each. */
+/* Rings knower: scores whole turns on figures and emits per-symbol shares / turn-end name exits. */
 Knower rings_knower(Rings *r);
 void rings_follow(Rings *r, size_t sym);
 void rings_rest(Rings *r);
@@ -301,35 +242,10 @@ size_t rings_exits(const Rings *r, const size_t *fin, size_t F, size_t *mass, si
 size_t rings_beginnings(const Rings *r, const Figure *f);
 void rings_named(Rings *r, const Met *as_heard, const Met *moved, const size_t *w, size_t *fin);
 
-/* The rings' second saying, a knower of its own told after rings_knower: whether one of the rings' kinds may come next or another
- * symbol, as a tilt for the door, nought for the kind of symbol that cannot come where she stands and one for the other. Which
- * pixel and which name are matters of degree and are lent as shares; that a name comes when a turn has closed, and none inside
- * a turn, is not. It forbids only what her counts have never seen: another symbol inside a turn where none ever cut one short;
- * a pixel after a turn where none ever followed a turn of any figure that could be it, or another symbol where none did.
- * Else it says nothing, and nothing after a symbol that is no pixel: the contexts hold that symbol and know what follows
- * it, and in a text that is every moment. It hears nothing itself: the rings it speaks for are heard as the knower before it. */
+/* Door-tilt knower forbidding unseen sensory/symbolic phase transitions. */
 Knower rings_gate(Rings *r);
 
-/* ---- counters ------------------------------------------------------------------------------------------------------------ */
-
-/* State that holds a count. A counter is a pair of kinds: one raises it and the other lowers it. Its level is which half of the
- * pair is left when the two have met, and how many: no sign, a half. Every pair of kinds is a counter from the start, and each
- * keeps the most it has stood above its start and below, at any place; its span is their sum. A pair is tried, its table of
- * counts by (level, kind) kept, while its span is within the binary places of what the place that has heard most has heard and
- * both its kinds have been heard at one place as often as those places squared (where a level could wander as far): a pair that balances stays within its nesting, and one that does not wanders as the root of its count. A
- * pair tried is kept by the rings' law: when its table says what it counted in fewer places than the same counts without the
- * level, by more than it takes to name it. Twin: the depth of a Dyck language's counter, found by a test of boundedness.
- *
- * The kept pairs share one word: what is open, the innermost last. A pair's lesser kind opens a letter and its greater closes it.
- * A closer closes the last letter of its pair that is open, and the letters above that one were never closed; a closer with no
- * letter of its own leaves the word alone, so nothing said after it is read against it. (The marks' own algebra: an opener then
- * its closer is nothing, and a closer then an opener is not. Twin: the polycyclic monoid, a pushdown's stack.) A pair's level
- * alone drifts: one opener never closed, and every level after it is one too many. So a letter is let go when the odds pass even
- * that it will never close: when, of its pair's letters, those that closed after lasting as many binary places are no more than
- * those that never closed. A closer that finds its letter let go takes it back, and that letter is counted as lasting one place
- * more than it had when it was let go, at most: a record is raised a place at a time, so one closer far away cannot make every
- * later letter wait as long. The word's counts are by (the innermost letter, kind), nothing open first, and are laid anew when a
- * pair joins the word. */
+/* ---- counters (bounded paired-delimiter stack) ---- */
 typedef struct {
     size_t *table;           /* while tried: counts by (level, kind), its start and above first, then below */
     size_t counted, kept_at; /* the symbols its table holds; how much she had heard when it was kept, nought while it is not */

@@ -45,24 +45,18 @@ typedef struct {
 
 void port_codec_spans_free(PortCodecSpans *cs);
 
-/* Classify a standalone span (prompt/slice) into CODEC_SENSORY, CODEC_BINARY, or CODEC_SYMBOLIC. */
-CodecKind port_codec_classify_span(const unsigned char *buf, size_t len, const PortCodecConfig *cfg);
-
 /* Segment buf[0..bulk) into contiguous, non-overlapping, coalesced CodecSpan entries. */
 void port_codec_segment(const unsigned char *buf, size_t bulk, const PortCodecConfig *cfg, PortCodecSpans *out);
 
-/* Return true if sym is an arithmetic/equation delimiter that wakes Steps on a symbolic lane. */
+/* Return true if sym is an arithmetic operator/equation delimiter that wakes Steps after a digit. */
 static inline bool port_codec_is_arith_cue(size_t sym) {
-    return sym == (size_t)'=' || sym == (size_t)'+' || sym == (size_t)'-' || sym == (size_t)'*';
+    return sym == (size_t)'=' || sym == (size_t)'+';
 }
 
 /* Return true if byte sym lies in the configured sensory band [first, first + kinds). */
 static inline bool port_codec_is_sensory_byte(size_t sym, const PortCodecConfig *cfg) {
     return cfg && cfg->sight && cfg->kinds && (sym - cfg->first < cfg->kinds);
 }
-
-/* Pack all spans matching `kind` into a newly allocated contiguous buffer (returns NULL if 0 bytes). */
-unsigned char *port_codec_pack_kind(const unsigned char *buf, const PortCodecSpans *cs, CodecKind kind, size_t *len_out);
 
 /* Pack all non-sensory spans (CODEC_SYMBOLIC | CODEC_BINARY) into a newly allocated buffer. */
 unsigned char *port_codec_pack_non_sensory(const unsigned char *buf, const PortCodecSpans *cs, size_t *len_out);

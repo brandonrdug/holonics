@@ -1274,28 +1274,33 @@ static const size_t *edges_of(MomentOps o, size_t c, size_t *t) { /* the vertex 
 }
 
 static const size_t *face_of(MomentOps o, size_t c, size_t *t);
-static size_t faces_below(MomentOps o, size_t u0, size_t p);
 
-/* Fused ecopy (idx < L_ELANES) + fcopy (idx >= L_ELANES). */
+/* Fused ecopy (idx < L_ELANES) + fcopy (idx >= L_ELANES), compacting unique asks once per touched vertex. */
 KERNEL simplex_moment_efcopy(MomentOps o) {
     size_t idx = thread_index(), el = at(o.lists)[L_ELANES];
     if (idx < el) {
         size_t c = idx, t, w = o.ep.words;
         const size_t *a = edges_of(o, c, &t);
-        if (c - a[EA_BASE] < a[EA_LEN])
-            for (size_t k = 0; k < w; k++) at(o.edge_tmp)[c * w + k] = at(o.ex)[(a[EA_OLD] + c - a[EA_BASE]) * w + k];
+        size_t j = c - a[EA_BASE], len = a[EA_LEN];
+        if (j < len) {
+            for (size_t k = 0; k < w; k++) at(o.edge_tmp)[c * w + k] = at(o.ex)[(a[EA_OLD] + j) * w + k];
+        } else if (j == len) {
+            size_t v = etouch(o)[t], q = 0;
+            for (size_t r = V(v, M_ASKED); r != NONE; r = at(o.next)[r])
+                if (at(o.rp)[r] != NONE) at(o.edge_tmp)[(a[EA_BASE] + len + q++) * w] = at(o.ry)[r];
+        }
         return;
     }
     size_t c = idx - el, t;
     if (c >= at(o.lists)[L_FLANES]) return;
     const size_t *f = face_of(o, c, &t);
-    if (c - f[FA_BASE] < f[FA_LEN]) at(o.face_tmp)[c] = FC(f[FA_OLD] + c - f[FA_BASE]);
-}
-
-static size_t ask_port(MomentOps o, size_t v, size_t m) { /* the port of the m-th edge first asked of v */
-    size_t r = V(v, M_ASKED);
-    for (; at(o.rp)[r] == NONE || m--; r = at(o.next)[r]) {}
-    return at(o.ry)[r];
+    size_t j = c - f[FA_BASE], len = f[FA_LEN];
+    if (j < len) at(o.face_tmp)[c] = FC(f[FA_OLD] + j);
+    else if (j == len) {
+        size_t u0 = ftouch(o)[t], q = 0;
+        for (size_t a = V(u0, M_FACES_ASKED); a != NONE; a = at(o.fnext)[a])
+            if (at(o.creator)[a]) at(o.face_tmp)[f[FA_BASE] + len + q++] = at(o.vid)[a];
+    }
 }
 
 static size_t *tail_ports(MomentOps o) { return at(o.edge_tmp) + times(at(o.lists)[L_ELANES], o.ep.words); }
@@ -1310,48 +1315,41 @@ static size_t ports_below(const size_t *port, size_t n, size_t p) { /* how many 
     return lo;
 }
 
-/* Fused etail (idx < L_ELANES) + fmerge (idx >= L_ELANES). */
+/* Fused etail (idx < L_ELANES) + new-face sort (idx >= L_ELANES), O(k) over compacted asks. */
 KERNEL simplex_moment_etail_fmerge(MomentOps o) {
     size_t idx = thread_index(), el = at(o.lists)[L_ELANES];
     if (idx < el) {
         size_t c = idx, t, w = o.ep.words;
         const size_t *a = edges_of(o, c, &t), *was = at(o.edge_tmp) + a[EA_BASE] * w;
-        size_t v = etouch(o)[t], len = a[EA_LEN], sorted = a[EA_SORTED], j = c - a[EA_BASE], k = a[EA_COUNT] - len, below = 0;
+        size_t len = a[EA_LEN], sorted = a[EA_SORTED], n = a[EA_COUNT], j = c - a[EA_BASE], below = 0;
         if (j < sorted) return;
-        size_t p = j < len ? field_off(&o.ep, was[j * w + o.ep.at[X_PORT]], X_PORT, false) : ask_port(o, v, j - len);
-        for (size_t i = sorted; i < len; i++) below += field_off(&o.ep, was[i * w + o.ep.at[X_PORT]], X_PORT, false) < p;
-        for (size_t m = 0; m < k; m++) below += ask_port(o, v, m) < p;
+        size_t p = j < len ? field_off(&o.ep, was[j * w + o.ep.at[X_PORT]], X_PORT, false) : was[j * w];
+        for (size_t i = sorted; i < len; i++)
+            if (field_off(&o.ep, was[i * w + o.ep.at[X_PORT]], X_PORT, false) < p) below++;
+        for (size_t i = len; i < n; i++)
+            if (was[i * w] < p) below++;
         tail_ports(o)[a[EA_BASE] + sorted + below] = p;
         return;
     }
-    size_t c = idx - el, t;
-    if (c >= at(o.lists)[L_FLANES]) return;
-    const size_t *f = face_of(o, c, &t), *was = at(o.face_tmp) + f[FA_BASE];
-    size_t u0 = ftouch(o)[t], len = f[FA_LEN], j = c - f[FA_BASE], to = f[FA_NEW];
-    if (j < len) {
-        size_t child = was[j];
-        FC(to + j + faces_below(o, u0, V(child, M_LAST))) = child;
-        return;
-    }
-    size_t a = V(u0, M_FACES_ASKED), m = j - len;
-    for (; !at(o.creator)[a] || m--; a = at(o.fnext)[a]) {}
-    size_t p = V(at(o.u1)[a], M_LAST), below = 0, top = len;
-    while (below < top) {
-        size_t mid = below + ((top - below) >> 1);
-        if (V(was[mid], M_LAST) < p) below = mid + 1;
-        else top = mid;
-    }
-    FC(to + below + faces_below(o, u0, p)) = at(o.vid)[a];
+    size_t c = idx - el, fl = at(o.lists)[L_FLANES], t;
+    if (c >= fl) return;
+    const size_t *f = face_of(o, c, &t);
+    size_t len = f[FA_LEN], n = f[FA_COUNT], j = c - f[FA_BASE];
+    if (j < len) return;
+    size_t vid = at(o.face_tmp)[c], p = V(vid, M_LAST), below = 0;
+    for (size_t i = len; i < n; i++)
+        if (V(at(o.face_tmp)[f[FA_BASE] + i], M_LAST) < p) below++;
+    at(o.face_tmp)[fl + f[FA_BASE] + len + below] = vid;
 }
 
-/* Fused emerge (idx < L_ELANES) + onward (idx >= L_ELANES). */
+/* Fused emerge (idx < L_ELANES) + O(log r) fmerge (idx < L_ELANES + L_FLANES). */
 KERNEL simplex_moment_emerge_onward(MomentOps o) {
-    size_t idx = thread_index(), el = at(o.lists)[L_ELANES];
+    size_t idx = thread_index(), el = at(o.lists)[L_ELANES], fl = at(o.lists)[L_FLANES];
     if (idx < el) {
         size_t c = idx, t, w = o.ep.words;
         const size_t *a = edges_of(o, c, &t), *was = at(o.edge_tmp) + a[EA_BASE] * w, *tp = tail_ports(o) + a[EA_BASE];
         size_t v = etouch(o)[t], len = a[EA_LEN], sorted = a[EA_SORTED], n = a[EA_COUNT], j = c - a[EA_BASE], to = a[EA_NEW], at_;
-        size_t p = j < len ? field_off(&o.ep, was[j * w + o.ep.at[X_PORT]], X_PORT, false) : ask_port(o, v, j - len);
+        size_t p = j < len ? field_off(&o.ep, was[j * w + o.ep.at[X_PORT]], X_PORT, false) : was[j * w];
         if (j < sorted) at_ = j + ports_below(tp + sorted, n - sorted, p);
         else {
             size_t lo = 0, hi = sorted;
@@ -1368,10 +1366,28 @@ KERNEL simplex_moment_emerge_onward(MomentOps o) {
         } else eput(o, to + at_, p, 0), ADD(&at(o.port_held)[p], 1);
         return;
     }
-    size_t t = idx - el, cap = o.cap, i = cap ? t / cap : o.places, k = cap ? t % cap : 0;
-    if (i >= o.places) return;
-    size_t pl = place_of(o, i);
-    if (k < at(o.alen)[pl]) at(o.chain)[i * (cap + 1) + k] = child_of(o, at(o.act)[pl * cap + k], at(o.port_v)[y_of(o, i)]);
+    if (idx >= el + fl) return;
+    size_t c = idx - el, t;
+    const size_t *f = face_of(o, c, &t);
+    size_t len = f[FA_LEN], n = f[FA_COUNT], r = n - len, j = c - f[FA_BASE], to = f[FA_NEW];
+    const size_t *old_f = at(o.face_tmp) + f[FA_BASE], *new_f = at(o.face_tmp) + fl + f[FA_BASE] + len;
+    if (j < len) {
+        size_t child = old_f[j], p = V(child, M_LAST), lo = 0, hi = r;
+        while (lo < hi) {
+            size_t mid = lo + ((hi - lo) >> 1);
+            if (V(new_f[mid], M_LAST) < p) lo = mid + 1;
+            else hi = mid;
+        }
+        FC(to + j + lo) = child;
+    } else {
+        size_t q = j - len, child = new_f[q], p = V(child, M_LAST), lo = 0, hi = len;
+        while (lo < hi) {
+            size_t mid = lo + ((hi - lo) >> 1);
+            if (V(old_f[mid], M_LAST) < p) lo = mid + 1;
+            else hi = mid;
+        }
+        FC(to + lo + q) = child;
+    }
 }
 
 /* Parallel 2-pass chunked Fenwick build across L_ELANES using edge_tmp[c] (free after emerge).
@@ -1454,12 +1470,6 @@ static const size_t *face_of(MomentOps o, size_t c, size_t *t) { /* the vertex a
     return at(o.face_at) + (*t = lo - 1) * FA_WORDS;
 }
 
-static size_t faces_below(MomentOps o, size_t u0, size_t p) { /* the new faces asked of u0 whose port is below p */
-    size_t d = 0;
-    for (size_t a = V(u0, M_FACES_ASKED); a != NONE; a = at(o.fnext)[a]) d += at(o.creator)[a] && V(at(o.u1)[a], M_LAST) < p;
-    return d;
-}
-
 /* A vertex's room for its new edges, the run moved where it is full; the ground's new edges, the ports first heard in their order,
  * each with its running sum. */
 static void edges_in(MomentOps o, size_t t) {
@@ -1491,11 +1501,16 @@ static void edges_in(MomentOps o, size_t t) {
     }
 }
 
-/* Lane r: the edge an ask made: in a run merged with it, found by halving (simplex_moment_emerge); else put on the vertex's tail
- * where the first lane to ask for its port falls among the lanes asking first. A later ask counts that edge. */
+/* Fused place (idx < L_REQ) + onward (idx >= L_REQ), strictly after fmerge completes. */
 KERNEL simplex_moment_place(MomentOps o) {
-    size_t r = thread_index();
-    if (r >= at(o.lists)[L_REQ]) return;
+    size_t r = thread_index(), req = at(o.lists)[L_REQ];
+    if (r >= req) {
+        size_t t = r - req, cap = o.cap, i = cap ? t / cap : o.places, k = cap ? t % cap : 0;
+        if (i >= o.places) return;
+        size_t pl = place_of(o, i);
+        if (k < at(o.alen)[pl]) at(o.chain)[i * (cap + 1) + k] = child_of(o, at(o.act)[pl * cap + k], at(o.port_v)[y_of(o, i)]);
+        return;
+    }
     size_t v = at(o.rv)[r], a = r, at_ = 0, k = 0;
     if (v == o.ground || V(v, M_SORTED) == V(v, M_EDGE_LEN)) {
         at(o.re)[r] = V(v, M_EDGES) + (v == o.ground ? at(o.ry)[r] : edge_at(o, v, at(o.ry)[r]));
@@ -1600,13 +1615,6 @@ KERNEL simplex_moment_touched(MomentOps o) {
     if (pn >= o.tube_p || pt >= o.tube_p || pd >= o.tube_d) CARD_STOP();
     size_t w = (pd * o.tube_p + pt) * o.tube_p + pn, lt = o.unified ? places_of(len) : len;
     if (lt >= at(o.tube_row)[(w << 1) + 1]) MAX(&at(o.tube_need)[w], lt + 1), OR(&at(o.lists)[L_GROW], 1);
-}
-
-/* Lane k: place k's active vertices laid end to end from pack_at[k], for the processor to read (contexts). */
-KERNEL simplex_moment_pack(MomentOps o) {
-    size_t k = thread_index();
-    if (k >= o.packs) return;
-    for (size_t i = 0, n = at(o.alen)[k], to = at(o.pack_at)[k]; i < n; i++) at(o.pack)[to + i] = at(o.act)[k * o.cap + i];
 }
 
 /* Lane i: retire a single place's ephemeral wave and stretch rings on the card without global stall. */
@@ -1765,7 +1773,6 @@ KERNEL simplex_moment_move(MomentOps o) {
 
 CARD_RUN(simplex_moment_fresh, MomentOps)
 CARD_RUN(simplex_moment_order, MomentOps)
-CARD_RUN(simplex_moment_pack, MomentOps)
 CARD_RUN(simplex_moment_retire, MomentOps)
 static size_t card_lg(size_t n) {
     size_t top = places_of(n) - 1, half = SPAN_PLACES >> 1, frac = half >> 1, y = top >= half - 1 ? n >> (top - (half - 1)) : n << ((half - 1) - top), r = top << frac;
@@ -1842,7 +1849,7 @@ CARD_RUN(simplex_moment_esums_top, MomentOps)
 const CardLane moment_lanes[] = {
     {"simplex_moment_fresh", simplex_moment_fresh_lane}, {"simplex_moment_path", simplex_moment_path_lane},
     {"simplex_moment_order", simplex_moment_order_lane},
-    {"simplex_moment_pack", simplex_moment_pack_lane}, {"simplex_moment_retire", simplex_moment_retire_lane}, {"simplex_moment_probe", simplex_moment_probe_lane}, {"simplex_moment_transfer", simplex_moment_transfer_lane}, {"simplex_moment_flows", simplex_moment_flows_lane},
+    {"simplex_moment_retire", simplex_moment_retire_lane}, {"simplex_moment_probe", simplex_moment_probe_lane}, {"simplex_moment_transfer", simplex_moment_transfer_lane}, {"simplex_moment_flows", simplex_moment_flows_lane},
     {"simplex_moment_told_meet", simplex_moment_told_meet_lane}, {"simplex_moment_told_flow", simplex_moment_told_flow_lane},
     {"simplex_moment_told_rec", simplex_moment_told_rec_lane},
     {"simplex_moment_heard", simplex_moment_heard_lane},

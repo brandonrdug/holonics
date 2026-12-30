@@ -2028,7 +2028,7 @@ void steps_retire_place(Steps *s, size_t p) {
     if (p >= s->n_place) return;
     Course *c = s->place + p;
     unindex(c);
-    c->n_line = c->proposed = c->n_clean = 0, c->line_bits_ok = false;
+    c->n_line = c->proposed = c->n_clean = 0, c->line_bits_ok = false, c->own = false;
     memset(c->clean_mask, 0, sizeof c->clean_mask);
     c->oldest = c->clock, c->n_seg = NONE;
     for (size_t k = 0; k < c->n_since; k++) c->since[k].open = false;
@@ -3427,6 +3427,7 @@ static void steps_rested(void *self) { steps_rest(self); }
 static void steps_entered(void *self, size_t k) { steps_enter(self, k); }
 
 static bool steps_says_at(void *self, size_t place, size_t *tilt, size_t n_sym, size_t *state) {
+    if (!tilt && !n_sym) return ((const Steps *)self)->n_kept > 0 || ((const Steps *)self)->row_num != NONE;
     bool row;
     size_t who, said = said_how(self, place, &row, &who);
     if (said == NONE) return false;
@@ -3522,18 +3523,19 @@ static void steps_hear_at(void *self, size_t n, const size_t *place, const size_
     if (s->reading) refuse("a lesson in a frozen reading");
     const bool *cskip = (s->chord_skip && s->chord_skip_n >= n) ? s->chord_skip : NULL;
     const bool *pskip = (s->prose_skip && s->prose_skip_n >= n) ? s->prose_skip : NULL;
-    size_t nth = 0; /* the places before that hear: she will have heard as many more */
-    for (size_t i = 0; i < from && i < n; i++) nth += sym[i] < s->kinds;
+    size_t nth = 0; /* computed lazily only if a non-skipped lane exists in [from, to) */
+    bool nth_init = false;
     for (size_t i = from; i < to; i++) {
+        if (pskip && pskip[i]) continue;
         if (i + (1 << (1 << 1)) < to && place[i + (1 << (1 << 1))] < s->n_place)
             __builtin_prefetch(&s->place[place[i + (1 << (1 << 1))]], 1, 1);
         size_t sy = sym[i];
         if (sy >= s->kinds) continue;
-        Course *c = &s->place[place[i]];
-        if (pskip && pskip[i]) {
-            c->own = false, c->n_seg = NONE;
-            continue;
+        if (!nth_init) {
+            for (size_t j = 0; j < i && j < n; j++) nth += sym[j] < s->kinds;
+            nth_init = true;
         }
+        Course *c = &s->place[place[i]];
         size_t next_h = s->heard + ++nth, next_b = hold_places(next_h);
         bool unblind = is_unblind_rest(s, sy, next_b);
         if (cskip && cskip[i] && s->calibrated && c->n_seg == NONE && !c->proposed && !unblind) {
@@ -3566,11 +3568,18 @@ static void steps_hear_rest_all(void *self, size_t n, const size_t *place, const
     bool batch = s->kinds <= S_GRID;
     size_t next_pow2 = steps_next_pow2(s->heard);
     size_t cur_bound = hold_places(s->heard + 1);
+    const bool *pskip = (s->prose_skip && s->prose_skip_n >= n) ? s->prose_skip : NULL;
     for (size_t i = 0; i < n; i++) {
-        if (i + (1 << (1 << 1)) < n && place[i + (1 << (1 << 1))] < s->n_place)
-            __builtin_prefetch(&s->place[place[i + (1 << (1 << 1))]], 1, 1);
         size_t sy = sym[i];
         if (sy >= s->kinds) continue;
+        if (pskip && pskip[i] && s->discarded == s->n_dead && s->heard + skip_cnt + 1 < next_pow2) {
+            if (batch) lcnt[sy]++;
+            else s->count[sy]++;
+            skip_cnt++;
+            continue;
+        }
+        if (i + (1 << (1 << 1)) < n && place[i + (1 << (1 << 1))] < s->n_place)
+            __builtin_prefetch(&s->place[place[i + (1 << (1 << 1))]], 1, 1);
         size_t pl = place[i];
         Course *c = &s->place[pl];
         bool noop_own = c->own && c->n_news == NONE &&

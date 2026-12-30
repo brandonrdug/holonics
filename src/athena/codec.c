@@ -182,24 +182,6 @@ static void emit_non_sensory_gap(const unsigned char *buf, size_t g0, size_t g1,
     }
 }
 
-CodecKind port_codec_classify_span(const unsigned char *buf, size_t len, const PortCodecConfig *cfg) {
-    if (!buf || !len) return CODEC_SYMBOLIC;
-    if (has_elf_magic(buf, len)) return CODEC_BINARY;
-    if (cfg && cfg->sight && cfg->kinds && len >= CODEC_SENSORY_MIN_RUN) {
-        size_t sens = 0;
-        for (size_t i = 0; i < len; i++)
-            if (port_codec_is_sensory_byte((size_t)buf[i], cfg)) sens++;
-        if (sens >= CODEC_SENSORY_MIN_RUN && ((sens << CODEC_BAD_SHIFT) >= len * (CODEC_BAD_SHIFT + 1)) &&
-            has_two_distinct(buf, len))
-            return CODEC_SENSORY;
-    }
-    if (len >= CODEC_BIN_MIN_LEN) {
-        size_t bad = count_bad_bytes(buf, len);
-        if ((bad << CODEC_BAD_SHIFT) >= len) return CODEC_BINARY;
-    }
-    return CODEC_SYMBOLIC;
-}
-
 void port_codec_segment(const unsigned char *buf, size_t bulk, const PortCodecConfig *cfg, PortCodecSpans *out) {
     if (!out) return;
     *out = (PortCodecSpans){0};
@@ -244,26 +226,6 @@ void port_codec_segment(const unsigned char *buf, size_t bulk, const PortCodecCo
         i = gap_start = frame_e;
     }
     if (gap_start < bulk) emit_non_sensory_gap(buf, gap_start, bulk, out);
-}
-
-unsigned char *port_codec_pack_kind(const unsigned char *buf, const PortCodecSpans *cs, CodecKind kind, size_t *len_out) {
-    if (len_out) *len_out = 0;
-    if (!buf || !cs) return NULL;
-    size_t total = kind == CODEC_SENSORY ? cs->sensory_bytes
-                 : kind == CODEC_BINARY ? cs->binary_bytes
-                 : cs->symbolic_bytes;
-    if (!total) return NULL;
-    unsigned char *out = malloc(total + 1);
-    if (!out) refuse("a codec buffer");
-    size_t at = 0;
-    for (size_t i = 0; i < cs->n; i++) {
-        if (cs->span[i].kind != kind) continue;
-        memcpy(out + at, buf + cs->span[i].start, cs->span[i].len);
-        at += cs->span[i].len;
-    }
-    out[at] = 0;
-    if (len_out) *len_out = at;
-    return out;
 }
 
 unsigned char *port_codec_pack_non_sensory(const unsigned char *buf, const PortCodecSpans *cs, size_t *len_out) {
