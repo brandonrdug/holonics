@@ -557,7 +557,7 @@ static void run_status(const char *dir) {
     if (a.h.res.enabled) {
         resonance_ensure(&a.h);
         printf("resonance: enabled sheets=%zu eps=1/%zu quot_ports=%zu live_eps=%zu idle_unit=%zu\n",
-               a.h.res.n_sheets, a.h.res.eps_den, a.h.res.use_coset_m ? a.h.coset_m.n_ports : a.h.res.quot_m.n_ports,
+               a.h.res.n_sheets, a.h.res.eps_den, a.h.coset_m.n_ports,
                a.h.res.live_trained_eps, a.h.res.idle_unit == NONE ? 0 : a.h.res.idle_unit);
     }
     if (a.hearing) {

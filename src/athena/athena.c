@@ -815,7 +815,6 @@ size_t athena_say(Athena *a) {
             }
             free(drv);
             if (sym != NONE) {
-                a->h.say_len = a->h.say_pos = 0, a->h.say_need_sep = false;
                 Choice ch = {.symbol = sym};
                 holarchy_clamp(&a->h, &ch);
                 pin_stack_observe(&a->live_pins, a, sym, true);

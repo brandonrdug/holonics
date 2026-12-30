@@ -1648,7 +1648,6 @@ void holarchy_moment(Holarchy *h, size_t n, const size_t *place, const size_t *s
     if (!(h->bulk_stream && skip_bulk_lend(h))) holarchy_flush_upper(h);
     if (h->crossing.ready || h->crossing.deficit) crossing_free(&h->crossing);
     h->writing = h->say_began = false, h->many = n > 1;
-    h->say_len = h->say_pos = 0, h->say_need_sep = false;
     if (!n) return;
     if (h->carry && n > 1) h->turn_period = h->carry(h->carry_of, h->heard_all); /* as the rings had it, having heard as much */
     h->heard_all += n;
@@ -1918,7 +1917,6 @@ void holarchy_reset(Holarchy *h) {
     for (size_t j = 0; j < h->n_lending; j++) lending_clear(&h->lending[j]);
     h->n_wrote = h->wrote_from = h->said_units = h->held = h->written = h->n_tilt = 0;
     h->last_unit = NONE, h->say_began = h->writing = false, h->said_class = NONE;
-    h->say_len = h->say_pos = 0, h->say_need_sep = false;
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].rest(h->knower[i].self);
 }
 
@@ -2004,95 +2002,8 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
     return said;
 }
 
-static bool unit_is_sep_h(const Holarchy *h, size_t u) {
-    const Level *L = &h->lv[0];
-    if (u == NONE || u >= L->n_units || !L->unit_node[u] || !h->n_cut0) return false;
-    size_t nd = L->unit_node[u];
-    return !L->runs.node[nd].parent && L->runs.node[nd].sym < h->n_cut0 && h->cut0[L->runs.node[nd].sym] == CUT_SEP;
-}
-static bool spell_valid_say(const Holarchy *h, size_t u, size_t *out, size_t *out_len) {
-    const Simplex *m = &h->lv[0].m;
-    size_t cap = SPAN_PLACES >> 1, one = (size_t)1 << HOLD_FRACTION, len = holarchy_spell(h, 0, u, NULL, 0);
-    if (!len || len > cap) return false;
-    (void)holarchy_spell(h, 0, u, out, len);
-    for (size_t i = 0; i < len; i++)
-        if (out[i] >= m->port_of_len || m->port_of[out[i]] == NONE || (h->forbids && h->forbids(h->forbids_of, out[i]) == 0)) return false;
-    if (h->forbids && h->forbids(h->forbids_of, out[0]) < (one >> HOLARCHY_PAIR)) return false;
-    return *out_len = len, true;
-}
-static bool exact_knower_fires(Holarchy *h) {
-    Simplex *m = &h->lv[0].m;
-    size_t n_sym = m->port_of_len, sharp_t = ((size_t)1 << HOLD_FRACTION) << HOLD_FRACTION;
-    if (!h->n_knowers || !n_sym) return false;
-    h->told = room_for(h->told, &h->told_cap, n_sym + 1, sizeof *h->told);
-    for (size_t i = 0; i < h->n_knowers; i++) {
-        if (h->knower[i].self == h->binder || h->knower[i].says == voice_says) continue;
-        size_t state = 0, nonzero = 0, max_t = 0;
-        if (!h->knower[i].says(h->knower[i].self, h->told, n_sym, &state)) continue;
-        for (size_t p = 0; p < m->n_ports; p++) {
-            size_t t = m->port_sym[p] < n_sym ? h->told[m->port_sym[p]] : 0;
-            if (t) nonzero++;
-            if (t > max_t) max_t = t;
-        }
-        if (nonzero == 1 || (!h->knower[i].beside && max_t >= sharp_t)) return true;
-    }
-    return false;
-}
-size_t holarchy_say(Holarchy *h) {
-    Simplex *m = &h->lv[0].m;
-    if (!m->n_ports) return NONE;
-    if (!h->rollout_probe && h->say_pos < h->say_len) {
-        size_t sym = h->say_buf[h->say_pos++];
-        if (!m->learns && sym < m->port_of_len && m->port_of[sym] != NONE && !(h->forbids && h->forbids(h->forbids_of, sym) == 0))
-            return saying_step(h, &(Choice){.symbol = sym});
-        return h->say_len = h->say_pos = 0, h->say_need_sep = false, saying_step(h, NULL);
-    }
-    if (!h->rollout_probe && !m->learns && h->n > 1 && h->lv[1].m.n_ports > 1 && h->n_cut0 && h->res.enabled && !(h->turn_read && *h->turn_read)) {
-        if (!h->res.built) resonance_ensure(h);
-        const Level *L0 = &h->lv[0];
-        size_t at = L0->at;
-        bool at_sep = at && !L0->runs.node[at].parent && L0->runs.node[at].sym < h->n_cut0 && h->cut0[L0->runs.node[at].sym] == CUT_SEP;
-        bool at_idle = at && h->res.idle_unit != NONE && L0->runs.node[at].n == h->res.idle_unit;
-        bool at_start = !at || at_sep || at_idle, need_sep_now = h->say_need_sep && at && !at_sep && L0->runs.node[at].n != NONE;
-        if (h->say_need_sep && !need_sep_now) h->say_need_sep = false;
-        if (h->res.built && (at_start || need_sep_now) && !exact_knower_fires(h)) {
-            size_t sp[SPAN_PLACES >> 1], sp_len = 0;
-            if (!need_sep_now && at_start && !h->res.ablate_basin && h->res.target_unit != NONE && spell_valid_say(h, h->res.target_unit, sp, &sp_len)) {
-                bool tgt_echo = h->res.ep_len && (h->res.ep_units[h->res.ep_len - 1] == h->res.target_unit ||
-                                (h->res.ep_len > 1 && h->res.ep_units[h->res.ep_len - HOLARCHY_PAIR] == h->res.target_unit));
-                if (!tgt_echo) {
-                    memcpy(h->say_buf, sp, sp_len * sizeof *sp), h->say_len = sp_len, h->say_pos = 1;
-                    h->say_need_sep = !unit_is_sep_h(h, h->res.target_unit);
-                    return saying_step(h, &(Choice){.symbol = h->say_buf[0]});
-                }
-            }
-            size_t pending_u = (need_sep_now || (at_sep && L0->runs.node[at].n != NONE)) ? L0->runs.node[at].n : (at_idle ? h->res.idle_unit : NONE);
-            enum : size_t { SAY_CAND_CAP = SPAN_PLACES << 1 };
-            size_t cu[SAY_CAND_CAP], cw[SAY_CAND_CAP], vu[SAY_CAND_CAP], vw[SAY_CAND_CAP], drv2[SAY_CAND_CAP], nv = 0, max_w = 0;
-            size_t nc = resonance_propose_units(h, pending_u, need_sep_now, cu, cw, SAY_CAND_CAP);
-            for (size_t i = 0; i < nc; i++)
-                if (spell_valid_say(h, cu[i], sp, &sp_len)) { vu[nv] = cu[i], vw[nv] = cw[i], max_w = cw[i] > max_w ? cw[i] : max_w, nv++; }
-            if (nv) {
-                size_t dust = max_w >> (HOLARCHY_PAIR + 1), max_bits = SPAN_PLACES - hold_places(nv) - 1, shift = 0;
-                while ((max_w >> shift) >= ((size_t)1 << max_bits)) shift++;
-                for (size_t i = 0; i < nv; i++) { size_t ws = vw[i] >> shift; drv2[i] = vw[i] < dust ? 0 : (ws ? ws : 1); }
-                size_t idx = simplex_pick_of(&h->lv[1].m, drv2, nv);
-                if (idx < nv && spell_valid_say(h, vu[idx], h->say_buf, &sp_len)) {
-                    h->say_len = sp_len, h->say_pos = 1, h->say_need_sep = !unit_is_sep_h(h, vu[idx]);
-                    return saying_step(h, &(Choice){.symbol = h->say_buf[0]});
-                }
-            }
-            if (need_sep_now) {
-                h->say_need_sep = false;
-                if (h->res.idle_unit != NONE && spell_valid_say(h, h->res.idle_unit, h->say_buf, &sp_len)) {
-                    h->say_len = sp_len, h->say_pos = 1;
-                    return saying_step(h, &(Choice){.symbol = h->say_buf[0]});
-                }
-            }
-        }
-    }
-    return saying_step(h, NULL);
-}
+/* Exact BoundaryDuality: free generation and clamped scoring share the single calibrated beta=1 wave. */
+size_t holarchy_say(Holarchy *h) { return saying_step(h, NULL); }
 
 void holarchy_clamp(Holarchy *h, Choice *choice) {
     if (!h->asking || !choice) refuse("a forced passage");
@@ -2299,7 +2210,6 @@ void holarchy_partition(Holarchy *h, size_t lanes) {
     hold_partition(&h->hold, lanes);
     h->prompt_at = h->n_wrote = h->wrote_from = 0;
     h->last_unit = NONE, h->say_began = h->writing = false, h->said_class = NONE;
-    h->say_len = h->say_pos = 0, h->say_need_sep = false;
     simplex_reset_wave(&h->coset_m), h->coset_last = NONE;
     resonance_reset(&h->res);
     for (size_t i = 0; i < h->n_lending; i++) lending_clear(h->lending + i);
@@ -2340,7 +2250,6 @@ void holarchy_retire_places(Holarchy *h, const size_t *places, size_t n, size_t 
         if (pl == h->here) {
             h->prompt_at = h->n_wrote = h->wrote_from = 0;
             h->last_unit = NONE, h->say_began = h->writing = false, h->said_class = NONE;
-            h->say_len = h->say_pos = 0, h->say_need_sep = false;
             simplex_reset_wave(&h->coset_m), h->coset_last = NONE;
             resonance_reset(&h->res);
             for (size_t j = 0; j < h->n_lending; j++) lending_clear(h->lending + j);
@@ -2366,7 +2275,6 @@ void holarchy_adapt_places(Holarchy *h, size_t old_lanes, size_t new_lanes) {
     hold_adapt_places(&h->hold, old_lanes, new_lanes);
     h->here = 0, h->prompt_at = h->n_wrote = h->wrote_from = 0;
     h->last_unit = NONE, h->say_began = h->writing = false, h->said_class = NONE;
-    h->say_len = h->say_pos = 0, h->say_need_sep = false;
     simplex_reset_wave(&h->coset_m), h->coset_last = NONE;
     resonance_reset(&h->res);
     for (size_t i = 0; i < h->n_lending; i++) lending_clear(h->lending + i);
@@ -3139,9 +3047,6 @@ static void holarchy_more(Io *io, Holarchy *h) {
     io_fixed(io, &h->wrote_in, h->n_wrote, sizeof *h->wrote_in);
     if (!io->out) h->wrote_in = resized(h->wrote_in, h->wrote_cap, sizeof *h->wrote_in); /* its room the units' (holarchy_say) */
     io_size(io, &h->said_class), io_size(io, &h->said_units), io_bool(io, &h->writing), io_bool(io, &h->say_began);
-    io_size(io, &h->say_len), io_size(io, &h->say_pos), io_bool(io, &h->say_need_sep);
-    if (h->say_len > (SPAN_PLACES >> 1) || h->say_pos > h->say_len) refuse("a saying buffer past its bound");
-    for (size_t i = 0; i < h->say_len; i++) io_size(io, &h->say_buf[i]);
 }
 
 static bool runs_trim_for_save(Runs *R) {
