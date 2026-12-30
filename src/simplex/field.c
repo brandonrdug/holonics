@@ -1,6 +1,6 @@
 /* field.c: host orchestration, target-generation canonical mailboxes, generation- & snapshot-stamped episodes,
  * external seal authority, arrival-order-independent commits, canonical persistence, and CPU/GPU launch
- * (including exact resolved durations and O(active) sparse higher-level support) for field.h. */
+ * (including unified beta=1 resolved drive = flow and O(active) sparse higher-level support) for field.h. */
 #include "simplex/field.h"
 
 #include <stdio.h>
@@ -216,7 +216,7 @@ static void batch_free_card(Field *f) {
     size_t addrs[] = {
         f->d_mode, f->d_clamped_sym, f->d_rem, f->d_root_cursor, f->d_spill, f->d_spill_len,
         f->d_act, f->d_act_len, f->d_prev, f->d_prev_len, f->d_chain, f->d_flow, f->d_drive,
-        f->d_ord_f, f->d_ord_p, f->d_sp_port, f->d_sp_flow, f->d_ext_drive, f->d_ext_drive_len,
+        f->d_sp_port, f->d_sp_flow, f->d_ext_drive, f->d_ext_drive_len,
         f->d_se_v, f->d_se_e, f->d_se_d, f->d_n_se,
         f->d_sv_v, f->d_sv_tot, f->d_sv_top, f->d_n_sv,
         f->d_st_d, f->d_st_oa, f->d_st_os, f->d_st_ta, f->d_st_ts, f->d_n_st,
@@ -231,9 +231,9 @@ static void batch_free_card(Field *f) {
 }
 
 static void batch_ensure_card(Field *f, size_t lanes, size_t steps, size_t act_s, size_t port_s,
-                              size_t ord_s, size_t sp_s, size_t spill_s, size_t se_s, size_t sv_s, size_t st_s) {
+                              size_t sp_s, size_t spill_s, size_t se_s, size_t sv_s, size_t st_s) {
     if (f->d_alloc && lanes <= f->d_cap_lanes && steps <= f->d_cap_steps && act_s <= f->d_cap_act &&
-        port_s <= f->d_cap_ports && ord_s <= f->d_cap_ord && sp_s <= f->d_cap_sp &&
+        port_s <= f->d_cap_ports && sp_s <= f->d_cap_sp &&
         spill_s <= f->d_cap_spill && se_s <= f->d_cap_se && sv_s <= f->d_cap_sv && st_s <= f->d_cap_st)
         return;
     batch_free_card(f);
@@ -242,7 +242,6 @@ static void batch_ensure_card(Field *f, size_t lanes, size_t steps, size_t act_s
     f->d_cap_steps = room_past(steps ? steps : 1);
     f->d_cap_act = room_past(act_s ? act_s : 1);
     f->d_cap_ports = room_past(port_s ? port_s : 1);
-    f->d_cap_ord = room_past(ord_s ? ord_s : 1);
     f->d_cap_sp = room_past(sp_s ? sp_s : 1);
     f->d_cap_spill = room_past(spill_s ? spill_s : 1);
     f->d_cap_se = room_past(se_s ? se_s : 1);
@@ -263,8 +262,6 @@ static void batch_ensure_card(Field *f, size_t lanes, size_t steps, size_t act_s
     f->d_chain = card_alloc(c, f_sz_bytes(f_prod(L, f->d_cap_act, "field chain")));
     f->d_flow = card_alloc(c, f_sz_bytes(f_prod(L, f->d_cap_ports, "field flow")));
     f->d_drive = card_alloc(c, f_sz_bytes(f_prod(L, f->d_cap_ports, "field drive")));
-    f->d_ord_f = card_alloc(c, f_sz_bytes(f_prod(L, f->d_cap_ord, "field ord")));
-    f->d_ord_p = card_alloc(c, f_sz_bytes(f_prod(L, f->d_cap_ord, "field ord")));
     f->d_sp_port = card_alloc(c, f_sz_bytes(f_prod(L, f->d_cap_sp, "field sp")));
     f->d_sp_flow = card_alloc(c, f_sz_bytes(f_prod(L, f->d_cap_sp, "field sp")));
     f->d_ext_drive = card_alloc(c, f_sz_bytes(f_prod(L, f->d_cap_ports, "field ext drive")));
@@ -948,7 +945,6 @@ void field_step_many(Field *f, size_t steps) {
         if (f->fibers[i].ext_drive_len == sn->n_ports && sn->n_ports) any_ext = true;
     }
     size_t port_s = use_sparse ? 1 : (sn->n_ports ? sn->n_ports : 1);
-    size_t ord_s = use_resolved ? port_s : 1;
     size_t sp_free = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1);
     size_t sp_clamped = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1);
     size_t sp_s = use_sparse ? (any_free ? sp_free : sp_clamped) : 1;
@@ -974,7 +970,7 @@ void field_step_many(Field *f, size_t steps) {
     if (!st_s) st_s = pad;
 
     for (;;) {
-        batch_ensure_card(f, L, steps, act_s, port_s, ord_s, sp_s, spill_s, se_s, sv_s, st_s);
+        batch_ensure_card(f, L, steps, act_s, port_s, sp_s, spill_s, se_s, sv_s, st_s);
         size_t *h_mode = nought(L, sizeof *h_mode);
         size_t *h_csym = nought(L, sizeof *h_csym);
         size_t *h_rem = nought(L, sizeof *h_rem);
@@ -1101,7 +1097,7 @@ void field_step_many(Field *f, size_t steps) {
             .spill = f->d_spill, .spill_len = f->d_spill_len,
             .act = f->d_act, .act_len = f->d_act_len, .prev = f->d_prev, .prev_len = f->d_prev_len,
             .chain = f->d_chain, .flow = f->d_flow, .drive = f->d_drive,
-            .ord_f = f->d_ord_f, .ord_p = f->d_ord_p, .sp_port = f->d_sp_port, .sp_flow = f->d_sp_flow,
+            .sp_port = f->d_sp_port, .sp_flow = f->d_sp_flow,
             .ext_drive = f->d_ext_drive, .ext_drive_len = f->d_ext_drive_len,
             .se_v = f->d_se_v, .se_e = f->d_se_e, .se_d = f->d_se_d, .n_se = f->d_n_se,
             .sv_v = f->d_sv_v, .sv_tot = f->d_sv_tot, .sv_top = f->d_sv_top, .n_sv = f->d_n_sv,
