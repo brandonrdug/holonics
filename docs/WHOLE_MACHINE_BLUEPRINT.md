@@ -63,73 +63,35 @@ We import **zero** neural nets, floats, static tokenizers, or scalar RL. We cont
 
 ---
 
-## III. STAGE 41 MULTI-DOMAIN MICROSCOPY RECEIPTS & MICROSCOPY v3
+## III. STAGE 41 MULTI-DOMAIN MICROSCOPY & MICROSCOPY v3 (`legacy-e34`)
+Multi-radix receipts (`scratch/stage41_microscopy`, `geom_audit.c`, `carto.c`) established three regime invariants across `prose`, `c23_src`, `x86_asm`, `x86_bin`, `cayley_s4`, and pure ALU:
+1. **Signed 3-way synergy $I_3$:** `prose` carries redundant contour ($I_3 > 0$: nibbles $+0.107\text{ b}$, macro $+1.601\text{ b}$), whereas `c23_src` ($-0.649\text{ b}$ lo-nib), `x86_asm` ($-0.452\text{ b}$), `x86_bin` ($-0.275\text{ b}$, near-normal bit-planes), `cayley_s4` ($-0.342\text{ b}$, `betti1=2`), and pure ALU ($-2.689\text{ b}$, flat pairs) carry negative synergistic coupling.
+2. **Microscopy v3 in `geom_audit.c`/`carto.c`:** `GEOM_NORMAL` (multi-radix cut-current defect, lag MI, signed $I_3$), `GEOM_PERSIST` (counterfactual $d_{\text{TV}}(\tau)$), `GEOM_LOCK` (return entropy `ret_H`, `lock<=4`, Farey lag ratio), `GEOM_HODGE_SPARSE`, and `CARTO_FUN` ($\Delta\ln Z/\Delta t$, `frust3_triples`).
 
-Receipts from `scratch/stage41_microscopy/{run_microscopy.py,traffic_xray.c}` and `scratch/stage38_unified/out_2048m/{geom.tsv,carto_confirm.tsv}`:
+## IV–V. ARCHIVED EPOCH 2.0–3.4 MILESTONES (`legacy-e34 = dcd13b941`)
+- **Lean (`2,126/2,126`, `0 sorry`, `0` custom axioms):** `ContinuingHolon`, `CrossingBlankets`, `ConstitutiveMedium`, `RelativeAxisCodec`, `InversionCascade`, `SubgroupChainHolonomy`, `AdelicDiagonal`, `ContinuousCredit`, `SparseChordTower`.
+- **Retained Spine:** `src/number/{typed.h,chart.{h,c}}` (21/21 600-digit soundness), fused NVPTX moment kernels, continuous `lents_credit` (`RINGS.txt lv2 2:32 92.2%`, `pl4 100%`), `PinStack`, `CoupledJoint`, `alignment.c`, and Microscopy v3.
+- **Frozen `legacy-e34` Baseline (`bench_truth`):** `32M` `1,949.5 MiB (60.9×)`, `37.6s`, `L2=0`, `36/64` splices, `0/12` ALU, `lock<=4 = 0.444–0.460`.
 
-### III.1 Multi-Radix Normality, Weyl Resonance & 3-Way Synergy ($I_3$) Across Six Domains
+## VI. HOLONICS v2–v3 RESET & CIRCUITRY COARSE-GRAINING (`2026-12-30`)
 
-| Stream ($64\text{ KiB}$) | Byte $H_1/8$ | Weyl Res. | Lag 1 / 4 / 16 MI (b) | Nibble $I_3(1,2)$ | Nibble $I_3(2,4)$ | Lo-Nib $I_3(1,2)$ | Structural Diagnosis |
-|---|---:|---:|---:|---:|---:|---:|---|
-| **`prose`** | `4.648` | `0.7752` | `1.089 / 0.232 / 0.101` | **`+0.1071`** | **`+0.0564`** | `-0.4364` | High marginal non-normality, rapid decay, **positive redundant $I_3$** (macro `+1.601 b` at 2 GiB) |
-| **`c23_src`** | `4.920` | `0.6565` | `1.583 / 0.571 / 0.145` | `-0.0995` | `-0.2090` | **`-0.6485`** | Strong negative synergy in low nibbles (operators + syntax) |
-| **`x86_asm`** | `4.964` | `0.6522` | `2.374 / 1.358 / 0.597` | `-0.2266` | `-0.2561` | `-0.4520` | Persistent lag MI across instruction widths + strong synergy |
-| **`x86_bin`** (`.text`) | **`6.276`** | **`0.4351`** | `2.243 / 1.193 / 0.697` | **`-0.2749`** | **`-0.2406`** | `-0.2634` | Near-normal bit-planes (`0.798–0.992`), **deep opcode/ModRM/operand synergy** |
-| **`cayley_s4`** | `3.713` | `0.8888` | `1.902 / 1.003 / 1.009` | `-0.1675` | **`-0.3423`** | `+0.0071` | Non-monotonic lag MI (`lag4→lag8: 1.003→1.365`), punches **`betti1=2`** into Coset graph |
-| **Pure ALU** `r0+r1 mod 16` | `4.000/4` | — | Pair MI $\approx 0$ | — | — | **`-2.6887 b`** (triple) | Exact `NormalPhases.lean` witness: marginals/pairs flat, triple strictly locked |
+### VI.1–VI.3 Holonics v2 `ScaleHolon` Reset (Phases 0–5 — DONE, `5201a17a3`)
+Retired `durations()`/`release_text()` (`BoundaryDuality.durations_violates_iia`), archived `face_read.c`, unified `holon-state-1`, isolated `PortCodec` sensory runs (`0 pixel_ports`), added GPU `UpperWave` ring + `O(log r)` merge + `card_zero` + minimal-width packing + `trail_rest_sym` + `AnsweredAct` play:
+- **Codebase & Speed:** `72,077 → 60,912` `library_lines` (`-11,165` LoC); `2.0 GiB` wall `8–9h → 14m 29s` (`2.36 MiB/s`, flat `5.1–5.5s` GPU/64M on RTX 4080 Super); `state` `60.9× → 0.986× (32M) → 0.518× (128M) → 0.381× (512M) → 0.249× (2048M)`.
+- **Capabilities @ `2048M`:** `MNIST 479/500 (95.8%, 160/160 drawn)`, `synergy_24 24/24`, `chiral_3 24/24`, `AnsweredAct 30/30` oracle, `-443` to `-749 mb/B` held-out drops across all 6 domains — yet raw `2048M` dumps exposed word salad, macro-basin collapse on post-play reweigh, and broken `BoundaryDuality` (`30–55%` TV gap), triggering the v3 circuitry pivot below.
 
-### III.2 Live Athena Prototype Dissection & `2.0 GiB` Open-Chain / Mode-Locking Audit
-
-| State | Held `b/B` (`raw→res`) | Organ Reality | Generalization / Geometry Receipt |
-|---|---|---|---|
-| **`st_x86_bin`** (`256 KiB`) | `3.784 → 3.785` | `binder`: **0 seps**; `Hold`: **0 classes**; `Resonance`: **1 sheet (dead)**; `Steps/Counters/Rings`: **0** | `CosetAtlas` finds `24` leaves (`surplus=84M Q16`), `COSET i3_mb=-160`, `rev_brk=1253/1255`, `ultramet_viol=433/560` |
-| **`st_x86_asm`** (`425 KiB`) | **`0.684 → 0.552`** | `Hold`: `7` classes (`-132 mb/B` Resonance lift); **BUG:** `binder` marks digits `1* 2* 6* 7* 8* 9*` as rests! | `L0→L1 Tpow=978`, `L1→L2 Tpow=773`, `COSET rev_brk=791/791` (`100%` directed) |
-| **`st_reg_isa`** (`279 KiB`) | — | **BUG:** `binder` marks `B E O P R U` as seps, `0` rests, `Steps=0` tries | Held-out unseen `ADD`/`XOR`: **`0/24`**; 2-op direct/trace: **`0/24`** |
-| **`st_cayley_s4`** (`172 KiB`) | — | **BUG:** `binder` shreds state digits `0 1 2 3` into seps, `0` rests | **`GEOM_HODGE COSET betti1=2`**; held-out 1-move **`0/24`** exact (`4/24` prefix); 2-move direct/trace **`0/24`** |
-| **`st_s38_unified`** (`2.0 GiB`) | `1.573 b/B` (`confirm`) | `PERSIST prose_domain_swap`: `raw 327→0` (`t=15`), `res 393→16→29` (`t=63..95`); `code_lang_swap`: `raw 463→0` (`t=15`), `res 467→7` (`t=95`) | `GEOM_CONSTIT`: `L0→L3 Tpow=999/921/900`, **`L3→L4=240` (76% reflection wall!)**. Return mode-lock `lock<=4`: natural `0.02–0.19` (`NAT_code=13/8`, `NAT_wiki=8/5`, `ret_H=5.24–6.05 b`) vs emitted `ALL_RAW=0.37` (`2/1`), `ALL_BEAM4=0.31` (`ret_H=4.43 b`) |
-
-### III.3 Microscopy v3 Specification (IEEE-Float-Free Dynamic-Precision C23 Additions to `geom_audit.c` & `carto.c`)
-1. **`GEOM_NORMAL` (`NormalPhases` + `WindowTest`):** Multi-radix (bit-planes, nibbles, bytes, L1 units, Cosets) uniformity deficit, integer cut-current defect, lag-$\tau$ MI, and signed 3-way $I_3$ separating redundant contour ($I_3>0$) from synergistic coupled joints ($I_3<0$).
-2. **`GEOM_PERSIST`:** Counterfactual prompt-swap $d_{\text{TV}}(\tau)$ at $\tau \in \{0,1,3,7,15,31,63,127\}$ for `L0`, `Holarchy`, and `Resonance`.
-3. **`GEOM_LOCK`:** Unit return-period entropy `ret_H`, `lock<=4`, and Farey ratio of dominant lags distinguishing rational echo locks from quasiperiodic traffic.
-4. **`GEOM_HODGE_SPARSE`:** Thresholded/sparse Hodge (no blind 3-clique filling on dense cliques) so real $\beta_1>0$ holes and `harm_pm>0` currents appear cleanly.
-5. **`CARTO_FUN`:** Per-slice loop-closure rate $\Delta \ln Z / \Delta t$, live ANS push/pop counts (fixing `ans_push=0, ans_pop=0`), and `frust3_triples`.
-
----
-
-## IV–V. ARCHIVED EPOCH 2.0–3.4 MILESTONES (FROZEN AT TAG `legacy-e34 = dcd13b941`)
-
-- **Formal Mathematical Unification (`2,126/2,126` Lean modules, `0 sorry`, `0` custom axioms):** `ContinuingHolon`, `CrossingBlankets`, `ConstitutiveMedium`, `RelativeAxisCodec`, `InversionCascade`, `SubgroupChainHolonomy`, `AdelicDiagonal`, `ContinuousCredit` (`32` thms), `SparseChordTower` (`34` thms joining 7 formal owners).
-- **Retained Engineering Foundations:** Typed zero-float C23 spine (`src/number/{typed.h,chart.{h,c}}`, 21/21 600-digit outward soundness), fused SM-scaled NVPTX GPU moment kernels (`7.30 MiB/s` GPU-only on RTX 4080 Super), continuous `lents_credit` (`RINGS.txt lv2 2:32 54.8% → 92.2%`, `pl4 100.0%`), live `PinStack` (`24/24` chiral 3-cycle), `CoupledJoint` factored moves/ALU/bit-plane laws, `alignment.c` exact $\mathbb{Q}$-rank (`7/7` cross-clock LibriSpeech, `69.7%` chapter-disjoint), and Microscopy v3 (`GEOM_NORMAL/PERSIST/LOCK/HODGE_SPARSE/PARTFLAG/LIOUVILLE`).
-- **Frozen `legacy-e34` Baseline (`bench_truth` `4–32 MiB` Gate 0):** `mini_prose` (`4 MiB`) `442.9 MiB` (`110.7×`), `mini_mix4` (`16 MiB`) `1,150.3 MiB` (`71.9×`, `L2=0`), `mini_multimodal` (`32 MiB`) `1,949.5 MiB` (`60.9×`, `37.6s = 0.85 MiB/s`, `L2=0`, `36/64` prose panel splices, `0/12` ALU, `lock<=4 = 0.444–0.460`). Full historical logs preserved at git tag `legacy-e34`.
-
----
-
-## VI. HOLONICS v2 (`ScaleHolon`) ARCHITECTURAL RESET MASTER PLAN (`2026-12-30`, Post-`legacy-e34`)
-
-> **Baseline Tag:** `legacy-e34` (`dcd13b941`). Clean architectural reset: (1) single `holon-state-1` format, (2) retire `durations()`/`release_text()` per `BoundaryDuality.lean` (`durations_violates_iia`), (3) archive `programs/face_read.c` (`5,530 L`) and promote the `4–32 MiB` Truth Suite (`< 10s`) with raw dumps and live ablations as the primary gate, and (4) execute deletion-first Phases `0 → 5` on clean branches off `main`.
-
-### VI.1 Autopsy Summary & Why the Additive Loop Ended (`legacy-e34 = dcd13b941`)
-1. **Signal vs. bloat:** `L1_LENT` (`+235 mb/B`) and `RES_A1_UPPER` (`+169..+215 mb/B`) carried ~95% of lift while `Registers` (`722 MB`), `Steps` (`138–314 MB`), and `figures` (`4,144 MB` RAM, `49.6s`/64 MiB) dominated cost.
-2. **Coherence & `L2` roots:** `panel.c` bypassed `live_pins` with non-zero training `remainder`; `resonance.c` reset `up_w_low >= 50%` at word boundaries; raw MNIST/Libri bytes entered text `L0`; `L2 = 0` due to `deep_most = 87` and high-fanout fee; `CoupledJoint` `bind_settled` latched prematurely on prose.
-3. **`durations()` retirement:** Machine-refuted by `BoundaryDuality.durations_violates_iia`; retired alongside `release_text()`/`simplex.card.c` in favor of unified `β = 1` `BoundaryDuality` (`clamped == free`).
-
-### VI.2 Target Architecture (`< 1.0×` State, High-Throughput GPU, Unified `ScaleHolon`)
-1. **`PortCodec` Isolation:** Symbolic (`BoundaryCutter`), Binary/Fixed-Radix (`CoupledJoint`), and Sensory (`Rings` + `Membrane` joined strictly at `L1/L2`, `0` pixel bytes in text `L0`).
-2. **Recursive `ScaleHolon` (`L0..L3`):** `ReturnQuotient` condensation + `semelparity` retirement so `L2`/`L3` grow natively on `4–32 MiB`; whole-unit/chord emission under non-resetting `PathWitness` basin wave and `PinStack` echo escape (`G_authored = 0`).
-3. **GPU-Resident Wave-Ring & Minimal-Width Packing:** Batched `UpperWave` ring buffer, `O(log r)` GPU face/edge merge, `card_zero`, zero-transfer retired unlay, concurrent `L0 Phase 2 || L1` and `L1 GPU || Hold`.
-
-### VI.3 Strict 5-Phase Execution Plan & Iron `4–32 MiB` Gate Rule
-**Iron Rule:** Zero runs `> 32 MiB` until Phases 1–4 pass every `4–32 MiB` Truth Suite check in `< 10s`; zero net-positive LoC patches; freeze speculative Lean additions until C23 realizes `ScaleHolon`, `ReturnQuotient`, and `PathWitness` end-to-end.
-- **Phase 0 (Baseline — DONE):** Tagged `legacy-e34` (`dcd13b941`), built public `4–32 MiB` Truth Suite (`bench_truth.py`), recorded `truth_legacy-e34.json` (`32M`: `1,949.5 MiB = 60.9×`, `37.6s`, `L2=0`, `36/64` splices, `0/12` ALU).
-- **Phase 1 (`PortCodec` & Deletion — DONE, `8bdf2cb6f`, `-10,954` LoC):** Archived `face_read.c`, unified `holon-state-1`, retired `durations()`/`release_text()`/`simplex.card.c`, split `ring.c` → `{rings,counters,steps}.c`, isolated sensory runs (`0` pixel bytes in `L0`, MNIST figures `-50.7×`), fixed `CoupledJoint` `bind_settled`.
-- **Phase 2 (`ScaleHolon` & State Economy — DONE, `e5e1bea8d`, `-125` LoC):** `ReturnQuotient` condensation, log `tube_key`, `simplex_reap_dead_ports`, minimal-width packing, `Hold.archive_room=1<<17`, whole-unit emission (`32M`: `31.58 MiB = 0.987×`, `18.47s`, `synergy 24/24`, `chiral_3 24/24`, `1/64` splices).
-- **Phase 3 (GPU Wave-Ring & `O(log r)` Merge — DONE, `8768bbbee`, `-7` LoC):** `UpperWave` FIFO ring, `hold_hear_places`, `card_zero`, zero-transfer unlay, `O(log r)` GPU face/edge merge (`gpu 16.8s→2.29s`), concurrent `L0||L1` and `L1||Hold` (`32M`: `13.85s`, `29.83 MiB = 0.932×`, `L2=14,552`, `L3=1,624`).
-- **Phase 4 (Unified Multi-Domain Re-Join & `AnsweredAct` — DONE, `15c7ebe3f`):** Fixed `TemplateLaw` (`b->pair` row-sum seps, `n_var_br>=2 && n_wit_br>=1`, `JointSchema.hits`, `select_bind_sym` non-standalone guard), `io_sparse_sizes` + sparse `Reach`, stratified `L2/L3` & live `no-lv2/lv3/basin` ablations (`32M` `truth_phase4.json`: `10.42s = 3.07 MiB/s`, `31.56 MiB = 0.986×`, `0 pixel_ports`, `synergy 24/24`, `chiral_3 24/24`, `compute_ab 5/5`, `MNIST 450/500`, `AnsweredAct` → `30/30` beam=1 oracle, `no-lv2 8/8`, `no-lv3 7/8`, `no-basin 8/8`).
-- **Phase 5 (Controlled Scaling `128M → 512M → 2048M` — DONE, `5201a17a3`, `library_lines=60912`, `library_literals=28`, `SIZE_CHECK over=0`, `OBLIGATION_CHECK ok=1`, `CONVERSIONS=83`, CPU==GPU==ASan/UBSan/LSan==TSan BIT-EXACT):**
-  - Fixed 3 scale-exposed multimodal bugs: symmetric sensory closing delimiter in `codec.c` (`LibriSpeech` `\x1e` framing → `0 pixel_ports`), binder-first `CoupledJoint` delimiter discovery + post-binder `rec_sep` reconciliation in `joint.c`, and O(1) suffix-punctuated clause projection (`trail_rest_sym`) in `resonance.c`/`pins.c` when `BoundaryCutter` leaves `.` glued on 60%-code corpora (`chiral_3 0/24 → 24/24`).
-  - **Receipt (`epoch3_scale/corpus`, RTX 4080 Super `sm_89`, `14m 29s` total hear = `2.36 MiB/s`, flat `5.1–5.5s` GPU/64M vs `8–9h` pre-reset):** State ratio **`0.5178×` (`66.3M` @ `128M`) → `0.3810×` (`195.1M` @ `512M`) → `0.2494×` (`510.8M` @ `2048M`, `504.3M` post-play)**; `0 pixel_ports` at all rungs (`Membrane` `28,765` seq vertices); `L0..L3` all live (`1.87M/502K/182K/12.2K`); blind `MNIST` **`461/500 (92.2%) → 471/500 (94.2%) → 479/500 (95.8%)`** (`160/160` drawn); **`synergy 24/24`**, **`chiral_3 24/24`**, **`compute_ab 5/10`**, **`AnsweredAct` → `30/30` oracle** (`pipe_xy/pipe_ab_unseen/nl_ab_unseen = 10/10` each) at all 3 rungs; monotonic held-out `confirm_world_mbpb` drops (`-443` to `-749 mb/B` across all 6 domains); live ablations `8/8` (`no-lv2/lv3/basin`; `confirm_splices 3/64 → 21/64` without basin).
-  - **Honest Remaining Limits:** Free prose/code fluency still fragments across topics/languages (`code_balanced 2/4` at `2048M`, `confirm_splices 3/64` pre-play); post-play `confirm_splices` jumped `3/64 → 21/64` at `2048M` (matching `no-basin`, signaling macro-basin collapse on `play` reweigh); host CPU (`15–21s`/64M) + `figures` (`20–23s`) bound throughput below `5 MiB/s`.
+### VI.4 Holonics v3 Circuitry & Compositional Coarse-Graining (Stages A → B1 → B2 → B3 → C — DONE on `main`)
+Replaced aggregate `bits/byte` metrics with the read-only `M1–M7` Circuitry Microscope across `4–16 MiB` (`mini_prose`, `mini_code`, `mini_mix4`) prior to any further `128M–2G` scaling:
+- **Stage A (`e52b05ad2` — Exact `BoundaryDuality` & Clean X-Ray):** Deleted broken `say_buf` bypass (`say_vs_clamp_TV` `30.2–54.8% → 0.0%`), fixed `Counters` empty-stack guard & `build_macro_basins`/`res_macro_locked`, removed fake `L2/L3` depth-1 floors, pruned dead fields (`-274` LoC).
+- **Stage B1 (`d2af84b54` — Live Quotient Fiber Lift & Zero-Self-Squaring Basins):** Strided `coset_m` across all `Hold` places (`forgets=false`), live `L1 → L2` surprise-threshold phrase coagulation, `p_coset_first`/`p_coset_prior` minimum-KL lift (`fiberLift_pythagorean`), single-chart basins (`gc_single_chart`), `idle_streak` anti-lock (`fork_res` `-94` to `-106 mb/fork`).
+- **Stage B2 (`919e6d7bf` — Recursive DtN Schur Scope Stack):** Added `simplex_visit_seq`, `Counters` `delim_role`, and interior-eliminated `scope_m` (`K + letter` portals: `DtNTubeTower.staged_elimination` + `Holon/Restriction.kron_exact`) with age-0 virtual close (`mini_code` `-11 mb/fork`, `c_loop alpha` `-27 mb`, `-622 mb` on `for (...) {`).
+- **Stage B3 (`c8012876e` — Unified Active-Scope Open-Class Slot Binding: Moves × Meetings):** `ResSlot` binds rare & unseen (`cnt == 0`) open-class identifiers/entities with online coset, left-anchor coset, scope depth, hits, and recency; open-class Pitman-Yor mass (`coset_members >= CHAR_BIT` minus closed members) gated strictly after closed-class moves (`after_move`); fixed `gc_dropout` abstention zeroing, mid-word `has_qcos` wipe, Age-0 channel reset, and repeat-byte anti-lock (`sym == prev_sym`).
+- **Stage C Verified Receipts (`c8012876e`, `library_lines=60898/60912`, `SIZE_CHECK over=0`, `OBLIGATION_CHECK ok=1`, `CONVERSIONS=83`, `TEST_TYPED_CHART ok`, CPU==GPU `sm_89`==ASan/UBSan/LSan==TSan bit-exact):**
+  - `M7` `fork_res_mb`: `mini_prose` `3535 → 3375` (`-120` vs `raw-l0`, `no-slots +55`), `mini_code` `3446 → 3178` (`-295` vs `raw-l0`; `no-coset +160`, `no-slots +109`, `no-basin +36`, `no-scope +6`), `mini_mix4` `3505 → 3215` (`-335` vs `raw-l0`; `no-coset +108`, `no-slots +77`, `no-basin +25`).
+  - `M2` 100%-unseen-variable alpha invariance: `mini_code py_fn` `orig=2467 / alpha=2477` (`10 mb`), `mini_mix4 c_loop` `orig=3048 / alpha=3052` (`4 mb`).
+  - `M6` persistence: `natural_var_swap` `0 → 56/22/14‰`, `natural_role_swap` `21 → 262‰`, `within_prose_topic` `60 → 195‰`, `scope_open_vs_closed(t63)` `725‰`.
+  - `truth_v3_stageC` (`mini_multimodal` `32M`): `10.09s (3.171 MiB/s)`, `30.94 MiB (0.967×)`, `0 pixel_ports`, `MNIST 450/500 (160/160 drawn)`, `synergy_24 24/24`, `chiral_3 24/24`, `compute_ab 5/5`, `AnsweredAct 30/30` oracle, `prose_splices 0/8`.
+  - **Honest Remaining Limits:** `L2` depth `>= 2` remains `0‰` on `4–16 MiB` (`L2` coagulates `4.2K–5.7K` real phrases, but phrase-of-phrase transitions stay sparse at `4–16M`); raw `β=1` `say` at `4–16M` still fragments under `~3.0 b/B` small-corpus entropy; `beam4` is `5/5` balanced (`mini_mix4`) / `4/4` (`mini_prose`) and on-topic, yet still loops prompt nouns over 160B and splices on `mini_mix4` Python (`~400 KiB` Python share in 10-language mix).
 
 ---
 
