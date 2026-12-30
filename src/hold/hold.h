@@ -252,13 +252,18 @@ static inline size_t hold_product(size_t a, size_t b, const char *what) {
 }
 
 static inline size_t hold_places(size_t n) { /* the binary places n uses */
+#if !defined(__NVPTX__) && (defined(__clang__) || defined(__GNUC__))
+    return n ? (size_t)(SPAN_PLACES - (size_t)__builtin_clzll((unsigned long long)n)) : 0;
+#else
     size_t k = 0;
     for (; n; n >>= 1) k++;
     return k;
+#endif
 }
 
 static inline size_t hold_lg(size_t n) { /* log2(n) to 2^-16 of a place, a place of the fraction a squaring; n not nought */
     size_t top = hold_places(n) - 1, half = SPAN_PLACES >> 1;
+    if (!(n & (n - 1))) return top << HOLD_FRACTION;
     size_t y = top >= half - 1 ? n >> (top - (half - 1)) : n << ((half - 1) - top), r = top << HOLD_FRACTION;
     for (size_t i = 0; i < HOLD_FRACTION; i++) {
         y = (y * y) >> (half - 1);

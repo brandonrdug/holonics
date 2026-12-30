@@ -568,8 +568,10 @@ typedef struct {
     size_t *seg, n_seg, seg_cap;     /* the stretch that ended at the last symbol heard here (NONE: none), till the tries learn it */
     bool seg_tail;                   /* true when unblind copied the trailing bound window of a long line into seg */
     Clean *undo;                     /* heard apart (own): each clean run as it was, the reveals not heard before, the ends then */
-    size_t n_undo, undo_cap, *news, n_news, news_cap, *news_off, news_off_cap, stood;
-    bool own;
+    size_t n_undo, undo_cap, *news, n_news, news_cap, *news_off, news_off_cap, stood, stood_skip, stood_bound;
+    bool own, stood_tail, line_bits_ok;
+    unsigned char *line_cnt;
+    size_t line_bits[1 << 1 << 1];
     Named_at *named;                 /* what the kept tries last named here: each place's histories are its own (one memory for
                                       * all 4,096 places was named anew at 2,781,912 of 2,789,812 askings, a place's at 871,401) */
     size_t n_named, named_cap;
@@ -603,7 +605,7 @@ typedef struct {
     size_t rest_sym;                   /* discovered record delimiter gating unblinded long-line tails (NONE = rate band) */
     bool *rest_mask;                   /* Stage 24.2: structural rest filter from settled Registers (NULL = unfiltered) */
     size_t rest_mask_n;
-    size_t ends;                       /* how many pairs have ended */
+    size_t ends, skip_gen;                       /* how many pairs have ended; flips whenever pair_skipped changes */
     Crew *crew;                        /* set by the caller: the cores a stretch's tries learn on, each its own (none: hers alone) */
     bool grows;                        /* set by the caller: its kinds are named as they are heard, past the kinds it was given (a
                                         * level's units), its columns laid again each time they double */

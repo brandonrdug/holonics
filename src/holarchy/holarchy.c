@@ -112,8 +112,31 @@ static size_t unit_of(const Holarchy *h, Level *L, size_t at) {
 /* ---- what level 1 lends down: the units it last heard, as the next symbols of the run level 0 is hearing ---------------------- */
 
 /* Unit u into the lending or out of it, w of it, on each run it begins with. */
+enum : size_t { SPELL_CACHE_SZ = (size_t)1 << (CHAR_BIT + (1 << 1)), SPELL_CACHE_LEN = (size_t)1 << (1 << (1 << 1)) };
+typedef struct {
+    size_t unit, gen, len;
+    unsigned char sym[SPELL_CACHE_LEN];
+} SpellSlot;
+typedef struct {
+    const Spelling *node_ptr;
+    size_t n_nodes, n_gone, n_units, n_unit_gone, epoch, gen;
+    SpellSlot slot[SPELL_CACHE_SZ];
+} SpellCache;
+static _Thread_local SpellCache e33_sc;
+
 static const size_t *unit_spell(const Holarchy *h, Scratch *sc, size_t u, size_t *stk, size_t stk_cap, size_t *out_len) {
     const Level *L = &h->lv[0];
+    if (e33_sc.node_ptr != L->runs.node || e33_sc.n_nodes != L->runs.n_nodes || e33_sc.n_gone != L->runs.n_gone ||
+        e33_sc.n_units != L->n_units || e33_sc.n_unit_gone != L->n_unit_gone || e33_sc.epoch != h->spelling_epoch) {
+        e33_sc.node_ptr = L->runs.node, e33_sc.n_nodes = L->runs.n_nodes, e33_sc.n_gone = L->runs.n_gone;
+        e33_sc.n_units = L->n_units, e33_sc.n_unit_gone = L->n_unit_gone, e33_sc.epoch = h->spelling_epoch;
+        if (!++e33_sc.gen) memset(e33_sc.slot, 0, sizeof e33_sc.slot), e33_sc.gen = 1;
+    }
+    SpellSlot *sl = &e33_sc.slot[u & (SPELL_CACHE_SZ - 1)];
+    if (sl->gen == e33_sc.gen && sl->unit == u && sl->len <= stk_cap) {
+        for (size_t i = 0; i < sl->len; i++) stk[i] = sl->sym[i];
+        return *out_len = sl->len, stk;
+    }
     size_t n = 0;
     for (size_t at = L->unit_node[u]; at; at = L->runs.node[at].parent) {
         if (n < stk_cap) stk[n++] = L->runs.node[at].sym;
@@ -121,6 +144,14 @@ static const size_t *unit_spell(const Holarchy *h, Scratch *sc, size_t u, size_t
     }
     if (n || !L->unit_node[u]) {
         for (size_t i = 0; i < (n >> 1); i++) { size_t tmp = stk[i]; stk[i] = stk[n - 1 - i]; stk[n - 1 - i] = tmp; }
+        if (n <= SPELL_CACHE_LEN) {
+            bool byte_ok = true;
+            for (size_t i = 0; i < n && byte_ok; i++) byte_ok = stk[i] < ((size_t)1 << CHAR_BIT);
+            if (byte_ok) {
+                sl->unit = u, sl->gen = e33_sc.gen, sl->len = n;
+                for (size_t i = 0; i < n; i++) sl->sym[i] = (unsigned char)stk[i];
+            }
+        }
         *out_len = n;
         return stk;
     }
@@ -154,13 +185,24 @@ static void lay(const Holarchy *h, Scratch *sc, Lending *g, size_t u, bool on) {
 
 static void lending_clear(Lending *g) {
     Runs *R = &g->runs;
+    bool use_flat = true;
     if (R->node_cap) {
+        if (R->flat_root && R->root_kid && R->root_cap) {
+            const Spelling *root = &R->node[0];
+            if (root->kid_len < (R->root_cap >> (1 << 1))) {
+                for (size_t i = 0; i < root->kid_len; i++) {
+                    size_t sym = R->node[R->kid[root->kid_off + i]].sym;
+                    if (sym < R->root_cap) R->root_kid[sym] = 0;
+                }
+            } else {
+                memset(R->root_kid, 0, R->root_cap * sizeof *R->root_kid);
+            }
+        }
         R->n_nodes = 1, R->n_kid = 0, R->n_gone = 0;
         R->node[0] = (Spelling){.parent = NONE, .sym = NONE, .n = 0};
-        if (R->root_kid && R->root_cap) memset(R->root_kid, 0, R->root_cap * sizeof *R->root_kid);
-        R->flat_root = true;
+        R->flat_root = use_flat;
     } else {
-        runs_free(R), runs_init(R, 0), R->flat_root = true;
+        runs_free(R), runs_init(R, 0), R->flat_root = use_flat;
     }
     g->at = 0, g->dead = 0, g->held = 0;
 }
@@ -1127,9 +1169,12 @@ static const size_t *heard_at(const Hold *t, size_t p, size_t *n) { /* the units
 
 static void heard_part(void *ctx, size_t core, size_t from, size_t to) {
     Moment *m = ctx;
+    const Holarchy *h = m->h;
+    Scratch *sc = &h->scratch[core];
     for (size_t i = from, n; i < to; i++) {
-        const size_t *seq = heard_at(&m->h->hold, m->place[i], &n);
-        lend_heard(m->h, &m->h->scratch[core], &m->h->places[m->place[i]], seq, n);
+        if (i + 1 < to) __builtin_prefetch(&h->places[m->place[i + 1]], 0, 1);
+        const size_t *seq = heard_at(&h->hold, m->place[i], &n);
+        lend_heard(h, sc, &h->places[m->place[i]], seq, n);
     }
 }
 
@@ -3080,6 +3125,19 @@ static bool same_letters(const Reach *g, const size_t *a, const size_t *b) {
  * any number of introductory units. Where an earlier stretch and the
  * current one share a register, read the contacts crossing that anchor.
  * The complete unit on the right is revealed only after the nomination. */
+static _Thread_local size_t e33_lg_tbl[(size_t)1 << CHAR_BIT];
+static _Thread_local bool e33_lg_ready;
+static inline size_t e33_hold_lg(size_t n) {
+    if (n - 1 < ((size_t)1 << CHAR_BIT)) {
+        if (!e33_lg_ready) {
+            for (size_t i = 1; i <= ((size_t)1 << CHAR_BIT); i++) e33_lg_tbl[i - 1] = hold_lg(i);
+            e33_lg_ready = true;
+        }
+        return e33_lg_tbl[n - 1];
+    }
+    return hold_lg(n);
+}
+
 static Overlap matched_log(const Registers *r, Reach *g, PreUnit **pu, size_t *n_pu, size_t *pu_cap) {
     if (n_pu) *n_pu = 0;
     size_t ns = g->stretch.n, cur = g->stretch.at[ns - 1], end = g->regs.n / REG;
@@ -3110,14 +3168,14 @@ static Overlap matched_log(const Registers *r, Reach *g, PreUnit **pu, size_t *n
                 bool seen = a[REG_UNIT] != NONE || (node != NONE && node < r->unit_cap &&
                     (r->unit_seen[node] || bf_has(&r->previous,node) || bf_has(&r->connectors,node)));
                 u = seen ? node : NONE;
-                lg = hold_lg(unit_count(r,u)+1);
+                lg = e33_hold_lg(unit_count(r,u)+1);
                 if (node != NONE) {
                     *pu = room_for(*pu,pu_cap,*n_pu+1,sizeof **pu);
                     (*pu)[(*n_pu)++] = (PreUnit){node,lg,seen};
                 }
             } else {
                 u = a[REG_UNIT] != NONE ? a[REG_UNIT] : unit_of_letters(r,g->hist.at+a[REG_AT],a[REG_LEN]);
-                lg = hold_lg(unit_count(r,u)+1);
+                lg = e33_hold_lg(unit_count(r,u)+1);
             }
             shared++, weight += lg;
         }
@@ -3134,10 +3192,18 @@ static Overlap matched_log(const Registers *r, Reach *g, PreUnit **pu, size_t *n
 
 static Overlap matched(Registers *r, Reach *g) { return matched_log(r,g,NULL,NULL,NULL); }
 
+static inline size_t e33_exp_rate(size_t hits, size_t n) {
+    size_t unit = (size_t)1 << HOLD_FRACTION, prior = unit >> 1;
+    if (hits < ((size_t)1 << (SPAN_PLACES - HOLD_FRACTION - 1)) && n < ((size_t)1 << (SPAN_PLACES - 1))) {
+        size_t q = (hits * unit + prior + prior) / (n + 1 + 1);
+        return q ? q : 1;
+    }
+    return exposure_rate(hits, n);
+}
 static bool matched_valid(const Registers *r, const PreUnit *pu, size_t n) {
     for (size_t i = 0; i < n; i++) {
         if (pu[i].seen) {
-            if (hold_lg(unit_count(r,pu[i].u)+1) != pu[i].lg) return false;
+            if (e33_hold_lg(unit_count(r,pu[i].u)+1) != pu[i].lg) return false;
         } else if (pu[i].u < r->unit_cap && r->unit_seen[pu[i].u]) return false;
     }
     return true;
@@ -3184,7 +3250,7 @@ static size_t cross_path(const Registers *r, const size_t *a, size_t cue, size_t
         Tube t = r->rates[at];
         size_t n = t.carried + t.missed;
         if (n > hold_places(n)) {
-            chance = exposure_rate(t.carried,n);
+            chance = e33_exp_rate(t.carried,n);
             if (paid) *paid = (Contact){i+1,t};
         }
     }
@@ -3213,7 +3279,7 @@ static size_t neighbourhood_along(Registers *r, const size_t *a, size_t cue, siz
             Tube t = r->rates[at];
             size_t n = t.carried + t.missed;
             if (n > hold_places(n)) {
-                chance = exposure_rate(t.carried,n);
+                chance = e33_exp_rate(t.carried,n);
                 if (paid) *paid = (Contact){i+1,t};
             }
         }
@@ -3423,18 +3489,45 @@ static void crossing_along(Registers *r, Reach *g, Overlap o, size_t from, size_
     size_t cue = acquaintance(r,g->last);
     bool use_pc = pc != NULL && cue == pre_cue;
     if (use_pc) {
+        size_t ca_stk[SPAN_PLACES], *ca = n_pc <= SPAN_PLACES ? ca_stk : nought(n_pc, sizeof *ca), best_ca = NONE;
         for (size_t idx = 0; idx < n_pc; idx++) {
             size_t k = pc[idx].k;
             const size_t *a = reg_at(g,k);
             Contact here = {0};
-            const PreCross *p = contact_after(r,a) == pc[idx].after ? &pc[idx] : NULL;
+            size_t caf = contact_after(r,a);
+            ca[idx] = caf;
+            const PreCross *p = caf == pc[idx].after ? &pc[idx] : NULL;
             size_t chance = neighbourhood_along(r,a,cue,age,NONE,&here,p ? p->nodes : NULL,p ? p->n_nodes : 0);
             if (!learn && r->traced) {
                 fprintf(stderr, "CONTACT %s role=%zu span=%zu+%zu after=%zu before=%zu cue=%zu age=%zu strength=%zu\n",
-                        r->traced,k,a[REG_AT],a[REG_LEN],a[REG_LEFT],contact_after(r,a),cue,o.age,chance);
+                        r->traced,k,a[REG_AT],a[REG_LEN],a[REG_LEFT],caf,cue,o.age,chance);
             }
             free_count++;
-            if (best == NONE || chance > strength) best = k, strength = chance, paid = here;
+            if (best == NONE || chance > strength) best = k, strength = chance, paid = here, best_ca = caf;
+        }
+        if (!learn) {
+            if (ca != ca_stk) free(ca);
+        } else {
+            /* preserve ca for learn loop below via block scope */
+            if (best != NONE) {
+                const size_t *a = reg_at(g,best);
+                size_t after = best_ca, sp = hold_places(strength);
+                size_t address[ROLE_FIELDS] = {age, a[REG_OPEN], sp, best < o.pivot,
+                                    hold_places(o.shared), hold_places(free_count), after, cue};
+                size_t hit = (size_t)equals_next(g,a,from,length), depth;
+                bool use_role = role_nodes != NULL && cue == pre_cue && best == pre_best && sp == pre_sp && after == pre_after;
+                size_t p = exposure_along(&r->role, address, ROLE_FIELDS, hit, &depth, use_role ? role_nodes : NULL, use_role ? n_role_nodes : 0, r->snap_role_n);
+                if (r->review && strength) p = reviewed(&r->check_role,strength,p,hit);
+                if (r->exchange_rule != NO_EXCHANGE) { size_t choice = NONE; (void)reciprocal(r,g,o,from,length,cue,age,&choice); }
+                if (r->paths) linking(r,g,o,from,length);
+                for (size_t idx = 0; idx < n_pc; idx++) {
+                    const size_t *b = reg_at(g, pc[idx].k);
+                    const PreCross *pr = ca[idx] == pc[idx].after ? &pc[idx] : NULL;
+                    (void)neighbourhood_along(r,b,cue,age,equals_next(g,b,from,length),NULL,pr ? pr->nodes : NULL,pr ? pr->n_nodes : 0);
+                }
+            }
+            if (ca != ca_stk) free(ca);
+            return;
         }
     } else {
         for (size_t k = o.from; k < o.to; k++) {
@@ -3535,7 +3628,8 @@ static void unit_ends(Registers *r, Reach *g, bool learn) {
     g->pending = g->regs.n / REG;
     if (g->composed) bf_set(&g->own,g->pending);
     size_t reg[REG] = {start, n, role, g->last, u, NONE, g->open > 0, false, g->units, NONE};
-    for (size_t i = 0; i < REG; i++) row_put(&g->regs, reg[i]);
+    g->regs.at = room_for(g->regs.at, &g->regs.cap, g->regs.n + REG, sizeof *g->regs.at);
+    memcpy(g->regs.at + g->regs.n, reg, sizeof reg), g->regs.n += REG;
     g->last = u != NONE ? r->kinds + u : WEFT; /* a register, its own unit as the hub the next one follows (one weft mark for every
                                                 * register left the name rows of code 1 of 4 on the 14.2 MB world, 2 with this) */
 }
@@ -3566,7 +3660,7 @@ static size_t classed(const Registers *r, size_t x) {
     return c != NONE ? WEFT - 1 - c : x;
 }
 
-enum { EDGE_BORN_MASK = (1 << (HOLD_FRACTION - 1 - 1 - 1 - 1)) - 1 };
+enum { EDGE_BORN_MASK = (1 << (HOLD_FRACTION)) - 1 };
 
 /* A stretch's registers against the one before's, into a tree of edges (its units' or, by_class, their classes'). */
 static void edges_learned(Registers *r, Reach *g, Runs *edges, Row *tally, bool by_class, size_t from, size_t end) {
@@ -3586,7 +3680,8 @@ static void edges_learned(Registers *r, Reach *g, Runs *edges, Row *tally, bool 
                 if (before == NONE)
                     for (size_t j = before = 0; j < EDGE_KEYS - 1; j++) before = runs_child(edges, before, key[j], NONE);
                 e = edge_made_in(edges, tally, before, last);
-                if (r->snap_apart && edges == &r->edges && edges->n_nodes > was) bf_set(&r->edge_born, last & EDGE_BORN_MASK);
+                if (r->snap_apart && edges == &r->edges && edges->n_nodes > was)
+                    bf_set(&r->edge_born, (key[0] ^ (last << CHAR_BIT) ^ (last >> CHAR_BIT)) & EDGE_BORN_MASK);
             } else continue;
             size_t h_was = tally->at[e << 1], t_was = tally->at[(e << 1) + 1];
             bool maj_was = h_was && h_was + h_was > t_was;
@@ -3767,7 +3862,8 @@ static void choose_begun(Reach *g) {
         for (size_t i = 0; i < g->begun.n; i += 1 + 1 + 1 + 1) {
             const size_t *a = reg_at(g, g->begun.at[i]), m = g->begun_n;
             if (a[REG_LEN] <= n || memcmp(g->hist.at + a[REG_AT] + m, g->hist.at + g->from + m, (n - m) * sizeof *g->hist.at)) continue;
-            memmove(g->begun.at + kept, g->begun.at + i, (1 + 1 + 1 + 1) * sizeof *g->begun.at), kept += 1 + 1 + 1 + 1;
+            if (kept != i) memmove(g->begun.at + kept, g->begun.at + i, (1 + 1 + 1 + 1) * sizeof *g->begun.at);
+            kept += 1 + 1 + 1 + 1;
         }
         g->begun.n = kept;
     }
@@ -3790,8 +3886,12 @@ static void choose(Registers *r, Reach *g) {
     bool use_pre = g->pre.active && g->pre.has_nom_o && matched_valid(r, g->pre.nom_u, g->pre.n_nom_u);
     Overlap o = use_pre ? g->pre.nom_o : matched(r, g);
     if (o.from == NONE) return;
+    bool same_o = use_pre || (g->pre.active && g->pre.has_nom_o &&
+                              o.from == g->pre.nom_o.from && o.to == g->pre.nom_o.to &&
+                              o.shared == g->pre.nom_o.shared && o.age == g->pre.nom_o.age &&
+                              o.pivot == g->pre.nom_o.pivot && o.heard == g->pre.nom_o.heard);
     if (r->anchor) {
-        if (use_pre && g->pre.has_nom_cross)
+        if (same_o && g->pre.has_nom_cross)
             crossing_along(r, g, o, NONE, 0, g->pre.nom_c, g->pre.n_nom_c, g->pre.nom_cue,
                            g->pre.nom_role_best, g->pre.nom_role_sp, g->pre.nom_role_after,
                            g->pre.nom_role_nodes, g->pre.n_nom_role_nodes);
@@ -3800,19 +3900,22 @@ static void choose(Registers *r, Reach *g) {
     }
     size_t pick = NONE, ph = 0, pt = 0;
     bool after = g->last < r->kinds ? is_bracket(r, g->last, 1) : g->last != START && g->last != WEFT;
-    bool use_e = use_pre && g->pre.has_nom_edges;
-    bool check_born = r->edges.n_nodes > r->snap_edges_n && bf_has(&r->edge_born, g->last & EDGE_BORN_MASK);
+    bool use_e = same_o && g->pre.has_nom_edges;
+    bool check_born = r->edges.n_nodes > r->snap_edges_n;
+    bool use_class = r->class_of && r->cedges.n_nodes > 1 && !(r->class_of == holarchy_unit_coset && r->h && r->h->cosets.n_cosets <= 1);
     if (use_e) {
         for (size_t idx = 0; idx < g->pre.n_nom_e; idx++) {
+            if (idx + 1 < g->pre.n_nom_e && g->pre.nom_e[idx + 1].e != NONE)
+                __builtin_prefetch(&r->tally.at[g->pre.nom_e[idx + 1].e << 1], 0, 1);
             size_t k = g->pre.nom_e[idx].k;
             const size_t *a = reg_at(g, k);
             size_t e = g->pre.nom_e[idx].e, h = 0, t = 0;
-            if (e == NONE && check_born) {
+            if (e == NONE && check_born && bf_has(&r->edge_born, (a[REG_LEFT] ^ (g->last << CHAR_BIT) ^ (g->last >> CHAR_BIT)) & EDGE_BORN_MASK)) {
                 size_t key[EDGE_KEYS] = {g->last, a[REG_LEFT], a[REG_RIGHT], (a[REG_ROLE] == 0) | (a[REG_OPEN] << 1)};
                 e = edge_of(r, key);
             }
             if (e != NONE) h = r->tally.at[e << 1], t = r->tally.at[(e << 1) + 1];
-            if (!h && r->class_of) {
+            if (!h && use_class) {
                 size_t ck[EDGE_KEYS] = {classed(r, g->last), classed(r, a[REG_LEFT]), classed(r, a[REG_RIGHT]), (a[REG_ROLE] == 0) | (a[REG_OPEN] << 1)};
                 size_t ce = edge_in(&r->cedges, ck);
                 if (ce != NONE) h = r->ctally.at[ce << 1], t = r->ctally.at[(ce << 1) + 1];
@@ -3826,7 +3929,7 @@ static void choose(Registers *r, Reach *g) {
             if (!available(g,a)) continue;
             size_t key[EDGE_KEYS] = {g->last, a[REG_LEFT], a[REG_RIGHT], (a[REG_ROLE] == 0) | (a[REG_OPEN] << 1)}, e = edge_of(r, key), h = 0, t = 0;
             if (e != NONE) h = r->tally.at[e << 1], t = r->tally.at[(e << 1) + 1];
-            if (!h && r->class_of) { /* never hit by its units: by their classes */
+            if (!h && use_class) { /* never hit by its units: by their classes */
                 size_t ck[EDGE_KEYS] = {classed(r, key[0]), classed(r, key[1]), classed(r, key[1 + 1]), key[1 + 1 + 1]}, ce = edge_in(&r->cedges, ck);
                 if (ce != NONE) h = r->ctally.at[ce << 1], t = r->ctally.at[(ce << 1) + 1];
             }
@@ -3858,7 +3961,7 @@ static bool second_returns(const Registers *r, Reach *g, size_t first, size_t v)
         if (!available(g, a)) continue;
         size_t key[EDGE_KEYS] = {v, a[REG_LEFT], a[REG_RIGHT], (a[REG_ROLE] == 0) | (a[REG_OPEN] << 1)}, e = edge_of(r, key), h = 0, t = 0;
         if (e != NONE) h = r->tally.at[e << 1], t = r->tally.at[(e << 1) + 1];
-        if (!h && r->class_of) {
+        if (!h && r->class_of && r->cedges.n_nodes > 1 && !(r->class_of == holarchy_unit_coset && r->h && r->h->cosets.n_cosets <= 1)) {
             size_t ck[EDGE_KEYS] = {classed(r, key[0]), classed(r, key[1]), classed(r, key[1 + 1]), key[1 + 1 + 1]}, ce = edge_in(&r->cedges, ck);
             if (ce != NONE) h = r->ctally.at[ce << 1], t = r->ctally.at[(ce << 1) + 1];
         }
@@ -3877,7 +3980,8 @@ static void best_second(const Registers *r, Reach *g, size_t first, const Spelli
             if (!available(g, a)) continue;
             size_t fl = (a[REG_ROLE] == 0) | (a[REG_OPEN] << 1);
             size_t eb = edge_before(&r->edges, a[REG_LEFT], a[REG_RIGHT], fl);
-            size_t cb = r->class_of ? edge_before(&r->cedges, classed(r, a[REG_LEFT]), classed(r, a[REG_RIGHT]), fl) : NONE;
+            size_t cb = r->class_of && r->cedges.n_nodes > 1 && !(r->class_of == holarchy_unit_coset && r->h && r->h->cosets.n_cosets <= 1)
+                      ? edge_before(&r->cedges, classed(r, a[REG_LEFT]), classed(r, a[REG_RIGHT]), fl) : NONE;
             if (eb != NONE || cb != NONE) be[n_bef] = eb, bc[n_bef] = cb, n_bef++;
         }
     }
@@ -4174,7 +4278,7 @@ static bool pre_crossing(const Registers *r, Reach *g, Overlap o, PreCross **pc,
         if (k >= r->role.room) break;
         const Distinction *d = r->role.by + k;
         bool keep = !i || d->open;
-        if (keep) rate = exposure_rate(d->hits,d->n), depth = i;
+        if (keep) rate = e33_exp_rate(d->hits,d->n), depth = i;
         if (i && !d->clock.tick) break;
     }
     size_t p = rate;
@@ -4201,6 +4305,10 @@ static void registers_hear_at(void *self, size_t n, const size_t *place, const s
     Registers *r = self;
     (void)n;
     if (!r->snap_apart) return;
+    enum : size_t { C_GRID = (size_t)1 << CHAR_BIT, C_MASK = C_GRID - 1 };
+    size_t lcnt[C_GRID] = {0}, lpair_k[C_GRID], lpair_v[C_GRID] = {0}, ltri_k[C_GRID], ltri_v[C_GRID] = {0};
+    bool batch = r->snap_count && r->kinds <= C_GRID;
+    size_t K_cnt = r->kinds;
     for (size_t i = from; i < to; i++) {
         Reach *g = &r->reach[place[i]];
         size_t s = sym[i];
@@ -4258,7 +4366,7 @@ static void registers_hear_at(void *self, size_t n, const size_t *place, const s
                                     pr->nom_e = room_for(pr->nom_e, &pr->nom_e_cap, cnt + 1, sizeof *pr->nom_e);
                                     pr->nom_e[cnt++] = (PreEdge){k, e};
                                     if (e != NONE) h = r->tally.at[e << 1], t = r->tally.at[(e << 1) + 1];
-                                    if (!h && r->class_of) {
+                                    if (!h && r->class_of && r->cedges.n_nodes > 1 && !(r->class_of == holarchy_unit_coset && r->h && r->h->cosets.n_cosets <= 1)) {
                                         size_t ck[EDGE_KEYS] = {classed(r, key[0]), classed(r, key[1]), classed(r, key[1 + 1]), key[1 + 1 + 1]}, ce = edge_in(&r->cedges, ck);
                                         if (ce != NONE) h = r->ctally.at[ce << 1], t = r->ctally.at[(ce << 1) + 1];
                                     }
@@ -4296,13 +4404,27 @@ static void registers_hear_at(void *self, size_t n, const size_t *place, const s
         }
         if (s - r->others < r->n_others || s >= r->kinds) continue;
         if (r->snap_count && r->seen_sym[s]) {
-            size_t K = r->kinds;
-            if (g->y1 != NONE) {
-                __atomic_fetch_add(&r->pair[g->y1 * K + s], 1, __ATOMIC_RELAXED);
-                if (g->y2 != NONE)
-                    __atomic_fetch_add(&r->tri[(g->y2 * K + g->y1) * K + s], 1, __ATOMIC_RELAXED);
+            if (batch) {
+                if (g->y1 != NONE) {
+                    size_t pk = g->y1 * K_cnt + s, ps = (pk ^ (pk >> CHAR_BIT)) & C_MASK;
+                    if (lpair_v[ps] && lpair_k[ps] != pk) __atomic_fetch_add(&r->pair[lpair_k[ps]], lpair_v[ps], __ATOMIC_RELAXED), lpair_v[ps] = 0;
+                    lpair_k[ps] = pk, lpair_v[ps]++;
+                    if (g->y2 != NONE) {
+                        size_t tk = (g->y2 * K_cnt + g->y1) * K_cnt + s, ts = (tk ^ (tk >> CHAR_BIT) ^ (tk >> (CHAR_BIT << 1))) & C_MASK;
+                        if (ltri_v[ts] && ltri_k[ts] != tk) __atomic_fetch_add(&r->tri[ltri_k[ts]], ltri_v[ts], __ATOMIC_RELAXED), ltri_v[ts] = 0;
+                        ltri_k[ts] = tk, ltri_v[ts]++;
+                    }
+                }
+                lcnt[s]++;
+            } else {
+                size_t K = r->kinds;
+                if (g->y1 != NONE) {
+                    __atomic_fetch_add(&r->pair[g->y1 * K + s], 1, __ATOMIC_RELAXED);
+                    if (g->y2 != NONE)
+                        __atomic_fetch_add(&r->tri[(g->y2 * K + g->y1) * K + s], 1, __ATOMIC_RELAXED);
+                }
+                __atomic_fetch_add(&r->count[s], 1, __ATOMIC_RELAXED);
             }
-            __atomic_fetch_add(&r->count[s], 1, __ATOMIC_RELAXED);
             pr->counted_done = true;
             /* Stage 22.A / Stage 28: Exact bit-identical laminar host fast-path.
              * Handles three zero-global-mutation per-place cases on worker cores so serial commit
@@ -4362,6 +4484,14 @@ static void registers_hear_at(void *self, size_t n, const size_t *place, const s
             }
         }
     }
+    if (batch) {
+        for (size_t q = 0; q < K_cnt; q++)
+            if (lcnt[q]) __atomic_fetch_add(&r->count[q], lcnt[q], __ATOMIC_RELAXED);
+        for (size_t q = 0; q < C_GRID; q++) {
+            if (lpair_v[q]) __atomic_fetch_add(&r->pair[lpair_k[q]], lpair_v[q], __ATOMIC_RELAXED);
+            if (ltri_v[q]) __atomic_fetch_add(&r->tri[ltri_k[q]], ltri_v[q], __ATOMIC_RELAXED);
+        }
+    }
 }
 
 static void registers_hear(void *self, size_t sym) { bound_heard(self, sym, true,false); }
@@ -4382,6 +4512,12 @@ static void registers_hear_rest_all(void *self, size_t n, const size_t *place, c
     Registers *r = self;
     r->laminar_total += n;
     for (size_t i = 0; i < n; i++) {
+        if (i + 1 < n && place[i + 1] < r->n_reach) {
+            const Reach *ng = &r->reach[place[i + 1]];
+            __builtin_prefetch(ng, 0, 1);
+            if (ng->pre.active && ng->pre.has_end_node && ng->pre.end_node != NONE && ng->pre.end_node < r->unit_cap)
+                __builtin_prefetch(&r->unit_n[ng->pre.end_node], 1, 1);
+        }
         size_t pl = place[i];
         if (pl < r->n_reach && r->reach[pl].pre.laminar_done) {
             r->reach[pl].pre.laminar_done = false;
