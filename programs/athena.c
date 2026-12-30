@@ -338,7 +338,7 @@ static void run_ask(const char *dir, const char *panel, int argc, char **argv) {
     static Athena a;
     Panel p = {.rows = panel, .gauged = "prose,world,fresh,dialogue,code,theory,science,logic,math,transcript,harness,acts,wiki,books",
                .asks = 16, .prices = true, .choices = true};
-    bool no_lv2 = false, no_lv3 = false, no_basin = false;
+    bool no_lv2 = false, no_lv3 = false, no_basin = false, no_shape = false;
     for (int i = 0; i < argc; i++)
         if (!strncmp(argv[i], "shown=", 6) && strrchr(argv[i], ':') && p.shown[0] && !p.shown[1])
             p.shown[1] = argv[i] + 6, p.shown_n[1] = strtoull(strrchr(argv[i], ':') + 1, NULL, 10), *strrchr(argv[i], ':') = 0;
@@ -353,11 +353,13 @@ static void run_ask(const char *dir, const char *panel, int argc, char **argv) {
         else if (!strcmp(argv[i], "no-lv2")) no_lv2 = true;
         else if (!strcmp(argv[i], "no-lv3")) no_lv3 = true;
         else if (!strcmp(argv[i], "no-basin")) no_basin = true;
+        else if (!strcmp(argv[i], "no-shape") || !strcmp(argv[i], "--ablate-shape")) no_shape = true;
         else fprintf(stderr, "athena: a question not known: %s\n", argv[i]), exit(1);
     p.taught = p.shown[0] && !p.shown[1] && !p.judge;
     RuntimeCap rc = {0};
     made(&a, hw_made(&rc)), a.st.reading = !p.taught, read_state(&a, dir);
     a.h.res.ablate_lv2 = no_lv2, a.h.res.ablate_lv3 = no_lv3, a.h.res.ablate_basin = no_basin;
+    a.shape.ablate_shape = no_shape;
     size_t held = resident_mb(), whole = rc.host_budget_mb;
     size_t child = held/8 > 1024 ? held/8 : 1024;
     size_t fit = held < whole ? (whole-held)/child : 0;
@@ -402,10 +404,11 @@ static void said_beam(Athena *a, const char *prompt, size_t n, size_t k_beam, FI
 static void said(Athena *a, const char *prompt, size_t n, FILE *out) { said_beam(a, prompt, n, 0, out); }
 
 static void run_say(const char *dir, const char *prompt, size_t n, size_t k_beam,
-                    bool no_lv2, bool no_lv3, bool no_basin) {
+                    bool no_lv2, bool no_lv3, bool no_basin, bool no_shape) {
     static Athena a;
     made(&a, hw_made(NULL)), a.st.reading = true, read_state(&a, dir);
     a.h.res.ablate_lv2 = no_lv2, a.h.res.ablate_lv3 = no_lv3, a.h.res.ablate_basin = no_basin;
+    a.shape.ablate_shape = no_shape;
     if (prompt) said_beam(&a, prompt, n, k_beam, stdout), putchar('\n');
     else {
         char *line = NULL;
@@ -577,14 +580,17 @@ static void run_status(const char *dir) {
     if (a.h.cosets.n_cosets)
         printf("cosets: %zu leaves, %zu anchors, %zu units mapped, surplus %zu (Q16 bits)\n",
                a.h.cosets.n_cosets, a.h.cosets.n_anchors, a.h.cosets.n_units, a.h.cosets.surplus_q16);
-    printf("joint: frames=%zu laws_perm=%zu laws_alu=%zu laws_action=%zu laws_tmpl=%zu hits=%zu tries=%zu\n",
-           a.joint.frames, a.joint.laws_perm, a.joint.laws_alu, a.joint.laws_action, a.joint.laws_tmpl,
-           a.joint.hits, a.joint.tries);
+    const ShapeTelemetry *st = &a.shape.tel;
+    size_t id_match_pm = (st->shape_id_match_q16 * 1000u) >> HOLD_FRACTION;
+    printf("shape: codecs=%zu canon=%zu merged=%zu/%zu id_match_pm=%zu sq_def_q16=%zu smith_gcd=%zu wiggles=%zu cut_open=%zu/%zu hits=%zu/%zu\n",
+           st->n_codecs_bound, st->n_canon_laws, st->n_merged_pairs, st->n_equiv_probes,
+           id_match_pm, st->sq_defect_q16, st->smith_minor_gcd, st->wiggles_separated,
+           st->cut_open_hit, st->cut_open_try, a.shape.hits, a.shape.tries);
     printf("entrances: %zu distinctions, peak %zu\n", a.entrances.rate.address.n_nodes, a.entrances.peak);
-    printf("organs: codec sym=%zu sen=%zu bin=%zu rings_frames=%zu counters_syms=%zu binder_cuts=%zu steps=%zu joint=%zu l2=%zu l3=%zu\n",
+    printf("organs: codec sym=%zu sen=%zu bin=%zu rings_frames=%zu counters_syms=%zu binder_cuts=%zu steps=%zu shape=%zu l2=%zu l3=%zu\n",
            a.organs.codec_bytes[CODEC_SYMBOLIC], a.organs.codec_bytes[CODEC_SENSORY], a.organs.codec_bytes[CODEC_BINARY],
            a.organs.rings_frames, a.organs.counters_syms, a.organs.binder_cuts,
-           a.organs.steps_seen, a.organs.joint_seen, a.organs.l2_closed, a.organs.l3_closed);
+           a.organs.steps_seen, a.organs.shape_seen, a.organs.l2_closed, a.organs.l3_closed);
     printf("binder: its separators (* a rest):");
     for (size_t x = 0; a.reg.sep && x < a.reg.kinds; x++)
         if (a.reg.sep[x]) printf(" "), symbol_out(x), printf("%s", a.reg.rest && a.reg.rest[x] ? "*" : "");
@@ -900,17 +906,18 @@ int main(int argc, char **argv) {
     else if (argc >= 4 && !strcmp(argv[1], "ask")) run_ask(argv[2], argv[3], argc - 4, argv + 4);
     else if (argc >= 3 && argc <= 9 && !strcmp(argv[1], "say")) {
         size_t k_beam = 0, n_say = 64;
-        bool no_lv2 = false, no_lv3 = false, no_basin = false;
+        bool no_lv2 = false, no_lv3 = false, no_basin = false, no_shape = false;
         const char *pr = NULL;
         for (int i = 3; i < argc; i++) {
             if (!strncmp(argv[i], "beam=", 5)) k_beam = strtoull(argv[i] + 5, NULL, 10);
             else if (!strcmp(argv[i], "no-lv2")) no_lv2 = true;
             else if (!strcmp(argv[i], "no-lv3")) no_lv3 = true;
             else if (!strcmp(argv[i], "no-basin")) no_basin = true;
+            else if (!strcmp(argv[i], "no-shape") || !strcmp(argv[i], "--ablate-shape")) no_shape = true;
             else if (!pr) pr = argv[i];
             else n_say = strtoull(argv[i], NULL, 10);
         }
-        run_say(argv[2], pr, n_say, k_beam, no_lv2, no_lv3, no_basin);
+        run_say(argv[2], pr, n_say, k_beam, no_lv2, no_lv3, no_basin, no_shape);
     }
     else if (argc >= 4 && argc <= 7 && !strcmp(argv[1], "play")) {
         size_t k_c = 4, m_r = 64;

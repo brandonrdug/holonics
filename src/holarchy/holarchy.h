@@ -81,7 +81,8 @@ struct Registers;
 typedef struct {
     bool live, any, was_any;
     size_t kinds, space, was_space;
-    bool rest[(size_t)1 << CHAR_BIT], was_rest[(size_t)1 << CHAR_BIT], sep[(size_t)1 << CHAR_BIT], bracket[(size_t)1 << CHAR_BIT];
+    bool rest[(size_t)1 << CHAR_BIT], was_rest[(size_t)1 << CHAR_BIT], sep[(size_t)1 << CHAR_BIT];
+    size_t bracket[(size_t)1 << CHAR_BIT];
 } BinderSnap;
 
 typedef struct Holarchy {

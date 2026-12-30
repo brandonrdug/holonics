@@ -56,7 +56,9 @@ static bool athena_mem_rest(const void *ctx, size_t sym) {
     const Athena *a = ctx;
     if (a->mem_snap_live) return sym < OCTETS ? a->mem_rest_snap[sym] : false;
     if (a->reg.settled) return athena_is_learned_rest(a, sym);
-    return a->line ? sym == a->line : sym == (size_t)'\n';
+    if (a->line) return sym == a->line;
+    size_t bc_rest = shape_primary_rec_sep(&a->shape);
+    return bc_rest != NONE && sym == bc_rest;
 }
 
 static bool athena_mem_sep(const void *ctx, size_t sym) {
@@ -67,7 +69,36 @@ static bool athena_mem_sep(const void *ctx, size_t sym) {
         if (a->h.n_cut0 && sym < a->h.n_cut0 && a->h.cut0[sym] != CUT_FREE) return a->h.cut0[sym] == CUT_SEP;
         if (a->reg.sep && sym < a->reg.kinds) return a->reg.sep[sym];
     }
-    return a->line ? sym == a->line : (!a->reg.settled && sym == (size_t)' ');
+    if (a->line) return sym == a->line;
+    size_t bc_sep = shape_primary_tok_sep(&a->shape);
+    return bc_sep != NONE && sym == bc_sep;
+}
+
+static size_t res_bridge_count(const void *ctx) {
+    const Holarchy *h = ctx;
+    return h ? h->res.n_slots : 0;
+}
+static bool res_bridge_get(const void *ctx, size_t idx, size_t *unit_out, size_t *cid_out, size_t *depth_out) {
+    const Holarchy *h = ctx;
+    if (!h || idx >= h->res.n_slots) return false;
+    const ResSlot *sl = &h->res.slots[idx];
+    if (unit_out) *unit_out = sl->unit;
+    if (cid_out) *cid_out = sl->cid;
+    if (depth_out) *depth_out = sl->depth;
+    return true;
+}
+static void res_bridge_bind(void *ctx, size_t unit, size_t cid, size_t depth) {
+    Holarchy *h = ctx;
+    if (!h) return;
+    FiberedResonance *r = &h->res;
+    for (size_t i = 0; i < r->n_slots; i++)
+        if (r->slots[i].unit == unit) {
+            r->slots[i].cid = cid, r->slots[i].depth = depth, r->slots[i].hits++, r->slots[i].last_ep = r->slot_clock;
+            return;
+        }
+    size_t cap = SPAN_PLACES >> 1;
+    size_t sl = r->n_slots < cap ? r->n_slots++ : (r->slot_clock % cap);
+    r->slots[sl] = (ResSlot){unit, cid, NONE, depth, 1, r->slot_clock};
 }
 
 void athena_mem_snap_begin(Athena *a) {
@@ -218,7 +249,9 @@ void athena_init(Athena *a, Crew *crew, Card *card, Made made) {
     a->bk = (Bracketing){&a->cs, &a->reg};
     a->reg.rests = rests_steps, a->reg.rests_of = a, a->reg.bracket = brackets_counted, a->reg.bracket_of = &a->bk, a->reg.kinds = OCTETS;
     a->unit_age = (UnitAge){.h = &a->h, .relative = true, .paired = true};
-    joint_init(&a->joint, &a->h, OCTETS);
+    shape_init(&a->shape, &a->h, OCTETS);
+    a->shape.rings = &a->rings;
+    a->shape.slots = (ResSlotBridge){&a->h, res_bridge_count, res_bridge_get, res_bridge_bind};
     a->h.on_unit = athena_on_unit, a->h.on_unit_ctx = a;
     saying_clear(&a->mem_said, (size_t)1 << HOLD_FRACTION);
 }
@@ -275,9 +308,9 @@ void athena_know(Athena *a, AthenaSlot *slot, void *ctx) {
     if (a->made.bound) known(a, "registers", holarchy_registers(&a->reg));
     if (a->h.n > 1 && !a->made.bare) known(a, "unit_age", unit_age_knower(&a->unit_age));
     if (!a->made.bare) {
-        Knower jk = joint_knower(&a->joint);
-        jk.hers = a->hers;
-        known(a, "joint", jk);
+        Knower sk = shape_knower(&a->shape);
+        sk.hers = a->hers;
+        known(a, "shape", sk);
     }
     if (slot) slot(ctx, a, SLOT_BINDER);
     Knower sees = a->sees = rings_knower(&a->rings);
@@ -333,7 +366,7 @@ static void counters_heard(void *ctx) { /* strictly CODEC_SYMBOLIC spans heard b
 void athena_sync_organs(Athena *a) {
     a->organs.binder_cuts = a->reg.reads;
     a->organs.steps_seen = a->st.heard;
-    a->organs.joint_seen = a->joint.heard;
+    a->organs.shape_seen = a->shape.heard;
     a->organs.l2_closed = a->h.n > LV_TWO ? a->h.lv[LV_TWO].cuts : 0;
     a->organs.l3_closed = a->h.n > (LV_TWO | 1) ? a->h.lv[LV_TWO | 1].cuts : 0;
 }
@@ -488,8 +521,8 @@ void athena_weigh(Athena *a) {
             simplex_compact(&a->h.scope_m, coset_cap);
         unit_age_train_hold(&a->unit_age);
     }
-    joint_weigh(&a->joint);
-    if (a->budget) joint_compact(&a->joint);
+    shape_weigh(&a->shape);
+    if (a->budget) shape_compact(&a->shape);
     if (a->h.hold.grow_owed) hold_grow(&a->h.hold);
     if (a->h.res.enabled) resonance_rebuild(&a->h);
     if (!s->calibrated || !a->bulk || !a->h.n || a->bulk > s->heard) return;
@@ -504,6 +537,7 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     size_t places = a->made.places;
     bool sight = a->made.sight, bare = a->made.bare;
     if (a->line) a->st.rest_sym = a->line;
+    if (places > 1) for (size_t k = 0; k < places; k++) shape_reset_place(&a->shape, k);
     PortCodecConfig ccfg = {.first = a->made.first, .kinds = a->made.kinds, .sight = sight};
     HearSession hs = {0};
     port_codec_segment(buf, bulk, &ccfg, &hs.cspans);
@@ -637,7 +671,7 @@ void athena_io(Io *io, Athena *a) {
     ck = io_chunk_begin(io, "organs");
     for (size_t i = 0; i < CODEC_KINDS; i++) io_size(io, &a->organs.codec_bytes[i]);
     size_t *ow[] = {&a->organs.rings_frames, &a->organs.counters_syms, &a->organs.binder_cuts,
-                    &a->organs.steps_seen, &a->organs.joint_seen, &a->organs.l2_closed, &a->organs.l3_closed};
+                    &a->organs.steps_seen, &a->organs.shape_seen, &a->organs.l2_closed, &a->organs.l3_closed};
     for (size_t i = 0; i < sizeof ow / sizeof *ow; i++) io_size(io, ow[i]);
     io_chunk_end(io, ck);
     bool told = io->out && a->organ;
@@ -728,9 +762,13 @@ void athena_io(Io *io, Athena *a) {
     ck = io_chunk_begin(io, "unit_age");
     unit_age_io(io, &a->unit_age);
     io_chunk_end(io, ck);
-    if (told) a->organ(a, io->file, "joint");
-    ck = io_chunk_begin(io, "joint");
-    joint_io(io, &a->joint);
+    if (told) a->organ(a, io->file, "bcodec");
+    ck = io_chunk_begin(io, "bcodec");
+    shape_codec_io(io, &a->shape);
+    io_chunk_end(io, ck);
+    if (told) a->organ(a, io->file, "shapes");
+    ck = io_chunk_begin(io, "shapes");
+    shape_io(io, &a->shape);
     io_chunk_end(io, ck);
     if (!io->out && saved_places != a->made.places && !a->st.reading) {
         holarchy_adapt_places(&a->h, saved_places, a->made.places);
@@ -962,7 +1000,7 @@ void athena_free(Athena *a) {
     membrane_free(&a->membrane);
     saying_free(&a->mem_said);
     unit_age_free(&a->unit_age);
-    joint_free(&a->joint);
+    shape_free(&a->shape);
     pin_stack_free(&a->live_pins);
     cadence_free(&a->entrances);
     steps_free(&a->st), counters_free(&a->cs), holarchy_registers_free(&a->reg), holarchy_free(&a->h), rings_free(&a->rings), simplex_free(&a->mouth);

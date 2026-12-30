@@ -38,6 +38,34 @@ size_t rings_places(const Rings *r) {
     return p;
 }
 
+size_t rings_export_phases(const Rings *r, size_t *periods, size_t *crt_out, size_t cap) {
+    if (!r || !cap) return 0;
+    size_t n = 0;
+    for (size_t i = 0; i < r->n_ring && n < cap; i++) {
+        size_t p = r->ring[i].period, rem = p;
+        if (p <= 1) {
+            if (periods) periods[n] = p;
+            if (crt_out) crt_out[n] = p;
+            n++;
+            continue;
+        }
+        for (size_t d = 1 << 1; d * d <= rem && n < cap; d++) {
+            if (rem % d) continue;
+            size_t q = 1;
+            while (!(rem % d)) rem /= d, q *= d;
+            if (periods) periods[n] = p;
+            if (crt_out) crt_out[n] = q;
+            n++;
+        }
+        if (rem > 1 && n < cap) {
+            if (periods) periods[n] = p;
+            if (crt_out) crt_out[n] = rem;
+            n++;
+        }
+    }
+    return n;
+}
+
 size_t rings_place(const Rings *r) {
     size_t p = 0, radix = 1;
     for (size_t i = 0; i < r->n_ring; i++) p += r->ring[i].at * radix, radix *= r->ring[i].period;

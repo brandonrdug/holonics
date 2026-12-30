@@ -1,5 +1,6 @@
 /* geom_audit.c: Zero-float, zero-signed-type, zero-bare-literal-over-1 geometric & diffusion engine (geom_audit.h). */
 #include "athena/geom_audit.h"
+#include "ring/field61.h"
 #include "transport/transport.h"
 #include <stdlib.h>
 #include <string.h>
@@ -20,7 +21,7 @@ enum {
 };
 
 static inline size_t geom_milli(void) { size_t a = (size_t)1 << (1 + 1 + 1); return ((size_t)1 << ((HOLD_FRACTION >> 1) + 1 + 1)) - (a << 1) - a; }
-static inline size_t geom_m61(void) { return ((size_t)1 << (SPAN_PLACES - (1 + 1 + 1))) - 1; }
+static inline size_t geom_m61(void) { return f61_prime(); }
 static inline size_t geom_gcd(size_t a, size_t b) { while (b) { size_t t = a % b; a = b, b = t; } return a; }
 
 static inline GeomWide geom_isqrt128(GeomWide x) {
@@ -76,42 +77,6 @@ static GeomWide u128_mul_shr(GeomWide a, GeomWide b, size_t sh) {
 
 static inline GS gs_mul_q32(GS a, GS b) { return gs_of(u128_mul_shr(a.mag, b.mag, GEOM_Q32), a.neg != b.neg); }
 static inline GS gs_div_q32(GS a, GS b) { return b.mag ? gs_of(u128_shl_div(a.mag, GEOM_Q32, b.mag), a.neg != b.neg) : gs_zero(); }
-/* Exact finite-field arithmetic over Mersenne prime M_61 = 2^61 - 1. */
-static inline size_t m61_add(size_t a, size_t b) { size_t p = geom_m61(), s = a + b; return s >= p ? s - p : s; }
-static inline size_t m61_sub(size_t a, size_t b) { size_t p = geom_m61(); return a >= b ? a - b : p - (b - a); }
-static inline size_t m61_mul(size_t a, size_t b) { return (size_t)(((GeomWide)a * (GeomWide)b) % geom_m61()); }
-static size_t m61_pow(size_t base, size_t exp) {
-    size_t res = 1;
-    for (; exp; base = m61_mul(base, base), exp >>= 1) if (exp & 1) res = m61_mul(res, base);
-    return res;
-}
-static inline size_t m61_inv(size_t a) { return a ? m61_pow(a, geom_m61() - (1 + 1)) : 0; }
-
-static size_t m61_rank_dense(size_t rows, size_t cols, size_t *A) {
-    size_t r = 0;
-    for (size_t c = 0; c < cols && r < rows; c++) {
-        size_t piv = r;
-        while (piv < rows && !A[piv * cols + c]) piv++;
-        if (piv == rows) continue;
-        if (piv != r) {
-            for (size_t k = c; k < cols; k++) {
-                size_t t = A[r * cols + k];
-                A[r * cols + k] = A[piv * cols + k], A[piv * cols + k] = t;
-            }
-        }
-        size_t inv = m61_inv(A[r * cols + c]);
-        for (size_t k = c; k < cols; k++) A[r * cols + k] = m61_mul(A[r * cols + k], inv);
-        for (size_t i = r + 1; i < rows; i++) {
-            size_t f = A[i * cols + c];
-            if (!f) continue;
-            A[i * cols + c] = 0;
-            for (size_t k = c + 1; k < cols; k++)
-                A[i * cols + k] = m61_sub(A[i * cols + k], m61_mul(f, A[r * cols + k]));
-        }
-        r++;
-    }
-    return r;
-}
 
 /* Exact Q32 partial-pivoting Gaussian elimination on n x n system A x = b (n <= GEOM_MAX_V). */
 static bool solve_q32(size_t n, GS *A, GS *b, GS *x) {

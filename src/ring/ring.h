@@ -218,6 +218,9 @@ void rings_io(Io *io, Rings *r);
 size_t rings_places(const Rings *r); /* a whole turn's places */
 size_t rings_figures_octets(const Rings *r); /* what the figures' cells hold on the card, in octets */
 size_t rings_place(const Rings *r);  /* the place she is at in it */
+/* Export discovered cyclic ring periods N and their prime-power CRT factorizations
+ * (e.g. 10 -> (10,2), (10,5)) into periods[] and crt_out[] up to cap entries. Returns count. */
+size_t rings_export_phases(const Rings *r, size_t *periods, size_t *crt_out, size_t cap);
 
 /* A whole turn of her own into out (room for rings_places): the mouth picks a figure by what each is given, and it is held for
  * the turn. Returns how many symbols she wrote: the places, or nought while there is no figure. */
