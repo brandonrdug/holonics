@@ -31,11 +31,11 @@ enum : size_t {
 };
 
 static bool is_line_end(unsigned char b) {
-    return b == (unsigned char)'\n' || b == (unsigned char)'\r';
+    return (size_t)b == (size_t)'\n' || (size_t)b == (size_t)'\r';
 }
 
 static bool is_clean_ascii_ctl(unsigned char b) {
-    return b == (unsigned char)'\t' || b == (unsigned char)'\n' || b == (unsigned char)'\r';
+    return (size_t)b == (size_t)'\t' || (size_t)b == (size_t)'\n' || (size_t)b == (size_t)'\r';
 }
 
 static bool is_utf8_cont(unsigned char b) {
@@ -44,10 +44,10 @@ static bool is_utf8_cont(unsigned char b) {
 
 static bool has_elf_magic(const unsigned char *buf, size_t len) {
     return len >= CODEC_ELF_LEN &&
-           buf[0] == (unsigned char)CODEC_ASCII_DEL &&
-           buf[1] == (unsigned char)'E' &&
-           buf[C_TWO] == (unsigned char)'L' &&
-           buf[C_THREE] == (unsigned char)'F';
+           (size_t)buf[0] == CODEC_ASCII_DEL &&
+           (size_t)buf[1] == (size_t)'E' &&
+           (size_t)buf[C_TWO] == (size_t)'L' &&
+           (size_t)buf[C_THREE] == (size_t)'F';
 }
 
 /* Validate one UTF-8 character or clean ASCII printable byte at buf[pos..end).
@@ -95,9 +95,9 @@ static size_t count_bad_bytes(const unsigned char *buf, size_t len) {
 
 static bool has_two_distinct(const unsigned char *buf, size_t len) {
     if (len < C_TWO) return false;
-    unsigned char first = buf[0];
+    size_t first = (size_t)buf[0];
     for (size_t i = 1; i < len; i++)
-        if (buf[i] != first) return true;
+        if ((size_t)buf[i] != first) return true;
     return false;
 }
 
@@ -195,7 +195,7 @@ CodecKind port_codec_classify_span(const unsigned char *buf, size_t len, const P
     if (cfg && cfg->sight && cfg->kinds && len >= CODEC_SENSORY_MIN_RUN) {
         size_t sens = 0;
         for (size_t i = 0; i < len; i++)
-            sens += port_codec_is_sensory_byte((size_t)buf[i], cfg);
+            if (port_codec_is_sensory_byte((size_t)buf[i], cfg)) sens++;
         if (sens >= CODEC_SENSORY_MIN_RUN && ((sens << CODEC_BAD_SHIFT) >= len * (CODEC_BAD_SHIFT + 1)) &&
             has_two_distinct(buf, len))
             return CODEC_SENSORY;
@@ -240,10 +240,10 @@ void port_codec_segment(const unsigned char *buf, size_t bulk, const PortCodecCo
             frame_e++;
         }
         /* Include immediately following line ending (\n or \r\n). */
-        if (frame_e < bulk && buf[frame_e] == (unsigned char)'\r' &&
-            frame_e + 1 < bulk && buf[frame_e + 1] == (unsigned char)'\n') {
+        if (frame_e < bulk && (size_t)buf[frame_e] == (size_t)'\r' &&
+            frame_e + 1 < bulk && (size_t)buf[frame_e + 1] == (size_t)'\n') {
             frame_e += C_TWO;
-        } else if (frame_e < bulk && buf[frame_e] == (unsigned char)'\n') {
+        } else if (frame_e < bulk && (size_t)buf[frame_e] == (size_t)'\n') {
             frame_e++;
         }
         if (frame_s > gap_start) emit_non_sensory_gap(buf, gap_start, frame_s, out);

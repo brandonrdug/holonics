@@ -562,85 +562,6 @@ bool saying_change(const Saying *s, const Holarchy *h, size_t at, size_t *tilt, 
     return any;
 }
 
-/* ---- minimal separator/lap compatibility (TODO post-merge: remove waiting() with programs/athena.c check_laps) ---- */
-
-static size_t separator_unit(const Holarchy *h, size_t node) {
-    if (!node) return NONE;
-    const Spelling *a = h->lv->runs.node + node;
-    return !a->parent && a->sym < h->n_cut0 && h->cut0[a->sym] == CUT_SEP ? a->n : NONE;
-}
-
-static size_t next_letter(const Level *l, size_t at, size_t u) {
-    size_t x = u < l->n_units ? l->unit_node[u] : 0;
-    while (x && l->runs.node[x].parent != at) x = l->runs.node[x].parent;
-    return x ? l->runs.node[x].sym : NONE;
-}
-
-static size_t first_lap(const size_t *v, size_t n, size_t edge, size_t most) {
-    for (size_t p = 1; p <= (n >> 1) && p <= most; p++) {
-        if (v[n-p] != edge) continue;
-        size_t j = 1;
-        while (j < p && v[n-j] == v[n-j-p]) j++;
-        if (j == p) return p;
-    }
-    return 0;
-}
-
-/* Compare a unit with the one p positions back. An uninterrupted
- * run of matches is a clock. Its origin was observed only if a
- * mismatch preceded it. Read a departure at a complete boundary,
- * after a full return, using the letter that would be repeated. */
-static void read_laps(const Holarchy *h, size_t p, Durations *d) {
-    const Level *l = h->lv;
-    const Hold *t = &h->hold;
-    const Crossings *a = &t->past;
-    d->read = true;
-    for (size_t site = 0; site < a->places; site++) {
-        const size_t *v = site == t->here ? t->seq : t->place[site].seq;
-        size_t age = 0;
-        bool known = false;
-        for (size_t i = p; i+1 < a->length[site]; i++) {
-            if (v[i] != v[i-p]) { age = 0, known = true; continue; }
-            if (!known || ++age < p || first_lap(v,i,v[i],p-1)) continue;
-            if (v[i] >= l->n_units || separator_unit(h,l->unit_node[v[i]]) == NONE) continue;
-            size_t x = next_letter(l,0,v[i+1-p]), y = next_letter(l,0,v[i+1]);
-            if (x == NONE || y == NONE || x-l->m.band_first < l->m.banded ||
-                y-l->m.band_first < l->m.banded) continue;
-            hold_exposure(d,age,site,x != y);
-        }
-    }
-}
-
-/* Only a complete unit can be known to have repeated. Its age
- * starts at a witnessed entry from a different unit. A question
- * alone has yet to receive a return from the writer. */
-static void waiting(Holarchy *h) {
-    Level *l = h->lv;
-    Simplex *s = &l->m;
-    if (!s->resolved || !h->voiced || !h->n_wrote || h->n_wrote <= h->wrote_from) return;
-    size_t at = l->places[h->here].at, edge = separator_unit(h,at);
-    if (edge == NONE) return;
-    Hold *t = &h->hold;
-    size_t n = h->n_wrote, p = first_lap(h->wrote,n,edge,t->span);
-    if (!p) return;
-    size_t age = p;
-    while (age+p <= n && h->wrote[n-age] == h->wrote[n-age-p]) age++;
-    if (age+p > n) return;
-    if (!t->past.start) hold_index(t,h->asking ? h->asked_from : h->prompt_at);
-    if (p == 1) {
-        s->repeated = l->runs.node[at].sym;
-        s->waiting = hold_duration(t,edge,age);
-    } else {
-        size_t x = next_letter(l,0,h->wrote[n+1-p]);
-        if (x == NONE || x-s->band_first < s->banded) return;
-        Crossings *a = &t->past;
-        a->lap = nought_for(a->lap,&a->lap_cap,p+1,sizeof *a->lap);
-        Durations *d = a->lap+p;
-        if (!d->read) read_laps(h,p,d);
-        if (age < d->cap) s->waiting = &d->at[age].record, s->repeated = x;
-    }
-}
-
 static void voice_hears(void *self, size_t sym) { (void)self, (void)sym; }
 static void voice_rests(void *self) { (void)self; }
 static bool voice_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
@@ -1728,7 +1649,6 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
         for (size_t at = 0, *r; at < sc->n_out; at += (r[1 + 1] << 1) + LEND_HDR)
             r = sc->out + at, simplex_lend(m, r[1], r + LEND_HDR, r + LEND_HDR + r[1 + 1], r[1 + 1]);
     }
-    waiting(h);
     m->entry_limit = false, m->entry_room = 0;
     h->saying = true, knowers_tell(h, true, false), h->saying = false;
     m->future = NULL;
@@ -1813,7 +1733,6 @@ size_t holarchy_probe_drive(Holarchy *h, size_t *drive_out, size_t cap) {
         for (size_t at = 0, *r; at < sc->n_out; at += (r[1 + 1] << 1) + LEND_HDR)
             r = sc->out + at, simplex_lend(m, r[1], r + LEND_HDR, r + LEND_HDR + r[1 + 1], r[1 + 1]);
     }
-    waiting(h);
     m->entry_limit = false, m->entry_room = 0;
     h->saying = true, knowers_tell(h, true, false), h->saying = false;
     m->future = NULL;
@@ -2454,27 +2373,8 @@ static void text_kept(Registers *r, Reach *g, size_t pl, size_t sym) {
     }
 }
 
-/* Minimal check_ending() compatibility guard (TODO post-merge: remove with programs/athena.c check_ending). */
-static void hub_step(const Registers *r, Reach *g, size_t sym) {
-    if (g->hub == NONE || g->hub < r->kinds) { g->hub = NONE, g->hub_at = 0; return; }
-    size_t node = g->hub - r->kinds, len = 0;
-    const Runs *tree = &r->h->lv[0].runs;
-    if (!node || node >= tree->n_nodes) { g->hub = NONE, g->hub_at = 0; return; }
-    for (size_t x = node; x; x = tree->node[x].parent) len++;
-    size_t pos = g->hub_at, want = NONE;
-    if (pos < len) {
-        size_t x = node;
-        for (size_t rem = len - 1 - pos; rem; rem--) x = tree->node[x].parent;
-        want = tree->node[x].sym;
-    }
-    if (want == sym) {
-        if (++g->hub_at == len) g->hub = NONE, g->composed = true;
-    } else g->hub = NONE, g->hub_at = 0;
-}
-
 static void bound_hear(Registers *r, size_t sym, bool learn) {
     Reach *g = reach_at(r, r->here);
-    if (g->hub != NONE || g->hub_at) hub_step(r, g, sym);
     if (sym - r->others < r->n_others || sym >= r->kinds) { g->apart = true; return; }
     if (!learn || !r->pair) return;
     size_t K = r->kinds;
