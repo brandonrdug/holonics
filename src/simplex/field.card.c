@@ -4,8 +4,8 @@
  * `base[row * n_lanes + lane]` so adjacent GPU warp lanes hit contiguous 256-byte memory segments and host
  * transfers copy only the active `[0 .. max_len)` prefix without zero padding.
  * Supports:
- *   - Exact `resolved = true` durations() + phase-carried resolve() (and optional banded redistribution) via
- *     pure-size_t 128-bit arithmetic and iterative heapsort (zero NVPTX libcalls, zero recursion).
+ *   - Unified calibrated `beta = 1` resolved path (`drive = flow`, `BoundaryDuality.lean`) using pure-size_t
+ *     128-bit arithmetic (zero NVPTX libcalls, zero recursion).
  *   - Exact O(active)-VRAM sparse higher-level execution via Fenwick ground_sums for OBSERVE/PROBE in
  *     O(act_len + log n_ports) time and streaming O(1)-register NAVIGATE/PROPOSE without L * n_ports buffers.
  * Reads strictly const snapshot tables and writes exclusively to lane-private slices. Zero shared-edge debiting,
@@ -68,11 +68,6 @@ static F128 f128_mul64(size_t a, size_t b) {
     return (F128){hi, lo};
 }
 
-static F128 f128_mul_sz(F128 a, size_t b) {
-    F128 lo = f128_mul64(a.lo, b);
-    return (F128){lo.hi + a.hi * b, lo.lo};
-}
-
 static bool f128_ge(F128 a, F128 b) {
     return a.hi != b.hi ? a.hi > b.hi : a.lo >= b.lo;
 }
@@ -99,89 +94,6 @@ static F128 f128_divmod(F128 num, F128 den, size_t *q_out) {
     }
     *q_out = q;
     return rem;
-}
-
-/* ---- iterative heapsort for durations() (descending flow, ascending port tie-break) -------------------------------------- */
-
-static bool f_dur_worse(size_t fa, size_t pa, size_t fb, size_t pb) {
-    return fa < fb || (fa == fb && pa > pb);
-}
-
-static void f_dur_sift(size_t *ord_f, size_t *ord_p, size_t L, size_t lane, size_t root, size_t end) {
-    for (;;) {
-        size_t left = (root << 1) + 1;
-        if (left >= end) break;
-        size_t pick = root;
-        size_t pf = ord_f[pick * L + lane], pp = ord_p[pick * L + lane];
-        size_t lf = ord_f[left * L + lane], lp = ord_p[left * L + lane];
-        if (f_dur_worse(lf, lp, pf, pp)) pick = left, pf = lf, pp = lp;
-        size_t right = left + 1;
-        if (right < end) {
-            size_t rf = ord_f[right * L + lane], rp = ord_p[right * L + lane];
-            if (f_dur_worse(rf, rp, pf, pp)) pick = right;
-        }
-        if (pick == root) break;
-        size_t ra = root * L + lane, pa = pick * L + lane;
-        size_t tf = ord_f[ra], tp = ord_p[ra];
-        ord_f[ra] = ord_f[pa], ord_p[ra] = ord_p[pa];
-        ord_f[pa] = tf, ord_p[pa] = tp;
-        root = pick;
-    }
-}
-
-static void f_durations_resolve(const FieldOps *o, const size_t *port_sym, size_t L, size_t lane,
-                                const size_t *flow, size_t *drive, size_t *ord_f, size_t *ord_p) {
-    size_t np = o->n_ports, live = 0, band_flow = 0;
-    for (size_t p = 0; p < np; p++) {
-        size_t fp = flow[p * L + lane];
-        if (fp) {
-            ord_f[live * L + lane] = fp;
-            ord_p[live * L + lane] = p;
-            live++;
-            if (o->banded && port_sym[p] - o->band_first < o->banded) band_flow = f_add(band_flow, fp);
-        } else {
-            drive[p * L + lane] = 0;
-        }
-    }
-    if (!live) return;
-    for (size_t i = live >> 1; i > 0; i--) f_dur_sift(ord_f, ord_p, L, lane, i - 1, live);
-    for (size_t end = live; end > 1; end--) {
-        size_t z = lane, e = (end - 1) * L + lane;
-        size_t tf = ord_f[z], tp = ord_p[z];
-        ord_f[z] = ord_f[e], ord_p[z] = ord_p[e];
-        ord_f[e] = tf, ord_p[e] = tp;
-        f_dur_sift(ord_f, ord_p, L, lane, 0, end - 1);
-    }
-    size_t earlier = 0;
-    for (size_t i = 0; i < live; i++) {
-        size_t fp = ord_f[i * L + lane], p = ord_p[i * L + lane];
-        drive[p * L + lane] = live == 1 ? 1 : f_add(earlier, f_mul(live - i - 1, fp));
-        earlier = f_add(earlier, fp);
-    }
-    F128 total = {0, 0}, phase = {0, 0};
-    for (size_t p = 0; p < np; p++) {
-        size_t fp = flow[p * L + lane];
-        if (fp) total = f128_add(total, f128_mul64(fp, drive[p * L + lane]));
-    }
-    size_t spare = o->wave - live, band = 0;
-    for (size_t p = 0; p < np; p++) {
-        size_t fp = flow[p * L + lane];
-        F128 term = fp ? f128_mul_sz(f128_mul64(spare, fp), drive[p * L + lane]) : (F128){0, 0};
-        size_t q = 0;
-        phase = f128_divmod(f128_add(phase, term), total, &q);
-        drive[p * L + lane] = q;
-        if (o->banded && port_sym[p] - o->band_first < o->banded) band = f_add(band, q);
-    }
-    F128 q_phase = {0, 0}, q_den = {0, band_flow ? band_flow : 1};
-    for (size_t p = 0; p < np; p++) {
-        size_t fp = flow[p * L + lane];
-        if (band_flow && o->banded && port_sym[p] - o->band_first < o->banded) {
-            size_t q = 0;
-            q_phase = f128_divmod(f128_add(q_phase, f128_mul64(band, fp)), q_den, &q);
-            drive[p * L + lane] = q;
-        }
-        if (fp) drive[p * L + lane] = f_add(drive[p * L + lane], 1);
-    }
 }
 
 /* ---- O(1) prefix-sum ground, O(log E) hub & sorted active port helpers --------------------------------------------------- */
@@ -627,8 +539,6 @@ KERNEL field_fiber_step(FieldOps o) {
     size_t *chain = mut_sz(o.chain);
     size_t *flow = mut_sz(o.flow);
     size_t *drive = mut_sz(o.drive);
-    size_t *ord_f = mut_sz(o.ord_f);
-    size_t *ord_p = mut_sz(o.ord_p);
     size_t *sp_p = mut_sz(o.sp_port) + lane * o.sp_stride;
     size_t *sp_f = mut_sz(o.sp_flow) + lane * o.sp_stride;
 
@@ -1373,7 +1283,7 @@ KERNEL field_fiber_step(FieldOps o) {
                 if (overflow) continue;
             }
         } else {
-            /* Dense path (Level-0 byte Simplex, including exact resolved = true durations() + resolve()). */
+            /* Dense path (Level-0 byte Simplex, including unified beta=1 resolved drive = flow). */
             size_t ext_len = o.ext_drive_len ? rd_sz(o.ext_drive_len)[lane] : 0;
             bool use_ext = (mode != FIBER_OBSERVE && mode != FIBER_PROBE && np && ext_len == np && o.ext_drive);
             size_t best_p = NONE, best_f = 0;
@@ -1448,9 +1358,9 @@ KERNEL field_fiber_step(FieldOps o) {
                     }
                     most_flow = most_d;
                 } else if (o.resolved) {
-                    f_durations_resolve(&o, port_sym, L, lane, flow, drive, ord_f, ord_p);
                     for (size_t p = 0; p < np; p++) {
-                        size_t d = drive[p * L + lane];
+                        size_t d = flow[p * L + lane];
+                        drive[p * L + lane] = d;
                         total_d = f_add(total_d, d);
                         if (!p || d > most_d) most_p = p, most_d = d;
                     }

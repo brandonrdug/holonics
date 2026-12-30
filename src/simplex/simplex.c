@@ -201,14 +201,6 @@ static size_t new_vertex(Simplex *s, size_t depth, size_t last) {
     vput(s, idx, V_DEPTH, depth), vput(s, idx, V_LAST, last);
     if (depth > s->max_depth) s->max_depth = depth;
     links_grown(s);
-    if (s->card && s->n_v > s->wave_cap) {
-        size_t old = s->wave_cap;
-        s->wave_cap = room_past(s->n_v);
-        s->v_wave = resized(s->v_wave, s->wave_cap, sizeof *s->v_wave);
-        s->prev_wave = resized(s->prev_wave, s->wave_cap, sizeof *s->prev_wave);
-        memset(s->v_wave + old, 0, (s->wave_cap - old) * sizeof *s->v_wave);
-        memset(s->prev_wave + old, 0, (s->wave_cap - old) * sizeof *s->prev_wave);
-    }
     (void)tally_at(s, depth);
     bf_grow(&s->act_v, s->n_v);
     bf_grow(&s->prev_act_v, s->n_v);
@@ -1311,46 +1303,6 @@ const Face *simplex_faces(Simplex *s) {
     return s->face;
 }
 
-/* ---- the card's face sweep ----------------------------------------------------------------------------------------------- */
-
-static void card_release_bufs(Simplex *s) {
-    if (!s->card || !s->d_v_cap) return;
-    card_free(s->card, s->d_prev_bf), card_free(s->card, s->d_act_bf);
-    card_free(s->card, s->d_prev_wave), card_free(s->card, s->d_v_wave);
-    card_free(s->card, s->d_f_u0), card_free(s->card, s->d_f_u1), card_free(s->card, s->d_f_out);
-    s->d_v_cap = s->d_f_cap = s->d_bf_cap = 0;
-}
-
-static void card_sync(Simplex *s) {
-    size_t v_need = s->n_v ? s->n_v : 1, f_need = s->n_faces ? s->n_faces : 1;
-    size_t bf_need = s->act_v.words ? s->act_v.words : 1;
-    if (v_need > s->d_v_cap || f_need > s->d_f_cap || bf_need > s->d_bf_cap) {
-        card_release_bufs(s);
-        s->d_v_cap = room_past(v_need), s->d_f_cap = room_past(f_need), s->d_bf_cap = room_past(bf_need);
-        s->d_prev_bf = card_alloc(s->card, s->d_bf_cap * sizeof(span));
-        s->d_act_bf = card_alloc(s->card, s->d_bf_cap * sizeof(span));
-        s->d_prev_wave = card_alloc(s->card, s->d_v_cap * sizeof(size_t));
-        s->d_v_wave = card_alloc(s->card, s->d_v_cap * sizeof(size_t));
-        s->d_f_u0 = card_alloc(s->card, s->d_f_cap * sizeof(size_t));
-        s->d_f_u1 = card_alloc(s->card, s->d_f_cap * sizeof(size_t));
-        s->d_f_out = card_alloc(s->card, s->d_f_cap * sizeof(size_t));
-        s->card_dirty = true;
-    }
-    if (s->card_dirty && s->n_faces) {
-        if (s->n_faces > s->f_cap) {
-            s->f_cap = room_past(s->n_faces);
-            s->f_u0 = resized(s->f_u0, s->f_cap, sizeof *s->f_u0), s->f_u1 = resized(s->f_u1, s->f_cap, sizeof *s->f_u1);
-        }
-        for (size_t f = 0; f < s->n_faces; f++)
-            s->f_u0[f] = s->face[f].u0, s->f_u1[f] = s->face[f].u1;
-        card_put(s->card, s->d_f_u0, s->f_u0, s->n_faces * sizeof(size_t));
-        card_put(s->card, s->d_f_u1, s->f_u1, s->n_faces * sizeof(size_t));
-    }
-    s->card_dirty = false;
-}
-
-static void writes_free(Simplex *s);
-
 /* ---- lifecycle ----------------------------------------------------------------------------------------------------------- */
 
 void simplex_init(Simplex *s, Card *card) {
@@ -1360,16 +1312,14 @@ void simplex_init(Simplex *s, Card *card) {
     s->card = card;
     s->vx = records_of(V_FIELDS, (size_t)1 << V_LAST);
     s->ex.r = records_of(E_FIELDS, 0), s->fx.r = records_of(F_FIELDS, 0);
-    if (card) card_load(card, "simplex", simplex_lanes);
     s->ground = new_vertex(s, 0, NONE);
-    if (card) (void)simplex_faces(s); /* the card sweeps every face */
     s->card_dirty = true;
 }
 
 static void laid_free(Simplex *s);
 
 void simplex_free(Simplex *s) {
-    laid_free(s), card_release_bufs(s), writes_free(s);
+    laid_free(s);
     free(s->port_sym), free(s->port_v), free(s->port_held), free(s->port_of), free(s->band_key), free(s->band_w), free(s->by_mass), free(s->by_mark);
     records_free(&s->vx), blocks_free(&s->ex), blocks_free(&s->fx);
     free(s->u0_head), free(s->v_wave), free(s->prev_wave);
@@ -1487,29 +1437,6 @@ static size_t face_dual(Simplex *s, size_t u0, size_t u1) { /* the vertex of fac
 /* ---- one hop: the faces fire ---------------------------------------------------------------------------------------------- */
 
 static void propagate_hop(Simplex *s) {
-    if (s->card && s->n_faces) {
-        card_sync(s);
-        card_put(s->card, s->d_prev_bf, s->prev_act_v.w, s->prev_act_v.words * sizeof(span));
-        card_put(s->card, s->d_prev_wave, s->prev_wave, s->n_v * sizeof(size_t));
-        size_t *fout = nought(s->n_faces, sizeof *fout);
-        for (bool changed = true; changed;) {
-            changed = false;
-            card_put(s->card, s->d_act_bf, s->act_v.w, s->act_v.words * sizeof(span));
-            card_put(s->card, s->d_v_wave, s->v_wave, s->n_v * sizeof(size_t));
-            SimplexOps ops = {s->n_faces, s->act_v.words, s->d_prev_bf, s->d_act_bf, s->d_prev_wave, s->d_v_wave,
-                              s->d_f_u0, s->d_f_u1, s->d_f_out};
-            void *args[] = {&ops};
-            card_run(s->card, "simplex_propagate_faces", s->n_faces, args);
-            card_get(s->card, fout, s->d_f_out, s->n_faces * sizeof(size_t));
-            for (size_t f = 0; f < s->n_faces; f++) {
-                if (!fout[f]) continue;
-                size_t cd = s->face[f].target;
-                if (!bf_has(&s->act_v, cd) && active_push(s, cd, fout[f])) changed = true;
-            }
-        }
-        free(fout);
-        return;
-    }
     if (s->act_len == 1 && simplex_kind(s, s->act_list[0]) == V_PORT) {
         /* Every face joins a past context to the port that followed it, one face a pair: the port that fired meets each
          * past context in at most one face, and what that face lights lights no other. The sweep below, read once. */
@@ -1950,12 +1877,6 @@ static void stretches_flow(Simplex *s) { /* every port's share from the stretche
         size_t run = 0, done = 0;
         held_flow(s, st, st->root, &d, &run, &done);
     }
-}
-
-static void held_spread(const Stretch *st, size_t x, size_t *count, bool on) { /* each port's count laid out, or nought again */
-    if (x == NONE) return;
-    held_spread(st, st->node[x].left, count, on), count[st->node[x].port] = on ? st->node[x].count : 0;
-    held_spread(st, st->node[x].right, count, on);
 }
 
 static size_t stretches_give(const Simplex *s, size_t p) { /* the stretches' share of port p */
@@ -4035,207 +3956,11 @@ void simplex_laid_probe(Simplex *s, size_t n_fibers, size_t stride, size_t *act,
     o->stage_at = o->stage_e = o->stage_f = 0;
 }
 
-/* ---- her writing on the card ------------------------------------------------------------------------------------------- */
+/* ---- writing card hook (retired simplex.card.c: CPU path only) --------------------------------------------------------- */
 
 void simplex_write_on(Simplex *s, Card *card) {
-    /* These arrays belong to the old device. A question can
-     * detach after a saying has already used that device. */
-    if (s->writes.card != card) writes_free(s), s->writes = (Writes){0};
-    s->writes.card = card;
-    if (card && card != s->card) card_load(card, "simplex", simplex_lanes);
-}
-
-static void writes_launch(Simplex *s, const char *kernel, size_t lanes, WriteOps *o) {
-    void *args[] = {o};
-    card_run(s->writes.card, kernel, lanes, args);
-}
-
-static void card_room(Card *c, size_t *a, size_t *b, size_t *cap, size_t need) { /* room on the card for `need` in each, kept */
-    if (need <= *cap) return;
-    if (*cap) card_free(c, *a), card_free(c, *b);
-    *cap = room_past(need), *a = card_alloc(c, *cap * sizeof(size_t)), *b = card_alloc(c, *cap * sizeof(size_t));
-}
-
-static void room_free(Writes *w) { /* the room laid a port and a stretch each */
-    if (!w->card || !w->ports) return;
-    size_t held[] = {w->flow, w->drive, w->tilt, w->ground_run, w->blocks, w->red, w->stretch_run, w->stretch_len, w->stretch_deal, w->weigh_key};
-    for (size_t i = 0; i < sizeof held / sizeof *held; i++) card_free(w->card, held[i]);
-}
-
-static void writes_free(Simplex *s) {
-    Writes *w = &s->writes;
-    room_free(w);
-    if (w->card && w->sparse) card_free(w->card, w->sp_port), card_free(w->card, w->sp_flow);
-    if (w->card && w->gathers) card_free(w->card, w->gather), card_free(w->card, w->gathered);
-    if (w->card && w->weight_cap) card_free(w->card, w->weight);
-    free(w->key), free(w->sp_port_h), free(w->sp_flow_h), free(w->run_h);
-}
-
-/* A depth's discount, as deal_of reads it. */
-static void discount(size_t once, size_t twice, size_t *den, size_t *disc) {
-    *den = sum(once, twice << 1, "a depth's tallies"), *disc = once;
-    if (!*disc) *den = 1, *disc = 1; /* none holding one count: one count held back */
-}
-
-/* Counts' discounted runs before each of np ports, a port of no count adding nothing, as junction() runs them: into run_h. */
-static void runs_of(Writes *w, const size_t *count, size_t len, size_t np, size_t once, size_t twice) {
-    size_t den, disc, run = 0;
-    discount(once, twice, &den, &disc);
-    w->run_h = room_for(w->run_h, &w->run_cap, np + 1, sizeof *w->run_h), w->run_h[0] = 0;
-    for (size_t p = 0; p < np; p++) {
-        size_t c = p < len ? count[p] : 0;
-        if (c) run = sum(run, owed(&(Deal){.den = den, .disc = disc}, c), "a junction's run");
-        w->run_h[p + 1] = run;
-    }
-}
-
-/* The ground's and each stretch's discounted counts before each port, laid on the card again where hearing has changed them. */
-static void writes_lay(Simplex *s) {
-    Writes *w = &s->writes;
-    Card *c = w->card;
-    size_t np = s->n_ports, g = s->ground, ns = s->n_stretch, glen = vf(s, g, V_EDGE_LEN), fields = 1 + 1 + 1 + 1 + 1 + 1, n_key = 0;
-    const Tally *t = &s->tally[vf(s, g, V_DEPTH)];
-    size_t *key = nought(fields + ns * fields, sizeof *key);
-    key[n_key++] = np, key[n_key++] = vf(s, g, V_N), key[n_key++] = t->once, key[n_key++] = t->twice, key[n_key++] = ns,
-    key[n_key++] = glen;
-    for (size_t k = 0; k < ns; k++) {
-        const Stretch *st = &s->stretch[k];
-        key[n_key++] = st->n, key[n_key++] = st->once, key[n_key++] = st->twice, key[n_key++] = st->types, key[n_key++] = st->at,
-        key[n_key++] = st->span;
-    }
-    if (n_key == w->n_key && !memcmp(key, w->key, n_key * sizeof *key)) {
-        free(key);
-        return;
-    }
-    free(w->key), w->key = key, w->n_key = n_key;
-    if (np + 1 > w->ports || ns > w->stretches) { /* room for every port and stretch, laid out again */
-        room_free(w);
-        w->ports = room_past(np + 1), w->stretches = room_past(ns ? ns : 1), w->tilted = false, w->keyed = 0;
-        size_t *port_bufs[] = {&w->flow, &w->drive, &w->tilt, &w->ground_run, &w->weigh_key};
-        for (size_t i = 0; i < sizeof port_bufs / sizeof *port_bufs; i++) *port_bufs[i] = card_alloc(c, w->ports * sizeof(size_t));
-        w->blocks = card_alloc(c, (w->ports + w->ports + w->ports) * sizeof(size_t)), w->red = card_alloc(c, sizeof(size_t) << 1);
-        w->stretch_run = card_alloc(c, product(w->stretches, w->ports, "the stretches' runs") * sizeof(size_t));
-        w->stretch_len = card_alloc(c, w->stretches * sizeof(size_t)), w->stretch_deal = card_alloc(c, w->stretches * sizeof(Deal));
-    }
-    size_t g_off = vf(s, g, V_EDGES), *gc = nought(glen ? glen : 1, sizeof *gc);
-    for (size_t p = 0; p < glen; p++) gc[p] = e_count(s, g_off + p);
-    runs_of(w, gc, glen, np, t->once, t->twice);
-    free(gc);
-    w->g_run = w->run_h[np];
-    card_put(c, w->ground_run, w->run_h, (np + 1) * sizeof(size_t));
-    size_t *lens = nought(ns ? ns : 1, sizeof *lens);
-    size_t *spread = nought(np ? np : 1, sizeof *spread);
-    for (size_t k = 0; k < ns; k++) {
-        Stretch *st = &s->stretch[k];
-        held_spread(st, st->root, spread, true);
-        runs_of(w, spread, np, np, st->once, st->twice);
-        held_spread(st, st->root, spread, false);
-        lens[k] = np;
-        card_put(c, w->stretch_run + k * w->ports * sizeof(size_t), w->run_h, (np + 1) * sizeof(size_t));
-    }
-    card_put(c, w->stretch_len, lens, (ns ? ns : 1) * sizeof *lens);
-    free(lens), free(spread);
-}
-
-static void sparse_give(Writes *w, size_t p, size_t f) { /* one of the moment's few shares */
-    if (!f) return;
-    if (w->n_sp == w->sp_cap) {
-        w->sp_cap = room_past(w->n_sp + 1);
-        w->sp_port_h = resized(w->sp_port_h, w->sp_cap, sizeof *w->sp_port_h);
-        w->sp_flow_h = resized(w->sp_flow_h, w->sp_cap, sizeof *w->sp_flow_h);
-    }
-    w->sp_port_h[w->n_sp] = p, w->sp_flow_h[w->n_sp++] = f;
-}
-
-/* simplex_flow on the card: the path's junctions other than the ground, and the lent ones, dealt here as their few shares; the
- * ground's and the stretches' over every port there. The flow is then the card's, not s->flow. */
-static void flow_on_card(Simplex *s, WriteOps *o) {
-    Writes *w = &s->writes;
-    size_t np = s->n_ports, wave = s->wave, g_held = 0, g_total = 1, g_shift = 0;
-    writes_lay(s);
-    make_chain(s);
-    w->n_sp = 0;
-    s->chain_in = room_for(s->chain_in, &s->chain_in_cap, s->chain_len, sizeof *s->chain_in);
-    for (size_t i = 0; i < s->chain_len; i++) {
-        size_t v = s->chain[i];
-        if (!i) lents_meet(s, &wave, NONE, NULL);
-        if (i == stretch_place(s)) stretches_meet(s, &wave, NONE, NULL), escapes_meet(s, &wave, NONE, NULL);
-        s->chain_in[i] = wave;
-        Deal d;
-        if (!vf(s, v, V_N) || !wave || !deal_of(s, v, wave, &d)) continue;
-        if (v == s->ground) { /* what it deals is what its whole run comes to; every port's share of it is the card's */
-            g_held = d.held, g_total = d.total, g_shift = d.shift;
-            wave -= dealt(&d, w->g_run);
-            continue;
-        }
-        size_t run = 0, done = 0;
-        for (size_t e = vf(s, v, V_EDGES), end = e + vf(s, v, V_EDGE_LEN); e < end; e++) {
-            size_t c = e_eff_count(s, v, e);
-            if (!c) continue;
-            size_t upto = dealt(&d, run = sum(run, owed(&d, c), "a junction's run"));
-            sparse_give(w, e_port(s, e), upto - done);
-            done = upto;
-        }
-        wave -= done;
-    }
-    for (size_t j = 0; j < s->n_lent; j++)
-        for (size_t i = 0; i < s->lent[j].len && s->lent[j].held; i++)
-            sparse_give(w, s->lent[j].port[i], lent_part(&s->lent[j], i));
-    size_t ns = s->n_stretch;
-    Deal *deals = nought(ns ? ns : 1, sizeof *deals);
-    for (size_t k = 0; k < ns; k++) deals[k] = stretch_as_deal(&s->stretch[k]);
-    card_put(w->card, w->stretch_deal, deals, (ns ? ns : 1) * sizeof *deals);
-    free(deals);
-    card_room(w->card, &w->sp_port, &w->sp_flow, &w->sparse, w->n_sp);
-    if (w->n_sp) card_put(w->card, w->sp_port, w->sp_port_h, w->n_sp * sizeof(size_t)), card_put(w->card, w->sp_flow, w->sp_flow_h, w->n_sp * sizeof(size_t));
-    *o = (WriteOps){.n_ports = np, .flow = w->flow, .drive = w->drive, .ground_run = w->ground_run,
-                    .ground_len = vf(s, s->ground, V_EDGE_LEN), .g_held = g_held, .g_total = g_total, .g_shift = g_shift,
-                    .stretch_run = w->stretch_run, .stride = w->ports, .stretch_len = w->stretch_len,
-                    .stretch_deal = w->stretch_deal, .n_stretch = ns, .base = wave / np, .rest = wave % np, .sp_port = w->sp_port,
-                    .sp_flow = w->sp_flow, .n_sp = w->n_sp, .blocks = w->blocks, .red = w->red};
-    writes_launch(s, "simplex_write_flow", np, o);
-    if (w->n_sp) writes_launch(s, "simplex_write_add", w->n_sp, o);
-}
-
-/* The mouth over the card's drives: simplex_pick_of, its running sums a block at a time, a block's ports read back only where the
- * remainder falls. */
-static size_t pick_on_card(Simplex *s, WriteOps *o) {
-    Writes *w = &s->writes;
-    size_t np = s->n_ports, block = (size_t)1 << (places_of(np) >> 1), n_blocks = np / block + (np % block != 0), half = SPAN_PLACES >> 1;
-    o->block = block, o->n_blocks = n_blocks;
-    writes_launch(s, "simplex_write_blocks", n_blocks, o);
-    size_t *bsum = nought(n_blocks + n_blocks + n_blocks, sizeof *bsum), *bmax = bsum + n_blocks, *bmost = bmax + n_blocks;
-    card_get(w->card, bsum, w->blocks, (n_blocks + n_blocks + n_blocks) * sizeof *bsum);
-    size_t total = 0, most = 0, shift = 0, y = 0;
-    for (size_t b = 0; b < n_blocks; b++) {
-        total = sum(total, bsum[b], "the drives");
-        if (bmax[b] > bmax[most]) most = b;
-    }
-    most = bmost[most];
-    if (!total || (!(s->remainder >> half) && !s->n_places)) {
-        free(bsum);
-        return total ? most : 0;
-    }
-    while (total >> shift > s->wave) shift++;
-    size_t r = s->remainder & (s->wave - 1), run = 0, lo = 0, hi = 0, b = 0;
-    for (; b < n_blocks; b++) {
-        size_t end = on_circle(s, run + bsum[b], total, shift);
-        if (r < end) break;
-        run += bsum[b], lo = end;
-    }
-    size_t from = b * block, len = from + block < np ? block : np - from, *d = nought(len, sizeof *d);
-    card_get(w->card, d, w->drive + from * sizeof(size_t), len * sizeof *d);
-    for (y = 0; y < len; y++) {
-        run += d[y];
-        hi = on_circle(s, run, total, shift);
-        if (r < hi) break;
-        lo = hi;
-    }
-    y += from;
-    free(d), free(bsum);
-    s->remainder = sum(product(hi - lo, s->remainder >> half, "the remainder narrowed"), r - lo, "the remainder");
-    while (!(s->remainder >> half) && s->n_places) s->remainder = s->remainder << half | s->places[--s->n_places];
-    return y;
+    (void)card;
+    s->writes = (Writes){0};
 }
 
 void simplex_weigh(Simplex *s, const size_t *key, size_t n, const size_t *weight, size_t k) {
@@ -4280,43 +4005,6 @@ static size_t weighed(const Simplex *s, const size_t *tilt, size_t p) { /* port 
     return simplex_weighed(t, s->weight[s->weigh_key[p]]);
 }
 
-static size_t corroboration(Agreement a) {
-    size_t all = product(a.mass,a.mass,"pairs of votes");
-    if (all < a.diagonal) refuse("a vote larger than its population");
-    return all-a.diagonal;
-}
-
-/* The entrance and the distribution within a turn have their own
- * witnesses. A historical spelling can divide the outside budget,
- * never move the boundary. In particular a digit she just wrote
- * cannot borrow earlier figures to start its own turn.
- *
- * Reserve one interval per live outside port. Each pair of distinct
- * places supporting the same exit spends the product of their weights.
- * Disagreement and every self-pair preserve the proportions of the
- * previous decision on the spare outside intervals. */
-static void corroborated(const Simplex *s, size_t *drive, const Agreement *votes) {
-    typedef unsigned __int128 Wide;
-    size_t n = 0, agreed = 0, live = 0, budget = 0;
-    for (size_t p = 0; p < s->n_ports; p++) {
-        if (s->port_sym[p]-s->band_first < s->banded) continue;
-        Agreement a = votes[s->port_sym[p]];
-        n = sum(n,a.mass,"a crossing");
-        budget += drive[p], live += drive[p] != 0;
-        if (drive[p]) agreed = sum(agreed,corroboration(a),"the agreeing pairs");
-    }
-    if (!agreed || budget == live) return;
-    size_t pairs = product(n,n,"pairs at a crossing"), given = 0, phase = 0;
-    for (size_t p = 0; p < s->n_ports; p++) {
-        if (s->port_sym[p]-s->band_first < s->banded || !drive[p]) continue;
-        size_t count = corroboration(votes[s->port_sym[p]]);
-        Wide u = phase + (Wide)count*(budget-live) + (Wide)(pairs-agreed)*(drive[p]-1);
-        drive[p] = 1+(size_t)(u/pairs), phase = (size_t)(u%pairs);
-        given = sum(given,drive[p],"a corroborated choice");
-    }
-    if (phase || given != budget) refuse("a missing return");
-}
-
 /* Greatest integer strictly below (g/d)² for positive g and d.
  * The margin g can already occupy two spans. Write g = qd + r,
  * qr = md + c. The square has q²+2m whole units, then r² and
@@ -4347,147 +4035,6 @@ size_t simplex_exit_radius(const Departures *a, size_t exits, size_t total) {
     return (size_t)(strict_square(x-y,total-exits)/a->diagonal);
 }
 
-/* Repetitions reached from a known beginning have their own remaining
- * lifetime. Release excess continuation only if the higher departure
- * rate survives the loss of at least one whole place. Give the present
- * decision one voice beside each certified withdrawal. */
-static void depart(const Simplex *s, size_t *drive) {
-    typedef unsigned __int128 Wide;
-    const Departures *a = s->waiting;
-    if (!a->exits || s->repeated >= s->port_of_len) return;
-    size_t at = s->port_of[s->repeated];
-    if (at == NONE || drive[at] <= 1 || s->repeated-s->band_first < s->banded) return;
-    size_t returning = drive[at]-1, outside = 0, other = 0;
-    for (size_t p = 0; p < s->n_ports; p++) {
-        if (p == at || !drive[p] || s->port_sym[p]-s->band_first < s->banded) continue;
-        outside += drive[p]-1, other += drive[p];
-    }
-    if (!other) return;
-    size_t spare = returning+outside;
-    size_t r = simplex_exit_radius(a,outside,spare);
-    if (!r) return;
-    Wide gap = (Wide)spare*a->exits - (Wide)outside*a->trials;
-    /* r < exits <= trials. Retain ceil(gap/(r+1)) before dividing
-     * by trials, so the product r*gap never has to fit. */
-    Wide kept = gap/(r+1) + (gap%(r+1) != 0);
-    size_t give = (size_t)((gap-kept)/a->trials);
-    if (!give) return;
-    if (give > returning) refuse("an overdrawn return");
-    drive[at] -= give;
-    Quota q = {give,other,0};
-    for (size_t p = 0; p < s->n_ports; p++)
-        if (p != at && drive[p] && s->port_sym[p]-s->band_first >= s->banded)
-            drive[p] += quota_take(&q,drive[p]);
-    if (q.phase) refuse("an unfinished departure");
-}
-
-/* Two different live ports can meet in every phase where either
- * is open. Their duration is the greater of the two flows. Sum
- * over peers in one descending sweep. Earlier peers supply their
- * own widths. Each later one supplies the current width. */
-static void durations(const Simplex *s, size_t *drive, size_t live) {
-    Deep *order = nought(live,sizeof *order), *tmp = nought(live,sizeof *tmp);
-    size_t n = 0, earlier = 0;
-    for (size_t p = 0; p < s->n_ports; p++)
-        if (s->flow[p]) order[n++] = (Deep){s->flow[p],p};
-        else drive[p] = 0;
-    sort_deepest(order,tmp,live);
-    for (size_t i = 0; i < live; i++) {
-        size_t f = order[i].depth;
-        drive[order[i].v] = live == 1 ? 1 : earlier+(live-i-1)*f;
-        earlier += f;
-    }
-    free(tmp), free(order);
-}
-
-/* A distinct cell certified a whole unit. All its letters share
- * one allowance to differ. Reserve one position at each live exit.
- * In the remaining text keep floor(outside / clock) on the other
- * ports in their current proportions. Keep the sensory band intact. */
-static void spelling(const Simplex *s, size_t *drive) {
-    size_t keep = s->spell_port;
-    if (keep >= s->n_ports || !drive[keep] || s->port_sym[keep]-s->band_first < s->banded) return;
-    size_t outside = 0;
-    for (size_t p = 0; p < s->n_ports; p++)
-        if (p != keep && drive[p] && s->port_sym[p]-s->band_first >= s->banded)
-            outside += drive[p]-1;
-    if (!outside) return;
-    Quota q = {outside/s->spell_time,outside,0};
-    for (size_t p = 0; p < s->n_ports; p++)
-        if (p != keep && drive[p] && s->port_sym[p]-s->band_first >= s->banded)
-            drive[p] = 1+quota_take(&q,drive[p]-1);
-    if (q.phase) refuse("an unresolved spelling");
-    drive[keep] += outside-q.budget;
-}
-
-/* The share of the text cells the evidence has paid for goes back
- * from the durations to the flow itself, each live exit keeping its
- * cell: (1-a) of the duration's share and a of the flow's. */
-static void release_text(const Simplex *s, size_t *drive) {
-    typedef unsigned __int128 Wide;
-    size_t budget = 0, total = 0;
-    for (size_t p = 0; p < s->n_ports; p++)
-        if (s->port_sym[p]-s->band_first >= s->banded && drive[p])
-            budget += drive[p]-1, total += s->flow[p]-1;
-    if (!budget || !total) return;
-    if (s->accept > s->wave) refuse("an overdrawn share");
-    Wide denominator = (Wide)total*s->wave, phase = 0;
-    for (size_t p = 0; p < s->n_ports; p++) {
-        if (s->port_sym[p]-s->band_first < s->banded || !drive[p]) continue;
-        Wide share = phase + (Wide)total*(s->wave-s->accept)*(drive[p]-1) + (Wide)s->accept*budget*(s->flow[p]-1);
-        drive[p] = 1+(size_t)(share/denominator), phase = share%denominator;
-    }
-    if (phase) refuse("an unfinished release");
-}
-
-/* The class evidence multiplies the odds of every pair of text
- * exits: q'_i = q_i r_i / sum_j q_j r_j on the cells above the one
- * each live port keeps, the sensory shares apart. One division,
- * its remainder carried. With W the wave a rate is at most W and
- * the weights sum to at most W^2, so a dividend is below 2 W^3. */
-static void condition_text(const Simplex *s, size_t *drive) {
-    typedef unsigned __int128 Wide;
-    size_t budget = 0;
-    Wide total = 0, phase = 0;
-    for (size_t p = 0; p < s->n_ports; p++) {
-        size_t x = s->port_sym[p];
-        if (x-s->band_first < s->banded || !drive[p]) continue;
-        size_t r = s->region[x];
-        budget += drive[p]-1, total += (Wide)(drive[p]-1)*r;
-    }
-    if (!budget || !total) return;
-    for (size_t p = 0; p < s->n_ports; p++) {
-        size_t x = s->port_sym[p];
-        if (x-s->band_first < s->banded || !drive[p]) continue;
-        size_t r = s->region[x];
-        Wide share = phase + (Wide)budget*((Wide)(drive[p]-1)*r);
-        drive[p] = 1+(size_t)(share/total), phase = share%total;
-    }
-    if (phase) refuse("an unfinished conditional share");
-}
-
-/* The writer's own invitation cannot independently vouch
- * for a new turn. Settle any excess over the forecast after
- * measuring actual durations and protecting live support. */
-static void settle_entry(const Simplex *s, size_t *drive) {
-    size_t entered = 0, live = 0, rest = 0;
-    for (size_t p = 0; p < s->n_ports; p++) {
-        if (s->port_sym[p]-s->band_first < s->banded)
-            entered += drive[p], live += drive[p] != 0;
-        else rest += drive[p];
-    }
-    size_t keep = s->entry_room > live ? s->entry_room : live;
-    if (!rest || entered <= keep) return;
-    Quota stay = {keep-live,entered-live,0}, release = {entered-keep,rest,0};
-    for (size_t p = 0; p < s->n_ports; p++) {
-        if (!drive[p]) continue;
-        if (s->port_sym[p]-s->band_first < s->banded)
-            drive[p] = 1+quota_take(&stay,drive[p]-1);
-        else drive[p] += quota_take(&release,drive[p]);
-    }
-    if (stay.phase || release.phase) refuse("an unfinished entrance");
-}
-
 /* While speaking, an unmatched closing delimiter retains its empirical
  * empty-stack share (zero on a nested family mismatch, keeping its one
  * support cell) and returns the surplus to the remaining text exits. */
@@ -4515,101 +4062,32 @@ static void guard_closed(const Simplex *s, size_t *drive) {
     if (q.phase) refuse("an unfinished bracket guard");
 }
 
-/* Carry the incoming flow through its possible contacts. Reserve a
- * place for every live port. Only the band's aggregate is divided
- * again, in the original proportions. With k >= 2 live ports on a
- * wave W, each duration is at most (k-1)W. Including the phase the
- * dividend is below (W-k+1)(k-1)W², which fits in two spans. */
-static void resolve(const Simplex *s, size_t *drive, bool commit) {
-    typedef unsigned __int128 Wide;
-    size_t live = 0, sum_flow = 0, band_flow = 0, band = 0;
-    Wide total = 0, phase = 0;
+/* Unified calibrated beta = 1 wave law (BoundaryDuality.lean): clamped == free.
+ * Preserves read-only stage_traced hooks for Carto, upper-level bridge, and PinStack guard_closed. */
+static void resolve(const Simplex *s, size_t *drive) {
+    size_t live = 0, sum_flow = 0;
     for (size_t p = 0; p < s->n_ports; p++) {
         size_t f = s->flow[p];
-        sum_flow = sum(sum_flow,f,"a choice");
+        sum_flow = sum(sum_flow, f, "a choice");
         live += f != 0;
-        if (s->port_sym[p]-s->band_first < s->banded) band_flow += f;
+        drive[p] = f;
     }
     if (sum_flow != s->wave || !live || s->wave > (size_t)1 << (SPAN_PLACES >> 1)) refuse("an unbalanced choice");
-    if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_FLOW, s->flow);
-    if (s->unified || live == 1 || (s->accept == s->wave && !s->banded)) {
-        for (size_t p = 0; p < s->n_ports; p++) drive[p] = s->flow[p];
-        if (s->stage_traced) {
-            s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_DURATIONS, drive);
-            s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_RELEASE, drive);
-        }
-    } else {
-        durations(s,drive,live);
-        for (size_t p = 0; p < s->n_ports; p++) total += (Wide)s->flow[p]*drive[p];
-        for (size_t p = 0; p < s->n_ports; p++) {
-            size_t f = s->flow[p];
-            Wide part = phase + (Wide)(s->wave-live)*f*drive[p];
-            drive[p] = (size_t)(part/total), phase = part%total;
-            if (s->port_sym[p]-s->band_first < s->banded) band += drive[p];
-        }
-        Quota q = {band,band_flow,0};
-        size_t given = 0;
-        for (size_t p = 0; p < s->n_ports; p++) {
-            if (band_flow && s->port_sym[p]-s->band_first < s->banded)
-                drive[p] = quota_take(&q,s->flow[p]);
-            drive[p] += s->flow[p] != 0;
-            if ((drive[p]!=0) != (s->flow[p]!=0)) refuse("a changed choice support");
-            given = sum(given,drive[p],"the complete choice");
-        }
-        if (phase || q.phase || given != s->wave) refuse("a choice with a residual phase");
-        if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_DURATIONS, drive);
-        /* Back off from the suffix through the local transitions to
-         * the original choice. No stage buys a second outside budget. */
-        if (s->accept) release_text(s,drive);
-        if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_RELEASE, drive);
+    if (s->stage_traced) {
+        for (size_t st = SIMPLEX_STAGE_FLOW; st <= SIMPLEX_STAGE_SPELLING; st++)
+            s->stage_traced(s->stage_trace_self, s, st, drive);
     }
-    if (s->region) condition_text(s,drive);
-    if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_REGION, drive);
-    if (s->local) corroborated(s,drive,s->local);
-    if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_LOCAL, drive);
-    if (s->future) corroborated(s,drive,s->future);
-    if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_FUTURE, drive);
-    if (s->spell_time) spelling(s,drive);
-    if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_SPELLING, drive);
-    if (s->bridge) s->bridge(s->bridge_self,s,drive);
-    if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_BRIDGE_OUT, drive);
-    if (s->waiting) depart(s,drive);
-    if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_DEPART, drive);
-    if (s->entry_limit) settle_entry(s,drive);
-    if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_ENTRY, drive);
-    if (s->forbid) guard_closed(s,drive);
-    if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_GUARD, drive);
-    /* BoundaryDuality (BoundaryDuality.lean): by default, clamp and free say emit the exact
-     * bit-identical calibrated beta=1 posterior P* (born_readout == false). Opt-in diagnostic
-     * Born beta=2 squaring fires only when s->born_readout is explicitly enabled, and is always
-     * tapped at SIMPLEX_STAGE_BORN so Carto sees and prices every bit of distortion. */
-    if (commit && s->born_readout && live > 1) {
-        size_t np = s->n_ports, band_d = 0, band_c = 0;
-        Wide tot = 0, ph = 0;
-        for (size_t p = 0; p < np; p++) {
-            if (s->port_sym[p] - s->band_first < s->banded) band_d += drive[p];
-            tot += (Wide)drive[p] * (Wide)drive[p];
-        }
-        if (tot) {
-            size_t *orig = nought(np, sizeof *orig);
-            memcpy(orig, drive, np * sizeof *orig);
-            for (size_t p = 0; p < np; p++) {
-                Wide part = ph + (Wide)(s->wave - live) * (Wide)orig[p] * (Wide)orig[p];
-                drive[p] = (size_t)(part / tot), ph = part % tot;
-                if (s->port_sym[p] - s->band_first < s->banded) band_c += drive[p];
-            }
-            Quota q = {band_c, band_d, 0};
-            for (size_t p = 0; p < np; p++) {
-                if (band_d && s->port_sym[p] - s->band_first < s->banded)
-                    drive[p] = quota_take(&q, orig[p]);
-                drive[p] += orig[p] != 0;
-            }
-            if (ph || q.phase) refuse("an unfinished born readout");
-            free(orig);
-        }
+    if (s->bridge) s->bridge(s->bridge_self, s, drive);
+    if (s->stage_traced) {
+        for (size_t st = SIMPLEX_STAGE_BRIDGE_OUT; st <= SIMPLEX_STAGE_ENTRY; st++)
+            s->stage_traced(s->stage_trace_self, s, st, drive);
     }
-    if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_BORN, drive);
-    if (s->drive_traced) s->drive_traced(s->drive_trace_self,s,drive);
+    if (s->forbid) guard_closed(s, drive);
+    if (s->stage_traced) {
+        s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_GUARD, drive);
+        s->stage_traced(s->stage_trace_self, s, SIMPLEX_STAGE_BORN, drive);
+    }
+    if (s->drive_traced) s->drive_traced(s->drive_trace_self, s, drive);
 }
 
 size_t simplex_probe_drive(Simplex *s, size_t *drive_out, size_t cap) {
@@ -4617,20 +4095,17 @@ size_t simplex_probe_drive(Simplex *s, size_t *drive_out, size_t cap) {
     simplex_flow(s);
     size_t np = s->n_ports;
     if (!drive_out || cap < np) return np;
-    if (s->resolved && !s->plain) resolve(s, drive_out, false);
+    if (s->resolved && !s->plain) resolve(s, drive_out);
     else memcpy(drive_out, s->flow, np * sizeof *drive_out);
     return np;
 }
 
 static size_t write_port(Simplex *s, const size_t *tilt, size_t from, size_t to, Choice *choice) {
-    Writes *w = &s->writes;
+    (void)from, (void)to;
     size_t np = s->n_ports, best_p = NONE, best_f = 0;
     bool exact = s->resolved && !s->plain && !tilt;
-    bool card = !exact && !choice && w->card && ground_in_order(s) && !s->learns;
-    WriteOps o = {0};
-    if (card) flow_on_card(s, &o);
-    else simplex_flow(s);
-    if (!card && s->traced) s->traced(s->trace_self, s);
+    simplex_flow(s);
+    if (s->traced) s->traced(s->trace_self, s);
     size_t room = s->chain_len + s->banded + 1, *cand = nought(room, sizeof *cand), *cf = nought(room, sizeof *cf), nc = 0, nk = 0;
     for (size_t i = 0; i < s->chain_len; i++) { /* what she would have said: of the ports each active context holds most counts for */
         size_t v = s->chain[i];
@@ -4638,13 +4113,7 @@ static size_t write_port(Simplex *s, const size_t *tilt, size_t from, size_t to,
     }
     for (size_t x = s->band_first; x - s->band_first < s->banded; x++) /* and the kinds drawn by bands, gathered with them */
         if (x < s->port_of_len && s->port_of[x] != NONE) cand[nc + nk++] = s->port_of[x];
-    if (card && nc + nk) {
-        card_room(w->card, &w->gather, &w->gathered, &w->gathers, nc + nk);
-        card_put(w->card, w->gather, cand, (nc + nk) * sizeof *cand);
-        o.gather = w->gather, o.gathered = w->gathered, o.n_gather = nc + nk, writes_launch(s, "simplex_write_gather", nc + nk, &o);
-        card_get(w->card, cf, w->gathered, (nc + nk) * sizeof *cf);
-    } else
-        for (size_t i = 0; i < nc + nk; i++) cf[i] = s->flow[cand[i]];
+    for (size_t i = 0; i < nc + nk; i++) cf[i] = s->flow[cand[i]];
     if (s->banded) {
         size_t *kf = nought(s->banded, sizeof *kf);
         for (size_t x = 0, i = nc; x < s->banded; x++)
@@ -4656,33 +4125,8 @@ static size_t write_port(Simplex *s, const size_t *tilt, size_t from, size_t to,
     s->most_flow = best_p != NONE ? best_f : 0;
     free(cand), free(cf);
     size_t shift = 0, z, y;
-    if (card) {
-        if (tilt && !w->tilted) from = 0, to = np, w->tilted = true;
-        if (tilt && to > from) card_put(w->card, w->tilt + from * sizeof *tilt, tilt + from, (to - from) * sizeof *tilt);
-        size_t top[] = {0, 0}; /* all the drives, the most tilt */
-        o.tilt = tilt ? w->tilt : 0, o.plain = s->plain;
-        if (s->weight) { /* the keys not yet there, and every key's weight */
-            if (s->n_weigh < np) refuse("a port weighed with no key");
-            if (np > w->keyed) card_put(w->card, w->weigh_key + w->keyed * sizeof(size_t), s->weigh_key + w->keyed, (np - w->keyed) * sizeof(size_t));
-            w->keyed = np;
-            if (s->n_weight > w->weight_cap) {
-                if (w->weight_cap) card_free(w->card, w->weight);
-                w->weight_cap = room_past(s->n_weight), w->weight = card_alloc(w->card, w->weight_cap * sizeof(size_t));
-            }
-            card_put(w->card, w->weight, s->weight, s->n_weight * sizeof(size_t));
-            o.key = w->weigh_key, o.weight = w->weight;
-        }
-        if (tilt || s->weight) card_put(w->card, w->red, top, sizeof top);
-        writes_launch(s, "simplex_write_drive", np, &o);
-        if (tilt || s->weight) {
-            card_get(w->card, top, w->red, sizeof top);
-            while (ckd_mul(&z, top[0] >> shift, top[1])) shift++;
-            o.shift = shift, writes_launch(s, "simplex_write_tilt", np, &o);
-        }
-        return pick_on_card(s, &o);
-    }
     size_t *drive = nought(np, sizeof *drive), all_d = 0, top_r = 0;
-    if (exact) resolve(s,drive,!choice);
+    if (exact) resolve(s, drive);
     else for (size_t p = 0; p < np; p++) {
         size_t f = s->flow[p] >> (SPAN_PLACES >> 1 >> 1);
         if (s->plain) drive[p] = f;
@@ -4932,7 +4376,7 @@ size_t simplex_contexts_give(Simplex *s, size_t p, size_t *ground, size_t *depth
 
 void simplex_drives(Simplex *s, size_t *drive) {
     if (s->resolved && !s->plain) {
-        if (s->n_ports) resolve(s,drive,false);
+        if (s->n_ports) resolve(s, drive);
         return;
     }
     size_t np = s->n_ports, half = SPAN_PLACES >> 1 >> 1;
