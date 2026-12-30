@@ -40,6 +40,7 @@ struct PinBody {
     size_t step_rest;  /* active Steps rest symbol (NONE if closed) */
     size_t prompt_delim_open;
     size_t prev_sym;
+    size_t idle_streak;
     size_t last_ep_len;
     size_t condensed_total;
     bool cue_b;
@@ -171,7 +172,7 @@ void pin_stack_reset(PinStack *ps) {
     struct PinBody *b = ps->body;
     *ps = (PinStack){.body = b};
     if (!b) return;
-    b->n_pins = b->n_delims = b->hist_n = b->hist_head = b->next_cycle_id = b->prompt_delim_open = b->last_ep_len = b->condensed_total = 0;
+    b->n_pins = b->n_delims = b->hist_n = b->hist_head = b->next_cycle_id = b->prompt_delim_open = b->last_ep_len = b->condensed_total = b->idle_streak = 0;
     b->step_rest = b->prev_sym = b->last_ep_tail = b->last_ep_prev = NONE;
     b->cue_b = b->cue_known = b->sensory_open = b->just_closed_delim = b->just_closed_step = b->just_closed_chiral = b->in_word = b->post_rest = false;
 }
@@ -505,6 +506,9 @@ void pin_stack_observe(PinStack *ps, const Athena *a, size_t sym, bool in_reply)
     bool is_rest_s = athena_is_learned_rest(a, sym) || (r->built && r->trail_rest_sym != NONE && sym == r->trail_rest_sym);
     b->sensory_open = a->made.sight && a->rings.reading;
     b->in_word = !pin_sym_is_sep_or_idle(a, sym) && !is_rest_s;
+    size_t idle_sym = (r->built && r->idle_unit != NONE) ? pin_unit_first_sym(&a->h, r->idle_unit) : NONE;
+    if (sym != NONE && sym == idle_sym) b->idle_streak++;
+    else if (sym != NONE) b->idle_streak = 0;
     if (is_rest_s) b->post_rest = true;
     else if (b->in_word) b->post_rest = false;
 
@@ -744,6 +748,7 @@ static size_t pin_rollout_loss(size_t nll_q16, size_t basin_kl_q16, size_t antil
     size_t discharged = ps->closed_pins > closed0 ? ps->closed_pins - closed0 : 0;
     size_t residual = ps->open_pins;
     if (residual > 0 || (open0 > 0 && !discharged)) tot_loss += (residual * one) / (steps + 1);
+    if (ps->body && ps->body->idle_streak > CHAR_BIT) tot_loss += (ps->body->idle_streak - CHAR_BIT) * one;
     return tot_loss;
 }
 
@@ -785,7 +790,8 @@ size_t pin_circulate_select(Athena *a, PinStack *ps, const PinRolloutOps *ops,
     bool can_roll = ps && ops && ops->snap_take && ops->snap_restore && ops->snap_free && ops->probe_drive && ops->step_sym && k_fibers > 1 && max_rem > 0;
     if (!can_roll) return m0->port_sym[best_p];
     size_t suscept = ops->wave_suscept_q16 ? ops->wave_suscept_q16(base_drive, lim_np, W) : 0;
-    bool at_bound = pin_at_word_bound(a), echo_armed = ps->body && pin_recent_repeat(ps->body);
+    bool idle_run = ps->body && ps->body->idle_streak >= CHAR_BIT;
+    bool at_bound = pin_at_word_bound(a), echo_armed = idle_run || (ps->body && pin_recent_repeat(ps->body));
     if (!at_bound || (!echo_armed && ops->wave_suscept_q16 && suscept < (one >> (1 + 1))) ||
         (!echo_armed && best_d > W - (W >> (HOLD_FRACTION >> (1 + 1))))) return m0->port_sym[best_p];
     size_t *tp = nought(k_fibers, sizeof *tp), *td = nought(k_fibers, sizeof *td), n_top = 0;

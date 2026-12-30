@@ -42,12 +42,13 @@ typedef struct {
 typedef struct {
     bool enabled, built, prompt_anchored, live_ready, target_dirty;
     bool last_up_active, last_has_ord, last_has_str, up_cached, anchor_last_valid;
-    bool ablate_lv2, ablate_lv3, ablate_basin; /* runtime-only ablations (not serialized) */
+    bool ablate_lv2, ablate_lv3, ablate_basin, ablate_coset; /* runtime-only ablations (not serialized) */
 
     /* Equation 1: Lubricated Macroscopic Sheet Transport & Two-Scale Macro Basins */
     size_t n_sheets, n_ports, n_units, n_cosets, eps_den, n_macro, n_macro_u, idle_unit;
     size_t *w_prior, *mu_unit, *mu_live, *mu_prompt;
     size_t *p_sheet_first, *p_glob_sym, *p_glob_first;
+    size_t *p_coset_first, *p_coset_prior, *p_coset_glob_first;
     size_t *basin_of, *w_macro_prior, *mu_macro, *mu_macro_prompt, *p_macro_first;
     size_t *macro_u_row, *macro_log_q16, *macro_lik_tmp;
     unsigned short *macro_lik;
@@ -78,9 +79,9 @@ typedef struct {
     size_t n_anchors, anchor_last_idx;
 
     /* Runtime-only reusable scratch buffers (0 alloc/free per byte in resonance_apply). */
-    size_t sc_np_cap, sc_sp_cap, sc_up_cap, sc_vec_cap;
-    size_t *sc_p_base, *sc_cons, *sc_env, *sc_cand, *sc_p0, *sc_pm, *sc_qc;
-    void *sc_cw_buf, *sc_acc, *sc_p0_w, *sc_cw, *sc_vec_mt;
+    size_t sc_np_cap, sc_sp_cap, sc_up_cap, sc_vec_cap, sc_qcos_cap;
+    size_t *sc_p_base, *sc_cons, *sc_env, *sc_cand, *sc_p0, *sc_pm, *sc_qc, *sc_qcos, *sc_cf_p;
+    void *sc_cw_buf, *sc_acc, *sc_p0_w, *sc_cw, *sc_vec_mt, *sc_cf_w;
     size_t *sc_csp, *sc_tsp, *sc_ord_k, *sc_str_k, *sc_vec_mu, *sc_lik, *sc_anc_mu;
 } FiberedResonance;
 
