@@ -466,6 +466,91 @@ static void check_tables(size_t lead) {
     simplex_free(&a), simplex_free(&b), simplex_free(&other);
 }
 
+static void same_graph(const Simplex *a, const Simplex *b) {
+    size_t gl = field_of(&a->vx, a->ground, V_EDGE_LEN);
+    if (a->n_v != b->n_v || a->n_edges != b->n_edges || a->n_faces != b->n_faces || a->max_depth != b->max_depth ||
+        a->births != b->births || a->heard != b->heard || a->hits != b->hits || a->captured_hi != b->captured_hi ||
+        a->captured_lo != b->captured_lo || a->n_ports != b->n_ports || a->ground != b->ground ||
+        a->act_len != b->act_len || a->prev_len != b->prev_len || a->tally_len != b->tally_len || a->tube_len != b->tube_len ||
+        memcmp(a->port_sym, b->port_sym, a->n_ports * sizeof *a->port_sym) ||
+        memcmp(a->port_v, b->port_v, a->n_ports * sizeof *a->port_v) ||
+        memcmp(a->port_held, b->port_held, a->n_ports * sizeof *a->port_held) ||
+        memcmp(a->act_list, b->act_list, a->act_len * sizeof *a->act_list) ||
+        memcmp(a->prev_list, b->prev_list, a->prev_len * sizeof *a->prev_list) ||
+        memcmp(a->tally, b->tally, a->tally_len * sizeof *a->tally) ||
+        (gl && memcmp(a->ground_sums, b->ground_sums, gl * sizeof *a->ground_sums))) refuse("CPU/GPU state mismatch");
+    for (size_t w = 0; w < a->tube_len; w++) {
+        size_t len = a->tube[w].len < b->tube[w].len ? a->tube[w].len : b->tube[w].len;
+        if (len && memcmp(a->tube[w].at, b->tube[w].at, len * sizeof *a->tube[w].at)) refuse("CPU/GPU tube mismatch");
+        for (size_t t = len; t < a->tube[w].len; t++) if (a->tube[w].at[t].carried || a->tube[w].at[t].missed) refuse("CPU/GPU tube tail");
+        for (size_t t = len; t < b->tube[w].len; t++) if (b->tube[w].at[t].carried || b->tube[w].at[t].missed) refuse("CPU/GPU tube tail");
+    }
+    for (size_t v = 0; v < a->n_v; v++) {
+        for (size_t f = 0; f < V_FIELDS; f++)
+            if (f != V_EDGES && f != V_FACES && field_of(&a->vx, v, f) != field_of(&b->vx, v, f)) refuse("CPU/GPU vertex");
+        for (size_t i = 0, el = field_of(&a->vx, v, V_EDGE_LEN), eo = field_of(&a->vx, v, V_EDGES), bo = field_of(&b->vx, v, V_EDGES); i < el; i++)
+            if (field_of(&a->ex.r, eo + i, E_PORT) != field_of(&b->ex.r, bo + i, E_PORT) ||
+                field_of(&a->ex.r, eo + i, E_COUNT) != field_of(&b->ex.r, bo + i, E_COUNT)) refuse("CPU/GPU edge");
+        for (size_t i = 0, fl = field_of(&a->vx, v, V_FACE_LEN), fo = field_of(&a->vx, v, V_FACES), bfo = field_of(&b->vx, v, V_FACES); i < fl; i++)
+            if (field_of(&a->fx.r, fo + i, F_CHILD) != field_of(&b->fx.r, bfo + i, F_CHILD) ||
+                field_of(&a->fx.r, fo + i, F_PORT) != field_of(&b->fx.r, bfo + i, F_PORT)) refuse("CPU/GPU face");
+    }
+}
+
+static void check_surprise_divide_and_condense(Card *card) {
+    Card *use = card ? card : card_here();
+    const char *rep = "abc";
+    size_t rlen = strlen(rep);
+    Simplex off_c, on_c, on_g, l_off, l_on, u_off, u_on, c_cpu, c_gpu, c_min;
+    simplex_init(&off_c, NULL), simplex_init(&on_c, NULL), simplex_init(&on_g, use);
+    simplex_init(&l_off, NULL), simplex_init(&l_on, NULL), simplex_init(&u_off, NULL), simplex_init(&u_on, NULL);
+    on_c.unified = on_g.unified = l_on.unified = u_on.unified = true, simplex_lay(&on_g, use);
+    (void)simplex_ensure_port(&u_off, 'a'), (void)simplex_ensure_port(&u_off, 'b'), (void)simplex_step(&u_off, 'b');
+    (void)simplex_ensure_port(&u_on, 'a'), (void)simplex_ensure_port(&u_on, 'b'), (void)simplex_step(&u_on, 'b');
+    for (size_t t = 0; t < 40 * rlen; t++) {
+        size_t pl[] = {0, 1}, sy[] = {(unsigned char)rep[t % rlen], (unsigned char)rep[(t + 1) % rlen]};
+        Heard ho[2], hn[2], hg[2];
+        simplex_moment(&off_c, 2, pl, sy, ho), simplex_moment(&on_c, 2, pl, sy, hn), simplex_moment(&on_g, 2, pl, sy, hg);
+        simplex_learn(&l_off, sy[0]), simplex_learn(&l_on, sy[0]), (void)simplex_step(&u_off, sy[0]), (void)simplex_step(&u_on, sy[0]);
+        for (size_t k = 0; k < 2; k++)
+            if (hn[k].said != hg[k].said || hn[k].flow != hg[k].flow || hn[k].most != hg[k].most) refuse("surprise CPU/GPU mismatch");
+        if (on_g.max_depth != on_c.max_depth) refuse("laid GPU max_depth out of sync");
+    }
+    if (on_c.n_v >= off_c.n_v || l_on.n_v >= l_off.n_v || u_on.n_v >= u_off.n_v) refuse("unified=true failed to skip laminar divisions");
+    simplex_lay(&on_g, NULL), same_graph(&on_c, &on_g);
+    simplex_free(&off_c), simplex_free(&on_c), simplex_free(&on_g), simplex_free(&l_off), simplex_free(&l_on), simplex_free(&u_off), simplex_free(&u_on);
+
+    /* deep_most=2 caps births; condense dissolves V_N<=1 & zero-recoil (cb: q=4/4 vs b KN 11/13) while keeping ab (z=4/4). */
+    char st[128];
+    size_t slen = 0;
+    for (size_t i = 0; i < 4; i++) st[slen++] = 'a', st[slen++] = 'b', st[slen++] = 'z';
+    for (size_t i = 0; i < 4; i++) st[slen++] = 'c', st[slen++] = 'b', st[slen++] = 'q';
+    for (char p = 'e'; p <= 'n'; p++) st[slen++] = p, st[slen++] = 'b', st[slen++] = 'q';
+    st[slen++] = 'd', st[slen++] = 'b', st[slen++] = 'w', st[slen++] = 'r', st[slen++] = 'r';
+    simplex_init(&c_cpu, NULL), simplex_init(&c_gpu, use), simplex_init(&c_min, NULL);
+    c_cpu.deep_most = c_gpu.deep_most = c_min.deep_most = 2, simplex_lay(&c_gpu, use);
+    for (size_t t = 0; t < slen; t++) {
+        size_t pl = 0, sy = (unsigned char)st[t];
+        Heard hc, hg;
+        simplex_moment(&c_cpu, 1, &pl, &sy, &hc), simplex_moment(&c_gpu, 1, &pl, &sy, &hg), simplex_moment(&c_min, 1, &pl, &sy, &hc);
+        if (hc.said != hg.said || hc.flow != hg.flow || hc.most != hg.most) refuse("deep_most CPU/GPU mismatch");
+        if (c_cpu.max_depth > 2 || c_gpu.max_depth > 2) refuse("birthed vertex past deep_most");
+    }
+    if (simplex_condense(&c_min, c_min.n_v) != 0) refuse("condense ignored min_keep == n_v");
+    size_t min_target = c_min.n_v - 1, dis_c = simplex_condense(&c_cpu, 0), dis_g = simplex_condense(&c_gpu, 0);
+    (void)simplex_condense(&c_min, min_target);
+    if (c_min.n_v < min_target || !dis_c || dis_c != dis_g) refuse("condense min_keep or CPU/GPU mismatch");
+    simplex_lay(&c_gpu, NULL), same_graph(&c_cpu, &c_gpu);
+    size_t ab[2] = {'a', 'b'}, cb[2] = {'c', 'b'}, db[2] = {'d', 'b'};
+    if (simplex_context(&c_cpu, ab, 2) == NONE || simplex_context(&c_cpu, cb, 2) != NONE || simplex_context(&c_cpu, db, 2) != NONE)
+        refuse("condense kept/dropped wrong leaf class");
+    if (simplex_condense(&c_cpu, 0) != 0) refuse("condense not idempotent");
+    for (size_t p = 0; p < c_cpu.n_ports; p++)
+        if (c_cpu.port_held[p] != simplex_port_holders(&c_cpu, c_cpu.port_sym[p])) refuse("condense port_held drift");
+    simplex_free(&c_cpu), simplex_free(&c_gpu), simplex_free(&c_min);
+    if (!card) card_close(use);
+}
+
 int main(int argc, char **argv) {
     for (size_t i = 0; i < sizeof(span); i++) check_tables(i);
     check_invitation();
@@ -493,6 +578,7 @@ int main(int argc, char **argv) {
     if (books_mode) {
         run_books(books_path, books_n, card);
     } else {
+        check_surprise_divide_and_condense(card);
         run_xor_2hop(card);
         run_compound_3hop(card);
         run_copy_stream(card);
