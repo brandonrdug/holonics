@@ -76,13 +76,11 @@ Checked by `tools/obligation_check.py` (BFS from `programs/{athena,panel}.c`). S
 | src/number/chart.c | WIRED_LIVE | Outward dyadic enclosures & Ziv cuts (`Resonance` log-chart tilt) |
 | src/number/number.c | WIRED_LIVE | Dynamic-width `Count` arithmetic, `Quota` |
 | src/planes/planes.c | WIRED_LIVE | Bit-plane XOR/carry laws (`CoupledJoint`) |
-| src/planes/planes.card.c | LAB_ONLY | GPU bit-plane kernels |
+| src/planes/planes.card.c | LAB_ONLY | GPU bit-plane kernels (`programs/numbers.c`) |
 | src/ring/counters.c | WIRED_LIVE | Paired-delimiter `Counters` |
 | src/ring/ring.card.c | MULTIMODAL_LIVE | GPU `Rings` kernels |
 | src/ring/rings.c | MULTIMODAL_LIVE | Sensory `Rings` (`PortCodec`) |
 | src/ring/steps.c | WIRED_LIVE | Arithmetic `Steps` |
-| src/simplex/field.c | LAB_ONLY | 4-mode `Field` |
-| src/simplex/field.card.c | LAB_ONLY | GPU `Field` kernels |
 | src/simplex/moment.card.c | WIRED_LIVE | GPU `Simplex` moments |
 | src/simplex/simplex.c | WIRED_LIVE | Core `Simplex`, `BoundaryDuality` |
 | src/transport/alignment.c | MULTIMODAL_LIVE | Cross-clock align (`Membrane`) |

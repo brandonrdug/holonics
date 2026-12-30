@@ -434,23 +434,6 @@ bool athena_economy_step(Athena *a) {
 }
 
 typedef struct {
-    const Athena *a;
-    Knower sees;
-    Rings *rings;
-    const unsigned char *buf;
-    const PortCodecSpans *spans;
-    size_t ms;
-    const atomic_bool *cancel;
-} StreamSeen;
-
-typedef struct {
-    Counters *cs;
-    const unsigned char *buf;
-    const PortCodecSpans *spans;
-    const atomic_bool *cancel;
-} StreamCounted;
-
-typedef struct {
     const unsigned char *buf;
     const size_t *active_lanes;
     size_t *lane_pos, *place, *sym;
@@ -609,41 +592,6 @@ static void merge_carto_mob(CartoMobility *dst, const CartoMobility *src) {
 
 static size_t s_now_ms(const Athena *a) { return a->clock ? a->clock() : 0; }
 
-static void stream_rings_in_order(void *ctx) {
-    StreamSeen *s = ctx;
-    size_t t0 = s_now_ms(s->a);
-    if (s->spans) {
-        for (size_t k = 0; k < s->spans->n && !atomic_load_explicit(s->cancel, memory_order_relaxed); k++) {
-            const CodecSpan *sp = &s->spans->span[k];
-            if (sp->kind != CODEC_SENSORY) continue;
-            for (size_t i = sp->start, end = sp->start + sp->len;
-                 i < end && !atomic_load_explicit(s->cancel, memory_order_relaxed); i++)
-                s->sees.hear(s->sees.self, s->buf[i]);
-        }
-    }
-    s->rings->unsaid = false, rings_settle(s->rings), s->ms = s_now_ms(s->a) - t0;
-}
-
-static void s_inert_hears(void *self, size_t sym) { (void)self, (void)sym; }
-static void s_inert_rests(void *self) { (void)self; }
-static bool s_inert_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
-    return (void)self, (void)tilt, (void)n_sym, (void)state, false;
-}
-
-static void stream_counters_heard(void *ctx) {
-    const StreamCounted *c = ctx;
-    if (c->spans) {
-        for (size_t k = 0; k < c->spans->n && !atomic_load_explicit(c->cancel, memory_order_relaxed); k++) {
-            const CodecSpan *sp = &c->spans->span[k];
-            if (sp->kind != CODEC_SYMBOLIC) continue;
-            for (size_t i = sp->start, end = sp->start + sp->len;
-                 i < end && !atomic_load_explicit(c->cancel, memory_order_relaxed); i++)
-                counters_hear(c->cs, c->buf[i]);
-        }
-    }
-    atomic_store_explicit(&c->cs->beside, false, memory_order_release);
-}
-
 static size_t card_wait_ms(const Card *c) {
     if (!c) return 0;
     size_t launches = 0, ns = 0;
@@ -721,81 +669,32 @@ void athena_unlay(Athena *a) {
  * routing into CoupledJoint, Steps prose skip, parallel CartoMobility, and CondensedChord. */
 void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberPoolStats *stats_out) {
     Holarchy *h = &a->h;
-    Rings *rings = &a->rings;
     size_t places = a->made.places ? a->made.places : 1;
     bool sight = a->made.sight, bare = a->made.bare;
     if (stats_out) memset(stats_out, 0, sizeof *stats_out);
 
     PortCodecConfig ccfg = {.first = a->made.first, .kinds = a->made.kinds, .sight = sight};
-    PortCodecSpans cspans = {0};
-    port_codec_segment(buf, bulk, &ccfg, &cspans);
-    size_t work_bytes = cspans.symbolic_bytes + cspans.binary_bytes;
-
-    if (a->budget) {
-        size_t share = a->budget / places >> FP_THREE;
-        size_t deep_b = hold_places(a->budget);
-        size_t cap_l = hold_product(deep_b, deep_b, "lend cap");
-        h->lend_most = share < cap_l ? share : cap_l;
-        size_t str_cap = (size_t)1 << (CHAR_BIT - FP_TWO);
-        h->hold.window = h->lend_most << FP_TWO;
-        h->stretch_most = h->hold.window < str_cap ? h->hold.window : str_cap;
-        h->hold.whole = h->here;
-    }
-
+    HearSession hs = {0};
+    port_codec_segment(buf, bulk, &ccfg, &hs.cspans);
+    size_t work_bytes = hs.cspans.symbolic_bytes + hs.cspans.binary_bytes;
     size_t deep = hold_places(hold_sum(a->st.heard, work_bytes ? work_bytes : 1, "what she has heard"));
     size_t min_ep = hold_product(deep, deep, "a share");
-    size_t used = min_ep ? work_bytes / min_ep : places;
-    used = used < places ? (used ? used : 1) : places;
-
-    if (work_bytes && !bare && a->st.calibrated && a->st.heard && (used > 1 || a->st.n_place > 1) && !a->load_from) {
-        steps_separate(&a->st);
-        holarchy_partition(h, places);
-    }
-
-    size_t target_len = used ? work_bytes / (used << 1) : work_bytes;
+    size_t used_est = min_ep ? work_bytes / min_ep : places;
+    used_est = used_est < places ? (used_est ? used_est : 1) : places;
+    size_t target_len = used_est ? work_bytes / (used_est << 1) : work_bytes;
     if (target_len < min_ep) target_len = min_ep;
-    if (!a->line) a->line = discover_line_sym_codec(buf, bulk, &cspans);
+    if (!a->line) a->line = discover_line_sym_codec(buf, bulk, &hs.cspans);
     if (a->line) a->st.rest_sym = a->line;
     size_t n_eps = 0;
-    FiberEpisodeSpan *eps = fiber_pool_index_codec(buf, bulk, &cspans, a->line, target_len, FP_WARP, &n_eps);
-
-    atomic_bool cancel = false;
-    StreamCounted heard = {&a->cs, buf, bare ? NULL : &cspans, &cancel};
-    a->cs.as_of = true, atomic_store(&a->cs.beside, true);
-    Aside *counting = aside_begin(a->crew, stream_counters_heard, &heard);
-    size_t t0 = s_now_ms(a);
-
-    rings->unsaid = true;
-    if (a->eye && rings->entry && !rings->deferred) rings_defer(rings);
-    StreamSeen seen = {a, a->sees, rings, buf, sight ? &cspans : NULL, 0, &cancel};
-    Knower *was = malloc((h->n_knowers + 1) * sizeof *was);
-    if (h->n_knowers) memcpy(was, h->knower, h->n_knowers * sizeof *was);
-    for (size_t j = 0; j < h->n_knowers; j++)
-        if ((a->eye && (h->knower[j].self == rings || h->knower[j].self == a)) ||
-            (!bare && bulk && h->knower[j].self == &a->cs) ||
-            (sight && (h->knower[j].self == rings || h->knower[j].self == a)))
-            h->knower[j] = (Knower){NULL, s_inert_hears, s_inert_hears, s_inert_rests, s_inert_says,
-                                    h->knower[j].beside, h->knower[j].hers,
-                                    NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
-    if (a->card && a->membrane.chart.levels && !a->membrane.card) membrane_attach_card(&a->membrane, a->card);
-    athena_mem_snap_begin(a);
-    bool defer_eye = a->eye && sight && cspans.sensory_bytes > 0 && n_eps > 0;
-    Aside *seeing = NULL;
-    if (!a->eye) stream_rings_in_order(&seen);
-    else if (!defer_eye) seeing = aside_begin(a->crew, stream_rings_in_order, &seen);
-    size_t t1 = s_now_ms(a);
+    FiberEpisodeSpan *eps = fiber_pool_index_codec(buf, bulk, &hs.cspans, a->line, target_len, FP_WARP, &n_eps);
+    bool defer_eye = sight && hs.cspans.sensory_bytes > 0 && n_eps > 0;
+    athena_hear_begin(a, &hs, buf, bulk, work_bytes, defer_eye, true);
+    size_t used = hs.used;
 
     if (!n_eps) {
-        a->bulk = bulk, a->moments = 0, a->spent = a->counted = 0;
-        aside_end(seeing);
-        athena_mem_snap_end(a);
+        free(eps);
         compact_membrane_step(a);
-        if (rings->deferred && !a->dropped && !rings->card_only) rings_restore(rings);
-        if (h->n_knowers) memcpy(h->knower, was, h->n_knowers * sizeof *was);
-        free(was);
-        a->rings_ms = seen.ms, a->order_ms = t1 - t0, a->counters_ms = s_now_ms(a);
-        aside_end(counting), a->counters_ms = s_now_ms(a) - a->counters_ms;
-        port_codec_spans_free(&cspans);
+        athena_hear_end(a, &hs, bulk, 0, 0, 0);
         return;
     }
 
@@ -987,17 +886,16 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
             steps_compact(&a->st);
 
         if (a->stop && atomic_load(a->stop) && t > 0 && bytes_done < work_bytes) {
-            size_t elapsed = s_now_ms(a) - t1;
+            size_t elapsed = s_now_ms(a) - hs.t1;
             size_t rem_ms = bytes_done ? (size_t)((unsigned __int128)elapsed * (work_bytes - bytes_done) / bytes_done) : 0;
             if (rem_ms > a->stop_within) {
-                a->dropped = true, atomic_store(&cancel, true);
+                a->dropped = true, atomic_store(&hs.cancel, true);
                 break;
             }
         }
 
         t++;
-        if (defer_eye && !seeing && t >= ((size_t)1 << (CHAR_BIT - 1)))
-            seeing = aside_begin(a->crew, stream_rings_in_order, &seen);
+        if (t >= ((size_t)1 << (CHAR_BIT - 1))) athena_hear_start_eye(a, &hs);
         if (t % progress_step == 0 && a->progress) a->progress(a, t, est_moments);
         size_t held = a->held_most && a->log && (compacted || !(t & FP_RSS_MASK)) ? a->held_most() : 0;
         if (held > a->held_told + (a->held_told >> FP_THREE)) {
@@ -1009,7 +907,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
         }
     }
 
-    if (defer_eye && !seeing) seeing = aside_begin(a->crew, stream_rings_in_order, &seen);
+    athena_hear_start_eye(a, &hs);
     if (n_ret_pend && !a->dropped) {
         holarchy_retire_places(h, retire, n_ret_pend, places, true);
         if (!bare) {
@@ -1023,15 +921,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     h->bulk_stream = false;
     h->hold.defer_grow = defer_was;
     if (!defer_was && !a->dropped && h->hold.grow_owed) hold_grow(&h->hold);
-    if (!a->dropped) holarchy_heard(h);
-    if (!a->made.bare && !a->dropped && h->n < ((size_t)1 << FP_TWO) && holarchy_maybe_grow(h, a->budget)) {
-        a->made.levels = h->n;
-        for (size_t k = 0; k < h->n; k++) {
-            h->lv[k].m.unified = a->st.calibrated;
-            h->lv[k].m.deep_most = (h->n > 1 && a->deep_most > (CHAR_BIT << 1)) ? (CHAR_BIT << 1) : a->deep_most;
-        }
-        if (a->rings.entry) a->rings.boundary = &h->lv[0].m;
-    }
+    athena_hear_grow(a);
     bool unlay_now = a->card && !a->dropped && !a->stay_laid && !(bare && a->budget);
     if (a->budget && !a->dropped && !a->st.reading) {
         size_t min_keep = (size_t)1 << (CHAR_BIT + (CHAR_BIT >> 1) + 1);
@@ -1064,7 +954,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     } else if (unlay_now) {
         athena_unlay(a);
     }
-    a->places_ms = s_now_ms(a) - t_stream0, a->spent = spent, a->counted = counted, a->bulk = bulk, a->moments = t;
+    a->places_ms = s_now_ms(a) - t_stream0;
 
     size_t mil = dec_thousand();
     size_t chord_lock_pm = bytes_done ? (size_t)(((unsigned __int128)chord_skips * mil) / bytes_done) : 0;
@@ -1074,7 +964,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
             q_pm[q] = q_bytes[q] ? (size_t)(((unsigned __int128)q_skips[q] * mil) / q_bytes[q]) : 0;
         fprintf(a->log,
                 "athena: chord_lock_pm=%zu drift_wakes=%zu dark_wakes=%zu sensory_bytes=%zu binary_bytes=%zu q_ms=%zu/%zu/%zu/%zu q_pm=%zu/%zu/%zu/%zu q_mib_x100=%zu/%zu/%zu/%zu\n",
-                chord_lock_pm, drift_wakes, dark_wakes, cspans.sensory_bytes, cspans.binary_bytes,
+                chord_lock_pm, drift_wakes, dark_wakes, hs.cspans.sensory_bytes, hs.cspans.binary_bytes,
                 q_ms[0], q_ms[1], q_ms[FP_TWO], q_ms[FP_THREE],
                 q_pm[0], q_pm[1], q_pm[FP_TWO], q_pm[FP_THREE],
                 q_ms[0] ? (q_bytes[0] * (dec_ten() * dec_ten()) / ((size_t)1 << FP_TWENTY) * mil) / q_ms[0] : 0,
@@ -1087,15 +977,8 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     free(eps), free(lane_start), free(lane_pos), free(lane_end), free(lane_live), free(lane_binary), free(lane_digit), free(lane_arith);
     free(active_lanes), free(place), free(sym), free(retire);
 
-    aside_end(seeing);
-    athena_mem_snap_end(a);
     compact_membrane_step(a);
-    if (rings->deferred && !a->dropped && !rings->card_only) rings_restore(rings);
-    if (h->n_knowers) memcpy(h->knower, was, h->n_knowers * sizeof *was);
-    free(was);
-    a->rings_ms = seen.ms, a->order_ms = t1 - t0, a->counters_ms = s_now_ms(a);
-    aside_end(counting), a->counters_ms = s_now_ms(a) - a->counters_ms;
-    port_codec_spans_free(&cspans);
+    athena_hear_end(a, &hs, bulk, t, spent, counted);
 
     if (stats_out) {
         stats_out->episodes = n_eps;

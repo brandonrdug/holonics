@@ -1505,7 +1505,7 @@ enum { G_PLACE, G_CONTEXT, F_PLACE, F_CONTEXT, G_COARSE, F_COARSE, P_PLACE, P_CO
  * count. Lay one span of such addresses together, then all their
  * counts in place order. Zeroes need no count and even the largest
  * count keeps every place. No table-sized scratch or prior density. */
-static void io_cells(Io *io, size_t *cells, size_t n, bool fresh, size_t *mirror, bool narrow) {
+static void io_cells(Io *io, size_t *cells, size_t n, bool fresh, size_t *mirror) {
     enum : size_t { STRIPE = SPAN_PLACES * SPAN_PLACES, W1 = 1, W2 = 1 << 1, W4 = 1 << (1 << 1), W8 = sizeof(size_t) };
     size_t value[STRIPE];
     for (size_t k = 0; k < n;) {
@@ -1524,7 +1524,7 @@ static void io_cells(Io *io, size_t *cells, size_t n, bool fresh, size_t *mirror
             if (len%SPAN_PLACES && (found[words-1] >> (len%SPAN_PLACES))) refuse("a cell outside its table");
             for (size_t i = 0; i < words; i++) used += stdc_count_ones(found[i]);
         }
-        if (narrow && used) {
+        if (used) {
             unsigned char w = io->out ? (unsigned char)(mx <= UCHAR_MAX ? W1 : mx <= USHRT_MAX ? W2 : mx <= UINT_MAX ? W4 : W8) : 0;
             io_bytes(io, &w, 1);
             size_t wd = w;
@@ -1543,8 +1543,6 @@ static void io_cells(Io *io, size_t *cells, size_t n, bool fresh, size_t *mirror
             } else if (wd == W8) {
                 io_bytes(io, value, used * sizeof *value);
             } else refuse("an unknown cell width");
-        } else {
-            io_bytes(io,value,used*sizeof *value);
         }
         if (!io->out) {
             if (!fresh) memset(cells+k,0,len*sizeof *cells);
@@ -1561,7 +1559,7 @@ static void io_cells(Io *io, size_t *cells, size_t n, bool fresh, size_t *mirror
     }
 }
 
-static void io_card(Io *io, Rings *r, bool packed, bool narrow) {
+static void io_card(Io *io, Rings *r) {
     RingOps *o = &r->on;
     size_t room[COUNTS] = {by_place_room(r), by_context_room(r), r->laid * fig_place_room(r), r->laid * fig_context_room(r),
                            r->zones_c ? by_coarse_room(r) : 0, r->zones_c ? r->laid * fig_coarse_room(r) : 0, r->pools_laid * fig_place_room(r),
@@ -1592,21 +1590,13 @@ static void io_card(Io *io, Rings *r, bool packed, bool narrow) {
             /* The stand-in has just acquired these zeroed tables
              * above. Deposit directly under the occupancy masks.
              * A reused buffer still needs every absent cell cleared. */
-            bool fresh = packed && !io->out && card_stands_in(r->card);
+            bool fresh = !io->out && card_stands_in(r->card);
             unsigned char *block = fresh ? (unsigned char *)(addr[i]+at) : b;
             if (io->out) card_get(r->card,b,addr[i]+at,n);
-            if (packed) {
-                /* A cell on both surfaces has one value. Check this
-                 * at the write and give the value back to both on a
-                 * read. The name pools belong only to the card. */
-                /* The mirror is freshly zeroed as well. Restoring
-                 * only occupied positions leaves empty pages free.
-                 * The physical device still gets the entire chunk. */
-                size_t *mirror = r->knows && !r->deferred && i < P_PLACE ?
-                                 host[i]+at/sizeof(size_t) : NULL;
-                io_cells(io,(size_t *)block,n/sizeof(size_t),fresh,io->out ? NULL : mirror,narrow);
-                if (io->out && mirror && memcmp(mirror,b,n)) refuse("a figure's two surfaces disagree");
-            } else io_bytes(io,b,n);
+            size_t *mirror = r->knows && !r->deferred && i < P_PLACE ?
+                             host[i]+at/sizeof(size_t) : NULL;
+            io_cells(io,(size_t *)block,n/sizeof(size_t),fresh,io->out ? NULL : mirror);
+            if (io->out && mirror && memcmp(mirror,b,n)) refuse("a figure's two surfaces disagree");
             if (!io->out && !fresh) card_put(r->card,addr[i]+at,b,n);
             at += n;
         }
@@ -1617,15 +1607,7 @@ static void io_card(Io *io, Rings *r, bool packed, bool narrow) {
 
 void rings_io(Io *io, Rings *r) {
     if (r->deferred && (!io->out || !r->card_only)) refuse("a mirror still on the card");
-    /* The first state-4 trials wrote two dense copies. Accept that
-     * section on input. The section tag disambiguates an empty state
-     * and carries per-figure sensory grade bitmasks ("cellg"). */
-    char section[] = "cellv";
-    io_bytes(io,section,sizeof section);
-    bool narrow = !memcmp(section,"cellv",sizeof section);
-    bool has_grade = narrow || !memcmp(section,"cellg",sizeof section);
-    bool packed = has_grade || !memcmp(section,"cells",sizeof section);
-    if (!packed && memcmp(section,"rings",sizeof section)) refuse("an unknown figure table");
+    io_word(io, "cellv");
     if (r->entry) {
         io_word(io,"durations");
         io_size(io,&r->length), io_size(io,&r->common), io_size(io,&r->shortest), io_size(io,&r->complete);
@@ -1675,8 +1657,7 @@ void rings_io(Io *io, Rings *r) {
         io_size(io, &t->period), io_size(io, &t->at), io_size(io, &t->n);
         size_t tn = hold_product(hold_product(t->period, r->places, "a table"), BAND, "a table");
         if (!io->out) t->count = nought(tn + 1, sizeof *t->count);
-        if (packed) io_cells(io, t->count, tn, !io->out, NULL, narrow);
-        else ring_io_words(io, &t->count, tn, NULL);
+        io_cells(io, t->count, tn, !io->out, NULL);
     }
     io_size(io, &r->n_figure);
     if (!io->out) free(r->figure), r->figure = nought(r->n_figure + 1, sizeof *r->figure), r->figure_cap = r->n_figure + 1;
@@ -1684,42 +1665,33 @@ void rings_io(Io *io, Rings *r) {
         Figure *f = &r->figure[c];
         io_size(io, &f->held), ring_io_words(io, &f->held_at, upper_places(r), NULL), io_size(io, &f->weight), io_size(io, &f->moves);
         io_named(io, &f->before), io_named(io, &f->after), io_size(io, &f->then);
-        if (has_grade) io_size(io, &f->grade_mask);
-        else if (!io->out) f->grade_mask = 0;
+        io_size(io, &f->grade_mask);
     }
     io_run(io, &r->turn, &r->n_turn, &r->turn_cap, sizeof *r->turn);
     io_size(io, &r->ended_n), io_fixed(io, &r->ended, r->ended_n << 1, sizeof *r->ended);
     if (!io->out) r->ended_cap = (r->ended_n << 1) + 1;
     if (r->knows) { /* the mirror on the cores: the ground's counts, then the figures' */
         size_t cp = fig_place_room(r) / sizeof(size_t), cc = fig_context_room(r) / sizeof(size_t), ck = fig_coarse_room(r) / sizeof(size_t);
-        if (!packed) {
-            ring_io_words(io, &r->k_place, by_place_room(r) / sizeof(size_t), NULL), ring_io_words(io, &r->k_context, by_context_room(r) / sizeof(size_t), NULL);
-            if (r->zones_c) ring_io_words(io, &r->k_coarse, by_coarse_room(r) / sizeof(size_t), NULL);
-        } else if (!io->out) {
+        if (!io->out) {
             free(r->k_place), free(r->k_context), free(r->k_coarse);
             r->k_place = nought(by_place_room(r)+1,1), r->k_context = nought(by_context_room(r)+1,1);
             r->k_coarse = r->zones_c ? nought(by_coarse_room(r)+1,1) : NULL;
         }
         io_size(io, &r->kf_cap);
-        if (packed && (r->n_figure != r->laid || r->n_figure > r->kf_cap)) refuse("an incomplete figure table");
+        if (r->n_figure != r->laid || r->n_figure > r->kf_cap) refuse("an incomplete figure table");
         /* Bulk hearings need only the card. A read on the stand-in
          * can see the same counts without a second physical copy. */
-        if (packed && !io->out && r->card_only) r->deferred = true;
-        size_t F = r->n_figure < r->kf_cap ? r->n_figure : r->kf_cap;
+        if (!io->out && r->card_only) r->deferred = true;
         if (!io->out && !r->deferred) {
             free(r->kf_place), free(r->kf_context), free(r->kf_coarse);
             r->kf_place = nought(hold_product(r->kf_cap, cp, "the figures' mirror") + 1, sizeof(size_t));
             r->kf_context = nought(hold_product(r->kf_cap, cc, "the figures' mirror") + 1, sizeof(size_t));
             r->kf_coarse = r->zones_c ? nought(hold_product(r->kf_cap, ck, "the figures' mirror") + 1, sizeof(size_t)) : NULL;
         }
-        if (!packed) {
-            io_bytes(io, r->kf_place, F * cp * sizeof(size_t)), io_bytes(io, r->kf_context, F * cc * sizeof(size_t));
-            if (r->zones_c) io_bytes(io, r->kf_coarse, F * ck * sizeof(size_t));
-        }
     }
     io_whole(io, &r->live, &r->live_cap, (r->n_figure + 1) << 1); /* the weights as the turn is heard, and the figures' shares there */
     io_whole(io, &r->q, &r->q_cap, (r->n_figure + 1) * K);
     io_size(io, &r->o_cap);
     ring_io_words(io, &r->o_seen, r->o_cap, NULL), ring_io_words(io, &r->o_began, r->o_cap, NULL), ring_io_words(io, &r->pool_of, r->o_cap, NULL);
-    io_card(io,r,packed,narrow);
+    io_card(io, r);
 }

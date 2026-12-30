@@ -2758,6 +2758,14 @@ static inline bool reg_lane_is_binary(const Registers *r, size_t place) {
     return r->ext_lane_binary && place < r->ext_lane_binary_n && r->ext_lane_binary[place];
 }
 
+static void reg_check_wants(Registers *r) {
+    if (!r->next_check) r->next_check = 1;
+    if (r->heard < r->next_check) return;
+    while (r->next_check <= r->heard && r->next_check <= (SIZE_MAX >> 1)) r->next_check <<= 1;
+    if (r->next_check <= r->heard) r->next_check = NONE;
+    if (r->heard >= r->seen * r->seen * hold_places(r->seen)) r->wants = true;
+}
+
 static void bound_hear(Registers *r, size_t sym, bool learn) {
     Reach *g = reach_at(r, r->here);
     if (reg_lane_is_binary(r, r->here)) { g->y1 = g->y2 = NONE; g->apart = true; return; }
@@ -2769,7 +2777,7 @@ static void bound_hear(Registers *r, size_t sym, bool learn) {
     r->count[sym]++, r->heard++, r->laminar_fast++, r->laminar_total++;
     g->y2 = g->y1, g->y1 = sym, g->apart = false;
     text_kept(r, g, r->here, sym);
-    if (!(r->heard & (r->heard - 1)) && r->heard >= r->seen * r->seen * hold_places(r->seen)) r->wants = true;
+    reg_check_wants(r);
 }
 
 static void registers_snap(Registers *r, size_t n) {
@@ -2793,7 +2801,10 @@ static void registers_hear_at(void *self, size_t n, const size_t *place, const s
         size_t s = sym[i], pl = place[i];
         Reach *g = &r->reach[pl];
         if (reg_lane_is_binary(r, pl)) { g->y1 = g->y2 = NONE; g->apart = true; g->laminar_done = false; continue; }
-        if (s - r->others < r->n_others || s >= K || !r->seen_sym[s]) continue;
+        if (s - r->others < r->n_others || s >= K) continue;
+        if (!__atomic_load_n(&r->seen_sym[s], __ATOMIC_RELAXED) &&
+            !__atomic_exchange_n(&r->seen_sym[s], true, __ATOMIC_RELAXED))
+            __atomic_fetch_add(&r->seen, 1, __ATOMIC_RELAXED);
         if (batch) {
             if (g->y1 != NONE) {
                 size_t pk = g->y1 * K + s, ps = (pk ^ (pk >> CHAR_BIT)) & (BOUND_CACHE_SZ - 1);
@@ -2839,7 +2850,7 @@ static void registers_hear_rest(void *self, size_t sym) {
         Reach *g = &r->reach[r->here];
         g->laminar_done = false, r->heard++, r->laminar_fast++, r->laminar_total++;
         text_kept(r, g, r->here, sym);
-        if (!(r->heard & (r->heard - 1)) && r->heard >= r->seen * r->seen * hold_places(r->seen)) r->wants = true;
+        reg_check_wants(r);
         return;
     }
     bound_hear(r, sym, true);
@@ -2852,6 +2863,7 @@ static void registers_hear_rest_all(void *self, size_t n, const size_t *place, c
         r->heard >= ((size_t)1 << (CHAR_BIT + CHAR_BIT + HOLARCHY_PAIR))) {
         r->heard += n, r->laminar_fast += n, r->laminar_total += n;
         if (n) r->here = place[n - 1];
+        reg_check_wants(r);
         return;
     }
     for (size_t i = 0; i < n; i++) {
@@ -2865,7 +2877,7 @@ static void registers_hear_rest_all(void *self, size_t n, const size_t *place, c
             Reach *g = &r->reach[pl];
             g->laminar_done = false, r->heard++, r->laminar_fast++, r->laminar_total++;
             text_kept(r, g, pl, sym[i]);
-            if (!(r->heard & (r->heard - 1)) && r->heard >= r->seen * r->seen * hold_places(r->seen)) r->wants = true;
+            reg_check_wants(r);
             continue;
         }
         r->here = pl, bound_hear(r, sym[i], true);
@@ -2873,7 +2885,7 @@ static void registers_hear_rest_all(void *self, size_t n, const size_t *place, c
     if (n) r->here = place[n - 1];
 }
 
-void holarchy_registers_init(Registers *r, Holarchy *h) { *r = (Registers){.h = h, .stride = 1, .space = NONE, .was_space = NONE}; }
+void holarchy_registers_init(Registers *r, Holarchy *h) { *r = (Registers){.h = h, .stride = 1, .next_check = 1, .space = NONE, .was_space = NONE}; }
 void holarchy_registers_set_lane_binary(Registers *r, const bool *mask, size_t n) {
     if (!r) return;
     r->ext_lane_binary = mask, r->ext_lane_binary_n = mask ? n : 0;
@@ -3355,7 +3367,7 @@ void holarchy_registers_io(Io *io, Registers *r) {
         io_bytes(io, r->sep, (K << HOLARCHY_PAIR) * sizeof *r->sep);
         io_fixed(io, &r->said, K, sizeof *r->said), io_bytes(io, r->agreed, K * sizeof *r->agreed);
     }
-    size_t *word[] = {&r->heard, &r->seen, &r->stride, &r->kept, &r->space, &r->was_space, &r->reads, &r->here, &r->cut_k};
+    size_t *word[] = {&r->heard, &r->seen, &r->next_check, &r->stride, &r->kept, &r->space, &r->was_space, &r->reads, &r->here, &r->cut_k};
     for (size_t i = 0; i < sizeof word / sizeof *word; i++) io_size(io, word[i]);
     bool *truth[] = {&r->settled, &r->wants, &r->any, &r->was_any, &r->any_agreed, &r->cut_short};
     for (size_t i = 0; i < sizeof truth / sizeof *truth; i++) io_bool(io, truth[i]);

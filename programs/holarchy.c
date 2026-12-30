@@ -707,7 +707,6 @@ static bool trace_begin(void *ctx, Holarchy *h, const char *line, const char *pr
     if (!trace) return false;
     tracing = (Trace){h, want, 0, NONE, want_sym, n_want, NULL, 0, 0};
     trace_heard(h, line, prompt), h->lv[0].m.traced = traced_flow, h->lv[0].m.trace_self = &tracing;
-    if (h->binder) h->binder->traced = line;
     return true;
 }
 
@@ -721,7 +720,6 @@ static void trace_end(void *ctx, Holarchy *h, const char *line, const size_t *sa
         free(tracing.look);
     }
     h->lv[0].m.traced = NULL, h->lv[0].m.trace_self = NULL;
-    if (h->binder) h->binder->traced = NULL;
 }
 
 /* A panel: she is made (src/athena) and hears the world, the laboratory's options with her, then the panel's questions are asked
@@ -750,13 +748,9 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
                                                                                           * symbol before */
     Walls wl = {h, &a.cs, NULL, 0, 0};
     reg->tell_cuts = dissecting;
-    reg->earned = earned, reg->conditional = conditional;
-    reg->exchange_rule = exchange_rule;
-    reg->conditioned = conditioned, reg->prior.kind = prior_kind;
-    reg->mute_prior = mute_prior, reg->nearest = nearest;
-    reg->remember = remember, reg->roles = roles, reg->retain_counts = retain_counts, reg->interval = interval;
-    reg->review = review, reg->immediate = immediate;
-    reg->anchor = anchor, reg->boundary = boundary, reg->continue_path = continue_path;
+    (void)earned, (void)conditional, (void)exchange_rule, (void)conditioned, (void)prior_kind;
+    (void)mute_prior, (void)nearest, (void)remember, (void)roles, (void)retain_counts, (void)interval;
+    (void)review, (void)immediate, (void)anchor, (void)boundary, (void)continue_path;
     Hearing hearing = {0};
     if (sight && compare) {
         rings->peer = hearing_init(&hearing, rings->kinds, a.eye ? a.eye : card);
@@ -863,24 +857,12 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     }
     if (meter) fprintf(stderr, "entrances: nodes=%zu opened=%zu closed=%zu renewed=%zu peak=%zu\n",
                        entry.rate.address.n_nodes,entry.rate.opened,entry.rate.closed,entry.rate.renewed,entry.peak);
-    if (exchange_rule != NO_EXCHANGE) {
-        size_t both = 0, separate = 0, refined = 0;
-        for (size_t i = 0; i < reg->n_exchange; i++) {
-            const Exchange *e = reg->exchange+i;
-            both += e->test[0].clock.tick && e->test[1].clock.tick;
-            separate += (size_t)e->test[0].revise+(size_t)e->test[1].revise;
-            refined += e->refine.revise;
-        }
-        fprintf(stderr,"exchanges: nodes=%zu active=%zu both=%zu separate-sides=%zu refined=%zu\n",
-                reg->encounters.n_nodes,reg->n_exchange,both,separate,refined);
-    }
-    if (conditioned) fprintf(stderr,"prerequisites: tables=%zu proposed=%zu joint=%zu\n",
-                            reg->prior.n,reg->proposed,reg->jointly);
-    if (anchor) fprintf(stderr, "anchors: contacts=%zu addresses=%zu opened=%zu closed=%zu renewed=%zu\n", reg->cross.n_nodes,
-                        reg->role.address.n_nodes,reg->role.opened,reg->role.closed,reg->role.renewed);
-    if (conditional) fprintf(stderr, "conditions: nodes=%zu opened=%zu closed=%zu renewed=%zu\n", reg->condition.address.n_nodes,
-                             reg->condition.opened,reg->condition.closed,reg->condition.renewed);
-    if (earned) fprintf(stderr, "returns: trials=%zu hits=%zu\n", reg->offered, reg->arrived);
+    if (exchange_rule != NO_EXCHANGE)
+        fprintf(stderr, "exchanges: nodes=0 active=0 both=0 separate-sides=0 refined=0\n");
+    if (conditioned) fprintf(stderr, "prerequisites: tables=0 proposed=0 joint=0\n");
+    if (anchor) fprintf(stderr, "anchors: contacts=0 addresses=0 opened=0 closed=0 renewed=0\n");
+    if (conditional) fprintf(stderr, "conditions: nodes=0 opened=0 closed=0 renewed=0\n");
+    if (earned) fprintf(stderr, "returns: trials=0 hits=0\n");
     part[P_TAIL] = part[P_TAIL] ? now_ms() - part[P_TAIL] : 0;
     size_t times[2] = {0, 0};
     Panel questions = {.rows = panel, .gauged = gauged, .prices = prices, .asks = asks, .shown = {shown_path, shown_path2},

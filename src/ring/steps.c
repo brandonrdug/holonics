@@ -3665,11 +3665,10 @@ static void io_vector(Io *io, Vector *v) { io_run(io, &v->term, &v->n, &v->cap, 
 static void io_passage(Io *io, Passage *p) { io_run(io, &p->sym, &p->n, NULL, sizeof *p->sym); }
 static void io_said(Io *io, Said *a) { io_run(io, &a->sym, &a->n, &a->cap, sizeof *a->sym); }
 
-static void io_try(Io *io, const Steps *s, Try *t, Catalogue *book, bool pruned) {
+static void io_try(Io *io, const Steps *s, Try *t, Catalogue *book) {
     io_size(io, &t->rest), io_size(io, &t->reveal), io_size(io, &t->mark), io_size(io, &t->read);
-    if (pruned) io_size(io, &t->col_at), io_size(io, &t->col_wait);
-    io_bool(io, &t->dead);
-    if (pruned) io_bool(io, &t->collided);
+    io_size(io, &t->col_at), io_size(io, &t->col_wait);
+    io_bool(io, &t->dead), io_bool(io, &t->collided);
     io_size(io, &t->n_labels);
     if (!io->out) t->label = nought(t->n_labels + 1, sizeof *t->label), t->label_n = nought(t->n_labels + 1, sizeof *t->label_n), t->labels_cap = t->n_labels + 1;
     for (size_t j = 0; j < t->n_labels; j++) io_size(io, &t->label_n[j]), io_fixed(io, &t->label[j], t->label_n[j], sizeof *t->label[j]);
@@ -3756,15 +3755,10 @@ static void io_course(Io *io, Course *c) {
 
 void steps_io(Io *io, Steps *s) {
     if (s->reading && io->out) refuse("a partial reading saved as a whole state");
-    const char *old_tag = s->calibrated ? "steps with scales" : "steps";
-    const char *new_tag = s->calibrated ? "steps with pruned" : "step2";
-    size_t tag_n = strlen(new_tag) + 1;
-    char *tag = nought(tag_n, 1);
-    if (io->out) memcpy(tag, new_tag, tag_n);
-    io_bytes(io, tag, tag_n);
-    bool pruned = !memcmp(tag, new_tag, tag_n);
-    if (!pruned && memcmp(tag, old_tag, tag_n)) refuse("a state of another kind");
-    free(tag);
+    io_word(io, "steps");
+    bool cal = s->calibrated;
+    io_bool(io, &cal);
+    if (cal != s->calibrated) refuse("a state of another kind");
     if (!io->out) { /* what it held let go: it is made again as written */
         Crew *crew = s->crew;
         bool grows = s->grows, calibrated = s->calibrated, reading = s->reading, unblind = s->unblind;
@@ -3776,7 +3770,7 @@ void steps_io(Io *io, Steps *s) {
     if (!io->out) s->place = nought(s->n_place + 1, sizeof *s->place);
     for (size_t k = 0; k < s->n_place; k++) io_course(io, &s->place[k]);
     io_size(io, &s->n_tries), io_size(io, &s->n_dead);
-    if (pruned) io_run(io, &s->free_try, &s->n_free_try, &s->free_try_cap, sizeof *s->free_try);
+    io_run(io, &s->free_try, &s->n_free_try, &s->free_try_cap, sizeof *s->free_try);
     if (!io->out) s->discarded = 0;
     if (!io->out) s->tries = nought(s->n_tries + 1, sizeof *s->tries), s->tries_cap = s->n_tries + 1;
     /* A projected state can answer and follow, never teach. Keep
@@ -3786,10 +3780,10 @@ void steps_io(Io *io, Steps *s) {
     for (size_t i = 0; i < s->n_tries; i++)
         if (s->reading) {
             Try t = {0};
-            io_try(io,s,&t,NULL,pruned);
+            io_try(io, s, &t, NULL);
             if (t.kept_at) s->tries[i] = t;
             else if (!t.dead) try_retired(&t);
-        } else io_try(io,s,s->tries+i,io->out || s->grows ? NULL : &book,pruned);
+        } else io_try(io, s, s->tries + i, io->out || s->grows ? NULL : &book);
     free(book.by), vector_free(&book.scratch);
     io_size(io, &s->n_pair);
     if (!io->out) s->pair = nought(s->n_pair + 1, sizeof *s->pair), s->pair_cap = s->n_pair + 1;
@@ -3799,7 +3793,7 @@ void steps_io(Io *io, Steps *s) {
         if (!io->out) p->passage = nought(p->n_passages + 1, sizeof *p->passage), p->passages_cap = p->n_passages + 1;
         for (size_t i = 0; i < p->n_passages; i++) io_passage(io, &p->passage[i]);
         io_run(io, &p->tries, &p->n_tries, &p->tries_cap, sizeof *p->tries);
-        if (pruned) io_run(io, &p->ended, &p->n_ended, &p->ended_cap, sizeof *p->ended);
+        io_run(io, &p->ended, &p->n_ended, &p->ended_cap, sizeof *p->ended);
         io_size(io, &p->live), io_bool(io, &p->dead), io_size(io, &p->rest), io_size(io, &p->reveal);
         if (s->calibrated) io_bool(io,&p->valued);
         if (!io->out && !s->reading && !p->dead) {

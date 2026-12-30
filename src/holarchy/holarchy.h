@@ -252,7 +252,7 @@ typedef struct Registers {
     Holarchy *h;
     size_t kinds;              /* set by the caller: the symbols bound are those below it (nought: none bound) */
     size_t *pair, *count;      /* the binder's own counts of each pair of symbols heard in a row at a place, and of each */
-    size_t heard, seen;        /* the symbols heard, and the kinds heard at least once */
+    size_t heard, seen, next_check; /* symbols heard, kinds seen, monotonic doubling cut-check threshold */
     size_t stride, kept;       /* the places whose text is kept (every stride-th), and the symbols kept in all */
     bool settled, wants;       /* two cuts have agreed; a cut is to be read as the moment ends */
     bool *sep, *rest, *was_sep, *was_rest; /* by symbol: the separators and the rests, and the last cut's */
@@ -272,23 +272,7 @@ typedef struct Registers {
     size_t *said;              /* by symbol, as the last cut asked: 1 opens a bracket, 2 closes one, 3 rests */
     size_t *cut_order, n_cut_order, *cut_cost, n_cut_cost, cut_k, *veto_in, *veto_all, veto_cap;
     bool tell_cuts, cut_short;
-    size_t offered, arrived;
-    Exposure condition, role;
-    bool portable, coupled;
-    Runs cross, encounters;
-    Exchange *exchange;
-    size_t n_exchange;
-    enum ExchangeRule exchange_rule;
-    bool conditioned, mute_prior, nearest;
-    Prerequisites prior;
-    size_t proposed, jointly;
-    bool remember, roles, retain_counts;
-    enum Interval interval;
-    size_t max_contacts, max_passage;
-    const char *traced;
-    bool anchor, immediate, review, paths, grouped;
-    bool earned, conditional, surplus, priced, boundary, continue_path, two_sided, witnessed;
-    bool snap_apart, sec_dirty, snap_count, no_laminar;
+    bool two_sided, snap_count;
     size_t laminar_fast, laminar_total;
     bool *seen_sym;
     const bool *ext_lane_binary;       /* caller-owned mask isolating CODEC_BINARY lanes from BoundaryCutter */
