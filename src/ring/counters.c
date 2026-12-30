@@ -87,8 +87,7 @@ size_t counters_guard(const Counters *c, size_t sym) {
     size_t empty = c->rows[sym], total = 0;
     for (size_t r = 0; r <= c->n_letters; r++) total += c->rows[r * c->kinds + sym];
     if ((empty << (CHAR_BIT >> 1)) < total) return 0;
-    size_t rate = (size_t)(((unsigned __int128)(empty + 1) << HOLD_FRACTION) / (total + 1));
-    return rate ? rate : 1;
+    return one;
 }
 
 static size_t last_open(const Word *w, size_t letter) { /* where the word's last such letter is; the word's length for none */
@@ -158,13 +157,16 @@ static void say(Counters *c, size_t sym, bool learns) {
 }
 
 static void join(Counters *c, size_t pair) { /* a kept pair joins the word, and the word's counts are laid anew */
-    size_t K = c->kinds;
+    size_t K = c->kinds, a = pair / K, b = pair % K;
+    size_t aa = c->ahead[a * K + b], ab = c->ahead[b * K + a];
+    bool flip = (ab > aa) || (ab == aa && c->level[a * K + b] > c->level[b * K + a]);
+    size_t open_sym = flip ? b : a, shut_sym = flip ? a : b;
     c->letter = room_for(c->letter, &c->letters_cap, c->n_letters + 1, sizeof *c->letter);
     Letter *l = &c->letter[c->n_letters++];
-    memset(l, 0, sizeof *l), l->pair = pair, l->let_go_at = 1;
-    c->opens[pair / K] = c->shuts[pair % K] = c->n_letters;
-    atomic_store_explicit(&c->opened_at[pair / K], c->heard, memory_order_relaxed);
-    atomic_store_explicit(&c->closed_at[pair % K], c->heard, memory_order_relaxed);
+    memset(l, 0, sizeof *l), l->pair = open_sym * K + shut_sym, l->let_go_at = 1;
+    c->opens[open_sym] = c->shuts[shut_sym] = c->n_letters;
+    atomic_store_explicit(&c->opened_at[open_sym], c->heard, memory_order_relaxed);
+    atomic_store_explicit(&c->closed_at[shut_sym], c->heard, memory_order_relaxed);
     free(c->rows), c->rows = nought((c->n_letters + 1) * K, sizeof *c->rows);
 }
 

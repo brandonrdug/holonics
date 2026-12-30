@@ -8,8 +8,7 @@
 
 enum : size_t {
     C_TWO = 1 << 1, C_THREE = C_TWO | 1, C_FOUR = C_TWO << 1, C_FIVE = C_FOUR | 1, C_EIGHT = CHAR_BIT, C_SIXTEEN = C_EIGHT << 1, C_BYTE = UCHAR_MAX + 1,
-    CODEC_SENSORY_MIN_RUN = SPAN_PLACES, CODEC_BIN_WIN = SPAN_PLACES, CODEC_BIN_MIN_LEN = CHAR_BIT, CODEC_LOOKAHEAD_WINS = C_FOUR
-};
+    CODEC_SENSORY_MIN_RUN = SPAN_PLACES, CODEC_BIN_WIN = SPAN_PLACES, CODEC_BIN_MIN_LEN = CHAR_BIT };
 
 static bool has_two_distinct(const unsigned char *buf, size_t len) {
     if (len < C_TWO) return false; size_t f = (size_t)buf[0];
@@ -38,99 +37,76 @@ static void push_span(PortCodecSpans *out, size_t start, size_t len, CodecKind k
 }
 void port_codec_spans_free(PortCodecSpans *cs) { if (cs) { free(cs->span); *cs = (PortCodecSpans){0}; } }
 
-typedef struct { size_t h1_q16, uniq, mode_cnt, adj_same, osc_planes; } WinStats;
+typedef struct { size_t h1_q16, uniq, mode_cnt, adj_same; } WinStats;
 static WinStats window_stats(const unsigned char *buf, size_t len) {
-    WinStats st = {0};
-    if (!len) return st;
-    size_t cnt[C_BYTE] = {0}, ones[C_EIGHT] = {0}, lt = hold_lg(len);
-    for (size_t i = 0; i < len; i++) {
-        size_t b = (size_t)buf[i]; cnt[b]++; if (i && (size_t)buf[i] == (size_t)buf[i - 1]) st.adj_same++;
-        for (size_t k = 0; k < C_EIGHT; k++) if ((b >> k) & 1) ones[k]++; }
+    WinStats st = {0}; if (!len) return st;
+    size_t cnt[C_BYTE] = {0}, lt = hold_lg(len);
+    for (size_t i = 0; i < len; i++) { cnt[(size_t)buf[i]]++; if (i && (size_t)buf[i] == (size_t)buf[i - 1]) st.adj_same++; }
     unsigned __int128 s = 0;
-    for (size_t b = 0; b < C_BYTE; b++) {
-        if (!cnt[b]) continue; st.uniq++;
-        if (cnt[b] > st.mode_cnt) st.mode_cnt = cnt[b]; s += (unsigned __int128)cnt[b] * (lt - hold_lg(cnt[b]));
-    }
-    st.h1_q16 = len > 1 ? (size_t)(s / len) : 0; size_t min_osc = (len >> C_FOUR) ? (len >> C_FOUR) : 1; for (size_t k = 0; k < C_EIGHT; k++) if (ones[k] >= min_osc && len >= ones[k] + min_osc) st.osc_planes++;
-    return st; }
-static bool is_bin_edge_byte(unsigned char b) {
-    size_t v = (size_t)b; return !v || (v >> (C_EIGHT - 1)) || !(v >> (C_TWO + 1)); }
+    for (size_t b = 0; b < C_BYTE; b++) if (cnt[b]) { st.uniq++; if (cnt[b] > st.mode_cnt) st.mode_cnt = cnt[b]; s += (unsigned __int128)cnt[b] * (lt - hold_lg(cnt[b])); }
+    return st.h1_q16 = len > 1 ? (size_t)(s / len) : 0, st; }
+static size_t mdl_cost_q16(size_t c, size_t tot, size_t uniq) {
+    size_t base = hold_lg(tot + uniq); if (c) return base - hold_lg(c);
+    size_t esc = C_BYTE > uniq ? hold_lg(C_BYTE - uniq) : 0, lu = uniq ? hold_lg(uniq) : 0; return base + (esc > lu ? esc - lu : 0); }
+static size_t hist_uniq(const size_t cnt[C_BYTE], size_t *tot_out) {
+    size_t u = 0, t = 0; for (size_t b = 0; b < C_BYTE; b++) if (cnt[b]) u++, t += cnt[b]; return *tot_out = t, u; }
 static bool win_is_dense_binary(WinStats st, size_t len) {
-    size_t h5 = C_FIVE << HOLD_FRACTION, h4 = C_FOUR << HOLD_FRACTION;
-    return len >= CODEC_BIN_MIN_LEN && ((st.h1_q16 >= h5 && (st.uniq << 1) >= len) || (st.osc_planes == C_EIGHT && (st.uniq << 1) >= len && st.h1_q16 >= h4)); }
+    size_t h475 = (C_FOUR << HOLD_FRACTION) + ((C_THREE << HOLD_FRACTION) >> C_TWO); return len >= CODEC_BIN_MIN_LEN && st.h1_q16 >= h475 && (st.uniq << 1) >= len; }
+static bool win_is_sparse_pad(WinStats st, size_t len) { return len >= CODEC_BIN_MIN_LEN && (st.mode_cnt << 1) >= len && (st.adj_same << C_TWO) >= len; }
 static bool win_is_clean_symbolic(WinStats st, size_t len) {
-    size_t h475 = (C_FOUR << HOLD_FRACTION) + ((C_THREE << HOLD_FRACTION) >> C_TWO); return len >= CODEC_BIN_WIN && st.h1_q16 < h475 && (st.uniq << 1) < len && (st.adj_same << 1) < len; }
+    size_t h475 = (C_FOUR << HOLD_FRACTION) + ((C_THREE << HOLD_FRACTION) >> C_TWO); return len >= CODEC_BIN_WIN && st.h1_q16 < h475 && (st.uniq << 1) < len && (st.adj_same << 1) < len && !win_is_sparse_pad(st, len); }
+static size_t mdl_cut_edge(const unsigned char *buf, size_t lo, size_t hi, const size_t cl[C_BYTE], const size_t cr[C_BYTE], bool prefer_left) {
+    size_t n = hi - lo, best = 0, cur = 0; for (size_t k = 0; k < n; k++) cur += cr[(size_t)buf[lo + k]];
+    size_t best_c = cur;
+    for (size_t k = 1; k <= n; k++) { size_t x = (size_t)buf[lo + k - 1]; cur = cur + cl[x] - cr[x]; if (cur < best_c || (!prefer_left && cur == best_c)) best_c = cur, best = k; }
+    return lo + best; }
+static void mv_bin(PortCodecSpans *out, size_t bi, size_t si, size_t mv, bool grow, bool left) {
+    if (grow) { out->span[bi].len += mv, out->span[si].len -= mv, out->symbolic_bytes -= mv, out->binary_bytes += mv; if (left) out->span[bi].start -= mv; else out->span[si].start += mv; }
+    else { out->span[bi].len -= mv, out->span[si].len += mv, out->symbolic_bytes += mv, out->binary_bytes -= mv; if (left) out->span[bi].start += mv; else out->span[si].start -= mv; } }
 static void refine_bin_edges(const unsigned char *buf, size_t g0, size_t g1, PortCodecSpans *out, size_t from) {
-    for (size_t i = from; i < out->n; i++) {
-        if (out->span[i].kind != CODEC_BINARY) continue;
-        size_t bs = out->span[i].start, be = bs + out->span[i].len, lim_l = bs > g0 + CODEC_BIN_WIN ? bs - CODEC_BIN_WIN : g0;
-        size_t clean = 0, nbs = bs, lim_r = be + CODEC_BIN_WIN < g1 ? be + CODEC_BIN_WIN : g1, nbe = be;
-        if (i > from && out->span[i - 1].kind == CODEC_SYMBOLIC) {
-            size_t lo = out->span[i - 1].start > lim_l ? out->span[i - 1].start : lim_l;
-            for (size_t p = bs; p-- > lo; ) {
-                if (is_bin_edge_byte(buf[p])) clean = 0, nbs = p;
-                else if (++clean >= C_EIGHT) break;
-            }
-            if (nbs > lo && !is_bin_edge_byte(buf[nbs - 1]) && (nbs == lo + 1 || !is_bin_edge_byte(buf[nbs - C_TWO]))) nbs--;
-            if (nbs < bs && nbs > lo) {
-                size_t mv = bs - nbs; out->span[i - 1].len -= mv, out->span[i].start = nbs, out->span[i].len += mv;
-                out->symbolic_bytes -= mv, out->binary_bytes += mv, bs = nbs;
-            } else if (nbs == lo && out->span[i - 1].start == lo && lo < bs) {
-                size_t mv = bs - lo; out->span[i - 1].len = 0, out->span[i].start = lo, out->span[i].len += mv;
-                out->symbolic_bytes -= mv, out->binary_bytes += mv, bs = lo;
-            }
-        }
-        clean = 0;
-        if (i + 1 < out->n && out->span[i + 1].kind == CODEC_SYMBOLIC) {
-            size_t hi = out->span[i + 1].start + out->span[i + 1].len < lim_r ? out->span[i + 1].start + out->span[i + 1].len : lim_r;
-            for (size_t p = be; p < hi; p++) {
-                if (is_bin_edge_byte(buf[p])) clean = 0, nbe = p + 1;
-                else if (++clean >= C_EIGHT) break;
-            }
-            if (nbe > be) {
-                size_t mv = nbe - be; out->span[i].len += mv, out->span[i + 1].start += mv, out->span[i + 1].len -= mv;
-                out->symbolic_bytes -= mv, out->binary_bytes += mv, be = nbe;
-            }
-        }
-        size_t s_trim = 0, e_trim = 0, bl = be - bs;
-        while (s_trim < bl && s_trim < CODEC_BIN_WIN && !is_bin_edge_byte(buf[bs + s_trim])) s_trim++;
-        if (s_trim >= C_EIGHT && s_trim < bl && i > from && out->span[i - 1].kind == CODEC_SYMBOLIC) {
-            out->span[i - 1].len += s_trim, out->span[i].start += s_trim, out->span[i].len -= s_trim;
-            out->symbolic_bytes += s_trim, out->binary_bytes -= s_trim, bs += s_trim, bl -= s_trim;
-        }
-        while (e_trim < bl && e_trim < CODEC_BIN_WIN && !is_bin_edge_byte(buf[be - 1 - e_trim])) e_trim++;
-        if (e_trim >= C_EIGHT && e_trim < bl && i + 1 < out->n && out->span[i + 1].kind == CODEC_SYMBOLIC) {
-            out->span[i].len -= e_trim, out->span[i + 1].start -= e_trim, out->span[i + 1].len += e_trim;
-            out->symbolic_bytes += e_trim, out->binary_bytes -= e_trim;
-        }
-    }
+    size_t sym_cnt[C_BYTE] = {0}, sym_all[C_BYTE] = {0}, sym_tot = 0, sym_uniq, cs[C_BYTE], cb[C_BYTE];
+    for (size_t i = from; i < out->n; i++) if (out->span[i].kind == CODEC_SYMBOLIC) {
+        size_t s0 = out->span[i].start, s1 = s0 + out->span[i].len; for (size_t p = s0; p < s1; p++) sym_all[(size_t)buf[p]]++;
+        size_t c0 = (i > from && out->span[i - 1].kind == CODEC_BINARY) ? (s0 + CODEC_BIN_WIN) : s0;
+        size_t c1 = (i + 1 < out->n && out->span[i + 1].kind == CODEC_BINARY) ? (s1 > CODEC_BIN_WIN ? s1 - CODEC_BIN_WIN : 0) : s1;
+        for (size_t p = c0; p < c1; p++) sym_cnt[(size_t)buf[p]]++; }
+    sym_uniq = hist_uniq(sym_cnt, &sym_tot); if (!sym_tot) sym_uniq = hist_uniq(sym_all, &sym_tot), memcpy(sym_cnt, sym_all, sizeof sym_cnt); if (!sym_tot) return;
+    for (size_t b = 0; b < C_BYTE; b++) cs[b] = mdl_cost_q16(sym_cnt[b], sym_tot, sym_uniq);
+    for (size_t i = from; i < out->n; i++) if (out->span[i].kind == CODEC_BINARY) {
+        size_t bs = out->span[i].start, be = bs + out->span[i].len, bin_cnt[C_BYTE] = {0}, bin_tot = 0;
+        size_t b0 = (be - bs > (CODEC_BIN_WIN << 1)) ? bs + CODEC_BIN_WIN : bs, b1 = (be - bs > (CODEC_BIN_WIN << 1)) ? be - CODEC_BIN_WIN : be;
+        for (size_t p = b0; p < b1; p++) bin_cnt[(size_t)buf[p]]++;
+        size_t bin_uniq = hist_uniq(bin_cnt, &bin_tot); if (!bin_tot) continue;
+        for (size_t b = 0; b < C_BYTE; b++) cb[b] = mdl_cost_q16(bin_cnt[b], bin_tot, bin_uniq);
+        if (i > from && out->span[i - 1].kind == CODEC_SYMBOLIC && out->span[i - 1].len) {
+            size_t lim_l = bs > g0 + CODEC_BIN_WIN ? bs - CODEC_BIN_WIN : g0, lo = out->span[i - 1].start > lim_l ? out->span[i - 1].start : lim_l, hi = bs + CODEC_BIN_WIN < be ? bs + CODEC_BIN_WIN : be;
+            size_t nbs = mdl_cut_edge(buf, lo, hi, cs, cb, true);
+            if (nbs < bs) mv_bin(out, i, i - 1, bs - nbs, true, true), bs = nbs; else if (nbs > bs && nbs < be) mv_bin(out, i, i - 1, nbs - bs, false, true), bs = nbs; }
+        if (i + 1 < out->n && out->span[i + 1].kind == CODEC_SYMBOLIC && out->span[i + 1].len) {
+            size_t lim_r = be + CODEC_BIN_WIN < g1 ? be + CODEC_BIN_WIN : g1, hi = out->span[i + 1].start + out->span[i + 1].len < lim_r ? out->span[i + 1].start + out->span[i + 1].len : lim_r;
+            size_t lo = be > bs + CODEC_BIN_WIN ? be - CODEC_BIN_WIN : bs, nbe = mdl_cut_edge(buf, lo, hi, cb, cs, false);
+            if (nbe > be) mv_bin(out, i, i + 1, nbe - be, true, false); else if (nbe < be && nbe > bs) mv_bin(out, i, i + 1, be - nbe, false, false); } }
     size_t w = from;
     for (size_t i = from; i < out->n; i++) {
         if (!out->span[i].len) continue;
-        if (w > from && out->span[w - 1].kind == out->span[i].kind && out->span[w - 1].start + out->span[w - 1].len == out->span[i].start)
-            out->span[w - 1].len += out->span[i].len;
-        else out->span[w++] = out->span[i];
-    }
-    out->n = w;
-}
+        if (w > from && out->span[w - 1].kind == out->span[i].kind && out->span[w - 1].start + out->span[w - 1].len == out->span[i].start) out->span[w - 1].len += out->span[i].len;
+        else out->span[w++] = out->span[i]; }
+    out->n = w; }
 static void emit_non_sensory_gap(const unsigned char *buf, size_t g0, size_t g1, PortCodecSpans *out) {
-    size_t pos = g0, from = out->n; bool in_bin = false;
-    while (pos < g1) {
-        size_t rem = g1 - pos, wlen = rem < CODEC_BIN_WIN ? rem : CODEC_BIN_WIN; WinStats st = window_stats(buf + pos, wlen);
-        if (in_bin) {
-            if (win_is_clean_symbolic(st, wlen)) in_bin = false, push_span(out, pos, wlen, CODEC_SYMBOLIC);
-            else push_span(out, pos, wlen, CODEC_BINARY);
-        } else {
-            bool bin = win_is_dense_binary(st, wlen);
-            if (!bin && wlen >= CODEC_BIN_MIN_LEN && (st.mode_cnt << 1) >= wlen && (st.adj_same << C_TWO) >= wlen)
-                for (size_t k = 1; k <= CODEC_LOOKAHEAD_WINS && pos + k * CODEC_BIN_WIN < g1 && !bin; k++) {
-                    size_t np = pos + k * CODEC_BIN_WIN, nl = g1 - np < CODEC_BIN_WIN ? g1 - np : CODEC_BIN_WIN; if (win_is_dense_binary(window_stats(buf + np, nl), nl)) bin = true;
-                }
-            if (bin) in_bin = true, push_span(out, pos, wlen, CODEC_BINARY);
-            else push_span(out, pos, wlen, CODEC_SYMBOLIC); }
-        pos += wlen; }
-    refine_bin_edges(buf, g0, g1, out, from);
-}
+    if (g1 <= g0) return;
+    size_t nw = (g1 - g0 + CODEC_BIN_WIN - 1) / CODEC_BIN_WIN, from = out->n, *cls = nought(nw, sizeof *cls);
+    for (size_t w = 0; w < nw; w++) {
+        size_t pos = g0 + w * CODEC_BIN_WIN, wl = g1 - pos < CODEC_BIN_WIN ? g1 - pos : CODEC_BIN_WIN; WinStats st = window_stats(buf + pos, wl);
+        cls[w] = win_is_dense_binary(st, wl) ? C_TWO : (win_is_sparse_pad(st, wl) ? 1 : 0); }
+    for (size_t w = 1; w < nw; w++) if (cls[w] == 1 && cls[w - 1] == 1) cls[w - 1] = cls[w] = C_TWO;
+    for (size_t w = nw; w-- > 1; ) if (cls[w] == C_TWO && cls[w - 1] == 1) cls[w - 1] = C_TWO;
+    for (size_t w = 1; w < nw; w++) if (cls[w - 1] == C_TWO && cls[w] == 1) cls[w] = C_TWO;
+    bool in_bin = false;
+    for (size_t w = 0; w < nw; w++) {
+        size_t pos = g0 + w * CODEC_BIN_WIN, wl = g1 - pos < CODEC_BIN_WIN ? g1 - pos : CODEC_BIN_WIN;
+        if (in_bin) { if (win_is_clean_symbolic(window_stats(buf + pos, wl), wl)) in_bin = false, push_span(out, pos, wl, CODEC_SYMBOLIC); else push_span(out, pos, wl, CODEC_BINARY); }
+        else if (cls[w] == C_TWO) in_bin = true, push_span(out, pos, wl, CODEC_BINARY); else push_span(out, pos, wl, CODEC_SYMBOLIC); }
+    free(cls), refine_bin_edges(buf, g0, g1, out, from); }
 static size_t discover_sensory_frame_end(const unsigned char *buf, size_t bulk, const PortCodecConfig *cfg) {
     size_t hits[C_BYTE] = {0}, i = 0, runs = 0;
     while (i < bulk) {
@@ -327,7 +303,7 @@ static size_t discover_trigger_span(const size_t *const *recs, const size_t *len
     }
     size_t bx = NONE, bsc = 0;
     for (size_t x = 0; x < C_BYTE; x++) {
-        if (rc[x] < C_TWO || oc[x] * C_FOUR < rc[x] * C_THREE || ec[x] || sa[x] || ll[x] < rl[x]) continue;
+        if (rc[x] < C_TWO || oc[x] * C_FOUR < rc[x] * C_THREE || ec[x] * C_SIXTEEN > rc[x] || sa[x] * C_SIXTEEN > rc[x] || ll[x] < rl[x]) continue;
         bool ls[C_BYTE] = {0}, rs[C_BYTE] = {0};
         size_t l3_hit = 0, l3_tot = 0, l3_h[C_FOUR] = {0}, r3_hit = 0, r3_tot = 0, r3_h[C_FOUR] = {0};
         for (size_t r = 0; r < n_recs; r++) {

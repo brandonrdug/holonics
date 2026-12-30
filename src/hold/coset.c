@@ -55,6 +55,22 @@ size_t coset_cf_of(const CosetAtlas *a, size_t unit) {
     return a->unit_cf[unit];
 }
 
+bool coset_port_repulsive(const CosetAtlas *a, size_t cid,
+                          const size_t *left_ctx, size_t n_left) {
+    if (!a || cid >= a->n_cosets || !a->n_anchors || !a->leaf_rep_cnt || !a->leaf_feat_cnt ||
+        !a->coset_members || !a->coset_members[cid] || !n_left) return false;
+    size_t m = a->coset_members[cid], na = a->n_anchors;
+    const size_t *lr = a->leaf_rep_cnt + cid * a->n_dir_feats;
+    const size_t *lf = a->leaf_feat_cnt + cid * a->feat_bits;
+    for (size_t i = 0; i < n_left && i < COSET_TWO; i++) {
+        size_t u = left_ctx[n_left - 1 - i];
+        if (u >= a->n_units || a->anchor_of[u] == NONE) continue;
+        size_t f = (i == 0 ? COSET_OFF_L1 : COSET_OFF_L2) * na + a->anchor_of[u];
+        if (lr[f] == m && !lf[f << 1]) return true;
+    }
+    return false;
+}
+
 typedef struct { size_t unit, cnt; } UnitFreq;
 typedef struct { size_t key, row; } KeyRow;
 typedef struct { size_t row, feat; } PairRec;

@@ -150,6 +150,11 @@ size_t coset_of(const CosetAtlas *a, size_t unit);
 size_t coset_tag_of(const CosetAtlas *a, size_t cid);
 size_t coset_cf_of(const CosetAtlas *a, size_t unit);
 
+/* True when every member of coset `cid` is repulsed (PMI < -1b, E >= 2) by a recent left anchor
+ * and zero members have positive association with that anchor feature. */
+bool coset_port_repulsive(const CosetAtlas *a, size_t cid,
+                          const size_t *left_ctx, size_t n_left);
+
 /* Deterministic zero-shot online coset assignment from live bilateral non-space context flanks. */
 size_t coset_assign_online(const CosetAtlas *a, const size_t *left_ctx, size_t n_left,
                            const size_t *right_ctx, size_t n_right,

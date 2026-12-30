@@ -684,6 +684,7 @@ void pin_stack_observe(PinStack *ps, const Athena *a, size_t sym, bool in_reply)
             if (!ps->just_closed) b->lift.lift_returns++;
         } else b->lift.lift_w++;
     } else b->lift.lift_w++;
+    resonance_set_smith(&((Athena *)a)->h.res, sm->cur.tpow_q16, sm->spiral_out_streak, ps->open_pins);
 }
 
 static void pin_tilt_port(const PinStack *ps, size_t *drive, size_t np, size_t wave, size_t lp) {
@@ -720,7 +721,7 @@ bool pin_stack_apply_drive(const PinStack *ps, const Athena *a, size_t *drive, s
     const struct PinBody *b = ps->body;
     const Holarchy *h = &a->h;
     const FiberedResonance *r = &h->res;
-    if (!r->built) return false;
+    if (!r->built || r->cut_sr_open_trig) return false;
     const Level *L = &h->lv[0];
     const Simplex *m0 = &L->m;
     if (m0->n_ports != np) return false;
@@ -1048,6 +1049,8 @@ size_t pin_circulate_select(Athena *a, PinStack *ps, const PinRolloutOps *ops,
     PinScore best_sc = {SIZE_MAX, SIZE_MAX, SIZE_MAX};
     for (size_t c = 0; c < n_top; c++) {
         ops->snap_restore(a, ps, snap);
+        if (ps->body && ps->body->smith.have_prev)
+            resonance_set_smith(&a->h.res, ps->body->smith.cur.tpow_q16, ps->body->smith.spiral_out_streak, ps->open_pins);
         size_t sym = m0->port_sym[tp[c]], d0 = td[c] ? td[c] : 1, nll_q16 = lgW > hold_lg(d0) ? lgW - hold_lg(d0) : 0;
         size_t basin_kl_q16 = 0, antilock_q16 = 0, units_closed = 0, steps = 1;
         size_t prev_ep = a->h.res.ep_len, prev_closed = ps->closed_pins, prev_open = ps->open_pins;
@@ -1079,6 +1082,8 @@ size_t pin_circulate_select(Athena *a, PinStack *ps, const PinRolloutOps *ops,
         PinScore sc = pin_eval_score(ps, lift_ret0, nll_q16 + basin_kl_q16 + antilock_q16, steps);
         if (saw_cycle && alt_snap && alt_sym != NONE) {
             ops->snap_restore(a, ps, alt_snap);
+            if (ps->body && ps->body->smith.have_prev)
+                resonance_set_smith(&a->h.res, ps->body->smith.cur.tpow_q16, ps->body->smith.spiral_out_streak, ps->open_pins);
             size_t b_steps = alt_st + 1, b_nll = alt_nll, b_bkl = alt_bkl, b_al = alt_al, b_ep = alt_prev_ep, b_pc = alt_pc, b_po = alt_po, b_uc = alt_uc, b_sym = alt_sym;
             bool b_cu = alt_cu;
             ops->step_sym(a, ps, b_sym);
@@ -1102,5 +1107,7 @@ size_t pin_circulate_select(Athena *a, PinStack *ps, const PinRolloutOps *ops,
         if (pin_score_better(sc, best_sc)) best_sc = sc, best_cand = tp[c];
     }
     ops->snap_restore(a, ps, snap), ops->snap_free(snap), free(tmp_drv), free(tp), free(td);
+    if (ps->body && ps->body->smith.have_prev)
+        resonance_set_smith(&a->h.res, ps->body->smith.cur.tpow_q16, ps->body->smith.spiral_out_streak, ps->open_pins);
     return m0->port_sym[best_cand];
 }

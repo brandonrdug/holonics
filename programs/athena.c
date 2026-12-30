@@ -564,7 +564,7 @@ static void run_status(const char *dir) {
         if (!k && a.made.sight) {
             bool has_sen = a.organs.codec_bytes[CODEC_SENSORY] > 0;
             bool only_bin = !has_sen && a.organs.codec_bytes[CODEC_BINARY] > 0;
-            for (size_t p = 0; p < a.h.lv[0].m.n_ports; p++) {
+            for (size_t p = 0; (has_sen || only_bin) && p < a.h.lv[0].m.n_ports; p++) {
                 if (a.h.lv[0].m.port_sym[p] - a.made.first < a.made.kinds) {
                     if (only_bin) px_bin++;
                     else px_sen++;
