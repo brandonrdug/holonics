@@ -228,7 +228,7 @@ static void instance(Athena *a) {
     a->st.calibrated = true;
     a->st.unblind = true;
     a->h.lv[0].m.resolved = true;
-    a->h.lv[0].m.unified = true;
+    for (size_t k = 0; k < a->h.n; k++) a->h.lv[k].m.unified = true;
     a->h.res.enabled = true;
     a->h.read_structure = true;
     a->h.forbids = brackets_forbid, a->h.forbids_of = &a->cs;
@@ -385,6 +385,9 @@ void athena_weigh(Athena *a) {
             mp = &modal;
         }
         (void)holarchy_rebuild_cosets(&a->h, mp);
+        size_t coset_cap = (size_t)1 << (CHAR_BIT << 1);
+        if (a->budget && a->h.coset_m.n_v > coset_cap)
+            simplex_compact(&a->h.coset_m, coset_cap);
         unit_age_train_hold(&a->unit_age);
     }
     joint_weigh(&a->joint);
@@ -509,6 +512,25 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
                 a->held_told = held;
     }
     if (!a->dropped) holarchy_heard(h);
+    if (!a->made.bare && !a->dropped && h->n < ((size_t)1 << (1 << 1)) && holarchy_maybe_grow(h, a->budget)) {
+        a->made.levels = h->n;
+        for (size_t k = 0; k < h->n; k++) {
+            h->lv[k].m.unified = a->st.calibrated;
+            h->lv[k].m.deep_most = (!k && h->n > 1 && a->deep_most > (CHAR_BIT << 1)) ? (CHAR_BIT << 1) : a->deep_most;
+        }
+        if (a->rings.entry) a->rings.boundary = &h->lv[0].m;
+    }
+    if (a->budget && !a->dropped && !a->st.reading) {
+        size_t min_keep = (size_t)1 << (CHAR_BIT << 1);
+        size_t keep_target = h->lv[0].m.steps >> (CHAR_BIT - ((1 << 1) | 1));
+        if (keep_target < min_keep) keep_target = min_keep;
+        if (keep_target > a->budget) keep_target = a->budget;
+        if (h->lv[0].m.n_v > keep_target) {
+            holarchy_compact(h, keep_target);
+            steps_compact(&a->st);
+            resonance_invalidate(&h->res);
+        }
+    }
     free(at), free(packed), port_codec_spans_free(&cspans);
     a->places_ms = now_ms(a) - t1, a->spent = spent, a->counted = counted, a->bulk = bulk, a->moments = most;
     if (a->card && !a->dropped && !(bare && a->budget)) holarchy_lay(h, NULL);
@@ -571,9 +593,10 @@ void athena_io(Io *io, Athena *a) {
     }
     a->h.passed = NULL;
     consumed(io);
+    if (!io->out) athena_bound(a, a->budget, a->deep_most);
     if (a->rings.entry) a->rings.boundary = &a->h.lv[0].m;
     a->h.lv[0].m.resolved = a->st.calibrated;
-    a->h.lv[0].m.unified = a->st.calibrated;
+    for (size_t k = 0; k < a->h.n; k++) a->h.lv[k].m.unified = a->st.calibrated;
     if (told) a->organ(a, io->file, "counters");
     counters_io(io, &a->cs);
     if (told) a->organ(a, io->file, "steps");
@@ -614,11 +637,15 @@ void athena_io(Io *io, Athena *a) {
     }
     if (told) a->organ(a, io->file, "cosets");
     coset_io(io, &a->h.cosets);
+    if (told) a->organ(a, io->file, "coset_m");
     if (io->out) simplex_save(&a->h.coset_m, io->file);
     else simplex_load(&a->h.coset_m, io->file);
     io_size(io, &a->h.coset_last), io_bool(io, &a->h.coset_escape);
+    if (told) a->organ(a, io->file, "resonance");
     resonance_io(io, &a->h);
+    if (told) a->organ(a, io->file, "unit_age");
     unit_age_io(io, &a->unit_age);
+    if (told) a->organ(a, io->file, "joint");
     joint_io(io, &a->joint);
     io_word(io, "whole");
     if (!io->out && saved_places != a->made.places && !a->st.reading) {
@@ -699,15 +726,18 @@ void athena_load(Athena *a, const char *path) {
 
 void athena_bound(Athena *a, size_t budget, size_t deep) {
     a->budget = budget, a->deep_most = deep;
-    for (size_t k = 0; k < a->h.n; k++) a->h.lv[k].m.deep_most = deep;
+    size_t l0_cap = CHAR_BIT << 1;
+    for (size_t k = 0; k < a->h.n; k++)
+        a->h.lv[k].m.deep_most = (!k && a->h.n > 1 && deep > l0_cap) ? l0_cap : deep;
     size_t places = a->made.places ? a->made.places : 1;
     if (budget) {
         size_t share = budget / places >> 1 >> 1 >> 1;
         size_t deep_b = hold_places(budget);
         size_t cap_l = hold_product(deep_b, deep_b, "lend cap");
+        size_t arch_cap = (size_t)1 << (CHAR_BIT << 1);
         a->h.lend_most = share < cap_l ? share : cap_l;
         a->h.hold.window = a->h.stretch_most = a->h.lend_most << 1 << 1;
-        a->h.hold.archive_room = budget >> 1;
+        a->h.hold.archive_room = (budget >> 1) < arch_cap ? (budget >> 1) : arch_cap;
         a->h.hold.whole = a->h.here;
     } else {
         a->h.lend_most = a->h.stretch_most = a->h.hold.window = a->h.hold.archive_room = 0;

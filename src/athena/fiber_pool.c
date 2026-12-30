@@ -364,11 +364,14 @@ static void compact_membrane_step(Athena *a) {
 bool athena_economy_step(Athena *a) {
     Holarchy *h = &a->h;
     bool compacted = false;
+    size_t m0_now = h->lv[0].m.moments;
+    size_t cond_stride = (size_t)1 << (CHAR_BIT - 1);
+    size_t min_keep = (size_t)1 << (CHAR_BIT << 1);
     if (a->budget && h->lv[0].m.n_v > a->budget) {
         holarchy_compact(h, a->budget - (a->budget >> FP_TWO));
         compacted = true;
     } else if (a->budget && a->card && !card_stands_in(a->card) &&
-               !(h->lv[0].m.moments & FP_RSS_MASK) &&
+               !(m0_now & FP_RSS_MASK) &&
                h->lv[0].m.n_v > (a->budget >> FP_TWO) &&
                card_spare(a->card) < ((card_total(a->card) >> FP_FOUR) + (card_total(a->card) >> FP_FIVE))) {
         holarchy_compact(h, h->lv[0].m.n_v - (h->lv[0].m.n_v >> FP_TWO));
@@ -383,15 +386,27 @@ bool athena_economy_step(Athena *a) {
             compacted = true;
         }
     }
+    if (!compacted && a->budget && m0_now > 0 && !(m0_now & (cond_stride - 1))) {
+        size_t keep_target = h->lv[0].m.steps >> (CHAR_BIT - FP_THREE);
+        if (keep_target < min_keep) keep_target = min_keep;
+        if (keep_target > a->budget) keep_target = a->budget;
+        if (h->lv[0].m.n_v > keep_target + (keep_target >> 1)) {
+            holarchy_compact(h, keep_target);
+            compacted = true;
+        }
+    }
     if (compacted) steps_compact(&a->st), resonance_invalidate(&a->h.res);
     compact_membrane_step(a);
-    size_t m0_now = h->lv[0].m.moments;
     bool grow_due = !h->lv[h->n - 1].m.laid.card || m0_now < a->last_grow_moment ||
-                    (m0_now - a->last_grow_moment) >= ((size_t)1 << CHAR_BIT);
+                    (m0_now - a->last_grow_moment) >= ((size_t)1 << (CHAR_BIT - FP_TWO));
     if (!a->made.bare && grow_due) {
         a->last_grow_moment = m0_now;
         if (holarchy_maybe_grow(h, a->budget)) {
             a->made.levels = h->n;
+            for (size_t k = 0; k < h->n; k++) {
+                h->lv[k].m.unified = a->st.calibrated;
+                h->lv[k].m.deep_most = (!k && h->n > 1 && a->deep_most > (CHAR_BIT << 1)) ? (CHAR_BIT << 1) : a->deep_most;
+            }
             if (a->rings.entry) a->rings.boundary = &h->lv[0].m;
         }
     }
@@ -963,6 +978,25 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     h->hold.defer_grow = defer_was;
     if (!defer_was && !a->dropped && h->hold.grow_owed) hold_grow(&h->hold);
     if (!a->dropped) holarchy_heard(h);
+    if (!a->made.bare && !a->dropped && h->n < ((size_t)1 << FP_TWO) && holarchy_maybe_grow(h, a->budget)) {
+        a->made.levels = h->n;
+        for (size_t k = 0; k < h->n; k++) {
+            h->lv[k].m.unified = a->st.calibrated;
+            h->lv[k].m.deep_most = (!k && h->n > 1 && a->deep_most > (CHAR_BIT << 1)) ? (CHAR_BIT << 1) : a->deep_most;
+        }
+        if (a->rings.entry) a->rings.boundary = &h->lv[0].m;
+    }
+    if (a->budget && !a->dropped && !a->st.reading) {
+        size_t min_keep = (size_t)1 << (CHAR_BIT << 1);
+        size_t keep_target = h->lv[0].m.steps >> (CHAR_BIT - FP_THREE);
+        if (keep_target < min_keep) keep_target = min_keep;
+        if (keep_target > a->budget) keep_target = a->budget;
+        if (h->lv[0].m.n_v > keep_target) {
+            holarchy_compact(h, keep_target);
+            steps_compact(&a->st);
+            resonance_invalidate(&h->res);
+        }
+    }
     a->places_ms = s_now_ms(a) - t_stream0, a->spent = spent, a->counted = counted, a->bulk = bulk, a->moments = t;
     if (a->card && !a->dropped && !a->stay_laid && !(bare && a->budget)) athena_unlay(a);
 
