@@ -1,4 +1,5 @@
-/* resonance.h: Modality-agnostic Fibered Lubricity + Grand Canonical Cross-Partial Resonance.
+/* resonance.h: Modality-agnostic Fibered Lubricity + Grand Canonical Cross-Partial Resonance
+ * with unified typed RelFrame (Phase v4.C).
  *
  * Implements the unified two-equation law formally verified in
  * HolonicsResearch.HNN.FiberedResonance (zero floats, zero exp/log, zero bare literals > 1,
@@ -15,7 +16,10 @@
  *        P_coupled(p)~ P_mix(p) * (P_0^(t)(p)   / P_glob_first(p))    (at unit start)
  *                               * (Q_close(p)   / P_sep(p))           (mid-unit CUT_SEP ports only)
  *                               * (Q_contact(p) / P_glob(p))          (orthogonal Fibered Live contact)
- */
+ *
+ *   3. Unified Typed Relational Binding (RelFrame):
+ *        Typed slots + chiral directed edges (FWD | REV | TEMP | BIND) delivering an 8x (3-bit)
+ *        chiral role margin across t=1..63, replacing recency-only ResSlot and dead Binder stubs. */
 #ifndef HOLARCHY_RESONANCE_H
 #define HOLARCHY_RESONANCE_H
 
@@ -27,7 +31,65 @@
 struct Holarchy;
 
 typedef struct { size_t open_key, close_unit, hits, total; } ResOpPair;
-typedef struct { size_t unit, cid, left_cid, depth, hits, last_ep; } ResSlot;
+
+enum : size_t {
+    REL_PAR_FWD   = 0,
+    REL_PAR_REV   = 1,
+    REL_PAR_TEMP  = 1 << 1,
+    REL_PAR_BIND  = (1 << 1) | 1,
+    REL_MAX_SLOTS = SPAN_PLACES >> 1, /* 32 */
+    REL_MAX_EDGES = SPAN_PLACES       /* 64 */
+};
+
+typedef struct {
+    size_t slot_id;
+    size_t unit;
+    size_t tax_facet;
+    size_t scope_depth;
+    size_t scope_id;
+    size_t origin_pos;
+    size_t last_pos;
+    size_t hits;
+    size_t arg_ord;
+    bool is_temp;
+    bool alive;
+} RelSlot;
+
+typedef struct {
+    size_t src_slot;
+    size_t dst_slot;
+    size_t src_id;
+    size_t dst_id;
+    size_t rel_unit;
+    size_t rel_facet;
+    size_t hand_parity; /* REL_PAR_FWD | REL_PAR_REV | REL_PAR_TEMP | REL_PAR_BIND */
+    size_t arg_ord;
+    size_t scope_id;
+    size_t origin_pos;
+    bool alive;
+} RelEdge;
+
+typedef struct {
+    RelSlot slots[REL_MAX_SLOTS];
+    RelEdge edges[REL_MAX_EDGES];
+    size_t n_slots;
+    size_t n_edges;
+    size_t next_slot_id;
+    size_t clock;
+    size_t clause_arg_ord;
+    size_t clause_last_slot;
+    size_t clause_rel_unit;
+    size_t clause_rel_facet;
+    bool clause_bind_pending;
+    size_t units_seen;
+    /* Co-wired inline observables */
+    size_t obs_edges_born;
+    size_t obs_role_queries;
+    size_t obs_role_hits;
+    size_t obs_role_disambig;
+    size_t obs_chiral_asym;
+    size_t obs_scope_exports;
+} RelFrame;
 
 /* Exact ContinuationEvidence [L(H), U(H)] + WithdrawalRadius multi-place diagonal per operator. */
 typedef struct {
@@ -67,13 +129,13 @@ typedef struct {
     size_t *ep_units, ep_len, ep_cap, *rel_pool, rel_pool_n, rel_pool_cap, *rel_off, n_rel_eps, rel_off_cap;
     size_t target_unit, close_unit, trail_rest_sym, target_cert_q16, emp_obs, emp_sw;
 
-    /* Telemetry, Closed-Mode Macro Pins & Runtime Chords/Anchors */
+    /* Telemetry, Closed-Mode Macro Pins & Runtime Chords/Anchors + Unified RelFrame */
     size_t *pin_macro, pin_macro_n, pin_macro_cap, poison_run;
     size_t flock_steps, flock_jsd_sum_q16, l_tpow_min_q16, steps_applied, contact_hits, upper_hits;
     size_t sheet_switches, last_sheet, reset_gen;
     size_t anchors[SPAN_PLACES >> 1], anchor_cnt[SPAN_PLACES >> 1], anchor_next[SPAN_PLACES >> 1];
-    size_t n_anchors, anchor_last_idx, n_slots, slot_clock;
-    ResSlot slots[SPAN_PLACES >> 1];
+    size_t n_anchors, anchor_last_idx;
+    RelFrame frame;
 
     /* Runtime-only reusable scratch buffers (0 alloc/free per byte in resonance_apply). */
     size_t sc_np_cap, sc_sp_cap, sc_up_cap, sc_vec_cap, sc_qcos_cap;
@@ -92,6 +154,14 @@ void resonance_ensure(struct Holarchy *h);
 
 void resonance_observe_sym(struct Holarchy *h, size_t sym);
 void resonance_observe_unit(struct Holarchy *h, size_t unit, bool from_say);
+
+/* ScopeTable -> RelFrame promotion / retirement hook on balanced scope close C_l. */
+size_t rel_frame_close_scope(RelFrame *rf, size_t closed_scope_id, size_t parent_scope_id,
+                             size_t parent_depth, size_t *retired_out, size_t *export_kind_out);
+void rel_frame_bind_temp(RelFrame *rf, size_t unit, size_t tax_facet, size_t scope_depth,
+                         size_t scope_id, bool is_temp, bool count_obs);
+void rel_frame_seed_unit(struct Holarchy *h, size_t unit, size_t cid, bool count_obs);
+void rel_frame_reset_live(RelFrame *rf);
 
 void resonance_apply(void *self, const Simplex *s, size_t *drive);
 void resonance_io(Io *io, struct Holarchy *h);

@@ -402,7 +402,7 @@ bool athena_economy_step(Athena *a) {
             a->made.levels = h->n;
             for (size_t k = 0; k < h->n; k++) {
                 h->lv[k].m.unified = a->st.calibrated;
-                h->lv[k].m.deep_most = (h->n > 1 && a->deep_most > (CHAR_BIT << 1)) ? (CHAR_BIT << 1) : a->deep_most;
+                h->lv[k].m.deep_most = (!k && h->n > 1 && a->deep_most > (CHAR_BIT << 1)) ? (CHAR_BIT << 1) : a->deep_most;
             }
             if (a->rings.entry) a->rings.boundary = &h->lv[0].m;
         }
@@ -1074,6 +1074,7 @@ static void set_rollout_probe(Athena *a, bool on) {
     h->rollout_probe = on;
     for (size_t k = 0; k < h->n; k++) h->lv[k].m.rollout_probe = on;
     h->coset_m.rollout_probe = on;
+    h->scope_m.rollout_probe = on;
 }
 
 static void runs_undo_push_node(RunsUndo *u, const Holarchy *h, size_t lv, size_t parent, size_t sym) {
@@ -1166,17 +1167,22 @@ typedef struct {
 } ReachSnap;
 
 typedef struct {
-    WaveSnap *lv, coset_w;
+    WaveSnap *lv, coset_w, scope_w;
     Run *lv_run;
     size_t n_lv, coset_last, coset_prev, last_unit;
     bool say_began, prompt_anchored, target_dirty;
     size_t *mu_unit, *mu_prompt, *mu_macro, *mu_macro_prompt, *pin_macro, *ep_units, *lend_at;
     size_t n_sheets, n_macro, pin_macro_n, poison_run, ep_len, ep_cap, n_lend, lend_cap;
     size_t anchors[SPAN_PLACES >> 1], anchor_cnt[SPAN_PLACES >> 1], anchor_next[SPAN_PLACES >> 1];
-    size_t n_anchors, anchor_last_idx, n_slots, slot_clock;
-    ResSlot slots[SPAN_PLACES >> 1];
+    size_t n_anchors, anchor_last_idx;
+    RelFrame frame;
     bool anchor_last_valid;
-    size_t scope_buf[SPAN_PLACES], scope_len, scope_open_pos[CHAR_BIT << 1], scope_open_let[CHAR_BIT << 1], scope_depth;
+    size_t scope_buf[SCOPE_BUF_CAP], scope_len, scope_depth, scope_next_id, scope_last_pidx;
+    ScopeFrame scope_frames[SCOPE_MAX_FRAMES];
+    ScopePortal *scope_portals;
+    size_t scope_n_portals, scope_portals_cap;
+    bool scope_audit_pending;
+    size_t q_ctx_buf[SCOPE_BUF_CAP], q_ctx_len;
     size_t target_unit, close_unit, target_cert_q16, last_sheet, up_w_low, up_w_ord, up_w_str;
     Open *cs_word;
     size_t cs_n_word, cs_word_cap, cs_clock;
@@ -1268,6 +1274,7 @@ static void athena_snap_save(AthenaRolloutSnap *sn, const Athena *a, const PinSt
     }
     for (size_t k = 0; k < h->n; k++) wave_snap_save(&sn->lv[k], &h->lv[k].m), sn->lv_run[k] = h->lv[k].places[h->here];
     wave_snap_save(&sn->coset_w, &h->coset_m);
+    wave_snap_save(&sn->scope_w, &h->scope_m);
     sn->coset_last = h->coset_last, sn->coset_prev = h->coset_prev, sn->last_unit = h->last_unit, sn->say_began = h->say_began;
     sn->prompt_anchored = r->prompt_anchored, sn->target_dirty = r->target_dirty, sn->target_unit = r->target_unit;
     sn->close_unit = r->close_unit, sn->target_cert_q16 = r->target_cert_q16, sn->last_sheet = r->last_sheet;
@@ -1291,11 +1298,16 @@ static void athena_snap_save(AthenaRolloutSnap *sn, const Athena *a, const PinSt
     memcpy(sn->anchors, r->anchors, sizeof sn->anchors);
     memcpy(sn->anchor_cnt, r->anchor_cnt, sizeof sn->anchor_cnt);
     memcpy(sn->anchor_next, r->anchor_next, sizeof sn->anchor_next);
-    sn->n_slots = r->n_slots, sn->slot_clock = r->slot_clock;
-    if (r->n_slots) memcpy(sn->slots, r->slots, r->n_slots * sizeof *sn->slots);
-    sn->scope_len = h->scope_len, sn->scope_depth = h->scope_depth;
-    if (h->scope_len) memcpy(sn->scope_buf, h->scope_buf, h->scope_len * sizeof *sn->scope_buf);
-    if (h->scope_depth) memcpy(sn->scope_open_pos, h->scope_open_pos, h->scope_depth * sizeof *sn->scope_open_pos), memcpy(sn->scope_open_let, h->scope_open_let, h->scope_depth * sizeof *sn->scope_open_let);
+    sn->frame = r->frame;
+    const ScopeTable *st = &h->scope_tab;
+    sn->scope_len = st->len, sn->scope_depth = st->depth, sn->scope_next_id = st->next_scope_id;
+    sn->scope_last_pidx = st->last_portal_idx, sn->scope_audit_pending = st->audit_pending;
+    if (st->len) memcpy(sn->scope_buf, st->buf, st->len * sizeof *sn->scope_buf);
+    if (st->depth) memcpy(sn->scope_frames, st->frames, st->depth * sizeof *sn->scope_frames);
+    sn->scope_n_portals = st->n_portals;
+    if (st->n_portals) buf_snap_copy((void **)&sn->scope_portals, &sn->scope_portals_cap, st->portals, st->n_portals, sizeof *sn->scope_portals);
+    sn->q_ctx_len = h->q_ctx_len;
+    if (h->q_ctx_len) memcpy(sn->q_ctx_buf, h->q_ctx_buf, h->q_ctx_len * sizeof *sn->q_ctx_buf);
     sn->ep_len = r->ep_len;
     buf_snap_copy((void **)&sn->ep_units, &sn->ep_cap, r->ep_units, r->ep_len, sizeof *sn->ep_units);
     if (h->places && h->here < h->n_places) {
@@ -1331,6 +1343,7 @@ static void athena_snap_load(AthenaRolloutSnap *sn, Athena *a, PinStack *ps) {
         h->lv[k].at = sn->lv_run[k].at, h->lv[k].held = sn->lv_run[k].held, h->lv[k].prev = sn->lv_run[k].prev, h->lv[k].turned = sn->lv_run[k].turned;
     }
     wave_snap_load(&sn->coset_w, &h->coset_m);
+    wave_snap_load(&sn->scope_w, &h->scope_m);
     h->coset_last = sn->coset_last, h->coset_prev = sn->coset_prev, h->last_unit = sn->last_unit, h->say_began = sn->say_began;
     r->prompt_anchored = sn->prompt_anchored, r->target_dirty = sn->target_dirty, r->target_unit = sn->target_unit;
     r->close_unit = sn->close_unit, r->target_cert_q16 = sn->target_cert_q16, r->last_sheet = sn->last_sheet;
@@ -1351,11 +1364,16 @@ static void athena_snap_load(AthenaRolloutSnap *sn, Athena *a, PinStack *ps) {
     memcpy(r->anchors, sn->anchors, sizeof r->anchors);
     memcpy(r->anchor_cnt, sn->anchor_cnt, sizeof r->anchor_cnt);
     memcpy(r->anchor_next, sn->anchor_next, sizeof r->anchor_next);
-    r->n_slots = sn->n_slots, r->slot_clock = sn->slot_clock;
-    if (sn->n_slots) memcpy(r->slots, sn->slots, sn->n_slots * sizeof *r->slots);
-    h->scope_len = sn->scope_len, h->scope_depth = sn->scope_depth;
-    if (sn->scope_len) memcpy(h->scope_buf, sn->scope_buf, sn->scope_len * sizeof *h->scope_buf);
-    if (sn->scope_depth) memcpy(h->scope_open_pos, sn->scope_open_pos, sn->scope_depth * sizeof *h->scope_open_pos), memcpy(h->scope_open_let, sn->scope_open_let, sn->scope_depth * sizeof *h->scope_open_let);
+    r->frame = sn->frame;
+    ScopeTable *st = &h->scope_tab;
+    st->len = sn->scope_len, st->depth = sn->scope_depth, st->next_scope_id = sn->scope_next_id;
+    st->last_portal_idx = sn->scope_last_pidx, st->audit_pending = sn->scope_audit_pending;
+    if (sn->scope_len) memcpy(st->buf, sn->scope_buf, sn->scope_len * sizeof *st->buf);
+    if (sn->scope_depth) memcpy(st->frames, sn->scope_frames, sn->scope_depth * sizeof *st->frames);
+    st->n_portals = sn->scope_n_portals;
+    if (sn->scope_n_portals) buf_snap_copy((void **)&st->portals, &st->portals_cap, sn->scope_portals, sn->scope_n_portals, sizeof *st->portals);
+    h->q_ctx_len = sn->q_ctx_len;
+    if (sn->q_ctx_len) memcpy(h->q_ctx_buf, sn->q_ctx_buf, sn->q_ctx_len * sizeof *h->q_ctx_buf);
     r->ep_len = sn->ep_len;
     buf_snap_copy((void **)&r->ep_units, &r->ep_cap, sn->ep_units, sn->ep_len, sizeof *r->ep_units);
     if (h->places && h->here < h->n_places && sn->n_lend)
@@ -1383,7 +1401,8 @@ static void athena_snap_load(AthenaRolloutSnap *sn, Athena *a, PinStack *ps) {
 
 static void athena_snap_free(AthenaRolloutSnap *sn) {
     for (size_t k = 0; k < sn->n_lv; k++) wave_snap_free(&sn->lv[k]);
-    free(sn->lv), free(sn->lv_run), wave_snap_free(&sn->coset_w);
+    free(sn->lv), free(sn->lv_run), wave_snap_free(&sn->coset_w), wave_snap_free(&sn->scope_w);
+    free(sn->scope_portals);
     free(sn->mu_unit), free(sn->mu_prompt), free(sn->mu_macro), free(sn->mu_macro_prompt), free(sn->pin_macro);
     free(sn->ep_units), free(sn->lend_at), free(sn->cs_word), free(sn->st_line);
     free(sn->reg.text);

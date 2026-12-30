@@ -1796,6 +1796,52 @@ KERNEL simplex_moment_transfer(MomentOps o) {
     }
 }
 CARD_RUN(simplex_moment_probe, MomentOps)
+/* Read-only GPU-laid outgoing edge lookup matching simplex_visit_seq deepest active context.
+ * Inputs:  o.stage_at = ports[o.from], o.from = seq_len, o.to = out_cap.
+ * Outputs: o.stage_e[0..n-1] = edge_port, o.stage_f[0..n-1] = edge_count,
+ *          o.stage_e[o.to] = n_out, o.stage_f[o.to] = vertex_total_n. */
+KERNEL simplex_moment_outgoing(MomentOps o) {
+    if (thread_index()) return;
+    size_t len = o.from, cap = o.to, v_act[SPAN_PLACES], v_next[SPAN_PLACES], v_len = 0;
+    size_t *out_p = at(o.stage_e), *out_c = at(o.stage_f);
+    out_p[cap] = 0, out_c[cap] = 0;
+    if (!len || !cap || !o.np) return;
+    const size_t *seq = at(o.stage_at);
+    for (size_t i = 0; i < len; i++) {
+        size_t p = seq[i], nl = 0;
+        if (p < o.np) {
+            size_t pv = at(o.port_v)[p];
+            v_next[nl++] = pv;
+            for (size_t j = 0; j < v_len && nl < SPAN_PLACES; j++) {
+                size_t t = child_of(o, v_act[j], pv);
+                if (t != NONE && (!o.deep_most || V(t, M_DEPTH) <= o.deep_most)) v_next[nl++] = t;
+            }
+        }
+        v_len = nl;
+        for (size_t j = 0; j < v_len; j++) v_act[j] = v_next[j];
+    }
+    size_t best_v = NONE, best_d = 0;
+    for (size_t j = 0; j < v_len; j++) {
+        size_t v = v_act[j];
+        if (!V(v, M_N) || !V(v, M_EDGE_LEN)) continue;
+        size_t d = V(v, M_DEPTH);
+        if (best_v == NONE || d > best_d || (d == best_d && v < best_v)) best_v = v, best_d = d;
+    }
+    if (best_v == NONE) return;
+    size_t off = V(best_v, M_EDGES), el = V(best_v, M_EDGE_LEN), n = 0;
+    for (size_t i = 0; i < el; i++) {
+        size_t ep = EP(off + i), ec = EC(off + i);
+        if (!ec || ep >= o.np) continue;
+        if (n < cap) out_p[n] = ep, out_c[n] = ec, n++;
+        else {
+            size_t mi = 0;
+            for (size_t k = 1; k < cap; k++) if (out_c[k] < out_c[mi]) mi = k;
+            if (ec > out_c[mi]) out_p[mi] = ep, out_c[mi] = ec;
+        }
+    }
+    out_p[cap] = n, out_c[cap] = V(best_v, M_N);
+}
+CARD_RUN(simplex_moment_outgoing, MomentOps)
 CARD_RUN(simplex_moment_transfer, MomentOps)
 CARD_RUN(simplex_moment_flows, MomentOps)
 CARD_RUN(simplex_moment_path, MomentOps)
@@ -1849,7 +1895,7 @@ CARD_RUN(simplex_moment_esums_top, MomentOps)
 const CardLane moment_lanes[] = {
     {"simplex_moment_fresh", simplex_moment_fresh_lane}, {"simplex_moment_path", simplex_moment_path_lane},
     {"simplex_moment_order", simplex_moment_order_lane},
-    {"simplex_moment_retire", simplex_moment_retire_lane}, {"simplex_moment_probe", simplex_moment_probe_lane}, {"simplex_moment_transfer", simplex_moment_transfer_lane}, {"simplex_moment_flows", simplex_moment_flows_lane},
+    {"simplex_moment_retire", simplex_moment_retire_lane}, {"simplex_moment_probe", simplex_moment_probe_lane}, {"simplex_moment_outgoing", simplex_moment_outgoing_lane}, {"simplex_moment_transfer", simplex_moment_transfer_lane}, {"simplex_moment_flows", simplex_moment_flows_lane},
     {"simplex_moment_told_meet", simplex_moment_told_meet_lane}, {"simplex_moment_told_flow", simplex_moment_told_flow_lane},
     {"simplex_moment_told_rec", simplex_moment_told_rec_lane},
     {"simplex_moment_heard", simplex_moment_heard_lane},
