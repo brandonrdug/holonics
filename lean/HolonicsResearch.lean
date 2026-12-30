@@ -1664,3 +1664,4 @@ import HolonicsResearch.Foundation.ContinuingHolon
 import HolonicsResearch.Computation.InversionCascade
 import HolonicsResearch.Geometry.SubgroupChainHolonomy
 import HolonicsResearch.Foundation.AdelicDiagonal
+import HolonicsResearch.Aeon.Production.SparseChordTower
