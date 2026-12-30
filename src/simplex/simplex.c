@@ -2383,6 +2383,28 @@ static void held_visit_virtual(const Simplex *s, const Stretch *st, size_t x, co
     held_visit_virtual(s, st, a->right, d, add_p, drop_p, add_done, run, done, visit, ctx);
 }
 
+static size_t visit_act(const Simplex *s, Simplex *view, bool depth1, FaceVisit visit, void *ctx) {
+    make_chain(view);
+    size_t wave = s->wave;
+    if (view->act_list == s->act_list && s->n_lent) {
+        view->lent = nought(s->n_lent, sizeof *s->lent);
+        memcpy(view->lent, s->lent, s->n_lent * sizeof *s->lent);
+        lents_meet(view, &wave, NONE, NULL);
+        free(view->lent);
+    }
+    for (size_t i = 0; i + 1 < view->chain_len && wave; i++) {
+        size_t v = view->chain[i];
+        if (!depth1 && vf(s, v, V_DEPTH) <= 1) break;
+        if (!vf(s, v, V_N)) continue;
+        size_t w, t;
+        tube_key(s, v, &w, &t);
+        const Tube *tb = w < s->tube_len && t < s->tube[w].len ? s->tube[w].at + t : &(Tube){0};
+        Deal d;
+        if (deal_at(s, v, wave, &d, tb)) wave -= distribute(view, v, d, NONE, visit, ctx);
+    }
+    return wave;
+}
+
 size_t simplex_visit_after(const Simplex *s, size_t pending_sym, bool depth1, bool stretches,
                            FaceVisit visit, void *ctx) {
     if (!visit || s->laid.card) refuse("a host face reading");
@@ -2396,39 +2418,17 @@ size_t simplex_visit_after(const Simplex *s, size_t pending_sym, bool depth1, bo
             v_act = nought(s->act_len + 1 + 1, sizeof *v_act);
             size_t pv = s->port_v[pending_p];
             v_act[v_len++] = pv;
-            for (size_t i = 0; i < s->act_len; i++) {
-                size_t t = child_of(s, s->act_list[i], pv);
-                if (t != NONE) v_act[v_len++] = t;
-            }
+            for (size_t i = 0; i < s->act_len; i++) { size_t t = child_of(s, s->act_list[i], pv); if (t != NONE) v_act[v_len++] = t; }
         }
         view.act_list = v_act, view.act_len = v_len;
     }
     view.chain = NULL, view.chain_cap = 0;
-    make_chain(&view);
-    size_t wave = s->wave;
-    if (pending_sym == NONE && s->n_lent) {
-        view.lent = nought(s->n_lent, sizeof *s->lent);
-        memcpy(view.lent, s->lent, s->n_lent * sizeof *s->lent);
-        lents_meet(&view, &wave, NONE, NULL);
-        free(view.lent);
-    }
-    size_t entry = wave;
-    for (size_t i = 0; i + 1 < view.chain_len && wave; i++) {
-        size_t v = view.chain[i];
-        if (!depth1 && vf(s, v, V_DEPTH) <= 1) break;
-        if (!vf(s, v, V_N)) continue;
-        size_t w, t;
-        tube_key(s, v, &w, &t);
-        const Tube *tb = w < s->tube_len && t < s->tube[w].len ? s->tube[w].at + t : &(Tube){0};
-        Deal d;
-        if (deal_at(s, v, wave, &d, tb)) wave -= distribute(&view, v, d, NONE, visit, ctx);
-    }
+    size_t entry = s->wave, wave = visit_act(s, &view, depth1, visit, ctx);
     if (stretches && wave) {
         for (size_t k = 0; k < s->n_stretch && wave; k++) {
             const Stretch *st = &s->stretch[k];
             size_t n = st->n, types = st->types, once = st->once, twice = st->twice;
-            size_t add_p = pending_p;
-            size_t drop_p = add_p != NONE && st->n == st->span ? st->ring[st->at] : NONE;
+            size_t add_p = pending_p, drop_p = add_p != NONE && st->n == st->span ? st->ring[st->at] : NONE;
             if (add_p == drop_p) add_p = drop_p = NONE;
             if (drop_p != NONE) {
                 size_t c = held_count(st, drop_p);
@@ -2461,6 +2461,27 @@ size_t simplex_visit_after(const Simplex *s, size_t pending_sym, bool depth1, bo
     }
     free(view.chain), free(v_act);
     return entry - wave;
+}
+
+size_t simplex_visit_seq(const Simplex *s, const size_t *seq, size_t len, bool depth1, FaceVisit visit, void *ctx) {
+    if (!visit || s->laid.card || !s->n_ports || !len) return 0;
+    size_t v_act[SPAN_PLACES + 1], v_next[SPAN_PLACES + 1], v_len = 0;
+    for (size_t i = 0; i < len; i++) {
+        size_t sym = seq[i], p = sym < s->port_of_len ? s->port_of[sym] : NONE, nl = 0;
+        if (p != NONE) {
+            size_t pv = s->port_v[p];
+            v_next[nl++] = pv;
+            for (size_t j = 0; j < v_len && nl < SPAN_PLACES; j++) { size_t t = child_of(s, v_act[j], pv); if (t != NONE) v_next[nl++] = t; }
+        }
+        v_len = nl;
+        if (v_len) memcpy(v_act, v_next, v_len * sizeof *v_act);
+    }
+    if (!v_len) return 0;
+    Simplex view = *s;
+    view.act_list = v_act, view.act_len = v_len, view.chain = NULL, view.chain_cap = 0;
+    size_t wave = visit_act(s, &view, depth1, visit, ctx);
+    free(view.chain);
+    return s->wave - wave;
 }
 
 void simplex_flow_subset(Simplex *s, const size_t *ports, size_t n, size_t *out) {

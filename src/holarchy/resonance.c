@@ -289,7 +289,7 @@ static void free_sheets(FiberedResonance *r) {
 }
 void resonance_init(FiberedResonance *r) {
     memset(r, 0, sizeof *r);
-    r->idle_unit = r->target_unit = r->close_unit = r->trail_rest_sym = r->chord_last_unit = NONE;
+    r->idle_unit = r->target_unit = r->close_unit = r->trail_rest_sym = NONE;
 }
 void resonance_free(FiberedResonance *r) {
     free_sheets(r), phrase_free(&r->phrase);
@@ -303,7 +303,7 @@ void resonance_free(FiberedResonance *r) {
     free(r->sc_csp), free(r->sc_tsp), free(r->sc_ord_k), free(r->sc_str_k);
     free(r->sc_vec_mt), free(r->sc_vec_mu), free(r->sc_lik), free(r->sc_anc_mu);
     memset(r, 0, sizeof *r);
-    r->idle_unit = r->target_unit = r->close_unit = r->trail_rest_sym = r->chord_last_unit = NONE;
+    r->idle_unit = r->target_unit = r->close_unit = r->trail_rest_sym = NONE;
     for (size_t i = 0; i < (SPAN_PLACES >> 1); i++) r->anchor_next[i] = NONE;
 }
 void resonance_invalidate(FiberedResonance *r) {
@@ -326,8 +326,8 @@ void resonance_reset(FiberedResonance *r) {
     r->up_ord_n = r->up_str_n = r->up_ord_tot = r->up_str_tot = 0, r->up_cached = false;
     r->up_w_low = r->up_w_ord = r->up_w_str = 0, r->ep_len = 0;
     r->last_up_active = r->last_has_ord = r->last_has_str = r->target_dirty = false;
-    r->target_unit = r->close_unit = r->chord_last_unit = NONE;
-    r->n_chords = r->chord_last_ep_len = r->n_anchors = r->anchor_last_idx = 0, r->anchor_last_valid = false;
+    r->target_unit = r->close_unit = NONE;
+    r->n_anchors = r->anchor_last_idx = 0, r->anchor_last_valid = false;
     r->reset_gen++;
 }
 
@@ -1321,9 +1321,6 @@ static bool ep_closes_cycle(const size_t *ep, size_t n, size_t nxt) {
     }
     return false;
 }
-static void res_chord_sync(FiberedResonance *r) {
-    if (r->n_chords && (r->chord_last_ep_len != r->ep_len || r->chord_last_unit != (r->ep_len ? r->ep_units[r->ep_len - 1] : NONE))) r->n_chords = 0;
-}
 static bool res_anchor_record(Holarchy *h, size_t unit) {
     FiberedResonance *r = &h->res;
     if (r->anchor_last_valid && unit != r->idle_unit && r->anchor_last_idx < r->n_anchors)
@@ -1345,7 +1342,7 @@ static void res_anchor_rebuild_from_ep(Holarchy *h) {
     FiberedResonance *r = &h->res;
     const Hold *t = &h->hold;
     size_t W = h->lv[0].m.wave;
-    r->n_anchors = r->anchor_last_idx = r->n_chords = r->chord_last_ep_len = 0, r->anchor_last_valid = false, r->chord_last_unit = NONE;
+    r->n_anchors = r->anchor_last_idx = 0, r->anchor_last_valid = false;
     if (!r->ep_len) return;
     bool replay = r->ep_len <= res_max_ep_len() && r->n_macro > 1 && r->pin_macro && r->pin_macro_n == r->n_macro && r->w_macro_prior && r->macro_lik_tmp && W;
     size_t *mu_tmp = NULL, ed_base = r->eps_den ? r->eps_den : res_min_eps_den(), prev_u = NONE;
@@ -1377,15 +1374,6 @@ void resonance_observe_unit(Holarchy *h, size_t unit, bool from_say) {
     FiberedResonance *r = &h->res;
     size_t W = h->lv[0].m.wave;
     r->up_ord_n = r->up_str_n = r->up_ord_tot = r->up_str_tot = 0, r->up_cached = false;
-    res_chord_sync(r);
-    if (unit != r->idle_unit) {
-        size_t wk = 0;
-        for (size_t i = 0; i < r->n_chords; i++) {
-            ResChord *c = &r->chords[i];
-            if (c->pos < c->len && c->seq[c->pos] == unit && ++c->pos < c->len) r->chords[wk++] = *c;
-        }
-        r->n_chords = wk;
-    }
     bool is_anc = !from_say && res_anchor_record(h, unit);
     if (r->n_sheets > 1 && h->hold.cls && r->n_sheets <= h->hold.n_cls && unit != r->idle_unit && unit < h->hold.n_sym) {
         const Hold *t = &h->hold;
@@ -1437,16 +1425,13 @@ void resonance_observe_unit(Holarchy *h, size_t unit, bool from_say) {
         if (r->ep_len >= cap) memmove(r->ep_units, r->ep_units + 1, (cap - 1) * sizeof *r->ep_units), r->ep_len = cap - 1;
         r->ep_units = room_for(r->ep_units, &r->ep_cap, r->ep_len + 1, sizeof *r->ep_units), r->ep_units[r->ep_len++] = unit, r->target_dirty = true;
     }
-    r->chord_last_ep_len = r->ep_len, r->chord_last_unit = r->ep_len ? r->ep_units[r->ep_len - 1] : NONE;
 }
 
-/* ---- Stage A.1: Shared upper collection (L1/L2/L3+/ResChord/Phrase/Anchors) ---- */
+/* ---- Stage A.1: Shared upper collection (L1/L2/L3+/Phrase/Anchors/Quotient) ---- */
 typedef struct {
     const Holarchy *h;
     size_t level, cur_node[CHAR_BIT], lv2_scale, wave, last_u;
     size_t *ord_u, *ord_c, *ord_k, ord_n, ord_cap, *str_u, *str_c, *str_k, str_n, str_cap;
-    ResChord new_chords[CHAR_BIT];
-    size_t n_new_chords;
     ResWide ord_tot, str_tot;
 } UpCollect;
 
@@ -1456,13 +1441,11 @@ static void up_topk_add(size_t *us, size_t *cs, size_t *ks, size_t *pn, size_t c
     if (n < cap) us[n] = u0, cs[n] = cells, ks[n] = key, *pn = n + 1;
     else { size_t mi = 0; for (size_t i = 1; i < n; i++) if (ks[i] < ks[mi]) mi = i; if (key > ks[mi]) us[mi] = u0, cs[mi] = cells, ks[mi] = key; }
 }
-static bool up_align_walk(const Holarchy *h, size_t sym_lv, size_t u_sym, const size_t *cur_node,
-                          size_t *seq, size_t *seq_len, size_t seq_cap, size_t *raw_first) {
+static bool up_align_walk(const Holarchy *h, size_t sym_lv, size_t u_sym, const size_t *cur_node, size_t *raw_first) {
     if (!sym_lv) {
         const Level *L0 = &h->lv[0];
         if (u_sym >= L0->n_units || !L0->unit_node[u_sym]) return false;
         if (*raw_first == NONE) *raw_first = u_sym;
-        if (u_sym != h->res.idle_unit && *seq_len < seq_cap) seq[(*seq_len)++] = u_sym;
         return true;
     }
     const Level *Lk = &h->lv[sym_lv];
@@ -1472,33 +1455,15 @@ static bool up_align_walk(const Holarchy *h, size_t sym_lv, size_t u_sym, const 
     if (!len) return false;
     size_t take = len < SPAN_PLACES ? len : SPAN_PLACES, syms[SPAN_PLACES], k = 0;
     for (size_t z = leaf; k < len; z = Lk->runs.node[z].parent, k++) if (len - 1 - k < take) syms[len - 1 - k] = Lk->runs.node[z].sym;
-    for (size_t i = 0; i < take && (*raw_first == NONE || *seq_len < seq_cap); i++)
-        if (!up_align_walk(h, sym_lv - 1, syms[i], i ? NULL : cur_node, seq, seq_len, seq_cap, raw_first) && !i) return false;
-    return *raw_first != NONE;
-}
-static void up_chord_add(UpCollect *uc, const size_t *seq, size_t len, size_t weight) {
-    if (len <= 1 || !weight) return;
-    size_t w_cap = weight > (uc->wave >> 1) ? (uc->wave >> 1) : weight;
-    for (size_t i = 0; i < uc->n_new_chords; i++)
-        if (uc->new_chords[i].len == len && !memcmp(uc->new_chords[i].seq, seq, len * sizeof *seq)) {
-            size_t nw = uc->new_chords[i].weight + weight;
-            uc->new_chords[i].weight = nw > (uc->wave >> 1) ? (uc->wave >> 1) : nw;
-            return;
-        }
-    ResChord ch = {.len = len, .weight = w_cap ? w_cap : 1, .level = uc->level};
-    memcpy(ch.seq, seq, len * sizeof *seq);
-    if (uc->n_new_chords < CHAR_BIT) { uc->new_chords[uc->n_new_chords++] = ch; return; }
-    size_t mi = 0;
-    for (size_t i = 1; i < CHAR_BIT; i++) if (uc->new_chords[i].weight < uc->new_chords[mi].weight) mi = i;
-    if (ch.weight > uc->new_chords[mi].weight) uc->new_chords[mi] = ch;
+    return up_align_walk(h, sym_lv - 1, syms[0], cur_node, raw_first);
 }
 static void up_collect_cb(void *ctx, size_t v, size_t unit, size_t cells) {
     UpCollect *uc = ctx;
     if (!cells) return;
-    size_t u0 = unit, seq[CHAR_BIT], seq_len = 0;
+    size_t u0 = unit;
     if (uc->level >= RES_PAIR) {
         size_t raw_first = NONE;
-        if (!up_align_walk(uc->h, uc->level - 1, unit, uc->cur_node, seq, &seq_len, CHAR_BIT, &raw_first)) return;
+        if (!up_align_walk(uc->h, uc->level - 1, unit, uc->cur_node, &raw_first)) return;
         u0 = raw_first;
         if (uc->lv2_scale < uc->wave && !(cells = (size_t)(((ResWide)cells * uc->lv2_scale) / uc->wave))) return;
     }
@@ -1511,34 +1476,10 @@ static void up_collect_cb(void *ctx, size_t v, size_t unit, size_t cells) {
         uc->str_tot += cells, up_topk_add(uc->str_u, uc->str_c, uc->str_k, &uc->str_n, uc->str_cap, u0, cells, key);
     } else {
         uc->ord_tot += cells, up_topk_add(uc->ord_u, uc->ord_c, uc->ord_k, &uc->ord_n, uc->ord_cap, u0, cells, key);
-        if (uc->level >= RES_PAIR && seq_len > 1 && mf >= ((size_t)1 << HOLD_FRACTION)) up_chord_add(uc, seq, seq_len, cells);
     }
-}
-static size_t res_sheet_factor(const Holarchy *h, size_t u0, const size_t *act_b, const size_t *act_w, size_t n_act, ResWide act_sum) {
-    size_t one = (size_t)1 << HOLD_FRACTION;
-    if (h->res.ablate_basin || !n_act || !act_sum || u0 >= h->hold.n_sym) return one;
-    ResWide acc = 0;
-    for (size_t i = 0; i < n_act; i++) acc += (ResWide)act_w[i] * sat_sheet(hold_ratio_q16(&h->hold, act_b[i], u0));
-    size_t f = (size_t)(acc / act_sum);
-    return f ? f : 1;
-}
-static size_t res_gather_active_sheets(Holarchy *h, size_t W, size_t **act_b, size_t **act_w, ResWide *act_sum) {
-    FiberedResonance *r = &h->res;
-    *act_sum = 0;
-    if (r->ablate_basin || r->n_sheets <= 1) return 0;
-    size_t thresh = W >> (HOLD_FRACTION - (CHAR_BIT - RES_PAIR)), max_act = res_max_ent_slots(), n_act = 0;
-    res_scratch_vec(r, max_act);
-    *act_b = r->sc_vec_mu, *act_w = r->sc_lik;
-    for (size_t b = 0; b < r->n_sheets; b++) {
-        size_t mb = r->mu_live[b];
-        if (mb < thresh) continue;
-        if (n_act < max_act) (*act_b)[n_act] = b, (*act_w)[n_act] = mb, n_act++;
-        else { size_t mi = 0; for (size_t j = 1; j < n_act; j++) if ((*act_w)[j] < (*act_w)[mi]) mi = j; if (mb > (*act_w)[mi]) (*act_b)[mi] = b, (*act_w)[mi] = mb; }
-    }
-    for (size_t j = 0; j < n_act; j++) *act_sum += (*act_w)[j];
-    return n_act;
 }
 typedef struct {
+    const Holarchy *h;
     size_t K;
     ResWide *cells, tot;
 } CosetVisit;
@@ -1546,7 +1487,12 @@ typedef struct {
 static void coset_visit_cb(void *ctx, size_t v, size_t unit, size_t cells) {
     (void)v;
     CosetVisit *cv = ctx;
-    if (cells && unit < cv->K) cv->cells[unit] += cells, cv->tot += cells;
+    if (!cells) return;
+    if (unit < cv->K) cv->cells[unit] += cells, cv->tot += cells;
+    else if (cv->h && unit - cv->K < (CHAR_BIT << 1)) {
+        size_t oc = cv->h->scope_open_cid[unit - cv->K];
+        if (oc < cv->K) cv->cells[oc] += cells, cv->tot += cells;
+    }
 }
 static size_t res_query_coset_wave(Holarchy *h, size_t pending_u, size_t *q_out) {
     FiberedResonance *r = &h->res;
@@ -1569,30 +1515,58 @@ static size_t res_query_coset_wave(Holarchy *h, size_t pending_u, size_t *q_out)
     res_scratch_vec(r, K);
     ResWide *acc = r->sc_vec_mt;
     memset(acc, 0, K * sizeof *acc);
-    CosetVisit cv = {.K = K, .cells = acc, .tot = 0};
+    CosetVisit cv = {.h = NULL, .K = K, .cells = acc, .tot = 0};
     (void)simplex_visit_after(&h->coset_m, pcid, false, false, coset_visit_cb, &cv);
+    ResWide base_tot = cv.tot;
+    /* Stage B2: DtN Schur scope-condensed quotient query across closed balanced frames. */
+    if (!r->ablate_scope && h->scope_m.n_ports > 1 && !h->scope_m.laid.card && h->scope_len) {
+        size_t suf[SPAN_PLACES], slen = 0, dr = pending_u != NONE ? holarchy_unit_delim(h, pending_u) : 0;
+        size_t dm = h->scope_m.deep_most ? h->scope_m.deep_most : CHAR_BIT;
+        bool condensed = false;
+        if (dr && !(dr & 1)) {
+            size_t let = (dr >> 1) - 1;
+            for (size_t j = h->scope_depth; j-- > 0; )
+                if (h->scope_open_let[j] == let) {
+                    size_t pos = h->scope_open_pos[j], st = pos > dm ? pos - dm : 0;
+                    for (size_t i = st; i < pos && slen + 1 < SPAN_PLACES; i++) suf[slen++] = h->scope_buf[i];
+                    suf[slen++] = K + let, condensed = true;
+                    break;
+                }
+        }
+        if (!condensed) {
+            size_t st = h->scope_len > dm ? h->scope_len - dm : 0;
+            for (size_t i = st; i < h->scope_len && slen + 1 < SPAN_PLACES; i++) {
+                suf[slen++] = h->scope_buf[i];
+                if (h->scope_buf[i] >= K) condensed = true;
+            }
+            if (condensed && pcid != NONE) suf[slen++] = pcid;
+        }
+        if (condensed && slen >= RES_PAIR) {
+            CosetVisit sv = {.h = h, .K = K, .cells = acc, .tot = 0};
+            (void)simplex_visit_seq(&h->scope_m, suf, slen, false, coset_visit_cb, &sv);
+            if (sv.tot > base_tot) base_tot = sv.tot;
+            cv.tot += sv.tot;
+        }
+    }
     if (!cv.tot) { memcpy(q_out, r->p_coset_prior, K * sizeof *q_out); return 0; }
-    size_t match = cv.tot > (ResWide)W ? W : (size_t)cv.tot, rem = W > match ? W - match : 0;
-    for (size_t c = 0; c < K; c++) acc[c] = (acc[c] * W) + (ResWide)rem * r->p_coset_prior[c];
+    size_t match = base_tot > (ResWide)W ? W : (size_t)base_tot, rem = W > match ? W - match : 0;
+    for (size_t c = 0; c < K; c++) acc[c] = ((acc[c] * (ResWide)match) / cv.tot) * W + (ResWide)rem * r->p_coset_prior[c];
     res_apportion(acc, K, W, q_out);
     for (size_t c = 0; c < K; c++) if (!q_out[c]) q_out[c] = 1;
     return match;
 }
 /* Single-chart scaling (gc_single_chart: zero sheet*macro self-squaring) + non-space-conserving quotient fiber lift. */
-static void res_scale_pool(const Holarchy *h, size_t *us, size_t *cs, size_t n,
-                           const size_t *act_b, const size_t *act_w, size_t n_act, ResWide act_sum,
-                           const size_t *q_cos, size_t W) {
+static void res_scale_pool(const Holarchy *h, size_t *us, size_t *cs, size_t n, const size_t *q_cos, size_t W) {
     const FiberedResonance *r = &h->res;
     size_t one_q = (size_t)1 << HOLD_FRACTION, K = h->cosets.n_cosets;
     bool has_m = !r->ablate_basin && r->n_macro > 1 && r->mu_macro && r->macro_lik;
-    bool has_s = !r->ablate_basin && !has_m && n_act && act_sum;
     bool has_q = q_cos && r->p_coset_prior && K > 1;
-    if (!has_m && !has_s && !has_q) return;
+    if (!has_m && !has_q) return;
     ResWide pre_ns = 0, post_ns = 0;
     for (size_t k = 0; k < n; k++) {
         size_t u0 = us[k];
         if (u0 == r->idle_unit) continue;
-        size_t bf = has_m ? sat_sheet(macro_sheet_factor(r, u0, W)) : (has_s ? res_sheet_factor(h, u0, act_b, act_w, n_act, act_sum) : one_q);
+        size_t bf = has_m ? sat_sheet(macro_sheet_factor(r, u0, W)) : one_q;
         size_t base_c = (size_t)(((ResWide)cs[k] * bf) >> HOLD_FRACTION);
         if (!base_c) base_c = 1;
         pre_ns += base_c;
@@ -1606,15 +1580,10 @@ static void res_scale_pool(const Holarchy *h, size_t *us, size_t *cs, size_t n,
         }
         cs[k] = base_c, post_ns += base_c;
     }
-    if (has_q && pre_ns && post_ns) {
-        for (size_t k = 0; k < n; k++)
-            if (us[k] != r->idle_unit) {
-                size_t nv = (size_t)(((ResWide)cs[k] * pre_ns) / post_ns);
-                cs[k] = nv ? nv : 1;
-            }
-    }
+    if (has_q && pre_ns && post_ns)
+        for (size_t k = 0; k < n; k++) if (us[k] != r->idle_unit) { size_t nv = (size_t)(((ResWide)cs[k] * pre_ns) / post_ns); cs[k] = nv ? nv : 1; }
 }
-static void res_collect_upper(Holarchy *h, size_t pending_u, bool sep_only, bool sync_chords, bool l1_depth1,
+static void res_collect_upper(Holarchy *h, size_t pending_u, bool sep_only, bool l1_depth1,
                               const size_t *q_cos, size_t q_match, UpCollect *uc) {
     FiberedResonance *r = &h->res;
     const Level *L = &h->lv[0];
@@ -1638,16 +1607,6 @@ static void res_collect_upper(Holarchy *h, size_t pending_u, bool sep_only, bool
         if (wk) uc->ord_n = wk, uc->ord_tot = nt;
         uc->str_n = 0, uc->str_tot = 0;
         return;
-    }
-    if (!sep_only) {
-        res_chord_sync(r);
-        for (size_t i = 0; i < r->n_chords; i++) {
-            const ResChord *ch = &r->chords[i];
-            size_t cu = (ch->pos && ch->pos < ch->len && ch->weight) ? ch->seq[ch->pos] : NONE;
-            if (cu == NONE || cu == r->idle_unit || cu == last_u || cu >= L->n_units || !L->unit_node[cu] || ep_closes_cycle(r->ep_units, r->ep_len, cu)) continue;
-            uc->ord_tot += ch->weight, up_topk_add(uc->ord_u, uc->ord_c, uc->ord_k, &uc->ord_n, uc->ord_cap, cu, ch->weight, ch->weight);
-            if (sync_chords && !h->rollout_probe) r->chord_hits++;
-        }
     }
     size_t live_cur[CHAR_BIT] = {0};
     for (size_t k = 1; k < h->n && k < CHAR_BIT; k++) live_cur[k] = h->lv[k].places[h->here].at;
@@ -1691,17 +1650,6 @@ static void res_collect_upper(Holarchy *h, size_t pending_u, bool sep_only, bool
                     uc->cur_node[RES_PAIR] = uc->cur_node[1] = 0, (void)simplex_visit_after(upl, h->lv[RES_PAIR].runs.node[at2_adv].n, false, false, up_collect_cb, uc);
             }
         }
-    }
-    if (sync_chords && !h->rollout_probe) {
-        size_t wk = 0;
-        for (size_t i = 0; i < r->n_chords; i++) if (r->chords[i].pos > 0 && r->chords[i].pos < r->chords[i].len) r->chords[wk++] = r->chords[i];
-        for (size_t i = 0; i < uc->n_new_chords && wk < CHAR_BIT; i++) {
-            bool dup = false;
-            for (size_t j = 0; j < wk && !dup; j++)
-                dup = (r->chords[j].len - r->chords[j].pos == uc->new_chords[i].len) && !memcmp(r->chords[j].seq + r->chords[j].pos, uc->new_chords[i].seq, uc->new_chords[i].len * sizeof *uc->new_chords[i].seq);
-            if (!dup) r->chords[wk++] = uc->new_chords[i];
-        }
-        r->n_chords = wk, r->chord_last_ep_len = r->ep_len, r->chord_last_unit = r->ep_len ? r->ep_units[r->ep_len - 1] : NONE;
     }
     if (sep_only) return;
     for (size_t j = 0; r->n_anchors && last_u != NONE && j < r->n_anchors; j++) {
@@ -1850,14 +1798,9 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
         res_scratch_up(r, cap), memset(r->sc_ord_k, 0, cap * sizeof *r->sc_ord_k), memset(r->sc_str_k, 0, cap * sizeof *r->sc_str_k);
         UpCollect uc = {.wave = W, .ord_u = r->up_ord_unit, .ord_c = r->up_ord_cells, .ord_k = r->sc_ord_k, .ord_cap = cap,
                         .str_u = r->up_str_unit, .str_c = r->up_str_cells, .str_k = r->sc_str_k, .str_cap = cap};
-        res_collect_upper(h, pending_u, false, at_start, false, q_cos, q_match, &uc);
-        if (uc.ord_n || uc.str_n) {
-            size_t *act_b = NULL, *act_w = NULL;
-            ResWide act_sum = 0;
-            size_t n_act = r->n_macro > 1 ? 0 : res_gather_active_sheets(h, W, &act_b, &act_w, &act_sum);
-            res_scale_pool(h, uc.ord_u, uc.ord_c, uc.ord_n, act_b, act_w, n_act, act_sum, q_cos, W);
-            res_scale_pool(h, uc.str_u, uc.str_c, uc.str_n, act_b, act_w, n_act, act_sum, NULL, W);
-        }
+        res_collect_upper(h, pending_u, false, false, q_cos, q_match, &uc);
+        if (uc.ord_n) res_scale_pool(h, uc.ord_u, uc.ord_c, uc.ord_n, q_cos, W);
+        if (uc.str_n) res_scale_pool(h, uc.str_u, uc.str_c, uc.str_n, NULL, W);
         r->up_ord_n = uc.ord_n, r->up_str_n = uc.str_n, r->up_cached = !at_start;
         r->up_ord_tot = uc.ord_tot > (ResWide)W ? W : (size_t)uc.ord_tot, r->up_str_tot = uc.str_tot > (ResWide)W ? W : (size_t)uc.str_tot;
         /* Non-resetting 3-channel prior: carry (up_w_low, up_w_ord, up_w_str) continuously with 1/eps_den lubrication. */
@@ -1891,23 +1834,13 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
     size_t kc0 = 0, kp0 = 0;
     res_macro_peaks(r, &kc0, &kp0);
     bool macro_anc = !r->ablate_basin && anc_active && res_macro_locked(r, kp0);
-    if (!r->ablate_basin && at_start && (!sharp || macro_anc) && r->n_sheets > 1) {
+    if (!r->ablate_basin && at_start && (!sharp || macro_anc) && r->n_macro > 1 && r->mu_macro && r->p_macro_first) {
         size_t *p0 = r->sc_p0;
         ResWide *p0_w = r->sc_p0_w;
         memset(p0_w, 0, np * sizeof *p0_w);
-        if (r->n_macro > 1 && r->mu_macro && r->p_macro_first) {
-            for (size_t m = 0; m < r->n_macro; m++) {
-                size_t mm = res_macro_eff_at(r, m, kc0, kp0);
-                if (mm) for (size_t p = 0; p < np; p++) p0_w[p] += (ResWide)mm * r->p_macro_first[m * np + p];
-            }
-        } else {
-            size_t kl_sh = 0, kp_sh = 0;
-            for (size_t b = 0; b < r->n_sheets; b++) if (r->mu_live[b] > kl_sh) kl_sh = r->mu_live[b];
-            if (anc_active && r->mu_prompt) for (size_t b = 0; b < r->n_sheets; b++) if (r->mu_prompt[b] > kp_sh) kp_sh = r->mu_prompt[b];
-            for (size_t b = 0; b < r->n_sheets; b++) {
-                size_t mb = (anc_active && r->mu_prompt) ? resonance_vocation_compromise(kl_sh, kp_sh, r->mu_live[b], r->mu_prompt[b]) : r->mu_live[b];
-                if (mb) for (size_t p = 0; p < np; p++) p0_w[p] += (ResWide)mb * r->p_sheet_first[b * np + p];
-            }
+        for (size_t m = 0; m < r->n_macro; m++) {
+            size_t mm = res_macro_eff_at(r, m, kc0, kp0);
+            if (mm) for (size_t p = 0; p < np; p++) p0_w[p] += (ResWide)mm * r->p_macro_first[m * np + p];
         }
         res_apportion(p0_w, np, W, p0);
         size_t pk = res_argmax(p_base, np);
@@ -1916,8 +1849,7 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
             for (size_t p = 0; p < np; p++) {
                 if (!p_base[p]) { cw_buf[p] = 0; continue; }
                 ResWide pg = r->p_glob_first[p] ? r->p_glob_first[p] : 1, pn = p0[p] ? p0[p] : 1;
-                size_t ratio = sat_sheet((size_t)((pn << HOLD_FRACTION) / pg));
-                cw_buf[p] = ((ResWide)p_low[p] * ratio) >> HOLD_FRACTION;
+                cw_buf[p] = ((ResWide)p_low[p] * sat_sheet((size_t)((pn << HOLD_FRACTION) / pg))) >> HOLD_FRACTION;
                 if (!cw_buf[p]) cw_buf[p] = 1;
             }
             res_apportion_live(cw_buf, p_base, np, W, p_low);
@@ -2023,9 +1955,9 @@ void resonance_io(Io *io, Holarchy *h) {
     if (io->out && r->built && r->target_dirty) update_live_target(h), r->target_dirty = false;
     io_bool(io, &r->enabled), io_bool(io, &r->built);
     if (!io->out) {
-        bool en = r->enabled, bt = r->built, a2 = r->ablate_lv2, a3 = r->ablate_lv3, ab = r->ablate_basin, ac = r->ablate_coset;
+        bool en = r->enabled, bt = r->built, a2 = r->ablate_lv2, a3 = r->ablate_lv3, ab = r->ablate_basin, ac = r->ablate_coset, as = r->ablate_scope;
         resonance_free(r), resonance_init(r);
-        r->enabled = en, r->built = bt, r->ablate_lv2 = a2, r->ablate_lv3 = a3, r->ablate_basin = ab, r->ablate_coset = ac;
+        r->enabled = en, r->built = bt, r->ablate_lv2 = a2, r->ablate_lv3 = a3, r->ablate_basin = ab, r->ablate_coset = ac, r->ablate_scope = as;
     }
     io_run(io, &r->rel_pool, &r->rel_pool_n, &r->rel_pool_cap, sizeof *r->rel_pool);
     size_t rel_off_n = r->n_rel_eps ? r->n_rel_eps + 1 : 0;
@@ -2049,13 +1981,6 @@ void resonance_io(Io *io, Holarchy *h) {
     if (r->n_anchors > (SPAN_PLACES >> 1)) refuse("too many resonance anchors");
     for (size_t i = 0; i < r->n_anchors; i++)
         io_size(io, &r->anchors[i]), io_size(io, &r->anchor_cnt[i]), io_size(io, &r->anchor_next[i]);
-    io_size(io, &r->n_chords), io_size(io, &r->chord_last_ep_len), io_size(io, &r->chord_last_unit);
-    if (r->n_chords > CHAR_BIT) refuse("too many resonance chords");
-    for (size_t i = 0; i < r->n_chords; i++) {
-        io_size(io, &r->chords[i].len), io_size(io, &r->chords[i].pos), io_size(io, &r->chords[i].weight), io_size(io, &r->chords[i].level);
-        if (r->chords[i].len > CHAR_BIT) refuse("a resonance chord past its bound");
-        for (size_t j = 0; j < r->chords[i].len; j++) io_size(io, &r->chords[i].seq[j]);
-    }
     size_t saved_m = r->n_macro, *saved_mu_m = NULL, *saved_mp = NULL, *saved_pm = NULL;
     io_size(io, &saved_m);
     if (io->out) {
@@ -2071,7 +1996,6 @@ void resonance_io(Io *io, Holarchy *h) {
         io_fixed(io, &saved_mp, saved_m, sizeof *saved_mp);
         io_fixed(io, &saved_pm, saved_m, sizeof *saved_pm);
     }
-    size_t sv_nc = r->n_chords, sv_cle = r->chord_last_ep_len, sv_clu = r->chord_last_unit;
     size_t sv_na = r->n_anchors, sv_ali = r->anchor_last_idx;
     bool sv_alv = r->anchor_last_valid;
     size_t sv_anc[SPAN_PLACES >> 1], sv_acnt[SPAN_PLACES >> 1], sv_anxt[SPAN_PLACES >> 1];
@@ -2080,8 +2004,6 @@ void resonance_io(Io *io, Holarchy *h) {
         memcpy(sv_acnt, r->anchor_cnt, sv_na * sizeof *sv_acnt);
         memcpy(sv_anxt, r->anchor_next, sv_na * sizeof *sv_anxt);
     }
-    ResChord sv_ch[CHAR_BIT];
-    if (sv_nc) memcpy(sv_ch, r->chords, sv_nc * sizeof *sv_ch);
     build_macro_basins(h), build_coset_fibers(h);
     res_update_impedance(h);
     if (r->n_sheets && r->mu_unit && r->mu_live) memcpy(r->mu_live, r->mu_unit, r->n_sheets * sizeof *r->mu_live);
@@ -2098,7 +2020,6 @@ void resonance_io(Io *io, Holarchy *h) {
         if (r->pin_macro && r->pin_macro_n == saved_m) memcpy(r->pin_macro, saved_pm, saved_m * sizeof *r->pin_macro);
     }
     free(saved_mu_m), free(saved_mp), free(saved_pm);
-    if (sv_nc) r->n_chords = sv_nc, r->chord_last_ep_len = sv_cle, r->chord_last_unit = sv_clu, memcpy(r->chords, sv_ch, sv_nc * sizeof *sv_ch);
     if (r->live_ready && saved_eps) build_live(h, saved_eps);
     r->target_unit = saved_target, r->close_unit = saved_close, r->target_cert_q16 = 0, r->target_dirty = false;
     if (r->live_ready && r->ep_len && saved_target != NONE) {

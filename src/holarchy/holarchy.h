@@ -141,6 +141,8 @@ typedef struct Holarchy {
     void *carry_of;
     size_t (*forbids)(const void *of, size_t sym); /* writing-only: closer retention in 2^-16 (one: untouched) */
     const void *forbids_of;
+    size_t (*delim_role)(const void *of, size_t sym); /* 0: none, odd: opens (v>>1), even>=2: closes ((v>>1)-1) */
+    const void *delim_role_of;
     size_t *forbid;
     size_t forbid_cap;
     size_t said_class, said_units, *said_drawn, said_drawn_cap;
@@ -161,6 +163,10 @@ typedef struct Holarchy {
     size_t asked_from, asked_names;    /* where in what the hold heard the questions began; the units the questions named */
     CosetAtlas cosets;                 /* orthogonal transverse functional equivalence atlas (Stage 21.A) */
     Simplex coset_m;                   /* quotient Simplex over coset IDs for wave-conserving escape projection */
+    Simplex scope_m;                   /* Stage B2: DtN Schur interior-eliminated quotient Simplex (K + letter portals) */
+    size_t scope_buf[SPAN_PLACES], scope_len;
+    size_t scope_open_pos[CHAR_BIT << 1], scope_open_let[CHAR_BIT << 1], scope_depth;
+    size_t scope_open_cid[CHAR_BIT << 1];
     size_t coset_last;                 /* last non-space unit coset seen at her place (NONE: none) */
     bool coset_escape;                 /* enable wave-conserving coset escape lending on lv[0] */
     void (*on_unit)(void *ctx, size_t unit, bool learn); /* Stage 35: single-place unit observer (UnitAge) */
@@ -184,6 +190,7 @@ size_t holarchy_rebuild_cosets(Holarchy *h, const CosetModalFeed *modal);
 size_t holarchy_unit_coset(const void *of, size_t unit);
 size_t holarchy_online_coset(const Holarchy *h, const size_t *left_ctx, size_t n_left,
                              const size_t *right_ctx, size_t n_right);
+size_t holarchy_unit_delim(const Holarchy *h, size_t unit);
 bool holarchy_grow_level(Holarchy *h);
 bool holarchy_maybe_grow(Holarchy *h, size_t budget);
 void holarchy_partition(Holarchy *h, size_t lanes); /* between independent partitions of the stream */

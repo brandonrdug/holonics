@@ -547,6 +547,8 @@ void simplex_flow_subset(Simplex *s, const size_t *ports, size_t n, size_t *out)
 typedef void (*FaceVisit)(void *, size_t, size_t, size_t);
 size_t simplex_visit_after(const Simplex *s, size_t pending_sym, bool depth1, bool stretches,
                            FaceVisit visit, void *ctx);
+size_t simplex_visit_seq(const Simplex *s, const size_t *seq, size_t len, bool depth1,
+                         FaceVisit visit, void *ctx);
 /* What the flow would give the symbol `wall` were she to follow the n symbols of `path` from here: the wave moved by each, the
  * wall listened for, and the wave put back as it was (nothing learns, the stretches do not take the path). The flow back from a
  * wall to a candidate before it (Fable's plan after Neon's December 16 work, work 3). Nought for a symbol never heard. */
