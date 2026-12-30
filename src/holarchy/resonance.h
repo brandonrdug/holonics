@@ -81,6 +81,7 @@ typedef struct {
     size_t *macro_u_row;      /* [n_units] dense row index (0..n_macro_u-1, or NONE if neutral) */
     unsigned short *macro_lik;/* [n_macro_u * M] Q11 bilateral (presence+absence) normalized L_m(u) */
     size_t n_macro_u;
+    size_t *macro_log_q16;    /* [M] precomputed chart_log2_ratio self-information bits (0 bignums/byte) */
     size_t *macro_lik_tmp;    /* [M] reusable scratch for dynamic M (zero fixed stack cap) */
     Phrase phrase;            /* Stage 35: Impedance role-compatible structural phrase buffer */
 
@@ -166,11 +167,13 @@ typedef struct {
     size_t anchor_last_idx;
     bool anchor_last_valid;
 
-    /* Phase 1 runtime-only reusable scratch buffers (0 alloc/free per byte in resonance_apply). */
+    /* Runtime-only ablation flags (NOT serialized in holon-state-1). */
+    bool ablate_lv2, ablate_lv3, ablate_basin;
+
+    /* Runtime-only reusable scratch buffers (0 alloc/free per byte in resonance_apply). */
     size_t sc_np_cap, sc_sp_cap, sc_up_cap, sc_vec_cap;
     size_t *sc_p_base, *sc_cons, *sc_env, *sc_cand, *sc_p0, *sc_pm, *sc_qc;
-    void *sc_cw_buf, *sc_acc, *sc_p0_w, *sc_cw, *sc_lc_w, *sc_lc_sc;
-    bool *sc_lc_has, *sc_lc_tail;
+    void *sc_cw_buf, *sc_acc, *sc_p0_w, *sc_cw;
     size_t *sc_csp, *sc_tsp, *sc_ord_k, *sc_str_k;
     void *sc_vec_mt;
     size_t *sc_vec_mu, *sc_lik, *sc_anc_mu;
@@ -188,6 +191,8 @@ void resonance_observe_sym(struct Holarchy *h, size_t sym);
 void resonance_observe_unit(struct Holarchy *h, size_t unit, bool from_say);
 
 void resonance_apply(void *self, const Simplex *s, size_t *drive);
+size_t resonance_propose_units(struct Holarchy *h, size_t pending_u, bool sep_only,
+                               size_t *out_u, size_t *out_w, size_t cap);
 void resonance_io(Io *io, struct Holarchy *h);
 size_t resonance_withdrawal_radius(size_t F, size_t f, size_t N, size_t V, size_t D);
 size_t resonance_vocation_compromise(size_t k1, size_t k2, size_t a1, size_t a2);
