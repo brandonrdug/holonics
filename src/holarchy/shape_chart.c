@@ -91,12 +91,12 @@ bool sh_parse_int_chart(const AlphaChart *ac, const size_t *s, size_t len, Count
     return true; }
 size_t sh_format_int_chart(const AlphaChart *ac, const Count *mag, bool neg, size_t *out, size_t cap) {
     if (!ac || !cap || !ac->alpha_len) return 0; size_t base = ac->carry_base ? ac->carry_base : ac->alpha_len, digs[SH_MAX_DIGITS], nd = 0, pos = 0;
-    if (!mag || !mag->n) digs[nd++] = ac->inv[0];
+    if (!mag || !mag->n) { if (ac->inv[0] == NONE) return 0; digs[nd++] = ac->inv[0]; }
     else {
         Count cur = {0}, cb = {0}, q = {0}, r = {0}; count_copy(&cur, mag), count_of(&cb, base);
         while (cur.n && nd < SH_MAX_DIGITS) {
             count_divide(&q, &r, &cur, &cb); size_t rv = r.n ? (size_t)r.limb[0] : 0;
-            if (rv >= ac->alpha_len) { count_free(&cur), count_free(&cb), count_free(&q), count_free(&r); return 0; }
+            if (rv >= ac->alpha_len || ac->inv[rv] == NONE) { count_free(&cur), count_free(&cb), count_free(&q), count_free(&r); return 0; }
             digs[nd++] = ac->inv[rv], count_copy(&cur, &q); }
         count_free(&cur), count_free(&cb), count_free(&q), count_free(&r); }
     if (neg && mag && mag->n && ac->turn_sym != NONE) { if (pos >= cap) return 0; out[pos++] = ac->turn_sym; }
@@ -528,27 +528,110 @@ size_t sh_canon_register_or_merge(ShapeEngine *se, size_t op_id) {
                                .wiggle = {.comm_tested = true, .is_commutative = (op->kind == ALU_ADD || op->kind == ALU_MUL || op->kind == ALU_XOR)}};
     op->canon_id = cid, se->tel.n_canon_laws = b->n_canon; return cid;
 }
+typedef struct { size_t a, b, c, oi; AluKind ak; } CspEq;
+typedef struct { const CspEq *eq; size_t n_eq, S, R, nodes, lim; const size_t *ord, *ref_tbl; bool is_cayley; } CspCtx;
+static bool csp_prop(const CspCtx *cx, size_t *pi, bool *used) {
+    for (bool ch = true; ch;) {
+        ch = false;
+        for (size_t i = 0; i < cx->n_eq; i++) {
+            CspEq e = cx->eq[i]; size_t ka = pi[e.a] != NONE ? 1 : 0, kb = pi[e.b] != NONE ? 1 : 0, kc = pi[e.c] != NONE ? 1 : 0, k = ka + kb + kc; if (k < SH_TWO) continue;
+            if (k == SH_THREE) { if ((cx->is_cayley ? cx->ref_tbl[pi[e.a] * cx->R + pi[e.b]] : (e.ak == ALU_SUB ? sh_bp_sub_mod(pi[e.a], pi[e.b], cx->R) : sh_bp_add_mod(pi[e.a], pi[e.b], cx->R))) != pi[e.c]) return false; continue; }
+            size_t tg = !kc ? e.c : (!kb ? e.b : e.a), v = NONE;
+            if (!cx->is_cayley) v = !kc ? (e.ak == ALU_SUB ? sh_bp_sub_mod(pi[e.a], pi[e.b], cx->R) : sh_bp_add_mod(pi[e.a], pi[e.b], cx->R)) : (!kb ? (e.ak == ALU_SUB ? sh_bp_sub_mod(pi[e.a], pi[e.c], cx->R) : sh_bp_sub_mod(pi[e.c], pi[e.a], cx->R)) : (e.ak == ALU_SUB ? sh_bp_add_mod(pi[e.c], pi[e.b], cx->R) : sh_bp_sub_mod(pi[e.c], pi[e.b], cx->R)));
+            else if (!kc) v = cx->ref_tbl[pi[e.a] * cx->R + pi[e.b]];
+            else { size_t cnt = 0; for (size_t x = 0; x < cx->R; x++) if ((!kb ? cx->ref_tbl[pi[e.a] * cx->R + x] : cx->ref_tbl[x * cx->R + pi[e.b]]) == pi[e.c]) v = x, cnt++; if (cnt != 1) return cnt > 1; }
+            if (v >= cx->R || used[v]) return false; pi[tg] = v, used[v] = true, ch = true; } }
+    return true; }
+static bool csp_dfs(CspCtx *cx, size_t *pi, bool *used) {
+    if (!csp_prop(cx, pi, used) || ++cx->nodes > cx->lim) return false;
+    size_t pick = NONE, p_sv[SH_SIXTEEN << 1]; bool u_sv[SH_SIXTEEN << 1]; for (size_t i = 0; i < cx->S && pick == NONE; i++) if (pi[cx->ord[i]] == NONE) pick = cx->ord[i];
+    if (pick == NONE) return true;
+    for (size_t v = 0; v < cx->R; v++) if (!used[v]) {
+        memcpy(p_sv, pi, cx->S * sizeof *pi), memcpy(u_sv, used, cx->R * sizeof *used), p_sv[pick] = v, u_sv[v] = true;
+        if (csp_dfs(cx, p_sv, u_sv)) { memcpy(pi, p_sv, cx->S * sizeof *pi), memcpy(used, u_sv, cx->R * sizeof *used); return true; }
+        if (cx->nodes > cx->lim) return false; }
+    return false; }
+static bool partial_latin_ok(const size_t *tbl, size_t S, size_t R) {
+    if (R > (SH_SIXTEEN << 1)) return false;
+    for (size_t i = 0; i < S; i++) {
+        bool rs[SH_SIXTEEN << 1] = {0}, cs[SH_SIXTEEN << 1] = {0};
+        for (size_t j = 0; j < S; j++) { size_t rv = tbl[i * S + j], cv = tbl[j * S + i]; if (rv != NONE) { if (rv >= S || rs[rv]) return false; rs[rv] = true; } if (cv != NONE) { if (cv >= S || cs[cv]) return false; cs[cv] = true; } } }
+    return true; }
+static size_t register_partial_alpha(ShapeBody *b, size_t R, size_t S, const size_t *asym, const size_t *pi, size_t K, size_t turn_sym, bool has_carry, const Rings *rings) {
+    b->alpha = room_for(b->alpha, &b->alpha_cap, b->n_alpha + 1, sizeof *b->alpha); size_t aid = b->n_alpha++; AlphaChart *ac = &b->alpha[aid];
+    *ac = (AlphaChart){.alpha_len = R, .sym = nought(R, sizeof *ac->sym), .val = nought(R, sizeof *ac->val), .inv = nought(R, sizeof *ac->inv), .sym_to_val = nought(K, sizeof *ac->sym_to_val), .sym_to_idx = nought(K, sizeof *ac->sym_to_idx), .id_idx = NONE, .turn_sym = turn_sym, .carry_base = R, .max_digits = 1, .has_ring = true, .has_carry_cocycle = has_carry};
+    for (size_t s = 0; s < K; s++) ac->sym_to_val[s] = ac->sym_to_idx[s] = NONE;
+    for (size_t v = 0; v < R; v++) ac->sym[v] = ac->inv[v] = NONE, ac->val[v] = v;
+    for (size_t d = 0; d < S; d++) { ac->sym[d] = asym[d], ac->val[d] = pi[d], ac->inv[pi[d]] = asym[d], ac->sym_to_val[asym[d]] = pi[d], ac->sym_to_idx[asym[d]] = d; if (!pi[d]) ac->id_idx = d; }
+    if (rings) (void)sh_chart_seed_rings(ac, rings); return aid; }
+static bool bind_bridge_op(ShapeEngine *se, size_t cid, const size_t *onm, size_t ol, size_t ci, size_t aid, size_t n_ex, bool set_pi) {
+    ShapeBody *b = se->body; const CanonLaw *cl = &b->canon[ci]; const AlphaChart *ac = &b->alpha[aid], *ca = &b->alpha[cl->alpha_id];
+    b->ops = room_for(b->ops, &b->ops_cap, b->n_ops + 1, sizeof *b->ops); CodecOpMap *op = &b->ops[b->n_ops++];
+    *op = (CodecOpMap){.codec_id = cid, .op_name = sh_dup_words(onm, ol), .op_len = ol, .canon_id = ci, .alpha_id = aid, .mod_m = cl->mod_m, .kind = cl->alu_kind, .comp1 = NONE, .comp2 = NONE, .support = n_ex};
+    if (set_pi && ac->alpha_len == ca->alpha_len) {
+        size_t R = ac->alpha_len; op->pi_len = R, op->pi_to_canon = nought(R, sizeof *op->pi_to_canon), op->pi_from_canon = nought(R, sizeof *op->pi_from_canon);
+        for (size_t v = 0; v < R; v++) op->pi_to_canon[v] = ca->inv[v], op->pi_from_canon[v] = ac->inv[v]; }
+    b->canon[ci].support += n_ex, se->tel.n_equiv_probes++, se->tel.n_merged_pairs++;
+    return se->tel.shape_id_match_q16 = (size_t)(((FieldWide)se->tel.n_merged_pairs << HOLD_FRACTION) / se->tel.n_equiv_probes), true; }
+static bool try_bridge_csp(ShapeEngine *se, size_t cid, const size_t *onm, size_t ol, const CallForest *const *fs, const size_t *const *bufs, size_t n_ex) {
+    ShapeBody *b = se->body; size_t K = se->kinds ? se->kinds : SH_BYTE, lim = K < SH_BYTE ? K : SH_BYTE, max_eq = SH_BYTE >> SH_TWO; if (n_ex < SH_TWO || cid >= b->bc.n_codecs) return false;
+    size_t asym[SH_SIXTEEN << 1], deg[SH_SIXTEEN << 1] = {0}, s2i[SH_BYTE], S = 0, n_eq = 0, n_op = 1, op_ln[SH_TWO] = {ol, 0}, tbl[SH_BYTE * SH_FOUR], ord[SH_SIXTEEN << 1];
+    const size_t *op_nm[SH_TWO] = {onm, NULL}; CspEq eqs[SH_BYTE >> SH_TWO]; for (size_t s = 0; s < SH_BYTE; s++) s2i[s] = NONE;
+    for (size_t i = 0; i < n_ex && n_eq < max_eq; i++) {
+        const CallFrame *rf = &fs[i]->frame[fs[i]->root]; const size_t *bf = bufs[i]; if (rf->n_args != SH_TWO || !rf->n_outs) return false;
+        size_t sy[SH_THREE] = {bf[rf->args[0].off], bf[rf->args[1].off], bf[rf->outs[0].off]}, ix[SH_THREE];
+        for (size_t q = 0; q < SH_THREE; q++) { if (sy[q] >= lim) return false; if (s2i[sy[q]] == NONE) { if (S >= (SH_SIXTEEN << 1)) return false; s2i[sy[q]] = S, asym[S++] = sy[q]; } ix[q] = s2i[sy[q]], deg[ix[q]]++; }
+        eqs[n_eq++] = (CspEq){ix[0], ix[1], ix[SH_TWO], 0, ALU_NONE}; }
+    bool all_known = false;
+    for (size_t ai = 0; ai < b->n_alpha && !all_known; ai++) if (b->alpha[ai].has_ring) {
+        bool ok = true; for (size_t d = 0; d < S && ok; d++) if (b->alpha[ai].sym_to_val[asym[d]] == NONE) ok = false; if (ok) all_known = true; }
+    if (all_known && n_ex > SH_EIGHT) return false;
+    for (size_t i = 0; i < b->n_calls && n_eq < max_eq; i++) {
+        const RawCallRec *rc = &b->calls[i]; CallForest cf; if (!boundary_codec_parse_fixity(&b->bc, rc->prev_bytes, rc->prev_len, rc->bytes, rc->len, cid, &cf) || cf.root == NONE) continue;
+        const CallFrame *rf = &cf.frame[cf.root]; const size_t *eb = b->bc.codec[cid].has_paired_line ? rc->prev_bytes : rc->bytes;
+        if (rf->n_args != SH_TWO || !rf->n_outs || rf->args[0].len != 1 || rf->args[1].len != 1 || rf->outs[0].len != 1) continue;
+        const size_t *cn = eb + rf->op.off; size_t cln = rf->op.len, oi = NONE; if (sh_span_eq(cn, cln, onm, ol)) continue;
+        for (size_t q = 1; q < n_op && oi == NONE; q++) if (sh_span_eq(cn, cln, op_nm[q], op_ln[q])) oi = q;
+        if (oi == NONE) { if (n_op >= SH_TWO) continue; op_nm[n_op] = cn, op_ln[n_op] = cln, oi = n_op++; }
+        size_t sy[SH_THREE] = {eb[rf->args[0].off], eb[rf->args[1].off], rc->bytes[rf->outs[0].off]}, ix[SH_THREE]; bool bad = false;
+        for (size_t q = 0; q < SH_THREE && !bad; q++) if (sy[q] >= lim || (s2i[sy[q]] == NONE && S >= (SH_SIXTEEN << 1))) bad = true; if (bad) continue;
+        for (size_t q = 0; q < SH_THREE; q++) { if (s2i[sy[q]] == NONE) s2i[sy[q]] = S, asym[S++] = sy[q]; ix[q] = s2i[sy[q]], deg[ix[q]]++; }
+        eqs[n_eq++] = (CspEq){ix[0], ix[1], ix[SH_TWO], oi, ALU_NONE}; }
+    if (S > (SH_SIXTEEN << 1)) return false;
+    for (size_t q = 0; q < S * S; q++) tbl[q] = NONE;
+    for (size_t i = 0; i < n_ex; i++) { size_t p = eqs[i].a * S + eqs[i].b; if (tbl[p] != NONE && tbl[p] != eqs[i].c) return false; tbl[p] = eqs[i].c; }
+    for (size_t i = 0; i < S; i++) ord[i] = i;
+    for (size_t i = 1; i < S; i++) { size_t key = ord[i], j = i; while (j && deg[ord[j - 1]] < deg[key]) ord[j] = ord[j - 1], j--; ord[j] = key; }
+    for (size_t ci = 0; ci < b->n_canon; ci++) {
+        const CanonLaw *cl = &b->canon[ci]; size_t R = cl->mod_m ? cl->mod_m : cl->base, ref_op = NONE; bool is_cay = (cl->kind == SHAPE_CAYLEY_PERM);
+        if (cl->kind != SHAPE_RING_LINEAR && !is_cay) continue;
+        if (is_cay) { if (R > SH_SIXTEEN) continue; for (size_t q = 0; q < b->n_ops; q++) if (b->ops[q].canon_id == ci && b->ops[q].tbl && b->ops[q].tbl_r == R) { ref_op = q; break; } if (ref_op == NONE) continue; }
+        else if (!cl->mod_m || cl->alu_kind == ALU_AFFINE) continue;
+        if (R < SH_TWO || R > (SH_SIXTEEN << 1) || S > R || !partial_latin_ok(tbl, S, R)) continue;
+        if (cl->wiggle.comm_tested && cl->wiggle.is_commutative) {
+            bool ok = true; for (size_t a = 0; a < S && ok; a++) for (size_t c = a + 1; c < S && ok; c++) if (tbl[a * S + c] != NONE && tbl[c * S + a] != NONE && tbl[a * S + c] != tbl[c * S + a]) ok = false; if (!ok) continue; }
+        size_t comp[SH_SIXTEEN * SH_SIXTEEN]; if (is_cay && S == R && R <= SH_SIXTEEN) { memcpy(comp, tbl, S * S * sizeof *tbl); if (!complete_group_tbl(comp, R)) continue; }
+        for (size_t as = 0, n_ass = (is_cay || n_op == 1) ? 1 : SH_TWO; as < n_ass; as++) {
+            AluKind k0 = cl->alu_kind, k1 = as ? k0 : (k0 == ALU_ADD ? ALU_SUB : ALU_ADD); for (size_t i = 0; i < n_eq; i++) eqs[i].ak = eqs[i].oi ? k1 : k0;
+            size_t pi[SH_SIXTEEN << 1], id = sh_table_identity(tbl, S), anchors = 0; bool used[SH_SIXTEEN << 1] = {0}, ok = true; for (size_t d = 0; d < S; d++) pi[d] = NONE;
+            if (id != NONE) { size_t cv = is_cay ? sh_table_identity(b->ops[ref_op].tbl, R) : 0; if (cv < R && !used[cv]) pi[id] = cv, used[cv] = true, anchors++; }
+            if (!is_cay) for (size_t i = 0; i < n_eq && ok && anchors < SH_EIGHT; i++) {
+                CspEq e = eqs[i]; size_t z = e.a == e.c ? e.b : (e.ak == ALU_ADD && e.b == e.c ? e.a : (e.ak == ALU_SUB && e.a == e.b ? e.c : NONE));
+                if (z != NONE) { if (pi[z] != NONE && pi[z] != 0) ok = false; else if (pi[z] == NONE) { if (used[0]) ok = false; else pi[z] = 0, used[0] = true, anchors++; } } }
+            CspCtx cx = {.eq = eqs, .n_eq = n_eq, .S = S, .R = R, .nodes = 0, .lim = SH_BYTE << SH_FOUR, .ord = ord, .ref_tbl = is_cay ? b->ops[ref_op].tbl : NULL, .is_cayley = is_cay};
+            if (!ok || !csp_dfs(&cx, pi, used)) continue;
+            size_t aid = register_partial_alpha(b, R, S, asym, pi, K, NONE, false, se->rings); if (is_cay) b->alpha[aid].has_ring = false;
+            return bind_bridge_op(se, cid, onm, ol, ci, aid, n_ex, true); } }
+    return false; }
 bool sh_try_bridge_transfer(ShapeEngine *se, size_t cid, const size_t *onm, size_t ol, const CallForest *const *fs, const size_t *const *bufs, size_t n_ex) {
-    ShapeBody *b = se->body;
-    if (!n_ex || !b->n_canon) return false;
-    bool single_d = true;
-    for (size_t i = 0; i < n_ex && single_d; i++) {
-        const CallFrame *rf = &fs[i]->frame[fs[i]->root];
-        if (rf->args[0].len != 1 || rf->args[1].len != 1 || rf->outs[0].len != 1) single_d = false;
-    }
+    ShapeBody *b = se->body; if (!n_ex || !b->n_canon) return false; bool single_d = true;
+    for (size_t i = 0; i < n_ex && single_d; i++) { const CallFrame *rf = &fs[i]->frame[fs[i]->root]; if (rf->args[0].len != 1 || rf->args[1].len != 1 || rf->outs[0].len != 1) single_d = false; }
     for (size_t pass = 0; pass < SH_TWO; pass++) for (size_t ci = 0; ci < b->n_canon; ci++) {
-        const CanonLaw *cl = &b->canon[ci];
-        if (cl->kind != SHAPE_RING_LINEAR) continue;
-        if (single_d && !pass && !cl->mod_m) continue;
-        if (pass && cl->mod_m) continue;
-        bool ok = cl->mod_m ? sh_verify_mod_ex(&b->alpha[cl->alpha_id], fs, bufs, n_ex, cl->alu_kind == ALU_SUB, cl->mod_m)
-                            : verify_pos_ex(&b->alpha[cl->alpha_id], fs, bufs, n_ex, cl->alu_kind == ALU_SUB, NULL, NULL);
-        if (!ok) continue;
-        b->ops = room_for(b->ops, &b->ops_cap, b->n_ops + 1, sizeof *b->ops);
-        b->ops[b->n_ops++] = (CodecOpMap){.codec_id = cid, .op_name = sh_dup_words(onm, ol), .op_len = ol, .canon_id = ci, .alpha_id = cl->alpha_id, .mod_m = cl->mod_m, .kind = cl->alu_kind,
-                                          .comp1 = NONE, .comp2 = NONE, .support = n_ex};
-        b->canon[ci].support += n_ex, se->tel.n_equiv_probes++, se->tel.n_merged_pairs++; se->tel.shape_id_match_q16 = (size_t)(((FieldWide)se->tel.n_merged_pairs << HOLD_FRACTION) / se->tel.n_equiv_probes);
-        return true;
-    }
-    return false;
-}
+        const CanonLaw *cl = &b->canon[ci]; if (cl->kind != SHAPE_RING_LINEAR || (single_d && !pass && !cl->mod_m) || (pass && cl->mod_m)) continue;
+        if (cl->mod_m ? sh_verify_mod_ex(&b->alpha[cl->alpha_id], fs, bufs, n_ex, cl->alu_kind == ALU_SUB, cl->mod_m) : verify_pos_ex(&b->alpha[cl->alpha_id], fs, bufs, n_ex, cl->alu_kind == ALU_SUB, NULL, NULL))
+            return bind_bridge_op(se, cid, onm, ol, ci, cl->alpha_id, n_ex, false); }
+    for (size_t ci = 0; ci < b->n_canon; ci++) {
+        const CanonLaw *cl = &b->canon[ci]; if (cl->kind != SHAPE_RING_LINEAR || !cl->mod_m) continue;
+        for (size_t ai = 0; ai < b->n_alpha; ai++) if (ai != cl->alpha_id && b->alpha[ai].has_ring && b->alpha[ai].alpha_len == cl->mod_m && sh_verify_mod_ex(&b->alpha[ai], fs, bufs, n_ex, cl->alu_kind == ALU_SUB, cl->mod_m))
+            return bind_bridge_op(se, cid, onm, ol, ci, ai, n_ex, true); }
+    return single_d && try_bridge_csp(se, cid, onm, ol, fs, bufs, n_ex); }
