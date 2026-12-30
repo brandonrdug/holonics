@@ -553,11 +553,24 @@ void simplex_compact(Simplex *s, size_t keep) {
                 while (tc >= half_b) tc >>= 1, dv >>= 1;
                 size_t pure = dv ? (tc << CHAR_BIT) / dv : 0, rk = el + 1;
                 if (rep > CHAR_BIT) rep = CHAR_BIT;
-                if (bv < n && vf(s, bv, V_EDGE_LEN) && e_port(s, vt) != e_port(s, vf(s, bv, V_EDGES) + vf(s, bv, V_TOP))) {
-                    size_t bn = vf(s, bv, V_N), bt = e_count(s, vf(s, bv, V_EDGES) + vf(s, bv, V_TOP));
-                    gain = 1 + places_of(bn / (bn > bt ? bn - bt : 1));
+                if (bv < n && vf(s, bv, V_EDGE_LEN)) {
+                    size_t bt_idx = vf(s, bv, V_EDGES) + vf(s, bv, V_TOP), bn = vf(s, bv, V_N), bt = e_count(s, bt_idx);
+                    if (e_port(s, vt) != e_port(s, bt_idx)) {
+                        gain = 1 + places_of(bn / (bn > bt ? bn - bt : 1));
+                        slope_q = (pure * gain * rep) / rk;
+                    } else {
+                        size_t btc = bt, bdv = bn;
+                        while (btc >= half_b) btc >>= 1, bdv >>= 1;
+                        size_t bpure = bdv ? (btc << CHAR_BIT) / bdv : 0;
+                        /* Zero-recoil redundant leaf matching parent top port within 1/4 purity dissolves first. */
+                        if (pure <= bpure + (bpure >> (1 << 1)) && bpure <= pure + (pure >> (1 << 1)))
+                            slope_q = 0;
+                        else
+                            slope_q = (pure * gain * rep) / rk;
+                    }
+                } else {
+                    slope_q = (pure * gain * rep) / rk;
                 }
-                slope_q = (pure * gain * rep) / rk;
             }
             if (lp < n_ports && s->port_held && s->port_held[lp] < avg_ph) {
                 size_t ph = s->port_held[lp];
@@ -661,12 +674,19 @@ void simplex_compact(Simplex *s, size_t keep) {
 
 typedef struct { size_t v, off, len, p0, c0; } ShareKey;
 
+static inline size_t share_epoch_eff(const Simplex *s, size_t off, size_t c, size_t now) {
+    if (!s->forgets || c != 1) return 0;
+    return field_of(&s->ex.r, off, E_EPOCH) >= now ? 1 : 0;
+}
+
 static bool share_eq(const Simplex *s, const ShareKey *a, const ShareKey *b) {
     if (a->len != b->len || a->p0 != b->p0 || a->c0 != b->c0) return false;
-    if (s->forgets && field_of(&s->ex.r, a->off, E_EPOCH) != field_of(&s->ex.r, b->off, E_EPOCH)) return false;
+    size_t now = s->forgets ? (s->moments >> EPOCH_PLACES) : 0;
+    if (s->forgets && share_epoch_eff(s, a->off, a->c0, now) != share_epoch_eff(s, b->off, b->c0, now)) return false;
     for (size_t i = 1; i < a->len; i++) {
-        if (e_port(s, a->off + i) != e_port(s, b->off + i) || e_count(s, a->off + i) != e_count(s, b->off + i)) return false;
-        if (s->forgets && field_of(&s->ex.r, a->off + i, E_EPOCH) != field_of(&s->ex.r, b->off + i, E_EPOCH)) return false;
+        size_t ca = e_count(s, a->off + i), cb = e_count(s, b->off + i);
+        if (e_port(s, a->off + i) != e_port(s, b->off + i) || ca != cb) return false;
+        if (s->forgets && share_epoch_eff(s, a->off + i, ca, now) != share_epoch_eff(s, b->off + i, cb, now)) return false;
     }
     return true;
 }
@@ -676,8 +696,9 @@ static bool share_le(const Simplex *s, const ShareKey *a, const ShareKey *b) {
     if (a->len != b->len) return a->len < b->len;
     if (a->p0 != b->p0) return a->p0 < b->p0;
     if (a->c0 != b->c0) return a->c0 < b->c0;
+    size_t now = s->forgets ? (s->moments >> EPOCH_PLACES) : 0;
     if (s->forgets) {
-        size_t ea = field_of(&s->ex.r, a->off, E_EPOCH), eb = field_of(&s->ex.r, b->off, E_EPOCH);
+        size_t ea = share_epoch_eff(s, a->off, a->c0, now), eb = share_epoch_eff(s, b->off, b->c0, now);
         if (ea != eb) return ea < eb;
     }
     for (size_t i = 1; i < a->len; i++) {
@@ -686,7 +707,7 @@ static bool share_le(const Simplex *s, const ShareKey *a, const ShareKey *b) {
         size_t ca = e_count(s, a->off + i), cb = e_count(s, b->off + i);
         if (ca != cb) return ca < cb;
         if (s->forgets) {
-            size_t ea = field_of(&s->ex.r, a->off + i, E_EPOCH), eb = field_of(&s->ex.r, b->off + i, E_EPOCH);
+            size_t ea = share_epoch_eff(s, a->off + i, ca, now), eb = share_epoch_eff(s, b->off + i, cb, now);
             if (ea != eb) return ea < eb;
         }
     }

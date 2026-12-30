@@ -122,6 +122,9 @@ typedef struct {
     HoldPlace *place;            /* every other place's units */
     size_t n_place, place_cap;
     size_t heard;                /* every place's units together */
+    size_t grow_heard;           /* h->heard when classes last grew (transient, for defer_grow flush) */
+    bool defer_grow;             /* set during bulk streaming to defer grow() until hold_grow() */
+    bool grow_owed;              /* set when defer_grow skips a doubling, cleared by grow() */
     size_t part_heard;           /* heard at the last partition, before any clipping. NONE for an unknown legacy origin */
     bool old_header;             /* transient, checks the outer tag on load */
     size_t *flat, n_flat, flat_cap;         /* while the classes grow, each place's units in a region of its own, the places in
@@ -219,6 +222,7 @@ size_t hold_window(const Hold *h, const Witness *w, const size_t **at);
 size_t hold_beyond(const Hold *h, const Witness *w); /* unit after this vote at the same place */
 
 void hold_init(Hold *h);
+void hold_grow(Hold *h);
 void hold_free(Hold *h);
 void hold_hear(Hold *h, size_t sym);
 void hold_heed(Hold *h, size_t sym); /* a symbol heard at her place as she is asked: taken in order, and nothing grows */

@@ -209,6 +209,9 @@ typedef struct Holarchy {
     void *on_unit_ctx;
     bool rollout_probe; /* Stage 40: read-only lookahead probe (reads Lendings/said without mutating them) */
     BinderSnap binder_snap; /* Epoch 3.2: immutable pre-moment binder snapshot for race-free aside knowers */
+    const bool *chord_skip; /* Epoch 3.4: warrant-guarded per-lane CondensedChord laminar skip mask (stream only) */
+    size_t chord_skip_n;
+    bool bulk_stream;       /* Epoch 3.4: true strictly inside athena_hear_stream bulk ingestion */
 } Holarchy;
 
 void locale_index(Holarchy *h);

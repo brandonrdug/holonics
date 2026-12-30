@@ -380,7 +380,7 @@ static bool fission_step(const Hold *h, const size_t *rows, size_t n_rows, size_
                 if (l) v->syms[0][v->n_sy[0]++] = a;
                 if (r) v->syms[1][v->n_sy[1]++] = a;
             }
-            v->rows[0] = hold_raw(n_rows, sizeof *v->rows[0]), v->rows[1] = hold_raw(n_rows, sizeof *v->rows[1]);
+            v->rows[0] = hold_raw(n_left + 1, sizeof *v->rows[0]), v->rows[1] = hold_raw(n_rows - n_left + 1, sizeof *v->rows[1]);
             for (size_t i = 0; i < n_rows; i++) v->rows[!side[i]][v->n[!side[i]]++] = rows[i];
             *surplus = hold_sum(*surplus, gain.up - gain.down - cost, "the surplus");
         }
@@ -453,7 +453,7 @@ typedef struct {
     pthread_mutex_t lock;
     pthread_cond_t more;
     Node *chunk[sizeof(size_t) * CHAR_BIT]; /* node i in chunk k = the places of i + 1, less one; none ever moves */
-    size_t n, *wait, n_wait, wait_cap, busy; /* the nodes, those waiting (a heap, the largest first) and those being tried */
+    size_t n, *wait, n_wait, wait_cap, busy, waiters; /* the nodes, those waiting (a heap, the largest first), busy, sleeping cores */
     Scratch *x;                             /* each core's, made as it is first used */
     size_t used, spans;                     /* the cores that grow it, and the spans tried */
 } Pool;
@@ -536,12 +536,21 @@ static void pool_part(void *ctx, size_t core, size_t from, size_t to) { /* a cor
     Pool *p = ctx;
     (void)from, (void)to;
     Scratch *x = scratch_of(p, core);
+    size_t next_i = NONE;
     pthread_mutex_lock(&p->lock);
     for (;;) {
-        while (!p->n_wait && p->busy) pthread_cond_wait(&p->more, &p->lock);
-        if (!p->n_wait) break;
-        size_t i = wait_take(p);
-        p->busy++;
+        size_t i = next_i;
+        next_i = NONE;
+        if (i == NONE) {
+            while (!p->n_wait && p->busy) {
+                p->waiters++;
+                pthread_cond_wait(&p->more, &p->lock);
+                p->waiters--;
+            }
+            if (!p->n_wait) break;
+            i = wait_take(p);
+            p->busy++;
+        }
         Node c = *node_at(p, i);
         pthread_mutex_unlock(&p->lock);
         Halves v;
@@ -557,20 +566,25 @@ static void pool_part(void *ctx, size_t core, size_t from, size_t to) { /* a cor
         if (split) {
             size_t kid = node_made(p);
             (void)node_made(p);
-            node_at(p, i)->kid = kid;
+            Node *parent = node_at(p, i);
+            parent->kid = kid;
+            parent->rows = NULL, parent->path = v.below, parent->n_path = v.n_below;
+            size_t big = v.n[1] > v.n[0] ? 1 : 0, small = big ^ 1;
             for (size_t k = 0; k < 1 + 1; k++) {
                 Node *s = node_at(p, kid + k);
-                *s = (Node){.rows=v.rows[k], .n_rows=v.n[k], .sy=v.syms[k], .n_sy=v.n_sy[k],
-                            .span=c.span, .of=c.of, .kid=NONE};
-                wait_put(p, kid + k);
+                *s = (Node){.rows = v.rows[k], .n_rows = v.n[k], .sy = v.syms[k], .n_sy = v.n_sy[k],
+                            .span = c.span, .of = c.of, .kid = NONE};
             }
-            Node *parent = node_at(p,i);
-            parent->rows = NULL, parent->path = v.below, parent->n_path = v.n_below;
+            /* Keep the smaller child in-thread to halve lock/heap/futex traffic; publish the larger child. */
+            wait_put(p, kid + big);
+            if (p->waiters && v.n[big] > 1) pthread_cond_signal(&p->more);
+            next_i = kid + small;
+        } else {
+            p->busy--;
+            if (!p->n_wait && !p->busy && p->waiters) pthread_cond_broadcast(&p->more);
         }
-        p->busy--;
-        pthread_cond_broadcast(&p->more);
     }
-    pthread_cond_broadcast(&p->more);
+    if (p->waiters) pthread_cond_broadcast(&p->more);
     pthread_mutex_unlock(&p->lock);
 }
 
@@ -872,6 +886,8 @@ static size_t *absent_columns(Hold *h, const Leaves *best, const size_t *g, size
 }
 
 static void grow(Hold *h) {
+    h->grow_heard = h->heard;
+    h->grow_owed = false;
     lay_flat(h);
     size_t n = h->n_flat, best_span = 0, S = h->n_sym, n_spans = 0;
     for (size_t span = 1 + 1; span << 1 <= h->longest; span <<= 1) n_spans++; /* a stretch of more than one unit, while some place
@@ -988,6 +1004,12 @@ static void grow(Hold *h) {
     room_given_back(); /* the growth's many rooms, freed, not kept from the rest of her */
 }
 
+void hold_grow(Hold *h) {
+    if (!h) return;
+    h->defer_grow = false;
+    if (h->heard && (h->grow_owed || h->heard != h->grow_heard)) grow(h);
+}
+
 void hold_hear(Hold *h, size_t sym) {
     if (h->past.start) hold_unindex(h);
     h->seq = room_for(h->seq, &h->seq_cap, h->n_seq + 1, sizeof *h->seq);
@@ -999,7 +1021,10 @@ void hold_hear(Hold *h, size_t sym) {
         memmove(h->seq, h->seq + h->n_seq - h->window, h->window * sizeof *h->seq), h->n_seq = h->window;
     if (sym >= h->n_sym) h->n_sym = sym + 1;
     size_t n = ++h->heard;
-    if (!(n & (n - 1))) grow(h); /* each time what she heard doubles */
+    if (!(n & (n - 1))) { /* each time what she heard doubles */
+        if (h->defer_grow) h->grow_owed = true;
+        else grow(h);
+    }
 }
 
 void hold_heed(Hold *h, size_t sym) {
@@ -1553,7 +1578,7 @@ void hold_load(Hold *h, void *file) {
             k->absent.cap = k->absent.words+1;
         }
     }
-    if (!h->n_cls) return;
+    if (!h->n_cls) { h->grow_heard = h->heard; return; }
     (void)hold_product(h->n_cls,h->n_cls,"the classes' following");
     class_rows(&h->trans,h->n_cls,h->n_cls);
     size_t *row=nought(h->n_cls,sizeof *row), used=0, room=0;
@@ -1571,4 +1596,5 @@ void hold_load(Hold *h, void *file) {
     if (h->trans.used!=used) refuse("a transition count without a seat");
     if (used) memcpy(h->trans.count,values,used*sizeof *values);
     free(row),free(values);
+    h->grow_heard = h->heard;
 }

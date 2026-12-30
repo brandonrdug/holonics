@@ -411,6 +411,90 @@ typedef struct {
     const atomic_bool *cancel;
 } StreamSeen;
 
+typedef struct {
+    const Athena *a;
+    const Holarchy *h;
+    const size_t *place, *sym;
+    const bool *sep_tbl;
+    ContourCarrier *carriers;
+    CondensedChord *chords;
+    size_t wave0, lg_w0, hi_thr, lam_thr, qtr_thr, w_bits, W;
+    bool j_bin, half_done;
+    struct {
+        unsigned __int128 h_sum, h_sq;
+        size_t spent, counted, contour_skips, absence_breaks, drift_wakes, dark_wakes;
+    } acc[SPAN_PLACES];
+} FpPostCtx;
+
+static void fp_post_part(void *ctx, size_t core, size_t from, size_t to) {
+    FpPostCtx *p = ctx;
+    const Athena *a = p->a;
+    const Holarchy *h = p->h;
+    const Heard *out = h->lv[0].out;
+    size_t c_id = core < SPAN_PLACES ? core : 0;
+    size_t last_fl = 0, last_lg_fl = 0;
+    unsigned __int128 h_sum = 0, h_sq = 0;
+    size_t spent = 0, counted = 0, csk = 0, abk = 0, dwk = 0, dkw = 0;
+    for (size_t i = from; i < to; i++) {
+        size_t k = p->place[i], si = p->sym[i], fl = out[i].flow, pred = out[i].said;
+        size_t abs_s = 0;
+        if (contour_carrier_step(&p->carriers[k], si, fl >= p->lam_thr, &abs_s)) csk++;
+        if (abs_s) abk++;
+        CondensedChord *ch = &p->chords[k];
+        bool low_surp = p->wave0 && (fl >= p->hi_thr || (fl && pred == si));
+        bool is_sep = si < ((size_t)1 << CHAR_BIT) ? p->sep_tbl[si] : false;
+        bool open_reg = a->reg.reach && k < a->reg.n_reach &&
+                        (a->reg.reach[k].told != NONE || a->reg.reach[k].hub != NONE);
+        size_t lg_fl = 0;
+        bool need_lg = p->half_done || (!p->j_bin && !open_reg && ((is_sep && !low_surp && ch->locked) || (!is_sep && low_surp)));
+        if (need_lg && fl) {
+            if (fl == p->wave0) lg_fl = p->lg_w0;
+            else if (fl == last_fl) lg_fl = last_lg_fl;
+            else last_fl = fl, last_lg_fl = lg_fl = hold_lg(fl);
+        }
+        if (p->j_bin || open_reg) {
+            if (ch->locked) dkw++;
+            ch->locked = false, ch->run_len = ch->ticks = ch->drift_q16 = 0;
+        } else if (is_sep) {
+            if (!low_surp && ch->locked) {
+                size_t d_add = p->lg_w0 > lg_fl ? p->lg_w0 - lg_fl : 0;
+                ch->drift_q16 += d_add;
+                ch->ticks++;
+                size_t d_lim = (hold_places(ch->ticks + 1) << 1) << HOLD_FRACTION;
+                if (ch->drift_q16 >= d_lim) {
+                    dwk++;
+                    ch->locked = false, ch->run_len = ch->ticks = ch->drift_q16 = 0;
+                }
+            }
+        } else if (low_surp) {
+            size_t d_add = p->lg_w0 > lg_fl ? p->lg_w0 - lg_fl : 0;
+            ch->drift_q16 += d_add;
+            ch->ticks++;
+            ch->run_len++;
+            size_t d_lim = (hold_places(ch->ticks + 1) << 1) << HOLD_FRACTION;
+            if (ch->drift_q16 >= d_lim) {
+                if (ch->locked) dwk++;
+                ch->locked = false, ch->run_len = ch->ticks = ch->drift_q16 = 0;
+            } else if (ch->run_len >= (1 + 1)) {
+                ch->locked = true;
+            }
+        } else {
+            if (ch->locked) dwk++;
+            ch->locked = false, ch->run_len = ch->ticks = ch->drift_q16 = 0;
+        }
+        size_t hp = fl ? p->w_bits - hold_places(fl) : p->w_bits;
+        h_sum += hp, h_sq += (unsigned __int128)hp * hp;
+        if (p->half_done) {
+            spent += fl ? p->W - lg_fl : p->W + ((size_t)1 << HOLD_FRACTION);
+            counted++;
+        }
+    }
+    p->acc[c_id].h_sum = h_sum, p->acc[c_id].h_sq = h_sq;
+    p->acc[c_id].spent = spent, p->acc[c_id].counted = counted;
+    p->acc[c_id].contour_skips = csk, p->acc[c_id].absence_breaks = abk;
+    p->acc[c_id].drift_wakes = dwk, p->acc[c_id].dark_wakes = dkw;
+}
+
 static size_t s_now_ms(const Athena *a) { return a->clock ? a->clock() : 0; }
 
 static void stream_rings_in_order(void *ctx) {
@@ -657,9 +741,16 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
 
     for (size_t lv = 0; lv < h->n; lv++) h->lv[lv].m.inflect_bin = true;
     ContourCarrier *carriers = nought(places, sizeof *carriers);
+    CondensedChord *chords = nought(places, sizeof *chords);
     for (size_t k = 0; k < places; k++) carriers[k].anchor_sym = NONE, carriers[k].expected_sym = NONE;
     bool *skip_mask = nought(places, sizeof *skip_mask);
+    bool *chord_mask = nought(places, sizeof *chord_mask);
     size_t contour_skips = 0, absence_breaks = 0, n_I_mom = 0;
+    size_t chord_skips = 0, drift_wakes = 0, dark_wakes = 0;
+    size_t q_ms[1 << (1 << 1)] = {0}, q_skips[1 << (1 << 1)] = {0}, q_bytes[1 << (1 << 1)] = {0};
+    bool defer_was = h->hold.defer_grow;
+    if (h->res.enabled) h->hold.defer_grow = true;
+    h->bulk_stream = true;
     size_t I_coh_cap = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1), I_coh_n = 0;
     size_t *I_coh = nought(I_coh_cap, sizeof *I_coh);
     size_t *r_alloc = nought(I_coh_cap, sizeof *r_alloc);
@@ -673,43 +764,84 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     size_t progress_step = (est_moments >> (1 + 1 + 1 + 1)) + 1;
     while (live_count) {
         size_t m = 0;
+        bool j_bin = joint_is_binary(&a->joint);
         for (size_t k = 0; k < places; k++) {
             if (!lane_live[k]) continue;
             size_t b_sym = buf[lane_pos[k]++];
             const ContourCarrier *cc = &carriers[k];
             size_t lock_min = cc->period ? (1 + 1 + 1) : (1 + 1);
             skip_mask[m] = cc->run_len >= lock_min && b_sym == cc->expected_sym;
+            bool is_sep = (h->n_cut0 && b_sym < h->n_cut0 && h->cut0[b_sym] == CUT_SEP) ||
+                          (a->line && b_sym == a->line) ||
+                          (a->reg.rest && b_sym < a->reg.kinds && a->reg.rest[b_sym]);
+            bool open_reg = a->reg.reach && k < a->reg.n_reach &&
+                            (a->reg.reach[k].told != NONE || a->reg.reach[k].hub != NONE);
+            bool dark = j_bin || open_reg;
+            if (dark && chords[k].locked) chords[k].locked = false, chords[k].run_len = chords[k].ticks = chords[k].drift_q16 = 0, dark_wakes++;
+            bool c_ok = chords[k].locked && !is_sep && !dark;
+            if (c_ok) chords[k].lock_hits++, chord_skips++;
+            chord_mask[m] = c_ok;
             place[m] = k;
             sym[m++] = b_sym;
         }
         if (!m) break;
+        size_t q_idx = bulk ? (bytes_done << (1 << 1)) / bulk : 0;
+        if (q_idx >= ((size_t)1 << (1 << 1))) q_idx = ((size_t)1 << (1 << 1)) - 1;
+        size_t mom_t0 = s_now_ms(a);
         h->lv[0].m.lane_skip = skip_mask, h->lv[0].m.lane_skip_n = m;
-        size_t was_ms = s_now_ms(a), was_heard = a->st.heard;
+        h->chord_skip = chord_mask, h->chord_skip_n = m;
+        a->st.chord_skip = chord_mask, a->st.chord_skip_n = m;
+        size_t was_ms = mom_t0, was_heard = a->st.heard;
         holarchy_moment(h, m, place, sym);
         h->lv[0].m.lane_skip = NULL, h->lv[0].m.lane_skip_n = 0;
+        h->chord_skip = NULL, h->chord_skip_n = 0;
+        a->st.chord_skip = NULL, a->st.chord_skip_n = 0;
         bytes_done += m;
+        q_bytes[q_idx] += m;
+        for (size_t i = 0; i < m; i++) q_skips[q_idx] += (size_t)chord_mask[i];
 
         size_t wave0 = h->lv[0].m.wave;
+        size_t lg_w0 = wave0 ? hold_lg(wave0) : 0;
+        size_t hi_thr = wave0 - (wave0 >> (1 << 1));
         size_t lam_thr = wave0 >> 1;
+        size_t qtr_thr = wave0 >> (1 << 1);
         size_t w_bits = (SPAN_PLACES >> 1) + 1;
         bool half_done = bytes_done >= (bulk >> 1);
+        bool sep_tbl[(size_t)1 << CHAR_BIT] = {0};
+        for (size_t b = 0; b < ((size_t)1 << CHAR_BIT); b++)
+            sep_tbl[b] = (h->n_cut0 && b < h->n_cut0 && h->cut0[b] == CUT_SEP) ||
+                         (a->line && b == a->line) ||
+                         (a->reg.rest && b < a->reg.kinds && a->reg.rest[b]);
         unsigned __int128 h_sum = 0, h_sq = 0;
-        for (size_t i = 0; i < m; i++) {
-            size_t k = place[i], fl = h->lv[0].out[i].flow;
-            size_t abs_s = 0;
-            bool locked = contour_carrier_step(&carriers[k], sym[i], fl >= lam_thr, &abs_s);
-            if (locked) contour_skips++;
-            if (abs_s) absence_breaks++;
-            size_t hp = fl ? w_bits - hold_places(fl) : w_bits;
-            h_sum += hp, h_sq += (unsigned __int128)hp * hp;
-            if (half_done) {
-                spent += fl ? W - hold_lg(fl) : W + ((size_t)1 << HOLD_FRACTION);
-                counted++;
-                size_t pos_k = lane_pos[k];
-                size_t ph = (pos_k > lane_start[k] + 1) ? carto_sym_phase(h, buf[pos_k - (1 + 1)]) : CARTO_PHASE_REST;
+        FpPostCtx fpp = {
+            .a = a, .h = h, .place = place, .sym = sym, .sep_tbl = sep_tbl,
+            .carriers = carriers, .chords = chords,
+            .wave0 = wave0, .lg_w0 = lg_w0, .hi_thr = hi_thr, .lam_thr = lam_thr, .qtr_thr = qtr_thr,
+            .w_bits = w_bits, .W = W, .j_bin = j_bin, .half_done = half_done
+        };
+        size_t n_cores = crew_size(a->crew);
+        bool par_fp = n_cores > 1 && n_cores <= SPAN_PLACES && m >= (SPAN_PLACES << (1 << 1));
+        if (par_fp) crew_run(a->crew, m, fp_post_part, &fpp);
+        else fp_post_part(&fpp, 0, 0, m);
+        for (size_t c = 0; c < (par_fp ? n_cores : 1); c++) {
+            h_sum += fpp.acc[c].h_sum, h_sq += fpp.acc[c].h_sq;
+            spent += fpp.acc[c].spent, counted += fpp.acc[c].counted;
+            contour_skips += fpp.acc[c].contour_skips, absence_breaks += fpp.acc[c].absence_breaks;
+            drift_wakes += fpp.acc[c].drift_wakes, dark_wakes += fpp.acc[c].dark_wakes;
+        }
+        if (half_done) {
+            for (size_t i = 0; i < m; i++) {
+                size_t k = place[i], fl = h->lv[0].out[i].flow;
+                size_t ph = chords[k].has_prev ? carto_sym_phase(h, chords[k].prev_sym) : CARTO_PHASE_REST;
                 carto_hear_bulk(&a->hear_mob, fl, wave0, ph);
             }
         }
+        for (size_t i = 0; i < m; i++) {
+            size_t k = place[i];
+            if (sym[i] < ((size_t)1 << CHAR_BIT)) chords[k].prev_sym = (unsigned char)sym[i], chords[k].has_prev = true;
+            else chords[k].has_prev = false;
+        }
+        q_ms[q_idx] += s_now_ms(a) - mom_t0;
         if (m > 1) {
             unsigned __int128 eh2 = h_sq / m, eh = h_sum / m;
             unsigned __int128 var_t = eh2 > eh * eh ? eh2 - eh * eh : 0;
@@ -732,6 +864,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
                 lane_live[k] = false;
                 live_count--;
                 carriers[k] = (ContourCarrier){.anchor_sym = NONE, .expected_sym = NONE};
+                chords[k] = (CondensedChord){0};
                 retire[n_ret++] = k;
             }
         }
@@ -801,11 +934,30 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     }
 
     size_t gpu1_ms = card_wait_ms(a->card);
+    h->bulk_stream = false;
+    h->hold.defer_grow = defer_was;
     if (!a->dropped) holarchy_heard(h);
     a->places_ms = s_now_ms(a) - t_stream0, a->spent = spent, a->counted = counted, a->bulk = bulk, a->moments = t;
     if (a->card && !a->dropped && !a->stay_laid && !(bare && a->budget)) athena_unlay(a);
 
-    free(carriers), free(skip_mask);
+    size_t mil = dec_ten() * dec_ten() * dec_ten();
+    size_t chord_lock_pm = bytes_done ? (size_t)(((unsigned __int128)chord_skips * mil) / bytes_done) : 0;
+    if (a->log && bulk >= ((size_t)1 << mib_shift())) {
+        size_t q_pm[1 << (1 << 1)] = {0};
+        for (size_t q = 0; q < ((size_t)1 << (1 << 1)); q++)
+            q_pm[q] = q_bytes[q] ? (size_t)(((unsigned __int128)q_skips[q] * mil) / q_bytes[q]) : 0;
+        fprintf(a->log,
+                "athena: chord_lock_pm=%zu drift_wakes=%zu dark_wakes=%zu q_ms=%zu/%zu/%zu/%zu q_pm=%zu/%zu/%zu/%zu q_mib_x100=%zu/%zu/%zu/%zu\n",
+                chord_lock_pm, drift_wakes, dark_wakes,
+                q_ms[0], q_ms[1], q_ms[1 << 1], q_ms[(1 << 1) + 1],
+                q_pm[0], q_pm[1], q_pm[1 << 1], q_pm[(1 << 1) + 1],
+                q_ms[0] ? (q_bytes[0] * (dec_ten() * dec_ten()) / ((size_t)1 << mib_shift()) * mil) / q_ms[0] : 0,
+                q_ms[1] ? (q_bytes[1] * (dec_ten() * dec_ten()) / ((size_t)1 << mib_shift()) * mil) / q_ms[1] : 0,
+                q_ms[1 << 1] ? (q_bytes[1 << 1] * (dec_ten() * dec_ten()) / ((size_t)1 << mib_shift()) * mil) / q_ms[1 << 1] : 0,
+                q_ms[(1 << 1) + 1] ? (q_bytes[(1 << 1) + 1] * (dec_ten() * dec_ten()) / ((size_t)1 << mib_shift()) * mil) / q_ms[(1 << 1) + 1] : 0);
+    }
+
+    free(carriers), free(chords), free(skip_mask), free(chord_mask);
     free(eps), free(lane_start), free(lane_pos), free(lane_end), free(lane_live), free(place), free(sym), free(retire);
 
     aside_end(seeing);
@@ -827,6 +979,9 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
         stats_out->lay_ms = lay_ms;
         stats_out->contour_skips = contour_skips;
         stats_out->absence_breaks = absence_breaks;
+        stats_out->chord_lock_pm = chord_lock_pm;
+        stats_out->drift_wakes = drift_wakes;
+        stats_out->dark_wakes = dark_wakes;
         size_t save_pm = 0;
         if (I_coh_n > 1) {
             if (!cur_lc_q16)

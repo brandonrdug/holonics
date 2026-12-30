@@ -957,11 +957,24 @@ static size_t leaf_bin(MomentOps o, size_t v) {
         while (tc >= half_b) tc >>= 1, dv >>= 1;
         size_t pure = dv ? (tc << CHAR_BIT) / dv : 0, rk = el + 1;
         if (rep > CHAR_BIT) rep = CHAR_BIT;
-        if (bv < o.n_v && V(bv, M_EDGE_LEN) && EP(vt) != EP(V(bv, M_EDGES) + V(bv, M_TOP))) {
-            size_t bn = V(bv, M_N), bt = EC(V(bv, M_EDGES) + V(bv, M_TOP));
-            gain = 1 + places_of(bn / (bn > bt ? bn - bt : 1));
+        if (bv < o.n_v && V(bv, M_EDGE_LEN)) {
+            size_t bt_idx = V(bv, M_EDGES) + V(bv, M_TOP), bn = V(bv, M_N), bt = EC(bt_idx);
+            if (EP(vt) != EP(bt_idx)) {
+                gain = 1 + places_of(bn / (bn > bt ? bn - bt : 1));
+                slope_q = (pure * gain * rep) / rk;
+            } else {
+                size_t btc = bt, bdv = bn;
+                while (btc >= half_b) btc >>= 1, bdv >>= 1;
+                size_t bpure = bdv ? (btc << CHAR_BIT) / bdv : 0;
+                /* Zero-recoil redundant leaf matching parent top port within 1/4 purity dissolves first. */
+                if (pure <= bpure + (bpure >> (1 << 1)) && bpure <= pure + (pure >> (1 << 1)))
+                    slope_q = 0;
+                else
+                    slope_q = (pure * gain * rep) / rk;
+            }
+        } else {
+            slope_q = (pure * gain * rep) / rk;
         }
-        slope_q = (pure * gain * rep) / rk;
     }
     if (lp < n_ports && at(o.port_held)[lp] < avg_ph) {
         size_t ph = at(o.port_held)[lp];
