@@ -309,6 +309,13 @@ def make_sigma2_raw(corpus_bytes: Sequence[int]) -> bytes:
     return bytes(perm)
 
 
+def make_sigma_full() -> bytes:
+    """Unrestricted deterministic S_256 derangement over all 256 byte values (no reserved bytes)."""
+    perm = [(131 * b + 97) & 255 for b in range(256)]
+    _assert_derangement(perm, "sigma_full")
+    return bytes(perm)
+
+
 def apply_cipher(data: bytes, sigma: bytes) -> bytes:
     return data.translate(sigma)
 
@@ -930,9 +937,34 @@ def eval_slot_binding(cli: AthenaCLI, sdir: str, codec: str, queries: Sequence[T
     }
 
 
+def verify_split_disjoint(splits: Dict[str, Tuple[List[Tuple[str, int, int]], List[Tuple[str, int, int]]]]) -> Dict[str, int]:
+    """Assert zero train/test tuple overlap across all splits (including c2_spaced 50q = mod5 + mod10)."""
+    overlaps: Dict[str, int] = {}
+    for name, (tr, te) in splits.items():
+        ov = len(set(tr) & set(te))
+        overlaps[name] = ov
+        if ov:
+            raise AssertionError(f"train/test leak detected in split {name!r}: {ov} overlapping tuples")
+    c2_n = len(splits["mod5"][1]) + len(splits["mod10"][1])
+    if c2_n != 50:
+        raise AssertionError(f"expected exactly 50 c2_spaced test queries (mod5+mod10), got {c2_n}")
+    return overlaps
+
+
+def count_c2_spaced_leaks(stream: bytes, splits: Dict) -> int:
+    """Count verbatim held-out c2_spaced (mod5 + mod10, 50q) lines present in `stream`."""
+    test_lines = {
+        format_equation("c2_spaced", op, a, b)[0].rstrip(b"\n")
+        for op, a, b in (splits["mod5"][1] + splits["mod10"][1])
+    }
+    stream_lines = set(stream.split(b"\n"))
+    return len(test_lines & stream_lines)
+
+
 def run_panel(cli: AthenaCLI, base_filter: Optional[int] = None) -> Dict:
     t0 = time.monotonic()
     splits = build_table_splits()
+    split_overlaps = verify_split_disjoint(splits)
     dyck_tr, dyck_te = build_dyck_cases()
     code_cases = build_def_and_trace_cases()
     joint_plain = build_joint_plain_stream(splits, dyck_tr, code_cases)
@@ -949,7 +981,7 @@ def run_panel(cli: AthenaCLI, base_filter: Optional[int] = None) -> Dict:
         # ------------------------------------------------------------------
         # Probe 1: 7-Codec Equivalence Matrix
         # ------------------------------------------------------------------
-        probe1: Dict = {"codecs": {}}
+        probe1: Dict = {"codecs": {}, "split_overlaps": split_overlaps}
         state_ratios: List[float] = []
         ood_carry_accs: List[float] = []
         slot_accs: List[float] = []
