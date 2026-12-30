@@ -438,6 +438,7 @@ typedef struct {
     const size_t *active_lanes;
     size_t *lane_pos, *place, *sym;
     const bool *lane_binary, *rest_tbl;
+    const ShapeEngine *shape;
     bool *lane_digit, *lane_arith, *chord_mask, *prose_mask;
     CondensedChord *chords;
     struct {
@@ -458,8 +459,7 @@ static void fp_prep_part(void *ctx, size_t core, size_t from, size_t to) {
         bool is_rest = b_sym < ((size_t)1 << CHAR_BIT) ? p->rest_tbl[b_sym] : false;
         if (!l_bin && !p->lane_arith[k]) {
             if (is_rest) p->lane_digit[k] = false;
-            else if (b_sym >= (size_t)'0' && b_sym <= (size_t)'9') p->lane_digit[k] = true;
-            else if (p->lane_digit[k] && port_codec_is_arith_cue(b_sym)) p->lane_arith[k] = true;
+            else if (p->shape && shape_byte_is_cue(p->shape, b_sym)) p->lane_arith[k] = true;
         }
         if (l_bin && p->chords[k].locked) chord_close_run(&p->chords[k], &abk), dkw++;
         bool c_ok = p->chords[k].locked && !is_rest && !l_bin;
@@ -719,7 +719,8 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
         lane_pos[k] = eps[next_ep].start;
         lane_end[k] = eps[next_ep].start + eps[next_ep].len;
         lane_binary[k] = eps[next_ep].kind == CODEC_BINARY;
-        lane_digit[k] = lane_arith[k] = false;
+        lane_digit[k] = false;
+        lane_arith[k] = !lane_binary[k] && port_codec_lane_has_structure(buf + eps[next_ep].start, eps[next_ep].len);
         lane_live[k] = true;
         next_ep++, live_count++;
     }
@@ -772,7 +773,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
         bool par_fp = n_cores > 1 && n_cores <= SPAN_PLACES && m >= (SPAN_PLACES << FP_TWO);
         FpPrepCtx fpr = {
             .buf = buf, .active_lanes = active_lanes, .lane_pos = lane_pos, .place = place, .sym = sym,
-            .lane_binary = lane_binary, .rest_tbl = rest_tbl, .lane_digit = lane_digit, .lane_arith = lane_arith,
+            .lane_binary = lane_binary, .rest_tbl = rest_tbl, .shape = &a->shape, .lane_digit = lane_digit, .lane_arith = lane_arith,
             .chord_mask = chord_mask, .prose_mask = prose_mask, .chords = chords
         };
         if (par_fp) crew_run(a->crew, m, fp_prep_part, &fpr);
@@ -790,12 +791,12 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
         h->chord_skip = chord_mask, h->chord_skip_n = m;
         a->st.chord_skip = chord_mask, a->st.chord_skip_n = m;
         a->st.prose_skip = prose_mask, a->st.prose_skip_n = m;
-        joint_set_lane_binary(&a->joint, lane_binary, places);
+        shape_set_lane_binary(&a->shape, lane_binary, places);
         holarchy_registers_set_lane_binary(&a->reg, lane_binary, places);
         size_t was_ms = mom_t0, was_heard = a->st.heard;
         holarchy_moment(h, m, place, sym);
         holarchy_registers_set_lane_binary(&a->reg, NULL, 0);
-        joint_set_lane_binary(&a->joint, NULL, 0);
+        shape_set_lane_binary(&a->shape, NULL, 0);
         h->chord_skip = NULL, h->chord_skip_n = 0;
         a->st.chord_skip = NULL, a->st.chord_skip_n = 0;
         a->st.prose_skip = NULL, a->st.prose_skip_n = 0;
@@ -864,7 +865,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
         if (do_retire) {
             holarchy_retire_places(h, retire, n_ret_pend, places, true);
             if (!bare) {
-                for (size_t i = 0; i < n_ret_pend; i++) steps_retire_place(&a->st, retire[i]);
+                for (size_t i = 0; i < n_ret_pend; i++) steps_retire_place(&a->st, retire[i]), shape_reset_place(&a->shape, retire[i]);
             }
             retired_total += n_ret_pend;
             for (size_t i = 0; i < n_ret_pend && next_ep < n_eps && (live_count < target_active || !live_count); i++) {
@@ -1181,7 +1182,7 @@ typedef struct {
     size_t cs_n_word, cs_word_cap, cs_clock;
     size_t *st_line, st_line_cap, st_n_line, st_prop, st_pred, st_pos;
     ReachSnap reg;
-    JointSnap joint;
+    ShapeSnap shape;
     PinStack pins;
     bool has_pins;
     RunsUndo runs_undo;
@@ -1317,7 +1318,7 @@ static void athena_snap_save(AthenaRolloutSnap *sn, const Athena *a, const PinSt
         sn->reg.valid = true, sn->reg.head = *g;
         row_snap_save(&sn->reg.text, &sn->reg.text_cap, &g->text);
     } else sn->reg.valid = false;
-    joint_snap_free(&sn->joint), joint_snap_take(&a->joint, &sn->joint);
+    shape_snap_free(&sn->shape), shape_snap_take(&a->shape, &sn->shape);
     if (ps) { if (!sn->pins.body) pin_stack_init(&sn->pins); pin_stack_copy(&sn->pins, ps); sn->has_pins = true; } else sn->has_pins = false;
 }
 
@@ -1376,7 +1377,7 @@ static void athena_snap_load(AthenaRolloutSnap *sn, Athena *a, PinStack *ps) {
         *g = sn->reg.head, g->text = text;
         row_snap_load(&g->text, sn->reg.text, sn->reg.head.text.n);
     }
-    joint_snap_restore(&a->joint, &sn->joint);
+    shape_snap_restore(&a->shape, &sn->shape);
     if (ps && sn->has_pins) pin_stack_copy(ps, &sn->pins);
 }
 
@@ -1386,7 +1387,7 @@ static void athena_snap_free(AthenaRolloutSnap *sn) {
     free(sn->mu_unit), free(sn->mu_prompt), free(sn->mu_macro), free(sn->mu_macro_prompt), free(sn->pin_macro);
     free(sn->ep_units), free(sn->lend_at), free(sn->cs_word), free(sn->st_line);
     free(sn->reg.text);
-    joint_snap_free(&sn->joint);
+    shape_snap_free(&sn->shape);
     pin_stack_free(&sn->pins);
     runs_undo_free(&sn->runs_undo);
     memset(sn, 0, sizeof *sn);

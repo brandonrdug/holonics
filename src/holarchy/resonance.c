@@ -1974,6 +1974,9 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
                 ResWide *cw = r->sc_cw;
                 size_t *qc = r->sc_qc, sh = clen == tlen ? (CHAR_BIT + RES_PAIR) : (CHAR_BIT - RES_PAIR);
                 size_t eff_o = (size_t)(((ResWide)(((size_t)1 << sh) - 1) * (r->target_cert_q16 ? r->target_cert_q16 : one_q)) >> HOLD_FRACTION);
+                if (r->cut_sr_open_trig && r->cut_sr_echo_damp_q16 && r->cut_sr_echo_damp_q16 < one_q) {
+                    eff_o = (size_t)(((ResWide)eff_o * r->cut_sr_echo_damp_q16) >> HOLD_FRACTION);
+                }
                 size_t h_c = W - W / (eff_o + 1);
                 for (size_t p = 0; p < np; p++) cw[p] = (ResWide)(W - h_c) * p_glob[p] + (p == lp ? (ResWide)h_c * W : 0);
                 res_apportion(cw, np, W, qc);

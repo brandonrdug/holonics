@@ -750,7 +750,7 @@ static void binder_snap_begin(Holarchy *h) {
         for (size_t s = 0; s < lim && !any_sep; s++) any_sep = sn->sep[s];
     } else memset(sn->sep, 0, lim * sizeof *sn->sep);
     if (r->bracket && !any_sep) {
-        for (size_t s = 0; s < lim; s++) sn->bracket[s] = r->bracket(r->bracket_of, s) != 0;
+        for (size_t s = 0; s < lim; s++) sn->bracket[s] = r->bracket(r->bracket_of, s);
     } else memset(sn->bracket, 0, lim * sizeof *sn->bracket);
     sn->live = true;
 }

@@ -37,7 +37,7 @@ Checked by `tools/obligation_check.py` (BFS from `programs/{athena,panel}.c`). S
 | L28_EFFECTIVE_TENSION | WIRED_LIVE | lean/HolonicsResearch/HNN/EffectiveTension.lean | tension_le_residual | src/athena/fiber_pool.c | athena_sqrt_allocation | check_epoch2 |
 | L29_HANDED_MUTUAL_LOSS | WIRED_LIVE | lean/HolonicsResearch/HNN/HandedCycle.lean | three_state_cycle_has_a_hand | src/holarchy/pins.c | pin_circulate_select | check_epoch2 |
 | L30_PLAY_ANSWERED_ACT | WIRED_LIVE | lean/HolonicsResearch/Foundation/Play.lean | joint_probe_reads_weave | src/athena/fiber_pool.c | athena_play_answered | check_epoch2 |
-| L31_UNFOLDING_TABLE_CHAIN | WIRED_LIVE | lean/HolonicsResearch/Mathematics/Unfolding.lean | operand_lt | src/holarchy/joint.c | joint_knower | check_epoch2 |
+| L31_UNFOLDING_TABLE_CHAIN | WIRED_LIVE | lean/HolonicsResearch/Mathematics/Unfolding.lean | operand_lt | src/holarchy/shape_engine.c | shape_knower | check_epoch2 |
 | L32_DYNAMIC_PRECISION | WIRED_LIVE | lean/HolonicsResearch/Foundation/DynamicPrecision.lean | ziv_orders_pair | src/number/chart.c | chart_ziv_order | - |
 | L33_LOG_CHART_ENCLOSURE | WIRED_LIVE | lean/HolonicsResearch/HNN/LogChartEnclosure.lean | logAdd_tail_certificate | src/number/chart.c | chart_log2_add | - |
 | L34_PARTFLAG_METRIC | INSTRUMENTED | lean/HolonicsResearch/HNN/PartitionFlagMetric.lean | chartDefect_eq_zero_of_isChart | src/athena/geom_audit.c | geom_partition_flag_analyze | - |
@@ -54,28 +54,30 @@ Checked by `tools/obligation_check.py` (BFS from `programs/{athena,panel}.c`). S
 | c_file | status | role_or_stage |
 |---|---|---|
 | src/athena/athena.c | WIRED_LIVE | Lifecycle, streaming, Membrane hooks |
-| src/athena/carto.c | INSTRUMENTED | Cartography v2 + `CARTO_FUN` |
-| src/athena/codec.c | WIRED_LIVE | Exterior `PortCodec` modality isolation |
-| src/athena/fiber_pool.c | WIRED_LIVE | FiberPool, `CondensedChord`, play |
-| src/athena/geom_audit.c | INSTRUMENTED | IEEE-float-free Microscopy v3 (`athena geom`) |
+| src/athena/carto.c | INSTRUMENTED | Cartography v2 |
+| src/athena/codec.c | WIRED_LIVE | Zero-ASCII `PortCodec`/`BoundaryCodec`/`CutSR` |
+| src/athena/fiber_pool.c | WIRED_LIVE | FiberPool, chord, play |
+| src/athena/geom_audit.c | INSTRUMENTED | Microscopy v3 (`athena geom`) |
 | src/card/card.c | WIRED_LIVE | CUDA Driver, CPU stand-in |
 | src/cores/cores.c | WIRED_LIVE | POSIX crew pool |
-| src/holarchy/actions.c | WIRED_LIVE | Cayley actions (`CoupledJoint`) |
-| src/holarchy/exposure.c | WIRED_LIVE | Exposure clocks (`Registers`) |
-| src/holarchy/holarchy.c | WIRED_LIVE | Holarchy, `BoundaryCutter`, Lending |
-| src/holarchy/joint.c | WIRED_LIVE | `CoupledJoint` (Cayley/ALU/bit-plane) |
-| src/holarchy/pins.c | WIRED_LIVE | `PinStack` & Flock circulation |
-| src/holarchy/prerequisites.c | WIRED_LIVE | Prerequisites (`CoupledJoint`) |
+| src/holarchy/actions.c | WIRED_LIVE | Cayley (`ShapeEngine`) |
+| src/holarchy/exposure.c | WIRED_LIVE | Clocks (`Registers`) |
+| src/holarchy/holarchy.c | WIRED_LIVE | Holarchy, Lending |
+| src/holarchy/pins.c | WIRED_LIVE | `PinStack`, Flock |
+| src/holarchy/prerequisites.c | WIRED_LIVE | Guards (`ShapeEngine`) |
 | src/holarchy/resonance.c | WIRED_LIVE | `FiberedResonance` |
+| src/holarchy/shape_chart.c | WIRED_LIVE | `AlphaChart`,`field61` |
+| src/holarchy/shape_engine.c | WIRED_LIVE | `ShapeEngine`,`CutSR` |
+| src/holarchy/shape_law.c | WIRED_LIVE | `ShapeLaw`,DAG |
 | src/hold/columns.c | WIRED_LIVE | Column/absence bitfields |
 | src/hold/coset.c | WIRED_LIVE | Divisive PMI CosetAtlas |
 | src/hold/crossing.c | WIRED_LIVE | Ordered-contact retrieval |
 | src/hold/hold.c | WIRED_LIVE | MDL sheet clustering |
 | src/hold/hold.card.c | WIRED_LIVE | NVPTX/CPU `Hold` kernels |
 | src/hold/impedance.c | WIRED_LIVE | Junction walls (`Resonance`) |
-| src/number/chart.c | WIRED_LIVE | Outward dyadic enclosures & Ziv cuts (`Resonance` log-chart tilt) |
+| src/number/chart.c | WIRED_LIVE | Dyadic enclosures & Ziv cuts |
 | src/number/number.c | WIRED_LIVE | Dynamic-width `Count` arithmetic, `Quota` |
-| src/planes/planes.c | WIRED_LIVE | Bit-plane XOR/carry laws (`CoupledJoint`) |
+| src/planes/planes.c | WIRED_LIVE | Bit-plane laws (`ShapeEngine`) |
 | src/planes/planes.card.c | LAB_ONLY | GPU bit-plane kernels (`programs/numbers.c`) |
 | src/ring/counters.c | WIRED_LIVE | Paired-delimiter `Counters` |
 | src/ring/ring.card.c | MULTIMODAL_LIVE | GPU `Rings` kernels |
@@ -90,7 +92,7 @@ Checked by `tools/obligation_check.py` (BFS from `programs/{athena,panel}.c`). S
 | src/transport/live.c | WIRED_LIVE | Pointed Levy-area `Live` |
 | src/transport/membrane.c | MULTIMODAL_LIVE | Cross-modal `Membrane` |
 | src/transport/recall.c | WIRED_LIVE | `UnitAge` `Knower` |
-| src/transport/relation.c | WIRED_LIVE | Linear relation (`Joint`/`Alignment`) |
+| src/transport/relation.c | WIRED_LIVE | Linear relation (`Shape`/`Align`) |
 | src/transport/transport.c | MULTIMODAL_LIVE | Contacts, Levy areas |
 | src/transport/transport.card.c | MULTIMODAL_LIVE | GPU contact Gram |
 <!-- OBLIGATION_ORGANS_END -->

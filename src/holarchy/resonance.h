@@ -39,6 +39,8 @@ typedef struct {
     bool enabled, built, prompt_anchored, live_ready, target_dirty;
     bool last_up_active, last_has_ord, last_has_str, up_cached, anchor_last_valid;
     bool ablate_lv2, ablate_lv3, ablate_basin, ablate_coset, ablate_scope, ablate_slots; /* runtime-only ablations (not serialized) */
+    bool cut_sr_open_trig;        /* runtime CutSR state from ShapeEngine (not serialized) */
+    size_t cut_sr_echo_damp_q16;  /* Q16 contact-echo multiplier on CUT_OPEN_TRIG (0 = un-damped) */
 
     /* Equation 1: Lubricated Macroscopic Sheet Transport & Two-Scale Macro Basins */
     size_t n_sheets, n_ports, n_units, n_cosets, eps_den, n_macro, n_macro_u, idle_unit;

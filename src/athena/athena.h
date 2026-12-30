@@ -14,7 +14,7 @@
 #define ATHENA_H
 
 #include "holarchy/holarchy.h"
-#include "holarchy/joint.h"
+#include "holarchy/shape.h"
 #include "holarchy/pins.h"
 #include "athena/carto.h"
 #include "athena/codec.h"
@@ -83,7 +83,7 @@ typedef struct Athena {
     size_t mem_q_len;
     Cadence entrances;
     UnitAge unit_age;              /* Stage 35: crossing-clock dyadic lag-law knower (recall.c) */
-    CoupledJoint joint;            /* Epoch 2: coupled-joint Cayley action, positional move & bit-plane organ */
+    ShapeEngine shape;             /* Holonics v4: 3-layer zero-ASCII functional-shape & interpreter engine */
     CartoMobility hear_mob;        /* zero-extra-PCIe stratified mobility of the last bulk hearing */
     unsigned char *verified_buf;   /* Stage 40: PROV_EXTERNAL verified-skill consolidation ring */
     size_t *verified_off, n_verified, verified_consolidated, verified_bytes, verified_cap, verified_off_cap;
@@ -101,7 +101,7 @@ typedef struct Athena {
         size_t counters_syms;
         size_t binder_cuts;
         size_t steps_seen;
-        size_t joint_seen;
+        size_t shape_seen;
         size_t l2_closed;
         size_t l3_closed;
     } organs; /* live per-organ ingestion/firing counts, serialized in "organs\0\0" chunk */
