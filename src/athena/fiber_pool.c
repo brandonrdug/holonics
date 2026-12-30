@@ -332,7 +332,7 @@ FiberEpisodeSpan *fiber_pool_index_codec(const unsigned char *buf, size_t bulk, 
     if (cs) {
         for (size_t i = 0; i < cs->n; i++) {
             const CodecSpan *sp = &cs->span[i];
-            if (sp->kind == CODEC_SENSORY) continue;
+            if (sp->kind != CODEC_SYMBOLIC) continue;
             index_range(buf, sp->start, sp->start + sp->len, sp->kind, line_sym, target_len, &eps, &n, &cap);
         }
     } else {
@@ -676,7 +676,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     PortCodecConfig ccfg = {.first = a->made.first, .kinds = a->made.kinds, .sight = sight};
     HearSession hs = {0};
     port_codec_segment(buf, bulk, &ccfg, &hs.cspans);
-    size_t work_bytes = hs.cspans.symbolic_bytes + hs.cspans.binary_bytes;
+    size_t work_bytes = hs.cspans.symbolic_bytes;
     size_t deep = hold_places(hold_sum(a->st.heard, work_bytes ? work_bytes : 1, "what she has heard"));
     size_t min_ep = hold_product(deep, deep, "a share");
     size_t used_est = min_ep ? work_bytes / min_ep : places;
@@ -688,7 +688,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     size_t n_eps = 0;
     FiberEpisodeSpan *eps = fiber_pool_index_codec(buf, bulk, &hs.cspans, a->line, target_len, FP_WARP, &n_eps);
     bool defer_eye = sight && hs.cspans.sensory_bytes > 0 && n_eps > 0;
-    athena_hear_begin(a, &hs, buf, bulk, work_bytes, defer_eye, true);
+    athena_hear_begin(a, &hs, buf, bulk, work_bytes, defer_eye, true, true);
     size_t used = hs.used;
 
     if (!n_eps) {

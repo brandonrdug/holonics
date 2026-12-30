@@ -336,16 +336,35 @@ void athena_know(Athena *a, AthenaSlot *slot, void *ctx) {
     }
 }
 
-static void rings_in_order(void *ctx) { /* strictly CODEC_SENSORY spans heard by the rings in order */
+static void rings_in_order(void *ctx) { /* strictly CODEC_SENSORY spans + paired symbolic label line */
     HearSeen *s = ctx;
     size_t t0 = now_ms(s->a), turns0 = s->rings->turns;
+    Membrane *mem = s->rings->membrane;
     if (s->spans) {
+        PortCodecConfig ccfg = {.first = s->a->made.first, .kinds = s->a->made.kinds, .sight = s->a->made.sight};
         for (size_t k = 0; k < s->spans->n && !atomic_load_explicit(s->cancel, memory_order_relaxed); k++) {
             const CodecSpan *sp = &s->spans->span[k];
             if (sp->kind != CODEC_SENSORY) continue;
-            for (size_t i = sp->start, end = sp->start + sp->len;
-                 i < end && !atomic_load_explicit(s->cancel, memory_order_relaxed); i++)
+            size_t start = sp->start, end = sp->start + sp->len, last_sen = end;
+            while (last_sen > start && !port_codec_is_sensory_byte((size_t)s->buf[last_sen - 1], &ccfg)) last_sen--;
+            bool has_lbl = mem && last_sen < end && k + 1 < s->spans->n && s->spans->span[k + 1].kind == CODEC_SYMBOLIC;
+            for (size_t i = start; i < end && !atomic_load_explicit(s->cancel, memory_order_relaxed); i++) {
+                if (has_lbl && i == last_sen) s->rings->membrane = NULL;
                 s->sees.hear(s->sees.self, s->buf[i]);
+            }
+            if (has_lbl) {
+                s->rings->membrane = mem;
+                const CodecSpan *nxt = &s->spans->span[k + 1];
+                size_t j = nxt->start, jend = nxt->start + nxt->len, lim = j + ((size_t)1 << CHAR_BIT);
+                if (lim < jend) jend = lim;
+                bool closed = false;
+                for (; j < jend && !atomic_load_explicit(s->cancel, memory_order_relaxed); j++) {
+                    size_t sym = (size_t)s->buf[j];
+                    membrane_stream_sym(mem, sym, true);
+                    if (athena_mem_rest(s->a, sym)) { closed = true; break; }
+                }
+                if (!closed) membrane_stream_sym(mem, (size_t)s->buf[end - 1], true);
+            }
         }
     }
     s->rings->unsaid = false, rings_settle(s->rings);
@@ -382,7 +401,7 @@ void athena_sync_organs(Athena *a) {
 }
 
 void athena_hear_begin(Athena *a, HearSession *hs, const unsigned char *buf, size_t bulk,
-                       size_t work_bytes, bool defer_eye, bool attach_membrane) {
+                       size_t work_bytes, bool defer_eye, bool attach_membrane, bool defer_shape) {
     Holarchy *h = &a->h;
     Rings *rings = &a->rings;
     size_t places = a->made.places ? a->made.places : 1;
@@ -421,6 +440,7 @@ void athena_hear_begin(Athena *a, HearSession *hs, const unsigned char *buf, siz
     for (size_t j = 0; j < h->n_knowers; j++)
         if ((a->eye && (h->knower[j].self == rings || h->knower[j].self == a)) ||
             (!bare && bulk && h->knower[j].self == &a->cs) ||
+            (defer_shape && !bare && h->knower[j].self == &a->shape) ||
             (sight && (h->knower[j].self == rings || h->knower[j].self == a)))
             h->knower[j] = (Knower){NULL, inert_hears, inert_hears, inert_rests, inert_says,
                                     h->knower[j].beside, h->knower[j].hers,
@@ -428,7 +448,7 @@ void athena_hear_begin(Athena *a, HearSession *hs, const unsigned char *buf, siz
     if (attach_membrane && a->card && a->membrane.chart.levels && !a->membrane.card)
         membrane_attach_card(&a->membrane, a->card);
     athena_mem_snap_begin(a);
-    hs->defer_eye = a->eye && defer_eye;
+    hs->defer_eye = a->eye && defer_eye, hs->defer_shape = defer_shape && !bare;
     hs->seeing = NULL;
     if (!a->eye) rings_in_order(&hs->seen);
     else if (!hs->defer_eye) hs->seeing = aside_begin(a->crew, rings_in_order, &hs->seen);
@@ -463,6 +483,11 @@ void athena_hear_end(Athena *a, HearSession *hs, size_t bulk, size_t moments, si
     free(hs->was), hs->was = NULL;
     a->rings_ms = hs->seen.ms, a->order_ms = hs->t1 - hs->t0, a->counters_ms = now_ms(a);
     aside_end(hs->counting), a->counters_ms = now_ms(a) - a->counters_ms;
+    if (hs->defer_shape && !a->dropped) shape_observe_spans(&a->shape, hs->seen.buf, &hs->cspans);
+    else if (!a->made.bare && !a->dropped && hs->cspans.binary_bytes)
+        for (size_t k = 0; k < hs->cspans.n; k++)
+            if (hs->cspans.span[k].kind == CODEC_BINARY)
+                shape_observe_binary(&a->shape, hs->seen.buf + hs->cspans.span[k].start, hs->cspans.span[k].len);
     a->organs.rings_frames += hs->seen.frames;
     a->organs.counters_syms += hs->counted.syms;
     athena_sync_organs(a);
@@ -554,9 +579,9 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     unsigned char *packed = NULL;
     const unsigned char *work_buf = buf;
     size_t work_len = bulk;
-    if (hs.cspans.sensory_bytes) packed = port_codec_pack_non_sensory(buf, &hs.cspans, &work_len), work_buf = packed;
+    if (hs.cspans.sensory_bytes || hs.cspans.binary_bytes) packed = port_codec_pack_non_sensory(buf, &hs.cspans, &work_len), work_buf = packed;
 
-    athena_hear_begin(a, &hs, buf, bulk, work_len, false, false);
+    athena_hear_begin(a, &hs, buf, bulk, work_len, false, false, false);
     size_t used = hs.used;
     size_t *place = malloc(places * sizeof *place), *sym = malloc(places * sizeof *sym), most = 0, *at = malloc((places + 1) * sizeof *at);
     for (size_t k = 0; k <= places; k++) {

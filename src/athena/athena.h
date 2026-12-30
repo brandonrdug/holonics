@@ -134,11 +134,11 @@ typedef struct {
     Aside *counting, *seeing;
     Knower *was;
     size_t t0, t1, used;
-    bool defer_eye;
+    bool defer_eye, defer_shape;
 } HearSession;
 
 void athena_hear_begin(Athena *a, HearSession *hs, const unsigned char *buf, size_t bulk,
-                       size_t work_bytes, bool defer_eye, bool attach_membrane);
+                       size_t work_bytes, bool defer_eye, bool attach_membrane, bool defer_shape);
 void athena_hear_start_eye(Athena *a, HearSession *hs);
 void athena_hear_grow(Athena *a);
 void athena_hear_end(Athena *a, HearSession *hs, size_t bulk, size_t moments, size_t spent, size_t counted);

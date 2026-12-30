@@ -827,8 +827,8 @@ void sh_discover_codec_laws(ShapeEngine *se, bool discover_bc) {
                 for (size_t q = 0; q < b->bc.n_codecs; q++) btrig += b->bc.codec[q].n_trig;
                 for (size_t i = 0; i < nc; i++) if (sigs[i] == uniq[g] && !taken[i]) {
                     CallForest tcf; size_t pcid = NONE, ptid = NONE, ptp = NONE, pro = NONE;
-                    if (boundary_codec_parse_fixity(&b->bc, b->calls[i].prev_bytes, b->calls[i].prev_len, b->calls[i].bytes, b->calls[i].len, NONE, &tcf) && tcf.root != NONE && tcf.frame[tcf.root].n_outs && b->calls[i].tok_sep == b->bc.codec[tcf.frame[tcf.root].codec_id].tok_sep) { taken[i] = true; continue; }
-                    if (cut_sr_classify(&b->bc, b->calls[i].bytes, b->calls[i].len, NULL, 0, &pcid, &ptid, &ptp, &pro) == CUT_OPEN_TRIG && pcid < b->bc.n_codecs && b->bc.codec[pcid].has_paired_line && b->calls[i].tok_sep == b->bc.codec[pcid].tok_sep) { taken[i] = true; continue; }
+                    if (boundary_codec_parse_fixity(&b->bc, b->calls[i].prev_bytes, b->calls[i].prev_len, b->calls[i].bytes, b->calls[i].len, NONE, &tcf) && tcf.root != NONE && tcf.frame[tcf.root].n_outs && b->calls[i].rec_sep == b->bc.codec[tcf.frame[tcf.root].codec_id].rec_sep && b->calls[i].tok_sep == b->bc.codec[tcf.frame[tcf.root].codec_id].tok_sep) { taken[i] = true; continue; }
+                    if (cut_sr_classify(&b->bc, b->calls[i].bytes, b->calls[i].len, NULL, 0, &pcid, &ptid, &ptp, &pro) == CUT_OPEN_TRIG && pcid < b->bc.n_codecs && b->bc.codec[pcid].has_paired_line && b->calls[i].rec_sep == b->bc.codec[pcid].rec_sep && b->calls[i].tok_sep == b->bc.codec[pcid].tok_sep) { taken[i] = true; continue; }
                     if (b->calls[i].len <= SH_FOUR && b->calls[i].prev_len >= b->calls[i].len * SH_TWO) { taken[i] = true; continue; }
                     recs[nr] = b->calls[i].bytes, lens[nr] = b->calls[i].len, rsep = b->calls[i].rec_sep, tsep = b->calls[i].tok_sep, nr++; }
                 if (nr >= SH_TWO) boundary_codec_discover(&b->bc, recs, lens, nr, rsep, tsep, b->bind_sym, is_open, is_close, K);

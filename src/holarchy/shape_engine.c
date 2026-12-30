@@ -466,8 +466,82 @@ static void replay_all_places(ShapeEngine *se, bool force) {
         size_t rem = (!was_full && pl->len > st) ? pl->len - st : 0; if (rem && st) memmove(sh_pl_buf(pl), sh_pl_cbuf(pl) + st, rem * sizeof(size_t));
         pl->len = rem; }
 }
+typedef struct { PermLaw *perm; size_t n_perm, perm_cap; AluBinding *alu; size_t n_alu, alu_cap, first_pred_slot; bool has_law, has_tmpl; } ShScLawSnap;
+typedef struct {
+    BoundaryCodec bc;
+    TemplateLaw *tmpl; size_t n_tmpl, tmpl_cap; MoveMap *moves; size_t n_moves, moves_cap;
+    AlphaChart *alpha; size_t n_alpha, alpha_cap; CanonLaw *canon; size_t n_canon, canon_cap;
+    CodecOpMap *ops; size_t n_ops, ops_cap; DefLaw *defs; size_t n_defs, defs_cap;
+    ShScLawSnap *sc; size_t n_sc, laws_perm, laws_alu, laws_action, laws_mul, laws_tmpl, laws_dag, bound_c;
+    bool settled, bind_settled; ShapeTelemetry tel;
+} ShLawSnap;
+static size_t count_bound_codecs(const ShapeBody *b) {
+    size_t n = 0;
+    for (size_t ci = 0; ci < b->bc.n_codecs; ci++)
+        for (size_t i = 0; i < b->n_ops; i++) if (b->ops[i].codec_id == ci && b->ops[i].kind != ALU_NONE) { n++; break; }
+    return n;
+}
+static void law_snap_take(ShLawSnap *sn, ShapeEngine *se) {
+    ShapeBody *b = se->body; *sn = (ShLawSnap){0};
+    sn->bc = b->bc, sn->tmpl = b->tmpl, sn->n_tmpl = b->n_tmpl, sn->tmpl_cap = b->tmpl_cap;
+    sn->moves = b->moves, sn->n_moves = b->n_moves, sn->moves_cap = b->moves_cap;
+    sn->alpha = b->alpha, sn->n_alpha = b->n_alpha, sn->alpha_cap = b->alpha_cap;
+    sn->canon = b->canon, sn->n_canon = b->n_canon, sn->canon_cap = b->canon_cap;
+    sn->ops = b->ops, sn->n_ops = b->n_ops, sn->ops_cap = b->ops_cap;
+    sn->defs = b->defs, sn->n_defs = b->n_defs, sn->defs_cap = b->defs_cap;
+    b->tmpl = NULL, b->n_tmpl = b->tmpl_cap = 0, b->moves = NULL, b->n_moves = b->moves_cap = 0;
+    b->alpha = NULL, b->n_alpha = b->alpha_cap = 0, b->canon = NULL, b->n_canon = b->canon_cap = 0;
+    b->ops = NULL, b->n_ops = b->ops_cap = 0, b->defs = NULL, b->n_defs = b->defs_cap = 0;
+    if (b->n_schema) {
+        sn->n_sc = b->n_schema, sn->sc = nought(b->n_schema, sizeof *sn->sc);
+        for (size_t s = 0; s < b->n_schema; s++) {
+            ShSchema *sc = &b->schema[s];
+            sn->sc[s] = (ShScLawSnap){sc->perm, sc->n_perm, sc->perm_cap, sc->alu, sc->n_alu, sc->alu_cap, sc->first_pred_slot, sc->has_law, sc->has_tmpl};
+            sc->perm = NULL, sc->n_perm = sc->perm_cap = 0, sc->alu = NULL, sc->n_alu = sc->alu_cap = 0;
+            sc->has_law = sc->has_tmpl = false, sc->first_pred_slot = NONE;
+        }
+    }
+    sn->laws_perm = se->laws_perm, sn->laws_alu = se->laws_alu, sn->laws_action = se->laws_action, sn->laws_mul = se->laws_mul;
+    sn->laws_tmpl = se->laws_tmpl, sn->laws_dag = se->laws_dag, sn->bound_c = count_bound_codecs(b);
+    sn->settled = se->settled, sn->bind_settled = b->bind_settled, sn->tel = se->tel;
+}
+static void law_snap_free(ShLawSnap *sn) {
+    for (size_t i = 0; i < sn->n_tmpl; i++) sh_tmpl_free(&sn->tmpl[i]); free(sn->tmpl);
+    for (size_t i = 0; i < sn->n_moves; i++) free(sn->moves[i].sel), free(sn->moves[i].pi); free(sn->moves);
+    for (size_t i = 0; i < sn->n_alpha; i++) sh_alpha_free(&sn->alpha[i]); free(sn->alpha);
+    for (size_t i = 0; i < sn->n_canon; i++) sh_canon_free(&sn->canon[i]); free(sn->canon);
+    for (size_t i = 0; i < sn->n_ops; i++) sh_op_free(&sn->ops[i]); free(sn->ops);
+    for (size_t i = 0; i < sn->n_defs; i++) sh_def_free(&sn->defs[i]); free(sn->defs);
+    for (size_t s = 0; s < sn->n_sc; s++) free(sn->sc[s].perm), free(sn->sc[s].alu); free(sn->sc);
+    *sn = (ShLawSnap){0};
+}
+static void law_snap_restore(ShLawSnap *sn, ShapeEngine *se) {
+    ShapeBody *b = se->body; ShapeTelemetry live = se->tel; body_clear_laws(b);
+    b->bc = sn->bc, b->tmpl = sn->tmpl, b->n_tmpl = sn->n_tmpl, b->tmpl_cap = sn->tmpl_cap;
+    b->moves = sn->moves, b->n_moves = sn->n_moves, b->moves_cap = sn->moves_cap;
+    b->alpha = sn->alpha, b->n_alpha = sn->n_alpha, b->alpha_cap = sn->alpha_cap;
+    b->canon = sn->canon, b->n_canon = sn->n_canon, b->canon_cap = sn->canon_cap;
+    b->ops = sn->ops, b->n_ops = sn->n_ops, b->ops_cap = sn->ops_cap;
+    b->defs = sn->defs, b->n_defs = sn->n_defs, b->defs_cap = sn->defs_cap;
+    for (size_t s = 0; s < sn->n_sc && s < b->n_schema; s++) {
+        ShSchema *sc = &b->schema[s]; free(sc->perm), free(sc->alu);
+        sc->perm = sn->sc[s].perm, sc->n_perm = sn->sc[s].n_perm, sc->perm_cap = sn->sc[s].perm_cap;
+        sc->alu = sn->sc[s].alu, sc->n_alu = sn->sc[s].n_alu, sc->alu_cap = sn->sc[s].alu_cap;
+        sc->first_pred_slot = sn->sc[s].first_pred_slot, sc->has_law = sn->sc[s].has_law, sc->has_tmpl = sn->sc[s].has_tmpl;
+    }
+    free(sn->sc), se->laws_perm = sn->laws_perm, se->laws_alu = sn->laws_alu, se->laws_action = sn->laws_action;
+    se->laws_mul = sn->laws_mul, se->laws_tmpl = sn->laws_tmpl, se->laws_dag = sn->laws_dag;
+    se->settled = sn->settled, b->bind_settled = sn->bind_settled, se->tel = sn->tel;
+    se->tel.cut_open_hit = live.cut_open_hit, se->tel.cut_open_try = live.cut_open_try;
+    se->tel.cut_echo_hit = live.cut_echo_hit, se->tel.cut_echo_try = live.cut_echo_try;
+    se->tel.cut_trig_hit = live.cut_trig_hit, se->tel.cut_trig_try = live.cut_trig_try;
+    se->tel.cut_false_echo = live.cut_false_echo, se->tel.causal_nll_gain_q16 = live.causal_nll_gain_q16;
+    *sn = (ShLawSnap){0};
+}
 static void sh_rebuild_laws(ShapeEngine *se, bool discover_bc, bool rebuild_tmpl) {
-    ShapeBody *b = se->body;
+    ShapeBody *b = se->body; ShLawSnap snap = {0};
+    bool keep_old = discover_bc && (b->n_canon || b->n_ops || b->n_tmpl || b->n_defs);
+    if (keep_old) law_snap_take(&snap, se);
     if (discover_bc) { se->laws_dag = 0; body_clear_laws(b); }
     for (size_t s = 0; s < b->n_schema; s++) if (!b->schema[s].is_multi) sh_discover_moves_single(b, &b->schema[s], false);
     for (size_t s = 0; s < b->n_schema; s++) if (!b->schema[s].is_multi) sh_discover_alu_single(se, &b->schema[s]); sh_discover_codec_laws(se, discover_bc);
@@ -490,7 +564,16 @@ static void sh_rebuild_laws(ShapeEngine *se, bool discover_bc, bool rebuild_tmpl
     if (discover_bc) {
         se->laws_perm = lp, se->laws_alu = la, se->laws_action = lac, se->laws_mul = lmul, se->laws_tmpl = b->n_tmpl;
         b->bind_settled = la > 0 || (b->bind_sym != NONE && b->bind_kv_recs[b->bind_sym] >= SH_MIN_SUP); se->settled = (lp + la + lac + lmul + b->n_tmpl + b->bp_n_rules + b->n_canon) > 0;
-        se->tel.n_canon_laws = b->n_canon; }
+        se->tel.n_canon_laws = b->n_canon;
+        if (keep_old) {
+            size_t nb = count_bound_codecs(b), nm = se->tel.n_merged_pairs;
+            bool better = nb > snap.bound_c || (nb == snap.bound_c && b->n_ops > snap.n_ops) ||
+                          (nb == snap.bound_c && b->n_ops == snap.n_ops && nm > snap.tel.n_merged_pairs) ||
+                          (nb == snap.bound_c && b->n_ops == snap.n_ops && nm == snap.tel.n_merged_pairs &&
+                           b->n_canon >= snap.n_canon && b->n_tmpl >= snap.n_tmpl && b->n_defs >= snap.n_defs);
+            if (better) law_snap_free(&snap); else law_snap_restore(&snap, se);
+        }
+    }
     sh_rebuild_first_sym(se); }
 void shape_weigh(ShapeEngine *se) {
     if (!se || !se->body || !se->enabled) return; ShapeBody *b = se->body;
@@ -794,6 +877,38 @@ void shape_reset(ShapeEngine *se) {
 void shape_set_lane_binary(ShapeEngine *se, const bool *lane_binary, size_t n_places) {
     if (!se || !se->body) return;
     se->body->ext_lane_binary = lane_binary, se->body->ext_lane_binary_n = lane_binary ? n_places : 0;
+}
+void shape_observe_binary(ShapeEngine *se, const unsigned char *buf, size_t len) {
+    if (!se || !se->enabled || !se->body || !buf || !len) return;
+    ShapeBody *b = se->body; ShapePlace *pl = place_at(b, 0); bool dirty = false;
+    pl->bp_len = 0, __atomic_store_n(&b->any_lane_binary, true, __ATOMIC_RELAXED);
+    for (size_t i = 0; i < len; i++)
+        sh_bp_observe_into(b, pl, (size_t)buf[i], true, true, b->bp_eq_acc, b->bp_ne_acc, b->bp_x_eq_acc, b->bp_x_ne_acc,
+                           b->bp_nib_hit_acc, b->bp_nib_miss_acc, b->bp_fast_ne, b->bp_fast_nib, &b->bp_fast_cnt, b->bp_pack_ne,
+                           &b->bp_pack_cnt, b->bp_pack_nib, b->bp_pack_x, &b->bp_x_pack_cnt, b->bp_bit_one, &b->bp_seen, &dirty);
+    pl->bp_len = 0;
+    if (dirty) b->bp_dirty = b->bp_acc_dirty = true;
+    if (b->bp_dirty && b->bp_seen >= SH_BP_MIN_TOT) sh_bp_weigh(se);
+}
+void shape_observe_spans(ShapeEngine *se, const unsigned char *buf, const PortCodecSpans *cs) {
+    if (!se || !se->enabled || !se->body || !buf || !cs) return;
+    ShapeBody *b = se->body; const bool *prev_ext = b->ext_lane_binary; size_t prev_en = b->ext_lane_binary_n, prev_pl = b->cur_place;
+    for (size_t k = 0; k < cs->n; k++)
+        if (cs->span[k].kind == CODEC_BINARY) shape_observe_binary(se, buf + cs->span[k].start, cs->span[k].len);
+    static const bool sym_only = false;
+    bool has_bin = cs->binary_bytes > 0;
+    shape_set_lane_binary(se, has_bin ? &sym_only : NULL, has_bin ? 1 : 0);
+    b->cur_place = 0, (void)place_at(b, 0);
+    size_t prev_end = NONE;
+    for (size_t k = 0; k < cs->n; k++) {
+        const CodecSpan *sp = &cs->span[k]; if (sp->kind != CODEC_SYMBOLIC) continue;
+        if (prev_end != NONE && sp->start != prev_end) {
+            if (b->raw_done) shape_reset_place(se, 0); else b->place[0].has_last = false;
+        }
+        for (size_t i = sp->start, e = sp->start + sp->len; i < e; i++) buffer_sym(se, (size_t)buf[i], true);
+        prev_end = sp->start + sp->len;
+    }
+    b->ext_lane_binary = prev_ext, b->ext_lane_binary_n = prev_en, b->cur_place = prev_pl;
 }
 bool shape_byte_is_cue(const ShapeEngine *se, size_t sym) { return se && se->body && boundary_codec_is_cue(&se->body->bc, sym); }
 size_t shape_primary_rec_sep(const ShapeEngine *se) { return (se && se->body) ? (se->body->bc.primary_rec_sep != NONE ? se->body->bc.primary_rec_sep : se->body->rec_sep) : NONE; }

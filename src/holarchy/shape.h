@@ -94,6 +94,8 @@ void shape_reset_place(ShapeEngine *se, size_t place);
 void shape_weigh(ShapeEngine *se);
 void shape_compact(ShapeEngine *se);
 void shape_set_lane_binary(ShapeEngine *se, const bool *lane_binary, size_t n_places);
+void shape_observe_binary(ShapeEngine *se, const unsigned char *buf, size_t len);
+void shape_observe_spans(ShapeEngine *se, const unsigned char *buf, const PortCodecSpans *cs);
 bool shape_byte_is_cue(const ShapeEngine *se, size_t sym);
 size_t shape_primary_rec_sep(const ShapeEngine *se);
 size_t shape_primary_tok_sep(const ShapeEngine *se);
