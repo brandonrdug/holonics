@@ -27,6 +27,7 @@
 struct Holarchy;
 
 typedef struct { size_t open_key, close_unit, hits, total; } ResOpPair;
+typedef struct { size_t unit, cid, left_cid, depth, hits, last_ep; } ResSlot;
 
 /* Exact ContinuationEvidence [L(H), U(H)] + WithdrawalRadius multi-place diagonal per operator. */
 typedef struct {
@@ -37,7 +38,7 @@ typedef struct {
 typedef struct {
     bool enabled, built, prompt_anchored, live_ready, target_dirty;
     bool last_up_active, last_has_ord, last_has_str, up_cached, anchor_last_valid;
-    bool ablate_lv2, ablate_lv3, ablate_basin, ablate_coset, ablate_scope; /* runtime-only ablations (not serialized) */
+    bool ablate_lv2, ablate_lv3, ablate_basin, ablate_coset, ablate_scope, ablate_slots; /* runtime-only ablations (not serialized) */
 
     /* Equation 1: Lubricated Macroscopic Sheet Transport & Two-Scale Macro Basins */
     size_t n_sheets, n_ports, n_units, n_cosets, eps_den, n_macro, n_macro_u, idle_unit;
@@ -69,7 +70,8 @@ typedef struct {
     size_t flock_steps, flock_jsd_sum_q16, l_tpow_min_q16, steps_applied, contact_hits, upper_hits;
     size_t sheet_switches, last_sheet, reset_gen;
     size_t anchors[SPAN_PLACES >> 1], anchor_cnt[SPAN_PLACES >> 1], anchor_next[SPAN_PLACES >> 1];
-    size_t n_anchors, anchor_last_idx;
+    size_t n_anchors, anchor_last_idx, n_slots, slot_clock;
+    ResSlot slots[SPAN_PLACES >> 1];
 
     /* Runtime-only reusable scratch buffers (0 alloc/free per byte in resonance_apply). */
     size_t sc_np_cap, sc_sp_cap, sc_up_cap, sc_vec_cap, sc_qcos_cap;

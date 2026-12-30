@@ -167,7 +167,7 @@ typedef struct Holarchy {
     size_t scope_buf[SPAN_PLACES], scope_len;
     size_t scope_open_pos[CHAR_BIT << 1], scope_open_let[CHAR_BIT << 1], scope_depth;
     size_t scope_open_cid[CHAR_BIT << 1];
-    size_t coset_last;                 /* last non-space unit coset seen at her place (NONE: none) */
+    size_t coset_last, coset_prev;     /* last two non-space unit cosets seen at her place (NONE: none) */
     bool coset_escape;                 /* enable wave-conserving coset escape lending on lv[0] */
     void (*on_unit)(void *ctx, size_t unit, bool learn); /* Stage 35: single-place unit observer (UnitAge) */
     void *on_unit_ctx;
