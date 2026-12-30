@@ -6,27 +6,21 @@
 void sh_alpha_free(AlphaChart *ac) { free(ac->sym), free(ac->val), free(ac->inv), free(ac->sym_to_val), free(ac->sym_to_idx), *ac = (AlphaChart){0}; }
 void sh_canon_free(CanonLaw *cl) { *cl = (CanonLaw){0}; }
 void sh_op_free(CodecOpMap *op) {
-    free(op->op_name), free(op->pi_to_canon), free(op->pi_from_canon);
-    if (op->rel_ok) relation_free(&op->rel);
+    free(op->op_name), free(op->pi_to_canon), free(op->pi_from_canon), free(op->tbl); if (op->rel_ok) relation_free(&op->rel);
     if (op->act_ok) actions_free(&op->act);
     *op = (CodecOpMap){0};
 }
+void sh_def_free(DefLaw *dl) { free(dl->fname), free(dl->p0), free(dl->p1), free(dl->body_buf), *dl = (DefLaw){0}; }
 size_t sh_bp_add_mod(size_t a, size_t b, size_t mod) {
-    if (!mod) return 0;
-    size_t wa = hold_places(a ? a : 1), wb = hold_places(b ? b : 1), wz = (wa > wb ? wa : wb) + 1, s = 0;
-    span pa[SPAN_PLACES], pb[SPAN_PLACES], pz[SPAN_PLACES + 1];
-    for (size_t k = 0; k < wa; k++) pa[k] = (span)((a >> k) & 1);
-    for (size_t k = 0; k < wb; k++) pb[k] = (span)((b >> k) & 1);
-    planes_add(pz, wz, pa, wa, pb, wb, 1);
-    for (size_t k = 0; k < wz; k++) if (pz[k] & 1) s |= (size_t)1 << k;
-    return s >= mod ? s - mod : s;
-}
+    if (!mod) return 0; size_t wa = hold_places(a ? a : 1), wb = hold_places(b ? b : 1), wz = (wa > wb ? wa : wb) + 1, s = 0; span pa[SPAN_PLACES], pb[SPAN_PLACES], pz[SPAN_PLACES + 1];
+    for (size_t k = 0; k < wa; k++) pa[k] = (span)((a >> k) & 1); for (size_t k = 0; k < wb; k++) pb[k] = (span)((b >> k) & 1);
+    planes_add(pz, wz, pa, wa, pb, wb, 1); for (size_t k = 0; k < wz; k++) if (pz[k] & 1) s |= (size_t)1 << k;
+    return s >= mod ? s - mod : s; }
 size_t sh_bp_sub_mod(size_t a, size_t b, size_t mod) { return mod ? sh_bp_add_mod(a, b ? mod - b : 0, mod) : 0; }
 size_t sh_bp_xor(size_t a, size_t b) {
     size_t w = hold_places((a | b) ? (a | b) : 1), out = 0;
     for (size_t k = 0; k < w; k++) { span c = 0; if (plane_add((span)((a >> k) & 1), (span)((b >> k) & 1), &c) & 1) out |= (size_t)1 << k; }
-    return out;
-}
+    return out; }
 size_t sh_table_identity(const size_t *tbl, size_t R) {
     size_t best = NONE, bh = 0;
     for (size_t e = 0; e < R; e++) {
@@ -36,60 +30,39 @@ size_t sh_table_identity(const size_t *tbl, size_t R) {
             if (r1 != NONE) { if (r1 != a) ok = false; else h++; }
             if (r2 != NONE) { if (r2 != a) ok = false; else h++; }
         }
-        if (ok && h >= SH_TWO && h > bh) best = e, bh = h;
-    }
-    return best;
-}
+        if (ok && h >= SH_TWO && h > bh) best = e, bh = h; }
+    return best; }
 bool sh_try_cyclic_chart(const size_t *tbl, size_t R, size_t e, size_t g, size_t *val) {
-    bool *kn = nought(R, sizeof *kn), *us = nought(R, sizeof *us), ok = true, prog = true;
-    kn[e] = true, val[e] = 0, us[0] = true, kn[g] = true, val[g] = 1, us[1] = true;
+    bool *kn = nought(R, sizeof *kn), *us = nought(R, sizeof *us), ok = true, prog = true; kn[e] = true, val[e] = 0, us[0] = true, kn[g] = true, val[g] = 1, us[1] = true;
     for (size_t nk = SH_TWO; prog && ok && nk < R; ) {
         prog = false;
         for (size_t a = 0; a < R && ok; a++) for (size_t c = 0; c < R && ok; c++) {
-            size_t z = tbl[a * R + c]; if (z == NONE || z >= R) continue;
-            size_t ka = kn[a] ? 1 : 0, kc = kn[c] ? 1 : 0, kz = kn[z] ? 1 : 0;
+            size_t z = tbl[a * R + c]; if (z == NONE || z >= R) continue; size_t ka = kn[a] ? 1 : 0, kc = kn[c] ? 1 : 0, kz = kn[z] ? 1 : 0;
             if (ka + kc + kz != SH_TWO) continue;
-            size_t tg = (ka && kc) ? z : ((ka && kz) ? c : a);
-            size_t v = (ka && kc) ? sh_bp_add_mod(val[a], val[c], R) : (ka && kz) ? sh_bp_sub_mod(val[z], val[a], R) : sh_bp_sub_mod(val[z], val[c], R);
+            size_t tg = (ka && kc) ? z : ((ka && kz) ? c : a); size_t v = (ka && kc) ? sh_bp_add_mod(val[a], val[c], R) : (ka && kz) ? sh_bp_sub_mod(val[z], val[a], R) : sh_bp_sub_mod(val[z], val[c], R);
             if (v >= R || us[v]) { ok = false; break; }
-            kn[tg] = true, val[tg] = v, us[v] = true, nk++, prog = true;
-        }
-        if (nk == R) break;
-    }
-    size_t nk_ok = 0; for (size_t i = 0; i < R; i++) if (kn[i]) nk_ok++;
-    free(kn), free(us);
-    if (!ok || nk_ok != R) return false;
-    size_t ver = 0;
+            kn[tg] = true, val[tg] = v, us[v] = true, nk++, prog = true; }
+        if (nk == R) break; }
+    size_t nk_ok = 0; for (size_t i = 0; i < R; i++) if (kn[i]) nk_ok++; free(kn), free(us);
+    if (!ok || nk_ok != R) return false; size_t ver = 0;
     for (size_t a = 0; a < R; a++) for (size_t c = 0; c < R; c++) {
-        size_t z = tbl[a * R + c]; if (z == NONE) continue;
-        if (sh_bp_add_mod(val[a], val[c], R) != val[z]) return false;
-        ver++;
-    }
-    return ver >= SH_MIN_SUP;
-}
+        size_t z = tbl[a * R + c]; if (z == NONE) continue; if (sh_bp_add_mod(val[a], val[c], R) != val[z]) return false;
+        ver++; }
+    return ver >= SH_MIN_SUP; }
 size_t sh_verify_xor_chart(const size_t *tbl, size_t R, const size_t *val) {
-    if (R & (R - 1)) return 0;
-    size_t v = 0;
+    if (R & (R - 1)) return 0; size_t v = 0;
     for (size_t a = 0; a < R; a++) for (size_t c = 0; c < R; c++) {
-        size_t z = tbl[a * R + c]; if (z == NONE) continue;
-        if (sh_bp_xor(val[a], val[c]) != val[z]) return 0;
-        v++;
-    }
-    return v;
-}
+        size_t z = tbl[a * R + c]; if (z == NONE) continue; if (sh_bp_xor(val[a], val[c]) != val[z]) return 0;
+        v++; }
+    return v; }
 size_t sh_verify_sub_chart(const size_t *tbl, size_t R, const size_t *val) {
     size_t v = 0;
     for (size_t a = 0; a < R; a++) for (size_t c = 0; c < R; c++) {
-        size_t z = tbl[a * R + c]; if (z == NONE) continue;
-        if (sh_bp_sub_mod(val[a], val[c], R) != val[z]) return 0;
-        v++;
-    }
-    return v;
-}
+        size_t z = tbl[a * R + c]; if (z == NONE) continue; if (sh_bp_sub_mod(val[a], val[c], R) != val[z]) return 0;
+        v++; }
+    return v; }
 bool sh_try_xor_only_chart(const size_t *tbl, size_t R, size_t e, size_t *val) {
-    if (R < SH_TWO || (R & (R - 1))) return false;
-    bool *in = nought(R, sizeof *in); size_t *mem = nought(R, sizeof *mem), nm = 0, bit = 1;
-    in[e] = true, val[e] = 0, mem[nm++] = e;
+    if (R < SH_TWO || (R & (R - 1))) return false; bool *in = nought(R, sizeof *in); size_t *mem = nought(R, sizeof *mem), nm = 0, bit = 1; in[e] = true, val[e] = 0, mem[nm++] = e;
     while (nm < R) {
         size_t g = NONE;
         for (size_t x = 0; x < R; x++) if (!in[x] && tbl[x * R + x] == e) { g = x; break; }
@@ -97,65 +70,51 @@ bool sh_try_xor_only_chart(const size_t *tbl, size_t R, size_t e, size_t *val) {
         for (size_t i = 0, pv = nm; i < pv; i++) {
             size_t y = tbl[mem[i] * R + g];
             if (y == NONE || in[y]) { free(in), free(mem); return false; }
-            in[y] = true, val[y] = val[mem[i]] | bit, mem[nm++] = y;
-        }
-        bit <<= 1;
-    }
-    free(in), free(mem);
-    return sh_verify_xor_chart(tbl, R, val) >= SH_MIN_SUP;
-}
+            in[y] = true, val[y] = val[mem[i]] | bit, mem[nm++] = y; }
+        bit <<= 1; }
+    free(in), free(mem); return sh_verify_xor_chart(tbl, R, val) >= SH_MIN_SUP; }
 size_t sh_chart_seed_rings(AlphaChart *ac, const Rings *r) {
-    if (!ac || !r || !r->n_ring) return 0;
-    size_t per[SH_MAX_CRT], crt[SH_MAX_CRT], n = rings_export_phases(r, per, crt, SH_MAX_CRT);
-    ac->n_crt = 0;
+    if (!ac || !r || !r->n_ring) return 0; size_t per[SH_MAX_CRT], crt[SH_MAX_CRT], n = rings_export_phases(r, per, crt, SH_MAX_CRT); ac->n_crt = 0;
     for (size_t i = 0; i < n && ac->n_crt < SH_MAX_CRT; i++)
         if (!ac->alpha_len || !(ac->alpha_len % crt[i]) || !(per[i] % ac->alpha_len))
             ac->crt_factors[ac->n_crt++] = crt[i], ac->from_rings = true;
-    return ac->n_crt;
-}
+    return ac->n_crt; }
 bool sh_parse_int_chart(const AlphaChart *ac, const size_t *s, size_t len, Count *mag_out, bool *neg_out) {
-    count_of(mag_out, 0); if (neg_out) *neg_out = false;
-    if (!ac || !len || !ac->alpha_len) return false;
-    size_t i = 0, base = ac->carry_base ? ac->carry_base : ac->alpha_len; bool neg = false;
-    if (ac->turn_sym != NONE && s[0] == ac->turn_sym && len > 1) neg = true, i = 1;
+    count_of(mag_out, 0); if (neg_out) *neg_out = false; if (!ac || !len || !ac->alpha_len) return false;
+    size_t i = 0, base = ac->carry_base ? ac->carry_base : ac->alpha_len; bool neg = false; if (ac->turn_sym != NONE && s[0] == ac->turn_sym && len > 1) neg = true, i = 1;
     Count cb = {0}, tmp = {0}, d = {0}; count_of(&cb, base);
     for (; i < len; i++) {
         size_t dv = (ac->sym_to_val && s[i] < SH_BYTE) ? ac->sym_to_val[s[i]] : NONE;
         if (dv == NONE || dv >= base) { count_free(&cb), count_free(&tmp), count_free(&d); return false; }
-        count_multiply(&tmp, mag_out, &cb), count_of(&d, dv), count_add(mag_out, &tmp, &d);
-    }
-    count_free(&cb), count_free(&tmp), count_free(&d);
-    if (neg_out) *neg_out = (mag_out->n != 0) && neg;
-    return true;
-}
+        count_multiply(&tmp, mag_out, &cb), count_of(&d, dv), count_add(mag_out, &tmp, &d); }
+    count_free(&cb), count_free(&tmp), count_free(&d); if (neg_out) *neg_out = (mag_out->n != 0) && neg;
+    return true; }
 size_t sh_format_int_chart(const AlphaChart *ac, const Count *mag, bool neg, size_t *out, size_t cap) {
-    if (!ac || !cap || !ac->alpha_len) return 0;
-    size_t base = ac->carry_base ? ac->carry_base : ac->alpha_len, digs[SH_MAX_DIGITS], nd = 0, pos = 0;
+    if (!ac || !cap || !ac->alpha_len) return 0; size_t base = ac->carry_base ? ac->carry_base : ac->alpha_len, digs[SH_MAX_DIGITS], nd = 0, pos = 0;
     if (!mag || !mag->n) digs[nd++] = ac->inv[0];
     else {
         Count cur = {0}, cb = {0}, q = {0}, r = {0}; count_copy(&cur, mag), count_of(&cb, base);
         while (cur.n && nd < SH_MAX_DIGITS) {
-            count_divide(&q, &r, &cur, &cb);
-            size_t rv = r.n ? (size_t)r.limb[0] : 0;
+            count_divide(&q, &r, &cur, &cb); size_t rv = r.n ? (size_t)r.limb[0] : 0;
             if (rv >= ac->alpha_len) { count_free(&cur), count_free(&cb), count_free(&q), count_free(&r); return 0; }
-            digs[nd++] = ac->inv[rv], count_copy(&cur, &q);
-        }
-        count_free(&cur), count_free(&cb), count_free(&q), count_free(&r);
-    }
+            digs[nd++] = ac->inv[rv], count_copy(&cur, &q); }
+        count_free(&cur), count_free(&cb), count_free(&q), count_free(&r); }
     if (neg && mag && mag->n && ac->turn_sym != NONE) { if (pos >= cap) return 0; out[pos++] = ac->turn_sym; }
-    if (pos + nd > cap) return 0;
-    for (size_t i = nd; i-- > 0;) out[pos++] = digs[i];
-    return pos;
-}
-static bool verify_pos_ex(const AlphaChart *ac, const CallForest *const *fs, const size_t *const *bufs,
-                          size_t n_ex, bool is_sub, bool *carry_out, size_t *max_d_out) {
-    bool carry = false; size_t md = 1, base = ac->carry_base ? ac->carry_base : ac->alpha_len;
+    if (pos + nd > cap) return 0; for (size_t i = nd; i-- > 0;) out[pos++] = digs[i];
+    return pos; }
+static bool verify_ex_mode(const AlphaChart *ac, const CallForest *const *fs, const size_t *const *bufs, size_t n_ex, bool is_sub, size_t mod_m, bool *carry_out, size_t *max_d_out) {
+    bool carry = false; size_t md = 1, base = ac->carry_base ? ac->carry_base : ac->alpha_len; if (mod_m && mod_m < SH_TWO) return false;
     for (size_t i = 0; i < n_ex; i++) {
-        const CallFrame *rf = &fs[i]->frame[fs[i]->root]; const size_t *b = bufs[i];
-        if (rf->n_args != SH_TWO || !rf->n_outs) return false;
+        const CallFrame *rf = &fs[i]->frame[fs[i]->root]; const size_t *b = bufs[i]; if (rf->n_args != SH_TWO || !rf->n_outs) return false;
+        if (mod_m) {
+            if (rf->args[0].len != 1 || rf->args[1].len != 1 || rf->outs[0].len != 1) return false;
+            size_t s0 = b[rf->args[0].off], s1 = b[rf->args[1].off], s2 = b[rf->outs[0].off]; size_t va = (ac->sym_to_val && s0 < SH_BYTE) ? ac->sym_to_val[s0] : NONE;
+            size_t vb = (ac->sym_to_val && s1 < SH_BYTE) ? ac->sym_to_val[s1] : NONE; size_t vc = (ac->sym_to_val && s2 < SH_BYTE) ? ac->sym_to_val[s2] : NONE;
+            if (va >= mod_m || vb >= mod_m || vc >= mod_m) return false; size_t ex = is_sub ? sh_bp_sub_mod(va, vb, mod_m) : sh_bp_add_mod(va, vb, mod_m);
+            if (ex != vc) return false; continue;
+        }
         Count va = {0}, vb = {0}, vc = {0}, ex = {0}; bool na = false, nb = false, nc = false, ne = false;
-        bool ok = sh_parse_int_chart(ac, b + rf->args[0].off, rf->args[0].len, &va, &na) &&
-                  sh_parse_int_chart(ac, b + rf->args[1].off, rf->args[1].len, &vb, &nb) &&
+        bool ok = sh_parse_int_chart(ac, b + rf->args[0].off, rf->args[0].len, &va, &na) && sh_parse_int_chart(ac, b + rf->args[1].off, rf->args[1].len, &vb, &nb) &&
                   sh_parse_int_chart(ac, b + rf->outs[0].off, rf->outs[0].len, &vc, &nc);
         if (ok) {
             if (rf->args[0].len > md) md = rf->args[0].len;
@@ -165,94 +124,285 @@ static bool verify_pos_ex(const AlphaChart *ac, const CallForest *const *fs, con
             if (!is_sub && !na && !nb) {
                 size_t l0 = rf->args[0].len, l1 = rf->args[1].len, ml = l0 < l1 ? l0 : l1;
                 for (size_t d = 0; d < ml; d++)
-                    if (ac->sym_to_val[b[rf->args[0].off + l0 - 1 - d]] + ac->sym_to_val[b[rf->args[1].off + l1 - 1 - d]] >= base) carry = true;
-            }
-            bool bn = nb; if (is_sub) bn = !nb;
+                    if (ac->sym_to_val[b[rf->args[0].off + l0 - 1 - d]] + ac->sym_to_val[b[rf->args[1].off + l1 - 1 - d]] >= base) carry = true; }
+            bool bn = (is_sub != nb);
             if (na == bn) count_add(&ex, &va, &vb), ne = ex.n ? na : false;
-            else { Way w = SAME; count_difference(&ex, &w, &va, &vb); if (w == ABOVE) ne = na; else if (w == BELOW) ne = bn; else ne = false; }
-            ok = (ne == nc) && (count_order(&ex, &vc) == SAME);
-        }
-        count_free(&va), count_free(&vb), count_free(&vc), count_free(&ex);
-        if (!ok) return false;
+            else {
+                Way w = SAME; count_difference(&ex, &w, &va, &vb); if (w == ABOVE) ne = na; else if (w == BELOW) ne = bn; else ne = false;
+            }
+            ok = (ne == nc) && (count_order(&ex, &vc) == SAME); }
+        count_free(&va), count_free(&vb), count_free(&vc), count_free(&ex); if (!ok) return false;
     }
     if (carry_out) *carry_out = carry;
-    if (max_d_out) *max_d_out = md;
-    return true;
+    if (max_d_out) *max_d_out = md; return true;
 }
+static bool verify_pos_ex(const AlphaChart *ac, const CallForest *const *fs, const size_t *const *bufs, size_t n_ex, bool is_sub, bool *carry_out, size_t *max_d_out) {
+    return verify_ex_mode(ac, fs, bufs, n_ex, is_sub, 0, carry_out, max_d_out); }
+bool sh_verify_mod_ex(const AlphaChart *ac, const CallForest *const *fs, const size_t *const *bufs, size_t n_ex, bool is_sub, size_t mod_m) {
+    return verify_ex_mode(ac, fs, bufs, n_ex, is_sub, mod_m, NULL, NULL); }
 static bool solve_pos_m61(size_t R, size_t base, size_t turn_sym, const size_t *asym, const size_t *s2i, size_t K,
                           const CallForest *const *fs, const size_t *const *bufs, size_t n_ex, bool is_sub, size_t *val_out) {
     size_t p = f61_prime(), *M = nought(n_ex * R, sizeof *M), *pcol = nought(R, sizeof *pcol);
     for (size_t r = 0; r < n_ex; r++) {
         const CallFrame *rf = &fs[r]->frame[fs[r]->root]; const size_t *b = bufs[r];
         for (size_t part = 0; part < SH_THREE; part++) {
-            BcSpan sp = part < SH_TWO ? rf->args[part] : rf->outs[0];
-            bool neg = (part == SH_TWO) || (is_sub && part == 1); size_t st = 0, pw = 1;
+            BcSpan sp = part < SH_TWO ? rf->args[part] : rf->outs[0]; bool neg = (part == SH_TWO) || (is_sub && part == 1); size_t st = 0, pw = 1;
             if (turn_sym != NONE && sp.len > 1 && b[sp.off] == turn_sym) neg = !neg, st = 1;
             for (size_t j = sp.len; j-- > st; pw = m61_mul(pw, base % p))
                 if (b[sp.off + j] < K && s2i[b[sp.off + j]] != NONE)
-                    M[r * R + s2i[b[sp.off + j]]] = neg ? m61_sub(M[r * R + s2i[b[sp.off + j]]], pw) : m61_add(M[r * R + s2i[b[sp.off + j]]], pw);
-        }
+                    M[r * R + s2i[b[sp.off + j]]] = neg ? m61_sub(M[r * R + s2i[b[sp.off + j]]], pw) : m61_add(M[r * R + s2i[b[sp.off + j]]], pw); }
     }
     size_t rank = m61_rref(n_ex, R, M, pcol); bool solved = false;
     if (rank + 1 == R) {
-        bool *piv = nought(R, sizeof *piv); size_t f = 0, *w = nought(R, sizeof *w);
-        for (size_t i = 0; i < rank; i++) piv[pcol[i]] = true;
-        while (f < R && piv[f]) f++;
-        free(piv), w[f] = 1;
+        bool *piv = nought(R, sizeof *piv); size_t f = 0, *w = nought(R, sizeof *w); for (size_t i = 0; i < rank; i++) piv[pcol[i]] = true;
+        while (f < R && piv[f]) f++; free(piv), w[f] = 1;
         for (size_t i = 0; i < rank; i++) w[pcol[i]] = m61_sub(0, M[i * R + f]);
         for (size_t si = 0; si < R && !solved; si++) {
-            if (!w[si]) continue;
-            size_t inv = m61_inv(w[si]); bool *us = nought(R, sizeof *us), ok = true;
+            if (!w[si]) continue; size_t inv = m61_inv(w[si]); bool *us = nought(R, sizeof *us), ok = true;
             for (size_t d = 0; d < R && ok; d++) {
-                size_t v = m61_mul(w[d], inv);
-                if (v >= R || us[v]) ok = false; else us[v] = true, val_out[d] = v;
+                size_t v = m61_mul(w[d], inv); if (v >= R || us[v]) ok = false; else us[v] = true, val_out[d] = v;
             }
             free(us); if (!ok) continue;
             AlphaChart tmp = {.alpha_len = R, .sym = (size_t *)asym, .val = val_out, .turn_sym = turn_sym, .carry_base = base};
-            tmp.inv = nought(R, sizeof *tmp.inv), tmp.sym_to_val = nought(K, sizeof *tmp.sym_to_val);
-            for (size_t s = 0; s < K; s++) tmp.sym_to_val[s] = NONE;
+            tmp.inv = nought(R, sizeof *tmp.inv), tmp.sym_to_val = nought(K, sizeof *tmp.sym_to_val); for (size_t s = 0; s < K; s++) tmp.sym_to_val[s] = NONE;
             for (size_t d = 0; d < R; d++) tmp.inv[val_out[d]] = asym[d], tmp.sym_to_val[asym[d]] = val_out[d];
-            solved = verify_pos_ex(&tmp, fs, bufs, n_ex, is_sub, NULL, NULL);
-            free(tmp.inv), free(tmp.sym_to_val);
-        }
-        free(w);
-    }
-    free(pcol), free(M);
-    return solved;
-}
-static size_t register_alpha(ShapeBody *b, size_t R, const size_t *asym, const size_t *vals, size_t K,
-                             size_t turn_sym, bool has_carry, size_t md, const Rings *rings) {
+            solved = verify_pos_ex(&tmp, fs, bufs, n_ex, is_sub, NULL, NULL); free(tmp.inv), free(tmp.sym_to_val); }
+        free(w); }
+    free(pcol), free(M); return solved; }
+static size_t register_alpha(ShapeBody *b, size_t R, const size_t *asym, const size_t *vals, size_t K, size_t turn_sym, bool has_carry, size_t md, const Rings *rings) {
     for (size_t i = 0; i < b->n_alpha; i++) {
         AlphaChart *ea = &b->alpha[i];
         if (ea->alpha_len == R && ea->turn_sym == turn_sym && ea->has_ring && sh_span_eq(ea->sym, R, asym, R) && sh_span_eq(ea->val, R, vals, R)) {
             if (has_carry) ea->has_carry_cocycle = true;
-            if (md > ea->max_digits) ea->max_digits = md;
-            return i;
+            if (md > ea->max_digits) ea->max_digits = md; return i;
         }
     }
-    b->alpha = room_for(b->alpha, &b->alpha_cap, b->n_alpha + 1, sizeof *b->alpha);
-    size_t aid = b->n_alpha++;
-    AlphaChart *ac = &b->alpha[aid];
-    *ac = (AlphaChart){.alpha_len = R, .sym = sh_dup_words(asym, R), .val = sh_dup_words(vals, R),
-                       .inv = nought(R, sizeof *ac->inv), .sym_to_val = nought(K, sizeof *ac->sym_to_val),
-                       .sym_to_idx = nought(K, sizeof *ac->sym_to_idx), .id_idx = NONE, .turn_sym = turn_sym,
-                       .carry_base = R, .max_digits = md ? md : 1, .has_ring = true, .has_carry_cocycle = has_carry};
+    b->alpha = room_for(b->alpha, &b->alpha_cap, b->n_alpha + 1, sizeof *b->alpha); size_t aid = b->n_alpha++; AlphaChart *ac = &b->alpha[aid];
+    *ac = (AlphaChart){.alpha_len = R, .sym = sh_dup_words(asym, R), .val = sh_dup_words(vals, R), .inv = nought(R, sizeof *ac->inv), .sym_to_val = nought(K, sizeof *ac->sym_to_val),
+                       .sym_to_idx = nought(K, sizeof *ac->sym_to_idx), .id_idx = NONE, .turn_sym = turn_sym, .carry_base = R, .max_digits = md ? md : 1, .has_ring = true, .has_carry_cocycle = has_carry};
     for (size_t s = 0; s < K; s++) ac->sym_to_val[s] = ac->sym_to_idx[s] = NONE;
     for (size_t d = 0; d < R; d++) {
-        ac->inv[vals[d]] = asym[d], ac->sym_to_val[asym[d]] = vals[d], ac->sym_to_idx[asym[d]] = d;
-        if (!vals[d]) ac->id_idx = d;
+        ac->inv[vals[d]] = asym[d], ac->sym_to_val[asym[d]] = vals[d], ac->sym_to_idx[asym[d]] = d; if (!vals[d]) ac->id_idx = d;
     }
-    if (rings) (void)sh_chart_seed_rings(ac, rings);
-    return aid;
+    if (rings) (void)sh_chart_seed_rings(ac, rings); return aid;
 }
-size_t sh_solve_positional_chart(ShapeEngine *se, const CallForest *const *fs, const size_t *const *bufs,
-                                 size_t n_ex, size_t K, bool *is_sub_out, bool *is_mul_out) {
-    if (is_sub_out) *is_sub_out = false; if (is_mul_out) *is_mul_out = false;
-    ShapeBody *b = se->body;
+static size_t collect_single_tbl(const CallForest *const *fs, const size_t *const *bufs, size_t n_ex, size_t K, size_t *asym_out, size_t **s2i_out, size_t **tbl_out, size_t **rev_out, size_t max_r) {
+    bool seen[SH_BYTE] = {0}; size_t lim = K < SH_BYTE ? K : SH_BYTE, R = 0;
+    for (size_t i = 0; i < n_ex; i++) {
+        const CallFrame *rf = &fs[i]->frame[fs[i]->root]; const size_t *b = bufs[i]; if (rf->n_args != SH_TWO || !rf->n_outs || rf->args[0].len != 1 || rf->args[1].len != 1 || rf->outs[0].len != 1) return 0;
+        size_t sy[SH_THREE] = {b[rf->args[0].off], b[rf->args[1].off], b[rf->outs[0].off]};
+        for (size_t q = 0; q < SH_THREE; q++) { if (sy[q] >= lim) return 0; if (!seen[sy[q]]) seen[sy[q]] = true, R++; }
+    }
+    if (R < SH_TWO || R > max_r) return 0; size_t *s2i = nought(K, sizeof *s2i), *tbl = nought(R * R, sizeof *tbl), *rev = rev_out ? nought(R * R, sizeof *rev) : NULL, ai = 0;
+    for (size_t s = 0; s < K; s++) s2i[s] = NONE; for (size_t s = 0; s < lim; s++) if (seen[s]) s2i[s] = ai, asym_out[ai++] = s;
+    for (size_t q = 0; q < R * R; q++) { tbl[q] = NONE; if (rev) rev[q] = NONE; }
+    for (size_t i = 0; i < n_ex; i++) {
+        const CallFrame *rf = &fs[i]->frame[fs[i]->root]; const size_t *b = bufs[i]; size_t ia = s2i[b[rf->args[0].off]], ib = s2i[b[rf->args[1].off]], ic = s2i[b[rf->outs[0].off]];
+        if (tbl[ia * R + ib] != NONE && tbl[ia * R + ib] != ic) { free(s2i), free(tbl), free(rev); return 0; }
+        tbl[ia * R + ib] = ic;
+        if (rev) {
+            if (rev[ic * R + ib] != NONE && rev[ic * R + ib] != ia) { free(s2i), free(tbl), free(rev); return 0; }
+            rev[ic * R + ib] = ia; }
+    }
+    *s2i_out = s2i, *tbl_out = tbl; if (rev_out) *rev_out = rev; return R;
+}
+size_t sh_solve_mod_chart(ShapeEngine *se, const CallForest *const *fs, const size_t *const *bufs, size_t n_ex, size_t K, bool *is_sub_out, size_t *mod_out) {
+    ShapeBody *b = se->body; if (is_sub_out) *is_sub_out = false; if (mod_out) *mod_out = 0; if (n_ex < SH_THREE || !K) return NONE;
+    size_t asym[SH_SIXTEEN << 1], *s2i = NULL, *tbl = NULL, *rev = NULL; size_t R = collect_single_tbl(fs, bufs, n_ex, K, asym, &s2i, &tbl, &rev, SH_SIXTEEN << 1); if (!R) return NONE;
+    for (size_t ai = 0; ai < b->n_alpha; ai++) {
+        const AlphaChart *ac = &b->alpha[ai]; if (!ac->has_ring) continue; size_t mv = 0; bool all_in = true;
+        for (size_t q = 0; q < R && all_in; q++) {
+            size_t v = ac->sym_to_val[asym[q]]; if (v == NONE) all_in = false; else if (v > mv) mv = v;
+        }
+        if (!all_in) continue;
+        size_t cands[SH_TWO] = {ac->alpha_len, mv + 1}, nc = (mv + 1 >= SH_TWO && mv + 1 < ac->alpha_len) ? SH_TWO : 1;
+        for (size_t ci = 0; ci < nc; ci++) {
+            size_t m = cands[ci]; if (ci && n_ex < SH_MIN_CARRY_EQ) continue;
+            if (sh_verify_mod_ex(ac, fs, bufs, n_ex, false, m)) { free(s2i), free(tbl), free(rev); if (mod_out) *mod_out = m; return ai; }
+            if (sh_verify_mod_ex(ac, fs, bufs, n_ex, true, m)) { free(s2i), free(tbl), free(rev); if (is_sub_out) *is_sub_out = true; if (mod_out) *mod_out = m; return ai; }
+        }
+    }
+    size_t aid = NONE;
+    if (n_ex >= SH_MIN_CARRY_EQ) {
+        size_t *vals = nought(R, sizeof *vals);
+        for (size_t mode = 0; mode < SH_TWO && aid == NONE; mode++) {
+            const size_t *t = mode ? rev : tbl; size_t e = sh_table_identity(t, R); if (e == NONE) continue;
+            for (size_t g = 0; g < R && aid == NONE; g++) {
+                if (g == e || !sh_try_cyclic_chart(t, R, e, g, vals)) continue;
+                if (mode && sh_verify_sub_chart(tbl, R, vals) < SH_MIN_SUP) continue; aid = register_alpha(b, R, asym, vals, K, NONE, false, 1, se->rings);
+                if (is_sub_out) *is_sub_out = (mode == 1);
+                if (mod_out) *mod_out = R; }
+        }
+        free(vals); }
+    free(s2i), free(tbl), free(rev); return aid; }
+static void accum_nest_cf(const CallForest *cf, size_t fid, const size_t *buf, size_t sign, size_t *row, size_t R, const size_t *s2i, const size_t *const *onm, const size_t *oln, size_t no, size_t mask) {
+    const CallFrame *f = &cf->frame[fid]; size_t oi = NONE;
+    for (size_t k = 0; k < no; k++) if (sh_span_eq(onm[k], oln[k], buf + f->op.off, f->op.len)) { oi = k; break; }
+    size_t s1 = (oi != NONE && ((mask >> oi) & 1)) ? (sign ? R - sign : 0) : sign;
+    for (size_t k = 0; k < SH_TWO; k++) {
+        size_t cs = k ? s1 : sign;
+        if (f->arg_frame[k] != NONE) accum_nest_cf(cf, f->arg_frame[k], buf, cs, row, R, s2i, onm, oln, no, mask);
+        else { size_t ix = s2i[buf[f->args[k].off]]; row[ix] = (row[ix] + cs) % R; }
+    }
+}
+static size_t modp_bal_sols(size_t rows, size_t cols, const size_t *mat, size_t p, size_t **out_vecs, size_t max_sol) {
+    size_t *M = nought(rows * cols, sizeof *M), *pcol = nought(cols, sizeof *pcol), *fcol = nought(cols, sizeof *fcol), r = 0, nf = 0; for (size_t i = 0; i < rows * cols; i++) M[i] = mat[i] % p;
+    for (size_t c = 0; c < cols && r < rows; c++) {
+        size_t piv = r; while (piv < rows && !M[piv * cols + c]) piv++;
+        if (piv == rows) { fcol[nf++] = c; continue; }
+        if (piv != r) for (size_t k = c; k < cols; k++) { size_t t = M[r * cols + k]; M[r * cols + k] = M[piv * cols + k], M[piv * cols + k] = t; }
+        pcol[r] = c; size_t inv = modp_inv(M[r * cols + c], p); for (size_t k = c; k < cols; k++) M[r * cols + k] = modp_mul(M[r * cols + k], inv, p);
+        for (size_t i = 0; i < rows; i++) {
+            if (i == r || !M[i * cols + c]) continue; size_t f = M[i * cols + c]; M[i * cols + c] = 0;
+            for (size_t k = c + 1; k < cols; k++) M[i * cols + k] = modp_sub(M[i * cols + k], modp_mul(f, M[r * cols + k], p), p); }
+        r++; }
+    for (size_t c = 0; c < cols; c++) {
+        bool isp = false; for (size_t i = 0; i < r && !isp; i++) isp = (pcol[i] == c); bool isf = false; for (size_t j = 0; j < nf && !isf; j++) isf = (fcol[j] == c); if (!isp && !isf) fcol[nf++] = c;
+    }
+    size_t nsol = 0, tot = 1, target = cols / p;
+    if (!nf || (cols % p)) { free(M), free(pcol), free(fcol); return 0; }
+    for (size_t j = 0; j < nf; j++) { if (tot > (SH_BYTE << SH_FOUR) / p) { tot = 0; break; } tot *= p; }
+    size_t *w = nought(cols, sizeof *w), *hc = nought(p, sizeof *hc);
+    for (size_t idx = 1; idx < tot && nsol < max_sol; idx++) {
+        size_t tmp = idx; memset(w, 0, cols * sizeof *w), memset(hc, 0, p * sizeof *hc); for (size_t j = 0; j < nf; j++) w[fcol[j]] = tmp % p, tmp /= p;
+        for (size_t i = 0; i < r; i++) {
+            size_t sum = 0; for (size_t j = 0; j < nf; j++) sum = (sum + modp_mul(M[i * cols + fcol[j]], w[fcol[j]], p)) % p;
+            w[pcol[i]] = sum ? p - sum : 0; }
+        bool bal = true; for (size_t c = 0; c < cols && bal; c++) if (++hc[w[c]] > target) bal = false;
+        if (bal) out_vecs[nsol++] = sh_dup_words(w, cols); }
+    free(M), free(pcol), free(fcol), free(w), free(hc); return nsol; }
+static bool crt_pick_bij(size_t np, const size_t *ps, const size_t *ns, size_t ***sols, size_t R, size_t *val) {
+    size_t idx[SH_EIGHT] = {0}; bool *us = nought(R, sizeof *us);
+    for (;;) {
+        memset(us, 0, R * sizeof *us); bool ok = true;
+        for (size_t j = 0; j < R && ok; j++) {
+            size_t x = 0, mod = 1;
+            for (size_t q = 0; q < np; q++) {
+                size_t p = ps[q], r = sols[q][idx[q]][j], inv = modp_inv(mod % p, p); size_t k = modp_mul(modp_sub(r, x % p, p), inv, p); x += mod * k, mod *= p;
+            }
+            if (x >= R || us[x]) ok = false; else us[x] = true, val[j] = x; }
+        if (ok) { free(us); return true; }
+        size_t q = 0; while (q < np && ++idx[q] >= ns[q]) idx[q] = 0, q++;
+        if (q == np) break; }
+    free(us); return false; }
+bool sh_solve_nested_mod(ShapeEngine *se, size_t cid, const CallForest *const *fs, const size_t *const *bufs, size_t n_ex, size_t K) {
+    ShapeBody *b = se->body; if (n_ex < SH_MIN_CARRY_EQ || !K) return false;
+    bool seen[SH_BYTE] = {0}; size_t lim = K < SH_BYTE ? K : SH_BYTE, R = 0, no = 0;
+    const size_t *onm[SH_FOUR] = {0}; size_t oln[SH_FOUR] = {0}, max_r = SH_SIXTEEN << 1;
+    for (size_t i = 0; i < n_ex; i++) {
+        const CallForest *cf = fs[i]; const size_t *bf = bufs[i]; const CallFrame *rf = &cf->frame[cf->root]; if (!rf->n_outs || rf->outs[0].len != 1 || bf[rf->outs[0].off] >= lim) return false;
+        if (!seen[bf[rf->outs[0].off]]) seen[bf[rf->outs[0].off]] = true, R++;
+        for (size_t f = 0; f < cf->n_frames; f++) {
+            const CallFrame *fr = &cf->frame[f]; if (fr->n_args != SH_TWO) return false; bool fd = false; for (size_t k = 0; k < no && !fd; k++) fd = sh_span_eq(onm[k], oln[k], bf + fr->op.off, fr->op.len);
+            if (!fd) { if (no >= SH_FOUR) return false; onm[no] = bf + fr->op.off, oln[no++] = fr->op.len; }
+            for (size_t a = 0; a < SH_TWO; a++) if (fr->arg_frame[a] == NONE) {
+                if (fr->args[a].len != 1 || bf[fr->args[a].off] >= lim) return false;
+                if (!seen[bf[fr->args[a].off]]) seen[bf[fr->args[a].off]] = true, R++; }
+        }
+    }
+    if (!no || R < SH_TWO || R > max_r) return false; size_t ps[SH_EIGHT], np = 0, rem = R;
+    for (size_t d = SH_TWO; d <= rem && np < SH_EIGHT; d++) if (!(rem % d)) { ps[np++] = d, rem /= d; if (!(rem % d)) return false; }
+    if (rem != 1 || !np) return false; size_t *asym = nought(R, sizeof *asym), *s2i = nought(K, sizeof *s2i), *val = nought(R, sizeof *val), ai = 0;
+    for (size_t s = 0; s < K; s++) s2i[s] = NONE; for (size_t s = 0; s < lim; s++) if (seen[s]) s2i[s] = ai, asym[ai++] = s;
+    size_t *mat = nought(n_ex * R, sizeof *mat), n_masks = (size_t)1 << no, best_m = NONE;
+    for (size_t mask = 0; mask < n_masks && best_m == NONE; mask++) {
+        memset(mat, 0, n_ex * R * sizeof *mat);
+        for (size_t r = 0; r < n_ex; r++) {
+            size_t *row = mat + r * R, oi = s2i[bufs[r][fs[r]->frame[fs[r]->root].outs[0].off]]; accum_nest_cf(fs[r], fs[r]->root, bufs[r], 1, row, R, s2i, onm, oln, no, mask); row[oi] = (row[oi] + R - 1) % R;
+        }
+        size_t **sols[SH_EIGHT], ns[SH_EIGHT] = {0}; bool all_p = true;
+        for (size_t q = 0; q < np; q++) {
+            sols[q] = nought(SH_BYTE, sizeof *sols[q]);
+            if (all_p) { ns[q] = modp_bal_sols(n_ex, R, mat, ps[q], sols[q], SH_BYTE); if (!ns[q]) all_p = false; }
+        }
+        if (all_p && crt_pick_bij(np, ps, ns, sols, R, val)) best_m = mask;
+        for (size_t q = 0; q < np; q++) { for (size_t k = 0; k < ns[q]; k++) free(sols[q][k]); free(sols[q]); }
+    }
+    free(mat);
+    if (best_m == NONE) { free(asym), free(s2i), free(val); return false; }
+    size_t aid = register_alpha(b, R, asym, val, K, NONE, false, 1, se->rings);
+    for (size_t k = 0; k < no; k++) {
+        AluKind ak = ((best_m >> k) & 1) ? ALU_SUB : ALU_ADD; b->ops = room_for(b->ops, &b->ops_cap, b->n_ops + 1, sizeof *b->ops); size_t oid = b->n_ops++;
+        b->ops[oid] = (CodecOpMap){.codec_id = cid, .op_name = sh_dup_words(onm[k], oln[k]), .op_len = oln[k],
+                                   .canon_id = NONE, .alpha_id = aid, .mod_m = R, .kind = ak, .comp1 = NONE, .comp2 = NONE, .support = n_ex};
+        (void)sh_canon_register_or_merge(se, oid); }
+    sh_measure_smith(&se->tel, R), free(asym), free(s2i), free(val); return true; }
+static bool tbl_latin_ok(const size_t *t, size_t R) {
+    for (size_t i = 0; i < R; i++) {
+        bool rs[SH_SIXTEEN] = {0}, cs[SH_SIXTEEN] = {0};
+        for (size_t j = 0; j < R; j++) {
+            size_t rv = t[i * R + j], cv = t[j * R + i];
+            if (rv != NONE) { if (rv >= R || rs[rv]) return false; rs[rv] = true; }
+            if (cv != NONE) { if (cv >= R || cs[cv]) return false; cs[cv] = true; }
+        }
+    }
+    return true; }
+static bool tbl_set_chk(size_t *t, size_t R, size_t i, size_t j, size_t v, bool *ch) {
+    if (v >= R) return false;
+    if (t[i * R + j] != NONE) return t[i * R + j] == v; t[i * R + j] = v, *ch = true; return true;
+}
+static bool complete_group_tbl(size_t *t, size_t R) {
+    if (R < SH_TWO || R > SH_SIXTEEN || !tbl_latin_ok(t, R)) return false; bool ch = true;
+    while (ch) {
+        ch = false;
+        for (size_t i = 0; i < R; i++) {
+            size_t mr = NONE, mc = NONE, nr = 0, nc = 0, xr = 0, xc = 0, ur = 0, uc = 0;
+            for (size_t j = 0; j < R; j++) {
+                if (t[i * R + j] == NONE) nr++, mr = j; else ur |= (size_t)1 << t[i * R + j]; if (t[j * R + i] == NONE) nc++, mc = j; else uc |= (size_t)1 << t[j * R + i];
+            }
+            if (nr == 1) { for (size_t v = 0; v < R; v++) if (!(ur & ((size_t)1 << v))) xr = v; if (!tbl_set_chk(t, R, i, mr, xr, &ch)) return false; }
+            if (nc == 1) { for (size_t v = 0; v < R; v++) if (!(uc & ((size_t)1 << v))) xc = v; if (!tbl_set_chk(t, R, mc, i, xc, &ch)) return false; }
+        }
+        size_t e = sh_table_identity(t, R);
+        if (e != NONE) {
+            for (size_t a = 0; a < R; a++) if (!tbl_set_chk(t, R, a, e, a, &ch) || !tbl_set_chk(t, R, e, a, a, &ch)) return false;
+            for (size_t a = 0; a < R; a++) for (size_t b = 0; b < R; b++) if (t[a * R + b] == e && !tbl_set_chk(t, R, b, a, e, &ch)) return false; }
+        for (size_t a = 0; a < R; a++) for (size_t b = 0; b < R; b++) {
+            size_t ab = t[a * R + b];
+            for (size_t c = 0; c < R; c++) {
+                size_t bc = t[b * R + c];
+                if (ab != NONE && bc != NONE) {
+                    size_t l = t[ab * R + c], r = t[a * R + bc]; if (l != NONE && r != NONE && l != r) return false;
+                    if (l != NONE && r == NONE && !tbl_set_chk(t, R, a, bc, l, &ch)) return false;
+                    if (r != NONE && l == NONE && !tbl_set_chk(t, R, ab, c, r, &ch)) return false; }
+                if (ab != NONE && t[ab * R + c] != NONE && bc == NONE) {
+                    size_t tg = t[ab * R + c], xh = NONE, hx = 0; for (size_t x = 0; x < R; x++) if (t[a * R + x] == tg) xh = x, hx++;
+                    if (hx == 1 && !tbl_set_chk(t, R, b, c, xh, &ch)) return false; }
+                if (bc != NONE && t[a * R + bc] != NONE && ab == NONE) {
+                    size_t tg = t[a * R + bc], xh = NONE, hx = 0; for (size_t x = 0; x < R; x++) if (t[x * R + c] == tg) xh = x, hx++;
+                    if (hx == 1 && !tbl_set_chk(t, R, a, b, xh, &ch)) return false; }
+            }
+        }
+        if (!tbl_latin_ok(t, R)) return false; }
+    return true; }
+size_t sh_solve_cayley_op(ShapeEngine *se, const CallForest *const *fs, const size_t *const *bufs, size_t n_ex, size_t K, Actions *act_out, size_t **tbl_out, size_t *order_out) {
+    ShapeBody *b = se->body; if (tbl_out) *tbl_out = NULL; if (n_ex < SH_MIN_SUP || !K) return NONE;
+    size_t asym[SH_SIXTEEN], *s2i = NULL, *tbl = NULL; size_t R = collect_single_tbl(fs, bufs, n_ex, K, asym, &s2i, &tbl, NULL, SH_SIXTEEN); if (!R) return NONE;
+    size_t *comp = sh_dup_words(tbl, R * R); bool grp = complete_group_tbl(comp, R); if (grp) memcpy(tbl, comp, R * R * sizeof *tbl);
+    free(comp); size_t aid = NONE;
+    for (size_t i = 0; i < b->n_alpha && aid == NONE; i++) {
+        const AlphaChart *ea = &b->alpha[i]; if (ea->alpha_len == R && sh_span_eq(ea->sym, R, asym, R)) aid = i;
+    }
+    if (aid == NONE) {
+        size_t *vals = nought(R, sizeof *vals); for (size_t q = 0; q < R; q++) vals[q] = q;
+        aid = register_alpha(b, R, asym, vals, K, NONE, false, 1, se->rings); b->alpha[aid].has_ring = false, b->alpha[aid].id_idx = sh_table_identity(tbl, R); free(vals);
+    }
+    const AlphaChart *ac = &b->alpha[aid]; size_t *ctbl = nought(R * R, sizeof *ctbl); for (size_t q = 0; q < R * R; q++) ctbl[q] = NONE;
+    actions_init(act_out, SH_TWO, R); size_t obs = 0;
+    for (size_t ia = 0; ia < R; ia++) for (size_t ib = 0; ib < R; ib++) {
+        size_t ic = tbl[ia * R + ib]; if (ic == NONE) continue; size_t xa = ac->sym_to_idx[asym[ia]], xb = ac->sym_to_idx[asym[ib]], xc = ac->sym_to_idx[asym[ic]];
+        size_t x[SH_TWO] = {xa, xb};
+        ctbl[xa * R + xb] = xc, (void)actions_read(act_out, x, xc), obs++; }
+    free(s2i), free(tbl);
+    if (obs >= SH_MIN_SUP && !act_out->ambiguous && (grp || (act_out->tested >= SH_MIN_SUP && act_out->right == act_out->tested))) {
+        if (tbl_out) *tbl_out = ctbl; else free(ctbl); if (order_out) *order_out = R;
+        return aid; }
+    free(ctbl), actions_free(act_out); return NONE; }
+size_t sh_solve_positional_chart(ShapeEngine *se, const CallForest *const *fs, const size_t *const *bufs, size_t n_ex, size_t K, bool *is_sub_out, bool *is_mul_out) {
+    if (is_sub_out) *is_sub_out = false; if (is_mul_out) *is_mul_out = false; ShapeBody *b = se->body;
     if (n_ex < SH_MIN_CARRY_EQ || !K) return NONE;
     for (size_t ai = 0; ai < b->n_alpha; ai++) {
-        AlphaChart *ac = &b->alpha[ai];
-        if (!ac->has_ring) continue;
+        AlphaChart *ac = &b->alpha[ai]; if (!ac->has_ring) continue;
         bool carry = false; size_t md = 1;
         if (verify_pos_ex(ac, fs, bufs, n_ex, false, &carry, &md)) { if (carry) ac->has_carry_cocycle = true; if (md > ac->max_digits) ac->max_digits = md; return ai; }
         if (verify_pos_ex(ac, fs, bufs, n_ex, true, &carry, &md)) { if (is_sub_out) *is_sub_out = true; if (carry) ac->has_carry_cocycle = true; if (md > ac->max_digits) ac->max_digits = md; return ai; }
@@ -261,16 +411,12 @@ size_t sh_solve_positional_chart(ShapeEngine *se, const CallForest *const *fs, c
             const CallFrame *rf = &fs[i]->frame[fs[i]->root];
             if (rf->n_args != SH_TWO || !rf->n_outs) { mul_ok = false; break; }
             Count va = {0}, vb = {0}, vc = {0}, pr = {0}; bool na = false, nb = false, nc = false;
-            bool ok = sh_parse_int_chart(ac, bufs[i] + rf->args[0].off, rf->args[0].len, &va, &na) &&
-                      sh_parse_int_chart(ac, bufs[i] + rf->args[1].off, rf->args[1].len, &vb, &nb) &&
+            bool ok = sh_parse_int_chart(ac, bufs[i] + rf->args[0].off, rf->args[0].len, &va, &na) && sh_parse_int_chart(ac, bufs[i] + rf->args[1].off, rf->args[1].len, &vb, &nb) &&
                       sh_parse_int_chart(ac, bufs[i] + rf->outs[0].off, rf->outs[0].len, &vc, &nc);
             if (ok) {
-                count_multiply(&pr, &va, &vb);
-                bool xn = na ? !nb : nb, s_ok = !pr.n || (xn == nc);
-                ok = s_ok && count_order(&pr, &vc) == SAME;
+                count_multiply(&pr, &va, &vb); bool xn = (na != nb), s_ok = !pr.n || (xn == nc); ok = s_ok && count_order(&pr, &vc) == SAME;
             }
-            count_free(&va), count_free(&vb), count_free(&vc), count_free(&pr), mul_ok = ok;
-        }
+            count_free(&va), count_free(&vb), count_free(&vc), count_free(&pr), mul_ok = ok; }
         if (mul_ok) { if (is_mul_out) *is_mul_out = true; return ai; }
     }
     bool seen[SH_BYTE] = {0}, lo[SH_BYTE] = {0}, nlo[SH_BYTE] = {0};
@@ -280,91 +426,60 @@ size_t sh_solve_positional_chart(ShapeEngine *se, const CallForest *const *fs, c
         for (size_t p = 0; p < SH_THREE; p++) {
             BcSpan sp = p < SH_TWO ? rf->args[p] : rf->outs[0];
             for (size_t j = 0; j < sp.len; j++) {
-                size_t sy = bf[sp.off + j]; if (sy >= lim) return NONE;
-                if (!seen[sy]) seen[sy] = true, R_all++;
-                if (!j && sp.len > 1) lo[sy] = true; else nlo[sy] = true;
-            }
+                size_t sy = bf[sp.off + j]; if (sy >= lim) return NONE; if (!seen[sy]) seen[sy] = true, R_all++;
+                if (!j && sp.len > 1) lo[sy] = true; else nlo[sy] = true; }
         }
     }
     if (R_all < SH_TWO || R_all > (SH_SIXTEEN << 1)) return NONE;
     for (size_t s = 0; s < lim; s++) if (lo[s] && !nlo[s]) { turn = s; break; }
-    size_t R = turn != NONE ? R_all - 1 : R_all;
-    if (R < SH_TWO) return NONE;
-    size_t *asym = nought(R, sizeof *asym), *s2i = nought(K, sizeof *s2i), *vals = nought(R, sizeof *vals), ai = 0;
-    for (size_t s = 0; s < K; s++) s2i[s] = NONE;
+    size_t R = turn != NONE ? R_all - 1 : R_all; if (R < SH_TWO) return NONE;
+    size_t *asym = nought(R, sizeof *asym), *s2i = nought(K, sizeof *s2i), *vals = nought(R, sizeof *vals), ai = 0; for (size_t s = 0; s < K; s++) s2i[s] = NONE;
     for (size_t s = 0; s < lim; s++) if (seen[s] && s != turn) s2i[s] = ai, asym[ai++] = s;
-    bool ok_a = solve_pos_m61(R, R, turn, asym, s2i, K, fs, bufs, n_ex, false, vals);
-    bool ok_s = !ok_a && solve_pos_m61(R, R, turn, asym, s2i, K, fs, bufs, n_ex, true, vals);
-    size_t aid = NONE;
+    bool ok_a = solve_pos_m61(R, R, turn, asym, s2i, K, fs, bufs, n_ex, false, vals); bool ok_s = !ok_a && solve_pos_m61(R, R, turn, asym, s2i, K, fs, bufs, n_ex, true, vals); size_t aid = NONE;
     if (ok_a || ok_s) {
-        if (is_sub_out) *is_sub_out = ok_s;
-        bool carry = false; size_t md = 1;
+        if (is_sub_out) *is_sub_out = ok_s; bool carry = false; size_t md = 1;
         AlphaChart tmp = {.alpha_len = R, .sym = asym, .val = vals, .turn_sym = turn, .carry_base = R};
-        tmp.inv = nought(R, sizeof *tmp.inv), tmp.sym_to_val = nought(K, sizeof *tmp.sym_to_val);
-        for (size_t s = 0; s < K; s++) tmp.sym_to_val[s] = NONE;
-        for (size_t d = 0; d < R; d++) tmp.inv[vals[d]] = asym[d], tmp.sym_to_val[asym[d]] = vals[d];
-        (void)verify_pos_ex(&tmp, fs, bufs, n_ex, ok_s, &carry, &md);
-        free(tmp.inv), free(tmp.sym_to_val);
-        aid = register_alpha(b, R, asym, vals, K, turn, carry, md, se->rings);
-    }
-    free(asym), free(s2i), free(vals);
-    return aid;
-}
+        tmp.inv = nought(R, sizeof *tmp.inv), tmp.sym_to_val = nought(K, sizeof *tmp.sym_to_val); for (size_t s = 0; s < K; s++) tmp.sym_to_val[s] = NONE;
+        for (size_t d = 0; d < R; d++) tmp.inv[vals[d]] = asym[d], tmp.sym_to_val[asym[d]] = vals[d]; (void)verify_pos_ex(&tmp, fs, bufs, n_ex, ok_s, &carry, &md); free(tmp.inv), free(tmp.sym_to_val);
+        aid = register_alpha(b, R, asym, vals, K, turn, carry, md, se->rings); }
+    free(asym), free(s2i), free(vals); return aid; }
 void sh_measure_sq_defect(ShapeTelemetry *tel, const AlphaChart *ac, const size_t *tbl, size_t R, bool cyclic) {
-    if (!tel || !ac || !tbl || R < SH_TWO || R > (SH_SIXTEEN << 1)) return;
-    size_t st = 0, sn = 0;
+    if (!tel || !ac || !tbl || R < SH_TWO || R > (SH_SIXTEEN << 1)) return; size_t st = 0, sn = 0;
     for (size_t a1 = 0; a1 < R; a1++) for (size_t a2 = a1 + 1; a2 < R; a2++)
         for (size_t b1 = 0; b1 < R; b1++) for (size_t b2 = b1 + 1; b2 < R; b2++) {
-            size_t c11 = tbl[a1 * R + b1], c12 = tbl[a1 * R + b2], c21 = tbl[a2 * R + b1], c22 = tbl[a2 * R + b2];
-            if (c11 == NONE || c12 == NONE || c21 == NONE || c22 == NONE) continue;
-            size_t v11 = ac->val[c11], v12 = ac->val[c12], v21 = ac->val[c21], v22 = ac->val[c22];
-            bool z = cyclic ? (sh_bp_add_mod(v11, v22, R) == sh_bp_add_mod(v12, v21, R)) : (v11 + v22 == v12 + v21);
-            st++; if (!z) sn++;
-        }
+            size_t c11 = tbl[a1 * R + b1], c12 = tbl[a1 * R + b2], c21 = tbl[a2 * R + b1], c22 = tbl[a2 * R + b2]; if (c11 == NONE || c12 == NONE || c21 == NONE || c22 == NONE) continue;
+            size_t v11 = ac->val[c11], v12 = ac->val[c12], v21 = ac->val[c21], v22 = ac->val[c22]; bool z = cyclic ? (sh_bp_add_mod(v11, v22, R) == sh_bp_add_mod(v12, v21, R)) : (v11 + v22 == v12 + v21);
+            st++; if (!z) sn++; }
     if (st) {
-        tel->sq_total += st, tel->sq_nonzero += sn;
-        tel->sq_defect_q16 = (size_t)(((FieldWide)tel->sq_nonzero << HOLD_FRACTION) / tel->sq_total);
-        if (tel->sq_total >= SH_FOUR && !tel->sq_nonzero) tel->grok_closed = true;
-    }
+        tel->sq_total += st, tel->sq_nonzero += sn; tel->sq_defect_q16 = (size_t)(((FieldWide)tel->sq_nonzero << HOLD_FRACTION) / tel->sq_total);
+        if (tel->sq_total >= SH_FOUR && !tel->sq_nonzero) tel->grok_closed = true; }
 }
 void sh_measure_smith(ShapeTelemetry *tel, size_t base) {
     if (!tel || base < SH_TWO) return;
     size_t mat[1] = {base}, g = smith_minor_gcd(1, 1, mat, NULL, SH_FOUR);
-    tel->smith_rank_p[0] = modp_rank_dense(1, 1, mat, NULL, SH_TWO);
-    tel->smith_rank_p[1] = modp_rank_dense(1, 1, mat, NULL, SH_THREE);
-    tel->smith_rank_p[SH_TWO] = modp_rank_dense(1, 1, mat, NULL, SH_FIVE);
-    tel->smith_minor_gcd = tel->smith_minor_gcd ? smith_gcd(tel->smith_minor_gcd, g) : g;
-}
+    tel->smith_rank_p[0] = modp_rank_dense(1, 1, mat, NULL, SH_TWO); tel->smith_rank_p[1] = modp_rank_dense(1, 1, mat, NULL, SH_THREE);
+    tel->smith_rank_p[SH_TWO] = modp_rank_dense(1, 1, mat, NULL, SH_FIVE); tel->smith_minor_gcd = tel->smith_minor_gcd ? smith_gcd(tel->smith_minor_gcd, g) : g; }
 void sh_measure_wiggle_ops(ShapeEngine *se) {
     ShapeBody *b = se->body; size_t sep = 0;
     for (size_t i = 0; i < b->n_ops; i++) {
-        CodecOpMap *oi = &b->ops[i];
-        if (oi->kind == ALU_NONE) continue;
-        size_t R = b->alpha[oi->alpha_id].alpha_len, cy = 0, cn = 0;
-        if (R < SH_TWO) continue;
+        CodecOpMap *oi = &b->ops[i]; if (oi->kind == ALU_NONE) continue;
+        size_t R = b->alpha[oi->alpha_id].alpha_len, cy = 0, cn = 0; if (R < SH_TWO) continue;
         for (size_t a = 0; a < R && a < SH_SIXTEEN; a++) for (size_t c = a + 1; c < R && c < SH_SIXTEEN; c++) {
-            size_t r1 = sh_eval_any_op(b, i, a, c), r2 = sh_eval_any_op(b, i, c, a);
-            if (r1 == NONE || r2 == NONE) continue;
-            if (r1 == r2) cy++; else cn++;
-        }
+            size_t r1 = sh_eval_any_op(b, i, a, c), r2 = sh_eval_any_op(b, i, c, a); if (r1 == NONE || r2 == NONE) continue;
+            if (r1 == r2) cy++; else cn++; }
         WiggleSig ws = {.comm_tested = (cy + cn) > 0, .is_commutative = cy > 0 && !cn};
         if (cn) ws.non_abelian = true, ws.n_commutators += cn, sep++;
         for (size_t j = i + 1; j < b->n_ops; j++) if (b->ops[j].alpha_id == oi->alpha_id && b->ops[j].kind != ALU_NONE) {
             bool hit = false;
             for (size_t x = 0; x < R && x < SH_EIGHT && !hit; x++) for (size_t y = 0; y < R && y < SH_EIGHT && !hit; y++) {
-                size_t f = sh_eval_any_op(b, i, x, y), g = sh_eval_any_op(b, j, x, y);
-                if (f == NONE || g == NONE) continue;
-                size_t gf = sh_eval_any_op(b, j, f, y), fg = sh_eval_any_op(b, i, g, y);
-                if (gf != NONE && fg != NONE && gf != fg) ws.non_abelian = true, ws.n_commutators++, sep++, hit = true;
+                size_t f = sh_eval_any_op(b, i, x, y), g = sh_eval_any_op(b, j, x, y); if (f == NONE || g == NONE) continue;
+                size_t gf = sh_eval_any_op(b, j, f, y), fg = sh_eval_any_op(b, i, g, y); if (gf != NONE && fg != NONE && gf != fg) ws.non_abelian = true, ws.n_commutators++, sep++, hit = true;
             }
         }
         if (oi->canon_id != NONE && oi->canon_id < b->n_canon) {
-            CanonLaw *cl = &b->canon[oi->canon_id];
-            if (ws.comm_tested) cl->wiggle.comm_tested = true;
-            cl->wiggle.is_commutative = cl->wiggle.comm_tested && !ws.non_abelian && cl->wiggle.is_commutative;
-            if (ws.non_abelian) cl->wiggle.non_abelian = true;
-            cl->wiggle.n_commutators += ws.n_commutators;
-        }
+            CanonLaw *cl = &b->canon[oi->canon_id]; if (ws.comm_tested) cl->wiggle.comm_tested = true;
+            cl->wiggle.is_commutative = cl->wiggle.comm_tested && !ws.non_abelian && cl->wiggle.is_commutative; if (ws.non_abelian) cl->wiggle.non_abelian = true;
+            cl->wiggle.n_commutators += ws.n_commutators; }
     }
     se->tel.wiggles_separated += sep;
 }
@@ -375,14 +490,16 @@ static ShapeKind sk_of(AluKind ak) {
     return ak == ALU_ACTION ? SHAPE_CAYLEY_PERM : SHAPE_NONE;
 }
 size_t sh_canon_register_or_merge(ShapeEngine *se, size_t op_id) {
-    ShapeBody *b = se->body; CodecOpMap *op = &b->ops[op_id];
-    const AlphaChart *ac = &b->alpha[op->alpha_id]; ShapeKind sk = sk_of(op->kind);
+    ShapeBody *b = se->body; CodecOpMap *op = &b->ops[op_id]; const AlphaChart *ac = &b->alpha[op->alpha_id]; ShapeKind sk = sk_of(op->kind);
     if (sk == SHAPE_NONE) return NONE;
-    bool sig = ac->turn_sym != NONE;
+    bool sig = ac->turn_sym != NONE, has_other = false;
+    for (size_t ci = 0; ci < b->n_canon && !has_other; ci++)
+        for (size_t q = 0; q < b->n_ops && !has_other; q++)
+            if (q != op_id && b->ops[q].canon_id == ci && b->ops[q].codec_id != op->codec_id) has_other = true;
+    if (has_other) se->tel.n_equiv_probes++;
     for (size_t ci = 0; ci < b->n_canon; ci++) {
-        CanonLaw *cl = &b->canon[ci]; se->tel.n_equiv_probes++;
-        bool cl_sig = cl->turn_sym != NONE;
-        if (cl->kind != sk || cl->alu_kind != op->kind || cl->base != ac->alpha_len || cl_sig != sig) continue;
+        CanonLaw *cl = &b->canon[ci]; bool cl_sig = cl->turn_sym != NONE;
+        if (cl->kind != sk || cl->alu_kind != op->kind || cl->base != ac->alpha_len || cl->mod_m != op->mod_m || cl_sig != sig) continue;
         const AlphaChart *ca = &b->alpha[cl->alpha_id]; size_t R = ac->alpha_len; bool exact = (ca->alpha_len == R);
         if (exact && op->kind == ALU_ACTION && op->act_ok) {
             size_t ref = NONE;
@@ -394,39 +511,42 @@ size_t sh_canon_register_or_merge(ShapeEngine *se, size_t op_id) {
             }
         }
         if (!exact) continue;
-        op->canon_id = ci, op->pi_len = R;
-        free(op->pi_to_canon), free(op->pi_from_canon);
+        op->canon_id = ci, op->pi_len = R; free(op->pi_to_canon), free(op->pi_from_canon);
         op->pi_to_canon = nought(R, sizeof *op->pi_to_canon), op->pi_from_canon = nought(R, sizeof *op->pi_from_canon);
         for (size_t v = 0; v < R; v++) op->pi_to_canon[v] = ca->inv[v], op->pi_from_canon[v] = ac->inv[v];
         cl->support += op->support; if (ac->has_carry_cocycle) cl->has_carry_cocycle = true;
-        se->tel.n_merged_pairs++;
-        se->tel.shape_id_match_q16 = (size_t)(((FieldWide)se->tel.n_merged_pairs << HOLD_FRACTION) / se->tel.n_equiv_probes);
+        if (has_other) {
+            se->tel.n_merged_pairs++; se->tel.shape_id_match_q16 = (size_t)(((FieldWide)se->tel.n_merged_pairs << HOLD_FRACTION) / se->tel.n_equiv_probes);
+        }
         return ci;
     }
-    b->canon = room_for(b->canon, &b->canon_cap, b->n_canon + 1, sizeof *b->canon);
-    size_t cid = b->n_canon++;
+    b->canon = room_for(b->canon, &b->canon_cap, b->n_canon + 1, sizeof *b->canon); size_t cid = b->n_canon++;
     b->canon[cid] = (CanonLaw){.canon_id = cid, .kind = sk, .alu_kind = op->kind, .alpha_id = op->alpha_id, .base = ac->alpha_len,
-                               .turn_sym = ac->turn_sym, .has_carry_cocycle = ac->has_carry_cocycle, .is_echo = op->is_echo, .support = op->support,
+                               .mod_m = op->mod_m, .turn_sym = ac->turn_sym, .has_carry_cocycle = ac->has_carry_cocycle, .is_echo = op->is_echo, .support = op->support,
                                .wiggle = {.comm_tested = true, .is_commutative = (op->kind == ALU_ADD || op->kind == ALU_MUL || op->kind == ALU_XOR)}};
-    op->canon_id = cid, se->tel.n_canon_laws = b->n_canon;
-    return cid;
+    op->canon_id = cid, se->tel.n_canon_laws = b->n_canon; return cid;
 }
-bool sh_try_bridge_transfer(ShapeEngine *se, size_t cid, const size_t *onm, size_t ol,
-                            const CallForest *const *fs, const size_t *const *bufs, size_t n_ex) {
+bool sh_try_bridge_transfer(ShapeEngine *se, size_t cid, const size_t *onm, size_t ol, const CallForest *const *fs, const size_t *const *bufs, size_t n_ex) {
     ShapeBody *b = se->body;
-    if (n_ex < SH_TWO || !b->n_canon) return false;
-    for (size_t ci = 0; ci < b->n_canon; ci++) {
+    if (!n_ex || !b->n_canon) return false;
+    bool single_d = true;
+    for (size_t i = 0; i < n_ex && single_d; i++) {
+        const CallFrame *rf = &fs[i]->frame[fs[i]->root];
+        if (rf->args[0].len != 1 || rf->args[1].len != 1 || rf->outs[0].len != 1) single_d = false;
+    }
+    for (size_t pass = 0; pass < SH_TWO; pass++) for (size_t ci = 0; ci < b->n_canon; ci++) {
         const CanonLaw *cl = &b->canon[ci];
         if (cl->kind != SHAPE_RING_LINEAR) continue;
-        if (verify_pos_ex(&b->alpha[cl->alpha_id], fs, bufs, n_ex, cl->alu_kind == ALU_SUB, NULL, NULL)) {
-            b->ops = room_for(b->ops, &b->ops_cap, b->n_ops + 1, sizeof *b->ops);
-            b->ops[b->n_ops++] = (CodecOpMap){.codec_id = cid, .op_name = sh_dup_words(onm, ol), .op_len = ol,
-                                              .canon_id = ci, .alpha_id = cl->alpha_id, .kind = cl->alu_kind,
-                                              .comp1 = NONE, .comp2 = NONE, .support = n_ex};
-            b->canon[ci].support += n_ex, se->tel.n_equiv_probes++, se->tel.n_merged_pairs++;
-            se->tel.shape_id_match_q16 = (size_t)(((FieldWide)se->tel.n_merged_pairs << HOLD_FRACTION) / se->tel.n_equiv_probes);
-            return true;
-        }
+        if (single_d && !pass && !cl->mod_m) continue;
+        if (pass && cl->mod_m) continue;
+        bool ok = cl->mod_m ? sh_verify_mod_ex(&b->alpha[cl->alpha_id], fs, bufs, n_ex, cl->alu_kind == ALU_SUB, cl->mod_m)
+                            : verify_pos_ex(&b->alpha[cl->alpha_id], fs, bufs, n_ex, cl->alu_kind == ALU_SUB, NULL, NULL);
+        if (!ok) continue;
+        b->ops = room_for(b->ops, &b->ops_cap, b->n_ops + 1, sizeof *b->ops);
+        b->ops[b->n_ops++] = (CodecOpMap){.codec_id = cid, .op_name = sh_dup_words(onm, ol), .op_len = ol, .canon_id = ci, .alpha_id = cl->alpha_id, .mod_m = cl->mod_m, .kind = cl->alu_kind,
+                                          .comp1 = NONE, .comp2 = NONE, .support = n_ex};
+        b->canon[ci].support += n_ex, se->tel.n_equiv_probes++, se->tel.n_merged_pairs++; se->tel.shape_id_match_q16 = (size_t)(((FieldWide)se->tel.n_merged_pairs << HOLD_FRACTION) / se->tel.n_equiv_probes);
+        return true;
     }
     return false;
 }

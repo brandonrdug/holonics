@@ -56,16 +56,20 @@ typedef struct {
     bool has_ring, has_xor_only, has_carry_cocycle, from_rings;
 } AlphaChart;
 typedef struct {
-    size_t canon_id, alpha_id, base, turn_sym, support;
+    size_t canon_id, alpha_id, base, mod_m, turn_sym, support;
     ShapeKind kind; AluKind alu_kind;
     bool has_carry_cocycle, is_echo;
     WiggleSig wiggle; Tube ev;
 } CanonLaw;
 typedef struct {
-    size_t codec_id, *op_name, op_len, canon_id, alpha_id, comp1, comp2, *pi_to_canon, *pi_from_canon, pi_len, support;
+    size_t codec_id, *op_name, op_len, canon_id, alpha_id, mod_m, comp1, comp2, *pi_to_canon, *pi_from_canon, pi_len, support, *tbl, tbl_r;
     AluKind kind; bool is_echo, rel_ok, act_ok;
     Tube ev; Relation rel; Actions act;
 } CodecOpMap;
+typedef struct {
+    size_t *fname, fn_len, *p0, p0_len, *p1, p1_len, *body_buf, body_len, codec_id;
+    CallForest body;
+} DefLaw;
 typedef struct { size_t kind, out_s, in_s, sel1_s, sel2_s, width; bool split_sel; } PermLaw;
 typedef struct { size_t out_s, op_s, a_s, b_s, dst_s, arg1_s, arg2_s, a_src_s, b_src_s, alpha_id, fixed_comp, fixed_op, support; bool has_fixed_op, is_composed; } AluBinding;
 typedef struct {
@@ -77,7 +81,7 @@ typedef struct { size_t kind, arg_idx, *bytes, len; } TmplPiece;
 typedef struct { size_t *op, op_len; TmplPiece *tail; size_t n_tail; } TmplBranch;
 typedef struct { bool *is_arg, *is_op; size_t **lit, *lit_len, n_pfx, op_idx, *arg_pos, n_args; TmplBranch *br; size_t n_br, br_cap; } TemplateLaw;
 enum : size_t { TMPL_LIT = 0, TMPL_ARG = 1 };
-typedef struct { size_t *bytes, len, *prev_bytes, prev_len, rec_sep, tok_sep; } RawCallRec;
+typedef struct { size_t *bytes, len, *prev_bytes, prev_len, *prev2_bytes, prev2_len, rec_sep, tok_sep; } RawCallRec;
 
 typedef struct ShapeBody {
     BoundaryCodec bc;
@@ -96,6 +100,7 @@ typedef struct ShapeBody {
     AlphaChart *alpha; size_t n_alpha, alpha_cap;
     CanonLaw *canon; size_t n_canon, canon_cap;
     CodecOpMap *ops; size_t n_ops, ops_cap;
+    DefLaw *defs; size_t n_defs, defs_cap;
     RawCallRec *calls; size_t n_calls, calls_cap;
     Prerequisites guard_law; Recent guard_recent; size_t prev_op_hash;
     Block bp_eq[CHAR_BIT], bp_ne[CHAR_BIT], bp_x_eq[CHAR_BIT], bp_x_ne[CHAR_BIT], bp_nib_hit[SH_TWO], bp_nib_miss[SH_TWO];
@@ -122,7 +127,7 @@ static inline size_t sh_hash_span(const size_t *a, size_t n) { size_t h = 1; for
 static inline size_t *sh_pl_buf(ShapePlace *pl) { return pl->buf ? pl->buf : pl->ibuf; }
 static inline const size_t *sh_pl_cbuf(const ShapePlace *pl) { return pl->buf ? pl->buf : pl->ibuf; }
 
-void sh_alpha_free(AlphaChart *ac); void sh_canon_free(CanonLaw *cl); void sh_op_free(CodecOpMap *op);
+void sh_alpha_free(AlphaChart *ac); void sh_canon_free(CanonLaw *cl); void sh_op_free(CodecOpMap *op); void sh_def_free(DefLaw *dl);
 size_t sh_bp_add_mod(size_t a, size_t b, size_t mod); size_t sh_bp_sub_mod(size_t a, size_t b, size_t mod); size_t sh_bp_xor(size_t a, size_t b);
 size_t sh_table_identity(const size_t *tbl, size_t R);
 bool sh_try_cyclic_chart(const size_t *tbl, size_t R, size_t e, size_t g, size_t *val);
@@ -132,6 +137,11 @@ size_t sh_verify_sub_chart(const size_t *tbl, size_t R, const size_t *val);
 size_t sh_chart_seed_rings(AlphaChart *ac, const Rings *r);
 size_t sh_solve_positional_chart(ShapeEngine *se, const CallForest *const *forests, const size_t *const *bufs, size_t n_ex,
                                  size_t K, bool *is_sub_out, bool *is_mul_out);
+bool sh_verify_mod_ex(const AlphaChart *ac, const CallForest *const *fs, const size_t *const *bufs, size_t n_ex, bool is_sub, size_t mod_m);
+size_t sh_solve_mod_chart(ShapeEngine *se, const CallForest *const *fs, const size_t *const *bufs, size_t n_ex,
+                          size_t K, bool *is_sub_out, size_t *mod_out);
+bool sh_solve_nested_mod(ShapeEngine *se, size_t cid, const CallForest *const *fs, const size_t *const *bufs, size_t n_ex, size_t K);
+size_t sh_solve_cayley_op(ShapeEngine *se, const CallForest *const *fs, const size_t *const *bufs, size_t n_ex, size_t K, Actions *act_out, size_t **tbl_out, size_t *order_out);
 bool sh_parse_int_chart(const AlphaChart *ac, const size_t *s, size_t len, Count *mag_out, bool *neg_out);
 size_t sh_format_int_chart(const AlphaChart *ac, const Count *mag, bool neg, size_t *out, size_t cap);
 void sh_measure_sq_defect(ShapeTelemetry *tel, const AlphaChart *ac, const size_t *tbl, size_t R, bool cyclic);
