@@ -238,6 +238,10 @@ typedef struct Rings {
                                   * lost their styles, 478 named against 489) */
 } Rings;
 
+void ring_io_words(Io *io, size_t **at, size_t n, size_t *cap);
+void ring_io_atomic(Io *io, _Atomic(size_t) *x);
+size_t ring_said(Factorials *f, const size_t *count, size_t kinds);
+
 void rings_init(Rings *r, size_t kinds, Simplex *mouth, Card *card); /* card NULL: the processor stands in */
 void rings_name(Rings *r); /* the rings name too, a tier over the same rings (above): before they are laid as a knower */
 void rings_free(Rings *r);
@@ -609,6 +613,8 @@ typedef struct {
     Crew *crew;                        /* set by the caller: the cores a stretch's tries learn on, each its own (none: hers alone) */
     const bool *chord_skip;            /* Epoch 3.4: warrant-guarded per-lane CondensedChord skip mask (stream only) */
     size_t chord_skip_n;
+    const bool *prose_skip;            /* Holonics v2: skip plain prose lanes until arithmetic cue (=, +, -, *) */
+    size_t prose_skip_n;
     bool grows;                        /* set by the caller: its kinds are named as they are heard, past the kinds it was given (a
                                         * level's units), its columns laid again each time they double */
 } Steps;
@@ -781,7 +787,7 @@ static inline void ring_node(const RingBase *b, RingTables f, RingTables pool, s
     if (pool.place) {
         /* Take this figure out of its pool. As in the ordinary
          * count walk, back off halfway to the ground at each step. */
-        size_t extra[BAND*(1+1+1)];
+        size_t extra[BAND*((1<<1)|1)];
         for (size_t x = 0; x < BAND; x++) {
             size_t i = place+x, j = context+x;
             extra[x] = pool.coarse && coarse && pool.coarse[i] > coarse[x] ? pool.coarse[i]-coarse[x] : 0;
