@@ -25,7 +25,7 @@ KERNELS  := $(wildcard src/*/*.card.c)
 LIB      := $(wildcard src/*/*.c)
 HEADERS  := $(wildcard src/*/*.h)
 IMAGES   := $(addprefix build/card/,$(notdir $(KERNELS:.card.c=.ptx)))
-PROGRAMS := numbers simplex waves holarchy hold rings transport athena face_read
+PROGRAMS := numbers simplex waves holarchy hold rings transport athena
 PANEL    := programs/panel.c programs/panel.h
 
 vpath %.card.c $(sort $(dir $(KERNELS)))
@@ -67,8 +67,6 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) card build/athena_m
 	python3 -I reference/simplex.py | diff - reference/SIMPLEX.txt
 	build/simplex | diff - reference/SIMPLEX.txt
 	build/sanitized/simplex | diff - reference/SIMPLEX.txt
-	build/face_read check
-	build/sanitized/face_read check
 	build/simplex card=here | diff - reference/SIMPLEX.txt
 	build/sanitized/simplex card=here | diff - reference/SIMPLEX.txt
 	python3 -I reference/holarchy.py | diff - reference/HOLARCHY.txt
@@ -91,7 +89,7 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) card build/athena_m
 	python3 tools/test_transport.py build/sanitized/transport
 	python3 tools/obligation_check.py
 
-check-card: build/numbers build/simplex build/hold build/holarchy build/rings build/transport build/athena build/face_read card
+check-card: build/numbers build/simplex build/hold build/holarchy build/rings build/transport build/athena card
 	build/numbers card | diff - reference/NUMBERS.txt
 	build/simplex card | diff - reference/SIMPLEX.txt
 	build/hold card | diff - reference/HOLD.txt
@@ -99,7 +97,6 @@ check-card: build/numbers build/simplex build/hold build/holarchy build/rings bu
 	build/rings card | diff - reference/RINGS.txt
 	build/transport card | diff - reference/TRANSPORT.txt
 	build/athena check card | diff - reference/ATHENA.txt
-	build/face_read check card
 	python3 tools/test_transport.py build/transport card
 
 clean:

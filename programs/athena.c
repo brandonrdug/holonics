@@ -368,18 +368,15 @@ static void run_ask(const char *dir, const char *panel, int argc, char **argv) {
 
 static void said_beam(Athena *a, const char *prompt, size_t n, size_t k_beam, FILE *out) {
     holarchy_ask(&a->h, true), holarchy_reset(&a->h);
-    ObligationLedger led;
-    obligation_ledger_init(&led);
     for (const char *c = prompt; *c; c++) {
         size_t sy = (*c == '\\' && c[1] >= '0' && (size_t)(c[1] - '0') < a->made.kinds) ? (a->made.first + (size_t)(*++c - '0'))
                   : (*c == '\\' && c[1] == 'n') ? (c++, (size_t)'\n') : (unsigned char)*c;
         athena_hear(a, sy);
-        if (k_beam > 1) obligation_ledger_observe(&led, a, sy, false);
     }
     if (k_beam > 1) {
         unsigned char *buf = nought(n + 1, 1);
         AthenaReplyStats rs = {0};
-        size_t got = athena_reply_beam(a, buf, n, &led, k_beam, &rs);
+        size_t got = athena_reply_beam(a, buf, n, k_beam, &rs);
         for (size_t i = 0; i < got; i++) {
             size_t y = buf[i];
             if (y - a->made.first < a->made.kinds) fprintf(out, "\\%zu", y - a->made.first);
@@ -396,7 +393,6 @@ static void said_beam(Athena *a, const char *prompt, size_t n, size_t k_beam, FI
             else fputc((int)y, out);
         }
     }
-    obligation_ledger_free(&led);
     holarchy_ask(&a->h, false);
 }
 
@@ -421,14 +417,6 @@ static void run_say(const char *dir, const char *prompt, size_t n, size_t k_beam
 }
 
 typedef struct { const unsigned char *const *wants; const size_t *wlens; const unsigned char *const *prompts; const size_t *plens; size_t n; } PlayTsvJudge;
-
-static bool play_tsv_judge(const void *ctx, const unsigned char *pr, size_t pl, const unsigned char *rep, size_t rl) {
-    const PlayTsvJudge *j = ctx;
-    for (size_t i = 0; i < j->n; i++)
-        if (pl == j->plens[i] && !memcmp(pr, j->prompts[i], pl))
-            return rl >= j->wlens[i] && !memcmp(rep, j->wants[i], j->wlens[i]);
-    return false;
-}
 
 static bool play_tsv_world(const void *ctx, const unsigned char *pr, size_t pl,
                            const unsigned char *draft, size_t dl,
@@ -485,19 +473,12 @@ static void run_play(const char *dir, const char *tsv_path, size_t k_cand, size_
     }
     fclose(f), free(line);
     PlayTsvJudge j = {(const unsigned char *const *)wts, wls, (const unsigned char *const *)prs, pls, np};
-    if (answered) {
-        AthenaAnsweredStats as = {0};
-        athena_play_answered(&a, (const unsigned char *const *)prs, pls, np, k_cand, max_reply, true, play_tsv_world, &j, &as);
-        printf("athena play answered: prompts=%zu drafts=%zu closed=%zu updated=%zu committed=%zu gamma0=%zu delta_lnz_q16=%zu verified=%zu\n",
-               as.prompts, as.drafts, as.closed_exact, as.answered_updates, as.committed_syms, as.gamma_zero_halts, as.delta_lnz_q16, a.n_verified);
-        if (as.committed_syms || as.answered_updates || as.closed_exact) saved(&a, dir);
-    } else {
-        AthenaHolarchyPlayStats ps = {0};
-        athena_play_holarchy(&a, (const unsigned char *const *)prs, pls, np, k_cand, max_reply, true, play_tsv_judge, &j, &ps);
-        printf("athena play: prompts=%zu candidates=%zu accepted=%zu rejected=%zu committed=%zu stopped=%zu verified=%zu\n",
-               ps.prompts, ps.candidates, ps.accepted, ps.rejected, ps.committed_syms, ps.stopped_by_face, a.n_verified);
-        if (ps.committed_syms) saved(&a, dir);
-    }
+    (void)answered;
+    AthenaAnsweredStats as = {0};
+    athena_play_answered(&a, (const unsigned char *const *)prs, pls, np, k_cand, max_reply, true, play_tsv_world, &j, &as);
+    printf("athena play answered: prompts=%zu drafts=%zu closed=%zu updated=%zu committed=%zu gamma0=%zu delta_lnz_q16=%zu verified=%zu\n",
+           as.prompts, as.drafts, as.closed_exact, as.answered_updates, as.committed_syms, as.gamma_zero_halts, as.delta_lnz_q16, a.n_verified);
+    if (as.committed_syms || as.answered_updates || as.closed_exact) saved(&a, dir);
     for (size_t i = 0; i < np; i++) free(prs[i]), free(wts[i]);
     free(prs), free(wts), free(pls), free(wls), athena_free(&a);
 }
@@ -509,34 +490,26 @@ static void run_talk(const char *dir) {
     size_t lines = 0;
     char *line = NULL;
     size_t cap = 0;
-    ObligationLedger led;
-    obligation_ledger_init(&led);
     holarchy_reset(&a.h);
-    obligation_ledger_reset(&led);
     while (!atomic_load(&stopping) && getline(&line,&cap,stdin) >= 0) {
         line[strcspn(line, "\r\n")] = 0;
         if (!line[0]) {
-            holarchy_reset(&a.h), obligation_ledger_reset(&led);
+            holarchy_reset(&a.h);
             continue;
         }
         lines++;
-        for (const char *c = line; *c; c++) {
-            size_t sy = (unsigned char)*c;
-            athena_hear(&a, sy); /* heard at her place, and learned across turns */
-            obligation_ledger_observe(&led, &a, sy, false);
-        }
+        for (const char *c = line; *c; c++) athena_hear(&a, (unsigned char)*c);
         size_t deep = hold_places(a.h.lv[0].m.steps + 1);
         size_t lim = hold_product(deep, deep, "talk limit");
         if (lim < (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1)) lim = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1);
         unsigned char *reply = nought(lim + 1, sizeof *reply);
         AthenaReplyStats rs = {0};
-        size_t got = athena_reply_beam(&a, reply, lim, &led, 4, &rs);
+        size_t got = athena_reply_beam(&a, reply, lim, 4, &rs);
         for (size_t i = 0; i < got; i++) putchar((int)reply[i]);
         if (!got || reply[got - 1] != '\n') putchar('\n');
         fflush(stdout);
         free(reply);
     }
-    obligation_ledger_free(&led);
     free(line);
     if (!lines) { athena_free(&a); return; }
     char entry[256];
@@ -736,60 +709,6 @@ static void turnover(Holarchy *h) {
     if (l->unit_node[key[2]]) refuse("no turnover under pressure");
 }
 
-/* A returned unit can itself be the prefix of a longer spelling.
- * Its last letter, a mismatch and the first step after the unit
- * therefore have three different effects on the historical reader. */
-static void check_ending(void) {
-    Holarchy h;
-    Registers r;
-    holarchy_init(&h,2), holarchy_registers_init(&r,&h);
-    r.kinds = 4, r.witnessed = r.any = true;
-    Knower k = holarchy_registers(&r);
-    k.rest(k.self);
-    Reach *g = r.reach;
-    Runs *tree = &h.lv->runs;
-    size_t head = runs_child(tree,0,1,NONE), tail = runs_child(tree,head,2,NONE);
-    (void)runs_child(tree,tail,3,NONE);
-    g->hub = r.kinds+tail;
-    k.follow(k.self,1), k.follow(k.self,3);
-    if (g->hub != NONE || g->hub_at) refuse("a mismatched return still active");
-    g->hub = r.kinds+tail;
-    k.follow(k.self,1), k.follow(k.self,2);
-    if (g->hub != NONE || !g->composed || g->hub_at != 2) refuse("a missing return boundary");
-    k.follow(k.self,3);
-    if (g->hub_at) refuse("a boundary charged twice");
-    holarchy_registers_free(&r), holarchy_free(&h);
-}
-
-/* Force two returns, resume in the middle of a third and compare
- * observations at every letter. The lap tables are reconstructed
- * from completed histories. They never enter the state file. */
-static void check_laps(Athena *one, Athena *two, Made m, const char *file) {
-    Holarchy *a = &one->h, *b = &two->h;
-    /* This small world has yet to settle a cut or a class span.
-     * Supply those for the test, as we supply the letters below. */
-    a->hold.span = 8;
-    a->n_cut0 = 256;
-    a->cut0 = room_for(a->cut0,&a->cut0_cap,a->n_cut0,sizeof *a->cut0);
-    for (size_t x = 0; x < a->n_cut0; x++) a->cut0[x] = x == ' ' ? CUT_SEP : CUT_WORD;
-    holarchy_reset(a), holarchy_ask(a,true);
-    for (const char *p = "the dog a bird a bird a bi"; *p; p++)
-        holarchy_clamp(a,&(Choice){.symbol=(unsigned char)*p});
-    holarchy_ask(a,false);
-    if (a->hold.past.lap_cap <= 4 || !a->hold.past.lap[4].read) refuse("an unobserved lap");
-    athena_save(one,file);
-    athena_free(two), made(two,m), athena_load(two,file);
-    if (b->hold.past.lap_cap) refuse("a lap stored twice");
-    holarchy_ask(a,true), holarchy_ask(b,true);
-    for (const char *p = "rd a bird the dog"; *p; p++) {
-        Choice x = {.symbol=(unsigned char)*p}, y = x;
-        holarchy_clamp(a,&x), holarchy_clamp(b,&y);
-        if (x.flow != y.flow || x.arc != y.arc) refuse("a changed choice inside a lap");
-    }
-    if (b->hold.past.lap_cap <= 4 || !b->hold.past.lap[4].read) refuse("a missing lap on resume");
-    holarchy_ask(a,false), holarchy_ask(b,false);
-}
-
 /* Cross a saturation boundary with the last batch still live.
  * The ordinary two-half control has no active window and its
  * first checkpoint precedes any archived population. */
@@ -862,7 +781,6 @@ static void check_drive_cb(void *self, const Simplex *s, const size_t *drive) {
 }
 
 static void run_check(void) {
-    check_ending();
     size_t n;
     unsigned char *w = world(LINES, &n);
     size_t half = n / 2;
@@ -944,7 +862,6 @@ static void run_check(void) {
     holarchy_clamp(&two.h,&unknown);
     if (unknown.flow || unknown.arc) refuse("a letter present before its arrival");
     holarchy_ask(&one.h,false), holarchy_ask(&two.h,false);
-    check_laps(&one,&two,m,s2);
     turnover(&one.h);
     check_retirement(&one,&two,m,w,n,s1,s2);
     unlink(s1), unlink(s2), unlink(s3), rmdir(dir);

@@ -7,7 +7,7 @@ Checked by `tools/obligation_check.py` (BFS from `programs/{athena,panel}.c`). S
 <!-- OBLIGATION_LEAN_START -->
 | id | status | lean_file | lean_theorem | c_file | c_symbol | test_symbol |
 |---|---|---|---|---|---|---|
-| L01_BOUNDARY_DUALITY | WIRED_LIVE | lean/HolonicsResearch/HNN/BoundaryDuality.lean | split_law_breaks_duality | src/simplex/simplex.c | born_readout | check_stage34 |
+| L01_BOUNDARY_DUALITY | WIRED_LIVE | lean/HolonicsResearch/HNN/BoundaryDuality.lean | split_law_breaks_duality | src/simplex/simplex.c | simplex_clamp | check_unified |
 | L02_HODGE_RECEIVER | INSTRUMENTED | lean/Holonics/Foundation/HodgeReceiver.lean | hodge_decomposition | src/athena/geom_audit.c | geom_hodge_analyze | check_stage34 |
 | L03_HODGE_TIME | INSTRUMENTED | lean/Holonics/Aeon/Production/HodgeTime.lean | hollowTriangle_winding_not_boundary_determined | src/athena/geom_audit.c | geom_hodge_analyze | check_stage34 |
 | L04_DISCRETE_HODGE | INSTRUMENTED | lean/HolonicsResearch/HNN/DiscreteHodge.lean | hodge_orthogonality | src/athena/geom_audit.c | geom_hodge_analyze | check_stage34 |
@@ -31,7 +31,7 @@ Checked by `tools/obligation_check.py` (BFS from `programs/{athena,panel}.c`). S
 | L22_PADIC_CARRY_TOWER | WIRED_LIVE | lean/HolonicsResearch/Foundation/CarryTower.lean | fibre_card | src/number/number.c | count_close | check_stage35 |
 | L23_PRUNED_METAPHORS | NON_ISOMORPHIC_PRUNED | lean/HolonicsResearch/Geometry/PlaceLedger.lean | archFactor | - | - | - |
 | L24_RETURN_QUOTIENT | WIRED_LIVE | lean/HolonicsResearch/HNN/ReturnQuotient.lean | preservation | src/simplex/simplex.c | simplex_compact | check_stage40 |
-| L25_TRANSFER_PRICE | WIRED_LIVE | lean/HolonicsResearch/Aeon/Production/TransferPrice.lean | earned_iff | src/holarchy/holarchy.c | holarchy_transfer_price_earned | check_stage40 |
+| L25_TRANSFER_PRICE | WIRED_LIVE | lean/HolonicsResearch/Aeon/Production/TransferPrice.lean | earned_iff | src/holarchy/holarchy.c | transfer_price_of | check_stage40 |
 | L26_NORMAL_PHASES | INSTRUMENTED | lean/HolonicsResearch/HNN/NormalPhases.lean | normal_iff_defect | src/athena/geom_audit.c | geom_audit_normal | check_epoch2 |
 | L27_WINDOW_RADIX | INSTRUMENTED | lean/HolonicsResearch/HNN/WindowTest.lean | short_questions | src/athena/geom_audit.c | geom_audit_normal | check_epoch2 |
 | L28_EFFECTIVE_TENSION | WIRED_LIVE | lean/HolonicsResearch/HNN/EffectiveTension.lean | tension_le_residual | src/athena/fiber_pool.c | athena_sqrt_allocation | check_epoch2 |
@@ -55,18 +55,17 @@ Checked by `tools/obligation_check.py` (BFS from `programs/{athena,panel}.c`). S
 |---|---|---|
 | src/athena/athena.c | WIRED_LIVE | Lifecycle, streaming, Membrane hooks |
 | src/athena/carto.c | INSTRUMENTED | Cartography v2 + `CARTO_FUN` |
-| src/athena/fiber_pool.c | WIRED_LIVE | FiberPool, Contour, Ledger, play |
+| src/athena/codec.c | WIRED_LIVE | Exterior `PortCodec` modality isolation |
+| src/athena/fiber_pool.c | WIRED_LIVE | FiberPool, `CondensedChord`, play |
 | src/athena/geom_audit.c | INSTRUMENTED | IEEE-float-free Microscopy v3 (`athena geom`) |
 | src/card/card.c | WIRED_LIVE | CUDA Driver, CPU stand-in |
 | src/cores/cores.c | WIRED_LIVE | POSIX crew pool |
 | src/holarchy/actions.c | WIRED_LIVE | Cayley actions (`CoupledJoint`) |
 | src/holarchy/exposure.c | WIRED_LIVE | Exposure clocks (`Registers`) |
-| src/holarchy/holarchy.c | WIRED_LIVE | Holarchy, Registers, Lending |
+| src/holarchy/holarchy.c | WIRED_LIVE | Holarchy, `BoundaryCutter`, Lending |
 | src/holarchy/joint.c | WIRED_LIVE | `CoupledJoint` (Cayley/ALU/bit-plane) |
-| src/holarchy/locale.c | WIRED_LIVE | Locale veto (`Resonance`) |
 | src/holarchy/pins.c | WIRED_LIVE | `PinStack` & Flock circulation |
 | src/holarchy/prerequisites.c | WIRED_LIVE | Prerequisites (`CoupledJoint`) |
-| src/holarchy/recurrence.c | WIRED_LIVE | Dirichlet recurrence |
 | src/holarchy/resonance.c | WIRED_LIVE | `FiberedResonance` |
 | src/hold/columns.c | WIRED_LIVE | Column/absence bitfields |
 | src/hold/coset.c | WIRED_LIVE | Divisive PMI CosetAtlas |
@@ -78,13 +77,14 @@ Checked by `tools/obligation_check.py` (BFS from `programs/{athena,panel}.c`). S
 | src/number/number.c | WIRED_LIVE | Dynamic-width `Count` arithmetic, `Quota` |
 | src/planes/planes.c | WIRED_LIVE | Bit-plane XOR/carry laws (`CoupledJoint`) |
 | src/planes/planes.card.c | LAB_ONLY | GPU bit-plane kernels |
-| src/ring/ring.c | WIRED_LIVE | `Steps`, `Counters`, `Rings` |
+| src/ring/counters.c | WIRED_LIVE | Paired-delimiter `Counters` |
 | src/ring/ring.card.c | MULTIMODAL_LIVE | GPU `Rings` kernels |
-| src/simplex/field.c | WIRED_LIVE | 4-mode `Field` (`play`) |
-| src/simplex/field.card.c | WIRED_LIVE | GPU `Field` kernels |
+| src/ring/rings.c | MULTIMODAL_LIVE | Sensory `Rings` (`PortCodec`) |
+| src/ring/steps.c | WIRED_LIVE | Arithmetic `Steps` |
+| src/simplex/field.c | LAB_ONLY | 4-mode `Field` |
+| src/simplex/field.card.c | LAB_ONLY | GPU `Field` kernels |
 | src/simplex/moment.card.c | WIRED_LIVE | GPU `Simplex` moments |
 | src/simplex/simplex.c | WIRED_LIVE | Core `Simplex`, `BoundaryDuality` |
-| src/simplex/simplex.card.c | DORMANT_OR_WRITE_ONLY | Unlaunched in prod |
 | src/transport/alignment.c | MULTIMODAL_LIVE | Cross-clock align (`Membrane`) |
 | src/transport/cohort.c | MULTIMODAL_LIVE | Cohort split (`Membrane`) |
 | src/transport/comparison.c | MULTIMODAL_LIVE | Edge-covector `Comparisons` |

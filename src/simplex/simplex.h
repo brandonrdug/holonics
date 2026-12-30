@@ -404,9 +404,8 @@ typedef struct Simplex {
     size_t banded, band_first, *band_key, *band_w, band_cap; /* her mouth draws `banded` symbols from `band_first` as one pixel's
                                                   * kinds (the mouth by bands), and the ports' keys and the kinds' weights it lays */
     bool resolved;               /* retain a place per positive port through the final allocation */
-    bool unified;                /* unified single-law wave: bypass durations/release_text distortion (BoundaryDuality.lean) */
+    bool unified;                /* unified single-law wave (BoundaryDuality.lean) */
     bool rollout_probe;          /* Epoch 2: read-only rollout clamp without mutating spent/tally/steps/moments */
-    bool born_readout;           /* opt-in diagnostic beta=2 readout warp (default false; strictly tapped in Carto) */
     size_t spell_port, spell_time; /* next port and remaining allowance denominator of a certified word, for one choice */
     const Agreement *future;     /* historical continuations by symbol, during one choice */
     const Agreement *local;      /* transitions in the same neighbourhood, before fixing the suffix */

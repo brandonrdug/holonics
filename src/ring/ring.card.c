@@ -26,16 +26,17 @@ static void shares_of(RingOps o, size_t b, size_t f, size_t i, size_t *share, si
     RingTables fig = {0}, names = {0};
     if (f != o.n_figure) {
         size_t H = ring_held(o.ringed), FC = ring_figure_contexts(o.ringed,o.band_contexts,o.digits);
+        size_t cz = o.zones_c ? o.zones_c : o.places, cp = o.zones_c ? h.coarse : h.place;
         if (o.figures) f = word_at(o.figures)[f];
         size_t pool = o.pools ? word_at(o.f_pool)[f] : NONE;
         if (pool != NONE) names = (RingTables){
             o.zones_c ? word_at(o.p_coarse)+(pool*o.zones_c+h.coarse)*H*BAND : NULL,
             word_at(o.p_place)+(pool*o.places+h.place)*H*BAND,
-            word_at(o.p_context)+(pool*o.places+h.place)*FC*H*BAND};
+            word_at(o.p_context)+(pool*cz+cp)*FC*H*BAND};
         fig = (RingTables){
             o.zones_c ? word_at(o.f_coarse)+(f*o.zones_c+h.coarse)*H*BAND : NULL,
             word_at(o.f_place)+(f*o.places+h.place)*H*BAND,
-            word_at(o.f_context)+(f*o.places+h.place)*FC*H*BAND};
+            word_at(o.f_context)+(f*cz+cp)*FC*H*BAND};
     }
     ring_kinds((const RingBase *)o.ground+turn*n,fig,names,o.kinds,o.bands,h.kind,share,below,whole);
 }
@@ -115,14 +116,15 @@ KERNEL ring_count(RingOps o) {
             ADD(&word_at(o.g_place)[(h.place * N + n) * BAND + bit]), ADD(&word_at(o.g_context)[((h.place * BC + bc) * N + n) * BAND + bit]);
             if (o.zones_c) ADD(&word_at(o.g_coarse)[(h.coarse * N + n) * BAND + bit]);
             if (o.zones_c && o.ringed >> n & 1) ADD(&word_at(o.f_coarse)[(chosen * o.zones_c + h.coarse) * H * BAND + r * BAND + bit]);
+            size_t cz = o.zones_c ? o.zones_c : o.places, cp = o.zones_c ? h.coarse : h.place;
             if (pool != NONE && o.ringed >> n & 1) { /* and in the pool of the name it began after */
                 if (o.zones_c) ADD(&word_at(o.p_coarse)[(pool * o.zones_c + h.coarse) * H * BAND + r * BAND + bit]);
                 ADD(&word_at(o.p_place)[(pool * o.places + h.place) * H * BAND + r * BAND + bit]);
-                ADD(&word_at(o.p_context)[((pool * o.places + h.place) * ring_figure_contexts(o.ringed, BC, o.digits) + ring_figure_context(bc, o.ringed, o.digits)) * H * BAND + r * BAND + bit]);
+                ADD(&word_at(o.p_context)[((pool * cz + cp) * ring_figure_contexts(o.ringed, BC, o.digits) + ring_figure_context(bc, o.ringed, o.digits)) * H * BAND + r * BAND + bit]);
             }
             if (o.ringed >> n & 1)
                 ADD(&word_at(o.f_place)[(chosen * o.places + h.place) * H * BAND + r * BAND + bit]),
-                    ADD(&word_at(o.f_context)[((chosen * o.places + h.place) * ring_figure_contexts(o.ringed, BC, o.digits) + ring_figure_context(bc, o.ringed, o.digits)) * H * BAND + r * BAND + bit]);
+                    ADD(&word_at(o.f_context)[((chosen * cz + cp) * ring_figure_contexts(o.ringed, BC, o.digits) + ring_figure_context(bc, o.ringed, o.digits)) * H * BAND + r * BAND + bit]);
             n = (n << 1) + 1 + bit;
         }
     }

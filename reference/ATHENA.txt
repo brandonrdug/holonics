@@ -1,6 +1,6 @@
 athena persists: a world of 57406 octets heard in two halves as 8 places, by one Athena and by another that read the first's state after the first half: the same state, octet for octet
-what she holds: 29772 and 3376 vertices, rings of 64 places and 4 figures, 1 letters of the counters, 3 tries of the steps kept, 0 units the binder heard whole (settled 0)
-after 'the cat ' one says 'saw a cow.\n44+46=90\n(saw' and the other 'saw a cow.\n44+46=90\n(saw'
-after '12+3' one says '4=60\n(saw (the fox) my a' and the other '4=60\n(saw (the fox) my a'
-after '(fed ' one says '(the fox) the cat)\nR\0\0\0\0' and the other '(the fox) the cat)\nR\0\0\0\0'
-after 'B' one says '8+22=30\n(met (the king) ' and the other '8+22=30\n(met (the king) '
+what she holds: 14091 and 3065 vertices, rings of 64 places and 3 figures, 1 letters of the counters, 21 tries of the steps kept, 0 units the binder heard whole (settled 0)
+after 'the cat ' one says 'heard a cow.\n40+10=50\n(m' and the other 'heard a cow.\n40+10=50\n(m'
+after '12+3' one says '42+28=70\n(met (the fox) ' and the other '42+28=70\n(met (the fox) '
+after '(fed ' one says '(a cow) a bird)\nthe cat ' and the other '(a cow) a bird)\nthe cat '
+after 'B' one says 'the dog fed her son.\n10+' and the other 'the dog fed her son.\n10+'
