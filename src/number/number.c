@@ -1,4 +1,5 @@
 /* number.c: counts and the closings of a graph of places (number.h). */
+#define _DEFAULT_SOURCE /* ftello and fseeko: chunked state framing */
 #include "number.h"
 
 #include <stdbit.h>
@@ -528,5 +529,50 @@ void io_word(Io *io, const char *word) {
     io_bytes(io, got, n + 1);
     if (memcmp(got, word, n + 1)) fputs("a state of another kind, where one was looked for: ", stderr), fputs(word, stderr), fputc('\n', stderr), refuse("a state of another kind");
     free(got);
+}
+
+static void io_chunk_tag(const char *tag, char out[IO_CHUNK_TAG]) {
+    size_t n = strlen(tag);
+    if (n > IO_CHUNK_TAG) refuse("a chunk tag past its width");
+    memset(out, 0, IO_CHUNK_TAG);
+    if (n) memcpy(out, tag, n);
+}
+
+IoChunk io_chunk_begin(Io *io, const char *tag) {
+    char expect[IO_CHUNK_TAG], got[IO_CHUNK_TAG];
+    io_chunk_tag(tag, expect);
+    if (io->out) {
+        io_bytes(io, expect, IO_CHUNK_TAG);
+        off_t len_at = ftello(io->file);
+        if (len_at < (off_t)0) refuse("a chunk length position");
+        size_t zero = 0;
+        io_size(io, &zero);
+        off_t data_at = ftello(io->file);
+        if (data_at < (off_t)0) refuse("a chunk data position");
+        return (IoChunk){.len_at = (size_t)len_at, .data_at = (size_t)data_at, .expect = 0};
+    }
+    io_bytes(io, got, IO_CHUNK_TAG);
+    if (memcmp(got, expect, IO_CHUNK_TAG)) {
+        fputs("a state of another chunk, expected: ", stderr), fputs(tag, stderr), fputc('\n', stderr);
+        refuse("a state of another chunk");
+    }
+    size_t byte_len = 0;
+    io_size(io, &byte_len);
+    off_t data_at = ftello(io->file);
+    if (data_at < (off_t)0) refuse("a chunk data position");
+    return (IoChunk){.len_at = 0, .data_at = (size_t)data_at, .expect = byte_len};
+}
+
+void io_chunk_end(Io *io, IoChunk c) {
+    off_t end_at = ftello(io->file);
+    if (end_at < (off_t)0 || (size_t)end_at < c.data_at) refuse("a chunk end before its start");
+    size_t byte_len = (size_t)end_at - c.data_at;
+    if (io->out) {
+        if (fseeko(io->file, (off_t)c.len_at, SEEK_SET)) refuse("a chunk length seek");
+        io_size(io, &byte_len);
+        if (fseeko(io->file, end_at, SEEK_SET)) refuse("a chunk end seek");
+    } else if (byte_len != c.expect) {
+        refuse("a chunk length mismatch");
+    }
 }
 

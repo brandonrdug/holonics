@@ -95,7 +95,54 @@ typedef struct Athena {
     size_t pins_reset_gen;
     bool pins_suppressed;
     size_t last_grow_moment;
+    struct {
+        size_t codec_bytes[CODEC_KINDS]; /* CODEC_SYMBOLIC, CODEC_SENSORY, CODEC_BINARY */
+        size_t rings_frames;
+        size_t counters_syms;
+        size_t binder_cuts;
+        size_t steps_seen;
+        size_t joint_seen;
+        size_t l2_closed;
+        size_t l3_closed;
+    } organs; /* live per-organ ingestion/firing counts, serialized in "organs\0\0" chunk */
 } Athena;
+
+/* Shared hearing spine for both athena_hear_places and athena_hear_stream. */
+typedef struct {
+    const Athena *a;
+    Knower sees;
+    Rings *rings;
+    const unsigned char *buf;
+    const PortCodecSpans *spans;
+    size_t ms, frames;
+    const atomic_bool *cancel;
+} HearSeen;
+
+typedef struct {
+    Counters *cs;
+    const unsigned char *buf;
+    const PortCodecSpans *spans;
+    size_t syms;
+    const atomic_bool *cancel;
+} HearCounted;
+
+typedef struct {
+    PortCodecSpans cspans;
+    atomic_bool cancel;
+    HearSeen seen;
+    HearCounted counted;
+    Aside *counting, *seeing;
+    Knower *was;
+    size_t t0, t1, used;
+    bool defer_eye;
+} HearSession;
+
+void athena_hear_begin(Athena *a, HearSession *hs, const unsigned char *buf, size_t bulk,
+                       size_t work_bytes, bool defer_eye, bool attach_membrane);
+void athena_hear_start_eye(Athena *a, HearSession *hs);
+void athena_hear_grow(Athena *a);
+void athena_hear_end(Athena *a, HearSession *hs, size_t bulk, size_t moments, size_t spent, size_t counted);
+void athena_sync_organs(Athena *a);
 
 void athena_mem_snap_begin(Athena *a);
 void athena_mem_snap_end(Athena *a);
@@ -118,7 +165,7 @@ void athena_hear_places(Athena *a, const unsigned char *world, size_t bulk);
 
 /* Her state written whole to `path` (beside it first, then renamed over it, so a state is never torn): a format word, what she is
  * made with, then every organ; and read back into an Athena made and known as she was. A state of another format is refused. */
-#define ATHENA_FORMAT "holon-state-1" /* Holonics v2 unified ScaleHolon state format */
+#define ATHENA_FORMAT "holon-state-2" /* Holonics v4 chunked ScaleHolon state format */
 void athena_save(Athena *a, const char *path);
 void athena_load(Athena *a, const char *path);
 void athena_io(Io *io, Athena *a); /* the walk both take, over an open file */

@@ -19,7 +19,8 @@
 typedef enum {
     CODEC_SYMBOLIC = 0,
     CODEC_SENSORY = 1,
-    CODEC_BINARY = 2
+    CODEC_BINARY = 2,
+    CODEC_KINDS = CODEC_BINARY + 1
 } CodecKind;
 
 typedef struct {

@@ -580,9 +580,11 @@ static void run_status(const char *dir) {
     printf("joint: frames=%zu laws_perm=%zu laws_alu=%zu laws_action=%zu laws_tmpl=%zu hits=%zu tries=%zu\n",
            a.joint.frames, a.joint.laws_perm, a.joint.laws_alu, a.joint.laws_action, a.joint.laws_tmpl,
            a.joint.hits, a.joint.tries);
-    printf("returns: %zu predictions, %zu correct, %zu distinctions, %zu contacts, %zu roles; entrances: %zu distinctions, peak %zu\n",
-           a.reg.offered,a.reg.arrived,a.reg.condition.address.n_nodes,a.reg.cross.n_nodes,
-           a.reg.role.address.n_nodes,a.entrances.rate.address.n_nodes,a.entrances.peak);
+    printf("entrances: %zu distinctions, peak %zu\n", a.entrances.rate.address.n_nodes, a.entrances.peak);
+    printf("organs: codec sym=%zu sen=%zu bin=%zu rings_frames=%zu counters_syms=%zu binder_cuts=%zu steps=%zu joint=%zu l2=%zu l3=%zu\n",
+           a.organs.codec_bytes[CODEC_SYMBOLIC], a.organs.codec_bytes[CODEC_SENSORY], a.organs.codec_bytes[CODEC_BINARY],
+           a.organs.rings_frames, a.organs.counters_syms, a.organs.binder_cuts,
+           a.organs.steps_seen, a.organs.joint_seen, a.organs.l2_closed, a.organs.l3_closed);
     printf("binder: its separators (* a rest):");
     for (size_t x = 0; a.reg.sep && x < a.reg.kinds; x++)
         if (a.reg.sep[x]) printf(" "), symbol_out(x), printf("%s", a.reg.rest && a.reg.rest[x] ? "*" : "");
@@ -774,7 +776,8 @@ static void run_geom(const char *dir, const char *label, const char *passage_fil
                 *tab2 = 0;
                 geom_audit_persist(&a, (const unsigned char *)line, strlen(line), (const unsigned char *)(tab + 1),
                                    strlen(tab + 1), (const unsigned char *)(tab2 + 1), strlen(tab2 + 1), &rep.persist);
-            } else geom_audit_passage(&a, (const unsigned char *)line, strlen(line), (const unsigned char *)(tab + 1), strlen(tab + 1), &rep.contour);
+            }
+            geom_audit_passage(&a, (const unsigned char *)line, strlen(line), (const unsigned char *)(tab + 1), strlen(tab + 1), &rep.contour);
         }
         free(line), fclose(pf);
     }

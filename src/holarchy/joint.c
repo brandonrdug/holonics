@@ -3642,18 +3642,15 @@ static void io_block(Io *io, Block *blk) {
 }
 static void joint_io_ext(Io *io, CoupledJoint *j) {
     JointBody *b = j->body;
+    bool has_ext = false;
     if (io->out) {
         bp_flush(b);
-        bool any = b->bp_seen > 0 || j->heard > 0;
-        for (size_t p = 0; p < b->n_place && !any; p++) any = b->place[p].prev_len > 0 || b->place[p].prev2_len > 0 || b->place[p].bp_len > 0;
-        if (!any) return;
-        io_word(io, "jext");
-    } else {
-        fpos_t pos; char peek[sizeof "jext"];
-        if (fgetpos(io->file, &pos)) return;
-        size_t got = fread(peek, 1, sizeof peek, io->file);
-        if (got != sizeof peek || memcmp(peek, "jext", sizeof peek)) { clearerr(io->file), (void)fsetpos(io->file, &pos); return; }
+        has_ext = b->bp_seen > 0 || j->heard > 0;
+        for (size_t p = 0; p < b->n_place && !has_ext; p++)
+            has_ext = b->place[p].prev_len > 0 || b->place[p].prev2_len > 0 || b->place[p].bp_len > 0;
     }
+    io_bool(io, &has_ext);
+    if (!has_ext) return;
     for (size_t p = 0; p < b->n_place; p++) {
         io_words(io, &b->place[p].prev_buf, &b->place[p].prev_len);
         if (!io->out) b->place[p].prev_cap = b->place[p].prev_len;
@@ -3665,18 +3662,15 @@ static void joint_io_ext(Io *io, CoupledJoint *j) {
     io_bytes(io, b->bp_rule, sizeof b->bp_rule), io_bytes(io, b->bp_nib_rule, sizeof b->bp_nib_rule);
     for (size_t k = 0; k < CHAR_BIT; k++) io_block(io, &b->bp_eq[k]), io_block(io, &b->bp_ne[k]);
     for (size_t nh = 0; nh < J_TWO; nh++) io_block(io, &b->bp_nib_hit[nh]), io_block(io, &b->bp_nib_miss[nh]);
+    bool has_ext2 = false;
     if (io->out) {
-        bool any2 = j->heard > 0;
-        for (size_t p = 0; p < b->n_place && !any2; p++) any2 = b->place[p].prev2_len > 0;
-        for (size_t k = 0; k < CHAR_BIT && !any2; k++) any2 = b->bp_x_eq[k].w > 0 || b->bp_x_ne[k].w > 0 || b->bp_x_rule[k].active;
-        if (!any2) return;
-        io_word(io, "jex2");
-    } else {
-        fpos_t pos; char peek[sizeof "jex2"];
-        if (fgetpos(io->file, &pos)) return;
-        size_t got = fread(peek, 1, sizeof peek, io->file);
-        if (got != sizeof peek || memcmp(peek, "jex2", sizeof peek)) { clearerr(io->file), (void)fsetpos(io->file, &pos); return; }
+        has_ext2 = j->heard > 0;
+        for (size_t p = 0; p < b->n_place && !has_ext2; p++) has_ext2 = b->place[p].prev2_len > 0;
+        for (size_t k = 0; k < CHAR_BIT && !has_ext2; k++)
+            has_ext2 = b->bp_x_eq[k].w > 0 || b->bp_x_ne[k].w > 0 || b->bp_x_rule[k].active;
     }
+    io_bool(io, &has_ext2);
+    if (!has_ext2) return;
     for (size_t p = 0; p < b->n_place; p++) {
         io_words(io, &b->place[p].prev2_buf, &b->place[p].prev2_len);
         if (!io->out) b->place[p].prev2_cap = b->place[p].prev2_len;
