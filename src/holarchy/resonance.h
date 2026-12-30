@@ -45,6 +45,11 @@ typedef struct {
 } ResOpEv;
 
 typedef struct {
+    size_t seq[CHAR_BIT];
+    size_t len, pos, weight, level;
+} ResChord;
+
+typedef struct {
     bool enabled;
     bool built;
 
@@ -154,6 +159,19 @@ typedef struct {
     size_t sheet_switches;
     size_t last_sheet;
     size_t reset_gen;
+
+    /* Epoch 3.4 runtime-only (NOT serialized in athena-state-f): aligned L3->L0 chords & >128-unit anchors */
+    ResChord chords[CHAR_BIT];
+    size_t n_chords;
+    size_t chord_last_ep_len;
+    size_t chord_last_unit;
+    size_t chord_hits;
+    size_t anchors[SPAN_PLACES >> 1];
+    size_t anchor_cnt[SPAN_PLACES >> 1];
+    size_t anchor_next[SPAN_PLACES >> 1];
+    size_t n_anchors;
+    size_t anchor_last_idx;
+    bool anchor_last_valid;
 } FiberedResonance;
 
 void resonance_init(FiberedResonance *r);
