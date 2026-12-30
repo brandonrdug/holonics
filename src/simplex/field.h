@@ -156,7 +156,7 @@ typedef struct {
     size_t g_pref, g_ord_port, g_ord_cnt, g_blk_max1, g_blk_max2, g_blk_run;
     size_t hub_v, hub_off, hub_pref, hub_ord_port, hub_ord_cnt;
     size_t mode, clamped_sym, rem, root_cursor, spill, spill_len;
-    size_t act, act_len, prev, prev_len, chain, flow, drive, ord_f, ord_p, sp_port, sp_flow;
+    size_t act, act_len, prev, prev_len, chain, flow, drive, sp_port, sp_flow;
     size_t ext_drive, ext_drive_len;
     size_t se_v, se_e, se_d, n_se;
     size_t sv_v, sv_tot, sv_top, n_sv;
@@ -183,7 +183,7 @@ typedef struct {
     size_t d_cap_lanes, d_cap_steps, d_cap_act, d_cap_ports, d_cap_ord, d_cap_sp;
     size_t d_cap_spill, d_cap_se, d_cap_sv, d_cap_st;
     size_t d_mode, d_clamped_sym, d_rem, d_root_cursor, d_spill, d_spill_len;
-    size_t d_act, d_act_len, d_prev, d_prev_len, d_chain, d_flow, d_drive, d_ord_f, d_ord_p, d_sp_port, d_sp_flow;
+    size_t d_act, d_act_len, d_prev, d_prev_len, d_chain, d_flow, d_drive, d_sp_port, d_sp_flow;
     size_t d_ext_drive, d_ext_drive_len;
     size_t d_se_v, d_se_e, d_se_d, d_n_se;
     size_t d_sv_v, d_sv_tot, d_sv_top, d_n_sv;
