@@ -659,6 +659,7 @@ static size_t io_buf_bytes(void) {
 }
 
 void athena_save(Athena *a, const char *path) {
+    if (a->h.hold.grow_owed) hold_grow(&a->h.hold);
     holarchy_share(&a->h);
     size_t n = strlen(path) + sizeof ".part";
     char *beside = malloc(n);

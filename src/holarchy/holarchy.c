@@ -4840,8 +4840,9 @@ static void holarchy_more(Io *io, Holarchy *h) {
     }
 }
 
-static void runs_trim_for_save(Runs *R) {
-    if (!R || !R->n_nodes) return;
+static bool runs_trim_for_save(Runs *R) {
+    if (!R || !R->n_nodes || R->symbols) return false;
+    bool trimmed = false;
     size_t hi = 1;
     for (size_t x = 1; x < R->n_nodes; x++)
         if (R->node[x].parent != NONE) hi = x + 1;
@@ -4851,6 +4852,7 @@ static void runs_trim_for_save(Runs *R) {
         for (size_t i = 0; i < R->n_gone; i++)
             if (R->gone[i] < hi) R->gone[w++] = R->gone[i];
         R->n_gone = w;
+        trimmed = true;
     }
     size_t live_kids = 0;
     for (size_t x = 0; x < R->n_nodes; x++)
@@ -4859,20 +4861,25 @@ static void runs_trim_for_save(Runs *R) {
         size_t *nk = nought(live_kids ? live_kids : 1, sizeof *nk), at = 0;
         for (size_t x = 0; x < R->n_nodes; x++) {
             Spelling *sp = &R->node[x];
-            if (x && sp->parent == NONE) { sp->kid_off = 0, sp->kid_len = 0; continue; }
+            if (x && sp->parent == NONE) { sp->kid_off = 0, sp->kid_len = 0, sp->kid_cap = 0; continue; }
             if (sp->kid_len) memcpy(nk + at, R->kid + sp->kid_off, sp->kid_len * sizeof *nk);
-            sp->kid_off = at, at += sp->kid_len;
+            sp->kid_off = at, sp->kid_cap = sp->kid_len, at += sp->kid_len;
         }
         free(R->kid);
         R->kid = nk, R->n_kid = at, R->kid_cap = live_kids ? live_kids : 1;
+        trimmed = true;
     }
+    return trimmed;
 }
 
 void holarchy_save(Holarchy *h, void *file) {
     FILE *f = file;
     Card *card = h->lv[0].m.laid.parent_card;
     if (card) holarchy_lay(h, NULL);
-    for (size_t k = 0; k < h->n; k++) runs_trim_for_save(&h->lv[k].runs);
+    bool trimmed = false;
+    for (size_t k = 0; k < h->n; k++)
+        if (runs_trim_for_save(&h->lv[k].runs)) trimmed = true;
+    if (trimmed) holarchy_bump_spell_cache(h);
     size_t head[] = {h->n, h->here, h->n_places, h->held, h->written, h->prompt_at, h->counted_cap, h->units, h->letters, h->asked_from, h->asked_names};
     put_run(f, head, sizeof head / sizeof *head, sizeof *head);
     for (size_t k = 0; k < h->n; k++) {

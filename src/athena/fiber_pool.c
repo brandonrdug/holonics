@@ -936,6 +936,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     size_t gpu1_ms = card_wait_ms(a->card);
     h->bulk_stream = false;
     h->hold.defer_grow = defer_was;
+    if (!defer_was && !a->dropped && h->hold.grow_owed) hold_grow(&h->hold);
     if (!a->dropped) holarchy_heard(h);
     a->places_ms = s_now_ms(a) - t_stream0, a->spent = spent, a->counted = counted, a->bulk = bulk, a->moments = t;
     if (a->card && !a->dropped && !a->stay_laid && !(bare && a->budget)) athena_unlay(a);
@@ -1700,8 +1701,13 @@ typedef struct {
     Run *lv_run;
     size_t n_lv, coset_last, last_unit;
     bool say_began, prompt_anchored, target_dirty;
-    size_t *mu_unit, *mu_prompt, *mu_macro, *mu_macro_prompt, *ep_units, *lend_at;
-    size_t n_sheets, n_macro, ep_len, ep_cap, n_lend, lend_cap;
+    size_t *mu_unit, *mu_prompt, *mu_macro, *mu_macro_prompt, *pin_macro, *ep_units, *lend_at;
+    size_t n_sheets, n_macro, pin_macro_n, poison_run, ep_len, ep_cap, n_lend, lend_cap;
+    size_t anchors[SPAN_PLACES >> 1], anchor_cnt[SPAN_PLACES >> 1], anchor_next[SPAN_PLACES >> 1];
+    size_t n_anchors, anchor_last_idx;
+    bool anchor_last_valid;
+    ResChord chords[CHAR_BIT];
+    size_t n_chords, chord_last_ep_len, chord_last_unit, chord_hits;
     size_t target_unit, close_unit, target_cert_q16, last_sheet, up_w_low, up_w_ord, up_w_str;
     Open *cs_word;
     size_t cs_n_word, cs_word_cap, cs_clock;
@@ -1816,10 +1822,22 @@ static void athena_snap_save_full(AthenaRolloutSnap *sn, const Athena *a, const 
         if (r->mu_prompt) memcpy(sn->mu_prompt, r->mu_prompt, r->n_sheets * sizeof *r->mu_prompt);
     }
     if (r->n_macro && r->mu_macro) {
-        if (sn->n_macro != r->n_macro) free(sn->mu_macro), free(sn->mu_macro_prompt), sn->mu_macro = nought(r->n_macro, sizeof *sn->mu_macro), sn->mu_macro_prompt = nought(r->n_macro, sizeof *sn->mu_macro_prompt), sn->n_macro = r->n_macro;
+        if (sn->n_macro != r->n_macro) free(sn->mu_macro), free(sn->mu_macro_prompt), free(sn->pin_macro), sn->mu_macro = nought(r->n_macro, sizeof *sn->mu_macro), sn->mu_macro_prompt = nought(r->n_macro, sizeof *sn->mu_macro_prompt), sn->pin_macro = nought(r->n_macro, sizeof *sn->pin_macro), sn->n_macro = r->n_macro;
         memcpy(sn->mu_macro, r->mu_macro, r->n_macro * sizeof *sn->mu_macro);
         if (r->mu_macro_prompt) memcpy(sn->mu_macro_prompt, r->mu_macro_prompt, r->n_macro * sizeof *r->mu_macro_prompt);
+        if (r->pin_macro && r->pin_macro_n == r->n_macro) {
+            memcpy(sn->pin_macro, r->pin_macro, r->n_macro * sizeof *sn->pin_macro);
+            sn->pin_macro_n = r->pin_macro_n;
+        } else sn->pin_macro_n = 0;
     }
+    sn->poison_run = r->poison_run;
+    sn->n_anchors = r->n_anchors, sn->anchor_last_idx = r->anchor_last_idx, sn->anchor_last_valid = r->anchor_last_valid;
+    memcpy(sn->anchors, r->anchors, sizeof sn->anchors);
+    memcpy(sn->anchor_cnt, r->anchor_cnt, sizeof sn->anchor_cnt);
+    memcpy(sn->anchor_next, r->anchor_next, sizeof sn->anchor_next);
+    sn->n_chords = r->n_chords, sn->chord_last_ep_len = r->chord_last_ep_len;
+    sn->chord_last_unit = r->chord_last_unit, sn->chord_hits = r->chord_hits;
+    memcpy(sn->chords, r->chords, sizeof sn->chords);
     sn->ep_len = r->ep_len;
     buf_snap_copy((void **)&sn->ep_units, &sn->ep_cap, r->ep_units, r->ep_len, sizeof *sn->ep_units);
     if (h->places && h->here < h->n_places) {
@@ -1875,7 +1893,17 @@ static void athena_snap_load_full(AthenaRolloutSnap *sn, Athena *a, ObligationLe
     if (sn->n_macro && sn->n_macro == r->n_macro && r->mu_macro) {
         memcpy(r->mu_macro, sn->mu_macro, sn->n_macro * sizeof *r->mu_macro);
         if (r->mu_macro_prompt && sn->mu_macro_prompt) memcpy(r->mu_macro_prompt, sn->mu_macro_prompt, sn->n_macro * sizeof *r->mu_macro_prompt);
+        if (r->pin_macro && sn->pin_macro && sn->pin_macro_n == r->n_macro && r->pin_macro_n == r->n_macro)
+            memcpy(r->pin_macro, sn->pin_macro, sn->n_macro * sizeof *r->pin_macro);
     }
+    r->poison_run = sn->poison_run;
+    r->n_anchors = sn->n_anchors, r->anchor_last_idx = sn->anchor_last_idx, r->anchor_last_valid = sn->anchor_last_valid;
+    memcpy(r->anchors, sn->anchors, sizeof r->anchors);
+    memcpy(r->anchor_cnt, sn->anchor_cnt, sizeof r->anchor_cnt);
+    memcpy(r->anchor_next, sn->anchor_next, sizeof r->anchor_next);
+    r->n_chords = sn->n_chords, r->chord_last_ep_len = sn->chord_last_ep_len;
+    r->chord_last_unit = sn->chord_last_unit, r->chord_hits = sn->chord_hits;
+    memcpy(r->chords, sn->chords, sizeof r->chords);
     r->ep_len = sn->ep_len;
     buf_snap_copy((void **)&r->ep_units, &r->ep_cap, sn->ep_units, sn->ep_len, sizeof *r->ep_units);
     if (h->places && h->here < h->n_places && sn->n_lend)
@@ -1916,7 +1944,7 @@ static void athena_snap_load(AthenaRolloutSnap *sn, Athena *a, ObligationLedger 
 static void athena_snap_free(AthenaRolloutSnap *sn) {
     for (size_t k = 0; k < sn->n_lv; k++) wave_snap_free(&sn->lv[k]);
     free(sn->lv), free(sn->lv_run), wave_snap_free(&sn->coset_w), wave_snap_free(&sn->quot_w);
-    free(sn->mu_unit), free(sn->mu_prompt), free(sn->mu_macro), free(sn->mu_macro_prompt);
+    free(sn->mu_unit), free(sn->mu_prompt), free(sn->mu_macro), free(sn->mu_macro_prompt), free(sn->pin_macro);
     free(sn->ep_units), free(sn->lend_at), free(sn->cs_word), free(sn->st_line);
     free(sn->reg.hist), free(sn->reg.regs), free(sn->reg.stretch), free(sn->reg.text), free(sn->reg.begun), free(sn->reg.own);
     free(sn->reg.recent_at), free(sn->reg.recent_bits), free(sn->reg.recent_spare);

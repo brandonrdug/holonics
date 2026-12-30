@@ -869,8 +869,9 @@ size_t pin_circulate_select(Athena *a, PinStack *ps, const PinRolloutOps *ops,
         bool alt_cu = false;
 
         ops->step_sym(a, ps, sym);
-        saw_cycle |= pin_score_ep_units(a, ps, &prev_ep, &prev_closed, &prev_open, W, one, lg_one,
-                                        max_lock_p, &closed_unit, &basin_kl_q16, &antilock_q16, &units_closed);
+        if (pin_score_ep_units(a, ps, &prev_ep, &prev_closed, &prev_open, W, one, lg_one,
+                               max_lock_p, &closed_unit, &basin_kl_q16, &antilock_q16, &units_closed))
+            saw_cycle = true;
 
         for (size_t st = 1; st < horizon; st++) {
             size_t cur_np = a->h.lv[0].m.n_ports;
@@ -900,8 +901,9 @@ size_t pin_circulate_select(Athena *a, PinStack *ps, const PinRolloutOps *ops,
             sym = a->h.lv[0].m.port_sym[bp1];
             ops->step_sym(a, ps, sym);
             steps++;
-            saw_cycle |= pin_score_ep_units(a, ps, &prev_ep, &prev_closed, &prev_open, W, one, lg_one,
-                                            max_lock_p, &closed_unit, &basin_kl_q16, &antilock_q16, &units_closed);
+            if (pin_score_ep_units(a, ps, &prev_ep, &prev_closed, &prev_open, W, one, lg_one,
+                                   max_lock_p, &closed_unit, &basin_kl_q16, &antilock_q16, &units_closed))
+                saw_cycle = true;
         }
 
         size_t tot_loss = pin_rollout_loss(nll_q16, basin_kl_q16, antilock_q16, steps, closed0, open0, ps, one);

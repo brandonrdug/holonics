@@ -59,7 +59,7 @@ typedef struct { size_t *name, name_len, alpha_id, kind, comp1, comp2, support; 
 typedef struct { size_t alpha_len, *sym, *val, *inv, *sym_to_val, *sym_to_idx, id_idx; bool has_ring, has_xor_only; } AlphaChart;
 typedef struct { size_t kind, out_s, in_s, sel1_s, sel2_s, width; bool split_sel; } PermLaw;
 typedef struct { size_t out_s, op_s, a_s, b_s, dst_s, arg1_s, arg2_s, a_src_s, b_src_s, alpha_id, fixed_comp, fixed_op; bool has_fixed_op, is_composed; size_t support; } AluBinding;
-typedef struct { size_t n_toks; JointSlot *slot; JointRec *rec; size_t n_rec, rec_cap, *rec_ord, rec_ord_cap; PermLaw *perm; size_t n_perm, perm_cap; AluBinding *alu; size_t n_alu, alu_cap, first_pred_slot, last_frame; bool has_law, has_tmpl; } JointSchema;
+typedef struct { size_t n_toks; JointSlot *slot; JointRec *rec; size_t n_rec, rec_cap, *rec_ord, rec_ord_cap; PermLaw *perm; size_t n_perm, perm_cap; AluBinding *alu; size_t n_alu, alu_cap, first_pred_slot, last_frame; bool has_law, has_tmpl, weighed; } JointSchema;
 typedef struct { size_t kind, arg_idx, *bytes, len; } TmplPiece;
 typedef struct { size_t *op, op_len; TmplPiece *tail; size_t n_tail; } TmplBranch;
 typedef struct { bool *is_arg, *is_op; size_t **lit, *lit_len, n_pfx, op_idx, *arg_pos, n_args; TmplBranch *br; size_t n_br, br_cap; } TemplateLaw;
@@ -165,7 +165,7 @@ static void bp_free_blocks(JointBody *b) {
     b->bp_fast_cnt = 0;
     memset(b->bp_rule, 0, sizeof b->bp_rule), memset(b->bp_x_rule, 0, sizeof b->bp_x_rule), memset(b->bp_nib_rule, 0, sizeof b->bp_nib_rule);
     memset(b->bp_bit_one, 0, sizeof b->bp_bit_one);
-    b->bp_seen = b->bp_n_rules = 0, b->bp_dirty = b->bp_acc_dirty = false;
+    b->bp_seen = b->bp_n_rules = b->bp_last_weigh = 0, b->bp_dirty = b->bp_acc_dirty = false;
     b->bp_weigh_gen = ++e33_bp_uid;
 }
 
@@ -900,9 +900,9 @@ static void ingest_record(CoupledJoint *j, const size_t *buf, size_t len) {
                 if (pl > sl->max_len) sl->max_len = pl;
             }
         }
-        /* Semelparous frame condensation: bound raw sc->rec hoarding once laws settle or schema is proven barren. */
+        /* Semelparous frame condensation: bound raw sc->rec hoarding only after joint_weigh has weighed sc. */
         size_t rec_lim = (sc->has_law || sc->has_tmpl) ? (J_BYTE_KINDS << 1)
-                       : (j->frames >= (J_RAW_CAP << J_TWO)) ? J_BYTE_KINDS : J_REC_CAP;
+                       : sc->weighed ? J_BYTE_KINDS : J_REC_CAP;
         if (sc->n_rec < rec_lim) {
             bool found = false;
             size_t ins = schema_find_rec(sc, buf, len, &found);
@@ -2895,7 +2895,7 @@ static void ingest_with_prev(CoupledJoint *j, JointPlace *pl, const size_t *buf,
 }
 
 static void clear_place_bufs(JointBody *b) {
-    for (size_t p = 0; p < b->n_place; p++) b->place[p].len = b->place[p].prev_len = b->place[p].prev2_len = 0;
+    for (size_t p = 0; p < b->n_place; p++) b->place[p].len = b->place[p].prev_len = b->place[p].prev2_len = b->place[p].par_state = 0;
     free(b->raw_ring), b->raw_ring = NULL, b->raw_len = b->raw_cap = 0;
 }
 
@@ -2923,8 +2923,10 @@ static void replay_all_places(CoupledJoint *j, bool force) {
         }
         for (; i < pl->len; i++) {
             if (pl_cbuf(pl)[i] == b->rec_sep) {
-                if (i > st) ingest_with_prev(j, pl, pl_cbuf(pl) + st, i - st);
-                else pl->prev_len = pl->prev2_len = 0;
+                if (i > st) {
+                    ingest_with_prev(j, pl, pl_cbuf(pl) + st, i - st);
+                    if (b->dirty && !(j->frames & (J_RAW_CAP - 1))) joint_weigh(j);
+                } else pl->prev_len = pl->prev2_len = 0;
                 st = i + 1;
             }
         }
@@ -2963,6 +2965,7 @@ void joint_weigh(CoupledJoint *j) {
     size_t lp = 0, la = 0, lac = 0;
     for (size_t s = 0; s < b->n_schema; s++) {
         JointSchema *sc = &b->schema[s];
+        if (sc->n_rec >= J_BYTE_KINDS) sc->weighed = true;
         if (!sc->has_law) continue;
         size_t first = NONE;
         for (size_t p = 0; p < sc->n_perm; p++) {
@@ -3143,7 +3146,7 @@ void joint_reset(CoupledJoint *j) {
     JointBody *b = j->body; b->pending_pred = NONE;
     if (b->cur_place < b->n_place) {
         JointPlace *pl = &b->place[b->cur_place];
-        pl->len = pl->prev_len = pl->prev2_len = pl->bp_len = 0, pl->has_last = false;
+        pl->len = pl->prev_len = pl->prev2_len = pl->bp_len = pl->par_state = 0, pl->has_last = false;
     }
 }
 static size_t par_slot_take(JointBody *b) {
@@ -3410,6 +3413,7 @@ static void joint_hear_rest_all_cb(void *self, size_t n, const size_t *place, co
                 joint_finish_rec(j, pl, learn);
             }
         }
+        for (size_t i = 0; i < n; i++) b->place[place[i]].par_state = 0;
         b->par_rec_n = 0, b->par_done_total = 0;
         atomic_store_explicit(&b->par_have_state, false, memory_order_release);
         if (n) b->cur_place = place[n - 1];

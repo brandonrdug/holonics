@@ -2071,11 +2071,11 @@ static bool res_anchor_record(Holarchy *h, size_t unit) {
         r->anchor_last_valid = false;
     }
     if (unit == NONE || unit == r->idle_unit || unit_is_sep(h, unit) || unit_is_rest(h, unit)) return false;
-    if (r->n_macro > 1 && macro_is_neutral(r, unit)) return false;
+    if (r->n_macro > 1 && (!r->macro_u_row || unit >= r->n_units || r->macro_u_row[unit] == NONE || macro_is_neutral(r, unit))) return false;
     size_t rare_th = h->units / (SPAN_PLACES << (1 + 1));
     if (!rare_th) rare_th = 1;
     size_t cnt = res_unit_count(h, unit);
-    if (cnt > rare_th) return false;
+    if (!cnt || cnt > rare_th) return false;
     for (size_t i = 0; i < r->n_anchors; i++) {
         if (r->anchors[i] == unit) {
             r->anchor_last_idx = i, r->anchor_last_valid = true;
@@ -2106,7 +2106,7 @@ static void res_anchor_rebuild_from_ep(Holarchy *h) {
     r->n_anchors = r->anchor_last_idx = 0, r->anchor_last_valid = false;
     r->n_chords = r->chord_last_ep_len = 0, r->chord_last_unit = NONE;
     if (!r->ep_len) return;
-    bool can_replay = r->ep_len < res_max_ep_len() && r->n_macro > 1 && r->pin_macro &&
+    bool can_replay = r->ep_len <= res_max_ep_len() && r->n_macro > 1 && r->pin_macro &&
                       r->pin_macro_n == r->n_macro && r->w_macro_prior && r->macro_lik_tmp && m->wave;
     size_t *mu_tmp = can_replay ? nought(r->n_macro, sizeof *mu_tmp) : NULL;
     if (can_replay) {
@@ -2179,14 +2179,14 @@ void resonance_observe_unit(Holarchy *h, size_t unit, bool from_say) {
             if (r->mu_prompt) memcpy(r->mu_prompt, r->mu_unit, r->n_sheets * sizeof *r->mu_prompt);
             if (r->mu_macro_prompt && r->mu_macro && r->n_macro)
                 memcpy(r->mu_macro_prompt, r->mu_macro, r->n_macro * sizeof *r->mu_macro_prompt);
-            if (r->pin_macro && r->mu_macro && r->pin_macro_n == r->n_macro)
+            if (r->pin_macro && r->mu_macro && r->pin_macro_n == r->n_macro && !r->n_anchors)
                 memcpy(r->pin_macro, r->mu_macro, r->n_macro * sizeof *r->pin_macro);
             r->prompt_anchored = true, r->poison_run = 0;
         }
         size_t ed_base = r->eps_den ? r->eps_den : res_min_eps_den(), ed_eff = at_wall ? ed_base : (ed_base << 1);
         /* Closed-mode persistence: hold pin_macro & mu_prompt across neutral text and >128-unit bridges;
          * release only after sustained consecutive strongly-contradicting content units at a Hold wall. */
-        bool has_pin = (from_say ? r->prompt_anchored : (r->n_anchors > 0)) && r->n_macro > 1 && r->pin_macro && r->pin_macro_n == r->n_macro && m->wave;
+        bool has_pin = ((from_say && r->prompt_anchored) || (!from_say && r->n_anchors != 0)) && r->n_macro > 1 && r->pin_macro && r->pin_macro_n == r->n_macro && m->wave;
         bool locked = has_pin && r->w_macro_prior &&
                       r->pin_macro[res_argmax(r->pin_macro, r->n_macro)] > r->w_macro_prior[res_argmax(r->w_macro_prior, r->n_macro)];
         bool m_neutral = (r->n_macro > 1) && macro_is_neutral(r, unit);
@@ -2861,7 +2861,7 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
             if (ep_closes_cycle(r->ep_units, r->ep_len, cu)) continue;
             uc.ord_tot += ch->weight;
             up_topk_add(uc.ord_u, uc.ord_c, uc.ord_k, &uc.ord_n, uc.ord_cap, cu, ch->weight, ch->weight);
-            r->chord_hits++;
+            if (!h->rollout_probe) r->chord_hits++;
         }
         const Simplex *up1 = &h->lv[1].m;
         if (up1->n_ports > 1 && !up1->laid.card)
@@ -2924,7 +2924,7 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
             }
         }
         /* Merge newly extracted aligned chords (pos == 0) while preserving active pos > 0 chords (idempotent!). */
-        if (at_start) {
+        if (at_start && !h->rollout_probe) {
             size_t wk = 0;
             for (size_t i = 0; i < r->n_chords; i++)
                 if (r->chords[i].pos > 0 && r->chords[i].pos < r->chords[i].len) r->chords[wk++] = r->chords[i];

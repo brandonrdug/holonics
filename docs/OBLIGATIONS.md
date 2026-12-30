@@ -45,6 +45,7 @@ Checked by `tools/obligation_check.py` (BFS from `programs/{athena,panel}.c`). S
 | L36_INVERSION_CASCADE | WIRED_LIVE | lean/HolonicsResearch/Computation/InversionCascade.lean | additive_cascade_le_product | src/athena/athena.c | athena_say | - |
 | L37_HN_FILTRATION | WIRED_LIVE | lean/HolonicsResearch/HNN/HarderNarasimhanFiltration.lean | maximizer_antitone_and_slope | src/simplex/simplex.c | simplex_compact | check_stage40 |
 | L38_CONTINUOUS_CREDIT | WIRED_LIVE | lean/HolonicsResearch/HNN/ContinuousCredit.lean | cont_conservation | src/simplex/simplex.c | lents_credit | - |
+| L39_SPARSE_CHORD_TOWER | WIRED_LIVE | lean/HolonicsResearch/Aeon/Production/SparseChordTower.lean | chord_wake_mismatch_bound | src/athena/fiber_pool.c | athena_hear_stream | check_epoch34 |
 <!-- OBLIGATION_LEAN_END -->
 
 ## 2. C23 Source Organ Registry
