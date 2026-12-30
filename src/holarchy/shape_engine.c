@@ -156,33 +156,30 @@ static void find_br_mask(const ShapePlace *pls, size_t np, bool in_br[SH_BYTE], 
         }
     *bo_out = bo, *bc_out = bc;
     if (bo != NONE) {
-        in_br[bo] = in_br[bc] = true;
-        for (size_t p = 0; p < np; p++) {
-            const size_t *buf = sh_pl_cbuf(&pls[p]); size_t len = pls[p].len, d = 0; bool seen_o = false;
+        size_t ic[SH_BYTE] = {0}, oc[SH_BYTE] = {0}; in_br[bo] = in_br[bc] = true;
+        for (size_t p = 0; p < np; p++) { const size_t *buf = sh_pl_cbuf(&pls[p]); size_t len = pls[p].len, d = 0; bool seen_o = false;
             for (size_t i = 0; i < len; i++) {
-                if (buf[i] == bo) d++, seen_o = true;
-                else if (buf[i] == bc) { if (seen_o && d) d--; }
-                else if (seen_o && d && buf[i] < SH_BYTE) in_br[buf[i]] = true; }
-        }
-    }
+                if (buf[i] == bo) d++, seen_o = true; else if (buf[i] == bc) { if (seen_o && d) d--; }
+                else if (buf[i] < SH_BYTE) { if (seen_o && d) ic[buf[i]]++; else oc[buf[i]]++; } } }
+        for (size_t x = 0; x < SH_BYTE; x++) if (ic[x] > oc[x]) in_br[x] = true; }
 }
 static size_t score_rsep_struct(const ShapePlace *pls, size_t np, size_t s, size_t tsep, size_t K, const size_t *pair, const bool in_br[SH_BYTE], size_t bo, size_t bc, size_t *fp_out) {
     if (!np || s >= SH_BYTE || in_br[s] || (pls[0].len && sh_pl_cbuf(&pls[0])[0] == s)) return 0;
-    size_t cnt = 0, max_r = 0, max_g = 0, tot_len = 0, min_na = NONE, max_na = 0, fpos = NONE, bd = 0, nr = 0; const size_t *rp[SH_BYTE]; size_t rl[SH_BYTE];
+    size_t cnt = 0, max_r = 0, sa_c = 0, tot_len = 0, min_na = NONE, max_na = 0, fpos = NONE, bd = 0, nr = 0; const size_t *rp[SH_BYTE]; size_t rl[SH_BYTE];
     for (size_t p = 0; p < np; p++) {
         const size_t *buf = sh_pl_cbuf(&pls[p]); size_t len = pls[p].len, run = 0, prev_p = NONE, st = p ? NONE : 0; tot_len += len;
         for (size_t i = 0; i < len; i++) {
             if (buf[i] == s) {
                 if (p == 0 && fpos == NONE) fpos = i;
                 if (prev_p != NONE) {
-                    size_t g = i - prev_p; if (g > max_g) max_g = g;
-                    if (g > 1) { if (min_na == NONE || g < min_na) min_na = g; if (g > max_na) max_na = g; }
+                    size_t g = i - prev_p; if (g == 1) sa_c++;
+                    else { if (min_na == NONE || g < min_na) min_na = g; if (g > max_na) max_na = g; }
                 }
                 if (st != NONE && i > st && nr < SH_BYTE) rp[nr] = buf + st, rl[nr++] = i - st; st = i + 1, prev_p = i, cnt++, run++; if (run > max_r) max_r = run;
             } else run = 0;
         }
         if (p + 1 == np && st != NONE && len > st && nr < SH_BYTE) rp[nr] = buf + st, rl[nr++] = len - st; }
-    if (!tot_len || cnt < SH_FOUR || max_r > SH_TWO || cnt * (SH_BYTE >> SH_TWO) < tot_len || max_g * cnt > tot_len * SH_EIGHT || nr < SH_THREE) return 0;
+    if (!tot_len || cnt < SH_FOUR || sa_c * SH_TWO >= cnt || cnt * SH_BYTE < tot_len || nr < SH_THREE) return 0;
     for (size_t x = 0; x < K; x++) if (x != s && pair[x * K + s]) bd++; if (bd < SH_TWO) return 0;
     if (fp_out) *fp_out = fpos == NONE ? tot_len : fpos;
     size_t rc[SH_BYTE] = {0}, oc[SH_BYTE] = {0}, ec[SH_BYTE] = {0}, sa[SH_BYTE] = {0}, ll[SH_BYTE] = {0}, rln[SH_BYTE] = {0};
@@ -196,7 +193,7 @@ static size_t score_rsep_struct(const ShapePlace *pls, size_t np, size_t s, size
     size_t t1 = 0, t2 = 0;
     for (size_t x = 0; x < SH_BYTE; x++) {
         bool rat = oc[x] * SH_FOUR >= rc[x] * SH_THREE || (oc[x] * SH_TWO >= rc[x] && oc[x] * SH_FOUR >= nr);
-        if (oc[x] < SH_TWO || ec[x] || sa[x] || !rat || oc[x] * SH_EIGHT < nr || ll[x] * SH_TWO < rln[x] * SH_THREE) continue;
+        if (oc[x] < SH_TWO || ec[x] * SH_SIXTEEN > rc[x] || sa[x] * SH_SIXTEEN > rc[x] || !rat || oc[x] * SH_EIGHT < nr || ll[x] * SH_TWO < rln[x] * SH_THREE) continue;
         if (oc[x] > t1) t2 = t1, t1 = oc[x]; else if (oc[x] > t2) t2 = oc[x]; }
     size_t trig_h = t1 + t2, ph = 0, br_ok = 0;
     if (max_r == SH_TWO && bo != NONE && bc != NONE) for (size_t r = 0; r + 1 < nr; r++) {
@@ -230,7 +227,8 @@ static void discover_delims(ShapeEngine *se) {
     for (size_t s = 0; s < K; s++)
         if (b->sym_cnt[s] >= SH_FOUR && (se->heard < SH_RAW_CAP || b->sym_cnt[s] * act_div >= se->heard)) active_seen++;
     size_t min_rc = se->heard / act_div; if (min_rc < SH_FOUR) min_rc = SH_FOUR; size_t best_rec = NONE, best_tok = NONE, sp_now = jb_space(se);
-    if ((b->n_seen <= (SH_BYTE >> 1) || active_seen <= (SH_BYTE >> 1)) && b->n_place) {
+    if (se->line_hint != NONE && se->line_hint < K && b->sym_cnt[se->line_hint] >= SH_FOUR) best_rec = se->line_hint, best_tok = pick_tok_sep(se, K, best_rec, NULL);
+    else if ((b->n_seen <= (SH_BYTE >> 1) || active_seen <= (SH_BYTE >> 1)) && b->n_place) {
         size_t slen = 0; for (size_t p = 0; p < b->n_place; p++) slen += b->place[p].len;
         if (slen >= SH_SIXTEEN) {
             size_t bsc = 0, bfp = 0, bo = NONE, bc = NONE; bool in_br[SH_BYTE] = {0};
@@ -287,16 +285,20 @@ static size_t rsep_tok_sep(const ShapeBody *b, size_t rsep) {
     if (rsep == b->rec_sep) return b->tok_sep;
     for (size_t i = 0; i < b->n_calls; i++) if (b->calls[i].rec_sep == rsep) return b->calls[i].tok_sep;
     return NONE; }
-static bool has_local_trig(const size_t *buf, size_t len, size_t sep) {
+static bool is_primary_trig(const ShapeBody *b, size_t x) {
+    if (x == b->bind_sym || x == b->tok_sep || sh_is_rsep(b, x)) return true;
+    for (size_t c = 0; c < b->bc.n_codecs; c++) { const CodecEntry *cd = &b->bc.codec[c]; if (cd->rec_sep != b->rec_sep) continue;
+        if (cd->bind_sym == x || cd->open_br == x || cd->close_br == x || cd->pipe_sep == x || cd->step_sep == x) return true;
+        for (size_t t = 0; t < cd->n_trig; t++) if (cd->trig[t].len == 1 && cd->trig[t].bytes[0] == x) return true; }
+    return false; }
+static bool has_local_trig(const ShapeBody *b, const size_t *buf, size_t len, size_t sep) {
     size_t oc[SH_BYTE] = {0}, ec[SH_BYTE] = {0}, sa[SH_BYTE] = {0}, nr = 0, st = 0;
     for (size_t i = 0; i <= len; i++) {
         if (i < len && buf[i] != sep) continue;
-        if (i > st) {
-            size_t cr[SH_BYTE] = {0}; nr++;
-            for (size_t k = st; k < i; k++) { size_t x = buf[k]; if (x >= SH_BYTE) continue; cr[x]++; if (k == st || k + 1 == i) ec[x]++; if (k > st && buf[k - 1] == x) sa[x]++; }
+        if (i > st) { size_t cr[SH_BYTE] = {0}; nr++; for (size_t k = st; k < i; k++) { size_t x = buf[k]; if (x >= SH_BYTE) continue; cr[x]++; if (k == st || k + 1 == i) ec[x]++; if (k > st && buf[k - 1] == x) sa[x]++; }
             for (size_t x = 0; x < SH_BYTE; x++) if (cr[x] == 1 && !ec[x] && !sa[x]) oc[x]++; }
         st = i + 1; }
-    for (size_t x = 0; x < SH_BYTE; x++) if (x != sep && !ec[x] && !sa[x] && oc[x] >= SH_TWO && oc[x] * SH_FOUR >= nr * SH_THREE) return true;
+    for (size_t x = 0; x < SH_BYTE; x++) if (x != sep && !is_primary_trig(b, x) && !ec[x] && !sa[x] && oc[x] >= SH_TWO && oc[x] * SH_FOUR >= nr * SH_THREE) return true;
     return false; }
 static size_t pick_tok_sep_span(const size_t *buf, size_t len, size_t rsep) {
     size_t cnt[SH_BYTE] = {0}, sa[SH_BYTE] = {0}, in_r[SH_BYTE] = {0}, mu_r[SH_BYTE] = {0}, rc[SH_BYTE] = {0}, best = NONE, bsc = 0;
@@ -328,7 +330,9 @@ static void discover_extra_rsep(ShapeEngine *se, ShapePlace *pl, bool eof) {
             if (gap < min_g) min_g = gap; if (gap > max_g) max_g = gap;
             if (i && buf[i - 1] < SH_BYTE && !ls[buf[i - 1]]) ls[buf[i - 1]] = true, ld++;
             if (i + 1 < len && buf[i + 1] < SH_BYTE && !rs[buf[i + 1]]) rs[buf[i + 1]] = true, rd++; prev_p = i; }
-        if (!ok || !ld || (cnt[s] >= SH_MIN_SUP && (!rd || ld + rd < SH_THREE)) || max_g > (min_g << SH_TWO) || (in_prev && !has_local_trig(buf, len, s))) continue;
+        if (!ok || !ld || (cnt[s] >= SH_MIN_SUP && (!rd || ld + rd < SH_THREE)) || max_g > (min_g << SH_TWO)) continue;
+        if (in_prev && (min_g <= SH_FOUR || (pl->prev_len && (len < (SH_BYTE >> 1) || cnt[s] < SH_EIGHT)) ||
+                        (!pl->prev_len && s != b->tok_sep && cnt[s] < SH_FOUR) || !has_local_trig(b, buf, len, s))) continue;
         cand_c[s] = cnt[s]; if (cnt[s] > max_c) max_c = cnt[s]; }
     for (size_t s = 0; s < SH_BYTE; s++) if (cand_c[s] && cand_c[s] * SH_FOUR >= max_c * SH_THREE && (best == NONE || fpos[s] > best_fp)) best = s, best_fp = fpos[s];
     if (best == NONE) return;
@@ -591,7 +595,10 @@ static void sh_rebuild_laws(ShapeEngine *se, bool discover_bc, bool rebuild_tmpl
                           (nb == snap.bound_c && b->n_ops == snap.n_ops && nm > snap.tel.n_merged_pairs) ||
                           (nb == snap.bound_c && b->n_ops == snap.n_ops && nm == snap.tel.n_merged_pairs &&
                            b->n_canon >= snap.n_canon && b->n_tmpl >= snap.n_tmpl && b->n_defs >= snap.n_defs);
-            if (better) law_snap_free(&snap); else law_snap_restore(&snap, se);
+            if (better) {
+                for (size_t i = 0; i < b->n_ops; i++) for (size_t j = 0; j < snap.n_ops; j++)
+                    if (b->ops[i].codec_id == snap.ops[j].codec_id && sh_span_eq(b->ops[i].op_name, b->ops[i].op_len, snap.ops[j].op_name, snap.ops[j].op_len)) { b->ops[i].ev.carried += snap.ops[j].ev.carried, b->ops[i].ev.missed += snap.ops[j].ev.missed; break; }
+                law_snap_free(&snap); } else law_snap_restore(&snap, se);
         }
     }
     sh_rebuild_first_sym(se); }
@@ -694,7 +701,7 @@ static void buffer_sym(ShapeEngine *se, size_t sym, bool learn) {
             size_t act_p = 0; for (size_t p = 0; p < b->n_place && act_p < SH_TWO; p++) if (b->place[p].len || p == b->cur_place) act_p++;
             size_t pcap = act_p > 1 ? SH_PLACE_BUF : SH_RAW_CAP, min_h = act_p > 1 ? (SH_RAW_CAP << 1) : (SH_BYTE << 1);
             if (pl->len < pcap) pl_push(pl, sym);
-            if (!(se->heard & (se->heard - 1)) && se->heard >= min_h) {
+            if (!(se->heard & (se->heard - 1)) && se->heard >= min_h && pl->len >= (SH_BYTE >> 1)) {
                 discover_delims(se);
                 if (b->binary_skip) clear_place_bufs(b);
                 else if (b->rec_sep != NONE) { replay_all_places(se, false); if (b->raw_done && b->dirty) shape_weigh(se); }
@@ -863,7 +870,7 @@ static void shape_hear_rest_all_cb(void *self, size_t n, const size_t *place, co
 /* ---- Public API, byte-exact IO (zero struct padding!), and snapshots ------------------------ */
 void shape_init(ShapeEngine *se, Holarchy *h, size_t kinds) {
     size_t K = kinds ? kinds : 1;
-    *se = (ShapeEngine){.h = h, .kinds = kinds, .enabled = true};
+    *se = (ShapeEngine){.h = h, .kinds = kinds, .line_hint = NONE, .enabled = true};
     ShapeBody *b = nought(1, sizeof *b); boundary_codec_init(&b->bc);
     b->rec_sep = b->tok_sep = b->bind_sym = b->pending_pred = b->pending_op_idx = NONE; b->sym_cnt = nought(K, sizeof *b->sym_cnt), b->pair = nought(hold_product(K, K, "shape pair"), sizeof *b->pair);
     b->bind_in = nought(K, sizeof *b->bind_in), b->bind_edge = nought(K, sizeof *b->bind_edge); b->bind_standalone = nought(K, sizeof *b->bind_standalone), b->bind_kv_recs = nought(K, sizeof *b->bind_kv_recs);

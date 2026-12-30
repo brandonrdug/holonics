@@ -431,6 +431,7 @@ void athena_hear_begin(Athena *a, HearSession *hs, const unsigned char *buf, siz
         steps_separate(&a->st);
         holarchy_partition(h, places);
     }
+    if (sight) { size_t bk = (a->organs.codec_bytes[CODEC_SENSORY] || hs->cspans.sensory_bytes) ? a->rings.kinds : 0; h->lv[0].m.banded = a->cs.banded = bk; }
     atomic_init(&hs->cancel, false);
     hs->counted = (HearCounted){&a->cs, buf, bare ? NULL : &hs->cspans, 0, &hs->cancel};
     a->cs.as_of = true, atomic_store(&a->cs.beside, true);
@@ -727,6 +728,7 @@ void athena_io(Io *io, Athena *a) {
     if (a->rings.entry) a->rings.boundary = &a->h.lv[0].m;
     a->h.lv[0].m.resolved = a->st.calibrated;
     for (size_t k = 0; k < a->h.n; k++) a->h.lv[k].m.unified = a->st.calibrated;
+    if (!io->out && a->made.sight) a->cs.banded = a->h.lv[0].m.banded;
     if (told) a->organ(a, io->file, "counters");
     ck = io_chunk_begin(io, "counters");
     counters_io(io, &a->cs);

@@ -721,7 +721,7 @@ bool pin_stack_apply_drive(const PinStack *ps, const Athena *a, size_t *drive, s
     const struct PinBody *b = ps->body;
     const Holarchy *h = &a->h;
     const FiberedResonance *r = &h->res;
-    if (!r->built) return false;
+    if (!r->built || r->cut_sr_open_trig) return false;
     const Level *L = &h->lv[0];
     const Simplex *m0 = &L->m;
     if (m0->n_ports != np) return false;

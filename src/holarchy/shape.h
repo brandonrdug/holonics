@@ -75,7 +75,7 @@ typedef struct ShapeEngine {
     size_t laws_mul;
     size_t laws_dag;
     size_t hits;
-    size_t tries;
+    size_t tries, line_hint;
     bool enabled;
     bool settled;
     bool ablate_shape; /* runtime-only ablation flag (not serialized) */

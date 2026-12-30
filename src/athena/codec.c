@@ -303,7 +303,7 @@ static size_t discover_trigger_span(const size_t *const *recs, const size_t *len
     }
     size_t bx = NONE, bsc = 0;
     for (size_t x = 0; x < C_BYTE; x++) {
-        if (rc[x] < C_TWO || oc[x] * C_FOUR < rc[x] * C_THREE || ec[x] || sa[x] || ll[x] < rl[x]) continue;
+        if (rc[x] < C_TWO || oc[x] * C_FOUR < rc[x] * C_THREE || ec[x] * C_SIXTEEN > rc[x] || sa[x] * C_SIXTEEN > rc[x] || ll[x] < rl[x]) continue;
         bool ls[C_BYTE] = {0}, rs[C_BYTE] = {0};
         size_t l3_hit = 0, l3_tot = 0, l3_h[C_FOUR] = {0}, r3_hit = 0, r3_tot = 0, r3_h[C_FOUR] = {0};
         for (size_t r = 0; r < n_recs; r++) {

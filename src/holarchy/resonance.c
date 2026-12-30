@@ -2323,7 +2323,7 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
     size_t stiff_allow_q = sharp ? ((slack_q << RES_PAIR) > one_q ? one_q : (slack_q << RES_PAIR)) : one_q;
     size_t kc0 = 0, kp0 = 0;
     res_macro_peaks(r, &kc0, &kp0);
-    bool macro_anc = !r->ablate_basin && anc_active && res_macro_locked(r, kp0);
+    bool macro_anc = !r->ablate_basin && anc_active && res_macro_locked(r, kp0), free_start = at_start && !r->cut_sr_open_trig;
     memcpy(p_base, drive, np * sizeof *p_base), memset(ban, 0, np * sizeof *ban);
 
     /* Certified ban[p] mask: coset PMI<-1b repulsion + bilateralMacro absence + ScopeTable closed-frame conflict. */
@@ -2335,12 +2335,12 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
             if (dr && !(dr & 1) && (dr >> 1) - 1 != top_let) ban[p] = 1;
         }
     }
-    if (macro_anc && at_start && r->macro_port_abs && r->pin_macro && r->pin_macro_n == r->n_macro) {
+    if (macro_anc && free_start && r->macro_port_abs && r->pin_macro && r->pin_macro_n == r->n_macro) {
         size_t m_star = res_argmax(r->pin_macro, r->n_macro);
         for (size_t p = 0; p < np; p++)
             if (p_base[p] && p != sp_port && r->macro_port_abs[m_star * np + p]) ban[p] = 1;
     }
-    if (at_start && !r->ablate_coset && h->cosets.n_cosets > 1 && r->coset_port_seen && (r->ep_len || pending_u != NONE)) {
+    if (free_start && !r->ablate_coset && h->cosets.n_cosets > 1 && r->coset_port_seen && (r->ep_len || pending_u != NONE)) {
         size_t K = h->cosets.n_cosets, lctx[RES_PAIR], nl = 0;
         for (size_t i = r->ep_len; i > 0 && nl < RES_PAIR; i--)
             if (r->ep_units[i - 1] != r->idle_unit) lctx[nl++] = r->ep_units[i - 1];
@@ -2370,7 +2370,7 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
     for (size_t p = 0; p < np; p++) gc_w[p] = (p_base[p] && !ban[p]) ? (ResWide)p_base[p] : 0;
 
     /* Chart 1: Macroscopic basin first-byte ratio (own ground p_glob_first, damped by MILL_MACRO_PIN). */
-    if (!r->ablate_basin && at_start && (!sharp || macro_anc) && r->n_macro > 1 && r->mu_macro && r->p_macro_first) {
+    if (!r->ablate_basin && free_start && (!sharp || macro_anc) && r->n_macro > 1 && r->mu_macro && r->p_macro_first) {
         size_t *p0 = r->sc_p0;
         ResWide *p0_w = r->sc_p0_w;
         memset(p0_w, 0, np * sizeof *p0_w);
@@ -2386,7 +2386,7 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
     res_apportion_live(gc_w, p_base, np, W, p_low);
 
     /* Chart 2: Non-space-conserving quotient first-byte fiber lift (own ground p_coset_glob_first, damped by MILL_L0_COSET). */
-    if (at_start && q_cos && q_match >= (W >> RES_PAIR) && r->p_coset_first && r->p_coset_glob_first) {
+    if (free_start && q_cos && q_match >= (W >> RES_PAIR) && r->p_coset_first && r->p_coset_glob_first) {
         size_t K = h->cosets.n_cosets, *cf_p = r->sc_cf_p;
         ResWide *cf_w = r->sc_cf_w;
         memset(cf_w, 0, np * sizeof *cf_w);

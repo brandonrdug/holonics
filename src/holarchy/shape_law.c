@@ -1187,7 +1187,7 @@ void sh_calibrated_tilt(const ShapeEngine *se, size_t pred, bool is_echo, size_t
         if (op->ev.carried || op->ev.missed) carried = op->ev.carried, missed = op->ev.missed;
         else if (op->support) carried = op->support, missed = 0;
     } else if (!carried && !missed) carried = SH_MIN_SUP;
-    size_t scale = n_sym > 1 ? n_sym - 1 : 1; FieldWide raw = (((FieldWide)(carried + 1) * scale) << HOLD_FRACTION) / (missed + 1);
+    size_t k_act = b->n_seen ? b->n_seen : n_sym, scale = k_act > 1 ? k_act - 1 : 1; FieldWide raw = (((FieldWide)(carried + 1) * scale) << HOLD_FRACTION) / (missed + 1);
     size_t cap = ((size_t)1 << (HOLD_FRACTION + HOLD_FRACTION)) - 1; size_t boost = raw > (FieldWide)cap ? cap : (size_t)raw;
     if (boost < SH_TWO) boost = SH_TWO;
     for (size_t x = 0; x < n_sym; x++) tilt[x] = (x == pred) ? boost : 1;

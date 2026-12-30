@@ -671,7 +671,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     size_t target_len = used_est ? work_bytes / (used_est << 1) : work_bytes;
     if (target_len < min_ep) target_len = min_ep;
     if (!a->line) a->line = discover_line_sym_codec(buf, bulk, &hs.cspans);
-    if (a->line) a->st.rest_sym = a->line;
+    if (a->line) a->st.rest_sym = a->shape.line_hint = a->line;
     size_t n_eps = 0;
     FiberEpisodeSpan *eps = fiber_pool_index_codec(buf, bulk, &hs.cspans, a->line, target_len, FP_WARP, &n_eps);
     bool defer_eye = sight && hs.cspans.sensory_bytes > 0 && n_eps > 0;
