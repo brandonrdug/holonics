@@ -936,9 +936,8 @@ size_t athena_say(Athena *a) {
         if (a->live_pins.chiral_open && a->h.res.live_ready && a->h.res.n_coarse_ops && a->h.n && a->h.lv[0].m.n_ports) {
             size_t np = a->h.lv[0].m.n_ports, *drv = nought(np + 1, sizeof *drv), sym = NONE;
             if (holarchy_probe_drive(&a->h, drv, np + 1) == np && pin_stack_apply_drive(&a->live_pins, a, drv, np)) {
-                size_t best_y = 0;
-                for (size_t p = 1; p < np; p++) if (drv[p] > drv[best_y]) best_y = p;
-                sym = drv[best_y] ? a->h.lv[0].m.port_sym[best_y] : NONE;
+                size_t py = simplex_pick_of(&a->h.lv[0].m, drv, np);
+                sym = (py < np && drv[py]) ? a->h.lv[0].m.port_sym[py] : NONE;
             }
             free(drv);
             if (sym != NONE) {

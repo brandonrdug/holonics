@@ -1172,7 +1172,9 @@ typedef struct {
     size_t n_lv, coset_last, coset_prev, last_unit;
     bool say_began, prompt_anchored, target_dirty;
     size_t *mu_unit, *mu_prompt, *mu_macro, *mu_macro_prompt, *pin_macro, *ep_units, *lend_at;
-    size_t n_sheets, n_macro, pin_macro_n, poison_run, ep_len, ep_cap, n_lend, lend_cap;
+    size_t n_sheets, n_macro, pin_macro_n, poison_run, poison_events, ep_len, ep_cap, n_lend, lend_cap;
+    size_t gamma_turn_q16, last_h_meet_q16, interf_pos_q16, interf_neg_q16, cancel_ports;
+    ResMillman millman[MILL_PAIRS];
     size_t anchors[SPAN_PLACES >> 1], anchor_cnt[SPAN_PLACES >> 1], anchor_next[SPAN_PLACES >> 1];
     size_t n_anchors, anchor_last_idx;
     RelFrame frame;
@@ -1293,7 +1295,10 @@ static void athena_snap_save(AthenaRolloutSnap *sn, const Athena *a, const PinSt
             sn->pin_macro_n = r->pin_macro_n;
         } else sn->pin_macro_n = 0;
     }
-    sn->poison_run = r->poison_run;
+    sn->poison_run = r->poison_run, sn->poison_events = r->poison_events;
+    sn->gamma_turn_q16 = r->gamma_turn_q16, sn->last_h_meet_q16 = r->last_h_meet_q16;
+    sn->interf_pos_q16 = r->interf_pos_q16, sn->interf_neg_q16 = r->interf_neg_q16, sn->cancel_ports = r->cancel_ports;
+    memcpy(sn->millman, r->millman, sizeof sn->millman);
     sn->n_anchors = r->n_anchors, sn->anchor_last_idx = r->anchor_last_idx, sn->anchor_last_valid = r->anchor_last_valid;
     memcpy(sn->anchors, r->anchors, sizeof sn->anchors);
     memcpy(sn->anchor_cnt, r->anchor_cnt, sizeof sn->anchor_cnt);
@@ -1359,7 +1364,10 @@ static void athena_snap_load(AthenaRolloutSnap *sn, Athena *a, PinStack *ps) {
         if (r->pin_macro && sn->pin_macro && sn->pin_macro_n == r->n_macro)
             memcpy(r->pin_macro, sn->pin_macro, sn->n_macro * sizeof *r->pin_macro);
     }
-    r->poison_run = sn->poison_run;
+    r->poison_run = sn->poison_run, r->poison_events = sn->poison_events;
+    r->gamma_turn_q16 = sn->gamma_turn_q16, r->last_h_meet_q16 = sn->last_h_meet_q16;
+    r->interf_pos_q16 = sn->interf_pos_q16, r->interf_neg_q16 = sn->interf_neg_q16, r->cancel_ports = sn->cancel_ports;
+    memcpy(r->millman, sn->millman, sizeof r->millman);
     r->n_anchors = sn->n_anchors, r->anchor_last_idx = sn->anchor_last_idx, r->anchor_last_valid = sn->anchor_last_valid;
     memcpy(r->anchors, sn->anchors, sizeof r->anchors);
     memcpy(r->anchor_cnt, sn->anchor_cnt, sizeof r->anchor_cnt);

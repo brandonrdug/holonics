@@ -331,6 +331,11 @@ void carto_begin_passage(Carto *c, const Holarchy *h) {
     c->have_places = h != NULL;
     c->last_h_q16 = 0;
     c->have_h = false;
+    c->last_macro_sw = h ? h->res.sheet_switches : 0;
+    c->last_poison_ev = h ? h->res.poison_events : 0;
+    c->last_interf_pos = h ? h->res.interf_pos_q16 : 0;
+    c->last_interf_neg = h ? h->res.interf_neg_q16 : 0;
+    c->last_cancel = h ? h->res.cancel_ports : 0;
 }
 
 static void record_mobility(CartoMobility *m, size_t flow, size_t arc, bool has_arc, size_t wave, size_t phase) {
@@ -508,6 +513,23 @@ void carto_step_truth(Carto *c, const Holarchy *h, size_t y, size_t prev_phase) 
         }
     }
     if (f3) cm->frust3_steps++, cm->frust3_triples += f3;
+    const FiberedResonance *res = &h->res;
+    if (res->sheet_switches > c->last_macro_sw) cm->macro_switches += res->sheet_switches - c->last_macro_sw;
+    if (res->poison_events > c->last_poison_ev) cm->poison_events += res->poison_events - c->last_poison_ev;
+    if (res->interf_pos_q16 > c->last_interf_pos) cm->interf_pos_q16 += res->interf_pos_q16 - c->last_interf_pos;
+    if (res->interf_neg_q16 > c->last_interf_neg) cm->interf_neg_q16 += res->interf_neg_q16 - c->last_interf_neg;
+    if (res->cancel_ports > c->last_cancel) cm->interf_cancel_ports += res->cancel_ports - c->last_cancel;
+    c->last_macro_sw = res->sheet_switches, c->last_poison_ev = res->poison_events;
+    c->last_interf_pos = res->interf_pos_q16, c->last_interf_neg = res->interf_neg_q16, c->last_cancel = res->cancel_ports;
+    cm->turn_gamma_sum_q16 += res->gamma_turn_q16;
+    if (res->cancel_ports) cm->beam_escape_ok++;
+    size_t mm_h = 0, mm_d = 0;
+    for (size_t mi = 0; mi < MILL_PAIRS; mi++) {
+        if (res->millman[mi].heat_q16 > mm_h) mm_h = res->millman[mi].heat_q16;
+        mm_d += res->millman[mi].deposits;
+    }
+    if (mm_h > cm->millman_heat_q16) cm->millman_heat_q16 = mm_h;
+    if (mm_d > cm->millman_deposits) cm->millman_deposits = mm_d;
     c->captured = false;
 }
 
@@ -598,6 +620,15 @@ void carto_merge(CartoSummary *dst, const CartoSummary *src) {
     dc->closure_loss_q16 += sc->closure_loss_q16;
     dc->ans_push_live += sc->ans_push_live;
     dc->ans_pop_live += sc->ans_pop_live;
+    dc->macro_switches += sc->macro_switches;
+    dc->poison_events += sc->poison_events;
+    dc->beam_escape_ok += sc->beam_escape_ok;
+    dc->interf_pos_q16 += sc->interf_pos_q16;
+    dc->interf_neg_q16 += sc->interf_neg_q16;
+    dc->interf_cancel_ports += sc->interf_cancel_ports;
+    if (sc->millman_heat_q16 > dc->millman_heat_q16) dc->millman_heat_q16 = sc->millman_heat_q16;
+    if (sc->millman_deposits > dc->millman_deposits) dc->millman_deposits = sc->millman_deposits;
+    dc->turn_gamma_sum_q16 += sc->turn_gamma_sum_q16;
 }
 
 static size_t wave_milli_per(size_t hi, size_t lo, size_t denom, size_t wave) {
@@ -676,6 +707,13 @@ void carto_write_tsv(const CartoSummary *s, FILE *out, const char *label) {
                 net_pos ? "+" : "-",
                 q16_milli_per(net_pos ? cg - cl : cl - cg, c->truth_steps),
                 c->ans_push_live, c->ans_pop_live);
+        size_t i_tot = c->interf_pos_q16 + c->interf_neg_q16;
+        size_t icanc_pm = i_tot ? (size_t)(((CartoWide)c->interf_neg_q16 * milli) / i_tot) : 0;
+        fprintf(out, "CARTO_BASIN\t%s\tmacro_switches=%zu\tpoison_events=%zu\tbeam_escape_ok=%zu"
+                     "\tinterf_cancel_pm=%zu\tmillman_heat_mb2=%zu\tmillman_deposits=%zu\tturn_gamma_pm=%zu\n",
+                label, c->macro_switches, c->poison_events, c->beam_escape_ok, icanc_pm,
+                q16_milli_per(c->millman_heat_q16, 1), c->millman_deposits,
+                q16_milli_per(c->turn_gamma_sum_q16, c->steps));
     }
 
     for (size_t a = 0; a < CARTO_ORGANS; a++) {

@@ -97,10 +97,34 @@ typedef struct {
     size_t lower_hits, upper_hits, missed, diag, last_place, place_hits;
 } ResOpEv;
 
+/* H.0216 exact Gaussian-rational Z[i] amplitude (zero signed types!). */
+typedef unsigned __int128 ResWide;
+typedef struct { ResWide mag; bool neg; } ResGS;
+typedef struct { ResGS re, im; } ResGComp;
+typedef struct { const size_t *q; size_t k; ResGComp u; } ResPhaseChart;
+
+/* Millman meet confusion heat across 6 organ pairs (cooled ONLY by real deposits). */
+enum : size_t {
+    MILL_L0_UPPER = 0,
+    MILL_L0_COSET,
+    MILL_L0_SCOPE,
+    MILL_L0_SHAPE,
+    MILL_MACRO_PIN,
+    MILL_CLOSE_PIN,
+    MILL_PAIRS
+};
+typedef struct {
+    size_t heat_q16;
+    size_t heat_peak_q16;
+    size_t dwell_steps;
+    size_t deposits;
+} ResMillman;
+
 typedef struct {
     bool enabled, built, prompt_anchored, live_ready, target_dirty;
     bool last_up_active, last_has_ord, last_has_str, up_cached, anchor_last_valid;
     bool ablate_lv2, ablate_lv3, ablate_basin, ablate_coset, ablate_scope, ablate_slots; /* runtime-only ablations (not serialized) */
+    bool ablate_phase, ablate_turn_damp, ablate_smith_j; /* Phase v4.D runtime-only ablations (not serialized) */
     bool cut_sr_open_trig;        /* runtime CutSR state from ShapeEngine (not serialized) */
     size_t cut_sr_echo_damp_q16;  /* Q16 contact-echo multiplier on CUT_OPEN_TRIG (0 = un-damped) */
 
@@ -130,7 +154,12 @@ typedef struct {
     size_t target_unit, close_unit, trail_rest_sym, target_cert_q16, emp_obs, emp_sw;
 
     /* Telemetry, Closed-Mode Macro Pins & Runtime Chords/Anchors + Unified RelFrame */
-    size_t *pin_macro, pin_macro_n, pin_macro_cap, poison_run;
+    size_t *pin_macro, pin_macro_n, pin_macro_cap, poison_run, poison_events;
+    size_t interf_pos_q16, interf_neg_q16, cancel_ports;
+    ResMillman millman[MILL_PAIRS];
+    size_t gamma_turn_q16, last_h_meet_q16;
+    size_t *prev_mu_macro, *prev_dv_mag, prev_macro_n;
+    bool *prev_dv_neg;
     size_t flock_steps, flock_jsd_sum_q16, l_tpow_min_q16, steps_applied, contact_hits, upper_hits;
     size_t sheet_switches, last_sheet, reset_gen;
     size_t anchors[SPAN_PLACES >> 1], anchor_cnt[SPAN_PLACES >> 1], anchor_next[SPAN_PLACES >> 1];
@@ -167,6 +196,15 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive);
 void resonance_io(Io *io, struct Holarchy *h);
 size_t resonance_withdrawal_radius(size_t F, size_t f, size_t N, size_t V, size_t D);
 size_t resonance_vocation_compromise(size_t k1, size_t k2, size_t a1, size_t a2);
+size_t res_turn_damp_compromise(size_t k_cur, size_t k_pin, size_t a_cur, size_t a_pin,
+                                size_t h_meet_q16, size_t gamma_turn_q16, bool ablate_turn_damp);
+void res_phase_encode(size_t q, size_t W, size_t *a_out, size_t *r_out);
+ResWide res_phase_superpose(const ResPhaseChart *charts, size_t G, size_t np, size_t W,
+                            ResWide *out_w, size_t *cancel_out, size_t *pos_q16_out,
+                            size_t *neg_q16_out, bool clamp_anti);
+size_t res_millman_meet_q16(const size_t *a, const size_t *b, size_t n, size_t W);
+void res_millman_observe(FiberedResonance *r, size_t pair_id, size_t h_meet_q16);
+void resonance_record_deposit(struct Holarchy *h, size_t pair_id);
 bool resonance_op_certified(const FiberedResonance *r, size_t op);
 bool resonance_pair_certified(const FiberedResonance *r, size_t open_u, size_t close_u);
 size_t resonance_macro_prompt_support(const FiberedResonance *r, size_t unit, size_t wave);
