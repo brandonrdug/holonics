@@ -41,6 +41,7 @@ size_t card_trim(Card *c, size_t span, size_t size);        /* physical memory p
                                                            * nothing moved; returns how much it still holds */
 void card_unspan(Card *c, size_t span);
 void card_put(Card *c, size_t at, const void *from, size_t size);
+void card_zero(Card *c, size_t at, size_t size);
 void card_get(Card *c, void *to, size_t at, size_t size);
 void *card_host(Card *c, size_t size);                    /* the processor's memory the card copies from and into directly */
 void card_unhost(Card *c, void *p);

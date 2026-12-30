@@ -48,6 +48,7 @@ static struct {
     Result (*unhost)(void *);
     Result (*send)(unsigned long long, const void *, size_t, Handle);
     Result (*fetch)(void *, unsigned long long, size_t, Handle);
+    Result (*zero)(unsigned long long, unsigned char, size_t, Handle);
     Result (*total)(size_t *, unsigned);
     Result (*grain)(size_t *, const Prop *, unsigned);
     Result (*reserve)(unsigned long long *, size_t, size_t, unsigned long long, unsigned long long);
@@ -112,7 +113,7 @@ static bool bind(void *library) {
         {&cu.free, "cuMemFree_v2"}, {&cu.launch, "cuLaunchKernel"},
         {&cu.stream_create, "cuStreamCreate"}, {&cu.stream_wait, "cuStreamSynchronize"}, {&cu.stream_destroy, "cuStreamDestroy_v2"},
         {&cu.error, "cuGetErrorString"}, {&cu.host, "cuMemAllocHost_v2"}, {&cu.unhost, "cuMemFreeHost"},
-        {&cu.send, "cuMemcpyHtoDAsync_v2"}, {&cu.fetch, "cuMemcpyDtoHAsync_v2"}, 
+        {&cu.send, "cuMemcpyHtoDAsync_v2"}, {&cu.fetch, "cuMemcpyDtoHAsync_v2"}, {&cu.zero, "cuMemsetD8Async"},
        
         {&cu.total, "cuDeviceTotalMem_v2"}, {&cu.grain, "cuMemGetAllocationGranularity"}, {&cu.reserve, "cuMemAddressReserve"},
         {&cu.unreserve, "cuMemAddressFree"}, {&cu.create, "cuMemCreate"}, {&cu.release, "cuMemRelease"}, {&cu.map, "cuMemMap"},
@@ -424,6 +425,14 @@ void card_put(Card *c, size_t at, const void *from, size_t size) {
     else check(cu.send(at, from, size, c->stream), "cuMemcpyHtoDAsync"), check(cu.stream_wait(c->stream), "cuStreamSynchronize");
     c->done_gen = c->work_gen;
     spent_since(c, t);
+}
+
+void card_zero(Card *c, size_t at, size_t size) {
+    own(c);
+    if (!size) return;
+    c->work_gen++;
+    if (!c->library) memset((void *)at, 0, size);
+    else check(cu.zero(at, 0, size, c->stream), "cuMemsetD8Async");
 }
 
 void card_get(Card *c, void *to, size_t at, size_t size) {

@@ -76,8 +76,6 @@ size_t athena_deep_for(size_t vram_usable, size_t places);
 /* Index natural unbroken episodes (skipping CODEC_SENSORY when cs != NULL) grouped into warp cohorts. */
 FiberEpisodeSpan *fiber_pool_index_codec(const unsigned char *buf, size_t bulk, const PortCodecSpans *cs,
                                          size_t line_sym, size_t target_len, size_t warp_size, size_t *n_out);
-FiberEpisodeSpan *fiber_pool_index(const unsigned char *buf, size_t bulk, size_t line_sym,
-                                   size_t target_len, size_t warp_size, size_t *n_out);
 
 /* Unified cross-organ Solve-et-Coagula compaction step across Holarchy, Steps, and Membrane. */
 bool athena_economy_step(struct Athena *a);

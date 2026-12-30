@@ -45,7 +45,7 @@ typedef struct {
     size_t bp_fast_ne[SPAN_PLACES][CHAR_BIT], bp_fast_nib[J_TWO][SPAN_PLACES], bp_fast_cnt;
     size_t bp_pack_ne[SPAN_PLACES], bp_pack_cnt, bp_pack_nib[J_TWO][J_NIB_PAIRS], bp_pack_x[CHAR_BIT][J_FOUR], bp_x_pack_cnt;
     size_t bp_seen, bp_bit_one[CHAR_BIT];
-    size_t *rec_pos, rec_n, rec_cap, done_cnt;
+    size_t *rec_pos, rec_n, rec_cap, done_cnt, heard_add;
     bool used, bp_dirty;
 } JointParSlot;
 typedef struct { bool active, inv; size_t d1, d2, hit, miss; } BpBitRule;
@@ -3229,6 +3229,7 @@ static bool joint_says_cb(void *self, size_t *tilt, size_t n_sym, size_t *state)
 static bool joint_says_at_cb(void *self, size_t place, size_t *tilt, size_t n_sym, size_t *state) {
     CoupledJoint *j = self;
     if (!j || !j->enabled || !j->body || !j->settled) return false;
+    if (!tilt && !n_sym) return j->body->n_law_schemas > 0 || j->body->n_tmpl > 0 || j->body->bp_n_rules > 0;
     if (j->h && j->h->asking && j->h->turn_read && *j->h->turn_read) return false;
     size_t pred = predict_next_sym(j, place);
     if (pred != NONE && pred < n_sym) {
@@ -3320,6 +3321,7 @@ static void par_merge_slots(CoupledJoint *j) {
         JointParSlot *ps = &b->par_slots[s];
         if (!ps->used) continue;
         b->par_done_total += ps->done_cnt, ps->done_cnt = 0;
+        j->heard += ps->heard_add, ps->heard_add = 0;
         if (ps->rec_n) {
             b->par_rec_pos = room_for(b->par_rec_pos, &b->par_rec_cap, b->par_rec_n + ps->rec_n, sizeof *b->par_rec_pos);
             memcpy(b->par_rec_pos + b->par_rec_n, ps->rec_pos, ps->rec_n * sizeof *b->par_rec_pos);
@@ -3417,6 +3419,8 @@ static void joint_hear_at_cb(void *self, size_t n, const size_t *place, const si
     atomic_store_explicit(&b->par_any_used, true, memory_order_release);
     size_t lcnt[J_BYTE_KINDS] = {0}, lpair_k[J_BYTE_KINDS], lpair_v[J_BYTE_KINDS] = {0};
     bool batch = K <= J_BYTE_KINDS, has_ext_bin = b->ext_lane_binary != NULL;
+    bool skip_pair = b->bind_settled && b->rec_sep != NONE && b->tok_sep != NONE &&
+                     j->heard >= ((size_t)1 << (CHAR_BIT + CHAR_BIT + J_TWO));
     bool want_x_global = snap_bin || (!has_ext_bin && b->n_seen > (J_BYTE_KINDS >> 1) && snap_bp_seen < J_RAW_CAP);
     size_t mask = J_BYTE_KINDS - 1, heard_add = 0;
     for (size_t i = from; i < to; i++) {
@@ -3441,14 +3445,14 @@ static void joint_hear_at_cb(void *self, size_t n, const size_t *place, const si
         if (sy < K) {
             if (batch) {
                 lcnt[sy]++;
-                if (pl->has_last && pl->last_sym < K) {
+                if (!skip_pair && pl->has_last && pl->last_sym < K) {
                     size_t pk = pl->last_sym * K + sy, hs = (pk ^ (pk >> CHAR_BIT)) & mask;
                     if (lpair_v[hs] && lpair_k[hs] != pk) __atomic_fetch_add(&b->pair[lpair_k[hs]], lpair_v[hs], __ATOMIC_RELAXED), lpair_v[hs] = 0;
                     lpair_k[hs] = pk, lpair_v[hs]++;
                 }
             } else {
                 __atomic_fetch_add(&b->sym_cnt[sy], 1, __ATOMIC_RELAXED);
-                if (pl->has_last && pl->last_sym < K) __atomic_fetch_add(&b->pair[pl->last_sym * K + sy], 1, __ATOMIC_RELAXED);
+                if (!skip_pair && pl->has_last && pl->last_sym < K) __atomic_fetch_add(&b->pair[pl->last_sym * K + sy], 1, __ATOMIC_RELAXED);
             }
             heard_add++;
         }
@@ -3456,9 +3460,14 @@ static void joint_hear_at_cb(void *self, size_t n, const size_t *place, const si
         if (lane_bin) {
             pl->par_state = 1;
         } else if (sy == snap_rec) {
-            ps->rec_pos = room_for(ps->rec_pos, &ps->rec_cap, ps->rec_n + 1, sizeof *ps->rec_pos);
-            ps->rec_pos[ps->rec_n++] = i;
-            pl->par_state = J_TWO;
+            if (pl->len && rec_has_structure_cue(pl_cbuf(pl), pl->len)) {
+                ps->rec_pos = room_for(ps->rec_pos, &ps->rec_cap, ps->rec_n + 1, sizeof *ps->rec_pos);
+                ps->rec_pos[ps->rec_n++] = i;
+                pl->par_state = J_TWO;
+            } else {
+                pl->len = pl->prev_len = pl->prev2_len = 0;
+                pl->par_state = 1;
+            }
         } else {
             if (pl->len < J_PLACE_BUF_CAP) pl_buf_push(pl, sy);
             else pl->len = 0;
@@ -3469,7 +3478,7 @@ static void joint_hear_at_cb(void *self, size_t n, const size_t *place, const si
         for (size_t q = 0; q < K; q++) if (lcnt[q]) __atomic_fetch_add(&b->sym_cnt[q], lcnt[q], __ATOMIC_RELAXED);
         for (size_t q = 0; q < J_BYTE_KINDS; q++) if (lpair_v[q]) __atomic_fetch_add(&b->pair[lpair_k[q]], lpair_v[q], __ATOMIC_RELAXED);
     }
-    if (heard_add) __atomic_fetch_add(&j->heard, heard_add, __ATOMIC_RELAXED);
+    if (heard_add) ps->heard_add += heard_add;
     par_slot_release(b, si);
     atomic_store_explicit(&b->par_ran, true, memory_order_release);
 }
@@ -3566,7 +3575,6 @@ static void joint_hear_rest_all_cb(void *self, size_t n, const size_t *place, co
                 joint_finish_rec(j, pl, learn);
             }
         }
-        for (size_t i = 0; i < n; i++) b->place[place[i]].par_state = 0;
         b->par_rec_n = 0, b->par_done_total = 0;
         atomic_store_explicit(&b->par_have_state, false, memory_order_release);
         if (n) b->cur_place = place[n - 1];

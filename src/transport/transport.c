@@ -247,14 +247,6 @@ size_t resolution_choice(const Resolution *r) {
     return kept;
 }
 
-Evidence resolution_evidence(const Resolution *r, size_t i) {
-    if (i >= r->stages) refuse("a scale beyond the chart");
-    if (!i) return (Evidence){0};
-    size_t kept = 0;
-    for (size_t j = 1; j < i; j++) if (preserve(r->scale[j].against[kept])) kept = j;
-    return r->scale[i].against[kept];
-}
-
 static Ratio read_block(const Ratio *w, const word *x, size_t n) {
     size_t up = 0, down = 0;
     for (size_t i = 0; i < n; i++) {

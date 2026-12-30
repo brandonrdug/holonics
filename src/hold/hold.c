@@ -1032,6 +1032,36 @@ void hold_heed(Hold *h, size_t sym) {
     h->seq[h->n_seq++] = sym;
 }
 
+void hold_hear_places(Hold *h, size_t n, const size_t *place, const size_t *sym) {
+    if (!n) return;
+    if (n == 1 || (!h->defer_grow && hold_places(h->heard + n) != hold_places(h->heard))) {
+        for (size_t i = 0; i < n; i++) hold_enter(h, place[i]), hold_hear(h, sym[i]);
+        return;
+    }
+    if (h->past.start) hold_unindex(h);
+    size_t hi = place[n - 1], most = (hi > h->here ? hi : h->here) + 1;
+    if (h->n_place < most) {
+        h->place = room_for(h->place, &h->place_cap, most, sizeof *h->place);
+        memset(h->place + h->n_place, 0, (most - h->n_place) * sizeof *h->place);
+        h->n_place = most;
+    }
+    h->place[h->here] = (HoldPlace){h->seq, h->n_seq, h->seq_cap};
+    for (size_t i = 0; i < n; i++) {
+        size_t pl = place[i], sy = sym[i];
+        HoldPlace *p = &h->place[pl];
+        p->seq = room_for(p->seq, &p->cap, p->n + 1, sizeof *p->seq);
+        p->seq[p->n++] = sy;
+        if (h->window && pl != h->whole && p->n > h->window + h->window)
+            memmove(p->seq, p->seq + p->n - h->window, h->window * sizeof *p->seq), p->n = h->window;
+        if (sy >= h->n_sym) h->n_sym = sy + 1;
+    }
+    size_t old = h->heard;
+    h->heard += n;
+    if (hold_places(h->heard) != hold_places(old)) h->grow_owed = true;
+    HoldPlace *cur = &h->place[h->here];
+    h->seq = cur->seq, h->n_seq = cur->n, h->seq_cap = cur->cap, *cur = (HoldPlace){0};
+}
+
 /* A deficit is measured from the best score after a complete
  * observation. Keep the residue of its release, in spanths. */
 void locale_observe(const Hold *h, Crossing *c, size_t u) {
