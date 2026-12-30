@@ -82,12 +82,9 @@ typedef struct {
     unsigned short *macro_lik;/* [n_macro_u * M] Q11 bilateral (presence+absence) normalized L_m(u) */
     size_t n_macro_u;
     size_t *macro_lik_tmp;    /* [M] reusable scratch for dynamic M (zero fixed stack cap) */
-    Runs doob_runs;           /* compact content-unit spelling trie for exact leaf-bounded Doob h-transform */
-    unsigned *doob_h;         /* [doob_runs.n_nodes * M] Q11 exact harmonic potentials (H_m(0) == 1) */
-    size_t *doob_z;           /* [M] Q11 per-basin mean normalization factor Z_m so E[L_m / Z_m] == 1 */
     Phrase phrase;            /* Stage 35: Impedance role-compatible structural phrase buffer */
 
-    /* Equation 2 Chart 2a: Contiguous Metric Quotient Simplex Q_quot (0 = idle, 1..K = cosets) */
+    /* Compatibility stub: unified with h->coset_m (always empty; kept for external readers). */
     Simplex quot_m;
     size_t idle_unit;         /* statistically dominant neutral/idle unit (NONE if none) */
     bool quot_ready;
@@ -109,18 +106,15 @@ typedef struct {
     bool last_has_str;
     bool up_cached;           /* true once mid-unit post-sep upper cache is populated */
 
-    /* Equation 2 Chart 4: Fibered Live Pointed Levy-Area Contact (src/transport/live.c) */
+    /* Equation 2 Chart 4: Single compact Fibered Live Pointed Levy-Area Contact (src/transport/live.c) */
     Live live;                /* post-operator entity return receptor (fine cosets) */
-    Live live_coarse;         /* post-operator entity return fallback (coarse structural landmarks) */
-    Live live_op;             /* post-cue opening-landmark pointer receptor */
-    size_t *coarse_ops;       /* distinct closing-operator unit IDs indexed in live_coarse */
+    size_t *coarse_ops;       /* distinct closing-operator unit IDs certified via Mode-1 audit */
     ResOpEv *coarse_ev;       /* [L(H), U(H)] + WithdrawalRadius multi-place evidence per coarse_ops[i] */
     size_t n_coarse_ops, coarse_ops_cap;
     size_t live_places;       /* number of distinct Hold places scanned during build_live */
     size_t live_k;            /* coset count K captured when Live was built */
     size_t live_coincide;     /* landmark ID for recurrence coincidence */
     size_t live_rest;         /* landmark ID for episode/clause rest boundary */
-    size_t live_other;        /* landmark ID for non-cue open entities in live_op */
     size_t live_first_ent;    /* first non-landmark candidate entity/operator slot ID */
     size_t live_trained_eps;  /* episodes trained into Live */
     size_t op_lm_th;          /* learned scale-invariant operator landmark threshold (min_op_cnt / 2) */
@@ -140,7 +134,6 @@ typedef struct {
     size_t close_unit;        /* active Fibered Live excursion closer unit (NONE if none) */
     size_t target_cert_q16;   /* GenerativeFlock certainty stiffness in [0, 2^16] */
     bool live_ready;
-    bool live_op_ready;
     bool target_dirty;        /* lazy recompute flag: avoids running live_trace during bulk hearing */
     size_t emp_obs, emp_sw;   /* live empirical scattering observations & wall switches */
 
@@ -172,6 +165,15 @@ typedef struct {
     size_t n_anchors;
     size_t anchor_last_idx;
     bool anchor_last_valid;
+
+    /* Phase 1 runtime-only reusable scratch buffers (0 alloc/free per byte in resonance_apply). */
+    size_t sc_np_cap, sc_sp_cap, sc_up_cap, sc_vec_cap;
+    size_t *sc_p_base, *sc_cons, *sc_env, *sc_cand, *sc_p0, *sc_pm, *sc_qc;
+    void *sc_cw_buf, *sc_acc, *sc_p0_w, *sc_cw, *sc_lc_w, *sc_lc_sc;
+    bool *sc_lc_has, *sc_lc_tail;
+    size_t *sc_csp, *sc_tsp, *sc_ord_k, *sc_str_k;
+    void *sc_vec_mt;
+    size_t *sc_vec_mu, *sc_lik, *sc_anc_mu;
 } FiberedResonance;
 
 void resonance_init(FiberedResonance *r);

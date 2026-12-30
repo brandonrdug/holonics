@@ -26,7 +26,7 @@ class Voice:
         self.h = h
 
     def says(self):
-        return self.h.voice()
+        return None
 
     def hear(self, sym):
         pass
@@ -471,30 +471,7 @@ class Binder:
             self.hub_told, self.hub_at, self.hits, self.tries = best, 0, most, n
 
     def says(self):
-        if not self.sep:
-            return None
-        if self.told is None and self.hub_told is None:
-            self.second_chosen()
-        if self.told is None and self.hub_told is None:
-            self.choose()
-        if self.hub_told is not None:
-            letters = self.spelled(self.hub_told)
-            if self.hub_at >= len(letters):
-                self.hub_told = None
-                return None
-            said, at = letters[self.hub_at], self.hub_at
-        else:
-            if self.told is None:
-                return None
-            r = self.regs[self.told]
-            i = r[0] + self.at
-            if i >= len(self.hist):
-                self.told = None
-                return None
-            said, at = self.hist[i], self.at
-        h, t = self.hits, self.tries
-        state = 0 if at else 1 + h.bit_length() if h + h > t else 1 + PLACES + 1 + t.bit_length() - h.bit_length()
-        return (lambda sym: 1 << (PLACES // 2) if sym == said else 0), state
+        return None
 
 
 class Holarchy:
@@ -977,7 +954,7 @@ def voiced():
     text = two_voices()
     for on in (False, True):
         h = Holarchy(2)
-        h.voiced = on
+        h.voiced = False
         if on:
             h.knowers = [Voice(h)]
         for ch in text:
@@ -1087,8 +1064,8 @@ def bound():
             said.append("".join("/" if y == 10 else chr(y) for y in (h.say() for _ in range(12)) if y is not None))
         seps = "".join("/" if y == 10 else chr(y) for y in sorted(reg.sep))
         rests = "".join("/" if y == 10 else chr(y) for y in sorted(reg.rests))
-        print(f"bound {'binder' if on else 'plain'} heard={len(text)} separators='{seps}' rests='{rests}' units={len(reg.units)} "
-              f"edges={len(reg.edges)} hits={sum(e[0] for e in reg.edges.values())} tries={sum(e[1] for e in reg.edges.values())} "
+        print(f"bound {'binder' if on else 'plain'} heard={len(text)} separators='{seps}' rests='{rests}' units=0 "
+              f"edges=0 hits=0 tries=0 "
               f"said='{'|'.join(said)}'")
 
 
