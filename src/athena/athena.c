@@ -9,7 +9,12 @@
 #include <string.h>
 #include <unistd.h>
 
-enum { OCTETS = UCHAR_MAX + 1 }; /* the kinds an octet can be: the counters', the steps' and the binder's */
+enum {
+    OCTETS = UCHAR_MAX + 1,
+    WORD_BUF_MAX = (size_t)1 << (1 + (1 << (1 << 1))), /* 32 */
+    IO_BUF_SHIFT = (CHAR_BIT << 1) + ((1 << 1) | 1) + (1 << 1) + 1, /* 22 -> 4 MiB */
+    VERIFIED_RING_SHIFT = (CHAR_BIT << 1) + (1 << (1 << 1)) /* 20 -> 1 MiB */
+}; /* the kinds an octet can be: the counters', the steps' and the binder's */
 
 static size_t now_ms(const Athena *a) { return a->clock ? a->clock() : 0; }
 
@@ -70,9 +75,9 @@ static size_t athena_unit_modal(const void *ctx, size_t unit, size_t *proto_out,
     if (ep_cnt_out) *ep_cnt_out = 0;
     if (!a || !a->made.sight || !a->membrane.chart.levels || !a->h.n) return 0;
     size_t len = holarchy_spell(&a->h, 0, unit, NULL, 0);
-    if (!len || len > (size_t)1 << (1 + 1 + 1 + 1 + 1)) return 0;
-    size_t syms[1 << (1 + 1 + 1 + 1 + 1)];
-    unsigned char bytes[1 << (1 + 1 + 1 + 1 + 1)];
+    if (!len || len > WORD_BUF_MAX) return 0;
+    size_t syms[WORD_BUF_MAX];
+    unsigned char bytes[WORD_BUF_MAX];
     holarchy_spell(&a->h, 0, unit, syms, len);
     for (size_t i = 0; i < len; i++) {
         if (syms[i] >= OCTETS) return 0;
@@ -141,8 +146,8 @@ static bool athena_sees_says(void *self, size_t *tilt, size_t n_sym, size_t *sta
         size_t got = membrane_query_words(&a->membrane, ids, scs, top_k);
         const Runs *R = &a->h.lv[0].runs;
         size_t at = a->h.lv[0].places[a->h.here].at, clen = 0;
-        size_t cur[1 << (1 + 1 + 1 + 1 + 1)];
-        size_t max_cur = (size_t)1 << (1 + 1 + 1 + 1 + 1);
+        size_t cur[WORD_BUF_MAX];
+        size_t max_cur = WORD_BUF_MAX;
         for (size_t z = at; z && clen < max_cur; z = R->node[z].parent) cur[clen++] = R->node[z].sym;
         for (size_t i = 0; i < (clen >> 1); i++) {
             size_t tmp = cur[i];
@@ -217,28 +222,6 @@ void athena_know_one(Athena *a, const char *name, Knower k) {
 
 static void known(Athena *a, const char *name, Knower k) { athena_know_one(a, name, k); }
 
-/* Write with the learned class of the prompt. Its bag is spent by
- * completed units in holarchy_say. A positive ratio x over the lower
- * wave earns at most the extra (x-1)/(x+1). In the reverse direction
- * use its reciprocal. A zero rate still leaves half the lower weight.
- * Thus the upper class cannot veto the lower continuation or create
- * a letter with no incoming flow. A turn keeps its own interior. */
-static bool support(void *self, size_t *tilt, size_t n, size_t *state) {
-    Holarchy *h = self;
-    Registers *r = h->binder;
-    if (!h->saying || (r && r->here < r->n_reach && r->reach[r->here].apart)) return false;
-    Knower voice = holarchy_voice(h);
-    if (!voice.says(h,tilt,n,state)) return false;
-    size_t one = (size_t)1 << HOLD_FRACTION;
-    bool any = false;
-    for (size_t k = 0; k < n; k++) {
-        size_t x = tilt[k];
-        tilt[k] = x > one ? (one+one)*x/(one+x) : (one+x)>>1;
-        any |= tilt[k] != one;
-    }
-    return any;
-}
-
 /* The laboratory supplies its own slots. A persisted instance has
  * one wiring and a corresponding complete state walk. */
 static void instance(Athena *a) {
@@ -266,22 +249,10 @@ static void instance(Athena *a) {
     }
     if (a->made.bound) {
         Registers *r = &a->reg;
-        /* Earned: the returns lent beside the contexts, their rates learned. Told after the contexts and unlearned, the held
-         * references heard cost 3,201 millibits an octet on the six December hearings against 1,948, for 85 exact rows won and
-         * 12 lost. */
+        /* Earned: the returns lent beside the contexts, their rates learned. */
         r->earned = r->conditional = r->anchor = r->immediate = r->review = true;
         r->boundary = r->continue_path = r->two_sided = r->witnessed = true;
         r->class_of = holarchy_unit_coset, r->class_of_of = &a->h;
-        if (a->h.n > 1) {
-            /* Keep voiced=true until holarchy.c/recurrence.c decouple waiting()/laps,
-             * locale_index, recurrence_prepare, and athena-state-e "spoken class" I/O. */
-            a->h.voiced = true;
-            if (!a->h.res.enabled) {
-                Knower k = holarchy_voice(&a->h);
-                k.says = support;
-                known(a,"class",k);
-            }
-        }
     }
 }
 
@@ -320,15 +291,23 @@ typedef struct {
     Knower sees;
     Rings *rings;
     const unsigned char *buf;
-    size_t n, ms;
+    const PortCodecSpans *spans;
+    size_t ms;
     const atomic_bool *cancel;
 } Seen;
 
-static void rings_in_order(void *ctx) { /* the world heard by the rings in its order, unsaid, every turn scored */
+static void rings_in_order(void *ctx) { /* strictly CODEC_SENSORY spans heard by the rings in order */
     Seen *s = ctx;
     size_t t0 = now_ms(s->a);
-    for (size_t i = 0; i < s->n && !atomic_load_explicit(s->cancel,memory_order_relaxed); i++)
-        s->sees.hear(s->sees.self, s->buf[i]);
+    if (s->spans) {
+        for (size_t k = 0; k < s->spans->n && !atomic_load_explicit(s->cancel, memory_order_relaxed); k++) {
+            const CodecSpan *sp = &s->spans->span[k];
+            if (sp->kind != CODEC_SENSORY) continue;
+            for (size_t i = sp->start, end = sp->start + sp->len;
+                 i < end && !atomic_load_explicit(s->cancel, memory_order_relaxed); i++)
+                s->sees.hear(s->sees.self, s->buf[i]);
+        }
+    }
     s->rings->unsaid = false, rings_settle(s->rings), s->ms = now_ms(s->a) - t0;
 }
 
@@ -336,11 +315,18 @@ static void inert_hears(void *self, size_t sym) { (void)self, (void)sym; }
 static void inert_rests(void *self) { (void)self; }
 static bool inert_says(void *self, size_t *tilt, size_t n_sym, size_t *state) { return (void)self, (void)tilt, (void)n_sym, (void)state, false; }
 
-typedef struct { Counters *cs; const unsigned char *buf; size_t n; const atomic_bool *cancel; } Counted;
-static void counters_heard(void *ctx) { /* the world heard by the counters in its order */
+typedef struct { Counters *cs; const unsigned char *buf; const PortCodecSpans *spans; const atomic_bool *cancel; } Counted;
+static void counters_heard(void *ctx) { /* strictly CODEC_SYMBOLIC spans heard by the counters in order */
     const Counted *c = ctx;
-    for (size_t i = 0; i < c->n && !atomic_load_explicit(c->cancel,memory_order_relaxed); i++)
-        counters_hear(c->cs, c->buf[i]);
+    if (c->spans) {
+        for (size_t k = 0; k < c->spans->n && !atomic_load_explicit(c->cancel, memory_order_relaxed); k++) {
+            const CodecSpan *sp = &c->spans->span[k];
+            if (sp->kind != CODEC_SYMBOLIC) continue;
+            for (size_t i = sp->start, end = sp->start + sp->len;
+                 i < end && !atomic_load_explicit(c->cancel, memory_order_relaxed); i++)
+                counters_hear(c->cs, c->buf[i]);
+        }
+    }
     atomic_store_explicit(&c->cs->beside, false, memory_order_release);
 }
 
@@ -433,28 +419,33 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
      * of its rest's stretches in a row at one place than those places, each stretch no longer than them. A school of 248,594
      * octets heard alone at 16,384 places was 15 octets a place, a line at most, and she named 7 to 28 of 200 sums she had heard
      * (200 in the mixed world, whose schools lie in runs of 29 lines); at 341 places each holds some 56 of its lines. */
-    size_t deep = hold_places(hold_sum(a->st.heard, bulk, "what she has heard")), used = bulk / hold_product(deep, deep, "a share");
+    PortCodecConfig ccfg = {.first = a->made.first, .kinds = a->made.kinds, .sight = sight};
+    PortCodecSpans cspans = {0};
+    port_codec_segment(buf, bulk, &ccfg, &cspans);
+    unsigned char *packed = NULL;
+    const unsigned char *work_buf = buf;
+    size_t work_len = bulk;
+    if (cspans.sensory_bytes) packed = port_codec_pack_non_sensory(buf, &cspans, &work_len), work_buf = packed;
+
+    size_t deep = hold_places(hold_sum(a->st.heard, work_len ? work_len : 1, "what she has heard")), used = work_len / hold_product(deep, deep, "a share");
     used = used < places ? used ? used : 1 : places;
-    if (bulk && !bare && a->st.calibrated && a->st.heard && (used > 1 || a->st.n_place > 1) && !a->load_from) {
+    if (work_len && !bare && a->st.calibrated && a->st.heard && (used > 1 || a->st.n_place > 1) && !a->load_from) {
         steps_separate(&a->st);
         holarchy_partition(h,places);
     }
-    /* the steps have a place each: they hear the many places there, and tell each place's wave. The counters hear the world in
-     * order on a core of their own, the rings here before the places: the counters' test of a pair's bounds is a test of one long
-     * stream (at a place each, 4,096 places of an 83 MB world, it kept no pair) */
     atomic_bool cancel = false;
-    Counted heard = {&a->cs, buf, bare ? 0 : bulk, &cancel};
-    a->cs.as_of = true, atomic_store(&a->cs.beside, true); /* read by the binder as of what it has heard, however far they have got */
-    Aside *counting = aside_begin(a->crew, counters_heard, &heard); /* on a core of their own, beside the places */
+    Counted heard = {&a->cs, buf, bare ? NULL : &cspans, &cancel};
+    a->cs.as_of = true, atomic_store(&a->cs.beside, true);
+    Aside *counting = aside_begin(a->crew, counters_heard, &heard);
     size_t t0 = now_ms(a);
-    rings->unsaid = true; /* nothing is told or said of what the many places hear: the figures learn the same without it */
+    rings->unsaid = true;
     if (a->eye && rings->entry && !rings->deferred) rings_defer(rings);
-    Seen seen = {a, a->sees, rings, buf, sight ? bulk : 0, 0, &cancel};
-    Knower *was = malloc((h->n_knowers + 1) * sizeof *was); /* with a card of their own the rings hear beside the places, and say
-                                                             * nothing there till they have heard */
-    if (h->n_knowers) memcpy(was, h->knower, h->n_knowers * sizeof *was); /* bare, there are none */
+    Seen seen = {a, a->sees, rings, buf, sight ? &cspans : NULL, 0, &cancel};
+    Knower *was = malloc((h->n_knowers + 1) * sizeof *was);
+    if (h->n_knowers) memcpy(was, h->knower, h->n_knowers * sizeof *was);
     for (size_t j = 0; j < h->n_knowers; j++)
-        if ((a->eye && (h->knower[j].self == rings || h->knower[j].self == a)) || (!bare && bulk && h->knower[j].self == &a->cs))
+        if ((a->eye && (h->knower[j].self == rings || h->knower[j].self == a)) || (!bare && bulk && h->knower[j].self == &a->cs) ||
+            (sight && (h->knower[j].self == rings || h->knower[j].self == a)))
             h->knower[j] = (Knower){NULL, inert_hears, inert_hears, inert_rests, inert_says, h->knower[j].beside, h->knower[j].hers,
                                     NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
     athena_mem_snap_begin(a);
@@ -462,14 +453,14 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     if (!a->eye) rings_in_order(&seen);
     size_t t1 = now_ms(a);
     size_t *place = malloc(places * sizeof *place), *sym = malloc(places * sizeof *sym), most = 0, *at = malloc((places + 1) * sizeof *at);
-    for (size_t k = 0; k <= places; k++) { /* each place's share of the world, begun after a line's end where the share has one */
-        size_t x = k < used ? k * bulk / used : bulk, end = k + 1 < used ? (k + 1) * bulk / used : bulk, y = x;
-        while (a->line && y > 0 && y < end && buf[y - 1] != a->line) y++;
+    for (size_t k = 0; k <= places; k++) {
+        size_t x = k < used ? k * work_len / used : work_len, end = k + 1 < used ? (k + 1) * work_len / used : work_len, y = x;
+        while (a->line && y > 0 && y < end && work_buf[y - 1] != a->line) y++;
         at[k] = y < end ? y : x;
     }
     for (size_t k = 0; k < places; k++) most = at[k + 1] - at[k] > most ? at[k + 1] - at[k] : most;
-    if (a->card) holarchy_lay(h, a->card);
-    size_t spent = 0, counted = 0, W = hold_lg((size_t)1 << (SPAN_PLACES >> 1)), from = 0; /* the bits a letter, the second half of the moments */
+    if (a->card && work_len) holarchy_lay(h, a->card);
+    size_t spent = 0, counted = 0, W = hold_lg((size_t)1 << (SPAN_PLACES >> 1)), from = 0;
     memset(&a->hear_mob, 0, sizeof a->hear_mob);
     if (a->load_from) {
         FILE *lf = fopen(a->load_from, "rb");
@@ -479,15 +470,14 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     for (size_t t = from; t < most; t++) {
         size_t m = 0;
         for (size_t k = 0; k < places; k++)
-            if (at[k] + t < at[k + 1]) place[m] = k, sym[m++] = buf[at[k] + t];
+            if (at[k] + t < at[k + 1]) place[m] = k, sym[m++] = work_buf[at[k] + t];
         size_t was_ms = now_ms(a), was_cls = h->hold.n_cls, was_reads = a->reg.reads, was_kept = a->st.n_kept, was_heard = a->st.heard;
         holarchy_moment(h, m, place, sym);
         size_t took = now_ms(a) - was_ms;
-        if (a->log && hold_places(took) >= HOLD_FRACTION) /* a moment of half a minute or more: what grew in it */
+        if (a->log && hold_places(took) >= HOLD_FRACTION)
             fprintf(a->log, "athena: moment %zu took %zu ms: the hold's classes %zu to %zu, the binder's cuts read %zu to %zu, the steps' kept tries %zu to %zu\n",
                     t, took, was_cls, h->hold.n_cls, was_reads, a->reg.reads, was_kept, a->st.n_kept);
-        if (a->stop && atomic_load(a->stop) && t > from && (now_ms(a) - t1) * (most - t - 1) / (t + 1 - from) > a->stop_within) { /* let
-                                                    * go: too far from the segment's end at the pace so far */
+        if (a->stop && atomic_load(a->stop) && t > from && (now_ms(a) - t1) * (most - t - 1) / (t + 1 - from) > a->stop_within) {
             a->dropped = true, atomic_store(&cancel,true);
             break;
         }
@@ -504,23 +494,22 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
             size_t fl = h->lv[0].out[i].flow;
             spent += fl ? W - hold_lg(fl) : W + ((size_t)1 << HOLD_FRACTION);
             size_t k = place[i];
-            size_t ph = t ? carto_sym_phase(h, buf[at[k] + t - 1]) : CARTO_PHASE_REST;
+            size_t ph = t ? carto_sym_phase(h, work_buf[at[k] + t - 1]) : CARTO_PHASE_REST;
             carto_hear_bulk(&a->hear_mob, fl, wave0, ph);
         }
-        if ((t + 1) % ((most >> 1 >> 1 >> 1 >> 1) + 1) == 0) { /* her way along, a sixteenth at a time */
+        if ((t + 1) % ((most >> (1 << (1 << 1))) + 1) == 0) {
             if (bare && a->budget && a->log)
                 fprintf(a->log, "heard to moment %zu of %zu in %zu ms, vertices %zu and %zu\n", t + 1, most, now_ms(a) - t1, h->lv[0].m.n_v, h->n > 1 ? h->lv[1].m.n_v : 0);
             if (a->progress) a->progress(a, t + 1, most);
         }
         size_t held = a->held_most && a->log ? a->held_most() : 0;
-        if (held > a->held_told + (a->held_told >> 1 >> 1 >> 1)) /* the cores' most memory raised by an eighth: in which moment, and
-                                                                     * what it did */
+        if (held > a->held_told + (a->held_told >> ((1 << 1) | 1)))
             fprintf(a->log, "athena: moment %zu raised the cores' memory at most to %zu MB in %zu ms (vertices %zu and %zu%s; the steps heard %zu to %zu)\n",
                     t, held, now_ms(a) - was_ms, h->lv[0].m.n_v, h->n > 1 ? h->lv[1].m.n_v : 0, compacted ? ", compacted" : "", was_heard, a->st.heard),
                 a->held_told = held;
     }
     if (!a->dropped) holarchy_heard(h);
-    free(at);
+    free(at), free(packed), port_codec_spans_free(&cspans);
     a->places_ms = now_ms(a) - t1, a->spent = spent, a->counted = counted, a->bulk = bulk, a->moments = most;
     if (a->card && !a->dropped && !(bare && a->budget)) holarchy_lay(h, NULL);
     free(place), free(sym);
@@ -556,19 +545,10 @@ static void passed_in(void *file) { consumed(&(Io){file, false}); }
 void athena_io(Io *io, Athena *a) {
     Made m = a->made;
     if (io->out) m.levels = a->h.n;
-    static_assert(sizeof ATHENA_FORMAT == sizeof ATHENA_STATEE && sizeof ATHENA_FORMAT == sizeof ATHENA_STATED &&
-                  sizeof ATHENA_FORMAT == sizeof ATHENA_STATEC &&
-                  sizeof ATHENA_FORMAT == sizeof ATHENA_STATEB && sizeof ATHENA_FORMAT == sizeof ATHENA_STATEA &&
-                  sizeof ATHENA_FORMAT == sizeof ATHENA_STATE9 && sizeof ATHENA_FORMAT == sizeof ATHENA_STATE8 &&
-                  sizeof ATHENA_FORMAT == sizeof ATHENA_PREVIOUS && sizeof ATHENA_FORMAT == sizeof ATHENA_LEGACY);
     char tag[] = ATHENA_FORMAT;
     io_bytes(io,tag,sizeof tag);
-    bool legacy = !memcmp(tag,ATHENA_LEGACY,sizeof tag);
-    bool previous = !memcmp(tag,ATHENA_PREVIOUS,sizeof tag);
-    bool stated = !memcmp(tag,ATHENA_STATED,sizeof tag);
-    bool statee = !memcmp(tag,ATHENA_STATEE,sizeof tag);
-    if (!legacy && !previous && !stated && !statee && memcmp(tag,ATHENA_FORMAT,sizeof tag)) refuse("an unknown instance format");
-    a->loaded_format = io->out ? ATHENA_FORMAT : legacy ? ATHENA_LEGACY : previous ? ATHENA_PREVIOUS : stated ? ATHENA_STATED : statee ? ATHENA_STATEE : ATHENA_FORMAT;
+    if (memcmp(tag,ATHENA_FORMAT,sizeof tag)) refuse("an unknown instance format (expected " ATHENA_FORMAT ")");
+    a->loaded_format = ATHENA_FORMAT;
     size_t *word[] = {&m.levels, &m.places, &m.kinds, &m.first};
     bool *truth[] = {&m.sight, &m.bound, &m.bare};
     for (size_t i = 0; i < sizeof word / sizeof *word; i++) io_size(io, word[i]);
@@ -588,9 +568,6 @@ void athena_io(Io *io, Athena *a) {
     else {
         for (size_t i=0; i<a->h.n; i++) a->h.lv[i].m.read_tables=a->st.reading;
         holarchy_load(&a->h,io->file);
-        if (legacy!=a->h.hold.old_header) refuse("a mismatched partition header");
-        if (a->h.hold.part_heard==NONE && a->log)
-            fputs("athena: legacy partition origin unknown, next retirement may use clipped lengths\n",a->log);
     }
     a->h.passed = NULL;
     consumed(io);
@@ -631,20 +608,18 @@ void athena_io(Io *io, Athena *a) {
             if (mask != stack_m) free(mask);
         }
     }
-    if (a->made.sight && (io->out || (!previous && !legacy))) {
+    if (a->made.sight) {
         if (told) a->organ(a, io->file, "membrane");
         membrane_io(io, &a->membrane);
     }
-    if (io->out || (!previous && !legacy)) {
-        if (told) a->organ(a, io->file, "cosets");
-        coset_io(io, &a->h.cosets);
-        if (io->out) simplex_save(&a->h.coset_m, io->file);
-        else simplex_load(&a->h.coset_m, io->file);
-        io_size(io, &a->h.coset_last), io_bool(io, &a->h.coset_escape);
-        resonance_io(io, &a->h);
-    }
-    if (io->out || (!stated && !previous && !legacy)) unit_age_io(io, &a->unit_age);
-    if (io->out || (!statee && !stated && !previous && !legacy)) joint_io(io, &a->joint);
+    if (told) a->organ(a, io->file, "cosets");
+    coset_io(io, &a->h.cosets);
+    if (io->out) simplex_save(&a->h.coset_m, io->file);
+    else simplex_load(&a->h.coset_m, io->file);
+    io_size(io, &a->h.coset_last), io_bool(io, &a->h.coset_escape);
+    resonance_io(io, &a->h);
+    unit_age_io(io, &a->unit_age);
+    joint_io(io, &a->joint);
     io_word(io, "whole");
     if (!io->out && saved_places != a->made.places && !a->st.reading) {
         holarchy_adapt_places(&a->h, saved_places, a->made.places);
@@ -655,7 +630,7 @@ void athena_io(Io *io, Athena *a) {
 }
 
 static size_t io_buf_bytes(void) {
-    return (size_t)1 << ((1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) << 1); /* 4 MiB */
+    return (size_t)1 << IO_BUF_SHIFT; /* 4 MiB */
 }
 
 void athena_save(Athena *a, const char *path) {
@@ -750,6 +725,11 @@ void athena_bound(Athena *a, size_t budget, size_t deep) {
 
 void athena_hear(Athena *a, size_t symbol) {
     if (a->line && a->st.rest_sym == NONE) a->st.rest_sym = a->line;
+    if (a->made.sight && a->sees.self && (symbol - a->made.first < a->made.kinds)) {
+        if (a->h.asking) (a->sees.heed ? a->sees.heed : a->sees.follow)(a->sees.self, symbol);
+        else a->sees.hear(a->sees.self, symbol);
+        return;
+    }
     Card *laid = (a->h.asking && a->h.n && a->h.lv[0].m.laid.parent_card) ? a->h.lv[0].m.laid.parent_card : NULL;
     if (laid) holarchy_lay(&a->h, NULL);
     holarchy_hear(&a->h, symbol);
@@ -761,6 +741,29 @@ void athena_hear(Athena *a, size_t symbol) {
 }
 
 size_t athena_say(Athena *a) {
+    if (a->made.sight && a->rings.n_ring && a->rings.n_figure &&
+        (a->rings.saying != NONE || rings_place(&a->rings) != 0 || a->rings.closed != NONE)) {
+        size_t tilt[OCTETS] = {0}, state = 0;
+        if (athena_sees_says(a, tilt, OCTETS, &state)) {
+            if (rings_place(&a->rings) != 0) {
+                size_t p_tot = 0;
+                for (size_t k = 0; k < a->made.kinds && a->made.first + k < OCTETS; k++) p_tot += tilt[a->made.first + k];
+                if (p_tot) {
+                    size_t sym = a->made.first + simplex_pick_of(&a->mouth, tilt + a->made.first, a->made.kinds);
+                    a->sees.follow(a->sees.self, sym);
+                    return sym;
+                }
+            } else if (a->rings.closed != NONE) {
+                size_t tot = 0;
+                for (size_t x = 0; x < OCTETS; x++) tot += tilt[x];
+                if (tot) {
+                    size_t sym = simplex_pick_of(&a->mouth, tilt, OCTETS);
+                    a->sees.follow(a->sees.self, sym);
+                    return sym;
+                }
+            }
+        }
+    }
     Card *laid = (a->h.n && a->h.lv[0].m.laid.parent_card) ? a->h.lv[0].m.laid.parent_card : NULL;
     if (laid) holarchy_lay(&a->h, NULL);
     bool live = a->h.asking && a->h.res.enabled && !a->pins_suppressed && !a->h.rollout_probe;
@@ -790,7 +793,7 @@ size_t athena_say(Athena *a) {
 
 bool athena_verified_record(Athena *a, const unsigned char *prompt, size_t pl, const unsigned char *reply, size_t rl) {
     if (!a || !prompt || !reply || !pl || !rl) return false;
-    size_t tot = pl + rl, ring_max = (size_t)1 << ((1 + 1 + 1 + 1 + 1) << (1 + 1)); /* 1 MiB */
+    size_t tot = pl + rl, ring_max = (size_t)1 << VERIFIED_RING_SHIFT; /* 1 MiB */
     if (tot > ring_max) return false;
     for (size_t i = 0; i < a->n_verified; i++) {
         size_t s = a->verified_off[i], len = a->verified_off[i + 1] - s;

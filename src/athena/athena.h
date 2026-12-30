@@ -17,6 +17,7 @@
 #include "holarchy/joint.h"
 #include "holarchy/pins.h"
 #include "athena/carto.h"
+#include "athena/codec.h"
 #include "athena/fiber_pool.h"
 #include "ring/ring.h"
 #include "transport/hearing.h"
@@ -70,7 +71,7 @@ typedef struct Athena {
     bool stay_laid;           /* Stage 36: keep Holarchy laid on card across consecutive segments until save/unlay */
     char *ledger;             /* what she has heard, a line a segment (programs/athena.c), kept in her state */
     size_t ledger_n;
-    const char *loaded_format; /* outer format tag of the loaded state (ATHENA_FORMAT / PREVIOUS / LEGACY) */
+    const char *loaded_format; /* outer format tag of the loaded state (ATHENA_FORMAT) */
     /* The last hearing of places: the bulk heard as places, its moments, the rings' and the places' time by the clock, the bits her
      * letters cost over the second half of the moments, and how many (2^-HOLD_FRACTION places). */
     size_t bulk, moments, rings_ms, order_ms, places_ms, counters_ms, spent, counted;
@@ -117,16 +118,7 @@ void athena_hear_places(Athena *a, const unsigned char *world, size_t bulk);
 
 /* Her state written whole to `path` (beside it first, then renamed over it, so a state is never torn): a format word, what she is
  * made with, then every organ; and read back into an Athena made and known as she was. A state of another format is refused. */
-#define ATHENA_FORMAT "athena-state-f" /* Epoch 2: CoupledJoint Cayley/bit-plane organ + unified PinStack/Flock */
-#define ATHENA_STATEE "athena-state-e" /* readable, Stage 35-40 format (st_s38_unified) */
-#define ATHENA_STATED "athena-state-d" /* readable, Stage 25-34 format (st_2g / st_4g / st_5g) */
-#define ATHENA_STATEC "athena-state-c" /* legacy Stage 21-24 format */
-#define ATHENA_STATEB "athena-state-b" /* readable, Stage 20 concurrency-agnostic elastic FiberPool state */
-#define ATHENA_STATEA "athena-state-a" /* readable, Stage 19 with live cross-modal Membrane */
-#define ATHENA_STATE9 "athena-state-9" /* readable, Level-2 causal boundary closure */
-#define ATHENA_STATE8 "athena-state-8" /* readable, Level-2 causal without boundary closure */
-#define ATHENA_PREVIOUS "athena-state-7" /* readable, without causal faces */
-#define ATHENA_LEGACY "athena-state-6" /* readable, with the first pending origin unknown */
+#define ATHENA_FORMAT "holon-state-1" /* Holonics v2 unified ScaleHolon state format */
 void athena_save(Athena *a, const char *path);
 void athena_load(Athena *a, const char *path);
 void athena_io(Io *io, Athena *a); /* the walk both take, over an open file */

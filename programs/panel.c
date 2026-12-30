@@ -360,9 +360,9 @@ static void ask_row(void *ctx, size_t i, unsigned char *answer) { /* a panel's r
     for (size_t k = 0; k < n_ws && dots; k++) dots = want_syms[k] == '.';
     bool trace = p->trace_begin && p->trace_begin(p->trace_ctx, h, line, prompt, tab2 + 1, want_syms, dots ? 0 : n_ws);
     if (!trace)
-        for (const char *c = prompt; *c; c++) holarchy_hear(h, (unsigned char)*c);
+        for (const char *c = prompt; *c; c++) athena_hear(r->a, (unsigned char)*c);
     for (w = 0; w < most; w++) {
-        size_t sym = holarchy_say(h);
+        size_t sym = athena_say(r->a);
         if (sym == NONE) break;
         receipt->raw[w] = (unsigned char)sym;
         out[w] = sym < 2 ? (char)(sym + 1 + 1) : (char)sym, said_syms[w] = sym; /* a pixel she says among letters: kept as octets 2 and 3 */
@@ -393,13 +393,13 @@ static void ask_drawn(void *ctx, size_t i, unsigned char *out) { /* a name asked
     for (size_t a = 0; a < g->asks; a++, out += g->each) {
         size_t name = g->names[i / g->asks], lit = 0, named;
         if (!a) panel_afresh(g->a);
-        holarchy_reset(h), holarchy_hear(h, '\n'), holarchy_hear(h, name), holarchy_hear(h, first);
+        holarchy_reset(h), athena_hear(g->a, '\n'), athena_hear(g->a, name), athena_hear(g->a, first);
         for (size_t k = 1; k < g->turn; k++) {
-            size_t y = holarchy_say(h);
+            size_t y = athena_say(g->a);
             out[k] = (unsigned char)(y - first < kinds ? (y - first) * 255 / (kinds - 1) : 128);
             lit += y != first && y - first < kinds;
         }
-        named = holarchy_say(h) == name, memcpy(out + g->turn, &named, sizeof named), memcpy(out + g->turn + sizeof named, &lit, sizeof lit);
+        named = athena_say(g->a) == name, memcpy(out + g->turn, &named, sizeof named), memcpy(out + g->turn + sizeof named, &lit, sizeof lit);
     }
 }
 
@@ -407,9 +407,9 @@ static void ask_shown(void *ctx, size_t q, unsigned char *out) { /* a raster she
     const Sight *g = ctx;
     Holarchy *h = &g->a->h;
     if (g->hearing) g->hearing->vote = (TurnVote){NONE,NONE,NONE,0,0};
-    panel_afresh(g->a), holarchy_reset(h), holarchy_hear(h, '\n');
-    for (size_t k = 0; k < g->turn; k++) holarchy_hear(h, g->shown[q * g->line_n + 1 + k]);
-    size_t said = holarchy_say(h);
+    panel_afresh(g->a), holarchy_reset(h), athena_hear(g->a, '\n');
+    for (size_t k = 0; k < g->turn; k++) athena_hear(g->a, g->shown[q * g->line_n + 1 + k]);
+    size_t said = athena_say(g->a);
     memcpy(out, &said, sizeof said);
     if (g->hearing) memcpy(out + sizeof said, &g->hearing->vote, sizeof(TurnVote));
 }
@@ -420,8 +420,8 @@ static void ask_began(void *ctx, size_t i, unsigned char *out) { /* a name alone
     if (i % g->asks) return;
     for (size_t a = 0; a < g->asks; a++, out += sizeof(size_t)) {
         if (!a) panel_afresh(g->a);
-        holarchy_reset(h), holarchy_hear(h, '\n'), holarchy_hear(h, g->names[i / g->asks]);
-        size_t said = holarchy_say(h);
+        holarchy_reset(h), athena_hear(g->a, '\n'), athena_hear(g->a, g->names[i / g->asks]);
+        size_t said = athena_say(g->a);
         memcpy(out, &said, sizeof said);
     }
 }
@@ -686,9 +686,9 @@ void panel_ask(Athena *a, const Panel *p, FILE *out, FILE *log) {
                 if (!way) memcpy(&said, answers + (n_rows + n_names * asks + q) * each, sizeof said);
                 else {
                     if (a->hearing) a->hearing->vote = (TurnVote){NONE,NONE,NONE,0,0};
-                    holarchy_reset(h), holarchy_hear(h, '\n');
-                    for (size_t i = 0; i < turn; i++) holarchy_hear(h, shown[q * line_n + 1 + i]);
-                    said = holarchy_say(h);
+                    holarchy_reset(h), athena_hear(a, '\n');
+                    for (size_t i = 0; i < turn; i++) athena_hear(a, shown[q * line_n + 1 + i]);
+                    said = athena_say(a);
                 }
                 if (a->hearing) {
                     TurnVote v = a->hearing->vote;
