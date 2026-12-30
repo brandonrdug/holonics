@@ -1362,9 +1362,11 @@ size_t holarchy_rebuild_cosets(Holarchy *h, const CosetModalFeed *modal) {
         bool use_q = h->res.enabled;
         if (use_q && h->n == HOLARCHY_PAIR && !h->lv[0].m.laid.card)
             (void)holarchy_grow_level(h);
+        bool laid2 = false;
+        Card *card2 = NULL;
         if (h->n > HOLARCHY_PAIR) {
-            bool laid2 = h->lv[HOLARCHY_PAIR].m.laid.card != NULL;
-            Card *card2 = laid2 ? h->lv[HOLARCHY_PAIR].m.laid.parent_card : NULL;
+            laid2 = h->lv[HOLARCHY_PAIR].m.laid.card != NULL;
+            card2 = laid2 ? h->lv[HOLARCHY_PAIR].m.laid.parent_card : NULL;
             if (laid2) simplex_lay(&h->lv[HOLARCHY_PAIR].m, NULL);
             if (use_q) {
                 lv2_quot_reset(&h->lv[HOLARCHY_PAIR]);
@@ -1383,7 +1385,6 @@ size_t holarchy_rebuild_cosets(Holarchy *h, const CosetModalFeed *modal) {
             } else {
                 h->lv[HOLARCHY_PAIR].quotient_ports = false;
             }
-            if (laid2 && card2) simplex_lay(&h->lv[HOLARCHY_PAIR].m, card2);
         }
         for (size_t k = HOLARCHY_PAIR + 1; k < h->n; k++) h->lv[k].quotient_ports = use_q;
 
@@ -1448,6 +1449,7 @@ size_t holarchy_rebuild_cosets(Holarchy *h, const CosetModalFeed *modal) {
         simplex_reset_wave(&h->coset_m), simplex_reset_wave(&h->scope_m);
         if (seed_lv2) simplex_reset_wave(&h->lv[HOLARCHY_PAIR].m), h->lv[HOLARCHY_PAIR].at = 0, h->lv[HOLARCHY_PAIR].held = 0;
         h->scope_tab.len = h->scope_tab.depth = 0, h->scope_tab.audit_pending = false, h->q_ctx_len = 0;
+        if (laid2 && card2) simplex_lay(&h->lv[HOLARCHY_PAIR].m, card2);
         rel_frame_reset_live(&h->res.frame);
         h->coset_escape = true;
         refresh_quot_stats(h, raw_replayed);
