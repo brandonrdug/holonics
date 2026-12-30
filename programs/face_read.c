@@ -5222,6 +5222,191 @@ static void check_epoch3(bool use_card) {
     crew_close(crew), card_close(card);
 }
 
+static size_t e34_drive_tv_pm(const size_t *da, size_t na, const size_t *db, size_t nb, size_t wave) {
+    if (!wave) return 0;
+    size_t n = na > nb ? na : nb, l1 = 0;
+    for (size_t i = 0; i < n; i++) {
+        size_t va = i < na ? da[i] : 0, vb = i < nb ? db[i] : 0;
+        l1 += va > vb ? va - vb : vb - va;
+    }
+    return (size_t)(((unsigned __int128)l1 * 500u) / wave);
+}
+
+/* Epoch 3.4: Aligned L2+L3 ActiveChord lift, >128-unit salient-anchor persistence, and 2-gram anti-lock. */
+static void check_epoch34(bool use_card) {
+    const char *why = NULL;
+    Card *card = use_card ? card_open(&why) : card_here();
+    if (!card) card = card_here();
+    Crew *crew = crew_open(2);
+
+    { /* 3.7: Causal L2+L3 Chord Lift vs Flat L0+L1 on genuinely L1-ambiguous multi-phrase clauses */
+        Athena a; Made m = {.levels = 4, .places = 1, .kinds = 8, .first = 0, .sight = false, .bound = true};
+        athena_init(&a, crew, card, m), athena_know(&a, NULL, NULL), a.line = (size_t)'\n';
+        for (size_t r = 0; r < 4; r++)
+            if (a.h.n < 4) holarchy_grow_level(&a.h), a.made.levels = a.h.n;
+        /* Keep L0 depth <= 8 B and L1 depth <= 1 unit so ONLY aligned L2+L3 + ActiveChord can resolve oak vs elm! */
+        a.h.lv[0].m.deep_most = 8;
+        a.h.lv[1].m.deep_most = 1;
+        static const char *const ca[2] = {
+            "alpha north. stone calm water. oak hall dawn.\n",
+            "alpha south. stone calm water. oak hall dawn.\n"
+        };
+        static const char *const cb[2] = {
+            "beta north. stone calm water. elm hall dusk.\n",
+            "beta south. stone calm water. elm hall dusk.\n"
+        };
+        static const char *const fl[4] = {
+            "green hill near river bank. oak tree leaf.\n",
+            "brown soil near forest edge. elm root moss.\n",
+            "bright sky over quiet lake. stone wall gate.\n",
+            "cool breeze past open field. water pond reed.\n"
+        };
+        for (size_t r = 0; r < 160; r++) {
+            const char *s = (r & 1) ? cb[(r >> 1) & 1] : ca[(r >> 1) & 1];
+            for (const char *p = s; *p; p++) athena_hear(&a, (unsigned char)*p);
+            const char *f = fl[r & 3];
+            for (const char *p = f; *p; p++) athena_hear(&a, (unsigned char)*p);
+        }
+        athena_weigh(&a), resonance_ensure(&a.h);
+        const char *qa = "alpha north. stone calm water. ";
+        const char *qb = "beta north. stone calm water. ";
+        holarchy_ask(&a.h, true);
+        size_t full_ok = 0, flat_ok = 0, full_margin = 0, flat_margin = 0;
+        for (int mode = 0; mode < 2; mode++) {
+            size_t saved_n = a.h.n;
+            if (mode) a.h.n = 2; /* Flat L0+L1 baseline on the EXACT same trained state */
+            for (int q = 0; q < 2; q++) {
+                const char *pr = q ? qb : qa;
+                size_t want_sym = q ? (size_t)'e' : (size_t)'o', other_sym = q ? (size_t)'o' : (size_t)'e';
+                holarchy_reset(&a.h);
+                for (const char *p = pr; *p; p++) athena_hear(&a, (unsigned char)*p);
+                size_t np = a.h.lv[0].m.n_ports, *drv = nought(np + 1, sizeof *drv);
+                size_t got = holarchy_probe_drive(&a.h, drv, np + 1);
+                const Simplex *m0 = &a.h.lv[0].m;
+                size_t pw = (got == np && want_sym < m0->port_of_len && m0->port_of[want_sym] != NONE) ? drv[m0->port_of[want_sym]] : 0;
+                size_t po = (got == np && other_sym < m0->port_of_len && m0->port_of[other_sym] != NONE) ? drv[m0->port_of[other_sym]] : 0;
+                if (!mode) { if (pw > po) full_ok++, full_margin += pw - po; }
+                else { if (pw > po) flat_ok++, flat_margin += pw - po; }
+                free(drv);
+            }
+            a.h.n = saved_n;
+        }
+        char ra[24] = {0}, rb[24] = {0};
+        size_t hits0 = a.h.res.chord_hits;
+        for (int q = 0; q < 2; q++) {
+            char *dst = q ? rb : ra;
+            holarchy_reset(&a.h);
+            for (const char *p = q ? qb : qa; *p; p++) athena_hear(&a, (unsigned char)*p);
+            for (size_t i = 0; i < 14; i++) {
+                size_t np = a.h.lv[0].m.n_ports, *drv = nought(np + 1, sizeof *drv);
+                size_t got = holarchy_probe_drive(&a.h, drv, np + 1), bp = 0, bd = 0;
+                for (size_t p = 0; p < got; p++) if (drv[p] > bd) bd = drv[p], bp = p;
+                size_t sym = got ? a.h.lv[0].m.port_sym[bp] : ' ';
+                free(drv);
+                dst[i] = (char)sym;
+                Choice ch = {.symbol = sym};
+                holarchy_clamp(&a.h, &ch);
+            }
+        }
+        size_t ch_used = a.h.res.chord_hits - hits0;
+        holarchy_ask(&a.h, false);
+        if (full_ok < 2 || full_margin <= flat_margin || strncmp(ra, "oak hall dawn.", 14) || strncmp(rb, "elm hall dusk.", 14)) {
+            fprintf(stderr, "epoch3.7 diag: n=%zu u1=%zu u2=%zu u3=%zu full_ok=%zu flat_ok=%zu full_m=%zu flat_m=%zu chords=%zu ra='%s' rb='%s'\n",
+                    a.h.n, a.h.lv[1].n_units, a.h.n > 2 ? a.h.lv[2].n_units : 0, a.h.n > 3 ? a.h.lv[3].n_units : 0,
+                    full_ok, flat_ok, full_margin, flat_margin, ch_used, ra, rb);
+            refuse("epoch3.7: aligned L2+L3 chord steering failed to beat flat L0+L1");
+        }
+        athena_free(&a);
+    }
+
+    { /* 3.8: Long-bridge counterfactual persistence (t >= 64 B AND >128-unit bridge rollover) */
+        Athena ad; Made md = {.levels = 2, .places = 4, .kinds = 8, .first = 0, .sight = false, .bound = true};
+        athena_init(&ad, crew, card, md), athena_know(&ad, NULL, NULL), ad.line = (size_t)'\n';
+        size_t cap = 1 << 17, pos = 0; unsigned char *buf = malloc(cap);
+        for (size_t k = 0; k < 48 && pos + 256 < cap; k++)
+            pos += (size_t)snprintf((char *)buf + pos, cap - pos, "pyfunc worker_%zu(obj): return obj + self python_items\nclass store_%zu: buf = self python_items\n\n", k, k);
+        for (size_t k = 0; k < 48 && pos + 256 < cap; k++)
+            pos += (size_t)snprintf((char *)buf + pos, cap - pos, "theorem thm_%zu : forall x, self zen_lemma := by simp\naxiom ax_%zu : self zen_lemma := by rfl\n\n", k, k);
+        for (size_t k = 0; k < 8 && pos + 256 < cap; k++)
+            pos += (size_t)snprintf((char *)buf + pos, cap - pos, "pyfunc pyalpha(obj): return obj + self python_items\n\n");
+        for (size_t k = 0; k < 8 && pos + 256 < cap; k++)
+            pos += (size_t)snprintf((char *)buf + pos, cap - pos, "theorem leanbeta : forall x, self zen_lemma := by simp\n\n");
+        const char *neu_sent = "and the of in to is as at by on or if we it so be do an ";
+        for (size_t k = 0; k < 40 && pos + 256 < cap; k++) {
+            pos += (size_t)snprintf((char *)buf + pos, cap - pos, "pyfunc worker_%zu: %s\n", k, neu_sent);
+            pos += (size_t)snprintf((char *)buf + pos, cap - pos, "theorem thm_%zu : %s\n", k, neu_sent);
+        }
+        for (size_t r = 0; r < 4; r++) athena_hear_places(&ad, buf, pos);
+        athena_weigh(&ad), resonance_ensure(&ad.h), free(buf);
+        const char *pa = "pyfunc pyalpha(obj): return obj + self ", *pb = "theorem leanbeta : forall x, self ";
+        /* 64-byte neutral prefix ending with `self ` at index 62 so tap t=63 predicts python vs zen! */
+        const char *neu64 = "and the of in to is as at by on or if we it so be do an   self x";
+        GeomPersist gp = {0};
+        geom_audit_persist(&ad, (const unsigned char *)pa, strlen(pa), (const unsigned char *)pb, strlen(pb),
+                           (const unsigned char *)neu64, strlen(neu64), &gp);
+        size_t tap63_pm = 0;
+        bool has63 = false;
+        for (size_t k = 0; k < gp.n_taps; k++)
+            if (gp.taps[k] >= 63) { tap63_pm = (gp.res_tv_q16[k] * 1000u) >> HOLD_FRACTION; has63 = true; break; }
+        /* >128-unit bridge (144+ neutral units pushed via athena_hear so ep_units rolls over completely!), ending at `self `! */
+        holarchy_ask(&ad.h, true);
+        size_t *da = NULL, *db = NULL, na = 0, nb = 0;
+        size_t anc_a = 0, anc_b = 0, ep_a = 0, ep_b = 0;
+        for (int q = 0; q < 2; q++) {
+            holarchy_reset(&ad.h);
+            for (const char *p = q ? pb : pa; *p; p++) athena_hear(&ad, (unsigned char)*p);
+            for (size_t rep = 0; rep < 8; rep++)
+                for (const char *p = neu_sent; *p; p++) athena_hear(&ad, (unsigned char)*p);
+            for (const char *p = " self "; *p; p++) athena_hear(&ad, (unsigned char)*p);
+            size_t np = ad.h.lv[0].m.n_ports;
+            size_t *drv = nought(np + 1, sizeof *drv);
+            size_t got = holarchy_probe_drive(&ad.h, drv, np + 1);
+            if (!q) da = drv, na = got, anc_a = ad.h.res.n_anchors, ep_a = ad.h.res.ep_len;
+            else db = drv, nb = got, anc_b = ad.h.res.n_anchors, ep_b = ad.h.res.ep_len;
+        }
+        holarchy_ask(&ad.h, false);
+        size_t long_tv_pm = e34_drive_tv_pm(da, na, db, nb, ad.h.lv[0].m.wave);
+        free(da), free(db);
+        if (!has63 || tap63_pm < 200 || !anc_a || !anc_b || ep_a < 128 || ep_b < 128 || long_tv_pm < 200) {
+            fprintf(stderr, "epoch3.8 diag: sh=%zu M=%zu has63=%d tap63_pm=%zu anc=%zu/%zu ep=%zu/%zu long_tv_pm=%zu\n",
+                    ad.h.res.n_sheets, ad.h.res.n_macro, (int)has63, tap63_pm, anc_a, anc_b, ep_a, ep_b, long_tv_pm);
+            refuse("epoch3.8: long-bridge counterfactual persistence dropped below 200/1000");
+        }
+        athena_free(&ad);
+    }
+
+    { /* 3.9: Anti-2-gram-echo circulation with G_authored = 0 */
+        Athena al; Made ml = {.levels = 2, .places = 4, .kinds = 8, .first = 0, .sight = false, .bound = true};
+        athena_init(&al, crew, card, ml), athena_know(&al, NULL, NULL), al.line = (size_t)'\n';
+        size_t cap = 1 << 17, pos = 0; unsigned char *buf = malloc(cap);
+        static const char *const ws[8] = {"river","stone","meadow","harbor","forest","valley","bridge","garden"};
+        for (size_t k = 0; k < 64 && pos + 256 < cap; k++)
+            pos += (size_t)snprintf((char *)buf + pos, cap - pos, "note_%zu ( %s %s %s %s )\n", k, ws[k & 7], ws[(k + 1) & 7], ws[(k + 3) & 7], ws[(k + 5) & 7]);
+        for (size_t k = 0; k < 32 && pos + 256 < cap; k++)
+            pos += (size_t)snprintf((char *)buf + pos, cap - pos, "task_%zu ( echo loop echo loop echo loop echo loop echo loop )\n", k);
+        for (size_t k = 0; k < 24 && pos + 256 < cap; k++)
+            pos += (size_t)snprintf((char *)buf + pos, cap - pos, "task_%zu ( echo done )\n", k);
+        for (size_t r = 0; r < 6; r++) athena_hear_places(&al, buf, pos);
+        free(buf), athena_weigh(&al), resonance_ensure(&al.h);
+        const char *q = "task_1 ( echo ";
+        unsigned char out[64] = {0};
+        AthenaReplyStats rs = {0};
+        holarchy_ask(&al.h, true), holarchy_reset(&al.h);
+        for (const char *p = q; *p; p++) athena_hear(&al, (unsigned char)*p);
+        size_t ep_q = al.h.res.ep_len;
+        size_t n = athena_reply_beam(&al, out, sizeof out - 1, NULL, 4, &rs);
+        out[n] = 0;
+        holarchy_ask(&al.h, false);
+        if (!strstr((const char *)out, "done") || !strstr((const char *)out, ")")) {
+            fprintf(stderr, "epoch3.9 diag: got='%s' forks=%zu stopped=%d cutsp=%zu ep_q=%zu ep=%zu\n",
+                    (const char *)out, rs.forks, (int)rs.stopped_by_face, ' ' < al.h.n_cut0 ? al.h.cut0[' '] : 99, ep_q, al.h.res.ep_len);
+            refuse("epoch3.9: pin_circulate_select trapped in 2-gram echo loop");
+        }
+        athena_free(&al);
+    }
+    crew_close(crew), card_close(card);
+}
+
 int main(int argc,char **argv) {
     if (argc==3 && !strcmp(argv[1],"check") && !strcmp(argv[2],"card")) {
         check_stage9c(true);
@@ -5241,8 +5426,10 @@ int main(int argc,char **argv) {
         check_stage40(true);
         check_epoch2(true);
         check_epoch3(true);
+        check_epoch34(true);
         return 0;
     }
+    if (argc==2 && !strcmp(argv[1],"check-e34")) { check_epoch34(false); return 0; }
     if (argc==2 && !strcmp(argv[1],"check")) {
         check_split();
         check_faces();
@@ -5272,6 +5459,7 @@ int main(int argc,char **argv) {
         check_stage40(false);
         check_epoch2(false);
         check_epoch3(false);
+        check_epoch34(false);
         return 0;
     }
     if (argc<3 || argc>3+LAWS)
