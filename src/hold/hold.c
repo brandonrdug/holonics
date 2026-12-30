@@ -72,72 +72,189 @@ static void leaf_add(Leaves *L, const size_t *rows, size_t n_rows, const size_t 
 
 /* The counts each symbol has in a set of stretches (on one side, when a side is given). Only the symbols the stretches hold are
  * touched: `sy`, in increasing order. */
-static void count_rows(const Hold *h, const size_t *rows, size_t n_rows, size_t span, const bool *side, bool want, size_t *n,
-                       const size_t *sy, size_t n_sy) {
-    for (size_t j = 0; j < n_sy; j++) n[sy[j]] = 0;
-    for (size_t i = 0; i < n_rows; i++)
-        if (!side || side[i] == want)
-            for (size_t t = rows[i]; t < rows[i] + span; t++) n[h->flat[t]]++;
+static void count_rows(const Hold *h, const size_t *rows, size_t n_rows, size_t span_len, const bool *side, bool want,
+                       unsigned int *nl_u, size_t *nl_w, const size_t *sy, size_t n_sy) {
+    if (nl_u) {
+        for (size_t j = 0; j < n_sy; j++) nl_u[sy[j]] = 0;
+        for (size_t i = 0; i < n_rows; i++) {
+            if (i + (1 << (1 << 1)) < n_rows) __builtin_prefetch(&h->flat[rows[i + (1 << (1 << 1))]], 0, 0);
+            if (!side || side[i] == want)
+                for (size_t t = rows[i]; t < rows[i] + span_len; t++) nl_u[h->flat[t]]++;
+        }
+    } else {
+        for (size_t j = 0; j < n_sy; j++) nl_w[sy[j]] = 0;
+        for (size_t i = 0; i < n_rows; i++) {
+            if (i + (1 << (1 << 1)) < n_rows) __builtin_prefetch(&h->flat[rows[i + (1 << (1 << 1))]], 0, 0);
+            if (!side || side[i] == want)
+                for (size_t t = rows[i]; t < rows[i] + span_len; t++) nl_w[h->flat[t]]++;
+        }
+    }
 }
 
-/* Each symbol's log ratio for one side, and the rest's: the side's share (one count spread by the class's shares) over the class's;
- * a symbol's two sides beside each other, w[2a] and w[2a + 1], so a stretch's unit reads both at once. */
-static void side_tilt(const size_t *n, size_t N, const size_t *nc, size_t Nc, const bool *pay, Ratio *w, const size_t *sy, size_t n_sy) {
-    size_t rn = N, rc = Nc;
-    for (size_t j = 0; j < n_sy; j++)
-        if (pay[sy[j]]) rn -= n[sy[j]], rc -= nc[sy[j]];
-    Ratio rest = rn ? hold_ratio_of(hold_sum(hold_product(rc, N, "a side's rest"), rn, "a side's rest"), hold_product(Nc + 1, rn, "a side's rest"))
-                    : (Ratio){0, 0};
+typedef struct {
+    unsigned int *n_u, *nl_u;
+    unsigned short *one_u;
+    size_t *n, *nl, *sq, *one;
+    span *pay_bits;
+    Ratio *w; /* w: each paying symbol's two sides' tilts, beside each other */
+    bool *side, *moved, *kept, narrow;
+    size_t row_cap, *lg_base, sy_cap;
+} Scratch;
+static void *hold_raw(size_t n, size_t size) {
+    void *p = malloc(hold_product(n ? n : 1, size, "a room"));
+    if (!p) HOLD_REFUSE("out of memory");
+    return p;
+}
+
+static inline bool scratch_pays(const Scratch *x, size_t a) {
+    return ((x->pay_bits[a / SPAN_PLACES] >> (a % SPAN_PLACES)) & 1) != 0;
+}
+
+static inline void scratch_set_pay(Scratch *x, size_t a) {
+    x->pay_bits[a / SPAN_PLACES] |= (span)1 << (a % SPAN_PLACES);
+}
+
+/* The two sides' paying symbols and each stretch's scores under them; false when one side holds every stretch.
+ * When prev_side is given, x->nl already holds the counts for prev_side and is updated by the rows that flipped. */
+static _Thread_local size_t e33_hlg_tbl[(size_t)1 << CHAR_BIT];
+static _Thread_local bool e33_hlg_ready;
+static inline size_t e33_hlg(size_t n) {
+    if (n - 1 < ((size_t)1 << CHAR_BIT)) {
+        if (!e33_hlg_ready) {
+            for (size_t i = 1; i <= ((size_t)1 << CHAR_BIT); i++) e33_hlg_tbl[i - 1] = hold_lg(i);
+            e33_hlg_ready = true;
+        }
+        return e33_hlg_tbl[n - 1];
+    }
+    return hold_lg(n);
+}
+static inline Ratio e33_h_ratio(size_t a, size_t b) {
+    size_t la = e33_hlg(a), lb = e33_hlg(b);
+    return la >= lb ? (Ratio){la - lb, 0} : (Ratio){0, lb - la};
+}
+static bool sides(const Hold *h, const size_t *rows, size_t n_rows, size_t span_len, const bool *side, const bool *prev_side,
+                  size_t *n_left_io, const size_t *lg_base, Scratch *x, size_t *n_pay, const size_t *sy, size_t n_sy, bool *moved, Ratio *score) {
+    size_t n_left = 0;
+    if (!prev_side) {
+        for (size_t i = 0; i < n_rows; i++) n_left += side[i];
+        if (!n_left || n_left == n_rows) return *n_left_io = n_left, false;
+        count_rows(h, rows, n_rows, span_len, side, true, x->n_u ? x->nl_u : NULL, x->nl, sy, n_sy);
+    } else {
+        n_left = *n_left_io;
+        if (x->narrow) {
+            unsigned int *nl = x->nl_u;
+            for (size_t i = 0; i < n_rows; i++) {
+                if (side[i] == prev_side[i]) continue;
+                if (side[i]) {
+                    n_left++;
+                    for (size_t t = rows[i]; t < rows[i] + span_len; t++) nl[h->flat[t]]++;
+                } else {
+                    n_left--;
+                    for (size_t t = rows[i]; t < rows[i] + span_len; t++) nl[h->flat[t]]--;
+                }
+            }
+        } else {
+            size_t *nl = x->nl;
+            for (size_t i = 0; i < n_rows; i++) {
+                if (side[i] == prev_side[i]) continue;
+                if (side[i]) {
+                    n_left++;
+                    for (size_t t = rows[i]; t < rows[i] + span_len; t++) nl[h->flat[t]]++;
+                } else {
+                    n_left--;
+                    for (size_t t = rows[i]; t < rows[i] + span_len; t++) nl[h->flat[t]]--;
+                }
+            }
+        }
+        if (!n_left || n_left == n_rows) return *n_left_io = n_left, false;
+    }
+    *n_left_io = n_left;
+    size_t N = n_rows * span_len, NL = n_left * span_len, NR = N - NL, at_places = e33_hlg(hold_places(N));
+    size_t lg_n = e33_hlg(N), lg_nl = e33_hlg(NL), lg_nr = e33_hlg(NR), lg_sides = hold_sum(lg_nl, lg_nr, "a statistic");
+    size_t lg_n1 = e33_hlg(N - 1);
+    bool single_l = hold_sum(lg_n, hold_sum(lg_nr, lg_nr, "a statistic"), "a statistic") > hold_sum(hold_sum(lg_n1, lg_sides, "a statistic"), at_places, "a statistic");
+    bool single_r = hold_sum(lg_n, hold_sum(lg_nl, lg_nl, "a statistic"), "a statistic") > hold_sum(hold_sum(lg_n1, lg_sides, "a statistic"), at_places, "a statistic");
+    *n_pay = 0;
+    size_t rn = N, rl = NL, rr = NR;
+    for (size_t j = 0; j < n_sy; j++) {
+        size_t a = sy[j], na = x->narrow ? x->n_u[a] : x->n[a], l = x->narrow ? x->nl_u[a] : x->nl[a];
+        if (!na || na >= N) continue;
+        bool pays = false;
+        if (na == 1) {
+            pays = l ? single_l : single_r;
+        } else {
+            size_t p = hold_product(l, NR, "a symbol's table"), q = hold_product(na - l, NL, "a symbol's table"), det = p > q ? p - q : q - p;
+            if (det) {
+                size_t lg_det = e33_hlg(det), lhs = hold_sum(lg_n, hold_sum(lg_det, lg_det, "a statistic"), "a statistic");
+                size_t rhs = hold_sum(lg_base[j], lg_sides, "a statistic");
+                pays = lhs > hold_sum(rhs, at_places, "a statistic");
+            }
+        }
+        if (pays) {
+            scratch_set_pay(x, a), ++*n_pay;
+            rn -= na, rl -= l, rr -= na - l;
+        } else if (scratch_pays(x, a)) {
+            x->pay_bits[a / SPAN_PLACES] &= ~((span)1 << (a % SPAN_PLACES));
+        }
+    }
+    if (!*n_pay) {
+        memset(moved, 0, n_rows * sizeof *moved);
+        return true;
+    }
+    Ratio rest_l = rn ? e33_h_ratio(hold_sum(hold_product(rl, N, "a side's rest"), rn, "a side's rest"), hold_product(NL + 1, rn, "a side's rest")) : (Ratio){0, 0};
+    Ratio rest_r = rn ? e33_h_ratio(hold_sum(hold_product(rr, N, "a side's rest"), rn, "a side's rest"), hold_product(NR + 1, rn, "a side's rest")) : (Ratio){0, 0};
     for (size_t j = 0; j < n_sy; j++) {
         size_t a = sy[j];
-        w[a << 1] = pay[a] ? hold_ratio_of(hold_sum(hold_product(nc[a], N, "a side's share"), n[a], "a side's share"), hold_product(Nc + 1, n[a], "a side's share"))
-                      : rest;
+        if (!scratch_pays(x, a)) continue;
+        size_t na = x->narrow ? x->n_u[a] : x->n[a], l = x->narrow ? x->nl_u[a] : x->nl[a], r = na - l;
+        x->w[a << 1] = e33_h_ratio(hold_sum(hold_product(l, N, "a side's share"), na, "a side's share"), hold_product(NL + 1, na, "a side's share"));
+        x->w[(a << 1) + 1] = e33_h_ratio(hold_sum(hold_product(r, N, "a side's share"), na, "a side's share"), hold_product(NR + 1, na, "a side's share"));
     }
-}
-
-/* A count, a flag and a ratio for each symbol the hold has heard, shared down one fission and left nought between uses, so a
- * class touches only the symbols its stretches hold; a stretch's two scores live for one comparison. */
-typedef struct {
-    size_t *n, *nl, *nr, *sq, *one;
-    bool *pay;
-    Ratio *w; /* w: each symbol's two sides' tilts, beside each other */
-} Scratch;
-
-/* The two sides' paying symbols and each stretch's scores under them; false when one side holds every stretch. */
-static bool sides(const Hold *h, const size_t *rows, size_t n_rows, size_t span, const bool *side, Scratch *x, size_t *n_pay,
-                  const size_t *sy, size_t n_sy, bool *moved, Ratio *score) {
-    size_t n_left = 0;
-    for (size_t i = 0; i < n_rows; i++) n_left += side[i];
-    if (!n_left || n_left == n_rows) return false;
-    size_t N = n_rows * span, NL = n_left * span, NR = N - NL, at_places = hold_lg(hold_places(N));
-    size_t lg_n = hold_lg(N), lg_sides = hold_sum(hold_lg(NL), hold_lg(NR), "a statistic"); /* the same for every symbol */
-    count_rows(h, rows, n_rows, span, side, true, x->nl, sy, n_sy);
-    *n_pay = 0;
-    for (size_t j = 0; j < n_sy; j++) {
-        size_t a = sy[j], na = x->n[a], l = x->nl[a];
-        x->nr[a] = na - l, x->pay[a] = false;
-        if (!na || na >= N) continue;
-        size_t p = hold_product(l, NR, "a symbol's table"), q = hold_product(na - l, NL, "a symbol's table"), det = p > q ? p - q : q - p;
-        if (!det) continue;
-        size_t lg_det = hold_lg(det), lhs = hold_sum(lg_n, hold_sum(lg_det, lg_det, "a statistic"), "a statistic");
-        size_t rhs = hold_sum(hold_sum(hold_lg(na), hold_lg(N - na), "a statistic"), lg_sides, "a statistic");
-        if (lhs > hold_sum(rhs, at_places, "a statistic")) x->pay[a] = true, ++*n_pay;
-    }
-    side_tilt(x->n, N, x->nl, NL, x->pay, x->w, sy, n_sy);
-    side_tilt(x->n, N, x->nr, NR, x->pay, x->w + 1, sy, n_sy);
-    for (size_t i = 0; i < n_rows; i++) { /* each stretch scored under both sides at once; a sum that passes a word refused as hold_sum would */
-        size_t lu = 0, ld = 0, ru = 0, rd = 0;
-        bool over = false;
-        for (size_t t = rows[i]; t < rows[i] + span; t++) {
-            const Ratio *q = x->w + (h->flat[t] << 1);
-            over |= ckd_add(&lu, lu, q[0].up), over |= ckd_add(&ld, ld, q[0].down), over |= ckd_add(&ru, ru, q[1].up), over |= ckd_add(&rd, rd, q[1].down);
+    if (span_len == (1 << 1)) {
+        for (size_t i = 0; i < n_rows; i++) { /* specialized pair stretch scoring */
+            if (i + (1 << (1 << 1)) < n_rows) __builtin_prefetch(&h->flat[rows[i + (1 << (1 << 1))]], 0, 0);
+            size_t r0 = rows[i], a0 = h->flat[r0], a1 = h->flat[r0 + 1];
+            bool p0 = scratch_pays(x, a0), p1 = scratch_pays(x, a1);
+            size_t lu, ld, ru, rd;
+            if (!p0 && !p1) {
+                lu = rest_l.up << 1, ld = rest_l.down << 1, ru = rest_r.up << 1, rd = rest_r.down << 1;
+            } else if (p0 && p1) {
+                const Ratio *q0 = x->w + (a0 << 1), *q1 = x->w + (a1 << 1);
+                lu = q0[0].up, ld = q0[0].down, ru = q0[1].up, rd = q0[1].down;
+                bool over = ckd_add(&lu, lu, q1[0].up) || ckd_add(&ld, ld, q1[0].down) || ckd_add(&ru, ru, q1[1].up) || ckd_add(&rd, rd, q1[1].down);
+                if (over) HOLD_REFUSE("a score");
+            } else {
+                const Ratio *q = x->w + ((p0 ? a0 : a1) << 1);
+                lu = q[0].up, ld = q[0].down, ru = q[1].up, rd = q[1].down;
+                bool over = ckd_add(&lu, lu, rest_l.up) || ckd_add(&ld, ld, rest_l.down) || ckd_add(&ru, ru, rest_r.up) || ckd_add(&rd, rd, rest_r.down);
+                if (over) HOLD_REFUSE("a score");
+            }
+            Ratio left = {lu, ld}, right = {ru, rd};
+            moved[i] = ratio_above(left, right);
+            ratio_add(score, side[i] ? left : right);
         }
-        if (over) HOLD_REFUSE("a score");
-        /* Only the chosen score and the direction of the comparison
-         * leave this stretch. Keep no pair of arrays of all scores. */
-        Ratio left = {lu,ld}, right = {ru,rd};
-        moved[i] = ratio_above(left,right);
-        ratio_add(score,side[i] ? left : right);
+    } else {
+        for (size_t i = 0; i < n_rows; i++) { /* each stretch scored under both sides at once; a sum that passes a word refused as hold_sum would */
+            if (i + (1 << (1 << 1)) < n_rows) __builtin_prefetch(&h->flat[rows[i + (1 << (1 << 1))]], 0, 0);
+            size_t lu = 0, ld = 0, ru = 0, rd = 0, non = 0;
+            bool over = false;
+            for (size_t t = rows[i]; t < rows[i] + span_len; t++) {
+                size_t a = h->flat[t];
+                if (!scratch_pays(x, a)) { non++; continue; }
+                const Ratio *q = x->w + (a << 1);
+                over |= ckd_add(&lu, lu, q[0].up), over |= ckd_add(&ld, ld, q[0].down), over |= ckd_add(&ru, ru, q[1].up), over |= ckd_add(&rd, rd, q[1].down);
+            }
+            if (non) {
+                size_t t0, t1, t2, t3;
+                over |= ckd_mul(&t0, non, rest_l.up), over |= ckd_mul(&t1, non, rest_l.down);
+                over |= ckd_mul(&t2, non, rest_r.up), over |= ckd_mul(&t3, non, rest_r.down);
+                over |= ckd_add(&lu, lu, t0), over |= ckd_add(&ld, ld, t1), over |= ckd_add(&ru, ru, t2), over |= ckd_add(&rd, rd, t3);
+            }
+            if (over) HOLD_REFUSE("a score");
+            Ratio left = {lu, ld}, right = {ru, rd};
+            moved[i] = ratio_above(left, right);
+            ratio_add(score, side[i] ? left : right);
+        }
     }
     return true;
 }
@@ -150,49 +267,102 @@ typedef struct {
 
 /* One class tried: true and its two sides (the seed's first) where the split pays, its worth added to the surplus; false where it
  * stays whole. */
-static bool fission_step(const Hold *h, const size_t *rows, size_t n_rows, size_t span, const size_t *sy, size_t n_sy, const Scratch *shared, size_t *surplus, Halves *v) {
-    size_t N = n_rows * span;
+static bool fission_step(const Hold *h, const size_t *rows, size_t n_rows, size_t span_len, const size_t *sy, size_t n_sy, Scratch *shared, size_t *surplus, Halves *v) {
+    size_t N = n_rows * span_len;
+    if (n_rows > shared->row_cap) {
+        shared->side = resized(shared->side, n_rows, sizeof *shared->side);
+        shared->moved = resized(shared->moved, n_rows, sizeof *shared->moved);
+        shared->kept = resized(shared->kept, n_rows, sizeof *shared->kept);
+        shared->row_cap = n_rows;
+    }
+    if (n_sy > shared->sy_cap) {
+        shared->lg_base = resized(shared->lg_base, n_sy, sizeof *shared->lg_base);
+        shared->sy_cap = n_sy;
+    }
     Scratch x = *shared;
-    bool *side = nought(n_rows, sizeof *side), *moved = nought(n_rows, sizeof *moved);
-    count_rows(h, rows, n_rows, span, NULL, true, x.n, sy, n_sy);
-    for (size_t i = 0; i < n_rows; i++) { /* each stretch's squared counts, for how much each symbol varies */
-        for (size_t t = rows[i]; t < rows[i] + span; t++) x.one[h->flat[t]]++;
-        for (size_t t = rows[i]; t < rows[i] + span; t++)
-            if (x.one[h->flat[t]]) x.sq[h->flat[t]] = hold_sum(x.sq[h->flat[t]], hold_product(x.one[h->flat[t]], x.one[h->flat[t]], "a square"), "a square"), x.one[h->flat[t]] = 0;
+    bool *side = x.side, *moved = x.moved, *kept = x.kept;
+    size_t *lg_base = x.lg_base;
+    if (x.narrow) {
+        unsigned int *nu = x.n_u;
+        unsigned short *ou = x.one_u;
+        if (span_len == (1 << 1)) { /* single pass: counts and squares together */
+            for (size_t i = 0; i < n_rows; i++) {
+                if (i + (1 << (1 << 1)) < n_rows) __builtin_prefetch(&h->flat[rows[i + (1 << (1 << 1))]], 0, 0);
+                size_t r0 = rows[i], u = h->flat[r0], v1 = h->flat[r0 + 1];
+                if (u == v1) nu[u] += 1 << 1, x.sq[u] = hold_sum(x.sq[u], 1 << (1 << 1), "a square");
+                else nu[u]++, nu[v1]++, x.sq[u] = hold_sum(x.sq[u], 1, "a square"), x.sq[v1] = hold_sum(x.sq[v1], 1, "a square");
+            }
+        } else { /* single pass: counts and squares together via (c+1)^2 - c^2 = 2c + 1 */
+            for (size_t i = 0; i < n_rows; i++) {
+                if (i + (1 << (1 << 1)) < n_rows) __builtin_prefetch(&h->flat[rows[i + (1 << (1 << 1))]], 0, 0);
+                size_t r0 = rows[i], end = r0 + span_len;
+                for (size_t t = r0; t < end; t++) {
+                    size_t a = h->flat[t], c = ou[a]++;
+                    nu[a]++, x.sq[a] = hold_sum(x.sq[a], (c << 1) + 1, "a square");
+                }
+                for (size_t t = r0; t < end; t++) ou[h->flat[t]] = 0;
+            }
+        }
+    } else if (span_len == (1 << 1)) {
+        for (size_t i = 0; i < n_rows; i++) {
+            if (i + (1 << (1 << 1)) < n_rows) __builtin_prefetch(&h->flat[rows[i + (1 << (1 << 1))]], 0, 0);
+            size_t r0 = rows[i], u = h->flat[r0], v1 = h->flat[r0 + 1];
+            if (u == v1) x.n[u] += 1 << 1, x.sq[u] = hold_sum(x.sq[u], 1 << (1 << 1), "a square");
+            else x.n[u]++, x.n[v1]++, x.sq[u] = hold_sum(x.sq[u], 1, "a square"), x.sq[v1] = hold_sum(x.sq[v1], 1, "a square");
+        }
+    } else {
+        for (size_t i = 0; i < n_rows; i++) {
+            if (i + (1 << (1 << 1)) < n_rows) __builtin_prefetch(&h->flat[rows[i + (1 << (1 << 1))]], 0, 0);
+            size_t r0 = rows[i], end = r0 + span_len;
+            for (size_t t = r0; t < end; t++) {
+                size_t a = h->flat[t], c = x.one[a]++;
+                x.n[a]++, x.sq[a] = hold_sum(x.sq[a], (c << 1) + 1, "a square");
+            }
+            for (size_t t = r0; t < end; t++) x.one[h->flat[t]] = 0;
+        }
+    }
+    for (size_t j = 0; j < n_sy; j++) {
+        size_t na = x.narrow ? x.n_u[sy[j]] : x.n[sy[j]];
+        if (na > 1 && na < N) lg_base[j] = hold_sum(e33_hlg(na), e33_hlg(N - na), "a statistic");
+        else lg_base[j] = 0;
     }
     size_t k = NONE, best = 0; /* the seed: the symbol whose count varies most from stretch to stretch, not for its count but in it,
                                 * so the first sides each hold many stretches and many symbols can pay on them */
     for (size_t j = 0; j < n_sy; j++) {
-        size_t a = sy[j];
-        if (!x.n[a]) continue;
-        size_t d = hold_product(n_rows, x.sq[a], "a spread") - hold_product(x.n[a], x.n[a], "a spread");
+        size_t a = sy[j], na = x.narrow ? x.n_u[a] : x.n[a];
+        if (!na) continue;
+        size_t d = hold_product(n_rows, x.sq[a], "a spread") - hold_product(na, na, "a spread");
         if (k == NONE || d > best) k = a, best = d;
     }
+    size_t nk = x.narrow ? x.n_u[k] : x.n[k];
     for (size_t i = 0; i < n_rows; i++) {
+        if (i + (1 << (1 << 1)) < n_rows) __builtin_prefetch(&h->flat[rows[i + (1 << (1 << 1))]], 0, 0);
         size_t c = 0;
-        for (size_t t = rows[i]; t < rows[i] + span; t++) c += h->flat[t] == k;
-        side[i] = hold_product(c, n_rows, "a seed") > x.n[k];
+        for (size_t t = rows[i]; t < rows[i] + span_len; t++) c += h->flat[t] == k;
+        side[i] = hold_product(c, n_rows, "a seed") > nk;
     }
-    size_t n_pay = 0;
-    bool split = true, *kept = nought(n_rows, sizeof *kept);
-    Ratio best_scored = {0, 0}, gain = {0,0};
+    size_t n_pay = 0, n_left = 0;
+    bool split = true, *prev_side = NULL;
+    Ratio best_scored = {0, 0}, gain = {0, 0};
     bool final = false;
     for (size_t it = 0; it < n_rows; it++) {
-        gain = (Ratio){0,0};
-        if (!(split = sides(h,rows,n_rows,span,side,&x,&n_pay,sy,n_sy,moved,&gain))) break;
-        if (it && !ratio_above(gain,best_scored)) {
-            memcpy(side,kept,n_rows*sizeof *side);
+        gain = (Ratio){0, 0};
+        if (!(split = sides(h, rows, n_rows, span_len, side, prev_side, &n_left, lg_base, &x, &n_pay, sy, n_sy, moved, &gain))) break;
+        if (it && !ratio_above(gain, best_scored)) {
+            bool *cur = side;
+            side = kept, kept = cur; /* kept holds the previous winning side; cur holds what x.nl currently tracks */
+            prev_side = cur;
             break;
         }
         best_scored = gain;
-        if (!memcmp(side,moved,n_rows*sizeof *side)) { final = true; break; }
-        memcpy(kept,side,n_rows*sizeof *side);
-        memcpy(side,moved,n_rows*sizeof *side);
+        if (!memcmp(side, moved, n_rows * sizeof *side)) { final = true; break; }
+        bool *old_kept = kept;
+        kept = side, side = moved, moved = old_kept;
+        prev_side = kept;
     }
-    free(kept);
     if (split && !final) {
-        gain = (Ratio){0,0};
-        split = sides(h,rows,n_rows,span,side,&x,&n_pay,sy,n_sy,moved,&gain);
+        gain = (Ratio){0, 0};
+        split = sides(h, rows, n_rows, span_len, side, prev_side, &n_left, lg_base, &x, &n_pay, sy, n_sy, moved, &gain);
     }
     if (split) {
         size_t cost = hold_sum(hold_product(n_rows + n_pay, (size_t)1 << HOLD_FRACTION, "a split's cost"),
@@ -202,24 +372,32 @@ static bool fission_step(const Hold *h, const size_t *rows, size_t n_rows, size_
             *v = (Halves){0};
             /* Every paying symbol belongs to this split. A descendant
              * needs only its own alphabet to decide whether to split. */
-            v->below = nought(n_pay+1,sizeof *v->below);
-            v->syms[0] = nought(n_sy, sizeof *v->syms[0]), v->syms[1] = nought(n_sy, sizeof *v->syms[1]);
+            v->below = hold_raw(n_pay + 1, sizeof *v->below);
+            v->syms[0] = hold_raw(n_sy, sizeof *v->syms[0]), v->syms[1] = hold_raw(n_sy, sizeof *v->syms[1]);
             for (size_t j = 0; j < n_sy; j++) {
-                size_t a = sy[j];
-                if (x.pay[a]) v->below[v->n_below++] = a;
-                if (x.nl[a]) v->syms[0][v->n_sy[0]++] = a;
-                if (x.nr[a]) v->syms[1][v->n_sy[1]++] = a;
+                size_t a = sy[j], l = x.narrow ? x.nl_u[a] : x.nl[a], r = (x.narrow ? x.n_u[a] : x.n[a]) - l;
+                if (scratch_pays(&x, a)) v->below[v->n_below++] = a;
+                if (l) v->syms[0][v->n_sy[0]++] = a;
+                if (r) v->syms[1][v->n_sy[1]++] = a;
             }
-            v->rows[0] = nought(n_rows, sizeof *v->rows[0]), v->rows[1] = nought(n_rows, sizeof *v->rows[1]);
+            v->rows[0] = hold_raw(n_rows, sizeof *v->rows[0]), v->rows[1] = hold_raw(n_rows, sizeof *v->rows[1]);
             for (size_t i = 0; i < n_rows; i++) v->rows[!side[i]][v->n[!side[i]]++] = rows[i];
             *surplus = hold_sum(*surplus, gain.up - gain.down - cost, "the surplus");
         }
     }
-    for (size_t j = 0; j < n_sy; j++) { /* nought again, for the classes below */
-        size_t a = sy[j];
-        x.n[a] = x.nl[a] = x.nr[a] = x.sq[a] = 0, x.pay[a] = false;
+    if (x.narrow) {
+        for (size_t j = 0; j < n_sy; j++) {
+            size_t a = sy[j];
+            x.n_u[a] = x.nl_u[a] = 0, x.sq[a] = 0;
+            x.pay_bits[a / SPAN_PLACES] = 0;
+        }
+    } else {
+        for (size_t j = 0; j < n_sy; j++) {
+            size_t a = sy[j];
+            x.n[a] = x.nl[a] = x.sq[a] = 0;
+            x.pay_bits[a / SPAN_PLACES] = 0;
+        }
     }
-    free(moved), free(side);
     return split;
 }
 
@@ -257,16 +435,6 @@ static void lay_flat(Hold *h) { /* each place's units in a region of its own, a 
         memcpy(h->flat + all, u, n * sizeof *h->flat);
         h->off[q] = all, h->lens[q++] = n, all += n;
     }
-}
-
-static size_t region_of(const Hold *h, size_t t) { /* the region the flat's unit t lies in, by halving */
-    size_t lo = 0, hi = h->n_regions;
-    while (hi - lo > 1) {
-        size_t mid = lo + ((hi - lo) >> 1);
-        if (h->off[mid] <= t) lo = mid;
-        else hi = mid;
-    }
-    return lo;
 }
 
 /* Every span is tried at once on the cores, class by class: each core takes the largest class waiting, tries it with a scratch of
@@ -322,14 +490,20 @@ static size_t wait_take(Pool *p) { /* under the lock, some waiting */
 }
 
 static void scratch_free(Scratch *x) {
-    free(x->n), free(x->nl), free(x->nr), free(x->sq), free(x->one), free(x->pay), free(x->w);
+    free(x->n_u), free(x->nl_u), free(x->one_u), free(x->n), free(x->nl), free(x->sq), free(x->one);
+    free(x->pay_bits), free(x->w), free(x->side), free(x->moved), free(x->kept), free(x->lg_base);
 }
 
 static Scratch *scratch_of(Pool *p, size_t core) {
     Scratch *x = &p->x[core];
-    size_t S = p->h->n_sym;
-    if (!x->n) *x = (Scratch){nought(S, sizeof(size_t)), nought(S, sizeof(size_t)), nought(S, sizeof(size_t)), nought(S, sizeof(size_t)),
-                              nought(S, sizeof(size_t)), nought(S, sizeof(bool)), nought(S << 1, sizeof(Ratio))};
+    if (!x->sq) {
+        size_t S = p->h->n_sym, words = (S + SPAN_PLACES - 1) / SPAN_PLACES;
+        bool narrow = p->h->n_flat <= UINT_MAX && p->h->longest <= USHRT_MAX;
+        *x = (Scratch){.narrow = narrow, .sq = nought(S, sizeof(size_t)),
+                       .pay_bits = nought(words ? words : 1, sizeof(span)), .w = nought(S << 1, sizeof(Ratio))};
+        if (narrow) x->n_u = nought(S, sizeof(unsigned int)), x->nl_u = nought(S, sizeof(unsigned int)), x->one_u = nought(S, sizeof(unsigned short));
+        else x->n = nought(S, sizeof(size_t)), x->nl = nought(S, sizeof(size_t)), x->one = nought(S, sizeof(size_t));
+    }
     return x;
 }
 
@@ -343,11 +517,18 @@ static void roots_part(void *ctx, size_t core, size_t from, size_t to) { /* each
             Node *r = node_at(p, i);
             r->n_rows = stretches(h, r->span, NULL), r->rows = nought(r->n_rows ? r->n_rows : 1, sizeof *r->rows);
             (void)stretches(h, r->span, r->rows);
-            for (size_t q = 0; q < r->n_rows; q++)
-                for (size_t t = r->rows[q]; t < r->rows[q] + r->span; t++) x->one[h->flat[t]] = 1;
             r->sy = nought(h->n_sym ? h->n_sym : 1, sizeof *r->sy);
-            for (size_t a = 0; a < h->n_sym; a++)
-                if (x->one[a]) r->sy[r->n_sy++] = a, x->one[a] = 0;
+            if (x->narrow) {
+                for (size_t q = 0; q < r->n_rows; q++)
+                    for (size_t t = r->rows[q]; t < r->rows[q] + r->span; t++) x->one_u[h->flat[t]] = 1;
+                for (size_t a = 0; a < h->n_sym; a++)
+                    if (x->one_u[a]) r->sy[r->n_sy++] = a, x->one_u[a] = 0;
+            } else {
+                for (size_t q = 0; q < r->n_rows; q++)
+                    for (size_t t = r->rows[q]; t < r->rows[q] + r->span; t++) x->one[h->flat[t]] = 1;
+                for (size_t a = 0; a < h->n_sym; a++)
+                    if (x->one[a]) r->sy[r->n_sy++] = a, x->one[a] = 0;
+            }
         }
 }
 
@@ -725,7 +906,10 @@ static void grow(Hold *h) {
         return;
     }
     size_t span = best_span, n_rows = stretches(h, span, NULL), G = n_rows * span;
-    size_t *g = nought(S, sizeof *g), *c = nought(S, sizeof *c), *of = nought(n, sizeof *of), *rows = nought(n_rows, sizeof *rows);
+    bool short_of = best.n <= USHRT_MAX;
+    size_t *g = nought(S, sizeof *g), *c = nought(S, sizeof *c), *rows = nought(n_rows, sizeof *rows);
+    unsigned short *of_s = short_of ? nought(n, sizeof *of_s) : NULL;
+    size_t *of = short_of ? NULL : nought(n, sizeof *of);
     (void)stretches(h, span, rows);
     for (size_t r = 0; r < n_rows; r++)
         for (size_t t = rows[r]; t < rows[r] + span; t++) g[h->flat[t]]++;
@@ -734,9 +918,16 @@ static void grow(Hold *h) {
     size_t *rank = absent_columns(h,&best,g,c);
     for (size_t i = 0; i < best.n; i++) {
         Leaf *f = &best.leaf[i];
-        for (size_t r = 0; r < f->n_rows; r++) {
-            of[f->rows[r]] = i;
-            for (size_t t = f->rows[r]; t < f->rows[r] + span; t++) c[h->flat[t]]++;
+        if (short_of) {
+            for (size_t r = 0; r < f->n_rows; r++) {
+                of_s[f->rows[r]] = (unsigned short)i;
+                for (size_t t = f->rows[r]; t < f->rows[r] + span; t++) c[h->flat[t]]++;
+            }
+        } else {
+            for (size_t r = 0; r < f->n_rows; r++) {
+                of[f->rows[r]] = i;
+                for (size_t t = f->rows[r]; t < f->rows[r] + span; t++) c[h->flat[t]]++;
+            }
         }
         size_t Nc = f->n_rows * span, rg = G, rc = Nc;
         Class *k = &h->cls[i];
@@ -762,14 +953,36 @@ static void grow(Hold *h) {
     }
     /* A class follows another within a place. Both traversals
      * use exactly these positions, even when a row stays empty. */
-    for (size_t r=0; r+1<n_rows; r++)
-        if (region_of(h,rows[r])==region_of(h,rows[r+1]))
-            class_mark(&h->trans,of[rows[r]],of[rows[r+1]]);
-    class_pack(&h->trans);
-    for (size_t r=0; r+1<n_rows; r++)
-        if (region_of(h,rows[r])==region_of(h,rows[r+1]))
-            class_add(&h->trans,of[rows[r]],of[rows[r+1]]);
-    free(rank), free(g), free(c), free(of), free(rows), free(h->flat);
+    if (short_of) {
+        for (size_t r = 0, rq = 0; r + 1 < n_rows; r++) {
+            while (rq + 1 < h->n_regions && h->off[rq + 1] <= rows[r]) rq++;
+            size_t rq1 = rq;
+            while (rq1 + 1 < h->n_regions && h->off[rq1 + 1] <= rows[r + 1]) rq1++;
+            if (rq == rq1) class_mark(&h->trans, of_s[rows[r]], of_s[rows[r + 1]]);
+        }
+        class_pack(&h->trans);
+        for (size_t r = 0, rq = 0; r + 1 < n_rows; r++) {
+            while (rq + 1 < h->n_regions && h->off[rq + 1] <= rows[r]) rq++;
+            size_t rq1 = rq;
+            while (rq1 + 1 < h->n_regions && h->off[rq1 + 1] <= rows[r + 1]) rq1++;
+            if (rq == rq1) class_add(&h->trans, of_s[rows[r]], of_s[rows[r + 1]]);
+        }
+    } else {
+        for (size_t r = 0, rq = 0; r + 1 < n_rows; r++) {
+            while (rq + 1 < h->n_regions && h->off[rq + 1] <= rows[r]) rq++;
+            size_t rq1 = rq;
+            while (rq1 + 1 < h->n_regions && h->off[rq1 + 1] <= rows[r + 1]) rq1++;
+            if (rq == rq1) class_mark(&h->trans, of[rows[r]], of[rows[r + 1]]);
+        }
+        class_pack(&h->trans);
+        for (size_t r = 0, rq = 0; r + 1 < n_rows; r++) {
+            while (rq + 1 < h->n_regions && h->off[rq + 1] <= rows[r]) rq++;
+            size_t rq1 = rq;
+            while (rq1 + 1 < h->n_regions && h->off[rq1 + 1] <= rows[r + 1]) rq1++;
+            if (rq == rq1) class_add(&h->trans, of[rows[r]], of[rows[r + 1]]);
+        }
+    }
+    free(rank), free(g), free(c), free(of), free(of_s), free(rows), free(h->flat);
     leaves_free(&best);
     h->flat = NULL, h->flat_cap = h->n_flat = 0; /* the units laid out again as the classes next grow */
     room_given_back(); /* the growth's many rooms, freed, not kept from the rest of her */

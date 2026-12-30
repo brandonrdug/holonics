@@ -1902,14 +1902,16 @@ static bool pair_skipped(const Reveals *pair) {
 }
 
 static void pair_cache_sync(Steps *s, size_t idx) {
-    if (!s->pair_idx) return;
+    if (!s->pair_idx) { s->skip_gen++; return; }
     const Reveals *p = &s->pair[idx];
     size_t K = s->pair_grid_k;
-    if (p->rest >= K || p->reveal >= K) return;
+    if (p->rest >= K || p->reveal >= K) { s->skip_gen++; return; }
     size_t cell = p->rest * K + p->reveal, bit = (size_t)1 << (cell % SPAN_PLACES);
+    bool was = (s->pair_skip[cell / SPAN_PLACES] & bit) != 0, now = pair_skipped(p);
     s->pair_idx[cell] = idx;
-    if (pair_skipped(p)) s->pair_skip[cell / SPAN_PLACES] |= bit;
+    if (now) s->pair_skip[cell / SPAN_PLACES] |= bit;
     else s->pair_skip[cell / SPAN_PLACES] &= ~bit;
+    if (was != now) s->skip_gen++;
 }
 
 static void pair_cache_rebuild(Steps *s) {
@@ -2778,6 +2780,60 @@ static void spawn_turned_part(void *ctx, size_t core, size_t from, size_t to) {
     for (size_t k = from; k < to; k++) spawn_turned_one(st->s, st->pair, st->m, st->cand[k], &st->out[k], &st->alive[k]);
 }
 
+static void spawn_turned_some(Steps *s, size_t z, size_t r, size_t m, const size_t *only, size_t n_only) {
+    const Reveals *pair = pair_seen(s, z, r);
+    if (!n_only || pair->dead || turned_closed(pair, m)) return;
+    size_t K = s->kinds, *cand = nought(n_only, sizeof *cand), n_cand = 0;
+    for (size_t x = 0; x < n_only; x++) {
+        size_t c = only[x], read = READ_TURNED + c;
+        size_t e = ended_from(pair, m, read);
+        if (e < pair->n_ended && pair->ended[e].mark == m && pair->ended[e].read == read) continue;
+        size_t at = tries_from(s, pair, m, read);
+        if (at < pair->n_tries && s->tries[pair->tries[at]].mark == m && s->tries[pair->tries[at]].read == read) continue;
+        cand[n_cand++] = c;
+    }
+    if (!n_cand) { free(cand); return; }
+    size_t *hits = nought(n_cand, sizeof *hits);
+    for (size_t k = 0; k < pair->n_passages; k++) {
+        const Passage *g = &pair->passage[k];
+        size_t i = 0;
+        while (i < g->n && g->sym[i] != r) i++;
+        if (i == g->n) continue;
+        bool has_m = m == K;
+        for (size_t q = 0; q < i && !has_m; q++) has_m = g->sym[q] == m;
+        if (!has_m) continue;
+        for (size_t j = 0; j < n_cand; j++) {
+            if (hits[j] > 1) continue;
+            size_t c = cand[j];
+            for (size_t q = i + 1; q < g->n; q++)
+                if (g->sym[q] == c) { hits[j]++; break; }
+        }
+    }
+    size_t n_go = 0;
+    for (size_t j = 0; j < n_cand; j++)
+        if (hits[j] > 1) cand[n_go++] = cand[j];
+    free(hits);
+    if (n_go) {
+        Try *out = nought(n_go, sizeof *out);
+        bool *alive = nought(n_go, sizeof *alive);
+        SpawnTurned st = {s, pair_seen(s, z, r), m, cand, out, alive};
+        crew_run(s->crew, n_go, spawn_turned_part, &st);
+        for (size_t k = 0; k < n_go; k++) {
+            size_t read = READ_TURNED + cand[k];
+            if (!alive[k]) {
+                ended_add(s, pair_of(s, z, r), m, read);
+                s->n_dead++;
+            } else {
+                size_t which = try_of(s, z, r, m, read);
+                if (which == NONE) try_retired(&out[k]);
+                else s->tries[which] = out[k];
+            }
+        }
+        free(out), free(alive);
+    }
+    free(cand);
+}
+
 static bool spawn_turned_all(Steps *s, size_t z, size_t r, size_t m) {
     const Reveals *pair = pair_seen(s, z, r);
     if (pair->dead || turned_closed(pair, m)) return false;
@@ -2964,14 +3020,26 @@ static void reveal_new(Steps *s, size_t z, const size_t *seg, size_t n, size_t i
     }
     lessons_learned(&ls);
     spawn_base_all(s, z, seg[i], lo, promote, n_promote);
-    for (size_t h = 0; h < n_marks; h++) {
-        size_t m = marks[h];
-        if (!placed_blocked(s, pair_seen(s, z, seg[i]), m)) continue;
-        if (!was_blocked[h]) spawn_turned_all(s, z, seg[i], m);
-        else for (size_t x = 0; x < ln; x++) {
+    if (ln) {
+        size_t *lbl = nought(ln, sizeof *lbl), n_lbl = 0;
+        for (size_t x = 0; x < ln; x++) {
             first = true;
             for (size_t q = 0; q < x && first; q++) first = label[q] != label[x];
-            if (first) spawn_turned(s, z, seg[i], m, label[x]);
+            if (first) lbl[n_lbl++] = label[x];
+        }
+        for (size_t h = 0; h < n_marks; h++) {
+            size_t m = marks[h];
+            if (!placed_blocked(s, pair_seen(s, z, seg[i]), m)) continue;
+            if (!was_blocked[h]) spawn_turned_all(s, z, seg[i], m);
+            else if (n_lbl == 1) spawn_turned(s, z, seg[i], m, lbl[0]);
+            else spawn_turned_some(s, z, seg[i], m, lbl, n_lbl);
+        }
+        free(lbl);
+    } else {
+        for (size_t h = 0; h < n_marks; h++) {
+            size_t m = marks[h];
+            if (!placed_blocked(s, pair_seen(s, z, seg[i]), m)) continue;
+            if (!was_blocked[h]) spawn_turned_all(s, z, seg[i], m);
         }
     }
     for (size_t h = 0; h <= i; h++) vector_free(&ls.history[h]);
@@ -3046,6 +3114,16 @@ static void stretch_own(const Steps *s, Course *c, size_t z, Since *at, size_t h
     }
     const size_t *skip_row = s->pair_skip && z < s->pair_grid_k ? s->pair_skip : NULL;
     size_t row_base = skip_row ? z * s->pair_grid_k : 0;
+    size_t once_m[STEPS_WORDS] = {0}, dup_m[STEPS_WORDS] = {0};
+    bool fast_dup = true;
+    for (size_t i = 0; i < n; i++) {
+        size_t x = seg[i];
+        if (x >= STEPS_GRID) { fast_dup = false; break; }
+        size_t w = x / SPAN_PLACES, b = (size_t)1 << (x % SPAN_PLACES);
+        if (once_m[w] & b) dup_m[w] |= b;
+        else once_m[w] |= b;
+    }
+    if (fast_dup) memset(once_m, 0, sizeof once_m);
     for (size_t i = 0; i < n; i++) {
         size_t sym = seg[i];
         if (c->seg_tail && sym == dom_sep) continue;
@@ -3053,12 +3131,21 @@ static void stretch_own(const Steps *s, Course *c, size_t z, Since *at, size_t h
             size_t cell = row_base + sym;
             if ((skip_row[cell / SPAN_PLACES] >> (cell % SPAN_PLACES)) & 1) continue;
         }
-        bool first = true, again = false;
-        for (size_t q = 0; q < i && first; q++) first = seg[q] != sym;
-        if (!first) continue;
+        bool again = false;
+        if (fast_dup) {
+            size_t w = sym / SPAN_PLACES, b = (size_t)1 << (sym % SPAN_PLACES);
+            if (once_m[w] & b) continue;
+            once_m[w] |= b;
+            again = (dup_m[w] & b) != 0;
+        } else {
+            bool first = true;
+            for (size_t q = 0; q < i && first; q++) first = seg[q] != sym;
+            if (!first) continue;
+        }
         const Reveals *pair = pair_seen(s, z, sym);
         if (pair_skipped(pair)) continue;
-        for (size_t q = i + 1; q < n && !again; q++) again = seg[q] == sym;
+        if (!fast_dup)
+            for (size_t q = i + 1; q < n && !again; q++) again = seg[q] == sym;
         size_t off = c->seg_tail ? inline_clause_off(seg, i, dom_sep) : 0;
         if (c->seg_tail && (!off || i <= off || i + 1 >= n || n - off > bound)) continue;
         Clean *run = clean_of(c, z, sym);
@@ -3534,7 +3621,7 @@ void steps_free(Steps *s) {
         for (size_t m = 0; m < c->n_named; m++) free(c->named[m].asked), free(c->named[m].answer.sym);
         for (size_t i = 0; i < c->positions_cap; i++) free(c->positions[i].at);
         free(c->positions);
-        free(c->heard), free(c->since), free(c->since_at), free(c->clean), free(c->line), free(c->named), free(c->seg);
+        free(c->heard), free(c->since), free(c->since_at), free(c->clean), free(c->line), free(c->line_cnt), free(c->named), free(c->seg);
         free(c->undo), free(c->news), free(c->news_off);
     }
     for (size_t at = 0; at < s->n_pair; at++) {
@@ -3593,6 +3680,7 @@ void steps_follow(Steps *s, size_t sym) {
     c->proposed = 0;
     c->line = room_for(c->line, &c->line_cap, c->n_line + 1, sizeof *c->line);
     c->line[c->n_line++] = sym;
+    c->line_bits_ok = false;
     if (s->calibrated && c->n_line > hold_places(s->heard)) while (c->indexed < c->n_line) {
         size_t x = c->line[c->indexed];
         c->positions = nought_for(c->positions,&c->positions_cap,x+1,sizeof *c->positions);
@@ -3607,7 +3695,7 @@ void steps_rest(Steps *s) { /* and every stretch being heard let go: what comes 
                               * heard, and her unsaid sums fell to 90 of 200 at 1 GiB) */
     Course *c = course_of(s);
     unindex(c);
-    c->n_line = c->proposed = 0, s->tellers = false;
+    c->n_line = c->proposed = 0, c->line_bits_ok = false, s->tellers = false;
     for (size_t k = 0; k < c->n_since; k++) c->since[k].open = false;
 }
 
@@ -3618,7 +3706,7 @@ void steps_retire_place(Steps *s, size_t p) {
     if (p >= s->n_place) return;
     Course *c = s->place + p;
     unindex(c);
-    c->n_line = c->proposed = c->n_clean = 0;
+    c->n_line = c->proposed = c->n_clean = 0, c->line_bits_ok = false;
     memset(c->clean_mask, 0, sizeof c->clean_mask);
     c->oldest = c->clock, c->n_seg = NONE;
     for (size_t k = 0; k < c->n_since; k++) c->since[k].open = false;
@@ -3735,12 +3823,41 @@ static void weigh_tries(void *ctx, size_t core, size_t from, size_t to) {
  * there (into c->seg, its length in c->n_seg; NONE: none), and the kinds' stretches past the bound let go. It touches place c
  * alone, so many places hear their own parts on many cores at once. */
 static Since *heard_own(Course *c, size_t sym, size_t heard, bool unblind) {
-    unindex(c);
+    if (c->indexed) unindex(c);
     size_t bound = hold_places(heard), now = c->clock;
     c->line = room_for(c->line, &c->line_cap, c->n_line + 1, sizeof *c->line), c->line[c->n_line++] = sym;
+    size_t drop = 0;
     if (c->n_line > bound + bound) { /* the kept tries need no more than a stretch */
-        size_t drop = c->n_line - bound - bound;
+        drop = c->n_line - bound - bound;
+        if (c->line_bits_ok) {
+            size_t lim = SPAN_PLACES << 1 << 1;
+            for (size_t d = 0; d < drop; d++) {
+                size_t old = c->line[d];
+                if (old < lim && !--c->line_cnt[old]) c->line_bits[old / SPAN_PLACES] &= ~((size_t)1 << (old % SPAN_PLACES));
+            }
+        }
         memmove(c->line, c->line + drop, (c->n_line - drop) * sizeof *c->line), c->n_line -= drop;
+    }
+    size_t lim_b = SPAN_PLACES << 1 << 1;
+    if (c->n_line > ((size_t)1 << CHAR_BIT) - 1) c->line_bits_ok = false;
+    else if (c->line_bits_ok) {
+        if (sym < lim_b && !c->line_cnt[sym]++) c->line_bits[sym / SPAN_PLACES] |= (size_t)1 << (sym % SPAN_PLACES);
+    } else {
+        if (!c->line_cnt) c->line_cnt = nought(lim_b, sizeof *c->line_cnt);
+        else memset(c->line_cnt, 0, lim_b * sizeof *c->line_cnt);
+        size_t b0 = 0, b1 = 0, b2 = 0, b3 = 0;
+        for (size_t i = 0; i < c->n_line; i++) {
+            size_t x = c->line[i];
+            if (x < lim_b && !c->line_cnt[x]++) {
+                size_t w = x / SPAN_PLACES, bit = (size_t)1 << (x % SPAN_PLACES);
+                if (!w) b0 |= bit;
+                else if (w == 1) b1 |= bit;
+                else if (w == (1 << 1)) b2 |= bit;
+                else b3 |= bit;
+            }
+        }
+        c->line_bits[0] = b0, c->line_bits[1] = b1, c->line_bits[1 << 1] = b2, c->line_bits[(1 << 1) + 1] = b3;
+        c->line_bits_ok = true;
     }
     if (c->heard_cap < bound + bound + 1) { /* the ring holds the longest stretch heard, as the places grow by one */
         size_t cap = room_past(bound + bound + 1), *ring = nought(cap, sizeof *ring);
@@ -3845,9 +3962,13 @@ static void heard_rest(Steps *s, size_t sym) {
         c->proposed = 0;
     }
     s->heard++, s->count[sym]++;
-    if (c->own && c->stood != s->n_dead + s->ends) { /* a pair ended or a try died since the place made its own part: undone */
-        for (size_t k = c->n_undo; k-- > 0;) *clean_of(c, c->undo[k].rest, c->undo[k].reveal) = c->undo[k];
-        since_of(c, sym)->turns--, c->own = false;
+    if (c->own) {
+        bool stale = c->stood_tail ? (c->stood != s->n_dead + s->ends)
+                                   : (c->stood_skip != s->skip_gen || c->stood_bound != hold_places(s->heard));
+        if (stale) { /* a relevant skip flipped, a tail saw churn, or bound grew */
+            for (size_t k = c->n_undo; k-- > 0;) *clean_of(c, c->undo[k].rest, c->undo[k].reveal) = c->undo[k];
+            since_of(c, sym)->turns--, c->own = false;
+        }
     }
     if (!c->own && c->n_seg != NONE) stretch_own(s, c, sym, NULL, s->heard); /* one place at a time: its own part made now */
     if (c->own) stretch_learn(s, sym);
@@ -4818,16 +4939,25 @@ static size_t said_how(const Steps *s, size_t place, bool *row, size_t *who) { /
     *who = NONE;
     bool apart = false, said_code = false;
     *row = false;
-    if (place >= s->n_place) return NONE; /* a place that has heard nothing */
+    if (place >= s->n_place || !s->n_kept) return NONE; /* a place that has heard nothing, or no kept tries */
     const Course *cp = &s->place[place];
     size_t present[1 << 1 << 1] = {0}, rev_hit = 0, dig_hit = 0;
     bool fast = !cp->indexed && s->tellers && s->told && s->told_at == s->kept_gen + 1 && !s->reveal_all;
     if (fast) {
-        for (size_t i = 0; i < cp->n_line; i++) {
-            size_t x = cp->line[i];
-            if (x < (SPAN_PLACES << 1 << 1)) present[x / SPAN_PLACES] |= (size_t)1 << (x % SPAN_PLACES);
+        size_t p0, p1, p2, p3;
+        if (cp->line_bits_ok) {
+            p0 = cp->line_bits[0], p1 = cp->line_bits[1], p2 = cp->line_bits[1 << 1], p3 = cp->line_bits[(1 << 1) + 1];
+        } else {
+            size_t lim = SPAN_PLACES << 1 << 1;
+            for (size_t i = 0; i < cp->n_line; i++) {
+                size_t x = cp->line[i];
+                if (x < lim) present[x / SPAN_PLACES] |= (size_t)1 << (x % SPAN_PLACES);
+            }
+            p0 = present[0], p1 = present[1], p2 = present[1 << 1], p3 = present[(1 << 1) + 1];
         }
-        for (size_t w = 0; w < (1 << 1 << 1); w++) rev_hit |= present[w] & s->reveal_mask[w], dig_hit |= present[w] & s->digit_mask[w];
+        present[0] = p0, present[1] = p1, present[1 << 1] = p2, present[(1 << 1) + 1] = p3;
+        rev_hit = (p0 & s->reveal_mask[0]) | (p1 & s->reveal_mask[1]) | (p2 & s->reveal_mask[1 << 1]) | (p3 & s->reveal_mask[(1 << 1) + 1]);
+        dig_hit = (p0 & s->digit_mask[0]) | (p1 & s->digit_mask[1]) | (p2 & s->digit_mask[1 << 1]) | (p3 & s->digit_mask[(1 << 1) + 1]);
     }
     size_t scales[SPAN_PLACES][1 + 1], n_scales = 0;
     if (s->calibrated && !(s->tellers && s->told)) n_scales = collect_scales(s, scales);
@@ -5052,9 +5182,10 @@ static void steps_hear_at(void *self, size_t n, const size_t *place, const size_
     for (size_t i = from; i < to; i++) {
         if (sym[i] >= s->kinds) continue;
         Course *c = &s->place[place[i]];
-        size_t next_h = s->heard + ++nth;
-        Since *at = heard_own(c, sym[i], next_h, is_unblind_rest(s, sym[i], hold_places(next_h)));
+        size_t next_h = s->heard + ++nth, next_b = hold_places(next_h);
+        Since *at = heard_own(c, sym[i], next_h, is_unblind_rest(s, sym[i], next_b));
         c->own = false, c->stood = s->n_dead + s->ends;
+        c->stood_tail = c->seg_tail, c->stood_bound = next_b, c->stood_skip = s->skip_gen;
         if (c->n_seg != NONE) stretch_own(s, c, sym[i], at, s->heard + nth);
     }
 }
@@ -5237,6 +5368,7 @@ static void io_course(Io *io, Course *c) {
             if (c->clean[k].rest < STEPS_GRID) c->clean_mask[c->clean[k].rest / SPAN_PLACES] |= (size_t)1 << (c->clean[k].rest % SPAN_PLACES);
     }
     io_run(io, &c->line, &c->n_line, &c->line_cap, sizeof *c->line);
+    if (!io->out) c->line_bits_ok = false;
     io_size(io, &c->n_seg); /* the stretch that ended at the last symbol heard is taught as it is heard: its symbols are not kept */
     if (!io->out) free(c->seg), c->seg = NULL, c->seg_cap = 0;
     io_run(io, &c->undo, &c->n_undo, &c->undo_cap, sizeof *c->undo);
