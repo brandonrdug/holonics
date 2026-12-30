@@ -338,6 +338,7 @@ static void run_ask(const char *dir, const char *panel, int argc, char **argv) {
     static Athena a;
     Panel p = {.rows = panel, .gauged = "prose,world,fresh,dialogue,code,theory,science,logic,math,transcript,harness,acts,wiki,books",
                .asks = 16, .prices = true, .choices = true};
+    bool no_lv2 = false, no_lv3 = false, no_basin = false;
     for (int i = 0; i < argc; i++)
         if (!strncmp(argv[i], "shown=", 6) && strrchr(argv[i], ':') && p.shown[0] && !p.shown[1])
             p.shown[1] = argv[i] + 6, p.shown_n[1] = strtoull(strrchr(argv[i], ':') + 1, NULL, 10), *strrchr(argv[i], ':') = 0;
@@ -349,12 +350,14 @@ static void run_ask(const char *dir, const char *panel, int argc, char **argv) {
         else if (!strncmp(argv[i], "forks=", 6)) p.forks = strtoull(argv[i] + 6, NULL, 10);
         else if (!strncmp(argv[i], "drawn=", 6)) p.drawn = argv[i] + 6;
         else if (!strncmp(argv[i], "carto=", 6)) p.carto = argv[i] + 6;
+        else if (!strcmp(argv[i], "no-lv2")) no_lv2 = true;
+        else if (!strcmp(argv[i], "no-lv3")) no_lv3 = true;
+        else if (!strcmp(argv[i], "no-basin")) no_basin = true;
         else fprintf(stderr, "athena: a question not known: %s\n", argv[i]), exit(1);
-    /* A single stream of unnamed examples can be scored again in
-     * sequence. The adaptive pass lives only in this process. */
     p.taught = p.shown[0] && !p.shown[1] && !p.judge;
     RuntimeCap rc = {0};
     made(&a, hw_made(&rc)), a.st.reading = !p.taught, read_state(&a, dir);
+    a.h.res.ablate_lv2 = no_lv2, a.h.res.ablate_lv3 = no_lv3, a.h.res.ablate_basin = no_basin;
     size_t held = resident_mb(), whole = rc.host_budget_mb;
     size_t child = held/8 > 1024 ? held/8 : 1024;
     size_t fit = held < whole ? (whole-held)/child : 0;
@@ -541,7 +544,12 @@ static void run_status(const char *dir) {
     printf("athena %s: %s, made with %zu levels, %zu places, %zu kinds of a pixel from %zu\n", dir,
            a.loaded_format ? a.loaded_format : ATHENA_FORMAT, a.made.levels, a.made.places, a.made.kinds, a.made.first);
     printf("heard: %zu segments, %zu octets (DIR/heard.tsv)\n", segments, octets);
-    for (size_t k = 0; k < a.h.n; k++) printf("level %zu: %zu vertices, %zu ports, %zu units\n", k, a.h.lv[k].m.n_v, a.h.lv[k].m.n_ports, a.h.lv[k].n_units);
+    for (size_t k = 0; k < a.h.n; k++) {
+        size_t px = 0;
+        if (!k && a.made.sight) for (size_t p = 0; p < a.h.lv[0].m.n_ports; p++) px += a.h.lv[0].m.port_sym[p] - a.made.first < a.made.kinds;
+        printf("level %zu: %zu vertices, %zu ports, %zu units%s", k, a.h.lv[k].m.n_v, a.h.lv[k].m.n_ports, a.h.lv[k].n_units, (!k && a.made.sight) ? "" : "\n");
+        if (!k && a.made.sight) printf(", %zu pixel_ports\n", px);
+    }
     printf("rings: %zu figures (%zu MB of cells), %zu rings and %zu above, the turn %zu places\n", a.rings.n_figure, rings_figures_octets(&a.rings) >> 20,
            a.rings.n_ring, a.rings.n_above, rings_places(&a.rings));
     printf("counters: %zu letters; steps: %zu tries kept of %zu; binder: %zu units heard whole, settled %d\n", a.cs.n_letters, a.st.n_kept,
@@ -569,8 +577,8 @@ static void run_status(const char *dir) {
     if (a.h.cosets.n_cosets)
         printf("cosets: %zu leaves, %zu anchors, %zu units mapped, surplus %zu (Q16 bits)\n",
                a.h.cosets.n_cosets, a.h.cosets.n_anchors, a.h.cosets.n_units, a.h.cosets.surplus_q16);
-    printf("joint: frames=%zu laws_perm=%zu laws_alu=%zu laws_action=%zu hits=%zu tries=%zu\n",
-           a.joint.frames, a.joint.laws_perm, a.joint.laws_alu, a.joint.laws_action,
+    printf("joint: frames=%zu laws_perm=%zu laws_alu=%zu laws_action=%zu laws_tmpl=%zu hits=%zu tries=%zu\n",
+           a.joint.frames, a.joint.laws_perm, a.joint.laws_alu, a.joint.laws_action, a.joint.laws_tmpl,
            a.joint.hits, a.joint.tries);
     printf("returns: %zu predictions, %zu correct, %zu distinctions, %zu contacts, %zu roles; entrances: %zu distinctions, peak %zu\n",
            a.reg.offered,a.reg.arrived,a.reg.condition.address.n_nodes,a.reg.cross.n_nodes,

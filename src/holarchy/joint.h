@@ -19,16 +19,8 @@ struct JointSnapBody;
 
 typedef struct CoupledJoint {
     Holarchy *h;
-    size_t kinds;
-    size_t heard;
-    size_t frames;
-    size_t laws_perm;
-    size_t laws_alu;
-    size_t laws_action;
-    size_t hits;
-    size_t tries;
-    bool enabled;
-    bool settled;
+    size_t kinds, heard, frames, laws_perm, laws_alu, laws_action, laws_tmpl, hits, tries;
+    bool enabled, settled;
     struct JointBody *body;
 } CoupledJoint;
 

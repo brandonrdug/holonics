@@ -82,6 +82,7 @@ void io_bool(Io *io, bool *x);
 void io_bytes(Io *io, void *p, size_t bytes);                         /* octets both sides know the number of */
 void io_run(Io *io, void *at, size_t *n, size_t *cap, size_t each);  /* at: where the run's pointer lies; *n items of `each` octets */
 void io_fixed(Io *io, void *at, size_t n, size_t each);               /* n items both sides know the number of (read: room for n + 1) */
+void io_sparse_sizes(Io *io, size_t **at, size_t n);                  /* sparse minimal-byte-width size_t array (exact roundtrip) */
 void io_word(Io *io, const char *word);
 #define HELD_ADD(z, a, b, what) (ckd_add((z), (a), (b)) ? refuse(what) : (void)0)
 #define NONE SIZE_MAX                                        /* no ring, no place, no contact */
