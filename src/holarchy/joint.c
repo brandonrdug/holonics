@@ -282,16 +282,25 @@ static void discover_delims(CoupledJoint *j) {
             if (s == dom_tok || c < J_FOUR || c * (J_BYTE_KINDS >> 1) < j->heard) continue;
             size_t bb = b->pair[s * K + s];
             if ((bb << 1) >= c) continue;
-            size_t bwd_d = 0, fwd_d = 0, max_bwd = 0, max_fwd = 0, cn = c - bb;
+            size_t bwd_d = 0, fwd_d = 0, max_bwd = 0, max_fwd = 0, cn = c - bb, only_prev = NONE;
             unsigned __int128 p_rev = 0;
             for (size_t x = 0; x < K; x++) {
                 if (x == s) continue;
                 size_t lc = b->pair[x * K + s], rc = b->pair[s * K + x];
-                bwd_d += lc != 0, fwd_d += rc != 0;
+                if (lc) bwd_d++, only_prev = x;
+                fwd_d += rc != 0;
                 if (lc > max_bwd) max_bwd = lc;
                 if (rc > max_fwd) max_fwd = rc;
                 if (rc && x != dom_tok && b->sym_cnt[x])
                     p_rev += (((unsigned __int128)rc * rc) << HOLD_FRACTION) / b->sym_cnt[x];
+            }
+            /* Digraph boundary support: if s always follows a single non-space byte only_prev
+             * (e.g. '.\n' in multi-sentence prose where '.' also precedes ' '), inherit only_prev's
+             * left diversity when s itself is never followed by dom_tok. */
+            if (bwd_d == 1 && only_prev != NONE && only_prev != dom_tok && !b->pair[s * K + dom_tok]) {
+                size_t pbwd = 0;
+                for (size_t x = 0; x < K; x++) if (x != only_prev && b->pair[x * K + only_prev]) pbwd++;
+                if (pbwd >= J_TWO) bwd_d = pbwd;
             }
             if (bwd_d < J_TWO || !p_rev || bwd_d < fwd_d || (b->pair[s * K + dom_tok] << 1) >= cn) continue;
             if ((max_fwd << J_TWO) < cn) continue;
@@ -305,8 +314,32 @@ static void discover_delims(CoupledJoint *j) {
             if (best_rec == NONE || num * best_rd > best_rn * den || (num * best_rd == best_rn * den && tie_rest))
                 best_rec = s, best_rn = num, best_rd = den;
         }
-        if (best_rec != NONE && dom_tok != NONE) best_tok = dom_tok;
-        else best_rec = NONE;
+        if (best_rec != NONE && dom_tok != NONE) {
+            /* Promote a deterministic non-space boundary digraph (e.g. '.\n', ';\n', '\r\n') to its
+             * closing terminator so records lacking the leading punctuation still terminate cleanly. */
+            for (size_t hop = 0; hop < J_TWO; hop++) {
+                size_t rc = b->sym_cnt[best_rec], rbb = b->pair[best_rec * K + best_rec];
+                size_t rcn = rc > rbb ? rc - rbb : 0, best_f = NONE, best_fc = 0;
+                if (!rcn) break;
+                for (size_t x = 0; x < K; x++) {
+                    if (x == best_rec || x == dom_tok) continue;
+                    size_t fc = b->pair[best_rec * K + x];
+                    if (fc > best_fc) best_fc = fc, best_f = x;
+                }
+                if (best_f == NONE || (best_fc << J_TWO) < rcn * (J_FOUR - 1)) break;
+                size_t fcnt = b->sym_cnt[best_f], fbb = b->pair[best_f * K + best_f];
+                if (fcnt < rc || (fbb << 1) >= fcnt) break;
+                size_t fbwd = 0, ffwd = 0;
+                for (size_t x = 0; x < K; x++) {
+                    if (x == best_f) continue;
+                    fbwd += b->pair[x * K + best_f] != 0;
+                    ffwd += b->pair[best_f * K + x] != 0;
+                }
+                if (!fbwd || ffwd < J_TWO) break;
+                best_rec = best_f;
+            }
+            best_tok = dom_tok;
+        } else best_rec = NONE;
     }
 
     /* 3. Early single-cut binder fallback for multi-domain streams before two cuts agree. */

@@ -2046,8 +2046,10 @@ void holarchy_clamp(Holarchy *h, Choice *choice) {
 size_t holarchy_probe_drive(Holarchy *h, size_t *drive_out, size_t cap) {
     if (!h || !h->n) return 0;
     Simplex *m = &h->lv[0].m;
-    if (!m->n_ports || m->laid.card) return 0;
+    if (!m->n_ports) return 0;
     if (!drive_out || cap < m->n_ports) return m->n_ports;
+    Card *card = m->laid.card;
+    if (card) holarchy_lay(h, NULL);
     size_t was = moment_begun(h, h->here), here = h->here;
     if (h->n > 1 && !(h->turn_read && *h->turn_read)) {
         Scratch *sc = &h->scratch[0];
@@ -2081,6 +2083,7 @@ size_t holarchy_probe_drive(Holarchy *h, size_t *drive_out, size_t cap) {
     m->n_told = 0;
     m->flow_valid = false;
     moment_ended(h, was);
+    if (card) holarchy_lay(h, card);
     return got;
 }
 

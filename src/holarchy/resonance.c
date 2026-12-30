@@ -1,5 +1,6 @@
 /* resonance.c: FiberedResonance + GenerativeFlock + ContinuationEvidence + WithdrawalRadius (C23 integer-codec, dynamic-precision). */
 #include "holarchy/holarchy.h"
+#include "number/chart.h"
 #include <stdlib.h>
 #include <string.h>
 typedef unsigned __int128 ResWide;
@@ -161,7 +162,7 @@ static size_t discover_idle_unit(const Holarchy *h) {
     return NONE;
 }
 
-static size_t unit_count(const Holarchy *h, size_t u) {
+static size_t res_unit_count(const Holarchy *h, size_t u) {
     const Level *L = &h->lv[0];
     if (u == NONE || u >= L->n_units || !L->unit_node[u]) return 0;
     size_t nd = L->unit_node[u];
@@ -236,7 +237,6 @@ static size_t sat_cap(size_t num, size_t den, size_t cap) {
 static inline size_t sat_sheet(size_t bag) { return sat_cap(bag, (size_t)1 << HOLD_FRACTION, CHAR_BIT); }
 static inline size_t sat_byte(size_t num, size_t den) { return sat_cap(num, den, CHAR_BIT); }
 static inline size_t sat_macro(size_t bag) { return sat_cap(bag, (size_t)1 << HOLD_FRACTION, CHAR_BIT << 1); }
-static inline size_t sat_macro_byte(size_t num, size_t den) { return sat_cap(num, den, CHAR_BIT << 1); }
 
 static void fiber_couple(FiberedResonance *r, size_t wave) {
     (void)wave;
@@ -1275,7 +1275,7 @@ static bool train_live_episode(Holarchy *h, LiveBuildCtx *bc, const size_t *ep, 
         if (ans == cue || unit_is_sep(h, ans) || unit_is_sep(h, cue) ||
             unit_is_sep(h, op) || unit_is_rest(h, op))
             continue;
-        size_t c_ans = unit_count(h, ans), c_cue = unit_count(h, cue), c_op = unit_count(h, op);
+        size_t c_ans = res_unit_count(h, ans), c_cue = res_unit_count(h, cue), c_op = res_unit_count(h, op);
         size_t c_max_ent = c_ans > c_cue ? c_ans : c_cue;
         if (op == ans || op == cue || c_op < bc->min_op || (c_op << 1) < c_max_ent) continue;
 
@@ -1295,7 +1295,7 @@ static bool train_live_episode(Holarchy *h, LiveBuildCtx *bc, const size_t *ep, 
             if (ep[j] != ans) continue;
             size_t cand_u = ep[j + 1];
             if (cand_u == ans || cand_u == cue || unit_is_sep(h, cand_u) || unit_is_rest(h, cand_u)) continue;
-            size_t c_open = unit_count(h, cand_u);
+            size_t c_open = res_unit_count(h, cand_u);
             if (c_open < bc->min_op || (c_open << 1) < c_max_ent) continue;
             for (size_t k = j + (1 + 1); k < q && !unit_is_rest(h, ep[k]); k++)
                 if (ep[k] == cue) { open_pos = j + 1, open_u = cand_u; break; }
@@ -1317,7 +1317,7 @@ static bool train_live_episode(Holarchy *h, LiveBuildCtx *bc, const size_t *ep, 
             } else if (unit_is_rest(h, u)) {
                 bc->prow[j] = r->live_rest;
                 ctok = r->live_rest;
-            } else if (j == q - 1 || j == open_pos || unit_is_sep(h, u) || unit_count(h, u) >= ep_lm_th) {
+            } else if (j == q - 1 || j == open_pos || unit_is_sep(h, u) || res_unit_count(h, u) >= ep_lm_th) {
                 bc->prow[j] = 1 + unit_coset_id(h, u);
                 ctok = (j == q - 1 && op_slot != NONE) ? (1 + op_slot) : r->live_other;
             } else {
@@ -1368,7 +1368,7 @@ static bool train_live_episode(Holarchy *h, LiveBuildCtx *bc, const size_t *ep, 
 
         if (open_pos != NONE) {
             has_pair = true;
-            size_t c_op_open = unit_count(h, open_u);
+            size_t c_op_open = res_unit_count(h, open_u);
             if (c_op_open && (!bc->min_open_cnt || c_op_open < bc->min_open_cnt)) bc->min_open_cnt = c_op_open;
             pair_vote_add(&bc->u_votes, &bc->nu_v, &bc->cu_v, open_u, op);
             size_t oc = coset_of(&h->cosets, open_u);
@@ -1378,12 +1378,12 @@ static bool train_live_episode(Holarchy *h, LiveBuildCtx *bc, const size_t *ep, 
                 size_t u = ep[j];
                 if (u == cue) bc->oprow[j] = r->live_coincide;
                 else if (unit_is_rest(h, u)) bc->oprow[j] = r->live_rest;
-                else if (j == open_pos || (j > 0 && !unit_is_sep(h, ep[j - 1]) && unit_count(h, ep[j - 1]) < ep_lm_th &&
-                         !unit_is_sep(h, u) && unit_count(h, u) >= ep_lm_th)) {
+                else if (j == open_pos || (j > 0 && !unit_is_sep(h, ep[j - 1]) && res_unit_count(h, ep[j - 1]) < ep_lm_th &&
+                         !unit_is_sep(h, u) && res_unit_count(h, u) >= ep_lm_th)) {
                     size_t sl = r->live_first_ent + ((bc->op_done + (op_slots++)) % bc->max_slots);
                     bc->oprow[j] = sl;
                     if (j == open_pos) target_slot = sl;
-                } else if (unit_is_sep(h, u) || unit_count(h, u) >= ep_lm_th) bc->oprow[j] = 1 + unit_coset_id(h, u);
+                } else if (unit_is_sep(h, u) || res_unit_count(h, u) >= ep_lm_th) bc->oprow[j] = 1 + unit_coset_id(h, u);
                 else bc->oprow[j] = r->live_other;
             }
             if (target_slot != NONE && q - 1 < bc->ep_cap) {
@@ -1515,7 +1515,7 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
                     if (unit_is_sep(h, cue) || unit_is_rest(h, cue) ||
                         unit_is_sep(h, op) || unit_is_rest(h, op))
                         continue;
-                    size_t c_cue = unit_count(h, cue), c_op = unit_count(h, op);
+                    size_t c_cue = res_unit_count(h, cue), c_op = res_unit_count(h, op);
                     if (c_op < bc.min_op || (c_op << 1) < c_cue) continue;
                     size_t cue_first = NONE;
                     bool rest_between = false;
@@ -1526,7 +1526,7 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
                     if (cue_first == NONE || !rest_between) continue;
                     bool is_pos = false;
                     if (ans != cue && !unit_is_sep(h, ans) && !unit_is_rest(h, ans) &&
-                        (c_op << 1) >= unit_count(h, ans)) {
+                        (c_op << 1) >= res_unit_count(h, ans)) {
                         size_t ans_first = NONE;
                         for (size_t j = 0; j + (1 + 1) < q; j++)
                             if (ep[j] == ans) { ans_first = j; break; }
@@ -1547,7 +1547,7 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
                                 if (u == cue) ctok = r->live_coincide;
                                 else if (unit_is_rest(h, u)) ctok = r->live_rest;
                                 else if (j == q - 1) ctok = 1 + op_slot;
-                                else if (unit_is_sep(h, u) || unit_count(h, u) >= lm_th) ctok = r->live_other;
+                                else if (unit_is_sep(h, u) || res_unit_count(h, u) >= lm_th) ctok = r->live_other;
                                 else {
                                     size_t slot = NONE;
                                     for (size_t s0 = 0; s0 < n_ent; s0++)
@@ -1589,7 +1589,7 @@ static void build_live(Holarchy *h, size_t max_rel_eps) {
     size_t win_min_cnt = 0;
     for (size_t i = 0; i < r->n_op_unit; i++) {
         if ((r->op_unit_map[i].hits << (1 + 1)) < max_votes) continue;
-        size_t c_op = unit_count(h, r->op_unit_map[i].open_key);
+        size_t c_op = res_unit_count(h, r->op_unit_map[i].open_key);
         if (c_op && (!win_min_cnt || c_op < win_min_cnt)) win_min_cnt = c_op;
     }
     if (!win_min_cnt) win_min_cnt = bc.min_open_cnt;
@@ -1804,7 +1804,7 @@ static size_t ep_online_op_coset(const Holarchy *h, const size_t *ep, size_t n, 
     for (size_t e = e0; e < e1; e++) {
         size_t c = h->cosets.emit_cnt[e];
         tot += c;
-        if (unit_count(h, h->cosets.emit_unit[e]) >= min_cnt) hi += c;
+        if (res_unit_count(h, h->cosets.emit_unit[e]) >= min_cnt) hi += c;
     }
     return (tot && (hi << 1) > tot) ? cand : NONE;
 }
@@ -1821,7 +1821,7 @@ static void update_live_target(Holarchy *h) {
 
     if (r->live_ready && n >= (1 + 1 + 1)) {
         size_t last = ep[n - 1], prev = ep[n - (1 + 1)];
-        size_t c_last = unit_count(h, last), c_prev = unit_count(h, prev), cert = 0;
+        size_t c_last = res_unit_count(h, last), c_prev = res_unit_count(h, prev), cert = 0;
         bool last_is_op = false;
         if (!unit_is_sep(h, last) && !unit_is_rest(h, last) && c_last >= min_op) {
             if (c_last >= (c_prev << 1) && op_certified(r, last, &cert)) last_is_op = true;
@@ -1850,12 +1850,12 @@ static void update_live_target(Holarchy *h) {
                 if (u == prev) proj[i] = r->live_coincide;
                 else if (unit_is_rest(h, u)) proj[i] = r->live_rest;
                 else if (i == n - 1 || pair_map_lookup(r->op_unit_map, r->n_op_unit, u) == last ||
-                         unit_is_sep(h, u) || unit_count(h, u) >= lm_th) proj[i] = 1 + unit_coset_id(h, u);
+                         unit_is_sep(h, u) || res_unit_count(h, u) >= lm_th) proj[i] = 1 + unit_coset_id(h, u);
                 else {
                     bool repeated = false;
                     for (size_t j = 0; j < n; j++) if (j != i && ep[j] == u) { repeated = true; break; }
                     bool after_ent = i > 0 && !unit_is_sep(h, ep[i - 1]) && !unit_is_rest(h, ep[i - 1]) &&
-                                     unit_count(h, ep[i - 1]) < lm_th;
+                                     res_unit_count(h, ep[i - 1]) < lm_th;
                     size_t oc = (!repeated && after_ent) ? ep_online_op_coset(h, ep, n, i, lm_th) : NONE;
                     if (oc != NONE) proj[i] = 1 + oc;
                     else {
@@ -1878,14 +1878,14 @@ static void update_live_target(Holarchy *h) {
                         else if (unit_is_rest(h, u)) ctok = r->live_rest;
                         else if (i == n - 1) ctok = 1 + op_slot;
                         else if (pair_map_lookup(r->op_unit_map, r->n_op_unit, u) == last ||
-                                 unit_is_sep(h, u) || unit_count(h, u) >= lm_th) ctok = r->live_other;
+                                 unit_is_sep(h, u) || res_unit_count(h, u) >= lm_th) ctok = r->live_other;
                         else {
                             bool repeated = false;
                             for (size_t j = 0; j < n; j++) if (j != i && ep[j] == u) { repeated = true; break; }
                             bool after_ent = i > 0 && !unit_is_sep(h, ep[i - 1]) && !unit_is_rest(h, ep[i - 1]) &&
-                                             unit_count(h, ep[i - 1]) < lm_th;
+                                             res_unit_count(h, ep[i - 1]) < lm_th;
                             bool before_lm = i + 1 < n - 1 && !unit_is_sep(h, ep[i + 1]) && !unit_is_rest(h, ep[i + 1]) &&
-                                             unit_count(h, ep[i + 1]) >= lm_th;
+                                             res_unit_count(h, ep[i + 1]) >= lm_th;
                             if (!repeated && after_ent && (before_lm || ep_online_op_coset(h, ep, n, i, lm_th) != NONE))
                                 ctok = r->live_other;
                             else {
@@ -1936,11 +1936,11 @@ static void update_live_target(Holarchy *h) {
                     if (u == last) opproj[i] = r->live_coincide;
                     else if (unit_is_rest(h, u)) opproj[i] = r->live_rest;
                     else if (i > 0 && !unit_is_sep(h, ep[i - 1]) && !unit_is_rest(h, ep[i - 1]) &&
-                             unit_count(h, ep[i - 1]) < op_th && !unit_is_sep(h, u) && !unit_is_rest(h, u) &&
+                             res_unit_count(h, ep[i - 1]) < op_th && !unit_is_sep(h, u) && !unit_is_rest(h, u) &&
                              (pair_map_lookup(r->op_unit_map, r->n_op_unit, u) != NONE ||
-                              unit_count(h, u) >= op_th || ep_online_op_coset(h, ep, n, i, op_th) != NONE))
+                              res_unit_count(h, u) >= op_th || ep_online_op_coset(h, ep, n, i, op_th) != NONE))
                         opproj[i] = base_unseen + i;
-                    else if (unit_is_sep(h, u) || unit_count(h, u) >= op_th) {
+                    else if (unit_is_sep(h, u) || res_unit_count(h, u) >= op_th) {
                         size_t cid = unit_coset_id(h, u);
                         opproj[i] = 1 + (cid < r->live_k ? cid : 0);
                     } else opproj[i] = r->live_other;
@@ -2506,6 +2506,96 @@ static void res_scale_pool(const Holarchy *h, size_t *us, size_t *cs, size_t n,
     }
 }
 
+/* LogChartEnclosure.lean: gcWave_eq_logChart_softmax + logAdd_tail_certificate.
+ * Evaluates gcLog2Score(p) = log2(cons[p]) + (log2(p0[p]) - log2(p_glob[p])) via outward
+ * dyadic enclosures from src/number/chart.{h,c} (zero linear clamps, zero IEEE floats,
+ * strictly positive support on mask[p] != 0). */
+static void res_logchart_tilt(const size_t *cons, const size_t *p0, const size_t *p_glob,
+                              const size_t *mask, size_t np, size_t wave, size_t *out) {
+    const GrainShift g = grain_shift(HOLD_FRACTION - (HOLD_FRACTION >> (1 + 1)));
+    const GrainShift g_tail = grain_shift(HOLD_FRACTION >> 1);
+    SignedDyadic *sc = nought(np, sizeof *sc);
+    bool *has = nought(np, sizeof *has);
+    size_t lead = NONE;
+    for (size_t p = 0; p < np; p++) {
+        if (!mask[p]) continue;
+        Count cc = {0}, cp0 = {0}, cnum = {0}, cpg = {0};
+        count_of(&cc, cons[p] ? cons[p] : 1);
+        count_of(&cp0, p0[p] ? p0[p] : 1);
+        count_of(&cpg, p_glob[p] ? p_glob[p] : 1);
+        if (p0[p] != p_glob[p]) count_multiply(&cnum, &cc, &cp0);
+        else count_copy(&cnum, &cc), count_of(&cpg, 1);
+        chart_log2_ratio(&sc[p], &cnum, &cpg, g);
+        count_free(&cc), count_free(&cp0), count_free(&cnum), count_free(&cpg);
+        has[p] = true;
+        if (lead == NONE) lead = p;
+        else {
+            EncOrder ord = signed_dyadic_order(&sc[p], &sc[lead]);
+            if (ord == ENC_ABOVE || (ord == ENC_OVERLAP && count_order(&sc[p].hi.fore, &sc[lead].hi.fore) == ABOVE))
+                lead = p;
+        }
+    }
+    if (lead == NONE) {
+        free(sc), free(has);
+        memcpy(out, cons, np * sizeof *out);
+        return;
+    }
+    SignedDyadic log_z = {0};
+    signed_dyadic_copy(&log_z, &sc[lead]);
+    bool have_z64 = !log_z.lo.back.n && !log_z.hi.back.n && log_z.lo.fore.n <= 1 && log_z.hi.fore.n <= 1;
+    DyadicEnc64 z64 = {0};
+    if (have_z64) {
+        z64 = (DyadicEnc64){
+            .lo = log_z.lo.fore.n ? (size_t)log_z.lo.fore.limb[0] : 0,
+            .hi = log_z.hi.fore.n ? (size_t)log_z.hi.fore.limb[0] : 0,
+            .g = log_z.g
+        };
+    }
+    ResWide *w = nought(np, sizeof *w);
+    size_t thresh_full = g.v + 1;
+    bool carried_once = false;
+    for (size_t p = 0; p < np; p++) {
+        if (!has[p]) continue;
+        if (p == lead) { w[p] = (ResWide)1 << g.v; continue; }
+        bool tail_ok = false;
+        if (have_z64 && !sc[p].lo.back.n && !sc[p].hi.back.n && sc[p].lo.fore.n <= 1 && sc[p].hi.fore.n <= 1) {
+            DyadicEnc64 sp64 = {
+                .lo = sc[p].lo.fore.n ? (size_t)sc[p].lo.fore.limb[0] : 0,
+                .hi = sc[p].hi.fore.n ? (size_t)sc[p].hi.fore.limb[0] : 0,
+                .g = sc[p].g
+            };
+            DyadicEnc64 z_next = {0};
+            if (chart64_log2_add_tail(z64, sp64, g_tail, &z_next)) tail_ok = true;
+        }
+        SignedDyadic d = {0};
+        signed_dyadic_sub(&d, &sc[lead], &sc[p], g);
+        if (d.lo.back.n) { pair_free(&d.lo); count_of(&d.lo.fore, 0); count_of(&d.lo.back, 0); }
+        if (d.hi.back.n) { pair_free(&d.hi); count_of(&d.hi.fore, 0); count_of(&d.hi.back, 0); }
+        /* logAdd_tail_certificate: when d_lo >= g + 1, 0 < 2^(-d) < 2^(-g), so outward hi == 1 ULP. */
+        if (!d.lo.back.n && d.lo.fore.n && (d.lo.fore.n > 1 || (size_t)d.lo.fore.limb[0] >= (thresh_full << g.v))) {
+            w[p] = (ResWide)1;
+            signed_dyadic_free(&d);
+            continue;
+        }
+        if (!tail_ok && !carried_once) {
+            SignedDyadic lz_next = {0};
+            chart_log2_add(&lz_next, &log_z, &sc[p], g);
+            signed_dyadic_free(&log_z);
+            log_z = lz_next;
+            carried_once = true;
+        }
+        SignedDyadic wp = {0};
+        chart_pow2_neg(&wp, &d, g);
+        size_t wv = wp.hi.fore.n ? (wp.hi.fore.n > 1 ? ~(size_t)0 : (size_t)wp.hi.fore.limb[0]) : 1;
+        w[p] = wv ? (ResWide)wv : (ResWide)1;
+        signed_dyadic_free(&d), signed_dyadic_free(&wp);
+    }
+    res_apportion_live(w, mask, np, wave, out);
+    for (size_t p = 0; p < np; p++) if (has[p]) signed_dyadic_free(&sc[p]);
+    signed_dyadic_free(&log_z);
+    free(sc), free(has), free(w);
+}
+
 /* Unified Calibrated Doob-Telescope Pool + Grand Canonical Cross-Partial Resonance resolver. */
 void resonance_apply(void *self, const Simplex *s, size_t *drive) {
     Holarchy *h = self;
@@ -2618,7 +2708,7 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
         if (r->ep_len >= (1 + 1) && last_u != NONE) {
             size_t rare_th = h->units / (SPAN_PLACES << 1);
             bool last_rare = !unit_is_sep(h, last_u) && !unit_is_rest(h, last_u) &&
-                             unit_count(h, last_u) <= rare_th;
+                             res_unit_count(h, last_u) <= rare_th;
             size_t end_i = r->ep_len - 1;
             if (pending_u != NONE && pending_u != r->idle_unit) end_i = r->ep_len;
             for (size_t i = 0; i + 1 < end_i; i++) {
@@ -2778,57 +2868,66 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
     }
     trace_stage(s, SIMPLEX_STAGE_RES_A2, cons);
 
-    /* Chart B.1: Two-Scale Lubricated Byte-0 Sheet + Closed-Mode Pinned Macro Basin Tilt */
+    /* Chart B.1: Two-Scale Lubricated Byte-0 Sheet + Closed-Mode Pinned Macro Basin Log-Chart Tilt */
     bool sharp = max_d >= W - (W >> (1 + 1));
     bool macro_anc = r->prompt_anchored && r->n_macro > 1 && r->mu_macro && r->p_macro_first && r->pin_macro && r->pin_macro_n == r->n_macro &&
                      r->w_macro_prior && r->pin_macro[res_argmax(r->pin_macro, r->n_macro)] > r->w_macro_prior[res_argmax(r->w_macro_prior, r->n_macro)];
     if (at_start && (!sharp || macro_anc) && r->n_sheets > 1) {
-        size_t B = r->n_sheets, ed = r->eps_den ? r->eps_den : res_min_eps_den(), k_sh = 0, k_ma = 0, k_pm = 0, kp_sh = 0, kl_sh = 0;
+        size_t B = r->n_sheets, k_sh = 0, k_ma = 0, k_pm = 0, kp_sh = 0, kl_sh = 0;
         ResWide *p0_w = nought(np, sizeof *p0_w);
         size_t *p0 = nought(np, sizeof *p0);
         for (size_t b = 0; b < B; b++) if (r->mu_live[b] > kl_sh) kl_sh = r->mu_live[b];
         if (r->prompt_anchored && r->mu_prompt) for (size_t b = 0; b < B; b++) if (r->mu_prompt[b] > kp_sh) kp_sh = r->mu_prompt[b];
-        for (size_t p = 0; p < np; p++) p0_w[p] = (ResWide)W * (ResWide)r->p_glob_first[p];
+        /* mu_live / mu_macro are already lubricated in vec_carry_step and each sheet row is Dirichlet-shrunk
+         * toward emp_f with positive support; avoid redundant p_glob_first double-lubrication. */
         for (size_t b = 0; b < B; b++) {
             size_t mb = (r->prompt_anchored && r->mu_prompt) ? resonance_vocation_compromise(kl_sh, kp_sh, r->mu_live[b], r->mu_prompt[b]) : r->mu_live[b];
             if (!mb) continue;
             if (mb > k_sh) k_sh = mb;
-            ResWide coef = (ResWide)(ed - 1) * (ResWide)mb;
             const size_t *row = r->p_sheet_first + b * np;
-            for (size_t p = 0; p < np; p++) p0_w[p] += coef * (ResWide)row[p];
+            for (size_t p = 0; p < np; p++) p0_w[p] += (ResWide)mb * (ResWide)row[p];
         }
         res_apportion(p0_w, np, W, p0);
+        for (size_t p = 0; p < np; p++) if (!p0[p]) p0[p] = 1;
         if (r->n_macro > 1 && r->mu_macro && r->p_macro_first) {
-            size_t M = r->n_macro, edm = ed > res_max_eps_den() ? ed : res_max_eps_den(), kc = 0;
+            size_t M = r->n_macro, kc = 0;
             res_macro_peaks(r, &kc, &k_pm);
-            for (size_t p = 0; p < np; p++) p0_w[p] = (ResWide)W * (ResWide)r->p_glob_first[p];
+            memset(p0_w, 0, np * sizeof *p0_w);
             for (size_t m = 0; m < M; m++) {
                 size_t mm = res_macro_eff_at(r, m, kc, k_pm);
                 if (!mm) continue;
                 if (mm > k_ma) k_ma = mm;
-                ResWide coef = (ResWide)(edm - 1) * (ResWide)mm;
                 const size_t *row = r->p_macro_first + m * np;
-                for (size_t p = 0; p < np; p++) p0_w[p] += coef * (ResWide)row[p];
+                for (size_t p = 0; p < np; p++) p0_w[p] += (ResWide)mm * (ResWide)row[p];
             }
             size_t *pm = nought(np, sizeof *pm);
             res_apportion(p0_w, np, W, pm);
-            for (size_t p = 0; p < np; p++) p0[p] = resonance_vocation_compromise(k_sh, k_ma, p0[p], pm[p]);
+            for (size_t p = 0; p < np; p++) {
+                if (!pm[p]) pm[p] = 1;
+                p0[p] = resonance_vocation_compromise(k_sh, k_ma, p0[p], pm[p]);
+                if (!p0[p]) p0[p] = 1;
+            }
             free(pm);
         }
         size_t k_bas = k_sh > k_ma ? k_sh : k_ma, pk = res_argmax(p_base, np);
-        bool sharp_opp = sharp && p0[pk] < r->p_glob_first[pk];
-        bool m_sharp = macro_anc || (r->n_macro > 1 && r->mu_macro && r->w_macro_prior &&
-                       r->mu_macro[res_argmax(r->mu_macro, r->n_macro)] > r->w_macro_prior[res_argmax(r->w_macro_prior, r->n_macro)]);
+        bool sharp_opp = false;
+        if (sharp) {
+            Count cp0 = {0}, cpg = {0}, c1 = {0};
+            count_of(&cp0, p0[pk] ? p0[pk] : 1);
+            count_of(&cpg, r->p_glob_first[pk] ? r->p_glob_first[pk] : 1);
+            count_of(&c1, 1);
+            sharp_opp = chart_ziv_log2_cmp(&cp0, &c1, &cpg, &c1,
+                                           grain_shift(HOLD_FRACTION >> 1), grain_shift(HOLD_FRACTION), NULL) == ENC_BELOW;
+            count_free(&cp0), count_free(&cpg), count_free(&c1);
+        }
         if (!sharp || sharp_opp) {
-            for (size_t p = 0; p < np; p++) {
-                if (!p_base[p]) { cw_buf[p] = 0; continue; }
-                size_t lf_raw = m_sharp ? sat_macro_byte(p0[p] ? p0[p] : 1, r->p_glob_first[p]) : sat_byte(p0[p] ? p0[p] : 1, r->p_glob_first[p]);
-                size_t lf = (sharp_opp || m_sharp) ? lf_raw : resonance_vocation_compromise(max_d, k_bas, one_q, lf_raw);
-                cw_buf[p] = ((ResWide)cons[p] * (ResWide)lf) >> HOLD_FRACTION;
-                if (!cw_buf[p]) cw_buf[p] = 1;
+            res_logchart_tilt(cons, p0, r->p_glob_first, p_base, np, W, cand);
+            if (sharp_opp || flock_marginal(cand, env, p_base, np)) {
+                memcpy(cons, cand, np * sizeof *cons);
+                for (size_t p = 0; p < np; p++) acc[p] = (ResWide)k_bas * (ResWide)cons[p];
+                k_sum = k_bas;
+                h_sum = (ResWide)k_bas * (ResWide)res_ent_q16(cons, np, W);
             }
-            res_apportion_live(cw_buf, p_base, np, W, cand);
-            (void)flock_fuse(cand, k_bas, p_base, env, acc, &k_sum, &h_sum, cons, np, W, sharp_opp);
         }
         free(p0_w), free(p0);
     }
@@ -2974,7 +3073,10 @@ void resonance_io(Io *io, Holarchy *h) {
         }
         res_update_impedance(h);
         fiber_couple(r, h->lv[0].m.wave);
-        if (r->live_ready && saved_eps) build_live(h, saved_eps);
+        if (r->live_ready && saved_eps) {
+            size_t live_cap = res_dyn_rel_cap(h);
+            build_live(h, saved_eps > live_cap ? saved_eps : live_cap);
+        }
         r->target_unit = saved_target, r->close_unit = saved_close, r->target_cert_q16 = 0, r->target_dirty = false;
         if (r->live_ready && r->ep_len && saved_target != NONE) {
             update_live_target(h);

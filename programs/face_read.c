@@ -3528,6 +3528,48 @@ static void check_stage25(bool use_card) {
             refuse("stage25: FiberedResonance failed to discover multi-sheet macroscopic partition");
         }
 
+        /* 25.4: Save BEFORE any prompting so live a and reloaded b start from identical
+         * ANS remainders and un-indexed Locale state (avoids pre-existing save-after-ask drift). */
+        char stp[128];
+        snprintf(stp, sizeof stp, "/tmp/holonics_stage25_%ld.state", (long)getpid());
+        athena_save(&a, stp);
+
+        /* 25.2: Guarded-posterior dominance (>20x via LogChartEnclosure / chart.c; baseline was 3.38x / 22.85% leak) & greedy rollout across '\n', plus prompt_say reload parity. */
+        const char *pr_p = "the bright silver river flows over old stones past the meadow.\n", *pr_c = "val_x = (12 + 34) * 56;\n";
+        char prose_out[80], code_out[80], gp[80], gc[80];
+        athena_prompt_say(&a, pr_p, prose_out, 64); athena_prompt_say(&a, pr_c, code_out, 64);
+        /* Reload into b and verify byte-exact athena-state-d persistence. */
+        Athena b;
+        athena_init(&b, crew, card, mk);
+        athena_know(&b, NULL, NULL);
+        athena_load(&b, stp);
+        unlink(stp);
+        char prose_out2[80], code_out2[80];
+        athena_prompt_say(&b, "the bright silver river flows over old stones past the meadow.\n", prose_out2, 64);
+        athena_prompt_say(&b, "val_x = (12 + 34) * 56;\n", code_out2, 64);
+        if (strcmp(prose_out, prose_out2) != 0 || strcmp(code_out, code_out2) != 0)
+            refuse("stage25: athena-state-d save/reload diverged");
+        athena_free(&b);
+
+        for (int m = 0; m < 2; m++) {
+            const char *pm = m ? pr_c : pr_p; char *dst = m ? gc : gp; S11cDriveCap dc = {0};
+            holarchy_ask(&a.h, true); a.h.lv[0].m.stage_traced = s25_guard_cb, a.h.lv[0].m.stage_trace_self = &dc;
+            for (size_t t = 0; t < 64; t++) {
+                holarchy_reset(&a.h); for (const unsigned char *c = (const unsigned char *)pm; *c; c++) holarchy_hear(&a.h, (size_t)*c);
+                for (size_t j = 0; j < t; j++) holarchy_hear(&a.h, (size_t)(unsigned char)dst[j]);
+                dc.captured = false; holarchy_clamp(&a.h, &(Choice){.symbol = m ? 'v' : 't'}); if (!dc.captured) refuse("stage25: guard posterior missing");
+                if (!t) { const Simplex *m0 = &a.h.lv[0].m;
+                    size_t pt = 't' < m0->port_of_len && m0->port_of['t'] != NONE ? dc.drive[m0->port_of['t']] : 0, pv = 'v' < m0->port_of_len && m0->port_of['v'] != NONE ? dc.drive[m0->port_of['v']] : 0;
+                    if (m ? (pv <= pt * 20) : (pt <= pv * 20)) { fprintf(stderr, "stage25 diag mode=%d pt=%zu pv=%zu\n", m, pt, pv); refuse("stage25: sheet posterior dominance <= 20x across newline pinch-point"); } }
+                size_t bp = 0; for (size_t p = 1; p < dc.n; p++) if (dc.drive[p] > dc.drive[bp]) bp = p;
+                size_t sym = a.h.lv[0].m.port_sym[bp]; dst[t] = (sym >= 32 && sym < 127) || sym == '\n' ? (char)sym : '.';
+            }
+            dst[64] = '\0'; a.h.lv[0].m.stage_traced = NULL, a.h.lv[0].m.stage_trace_self = NULL; free(dc.drive);
+            holarchy_ask(&a.h, false);
+        }
+        if (strstr(gp, "val_") || strstr(gp, " = (")) { fprintf(stderr, "stage25 diag prose tear: '%s'\n", gp); refuse("stage25: lubricated sheet tore from prose into code across newline pinch-point"); }
+        if (strstr(gc, "meadow") || strstr(gc, "silver")) { fprintf(stderr, "stage25 diag code tear: '%s'\n", gc); refuse("stage25: lubricated sheet tore from code into prose across newline pinch-point"); }
+
         /* 25.1: Exact BoundaryDuality parity (clamp vs free say posterior P* at SIMPLEX_STAGE_GUARD
          * == 0 diff) + exact W conservation of both P* and committed Born readout + idempotence! */
         holarchy_ask(&a.h, true);
@@ -3569,47 +3611,7 @@ static void check_stage25(bool use_card) {
         resonance_apply(&a.h, &a.h.lv[0].m, d2);
         if (memcmp(d1, d2, np * sizeof *d1) != 0) refuse("stage25: resonance_apply not idempotent");
         free(d1), free(d2);
-
-        /* 25.4: Save BEFORE prompting so a and b start from identical ANS remainders! */
         holarchy_ask(&a.h, false);
-        char stp[128];
-        snprintf(stp, sizeof stp, "/tmp/holonics_stage25_%ld.state", (long)getpid());
-        athena_save(&a, stp);
-
-        /* 25.2: Guarded-posterior dominance (>3x; baseline code-mode leak is 22.8% at 3.38x) & greedy rollout across '\n', plus prompt_say reload parity. */
-        const char *pr_p = "the bright silver river flows over old stones past the meadow.\n", *pr_c = "val_x = (12 + 34) * 56;\n";
-        char prose_out[80], code_out[80], gp[80], gc[80];
-        athena_prompt_say(&a, pr_p, prose_out, 64); athena_prompt_say(&a, pr_c, code_out, 64);
-        for (int m = 0; m < 2; m++) {
-            const char *pm = m ? pr_c : pr_p; char *dst = m ? gc : gp; S11cDriveCap dc = {0};
-            holarchy_ask(&a.h, true); a.h.lv[0].m.stage_traced = s25_guard_cb, a.h.lv[0].m.stage_trace_self = &dc;
-            for (size_t t = 0; t < 64; t++) {
-                holarchy_reset(&a.h); for (const unsigned char *c = (const unsigned char *)pm; *c; c++) holarchy_hear(&a.h, (size_t)*c);
-                for (size_t j = 0; j < t; j++) holarchy_hear(&a.h, (size_t)(unsigned char)dst[j]);
-                dc.captured = false; holarchy_clamp(&a.h, &(Choice){.symbol = m ? 'v' : 't'}); if (!dc.captured) refuse("stage25: guard posterior missing");
-                if (!t) { const Simplex *m0 = &a.h.lv[0].m;
-                    size_t pt = 't' < m0->port_of_len && m0->port_of['t'] != NONE ? dc.drive[m0->port_of['t']] : 0, pv = 'v' < m0->port_of_len && m0->port_of['v'] != NONE ? dc.drive[m0->port_of['v']] : 0;
-                    if (m ? (pv <= pt * 3) : (pt <= pv * 3)) { fprintf(stderr, "stage25 diag mode=%d pt=%zu pv=%zu\n", m, pt, pv); refuse("stage25: sheet posterior dominance <= 3x across newline pinch-point"); } }
-                size_t bp = 0; for (size_t p = 1; p < dc.n; p++) if (dc.drive[p] > dc.drive[bp]) bp = p;
-                size_t sym = a.h.lv[0].m.port_sym[bp]; dst[t] = (sym >= 32 && sym < 127) || sym == '\n' ? (char)sym : '.';
-            }
-            dst[64] = '\0'; a.h.lv[0].m.stage_traced = NULL, a.h.lv[0].m.stage_trace_self = NULL; free(dc.drive);
-        }
-        if (strstr(gp, "val_") || strstr(gp, " = (")) { fprintf(stderr, "stage25 diag prose tear: '%s'\n", gp); refuse("stage25: lubricated sheet tore from prose into code across newline pinch-point"); }
-        if (strstr(gc, "meadow") || strstr(gc, "silver")) { fprintf(stderr, "stage25 diag code tear: '%s'\n", gc); refuse("stage25: lubricated sheet tore from code into prose across newline pinch-point"); }
-
-        /* Reload into b and verify byte-exact athena-state-d persistence. */
-        Athena b;
-        athena_init(&b, crew, card, mk);
-        athena_know(&b, NULL, NULL);
-        athena_load(&b, stp);
-        unlink(stp);
-        char prose_out2[80], code_out2[80];
-        athena_prompt_say(&b, "the bright silver river flows over old stones past the meadow.\n", prose_out2, 64);
-        athena_prompt_say(&b, "val_x = (12 + 34) * 56;\n", code_out2, 64);
-        if (strcmp(prose_out, prose_out2) != 0 || strcmp(code_out, code_out2) != 0)
-            refuse("stage25: athena-state-d save/reload diverged");
-        athena_free(&b);
         athena_free(&a);
     }
 
@@ -5172,6 +5174,50 @@ static void check_epoch3(bool use_card) {
         for (size_t i = 0; i < 13; i++) got[i] = (char)athena_say(&am);
         if (strcmp(got, "a * a + b * b")) { fprintf(stderr, "epoch3.4 nl_ab got='%s'\n", got); refuse("epoch3.4: multiline TemplateLaw failed"); }
         holarchy_ask(&am.h, false), athena_free(&am);
+    }
+    { /* 3.5: Epoch 3.3 mixed-prose TemplateLaw (leading prose + pipe/nl_indent specs under places=1) */
+        static const char *const prose[4] = {
+            "The bright silver river flows quietly past the old stone bridge in the valley.\n",
+            "Autumn leaves gather along the narrow wooden road toward the distant meadow.\n",
+            "Warm lanterns shine softly around the harbor while the calm tide recedes tonight.\n",
+            "Travelers write careful notes about the weather, wind, and clear mountain sky.\n"
+        };
+        const char *pm_sp = "# fn: add | def f(x, y): return x + y\n# fn: sub | def f(x, y): return x - y\n# fn: mul | def f(x, y): return x * y\n# fn: sum_sq | def f(x, y): return x * x + y * y\n";
+        Athena ap; Made mp = {.levels = 2, .places = 1, .kinds = 8, .first = 0, .sight = false, .bound = true};
+        athena_init(&ap, crew, card, mp), athena_know(&ap, NULL, NULL), ap.line = (size_t)'\n';
+        for (size_t sent = 0, idx = 0; sent < 13200; idx++)
+            for (const char *p = prose[idx & 3]; *p; p++) athena_hear(&ap, (unsigned char)*p), sent++;
+        for (size_t r = 0, sl = strlen(pm_sp); r < 6; r++) for (size_t i = 0; i < sl; i++) athena_hear(&ap, (unsigned char)pm_sp[i]);
+        athena_weigh(&ap);
+        const char *pq = "# fn: sum_sq | def f(p0, q1): return ", *pw = "p0 * p0 + q1 * q1\n"; char pgot[32] = {0};
+        holarchy_ask(&ap.h, true), holarchy_reset(&ap.h);
+        for (const char *p = pq; *p; p++) athena_hear(&ap, (unsigned char)*p);
+        for (size_t i = 0; pw[i]; i++) pgot[i] = (char)athena_say(&ap);
+        if (strcmp(pgot, pw)) { fprintf(stderr, "epoch3.5 pipe_mixed got='%s'\n", pgot); refuse("epoch3.5: mixed-prose TemplateLaw failed"); }
+        holarchy_ask(&ap.h, false), athena_free(&ap);
+    }
+    if (use_card) { /* 3.6: Epoch 3.3 live_pins on GPU-laid model (probe + hear + say preserve laid.card) */
+        Athena ag; Made mg = {.levels = 2, .places = 4, .kinds = 8, .first = 0, .sight = false, .bound = true};
+        athena_init(&ag, crew, card, mg), athena_know(&ag, NULL, NULL), ag.line = (size_t)'\n';
+        static const char *const it[6] = {"book","key","map","ring","lamp","note"};
+        static const char *const pf[16] = {"Bry","Ter","Cir","Sil","Dax","Vel","Ore","Kir","Mil","Nor","Jud","Lin","Zan","Fay","Ror","Cle"};
+        static const char *const sf[12] = {"an","el","in","or","um","is","os","en","ar","ul","on","al"};
+        size_t cap = 1 << 19, pos = 0; unsigned char *buf = malloc(cap);
+        for (size_t i = 0; i < 192 && pos + 512 < cap; i++) {
+            char x[8], y[8], z[8];
+            snprintf(x, sizeof x, "%s%s", pf[i % 16], sf[(i / 16) % 12]), snprintf(y, sizeof y, "%s%s", pf[(i + 3) % 16], sf[(i / 16 + 5) % 12]), snprintf(z, sizeof z, "%s%s", pf[(i + 7) % 16], sf[(i / 16 + 9) % 12]);
+            pos += (size_t)snprintf((char *)buf + pos, cap - pos, "%s gave the %s to %s. %s lent the %s to %s. %s sent the %s to %s. In terms of energy, the system remains stable. %s thanked %s. %s repaid %s. %s wrote %s.\n\n", x, it[i % 6], y, y, it[(i + 1) % 6], z, z, it[(i + 2) % 6], x, y, x, z, y, x, z);
+        }
+        athena_hear_places(&ag, buf, pos), athena_hear_places(&ag, buf, pos), athena_weigh(&ag), resonance_ensure(&ag.h), free(buf);
+        holarchy_lay(&ag.h, card);
+        holarchy_ask(&ag.h, true), holarchy_reset(&ag.h);
+        const char *q = "Ayla gave the book to Gale. Gale lent the key to Ivor. Ivor sent the map to Ayla. In terms of energy, the system remains stable. Gale thanked ";
+        const char *want = "Ayla. Ivor repaid Gale. Ayla wrote Ivor."; char got[64] = {0};
+        for (const char *p = q; *p; p++) athena_hear(&ag, (unsigned char)*p);
+        for (size_t i = 0; want[i]; i++) got[i] = (char)athena_say(&ag);
+        if (!ag.h.lv[0].m.laid.card) refuse("epoch3.6: GPU-laid card pointer was lost during ask/say");
+        if (strcmp(got, want)) { fprintf(stderr, "epoch3.6 gpu_laid got='%s'\n", got); refuse("epoch3.6: GPU-laid live_pins 3-clause chiral failed"); }
+        holarchy_ask(&ag.h, false), holarchy_lay(&ag.h, NULL), athena_free(&ag);
     }
     crew_close(crew), card_close(card);
 }
