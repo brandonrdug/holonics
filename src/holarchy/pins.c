@@ -507,7 +507,7 @@ void pin_stack_observe(PinStack *ps, const Athena *a, size_t sym, bool in_reply)
     b->sensory_open = a->made.sight && a->rings.reading;
     b->in_word = !pin_sym_is_sep_or_idle(a, sym) && !is_rest_s;
     size_t idle_sym = (r->built && r->idle_unit != NONE) ? pin_unit_first_sym(&a->h, r->idle_unit) : NONE;
-    if (sym != NONE && sym == idle_sym) b->idle_streak++;
+    if (sym != NONE && (sym == idle_sym || sym == b->prev_sym)) b->idle_streak++;
     else if (sym != NONE) b->idle_streak = 0;
     if (is_rest_s) b->post_rest = true;
     else if (b->in_word) b->post_rest = false;

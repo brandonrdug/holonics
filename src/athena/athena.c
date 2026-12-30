@@ -657,7 +657,7 @@ void athena_io(Io *io, Athena *a) {
     else simplex_load(&a->h.coset_m, io->file), simplex_load(&a->h.scope_m, io->file);
     io_size(io, &a->h.coset_last), io_bool(io, &a->h.coset_escape);
     for (size_t i = 0; i < (CHAR_BIT << 1); i++) io_size(io, &a->h.scope_open_cid[i]);
-    if (!io->out) a->h.scope_len = a->h.scope_depth = 0;
+    if (!io->out) a->h.scope_len = a->h.scope_depth = 0, a->h.coset_prev = NONE;
     if (told) a->organ(a, io->file, "resonance");
     resonance_io(io, &a->h);
     if (told) a->organ(a, io->file, "unit_age");

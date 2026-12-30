@@ -57,7 +57,7 @@ void holarchy_init(Holarchy *h, size_t levels) {
     simplex_init(&h->scope_m, NULL);
     for (size_t i = 0; i < (CHAR_BIT << 1); i++) h->scope_open_cid[i] = NONE;
     resonance_init(&h->res);
-    h->coset_last = NONE;
+    h->coset_last = h->coset_prev = NONE;
     h->letters = true;
     saying_clear(&h->said, 0);
     h->said_class = NONE, h->last_unit = NONE;
@@ -1063,7 +1063,7 @@ size_t holarchy_rebuild_cosets(Holarchy *h, const CosetModalFeed *modal) {
     size_t nc = coset_build(&h->cosets, &h->hold, h->lv[0].n_units, sp, modal);
     simplex_free(&h->coset_m), simplex_init(&h->coset_m, NULL);
     simplex_free(&h->scope_m), simplex_init(&h->scope_m, NULL);
-    h->coset_last = NONE, h->scope_len = h->scope_depth = 0;
+    h->coset_last = h->coset_prev = NONE, h->scope_len = h->scope_depth = 0;
     for (size_t i = 0; i < (CHAR_BIT << 1); i++) h->scope_open_cid[i] = NONE;
     h->coset_escape = false;
     if (nc > 1) {
@@ -1139,7 +1139,7 @@ static void coset_step_unit(Holarchy *h, size_t u) {
     }
     if (cid != NONE && cid < h->coset_m.port_of_len && h->coset_m.port_of[cid] != NONE) {
         (void)simplex_heed(&h->coset_m, cid);
-        h->coset_last = cid;
+        h->coset_prev = h->coset_last, h->coset_last = cid;
         if (h->scope_m.n_ports > 1) { size_t ssym = cid; (void)scope_buf_step(h, u, cid, h->cosets.n_cosets, &ssym); }
     }
 }
@@ -1991,7 +1991,7 @@ void holarchy_reset(Holarchy *h) {
         simplex_reset_wave(&h->lv[k].m), h->lv[k].at = h->lv[k].held = h->lv[k].prev = h->lv[k].turned = 0;
         if (h->asking) simplex_prune_unheard(&h->lv[k].m);
     }
-    simplex_reset_wave(&h->coset_m), h->coset_last = NONE, h->scope_len = h->scope_depth = 0;
+    simplex_reset_wave(&h->coset_m), h->coset_last = h->coset_prev = NONE, h->scope_len = h->scope_depth = 0;
     if (h->asking) simplex_prune_unheard(&h->coset_m);
     if (h->asking && h->hold.here == h->here && h->hold.n_seq > h->asked_from) h->hold.n_seq = h->asked_from; /* the last
                                                                                                               * question let go */
@@ -2294,7 +2294,7 @@ void holarchy_partition(Holarchy *h, size_t lanes) {
     hold_partition(&h->hold, lanes);
     h->prompt_at = h->n_wrote = h->wrote_from = 0;
     h->last_unit = NONE, h->say_began = h->writing = false, h->said_class = NONE;
-    simplex_reset_wave(&h->coset_m), h->coset_last = NONE, h->scope_len = h->scope_depth = 0;
+    simplex_reset_wave(&h->coset_m), h->coset_last = h->coset_prev = NONE, h->scope_len = h->scope_depth = 0;
     resonance_reset(&h->res);
     for (size_t i = 0; i < h->n_lending; i++) lending_clear(h->lending + i);
     for (size_t k = 0; k < h->n_places; k++) {
@@ -2334,7 +2334,7 @@ void holarchy_retire_places(Holarchy *h, const size_t *places, size_t n, size_t 
         if (pl == h->here) {
             h->prompt_at = h->n_wrote = h->wrote_from = 0;
             h->last_unit = NONE, h->say_began = h->writing = false, h->said_class = NONE;
-            simplex_reset_wave(&h->coset_m), h->coset_last = NONE, h->scope_len = h->scope_depth = 0;
+            simplex_reset_wave(&h->coset_m), h->coset_last = h->coset_prev = NONE, h->scope_len = h->scope_depth = 0;
             resonance_reset(&h->res);
             for (size_t j = 0; j < h->n_lending; j++) lending_clear(h->lending + j);
         }
@@ -2359,7 +2359,7 @@ void holarchy_adapt_places(Holarchy *h, size_t old_lanes, size_t new_lanes) {
     hold_adapt_places(&h->hold, old_lanes, new_lanes);
     h->here = 0, h->prompt_at = h->n_wrote = h->wrote_from = 0;
     h->last_unit = NONE, h->say_began = h->writing = false, h->said_class = NONE;
-    simplex_reset_wave(&h->coset_m), h->coset_last = NONE, h->scope_len = h->scope_depth = 0;
+    simplex_reset_wave(&h->coset_m), h->coset_last = h->coset_prev = NONE, h->scope_len = h->scope_depth = 0;
     resonance_reset(&h->res);
     for (size_t i = 0; i < h->n_lending; i++) lending_clear(h->lending + i);
     for (size_t k = 0; k < h->n_places; k++) {

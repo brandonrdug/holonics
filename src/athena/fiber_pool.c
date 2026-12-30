@@ -1284,12 +1284,13 @@ typedef struct {
 typedef struct {
     WaveSnap *lv, coset_w;
     Run *lv_run;
-    size_t n_lv, coset_last, last_unit;
+    size_t n_lv, coset_last, coset_prev, last_unit;
     bool say_began, prompt_anchored, target_dirty;
     size_t *mu_unit, *mu_prompt, *mu_macro, *mu_macro_prompt, *pin_macro, *ep_units, *lend_at;
     size_t n_sheets, n_macro, pin_macro_n, poison_run, ep_len, ep_cap, n_lend, lend_cap;
     size_t anchors[SPAN_PLACES >> 1], anchor_cnt[SPAN_PLACES >> 1], anchor_next[SPAN_PLACES >> 1];
-    size_t n_anchors, anchor_last_idx;
+    size_t n_anchors, anchor_last_idx, n_slots, slot_clock;
+    ResSlot slots[SPAN_PLACES >> 1];
     bool anchor_last_valid;
     size_t scope_buf[SPAN_PLACES], scope_len, scope_open_pos[CHAR_BIT << 1], scope_open_let[CHAR_BIT << 1], scope_depth;
     size_t target_unit, close_unit, target_cert_q16, last_sheet, up_w_low, up_w_ord, up_w_str;
@@ -1383,7 +1384,7 @@ static void athena_snap_save(AthenaRolloutSnap *sn, const Athena *a, const PinSt
     }
     for (size_t k = 0; k < h->n; k++) wave_snap_save(&sn->lv[k], &h->lv[k].m), sn->lv_run[k] = h->lv[k].places[h->here];
     wave_snap_save(&sn->coset_w, &h->coset_m);
-    sn->coset_last = h->coset_last, sn->last_unit = h->last_unit, sn->say_began = h->say_began;
+    sn->coset_last = h->coset_last, sn->coset_prev = h->coset_prev, sn->last_unit = h->last_unit, sn->say_began = h->say_began;
     sn->prompt_anchored = r->prompt_anchored, sn->target_dirty = r->target_dirty, sn->target_unit = r->target_unit;
     sn->close_unit = r->close_unit, sn->target_cert_q16 = r->target_cert_q16, sn->last_sheet = r->last_sheet;
     sn->up_w_low = r->up_w_low, sn->up_w_ord = r->up_w_ord, sn->up_w_str = r->up_w_str;
@@ -1406,6 +1407,8 @@ static void athena_snap_save(AthenaRolloutSnap *sn, const Athena *a, const PinSt
     memcpy(sn->anchors, r->anchors, sizeof sn->anchors);
     memcpy(sn->anchor_cnt, r->anchor_cnt, sizeof sn->anchor_cnt);
     memcpy(sn->anchor_next, r->anchor_next, sizeof sn->anchor_next);
+    sn->n_slots = r->n_slots, sn->slot_clock = r->slot_clock;
+    if (r->n_slots) memcpy(sn->slots, r->slots, r->n_slots * sizeof *sn->slots);
     sn->scope_len = h->scope_len, sn->scope_depth = h->scope_depth;
     if (h->scope_len) memcpy(sn->scope_buf, h->scope_buf, h->scope_len * sizeof *sn->scope_buf);
     if (h->scope_depth) memcpy(sn->scope_open_pos, h->scope_open_pos, h->scope_depth * sizeof *sn->scope_open_pos), memcpy(sn->scope_open_let, h->scope_open_let, h->scope_depth * sizeof *sn->scope_open_let);
@@ -1444,7 +1447,7 @@ static void athena_snap_load(AthenaRolloutSnap *sn, Athena *a, PinStack *ps) {
         h->lv[k].at = sn->lv_run[k].at, h->lv[k].held = sn->lv_run[k].held, h->lv[k].prev = sn->lv_run[k].prev, h->lv[k].turned = sn->lv_run[k].turned;
     }
     wave_snap_load(&sn->coset_w, &h->coset_m);
-    h->coset_last = sn->coset_last, h->last_unit = sn->last_unit, h->say_began = sn->say_began;
+    h->coset_last = sn->coset_last, h->coset_prev = sn->coset_prev, h->last_unit = sn->last_unit, h->say_began = sn->say_began;
     r->prompt_anchored = sn->prompt_anchored, r->target_dirty = sn->target_dirty, r->target_unit = sn->target_unit;
     r->close_unit = sn->close_unit, r->target_cert_q16 = sn->target_cert_q16, r->last_sheet = sn->last_sheet;
     r->up_w_low = sn->up_w_low, r->up_w_ord = sn->up_w_ord, r->up_w_str = sn->up_w_str, r->up_cached = false, r->last_up_active = false;
@@ -1464,6 +1467,8 @@ static void athena_snap_load(AthenaRolloutSnap *sn, Athena *a, PinStack *ps) {
     memcpy(r->anchors, sn->anchors, sizeof r->anchors);
     memcpy(r->anchor_cnt, sn->anchor_cnt, sizeof r->anchor_cnt);
     memcpy(r->anchor_next, sn->anchor_next, sizeof r->anchor_next);
+    r->n_slots = sn->n_slots, r->slot_clock = sn->slot_clock;
+    if (sn->n_slots) memcpy(r->slots, sn->slots, sn->n_slots * sizeof *r->slots);
     h->scope_len = sn->scope_len, h->scope_depth = sn->scope_depth;
     if (sn->scope_len) memcpy(h->scope_buf, sn->scope_buf, sn->scope_len * sizeof *h->scope_buf);
     if (sn->scope_depth) memcpy(h->scope_open_pos, sn->scope_open_pos, sn->scope_depth * sizeof *h->scope_open_pos), memcpy(h->scope_open_let, sn->scope_open_let, sn->scope_depth * sizeof *h->scope_open_let);
