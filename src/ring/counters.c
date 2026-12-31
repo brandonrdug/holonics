@@ -156,10 +156,14 @@ static void say(Counters *c, size_t sym, bool learns) {
     }
 }
 
+static bool pair_flips(const Counters *c, size_t a, size_t b) {
+    size_t K = c->kinds, aa = c->ahead[a * K + b], ab = c->ahead[b * K + a];
+    return (ab > aa) || (ab == aa && c->level[a * K + b] > c->level[b * K + a]);
+}
+
 static void join(Counters *c, size_t pair) { /* a kept pair joins the word, and the word's counts are laid anew */
     size_t K = c->kinds, a = pair / K, b = pair % K;
-    size_t aa = c->ahead[a * K + b], ab = c->ahead[b * K + a];
-    bool flip = (ab > aa) || (ab == aa && c->level[a * K + b] > c->level[b * K + a]);
+    bool flip = pair_flips(c, a, b);
     size_t open_sym = flip ? b : a, shut_sym = flip ? a : b;
     c->letter = room_for(c->letter, &c->letters_cap, c->n_letters + 1, sizeof *c->letter);
     Letter *l = &c->letter[c->n_letters++];
@@ -249,9 +253,19 @@ void counters_hear(Counters *c, size_t sym) {
         }
         size_t sc = ring_said(&c->factorial, cell, K);
         if (sc <= with + name) continue;
+        size_t a = c->tried[j] / K, b = c->tried[j] % K, aa = c->ahead[a * K + b], ab = c->ahead[b * K + a];
+        bool flip = pair_flips(c, a, b);
+        size_t shut = flip ? a : b, out_tot = 0, open_tot = 0, opp_tot = 0, open_shut = 0;
+        for (size_t x = 0; x < K; x++) out_tot += p->table[x];
+        for (size_t r = 1; r <= c->bound; r++) {
+            size_t ra = 0, rb = 0;
+            for (size_t x = 0; x < K; x++) ra += p->table[r * K + x], rb += p->table[(c->bound + r) * K + x];
+            open_tot += flip ? rb : ra, opp_tot += flip ? ra : rb, open_shut += p->table[(flip ? c->bound + r : r) * K + shut];
+        }
+        /* Reject adjacent digrams (zero/sub-unit interior), inverted pairs, and two-sided drifted pairs. */
+        if (!open_shut || open_tot <= opp_tot || open_tot < (open_shut << 1) || (!out_tot && aa && ab)) continue;
         p->kept_at = c->heard;
-        size_t a = c->tried[j] / K, b = c->tried[j] % K;
-        cand[n_cand++] = (CandPair){c->tried[j], sc - (with + name), p->counted, counters_reach(c, a, b)};
+        cand[n_cand++] = (CandPair){c->tried[j], sc - (with + name), p->counted, aa + ab};
     }
     for (size_t i = 1; i < n_cand; i++) {
         CandPair cur = cand[i];
@@ -319,37 +333,34 @@ static void io_sparse_sz(Io *io, size_t **p, size_t n) {
     unsigned char w = io->out ? (unsigned char)(ok ? sizeof(word) : sizeof(size_t)) : 0;
     io_bytes(io, &w, 1);
     size_t wd = w;
+    if (wd != sizeof(word) && wd != sizeof(size_t)) refuse("an unknown counter width");
     if (wd == sizeof(word)) {
         word *b = nought(nz << 1, sizeof *b);
         if (io->out) {
-            size_t q = 0;
-            for (size_t i = 0; i < n; i++) if ((*p)[i]) b[q++] = (word)i, b[q++] = (word)(*p)[i];
+            for (size_t i = 0, q = 0; i < n; i++) if ((*p)[i]) b[q++] = (word)i, b[q++] = (word)(*p)[i];
             io_bytes(io, b, (nz << 1) * sizeof *b);
         } else {
             io_bytes(io, b, (nz << 1) * sizeof *b);
             for (size_t i = 0; i < nz; i++) {
-                size_t idx = b[i << 1];
-                if (idx >= n) refuse("a counter cell past its table");
-                (*p)[idx] = b[(i << 1) + 1];
+                if (b[i << 1] >= n) refuse("a counter cell past its table");
+                (*p)[b[i << 1]] = b[(i << 1) + 1];
             }
         }
         free(b);
-    } else if (wd == sizeof(size_t)) {
+    } else {
         size_t *b = nought(nz << 1, sizeof *b);
         if (io->out) {
-            size_t q = 0;
-            for (size_t i = 0; i < n; i++) if ((*p)[i]) b[q++] = i, b[q++] = (*p)[i];
+            for (size_t i = 0, q = 0; i < n; i++) if ((*p)[i]) b[q++] = i, b[q++] = (*p)[i];
             io_bytes(io, b, (nz << 1) * sizeof *b);
         } else {
             io_bytes(io, b, (nz << 1) * sizeof *b);
             for (size_t i = 0; i < nz; i++) {
-                size_t idx = b[i << 1];
-                if (idx >= n) refuse("a counter cell past its table");
-                (*p)[idx] = b[(i << 1) + 1];
+                if (b[i << 1] >= n) refuse("a counter cell past its table");
+                (*p)[b[i << 1]] = b[(i << 1) + 1];
             }
         }
         free(b);
-    } else refuse("an unknown counter width");
+    }
 }
 
 void counters_io(Io *io, Counters *c) {

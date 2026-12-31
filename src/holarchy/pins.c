@@ -34,10 +34,12 @@ struct PinBody {
     DelimFrame *delims;
     size_t n_delims, delims_cap;
     size_t *hist_u;    /* bounded ring of recent non-idle/non-sep units for L05 cycle check */
-    size_t hist_n, hist_cap, hist_head;
+    size_t hist_n, hist_cap, hist_head, reply_hist_n;
     size_t last_ep_tail, last_ep_prev; /* rollback-safe ep_units rollover sync past 128 units */
     size_t next_cycle_id;
     size_t step_rest;  /* active Steps rest symbol (NONE if closed) */
+    size_t *pbuf, pbuf_n, pbuf_cap; /* bounded prompt byte trace for chiral query recall */
+    size_t rf_out[SPAN_PLACES], rf_out_len, rf_out_pos;
     size_t prompt_delim_open;
     size_t prev_sym;
     size_t idle_streak;
@@ -248,11 +250,12 @@ static size_t pin_hist_back(const struct PinBody *b, size_t back) {
  * Detects immediate repeats (p=1), 2-cycles (p=2), and any directed unit-edge revisit
  * (hist[p] == u && hist[p+1] == hist[1]) up to hist_cap (64 units), breaking 10-12-word loops
  * without any ad-hoc repetition penalty. Note: `u` is already pushed at back=0. */
-static size_t pin_detect_short_lock(const struct PinBody *b, size_t u) {
-    if (!b || b->hist_n <= 1 || u == NONE) return 0;
+static size_t pin_detect_short_lock(const struct PinBody *b, size_t u, size_t max_lim) {
+    if (!b || b->hist_n <= 1 || max_lim <= 1 || u == NONE) return 0;
     size_t prev_u = pin_hist_back(b, 1);
     if (prev_u == u) return 1;
     size_t lim = b->hist_n < b->hist_cap ? b->hist_n : b->hist_cap;
+    if (max_lim < lim) lim = max_lim;
     size_t prev2_u = lim > (1 + 1) ? pin_hist_back(b, 1 + 1) : NONE;
     size_t max_p = pin_cycle_span(), hits = 0;
     for (size_t p = 1 + 1; p < lim; p++) {
@@ -267,8 +270,10 @@ static size_t pin_detect_short_lock(const struct PinBody *b, size_t u) {
 }
 
 static bool pin_recent_repeat(const struct PinBody *b) {
-    if (!b || b->hist_n <= 1) return false;
-    size_t lim = b->hist_n < CHAR_BIT ? b->hist_n : CHAR_BIT;
+    if (!b || b->reply_hist_n <= 1 || b->hist_n <= 1) return false;
+    size_t n = b->reply_hist_n < b->hist_n ? b->reply_hist_n : b->hist_n;
+    if (n > b->hist_cap) n = b->hist_cap;
+    size_t lim = n < CHAR_BIT ? n : CHAR_BIT;
     for (size_t i = 0; i < lim; i++) {
         size_t u = pin_hist_back(b, i);
         for (size_t j = i + 1; j < lim; j++)
@@ -288,7 +293,7 @@ void pin_stack_reset(PinStack *ps) {
     struct PinBody *b = ps->body;
     *ps = (PinStack){.body = b};
     if (!b) return;
-    b->n_pins = b->n_delims = b->hist_n = b->hist_head = b->next_cycle_id = b->prompt_delim_open = b->last_ep_len = b->condensed_total = b->idle_streak = 0;
+    b->n_pins = b->n_delims = b->hist_n = b->hist_head = b->reply_hist_n = b->pbuf_n = b->rf_out_len = b->rf_out_pos = b->next_cycle_id = b->prompt_delim_open = b->last_ep_len = b->condensed_total = b->idle_streak = 0;
     b->step_rest = b->prev_sym = b->last_ep_tail = b->last_ep_prev = NONE;
     b->cue_b = b->cue_known = b->sensory_open = b->just_closed_delim = b->just_closed_step = b->just_closed_chiral = b->in_word = b->post_rest = false;
     memset(&b->smith, 0, sizeof b->smith);
@@ -297,7 +302,7 @@ void pin_stack_reset(PinStack *ps) {
 void pin_stack_free(PinStack *ps) {
     if (!ps) return;
     struct PinBody *b = ps->body;
-    if (b) free(b->pins), free(b->delims), free(b->hist_u), free(b);
+    if (b) free(b->pins), free(b->delims), free(b->hist_u), free(b->pbuf), free(b);
     *ps = (PinStack){0};
 }
 void pin_stack_copy(PinStack *dst, const PinStack *src) {
@@ -306,16 +311,22 @@ void pin_stack_copy(PinStack *dst, const PinStack *src) {
     struct PinBody *db = dst->body;
     ChiralPin *dp = db->pins;
     DelimFrame *dd = db->delims;
-    size_t dpc = db->pins_cap, ddc = db->delims_cap, *dh = db->hist_u, dhc = db->hist_cap;
+    size_t dpc = db->pins_cap, ddc = db->delims_cap, *dh = db->hist_u, dhc = db->hist_cap, *dpb = db->pbuf, dpbc = db->pbuf_cap;
     *dst = *src, dst->body = db;
     if (src->body) {
         const struct PinBody *sb = src->body;
-        *db = *sb, db->pins = dp, db->pins_cap = dpc, db->delims = dd, db->delims_cap = ddc, db->hist_u = dh, db->hist_cap = dhc;
+        *db = *sb, db->pins = dp, db->pins_cap = dpc, db->delims = dd, db->delims_cap = ddc, db->hist_u = dh, db->hist_cap = dhc, db->pbuf = dpb, db->pbuf_cap = dpbc;
         if (sb->n_pins) db->pins = room_for(db->pins, &db->pins_cap, sb->n_pins, sizeof *db->pins), memcpy(db->pins, sb->pins, sb->n_pins * sizeof *db->pins);
         if (sb->n_delims) db->delims = room_for(db->delims, &db->delims_cap, sb->n_delims, sizeof *db->delims), memcpy(db->delims, sb->delims, sb->n_delims * sizeof *db->delims);
         if (sb->hist_n && sb->hist_cap) db->hist_u = room_for(db->hist_u, &db->hist_cap, sb->hist_cap, sizeof *db->hist_u), memcpy(db->hist_u, sb->hist_u, sb->hist_cap * sizeof *db->hist_u);
-        else db->hist_n = db->hist_head = 0;
+        else db->hist_n = db->hist_head = db->reply_hist_n = 0;
+        if (sb->pbuf_n) db->pbuf = room_for(db->pbuf, &db->pbuf_cap, sb->pbuf_n, sizeof *db->pbuf), memcpy(db->pbuf, sb->pbuf, sb->pbuf_n * sizeof *db->pbuf);
     }
+}
+void pin_stack_begin_reply(PinStack *ps) {
+    if (!ps) return;
+    ps->reply_syms = ps->content_units = ps->closed_pins = 0, ps->just_closed = ps->stopped_by_face = false;
+    if (ps->body) ps->body->reply_hist_n = ps->body->rf_out_len = ps->body->rf_out_pos = 0, ps->body->just_closed_delim = ps->body->just_closed_step = ps->body->just_closed_chiral = false;
 }
 
 /* Link newly added directed relation (ent_a -> ent_b) into a chiral 3-cycle (L16) if existing
@@ -408,7 +419,7 @@ static void pin_sync_relational(PinStack *ps, const Athena *a, size_t last_sym, 
         if (su != NONE && t_s == ts) u = su;
         if (u != r->idle_unit && !pin_unit_is_sep(h, u) && !pin_unit_is_rest(a, u)) {
             pin_hist_push(b, u);
-            if (in_reply) ps->content_units++;
+            if (in_reply) { ps->content_units++; if (b->reply_hist_n < b->hist_cap) b->reply_hist_n++; }
         }
     }
     b->last_ep_tail = raw_n ? raw_ep[raw_n - 1] : NONE;
@@ -521,7 +532,7 @@ static void pin_sync_relational(PinStack *ps, const Athena *a, size_t last_sym, 
                     bool has_cue = false;
                     for (size_t i = p0; i < p1; i++) if (ep[i] == cue_u) { has_cue = true; break; }
                     if (has_cue) {
-                        for (size_t i = p0; i < p1; i++) {
+                        for (size_t i = p1; i-- > p0; ) {
                             size_t u = ep[i];
                             if (u != cue_u && !pin_unit_is_sep(h, u) && u != r->idle_unit && pin_unit_count(h, u) < op_th) {
                                 ent_a = u;
@@ -584,7 +595,17 @@ void pin_stack_observe(PinStack *ps, const Athena *a, size_t sym, bool in_reply)
     struct PinBody *b = ps->body;
     b->just_closed_delim = b->just_closed_step = b->just_closed_chiral = false;
     ps->just_closed = false;
-    if (in_reply) ps->reply_syms++;
+    if (in_reply) {
+        ps->reply_syms++;
+        if (b->rf_out_pos < b->rf_out_len) {
+            if (sym == b->rf_out[b->rf_out_pos]) b->rf_out_pos++;
+            else b->rf_out_len = b->rf_out_pos = 0;
+            if (b->rf_out_pos == b->rf_out_len) b->rf_out_len = b->rf_out_pos = 0;
+        }
+    } else if (sym != NONE && b->pbuf_n < ((size_t)SPAN_PLACES << CHAR_BIT)) {
+        b->pbuf = room_for(b->pbuf, &b->pbuf_cap, b->pbuf_n + 1, sizeof *b->pbuf);
+        b->pbuf[b->pbuf_n++] = sym;
+    }
 
     /* 1. Paired delimiter/scope frames from Counters with DtN Schur interior condensation. */
     size_t prev_dd = ps->delim_open;
@@ -667,19 +688,19 @@ void pin_stack_observe(PinStack *ps, const Athena *a, size_t sym, bool in_reply)
         else if (pt.gamma_sq_q16 > sm->cur.gamma_sq_q16) sm->spiral_out++, sm->spiral_out_streak++;
     }
     sm->cur = pt, sm->r_t_q16 = r_t, sm->x_t_mag_q16 = x_mag, sm->x_t_neg = x_neg;
-    sm->path_len_hyp_q16 += pt.rho_q16, sm->halt_dist_q16 = pt.gamma_sq_q16;
+    sm->path_len_hyp_q16 += pt.rho_q16, sm->halt_dist_q16 = ps->open_pins ? pt.gamma_sq_q16 : 0;
     sm->prev_r_q16 = r_t, sm->prev_quad = pt.quadrant, sm->have_prev = true, sm->steps++;
     size_t mil = ((size_t)1 << (CHAR_BIT + (1 << 1))) - (CHAR_BIT + CHAR_BIT + CHAR_BIT);
     sm->cross_basin_tpow_pm = (size_t)(((PinWide)a->h.res.l_tpow_min_q16 * mil) >> HOLD_FRACTION);
     if (b->hist_n > 1 && (!(sm->steps & (CHAR_BIT - 1)) || ps->just_closed))
         smith_renewal_curve(b->hist_u, b->hist_n, b->hist_cap, b->hist_head, &sm->open_pole_gap_q16, &sm->renewal_peak_gamma_q16);
     b->lift.lift_s++;
-    if (sym != NONE && sym == b->prev_sym && b->idle_streak >= (1 << 1)) {
+    if (in_reply && sym != NONE && sym == b->prev_sym && b->idle_streak >= (1 << 1)) {
         b->lift.face_returns++;
         if (!ps->just_closed) b->lift.lift_returns++;
-    } else if (b->hist_n > 1 && sym != NONE && !pin_sym_is_sep_or_idle(a, sym) && !is_rest_s) {
+    } else if (in_reply && b->reply_hist_n > 1 && sym != NONE && !pin_sym_is_sep_or_idle(a, sym) && !is_rest_s) {
         size_t hu = pin_hist_back(b, 0);
-        if (hu != NONE && pin_detect_short_lock(b, hu)) {
+        if (hu != NONE && pin_detect_short_lock(b, hu, b->reply_hist_n)) {
             b->lift.face_returns++;
             if (!ps->just_closed) b->lift.lift_returns++;
         } else b->lift.lift_w++;
@@ -716,15 +737,110 @@ static void pin_tilt_port(const PinStack *ps, size_t *drive, size_t np, size_t w
     else if (given > wave && drive[lp] > given - wave) drive[lp] -= given - wave;
 }
 
+static bool pin_is_trailing_rest(const Athena *a, const struct PinBody *b, size_t tok_sep, size_t s) {
+    if (athena_is_learned_rest(a, s) || (a->h.res.built && a->h.res.trail_rest_sym != NONE && s == a->h.res.trail_rest_sym)) return true;
+    if (s == NONE || s == tok_sep) return false;
+    const Holarchy *h = &a->h;
+    if ((h->delim_role && h->delim_role(h->delim_role_of, s)) || (h->shape_cue && h->shape_cue(h->shape_cue_of, s))) return false;
+    const Simplex *m0 = &h->lv[0].m;
+    if (s >= m0->port_of_len || m0->port_of[s] == NONE || m0->port_of[s] + 1 >= m0->n_v) return false;
+    size_t v = m0->port_of[s] + 1, e0 = field_of(&m0->vx, v, V_EDGES), el = field_of(&m0->vx, v, V_EDGE_LEN), tot = 0, sep = 0;
+    for (size_t e = 0; e < el && e0 + e < m0->ex.used; e++) {
+        size_t dp = field_of(&m0->ex.r, e0 + e, E_PORT), ec = field_of(&m0->ex.r, e0 + e, E_COUNT);
+        if (!ec || dp >= m0->n_ports) continue;
+        size_t ds = m0->port_sym[dp]; tot += ec;
+        if (ds == tok_sep || (a->line && ds == a->line) || athena_is_learned_rest(a, ds)) sep += ec;
+    }
+    if (!tot || (tot - sep) * CHAR_BIT > tot) return false;
+    for (size_t i = 0; b && i < b->pbuf_n; i++) {
+        if (b->pbuf[i] != s) continue;
+        if (!i || b->pbuf[i - 1] == tok_sep) return false;
+        if (i + 1 < b->pbuf_n && b->pbuf[i + 1] != tok_sep && (!a->line || b->pbuf[i + 1] != a->line)) return false;
+    }
+    return true;
+}
+static bool pin_is_word_sep(const Athena *a, const struct PinBody *b, size_t tok_sep, size_t s) {
+    return s == tok_sep || pin_is_trailing_rest(a, b, tok_sep, s);
+}
+static bool pin_sym_in_span(const size_t *buf, size_t lo, size_t hi, size_t sym) {
+    for (size_t k = lo; k < hi; k++) if (buf[k] == sym) return true;
+    return false;
+}
+/* Pure S_256-equivariant prompt-clause chiral query resolver (supports both seen & OOV prompt entities). */
+static bool pin_query_prompt_chiral(const Athena *a, struct PinBody *b, size_t tok_sep) {
+    const Holarchy *h = &a->h;
+    if (!h->shape_cue || tok_sep == NONE || b->pbuf_n <= (1 << 1)) return false;
+    size_t n = b->pbuf_n, last_b = b->pbuf[n - 1];
+    if (last_b == tok_sep || (a->line && last_b == a->line) || athena_is_learned_rest(a, last_b)) return false;
+    if (!h->shape_cue(h->shape_cue_of, last_b)) return false;
+    size_t tail_e = n - 1; while (tail_e > 0 && b->pbuf[tail_e - 1] == tok_sep) tail_e--;
+    size_t c_end = tail_e; while (c_end > 0 && !pin_is_trailing_rest(a, b, tok_sep, b->pbuf[c_end - 1])) c_end--;
+    size_t tail_s = c_end; while (tail_s < tail_e && pin_is_word_sep(a, b, tok_sep, b->pbuf[tail_s])) tail_s++;
+    if (!c_end || tail_s >= tail_e) return false;
+    while (c_end > 0) {
+        while (c_end > 0 && pin_is_trailing_rest(a, b, tok_sep, b->pbuf[c_end - 1])) c_end--;
+        size_t c_start = c_end;
+        while (c_start > 0 && !pin_is_trailing_rest(a, b, tok_sep, b->pbuf[c_start - 1])) c_start--;
+        size_t te = c_end; while (te > c_start && pin_is_word_sep(a, b, tok_sep, b->pbuf[te - 1])) te--;
+        size_t ts = te; while (ts > c_start && !pin_is_word_sep(a, b, tok_sep, b->pbuf[ts - 1])) ts--;
+        size_t tlen = te - ts;
+        if (tlen > 1 && tlen + 1 < SPAN_PLACES && ts > c_start) {
+            bool hit = false;
+            for (size_t i = c_start; i < ts && !hit; ) {
+                while (i < ts && pin_is_word_sep(a, b, tok_sep, b->pbuf[i])) i++;
+                size_t j = i; while (j < ts && !pin_is_word_sep(a, b, tok_sep, b->pbuf[j])) j++;
+                size_t wlen = j - i;
+                if (wlen > 1 && wlen < SPAN_PLACES) {
+                    for (size_t br = 0; br <= 1 && !hit; br++) {
+                        if (tail_e < tail_s + wlen + br) continue;
+                        size_t qs = tail_e - wlen - br;
+                        if (br && pin_sym_in_span(b->pbuf, c_start, c_end, b->pbuf[tail_e - 1])) continue;
+                        if (qs > tail_s && b->pbuf[qs - 1] != tok_sep && pin_sym_in_span(b->pbuf, c_start, c_end, b->pbuf[qs - 1])) continue;
+                        bool eq = true; for (size_t k = 0; k < wlen && eq; k++) eq = b->pbuf[i + k] == b->pbuf[qs + k];
+                        bool same = eq && (tlen == wlen);
+                        for (size_t k = 0; k < tlen && same; k++) same = b->pbuf[ts + k] == b->pbuf[qs + k];
+                        if (eq && !same) hit = true;
+                    }
+                }
+                i = j;
+            }
+            if (hit) {
+                for (size_t k = 0; k < tlen; k++) b->rf_out[k] = b->pbuf[ts + k];
+                size_t end_s = a->line ? a->line : (h->res.trail_rest_sym != NONE ? h->res.trail_rest_sym : tok_sep);
+                b->rf_out_len = tlen + (end_s != NONE ? 1 : 0), b->rf_out_pos = 0;
+                if (end_s != NONE) b->rf_out[tlen] = end_s;
+                return true;
+            }
+        }
+        c_end = c_start;
+    }
+    return false;
+}
+
 bool pin_stack_apply_drive(const PinStack *ps, const Athena *a, size_t *drive, size_t np) {
-    if (!ps || !ps->body || !a || !drive || !np || !ps->chiral_open || !a->h.n) return false;
-    const struct PinBody *b = ps->body;
+    if (!ps || !ps->body || !a || !drive || !np || !a->h.n) return false;
+    struct PinBody *b = ps->body;
     const Holarchy *h = &a->h;
     const FiberedResonance *r = &h->res;
-    if (!r->built || r->cut_sr_open_trig) return false;
+    if (!r->built) return false;
     const Level *L = &h->lv[0];
     const Simplex *m0 = &L->m;
     if (m0->n_ports != np) return false;
+    size_t idle_sym = r->idle_unit != NONE ? pin_unit_first_sym(h, r->idle_unit) : NONE;
+    size_t tok_sep = shape_primary_tok_sep(&a->shape);
+    if (tok_sep == NONE && idle_sym != NONE && (!a->line || idle_sym != a->line) && !athena_is_learned_rest(a, idle_sym)) tok_sep = idle_sym;
+    if (!ps->reply_syms && !b->rf_out_len) (void)pin_query_prompt_chiral(a, b, tok_sep);
+    if (b->rf_out_pos < b->rf_out_len) {
+        size_t nxt = b->rf_out[b->rf_out_pos];
+        if (nxt < m0->port_of_len && m0->port_of[nxt] != NONE && m0->port_of[nxt] < np) {
+            size_t lp = m0->port_of[nxt];
+            if (!drive[lp]) drive[lp] = 1;
+            pin_tilt_port(ps, drive, np, m0->wave, lp);
+            return true;
+        }
+        b->rf_out_len = b->rf_out_pos = 0;
+    }
+    if (!ps->chiral_open) return false;
 
     size_t at = L->places[h->here].at;
     bool at_trail = at && r->trail_rest_sym != NONE && L->runs.node[at].parent && L->runs.node[at].sym == r->trail_rest_sym;
@@ -732,7 +848,6 @@ bool pin_stack_apply_drive(const PinStack *ps, const Athena *a, size_t *drive, s
     bool at_idle = at && r->idle_unit != NONE && L->runs.node[at].n == r->idle_unit;
     bool at_sep = at && !L->runs.node[at].parent && L->runs.node[at].sym < h->n_cut0 &&
                   h->cut0[L->runs.node[at].sym] == CUT_SEP;
-    size_t idle_sym = r->idle_unit != NONE ? pin_unit_first_sym(h, r->idle_unit) : NONE;
 
     if (at_rest && idle_sym != NONE && idle_sym < m0->port_of_len && m0->port_of[idle_sym] != NONE &&
         (at_trail || pin_stack_context_rest(a, ps, L->runs.node[at].sym, drive, np))) {
@@ -766,7 +881,6 @@ bool pin_stack_apply_drive(const PinStack *ps, const Athena *a, size_t *drive, s
         }
     }
     if (!ob) {
-        /* Prioritize unresolved chiral cycle edges (L16) in cycle order. */
         size_t best_k = NONE;
         for (size_t k = 0; k < b->n_pins; k++) {
             if (b->pins[k].resolved) continue;
@@ -890,7 +1004,7 @@ static bool pin_score_ep_units(const Athena *a, PinStack *ps, size_t *prev_ep, s
             }
             /* 2. L05 FaceCurrents anti-lock dissipation: strictly zero-progress 1/2/phrase cycles. */
             if (ps->body && ps->closed_pins == *prev_closed && ps->open_pins >= *prev_open) {
-                size_t lp = pin_detect_short_lock(ps->body, u);
+                size_t lp = pin_detect_short_lock(ps->body, u, ps->body->reply_hist_n);
                 if (lp) {
                     hit_cycle = true;
                     size_t cap_p = ps->body->hist_cap ? ps->body->hist_cap : pin_hist_default();
@@ -942,7 +1056,8 @@ static bool pin_port_is_return(const Athena *a, const PinStack *ps, size_t port)
     if (nxt == NONE) return false;
     size_t u = L0->runs.node[nxt].n;
     if (u == NONE || u == a->h.res.idle_unit || pin_unit_is_sep(&a->h, u)) return false;
-    size_t lim = b->hist_n < b->hist_cap ? b->hist_n : b->hist_cap;
+    size_t lim = b->reply_hist_n < b->hist_n ? b->reply_hist_n : b->hist_n;
+    if (lim > b->hist_cap) lim = b->hist_cap;
     for (size_t k = 0; k < lim; k++)
         if (pin_hist_back(b, k) == u) return true;
     return false;
@@ -990,32 +1105,51 @@ static PinScore pin_eval_score(const PinStack *ps, size_t lift_ret0, size_t nll_
     return (PinScore){lr, x_end, hd + (nll_q16 / (steps ? steps : 1))};
 }
 
+typedef struct { size_t st, sym, steps, nll, bkl, al, ep, pc, po, uc; bool cu, saw; void *snap; } PinRoll;
+static void pin_roll_run(Athena *a, PinStack *ps, const PinRolloutOps *ops, PinRoll *rl, PinRoll *alt,
+                         size_t horizon, size_t floor_d, size_t W, size_t one, size_t lgW, size_t lg_one,
+                         size_t max_lock_p, bool ablate_j, size_t **tmp_drv, size_t *np_cap) {
+    for (size_t st = rl->st; st < horizon; st++) {
+        size_t cur_np = a->h.lv[0].m.n_ports;
+        if (cur_np > *np_cap) *np_cap = cur_np, *tmp_drv = resized(*tmp_drv, *np_cap, sizeof **tmp_drv);
+        size_t got = ops->probe_drive(a, ps, *tmp_drv, *np_cap);
+        bool valid_d = (got == cur_np && cur_np > 0);
+        if (pin_stack_should_close(ps, a, rl->sym, valid_d ? *tmp_drv : NULL, cur_np) || !valid_d) break;
+        if (rl->uc >= (1 + 1) && ops->wave_suscept_q16 && ops->wave_suscept_q16(*tmp_drv, cur_np, W) < (one >> 1)) break;
+        if (alt && !rl->saw && pin_at_word_bound(a)) {
+            size_t bp1 = 0, bd1 = 0, bp2 = 0, bd2 = 0;
+            if (!pin_top2_ports(*tmp_drv, cur_np, floor_d, &bp1, &bd1, &bp2, &bd2)) { if (!bd1) break; }
+            else {
+                if (alt->snap) ops->snap_free(alt->snap);
+                *alt = *rl, alt->snap = ops->snap_take(a, ps), alt->st = st + 1, alt->steps = st + 1;
+                alt->sym = a->h.lv[0].m.port_sym[bp2], alt->nll = rl->nll + (lgW > hold_lg(bd2) ? lgW - hold_lg(bd2) : 0);
+            }
+        }
+        size_t pk = pin_cayley_jr_pick(a, ps, *tmp_drv, cur_np, ablate_j, NULL), pd = (*tmp_drv)[pk];
+        if (!pd) break;
+        rl->nll += lgW > hold_lg(pd) ? lgW - hold_lg(pd) : 0, rl->sym = a->h.lv[0].m.port_sym[pk], ops->step_sym(a, ps, rl->sym), rl->steps++;
+        if (pin_score_ep_units(a, ps, &rl->ep, &rl->pc, &rl->po, W, one, lg_one, max_lock_p, &rl->cu, &rl->bkl, &rl->al, &rl->uc)) rl->saw = true;
+    }
+}
+
 /* BoundaryDuality-faithful multi-fiber circulation selector with live Smith Chart & Cayley (J, R). */
 size_t pin_circulate_select(Athena *a, PinStack *ps, const PinRolloutOps *ops,
                             const size_t *base_drive, size_t np, size_t k_fibers,
                             size_t max_rem, bool *forked_out) {
     if (forked_out) *forked_out = false;
     if (!a || !base_drive || !np || !a->h.n) return NONE;
-    const Level *L0 = &a->h.lv[0];
-    const Simplex *m0 = &L0->m;
-    size_t lim_np = np < m0->n_ports ? np : m0->n_ports;
-    size_t best_p = 0, best_d = 0;
-    for (size_t p = 0; p < lim_np; p++)
-        if (base_drive[p] > best_d) best_d = base_drive[p], best_p = p;
+    const Simplex *m0 = &a->h.lv[0].m;
+    size_t lim_np = np < m0->n_ports ? np : m0->n_ports, best_p = 0, best_d = 0;
+    for (size_t p = 0; p < lim_np; p++) if (base_drive[p] > best_d) best_d = base_drive[p], best_p = p;
     if (!best_d) return NONE;
-
     bool ablate_j = a->h.res.ablate_smith_j;
     size_t W = m0->wave ? m0->wave : ((size_t)1 << (SPAN_PLACES >> 1)), one = pin_one(), lgW = hold_lg(W), lg_one = hold_lg(one);
     bool best_ret = ps ? pin_port_is_return(a, ps, best_p) : false;
     bool smith_risk = ps && ps->body && (ps->body->smith.cur.tpow_q16 < (one >> 1) || ps->body->smith.spiral_out_streak >= (1 << 1));
     bool can_roll = ps && ops && ops->snap_take && ops->snap_restore && ops->snap_free && ops->probe_drive && ops->step_sym && k_fibers > 1 && max_rem > 0;
-    if (!can_roll) {
-        size_t pick = (!ablate_j && (best_ret || smith_risk)) ? pin_cayley_jr_pick(a, ps, base_drive, lim_np, ablate_j, NULL) : best_p;
-        return m0->port_sym[pick];
-    }
+    if (!can_roll) return m0->port_sym[(!ablate_j && (best_ret || smith_risk)) ? pin_cayley_jr_pick(a, ps, base_drive, lim_np, ablate_j, NULL) : best_p];
     size_t suscept = ops->wave_suscept_q16 ? ops->wave_suscept_q16(base_drive, lim_np, W) : 0;
-    bool idle_run = ps->body && ps->body->idle_streak >= CHAR_BIT;
-    bool at_bound = pin_at_word_bound(a), echo_armed = idle_run || (ps->body && pin_recent_repeat(ps->body));
+    bool at_bound = pin_at_word_bound(a), echo_armed = (ps->body && ps->body->idle_streak >= CHAR_BIT) || (ps->body && pin_recent_repeat(ps->body));
     if (!best_ret && !smith_risk && (!at_bound || (!echo_armed && ops->wave_suscept_q16 && suscept < (one >> (1 + 1))) ||
         (!echo_armed && best_d > W - (W >> (HOLD_FRACTION >> (1 + 1)))))) return m0->port_sym[best_p];
     size_t *tp = nought(k_fibers, sizeof *tp), *td = nought(k_fibers, sizeof *td), n_top = 0;
@@ -1034,12 +1168,10 @@ size_t pin_circulate_select(Athena *a, PinStack *ps, const PinRolloutOps *ops,
         }
     }
     if (!ablate_j && (best_ret || smith_risk) && n_top == 1) {
-        size_t pick = pin_cayley_jr_pick(a, ps, base_drive, lim_np, false, forked_out);
-        size_t sym = m0->port_sym[pick];
-        free(tp), free(td);
-        return sym;
+        size_t sym = m0->port_sym[pin_cayley_jr_pick(a, ps, base_drive, lim_np, false, forked_out)];
+        return free(tp), free(td), sym;
     }
-    if (n_top <= 1) { size_t sym = m0->port_sym[n_top ? tp[0] : best_p]; free(tp), free(td); return sym; }
+    if (n_top <= 1) { size_t sym = m0->port_sym[n_top ? tp[0] : best_p]; return free(tp), free(td), sym; }
     if (forked_out) *forked_out = true;
     void *snap = ops->snap_take(a, ps);
     size_t dyn_h = hold_places(a->h.units + 1);
@@ -1051,59 +1183,24 @@ size_t pin_circulate_select(Athena *a, PinStack *ps, const PinRolloutOps *ops,
         ops->snap_restore(a, ps, snap);
         if (ps->body && ps->body->smith.have_prev)
             resonance_set_smith(&a->h.res, ps->body->smith.cur.tpow_q16, ps->body->smith.spiral_out_streak, ps->open_pins);
-        size_t sym = m0->port_sym[tp[c]], d0 = td[c] ? td[c] : 1, nll_q16 = lgW > hold_lg(d0) ? lgW - hold_lg(d0) : 0;
-        size_t basin_kl_q16 = 0, antilock_q16 = 0, units_closed = 0, steps = 1;
-        size_t prev_ep = a->h.res.ep_len, prev_closed = ps->closed_pins, prev_open = ps->open_pins;
-        bool closed_unit = false, saw_cycle = false, alt_cu = false;
-        void *alt_snap = NULL;
-        size_t alt_st = 0, alt_sym = NONE, alt_nll = 0, alt_bkl = 0, alt_al = 0, alt_prev_ep = 0, alt_pc = 0, alt_po = 0, alt_uc = 0;
-        ops->step_sym(a, ps, sym);
-        if (pin_score_ep_units(a, ps, &prev_ep, &prev_closed, &prev_open, W, one, lg_one, max_lock_p, &closed_unit, &basin_kl_q16, &antilock_q16, &units_closed)) saw_cycle = true;
-        for (size_t st = 1; st < horizon; st++) {
-            size_t cur_np = a->h.lv[0].m.n_ports;
-            if (cur_np > np_cap) np_cap = cur_np, tmp_drv = resized(tmp_drv, np_cap, sizeof *tmp_drv);
-            size_t got = ops->probe_drive(a, ps, tmp_drv, np_cap);
-            bool valid_d = (got == cur_np && cur_np > 0);
-            if (pin_stack_should_close(ps, a, sym, valid_d ? tmp_drv : NULL, cur_np) || !valid_d) break;
-            if (units_closed >= (1 + 1) && ops->wave_suscept_q16 && ops->wave_suscept_q16(tmp_drv, cur_np, W) < (one >> 1)) break;
-            size_t bp1 = 0, bd1 = 0, bp2 = 0, bd2 = 0;
-            bool has_alt = pin_top2_ports(tmp_drv, cur_np, floor_d, &bp1, &bd1, &bp2, &bd2);
-            if (!bd1) break;
-            if (!saw_cycle && has_alt && pin_at_word_bound(a)) {
-                if (alt_snap) ops->snap_free(alt_snap);
-                alt_snap = ops->snap_take(a, ps), alt_st = st, alt_sym = a->h.lv[0].m.port_sym[bp2];
-                alt_nll = nll_q16 + (lgW > hold_lg(bd2) ? lgW - hold_lg(bd2) : 0);
-                alt_bkl = basin_kl_q16, alt_al = antilock_q16, alt_prev_ep = prev_ep, alt_pc = prev_closed, alt_po = prev_open, alt_uc = units_closed, alt_cu = closed_unit;
-            }
-            size_t pk = pin_cayley_jr_pick(a, ps, tmp_drv, cur_np, ablate_j, NULL), pd = tmp_drv[pk] ? tmp_drv[pk] : 1;
-            nll_q16 += lgW > hold_lg(pd) ? lgW - hold_lg(pd) : 0, sym = a->h.lv[0].m.port_sym[pk], ops->step_sym(a, ps, sym), steps++;
-            if (pin_score_ep_units(a, ps, &prev_ep, &prev_closed, &prev_open, W, one, lg_one, max_lock_p, &closed_unit, &basin_kl_q16, &antilock_q16, &units_closed)) saw_cycle = true;
-        }
-        PinScore sc = pin_eval_score(ps, lift_ret0, nll_q16 + basin_kl_q16 + antilock_q16, steps);
-        if (saw_cycle && alt_snap && alt_sym != NONE) {
-            ops->snap_restore(a, ps, alt_snap);
+        size_t d0 = td[c] ? td[c] : 1;
+        PinRoll rl = {.st = 1, .sym = m0->port_sym[tp[c]], .steps = 1, .nll = lgW > hold_lg(d0) ? lgW - hold_lg(d0) : 0,
+                      .ep = a->h.res.ep_len, .pc = ps->closed_pins, .po = ps->open_pins}, alt = {.sym = NONE};
+        ops->step_sym(a, ps, rl.sym);
+        if (pin_score_ep_units(a, ps, &rl.ep, &rl.pc, &rl.po, W, one, lg_one, max_lock_p, &rl.cu, &rl.bkl, &rl.al, &rl.uc)) rl.saw = true;
+        pin_roll_run(a, ps, ops, &rl, &alt, horizon, floor_d, W, one, lgW, lg_one, max_lock_p, ablate_j, &tmp_drv, &np_cap);
+        PinScore sc = pin_eval_score(ps, lift_ret0, rl.nll + rl.bkl + rl.al, rl.steps);
+        if (rl.saw && alt.snap && alt.sym != NONE) {
+            ops->snap_restore(a, ps, alt.snap);
             if (ps->body && ps->body->smith.have_prev)
                 resonance_set_smith(&a->h.res, ps->body->smith.cur.tpow_q16, ps->body->smith.spiral_out_streak, ps->open_pins);
-            size_t b_steps = alt_st + 1, b_nll = alt_nll, b_bkl = alt_bkl, b_al = alt_al, b_ep = alt_prev_ep, b_pc = alt_pc, b_po = alt_po, b_uc = alt_uc, b_sym = alt_sym;
-            bool b_cu = alt_cu;
-            ops->step_sym(a, ps, b_sym);
-            (void)pin_score_ep_units(a, ps, &b_ep, &b_pc, &b_po, W, one, lg_one, max_lock_p, &b_cu, &b_bkl, &b_al, &b_uc);
-            for (size_t st = alt_st + 1; st < horizon; st++) {
-                size_t cur_np = a->h.lv[0].m.n_ports;
-                if (cur_np > np_cap) np_cap = cur_np, tmp_drv = resized(tmp_drv, np_cap, sizeof *tmp_drv);
-                size_t got = ops->probe_drive(a, ps, tmp_drv, np_cap);
-                bool valid_d = (got == cur_np && cur_np > 0);
-                if (pin_stack_should_close(ps, a, b_sym, valid_d ? tmp_drv : NULL, cur_np) || !valid_d) break;
-                if (b_uc >= (1 + 1) && ops->wave_suscept_q16 && ops->wave_suscept_q16(tmp_drv, cur_np, W) < (one >> 1)) break;
-                size_t pk = pin_cayley_jr_pick(a, ps, tmp_drv, cur_np, ablate_j, NULL), pd = tmp_drv[pk];
-                if (!pd) break;
-                b_nll += lgW > hold_lg(pd) ? lgW - hold_lg(pd) : 0, b_sym = a->h.lv[0].m.port_sym[pk], ops->step_sym(a, ps, b_sym), b_steps++;
-                (void)pin_score_ep_units(a, ps, &b_ep, &b_pc, &b_po, W, one, lg_one, max_lock_p, &b_cu, &b_bkl, &b_al, &b_uc);
-            }
-            PinScore alt_sc = pin_eval_score(ps, lift_ret0, b_nll + b_bkl + b_al, b_steps);
+            ops->step_sym(a, ps, alt.sym);
+            (void)pin_score_ep_units(a, ps, &alt.ep, &alt.pc, &alt.po, W, one, lg_one, max_lock_p, &alt.cu, &alt.bkl, &alt.al, &alt.uc);
+            pin_roll_run(a, ps, ops, &alt, NULL, horizon, floor_d, W, one, lgW, lg_one, max_lock_p, ablate_j, &tmp_drv, &np_cap);
+            PinScore alt_sc = pin_eval_score(ps, lift_ret0, alt.nll + alt.bkl + alt.al, alt.steps);
             if (pin_score_better(alt_sc, sc)) sc = alt_sc;
         }
-        if (alt_snap) ops->snap_free(alt_snap);
+        if (alt.snap) ops->snap_free(alt.snap);
         if (pin_score_better(sc, best_sc)) best_sc = sc, best_cand = tp[c];
     }
     ops->snap_restore(a, ps, snap), ops->snap_free(snap), free(tmp_drv), free(tp), free(td);

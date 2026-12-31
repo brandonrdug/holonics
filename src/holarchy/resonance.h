@@ -36,8 +36,7 @@ enum : size_t {
     REL_PAR_FWD   = 0,
     REL_PAR_REV   = 1,
     REL_PAR_TEMP  = 1 << 1,
-    REL_PAR_BIND  = (1 << 1) | 1,
-    REL_MAX_EDGES = SPAN_PLACES       /* 64 */
+    REL_PAR_BIND  = (1 << 1) | 1
 };
 
 typedef struct {
@@ -70,9 +69,9 @@ typedef struct {
 
 typedef struct {
     RelSlot *slots;
-    RelEdge edges[REL_MAX_EDGES];
+    RelEdge *edges;
     size_t n_slots, slots_cap;
-    size_t n_edges;
+    size_t n_edges, edges_cap;
     size_t next_slot_id;
     size_t clock;
     size_t clause_arg_ord;

@@ -1236,28 +1236,51 @@ void hold_partition(Hold *h, size_t lanes) {
     }
     free(src), free(h->place);
     h->seq = NULL, h->n_seq = h->seq_cap = 0;
-    h->place = next, h->n_place = used, h->place_cap = cap;
-    h->part_heard = h->heard;
+    h->place = next, h->n_place = used, h->place_cap = cap, h->part_heard = h->heard, h->archive_end = used;
     h->archive_units = 0;
     for (size_t p = lanes; p < used; p++) h->archive_units = hold_sum(h->archive_units, h->place[p].n, "archived intervals");
 }
 
 static void archive_thin(Hold *h, size_t live_lanes, size_t room) {
     if (!room || h->n_place <= live_lanes) return;
-    size_t n_old = h->n_place - live_lanes, u_old = 0;
+    size_t n_all = h->n_place - live_lanes, u_all = 0;
+    for (size_t i = 0; i < n_all; i++) u_all = hold_sum(u_all, h->place[live_lanes + i].n, "archived intervals");
+    if (u_all <= room) { h->archive_units = u_all; return; }
+    size_t old_end = h->archive_end > live_lanes && h->archive_end < h->n_place ? h->archive_end : live_lanes;
+    size_t n_old = old_end - live_lanes, n_new = h->n_place - old_end, step = ((h->heard << (1 << 1)) / room) + 1;
+    if (!n_old || !n_new || !h->part_heard || h->part_heard == NONE || h->heard <= h->part_heard) {
+        bool *ko = nought(n_all, sizeof *ko);
+        size_t kept = thin_mask(h->place + live_lanes, n_all, u_all, room, room, step, ko), w = live_lanes;
+        for (size_t i = 0; i < n_all; i++) {
+            if (ko[i]) h->place[w++] = h->place[live_lanes + i];
+            else free(h->place[live_lanes + i].seq), h->place[live_lanes + i] = (HoldPlace){0};
+        }
+        free(ko), h->n_place = w, h->archive_units = kept, h->archive_end = w, h->part_heard = h->heard;
+        return;
+    }
+    /* Proportional cumulative-measure reservoir compaction: preserve earlier strata across arbitrary stream length. */
+    size_t u_old = 0, u_new = 0, u_batch = h->heard - h->part_heard;
     for (size_t i = 0; i < n_old; i++) u_old = hold_sum(u_old, h->place[live_lanes + i].n, "archived intervals");
-    if (u_old <= room) { h->archive_units = u_old; return; }
-    bool *ko = nought(n_old, sizeof *ko);
-    size_t step = h->heard / (room ? room : 1) + 1;
-    size_t kept = thin_mask(h->place + live_lanes, n_old, u_old, room, room, step, ko);
-    size_t w = live_lanes;
+    for (size_t i = 0; i < n_new; i++) u_new = hold_sum(u_new, h->place[old_end + i].n, "archived intervals");
+    size_t goal_new = (size_t)((unsigned __int128)room * u_batch / h->heard);
+    if (goal_new > u_new) goal_new = u_new;
+    bool *kn = nought(n_new, sizeof *kn), *ko = nought(n_old, sizeof *ko);
+    size_t kept_new = thin_mask(h->place + old_end, n_new, u_new, goal_new, room, step, kn), nf = 0;
+    HoldPlace *fresh = nought(n_new, sizeof *fresh);
+    for (size_t i = 0; i < n_new; i++) {
+        if (kn[i]) fresh[nf++] = h->place[old_end + i];
+        else free(h->place[old_end + i].seq);
+        h->place[old_end + i] = (HoldPlace){0};
+    }
+    size_t kept_old = thin_mask(h->place + live_lanes, n_old, u_old, room - kept_new, room - kept_new, step, ko), w = live_lanes, fi = 0;
     for (size_t i = 0; i < n_old; i++) {
         if (ko[i]) h->place[w++] = h->place[live_lanes + i];
-        else free(h->place[live_lanes + i].seq), h->place[live_lanes + i] = (HoldPlace){0};
+        else { free(h->place[live_lanes + i].seq); if (fi < nf) h->place[w++] = fresh[fi++]; }
     }
-    free(ko);
-    h->n_place = w;
-    h->archive_units = kept;
+    while (fi < nf) h->place[w++] = fresh[fi++];
+    for (size_t i = w; i < old_end; i++) h->place[i] = (HoldPlace){0};
+    free(kn), free(ko), free(fresh);
+    h->n_place = w, h->archive_units = kept_old + kept_new, h->archive_end = w, h->part_heard = h->heard;
 }
 
 void hold_retire_place(Hold *h, size_t p, size_t live_lanes) {
@@ -1282,6 +1305,8 @@ void hold_retire_place(Hold *h, size_t p, size_t live_lanes) {
         memmove(x.seq, x.seq + x.n - h->window, h->window * sizeof *x.seq);
         x.seq = resized(x.seq, h->window, sizeof *x.seq), x.cap = x.n = h->window;
     }
+    if (!h->archive_units && h->n_place > live_lanes)
+        for (size_t i = live_lanes; i < h->n_place; i++) h->archive_units = hold_sum(h->archive_units, h->place[i].n, "archived intervals");
     h->place = room_for(h->place, &h->place_cap, h->n_place + 1, sizeof *h->place);
     h->place[h->n_place++] = x;
     h->archive_units = hold_sum(h->archive_units, x.n, "archived intervals");
@@ -1310,8 +1335,7 @@ void hold_adapt_places(Hold *h, size_t old_lanes, size_t new_lanes) {
     free(h->place);
     h->seq = NULL, h->n_seq = h->seq_cap = 0, h->here = 0;
     h->place = next, h->n_place = used, h->place_cap = cap;
-    h->archive_units = u_arch;
-    h->part_heard = h->heard;
+    h->archive_units = u_arch, h->archive_end = used, h->part_heard = h->heard;
     size_t room = h->archive_room ? h->archive_room : (h->window ? hold_product(new_lanes, h->window, "the earlier intervals") : 0);
     if (room && u_arch > room) archive_thin(h, new_lanes, room);
 }
@@ -1528,6 +1552,7 @@ void hold_load(Hold *h, void *file) {
         h->place[p].n = get_n(f);
         if (h->place[p].n) h->place[p].cap = h->place[p].n + 1, h->place[p].seq = nought(h->place[p].cap, sizeof *h->place[p].seq), get_seq(f, h->place[p].seq, h->place[p].n, packed32);
     }
+    h->archive_end = (h->part_heard && h->part_heard != NONE) ? h->n_place : 0;
     h->cls = nought(h->n_cls + 1, sizeof *h->cls);
     for (size_t c = 0; c < h->n_cls; c++) {
         Class *k = &h->cls[c];
