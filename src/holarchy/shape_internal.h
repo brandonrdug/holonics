@@ -136,7 +136,7 @@ size_t sh_verify_xor_chart(const size_t *tbl, size_t R, const size_t *val);
 size_t sh_verify_sub_chart(const size_t *tbl, size_t R, const size_t *val);
 size_t sh_chart_seed_rings(AlphaChart *ac, const Rings *r);
 size_t sh_solve_positional_chart(ShapeEngine *se, const CallForest *const *forests, const size_t *const *bufs, size_t n_ex,
-                                 size_t K, bool *is_sub_out, bool *is_mul_out);
+                                 size_t K, bool *is_sub_out, bool *is_mul_out, bool need_witness);
 bool sh_verify_mod_ex(const AlphaChart *ac, const CallForest *const *fs, const size_t *const *bufs, size_t n_ex, bool is_sub, size_t mod_m);
 size_t sh_solve_mod_chart(ShapeEngine *se, const CallForest *const *fs, const size_t *const *bufs, size_t n_ex,
                           size_t K, bool *is_sub_out, size_t *mod_out);
