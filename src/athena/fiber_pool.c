@@ -674,7 +674,8 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
                 lane_pos[k] = eps[next_ep].start;
                 lane_end[k] = eps[next_ep].start + eps[next_ep].len;
                 lane_binary[k] = eps[next_ep].kind == CODEC_BINARY;
-                lane_digit[k] = lane_arith[k] = false;
+                lane_digit[k] = false;
+                lane_arith[k] = !lane_binary[k] && port_codec_lane_has_structure(buf + eps[next_ep].start, eps[next_ep].len);
                 lane_live[k] = true;
                 next_ep++, live_count++, active_dirty = true;
             }
@@ -1136,7 +1137,8 @@ size_t athena_reply_beam(Athena *a, unsigned char *out, size_t cap, size_t k_bea
     if (stats_out) memset(stats_out, 0, sizeof *stats_out); if (!a || !a->h.n || !cap) return 0;
     PinStack ps; pin_stack_init(&ps); bool was_asking = a->h.asking, stopped = false;
     if (!was_asking) holarchy_ask(&a->h, true); if (a->h.res.enabled) resonance_ensure(&a->h);
-    pin_stack_observe(&ps, a, NONE, false);
+    if (a->live_pins.body && a->pins_reset_gen == a->h.res.reset_gen) pin_stack_copy(&ps, &a->live_pins), pin_stack_begin_reply(&ps);
+    else pin_stack_observe(&ps, a, NONE, false);
     PinRolloutOps ops = {pin_ops_snap_take, pin_ops_snap_restore, pin_ops_snap_free, pin_ops_probe_drive, pin_ops_step_sym, pin_ops_wave_suscept_q16};
     size_t np_cap = a->h.lv[0].m.n_ports + 1, *drv = nought(np_cap, sizeof *drv), emitted = 0, forks = 0;
     for (size_t step = 0; step < cap; step++) {
@@ -1144,7 +1146,8 @@ size_t athena_reply_beam(Athena *a, unsigned char *out, size_t cap, size_t k_bea
         if (np > np_cap) np_cap = np, drv = resized(drv, np_cap, sizeof *drv);
         size_t got = holarchy_probe_drive(&a->h, drv, np_cap), sym = NONE;
         if (got == np && pin_stack_apply_drive(&ps, a, drv, np)) {
-            size_t y = simplex_pick_of(&a->h.lv[0].m, drv, np); sym = y < np ? a->h.lv[0].m.port_sym[y] : NONE;
+            size_t y = 0; for (size_t p = 1; p < np; p++) if (drv[p] > drv[y]) y = p;
+            sym = (y < np && drv[y]) ? a->h.lv[0].m.port_sym[y] : NONE;
             if (sym != NONE) { Choice ch = {.symbol = sym}; holarchy_clamp(&a->h, &ch); }
         } else if (got == np && k_beam > 1) {
             bool forked = false; RunsUndo ru = {0}; set_rollout_probe(a, true), tls_runs_undo = &ru;
@@ -1163,6 +1166,7 @@ size_t athena_reply_beam(Athena *a, unsigned char *out, size_t cap, size_t k_bea
     }
     free(drv);
     if (stats_out) *stats_out = (AthenaReplyStats){emitted, ps.open_pins + ps.closed_pins, ps.closed_pins, ps.chiral_open, ps.delim_open, forks, stopped};
+    if (a->h.res.enabled) pin_stack_copy(&a->live_pins, &ps), a->pins_reset_gen = a->h.res.reset_gen;
     pin_stack_free(&ps); if (!was_asking) holarchy_ask(&a->h, false); return emitted;
 }
 static size_t measure_answer_surprise_q16(Athena *a, const unsigned char *prompt, size_t pl, const unsigned char *w, size_t wl) {

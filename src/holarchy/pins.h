@@ -95,6 +95,7 @@ void pin_stack_init(PinStack *ps);
 void pin_stack_reset(PinStack *ps);
 void pin_stack_free(PinStack *ps);
 void pin_stack_copy(PinStack *dst, const PinStack *src);
+void pin_stack_begin_reply(PinStack *ps);
 
 void pin_stack_observe(PinStack *ps, const struct Athena *a, size_t sym, bool in_reply);
 bool pin_stack_apply_drive(const PinStack *ps, const struct Athena *a, size_t *drive, size_t np);
