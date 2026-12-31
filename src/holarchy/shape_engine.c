@@ -795,17 +795,26 @@ static bool shape_says_at_cb(void *self, size_t place, size_t *tilt, size_t n_sy
 static void shape_telling_cb(void *self, bool many) { ShapeEngine *se = self; if (many && se && se->body && se->enabled && !se->body->par_slots) se->body->par_slots = nought(SPAN_PLACES, sizeof *se->body->par_slots); }
 static void shape_hear_at_cb(void *self, size_t n, const size_t *place, const size_t *sym, size_t from, size_t to) {
     ShapeEngine *se = self; (void)n;
-    if (!se || !se->enabled || !se->body || !se->body->raw_done || (se->h && se->h->asking)) return;
-    ShapeBody *b = se->body; if (!b->par_slots || b->pending_pred != NONE || b->n_place <= 1) return;
+    if (!se || !se->enabled || !se->body || (se->h && se->h->asking)) return;
+    ShapeBody *b = se->body; bool has_ext = b->ext_lane_binary != NULL, sym_ok = b->raw_done && (b->binary_skip || b->rec_sep != NONE);
+    if (!b->par_slots || b->pending_pred != NONE || b->n_place <= 1) return;
     if (to > from + 1 && place[from] == place[from + 1]) return;
+    if (!sym_ok) {
+        bool any_bin = b->binary_skip;
+        if (!any_bin && has_ext) for (size_t i = from; i < to && !any_bin; i++)
+            if (place[i] < b->ext_lane_binary_n && b->ext_lane_binary[place[i]]) any_bin = true;
+        if (!any_bin) return;
+    }
     size_t K = se->kinds, si = par_slot_take(b);
-    if ((!b->binary_skip && b->rec_sep == NONE) || si == NONE) return;
-    ShapeParSlot *ps = &b->par_slots[si]; ps->used = true, ps->done_cnt += (to - from); atomic_store_explicit(&b->par_have_state, true, memory_order_relaxed);
+    if (si == NONE) return;
+    ShapeParSlot *ps = &b->par_slots[si]; ps->used = true; atomic_store_explicit(&b->par_have_state, true, memory_order_relaxed);
     atomic_fetch_or_explicit(&b->par_used_mask, (span)1 << si, memory_order_release); atomic_store_explicit(&b->par_any_used, true, memory_order_release);
-    bool has_ext = b->ext_lane_binary != NULL, want_xg = b->binary_skip || (!has_ext && b->bp_seen < SH_RAW_CAP);
+    bool want_xg = b->binary_skip || (!has_ext && b->bp_seen < SH_RAW_CAP);
     for (size_t i = from; i < to; i++) {
         size_t pl_id = place[i], sy = sym[i]; ShapePlace *pl = &b->place[pl_id]; bool lane_bin = b->binary_skip;
         if (has_ext) lane_bin = pl_id < b->ext_lane_binary_n && b->ext_lane_binary[pl_id];
+        if (!lane_bin && !sym_ok) continue;
+        ps->done_cnt++;
         if (lane_bin) __atomic_store_n(&b->any_lane_binary, true, __ATOMIC_RELAXED);
         if (!has_ext || lane_bin)
             sh_bp_observe_into(b, pl, sy, true, lane_bin || want_xg, ps->bp_eq_acc, ps->bp_ne_acc, ps->bp_x_eq_acc, ps->bp_x_ne_acc,
@@ -932,10 +941,18 @@ void shape_observe_binary(ShapeEngine *se, const unsigned char *buf, size_t len)
     if (dirty) b->bp_dirty = b->bp_acc_dirty = true;
     if (b->bp_dirty && b->bp_seen >= SH_BP_MIN_TOT) sh_bp_weigh(se);
 }
+void shape_observe_tower(ShapeEngine *se, const PlanesTowerReport *tower, const unsigned char *buf, size_t len) {
+    if (!se || !se->enabled || !se->body || !tower || !buf || !len) return;
+    if (tower->otp_refused || !tower->n_cells || !tower->deg_q16) return;
+    if (tower->w_star == 1 || tower->i3_q16 || tower->w_star == SH_SIXTEEN) {
+        size_t cap = SH_BYTE << SH_EIGHT, take = len < cap ? len : cap;
+        shape_observe_binary(se, buf, take);
+    }
+}
 void shape_observe_spans(ShapeEngine *se, const unsigned char *buf, const PortCodecSpans *cs) {
     if (!se || !se->enabled || !se->body || !buf || !cs) return;
     ShapeBody *b = se->body; const bool *pe = b->ext_lane_binary; size_t pen = b->ext_lane_binary_n, pp = b->cur_place, prev_end = NONE; static const bool sym_only = false;
-    for (size_t k = 0; k < cs->n; k++) if (cs->span[k].kind == CODEC_BINARY) shape_observe_binary(se, buf + cs->span[k].start, cs->span[k].len);
+    for (size_t k = 0; k < cs->n; k++) if (cs->span[k].kind == CODEC_BINARY && !cs->span[k].is_otp) shape_observe_binary(se, buf + cs->span[k].start, cs->span[k].len);
     shape_set_lane_binary(se, cs->binary_bytes ? &sym_only : NULL, cs->binary_bytes ? 1 : 0); b->cur_place = 0, (void)place_at(b, 0);
     for (size_t k = 0; k < cs->n; k++) if (cs->span[k].kind == CODEC_SYMBOLIC) {
         if (prev_end != NONE && cs->span[k].start != prev_end) { if (b->raw_done) shape_reset_place(se, 0); else b->place[0].has_last = false; }

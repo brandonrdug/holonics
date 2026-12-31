@@ -9,7 +9,7 @@
 #include <string.h>
 #include <unistd.h>
 
-enum {
+enum : size_t {
     OCTETS = UCHAR_MAX + 1,
     LV_TWO = 1 << 1,
     WORD_BUF_MAX = (size_t)1 << (1 + (1 << (1 << 1))), /* 32 */
@@ -83,35 +83,24 @@ static bool shape_cue_cb(const void *of, size_t sym) {
 }
 
 static size_t res_bridge_count(const void *ctx) {
-    const Holarchy *h = ctx;
-    if (!h) return 0;
-    size_t cnt = 0;
-    for (size_t i = 0; i < h->res.frame.n_slots; i++)
-        if (h->res.frame.slots[i].alive) cnt++;
+    const Holarchy *h = ctx; size_t cnt = 0;
+    if (h) for (size_t i = 0; i < h->res.frame.n_slots; i++) if (h->res.frame.slots[i].alive) cnt++;
     return cnt;
 }
 static bool res_bridge_get(const void *ctx, size_t idx, size_t *unit_out, size_t *cid_out, size_t *depth_out) {
-    const Holarchy *h = ctx;
-    if (!h) return false;
-    size_t seen = 0;
-    for (size_t i = 0; i < h->res.frame.n_slots; i++) {
+    const Holarchy *h = ctx; if (!h) return false;
+    for (size_t i = 0, seen = 0; i < h->res.frame.n_slots; i++) {
         const RelSlot *sl = &h->res.frame.slots[i];
-        if (!sl->alive) continue;
-        if (seen++ == idx) {
-            if (unit_out) *unit_out = sl->unit;
-            if (cid_out) *cid_out = sl->tax_facet;
-            if (depth_out) *depth_out = sl->scope_depth;
-            return true;
-        }
+        if (!sl->alive || seen++ != idx) continue;
+        if (unit_out) *unit_out = sl->unit; if (cid_out) *cid_out = sl->tax_facet; if (depth_out) *depth_out = sl->scope_depth;
+        return true;
     }
     return false;
 }
 static void res_bridge_bind(void *ctx, size_t unit, size_t cid, size_t depth) {
     Holarchy *h = ctx;
-    if (!h) return;
-    rel_frame_bind_temp(&h->res.frame, unit, cid, depth, holarchy_scope_current_id(h), true, !h->rollout_probe);
+    if (h) rel_frame_bind_temp(&h->res.frame, unit, cid, depth, holarchy_scope_current_id(h), true, !h->rollout_probe);
 }
-
 void athena_mem_snap_begin(Athena *a) {
     a->mem_snap_live = false;
     for (size_t s = 0; s < OCTETS; s++) a->mem_rest_snap[s] = athena_mem_rest(a, s), a->mem_sep_snap[s] = athena_mem_sep(a, s);
@@ -253,66 +242,43 @@ static void known(Athena *a, const char *name, Knower k) { athena_know_one(a, na
 /* The laboratory supplies its own slots. A persisted instance has
  * one wiring and a corresponding complete state walk. */
 static void instance(Athena *a) {
-    a->st.calibrated = true;
-    a->st.unblind = true;
-    a->h.lv[0].m.resolved = true;
+    a->st.calibrated = a->st.unblind = a->h.lv[0].m.resolved = a->h.res.enabled = a->h.read_structure = true;
     for (size_t k = 0; k < a->h.n; k++) a->h.lv[k].m.unified = true;
-    a->h.res.enabled = true;
-    a->h.read_structure = true;
     a->h.forbids = brackets_forbid, a->h.forbids_of = a;
     a->h.delim_role = brackets_role, a->h.delim_role_of = &a->cs;
     a->h.shape_cue = shape_cue_cb, a->h.shape_cue_of = &a->shape;
     if (a->made.sight) {
         Rings *r = &a->rings;
-        a->cs.first = r->first, a->cs.banded = r->kinds;
-        a->hearing = &a->comparisons;
-        r->peer = hearing_init(a->hearing,r->kinds,a->eye ? a->eye : a->card);
-        r->membrane = &a->membrane;
-        a->membrane.is_sep = athena_mem_sep;
-        a->membrane.is_rest = athena_mem_rest;
-        a->membrane.bound_ctx = a;
-        a->hearing->turns = r;
-        a->hearing->rule = VOTE_COVERAGE;
+        a->cs.first = r->first, a->cs.banded = r->kinds, a->hearing = &a->comparisons;
+        r->peer = hearing_init(a->hearing, r->kinds, a->eye ? a->eye : a->card);
+        r->membrane = &a->membrane, a->membrane.is_sep = athena_mem_sep, a->membrane.is_rest = athena_mem_rest, a->membrane.bound_ctx = a;
+        a->hearing->turns = r, a->hearing->rule = VOTE_COVERAGE;
         r->timed = r->relative = a->entrances.relative = true;
-        r->entry = &a->entrances, r->boundary = &a->h.lv[0].m;
-        a->h.turn_read = &r->reading;
+        r->entry = &a->entrances, r->boundary = &a->h.lv[0].m, a->h.turn_read = &r->reading;
     }
-    if (a->made.bound) {
-        Registers *r = &a->reg;
-        r->two_sided = true;
-        r->class_of = holarchy_unit_coset, r->class_of_of = &a->h;
-    }
+    if (a->made.bound) a->reg.two_sided = true, a->reg.class_of = holarchy_unit_coset, a->reg.class_of_of = &a->h;
 }
 
 void athena_know(Athena *a, AthenaSlot *slot, void *ctx) {
     Holarchy *h = &a->h;
     if (!slot) instance(a);
     a->opens = counters_knower(&a->cs), a->adds = steps_knower(&a->st);
-    a->opens.enter = NULL; /* the counters have one place, hers (above) */
-    a->opens.hers = a->adds.hers = a->hers;
+    a->opens.enter = NULL, a->opens.hers = a->adds.hers = a->hers;
     if (slot) slot(ctx, a, SLOT_FIRST);
     if (!a->made.bare) known(a, "opens", a->opens), known(a, "steps", a->adds);
     if (slot) slot(ctx, a, SLOT_STEPS);
     if (a->made.bound) known(a, "registers", holarchy_registers(&a->reg));
     if (a->h.n > 1 && !a->made.bare) known(a, "unit_age", unit_age_knower(&a->unit_age));
-    if (!a->made.bare) {
-        Knower sk = shape_knower(&a->shape);
-        sk.hers = a->hers;
-        known(a, "shape", sk);
-    }
+    if (!a->made.bare) { Knower sk = shape_knower(&a->shape); sk.hers = a->hers; known(a, "shape", sk); }
     if (slot) slot(ctx, a, SLOT_BINDER);
     Knower sees = a->sees = rings_knower(&a->rings);
-    if (a->made.sight) h->lv[0].m.banded = a->rings.kinds, h->lv[0].m.band_first = a->made.first; /* her mouth draws a pixel's kinds a
-                                                                                                * band at a time */
     if (a->made.sight) {
-        Knower wrapped = sees;
-        wrapped.self = a;
-        wrapped.hear = athena_sees_hear, wrapped.follow = athena_sees_follow;
-        wrapped.rest = athena_sees_rest, wrapped.says = athena_sees_says;
-        wrapped.holds = athena_sees_holds, wrapped.heed = athena_sees_heed;
-        known(a, "rings", wrapped), known(a, "gate", rings_gate(&a->rings));
-        Knower mk = {.self = a, .hear = mem_inert_h, .follow = mem_inert_h, .rest = mem_inert_r, .says = athena_mem_says};
-        known(a, "membrane", mk);
+        h->lv[0].m.banded = a->rings.kinds, h->lv[0].m.band_first = a->made.first;
+        Knower w = sees;
+        w.self = a, w.hear = athena_sees_hear, w.follow = athena_sees_follow, w.rest = athena_sees_rest;
+        w.says = athena_sees_says, w.holds = athena_sees_holds, w.heed = athena_sees_heed;
+        known(a, "rings", w), known(a, "gate", rings_gate(&a->rings));
+        known(a, "membrane", (Knower){.self = a, .hear = mem_inert_h, .follow = mem_inert_h, .rest = mem_inert_r, .says = athena_mem_says});
     }
 }
 
@@ -361,7 +327,7 @@ static void counters_heard(void *ctx) { /* strictly CODEC_SYMBOLIC spans heard b
     if (c->spans) {
         for (size_t k = 0; k < c->spans->n && !atomic_load_explicit(c->cancel, memory_order_relaxed); k++) {
             const CodecSpan *sp = &c->spans->span[k];
-            if (sp->kind != CODEC_SYMBOLIC) continue;
+            if (sp->kind != CODEC_SYMBOLIC || sp->is_otp) continue;
             for (size_t i = sp->start, end = sp->start + sp->len;
                  i < end && !atomic_load_explicit(c->cancel, memory_order_relaxed); i++)
                 counters_hear(c->cs, c->buf[i]), syms++;
@@ -372,72 +338,54 @@ static void counters_heard(void *ctx) { /* strictly CODEC_SYMBOLIC spans heard b
 }
 
 void athena_sync_organs(Athena *a) {
-    a->organs.binder_cuts = a->reg.reads;
-    a->organs.steps_seen = a->st.heard;
-    a->organs.shape_seen = a->shape.heard;
+    a->organs.binder_cuts = a->reg.reads, a->organs.steps_seen = a->st.heard, a->organs.shape_seen = a->shape.heard;
     a->organs.l2_closed = a->h.n > LV_TWO ? a->h.lv[LV_TWO].cuts : 0;
     a->organs.l3_closed = a->h.n > (LV_TWO | 1) ? a->h.lv[LV_TWO | 1].cuts : 0;
 }
 
 void athena_hear_begin(Athena *a, HearSession *hs, const unsigned char *buf, size_t bulk,
                        size_t work_bytes, bool defer_eye, bool attach_membrane, bool defer_shape) {
-    Holarchy *h = &a->h;
-    Rings *rings = &a->rings;
-    size_t places = a->made.places ? a->made.places : 1;
-    bool sight = a->made.sight, bare = a->made.bare;
+    Holarchy *h = &a->h; Rings *rings = &a->rings;
+    size_t places = a->made.places ? a->made.places : 1; bool sight = a->made.sight, bare = a->made.bare;
     a->organs.codec_bytes[CODEC_SYMBOLIC] += hs->cspans.symbolic_bytes;
     a->organs.codec_bytes[CODEC_SENSORY] += hs->cspans.sensory_bytes;
     a->organs.codec_bytes[CODEC_BINARY] += hs->cspans.binary_bytes;
     if (a->budget) {
-        size_t share = a->budget / places >> 1 >> 1 >> 1;
-        size_t deep_b = hold_places(a->budget);
-        size_t cap_l = hold_product(deep_b, deep_b, "lend cap");
-        h->lend_most = share < cap_l ? share : cap_l;
+        size_t share = a->budget / places >> 1 >> 1 >> 1, deep_b = hold_places(a->budget), cap_l = hold_product(deep_b, deep_b, "lend cap");
         size_t str_cap = (size_t)1 << (CHAR_BIT - (1 << 1));
-        h->hold.window = h->lend_most << 1 << 1;
-        h->stretch_most = h->hold.window < str_cap ? h->hold.window : str_cap;
-        h->hold.whole = h->here;
+        h->lend_most = share < cap_l ? share : cap_l, h->hold.window = h->lend_most << 1 << 1;
+        h->stretch_most = h->hold.window < str_cap ? h->hold.window : str_cap, h->hold.whole = h->here;
     }
     size_t deep = hold_places(hold_sum(a->st.heard, work_bytes ? work_bytes : 1, "what she has heard"));
-    size_t min_ep = hold_product(deep, deep, "a share");
-    size_t used = min_ep ? work_bytes / min_ep : places;
+    size_t min_ep = hold_product(deep, deep, "a share"), used = min_ep ? work_bytes / min_ep : places;
     hs->used = used < places ? (used ? used : 1) : places;
-    if (work_bytes && !bare && a->st.calibrated && a->st.heard && (hs->used > 1 || a->st.n_place > 1) && !a->load_from) {
-        steps_separate(&a->st);
-        holarchy_partition(h, places);
-    }
+    if (work_bytes && !bare && a->st.calibrated && a->st.heard && (hs->used > 1 || a->st.n_place > 1) && !a->load_from)
+        steps_separate(&a->st), holarchy_partition(h, places);
     if (sight) { size_t bk = (a->organs.codec_bytes[CODEC_SENSORY] || hs->cspans.sensory_bytes) ? a->rings.kinds : 0; h->lv[0].m.banded = a->cs.banded = bk; }
     atomic_init(&hs->cancel, false);
     hs->counted = (HearCounted){&a->cs, buf, bare ? NULL : &hs->cspans, 0, &hs->cancel};
     a->cs.as_of = true, atomic_store(&a->cs.beside, true);
     hs->counting = aside_begin(a->crew, counters_heard, &hs->counted);
-    hs->t0 = now_ms(a);
-    rings->unsaid = true;
+    hs->t0 = now_ms(a), rings->unsaid = true;
     if (a->eye && rings->entry && !rings->deferred) rings_defer(rings);
     hs->seen = (HearSeen){a, a->sees, rings, buf, sight ? &hs->cspans : NULL, 0, 0, &hs->cancel};
     hs->was = malloc((h->n_knowers + 1) * sizeof *hs->was);
     if (h->n_knowers) memcpy(hs->was, h->knower, h->n_knowers * sizeof *hs->was);
     for (size_t j = 0; j < h->n_knowers; j++)
         if ((a->eye && (h->knower[j].self == rings || h->knower[j].self == a)) ||
-            (!bare && bulk && h->knower[j].self == &a->cs) ||
-            (sight && (h->knower[j].self == rings || h->knower[j].self == a)))
+            (!bare && bulk && h->knower[j].self == &a->cs) || (sight && (h->knower[j].self == rings || h->knower[j].self == a)))
             h->knower[j] = (Knower){NULL, inert_hears, inert_hears, inert_rests, inert_says,
-                                    h->knower[j].beside, h->knower[j].hers,
-                                    NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
-    if (attach_membrane && a->card && a->membrane.chart.levels && !a->membrane.card)
-        membrane_attach_card(&a->membrane, a->card);
+                                    h->knower[j].beside, h->knower[j].hers, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
+    if (attach_membrane && a->card && a->membrane.chart.levels && !a->membrane.card) membrane_attach_card(&a->membrane, a->card);
     athena_mem_snap_begin(a);
-    (void)defer_shape, hs->defer_eye = a->eye && defer_eye, hs->defer_shape = false;
-    hs->seeing = NULL;
+    (void)defer_shape, hs->defer_eye = a->eye && defer_eye, hs->defer_shape = false, hs->seeing = NULL;
     if (!a->eye) rings_in_order(&hs->seen);
     else if (!hs->defer_eye) hs->seeing = aside_begin(a->crew, rings_in_order, &hs->seen);
     hs->t1 = now_ms(a);
 }
-
 void athena_hear_start_eye(Athena *a, HearSession *hs) {
     if (hs->defer_eye && !hs->seeing) hs->seeing = aside_begin(a->crew, rings_in_order, &hs->seen);
 }
-
 void athena_hear_grow(Athena *a) {
     Holarchy *h = &a->h;
     if (!a->dropped) holarchy_heard(h);
@@ -450,22 +398,17 @@ void athena_hear_grow(Athena *a) {
         if (a->rings.entry) a->rings.boundary = &h->lv[0].m;
     }
 }
-
 void athena_hear_end(Athena *a, HearSession *hs, size_t bulk, size_t moments, size_t spent, size_t counted) {
-    Holarchy *h = &a->h;
-    Rings *rings = &a->rings;
+    Holarchy *h = &a->h; Rings *rings = &a->rings;
     a->spent = spent, a->counted = counted, a->bulk = bulk, a->moments = moments;
-    aside_end(hs->seeing); /* the rings have heard: her place keeps the period they had */
-    athena_mem_snap_end(a);
+    aside_end(hs->seeing), athena_mem_snap_end(a);
     if (rings->deferred && !a->dropped && !rings->card_only) rings_restore(rings);
     if (h->n_knowers) memcpy(h->knower, hs->was, h->n_knowers * sizeof *hs->was);
     free(hs->was), hs->was = NULL;
     a->rings_ms = hs->seen.ms, a->order_ms = hs->t1 - hs->t0, a->counters_ms = now_ms(a);
     aside_end(hs->counting), a->counters_ms = now_ms(a) - a->counters_ms;
-    a->organs.rings_frames += hs->seen.frames;
-    a->organs.counters_syms += hs->counted.syms;
-    athena_sync_organs(a);
-    port_codec_spans_free(&hs->cspans);
+    a->organs.rings_frames += hs->seen.frames, a->organs.counters_syms += hs->counted.syms;
+    athena_sync_organs(a), port_codec_spans_free(&hs->cspans);
 }
 
 /* A new scale may name something in a previous place. The held
@@ -510,29 +453,19 @@ void athena_weigh(Athena *a) {
     steps_weigh(s);
     if (a->budget) steps_compact(s);
     if (a->h.n > 1) {
-        CosetModalFeed modal = {0};
-        const CosetModalFeed *mp = NULL;
+        CosetModalFeed modal = {0}; const CosetModalFeed *mp = NULL;
         if (a->made.sight && a->membrane.chart.levels && a->membrane.n_protos && a->membrane.episodes) {
             membrane_gram_refresh(&a->membrane);
             modal = (CosetModalFeed){
-                .n_protos = a->membrane.n_protos,
-                .episodes = a->membrane.episodes,
-                .proto_ep_cnt = a->membrane.proto_ep_cnt,
-                .proto_gram = a->membrane.proto_gram,
-                .proto_gram_stride = a->membrane.max_protos,
-                .proto_one = CONTACT_ONE,
-                .unit_modal = athena_unit_modal,
-                .unit_spell = athena_unit_spell,
-                .ctx = a
-            };
+                .n_protos = a->membrane.n_protos, .episodes = a->membrane.episodes, .proto_ep_cnt = a->membrane.proto_ep_cnt,
+                .proto_gram = a->membrane.proto_gram, .proto_gram_stride = a->membrane.max_protos, .proto_one = CONTACT_ONE,
+                .unit_modal = athena_unit_modal, .unit_spell = athena_unit_spell, .ctx = a};
             mp = &modal;
         }
         (void)holarchy_rebuild_cosets(&a->h, mp);
         size_t coset_cap = (size_t)1 << (CHAR_BIT + (1 << 1) + 1);
-        if (a->budget && a->h.coset_m.n_v > coset_cap)
-            simplex_compact(&a->h.coset_m, coset_cap);
-        if (a->budget && a->h.scope_m.n_v > coset_cap)
-            simplex_compact(&a->h.scope_m, coset_cap);
+        if (a->budget && a->h.coset_m.n_v > coset_cap) simplex_compact(&a->h.coset_m, coset_cap);
+        if (a->budget && a->h.scope_m.n_v > coset_cap) simplex_compact(&a->h.scope_m, coset_cap);
         unit_age_train_hold(&a->unit_age);
     }
     shape_weigh(&a->shape);
@@ -541,8 +474,8 @@ void athena_weigh(Athena *a) {
     if (a->h.res.enabled) resonance_rebuild(&a->h);
     if (!s->calibrated || !a->bulk || !a->h.n || a->bulk > s->heard) return;
     for (size_t r = 0; r < s->kinds; r++) {
-        size_t code = steps_scale(s,r);
-        if (code != NONE && s->tries[code].kept_at > s->heard-a->bulk) revisit(a,r);
+        size_t code = steps_scale(s, r);
+        if (code != NONE && s->tries[code].kept_at > s->heard - a->bulk) revisit(a, r);
     }
 }
 
@@ -554,7 +487,9 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     if (places > 1) for (size_t k = 0; k < places; k++) shape_reset_place(&a->shape, k);
     PortCodecConfig ccfg = {.first = a->made.first, .kinds = a->made.kinds, .sight = sight};
     HearSession hs = {0};
-    port_codec_segment(buf, bulk, &ccfg, &hs.cspans);
+    PlanesTowerReport scan = {0};
+    planes_tower_scan(a->card, buf, bulk, &scan), planes_report_merge(&a->planes, &scan);
+    port_codec_segment_tower(buf, bulk, &ccfg, &scan, &hs.cspans);
     unsigned char *packed = NULL;
     const unsigned char *work_buf = buf;
     size_t work_len = bulk;
@@ -640,8 +575,9 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     free(place), free(sym);
     if (!bare && !a->dropped && hs.cspans.binary_bytes)
         for (size_t k = 0; k < hs.cspans.n; k++)
-            if (hs.cspans.span[k].kind == CODEC_BINARY)
+            if (hs.cspans.span[k].kind == CODEC_BINARY && !hs.cspans.span[k].is_otp)
                 shape_observe_binary(&a->shape, buf + hs.cspans.span[k].start, hs.cspans.span[k].len);
+    if (!bare && !a->dropped) shape_observe_tower(&a->shape, &scan, buf, bulk);
     athena_hear_end(a, &hs, bulk, most, spent, counted);
 }
 
@@ -689,7 +625,11 @@ void athena_io(Io *io, Athena *a) {
     ck = io_chunk_begin(io, "organs");
     for (size_t i = 0; i < CODEC_KINDS; i++) io_size(io, &a->organs.codec_bytes[i]);
     size_t *ow[] = {&a->organs.rings_frames, &a->organs.counters_syms, &a->organs.binder_cuts,
-                    &a->organs.steps_seen, &a->organs.shape_seen, &a->organs.l2_closed, &a->organs.l3_closed};
+                    &a->organs.steps_seen, &a->organs.shape_seen, &a->organs.l2_closed, &a->organs.l3_closed,
+                    &a->planes.n_bytes, &a->planes.n_blocks, &a->planes.n_cells, &a->planes.w_star,
+                    &a->planes.delta_star, &a->planes.arch_q16, &a->planes.padic_q16, &a->planes.i3_q16,
+                    &a->planes.dh_q16, &a->planes.deg_q16, &a->planes.otp_refused,
+                    &a->planes.cell_face_arch, &a->planes.cell_face_padic, &a->planes.cell_face_sym};
     for (size_t i = 0; i < sizeof ow / sizeof *ow; i++) io_size(io, ow[i]);
     io_chunk_end(io, ck);
     bool told = io->out && a->organ;
@@ -710,44 +650,27 @@ void athena_io(Io *io, Athena *a) {
     for (size_t k = 0; k < a->h.n; k++) a->h.lv[k].m.unified = a->st.calibrated;
     if (!io->out && a->made.sight) a->cs.banded = a->h.lv[0].m.banded;
     if (told) a->organ(a, io->file, "counters");
-    ck = io_chunk_begin(io, "counters");
-    counters_io(io, &a->cs);
-    io_chunk_end(io, ck);
+    ck = io_chunk_begin(io, "counters"), counters_io(io, &a->cs), io_chunk_end(io, ck);
     if (told) a->organ(a, io->file, "steps");
-    ck = io_chunk_begin(io, "steps");
-    steps_io(io, &a->st);
-    io_chunk_end(io, ck);
-    consumed(io);
+    ck = io_chunk_begin(io, "steps"), steps_io(io, &a->st), io_chunk_end(io, ck), consumed(io);
     if (told) a->organ(a, io->file, "mouth");
     ck = io_chunk_begin(io, "mouth");
-    if (io->out) simplex_save(&a->mouth, io->file);
-    else simplex_load(&a->mouth, io->file);
+    if (io->out) simplex_save(&a->mouth, io->file); else simplex_load(&a->mouth, io->file);
     io_chunk_end(io, ck);
     if (told) a->organ(a, io->file, "figures");
-    ck = io_chunk_begin(io, "rings");
-    rings_io(io, &a->rings);
-    io_chunk_end(io, ck);
-    consumed(io);
+    ck = io_chunk_begin(io, "rings"), rings_io(io, &a->rings), io_chunk_end(io, ck), consumed(io);
     if (a->made.sight) {
-        if (a->hearing != &a->comparisons || a->rings.entry != &a->entrances)
-            refuse("a laboratory reader in an instance");
+        if (a->hearing != &a->comparisons || a->rings.entry != &a->entrances) refuse("a laboratory reader in an instance");
         if (told) a->organ(a, io->file, "comparisons");
-        ck = io_chunk_begin(io, "hearing");
-        hearing_io(io, a->hearing);
-        cadence_io(io, &a->entrances);
-        io_chunk_end(io, ck);
+        ck = io_chunk_begin(io, "hearing"), hearing_io(io, a->hearing), cadence_io(io, &a->entrances), io_chunk_end(io, ck);
     }
     if (told) a->organ(a, io->file, "binder");
-    ck = io_chunk_begin(io, "binder");
-    holarchy_registers_io(io, &a->reg);
-    io_chunk_end(io, ck);
+    ck = io_chunk_begin(io, "binder"), holarchy_registers_io(io, &a->reg), io_chunk_end(io, ck);
     if (!io->out && (a->reg.settled || a->reg.any) && a->reg.rest && a->reg.kinds) {
-        size_t K = a->reg.kinds;
-        bool any_rest = false;
+        size_t K = a->reg.kinds; bool any_rest = false;
         for (size_t b = 0; b < K && !any_rest; b++) any_rest = a->reg.rest[b];
         if (any_rest) {
-            bool stack_m[(size_t)1 << CHAR_BIT];
-            bool *mask = K <= ((size_t)1 << CHAR_BIT) ? stack_m : nought(K, sizeof *mask);
+            bool stack_m[(size_t)1 << CHAR_BIT], *mask = K <= ((size_t)1 << CHAR_BIT) ? stack_m : nought(K, sizeof *mask);
             for (size_t b = 0; b < K; b++) mask[b] = a->reg.rest[b];
             if (a->st.rest_sym < K) mask[a->st.rest_sym] = true;
             if (a->line && a->line < K) mask[a->line] = true;
@@ -757,99 +680,67 @@ void athena_io(Io *io, Athena *a) {
     }
     if (a->made.sight) {
         if (told) a->organ(a, io->file, "membrane");
-        ck = io_chunk_begin(io, "membrane");
-        membrane_io(io, &a->membrane);
-        io_chunk_end(io, ck);
+        ck = io_chunk_begin(io, "membrane"), membrane_io(io, &a->membrane), io_chunk_end(io, ck);
     }
     if (told) a->organ(a, io->file, "cosets");
-    ck = io_chunk_begin(io, "cosets");
-    coset_io(io, &a->h.cosets);
-    io_chunk_end(io, ck);
+    ck = io_chunk_begin(io, "cosets"), coset_io(io, &a->h.cosets), io_chunk_end(io, ck);
     if (told) a->organ(a, io->file, "coset_m");
     ck = io_chunk_begin(io, "coset_m");
     if (io->out) simplex_save(&a->h.coset_m, io->file), simplex_save(&a->h.scope_m, io->file);
     else simplex_load(&a->h.coset_m, io->file), simplex_load(&a->h.scope_m, io->file);
-    io_size(io, &a->h.coset_last), io_bool(io, &a->h.coset_escape);
-    holarchy_scope_io(io, &a->h);
-    holarchy_quot_io(io, &a->h);
-    io_chunk_end(io, ck);
+    io_size(io, &a->h.coset_last), io_bool(io, &a->h.coset_escape), holarchy_scope_io(io, &a->h), holarchy_quot_io(io, &a->h), io_chunk_end(io, ck);
     if (!io->out) a->h.coset_prev = NONE;
     if (told) a->organ(a, io->file, "resonance");
-    ck = io_chunk_begin(io, "resonanc");
-    resonance_io(io, &a->h);
-    io_chunk_end(io, ck);
+    ck = io_chunk_begin(io, "resonanc"), resonance_io(io, &a->h), io_chunk_end(io, ck);
     if (told) a->organ(a, io->file, "unit_age");
-    ck = io_chunk_begin(io, "unit_age");
-    unit_age_io(io, &a->unit_age);
-    io_chunk_end(io, ck);
+    ck = io_chunk_begin(io, "unit_age"), unit_age_io(io, &a->unit_age), io_chunk_end(io, ck);
     if (told) a->organ(a, io->file, "bcodec");
-    ck = io_chunk_begin(io, "bcodec");
-    shape_codec_io(io, &a->shape);
-    io_chunk_end(io, ck);
+    ck = io_chunk_begin(io, "bcodec"), shape_codec_io(io, &a->shape), io_chunk_end(io, ck);
     if (told) a->organ(a, io->file, "shapes");
-    ck = io_chunk_begin(io, "shapes");
-    shape_io(io, &a->shape);
-    io_chunk_end(io, ck);
-    if (!io->out && saved_places != a->made.places && !a->st.reading) {
-        holarchy_adapt_places(&a->h, saved_places, a->made.places);
-        if (!a->made.bare) steps_separate(&a->st);
-        athena_bound(a, a->budget, a->deep_most);
-    }
+    ck = io_chunk_begin(io, "shapes"), shape_io(io, &a->shape), io_chunk_end(io, ck);
+    if (!io->out && saved_places != a->made.places && !a->st.reading)
+        holarchy_adapt_places(&a->h, saved_places, a->made.places), (!a->made.bare ? steps_separate(&a->st) : (void)0), athena_bound(a, a->budget, a->deep_most);
     if (told) a->organ(a, io->file, NULL);
 }
 
-static size_t io_buf_bytes(void) {
-    return (size_t)1 << IO_BUF_SHIFT; /* 4 MiB */
-}
+static size_t io_buf_bytes(void) { return (size_t)1 << IO_BUF_SHIFT; }
 
 void athena_save(Athena *a, const char *path) {
     if (a->h.hold.grow_owed) hold_grow(&a->h.hold);
     holarchy_share(&a->h);
-    size_t n = strlen(path) + sizeof ".part";
-    char *beside = malloc(n);
+    size_t n = strlen(path) + sizeof ".part", bsz = io_buf_bytes();
+    char *beside = malloc(n), *iobuf = malloc(bsz);
     snprintf(beside, n, "%s.part", path);
-    FILE *f = fopen(beside, "wb");
-    if (!f) refuse("a state's file");
-    size_t bsz = io_buf_bytes();
-    char *iobuf = malloc(bsz);
+    FILE *f = fopen(beside, "wb"); if (!f) refuse("a state's file");
     if (iobuf) (void)setvbuf(f, iobuf, _IOFBF, bsz);
     athena_io(&(Io){f, true}, a);
     if (fflush(f) || fsync(fileno(f))) refuse("a state written whole");
-    (void)posix_fadvise(fileno(f), (off_t)0, (off_t)0, POSIX_FADV_DONTNEED); /* its pages let go from the cores' cache, written: a run's memory
-                                                               * counts them (12.7 GB of her state at 1.9 GB heard) */
+    (void)posix_fadvise(fileno(f), (off_t)0, (off_t)0, POSIX_FADV_DONTNEED);
     if (fclose(f) || rename(beside, path)) refuse("a state written whole");
     free(iobuf), free(beside);
     if (a->n_verified) {
-        size_t rn = strlen(path) + sizeof ".ring";
-        char *rp = malloc(rn);
-        snprintf(rp, rn, "%s.ring", path);
+        size_t rn = strlen(path) + sizeof ".ring"; char *rp = malloc(rn); snprintf(rp, rn, "%s.ring", path);
         FILE *rf = fopen(rp, "wb");
         if (rf) {
             Io rio = {rf, true};
             io_size(&rio, &a->n_verified), io_size(&rio, &a->verified_bytes);
             if (a->n_verified) io_fixed(&rio, &a->verified_off, a->n_verified + 1, sizeof *a->verified_off);
             if (a->verified_bytes) io_fixed(&rio, &a->verified_buf, a->verified_bytes, 1);
-            io_size(&rio, &a->verified_consolidated);
-            fclose(rf);
+            io_size(&rio, &a->verified_consolidated), fclose(rf);
         }
         free(rp);
     }
 }
 
 void athena_load(Athena *a, const char *path) {
-    FILE *f = fopen(path, "rb");
-    if (!f) refuse("a state to read");
-    size_t bsz = io_buf_bytes();
-    char *iobuf = malloc(bsz);
+    FILE *f = fopen(path, "rb"); if (!f) refuse("a state to read");
+    size_t bsz = io_buf_bytes(); char *iobuf = malloc(bsz);
     if (iobuf) (void)setvbuf(f, iobuf, _IOFBF, bsz);
     athena_io(&(Io){f, false}, a);
     if (fgetc(f) != EOF) refuse("a state with more than her in it");
-    (void)posix_fadvise(fileno(f), (off_t)0, (off_t)0, POSIX_FADV_DONTNEED); /* and read */
-    fclose(f);
-    free(iobuf);
-    size_t rn = strlen(path) + sizeof ".ring";
-    char *rp = malloc(rn);
-    snprintf(rp, rn, "%s.ring", path);
+    (void)posix_fadvise(fileno(f), (off_t)0, (off_t)0, POSIX_FADV_DONTNEED);
+    fclose(f), free(iobuf);
+    size_t rn = strlen(path) + sizeof ".ring"; char *rp = malloc(rn); snprintf(rp, rn, "%s.ring", path);
     FILE *rf = fopen(rp, "rb");
     if (rf) {
         Io rio = {rf, false};
@@ -859,8 +750,7 @@ void athena_load(Athena *a, const char *path) {
         if (a->n_verified) io_fixed(&rio, &a->verified_off, a->n_verified + 1, sizeof *a->verified_off), a->verified_off_cap = a->n_verified + 1;
         if (a->verified_bytes) io_fixed(&rio, &a->verified_buf, a->verified_bytes, 1), a->verified_cap = a->verified_bytes;
         size_t cons = 0;
-        if (fread(&cons, sizeof cons, 1, rf) == 1 && cons <= a->n_verified) a->verified_consolidated = cons;
-        else a->verified_consolidated = a->n_verified;
+        a->verified_consolidated = (fread(&cons, sizeof cons, 1, rf) == 1 && cons <= a->n_verified) ? cons : a->n_verified;
         fclose(rf);
     }
     free(rp);
@@ -966,39 +856,29 @@ size_t athena_say(Athena *a) {
 
 bool athena_verified_record(Athena *a, const unsigned char *prompt, size_t pl, const unsigned char *reply, size_t rl) {
     if (!a || !prompt || !reply || !pl || !rl) return false;
-    size_t tot = pl + rl, ring_max = (size_t)1 << VERIFIED_RING_SHIFT; /* 1 MiB */
+    size_t tot = pl + rl, ring_max = (size_t)1 << VERIFIED_RING_SHIFT;
     if (tot > ring_max) return false;
     for (size_t i = 0; i < a->n_verified; i++) {
-        size_t s = a->verified_off[i], len = a->verified_off[i + 1] - s;
-        if (len == tot && !memcmp(a->verified_buf + s, prompt, pl) && !memcmp(a->verified_buf + s + pl, reply, rl))
-            return false;
+        size_t s = a->verified_off[i];
+        if (a->verified_off[i + 1] - s == tot && !memcmp(a->verified_buf + s, prompt, pl) && !memcmp(a->verified_buf + s + pl, reply, rl)) return false;
     }
     while (a->n_verified && a->verified_bytes + tot > ring_max) {
         size_t drop = a->verified_off[1] - a->verified_off[0];
-        memmove(a->verified_buf, a->verified_buf + drop, a->verified_bytes - drop);
-        a->verified_bytes -= drop;
+        memmove(a->verified_buf, a->verified_buf + drop, a->verified_bytes - drop), a->verified_bytes -= drop;
         for (size_t i = 0; i < a->n_verified; i++) a->verified_off[i] = a->verified_off[i + 1] - drop;
-        a->n_verified--;
-        if (a->verified_consolidated) a->verified_consolidated--;
+        a->n_verified--; if (a->verified_consolidated) a->verified_consolidated--;
     }
-    if (!a->n_verified) {
-        a->verified_off = room_for(a->verified_off, &a->verified_off_cap, 1 + 1, sizeof *a->verified_off);
-        a->verified_off[0] = 0;
-    }
+    if (!a->n_verified) a->verified_off = room_for(a->verified_off, &a->verified_off_cap, 1 + 1, sizeof *a->verified_off), a->verified_off[0] = 0;
     a->verified_buf = room_for(a->verified_buf, &a->verified_cap, a->verified_bytes + tot, 1);
-    memcpy(a->verified_buf + a->verified_bytes, prompt, pl);
-    memcpy(a->verified_buf + a->verified_bytes + pl, reply, rl);
+    memcpy(a->verified_buf + a->verified_bytes, prompt, pl), memcpy(a->verified_buf + a->verified_bytes + pl, reply, rl);
     a->verified_bytes += tot;
     a->verified_off = room_for(a->verified_off, &a->verified_off_cap, a->n_verified + 1 + 1, sizeof *a->verified_off);
     a->verified_off[++a->n_verified] = a->verified_bytes;
     return true;
 }
-
 void athena_verified_consolidate(Athena *a) {
-    if (!a || !a->n_verified || a->st.reading || a->consolidating) return;
-    if (a->verified_consolidated >= a->n_verified) return;
-    a->consolidating = true;
-    bool was_asking = a->h.asking;
+    if (!a || !a->n_verified || a->st.reading || a->consolidating || a->verified_consolidated >= a->n_verified) return;
+    a->consolidating = true; bool was_asking = a->h.asking;
     if (was_asking) holarchy_ask(&a->h, false);
     for (size_t i = a->verified_consolidated; i < a->n_verified; i++) {
         size_t s = a->verified_off[i], e = a->verified_off[i + 1];
@@ -1011,18 +891,11 @@ void athena_verified_consolidate(Athena *a) {
     if (was_asking) holarchy_ask(&a->h, true);
     a->consolidating = false;
 }
-
 void athena_free(Athena *a) {
-    athena_unlay(a);
-    free(a->knower_name), free(a->ledger), free(a->verified_buf), free(a->verified_off);
+    athena_unlay(a), free(a->knower_name), free(a->ledger), free(a->verified_buf), free(a->verified_off);
     if (a->hearing == &a->comparisons) hearing_free(a->hearing);
-    membrane_free(&a->membrane);
-    saying_free(&a->mem_said);
-    unit_age_free(&a->unit_age);
-    shape_free(&a->shape);
-    pin_stack_free(&a->live_pins);
-    cadence_free(&a->entrances);
+    membrane_free(&a->membrane), saying_free(&a->mem_said), unit_age_free(&a->unit_age), shape_free(&a->shape);
+    pin_stack_free(&a->live_pins), cadence_free(&a->entrances);
     steps_free(&a->st), counters_free(&a->cs), holarchy_registers_free(&a->reg), holarchy_free(&a->h), rings_free(&a->rings), simplex_free(&a->mouth);
-    card_close(a->eye);
-    *a = (Athena){0};
+    card_close(a->eye), *a = (Athena){0};
 }

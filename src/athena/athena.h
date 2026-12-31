@@ -105,6 +105,7 @@ typedef struct Athena {
         size_t l2_closed;
         size_t l3_closed;
     } organs; /* live per-organ ingestion/firing counts, serialized in "organs\0\0" chunk */
+    PlanesTowerReport planes; /* Phase v5.3: GPU planes bit-sliced dyadic-tower streaming microscope */
 } Athena;
 
 /* Shared hearing spine for both athena_hear_places and athena_hear_stream. */

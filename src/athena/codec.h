@@ -3,17 +3,22 @@
 #ifndef ATHENA_CODEC_H
 #define ATHENA_CODEC_H
 #include "number/number.h"
+#include "planes/planes.h"
 #include "simplex/simplex.h"
 #include <stdbool.h>
 #include <stddef.h>
 
 typedef enum : size_t { CODEC_SYMBOLIC = 0, CODEC_SENSORY = 1, CODEC_BINARY = 1 << 1, CODEC_KINDS = (1 << 1) | 1 } CodecKind;
-typedef struct { size_t start, len; CodecKind kind; } CodecSpan;
+typedef struct { size_t start, len; CodecKind kind; size_t w_star, delta_star, deg_q16; bool is_otp; } CodecSpan;
 typedef struct { size_t first, kinds; bool sight; } PortCodecConfig;
 typedef struct { CodecSpan *span; size_t n, cap, sensory_bytes, binary_bytes, symbolic_bytes; } PortCodecSpans;
 
+struct ShapeEngine;
 void port_codec_spans_free(PortCodecSpans *cs);
 void port_codec_segment(const unsigned char *buf, size_t bulk, const PortCodecConfig *cfg, PortCodecSpans *out);
+void port_codec_segment_tower(const unsigned char *buf, size_t bulk, const PortCodecConfig *cfg,
+                              const PlanesTowerReport *tower, PortCodecSpans *out);
+void shape_observe_tower(struct ShapeEngine *se, const PlanesTowerReport *tower, const unsigned char *buf, size_t len);
 static inline bool port_codec_is_sensory_byte(size_t sym, const PortCodecConfig *cfg) {
     return cfg && cfg->sight && cfg->kinds && (sym - cfg->first < cfg->kinds);
 }
