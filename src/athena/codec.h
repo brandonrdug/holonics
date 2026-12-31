@@ -39,7 +39,7 @@ typedef enum : size_t {
     FIX_REGISTER = 1 << (1 << 1), FIX_PAIRED_LINE = (1 << (1 << 1)) | 1, FIX_DEF_BLOCK = ((1 << 1) | 1) << 1
 } FixityKind;
 typedef struct { size_t off, len; } BcSpan;
-typedef struct { size_t bytes[BC_MAX_SPAN], len, open_hits, total_hits; bool paired_line, is_echo; } TriggerSpan;
+typedef struct { size_t bytes[BC_MAX_SPAN], len, open_hits, total_hits; bool paired_line, is_echo; span req_mask[BC_MASK_W]; } TriggerSpan;
 typedef struct {
     size_t id, rec_sep, tok_sep, arg_sep[BC_MAX_ARG_SEP], n_arg_sep, bind_sym, open_br, close_br, turn_sym, pipe_sep, step_sep;
     TriggerSpan trig[BC_MAX_TRIG];

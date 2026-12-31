@@ -67,7 +67,7 @@ size_t sh_chart_seed_rings(AlphaChart *ac, const Rings *r) {
             ac->crt_factors[ac->n_crt++] = crt[i], ac->from_rings = true;
     return ac->n_crt; }
 bool sh_parse_int_chart(const AlphaChart *ac, const size_t *s, size_t len, Count *mag_out, bool *neg_out) {
-    count_of(mag_out, 0); if (neg_out) *neg_out = false; if (!ac || !len || !ac->alpha_len) return false;
+    count_of(mag_out, 0); if (neg_out) *neg_out = false; if (!ac || !len || !ac->alpha_len || (!ac->has_ring && len > 1)) return false;
     size_t i = 0, base = ac->carry_base ? ac->carry_base : ac->alpha_len; bool neg = false; if (ac->turn_sym != NONE && s[0] == ac->turn_sym && len > 1) neg = true, i = 1;
     Count cb = {0}, tmp = {0}, d = {0}; count_of(&cb, base);
     for (; i < len; i++) {

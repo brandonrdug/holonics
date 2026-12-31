@@ -463,7 +463,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     bool pure_bin = !hs.cspans.symbolic_bytes && !hs.cspans.sensory_bytes && hs.cspans.binary_bytes > 0;
     if (!bare && !otp_stream) {
         shape_observe_tower(&a->shape, &scan, buf, bulk);
-        if (scan.dh_q16 && hs.cspans.n > 1 && hs.cspans.n <= SPAN_PLACES) {
+        if (scan.dh_q16 && hs.cspans.binary_bytes >= hs.cspans.symbolic_bytes && hs.cspans.n > 1 && hs.cspans.n <= SPAN_PLACES) {
             size_t min_sp = (size_t)1 << (CHAR_BIT + FP_TWO);
             for (size_t k = 0; k < hs.cspans.n; k++) {
                 const CodecSpan *sp = &hs.cspans.span[k];

@@ -837,6 +837,9 @@ static bool pin_query_prompt_chiral(const Athena *a, struct PinBody *b, size_t t
     return false;
 }
 
+bool pin_stack_has_rf(const PinStack *ps) {
+    return ps && ps->body && ps->body->rf_out_pos < ps->body->rf_out_len;
+}
 bool pin_stack_apply_drive(const PinStack *ps, const Athena *a, size_t *drive, size_t np) {
     if (!ps || !ps->body || !a || !drive || !np || !a->h.n) return false;
     struct PinBody *b = ps->body;

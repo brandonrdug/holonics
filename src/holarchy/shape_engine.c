@@ -314,16 +314,22 @@ static size_t pick_tok_sep_span(const size_t *buf, size_t len, size_t rsep) {
     return best; }
 /* Detect a ciphered/secondary rec_sep inside an unsplit buffer (e.g. S_256 block after ASCII block). */
 static bool discover_extra_rsep(ShapeEngine *se, ShapePlace *pl, bool eof) {
-    ShapeBody *b = se->body; size_t len = pl->len, min_len = eof ? (SH_FOUR * SH_THREE) : SH_BYTE, min_c = eof ? SH_TWO : SH_MIN_SUP;
-    if (len < min_len || b->n_extra_rsep >= SH_MAX_RSEPS) return false;
+    ShapeBody *b = se->body; size_t len = pl->len, min_len = eof ? (SH_FOUR * SH_THREE) : SH_BYTE;
+    bool small_eof = eof && len < (SH_BYTE >> 1);
+    size_t min_c = small_eof ? SH_TWO : SH_MIN_SUP, min_nl = small_eof ? SH_TWO : SH_EIGHT;
+    size_t call_lim = hold_product(hold_places(se->heard + 1), SH_BYTE << 1, "shape calls"); if (call_lim < (SH_RAW_CAP >> 1)) call_lim = SH_RAW_CAP >> 1;
+    if (len < min_len || b->n_extra_rsep >= SH_MAX_RSEPS || b->n_calls >= call_lim) return false;
     const size_t *buf = sh_pl_cbuf(pl); size_t scan = len < (SH_BYTE << 1) ? len : (SH_BYTE << 1); bool seof = eof && scan == len;
     if (buf_has_sym(buf, scan, b->rec_sep)) return false;
+    bool in_br[SH_BYTE] = {0}; size_t bo = NONE, bc = NONE;
+    ShapePlace tmp_pl = *pl; tmp_pl.len = scan;
+    find_br_mask(&tmp_pl, 1, in_br, &bo, &bc);
     size_t cnt[SH_BYTE] = {0}, sadj[SH_BYTE] = {0}, fpos[SH_BYTE], best = NONE, best_sc = 0, best_fp = 0, top1 = NONE, top2 = NONE;
     for (size_t i = 0; i < SH_BYTE; i++) fpos[i] = NONE;
     for (size_t i = 0; i < scan; i++) { size_t x = buf[i]; if (x >= SH_BYTE) continue; if (!cnt[x]++) fpos[x] = i; if (i && buf[i] == buf[i - 1]) sadj[x]++; }
     for (size_t x = 0; x < SH_BYTE; x++) if (cnt[x]) { if (top1 == NONE || cnt[x] > cnt[top1]) top2 = top1, top1 = x; else if (top2 == NONE || cnt[x] > cnt[top2]) top2 = x; }
     for (size_t s = 0; s < SH_BYTE; s++) {
-        if (sh_is_rsep(b, s) || cnt[s] < min_c || sadj[s] * SH_TWO >= cnt[s] || buf[0] == s || (eof && buf[len - 1] != s)) continue;
+        if (sh_is_rsep(b, s) || s == bo || s == bc || in_br[s] || cnt[s] < min_c || sadj[s] * SH_TWO >= cnt[s] || buf[0] == s || (small_eof && buf[len - 1] != s)) continue;
         bool ls[SH_BYTE] = {0}, rs[SH_BYTE] = {0}; size_t ld = 0, rd = 0, st = 0, nr = 0, ns = 0, nl = 0, min_lg = scan, max_g = 0;
         for (size_t i = 0; i <= scan; i++) {
             if (i < scan && buf[i] != s) continue;
@@ -333,14 +339,15 @@ static bool discover_extra_rsep(ShapeEngine *se, ShapePlace *pl, bool eof) {
                 if (i && buf[i - 1] != s && buf[i - 1] < SH_BYTE && !ls[buf[i - 1]]) ls[buf[i - 1]] = true, ld++;
                 if (i + 1 < scan && buf[i + 1] != s && buf[i + 1] < SH_BYTE && !rs[buf[i + 1]]) rs[buf[i + 1]] = true, rd++; }
             st = i + 1; }
-        if (nl < (eof ? min_c : SH_EIGHT) || ns * SH_TWO > nr || (ns && min_lg < SH_FOUR) || max_g > (min_lg << SH_THREE) || max_g > (SH_BYTE >> 1)) continue;
+        if (nl < min_nl || ns * SH_TWO > nr || (ns && min_lg < SH_FOUR) || max_g > (min_lg << SH_THREE) || max_g > (SH_BYTE >> 1)) continue;
         if (!ld || (cnt[s] >= SH_MIN_SUP && (!rd || ld + rd < SH_THREE))) continue;
         size_t cov = score_local_trig(b, buf, scan, s, s == top1 ? top2 : top1, seof); if (!cov) continue;
         size_t sc = cov * SH_SIXTEEN + (buf[len - 1] == s ? SH_EIGHT : 0) + (ld > SH_EIGHT ? SH_EIGHT : ld);
         if (sc > best_sc || (sc == best_sc && fpos[s] > best_fp)) best = s, best_sc = sc, best_fp = fpos[s]; }
     if (best == NONE) return false;
     size_t lt = pick_tok_sep_span(buf, scan, best), st = 0;
-    if (best != b->tok_sep) b->extra_rsep[b->n_extra_rsep++] = best;
+    size_t prior = (best < se->kinds && b->sym_cnt[best] > cnt[best]) ? b->sym_cnt[best] - cnt[best] : 0;
+    if (best != b->tok_sep && prior <= SH_FOUR) b->extra_rsep[b->n_extra_rsep++] = best;
     for (size_t i = 0; i < len; i++) if (buf[i] == best) {
         if (i > st) ingest_with_prev_tsep(se, pl, buf + st, i - st, best, lt); else pl_clear_prev(pl); st = i + 1; }
     if (st < len) memmove(sh_pl_buf(pl), buf + st, (len - st) * sizeof(size_t));
@@ -400,8 +407,8 @@ static size_t call_pair_min(const size_t *pcnt, const size_t *prev, size_t plen,
     return mn;
 }
 static void record_call_tsep(ShapeBody *b, size_t heard, const size_t *prev2, size_t p2len, const size_t *prev, size_t plen, const size_t *buf, size_t len, size_t rsep, size_t tsep_hint) {
-    size_t call_lim = hold_product(hold_places(heard + 1), SH_BYTE << SH_TWO, "shape calls");
-    if (call_lim < SH_RAW_CAP) call_lim = SH_RAW_CAP;
+    size_t call_lim = hold_product(hold_places(heard + 1), SH_BYTE << 1, "shape calls");
+    if (call_lim < (SH_RAW_CAP >> 1)) call_lim = SH_RAW_CAP >> 1;
     if (!len) return;
     b->calls_seen++;
     bool full = b->n_calls >= call_lim;
@@ -409,7 +416,7 @@ static void record_call_tsep(ShapeBody *b, size_t heard, const size_t *prev2, si
     size_t rare_thr = call_lim >> CHAR_BIT;
     if (rare_thr < (SH_BYTE >> SH_TWO)) rare_thr = SH_BYTE >> SH_TWO;
     size_t in_min = full ? call_pair_min(b->call_pair_cnt, prev, plen, buf, len) : 0;
-    bool rare_in = rsep != b->rec_sep || in_min < rare_thr;
+    bool rare_in = in_min < rare_thr;
     if (full && !rare_in) {
         size_t stride = (b->calls_seen / call_lim) + 1;
         if (b->calls_seen % stride) return;
@@ -420,15 +427,14 @@ static void record_call_tsep(ShapeBody *b, size_t heard, const size_t *prev2, si
             (!keep_p2 || sh_span_eq(b->calls[i].prev2_bytes, b->calls[i].prev2_len, prev2, p2len))) return;
     size_t tsep = (tsep_hint != NONE && tsep_hint != rsep && buf_has_sym(buf, len, tsep_hint)) ? tsep_hint : NONE;
     if (full) {
+        size_t lim_s = SH_BYTE >> SH_TWO;
+        if (!short_rec) return;
         size_t start = b->calls_seen % b->n_calls, vic = NONE, fb = NONE;
         for (size_t q = 0; q < b->n_calls; q++) {
             size_t i = (start + q) % b->n_calls;
-            if (b->calls[i].rec_sep != b->rec_sep) continue;
+            if (b->calls[i].len > lim_s && b->calls[i].rec_sep == b->rec_sep) { vic = i; break; }
             size_t vm = call_pair_min(b->call_pair_cnt, b->calls[i].prev_bytes, b->calls[i].prev_len, b->calls[i].bytes, b->calls[i].len);
-            if (vm < rare_thr) continue;
-            if (short_rec && b->calls[i].len > (SH_BYTE >> SH_TWO)) { vic = i; break; }
-            if (fb == NONE) fb = i;
-            if (!short_rec || vm > in_min) { vic = i; break; }
+            if (vm >= rare_thr && vm > (in_min << 1) && fb == NONE) fb = i;
         }
         if (vic == NONE) vic = fb;
         if (vic == NONE) return;
@@ -962,25 +968,25 @@ void shape_observe_tower(ShapeEngine *se, const PlanesTowerReport *tower, const 
     if (!se || !se->enabled || !se->body || !tower || !buf || !len || tower->otp_refused || !tower->n_cells || !tower->deg_q16) return;
     ShapeBody *b = se->body; ShapeCarrier *c = &b->carrier; size_t q16 = (size_t)1 << HOLD_FRACTION;
     if (tower->w_star == 1 || tower->i3_q16 || tower->w_star == SH_SIXTEEN) { size_t cap = SH_BYTE << SH_EIGHT; shape_observe_binary(se, buf, len < cap ? len : cap); }
-    if (tower->lfsr_deg && tower->lfsr_taps && (c->kind == CAR_NONE || c->kind == CAR_LFSR || q16 > c->hit_q16)) {
+    if (tower->w_star == 1 && tower->lfsr_deg && tower->lfsr_taps && (c->kind == CAR_NONE || c->kind == CAR_LFSR || q16 > c->hit_q16)) {
         free(c->vig_hist); *c = (ShapeCarrier){.kind = CAR_LFSR, .stride = tower->lfsr_deg, .aux = tower->lfsr_taps, .aux2 = tower->lfsr_rev, .hit_q16 = q16};
         se->settled = true; return;
     }
-    if (tower->ca_bytes && tower->ca_bytes < SPAN_PLACES && tower->ca_hit_q16 > (q16 >> 1) + (q16 >> SH_TWO) &&
+    if (tower->w_star == 1 && tower->ca_bytes && tower->ca_bytes < SPAN_PLACES && tower->ca_hit_q16 > (q16 >> 1) + (q16 >> SH_TWO) &&
         (c->kind == CAR_NONE || c->kind == CAR_CA || tower->ca_hit_q16 > c->hit_q16)) {
         size_t eh = sh_ca_edge_hit_q16(buf, len, tower->ca_bytes, tower->ca_table);
         free(c->vig_hist); *c = (ShapeCarrier){.kind = CAR_CA, .stride = tower->ca_bytes, .aux = tower->ca_table, .hit_q16 = tower->ca_hit_q16, .edge_hit_q16 = eh};
         se->settled = true; return;
     }
-    if (tower->pcm_mode && tower->pcm_hit_q16 > (q16 >> SH_TWO) &&
+    if (tower->w_star == SH_SIXTEEN && tower->pcm_mode && tower->pcm_hit_q16 > (q16 >> SH_TWO) &&
         (c->kind == CAR_NONE || c->kind == CAR_PCM16 || tower->pcm_hit_q16 > c->hit_q16)) {
         free(c->vig_hist); *c = (ShapeCarrier){.kind = CAR_PCM16, .stride = tower->pcm_lag, .aux = tower->pcm_mode, .err_q16 = tower->pcm_err, .hit_q16 = tower->pcm_hit_q16};
         se->settled = true; return;
     }
     size_t vig_g = 0;
     bool vig_ok = tower->vig_lag >= SH_TWO && tower->vig_lag <= (SPAN_PLACES >> 1) && tower->vig_hit_q16 &&
-                  sh_vig_mdl_gain(buf, len, tower->vig_lag, &vig_g) && vig_g > (q16 >> SH_TWO);
-    if (vig_ok && vig_g >= tower->arch8_hit_q16) {
+                  sh_vig_mdl_gain(buf, len, tower->vig_lag, &vig_g) && vig_g >= tower->deg_q16;
+    if (vig_ok) {
         size_t L = tower->vig_lag, lim = len < (SH_BYTE << SH_EIGHT) ? len : (SH_BYTE << SH_EIGHT);
         if (c->kind != CAR_VIG || c->vig_lag != L) {
             free(c->vig_hist); *c = (ShapeCarrier){.kind = CAR_VIG, .stride = L, .hit_q16 = vig_g, .vig_lag = L, .vig_hist = nought(L * SH_BYTE, sizeof *c->vig_hist)};
@@ -988,7 +994,7 @@ void shape_observe_tower(ShapeEngine *se, const PlanesTowerReport *tower, const 
         for (size_t i = 0; i < lim; i++) c->vig_hist[(i % L) * SH_BYTE + (size_t)buf[i]]++, c->vig_tot++;
         se->settled = true; return;
     }
-    if (tower->arch8_lag && tower->arch8_lag <= SPAN_PLACES && tower->arch8_hit_q16 > (q16 >> 1) && tower->arch_q16 >= tower->padic_q16 &&
+    if (tower->arch8_lag && tower->arch8_lag <= SPAN_PLACES && tower->arch8_hit_q16 >= tower->deg_q16 && tower->arch_q16 >= tower->padic_q16 &&
         (c->kind == CAR_NONE || c->kind == CAR_ARCH8 || tower->arch8_hit_q16 > c->hit_q16)) {
         free(c->vig_hist); *c = (ShapeCarrier){.kind = CAR_ARCH8, .stride = tower->arch8_lag, .err_q16 = tower->arch8_err, .hit_q16 = tower->arch8_hit_q16};
         se->settled = true; return;

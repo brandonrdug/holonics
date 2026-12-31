@@ -2560,14 +2560,15 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
         size_t last_ep_u = r->ep_len ? r->ep_units[r->ep_len - 1] : NONE;
         bool non_rest_sep = (at_sep && !unit_is_rest(h, L->runs.node[at].n)) ||
                             (at_idle && last_ep_u != NONE && unit_is_sep(h, last_ep_u) && !unit_is_rest(h, last_ep_u));
-        bool sharp_opp = sharp && (non_rest_sep || (((ResWide)(p0[peak_p] ? p0[peak_p] : 1) << 1) < (ResWide)(r->p_glob_first[peak_p] ? r->p_glob_first[peak_p] : 1)));
+        bool out_of_basin = ((ResWide)(p0[peak_p] ? p0[peak_p] : 1) << 1) < (ResWide)(r->p_glob_first[peak_p] ? r->p_glob_first[peak_p] : 1);
+        bool sharp_opp = sharp && out_of_basin;
         if (!sharp || sharp_opp) {
             size_t damp_m = res_heat_damp(r, MILL_MACRO_PIN, one_q);
-            if (macro_anc && non_rest_sep) {
+            if (macro_anc && non_rest_sep && out_of_basin) {
                 /* Out-of-basin interior-separator backoff (L46): when local separator p_base conflicts with locked macro basin p0,
-                 * smoothly back off to the basin's own word-start distribution with quadratic Millman meet beta = hm^2. */
+                 * smoothly back off to the basin's own word-start distribution with cubic Millman meet beta = hm^3. */
                 size_t hm = res_millman_meet_q16(p_base, p0, np, W);
-                if (hm < (one_q >> 1) || (hm < (one_q - (one_q >> RES_PAIR)) && p0[peak_p] < r->p_glob_first[peak_p])) {
+                if (hm < (one_q - (one_q >> RES_PAIR))) {
                     size_t beta = (size_t)(((ResWide)hm * hm) >> HOLD_FRACTION);
                     beta = (size_t)(((ResWide)beta * hm) >> HOLD_FRACTION);
                     size_t alpha = (size_t)(((ResWide)(one_q > beta ? one_q - beta : 0) * damp_m) >> HOLD_FRACTION);

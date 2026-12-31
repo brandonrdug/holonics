@@ -874,11 +874,15 @@ static bool eval_call_frame(const ShapeBody *b, const CallForest *cf, size_t fid
     EvalEnv env = {.p2 = p2, .p2l = p2l, .p1 = p1, .p1l = p1l};
     return eval_cf_env(b, cf, fid, buf, &env, mag_out, neg_out, ac_out); }
 static size_t rec_cluster_sig(const RawCallRec *rc, const bool *is_open, const bool *is_close, size_t K) {
-    bool has_br = false; size_t tok_s = rc->tok_sep == NONE ? 0 : rc->tok_sep + 1, n_sp = 0;
+    bool has_br = false, has_call_br = false; size_t tok_s = rc->tok_sep == NONE ? 0 : rc->tok_sep + 1, n_sp = 0;
     for (size_t i = 0; i < rc->len; i++) {
-        if (rc->bytes[i] < K && ((is_open && is_open[rc->bytes[i]]) || (is_close && is_close[rc->bytes[i]]))) has_br = true;
+        if (rc->bytes[i] < K && is_open && is_open[rc->bytes[i]]) {
+            has_br = true;
+            if (i > 0 && rc->bytes[i - 1] != rc->tok_sep && !is_open[rc->bytes[i - 1]]) has_call_br = true;
+        } else if (rc->bytes[i] < K && is_close && is_close[rc->bytes[i]]) has_br = true;
         if (rc->tok_sep != NONE && rc->bytes[i] == rc->tok_sep) n_sp++; }
-    return (rc->rec_sep << SH_SIXTEEN) ^ (tok_s << SH_EIGHT) ^ (rc->len >= (SH_SIXTEEN << 1) ? SH_EIGHT : 0) ^ (has_br ? SH_FOUR : 0) ^ (n_sp >= SH_EIGHT ? SH_TWO : (n_sp >= SH_THREE ? 1 : 0)); }
+    size_t br_bits = has_call_br ? (SH_FOUR | SH_SIXTEEN) : (has_br ? SH_FOUR : 0);
+    return (rc->rec_sep << SH_SIXTEEN) ^ (tok_s << SH_EIGHT) ^ (rc->len >= (SH_SIXTEEN << 1) ? SH_EIGHT : 0) ^ br_bits ^ (n_sp >= SH_EIGHT ? SH_TWO : (n_sp >= SH_THREE ? 1 : 0)); }
 static size_t try_div_mod_alpha(const ShapeBody *b, const CallForest *const *fs, const size_t *const *bufs, size_t n_ex, bool *is_mod) {
     if (n_ex < SH_MIN_CARRY_EQ) return NONE;
     for (size_t ai = 0; ai < b->n_alpha; ai++) {
@@ -1054,7 +1058,9 @@ void sh_discover_codec_laws(ShapeEngine *se, bool discover_bc) {
         if (!b->bc.codec[ci].settled) continue; const CodecEntry *ce = &b->bc.codec[ci]; CallForest *cfs = nought(nc, sizeof *cfs), *ncfs = nought(nc, sizeof *ncfs);
         const CallForest **ncfp = nought(nc, sizeof *ncfp); const size_t **bufp = nought(nc, sizeof *bufp), **nbufp = nought(nc, sizeof *nbufp); size_t nf = 0, nnf = 0;
         for (size_t i = 0; i < nc; i++) {
-            const RawCallRec *rc = &b->calls[i]; CallForest cf; if (!boundary_codec_parse_fixity(&b->bc, rc->prev_bytes, rc->prev_len, rc->bytes, rc->len, ci, &cf)) continue;
+            const RawCallRec *rc = &b->calls[i]; CallForest cf;
+            if (rc->rec_sep != ce->rec_sep || (!ce->has_paired_line && rc->tok_sep != ce->tok_sep)) continue;
+            if (!boundary_codec_parse_fixity(&b->bc, rc->prev_bytes, rc->prev_len, rc->bytes, rc->len, ci, &cf)) continue;
             if (cf.root == NONE || cf.frame[cf.root].n_args != SH_TWO || !cf.frame[cf.root].n_outs) continue;
             if (cf.frame[cf.root].arg_frame[0] != NONE || cf.frame[cf.root].arg_frame[1] != NONE) {
                 if (!ce->has_paired_line) ncfs[nnf] = cf, ncfp[nnf] = &ncfs[nnf], nbufp[nnf] = rc->bytes, nnf++; continue;
@@ -1096,7 +1102,7 @@ void sh_discover_codec_laws(ShapeEngine *se, bool discover_bc) {
         if (aid != NONE) push_codec_op(se, og->cid, og->onm, og->ol, aid, ord, ALU_ACTION, act, true, tbl, ord, og->no), og->bound = true; }
     for (size_t g = 0; g < nog; g++) free(ogs[g].onm), free(ogs[g].cfs), free(ogs[g].cfp), free(ogs[g].bufp); for (size_t i = 0; i < n_owned; i++) free(all_owned[i]);
     free(all_owned), free(ogs); induce_missing_ops(se);
-    if (discover_bc && (b->n_ops || b->n_defs) && b->bc.n_codecs > SH_EIGHT) {
+    if (discover_bc && (b->n_ops || b->n_defs)) {
         size_t remap[BC_MAX_CODECS], keep_n = 0;
         for (size_t ci = 0; ci < b->bc.n_codecs; ci++) {
             bool used_c = false;
@@ -1132,6 +1138,13 @@ static size_t tmpl_subtok(const size_t *buf, size_t len, size_t tok_sep, const b
     size_t n = 0, i = 0;
     while (i < len) {
         while (i < len && buf[i] == tok_sep) i++; if (i == len) break; if (n >= max_out) return NONE;
+        if (buf[i] < K && seps[buf[i]]) { out[n] = (ShSpan){i, 1}, is_sep[n++] = true, i++; continue; }
+        size_t st = i; while (i < len && buf[i] != tok_sep && !(buf[i] < K && seps[buf[i]])) i++; out[n] = (ShSpan){st, i - st}, is_sep[n++] = false; }
+    return n; }
+static size_t tmpl_subtok_pfx(const size_t *buf, size_t len, size_t tok_sep, const bool *seps, size_t K, ShSpan *out, bool *is_sep, size_t max_out) {
+    size_t n = 0, i = 0;
+    while (i < len && n < max_out) {
+        while (i < len && buf[i] == tok_sep) i++; if (i == len) break;
         if (buf[i] < K && seps[buf[i]]) { out[n] = (ShSpan){i, 1}, is_sep[n++] = true, i++; continue; }
         size_t st = i; while (i < len && buf[i] != tok_sep && !(buf[i] < K && seps[buf[i]])) i++; out[n] = (ShSpan){st, i - st}, is_sep[n++] = false; }
     return n; }
@@ -1327,11 +1340,11 @@ static bool compute_slot_pred(const ShapeEngine *se, const ShSchema *sc, size_t 
     }
     return false;
 }
-static size_t predict_codec_span(const ShapeEngine *se, ShapePlace *pl_cache, const size_t *p2, size_t p2l, const size_t *p1, size_t p1l, const span *pmask, const size_t *buf, size_t len, const span *smask, CutSRState *cut_out, bool *is_echo_out, size_t *op_idx_out) {
+static size_t predict_codec_span(const ShapeEngine *se, ShapePlace *pl_cache, const size_t *p2, size_t p2l, const size_t *p1, size_t p1l, const span *pmask, const size_t *buf, size_t len, const span *smask, bool allow_inc, CutSRState *cut_out, bool *is_echo_out, size_t *op_idx_out) {
     const ShapeBody *b = se->body; size_t cid = NONE, tid = NONE, tpos = NONE, roff = NONE;
     CutSRState st = cut_sr_classify_masked(&b->bc, p1, p1l, pmask, buf, len, smask, &cid, &tid, &tpos, &roff);
     if (cut_out) *cut_out = st;
-    if (st == CUT_INCOMPLETE && cid != NONE && cid < b->bc.n_codecs) {
+    if (allow_inc && st == CUT_INCOMPLETE && cid != NONE && cid < b->bc.n_codecs) {
         const CodecEntry *ce = &b->bc.codec[cid];
         if (ce->n_trig && ce->trig[0].len) {
             const TriggerSpan *tr = &ce->trig[0]; for (size_t p = tr->len - 1; p > 0; p--) if (len >= p && sh_span_eq(buf + len - p, p, tr->bytes, p)) return tr->bytes[p];
@@ -1363,7 +1376,7 @@ static size_t predict_codec_span(const ShapeEngine *se, ShapePlace *pl_cache, co
 static size_t predict_codec_call(const ShapeEngine *se, ShapePlace *pl, CutSRState *cut_out, bool *is_echo_out, size_t *op_idx_out) {
     const ShapeBody *b = se->body; if (!b->bc.n_codecs || !b->n_ops) return NONE;
     const size_t *buf = sh_pl_cbuf(pl); size_t len = pl->len;
-    size_t pred = predict_codec_span(se, pl, pl->prev2_buf, pl->prev2_len, pl->prev_buf, pl->prev_len, pl->prev_mask, buf, len, pl->sym_mask, cut_out, is_echo_out, op_idx_out);
+    size_t pred = predict_codec_span(se, pl, pl->prev2_buf, pl->prev2_len, pl->prev_buf, pl->prev_len, pl->prev_mask, buf, len, pl->sym_mask, true, cut_out, is_echo_out, op_idx_out);
     if (pred != NONE || !len) return pred;
     if (len <= SH_PLACE_BUF) {
         size_t tried_rt[BC_MAX_CODECS], n_tr = 0;
@@ -1380,7 +1393,7 @@ static size_t predict_codec_call(const ShapeEngine *se, ShapePlace *pl, CutSRSta
             if (dup) continue; tried_rt[n_tr++] = rt;
             size_t tmp[SH_PLACE_BUF], tl = 0; bool had = false;
             for (size_t i = 0; i < len; i++) { if (buf[i] == rt) had = true; else tmp[tl++] = buf[i]; }
-            if (had && tl) pred = predict_codec_span(se, NULL, pl->prev2_buf, pl->prev2_len, pl->prev_buf, pl->prev_len, pl->prev_mask, tmp, tl, pl->sym_mask, cut_out, is_echo_out, op_idx_out); }
+            if (had && tl) pred = predict_codec_span(se, NULL, pl->prev2_buf, pl->prev2_len, pl->prev_buf, pl->prev_len, pl->prev_mask, tmp, tl, pl->sym_mask, true, cut_out, is_echo_out, op_idx_out); }
     }
     if (pred != NONE || b->tok_sep == NONE) return pred;
     bool has_col = false; for (size_t c = 0; c < b->bc.n_codecs && !has_col; c++) if (b->bc.codec[c].settled && b->bc.codec[c].rec_sep == b->tok_sep) has_col = true;
@@ -1390,7 +1403,7 @@ static size_t predict_codec_call(const ShapeEngine *se, ShapePlace *pl, CutSRSta
     for (size_t i = len; i-- > 0;) if (buf[i] == b->tok_sep) { if (last == NONE) last = i; else { prev = i; break; } }
     if (last == NONE) return NONE;
     const size_t *p1 = prev == NONE ? buf : buf + prev + 1; size_t p1l = prev == NONE ? last : (last > prev + 1 ? last - prev - 1 : 0);
-    return predict_codec_span(se, NULL, NULL, 0, p1, p1l, NULL, buf + last + 1, len - last - 1, NULL, cut_out, is_echo_out, op_idx_out);
+    return predict_codec_span(se, NULL, NULL, 0, p1, p1l, NULL, buf + last + 1, len - last - 1, NULL, false, cut_out, is_echo_out, op_idx_out);
 }
 size_t sh_predict_next_sym(const ShapeEngine *se, size_t place_id, CutSRState *cut_out, bool *is_echo_out, size_t *op_idx_out) {
     if (cut_out) *cut_out = CUT_IDLE; if (is_echo_out) *is_echo_out = false; if (op_idx_out) *op_idx_out = NONE;
@@ -1404,9 +1417,12 @@ size_t sh_predict_next_sym(const ShapeEngine *se, size_t place_id, CutSRState *c
     }
     if (b->rec_sep != NONE && b->tok_sep != NONE && b->n_law_schemas && pl->len && f0 != NONE &&
         (b->schema_any_free_first || (f0 < b->law_first_cap && b->law_first_sym[f0]))) {
+        size_t max_t = 0; for (size_t li = 0; li < b->n_law_idx; li++) if (b->schema[b->law_idx[li]].n_toks > max_t) max_t = b->schema[b->law_idx[li]].n_toks;
+        size_t cap_t = max_t + SH_TWO; if (cap_t > SH_PLACE_BUF) cap_t = SH_PLACE_BUF;
         const size_t *buf = sh_pl_cbuf(pl); size_t len = pl->len, sp_cap = 0; bool trailing = buf[len - 1] == b->tok_sep; ShSpan sp_stk[SH_PLACE_BUF], ps_stk[SH_PLACE_BUF], *sp = sp_stk, *ps = ps_stk;
-        size_t nt = sh_split_tokens(buf, len, b->tok_sep, b->tok_sep, sp_stk, SH_PLACE_BUF); if (nt == NONE) sp = NULL, nt = sh_split_tokens_dyn(buf, len, b->tok_sep, b->tok_sep, &sp, &sp_cap), ps = nt ? nought(nt, sizeof *ps) : NULL;
-        if (nt) {
+        size_t nt = sh_split_tokens(buf, len, b->tok_sep, b->tok_sep, sp_stk, cap_t);
+        if (nt == NONE && max_t + 1 >= SH_PLACE_BUF) sp = NULL, nt = sh_split_tokens_dyn(buf, len, b->tok_sep, b->tok_sep, &sp, &sp_cap), ps = nt ? nought(nt, sizeof *ps) : NULL;
+        if (nt && nt != NONE) {
             size_t nc = trailing ? nt : nt - 1, plen = trailing ? 0 : sp[nc].len, out_stk[SH_PLACE_BUF]; const size_t *part = trailing ? NULL : buf + sp[nc].off;
             for (size_t li = 0; li < b->n_law_idx && pred == NONE; li++) {
                 const ShSchema *sc = &b->schema[b->law_idx[li]]; if (!sc->has_law || sc->first_pred_slot == NONE || nc < sc->first_pred_slot || nc > sc->n_toks) continue; bool match = true;
@@ -1424,8 +1440,10 @@ size_t sh_predict_next_sym(const ShapeEngine *se, size_t place_id, CutSRState *c
         if (sp != sp_stk) free(sp); if (ps != ps_stk) free(ps); }
     if (pred == NONE && b->n_tmpl && b->tmpl_sep && pl->len && f0 != NONE &&
         (b->tmpl_any_free_first || (f0 < SH_BYTE && (b->tmpl_first_mask[f0 / SPAN_PLACES] & ((span)1 << (f0 % SPAN_PLACES)))))) {
+        size_t max_p = 0; for (size_t ti = 0; ti < b->n_tmpl; ti++) if (b->tmpl[ti].n_pfx > max_p) max_p = b->tmpl[ti].n_pfx;
         const size_t *buf = sh_pl_cbuf(pl); ShSpan pa_stk[SH_PLACE_BUF], args_stk[SH_PLACE_BUF], *pa = pa_stk; bool ps_stk[SH_PLACE_BUF], *ps = ps_stk; size_t pa_cap = 0, out_stk[SH_PLACE_BUF];
-        size_t npa = tmpl_subtok(buf, pl->len, b->tok_sep, b->tmpl_sep, se->kinds, pa_stk, ps_stk, SH_PLACE_BUF); if (npa == NONE) pa = NULL, ps = NULL, npa = sh_tmpl_subtok_dyn(buf, pl->len, b->tok_sep, b->tmpl_sep, se->kinds, &pa, &ps, &pa_cap);
+        size_t npa = max_p <= SH_PLACE_BUF ? tmpl_subtok_pfx(buf, pl->len, b->tok_sep, b->tmpl_sep, se->kinds, pa_stk, ps_stk, max_p)
+                                           : (pa = NULL, ps = NULL, sh_tmpl_subtok_dyn(buf, pl->len, b->tok_sep, b->tmpl_sep, se->kinds, &pa, &ps, &pa_cap));
         for (size_t ti = 0; ti < b->n_tmpl && pred == NONE; ti++) {
             const TemplateLaw *tl = &b->tmpl[ti]; if (npa < tl->n_pfx) continue; ShSpan *args = tl->n_args <= SH_PLACE_BUF ? args_stk : nought(tl->n_args, sizeof *args); bool ok = true;
             for (size_t q = 0, ai = 0; q < tl->n_pfx && ok; q++) { if (tl->is_op[q]) continue; if (tl->is_arg[q]) { if (ps[q]) ok = false; else args[ai++] = pa[q]; continue; } ok = sh_span_eq(buf + pa[q].off, pa[q].len, tl->lit[q], tl->lit_len[q]); }

@@ -814,10 +814,13 @@ size_t athena_say(Athena *a) {
     bool live = a->h.asking && a->h.res.enabled && !a->pins_suppressed && !a->h.rollout_probe;
     if (live) {
         if (a->pins_reset_gen != a->h.res.reset_gen) pin_stack_reset(&a->live_pins), a->pins_reset_gen = a->h.res.reset_gen;
-        if (a->live_pins.chiral_open && a->h.res.live_ready && a->h.res.n_coarse_ops && a->h.n && a->h.lv[0].m.n_ports) {
+        bool pin_want = a->live_pins.chiral_open || pin_stack_has_rf(&a->live_pins) || (!a->live_pins.reply_syms && a->live_pins.body != NULL);
+        if (pin_want) resonance_ensure(&a->h);
+        if (pin_want && a->h.res.built && a->h.n && a->h.lv[0].m.n_ports) {
             size_t np = a->h.lv[0].m.n_ports, *drv = nought(np + 1, sizeof *drv), sym = NONE;
             if (holarchy_probe_drive(&a->h, drv, np + 1) == np && pin_stack_apply_drive(&a->live_pins, a, drv, np)) {
-                size_t py = simplex_pick_of(&a->h.lv[0].m, drv, np);
+                size_t py = 0;
+                for (size_t p = 1; p < np; p++) if (drv[p] > drv[py]) py = p;
                 sym = (py < np && drv[py]) ? a->h.lv[0].m.port_sym[py] : NONE;
             }
             free(drv);

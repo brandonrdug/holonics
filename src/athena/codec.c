@@ -218,6 +218,10 @@ static inline bool bc_mask_hit(const span a[BC_MASK_W], const span b[BC_MASK_W])
     span x = 0; for (size_t i = 0; i < BC_MASK_W; i++) x |= a[i] & b[i];
     return x != 0;
 }
+static inline bool bc_mask_has_all(const span have[BC_MASK_W], const span need[BC_MASK_W]) {
+    for (size_t i = 0; i < BC_MASK_W; i++) if ((have[i] & need[i]) != need[i]) return false;
+    return true;
+}
 static void bc_rebuild_masks(BoundaryCodec *bc) {
     memset(bc->all_mask, 0, sizeof bc->all_mask); bc->any_paired = bc->has_wide_cue = false;
     for (size_t c = 0; c < bc->n_codecs; c++) {
@@ -230,8 +234,17 @@ static void bc_rebuild_masks(BoundaryCodec *bc) {
             bc_mask_set(ce->paired_mask, ce->close_br, &bc->has_wide_cue);
             bc_mask_set(ce->paired_mask, ce->tok_sep, &bc->has_wide_cue);
         } else {
-            for (size_t t = 0; t < ce->n_trig; t++)
-                if (!ce->trig[t].paired_line && ce->trig[t].len) bc_mask_set(ce->trig_mask, ce->trig[t].bytes[0], &bc->has_wide_cue);
+            for (size_t t = 0; t < ce->n_trig; t++) {
+                TriggerSpan *tr = &ce->trig[t];
+                memset(tr->req_mask, 0, sizeof tr->req_mask);
+                if (tr->paired_line || !tr->len) continue;
+                size_t anchor = tr->bytes[0];
+                for (size_t k = 0; k < tr->len; k++) {
+                    bc_mask_set(tr->req_mask, tr->bytes[k], &bc->has_wide_cue);
+                    if (anchor == ce->tok_sep && tr->bytes[k] != ce->tok_sep) anchor = tr->bytes[k];
+                }
+                bc_mask_set(ce->trig_mask, anchor, &bc->has_wide_cue);
+            }
         }
         if (ce->open_br != NONE && ce->close_br != NONE) bc_mask_set(ce->inc_mask, ce->open_br, &bc->has_wide_cue);
         if (ce->fixity == FIX_INFIX) for (size_t x = 0; x < C_BYTE; x++) if (ce->is_op_sym[x]) bc_mask_set(ce->inc_mask, x, NULL);
@@ -529,17 +542,35 @@ CutSRState cut_sr_classify_masked(const BoundaryCodec *bc, const size_t *prev, s
     if (!bc || (!len && !plen)) return CUT_IDLE;
     bool use_sm = sym_mask && !bc->has_wide_cue, use_pm = prev_mask && !bc->has_wide_cue;
     if (use_sm && (!plen || !bc->any_paired) && !bc_mask_hit(sym_mask, bc->all_mask)) return CUT_STIM;
-    size_t best_c = NONE, best_t = NONE, best_p = NONE, best_l = 0;
+    size_t best_c = NONE, best_t = NONE, best_p = NONE, best_l = 0, best_spec = 0;
     if (!use_sm || bc_mask_hit(sym_mask, bc->all_mask)) for (size_t c = 0; c < bc->n_codecs; c++) {
         const CodecEntry *ce = &bc->codec[c]; if (!ce->settled || ce->has_paired_line) continue;
         if (use_sm && !bc_mask_hit(sym_mask, ce->trig_mask)) continue;
+        if (ce->rec_sep != NONE && ce->rec_sep != bc->primary_rec_sep && len > 1) {
+            bool has_rs = use_sm && ce->rec_sep < C_BYTE ? ((sym_mask[ce->rec_sep / SPAN_PLACES] & ((span)1 << (ce->rec_sep % SPAN_PLACES))) != 0) : true;
+            if (has_rs && bc_find(buf, len - 1, &ce->rec_sep, 1, 0) != NONE) continue;
+        }
         for (size_t t = 0; t < ce->n_trig; t++) {
             const TriggerSpan *tr = &ce->trig[t]; if (tr->paired_line || !tr->len || tr->len > len) continue;
+            if (use_sm && !bc_mask_has_all(sym_mask, tr->req_mask)) continue;
             size_t p = bc_find_top(buf, len, tr->bytes, tr->len, ce->open_br, ce->close_br, true); if (p == NONE || !p) continue;
-            if (ce->fixity == FIX_PREFIX && ce->open_br != NONE && ce->close_br != NONE && (bc_find(buf, p, &ce->open_br, 1, 0) == NONE || bc_find(buf, p, &ce->close_br, 1, 0) == NONE)) continue;
-            if (ce->fixity == FIX_REGISTER && ce->pipe_sep != NONE && bc_find(buf, p, &ce->pipe_sep, 1, 0) == NONE) continue;
-            if (ce->fixity == FIX_POSTFIX && ce->tok_sep != NONE && bc_find(buf, p, &ce->tok_sep, 1, 0) == NONE) continue;
-            if (tr->len > best_l) best_c = c, best_t = t, best_p = p, best_l = tr->len; }
+            size_t spec = 1;
+            if (ce->fixity == FIX_PREFIX && ce->open_br != NONE && ce->close_br != NONE) {
+                if (bc_find(buf, p, &ce->open_br, 1, 0) == NONE || bc_find(buf, p, &ce->close_br, 1, 0) == NONE) continue;
+                spec = C_FOUR;
+            } else if (ce->fixity == FIX_REGISTER && ce->pipe_sep != NONE) {
+                if (bc_find(buf, p, &ce->pipe_sep, 1, 0) == NONE) continue;
+                spec = C_FOUR;
+            } else if (ce->fixity == FIX_POSTFIX) {
+                if (ce->tok_sep != NONE && bc_find(buf, p, &ce->tok_sep, 1, 0) == NONE) continue;
+                spec = C_TWO;
+            } else if (ce->fixity == FIX_INFIX) {
+                bool has_op = !ce->n_op_syms;
+                for (size_t k = 1; k + 1 < p && !has_op; k++) if (buf[k] < C_BYTE && ce->is_op_sym[buf[k]]) has_op = true;
+                if (!has_op) continue;
+                spec = ce->n_op_syms ? C_THREE : 1;
+            }
+            if (tr->len > best_l || (tr->len == best_l && spec > best_spec)) best_c = c, best_t = t, best_p = p, best_l = tr->len, best_spec = spec; }
     }
     if (best_c != NONE) {
         const CodecEntry *be = &bc->codec[best_c]; size_t ro = best_p + best_l;
@@ -564,8 +595,23 @@ CutSRState cut_sr_classify_masked(const BoundaryCodec *bc, const size_t *prev, s
     for (size_t c = 0; c < bc->n_codecs; c++) {
         const CodecEntry *ce = &bc->codec[c]; if (!ce->settled) continue;
         if (use_sm && !bc_mask_hit(sym_mask, ce->inc_mask)) continue;
+        if (ce->rec_sep != NONE) {
+            if (use_sm && ce->rec_sep < C_BYTE) {
+                if (sym_mask[ce->rec_sep / SPAN_PLACES] & ((span)1 << (ce->rec_sep % SPAN_PLACES))) continue;
+            } else if (bc_find(buf, len, &ce->rec_sep, 1, 0) != NONE) continue;
+        }
         bool hit = (ce->open_br != NONE && ce->close_br != NONE && bc_find(buf, len, &ce->open_br, 1, 0) != NONE && bc_find(buf, len, &ce->close_br, 1, 0) != NONE);
-        if (!hit && ce->fixity == FIX_INFIX) for (size_t i = 1; i + 1 < len && !hit; i++) if (buf[i] < C_BYTE && ce->is_op_sym[buf[i]]) hit = true;
+        if (!hit && ce->fixity == FIX_INFIX && ce->n_arg_syms) {
+            bool ts_ok = ce->tok_sep != NONE ? (bc_find(buf, len, &ce->tok_sep, 1, 0) != NONE)
+                                             : (bc->primary_tok_sep == NONE || ce->rec_sep != bc->primary_rec_sep || bc_find(buf, len, &bc->primary_tok_sep, 1, 0) == NONE);
+            bool alpha_ok = ts_ok;
+            for (size_t i = 0; i < len && alpha_ok; i++) {
+                size_t x = buf[i];
+                if (x >= C_BYTE) { alpha_ok = false; break; }
+                if (!ce->is_arg_sym[x] && !ce->is_op_sym[x] && x != ce->tok_sep && x != ce->open_br && x != ce->close_br) alpha_ok = false;
+            }
+            if (alpha_ok) for (size_t i = 1; i + 1 < len && !hit; i++) if (buf[i] < C_BYTE && ce->is_op_sym[buf[i]]) hit = true;
+        }
         if (hit && (inc_c == NONE || ce->n_records > inc_n)) inc_c = c, inc_n = ce->n_records; }
     if (inc_c != NONE) { if (cout) *cout = inc_c; if (tout) *tout = 0; return CUT_INCOMPLETE; }
     return CUT_STIM; }
