@@ -112,7 +112,7 @@ static size_t unit_of(const Holarchy *h, Level *L, size_t at) {
     if (L->runs.node[at].n == NONE || L->runs.node[at].n == UNIT_SEEN_ONCE) {
         if (!h->asking && L->n_unit_gone) { /* a unit let go named again (never in a frozen question) */
             size_t u = L->unit_gone[--L->n_unit_gone];
-            if (CHECKED && above && !h->lv[k + 1].quotient_ports && !above->laid.card && simplex_port_holders(above, u)) refuse("a unit's number named again while the level above holds it");
+            if (CHECKED && above && (!h->lv[k + 1].quotient_ports || k >= HOLARCHY_PAIR) && !above->laid.card && simplex_port_holders(above, u)) refuse("a unit's number named again while the level above holds it");
             L->unit_node[u] = at, L->runs.node[at].n = u;
             return u;
         }
@@ -897,7 +897,7 @@ static void runs_part(void *ctx, size_t core, size_t from, size_t to) { /* each 
     }
 }
 
-static bool run_ends(const Holarchy *h, size_t k, const Level *L, const Run *r, size_t sym, size_t most);
+static bool run_ends(const Holarchy *h, size_t k, const Level *L, size_t pl, const Run *r, size_t sym, size_t most);
 
 static void ends_part(void *ctx, size_t core, size_t from, size_t to) { /* whether each place's run ends, found on every core and
                                                                          * held where the places that closed go (cut[i], at or past
@@ -905,7 +905,7 @@ static void ends_part(void *ctx, size_t core, size_t from, size_t to) { /* wheth
     Moment *m = ctx;
     (void)core;
     size_t k = (size_t)(m->L - m->h->lv);
-    for (size_t i = from; i < to; i++) m->L->cut[i] = run_ends(m->h, k, m->L, &m->L->places[m->place[i]], m->sym[i], m->L->out[i].most);
+    for (size_t i = from; i < to; i++) m->L->cut[i] = run_ends(m->h, k, m->L, m->place[i], &m->L->places[m->place[i]], m->sym[i], m->L->out[i].most);
 }
 
 static inline bool skip_bulk_lend(const Holarchy *h) {
@@ -924,7 +924,7 @@ static void ends_counts_part(void *ctx, size_t core, size_t from, size_t to) { /
     for (size_t i = from; i < to; i++) {
         size_t pl = m->place[i], sy = m->sym[i];
         Run *r = &m->L->places[pl];
-        bool end = run_ends(h, 0, m->L, r, sy, m->L->out[i].most);
+        bool end = run_ends(h, 0, m->L, pl, r, sy, m->L->out[i].most);
         if (!end) {
             if (fused) {
                 size_t f = runs_find(&m->L->runs, r->at, sy);
@@ -1319,15 +1319,57 @@ static void refresh_quot_stats(Holarchy *h, size_t s1_replay_steps) {
     qs->q_l1_l2_tpow_pm = (size_t)(((unsigned __int128)quot_tpow_q16(s1, s2, s1_replay_steps) * mil) >> HOLD_FRACTION);
 }
 
-static void lv2_quot_reset(Level *L2) {
-    level_free_uw(L2);
-    simplex_free(&L2->m), runs_free(&L2->runs);
-    free(L2->unit_node), free(L2->unit_gone), free(L2->unit_wait), free(L2->places), free(L2->out), free(L2->cut), free(L2->begun);
-    level_init(L2);
-    L2->runs.flat_root = true, L2->m.forgets = true, L2->quotient_ports = true;
+static void lv_quot_prepare(Holarchy *h, size_t k) {
+    Level *L = &h->lv[k];
+    level_free_uw(L), simplex_free(&L->m), runs_free(&L->runs);
+    free(L->unit_node), free(L->unit_gone), free(L->unit_wait), free(L->places), free(L->out), free(L->cut), free(L->begun);
+    level_init(L);
+    L->runs.flat_root = true, L->m.forgets = true, L->quotient_ports = true;
+    L->m.unified = h->lv[0].m.unified, L->m.inflect_bin = h->lv[0].m.inflect_bin;
+    L->m.deep_most = h->lv[1].m.deep_most, L->m.crew = h->hold.crew;
+    size_t np = h->lv[1].n_places;
+    if (np) {
+        L->places_cap = room_past(np), L->places = nought(L->places_cap, sizeof *L->places), L->n_places = np;
+        simplex_enter(&L->m, np - 1), simplex_enter(&L->m, h->here);
+    }
 }
 
-/* Rebuild the multi-facet CosetAtlas v4, dynamic ScopeTable, and quotient-compound lv[2]. */
+static size_t scope_step_m(Holarchy *h, size_t u, size_t cid, size_t nc, size_t dm, bool learn) {
+    size_t portal_idx = NONE, ssym = cid;
+    if (scope_table_step(h, u, cid, nc, &ssym, &portal_idx, true)) {
+        simplex_reset_wave(&h->scope_m);
+        size_t st = h->scope_tab.len > dm ? h->scope_tab.len - dm : 0;
+        for (size_t q = st; q + 1 < h->scope_tab.len; q++) {
+            size_t bs = h->scope_tab.buf[q];
+            if (bs < h->scope_m.port_of_len && h->scope_m.port_of[bs] != NONE) (void)simplex_heed(&h->scope_m, bs);
+        }
+    }
+    if (learn) simplex_step(&h->scope_m, ssym);
+    else if (ssym < h->scope_m.port_of_len && h->scope_m.port_of[ssym] != NONE) (void)simplex_heed(&h->scope_m, ssym);
+    return portal_idx;
+}
+
+static void lv3_step_unit(Holarchy *h, size_t u2, bool is_rest, bool learn) {
+    if (h->n <= LEND_HDR || !h->lv[LEND_HDR].quotient_ports || h->lv[LEND_HDR].m.laid.card) return;
+    Level *L3 = &h->lv[LEND_HDR];
+    if (!learn) {
+        if (u2 < L3->m.port_of_len && L3->m.port_of[u2] != NONE) (void)simplex_heed(&L3->m, u2);
+        return;
+    }
+    size_t m3 = L3->m.n_ports ? simplex_most(&L3->m) : 0;
+    simplex_step(&L3->m, u2);
+    if (L3->at && (m3 < L3->held - (L3->held >> 1) || (is_rest && L3->runs.node[L3->at].parent))) {
+        size_t prev_u3 = L3->n_units;
+        (void)unit_of(h, L3, L3->at);
+        if (L3->n_units > prev_u3) resonance_record_deposit(h, MILL_L0_UPPER);
+        L3->cuts++, L3->at = 0;
+    }
+    size_t nxt3 = runs_find(&L3->runs, L3->at, u2);
+    L3->at = nxt3 != NONE ? nxt3 : runs_child(&L3->runs, L3->at, u2, NONE);
+    L3->held = m3;
+}
+
+/* Rebuild the multi-facet CosetAtlas v4, dynamic ScopeTable, and quotient-compound lv[2]/lv[3]. */
 size_t holarchy_rebuild_cosets(Holarchy *h, const CosetModalFeed *modal) {
     holarchy_flush_upper(h);
     if (!h || h->n < 1 + 1) return 0;
@@ -1339,40 +1381,26 @@ size_t holarchy_rebuild_cosets(Holarchy *h, const CosetModalFeed *modal) {
     simplex_free(&h->scope_m), simplex_init(&h->scope_m, NULL);
     holarchy_scope_free(&h->scope_tab);
     h->scope_tab.last_portal_idx = NONE, h->scope_tab.next_scope_id = 1;
-    q_lit_reset(h);
-    h->coset_last = h->coset_prev = NONE;
-    h->coset_escape = false;
+    q_lit_reset(h), h->coset_last = h->coset_prev = NONE, h->coset_escape = false;
     if (nc > 1) {
         size_t dm = hold_places(nc) + HOLARCHY_PAIR;
         h->coset_m.deep_most = h->scope_m.deep_most = dm;
-        bool use_q = h->res.enabled;
-        if (use_q && h->n == HOLARCHY_PAIR && !h->lv[0].m.laid.card)
-            (void)holarchy_grow_level(h);
-        bool laid2 = false;
-        Card *card2 = NULL;
+        bool use_q = h->res.enabled, laid2 = false, laid3 = false;
+        if (use_q && h->n == HOLARCHY_PAIR && !h->lv[0].m.laid.card) (void)holarchy_grow_level(h);
+        Card *card2 = NULL, *card3 = NULL;
         if (h->n > HOLARCHY_PAIR) {
-            laid2 = h->lv[HOLARCHY_PAIR].m.laid.card != NULL;
-            card2 = laid2 ? h->lv[HOLARCHY_PAIR].m.laid.parent_card : NULL;
+            laid2 = h->lv[HOLARCHY_PAIR].m.laid.card != NULL, card2 = laid2 ? h->lv[HOLARCHY_PAIR].m.laid.parent_card : NULL;
             if (laid2) simplex_lay(&h->lv[HOLARCHY_PAIR].m, NULL);
-            if (use_q) {
-                lv2_quot_reset(&h->lv[HOLARCHY_PAIR]);
-                h->lv[HOLARCHY_PAIR].m.unified = h->lv[0].m.unified;
-                h->lv[HOLARCHY_PAIR].m.inflect_bin = h->lv[0].m.inflect_bin;
-                h->lv[HOLARCHY_PAIR].m.deep_most = h->lv[1].m.deep_most;
-                h->lv[HOLARCHY_PAIR].m.crew = h->hold.crew;
-                size_t np = h->lv[1].n_places;
-                if (np) {
-                    h->lv[HOLARCHY_PAIR].places_cap = room_past(np);
-                    h->lv[HOLARCHY_PAIR].places = nought(h->lv[HOLARCHY_PAIR].places_cap, sizeof *h->lv[HOLARCHY_PAIR].places);
-                    h->lv[HOLARCHY_PAIR].n_places = np;
-                    simplex_enter(&h->lv[HOLARCHY_PAIR].m, np - 1);
-                    simplex_enter(&h->lv[HOLARCHY_PAIR].m, h->here);
-                }
-            } else {
-                h->lv[HOLARCHY_PAIR].quotient_ports = false;
-            }
+            if (use_q) lv_quot_prepare(h, HOLARCHY_PAIR);
+            else h->lv[HOLARCHY_PAIR].quotient_ports = false;
         }
-        for (size_t k = HOLARCHY_PAIR + 1; k < h->n; k++) h->lv[k].quotient_ports = use_q;
+        if (h->n > LEND_HDR) {
+            laid3 = h->lv[LEND_HDR].m.laid.card != NULL, card3 = laid3 ? h->lv[LEND_HDR].m.laid.parent_card : NULL;
+            if (laid3) simplex_lay(&h->lv[LEND_HDR].m, NULL);
+            if (use_q) lv_quot_prepare(h, LEND_HDR);
+            else h->lv[LEND_HDR].quotient_ports = false;
+        }
+        for (size_t k = LEND_HDR + 1; k < h->n; k++) h->lv[k].quotient_ports = use_q;
 
         const Hold *t = &h->hold;
         size_t n_pl = t->n_place > t->here ? t->n_place : t->here + 1, raw_tot = 0;
@@ -1383,12 +1411,14 @@ size_t holarchy_rebuild_cosets(Holarchy *h, const CosetModalFeed *modal) {
         if (p_stride > n_pl) p_stride = 1;
         size_t steps = 0, raw_replayed = 0;
         bool seed_lv2 = use_q && h->n > HOLARCHY_PAIR && !h->lv[HOLARCHY_PAIR].m.laid.card;
+        bool seed_lv3 = seed_lv2 && h->n > LEND_HDR && !h->lv[LEND_HDR].m.laid.card;
         for (size_t p = 0; p < n_pl && steps < step_cap; p += p_stride) {
             size_t len = p == t->here ? t->n_seq : t->place[p].n;
             const size_t *seq = p == t->here ? t->seq : t->place[p].seq;
             if (!len) continue;
             simplex_reset_wave(&h->coset_m), simplex_reset_wave(&h->scope_m);
             if (seed_lv2) simplex_reset_wave(&h->lv[HOLARCHY_PAIR].m), h->lv[HOLARCHY_PAIR].at = 0, h->lv[HOLARCHY_PAIR].held = 0;
+            if (seed_lv3) simplex_reset_wave(&h->lv[LEND_HDR].m), h->lv[LEND_HDR].at = 0, h->lv[LEND_HDR].held = 0;
             h->scope_tab.len = h->scope_tab.depth = 0, h->scope_tab.audit_pending = false;
             rel_frame_reset_live(&h->res.frame);
             for (size_t i = 0; i < len && steps < step_cap; i++) {
@@ -1399,43 +1429,32 @@ size_t holarchy_rebuild_cosets(Holarchy *h, const CosetModalFeed *modal) {
                 if (cid == NONE) continue;
                 simplex_step(&h->coset_m, cid), steps++;
                 rel_frame_seed_unit(h, u, cid, true);
-                size_t portal_idx = NONE;
-                if (h->delim_role) {
-                    size_t ssym = cid;
-                    if (scope_table_step(h, u, cid, nc, &ssym, &portal_idx, true)) {
-                        simplex_reset_wave(&h->scope_m);
-                        size_t st = h->scope_tab.len > dm ? h->scope_tab.len - dm : 0;
-                        for (size_t q = st; q + 1 < h->scope_tab.len; q++) {
-                            size_t bs = h->scope_tab.buf[q];
-                            if (bs < h->scope_m.port_of_len && h->scope_m.port_of[bs] != NONE)
-                                (void)simplex_heed(&h->scope_m, bs);
-                        }
-                    }
-                    simplex_step(&h->scope_m, ssym);
-                }
+                size_t portal_idx = h->delim_role ? scope_step_m(h, u, cid, nc, dm, true) : NONE;
                 if (seed_lv2) {
                     size_t qsym = holarchy_quot_sym_intern(h, u, portal_idx);
                     if (qsym != NONE) {
                         Level *L2 = &h->lv[HOLARCHY_PAIR];
                         size_t most = L2->m.n_ports ? simplex_most(&L2->m) : 0;
+                        bool is_r = (coset_cf_of(&h->cosets, u) & CF_CUT_REST) != 0;
                         simplex_step(&L2->m, qsym);
-                        if (L2->at && ((coset_cf_of(&h->cosets, u) & CF_CUT_REST) || most < L2->held - (L2->held >> 1))) {
-                            size_t prev_u2 = L2->n_units;
-                            (void)unit_of(h, L2, L2->at);
+                        if (L2->at && (is_r || most < L2->held - (L2->held >> 1))) {
+                            size_t prev_u2 = L2->n_units, u2 = unit_of(h, L2, L2->at);
                             if (L2->n_units > prev_u2) resonance_record_deposit(h, MILL_L0_UPPER);
                             L2->cuts++, L2->at = 0;
+                            if (seed_lv3) lv3_step_unit(h, u2, is_r, true);
                         }
                         size_t nxt = runs_find(&L2->runs, L2->at, qsym);
-                        L2->at = nxt != NONE ? nxt : runs_child(&L2->runs, L2->at, qsym, NONE);
-                        L2->held = most;
+                        L2->at = nxt != NONE ? nxt : runs_child(&L2->runs, L2->at, qsym, NONE), L2->held = most;
                     }
                 }
             }
         }
         simplex_reset_wave(&h->coset_m), simplex_reset_wave(&h->scope_m);
         if (seed_lv2) simplex_reset_wave(&h->lv[HOLARCHY_PAIR].m), h->lv[HOLARCHY_PAIR].at = 0, h->lv[HOLARCHY_PAIR].held = 0;
+        if (seed_lv3) simplex_reset_wave(&h->lv[LEND_HDR].m), h->lv[LEND_HDR].at = 0, h->lv[LEND_HDR].held = 0;
         h->scope_tab.len = h->scope_tab.depth = 0, h->scope_tab.audit_pending = false, h->q_ctx_len = 0;
         if (laid2 && card2) simplex_lay(&h->lv[HOLARCHY_PAIR].m, card2);
+        if (laid3 && card3) simplex_lay(&h->lv[LEND_HDR].m, card3);
         rel_frame_reset_live(&h->res.frame);
         h->coset_escape = true;
         refresh_quot_stats(h, raw_replayed);
@@ -1443,7 +1462,7 @@ size_t holarchy_rebuild_cosets(Holarchy *h, const CosetModalFeed *modal) {
     return nc;
 }
 
-/* Advance the quotient coset Simplex, live ScopeTable (fixed simplex_heed!), and lv[2] quotient stream. */
+/* Advance the quotient coset Simplex, live ScopeTable, and lv[2]/lv[3] quotient stream. */
 static void coset_step_unit(Holarchy *h, size_t u) {
     if (h->cosets.n_cosets <= 1 || h->coset_m.n_ports <= 1) return;
     size_t sp = space_unit(h);
@@ -1455,36 +1474,31 @@ static void coset_step_unit(Holarchy *h, size_t u) {
         size_t pu = seq[i - 1];
         if (pu != sp && pu != u) lctx[nl++] = pu;
     }
-    if (nl == HOLARCHY_PAIR) {
-        size_t tmp = lctx[0];
-        lctx[0] = lctx[1], lctx[1] = tmp;
-    }
+    if (nl == HOLARCHY_PAIR) { size_t tmp = lctx[0]; lctx[0] = lctx[1], lctx[1] = tmp; }
     size_t cid = coset_assign_phase_online(&h->cosets, u, lctx, nl, NULL, 0, NULL, 0);
     if (cid != NONE && cid < h->coset_m.port_of_len && h->coset_m.port_of[cid] != NONE) {
         (void)simplex_heed(&h->coset_m, cid);
         h->coset_prev = h->coset_last, h->coset_last = cid;
-        size_t portal_idx = NONE;
-        if (h->scope_m.n_ports > 1 && !h->scope_m.laid.card) {
-            size_t ssym = cid;
-            if (scope_table_step(h, u, cid, h->cosets.n_cosets, &ssym, &portal_idx, true)) {
-                simplex_reset_wave(&h->scope_m);
-                size_t dm = h->scope_m.deep_most ? h->scope_m.deep_most : CHAR_BIT;
-                size_t st = h->scope_tab.len > dm ? h->scope_tab.len - dm : 0;
-                for (size_t q = st; q + 1 < h->scope_tab.len; q++) {
-                    size_t bs = h->scope_tab.buf[q];
-                    if (bs < h->scope_m.port_of_len && h->scope_m.port_of[bs] != NONE)
-                        (void)simplex_heed(&h->scope_m, bs);
-                }
-            }
-            if (ssym < h->scope_m.port_of_len && h->scope_m.port_of[ssym] != NONE)
-                (void)simplex_heed(&h->scope_m, ssym);
-        }
+        size_t dm = h->scope_m.deep_most ? h->scope_m.deep_most : CHAR_BIT;
+        size_t portal_idx = (h->scope_m.n_ports > 1 && !h->scope_m.laid.card)
+                          ? scope_step_m(h, u, cid, h->cosets.n_cosets, dm, false) : NONE;
         if (h->n > HOLARCHY_PAIR && h->lv[HOLARCHY_PAIR].quotient_ports && !h->lv[HOLARCHY_PAIR].m.laid.card) {
+            Level *L2 = &h->lv[HOLARCHY_PAIR];
             size_t qsym = holarchy_quot_sym(h, u, portal_idx);
             if (qsym != NONE) {
                 q_ctx_push(h, qsym);
-                if (qsym < h->lv[HOLARCHY_PAIR].m.port_of_len && h->lv[HOLARCHY_PAIR].m.port_of[qsym] != NONE)
-                    (void)simplex_heed(&h->lv[HOLARCHY_PAIR].m, qsym);
+                size_t most = L2->m.n_ports ? simplex_most(&L2->m) : 0;
+                bool is_r = (coset_cf_of(&h->cosets, u) & CF_CUT_REST) != 0, learn = !h->asking && !h->rollout_probe;
+                if (qsym < L2->m.port_of_len && L2->m.port_of[qsym] != NONE) (void)simplex_heed(&L2->m, qsym);
+                if (L2->at && (is_r || most < L2->held - (L2->held >> 1))) {
+                    size_t u2 = learn ? unit_of(h, L2, L2->at) : L2->runs.node[L2->at].n;
+                    if (learn) L2->cuts++;
+                    L2->at = 0;
+                    if (u2 != NONE && u2 < L2->n_units) lv3_step_unit(h, u2, is_r, learn);
+                }
+                size_t nxt = runs_find(&L2->runs, L2->at, qsym);
+                L2->at = nxt != NONE ? nxt : (learn ? runs_child(&L2->runs, L2->at, qsym, NONE) : 0);
+                L2->held = most;
             }
         }
     }
@@ -1628,14 +1642,18 @@ static void cut_taken(Holarchy *h) {
  * of what the last wave held). */
 static bool turned(const Holarchy *h, size_t sym) { return h->turn_period && sym - h->turn_first < h->turn_kinds; } /* of the band */
 
-static bool run_ends(const Holarchy *h, size_t k, const Level *L, const Run *r, size_t sym, size_t most) {
+static inline bool reg_lane_is_binary(const Registers *r, size_t place) {
+    return r && r->ext_lane_binary && place < r->ext_lane_binary_n && r->ext_lane_binary[place];
+}
+
+static bool run_ends(const Holarchy *h, size_t k, const Level *L, size_t pl, const Run *r, size_t sym, size_t most) {
     if (!r->at) return false;
     size_t last = L->runs.node[r->at].sym;
     if (!k && (turned(h, sym) || turned(h, last))) /* the turned band: a unit at each carry of the first ring, and where the band
                                                      * begins or ends, known from the place alone */
         return turned(h, sym) != turned(h, last) || r->turned % h->turn_period == 0 || (h->masked && h->many && r->held < r->prev - (r->prev >> 1));
         /* masked too: and inside a ring's turn where the certainty halved a symbol before, known as the moment begins */
-    if (!k && sym < h->n_cut0 && last < h->n_cut0 && h->cut0[sym] && h->cut0[last])
+    if (!k && !reg_lane_is_binary(h->binder, pl) && sym < h->n_cut0 && last < h->n_cut0 && h->cut0[sym] && h->cut0[last])
         return h->cut0[sym] == CUT_SEP || h->cut0[last] == CUT_SEP;
     if (!k && h->masked && h->many) return r->held < r->prev - (r->prev >> 1); /* masked: the certainty halved a symbol before */
     if (k == 1 && h->n_cut0) {
@@ -1840,11 +1858,12 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
             else h->heard0_hi = true;
             if (cur_safe && !(s < h->n_cut0 && (h->cut0[s] || turned(h, s)))) cur_safe = false, h->cut0_safe = false;
         }
-        if (apart && !h->masked && !cur_safe) {
+        if (apart && !h->masked && (!cur_safe || (h->binder && h->binder->ext_lane_binary))) {
             for (size_t i = 0; i < n && apart; i++) {
                 const Run *r = &L->places[place[i]];
                 size_t last = r->at ? L->runs.node[r->at].sym : NONE;
-                apart = !r->at || (sym[i] < h->n_cut0 && last < h->n_cut0 && h->cut0[sym[i]] && h->cut0[last]) || turned(h, sym[i]) || turned(h, last);
+                bool bin_l = reg_lane_is_binary(h->binder, place[i]);
+                apart = !r->at || (!bin_l && sym[i] < h->n_cut0 && last < h->n_cut0 && h->cut0[sym[i]] && h->cut0[last]) || turned(h, sym[i]) || turned(h, last);
             }
         }
     }
@@ -2119,7 +2138,7 @@ static void runs_compact(Holarchy *h, size_t k, size_t keep) {
     size_t *bin_of = nought(n, sizeof *bin_of), bins[SPAN_PLACES + 1 + 1] = {0};
     pin[0] = true, pin[L->at] = true;
     for (size_t p = 0; p < L->n_places; p++) pin[L->places[p].at] = true;
-    if (k+1 < h->n && !h->lv[k+1].quotient_ports) {
+    if (k+1 < h->n && (!h->lv[k+1].quotient_ports || k >= HOLARCHY_PAIR)) {
         /* An edge in a retained spelling is a reference even without
          * a context holding its port. This includes unfinished runs. */
         const Runs *above = &h->lv[k+1].runs;
@@ -2371,22 +2390,15 @@ void holarchy_close(Holarchy *h) {
     moment_ended(h, was);
 }
 
-static size_t saying_step(Holarchy *h, Choice *choice) {
-    Simplex *m = &h->lv[0].m;
-    if (!m->n_ports) return NONE;
-    size_t was = moment_begun(h, h->here), here = h->here;
-    /* A run inside a completed turn can predict its own continuation,
-     * but has no measurement at the turn boundary. The whole turn
-     * has observed both transitions, including a further turn. */
-    if (h->n > 1 && !(h->turn_read && *h->turn_read)) { /* what level 1 lends her place, as when she hears */
+static void wave_prep(Holarchy *h, Simplex *m, size_t here) {
+    if (h->n > 1 && !(h->turn_read && *h->turn_read)) {
         Scratch *sc = &h->scratch[0];
         sc->n_out = 0, lend_down(h, sc, &h->places[here], 0);
         for (size_t at = 0, *r; at < sc->n_out; at += (r[1 + 1] << 1) + LEND_HDR)
             r = sc->out + at, simplex_lend(m, r[1], r + LEND_HDR, r + LEND_HDR + r[1 + 1], r[1 + 1]);
     }
     m->entry_limit = false, m->entry_room = 0;
-    h->saying = true, knowers_tell(h, true, false), h->saying = false;
-    m->future = NULL;
+    h->saying = true, knowers_tell(h, true, false), h->saying = false, m->future = NULL;
     if (h->forbids) {
         size_t n = m->port_of_len, one = (size_t)1 << HOLD_FRACTION;
         bool any = false;
@@ -2394,15 +2406,23 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
         for (size_t x = 0; x < n; x++) h->forbid[x] = h->forbids(h->forbids_of, x), any |= h->forbid[x] < one;
         m->forbid = any ? h->forbid : NULL, m->n_forbid = any ? n : 0;
     }
-    if (h->res.enabled) m->region = NULL, m->local = NULL, m->bridge = resonance_apply, m->bridge_self = h;
-    else m->bridge = NULL, m->bridge_self = NULL;
+    m->region = NULL, m->local = NULL;
+    m->bridge = h->res.enabled ? resonance_apply : NULL, m->bridge_self = h->res.enabled ? h : NULL;
+}
+
+static void wave_clear(Simplex *m) {
+    m->bridge = NULL, m->bridge_self = NULL, m->future = NULL, m->local = NULL;
+    m->waiting = NULL, m->region = NULL, m->forbid = NULL;
+    m->n_forbid = m->accept = m->spell_port = m->spell_time = 0, m->entry_limit = false;
+}
+
+static size_t saying_step(Holarchy *h, Choice *choice) {
+    Simplex *m = &h->lv[0].m;
+    if (!m->n_ports) return NONE;
+    size_t was = moment_begun(h, h->here), here = h->here;
+    wave_prep(h, m, here);
     size_t said = choice ? simplex_clamp(m,choice) : simplex_step(m,NONE), most = m->most_flow, sym = said;
-    m->bridge = NULL, m->bridge_self = NULL;
-    m->future = m->local = NULL, m->waiting = NULL;
-    m->region = NULL, m->accept = 0;
-    m->forbid = NULL, m->n_forbid = 0;
-    m->entry_limit = false;
-    m->spell_port = m->spell_time = 0;
+    wave_clear(m);
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].follow(h->knower[i].self, said);
     cut_taken(h);
     for (size_t k = 0; k < h->n; k++) { /* each level's run moves on; where it ends its unit closes and goes up */
@@ -2413,7 +2433,7 @@ static size_t saying_step(Holarchy *h, Choice *choice) {
             r->held = most;
             break;
         }
-        if (run_ends(h, k, L, r, sym, most)) {
+        if (run_ends(h, k, L, here, r, sym, most)) {
             unit = unit_of(h, L, r->at), r->at = 0;
             if (!k) {
                 coset_step_unit(h, unit);
@@ -2459,31 +2479,9 @@ size_t holarchy_probe_drive(Holarchy *h, size_t *drive_out, size_t cap) {
     Card *card = m->laid.parent_card;
     if (card) holarchy_lay(h, NULL);
     size_t was = moment_begun(h, h->here), here = h->here;
-    if (h->n > 1 && !(h->turn_read && *h->turn_read)) {
-        Scratch *sc = &h->scratch[0];
-        sc->n_out = 0, lend_down(h, sc, &h->places[here], 0);
-        for (size_t at = 0, *r; at < sc->n_out; at += (r[1 + 1] << 1) + LEND_HDR)
-            r = sc->out + at, simplex_lend(m, r[1], r + LEND_HDR, r + LEND_HDR + r[1 + 1], r[1 + 1]);
-    }
-    m->entry_limit = false, m->entry_room = 0;
-    h->saying = true, knowers_tell(h, true, false), h->saying = false;
-    m->future = NULL;
-    if (h->forbids) {
-        size_t n = m->port_of_len, one = (size_t)1 << HOLD_FRACTION;
-        bool any = false;
-        h->forbid = room_for(h->forbid, &h->forbid_cap, n + 1, sizeof *h->forbid);
-        for (size_t x = 0; x < n; x++) h->forbid[x] = h->forbids(h->forbids_of, x), any |= h->forbid[x] < one;
-        m->forbid = any ? h->forbid : NULL, m->n_forbid = any ? n : 0;
-    }
-    if (h->res.enabled) m->region = NULL, m->local = NULL, m->bridge = resonance_apply, m->bridge_self = h;
-    else m->bridge = NULL, m->bridge_self = NULL;
+    wave_prep(h, m, here);
     size_t got = simplex_probe_drive(m, drive_out, cap);
-    m->bridge = NULL, m->bridge_self = NULL;
-    m->future = m->local = NULL, m->waiting = NULL;
-    m->region = NULL, m->accept = 0;
-    m->forbid = NULL, m->n_forbid = 0;
-    m->entry_limit = false;
-    m->spell_port = m->spell_time = 0;
+    wave_clear(m);
     for (size_t j = 0; j < m->n_lent; j++)
         m->lent[j].len = 0, m->lent[j].total = 0, m->lent[j].held = 0, m->lent[j].escape = false;
     m->n_told = 0;
@@ -2642,33 +2640,36 @@ static Reach *reach_at(Registers *r, size_t k) {
 
 static void passage_rest(Reach *g) { g->apart = false; }
 
-void holarchy_partition(Holarchy *h, size_t lanes) {
-    holarchy_flush_upper(h);
-    crossing_free(&h->crossing);
-    hold_partition(&h->hold, lanes);
-    h->prompt_at = h->n_wrote = h->wrote_from = 0;
-    h->last_unit = NONE, h->say_began = h->writing = false, h->said_class = NONE;
+static void holarchy_clear_here(Holarchy *h) {
+    h->prompt_at = h->n_wrote = h->wrote_from = 0, h->last_unit = NONE, h->say_began = h->writing = false, h->said_class = NONE;
     simplex_reset_wave(&h->coset_m), simplex_reset_wave(&h->scope_m), h->coset_last = h->coset_prev = NONE;
     h->scope_tab.len = h->scope_tab.depth = 0, h->scope_tab.audit_pending = false, h->q_ctx_len = 0;
     resonance_reset(&h->res);
     for (size_t i = 0; i < h->n_lending; i++) lending_clear(h->lending + i);
+}
+
+static void holarchy_clear_all(Holarchy *h, bool enter0) {
+    holarchy_clear_here(h);
     for (size_t k = 0; k < h->n_places; k++) {
-        Lendings *p = h->places + k;
-        p->prompt_at = 0;
-        for (size_t i = 0; i < p->n_lending; i++) lending_clear(p->lending + i);
+        h->places[k].prompt_at = 0;
+        for (size_t i = 0; i < h->places[k].n_lending; i++) lending_clear(h->places[k].lending + i);
     }
     for (size_t k = 0; k < h->n; k++) {
         Level *l = h->lv + k;
         simplex_partition(&l->m);
+        if (enter0) simplex_enter(&l->m, 0);
         l->at = l->held = l->prev = l->turned = 0;
         for (size_t p = 0; p < l->n_places; p++) l->places[p] = (Run){.heard = l->places[p].heard};
     }
     Registers *r = h->binder;
-    if (r)
-        for (size_t p = 0; p < r->n_reach; p++) {
-            Reach *g = r->reach + p;
-            passage_rest(g), g->y1 = g->y2 = NONE;
-        }
+    if (r) {
+        if (enter0) r->here = 0;
+        for (size_t p = 0; p < r->n_reach; p++) passage_rest(r->reach + p), r->reach[p].y1 = r->reach[p].y2 = NONE;
+    }
+}
+
+void holarchy_partition(Holarchy *h, size_t lanes) {
+    holarchy_flush_upper(h), crossing_free(&h->crossing), hold_partition(&h->hold, lanes), holarchy_clear_all(h, false);
 }
 
 void holarchy_retire_places(Holarchy *h, const size_t *places, size_t n, size_t live_lanes, bool learn) {
@@ -2686,24 +2687,13 @@ void holarchy_retire_places(Holarchy *h, const size_t *places, size_t n, size_t 
     }
     for (size_t i = 0; i < n; i++) {
         size_t pl = places[i];
-        if (pl == h->here) {
-            h->prompt_at = h->n_wrote = h->wrote_from = 0;
-            h->last_unit = NONE, h->say_began = h->writing = false, h->said_class = NONE;
-            simplex_reset_wave(&h->coset_m), simplex_reset_wave(&h->scope_m), h->coset_last = h->coset_prev = NONE;
-            h->scope_tab.len = h->scope_tab.depth = 0, h->scope_tab.audit_pending = false, h->q_ctx_len = 0;
-            resonance_reset(&h->res);
-            for (size_t j = 0; j < h->n_lending; j++) lending_clear(h->lending + j);
-        }
+        if (pl == h->here) holarchy_clear_here(h);
         if (pl < h->n_places) {
-            Lendings *p = h->places + pl;
-            p->prompt_at = 0;
-            for (size_t j = 0; j < p->n_lending; j++) lending_clear(p->lending + j);
+            h->places[pl].prompt_at = 0;
+            for (size_t j = 0; j < h->places[pl].n_lending; j++) lending_clear(h->places[pl].lending + j);
         }
         hold_retire_place(&h->hold, pl, live_lanes);
-        if (h->binder && pl < h->binder->n_reach) {
-            Reach *g = h->binder->reach + pl;
-            passage_rest(g), g->y1 = g->y2 = NONE;
-        }
+        if (h->binder && pl < h->binder->n_reach) passage_rest(h->binder->reach + pl), h->binder->reach[pl].y1 = h->binder->reach[pl].y2 = NONE;
     }
     (void)learn;
 }
@@ -2711,33 +2701,7 @@ void holarchy_retire_places(Holarchy *h, const size_t *places, size_t n, size_t 
 void holarchy_adapt_places(Holarchy *h, size_t old_lanes, size_t new_lanes) {
     holarchy_flush_upper(h);
     if (!new_lanes) new_lanes = 1;
-    crossing_free(&h->crossing);
-    hold_adapt_places(&h->hold, old_lanes, new_lanes);
-    h->here = 0, h->prompt_at = h->n_wrote = h->wrote_from = 0;
-    h->last_unit = NONE, h->say_began = h->writing = false, h->said_class = NONE;
-    simplex_reset_wave(&h->coset_m), simplex_reset_wave(&h->scope_m), h->coset_last = h->coset_prev = NONE;
-    h->scope_tab.len = h->scope_tab.depth = 0, h->scope_tab.audit_pending = false, h->q_ctx_len = 0;
-    resonance_reset(&h->res);
-    for (size_t i = 0; i < h->n_lending; i++) lending_clear(h->lending + i);
-    for (size_t k = 0; k < h->n_places; k++) {
-        Lendings *p = h->places + k;
-        p->prompt_at = 0;
-        for (size_t i = 0; i < p->n_lending; i++) lending_clear(p->lending + i);
-    }
-    for (size_t k = 0; k < h->n; k++) {
-        Level *l = h->lv + k;
-        simplex_partition(&l->m), simplex_enter(&l->m, 0);
-        l->at = l->held = l->prev = l->turned = 0;
-        for (size_t p = 0; p < l->n_places; p++) l->places[p] = (Run){.heard = l->places[p].heard};
-    }
-    Registers *r = h->binder;
-    if (r) {
-        r->here = 0;
-        for (size_t p = 0; p < r->n_reach; p++) {
-            Reach *g = r->reach + p;
-            passage_rest(g), g->y1 = g->y2 = NONE;
-        }
-    }
+    crossing_free(&h->crossing), hold_adapt_places(&h->hold, old_lanes, new_lanes), h->here = 0, holarchy_clear_all(h, true);
 }
 
 typedef unsigned __int128 wide;
@@ -2844,62 +2808,73 @@ static bool sep_word_edge_veto(const Registers *r, const bool *sep, size_t b, si
     return false;
 }
 
+static inline size_t reg_stat_heard(const Registers *r) { return r->stat_heard ? r->stat_heard : r->heard; }
+
 static bool two_sided_ok(const Registers *r, size_t b, size_t space) {
-    size_t K = r->kinds, visits = r->count[b];
+    size_t K = r->kinds, visits = r->count[b], sh = reg_stat_heard(r);
     if (!visits || sym_interior_veto(r, b, space)) return false;
     size_t contacts = r->pair[b * K + space] + r->pair[space * K + b];
-    if ((wide)(contacts + hold_places(visits)) * r->heard >= ((wide)visits * r->count[space] << 1)) return true;
+    if ((wide)(contacts + hold_places(visits)) * sh >= ((wide)visits * r->count[space] << 1)) return true;
     wide asym = 0, tot = 0;
     lr_asym(r, b, &asym, &tot);
     if (dir_branch_ok(r, b, space, asym, tot)) return true;
     if ((asym << 1) <= tot) return false;
     size_t bb = r->pair[b * K + b];
-    return (wide)bb * r->heard >= ((wide)visits * visits << 1) &&
-           (wide)(contacts + (bb << 1) + hold_places(visits)) * r->heard >= ((wide)visits * r->count[space] << 1);
+    return (wide)bb * sh >= ((wide)visits * visits << 1) &&
+           (wide)(contacts + (bb << 1) + hold_places(visits)) * sh >= ((wide)visits * r->count[space] << 1);
 }
 
 static bool sep_vetoed_in(const Registers *r, const size_t *tri_sp, const bool *sep, size_t b, size_t space, size_t *in_out, size_t *all_out) {
     size_t K = r->kinds;
-    wide in = 0, all = 0;
-    for (size_t x = 0; x < K; x++) {
-        if (sep[x]) continue;
-        wide c = (wide)r->pair[b * K + x] + tri_sp[b * K + x];
-        all += c, in += r->pair[space * K + x] ? c : 0;
+    if (!r->two_sided) {
+        wide in = 0, all = 0;
+        for (size_t x = 0; x < K; x++) {
+            if (sep[x]) continue;
+            wide c = (wide)r->pair[b * K + x] + tri_sp[b * K + x];
+            all += c, in += r->pair[space * K + x] ? c : 0;
+        }
+        if (in_out) *in_out = (size_t)in;
+        if (all_out) *all_out = (size_t)all;
+        return all && in << 1 < all;
     }
-    if (in_out) *in_out = (size_t)in;
+    size_t sh = reg_stat_heard(r);
+    wide base_w = sh ? (((wide)r->count[space] << HOLD_FRACTION) / sh) : 0, in_w = 0, all = 0;
+    for (size_t x = 0; x < K; x++) {
+        if (sep[x] || !r->count[x]) continue;
+        wide c = (wide)r->pair[b * K + x] + tri_sp[b * K + x];
+        if (!c) continue;
+        all += c, in_w += c * (((wide)r->pair[space * K + x] << HOLD_FRACTION) / r->count[x]);
+    }
+    if (in_out) *in_out = base_w ? (size_t)(in_w / base_w) : 0;
     if (all_out) *all_out = (size_t)all;
-    return all && in << 1 < all;
+    return all && base_w && in_w < all * base_w;
 }
 
 static bool bracket_boundary_ok(const Registers *r, const size_t *tri_sp, const bool *sep, size_t b, size_t space) {
     if (sym_interior_veto(r, b, space) || sep_word_edge_veto(r, sep, b, space)) return false;
-    wide asym = 0, tot = 0;
-    lr_asym(r, b, &asym, &tot);
-    if (dir_branch_ok(r, b, space, asym, tot)) return true;
     size_t K = r->kinds;
     if (is_bracket(r, b, 1)) {
         size_t in = 0, all = 0;
         if (sep_vetoed_in(r, tri_sp, sep, b, space, &in, &all)) return false;
         return all ? true : r->pair[space * K + b] != 0;
     }
-    wide in = 0, all = 0;
+    size_t sh = reg_stat_heard(r);
+    wide base_w = sh ? (((wide)r->count[space] << HOLD_FRACTION) / sh) : 0, in_w = 0, all = 0;
     for (size_t x = 0; x < K; x++) {
-        if (sep[x]) continue;
+        if (sep[x] || !r->count[x]) continue;
         wide c = (wide)r->pair[x * K + b] + tri_sp[x * K + b];
-        all += c, in += r->pair[x * K + space] ? c : 0;
+        if (!c) continue;
+        all += c, in_w += c * (((wide)r->pair[x * K + space] << HOLD_FRACTION) / r->count[x]);
     }
-    if (all && in << 1 < all) return false;
+    if (all && base_w && in_w < all * base_w) return false;
     return all ? true : r->pair[b * K + space] != 0;
 }
 
-static bool bilateral_space_ok(const Registers *r, size_t b) {
+static size_t bilateral_fan(const Registers *r, size_t b) {
     size_t K = r->kinds, bwd = 0, fwd = 0, need = hold_places(r->seen);
-    if (!r->count[b] || need <= 1) return false;
-    for (size_t x = 0; x < K; x++) {
-        if (x == b) continue;
-        bwd += r->pair[x * K + b] != 0, fwd += r->pair[b * K + x] != 0;
-    }
-    return bwd >= need && fwd >= need;
+    if (!r->count[b] || need <= 1) return 0;
+    for (size_t x = 0; x < K; x++) if (x != b) bwd += r->pair[x * K + b] != 0, fwd += r->pair[b * K + x] != 0;
+    return bwd >= need && fwd >= need ? bwd * fwd : 0;
 }
 
 static void build_tri_sp(const Registers *r, size_t space, size_t *tri_sp) {
@@ -2945,15 +2920,17 @@ static void cut_of(Registers *r, bool *sep, bool *rest, size_t *space) {
     bool *seps = nought(K, sizeof *seps);
     for (size_t b = 0; b < K; b++) sep[b] = rest[b] = false;
     for (size_t k = 0; k < best_k; k++) sep[order[k]] = true;
-    for (size_t b = 0; b < K; b++) if (r->count[b] && (is_bracket(r, b, 1) || is_bracket(r, b, HOLARCHY_PAIR) || is_rest(r, b))) sep[b] = true;
+    for (size_t b = 0; b < K; b++) if (r->count[b] && (is_rest(r, b) || (!r->two_sided && (is_bracket(r, b, 1) || is_bracket(r, b, HOLARCHY_PAIR))))) sep[b] = true;
     *space = NONE;
     for (size_t b = 0; b < K; b++)
         if (sep[b] && !is_bracket(r, b, 1) && !is_bracket(r, b, HOLARCHY_PAIR) && !is_rest(r, b) && (*space == NONE || r->count[b] > r->count[*space])) *space = b;
     if (r->two_sided) {
         size_t dom = NONE;
         for (size_t b = 0; b < K; b++) if (r->count[b] && !is_rest(r, b) && (dom == NONE || r->count[b] > r->count[dom])) dom = b;
-        if (dom != NONE && !sep[dom] && bilateral_space_ok(r, dom)) {
-            if (*space == NONE || !bilateral_space_ok(r, *space)) sep[dom] = true, *space = dom;
+        size_t dom_fan = dom != NONE && !sep[dom] ? bilateral_fan(r, dom) : 0;
+        if (dom_fan) {
+            size_t sp_fan = *space != NONE ? bilateral_fan(r, *space) : 0;
+            if (!sp_fan || dom_fan > (sp_fan << 1)) sep[dom] = true, *space = dom;
             else if (r->count[dom] > (r->count[*space] << 1)) {
                 size_t base_c = units_cost(r, sep, places);
                 sep[dom] = true;
@@ -2985,9 +2962,12 @@ static void cut_of(Registers *r, bool *sep, bool *rest, size_t *space) {
                 if (sep_word_edge_veto(r, sep, b, *space) || (!caller_rest && sym_interior_veto(r, b, *space))) sep[b] = rest[b] = false;
                 continue;
             }
-            if (is_bracket(r, b, 1) || is_bracket(r, b, HOLARCHY_PAIR)) { if (!bracket_boundary_ok(r, tri_sp, sep, b, *space)) sep[b] = false; }
-            else if (!two_sided_ok(r, b, *space) || sep_word_edge_veto(r, sep, b, *space)) sep[b] = false;
+            if (!is_bracket(r, b, 1) && !is_bracket(r, b, HOLARCHY_PAIR) &&
+                (!two_sided_ok(r, b, *space) || sep_word_edge_veto(r, sep, b, *space))) sep[b] = false;
         }
+        for (size_t b = 0; b < K; b++)
+            if (r->count[b] && b != *space && !rest[b] && (is_bracket(r, b, 1) || is_bracket(r, b, HOLARCHY_PAIR)))
+                sep[b] = bracket_boundary_ok(r, tri_sp, sep, b, *space);
         any = false;
         for (size_t b = 0; b < K; b++) any |= rest[b];
         size_t *scnt = nought(K, sizeof *scnt), base_cost = units_cost(r, sep, places);
@@ -3111,8 +3091,10 @@ static void text_kept(Registers *r, Reach *g, size_t pl, size_t sym) {
     }
 }
 
-static inline bool reg_lane_is_binary(const Registers *r, size_t place) {
-    return r->ext_lane_binary && place < r->ext_lane_binary_n && r->ext_lane_binary[place];
+static inline bool reg_frozen(const Registers *r) {
+    size_t lo = (size_t)1 << (CHAR_BIT + CHAR_BIT + HOLARCHY_PAIR);
+    return r->h && r->h->bulk_stream && r->any_agreed && r->space != NONE &&
+           r->heard >= lo && (r->settled || r->heard >= (lo << HOLARCHY_PAIR));
 }
 
 static void reg_check_wants(Registers *r) {
@@ -3131,7 +3113,7 @@ static void bound_hear(Registers *r, size_t sym, bool learn) {
     size_t K = r->kinds;
     if (g->y1 != NONE) r->pair[g->y1 * K + sym]++;
     if (!r->seen_sym[sym]) r->seen_sym[sym] = true, r->seen++;
-    r->count[sym]++, r->heard++, r->laminar_fast++, r->laminar_total++;
+    r->count[sym]++, r->heard++, r->stat_heard++, r->laminar_fast++, r->laminar_total++;
     g->y2 = g->y1, g->y1 = sym, g->apart = false;
     text_kept(r, g, r->here, sym);
     reg_check_wants(r);
@@ -3146,10 +3128,7 @@ static void registers_snap(Registers *r, size_t n) {
 static void registers_hear_at(void *self, size_t n, const size_t *place, const size_t *sym, size_t from, size_t to) {
     Registers *r = self;
     (void)n;
-    if (!r->snap_count) return;
-    if ((r->settled || r->heard >= ((size_t)1 << (CHAR_BIT + CHAR_BIT + HOLARCHY_PAIR + 1))) &&
-        r->any_agreed && r->space != NONE && r->h && r->h->bulk_stream &&
-        r->heard >= ((size_t)1 << (CHAR_BIT + CHAR_BIT + HOLARCHY_PAIR))) return;
+    if (!r->snap_count || reg_frozen(r)) return;
     size_t K = r->kinds;
     bool batch = (to - from) > 1 && K <= ((size_t)1 << CHAR_BIT);
     size_t lcnt[(size_t)1 << CHAR_BIT] = {0}, lpair_k[BOUND_CACHE_SZ], lpair_v[BOUND_CACHE_SZ] = {0};
@@ -3205,7 +3184,7 @@ static void registers_hear_rest(void *self, size_t sym) {
     }
     if (r->here < r->n_reach && r->reach[r->here].laminar_done) {
         Reach *g = &r->reach[r->here];
-        g->laminar_done = false, r->heard++, r->laminar_fast++, r->laminar_total++;
+        g->laminar_done = false, r->heard++, r->stat_heard++, r->laminar_fast++, r->laminar_total++;
         text_kept(r, g, r->here, sym);
         reg_check_wants(r);
         return;
@@ -3215,12 +3194,9 @@ static void registers_hear_rest(void *self, size_t sym) {
 
 static void registers_hear_rest_all(void *self, size_t n, const size_t *place, const size_t *sym) {
     Registers *r = self;
-    if ((r->settled || r->heard >= ((size_t)1 << (CHAR_BIT + CHAR_BIT + HOLARCHY_PAIR + 1))) &&
-        r->any_agreed && r->space != NONE && r->h && r->h->bulk_stream &&
-        r->heard >= ((size_t)1 << (CHAR_BIT + CHAR_BIT + HOLARCHY_PAIR))) {
+    if (reg_frozen(r)) {
         r->heard += n, r->laminar_fast += n, r->laminar_total += n;
         if (n) r->here = place[n - 1];
-        reg_check_wants(r);
         return;
     }
     for (size_t i = 0; i < n; i++) {
@@ -3232,7 +3208,7 @@ static void registers_hear_rest_all(void *self, size_t n, const size_t *place, c
         }
         if (pl < r->n_reach && r->reach[pl].laminar_done) {
             Reach *g = &r->reach[pl];
-            g->laminar_done = false, r->heard++, r->laminar_fast++, r->laminar_total++;
+            g->laminar_done = false, r->heard++, r->stat_heard++, r->laminar_fast++, r->laminar_total++;
             text_kept(r, g, pl, sym[i]);
             reg_check_wants(r);
             continue;
@@ -3340,7 +3316,7 @@ static size_t *get_sz_packed(FILE *f, size_t *n) {
     return a;
 }
 static void put_sparse_units(FILE *f, const size_t *a, size_t n) {
-    size_t live = 0;
+    size_t live = 0, q = 0;
     bool ok = n < PACK_SEEN;
     for (size_t i = 0; i < n; i++) if (a[i]) { live++; if (!fits_pack(a[i])) ok = false; }
     put_n(f, live);
@@ -3349,16 +3325,12 @@ static void put_sparse_units(FILE *f, const size_t *a, size_t n) {
     put(f, &w, 1);
     if (ok) {
         word *b = nought(live << 1, sizeof *b);
-        size_t q = 0;
         for (size_t i = 0; i < n; i++) if (a[i]) b[q++] = (word)i, b[q++] = to_pack(a[i]);
-        put(f, b, hold_product(live << 1, sizeof *b, "unit nodes saved"));
-        free(b);
+        put(f, b, hold_product(live << 1, sizeof *b, "unit nodes saved")), free(b);
     } else {
         size_t *b = nought(live << 1, sizeof *b);
-        size_t q = 0;
         for (size_t i = 0; i < n; i++) if (a[i]) b[q++] = i, b[q++] = a[i];
-        put(f, b, hold_product(live << 1, sizeof *b, "unit nodes saved"));
-        free(b);
+        put(f, b, hold_product(live << 1, sizeof *b, "unit nodes saved")), free(b);
     }
 }
 static void get_sparse_units(FILE *f, size_t *a, size_t n) {
@@ -3367,25 +3339,16 @@ static void get_sparse_units(FILE *f, size_t *a, size_t n) {
     if (!live) return;
     unsigned char w = 0;
     get(f, &w, 1);
-    if (w == sizeof(word)) {
-        word *b = nought(live << 1, sizeof *b);
-        get(f, b, hold_product(live << 1, sizeof *b, "unit nodes loaded"));
-        for (size_t i = 0; i < live; i++) {
-            size_t u = b[i << 1];
-            if (u >= n) refuse("a unit past its level");
-            a[u] = from_pack(b[(i << 1) + 1]);
-        }
-        free(b);
-    } else if (w == sizeof(size_t)) {
-        size_t *b = nought(live << 1, sizeof *b);
-        get(f, b, hold_product(live << 1, sizeof *b, "unit nodes loaded"));
-        for (size_t i = 0; i < live; i++) {
-            size_t u = b[i << 1];
-            if (u >= n) refuse("a unit past its level");
-            a[u] = b[(i << 1) + 1];
-        }
-        free(b);
-    } else refuse("an unknown unit width");
+    if (w != sizeof(word) && w != sizeof(size_t)) refuse("an unknown unit width");
+    void *raw = nought(live << 1, w);
+    get(f, raw, hold_product(live << 1, w, "unit nodes loaded"));
+    for (size_t i = 0; i < live; i++) {
+        size_t u = w == sizeof(word) ? ((word *)raw)[i << 1] : ((size_t *)raw)[i << 1];
+        size_t v = w == sizeof(word) ? from_pack(((word *)raw)[(i << 1) + 1]) : ((size_t *)raw)[(i << 1) + 1];
+        if (u >= n) refuse("a unit past its level");
+        a[u] = v;
+    }
+    free(raw);
 }
 static void put_delta_gone(FILE *f, const size_t *a, size_t n) {
     enum : size_t { VB = CHAR_BIT - 1, VH = (size_t)1 << VB, VL = VH - 1 };
@@ -3583,7 +3546,7 @@ bool holarchy_reap_dead_ports(Holarchy *h) {
     bool trimmed = false;
     for (size_t k = 1; k < h->n; k++) {
         const Level *below = &h->lv[k - 1];
-        if (h->lv[k].quotient_ports || !below->n_units || !h->lv[k].m.n_ports || h->lv[k].m.laid.card) continue;
+        if ((h->lv[k].quotient_ports && k == HOLARCHY_PAIR) || !below->n_units || !h->lv[k].m.n_ports || h->lv[k].m.laid.card) continue;
         bool *dead = nought(below->n_units, sizeof *dead);
         bool any_dead = false;
         for (size_t u = 0; u < below->n_units; u++) if (!below->unit_node[u]) dead[u] = true, any_dead = true;
@@ -3783,6 +3746,7 @@ void holarchy_registers_io(Io *io, Registers *r) {
         io_bytes(io, r->sep, (K << HOLARCHY_PAIR) * sizeof *r->sep);
         io_fixed(io, &r->said, K, sizeof *r->said), io_bytes(io, r->agreed, K * sizeof *r->agreed);
     }
+    if (!io->out) { r->stat_heard = 0; if (room) for (size_t b = 0; b < K; b++) r->stat_heard += r->count[b]; }
     size_t *word[] = {&r->heard, &r->seen, &r->next_check, &r->stride, &r->kept, &r->space, &r->was_space, &r->reads, &r->here, &r->cut_k};
     for (size_t i = 0; i < sizeof word / sizeof *word; i++) io_size(io, word[i]);
     bool *truth[] = {&r->settled, &r->wants, &r->any, &r->was_any, &r->any_agreed, &r->cut_short};

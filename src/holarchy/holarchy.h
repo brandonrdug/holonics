@@ -334,7 +334,7 @@ typedef struct Registers {
     Holarchy *h;
     size_t kinds;              /* set by the caller: the symbols bound are those below it (nought: none bound) */
     size_t *pair, *count;      /* the binder's own counts of each pair of symbols heard in a row at a place, and of each */
-    size_t heard, seen, next_check; /* symbols heard, kinds seen, monotonic doubling cut-check threshold */
+    size_t heard, stat_heard, seen, next_check; /* symbols heard, counted in stats, kinds seen, doubling cut-check threshold */
     size_t stride, kept;       /* the places whose text is kept (every stride-th), and the symbols kept in all */
     bool settled, wants;       /* two cuts have agreed; a cut is to be read as the moment ends */
     bool *sep, *rest, *was_sep, *was_rest; /* by symbol: the separators and the rests, and the last cut's */
