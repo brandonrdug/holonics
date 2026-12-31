@@ -353,8 +353,10 @@ void athena_hear_begin(Athena *a, HearSession *hs, const unsigned char *buf, siz
     size_t deep = hold_places(hold_sum(a->st.heard, work_bytes ? work_bytes : 1, "what she has heard"));
     size_t min_ep = hold_product(deep, deep, "a share"), used = min_ep ? work_bytes / min_ep : places;
     hs->used = used < places ? (used ? used : 1) : places;
-    if (work_bytes && !bare && a->st.calibrated && a->st.heard && (hs->used > 1 || a->st.n_place > 1) && !a->load_from)
-        steps_separate(&a->st), holarchy_partition(h, places);
+    if (work_bytes && !bare && a->st.calibrated && a->st.heard && (hs->used > 1 || a->st.n_place > 1) && !a->load_from) {
+        size_t part_lanes = h->hold.live_lanes && h->hold.live_lanes < places ? h->hold.live_lanes : (hs->used ? hs->used : 1);
+        steps_separate(&a->st), holarchy_partition(h, part_lanes), h->hold.live_lanes = part_lanes;
+    }
     if (sight) { size_t bk = (a->organs.codec_bytes[CODEC_SENSORY] || hs->cspans.sensory_bytes) ? a->rings.kinds : 0; h->lv[0].m.banded = a->cs.banded = bk; }
     atomic_init(&hs->cancel, false);
     hs->counted = (HearCounted){&a->cs, buf, bare ? NULL : &hs->cspans, 0, &hs->cancel};

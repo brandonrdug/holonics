@@ -122,7 +122,9 @@ static bool read_turn(void *self, const Met *raw, size_t n, size_t period, bool 
         comparisons_free(c);
         free(h->support), h->support = NULL, h->support_cap = 0;
         free(h->origin), h->origin = NULL, h->origin_cap = 0;
-        comparisons_init(c, transport_chart(n/period,period), h->card);
+        Chart ch = transport_chart(n/period,period);
+        size_t ch_w = ch.width > n ? ch.width - n : 0;
+        comparisons_init(c, ch, ch_w >= ((size_t)1 << (CHAR_BIT + (1 << 1))) ? h->card : NULL);
         h->pooled = (Evidence){0}, h->tested = h->delay = 0;
         for (size_t i = 0; i < h->groups; i++) h->audition[i] = (Auditions){0};
         for (size_t i = 0; i < h->room; i++) h->by[i] = (Evidence){0};
@@ -376,7 +378,8 @@ void hearing_io(Io *io, Hearing *h) {
     if (!io->out) { /* the comparisons made again on the chart written, on the card it reads with */
         Chart now = c->chart;
         c->chart = was, comparisons_free(c);
-        if (now.levels) comparisons_init(c, now, h->card);
+        size_t nn = now.times * now.channels, nw = now.width > nn ? now.width - nn : 0;
+        if (now.levels) comparisons_init(c, now, nw >= ((size_t)1 << (CHAR_BIT + (1 << 1))) ? h->card : NULL);
     }
     io_size(io, &c->n), io_size(io, &c->heard), io_size(io, &c->work), io_bool(io, &c->ready);
     io_fixed(io, &c->label, c->n, sizeof *c->label);

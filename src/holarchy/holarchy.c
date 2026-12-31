@@ -1626,11 +1626,17 @@ static bool above_knows(const Holarchy *h, size_t u, size_t space) {
 static void cut_taken(Holarchy *h) {
     const struct Registers *r = h->binder;
     if (!r || r->reads == h->cut0_of) return;
+    size_t prev_n = h->n_cut0;
     h->cut0_of = r->reads, h->n_cut0 = r->any_agreed ? r->kinds : 0;
     h->cut0 = room_for(h->cut0, &h->cut0_cap, h->n_cut0 + 1, sizeof *h->cut0);
-    for (size_t b = 0; b < h->n_cut0; b++)
-        h->cut0[b] = b - r->others < r->n_others ? CUT_FREE : r->agreed[b] ? CUT_SEP :
-            CUT_WORD;
+    bool cut_changed = h->n_cut0 != prev_n;
+    for (size_t b = 0; b < h->n_cut0; b++) {
+        size_t nv = b - r->others < r->n_others ? CUT_FREE : r->agreed[b] ? CUT_SEP : CUT_WORD;
+        if (b >= prev_n || h->cut0[b] != nv) cut_changed = true;
+        h->cut0[b] = nv;
+    }
+    if (h->bulk_stream && cut_changed && h->n_cut0 > 0 && !h->hold.n_cls)
+        hold_clear_precut(&h->hold);
     if (skip_bulk_lend(h))
         for (size_t p = 0; p < h->n_places; p++)
             if (p != h->here && h->places[p].lending)
@@ -2692,9 +2698,9 @@ void holarchy_retire_places(Holarchy *h, const size_t *places, size_t n, size_t 
             h->places[pl].prompt_at = 0;
             for (size_t j = 0; j < h->places[pl].n_lending; j++) lending_clear(h->places[pl].lending + j);
         }
-        hold_retire_place(&h->hold, pl, live_lanes);
         if (h->binder && pl < h->binder->n_reach) passage_rest(h->binder->reach + pl), h->binder->reach[pl].y1 = h->binder->reach[pl].y2 = NONE;
     }
+    hold_retire_places(&h->hold, places, n, live_lanes);
     (void)learn;
 }
 

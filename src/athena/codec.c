@@ -209,13 +209,49 @@ static size_t bc_find_top(const size_t *buf, size_t len, const size_t *pat, size
         if (ob != NONE && buf[i] == ob) d++;
         else if (cb != NONE && buf[i] == cb && d) d--; }
     return hit; }
-static void bc_mark_cue(BoundaryCodec *bc, const CodecEntry *ce) {
+static inline void bc_mask_set(span m[BC_MASK_W], size_t sym, bool *wide) {
+    if (sym == NONE) return;
+    if (sym < C_BYTE) m[sym / SPAN_PLACES] |= (span)1 << (sym % SPAN_PLACES);
+    else if (wide) *wide = true;
+}
+static inline bool bc_mask_hit(const span a[BC_MASK_W], const span b[BC_MASK_W]) {
+    span x = 0; for (size_t i = 0; i < BC_MASK_W; i++) x |= a[i] & b[i];
+    return x != 0;
+}
+static void bc_rebuild_masks(BoundaryCodec *bc) {
+    memset(bc->all_mask, 0, sizeof bc->all_mask); bc->any_paired = bc->has_wide_cue = false;
+    for (size_t c = 0; c < bc->n_codecs; c++) {
+        CodecEntry *ce = &bc->codec[c];
+        memset(ce->trig_mask, 0, sizeof ce->trig_mask), memset(ce->inc_mask, 0, sizeof ce->inc_mask), memset(ce->paired_mask, 0, sizeof ce->paired_mask);
+        if (!ce->settled) continue;
+        if (ce->has_paired_line) {
+            bc->any_paired = true;
+            bc_mask_set(ce->paired_mask, ce->open_br, &bc->has_wide_cue);
+            bc_mask_set(ce->paired_mask, ce->close_br, &bc->has_wide_cue);
+            bc_mask_set(ce->paired_mask, ce->tok_sep, &bc->has_wide_cue);
+        } else {
+            for (size_t t = 0; t < ce->n_trig; t++)
+                if (!ce->trig[t].paired_line && ce->trig[t].len) bc_mask_set(ce->trig_mask, ce->trig[t].bytes[0], &bc->has_wide_cue);
+        }
+        if (ce->open_br != NONE && ce->close_br != NONE) bc_mask_set(ce->inc_mask, ce->open_br, &bc->has_wide_cue);
+        if (ce->fixity == FIX_INFIX) for (size_t x = 0; x < C_BYTE; x++) if (ce->is_op_sym[x]) bc_mask_set(ce->inc_mask, x, NULL);
+        for (size_t w = 0; w < BC_MASK_W; w++) bc->all_mask[w] |= ce->trig_mask[w] | ce->inc_mask[w];
+    }
+}
+static void bc_mark_cue_only(BoundaryCodec *bc, const CodecEntry *ce) {
     if (ce->rec_sep < C_BYTE) bc->byte_is_cue[ce->rec_sep] = true;
     if (ce->bind_sym < C_BYTE) bc->byte_is_cue[ce->bind_sym] = true;
     if (ce->open_br < C_BYTE) bc->byte_is_cue[ce->open_br] = true;
     if (ce->close_br < C_BYTE) bc->byte_is_cue[ce->close_br] = true; for (size_t i = 0; i < ce->n_arg_sep; i++) if (ce->arg_sep[i] < C_BYTE) bc->byte_is_cue[ce->arg_sep[i]] = true;
     for (size_t i = 0; i < ce->n_trig; i++) if (!ce->trig[i].paired_line)
         for (size_t k = 0; k < ce->trig[i].len; k++) if (ce->trig[i].bytes[k] != ce->tok_sep && ce->trig[i].bytes[k] < C_BYTE) bc->byte_is_cue[ce->trig[i].bytes[k]] = true; }
+static void bc_mark_cue(BoundaryCodec *bc, const CodecEntry *ce) { bc_mark_cue_only(bc, ce), bc_rebuild_masks(bc); }
+void boundary_codec_rebuild_masks(BoundaryCodec *bc) {
+    if (!bc) return;
+    memset(bc->byte_is_cue, 0, sizeof bc->byte_is_cue);
+    for (size_t c = 0; c < bc->n_codecs; c++) bc_mark_cue_only(bc, &bc->codec[c]);
+    bc_rebuild_masks(bc);
+}
 void boundary_codec_init(BoundaryCodec *bc) {
     if (!bc) return; memset(bc, 0, sizeof *bc); bc->primary_rec_sep = bc->primary_tok_sep = bc->cut.codec_id = bc->cut.trig_idx = bc->cut.trig_end = NONE;
 }
@@ -488,11 +524,15 @@ void boundary_codec_discover_paired(BoundaryCodec *bc, const size_t *const *prev
     if (id == NONE) return; CodecEntry *ce = &bc->codec[id]; ce->pair_left_h_q16 = hr, ce->pair_cond_h_q16 = 0, ce->n_records = pairs, ce->settled = true;
     discover_arg_sep(ce, prevs, plens, n_pairs); bc_mark_cue(bc, ce); }
 
-CutSRState cut_sr_classify(const BoundaryCodec *bc, const size_t *prev, size_t plen, const size_t *buf, size_t len, size_t *cout, size_t *tout, size_t *tpout, size_t *roout) {
+CutSRState cut_sr_classify_masked(const BoundaryCodec *bc, const size_t *prev, size_t plen, const span *prev_mask, const size_t *buf, size_t len, const span *sym_mask, size_t *cout, size_t *tout, size_t *tpout, size_t *roout) {
     if (cout) *cout = NONE; if (tout) *tout = NONE; if (tpout) *tpout = NONE; if (roout) *roout = NONE;
-    if (!bc || (!len && !plen)) return CUT_IDLE; size_t best_c = NONE, best_t = NONE, best_p = NONE, best_l = 0;
-    for (size_t c = 0; c < bc->n_codecs; c++) {
+    if (!bc || (!len && !plen)) return CUT_IDLE;
+    bool use_sm = sym_mask && !bc->has_wide_cue, use_pm = prev_mask && !bc->has_wide_cue;
+    if (use_sm && (!plen || !bc->any_paired) && !bc_mask_hit(sym_mask, bc->all_mask)) return CUT_STIM;
+    size_t best_c = NONE, best_t = NONE, best_p = NONE, best_l = 0;
+    if (!use_sm || bc_mask_hit(sym_mask, bc->all_mask)) for (size_t c = 0; c < bc->n_codecs; c++) {
         const CodecEntry *ce = &bc->codec[c]; if (!ce->settled || ce->has_paired_line) continue;
+        if (use_sm && !bc_mask_hit(sym_mask, ce->trig_mask)) continue;
         for (size_t t = 0; t < ce->n_trig; t++) {
             const TriggerSpan *tr = &ce->trig[t]; if (tr->paired_line || !tr->len || tr->len > len) continue;
             size_t p = bc_find_top(buf, len, tr->bytes, tr->len, ce->open_br, ce->close_br, true); if (p == NONE || !p) continue;
@@ -510,22 +550,27 @@ CutSRState cut_sr_classify(const BoundaryCodec *bc, const size_t *prev, size_t p
         if (cout) *cout = best_c; if (tout) *tout = best_t; if (tpout) *tpout = best_p; if (roout) *roout = ro;
         if (ro >= len) return CUT_OPEN_TRIG; return (be->rec_sep != NONE && buf[len - 1] == be->rec_sep) ? CUT_CLOSED : CUT_RESP;
     }
-    if (plen) for (size_t c = 0; c < bc->n_codecs; c++) {
+    if (plen && bc->any_paired) for (size_t c = 0; c < bc->n_codecs; c++) {
         const CodecEntry *ce = &bc->codec[c]; if (!ce->settled || !ce->has_paired_line) continue;
+        if (use_pm && !bc_mask_hit(prev_mask, ce->paired_mask)) continue;
         bool ok = (ce->open_br != NONE && ce->close_br != NONE && bc_find(prev, plen, &ce->open_br, 1, 0) != NONE && bc_find(prev, plen, &ce->close_br, 1, 0) != NONE)
                || (ce->tok_sep != NONE && bc_find(prev, plen, &ce->tok_sep, 1, 0) != NONE);
         if (!ok) continue;
         if (cout) *cout = c; if (tout) *tout = 0; if (tpout) *tpout = plen; if (roout) *roout = 0;
         if (!len) return CUT_OPEN_TRIG; return (ce->rec_sep != NONE && buf[len - 1] == ce->rec_sep) ? CUT_CLOSED : CUT_RESP;
     }
+    if (use_sm && !bc_mask_hit(sym_mask, bc->all_mask)) return CUT_STIM;
     size_t inc_c = NONE, inc_n = 0;
     for (size_t c = 0; c < bc->n_codecs; c++) {
         const CodecEntry *ce = &bc->codec[c]; if (!ce->settled) continue;
+        if (use_sm && !bc_mask_hit(sym_mask, ce->inc_mask)) continue;
         bool hit = (ce->open_br != NONE && ce->close_br != NONE && bc_find(buf, len, &ce->open_br, 1, 0) != NONE && bc_find(buf, len, &ce->close_br, 1, 0) != NONE);
         if (!hit && ce->fixity == FIX_INFIX) for (size_t i = 1; i + 1 < len && !hit; i++) if (buf[i] < C_BYTE && ce->is_op_sym[buf[i]]) hit = true;
         if (hit && (inc_c == NONE || ce->n_records > inc_n)) inc_c = c, inc_n = ce->n_records; }
     if (inc_c != NONE) { if (cout) *cout = inc_c; if (tout) *tout = 0; return CUT_INCOMPLETE; }
     return CUT_STIM; }
+CutSRState cut_sr_classify(const BoundaryCodec *bc, const size_t *prev, size_t plen, const size_t *buf, size_t len, size_t *cout, size_t *tout, size_t *tpout, size_t *roout) {
+    return cut_sr_classify_masked(bc, prev, plen, NULL, buf, len, NULL, cout, tout, tpout, roout); }
 void cut_sr_record_outcome(CutSRMachine *cm, bool was_open, bool ans) {
     if (!cm) return;
     if (was_open) { if (ans) cm->open_ev.carried++; else cm->open_ev.missed++; }
@@ -673,7 +718,7 @@ bool boundary_codec_parse_def(const CodecEntry *ce, const size_t *p2, size_t p2l
 bool boundary_codec_parse_fixity(const BoundaryCodec *bc, const size_t *prev, size_t plen, const size_t *buf, size_t len, size_t hint, CallForest *out) {
     if (!bc || !out) return false;
     memset(out, 0, sizeof *out), out->root = NONE; size_t cid = NONE, tid = NONE, tpos = NONE, roff = NONE;
-    CutSRState st = cut_sr_classify(bc, prev, plen, buf, len, &cid, &tid, &tpos, &roff); out->cut_state = st;
+    CutSRState st = CUT_IDLE;
     if (hint != NONE && hint < bc->n_codecs) {
         cid = hint; const CodecEntry *hc = &bc->codec[cid];
         if (hc->has_paired_line) { if (!plen) return false; tpos = plen, roff = 0, tid = 0, st = !len ? CUT_OPEN_TRIG : CUT_RESP; }
@@ -692,6 +737,8 @@ bool boundary_codec_parse_fixity(const BoundaryCodec *bc, const size_t *prev, si
             if (!matched) return false;
         }
         out->cut_state = st;
+    } else {
+        st = cut_sr_classify(bc, prev, plen, buf, len, &cid, &tid, &tpos, &roff); out->cut_state = st;
     }
     if (cid == NONE || cid >= bc->n_codecs || st == CUT_IDLE || st == CUT_STIM) return false;
     const CodecEntry *ce = &bc->codec[cid]; const size_t *lhs = ce->has_paired_line ? prev : buf;
@@ -733,4 +780,5 @@ void boundary_codec_io(Io *io, BoundaryCodec *bc) {
         io_bool(io, &ce->settled), io_bool(io, &ce->has_paired_line); io_bytes(io, ce->is_op_sym, sizeof ce->is_op_sym), io_bytes(io, ce->is_arg_sym, sizeof ce->is_arg_sym);
         io_size(io, &ce->n_op_syms), io_size(io, &ce->n_arg_syms);
     }
+    if (!io->out) bc_rebuild_masks(bc);
 }

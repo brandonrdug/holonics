@@ -540,7 +540,7 @@ static size_t *scored(Rings *r, size_t B, const Met *mets, const size_t *w) {
      * grow with the lifetime of the hearing, even with a fixed number
      * of figures. Use at most a quarter of what the figures' cells
      * hold for these arrays, or the room of one turn if it needs more. */
-    if (r->zoned && B > 1) {
+    if (r->zoned && B > 1 && !r->naming) {
         enum { SHARE, BELOW, WHOLE, MANTISSA, MOVES, ARRAYS };
         size_t bytes = hold_product(hold_product(n,F,"the figure lanes"),ARRAYS*sizeof(size_t),"a turn's scores");
         size_t fit = (rings_figures_octets(r)>>1>>1)/bytes;
@@ -902,10 +902,10 @@ static void wait_turn(Rings *r) {
         r->predicted = price ? blind_name(r, r->n_wait) : NONE;
     }
     if (r->membrane && r->zoned) {
-        size_t *tx = nought(n, sizeof *tx);
+        size_t tx_stk[SPAN_PLACES], *tx = n <= SPAN_PLACES ? tx_stk : nought(n, sizeof *tx);
         for (size_t i = 0; i < n; i++) tx[i] = r->turn[i].kind;
         membrane_stream_turn(r->membrane, tx, n, r->ring[0].period, r->kinds, true);
-        free(tx);
+        if (tx != tx_stk) free(tx);
     }
     r->wait[r->n_wait++] = (Waiting){upper_place(r), r->began, NONE, 0};
     r->n_turn = 0, r->closed = NONE, r->wait_closed = true;
@@ -1199,15 +1199,17 @@ void rings_rest(Rings *r) {
     r->q_said = false, r->whole = false, r->n_turn = 0, r->saying = NONE, r->other = r->closed = r->began = NONE, deal(r); }
 
 void rings_named(Rings *r, const Met *as_heard, const Met *moved, const size_t *w, size_t *fin) {
-    size_t F = r->n_figure, n = r->places;
-    if (r->n_pool) r->t_pools = room_for(r->t_pools, &r->t_pools_cap, 1, sizeof *r->t_pools), r->t_pools[0] = NONE; /* no name */
-    r->naming = true; /* each figure over its name's pool */
-    const size_t *as = scored(r, 1, as_heard, w) + n * DRIVES + n;
-    size_t *heard = nought((F + 1) << 1, sizeof *heard);
-    memcpy(heard, as, ((F + 1) << 1) * sizeof *heard);
-    memcpy(fin, scored(r, 1, moved, w) + n * DRIVES + n, ((F + 1) << 1) * sizeof *fin);
-    r->framed = room_for(r->framed, &r->framed_cap, F + 1, sizeof *r->framed), better_frame(heard, fin, r->framed, F + 1), free(heard);
-    r->naming = false;
+    size_t F = r->n_figure, n = r->places, stride = (F + 1) << 1, pair_b = 1 << 1;
+    if (r->n_pool) r->t_pools = room_for(r->t_pools, &r->t_pools_cap, pair_b, sizeof *r->t_pools), r->t_pools[0] = r->t_pools[1] = NONE;
+    r->naming = true; /* score as_heard and moved together in one B=2 GPU launch */
+    Met *pair = nought(pair_b * n, sizeof *pair);
+    size_t *w2 = nought(pair_b * stride, sizeof *w2);
+    memcpy(pair, as_heard, n * sizeof *pair), memcpy(pair + n, moved, n * sizeof *pair);
+    memcpy(w2, w, stride * sizeof *w2), memcpy(w2 + stride, w, stride * sizeof *w2);
+    const size_t *all = scored(r, pair_b, pair, w2) + pair_b * (n * DRIVES + n);
+    memcpy(fin, all + stride, stride * sizeof *fin);
+    r->framed = room_for(r->framed, &r->framed_cap, F + 1, sizeof *r->framed), better_frame(all, fin, r->framed, F + 1);
+    free(pair), free(w2), r->naming = false;
 }
 
 void rings_heed(Rings *r, size_t sym) {

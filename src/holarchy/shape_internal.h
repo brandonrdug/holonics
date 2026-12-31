@@ -33,7 +33,12 @@ typedef enum : size_t {
 } AluKind;
 typedef enum : size_t { PERM_NONE = 0, PERM_SINGLE = 1, PERM_COMP_LR = SH_TWO, PERM_COMP_RL = SH_THREE, PERM_SPLIT_FIRST = SH_FOUR, PERM_SPLIT_SECOND = SH_FIVE } PermKind;
 
-typedef struct { size_t *buf, len, cap, *prev_buf, prev_len, prev_cap, *prev2_buf, prev2_len, prev2_cap, last_sym, bp_len; bool has_last; unsigned char bp_ring[SH_BP_HIST], par_state; size_t ibuf[SH_INLINE_CAP]; } ShapePlace;
+typedef struct {
+    size_t *buf, len, cap, *prev_buf, prev_len, prev_cap, *prev2_buf, prev2_len, prev2_cap, last_sym, bp_len;
+    span sym_mask[BC_MASK_W], prev_mask[BC_MASK_W];
+    size_t paired_miss_gen, paired_miss_cid;
+    bool has_last; unsigned char bp_ring[SH_BP_HIST], par_state; size_t ibuf[SH_INLINE_CAP];
+} ShapePlace;
 typedef struct {
     size_t bp_eq_acc[CHAR_BIT][SPAN_PLACES], bp_ne_acc[CHAR_BIT][SPAN_PLACES], bp_x_eq_acc[CHAR_BIT][SPAN_PLACES], bp_x_ne_acc[CHAR_BIT][SPAN_PLACES];
     size_t bp_nib_hit_acc[SH_TWO][SPAN_PLACES], bp_nib_miss_acc[SH_TWO][SPAN_PLACES];
@@ -88,7 +93,8 @@ typedef struct ShapeBody {
     size_t *sym_cnt, *pair, *bind_in, *bind_edge, *bind_standalone, *bind_kv_recs, *bind_rec_hits;
     size_t n_seen, rec_sep, tok_sep, bind_sym, cur_place, n_place, place_cap;
     size_t extra_rsep[SH_MAX_RSEPS], n_extra_rsep;
-    bool binary_skip, bind_settled, any_lane_binary, dirty, raw_done, law_any_free_first, bp_acc_dirty;
+    bool binary_skip, bind_settled, any_lane_binary, dirty, raw_done, law_any_free_first, schema_any_free_first, tmpl_any_free_first, bp_acc_dirty;
+    span tmpl_first_mask[BC_MASK_W];
     const bool *ext_lane_binary; size_t ext_lane_binary_n;
     ShapePlace *place;
     size_t *raw_ring, raw_len, raw_cap, pending_pred, pending_op_idx;
@@ -101,7 +107,7 @@ typedef struct ShapeBody {
     CanonLaw *canon; size_t n_canon, canon_cap;
     CodecOpMap *ops; size_t n_ops, ops_cap;
     DefLaw *defs; size_t n_defs, defs_cap;
-    RawCallRec *calls; size_t n_calls, calls_cap;
+    RawCallRec *calls; size_t n_calls, calls_cap, calls_seen, *call_pair_cnt;
     Prerequisites guard_law; Recent guard_recent; size_t prev_op_hash;
     Block bp_eq[CHAR_BIT], bp_ne[CHAR_BIT], bp_x_eq[CHAR_BIT], bp_x_ne[CHAR_BIT], bp_nib_hit[SH_TWO], bp_nib_miss[SH_TWO];
     size_t bp_eq_acc[CHAR_BIT][SPAN_PLACES], bp_ne_acc[CHAR_BIT][SPAN_PLACES], bp_x_eq_acc[CHAR_BIT][SPAN_PLACES], bp_x_ne_acc[CHAR_BIT][SPAN_PLACES];

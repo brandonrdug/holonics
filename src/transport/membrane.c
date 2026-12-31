@@ -163,7 +163,10 @@ void membrane_attach_card(Membrane *m, Card *card) {
     if (m->gpu_cmp_on) comparisons_free(&m->gpu_cmp), m->gpu_cmp_on = false;
     m->card = card;
     if (!card) return;
-    card_load(card, "transport", transport_lanes); comparisons_init(&m->gpu_cmp, m->chart, card);
+    size_t nn = mul_sz(m->chart.times, m->chart.channels), fw = m->chart.width > nn ? m->chart.width - nn : 0;
+    bool use_gpu_cmp = fw >= ((size_t)1 << (CHAR_BIT + (1 << 1)));
+    if (use_gpu_cmp) card_load(card, "transport", transport_lanes);
+    comparisons_init(&m->gpu_cmp, m->chart, use_gpu_cmp ? card : NULL);
     m->gpu_cmp_on = true;
     size_t tn = mul_sz(m->chart.times, m->chart.channels);
     if (m->coh_n && tn) {

@@ -26,8 +26,9 @@ bool port_codec_lane_has_structure(const unsigned char *buf, size_t len);
 unsigned char *port_codec_pack_non_sensory(const unsigned char *buf, const PortCodecSpans *cs, size_t *len_out);
 
 enum : size_t {
-    BC_MAX_CODECS = (size_t)1 << (1 << (1 << 1)), BC_MAX_TRIG = CHAR_BIT, BC_MAX_ARG_SEP = CHAR_BIT,
-    BC_MAX_SPAN = CHAR_BIT << 1, BC_MAX_ARGS = CHAR_BIT, BC_MAX_FRAMES = CHAR_BIT << 1
+    BC_MAX_CODECS = (size_t)CHAR_BIT << (1 << 1), BC_MAX_TRIG = CHAR_BIT, BC_MAX_ARG_SEP = CHAR_BIT,
+    BC_MAX_SPAN = CHAR_BIT << 1, BC_MAX_ARGS = CHAR_BIT, BC_MAX_FRAMES = CHAR_BIT << 1,
+    BC_MASK_W = ((size_t)1 << CHAR_BIT) / SPAN_PLACES
 };
 typedef enum : size_t {
     CUT_IDLE = 0, CUT_STIM = 1, CUT_INCOMPLETE = 1 << 1, CUT_OPEN_TRIG = (1 << 1) | 1,
@@ -45,6 +46,7 @@ typedef struct {
     size_t n_trig, n_records, pair_left_h_q16, pair_cond_h_q16, n_op_syms, n_arg_syms;
     FixityKind fixity;
     bool settled, has_paired_line, is_op_sym[(size_t)1 << CHAR_BIT], is_arg_sym[(size_t)1 << CHAR_BIT];
+    span trig_mask[BC_MASK_W], inc_mask[BC_MASK_W], paired_mask[BC_MASK_W];
 } CodecEntry;
 typedef struct { CutSRState state; size_t codec_id, trig_idx, trig_end; bool open_is_paired; Tube open_ev, echo_ev; } CutSRMachine;
 typedef struct {
@@ -58,10 +60,13 @@ typedef struct {
     CodecEntry codec[BC_MAX_CODECS];
     size_t n_codecs, primary_rec_sep, primary_tok_sep, total_records;
     bool byte_is_cue[(size_t)1 << CHAR_BIT];
+    span all_mask[BC_MASK_W];
+    bool any_paired, has_wide_cue;
     CutSRMachine cut;
 } BoundaryCodec;
 
 void boundary_codec_init(BoundaryCodec *bc);
+void boundary_codec_rebuild_masks(BoundaryCodec *bc);
 void boundary_codec_reset_cut(BoundaryCodec *bc);
 bool boundary_codec_is_cue(const BoundaryCodec *bc, size_t sym);
 size_t boundary_codec_register(BoundaryCodec *bc, size_t rec_sep, size_t tok_sep, size_t bind_sym,
@@ -77,6 +82,10 @@ void boundary_codec_discover_paired(BoundaryCodec *bc, const size_t *const *prev
 CutSRState cut_sr_classify(const BoundaryCodec *bc, const size_t *prev_buf, size_t prev_len,
                            const size_t *buf, size_t len, size_t *codec_out, size_t *trig_out,
                            size_t *trig_pos_out, size_t *resp_off_out);
+CutSRState cut_sr_classify_masked(const BoundaryCodec *bc, const size_t *prev_buf, size_t prev_len,
+                                  const span *prev_mask, const size_t *buf, size_t len,
+                                  const span *sym_mask, size_t *codec_out, size_t *trig_out,
+                                  size_t *trig_pos_out, size_t *resp_off_out);
 void cut_sr_record_outcome(CutSRMachine *cm, bool was_open_trig, bool answered_not_echo);
 size_t cut_sr_echo_damp_q16(const CutSRMachine *cm);
 bool boundary_codec_parse_fixity(const BoundaryCodec *bc, const size_t *prev_buf, size_t prev_len,
