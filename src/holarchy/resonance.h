@@ -102,16 +102,8 @@ typedef struct { ResWide mag; bool neg; } ResGS;
 typedef struct { ResGS re, im; } ResGComp;
 typedef struct { const size_t *q; size_t k; ResGComp u; } ResPhaseChart;
 
-/* Millman meet confusion heat across 6 organ pairs (cooled ONLY by real deposits). */
-enum : size_t {
-    MILL_L0_UPPER = 0,
-    MILL_L0_COSET,
-    MILL_L0_SCOPE,
-    MILL_L0_SHAPE,
-    MILL_MACRO_PIN,
-    MILL_CLOSE_PIN,
-    MILL_PAIRS
-};
+/* Millman meet confusion heat across 7 organ pairs (cooled ONLY by real deposits). */
+enum : size_t { MILL_L0_UPPER = 0, MILL_L0_COSET, MILL_L0_SCOPE, MILL_L0_SHAPE, MILL_MACRO_PIN, MILL_CLOSE_PIN, MILL_ARCH_MEMBRANE, MILL_PAIRS };
 typedef struct {
     size_t heat_q16;
     size_t heat_peak_q16;
@@ -197,6 +189,8 @@ void rel_frame_copy(RelFrame *dst, const RelFrame *src);
 void rel_frame_reset_live(RelFrame *rf);
 
 void resonance_apply(void *self, const Simplex *s, size_t *drive);
+bool adelic_couple_faces(struct Holarchy *h, const Simplex *s, ResWide *gc_w, const size_t *p_base,
+                         const size_t *p_glob, const size_t *cons, size_t np, size_t W);
 void resonance_io(Io *io, struct Holarchy *h);
 size_t resonance_withdrawal_radius(size_t F, size_t f, size_t N, size_t V, size_t D);
 size_t resonance_vocation_compromise(size_t k1, size_t k2, size_t a1, size_t a2);

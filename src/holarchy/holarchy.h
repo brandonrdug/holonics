@@ -214,6 +214,8 @@ typedef struct Holarchy {
     const void *delim_role_of;
     bool (*shape_cue)(const void *of, size_t sym); /* pure-conduct ShapeEngine cue callback (zero ASCII) */
     const void *shape_cue_of;
+    bool (*arch_face)(void *of, const size_t *port_sym, size_t n_ports, size_t *q_arch_out, size_t *prec_q16_out);
+    void *arch_face_of;
     size_t *forbid;
     size_t forbid_cap;
     size_t said_class, said_units, *said_drawn, said_drawn_cap;

@@ -1106,11 +1106,11 @@ static void tier_sync(Rings *r) { /* the tier that names where the rings stand: 
     if (r->names) r->names->first = r->first, r->names->crew = r->crew, r->names->unsaid = r->unsaid;
 }
 
-void rings_other(Rings *r, size_t sym, bool learns) {
+static void rings_other_ex(Rings *r, size_t sym, bool learns, bool to_mem) {
     if (r->reading) return_turn(r, sym, learns);
-    if (r->membrane) membrane_stream_sym(r->membrane, sym, learns);
+    if (to_mem && r->membrane) membrane_stream_sym(r->membrane, sym, learns);
     if (r->timed) entry_observe(r, sym, learns);
-    if (r->names) tier_sync(r), rings_other(r->names, sym, learns);
+    if (r->names) tier_sync(r), rings_other_ex(r->names, sym, learns, to_mem);
     r->q_said = false;
     if (learns) {
         if (r->in_run) completed(r), r->runs++, r->in_run = false;
@@ -1123,6 +1123,21 @@ void rings_other(Rings *r, size_t sym, bool learns) {
     for (size_t i = 0; i < r->n_ring; i++) r->ring[i].at = 0; /* it rests the rings: a turn begins at its first place after it */
     r->n_turn = 0, r->whole = r->n_ring != 0;
     r->undealt = true; /* the figures are dealt by it when they are next asked: in a text that is seldom */
+}
+void rings_other(Rings *r, size_t sym, bool learns) { rings_other_ex(r, sym, learns, true); }
+void rings_hear_arch_cell(Rings *r, const unsigned char *cell, size_t cell_len, const unsigned char *lbl, size_t lbl_len, const atomic_bool *cancel) {
+    if (!r || !cell || !cell_len) return;
+    size_t last_sen = cell_len;
+    while (last_sen && (size_t)cell[last_sen - 1] - r->first >= r->kinds) last_sen--;
+    bool pair_lbl = r->membrane && lbl && lbl_len && last_sen < cell_len;
+    r->composed = false;
+    for (size_t i = 0; i < cell_len && (!cancel || !atomic_load_explicit(cancel, memory_order_relaxed)); i++) {
+        size_t sym = (size_t)cell[i];
+        if (sym - r->first < r->kinds) rings_hear(r, sym - r->first);
+        else rings_other_ex(r, sym, true, !(pair_lbl && i >= last_sen));
+    }
+    if (pair_lbl && (!cancel || !atomic_load_explicit(cancel, memory_order_relaxed)))
+        membrane_couple_label(r->membrane, lbl, lbl_len, (size_t)cell[cell_len - 1]);
 }
 
 void rings_follow(Rings *r, size_t sym) {
