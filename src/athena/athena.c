@@ -353,8 +353,10 @@ void athena_hear_begin(Athena *a, HearSession *hs, const unsigned char *buf, siz
     size_t deep = hold_places(hold_sum(a->st.heard, work_bytes ? work_bytes : 1, "what she has heard"));
     size_t min_ep = hold_product(deep, deep, "a share"), used = min_ep ? work_bytes / min_ep : places;
     hs->used = used < places ? (used ? used : 1) : places;
-    if (work_bytes && !bare && a->st.calibrated && a->st.heard && (hs->used > 1 || a->st.n_place > 1) && !a->load_from)
-        steps_separate(&a->st), holarchy_partition(h, places);
+    if (work_bytes && !bare && a->st.calibrated && a->st.heard && (hs->used > 1 || a->st.n_place > 1) && !a->load_from) {
+        size_t part_lanes = h->hold.live_lanes && h->hold.live_lanes < places ? h->hold.live_lanes : (hs->used ? hs->used : 1);
+        steps_separate(&a->st), holarchy_partition(h, part_lanes), h->hold.live_lanes = part_lanes;
+    }
     if (sight) { size_t bk = (a->organs.codec_bytes[CODEC_SENSORY] || hs->cspans.sensory_bytes) ? a->rings.kinds : 0; h->lv[0].m.banded = a->cs.banded = bk; }
     atomic_init(&hs->cancel, false);
     hs->counted = (HearCounted){&a->cs, buf, bare ? NULL : &hs->cspans, 0, &hs->cancel};
@@ -617,7 +619,12 @@ void athena_io(Io *io, Athena *a) {
                     &a->planes.n_bytes, &a->planes.n_blocks, &a->planes.n_cells, &a->planes.w_star,
                     &a->planes.delta_star, &a->planes.arch_q16, &a->planes.padic_q16, &a->planes.i3_q16,
                     &a->planes.dh_q16, &a->planes.deg_q16, &a->planes.otp_refused,
-                    &a->planes.cell_face_arch, &a->planes.cell_face_padic, &a->planes.cell_face_sym};
+                    &a->planes.cell_face_arch, &a->planes.cell_face_padic, &a->planes.cell_face_sym,
+                    &a->planes.ca_bytes, &a->planes.ca_table, &a->planes.ca_hit_q16,
+                    &a->planes.pcm_mode, &a->planes.pcm_lag, &a->planes.pcm_err, &a->planes.pcm_hit_q16,
+                    &a->planes.arch8_lag, &a->planes.arch8_err, &a->planes.arch8_hit_q16,
+                    &a->planes.vig_lag, &a->planes.vig_hit_q16,
+                    &a->planes.lfsr_deg, &a->planes.lfsr_rev, &a->planes.lfsr_taps};
     for (size_t i = 0; i < sizeof ow / sizeof *ow; i++) io_size(io, ow[i]);
     io_chunk_end(io, ck);
     bool told = io->out && a->organ;
@@ -807,10 +814,13 @@ size_t athena_say(Athena *a) {
     bool live = a->h.asking && a->h.res.enabled && !a->pins_suppressed && !a->h.rollout_probe;
     if (live) {
         if (a->pins_reset_gen != a->h.res.reset_gen) pin_stack_reset(&a->live_pins), a->pins_reset_gen = a->h.res.reset_gen;
-        if (a->live_pins.chiral_open && a->h.res.live_ready && a->h.res.n_coarse_ops && a->h.n && a->h.lv[0].m.n_ports) {
+        bool pin_want = a->live_pins.chiral_open || pin_stack_has_rf(&a->live_pins) || (!a->live_pins.reply_syms && a->live_pins.body != NULL);
+        if (pin_want) resonance_ensure(&a->h);
+        if (pin_want && a->h.res.built && a->h.n && a->h.lv[0].m.n_ports) {
             size_t np = a->h.lv[0].m.n_ports, *drv = nought(np + 1, sizeof *drv), sym = NONE;
             if (holarchy_probe_drive(&a->h, drv, np + 1) == np && pin_stack_apply_drive(&a->live_pins, a, drv, np)) {
-                size_t py = simplex_pick_of(&a->h.lv[0].m, drv, np);
+                size_t py = 0;
+                for (size_t p = 1; p < np; p++) if (drv[p] > drv[py]) py = p;
                 sym = (py < np && drv[py]) ? a->h.lv[0].m.port_sym[py] : NONE;
             }
             free(drv);

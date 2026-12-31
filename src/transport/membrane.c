@@ -82,7 +82,7 @@ void membrane_init(Membrane *m, Chart chart, size_t kinds, size_t max_protos, si
     m->cohorts_on = true; alignment_init(&m->align, MEM_ALN_DIM, MEM_ALN_DIM);
     m->align_on = true;
 }
-void membrane_free(Membrane *m) {
+static void membrane_free_self(Membrane *m) {
     if (m->gpu_cmp_on) comparisons_free(&m->gpu_cmp), m->gpu_cmp_on = false;
     m->card = NULL; simplex_free(&m->seq);
     if (m->cohorts_on) cohorts_free(&m->cohorts);
@@ -96,6 +96,12 @@ void membrane_free(Membrane *m) {
     free(m->words), free(m->word_slot); free(m->lex_buf), free(m->lex_off), free(m->lex_len), free(m->lex_ht);
     free(m->ep_feats), free(m->ep_protos), free(m->ep_words), free(m->tok), free(m->pre_line), free(m->pend_proto), free(m->fig_proto);
     free(m->q_feats), free(m->q_protos), free(m->q_words), free(m->q_tok);
+}
+void membrane_free(Membrane *m) {
+    if (!m) return;
+    for (size_t b = 0; b < m->n_bank; b++) membrane_free_self(&m->bank[b]);
+    free(m->bank);
+    membrane_free_self(m);
     *m = (Membrane){0};
 }
 void membrane_compact(Membrane *m, size_t max_seq_v) {
@@ -163,7 +169,10 @@ void membrane_attach_card(Membrane *m, Card *card) {
     if (m->gpu_cmp_on) comparisons_free(&m->gpu_cmp), m->gpu_cmp_on = false;
     m->card = card;
     if (!card) return;
-    card_load(card, "transport", transport_lanes); comparisons_init(&m->gpu_cmp, m->chart, card);
+    size_t nn = mul_sz(m->chart.times, m->chart.channels), fw = m->chart.width > nn ? m->chart.width - nn : 0;
+    bool use_gpu_cmp = fw >= ((size_t)1 << (CHAR_BIT + (1 << 1)));
+    if (use_gpu_cmp) card_load(card, "transport", transport_lanes);
+    comparisons_init(&m->gpu_cmp, m->chart, use_gpu_cmp ? card : NULL);
     m->gpu_cmp_on = true;
     size_t tn = mul_sz(m->chart.times, m->chart.channels);
     if (m->coh_n && tn) {
@@ -910,16 +919,48 @@ static void pend_push(Membrane *m, size_t proto) {
     }
     m->pend_proto[m->pend_tail++] = proto;
 }
+static bool membrane_switch_chart(Membrane *m, size_t T, size_t C, size_t kinds, bool create) {
+    if (m->chart.times == T && m->chart.channels == C && m->kinds == kinds) return true;
+    size_t hit = NONE;
+    for (size_t b = 0; b < m->n_bank; b++)
+        if (m->bank[b].chart.times == T && m->bank[b].chart.channels == C && m->bank[b].kinds == kinds) { hit = b; break; }
+    if (hit == NONE && !create) return false;
+    bool (*saved_sep)(const void *, size_t) = m->is_sep, (*saved_rest)(const void *, size_t) = m->is_rest;
+    const void *saved_ctx = m->bound_ctx;
+    Card *saved_card = m->card;
+    if (saved_card) membrane_attach_card(m, NULL);
+    Membrane *bank = m->bank;
+    size_t n_bank = m->n_bank, bank_cap = m->bank_cap;
+    m->bank = NULL, m->n_bank = m->bank_cap = 0;
+    if (hit != NONE) {
+        Membrane target = bank[hit];
+        if (m->chart.levels) bank[hit] = *m;
+        else {
+            membrane_free_self(m);
+            if (hit + 1 < n_bank) bank[hit] = bank[n_bank - 1];
+            n_bank--;
+        }
+        *m = target;
+    } else {
+        if (m->chart.levels) {
+            if (n_bank >= bank_cap) {
+                size_t ncap = room_past(add_sz(n_bank, 1));
+                bank = resized(bank, ncap, sizeof *bank), bank_cap = ncap;
+            }
+            bank[n_bank++] = *m;
+        } else membrane_free_self(m);
+        membrane_init(m, transport_chart(T, C), kinds, MEM_DEFAULT_PROTOS, MEM_DEFAULT_WORDS);
+    }
+    m->bank = bank, m->n_bank = n_bank, m->bank_cap = bank_cap;
+    m->is_sep = saved_sep, m->is_rest = saved_rest, m->bound_ctx = saved_ctx;
+    if (saved_card) membrane_attach_card(m, saved_card);
+    return true;
+}
 void membrane_stream_turn(Membrane *m, const size_t *turn, size_t n, size_t period, size_t kinds, bool learn) {
     if (!period || n % period || !((n / period) >> 1 >> 1) || !kinds) return;
     size_t T = n / period, C = period;
     if (m->chart.times != T || m->chart.channels != C || m->kinds != kinds) {
-        if (!learn) return;
-        bool (*saved_sep)(const void *, size_t) = m->is_sep;
-        bool (*saved_rest)(const void *, size_t) = m->is_rest;
-        const void *saved_ctx = m->bound_ctx;
-        membrane_free(m); membrane_init(m, transport_chart(T, C), kinds, MEM_DEFAULT_PROTOS, MEM_DEFAULT_WORDS);
-        m->is_sep = saved_sep, m->is_rest = saved_rest, m->bound_ctx = saved_ctx;
+        if (!membrane_switch_chart(m, T, C, kinds, learn)) return;
     }
     size_t g = turn_grade(turn, n, m->kinds);
     if (learn) {
@@ -1143,9 +1184,12 @@ static void io_ratio_packed(Io *io, Ratio *r) {
 }
 static void io_ratio(Io *io, Ratio *r) { io_size(io, &r->up), io_size(io, &r->down); }
 void membrane_io(Io *io, Membrane *m) {
-    char mtag[] = "membran4"; io_bytes(io, mtag, sizeof mtag);
+    char mtag[] = "membran4";
+    if (io->out && m->n_bank) mtag[sizeof mtag - 1 - 1] = '5';
+    io_bytes(io, mtag, sizeof mtag);
     bool v1 = !memcmp(mtag, "membrane", sizeof mtag), v2 = !memcmp(mtag, "membran2", sizeof mtag);
-    bool v3 = !memcmp(mtag, "membran3", sizeof mtag), v4 = !memcmp(mtag, "membran4", sizeof mtag);
+    bool v3 = !memcmp(mtag, "membran3", sizeof mtag), v5 = !memcmp(mtag, "membran5", sizeof mtag);
+    bool v4 = !memcmp(mtag, "membran4", sizeof mtag) || v5;
     if (!v1 && !v2 && !v3 && !v4) refuse("an unknown membrane section");
     bool active = m->chart.levels != 0; io_bool(io, &active);
     bool (*saved_sep)(const void *, size_t) = m->is_sep, (*saved_rest)(const void *, size_t) = m->is_rest;
@@ -1275,6 +1319,15 @@ void membrane_io(Io *io, Membrane *m) {
                 const size_t *row = m->aln_pairs + mul_sz(i, aw);
                 membrane_feed_align_vec(m, row, row + m->align_dim, false);
             }
+        }
+    }
+    if (v5) {
+        size_t nb = m->n_bank;
+        io_size(io, &nb);
+        if (!io->out && nb) m->bank = nought(nb, sizeof *m->bank), m->n_bank = m->bank_cap = nb;
+        for (size_t b = 0; b < m->n_bank; b++) {
+            if (!io->out) m->bank[b].is_sep = saved_sep, m->bank[b].is_rest = saved_rest, m->bank[b].bound_ctx = saved_ctx;
+            membrane_io(io, &m->bank[b]);
         }
     }
 }

@@ -30,7 +30,7 @@ typedef struct {
     bool cov_dirty;
 } MembraneWord;
 
-typedef struct {
+typedef struct Membrane {
     Chart chart;
     size_t feat_w;      /* gauge-invariant width: contrast + multiscale Levy areas */
     size_t ep_w;        /* ordered episode width: 2 * feat_w (pooled + antisymmetric order) */
@@ -116,6 +116,10 @@ typedef struct {
     Verdict q_gpu_cmp;
     size_t cont_proto, cont_run, cont_mean, cont_mad, cont_trans;
     size_t cont_skips, cont_absences;
+
+    /* v7.3 Keyed multi-chart Membrane bank (L46_ADAPTIVE_CARRIER_CLOSURE: zero resolution-switch forgetting). */
+    struct Membrane *bank;
+    size_t n_bank, bank_cap;
 } Membrane;
 
 void membrane_init(Membrane *m, Chart chart, size_t kinds, size_t max_protos, size_t max_words);

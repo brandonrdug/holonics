@@ -180,7 +180,6 @@ FiberEpisodeSpan *fiber_pool_index_codec(const unsigned char *buf, size_t bulk, 
         for (size_t i = 0; i < cs->n; i++)
             if (cs->span[i].kind != CODEC_SENSORY) index_range(buf, cs->span[i].start, cs->span[i].start + cs->span[i].len, cs->span[i].kind, line_sym, target_len, &eps, &n, &cap);
     } else index_range(buf, 0, bulk, CODEC_SYMBOLIC, line_sym, target_len, &eps, &n, &cap);
-    if (n > 1) { FiberEpisodeSpan *tmp = nought(n, sizeof *tmp); ep_sort(eps, tmp, n); free(tmp); }
     return *n_out = n, eps;
 }
 
@@ -190,6 +189,19 @@ static void compact_membrane_step(Athena *a) {
     if (mem_v_cap > hard_cap) mem_v_cap = hard_cap;
     if (mem_v_cap < FP_MEM_MIN_CAP) mem_v_cap = FP_MEM_MIN_CAP;
     membrane_compact(&a->membrane, mem_v_cap);
+}
+
+static size_t fp_keep_target(size_t steps, size_t min_keep, size_t budget) {
+    /* L46 AdaptiveCarrierClosure: sublinear sqrt(N)*log2(N+1)/2 envelope strictly beats linear N/1024 at multi-GiB scales. */
+    size_t lin = steps >> (CHAR_BIT + FP_TWO);
+    size_t r = 0, bit = (size_t)1 << (SPAN_PLACES - FP_TWO), x = steps;
+    while (bit > x) bit >>= FP_TWO;
+    while (bit) { if (x >= r + bit) x -= r + bit, r = (r >> 1) + bit; else r >>= 1; bit >>= FP_TWO; }
+    size_t sub = hold_product(r, hold_places(steps), "sublinear target") >> 1;
+    size_t kt = (sub && sub < lin) ? sub : lin;
+    if (kt < min_keep) kt = min_keep;
+    if (kt > budget) kt = budget;
+    return kt;
 }
 
 bool athena_economy_step(Athena *a) {
@@ -208,9 +220,7 @@ bool athena_economy_step(Athena *a) {
         }
     }
     if (!compacted && a->budget && m0_now > 0 && !(m0_now & (cond_stride - 1))) {
-        size_t keep_target = h->lv[0].m.steps >> (CHAR_BIT + FP_TWO);
-        if (keep_target < min_keep) keep_target = min_keep;
-        if (keep_target > a->budget) keep_target = a->budget;
+        size_t keep_target = fp_keep_target(h->lv[0].m.steps, min_keep, a->budget);
         if (h->lv[0].m.n_v > keep_target + (keep_target >> 1)) holarchy_compact(h, keep_target), compacted = true;
     }
     if (compacted) steps_compact(&a->st), resonance_invalidate(&a->h.res);
@@ -451,7 +461,19 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     port_codec_segment_tower(buf, bulk, &ccfg, &scan, &hs.cspans);
     bool otp_stream = scan.otp_refused > 0 && !scan.n_cells && !scan.deg_q16 && !hs.cspans.sensory_bytes;
     bool pure_bin = !hs.cspans.symbolic_bytes && !hs.cspans.sensory_bytes && hs.cspans.binary_bytes > 0;
-    if (!bare && !otp_stream) shape_observe_tower(&a->shape, &scan, buf, bulk);
+    if (!bare && !otp_stream) {
+        shape_observe_tower(&a->shape, &scan, buf, bulk);
+        if (scan.dh_q16 && hs.cspans.binary_bytes >= hs.cspans.symbolic_bytes && hs.cspans.n > 1 && hs.cspans.n <= SPAN_PLACES) {
+            size_t min_sp = (size_t)1 << (CHAR_BIT + FP_TWO);
+            for (size_t k = 0; k < hs.cspans.n; k++) {
+                const CodecSpan *sp = &hs.cspans.span[k];
+                if (sp->kind != CODEC_BINARY || sp->is_otp || sp->len < min_sp) continue;
+                PlanesTowerReport sub = {0};
+                planes_tower_scan(a->card, buf + sp->start, sp->len, &sub);
+                if (!sub.otp_refused && sub.deg_q16) shape_observe_tower(&a->shape, &sub, buf + sp->start, sp->len);
+            }
+        }
+    }
     size_t work_bytes = hs.cspans.symbolic_bytes + hs.cspans.binary_bytes;
     size_t deep = hold_places(hold_sum(a->st.heard, work_bytes ? work_bytes : 1, "what she has heard"));
     size_t min_ep = hold_product(hold_product(deep, deep, "a share"), deep, "a seam"), ep_cap = (a->deep_most ? a->deep_most : FP_MIN_DEEP) << (pure_bin ? 0 : FP_FOUR);
@@ -476,12 +498,43 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     }
 
     size_t active_cap = used < n_eps ? used : n_eps;
+    /* Stratified cross-stream wave ordering: partition full episodes before micro-spans,
+     * interleave strata evenly into every wave of active_cap lanes so Wave 1 sees all domains,
+     * then warp-sort within each wave for GPU coherence (zero cross-domain starvation). */
+    if (n_eps > 1 && active_cap) {
+        size_t full_min = target_len >> FP_TWO; if (full_min < FP_WARP) full_min = FP_WARP;
+        size_t n_full = 0, n_micro = 0;
+        for (size_t i = 0; i < n_eps; i++) { if (eps[i].len >= full_min) n_full++; else n_micro++; }
+        FiberEpisodeSpan *ord = nought(n_eps, sizeof *ord), *tmp = nought(n_eps, sizeof *tmp);
+        size_t fi = 0, mi = n_full;
+        for (size_t i = 0; i < n_eps; i++) { if (eps[i].len >= full_min) ord[fi++] = eps[i]; else ord[mi++] = eps[i]; }
+        if (n_full > active_cap) {
+            size_t n_waves = (n_full + active_cap - 1) / active_cap, wpos = 0;
+            for (size_t w = 0; w < n_waves; w++)
+                for (size_t idx = w; idx < n_full; idx += n_waves) tmp[wpos++] = ord[idx];
+            memcpy(ord, tmp, n_full * sizeof *ord);
+        }
+        for (size_t off = 0; off < n_full; off += active_cap) {
+            size_t seg = n_full - off < active_cap ? n_full - off : active_cap;
+            if (seg > 1) ep_sort(ord + off, tmp, seg);
+        }
+        if (n_micro > 1) ep_sort(ord + n_full, tmp, n_micro);
+        memcpy(eps, ord, n_eps * sizeof *eps), free(ord), free(tmp);
+    }
     if (a->budget && active_cap && active_cap < places) {
         size_t share = (a->budget / active_cap) >> FP_THREE, deep_b = hold_places(a->budget);
-        size_t cap_l = hold_product(deep_b, deep_b, "lend cap");
-        size_t win = (share < cap_l ? share : cap_l) << FP_TWO;
+        size_t cap_l = hold_product(deep_b, deep_b, "lend cap"), str_cap = (size_t)1 << (CHAR_BIT - FP_TWO);
+        size_t lend_m = share < cap_l ? share : cap_l, win = cap_l << FP_TWO;
+        if (lend_m > h->lend_most) h->lend_most = lend_m;
         if (win > h->hold.window) h->hold.window = win;
+        size_t sm = h->hold.window < str_cap ? h->hold.window : str_cap;
+        if (sm > h->stretch_most) h->stretch_most = sm;
     }
+    size_t hold_lanes = active_cap ? active_cap : 1;
+    if (h->hold.live_lanes > hold_lanes) hold_lanes = h->hold.live_lanes;
+    else if (h->hold.n_place > hold_lanes && h->hold.live_lanes < hold_lanes)
+        hold_adapt_places(&h->hold, h->hold.live_lanes, hold_lanes);
+    h->hold.live_lanes = hold_lanes;
     size_t *lane_start = nought(places, sizeof *lane_start);
     size_t *lane_pos = nought(places, sizeof *lane_pos);
     size_t *lane_end = nought(places, sizeof *lane_end);
@@ -558,7 +611,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
             rest_tbl[b] = is_r;
             sep_tbl[b] = is_r || (h->n_cut0 && b < h->n_cut0 && h->cut0[b] == CUT_SEP);
         }
-        bool par_fp = n_cores > 1 && m >= (SPAN_PLACES << FP_TWO);
+        bool par_fp = n_cores > 1 && m >= SPAN_PLACES;
         FpPrepCtx fpr = {
             .buf = buf, .active_lanes = active_lanes, .lane_pos = lane_pos, .place = place, .sym = sym,
             .n_acc = n_cores, .lane_binary = lane_binary, .rest_tbl = rest_tbl, .shape = &a->shape, .lane_digit = lane_digit,
@@ -663,7 +716,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
         }
         bool do_retire = n_ret_pend > 0 && (!live_count || n_ret_pend >= (active_cap >> FP_TWO));
         if (do_retire) {
-            holarchy_retire_places(h, retire, n_ret_pend, places, true);
+            holarchy_retire_places(h, retire, n_ret_pend, hold_lanes, true);
             if (!bare) {
                 for (size_t i = 0; i < n_ret_pend; i++) steps_retire_place(&a->st, retire[i]), shape_reset_place(&a->shape, retire[i]);
             }
@@ -712,7 +765,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     athena_hear_start_eye(a, &hs);
     if (otp_stream) a->shape.enabled = shape_was;
     if (n_ret_pend && !a->dropped) {
-        holarchy_retire_places(h, retire, n_ret_pend, places, true);
+        holarchy_retire_places(h, retire, n_ret_pend, hold_lanes, true);
         if (!bare) {
             for (size_t i = 0; i < n_ret_pend; i++) steps_retire_place(&a->st, retire[i]);
         }
@@ -726,19 +779,21 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     athena_hear_grow(a);
     bool unlay_now = a->card && !a->dropped && !a->stay_laid && !(bare && a->budget);
     if (a->budget && !a->dropped && !a->st.reading) {
-        size_t min_keep = (size_t)1 << (CHAR_BIT + (CHAR_BIT >> 1) + 1), keep_target = h->lv[0].m.steps >> (CHAR_BIT + FP_TWO);
-        if (keep_target < min_keep) keep_target = min_keep;
-        if (keep_target > a->budget) keep_target = a->budget;
+        size_t min_keep = (size_t)1 << (CHAR_BIT + (CHAR_BIT >> 1) + 1), keep_target = fp_keep_target(h->lv[0].m.steps, min_keep, a->budget);
         bool did_c = false;
         if (h->lv[0].m.laid.card && h->lv[0].m.n_v > keep_target) holarchy_compact(h, keep_target), did_c = true;
         if (unlay_now) athena_unlay(a);
         Card *was_card = h->lv[0].m.laid.card;
-        if (was_card) holarchy_lay(h, NULL);
-        if (holarchy_reap_dead_ports(h)) did_c = true;
-        for (size_t pass = 0; pass < CHAR_BIT; pass++) { if (!holarchy_condense(h, min_keep)) break; did_c = true; }
-        if (h->lv[0].m.n_v > keep_target || (h->n > 1 && h->lv[1].m.n_v > h->lv[1].m.n_ports + 1 + (keep_target >> FP_TWO)))
-            holarchy_compact(h, keep_target), did_c = true;
-        if (was_card) holarchy_lay(h, was_card);
+        bool need_cpu_reap = !was_card || !a->stay_laid || h->lv[0].m.n_v > keep_target + (keep_target >> FP_TWO) ||
+                             (h->n > 1 && h->lv[1].m.n_v > h->lv[1].m.n_ports + 1 + (keep_target >> FP_TWO));
+        if (need_cpu_reap) {
+            if (was_card) holarchy_lay(h, NULL);
+            if (holarchy_reap_dead_ports(h)) did_c = true;
+            for (size_t pass = 0; pass < CHAR_BIT; pass++) { if (!holarchy_condense(h, min_keep)) break; did_c = true; }
+            if (h->lv[0].m.n_v > keep_target || (h->n > 1 && h->lv[1].m.n_v > h->lv[1].m.n_ports + 1 + (keep_target >> FP_TWO)))
+                holarchy_compact(h, keep_target), did_c = true;
+            if (was_card) holarchy_lay(h, was_card);
+        }
         if (did_c) steps_compact(&a->st), resonance_invalidate(&h->res);
     } else if (unlay_now) athena_unlay(a);
     a->places_ms = s_now_ms(a) - t_stream0;
@@ -1169,12 +1224,27 @@ size_t athena_reply_beam(Athena *a, unsigned char *out, size_t cap, size_t k_bea
     if (a->h.res.enabled) pin_stack_copy(&a->live_pins, &ps), a->pins_reset_gen = a->h.res.reset_gen;
     pin_stack_free(&ps); if (!was_asking) holarchy_ask(&a->h, false); return emitted;
 }
-static size_t measure_answer_surprise_q16(Athena *a, const unsigned char *prompt, size_t pl, const unsigned char *w, size_t wl) {
-    if (!a || !a->h.n || !wl) return 0; bool was_asking = a->h.asking; if (!was_asking) holarchy_ask(&a->h, true);
-    holarchy_reset(&a->h); for (size_t j = 0; j < pl; j++) athena_hear(a, (size_t)prompt[j]);
+static size_t common_prefix_bytes(const unsigned char *a, size_t al, const unsigned char *b, size_t bl) {
+    size_t n = al < bl ? al : bl, k = 0;
+    while (k < n && a[k] == b[k]) k++;
+    return k;
+}
+static size_t measure_answer_surprise_tail_q16(Athena *a, const unsigned char *prompt, size_t pl,
+                                               const unsigned char *w, size_t wl, size_t skip) {
+    if (!a || !a->h.n || skip >= wl) return 0;
+    bool was_asking = a->h.asking;
+    if (!was_asking) holarchy_ask(&a->h, true);
+    holarchy_reset(&a->h);
+    for (size_t j = 0; j < pl; j++) athena_hear(a, (size_t)prompt[j]);
+    for (size_t j = 0; j < skip; j++) athena_hear(a, (size_t)w[j]);
     size_t w_lg = hold_lg(a->h.lv[0].m.wave), one = (size_t)1 << HOLD_FRACTION, bits = 0;
-    for (size_t j = 0; j < wl; j++) { athena_hear(a, (size_t)w[j]); size_t fl = a->h.lv[0].m.heard_flow; bits += fl ? (w_lg > hold_lg(fl) ? w_lg - hold_lg(fl) : 0) : (w_lg + one); }
-    if (!was_asking) holarchy_ask(&a->h, false); return bits;
+    for (size_t j = skip; j < wl; j++) {
+        athena_hear(a, (size_t)w[j]);
+        size_t fl = a->h.lv[0].m.heard_flow;
+        bits += fl ? (w_lg > hold_lg(fl) ? w_lg - hold_lg(fl) : 0) : (w_lg + one);
+    }
+    if (!was_asking) holarchy_ask(&a->h, false);
+    return bits;
 }
 void athena_play_answered(Athena *a, const unsigned char *const *prompts, const size_t *prompt_lens, size_t n_prompts, size_t k_candidates,
                           size_t max_reply, bool reweigh, AthenaWorldReturn world, const void *world_ctx, AthenaAnsweredStats *stats_out) {
@@ -1184,41 +1254,67 @@ void athena_play_answered(Athena *a, const unsigned char *const *prompts, const 
     Simplex *m0 = &a->h.lv[0].m; if (!m0->n_ports) return; simplex_restore(m0); if (a->h.res.enabled) resonance_ensure(&a->h);
     size_t wcap = max_reply < FP_MIN_REPLY_WCAP ? FP_MIN_REPLY_WCAP : max_reply, n_drafts = 0, closed_exact = 0, answered_updates = 0, committed = 0, field_steps = 0, gamma_zero = 0, delta_lnz_q16 = 0;
     unsigned char *draft = nought(max_reply + 1, sizeof *draft), *wbuf = nought(wcap + 1, sizeof *wbuf), **pend_w = nought(n_prompts, sizeof *pend_w);
-    size_t *pend_wl = nought(n_prompts, sizeof *pend_wl), *pre_q16 = nought(n_prompts, sizeof *pre_q16);
+    size_t *pend_wl = nought(n_prompts, sizeof *pend_wl), *pend_ov = nought(n_prompts, sizeof *pend_ov), *pre_q16 = nought(n_prompts, sizeof *pre_q16);
+    size_t *prio_q16 = nought(n_prompts, sizeof *prio_q16), *order = nought(n_prompts, sizeof *order);
     bool *is_closed = nought(n_prompts, sizeof *is_closed), *pend_new = nought(n_prompts, sizeof *pend_new), was_asking = a->h.asking;
+    for (size_t p = 0; p < n_prompts; p++) order[p] = p;
     for (size_t round = 0; round < k_candidates; round++) {
+        /* Active frontier scheduling: prioritize prompts with highest closure rate / remaining surprise. */
+        if (round) {
+            for (size_t i = 1; i < n_prompts; i++) {
+                size_t key = order[i], j = i;
+                while (j && (prio_q16[order[j - 1]] < prio_q16[key] ||
+                             (prio_q16[order[j - 1]] == prio_q16[key] && order[j - 1] > key)))
+                    order[j] = order[j - 1], j--;
+                order[j] = key;
+            }
+        }
         size_t n_pend = 0; memset(pend_new, 0, n_prompts * sizeof *pend_new), holarchy_ask(&a->h, true);
-        for (size_t p = 0; p < n_prompts; p++) {
-            if (is_closed[p]) continue; const unsigned char *pr = prompts[p]; size_t pl = prompt_lens[p], wlen = 0; bool closed = false;
+        for (size_t oi = 0; oi < n_prompts; oi++) {
+            size_t p = order[oi];
+            if (is_closed[p]) continue;
+            const unsigned char *pr = prompts[p]; size_t pl = prompt_lens[p], wlen = 0; bool closed = false;
             holarchy_reset(&a->h); for (size_t j = 0; j < pl; j++) athena_hear(a, (size_t)pr[j]);
             AthenaReplyStats rs = {0}; size_t dl = athena_reply_beam(a, draft, max_reply, 1, &rs); draft[dl] = 0, n_drafts++, field_steps += dl;
             (void)world(world_ctx, pr, pl, draft, dl, wbuf, wcap, &wlen, &closed);
-            if (closed) { closed_exact++, gamma_zero++, is_closed[p] = true; if (!a->st.reading) (void)athena_verified_record(a, pr, pl, draft, dl); continue; }
+            if (closed) { closed_exact++, gamma_zero++, is_closed[p] = true, prio_q16[p] = 0; if (!a->st.reading) (void)athena_verified_record(a, pr, pl, draft, dl); continue; }
             if (wlen && !a->st.reading) {
                 if (wlen > wcap) wlen = wcap; wbuf[wlen] = 0;
-                if (pend_wl[p] == wlen && pend_w[p] && !memcmp(pend_w[p], wbuf, wlen)) { is_closed[p] = true; continue; }
-                free(pend_w[p]), pend_w[p] = nought(wlen + 1, sizeof *pend_w[p]), memcpy(pend_w[p], wbuf, wlen), pend_wl[p] = wlen;
-                pre_q16[p] = measure_answer_surprise_q16(a, pr, pl, wbuf, wlen), pend_new[p] = true, n_pend++;
+                /* Reafference subtraction (L46 Theorem 5): strip own-draft prefix overlap; refuse pure unclosed self-echo. */
+                size_t ov = common_prefix_bytes(draft, dl, wbuf, wlen);
+                if (ov == wlen && wlen == dl) { is_closed[p] = true, prio_q16[p] = 0; continue; }
+                size_t tail_q = measure_answer_surprise_tail_q16(a, pr, pl, wbuf, wlen, ov);
+                if (!tail_q && pend_wl[p] == wlen && pend_w[p] && !memcmp(pend_w[p], wbuf, wlen)) { is_closed[p] = true, prio_q16[p] = 0; continue; }
+                free(pend_w[p]), pend_w[p] = nought(wlen + 1, sizeof *pend_w[p]), memcpy(pend_w[p], wbuf, wlen), pend_wl[p] = wlen, pend_ov[p] = ov;
+                pre_q16[p] = tail_q, prio_q16[p] = tail_q, pend_new[p] = true, n_pend++;
             }
         }
-        if (!n_pend) break; holarchy_ask(&a->h, false);
-        for (size_t p = 0; p < n_prompts; p++) {
+        if (!n_pend) break;
+        holarchy_ask(&a->h, false);
+        for (size_t oi = 0; oi < n_prompts; oi++) {
+            size_t p = order[oi];
             if (!pend_new[p] || !pend_wl[p] || !pend_w[p]) continue;
-            const unsigned char *pr = prompts[p]; size_t pl = prompt_lens[p], before_n = a->n_verified;
-            holarchy_reset(&a->h); for (size_t j = 0; j < pl; j++) athena_hear(a, (size_t)pr[j]);
+            const unsigned char *pr = prompts[p]; size_t pl = prompt_lens[p], ov = pend_ov[p], before_n = a->n_verified;
+            /* Bind prompt context -> verified world return (only after confirming novel non-echo difference). */
+            holarchy_reset(&a->h);
+            for (size_t j = 0; j < pl; j++) athena_hear(a, (size_t)pr[j]);
             for (size_t j = 0; j < pend_wl[p]; j++) athena_hear(a, (size_t)pend_w[p][j]);
-            if (a->line && (!pend_wl[p] || pend_w[p][pend_wl[p] - 1] != a->line)) athena_hear(a, a->line);
-            holarchy_close(&a->h), committed += pl + pend_wl[p], answered_updates++;
+            if (a->line && pend_w[p][pend_wl[p] - 1] != a->line) athena_hear(a, a->line);
+            holarchy_close(&a->h), committed += pend_wl[p] > ov ? pend_wl[p] - ov : 1, answered_updates++;
             if (athena_verified_record(a, pr, pl, pend_w[p], pend_wl[p]) && a->n_verified > before_n && a->verified_consolidated == before_n) a->verified_consolidated = a->n_verified;
         }
         holarchy_ask(&a->h, true);
         for (size_t p = 0; p < n_prompts; p++) if (pend_new[p] && pend_wl[p] && pend_w[p]) {
-            size_t post_q16 = measure_answer_surprise_q16(a, prompts[p], prompt_lens[p], pend_w[p], pend_wl[p]);
-            if (pre_q16[p] > post_q16) delta_lnz_q16 += pre_q16[p] - post_q16;
+            size_t post_q16 = measure_answer_surprise_tail_q16(a, prompts[p], prompt_lens[p], pend_w[p], pend_wl[p], pend_ov[p]);
+            size_t gain = pre_q16[p] > post_q16 ? pre_q16[p] - post_q16 : 0;
+            delta_lnz_q16 += gain;
+            prio_q16[p] = gain + post_q16;
+            if (!post_q16) is_closed[p] = true;
         }
     }
     holarchy_ask(&a->h, was_asking);
     if (reweigh && !a->st.reading && (committed || a->verified_consolidated < a->n_verified)) athena_weigh(a);
     if (stats_out) *stats_out = (AthenaAnsweredStats){n_prompts, n_drafts, closed_exact, answered_updates, committed, field_steps, gamma_zero, delta_lnz_q16};
-    for (size_t p = 0; p < n_prompts; p++) free(pend_w[p]); free(pend_w), free(pend_wl), free(pre_q16), free(is_closed), free(pend_new), free(wbuf), free(draft);
+    for (size_t p = 0; p < n_prompts; p++) free(pend_w[p]);
+    free(pend_w), free(pend_wl), free(pend_ov), free(pre_q16), free(prio_q16), free(order), free(is_closed), free(pend_new), free(wbuf), free(draft);
 }

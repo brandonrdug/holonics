@@ -99,6 +99,7 @@ void pin_stack_begin_reply(PinStack *ps);
 
 void pin_stack_observe(PinStack *ps, const struct Athena *a, size_t sym, bool in_reply);
 bool pin_stack_apply_drive(const PinStack *ps, const struct Athena *a, size_t *drive, size_t np);
+bool pin_stack_has_rf(const PinStack *ps);
 bool pin_stack_context_rest(const struct Athena *a, const PinStack *ps, size_t sym,
                             const size_t *next_drive, size_t np);
 bool pin_stack_should_close(const PinStack *ps, const struct Athena *a, size_t last_sym,

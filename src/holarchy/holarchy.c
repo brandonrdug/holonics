@@ -1412,10 +1412,17 @@ size_t holarchy_rebuild_cosets(Holarchy *h, const CosetModalFeed *modal) {
         size_t steps = 0, raw_replayed = 0;
         bool seed_lv2 = use_q && h->n > HOLARCHY_PAIR && !h->lv[HOLARCHY_PAIR].m.laid.card;
         bool seed_lv3 = seed_lv2 && h->n > LEND_HDR && !h->lv[LEND_HDR].m.laid.card;
+        size_t min_pl_len = (t->span >= CHAR_BIT && t->longest >= t->span) ? t->span : 1;
+        size_t long_tot = 0;
+        for (size_t p = 0; p < n_pl; p++) {
+            size_t ln = p == t->here ? t->n_seq : t->place[p].n;
+            if (ln >= min_pl_len) long_tot += ln;
+        }
+        if (long_tot < (raw_tot >> HOLARCHY_PAIR)) min_pl_len = 1;
         for (size_t p = 0; p < n_pl && steps < step_cap; p += p_stride) {
             size_t len = p == t->here ? t->n_seq : t->place[p].n;
             const size_t *seq = p == t->here ? t->seq : t->place[p].seq;
-            if (!len) continue;
+            if (len < min_pl_len) continue;
             simplex_reset_wave(&h->coset_m), simplex_reset_wave(&h->scope_m);
             if (seed_lv2) simplex_reset_wave(&h->lv[HOLARCHY_PAIR].m), h->lv[HOLARCHY_PAIR].at = 0, h->lv[HOLARCHY_PAIR].held = 0;
             if (seed_lv3) simplex_reset_wave(&h->lv[LEND_HDR].m), h->lv[LEND_HDR].at = 0, h->lv[LEND_HDR].held = 0;
@@ -1553,6 +1560,7 @@ static bool transfer_price_of(const Simplex *s, size_t *gain_q16, size_t *fee_q1
         for (size_t q = 0; q < P; q++) if (gc[q] > 1) sum_g += (unsigned __int128)gc[q] * hold_lg(gc[q]);
     } else {
         if (edges_out) *edges_out = s->n_edges;
+        size_t *gc_tr = nought(P, sizeof *gc_tr), N_tr = 0;
         for (size_t p = 0; p < P; p++) {
             size_t v = s->port_v[p];
             if (v >= s->n_v) continue;
@@ -1560,29 +1568,54 @@ static bool transfer_price_of(const Simplex *s, size_t *gain_q16, size_t *fee_q1
             if (!field_of(&s->vx, v, V_N) || !el) continue;
             for (size_t i = 0; i < el; i++) {
                 size_t ep = field_of(&s->ex.r, off + i, E_PORT), ec = field_of(&s->ex.r, off + i, E_COUNT);
-                if (ec && ep < P) gc[ep] += ec;
+                if (ec && ep < P) gc[ep] += ec, gc_tr[ep] += (ec >> 1);
             }
         }
-        /* Per TransferPrice.lean / RETURN_PERIODS.md: only recurring ports (gc[q] >= 2) have a return period. */
-        for (size_t q = 0; q < P; q++) if (gc[q] > 1) active_P++, sum_g += (unsigned __int128)gc[q] * hold_lg(gc[q]);
+        /* Per TransferPrice.lean & L46 AdaptiveCarrierClosure: recurring ports (gc[q] >= 2) + prospective out-of-fold split. */
+        for (size_t q = 0; q < P; q++) if (gc[q] > 1) active_P++, sum_g += (unsigned __int128)gc[q] * hold_lg(gc[q]), N_tr += gc_tr[q];
+        unsigned __int128 val_marg = 0, val_cond = 0;
         if (active_P > 1) {
+            size_t lg_nt = hold_lg(N_tr + active_P);
             for (size_t p = 0; p < P; p++) {
                 size_t v = s->port_v[p];
                 if (v >= s->n_v) continue;
-                size_t off = field_of(&s->vx, v, V_EDGES), el = field_of(&s->vx, v, V_EDGE_LEN), row_n = 0;
+                size_t off = field_of(&s->vx, v, V_EDGES), el = field_of(&s->vx, v, V_EDGE_LEN), row_n = 0, row_tr = 0;
                 if (!field_of(&s->vx, v, V_N) || !el) continue;
                 unsigned __int128 sum_c = 0;
                 for (size_t i = 0; i < el; i++) {
                     size_t ep = field_of(&s->ex.r, off + i, E_PORT), ec = field_of(&s->ex.r, off + i, E_COUNT);
                     if (!ec || ep >= P || gc[ep] < HOLARCHY_PAIR) continue;
-                    row_n += ec, sum_c += (unsigned __int128)ec * hold_lg(ec);
+                    row_n += ec, row_tr += (ec >> 1), sum_c += (unsigned __int128)ec * hold_lg(ec);
                 }
                 if (row_n) {
                     unsigned __int128 rl = (unsigned __int128)row_n * hold_lg(row_n);
                     if (rl > sum_c) cond_h += rl - sum_c;
                     N += row_n;
+                    size_t lg_rt = hold_lg(row_tr + active_P);
+                    for (size_t i = 0; i < el; i++) {
+                        size_t ep = field_of(&s->ex.r, off + i, E_PORT), ec = field_of(&s->ex.r, off + i, E_COUNT);
+                        if (!ec || ep >= P || gc[ep] < HOLARCHY_PAIR) continue;
+                        size_t et = ec >> 1, ev = ec - et;
+                        size_t l_c = hold_lg(et + 1), l_m = hold_lg(gc_tr[ep] + 1);
+                        if (lg_rt > l_c) val_cond += (unsigned __int128)ev * (lg_rt - l_c);
+                        if (lg_nt > l_m) val_marg += (unsigned __int128)ev * (lg_nt - l_m);
+                    }
                 }
             }
+        }
+        free(gc_tr);
+        if (active_P > 1 && N) {
+            unsigned __int128 nl = (unsigned __int128)N * hold_lg(N);
+            if (nl > sum_g) marg_h = nl - sum_g;
+            unsigned __int128 in_gain = marg_h > cond_h ? marg_h - cond_h : 0;
+            unsigned __int128 oof_gain = val_marg > val_cond ? ((val_marg - val_cond) << 1) : 0;
+            unsigned __int128 gain = oof_gain < in_gain ? oof_gain : in_gain;
+            unsigned __int128 fee = (unsigned __int128)active_P * hold_lg(active_P + 1);
+            free(gc);
+            if (active_p_out) *active_p_out = active_P;
+            if (gain_q16) *gain_q16 = gain > SIZE_MAX ? SIZE_MAX : (size_t)gain;
+            if (fee_q16) *fee_q16 = fee > SIZE_MAX ? SIZE_MAX : (size_t)fee;
+            return gain > fee;
         }
     }
     free(gc);
@@ -1626,11 +1659,17 @@ static bool above_knows(const Holarchy *h, size_t u, size_t space) {
 static void cut_taken(Holarchy *h) {
     const struct Registers *r = h->binder;
     if (!r || r->reads == h->cut0_of) return;
+    size_t prev_n = h->n_cut0;
     h->cut0_of = r->reads, h->n_cut0 = r->any_agreed ? r->kinds : 0;
     h->cut0 = room_for(h->cut0, &h->cut0_cap, h->n_cut0 + 1, sizeof *h->cut0);
-    for (size_t b = 0; b < h->n_cut0; b++)
-        h->cut0[b] = b - r->others < r->n_others ? CUT_FREE : r->agreed[b] ? CUT_SEP :
-            CUT_WORD;
+    bool cut_changed = h->n_cut0 != prev_n;
+    for (size_t b = 0; b < h->n_cut0; b++) {
+        size_t nv = b - r->others < r->n_others ? CUT_FREE : r->agreed[b] ? CUT_SEP : CUT_WORD;
+        if (b >= prev_n || h->cut0[b] != nv) cut_changed = true;
+        h->cut0[b] = nv;
+    }
+    if (h->bulk_stream && cut_changed && h->n_cut0 > 0 && !h->hold.n_cls)
+        hold_clear_precut(&h->hold);
     if (skip_bulk_lend(h))
         for (size_t p = 0; p < h->n_places; p++)
             if (p != h->here && h->places[p].lending)
@@ -2270,6 +2309,8 @@ void holarchy_compact(Holarchy *h, size_t keep) {
         if (k) {
             size_t fk = keep >> (k + 1);
             if (fk < (keep >> (HOLARCHY_PAIR + 1))) fk = keep >> (HOLARCHY_PAIR + 1);
+            /* Displaced-service preservation: upper levels with positive prospective transfer surplus retain wider face room. */
+            if (!h->bulk_stream && transfer_price_of(m, NULL, NULL, NULL, NULL) && fk < (keep >> k)) fk = keep >> k;
             to = m->n_ports + 1 + fk;
         }
         bool *none = NULL; /* above the bottom, what it holds of the units the level below spells by nothing let go first: their
@@ -2476,9 +2517,16 @@ size_t holarchy_probe_drive(Holarchy *h, size_t *drive_out, size_t cap) {
     Simplex *m = &h->lv[0].m;
     if (!m->n_ports) return 0;
     if (!drive_out || cap < m->n_ports) return m->n_ports;
+    size_t here = h->here;
+    bool laid_direct = m->laid.card != NULL && !h->n_knowers && !(here < h->n_places && h->places[here].n_lending);
+    if (laid_direct) {
+        size_t got = simplex_laid_probe_drive(m, here, drive_out, cap);
+        if (got && h->res.enabled) resonance_apply(h, m, drive_out);
+        return got;
+    }
     Card *card = m->laid.parent_card;
     if (card) holarchy_lay(h, NULL);
-    size_t was = moment_begun(h, h->here), here = h->here;
+    size_t was = moment_begun(h, here);
     wave_prep(h, m, here);
     size_t got = simplex_probe_drive(m, drive_out, cap);
     wave_clear(m);
@@ -2692,9 +2740,9 @@ void holarchy_retire_places(Holarchy *h, const size_t *places, size_t n, size_t 
             h->places[pl].prompt_at = 0;
             for (size_t j = 0; j < h->places[pl].n_lending; j++) lending_clear(h->places[pl].lending + j);
         }
-        hold_retire_place(&h->hold, pl, live_lanes);
         if (h->binder && pl < h->binder->n_reach) passage_rest(h->binder->reach + pl), h->binder->reach[pl].y1 = h->binder->reach[pl].y2 = NONE;
     }
+    hold_retire_places(&h->hold, places, n, live_lanes);
     (void)learn;
 }
 
