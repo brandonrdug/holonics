@@ -468,7 +468,96 @@ static unsigned char *unescape_tsv(const char *s, size_t *out_len) {
     return out[n] = 0, *out_len = n, out;
 }
 
-static void run_play(const char *dir, const char *tsv_path, size_t k_cand, size_t max_reply, bool answered) {
+/* Deterministic exact-integer expression execution world (v7.4: zero RNG, zero lookup table).
+ * Evaluates infix `a + b =`, `a - b =`, `a * b =`, `(a op b) % m =`, or functional `add/sub/mul/mod(a,b)` prompts. */
+static bool eval_parse_uint(const char *s, size_t n, size_t *pos, size_t *val) {
+    while (*pos < n && (s[*pos] == ' ' || s[*pos] == '\t')) (*pos)++;
+    if (*pos >= n || s[*pos] < '0' || s[*pos] > '9') return false;
+    size_t v = 0;
+    while (*pos < n && s[*pos] >= '0' && s[*pos] <= '9') v = v * 10 + (size_t)(s[(*pos)++] - '0');
+    *val = v;
+    return true;
+}
+static bool eval_exec_prompt(const unsigned char *pr, size_t pl, size_t *res_out) {
+    const char *s = (const char *)pr;
+    size_t p = 0, a = 0, b = 0, m = 0;
+    while (p < pl && (s[p] == ' ' || s[p] == '\t')) p++;
+    if (p < pl && s[p] == '(') {
+        p++;
+        if (!eval_parse_uint(s, pl, &p, &a)) return false;
+        while (p < pl && s[p] == ' ') p++;
+        if (p >= pl) return false;
+        char op = s[p++];
+        if (!eval_parse_uint(s, pl, &p, &b)) return false;
+        while (p < pl && (s[p] == ' ' || s[p] == ')')) p++;
+        size_t r = op == '+' ? a + b : op == '-' ? (a >= b ? a - b : 0) : op == '*' ? a * b : 0;
+        if (op != '+' && op != '-' && op != '*') return false;
+        if (p < pl && s[p] == '%') {
+            p++;
+            if (!eval_parse_uint(s, pl, &p, &m) || !m) return false;
+            r %= m;
+        }
+        *res_out = r;
+        return true;
+    }
+    if (p < pl && s[p] >= '0' && s[p] <= '9') {
+        if (!eval_parse_uint(s, pl, &p, &a)) return false;
+        while (p < pl && s[p] == ' ') p++;
+        if (p >= pl) return false;
+        char op = s[p++];
+        if (!eval_parse_uint(s, pl, &p, &b)) return false;
+        if (op == '+') *res_out = a + b;
+        else if (op == '-') *res_out = a >= b ? a - b : 0;
+        else if (op == '*') *res_out = a * b;
+        else if (op == '%' && b) *res_out = a % b;
+        else return false;
+        return true;
+    }
+    /* Functional form: add*(a,b) / sub*(a,b) / mul*(a,b) / mod*(a,b) */
+    const char *lp = memchr(s + p, '(', pl - p);
+    if (!lp) return false;
+    size_t fn_len = (size_t)(lp - (s + p));
+    char kind = 0;
+    if (fn_len >= 3 && !memcmp(s + p, "add", 3)) kind = '+';
+    else if (fn_len >= 3 && !memcmp(s + p, "sub", 3)) kind = '-';
+    else if (fn_len >= 3 && !memcmp(s + p, "mul", 3)) kind = '*';
+    else if (fn_len >= 3 && !memcmp(s + p, "mod", 3)) kind = '%';
+    if (!kind) return false;
+    p = (size_t)(lp - s) + 1;
+    if (!eval_parse_uint(s, pl, &p, &a)) return false;
+    while (p < pl && (s[p] == ' ' || s[p] == ',')) p++;
+    if (!eval_parse_uint(s, pl, &p, &b)) return false;
+    if (kind == '+') *res_out = a + b;
+    else if (kind == '-') *res_out = a >= b ? a - b : 0;
+    else if (kind == '*') *res_out = a * b;
+    else if (kind == '%' && b) *res_out = a % b;
+    else return false;
+    return true;
+}
+static bool play_eval_world(const void *ctx, const unsigned char *pr, size_t pl,
+                            const unsigned char *draft, size_t dl,
+                            unsigned char *world_out, size_t world_cap,
+                            size_t *world_len, bool *closed_out) {
+    (void)ctx;
+    if (world_len) *world_len = 0;
+    if (closed_out) *closed_out = false;
+    size_t res = 0;
+    if (!eval_exec_prompt(pr, pl, &res)) return false;
+    char exp[64];
+    int n = snprintf(exp, sizeof exp, "%zu", res);
+    if (n <= 0) return false;
+    size_t el = (size_t)n;
+    if (dl >= el && !memcmp(draft, exp, el) && (dl == el || draft[el] == '\n' || draft[el] == ' ' || draft[el] == '\r')) {
+        if (closed_out) *closed_out = true;
+        return true;
+    }
+    size_t copy_n = el < world_cap ? el : world_cap;
+    if (world_out && copy_n) memcpy(world_out, exp, copy_n);
+    if (world_len) *world_len = copy_n;
+    return false;
+}
+
+static void run_play(const char *dir, const char *tsv_path, size_t k_cand, size_t max_reply, bool answered, bool eval_mode) {
     static Athena a;
     loaded(&a, dir);
     FILE *f = fopen(tsv_path, "rb");
@@ -479,24 +568,28 @@ static void run_play(const char *dir, const char *tsv_path, size_t k_cand, size_
     size_t lcap = 0;
     while (getline(&line, &lcap, f) >= 0) {
         line[strcspn(line, "\r\n")] = 0;
+        if (!line[0]) continue;
         char *tab = strchr(line, '\t');
-        if (!tab || tab == line || !tab[1]) continue;
-        *tab = 0;
+        if (!eval_mode && (!tab || tab == line || !tab[1])) continue;
+        if (tab) *tab = 0;
         if (np >= cap) {
             cap = cap ? cap * 2 : 16;
             prs = resized(prs, cap, sizeof *prs), wts = resized(wts, cap, sizeof *wts);
             pls = resized(pls, cap, sizeof *pls), wls = resized(wls, cap, sizeof *wls);
         }
         prs[np] = unescape_tsv(line, &pls[np]);
-        wts[np] = unescape_tsv(tab + 1, &wls[np]);
+        wts[np] = (!eval_mode && tab) ? unescape_tsv(tab + 1, &wls[np]) : NULL;
+        if (!wts[np]) wls[np] = 0;
         np++;
     }
     fclose(f), free(line);
     PlayTsvJudge j = {(const unsigned char *const *)wts, wls, (const unsigned char *const *)prs, pls, np};
     (void)answered;
     AthenaAnsweredStats as = {0};
-    athena_play_answered(&a, (const unsigned char *const *)prs, pls, np, k_cand, max_reply, true, play_tsv_world, &j, &as);
-    printf("athena play answered: prompts=%zu drafts=%zu closed=%zu updated=%zu committed=%zu gamma0=%zu delta_lnz_q16=%zu verified=%zu\n",
+    athena_play_answered(&a, (const unsigned char *const *)prs, pls, np, k_cand, max_reply, true,
+                         eval_mode ? play_eval_world : play_tsv_world, eval_mode ? NULL : (const void *)&j, &as);
+    printf("athena play %s: prompts=%zu drafts=%zu closed=%zu updated=%zu committed=%zu gamma0=%zu delta_lnz_q16=%zu verified=%zu\n",
+           eval_mode ? "eval" : "answered",
            as.prompts, as.drafts, as.closed_exact, as.answered_updates, as.committed_syms, as.gamma_zero_halts, as.delta_lnz_q16, a.n_verified);
     if (as.committed_syms || as.answered_updates || as.closed_exact) saved(&a, dir);
     for (size_t i = 0; i < np; i++) free(prs[i]), free(wts[i]);
@@ -527,22 +620,38 @@ static void run_nll(const char *dir, const char *path, bool no_shape) {
     free(buf), athena_free(&a);
 }
 
-static void run_talk(const char *dir) {
+/* Persistent multi-turn talk (v7.4): keeps PinStack, ScopeTable, RelFrame, and Resonance live across turns
+ * under open-working inference (asking=true -> zero unverified weight mutation; blank line resets episode),
+ * committing durably only when explicitly requested via `commit` mode or `:commit`. */
+static void run_talk(const char *dir, bool durable_commit) {
     static Athena a;
     loaded(&a, dir);
     signal(SIGINT, stop), signal(SIGTERM, stop);
-    size_t lines = 0;
+    size_t lines = 0, committed_turns = 0;
     char *line = NULL;
     size_t cap = 0;
+    holarchy_ask(&a.h, true);
     holarchy_reset(&a.h);
-    while (!atomic_load(&stopping) && getline(&line,&cap,stdin) >= 0) {
+    while (!atomic_load(&stopping) && getline(&line, &cap, stdin) >= 0) {
         line[strcspn(line, "\r\n")] = 0;
         if (!line[0]) {
             holarchy_reset(&a.h);
             continue;
         }
+        bool commit_this = durable_commit;
+        const char *text = line;
+        if (!strncmp(line, ":commit ", 8)) commit_this = true, text = line + 8;
         lines++;
-        for (const char *c = line; *c; c++) athena_hear(&a, (unsigned char)*c);
+        if (commit_this) {
+            holarchy_ask(&a.h, false);
+            for (const char *c = text; *c; c++) athena_hear(&a, (unsigned char)*c);
+            if (a.line) athena_hear(&a, a.line);
+            holarchy_close(&a.h);
+            committed_turns++;
+            holarchy_ask(&a.h, true);
+        } else {
+            for (const char *c = text; *c; c++) athena_hear(&a, (unsigned char)*c);
+        }
         size_t deep = hold_places(a.h.lv[0].m.steps + 1);
         size_t lim = hold_product(deep, deep, "talk limit");
         if (lim < (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1)) lim = (size_t)1 << (1 + 1 + 1 + 1 + 1 + 1);
@@ -550,14 +659,18 @@ static void run_talk(const char *dir) {
         AthenaReplyStats rs = {0};
         size_t got = athena_reply_beam(&a, reply, lim, 4, &rs);
         for (size_t i = 0; i < got; i++) putchar((int)reply[i]);
-        if (!got || reply[got - 1] != '\n') putchar('\n');
+        if (!got || reply[got - 1] != '\n') {
+            putchar('\n');
+            if (a.line) athena_hear(&a, a.line);
+        }
         fflush(stdout);
         free(reply);
     }
+    holarchy_ask(&a.h, false);
     free(line);
-    if (!lines) { athena_free(&a); return; }
+    if (!lines || !committed_turns) { athena_free(&a); return; }
     char entry[256];
-    int len = snprintf(entry, sizeof entry, "talk\t%zu\t-\t-\t-\t-\t-\n", lines);
+    int len = snprintf(entry, sizeof entry, "talk\t%zu\t-\t-\t-\t-\t-\n", committed_turns);
     a.ledger = resized(a.ledger, a.ledger_n + (size_t)len + 1, 1), memcpy(a.ledger + a.ledger_n, entry, (size_t)len + 1), a.ledger_n += (size_t)len;
     saved(&a, dir);
     athena_free(&a);
@@ -1022,6 +1135,15 @@ static void check_v4(void) {
         PlanesTowerReport tr = {0};
         planes_tower_scan(NULL, tiny, sizeof tiny - 1, &tr);
         if (tr.otp_refused) refuse("L46 tiny symbolic anchor misclassified as OTP");
+        /* v7.4 Deterministic execution world + reafference subtraction self-check. */
+        unsigned char wb[32] = {0}; size_t wl = 0; bool cl = false;
+        const unsigned char ep1[] = "17+25=", ep2[] = "add_raw(12,9) -> ", ep3[] = "(14+9)%7=";
+        if (!play_eval_world(NULL, ep1, sizeof ep1 - 1, (const unsigned char *)"42\n", 3, wb, sizeof wb, &wl, &cl) || !cl)
+            refuse("L46 eval world rejected exact 17+25=42");
+        if (play_eval_world(NULL, ep2, sizeof ep2 - 1, (const unsigned char *)"99", 2, wb, sizeof wb, &wl, &cl) || cl || wl != 2 || memcmp(wb, "21", 2))
+            refuse("L46 eval world wrong correction for add_raw(12,9)");
+        if (!play_eval_world(NULL, ep3, sizeof ep3 - 1, (const unsigned char *)"2", 1, wb, sizeof wb, &wl, &cl) || !cl)
+            refuse("L46 eval world rejected exact (14+9)%7=2");
     }
 }
 
@@ -1155,26 +1277,26 @@ int main(int argc, char **argv) {
         run_say(argv[2], pr, n_say, k_beam, no_lv2, no_lv3, no_basin, no_shape, no_scope, no_coset, no_slots,
                 no_phase, no_turn_damp, no_smith_j);
     }
-    else if (argc >= 4 && argc <= 7 && !strcmp(argv[1], "play")) {
+    else if (argc >= 4 && argc <= 8 && !strcmp(argv[1], "play")) {
         size_t k_c = 4, m_r = 64;
-        bool answered = false;
-        const char *tsv = argv[3];
-        if (!strncmp(tsv, "answered=", 9)) {
-            answered = true;
-            tsv = tsv + 9;
-        }
-        for (int i = 4; i < argc; i++) {
+        bool answered = false, eval_mode = false;
+        int arg_i = 3;
+        const char *tsv = argv[arg_i++];
+        if (!strcmp(tsv, "eval") && arg_i < argc) eval_mode = true, tsv = argv[arg_i++];
+        else if (!strncmp(tsv, "answered=", 9)) answered = true, tsv = tsv + 9;
+        for (int i = arg_i; i < argc; i++) {
             if (!strncmp(argv[i], "k=", 2)) k_c = strtoull(argv[i] + 2, NULL, 10);
             else if (!strncmp(argv[i], "max=", 4)) m_r = strtoull(argv[i] + 4, NULL, 10);
             else if (!strcmp(argv[i], "answered") || !strcmp(argv[i], "answered=1")) answered = true;
+            else if (!strcmp(argv[i], "eval")) eval_mode = true;
         }
-        run_play(argv[2], tsv, k_c, m_r, answered);
+        run_play(argv[2], tsv, k_c, m_r, answered, eval_mode);
     }
     else if (argc >= 4 && argc <= 5 && !strcmp(argv[1], "nll")) {
         bool no_shape = (argc == 5 && (!strcmp(argv[4], "no-shape") || !strcmp(argv[4], "--ablate-shape")));
         run_nll(argv[2], argv[3], no_shape);
     }
-    else if (argc == 3 && !strcmp(argv[1], "talk")) run_talk(argv[2]);
+    else if ((argc == 3 || (argc == 4 && !strcmp(argv[3], "commit"))) && !strcmp(argv[1], "talk")) run_talk(argv[2], argc == 4);
     else if (argc == 3 && !strcmp(argv[1], "status")) run_status(argv[2]);
     else if (argc >= 3 && argc <= 5 && !strcmp(argv[1], "geom")) run_geom(argv[2], argc >= 4 ? argv[3] : NULL, argc == 5 ? argv[4] : NULL);
     else fprintf(stderr, "usage: athena new|hear|next|ask|say|play|talk|status|geom DIR ..., or athena check\n"), exit(1);

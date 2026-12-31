@@ -1224,12 +1224,27 @@ size_t athena_reply_beam(Athena *a, unsigned char *out, size_t cap, size_t k_bea
     if (a->h.res.enabled) pin_stack_copy(&a->live_pins, &ps), a->pins_reset_gen = a->h.res.reset_gen;
     pin_stack_free(&ps); if (!was_asking) holarchy_ask(&a->h, false); return emitted;
 }
-static size_t measure_answer_surprise_q16(Athena *a, const unsigned char *prompt, size_t pl, const unsigned char *w, size_t wl) {
-    if (!a || !a->h.n || !wl) return 0; bool was_asking = a->h.asking; if (!was_asking) holarchy_ask(&a->h, true);
-    holarchy_reset(&a->h); for (size_t j = 0; j < pl; j++) athena_hear(a, (size_t)prompt[j]);
+static size_t common_prefix_bytes(const unsigned char *a, size_t al, const unsigned char *b, size_t bl) {
+    size_t n = al < bl ? al : bl, k = 0;
+    while (k < n && a[k] == b[k]) k++;
+    return k;
+}
+static size_t measure_answer_surprise_tail_q16(Athena *a, const unsigned char *prompt, size_t pl,
+                                               const unsigned char *w, size_t wl, size_t skip) {
+    if (!a || !a->h.n || skip >= wl) return 0;
+    bool was_asking = a->h.asking;
+    if (!was_asking) holarchy_ask(&a->h, true);
+    holarchy_reset(&a->h);
+    for (size_t j = 0; j < pl; j++) athena_hear(a, (size_t)prompt[j]);
+    for (size_t j = 0; j < skip; j++) athena_hear(a, (size_t)w[j]);
     size_t w_lg = hold_lg(a->h.lv[0].m.wave), one = (size_t)1 << HOLD_FRACTION, bits = 0;
-    for (size_t j = 0; j < wl; j++) { athena_hear(a, (size_t)w[j]); size_t fl = a->h.lv[0].m.heard_flow; bits += fl ? (w_lg > hold_lg(fl) ? w_lg - hold_lg(fl) : 0) : (w_lg + one); }
-    if (!was_asking) holarchy_ask(&a->h, false); return bits;
+    for (size_t j = skip; j < wl; j++) {
+        athena_hear(a, (size_t)w[j]);
+        size_t fl = a->h.lv[0].m.heard_flow;
+        bits += fl ? (w_lg > hold_lg(fl) ? w_lg - hold_lg(fl) : 0) : (w_lg + one);
+    }
+    if (!was_asking) holarchy_ask(&a->h, false);
+    return bits;
 }
 void athena_play_answered(Athena *a, const unsigned char *const *prompts, const size_t *prompt_lens, size_t n_prompts, size_t k_candidates,
                           size_t max_reply, bool reweigh, AthenaWorldReturn world, const void *world_ctx, AthenaAnsweredStats *stats_out) {
@@ -1239,41 +1254,67 @@ void athena_play_answered(Athena *a, const unsigned char *const *prompts, const 
     Simplex *m0 = &a->h.lv[0].m; if (!m0->n_ports) return; simplex_restore(m0); if (a->h.res.enabled) resonance_ensure(&a->h);
     size_t wcap = max_reply < FP_MIN_REPLY_WCAP ? FP_MIN_REPLY_WCAP : max_reply, n_drafts = 0, closed_exact = 0, answered_updates = 0, committed = 0, field_steps = 0, gamma_zero = 0, delta_lnz_q16 = 0;
     unsigned char *draft = nought(max_reply + 1, sizeof *draft), *wbuf = nought(wcap + 1, sizeof *wbuf), **pend_w = nought(n_prompts, sizeof *pend_w);
-    size_t *pend_wl = nought(n_prompts, sizeof *pend_wl), *pre_q16 = nought(n_prompts, sizeof *pre_q16);
+    size_t *pend_wl = nought(n_prompts, sizeof *pend_wl), *pend_ov = nought(n_prompts, sizeof *pend_ov), *pre_q16 = nought(n_prompts, sizeof *pre_q16);
+    size_t *prio_q16 = nought(n_prompts, sizeof *prio_q16), *order = nought(n_prompts, sizeof *order);
     bool *is_closed = nought(n_prompts, sizeof *is_closed), *pend_new = nought(n_prompts, sizeof *pend_new), was_asking = a->h.asking;
+    for (size_t p = 0; p < n_prompts; p++) order[p] = p;
     for (size_t round = 0; round < k_candidates; round++) {
+        /* Active frontier scheduling: prioritize prompts with highest closure rate / remaining surprise. */
+        if (round) {
+            for (size_t i = 1; i < n_prompts; i++) {
+                size_t key = order[i], j = i;
+                while (j && (prio_q16[order[j - 1]] < prio_q16[key] ||
+                             (prio_q16[order[j - 1]] == prio_q16[key] && order[j - 1] > key)))
+                    order[j] = order[j - 1], j--;
+                order[j] = key;
+            }
+        }
         size_t n_pend = 0; memset(pend_new, 0, n_prompts * sizeof *pend_new), holarchy_ask(&a->h, true);
-        for (size_t p = 0; p < n_prompts; p++) {
-            if (is_closed[p]) continue; const unsigned char *pr = prompts[p]; size_t pl = prompt_lens[p], wlen = 0; bool closed = false;
+        for (size_t oi = 0; oi < n_prompts; oi++) {
+            size_t p = order[oi];
+            if (is_closed[p]) continue;
+            const unsigned char *pr = prompts[p]; size_t pl = prompt_lens[p], wlen = 0; bool closed = false;
             holarchy_reset(&a->h); for (size_t j = 0; j < pl; j++) athena_hear(a, (size_t)pr[j]);
             AthenaReplyStats rs = {0}; size_t dl = athena_reply_beam(a, draft, max_reply, 1, &rs); draft[dl] = 0, n_drafts++, field_steps += dl;
             (void)world(world_ctx, pr, pl, draft, dl, wbuf, wcap, &wlen, &closed);
-            if (closed) { closed_exact++, gamma_zero++, is_closed[p] = true; if (!a->st.reading) (void)athena_verified_record(a, pr, pl, draft, dl); continue; }
+            if (closed) { closed_exact++, gamma_zero++, is_closed[p] = true, prio_q16[p] = 0; if (!a->st.reading) (void)athena_verified_record(a, pr, pl, draft, dl); continue; }
             if (wlen && !a->st.reading) {
                 if (wlen > wcap) wlen = wcap; wbuf[wlen] = 0;
-                if (pend_wl[p] == wlen && pend_w[p] && !memcmp(pend_w[p], wbuf, wlen)) { is_closed[p] = true; continue; }
-                free(pend_w[p]), pend_w[p] = nought(wlen + 1, sizeof *pend_w[p]), memcpy(pend_w[p], wbuf, wlen), pend_wl[p] = wlen;
-                pre_q16[p] = measure_answer_surprise_q16(a, pr, pl, wbuf, wlen), pend_new[p] = true, n_pend++;
+                /* Reafference subtraction (L46 Theorem 5): strip own-draft prefix overlap; refuse pure unclosed self-echo. */
+                size_t ov = common_prefix_bytes(draft, dl, wbuf, wlen);
+                if (ov == wlen && wlen == dl) { is_closed[p] = true, prio_q16[p] = 0; continue; }
+                size_t tail_q = measure_answer_surprise_tail_q16(a, pr, pl, wbuf, wlen, ov);
+                if (!tail_q && pend_wl[p] == wlen && pend_w[p] && !memcmp(pend_w[p], wbuf, wlen)) { is_closed[p] = true, prio_q16[p] = 0; continue; }
+                free(pend_w[p]), pend_w[p] = nought(wlen + 1, sizeof *pend_w[p]), memcpy(pend_w[p], wbuf, wlen), pend_wl[p] = wlen, pend_ov[p] = ov;
+                pre_q16[p] = tail_q, prio_q16[p] = tail_q, pend_new[p] = true, n_pend++;
             }
         }
-        if (!n_pend) break; holarchy_ask(&a->h, false);
-        for (size_t p = 0; p < n_prompts; p++) {
+        if (!n_pend) break;
+        holarchy_ask(&a->h, false);
+        for (size_t oi = 0; oi < n_prompts; oi++) {
+            size_t p = order[oi];
             if (!pend_new[p] || !pend_wl[p] || !pend_w[p]) continue;
-            const unsigned char *pr = prompts[p]; size_t pl = prompt_lens[p], before_n = a->n_verified;
-            holarchy_reset(&a->h); for (size_t j = 0; j < pl; j++) athena_hear(a, (size_t)pr[j]);
+            const unsigned char *pr = prompts[p]; size_t pl = prompt_lens[p], ov = pend_ov[p], before_n = a->n_verified;
+            /* Bind prompt context -> verified world return (only after confirming novel non-echo difference). */
+            holarchy_reset(&a->h);
+            for (size_t j = 0; j < pl; j++) athena_hear(a, (size_t)pr[j]);
             for (size_t j = 0; j < pend_wl[p]; j++) athena_hear(a, (size_t)pend_w[p][j]);
-            if (a->line && (!pend_wl[p] || pend_w[p][pend_wl[p] - 1] != a->line)) athena_hear(a, a->line);
-            holarchy_close(&a->h), committed += pl + pend_wl[p], answered_updates++;
+            if (a->line && pend_w[p][pend_wl[p] - 1] != a->line) athena_hear(a, a->line);
+            holarchy_close(&a->h), committed += pend_wl[p] > ov ? pend_wl[p] - ov : 1, answered_updates++;
             if (athena_verified_record(a, pr, pl, pend_w[p], pend_wl[p]) && a->n_verified > before_n && a->verified_consolidated == before_n) a->verified_consolidated = a->n_verified;
         }
         holarchy_ask(&a->h, true);
         for (size_t p = 0; p < n_prompts; p++) if (pend_new[p] && pend_wl[p] && pend_w[p]) {
-            size_t post_q16 = measure_answer_surprise_q16(a, prompts[p], prompt_lens[p], pend_w[p], pend_wl[p]);
-            if (pre_q16[p] > post_q16) delta_lnz_q16 += pre_q16[p] - post_q16;
+            size_t post_q16 = measure_answer_surprise_tail_q16(a, prompts[p], prompt_lens[p], pend_w[p], pend_wl[p], pend_ov[p]);
+            size_t gain = pre_q16[p] > post_q16 ? pre_q16[p] - post_q16 : 0;
+            delta_lnz_q16 += gain;
+            prio_q16[p] = gain + post_q16;
+            if (!post_q16) is_closed[p] = true;
         }
     }
     holarchy_ask(&a->h, was_asking);
     if (reweigh && !a->st.reading && (committed || a->verified_consolidated < a->n_verified)) athena_weigh(a);
     if (stats_out) *stats_out = (AthenaAnsweredStats){n_prompts, n_drafts, closed_exact, answered_updates, committed, field_steps, gamma_zero, delta_lnz_q16};
-    for (size_t p = 0; p < n_prompts; p++) free(pend_w[p]); free(pend_w), free(pend_wl), free(pre_q16), free(is_closed), free(pend_new), free(wbuf), free(draft);
+    for (size_t p = 0; p < n_prompts; p++) free(pend_w[p]);
+    free(pend_w), free(pend_wl), free(pend_ov), free(pre_q16), free(prio_q16), free(order), free(is_closed), free(pend_new), free(wbuf), free(draft);
 }
