@@ -138,7 +138,7 @@ typedef struct {
     size_t window;               /* set by the caller: the most of each place's last units kept (nought: all), a bounded medium's,
                                   * so what the hold keeps is bounded with it (the classes grow on what is kept) */
     size_t archive_room;         /* optional explicit archive unit ceiling decoupled from concurrency (nought: lanes * window) */
-    size_t archive_units;        /* transient archived unit count past live lanes for O(1) amortized thinning */
+    size_t archive_units, archive_end; /* transient archived unit count and compacted archive boundary */
     size_t whole;                /* set by the caller with a window: the place whose units are all kept (hers, where a prompt
                                   * begins and the holarchy counts from where it began) */
     Class *cls;
