@@ -118,13 +118,16 @@ static void pt_reduce_report(const size_t tot[PLANES_TOWER_STRIDE], size_t orig_
         bm_q16 += (size_t)((((PtWide)o * o + (PtWide)z * z) << HOLD_FRACTION) / nn);
     }
     bm_q16 >>= PT_THREE; if (bm_q16 < (q16 >> 1)) bm_q16 = q16 >> 1; if (bm_q16 >= q16) bm_q16 = q16 - 1;
-    size_t ca_gain = 0, ca_syn_q16 = 0, ca_w = 0;
+    size_t ca_gain = 0, ca_syn_q16 = 0, ca_w = 0, ca_tbl = 0, ca_hit_q = 0;
     for (size_t ri = 0; ri < PT_CA_WIDTHS; ri++) {
         size_t base = ri * PT_CA_STATES, T = 0, tot1 = 0, l_t[PT_TWO] = {0}, l_1[PT_TWO] = {0}, c_t[PT_TWO] = {0}, c_1[PT_TWO] = {0}, r_t[PT_TWO] = {0}, r_1[PT_TWO] = {0};
+        size_t tbl = 0, hits = 0;
         PtWide h_cond = 0;
         for (size_t m = 0; m < PT_CA_STATES; m++) {
             size_t mt = tot[PT_OFF_CA_TOT + base + m], mo = tot[PT_OFF_CA_ONE + base + m], lb = (m >> PT_TWO) & 1, cb = (m >> 1) & 1, rb = m & 1;
             T += mt, tot1 += mo, h_cond += pt_bin_ent_tot(mo, mt - mo), l_t[lb] += mt, l_1[lb] += mo, c_t[cb] += mt, c_1[cb] += mo, r_t[rb] += mt, r_1[rb] += mo;
+            if ((mo << 1) >= mt) tbl |= (size_t)1 << m, hits += mo;
+            else hits += mt - mo;
         }
         if (T < PT_BYTE) continue;
         PtWide h_q = pt_bin_ent_tot(tot1, T - tot1), h_l = pt_bin_ent_tot(l_1[0], l_t[0] - l_1[0]) + pt_bin_ent_tot(l_1[1], l_t[1] - l_1[1]);
@@ -133,7 +136,7 @@ static void pt_reduce_report(const size_t tot[PLANES_TOWER_STRIDE], size_t orig_
         PtWide h_b1 = h_l < h_c ? (h_l < h_r ? h_l : h_r) : (h_c < h_r ? h_c : h_r), pen = pt_pen_q16(PT_CA_STATES, T);
         if (h_b1 > h_cond + pen && ((h_b1 - h_cond) << PT_TWO) >= h_b1 && h_q > h_cond + pen) {
             size_t g = (size_t)(((h_q - h_cond - pen) * PT_EIGHT) / T), sg = (size_t)(((h_b1 - h_cond - pen) * PT_EIGHT) / T);
-            if (g > ca_gain) ca_gain = g, ca_syn_q16 = sg, ca_w = PT_EIGHT << ri;
+            if (g > ca_gain) ca_gain = g, ca_syn_q16 = sg, ca_w = PT_EIGHT << ri, ca_tbl = tbl, ca_hit_q = (size_t)(((PtWide)hits << HOLD_FRACTION) / T);
         }
     }
     size_t gf_nb = tot[PT_OFF_GF2_BLK], gf_null = tot[PT_OFF_GF2_LE] > tot[PT_OFF_GF2_BE] ? tot[PT_OFF_GF2_LE] : tot[PT_OFF_GF2_BE];
@@ -151,28 +154,30 @@ static void pt_reduce_report(const size_t tot[PLANES_TOWER_STRIDE], size_t orig_
         if (sum_g > xor3_i3) xor3_i3 = sum_g, xor3_lag = x2_lags[pi];
     }
     const size_t lags[PT_LAGS_N] = {1, PT_TWO, PT_THREE, PT_FOUR, PT_FIVE, PT_SIX, PT_SEVEN, PT_EIGHT, PT_TWELVE, PT_SIXTEEN, PT_THIRTY2, SPAN_PLACES};
-    size_t eq_gain = 0, eq_L = 1, arch8_gain = 0, arch8_L = 1, arch8_2d_g = 0, arch8_2d_L = 0, bp_gain = 0, bp_L = 1, bp_non_arch = 0;
+    size_t eq_gain = 0, eq_L = 1, arch8_gain = 0, arch8_L = 1, arch8_err = 0, arch8_2d_g = 0, arch8_2d_L = 0, arch8_2d_err = 0, bp_gain = 0, bp_L = 1, bp_non_arch = 0;
     for (size_t li = 0; li < PT_LAGS_N; li++) {
         size_t cnt = tot[PT_OFF_LAG_CNT + li]; if (cnt < PT_SIXTEEN) continue;
         size_t ge = pt_kl_bern_above_q16(tot[PT_OFF_LAG_EQ + li], cnt, p_ic_q16, q16), ga = pt_cdist8_gain_q16(tot[PT_OFF_LAG_CD + li], cnt, mu_base8_q8);
         size_t gb = pt_kl_bern_above_q16(tot[PT_OFF_LAG_BEQ + li], cnt * PT_EIGHT, bm_q16, q16) * PT_EIGHT; if (gb > eight_q) gb = eight_q;
         if (ge > eq_gain) eq_gain = ge, eq_L = lags[li];
-        if (ga > arch8_gain) arch8_gain = ga, arch8_L = lags[li];
-        if (lags[li] >= PT_EIGHT && ga > arch8_2d_g) arch8_2d_g = ga, arch8_2d_L = lags[li];
+        if (ga > arch8_gain) arch8_gain = ga, arch8_L = lags[li], arch8_err = tot[PT_OFF_LAG_CD + li] / cnt;
+        if (lags[li] >= PT_EIGHT && ga > arch8_2d_g) arch8_2d_g = ga, arch8_2d_L = lags[li], arch8_2d_err = tot[PT_OFF_LAG_CD + li] / cnt;
         if (gb > bp_gain) bp_gain = gb, bp_L = lags[li];
         if (gb > ga && gb - ga > bp_non_arch) bp_non_arch = gb - ga;
     }
-    if (arch8_2d_g && arch8_2d_g * PT_FOUR >= arch8_gain * PT_THREE) arch8_L = arch8_2d_L;
-    size_t arch16_gain = 0, pcm16_L = PT_TWO, pcm_n = tot[PT_OFF_PCM_CNT]; bool pcm_asym = false;
+    if (arch8_2d_g && arch8_2d_g * PT_FOUR >= arch8_gain * PT_THREE) arch8_L = arch8_2d_L, arch8_err = arch8_2d_err;
+    size_t arch16_gain = 0, pcm16_L = PT_TWO, pcm_mode = 0, pcm_err = 0, pcm_n = tot[PT_OFF_PCM_CNT]; bool pcm_asym = false;
     if (pcm_n >= PT_SIXTEEN) {
         size_t le1 = tot[PT_OFF_PCM_LE1], be1 = tot[PT_OFF_PCM_BE1], ev = tot[PT_OFF_PCM_EVEN], od = tot[PT_OFF_PCM_ODD], adj_n = tot[PT_OFF_LAG_CNT], adj_cd = tot[PT_OFF_LAG_CD];
         size_t b1 = le1 < be1 ? le1 : be1, w1 = le1 > be1 ? le1 : be1, bh = ev < od ? ev : od, wl = ev > od ? ev : od;
         size_t le2 = tot[PT_OFF_PCM_LE2], be2 = tot[PT_OFF_PCM_BE2], n2 = tot[PT_OFF_PCM_CNT2], b2 = le2 < be2 ? le2 : be2, w2 = le2 > be2 ? le2 : be2;
         if (b1 * PT_THREE < w1 * PT_TWO || (n2 >= PT_SIXTEEN && b2 * PT_THREE < w2 * PT_TWO) || (bh * PT_THREE < wl * PT_TWO && adj_n && (PtWide)bh * adj_n * PT_THREE < (PtWide)adj_cd * pcm_n * PT_TWO)) {
-            pcm_asym = true; size_t g1 = pt_cdist16_gain_q16(b1, pcm_n), g2 = pt_cdist16_gain_q16(b2, n2); arch16_gain = g1 > g2 ? g1 : g2;
+            pcm_asym = true; size_t g1 = pt_cdist16_gain_q16(b1, pcm_n), g2 = pt_cdist16_gain_q16(b2, n2);
+            if (g1 >= g2 && g1) arch16_gain = g1, pcm_mode = le1 <= be1 ? 1 : PT_TWO, pcm_err = b1 / pcm_n;
+            else if (g2) arch16_gain = g2, pcm_mode = le2 <= be2 ? PT_THREE : PT_FOUR, pcm_err = n2 ? b2 / n2 : 0;
             for (size_t pli = 0; pli < PT_PCMLAGS_N; pli++) {
-                size_t pl = tot[PT_OFF_PCML_LE + pli], pb = tot[PT_OFF_PCML_BE + pli], gp = pt_cdist16_gain_q16(pl < pb ? pl : pb, tot[PT_OFF_PCML_CNT + pli]);
-                if (gp > arch16_gain) arch16_gain = gp, pcm16_L = PT_EIGHT << pli;
+                size_t pl = tot[PT_OFF_PCML_LE + pli], pb = tot[PT_OFF_PCML_BE + pli], pc = tot[PT_OFF_PCML_CNT + pli], gp = pt_cdist16_gain_q16(pl < pb ? pl : pb, pc);
+                if (gp > arch16_gain) arch16_gain = gp, pcm16_L = PT_EIGHT << pli, pcm_mode = pl <= pb ? PT_FIVE : PT_SIX, pcm_err = pc ? (pl < pb ? pl : pb) / pc : 0;
             }
         }
     }
@@ -212,8 +217,13 @@ static void pt_reduce_report(const size_t tot[PLANES_TOWER_STRIDE], size_t orig_
     if (g8_sym > deg) deg = g8_sym, w_star = PT_EIGHT, d_star = d8_sym;
     if (g8_bp > deg) deg = g8_bp, w_star = PT_EIGHT, d_star = d8_bp;
     if (nib_gain > deg) deg = nib_gain, w_star = PT_FOUR, d_star = 1;
-    if (!deg) { out->otp_refused = 1; return; }
+    if (!deg) { if (N >= PT_BYTE) out->otp_refused = 1; return; }
     out->w_star = w_star, out->delta_star = d_star, out->deg_q16 = deg, out->arch_q16 = arch_q, out->padic_q16 = padic_q, out->i3_q16 = i3_q;
+    if (ca_gain && ca_w >= PT_EIGHT) out->ca_bytes = ca_w >> PT_THREE, out->ca_table = ca_tbl, out->ca_hit_q16 = ca_hit_q;
+    if (pcm_mode && arch16_gain) out->pcm_mode = pcm_mode, out->pcm_lag = pcm16_L, out->pcm_err = pcm_err, out->pcm_hit_q16 = arch16_gain;
+    if (arch8_gain) out->arch8_lag = arch8_L, out->arch8_err = arch8_err, out->arch8_hit_q16 = arch8_gain;
+    if (eq_gain && eq_L >= PT_TWO && eq_L <= PT_THIRTY2) out->vig_lag = eq_L, out->vig_hit_q16 = eq_gain;
+    if (lfsr_gain && lfsr_d && lfsr_d <= PT_THIRTY2) out->lfsr_deg = lfsr_d, out->lfsr_rev = tot[PT_OFF_GF2_BE] > tot[PT_OFF_GF2_LE] ? 1 : 0;
     if (tot[PT_OFF_DH_BLK]) {
         size_t db = tot[PT_OFF_DH_BLK];
         out->dh_q16 = (size_t)(((PtWide)tot[PT_OFF_DH_L1] << HOLD_FRACTION) / (db * SPAN_PLACES)) + (size_t)(((PtWide)tot[PT_OFF_DH_BP] << HOLD_FRACTION) / (db * PT_SIXTEEN));
@@ -228,6 +238,39 @@ static void pt_reduce_report(const size_t tot[PLANES_TOWER_STRIDE], size_t orig_
     if (arch_q) out->cell_face_arch = 1; if (padic_q) out->cell_face_padic = 1; if (sym_gain) out->cell_face_sym = 1;
     out->n_cells += out->cell_face_arch + out->cell_face_padic + out->cell_face_sym;
     if (!out->n_cells) out->n_cells = 1; if (tot[PT_OFF_DH_SEAM]) out->n_cells += tot[PT_OFF_DH_SEAM];
+}
+
+static bool pt_solve_lfsr(const unsigned char *buf, size_t len, size_t deg, bool rev, size_t *taps_out) {
+    if (!buf || !deg || deg > PT_THIRTY2 || len < PT_SIXTEEN) return false;
+    size_t use = len < PT_THIRTY2 ? len : PT_THIRTY2, nb = use * PT_EIGHT;
+    if (nb < deg * PT_THREE + PT_EIGHT) return false;
+    unsigned char bits[PT_BYTE];
+    for (size_t i = 0; i < use; i++)
+        for (size_t k = 0; k < PT_EIGHT; k++) bits[i * PT_EIGHT + k] = (unsigned char)((buf[i] >> (rev ? (PT_SEVEN - k) : k)) & 1);
+    span row[PT_THIRTY2] = {0};
+    size_t rank = 0;
+    for (size_t t = deg; t < nb && rank < deg; t++) {
+        span eq = (span)bits[t] << deg;
+        for (size_t j = 0; j < deg; j++) if (bits[t - 1 - j]) eq |= (span)1 << j;
+        for (size_t r = 0; r < deg; r++) if (row[r] && ((eq >> r) & 1)) eq ^= row[r];
+        span low = eq & (((span)1 << deg) - 1);
+        if (!low) continue;
+        size_t p = (size_t)__builtin_ctzll(low);
+        for (size_t r = 0; r < deg; r++) if (row[r] && ((row[r] >> p) & 1)) row[r] ^= eq;
+        row[p] = eq, rank++;
+    }
+    if (rank < deg) return false;
+    span taps = 0;
+    for (size_t r = 0; r < deg; r++) if ((row[r] >> deg) & 1) taps |= (span)1 << r;
+    size_t ok = 0, tot = nb - deg;
+    for (size_t t = deg; t < nb; t++) {
+        span st = 0;
+        for (size_t j = 0; j < deg; j++) if (bits[t - 1 - j]) st |= (span)1 << j;
+        if (((size_t)__builtin_parityll(st & taps) & 1) == (size_t)bits[t]) ok++;
+    }
+    if (ok * PT_SIXTEEN < tot * (PT_SIXTEEN - 1)) return false;
+    *taps_out = (size_t)taps;
+    return true;
 }
 
 void planes_tower_scan(Card *card, const unsigned char *buf, size_t len, PlanesTowerReport *out) {
@@ -259,6 +302,8 @@ void planes_tower_scan(Card *card, const unsigned char *buf, size_t len, PlanesT
         free(h_out), card_free(card, d_in), card_free(card, d_out);
     }
     free(tmp), pt_reduce_report(tot, len, total_blks, out);
+    if (out->lfsr_deg && !pt_solve_lfsr(buf, len, out->lfsr_deg, out->lfsr_rev != 0, &out->lfsr_taps))
+        out->lfsr_deg = out->lfsr_rev = out->lfsr_taps = 0;
 }
 
 void planes_report_merge(PlanesTowerReport *dst, const PlanesTowerReport *src) {
@@ -268,4 +313,9 @@ void planes_report_merge(PlanesTowerReport *dst, const PlanesTowerReport *src) {
     if (src->deg_q16 >= dst->deg_q16 && src->deg_q16) dst->w_star = src->w_star, dst->delta_star = src->delta_star, dst->deg_q16 = src->deg_q16;
     if (src->arch_q16 > dst->arch_q16) dst->arch_q16 = src->arch_q16; if (src->padic_q16 > dst->padic_q16) dst->padic_q16 = src->padic_q16;
     if (src->i3_q16 > dst->i3_q16) dst->i3_q16 = src->i3_q16; if (src->dh_q16 > dst->dh_q16) dst->dh_q16 = src->dh_q16;
+    if (src->ca_hit_q16 > dst->ca_hit_q16 && src->ca_bytes) dst->ca_bytes = src->ca_bytes, dst->ca_table = src->ca_table, dst->ca_hit_q16 = src->ca_hit_q16;
+    if (src->pcm_hit_q16 > dst->pcm_hit_q16 && src->pcm_mode) dst->pcm_mode = src->pcm_mode, dst->pcm_lag = src->pcm_lag, dst->pcm_err = src->pcm_err, dst->pcm_hit_q16 = src->pcm_hit_q16;
+    if (src->arch8_hit_q16 > dst->arch8_hit_q16 && src->arch8_lag) dst->arch8_lag = src->arch8_lag, dst->arch8_err = src->arch8_err, dst->arch8_hit_q16 = src->arch8_hit_q16;
+    if (src->vig_hit_q16 > dst->vig_hit_q16 && src->vig_lag) dst->vig_lag = src->vig_lag, dst->vig_hit_q16 = src->vig_hit_q16;
+    if (src->lfsr_taps && !dst->lfsr_taps) dst->lfsr_deg = src->lfsr_deg, dst->lfsr_rev = src->lfsr_rev, dst->lfsr_taps = src->lfsr_taps;
 }

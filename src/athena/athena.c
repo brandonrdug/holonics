@@ -619,7 +619,12 @@ void athena_io(Io *io, Athena *a) {
                     &a->planes.n_bytes, &a->planes.n_blocks, &a->planes.n_cells, &a->planes.w_star,
                     &a->planes.delta_star, &a->planes.arch_q16, &a->planes.padic_q16, &a->planes.i3_q16,
                     &a->planes.dh_q16, &a->planes.deg_q16, &a->planes.otp_refused,
-                    &a->planes.cell_face_arch, &a->planes.cell_face_padic, &a->planes.cell_face_sym};
+                    &a->planes.cell_face_arch, &a->planes.cell_face_padic, &a->planes.cell_face_sym,
+                    &a->planes.ca_bytes, &a->planes.ca_table, &a->planes.ca_hit_q16,
+                    &a->planes.pcm_mode, &a->planes.pcm_lag, &a->planes.pcm_err, &a->planes.pcm_hit_q16,
+                    &a->planes.arch8_lag, &a->planes.arch8_err, &a->planes.arch8_hit_q16,
+                    &a->planes.vig_lag, &a->planes.vig_hit_q16,
+                    &a->planes.lfsr_deg, &a->planes.lfsr_rev, &a->planes.lfsr_taps};
     for (size_t i = 0; i < sizeof ow / sizeof *ow; i++) io_size(io, ow[i]);
     io_chunk_end(io, ck);
     bool told = io->out && a->organ;

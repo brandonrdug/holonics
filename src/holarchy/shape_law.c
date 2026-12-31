@@ -82,7 +82,7 @@ void sh_bp_observe_into(const ShapeBody *b, ShapePlace *pl, size_t sym, bool lea
                         size_t bp_x_eq_acc[CHAR_BIT][SPAN_PLACES], size_t bp_x_ne_acc[CHAR_BIT][SPAN_PLACES], size_t bp_nib_hit_acc[SH_TWO][SPAN_PLACES], size_t bp_nib_miss_acc[SH_TWO][SPAN_PLACES],
                         size_t bp_fast_ne[SPAN_PLACES][CHAR_BIT], size_t bp_fast_nib[SH_TWO][SPAN_PLACES], size_t *bp_fast_cnt, size_t bp_pack_ne[SPAN_PLACES], size_t *bp_pack_cnt,
                         size_t bp_pack_nib[SH_TWO][SH_NIB_PAIRS], size_t bp_pack_x[CHAR_BIT][SH_FOUR], size_t *bp_x_pack_cnt, size_t bp_bit_one[CHAR_BIT], size_t *bp_seen, bool *bp_dirty) {
-    if (sym >= SH_BYTE) { pl->bp_len = 0; return; }
+    if (sym >= SH_BYTE) { pl->bp_len = pl->car_len = pl->car_pos = 0; return; }
     if (learn && pl->bp_len >= SH_TWO) {
         const unsigned char *rg = pl->bp_ring; size_t m_all = SH_BYTE - 1;
         if (pl->bp_len == SH_BP_HIST) {
@@ -150,7 +150,9 @@ void sh_bp_observe_into(const ShapeBody *b, ShapePlace *pl, size_t sym, bool lea
         for (size_t k = 0; k < CHAR_BIT; k++) bp_bit_one[k] += (sym >> k) & 1; (*bp_seen)++, *bp_dirty = true;
     }
     for (size_t i = SH_BP_HIST - 1; i > 0; i--) pl->bp_ring[i] = pl->bp_ring[i - 1]; pl->bp_ring[0] = (unsigned char)sym;
-    if (pl->bp_len < SH_BP_HIST) pl->bp_len++; }
+    if (pl->bp_len < SH_BP_HIST) pl->bp_len++;
+    pl->car_ring[pl->car_pos & (SH_CAR_RING - 1)] = (unsigned char)sym, pl->car_pos++;
+    if (pl->car_len < SH_CAR_RING) pl->car_len++; }
 static bool bp_binary_mode(const ShapeBody *b) { return b->binary_skip || b->any_lane_binary; }
 static bool bp_better(size_t hv, size_t mv, size_t bh, size_t bm) { return (FieldWide)hv * (bm + 1) > (FieldWide)bh * (mv + 1); }
 static bool bp_bit_osc(const ShapeBody *b, size_t k) {
@@ -238,9 +240,180 @@ static bool bp_fill_tilt(size_t *tilt, size_t n_sym, size_t top, size_t val_bit,
         }
         tilt[x] = v; if (v < lo) lo = v; if (v > hi) hi = v; }
     return lo < hi; }
+static inline size_t car_at(const ShapePlace *pl, size_t back) {
+    return (size_t)pl->car_ring[(pl->car_pos - back) & (SH_CAR_RING - 1)];
+}
+static inline size_t car_laplace_w(size_t top, size_t dist, size_t scale) {
+    size_t sc = scale ? scale : 1, q = dist / sc, rem = dist % sc;
+    if (q >= HOLD_FRACTION) return 1;
+    size_t hi = top >> q, lo = top >> (q + 1);
+    size_t w = hi - (size_t)(((FieldWide)(hi - lo) * rem) / sc);
+    return w ? w : 1;
+}
+static bool sh_carrier_predict_tilt(const ShapeBody *b, const ShapePlace *pl, size_t *tilt, size_t n_sym) {
+    const ShapeCarrier *c = &b->carrier;
+    if (c->kind == CAR_NONE || n_sym < SH_TWO) return false;
+    size_t top = (size_t)1 << HOLD_FRACTION << HOLD_FRACTION, lim = n_sym < SH_BYTE ? n_sym : SH_BYTE, q16 = (size_t)1 << HOLD_FRACTION;
+    if (c->kind == CAR_LFSR) {
+        size_t d = c->stride, need = (d + CHAR_BIT - 1) / CHAR_BIT;
+        if (!d || d > (SPAN_PLACES >> 1) || pl->car_len < need) return false;
+        if (!tilt) return true;
+        bool rev = c->aux2 != 0; span taps = (span)c->aux, st = 0;
+        for (size_t j = 0; j < d; j++) {
+            size_t bi = (j / CHAR_BIT) + 1, ko = j % CHAR_BIT;
+            size_t bit = (car_at(pl, bi) >> (rev ? ko : (CHAR_BIT - 1 - ko))) & 1;
+            if (bit) st |= (span)1 << j;
+        }
+        size_t pred = 0;
+        for (size_t k = 0; k < CHAR_BIT; k++) {
+            size_t nb = (size_t)__builtin_parityll(st & taps) & 1;
+            if (nb) pred |= (size_t)1 << (rev ? (CHAR_BIT - 1 - k) : k);
+            st = ((st << 1) | (span)nb) & (((span)1 << d) - 1);
+        }
+        size_t base = top >> SH_TEN; if (!base) base = 1;
+        for (size_t x = 0; x < n_sym; x++) tilt[x] = (x == pred) ? top : base;
+        return true;
+    }
+    if (c->kind == CAR_CA) {
+        size_t R = c->stride; if (!R || pl->car_len <= R) return false;
+        if (!tilt) return true;
+        size_t P = car_at(pl, R), Pp = car_at(pl, R + 1), Pn = (R >= SH_TWO) ? car_at(pl, R - 1) : 0, pred = 0;
+        for (size_t k = 0; k < CHAR_BIT; k++) {
+            size_t lb = !k ? ((Pp >> (CHAR_BIT - 1)) & 1) : ((P >> (k - 1)) & 1);
+            size_t cb = (P >> k) & 1;
+            size_t rb = (k == CHAR_BIT - 1) ? (Pn & 1) : ((P >> (k + 1)) & 1);
+            if ((c->aux >> ((lb << SH_TWO) | (cb << 1) | rb)) & 1) pred |= (size_t)1 << k;
+        }
+        size_t hi_i = c->hit_q16 < q16 ? c->hit_q16 : (q16 - 1), mi_i = q16 > hi_i ? q16 - hi_i : 1;
+        size_t hi_e = c->edge_hit_q16 < q16 ? c->edge_hit_q16 : (q16 - 1), mi_e = q16 > hi_e ? q16 - hi_e : 1;
+        bool use_e = c->edge_hit_q16 > (q16 >> 1) + (q16 >> SH_FOUR);
+        size_t lo = top, hi = 0;
+        for (size_t x = 0; x < n_sym; x++) {
+            size_t w = top;
+            if (x < lim) {
+                size_t diff = x ^ pred;
+                for (size_t k = 0; k < CHAR_BIT; k++) if ((diff >> k) & 1) {
+                    bool edge = (!k || k == CHAR_BIT - 1);
+                    if (edge && !use_e) continue;
+                    size_t hq = edge ? hi_e : hi_i, mq = edge ? mi_e : mi_i;
+                    w = (size_t)(((FieldWide)w * mq) / (hq ? hq : 1)); if (!w) w = 1;
+                }
+            }
+            tilt[x] = w; if (w < lo) lo = w; if (w > hi) hi = w;
+        }
+        return lo < hi;
+    }
+    if (c->kind == CAR_PCM16) {
+        size_t mode = c->aux, lag = c->stride >= SH_TWO ? c->stride : SH_TWO;
+        size_t need = mode >= SH_FIVE ? (lag + SH_TWO) : (mode >= SH_THREE ? (SH_FOUR + SH_TWO) : SH_FOUR);
+        if (pl->car_len < need) return false;
+        if (!tilt) return true;
+        bool is_le = (mode & 1) != 0;
+        /* Self-synchronizing even/odd byte parity (gauge-invariant to arbitrary split offsets). */
+        size_t chk = pl->car_len < SH_SIXTEEN ? pl->car_len : SH_SIXTEEN, d_even = 0, d_odd = 0;
+        for (size_t b = 1; b + SH_TWO <= chk; b++) {
+            size_t cd = pt_cdist8(car_at(pl, b), car_at(pl, b + SH_TWO));
+            if (b & 1) d_odd += cd; else d_even += cd;
+        }
+        bool cur_is_hi = (d_odd != d_even) ? (d_even < d_odd) : ((pl->car_pos & 1) == (is_le ? 1 : 0));
+        size_t cur_lo = 0, cur_hi = 0, s1 = 0, s2 = 0, slag = 0;
+        if (cur_is_hi && is_le) {
+            cur_lo = car_at(pl, 1);
+            s1 = car_at(pl, SH_THREE) | (car_at(pl, SH_TWO) << CHAR_BIT);
+            if (pl->car_len >= SH_FIVE) s2 = car_at(pl, SH_FIVE) | (car_at(pl, SH_FOUR) << CHAR_BIT);
+            if (pl->car_len >= lag + 1) slag = car_at(pl, lag + 1) | (car_at(pl, lag) << CHAR_BIT);
+        } else if (!cur_is_hi && !is_le) {
+            cur_hi = car_at(pl, 1);
+            s1 = (car_at(pl, SH_THREE) << CHAR_BIT) | car_at(pl, SH_TWO);
+            if (pl->car_len >= SH_FIVE) s2 = (car_at(pl, SH_FIVE) << CHAR_BIT) | car_at(pl, SH_FOUR);
+            if (pl->car_len >= lag + 1) slag = (car_at(pl, lag + 1) << CHAR_BIT) | car_at(pl, lag);
+        } else {
+            s1 = is_le ? (car_at(pl, SH_TWO) | (car_at(pl, 1) << CHAR_BIT)) : ((car_at(pl, SH_TWO) << CHAR_BIT) | car_at(pl, 1));
+            if (pl->car_len >= SH_FOUR) s2 = is_le ? (car_at(pl, SH_FOUR) | (car_at(pl, SH_THREE) << CHAR_BIT)) : ((car_at(pl, SH_FOUR) << CHAR_BIT) | car_at(pl, SH_THREE));
+            if (pl->car_len >= lag) slag = is_le ? (car_at(pl, lag) | (car_at(pl, lag - 1) << CHAR_BIT)) : ((car_at(pl, lag) << CHAR_BIT) | car_at(pl, lag - 1));
+        }
+        size_t p_lin = (s1 + s1 + PT_U16 - s2) & PT_U16_MASK;
+        size_t p16 = (mode >= SH_FIVE) ? slag : ((mode >= SH_THREE) ? p_lin : s1);
+        /* Adaptive local-regime check: if pitch shifted away from learned lag, smoothly defer to 2nd-order linear extrapolation. */
+        if (mode >= SH_FIVE && pl->car_len >= lag + SH_SIX) {
+            size_t base_off = (cur_is_hi && is_le) || (!cur_is_hi && !is_le) ? 1 : 0;
+            size_t e_lag = 0, e_lin = 0;
+            for (size_t q = 0; q < SH_THREE; q++) {
+                size_t o0 = base_off + (q << 1) + 1;
+                size_t y0 = is_le ? (car_at(pl, o0 + 1) | (car_at(pl, o0) << CHAR_BIT)) : ((car_at(pl, o0 + 1) << CHAR_BIT) | car_at(pl, o0));
+                size_t y1 = is_le ? (car_at(pl, o0 + SH_THREE) | (car_at(pl, o0 + SH_TWO) << CHAR_BIT)) : ((car_at(pl, o0 + SH_THREE) << CHAR_BIT) | car_at(pl, o0 + SH_TWO));
+                size_t y2 = is_le ? (car_at(pl, o0 + SH_FIVE) | (car_at(pl, o0 + SH_FOUR) << CHAR_BIT)) : ((car_at(pl, o0 + SH_FIVE) << CHAR_BIT) | car_at(pl, o0 + SH_FOUR));
+                size_t yl = is_le ? (car_at(pl, o0 + lag + 1) | (car_at(pl, o0 + lag) << CHAR_BIT)) : ((car_at(pl, o0 + lag + 1) << CHAR_BIT) | car_at(pl, o0 + lag));
+                e_lag += pt_cdist16(y0, yl), e_lin += pt_cdist16(y0, (y1 + y1 + PT_U16 - y2) & PT_U16_MASK);
+            }
+            if (e_lin < e_lag) p16 = p_lin;
+        }
+        size_t sc16 = c->err_q16 > SPAN_PLACES ? c->err_q16 : SPAN_PLACES, lo = top, hi = 0;
+        if (cur_is_hi) {
+            for (size_t x = 0; x < n_sym; x++) {
+                size_t w = top;
+                if (x < lim) {
+                    size_t cand = is_le ? ((x << CHAR_BIT) | cur_lo) : ((x << CHAR_BIT) | (p16 & UCHAR_MAX));
+                    w = car_laplace_w(top, pt_cdist16(cand, p16), sc16);
+                }
+                tilt[x] = w; if (w < lo) lo = w; if (w > hi) hi = w;
+            }
+            return lo < hi;
+        }
+        if (sc16 >= (SH_BYTE << 1)) return false;
+        size_t sc8 = sc16 > SH_FOUR ? sc16 : SH_FOUR;
+        for (size_t x = 0; x < n_sym; x++) {
+            size_t w = top;
+            if (x < lim) {
+                size_t cand = !is_le ? ((cur_hi << CHAR_BIT) | x) : ((p16 & (UCHAR_MAX << CHAR_BIT)) | x);
+                w = car_laplace_w(top, pt_cdist16(cand, p16), sc8);
+            }
+            tilt[x] = w; if (w < lo) lo = w; if (w > hi) hi = w;
+        }
+        return lo < hi;
+    }
+    if (c->kind == CAR_ARCH8) {
+        size_t L = c->stride; if (!L || L > SPAN_PLACES || pl->car_len < L) return false;
+        if (!tilt) return true;
+        size_t ref = car_at(pl, L), sc = c->err_q16 > SH_TWO ? c->err_q16 : SH_TWO, lo = top, hi = 0;
+        for (size_t x = 0; x < n_sym; x++) {
+            size_t w = x < lim ? car_laplace_w(top, pt_cdist8(x, ref), sc) : 1;
+            tilt[x] = w; if (w < lo) lo = w; if (w > hi) hi = w;
+        }
+        return lo < hi;
+    }
+    if (c->kind == CAR_VIG && c->vig_hist && c->vig_lag >= SH_TWO) {
+        size_t L = c->vig_lag; if (!tilt) return true;
+        /* Self-synchronizing Vigenere phase phi = (current index) mod L from recent bytes. */
+        size_t best_phi = pl->car_pos % L, chk = pl->car_len < (L << 1) ? pl->car_len : (L << 1);
+        if (chk >= SH_TWO) {
+            size_t best_sc = 0;
+            for (size_t phi = 0; phi < L; phi++) {
+                size_t sc = 0;
+                for (size_t k = 1; k <= chk; k++) {
+                    size_t r = (phi + L - (k % L)) % L;
+                    sc += hold_lg(c->vig_hist[r * SH_BYTE + car_at(pl, k)] + 1);
+                }
+                if (!phi || sc > best_sc) best_sc = sc, best_phi = phi;
+            }
+        }
+        const size_t *row = c->vig_hist + best_phi * SH_BYTE;
+        size_t tot = SH_BYTE, lo = top, hi = 0;
+        for (size_t x = 0; x < SH_BYTE; x++) tot += row[x];
+        size_t unit = top / (tot ? tot : 1); if (!unit) unit = 1;
+        for (size_t x = 0; x < n_sym; x++) {
+            size_t w = x < lim ? (row[x] + 1) * unit : unit;
+            tilt[x] = w; if (w < lo) lo = w; if (w > hi) hi = w;
+        }
+        return lo < hi;
+    }
+    return false;
+}
 bool sh_bp_predict_tilt(const ShapeEngine *se, size_t place_id, size_t *tilt, size_t n_sym) {
-    const ShapeBody *b = se->body; if (!b || !b->bp_n_rules || place_id >= b->n_place) return false;
-    const ShapePlace *pl = &b->place[place_id]; if (pl->bp_len < SH_TWO || n_sym < SH_TWO) return false;
+    const ShapeBody *b = se->body; if (!b || place_id >= b->n_place) return false;
+    const ShapePlace *pl = &b->place[place_id];
+    if (b->carrier.kind != CAR_NONE && sh_carrier_predict_tilt(b, pl, tilt, n_sym)) return true;
+    if (!b->bp_n_rules || pl->bp_len < SH_TWO || n_sym < SH_TWO) return false;
     size_t top = (size_t)1 << HOLD_FRACTION << HOLD_FRACTION, mask_bit = 0, val_bit = 0;
     size_t bh[CHAR_BIT] = {0}, bm[CHAR_BIT] = {0}, b_mp[CHAR_BIT] = {0}, b_mo[CHAR_BIT] = {0}, nm[SH_TWO] = {0}, nv[SH_TWO] = {0};
     bool any = false, full = pl->bp_len == SH_BP_HIST, nact[SH_TWO] = {false, false};

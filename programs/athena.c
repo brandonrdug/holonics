@@ -503,6 +503,30 @@ static void run_play(const char *dir, const char *tsv_path, size_t k_cand, size_
     free(prs), free(wts), free(pls), free(wls), athena_free(&a);
 }
 
+static unsigned char *file_of(const char *path, size_t *n);
+static void run_nll(const char *dir, const char *path, bool no_shape) {
+    static Athena a;
+    made(&a, hw_made(NULL)), a.st.reading = true, read_state(&a, dir);
+    a.shape.ablate_shape = no_shape;
+    size_t len = 0;
+    unsigned char *buf = file_of(path, &len);
+    holarchy_ask(&a.h, true), holarchy_reset(&a.h);
+    size_t w_lg = hold_lg(a.h.lv[0].m.wave), one = (size_t)1 << HOLD_FRACTION;
+    unsigned __int128 bits = 0;
+    size_t unseen = 0;
+    for (size_t i = 0; i < len; i++) {
+        Choice c = {.symbol = (size_t)buf[i]};
+        holarchy_clamp(&a.h, &c);
+        if (c.arc) bits += w_lg > hold_lg(c.arc) ? (unsigned __int128)(w_lg - hold_lg(c.arc)) : 0;
+        else bits += (unsigned __int128)(w_lg + one), unseen++;
+    }
+    holarchy_ask(&a.h, false);
+    size_t bpb_q16 = len ? (size_t)(bits / len) : 0;
+    printf("athena nll: bytes=%zu bpb=%.4f bpb_q16=%zu unseen=%zu no_shape=%d\n",
+           len, (double)bpb_q16 / (double)one, bpb_q16, unseen, no_shape ? 1 : 0);
+    free(buf), athena_free(&a);
+}
+
 static void run_talk(const char *dir) {
     static Athena a;
     loaded(&a, dir);
@@ -891,6 +915,8 @@ static bool check_arch_cb(void *of, const size_t *port_sym, size_t n_ports, size
     return true;
 }
 static size_t check_delim_cb(const void *of, size_t sym) { (void)of; return sym == 3 ? ((1 + 1) << 1) : 0; }
+static bool check_sep_cb(const void *of, size_t sym) { (void)of; return sym == ' ' || sym == '\n'; }
+static bool check_rest_cb(const void *of, size_t sym) { (void)of; return sym == '\n'; }
 
 static void check_v4(void) {
     /* 1. H.0216 single-chart G=1 exact identity & G=2 opposing-route exact cancellation to 0. */
@@ -958,6 +984,45 @@ static void check_v4(void) {
     mh.res.p_glob_sym = mh.res.p_glob_first = NULL, mh.res.built = false;
     mh.lv[0].places = sv_pl, mh.lv[0].m = sv_m, mh.n = sv_n;
     holarchy_free(&mh);
+    /* 6. L46_ADAPTIVE_CARRIER_CLOSURE: keyed multi-chart Membrane bank preserves prior resolution across switches & save/load,
+     *    and live PlanesTowerReport preserves Rule 110 truth table + < 256 B symbolic non-OTP refusal. */
+    {
+        Membrane mb = {.is_sep = check_sep_cb, .is_rest = check_rest_cb};
+        size_t t8[64] = {0}, t12[144] = {0};
+        for (size_t i = 0; i < 64; i++) t8[i] = (i & 7) < 4 ? 0 : 1;
+        for (size_t i = 0; i < 144; i++) t12[i] = (i % 12) < 6 ? 1 : 2;
+        for (size_t ep = 0; ep < 3; ep++) {
+            membrane_stream_turn(&mb, t8, 64, 8, 4, true);
+            membrane_couple_label(&mb, (const unsigned char *)"eight", 5, '\n');
+        }
+        size_t p8 = mb.n_protos, w8 = mb.n_words, e8 = mb.episodes;
+        if (!p8 || !w8 || e8 != 3) refuse("L46 Membrane 8x8 chart init failed");
+        for (size_t ep = 0; ep < 2; ep++) {
+            membrane_stream_turn(&mb, t12, 144, 12, 4, true);
+            membrane_couple_label(&mb, (const unsigned char *)"twelve", 6, '\n');
+        }
+        if (mb.n_bank != 1 || mb.chart.times != 12 || mb.episodes != 2) refuse("L46 Membrane bank push failed");
+        /* Read-only switch back to 8x8 must restore exact preserved chart without forgetting. */
+        membrane_stream_turn(&mb, t8, 64, 8, 4, false);
+        if (mb.chart.times != 8 || mb.n_protos != p8 || mb.n_words != w8 || mb.episodes != e8 || mb.n_bank != 1)
+            refuse("L46 Membrane chart bank forgot prior 8x8 chart");
+        FILE *mf = tmpfile();
+        if (!mf) refuse("L46 Membrane tmpfile");
+        membrane_io(&(Io){mf, true}, &mb);
+        rewind(mf);
+        Membrane mb2 = {0};
+        membrane_io(&(Io){mf, false}, &mb2);
+        fclose(mf);
+        if (mb2.chart.times != 8 || mb2.episodes != e8 || mb2.n_bank != 1) refuse("L46 Membrane bank IO lost active/banked chart");
+        membrane_stream_turn(&mb2, t12, 144, 12, 4, false);
+        if (mb2.chart.times != 12 || mb2.episodes != 2) refuse("L46 Membrane bank IO lost 12x12 chart");
+        membrane_free(&mb), membrane_free(&mb2);
+        /* Tiny < 256 B symbolic stream must NOT be flagged otp_refused. */
+        const unsigned char tiny[] = "add(3,4)=7\nadd(5,2)=7\n";
+        PlanesTowerReport tr = {0};
+        planes_tower_scan(NULL, tiny, sizeof tiny - 1, &tr);
+        if (tr.otp_refused) refuse("L46 tiny symbolic anchor misclassified as OTP");
+    }
 }
 
 static void run_check(void) {
@@ -1104,6 +1169,10 @@ int main(int argc, char **argv) {
             else if (!strcmp(argv[i], "answered") || !strcmp(argv[i], "answered=1")) answered = true;
         }
         run_play(argv[2], tsv, k_c, m_r, answered);
+    }
+    else if (argc >= 4 && argc <= 5 && !strcmp(argv[1], "nll")) {
+        bool no_shape = (argc == 5 && (!strcmp(argv[4], "no-shape") || !strcmp(argv[4], "--ablate-shape")));
+        run_nll(argv[2], argv[3], no_shape);
     }
     else if (argc == 3 && !strcmp(argv[1], "talk")) run_talk(argv[2]);
     else if (argc == 3 && !strcmp(argv[1], "status")) run_status(argv[2]);

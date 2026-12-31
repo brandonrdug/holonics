@@ -789,7 +789,7 @@ static bool shape_holds_cb(void *self) {
 }
 static bool shape_says_common(ShapeEngine *se, size_t place, size_t *tilt, size_t n_sym, size_t *state, bool record_pending) {
     if (!se || !se->enabled || !se->body || !se->settled || se->ablate_shape) return false;
-    if (!tilt && !n_sym) return se->body->n_law_schemas > 0 || se->body->n_tmpl > 0 || se->body->bp_n_rules > 0 || se->body->n_canon > 0;
+    if (!tilt && !n_sym) return se->body->n_law_schemas > 0 || se->body->n_tmpl > 0 || se->body->bp_n_rules > 0 || se->body->n_canon > 0 || se->body->carrier.kind != CAR_NONE;
     if ((record_pending || (se->h && se->h->asking)) && se->h && se->h->turn_read && *se->h->turn_read) return false;
     CutSRState st = CUT_IDLE; bool is_echo = false; size_t op_i = NONE; size_t pred = sh_predict_next_sym(se, place, &st, &is_echo, &op_i);
     if (record_pending) sync_cut_to_resonance(se, st, is_echo, op_i);
@@ -908,18 +908,18 @@ void shape_free(ShapeEngine *se) {
     if (b) {
         body_clear_schemas(b), calls_free(b), sh_bp_free_blocks(b);
         for (size_t p = 0; p < b->n_place; p++) free(b->place[p].buf), free(b->place[p].prev_buf), free(b->place[p].prev2_buf);
-        free(b->place), free(b->sym_cnt), free(b->pair), free(b->bind_in), free(b->bind_edge), free(b->bind_standalone), free(b->bind_kv_recs), free(b->bind_rec_hits), free(b->call_pair_cnt), free(b->raw_ring), free(b->law_first_sym), free(b->tmpl_sep);
+        free(b->place), free(b->sym_cnt), free(b->pair), free(b->bind_in), free(b->bind_edge), free(b->bind_standalone), free(b->bind_kv_recs), free(b->bind_rec_hits), free(b->call_pair_cnt), free(b->raw_ring), free(b->law_first_sym), free(b->tmpl_sep), free(b->carrier.vig_hist);
         if (b->par_slots) for (size_t s = 0; s < SPAN_PLACES; s++) free(b->par_slots[s].rec_pos);
         free(b->par_slots), free(b->par_rec_pos), prerequisites_free(&b->guard_law), recent_free(&b->guard_recent), free(b); }
     *se = (ShapeEngine){0}; }
 void shape_reset_place(ShapeEngine *se, size_t place) {
     if (!se || !se->body || place >= se->body->n_place || !se->body->raw_done) return; ShapePlace *pl = &se->body->place[place];
     if (!se->body->binary_skip && pl->len >= SH_FOUR * SH_THREE) discover_extra_rsep(se, pl, true);
-    pl_clear_cur(pl), pl_clear_prev(pl), pl->bp_len = pl->par_state = 0, pl->has_last = false; }
+    pl_clear_cur(pl), pl_clear_prev(pl), pl->bp_len = pl->car_len = pl->car_pos = pl->par_state = 0, pl->has_last = false; }
 void shape_reset(ShapeEngine *se) {
     if (!se || !se->body) return; ShapeBody *b = se->body; b->pending_pred = b->pending_op_idx = NONE, b->pending_cut = CUT_IDLE, b->pending_is_echo = false; boundary_codec_reset_cut(&b->bc);
     if (se->h) se->h->res.cut_sr_open_trig = false, se->h->res.cut_sr_echo_damp_q16 = 0;
-    if (b->cur_place < b->n_place) { ShapePlace *pl = &b->place[b->cur_place]; pl_clear_cur(pl), pl_clear_prev(pl), pl->bp_len = pl->par_state = 0, pl->has_last = false; } }
+    if (b->cur_place < b->n_place) { ShapePlace *pl = &b->place[b->cur_place]; pl_clear_cur(pl), pl_clear_prev(pl), pl->bp_len = pl->car_len = pl->car_pos = pl->par_state = 0, pl->has_last = false; } }
 void shape_set_lane_binary(ShapeEngine *se, const bool *lane_binary, size_t n_places) { if (se && se->body) se->body->ext_lane_binary = lane_binary, se->body->ext_lane_binary_n = lane_binary ? n_places : 0; }
 void shape_observe_binary(ShapeEngine *se, const unsigned char *buf, size_t len) {
     if (!se || !se->enabled || !se->body || !buf || !len) return; ShapeBody *b = se->body; ShapePlace *pl = place_at(b, 0); bool dirty = false;
@@ -927,9 +927,73 @@ void shape_observe_binary(ShapeEngine *se, const unsigned char *buf, size_t len)
     for (size_t i = 0; i < len; i++)
         sh_bp_observe_into(b, pl, (size_t)buf[i], true, true, b->bp_eq_acc, b->bp_ne_acc, b->bp_x_eq_acc, b->bp_x_ne_acc, b->bp_nib_hit_acc, b->bp_nib_miss_acc, b->bp_fast_ne, b->bp_fast_nib, &b->bp_fast_cnt, b->bp_pack_ne, &b->bp_pack_cnt, b->bp_pack_nib, b->bp_pack_x, &b->bp_x_pack_cnt, b->bp_bit_one, &b->bp_seen, &dirty);
     pl->bp_len = 0; if (dirty) b->bp_dirty = b->bp_acc_dirty = true; if (b->bp_dirty && b->bp_seen >= SH_BP_MIN_TOT) sh_bp_weigh(se); }
+static size_t sh_ca_edge_hit_q16(const unsigned char *buf, size_t len, size_t R, size_t tbl) {
+    size_t lim = len < (SH_BYTE << SH_FOUR) ? len : (SH_BYTE << SH_FOUR), ok = 0, tot = 0, q16 = (size_t)1 << HOLD_FRACTION;
+    if (lim <= R + 1) return q16 >> 1;
+    for (size_t i = R + 1; i + 1 < lim; i++) {
+        size_t P = (size_t)buf[i - R], Pp = (size_t)buf[i - R - 1], Pn = (R >= SH_TWO) ? (size_t)buf[i - R + 1] : 0, Q = (size_t)buf[i];
+        size_t m0 = (((Pp >> (CHAR_BIT - 1)) & 1) << SH_TWO) | ((P & 1) << 1) | ((P >> 1) & 1);
+        size_t m7 = (((P >> (CHAR_BIT - SH_TWO)) & 1) << SH_TWO) | (((P >> (CHAR_BIT - 1)) & 1) << 1) | (Pn & 1);
+        if (((tbl >> m0) & 1) == (Q & 1)) ok++;
+        if (((tbl >> m7) & 1) == ((Q >> (CHAR_BIT - 1)) & 1)) ok++;
+        tot += SH_TWO;
+    }
+    return tot ? (size_t)(((FieldWide)ok << HOLD_FRACTION) / tot) : (q16 >> 1);
+}
+static bool sh_vig_mdl_gain(const unsigned char *buf, size_t len, size_t L, size_t *gain_out) {
+    size_t lim = len < (SH_BYTE << SH_SIX) ? len : (SH_BYTE << SH_SIX);
+    if (L < SH_TWO || L > (SPAN_PLACES >> 1) || lim < (L << SH_FOUR)) return false;
+    size_t marg[SH_BYTE] = {0}, *ch = nought(L * SH_BYTE, sizeof *ch), *cn = nought(L, sizeof *cn), n_act = 0;
+    for (size_t i = 0; i < lim; i++) { size_t r = i % L, v = (size_t)buf[i]; marg[v]++, ch[r * SH_BYTE + v]++, cn[r]++; }
+    size_t ln = hold_lg(lim); FieldWide hm = 0, hc = 0;
+    for (size_t v = 0; v < SH_BYTE; v++) if (marg[v]) hm += (FieldWide)marg[v] * (ln - hold_lg(marg[v])), n_act++;
+    for (size_t r = 0; r < L; r++) if (cn[r]) {
+        size_t lr = hold_lg(cn[r]);
+        for (size_t v = 0; v < SH_BYTE; v++) { size_t c = ch[r * SH_BYTE + v]; if (c) hc += (FieldWide)c * (lr - hold_lg(c)); }
+    }
+    free(ch), free(cn);
+    size_t dof = n_act > 1 ? (L - 1) * (n_act - 1) : 1;
+    FieldWide pen = (((FieldWide)dof * ln) >> 1) + ((FieldWide)(SPAN_PLACES >> 1) << HOLD_FRACTION);
+    if (hm <= hc + pen) return false;
+    if (gain_out) *gain_out = (size_t)((hm - hc - pen) / lim);
+    return true;
+}
 void shape_observe_tower(ShapeEngine *se, const PlanesTowerReport *tower, const unsigned char *buf, size_t len) {
     if (!se || !se->enabled || !se->body || !tower || !buf || !len || tower->otp_refused || !tower->n_cells || !tower->deg_q16) return;
-    if (tower->w_star == 1 || tower->i3_q16 || tower->w_star == SH_SIXTEEN) { size_t cap = SH_BYTE << SH_EIGHT; shape_observe_binary(se, buf, len < cap ? len : cap); } }
+    ShapeBody *b = se->body; ShapeCarrier *c = &b->carrier; size_t q16 = (size_t)1 << HOLD_FRACTION;
+    if (tower->w_star == 1 || tower->i3_q16 || tower->w_star == SH_SIXTEEN) { size_t cap = SH_BYTE << SH_EIGHT; shape_observe_binary(se, buf, len < cap ? len : cap); }
+    if (tower->lfsr_deg && tower->lfsr_taps && (c->kind == CAR_NONE || c->kind == CAR_LFSR || q16 > c->hit_q16)) {
+        free(c->vig_hist); *c = (ShapeCarrier){.kind = CAR_LFSR, .stride = tower->lfsr_deg, .aux = tower->lfsr_taps, .aux2 = tower->lfsr_rev, .hit_q16 = q16};
+        se->settled = true; return;
+    }
+    if (tower->ca_bytes && tower->ca_bytes < SPAN_PLACES && tower->ca_hit_q16 > (q16 >> 1) + (q16 >> SH_TWO) &&
+        (c->kind == CAR_NONE || c->kind == CAR_CA || tower->ca_hit_q16 > c->hit_q16)) {
+        size_t eh = sh_ca_edge_hit_q16(buf, len, tower->ca_bytes, tower->ca_table);
+        free(c->vig_hist); *c = (ShapeCarrier){.kind = CAR_CA, .stride = tower->ca_bytes, .aux = tower->ca_table, .hit_q16 = tower->ca_hit_q16, .edge_hit_q16 = eh};
+        se->settled = true; return;
+    }
+    if (tower->pcm_mode && tower->pcm_hit_q16 > (q16 >> SH_TWO) &&
+        (c->kind == CAR_NONE || c->kind == CAR_PCM16 || tower->pcm_hit_q16 > c->hit_q16)) {
+        free(c->vig_hist); *c = (ShapeCarrier){.kind = CAR_PCM16, .stride = tower->pcm_lag, .aux = tower->pcm_mode, .err_q16 = tower->pcm_err, .hit_q16 = tower->pcm_hit_q16};
+        se->settled = true; return;
+    }
+    size_t vig_g = 0;
+    bool vig_ok = tower->vig_lag >= SH_TWO && tower->vig_lag <= (SPAN_PLACES >> 1) && tower->vig_hit_q16 &&
+                  sh_vig_mdl_gain(buf, len, tower->vig_lag, &vig_g) && vig_g > (q16 >> SH_TWO);
+    if (vig_ok && vig_g >= tower->arch8_hit_q16) {
+        size_t L = tower->vig_lag, lim = len < (SH_BYTE << SH_EIGHT) ? len : (SH_BYTE << SH_EIGHT);
+        if (c->kind != CAR_VIG || c->vig_lag != L) {
+            free(c->vig_hist); *c = (ShapeCarrier){.kind = CAR_VIG, .stride = L, .hit_q16 = vig_g, .vig_lag = L, .vig_hist = nought(L * SH_BYTE, sizeof *c->vig_hist)};
+        } else if (vig_g > c->hit_q16) c->hit_q16 = vig_g;
+        for (size_t i = 0; i < lim; i++) c->vig_hist[(i % L) * SH_BYTE + (size_t)buf[i]]++, c->vig_tot++;
+        se->settled = true; return;
+    }
+    if (tower->arch8_lag && tower->arch8_lag <= SPAN_PLACES && tower->arch8_hit_q16 > (q16 >> 1) && tower->arch_q16 >= tower->padic_q16 &&
+        (c->kind == CAR_NONE || c->kind == CAR_ARCH8 || tower->arch8_hit_q16 > c->hit_q16)) {
+        free(c->vig_hist); *c = (ShapeCarrier){.kind = CAR_ARCH8, .stride = tower->arch8_lag, .err_q16 = tower->arch8_err, .hit_q16 = tower->arch8_hit_q16};
+        se->settled = true; return;
+    }
+}
 void shape_observe_spans(ShapeEngine *se, const unsigned char *buf, const PortCodecSpans *cs) {
     if (!se || !se->enabled || !se->body || !buf || !cs) return;
     ShapeBody *b = se->body; const bool *pe = b->ext_lane_binary; size_t pen = b->ext_lane_binary_n, pp = b->cur_place, prev_end = NONE; static const bool sym_only = false;
@@ -991,7 +1055,8 @@ void shape_io(Io *io, ShapeEngine *se) {
         else { size_t len = 0; io_size(io, &len), pl->len = len; if (len <= SH_INLINE_CAP) { if (len) io_bytes(io, pl->ibuf, len * sizeof(size_t)); pl->buf = NULL, pl->cap = 0; } else pl->buf = nought(len, sizeof(size_t)), pl->cap = len, io_bytes(io, pl->buf, len * sizeof(size_t)); }
         io_words(io, &pl->prev_buf, &pl->prev_len), io_words(io, &pl->prev2_buf, &pl->prev2_len);
         if (!io->out) pl->prev_cap = pl->prev_len, pl->prev2_cap = pl->prev2_len, pl_mask_rebuild(pl->sym_mask, sh_pl_cbuf(pl), pl->len), pl_mask_rebuild(pl->prev_mask, pl->prev_buf, pl->prev_len), pl->paired_miss_gen = 0;
-        io_size(io, &pl->last_sym), io_bool(io, &pl->has_last), io_size(io, &pl->bp_len), io_bytes(io, pl->bp_ring, sizeof pl->bp_ring); }
+        io_size(io, &pl->last_sym), io_bool(io, &pl->has_last), io_size(io, &pl->bp_len), io_bytes(io, pl->bp_ring, sizeof pl->bp_ring);
+        io_size(io, &pl->car_len), io_size(io, &pl->car_pos), io_bytes(io, pl->car_ring, sizeof pl->car_ring); }
     size_t nc = b->n_calls; io_size(io, &nc); if (!io->out) calls_free(b), b->calls = nc ? nought(nc, sizeof *b->calls) : NULL, b->n_calls = b->calls_cap = nc;
     for (size_t i = 0; i < b->n_calls; i++) {
         io_words(io, &b->calls[i].bytes, &b->calls[i].len), io_words(io, &b->calls[i].prev_bytes, &b->calls[i].prev_len), io_words(io, &b->calls[i].prev2_bytes, &b->calls[i].prev2_len), io_size(io, &b->calls[i].rec_sep), io_size(io, &b->calls[i].tok_sep);
@@ -1029,11 +1094,18 @@ void shape_io(Io *io, ShapeEngine *se) {
             TmplBranch *br = &tl->br[bi]; io_words(io, &br->op, &br->op_len); size_t npc = br->n_tail; io_size(io, &npc); if (!io->out) br->tail = npc ? nought(npc, sizeof *br->tail) : NULL, br->n_tail = npc;
             for (size_t k = 0; k < br->n_tail; k++) io_size(io, &br->tail[k].kind), io_size(io, &br->tail[k].arg_idx), io_words(io, &br->tail[k].bytes, &br->tail[k].len); } }
     for (size_t s = 0; s < b->n_schema; s++) io_bool(io, &b->schema[s].has_tmpl), io_bool(io, &b->schema[s].weighed), io_size(io, &b->schema[s].hits);
+    {
+        ShapeCarrier *c = &b->carrier;
+        if (!io->out) free(c->vig_hist), *c = (ShapeCarrier){0};
+        io_size(io, &c->kind), io_size(io, &c->stride), io_size(io, &c->aux), io_size(io, &c->aux2), io_size(io, &c->err_q16), io_size(io, &c->hit_q16), io_size(io, &c->edge_hit_q16), io_size(io, &c->vig_lag), io_size(io, &c->vig_tot);
+        size_t vn = (c->kind == CAR_VIG && c->vig_lag && c->vig_lag <= (SPAN_PLACES >> 1)) ? c->vig_lag * SH_BYTE : 0;
+        if (vn) io_fixed(io, &c->vig_hist, vn, sizeof *c->vig_hist);
+    }
     if (!io->out && b->raw_done && (b->n_schema || b->n_calls)) { ShapeTelemetry st = se->tel; sh_rebuild_laws(se, false, false), se->tel = st; } else if (!io->out) sh_rebuild_first_sym(se); }
 void shape_snap_take(const ShapeEngine *se, ShapeSnap *snap) {
     *snap = (ShapeSnap){0}; if (!se || !se->body) return;
     const ShapeBody *b = se->body; struct ShapeSnapBody *sb = nought(1, sizeof *sb); sb->cur_place = b->cur_place, sb->pending_pred = b->pending_pred, sb->pending_cut = b->pending_cut, sb->pending_is_echo = b->pending_is_echo, sb->hits = se->hits, sb->tries = se->tries;
-    if (b->cur_place < b->n_place) { const ShapePlace *pl = &b->place[b->cur_place]; sb->active_len = pl->len, sb->active_buf = sh_dup_words(sh_pl_cbuf(pl), pl->len), sb->prev_len = pl->prev_len, sb->prev_buf = sh_dup_words(pl->prev_buf, pl->prev_len), sb->prev2_len = pl->prev2_len, sb->prev2_buf = sh_dup_words(pl->prev2_buf, pl->prev2_len), sb->last_sym = pl->last_sym, sb->has_last = pl->has_last, sb->bp_len = pl->bp_len; memcpy(sb->bp_ring, pl->bp_ring, sizeof sb->bp_ring); }
+    if (b->cur_place < b->n_place) { const ShapePlace *pl = &b->place[b->cur_place]; sb->active_len = pl->len, sb->active_buf = sh_dup_words(sh_pl_cbuf(pl), pl->len), sb->prev_len = pl->prev_len, sb->prev_buf = sh_dup_words(pl->prev_buf, pl->prev_len), sb->prev2_len = pl->prev2_len, sb->prev2_buf = sh_dup_words(pl->prev2_buf, pl->prev2_len), sb->last_sym = pl->last_sym, sb->has_last = pl->has_last, sb->bp_len = pl->bp_len, sb->car_len = pl->car_len, sb->car_pos = pl->car_pos; memcpy(sb->bp_ring, pl->bp_ring, sizeof sb->bp_ring); memcpy(sb->car_ring, pl->car_ring, sizeof sb->car_ring); }
     snap->body = sb; }
 void shape_snap_restore(ShapeEngine *se, const ShapeSnap *snap) {
     if (!se || !se->body || !snap || !snap->body) return;
@@ -1042,5 +1114,5 @@ void shape_snap_restore(ShapeEngine *se, const ShapeSnap *snap) {
     if (sb->prev_len) pl->prev_buf = room_for(pl->prev_buf, &pl->prev_cap, sb->prev_len, sizeof *pl->prev_buf), memcpy(pl->prev_buf, sb->prev_buf, sb->prev_len * sizeof *pl->prev_buf), pl_mask_rebuild(pl->prev_mask, sb->prev_buf, sb->prev_len);
     else memset(pl->prev_mask, 0, sizeof pl->prev_mask);
     if (sb->prev2_len) pl->prev2_buf = room_for(pl->prev2_buf, &pl->prev2_cap, sb->prev2_len, sizeof *pl->prev2_buf), memcpy(pl->prev2_buf, sb->prev2_buf, sb->prev2_len * sizeof *pl->prev2_buf);
-    pl->len = sb->active_len, pl->prev_len = sb->prev_len, pl->prev2_len = sb->prev2_len, pl->paired_miss_gen = 0, pl->last_sym = sb->last_sym, pl->has_last = sb->has_last, pl->bp_len = sb->bp_len; memcpy(pl->bp_ring, sb->bp_ring, sizeof pl->bp_ring); }
+    pl->len = sb->active_len, pl->prev_len = sb->prev_len, pl->prev2_len = sb->prev2_len, pl->paired_miss_gen = 0, pl->last_sym = sb->last_sym, pl->has_last = sb->has_last, pl->bp_len = sb->bp_len, pl->car_len = sb->car_len, pl->car_pos = sb->car_pos; memcpy(pl->bp_ring, sb->bp_ring, sizeof pl->bp_ring); memcpy(pl->car_ring, sb->car_ring, sizeof pl->car_ring); }
 void shape_snap_free(ShapeSnap *snap) { if (snap && snap->body) free(snap->body->active_buf), free(snap->body->prev_buf), free(snap->body->prev2_buf), free(snap->body); if (snap) *snap = (ShapeSnap){0}; }

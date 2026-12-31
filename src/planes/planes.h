@@ -99,6 +99,11 @@ enum : size_t {
 typedef struct {
     size_t n_bytes, n_blocks, n_cells, w_star, delta_star, arch_q16, padic_q16, i3_q16, dh_q16, deg_q16, otp_refused;
     size_t cell_face_arch, cell_face_padic, cell_face_sym;
+    size_t ca_bytes, ca_table, ca_hit_q16;
+    size_t pcm_mode, pcm_lag, pcm_err, pcm_hit_q16;
+    size_t arch8_lag, arch8_err, arch8_hit_q16;
+    size_t vig_lag, vig_hit_q16;
+    size_t lfsr_deg, lfsr_rev, lfsr_taps;
 } PlanesTowerReport;
 typedef struct { size_t data, out, n_bytes, n_blocks, n_lanes, stride_blk; } PlanesTowerOps;
 

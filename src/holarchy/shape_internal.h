@@ -23,7 +23,7 @@ enum : size_t {
     SH_BP_MIN_TOT = SPAN_PLACES, SH_BP_CHECK = SPAN_PLACES,
     SH_NIB_PAIRS = (SH_BP_NIB * (SH_BP_NIB - 1)) >> 1,
     SH_BIT_LANES = ((SH_BP_HIST * (SH_BP_HIST - 1)) >> 1) + SH_BP_HIST,
-    SH_NIB_LANES = SH_NIB_PAIRS * SH_BP_NIB_TOT, SH_INLINE_CAP = SPAN_PLACES,
+    SH_NIB_LANES = SH_NIB_PAIRS * SH_BP_NIB_TOT, SH_INLINE_CAP = SPAN_PLACES, SH_CAR_RING = SPAN_PLACES << 1,
     SH_MAX_CRT = CHAR_BIT, SH_MAX_DIGITS = SPAN_PLACES, SH_MIN_CARRY_EQ = SH_FOUR, SH_MAX_RSEPS = CHAR_BIT
 };
 typedef enum : size_t {
@@ -32,12 +32,17 @@ typedef enum : size_t {
     ALU_COMP_ZB = SH_EIGHT | 1, ALU_COMP_ZA = SH_TEN, ALU_COMP_AZ = SH_TEN | 1, ALU_COMP_BZ = SH_TEN | SH_TWO
 } AluKind;
 typedef enum : size_t { PERM_NONE = 0, PERM_SINGLE = 1, PERM_COMP_LR = SH_TWO, PERM_COMP_RL = SH_THREE, PERM_SPLIT_FIRST = SH_FOUR, PERM_SPLIT_SECOND = SH_FIVE } PermKind;
+typedef enum : size_t { CAR_NONE = 0, CAR_CA = 1, CAR_LFSR = SH_TWO, CAR_PCM16 = SH_THREE, CAR_ARCH8 = SH_FOUR, CAR_VIG = SH_FIVE } CarrierKind;
+typedef struct {
+    size_t kind, stride, aux, aux2, err_q16, hit_q16, edge_hit_q16;
+    size_t vig_lag, vig_tot, *vig_hist;
+} ShapeCarrier;
 
 typedef struct {
-    size_t *buf, len, cap, *prev_buf, prev_len, prev_cap, *prev2_buf, prev2_len, prev2_cap, last_sym, bp_len;
+    size_t *buf, len, cap, *prev_buf, prev_len, prev_cap, *prev2_buf, prev2_len, prev2_cap, last_sym, bp_len, car_len, car_pos;
     span sym_mask[BC_MASK_W], prev_mask[BC_MASK_W];
     size_t paired_miss_gen, paired_miss_cid;
-    bool has_last; unsigned char bp_ring[SH_BP_HIST], par_state; size_t ibuf[SH_INLINE_CAP];
+    bool has_last; unsigned char bp_ring[SH_BP_HIST], car_ring[SH_CAR_RING], par_state; size_t ibuf[SH_INLINE_CAP];
 } ShapePlace;
 typedef struct {
     size_t bp_eq_acc[CHAR_BIT][SPAN_PLACES], bp_ne_acc[CHAR_BIT][SPAN_PLACES], bp_x_eq_acc[CHAR_BIT][SPAN_PLACES], bp_x_ne_acc[CHAR_BIT][SPAN_PLACES];
@@ -116,14 +121,15 @@ typedef struct ShapeBody {
     size_t bp_pack_nib[SH_TWO][SH_NIB_PAIRS], bp_pack_x[CHAR_BIT][SH_FOUR], bp_x_pack_cnt;
     BpBitRule bp_rule[CHAR_BIT]; BpXRule bp_x_rule[CHAR_BIT]; BpNibRule bp_nib_rule[SH_TWO];
     size_t bp_seen, bp_n_rules, bp_bit_one[CHAR_BIT], bp_weigh_gen, bp_last_weigh, tmpl_gen; bool bp_dirty;
+    ShapeCarrier carrier;
     ShapeParSlot *par_slots; size_t *par_rec_pos, par_rec_cap, par_rec_n, par_done_total;
     _Atomic span par_busy, par_used_mask; _Atomic bool par_any_used, par_ran, par_have_state;
 } ShapeBody;
 
 struct ShapeSnapBody {
     size_t cur_place, active_len, *active_buf, prev_len, *prev_buf, prev2_len, *prev2_buf;
-    size_t last_sym, bp_len, pending_pred, hits, tries;
-    CutSRState pending_cut; bool has_last, pending_is_echo; unsigned char bp_ring[SH_BP_HIST];
+    size_t last_sym, bp_len, car_len, car_pos, pending_pred, hits, tries;
+    CutSRState pending_cut; bool has_last, pending_is_echo; unsigned char bp_ring[SH_BP_HIST], car_ring[SH_CAR_RING];
 };
 
 static inline bool sh_span_eq(const size_t *a, size_t al, const size_t *b, size_t bl) { return al == bl && (!al || !memcmp(a, b, al * sizeof *a)); }

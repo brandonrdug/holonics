@@ -461,7 +461,19 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     port_codec_segment_tower(buf, bulk, &ccfg, &scan, &hs.cspans);
     bool otp_stream = scan.otp_refused > 0 && !scan.n_cells && !scan.deg_q16 && !hs.cspans.sensory_bytes;
     bool pure_bin = !hs.cspans.symbolic_bytes && !hs.cspans.sensory_bytes && hs.cspans.binary_bytes > 0;
-    if (!bare && !otp_stream) shape_observe_tower(&a->shape, &scan, buf, bulk);
+    if (!bare && !otp_stream) {
+        shape_observe_tower(&a->shape, &scan, buf, bulk);
+        if (scan.dh_q16 && hs.cspans.n > 1 && hs.cspans.n <= SPAN_PLACES) {
+            size_t min_sp = (size_t)1 << (CHAR_BIT + FP_TWO);
+            for (size_t k = 0; k < hs.cspans.n; k++) {
+                const CodecSpan *sp = &hs.cspans.span[k];
+                if (sp->kind != CODEC_BINARY || sp->is_otp || sp->len < min_sp) continue;
+                PlanesTowerReport sub = {0};
+                planes_tower_scan(a->card, buf + sp->start, sp->len, &sub);
+                if (!sub.otp_refused && sub.deg_q16) shape_observe_tower(&a->shape, &sub, buf + sp->start, sp->len);
+            }
+        }
+    }
     size_t work_bytes = hs.cspans.symbolic_bytes + hs.cspans.binary_bytes;
     size_t deep = hold_places(hold_sum(a->st.heard, work_bytes ? work_bytes : 1, "what she has heard"));
     size_t min_ep = hold_product(hold_product(deep, deep, "a share"), deep, "a seam"), ep_cap = (a->deep_most ? a->deep_most : FP_MIN_DEEP) << (pure_bin ? 0 : FP_FOUR);
