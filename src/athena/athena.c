@@ -127,15 +127,19 @@ static size_t athena_unit_modal(const void *ctx, size_t unit, size_t *proto_out,
     if (grade_mask_out) *grade_mask_out = 0;
     if (!a || !a->made.sight || !a->membrane.chart.levels || !a->h.n) return 0;
     size_t len = holarchy_spell(&a->h, 0, unit, NULL, 0);
-    if (!len || len > WORD_BUF_MAX) return 0;
-    size_t syms[WORD_BUF_MAX];
-    unsigned char bytes[WORD_BUF_MAX];
+    if (!len) return 0;
+    size_t sbuf[WORD_BUF_MAX], *syms = len <= WORD_BUF_MAX ? sbuf : nought(len, sizeof *syms);
+    unsigned char bbuf[WORD_BUF_MAX], *bytes = len <= WORD_BUF_MAX ? bbuf : nought(len, 1);
     holarchy_spell(&a->h, 0, unit, syms, len);
-    for (size_t i = 0; i < len; i++) {
-        if (syms[i] >= OCTETS) return 0;
-        bytes[i] = (unsigned char)syms[i];
-    }
-    return membrane_word_modal(&a->membrane, bytes, len, proto_out, cnt_out, cap, ep_cnt_out, grade_mask_out);
+    size_t out = 0;
+    bool ok = true;
+    for (size_t i = 0; i < len && ok; i++) ok = syms[i] < OCTETS, bytes[i] = (unsigned char)(ok ? syms[i] : 0);
+    if (ok) out = membrane_word_modal(&a->membrane, bytes, len, proto_out, cnt_out, cap, ep_cnt_out, grade_mask_out);
+    if (syms != sbuf) free(syms), free(bytes);
+    return out;
+}
+static size_t athena_unit_spell(const void *ctx, size_t unit, size_t *out, size_t cap) {
+    return holarchy_spell(&((const Athena *)ctx)->h, 0, unit, out, cap);
 }
 
 /* Stage 21.B: Symmetric Sensory -> Symbolic generation bridge on the Rings knower.
@@ -147,93 +151,63 @@ static void athena_sees_follow(void *self, size_t sym) { Athena *a = self; a->se
 static void athena_sees_heed(void *self, size_t sym) { Athena *a = self; (a->sees.heed ? a->sees.heed : a->sees.follow)(a->sees.self, sym); }
 static void athena_sees_rest(void *self) { Athena *a = self; a->mem_q_len = 0, saying_clear(&a->mem_said, (size_t)1 << HOLD_FRACTION), a->sees.rest(a->sees.self); }
 static bool athena_sees_holds(void *self) { Athena *a = self; return a->sees.holds ? a->sees.holds(a->sees.self) : false; }
-static bool athena_sees_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
+static void mem_inert_h(void *self, size_t sym) { (void)self, (void)sym; }
+static void mem_inert_r(void *self) { (void)self; }
+static bool athena_sees_says(void *self, size_t *tilt, size_t n_sym, size_t *state) { Athena *a = self; return a->sees.says(a->sees.self, tilt, n_sym, state); }
+static bool athena_mem_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     Athena *a = self;
-    bool r_ok = a->sees.says(a->sees.self, tilt, n_sym, state);
-    if (!a->h.saying || !a->membrane.chart.levels || !a->membrane.q_len || !a->membrane.n_words ||
-        (a->h.turn_read && *a->h.turn_read) || !a->h.n || !a->h.lv[0].runs.n_nodes)
-        return r_ok;
-    size_t one = (size_t)1 << HOLD_FRACTION;
-    if (a->mem_q_len != a->membrane.q_len) {
-        saying_clear(&a->mem_said, one);
-        size_t top_k = hold_places(a->membrane.n_words);
-        if (!top_k) top_k = 1;
-        size_t *ids = nought(top_k, sizeof *ids);
-        Ratio *scs = nought(top_k, sizeof *scs);
-        size_t got = membrane_query_words(&a->membrane, ids, scs, top_k);
-        size_t *wt = got ? nought(got, sizeof *wt) : NULL;
-        if (got) {
-            word *ep = nought(a->membrane.ep_w, sizeof *ep);
-            membrane_episode_encode(&a->membrane, a->membrane.q_feats, a->membrane.q_len, ep);
-            membrane_tilt_words(&a->membrane, ep, a->membrane.q_protos, a->membrane.q_len, ids, got, wt);
-            free(ep);
-        }
-        const Runs *R = &a->h.lv[0].runs;
-        for (size_t i = 0; i < got; i++) {
-            if (!scs[i].up || wt[i] <= one) continue;
-            size_t len = 0;
-            const unsigned char *bytes = membrane_spell(&a->membrane, ids[i], &len);
-            if (!bytes || !len) continue;
-            size_t at = 0;
-            for (size_t j = 0; j < len && at != NONE; j++) at = runs_find(R, at, (size_t)bytes[j]);
-            if (at == NONE || R->node[at].n == NONE) continue;
-            saying_lay(&a->mem_said, &a->h, R->node[at].n, NONE, wt[i]);
-        }
-        free(wt), free(ids), free(scs);
-        a->mem_q_len = a->membrane.q_len;
+    if (!a->membrane.chart.levels || !a->membrane.q_len || !a->membrane.n_words ||
+        (a->h.turn_read && *a->h.turn_read) || !a->h.n || !a->h.lv[0].runs.n_nodes) return false;
+    size_t one = (size_t)1 << HOLD_FRACTION, top_k = a->membrane.n_words;
+    size_t *ids = nought(top_k, sizeof *ids), *wt = nought(top_k, sizeof *wt);
+    Ratio *scs = nought(top_k, sizeof *scs);
+    size_t got = membrane_query_words(&a->membrane, ids, scs, top_k);
+    for (size_t i = 0; i < got; i++) wt[i] = membrane_vocation_tilt(&a->membrane, scs[i], ids[i]);
+    const Runs *R = &a->h.lv[0].runs;
+    size_t cur_at = a->h.lv[0].places[a->h.here].at, clen = 0, ccap = 0, *cur = NULL;
+    for (size_t z = cur_at; z; z = R->node[z].parent) cur = room_for(cur, &ccap, clen + 1, sizeof *cur), cur[clen++] = R->node[z].sym;
+    for (size_t i = 0; i < (clen >> 1); i++) { size_t tmp = cur[i]; cur[i] = cur[clen - 1 - i], cur[clen - 1 - i] = tmp; }
+    bool all_whole = got > 0 && a->membrane.q_tok_len == clen;
+    for (size_t j = 0; all_whole && j < clen; j++) all_whole = cur[j] == (size_t)a->membrane.q_tok[j];
+    saying_clear(&a->mem_said, one);
+    for (size_t i = 0; all_whole && i < got; i++) {
+        size_t len = 0, at = 0; const unsigned char *bytes = membrane_spell(&a->membrane, ids[i], &len);
+        if (!bytes || !len) { all_whole = false; break; }
+        for (size_t j = 0; j < len && at != NONE; j++) at = runs_find(R, at, (size_t)bytes[j]);
+        if (at == NONE || R->node[at].n == NONE) { all_whole = false; break; }
+        saying_lay(&a->mem_said, &a->h, R->node[at].n, NONE, wt[i]);
     }
+    a->mem_q_len = a->membrane.q_len;
     bool mem_ok = false;
-    size_t *mt = nought(n_sym + 1, sizeof *mt);
-    for (size_t x = 0; x < n_sym; x++) mt[x] = one;
-    if (a->mem_said.all[SAY_COUNT]) {
-        size_t at = a->h.lv[0].places[a->h.here].at;
-        mem_ok = saying_says(&a->mem_said, &a->h, at, mt, n_sym);
-    } else {
-        /* Fallback when word-level runs have not yet settled: match top grounded sensory words
-         * directly against the current Level-0 run prefix over disjoint non-pixel symbols. */
-        size_t top_k = hold_places(a->membrane.n_words);
-        if (!top_k) top_k = 1;
-        size_t *ids = nought(top_k, sizeof *ids);
-        Ratio *scs = nought(top_k, sizeof *scs);
-        size_t got = membrane_query_words(&a->membrane, ids, scs, top_k);
-        const Runs *R = &a->h.lv[0].runs;
-        size_t at = a->h.lv[0].places[a->h.here].at, clen = 0;
-        size_t cur[WORD_BUF_MAX];
-        size_t max_cur = WORD_BUF_MAX;
-        for (size_t z = at; z && clen < max_cur; z = R->node[z].parent) cur[clen++] = R->node[z].sym;
-        for (size_t i = 0; i < (clen >> 1); i++) {
-            size_t tmp = cur[i];
-            cur[i] = cur[clen - 1 - i], cur[clen - 1 - i] = tmp;
-        }
-        size_t max_tilt = one << (1 + 1);
+    for (size_t x = 0; x < n_sym; x++) tilt[x] = one;
+    if (all_whole && a->mem_said.all[SAY_COUNT]) {
+        mem_ok = saying_says(&a->mem_said, &a->h, cur_at, tilt, n_sym);
+        for (size_t x = 0; x < n_sym; x++) if (x - a->made.first < a->made.kinds) tilt[x] = one;
+    } else if (got) {
+        /* Exact fiberLift fallback when any grounded word lacks a whole L0->runs unit or cut differs. */
+        size_t plen = a->membrane.q_tok_len ? a->membrane.q_tok_len : clen;
+        unsigned __int128 *num = nought(n_sym + 1, sizeof *num), *den = nought(n_sym + 1, sizeof *den);
         for (size_t i = 0; i < got; i++) {
-            if (!scs[i].up) continue;
-            size_t len = 0;
-            const unsigned char *bytes = membrane_spell(&a->membrane, ids[i], &len);
-            if (!bytes || len <= clen) continue;
+            size_t len = 0; const unsigned char *bytes = membrane_spell(&a->membrane, ids[i], &len);
+            if (!bytes || len < plen) continue;
             bool match = true;
-            for (size_t j = 0; j < clen && match; j++) match = cur[j] == (size_t)bytes[j];
+            for (size_t j = 0; j < plen && match; j++) match = (size_t)bytes[j] == (a->membrane.q_tok_len ? (size_t)a->membrane.q_tok[j] : cur[j]);
             if (!match) continue;
-            size_t nxt = (size_t)bytes[clen];
-            if (nxt >= n_sym || nxt - a->made.first < a->made.kinds) continue;
-            size_t dn = scs[i].down ? scs[i].down : 1;
-            size_t w_tilt = one + (size_t)((unsigned __int128)one * scs[i].up / dn);
-            if (w_tilt > max_tilt) w_tilt = max_tilt;
-            if (w_tilt > mt[nxt]) mt[nxt] = w_tilt, mem_ok = true;
+            size_t slot = ids[i] < a->membrane.word_slot_cap ? a->membrane.word_slot[ids[i]] : NONE;
+            size_t pw = (slot != NONE && a->membrane.words[slot].ep_cnt) ? a->membrane.words[slot].ep_cnt : 1;
+            if (len == plen) {
+                for (size_t x = 0; x < n_sym; x++) if (x - a->made.first >= a->made.kinds && athena_mem_rest(a, x)) num[x] += (unsigned __int128)pw * wt[i], den[x] += pw;
+                continue;
+            }
+            size_t nxt = (size_t)bytes[plen];
+            if (nxt < n_sym && nxt - a->made.first >= a->made.kinds) num[nxt] += (unsigned __int128)pw * wt[i], den[nxt] += pw;
         }
-        free(ids), free(scs);
+        for (size_t x = 0; x < n_sym; x++) if (den[x]) { size_t v = (size_t)(num[x] / den[x]); tilt[x] = v ? v : 1, mem_ok = true; }
+        free(num), free(den);
     }
-    if (mem_ok) {
-        if (!r_ok) {
-            for (size_t x = 0; x < n_sym; x++) tilt[x] = one;
-            *state = 0;
-        }
-        /* Merge onto strictly disjoint non-pixel symbols so Rings owns pixels and Membrane owns text. */
-        for (size_t x = 0; x < n_sym; x++)
-            if (x - a->made.first >= a->made.kinds && mt[x] != one) tilt[x] = mt[x];
-    }
-    free(mt);
-    return r_ok || mem_ok;
+    free(cur), free(wt), free(ids), free(scs);
+    if (mem_ok) *state = 0;
+    return mem_ok;
 }
 
 static void athena_on_unit(void *ctx, size_t unit, bool learn) {
@@ -337,6 +311,8 @@ void athena_know(Athena *a, AthenaSlot *slot, void *ctx) {
         wrapped.rest = athena_sees_rest, wrapped.says = athena_sees_says;
         wrapped.holds = athena_sees_holds, wrapped.heed = athena_sees_heed;
         known(a, "rings", wrapped), known(a, "gate", rings_gate(&a->rings));
+        Knower mk = {.self = a, .hear = mem_inert_h, .follow = mem_inert_h, .rest = mem_inert_r, .says = athena_mem_says};
+        known(a, "membrane", mk);
     }
 }
 
@@ -359,8 +335,7 @@ static void rings_in_order(void *ctx) { /* strictly CODEC_SENSORY spans + paired
             if (has_lbl) {
                 s->rings->membrane = mem;
                 const CodecSpan *nxt = &s->spans->span[k + 1];
-                size_t j = nxt->start, jend = nxt->start + nxt->len, lim = j + ((size_t)1 << CHAR_BIT);
-                if (lim < jend) jend = lim;
+                size_t j = nxt->start, jend = nxt->start + nxt->len;
                 bool closed = false;
                 for (; j < jend && !atomic_load_explicit(s->cancel, memory_order_relaxed); j++) {
                     size_t sym = (size_t)s->buf[j];
@@ -538,11 +513,16 @@ void athena_weigh(Athena *a) {
         CosetModalFeed modal = {0};
         const CosetModalFeed *mp = NULL;
         if (a->made.sight && a->membrane.chart.levels && a->membrane.n_protos && a->membrane.episodes) {
+            membrane_gram_refresh(&a->membrane);
             modal = (CosetModalFeed){
                 .n_protos = a->membrane.n_protos,
                 .episodes = a->membrane.episodes,
                 .proto_ep_cnt = a->membrane.proto_ep_cnt,
+                .proto_gram = a->membrane.proto_gram,
+                .proto_gram_stride = a->membrane.max_protos,
+                .proto_one = CONTACT_ONE,
                 .unit_modal = athena_unit_modal,
+                .unit_spell = athena_unit_spell,
                 .ctx = a
             };
             mp = &modal;
