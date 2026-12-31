@@ -25,228 +25,113 @@ enum : size_t {
 
 static size_t dec_ten(void) { return FP_TEN; }
 static size_t dec_thousand(void) { return FP_TEN * FP_TEN * FP_TEN; }
-
 static size_t parse_meminfo_kib(const char *line, const char *prefix) {
-    size_t plen = strlen(prefix);
-    if (strncmp(line, prefix, plen)) return 0;
-    const unsigned char *p = (const unsigned char *)line + plen;
-    while ((size_t)*p == (size_t)' ' || (size_t)*p == (size_t)'\t') p++;
-    size_t v = 0, ten = dec_ten();
-    while ((size_t)*p >= (size_t)'0' && (size_t)*p <= (size_t)'9') {
-        size_t d = (size_t)*p - (size_t)'0';
-        v = hold_sum(hold_product(v, ten, "meminfo"), d, "meminfo");
-        p++;
-    }
+    size_t plen = strlen(prefix), v = 0, ten = dec_ten(); if (strncmp(line, prefix, plen)) return 0;
+    const unsigned char *p = (const unsigned char *)line + plen; while ((size_t)*p == (size_t)' ' || (size_t)*p == (size_t)'\t') p++;
+    while ((size_t)*p >= (size_t)'0' && (size_t)*p <= (size_t)'9') v = hold_sum(hold_product(v, ten, "meminfo"), (size_t)*p++ - (size_t)'0', "meminfo");
     return v;
 }
-
 static size_t host_ram_bytes(void) {
-    size_t total_kib = 0, avail_kib = 0;
-    FILE *f = fopen("/proc/meminfo", "r");
+    size_t total_kib = 0, avail_kib = 0; FILE *f = fopen("/proc/meminfo", "r");
     if (f) {
-        unsigned char raw[FP_MEM_MIN_CAP];
-        size_t nr = fread(raw, 1, sizeof raw - 1, f);
-        raw[nr] = 0;
-        fclose(f);
-        const unsigned char *cur = raw;
-        while ((size_t)*cur) {
+        unsigned char raw[FP_MEM_MIN_CAP]; size_t nr = fread(raw, 1, sizeof raw - 1, f); raw[nr] = 0, fclose(f);
+        for (const unsigned char *cur = raw; (size_t)*cur; ) {
             if (!total_kib) total_kib = parse_meminfo_kib((const char *)cur, "MemTotal:");
             if (!avail_kib) avail_kib = parse_meminfo_kib((const char *)cur, "MemAvailable:");
             while ((size_t)*cur && (size_t)*cur != dec_ten()) cur++;
             if ((size_t)*cur) cur++;
         }
     }
-    size_t kib = avail_kib ? avail_kib : total_kib;
-    if (!kib) return (size_t)1 << FP_GIB_FALLBACK_SH;
-    return kib << FP_TEN;
+    size_t kib = avail_kib ? avail_kib : total_kib; return kib ? (kib << FP_TEN) : ((size_t)1 << FP_GIB_FALLBACK_SH);
 }
-
-/* Maximum active context depth from usable VRAM allowance with healthy floor >= 512. */
 size_t athena_deep_for(size_t vram_usable, size_t places) {
     if (!places) places = 1;
-    size_t lanes = room_past(places);
-    size_t lane_bytes = hold_product(hold_product(lanes, FP_WORDS_PER_CTX, "lane bytes"), sizeof(size_t), "lane bytes");
-    size_t allowance = vram_usable >> FP_FOUR;
-    size_t most = lane_bytes ? allowance / lane_bytes : 0;
-    size_t deep = 1;
+    size_t lane_bytes = hold_product(hold_product(room_past(places), FP_WORDS_PER_CTX, "lane bytes"), sizeof(size_t), "lane bytes");
+    size_t most = lane_bytes ? (vram_usable >> FP_FOUR) / lane_bytes : 0, deep = 1;
     while (room_past(deep + FP_THREE) + 1 <= most) deep++;
-    if (deep < FP_MIN_DEEP) deep = FP_MIN_DEEP;
-    return deep;
+    return deep < FP_MIN_DEEP ? FP_MIN_DEEP : deep;
 }
-
 RuntimeCap athena_runtime_cap(Card *card, Crew *crew) {
-    RuntimeCap rc = {0};
-    rc.warp_size = FP_WARP;
-    rc.crew_cores = crew && crew_size(crew) ? crew_size(crew) : 1;
-    rc.host_ram = host_ram_bytes();
-    bool has_gpu = card && !card_stands_in(card);
-    rc.sm_count = card ? card_processors(card) : 1;
-    if (!rc.sm_count) rc.sm_count = 1;
-
+    RuntimeCap rc = {.warp_size = FP_WARP, .crew_cores = crew && crew_size(crew) ? crew_size(crew) : 1, .host_ram = host_ram_bytes()};
+    bool has_gpu = card && !card_stands_in(card); rc.sm_count = card && card_processors(card) ? card_processors(card) : 1;
     size_t gib = (size_t)1 << FP_THIRTY;
     if (has_gpu) {
-        rc.vram_total = card_total(card);
-        rc.vram_spare = card_spare(card);
-        size_t margin = rc.vram_spare >> FP_THREE;
-        size_t two_gib = gib << 1;
-        size_t desktop_cap = rc.vram_total > (gib << FP_TWO) ? rc.vram_total - two_gib : rc.vram_spare;
+        rc.vram_total = card_total(card), rc.vram_spare = card_spare(card);
+        size_t margin = rc.vram_spare >> FP_THREE, desktop_cap = rc.vram_total > (gib << FP_TWO) ? rc.vram_total - (gib << 1) : rc.vram_spare;
         size_t spare_safe = rc.vram_spare > margin ? rc.vram_spare - margin : rc.vram_spare;
-        rc.vram_usable = spare_safe < desktop_cap ? spare_safe : desktop_cap;
-        if (rc.vram_usable < gib) rc.vram_usable = rc.vram_spare;
-
-        size_t tp_sm = card_threads_per_sm(card);
-        size_t sm_warp = hold_product(rc.sm_count, rc.warp_size, "sm warp");
-        size_t quarter = hold_product(rc.sm_count, tp_sm >> FP_TWO, "sm quarter");
-        rc.places_min = sm_warp;
-        rc.places_opt = quarter >= sm_warp ? (quarter / sm_warp) * sm_warp : sm_warp;
-        rc.places_max = rc.places_opt << 1;
+        rc.vram_usable = spare_safe < desktop_cap ? spare_safe : desktop_cap; if (rc.vram_usable < gib) rc.vram_usable = rc.vram_spare;
+        size_t sm_warp = hold_product(rc.sm_count, rc.warp_size, "sm warp"), quarter = hold_product(rc.sm_count, card_threads_per_sm(card) >> FP_TWO, "sm quarter");
+        rc.places_min = sm_warp, rc.places_opt = quarter >= sm_warp ? (quarter / sm_warp) * sm_warp : sm_warp, rc.places_max = rc.places_opt << 1;
         if (rc.places_min > rc.places_opt) rc.places_min = rc.places_opt;
         if (rc.places_max < rc.places_opt) rc.places_max = rc.places_opt;
     } else {
-        rc.vram_total = rc.host_ram;
-        rc.vram_spare = rc.host_ram;
-        rc.vram_usable = rc.host_ram >> 1;
-        rc.places_min = rc.crew_cores;
-        rc.places_opt = rc.crew_cores << FP_TWO;
-        rc.places_max = rc.places_opt << 1;
+        rc.vram_total = rc.vram_spare = rc.host_ram, rc.vram_usable = rc.host_ram >> 1;
+        rc.places_min = rc.crew_cores, rc.places_opt = rc.crew_cores << FP_TWO, rc.places_max = rc.places_opt << 1;
     }
-
-    size_t host_safe = rc.host_ram - (rc.host_ram >> FP_TWO);
-    rc.host_budget_mb = host_safe >> FP_TWENTY;
-    size_t vtx_vram_b = rc.places_opt <= FP_VTX_BASE_K ? FP_VTX_VRAM_LO : FP_VTX_VRAM_HI;
-    size_t vb_vram = rc.vram_usable / vtx_vram_b;
-    size_t vb_host = host_safe / FP_VTX_HOST_B;
-    rc.vertex_budget = vb_vram < vb_host ? vb_vram : vb_host;
-    rc.deep_most = athena_deep_for(rc.vram_usable, rc.places_opt);
-
-    size_t seg_ram = rc.host_ram >> FP_SIX;
-    rc.segment_bytes = seg_ram > FP_SEG_128M ? FP_SEG_128M : (seg_ram < FP_SEG_32M ? FP_SEG_32M : seg_ram);
-    return rc;
+    size_t host_safe = rc.host_ram - (rc.host_ram >> FP_TWO), vtx_vram_b = rc.places_opt <= FP_VTX_BASE_K ? FP_VTX_VRAM_LO : FP_VTX_VRAM_HI;
+    size_t vb_vram = rc.vram_usable / vtx_vram_b, vb_host = host_safe / FP_VTX_HOST_B, seg_ram = rc.host_ram >> FP_SIX;
+    rc.host_budget_mb = host_safe >> FP_TWENTY, rc.vertex_budget = vb_vram < vb_host ? vb_vram : vb_host, rc.deep_most = athena_deep_for(rc.vram_usable, rc.places_opt);
+    rc.segment_bytes = seg_ram > FP_SEG_128M ? FP_SEG_128M : (seg_ram < FP_SEG_32M ? FP_SEG_32M : seg_ram); return rc;
 }
-
-static bool ep_longer(FiberEpisodeSpan a, FiberEpisodeSpan b) {
-    if (a.bucket != b.bucket) return a.bucket > b.bucket;
-    if (a.len != b.len) return a.len > b.len;
-    return a.start < b.start;
-}
-
+static bool ep_longer(FiberEpisodeSpan a, FiberEpisodeSpan b) { return a.bucket != b.bucket ? a.bucket > b.bucket : (a.len != b.len ? a.len > b.len : a.start < b.start); }
 static void ep_sort(FiberEpisodeSpan *a, FiberEpisodeSpan *tmp, size_t n) {
-    if (n <= 1) return;
-    size_t mid = n >> 1;
-    ep_sort(a, tmp, mid);
-    ep_sort(a + mid, tmp + mid, n - mid);
-    size_t i = 0, j = mid, k = 0;
+    if (n <= 1) return; size_t mid = n >> 1, i = 0, j = mid, k = 0; ep_sort(a, tmp, mid), ep_sort(a + mid, tmp + mid, n - mid);
     while (i < mid && j < n) tmp[k++] = ep_longer(a[i], a[j]) ? a[i++] : a[j++];
-    while (i < mid) tmp[k++] = a[i++];
-    while (j < n) tmp[k++] = a[j++];
-    memcpy(a, tmp, n * sizeof *a);
+    while (i < mid) tmp[k++] = a[i++]; while (j < n) tmp[k++] = a[j++]; memcpy(a, tmp, n * sizeof *a);
 }
-
 static size_t discover_line_sym(const unsigned char *buf, size_t bulk) {
     if (bulk < FP_MIN_SAMPLE) return 0;
-    size_t n_chunks = bulk <= FP_SLICES * FP_WIN_4K ? 1 : FP_SLICES;
-    size_t octets = (size_t)1 << CHAR_BIT;
-    size_t cnt[(size_t)1 << CHAR_BIT] = {0};
-    size_t runs[(size_t)1 << CHAR_BIT] = {0};
-    size_t dbl[(size_t)1 << CHAR_BIT] = {0};
-    size_t pair_top_x[(size_t)1 << CHAR_BIT] = {0};
-    size_t pair_x_top[(size_t)1 << CHAR_BIT] = {0};
-    size_t pair_x_x[(size_t)1 << CHAR_BIT] = {0};
-    size_t after_top[(size_t)1 << CHAR_BIT] = {0};
-    size_t before_top[(size_t)1 << CHAR_BIT] = {0};
-    size_t tot_ax[(size_t)1 << CHAR_BIT] = {0};
-    size_t tot_bx[(size_t)1 << CHAR_BIT] = {0};
-    size_t total = 0, tot_at = 0, tot_bt = 0;
+    size_t n_chunks = bulk <= FP_SLICES * FP_WIN_4K ? 1 : FP_SLICES, octets = (size_t)1 << CHAR_BIT, total = 0, tot_at = 0, tot_bt = 0;
+    size_t cnt[(size_t)1 << CHAR_BIT] = {0}, runs[(size_t)1 << CHAR_BIT] = {0}, dbl[(size_t)1 << CHAR_BIT] = {0};
+    size_t pair_top_x[(size_t)1 << CHAR_BIT] = {0}, pair_x_top[(size_t)1 << CHAR_BIT] = {0}, pair_x_x[(size_t)1 << CHAR_BIT] = {0};
+    size_t after_top[(size_t)1 << CHAR_BIT] = {0}, before_top[(size_t)1 << CHAR_BIT] = {0}, tot_ax[(size_t)1 << CHAR_BIT] = {0}, tot_bx[(size_t)1 << CHAR_BIT] = {0};
     for (size_t s = 0; s < n_chunks; s++) {
-        size_t off = n_chunks == 1 ? 0 : (s * (bulk - FP_WIN_4K)) / (n_chunks - 1);
-        size_t len = n_chunks == 1 ? bulk : FP_WIN_4K;
-        for (size_t i = 0; i < len; i++) cnt[buf[off + i]]++;
-        total += len;
+        size_t off = n_chunks == 1 ? 0 : (s * (bulk - FP_WIN_4K)) / (n_chunks - 1), len = n_chunks == 1 ? bulk : FP_WIN_4K;
+        for (size_t i = 0; i < len; i++) cnt[buf[off + i]]++; total += len;
     }
-    size_t top = 0;
-    for (size_t x = 1; x < octets; x++)
-        if (cnt[x] > cnt[top]) top = x;
+    size_t top = 0; for (size_t x = 1; x < octets; x++) if (cnt[x] > cnt[top]) top = x;
     if ((cnt[top] << FP_FIVE) < total) return 0;
     for (size_t s = 0; s < n_chunks; s++) {
-        size_t off = n_chunks == 1 ? 0 : (s * (bulk - FP_WIN_4K)) / (n_chunks - 1);
-        size_t len = n_chunks == 1 ? bulk : FP_WIN_4K;
-        const unsigned char *ch = buf + off;
+        size_t off = n_chunks == 1 ? 0 : (s * (bulk - FP_WIN_4K)) / (n_chunks - 1), len = n_chunks == 1 ? bulk : FP_WIN_4K; const unsigned char *ch = buf + off;
         for (size_t i = 0; i + 1 < len; i++) {
             if (ch[i] == top && ch[i + 1] != top) after_top[ch[i + 1]]++, tot_at++;
             if (ch[i + 1] == top && ch[i] != top) before_top[ch[i]]++, tot_bt++;
         }
     }
     if (!tot_at || !tot_bt) return 0;
-    size_t *after_x = nought(octets * octets, sizeof *after_x);
-    size_t *before_x = nought(octets * octets, sizeof *before_x);
+    size_t *after_x = nought(octets * octets, sizeof *after_x), *before_x = nought(octets * octets, sizeof *before_x);
     for (size_t s = 0; s < n_chunks; s++) {
-        size_t off = n_chunks == 1 ? 0 : (s * (bulk - FP_WIN_4K)) / (n_chunks - 1);
-        size_t len = n_chunks == 1 ? bulk : FP_WIN_4K;
-        const unsigned char *ch = buf + off;
-        size_t i = 0;
-        while (i < len) {
-            size_t x = ch[i], j = i + 1;
-            while (j < len && ch[j] == x) j++;
-            size_t rlen = j - i;
-            runs[x]++;
-            if (rlen == FP_TWO) dbl[x]++;
-            if (rlen >= FP_TWO) pair_x_x[x] += rlen - 1;
-            if (i && ch[i - 1] == top) pair_top_x[x]++;
-            if (j < len && ch[j] == top) pair_x_top[x]++;
-            if (i && ch[i - 1] != top && ch[i - 1] != x)
-                before_x[x * octets + ch[i - 1]]++, tot_bx[x]++;
-            size_t k = j;
-            while (k < len && ch[k] == top) k++;
-            if (k < len && ch[k] != x)
-                after_x[x * octets + ch[k]]++, tot_ax[x]++;
+        size_t off = n_chunks == 1 ? 0 : (s * (bulk - FP_WIN_4K)) / (n_chunks - 1), len = n_chunks == 1 ? bulk : FP_WIN_4K; const unsigned char *ch = buf + off;
+        for (size_t i = 0; i < len; ) {
+            size_t x = ch[i], j = i + 1; while (j < len && ch[j] == x) j++;
+            size_t rlen = j - i, k = j; runs[x]++;
+            if (rlen == FP_TWO) dbl[x]++; if (rlen >= FP_TWO) pair_x_x[x] += rlen - 1;
+            if (i && ch[i - 1] == top) pair_top_x[x]++; if (j < len && ch[j] == top) pair_x_top[x]++;
+            if (i && ch[i - 1] != top && ch[i - 1] != x) before_x[x * octets + ch[i - 1]]++, tot_bx[x]++;
+            while (k < len && ch[k] == top) k++; if (k < len && ch[k] != x) after_x[x * octets + ch[k]]++, tot_ax[x]++;
             i = j;
         }
     }
-    size_t lo = total >> FP_NINE;
-    size_t hi = total >> FP_FOUR;
-    size_t best_dbl_sym = 0, best_dbl = 0;
-    size_t best_div_sym = 0, best_div = 0;
+    size_t lo = total >> FP_NINE, hi = total >> FP_FOUR, best_dbl_sym = 0, best_dbl = 0, best_div_sym = 0, best_div = 0;
     for (size_t x = 1; x < octets; x++) {
-        if (x == top || runs[x] < lo || runs[x] > hi || !tot_ax[x] || !tot_bx[x]) continue;
-        if (cnt[x] > (runs[x] << 1)) continue;
-        if ((pair_top_x[x] << FP_FIVE) >= runs[x]) continue;
-        unsigned __int128 ovr_num = 0, ovl_num = 0;
-        size_t rd = 0, in_r = 0;
-        const size_t *ax_row = after_x + x * octets;
-        const size_t *bx_row = before_x + x * octets;
+        if (x == top || runs[x] < lo || runs[x] > hi || !tot_ax[x] || !tot_bx[x] || cnt[x] > (runs[x] << 1) || (pair_top_x[x] << FP_FIVE) >= runs[x]) continue;
+        unsigned __int128 ovr_num = 0, ovl_num = 0; size_t rd = 0, in_r = 0;
+        const size_t *ax_row = after_x + x * octets, *bx_row = before_x + x * octets;
         for (size_t y = 0; y < octets; y++) {
-            size_t ax = ax_row[y];
-            if (ax) {
-                rd++;
-                if (after_top[y]) in_r += ax;
-                unsigned __int128 a = (unsigned __int128)ax * tot_at;
-                unsigned __int128 b = (unsigned __int128)after_top[y] * tot_ax[x];
-                ovr_num += a < b ? a : b;
+            if (ax_row[y]) {
+                rd++; if (after_top[y]) in_r += ax_row[y];
+                unsigned __int128 a = (unsigned __int128)ax_row[y] * tot_at, b = (unsigned __int128)after_top[y] * tot_ax[x]; ovr_num += a < b ? a : b;
             }
-            size_t bx = bx_row[y];
-            if (bx) {
-                unsigned __int128 a = (unsigned __int128)bx * tot_bt;
-                unsigned __int128 b = (unsigned __int128)before_top[y] * tot_bx[x];
-                ovl_num += a < b ? a : b;
+            if (bx_row[y]) {
+                unsigned __int128 a = (unsigned __int128)bx_row[y] * tot_bt, b = (unsigned __int128)before_top[y] * tot_bx[x]; ovl_num += a < b ? a : b;
             }
         }
-        unsigned __int128 ovr_den = (unsigned __int128)tot_ax[x] * tot_at;
-        unsigned __int128 ovl_den = (unsigned __int128)tot_bx[x] * tot_bt;
-        if ((in_r << FP_TWO) < tot_ax[x] * FP_THREE) continue;
-        bool sym_ok = ((ovr_num << FP_FOUR) >= ovr_den && (ovl_num << FP_THREE) >= ovl_den) ||
-                      ((ovr_num << FP_THREE) >= ovr_den * FP_THREE);
-        if (!sym_ok) continue;
-        if (dbl[x] >= FP_FOUR && (dbl[x] << FP_FIVE) >= runs[x] &&
-            (unsigned __int128)pair_x_x[x] * total >= ((unsigned __int128)cnt[x] * cnt[x] << 1)) {
-            if (dbl[x] > best_dbl) best_dbl = dbl[x], best_dbl_sym = x;
-        }
-        if (rd >= FP_RD_MIN && (pair_x_top[x] << FP_TWO) < runs[x] &&
-            (ovr_num << 1) >= ovr_den && (ovl_num << FP_TWO) >= ovl_den) {
-            if (rd > best_div) best_div = rd, best_div_sym = x;
-        }
+        unsigned __int128 ovr_den = (unsigned __int128)tot_ax[x] * tot_at, ovl_den = (unsigned __int128)tot_bx[x] * tot_bt;
+        if ((in_r << FP_TWO) < tot_ax[x] * FP_THREE || !(((ovr_num << FP_FOUR) >= ovr_den && (ovl_num << FP_THREE) >= ovl_den) || (ovr_num << FP_THREE) >= ovr_den * FP_THREE)) continue;
+        if (dbl[x] >= FP_FOUR && (dbl[x] << FP_FIVE) >= runs[x] && (unsigned __int128)pair_x_x[x] * total >= ((unsigned __int128)cnt[x] * cnt[x] << 1) && dbl[x] > best_dbl) best_dbl = dbl[x], best_dbl_sym = x;
+        if (rd >= FP_RD_MIN && (pair_x_top[x] << FP_TWO) < runs[x] && (ovr_num << 1) >= ovr_den && (ovl_num << FP_TWO) >= ovl_den && rd > best_div) best_div = rd, best_div_sym = x;
     }
-    free(after_x), free(before_x);
-    return best_dbl_sym ? best_dbl_sym : best_div_sym;
+    return free(after_x), free(before_x), best_dbl_sym ? best_dbl_sym : best_div_sym;
 }
 
 static size_t discover_line_sym_codec(const unsigned char *buf, size_t bulk, const PortCodecSpans *cs) {
@@ -552,91 +437,37 @@ static void fp_post_part(void *ctx, size_t core, size_t from, size_t to) {
 
 static void merge_carto_mob(CartoMobility *dst, const CartoMobility *src) {
     for (size_t r = 0; r < CARTO_REGIMES; r++) {
-        dst->steps[r] += src->steps[r];
-        dst->zero_flow[r] += src->zero_flow[r];
-        dst->flow_bits_q16[r] += src->flow_bits_q16[r];
-        dst->arc_bits_q16[r] += src->arc_bits_q16[r];
-        dst->ans_pushes[r] += src->ans_pushes[r];
-        dst->ans_pops[r] += src->ans_pops[r];
+        dst->steps[r] += src->steps[r], dst->zero_flow[r] += src->zero_flow[r], dst->flow_bits_q16[r] += src->flow_bits_q16[r];
+        dst->arc_bits_q16[r] += src->arc_bits_q16[r], dst->ans_pushes[r] += src->ans_pushes[r], dst->ans_pops[r] += src->ans_pops[r];
     }
-    for (size_t b = 0; b < CARTO_RUN_BINS; b++) {
-        dst->lam_run[b] += src->lam_run[b];
-        dst->fork_gap[b] += src->fork_gap[b];
-    }
-    for (size_t ph = 0; ph < CARTO_PHASES; ph++)
-        for (size_t r = 0; r < CARTO_REGIMES; r++)
-            dst->phase_regime[ph][r] += src->phase_regime[ph][r];
+    for (size_t b = 0; b < CARTO_RUN_BINS; b++) dst->lam_run[b] += src->lam_run[b], dst->fork_gap[b] += src->fork_gap[b];
+    for (size_t ph = 0; ph < CARTO_PHASES; ph++) for (size_t r = 0; r < CARTO_REGIMES; r++) dst->phase_regime[ph][r] += src->phase_regime[ph][r];
 }
-
 static size_t s_now_ms(const Athena *a) { return a->clock ? a->clock() : 0; }
-
 static size_t card_wait_ms(const Card *c) {
-    if (!c) return 0;
-    size_t launches = 0, ns = 0;
-    size_t sec = card_waited(c, &launches, &ns);
-    size_t k3 = dec_thousand();
-    return sec * k3 + ns / (k3 * k3);
+    if (!c) return 0; size_t launches = 0, ns = 0, sec = card_waited(c, &launches, &ns), k3 = dec_thousand(); return sec * k3 + ns / (k3 * k3);
 }
-
 static size_t isqrt_u128(unsigned __int128 x) {
-    unsigned __int128 r = 0, bit = (unsigned __int128)1 << ((SPAN_PLACES << 1) - FP_TWO);
-    while (bit > x) bit >>= FP_TWO;
-    while (bit) {
-        if (x >= r + bit) x -= r + bit, r = (r >> 1) + bit;
-        else r >>= 1;
-        bit >>= FP_TWO;
-    }
-    return (size_t)r;
+    unsigned __int128 r = 0, bit = (unsigned __int128)1 << ((SPAN_PLACES << 1) - FP_TWO); while (bit > x) bit >>= FP_TWO;
+    while (bit) { if (x >= r + bit) x -= r + bit, r = (r >> 1) + bit; else r >>= 1; bit >>= FP_TWO; } return (size_t)r;
 }
-
-void athena_sqrt_allocation(const size_t *I, size_t n, size_t B, size_t *r_out,
-                            size_t *adapt_cost_q16, size_t *lockstep_cost_q16) {
-    if (adapt_cost_q16) *adapt_cost_q16 = 0;
-    if (lockstep_cost_q16) *lockstep_cost_q16 = 0;
-    if (!I || !n || !B || !r_out) return;
-    size_t *s = nought(n, sizeof *s);
-    unsigned __int128 Z = 0;
-    for (size_t i = 0; i < n; i++) {
-        size_t iv = I[i] ? I[i] : 1;
-        s[i] = isqrt_u128((unsigned __int128)iv << HOLD_FRACTION);
-        if (!s[i]) s[i] = 1;
-        Z += s[i];
-    }
-    size_t used = 0;
-    for (size_t i = 0; i < n; i++) {
-        size_t r = (size_t)(((unsigned __int128)B * s[i]) / Z);
-        if (!r && B >= n) r = 1;
-        r_out[i] = r, used += r;
-    }
+void athena_sqrt_allocation(const size_t *I, size_t n, size_t B, size_t *r_out, size_t *adapt_cost_q16, size_t *lockstep_cost_q16) {
+    if (adapt_cost_q16) *adapt_cost_q16 = 0; if (lockstep_cost_q16) *lockstep_cost_q16 = 0; if (!I || !n || !B || !r_out) return;
+    size_t *s = nought(n, sizeof *s), used = 0; unsigned __int128 Z = 0, ja = 0, jl = 0;
+    for (size_t i = 0; i < n; i++) { s[i] = isqrt_u128((unsigned __int128)(I[i] ? I[i] : 1) << HOLD_FRACTION); if (!s[i]) s[i] = 1; Z += s[i]; }
+    for (size_t i = 0; i < n; i++) { size_t r = (size_t)(((unsigned __int128)B * s[i]) / Z); if (!r && B >= n) r = 1; r_out[i] = r, used += r; }
     while (used < B) {
-        size_t best = 0;
-        unsigned __int128 best_num = 0;
-        for (size_t i = 0; i < n; i++) {
-            unsigned __int128 num = (unsigned __int128)B * s[i];
-            unsigned __int128 have = (unsigned __int128)r_out[i] * Z;
-            unsigned __int128 rem = num > have ? num - have : 0;
-            if (rem > best_num) best_num = rem, best = i;
-        }
+        size_t best = 0; unsigned __int128 best_num = 0;
+        for (size_t i = 0; i < n; i++) { unsigned __int128 num = (unsigned __int128)B * s[i], have = (unsigned __int128)r_out[i] * Z, rem = num > have ? num - have : 0; if (rem > best_num) best_num = rem, best = i; }
         r_out[best]++, used++;
     }
     while (used > B) {
-        size_t worst = 0, worst_r = 0;
-        for (size_t i = 0; i < n; i++)
-            if (r_out[i] > 1 && r_out[i] > worst_r) worst_r = r_out[i], worst = i;
-        if (worst_r <= 1) break;
-        r_out[worst]--, used--;
+        size_t worst = 0, worst_r = 0; for (size_t i = 0; i < n; i++) if (r_out[i] > 1 && r_out[i] > worst_r) worst_r = r_out[i], worst = i;
+        if (worst_r <= 1) break; r_out[worst]--, used--;
     }
-    unsigned __int128 ja = 0, jl = 0;
-    for (size_t i = 0; i < n; i++) {
-        size_t iv = I[i] ? I[i] : 1, ri = r_out[i] ? r_out[i] : 1;
-        ja += ((unsigned __int128)iv << HOLD_FRACTION) / ri;
-        jl += (((unsigned __int128)iv * n) << HOLD_FRACTION) / B;
-    }
-    if (adapt_cost_q16) *adapt_cost_q16 = (size_t)ja;
-    if (lockstep_cost_q16) *lockstep_cost_q16 = (size_t)jl;
-    free(s);
+    for (size_t i = 0; i < n; i++) { size_t iv = I[i] ? I[i] : 1, ri = r_out[i] ? r_out[i] : 1; ja += ((unsigned __int128)iv << HOLD_FRACTION) / ri, jl += (((unsigned __int128)iv * n) << HOLD_FRACTION) / B; }
+    if (adapt_cost_q16) *adapt_cost_q16 = (size_t)ja; if (lockstep_cost_q16) *lockstep_cost_q16 = (size_t)jl; free(s);
 }
-
 void athena_unlay(Athena *a) {
     if (!a) return;
     if (a->h.n && a->h.lv[0].m.laid.card) holarchy_lay(&a->h, NULL);
@@ -662,7 +493,12 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
 
     PortCodecConfig ccfg = {.first = a->made.first, .kinds = a->made.kinds, .sight = sight};
     HearSession hs = {0};
-    port_codec_segment(buf, bulk, &ccfg, &hs.cspans);
+    PlanesTowerReport scan = {0};
+    planes_tower_scan(a->card, buf, bulk, &scan), planes_report_merge(&a->planes, &scan);
+    port_codec_segment_tower(buf, bulk, &ccfg, &scan, &hs.cspans);
+    bool otp_stream = scan.otp_refused > 0 && !scan.n_cells && !scan.deg_q16 && !hs.cspans.sensory_bytes;
+    bool pure_bin = !hs.cspans.symbolic_bytes && !hs.cspans.sensory_bytes && hs.cspans.binary_bytes > 0;
+    if (!bare && !otp_stream) shape_observe_tower(&a->shape, &scan, buf, bulk);
     size_t work_bytes = hs.cspans.symbolic_bytes + hs.cspans.binary_bytes;
     size_t deep = hold_places(hold_sum(a->st.heard, work_bytes ? work_bytes : 1, "what she has heard"));
     size_t min_ep = hold_product(hold_product(deep, deep, "a share"), deep, "a seam");
@@ -702,8 +538,8 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     size_t *active_lanes = nought(places, sizeof *active_lanes);
     size_t *place = nought(places, sizeof *place);
     size_t *sym = nought(places, sizeof *sym);
-    size_t *bplace = hs.cspans.binary_bytes ? nought(places, sizeof *bplace) : NULL;
-    size_t *bsym = hs.cspans.binary_bytes ? nought(places, sizeof *bsym) : NULL;
+    size_t *bplace = (hs.cspans.binary_bytes && !pure_bin) ? nought(places, sizeof *bplace) : NULL;
+    size_t *bsym = (hs.cspans.binary_bytes && !pure_bin) ? nought(places, sizeof *bsym) : NULL;
     size_t *retire = nought(places, sizeof *retire);
     size_t n_ret_pend = 0;
     bool active_dirty = true;
@@ -752,6 +588,8 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     size_t n_cores = crew_size(a->crew) ? crew_size(a->crew) : 1;
     FpPrepAcc *prep_acc = nought(n_cores, sizeof *prep_acc);
     FpPostAcc *post_acc = nought(n_cores, sizeof *post_acc);
+    bool shape_was = a->shape.enabled;
+    if (otp_stream) a->shape.enabled = false;
     while (live_count) {
         if (active_dirty) {
             size_t am = 0;
@@ -917,6 +755,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     }
 
     athena_hear_start_eye(a, &hs);
+    if (otp_stream) a->shape.enabled = shape_was;
     if (n_ret_pend && !a->dropped) {
         holarchy_retire_places(h, retire, n_ret_pend, places, true);
         if (!bare) {
@@ -1408,248 +1247,100 @@ static void athena_snap_free(AthenaRolloutSnap *sn) {
     memset(sn, 0, sizeof *sn);
 }
 
-static void *pin_ops_snap_take(Athena *a, const PinStack *ps) {
-    AthenaRolloutSnap *sn = nought(1, sizeof *sn);
-    athena_snap_save(sn, a, ps);
-    return sn;
-}
-
-static void pin_ops_snap_restore(Athena *a, PinStack *ps, const void *snap) {
-    union { const void *c; AthenaRolloutSnap *m; } u = {.c = snap};
-    athena_snap_load(u.m, a, ps);
-}
-
-static void pin_ops_snap_free(void *snap) {
-    AthenaRolloutSnap *sn = snap;
-    if (!sn) return;
-    athena_snap_free(sn);
-    free(sn);
-}
-
+static void *pin_ops_snap_take(Athena *a, const PinStack *ps) { AthenaRolloutSnap *sn = nought(1, sizeof *sn); return athena_snap_save(sn, a, ps), sn; }
+static void pin_ops_snap_restore(Athena *a, PinStack *ps, const void *snap) { union { const void *c; AthenaRolloutSnap *m; } u = {.c = snap}; athena_snap_load(u.m, a, ps); }
+static void pin_ops_snap_free(void *snap) { if (snap) athena_snap_free(snap), free(snap); }
 static size_t pin_ops_probe_drive(Athena *a, const PinStack *ps, size_t *drive, size_t cap) {
-    size_t got = holarchy_probe_drive(&a->h, drive, cap);
-    if (got == a->h.lv[0].m.n_ports && ps) (void)pin_stack_apply_drive(ps, a, drive, got);
-    return got;
+    size_t got = holarchy_probe_drive(&a->h, drive, cap); if (got == a->h.lv[0].m.n_ports && ps) (void)pin_stack_apply_drive(ps, a, drive, got); return got;
 }
-
 static void pin_ops_step_sym(Athena *a, PinStack *ps, size_t sym) {
     if (tls_runs_undo) runs_undo_before_step(tls_runs_undo, &a->h, sym);
-    Choice ch = {.symbol = sym};
-    holarchy_clamp(&a->h, &ch);
-    if (ps) pin_stack_observe(ps, a, sym, true);
+    Choice ch = {.symbol = sym}; holarchy_clamp(&a->h, &ch); if (ps) pin_stack_observe(ps, a, sym, true);
 }
-
-static size_t pin_ops_wave_suscept_q16(const size_t *drive, size_t np, size_t wave) {
-    size_t mean_q16 = 0;
-    return simplex_wave_susceptibility(drive, np, wave, &mean_q16);
-}
-
-size_t athena_reply_beam(Athena *a, unsigned char *out, size_t cap,
-                         size_t k_beam, AthenaReplyStats *stats_out) {
-    if (stats_out) memset(stats_out, 0, sizeof *stats_out);
-    if (!a || !a->h.n || !cap) return 0;
-    PinStack ps;
-    pin_stack_init(&ps);
-    bool was_asking = a->h.asking;
-    if (!was_asking) holarchy_ask(&a->h, true);
-    if (a->h.res.enabled) resonance_ensure(&a->h);
+static size_t pin_ops_wave_suscept_q16(const size_t *drive, size_t np, size_t wave) { size_t mq = 0; return simplex_wave_susceptibility(drive, np, wave, &mq); }
+size_t athena_reply_beam(Athena *a, unsigned char *out, size_t cap, size_t k_beam, AthenaReplyStats *stats_out) {
+    if (stats_out) memset(stats_out, 0, sizeof *stats_out); if (!a || !a->h.n || !cap) return 0;
+    PinStack ps; pin_stack_init(&ps); bool was_asking = a->h.asking, stopped = false;
+    if (!was_asking) holarchy_ask(&a->h, true); if (a->h.res.enabled) resonance_ensure(&a->h);
     pin_stack_observe(&ps, a, NONE, false);
-
-    PinRolloutOps ops = {
-        .snap_take = pin_ops_snap_take,
-        .snap_restore = pin_ops_snap_restore,
-        .snap_free = pin_ops_snap_free,
-        .probe_drive = pin_ops_probe_drive,
-        .step_sym = pin_ops_step_sym,
-        .wave_suscept_q16 = pin_ops_wave_suscept_q16,
-    };
-
-    size_t np_cap = a->h.lv[0].m.n_ports + 1;
-    size_t *drv = nought(np_cap, sizeof *drv);
-    size_t emitted = 0, forks = 0;
-    bool stopped = false;
+    PinRolloutOps ops = {pin_ops_snap_take, pin_ops_snap_restore, pin_ops_snap_free, pin_ops_probe_drive, pin_ops_step_sym, pin_ops_wave_suscept_q16};
+    size_t np_cap = a->h.lv[0].m.n_ports + 1, *drv = nought(np_cap, sizeof *drv), emitted = 0, forks = 0;
     for (size_t step = 0; step < cap; step++) {
-        size_t np = a->h.lv[0].m.n_ports;
-        if (!np) break;
+        size_t np = a->h.lv[0].m.n_ports; if (!np) break;
         if (np > np_cap) np_cap = np, drv = resized(drv, np_cap, sizeof *drv);
-        size_t got = holarchy_probe_drive(&a->h, drv, np_cap);
-        size_t sym = NONE;
-        bool cued = got == np && pin_stack_apply_drive(&ps, a, drv, np);
-        if (cued) {
-            size_t y = simplex_pick_of(&a->h.lv[0].m, drv, np);
-            sym = y < np ? a->h.lv[0].m.port_sym[y] : NONE;
+        size_t got = holarchy_probe_drive(&a->h, drv, np_cap), sym = NONE;
+        if (got == np && pin_stack_apply_drive(&ps, a, drv, np)) {
+            size_t y = simplex_pick_of(&a->h.lv[0].m, drv, np); sym = y < np ? a->h.lv[0].m.port_sym[y] : NONE;
             if (sym != NONE) { Choice ch = {.symbol = sym}; holarchy_clamp(&a->h, &ch); }
         } else if (got == np && k_beam > 1) {
-            bool forked = false;
-            RunsUndo ru = {0};
-            set_rollout_probe(a, true);
-            tls_runs_undo = &ru;
+            bool forked = false; RunsUndo ru = {0}; set_rollout_probe(a, true), tls_runs_undo = &ru;
             sym = pin_circulate_select(a, &ps, &ops, drv, np, k_beam, cap - step, &forked);
-            tls_runs_undo = NULL;
-            runs_undo_rollback(&ru, &a->h);
-            runs_undo_free(&ru);
-            set_rollout_probe(a, false);
-            if (forked) forks++;
-            if (sym != NONE) { Choice ch = {.symbol = sym}; holarchy_clamp(&a->h, &ch); }
+            tls_runs_undo = NULL, runs_undo_rollback(&ru, &a->h), runs_undo_free(&ru), set_rollout_probe(a, false);
+            if (forked) forks++; if (sym != NONE) { Choice ch = {.symbol = sym}; holarchy_clamp(&a->h, &ch); }
         } else {
-            bool was_sup = a->pins_suppressed;
-            a->pins_suppressed = true;
-            sym = athena_say(a);
-            a->pins_suppressed = was_sup;
+            bool was_sup = a->pins_suppressed; a->pins_suppressed = true; sym = athena_say(a); a->pins_suppressed = was_sup;
         }
         if (sym == NONE) break;
-        if (out) out[emitted] = (unsigned char)(sym < ((size_t)1 << CHAR_BIT) ? sym : 0);
-        emitted++;
+        if (out) out[emitted] = (unsigned char)(sym < ((size_t)1 << CHAR_BIT) ? sym : 0); emitted++;
         pin_stack_observe(&ps, a, sym, true);
-        size_t np2 = a->h.lv[0].m.n_ports;
-        if (np2 > np_cap) np_cap = np2, drv = resized(drv, np_cap, sizeof *drv);
+        size_t np2 = a->h.lv[0].m.n_ports; if (np2 > np_cap) np_cap = np2, drv = resized(drv, np_cap, sizeof *drv);
         size_t got2 = np2 ? holarchy_probe_drive(&a->h, drv, np_cap) : 0;
         if (pin_stack_should_close(&ps, a, sym, got2 == np2 ? drv : NULL, np2)) { stopped = true; break; }
     }
     free(drv);
-    if (stats_out) {
-        stats_out->emitted = emitted;
-        stats_out->opened = ps.open_pins + ps.closed_pins;
-        stats_out->discharged = ps.closed_pins;
-        stats_out->rel_open = ps.chiral_open;
-        stats_out->delim_depth = ps.delim_open;
-        stats_out->forks = forks;
-        stats_out->stopped_by_face = stopped;
-    }
-    pin_stack_free(&ps);
-    if (!was_asking) holarchy_ask(&a->h, false);
-    return emitted;
+    if (stats_out) *stats_out = (AthenaReplyStats){emitted, ps.open_pins + ps.closed_pins, ps.closed_pins, ps.chiral_open, ps.delim_open, forks, stopped};
+    pin_stack_free(&ps); if (!was_asking) holarchy_ask(&a->h, false); return emitted;
 }
-
-static size_t measure_answer_surprise_q16(Athena *a, const unsigned char *prompt, size_t pl,
-                                          const unsigned char *w, size_t wl) {
-    if (!a || !a->h.n || !wl) return 0;
-    bool was_asking = a->h.asking;
-    if (!was_asking) holarchy_ask(&a->h, true);
-    holarchy_reset(&a->h);
-    for (size_t j = 0; j < pl; j++) athena_hear(a, (size_t)prompt[j]);
-    size_t w_lg = hold_lg(a->h.lv[0].m.wave);
-    size_t one = (size_t)1 << HOLD_FRACTION;
-    size_t bits = 0;
-    for (size_t j = 0; j < wl; j++) {
-        athena_hear(a, (size_t)w[j]);
-        size_t fl = a->h.lv[0].m.heard_flow;
-        bits += fl ? (w_lg > hold_lg(fl) ? w_lg - hold_lg(fl) : 0) : (w_lg + one);
-    }
-    if (!was_asking) holarchy_ask(&a->h, false);
-    return bits;
+static size_t measure_answer_surprise_q16(Athena *a, const unsigned char *prompt, size_t pl, const unsigned char *w, size_t wl) {
+    if (!a || !a->h.n || !wl) return 0; bool was_asking = a->h.asking; if (!was_asking) holarchy_ask(&a->h, true);
+    holarchy_reset(&a->h); for (size_t j = 0; j < pl; j++) athena_hear(a, (size_t)prompt[j]);
+    size_t w_lg = hold_lg(a->h.lv[0].m.wave), one = (size_t)1 << HOLD_FRACTION, bits = 0;
+    for (size_t j = 0; j < wl; j++) { athena_hear(a, (size_t)w[j]); size_t fl = a->h.lv[0].m.heard_flow; bits += fl ? (w_lg > hold_lg(fl) ? w_lg - hold_lg(fl) : 0) : (w_lg + one); }
+    if (!was_asking) holarchy_ask(&a->h, false); return bits;
 }
-
-/* Concrete world-consequence channel w = W(d) (AnsweredAct.lean + HolonicWorldReturnDeposit.lean). */
-void athena_play_answered(Athena *a,
-                          const unsigned char *const *prompts, const size_t *prompt_lens,
-                          size_t n_prompts, size_t k_candidates, size_t max_reply,
-                          bool reweigh, AthenaWorldReturn world, const void *world_ctx,
-                          AthenaAnsweredStats *stats_out) {
+void athena_play_answered(Athena *a, const unsigned char *const *prompts, const size_t *prompt_lens, size_t n_prompts, size_t k_candidates,
+                          size_t max_reply, bool reweigh, AthenaWorldReturn world, const void *world_ctx, AthenaAnsweredStats *stats_out) {
     if (stats_out) memset(stats_out, 0, sizeof *stats_out);
     if (!a || !prompts || !prompt_lens || !n_prompts || !max_reply || !a->h.n || !world) return;
-    if (!k_candidates) k_candidates = 1;
-    athena_unlay(a);
-    Simplex *m0 = &a->h.lv[0].m;
-    if (!m0->n_ports) return;
-    simplex_restore(m0);
-    if (a->h.res.enabled) resonance_ensure(&a->h);
-
-    size_t wcap = max_reply < FP_MIN_REPLY_WCAP ? FP_MIN_REPLY_WCAP : max_reply;
-    unsigned char *draft = nought(max_reply + 1, sizeof *draft);
-    unsigned char *wbuf = nought(wcap + 1, sizeof *wbuf);
-    unsigned char **pend_w = nought(n_prompts, sizeof *pend_w);
-    size_t *pend_wl = nought(n_prompts, sizeof *pend_wl);
-    size_t *pre_q16 = nought(n_prompts, sizeof *pre_q16);
-    bool *is_closed = nought(n_prompts, sizeof *is_closed);
-    bool *pend_new = nought(n_prompts, sizeof *pend_new);
-
-    size_t n_drafts = 0, closed_exact = 0, answered_updates = 0;
-    size_t committed = 0, field_steps = 0, gamma_zero = 0, delta_lnz_q16 = 0;
-    bool was_asking = a->h.asking;
-
+    if (!k_candidates) k_candidates = 1; athena_unlay(a);
+    Simplex *m0 = &a->h.lv[0].m; if (!m0->n_ports) return; simplex_restore(m0); if (a->h.res.enabled) resonance_ensure(&a->h);
+    size_t wcap = max_reply < FP_MIN_REPLY_WCAP ? FP_MIN_REPLY_WCAP : max_reply, n_drafts = 0, closed_exact = 0, answered_updates = 0, committed = 0, field_steps = 0, gamma_zero = 0, delta_lnz_q16 = 0;
+    unsigned char *draft = nought(max_reply + 1, sizeof *draft), *wbuf = nought(wcap + 1, sizeof *wbuf), **pend_w = nought(n_prompts, sizeof *pend_w);
+    size_t *pend_wl = nought(n_prompts, sizeof *pend_wl), *pre_q16 = nought(n_prompts, sizeof *pre_q16);
+    bool *is_closed = nought(n_prompts, sizeof *is_closed), *pend_new = nought(n_prompts, sizeof *pend_new), was_asking = a->h.asking;
     for (size_t round = 0; round < k_candidates; round++) {
-        size_t n_pend = 0;
-        memset(pend_new, 0, n_prompts * sizeof *pend_new);
-        holarchy_ask(&a->h, true);
+        size_t n_pend = 0; memset(pend_new, 0, n_prompts * sizeof *pend_new), holarchy_ask(&a->h, true);
         for (size_t p = 0; p < n_prompts; p++) {
-            if (is_closed[p]) continue;
-            const unsigned char *pr = prompts[p];
-            size_t pl = prompt_lens[p];
-            holarchy_reset(&a->h);
-            for (size_t j = 0; j < pl; j++) athena_hear(a, (size_t)pr[j]);
-            AthenaReplyStats rs = {0};
-            size_t dl = athena_reply_beam(a, draft, max_reply, 1, &rs);
-            draft[dl] = 0;
-            n_drafts++;
-            field_steps += dl;
-
-            size_t wlen = 0;
-            bool closed = false;
+            if (is_closed[p]) continue; const unsigned char *pr = prompts[p]; size_t pl = prompt_lens[p], wlen = 0; bool closed = false;
+            holarchy_reset(&a->h); for (size_t j = 0; j < pl; j++) athena_hear(a, (size_t)pr[j]);
+            AthenaReplyStats rs = {0}; size_t dl = athena_reply_beam(a, draft, max_reply, 1, &rs); draft[dl] = 0, n_drafts++, field_steps += dl;
             (void)world(world_ctx, pr, pl, draft, dl, wbuf, wcap, &wlen, &closed);
-            if (closed) {
-                closed_exact++, gamma_zero++, is_closed[p] = true;
-                if (!a->st.reading) (void)athena_verified_record(a, pr, pl, draft, dl);
-                continue;
-            }
+            if (closed) { closed_exact++, gamma_zero++, is_closed[p] = true; if (!a->st.reading) (void)athena_verified_record(a, pr, pl, draft, dl); continue; }
             if (wlen && !a->st.reading) {
-                if (wlen > wcap) wlen = wcap;
-                wbuf[wlen] = 0;
-                if (pend_wl[p] == wlen && pend_w[p] && !memcmp(pend_w[p], wbuf, wlen)) {
-                    is_closed[p] = true;
-                    continue;
-                }
-                free(pend_w[p]);
-                pend_w[p] = nought(wlen + 1, sizeof *pend_w[p]);
-                memcpy(pend_w[p], wbuf, wlen);
-                pend_wl[p] = wlen;
-                pre_q16[p] = measure_answer_surprise_q16(a, pr, pl, wbuf, wlen);
-                pend_new[p] = true;
-                n_pend++;
+                if (wlen > wcap) wlen = wcap; wbuf[wlen] = 0;
+                if (pend_wl[p] == wlen && pend_w[p] && !memcmp(pend_w[p], wbuf, wlen)) { is_closed[p] = true; continue; }
+                free(pend_w[p]), pend_w[p] = nought(wlen + 1, sizeof *pend_w[p]), memcpy(pend_w[p], wbuf, wlen), pend_wl[p] = wlen;
+                pre_q16[p] = measure_answer_surprise_q16(a, pr, pl, wbuf, wlen), pend_new[p] = true, n_pend++;
             }
         }
-        if (!n_pend) break;
-
-        holarchy_ask(&a->h, false);
+        if (!n_pend) break; holarchy_ask(&a->h, false);
         for (size_t p = 0; p < n_prompts; p++) {
             if (!pend_new[p] || !pend_wl[p] || !pend_w[p]) continue;
-            const unsigned char *pr = prompts[p];
-            size_t pl = prompt_lens[p];
-            holarchy_reset(&a->h);
-            for (size_t j = 0; j < pl; j++) athena_hear(a, (size_t)pr[j]);
+            const unsigned char *pr = prompts[p]; size_t pl = prompt_lens[p], before_n = a->n_verified;
+            holarchy_reset(&a->h); for (size_t j = 0; j < pl; j++) athena_hear(a, (size_t)pr[j]);
             for (size_t j = 0; j < pend_wl[p]; j++) athena_hear(a, (size_t)pend_w[p][j]);
             if (a->line && (!pend_wl[p] || pend_w[p][pend_wl[p] - 1] != a->line)) athena_hear(a, a->line);
-            holarchy_close(&a->h);
-            committed += pl + pend_wl[p];
-            size_t before_n = a->n_verified;
-            if (athena_verified_record(a, pr, pl, pend_w[p], pend_wl[p]) && a->n_verified > before_n &&
-                a->verified_consolidated == before_n)
-                a->verified_consolidated = a->n_verified;
-            answered_updates++;
+            holarchy_close(&a->h), committed += pl + pend_wl[p], answered_updates++;
+            if (athena_verified_record(a, pr, pl, pend_w[p], pend_wl[p]) && a->n_verified > before_n && a->verified_consolidated == before_n) a->verified_consolidated = a->n_verified;
         }
-
         holarchy_ask(&a->h, true);
-        for (size_t p = 0; p < n_prompts; p++) {
-            if (!pend_new[p] || !pend_wl[p] || !pend_w[p]) continue;
+        for (size_t p = 0; p < n_prompts; p++) if (pend_new[p] && pend_wl[p] && pend_w[p]) {
             size_t post_q16 = measure_answer_surprise_q16(a, prompts[p], prompt_lens[p], pend_w[p], pend_wl[p]);
             if (pre_q16[p] > post_q16) delta_lnz_q16 += pre_q16[p] - post_q16;
         }
     }
     holarchy_ask(&a->h, was_asking);
-    if (reweigh && !a->st.reading && (committed || a->verified_consolidated < a->n_verified))
-        athena_weigh(a);
-
-    if (stats_out) {
-        stats_out->prompts = n_prompts;
-        stats_out->drafts = n_drafts;
-        stats_out->closed_exact = closed_exact;
-        stats_out->answered_updates = answered_updates;
-        stats_out->committed_syms = committed;
-        stats_out->field_steps = field_steps;
-        stats_out->gamma_zero_halts = gamma_zero;
-        stats_out->delta_lnz_q16 = delta_lnz_q16;
-    }
-    for (size_t p = 0; p < n_prompts; p++) free(pend_w[p]);
-    free(pend_w), free(pend_wl), free(pre_q16), free(is_closed), free(pend_new);
-    free(wbuf), free(draft);
+    if (reweigh && !a->st.reading && (committed || a->verified_consolidated < a->n_verified)) athena_weigh(a);
+    if (stats_out) *stats_out = (AthenaAnsweredStats){n_prompts, n_drafts, closed_exact, answered_updates, committed, field_steps, gamma_zero, delta_lnz_q16};
+    for (size_t p = 0; p < n_prompts; p++) free(pend_w[p]); free(pend_w), free(pend_wl), free(pre_q16), free(is_closed), free(pend_new), free(wbuf), free(draft);
 }

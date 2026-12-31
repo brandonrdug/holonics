@@ -651,6 +651,9 @@ static void run_status(const char *dir) {
            a.organs.codec_bytes[CODEC_SYMBOLIC], a.organs.codec_bytes[CODEC_SENSORY], a.organs.codec_bytes[CODEC_BINARY],
            a.organs.rings_frames, a.organs.counters_syms, a.organs.binder_cuts,
            a.organs.steps_seen, a.organs.shape_seen, a.organs.l2_closed, a.organs.l3_closed);
+    printf("planes: cells=%zu w_star=%zu delta=%zu arch_q16=%zu padic_q16=%zu i3_q16=%zu dh_q16=%zu deg_q16=%zu otp_refused=%zu\n",
+           a.planes.n_cells, a.planes.w_star, a.planes.delta_star, a.planes.arch_q16,
+           a.planes.padic_q16, a.planes.i3_q16, a.planes.dh_q16, a.planes.deg_q16, a.planes.otp_refused);
     printf("binder: its separators (* a rest):");
     for (size_t x = 0; a.reg.sep && x < a.reg.kinds; x++)
         if (a.reg.sep[x]) printf(" "), symbol_out(x), printf("%s", a.reg.rest && a.reg.rest[x] ? "*" : "");

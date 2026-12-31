@@ -120,25 +120,52 @@ static size_t discover_sensory_frame_end(const unsigned char *buf, size_t bulk, 
     if (!runs) return NONE; size_t best = NONE, bc = 0;
     for (size_t b = 0; b < C_BYTE; b++) if (hits[b] > bc) best = b, bc = hits[b]; return (runs == 1 && best != NONE && bc < C_TWO) ? NONE : best;
 }
-void port_codec_segment(const unsigned char *buf, size_t bulk, const PortCodecConfig *cfg, PortCodecSpans *out) {
+void port_codec_segment_tower(const unsigned char *buf, size_t bulk, const PortCodecConfig *cfg,
+                              const PlanesTowerReport *tower, PortCodecSpans *out) {
     if (!out) return;
     *out = (PortCodecSpans){0};
     if (!buf || !bulk) return;
-    if (!cfg || !cfg->sight || !cfg->kinds) { emit_non_sensory_gap(buf, 0, bulk, out); return; }
-    size_t fe = discover_sensory_frame_end(buf, bulk, cfg), gap = 0, i = 0;
-    while (i < bulk) {
-        if (!port_codec_is_sensory_byte((size_t)buf[i], cfg)) { i++; continue; }
-        size_t rs = i; while (i < bulk && port_codec_is_sensory_byte((size_t)buf[i], cfg)) i++;
-        size_t re = i; if (re - rs < CODEC_SENSORY_MIN_RUN || !has_two_distinct(buf + rs, re - rs)) continue;
-        bool lok = !rs || (fe != NONE && (size_t)buf[rs - 1] == fe) || (!port_codec_is_sensory_byte((size_t)buf[rs - 1], cfg) && (rs == 1 || (fe != NONE && (size_t)buf[rs - C_TWO] == fe)));
-        bool rok = re == bulk || (fe != NONE && (size_t)buf[re] == fe) || (re + 1 < bulk && fe != NONE && (size_t)buf[re + 1] == fe) || (rs && re < bulk && (size_t)buf[re] == (size_t)buf[rs - 1]);
-        if (!lok && !rok) continue; size_t fs = rs, f_e = re;
-        if (rs > gap && !port_codec_is_sensory_byte((size_t)buf[rs - 1], cfg) && (fe == NONE || (size_t)buf[rs - 1] != fe) && (rs == 1 || (fe != NONE && (size_t)buf[rs - C_TWO] == fe))) fs = rs - 1;
-        if (f_e + 1 < bulk && !port_codec_is_sensory_byte((size_t)buf[f_e], cfg) && fe != NONE && (size_t)buf[f_e] != fe && (size_t)buf[f_e + 1] == fe) f_e++;
-        if (f_e < bulk && fe != NONE && (size_t)buf[f_e] == fe) f_e++;
-        if (fs > gap) emit_non_sensory_gap(buf, gap, fs, out); push_span(out, fs, f_e - fs, CODEC_SENSORY); i = gap = f_e;
+    if (!cfg || !cfg->sight || !cfg->kinds) emit_non_sensory_gap(buf, 0, bulk, out);
+    else {
+        size_t fe = discover_sensory_frame_end(buf, bulk, cfg), gap = 0, i = 0;
+        while (i < bulk) {
+            if (!port_codec_is_sensory_byte((size_t)buf[i], cfg)) { i++; continue; }
+            size_t rs = i; while (i < bulk && port_codec_is_sensory_byte((size_t)buf[i], cfg)) i++;
+            size_t re = i; if (re - rs < CODEC_SENSORY_MIN_RUN || !has_two_distinct(buf + rs, re - rs)) continue;
+            bool lok = !rs || (fe != NONE && (size_t)buf[rs - 1] == fe) || (!port_codec_is_sensory_byte((size_t)buf[rs - 1], cfg) && (rs == 1 || (fe != NONE && (size_t)buf[rs - C_TWO] == fe)));
+            bool rok = re == bulk || (fe != NONE && (size_t)buf[re] == fe) || (re + 1 < bulk && fe != NONE && (size_t)buf[re + 1] == fe) || (rs && re < bulk && (size_t)buf[re] == (size_t)buf[rs - 1]);
+            if (!lok && !rok) continue; size_t fs = rs, f_e = re;
+            if (rs > gap && !port_codec_is_sensory_byte((size_t)buf[rs - 1], cfg) && (fe == NONE || (size_t)buf[rs - 1] != fe) && (rs == 1 || (fe != NONE && (size_t)buf[rs - C_TWO] == fe))) fs = rs - 1;
+            if (f_e + 1 < bulk && !port_codec_is_sensory_byte((size_t)buf[f_e], cfg) && fe != NONE && (size_t)buf[f_e] != fe && (size_t)buf[f_e + 1] == fe) f_e++;
+            if (f_e < bulk && fe != NONE && (size_t)buf[f_e] == fe) f_e++;
+            if (fs > gap) emit_non_sensory_gap(buf, gap, fs, out); push_span(out, fs, f_e - fs, CODEC_SENSORY); i = gap = f_e;
+        }
+        if (gap < bulk) emit_non_sensory_gap(buf, gap, bulk, out);
     }
-    if (gap < bulk) emit_non_sensory_gap(buf, gap, bulk, out); }
+    if (!tower) return;
+    bool otp = tower->otp_refused > 0 && !tower->n_cells && !tower->deg_q16;
+    bool force_bin = otp || (!out->sensory_bytes && (tower->w_star == 1 || tower->w_star == C_SIXTEEN));
+    for (size_t k = 0; k < out->n; k++) {
+        CodecSpan *sp = &out->span[k];
+        if (sp->kind == CODEC_SENSORY) continue;
+        sp->w_star = otp ? 0 : tower->w_star, sp->delta_star = otp ? 0 : tower->delta_star;
+        sp->deg_q16 = otp ? 0 : tower->deg_q16, sp->is_otp = otp;
+        if (force_bin && sp->kind == CODEC_SYMBOLIC)
+            sp->kind = CODEC_BINARY, out->symbolic_bytes -= sp->len, out->binary_bytes += sp->len;
+    }
+    if (force_bin && out->n > 1) {
+        size_t w = 0;
+        for (size_t k = 0; k < out->n; k++) {
+            if (w && out->span[w - 1].kind == out->span[k].kind && out->span[w - 1].is_otp == out->span[k].is_otp &&
+                out->span[w - 1].start + out->span[w - 1].len == out->span[k].start) out->span[w - 1].len += out->span[k].len;
+            else out->span[w++] = out->span[k];
+        }
+        out->n = w;
+    }
+}
+void port_codec_segment(const unsigned char *buf, size_t bulk, const PortCodecConfig *cfg, PortCodecSpans *out) {
+    port_codec_segment_tower(buf, bulk, cfg, NULL, out);
+}
 bool port_codec_lane_has_structure(const unsigned char *buf, size_t len) {
     if (!buf || len < C_FOUR) return false; size_t scan = len < (C_BYTE << C_TWO) ? len : (C_BYTE << C_TWO), uniq = 0, cues = 0, compact = 0;
     size_t cnt[C_BYTE] = {0}, edge[C_BYTE] = {0}, sadj[C_BYTE] = {0}, ldiv[C_BYTE] = {0}, rdiv[C_BYTE] = {0};
