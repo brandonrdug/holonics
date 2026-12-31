@@ -477,6 +477,7 @@ static bool in_held_domain(const Steps *s, Try *t, const Vector *history) {
 static bool learned_try(const Steps *s, Try *t, const Vector *history, const size_t *label, size_t n, const size_t *seg, size_t n_seg, bool check) {
     size_t bound = hold_places(s->heard), had = t->n_labels;
     if (t->kept_at) {
+        if (!in_held_domain(s, t, history)) return false;
         if (t->read == READ_PLACED && (t->base || (!t->digit_rows && digits(s, t)))) {
             Vector v = vector_copy(history);
             label_less(s, t, label, n, 0, &v), reduced(t, &v);
@@ -497,7 +498,6 @@ static bool learned_try(const Steps *s, Try *t, const Vector *history, const siz
             else wrong_label(t, seg, n_seg);
             return false;
         }
-        if (!in_held_domain(s, t, history)) return false;
     }
     size_t j = label_of(t, label, n);
     Vector v = vector_copy(history);
@@ -1263,6 +1263,15 @@ static void spawn_base_all(Steps *s, size_t z, size_t r, size_t trigger, const s
     free(out), free(alive);
 }
 
+static bool pair_accumulating(const Steps *s, const Reveals *pair, size_t bound) {
+    if (!s->calibrated || pair->n_passages > ((bound * bound) << (1 + 1))) return false;
+    for (size_t q = 0; q < pair->n_tries; q++) {
+        const Try *t = &s->tries[pair->tries[q]];
+        if (!t->dead && !t->collided && t->n_labels > 1 && t->foretold) return true;
+    }
+    return false;
+}
+
 /* Reveal i of a stretch, a stretch of its pair not heard before: kept among the pair's, and its tries learn it. */
 static void reveal_new(Steps *s, size_t z, const size_t *seg, size_t n, size_t i) {
     size_t K = s->kinds, bound = hold_places(s->heard), first;
@@ -1272,8 +1281,7 @@ static void reveal_new(Steps *s, size_t z, const size_t *seg, size_t n, size_t i
     pair->passage = room_for(pair->passage, &pair->passages_cap, pair->n_passages + 1, sizeof *pair->passage);
     memmove(pair->passage + lo + 1, pair->passage + lo, (pair->n_passages - lo) * sizeof *pair->passage);
     pair->passage[lo] = (Passage){nought(n, sizeof *seg), n}, memcpy(pair->passage[lo].sym, seg, n * sizeof *seg), pair->n_passages++;
-    if (pair->n_passages > bound * bound && !foretelling(s, pair, bound)) { /* past the places squared in stretches: some try
-                                                                             * of theirs must be foretelling */
+    if (pair->n_passages > bound * bound && !foretelling(s, pair, bound) && !pair_accumulating(s, pair, bound)) {
         pair_ends(s, z, seg[i]);
         return;
     }
@@ -1971,8 +1979,10 @@ void steps_filter_rests(Steps *s, const bool *allowed, size_t n) {
         Reveals *pair = s->pair + pi;
         if (pair->dead || (pair->rest < n && allowed[pair->rest])) continue;
         bool has_kept = false;
-        for (size_t j = 0; j < pair->n_tries && !has_kept; j++)
-            has_kept = s->tries[pair->tries[j]].kept_at && !s->tries[pair->tries[j]].dead;
+        for (size_t j = 0; j < pair->n_tries && !has_kept; j++) {
+            const Try *t = &s->tries[pair->tries[j]];
+            has_kept = !t->dead && (t->kept_at || (s->calibrated && !t->collided && t->n_labels > 1 && t->foretold));
+        }
         if (has_kept) continue;
         pair_ends(s, pair->rest, pair->reveal), changed = true;
     }

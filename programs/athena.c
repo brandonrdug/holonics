@@ -890,6 +890,7 @@ static bool check_arch_cb(void *of, const size_t *port_sym, size_t n_ports, size
     if (prec_q16_out) *prec_q16_out = (size_t)1 << HOLD_FRACTION;
     return true;
 }
+static size_t check_delim_cb(const void *of, size_t sym) { (void)of; return sym == 3 ? ((1 + 1) << 1) : 0; }
 
 static void check_v4(void) {
     /* 1. H.0216 single-chart G=1 exact identity & G=2 opposing-route exact cancellation to 0. */
@@ -934,6 +935,28 @@ static void check_v4(void) {
     if (!adelic_couple_faces(&mh, &ms, gw, pb, pb, pb, 4, W) || mh.res.millman[MILL_ARCH_MEMBRANE].dwell_steps != 2 ||
         mh.res.millman[MILL_ARCH_MEMBRANE].heat_q16 != (one_q >> 2) || !(gw[0] > gw[1] && gw[1] > gw[2] && gw[2] == gw[3]))
         refuse("adelic_couple_faces grounded check failed");
+    /* 5. L45_REGIME_CONFINEMENT: strict zero-floor on banned ports & causal H.0216 cancellation. */
+    Simplex sv_m = mh.lv[0].m;
+    Run *sv_pl = mh.lv[0].places, pl0 = {0};
+    size_t sv_n = mh.n;
+    ScopeFrame sf = {.open_let = 0};
+    size_t drv[4] = {W / 4, W / 4, W / 4, W / 4}, dsum = 0;
+    mh.n = 1, mh.lv[0].m = ms, mh.lv[0].places = &pl0;
+    mh.res.enabled = mh.res.built = true, mh.res.n_ports = 4, mh.res.n_sheets = mh.res.n_cosets = 1;
+    mh.res.p_glob_sym = mh.res.p_glob_first = pb;
+    mh.delim_role = check_delim_cb, mh.scope_tab.frames = &sf, mh.scope_tab.depth = 1;
+    mh.arch_face = NULL, resonance_apply(&mh, &ms, drv);
+    for (size_t i = 0; i < 4; i++) dsum += drv[i];
+    if (drv[3] != 0 || dsum != W || !drv[0] || !drv[1] || !drv[2])
+        refuse("L45_REGIME_CONFINEMENT strict zero-floor failed");
+    size_t qa[4] = {W / 2, W / 4, W / 4, 0}, qb[4] = {0, W / 4, 0, W / 2};
+    ResPhaseChart c3[2] = {{qa, W, {{1, false}, {0, false}}}, {qb, W, {{1, true}, {0, false}}}};
+    (void)res_phase_superpose(c3, 2, 4, W, out_w, &canc, &pq, &nq, true);
+    if (out_w[1] != 0 || !out_w[0] || !out_w[2] || out_w[3] != 0 || !canc)
+        refuse("L45_REGIME_CONFINEMENT H.0216 selective cancellation failed");
+    mh.scope_tab.frames = NULL, mh.scope_tab.depth = 0, mh.delim_role = NULL;
+    mh.res.p_glob_sym = mh.res.p_glob_first = NULL, mh.res.built = false;
+    mh.lv[0].places = sv_pl, mh.lv[0].m = sv_m, mh.n = sv_n;
     holarchy_free(&mh);
 }
 
