@@ -62,168 +62,54 @@ static void count_div_floor_ceil(Count *lo, Count *hi, const Count *num, const C
 }
 
 /* Reduced opposing-pole Pair helpers (zero sign bit). */
-static void pair_reduce(Pair *p) {
-    Count heat = {0};
-    pair_meet(p, &heat);
-    count_free(&heat);
-}
-
-static void pair_copy(Pair *dst, const Pair *src) {
-    count_copy(&dst->fore, &src->fore);
-    count_copy(&dst->back, &src->back);
-    pair_reduce(dst);
-}
-
-static void pair_flip(Pair *dst, const Pair *src) {
-    Pair t = {0};
-    count_copy(&t.fore, &src->back);
-    count_copy(&t.back, &src->fore);
-    pair_reduce(&t);
-    pair_free(dst);
-    *dst = t;
-}
-
-static void pair_zero(Pair *dst) {
-    count_of(&dst->fore, 0);
-    count_of(&dst->back, 0);
-}
-
-static void pair_sum(Pair *dst, const Pair *a, const Pair *b) {
-    Pair t = {0};
-    count_add(&t.fore, &a->fore, &b->fore);
-    count_add(&t.back, &a->back, &b->back);
-    pair_reduce(&t);
-    pair_free(dst);
-    *dst = t;
-}
-
-static void pair_diff(Pair *dst, const Pair *a, const Pair *b) {
-    Pair nb = {0};
-    pair_flip(&nb, b);
-    pair_sum(dst, a, &nb);
-    pair_free(&nb);
-}
-
-static void pair_shl(Pair *dst, const Pair *src, size_t k) {
-    Pair t = {0};
-    count_shl(&t.fore, &src->fore, k);
-    count_shl(&t.back, &src->back, k);
-    pair_reduce(&t);
-    pair_free(dst);
-    *dst = t;
-}
-
+static void pair_reduce(Pair *p) { Count heat = {0}; pair_meet(p, &heat), count_free(&heat); }
+static void pair_copy(Pair *dst, const Pair *src) { count_copy(&dst->fore, &src->fore), count_copy(&dst->back, &src->back), pair_reduce(dst); }
+static void pair_flip(Pair *dst, const Pair *src) { Pair t = {0}; count_copy(&t.fore, &src->back), count_copy(&t.back, &src->fore), pair_reduce(&t), pair_free(dst), *dst = t; }
+static void pair_zero(Pair *dst) { count_of(&dst->fore, 0), count_of(&dst->back, 0); }
+static void pair_sum(Pair *dst, const Pair *a, const Pair *b) { Pair t = {0}; count_add(&t.fore, &a->fore, &b->fore), count_add(&t.back, &a->back, &b->back), pair_reduce(&t), pair_free(dst), *dst = t; }
+static void pair_diff(Pair *dst, const Pair *a, const Pair *b) { Pair nb = {0}; pair_flip(&nb, b), pair_sum(dst, a, &nb), pair_free(&nb); }
+static void pair_shl(Pair *dst, const Pair *src, size_t k) { Pair t = {0}; count_shl(&t.fore, &src->fore, k), count_shl(&t.back, &src->back, k), pair_reduce(&t), pair_free(dst), *dst = t; }
 static Way pair_cmp(const Pair *a, const Pair *b);
 Way chart_pair_order(const Pair *a, const Pair *b) { return pair_cmp(a, b); }
-
 static Way pair_cmp(const Pair *a, const Pair *b) {
-    Count lhs = {0}, rhs = {0};
-    count_add(&lhs, &a->fore, &b->back);
-    count_add(&rhs, &b->fore, &a->back);
-    Way w = count_order(&lhs, &rhs);
-    count_free(&lhs), count_free(&rhs);
-    return w;
+    Count lhs = {0}, rhs = {0}; count_add(&lhs, &a->fore, &b->back), count_add(&rhs, &b->fore, &a->back);
+    Way w = count_order(&lhs, &rhs); count_free(&lhs), count_free(&rhs); return w;
 }
-
 /* Outward shift right by d bits: floor toward -inf when round_up == false, ceil toward +inf when true. */
 static void pair_shr_out(Pair *dst, const Pair *src, size_t d, bool round_up) {
-    Pair t = {0};
-    pair_copy(&t, src);
-    bool rem = false;
-    if (t.fore.n) {
-        count_shr_rem(&t.fore, &rem, &t.fore, d);
-        if (round_up && rem) count_add_small(&t.fore, 1);
-    } else if (t.back.n) {
-        count_shr_rem(&t.back, &rem, &t.back, d);
-        if (!round_up && rem) count_add_small(&t.back, 1);
-    }
-    pair_reduce(&t);
-    pair_free(dst);
-    *dst = t;
+    Pair t = {0}; pair_copy(&t, src); bool rem = false;
+    if (t.fore.n) { count_shr_rem(&t.fore, &rem, &t.fore, d); if (round_up && rem) count_add_small(&t.fore, 1); }
+    else if (t.back.n) { count_shr_rem(&t.back, &rem, &t.back, d); if (!round_up && rem) count_add_small(&t.back, 1); }
+    pair_reduce(&t), pair_free(dst), *dst = t;
 }
-
 static void pair_scale_grain(Pair *dst, const Pair *src, size_t from_g, size_t to_g, bool round_up) {
-    if (to_g >= from_g) pair_shl(dst, src, to_g - from_g);
-    else pair_shr_out(dst, src, from_g - to_g, round_up);
+    if (to_g >= from_g) pair_shl(dst, src, to_g - from_g); else pair_shr_out(dst, src, from_g - to_g, round_up);
 }
-
-void signed_dyadic_free(SignedDyadic *x) {
-    pair_free(&x->lo);
-    pair_free(&x->hi);
-    x->g = grain_shift(0);
-}
-
-void signed_dyadic_copy(SignedDyadic *dst, const SignedDyadic *src) {
-    if (dst == src) return;
-    pair_copy(&dst->lo, &src->lo);
-    pair_copy(&dst->hi, &src->hi);
-    dst->g = src->g;
-}
-
-void signed_dyadic_point(SignedDyadic *out, const Pair *p, GrainShift g) {
-    pair_copy(&out->lo, p);
-    pair_copy(&out->hi, p);
-    out->g = g;
-}
-
-void signed_dyadic_neg(SignedDyadic *out, const SignedDyadic *x) {
-    SignedDyadic t = {0};
-    pair_flip(&t.lo, &x->hi);
-    pair_flip(&t.hi, &x->lo);
-    t.g = x->g;
-    signed_dyadic_free(out);
-    *out = t;
-}
-
+void signed_dyadic_free(SignedDyadic *x) { pair_free(&x->lo), pair_free(&x->hi), x->g = grain_shift(0); }
+void signed_dyadic_copy(SignedDyadic *dst, const SignedDyadic *src) { if (dst != src) pair_copy(&dst->lo, &src->lo), pair_copy(&dst->hi, &src->hi), dst->g = src->g; }
+void signed_dyadic_point(SignedDyadic *out, const Pair *p, GrainShift g) { pair_copy(&out->lo, p), pair_copy(&out->hi, p), out->g = g; }
+void signed_dyadic_neg(SignedDyadic *out, const SignedDyadic *x) { SignedDyadic t = {.g = x->g}; pair_flip(&t.lo, &x->hi), pair_flip(&t.hi, &x->lo), signed_dyadic_free(out), *out = t; }
 void signed_dyadic_coarsen(SignedDyadic *out, const SignedDyadic *x, GrainShift target) {
     SignedDyadic t = {0};
-    if (target.v >= x->g.v) {
-        signed_dyadic_copy(&t, x);
-    } else {
-        size_t d = x->g.v - target.v;
-        pair_shr_out(&t.lo, &x->lo, d, false);
-        pair_shr_out(&t.hi, &x->hi, d, true);
-        t.g = target;
-    }
-    signed_dyadic_free(out);
-    *out = t;
+    if (target.v >= x->g.v) signed_dyadic_copy(&t, x);
+    else { size_t d = x->g.v - target.v; pair_shr_out(&t.lo, &x->lo, d, false), pair_shr_out(&t.hi, &x->hi, d, true), t.g = target; }
+    signed_dyadic_free(out), *out = t;
 }
-
 EncOrder signed_dyadic_order(const SignedDyadic *a, const SignedDyadic *b) {
-    size_t gmax = a->g.v > b->g.v ? a->g.v : b->g.v;
-    Pair alo = {0}, ahi = {0}, blo = {0}, bhi = {0};
-    pair_shl(&alo, &a->lo, gmax - a->g.v);
-    pair_shl(&ahi, &a->hi, gmax - a->g.v);
-    pair_shl(&blo, &b->lo, gmax - b->g.v);
-    pair_shl(&bhi, &b->hi, gmax - b->g.v);
-    EncOrder res = ENC_OVERLAP;
-    if (pair_cmp(&ahi, &blo) == BELOW) res = ENC_BELOW;
-    else if (pair_cmp(&alo, &bhi) == ABOVE) res = ENC_ABOVE;
-    pair_free(&alo), pair_free(&ahi), pair_free(&blo), pair_free(&bhi);
-    return res;
+    size_t gmax = a->g.v > b->g.v ? a->g.v : b->g.v; Pair alo = {0}, ahi = {0}, blo = {0}, bhi = {0};
+    pair_shl(&alo, &a->lo, gmax - a->g.v), pair_shl(&ahi, &a->hi, gmax - a->g.v), pair_shl(&blo, &b->lo, gmax - b->g.v), pair_shl(&bhi, &b->hi, gmax - b->g.v);
+    EncOrder res = pair_cmp(&ahi, &blo) == BELOW ? ENC_BELOW : (pair_cmp(&alo, &bhi) == ABOVE ? ENC_ABOVE : ENC_OVERLAP);
+    pair_free(&alo), pair_free(&ahi), pair_free(&blo), pair_free(&bhi); return res;
 }
-
 void signed_dyadic_add(SignedDyadic *out, const SignedDyadic *a, const SignedDyadic *b, GrainShift g) {
-    size_t gmax = a->g.v > b->g.v ? a->g.v : b->g.v;
-    Pair alo = {0}, ahi = {0}, blo = {0}, bhi = {0}, slo = {0}, shi = {0};
-    pair_shl(&alo, &a->lo, gmax - a->g.v);
-    pair_shl(&ahi, &a->hi, gmax - a->g.v);
-    pair_shl(&blo, &b->lo, gmax - b->g.v);
-    pair_shl(&bhi, &b->hi, gmax - b->g.v);
-    pair_sum(&slo, &alo, &blo);
-    pair_sum(&shi, &ahi, &bhi);
-    SignedDyadic t = {.lo = slo, .hi = shi, .g = grain_shift(gmax)};
-    signed_dyadic_coarsen(&t, &t, g);
-    pair_free(&alo), pair_free(&ahi), pair_free(&blo), pair_free(&bhi);
-    signed_dyadic_free(out);
-    *out = t;
+    size_t gmax = a->g.v > b->g.v ? a->g.v : b->g.v; Pair alo = {0}, ahi = {0}, blo = {0}, bhi = {0}, slo = {0}, shi = {0};
+    pair_shl(&alo, &a->lo, gmax - a->g.v), pair_shl(&ahi, &a->hi, gmax - a->g.v), pair_shl(&blo, &b->lo, gmax - b->g.v), pair_shl(&bhi, &b->hi, gmax - b->g.v);
+    pair_sum(&slo, &alo, &blo), pair_sum(&shi, &ahi, &bhi);
+    SignedDyadic t = {.lo = slo, .hi = shi, .g = grain_shift(gmax)}; signed_dyadic_coarsen(&t, &t, g);
+    pair_free(&alo), pair_free(&ahi), pair_free(&blo), pair_free(&bhi), signed_dyadic_free(out), *out = t;
 }
-
 void signed_dyadic_sub(SignedDyadic *out, const SignedDyadic *a, const SignedDyadic *b, GrainShift g) {
-    SignedDyadic nb = {0};
-    signed_dyadic_neg(&nb, b);
-    signed_dyadic_add(out, a, &nb, g);
-    signed_dyadic_free(&nb);
+    SignedDyadic nb = {0}; signed_dyadic_neg(&nb, b), signed_dyadic_add(out, a, &nb, g), signed_dyadic_free(&nb);
 }
 
 /* Certified atanh series for ln(num / den) on 1 <= num / den <= 2 (ConstantNavigators.log_unit_enclosure). */
@@ -656,10 +542,24 @@ void chart_pow2_neg(SignedDyadic *out, const SignedDyadic *x, GrainShift g) {
     *out = res;
 }
 
+static bool pair_u64(const Pair *p, size_t *v) {
+    if (p->back.n || p->fore.n > 1) return false;
+    *v = p->fore.n ? (size_t)p->fore.limb[0] : 0;
+    return true;
+}
+
 /* Outward enclosure of log2(2^a + 2^b) = max(a, b) + log2(1 + 2^(-|a - b|)). */
 void chart_log2_add(SignedDyadic *out, const SignedDyadic *a, const SignedDyadic *b, GrainShift g) {
-    size_t G = pad_bits(g.v);
-    size_t gmax = a->g.v > b->g.v ? a->g.v : b->g.v;
+    size_t alo64, ahi64, blo64, bhi64;
+    DyadicEnc64 tail64;
+    if (pair_u64(&a->lo, &alo64) && pair_u64(&a->hi, &ahi64) && pair_u64(&b->lo, &blo64) && pair_u64(&b->hi, &bhi64) &&
+        chart64_log2_add_tail((DyadicEnc64){alo64, ahi64, a->g}, (DyadicEnc64){blo64, bhi64, b->g}, g, &tail64)) {
+        SignedDyadic res = {.g = g};
+        count_of(&res.lo.fore, tail64.lo), count_of(&res.hi.fore, tail64.hi);
+        signed_dyadic_free(out), *out = res;
+        return;
+    }
+    size_t G = pad_bits(g.v), gmax = a->g.v > b->g.v ? a->g.v : b->g.v;
     if (G > gmax) gmax = G;
 
     Pair alo = {0}, ahi = {0}, blo = {0}, bhi = {0};
