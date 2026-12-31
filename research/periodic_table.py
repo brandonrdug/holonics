@@ -149,7 +149,7 @@ def condense(stream, per_round=64, rounds=400):
         left = collections.Counter(seq[:-1])
         right = collections.Counter(seq[1:])
         cand = []
-        for (a, b), c in pairs.items():
+        for rank, ((a, b), c) in enumerate(pairs.items()):    # a Counter keeps first occurrence: ties in stream order
             if c <= price:
                 continue
             la, rb = left[a], right[b]
@@ -158,10 +158,10 @@ def condense(stream, per_round=64, rounds=400):
                 continue
             if n * d * d <= price * la * (n - la) * rb * (n - rb):      # Pearson's statistic against the places
                 continue
-            cand.append((c, a, b))
-        cand.sort(key=lambda t: (-t[0], t[1], t[2]))
+            cand.append((c, rank, a, b))
+        cand.sort(key=lambda t: (-t[0], t[1]))
         used, chosen = set(), {}
-        for c, a, b in cand:
+        for c, _, a, b in cand:
             if a in used or b in used:
                 continue
             used.update((a, b))
@@ -619,7 +619,7 @@ def main():
                    ", ".join(f"{d}: {depth[d]}" for d in sorted(depth)) + ".\n")
         # octet groups from the raw stream
         ub = collections.Counter(st)
-        ids0 = sorted(b for b, c in ub.items() if c > price)
+        ids0 = [b for b, c in collections.Counter(st).items() if c > price]   # first occurrence breaks ties, not the octet's value
         l0, r0 = profiles(list(st), ids0)
         g0, h0 = pool(ids0, l0, r0)
         g0.sort(key=lambda g: -sum(ub[x] for x in g))
@@ -649,7 +649,7 @@ def main():
                 xs = sorted(table[(d, o)], key=lambda x: (-uses[x], x))
                 row.append(f"{len(xs)}: " + " · ".join(f"`{spell(cells[x].spell)}`" for x in xs[:5]) if xs else "")
             rep.append(f"| {d if d < 5 else '5+'} | " + " | ".join(row) + " |")
-        top = sorted(alive, key=lambda x: (-uses[x], x))[:240]
+        top = sorted(alive, key=lambda x: (-uses[x], cells[x].born, x))[:240]
         lc, rc = profiles(seq, top)
         fam, _ = pool(top, lc, rc)
         fam = sorted((g for g in fam if len(g) > 1), key=lambda g: -sum(uses[x] for x in g))
