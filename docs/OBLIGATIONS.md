@@ -50,6 +50,7 @@ Checked by `tools/obligation_check.py` (BFS from `programs/{athena,panel}.c`). S
 | L41_COHERENT_TRANSPORT | WIRED_LIVE | lean/HolonicsResearch/Physics/CoherentTransport.lean | band_gap_escape_and_duality | src/holarchy/resonance.c | gc_mul_chart | check_v4 |
 | L42_SMOOTH_TOWER_PRECISION | WIRED_LIVE | lean/HolonicsResearch/Physics/SmoothTowerPrecision.lean | encLog2AddTail_sound | src/number/chart.c | chart_log2_add | check_v4 |
 | L43_BITSTREAM_EMERGENCE | WIRED_LIVE | lean/HolonicsResearch/Physics/BitStreamEmergence.lean | otp_zero_false_cells | src/planes/planes.c | planes_tower_scan | - |
+| L44_ADELIC_DIFFUSION | WIRED_LIVE | lean/HolonicsResearch/Physics/AdelicDiffusion.lean | adelic_coupled_update_hid_zero | src/holarchy/resonance.c | adelic_couple_faces | check_v4 |
 <!-- OBLIGATION_LEAN_END -->
 
 ## 2. C23 Source Organ Registry
