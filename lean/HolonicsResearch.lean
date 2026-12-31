@@ -1667,3 +1667,4 @@ import HolonicsResearch.Foundation.AdelicDiagonal
 import HolonicsResearch.Aeon.Production.SparseChordTower
 import HolonicsResearch.Physics.SmithChart
 import HolonicsResearch.Physics.CoherentTransport
+import HolonicsResearch.Physics.SmoothTowerPrecision
