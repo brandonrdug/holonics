@@ -65,11 +65,17 @@ static bool athena_mem_rest(const void *ctx, size_t sym) {
     return bc_rest != NONE && sym == bc_rest;
 }
 
+bool athena_is_arch_sym(const Athena *a, size_t sym) {
+    bool live = a && a->made.sight && a->made.kinds &&
+                (a->organs.codec_bytes[CODEC_SENSORY] > 0 || a->rings.n_ring > 0 || a->membrane.chart.levels > 0);
+    return live && (sym - a->made.first < a->made.kinds);
+}
+
 static bool athena_mem_sep(const void *ctx, size_t sym) {
     const Athena *a = ctx;
     if (a->mem_snap_live) return sym < OCTETS ? a->mem_sep_snap[sym] : false;
-    if (athena_mem_rest(ctx, sym) || (a->made.sight && sym - a->made.first < a->made.kinds)) return true;
-    enum : size_t { MEM_SEP_MIN_SEEN = 16 }; if (a->reg.settled && !a->reg.cut_short && a->reg.space != NONE && a->reg.seen > MEM_SEP_MIN_SEEN) {
+    if (athena_mem_rest(ctx, sym) || athena_is_arch_sym(a, sym)) return true;
+    enum : size_t { MEM_SEP_MIN_SEEN = CHAR_BIT << 1 }; if (a->reg.settled && !a->reg.cut_short && a->reg.space != NONE && a->reg.seen > MEM_SEP_MIN_SEEN) {
         if (a->h.n_cut0 && sym < a->h.n_cut0 && a->h.cut0[sym] != CUT_FREE) return a->h.cut0[sym] == CUT_SEP;
         if (a->reg.sep && sym < a->reg.kinds) return a->reg.sep[sym];
     }
@@ -131,24 +137,14 @@ static size_t athena_unit_spell(const void *ctx, size_t unit, size_t *out, size_
     return holarchy_spell(&((const Athena *)ctx)->h, 0, unit, out, cap);
 }
 
-/* Stage 21.B: Symmetric Sensory -> Symbolic generation bridge on the Rings knower.
- * When live sensory turns are present in the prompt (membrane.q_len > 0) and Athena is
- * speaking text (h.saying), project top grounded words through the prefix-telescoping Saying
- * trie with bounded Flock odds, preserving exact knower count and backward compatibility. */
-static void athena_sees_hear(void *self, size_t sym) { Athena *a = self; a->sees.hear(a->sees.self, sym); }
-static void athena_sees_follow(void *self, size_t sym) { Athena *a = self; a->sees.follow(a->sees.self, sym); }
-static void athena_sees_heed(void *self, size_t sym) { Athena *a = self; (a->sees.heed ? a->sees.heed : a->sees.follow)(a->sees.self, sym); }
-static void athena_sees_rest(void *self) { Athena *a = self; a->mem_q_len = 0, saying_clear(&a->mem_said, (size_t)1 << HOLD_FRACTION), a->sees.rest(a->sees.self); }
-static bool athena_sees_holds(void *self) { Athena *a = self; return a->sees.holds ? a->sees.holds(a->sees.self) : false; }
-static void mem_inert_h(void *self, size_t sym) { (void)self, (void)sym; }
-static void mem_inert_r(void *self) { (void)self; }
-static bool athena_sees_says(void *self, size_t *tilt, size_t n_sym, size_t *state) { Athena *a = self; return a->sees.says(a->sees.self, tilt, n_sym, state); }
-static bool athena_mem_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
-    Athena *a = self;
-    if (!a->membrane.chart.levels || !a->membrane.q_len || !a->membrane.n_words ||
-        (a->h.turn_read && *a->h.turn_read) || !a->h.n || !a->h.lv[0].runs.n_nodes) return false;
-    size_t one = (size_t)1 << HOLD_FRACTION, top_k = a->membrane.n_words;
-    size_t *ids = nought(top_k, sizeof *ids), *wt = nought(top_k, sizeof *wt);
+/* L44_ADELIC_DIFFUSION: Archimedean face distribution q_arch[0..np) centered on p_glob (pre-filled in q_arch_out). */
+static bool athena_arch_face(void *of, const size_t *port_sym, size_t n_ports, size_t *q_arch_out, size_t *prec_q16_out) {
+    Athena *a = of;
+    if (!a || !port_sym || !n_ports || !q_arch_out || !a->membrane.chart.levels || !a->membrane.q_len || !a->membrane.n_words ||
+        (a->h.turn_read && *a->h.turn_read) || !a->h.n || !a->h.lv[0].runs.n_nodes || !a->h.lv[0].m.wave) return false;
+    size_t one = (size_t)1 << HOLD_FRACTION, top_k = a->membrane.n_words, n_sym = OCTETS;
+    for (size_t p = 0; p < n_ports; p++) if (port_sym[p] >= n_sym) n_sym = port_sym[p] + 1;
+    size_t *ids = nought(top_k, sizeof *ids), *wt = nought(top_k, sizeof *wt), *tilt = nought(n_sym, sizeof *tilt);
     Ratio *scs = nought(top_k, sizeof *scs);
     size_t got = membrane_query_words(&a->membrane, ids, scs, top_k);
     for (size_t i = 0; i < got; i++) wt[i] = membrane_vocation_tilt(&a->membrane, scs[i], ids[i]);
@@ -166,14 +162,12 @@ static bool athena_mem_says(void *self, size_t *tilt, size_t n_sym, size_t *stat
         if (at == NONE || R->node[at].n == NONE) { all_whole = false; break; }
         saying_lay(&a->mem_said, &a->h, R->node[at].n, NONE, wt[i]);
     }
-    a->mem_q_len = a->membrane.q_len;
     bool mem_ok = false;
     for (size_t x = 0; x < n_sym; x++) tilt[x] = one;
     if (all_whole && a->mem_said.all[SAY_COUNT]) {
         mem_ok = saying_says(&a->mem_said, &a->h, cur_at, tilt, n_sym);
-        for (size_t x = 0; x < n_sym; x++) if (x - a->made.first < a->made.kinds) tilt[x] = one;
+        for (size_t x = 0; x < n_sym; x++) if (athena_is_arch_sym(a, x)) tilt[x] = one;
     } else if (got) {
-        /* Exact fiberLift fallback when any grounded word lacks a whole L0->runs unit or cut differs. */
         size_t plen = a->membrane.q_tok_len ? a->membrane.q_tok_len : clen;
         unsigned __int128 *num = nought(n_sym + 1, sizeof *num), *den = nought(n_sym + 1, sizeof *den);
         for (size_t i = 0; i < got; i++) {
@@ -185,17 +179,41 @@ static bool athena_mem_says(void *self, size_t *tilt, size_t n_sym, size_t *stat
             size_t slot = ids[i] < a->membrane.word_slot_cap ? a->membrane.word_slot[ids[i]] : NONE;
             size_t pw = (slot != NONE && a->membrane.words[slot].ep_cnt) ? a->membrane.words[slot].ep_cnt : 1;
             if (len == plen) {
-                for (size_t x = 0; x < n_sym; x++) if (x - a->made.first >= a->made.kinds && athena_mem_rest(a, x)) num[x] += (unsigned __int128)pw * wt[i], den[x] += pw;
-                continue;
-            }
-            size_t nxt = (size_t)bytes[plen];
-            if (nxt < n_sym && nxt - a->made.first >= a->made.kinds) num[nxt] += (unsigned __int128)pw * wt[i], den[nxt] += pw;
+                for (size_t x = 0; x < n_sym; x++) if (!athena_is_arch_sym(a, x) && athena_mem_rest(a, x)) num[x] += (unsigned __int128)pw * wt[i], den[x] += pw;
+            } else if ((size_t)bytes[plen] < n_sym && !athena_is_arch_sym(a, (size_t)bytes[plen]))
+                num[(size_t)bytes[plen]] += (unsigned __int128)pw * wt[i], den[(size_t)bytes[plen]] += pw;
         }
-        for (size_t x = 0; x < n_sym; x++) if (den[x]) { size_t v = (size_t)(num[x] / den[x]); tilt[x] = v ? v : 1, mem_ok = true; }
+        size_t max_t = one, min_t = ~(size_t)0;
+        for (size_t x = 0; x < n_sym; x++) if (den[x]) {
+            size_t v = (size_t)(num[x] / den[x]);
+            tilt[x] = v ? v : 1, mem_ok = true;
+            if (tilt[x] > max_t) max_t = tilt[x];
+            if (tilt[x] < min_t) min_t = tilt[x];
+        }
+        if (mem_ok && max_t > one) {
+            size_t floor_t = min_t < max_t ? min_t : 0;
+            for (size_t x = 0; x < n_sym; x++) {
+                if (den[x]) tilt[x] = tilt[x] > floor_t ? tilt[x] - floor_t + 1 : 1;
+                else if (!athena_is_arch_sym(a, x)) tilt[x] = 1;
+            }
+        }
         free(num), free(den);
     }
-    free(cur), free(wt), free(ids), free(scs);
-    if (mem_ok) *state = 0;
+    if (mem_ok) {
+        size_t W = a->h.lv[0].m.wave, given = 0;
+        unsigned __int128 *aw = nought(n_ports, sizeof *aw), sum = 0, acc = 0;
+        for (size_t p = 0; p < n_ports; p++) aw[p] = (unsigned __int128)(q_arch_out[p] ? q_arch_out[p] : 1) * (tilt[port_sym[p]] ? tilt[port_sym[p]] : 1), sum += aw[p];
+        if (sum) {
+            for (size_t p = 0; p < n_ports; p++) {
+                acc += aw[p]; size_t tgt = (size_t)((acc * (unsigned __int128)W) / sum);
+                q_arch_out[p] = tgt - given, given = tgt;
+            }
+            if (given != W) q_arch_out[n_ports - 1] += W - given;
+        }
+        free(aw);
+        if (prec_q16_out) *prec_q16_out = one;
+    }
+    free(cur), free(wt), free(ids), free(scs), free(tilt);
     return mem_ok;
 }
 
@@ -249,6 +267,7 @@ static void instance(Athena *a) {
     a->h.shape_cue = shape_cue_cb, a->h.shape_cue_of = &a->shape;
     if (a->made.sight) {
         Rings *r = &a->rings;
+        a->h.arch_face = athena_arch_face, a->h.arch_face_of = a;
         a->cs.first = r->first, a->cs.banded = r->kinds, a->hearing = &a->comparisons;
         r->peer = hearing_init(a->hearing, r->kinds, a->eye ? a->eye : a->card);
         r->membrane = &a->membrane, a->membrane.is_sep = athena_mem_sep, a->membrane.is_rest = athena_mem_rest, a->membrane.bound_ctx = a;
@@ -274,43 +293,18 @@ void athena_know(Athena *a, AthenaSlot *slot, void *ctx) {
     Knower sees = a->sees = rings_knower(&a->rings);
     if (a->made.sight) {
         h->lv[0].m.banded = a->rings.kinds, h->lv[0].m.band_first = a->made.first;
-        Knower w = sees;
-        w.self = a, w.hear = athena_sees_hear, w.follow = athena_sees_follow, w.rest = athena_sees_rest;
-        w.says = athena_sees_says, w.holds = athena_sees_holds, w.heed = athena_sees_heed;
-        known(a, "rings", w), known(a, "gate", rings_gate(&a->rings));
-        known(a, "membrane", (Knower){.self = a, .hear = mem_inert_h, .follow = mem_inert_h, .rest = mem_inert_r, .says = athena_mem_says});
+        known(a, "rings", sees), known(a, "gate", rings_gate(&a->rings));
     }
 }
 
-static void rings_in_order(void *ctx) { /* strictly CODEC_SENSORY spans + paired symbolic label line */
+static void rings_in_order(void *ctx) { /* strictly CODEC_SENSORY cells + paired symbolic label boundary */
     HearSeen *s = ctx;
     size_t t0 = now_ms(s->a), turns0 = s->rings->turns;
-    Membrane *mem = s->rings->membrane;
-    if (s->spans) {
-        PortCodecConfig ccfg = {.first = s->a->made.first, .kinds = s->a->made.kinds, .sight = s->a->made.sight};
-        for (size_t k = 0; k < s->spans->n && !atomic_load_explicit(s->cancel, memory_order_relaxed); k++) {
-            const CodecSpan *sp = &s->spans->span[k];
-            if (sp->kind != CODEC_SENSORY) continue;
-            size_t start = sp->start, end = sp->start + sp->len, last_sen = end;
-            while (last_sen > start && !port_codec_is_sensory_byte((size_t)s->buf[last_sen - 1], &ccfg)) last_sen--;
-            bool has_lbl = mem && last_sen < end && k + 1 < s->spans->n && s->spans->span[k + 1].kind == CODEC_SYMBOLIC;
-            for (size_t i = start; i < end && !atomic_load_explicit(s->cancel, memory_order_relaxed); i++) {
-                if (has_lbl && i == last_sen) s->rings->membrane = NULL;
-                s->sees.hear(s->sees.self, s->buf[i]);
-            }
-            if (has_lbl) {
-                s->rings->membrane = mem;
-                const CodecSpan *nxt = &s->spans->span[k + 1];
-                size_t j = nxt->start, jend = nxt->start + nxt->len;
-                bool closed = false;
-                for (; j < jend && !atomic_load_explicit(s->cancel, memory_order_relaxed); j++) {
-                    size_t sym = (size_t)s->buf[j];
-                    membrane_stream_sym(mem, sym, true);
-                    if (athena_mem_rest(s->a, sym)) { closed = true; break; }
-                }
-                if (!closed) membrane_stream_sym(mem, (size_t)s->buf[end - 1], true);
-            }
-        }
+    for (size_t k = 0; s->spans && k < s->spans->n && !atomic_load_explicit(s->cancel, memory_order_relaxed); k++) {
+        const CodecSpan *sp = &s->spans->span[k];
+        if (sp->kind != CODEC_SENSORY) continue;
+        const CodecSpan *nxt = (k + 1 < s->spans->n && s->spans->span[k + 1].kind == CODEC_SYMBOLIC) ? &s->spans->span[k + 1] : NULL;
+        rings_hear_arch_cell(s->rings, s->buf + sp->start, sp->len, nxt ? s->buf + nxt->start : NULL, nxt ? nxt->len : 0, s->cancel);
     }
     s->rings->unsaid = false, rings_settle(s->rings);
     s->frames = s->rings->turns >= turns0 ? s->rings->turns - turns0 : 0;
@@ -372,10 +366,10 @@ void athena_hear_begin(Athena *a, HearSession *hs, const unsigned char *buf, siz
     hs->was = malloc((h->n_knowers + 1) * sizeof *hs->was);
     if (h->n_knowers) memcpy(hs->was, h->knower, h->n_knowers * sizeof *hs->was);
     for (size_t j = 0; j < h->n_knowers; j++)
-        if ((a->eye && (h->knower[j].self == rings || h->knower[j].self == a)) ||
-            (!bare && bulk && h->knower[j].self == &a->cs) || (sight && (h->knower[j].self == rings || h->knower[j].self == a)))
+        if ((sight && h->knower[j].self == rings) || (!bare && bulk && h->knower[j].self == &a->cs))
             h->knower[j] = (Knower){NULL, inert_hears, inert_hears, inert_rests, inert_says,
                                     h->knower[j].beside, h->knower[j].hers, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
+    hs->mem_ep0 = a->membrane.episodes;
     if (attach_membrane && a->card && a->membrane.chart.levels && !a->membrane.card) membrane_attach_card(&a->membrane, a->card);
     athena_mem_snap_begin(a);
     (void)defer_shape, hs->defer_eye = a->eye && defer_eye, hs->defer_shape = false, hs->seeing = NULL;
@@ -402,6 +396,7 @@ void athena_hear_end(Athena *a, HearSession *hs, size_t bulk, size_t moments, si
     Holarchy *h = &a->h; Rings *rings = &a->rings;
     a->spent = spent, a->counted = counted, a->bulk = bulk, a->moments = moments;
     aside_end(hs->seeing), athena_mem_snap_end(a);
+    for (size_t e = hs->mem_ep0; e < a->membrane.episodes; e++) resonance_record_deposit(&a->h, MILL_ARCH_MEMBRANE);
     if (rings->deferred && !a->dropped && !rings->card_only) rings_restore(rings);
     if (h->n_knowers) memcpy(h->knower, hs->was, h->n_knowers * sizeof *hs->was);
     free(hs->was), hs->was = NULL;
@@ -555,19 +550,12 @@ void athena_hear_places(Athena *a, const unsigned char *buf, size_t bulk) {
     }
     athena_hear_grow(a);
     if (a->budget && !a->dropped && !a->st.reading) {
-        size_t min_keep = (size_t)1 << (CHAR_BIT + (CHAR_BIT >> 1) + 1);
-        size_t keep_target = h->lv[0].m.steps >> (CHAR_BIT + (1 << 1));
+        size_t min_keep = (size_t)1 << (CHAR_BIT + (CHAR_BIT >> 1) + 1), keep_target = h->lv[0].m.steps >> (CHAR_BIT + (1 << 1));
         if (keep_target < min_keep) keep_target = min_keep;
         if (keep_target > a->budget) keep_target = a->budget;
         bool did_c = holarchy_condense(h, min_keep) > 0;
-        if (h->lv[0].m.n_v > keep_target) {
-            holarchy_compact(h, keep_target);
-            did_c = true;
-        }
-        if (did_c) {
-            steps_compact(&a->st);
-            resonance_invalidate(&h->res);
-        }
+        if (h->lv[0].m.n_v > keep_target) holarchy_compact(h, keep_target), did_c = true;
+        if (did_c) steps_compact(&a->st), resonance_invalidate(&h->res);
     }
     free(at), free(packed);
     a->places_ms = now_ms(a) - hs.t1;
@@ -763,19 +751,12 @@ void athena_bound(Athena *a, size_t budget, size_t deep) {
         a->h.lv[k].m.deep_most = (!k && a->h.n > 1 && deep > l0_cap) ? l0_cap : deep;
     size_t places = a->made.places ? a->made.places : 1;
     if (budget) {
-        size_t share = budget / places >> 1 >> 1 >> 1;
-        size_t deep_b = hold_places(budget);
-        size_t cap_l = hold_product(deep_b, deep_b, "lend cap");
-        size_t arch_cap = (size_t)1 << ((CHAR_BIT << 1) + 1);
-        a->h.lend_most = share < cap_l ? share : cap_l;
-        size_t str_cap = (size_t)1 << (CHAR_BIT - (1 << 1));
-        a->h.hold.window = a->h.lend_most << 1 << 1;
+        size_t share = budget / places >> 1 >> 1 >> 1, deep_b = hold_places(budget), cap_l = hold_product(deep_b, deep_b, "lend cap");
+        size_t arch_cap = (size_t)1 << ((CHAR_BIT << 1) + 1), str_cap = (size_t)1 << (CHAR_BIT - (1 << 1));
+        a->h.lend_most = share < cap_l ? share : cap_l, a->h.hold.window = a->h.lend_most << 1 << 1;
         a->h.stretch_most = a->h.hold.window < str_cap ? a->h.hold.window : str_cap;
-        a->h.hold.archive_room = (budget >> 1) < arch_cap ? (budget >> 1) : arch_cap;
-        a->h.hold.whole = a->h.here;
-    } else {
-        a->h.lend_most = a->h.stretch_most = a->h.hold.window = a->h.hold.archive_room = 0;
-    }
+        a->h.hold.archive_room = (budget >> 1) < arch_cap ? (budget >> 1) : arch_cap, a->h.hold.whole = a->h.here;
+    } else a->h.lend_most = a->h.stretch_most = a->h.hold.window = a->h.hold.archive_room = 0;
     if (a->st.calibrated) {
         /* The number of finest distinctions is limited by room, not
          * by the length of a training file. A contact has two counts
@@ -787,14 +768,17 @@ void athena_bound(Athena *a, size_t budget, size_t deep) {
 
 void athena_hear(Athena *a, size_t symbol) {
     if (a->line && a->st.rest_sym == NONE) a->st.rest_sym = a->line;
-    if (a->made.sight && a->sees.self && a->organs.codec_bytes[CODEC_SENSORY] > 0 && (symbol - a->made.first < a->made.kinds)) {
+    size_t ep0 = a->membrane.episodes;
+    if (a->sees.self && athena_is_arch_sym(a, symbol)) {
         if (a->h.asking) (a->sees.heed ? a->sees.heed : a->sees.follow)(a->sees.self, symbol);
         else a->sees.hear(a->sees.self, symbol);
+        if (!a->h.asking) for (size_t e = ep0; e < a->membrane.episodes; e++) resonance_record_deposit(&a->h, MILL_ARCH_MEMBRANE);
         return;
     }
     Card *laid = (a->h.asking && a->h.n && a->h.lv[0].m.laid.parent_card) ? a->h.lv[0].m.laid.parent_card : NULL;
     if (laid) holarchy_lay(&a->h, NULL);
     holarchy_hear(&a->h, symbol);
+    if (!a->h.asking) for (size_t e = ep0; e < a->membrane.episodes; e++) resonance_record_deposit(&a->h, MILL_ARCH_MEMBRANE);
     if (!a->made.bare && !a->h.asking) a->organs.counters_syms++;
     if (a->h.asking && a->h.res.enabled && !a->pins_suppressed && !a->h.rollout_probe) {
         if (a->pins_reset_gen != a->h.res.reset_gen) pin_stack_reset(&a->live_pins), a->pins_reset_gen = a->h.res.reset_gen;
@@ -807,23 +791,14 @@ size_t athena_say(Athena *a) {
     if (a->made.sight && a->rings.n_ring && a->rings.n_figure &&
         (a->rings.saying != NONE || rings_place(&a->rings) != 0 || a->rings.closed != NONE)) {
         size_t tilt[OCTETS] = {0}, state = 0;
-        if (athena_sees_says(a, tilt, OCTETS, &state)) {
+        if (a->sees.says(a->sees.self, tilt, OCTETS, &state)) {
             if (rings_place(&a->rings) != 0) {
-                size_t p_tot = 0;
-                for (size_t k = 0; k < a->made.kinds && a->made.first + k < OCTETS; k++) p_tot += tilt[a->made.first + k];
-                if (p_tot) {
-                    size_t sym = a->made.first + simplex_pick_of(&a->mouth, tilt + a->made.first, a->made.kinds);
-                    a->sees.follow(a->sees.self, sym);
-                    return sym;
-                }
+                size_t p_tot = 0, band[OCTETS] = {0};
+                for (size_t x = 0; x < OCTETS; x++) if (athena_is_arch_sym(a, x)) band[x] = tilt[x], p_tot += tilt[x];
+                if (p_tot) { size_t sym = simplex_pick_of(&a->mouth, band, OCTETS); a->sees.follow(a->sees.self, sym); return sym; }
             } else if (a->rings.closed != NONE) {
-                size_t tot = 0;
-                for (size_t x = 0; x < OCTETS; x++) tot += tilt[x];
-                if (tot) {
-                    size_t sym = simplex_pick_of(&a->mouth, tilt, OCTETS);
-                    a->sees.follow(a->sees.self, sym);
-                    return sym;
-                }
+                size_t tot = 0; for (size_t x = 0; x < OCTETS; x++) tot += tilt[x];
+                if (tot) { size_t sym = simplex_pick_of(&a->mouth, tilt, OCTETS); a->sees.follow(a->sees.self, sym); return sym; }
             }
         }
     }

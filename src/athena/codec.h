@@ -9,7 +9,7 @@
 #include <stddef.h>
 
 typedef enum : size_t { CODEC_SYMBOLIC = 0, CODEC_SENSORY = 1, CODEC_BINARY = 1 << 1, CODEC_KINDS = (1 << 1) | 1 } CodecKind;
-typedef struct { size_t start, len; CodecKind kind; size_t w_star, delta_star, deg_q16; bool is_otp; } CodecSpan;
+typedef struct { size_t start, len; CodecKind kind; size_t w_star, delta_star, deg_q16; bool is_otp, arch_face; } CodecSpan;
 typedef struct { size_t first, kinds; bool sight; } PortCodecConfig;
 typedef struct { CodecSpan *span; size_t n, cap, sensory_bytes, binary_bytes, symbolic_bytes; } PortCodecSpans;
 

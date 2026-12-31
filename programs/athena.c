@@ -884,6 +884,13 @@ static void check_drive_cb(void *self, const Simplex *s, const size_t *drive) {
     d->n = s->n_ports, d->ok = true;
 }
 
+static bool check_arch_cb(void *of, const size_t *port_sym, size_t n_ports, size_t *q_arch_out, size_t *prec_q16_out) {
+    const size_t *src = of; (void)port_sym;
+    if (src) memcpy(q_arch_out, src, n_ports * sizeof *q_arch_out);
+    if (prec_q16_out) *prec_q16_out = (size_t)1 << HOLD_FRACTION;
+    return true;
+}
+
 static void check_v4(void) {
     /* 1. H.0216 single-chart G=1 exact identity & G=2 opposing-route exact cancellation to 0. */
     size_t W = (size_t)1 << 32, q0[4] = {W / 2, W / 4, W / 8, W / 8};
@@ -910,12 +917,24 @@ static void check_v4(void) {
     size_t one_q = (size_t)1 << HOLD_FRACTION;
     size_t td_half = res_turn_damp_compromise(100, 100, 1000, 0, 0, one_q, false);
     if (td_half != 333) refuse("Turn-damped 180-deg flip half-step mismatch");
-    holarchy_free(&mh);
     /* 3. SmithChart.lean exact Gaussian-rational passivity (z = 1 + i -> Gamma=(1+2i)/5, T_pow=4/5). */
     SmithPoint sp;
     smith_cayley_q32(1, 1, false, 1, &sp);
     if (!sp.exact_passive || sp.tpow_q16 != ((one_q * 4) / 5) || sp.gamma_sq_q16 != (one_q - sp.tpow_q16))
         refuse("smith_cayley_q32 reactive witness mismatch");
+    /* 4. L44_ADELIC_DIFFUSION: neutral Archimedean face preserves gc_w; grounded face shifts odds & logs MILL_ARCH_MEMBRANE. */
+    size_t ps[4] = {0, 1, 2, 3}, pb[4] = {W / 4, W / 4, W / 4, W / 4};
+    Simplex ms = {.port_sym = ps, .n_ports = 4, .wave = W};
+    ResWide gw[4] = {pb[0], pb[1], pb[2], pb[3]};
+    mh.arch_face = check_arch_cb, mh.arch_face_of = NULL;
+    if (!adelic_couple_faces(&mh, &ms, gw, pb, pb, pb, 4, W) || mh.res.millman[MILL_ARCH_MEMBRANE].heat_q16 != 0 ||
+        gw[0] != gw[1] || gw[1] != gw[2] || gw[2] != gw[3]) refuse("adelic_couple_faces neutral check failed");
+    for (size_t i = 0; i < 4; i++) gw[i] = pb[i];
+    mh.arch_face_of = q0;
+    if (!adelic_couple_faces(&mh, &ms, gw, pb, pb, pb, 4, W) || mh.res.millman[MILL_ARCH_MEMBRANE].dwell_steps != 2 ||
+        mh.res.millman[MILL_ARCH_MEMBRANE].heat_q16 != (one_q >> 2) || !(gw[0] > gw[1] && gw[1] > gw[2] && gw[2] == gw[3]))
+        refuse("adelic_couple_faces grounded check failed");
+    holarchy_free(&mh);
 }
 
 static void run_check(void) {

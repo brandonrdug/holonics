@@ -146,31 +146,16 @@ static size_t discover_line_sym_codec(const unsigned char *buf, size_t bulk, con
 
 static void index_range(const unsigned char *buf, size_t r0, size_t r1, CodecKind kind,
                         size_t line_sym, size_t target_len, FiberEpisodeSpan **eps, size_t *n, size_t *cap) {
-    size_t min_len = target_len >> 1;
-    if (!min_len) min_len = 1;
-    size_t max_len = target_len + (target_len >> 1);
+    size_t min_len = (target_len >> 1) ? (target_len >> 1) : 1, max_len = target_len + (target_len >> 1);
     if (max_len < target_len) max_len = target_len;
-    size_t pos = r0;
-    while (pos < r1) {
-        size_t rem = r1 - pos;
-        size_t end = r1;
-        if (kind == CODEC_BINARY) {
-            if (rem > max_len) end = pos + target_len;
-        } else if (rem > min_len) {
-            size_t lim = rem < max_len ? r1 : pos + max_len;
-            size_t soft = rem < target_len ? r1 : pos + target_len;
-            size_t best_para = 0, best_line = 0;
-            if (line_sym) {
-                for (size_t i = pos + min_len; i < lim; i++) {
-                    if (buf[i] == line_sym) {
-                        if (i + 1 < r1 && buf[i + 1] == line_sym) {
-                            best_para = i + FP_TWO;
-                            if (i >= soft) break;
-                        } else if (!best_line || i <= soft) {
-                            best_line = i + 1;
-                        }
-                    }
-                }
+    for (size_t pos = r0; pos < r1; ) {
+        size_t rem = r1 - pos, end = r1;
+        if (kind == CODEC_BINARY) { if (rem > max_len) end = pos + target_len; }
+        else if (rem > min_len) {
+            size_t lim = rem < max_len ? r1 : pos + max_len, soft = rem < target_len ? r1 : pos + target_len, best_para = 0, best_line = 0;
+            for (size_t i = pos + min_len; line_sym && i < lim; i++) if (buf[i] == line_sym) {
+                if (i + 1 < r1 && buf[i + 1] == line_sym) { best_para = i + FP_TWO; if (i >= soft) break; }
+                else if (!best_line || i <= soft) best_line = i + 1;
             }
             if (best_para) end = best_para;
             else if (best_line) end = best_line;
@@ -186,29 +171,17 @@ static void index_range(const unsigned char *buf, size_t r0, size_t r1, CodecKin
 
 FiberEpisodeSpan *fiber_pool_index_codec(const unsigned char *buf, size_t bulk, const PortCodecSpans *cs,
                                          size_t line_sym, size_t target_len, size_t warp_size, size_t *n_out) {
-    *n_out = 0;
+    *n_out = 0; (void)warp_size;
     if (!bulk) return NULL;
     if (!line_sym) line_sym = discover_line_sym_codec(buf, bulk, cs);
     if (!target_len) target_len = FP_WIN_4K;
-    size_t n = 0, cap = 0;
-    FiberEpisodeSpan *eps = NULL;
+    size_t n = 0, cap = 0; FiberEpisodeSpan *eps = NULL;
     if (cs) {
-        for (size_t i = 0; i < cs->n; i++) {
-            const CodecSpan *sp = &cs->span[i];
-            if (sp->kind == CODEC_SENSORY) continue;
-            index_range(buf, sp->start, sp->start + sp->len, sp->kind, line_sym, target_len, &eps, &n, &cap);
-        }
-    } else {
-        index_range(buf, 0, bulk, CODEC_SYMBOLIC, line_sym, target_len, &eps, &n, &cap);
-    }
-    if (n > 1) {
-        FiberEpisodeSpan *tmp = nought(n, sizeof *tmp);
-        ep_sort(eps, tmp, n);
-        free(tmp);
-    }
-    (void)warp_size;
-    *n_out = n;
-    return eps;
+        for (size_t i = 0; i < cs->n; i++)
+            if (cs->span[i].kind != CODEC_SENSORY) index_range(buf, cs->span[i].start, cs->span[i].start + cs->span[i].len, cs->span[i].kind, line_sym, target_len, &eps, &n, &cap);
+    } else index_range(buf, 0, bulk, CODEC_SYMBOLIC, line_sym, target_len, &eps, &n, &cap);
+    if (n > 1) { FiberEpisodeSpan *tmp = nought(n, sizeof *tmp); ep_sort(eps, tmp, n); free(tmp); }
+    return *n_out = n, eps;
 }
 
 static void compact_membrane_step(Athena *a) {
@@ -220,67 +193,47 @@ static void compact_membrane_step(Athena *a) {
 }
 
 bool athena_economy_step(Athena *a) {
-    Holarchy *h = &a->h;
-    bool compacted = false;
-    size_t m0_now = h->lv[0].m.moments;
-    size_t cond_stride = (size_t)1 << (CHAR_BIT + 1);
-    size_t min_keep = (size_t)1 << (CHAR_BIT + (CHAR_BIT >> 1) + 1);
-    if (a->budget && h->lv[0].m.n_v > a->budget) {
-        holarchy_compact(h, a->budget - (a->budget >> FP_TWO));
-        compacted = true;
-    } else if (a->budget && a->card && !card_stands_in(a->card) &&
-               !(m0_now & FP_RSS_MASK) &&
-               h->lv[0].m.n_v > (a->budget >> FP_TWO) &&
-               card_spare(a->card) < ((card_total(a->card) >> FP_FOUR) + (card_total(a->card) >> FP_FIVE))) {
-        holarchy_compact(h, h->lv[0].m.n_v - (h->lv[0].m.n_v >> FP_TWO));
-        compacted = true;
-    } else if (a->budget && h->n > 1) {
+    Holarchy *h = &a->h; bool compacted = false;
+    size_t m0_now = h->lv[0].m.moments, cond_stride = (size_t)1 << (CHAR_BIT + 1), min_keep = (size_t)1 << (CHAR_BIT + (CHAR_BIT >> 1) + 1);
+    if (a->budget && h->lv[0].m.n_v > a->budget) holarchy_compact(h, a->budget - (a->budget >> FP_TWO)), compacted = true;
+    else if (a->budget && a->card && !card_stands_in(a->card) && !(m0_now & FP_RSS_MASK) && h->lv[0].m.n_v > (a->budget >> FP_TWO) &&
+             card_spare(a->card) < ((card_total(a->card) >> FP_FOUR) + (card_total(a->card) >> FP_FIVE)))
+        holarchy_compact(h, h->lv[0].m.n_v - (h->lv[0].m.n_v >> FP_TWO)), compacted = true;
+    else if (a->budget && h->n > 1) {
         size_t max_hi = 0;
-        for (size_t k = 1; k < h->n; k++)
-            if (h->lv[k].m.n_v > max_hi) max_hi = h->lv[k].m.n_v;
+        for (size_t k = 1; k < h->n; k++) if (h->lv[k].m.n_v > max_hi) max_hi = h->lv[k].m.n_v;
         if (max_hi > a->budget) {
             size_t keep0 = (size_t)((unsigned __int128)h->lv[0].m.n_v * (a->budget - (a->budget >> FP_TWO)) / max_hi);
-            holarchy_compact(h, keep0 ? keep0 : 1);
-            compacted = true;
+            holarchy_compact(h, keep0 ? keep0 : 1), compacted = true;
         }
     }
     if (!compacted && a->budget && m0_now > 0 && !(m0_now & (cond_stride - 1))) {
         size_t keep_target = h->lv[0].m.steps >> (CHAR_BIT + FP_TWO);
         if (keep_target < min_keep) keep_target = min_keep;
         if (keep_target > a->budget) keep_target = a->budget;
-        if (h->lv[0].m.n_v > keep_target + (keep_target >> 1)) {
-            /* Mid-stream compaction stays 100% GPU-resident (laid_compact) — zero PCIe unlay/re-lay thrash. */
-            holarchy_compact(h, keep_target);
-            compacted = true;
-        }
+        if (h->lv[0].m.n_v > keep_target + (keep_target >> 1)) holarchy_compact(h, keep_target), compacted = true;
     }
     if (compacted) steps_compact(&a->st), resonance_invalidate(&a->h.res);
     compact_membrane_step(a);
     bool grow_due = h->n < ((size_t)1 << FP_TWO) &&
-                    (!h->lv[h->n - 1].m.laid.card || m0_now < a->last_grow_moment ||
-                     (m0_now - a->last_grow_moment) >= ((size_t)1 << (CHAR_BIT - FP_TWO)));
+                    (!h->lv[h->n - 1].m.laid.card || m0_now < a->last_grow_moment || (m0_now - a->last_grow_moment) >= ((size_t)1 << (CHAR_BIT - FP_TWO)));
     if (!a->made.bare && grow_due) {
         a->last_grow_moment = m0_now;
         if (holarchy_maybe_grow(h, a->budget)) {
             a->made.levels = h->n;
-            for (size_t k = 0; k < h->n; k++) {
-                h->lv[k].m.unified = a->st.calibrated;
-                h->lv[k].m.deep_most = (!k && h->n > 1 && a->deep_most > (CHAR_BIT << 1)) ? (CHAR_BIT << 1) : a->deep_most;
-            }
+            for (size_t k = 0; k < h->n; k++)
+                h->lv[k].m.unified = a->st.calibrated, h->lv[k].m.deep_most = (!k && h->n > 1 && a->deep_most > (CHAR_BIT << 1)) ? (CHAR_BIT << 1) : a->deep_most;
             if (a->rings.entry) a->rings.boundary = &h->lv[0].m;
         }
     }
     if ((a->reg.settled || a->reg.any) && a->reg.rest && a->reg.kinds) {
-        size_t K = a->reg.kinds;
-        bool any_rest = false;
+        size_t K = a->reg.kinds; bool any_rest = false;
         for (size_t b = 0; b < K && !any_rest; b++) any_rest = a->reg.rest[b];
         if (any_rest) {
             if (a->st.rest_sym == NONE && a->reg.pair) {
                 size_t best_r = NONE, best_f = 0;
-                for (size_t b = 0; b < K; b++) {
-                    if (!a->reg.rest[b]) continue;
-                    size_t f = 0;
-                    for (size_t x = 0; x < K; x++) f += a->reg.pair[b * K + x] != 0;
+                for (size_t b = 0; b < K; b++) if (a->reg.rest[b]) {
+                    size_t f = 0; for (size_t x = 0; x < K; x++) f += a->reg.pair[b * K + x] != 0;
                     if (best_r == NONE || f > best_f) best_r = b, best_f = f;
                 }
                 if (best_r != NONE) a->st.rest_sym = best_r;
@@ -767,42 +720,26 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     }
     if (!a->dropped) holarchy_flush_upper(h);
     size_t gpu1_ms = card_wait_ms(a->card);
-    h->bulk_stream = false;
-    h->hold.defer_grow = defer_was;
+    h->bulk_stream = false, h->hold.defer_grow = defer_was;
     if (!defer_was && !a->dropped && h->hold.grow_owed) hold_grow(&h->hold);
     athena_hear_grow(a);
     bool unlay_now = a->card && !a->dropped && !a->stay_laid && !(bare && a->budget);
     if (a->budget && !a->dropped && !a->st.reading) {
-        size_t min_keep = (size_t)1 << (CHAR_BIT + (CHAR_BIT >> 1) + 1);
-        size_t keep_target = h->lv[0].m.steps >> (CHAR_BIT + FP_TWO);
+        size_t min_keep = (size_t)1 << (CHAR_BIT + (CHAR_BIT >> 1) + 1), keep_target = h->lv[0].m.steps >> (CHAR_BIT + FP_TWO);
         if (keep_target < min_keep) keep_target = min_keep;
         if (keep_target > a->budget) keep_target = a->budget;
         bool did_c = false;
-        if (h->lv[0].m.laid.card && h->lv[0].m.n_v > keep_target) {
-            holarchy_compact(h, keep_target);
-            did_c = true;
-        }
+        if (h->lv[0].m.laid.card && h->lv[0].m.n_v > keep_target) holarchy_compact(h, keep_target), did_c = true;
         if (unlay_now) athena_unlay(a);
         Card *was_card = h->lv[0].m.laid.card;
         if (was_card) holarchy_lay(h, NULL);
         if (holarchy_reap_dead_ports(h)) did_c = true;
-        for (size_t pass = 0; pass < CHAR_BIT; pass++) {
-            size_t d = holarchy_condense(h, min_keep);
-            if (!d) break;
-            did_c = true;
-        }
-        if (h->lv[0].m.n_v > keep_target || (h->n > 1 && h->lv[1].m.n_v > h->lv[1].m.n_ports + 1 + (keep_target >> FP_TWO))) {
-            holarchy_compact(h, keep_target);
-            did_c = true;
-        }
+        for (size_t pass = 0; pass < CHAR_BIT; pass++) { if (!holarchy_condense(h, min_keep)) break; did_c = true; }
+        if (h->lv[0].m.n_v > keep_target || (h->n > 1 && h->lv[1].m.n_v > h->lv[1].m.n_ports + 1 + (keep_target >> FP_TWO)))
+            holarchy_compact(h, keep_target), did_c = true;
         if (was_card) holarchy_lay(h, was_card);
-        if (did_c) {
-            steps_compact(&a->st);
-            resonance_invalidate(&h->res);
-        }
-    } else if (unlay_now) {
-        athena_unlay(a);
-    }
+        if (did_c) steps_compact(&a->st), resonance_invalidate(&h->res);
+    } else if (unlay_now) athena_unlay(a);
     a->places_ms = s_now_ms(a) - t_stream0;
 
     size_t mil = dec_thousand();
@@ -860,138 +797,74 @@ bool athena_is_learned_rest(const Athena *a, size_t sym) {
 
 /* ---- Lightweight Incremental Copy-on-Write Snapshot for Multi-Fiber PinStack Rollouts ------------------------------------- */
 
+typedef struct { Stretch head; size_t *ring, ring_cap, node_cap; Held *node; } StretchSnap;
 typedef struct {
-    Stretch head;
-    size_t *ring, ring_cap;
-    Held *node;
-    size_t node_cap;
-} StretchSnap;
-
-typedef struct {
-    size_t *act, *act_w, act_len, act_cap;
-    size_t *prev, *prev_w, prev_len, prev_cap;
-    size_t *chain, chain_len, chain_cap;
-    word *places;
-    size_t n_places, places_cap, remainder, most_flow, heard_flow;
-    StretchSnap *st;
-    size_t n_st;
-    bool flow_valid;
+    size_t *act, *act_w, act_len, act_cap, *prev, *prev_w, prev_len, prev_cap, *chain, chain_len, chain_cap;
+    word *places; size_t n_places, places_cap, remainder, most_flow, heard_flow, n_st;
+    StretchSnap *st; bool flow_valid;
 } WaveSnap;
-
 typedef struct {
-    size_t lv, parent, sym;
-    Spelling old_sp;
-    size_t *old_kids, *old_syms;
-    size_t old_n_nodes, old_n_kid, old_n_gone, old_gone_top;
-    size_t old_root_sym;
-    bool has_root_sym, check_kid;
-    size_t unit_node, old_unit_n, old_n_units;
-    bool has_unit_n;
+    size_t lv, parent, sym, *old_kids, *old_syms, old_n_nodes, old_n_kid, old_n_gone, old_gone_top, old_root_sym, unit_node, old_unit_n, old_n_units;
+    Spelling old_sp; bool has_root_sym, check_kid, has_unit_n;
 } RunsUndoEntry;
-
-typedef struct {
-    RunsUndoEntry *at;
-    size_t n, cap;
-} RunsUndo;
-
+typedef struct { RunsUndoEntry *at; size_t n, cap; } RunsUndo;
 static _Thread_local RunsUndo *tls_runs_undo;
 
 static void set_rollout_probe(Athena *a, bool on) {
-    Holarchy *h = &a->h;
-    h->rollout_probe = on;
+    Holarchy *h = &a->h; h->rollout_probe = h->coset_m.rollout_probe = h->scope_m.rollout_probe = on;
     for (size_t k = 0; k < h->n; k++) h->lv[k].m.rollout_probe = on;
-    h->coset_m.rollout_probe = on;
-    h->scope_m.rollout_probe = on;
 }
-
 static void runs_undo_push_node(RunsUndo *u, const Holarchy *h, size_t lv, size_t parent, size_t sym) {
-    const Level *L = &h->lv[lv];
-    const Runs *R = &L->runs;
+    const Runs *R = &h->lv[lv].runs;
     if (parent >= R->n_nodes || runs_find(R, parent, sym) != NONE) return;
     u->at = room_for(u->at, &u->cap, u->n + 1, sizeof *u->at);
-    RunsUndoEntry e = {0};
-    e.lv = lv, e.parent = parent, e.sym = sym;
-    e.old_sp = R->node[parent];
-    e.old_n_nodes = R->n_nodes, e.old_n_kid = R->n_kid;
-    e.old_n_gone = R->n_gone;
-    e.old_gone_top = R->n_gone ? R->gone[R->n_gone - 1] : NONE;
-    e.check_kid = true;
+    RunsUndoEntry e = {.lv = lv, .parent = parent, .sym = sym, .old_sp = R->node[parent], .old_n_nodes = R->n_nodes,
+                       .old_n_kid = R->n_kid, .old_n_gone = R->n_gone, .old_gone_top = R->n_gone ? R->gone[R->n_gone - 1] : NONE, .check_kid = true};
     if (e.old_sp.kid_len) {
-        e.old_kids = nought(e.old_sp.kid_len, sizeof *e.old_kids);
-        memcpy(e.old_kids, R->kid + e.old_sp.kid_off, e.old_sp.kid_len * sizeof *e.old_kids);
-        if (R->symbols) {
-            e.old_syms = nought(e.old_sp.kid_len, sizeof *e.old_syms);
-            memcpy(e.old_syms, R->symbols + e.old_sp.kid_off, e.old_sp.kid_len * sizeof *e.old_syms);
-        }
+        e.old_kids = nought(e.old_sp.kid_len, sizeof *e.old_kids); memcpy(e.old_kids, R->kid + e.old_sp.kid_off, e.old_sp.kid_len * sizeof *e.old_kids);
+        if (R->symbols) e.old_syms = nought(e.old_sp.kid_len, sizeof *e.old_syms), memcpy(e.old_syms, R->symbols + e.old_sp.kid_off, e.old_sp.kid_len * sizeof *e.old_syms);
     }
-    if (R->flat_root && !parent) {
-        e.has_root_sym = true;
-        e.old_root_sym = sym < R->root_cap ? R->root_kid[sym] : 0;
-    }
+    if (R->flat_root && !parent) e.has_root_sym = true, e.old_root_sym = sym < R->root_cap ? R->root_kid[sym] : 0;
     u->at[u->n++] = e;
 }
-
 static void runs_undo_before_step(RunsUndo *u, const Holarchy *h, size_t sym) {
     if (!u || !h || !h->n) return;
-    const Level *L = &h->lv[0];
-    const Runs *R = &L->runs;
-    size_t cur = L->places[h->here].at;
+    const Level *L = &h->lv[0]; const Runs *R = &L->runs; size_t cur = L->places[h->here].at;
     if (cur && cur < R->n_nodes && R->node[cur].n == NONE) {
         u->at = room_for(u->at, &u->cap, u->n + 1, sizeof *u->at);
-        RunsUndoEntry e = {0};
-        e.lv = 0, e.has_unit_n = true, e.unit_node = cur;
-        e.old_unit_n = R->node[cur].n, e.old_n_units = L->n_units;
-        u->at[u->n++] = e;
+        u->at[u->n++] = (RunsUndoEntry){.has_unit_n = true, .unit_node = cur, .old_unit_n = R->node[cur].n, .old_n_units = L->n_units};
     }
-    runs_undo_push_node(u, h, 0, 0, sym);
-    if (cur) runs_undo_push_node(u, h, 0, cur, sym);
+    runs_undo_push_node(u, h, 0, 0, sym); if (cur) runs_undo_push_node(u, h, 0, cur, sym);
 }
-
 static void runs_undo_rollback(RunsUndo *u, Holarchy *h) {
     if (!u) return;
     while (u->n) {
-        RunsUndoEntry *e = &u->at[--u->n];
-        Level *L = &h->lv[e->lv];
-        Runs *R = &L->runs;
+        RunsUndoEntry *e = &u->at[--u->n]; Level *L = &h->lv[e->lv]; Runs *R = &L->runs;
         if (e->has_unit_n && e->unit_node < R->n_nodes && R->node[e->unit_node].n != e->old_unit_n) {
-            R->node[e->unit_node].n = e->old_unit_n;
-            if (L->n_units > e->old_n_units) L->n_units = e->old_n_units;
+            R->node[e->unit_node].n = e->old_unit_n; if (L->n_units > e->old_n_units) L->n_units = e->old_n_units;
         }
         if (e->check_kid && e->parent < R->n_nodes) {
             Spelling *sp = &R->node[e->parent];
             if (sp->kid_len != e->old_sp.kid_len || sp->kid_off != e->old_sp.kid_off || sp->kid_cap != e->old_sp.kid_cap) {
                 *sp = e->old_sp;
-                if (e->old_sp.kid_len && e->old_kids)
-                    memcpy(R->kid + e->old_sp.kid_off, e->old_kids, e->old_sp.kid_len * sizeof *e->old_kids);
-                if (e->old_sp.kid_len && e->old_syms && R->symbols)
-                    memcpy(R->symbols + e->old_sp.kid_off, e->old_syms, e->old_sp.kid_len * sizeof *e->old_syms);
+                if (e->old_sp.kid_len && e->old_kids) memcpy(R->kid + e->old_sp.kid_off, e->old_kids, e->old_sp.kid_len * sizeof *e->old_kids);
+                if (e->old_sp.kid_len && e->old_syms && R->symbols) memcpy(R->symbols + e->old_sp.kid_off, e->old_syms, e->old_sp.kid_len * sizeof *e->old_syms);
                 if (e->has_root_sym && e->sym < R->root_cap) R->root_kid[e->sym] = e->old_root_sym;
-                if (R->n_gone < e->old_n_gone && R->gone && R->n_gone + 1 == e->old_n_gone) {
-                    R->gone[R->n_gone] = e->old_gone_top;
-                    R->n_gone = e->old_n_gone;
-                }
+                if (R->n_gone < e->old_n_gone && R->gone && R->n_gone + 1 == e->old_n_gone) R->gone[R->n_gone] = e->old_gone_top, R->n_gone = e->old_n_gone;
                 if (R->n_nodes > e->old_n_nodes) R->n_nodes = e->old_n_nodes;
                 if (R->n_kid > e->old_n_kid) R->n_kid = e->old_n_kid;
             }
         }
-        free(e->old_kids), free(e->old_syms);
-        e->old_kids = e->old_syms = NULL;
+        free(e->old_kids), free(e->old_syms), e->old_kids = e->old_syms = NULL;
     }
     holarchy_bump_spell_cache(h);
 }
-
 static void runs_undo_free(RunsUndo *u) {
     if (!u) return;
     for (size_t i = 0; i < u->n; i++) free(u->at[i].old_kids), free(u->at[i].old_syms);
-    free(u->at);
-    memset(u, 0, sizeof *u);
+    free(u->at), memset(u, 0, sizeof *u);
 }
-
-typedef struct {
-    Reach head;
-    size_t *text, text_cap;
-    bool valid;
-} ReachSnap;
+typedef struct { Reach head; size_t *text, text_cap; bool valid; } ReachSnap;
 
 typedef struct {
     WaveSnap *lv, coset_w, scope_w;

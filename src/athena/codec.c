@@ -143,13 +143,13 @@ void port_codec_segment_tower(const unsigned char *buf, size_t bulk, const PortC
         if (gap < bulk) emit_non_sensory_gap(buf, gap, bulk, out);
     }
     if (!tower) return;
-    bool otp = tower->otp_refused > 0 && !tower->n_cells && !tower->deg_q16;
+    bool otp = tower->otp_refused > 0 && !tower->n_cells && !tower->deg_q16, arch_f = !otp && tower->cell_face_arch > 0;
     bool force_bin = otp || (!out->sensory_bytes && (tower->w_star == 1 || tower->w_star == C_SIXTEEN));
     for (size_t k = 0; k < out->n; k++) {
         CodecSpan *sp = &out->span[k];
-        if (sp->kind == CODEC_SENSORY) continue;
+        if (sp->kind == CODEC_SENSORY) { sp->arch_face = true; continue; }
         sp->w_star = otp ? 0 : tower->w_star, sp->delta_star = otp ? 0 : tower->delta_star;
-        sp->deg_q16 = otp ? 0 : tower->deg_q16, sp->is_otp = otp;
+        sp->deg_q16 = otp ? 0 : tower->deg_q16, sp->is_otp = otp, sp->arch_face = arch_f;
         if (force_bin && sp->kind == CODEC_SYMBOLIC)
             sp->kind = CODEC_BINARY, out->symbolic_bytes -= sp->len, out->binary_bytes += sp->len;
     }
@@ -157,6 +157,7 @@ void port_codec_segment_tower(const unsigned char *buf, size_t bulk, const PortC
         size_t w = 0;
         for (size_t k = 0; k < out->n; k++) {
             if (w && out->span[w - 1].kind == out->span[k].kind && out->span[w - 1].is_otp == out->span[k].is_otp &&
+                out->span[w - 1].arch_face == out->span[k].arch_face &&
                 out->span[w - 1].start + out->span[w - 1].len == out->span[k].start) out->span[w - 1].len += out->span[k].len;
             else out->span[w++] = out->span[k];
         }

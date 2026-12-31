@@ -999,6 +999,16 @@ void membrane_stream_rest(Membrane *m) {
     m->q_cohort = (Verdict){NONE, NONE, NONE, 0, 0};
     m->q_gpu_cmp = (Verdict){NONE, NONE, NONE, 0, 0};
 }
+void membrane_couple_label(Membrane *m, const unsigned char *lbl, size_t lbl_len, size_t close_sym) {
+    if (!m || !m->chart.levels) return;
+    bool closed = false;
+    for (size_t j = 0; j < lbl_len; j++) {
+        size_t sym = (size_t)lbl[j];
+        membrane_stream_sym(m, sym, true);
+        if (mem_is_rest(m, sym)) { closed = true; break; }
+    }
+    if (!closed && close_sym != NONE) membrane_stream_sym(m, close_sym, true);
+}
 /* ---- Live cross-modal query & figure-tilt helpers ------------------------------------------------ */
 size_t membrane_query_words(Membrane *m, size_t *sym_ids_out, Ratio *scores_out, size_t max_k) {
     if (!m->chart.levels || !m->q_len || !m->n_words || !max_k) return 0;

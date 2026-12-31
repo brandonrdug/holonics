@@ -231,6 +231,7 @@ Knower rings_knower(Rings *r);
 void rings_follow(Rings *r, size_t sym);
 void rings_rest(Rings *r);
 void rings_other(Rings *r, size_t sym, bool learns); /* a symbol that is none of the rings' kinds, heard (learns) or her own */
+void rings_hear_arch_cell(Rings *r, const unsigned char *cell, size_t cell_len, const unsigned char *lbl, size_t lbl_len, const atomic_bool *cancel);
 /* A symbol of the world heeded as she is asked: the weights step and the rings turn as when she hears, and a whole turn closed
  * is named by what each figure scored of it and joins none; nothing is counted. The heeding knower (rings_knower). */
 void rings_heed(Rings *r, size_t sym);
