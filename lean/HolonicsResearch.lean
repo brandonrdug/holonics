@@ -1670,3 +1670,4 @@ import HolonicsResearch.Physics.CoherentTransport
 import HolonicsResearch.Physics.SmoothTowerPrecision
 import HolonicsResearch.Physics.BitStreamEmergence
 import HolonicsResearch.Physics.AdelicDiffusion
+import HolonicsResearch.Physics.RegimeConfinement
