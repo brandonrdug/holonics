@@ -53,7 +53,6 @@ typedef struct {
 
 /* Dynamic Scope Boundary Memory (Phase v4.C): replaces static K+let erasure. */
 enum : size_t {
-    SCOPE_MAX_FRAMES = CHAR_BIT << 1,
     SCOPE_BUF_CAP    = SPAN_PLACES,
     Q_TAG_FACET      = 0,
     Q_TAG_PORTAL     = 1,
@@ -90,8 +89,8 @@ typedef struct {
 typedef struct {
     size_t buf[SCOPE_BUF_CAP];
     size_t len;
-    ScopeFrame frames[SCOPE_MAX_FRAMES];
-    size_t depth;
+    ScopeFrame *frames;
+    size_t depth, frames_cap, schur_resid_len;
     ScopePortal *portals;
     size_t n_portals;
     size_t portals_cap;

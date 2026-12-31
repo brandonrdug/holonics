@@ -189,6 +189,7 @@ void sh_tmpl_free(TemplateLaw *tl);
 bool sh_slot_is_fixed_var(const ShSchema *sc, size_t s, size_t min_w);
 size_t sh_split_tokens(const size_t *buf, size_t len, size_t sep1, size_t sep2, ShSpan *out, size_t max_out);
 size_t sh_split_tokens_dyn(const size_t *buf, size_t len, size_t sep1, size_t sep2, ShSpan **out, size_t *cap);
+size_t sh_tmpl_subtok_dyn(const size_t *buf, size_t len, size_t tok_sep, const bool *seps, size_t K, ShSpan **out, bool **is_sep, size_t *cap);
 bool sh_jb_any(const ShapeEngine *se); size_t sh_jb_kinds(const ShapeEngine *se);
 bool sh_jb_sep(const ShapeEngine *se, size_t s); size_t sh_jb_bracket(const ShapeEngine *se, size_t s);
 bool sh_is_rsep(const ShapeBody *b, size_t sym);

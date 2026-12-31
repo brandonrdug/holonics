@@ -37,7 +37,6 @@ enum : size_t {
     REL_PAR_REV   = 1,
     REL_PAR_TEMP  = 1 << 1,
     REL_PAR_BIND  = (1 << 1) | 1,
-    REL_MAX_SLOTS = SPAN_PLACES >> 1, /* 32 */
     REL_MAX_EDGES = SPAN_PLACES       /* 64 */
 };
 
@@ -70,9 +69,9 @@ typedef struct {
 } RelEdge;
 
 typedef struct {
-    RelSlot slots[REL_MAX_SLOTS];
+    RelSlot *slots;
     RelEdge edges[REL_MAX_EDGES];
-    size_t n_slots;
+    size_t n_slots, slots_cap;
     size_t n_edges;
     size_t next_slot_id;
     size_t clock;
@@ -170,9 +169,9 @@ typedef struct {
     RelFrame frame;
 
     /* Runtime-only reusable scratch buffers (0 alloc/free per byte in resonance_apply). */
-    size_t sc_np_cap, sc_sp_cap, sc_up_cap, sc_vec_cap, sc_qcos_cap;
+    size_t sc_np_cap, sc_sp_cap, sc_up_cap, sc_vec_cap, sc_qcos_cap, sc_sw_cap;
     size_t *sc_p_base, *sc_cons, *sc_env, *sc_cand, *sc_p0, *sc_pm, *sc_qc, *sc_qcos, *sc_cf_p;
-    void *sc_cw_buf, *sc_acc, *sc_p0_w, *sc_cw, *sc_vec_mt, *sc_cf_w;
+    void *sc_cw_buf, *sc_acc, *sc_p0_w, *sc_cw, *sc_vec_mt, *sc_cf_w, *sc_sw;
     size_t *sc_csp, *sc_tsp, *sc_ord_k, *sc_str_k, *sc_vec_mu, *sc_lik, *sc_anc_mu;
 } FiberedResonance;
 
@@ -193,6 +192,8 @@ size_t rel_frame_close_scope(RelFrame *rf, size_t closed_scope_id, size_t parent
 void rel_frame_bind_temp(RelFrame *rf, size_t unit, size_t tax_facet, size_t scope_depth,
                          size_t scope_id, bool is_temp, bool count_obs);
 void rel_frame_seed_unit(struct Holarchy *h, size_t unit, size_t cid, bool count_obs);
+void rel_frame_free(RelFrame *rf);
+void rel_frame_copy(RelFrame *dst, const RelFrame *src);
 void rel_frame_reset_live(RelFrame *rf);
 
 void resonance_apply(void *self, const Simplex *s, size_t *drive);
