@@ -23,3 +23,21 @@ KERNEL planes_order_blocks(span *below, span *same, span *above, const span *a, 
     size_t t = thread_index();
     if (t < blocks) planes_order(below + t, same + t, above + t, a + t, wa, b + t, wb, blocks);
 }
+
+KERNEL planes_tower_scan_blocks(PlanesTowerOps op) {
+    size_t t = thread_index();
+    if (t >= op.n_lanes) return;
+    const unsigned char *buf = (const unsigned char *)op.data;
+    size_t *row = (size_t *)op.out + t * PLANES_TOWER_STRIDE;
+    for (size_t j = 0; j < PLANES_TOWER_STRIDE; j++) row[j] = 0;
+    for (size_t b = t; b < op.n_blocks; b += op.n_lanes)
+        planes_scan_block(buf, op.n_bytes, op.stride_blk ? ((b << 1) + 1) : b, row);
+}
+
+#ifndef __NVPTX__
+CARD_RUN(planes_tower_scan_blocks, PlanesTowerOps)
+const CardLane planes_lanes[] = {
+    {"planes_tower_scan_blocks", planes_tower_scan_blocks_lane},
+    {NULL, NULL}
+};
+#endif
