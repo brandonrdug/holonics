@@ -134,6 +134,7 @@ void membrane_stream_turn(Membrane *m, const size_t *turn, size_t n, size_t peri
 void membrane_stream_fig(Membrane *m, size_t fig);
 void membrane_stream_sym(Membrane *m, size_t sym, bool learn);
 void membrane_stream_rest(Membrane *m);
+void membrane_couple_label(Membrane *m, const unsigned char *lbl, size_t lbl_len, size_t close_sym);
 
 /* Live cross-modal query & generation helpers (read-only). */
 size_t membrane_query_words(Membrane *m, size_t *sym_ids_out, Ratio *scores_out, size_t max_k);

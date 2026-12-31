@@ -208,6 +208,11 @@ void counters_tilts(const Counters *c, size_t *tilt) {
     free(whole);
 }
 
+typedef struct { size_t pair, surplus, counted, reach; } CandPair;
+static bool cand_better(CandPair x, CandPair y) {
+    return x.surplus != y.surplus ? x.surplus > y.surplus : (x.counted != y.counted ? x.counted > y.counted : x.reach < y.reach);
+}
+
 void counters_hear(Counters *c, size_t sym) {
     size_t K = c->kinds;
     if (sym >= K) refuse("a symbol past the kinds the counters were given");
@@ -229,9 +234,10 @@ void counters_hear(Counters *c, size_t sym) {
         if (p->table && counters_reach(c, c->tried[j] / K, c->tried[j] % K) > c->bound) free(p->table), p->table = NULL;
     }
     if (c->heard & (c->heard - 1)) return;
-    /* what she has heard has doubled: the pairs tried are weighed, and the pairs within the new bound are tried */
+    /* what she has heard has doubled: weigh tried pairs and join in descending MDL surplus order (zero a < b chirality) */
     size_t name = (hold_places(K * (K - 1) >> 1) + hold_places(c->heard)) << HOLD_FRACTION, rows = c->bound + c->bound + 1;
-    size_t *cell = nought(K, sizeof *cell);
+    size_t *cell = nought(K, sizeof *cell), n_cand = 0;
+    CandPair *cand = c->n_tried ? nought(c->n_tried, sizeof *cand) : NULL;
     for (size_t j = 0; j < c->n_tried; j++) {
         Counter *p = &c->pair[c->tried[j]];
         if (!p->table || p->kept_at || !p->counted) continue;
@@ -241,12 +247,23 @@ void counters_hear(Counters *c, size_t sym) {
             with = hold_sum(with, ring_said(&c->factorial, p->table + r * K, K), "a table's places");
             for (size_t x = 0; x < K; x++) cell[x] += p->table[r * K + x];
         }
-        if (ring_said(&c->factorial, cell, K) <= with + name) continue;
+        size_t sc = ring_said(&c->factorial, cell, K);
+        if (sc <= with + name) continue;
         p->kept_at = c->heard;
-        size_t a = c->tried[j] / K, b = c->tried[j] % K; /* a kind is a letter of the first pair kept with it */
-        if (!c->opens[a] && !c->shuts[a] && !c->opens[b] && !c->shuts[b]) join(c, c->tried[j]);
+        size_t a = c->tried[j] / K, b = c->tried[j] % K;
+        cand[n_cand++] = (CandPair){c->tried[j], sc - (with + name), p->counted, counters_reach(c, a, b)};
     }
-    free(cell);
+    for (size_t i = 1; i < n_cand; i++) {
+        CandPair cur = cand[i];
+        size_t k = i;
+        while (k && cand_better(cur, cand[k - 1])) cand[k] = cand[k - 1], k--;
+        cand[k] = cur;
+    }
+    for (size_t i = 0; i < n_cand; i++) {
+        size_t a = cand[i].pair / K, b = cand[i].pair % K;
+        if (!c->opens[a] && !c->shuts[a] && !c->opens[b] && !c->shuts[b]) join(c, cand[i].pair);
+    }
+    free(cand), free(cell);
     tables_free(c);
     c->bound = hold_places(c->longest); /* a level wanders over a place's own stream: the places of the longest one's */
     for (size_t a = 0; a < K; a++)

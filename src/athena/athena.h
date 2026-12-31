@@ -80,7 +80,6 @@ typedef struct Athena {
     Hearing comparisons, *hearing; /* owned here on the instance, borrowed by the laboratory */
     Membrane membrane;             /* live cross-modal contact diffusion membrane */
     Saying mem_said;               /* Stage 21.B: sensory->symbolic prefix-telescoping projection */
-    size_t mem_q_len;
     Cadence entrances;
     UnitAge unit_age;              /* Stage 35: crossing-clock dyadic lag-law knower (recall.c) */
     ShapeEngine shape;             /* Holonics v4: 3-layer zero-ASCII functional-shape & interpreter engine */
@@ -134,7 +133,7 @@ typedef struct {
     HearCounted counted;
     Aside *counting, *seeing;
     Knower *was;
-    size_t t0, t1, used;
+    size_t t0, t1, used, mem_ep0;
     bool defer_eye, defer_shape;
 } HearSession;
 
@@ -147,6 +146,7 @@ void athena_sync_organs(Athena *a);
 
 void athena_mem_snap_begin(Athena *a);
 void athena_mem_snap_end(Athena *a);
+bool athena_is_arch_sym(const Athena *a, size_t sym);
 
 /* Her organs made on `made`, none of them yet a knower: the laboratory may set their fields before athena_know. */
 void athena_init(Athena *a, Crew *crew, Card *card, Made made);

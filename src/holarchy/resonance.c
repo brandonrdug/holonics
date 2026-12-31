@@ -3,6 +3,7 @@
  * non-resetting 3-channel Doob-telescope evidence, sharp macro basin weighting (no 0.5 floor),
  * runtime-only L2/L3/basin ablation flags, and shared res_collect_upper(). */
 #include "holarchy/holarchy.h"
+#include "holarchy/pins.h"
 #include "number/chart.h"
 #include <stdlib.h>
 #include <string.h>
@@ -2304,6 +2305,35 @@ static size_t res_unit_first_port(const Holarchy *h, const Simplex *s, size_t u)
 }
 static void trace_stage(const Simplex *s, size_t stage, const size_t *d) { if (s->stage_traced) s->stage_traced(s->stage_trace_self, s, stage, d); }
 
+/* L44_ADELIC_DIFFUSION: couple Archimedean (|.|_inf) and I-adic (|.|_p) faces on the same gc_w[] fiber. */
+bool adelic_couple_faces(Holarchy *h, const Simplex *s, ResWide *gc_w, const size_t *p_base,
+                         const size_t *p_glob, const size_t *cons, size_t np, size_t W) {
+    if (!h || !h->arch_face || !s || !gc_w || !p_base || !p_glob || !cons || !np || !W) return false;
+    FiberedResonance *r = &h->res;
+    res_scratch_ports(r, np);
+    size_t one_q = (size_t)1 << HOLD_FRACTION, prec_q16 = one_q, *q_arch = r->sc_qc;
+    memcpy(q_arch, p_glob, np * sizeof *q_arch);
+    if (!h->arch_face(h->arch_face_of, s->port_sym, np, q_arch, &prec_q16) || !prec_q16) return false;
+    size_t hm = res_millman_meet_q16(cons, q_arch, np, W);
+    if (!h->rollout_probe) res_millman_observe(r, MILL_ARCH_MEMBRANE, hm);
+    SmithPoint sp;
+    smith_cayley_q32(one_q, hm, false, one_q, &sp);
+    size_t t_amp = res_isqrt((ResWide)one_q * (ResWide)sp.tpow_q16);
+    size_t k_arch = (size_t)(((ResWide)prec_q16 * (t_amp > one_q ? one_q : t_amp)) >> HOLD_FRACTION);
+    if (!k_arch) return false;
+    if (k_arch < one_q) {
+        for (size_t p = 0; p < np; p++) {
+            size_t lo = p_glob[p] ? p_glob[p] : 1, hi = q_arch[p] ? q_arch[p] : 1;
+            for (size_t b = 0; b < RES_QUAD; b++) {
+                size_t mid = res_isqrt((ResWide)lo * (ResWide)hi);
+                if (k_arch & (one_q >> (b + 1))) lo = mid; else hi = mid;
+            }
+            q_arch[p] = hi;
+        }
+    }
+    return gc_mul_chart(gc_w, p_base, q_arch, p_glob, np, r->sc_cw, one_q, NONE);
+}
+
 /* Unified Calibrated Doob-Telescope Pool + Multiplicative gcLogScore Confinement (0 alloc/free per byte). */
 void resonance_apply(void *self, const Simplex *s, size_t *drive) {
     Holarchy *h = self;
@@ -2523,6 +2553,7 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
             }
         }
     }
+    if (h->arch_face) (void)adelic_couple_faces(h, s, gc_w, p_base, p_glob, cons, np, W);
 
     /* SparseChordTower.tension_guided_circulation_escapes: identical in single-pass say and beam4. */
     if (!r->ablate_smith_j && r->smith_have && (r->smith_tpow_q16 < (one_q >> 1) || r->smith_spiral_out_streak >= RES_PAIR)) {
