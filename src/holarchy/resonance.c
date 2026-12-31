@@ -498,7 +498,7 @@ void resonance_reset(FiberedResonance *r) {
         if (r->mu_macro_prompt) memcpy(r->mu_macro_prompt, r->w_macro_prior, r->n_macro * sizeof *r->mu_macro_prompt);
         if (r->pin_macro && r->pin_macro_n == r->n_macro) memcpy(r->pin_macro, r->w_macro_prior, r->n_macro * sizeof *r->pin_macro);
     }
-    r->prompt_anchored = false, r->poison_run = 0, r->gamma_turn_q16 = 0, r->last_h_meet_q16 = 0;
+    r->prompt_anchored = false, r->poison_run = 0, r->gamma_turn_q16 = 0, r->last_h_meet_q16 = 0, r->inh_loss_q16 = 0, r->fresh_loss_q16 = 0;
     r->smith_have = false, r->smith_tpow_q16 = r->smith_spiral_out_streak = r->smith_open_pins = 0;
     if (r->prev_dv_mag && r->prev_macro_n) {
         memset(r->prev_dv_mag, 0, r->prev_macro_n * sizeof *r->prev_dv_mag);
@@ -1408,11 +1408,24 @@ static size_t res_macro_eff_at(const FiberedResonance *r, size_t m, size_t k_cur
         return resonance_vocation_compromise((r->poison_run < CHAR_BIT && k_cur > k_pin) ? k_pin : k_cur, k_pin, r->mu_macro[m], r->pin_macro[m]);
     }
     size_t one_q = (size_t)1 << HOLD_FRACTION;
-    if (r->n_anchors && res_macro_locked(r, k_pin)) {
-        size_t k_eff = (size_t)(((ResWide)k_cur * (ResWide)r->last_h_meet_q16) / (ResWide)one_q);
-        return res_turn_damp_compromise(k_eff, k_pin, r->mu_macro[m], r->pin_macro[m], r->last_h_meet_q16, r->gamma_turn_q16, false);
+    /* L46 competing (inherited, fresh) 50/50 Bayes log-mixture bounded by <= 1-bit regret. */
+    size_t w_inh = one_q, w_fr = one_q;
+    if (r->fresh_loss_q16 > r->inh_loss_q16) {
+        size_t adv = (r->fresh_loss_q16 - r->inh_loss_q16) >> HOLD_FRACTION;
+        w_fr = adv >= CHAR_BIT ? 1 : (one_q >> adv);
+        if (!w_fr) w_fr = 1;
+    } else if (r->inh_loss_q16 > r->fresh_loss_q16) {
+        size_t adv = (r->inh_loss_q16 - r->fresh_loss_q16) >> HOLD_FRACTION;
+        w_inh = adv >= CHAR_BIT ? 1 : (one_q >> adv);
+        if (!w_inh) w_inh = 1;
     }
-    return res_turn_damp_compromise(k_cur, k_pin, r->mu_macro[m], r->pin_macro[m], r->last_h_meet_q16, r->gamma_turn_q16, false);
+    size_t k_cur_w = (size_t)(((ResWide)k_cur * w_fr) / one_q);
+    size_t k_pin_w = (size_t)(((ResWide)k_pin * w_inh) / one_q);
+    if (r->n_anchors && res_macro_locked(r, k_pin)) {
+        size_t k_eff = (size_t)(((ResWide)k_cur_w * (ResWide)r->last_h_meet_q16) / (ResWide)one_q);
+        return res_turn_damp_compromise(k_eff, k_pin_w ? k_pin_w : 1, r->mu_macro[m], r->pin_macro[m], r->last_h_meet_q16, r->gamma_turn_q16, false);
+    }
+    return res_turn_damp_compromise(k_cur_w ? k_cur_w : 1, k_pin_w ? k_pin_w : 1, r->mu_macro[m], r->pin_macro[m], r->last_h_meet_q16, r->gamma_turn_q16, false);
 }
 static size_t macro_sheet_factor(const FiberedResonance *r, size_t u, size_t wave) {
     size_t one = (size_t)1 << HOLD_FRACTION;
@@ -1741,7 +1754,7 @@ static void res_anchor_rebuild_from_ep(Holarchy *h) {
         size_t u = r->ep_units[i];
         bool is_anc = res_anchor_record(h, u);
         rel_frame_record(h, u, coset_of(&h->cosets, u), false, false);
-        if (replay && r->n_sheets > 1 && u != r->idle_unit && u < t->n_sym && !macro_is_neutral(r, u) && prev_u != u) {
+        if (replay && r->n_sheets > 1 && u != r->idle_unit && !unit_is_sep(h, u) && !unit_is_rest(h, u) && u < t->n_sym && !macro_is_neutral(r, u) && prev_u != u) {
             size_t ed = (prev_u != NONE && t->past.sides.joint && hold_wall(t, prev_u, u)) ? ed_base : (ed_base << 1);
             size_t ed_m = ed > res_max_eps_den() ? ed : res_max_eps_den(), kp = r->pin_macro[res_argmax(r->pin_macro, r->n_macro)];
             bool locked = r->n_anchors > 0 && res_macro_locked(r, kp);
@@ -1783,22 +1796,30 @@ void resonance_observe_unit(Holarchy *h, size_t unit, bool from_say) {
         size_t prev_u = r->ep_len ? r->ep_units[r->ep_len - 1] : NONE, ed_base = r->eps_den ? r->eps_den : res_min_eps_den();
         bool at_wall = seen_u && prev_u != NONE && prev_u < t->n_sym && t->past.sides.joint && hold_wall(t, prev_u, unit), is_sep_u = unit_is_sep(h, unit), dup = false;
         for (size_t k = 0; k < RES_QUAD && k < r->ep_len && !dup; k++) dup = r->ep_units[r->ep_len - 1 - k] == unit;
-        if (!from_say) r->prompt_anchored = false, r->poison_run = 0;
+        if (!from_say) r->prompt_anchored = false, r->poison_run = 0, r->inh_loss_q16 = 0, r->fresh_loss_q16 = 0;
         else if (!r->prompt_anchored) {
             if (r->mu_prompt) memcpy(r->mu_prompt, r->mu_unit, r->n_sheets * sizeof *r->mu_prompt);
             if (r->mu_macro_prompt && r->mu_macro && r->n_macro) memcpy(r->mu_macro_prompt, r->mu_macro, r->n_macro * sizeof *r->mu_macro_prompt);
             if (r->pin_macro && r->mu_macro && r->pin_macro_n == r->n_macro && !r->n_anchors) memcpy(r->pin_macro, r->mu_macro, r->n_macro * sizeof *r->pin_macro);
-            r->prompt_anchored = true, r->poison_run = 0;
+            r->prompt_anchored = true, r->poison_run = 0, r->inh_loss_q16 = 0, r->fresh_loss_q16 = 0;
         }
         size_t ed_eff = at_wall ? ed_base : (ed_base << 1), ed_m = ed_eff > res_max_eps_den() ? ed_eff : res_max_eps_den();
         bool has_pin = ((from_say && r->prompt_anchored) || (!from_say && r->n_anchors != 0)) && r->n_macro > 1 && r->pin_macro && r->pin_macro_n == r->n_macro && W;
         bool locked = has_pin && res_macro_locked(r, r->pin_macro[res_argmax(r->pin_macro, r->n_macro)]);
         bool m_neu = r->n_macro > 1 && eff_u != NONE && macro_is_neutral(r, eff_u), poison = false;
-        if (from_say && locked && !is_sep_u && !m_neu && eff_u != NONE && r->macro_lik && r->macro_u_row && eff_u < r->n_units && r->macro_u_row[eff_u] != NONE) {
+        if (from_say && locked && !is_sep_u && !unit_is_rest(h, unit) && !m_neu && eff_u != NONE && r->macro_lik && r->macro_u_row && eff_u < r->n_units && r->macro_u_row[eff_u] != NONE) {
             const unsigned short *row = r->macro_lik + r->macro_u_row[eff_u] * r->n_macro;
-            ResWide msup = 0;
-            for (size_t mm = 0; mm < r->n_macro; mm++) msup += (ResWide)r->pin_macro[mm] * row[mm];
-            poison = (size_t)((msup << res_doob_sh()) / (ResWide)W) < ((size_t)1 << (HOLD_FRACTION - (CHAR_BIT >> 1)));
+            ResWide msup = 0, fsup = 0;
+            for (size_t mm = 0; mm < r->n_macro; mm++) msup += (ResWide)r->pin_macro[mm] * row[mm], fsup += (ResWide)r->mu_macro[mm] * row[mm];
+            size_t si = (size_t)((msup << res_doob_sh()) / (ResWide)W), sf = (size_t)((fsup << res_doob_sh()) / (ResWide)W);
+            poison = si < ((size_t)1 << (HOLD_FRACTION - (CHAR_BIT >> 1)));
+            if (!h->rollout_probe) {
+                size_t l_i = hold_lg(si ? si : 1), l_f = hold_lg(sf ? sf : 1);
+                if (l_f > l_i) r->inh_loss_q16 += l_f - l_i;
+                else if (l_i > l_f) r->fresh_loss_q16 += l_i - l_f;
+                size_t mn = r->inh_loss_q16 < r->fresh_loss_q16 ? r->inh_loss_q16 : r->fresh_loss_q16;
+                r->inh_loss_q16 -= mn, r->fresh_loss_q16 -= mn;
+            }
         }
         if (poison) { r->poison_run++; if (!h->rollout_probe) r->poison_events++; }
         else if (!is_sep_u && !m_neu) r->poison_run = 0;
@@ -1811,7 +1832,7 @@ void resonance_observe_unit(Holarchy *h, size_t unit, bool from_say) {
             vec_carry_step(r, (locked || r->n_anchors) && r->mu_prompt ? r->mu_prompt : r->w_prior, r->n_sheets, ed_eff, r->mu_unit, r->sc_lik, W, r->mu_unit);
             if (!from_say && r->mu_prompt) memcpy(r->mu_prompt, r->mu_unit, r->n_sheets * sizeof *r->mu_prompt);
         }
-        if (!poison && !m_neu && r->n_macro > 1 && r->mu_macro && r->macro_lik_tmp && prev_u != unit && (eff_u != NONE || fp != NONE)) {
+        if (!poison && !is_sep_u && !unit_is_rest(h, unit) && !m_neu && r->n_macro > 1 && r->mu_macro && r->macro_lik_tmp && prev_u != unit && (eff_u != NONE || fp != NONE)) {
             res_scratch_vec(r, r->n_macro);
             memcpy(r->sc_anc_mu, r->mu_macro, r->n_macro * sizeof *r->sc_anc_mu);
             if (eff_u != NONE && eff_u < r->n_units && r->macro_u_row && r->macro_u_row[eff_u] != NONE)
@@ -2536,9 +2557,28 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
             if (mm) for (size_t p = 0; p < np; p++) p0_w[p] += (ResWide)mm * r->p_macro_first[m * np + p];
         }
         res_apportion(p0_w, np, W, p0);
-        bool sharp_opp = sharp && (((ResWide)(p0[peak_p] ? p0[peak_p] : 1) << 1) < (ResWide)(r->p_glob_first[peak_p] ? r->p_glob_first[peak_p] : 1));
-        if (!sharp || sharp_opp)
-            (void)gc_mul_chart(gc_w, p_base, p0, r->p_glob_first, np, r->sc_cw, res_heat_damp(r, MILL_MACRO_PIN, one_q), NONE);
+        size_t last_ep_u = r->ep_len ? r->ep_units[r->ep_len - 1] : NONE;
+        bool non_rest_sep = (at_sep && !unit_is_rest(h, L->runs.node[at].n)) ||
+                            (at_idle && last_ep_u != NONE && unit_is_sep(h, last_ep_u) && !unit_is_rest(h, last_ep_u));
+        bool sharp_opp = sharp && (non_rest_sep || (((ResWide)(p0[peak_p] ? p0[peak_p] : 1) << 1) < (ResWide)(r->p_glob_first[peak_p] ? r->p_glob_first[peak_p] : 1)));
+        if (!sharp || sharp_opp) {
+            size_t damp_m = res_heat_damp(r, MILL_MACRO_PIN, one_q);
+            if (macro_anc && non_rest_sep) {
+                /* Out-of-basin interior-separator backoff (L46): when local separator p_base conflicts with locked macro basin p0,
+                 * smoothly back off to the basin's own word-start distribution with quadratic Millman meet beta = hm^2. */
+                size_t hm = res_millman_meet_q16(p_base, p0, np, W);
+                if (hm < (one_q >> 1) || (hm < (one_q - (one_q >> RES_PAIR)) && p0[peak_p] < r->p_glob_first[peak_p])) {
+                    size_t beta = (size_t)(((ResWide)hm * hm) >> HOLD_FRACTION);
+                    beta = (size_t)(((ResWide)beta * hm) >> HOLD_FRACTION);
+                    size_t alpha = (size_t)(((ResWide)(one_q > beta ? one_q - beta : 0) * damp_m) >> HOLD_FRACTION);
+                    size_t keep_b = one_q > alpha ? one_q - alpha : 0;
+                    for (size_t p = 0; p < np; p++)
+                        if (!ban[p]) gc_w[p] = (ResWide)keep_b * p_base[p] + (ResWide)alpha * p0[p];
+                    gc_shift_lim(gc_w, np);
+                }
+            }
+            (void)gc_mul_chart(gc_w, p_base, p0, r->p_glob_first, np, r->sc_cw, damp_m, NONE);
+        }
     }
     res_apportion_live(gc_w, p_base, np, W, p_low, true);
 

@@ -4133,6 +4133,35 @@ void simplex_laid_probe(Simplex *s, size_t n_fibers, size_t stride, size_t *act,
     o->stage_at = o->stage_e = o->stage_f = 0;
 }
 
+size_t simplex_laid_probe_drive(Simplex *s, size_t place, size_t *drive_out, size_t cap) {
+    if (!s || !s->laid.card || !s->n_ports) return 0;
+    size_t np = s->n_ports;
+    if (!drive_out || cap < np) return np;
+    Laid *L = &s->laid;
+    MomentOps *o = &L->o;
+    grow_drain(s);
+    size_t al = 0, stride = o->cap ? o->cap : 1;
+    size_t *p_act = nought(stride, sizeof *p_act);
+    if (place < L->places) {
+        size_t p_off = product(place, sizeof(size_t), "probe alen");
+        card_get(L->card, &al, o->alen + p_off, words(1));
+        if (al > stride) al = stride;
+        if (al) card_get(L->card, p_act, o->act + product(product(place, stride, "probe place"), sizeof(size_t), "probe act"), words(al));
+    }
+    size_t *act = nought(product(np, stride, "probe drive act"), sizeof *act);
+    size_t *meta = nought(np << 1 << 1, sizeof *meta);
+    size_t *out = nought(product(np, (1 << 1 << 1) + 1, "probe drive out"), sizeof *out);
+    for (size_t p = 0; p < np; p++) {
+        if (al) memcpy(act + p * stride, p_act, al * sizeof *act);
+        meta[(p << 1 << 1)] = al, meta[(p << 1 << 1) + 1] = p;
+        meta[(p << 1 << 1) + (1 << 1)] = 0, meta[(p << 1 << 1) + (1 << 1) + 1] = 0;
+    }
+    simplex_laid_probe(s, np, stride, act, meta, out);
+    for (size_t p = 0; p < np; p++) drive_out[p] = out[p * ((1 << 1 << 1) + 1) + 1];
+    free(p_act), free(act), free(meta), free(out);
+    return np;
+}
+
 /* ---- writing card hook (retired simplex.card.c: CPU path only) --------------------------------------------------------- */
 
 void simplex_write_on(Simplex *s, Card *card) {

@@ -19,6 +19,7 @@ typedef struct {
     size_t cycle_pos;  /* edge index within chiral cycle */
     size_t cycle_len;  /* cycle order (2 = pair exchange, 3 = chiral 3-cycle, ...) */
     size_t condensed;  /* DtN Schur boundary constraints condensed from closed sub-frames */
+    size_t ev_lower_q16, ev_upper_q16, ev_hits, ev_misses; /* [L(H), U(H)] competing belief interval */
     bool resolved;     /* true once discharged by matching directed return + rest */
 } ChiralPin;
 
@@ -506,6 +507,10 @@ static void pin_sync_relational(PinStack *ps, const Athena *a, size_t last_sym, 
                 if (b_pre && !a_pre) b->cue_b = true, b->cue_known = true;
                 else if (a_pre && !b_pre) b->cue_b = false, b->cue_known = true;
                 bool matched_return = (a_pre && b_post) || (b_pre && a_post);
+                p->ev_hits++;
+                size_t den_ev = p->ev_hits + p->ev_misses + 1;
+                p->ev_lower_q16 = (size_t)(((PinWide)p->ev_hits << HOLD_FRACTION) / den_ev);
+                if (p->ev_lower_q16 > p->ev_upper_q16) p->ev_lower_q16 = p->ev_upper_q16;
                 if (matched_return && closed) {
                     p->resolved = true;
                     pin_condense_close(b, 1 + p->condensed, p->cycle_id);
@@ -546,7 +551,7 @@ static void pin_sync_relational(PinStack *ps, const Athena *a, size_t last_sym, 
                     b->pins = room_for(b->pins, &b->pins_cap, b->n_pins + 1, sizeof *b->pins);
                     size_t cr = pin_pair_lookup(r->op_close_map, r->n_op_close, close_u);
                     size_t idx = b->n_pins++;
-                    b->pins[idx] = (ChiralPin){NONE, close_u, cr, ent_a, cue_u, 0, 0, 1 + 1, 0, false};
+                    b->pins[idx] = (ChiralPin){NONE, close_u, cr, ent_a, cue_u, 0, 0, 1 + 1, 0, pin_one() >> 1, pin_one(), 1, 0, false};
                     pin_try_link_chiral3(b, idx);
                 }
             }
@@ -567,10 +572,25 @@ static void pin_sync_relational(PinStack *ps, const Athena *a, size_t last_sym, 
             b->pins = room_for(b->pins, &b->pins_cap, b->n_pins + 1, sizeof *b->pins);
             size_t cr = pin_pair_lookup(r->op_close_map, r->n_op_close, exp_cl);
             size_t idx = b->n_pins++;
-            b->pins[idx] = (ChiralPin){open_op, exp_cl, cr, ent_a, ent_b, 0, 0, 1 + 1, 0, false};
+            b->pins[idx] = (ChiralPin){open_op, exp_cl, cr, ent_a, ent_b, 0, 0, 1 + 1, 0, pin_one() >> 1, pin_one(), 1, 0, false};
             pin_try_link_chiral3(b, idx);
         }
     }
+        if (closed && !matched_close) {
+            for (size_t k = 0; k < b->n_pins; k++) {
+                ChiralPin *p = &b->pins[k];
+                if (p->resolved) continue;
+                bool touched = false;
+                for (size_t i = c0; i < c1 && !touched; i++)
+                    touched = ep[i] == p->ent_a || ep[i] == p->ent_b || (p->close_op != NONE && ep[i] == p->close_op);
+                if (touched) p->ev_hits++;
+                else p->ev_misses++;
+                size_t den_ev = p->ev_hits + p->ev_misses + 1;
+                p->ev_upper_q16 = (size_t)(((PinWide)(p->ev_hits + 1) << HOLD_FRACTION) / den_ev);
+                p->ev_lower_q16 = (size_t)(((PinWide)p->ev_hits << HOLD_FRACTION) / den_ev);
+                if (p->ev_lower_q16 > p->ev_upper_q16) p->ev_lower_q16 = p->ev_upper_q16;
+            }
+        }
     } /* end clause walk */
 
     /* Compact resolved pins only when all members of their cycle_id are resolved (preserving closed cycles!). */
@@ -864,20 +884,26 @@ bool pin_stack_apply_drive(const PinStack *ps, const Athena *a, size_t *drive, s
     if (!post_rest)
         while (c0 > 0 && !pin_unit_ends_rest(a, r->ep_units[c0 - 1])) c0--;
     const ChiralPin *ob = NULL;
-    size_t cue_u = NONE, ret_u = NONE;
+    size_t cue_u = NONE, ret_u = NONE, best_lo = 0, best_w = SIZE_MAX;
     for (size_t pass = 0; pass < (1 + 1) && !ob; pass++) {
-        for (size_t k = 0; k < b->n_pins && !ob; k++) {
-            if (b->pins[k].resolved) continue;
-            if (!pass && b->pins[k].close_op != NONE) {
+        for (size_t k = 0; k < b->n_pins; k++) {
+            const ChiralPin *pk = &b->pins[k];
+            if (pk->resolved) continue;
+            if (!pass && pk->close_op != NONE) {
                 bool op_seen = false;
                 for (size_t i = c0; i < r->ep_len; i++)
-                    if (r->ep_units[i] == b->pins[k].close_op) { op_seen = true; break; }
+                    if (r->ep_units[i] == pk->close_op) { op_seen = true; break; }
                 if (!op_seen) continue;
             }
+            size_t cu = NONE, ru = NONE;
             for (size_t i = c0; i < r->ep_len; i++) {
-                if (r->ep_units[i] == b->pins[k].ent_b) { ob = &b->pins[k], cue_u = ob->ent_b, ret_u = ob->ent_a; break; }
-                if (r->ep_units[i] == b->pins[k].ent_a) { ob = &b->pins[k], cue_u = ob->ent_a, ret_u = ob->ent_b; break; }
+                if (r->ep_units[i] == pk->ent_b) { cu = pk->ent_b, ru = pk->ent_a; break; }
+                if (r->ep_units[i] == pk->ent_a) { cu = pk->ent_a, ru = pk->ent_b; break; }
             }
+            if (cu == NONE) continue;
+            size_t w_iv = pk->ev_upper_q16 >= pk->ev_lower_q16 ? pk->ev_upper_q16 - pk->ev_lower_q16 : SIZE_MAX;
+            if (!ob || pk->ev_lower_q16 > best_lo || (pk->ev_lower_q16 == best_lo && w_iv < best_w))
+                ob = pk, cue_u = cu, ret_u = ru, best_lo = pk->ev_lower_q16, best_w = w_iv;
         }
     }
     if (!ob) {
@@ -885,7 +911,8 @@ bool pin_stack_apply_drive(const PinStack *ps, const Athena *a, size_t *drive, s
         for (size_t k = 0; k < b->n_pins; k++) {
             if (b->pins[k].resolved) continue;
             if (best_k == NONE ||
-                (b->pins[k].cycle_id && (!b->pins[best_k].cycle_id || b->pins[k].cycle_pos < b->pins[best_k].cycle_pos)))
+                (b->pins[k].cycle_id && (!b->pins[best_k].cycle_id || b->pins[k].cycle_pos < b->pins[best_k].cycle_pos)) ||
+                (!b->pins[k].cycle_id && !b->pins[best_k].cycle_id && b->pins[k].ev_lower_q16 > b->pins[best_k].ev_lower_q16))
                 best_k = k;
         }
         if (best_k == NONE) return false;

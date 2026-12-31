@@ -148,6 +148,7 @@ typedef struct {
 
     /* Telemetry, Closed-Mode Macro Pins & Runtime Chords/Anchors + Unified RelFrame */
     size_t *pin_macro, pin_macro_n, pin_macro_cap, poison_run, poison_events;
+    size_t inh_loss_q16, fresh_loss_q16;
     size_t interf_pos_q16, interf_neg_q16, cancel_ports;
     ResMillman millman[MILL_PAIRS];
     size_t gamma_turn_q16, last_h_meet_q16;

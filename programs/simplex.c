@@ -540,6 +540,9 @@ static void check_surprise_divide_and_condense(Card *card) {
     size_t min_target = c_min.n_v - 1, dis_c = simplex_condense(&c_cpu, 0), dis_g = simplex_condense(&c_gpu, 0);
     (void)simplex_condense(&c_min, min_target);
     if (c_min.n_v < min_target || !dis_c || dis_c != dis_g) refuse("condense min_keep or CPU/GPU mismatch");
+    size_t pd_c[32] = {0}, pd_g[32] = {0};
+    size_t np_c = simplex_probe_drive(&c_cpu, pd_c, 32), np_g = simplex_laid_probe_drive(&c_gpu, c_gpu.here, pd_g, 32);
+    if (!np_c || np_c > 32 || np_c != np_g || memcmp(pd_c, pd_g, np_c * sizeof *pd_c)) refuse("laid probe drive CPU/GPU mismatch");
     simplex_lay(&c_gpu, NULL), same_graph(&c_cpu, &c_gpu);
     size_t ab[2] = {'a', 'b'}, cb[2] = {'c', 'b'}, db[2] = {'d', 'b'};
     if (simplex_context(&c_cpu, ab, 2) == NONE || simplex_context(&c_cpu, cb, 2) != NONE || simplex_context(&c_cpu, db, 2) != NONE)
