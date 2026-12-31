@@ -1032,9 +1032,7 @@ size_t holarchy_unit_delim(const Holarchy *h, size_t unit) {
 }
 void holarchy_scope_free(ScopeTable *st) {
     if (!st) return;
-    free(st->portals);
-    memset(st, 0, sizeof *st);
-    st->last_portal_idx = NONE;
+    free(st->frames), free(st->portals), memset(st, 0, sizeof *st), st->last_portal_idx = NONE;
 }
 
 size_t holarchy_scope_current_id(const Holarchy *h) {
@@ -1132,7 +1130,7 @@ static void scope_buf_push(ScopeTable *st, size_t sym) {
             if (st->frames[j].open_pos > 0) {
                 st->frames[wk] = st->frames[j];
                 st->frames[wk++].open_pos--;
-            }
+            } else st->schur_resid_len += st->frames[j].interior_len;
         st->depth = wk;
     }
     st->buf[st->len++] = sym;
@@ -1217,23 +1215,11 @@ static bool scope_table_step(Holarchy *h, size_t u, size_t cid, size_t K,
     }
     size_t dr = holarchy_unit_delim(h, u);
     if (dr & 1) {
-        size_t let = dr >> 1;
-        if (st->depth < SCOPE_MAX_FRAMES) {
-            size_t parent_id = st->depth ? st->frames[st->depth - 1].scope_id : 0;
-            if (!st->next_scope_id) st->next_scope_id = 1;
-            st->frames[st->depth++] = (ScopeFrame){
-                .scope_id = st->next_scope_id++,
-                .parent_id = parent_id,
-                .open_pos = st->len,
-                .open_let = let,
-                .open_cid = cid,
-                .dom_cid = cid,
-                .interior_len = 0,
-                .export_kind = 0
-            };
-        }
-        scope_buf_push(st, cid);
-        *out_sym = cid;
+        size_t let = dr >> 1, parent_id = st->depth ? st->frames[st->depth - 1].scope_id : 0;
+        if (!st->next_scope_id) st->next_scope_id = 1;
+        st->frames = room_for(st->frames, &st->frames_cap, st->depth + 1, sizeof *st->frames);
+        st->frames[st->depth++] = (ScopeFrame){st->next_scope_id++, parent_id, st->len, let, cid, cid, 0, 0};
+        scope_buf_push(st, cid), *out_sym = cid;
         return false;
     }
     if (dr) {
@@ -1245,16 +1231,16 @@ static bool scope_table_step(Holarchy *h, size_t u, size_t cid, size_t K,
             size_t retired = 0, exp_kind = closed.export_kind;
             size_t promoted = rel_frame_close_scope(&h->res.frame, closed.scope_id, parent_id, j,
                                                     &retired, &exp_kind);
-            if (mutate) {
-                st->obs_closes++;
-                st->obs_exports_promoted += promoted;
-                st->obs_slots_retired += retired;
-            }
+            if (mutate) st->obs_closes++, st->obs_exports_promoted += promoted, st->obs_slots_retired += retired, st->schur_resid_len += closed.interior_len;
             size_t len_band = closed.interior_len <= (1 << 1) ? 0
                             : closed.interior_len <= CHAR_BIT ? 1 : (1 << 1);
             size_t pidx = scope_portal_intern(st, K, let, cid, len_band, exp_kind, closed.dom_cid, mutate);
             if (mutate && pidx < st->n_portals) st->portals[pidx].obs++;
             st->depth = j, st->len = closed.open_pos;
+            if (st->frames_cap > (CHAR_BIT << 1) && (st->depth << 1) < st->frames_cap) {
+                size_t keep = st->depth > (CHAR_BIT << 1) ? st->depth : (CHAR_BIT << 1);
+                st->frames = resized(st->frames, keep, sizeof *st->frames), st->frames_cap = keep;
+            }
             size_t portal_sym = K + pidx;
             scope_buf_push(st, portal_sym);
             st->last_portal_idx = pidx, st->audit_pending = true;
@@ -3740,7 +3726,7 @@ void holarchy_scope_io(Io *io, Holarchy *h) {
     if (!io->out) holarchy_scope_free(st);
     size_t *w[] = {&st->n_portals, &st->next_scope_id, &st->obs_closes, &st->obs_exports_promoted,
                    &st->obs_slots_retired, &st->obs_mp_violations, &st->obs_defect_sum_q16,
-                   &st->obs_refine_splits, &st->obs_backoffs};
+                   &st->obs_refine_splits, &st->obs_backoffs, &st->schur_resid_len};
     for (size_t i = 0; i < sizeof w / sizeof *w; i++) io_size(io, w[i]);
     if (st->n_portals) {
         if (!io->out) st->portals = nought(st->n_portals, sizeof *st->portals), st->portals_cap = st->n_portals;

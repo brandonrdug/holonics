@@ -411,24 +411,23 @@ bool athena_economy_step(Athena *a) {
     return compacted;
 }
 
+typedef struct { size_t chord_skips, dark_wakes, absence_breaks; } FpPrepAcc;
 typedef struct {
     const unsigned char *buf;
     const size_t *active_lanes;
-    size_t *lane_pos, *place, *sym;
+    size_t *lane_pos, *place, *sym, n_acc;
     const bool *lane_binary, *rest_tbl;
     const ShapeEngine *shape;
     bool *lane_digit, *lane_arith, *chord_mask, *prose_mask;
     CondensedChord *chords;
-    struct {
-        size_t chord_skips, dark_wakes, absence_breaks;
-    } acc[SPAN_PLACES];
+    FpPrepAcc *acc;
 } FpPrepCtx;
 
 static void chord_close_run(CondensedChord *ch, size_t *absence_breaks);
 
 static void fp_prep_part(void *ctx, size_t core, size_t from, size_t to) {
     FpPrepCtx *p = ctx;
-    size_t c_id = core < SPAN_PLACES ? core : 0;
+    size_t c_id = core < p->n_acc ? core : 0;
     size_t csk = 0, dkw = 0, abk = 0;
     for (size_t i = from; i < to; i++) {
         size_t k = p->active_lanes[i];
@@ -451,17 +450,18 @@ static void fp_prep_part(void *ctx, size_t core, size_t from, size_t to) {
 }
 
 typedef struct {
+    unsigned __int128 h_sum, h_sq;
+    size_t spent, counted, absence_breaks, drift_wakes, dark_wakes;
+    CartoMobility mob;
+} FpPostAcc;
+typedef struct {
     const Holarchy *h;
     const size_t *place, *sym;
     const bool *sep_tbl, *lane_binary;
     CondensedChord *chords;
-    size_t wave0, lg_w0, hi_thr, w_bits, W;
+    size_t wave0, lg_w0, hi_thr, w_bits, W, n_acc;
     bool half_done;
-    struct {
-        unsigned __int128 h_sum, h_sq;
-        size_t spent, counted, absence_breaks, drift_wakes, dark_wakes;
-        CartoMobility mob;
-    } acc[SPAN_PLACES];
+    FpPostAcc *acc;
 } FpPostCtx;
 
 static void chord_close_run(CondensedChord *ch, size_t *absence_breaks) {
@@ -488,7 +488,7 @@ static void fp_post_part(void *ctx, size_t core, size_t from, size_t to) {
     FpPostCtx *p = ctx;
     const Holarchy *h = p->h;
     const Heard *out = h->lv[0].out;
-    size_t c_id = core < SPAN_PLACES ? core : 0;
+    size_t c_id = core < p->n_acc ? core : 0;
     size_t last_fl = 0, last_lg_fl = 0;
     unsigned __int128 h_sum = 0, h_sq = 0;
     size_t spent = 0, counted = 0, abk = 0, dwk = 0, dkw = 0;
@@ -665,7 +665,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     port_codec_segment(buf, bulk, &ccfg, &hs.cspans);
     size_t work_bytes = hs.cspans.symbolic_bytes + hs.cspans.binary_bytes;
     size_t deep = hold_places(hold_sum(a->st.heard, work_bytes ? work_bytes : 1, "what she has heard"));
-    size_t min_ep = hold_product(deep, deep, "a share");
+    size_t min_ep = hold_product(hold_product(deep, deep, "a share"), deep, "a seam");
     size_t used_est = min_ep ? work_bytes / min_ep : places;
     used_est = used_est < places ? (used_est ? used_est : 1) : places;
     size_t target_len = used_est ? work_bytes / (used_est << 1) : work_bytes;
@@ -676,7 +676,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     FiberEpisodeSpan *eps = fiber_pool_index_codec(buf, bulk, &hs.cspans, a->line, target_len, FP_WARP, &n_eps);
     bool defer_eye = sight && hs.cspans.sensory_bytes > 0 && n_eps > 0;
     athena_hear_begin(a, &hs, buf, bulk, work_bytes, defer_eye, true, false);
-    size_t used = hs.used;
+    size_t used = hs.used < used_est ? hs.used : used_est;
 
     if (!n_eps) {
         free(eps);
@@ -686,6 +686,12 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     }
 
     size_t active_cap = used < n_eps ? used : n_eps;
+    if (a->budget && active_cap && active_cap < places) {
+        size_t share = (a->budget / active_cap) >> FP_THREE, deep_b = hold_places(a->budget);
+        size_t cap_l = hold_product(deep_b, deep_b, "lend cap");
+        size_t win = (share < cap_l ? share : cap_l) << FP_TWO;
+        if (win > h->hold.window) h->hold.window = win;
+    }
     size_t *lane_start = nought(places, sizeof *lane_start);
     size_t *lane_pos = nought(places, sizeof *lane_pos);
     size_t *lane_end = nought(places, sizeof *lane_end);
@@ -742,9 +748,10 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     size_t mean_r = FP_FOUR, target_active = active_cap;
     size_t cur_ac_q16 = 0, cur_lc_q16 = 0, cur_slot = 0, prev_slot = NONE;
 
-    size_t t = 0, bytes_done = 0;
-    size_t progress_step = (est_moments >> FP_FOUR) + 1;
-    size_t n_cores = crew_size(a->crew);
+    size_t t = 0, bytes_done = 0, progress_step = (est_moments >> FP_FOUR) + 1;
+    size_t n_cores = crew_size(a->crew) ? crew_size(a->crew) : 1;
+    FpPrepAcc *prep_acc = nought(n_cores, sizeof *prep_acc);
+    FpPostAcc *post_acc = nought(n_cores, sizeof *post_acc);
     while (live_count) {
         if (active_dirty) {
             size_t am = 0;
@@ -759,11 +766,11 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
             rest_tbl[b] = is_r;
             sep_tbl[b] = is_r || (h->n_cut0 && b < h->n_cut0 && h->cut0[b] == CUT_SEP);
         }
-        bool par_fp = n_cores > 1 && n_cores <= SPAN_PLACES && m >= (SPAN_PLACES << FP_TWO);
+        bool par_fp = n_cores > 1 && m >= (SPAN_PLACES << FP_TWO);
         FpPrepCtx fpr = {
             .buf = buf, .active_lanes = active_lanes, .lane_pos = lane_pos, .place = place, .sym = sym,
-            .lane_binary = lane_binary, .rest_tbl = rest_tbl, .shape = &a->shape, .lane_digit = lane_digit, .lane_arith = lane_arith,
-            .chord_mask = chord_mask, .prose_mask = prose_mask, .chords = chords
+            .n_acc = n_cores, .lane_binary = lane_binary, .rest_tbl = rest_tbl, .shape = &a->shape, .lane_digit = lane_digit,
+            .lane_arith = lane_arith, .chord_mask = chord_mask, .prose_mask = prose_mask, .chords = chords, .acc = prep_acc
         };
         if (par_fp) crew_run(a->crew, m, fp_prep_part, &fpr);
         else fp_prep_part(&fpr, 0, 0, m);
@@ -809,10 +816,11 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
         bool half_done = bytes_done >= (work_bytes >> 1);
         unsigned __int128 h_sum = 0, h_sq = 0;
         if (sym_m) {
+            memset(post_acc, 0, n_cores * sizeof *post_acc);
             FpPostCtx fpp = {
                 .h = h, .place = place, .sym = sym, .sep_tbl = sep_tbl, .lane_binary = lane_binary,
                 .chords = chords, .wave0 = wave0, .lg_w0 = lg_w0, .hi_thr = hi_thr,
-                .w_bits = w_bits, .W = W, .half_done = half_done
+                .w_bits = w_bits, .W = W, .n_acc = n_cores, .half_done = half_done, .acc = post_acc
             };
             if (par_fp) crew_run(a->crew, sym_m, fp_post_part, &fpp);
             else fp_post_part(&fpp, 0, 0, sym_m);
@@ -985,7 +993,7 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
         if (I_coh_n > 1) {
             if (!cur_lc_q16) athena_sqrt_allocation(I_coh, I_coh_n, hold_product(I_coh_n, mean_r, "stream sqrt B"), r_alloc, &cur_ac_q16, &cur_lc_q16);
             if (cur_lc_q16 > cur_ac_q16 && cur_lc_q16) stats_out->adaptive_save_pm = (size_t)(((unsigned __int128)(cur_lc_q16 - cur_ac_q16) * mil) / cur_lc_q16); } }
-    free(r_alloc), free(I_coh); }
+    free(prep_acc), free(post_acc), free(r_alloc), free(I_coh); }
 
 /* ---- Learned Rest Predicate ----------------------------------------------------------------------------------------------- */
 
@@ -1159,7 +1167,8 @@ typedef struct {
     RelFrame frame;
     bool anchor_last_valid;
     size_t scope_buf[SCOPE_BUF_CAP], scope_len, scope_depth, scope_next_id, scope_last_pidx;
-    ScopeFrame scope_frames[SCOPE_MAX_FRAMES];
+    ScopeFrame *scope_frames;
+    size_t scope_frames_cap;
     ScopePortal *scope_portals;
     size_t scope_n_portals, scope_portals_cap;
     bool scope_audit_pending;
@@ -1282,12 +1291,12 @@ static void athena_snap_save(AthenaRolloutSnap *sn, const Athena *a, const PinSt
     memcpy(sn->anchors, r->anchors, sizeof sn->anchors);
     memcpy(sn->anchor_cnt, r->anchor_cnt, sizeof sn->anchor_cnt);
     memcpy(sn->anchor_next, r->anchor_next, sizeof sn->anchor_next);
-    sn->frame = r->frame;
+    rel_frame_copy(&sn->frame, &r->frame);
     const ScopeTable *st = &h->scope_tab;
     sn->scope_len = st->len, sn->scope_depth = st->depth, sn->scope_next_id = st->next_scope_id;
     sn->scope_last_pidx = st->last_portal_idx, sn->scope_audit_pending = st->audit_pending;
     if (st->len) memcpy(sn->scope_buf, st->buf, st->len * sizeof *sn->scope_buf);
-    if (st->depth) memcpy(sn->scope_frames, st->frames, st->depth * sizeof *sn->scope_frames);
+    if (st->depth) buf_snap_copy((void **)&sn->scope_frames, &sn->scope_frames_cap, st->frames, st->depth, sizeof *sn->scope_frames);
     sn->scope_n_portals = st->n_portals;
     if (st->n_portals) buf_snap_copy((void **)&sn->scope_portals, &sn->scope_portals_cap, st->portals, st->n_portals, sizeof *sn->scope_portals);
     sn->q_ctx_len = h->q_ctx_len;
@@ -1351,12 +1360,12 @@ static void athena_snap_load(AthenaRolloutSnap *sn, Athena *a, PinStack *ps) {
     memcpy(r->anchors, sn->anchors, sizeof r->anchors);
     memcpy(r->anchor_cnt, sn->anchor_cnt, sizeof r->anchor_cnt);
     memcpy(r->anchor_next, sn->anchor_next, sizeof r->anchor_next);
-    r->frame = sn->frame;
+    rel_frame_copy(&r->frame, &sn->frame);
     ScopeTable *st = &h->scope_tab;
     st->len = sn->scope_len, st->depth = sn->scope_depth, st->next_scope_id = sn->scope_next_id;
     st->last_portal_idx = sn->scope_last_pidx, st->audit_pending = sn->scope_audit_pending;
     if (sn->scope_len) memcpy(st->buf, sn->scope_buf, sn->scope_len * sizeof *st->buf);
-    if (sn->scope_depth) memcpy(st->frames, sn->scope_frames, sn->scope_depth * sizeof *st->frames);
+    if (sn->scope_depth) buf_snap_copy((void **)&st->frames, &st->frames_cap, sn->scope_frames, sn->scope_depth, sizeof *st->frames);
     st->n_portals = sn->scope_n_portals;
     if (sn->scope_n_portals) buf_snap_copy((void **)&st->portals, &st->portals_cap, sn->scope_portals, sn->scope_n_portals, sizeof *st->portals);
     h->q_ctx_len = sn->q_ctx_len;
@@ -1389,7 +1398,7 @@ static void athena_snap_load(AthenaRolloutSnap *sn, Athena *a, PinStack *ps) {
 static void athena_snap_free(AthenaRolloutSnap *sn) {
     for (size_t k = 0; k < sn->n_lv; k++) wave_snap_free(&sn->lv[k]);
     free(sn->lv), free(sn->lv_run), wave_snap_free(&sn->coset_w), wave_snap_free(&sn->scope_w);
-    free(sn->scope_portals);
+    free(sn->scope_frames), free(sn->scope_portals), rel_frame_free(&sn->frame);
     free(sn->mu_unit), free(sn->mu_prompt), free(sn->mu_macro), free(sn->mu_macro_prompt), free(sn->pin_macro);
     free(sn->ep_units), free(sn->lend_at), free(sn->cs_word), free(sn->st_line);
     free(sn->reg.text);

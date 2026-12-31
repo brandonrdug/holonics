@@ -60,7 +60,7 @@ for _op, _sym in EXPECTED_INFIX_OPS.items():
         raise RuntimeError(f"infix op mismatch for {_op}: got {CBP.op_infix_sym(_op)!r}, expected {_sym!r}")
 
 DEFAULT_SIZES = "8K,32K,128K,512K,2M,8M,16M"
-PERSIST_LAGS: Tuple[int, ...] = (1, 3, 7, 15, 31, 63)
+PERSIST_LAGS: Tuple[int, ...] = (1, 3, 7, 15, 31, 63, 255)
 CANDIDATE_ABLATIONS: Tuple[str, ...] = (
     "no-lv2",
     "no-scope",
@@ -415,56 +415,79 @@ def build_track_c_bytes(target: int, elf_blob: bytes, regime: str = "contiguous"
 # Track (d): 2x repeated 8x8 sensory waves & glyphs framed for PortCodec/Rings/Membrane
 # ---------------------------------------------------------------------------
 
-GLYPH_SPECS: Tuple[Tuple[str, bytes], ...] = (
-    ("box", b"B"),
-    ("bar", b"I"),
-    ("diag", b"D"),
-    ("cross", b"X"),
-    ("wave_tri", b"T"),
-    ("wave_sq", b"S"),
+# 4 macro-families x 2 variants (8 distinct 4-letter names, 8 unique first letters, zero Track a/b/c collisions).
+GLYPH_SPECS: Tuple[Tuple[str, bytes, str], ...] = (
+    ("quad", b"Q", "fam0"),
+    ("cube", b"C", "fam0"),
+    ("slab", b"S", "fam1"),
+    ("post", b"P", "fam1"),
+    ("diag", b"D", "fam2"),
+    ("ramp", b"R", "fam2"),
+    ("wave", b"W", "fam3"),
+    ("blip", b"B", "fam3"),
 )
+GLYPH_FAMILY: Dict[str, str] = {name: fam for name, _, fam in GLYPH_SPECS}
 FOIL_MAP: Dict[str, str] = {
-    "box": "cross",
-    "bar": "diag",
-    "diag": "bar",
-    "cross": "box",
-    "wave_tri": "wave_sq",
-    "wave_sq": "wave_tri",
+    "quad": "diag",
+    "cube": "ramp",
+    "slab": "wave",
+    "post": "blip",
+    "diag": "quad",
+    "ramp": "cube",
+    "wave": "slab",
+    "blip": "post",
+}
+# Pure-symbolic macro-family framing clauses attached to `label` (never inside eval prompt!)
+# using distinct structural signatures visible to CosetAtlas `0..mod_base` (non-circular CKNNA).
+_FAM_SUFFIX: Dict[str, bytes] = {
+    "fam0": b" ring\n",
+    "fam1": b" pole\n",
+    "fam2": b" axis\n",
+    "fam3": b" tide\n",
 }
 
 
 def make_sensory_64(kind: str, phase: int) -> bytes:
     """Produce a 64-byte 8x8 native sensory turn with values strictly in [0..7] and >=2 distinct values."""
     vals = bytearray(64)
-    shift = phase % 3
-    if kind == "box":
+    shift = phase % 2
+    if kind == "quad":
         for r in range(8):
             for c in range(8):
                 on = 1 <= r <= 6 and 1 <= c <= 6 and (r in (1, 6) or c in (1, 6))
-                vals[r * 8 + c] = 5 if on else (1 if ((r + c + phase) % 19 == 0) else 0)
-    elif kind == "bar":
-        col = 2 + (phase % 3)
+                vals[r * 8 + c] = 5 if on else 0
+    elif kind == "cube":
         for r in range(8):
             for c in range(8):
-                vals[r * 8 + c] = 6 if (c == col or c == col + 1) and 1 <= r <= 6 else 0
+                on = 1 <= r <= 6 and 1 <= c <= 6 and not (3 <= r <= 4 and 3 <= c <= 4)
+                vals[r * 8 + c] = 5 if on else (1 if (r == 0 and c == shift) else 0)
+    elif kind == "slab":
+        col = 3
+        for r in range(8):
+            for c in range(8):
+                vals[r * 8 + c] = 6 if (c == col or c == col + 1) and 1 <= r <= 6 else (1 if (r == 0 and c == shift) else 0)
+    elif kind == "post":
+        col = 2
+        for r in range(8):
+            for c in range(8):
+                vals[r * 8 + c] = 6 if (col <= c <= col + 2) and 1 <= r <= 6 else (1 if (r == 7 and c == shift) else 0)
     elif kind == "diag":
         for r in range(8):
             for c in range(8):
-                vals[r * 8 + c] = 4 if abs(r - c) <= shift % 2 else 0
-    elif kind == "cross":
-        mid = 3 + (phase % 2)
+                vals[r * 8 + c] = 4 if r == c else (1 if (r == 7 and c == shift) else 0)
+    elif kind == "ramp":
         for r in range(8):
             for c in range(8):
-                vals[r * 8 + c] = 7 if (r == mid or c == mid) else 0
-    elif kind == "wave_tri":
-        period = 8 + 4 * (phase % 3)
+                vals[r * 8 + c] = 4 if 0 <= (c - r) <= 1 else 0
+    elif kind == "wave":
+        period = 8 + 4 * shift
         for i in range(64):
-            t = (i + phase * 3) % period
+            t = (i + phase * 2) % period
             half = period // 2
             v = t if t < half else (period - t)
-            vals[i] = min(7, (v * 7) // max(1, half))
-    elif kind == "wave_sq":
-        period = 8 + 4 * (phase % 2)
+            vals[i] = 6 if v * 3 >= half * 2 else (4 if v * 3 >= half else 1)
+    elif kind == "blip":
+        period = 8 + 4 * shift
         for i in range(64):
             vals[i] = 6 if ((i + phase * 2) % period) < (period // 2) else 1
     else:
@@ -477,24 +500,28 @@ def sensory_record(kind: str, tag: bytes, phase: int, label_override: Optional[s
 
     Repeating the 64-byte raster twice inside symmetric `tag ... tag\\n` locks Rings onto period=8,
     turn=64 (`T = 8 >= 4`), waking both `rings_frames` and `membrane` episodes/protos/words while
-    keeping true sensory `pixel_ports == 0` in L0.
+    keeping true sensory `pixel_ports == 0` in L0. Macro-family suffix follows `label` (never in eval).
     """
     label = label_override if label_override is not None else kind
     payload = make_sensory_64(kind, phase)
-    return tag + payload + payload + tag + b"\n" + f"kind={label}\n".encode("ascii")
+    suf = _FAM_SUFFIX[GLYPH_FAMILY[label]]
+    return tag + payload + payload + tag + b"\n" + f"kind={label}".encode("ascii") + suf
 
 
 def build_track_d_records(target: int, shuffle_labels: bool = False) -> List[bytes]:
-    """Emit whole symmetrically-framed 2x8x8 sensory records fitting within `target` bytes."""
+    """Emit whole symmetrically-framed 2x8x8 sensory records fitting within `target` bytes.
+
+    When `shuffle_labels=True`, applies a deterministic cyclic shift `(idx + 1) % n_spec`
+    preserving exact class balance while breaking 100% of macro-family sibling pairs.
+    """
     recs: List[bytes] = []
     total = 0
     idx = 0
     n_spec = len(GLYPH_SPECS)
     while True:
-        kind, tag = GLYPH_SPECS[idx % n_spec]
+        kind, tag, _ = GLYPH_SPECS[idx % n_spec]
         if shuffle_labels:
-            # Deterministic derangement: never assigns the true label to any frame.
-            lbl, _ = GLYPH_SPECS[(idx + 1 + (idx % (n_spec - 1))) % n_spec]
+            lbl, _, _ = GLYPH_SPECS[(idx + 1) % n_spec]
         else:
             lbl = kind
         rec = sensory_record(kind, tag, idx, label_override=lbl)
@@ -509,8 +536,8 @@ def build_track_d_records(target: int, shuffle_labels: bool = False) -> List[byt
 def build_track_d_eval() -> List[Tuple[bytes, bytes, bytes]]:
     """Return (prompt, true_label, foil_label) triples for sensory grounding & foil gap."""
     evals = []
-    for k in range(12):
-        kind, tag = GLYPH_SPECS[k % len(GLYPH_SPECS)]
+    for k in range(len(GLYPH_SPECS) * 2):
+        kind, tag, _ = GLYPH_SPECS[k % len(GLYPH_SPECS)]
         payload = make_sensory_64(kind, 100 + k)
         pr = tag + payload + payload + tag + b"\nkind="
         evals.append((pr, kind.encode("ascii"), FOIL_MAP[kind].encode("ascii")))
@@ -1844,6 +1871,99 @@ def check_mixed_no_elf(cli: AthenaLabCLI, n_bytes: int, splits: Dict, dyck_tr: L
     }
 
 
+def check_long_record(cli: AthenaLabCLI) -> Dict:
+    """Verify >1024-symbol symbolic and sensory-paired label records survive without truncation."""
+    long_tok = (b"longlbl_" * 140) + b"end"
+    assert len(long_tok) > 1024
+    warmup = b"".join(build_track_d_records(12288))
+    frame = make_sensory_64("quad", 0)
+    sen_rec = b"Q" + frame + frame + b"Q\n" + long_tok + b"\n"
+    sym_rec = (b"alpha beta gamma delta " * 52) + b"tail_marker_z=99\n"
+    assert len(sym_rec) > 1024
+    blob = warmup + (sen_rec * 2) + (sym_rec * 4)
+    with tempfile.TemporaryDirectory(prefix="athena_grok_long_") as root:
+        p = os.path.join(root, "long.bin")
+        sdir = os.path.join(root, "state")
+        with open(p, "wb") as f:
+            f.write(blob)
+        cli.new(sdir)
+        cli.hear(sdir, [p])
+        st = cli.status(sdir)
+        data = open(os.path.join(sdir, "state"), "rb").read()
+        mi = data.find(b"membran4\x00")
+        ci = data.find(b"coset3\x00")
+        mem_verbatim = mi != -1 and ci != -1 and (long_tok in data[mi:ci])
+        rep = cli.say_batch_opts(sdir, [b"tail_marker_z="], beam=0)[0]
+        tail_hit, _ = CBP.score_open_answer(rep, b"99", (b"\n", b" "))
+    return {
+        "long_rec_ok": bool(st["heard_octets"] == len(blob) and mem_verbatim and tail_hit),
+        "long_tok_bytes": len(long_tok),
+        "sym_rec_bytes": len(sym_rec),
+        "mem_verbatim": bool(mem_verbatim),
+        "tail_hit": bool(tail_hit),
+        "heard_octets": st["heard_octets"],
+        "expected_octets": len(blob),
+    }
+
+
+def check_checkpoint_roundtrip(
+    cli: AthenaLabCLI,
+    n_bytes: int,
+    splits: Dict,
+    dyck_tr: List,
+    code_cases: Dict,
+    elf_blob: bytes,
+) -> Dict:
+    """Verify portable save/reload round-trip fidelity across membran4 + coset3 + split hear."""
+    raw, meta = build_mixed_stream(n_bytes, splits, dyck_tr, code_cases, elf_blob, regime="contiguous")
+    meta.pop("sigma1", None)
+    cut = len(raw) // 2
+    while cut < len(raw) and raw[cut : cut + 1] != b"\n":
+        cut += 1
+    if cut < len(raw):
+        cut += 1
+    prompts = [p for p, _ in HELDOUT_GENERATION_PROMPTS] + [p for p, _, _ in build_track_d_eval()[:4]]
+    with tempfile.TemporaryDirectory(prefix="athena_grok_rt_") as root:
+        f1 = os.path.join(root, "p1.bin")
+        f2 = os.path.join(root, "p2.bin")
+        sd = os.path.join(root, "st")
+        sd2 = os.path.join(root, "st_copy")
+        with open(f1, "wb") as f:
+            f.write(raw[:cut])
+        with open(f2, "wb") as f:
+            f.write(raw[cut:])
+        cli.new(sd)
+        cli.hear(sd, [f1])
+        st_mid = cli.status(sd)
+        cli.hear(sd, [f2])
+        st_a = cli.status(sd)
+        reps_a = cli.say_batch_opts(sd, prompts, beam=0)
+        shutil.copytree(sd, sd2)
+        st_b = cli.status(sd2)
+        reps_b = cli.say_batch_opts(sd2, prompts, beam=0)
+        raw_state = open(os.path.join(sd, "state"), "rb").read()
+        has_tags = (b"membran4\x00" in raw_state) and (b"coset3\x00" in raw_state)
+    st_eq = (
+        st_a["lv0_vertices"] == st_b["lv0_vertices"]
+        and st_a["cosets"] == st_b["cosets"]
+        and st_a["cosets_obs"]["mknn_pm"] == st_b["cosets_obs"]["mknn_pm"]
+        and st_a["cosets_obs"]["cknna_pm"] == st_b["cosets_obs"]["cknna_pm"]
+        and st_a["membrane_words"] == st_b["membrane_words"]
+        and st_a["membrane_protos"] == st_b["membrane_protos"]
+        and st_a["membrane_episodes"] == st_b["membrane_episodes"]
+    )
+    rep_eq = reps_a == reps_b
+    return {
+        "roundtrip_ok": bool(has_tags and st_eq and rep_eq and st_mid["heard_octets"] == cut and st_a["heard_octets"] == len(raw)),
+        "has_tags": bool(has_tags),
+        "status_equal": bool(st_eq),
+        "replies_equal": bool(rep_eq),
+        "cosets": st_a["cosets"],
+        "membrane_episodes": st_a["membrane_episodes"],
+        "cknna_pm": st_a["cosets_obs"]["cknna_pm"],
+    }
+
+
 def check_shuffled_label_foil(
     cli: AthenaLabCLI,
     n_bytes: int,
@@ -2291,6 +2411,7 @@ def eval_rung(
         "c3_cut_sr_clean": round(cut_clean, 6),
         "c4_non_abelian_order": round(0.5 * (swap_acc + chiral_acc), 6),
         "c5_role_persist_t63": role_acc_by_lag["t63"],
+        "c5_role_persist_t255": role_acc_by_lag["t255"],
         "c6_state_bytes_ratio": round(state_ratio, 6),
         "c7_portcodec_separation": port_sep_ok,
         "c8_sensory_foil_gap": round(sn_true - sn_foil, 6),
@@ -2613,8 +2734,8 @@ def format_markdown(report: Dict) -> str:
         "",
         "## Ladder Overview",
         "",
-        "| Size | s | mix_px | bin_low | sym/sen/bin | st/N | c1 | c2_50 | s1 | c3 | c4 | t63 | gap | spl30 | f<2^-16 | rings_fr | mem_ep |",
-        "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| Size | s | mix_px | bin_low | sym/sen/bin | st/N | c1 | c2_50 | s1 | c3 | c4 | t63 | t255 | gap | spl30 | f<2^-16 | rings_fr | mem_ep |",
+        "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for r in report["rungs"]:
         st = r["status"]
@@ -2626,7 +2747,7 @@ def format_markdown(report: Dict) -> str:
             f"| {r['size_label']} | {r['elapsed_s']:.2f} | {st['pixel_ports']} | {st['bin_low']} | {sep} "
             f"| {c['c6_state_bytes_ratio']:.2f} | {c['c1_codec_ood_acc']:.2f} | {d['c2_spaced_50q_acc']:.2f} "
             f"| {d['cipher_s1_acc']:.2f} | {c['c3_cut_sr_clean']:.2f} | {c['c4_non_abelian_order']:.2f} "
-            f"| {c['c5_role_persist_t63']:.2f} | {c['c8_sensory_foil_gap']:+.2f} "
+            f"| {c['c5_role_persist_t63']:.2f} | {c['c5_role_persist_t255']:.2f} | {c['c8_sensory_foil_gap']:+.2f} "
             f"| {d['splice_rate_30']:.2f} | {d['forbid_lt_2m16']} | {st['rings_frames']} | {mem['episodes']} |"
         )
     ic = report.get("interleaved_control")
@@ -2730,7 +2851,7 @@ def print_table(report: Dict) -> None:
     print(f"=== grokking_lab {report['version']} regime={report['primary_regime']} ({report['card_mode']}, total {report['elapsed_s']:.2f}s) ===")
     hdr = (
         f"{'size':>5s} {'s':>5s} {'px':>3s} {'sym/sen/bin':>18s} "
-        f"{'st/N':>6s} {'c1':>5s} {'c2_50':>5s} {'s1':>5s} {'c3':>5s} {'c4':>5s} {'t63':>5s} {'spl30':>5s} {'f<16':>5s} {'adj':>3s}"
+        f"{'st/N':>6s} {'c1':>5s} {'c2_50':>5s} {'s1':>5s} {'c3':>5s} {'c4':>5s} {'t63':>5s} {'t255':>5s} {'spl30':>5s} {'f<16':>5s} {'adj':>3s}"
     )
     print(hdr)
     for r in report["rungs"]:
@@ -2742,7 +2863,7 @@ def print_table(report: Dict) -> None:
             f"{r['size_label']:>5s} {r['elapsed_s']:5.2f} {st['pixel_ports']:3d} {sep:>18s} "
             f"{c['c6_state_bytes_ratio']:6.2f} {c['c1_codec_ood_acc']:5.2f} {d['c2_spaced_50q_acc']:5.2f} "
             f"{d['cipher_s1_acc']:5.2f} {c['c3_cut_sr_clean']:5.2f} {c['c4_non_abelian_order']:5.2f} "
-            f"{c['c5_role_persist_t63']:5.2f} {d['splice_rate_30']:5.2f} "
+            f"{c['c5_role_persist_t63']:5.2f} {c['c5_role_persist_t255']:5.2f} {d['splice_rate_30']:5.2f} "
             f"{'Y' if d['forbid_lt_2m16'] else 'N':>5s} {r['stream']['prose_code_adj_count']:3d}"
         )
     print("  -- v4.C / v4.D / v5.1 live observables & beam4 quality --")
@@ -2791,9 +2912,15 @@ def print_table(report: Dict) -> None:
     sf = report.get("shuffled_control")
     if sf:
         print(
-            f"  shuffled_foil({sf['n_bytes']}B): mknn_pm={sf['mknn_pm']} "
+            f"  cyclic_shift_foil({sf['n_bytes']}B): mknn_pm={sf['mknn_pm']} "
             f"cknna_pm={sf['cknna_pm']} sen_acc={sf['sensory_true_acc']:.3f}"
         )
+    lr = report.get("long_record_check")
+    if lr:
+        print(f"  long_rec_ok: {lr['long_rec_ok']} (mem_verbatim={lr['mem_verbatim']} tail_hit={lr['tail_hit']} octets={lr['heard_octets']}/{lr['expected_octets']})")
+    rt = report.get("roundtrip_check")
+    if rt:
+        print(f"  roundtrip_ok: {rt['roundtrip_ok']} (tags={rt['has_tags']} st_eq={rt['status_equal']} rep_eq={rt['replies_equal']} cknna_pm={rt['cknna_pm']})")
     xf = report.get("transfer_probe")
     if xf:
         mk = xf["mean_by_k"]
@@ -2873,19 +3000,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     shuf_foil = None
     xfer = None
     s256_eq = None
+    long_rec = None
+    roundtrip = None
     if not args.skip_controls and size_specs:
         ctrl_bytes = min(128 * 1024, max(n for _, n in size_specs))
         no_elf = check_mixed_no_elf(cli, ctrl_bytes, splits, dyck_tr, code_cases)
         shuf_foil = check_shuffled_label_foil(cli, ctrl_bytes, splits, dyck_tr, code_cases, elf_blob)
         xfer = run_transfer_probe(cli, splits, dyck_tr, code_cases)
         s256_eq = check_s256_equivariance(cli, splits, dyck_tr, code_cases)
+        long_rec = check_long_record(cli)
+        roundtrip = check_checkpoint_roundtrip(cli, ctrl_bytes, splits, dyck_tr, code_cases, elf_blob)
 
     gates_9, gate_transitions_9 = evaluate_9_gates(rungs, sen_iso, no_elf, shuf_foil, xfer)
     detected_abs = sorted({k for r in rungs for k in r["ablations"].keys()})
 
     report = {
         "panel": "grokking_lab",
-        "version": "v5.1",
+        "version": "v5.2",
         "regime_mode": args.regime,
         "primary_regime": primary_regime,
         "binary": cli.binary,
@@ -2901,6 +3032,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "shuffled_control": shuf_foil,
         "transfer_probe": xfer,
         "s256_equivariance": s256_eq,
+        "long_record_check": long_rec,
+        "roundtrip_check": roundtrip,
         "rungs": rungs,
         "interleaved_control": interleaved_ctrl,
         "gates_9": gates_9,

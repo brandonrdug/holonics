@@ -48,6 +48,7 @@ Checked by `tools/obligation_check.py` (BFS from `programs/{athena,panel}.c`). S
 | L39_SPARSE_CHORD_TOWER | WIRED_LIVE | lean/HolonicsResearch/Aeon/Production/SparseChordTower.lean | chord_wake_mismatch_bound | src/athena/fiber_pool.c | athena_hear_stream | check_epoch34 |
 | L40_SMITH_CHART | WIRED_LIVE | lean/HolonicsResearch/Physics/SmithChart.lean | gaussian_smith_exact | src/holarchy/pins.c | smith_cayley_q32 | check_v4 |
 | L41_COHERENT_TRANSPORT | WIRED_LIVE | lean/HolonicsResearch/Physics/CoherentTransport.lean | band_gap_escape_and_duality | src/holarchy/resonance.c | gc_mul_chart | check_v4 |
+| L42_SMOOTH_TOWER_PRECISION | WIRED_LIVE | lean/HolonicsResearch/Physics/SmoothTowerPrecision.lean | encLog2AddTail_sound | src/number/chart.c | chart_log2_add | check_v4 |
 <!-- OBLIGATION_LEAN_END -->
 
 ## 2. C23 Source Organ Registry

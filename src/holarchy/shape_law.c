@@ -919,7 +919,23 @@ static size_t tmpl_subtok(const size_t *buf, size_t len, size_t tok_sep, const b
         out[n] = (ShSpan){st, i - st}, is_sep[n++] = false;
     }
     return n; }
+size_t sh_tmpl_subtok_dyn(const size_t *buf, size_t len, size_t tok_sep, const bool *seps, size_t K, ShSpan **out, bool **is_sep, size_t *cap) {
+    size_t n = 0, i = 0;
+    while (i < len) {
+        while (i < len && buf[i] == tok_sep) i++; if (i == len) break;
+        size_t oc = *cap;
+        *out = room_for(*out, cap, n + 1, sizeof **out);
+        if (*cap != oc) *is_sep = resized(*is_sep, *cap, sizeof **is_sep);
+        if (buf[i] < K && seps[buf[i]]) { (*out)[n] = (ShSpan){i, 1}, (*is_sep)[n++] = true, i++; continue; }
+        size_t st = i; while (i < len && buf[i] != tok_sep && !(buf[i] < K && seps[buf[i]])) i++;
+        (*out)[n] = (ShSpan){st, i - st}, (*is_sep)[n++] = false;
+    }
+    return n; }
 static bool tmpl_atom_eq(const TmplRec *r1, size_t i1, const TmplRec *r2, size_t i2) { return sh_span_eq(r1->bytes + r1->a[i1].off, r1->a[i1].len, r2->bytes + r2->a[i2].off, r2->a[i2].len); }
+static size_t tmpl_inst_len(const TmplBranch *br, const ShSpan *args) {
+    size_t pos = 0;
+    for (size_t k = 0; k < br->n_tail; k++) pos += br->tail[k].kind == TMPL_ARG ? args[br->tail[k].arg_idx].len : br->tail[k].len;
+    return pos; }
 static bool tmpl_instantiate(const TmplBranch *br, const ShSpan *args, const size_t *buf, size_t *out, size_t cap, size_t *out_len) {
     size_t pos = 0;
     for (size_t k = 0; k < br->n_tail; k++) {
@@ -938,12 +954,15 @@ void sh_discover_templates(ShapeEngine *se) {
     for (size_t s = 0; s < b->n_schema; s++) {
         if (b->schema[s].has_law) continue; size_t nr = b->schema[s].n_rec, r0 = nr > (SH_BYTE >> SH_TWO) ? nr - (SH_BYTE >> SH_TWO) : 0;
         for (size_t r = r0; r < nr; r++) {
-            const ShRec *rc = &b->schema[s].rec[r]; size_t na = tmpl_subtok(rc->bytes, rc->bytes_len, b->tok_sep, b->tmpl_sep, K, tmp_a, tmp_s, SH_PLACE_BUF);
-            if (na == NONE || na < SH_FOUR) continue;
-            size_t nl = 0; for (size_t t = 0; t < na; t++) if (tmp_s[t] && rc->bytes[tmp_a[t].off] == b->rec_sep) nl++;
+            const ShRec *rc = &b->schema[s].rec[r]; ShSpan *da = tmp_a; bool *ds = tmp_s; size_t dcap = 0;
+            size_t na = tmpl_subtok(rc->bytes, rc->bytes_len, b->tok_sep, b->tmpl_sep, K, tmp_a, tmp_s, SH_PLACE_BUF);
+            if (na == NONE) da = NULL, ds = NULL, na = sh_tmpl_subtok_dyn(rc->bytes, rc->bytes_len, b->tok_sep, b->tmpl_sep, K, &da, &ds, &dcap);
+            if (na < SH_FOUR) { if (da != tmp_a) free(da), free(ds); continue; }
+            size_t nl = 0; for (size_t t = 0; t < na; t++) if (ds[t] && rc->bytes[da[t].off] == b->rec_sep) nl++;
             pool = room_for(pool, &pcap, npool + 1, sizeof *pool); TmplRec *tr = &pool[npool++];
             *tr = (TmplRec){rc->bytes, rc->bytes_len, na, s, nl, nought(na, sizeof *tr->a), nought(na, sizeof *tr->is_sep)};
-            memcpy(tr->a, tmp_a, na * sizeof *tr->a), memcpy(tr->is_sep, tmp_s, na * sizeof *tr->is_sep);
+            memcpy(tr->a, da, na * sizeof *tr->a), memcpy(tr->is_sep, ds, na * sizeof *tr->is_sep);
+            if (da != tmp_a) free(da), free(ds);
         }
     }
     bool *used = npool ? nought(npool, sizeof *used) : NULL;
@@ -1000,10 +1019,13 @@ void sh_discover_templates(ShapeEngine *se) {
             bool br_ok = npc > 0;
             for (size_t k = 0; k < ng && br_ok; k++) {
                 const TmplRec *rk = &pool[grp[k]]; if (!tmpl_atom_eq(r0, op_idx, rk, op_idx)) continue;
-                op_cnt++; ShSpan args[SH_PLACE_BUF];
+                op_cnt++; ShSpan args_stk[SH_PLACE_BUF], *args = n_args <= SH_PLACE_BUF ? args_stk : nought(n_args, sizeof *args);
                 for (size_t a2 = 0; a2 < n_args; a2++) args[a2] = rk->a[tl.arg_pos[a2]];
-                size_t tst = rk->a[n_pfx - 1].off + rk->a[n_pfx - 1].len, clen = 0;
-                br_ok = tmpl_instantiate(&br, args, rk->bytes, chk_buf, SH_PLACE_BUF, &clen) && sh_span_eq(chk_buf, clen, rk->bytes + tst, rk->bytes_len - tst);
+                size_t tst = rk->a[n_pfx - 1].off + rk->a[n_pfx - 1].len, need = tmpl_inst_len(&br, args), clen = 0;
+                size_t *cb = need <= SH_PLACE_BUF ? chk_buf : nought(need, sizeof *cb);
+                br_ok = tmpl_instantiate(&br, args, rk->bytes, cb, need <= SH_PLACE_BUF ? SH_PLACE_BUF : need, &clen) && sh_span_eq(cb, clen, rk->bytes + tst, rk->bytes_len - tst);
+                if (cb != chk_buf) free(cb);
+                if (args != args_stk) free(args);
             }
             if (br_ok && op_cnt >= SH_TWO) tl.br = room_for(tl.br, &tl.br_cap, tl.n_br + 1, sizeof *tl.br), tl.br[tl.n_br++] = br;
             else { free(br.op); for (size_t k = 0; k < br.n_tail; k++) free(br.tail[k].bytes); free(br.tail); }
@@ -1131,13 +1153,15 @@ size_t sh_predict_next_sym(const ShapeEngine *se, size_t place_id, CutSRState *c
     const ShapePlace *pl = &b->place[place_id]; size_t pred = predict_codec_call(se, pl, cut_out, is_echo_out, op_idx_out);
     if (pred != NONE) return pred;
     if (b->rec_sep != NONE && b->tok_sep != NONE && b->n_law_schemas && pl->len) {
-        const size_t *buf = sh_pl_cbuf(pl); size_t len = pl->len; bool trailing = buf[len - 1] == b->tok_sep; ShSpan sp[SH_PLACE_BUF], ps[SH_PLACE_BUF];
-        size_t nt = sh_split_tokens(buf, len, b->tok_sep, b->tok_sep, sp, SH_PLACE_BUF);
-        if (nt != NONE && nt) {
-            size_t nc = trailing ? nt : nt - 1, plen = trailing ? 0 : sp[nc].len, out_buf[SH_PLACE_BUF]; const size_t *part = trailing ? NULL : buf + sp[nc].off;
+        const size_t *buf = sh_pl_cbuf(pl); size_t len = pl->len; bool trailing = buf[len - 1] == b->tok_sep;
+        ShSpan sp_stk[SH_PLACE_BUF], ps_stk[SH_PLACE_BUF], *sp = sp_stk, *ps = ps_stk; size_t sp_cap = 0;
+        size_t nt = sh_split_tokens(buf, len, b->tok_sep, b->tok_sep, sp_stk, SH_PLACE_BUF);
+        if (nt == NONE) nt = sh_split_tokens_dyn(buf, len, b->tok_sep, b->tok_sep, &sp, &sp_cap), ps = nought(nt, sizeof *ps);
+        if (nt) {
+            size_t nc = trailing ? nt : nt - 1, plen = trailing ? 0 : sp[nc].len, out_stk[SH_PLACE_BUF]; const size_t *part = trailing ? NULL : buf + sp[nc].off;
             for (size_t li = 0; li < b->n_law_idx && pred == NONE; li++) {
                 const ShSchema *sc = &b->schema[b->law_idx[li]];
-                if (!sc->has_law || sc->first_pred_slot == NONE || nc < sc->first_pred_slot || nc > sc->n_toks || sc->n_toks > SH_PLACE_BUF) continue;
+                if (!sc->has_law || sc->first_pred_slot == NONE || nc < sc->first_pred_slot || nc > sc->n_toks) continue;
                 bool match = true;
                 for (size_t t = 0; t < nc && match; t++) {
                     const ShSlot *sl = &sc->slot[t]; const size_t *w = buf + sp[t].off; size_t wl = sp[t].len;
@@ -1147,35 +1171,47 @@ size_t sh_predict_next_sym(const ShapeEngine *se, size_t place_id, CutSRState *c
                 }
                 if (!match) continue;
                 if (nc == sc->n_toks) { pred = trailing ? NONE : b->rec_sep; continue; }
-                size_t fl = 0; if (!compute_slot_pred(se, sc, nc, buf, ps, nc, out_buf, SH_PLACE_BUF, &fl)) continue;
-                if (trailing) { if (fl) pred = out_buf[0]; }
-                else if (plen < fl && sh_has_prefix(out_buf, fl, part, plen)) pred = out_buf[plen];
-                else if (plen == fl && sh_has_prefix(out_buf, fl, part, plen)) pred = nc + 1 < sc->n_toks ? b->tok_sep : b->rec_sep;
+                size_t ocap = sc->slot[nc].pfx_len + sc->slot[nc].max_len; if (ocap < SH_PLACE_BUF) ocap = SH_PLACE_BUF;
+                size_t *ob = ocap <= SH_PLACE_BUF ? out_stk : nought(ocap, sizeof *ob), fl = 0;
+                if (compute_slot_pred(se, sc, nc, buf, ps, nc, ob, ocap, &fl)) {
+                    if (trailing) { if (fl) pred = ob[0]; }
+                    else if (plen < fl && sh_has_prefix(ob, fl, part, plen)) pred = ob[plen];
+                    else if (plen == fl && sh_has_prefix(ob, fl, part, plen)) pred = nc + 1 < sc->n_toks ? b->tok_sep : b->rec_sep;
+                }
+                if (ob != out_stk) free(ob);
             }
         }
+        if (sp != sp_stk) free(sp), free(ps);
     }
     if (pred == NONE && b->n_tmpl && b->tmpl_sep && pl->len) {
-        const size_t *buf = sh_pl_cbuf(pl); ShSpan pa[SH_PLACE_BUF], args[SH_PLACE_BUF]; bool ps[SH_PLACE_BUF];
-        size_t npa = tmpl_subtok(buf, pl->len, b->tok_sep, b->tmpl_sep, se->kinds, pa, ps, SH_PLACE_BUF), out_buf[SH_PLACE_BUF];
-        for (size_t ti = 0; ti < b->n_tmpl && pred == NONE && npa != NONE; ti++) {
+        const size_t *buf = sh_pl_cbuf(pl); ShSpan pa_stk[SH_PLACE_BUF], args_stk[SH_PLACE_BUF], *pa = pa_stk; bool ps_stk[SH_PLACE_BUF], *ps = ps_stk; size_t pa_cap = 0;
+        size_t npa = tmpl_subtok(buf, pl->len, b->tok_sep, b->tmpl_sep, se->kinds, pa_stk, ps_stk, SH_PLACE_BUF), out_stk[SH_PLACE_BUF];
+        if (npa == NONE) pa = NULL, ps = NULL, npa = sh_tmpl_subtok_dyn(buf, pl->len, b->tok_sep, b->tmpl_sep, se->kinds, &pa, &ps, &pa_cap);
+        for (size_t ti = 0; ti < b->n_tmpl && pred == NONE; ti++) {
             const TemplateLaw *tl = &b->tmpl[ti];
-            if (npa < tl->n_pfx || tl->n_args > SH_PLACE_BUF) continue;
+            if (npa < tl->n_pfx) continue;
+            ShSpan *args = tl->n_args <= SH_PLACE_BUF ? args_stk : nought(tl->n_args, sizeof *args);
             bool ok = true;
             for (size_t q = 0, ai = 0; q < tl->n_pfx && ok; q++) {
                 if (tl->is_op[q]) continue;
                 if (tl->is_arg[q]) { if (ps[q]) ok = false; else args[ai++] = pa[q]; continue; }
                 ok = sh_span_eq(buf + pa[q].off, pa[q].len, tl->lit[q], tl->lit_len[q]);
             }
-            if (!ok) continue;
-            for (size_t bi = 0; bi < tl->n_br; bi++) {
+            for (size_t bi = 0; ok && bi < tl->n_br; bi++) {
                 if (!sh_span_eq(buf + pa[tl->op_idx].off, pa[tl->op_idx].len, tl->br[bi].op, tl->br[bi].op_len)) continue;
-                size_t fl = 0, tst = pa[tl->n_pfx - 1].off + pa[tl->n_pfx - 1].len, tlen = pl->len >= tst ? pl->len - tst : 0;
-                if (!tmpl_instantiate(&tl->br[bi], args, buf, out_buf, SH_PLACE_BUF, &fl)) continue;
-                if (tlen < fl && sh_has_prefix(out_buf, fl, buf + tst, tlen)) pred = out_buf[tlen];
-                else if (tlen == fl && sh_has_prefix(out_buf, fl, buf + tst, tlen)) pred = b->rec_sep;
+                size_t need = tmpl_inst_len(&tl->br[bi], args), ocap = need <= SH_PLACE_BUF ? SH_PLACE_BUF : need;
+                size_t *ob = ocap <= SH_PLACE_BUF ? out_stk : nought(ocap, sizeof *ob), fl = 0;
+                size_t tst = pa[tl->n_pfx - 1].off + pa[tl->n_pfx - 1].len, tlen = pl->len >= tst ? pl->len - tst : 0;
+                if (tmpl_instantiate(&tl->br[bi], args, buf, ob, ocap, &fl)) {
+                    if (tlen < fl && sh_has_prefix(ob, fl, buf + tst, tlen)) pred = ob[tlen];
+                    else if (tlen == fl && sh_has_prefix(ob, fl, buf + tst, tlen)) pred = b->rec_sep;
+                }
+                if (ob != out_stk) free(ob);
                 break;
             }
+            if (args != args_stk) free(args);
         }
+        if (pa != pa_stk) free(pa), free(ps);
     }
     return pred;
 }

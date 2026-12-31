@@ -1,5 +1,6 @@
 /* hold.c: a class held across a stretch of a level's units (hold.h). */
 #include "hold/hold.h"
+#include "number/chart.h"
 
 #include <limits.h>
 #include <pthread.h>
@@ -969,34 +970,15 @@ static void grow(Hold *h) {
     }
     /* A class follows another within a place. Both traversals
      * use exactly these positions, even when a row stays empty. */
-    if (short_of) {
+    for (size_t pass = 0; pass < (1 << 1); pass++) {
         for (size_t r = 0, rq = 0; r + 1 < n_rows; r++) {
             while (rq + 1 < h->n_regions && h->off[rq + 1] <= rows[r]) rq++;
-            size_t rq1 = rq;
-            while (rq1 + 1 < h->n_regions && h->off[rq1 + 1] <= rows[r + 1]) rq1++;
-            if (rq == rq1) class_mark(&h->trans, of_s[rows[r]], of_s[rows[r + 1]]);
+            size_t rq1 = rq; while (rq1 + 1 < h->n_regions && h->off[rq1 + 1] <= rows[r + 1]) rq1++;
+            if (rq != rq1) continue;
+            size_t a = short_of ? of_s[rows[r]] : of[rows[r]], b = short_of ? of_s[rows[r + 1]] : of[rows[r + 1]];
+            if (pass) class_add(&h->trans, a, b); else class_mark(&h->trans, a, b);
         }
-        class_pack(&h->trans);
-        for (size_t r = 0, rq = 0; r + 1 < n_rows; r++) {
-            while (rq + 1 < h->n_regions && h->off[rq + 1] <= rows[r]) rq++;
-            size_t rq1 = rq;
-            while (rq1 + 1 < h->n_regions && h->off[rq1 + 1] <= rows[r + 1]) rq1++;
-            if (rq == rq1) class_add(&h->trans, of_s[rows[r]], of_s[rows[r + 1]]);
-        }
-    } else {
-        for (size_t r = 0, rq = 0; r + 1 < n_rows; r++) {
-            while (rq + 1 < h->n_regions && h->off[rq + 1] <= rows[r]) rq++;
-            size_t rq1 = rq;
-            while (rq1 + 1 < h->n_regions && h->off[rq1 + 1] <= rows[r + 1]) rq1++;
-            if (rq == rq1) class_mark(&h->trans, of[rows[r]], of[rows[r + 1]]);
-        }
-        class_pack(&h->trans);
-        for (size_t r = 0, rq = 0; r + 1 < n_rows; r++) {
-            while (rq + 1 < h->n_regions && h->off[rq + 1] <= rows[r]) rq++;
-            size_t rq1 = rq;
-            while (rq1 + 1 < h->n_regions && h->off[rq1 + 1] <= rows[r + 1]) rq1++;
-            if (rq == rq1) class_add(&h->trans, of[rows[r]], of[rows[r + 1]]);
-        }
+        if (!pass) class_pack(&h->trans);
     }
     free(rank), free(g), free(c), free(of), free(of_s), free(rows), free(h->flat);
     leaves_free(&best);
@@ -1413,17 +1395,26 @@ size_t hold_bag(const Hold *h, size_t c, size_t sym, size_t drawn) {
     return places_over(left > least ? left : least, den); /* never below the lesser share over the whole stretch */
 }
 
+static bool hold_begin_ziv_above(const Hold *h, const size_t *recent, size_t n, size_t ca, size_t cb) {
+    Count pa = {0}, qa = {0}, pb = {0}, qb = {0}, t = {0};
+    count_of(&pa, 1), count_of(&qa, 1), count_of(&pb, 1), count_of(&qb, 1);
+    for (size_t i = 0; i < n; i++) {
+        size_t nu, de;
+        hold_ratio(h, ca, recent[i], &nu, &de), count_of(&t, nu), count_multiply(&pa, &pa, &t), count_of(&t, de), count_multiply(&qa, &qa, &t);
+        hold_ratio(h, cb, recent[i], &nu, &de), count_of(&t, nu), count_multiply(&pb, &pb, &t), count_of(&t, de), count_multiply(&qb, &qb, &t);
+    }
+    EncOrder ord = chart_ziv_log2_cmp(&pa, &qa, &pb, &qb, grain_shift(HOLD_FRACTION), grain_shift(SPAN_PLACES), NULL);
+    count_free(&pa), count_free(&qa), count_free(&pb), count_free(&qb), count_free(&t);
+    return ord == ENC_ABOVE;
+}
+
 size_t hold_begin(const Hold *h, const size_t *recent, size_t n) {
     size_t best = 0;
     Ratio top = {0, 0};
     for (size_t c = 0; c < h->n_cls; c++) {
         Ratio sc = {0, 0};
-        for (size_t i = 0; i < n; i++) {
-            size_t num, den;
-            hold_ratio(h, c, recent[i], &num, &den);
-            ratio_add(&sc, hold_ratio_of(num, den));
-        }
-        if (!c || ratio_above(sc, top)) best = c, top = sc;
+        for (size_t i = 0; i < n; i++) { size_t num, den; hold_ratio(h, c, recent[i], &num, &den), ratio_add(&sc, hold_ratio_of(num, den)); }
+        if (!c || ratio_above(sc, top) || (!ratio_above(top, sc) && hold_begin_ziv_above(h, recent, n, c, best))) best = c, top = sc;
     }
     return best;
 }
@@ -1442,46 +1433,37 @@ size_t hold_next(const Hold *h, Simplex *mouth, size_t held) {
 
 /* ---- the hold saved and loaded: what it heard and the classes it grew, word for word -------------------------------------------- */
 
-static void put(FILE *f, const void *p, size_t bytes) {
-    if (bytes && fwrite(p, 1, bytes, f) != bytes) refuse("a hold saved");
+static void put(FILE *f, const void *p, size_t bytes) { if (bytes && fwrite(p, 1, bytes, f) != bytes) refuse("a hold saved"); }
+static void get(FILE *f, void *p, size_t bytes) { if (bytes && fread(p, 1, bytes, f) != bytes) refuse("a hold loaded"); }
+static void put_le(FILE *f, size_t v, size_t bytes) {
+    unsigned char b[sizeof(size_t)]; for (size_t i = 0; i < bytes; i++) b[i] = (unsigned char)(v >> (i * CHAR_BIT)); put(f, b, bytes);
 }
-static void get(FILE *f, void *p, size_t bytes) {
-    if (bytes && fread(p, 1, bytes, f) != bytes) refuse("a hold loaded");
+static size_t get_le(FILE *f, size_t bytes) {
+    unsigned char b[sizeof(size_t)]; size_t v = 0; get(f, b, bytes);
+    for (size_t i = 0; i < bytes; i++) v |= (size_t)b[i] << (i * CHAR_BIT);
+    return v;
 }
-static void put_n(FILE *f, size_t n) { put(f, &n, sizeof n); }
-static size_t get_n(FILE *f) {
-    size_t n;
-    get(f, &n, sizeof n);
-    return n;
+static void put_n(FILE *f, size_t n) { put_le(f, n, sizeof n); }
+static size_t get_n(FILE *f) { return get_le(f, sizeof(size_t)); }
+static void put_szs(FILE *f, const size_t *p, size_t n) { for (size_t i = 0; i < n; i++) put_n(f, p[i]); }
+static void get_szs(FILE *f, size_t *p, size_t n) { for (size_t i = 0; i < n; i++) p[i] = get_n(f); }
+static void put_spans(FILE *f, const span *p, size_t n) {
+    for (size_t i = 0; i < n; i++) {
+        unsigned char b[sizeof(span)]; for (size_t j = 0; j < sizeof(span); j++) b[j] = (unsigned char)(p[i] >> (j * CHAR_BIT)); put(f, b, sizeof b);
+    }
 }
-static void put_run(FILE *f, const void *p, size_t n, size_t each) { put_n(f, n), put(f, p, hold_product(n, each, "a run saved")); }
-static void *get_run(FILE *f, size_t *n, size_t each) {
-    *n = get_n(f);
-    void *p = nought(*n + 1, each);
-    get(f, p, hold_product(*n, each, "a run loaded"));
-    return p;
+static void get_spans(FILE *f, span *p, size_t n) {
+    for (size_t i = 0; i < n; i++) {
+        unsigned char b[sizeof(span)]; span v = 0; get(f, b, sizeof b);
+        for (size_t j = 0; j < sizeof(span); j++) v |= (span)b[j] << (j * CHAR_BIT); p[i] = v;
+    }
 }
-
-static bool seq_fits_word(const size_t *seq, size_t n, size_t wlim) {
-    for (size_t i = 0; i < n; i++)
-        if (seq[i] >= wlim) return false;
-    return true;
-}
+static bool seq_fits_word(const size_t *seq, size_t n, size_t wlim) { for (size_t i = 0; i < n; i++) if (seq[i] >= wlim) return false; return true; }
 static void put_seq(FILE *f, const size_t *seq, size_t n, bool packed32) {
-    if (!n) return;
-    if (!packed32) { put(f, seq, hold_product(n, sizeof *seq, "a run saved")); return; }
-    word *tmp = nought(n, sizeof *tmp);
-    for (size_t i = 0; i < n; i++) tmp[i] = (word)seq[i];
-    put(f, tmp, hold_product(n, sizeof *tmp, "a run saved"));
-    free(tmp);
+    for (size_t i = 0; i < n; i++) put_le(f, seq[i], packed32 ? sizeof(word) : sizeof(size_t));
 }
 static void get_seq(FILE *f, size_t *seq, size_t n, bool packed32) {
-    if (!n) return;
-    if (!packed32) { get(f, seq, hold_product(n, sizeof *seq, "a run loaded")); return; }
-    word *tmp = nought(n, sizeof *tmp);
-    get(f, tmp, hold_product(n, sizeof *tmp, "a run loaded"));
-    for (size_t i = 0; i < n; i++) seq[i] = (size_t)tmp[i];
-    free(tmp);
+    for (size_t i = 0; i < n; i++) seq[i] = get_le(f, packed32 ? sizeof(word) : sizeof(size_t));
 }
 
 void hold_save(const Hold *h, void *file) {
@@ -1492,27 +1474,23 @@ void hold_save(const Hold *h, void *file) {
     if (n_save_place == 1 && !h->place[0].n && !h->n_seq) n_save_place = 0;
     size_t wlim = (size_t)1 << (SPAN_PLACES >> 1);
     bool packed32 = h->n_sym < wlim && seq_fits_word(h->seq, h->n_seq, wlim);
-    for (size_t p = 0; p < n_save_place && packed32; p++)
-        packed32 = seq_fits_word(h->place[p].seq, h->place[p].n, wlim);
-    size_t head[] = {h->n_seq, h->here, n_save_place, h->heard, h->longest, h->n_sym, h->span, h->n_cls,
-                     h->surplus,h->n_columns,h->part_heard,(size_t)packed32};
-    put_run(f,head,sizeof head/sizeof *head,sizeof *head);
-    if (h->n_columns) put(f,h->column,h->n_columns*sizeof *h->column);
+    for (size_t p = 0; p < n_save_place && packed32; p++) packed32 = seq_fits_word(h->place[p].seq, h->place[p].n, wlim);
+    size_t head[] = {h->n_seq, h->here, n_save_place, h->heard, h->longest, h->n_sym, h->span, h->n_cls, h->surplus, h->n_columns, h->part_heard, (size_t)packed32};
+    put_n(f, sizeof head / sizeof *head), put_szs(f, head, sizeof head / sizeof *head);
+    for (size_t i = 0; i < h->n_columns; i++) put_n(f, h->column[i].sym), put_n(f, h->column[i].count);
     put_seq(f, h->seq, h->n_seq, packed32);
     for (size_t p = 0; p < n_save_place; p++) put_n(f, h->place[p].n), put_seq(f, h->place[p].seq, h->place[p].n, packed32);
     for (size_t c = 0; c < h->n_cls; c++) {
         const Class *k = &h->cls[c]; /* field by field: a state is written the same each time it is the same */
         size_t ch[] = {k->n_tilt, k->rest_num, k->rest_den, k->unit, k->held};
-        put(f, ch, sizeof ch), put(f, k->tilt, k->n_tilt * sizeof *k->tilt), put(f, k->by_sym, k->n_tilt * sizeof *k->by_sym);
-        if (h->n_columns) put_run(f,k->absent.w,k->absent.words,sizeof *k->absent.w);
+        put_szs(f, ch, sizeof ch / sizeof *ch);
+        for (size_t i = 0; i < k->n_tilt; i++) put_n(f, k->tilt[i].sym), put_n(f, k->tilt[i].num), put_n(f, k->tilt[i].den);
+        put_szs(f, k->by_sym, k->n_tilt);
+        if (h->n_columns) put_n(f, k->absent.words), put_spans(f, k->absent.w, k->absent.words);
     }
-    /* The ordinary stored matrix is unchanged. */
     if (!h->n_cls) return;
-    size_t *row=nought(h->n_cls,sizeof *row);
-    for (size_t i=0; i<h->n_cls; i++) {
-        class_unfold(&h->trans,i,row);
-        put(f,row,h->n_cls*sizeof *row);
-    }
+    size_t *row = nought(h->n_cls, sizeof *row);
+    for (size_t i = 0; i < h->n_cls; i++) class_unfold(&h->trans, i, row), put_szs(f, row, h->n_cls);
     free(row);
 }
 
@@ -1522,7 +1500,8 @@ void hold_load(Hold *h, void *file) {
     classes_free(h);
     for (size_t k = 0; k < h->n_place; k++) free(h->place[k].seq);
     free(h->place), h->place = NULL;
-    size_t n_head, *head = get_run(f, &n_head, sizeof(size_t));
+    size_t n_head = get_n(f), *head = nought(n_head + 1, sizeof *head);
+    get_szs(f, head, n_head);
     size_t prior = (1 << 1 << 1 << 1) + 1; /* the original head, with no shared counts */
     size_t pack_idx = prior + (1 << 1);
     if (n_head < prior || n_head > pack_idx + 1) refuse("a hold saved otherwise");
@@ -1537,31 +1516,29 @@ void hold_load(Hold *h, void *file) {
     if (h->n_columns) {
         if (h->n_columns > h->n_sym) refuse("a shared ground of the wrong size");
         h->column = nought(h->n_columns,sizeof *h->column);
-        get(f,h->column,h->n_columns*sizeof *h->column);
-        for (size_t i = 0; i < h->n_columns; i++)
-            if (!h->column[i].count || h->column[i].sym >= h->n_sym ||
-                (i && h->column[i-1].sym >= h->column[i].sym)) refuse("an unordered shared ground");
+        for (size_t i = 0; i < h->n_columns; i++) {
+            h->column[i].sym = get_n(f), h->column[i].count = get_n(f);
+            if (!h->column[i].count || h->column[i].sym >= h->n_sym || (i && h->column[i-1].sym >= h->column[i].sym)) refuse("an unordered shared ground");
+        }
     }
     free(head);
     h->seq_cap = h->n_seq + 1, h->seq = resized(h->seq, h->seq_cap, sizeof *h->seq), get_seq(f, h->seq, h->n_seq, packed32);
     h->place_cap = h->n_place + 1, h->place = nought(h->place_cap, sizeof *h->place);
-    for (size_t p = 0; p < h->n_place; p++) { /* none: a place entered takes what is heard (hold_enter), and so its room is not lost */
+    for (size_t p = 0; p < h->n_place; p++) {
         h->place[p].n = get_n(f);
-        if (h->place[p].n) {
-            h->place[p].cap = h->place[p].n + 1;
-            h->place[p].seq = nought(h->place[p].cap, sizeof *h->place[p].seq);
-            get_seq(f, h->place[p].seq, h->place[p].n, packed32);
-        }
+        if (h->place[p].n) h->place[p].cap = h->place[p].n + 1, h->place[p].seq = nought(h->place[p].cap, sizeof *h->place[p].seq), get_seq(f, h->place[p].seq, h->place[p].n, packed32);
     }
     h->cls = nought(h->n_cls + 1, sizeof *h->cls);
     for (size_t c = 0; c < h->n_cls; c++) {
         Class *k = &h->cls[c];
         size_t ch[1 + 1 + 1 + 1 + 1];
-        get(f, ch, sizeof ch), *k = (Class){.n_tilt = ch[0], .rest_num = ch[1], .rest_den = ch[1 + 1], .unit = ch[1 + 1 + 1], .held = ch[1 << 1 << 1]};
+        get_szs(f, ch, sizeof ch / sizeof *ch);
+        *k = (Class){.n_tilt = ch[0], .rest_num = ch[1], .rest_den = ch[1 + 1], .unit = ch[1 + 1 + 1], .held = ch[1 << 1 << 1]};
         k->tilt = nought(k->n_tilt + 1, sizeof *k->tilt), k->by_sym = nought(k->n_tilt + 1, sizeof *k->by_sym);
-        get(f, k->tilt, k->n_tilt * sizeof *k->tilt), get(f, k->by_sym, k->n_tilt * sizeof *k->by_sym);
+        for (size_t i = 0; i < k->n_tilt; i++) k->tilt[i].sym = get_n(f), k->tilt[i].num = get_n(f), k->tilt[i].den = get_n(f);
+        get_szs(f, k->by_sym, k->n_tilt);
         if (h->n_columns) {
-            k->absent.w = get_run(f,&k->absent.words,sizeof *k->absent.w);
+            k->absent.words = get_n(f), k->absent.w = nought(k->absent.words + 1, sizeof *k->absent.w), get_spans(f, k->absent.w, k->absent.words);
             if (k->absent.words > (h->n_columns-1)/SPAN_PLACES+1) refuse("too many membership bits");
             k->absent.cap = k->absent.words+1;
         }
@@ -1569,20 +1546,16 @@ void hold_load(Hold *h, void *file) {
     if (!h->n_cls) { h->grow_heard = h->heard; return; }
     (void)hold_product(h->n_cls,h->n_cls,"the classes' following");
     class_rows(&h->trans,h->n_cls,h->n_cls);
-    size_t *row=nought(h->n_cls,sizeof *row), used=0, room=0;
-    size_t *values=NULL;
+    size_t *row=nought(h->n_cls,sizeof *row), used=0, room=0, *values=NULL;
     for (size_t i=0; i<h->n_cls; i++) {
-        get(f,row,h->n_cls*sizeof *row);
+        get_szs(f, row, h->n_cls);
         for (size_t j=0; j<h->n_cls; j++) if (row[j]) {
-            class_mark(&h->trans,i,j);
-            values=room_for(values,&room,used+1,sizeof *values);
-            values[used++]=row[j];
+            class_mark(&h->trans,i,j), values=room_for(values,&room,used+1,sizeof *values), values[used++]=row[j];
             h->trans.total[i]=hold_sum(h->trans.total[i],row[j],"the transitions from one class");
         }
     }
     class_pack(&h->trans);
     if (h->trans.used!=used) refuse("a transition count without a seat");
     if (used) memcpy(h->trans.count,values,used*sizeof *values);
-    free(row),free(values);
-    h->grow_heard = h->heard;
+    free(row), free(values), h->grow_heard = h->heard;
 }

@@ -73,11 +73,11 @@ typedef struct {
     size_t *ep_protos, ep_len, ep_cap, ep_grade, ep_gmask;
     bool ep_collecting, ep_expect_words, ep_saw_tok;
     size_t ep_blank_eol;
-    unsigned char tok[1 << (1 + 1 + 1 + 1 + 1)];
-    size_t tok_len;
+    unsigned char *tok;
+    size_t tok_len, tok_cap;
     size_t *ep_words, ep_n_words, ep_words_cap;
-    unsigned char pre_line[1 << (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1)];
-    size_t pre_line_len;
+    unsigned char *pre_line;
+    size_t pre_line_len, pre_line_cap;
     size_t *pend_proto, pend_head, pend_tail, pend_cap;
     size_t *fig_proto, fig_proto_cap;
 
@@ -85,8 +85,8 @@ typedef struct {
     word *q_feats;
     size_t *q_protos, q_len, q_cap, q_grade, q_gmask;
     size_t *q_words, q_n_words, q_words_cap;
-    unsigned char q_tok[1 << (1 + 1 + 1 + 1 + 1)];
-    size_t q_tok_len;
+    unsigned char *q_tok;
+    size_t q_tok_len, q_tok_cap;
 
     /* Non-owning learned boundary callbacks (Stage 21.B: strips hardcoded ASCII when attached). */
     bool (*is_sep)(const void *ctx, size_t sym);
@@ -156,6 +156,7 @@ Ratio membrane_score_word(Membrane *m, const word *ep_feat, const size_t *protos
 Ratio membrane_score_episode(Membrane *m, const word *turn_feats, const word *ep_feat,
                              const size_t *protos, size_t n_turns, size_t word_sym);
 
+size_t membrane_vocation_tilt(const Membrane *m, Ratio s, size_t sym_id);
 /* Sensory -> Symbolic multiplicative odds tilt (neutral = 1 << HOLD_FRACTION, bounded, zero-veto safe). */
 void membrane_tilt_words(Membrane *m, const word *ep_feat, const size_t *protos, size_t n_turns,
                          const size_t *cand_syms, size_t n_cand, size_t *tilt_out);
