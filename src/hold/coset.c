@@ -21,8 +21,7 @@ enum : size_t {
     COSET_REC_LE64  = COSET_THREE,
     COSET_REC_GT64  = COSET_FOUR,
     COSET_REC_BURST = COSET_FIVE,
-    COSET_MAX_CTX_F = (size_t)1 << COSET_FOUR,
-    COSET_MAX_CKNN  = (size_t)1 << COSET_SIX         /* 64 shared units cap for exact CKNNA */
+    COSET_MAX_CTX_F = (size_t)1 << COSET_FOUR
 };
 
 static size_t c_sum(size_t a, size_t b) { return hold_sum(a, b, "coset"); }
@@ -120,29 +119,19 @@ static void keyrow_sort(KeyRow *a, KeyRow *tmp, size_t n) {
 
 static void pair_sort(PairRec *a, PairRec *tmp, size_t n) {
     if (n <= 1) return;
-    size_t mid = n >> 1;
+    size_t mid = n >> 1, i = 0, j = mid, k = 0;
     pair_sort(a, tmp, mid), pair_sort(a + mid, tmp + mid, n - mid);
-    size_t i = 0, j = mid, k = 0;
-    while (i < mid && j < n) {
-        bool lt = a[i].row != a[j].row ? a[i].row < a[j].row : a[i].feat < a[j].feat;
-        tmp[k++] = lt ? a[i++] : a[j++];
-    }
+    while (i < mid && j < n) tmp[k++] = (a[i].row != a[j].row ? a[i].row < a[j].row : a[i].feat < a[j].feat) ? a[i++] : a[j++];
     while (i < mid) tmp[k++] = a[i++];
     while (j < n) tmp[k++] = a[j++];
     memcpy(a, tmp, n * sizeof *a);
 }
-
 static void triple_sort(TripleRec *a, TripleRec *tmp, size_t n) {
     if (n <= 1) return;
-    size_t mid = n >> 1;
+    size_t mid = n >> 1, i = 0, j = mid, k = 0;
     triple_sort(a, tmp, mid), triple_sort(a + mid, tmp + mid, n - mid);
-    size_t i = 0, j = mid, k = 0;
-    while (i < mid && j < n) {
-        bool lt = a[i].l_ak != a[j].l_ak ? a[i].l_ak < a[j].l_ak
-                : a[i].r_ak != a[j].r_ak ? a[i].r_ak < a[j].r_ak
-                : a[i].row < a[j].row;
-        tmp[k++] = lt ? a[i++] : a[j++];
-    }
+    while (i < mid && j < n)
+        tmp[k++] = (a[i].l_ak != a[j].l_ak ? a[i].l_ak < a[j].l_ak : a[i].r_ak != a[j].r_ak ? a[i].r_ak < a[j].r_ak : a[i].row < a[j].row) ? a[i++] : a[j++];
     while (i < mid) tmp[k++] = a[i++];
     while (j < n) tmp[k++] = a[j++];
     memcpy(a, tmp, n * sizeof *a);
@@ -150,42 +139,24 @@ static void triple_sort(TripleRec *a, TripleRec *tmp, size_t n) {
 
 static void syn_sort(SynFrame *a, SynFrame *tmp, size_t n) {
     if (n <= 1) return;
-    size_t mid = n >> 1;
+    size_t mid = n >> 1, i = 0, j = mid, k = 0;
     syn_sort(a, tmp, mid), syn_sort(a + mid, tmp + mid, n - mid);
-    size_t i = 0, j = mid, k = 0;
-    while (i < mid && j < n) {
-        bool lt = a[i].cnt != a[j].cnt ? a[i].cnt > a[j].cnt
-                : a[i].l_ak != a[j].l_ak ? a[i].l_ak < a[j].l_ak
-                : a[i].r_ak < a[j].r_ak;
-        tmp[k++] = lt ? a[i++] : a[j++];
-    }
+    while (i < mid && j < n)
+        tmp[k++] = (a[i].cnt != a[j].cnt ? a[i].cnt > a[j].cnt : a[i].l_ak != a[j].l_ak ? a[i].l_ak < a[j].l_ak : a[i].r_ak < a[j].r_ak) ? a[i++] : a[j++];
     while (i < mid) tmp[k++] = a[i++];
     while (j < n) tmp[k++] = a[j++];
     memcpy(a, tmp, n * sizeof *a);
 }
-
 static CosetWide bin_entropy_q16(size_t n, size_t k) {
     if (!n || !k || k >= n) return 0;
-    size_t r = n - k;
-    CosetWide tot = (CosetWide)n * hold_lg(n);
-    CosetWide sub = (CosetWide)k * hold_lg(k) + (CosetWide)r * hold_lg(r);
+    CosetWide tot = (CosetWide)n * hold_lg(n), sub = (CosetWide)k * hold_lg(k) + (CosetWide)(n - k) * hold_lg(n - k);
     return tot > sub ? tot - sub : 0;
 }
-
-static inline bool sig_get(const span *sigs, size_t fw, size_t row, size_t bit) {
-    return ((sigs[row * fw + (bit / SPAN_PLACES)] >> (bit % SPAN_PLACES)) & (span)1) != 0;
-}
-
-static inline void sig_set(span *sigs, size_t fw, size_t row, size_t bit) {
-    sigs[row * fw + (bit / SPAN_PLACES)] |= (span)1 << (bit % SPAN_PLACES);
-}
-
+static inline bool sig_get(const span *sigs, size_t fw, size_t row, size_t bit) { return ((sigs[row * fw + (bit / SPAN_PLACES)] >> (bit % SPAN_PLACES)) & (span)1) != 0; }
+static inline void sig_set(span *sigs, size_t fw, size_t row, size_t bit) { sigs[row * fw + (bit / SPAN_PLACES)] |= (span)1 << (bit % SPAN_PLACES); }
 static CosetWide side_entropy_q16(size_t n_mem, const size_t *fcnt, size_t fb) {
-    CosetWide h = 0;
-    for (size_t f = 0; f < fb; f++) h += bin_entropy_q16(n_mem, fcnt[f]);
-    return h;
+    CosetWide h = 0; for (size_t f = 0; f < fb; f++) h += bin_entropy_q16(n_mem, fcnt[f]); return h;
 }
-
 static size_t role_bucket_of(size_t cf) {
     if (cf & CF_SPACE) return 0;
     if (cf & CF_CUT_REST) return 1;
@@ -194,9 +165,7 @@ static size_t role_bucket_of(size_t cf) {
     if (cf & CF_SHAPE_OP) return COSET_FOUR;
     if (cf & CF_CUT_SEP) return COSET_FIVE;
     if (cf & CF_CLOSED_MASS) return (cf & CF_CONVERGES) ? COSET_SIX : (COSET_SIX + 1);
-    if (cf & CF_LR_LEFT) return COSET_EIGHT;
-    if (cf & CF_LR_RIGHT) return COSET_EIGHT + 1;
-    return COSET_EIGHT + COSET_TWO;
+    return (cf & CF_LR_LEFT) ? COSET_EIGHT : (cf & CF_LR_RIGHT) ? (COSET_EIGHT + 1) : (COSET_EIGHT + COSET_TWO);
 }
 
 typedef struct { size_t *rows, n_rows, node_idx, stratum; } SplitGroup;
@@ -257,43 +226,86 @@ static size_t collect_ctx_dir(const CosetAtlas *a, const size_t *left_ctx, size_
     return nf;
 }
 
-/* Exact integer mutual k-NN + CKNNA over shared symbolic/sensory units (zero floats). */
-static void compute_mknn_cknna(CosetAtlas *a, const span *sigs, const size_t *row_u,
-                               size_t n_act, const CosetModalFeed *modal) {
+/* Exact integer mutual k-NN + proto_gram CKNNA over shared units (dynamic, zero floats). */
+static void compute_mknn_cknna(CosetAtlas *a, const Hold *hold, size_t n_places, size_t p_stride,
+                               const span *sigs, const size_t *row_u, size_t n_act,
+                               size_t mod_base, const CosetModalFeed *modal) {
     if (!a->n_modal || !modal || !modal->unit_modal) return;
-    size_t np = a->n_modal, fw = a->feat_words;
-    size_t sh_rows[COSET_MAX_CKNN], sh_n = 0;
-    size_t *mod_vec = nought(c_prod(COSET_MAX_CKNN, np), sizeof *mod_vec);
+    size_t np = a->n_modal, fw = a->feat_words, sh_n = 0, sh_cap = 0, nb = UCHAR_MAX + 1;
+    size_t *sh_rows = NULL, *mod_vec = NULL, *mod_tot = NULL;
     size_t *mp = nought(np, sizeof *mp), *mc = nought(np, sizeof *mc);
-    for (size_t r = 0; r < n_act && sh_n < COSET_MAX_CKNN; r++) {
+    for (size_t r = 0; r < n_act; r++) {
         size_t ep = 0, got = modal->unit_modal(modal->ctx, row_u[r], mp, mc, np, &ep, NULL);
         if (!got || !ep) continue;
-        size_t *dst = mod_vec + sh_n * np;
-        for (size_t k = 0; k < got; k++) if (mp[k] < np) dst[mp[k]] += mc[k];
-        sh_rows[sh_n++] = r;
+        if (sh_n >= sh_cap) {
+            size_t ncap = room_past(sh_n + 1);
+            sh_rows = resized(sh_rows, ncap, sizeof *sh_rows), mod_tot = resized(mod_tot, ncap, sizeof *mod_tot);
+            mod_vec = resized(mod_vec, c_prod(ncap, np), sizeof *mod_vec);
+            memset(mod_vec + c_prod(sh_cap, np), 0, c_prod(ncap - sh_cap, np) * sizeof *mod_vec), sh_cap = ncap;
+        }
+        size_t *dst = mod_vec + c_prod(sh_n, np), tot = 0;
+        for (size_t k = 0; k < got; k++) if (mp[k] < np) dst[mp[k]] = c_sum(dst[mp[k]], mc[k]), tot = c_sum(tot, mc[k]);
+        if (tot) mod_tot[sh_n] = tot, sh_rows[sh_n++] = r;
     }
     free(mp), free(mc);
-    if (sh_n < COSET_FOUR) { free(mod_vec); return; }
-    size_t kk = hold_places(sh_n);
+    if (sh_n < COSET_FOUR) { free(sh_rows), free(mod_tot), free(mod_vec); return; }
+    size_t *ctx_vec = NULL, *ctx_tot = NULL, any_ctx = 0;
+    if (modal->unit_spell && hold) {
+        size_t *u_sh = nought(a->n_units, sizeof *u_sh), sy[UCHAR_MAX + 1];
+        for (size_t u = 0; u < a->n_units; u++) u_sh[u] = NONE;
+        for (size_t i = 0; i < sh_n; i++) u_sh[row_u[sh_rows[i]]] = i;
+        ctx_vec = nought(c_prod(sh_n, nb), sizeof *ctx_vec), ctx_tot = nought(sh_n, sizeof *ctx_tot);
+        for (size_t p = 0; p < n_places; p += p_stride) {
+            const size_t *seq = p == hold->here ? hold->seq : hold->place[p].seq;
+            size_t len = p == hold->here ? hold->n_seq : hold->place[p].n;
+            for (size_t i = 0; i < len; i++) {
+                size_t si = seq[i] < a->n_units ? u_sh[seq[i]] : NONE, got_b = 0;
+                if (si == NONE) continue;
+                for (size_t j = i + 1; j < len && got_b < COSET_MAX_CTX_F; j++) {
+                    size_t sl = modal->unit_spell(modal->ctx, seq[j], sy, nb);
+                    for (size_t q = 0; q < sl && q < nb && got_b < COSET_MAX_CTX_F; q++)
+                        if (sy[q] < nb) ctx_vec[si * nb + sy[q]]++, ctx_tot[si]++, any_ctx++, got_b++;
+                }
+            }
+        }
+        free(u_sh);
+    }
+    size_t kk = hold_places(sh_n), sym_fw = mod_base ? (mod_base + SPAN_PLACES - 1) / SPAN_PLACES : fw, rem = mod_base % SPAN_PLACES;
     if (kk >= sh_n) kk = sh_n - 1;
     if (!kk) kk = 1;
-    CosetWide *ks = nought(sh_n * sh_n, sizeof *ks), *km = nought(sh_n * sh_n, sizeof *km);
+    span tail = rem ? (((span)1 << rem) - 1) : (span)~(span)0;
+    const Ratio *G = modal->proto_gram;
+    size_t gs = modal->proto_gram_stride ? modal->proto_gram_stride : np;
+    size_t c1 = modal->proto_one ? modal->proto_one : (((size_t)1 << HOLD_FRACTION) - 1);
+    CosetWide *ks = nought(c_prod(sh_n, sh_n), sizeof *ks), *km = nought(c_prod(sh_n, sh_n), sizeof *km);
     for (size_t i = 0; i < sh_n; i++) {
-        size_t ri = sh_rows[i];
-        const size_t *mi = mod_vec + i * np;
+        size_t ri = sh_rows[i]; const size_t *mi = mod_vec + c_prod(i, np);
         for (size_t j = i; j < sh_n; j++) {
-            size_t rj = sh_rows[j];
-            const size_t *mj = mod_vec + j * np;
-            CosetWide ds = 0, dm = 0;
-            for (size_t w = 0; w < fw; w++)
-                ds += (CosetWide)__builtin_popcountll((unsigned long long)(sigs[ri * fw + w] & sigs[rj * fw + w]));
-            for (size_t p = 0; p < np; p++) dm += (CosetWide)mi[p] * mj[p];
-            ks[i * sh_n + j] = ks[j * sh_n + i] = ds;
-            km[i * sh_n + j] = km[j * sh_n + i] = dm;
+            size_t rj = sh_rows[j]; const size_t *mj = mod_vec + c_prod(j, np);
+            CosetWide ds = 0, dm = 0, den = (CosetWide)mod_tot[i] * mod_tot[j];
+            if (any_ctx && ctx_tot[i] && ctx_tot[j]) {
+                for (size_t b = 0; b < nb; b++) ds += (CosetWide)ctx_vec[i * nb + b] * ctx_vec[j * nb + b];
+                ds = (ds * c1) / ((CosetWide)ctx_tot[i] * ctx_tot[j]);
+            } else if (!any_ctx) for (size_t w = 0; w < sym_fw; w++)
+                ds += (CosetWide)__builtin_popcountll((unsigned long long)((sigs[ri * fw + w] & sigs[rj * fw + w]) & (w + 1 == sym_fw ? tail : (span)~(span)0)));
+            if (G) {
+                CosetWide up = 0, dn = 0;
+                for (size_t p = 0; p < np; p++) if (mi[p])
+                    for (size_t q = 0; q < np; q++) if (mj[q]) {
+                        CosetWide wt = (CosetWide)mi[p] * mj[q]; const Ratio *gr = G + c_prod(p, gs) + q;
+                        up += wt * gr->up, dn += wt * gr->down;
+                    }
+                CosetWide sh = (CosetWide)c1 * den + up;
+                dm = den ? (sh > dn ? sh - dn : 0) / den : 0;
+            } else {
+                for (size_t p = 0; p < np; p++) dm += (CosetWide)mi[p] * mj[p];
+                dm = den ? (dm * c1) / den : 0;
+            }
+            ks[i * sh_n + j] = ks[j * sh_n + i] = ds, km[i * sh_n + j] = km[j * sh_n + i] = dm;
         }
     }
-    free(mod_vec);
-    bool *ns = nought(sh_n * sh_n, sizeof *ns), *nm = nought(sh_n * sh_n, sizeof *nm);
+    free(ctx_vec), free(ctx_tot), free(sh_rows), free(mod_tot), free(mod_vec);
+    bool *ns = nought(c_prod(sh_n, sh_n), sizeof *ns), *nm = nought(c_prod(sh_n, sh_n), sizeof *nm);
     size_t inter_sum = 0;
     for (size_t i = 0; i < sh_n; i++) {
         for (size_t pick = 0; pick < kk; pick++) {
@@ -307,11 +319,10 @@ static void compute_mknn_cknna(CosetAtlas *a, const span *sigs, const size_t *ro
             if (bs != NONE) ns[i * sh_n + bs] = true;
             if (bm != NONE) nm[i * sh_n + bm] = true;
         }
-        for (size_t j = 0; j < sh_n; j++)
-            if (ns[i * sh_n + j] && nm[i * sh_n + j]) inter_sum++;
+        for (size_t j = 0; j < sh_n; j++) if (ns[i * sh_n + j] && nm[i * sh_n + j]) inter_sum++;
     }
     a->obs.mknn_q16 = (size_t)(((CosetWide)inter_sum << HOLD_FRACTION) / (CosetWide)(sh_n * kk));
-    /* Centered kernel alignment restricted to mutual k-NN pairs (i, j). */
+    /* Exact rational-centered CKNNA over mutual k-NN pairs (i, j) via (m_pairs * k - sum). */
     size_t m_pairs = 0;
     CosetWide sum_s = 0, sum_m = 0;
     for (size_t i = 0; i < sh_n; i++)
@@ -319,13 +330,13 @@ static void compute_mknn_cknna(CosetAtlas *a, const span *sigs, const size_t *ro
             if (i != j && ns[i * sh_n + j] && nm[i * sh_n + j])
                 sum_s += ks[i * sh_n + j], sum_m += km[i * sh_n + j], m_pairs++;
     if (m_pairs >= COSET_TWO) {
-        CosetWide mu_s = sum_s / m_pairs, mu_m = sum_m / m_pairs;
         CosetWide num_p = 0, num_n = 0, ns2 = 0, nm2 = 0;
         for (size_t i = 0; i < sh_n; i++)
             for (size_t j = 0; j < sh_n; j++) {
                 if (i == j || !ns[i * sh_n + j] || !nm[i * sh_n + j]) continue;
-                CSigned a0 = ks[i * sh_n + j] >= mu_s ? (CSigned){ks[i * sh_n + j] - mu_s, false} : (CSigned){mu_s - ks[i * sh_n + j], true};
-                CSigned b0 = km[i * sh_n + j] >= mu_m ? (CSigned){km[i * sh_n + j] - mu_m, false} : (CSigned){mu_m - km[i * sh_n + j], true};
+                CosetWide vs = ks[i * sh_n + j] * m_pairs, vm = km[i * sh_n + j] * m_pairs;
+                CSigned a0 = vs >= sum_s ? (CSigned){vs - sum_s, false} : (CSigned){sum_s - vs, true};
+                CSigned b0 = vm >= sum_m ? (CSigned){vm - sum_m, false} : (CSigned){sum_m - vm, true};
                 CosetWide p = a0.mag * b0.mag;
                 if (a0.neg == b0.neg) num_p += p;
                 else num_n += p;
@@ -1015,7 +1026,7 @@ size_t coset_build_v4(CosetAtlas *a, const Hold *hold, size_t n_units, size_t sp
     a->obs.collision_cnt = coll;
     a->obs.purity_q16 = pur_den ? (size_t)(((CosetWide)pur_num << HOLD_FRACTION) / pur_den) : 0;
     a->obs.role_buckets = (size_t)__builtin_popcountll((unsigned long long)role_mask);
-    compute_mknn_cknna(a, sigs, row_u, n_act, modal);
+    compute_mknn_cknna(a, hold, n_places, p_stride, sigs, row_u, n_act, mod_base, modal);
 
     /* 8. Pass-2 Confinement / Metamer Separation. */
     compute_metamers(a, hold, n_places, p_stride, space_unit, cnt, n_act, u_row, row_u);
@@ -1083,9 +1094,19 @@ size_t coset_assign_phase_online(const CosetAtlas *a, size_t unit,
     return coset_assign_online(a, left_ctx, n_left, right_ctx, n_right, modal_protos, n_mp);
 }
 
+static void io_le(Io *io, size_t *v, size_t nb) {
+    unsigned char b[sizeof(size_t)] = {0};
+    if (io->out) { for (size_t i = 0; i < nb; i++) b[i] = (unsigned char)(*v >> (i * CHAR_BIT)); io_bytes(io, b, nb); return; }
+    io_bytes(io, b, nb);
+    size_t x = 0; for (size_t i = 0; i < nb; i++) x |= (size_t)b[i] << (i * CHAR_BIT);
+    *v = x;
+}
+static void io_le_arr(Io *io, size_t **at, size_t n) {
+    if (!io->out) free(*at), *at = nought(n + 1, sizeof **at);
+    for (size_t k = 0; k < n; k++) io_le(io, &(*at)[k], sizeof(size_t));
+}
 void coset_io(Io *io, CosetAtlas *a) {
-    char tag[] = "coset3";
-    io_bytes(io, tag, sizeof tag);
+    char tag[] = "coset3"; io_bytes(io, tag, sizeof tag);
     if (memcmp(tag, "coset3", sizeof tag)) refuse("an unknown coset atlas");
     if (!io->out) coset_free(a);
     size_t *w[] = {
@@ -1097,52 +1118,42 @@ void coset_io(Io *io, CosetAtlas *a) {
         &a->obs.synergy_i3_cnt, &a->obs.repulse_bits_cnt, &a->obs.mknn_q16,
         &a->obs.cknna_q16, &a->obs.role_buckets
     };
-    for (size_t i = 0; i < sizeof w / sizeof *w; i++) io_size(io, w[i]);
+    for (size_t i = 0; i < sizeof w / sizeof *w; i++) io_le(io, w[i], sizeof(size_t));
     if (!a->n_cosets) return;
     word sentinel = (word)~(word)0;
     bool pack_uc = a->n_cosets < (size_t)sentinel;
     io_bool(io, &pack_uc);
-    io_fixed(io, &a->strat_key, a->n_strata, sizeof *a->strat_key);
-    io_fixed(io, &a->strat_root, a->n_strata, sizeof *a->strat_root);
-    io_fixed(io, &a->anchor_unit, a->n_anchors, sizeof *a->anchor_unit);
+    io_le_arr(io, &a->strat_key, a->n_strata); io_le_arr(io, &a->strat_root, a->n_strata);
+    io_le_arr(io, &a->anchor_unit, a->n_anchors);
     if (!io->out) {
         a->anchor_of = nought(a->n_units, sizeof *a->anchor_of);
         for (size_t u = 0; u < a->n_units; u++) a->anchor_of[u] = NONE;
-        for (size_t k = 0; k < a->n_anchors; k++)
-            if (a->anchor_unit[k] < a->n_units) a->anchor_of[a->anchor_unit[k]] = k;
+        for (size_t k = 0; k < a->n_anchors; k++) if (a->anchor_unit[k] < a->n_units) a->anchor_of[a->anchor_unit[k]] = k;
     }
-    io_fixed(io, &a->unit_cf, a->n_units, sizeof *a->unit_cf);
+    io_le_arr(io, &a->unit_cf, a->n_units);
     if (pack_uc) {
-        word *tmp = nought(a->n_units, sizeof *tmp);
-        if (io->out) {
-            for (size_t u = 0; u < a->n_units; u++)
-                tmp[u] = a->unit_coset[u] == NONE ? sentinel : (word)a->unit_coset[u];
-            io_bytes(io, tmp, c_prod(a->n_units, sizeof *tmp));
-        } else {
-            io_bytes(io, tmp, c_prod(a->n_units, sizeof *tmp));
-            a->unit_coset = nought(a->n_units, sizeof *a->unit_coset);
-            for (size_t u = 0; u < a->n_units; u++)
-                a->unit_coset[u] = tmp[u] == sentinel ? NONE : (size_t)tmp[u];
+        if (!io->out) a->unit_coset = nought(a->n_units, sizeof *a->unit_coset);
+        for (size_t u = 0; u < a->n_units; u++) {
+            size_t v = io->out ? (a->unit_coset[u] == NONE ? (size_t)sentinel : a->unit_coset[u]) : 0;
+            io_le(io, &v, sizeof(word));
+            if (!io->out) a->unit_coset[u] = v == (size_t)sentinel ? NONE : v;
         }
-        free(tmp);
-    } else {
-        io_fixed(io, &a->unit_coset, a->n_units, sizeof *a->unit_coset);
-    }
-    io_fixed(io, &a->coset_cf, a->n_cosets, sizeof *a->coset_cf);
-    io_fixed(io, &a->coset_tag, a->n_cosets, sizeof *a->coset_tag);
-    io_fixed(io, &a->coset_members, a->n_cosets, sizeof *a->coset_members);
-    io_fixed(io, &a->coset_obs, a->n_cosets, sizeof *a->coset_obs);
-    io_fixed(io, &a->leaf_feat_cnt, c_prod(a->n_cosets, a->feat_bits), sizeof *a->leaf_feat_cnt);
-    io_fixed(io, &a->leaf_rep_cnt, c_prod(a->n_cosets, a->n_dir_feats), sizeof *a->leaf_rep_cnt);
+    } else io_le_arr(io, &a->unit_coset, a->n_units);
+    io_le_arr(io, &a->coset_cf, a->n_cosets); io_le_arr(io, &a->coset_tag, a->n_cosets);
+    io_le_arr(io, &a->coset_members, a->n_cosets); io_le_arr(io, &a->coset_obs, a->n_cosets);
+    io_le_arr(io, &a->leaf_feat_cnt, c_prod(a->n_cosets, a->feat_bits));
+    io_le_arr(io, &a->leaf_rep_cnt, c_prod(a->n_cosets, a->n_dir_feats));
     if (!io->out) a->is_metamer = nought(a->n_units, sizeof *a->is_metamer);
-    io_bytes(io, a->is_metamer, a->n_units * sizeof *a->is_metamer);
-    io_fixed(io, &a->phase_off, a->n_units + 1, sizeof *a->phase_off);
-    if (a->phase_n) {
-        io_fixed(io, &a->phase_cid, a->phase_n, sizeof *a->phase_cid);
-        io_fixed(io, &a->phase_w, a->phase_n, sizeof *a->phase_w);
+    for (size_t u = 0; u < a->n_units; u++) {
+        unsigned char b = io->out ? (a->is_metamer[u] ? 1 : 0) : 0;
+        io_bytes(io, &b, 1); if ((size_t)b > 1) refuse("a coset metamer flag");
+        if (!io->out) a->is_metamer[u] = (size_t)b != 0;
     }
-    io_fixed(io, &a->emit_off, a->n_cosets + 1, sizeof *a->emit_off);
-    io_fixed(io, &a->emit_unit, a->emit_n, sizeof *a->emit_unit);
-    io_fixed(io, &a->emit_cnt, a->emit_n, sizeof *a->emit_cnt);
-    io_fixed(io, &a->tree, a->n_nodes, sizeof *a->tree);
+    io_le_arr(io, &a->phase_off, a->n_units + 1);
+    if (a->phase_n) io_le_arr(io, &a->phase_cid, a->phase_n), io_le_arr(io, &a->phase_w, a->phase_n);
+    io_le_arr(io, &a->emit_off, a->n_cosets + 1); io_le_arr(io, &a->emit_unit, a->emit_n); io_le_arr(io, &a->emit_cnt, a->emit_n);
+    if (!io->out) a->tree = nought(a->n_nodes + 1, sizeof *a->tree);
+    for (size_t i = 0; i < a->n_nodes; i++)
+        io_le(io, &a->tree[i].bit_idx, sizeof(size_t)), io_le(io, &a->tree[i].left, sizeof(size_t)),
+        io_le(io, &a->tree[i].right, sizeof(size_t)), io_le(io, &a->tree[i].coset_id, sizeof(size_t));
 }

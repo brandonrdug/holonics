@@ -61,8 +61,12 @@ typedef struct {
     size_t n_protos;
     size_t episodes;
     const size_t *proto_ep_cnt;
+    const Ratio *proto_gram;
+    size_t proto_gram_stride;
+    size_t proto_one;
     size_t (*unit_modal)(const void *ctx, size_t unit, size_t *proto_out, size_t *cnt_out,
                          size_t cap, size_t *ep_cnt_out, size_t *grade_mask_out);
+    size_t (*unit_spell)(const void *ctx, size_t unit, size_t *out, size_t cap);
     const void *ctx;
 } CosetModalFeed;
 
