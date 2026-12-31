@@ -279,7 +279,7 @@ static void discover_delims(ShapeEngine *se) {
     if (b->bc.primary_tok_sep == NONE) b->bc.primary_tok_sep = best_tok;
     if (changed) { b->bind_settled = false; if (b->n_schema) body_clear_schemas(b); }
 }
-static void record_call_tsep(ShapeBody *b, const size_t *prev2, size_t p2len, const size_t *prev, size_t plen, const size_t *buf, size_t len, size_t rsep, size_t tsep_hint);
+static void record_call_tsep(ShapeBody *b, size_t heard, const size_t *prev2, size_t p2len, const size_t *prev, size_t plen, const size_t *buf, size_t len, size_t rsep, size_t tsep_hint);
 static void ingest_with_prev_tsep(ShapeEngine *se, ShapePlace *pl, const size_t *buf, size_t len, size_t rsep, size_t tsep_hint);
 static size_t rsep_tok_sep(const ShapeBody *b, size_t rsep) {
     if (rsep == b->rec_sep) return b->tok_sep;
@@ -377,8 +377,10 @@ static size_t select_bind_sym(const ShapeEngine *se, const ShapeBody *b, size_t 
         if (pfx_d < SH_TWO) continue; size_t sc = b->bind_kv_recs[s] * pfx_d;
         if (best == NONE || sc > best_sc) best = s, best_sc = sc; }
     return best; }
-static void record_call_tsep(ShapeBody *b, const size_t *prev2, size_t p2len, const size_t *prev, size_t plen, const size_t *buf, size_t len, size_t rsep, size_t tsep_hint) {
-    if (!len || b->n_calls >= (SH_RAW_CAP >> 1)) return; bool keep_p2 = p2len >= SH_EIGHT && plen >= SH_FOUR;
+static void record_call_tsep(ShapeBody *b, size_t heard, const size_t *prev2, size_t p2len, const size_t *prev, size_t plen, const size_t *buf, size_t len, size_t rsep, size_t tsep_hint) {
+    size_t call_lim = hold_product(hold_places(heard + 1), SH_BYTE << 1, "shape calls");
+    if (call_lim < (SH_RAW_CAP >> 1)) call_lim = SH_RAW_CAP >> 1;
+    if (!len || b->n_calls >= call_lim) return; bool keep_p2 = p2len >= SH_EIGHT && plen >= SH_FOUR;
     for (size_t i = 0; i < b->n_calls; i++)
         if (b->calls[i].rec_sep == rsep && sh_span_eq(b->calls[i].bytes, b->calls[i].len, buf, len) && sh_span_eq(b->calls[i].prev_bytes, b->calls[i].prev_len, prev, plen) &&
             (!keep_p2 || sh_span_eq(b->calls[i].prev2_bytes, b->calls[i].prev2_len, prev2, p2len))) return;
@@ -456,7 +458,7 @@ static void ingest_record(ShapeEngine *se, const size_t *buf, size_t len) {
     }
     if (sp != sp_stk) free(sp); }
 static void ingest_with_prev_tsep(ShapeEngine *se, ShapePlace *pl, const size_t *buf, size_t len, size_t rsep, size_t tsep_hint) {
-    ShapeBody *b = se->body; record_call_tsep(b, pl->prev2_buf, pl->prev2_len, pl->prev_buf, pl->prev_len, buf, len, rsep, tsep_hint); if (rsep == b->rec_sep) ingest_record(se, buf, len);
+    ShapeBody *b = se->body; record_call_tsep(b, se->heard, pl->prev2_buf, pl->prev2_len, pl->prev_buf, pl->prev_len, buf, len, rsep, tsep_hint); if (rsep == b->rec_sep) ingest_record(se, buf, len);
     if (pl->prev_len && rsep == b->rec_sep) {
         size_t pair_stk[SH_PLACE_BUF], plen = pl->prev_len + 1 + len;
         size_t *pair = plen <= SH_PLACE_BUF ? pair_stk : nought(plen, sizeof *pair);

@@ -440,10 +440,10 @@ FOIL_MAP: Dict[str, str] = {
 # Pure-symbolic macro-family framing clauses attached to `label` (never inside eval prompt!)
 # using distinct structural signatures visible to CosetAtlas `0..mod_base` (non-circular CKNNA).
 _FAM_SUFFIX: Dict[str, bytes] = {
-    "fam0": b"\n. .\n",
-    "fam1": b"\n; ;\n",
-    "fam2": b"\n: :\n",
-    "fam3": b"\n, ,\n",
+    "fam0": b" ring\n",
+    "fam1": b" pole\n",
+    "fam2": b" axis\n",
+    "fam3": b" tide\n",
 }
 
 

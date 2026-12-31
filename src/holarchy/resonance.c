@@ -2371,7 +2371,7 @@ void resonance_apply(void *self, const Simplex *s, size_t *drive) {
         for (size_t p = 0; p < np; p++) {
             if (!p_base[p]) continue;
             size_t dr = h->delim_role(h->delim_role_of, s->port_sym[p]);
-            if (dr && !(dr & 1) && (dr >> 1) - 1 != top_let) ban[p] = 1;
+            if (dr && !(dr & 1) && (dr >> 1) - 1 != top_let && (!h->forbids || h->forbids(h->forbids_of, s->port_sym[p]) < one_q)) ban[p] = 1;
         }
     }
     if (macro_anc && free_start && r->macro_port_abs && r->pin_macro && r->pin_macro_n == r->n_macro) {

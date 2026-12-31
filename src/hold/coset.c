@@ -322,25 +322,30 @@ static void compute_mknn_cknna(CosetAtlas *a, const Hold *hold, size_t n_places,
         for (size_t j = 0; j < sh_n; j++) if (ns[i * sh_n + j] && nm[i * sh_n + j]) inter_sum++;
     }
     a->obs.mknn_q16 = (size_t)(((CosetWide)inter_sum << HOLD_FRACTION) / (CosetWide)(sh_n * kk));
-    /* Exact rational-centered CKNNA over mutual k-NN pairs (i, j) via (m_pairs * k - sum). */
-    size_t m_pairs = 0;
+    /* Exact PRH mutual-kNN CKNNA: globally centered over all i != j, numerator masked by (ns && nm),
+     * denominator normalized by each modality's own k-NN variance (so broken mknn drops CKNNA). */
+    size_t tot_p = sh_n * (sh_n - 1);
     CosetWide sum_s = 0, sum_m = 0;
     for (size_t i = 0; i < sh_n; i++)
         for (size_t j = 0; j < sh_n; j++)
-            if (i != j && ns[i * sh_n + j] && nm[i * sh_n + j])
-                sum_s += ks[i * sh_n + j], sum_m += km[i * sh_n + j], m_pairs++;
-    if (m_pairs >= COSET_TWO) {
+            if (i != j) sum_s += ks[i * sh_n + j], sum_m += km[i * sh_n + j];
+    if (tot_p >= COSET_TWO) {
         CosetWide num_p = 0, num_n = 0, ns2 = 0, nm2 = 0;
         for (size_t i = 0; i < sh_n; i++)
             for (size_t j = 0; j < sh_n; j++) {
-                if (i == j || !ns[i * sh_n + j] || !nm[i * sh_n + j]) continue;
-                CosetWide vs = ks[i * sh_n + j] * m_pairs, vm = km[i * sh_n + j] * m_pairs;
+                if (i == j) continue;
+                bool is_s = ns[i * sh_n + j], is_m = nm[i * sh_n + j];
+                if (!is_s && !is_m) continue;
+                CosetWide vs = ks[i * sh_n + j] * tot_p, vm = km[i * sh_n + j] * tot_p;
                 CSigned a0 = vs >= sum_s ? (CSigned){vs - sum_s, false} : (CSigned){sum_s - vs, true};
                 CSigned b0 = vm >= sum_m ? (CSigned){vm - sum_m, false} : (CSigned){sum_m - vm, true};
-                CosetWide p = a0.mag * b0.mag;
-                if (a0.neg == b0.neg) num_p += p;
-                else num_n += p;
-                ns2 += a0.mag * a0.mag, nm2 += b0.mag * b0.mag;
+                if (is_s) ns2 += a0.mag * a0.mag;
+                if (is_m) nm2 += b0.mag * b0.mag;
+                if (is_s && is_m) {
+                    CosetWide p = a0.mag * b0.mag;
+                    if (a0.neg == b0.neg) num_p += p;
+                    else num_n += p;
+                }
             }
         CosetWide den = coset_isqrt128(ns2) * coset_isqrt128(nm2);
         if (den && num_p > num_n) {
