@@ -92,7 +92,9 @@ enum : size_t {
     PT_OFF_PCML_LE = PT_OFF_PCML_CNT + PT_PCMLAGS_N, PT_OFF_PCML_BE = PT_OFF_PCML_LE + PT_PCMLAGS_N, PT_OFF_NIB_CNT1 = PT_OFF_PCML_BE + PT_PCMLAGS_N,
     PT_OFF_NIB_INTRA = PT_OFF_NIB_CNT1 + 1, PT_OFF_NIB_LO1 = PT_OFF_NIB_INTRA + 1, PT_OFF_NIB_HI1 = PT_OFF_NIB_LO1 + 1,
     PT_OFF_DH_BLK = PT_OFF_NIB_HI1 + 1, PT_OFF_DH_L1 = PT_OFF_DH_BLK + 1, PT_OFF_DH_BP = PT_OFF_DH_L1 + 1,
-    PT_OFF_DH_SEAM = PT_OFF_DH_BP + 1, PLANES_TOWER_STRIDE = PT_OFF_DH_SEAM + 1
+    PT_OFF_DH_SEAM = PT_OFF_DH_BP + 1, PT_OFF_H0_HI = PT_OFF_DH_SEAM + 1, PT_OFF_H1_HI = PT_OFF_H0_HI + PT_SIXTEEN,
+    PT_OFF_H0_N = PT_OFF_H1_HI + PT_SIXTEEN, PT_OFF_H1_N = PT_OFF_H0_N + 1,
+    PT_OFF_H0_CD16 = PT_OFF_H1_N + 1, PT_OFF_H1_CD16 = PT_OFF_H0_CD16 + 1, PLANES_TOWER_STRIDE = PT_OFF_H1_CD16 + 1
 };
 typedef struct {
     size_t n_bytes, n_blocks, n_cells, w_star, delta_star, arch_q16, padic_q16, i3_q16, dh_q16, deg_q16, otp_refused;
@@ -197,6 +199,10 @@ static inline void planes_scan_block(const unsigned char *buf, size_t n_bytes, s
             if (i >= off) row[PT_OFF_PCML_CNT + pli]++, row[PT_OFF_PCML_LE + pli] += pt_cdist16(s0l, pt_le16(buf + i - off)), row[PT_OFF_PCML_BE + pli] += pt_cdist16(s0b, pt_be16(buf + i - off));
         }
     }
+    bool in_h0 = start < (n_bytes >> 1);
+    row[in_h0 ? PT_OFF_H0_N : PT_OFF_H1_N] += blen;
+    for (size_t h = 0; h < PT_SIXTEEN; h++) row[(in_h0 ? PT_OFF_H0_HI : PT_OFF_H1_HI) + h] += ch[h];
+    row[in_h0 ? PT_OFF_H0_CD16 : PT_OFF_H1_CD16] += cd16_cur;
     if (start >= SPAN_PLACES && blen == SPAN_PLACES) {
         size_t ph[PT_SIXTEEN] = {0}, pb[PT_EIGHT] = {0}, ps = start - SPAN_PLACES, cd16_prv = 0;
         for (size_t j = 0; j < SPAN_PLACES; j++) { size_t v = (size_t)buf[ps + j]; ph[v >> PT_FOUR]++; for (size_t k = 0; k < PT_EIGHT; k++) if ((v >> k) & 1) pb[k]++; }

@@ -49,6 +49,7 @@ Checked by `tools/obligation_check.py` (BFS from `programs/{athena,panel}.c`). S
 | L40_SMITH_CHART | WIRED_LIVE | lean/HolonicsResearch/Physics/SmithChart.lean | gaussian_smith_exact | src/holarchy/pins.c | smith_cayley_q32 | check_v4 |
 | L41_COHERENT_TRANSPORT | WIRED_LIVE | lean/HolonicsResearch/Physics/CoherentTransport.lean | band_gap_escape_and_duality | src/holarchy/resonance.c | gc_mul_chart | check_v4 |
 | L42_SMOOTH_TOWER_PRECISION | WIRED_LIVE | lean/HolonicsResearch/Physics/SmoothTowerPrecision.lean | encLog2AddTail_sound | src/number/chart.c | chart_log2_add | check_v4 |
+| L43_BITSTREAM_EMERGENCE | WIRED_LIVE | lean/HolonicsResearch/Physics/BitStreamEmergence.lean | otp_zero_false_cells | src/planes/planes.c | planes_tower_scan | - |
 <!-- OBLIGATION_LEAN_END -->
 
 ## 2. C23 Source Organ Registry
@@ -81,7 +82,7 @@ Checked by `tools/obligation_check.py` (BFS from `programs/{athena,panel}.c`). S
 | src/number/chart.c | WIRED_LIVE | Dyadic enclosures & Ziv cuts |
 | src/number/number.c | WIRED_LIVE | Dynamic-width `Count` arithmetic, `Quota` |
 | src/planes/planes.c | WIRED_LIVE | Bit-plane laws (`ShapeEngine`) |
-| src/planes/planes.card.c | LAB_ONLY | GPU bit-plane kernels (`programs/numbers.c`) |
+| src/planes/planes.card.c | WIRED_LIVE | GPU bit-sliced dyadic-tower front-end (`planes_tower_scan_blocks`) |
 | src/ring/counters.c | WIRED_LIVE | Paired-delimiter `Counters` |
 | src/ring/ring.card.c | MULTIMODAL_LIVE | GPU `Rings` kernels |
 | src/ring/rings.c | MULTIMODAL_LIVE | Sensory `Rings` (`PortCodec`) |

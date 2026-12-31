@@ -343,30 +343,23 @@ static size_t find_bind_pos(const size_t *tok, size_t tlen, size_t bind_sym) {
     if (bind_sym == NONE || tlen < SH_TWO) return NONE; size_t pos = NONE;
     for (size_t i = 1; i + 1 < tlen; i++) if (tok[i] == bind_sym) { if (pos != NONE) return NONE; pos = i; }
     return pos; }
-static void observe_bind_rec(ShapeBody *b, size_t K, const size_t *buf, size_t len) {
-    if (len < SH_FOUR || b->tok_sep == NONE) return;
-    ShSpan sp_stk[SH_PLACE_BUF], *sp = sp_stk; size_t cap = 0;
+static bool observe_bind_rec(ShapeBody *b, size_t K, const size_t *buf, size_t len) {
+    if (len < SH_FOUR || b->tok_sep == NONE) return false;
+    bool changed = false; ShSpan sp_stk[SH_PLACE_BUF], *sp = sp_stk; size_t cap = 0;
     size_t nt = sh_split_tokens(buf, len, b->tok_sep, b->tok_sep, sp_stk, SH_PLACE_BUF);
     if (nt == NONE) nt = sh_split_tokens_dyn(buf, len, b->tok_sep, b->tok_sep, &sp, &cap);
     for (size_t t = 0; t < nt; t++) {
         const size_t *w = buf + sp[t].off; size_t wl = sp[t].len; if (!wl) continue; if (wl == 1 && w[0] < K) b->bind_standalone[w[0]]++;
-        if (w[0] < K) b->bind_edge[w[0]]++;
-        if (wl > 1 && w[wl - 1] < K) b->bind_edge[w[wl - 1]]++;
+        if (w[0] < K) b->bind_edge[w[0]]++; if (wl > 1 && w[wl - 1] < K) b->bind_edge[w[wl - 1]]++;
         for (size_t k = 1; k + 1 < wl; k++) if (w[k] < K) {
             size_t sy = w[k]; b->bind_in[sy]++;
-            if (wl - 1 - k <= SH_FOUR) {
-                bool dup = false; for (size_t q = 0; q < wl && !dup; q++) if (q != k && w[q] == sy) dup = true; if (!dup) b->bind_rec_hits[sy]++;
-            }
+            if (wl - 1 - k <= SH_FOUR) { bool dup = false; for (size_t q = 0; q < wl && !dup; q++) if (q != k && w[q] == sy) dup = true; if (!dup) b->bind_rec_hits[sy]++; }
         }
     }
-    for (size_t t = 0; t < nt; t++) {
-        const size_t *w = buf + sp[t].off;
-        for (size_t k = 1; k + 1 < sp[t].len; k++) if (w[k] < K && b->bind_rec_hits[w[k]]) {
-            if (b->bind_rec_hits[w[k]] >= SH_TWO) b->bind_kv_recs[w[k]]++; b->bind_rec_hits[w[k]] = 0;
-        }
+    for (size_t t = 0; t < nt; t++) for (size_t k = 1; k + 1 < sp[t].len; k++) {
+        size_t sy = buf[sp[t].off + k]; if (sy < K && b->bind_rec_hits[sy]) { if (b->bind_rec_hits[sy] >= SH_TWO) b->bind_kv_recs[sy]++, changed = true; b->bind_rec_hits[sy] = 0; }
     }
-    if (sp != sp_stk) free(sp);
-}
+    if (sp != sp_stk) free(sp); return changed; }
 static size_t select_bind_sym(const ShapeEngine *se, const ShapeBody *b, size_t K) {
     size_t best = NONE, best_sc = 0;
     for (size_t s = 0; s < K; s++) {
@@ -619,6 +612,7 @@ void shape_weigh(ShapeEngine *se) {
         else if (b->rec_sep != NONE) replay_all_places(se, true); }
     if (b->raw_done && !b->binary_skip) {
         for (size_t p = 0; p < b->n_place; p++) if (b->place[p].len >= SH_FOUR * SH_THREE) discover_extra_rsep(se, &b->place[p], true);
+        if (!b->bind_settled) { size_t nb = select_bind_sym(se, b, se->kinds); if (nb != NONE) b->bind_sym = nb; }
         if (b->tok_sep == NONE && b->rec_sep != NONE) {
             size_t nt = pick_tok_sep(se, se->kinds, b->rec_sep, NULL);
             if (nt != NONE) {
@@ -663,10 +657,12 @@ static void sync_cut_to_resonance(ShapeEngine *se, CutSRState st, bool is_echo, 
 static void shape_finish_rec(ShapeEngine *se, ShapePlace *pl, size_t rsep, bool learn) {
     ShapeBody *b = se->body; size_t K = se->kinds;
     if (learn && pl->len) {
-        if (!b->bind_settled) observe_bind_rec(b, K, sh_pl_cbuf(pl), pl->len);
-        size_t nb = select_bind_sym(se, b, K); if (nb != NONE) b->bind_sym = nb;
+        size_t f0 = se->frames;
+        if (!b->bind_settled && observe_bind_rec(b, K, sh_pl_cbuf(pl), pl->len)) {
+            size_t nb = select_bind_sym(se, b, K); if (nb != NONE) b->bind_sym = nb;
+        }
         ingest_with_prev(se, pl, sh_pl_cbuf(pl), pl->len, rsep);
-        if (b->dirty && (!(se->frames & (se->frames - 1)) || !(se->frames & (SH_RAW_CAP - 1)) ||
+        if (b->dirty && se->frames != f0 && (!(se->frames & (se->frames - 1)) ||
                          (se->frames <= (SH_FOUR << SH_TWO) && !(se->frames & SH_TWO)))) shape_weigh(se);
     } else if (pl->len) {
         if (pl->prev_len)
@@ -809,14 +805,14 @@ static void shape_hear_at_cb(void *self, size_t n, const size_t *place, const si
     if (si == NONE) return;
     ShapeParSlot *ps = &b->par_slots[si]; ps->used = true; atomic_store_explicit(&b->par_have_state, true, memory_order_relaxed);
     atomic_fetch_or_explicit(&b->par_used_mask, (span)1 << si, memory_order_release); atomic_store_explicit(&b->par_any_used, true, memory_order_release);
-    bool want_xg = b->binary_skip || (!has_ext && b->bp_seen < SH_RAW_CAP);
+    bool bp_need = b->bp_seen < (SH_RAW_CAP << SH_THREE), want_xg = b->binary_skip || (!has_ext && b->bp_seen < SH_RAW_CAP);
     for (size_t i = from; i < to; i++) {
         size_t pl_id = place[i], sy = sym[i]; ShapePlace *pl = &b->place[pl_id]; bool lane_bin = b->binary_skip;
         if (has_ext) lane_bin = pl_id < b->ext_lane_binary_n && b->ext_lane_binary[pl_id];
         if (!lane_bin && !sym_ok) continue;
         ps->done_cnt++;
         if (lane_bin) __atomic_store_n(&b->any_lane_binary, true, __ATOMIC_RELAXED);
-        if (!has_ext || lane_bin)
+        if ((!has_ext || lane_bin) && bp_need)
             sh_bp_observe_into(b, pl, sy, true, lane_bin || want_xg, ps->bp_eq_acc, ps->bp_ne_acc, ps->bp_x_eq_acc, ps->bp_x_ne_acc,
                                ps->bp_nib_hit_acc, ps->bp_nib_miss_acc, ps->bp_fast_ne, ps->bp_fast_nib, &ps->bp_fast_cnt, ps->bp_pack_ne, &ps->bp_pack_cnt, ps->bp_pack_nib, ps->bp_pack_x, &ps->bp_x_pack_cnt,
                                ps->bp_bit_one, &ps->bp_seen, &ps->bp_dirty);
@@ -878,8 +874,9 @@ static void shape_hear_rest_all_cb(void *self, size_t n, const size_t *place, co
         b->cur_place = pid, buffer_sym(se, sym[i], learn);
     }
     b->par_rec_n = b->par_done_total = 0, atomic_store_explicit(&b->par_have_state, false, memory_order_release);
-    if (b->raw_done && !b->binary_skip && learn)
-        for (size_t p = 0; p < b->n_place; p++) if (b->place[p].len >= (SH_BYTE >> 1)) discover_extra_rsep(se, &b->place[p], false);
+    if (b->raw_done && !b->binary_skip && learn && b->n_extra_rsep < SH_MAX_RSEPS)
+        for (size_t i = 0; i < n; i++) if (place[i] < b->n_place && (b->place[place[i]].len == (SH_BYTE >> 1) || b->place[place[i]].len == SH_BYTE))
+            discover_extra_rsep(se, &b->place[place[i]], false);
     if (n) b->cur_place = place[n - 1];
 }
 

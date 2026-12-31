@@ -218,8 +218,15 @@ static void pt_reduce_report(const size_t tot[PLANES_TOWER_STRIDE], size_t orig_
         size_t db = tot[PT_OFF_DH_BLK];
         out->dh_q16 = (size_t)(((PtWide)tot[PT_OFF_DH_L1] << HOLD_FRACTION) / (db * SPAN_PLACES)) + (size_t)(((PtWide)tot[PT_OFF_DH_BP] << HOLD_FRACTION) / (db * PT_SIXTEEN));
     }
+    size_t n0 = tot[PT_OFF_H0_N], n1 = tot[PT_OFF_H1_N], nt = n0 + n1;
+    if (n0 >= SPAN_PLACES && n1 >= SPAN_PLACES) {
+        size_t hp[PT_SIXTEEN]; for (size_t h = 0; h < PT_SIXTEEN; h++) hp[h] = tot[PT_OFF_H0_HI + h] + tot[PT_OFF_H1_HI + h];
+        PtWide jt = (PtWide)nt * pt_hist_ent_tot(hp, PT_SIXTEEN, nt), hs0 = (PtWide)n0 * pt_hist_ent_tot(tot + PT_OFF_H0_HI, PT_SIXTEEN, n0), hs1 = (PtWide)n1 * pt_hist_ent_tot(tot + PT_OFF_H1_HI, PT_SIXTEEN, n1), jp = pt_pen_q16(PT_SIXTEEN - 1, nt);
+        if (jt > hs0 + hs1 + jp) out->dh_q16 += (size_t)((jt - hs0 - hs1 - jp) / nt), out->n_cells++;
+        if (pcm_asym) { PtWide c0 = (PtWide)tot[PT_OFF_H0_CD16] * n1, c1 = (PtWide)tot[PT_OFF_H1_CD16] * n0, cd = c0 > c1 ? c0 - c1 : c1 - c0, cs = c0 + c1; if (cs && (cd << PT_THREE) > cs) out->dh_q16 += (size_t)((cd << HOLD_FRACTION) / cs); }
+    }
     if (arch_q) out->cell_face_arch = 1; if (padic_q) out->cell_face_padic = 1; if (sym_gain) out->cell_face_sym = 1;
-    out->n_cells = out->cell_face_arch + out->cell_face_padic + out->cell_face_sym;
+    out->n_cells += out->cell_face_arch + out->cell_face_padic + out->cell_face_sym;
     if (!out->n_cells) out->n_cells = 1; if (tot[PT_OFF_DH_SEAM]) out->n_cells += tot[PT_OFF_DH_SEAM];
 }
 

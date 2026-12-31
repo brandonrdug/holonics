@@ -501,7 +501,8 @@ void athena_hear_stream(Athena *a, const unsigned char *buf, size_t bulk, FiberP
     if (!bare && !otp_stream) shape_observe_tower(&a->shape, &scan, buf, bulk);
     size_t work_bytes = hs.cspans.symbolic_bytes + hs.cspans.binary_bytes;
     size_t deep = hold_places(hold_sum(a->st.heard, work_bytes ? work_bytes : 1, "what she has heard"));
-    size_t min_ep = hold_product(hold_product(deep, deep, "a share"), deep, "a seam");
+    size_t min_ep = hold_product(hold_product(deep, deep, "a share"), deep, "a seam"), ep_cap = (a->deep_most ? a->deep_most : FP_MIN_DEEP) << (pure_bin ? 0 : FP_FOUR);
+    if (min_ep > ep_cap) min_ep = ep_cap;
     size_t used_est = min_ep ? work_bytes / min_ep : places;
     used_est = used_est < places ? (used_est ? used_est : 1) : places;
     size_t target_len = used_est ? work_bytes / (used_est << 1) : work_bytes;
