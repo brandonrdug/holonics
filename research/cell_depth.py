@@ -24,6 +24,9 @@ Read:
 5. The twin: the same cells heard one over another, the deepest last, an unseen successor keeping the share of the
    kinds seen (the escape of PPM, method C, without exclusion).
 6. xz and bzip2 on the same octets.
+8. Dissolution (`--dissolve`): a cell weighed each time its age doubles, against the price at that age, and
+   dissolved into its parent when the last half of its life did not pay; beside cells founded dear and kept, and
+   a fixed budget as a probe.
 7. What the price is paid in (`--price`): hearings, with the cell founded empty or with the counts it kept as a
    candidate; or saved code length, a candidate founded when what it would have saved passes the price in bits.
 
@@ -40,6 +43,8 @@ from multiprocessing import Pool
 from pathlib import Path
 
 import periodic_table as P
+
+LN2 = math.log(2.0)
 
 
 def economy(x, cap=None, shared=False, turnover=False, chain=False, shift=0, second=False, keep=False,
@@ -189,6 +194,196 @@ def economy(x, cap=None, shared=False, turnover=False, chain=False, shift=0, sec
     return {"bits": bits / (n - 1), "cells": founded, "deepest": deep, "mean_depth": depth_sum / (n - 1)}
 
 
+def turning(x, cap=16, found_bits=None, found_shift=0, weigh=None, first=6, budget=None, policy="saving",
+            clock=None, horizon=None):
+    """The economy with dissolution. A candidate keeps its counts and is founded when what it would have saved
+    passes `found_bits` bits (or the price, shifted down by `found_shift` places, when that is None).
+
+    weigh (a whole number m): no cap. A cell is weighed each time its age doubles (first at 2^first octets): if it
+    has no founded cell beneath it and what it saved over the last half of its life is below the price at that age
+    (the binary places of the age) times 2^m, it is dissolved into its parent; otherwise it begins a new half.
+
+    clock (a whole number m): no cap. A cell keeps its own clock, its mean return time (the octets between its
+    first and last hearing over its hearings less one). A silence of k of its return times is k x log2(e) bits of
+    evidence that it no longer returns as it did; when that passes the price (the binary places of the octets
+    heard) times 2^m, and nothing is founded beneath it, it is dissolved into its parent.
+
+    horizon (a whole number k): no cap. One ratio for every cell: a cell with nothing founded beneath it is
+    dissolved when it has not been heard for more than 2^-k of the octets heard so far.
+
+    budget: a probe only. Past that many cells, the cells with nothing beneath them that saved least since the
+    last sweep (policy "saving"), or were heard longest ago (policy "stale"), are dissolved down to the budget."""
+    n = len(x)
+    U = [1] * 256
+    tot = 256
+    nodes = {}
+    root = {}
+    R, N = {}, {}
+    due = {}
+    ever = set()
+    bits = 0.0
+    log2 = math.log2
+    founded = dissolved = refounded = 0
+    live_sum = peak = 0
+    for t in range(1, n):
+        b = x[t]
+        path = []
+        d = 1
+        while d <= t and d <= cap:
+            node = nodes.get(x[t - d:t])
+            if node is None:
+                break
+            path.append(node)
+            d += 1
+        deepest = d - 1
+        g = U[b] / tot
+        says = []
+        total = 0.0
+        dd = 0
+        for node in path:
+            dd += 1
+            nn = node[0]
+            if nn:
+                key = (dd, nn.bit_length())
+                r = (R.get(key, 0.0) + 1.0) / (N.get(key, 0.0) + 2.0)
+                says.append((key, r, node[1].get(b, 0) / nn))
+                total += r
+        kb = (0, len(says))
+        r0 = (R.get(kb, 0.0) + 1.0) / (N.get(kb, 0.0) + 2.0)
+        total += r0
+        p = r0 * g
+        for (_, r, own) in says:
+            p += r * own
+        p /= total
+        R[kb] = R.get(kb, 0.0) + r0 * g / (total * p)
+        N[kb] = N.get(kb, 0.0) + 1.0
+        for (key, r, own) in says:
+            R[key] = R.get(key, 0.0) + r * own / (total * p)
+            N[key] = N.get(key, 0.0) + 1.0
+        bits -= log2(p)
+        for node in path:
+            nn = node[0]
+            if nn:
+                kinds = len(node[1])
+                node[3] += log2((node[1].get(b, 0) + kinds * p) / ((nn + kinds) * p))
+            node[0] = nn + 1
+            node[1][b] = node[1].get(b, 0) + 1
+            node[5] = t
+        U[b] += 1
+        tot += 1
+        nd = deepest + 1
+        if t - nd >= 0 and nd <= cap:
+            cands = path[-1][2] if path else root
+            key = x[t - nd]
+            ent = cands.get(key)
+            if ent is None:
+                ent = cands[key] = [0, {}, 0.0, t]
+            nn = ent[0]
+            if nn:
+                kinds = len(ent[1])
+                ent[2] += log2((ent[1].get(b, 0) + kinds * p) / ((nn + kinds) * p))
+            ent[0] = nn + 1
+            ent[1][b] = ent[1].get(b, 0) + 1
+            need = found_bits if found_bits is not None else (t.bit_length() >> found_shift)
+            if ent[2] > need:
+                ctx = x[t - nd:t]
+                nodes[ctx] = [ent[0], ent[1], {}, 0.0, 0, t, t, ent[3]]
+                del cands[key]
+                if path:
+                    path[-1][4] += 1
+                founded += 1
+                if ctx in ever:
+                    refounded += 1
+                else:
+                    ever.add(ctx)
+                if weigh is not None:
+                    due.setdefault(t + (1 << first), []).append((ctx, t, first))
+                if horizon is not None:
+                    due.setdefault(t + (t >> horizon) + 1, []).append((ctx, t, 0))
+                if clock is not None:
+                    beats = t.bit_length() * LN2 * 2.0 ** clock
+                    per = (t - ent[3]) / max(1, ent[0] - 1)
+                    due.setdefault(t + int(beats * max(per, 1.0)) + 1, []).append((ctx, t, 0))
+        if horizon is not None:
+            lst = due.pop(t, None)
+            if lst:
+                reach = t >> horizon
+                for (ctx, born, _) in lst:
+                    node = nodes.get(ctx)
+                    if node is None or node[6] != born:
+                        continue
+                    if t - node[5] > reach:
+                        if node[4] == 0:
+                            del nodes[ctx]
+                            dissolved += 1
+                            if len(ctx) > 1:
+                                par = nodes.get(ctx[1:])
+                                if par is not None:
+                                    par[4] -= 1
+                        else:
+                            due.setdefault(t + (reach >> 3) + 1, []).append((ctx, born, 0))
+                    else:
+                        due.setdefault(node[5] + reach + 1, []).append((ctx, born, 0))
+        elif clock is not None:
+            lst = due.pop(t, None)
+            if lst:
+                beats = t.bit_length() * LN2 * 2.0 ** clock
+                for (ctx, born, _) in lst:
+                    node = nodes.get(ctx)
+                    if node is None or node[6] != born:
+                        continue
+                    per = max((node[5] - node[7]) / max(1, node[0] - 1), 1.0)
+                    if t - node[5] >= beats * per:
+                        if node[4] == 0:
+                            del nodes[ctx]
+                            dissolved += 1
+                            if len(ctx) > 1:
+                                par = nodes.get(ctx[1:])
+                                if par is not None:
+                                    par[4] -= 1
+                        else:
+                            due.setdefault(t + int(per) + 1, []).append((ctx, born, 0))
+                    else:
+                        due.setdefault(node[5] + int(beats * per) + 1, []).append((ctx, born, 0))
+        elif weigh is not None:
+            lst = due.pop(t, None)
+            if lst:
+                for (ctx, born, j) in lst:
+                    node = nodes.get(ctx)
+                    if node is None or node[6] != born:
+                        continue
+                    need = (j + 1) * 2.0 ** weigh
+                    if node[4] == 0 and node[3] < need:
+                        del nodes[ctx]
+                        dissolved += 1
+                        if len(ctx) > 1:
+                            par = nodes.get(ctx[1:])
+                            if par is not None:
+                                par[4] -= 1
+                    else:
+                        node[3] = 0.0
+                        due.setdefault(born + (1 << (j + 1)), []).append((ctx, born, j + 1))
+        elif budget is not None and len(nodes) > budget + (budget >> 3):
+            leaves = [(nd_[3] if policy == "saving" else nd_[5], c) for c, nd_ in nodes.items() if nd_[4] == 0]
+            leaves.sort()
+            for _, ctx in leaves[:len(nodes) - budget]:
+                del nodes[ctx]
+                dissolved += 1
+                if len(ctx) > 1:
+                    par = nodes.get(ctx[1:])
+                    if par is not None:
+                        par[4] -= 1
+            if policy == "saving":
+                for nd_ in nodes.values():
+                    nd_[3] = 0.0
+        live = len(nodes)
+        live_sum += live
+        if live > peak:
+            peak = live
+    return {"bits": bits / (n - 1), "founded": founded, "dissolved": dissolved, "refounded": refounded,
+            "mean_cells": live_sum / (n - 1), "peak": peak, "final": len(nodes)}
+
+
 CAPS = (1, 2, 3, 4, 6, 8, 16, None)
 PRICES = (("the price", {}), ("half", {"shift": 1}), ("a quarter", {"shift": 2}), ("an eighth", {"shift": 3}),
           ("heard twice", {"second": True}))
@@ -254,6 +449,96 @@ def price_report(args, S, names):
     print("\n".join(rep))
 
 
+KEEP = (("the price", {}), ("half", {"found_shift": 1}), ("a quarter", {"found_shift": 2}),
+        ("an eighth", {"found_shift": 3}), ("one bit", {"found_bits": 1.0}))
+WEIGH = (0, -3)
+CLOCK = (-4, -3, -2, -1, 0, 1)
+
+
+def one_turn(job):
+    name, raw = job
+    out = {"name": name, "n": len(raw), "keep": {}, "weigh": {}, "budget": {}, "clock": {}}
+    for label, kw in KEEP:
+        out["keep"][label] = turning(raw, **kw)
+    for m in WEIGH:
+        out["weigh"][str(m)] = turning(raw, found_bits=1.0, weigh=m)
+    for m in CLOCK:
+        out["clock"][str(m)] = turning(raw, found_bits=1.0, clock=m)
+    for B in (4096, 16384, 65536):
+        for pol in ("saving", "stale"):
+            out["budget"][f"{B} {pol}"] = turning(raw, found_bits=1.0, budget=B, policy=pol)
+    return out
+
+
+HORIZON = (1, 2, 3, 4, 5, 6, 7)
+
+
+def one_horizon(job):
+    name, raw = job
+    return {"name": name, "horizon": {str(k): turning(raw, found_bits=1.0, horizon=k) for k in HORIZON}}
+
+
+def horizon_report(args, S, names):
+    with Pool(args.jobs) as pool:
+        res = pool.map(one_horizon, [(nm, S[nm]) for nm in names])
+    rep = [f"# Dissolution by one ratio\n\nStreams of at most {args.octets} octets. Founded at one bit saved; a cell "
+           "with nothing founded beneath it is dissolved when it has not been heard for more than 2^-k of the "
+           "octets heard so far. Mean cells alive ; bits an octet ; cells founded again after being dissolved.",
+           "\n| Stream | " + " | ".join(f"k = {k}" for k in HORIZON) + " |\n| --- |" + " --- |" * len(HORIZON)]
+    for r in res:
+        rep.append(f"| {r['name']} | " + " | ".join(
+            f"{r['horizon'][str(k)]['mean_cells']:.0f} ; {r['horizon'][str(k)]['bits']:.3f} ; "
+            f"{r['horizon'][str(k)]['refounded']}" for k in HORIZON) + " |")
+    (args.out / "horizon.md").write_text("\n".join(rep) + "\n", encoding="utf-8")
+    (args.out / "horizon.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    print("\n".join(rep))
+
+
+def turn_report(args, S, names):
+    with Pool(args.jobs) as pool:
+        res = pool.map(one_turn, [(nm, S[nm]) for nm in names])
+    rep = [f"# Dissolution\n\nStreams of at most {args.octets} octets, each heard once and in order; depth capped at 16; "
+           "one door; a candidate keeps its counts and is founded by what it would have saved. Mean cells alive over "
+           "the stream ; bits an octet."]
+    rep.append("\n## Founded dear and kept\n\nNo cell is dissolved; the price of founding, in bits of saved code "
+               "length, is lowered.\n\n| Stream | " + " | ".join(lb[0].upper() + lb[1:] for lb, _ in KEEP) +
+               " |\n| --- |" + " --- |" * len(KEEP))
+    for r in res:
+        rep.append(f"| {r['name']} | " + " | ".join(f"{r['keep'][lb]['mean_cells']:.0f} ; {r['keep'][lb]['bits']:.3f}"
+                                                  for lb, _ in KEEP) + " |")
+    rep.append("\n## Founded cheap and dissolved by its own clock\n\nFounded at one bit saved. A cell with nothing "
+               "beneath it is dissolved when its silence, in its own return times, is evidence past the price times "
+               "2^m that it no longer returns.\n\n| Stream | " + " | ".join(f"m = {m}" for m in CLOCK) +
+               " |\n| --- |" + " --- |" * len(CLOCK))
+    for r in res:
+        rep.append(f"| {r['name']} | " + " | ".join(
+            f"{r['clock'][str(m)]['mean_cells']:.0f} ; {r['clock'][str(m)]['bits']:.3f}" for m in CLOCK) + " |")
+    rep.append("\nOf the cells founded under m = 0: dissolved, and founded again after being dissolved.\n\n| Stream | "
+               "Founded | Dissolved | Founded again | Alive at the end | Peak alive |\n| --- | ---: | ---: | ---: | ---: | "
+               "---: |")
+    for r in res:
+        e = r["clock"]["0"]
+        rep.append(f"| {r['name']} | {e['founded']} | {e['dissolved']} | {e['refounded']} | {e['final']} | "
+                   f"{e['peak']} |")
+    rep.append("\n## A first rule that failed: weighed as its age doubles\n\nFounded at one bit saved. A cell with "
+               "nothing beneath it is dissolved when the last half of its life (in octets of the stream) saved less "
+               "than the price at its age times 2^m.\n\n| Stream | " + " | ".join(f"m = {m}" for m in WEIGH) +
+               " |\n| --- |" + " --- |" * len(WEIGH))
+    for r in res:
+        rep.append(f"| {r['name']} | " + " | ".join(
+            f"{r['weigh'][str(m)]['mean_cells']:.0f} ; {r['weigh'][str(m)]['bits']:.3f}" for m in WEIGH) + " |")
+    keys = list(res[0]["budget"])
+    rep.append("\n## A fixed budget, as a probe\n\nFounded at one bit saved; past the budget, the cells that saved "
+               "least since the last sweep, or were heard longest ago, are dissolved.\n\n| Stream | " +
+               " | ".join(keys) + " |\n| --- |" + " --- |" * len(keys))
+    for r in res:
+        rep.append(f"| {r['name']} | " + " | ".join(
+            f"{r['budget'][k]['mean_cells']:.0f} ; {r['budget'][k]['bits']:.3f}" for k in keys) + " |")
+    (args.out / "dissolve.md").write_text("\n".join(rep) + "\n", encoding="utf-8")
+    (args.out / "dissolve.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    print("\n".join(rep))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("out", type=Path)
@@ -261,12 +546,20 @@ def main():
     ap.add_argument("--octets", type=int, default=1 << 20)
     ap.add_argument("--jobs", type=int, default=6)
     ap.add_argument("--price", action="store_true", help="only: what the price of founding is paid in")
+    ap.add_argument("--dissolve", action="store_true", help="only: dissolution")
+    ap.add_argument("--horizon", action="store_true", help="only: dissolution by one ratio")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     S = P.streams(args.data, args.octets)
     names = ("speech", "prose", "math", "python", "c", "lean")
     if args.price:
         price_report(args, S, names)
+        return
+    if args.dissolve:
+        turn_report(args, S, names)
+        return
+    if args.horizon:
+        horizon_report(args, S, names)
         return
     with Pool(args.jobs) as pool:
         res = pool.map(one, [(nm, S[nm]) for nm in names])

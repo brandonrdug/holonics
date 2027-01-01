@@ -346,3 +346,39 @@ for every `j`, at one door:
 Turnover adds 1% to 3% over these cells on five streams, where over the pair law it added up to 15%: cheap deep
 cells do most of what the windows did. Not tested: dissolving cells, so the count of cells here only grows, to one
 for every three octets.
+
+## 12. Dissolution
+
+[`cell_depth.py`](cell_depth.py) `--dissolve` and `--horizon`, one mebibyte. Cells are founded at one bit of saved
+code length, with their counts; a cell with a founded cell beneath it is never dissolved. Mean cells alive over the
+stream ; bits an octet.
+
+| Stream | Founded dear and kept (a quarter of the price) | Weighed against the price as its age doubles | Its own clock | One ratio, an eighth | A budget of 16384: longest unheard | least saving |
+| --- | --- | --- | --- | --- | --- | --- |
+| speech | 18464 ; 2.287 | 11 ; 3.771 | 16458 ; 2.429 | 18314 ; 2.342 | 16059 ; 2.309 | 16060 ; 2.351 |
+| prose | 14135 ; 2.619 | 16 ; 4.633 | 16469 ; 2.646 | 10671 ; 2.716 | 15251 ; 2.605 | 15248 ; 2.654 |
+| mathematics | 15873 ; 2.254 | 17 ; 4.334 | 18530 ; 2.316 | 13438 ; 2.329 | 15798 ; 2.244 | 15795 ; 2.300 |
+| Python | 16531 ; 2.064 | 23 ; 4.426 | 20785 ; 2.022 | 18874 ; 2.024 | 16504 ; 1.994 | 16505 ; 2.102 |
+| C | 13689 ; 2.028 | 29 ; 4.157 | 14869 ; 1.975 | 17098 ; 1.906 | 16326 ; 1.866 | 16337 ; 1.924 |
+| Lean | 15684 ; 2.068 | 21 ; 4.573 | 19847 ; 1.978 | 20105 ; 1.959 | 16384 ; 1.917 | 16386 ; 2.029 |
+
+**Weighed against the price.** A cell is weighed each time its age doubles and dissolved when the last half of
+its life saved less than the price at that age. Nearly every cell is dissolved (11 to 29 alive on the mean) and the
+code is longer than the pair law's. The saving of the economy is in very many cells that each save little; a
+price asked of each cell dissolves all of it.
+
+**Its own clock.** A cell's clock is its mean return time. A silence of `k` return times is `k log2 e` bits of
+evidence that it no longer returns as it did; the cell is dissolved when that passes the price. At an equal number
+of cells it is shorter than cells founded dear and kept on the three code streams, by 1% to 2.6%, and longer on
+speech, prose and mathematics.
+
+**One ratio.** A cell is dissolved when it has not been heard for more than `2^-k` of the octets heard so far.
+Shorter than dear-and-kept on the code streams by 1% to 7%, longer on the other three by 1% to 4%. At an eighth,
+between 27 and 59 thousand cells are founded again after being dissolved.
+
+**A budget, as a probe.** Dissolving the longest unheard is shorter than dissolving the least saving on all six,
+by 1.8% to 5.5% at 16384 cells, and at that budget it equals dear-and-kept on speech and is shorter on the other
+five, by 0.2% to 7%. Neither rule without a cap reaches it.
+
+Read together: what should decide a cell's dissolution is how long it has gone unheard, not what it has saved;
+founding cheap and dissolving freely pays on the streams that are episodic and costs a little on those that are law.
