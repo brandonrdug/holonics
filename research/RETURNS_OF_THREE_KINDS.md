@@ -225,7 +225,8 @@ and over triples: where a hold's cut falls earns nothing over a fixed period of 
 **Classes that return.** A hold whose peak saving passed the price keeps its counts as a class, and the next episode
 takes the best kept class up again when it saves more on what was heard since the peak than the price of naming it.
 One hold with such classes is longer than one hold without on all six (Python 3.714 against 3.610, C 3.454 against
-3.280), with six to eight octets in ten heard under a class taken up again; inside a second hold it is level.
+3.280), with six to eight octets in ten heard under a class taken up again; inside a second hold it is within 0.7%
+of two holds without.
 
 **Tempered decisions.** Dividing a hold's fall, its peak saving and a class's score by the inflation of the hold's
 own summed evidence at that span (the temperature of section 7) leaves 3 to 15 episodes in a mebibyte and a code
@@ -235,10 +236,11 @@ saving was in the turning over.
 **Every binary place.** The counts of the last `2^j` octets for every `j`, no span chosen. One over another they are
 overconfident by 0.20 to 0.48 bits of mean centred surprise and longer than three windows on all six. At one door
 (each say heard in proportion to the rate its credit has earned, by the binary place of the count it speaks from,
-the law's by how many others speak) they are within 0.1% of three chosen windows on every stream, shorter on three,
-and shorter than three holds on all six, with mean centred surprise from −0.14 to +0.02.
+the law's by how many others speak) they are shorter than three chosen windows on three streams and no more than
+0.12% longer on the other three, and shorter than three holds on all six, with mean centred surprise from −0.14 to
++0.02.
 
-**The long memory stays.** The variance of summed centred surprise grows as the span to the 1.23 to 1.55 under the
+**The long memory stays.** The variance of summed centred surprise grows as the span to the 1.22 to 1.55 under the
 pair law, 1.31 to 1.53 under the law of triples, and 1.15 to 1.43 under turnover at every place. A stronger law
 below raises the inflation at 4096 octets on five streams of six (Lean 23 to 48): what is left is not structure
 inside words.
