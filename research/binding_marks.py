@@ -149,7 +149,7 @@ class Model:
         self.filt_echoes = filt_echoes   # returns founded by agreement at a coarser level
         self.rkinds_on = rkinds       # kinds founded by which returns hold (rk_step), naming where runs begin
         self.k2s, self.kind2, self.kev2 = [], None, {}
-        self.recent2, self.rcount2 = bytearray(), {}
+        self.recent2, self.rcount2 = [], {}
         self.cls = [list(range(256)) for _ in range(FILT + 1)]
         self.next_rebuild = 1 << 12   # rebuilt each time what has been heard doubles
         self.cechoes = []             # returns of one class at a coarser level: [where it began, its source, length]
@@ -515,6 +515,10 @@ class Model:
                 sym = 3
             else:
                 sym = 4
+            if self.rkinds_on == "octet":               # ... with the octet heard
+                sym = sym * 256 + b
+            elif self.rkinds_on == "class":             # ... with its class at the filtration's coarsest level
+                sym = sym * 256 + self.cls[FILT][b]
             self.rk_step(sym, learn)
         # the place moves on, learned or not; a probe's moves are undone after it
         log = self.undo
@@ -1063,7 +1067,7 @@ class Model:
     def rk_step(self, sym, learn):
         """Kinds of returns: as kind_step, over the stream of which kind of return was right at each octet (five
         outcomes) in place of the octets."""
-        log2, A = math.log2, 5
+        log2, A = math.log2, (5 if self.rkinds_on is True else 5 * 256)
         if self.kind2 is None:
             self.k2s.append([[0] * A, 0])
             self.kind2, self.kev2 = 0, {}
@@ -1223,7 +1227,7 @@ class Model:
                 [list(e) for e in self.gechoes], [list(c) for c in self.trials],
                 (self.kind, dict(self.kev), bytes(self.recent), dict(self.rcount), self.rk, self.rkev, self.pend,
                  [list(e) for e in self.pechoes], self.becho, list(self.bcopies), [list(e) for e in self.cechoes],
-                 (self.kind2, dict(self.kev2), bytes(self.recent2), dict(self.rcount2))))
+                 (self.kind2, dict(self.kev2), list(self.recent2), dict(self.rcount2))))
         self.undo = []
         for b in prompt:
             self.step(b, False)
@@ -1233,7 +1237,7 @@ class Model:
                      [list(e) for e in self.gechoes], [list(c) for c in self.trials],
                      (self.kind, dict(self.kev), bytes(self.recent), dict(self.rcount), self.rk, self.rkev, self.pend,
                       [list(e) for e in self.pechoes], self.becho, list(self.bcopies), [list(e) for e in self.cechoes],
-                      (self.kind2, dict(self.kev2), bytes(self.recent2), dict(self.rcount2))), len(self.undo))
+                      (self.kind2, dict(self.kev2), list(self.recent2), dict(self.rcount2))), len(self.undo))
             p = 1.0
             for b in ans:
                 p *= self.step(b, False)
@@ -1270,7 +1274,7 @@ class Model:
                 self.cechoes = [list(e) for e in mark[7][10]]
             if len(mark[7]) > 11:
                 self.kind2, self.kev2 = mark[7][11][0], dict(mark[7][11][1])
-                self.recent2, self.rcount2 = bytearray(mark[7][11][2]), dict(mark[7][11][3])
+                self.recent2, self.rcount2 = list(mark[7][11][2]), dict(mark[7][11][3])
 
 
 # ---------------------------------------------------------------- the crossed tests
@@ -1662,36 +1666,37 @@ def run(job):
               by_pointer=mode == 15,
               agreed_first=mode in (16, 17) or mode >= 19, deepest=mode in (17, 18, 19),
               deep_hold_only=mode == 19,
-              kinds=mode in (20, 21, 23, 24, 25, 26, 28) or 30 <= mode <= 39 or 41 <= mode <= 82, hold_by_saving=mode >= 21,
+              kinds=mode in (20, 21, 23, 24, 25, 26, 28) or 30 <= mode <= 39 or 41 <= mode <= 84, hold_by_saving=mode >= 21,
               door_by={23: "kind", 24: "frame", 25: "frame", 26: "frame", 28: "frame", 30: "frame", 31: "frame",
                        32: "frame", 33: "frame", 34: "frame", 35: "frame", 36: "frame", 37: "frame", 38: "frame",
                        39: "frame", 41: "frame", 42: "frame", 43: "frame", 44: "frame", 45: "frame", 46: "frame",
                        47: "frame", 48: "frame", 49: "frame", 50: "frame", 51: "frame", 52: "frame", 53: "frame",
                        54: "frame", 55: "frame", 56: "frame", 57: "frame", 58: "frame", 59: "frame", 60: "frame", 61: "frame", 62: "frame", 63: "frame", 64: "frame", 65: "frame", 66: "frame", 67: "frame", 68: "frame", 69: "frame",
                        70: "frame", 71: "frame", 72: "frame", 73: "frame", 74: "frame", 75: "frame", 76: "frame",
-                       77: "frame", 78: "frame", 79: "frame", 80: "frame", 81: "frame", 82: "frame"}.get(mode),
+                       77: "frame", 78: "frame", 79: "frame", 80: "frame", 81: "frame", 82: "frame", 83: "frame",
+                       84: "frame"}.get(mode),
               return_kind=mode == 25,
               priced={26: True, 27: True, 28: "anchors", 29: "anchors", 30: "count", 31: "count-anchors",
                       39: True, 40: True, 41: True, 42: True, 43: True, 44: True, 45: True, 46: True,
                       47: True, 48: True, 49: True, 50: True, 51: True, 52: True, 53: True, 54: True, 55: True,
-                      56: True, 57: True, 58: True, 59: True, 60: True, 61: True, 62: True, 63: True, 64: True, 65: True, 66: True, 67: True, 68: True, 69: True, 70: True, 71: True, 72: True, 73: True, 74: True, 75: True, 76: True, 77: True, 78: True, 79: True, 80: True, 81: True, 82: True}.get(mode, False),
+                      56: True, 57: True, 58: True, 59: True, 60: True, 61: True, 62: True, 63: True, 64: True, 65: True, 66: True, 67: True, 68: True, 69: True, 70: True, 71: True, 72: True, 73: True, 74: True, 75: True, 76: True, 77: True, 78: True, 79: True, 80: True, 81: True, 82: True, 83: True, 84: True}.get(mode, False),
               anchors_by={32: "both", 33: "only", 34: "sure", 35: "only", 36: "sure", 38: "sure"}.get(mode),
-              sure_runs=mode in (35, 36, 38), window=mode in (37, 38), twofold=mode in (39, 40) or 41 <= mode <= 82,
-              speak_by_saving={41: 1, 43: 3}.get(mode, 0), ways_kept=mode in (42, 44) or 45 <= mode <= 82,
-              copy_by_start=44 <= mode <= 82,
+              sure_runs=mode in (35, 36, 38), window=mode in (37, 38), twofold=mode in (39, 40) or 41 <= mode <= 84,
+              speak_by_saving={41: 1, 43: 3}.get(mode, 0), ways_kept=mode in (42, 44) or 45 <= mode <= 84,
+              copy_by_start=44 <= mode <= 84,
               knowers_by_kind=mode in (45, 47, 49, 51, 54, 56),
-              by_distance=mode in (46, 47), horizon=mode in (48, 49) or 50 <= mode <= 82,
-              hold_by_agreement=mode in (50, 51, 52, 57), hold_backoff=mode in (52, 57), self_account=57 <= mode <= 82,
+              by_distance=mode in (46, 47), horizon=mode in (48, 49) or 50 <= mode <= 84,
+              hold_by_agreement=mode in (50, 51, 52, 57), hold_backoff=mode in (52, 57), self_account=57 <= mode <= 84,
               offreach={59: True, 60: "from-reach", 61: "came", 62: "came", 63: "came", 64: "came", 65: "came",
                         66: "came", 67: "came", 68: "came", 69: "came", 70: "came", 71: "came", 72: "came",
                         73: "came", 74: "came", 75: "came", 76: "came", 77: "came", 78: "came", 79: "came", 80: "came",
-                        81: "came", 82: "came"}.get(mode, False),
-              crossed=62 <= mode <= 82, no_half=mode == 63, close=64 <= mode <= 82,
+                        81: "came", 82: "came", 83: "came", 84: "came"}.get(mode, False),
+              crossed=62 <= mode <= 84, no_half=mode == 63, close=64 <= mode <= 84,
               close_speak=mode in (65, 69) or 70 <= mode <= 79,   # (80, 81: followed, not spoken)
               close_by_kind={66: True, 68: True, 70: True, 71: "place", 72: "mark", 73: True}.get(mode, False),
-              close_gate=67 <= mode <= 82, kinds_at_seps=mode == 73, filt=74 <= mode <= 82,
-              filt_levels=mode in (75, 76, 77, 78, 79, 80, 81, 82), class_own=mode in (76, 77, 79, 81),
-              rkinds=mode in (77, 82),
+              close_gate=67 <= mode <= 84, kinds_at_seps=mode == 73, filt=74 <= mode <= 84,
+              filt_levels=75 <= mode <= 84, class_own=mode in (76, 77, 79, 81),
+              rkinds={77: True, 82: True, 83: "octet", 84: "class"}.get(mode, False),
               filt_echoes=mode not in (78, 79),
               hold_levels={53: True, 54: True, 55: "agreed", 56: "agreed"}.get(mode, False))
     for b in raw:
@@ -1948,7 +1953,15 @@ def main():
                  82: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
                      "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account, "
                      "the reach from an anchor as far as it came, returns crossed backward, closeness a learned filtration, "
-                     "each level paid, followed not spoken, kinds of returns"}
+                     "each level paid, followed not spoken, kinds of returns",
+                 83: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
+                     "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account, "
+                     "the reach from an anchor as far as it came, returns crossed backward, closeness a learned filtration, "
+                     "each level paid, followed not spoken, kinds of returns with octets",
+                 84: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
+                     "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account, "
+                     "the reach from an anchor as far as it came, returns crossed backward, closeness a learned filtration, "
+                     "each level paid, followed not spoken, kinds of returns with classes"}
         rep.append(f"\n## {name}\n\nSeparators found: {bytes(a['seps'])!r}. Bits an octet " +
                    "; ".join(f"{label[md]} pointing: first-arm {by[(name, 'first', md)]['bits']:.3f}, last-arm "
                              f"{by[(name, 'last', md)]['bits']:.3f}" for md in modes) + ". " +

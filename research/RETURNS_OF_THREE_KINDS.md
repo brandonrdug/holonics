@@ -1399,3 +1399,26 @@ the heavily changed off chance there (18 and 22 of 32), at 1% more code length. 
 name for where a run began than kinds of octets: they lift code and naming among nineteen kinds but lose the changed
 returns, and the heavily changed sound falls back to chance. Returns as morphisms are right as the thing a kind is
 defined by; read off as five outcomes at each octet and summed like octets, they are too thin to found kinds on.
+
+## 40. Kinds of returns with a richer signal
+
+Modes 83 and 84. The five outcomes of section 39 at each octet, taken together with the octet heard (1280 outcomes,
+mode 83) or with the octet's class at the filtration's coarsest level (mode 84), kinds founded and held over that
+stream as before; the filtration followed, not spoken (mode 80).
+
+| Nineteen kinds, one stream | Code (32) | Sight changed (32) | Sound changed (32) | Photographs changed (32) | Sight in two of three (32) | Sound in two of three (32) | Sight reversed (32) | Sound reversed (32) | Bits an octet |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: |
+| kinds of octets (mode 80, section 39) | 32 (+10.9) | 32 (+21.6) | 30 (+27.3) | 30 (+26.8) | 18 (+3.2) | 22 (+5.2) | 32 (+43.2) | 31 (+34.2) | 0.606 |
+| kinds of returns, five outcomes (mode 82) | 32 (+15.7) | 28 (+15.9) | 25 (+23.4) | 30 (+27.2) | 20 (+5.4) | 17 (+1.9) | 32 (+41.4) | 31 (+35.0) | 0.609 |
+| kinds of returns with the octet | 32 (+13.5) | 30 (+19.8) | 30 (+29.8) | 31 (+29.1) | 18 (+2.1) | 18 (+5.8) | 31 (+41.9) | 31 (+33.2) | 0.613 |
+| kinds of returns with the octet's class | 32 (+16.3) | 30 (+19.3) | 31 (+26.2) | 31 (+32.4) | 22 (+5.6) | 17 (+4.5) | 32 (+43.2) | 31 (+37.2) | 0.602 |
+
+Lines, two gifts, naming by drawing, sound and photograph, far gifts and the senses as heard hold in every row (30 to
+32, and 61 to 62 of 64). Alone, with the octet's class, every test tried holds (lines, two gifts, code at +19.2,
+naming, the three changed at 30 to 31 of 32, the two reversed) at the code length of mode 80.
+
+With the octet's class beside which kind of return was right, kinds of returns do as well as kinds of octets or
+better: the lowest code length of any closeness among nineteen kinds (0.602), code and changed photographs stronger,
+the reversed returns whole, the heavily changed drawings 22 of 32; the heavily changed sound stays near chance (17).
+The richer signal closes the gap section 39 found, but does not yet give the steadier stretch the close pairs needed:
+the kinds are still many, and sound still shares them.
