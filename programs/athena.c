@@ -339,7 +339,7 @@ static void run_ask(const char *dir, const char *panel, int argc, char **argv) {
     Panel p = {.rows = panel, .gauged = "prose,world,fresh,dialogue,code,theory,science,logic,math,transcript,harness,acts,wiki,books",
                .asks = 16, .prices = true, .choices = true};
     bool no_lv2 = false, no_lv3 = false, no_basin = false, no_shape = false;
-    bool no_phase = false, no_turn_damp = false, no_smith_j = false;
+    bool no_phase = false, no_turn_damp = false, no_smith_j = false, unauthored = false;
     for (int i = 0; i < argc; i++)
         if (!strncmp(argv[i], "shown=", 6) && strrchr(argv[i], ':') && p.shown[0] && !p.shown[1])
             p.shown[1] = argv[i] + 6, p.shown_n[1] = strtoull(strrchr(argv[i], ':') + 1, NULL, 10), *strrchr(argv[i], ':') = 0;
@@ -361,13 +361,14 @@ static void run_ask(const char *dir, const char *panel, int argc, char **argv) {
         else if (!strcmp(argv[i], "no-phase")) no_phase = true;
         else if (!strcmp(argv[i], "no-turn-damp")) no_turn_damp = true;
         else if (!strcmp(argv[i], "no-smith-j")) no_smith_j = true;
+        else if (!strcmp(argv[i], "unauthored")) unauthored = no_shape = true;
         else fprintf(stderr, "athena: a question not known: %s\n", argv[i]), exit(1);
     p.taught = p.shown[0] && !p.shown[1] && !p.judge;
     RuntimeCap rc = {0};
     made(&a, hw_made(&rc)), a.st.reading = !p.taught, read_state(&a, dir);
     a.h.res.ablate_lv2 = no_lv2, a.h.res.ablate_lv3 = no_lv3, a.h.res.ablate_basin = no_basin;
     a.h.res.ablate_phase = no_phase, a.h.res.ablate_turn_damp = no_turn_damp, a.h.res.ablate_smith_j = no_smith_j;
-    a.shape.ablate_shape = no_shape;
+    a.shape.ablate_shape = no_shape, a.unauthored = unauthored;
     size_t held = resident_mb(), whole = rc.host_budget_mb;
     size_t child = held/8 > 1024 ? held/8 : 1024;
     size_t fit = held < whole ? (whole-held)/child : 0;
@@ -414,9 +415,10 @@ static void said(Athena *a, const char *prompt, size_t n, FILE *out) { said_beam
 static void run_say(const char *dir, const char *prompt, size_t n, size_t k_beam,
                     bool no_lv2, bool no_lv3, bool no_basin, bool no_shape,
                     bool no_scope, bool no_coset, bool no_slots,
-                    bool no_phase, bool no_turn_damp, bool no_smith_j) {
+                    bool no_phase, bool no_turn_damp, bool no_smith_j, bool unauthored) {
     static Athena a;
     made(&a, hw_made(NULL)), a.st.reading = true, read_state(&a, dir);
+    a.unauthored = unauthored;
     a.h.res.ablate_lv2 = no_lv2, a.h.res.ablate_lv3 = no_lv3, a.h.res.ablate_basin = no_basin;
     a.h.res.ablate_scope = no_scope, a.h.res.ablate_coset = no_coset, a.h.res.ablate_slots = no_slots;
     a.h.res.ablate_phase = no_phase, a.h.res.ablate_turn_damp = no_turn_damp, a.h.res.ablate_smith_j = no_smith_j;
@@ -1253,11 +1255,11 @@ int main(int argc, char **argv) {
     else if (argc >= 4 && !strcmp(argv[1], "hear")) run_hear(argv[2], argv + 3, argc - 3, false);
     else if (argc >= 4 && !strcmp(argv[1], "next")) status = run_hear(argv[2], argv + 3, argc - 3, true);
     else if (argc >= 4 && !strcmp(argv[1], "ask")) run_ask(argv[2], argv[3], argc - 4, argv + 4);
-    else if (argc >= 3 && argc <= 15 && !strcmp(argv[1], "say")) {
+    else if (argc >= 3 && argc <= 16 && !strcmp(argv[1], "say")) {
         size_t k_beam = 0, n_say = 64;
         bool no_lv2 = false, no_lv3 = false, no_basin = false, no_shape = false;
         bool no_scope = false, no_coset = false, no_slots = false;
-        bool no_phase = false, no_turn_damp = false, no_smith_j = false;
+        bool no_phase = false, no_turn_damp = false, no_smith_j = false, unauthored = false;
         const char *pr = NULL;
         for (int i = 3; i < argc; i++) {
             if (!strncmp(argv[i], "beam=", 5)) k_beam = strtoull(argv[i] + 5, NULL, 10);
@@ -1271,11 +1273,12 @@ int main(int argc, char **argv) {
             else if (!strcmp(argv[i], "no-turn-damp")) no_turn_damp = true;
             else if (!strcmp(argv[i], "no-smith-j")) no_smith_j = true;
             else if (!strcmp(argv[i], "no-shape") || !strcmp(argv[i], "--ablate-shape")) no_shape = true;
+            else if (!strcmp(argv[i], "unauthored")) unauthored = no_shape = true;
             else if (!pr) pr = argv[i];
             else n_say = strtoull(argv[i], NULL, 10);
         }
         run_say(argv[2], pr, n_say, k_beam, no_lv2, no_lv3, no_basin, no_shape, no_scope, no_coset, no_slots,
-                no_phase, no_turn_damp, no_smith_j);
+                no_phase, no_turn_damp, no_smith_j, unauthored);
     }
     else if (argc >= 4 && argc <= 8 && !strcmp(argv[1], "play")) {
         size_t k_c = 4, m_r = 64;
@@ -1293,7 +1296,8 @@ int main(int argc, char **argv) {
         run_play(argv[2], tsv, k_c, m_r, answered, eval_mode);
     }
     else if (argc >= 4 && argc <= 5 && !strcmp(argv[1], "nll")) {
-        bool no_shape = (argc == 5 && (!strcmp(argv[4], "no-shape") || !strcmp(argv[4], "--ablate-shape")));
+        bool no_shape = (argc == 5 && (!strcmp(argv[4], "no-shape") || !strcmp(argv[4], "--ablate-shape") ||
+                                       !strcmp(argv[4], "unauthored")));
         run_nll(argv[2], argv[3], no_shape);
     }
     else if ((argc == 3 || (argc == 4 && !strcmp(argv[3], "commit"))) && !strcmp(argv[1], "talk")) run_talk(argv[2], argc == 4);

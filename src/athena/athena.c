@@ -791,7 +791,7 @@ void athena_hear(Athena *a, size_t symbol) {
     holarchy_hear(&a->h, symbol);
     if (!a->h.asking) for (size_t e = ep0; e < a->membrane.episodes; e++) resonance_record_deposit(&a->h, MILL_ARCH_MEMBRANE);
     if (!a->made.bare && !a->h.asking) a->organs.counters_syms++;
-    if (a->h.asking && a->h.res.enabled && !a->pins_suppressed && !a->h.rollout_probe) {
+    if (a->h.asking && a->h.res.enabled && !a->pins_suppressed && !a->unauthored && !a->h.rollout_probe) {
         if (a->pins_reset_gen != a->h.res.reset_gen) pin_stack_reset(&a->live_pins), a->pins_reset_gen = a->h.res.reset_gen;
         pin_stack_observe(&a->live_pins, a, symbol, false);
     }
@@ -815,7 +815,7 @@ size_t athena_say(Athena *a) {
     }
     Card *laid = (a->h.n && a->h.lv[0].m.laid.parent_card) ? a->h.lv[0].m.laid.parent_card : NULL;
     if (laid) holarchy_lay(&a->h, NULL);
-    bool live = a->h.asking && a->h.res.enabled && !a->pins_suppressed && !a->h.rollout_probe;
+    bool live = a->h.asking && a->h.res.enabled && !a->pins_suppressed && !a->unauthored && !a->h.rollout_probe;
     if (live) {
         if (a->pins_reset_gen != a->h.res.reset_gen) pin_stack_reset(&a->live_pins), a->pins_reset_gen = a->h.res.reset_gen;
         bool pin_want = a->live_pins.chiral_open || pin_stack_has_rf(&a->live_pins) || (!a->live_pins.reply_syms && a->live_pins.body != NULL);

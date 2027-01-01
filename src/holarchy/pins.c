@@ -841,7 +841,7 @@ bool pin_stack_has_rf(const PinStack *ps) {
     return ps && ps->body && ps->body->rf_out_pos < ps->body->rf_out_len;
 }
 bool pin_stack_apply_drive(const PinStack *ps, const Athena *a, size_t *drive, size_t np) {
-    if (!ps || !ps->body || !a || !drive || !np || !a->h.n) return false;
+    if (!ps || !ps->body || !a || !drive || !np || !a->h.n || a->unauthored) return false;
     struct PinBody *b = ps->body;
     const Holarchy *h = &a->h;
     const FiberedResonance *r = &h->res;

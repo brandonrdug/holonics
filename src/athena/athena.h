@@ -95,6 +95,9 @@ typedef struct Athena {
     PinStack live_pins; /* Epoch 3.2: live in-episode pivot deposition (InversionCascade.lean) */
     size_t pins_reset_gen;
     bool pins_suppressed;
+    bool unauthored;          /* set by the caller and never written with her state: nothing that was written for her answers
+                               * for her. The pins lay no drive and take no largest port, and her say is her mouth's alone.
+                               * The caller sets shape.ablate_shape beside it, so that the shape engine is silent too. */
     size_t last_grow_moment;
     struct {
         size_t codec_bytes[CODEC_KINDS]; /* CODEC_SYMBOLIC, CODEC_SENSORY, CODEC_BINARY */
