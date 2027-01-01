@@ -464,3 +464,29 @@ written agrees with the code length: more cells write more words, a ratio of a h
 everything, and cells founded dear and kept (five to nine thousand of them) write about as the ratio of a 32nd
 does with as many. It does not set a rate of its own. Speech, kept at one bit, begins: `PLERE GO TOWHE DID HE WOOF OTHIS I WAS TREMBLINKS THAN BY HOUSTACHER
 HER HER BEDROOPETT I WASSIS OF PASSING THE RUN DOWN`.
+
+## 15. Units named by their ports, beside the cells
+
+[`unit_contexts.py`](unit_contexts.py), one mebibyte. The base is the cell economy of section 11, cells founded the
+second time they are heard with their counts. A unit is a run of octets between separators, and the separators are
+read from the first `2^18` octets as the octets whose neighbours are most diverse and least tied (space and newline
+for speech; space, newline and hyphen for prose; space for mathematics and C; space and hyphen for Python; space and
+backtick for Lean). Three knowers over units join the door: *begun*, the octets of the unit so far; *spelt*, the
+unit before by its spelling with the octets so far; *ported*, the unit before by its name with the octets so far,
+where a unit heard more often than the price has its spelling for a name and any other is named by its first octet
+and its last.
+
+| Stream | The cells alone | With begun | Begun and spelt | Begun and ported | All three | xz | bzip2 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| speech | 2.110 | 2.048 | 2.036 | 2.031 | 2.027 | 2.436 | 2.253 |
+| prose | 2.449 | 2.379 | 2.374 | 2.369 | 2.368 | 2.599 | 2.440 |
+| mathematics | 2.059 | 2.035 | 2.028 | 2.019 | 2.018 | 2.193 | 2.072 |
+| Python | 1.697 | 1.683 | 1.672 | 1.667 | 1.665 | 1.554 | 1.650 |
+| C | 1.724 | 1.714 | 1.709 | 1.694 | 1.694 | 1.632 | 1.667 |
+| Lean | 1.721 | 1.707 | 1.699 | 1.691 | 1.690 | 1.635 | 1.662 |
+
+Units shorten the code by 1.7% to 3.9% over the cells. Most of it on speech and prose is the unit begun (2.9%);
+the unit before adds 0.2% to 1.2%. Named by its ports the unit before does better than by its spelling on all six
+streams, by 0.2% to 0.9% of the code length, and with it at the door the spelling adds nothing more. A unit too rare
+to have a name of its own still says something through its first and last octets, and its spelling says nothing
+until it has been heard again.
