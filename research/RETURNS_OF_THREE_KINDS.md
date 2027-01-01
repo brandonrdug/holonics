@@ -829,3 +829,35 @@ with twice the effect, at a code length on text, two gifts and code below that o
 two gifts 0.429, code 0.488). In the one stream it brings sound back within the kind held (31 of 32) at a code length
 below every other rule; drawings returned changed and code still do not come back, for the reasons of sections 21 and
 22, and only holding everywhere brings the drawings back there, at 3% of code length.
+
+## 24. Telling apart in the one learner
+
+Modes 23 to 25, and `--primed`. **Code.** Traced octet by octet, the answer's first octet is what the pointing
+decides: alone, the taught value's first octet costs 1.5 to 2.7 bits and the other's 2.9 to 7.8; in the one learner
+both cost about 5, though the way that points at it still speaks. So the door hears pointing too quietly there. Two
+ways of letting the door learn its rate for pointing apart were tried: within the kind held, and at each frame.
+
+| One learner, frames of three octets | Lines (32) | Two gifts (64) | Code (32) | Sight returned changed (32) | Sound returned changed (32) | Bits an octet |
+| --- | --- | --- | --- | --- | --- | ---: |
+| held where holding has saved, within the kind held | 30 (+1.9) | 62 (+1.7) | 19 (+0.6) | 24 (+6.7) | 31 (+25.4) | 0.378 |
+| the same, the door's rate for pointing within the kind held | 32 (+3.1) | 63 (+2.8) | 20 (+0.6) | 24 (+7.3) | 32 (+27.1) | 0.371 |
+| the same, the door's rate for pointing at each frame | 32 (+4.1) | 64 (+3.8) | 20 (+0.8) | 29 (+8.9) | 32 (+28.0) | 0.374 |
+
+The door's rate learned at each frame brings lines and two gifts back to every probe in the one learner, drawings
+returned changed to 29 of 32, at a lower code length than before. Code stays at chance.
+
+**Drawings returned as heard or changed.** Nothing in a question tells which follows, so each question was heard
+after the last three lines taught of its own stream (in its own arm), as any question in a stream is, and a kind of
+return was held: returns come back as heard, or changed, changed when what held runs save after a miss gives a bit of
+evidence for the other, with the record of holding kept within the kind of return held.
+
+| One learner, each question after the last three lines of its stream | Lines (32) | Two gifts (64) | Code (32) | Sight as heard (32) | Sight returned changed (32) | Sound returned changed (32) | Bits an octet |
+| --- | --- | --- | --- | --- | --- | --- | ---: |
+| held while misses are fewer than half | 30 (+1.9) | 61 (+1.7) | 18 (+0.5) | 28 (+9.8) | 27 (+10.8) | 32 (+17.5) | 0.389 |
+| held where holding has saved, the door's rate at each frame | 32 (+4.1) | 64 (+3.8) | 20 (+0.8) | 29 (+10.5) | 26 (+6.0) | 31 (+16.9) | 0.374 |
+| the same, within the kind of return held | 32 (+4.1) | 64 (+3.8) | 20 (+0.8) | 28 (+10.4) | 26 (+6.5) | 32 (+15.8) | 0.377 |
+
+Hearing the lines before a question does not tell the drawings apart, and costs the drawings as heard (28 or 29 of
+32, against 32 without): the primer's runs give the pointing places to go that are not the question's. The kind of
+return held adds nothing. Both failures stand: code's question in the one learner, and drawings that return changed
+among drawings that return as heard.

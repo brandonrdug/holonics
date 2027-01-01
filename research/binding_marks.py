@@ -75,7 +75,7 @@ KIND_SEED = 64                          # the last octets from which a new kind 
 class Model:
     def __init__(self, seps, point=True, near=None, gap=False, hold=None, span=False, saving=False, keep=None,
                  begin_missed=True, learned=False, backoff=False, by_pointer=False, agreed_first=False, deepest=False,
-                 deep_hold_only=False, kinds=False, hold_by_saving=False):
+                 deep_hold_only=False, kinds=False, hold_by_saving=False, door_by=None, return_kind=False):
         self.seps, self.point = seps, point
         self.near = near              # by octet, its pool (research/periodic_table.py), or None: octets alike by counts
         self.size = None if near is None else collections.Counter(near)
@@ -90,6 +90,9 @@ class Model:
         self.agreed_first = agreed_first   # ... counted only of runs that have agreed at least once
         self.deep_hold_only = deep_hold_only   # ... but every frame speaks: only the record of holding deepens
         self.hold_by_saving = hold_by_saving   # the record of holding sums what held runs saved, not how often they agreed
+        self.door_by = door_by        # the door's rate for pointing learned within the kind held, or at each frame
+        self.rk_on = return_kind      # a kind of return held: 0, returns come back as heard; 1, they come back changed,
+        self.rk, self.rkev = 0, 0.0   # changed when what held runs save gives a bit of evidence for the other
         self.kinds_on = kinds         # kinds: classes of stretches founded by the octets they use, one held at a time
         self.kinds = []               # each kind's counts of octets, and their total
         self.kind = None              # the kind held
@@ -215,6 +218,10 @@ class Model:
                         best[(at, g)] = r
                 for (at, g), r in best.items():         # its own rate here, times what the door gives such pointing
                     dk = ("point", int(r * 8), g)
+                    if self.door_by == "kind":          # ... learned within the kind held
+                        dk = dk + (self.kind,)
+                    elif self.door_by == "frame":       # ... learned at this frame
+                        dk = dk + (f,)
                     tgt = S[at]
                     points.append((dk, r, 1.0 if tgt == b else 0.0))
                     alike = self.near is not None and self.near[tgt] == self.near[b]
@@ -243,7 +250,7 @@ class Model:
         g = self.U[b] / self.tot
         p = (r0 * g + sum(r * own for _, r, own in says) + sum(w * own for _, w, own in pts)) / total
         csav = {}
-        if self.keep_by_saving or self.hold_by_saving:   # what each run saved here: the share with it over without
+        if self.keep_by_saving or self.hold_by_saving or self.rk_on:   # what each run saved here: with it over without
             for at, i in said:
                 _, r, own = says[i]
                 without = (p * total - r * own) / (total - r)
@@ -312,6 +319,12 @@ class Model:
                     if old is None or old[0] < j + 1:
                         nxt[at + 1] = (j + 1, miss + (S[at] != b), fr, cs2, pk2)
                     continue
+                if self.rk_on and miss and (j > miss or not self.agreed_first):
+                    x = csav.get(at, 0.0)               # what a held run saved: for returns that come back changed
+                    other = 1 - self.rk
+                    self.rkev = max(0.0, self.rkev + (x if other == 1 else -x))
+                    if self.rkev > 1.0:
+                        self.rk, self.rkev = other, 0.0
                 if self.learned and miss and learn and (j > miss or not self.agreed_first) and self.hold_by_saving:
                     hk = (fr, min(miss, 3))             # what a held run saved here, summed where it began
                     rec = self.held.get(hk)
@@ -512,6 +525,8 @@ class Model:
         """The place a run begins, named for its record of holding: the two octets before it, or (deepening) the
         longest frame before it, of up to FRAMES octets, that has been stood at twice; with kinds, and the kind held."""
         S = self.S
+        if self.rk_on:
+            return (self.rk, self.kind, bytes(S[t - 2:t]))
         if self.kinds_on and not self.deepest:
             return (self.kind, bytes(S[t - 2:t]))
         if not self.deepest:
@@ -601,7 +616,7 @@ class Model:
         """The share dealt to each answer after the prompt, nothing learned, and the place put back."""
         mark = (len(self.S), bytes(self.cur), self.prev_name, [list(e) for e in self.echoes], list(self.copies),
                 [list(e) for e in self.gechoes], [list(c) for c in self.trials],
-                (self.kind, dict(self.kev), bytes(self.recent), dict(self.rcount)))
+                (self.kind, dict(self.kev), bytes(self.recent), dict(self.rcount), self.rk, self.rkev))
         self.undo = []
         for b in prompt:
             self.step(b, False)
@@ -609,7 +624,7 @@ class Model:
         for ans in answers:
             inner = (len(self.S), bytes(self.cur), self.prev_name, [list(e) for e in self.echoes], list(self.copies),
                      [list(e) for e in self.gechoes], [list(c) for c in self.trials],
-                     (self.kind, dict(self.kev), bytes(self.recent), dict(self.rcount)), len(self.undo))
+                     (self.kind, dict(self.kev), bytes(self.recent), dict(self.rcount), self.rk, self.rkev), len(self.undo))
             p = 1.0
             for b in ans:
                 p *= self.step(b, False)
@@ -634,6 +649,7 @@ class Model:
         if len(mark) > 7:
             self.kind, self.kev, self.recent = mark[7][0], dict(mark[7][1]), bytearray(mark[7][2])
             self.rcount = dict(mark[7][3])
+            self.rk, self.rkev = mark[7][4], mark[7][5]
 
 
 # ---------------------------------------------------------------- the crossed tests
@@ -870,14 +886,26 @@ def test_mixed(tests):
                 if k < len(x):
                     mixed.append(x[k])
         streams[arm] = b"".join(mixed)
+    primers = {}
+    for name, (st, _, _) in tests.items():               # the last three lines taught of each test, in each arm
+        primers[name] = {}
+        for arm in ("first", "last"):
+            raw = st[arm]
+            if name in ends:
+                mark = b"pick(" if name == "code" else b"holder("
+                rows = [ln + b"\n" for ln in raw.split(b"\n") if mark in ln]
+            else:
+                rows = [r + b"\xfd" for r in raw.split(b"\xfd") if b"\xfe" in r]
+                rows = [r[r.rfind(b"\xfb") + 1:] for r in rows]
+            primers[name][arm] = b"".join(rows[-3:])
     for name, (_, pr, _) in tests.items():
-        probes.extend((f"{name}: {g}", prompt, ans) for g, prompt, ans in pr)
+        probes.extend((f"{name}: {g}", prompt, ans, primers[name]) for g, prompt, ans in pr)
     return streams, probes, ("first", "last")
 
 
 def run(job):
     global FRAMES
-    name, arm, raw, probes, mode, frames = job
+    name, arm, raw, probes, mode, frames, primed = job
     FRAMES = frames
     point = mode > 0
     head = raw[:1 << 18]
@@ -895,16 +923,20 @@ def run(job):
                 for x in mem:
                     near[x] = mem[0]
     m = Model(seps, point, near, gap=mode in (3, 4, 5), hold=False if mode in (5, 10, 12) else None,
-              span=mode in (6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22),
-              saving=mode in (7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22),
+              span=mode in (6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25),
+              saving=mode in (7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25),
               keep={7: True, 9: True}.get(mode, False), begin_missed=mode not in (11, 12),
-              learned=mode in (13, 14, 15, 16, 17, 19, 20, 21, 22), backoff=mode == 14, by_pointer=mode == 15,
-              agreed_first=mode in (16, 17, 19, 20, 21, 22), deepest=mode in (17, 18, 19), deep_hold_only=mode == 19,
-              kinds=mode in (20, 21), hold_by_saving=mode in (21, 22))
+              learned=mode in (13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25), backoff=mode == 14, by_pointer=mode == 15,
+              agreed_first=mode in (16, 17, 19, 20, 21, 22, 23, 24, 25), deepest=mode in (17, 18, 19), deep_hold_only=mode == 19,
+              kinds=mode in (20, 21, 23, 24, 25), hold_by_saving=mode in (21, 22, 23, 24, 25),
+              door_by={23: "kind", 24: "frame", 25: "frame"}.get(mode), return_kind=mode == 25)
     for b in raw:
         m.step(b, True)
     rows = []
-    for group, prompt, answers in probes:
+    for probe in probes:
+        group, prompt, answers = probe[:3]
+        if primed and len(probe) > 3:                    # the question heard after the last lines of its own stream
+            prompt = probe[3][arm] + prompt
         keys = list(answers)
         rows.append((group, dict(zip(keys, m.read(prompt, [answers[k] for k in keys])))))
     ways = []
@@ -934,6 +966,8 @@ def main():
     ap.add_argument("--modes", default="", help="the hearings to run, by number, in place of those the flags give")
     ap.add_argument("--mixed", action="store_true", help="the chosen tests laid into one stream for each arm")
     ap.add_argument("--frames", type=int, default=FRAMES, help="the longest frame a way of pointing is counted at")
+    ap.add_argument("--primed", action="store_true", help="with --mixed, each question heard after the last three "
+                    "lines taught of its own stream")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     tests = {"lines": test_lines(args.arms), "two": test_two(args.arms), "code": test_code(args.arms)}
@@ -950,7 +984,8 @@ def main():
         ((4,) if args.near and args.gap else ()) + ((6, 7, 8, 9) if args.span else ())
     if args.modes:
         modes = tuple(int(x) for x in args.modes.split(","))
-    jobs = [(name, arm, streams[arm], probes, mode, args.frames) for name, (streams, probes, _) in tests.items()
+    jobs = [(name, arm, streams[arm], probes, mode, args.frames, args.primed)
+            for name, (streams, probes, _) in tests.items()
             for arm in ("first", "last") for mode in modes]
     with Pool(args.jobs) as pool:
         res = pool.map(run, jobs)
@@ -975,7 +1010,10 @@ def main():
                  19: "with, every frame speaking, held where holding has come true at the deepest frame",
                  20: "with, held where holding has come true within the kind held",
                  21: "with, held where holding has saved within the kind held",
-                 22: "with, held where holding has saved"}
+                 22: "with, held where holding has saved",
+                 23: "with, held where holding has saved, the door's pointing by kind",
+                 24: "with, held where holding has saved, the door's pointing by frame",
+                 25: "with, held where holding has saved, the door's pointing by frame, within the kind of return held"}
         rep.append(f"\n## {name}\n\nSeparators found: {bytes(a['seps'])!r}. Bits an octet " +
                    "; ".join(f"{label[md]} pointing: first-arm {by[(name, 'first', md)]['bits']:.3f}, last-arm "
                              f"{by[(name, 'last', md)]['bits']:.3f}" for md in modes) + ". " +
