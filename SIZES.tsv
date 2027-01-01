@@ -7,8 +7,8 @@ tools_lines	14483	every tracked line under tools/
 guides_octets	292780	docs/ outside docs/atlas
 atlas_rows	4581	lines of docs/atlas/*.tsv
 records_files	2	tracked files under research/records
-research_octets	574226	everything tracked under research/
-lean_lines	804295	lines of lean/**/*.lean
+research_octets	584843	everything tracked under research/
+lean_lines	804351	lines of lean/**/*.lean
 library_lines	61663	every tracked line under src/, programs/ and reference/, and the Makefile
 library_literals	25	written numbers other than nought and one in src/ (comments and strings aside): sizes come from need or the medium
 library_fixed_words	1	fixed-width word types (u32, u64, uintN_t) named in src/: a number is not a word of bits

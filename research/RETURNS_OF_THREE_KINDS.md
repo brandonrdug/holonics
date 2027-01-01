@@ -560,13 +560,13 @@ of the two arms' odds (the binary logarithm of the share of the first answer ove
 
 | Test | Probes | Without pointing: crossed effect | crossed the right way | With pointing: crossed effect | crossed the right way | Bits an octet, without and with |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| lines: new pairs, one word between | 16 | 0.00 | 8 | +2.78 | 16 | 0.331, 0.346 |
-| lines: new pairs, 63 words between | 16 | 0.00 | 8 | +2.78 | 16 | |
-| two gifts in a line, asked of the first | 32 | −0.21 | 15 | +2.54 | 32 | 0.415, 0.428 |
-| two gifts in a line, asked of the second | 32 | +0.32 | 17 | +2.84 | 32 | |
-| code: variables named in the other order | 18 | +0.59 | 13 | +13.92 | 18 | 0.483, 0.487 |
-| code: named in the order set | 14 | +0.40 | 8 | +7.77 | 14 | |
-| sight: rows of drawings never heard | 32 | −0.68 | 11 | +24.59 | 32 | 2.741, 2.595 |
+| lines: new pairs, one word between | 16 | 0.00 | 8 | +2.77 | 16 | 0.331, 0.351 |
+| lines: new pairs, 63 words between | 16 | 0.00 | 8 | +2.75 | 16 | |
+| two gifts in a line, asked of the first | 32 | −0.21 | 15 | +2.50 | 32 | 0.415, 0.434 |
+| two gifts in a line, asked of the second | 32 | +0.32 | 17 | +2.82 | 32 | |
+| code: variables named in the other order | 18 | +0.59 | 13 | +13.79 | 18 | 0.483, 0.492 |
+| code: named in the order set | 14 | +0.40 | 8 | +7.64 | 14 | |
+| sight: rows of drawings never heard | 32 | −0.68 | 11 | +24.28 | 32 | 2.741, 2.597 |
 | sound: samples of voices never heard | 32 | −0.01 | 16 | +38.66 | 32 | 3.773, 3.426 |
 
 What she counted where the question ends: in the lines, taught the giver, "what followed the last newline" (8 of 8
@@ -583,5 +583,43 @@ pointing; both were faults of the test makers, which tied each thing to one name
 follow from another's, in the lines taught. With the names, things and letters drawn apart the knower without
 pointing is at chance on both. Keying the door's hearing of pointing by how sure the deepest cell is of what
 follows was tried and adds nothing (two gifts 32 and 32 either way, lines +1.94 against +2.78), so it is left out.
+The figures are of the instrument as it stands after section 18, which changed which runs begun again are kept.
 
-An echo here is exact. Drawings and voices that return changed, and not octet for octet, are not tested.
+
+## 18. Returns that come back changed
+
+`binding_marks.py --gap --near`. The sight and sound tests again, with the run returning changed: every third octet
+moved one step, a point of the drawing turned or a sample one level up or down, in the lines taught and (at another
+phase) in the probes. An exact echo then never forms in a return, and binding falls to chance. Three repairs, each
+run alone:
+
+* **by pools**: an echo may be three octets of the periodic table's pools (`periodic_table.py`, learned from the
+  stream), and a pointing or a run begun again also says, apart, any octet of the pool of the octet it points to;
+* **passing over**: an echo may be three of the last four octets as heard before at the same spacing, one place
+  passed over; its ways are counted, and heard, apart;
+* **held**: a run begun again is followed through misses while they are fewer than half, and a run held through a
+  miss is heard at the door by the two octets before the place it began.
+
+Crossed effect on odds ; probes crossed the right way, of 32:
+
+| Test | Without pointing | Exact | By pools | Passing over | Passing over, runs held |
+| --- | --- | --- | --- | --- | --- |
+| sight, returned changed | +0.32 ; 16 | +0.31 ; 16 | +0.26 ; 17 | +0.48 ; 18 | +2.60 ; 19 |
+| sound, returned changed | +0.11 ; 16 | +0.14 ; 18 | +1.69 ; 18 | +3.23 ; 24 | +14.85 ; 26 |
+| sight, returned as heard | −0.68 ; 11 | +24.28 ; 32 | +17.56 ; 30 | +23.54 ; 32 | +22.95 ; 32 |
+| sound, returned as heard | −0.01 ; 16 | +38.66 ; 32 | +31.74 ; 32 | +38.45 ; 32 | +37.55 ; 32 |
+
+With runs held, on the tests of section 17: lines 15 and 15 of 16, two gifts 31 and 32 of 32, code 18 of 18 and 14
+of 14; code length 0.351 to 0.362 bits an octet on the lines, 0.492 to 0.500 in code, and 3.917 to 3.768 in sound
+returned changed.
+
+A first run of this section had held runs costing code (13 of 18 and 7 of 14): old runs held through misses filled
+the four places kept for runs begun again, and the run pointing had just begun was dropped. Runs pointing has just
+begun are now kept first, then those missed least, then the longest.
+
+Read together. What restores binding under change is holding a run through misses, not finding octets alike: the
+pools join octets that stand in each other's place in context, and a changed return does not put one pooled octet
+in another's place; they cost 0.07 to 0.33 bits an octet on the returns as heard. Holding is a tolerance, and it
+costs 3% of code length on text, where a run that misses is usually another run. Sight returned changed stays near
+chance (19 of 32): the rows of drawings share many octets, so the places where the two runs differ and are not
+changed are few.

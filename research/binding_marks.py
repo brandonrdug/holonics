@@ -36,9 +36,19 @@ in order, then read with nothing more learned by the share dealt to each candida
   sight     (with --data) two runs of rows of drawn digits, a mark, then one of them again: the first or the
             second; the probes use drawings never heard.
   sound     (with --data) the same with runs of samples of spoken digits.
+  changed   (with --data) sight and sound, the run returning with every third octet moved one step: a point of the
+            drawing turned, a sample one level up or down. With --near the model may also point by pools: an echo
+            is three octets as heard before or, where there is none, three of the same pools as three heard before, a run begun again is followed through octets
+            of the pool of the one pointed to and held through misses while they are fewer than half, and a
+            pointing says, apart, any octet of the pool of the octet it points to. The pools are the
+            periodic table's (research/periodic_table.py), learned from the stream's first 2^18 octets. With --gap
+            an echo may also be three of the last four octets as heard before at the same spacing, one place
+            passed over, and a run begun again is held through misses while they are fewer than half; a run held
+            through a miss is heard at the door by the two octets before the place it began.
 Logarithms are read in floating point, for reading only.
 """
 import argparse
+import collections
 import json
 import math
 import re
@@ -51,8 +61,13 @@ CAP, FRAMES, MARKS, REACH, NEAR, COPIES = 16, 3, 3, 32, 64, 4
 
 
 class Model:
-    def __init__(self, seps, point=True):
+    def __init__(self, seps, point=True, near=None, gap=False, hold=None):
         self.seps, self.point = seps, point
+        self.near = near              # by octet, its pool (research/periodic_table.py), or None: octets alike by counts
+        self.size = None if near is None else collections.Counter(near)
+        self.gap = gap                # an echo may also be three of the last four octets as heard before
+        self.hold = (near is not None or gap) if hold is None else hold   # a run begun again is held through misses
+                                                                          # while they are fewer than half
         self.U, self.tot = [1] * 256, 256
         self.nodes, self.root = {}, {}
         self.R, self.N = {}, {}
@@ -68,7 +83,9 @@ class Model:
         self.ways = {}                # a frame -> {a way of pointing: its count}
         self.speak = {}               # a frame -> the ways counted twice or more and an eighth of its standings
         self.echoes = []              # the last echoes: [where it began, where its source began, its length]
-        self.copies = []              # runs begun again: (where the next octet of the source is, octets matched)
+        self.gechoes = []             # the last echoes that passed over a place, kept apart
+        self.copies = []              # runs begun again: (where the next octet of the source is, octets followed,
+                                      # octets missed)
         self.undo = None
         self.bits, self.heard = 0.0, 0
 
@@ -83,7 +100,7 @@ class Model:
 
     def pointed(self, key, t, live):
         """Where a way of pointing points now, or None."""
-        if key[0] == "m":
+        if key[0] in ("m", "gm"):
             e = self.last.get(key[1])
             if not e:
                 return None
@@ -138,7 +155,7 @@ class Model:
                 best = {}                               # one say for each place pointed to: its best-counted way
                 for key in list(sp):
                     hcount = ways[key]
-                    tr = self.tries.get(f, 0) if key[0] == "m" else self.tries.get((f, key[1]), 0)
+                    tr = self.tries.get(f, 0) if key[0] in ("m", "gm") else self.tries.get((f, key[1]), 0)
                     if tr < hcount:
                         tr = hcount
                     if hcount * 8 < tr:
@@ -148,17 +165,27 @@ class Model:
                     if at is None:
                         continue
                     r = hcount / (tr + 1.0)
-                    if best.get(at, 0.0) < r:
-                        best[at] = r
-                for at, r in best.items():              # its own rate here, times what the door gives such pointing
-                    dk = ("point", int(r * 8))
-                    points.append((dk, r, 1.0 if S[at] == b else 0.0))
-                    if S[at] == b:
+                    g = key[0] in ("gm", "ge")
+                    if best.get((at, g), 0.0) < r:
+                        best[(at, g)] = r
+                for (at, g), r in best.items():         # its own rate here, times what the door gives such pointing
+                    dk = ("point", int(r * 8), g)
+                    tgt = S[at]
+                    points.append((dk, r, 1.0 if tgt == b else 0.0))
+                    alike = self.near is not None and self.near[tgt] == self.near[b]
+                    if self.near is not None:           # and, apart, any octet of the pointed octet's pool
+                        c = self.near[tgt]
+                        points.append((("pnear", int(r * 8)), r, 1.0 / self.size[c] if alike else 0.0))
+                    if tgt == b or alike:
                         starts.append(at + 1)
-            for (at, j) in self.copies:
-                if at < t:
-                    dk = ("copy", j if j < 8 else 8)
+            for (at, j, miss, fr) in self.copies:
+                if at < t:                              # a run held through a miss is heard by where it began
+                    dk = ("copy", min(j, 8), min(miss, 3), fr if miss else None)
                     says.append((dk, self.rate(dk), 1.0 if S[at] == b else 0.0))
+                    if self.near is not None:
+                        c = self.near[S[at]]
+                        dn = ("cnear", min(j, 8), min(miss, 3), fr if miss else None)
+                        says.append((dn, self.rate(dn), 1.0 / self.size[c] if self.near[b] == c else 0.0))
         kb = (0, len(says))
         r0 = self.rate(kb)
         pts = [(dk, 2.0 * self.rate(dk) * r, own) for dk, r, own in points]
@@ -215,14 +242,29 @@ class Model:
         log = self.undo
         if self.point:
             nxt = {}
-            for (at, j) in self.copies:
-                if at < t and S[at] == b and nxt.get(at + 1, 0) < j + 1:
-                    nxt[at + 1] = j + 1
-            for at in starts:
-                nxt.setdefault(at, 1)
-            if len(nxt) > COPIES:                       # the longest runs begun again are kept
-                nxt = dict(sorted(nxt.items(), key=lambda kv: -kv[1])[:COPIES])
-            self.copies = list(nxt.items())
+            for (at, j, miss, fr) in self.copies:
+                if at >= t:
+                    continue
+                if S[at] == b or (self.near is not None and self.near[S[at]] == self.near[b]):
+                    m2 = miss                           # followed: the same octet, or one of its pool
+                elif self.hold:
+                    m2 = miss + 1                       # held through a miss, while misses are fewer than half
+                else:
+                    continue
+                if 2 * m2 > j + 1:
+                    continue
+                old = nxt.get(at + 1)
+                if old is None or old[0] < j + 1:
+                    nxt[at + 1] = (j + 1, m2, fr)
+            fresh = [at for at in starts if at not in nxt]
+            for at in fresh:
+                nxt[at] = (1, 0, bytes(S[t - 2:t]))     # where it began: the two octets before it
+            if len(nxt) > COPIES:                       # runs pointing has just begun are kept; then those missed least,
+                keep = fresh[:COPIES]                   # then the longest
+                rest = sorted((a for a in nxt if a not in keep), key=lambda a: (2 * nxt[a][1] > nxt[a][0] // 2,
+                                                                                nxt[a][1], -nxt[a][0]))
+                nxt = {a: nxt[a] for a in keep + rest[:COPIES - len(keep)]}
+            self.copies = [(at, j, m, fr) for at, (j, m, fr) in nxt.items()]
         if b in self.seps:
             if self.cur:
                 w = bytes(self.cur)
@@ -244,17 +286,46 @@ class Model:
                     if log is not None:
                         log.append((self.last, c, old))
                     self.last[c] = (t, old[0] if old else None)
-            if t >= 3:
+            if t >= 3:                                  # an echo: three octets as heard before, or else of the same pools
                 g3 = bytes(S[t - 3:])
                 q = self.tri.get(g3)
                 if log is not None:
                     log.append((self.tri, g3, q))
                 self.tri[g3] = t - 3
+                te = t - 3
+                if self.near is not None:
+                    n3 = (0,) + tuple(self.near[x] for x in S[t - 3:])
+                    qn = self.tri.get(n3)
+                    if log is not None:
+                        log.append((self.tri, n3, qn))
+                    self.tri[n3] = t - 3
+                    if q is None:
+                        q = qn
+                if self.gap and t >= 4:                 # three of the last four as heard before, one place passed over
+                    found = None
+                    for k in range(4):
+                        g4 = (1 + k,) + tuple(-1 if i == k else S[t - 4 + i] for i in range(4))
+                        qg = self.tri.get(g4)
+                        if log is not None:
+                            log.append((self.tri, g4, qg))
+                        self.tri[g4] = t - 4
+                        if found is None and qg is not None:
+                            found = qg
+                    if q is None and found is not None:  # kept apart: its ways carry a tag, and no anchor counts from it
+                        tg = t - 4
+                        e = self.gechoes[-1] if self.gechoes else None
+                        if e is not None and e[0] - e[1] == tg - found and e[0] + e[2] >= tg - 1:
+                            e[2] = max(e[2], t - e[0])
+                        else:
+                            if learn:
+                                self.count_ways(tg, found, "g")
+                            self.gechoes.append([tg, found, 4])
+                            if len(self.gechoes) > 6:
+                                del self.gechoes[0]
                 if q is not None:
-                    te = t - 3
                     e = self.echoes[-1] if self.echoes else None
-                    if e is not None and e[0] + e[2] == t - 1 and e[1] + e[2] == q + 2:
-                        e[2] += 1                       # the echo goes on
+                    if e is not None and e[0] - e[1] == te - q and e[0] + e[2] >= te - 1:
+                        e[2] = max(e[2], t - e[0])      # the echo goes on
                     else:
                         if learn:
                             self.count_ways(te, q)
@@ -263,8 +334,9 @@ class Model:
                             del self.echoes[0]
         return p
 
-    def count_ways(self, te, q):
-        """An echo began at te whose source began at q: count each way it could have been pointed to."""
+    def count_ways(self, te, q, tag=""):
+        """An echo began at te whose source began at q: count each way it could have been pointed to. Ways learned
+        from an echo that passed over a place carry the tag "g" and are counted, and heard, apart."""
         S = self.S
         found = []
         for d in range(1, MARKS + 1):
@@ -272,7 +344,7 @@ class Model:
                 c = bytes(S[q - d:q])
                 e = self.last.get(c)
                 if e is not None and (e[0] if e[0] < te else e[1]) == q:
-                    found.append(("m", c))
+                    found.append((tag + "m", c))
         for d in range(1, FRAMES + 1):
             if te >= d:
                 f = bytes(S[te - d:te])
@@ -286,29 +358,30 @@ class Model:
                         for kind, base in (("s", e[1]), ("e", e[1] + e[2])):
                             off = q - base
                             if -REACH <= off <= REACH:
-                                mine.append(("e", idx, kind, off))
+                                mine.append((tag + "e", idx, kind, off))
                 ways = self.ways.setdefault(f, {})
                 for key in mine:
                     h = ways[key] = ways.get(key, 0) + 1
-                    tr = self.tries.get(f, 0) if key[0] == "m" else self.tries.get((f, key[1]), 0)
+                    tr = self.tries.get(f, 0) if key[0] in ("m", "gm") else self.tries.get((f, key[1]), 0)
                     if h >= 2 and h * 8 >= tr:
                         self.speak.setdefault(f, set()).add(key)
 
     def read(self, prompt, answers):
         """The share dealt to each answer after the prompt, nothing learned, and the place put back."""
-        mark = (len(self.S), bytes(self.cur), self.prev_name, [list(e) for e in self.echoes], list(self.copies))
+        mark = (len(self.S), bytes(self.cur), self.prev_name, [list(e) for e in self.echoes], list(self.copies),
+                [list(e) for e in self.gechoes])
         self.undo = []
         for b in prompt:
             self.step(b, False)
         out = []
         for ans in answers:
             inner = (len(self.S), bytes(self.cur), self.prev_name, [list(e) for e in self.echoes], list(self.copies),
-                     len(self.undo))
+                     [list(e) for e in self.gechoes], len(self.undo))
             p = 1.0
             for b in ans:
                 p *= self.step(b, False)
             out.append(p)
-            self.back(inner[:5], inner[5])
+            self.back(inner[:6], inner[6])
         self.back(mark, 0)
         self.undo = None
         return out
@@ -323,6 +396,7 @@ class Model:
         del self.S[mark[0]:]
         self.cur, self.prev_name = bytearray(mark[1]), mark[2]
         self.echoes, self.copies = [list(e) for e in mark[3]], list(mark[4])
+        self.gechoes = [list(e) for e in mark[5]]
 
 
 # ---------------------------------------------------------------- the crossed tests
@@ -461,7 +535,7 @@ def test_code(arms):
     return streams, probes, ("first", "last")
 
 
-def test_senses(data, kind):
+def test_senses(data, kind, changed=False):
     """Two runs from the senses, a mark, then one of them again. Sight: four rows of a drawn digit, each row's middle
     sixteen points as four octets of four. Sound: sixteen samples at a spoken digit's loudest place, cut to six bits."""
     import wave
@@ -495,14 +569,28 @@ def test_senses(data, kind):
         if g[:3] not in seen:
             seen.add(g[:3])
             pool.append(g)
+    def change(g, o):
+        """The run as it returns changed: every third octet moved one step, a point of the drawing turned or a
+        sample one level up or down."""
+        out = bytearray(g)
+        for j in range(len(out)):
+            if (j + o) % 3 == 0:
+                v = out[j]
+                if kind == "sight":
+                    out[j] = 16 + ((v - 16) ^ (1 << ((j + o) % 4)))
+                else:
+                    out[j] = v + 1 if ((j + o) % 2 == 0 and v < 127) or v <= 64 else v - 1
+        return bytes(out)
+
+    back = (lambda g, o: change(g, o)) if changed else (lambda g, o: g)
     third = len(pool) // 3
     taught, fresh, bg = pool[:third], pool[third:2 * third], pool[2 * third:]
     rows = {"first": [], "last": []}
     for i in range(min(112, len(taught) // 2)):
         a, c = taught[2 * i], taught[2 * i + 1]
         p = a + b"\xff" + c + b"\xfe"
-        rows["first"].append(p + a + b"\xfd")
-        rows["last"].append(p + c + b"\xfd")
+        rows["first"].append(p + back(a, i % 3) + b"\xfd")
+        rows["last"].append(p + back(c, i % 3) + b"\xfd")
     streams = {}
     for arm in rows:
         out = []
@@ -513,20 +601,33 @@ def test_senses(data, kind):
     probes = []
     for i in range(min(32, len(fresh) // 2)):
         a, c = fresh[2 * i], fresh[2 * i + 1]
-        probes.append((f"{kind}: runs never heard", a + b"\xff" + c + b"\xfe",
-                       {"first": a + b"\xfd", "last": c + b"\xfd"}))
+        if changed:
+            probes.append((f"{kind}: runs never heard, returned changed", a + b"\xff" + c + b"\xfe",
+                           {"first": change(a, (i + 1) % 3) + b"\xfd", "last": change(c, (i + 1) % 3) + b"\xfd"}))
+        else:
+            probes.append((f"{kind}: runs never heard", a + b"\xff" + c + b"\xfe",
+                           {"first": a + b"\xfd", "last": c + b"\xfd"}))
     return streams, probes, ("first", "last")
 
 
 def run(job):
-    name, arm, raw, probes, point = job
+    name, arm, raw, probes, mode = job
+    point = mode > 0
     head = raw[:1 << 18]
     try:
         groups, _ = M.octet_groups(head, len(head).bit_length())
         seps = set(M.separators(head, groups, len(head).bit_length()))
     except Exception:
         seps = set()
-    m = Model(seps, point)
+    near = None
+    if mode in (2, 4):                     # octets alike are those her pools join (separators stand alone)
+        near = list(range(256))
+        for g in groups:
+            mem = sorted(x for x in g if x not in seps)
+            if len(mem) > 1:
+                for x in mem:
+                    near[x] = mem[0]
+    m = Model(seps, point, near, gap=mode in (3, 4, 5), hold=False if mode == 5 else None)
     for b in raw:
         m.step(b, True)
     rows = []
@@ -541,8 +642,10 @@ def run(job):
             tr = m.tries.get(f, 0)
             for key, h in sorted(m.ways.get(f, {}).items(), key=lambda kv: -kv[1])[:3]:
                 ways.append((h, tr, repr(f), repr(key)))
-    return {"test": name, "arm": arm, "point": point, "bits": m.bits / m.heard, "seps": sorted(seps), "rows": rows,
-            "ways": ways}
+    pools = [] if near is None else sorted({tuple(x for x in range(256) if near[x] == c) for c in set(near)
+                                            if sum(1 for x in range(256) if near[x] == c) > 1})
+    return {"test": name, "arm": arm, "point": mode, "bits": m.bits / m.heard, "seps": sorted(seps), "rows": rows,
+            "ways": ways, "pools": pools}
 
 
 def main():
@@ -552,16 +655,21 @@ def main():
     ap.add_argument("--data", type=Path)
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--only", default="")
+    ap.add_argument("--near", action="store_true", help="also point by the octets her pools join")
+    ap.add_argument("--gap", action="store_true", help="also let an echo pass over one octet in four")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     tests = {"lines": test_lines(args.arms), "two": test_two(args.arms), "code": test_code(args.arms)}
     if args.data:
         tests["sight"] = test_senses(args.data, "sight")
         tests["sound"] = test_senses(args.data, "sound")
+        tests["sight-changed"] = test_senses(args.data, "sight", changed=True)
+        tests["sound-changed"] = test_senses(args.data, "sound", changed=True)
     if args.only:
         tests = {k: v for k, v in tests.items() if k in args.only.split(",")}
-    jobs = [(name, arm, streams[arm], probes, point) for name, (streams, probes, _) in tests.items()
-            for arm in ("first", "last") for point in (False, True)]
+    modes = (0, 1) + ((2,) if args.near else ()) + ((3, 5) if args.gap else ()) + ((4,) if args.near and args.gap else ())
+    jobs = [(name, arm, streams[arm], probes, mode) for name, (streams, probes, _) in tests.items()
+            for arm in ("first", "last") for mode in modes]
     with Pool(args.jobs) as pool:
         res = pool.map(run, jobs)
     by = {(r["test"], r["arm"], r["point"]): r for r in res}
@@ -569,17 +677,21 @@ def main():
            "answer: the first of two things, or the last. Each is heard once, then read with nothing more learned."]
     num = {}
     for name in tests:
-        a = by[(name, "first", True)]
-        rep.append(f"\n## {name}\n\nSeparators found: {bytes(a['seps'])!r}. Bits an octet, without pointing and "
-                   f"with: first-arm {by[(name, 'first', False)]['bits']:.3f} and {a['bits']:.3f}; last-arm "
-                   f"{by[(name, 'last', False)]['bits']:.3f} and {by[(name, 'last', True)]['bits']:.3f}.\n\n"
+        a = by[(name, "first", 1)]
+        label = {0: "without", 1: "with", 2: "with, by pools", 3: "with, passing over one in four",
+                 4: "with, by pools and passing over", 5: "with, passing over, runs not held"}
+        rep.append(f"\n## {name}\n\nSeparators found: {bytes(a['seps'])!r}. Bits an octet " +
+                   "; ".join(f"{label[md]} pointing: first-arm {by[(name, 'first', md)]['bits']:.3f}, last-arm "
+                             f"{by[(name, 'last', md)]['bits']:.3f}" for md in modes) + ". " +
+                   (f"Pools she pointed by: {[bytes(g) for g in by[(name, 'first', 2)]['pools']]!r}. "
+                    if 2 in modes else "") + "\n\n"
                    "The odds are the binary logarithm of the share dealt to the first answer over the share dealt "
                    "to the last, meaned; the crossed effect is half the difference of the two arms' odds.\n\n"
                    "| Probes | Count | Pointing | Odds, first-arm | last-arm | Crossed effect | Probes crossed the "
                    "right way | Taught answer has the largest share: first-arm | last-arm |\n"
                    "| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |")
         groups = list(dict.fromkeys(g for g, _ in a["rows"]))
-        for point in (False, True):
+        for point in modes:
             for grp in groups:
                 f = [s for g, s in by[(name, "first", point)]["rows"] if g == grp]
                 l = [s for g, s in by[(name, "last", point)]["rows"] if g == grp]
@@ -589,11 +701,11 @@ def main():
                 j = sum(x - y for x, y in zip(of, ol)) / (2 * n)
                 topf = sum(1 for s in f if max(s, key=s.get) == "first")
                 topl = sum(1 for s in l if max(s, key=s.get) == "last")
-                rep.append(f"| {grp} | {n} | {'with' if point else 'without'} | {sum(of) / n:+.2f} | {sum(ol) / n:+.2f} | "
+                rep.append(f"| {grp} | {n} | {label[point]} | {sum(of) / n:+.2f} | {sum(ol) / n:+.2f} | "
                            f"{j:+.2f} | {sum(1 for x, y in zip(of, ol) if x > y)} | {topf} | {topl} |")
                 num[f"{name}.{grp}.{point}"] = [n, sum(of) / n, sum(ol) / n, j, topf, topl]
         for arm in ("first", "last"):
-            w = sorted(by[(name, arm, True)]["ways"], key=lambda x: -x[0] / max(1, x[1]))[:4]
+            w = sorted(by[(name, arm, 1)]["ways"], key=lambda x: -x[0] / max(1, x[1]))[:4]
             rep.append(f"\nWhere the question ends, the ways of pointing she counted most often in the {arm}-arm "
                        "(count of standings at the frame: frame, way): " +
                        "; ".join(f"{h} of {tr}: {f} {k}" for h, tr, f, k in w) + ".")
