@@ -833,8 +833,9 @@ below every other rule; drawings returned changed and code still do not come bac
 ## 24. Telling apart in the one learner
 
 Modes 23 to 25, and `--primed`. **Code.** Traced octet by octet, the answer's first octet is what the pointing
-decides: alone, the taught value's first octet costs 1.5 to 2.7 bits and the other's 2.9 to 7.8; in the one learner
-both cost about 5, though the way that points at it still speaks. So the door hears pointing too quietly there. Two
+decides: in six questions alone, the taught value's first octet costs 1.5 to 2.7 bits and the other's 2.9 to 7.8; in
+the one learner 2.0 to 8.6 and 3.1 to 9.1, the taught one dearer in two of the six, though the way that points at it
+still speaks. So the door hears pointing too quietly there. Two
 ways of letting the door learn its rate for pointing apart were tried: within the kind held, and at each frame.
 
 | One learner, frames of three octets | Lines (32) | Two gifts (64) | Code (32) | Sight returned changed (32) | Sound returned changed (32) | Bits an octet |
