@@ -192,10 +192,11 @@ static void run_new(const char *dir) {
     free(state);
     RuntimeCap rc = {0};
     Made m = hw_made(&rc);
+    RuntimeCap whole = athena_whole_cap(card, crew); /* bound to the machine's whole size and not to what is free now */
     Athena a;
-    made(&a, m), athena_bound(&a, rc.vertex_budget, rc.deep_most), saved(&a, dir);
+    made(&a, m), athena_bound(&a, whole.vertex_budget, whole.deep_most), saved(&a, dir);
     printf("athena: made in %s, having heard nothing (%s), elastic places %zu (%zu SMs x %zu), bound to %zu vertices, contexts %zu deep\n",
-           dir, ATHENA_FORMAT, m.places, rc.sm_count, rc.warp_size, rc.vertex_budget, rc.deep_most);
+           dir, ATHENA_FORMAT, m.places, rc.sm_count, rc.warp_size, whole.vertex_budget, whole.deep_most);
     athena_free(&a);
 }
 

@@ -31,7 +31,7 @@ static size_t parse_meminfo_kib(const char *line, const char *prefix) {
     while ((size_t)*p >= (size_t)'0' && (size_t)*p <= (size_t)'9') v = hold_sum(hold_product(v, ten, "meminfo"), (size_t)*p++ - (size_t)'0', "meminfo");
     return v;
 }
-static size_t host_ram_bytes(void) {
+static size_t host_ram_bytes(bool whole) {
     size_t total_kib = 0, avail_kib = 0; FILE *f = fopen("/proc/meminfo", "r");
     if (f) {
         unsigned char raw[FP_MEM_MIN_CAP]; size_t nr = fread(raw, 1, sizeof raw - 1, f); raw[nr] = 0, fclose(f);
@@ -42,7 +42,7 @@ static size_t host_ram_bytes(void) {
             if ((size_t)*cur) cur++;
         }
     }
-    size_t kib = avail_kib ? avail_kib : total_kib; return kib ? (kib << FP_TEN) : ((size_t)1 << FP_GIB_FALLBACK_SH);
+    size_t kib = avail_kib && !(whole && total_kib) ? avail_kib : total_kib; return kib ? (kib << FP_TEN) : ((size_t)1 << FP_GIB_FALLBACK_SH);
 }
 size_t athena_deep_for(size_t vram_usable, size_t places) {
     if (!places) places = 1;
@@ -51,12 +51,14 @@ size_t athena_deep_for(size_t vram_usable, size_t places) {
     while (room_past(deep + FP_THREE) + 1 <= most) deep++;
     return deep < FP_MIN_DEEP ? FP_MIN_DEEP : deep;
 }
-RuntimeCap athena_runtime_cap(Card *card, Crew *crew) {
-    RuntimeCap rc = {.warp_size = FP_WARP, .crew_cores = crew && crew_size(crew) ? crew_size(crew) : 1, .host_ram = host_ram_bytes()};
+/* whole: of the machine's whole memory and the card's whole room, which are the same at every start, where otherwise it is of
+ * what is free at this moment. */
+static RuntimeCap runtime_cap(Card *card, Crew *crew, bool whole) {
+    RuntimeCap rc = {.warp_size = FP_WARP, .crew_cores = crew && crew_size(crew) ? crew_size(crew) : 1, .host_ram = host_ram_bytes(whole)};
     bool has_gpu = card && !card_stands_in(card); rc.sm_count = card && card_processors(card) ? card_processors(card) : 1;
     size_t gib = (size_t)1 << FP_THIRTY;
     if (has_gpu) {
-        rc.vram_total = card_total(card), rc.vram_spare = card_spare(card);
+        rc.vram_total = card_total(card), rc.vram_spare = whole ? rc.vram_total : card_spare(card);
         size_t margin = rc.vram_spare >> FP_THREE, desktop_cap = rc.vram_total > (gib << FP_TWO) ? rc.vram_total - (gib << 1) : rc.vram_spare;
         size_t spare_safe = rc.vram_spare > margin ? rc.vram_spare - margin : rc.vram_spare;
         rc.vram_usable = spare_safe < desktop_cap ? spare_safe : desktop_cap; if (rc.vram_usable < gib) rc.vram_usable = rc.vram_spare;
@@ -73,6 +75,8 @@ RuntimeCap athena_runtime_cap(Card *card, Crew *crew) {
     rc.host_budget_mb = host_safe >> FP_TWENTY, rc.vertex_budget = vb_vram < vb_host ? vb_vram : vb_host, rc.deep_most = athena_deep_for(rc.vram_usable, rc.places_opt);
     rc.segment_bytes = seg_ram > FP_SEG_128M ? FP_SEG_128M : (seg_ram < FP_SEG_32M ? FP_SEG_32M : seg_ram); return rc;
 }
+RuntimeCap athena_runtime_cap(Card *card, Crew *crew) { return runtime_cap(card, crew, false); }
+RuntimeCap athena_whole_cap(Card *card, Crew *crew) { return runtime_cap(card, crew, true); }
 static bool ep_longer(FiberEpisodeSpan a, FiberEpisodeSpan b) { return a.bucket != b.bucket ? a.bucket > b.bucket : (a.len != b.len ? a.len > b.len : a.start < b.start); }
 static void ep_sort(FiberEpisodeSpan *a, FiberEpisodeSpan *tmp, size_t n) {
     if (n <= 1) return; size_t mid = n >> 1, i = 0, j = mid, k = 0; ep_sort(a, tmp, mid), ep_sort(a + mid, tmp + mid, n - mid);

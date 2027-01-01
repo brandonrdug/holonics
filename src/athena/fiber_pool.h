@@ -69,6 +69,8 @@ typedef struct {
 
 /* Query live GPU SMs, VRAM headroom, CPU cores, and host RAM to derive elastic runtime bounds. */
 RuntimeCap athena_runtime_cap(Card *card, Crew *crew);
+RuntimeCap athena_whole_cap(Card *card, Crew *crew); /* the same of the machine's whole memory and the card's whole room: what a
+                                                       * fresh state is bound to, so that two fresh starts are one */
 
 /* Compute maximum active context depth from usable VRAM and live lane count. */
 size_t athena_deep_for(size_t vram_usable, size_t places);
