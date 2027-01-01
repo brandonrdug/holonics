@@ -79,7 +79,8 @@ class Model:
                  priced=False, anchors_by=None, sure_runs=False, window=False, twofold=False, speak_by_saving=False,
                  ways_kept=False, copy_by_start=False, knowers_by_kind=False, by_distance=False, horizon=False,
                  hold_by_agreement=False, hold_backoff=False, hold_levels=False, self_account=False, offreach=False,
-                 crossed=False, no_half=False, close=False, close_speak=False, close_by_kind=False, close_gate=False):
+                 crossed=False, no_half=False, close=False, close_speak=False, close_by_kind=False, close_gate=False,
+                 kinds_at_seps=False):
         self.seps, self.point = seps, point
         self.near = near              # by octet, its pool (research/periodic_table.py), or None: octets alike by counts
         self.size = None if near is None else collections.Counter(near)
@@ -140,6 +141,7 @@ class Model:
         self.cost = []                # (log2 of how far back it lies); the echo on trial: [where it began, its source,
                                       # length, octets' cost, its ways]
         self.kinds_on = kinds         # kinds: classes of stretches founded by the octets they use, one held at a time
+        self.kinds_at_seps = kinds_at_seps   # ... changed only at a separator
         self.kinds = []               # each kind's counts of octets, and their total
         self.kind = None              # the kind held
         self.kev = {}                 # evidence since the last change, for each other kind, and for a new one (-1)
@@ -951,7 +953,9 @@ class Model:
         self.kev[-1] = max(0.0, self.kev.get(-1, 0.0) + new - here)
         price = max(1.0, log2(len(self.kinds)))
         best = max((i for i in self.kev if i >= 0), key=lambda i: self.kev[i], default=None)
-        if best is not None and self.kev[best] > price:
+        if self.kinds_at_seps and b not in self.seps:
+            pass                                        # a stretch changes only where a unit ends
+        elif best is not None and self.kev[best] > price:
             self.kind, self.kev = best, {}
         elif self.kev[-1] > max(1, len(self.S).bit_length()):
             c = [0] * 256
@@ -1526,31 +1530,32 @@ def run(job):
               by_pointer=mode == 15,
               agreed_first=mode in (16, 17) or mode >= 19, deepest=mode in (17, 18, 19),
               deep_hold_only=mode == 19,
-              kinds=mode in (20, 21, 23, 24, 25, 26, 28) or 30 <= mode <= 39 or 41 <= mode <= 72, hold_by_saving=mode >= 21,
+              kinds=mode in (20, 21, 23, 24, 25, 26, 28) or 30 <= mode <= 39 or 41 <= mode <= 73, hold_by_saving=mode >= 21,
               door_by={23: "kind", 24: "frame", 25: "frame", 26: "frame", 28: "frame", 30: "frame", 31: "frame",
                        32: "frame", 33: "frame", 34: "frame", 35: "frame", 36: "frame", 37: "frame", 38: "frame",
                        39: "frame", 41: "frame", 42: "frame", 43: "frame", 44: "frame", 45: "frame", 46: "frame",
                        47: "frame", 48: "frame", 49: "frame", 50: "frame", 51: "frame", 52: "frame", 53: "frame",
                        54: "frame", 55: "frame", 56: "frame", 57: "frame", 58: "frame", 59: "frame", 60: "frame", 61: "frame", 62: "frame", 63: "frame", 64: "frame", 65: "frame", 66: "frame", 67: "frame", 68: "frame", 69: "frame",
-                       70: "frame", 71: "frame", 72: "frame"}.get(mode),
+                       70: "frame", 71: "frame", 72: "frame", 73: "frame"}.get(mode),
               return_kind=mode == 25,
               priced={26: True, 27: True, 28: "anchors", 29: "anchors", 30: "count", 31: "count-anchors",
                       39: True, 40: True, 41: True, 42: True, 43: True, 44: True, 45: True, 46: True,
                       47: True, 48: True, 49: True, 50: True, 51: True, 52: True, 53: True, 54: True, 55: True,
-                      56: True, 57: True, 58: True, 59: True, 60: True, 61: True, 62: True, 63: True, 64: True, 65: True, 66: True, 67: True, 68: True, 69: True, 70: True, 71: True, 72: True}.get(mode, False),
+                      56: True, 57: True, 58: True, 59: True, 60: True, 61: True, 62: True, 63: True, 64: True, 65: True, 66: True, 67: True, 68: True, 69: True, 70: True, 71: True, 72: True, 73: True}.get(mode, False),
               anchors_by={32: "both", 33: "only", 34: "sure", 35: "only", 36: "sure", 38: "sure"}.get(mode),
-              sure_runs=mode in (35, 36, 38), window=mode in (37, 38), twofold=mode in (39, 40) or 41 <= mode <= 72,
-              speak_by_saving={41: 1, 43: 3}.get(mode, 0), ways_kept=mode in (42, 44) or 45 <= mode <= 72,
-              copy_by_start=44 <= mode <= 72,
+              sure_runs=mode in (35, 36, 38), window=mode in (37, 38), twofold=mode in (39, 40) or 41 <= mode <= 73,
+              speak_by_saving={41: 1, 43: 3}.get(mode, 0), ways_kept=mode in (42, 44) or 45 <= mode <= 73,
+              copy_by_start=44 <= mode <= 73,
               knowers_by_kind=mode in (45, 47, 49, 51, 54, 56),
-              by_distance=mode in (46, 47), horizon=mode in (48, 49) or 50 <= mode <= 72,
-              hold_by_agreement=mode in (50, 51, 52, 57), hold_backoff=mode in (52, 57), self_account=57 <= mode <= 72,
+              by_distance=mode in (46, 47), horizon=mode in (48, 49) or 50 <= mode <= 73,
+              hold_by_agreement=mode in (50, 51, 52, 57), hold_backoff=mode in (52, 57), self_account=57 <= mode <= 73,
               offreach={59: True, 60: "from-reach", 61: "came", 62: "came", 63: "came", 64: "came", 65: "came",
-                        66: "came", 67: "came", 68: "came", 69: "came", 70: "came", 71: "came", 72: "came"}.get(mode, False),
-              crossed=62 <= mode <= 72, no_half=mode == 63, close=64 <= mode <= 72,
-              close_speak=mode in (65, 69, 70, 71, 72),
-              close_by_kind={66: True, 68: True, 70: True, 71: "place", 72: "mark"}.get(mode, False),
-              close_gate=mode in (67, 68, 69, 70, 71, 72),
+                        66: "came", 67: "came", 68: "came", 69: "came", 70: "came", 71: "came", 72: "came",
+                        73: "came"}.get(mode, False),
+              crossed=62 <= mode <= 73, no_half=mode == 63, close=64 <= mode <= 73,
+              close_speak=mode in (65, 69, 70, 71, 72, 73),
+              close_by_kind={66: True, 68: True, 70: True, 71: "place", 72: "mark", 73: True}.get(mode, False),
+              close_gate=mode in (67, 68, 69, 70, 71, 72, 73), kinds_at_seps=mode == 73,
               hold_levels={53: True, 54: True, 55: "agreed", 56: "agreed"}.get(mode, False))
     for b in raw:
         m.step(b, True)
@@ -1764,7 +1769,11 @@ def main():
                  72: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
                      "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account, "
                      "the reach from an anchor as far as it came, returns crossed backward, close octets where they have paid, "
-                     "spoken by runs that met one, learned after the octet before runs"}
+                     "spoken by runs that met one, learned after the octet before runs",
+                 73: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
+                     "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account, "
+                     "the reach from an anchor as far as it came, returns crossed backward, close octets where they have paid, "
+                     "spoken by runs that met one, learned within the kind, kinds changed at separators"}
         rep.append(f"\n## {name}\n\nSeparators found: {bytes(a['seps'])!r}. Bits an octet " +
                    "; ".join(f"{label[md]} pointing: first-arm {by[(name, 'first', md)]['bits']:.3f}, last-arm "
                              f"{by[(name, 'last', md)]['bits']:.3f}" for md in modes) + ". " +

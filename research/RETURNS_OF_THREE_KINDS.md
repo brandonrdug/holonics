@@ -1314,3 +1314,16 @@ costs the reversed returns most of their effect. Closeness is found and can be c
 of what is heard; among many kinds the octet alone, the kind held and the place a run began each fail to say where a
 close pair belongs, and following close octets disturbs the runs crossed backward. This line is left here: what is
 needed first is a steadier sense of which stretch of the stream a run belongs to than the kinds give.
+
+## 37. How steadily the kinds hold a stretch
+
+Measured on the nineteen-kind stream (the kinds alone, first arm): twenty kinds are founded; the text-like parts (code,
+written Python, word problems, naming by sound) are each spread over the same three kinds at about a fifth to a quarter
+each, sound's parts (as heard, heavily changed, reversed) over two kinds of their own at a quarter to a third and the
+text kinds for the rest, photographs half in one kind; only drawings are held in one kind (99%). Letting a kind change
+only at a separator the stream showed (mode 73) is worse: the only separator found in the stream's first quarter
+megabyte is the space, so the kind is fixed through every drawing, sound and photograph and they fall into the text
+kinds (drawings 34% in the main one). The kinds, classes of stretches founded from the octets they use and changed by
+summed evidence, are not steady enough to say which stretch a run belongs to once many kinds share the octets; a
+steadier sense of the stretch is a question for the design of kinds themselves, which the machine gave up at
+d44798f71, and is left for that.
