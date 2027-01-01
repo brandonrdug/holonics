@@ -78,7 +78,7 @@ class Model:
                  deep_hold_only=False, kinds=False, hold_by_saving=False, door_by=None, return_kind=False,
                  priced=False, anchors_by=None, sure_runs=False, window=False, twofold=False, speak_by_saving=False,
                  ways_kept=False, copy_by_start=False, knowers_by_kind=False, by_distance=False, horizon=False,
-                 hold_by_agreement=False, hold_backoff=False, hold_levels=False, self_account=False):
+                 hold_by_agreement=False, hold_backoff=False, hold_levels=False, self_account=False, offreach=False):
         self.seps, self.point = seps, point
         self.near = near              # by octet, its pool (research/periodic_table.py), or None: octets alike by counts
         self.size = None if near is None else collections.Counter(near)
@@ -114,6 +114,8 @@ class Model:
         self.hold_by_agreement = hold_by_agreement   # a held run's record kept also by how often it has agreed
         self.hold_backoff = hold_backoff   # ... read only once counted twice, else the record of where it began
         self.hold_levels = hold_levels     # records at every level, read at the finest counted twice (hlevels)
+        self.offreach = offreach      # how far from its anchor a way may point grows from what has come true
+        self.oreach = {}              # frame -> {binary places of the offset: ways counted twice there}
         self.self_account = self_account   # a run is also held through a miss while what it has saved, the miss
                                            # included, is above nothing: its own account beside the record of its place
         self.horizon = horizon        # a frame points only from returns that came back from no farther than its
@@ -643,6 +645,17 @@ class Model:
                             self.pend = pe
         return p
 
+    def off_ok(self, f, off):
+        """Whether a way may point this far from its anchor: within REACH; or, growing, within one binary place beyond
+        the farthest at which ways at this frame have been counted twice."""
+        if not self.offreach:
+            return -REACH <= off <= REACH
+        rec = self.oreach.get(f)
+        top = max(rec) if rec else 0
+        if self.offreach == "from-reach":           # grown from the fixed reach, never below it
+            top = max(top, REACH.bit_length() - 1)
+        return abs(off).bit_length() <= top + 1
+
     def classed(self, live):
         """The live echoes to count anchors among: all of them; or, by distance, each set of those whose sources lie
         as far back (the same binary places of the distance), with that class."""
@@ -686,6 +699,10 @@ class Model:
         for f, key in pairs:
             ways = self.ways.setdefault(f, {})
             h = ways[key] = ways.get(key, 0) + 1
+            if self.offreach and h == 2 and key[0] in ("e", "ge", "pe", "a", "ga"):
+                c = abs(key[3]).bit_length()                # the reach from an anchor grows as it comes true
+                rec = self.oreach.setdefault(f, {})
+                rec[c] = rec.get(c, 0) + 1
             if self.speak_by_saving and te is not None and te < len(self.cost):
                 # what the run it begins returns: its first octet, or its first three, as the plain knowers heard them
                 self.wsave[(f, key)] = self.wsave.get((f, key), 0.0) + sum(self.cost[te:te + self.speak_by_saving])
@@ -729,7 +746,7 @@ class Model:
                     for g, ae, aq, aL in self.alive(f, te):
                         for kind, base in (("s", aq), ("e", aq + aL)):
                             off = q - base
-                            if -REACH <= off <= REACH:
+                            if self.off_ok(f, off):
                                 mine.append((tag + "a", g, kind, off))
                 if self.twofold:
                     plive = [x for x in self.pechoes if x[0] + x[2] <= te and te - (x[0] + x[2]) <= NEAR and x[1] >= hz]
@@ -741,7 +758,7 @@ class Model:
                                 e = grp[-idx]
                                 for kind, base in (("s", e[1]), ("e", e[1] + e[2])):
                                     off = q - base
-                                    if -REACH <= off <= REACH:
+                                    if self.off_ok(f, off):
                                         mine.append(("pe", idx, kind, off) + cls)
                 for cls, grp in self.classed(live) if self.anchors_by != "only" else ():
                     for idx in (1, 2):
@@ -749,7 +766,7 @@ class Model:
                             e = grp[-idx]
                             for kind, base in (("s", e[1]), ("e", e[1] + e[2])):
                                 off = q - base
-                                if -REACH <= off <= REACH:
+                                if self.off_ok(f, off):
                                     mine.append((tag + "e", idx, kind, off) + cls)
                 out.extend((f, key) for key in mine)
         return out
@@ -1051,6 +1068,40 @@ def test_two(arms):
     return streams, probes, ("first", "last")
 
 
+def test_far(arms):
+    """Two gifts in one line, each thing described at length before the one it was given to, and a question about
+    one of them: the receiver lies some fifty octets past the thing."""
+    bg, names, things, fillers = background(arms)
+    import itertools
+    combos = [(q, xy, asked) for q in itertools.permutations(range(len(names)), 4)
+              for xy in itertools.permutations(range(len(things)), 2) for asked in (0, 1)]
+    desc = b", wrapped in old paper and tied with a long red string,"
+
+    def line(k):
+        (a, b, c, d), (xi, yi), asked = combos[(k * 7919) % len(combos)]
+        g1, r1, g2, r2 = names[a], names[b], names[c], names[d]
+        x, y = things[xi], things[yi]
+        tail = b" ".join(fillers[(k * 3 + j) % len(fillers)] for j in range(1 + k % 5))
+        p = (g1 + b" gave the " + x + desc + b" to " + r1 + b". " + g2 + b" gave the " + y + desc + b" to " + r2 +
+             b". " + tail + b" holder(" + (x if asked == 0 else y) + b")=")
+        return p, ((g1, r1), (g2, r2)), asked
+
+    rows = {"first": [], "last": []}
+    for k in range(224):
+        p, pairs, asked = line(k)
+        rows["first"].append(p + pairs[asked][0] + b"\n")
+        rows["last"].append(p + pairs[asked][1] + b"\n")
+    streams = {arm: laid(bg, rows[arm]) for arm in rows}
+    probes = []
+    for k in range(50000, 50064):
+        p, pairs, asked = line(k)
+        if p in streams["first"]:
+            continue
+        probes.append((f"asked of the {'first' if asked == 0 else 'second'} gift", p,
+                       {"first": pairs[asked][0] + b"\n", "last": pairs[asked][1] + b"\n"}))
+    return streams, probes, ("first", "last")
+
+
 LETTERS = b"bcdfghjklmnpqrstvwxz"
 VOWELS = b"aeiou"
 
@@ -1247,7 +1298,8 @@ def test_mixed(tests):
     """All the tests at once: each arm's streams cut into 64 pieces at their own ends of line (or of record), and
     laid in turn into one stream, so that one learner hears text, code, drawings and voices together and is asked
     every test's probes."""
-    ends = {"lines": b"\n", "two": b"\n", "code": b"\n", "naming": b"\n", "python": b"\n", "words": b"\n"}
+    ends = {"lines": b"\n", "two": b"\n", "code": b"\n", "naming": b"\n", "python": b"\n", "words": b"\n",
+            "far": b"\n"}
     streams, probes = {}, []
     for arm in ("first", "last"):
         pieces = []
@@ -1309,24 +1361,24 @@ def run(job):
               by_pointer=mode == 15,
               agreed_first=mode in (16, 17) or mode >= 19, deepest=mode in (17, 18, 19),
               deep_hold_only=mode == 19,
-              kinds=mode in (20, 21, 23, 24, 25, 26, 28) or 30 <= mode <= 39 or 41 <= mode <= 58, hold_by_saving=mode >= 21,
+              kinds=mode in (20, 21, 23, 24, 25, 26, 28) or 30 <= mode <= 39 or 41 <= mode <= 60, hold_by_saving=mode >= 21,
               door_by={23: "kind", 24: "frame", 25: "frame", 26: "frame", 28: "frame", 30: "frame", 31: "frame",
                        32: "frame", 33: "frame", 34: "frame", 35: "frame", 36: "frame", 37: "frame", 38: "frame",
                        39: "frame", 41: "frame", 42: "frame", 43: "frame", 44: "frame", 45: "frame", 46: "frame",
                        47: "frame", 48: "frame", 49: "frame", 50: "frame", 51: "frame", 52: "frame", 53: "frame",
-                       54: "frame", 55: "frame", 56: "frame", 57: "frame", 58: "frame"}.get(mode),
+                       54: "frame", 55: "frame", 56: "frame", 57: "frame", 58: "frame", 59: "frame", 60: "frame"}.get(mode),
               return_kind=mode == 25,
               priced={26: True, 27: True, 28: "anchors", 29: "anchors", 30: "count", 31: "count-anchors",
                       39: True, 40: True, 41: True, 42: True, 43: True, 44: True, 45: True, 46: True,
                       47: True, 48: True, 49: True, 50: True, 51: True, 52: True, 53: True, 54: True, 55: True,
-                      56: True, 57: True, 58: True}.get(mode, False),
+                      56: True, 57: True, 58: True, 59: True, 60: True}.get(mode, False),
               anchors_by={32: "both", 33: "only", 34: "sure", 35: "only", 36: "sure", 38: "sure"}.get(mode),
-              sure_runs=mode in (35, 36, 38), window=mode in (37, 38), twofold=mode in (39, 40) or 41 <= mode <= 58,
-              speak_by_saving={41: 1, 43: 3}.get(mode, 0), ways_kept=mode in (42, 44) or 45 <= mode <= 58,
-              copy_by_start=44 <= mode <= 58,
+              sure_runs=mode in (35, 36, 38), window=mode in (37, 38), twofold=mode in (39, 40) or 41 <= mode <= 60,
+              speak_by_saving={41: 1, 43: 3}.get(mode, 0), ways_kept=mode in (42, 44) or 45 <= mode <= 60,
+              copy_by_start=44 <= mode <= 60,
               knowers_by_kind=mode in (45, 47, 49, 51, 54, 56),
-              by_distance=mode in (46, 47), horizon=mode in (48, 49) or 50 <= mode <= 58,
-              hold_by_agreement=mode in (50, 51, 52, 57), hold_backoff=mode in (52, 57), self_account=mode in (57, 58),
+              by_distance=mode in (46, 47), horizon=mode in (48, 49) or 50 <= mode <= 60,
+              hold_by_agreement=mode in (50, 51, 52, 57), hold_backoff=mode in (52, 57), self_account=mode in (57, 58, 59, 60), offreach={59: True, 60: "from-reach"}.get(mode, False),
               hold_levels={53: True, 54: True, 55: "agreed", 56: "agreed"}.get(mode, False))
     for b in raw:
         m.step(b, True)
@@ -1364,6 +1416,8 @@ def main():
     ap.add_argument("--modes", default="", help="the hearings to run, by number, in place of those the flags give")
     ap.add_argument("--mixed", action="store_true", help="the chosen tests laid into one stream for each arm")
     ap.add_argument("--frames", type=int, default=FRAMES, help="the longest frame a way of pointing is counted at")
+    ap.add_argument("--far", action="store_true", help="also far gifts: each thing described at length before its "
+                    "receiver")
     ap.add_argument("--wide", action="store_true", help="with --data, the wider kinds: naming, colour, and in the "
                     "mixed stream written Python and word problems with nothing asked of them")
     ap.add_argument("--primed", action="store_true", help="with --mixed, each question heard after the last three "
@@ -1385,6 +1439,8 @@ def main():
             words = b"".join((json.loads(ln)["question"] + "\n" + json.loads(ln)["answer"] + "\n").encode()
                              for ln in (args.data / "gsm8k-test/test.jsonl").read_text().splitlines() if ln.strip())
             tests["words"] = test_world(words, 1 << 18)
+    if args.far:                                # gifts whose receivers lie far past the thing
+        tests["far"] = test_far(args.arms)
     if args.only:
         tests = {k: v for k, v in tests.items() if k in args.only.split(",")}
     if args.mixed:
@@ -1475,7 +1531,13 @@ def main():
                      "runs trusted by where they began, anchors within the frame's horizon, held by agreement backing off, "
                      "or by the run's own account",
                  58: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
-                     "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account"}
+                     "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account",
+                 59: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
+                     "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account, "
+                     "the reach from an anchor growing",
+                 60: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
+                     "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account, "
+                     "the reach from an anchor growing from REACH"}
         rep.append(f"\n## {name}\n\nSeparators found: {bytes(a['seps'])!r}. Bits an octet " +
                    "; ".join(f"{label[md]} pointing: first-arm {by[(name, 'first', md)]['bits']:.3f}, last-arm "
                              f"{by[(name, 'last', md)]['bits']:.3f}" for md in modes) + ". " +

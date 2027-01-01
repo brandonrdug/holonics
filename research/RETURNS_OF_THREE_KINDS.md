@@ -1097,3 +1097,34 @@ kind. What tells a changed return is its own account: having agreed twice in thr
 costs. Held on its own account as well, every test in the twelve-kind stream comes out the right way round in 28 or
 more of its probes (changed drawings 30, changed sound 29, changed photographs 28, each at one and a half to two
 times the effect), at 1% more code length there and 1 to 2% more alone.
+
+## 30. Far gifts, and the reach from an anchor
+
+`--far`, modes 59 and 60. A way of pointing may point at most REACH (32) octets from its anchor, a fixed rule no kind
+so far had needed more than. **Far gifts:** two gifts in one line as in section 17, each thing described at length
+before the one it was given to (`Kira gave the bell, wrapped in old paper and tied with a long red string, to Lina.`),
+so that the receiver lies 63 octets past the thing; answered by the giver in one arm and the receiver in the other.
+**A reach that grows:** a way may point one binary place farther than the farthest at which ways at its frame have been
+counted twice; from nothing, or from REACH.
+
+| Far gifts alone (64) | Crossed the right way | Effect | First gift's receiver has the largest share, last arm (32) | Bits an octet |
+| --- | --- | --- | --- | ---: |
+| the run's own account (section 29), reach fixed at 32 | 62 | +3.1 | 15 | 0.402 |
+| the same, the reach growing from nothing | 58 | +1.4 | 14 | 0.392 |
+| the same, the reach growing from 32 | 64 | +4.8 | 32 | 0.409 |
+
+| Thirteen kinds, one stream (the twelve and far gifts) | Lines (32) | Two gifts (64) | Code (32) | Sight changed (32) | Sound changed (32) | Naming (32) | Photographs changed (32) | Far gifts (64) | Bits an octet |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: |
+| reach fixed at 32 | 32 (+3.3) | 62 (+3.0) | 32 (+14.4) | 30 (+14.0) | 30 (+16.9) | 30 (+14.0) | 30 (+14.6) | 61 (+2.4) | 0.695 |
+| reach growing from nothing | 32 (+2.7) | 55 (+1.2) | 32 (+16.1) | 29 (+13.0) | 31 (+18.1) | 30 (+11.1) | 30 (+14.1) | 56 (+1.2) | 0.688 |
+| reach growing from 32 | 32 (+3.3) | 62 (+3.0) | 32 (+14.3) | 29 (+14.6) | 30 (+18.4) | 30 (+13.6) | 30 (+13.1) | 62 (+2.9) | 0.701 |
+
+Sight, sound and photographs as heard are 31 or 32 of 32 in every row. Each test alone with the reach growing from 32
+holds as before (two gifts 64, code 32 at +19.3, naming 31, every changed return 32) at 1 to 2% more code length.
+
+With the reach fixed, far gifts already come out right in 62 of 64: the long description comes back in the second
+gift, and the second receiver is pointed from it, a few octets on. The first gift's receiver, 63 octets past its
+thing, is found in 15 of 32; growing from 32, in 32 of 32 alone and 28 of 32 in the thirteen-kind stream. Growing from
+nothing loses two gifts and naming: a way at a middling offset must be counted before the reach can pass it, and until
+it passes the ways beyond it cannot be counted at all. The fixed reach becomes a starting width that widens where the
+ways at its edge come true, as a count's width widens on demand.
