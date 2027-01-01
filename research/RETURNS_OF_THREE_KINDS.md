@@ -1422,3 +1422,28 @@ better: the lowest code length of any closeness among nineteen kinds (0.602), co
 the reversed returns whole, the heavily changed drawings 22 of 32; the heavily changed sound stays near chance (17).
 The richer signal closes the gap section 39 found, but does not yet give the steadier stretch the close pairs needed:
 the kinds are still many, and sound still shares them.
+
+## 41. Kinds joined where keeping them apart does not pay
+
+Modes 85 and 86. Kinds were founded and never joined. Each time what has been heard doubles, two kinds are now joined
+where keeping them apart saves less than it costs: the code length saved by telling them apart (each kind's counts by
+its own shares, against both by the joined shares) against the price of the counts a kind carries (half a binary place
+for each octet it has used, per doubling of what the two have heard); the cheapest such pair first, until none is left.
+A joined kind answers to the other from then on.
+
+| Nineteen kinds, one stream | Kinds left, of octets and of returns | Code (32) | Sight changed (32) | Sound changed (32) | Sight in two of three (32) | Sound in two of three (32) | Bits an octet |
+| --- | --- | --- | --- | --- | --- | --- | ---: |
+| kinds of octets (mode 80) | 18, none | 32 (+10.9) | 32 (+21.6) | 30 (+27.3) | 18 (+3.2) | 22 (+5.2) | 0.606 |
+| the same, joined | 18, none | 32 (+12.0) | 32 (+21.0) | 29 (+25.0) | 19 (+3.4) | 17 (+4.1) | 0.607 |
+| kinds of returns with classes (mode 84) | 18, 10 | 32 (+16.3) | 30 (+19.3) | 31 (+26.2) | 22 (+5.6) | 17 (+4.5) | 0.602 |
+| the same, joined | 18, 10 | 32 (+16.1) | 29 (+17.6) | 29 (+23.4) | 21 (+5.1) | 18 (+3.8) | 0.603 |
+
+(The kinds left are counted at the end of the first arm; twenty kinds of octets are founded in all, and joining leaves
+eighteen.) Every other kind holds in every row, and alone each test as before.
+
+Joining by what telling kinds apart saves leaves eighteen of twenty kinds of octets and all ten kinds of returns: by
+their counts the kinds are genuinely different (written Python, prose and the made lines differ; so do voices as heard,
+returned and reversed), and there are not too many of them. What is unsteady is which kind is held from octet to octet:
+a voice's octets, one at a time, look like letters, and the evidence summed octet by octet leaves the voice for a text
+kind and back. A steadier stretch needs the kind held to be chosen on more than the octet heard; joining does not give
+it.

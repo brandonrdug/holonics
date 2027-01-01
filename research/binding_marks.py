@@ -81,7 +81,8 @@ class Model:
                  ways_kept=False, copy_by_start=False, knowers_by_kind=False, by_distance=False, horizon=False,
                  hold_by_agreement=False, hold_backoff=False, hold_levels=False, self_account=False, offreach=False,
                  crossed=False, no_half=False, close=False, close_speak=False, close_by_kind=False, close_gate=False,
-                 kinds_at_seps=False, filt=False, filt_levels=False, class_own=False, rkinds=False, filt_echoes=True):
+                 kinds_at_seps=False, filt=False, filt_levels=False, class_own=False, rkinds=False, filt_echoes=True,
+                 kind_join=False):
         self.seps, self.point = seps, point
         self.near = near              # by octet, its pool (research/periodic_table.py), or None: octets alike by counts
         self.size = None if near is None else collections.Counter(near)
@@ -148,6 +149,9 @@ class Model:
         self.class_own = class_own    # ... and only while the run's own account is in credit
         self.filt_echoes = filt_echoes   # returns founded by agreement at a coarser level
         self.rkinds_on = rkinds       # kinds founded by which returns hold (rk_step), naming where runs begin
+        self.kind_join = kind_join    # kinds joined where keeping them apart does not pay (join_kinds)
+        self.kgone, self.k2gone = {}, {}
+        self.next_join = 1 << 12
         self.k2s, self.kind2, self.kev2 = [], None, {}
         self.recent2, self.rcount2 = [], {}
         self.cls = [list(range(256)) for _ in range(FILT + 1)]
@@ -501,6 +505,12 @@ class Model:
                     if self.anchors_by in ("both", "only"):
                         for g, _, _, _ in self.alive(f, t):
                             self.tries[(f, "a", g)] = self.tries.get((f, "a", g), 0) + 1
+        if self.kind_join and learn and t >= self.next_join:   # kinds joined each time what is heard doubles
+            if self.kinds_on:
+                self.join_kinds(self.kinds, self.kgone)
+            if self.rkinds_on:
+                self.join_kinds(self.k2s, self.k2gone)
+            self.next_join *= 2
         if self.kinds_on:
             self.kind_step(b, learn)
         if self.rkinds_on:                              # which kind of return was right here: a run as heard, a run
@@ -1033,17 +1043,19 @@ class Model:
         if self.kind is None:
             self.kinds.append([[0] * 256, 0])
             self.kind, self.kev = 0, {}
+        while self.kind in self.kgone:
+            self.kind = self.kgone[self.kind]
         c0, n0 = self.kinds[self.kind]
         here = log2((c0[b] + 0.5) / (n0 + 128.0))
         for i in range(len(self.kinds)):
-            if i != self.kind:
+            if i != self.kind and i not in self.kgone:
                 c, n = self.kinds[i]
                 self.kev[i] = max(0.0, self.kev.get(i, 0.0) + log2((c[b] + 0.5) / (n + 128.0)) - here)
         rc = self.rcount
         new = log2((rc.get(b, 0) + 0.5) / (len(self.recent) + 128.0))
         self.kev[-1] = max(0.0, self.kev.get(-1, 0.0) + new - here)
-        price = max(1.0, log2(len(self.kinds)))
-        best = max((i for i in self.kev if i >= 0), key=lambda i: self.kev[i], default=None)
+        price = max(1.0, log2(len(self.kinds) - len(self.kgone)))
+        best = max((i for i in self.kev if i >= 0 and i not in self.kgone), key=lambda i: self.kev[i], default=None)
         if self.kinds_at_seps and b not in self.seps:
             pass                                        # a stretch changes only where a unit ends
         elif best is not None and self.kev[best] > price:
@@ -1064,6 +1076,34 @@ class Model:
             x = self.recent.pop(0)
             rc[x] -= 1
 
+    @staticmethod
+    def join_kinds(kinds, gone):
+        """Kinds joined where keeping them apart saves less than it costs: the code length saved by telling two apart
+        (their counts each by their own shares, against both by the joined shares), against the price of the counts a
+        kind carries (half a binary place for each octet it has heard, per doubling of what the two have heard). The
+        cheapest such pair is joined first, and again, until none is left. A joined kind answers to the other."""
+        def bits(c, n):
+            return sum(x * math.log2(x / n) for x in c if x) if n else 0.0
+        while True:
+            act = [i for i in range(len(kinds)) if i not in gone and kinds[i][1] > 0]
+            best = None
+            for a in range(len(act)):
+                for z in range(a + 1, len(act)):
+                    i, j = act[a], act[z]
+                    ci, ni = kinds[i]
+                    cj, nj = kinds[j]
+                    m = [x + y for x, y in zip(ci, cj)]
+                    saving = bits(ci, ni) + bits(cj, nj) - bits(m, ni + nj)
+                    cost = (sum(1 for x in m if x) - 1) / 2 * math.log2(ni + nj)
+                    if saving < cost and (best is None or saving - cost < best[0]):
+                        best = (saving - cost, i, j)
+            if best is None:
+                return
+            _, i, j = best
+            keep, lose = (i, j) if kinds[i][1] >= kinds[j][1] else (j, i)
+            kinds[keep] = [[x + y for x, y in zip(kinds[keep][0], kinds[lose][0])], kinds[keep][1] + kinds[lose][1]]
+            gone[lose] = keep
+
     def rk_step(self, sym, learn):
         """Kinds of returns: as kind_step, over the stream of which kind of return was right at each octet (five
         outcomes) in place of the octets."""
@@ -1071,17 +1111,19 @@ class Model:
         if self.kind2 is None:
             self.k2s.append([[0] * A, 0])
             self.kind2, self.kev2 = 0, {}
+        while self.kind2 in self.k2gone:
+            self.kind2 = self.k2gone[self.kind2]
         c0, n0 = self.k2s[self.kind2]
         here = log2((c0[sym] + 0.5) / (n0 + A / 2))
         for i in range(len(self.k2s)):
-            if i != self.kind2:
+            if i != self.kind2 and i not in self.k2gone:
                 c, n = self.k2s[i]
                 self.kev2[i] = max(0.0, self.kev2.get(i, 0.0) + log2((c[sym] + 0.5) / (n + A / 2)) - here)
         rc = self.rcount2
         new = log2((rc.get(sym, 0) + 0.5) / (len(self.recent2) + A / 2))
         self.kev2[-1] = max(0.0, self.kev2.get(-1, 0.0) + new - here)
-        price = max(1.0, log2(len(self.k2s)))
-        best = max((i for i in self.kev2 if i >= 0), key=lambda i: self.kev2[i], default=None)
+        price = max(1.0, log2(len(self.k2s) - len(self.k2gone)))
+        best = max((i for i in self.kev2 if i >= 0 and i not in self.k2gone), key=lambda i: self.kev2[i], default=None)
         if best is not None and self.kev2[best] > price:
             self.kind2, self.kev2 = best, {}
         elif self.kev2[-1] > max(1, len(self.S).bit_length()):
@@ -1666,7 +1708,7 @@ def run(job):
               by_pointer=mode == 15,
               agreed_first=mode in (16, 17) or mode >= 19, deepest=mode in (17, 18, 19),
               deep_hold_only=mode == 19,
-              kinds=mode in (20, 21, 23, 24, 25, 26, 28) or 30 <= mode <= 39 or 41 <= mode <= 84, hold_by_saving=mode >= 21,
+              kinds=mode in (20, 21, 23, 24, 25, 26, 28) or 30 <= mode <= 39 or 41 <= mode <= 86, hold_by_saving=mode >= 21,
               door_by={23: "kind", 24: "frame", 25: "frame", 26: "frame", 28: "frame", 30: "frame", 31: "frame",
                        32: "frame", 33: "frame", 34: "frame", 35: "frame", 36: "frame", 37: "frame", 38: "frame",
                        39: "frame", 41: "frame", 42: "frame", 43: "frame", 44: "frame", 45: "frame", 46: "frame",
@@ -1674,29 +1716,29 @@ def run(job):
                        54: "frame", 55: "frame", 56: "frame", 57: "frame", 58: "frame", 59: "frame", 60: "frame", 61: "frame", 62: "frame", 63: "frame", 64: "frame", 65: "frame", 66: "frame", 67: "frame", 68: "frame", 69: "frame",
                        70: "frame", 71: "frame", 72: "frame", 73: "frame", 74: "frame", 75: "frame", 76: "frame",
                        77: "frame", 78: "frame", 79: "frame", 80: "frame", 81: "frame", 82: "frame", 83: "frame",
-                       84: "frame"}.get(mode),
+                       84: "frame", 85: "frame", 86: "frame"}.get(mode),
               return_kind=mode == 25,
               priced={26: True, 27: True, 28: "anchors", 29: "anchors", 30: "count", 31: "count-anchors",
                       39: True, 40: True, 41: True, 42: True, 43: True, 44: True, 45: True, 46: True,
                       47: True, 48: True, 49: True, 50: True, 51: True, 52: True, 53: True, 54: True, 55: True,
-                      56: True, 57: True, 58: True, 59: True, 60: True, 61: True, 62: True, 63: True, 64: True, 65: True, 66: True, 67: True, 68: True, 69: True, 70: True, 71: True, 72: True, 73: True, 74: True, 75: True, 76: True, 77: True, 78: True, 79: True, 80: True, 81: True, 82: True, 83: True, 84: True}.get(mode, False),
+                      56: True, 57: True, 58: True, 59: True, 60: True, 61: True, 62: True, 63: True, 64: True, 65: True, 66: True, 67: True, 68: True, 69: True, 70: True, 71: True, 72: True, 73: True, 74: True, 75: True, 76: True, 77: True, 78: True, 79: True, 80: True, 81: True, 82: True, 83: True, 84: True, 85: True, 86: True}.get(mode, False),
               anchors_by={32: "both", 33: "only", 34: "sure", 35: "only", 36: "sure", 38: "sure"}.get(mode),
-              sure_runs=mode in (35, 36, 38), window=mode in (37, 38), twofold=mode in (39, 40) or 41 <= mode <= 84,
-              speak_by_saving={41: 1, 43: 3}.get(mode, 0), ways_kept=mode in (42, 44) or 45 <= mode <= 84,
-              copy_by_start=44 <= mode <= 84,
+              sure_runs=mode in (35, 36, 38), window=mode in (37, 38), twofold=mode in (39, 40) or 41 <= mode <= 86,
+              speak_by_saving={41: 1, 43: 3}.get(mode, 0), ways_kept=mode in (42, 44) or 45 <= mode <= 86,
+              copy_by_start=44 <= mode <= 86,
               knowers_by_kind=mode in (45, 47, 49, 51, 54, 56),
-              by_distance=mode in (46, 47), horizon=mode in (48, 49) or 50 <= mode <= 84,
-              hold_by_agreement=mode in (50, 51, 52, 57), hold_backoff=mode in (52, 57), self_account=57 <= mode <= 84,
+              by_distance=mode in (46, 47), horizon=mode in (48, 49) or 50 <= mode <= 86,
+              hold_by_agreement=mode in (50, 51, 52, 57), hold_backoff=mode in (52, 57), self_account=57 <= mode <= 86,
               offreach={59: True, 60: "from-reach", 61: "came", 62: "came", 63: "came", 64: "came", 65: "came",
                         66: "came", 67: "came", 68: "came", 69: "came", 70: "came", 71: "came", 72: "came",
                         73: "came", 74: "came", 75: "came", 76: "came", 77: "came", 78: "came", 79: "came", 80: "came",
-                        81: "came", 82: "came", 83: "came", 84: "came"}.get(mode, False),
-              crossed=62 <= mode <= 84, no_half=mode == 63, close=64 <= mode <= 84,
+                        81: "came", 82: "came", 83: "came", 84: "came", 85: "came", 86: "came"}.get(mode, False),
+              crossed=62 <= mode <= 86, no_half=mode == 63, close=64 <= mode <= 86,
               close_speak=mode in (65, 69) or 70 <= mode <= 79,   # (80, 81: followed, not spoken)
               close_by_kind={66: True, 68: True, 70: True, 71: "place", 72: "mark", 73: True}.get(mode, False),
-              close_gate=67 <= mode <= 84, kinds_at_seps=mode == 73, filt=74 <= mode <= 84,
-              filt_levels=75 <= mode <= 84, class_own=mode in (76, 77, 79, 81),
-              rkinds={77: True, 82: True, 83: "octet", 84: "class"}.get(mode, False),
+              close_gate=67 <= mode <= 86, kinds_at_seps=mode == 73, filt=74 <= mode <= 86,
+              filt_levels=75 <= mode <= 86, class_own=mode in (76, 77, 79, 81),
+              rkinds={77: True, 82: True, 83: "octet", 84: "class", 86: "class"}.get(mode, False), kind_join=mode in (85, 86),
               filt_echoes=mode not in (78, 79),
               hold_levels={53: True, 54: True, 55: "agreed", 56: "agreed"}.get(mode, False))
     for b in raw:
@@ -1719,7 +1761,8 @@ def run(job):
     pools = [] if near is None else sorted({tuple(x for x in range(256) if near[x] == c) for c in set(near)
                                             if sum(1 for x in range(256) if near[x] == c) > 1})
     return {"test": name, "arm": arm, "point": mode, "bits": m.bits / m.heard, "seps": sorted(seps), "rows": rows,
-            "ways": ways, "pools": pools}
+            "ways": ways, "pools": pools,
+            "kinds": (len(m.kinds) - len(m.kgone), len(m.k2s) - len(m.k2gone))}
 
 
 def main():
@@ -1961,12 +2004,22 @@ def main():
                  84: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
                      "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account, "
                      "the reach from an anchor as far as it came, returns crossed backward, closeness a learned filtration, "
-                     "each level paid, followed not spoken, kinds of returns with classes"}
+                     "each level paid, followed not spoken, kinds of returns with classes",
+                 85: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
+                     "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account, "
+                     "the reach from an anchor as far as it came, returns crossed backward, closeness a learned filtration, "
+                     "each level paid, followed not spoken, kinds joined",
+                 86: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
+                     "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account, "
+                     "the reach from an anchor as far as it came, returns crossed backward, closeness a learned filtration, "
+                     "each level paid, followed not spoken, kinds of returns with classes, kinds joined"}
         rep.append(f"\n## {name}\n\nSeparators found: {bytes(a['seps'])!r}. Bits an octet " +
                    "; ".join(f"{label[md]} pointing: first-arm {by[(name, 'first', md)]['bits']:.3f}, last-arm "
                              f"{by[(name, 'last', md)]['bits']:.3f}" for md in modes) + ". " +
                    (f"Pools she pointed by: {[bytes(g) for g in by[(name, 'first', 2)]['pools']]!r}. "
                     if 2 in modes else "") + "\n\n"
+                   "Kinds left at the end, of octets and of returns (first arm): " +
+                   "; ".join(f"{label[md]}: {by[(name, 'first', md)].get('kinds')}" for md in modes) + ". " +
                    "The odds are the binary logarithm of the share dealt to the first answer over the share dealt "
                    "to the last, meaned; the crossed effect is half the difference of the two arms' odds.\n\n"
                    "| Probes | Count | Pointing | Odds, first-arm | last-arm | Crossed effect | Probes crossed the "
