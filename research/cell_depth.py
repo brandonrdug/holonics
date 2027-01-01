@@ -195,9 +195,12 @@ def economy(x, cap=None, shared=False, turnover=False, chain=False, shift=0, sec
 
 
 def turning(x, cap=16, found_bits=None, found_shift=0, weigh=None, first=6, budget=None, policy="saving",
-            clock=None, horizon=None):
+            clock=None, horizon=None, budget_shift=None, gaps=False, memory=None):
     """The economy with dissolution. A candidate keeps its counts and is founded when what it would have saved
     passes `found_bits` bits (or the price, shifted down by `found_shift` places, when that is None).
+
+    What a founded cell saves at a hearing is the share dealt to the octet heard with the cell at the door, over
+    the share that would have been dealt without it (in bits).
 
     weigh (a whole number m): no cap. A cell is weighed each time its age doubles (first at 2^first octets): if it
     has no founded cell beneath it and what it saved over the last half of its life is below the price at that age
@@ -210,6 +213,15 @@ def turning(x, cap=16, found_bits=None, found_shift=0, weigh=None, first=6, budg
 
     horizon (a whole number k): no cap. One ratio for every cell: a cell with nothing founded beneath it is
     dissolved when it has not been heard for more than 2^-k of the octets heard so far.
+
+    budget_shift (c): the probe with a budget that grows with the stream, the octets heard over 2^c.
+    gaps: also return, by the length of the silence before a hearing as a share of the octets heard (more than a
+    half, a quarter, ... a 128th, or less), the hearings of founded cells and what they saved at them.
+
+    memory (bits): with `horizon`. A cell returns when it is heard after a silence of more than a quarter of
+    the horizon. From its first return it also keeps the counts heard since its last return, and its memory is
+    what its whole counts saved over what those fresh counts alone would have. A cell whose memory is above
+    `memory` bits is not dissolved for silence: what it remembers still holds when it returns.
 
     budget: a probe only. Past that many cells, the cells with nothing beneath them that saved least since the
     last sweep (policy "saving"), or were heard longest ago (policy "stale"), are dissolved down to the budget."""
@@ -225,8 +237,19 @@ def turning(x, cap=16, found_bits=None, found_shift=0, weigh=None, first=6, budg
     log2 = math.log2
     founded = dissolved = refounded = 0
     live_sum = peak = 0
+    gap_sav = [0.0] * 9
+    gap_n = [0] * 9
+    ret_shift = (horizon + 2) if horizon is not None else 3
+    track = gaps or memory is not None
+    mem_full = mem_fresh = 0.0
+    all_sav = 0.0
+    kept_law = 0
+    if budget_shift is not None:
+        policy = "stale"
     for t in range(1, n):
         b = x[t]
+        if budget_shift is not None:
+            budget = max(64, t >> budget_shift)
         path = []
         d = 1
         while d <= t and d <= cap:
@@ -238,6 +261,7 @@ def turning(x, cap=16, found_bits=None, found_shift=0, weigh=None, first=6, budg
         deepest = d - 1
         g = U[b] / tot
         says = []
+        spoke = []
         total = 0.0
         dd = 0
         for node in path:
@@ -246,8 +270,12 @@ def turning(x, cap=16, found_bits=None, found_shift=0, weigh=None, first=6, budg
             if nn:
                 key = (dd, nn.bit_length())
                 r = (R.get(key, 0.0) + 1.0) / (N.get(key, 0.0) + 2.0)
-                says.append((key, r, node[1].get(b, 0) / nn))
+                own = node[1].get(b, 0) / nn
+                says.append((key, r, own))
+                spoke.append((r, own))
                 total += r
+            else:
+                spoke.append(None)
         kb = (0, len(says))
         r0 = (R.get(kb, 0.0) + 1.0) / (N.get(kb, 0.0) + 2.0)
         total += r0
@@ -261,11 +289,39 @@ def turning(x, cap=16, found_bits=None, found_shift=0, weigh=None, first=6, budg
             R[key] = R.get(key, 0.0) + r * own / (total * p)
             N[key] = N.get(key, 0.0) + 1.0
         bits -= log2(p)
-        for node in path:
+        for node, sp in zip(path, spoke):
             nn = node[0]
             if nn:
-                kinds = len(node[1])
-                node[3] += log2((node[1].get(b, 0) + kinds * p) / ((nn + kinds) * p))
+                # what this cell saved here: the share dealt with it at the door over the share without it
+                r, own = sp
+                without = (p * total - r * own) / (total - r)
+                e = log2(p / without)
+                node[3] += e
+                if gaps:
+                    gap = t - node[5]
+                    k = 1
+                    while k < 8 and gap <= (t >> k):
+                        k += 1
+                    gap_sav[k] += e
+                    gap_n[k] += 1
+                if track:
+                    all_sav += e
+                    if t - node[5] > (t >> ret_shift):
+                        node[8] = {}
+                        node[9] = 0
+                        node[11] += 1
+                    if node[11]:
+                        fn = node[9]
+                        ef = 0.0
+                        if fn:
+                            # the same, had it spoken from the counts heard since its last return
+                            ef = log2((p * total - r * own + r * node[8].get(b, 0) / fn) / (total - r) /
+                                      without * (total - r) / total)
+                        node[10] += e - ef
+                        mem_full += e
+                        mem_fresh += ef
+                        node[8][b] = node[8].get(b, 0) + 1
+                        node[9] = fn + 1
             node[0] = nn + 1
             node[1][b] = node[1].get(b, 0) + 1
             node[5] = t
@@ -287,7 +343,7 @@ def turning(x, cap=16, found_bits=None, found_shift=0, weigh=None, first=6, budg
             need = found_bits if found_bits is not None else (t.bit_length() >> found_shift)
             if ent[2] > need:
                 ctx = x[t - nd:t]
-                nodes[ctx] = [ent[0], ent[1], {}, 0.0, 0, t, t, ent[3]]
+                nodes[ctx] = [ent[0], ent[1], {}, 0.0, 0, t, t, ent[3], None, 0, 0.0, 0]
                 del cands[key]
                 if path:
                     path[-1][4] += 1
@@ -313,7 +369,10 @@ def turning(x, cap=16, found_bits=None, found_shift=0, weigh=None, first=6, budg
                     if node is None or node[6] != born:
                         continue
                     if t - node[5] > reach:
-                        if node[4] == 0:
+                        if memory is not None and node[10] > memory:
+                            kept_law += 1
+                            due.setdefault(t + reach + 1, []).append((ctx, born, 0))
+                        elif node[4] == 0:
                             del nodes[ctx]
                             dissolved += 1
                             if len(ctx) > 1:
@@ -380,8 +439,17 @@ def turning(x, cap=16, found_bits=None, found_shift=0, weigh=None, first=6, budg
         live_sum += live
         if live > peak:
             peak = live
-    return {"bits": bits / (n - 1), "founded": founded, "dissolved": dissolved, "refounded": refounded,
-            "mean_cells": live_sum / (n - 1), "peak": peak, "final": len(nodes)}
+    out = {"bits": bits / (n - 1), "founded": founded, "dissolved": dissolved, "refounded": refounded,
+           "mean_cells": live_sum / (n - 1), "peak": peak, "final": len(nodes)}
+    if gaps:
+        out["gap_saving"] = gap_sav[1:]
+        out["gap_hearings"] = gap_n[1:]
+    if track:
+        out["saving"] = all_sav
+        out["returned_full"] = mem_full
+        out["returned_fresh"] = mem_fresh
+        out["spared"] = kept_law
+    return out
 
 
 CAPS = (1, 2, 3, 4, 6, 8, 16, None)
@@ -471,6 +539,86 @@ def one_turn(job):
 
 
 HORIZON = (1, 2, 3, 4, 5, 6, 7)
+FOUND = (("an eighth", 3), ("a quarter", 2), ("half", 1))
+
+
+def one_why(job):
+    name, raw = job
+    out = {"name": name, "n": len(raw)}
+    out["gaps"] = turning(raw, found_bits=1.0, gaps=True)
+    out["grid"] = {}
+    for label, sh in FOUND:
+        for k in (1, 2, 3, 4):
+            out["grid"][f"{label} {k}"] = turning(raw, found_shift=sh, horizon=k)
+    out["growing"] = {str(c): turning(raw, found_bits=1.0, budget_shift=c) for c in (4, 5, 6, 7)}
+    out["flat"] = {label: turning(raw, found_shift=sh, budget=16384, policy="stale") for label, sh in FOUND[:2]}
+    out["memory"] = {}
+    for k in (2, 3, 4, 5, 6):
+        out["memory"][f"one bit {k}"] = turning(raw, found_bits=1.0, horizon=k, memory=0.0)
+    for k in (2, 3, 4, 5):
+        out["memory"][f"an eighth {k}"] = turning(raw, found_shift=3, horizon=k, memory=0.0)
+    return out
+
+
+def why_report(args, S, names):
+    with Pool(args.jobs) as pool:
+        res = pool.map(one_why, [(nm, S[nm]) for nm in names])
+    rep = [f"# Why the rules without a cap lose where they lose\n\nStreams of at most {args.octets} octets."]
+    rep.append("\n## Where the saving is earned, by the silence before it\n\nCells founded at one bit saved and kept. "
+               "Each hearing of a founded cell is placed by the silence before it, as a share of the octets heard "
+               "then. The share of all that founded cells saved, and of their hearings.\n\n| Stream | Saved after a "
+               "silence of more than a half | a quarter to a half | an eighth to a quarter | a 16th to an eighth | "
+               "less than a 16th | All after more than an eighth | Hearings after more than an eighth |\n"
+               "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
+    for r in res:
+        gs, gn = r["gaps"]["gap_saving"], r["gaps"]["gap_hearings"]
+        tot, ntot = sum(gs), sum(gn)
+        rep.append(f"| {r['name']} | " + " | ".join(f"{gs[i] / tot:.3f}" for i in range(4)) +
+                   f" | {sum(gs[4:]) / tot:.3f} | {sum(gs[:3]) / tot:.3f} | {sum(gn[:3]) / ntot:.3f} |")
+    rep.append("\n## What a cell remembers, when it returns\n\nThe same run. A cell returns when it is heard after a "
+               "silence of more than an eighth of the octets heard. From its first return, what its whole counts "
+               "saved is set beside what the counts heard since its last return would have saved alone.\n\n| Stream | "
+               "Share of all saving earned by cells that have returned | What their whole counts saved over fresh "
+               "counts, as a share of all saving | Bits an octet that is |\n| --- | ---: | ---: | ---: |")
+    for r in res:
+        g = r["gaps"]
+        rep.append(f"| {r['name']} | {g['returned_full'] / g['saving']:.3f} | "
+                   f"{(g['returned_full'] - g['returned_fresh']) / g['saving']:.3f} | "
+                   f"{(g['returned_full'] - g['returned_fresh']) / (r['n'] - 1):.4f} |")
+    rep.append("\n## A probe whose budget grows with the stream\n\nFounded at one bit saved; past the octets heard "
+               "over 2^c cells, the longest unheard are dissolved. Mean cells alive ; bits an octet.\n\n| Stream | " +
+               " | ".join(f"c = {c}" for c in (4, 5, 6, 7)) + " |\n| --- | --- | --- | --- | --- |")
+    for r in res:
+        rep.append(f"| {r['name']} | " + " | ".join(
+            f"{r['growing'][str(c)]['mean_cells']:.0f} ; {r['growing'][str(c)]['bits']:.3f}" for c in (4, 5, 6, 7)) + " |")
+    keys = list(res[0]["grid"])
+    rep.append("\n## The price of founding and the ratio of dissolution together\n\nFounded at a share of the price in "
+               "saved code length; dissolved when unheard for more than 2^-k of the octets heard. Mean cells alive ; "
+               "bits an octet.\n\n| Stream | " + " | ".join(f"{kk.rsplit(' ', 1)[0]}, k = {kk.rsplit(' ', 1)[1]}"
+                                                       for kk in keys) + " |\n| --- |" + " --- |" * len(keys))
+    for r in res:
+        rep.append(f"| {r['name']} | " + " | ".join(
+            f"{r['grid'][kk]['mean_cells']:.0f} ; {r['grid'][kk]['bits']:.3f}" for kk in keys) + " |")
+    rep.append("\n## The flat probe with a dearer founding\n\nA budget of 16384, the longest unheard dissolved. Mean "
+               "cells alive ; bits an octet.\n\n| Stream | Founded at an eighth of the price | a quarter |\n"
+               "| --- | --- | --- |")
+    for r in res:
+        rep.append(f"| {r['name']} | " + " | ".join(
+            f"{r['flat'][lb]['mean_cells']:.0f} ; {r['flat'][lb]['bits']:.3f}" for lb, _ in FOUND[:2]) + " |")
+    mk = list(res[0]["memory"])
+    rep.append("\n## Dissolved for silence unless what it remembers holds\n\nThe rule of one ratio, with a cell spared "
+               "when its whole counts have saved more than its fresh counts would have since it first returned. "
+               "Founded at one bit saved, or at an eighth of the price; k is the ratio. Mean cells alive ; bits an "
+               "octet ; times a cell was spared.\n\n| Stream | " + " | ".join(f"{kk.rsplit(' ', 1)[0]}, k = "
+                                                                          f"{kk.rsplit(' ', 1)[1]}" for kk in mk) +
+               " |\n| --- |" + " --- |" * len(mk))
+    for r in res:
+        rep.append(f"| {r['name']} | " + " | ".join(
+            f"{r['memory'][kk]['mean_cells']:.0f} ; {r['memory'][kk]['bits']:.3f} ; {r['memory'][kk]['spared']}"
+            for kk in mk) + " |")
+    (args.out / "why.md").write_text("\n".join(rep) + "\n", encoding="utf-8")
+    (args.out / "why.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    print("\n".join(rep))
 
 
 def one_horizon(job):
@@ -548,6 +696,7 @@ def main():
     ap.add_argument("--price", action="store_true", help="only: what the price of founding is paid in")
     ap.add_argument("--dissolve", action="store_true", help="only: dissolution")
     ap.add_argument("--horizon", action="store_true", help="only: dissolution by one ratio")
+    ap.add_argument("--why", action="store_true", help="only: why the rules without a cap lose where they lose")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     S = P.streams(args.data, args.octets)
@@ -560,6 +709,9 @@ def main():
         return
     if args.horizon:
         horizon_report(args, S, names)
+        return
+    if args.why:
+        why_report(args, S, names)
         return
     with Pool(args.jobs) as pool:
         res = pool.map(one, [(nm, S[nm]) for nm in names])

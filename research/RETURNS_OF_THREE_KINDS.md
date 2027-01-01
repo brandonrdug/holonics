@@ -355,16 +355,16 @@ stream ; bits an octet.
 
 | Stream | Founded dear and kept (a quarter of the price) | Weighed against the price as its age doubles | Its own clock | One ratio, an eighth | A budget of 16384: longest unheard | least saving |
 | --- | --- | --- | --- | --- | --- | --- |
-| speech | 18464 ; 2.287 | 11 ; 3.771 | 16458 ; 2.429 | 18314 ; 2.342 | 16059 ; 2.309 | 16060 ; 2.351 |
-| prose | 14135 ; 2.619 | 16 ; 4.633 | 16469 ; 2.646 | 10671 ; 2.716 | 15251 ; 2.605 | 15248 ; 2.654 |
-| mathematics | 15873 ; 2.254 | 17 ; 4.334 | 18530 ; 2.316 | 13438 ; 2.329 | 15798 ; 2.244 | 15795 ; 2.300 |
-| Python | 16531 ; 2.064 | 23 ; 4.426 | 20785 ; 2.022 | 18874 ; 2.024 | 16504 ; 1.994 | 16505 ; 2.102 |
-| C | 13689 ; 2.028 | 29 ; 4.157 | 14869 ; 1.975 | 17098 ; 1.906 | 16326 ; 1.866 | 16337 ; 1.924 |
-| Lean | 15684 ; 2.068 | 21 ; 4.573 | 19847 ; 1.978 | 20105 ; 1.959 | 16384 ; 1.917 | 16386 ; 2.029 |
+| speech | 18464 ; 2.287 | 16 ; 3.601 | 16458 ; 2.429 | 18314 ; 2.342 | 16059 ; 2.309 | 16065 ; 2.341 |
+| prose | 14135 ; 2.619 | 31 ; 4.342 | 16469 ; 2.646 | 10671 ; 2.716 | 15261 ; 2.604 | 15252 ; 2.640 |
+| mathematics | 15873 ; 2.254 | 32 ; 3.916 | 18530 ; 2.316 | 13438 ; 2.329 | 15798 ; 2.244 | 15803 ; 2.283 |
+| Python | 16531 ; 2.064 | 46 ; 4.044 | 20785 ; 2.022 | 18874 ; 2.024 | 16504 ; 1.994 | 16502 ; 2.082 |
+| C | 13689 ; 2.028 | 71 ; 3.592 | 14869 ; 1.975 | 17098 ; 1.906 | 16326 ; 1.866 | 16332 ; 1.912 |
+| Lean | 15684 ; 2.068 | 58 ; 4.047 | 19847 ; 1.978 | 20105 ; 1.959 | 16384 ; 1.917 | 16389 ; 2.015 |
 
 **Weighed against the price.** A cell is weighed each time its age doubles and dissolved when the last half of
-its life saved less than the price at that age. Nearly every cell is dissolved (11 to 29 alive on the mean) and the
-code is longer than the pair law's. The saving of the economy is in very many cells that each save little; a
+its life saved less than the price at that age. Nearly every cell is dissolved (16 to 71 alive on the mean) and the
+code is as long as the pair law's or longer. The saving of the economy is in very many cells that each save little; a
 price asked of each cell dissolves all of it.
 
 **Its own clock.** A cell's clock is its mean return time. A silence of `k` return times is `k log2 e` bits of
@@ -377,8 +377,47 @@ Shorter than dear-and-kept on the code streams by 1% to 7%, longer on the other 
 between 27 and 59 thousand cells are founded again after being dissolved.
 
 **A budget, as a probe.** Dissolving the longest unheard is shorter than dissolving the least saving on all six,
-by 1.8% to 5.5% at 16384 cells, and at that budget it equals dear-and-kept on speech and is shorter on the other
+by 1.4% to 4.9% at 16384 cells, and at that budget it equals dear-and-kept on speech and is shorter on the other
 five, by 0.2% to 7%. Neither rule without a cap reaches it.
 
 Read together: what should decide a cell's dissolution is how long it has gone unheard, not what it has saved;
 founding cheap and dissolving freely pays on the streams that are episodic and costs a little on those that are law.
+
+What a founded cell saves at a hearing is, here and below, the share dealt to the octet heard with the cell at the
+door over the share that would have been dealt without it. (A first reading of this section used a poorer measure,
+what the cell's counts would add over the share already dealt; the two columns that depend on it, weighed and least
+saving, are from the corrected run.)
+
+## 13. Why dissolution costs where it costs, and what no rule without a cap can match
+
+`cell_depth.py --why`, one mebibyte, cells founded at one bit saved.
+
+**Where the saving is earned.** Each hearing of a founded cell, placed by the silence before it as a share of the
+octets heard; and what a cell remembers: from its first return after a silence of more than an eighth, what its
+whole counts saved beside what the counts heard since its last return would have saved alone.
+
+| Stream | Hearings after a silence of more than an eighth | Share of all saving earned at them | Whole counts over fresh counts, as a share of all saving |
+| --- | ---: | ---: | ---: |
+| speech | 3.1% | 24.7% | +27.4% |
+| prose | 3.6% | 11.2% | +8.4% |
+| mathematics | 3.7% | 12.0% | −0.6% |
+| Python | 3.1% | 11.5% | −6.5% |
+| C | 1.9% | 5.0% | −25.6% |
+| Lean | 2.5% | 7.0% | −16.9% |
+
+A hearing after a long silence is worth three to eight times a common one. On speech a quarter of the saving is
+earned there and what a cell remembers is worth another quarter; a rule that dissolves for silence gives up both.
+On C and Lean little is earned there, and a cell speaking only from the counts since its last return would have
+saved more: what it remembered had gone stale. That is why dissolution pays on code and costs on speech.
+
+**The rule of one ratio is the probe with an allowance that grows.** The probe with a budget of the octets heard
+over `2^c`, dissolving the longest unheard, lies on the curve of the rule of one ratio (speech 17417 cells and
+2.346 against 18314 and 2.342; Python 17420 and 2.047 against 18874 and 2.024; C 17414 and 1.913 against 17098 and
+1.906). The flat probe is shorter than the growing one at an equal mean number of cells by 1.6% to 3.8%: it holds
+more cells early, when the stream is short and each cell is worth most. That is the whole of the gap. A rule whose
+cells grow with the stream cannot close it at an equal mean, whatever it selects.
+
+**Selecting better than the longest unheard** was tried two ways and did not succeed. Sparing a cell whose whole
+counts have saved more than its fresh counts is shorter than the plain ratio by at most 0.7% on speech and
+mathematics, level on prose and longer on the code streams. A dearer founding with the gentlest ratio returns to
+the curve of cells founded dear and kept on speech and does not pass it.
