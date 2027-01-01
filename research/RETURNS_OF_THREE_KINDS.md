@@ -487,6 +487,6 @@ and its last.
 
 Units shorten the code by 1.7% to 3.9% over the cells. Most of it on speech and prose is the unit begun (2.9%);
 the unit before adds 0.2% to 1.2%. Named by its ports the unit before does better than by its spelling on all six
-streams, by 0.2% to 0.9% of the code length, and with it at the door the spelling adds nothing more. A unit too rare
+streams, by 0.2% to 0.9% of the code length, and with it at the door the spelling adds at most 0.2% more. A unit too rare
 to have a name of its own still says something through its first and last octets, and its spelling says nothing
 until it has been heard again.
