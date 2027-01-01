@@ -1365,3 +1365,37 @@ keep more of their effect than under any close pairs. Drawings gain most, as the
 is any of four points turned, no single pair carries it, but the class does. What it costs is the lightly changed
 returns alone, where classes joined from few substitutions let runs follow too much; the filtration's coarse levels
 want the same earning the pairs needed.
+
+## 39. The light changed returns mended, and kinds of returns
+
+Modes 76 to 82. **Why the lightly changed returns fell alone under the filtration.** A run that followed an octet of
+its expected octet's class was marked, and a marked run dealt its share over the class (section 34's speaking). The
+other drawing's run, begun where the right one was, followed class octets too, and so gave share to the right drawing's
+octets in both arms: the arms drew together. Tried: following a class only while the run's own account is in credit
+(mode 76: alone sight 29 of 32 at +9.3, sound 29 at +12.3, but the heavy returns lose); without returns of one class
+(modes 78 and 79: no difference). Following a class without spreading the run's speech over it (mode 80) mends it.
+**Kinds of returns** (modes 77 and 82): at each octet, which kind of return was right (a run as heard, a run of one
+class, a run crossed backward, runs that all missed, or none), five outcomes; kinds founded and held over that stream as
+the kinds of section 22 are over octets, and where a run began named by the kind of returns held.
+
+| Each test alone | Sight changed (32) | Sound changed (32) | Photographs changed (32) | Sight reversed (32) | Sound reversed (32) | Bits on lines |
+| --- | --- | --- | --- | --- | --- | ---: |
+| no closeness (section 31) | 32 (+14.8) | 31 (+18.9) | 32 (+20.1) | 32 (+28.6) | 32 (+20.1) | 0.349 |
+| the filtration, spoken (section 38) | 27 (+5.4) | 27 (+7.8) | 32 (+12.1) | | | 0.361 |
+| the filtration, followed not spoken | 32 (+12.0) | 29 (+19.1) | 32 (+16.1) | 31 (+28.7) | 32 (+19.6) | 0.360 |
+
+| Nineteen kinds, one stream | Sight changed (32) | Sound changed (32) | Photographs changed (32) | Sight in two of three (32) | Sound in two of three (32) | Sight reversed (32) | Sound reversed (32) | Code (32) | Bits an octet |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: |
+| no closeness (section 32) | 30 (+19.3) | 28 (+21.2) | 32 (+26.6) | 14 (+1.0) | 17 (+0.8) | 32 (+43.1) | 31 (+32.1) | 32 (+14.8) | 0.599 |
+| the filtration, spoken (section 38) | 29 (+17.6) | 30 (+26.0) | 30 (+20.4) | 22 (+5.5) | 23 (+5.8) | 32 (+25.0) | 31 (+25.2) | 32 (+13.4) | 0.603 |
+| the filtration, followed not spoken | 32 (+21.6) | 30 (+27.3) | 30 (+26.8) | 18 (+3.2) | 22 (+5.2) | 32 (+43.2) | 31 (+34.2) | 32 (+10.9) | 0.606 |
+| the same, with kinds of returns | 28 (+15.9) | 25 (+23.4) | 30 (+27.2) | 20 (+5.4) | 17 (+1.9) | 32 (+41.4) | 31 (+35.0) | 32 (+15.7) | 0.609 |
+
+Lines, two gifts, naming (by drawing, sound and photograph), far gifts and the senses as heard hold in every row.
+
+Followed and not spoken, the filtration keeps the lightly changed returns alone as before it (32, 29 and 32 of 32),
+keeps the reversed returns' whole effect among nineteen kinds (which every spoken closeness had cut), and still moves
+the heavily changed off chance there (18 and 22 of 32), at 1% more code length. Kinds of returns are no steadier a
+name for where a run began than kinds of octets: they lift code and naming among nineteen kinds but lose the changed
+returns, and the heavily changed sound falls back to chance. Returns as morphisms are right as the thing a kind is
+defined by; read off as five outcomes at each octet and summed like octets, they are too thin to found kinds on.
