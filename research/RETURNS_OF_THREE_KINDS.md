@@ -865,8 +865,8 @@ among drawings that return as heard.
 
 ## 25. What tells code's question apart: returns that carry information
 
-Modes 26 to 40. **The lines that share the question's frame.** Read whole, the code stream's background holds calls
-that share the question's frame, `add(3,2) -> 5`, `sub5(1,2) -> 4`, thirteen of them for each `pick` line. A way of
+Modes 26 to 40. **The lines that share the question's frame.** Read whole, the code stream's background holds lines
+that share the question's frame, five for each `pick` line, two of them calls, `add(3,2) -> 5`, `sub5(1,2) -> 4`. A way of
 pointing counts its chances at a frame only where there is something to point from (an echo ended lately whose source
 lies after the place the frame was last stood at); in those calls there always is (`add(` and a digit come back from
 the line before), so the chances at ` ->` swell, and in the one learner, where the calls of three streams stand at the
