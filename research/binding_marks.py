@@ -73,7 +73,8 @@ KEEP_PRICE = math.log2(COPIES)          # the price of naming one run among thos
 
 class Model:
     def __init__(self, seps, point=True, near=None, gap=False, hold=None, span=False, saving=False, keep=None,
-                 begin_missed=True, learned=False, backoff=False, by_pointer=False, agreed_first=False):
+                 begin_missed=True, learned=False, backoff=False, by_pointer=False, agreed_first=False, deepest=False,
+                 deep_hold_only=False):
         self.seps, self.point = seps, point
         self.near = near              # by octet, its pool (research/periodic_table.py), or None: octets alike by counts
         self.size = None if near is None else collections.Counter(near)
@@ -86,6 +87,9 @@ class Model:
         self.backoff = backoff        # ... read at the longest of two octets, one or none with four records
         self.by_pointer = by_pointer  # ... kept by how sure the pointing that began the run was, not where it began
         self.agreed_first = agreed_first   # ... counted only of runs that have agreed at least once
+        self.deep_hold_only = deep_hold_only   # ... but every frame speaks: only the record of holding deepens
+        self.deepest = deepest        # frames deepen: only the deepest with a speaking way speaks, and a run's record
+                                      # of holding is kept at the longest frame stood at twice
         self.keep_by_saving = saving if keep is None else keep   # a run kept by what it has saved
         self.pairs = {}               # two octets -> the last places they stood
         self.trials = []              # alignments on trial: [where it began, where its source began, agreed, missed]
@@ -172,10 +176,15 @@ class Model:
         lives = []
         points = []
         if self.point:
-            for f in frames:
+            spoken = False                               # deepest first: only the deepest frame with a way that speaks
+            for f in (frames[::-1] if self.deepest and not self.deep_hold_only else frames):
                 live = self.since(f, t)
                 lives.append((f, len(live)))
                 sp = self.speak.get(f)
+                if spoken:
+                    continue
+                if sp and self.deepest and not self.deep_hold_only:
+                    spoken = True
                 if not sp:
                     continue
                 ways = self.ways[f]
@@ -315,10 +324,10 @@ class Model:
                     nxt[at + 1] = (j + 1, m2, fr, cs, pk)
             fresh = [at for at in starts if at not in nxt]
             for at in fresh:                            # what began it: the two octets before it, or how sure the
-                fr = ("by", begun.get(at, 0)) if self.by_pointer else bytes(S[t - 2:t])   # pointing was
+                fr = ("by", begun.get(at, 0)) if self.by_pointer else self.begun_at(t)   # pointing was
                 nxt[at] = (1, 0, fr, 0.0, 0.0)
             for at in missed:
-                fr = ("by", begun.get(at, 0)) if self.by_pointer else bytes(S[t - 2:t])
+                fr = ("by", begun.get(at, 0)) if self.by_pointer else self.begun_at(t)
                 if at not in nxt and (not self.learned or self.tolerated(fr, 1)):
                     nxt[at] = (1, 1, fr, 0.0, 0.0)
                     fresh.append(at)
@@ -440,6 +449,18 @@ class Model:
                                 mine.append((tag + "e", idx, kind, off))
                 out.extend((f, key) for key in mine)
         return out
+
+    def begun_at(self, t):
+        """The place a run begins, named for its record of holding: the two octets before it, or (deepening) the
+        longest frame before it, of up to FRAMES octets, that has been stood at twice."""
+        S = self.S
+        if not self.deepest:
+            return bytes(S[t - 2:t])
+        best = bytes(S[t - 1:t])
+        for d in range(2, FRAMES + 1):
+            if t >= d and self.tries.get(bytes(S[t - d:t]), 0) >= 2:
+                best = bytes(S[t - d:t])
+        return best
 
     def tolerated(self, fr, miss):
         """Whether runs begun where this one began, held through as many misses, have agreed again at least as often
@@ -803,9 +824,11 @@ def run(job):
                 for x in mem:
                     near[x] = mem[0]
     m = Model(seps, point, near, gap=mode in (3, 4, 5), hold=False if mode in (5, 10, 12) else None,
-              span=mode in (6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16), saving=mode in (7, 8, 10, 11, 12, 13, 14, 15, 16),
-              keep={7: True, 9: True}.get(mode, False), begin_missed=mode not in (11, 12), learned=mode in (13, 14, 15, 16),
-              backoff=mode == 14, by_pointer=mode == 15, agreed_first=mode == 16)
+              span=mode in (6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19),
+              saving=mode in (7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19),
+              keep={7: True, 9: True}.get(mode, False), begin_missed=mode not in (11, 12),
+              learned=mode in (13, 14, 15, 16, 17, 19), backoff=mode == 14, by_pointer=mode == 15,
+              agreed_first=mode in (16, 17, 19), deepest=mode in (17, 18, 19), deep_hold_only=mode == 19)
     for b in raw:
         m.step(b, True)
     rows = []
@@ -874,7 +897,10 @@ def main():
                  13: "with, founded by saving, held where holding has come true",
                  14: "with, founded by saving, held where holding has come true, backing off",
                  15: "with, founded by saving, held where holding after such pointing has come true",
-                 16: "with, founded by saving, held where holding has come true, counting runs that agreed"}
+                 16: "with, founded by saving, held where holding has come true, counting runs that agreed",
+                 17: "with, deepening frames, held where holding has come true",
+                 18: "with, deepening frames, held while misses are fewer than half",
+                 19: "with, every frame speaking, held where holding has come true at the deepest frame"}
         rep.append(f"\n## {name}\n\nSeparators found: {bytes(a['seps'])!r}. Bits an octet " +
                    "; ".join(f"{label[md]} pointing: first-arm {by[(name, 'first', md)]['bits']:.3f}, last-arm "
                              f"{by[(name, 'last', md)]['bits']:.3f}" for md in modes) + ". " +

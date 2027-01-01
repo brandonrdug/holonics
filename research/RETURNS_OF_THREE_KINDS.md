@@ -739,3 +739,28 @@ again, switch holding off where the returns are changed.
 Read together: each fixed length and fraction that held in a stream of one kind is wrong in a stream of many. The
 frame a way of pointing is counted at should deepen where its count pays, as a cell does, and the record of holding
 should be kept where the run began at a depth that separates the kinds. Neither is tried yet.
+
+## 21. Frames and records that deepen
+
+`binding_marks.py --frames F`, modes 16 to 19. Why code fails in the one learner: not for want of its way. The way
+that answers it (the value nine octets before where the second name was set) still speaks at the question's frame,
+655 of 1,783 standings against 220 of 743 alone. Three ways of letting frames and records deepen where their counts
+pay were tried. Probes crossed the right way round (crossed effect), and bits an octet:
+
+| | Frames | Lines (32) | Two gifts (64) | Code (32) | Sight returned changed (32) | Sound returned changed (32) | Bits an octet |
+| --- | ---: | --- | --- | --- | --- | --- | ---: |
+| one learner, tolerance by count | 3 | 30 (+1.9) | 62 (+1.7) | 17 (+0.6) | 25 (+7.4) | 26 (+5.6) | 0.376 |
+| the same, frames to eight, all speaking | 8 | 32 (+2.4) | 61 (+2.1) | 26 (+4.2) | 25 (+6.7) | 26 (+4.8) | 0.395 |
+| only the deepest frame with a speaking way speaks | 8 | 28 (+1.5) | 48 (+1.1) | 25 (+2.4) | 30 (+19.7) | 31 (+15.8) | 0.430 |
+| all frames speak, the record of holding at the longest frame stood at twice | 3 | 30 (+2.1) | 61 (+1.9) | 19 (+0.5) | 29 (+21.3) | 31 (+15.8) | 0.400 |
+| the same | 8 | 32 (+3.1) | 62 (+2.6) | 19 (+0.5) | 29 (+18.6) | 30 (+14.6) | 0.437 |
+| each test alone, tolerance by count | 3 | 32 (+3.1) | 64 (+2.7) | 32 (+11.1) | 31 (+8.0) | 31 (+10.8) | 0.351 on lines |
+| each test alone, the record at the longest frame | 3 | 32 (+3.4) | 64 (+2.7) | 31 (+9.8) | 32 (+11.6) | 31 (+12.1) | 0.380 on lines |
+
+Frames up to eight octets bring code back in the one learner (26 of 32) at 5% of code length. Letting only the
+deepest frame speak is worse: ways founded at deep frames on two counts point wrongly. Keeping the record of holding
+at the longest frame stood at twice brings the changed returns back (29 to 32 of 32) and, because it holds more often,
+brings back the cost on text (0.380 against 0.351 alone) and loses code in the one learner again. Where the record is
+kept does not remove the trade: every rule that holds more often pays on text and code, and every rule that holds
+less loses the changed returns. What the learner lacks is word, before a run returns, of whether things of this kind
+return changed; a count that separates the kinds by their frames is not enough when the kinds share frames.
