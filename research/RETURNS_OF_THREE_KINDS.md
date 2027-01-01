@@ -966,3 +966,55 @@ once what it saved while speaking, heard among the rest (the share with it over 
 of naming it. It keeps every test, raises code's effect (+12.9), and takes 2% off text (lines 0.349); the senses are
 untouched. What a way is worth is not the octet it points to but what it saves where it is heard, and that can only
 be read while it speaks.
+
+## 27. Code beside written Python: a reach that grows
+
+Modes 44 to 49. **What hurts.** In the twelve-kind stream code fell to 22 or 23 of 32 (section 26). Written Python and
+the word problems hold `->` four times in a quarter megabyte, so they do not share the question's frame. Taking kinds
+out in turn (mode 42): without naming, code 23 (+5.2); with frames of four octets, 22 (+1.2); without the world (the
+written Python and the word problems), 32 (+11.1), with every other kind strong again (sound +43.9, photographs +29.1,
+naming 29) at 0.382 bits an octet. The world hurts every kind.
+
+**The door's trust in runs.** A run begun again was trusted as runs of its length and misses have earned, one trust
+for every kind; runs in written Python and word problems begin and fail in their own way. Trusted instead as runs
+begun where it began have earned (the two octets before it, with the kind held), missed or not, the senses,
+photographs and naming recover much of their effect in the wide stream, and alone code's effect rises from +12.9 to
++19.2 and text code length falls 3 to 5%. The kinds founded do not tell code from Python: tallied over the wide
+stream, lines, two gifts, code, naming, Python and word problems all hold the same two kinds most of the time (and
+sound a third of its time); trusting the cells and units within the kind held takes another 4 to 7% off text alone
+(lines 0.313) but leaves code at 23 in the wide stream.
+
+**Why code still missed.** Traced with and without the world, the way that points from the first argument points,
+with the world, thousands of octets back. A question is read after a long stretch of other kinds, so the place its
+frame was last stood at, which bounds the returns it may point from, lies far behind it; a letter run of the word
+problems (`u, b` of "you, but") coming back inside the question (between `rafu` and `boqu` in `pick(rafu, boqu)`)
+counts as one of the question's own returns and takes the second place. In training the frame was stood at a line
+before, and nothing of the kind happens.
+
+**A reach that grows.** Each frame records how far back (by the binary places of the distance) the anchors of its
+ways lay when they pointed right, and points only from returns that came back from no more than one place beyond the
+farthest recorded twice. The reach so grows a place each time the farthest place allowed has come true twice; at the
+code's answer frame it settles at eight places (returns from under 512 octets). Counting anchors among returns of the
+same binary places instead splits code's own two anchors (34 and 23 octets back) and loses code alone (22 of 32); a
+reach fixed at what has come true never grows past it and loses code alone (20 of 32).
+
+| Twelve kinds, one stream | Lines (32) | Two gifts (64) | Code (32) | Sight (32) | Sound (32) | Sight changed (32) | Sound changed (32) | Naming (32) | Photographs (32) | Photographs changed (32) | Bits an octet |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: |
+| ways kept by saving (section 26) | 30 (+3.7) | 60 (+3.1) | 23 (+4.8) | 30 (+12.5) | 31 (+19.2) | 27 (+5.3) | 27 (+11.7) | 28 (+8.7) | 31 (+17.1) | 27 (+9.7) | 0.810 |
+| runs trusted by where they began | 32 (+3.8) | 61 (+3.3) | 24 (+8.1) | 31 (+19.3) | 32 (+29.7) | 27 (+4.9) | 27 (+11.6) | 30 (+14.4) | 32 (+24.7) | 27 (+10.2) | 0.789 |
+| the same, knowers trusted within the kind held | 32 (+3.9) | 61 (+3.4) | 23 (+8.5) | 31 (+16.0) | 32 (+28.7) | 27 (+5.0) | 28 (+11.5) | 30 (+14.1) | 32 (+19.7) | 25 (+8.4) | 0.781 |
+| runs trusted by where they began, a reach that grows | 32 (+4.2) | 64 (+3.9) | 32 (+16.6) | 30 (+16.9) | 32 (+29.9) | 26 (+5.7) | 28 (+11.5) | 30 (+14.4) | 32 (+26.2) | 25 (+9.6) | 0.788 |
+
+| Each test alone | Lines (32) | Two gifts (64) | Code (32) | Sight (32) | Sound (32) | Sight changed (32) | Sound changed (32) | Naming (32) | Photographs (32) | Photographs changed (32) | Bits on lines | on code | on naming |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: | ---: | ---: |
+| ways kept by saving | 32 (+5.3) | 64 (+4.4) | 32 (+12.9) | 31 (+22.6) | 32 (+37.9) | 32 (+12.3) | 32 (+19.4) | 31 (+12.2) | 32 (+30.4) | 32 (+18.9) | 0.349 | 0.488 | 0.516 |
+| runs trusted by where they began | 32 (+5.6) | 64 (+4.5) | 32 (+19.2) | 32 (+25.4) | 32 (+38.0) | 32 (+12.5) | 32 (+19.7) | 31 (+18.4) | 32 (+32.6) | 32 (+19.0) | 0.335 | 0.467 | 0.491 |
+| the same, knowers trusted within the kind held | 32 (+5.9) | 64 (+4.5) | 32 (+16.5) | 32 (+25.4) | 32 (+38.0) | 32 (+12.5) | 32 (+19.9) | 31 (+17.9) | 32 (+32.1) | 32 (+19.1) | 0.313 | 0.450 | 0.462 |
+| runs trusted by where they began, a reach that grows | 32 (+5.7) | 64 (+4.5) | 32 (+19.3) | 31 (+25.5) | 32 (+38.1) | 32 (+12.3) | 32 (+19.6) | 31 (+18.4) | 32 (+33.1) | 32 (+19.2) | 0.333 | 0.464 | 0.489 |
+
+With the reach that grows, code is 32 of 32 in the twelve-kind stream (+16.6, against +11.1 in the stream without the
+world), lines and two gifts every probe, naming 30 of 32 and photographs 32; each test alone holds as before. What
+still falls in the wide stream is the changed returns of drawings and photographs (25 to 28 of 32), and the senses
+keep about two thirds of their effect. Two fixed rules gave way to counts in this round: the door's trust in a run
+(one for every kind, now one for every place a run begins) and how far back a frame may point from (the place it was
+last stood at, now a reach that grows from what has come true).
