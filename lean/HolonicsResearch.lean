@@ -1656,6 +1656,8 @@ import HolonicsResearch.HNN.LogChartEnclosure
 import HolonicsResearch.Mathematics.RadixRelativity
 import HolonicsResearch.HNN.HarderNarasimhanFiltration
 import HolonicsResearch.HNN.PartitionFlagMetric
+import HolonicsResearch.HNN.IndependentLegs
+import HolonicsResearch.HNN.CascadeKernels
 import HolonicsResearch.Geometry.LiouvillePlaceConservation
 import HolonicsResearch.Geometry.CrossingBlankets
 import HolonicsResearch.Physics.ConstitutiveMedium
