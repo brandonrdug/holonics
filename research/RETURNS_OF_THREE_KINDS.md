@@ -283,3 +283,66 @@ stream point at prose, 89% of those hold a backtick (41% of all do), and 62% lie
 longest eighteen; they are documentation written inside the source. The evidence is right about the stretch and
 wrong about the label. That temperature is the class's own composition, episodes of another kind inside it, and no
 width of a knower removes it.
+
+## 11. Where the code length is: the price of founding
+
+[`cell_depth.py`](cell_depth.py), one mebibyte, heard once and in order. A cell is a context, the last `d` octets;
+the cell one octet deeper is a candidate of its parent and is founded when it pays the price; every founded cell on
+the path of the present context speaks at one door with the law of single octets. Cells are not dissolved. This is
+an instrument for finding where code length lies; it is a context model of the classical kind and not a design.
+
+**Depth.** Bits an octet with the depth capped, at the price (the binary places of the octets heard, paid in
+hearings):
+
+| Stream | Depth 1 | 2 | 3 | 4 | 6 | 8 | Uncapped | Deepest cell |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| speech | 3.393 | 2.830 | 2.485 | 2.393 | 2.374 | 2.372 | 2.372 | 12 |
+| prose | 4.017 | 3.310 | 2.948 | 2.884 | 2.873 | 2.872 | 2.872 | 17 |
+| mathematics | 3.556 | 2.855 | 2.545 | 2.457 | 2.434 | 2.432 | 2.432 | 19 |
+| Python | 4.032 | 3.020 | 2.459 | 2.316 | 2.273 | 2.266 | 2.258 | 28 |
+| C | 3.678 | 2.624 | 2.288 | 2.208 | 2.173 | 2.165 | 2.155 | 54 |
+| Lean | 3.917 | 2.954 | 2.422 | 2.312 | 2.273 | 2.269 | 2.267 | 33 |
+
+Past six octets a cap changes the code length by less than one part in a hundred.
+
+**The price.** Depth capped at 16; cells founded ; bits an octet.
+
+| Stream | The price, in hearings | A quarter | Heard twice | Heard twice, founded with the counts kept as a candidate | One bit of saved code length, with its counts |
+| --- | --- | --- | --- | --- | --- |
+| speech | 25866 ; 2.372 | 103881 ; 2.214 | 370190 ; 2.148 | 370190 ; 2.110 | 95141 ; 2.209 |
+| prose | 13842 ; 2.872 | 59859 ; 2.620 | 195598 ; 2.517 | 195598 ; 2.453 | 61306 ; 2.530 |
+| mathematics | 17350 ; 2.432 | 73664 ; 2.212 | 256392 ; 2.114 | 256392 ; 2.059 | 75864 ; 2.153 |
+| Python | 27716 ; 2.259 | 112930 ; 1.940 | 366908 ; 1.780 | 366908 ; 1.697 | 132739 ; 1.804 |
+| C | 25431 ; 2.156 | 105995 ; 1.916 | 368162 ; 1.789 | 368162 ; 1.724 | 118416 ; 1.811 |
+| Lean | 26791 ; 2.267 | 114211 ; 1.960 | 391821 ; 1.803 | 391821 ; 1.721 | 132107 ; 1.821 |
+
+The code shortens at every lowering of the price, by 9% to 21% from the price to the second hearing and by 11% to
+25% when the cell is founded with the counts it kept. A price paid in saved code length (a candidate is founded
+when what it would have saved, speaking over the share actually dealt, passes the price in bits) is shorter than a
+price paid in hearings at an equal number of cells on five streams of six, by 1.5% to 5%, and 0.6% longer on
+speech.
+
+**Founding by shared count** (section 7) founds fewer cells and is longer at the price on all six (Python 10845
+cells and 2.483 against 28011 and 2.258); founded at the second hearing and heard one over another it is longer
+than a cheaper price at an equal number of cells on five of six. What returns on a fresh placement is not what
+shortens the code: a clumped cell earns while its clump lasts.
+
+**Hearing.** At the price, one cell over another (an unseen successor keeping the share of the kinds seen) is
+shorter than one door by 1.9% to 5.0%; at the second hearing, where counts are thin, one door by earned credit is
+shorter by 5.8% to 10.1%.
+
+**The whole stack.** Cells founded at the second hearing with their counts, and the counts of the last `2^j` octets
+for every `j`, at one door:
+
+| Stream | Bits an octet | xz | bzip2 | Against the better |
+| --- | ---: | ---: | ---: | ---: |
+| speech | 2.118 | 2.436 | 2.253 | −6.0% |
+| prose | 2.424 | 2.606 | 2.443 | −0.8% |
+| mathematics | 2.029 | 2.193 | 2.072 | −2.1% |
+| Python | 1.685 | 1.554 | 1.650 | +8.4% |
+| C | 1.676 | 1.632 | 1.667 | +2.8% |
+| Lean | 1.686 | 1.635 | 1.662 | +3.1% |
+
+Turnover adds 1% to 3% over these cells on five streams, where over the pair law it added up to 15%: cheap deep
+cells do most of what the windows did. Not tested: dissolving cells, so the count of cells here only grows, to one
+for every three octets.
