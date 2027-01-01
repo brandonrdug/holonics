@@ -1192,3 +1192,36 @@ does not have; it is left open.
 With nineteen kinds laid into one stream, every kind the instrument can follow alone comes out the right way round in
 28 or more of its probes (62 of 64 for the two kinds of gifts), words bound to drawings, to voices and to photographs
 among them; the two heavily changed kinds stay at chance, as alone.
+
+## 33. Close but not the same: closeness learned from runs
+
+Modes 64 to 66. **What close can mean, with nothing told.** Two octets are close where runs that had agreed at least
+once met the one where they expected the other, twice or more and at least an eighth of the times the first was missed
+(counts only; the same gate as a way's). A run follows through a close octet as through its own, and pointing begins a
+run on a close octet. Closeness is learned from returns that were mostly alike (the lightly changed ones) and carried
+to those that are not; a stream of heavily changed returns alone has nothing to learn it from, and there they stay at
+chance, as they must. Spoken: a run also deals to each close octet its count out of the times runs expecting that octet
+were heard. Within the kind: the counts kept within the kind held.
+
+| Light and heavy changed returns, one stream | Sight changed (32) | Sound changed (32) | Sight changed in two of three (32) | Sound changed in two of three (32) | Bits an octet |
+| --- | --- | --- | --- | --- | ---: |
+| returns crossed backward (section 31) | 25 (+5.2) | 24 (+9.5) | 18 (+0.4) | 15 (-0.3) | 2.971 |
+| close octets followed | 31 (+11.8) | 30 (+15.4) | 20 (+1.8) | 26 (+4.3) | 3.093 |
+| close octets followed and spoken | 31 (+8.3) | 31 (+20.1) | 20 (+1.7) | 28 (+11.9) | 3.213 |
+
+| Nineteen kinds, one stream | Sight changed (32) | Sound changed (32) | Sight changed in two of three (32) | Sound changed in two of three (32) | Every other kind | Bits an octet |
+| --- | --- | --- | --- | --- | --- | ---: |
+| returns crossed backward (section 32) | 30 (+19.3) | 28 (+21.2) | 14 (+1.0) | 17 (+0.8) | 30 to 32 (61 or 62 of 64) | 0.599 |
+| close octets followed | 30 (+23.4) | 26 (+20.8) | 18 (+2.7) | 17 (+0.6) | 30 to 32 (61 of 64) | 0.615 |
+| close octets followed, learned within the kind held | 31 (+22.8) | 27 (+23.8) | 20 (+4.6) | 20 (+3.1) | 30 to 32 (61 of 64) | 0.645 |
+
+Each test alone, close octets keep every test but cost text (lines 0.371 followed, 0.398 within the kind, against
+0.349).
+
+Where the lightly changed returns are most of what is heard, closeness learned from them brings the heavily changed
+sound back (26 of 32; 28 spoken) and lifts the light ones; drawings, whose one step is any of four points turned, much
+less. Among nineteen kinds it barely carries: sound's octets are the letters', and the swaps runs meet in text outnumber
+sound's one-step swaps, so sound's close pairs rarely pass the gate; kept within the kind held, they pass more often
+(20 of 32 each), but runs that follow close letters through text cost it 6 to 14%. Closeness is real and learnable from
+the stream, but following through it needs to be earned where it is used, not granted everywhere it was once seen; that
+is left open.

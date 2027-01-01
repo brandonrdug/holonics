@@ -79,7 +79,7 @@ class Model:
                  priced=False, anchors_by=None, sure_runs=False, window=False, twofold=False, speak_by_saving=False,
                  ways_kept=False, copy_by_start=False, knowers_by_kind=False, by_distance=False, horizon=False,
                  hold_by_agreement=False, hold_backoff=False, hold_levels=False, self_account=False, offreach=False,
-                 crossed=False, no_half=False):
+                 crossed=False, no_half=False, close=False, close_speak=False, close_by_kind=False):
         self.seps, self.point = seps, point
         self.near = near              # by octet, its pool (research/periodic_table.py), or None: octets alike by counts
         self.size = None if near is None else collections.Counter(near)
@@ -117,6 +117,10 @@ class Model:
         self.hold_levels = hold_levels     # records at every level, read at the finest counted twice (hlevels)
         self.crossed = crossed        # returns crossed backward: found, pointed to, and followed down
         self.no_half = no_half        # a run past half misses is kept while its own account holds it
+        self.close_on = close         # close octets, learned from what runs met where they expected another
+        self.subst, self.subst_n, self.hit_n = {}, {}, {}
+        self.close_speak = close_speak   # ... and a run speaks them, by the counts
+        self.close_by_kind = close_by_kind   # ... learned within the kind held
         self.becho = None             # the return crossed backward going on: [where it began, its first octet's source,
         self.bcopies = []             # length]; runs crossed backward: (where the next octet is, followed, missed, where
                                       # it began, what it has saved)
@@ -358,7 +362,8 @@ class Model:
                         dk = dk + (f,)
                     tgt = S[at]
                     points.append((dk, r, 1.0 if tgt == b else 0.0, bestk[(at, g)]))
-                    alike = self.near is not None and self.near[tgt] == self.near[b]
+                    alike = (self.near is not None and self.near[tgt] == self.near[b]) or \
+                        (self.close_on and tgt != b and self.close(tgt, b))
                     if self.near is not None:           # and, apart, any octet of the pointed octet's pool
                         c = self.near[tgt]
                         points.append((("pnear", int(r * 8)), r, 1.0 / self.size[c] if alike else 0.0, None))
@@ -377,7 +382,7 @@ class Model:
                     dk = ("copy", min(j, 8), min(miss, 3), fr if miss or self.copy_by_start else None)
                     if self.sure_runs:                  # ... and by how sure the pointing that began it was
                         dk = dk + (sv,)
-                    says.append((dk, self.rate(dk), 1.0 if S[at] == b else 0.0))
+                    says.append((dk, self.rate(dk), self.run_says(S[at], b)))
                     said.append((at, len(says) - 1))
                     if self.near is not None:
                         c = self.near[S[at]]
@@ -386,7 +391,7 @@ class Model:
             for (at, j, miss, fr, cs) in self.bcopies:   # runs crossed backward, trusted apart
                 if 0 <= at < t:
                     dk = ("bcopy", min(j, 8), min(miss, 3), fr)
-                    says.append((dk, self.rate(dk), 1.0 if S[at] == b else 0.0))
+                    says.append((dk, self.rate(dk), self.run_says(S[at], b)))
                     bsaid.append((at, len(says) - 1))
         kb = (0, len(says)) if not self.knowers_by_kind else (0, len(says), self.kind)
         r0 = self.rate(kb)
@@ -525,8 +530,13 @@ class Model:
                             rec[0] += 1
                 if self.self_account:                   # what this run has saved, this octet included
                     cs = cs + csav.get(at, 0.0)
-                if S[at] == b or (self.near is not None and self.near[S[at]] == self.near[b]):
-                    m2 = miss                           # followed: the same octet, or one of its pool
+                if self.close_on and learn and S[at] == b and j > miss:
+                    self.hit_n[b] = self.hit_n.get(b, 0) + 1
+                if self.close_on and learn and S[at] != b and j > miss:   # what came where this run's octet was
+                    self.note_subst(S[at], b)           # expected, in a run that has agreed
+                if S[at] == b or (self.near is not None and self.near[S[at]] == self.near[b]) or \
+                        (self.close_on and self.close(S[at], b)):
+                    m2 = miss                           # followed: the same octet, one of its pool, or a close one
                 elif self.hold and (not self.learned or self.tolerated(fr, miss + 1, j - miss)
                                     or (self.self_account and cs > 0.0)):
                     m2 = miss + 1                       # held through a miss, while misses are fewer than half
@@ -567,7 +577,9 @@ class Model:
                         rec = self.held.setdefault(self.hkey(fr, miss, j - miss), [0.0, 0])
                         rec[0] += bsav.get(at, 0.0)
                         rec[1] += 1
-                    if S[at] == b:
+                    if self.close_on and learn and S[at] != b and j > miss:
+                        self.note_subst(S[at], b)
+                    if S[at] == b or (self.close_on and self.close(S[at], b)):
                         m2 = miss
                     elif self.tolerated(fr, miss + 1, j - miss) or (self.self_account and cs2 > 0.0):
                         m2 = miss + 1
@@ -730,6 +742,32 @@ class Model:
                     if end is not None and end - d == s0 + 1:
                         found.append(("rm", c))
         return [(bytes(S[te - d:te]), k) for d in range(1, FRAMES + 1) if te >= d for k in found]
+
+    def run_says(self, x, b):
+        """The share a run expecting x deals to b: all of it to x; or, speaking close octets, x and each octet close to
+        it by the times runs expecting x met it, out of the times runs expecting x were heard."""
+        if not self.close_speak:
+            return 1.0 if x == b else 0.0
+        n = self.hit_n.get(x, 0) + self.subst_n.get(x, 0)
+        if n == 0:
+            return 1.0 if x == b else 0.0
+        if x == b:
+            return (self.hit_n.get(x, 0) + 1) / (n + 1)
+        return self.subst.get((x, b), 0) / (n + 1) if self.close(x, b) else 0.0
+
+    def close(self, x, y):
+        """Whether y is close to x: put where x was expected, in runs that had agreed, twice or more and at least an
+        eighth of the times x was missed (counts only); by kind, within the kind held."""
+        if self.close_by_kind:
+            x, y = (self.kind, x), (self.kind, y)
+        n = self.subst.get((x, y), 0)
+        return n >= 2 and 8 * n >= self.subst_n.get(x, 0)
+
+    def note_subst(self, x, y):
+        if self.close_by_kind:
+            x, y = (self.kind, x), (self.kind, y)
+        self.subst[(x, y)] = self.subst.get((x, y), 0) + 1
+        self.subst_n[x] = self.subst_n.get(x, 0) + 1
 
     def off_ok(self, f, off, came=None):
         """Whether a way may point this far from its anchor: within REACH; or, growing, within one binary place beyond
@@ -1457,26 +1495,28 @@ def run(job):
               by_pointer=mode == 15,
               agreed_first=mode in (16, 17) or mode >= 19, deepest=mode in (17, 18, 19),
               deep_hold_only=mode == 19,
-              kinds=mode in (20, 21, 23, 24, 25, 26, 28) or 30 <= mode <= 39 or 41 <= mode <= 63, hold_by_saving=mode >= 21,
+              kinds=mode in (20, 21, 23, 24, 25, 26, 28) or 30 <= mode <= 39 or 41 <= mode <= 66, hold_by_saving=mode >= 21,
               door_by={23: "kind", 24: "frame", 25: "frame", 26: "frame", 28: "frame", 30: "frame", 31: "frame",
                        32: "frame", 33: "frame", 34: "frame", 35: "frame", 36: "frame", 37: "frame", 38: "frame",
                        39: "frame", 41: "frame", 42: "frame", 43: "frame", 44: "frame", 45: "frame", 46: "frame",
                        47: "frame", 48: "frame", 49: "frame", 50: "frame", 51: "frame", 52: "frame", 53: "frame",
-                       54: "frame", 55: "frame", 56: "frame", 57: "frame", 58: "frame", 59: "frame", 60: "frame", 61: "frame", 62: "frame", 63: "frame"}.get(mode),
+                       54: "frame", 55: "frame", 56: "frame", 57: "frame", 58: "frame", 59: "frame", 60: "frame", 61: "frame", 62: "frame", 63: "frame", 64: "frame", 65: "frame", 66: "frame"}.get(mode),
               return_kind=mode == 25,
               priced={26: True, 27: True, 28: "anchors", 29: "anchors", 30: "count", 31: "count-anchors",
                       39: True, 40: True, 41: True, 42: True, 43: True, 44: True, 45: True, 46: True,
                       47: True, 48: True, 49: True, 50: True, 51: True, 52: True, 53: True, 54: True, 55: True,
-                      56: True, 57: True, 58: True, 59: True, 60: True, 61: True, 62: True, 63: True}.get(mode, False),
+                      56: True, 57: True, 58: True, 59: True, 60: True, 61: True, 62: True, 63: True, 64: True, 65: True, 66: True}.get(mode, False),
               anchors_by={32: "both", 33: "only", 34: "sure", 35: "only", 36: "sure", 38: "sure"}.get(mode),
-              sure_runs=mode in (35, 36, 38), window=mode in (37, 38), twofold=mode in (39, 40) or 41 <= mode <= 63,
-              speak_by_saving={41: 1, 43: 3}.get(mode, 0), ways_kept=mode in (42, 44) or 45 <= mode <= 63,
-              copy_by_start=44 <= mode <= 63,
+              sure_runs=mode in (35, 36, 38), window=mode in (37, 38), twofold=mode in (39, 40) or 41 <= mode <= 66,
+              speak_by_saving={41: 1, 43: 3}.get(mode, 0), ways_kept=mode in (42, 44) or 45 <= mode <= 66,
+              copy_by_start=44 <= mode <= 66,
               knowers_by_kind=mode in (45, 47, 49, 51, 54, 56),
-              by_distance=mode in (46, 47), horizon=mode in (48, 49) or 50 <= mode <= 63,
-              hold_by_agreement=mode in (50, 51, 52, 57), hold_backoff=mode in (52, 57), self_account=mode in (57, 58, 59, 60, 61, 62, 63),
-              offreach={59: True, 60: "from-reach", 61: "came", 62: "came", 63: "came"}.get(mode, False),
-              crossed=mode in (62, 63), no_half=mode == 63,
+              by_distance=mode in (46, 47), horizon=mode in (48, 49) or 50 <= mode <= 66,
+              hold_by_agreement=mode in (50, 51, 52, 57), hold_backoff=mode in (52, 57), self_account=mode in (57, 58, 59, 60, 61, 62, 63, 64, 65, 66),
+              offreach={59: True, 60: "from-reach", 61: "came", 62: "came", 63: "came", 64: "came", 65: "came",
+                        66: "came"}.get(mode, False),
+              crossed=mode in (62, 63, 64, 65, 66), no_half=mode == 63, close=mode in (64, 65, 66), close_speak=mode == 65,
+              close_by_kind=mode == 66,
               hold_levels={53: True, 54: True, 55: "agreed", 56: "agreed"}.get(mode, False))
     for b in raw:
         m.step(b, True)
@@ -1658,7 +1698,16 @@ def main():
                      "the reach from an anchor as far as it came, returns crossed backward",
                  63: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
                      "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account, "
-                     "the reach from an anchor as far as it came, returns crossed backward, kept past half on its own account"}
+                     "the reach from an anchor as far as it came, returns crossed backward, kept past half on its own account",
+                 64: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
+                     "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account, "
+                     "the reach from an anchor as far as it came, returns crossed backward, close octets learned",
+                 65: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
+                     "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account, "
+                     "the reach from an anchor as far as it came, returns crossed backward, close octets learned and spoken",
+                 66: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
+                     "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account, "
+                     "the reach from an anchor as far as it came, returns crossed backward, close octets learned within the kind"}
         rep.append(f"\n## {name}\n\nSeparators found: {bytes(a['seps'])!r}. Bits an octet " +
                    "; ".join(f"{label[md]} pointing: first-arm {by[(name, 'first', md)]['bits']:.3f}, last-arm "
                              f"{by[(name, 'last', md)]['bits']:.3f}" for md in modes) + ". " +
