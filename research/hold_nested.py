@@ -272,7 +272,7 @@ def chain(x, depth, returning=False, order=1, tempered=False):
     return cl, z, spans, stats
 
 
-def windows(x, Ws, order=1, door=False):
+def windows(x, Ws, order=1, door=False, tap=None):
     """The twin: a chain of fixed windows over the law, the longest first, each heard by count.
     door: the law and every window speak at one door instead of one over another. Each say has the rate its credit
     has earned, by the binary place of the count it speaks from (the law's by how many others speak), and the shares
@@ -335,6 +335,8 @@ def windows(x, Ws, order=1, door=False):
         c = -float(lp[b])
         cl[t] = c
         z[t] = c + float((p * lp).sum())
+        if tap is not None:
+            tap(t, p, lp, b)
         for v in V:
             W = v["W"]
             if t > W:

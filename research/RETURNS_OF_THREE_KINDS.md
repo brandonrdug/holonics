@@ -244,3 +244,42 @@ the law's by how many others speak) they are shorter than three chosen windows o
 pair law, 1.31 to 1.53 under the law of triples, and 1.15 to 1.43 under turnover at every place. A stronger law
 below raises the inflation at 4096 octets on five streams of six (Lean 23 to 48): what is left is not structure
 inside words.
+
+## 10. The long memory is two things
+
+[`width_hold.py`](width_hold.py); the kernels are in `lean/HolonicsResearch/HNN/WidthSlope.lean`.
+
+**The slope.** A share `p` heard at a width `β` is `p^β` over its sum. The code length of the octet heard has, at
+`β = 1`, the slope (code length) − (entropy of `p`), which is the centred surprise `z` (`slope_at_one`), and the
+curvature `ln 2 · V` with `V` the variance under `p` of `log2 p`. So `z` has mean nought given the past exactly when
+the knower's width is right to first order; then its sums over a span have the variance of independent terms
+(`centred_adds`). A variance that grows faster than the span is a width left wrong over that span, and a region of
+mean slope `m` is worth about `m² / (2 ln 2 · V)` bits an octet.
+
+**Tested.** Seven widths (`β = 2^(k/2)`, `k = −3..3`), each heard in proportion to the share it dealt over the last
+`W` octets. One mebibyte; the power of the span that the variance of summed `z` grows as, and bits an octet:
+
+| Stream | The pair law: power | with a width turning over 256 | over 64 | bits | with 256 | Every place at one door: power | with 256 | bits | with 256 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| speech | 1.23 | 1.11 | 0.52 | 3.370 | 3.370 | 1.15 | 1.07 | 3.344 | 3.345 |
+| prose | 1.55 | 1.12 | 0.72 | 3.984 | 3.977 | 1.43 | 1.12 | 3.803 | 3.803 |
+| mathematics | 1.22 | 1.07 | 0.63 | 3.528 | 3.529 | 1.15 | 0.99 | 3.255 | 3.257 |
+| Python | 1.46 | 1.16 | 0.75 | 4.009 | 4.009 | 1.38 | 1.11 | 3.541 | 3.541 |
+| C | 1.45 | 1.12 | 0.70 | 3.653 | 3.650 | 1.34 | 1.13 | 3.093 | 3.092 |
+| Lean | 1.42 | 1.16 | 0.71 | 3.893 | 3.892 | 1.42 | 1.09 | 3.440 | 3.436 |
+
+The summed slope of one block of 1024 octets is correlated with the next at +0.47 to +0.63 on five streams under the
+pair law. A width that turns over every 256 octets takes the inflation at 4096 octets from 4–60 to 2–5 and the
+power to within 0.16 of one; turning over every 64 it overshoots, and the sums grow slower than the span. The door's
+mean centred surprise goes from as low as −0.14 bits to within 0.05. The code length moves by at most 0.35%: the
+best single width of each block of 256, chosen knowing the block, is worth at most 0.017 bits an octet. The long
+memory of centred surprise is a width wrong by region, and it is worth almost nothing in code length.
+
+**Not the temperature of a held choice.** With each class's law heard at a width that turns over, the calibrating
+temperature of section 7 is unchanged: prose against Lean, 2.0, 4.0, 9.5, 32 and 108 at spans of 4, 16, 64, 256 and
+1024 octets, with or without, and a mean log share of −6.4 bits at 256 when the evidence is added as it stands. The
+stretches that point the wrong way are what they say they are: 379 of the 2047 stretches of 256 octets of the Lean
+stream point at prose, 89% of those hold a backtick (41% of all do), and 62% lie in runs of four or more, the
+longest eighteen; they are documentation written inside the source. The evidence is right about the stretch and
+wrong about the label. That temperature is the class's own composition, episodes of another kind inside it, and no
+width of a knower removes it.
