@@ -44,7 +44,10 @@ in order, then read with nothing more learned by the share dealt to each candida
             periodic table's (research/periodic_table.py), learned from the stream's first 2^18 octets. With --gap
             an echo may also be three of the last four octets as heard before at the same spacing, one place
             passed over, and a run begun again is held through misses while they are fewer than half; a run held
-            through a miss is heard at the door by the two octets before the place it began.
+            through a miss is heard at the door by the two octets before the place it began. With --span an echo is
+            founded instead by agreement over a span: every recent place the last two octets stood (the last
+            eight) is a source on trial, followed for eight octets and founded if it agreed in more places than it
+            missed by two or more; and a pointing begins a run even where its first octet misses.
 Logarithms are read in floating point, for reading only.
 """
 import argparse
@@ -57,16 +60,20 @@ from pathlib import Path
 
 import morpheme_table as M
 
-CAP, FRAMES, MARKS, REACH, NEAR, COPIES = 16, 3, 3, 32, 64, 4
+CAP, FRAMES, MARKS, REACH, NEAR, COPIES, SPAN, PAIRS = 16, 3, 3, 32, 64, 4, 8, 8
 
 
 class Model:
-    def __init__(self, seps, point=True, near=None, gap=False, hold=None):
+    def __init__(self, seps, point=True, near=None, gap=False, hold=None, span=False):
         self.seps, self.point = seps, point
         self.near = near              # by octet, its pool (research/periodic_table.py), or None: octets alike by counts
         self.size = None if near is None else collections.Counter(near)
         self.gap = gap                # an echo may also be three of the last four octets as heard before
-        self.hold = (near is not None or gap) if hold is None else hold   # a run begun again is held through misses
+        self.span = span              # an echo may also be founded by agreement over a span
+        self.pairs = {}               # two octets -> the last places they stood
+        self.trials = []              # alignments on trial: [where it began, where its source began, agreed, missed]
+        self.hold = (near is not None or gap or span) if hold is None else hold   # a run begun again is held through
+                                                                                   # misses
                                                                           # while they are fewer than half
         self.U, self.tot = [1] * 256, 256
         self.nodes, self.root = {}, {}
@@ -142,6 +149,7 @@ class Model:
                 says.append((key, self.rate(key), ent[1].get(b, 0) / ent[0]))
         frames = [bytes(S[t - d:]) for d in range(1, FRAMES + 1) if t >= d]
         starts = []
+        missed = []
         lives = []
         points = []
         if self.point:
@@ -178,6 +186,8 @@ class Model:
                         points.append((("pnear", int(r * 8)), r, 1.0 / self.size[c] if alike else 0.0))
                     if tgt == b or alike:
                         starts.append(at + 1)
+                    elif self.span:
+                        missed.append(at + 1)           # begun on a miss: agreement over the span will tell
             for (at, j, miss, fr) in self.copies:
                 if at < t:                              # a run held through a miss is heard by where it began
                     dk = ("copy", min(j, 8), min(miss, 3), fr if miss else None)
@@ -259,6 +269,10 @@ class Model:
             fresh = [at for at in starts if at not in nxt]
             for at in fresh:
                 nxt[at] = (1, 0, bytes(S[t - 2:t]))     # where it began: the two octets before it
+            for at in missed:
+                if at not in nxt:
+                    nxt[at] = (1, 1, bytes(S[t - 2:t]))
+                    fresh.append(at)
             if len(nxt) > COPIES:                       # runs pointing has just begun are kept; then those missed least,
                 keep = fresh[:COPIES]                   # then the longest
                 rest = sorted((a for a in nxt if a not in keep), key=lambda a: (2 * nxt[a][1] > nxt[a][0] // 2,
@@ -322,6 +336,8 @@ class Model:
                             self.gechoes.append([tg, found, 4])
                             if len(self.gechoes) > 6:
                                 del self.gechoes[0]
+                if self.span:
+                    self.agree(t, learn, log)
                 if q is not None:
                     e = self.echoes[-1] if self.echoes else None
                     if e is not None and e[0] - e[1] == te - q and e[0] + e[2] >= te - 1:
@@ -335,10 +351,21 @@ class Model:
         return p
 
     def count_ways(self, te, q, tag=""):
+        self.add_ways(self.ways_for(te, q, tag))
+
+    def add_ways(self, pairs):
+        for f, key in pairs:
+            ways = self.ways.setdefault(f, {})
+            h = ways[key] = ways.get(key, 0) + 1
+            tr = self.tries.get(f, 0) if key[0] in ("m", "gm") else self.tries.get((f, key[1]), 0)
+            if h >= 2 and h * 8 >= tr:
+                self.speak.setdefault(f, set()).add(key)
+
+    def ways_for(self, te, q, tag=""):
         """An echo began at te whose source began at q: count each way it could have been pointed to. Ways learned
         from an echo that passed over a place carry the tag "g" and are counted, and heard, apart."""
         S = self.S
-        found = []
+        found, out = [], []
         for d in range(1, MARKS + 1):
             if q >= d:
                 c = bytes(S[q - d:q])
@@ -359,29 +386,70 @@ class Model:
                             off = q - base
                             if -REACH <= off <= REACH:
                                 mine.append((tag + "e", idx, kind, off))
-                ways = self.ways.setdefault(f, {})
-                for key in mine:
-                    h = ways[key] = ways.get(key, 0) + 1
-                    tr = self.tries.get(f, 0) if key[0] in ("m", "gm") else self.tries.get((f, key[1]), 0)
-                    if h >= 2 and h * 8 >= tr:
-                        self.speak.setdefault(f, set()).add(key)
+                out.extend((f, key) for key in mine)
+        return out
+
+    def agree(self, t, learn, log):
+        """Agreement over a span. Every recent place the last two octets stood is a source on trial; each trial is
+        followed octet by octet, and after SPAN octets it is founded as an echo if it agreed in more places than it
+        missed by two or more, the one that agreed most where several began at one place. Its ways carry the tag
+        "g" and no anchor counts from it."""
+        S = self.S
+        live, done = [], {}
+        for c in self.trials:
+            te, q, ag, mi = c
+            k = t - 1 - te
+            if q + k >= te:
+                continue
+            if S[q + k] == S[t - 1]:
+                ag += 1
+            else:
+                mi += 1
+            if ag + mi >= SPAN:
+                if ag - mi >= 2 and (te not in done or done[te][2] < ag):
+                    done[te] = (te, q, ag)
+            elif 2 * mi <= ag + mi + 1:
+                live.append([te, q, ag, mi])
+        for te, q, ag in done.values():
+            e = self.gechoes[-1] if self.gechoes else None
+            if e is not None and e[0] - e[1] == te - q and e[0] + e[2] >= te - 1:
+                e[2] = max(e[2], t - e[0])
+                continue
+            if any(x[0] - x[1] == te - q and x[0] + x[2] >= te for x in self.echoes):
+                continue                             # an exact echo is there already
+            if learn:
+                self.add_ways(self.ways_for(te, q, "g"))
+            self.gechoes.append([te, q, t - te])
+            if len(self.gechoes) > 6:
+                del self.gechoes[0]
+        if t >= 2:
+            k2 = bytes(S[t - 2:t])
+            old = self.pairs.get(k2)
+            offs = {c[0] - c[1] for c in live}
+            for q in (old or ())[::-1]:
+                if (t - 2) - q not in offs:
+                    live.append([t - 2, q, 2, 0])
+            if log is not None:
+                log.append((self.pairs, k2, old))
+            self.pairs[k2] = ((old or []) + [t - 2])[-PAIRS:]
+        self.trials = live
 
     def read(self, prompt, answers):
         """The share dealt to each answer after the prompt, nothing learned, and the place put back."""
         mark = (len(self.S), bytes(self.cur), self.prev_name, [list(e) for e in self.echoes], list(self.copies),
-                [list(e) for e in self.gechoes])
+                [list(e) for e in self.gechoes], [list(c) for c in self.trials])
         self.undo = []
         for b in prompt:
             self.step(b, False)
         out = []
         for ans in answers:
             inner = (len(self.S), bytes(self.cur), self.prev_name, [list(e) for e in self.echoes], list(self.copies),
-                     [list(e) for e in self.gechoes], len(self.undo))
+                     [list(e) for e in self.gechoes], [list(c) for c in self.trials], len(self.undo))
             p = 1.0
             for b in ans:
                 p *= self.step(b, False)
             out.append(p)
-            self.back(inner[:6], inner[6])
+            self.back(inner[:7], inner[7])
         self.back(mark, 0)
         self.undo = None
         return out
@@ -397,6 +465,7 @@ class Model:
         self.cur, self.prev_name = bytearray(mark[1]), mark[2]
         self.echoes, self.copies = [list(e) for e in mark[3]], list(mark[4])
         self.gechoes = [list(e) for e in mark[5]]
+        self.trials = [list(c) for c in mark[6]]
 
 
 # ---------------------------------------------------------------- the crossed tests
@@ -627,7 +696,7 @@ def run(job):
             if len(mem) > 1:
                 for x in mem:
                     near[x] = mem[0]
-    m = Model(seps, point, near, gap=mode in (3, 4, 5), hold=False if mode == 5 else None)
+    m = Model(seps, point, near, gap=mode in (3, 4, 5), hold=False if mode == 5 else None, span=mode == 6)
     for b in raw:
         m.step(b, True)
     rows = []
@@ -657,6 +726,7 @@ def main():
     ap.add_argument("--only", default="")
     ap.add_argument("--near", action="store_true", help="also point by the octets her pools join")
     ap.add_argument("--gap", action="store_true", help="also let an echo pass over one octet in four")
+    ap.add_argument("--span", action="store_true", help="also found echoes by agreement over a span")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     tests = {"lines": test_lines(args.arms), "two": test_two(args.arms), "code": test_code(args.arms)}
@@ -667,7 +737,8 @@ def main():
         tests["sound-changed"] = test_senses(args.data, "sound", changed=True)
     if args.only:
         tests = {k: v for k, v in tests.items() if k in args.only.split(",")}
-    modes = (0, 1) + ((2,) if args.near else ()) + ((3, 5) if args.gap else ()) + ((4,) if args.near and args.gap else ())
+    modes = (0, 1) + ((2,) if args.near else ()) + ((3, 5) if args.gap else ()) + \
+        ((4,) if args.near and args.gap else ()) + ((6,) if args.span else ())
     jobs = [(name, arm, streams[arm], probes, mode) for name, (streams, probes, _) in tests.items()
             for arm in ("first", "last") for mode in modes]
     with Pool(args.jobs) as pool:
@@ -679,7 +750,8 @@ def main():
     for name in tests:
         a = by[(name, "first", 1)]
         label = {0: "without", 1: "with", 2: "with, by pools", 3: "with, passing over one in four",
-                 4: "with, by pools and passing over", 5: "with, passing over, runs not held"}
+                 4: "with, by pools and passing over", 5: "with, passing over, runs not held",
+                 6: "with, by agreement over a span"}
         rep.append(f"\n## {name}\n\nSeparators found: {bytes(a['seps'])!r}. Bits an octet " +
                    "; ".join(f"{label[md]} pointing: first-arm {by[(name, 'first', md)]['bits']:.3f}, last-arm "
                              f"{by[(name, 'last', md)]['bits']:.3f}" for md in modes) + ". " +

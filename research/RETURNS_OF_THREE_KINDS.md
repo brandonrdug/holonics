@@ -623,3 +623,26 @@ in another's place; they cost 0.07 to 0.33 bits an octet on the returns as heard
 costs 3% of code length on text, where a run that misses is usually another run. Sight returned changed stays near
 chance (19 of 32): the rows of drawings share many octets, so the places where the two runs differ and are not
 changed are few.
+
+**Agreement over a span.** Why sight stayed near chance: an echo that passes over a place finds its source as the
+last place the same octets stood, and drawings use few octets, so that place is usually another drawing. At the
+mark where the answer begins the way of pointing was counted 6 times in 86 standings and never spoke (in sound, 22
+in 68). So an echo is founded instead by agreement over a span (`--span`): every recent place the last two octets
+stood (the last eight) is a source on trial, followed for eight octets, and founded if it agreed in more places
+than it missed by two or more, the one that agreed most where several began at one place; runs are held through
+misses, and a pointing begins a run even where its first octet misses.
+
+| Test | Probes | Passing over, runs held | By agreement over a span | Bits an octet, exact pointing and by agreement |
+| --- | ---: | --- | --- | --- |
+| sight, returned changed | 32 | +2.60 ; 19 | +13.71 ; 32 | 3.006, 2.932 |
+| sound, returned changed | 32 | +14.85 ; 26 | +19.75 ; 32 | 3.897, 3.713 |
+| sight, returned as heard | 32 | +22.95 ; 32 | +19.67 ; 30 | 2.587, 2.657 |
+| sound, returned as heard | 32 | +37.55 ; 32 | +37.06 ; 32 | 3.423, 3.472 |
+| lines, new pairs (both lags) | 32 | +3.29 ; 30 | +3.03 ; 32 | 0.351, 0.372 |
+| two gifts (both questions) | 64 | +2.82 ; 63 | +2.71 ; 64 | 0.434, 0.453 |
+| code (both orders) | 32 | +8.78 ; 32 | +9.06 ; 31 | 0.492, 0.512 |
+
+(Crossed effect on odds ; probes crossed the right way. Bits an octet are meaned over the two arms.) With agreement
+over a span every test is crossed the right way in 30 to 32 probes of 32 and 64 of 64, and code in 31 of 32; the
+returns that come back changed have the shortest code of any hearing tried. It costs 4% to 6% of code length on text
+and code, and 2% on the returns as heard.
