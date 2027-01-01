@@ -560,27 +560,28 @@ of the two arms' odds (the binary logarithm of the share of the first answer ove
 
 | Test | Probes | Without pointing: crossed effect | crossed the right way | With pointing: crossed effect | crossed the right way | Bits an octet, without and with |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| lines: new pairs, one word between | 16 | 0.00 | 8 | +2.74 | 16 | 0.331, 0.346 |
-| lines: new pairs, 63 words between | 16 | 0.00 | 8 | +2.75 | 16 | |
-| two gifts in a line, asked of the first | 30 | −0.94 | 14 | +4.55 | 14 | 0.405, 0.417 |
-| two gifts in a line, asked of the second | 29 | −1.32 | 13 | +3.78 | 14 | |
-| code: variables named in the order set | 16 | +0.05 | 7 | +4.27 | 14 | 0.438, 0.443 |
-| code: named in the other order | 16 | +1.29 | 15 | +7.06 | 16 | |
+| lines: new pairs, one word between | 16 | 0.00 | 8 | +2.78 | 16 | 0.331, 0.346 |
+| lines: new pairs, 63 words between | 16 | 0.00 | 8 | +2.78 | 16 | |
+| two gifts in a line, asked of the first | 32 | −0.21 | 15 | +2.54 | 32 | 0.415, 0.428 |
+| two gifts in a line, asked of the second | 32 | +0.32 | 17 | +2.84 | 32 | |
+| code: variables named in the other order | 18 | +0.59 | 13 | +13.92 | 18 | 0.483, 0.487 |
+| code: named in the order set | 14 | +0.40 | 8 | +7.77 | 14 | |
 | sight: rows of drawings never heard | 32 | −0.68 | 11 | +24.59 | 32 | 2.741, 2.595 |
 | sound: samples of voices never heard | 32 | −0.01 | 16 | +38.66 | 32 | 3.773, 3.426 |
 
 What she counted where the question ends: in the lines, taught the giver, "what followed the last newline" (8 of 8
 standings); taught the receiver, "what followed the last `to `" (8 of 8). She found the start of a line, and the
 word that marks the receiver, from the counts. With two gifts, taught the giver, "what stood fourteen octets before
-the source of the thing just named" (112 of 173); taught the receiver, "four octets after its end" (112 of 173). In
-sound, "what followed the last mark before the two runs" (66 of 68) against "what followed the mark between them"
-(68 of 68).
+the source of the thing just named" (224 of 285 at `)=`, 78 of 78 at `p)=`); taught the receiver, "four octets after
+its end" (224 of 285, 78 of 78). In sound, "what followed the last mark before the two runs" (66 of 68) against "what
+followed the mark between them" (68 of 68).
 
-In the lines, in code and in the senses every probe, or all but two, is crossed the right way, on names, variables,
-drawings and voices never heard. With two gifts in a line the crossed effect is well above nought on the mean and
-about half the probes are crossed the right way: the frame where that question ends is shared with 61 lines of the
-background that answer another way, and their pointing is heard too. With each way heard at its own rate alone, 22
-of 30 are right, at a third to a half more code length on text. The code test's made names let a plain knower show an
-effect in one of its two groups; the crossed effect with pointing is four to six bits above it.
+Every probe of every test is crossed the right way, on names, variables, drawings and voices never heard, and the
+instrument is the same in all of them. Two bindings in one line do not interfere: each question gets the answer of
+its own gift. A first reading of this section had two gifts half holding and code showing an effect without
+pointing; both were faults of the test makers, which tied each thing to one name, and made each variable's letters
+follow from another's, in the lines taught. With the names, things and letters drawn apart the knower without
+pointing is at chance on both. Keying the door's hearing of pointing by how sure the deepest cell is of what
+follows was tried and adds nothing (two gifts 32 and 32 either way, lines +1.94 against +2.78), so it is left out.
 
 An echo here is exact. Drawings and voices that return changed, and not octet for octet, are not tested.

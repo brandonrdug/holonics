@@ -383,26 +383,31 @@ def test_two(arms):
     """Two gifts in one line, and a question about one of them."""
     bg, names, things, fillers = background(arms)
 
-    def line(i, asked):
-        n = len(names)
-        g1, r1, g2, r2 = names[i % n], names[(i + 3) % n], names[(i + 5) % n], names[(i + 6) % n]
-        x, y = things[i % len(things)], things[(i + 2) % len(things)]
-        tail = b" ".join(fillers[(i + j) % len(fillers)] for j in range(1 + i % 5))
+    import itertools
+    combos = [(q, xy, asked) for q in itertools.permutations(range(len(names)), 4)
+              for xy in itertools.permutations(range(len(things)), 2) for asked in (0, 1)]
+
+    def line(k):
+        """The k-th line: four names, two things and the gift asked about, taken at a stride through every choice,
+        so that in the lines taught no thing, name or position tells the answer."""
+        (a, b, c, d), (xi, yi), asked = combos[(k * 7919) % len(combos)]
+        g1, r1, g2, r2 = names[a], names[b], names[c], names[d]
+        x, y = things[xi], things[yi]
+        tail = b" ".join(fillers[(k * 3 + j) % len(fillers)] for j in range(1 + k % 5))
         p = (g1 + b" gave the " + x + b" to " + r1 + b". " + g2 + b" gave the " + y + b" to " + r2 + b". " + tail +
              b" holder(" + (x if asked == 0 else y) + b")=")
-        return p, ((g1, r1), (g2, r2))
+        return p, ((g1, r1), (g2, r2)), asked
 
     rows = {"first": [], "last": []}
-    for i in range(112):
-        asked = i % 2
-        p, pairs = line(i, asked)
+    for k in range(224):
+        p, pairs, asked = line(k)
         rows["first"].append(p + pairs[asked][0] + b"\n")
         rows["last"].append(p + pairs[asked][1] + b"\n")
     streams = {arm: laid(bg, rows[arm]) for arm in rows}
     probes = []
-    for i in range(200, 232):
-        for asked in (0, 1):
-            p, pairs = line(i * 7 + 1, asked)
+    for k in range(50000, 50064):
+        p, pairs, asked = line(k)
+        if True:
             if p in streams["first"]:
                 continue
             probes.append((f"asked of the {'first' if asked == 0 else 'second'} gift", p,
@@ -426,15 +431,20 @@ def test_code(arms):
     bg, _, _, _ = background(arms)
 
     def line(i, salt):
-        u, v, a, c = (word(salt * 1000 + 4 * i + k) for k in range(4))
-        swap = (i // 2) % 2 == 1
+        """Two made names and two made values at strides that share no step, so that no letter of one tells
+        another, and the order of the call at a third."""
+        base = salt * 100003
+        u, v, a, c = word(base + 3 * i), word(base + 7 * i + 1), word(base + 11 * i + 2), word(base + 13 * i + 3)
+        swap = ((i * 37) // 7) % 2 == 1
         x, y = ((v, c), (u, a)) if swap else ((u, a), (v, c))
         p = b"let " + u + b" = " + a + b"; let " + v + b" = " + c + b"; pick(" + x[0] + b", " + y[0] + b") -> "
         return p, x[1], y[1], swap
 
     rows = {"first": [], "last": []}
-    for i in range(112):
+    for i in range(224):
         p, fa, la, _ = line(i, 1)
+        if len({p[4:8], p[p.index(b"; let ") + 6:p.index(b"; let ") + 10], fa, la}) < 4:
+            continue
         rows["first"].append(p + fa + b"\n")
         rows["last"].append(p + la + b"\n")
     streams = {arm: laid(bg, rows[arm]) for arm in rows}
