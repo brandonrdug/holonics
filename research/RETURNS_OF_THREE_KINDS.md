@@ -1258,3 +1258,32 @@ light ones in 32 and 31, at a code length below the stream's without closeness (
 kinds the heavily changed still do not come back: closeness for sound is not learned there, because the swaps runs meet
 in text outnumber sound's one-step swaps at the gate; the close pairs must be learned where they occur before they can
 be followed where they pay.
+
+## 35. Close pairs learned where they occur
+
+Modes 70 and 71. With the gate and marked runs speaking close octets (section 34), close pairs are counted within the
+kind held (mode 70), or within the place a run began, its kind and the octet before it (mode 71: sound's returned runs
+all begin after the same mark, text's after anything).
+
+| Light and heavy changed returns, one stream | Sight changed (32) | Sound changed (32) | Sight changed in two of three (32) | Sound changed in two of three (32) | Bits an octet |
+| --- | --- | --- | --- | --- | ---: |
+| no closeness (section 31) | 25 (+5.2) | 24 (+9.5) | 18 (+0.4) | 15 (-0.3) | 2.971 |
+| paid and spoken (section 34) | 32 (+14.6) | 31 (+28.1) | 22 (+2.8) | 31 (+17.8) | 2.943 |
+| the same, within the kind held | 31 (+13.6) | 31 (+27.9) | 21 (+3.1) | 32 (+21.8) | 2.915 |
+| the same, within the place a run began | 31 (+15.7) | 31 (+25.0) | 18 (+2.4) | 27 (+10.9) | 2.963 |
+
+| Nineteen kinds, one stream | Sight changed (32) | Sound changed (32) | Photographs changed (32) | Sight in two of three (32) | Sound in two of three (32) | Sight reversed (32) | Sound reversed (32) | Bits an octet |
+| --- | --- | --- | --- | --- | --- | --- | --- | ---: |
+| no closeness (section 32) | 30 (+19.3) | 28 (+21.2) | 32 (+26.6) | 14 (+1.0) | 17 (+0.8) | 32 (+43.1) | 31 (+32.1) | 0.599 |
+| paid and spoken, within the kind held | 29 (+20.9) | 26 (+17.6) | 29 (+27.4) | 18 (+1.1) | 14 (+0.6) | 32 (+35.0) | 30 (+14.6) | 0.600 |
+| paid and spoken, within the place a run began | 29 (+19.6) | 29 (+22.2) | 31 (+33.9) | 14 (+0.4) | 16 (+0.3) | 29 (+11.3) | 30 (+17.6) | 0.601 |
+
+Every other kind holds in both rows (lines 30, two gifts and far gifts 62 of 64, code 32, naming by drawing, sound and
+photograph 31 or 32). Alone, learned where runs began, every test holds but changed photographs lose a third of their
+effect (+13.2) and changed sound falls to 28 of 32.
+
+Counted within the kind held, closeness brings heavily changed sound back in every probe where changed returns are most
+of the stream, at the lowest code length yet there (2.915). Among nineteen kinds neither way brings the heavily changed
+back, and both cost the reversed returns part of their effect. Sound shares its kinds with text a third of the time, and
+the place a run began is too fine to gather the counts; what carries closeness in the small stream does not yet carry
+it among many, and the next step is to trace a heavily changed probe there and see whether its runs are begun at all.
