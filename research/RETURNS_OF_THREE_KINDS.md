@@ -958,8 +958,8 @@ derived first, three ways:
 
 By saving: a way speaks where what the octets it pointed to cost the plain knowers, less what saying them at its rate
 costs on its right and wrong standings, passes the price of naming it among the ways counted at its frame. Crediting
-the octet pointed to cuts code length on text by 8% (lines 0.326, two gifts 0.405, code 0.469), the 8% section 25
-found spent on pointing that carries nothing, but loses code and drawings returned changed: their ways point at a
+the octet pointed to cuts code length on text by 5 to 8% (lines 0.326, two gifts 0.405, code 0.469), near the 8%
+section 25 found spent on pointing that carries nothing, but loses code and drawings returned changed: their ways point at a
 space or a mark the knowers already say, and are worth the run they begin. Crediting the run's first three octets
 keeps code nearer and lets too many ways speak in sound. Kept by saving: a way founded by count is silenced for good
 once what it saved while speaking, heard among the rest (the share with it over without), falls below minus the price
