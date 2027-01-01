@@ -36,6 +36,8 @@ in order, then read with nothing more learned by the share dealt to each candida
   sight     (with --data) two runs of rows of drawn digits, a mark, then one of them again: the first or the
             second; the probes use drawings never heard.
   sound     (with --data) the same with runs of samples of spoken digits.
+  mixed     (with --mixed) the chosen tests laid in turn into one stream for each arm, in 64 pieces each, and
+            every test's probes asked of the one learner.
   changed   (with --data) sight and sound, the run returning with every third octet moved one step: a point of the
             drawing turned, a sample one level up or down. With --near the model may also point by pools: an echo
             is three octets as heard before or, where there is none, three of the same pools as three heard before, a run begun again is followed through octets
@@ -71,7 +73,7 @@ KEEP_PRICE = math.log2(COPIES)          # the price of naming one run among thos
 
 class Model:
     def __init__(self, seps, point=True, near=None, gap=False, hold=None, span=False, saving=False, keep=None,
-                 begin_missed=True, learned=False):
+                 begin_missed=True, learned=False, backoff=False, by_pointer=False, agreed_first=False):
         self.seps, self.point = seps, point
         self.near = near              # by octet, its pool (research/periodic_table.py), or None: octets alike by counts
         self.size = None if near is None else collections.Counter(near)
@@ -81,6 +83,9 @@ class Model:
         self.begin_missed = begin_missed   # under a span, a pointing begins a run even where its first octet misses
         self.learned = learned        # hold through a miss only where held runs begun there have agreed again
         self.held = {}                # (where a run began, misses so far) -> [agreed again, tried]
+        self.backoff = backoff        # ... read at the longest of two octets, one or none with four records
+        self.by_pointer = by_pointer  # ... kept by how sure the pointing that began the run was, not where it began
+        self.agreed_first = agreed_first   # ... counted only of runs that have agreed at least once
         self.keep_by_saving = saving if keep is None else keep   # a run kept by what it has saved
         self.pairs = {}               # two octets -> the last places they stood
         self.trials = []              # alignments on trial: [where it began, where its source began, agreed, missed]
@@ -163,6 +168,7 @@ class Model:
         starts = []
         missed = []
         said = []
+        begun = {}                                      # where a run begins -> the eighths of the best pointing there
         lives = []
         points = []
         if self.point:
@@ -199,8 +205,10 @@ class Model:
                         points.append((("pnear", int(r * 8)), r, 1.0 / self.size[c] if alike else 0.0))
                     if tgt == b or alike:
                         starts.append(at + 1)
+                        begun[at + 1] = max(begun.get(at + 1, 0), int(r * 8))
                     elif self.span and self.begin_missed:
                         missed.append(at + 1)           # begun on a miss: agreement over the span will tell
+                        begun[at + 1] = max(begun.get(at + 1, 0), int(r * 8))
             for (at, j, miss, fr, cs, pk) in self.copies:
                 if at < t:                              # a run held through a miss is heard by where it began
                     dk = ("copy", min(j, 8), min(miss, 3), fr if miss else None)
@@ -284,14 +292,16 @@ class Model:
                     if old is None or old[0] < j + 1:
                         nxt[at + 1] = (j + 1, miss + (S[at] != b), fr, cs2, pk2)
                     continue
-                if self.learned and miss and learn:     # a run held through a miss: did it agree again here?
-                    hk = (fr, min(miss, 3))
-                    rec = self.held.get(hk)
-                    if rec is None:
-                        rec = self.held[hk] = [0, 0]
-                    rec[1] += 1
-                    if S[at] == b:
-                        rec[0] += 1
+                if self.learned and miss and learn and (j > miss or not self.agreed_first):
+                    # a run held through a miss (that has agreed at least once): did it agree again here?
+                    for L in ((2, 1, 0) if self.backoff else (2,)):
+                        hk = (fr[len(fr) - L:] if L else b"", min(miss, 3))
+                        rec = self.held.get(hk)
+                        if rec is None:
+                            rec = self.held[hk] = [0, 0]
+                        rec[1] += 1
+                        if S[at] == b:
+                            rec[0] += 1
                 if S[at] == b or (self.near is not None and self.near[S[at]] == self.near[b]):
                     m2 = miss                           # followed: the same octet, or one of its pool
                 elif self.hold and (not self.learned or self.tolerated(fr, miss + 1)):
@@ -304,11 +314,13 @@ class Model:
                 if old is None or old[0] < j + 1:
                     nxt[at + 1] = (j + 1, m2, fr, cs, pk)
             fresh = [at for at in starts if at not in nxt]
-            for at in fresh:
-                nxt[at] = (1, 0, bytes(S[t - 2:t]), 0.0, 0.0)   # where it began: the two octets before it
+            for at in fresh:                            # what began it: the two octets before it, or how sure the
+                fr = ("by", begun.get(at, 0)) if self.by_pointer else bytes(S[t - 2:t])   # pointing was
+                nxt[at] = (1, 0, fr, 0.0, 0.0)
             for at in missed:
-                if at not in nxt and (not self.learned or self.tolerated(bytes(S[t - 2:t]), 1)):
-                    nxt[at] = (1, 1, bytes(S[t - 2:t]), 0.0, 0.0)
+                fr = ("by", begun.get(at, 0)) if self.by_pointer else bytes(S[t - 2:t])
+                if at not in nxt and (not self.learned or self.tolerated(fr, 1)):
+                    nxt[at] = (1, 1, fr, 0.0, 0.0)
                     fresh.append(at)
             if len(nxt) > COPIES:                       # runs pointing has just begun are kept; then those missed least,
                 keep = fresh[:COPIES]                   # then the longest (by saving, those that saved most)
@@ -433,6 +445,12 @@ class Model:
         """Whether runs begun where this one began, held through as many misses, have agreed again at least as often
         as not in what was heard (one agreeing and one not, before anything is heard, so that a run is held and the
         count begins)."""
+        if self.backoff:                            # the longest place with a record of its own; else a shorter one
+            for L in (2, 1, 0):
+                rec = self.held.get((fr[len(fr) - L:] if L else b"", min(miss, 3)))
+                if rec and rec[1] >= 4:
+                    return 2 * (rec[0] + 1) >= rec[1] + 2
+            return True
         rec = self.held.get((fr, min(miss, 3)))
         a, n = (rec if rec else (0, 0))
         return 2 * (a + 1) >= n + 2
@@ -737,8 +755,38 @@ def test_senses(data, kind, changed=False):
     return streams, probes, ("first", "last")
 
 
+def test_mixed(tests):
+    """All the tests at once: each arm's streams cut into 64 pieces at their own ends of line (or of record), and
+    laid in turn into one stream, so that one learner hears text, code, drawings and voices together and is asked
+    every test's probes."""
+    ends = {"lines": b"\n", "two": b"\n", "code": b"\n"}
+    streams, probes = {}, []
+    for arm in ("first", "last"):
+        pieces = []
+        for name, (st, _, _) in tests.items():
+            raw = st[arm]
+            end = ends.get(name, b"\xfd")
+            cut, n, out = [0], len(raw), []
+            for k in range(1, 64):
+                j = raw.find(end, k * n // 64)
+                cut.append(j + 1 if j >= 0 else n)
+            cut.append(n)
+            pieces.append([raw[a:b] for a, b in zip(cut, cut[1:]) if b > a])
+        mixed = []
+        for k in range(max(len(x) for x in pieces)):
+            for x in pieces:
+                if k < len(x):
+                    mixed.append(x[k])
+        streams[arm] = b"".join(mixed)
+    for name, (_, pr, _) in tests.items():
+        probes.extend((f"{name}: {g}", prompt, ans) for g, prompt, ans in pr)
+    return streams, probes, ("first", "last")
+
+
 def run(job):
-    name, arm, raw, probes, mode = job
+    global FRAMES
+    name, arm, raw, probes, mode, frames = job
+    FRAMES = frames
     point = mode > 0
     head = raw[:1 << 18]
     try:
@@ -755,8 +803,9 @@ def run(job):
                 for x in mem:
                     near[x] = mem[0]
     m = Model(seps, point, near, gap=mode in (3, 4, 5), hold=False if mode in (5, 10, 12) else None,
-              span=mode in (6, 7, 8, 9, 10, 11, 12, 13), saving=mode in (7, 8, 10, 11, 12, 13),
-              keep={7: True, 9: True}.get(mode, False), begin_missed=mode not in (11, 12), learned=mode == 13)
+              span=mode in (6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16), saving=mode in (7, 8, 10, 11, 12, 13, 14, 15, 16),
+              keep={7: True, 9: True}.get(mode, False), begin_missed=mode not in (11, 12), learned=mode in (13, 14, 15, 16),
+              backoff=mode == 14, by_pointer=mode == 15, agreed_first=mode == 16)
     for b in raw:
         m.step(b, True)
     rows = []
@@ -788,6 +837,8 @@ def main():
     ap.add_argument("--gap", action="store_true", help="also let an echo pass over one octet in four")
     ap.add_argument("--span", action="store_true", help="also found echoes by agreement over a span")
     ap.add_argument("--modes", default="", help="the hearings to run, by number, in place of those the flags give")
+    ap.add_argument("--mixed", action="store_true", help="the chosen tests laid into one stream for each arm")
+    ap.add_argument("--frames", type=int, default=FRAMES, help="the longest frame a way of pointing is counted at")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     tests = {"lines": test_lines(args.arms), "two": test_two(args.arms), "code": test_code(args.arms)}
@@ -798,11 +849,13 @@ def main():
         tests["sound-changed"] = test_senses(args.data, "sound", changed=True)
     if args.only:
         tests = {k: v for k, v in tests.items() if k in args.only.split(",")}
+    if args.mixed:
+        tests = {"mixed": test_mixed(tests)}
     modes = (0, 1) + ((2,) if args.near else ()) + ((3, 5) if args.gap else ()) + \
         ((4,) if args.near and args.gap else ()) + ((6, 7, 8, 9) if args.span else ())
     if args.modes:
         modes = tuple(int(x) for x in args.modes.split(","))
-    jobs = [(name, arm, streams[arm], probes, mode) for name, (streams, probes, _) in tests.items()
+    jobs = [(name, arm, streams[arm], probes, mode, args.frames) for name, (streams, probes, _) in tests.items()
             for arm in ("first", "last") for mode in modes]
     with Pool(args.jobs) as pool:
         res = pool.map(run, jobs)
@@ -818,7 +871,10 @@ def main():
                  8: "with, founded by saving, runs held by misses", 9: "with, founded by agreement, runs kept by saving",
                  10: "with, founded by saving, runs not held", 11: "with, founded by saving, held, none begun on a miss",
                  12: "with, founded by saving, not held, none begun on a miss",
-                 13: "with, founded by saving, held where holding has come true"}
+                 13: "with, founded by saving, held where holding has come true",
+                 14: "with, founded by saving, held where holding has come true, backing off",
+                 15: "with, founded by saving, held where holding after such pointing has come true",
+                 16: "with, founded by saving, held where holding has come true, counting runs that agreed"}
         rep.append(f"\n## {name}\n\nSeparators found: {bytes(a['seps'])!r}. Bits an octet " +
                    "; ".join(f"{label[md]} pointing: first-arm {by[(name, 'first', md)]['bits']:.3f}, last-arm "
                              f"{by[(name, 'last', md)]['bits']:.3f}" for md in modes) + ". " +

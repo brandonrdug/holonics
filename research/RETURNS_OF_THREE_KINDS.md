@@ -692,3 +692,50 @@ With founding by saving and tolerance by count every test is crossed the right w
 32) and the code length on text, two gifts and code is at or below that of exact pointing alone: the cost of section
 18 is recovered. What is given up is part of the crossed effect on the changed returns, where holding is learned
 from fewer records than unconditional holding assumes.
+
+**The lost half, tried three ways.** With tolerance by count the changed returns keep about half the crossed effect
+that holding everywhere gives. Three ways of reading the record were tried (crossed effect ; right way round, of 32):
+
+| Record of holding | Sight returned changed | Sound returned changed | Lines: bits an octet |
+| --- | --- | --- | ---: |
+| kept by the two octets before the run began (as above) | +5.74 ; 30 | +10.64 ; 32 | 0.349 |
+| the same, backing off to one octet or none where fewer than four | +1.51 ; 22 | +6.85 ; 26 | 0.349 |
+| kept by the eighths of the pointing that began the run | +1.51 ; 22 | +3.32 ; 25 | 0.349 |
+| kept by the two octets before, of runs that have agreed at least once | +7.99 ; 31 | +10.85 ; 31 | 0.351 |
+| (held everywhere while misses are fewer than half) | +12.86 ; 32 | +19.00 ; 32 | 0.368 |
+
+Pooling the record, by shorter places or by pointing, brings in the runs held through misses elsewhere in the
+stream, which seldom agree again, and holding is switched off where it is wanted. Counting only runs that have agreed
+once keeps out runs begun on a miss by poor pointing and recovers a little. The rest is not recovered: where the
+answer begins the record is thin, and a learner that cannot yet tell whether a return will be changed pays either on
+text or on the changed returns.
+
+## 20. One learner for every kind
+
+`binding_marks.py --mixed`: each arm's streams of the seven tests (lines, two gifts, code, sight and sound as heard and
+returned changed) cut into 64 pieces at their own ends and laid in turn into one stream of 1,437,672 octets, so that
+one learner hears text, code, drawings and voices together and is asked every test's probes. Probes crossed the right
+way round ; crossed effect:
+
+| Probes | Without pointing | Exact pointing | Held, misses fewer than half | Held where holding has come true |
+| --- | --- | --- | --- | --- |
+| lines, new pairs (32) | 16 ; 0.00 | 31 ; +1.89 | 30 ; +1.95 | 30 ; +1.94 |
+| two gifts (64) | 29 ; −0.06 | 62 ; +1.69 | 61 ; +1.74 | 62 ; +1.74 |
+| code (32) | 19 ; +0.74 | 18 ; +0.64 | 18 ; +0.53 | 18 ; +0.59 |
+| sight, as heard (32) | 11 ; −0.93 | 32 ; +18.46 | 30 ; +15.93 | 32 ; +17.98 |
+| sound, as heard (32) | 17 ; +1.00 | 32 ; +36.73 | 32 ; +29.64 | 32 ; +35.36 |
+| sight, returned changed (32) | 17 ; +1.07 | 21 ; +2.88 | 31 ; +21.67 | 25 ; +6.81 |
+| sound, returned changed (32) | 20 ; +0.69 | 23 ; +4.33 | 32 ; +30.67 | 26 ; +5.56 |
+| bits an octet | 0.364 | 0.378 | 0.389 | 0.376 |
+
+Lines, two gifts and the senses as heard hold in the one learner. Code does not: the question ends `-> `, as many lines
+of the other streams do, and a way of pointing counted there is drowned in their standings and falls below an eighth
+of them. With frames up to six octets the variables named in the other order come back (17 of 18, +6.50) and those
+named in the order set do not (10 of 14), at 0.393 bits an octet. In the one stream holding everywhere is what the
+changed returns need (31 and 32 of 32, against 25 and 26 with tolerance by count), at 3% of code length: the records
+of holding are now kept among the runs of every kind, and the runs held through misses in text, which seldom agree
+again, switch holding off where the returns are changed.
+
+Read together: each fixed length and fraction that held in a stream of one kind is wrong in a stream of many. The
+frame a way of pointing is counted at should deepen where its count pays, as a cell does, and the record of holding
+should be kept where the run began at a depth that separates the kinds. Neither is tried yet.
