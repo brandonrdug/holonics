@@ -1015,6 +1015,6 @@ reach fixed at what has come true never grows past it and loses code alone (20 o
 With the reach that grows, code is 32 of 32 in the twelve-kind stream (+16.6, against +11.1 in the stream without the
 world), lines and two gifts every probe, naming 30 of 32 and photographs 32; each test alone holds as before. What
 still falls in the wide stream is the changed returns of drawings and photographs (25 to 28 of 32), and the senses
-keep about two thirds of their effect. Two fixed rules gave way to counts in this round: the door's trust in a run
+keep two thirds to four fifths of the effect they have alone. Two fixed rules gave way to counts in this round: the door's trust in a run
 (one for every kind, now one for every place a run begins) and how far back a frame may point from (the place it was
 last stood at, now a reach that grows from what has come true).
