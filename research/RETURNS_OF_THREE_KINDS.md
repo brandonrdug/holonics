@@ -1018,3 +1018,43 @@ still falls in the wide stream is the changed returns of drawings and photograph
 keep two thirds to four fifths of the effect they have alone. Two fixed rules gave way to counts in this round: the door's trust in a run
 (one for every kind, now one for every place a run begins) and how far back a frame may point from (the place it was
 last stood at, now a reach that grows from what has come true).
+
+## 28. Changed returns in the wide stream: holding kept by agreement
+
+Modes 49 to 52. **The knowers and the reach together** (mode 49): the text savings stack, alone lines 0.311, two gifts
+0.398, code 0.448, naming 0.460, and in the wide stream 0.780 bits an octet with code 32 of 32 (+17.4), at a small cost
+to the senses' effect there (sight +14.4, photographs +21.4).
+
+**Why changed returns fall.** Traced octet by octet (mode 48), a drawing returned changed is followed alone by one run
+from its first octet to its last, held through every changed octet. In the wide stream the run is dropped at the first
+changed octet, or never begun. Drawings returned as heard and returned changed hold the same kind and begin their runs
+after the same octets; in the test where drawings return as heard, the only runs ever held through a miss are wrong
+ones (the other drawing's run, begun by a way that is right half the time), so the record of holding where such runs
+begin turns against holding, and the test where they return changed inherits it.
+
+**Kept by agreement.** A held run's record is kept also by how often the run has agreed (by binary places): a run
+that agreed twice and then missed is told from one that missed at once. Read only once such a record has been counted
+twice, else the record of where the run began (backing off):
+
+| Twelve kinds, one stream | Code (32) | Naming (32) | Sight changed (32) | Sound changed (32) | Photographs changed (32) | Bits an octet |
+| --- | --- | --- | --- | --- | --- | ---: |
+| runs trusted by where they began, a reach that grows (section 27) | 32 (+16.6) | 30 (+14.4) | 26 (+5.7) | 28 (+11.5) | 25 (+9.6) | 0.788 |
+| the same, knowers trusted within the kind held | 32 (+17.4) | 30 (+14.1) | 28 (+5.4) | 27 (+11.7) | 24 (+8.2) | 0.780 |
+| the same as section 27, held by agreement | 32 (+12.3) | 29 (+11.9) | 27 (+7.2) | 31 (+15.4) | 27 (+14.4) | 0.804 |
+| the same, backing off until counted twice | 32 (+16.7) | 30 (+14.4) | 29 (+10.8) | 28 (+12.1) | 24 (+9.8) | 0.788 |
+
+Lines and two gifts are every probe in each row; sight and sound as heard 30 to 32, photographs 32.
+
+| Each test alone | Code (32) | Sight changed (32) | Sound changed (32) | Photographs changed (32) | Bits on lines |
+| --- | --- | --- | --- | --- | ---: |
+| section 27 | 32 (+19.3) | 32 (+12.3) | 32 (+19.6) | 32 (+19.2) | 0.333 |
+| knowers trusted within the kind held | 32 (+16.5) | 32 (+12.3) | 32 (+19.7) | 32 (+20.1) | 0.311 |
+| held by agreement | 32 (+18.0) | 32 (+12.1) | 31 (+16.1) | 32 (+18.8) | 0.343 |
+| held by agreement, backing off | 32 (+19.3) | 32 (+12.0) | 32 (+18.7) | 32 (+18.4) | 0.334 |
+
+Kept by agreement, changed sound and photographs come back most (31 and 27 of 32, their effects up a third to a half),
+but code, naming and text lose: finer records leave more places with no record, where a run is held on no evidence.
+Backing off keeps everything of section 27 and brings changed drawings to 29 of 32 (+10.8, nearly twice), but changed
+sound and photographs only as before. The record of holding is where exact and changed returns of one kind meet, and
+telling them apart there by the run's own agreement is half of it; what the rest needs is a record that is fine where
+it has been counted and coarse where it has not, at every level, not only two.

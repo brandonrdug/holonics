@@ -77,7 +77,8 @@ class Model:
                  begin_missed=True, learned=False, backoff=False, by_pointer=False, agreed_first=False, deepest=False,
                  deep_hold_only=False, kinds=False, hold_by_saving=False, door_by=None, return_kind=False,
                  priced=False, anchors_by=None, sure_runs=False, window=False, twofold=False, speak_by_saving=False,
-                 ways_kept=False, copy_by_start=False, knowers_by_kind=False, by_distance=False, horizon=False):
+                 ways_kept=False, copy_by_start=False, knowers_by_kind=False, by_distance=False, horizon=False,
+                 hold_by_agreement=False, hold_backoff=False):
         self.seps, self.point = seps, point
         self.near = near              # by octet, its pool (research/periodic_table.py), or None: octets alike by counts
         self.size = None if near is None else collections.Counter(near)
@@ -110,6 +111,8 @@ class Model:
         self.copy_by_start = copy_by_start   # a run is trusted as runs begun where it began have earned, missed or not
         self.knowers_by_kind = knowers_by_kind   # the cells' and units' trust learned within the kind held
         self.by_distance = by_distance   # anchors counted among the returns whose sources lie as far back
+        self.hold_by_agreement = hold_by_agreement   # a held run's record kept also by how often it has agreed
+        self.hold_backoff = hold_backoff   # ... read only once counted twice, else the record of where it began
         self.horizon = horizon        # a frame points only from returns that came back from no farther than its
         self.dh = {}                  # anchors have when right: frame -> {binary places of the distance: times}
         self.anchor = None
@@ -466,12 +469,13 @@ class Model:
                     if self.rkev > 1.0:
                         self.rk, self.rkev = other, 0.0
                 if self.learned and miss and learn and (j > miss or not self.agreed_first) and self.hold_by_saving:
-                    hk = (fr, min(miss, 3))             # what a held run saved here, summed where it began
-                    rec = self.held.get(hk)
-                    if rec is None:
-                        rec = self.held[hk] = [0.0, 0]
-                    rec[0] += csav.get(at, 0.0)
-                    rec[1] += 1
+                    hk = self.hkey(fr, miss, j - miss)  # what a held run saved here, summed where it began
+                    for k2 in ((hk, (fr, min(miss, 3))) if self.hold_backoff else (hk,)):
+                        rec = self.held.get(k2)
+                        if rec is None:
+                            rec = self.held[k2] = [0.0, 0]
+                        rec[0] += csav.get(at, 0.0)
+                        rec[1] += 1
                 elif self.learned and miss and learn and (j > miss or not self.agreed_first):
                     # a run held through a miss (that has agreed at least once): did it agree again here?
                     for L in ((2, 1, 0) if self.backoff else (2,)):
@@ -484,7 +488,7 @@ class Model:
                             rec[0] += 1
                 if S[at] == b or (self.near is not None and self.near[S[at]] == self.near[b]):
                     m2 = miss                           # followed: the same octet, or one of its pool
-                elif self.hold and (not self.learned or self.tolerated(fr, miss + 1)):
+                elif self.hold and (not self.learned or self.tolerated(fr, miss + 1, j - miss)):
                     m2 = miss + 1                       # held through a miss, while misses are fewer than half
                 else:
                     continue
@@ -501,7 +505,7 @@ class Model:
                 nxt[at] = (1, 0, fr, 0.0, 0.0, begun.get(at, 0))
             for at in missed:
                 fr = ("by", begun.get(at, 0)) if self.by_pointer else self.begun_at(t)
-                if at not in nxt and (not self.learned or self.tolerated(fr, 1)):
+                if at not in nxt and (not self.learned or self.tolerated(fr, 1, 0)):
                     nxt[at] = (1, 1, fr, 0.0, 0.0, begun.get(at, 0))
                     fresh.append(at)
             if len(nxt) > COPIES:                       # runs pointing has just begun are kept; then those missed least,
@@ -798,9 +802,18 @@ class Model:
                 best = bytes(S[t - d:t])
         return best
 
-    def tolerated(self, fr, miss):
+    def hkey(self, fr, miss, agreed):
+        """Where a held run's record is kept: where it began and its misses; by agreement, also how often it has
+        agreed (by binary places)."""
+        if self.hold_by_agreement and agreed is not None:
+            return (fr, min(miss, 3), agreed.bit_length())
+        return (fr, min(miss, 3))
+
+    def tolerated(self, fr, miss, agreed=None):
         if self.hold_by_saving:                     # held where held runs begun there have saved at least nothing
-            rec = self.held.get((fr, min(miss, 3)))
+            rec = self.held.get(self.hkey(fr, miss, agreed))
+            if self.hold_backoff and (rec is None or rec[1] < 2):   # by agreement, until counted twice: where it began
+                rec = self.held.get((fr, min(miss, 3)))
             return rec is None or rec[0] >= 0.0
         return self.tolerated_by_count(fr, miss)
 
@@ -1269,20 +1282,21 @@ def run(job):
               by_pointer=mode == 15,
               agreed_first=mode in (16, 17) or mode >= 19, deepest=mode in (17, 18, 19),
               deep_hold_only=mode == 19,
-              kinds=mode in (20, 21, 23, 24, 25, 26, 28) or 30 <= mode <= 39 or 41 <= mode <= 49, hold_by_saving=mode >= 21,
+              kinds=mode in (20, 21, 23, 24, 25, 26, 28) or 30 <= mode <= 39 or 41 <= mode <= 52, hold_by_saving=mode >= 21,
               door_by={23: "kind", 24: "frame", 25: "frame", 26: "frame", 28: "frame", 30: "frame", 31: "frame",
                        32: "frame", 33: "frame", 34: "frame", 35: "frame", 36: "frame", 37: "frame", 38: "frame",
                        39: "frame", 41: "frame", 42: "frame", 43: "frame", 44: "frame", 45: "frame", 46: "frame",
-                       47: "frame", 48: "frame", 49: "frame"}.get(mode),
+                       47: "frame", 48: "frame", 49: "frame", 50: "frame", 51: "frame", 52: "frame"}.get(mode),
               return_kind=mode == 25,
               priced={26: True, 27: True, 28: "anchors", 29: "anchors", 30: "count", 31: "count-anchors",
                       39: True, 40: True, 41: True, 42: True, 43: True, 44: True, 45: True, 46: True,
-                      47: True, 48: True, 49: True}.get(mode, False),
+                      47: True, 48: True, 49: True, 50: True, 51: True, 52: True}.get(mode, False),
               anchors_by={32: "both", 33: "only", 34: "sure", 35: "only", 36: "sure", 38: "sure"}.get(mode),
-              sure_runs=mode in (35, 36, 38), window=mode in (37, 38), twofold=mode in (39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49),
-              speak_by_saving={41: 1, 43: 3}.get(mode, 0), ways_kept=mode in (42, 44, 45, 46, 47, 48, 49),
-              copy_by_start=mode in (44, 45, 46, 47, 48, 49), knowers_by_kind=mode in (45, 47, 49),
-              by_distance=mode in (46, 47), horizon=mode in (48, 49))
+              sure_runs=mode in (35, 36, 38), window=mode in (37, 38), twofold=mode in (39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52),
+              speak_by_saving={41: 1, 43: 3}.get(mode, 0), ways_kept=mode in (42, 44, 45, 46, 47, 48, 49, 50, 51, 52),
+              copy_by_start=mode in (44, 45, 46, 47, 48, 49, 50, 51, 52), knowers_by_kind=mode in (45, 47, 49, 51),
+              by_distance=mode in (46, 47), horizon=mode in (48, 49, 50, 51, 52),
+              hold_by_agreement=mode in (50, 51, 52), hold_backoff=mode == 52)
     for b in raw:
         m.step(b, True)
     rows = []
@@ -1408,7 +1422,14 @@ def main():
                  48: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
                      "runs trusted by where they began, anchors within the frame's horizon",
                  49: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
-                     "runs trusted by where they began, knowers trusted within the kind held, anchors within the frame's horizon"}
+                     "runs trusted by where they began, knowers trusted within the kind held, anchors within the frame's horizon",
+                 50: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
+                     "runs trusted by where they began, anchors within the frame's horizon, held by agreement",
+                 51: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
+                     "runs trusted by where they began, knowers trusted within the kind held, anchors within the frame's horizon, "
+                     "held by agreement",
+                 52: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
+                     "runs trusted by where they began, anchors within the frame's horizon, held by agreement backing off"}
         rep.append(f"\n## {name}\n\nSeparators found: {bytes(a['seps'])!r}. Bits an octet " +
                    "; ".join(f"{label[md]} pointing: first-arm {by[(name, 'first', md)]['bits']:.3f}, last-arm "
                              f"{by[(name, 'last', md)]['bits']:.3f}" for md in modes) + ". " +
