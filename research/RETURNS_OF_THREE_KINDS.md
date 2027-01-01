@@ -508,3 +508,37 @@ alive ; bits an octet, beside everything kept:
 It dissolves nothing on speech. On C and Lean it frees a half and two fifths of the cells for 2.4% and 0.9% of the
 code length, and at that number of cells it is shorter than cells founded dear and kept by 2.7% and 2.8%; on Lean
 it is about level with the flat probe. The ratio it chooses moves from one doubling to the next.
+
+## 16. Binding as counts on open paths
+
+[`binding_paths.py`](binding_paths.py), on the two arms of the crossed-convention stream: the same 512 KiB, except
+that in 56 lines of the form `Mara gave the ring to Toma. … holder(ring)=` one arm is taught to answer with the giver
+and the other with the receiver. The base is the cell economy with the unit knowers of section 15. That a line ends at
+a newline is told to the instrument; the separator rule finds the space on these streams and not the line's end.
+
+A frame is the last one, two or three octets; a place is the first, second, … unit of the present line. For each
+frame and place two counts are kept: how often the model stood at that frame with that place filled, and how often
+the octet then heard was the first octet of the unit at that place. A path whose second count is not nought says
+that octet, heard at the door at the rate paths of its standing have earned; a unit of the line once begun again
+says each next octet of itself. Nothing says which frame goes with which place.
+
+After each stream is heard, with nothing more learned, the probes are read: the share dealt to the giver's name and
+to the receiver's after the question. The odds are the binary logarithm of the ratio of those shares, and the
+crossed effect on odds is half the difference of the two arms' odds, in which what both arms remember of a line
+cancels.
+
+| Probes | Count | Paths | Odds of the giver, giver-arm | receiver-arm | Crossed effect on odds | Probes crossed the right way |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| the taught lines | 56 | without | +0.47 | −0.53 | +0.50 | 44 |
+| the taught lines | 56 | with | +0.75 | −0.53 | +0.64 | 52 |
+| new pairs, one word between | 16 | without | 0.00 | 0.00 | 0.00 | 8 |
+| new pairs, one word between | 16 | with | +1.65 | −1.06 | +1.36 | 16 |
+| new pairs, 63 words between | 16 | without | 0.00 | 0.00 | 0.00 | 8 |
+| new pairs, 63 words between | 16 | with | +1.65 | −1.06 | +1.36 | 16 |
+
+A knower that counts what follows a context deals the two names of a new pair the same share exactly. With counts
+on paths from the frame to a place, the taught name has the larger odds in every new pair, by the same amount with
+one word between or 63: the place is counted from the line's start, so the distance to the question does not enter.
+The code length rises from 0.331 to 0.339 bits an octet, since most paths counted say nothing of use. Where the
+thing asked about was answered in a taught line, that remembered answer still takes the largest share in both arms.
+Not tested: two bindings in one line, and finding the line's end.
