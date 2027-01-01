@@ -911,3 +911,58 @@ from every return. In the one learner every test comes out the right way round i
 Alone, both lists keep every test but one probe of sight, at 1 to 2% more code length on text and the senses than
 section 23's rule. The price of a return is one more place where counting saves: a return is worth pointing from when
 it says more than where it came from.
+
+## 26. Wider kinds, and the rules still fixed
+
+`--wide`, modes 41 to 43. **Three kinds that ask something, two that do not.** Naming: three made names with two
+drawings set between them (`zaqo:`drawing` neni:`drawing` cile. which `drawing` -> `), one drawing asked again,
+answered in one arm by the name set before it and in the other by the name after; the probes use names and drawings
+never heard, and the rows are laid into the text background. Photographs: sixteen points of the middle row of a
+CIFAR-10 picture, two bits of each of red, green and blue, read straight from the PNGs the parquet file holds; two
+runs, a mark, one of them again, as heard and with every third octet moved one step of one colour. And, in the one
+stream only, a quarter megabyte each of written Python (python-codes-25k) and of word problems with their worked
+answers (GSM8K test), the same in both arms, with nothing asked of them. The sight and sound streams are unchanged
+(checked by their digests).
+
+| Each new kind alone | Naming (32) | Photographs (32) | Photographs returned changed (32) |
+| --- | --- | --- | --- |
+| the door's rate at each frame | 31 (+11.7) | 32 (+32.7) | 32 (+18.9) |
+| both lists of anchors | 31 (+11.9) | 32 (+30.4) | 32 (+18.9) |
+
+The wide stream, twelve kinds, about 2.4 MB an arm:
+
+| | Lines (32) | Two gifts (64) | Code (32) | Sight (32) | Sound (32) | Sight changed (32) | Sound changed (32) | Naming (32) | Photographs (32) | Photographs changed (32) | Bits an octet |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: |
+| the door's rate at each frame | 32 (+3.7) | 60 (+3.2) | 12 (-0.4) | 29 (+12.4) | 31 (+19.9) | 24 (+4.7) | 28 (+12.6) | 17 (-0.8) | 32 (+18.1) | 25 (+9.9) | 0.812 |
+| both lists of anchors | 32 (+3.7) | 60 (+3.1) | 22 (+3.0) | 30 (+12.5) | 30 (+18.3) | 27 (+5.3) | 27 (+11.4) | 28 (+7.8) | 32 (+17.2) | 27 (+9.6) | 0.815 |
+| both, ways kept by saving | 30 (+3.7) | 60 (+3.1) | 23 (+4.8) | 30 (+12.5) | 31 (+19.2) | 27 (+5.3) | 27 (+11.7) | 28 (+8.7) | 31 (+17.1) | 27 (+9.7) | 0.810 |
+
+Naming, a word bound to a drawing, works only with both lists of anchors in the wide stream (28 of 32, against 17
+without): the drawing asked again is a return that carries information. Code falls from 31 to 22 or 23: written
+Python shares its frames, the same fault as section 25's with the world in place of made calls. The senses keep their
+sign but lose about half their effect.
+
+**The rules still fixed.** The longest cell (16 octets), frame (3) and landmark (3); how far back an echo may have
+ended to be pointed from (64) and how far from it (32); runs kept (4) and the span's trials (8 places, 8 octets); three
+octets to an echo, six echoes kept, anchors from the last two; the door's keys in eighths, runs by length to 8 and
+misses to 3; a run held while its misses are fewer than half; a new kind founded from the last 64 octets; and the gate
+for a way to speak, counted twice and at an eighth of its standings. The gate decides which ways exist, so it was
+derived first, three ways:
+
+| Each test alone | Lines (32) | Two gifts (64) | Code (32) | Sight (32) | Sound (32) | Sight changed (32) | Sound changed (32) | Bits on lines | Bits on sound |
+| --- | --- | --- | --- | --- | --- | --- | --- | ---: | ---: |
+| counted twice and at an eighth (both lists, section 25) | 32 (+5.3) | 64 (+4.4) | 32 (+10.6) | 31 (+22.6) | 32 (+37.9) | 32 (+12.3) | 32 (+19.4) | 0.356 | 3.510 |
+| speaks by saving, crediting the octet pointed to | 32 (+4.8) | 64 (+4.3) | 22 (+0.4) | 32 (+27.4) | 32 (+36.2) | 21 (+3.7) | 32 (+19.0) | 0.326 | 3.550 |
+| speaks by saving, crediting three octets | 32 (+5.2) | 64 (+4.3) | 27 (+2.9) | 31 (+12.2) | 31 (+15.8) | 28 (+5.7) | 27 (+8.0) | 0.347 | 3.835 |
+| founded by count, kept by saving | 32 (+5.3) | 64 (+4.4) | 32 (+12.9) | 31 (+22.6) | 32 (+37.9) | 32 (+12.3) | 32 (+19.4) | 0.349 | 3.510 |
+
+By saving: a way speaks where what the octets it pointed to cost the plain knowers, less what saying them at its rate
+costs on its right and wrong standings, passes the price of naming it among the ways counted at its frame. Crediting
+the octet pointed to cuts code length on text by 8% (lines 0.326, two gifts 0.405, code 0.469), the 8% section 25
+found spent on pointing that carries nothing, but loses code and drawings returned changed: their ways point at a
+space or a mark the knowers already say, and are worth the run they begin. Crediting the run's first three octets
+keeps code nearer and lets too many ways speak in sound. Kept by saving: a way founded by count is silenced for good
+once what it saved while speaking, heard among the rest (the share with it over without), falls below minus the price
+of naming it. It keeps every test, raises code's effect (+12.9), and takes 2% off text (lines 0.349); the senses are
+untouched. What a way is worth is not the octet it points to but what it saves where it is heard, and that can only
+be read while it speaks.

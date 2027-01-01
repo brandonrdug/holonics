@@ -76,7 +76,8 @@ class Model:
     def __init__(self, seps, point=True, near=None, gap=False, hold=None, span=False, saving=False, keep=None,
                  begin_missed=True, learned=False, backoff=False, by_pointer=False, agreed_first=False, deepest=False,
                  deep_hold_only=False, kinds=False, hold_by_saving=False, door_by=None, return_kind=False,
-                 priced=False, anchors_by=None, sure_runs=False, window=False, twofold=False):
+                 priced=False, anchors_by=None, sure_runs=False, window=False, twofold=False, speak_by_saving=False,
+                 ways_kept=False):
         self.seps, self.point = seps, point
         self.near = near              # by octet, its pool (research/periodic_table.py), or None: octets alike by counts
         self.size = None if near is None else collections.Counter(near)
@@ -103,6 +104,11 @@ class Model:
         self.sure_runs = sure_runs    # a run is heard by how sure the pointing that began it was
         self.window = window          # the echoes pointed from: every one ended within reach, not the last six
         self.twofold = twofold        # two lists pointed from: every return, and the returns that carry information
+        self.speak_by_saving = speak_by_saving   # a way speaks where what it saved passes the price of naming it
+                                                 # (the octets of its run credited: 1 or 3; 0, the gate by count)
+        self.wsave = {}               # (frame, way) -> what the octets it pointed to cost the plain knowers
+        self.ways_kept = ways_kept    # a way founded by count is kept while what it saved, heard among the rest, is not
+        self.wkeep = {}               # below the price of naming it: (frame, way) -> what it saved while speaking
         self.pechoes = []
         self.elen = {}                # where an echo began -> (its source, its length), for those ended lately
         self.cost = []                # (log2 of how far back it lies); the echo on trial: [where it began, its source,
@@ -260,12 +266,13 @@ class Model:
                     continue
                 ways = self.ways[f]
                 best = {}                               # one say for each place pointed to: its best-counted way
+                bestk = {}
                 for key in list(sp):
                     hcount = ways[key]
                     tr = self.standings(f, key)
                     if tr < hcount:
                         tr = hcount
-                    if hcount * 8 < tr:
+                    if not self.pays(f, key, hcount, tr):
                         sp.pop(key, None)
                         continue
                     at = self.pointed(key, t, live, f)
@@ -277,6 +284,7 @@ class Model:
                     g = key[0] in ("gm", "ge")
                     if best.get((at, g), 0.0) < r:
                         best[(at, g)] = r
+                        bestk[(at, g)] = (f, key)
                 for (at, g), r in best.items():         # its own rate here, times what the door gives such pointing
                     dk = ("point", int(r * 8), g)
                     if self.door_by == "kind":          # ... learned within the kind held
@@ -284,11 +292,11 @@ class Model:
                     elif self.door_by == "frame":       # ... learned at this frame
                         dk = dk + (f,)
                     tgt = S[at]
-                    points.append((dk, r, 1.0 if tgt == b else 0.0))
+                    points.append((dk, r, 1.0 if tgt == b else 0.0, bestk[(at, g)]))
                     alike = self.near is not None and self.near[tgt] == self.near[b]
                     if self.near is not None:           # and, apart, any octet of the pointed octet's pool
                         c = self.near[tgt]
-                        points.append((("pnear", int(r * 8)), r, 1.0 / self.size[c] if alike else 0.0))
+                        points.append((("pnear", int(r * 8)), r, 1.0 / self.size[c] if alike else 0.0, None))
                     if tgt == b or alike:
                         starts.append(at + 1)
                         begun[at + 1] = max(begun.get(at + 1, 0), int(r * 8))
@@ -309,7 +317,7 @@ class Model:
                         says.append((dn, self.rate(dn), 1.0 / self.size[c] if self.near[b] == c else 0.0))
         kb = (0, len(says))
         r0 = self.rate(kb)
-        pts = [(dk, 2.0 * self.rate(dk) * r, own) for dk, r, own in points]
+        pts = [(dk, 2.0 * self.rate(dk) * r, own) for dk, r, own, _ in points]
         total = r0 + sum(r for _, r, _ in says) + sum(w for _, w, _ in pts)
         g = self.U[b] / self.tot
         p = (r0 * g + sum(r * own for _, r, own in says) + sum(w * own for _, w, own in pts)) / total
@@ -337,6 +345,12 @@ class Model:
             for dk, w, own in pts:                      # what pointing of this standing earned, and the times it spoke
                 self.R[dk] = self.R.get(dk, 0.0) + w * own / (total * p)
                 self.N[dk] = self.N.get(dk, 0.0) + 1.0
+            if self.ways_kept:                          # what each way saved here: the share with it over without
+                for (dk, w, own), (_, _, _, wk) in zip(pts, points):
+                    if wk is not None and total > w:
+                        without = (p * total - w * own) / (total - w)
+                        if without > 0:
+                            self.wkeep[wk] = self.wkeep.get(wk, 0.0) + math.log2(p / without)
             for node in path:
                 node[0] += 1
                 node[1][b] = node[1].get(b, 0) + 1
@@ -533,14 +547,14 @@ class Model:
                             pe = [te, q, 3, n3 if by_count else sum(self.cost[te:t]),
                                   self.ways_for(te, q) if learn else None]
                             if learn and anchors_only:  # every return teaches how pointing goes
-                                self.add_ways(pe[4])
+                                self.add_ways(pe[4], pe[0])
                         if by_count:                    # back at least twice as soon as its rarest three octets
                             paid = 2 * (pe[0] - pe[1]) * pe[3] <= t     # come back on the whole
                         else:
                             paid = pe[3] >= math.log2(pe[0] - pe[1])
                         if paid:
                             if learn and not anchors_only:
-                                self.add_ways(pe[4])
+                                self.add_ways(pe[4], pe[0])
                             self.echoes.append(pe[:3])
                             self.trim_echoes(t)
                             self.found(pe[0], pe[1], pe[2], t, log)
@@ -597,15 +611,30 @@ class Model:
             del self.elen[k]
 
     def count_ways(self, te, q, tag=""):
-        self.add_ways(self.ways_for(te, q, tag))
+        self.add_ways(self.ways_for(te, q, tag), te)
 
-    def add_ways(self, pairs):
+    def add_ways(self, pairs, te=None):
         for f, key in pairs:
             ways = self.ways.setdefault(f, {})
             h = ways[key] = ways.get(key, 0) + 1
-            tr = self.standings(f, key)
-            if h >= 2 and h * 8 >= tr:
+            if self.speak_by_saving and te is not None and te < len(self.cost):
+                # what the run it begins returns: its first octet, or its first three, as the plain knowers heard them
+                self.wsave[(f, key)] = self.wsave.get((f, key), 0.0) + sum(self.cost[te:te + self.speak_by_saving])
+            if self.pays(f, key, h, self.standings(f, key)):
                 self.speak.setdefault(f, {})[key] = True
+
+    def pays(self, f, key, h, tr):
+        """Whether a way speaks: counted twice, at an eighth or more of its standings; or, by saving, where what the
+        runs it pointed to returned (their first three octets, as the plain knowers heard them), less what saying them
+        at its rate costs on its right and wrong standings, passes the price of naming it among the ways at its frame."""
+        if not self.speak_by_saving:
+            if self.ways_kept and self.wkeep.get((f, key), 0.0) < -max(1.0, math.log2(len(self.ways[f]))):
+                return False                            # it has cost more than naming it is worth: silent for good
+            return h >= 2 and h * 8 >= tr
+        tr = max(tr, h)
+        r = h / (tr + 1.0)
+        sav = self.wsave.get((f, key), 0.0) + h * math.log2(r) + (tr - h) * math.log2(1.0 - r)
+        return sav >= max(1.0, math.log2(len(self.ways[f])))
 
     def ways_for(self, te, q, tag=""):
         """An echo began at te whose source began at q: count each way it could have been pointed to. Ways learned
@@ -764,7 +793,7 @@ class Model:
             if any(x[0] - x[1] == te - q and x[0] + x[2] >= te for x in self.echoes):
                 continue                             # an exact echo is there already
             if learn:
-                self.add_ways(self.ways_for(te, q, "g"))
+                self.add_ways(self.ways_for(te, q, "g"), te)
             self.gechoes.append([te, q, t - te])
             if len(self.gechoes) > 6:
                 del self.gechoes[0]
@@ -964,14 +993,34 @@ def test_code(arms):
     return streams, probes, ("first", "last")
 
 
-def test_senses(data, kind, changed=False):
-    """Two runs from the senses, a mark, then one of them again. Sight: four rows of a drawn digit, each row's middle
-    sixteen points as four octets of four. Sound: sixteen samples at a spoken digit's loudest place, cut to six bits."""
+def glyph_pool(data, kind):
+    """Runs from the senses, one of each and no two beginning alike. Sight: four rows of a drawn digit, each row's
+    middle sixteen points as four octets of four. Sound: sixteen samples at a spoken digit's loudest place, cut to six
+    bits. Colour: sixteen points of a photograph's middle row (CIFAR-10), two bits of each of red, green and blue."""
     import wave
 
     import numpy as np
 
     import periodic_table as P
+    if kind == "color":
+        import io
+
+        from PIL import Image
+        raw = (Path(data) / "athena-sensory-world-tube/cifar10-test/plain_text/test-00000-of-00001.parquet").read_bytes()
+        sig, end, i, glyphs = b"\x89PNG\r\n\x1a\n", b"IEND\xaeB`\x82", 0, []
+        while len(glyphs) < 6000:                   # the pictures read straight from the file, as the PNGs it holds
+            a = raw.find(sig, i)
+            b = raw.find(end, a) if a >= 0 else -1
+            if b < 0:
+                break
+            i = b + 8
+            try:
+                im = Image.open(io.BytesIO(raw[a:i])).convert("RGB")
+            except Exception:
+                continue
+            px = im.load()
+            glyphs.append(bytes(128 + (px[x, 16][0] >> 6) * 16 + (px[x, 16][1] >> 6) * 4 + (px[x, 16][2] >> 6)
+                                for x in range(8, 24)))
     if kind == "sight":
         ink, _ = P.mnist(Path(data) / "mnist", 6000)
         count = 6000
@@ -992,12 +1041,20 @@ def test_senses(data, kind, changed=False):
             i = int(np.argmax(np.abs(x[:len(x) - 16])))
             return bytes(int(64 + ((v >> 10) + 32)) & 127 | 64 for v in x[i:i + 16])
 
-    glyphs = [glyph(k) for k in range(count)]
+    if kind != "color":
+        glyphs = [glyph(k) for k in range(count)]
     seen, pool = set(), []
     for g in glyphs:                      # one of each, and no two beginning alike
         if g[:3] not in seen:
             seen.add(g[:3])
             pool.append(g)
+    return pool
+
+
+def test_senses(data, kind, changed=False):
+    """Two runs from the senses (glyph_pool), a mark, then one of them again."""
+    pool = glyph_pool(data, kind)
+
     def change(g, o):
         """The run as it returns changed: every third octet moved one step, a point of the drawing turned or a
         sample one level up or down."""
@@ -1007,6 +1064,8 @@ def test_senses(data, kind, changed=False):
                 v = out[j]
                 if kind == "sight":
                     out[j] = 16 + ((v - 16) ^ (1 << ((j + o) % 4)))
+                elif kind == "color":             # one step of one of its colours
+                    out[j] = 128 + ((v - 128) ^ (1 << (2 * ((j + o) % 3))))
                 else:
                     out[j] = v + 1 if ((j + o) % 2 == 0 and v < 127) or v <= 64 else v - 1
         return bytes(out)
@@ -1039,11 +1098,53 @@ def test_senses(data, kind, changed=False):
     return streams, probes, ("first", "last")
 
 
+def test_naming(arms, data, kind="sight"):
+    """Three made names and two drawings set between them, then one drawing asked again: the name set before it, or
+    the name after. The probes use names and drawings never heard."""
+    bg, _, _, _ = background(arms)
+    pool = glyph_pool(data, kind)
+    third = len(pool) // 3
+    taught, fresh = pool[:third], pool[third:2 * third]
+
+    def row(i, salt, glyphs):
+        base = salt * 100019
+        ns = (word(base + 3 * i), word(base + 7 * i + 1), word(base + 11 * i + 2))
+        g1, g2 = glyphs[(2 * i) % len(glyphs)], glyphs[(2 * i + 1) % len(glyphs)]
+        ask = ((i * 37) // 7) % 2
+        p = ns[0] + b":" + g1 + b" " + ns[1] + b":" + g2 + b" " + ns[2] + b". which " + (g1, g2)[ask] + b" -> "
+        return p, ns[ask], ns[ask + 1], ask, ns
+
+    rows = {"first": [], "last": []}
+    for i in range(224):
+        p, fa, la, _, ns = row(i, 2, taught)
+        if len(set(ns)) < 3:
+            continue
+        rows["first"].append(p + fa + b"\n")
+        rows["last"].append(p + la + b"\n")
+    streams = {arm: laid(bg, rows[arm]) for arm in rows}
+    probes, i = [], 0
+    while len(probes) < 32 and i < 5000:
+        p, fa, la, ask, ns = row(i, 11, fresh)
+        i += 1
+        if len(set(ns)) < 3 or any(w in streams["first"] for w in ns):
+            continue
+        probes.append(("the first drawing asked" if ask == 0 else "the second drawing asked", p,
+                       {"first": fa + b"\n", "last": la + b"\n"}))
+    return streams, probes, ("first", "last")
+
+
+def test_world(raw, limit):
+    """A stretch of the world with nothing asked of it, the same in both arms: written Python, or word problems."""
+    raw = raw[:limit]
+    raw = raw[:raw.rfind(b"\n") + 1]
+    return {"first": raw, "last": raw}, [], ("first", "last")
+
+
 def test_mixed(tests):
     """All the tests at once: each arm's streams cut into 64 pieces at their own ends of line (or of record), and
     laid in turn into one stream, so that one learner hears text, code, drawings and voices together and is asked
     every test's probes."""
-    ends = {"lines": b"\n", "two": b"\n", "code": b"\n"}
+    ends = {"lines": b"\n", "two": b"\n", "code": b"\n", "naming": b"\n", "python": b"\n", "words": b"\n"}
     streams, probes = {}, []
     for arm in ("first", "last"):
         pieces = []
@@ -1105,15 +1206,16 @@ def run(job):
               by_pointer=mode == 15,
               agreed_first=mode in (16, 17) or mode >= 19, deepest=mode in (17, 18, 19),
               deep_hold_only=mode == 19,
-              kinds=mode in (20, 21, 23, 24, 25, 26, 28) or 30 <= mode <= 39, hold_by_saving=mode >= 21,
+              kinds=mode in (20, 21, 23, 24, 25, 26, 28, 41, 42, 43) or 30 <= mode <= 39, hold_by_saving=mode >= 21,
               door_by={23: "kind", 24: "frame", 25: "frame", 26: "frame", 28: "frame", 30: "frame", 31: "frame",
                        32: "frame", 33: "frame", 34: "frame", 35: "frame", 36: "frame", 37: "frame", 38: "frame",
-                       39: "frame"}.get(mode),
+                       39: "frame", 41: "frame", 42: "frame", 43: "frame"}.get(mode),
               return_kind=mode == 25,
               priced={26: True, 27: True, 28: "anchors", 29: "anchors", 30: "count", 31: "count-anchors",
-                      39: True, 40: True}.get(mode, False),
+                      39: True, 40: True, 41: True, 42: True, 43: True}.get(mode, False),
               anchors_by={32: "both", 33: "only", 34: "sure", 35: "only", 36: "sure", 38: "sure"}.get(mode),
-              sure_runs=mode in (35, 36, 38), window=mode in (37, 38), twofold=mode in (39, 40))
+              sure_runs=mode in (35, 36, 38), window=mode in (37, 38), twofold=mode in (39, 40, 41, 42, 43),
+              speak_by_saving={41: 1, 43: 3}.get(mode, 0), ways_kept=mode == 42)
     for b in raw:
         m.step(b, True)
     rows = []
@@ -1150,6 +1252,8 @@ def main():
     ap.add_argument("--modes", default="", help="the hearings to run, by number, in place of those the flags give")
     ap.add_argument("--mixed", action="store_true", help="the chosen tests laid into one stream for each arm")
     ap.add_argument("--frames", type=int, default=FRAMES, help="the longest frame a way of pointing is counted at")
+    ap.add_argument("--wide", action="store_true", help="with --data, the wider kinds: naming, colour, and in the "
+                    "mixed stream written Python and word problems with nothing asked of them")
     ap.add_argument("--primed", action="store_true", help="with --mixed, each question heard after the last three "
                     "lines taught of its own stream")
     args = ap.parse_args()
@@ -1160,6 +1264,15 @@ def main():
         tests["sound"] = test_senses(args.data, "sound")
         tests["sight-changed"] = test_senses(args.data, "sight", changed=True)
         tests["sound-changed"] = test_senses(args.data, "sound", changed=True)
+    if args.data and args.wide:                 # wider kinds: names set beside drawings, photographs, and the world
+        tests["naming"] = test_naming(args.arms, args.data)
+        tests["color"] = test_senses(args.data, "color")
+        tests["color-changed"] = test_senses(args.data, "color", changed=True)
+        if args.mixed:
+            tests["python"] = test_world((args.data / "python-codes-25k/passage/TRAIN.txt").read_bytes(), 1 << 18)
+            words = b"".join((json.loads(ln)["question"] + "\n" + json.loads(ln)["answer"] + "\n").encode()
+                             for ln in (args.data / "gsm8k-test/test.jsonl").read_text().splitlines() if ln.strip())
+            tests["words"] = test_world(words, 1 << 18)
     if args.only:
         tests = {k: v for k, v in tests.items() if k in args.only.split(",")}
     if args.mixed:
@@ -1212,7 +1325,11 @@ def main():
                  37: "with, held where holding has saved, the door's pointing by frame, echoes pointed from within reach",
                  38: "with, held where holding has saved, the door's pointing by frame, echoes within reach, runs by pointing",
                  39: "with, held where holding has saved, the door's pointing by frame, anchors twofold",
-                 40: "with, held where holding has saved, anchors twofold"}
+                 40: "with, held where holding has saved, anchors twofold",
+                 41: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways speak by saving",
+                 42: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving",
+                 43: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways speak by saving "
+                     "three octets"}
         rep.append(f"\n## {name}\n\nSeparators found: {bytes(a['seps'])!r}. Bits an octet " +
                    "; ".join(f"{label[md]} pointing: first-arm {by[(name, 'first', md)]['bits']:.3f}, last-arm "
                              f"{by[(name, 'last', md)]['bits']:.3f}" for md in modes) + ". " +
