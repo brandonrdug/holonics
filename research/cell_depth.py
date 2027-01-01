@@ -195,7 +195,7 @@ def economy(x, cap=None, shared=False, turnover=False, chain=False, shift=0, sec
 
 
 def turning(x, cap=16, found_bits=None, found_shift=0, weigh=None, first=6, budget=None, policy="saving",
-            clock=None, horizon=None, budget_shift=None, gaps=False, memory=None):
+            clock=None, horizon=None, budget_shift=None, gaps=False, memory=None, snap=False, state=False):
     """The economy with dissolution. A candidate keeps its counts and is founded when what it would have saved
     passes `found_bits` bits (or the price, shifted down by `found_shift` places, when that is None).
 
@@ -223,6 +223,10 @@ def turning(x, cap=16, found_bits=None, found_shift=0, weigh=None, first=6, budg
     what its whole counts saved over what those fresh counts alone would have. A cell whose memory is above
     `memory` bits is not dissolved for silence: what it remembers still holds when it returns.
 
+    snap: at half the stream, note each cell's silence; at the end, say by that silence (as a share of the octets
+    heard then) how many cells were heard again before the stream doubled, and what they saved after.
+    state: also return what is needed to write from the economy as it stands at the end.
+
     budget: a probe only. Past that many cells, the cells with nothing beneath them that saved least since the
     last sweep (policy "saving"), or were heard longest ago (policy "stale"), are dissolved down to the budget."""
     n = len(x)
@@ -246,8 +250,12 @@ def turning(x, cap=16, found_bits=None, found_shift=0, weigh=None, first=6, budg
     kept_law = 0
     if budget_shift is not None:
         policy = "stale"
+    half = n // 2
+    snapped = None
     for t in range(1, n):
         b = x[t]
+        if snap and t == half:
+            snapped = {c: (nd_[5], nd_[12]) for c, nd_ in nodes.items()}
         if budget_shift is not None:
             budget = max(64, t >> budget_shift)
         path = []
@@ -297,6 +305,7 @@ def turning(x, cap=16, found_bits=None, found_shift=0, weigh=None, first=6, budg
                 without = (p * total - r * own) / (total - r)
                 e = log2(p / without)
                 node[3] += e
+                node[12] += e
                 if gaps:
                     gap = t - node[5]
                     k = 1
@@ -343,7 +352,7 @@ def turning(x, cap=16, found_bits=None, found_shift=0, weigh=None, first=6, budg
             need = found_bits if found_bits is not None else (t.bit_length() >> found_shift)
             if ent[2] > need:
                 ctx = x[t - nd:t]
-                nodes[ctx] = [ent[0], ent[1], {}, 0.0, 0, t, t, ent[3], None, 0, 0.0, 0]
+                nodes[ctx] = [ent[0], ent[1], {}, 0.0, 0, t, t, ent[3], None, 0, 0.0, 0, 0.0]
                 del cands[key]
                 if path:
                     path[-1][4] += 1
@@ -449,6 +458,26 @@ def turning(x, cap=16, found_bits=None, found_shift=0, weigh=None, first=6, budg
         out["returned_full"] = mem_full
         out["returned_fresh"] = mem_fresh
         out["spared"] = kept_law
+    if snapped is not None:
+        cells = [0] * 8
+        again = [0] * 8
+        after = [0.0] * 8
+        for c, (last, sav) in snapped.items():
+            nd_ = nodes.get(c)
+            sil = half - last
+            k = 1
+            while k < 7 and sil <= (half >> k):
+                k += 1
+            cells[k] += 1
+            if nd_ is not None:
+                if nd_[5] > half:
+                    again[k] += 1
+                after[k] += nd_[12] - sav
+        new = [nd_[12] for c, nd_ in nodes.items() if c not in snapped]
+        out["snap"] = {"cells": cells[1:], "again": again[1:], "after": after[1:], "new_cells": len(new),
+                       "new_saving": sum(new)}
+    if state:
+        return out, (nodes, R, N, U, tot, cap)
     return out
 
 
@@ -536,6 +565,130 @@ def one_turn(job):
         for pol in ("saving", "stale"):
             out["budget"][f"{B} {pol}"] = turning(raw, found_bits=1.0, budget=B, policy=pol)
     return out
+
+
+PHI = 0.6180339887498949
+
+
+def write(x, st, length=8192, lead=64):
+    """Write from the economy as it stands, with nothing learned while writing. The octet written is the one at
+    the point ((i + 1)^2 x 0.618...) mod 1 of the share dealt, the octets taken in order: a fixed sequence, no
+    draw and no seed."""
+    nodes, R, N, U, tot, cap = st
+    out = bytearray(x[-lead:])
+    for i in range(length):
+        t = len(out)
+        says = []
+        total = 0.0
+        d = 1
+        while d <= cap and d <= t:
+            node = nodes.get(bytes(out[t - d:t]))
+            if node is None:
+                break
+            nn = node[0]
+            if nn:
+                key = (d, nn.bit_length())
+                r = (R.get(key, 0.0) + 1.0) / (N.get(key, 0.0) + 2.0)
+                says.append((r / nn, node[1]))
+                total += r
+            d += 1
+        kb = (0, len(says))
+        r0 = (R.get(kb, 0.0) + 1.0) / (N.get(kb, 0.0) + 2.0)
+        total += r0
+        w0 = r0 / tot
+        p = [w0 * u for u in U]
+        for w, succ in says:
+            for b, c in succ.items():
+                p[b] += w * c
+        point = (((i + 1) * (i + 1) * PHI) % 1.0) * total
+        acc = 0.0
+        pick = 255
+        for b in range(256):
+            acc += p[b]
+            if acc >= point:
+                pick = b
+                break
+        out.append(pick)
+    return bytes(out[lead:])
+
+
+def written(x, w, grams, vocab):
+    """Readings of a write: words that were heard, octets inside a verbatim copy of 24 or more, octets inside a
+    repeat of the last 16 within the last 256 written."""
+    toks = w.split()
+    real = sum(1 for tk in toks if tk in vocab) / max(1, len(toks))
+    kinds = len(set(toks)) / max(1, len(toks))
+    cov = bytearray(len(w))
+    for i in range(len(w) - 23):
+        if w[i:i + 24] in grams:
+            cov[i:i + 24] = b"\x01" * 24
+    loop = 0
+    for i in range(32, len(w) - 15):
+        if w.find(w[i:i + 16], max(0, i - 256), i + 15) != -1:
+            loop += 1
+    return {"real": real, "kinds": kinds, "copied": sum(cov) / len(w), "looped": loop / max(1, len(w) - 47),
+            "words": len(toks)}
+
+
+RATES = (("kept, at one bit", {"found_bits": 1.0}), ("kept, at the price", {}),
+         ("ratio a half", {"found_bits": 1.0, "horizon": 1}), ("a quarter", {"found_bits": 1.0, "horizon": 2}),
+         ("an eighth", {"found_bits": 1.0, "horizon": 3}), ("a 16th", {"found_bits": 1.0, "horizon": 4}),
+         ("a 32nd", {"found_bits": 1.0, "horizon": 5}), ("a 64th", {"found_bits": 1.0, "horizon": 6}))
+
+
+def one_rate(job):
+    name, raw = job
+    out = {"name": name, "n": len(raw), "write": {}, "sample": {}}
+    grams = {raw[i:i + 24] for i in range(len(raw) - 23)}
+    vocab = set(raw.split())
+    for label, kw in RATES:
+        res, st = turning(raw, state=True, snap=(label == "kept, at one bit"), **kw)
+        w = write(raw, st)
+        res["written"] = written(raw, w, grams, vocab)
+        out["write"][label] = res
+        out["sample"][label] = w[:240].decode("utf-8", "replace")
+    return out
+
+
+def rate_report(args, S, names):
+    with Pool(args.jobs) as pool:
+        res = pool.map(one_rate, [(nm, S[nm]) for nm in names])
+    rep = [f"# A rate for the growth of cells, read on something other than code length\n\nStreams of at most "
+           f"{args.octets} octets."]
+    rep.append("\n## Is a silent cell heard again before the stream doubles?\n\nCells founded at one bit saved and "
+               "kept. At half the stream each cell's silence is noted, as a share of the octets heard then. By that "
+               "silence: the cells, the share of them heard again in the second half, and what each saved there on "
+               "the mean (bits). Last, the cells founded in the second half and what each saved.\n\n| Stream | "
+               "Silent more than a half | a quarter | an eighth | a 16th | a 32nd | a 64th | less | Founded in the "
+               "second half |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    for r in res:
+        sn = r["write"]["kept, at one bit"]["snap"]
+        cells = []
+        for i in range(7):
+            c = sn["cells"][i]
+            cells.append(f"{c} ; {sn['again'][i] / c:.2f} ; {sn['after'][i] / c:.1f}" if c else "-")
+        rep.append(f"| {r['name']} | " + " | ".join(cells) +
+                   f" | {sn['new_cells']} ; {sn['new_saving'] / max(1, sn['new_cells']):.1f} |")
+    rep.append("\n## What it writes at each rate\n\n8192 octets written from the economy as it stands at the end, "
+               "after the last 64 octets heard, nothing learned while writing. Mean cells alive ; bits an octet "
+               "while hearing ; then of the write: words that were heard, octets inside a verbatim copy of 24 or "
+               "more, octets inside a repeat.\n\n| Stream | " + " | ".join(lb[0].upper() + lb[1:] for lb, _ in RATES) +
+               " |\n| --- |" + " --- |" * len(RATES))
+    for r in res:
+        cells = []
+        for lb, _ in RATES:
+            e = r["write"][lb]
+            wv = e["written"]
+            cells.append(f"{e['mean_cells']:.0f} ; {e['bits']:.3f} ; {wv['real']:.2f} ; {wv['copied']:.2f} ; "
+                         f"{wv['looped']:.2f}")
+        rep.append(f"| {r['name']} | " + " | ".join(cells) + " |")
+    rep.append("\n## The first 240 octets written\n")
+    for r in res:
+        for lb in ("kept, at one bit", "an eighth", "a 64th"):
+            rep.append(f"**{r['name']}, {lb}:** `{r['sample'][lb]!r}`\n")
+    (args.out / "rate.md").write_text("\n".join(rep) + "\n", encoding="utf-8")
+    (args.out / "rate.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    print("\n".join(rep))
 
 
 HORIZON = (1, 2, 3, 4, 5, 6, 7)
@@ -697,6 +850,7 @@ def main():
     ap.add_argument("--dissolve", action="store_true", help="only: dissolution")
     ap.add_argument("--horizon", action="store_true", help="only: dissolution by one ratio")
     ap.add_argument("--why", action="store_true", help="only: why the rules without a cap lose where they lose")
+    ap.add_argument("--rate", action="store_true", help="only: a rate for the growth of cells, not by code length")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     S = P.streams(args.data, args.octets)
@@ -712,6 +866,9 @@ def main():
         return
     if args.why:
         why_report(args, S, names)
+        return
+    if args.rate:
+        rate_report(args, S, names)
         return
     with Pool(args.jobs) as pool:
         res = pool.map(one, [(nm, S[nm]) for nm in names])

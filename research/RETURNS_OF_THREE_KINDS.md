@@ -421,3 +421,46 @@ cells grow with the stream cannot close it at an equal mean, whatever it selects
 counts have saved more than its fresh counts is shorter than the plain ratio by at most 0.7% on speech and
 mathematics, level on prose and longer on the code streams. A dearer founding with the gentlest ratio returns to
 the curve of cells founded dear and kept on speech and does not pass it.
+
+## 14. A rate read on turnover and on what is written
+
+`cell_depth.py --rate`, one mebibyte. Code length cannot set how freely cells are dissolved: more cells always
+shorten the code. Two other readings.
+
+**Is a silent cell heard again before the stream doubles?** Cells founded at one bit saved and kept. At half the
+stream each cell's silence is noted as a share of the octets heard; the share of those cells heard again in the
+second half, and (in brackets) the bits each saved there on the mean.
+
+| Stream | Silent more than a half | A quarter to a half | An eighth to a quarter | A 16th to an eighth | Cells founded in the second half |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| speech | 0.58 (0.7) | 0.82 (1.0) | 0.91 (1.2) | 0.94 (1.5) | (0.5) |
+| prose | 0.43 (0.8) | 0.55 (1.0) | 0.80 (1.6) | 0.75 (2.8) | (1.2) |
+| mathematics | 0.57 (0.9) | 0.75 (1.2) | 0.85 (1.2) | 0.90 (1.5) | (0.8) |
+| Python | 0.44 (0.8) | 0.65 (1.3) | 0.72 (1.3) | 0.82 (1.5) | (1.3) |
+| C | 0.41 (0.6) | 0.46 (0.8) | 0.70 (1.1) | 0.85 (1.5) | (1.4) |
+| Lean | 0.30 (0.5) | 0.43 (0.7) | 0.59 (0.9) | 0.57 (0.8) | (1.7) |
+
+The rule this gives needs no number beyond a half and a doubling: a cell is dissolved at the silence past which
+cells have been less likely than not to be heard again before the stream doubled. On these streams that is never
+for speech and mathematics, a half of the stream for prose and Python, and a quarter for C and Lean. The second
+reading in the table agrees in order and is stricter on code: a silent cell is worth keeping while cells of its
+silence have saved at least what a newly founded cell saves (C past an eighth, Lean past a 16th).
+
+**What it writes.** 8192 octets written from the economy as it stands at the end, after the last 64 octets heard,
+nothing learned while writing; the octet written is the one at the point `((i + 1)^2 × 0.618…) mod 1` of the share
+dealt, a fixed sequence with no draw and no seed. Share of written words that were heard:
+
+| Stream | Kept, at one bit | Kept, at the price | Ratio a half | A quarter | An eighth | A 16th | A 64th |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| speech | 0.56 | 0.48 | 0.55 | 0.53 | 0.53 | 0.51 | 0.45 |
+| prose | 0.40 | 0.35 | 0.43 | 0.35 | 0.35 | 0.32 | 0.27 |
+| mathematics | 0.60 | 0.47 | 0.57 | 0.56 | 0.54 | 0.47 | 0.42 |
+| Python | 0.50 | 0.43 | 0.51 | 0.48 | 0.46 | 0.40 | 0.37 |
+| C | 0.66 | 0.59 | 0.64 | 0.63 | 0.60 | 0.57 | 0.58 |
+| Lean | 0.68 | 0.59 | 0.66 | 0.64 | 0.62 | 0.58 | 0.47 |
+
+No more than 6% of any write lies inside a verbatim copy of 24 octets or more, and 1% inside a repeat. What is
+written agrees with the code length: more cells write more words, a ratio of a half is within 0.03 of keeping
+everything, and cells founded dear and kept write worst of the economies with many cells. It does not set a rate
+of its own. Speech, kept at one bit, begins: `PLERE GO TOWHE DID HE WOOF OTHIS I WAS TREMBLINKS THAN BY HOUSTACHER
+HER HER BEDROOPETT I WASSIS OF PASSING THE RUN DOWN`.
