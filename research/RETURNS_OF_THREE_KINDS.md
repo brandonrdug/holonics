@@ -680,13 +680,13 @@ count. Crossed effect ; right way round ; bits an octet, beside exact pointing a
 
 | Test | Exact pointing | Held, misses fewer than half | Held where holding has come true |
 | --- | --- | --- | --- |
-| lines, new pairs (32) | +2.76 ; 32 ; 0.351 | +3.09 ; 32 ; 0.368 | +3.02 ; 32 ; 0.349 |
-| two gifts (64) | +2.70 ; 64 ; 0.434 | +2.66 ; 63 ; 0.449 | +2.69 ; 64 ; 0.430 |
-| code (32) | +11.11 ; 32 ; 0.492 | +9.51 ; 32 ; 0.506 | +11.24 ; 32 ; 0.489 |
-| sight, as heard (32) | +24.28 ; 32 ; 2.588 | +20.60 ; 30 ; 2.645 | +23.10 ; 32 ; 2.598 |
-| sound, as heard (32) | +38.66 ; 32 ; 3.423 | +36.25 ; 32 ; 3.474 | +38.70 ; 32 ; 3.437 |
-| sight, returned changed (32) | +0.31 ; 16 ; 3.006 | +13.14 ; 32 ; 2.961 | +5.74 ; 30 ; 2.966 |
-| sound, returned changed (32) | +0.14 ; 18 ; 3.897 | +18.95 ; 32 ; 3.718 | +10.64 ; 32 ; 3.773 |
+| lines, new pairs (32) | +2.79 ; 32 ; 0.351 | +3.07 ; 32 ; 0.368 | +3.02 ; 32 ; 0.349 |
+| two gifts (64) | +2.70 ; 64 ; 0.434 | +2.65 ; 64 ; 0.449 | +2.69 ; 64 ; 0.430 |
+| code (32) | +11.09 ; 32 ; 0.492 | +9.54 ; 32 ; 0.506 | +11.24 ; 32 ; 0.489 |
+| sight, as heard (32) | +24.28 ; 32 ; 2.588 | +20.63 ; 30 ; 2.645 | +23.10 ; 32 ; 2.598 |
+| sound, as heard (32) | +38.66 ; 32 ; 3.423 | +36.26 ; 32 ; 3.474 | +38.70 ; 32 ; 3.437 |
+| sight, returned changed (32) | +0.31 ; 16 ; 3.006 | +12.86 ; 32 ; 2.961 | +5.74 ; 30 ; 2.966 |
+| sound, returned changed (32) | +0.14 ; 18 ; 3.897 | +19.00 ; 32 ; 3.718 | +10.64 ; 32 ; 3.773 |
 
 With founding by saving and tolerance by count every test is crossed the right way (sight returned changed in 30 of
 32) and the code length on text, two gifts and code is at or below that of exact pointing alone: the cost of section
