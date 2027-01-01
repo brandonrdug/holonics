@@ -580,7 +580,7 @@ In the lines, in code and in the senses every probe, or all but two, is crossed 
 drawings and voices never heard. With two gifts in a line the crossed effect is well above nought on the mean and
 about half the probes are crossed the right way: the frame where that question ends is shared with 61 lines of the
 background that answer another way, and their pointing is heard too. With each way heard at its own rate alone, 22
-of 30 are right, at half as much code length again on text. The code test's made names let a plain knower show an
-effect in one of its two groups; the crossed effect with pointing is three to five bits above it.
+of 30 are right, at a third to a half more code length on text. The code test's made names let a plain knower show an
+effect in one of its two groups; the crossed effect with pointing is four to six bits above it.
 
 An echo here is exact. Drawings and voices that return changed, and not octet for octet, are not tested.
