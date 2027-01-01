@@ -75,7 +75,7 @@ KIND_SEED = 64                          # the last octets from which a new kind 
 class Model:
     def __init__(self, seps, point=True, near=None, gap=False, hold=None, span=False, saving=False, keep=None,
                  begin_missed=True, learned=False, backoff=False, by_pointer=False, agreed_first=False, deepest=False,
-                 deep_hold_only=False, kinds=False):
+                 deep_hold_only=False, kinds=False, hold_by_saving=False):
         self.seps, self.point = seps, point
         self.near = near              # by octet, its pool (research/periodic_table.py), or None: octets alike by counts
         self.size = None if near is None else collections.Counter(near)
@@ -89,6 +89,7 @@ class Model:
         self.by_pointer = by_pointer  # ... kept by how sure the pointing that began the run was, not where it began
         self.agreed_first = agreed_first   # ... counted only of runs that have agreed at least once
         self.deep_hold_only = deep_hold_only   # ... but every frame speaks: only the record of holding deepens
+        self.hold_by_saving = hold_by_saving   # the record of holding sums what held runs saved, not how often they agreed
         self.kinds_on = kinds         # kinds: classes of stretches founded by the octets they use, one held at a time
         self.kinds = []               # each kind's counts of octets, and their total
         self.kind = None              # the kind held
@@ -242,7 +243,7 @@ class Model:
         g = self.U[b] / self.tot
         p = (r0 * g + sum(r * own for _, r, own in says) + sum(w * own for _, w, own in pts)) / total
         csav = {}
-        if self.keep_by_saving:                         # what each run saved here: the share with it over without it
+        if self.keep_by_saving or self.hold_by_saving:   # what each run saved here: the share with it over without
             for at, i in said:
                 _, r, own = says[i]
                 without = (p * total - r * own) / (total - r)
@@ -311,7 +312,14 @@ class Model:
                     if old is None or old[0] < j + 1:
                         nxt[at + 1] = (j + 1, miss + (S[at] != b), fr, cs2, pk2)
                     continue
-                if self.learned and miss and learn and (j > miss or not self.agreed_first):
+                if self.learned and miss and learn and (j > miss or not self.agreed_first) and self.hold_by_saving:
+                    hk = (fr, min(miss, 3))             # what a held run saved here, summed where it began
+                    rec = self.held.get(hk)
+                    if rec is None:
+                        rec = self.held[hk] = [0.0, 0]
+                    rec[0] += csav.get(at, 0.0)
+                    rec[1] += 1
+                elif self.learned and miss and learn and (j > miss or not self.agreed_first):
                     # a run held through a miss (that has agreed at least once): did it agree again here?
                     for L in ((2, 1, 0) if self.backoff else (2,)):
                         hk = (fr[len(fr) - L:] if L else b"", min(miss, 3))
@@ -515,6 +523,12 @@ class Model:
         return best
 
     def tolerated(self, fr, miss):
+        if self.hold_by_saving:                     # held where held runs begun there have saved at least nothing
+            rec = self.held.get((fr, min(miss, 3)))
+            return rec is None or rec[0] >= 0.0
+        return self.tolerated_by_count(fr, miss)
+
+    def tolerated_by_count(self, fr, miss):
         """Whether runs begun where this one began, held through as many misses, have agreed again at least as often
         as not in what was heard (one agreeing and one not, before anything is heard, so that a run is held and the
         count begins)."""
@@ -881,12 +895,12 @@ def run(job):
                 for x in mem:
                     near[x] = mem[0]
     m = Model(seps, point, near, gap=mode in (3, 4, 5), hold=False if mode in (5, 10, 12) else None,
-              span=mode in (6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20),
-              saving=mode in (7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20),
+              span=mode in (6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22),
+              saving=mode in (7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22),
               keep={7: True, 9: True}.get(mode, False), begin_missed=mode not in (11, 12),
-              learned=mode in (13, 14, 15, 16, 17, 19, 20), backoff=mode == 14, by_pointer=mode == 15,
-              agreed_first=mode in (16, 17, 19, 20), deepest=mode in (17, 18, 19), deep_hold_only=mode == 19,
-              kinds=mode == 20)
+              learned=mode in (13, 14, 15, 16, 17, 19, 20, 21, 22), backoff=mode == 14, by_pointer=mode == 15,
+              agreed_first=mode in (16, 17, 19, 20, 21, 22), deepest=mode in (17, 18, 19), deep_hold_only=mode == 19,
+              kinds=mode in (20, 21), hold_by_saving=mode in (21, 22))
     for b in raw:
         m.step(b, True)
     rows = []
@@ -959,7 +973,9 @@ def main():
                  17: "with, deepening frames, held where holding has come true",
                  18: "with, deepening frames, held while misses are fewer than half",
                  19: "with, every frame speaking, held where holding has come true at the deepest frame",
-                 20: "with, held where holding has come true within the kind held"}
+                 20: "with, held where holding has come true within the kind held",
+                 21: "with, held where holding has saved within the kind held",
+                 22: "with, held where holding has saved"}
         rep.append(f"\n## {name}\n\nSeparators found: {bytes(a['seps'])!r}. Bits an octet " +
                    "; ".join(f"{label[md]} pointing: first-arm {by[(name, 'first', md)]['bits']:.3f}, last-arm "
                              f"{by[(name, 'last', md)]['bits']:.3f}" for md in modes) + ". " +

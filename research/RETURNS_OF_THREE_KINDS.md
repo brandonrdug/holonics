@@ -799,3 +799,33 @@ they are one kind, and in that kind a miss at the start of an answer means a wro
 return in the other: the record holds both and decides neither. And code's question is drowned among lines of its
 own kind. A kind founded by the octets a stretch uses separates what differs in its octets, and nothing else; what a
 return does (come back as heard or changed) is not in the octets of the stretch.
+
+## 23. Holding by what it has saved
+
+Modes 21 and 22. Nothing in a question says whether its answer will come back as heard or changed, so no kind of
+return decided before the answer can be right for both; what differs between kinds is what holding costs and saves.
+The record of holding (sections 19 and 22) now sums what held runs saved where they are heard (the share dealt with
+the run over the share without it), kept where the run began (the two octets before it, with or without the kind
+held), and a run is held through a miss where that sum is at least nought (held where there is no record).
+
+Each test alone (probes crossed the right way round, crossed effect):
+
+| | Lines (32) | Two gifts (64) | Code (32) | Sight returned changed (32) | Sound returned changed (32) | Bits an octet on lines |
+| --- | --- | --- | --- | --- | --- | ---: |
+| tolerance by count (section 19) | 32 (+3.1) | 64 (+2.7) | 32 (+11.2) | 31 (+8.0) | 31 (+10.8) | 0.351 |
+| held where holding has saved | 32 (+3.0) | 64 (+2.7) | 32 (+10.9) | 32 (+11.8) | 32 (+20.1) | 0.348 |
+
+The one stream of section 20:
+
+| | Lines (32) | Two gifts (64) | Code (32) | Sight returned changed (32) | Sound returned changed (32) | Bits an octet |
+| --- | --- | --- | --- | --- | --- | ---: |
+| held while misses are fewer than half | 30 (+1.9) | 61 (+1.7) | 18 (+0.5) | 31 (+22.1) | 32 (+30.4) | 0.389 |
+| tolerance by count, within the kind held | 30 (+2.0) | 62 (+1.8) | 18 (+0.6) | 23 (+5.7) | 30 (+22.6) | 0.379 |
+| held where holding has saved, within the kind held | 30 (+1.9) | 62 (+1.7) | 19 (+0.6) | 24 (+6.7) | 31 (+25.4) | 0.378 |
+| held where holding has saved | 30 (+1.9) | 62 (+1.7) | 18 (+0.6) | 26 (+6.9) | 25 (+5.3) | 0.376 |
+
+Each test alone, holding where it has saved brings back the half of section 19: both changed returns 32 of 32, sound
+with twice the effect, at a code length on text, two gifts and code below that of exact pointing alone (lines 0.348,
+two gifts 0.429, code 0.488). In the one stream it brings sound back within the kind held (31 of 32) at a code length
+below every other rule; drawings returned changed and code still do not come back, for the reasons of sections 21 and
+22, and only holding everywhere brings the drawings back there, at 3% of code length.
