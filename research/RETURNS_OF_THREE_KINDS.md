@@ -1128,3 +1128,41 @@ thing, is found in 15 of 32; growing from 32, in 32 of 32 alone and 28 of 32 in 
 nothing loses two gifts and naming: a way at a middling offset must be counted before the reach can pass it, and until
 it passes the ways beyond it cannot be counted at all. The fixed reach becomes a starting width that widens where the
 ways at its edge come true, as a count's width widens on demand.
+
+## 31. The reach from an anchor derived, and returns crossed backward
+
+Modes 61 and 62, `--reversed`. **The reach derived.** A way may point no farther from its anchor than the anchor's own
+return came from (the distance from the anchor's source to where it came back). No number is left: an anchor whose
+name came back from a few dozen octets reaches a few dozen, one that came back from a line before reaches a line.
+
+| Thirteen kinds, one stream | Two gifts (64) | Code (32) | Changed returns (three kinds, 32 each) | Far gifts (64) | First gift's receiver, last arm (32) | Bits an octet |
+| --- | --- | --- | --- | --- | --- | ---: |
+| reach fixed at 32 (section 30) | 62 (+3.0) | 32 (+14.4) | 30, 30, 30 | 61 (+2.4) | 16 | 0.695 |
+| reach widening from 32 (section 30) | 62 (+3.0) | 32 (+14.3) | 29, 30, 30 | 62 (+2.9) | 28 | 0.701 |
+| reach as far as the anchor came | 62 (+3.0) | 32 (+14.2) | 29, 29, 29 | 62 (+2.9) | 28 | 0.697 |
+
+Alone it keeps every test (far gifts 64 of 64, the first gift's receiver 32 of 32) at the fixed reach's code length on
+text (lines 0.342, two gifts 0.420, code 0.469, far gifts 0.403).
+
+**Returns crossed backward.** A drawing row, or a sound, comes back back to front (a drawing turned end to end, a
+sound played backward). Nothing could follow it: echoes were found only in the order heard, runs only moved forward,
+and a landmark only said what followed a context. Added: a return crossed backward (the last three octets, read back
+to front, as heard before, then followed down while they go on), a landmark that says what stood before the last
+occurrence of a context, and runs begun by it that move backward, trusted and held apart (their own door, their own
+records of holding, their own account).
+
+| Each test alone | Sight (32) | Sound (32) | Sight reversed (32) | Sound reversed (32) | Bits on sight reversed | on sound reversed |
+| --- | --- | --- | --- | --- | ---: | ---: |
+| nothing crossed | 31 (+26.1) | 32 (+38.0) | 20 (+0.7) | 18 (+0.5) | 2.910 | 4.034 |
+| returns crossed backward | 31 (+26.2) | 32 (+37.2) | 32 (+28.6) | 32 (+20.1) | 2.692 | 3.782 |
+
+| Fifteen kinds, one stream (the thirteen and the two reversed) | Lines (32) | Two gifts (64) | Code (32) | Sight (32) | Sound (32) | Changed returns (32 each) | Naming (32) | Photographs (32) | Far gifts (64) | Sight reversed (32) | Sound reversed (32) | Bits an octet |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: |
+| nothing crossed | 32 (+3.3) | 62 (+3.0) | 32 (+14.4) | 32 (+32.4) | 32 (+49.3) | 32, 30, 30 | 30 (+14.7) | 32 (+44.9) | 62 (+2.9) | 21 (+1.4) | 19 (+1.6) | 0.700 |
+| returns crossed backward | 32 (+3.4) | 62 (+3.0) | 32 (+14.2) | 32 (+34.5) | 32 (+48.3) | 32, 30, 30 | 30 (+14.7) | 32 (+45.1) | 62 (+3.0) | 32 (+44.1) | 31 (+31.2) | 0.710 |
+
+Crossed backward, the reversed drawings and sounds come out the right way round in 32 and 31 of 32 in the fifteen-kind
+stream, and every other test holds; code length is 1.4% higher there, and 1 to 2% alone. (The senses' effects are
+larger in the fifteen-kind stream than in the thirteen: the reversed tests add drawings and sounds to what is heard.) A
+direction, in the bounds of the machine, is which way a path is crossed; here the instrument learns to cross a return
+either way, and learns where each way pays.

@@ -78,7 +78,8 @@ class Model:
                  deep_hold_only=False, kinds=False, hold_by_saving=False, door_by=None, return_kind=False,
                  priced=False, anchors_by=None, sure_runs=False, window=False, twofold=False, speak_by_saving=False,
                  ways_kept=False, copy_by_start=False, knowers_by_kind=False, by_distance=False, horizon=False,
-                 hold_by_agreement=False, hold_backoff=False, hold_levels=False, self_account=False, offreach=False):
+                 hold_by_agreement=False, hold_backoff=False, hold_levels=False, self_account=False, offreach=False,
+                 crossed=False):
         self.seps, self.point = seps, point
         self.near = near              # by octet, its pool (research/periodic_table.py), or None: octets alike by counts
         self.size = None if near is None else collections.Counter(near)
@@ -114,6 +115,10 @@ class Model:
         self.hold_by_agreement = hold_by_agreement   # a held run's record kept also by how often it has agreed
         self.hold_backoff = hold_backoff   # ... read only once counted twice, else the record of where it began
         self.hold_levels = hold_levels     # records at every level, read at the finest counted twice (hlevels)
+        self.crossed = crossed        # returns crossed backward: found, pointed to, and followed down
+        self.becho = None             # the return crossed backward going on: [where it began, its first octet's source,
+        self.bcopies = []             # length]; runs crossed backward: (where the next octet is, followed, missed, where
+                                      # it began, what it has saved)
         self.offreach = offreach      # how far from its anchor a way may point grows from what has come true
         self.oreach = {}              # frame -> {binary places of the offset: ways counted twice there}
         self.self_account = self_account   # a run is also held through a miss while what it has saved, the miss
@@ -176,7 +181,7 @@ class Model:
 
     def standings(self, f, key):
         """The times stood at the frame with something for this way to point from."""
-        if key[0] in ("m", "gm"):
+        if key[0] in ("m", "gm", "rm"):
             return self.tries.get(f, 0)
         if key[0] == "pe":
             return self.tries.get((f, "p", key[1]) + tuple(key[4:]), 0)
@@ -203,6 +208,15 @@ class Model:
 
     def pointed(self, key, t, live, f=None):
         """Where a way of pointing points now, or None."""
+        if key[0] == "rm":                              # what stood before the last occurrence of the context
+            e = self.last.get(key[1])
+            if not e:
+                return None
+            end = e[0] if e[0] < t else e[1]
+            if end is None:
+                return None
+            at = end - len(key[1]) - 1
+            return at if 0 <= at < t else None
         if key[0] in ("a", "ga"):
             te = self.began.get(key[1])
             if te is None or te not in self.elen:
@@ -276,6 +290,8 @@ class Model:
                 says.append((key, self.rate(key), ent[1].get(b, 0) / ent[0]))
         frames = [bytes(S[t - d:]) for d in range(1, FRAMES + 1) if t >= d]
         starts = []
+        bstarts = []
+        bsaid = []
         missed = []
         said = []
         begun = {}                                      # where a run begins -> the eighths of the best pointing there
@@ -329,7 +345,7 @@ class Model:
                     if self.trace is not None:
                         pdetail.append((f, key, hcount, tr, at, S[at]))
                     r = hcount / (tr + 1.0)
-                    g = key[0] in ("gm", "ge")
+                    g = "r" if key[0] == "rm" else key[0] in ("gm", "ge")
                     if best.get((at, g), 0.0) < r:
                         best[(at, g)] = r
                         bestk[(at, g)] = (f, key)
@@ -345,7 +361,10 @@ class Model:
                     if self.near is not None:           # and, apart, any octet of the pointed octet's pool
                         c = self.near[tgt]
                         points.append((("pnear", int(r * 8)), r, 1.0 / self.size[c] if alike else 0.0, None))
-                    if tgt == b or alike:
+                    if g == "r":                        # what stood before a context: a run crossed backward
+                        if tgt == b and at >= 1:
+                            bstarts.append(at - 1)
+                    elif tgt == b or alike:
                         starts.append(at + 1)
                         begun[at + 1] = max(begun.get(at + 1, 0), int(r * 8))
                     elif self.span and self.begin_missed:
@@ -363,6 +382,11 @@ class Model:
                         c = self.near[S[at]]
                         dn = ("cnear", min(j, 8), min(miss, 3), fr if miss else None)
                         says.append((dn, self.rate(dn), 1.0 / self.size[c] if self.near[b] == c else 0.0))
+            for (at, j, miss, fr, cs) in self.bcopies:   # runs crossed backward, trusted apart
+                if 0 <= at < t:
+                    dk = ("bcopy", min(j, 8), min(miss, 3), fr)
+                    says.append((dk, self.rate(dk), 1.0 if S[at] == b else 0.0))
+                    bsaid.append((at, len(says) - 1))
         kb = (0, len(says)) if not self.knowers_by_kind else (0, len(says), self.kind)
         r0 = self.rate(kb)
         pts = [(dk, 2.0 * self.rate(dk) * r, own) for dk, r, own, _ in points]
@@ -377,11 +401,16 @@ class Model:
                                "lives": lives, "pdetail": pdetail,
                                "echoes": [list(e) for e in self.echoes], "copies": list(self.copies)})
         csav = {}
+        bsav = {}
         if self.keep_by_saving or self.hold_by_saving or self.rk_on:   # what each run saved here: with it over without
             for at, i in said:
                 _, r, own = says[i]
                 without = (p * total - r * own) / (total - r)
                 csav[at] = math.log2(p / without) if without > 0 else 0.0
+            for at, i in bsaid:
+                _, r, own = says[i]
+                without = (p * total - r * own) / (total - r)
+                bsav[at] = math.log2(p / without) if without > 0 else 0.0
         if learn:
             self.bits -= math.log2(p)
             self.heard += 1
@@ -527,6 +556,36 @@ class Model:
                                                                                     nxt[a][1], -nxt[a][0]))
                 nxt = {a: nxt[a] for a in keep + rest[:COPIES - len(keep)]}
             self.copies = [(at, j, m, fr, cs, pk, sv) for at, (j, m, fr, cs, pk, sv) in nxt.items()]
+            if self.crossed:                            # runs crossed backward: followed down, held as forward ones
+                bn = {}
+                for (at, j, miss, fr, cs) in self.bcopies:
+                    if not 0 <= at < t:
+                        continue
+                    cs2 = cs + bsav.get(at, 0.0)
+                    if learn and miss and j > miss and self.hold_by_saving:
+                        rec = self.held.setdefault(self.hkey(fr, miss, j - miss), [0.0, 0])
+                        rec[0] += bsav.get(at, 0.0)
+                        rec[1] += 1
+                    if S[at] == b:
+                        m2 = miss
+                    elif self.tolerated(fr, miss + 1, j - miss) or (self.self_account and cs2 > 0.0):
+                        m2 = miss + 1
+                    else:
+                        continue
+                    if 2 * m2 > j + 1 or at < 1:
+                        continue
+                    if at - 1 not in bn or bn[at - 1][0] < j + 1:
+                        bn[at - 1] = (j + 1, m2, fr, cs2)
+                bfresh = []
+                for at in bstarts:
+                    if at not in bn:
+                        bn[at] = (1, 0, ("b", self.begun_at(t)), 0.0)
+                        bfresh.append(at)
+                if len(bn) > COPIES:
+                    keep = bfresh[:COPIES]
+                    rest = sorted((a for a in bn if a not in keep), key=lambda a: (bn[a][1], -bn[a][0]))
+                    bn = {a: bn[a] for a in keep + rest[:COPIES - len(keep)]}
+                self.bcopies = [(a, j, m, fr, cs) for a, (j, m, fr, cs) in bn.items()]
         if b in self.seps:
             if self.cur:
                 w = bytes(self.cur)
@@ -643,11 +702,40 @@ class Model:
                                     del self.pechoes[0]
                                 pe = None
                             self.pend = pe
+            if self.crossed and t >= 4:                 # a return crossed backward: the octets heard lately, read
+                be = self.becho                         # back to front, as heard before
+                if be is not None and be[0] + be[2] == t - 1 and be[1] - be[2] >= 0 and S[t - 1] == S[be[1] - be[2]]:
+                    self.becho = [be[0], be[1], be[2] + 1]
+                else:
+                    qr = self.tri.get(bytes(S[t - 3:t][::-1]))
+                    if qr is not None and qr + 2 < t - 3:
+                        self.becho = [t - 3, qr + 2, 3]
+                        if learn:
+                            self.add_ways(self.rways(t - 3, qr + 2), t - 3)
+                    else:
+                        self.becho = None
         return p
 
-    def off_ok(self, f, off):
+    def rways(self, te, s0):
+        """A return crossed backward began at te, its first octet heard before at s0: the ways it could have been
+        pointed to, what stood before the last occurrence of a short context (one to three octets) beginning at s0 + 1."""
+        S, found = self.S, []
+        for d in range(1, MARKS + 1):
+            if s0 + 1 + d <= te:
+                c = bytes(S[s0 + 1:s0 + 1 + d])
+                e = self.last.get(c)
+                if e is not None:
+                    end = e[0] if e[0] < te else e[1]
+                    if end is not None and end - d == s0 + 1:
+                        found.append(("rm", c))
+        return [(bytes(S[te - d:te]), k) for d in range(1, FRAMES + 1) if te >= d for k in found]
+
+    def off_ok(self, f, off, came=None):
         """Whether a way may point this far from its anchor: within REACH; or, growing, within one binary place beyond
-        the farthest at which ways at this frame have been counted twice."""
+        the farthest at which ways at this frame have been counted twice; or no farther than the anchor's own return
+        came from (the distance from its source to where it came back)."""
+        if self.offreach == "came":
+            return came is not None and abs(off) <= came
         if not self.offreach:
             return -REACH <= off <= REACH
         rec = self.oreach.get(f)
@@ -746,7 +834,7 @@ class Model:
                     for g, ae, aq, aL in self.alive(f, te):
                         for kind, base in (("s", aq), ("e", aq + aL)):
                             off = q - base
-                            if self.off_ok(f, off):
+                            if self.off_ok(f, off, ae - aq):
                                 mine.append((tag + "a", g, kind, off))
                 if self.twofold:
                     plive = [x for x in self.pechoes if x[0] + x[2] <= te and te - (x[0] + x[2]) <= NEAR and x[1] >= hz]
@@ -758,7 +846,7 @@ class Model:
                                 e = grp[-idx]
                                 for kind, base in (("s", e[1]), ("e", e[1] + e[2])):
                                     off = q - base
-                                    if self.off_ok(f, off):
+                                    if self.off_ok(f, off, e[0] - e[1]):
                                         mine.append(("pe", idx, kind, off) + cls)
                 for cls, grp in self.classed(live) if self.anchors_by != "only" else ():
                     for idx in (1, 2):
@@ -766,7 +854,7 @@ class Model:
                             e = grp[-idx]
                             for kind, base in (("s", e[1]), ("e", e[1] + e[2])):
                                 off = q - base
-                                if self.off_ok(f, off):
+                                if self.off_ok(f, off, e[0] - e[1]):
                                     mine.append((tag + "e", idx, kind, off) + cls)
                 out.extend((f, key) for key in mine)
         return out
@@ -935,7 +1023,7 @@ class Model:
         mark = (len(self.S), bytes(self.cur), self.prev_name, [list(e) for e in self.echoes], list(self.copies),
                 [list(e) for e in self.gechoes], [list(c) for c in self.trials],
                 (self.kind, dict(self.kev), bytes(self.recent), dict(self.rcount), self.rk, self.rkev, self.pend,
-                 [list(e) for e in self.pechoes]))
+                 [list(e) for e in self.pechoes], self.becho, list(self.bcopies)))
         self.undo = []
         for b in prompt:
             self.step(b, False)
@@ -944,7 +1032,7 @@ class Model:
             inner = (len(self.S), bytes(self.cur), self.prev_name, [list(e) for e in self.echoes], list(self.copies),
                      [list(e) for e in self.gechoes], [list(c) for c in self.trials],
                      (self.kind, dict(self.kev), bytes(self.recent), dict(self.rcount), self.rk, self.rkev, self.pend,
-                      [list(e) for e in self.pechoes]), len(self.undo))
+                      [list(e) for e in self.pechoes], self.becho, list(self.bcopies)), len(self.undo))
             p = 1.0
             for b in ans:
                 p *= self.step(b, False)
@@ -975,6 +1063,8 @@ class Model:
                 self.pend = mark[7][6]
             if len(mark[7]) > 7:
                 self.pechoes = [list(e) for e in mark[7][7]]
+            if len(mark[7]) > 9:
+                self.becho, self.bcopies = mark[7][8], list(mark[7][9])
 
 
 # ---------------------------------------------------------------- the crossed tests
@@ -1205,8 +1295,9 @@ def glyph_pool(data, kind):
     return pool
 
 
-def test_senses(data, kind, changed=False):
-    """Two runs from the senses (glyph_pool), a mark, then one of them again."""
+def test_senses(data, kind, changed=False, reversed_=False):
+    """Two runs from the senses (glyph_pool), a mark, then one of them again: as heard, changed, or crossed back to
+    front (a drawing turned end to end, a sound played backward)."""
     pool = glyph_pool(data, kind)
 
     def change(g, o):
@@ -1224,7 +1315,7 @@ def test_senses(data, kind, changed=False):
                     out[j] = v + 1 if ((j + o) % 2 == 0 and v < 127) or v <= 64 else v - 1
         return bytes(out)
 
-    back = (lambda g, o: change(g, o)) if changed else (lambda g, o: g)
+    back = (lambda g, o: change(g, o)) if changed else (lambda g, o: g[::-1]) if reversed_ else (lambda g, o: g)
     third = len(pool) // 3
     taught, fresh, bg = pool[:third], pool[third:2 * third], pool[2 * third:]
     rows = {"first": [], "last": []}
@@ -1246,6 +1337,9 @@ def test_senses(data, kind, changed=False):
         if changed:
             probes.append((f"{kind}: runs never heard, returned changed", a + b"\xff" + c + b"\xfe",
                            {"first": change(a, (i + 1) % 3) + b"\xfd", "last": change(c, (i + 1) % 3) + b"\xfd"}))
+        elif reversed_:
+            probes.append((f"{kind}: runs never heard, returned reversed", a + b"\xff" + c + b"\xfe",
+                           {"first": a[::-1] + b"\xfd", "last": c[::-1] + b"\xfd"}))
         else:
             probes.append((f"{kind}: runs never heard", a + b"\xff" + c + b"\xfe",
                            {"first": a + b"\xfd", "last": c + b"\xfd"}))
@@ -1361,24 +1455,25 @@ def run(job):
               by_pointer=mode == 15,
               agreed_first=mode in (16, 17) or mode >= 19, deepest=mode in (17, 18, 19),
               deep_hold_only=mode == 19,
-              kinds=mode in (20, 21, 23, 24, 25, 26, 28) or 30 <= mode <= 39 or 41 <= mode <= 60, hold_by_saving=mode >= 21,
+              kinds=mode in (20, 21, 23, 24, 25, 26, 28) or 30 <= mode <= 39 or 41 <= mode <= 62, hold_by_saving=mode >= 21,
               door_by={23: "kind", 24: "frame", 25: "frame", 26: "frame", 28: "frame", 30: "frame", 31: "frame",
                        32: "frame", 33: "frame", 34: "frame", 35: "frame", 36: "frame", 37: "frame", 38: "frame",
                        39: "frame", 41: "frame", 42: "frame", 43: "frame", 44: "frame", 45: "frame", 46: "frame",
                        47: "frame", 48: "frame", 49: "frame", 50: "frame", 51: "frame", 52: "frame", 53: "frame",
-                       54: "frame", 55: "frame", 56: "frame", 57: "frame", 58: "frame", 59: "frame", 60: "frame"}.get(mode),
+                       54: "frame", 55: "frame", 56: "frame", 57: "frame", 58: "frame", 59: "frame", 60: "frame", 61: "frame", 62: "frame"}.get(mode),
               return_kind=mode == 25,
               priced={26: True, 27: True, 28: "anchors", 29: "anchors", 30: "count", 31: "count-anchors",
                       39: True, 40: True, 41: True, 42: True, 43: True, 44: True, 45: True, 46: True,
                       47: True, 48: True, 49: True, 50: True, 51: True, 52: True, 53: True, 54: True, 55: True,
-                      56: True, 57: True, 58: True, 59: True, 60: True}.get(mode, False),
+                      56: True, 57: True, 58: True, 59: True, 60: True, 61: True, 62: True}.get(mode, False),
               anchors_by={32: "both", 33: "only", 34: "sure", 35: "only", 36: "sure", 38: "sure"}.get(mode),
-              sure_runs=mode in (35, 36, 38), window=mode in (37, 38), twofold=mode in (39, 40) or 41 <= mode <= 60,
-              speak_by_saving={41: 1, 43: 3}.get(mode, 0), ways_kept=mode in (42, 44) or 45 <= mode <= 60,
-              copy_by_start=44 <= mode <= 60,
+              sure_runs=mode in (35, 36, 38), window=mode in (37, 38), twofold=mode in (39, 40) or 41 <= mode <= 62,
+              speak_by_saving={41: 1, 43: 3}.get(mode, 0), ways_kept=mode in (42, 44) or 45 <= mode <= 62,
+              copy_by_start=44 <= mode <= 62,
               knowers_by_kind=mode in (45, 47, 49, 51, 54, 56),
-              by_distance=mode in (46, 47), horizon=mode in (48, 49) or 50 <= mode <= 60,
-              hold_by_agreement=mode in (50, 51, 52, 57), hold_backoff=mode in (52, 57), self_account=mode in (57, 58, 59, 60), offreach={59: True, 60: "from-reach"}.get(mode, False),
+              by_distance=mode in (46, 47), horizon=mode in (48, 49) or 50 <= mode <= 62,
+              hold_by_agreement=mode in (50, 51, 52, 57), hold_backoff=mode in (52, 57), self_account=mode in (57, 58, 59, 60, 61, 62), offreach={59: True, 60: "from-reach", 61: "came", 62: "came"}.get(mode, False),
+              crossed=mode == 62,
               hold_levels={53: True, 54: True, 55: "agreed", 56: "agreed"}.get(mode, False))
     for b in raw:
         m.step(b, True)
@@ -1416,6 +1511,7 @@ def main():
     ap.add_argument("--modes", default="", help="the hearings to run, by number, in place of those the flags give")
     ap.add_argument("--mixed", action="store_true", help="the chosen tests laid into one stream for each arm")
     ap.add_argument("--frames", type=int, default=FRAMES, help="the longest frame a way of pointing is counted at")
+    ap.add_argument("--reversed", action="store_true", help="with --data, drawings and sounds returned back to front")
     ap.add_argument("--far", action="store_true", help="also far gifts: each thing described at length before its "
                     "receiver")
     ap.add_argument("--wide", action="store_true", help="with --data, the wider kinds: naming, colour, and in the "
@@ -1441,6 +1537,9 @@ def main():
             tests["words"] = test_world(words, 1 << 18)
     if args.far:                                # gifts whose receivers lie far past the thing
         tests["far"] = test_far(args.arms)
+    if args.data and args.reversed:             # drawings and sounds returned back to front
+        tests["sight-reversed"] = test_senses(args.data, "sight", reversed_=True)
+        tests["sound-reversed"] = test_senses(args.data, "sound", reversed_=True)
     if args.only:
         tests = {k: v for k, v in tests.items() if k in args.only.split(",")}
     if args.mixed:
@@ -1537,7 +1636,13 @@ def main():
                      "the reach from an anchor growing",
                  60: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
                      "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account, "
-                     "the reach from an anchor growing from REACH"}
+                     "the reach from an anchor growing from REACH",
+                 61: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
+                     "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account, "
+                     "the reach from an anchor as far as it came",
+                 62: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
+                     "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account, "
+                     "the reach from an anchor as far as it came, returns crossed backward"}
         rep.append(f"\n## {name}\n\nSeparators found: {bytes(a['seps'])!r}. Bits an octet " +
                    "; ".join(f"{label[md]} pointing: first-arm {by[(name, 'first', md)]['bits']:.3f}, last-arm "
                              f"{by[(name, 'last', md)]['bits']:.3f}" for md in modes) + ". " +
