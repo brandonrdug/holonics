@@ -647,3 +647,48 @@ two arms.) With agreement
 over a span every test is crossed the right way in 30 to 32 probes of 32 and 64 of 64, and code in 31 of 32; the
 returns that come back changed have the shortest code of any hearing tried. It costs 4% to 6% of code length on text
 and code, and 2% on the returns as heard.
+
+## 19. Founding by saving, and tolerance by count
+
+`binding_marks.py --modes`. Two rules of section 18 were fixed numbers: a source on trial founded when it agreed in
+more places than it missed by two, and a run held through misses while they are fewer than half.
+
+**Founding by saving.** A source on trial is founded when what it would have saved, said at an even share with the
+door (`log2((p + 1)/2p)` where it agrees, `−1` where it misses, `p` the share the door dealt), passes the price of
+naming it among the sources tried at that place, `log2` of their number and at least one bit; it is dropped when it
+has lost as much. **Keeping by saving**, written two ways (a run kept while what it has saved since it began has not
+fallen a bit below nought; released when it falls from its peak by the price of naming one run among those kept), is
+worse than the rule of misses: 0.398 bits an octet on the lines against 0.368. What a run saves on common octets keeps
+wrong runs alive in text.
+
+**Where the cost on text comes from**, with founding by saving (bits an octet on the lines; exact pointing alone
+0.351):
+
+| Runs held through misses | Runs begun on a miss | Lines | Sight returned changed, right way of 32 | Sound returned changed |
+| --- | --- | ---: | ---: | ---: |
+| yes | yes | 0.368 | 32 | 32 |
+| yes | no | 0.365 | 31 | 27 |
+| no | yes | 0.356 | 25 | 29 |
+| no | no | 0.349 | 22 | 25 |
+
+Founding by saving costs nothing on text; holding is the cost and is what the changed returns need.
+
+**Tolerance by count.** A run is held through a miss only where, in what was heard, runs begun at the same place (the
+two octets before it) and held through as many misses have agreed again at the next octet at least as often as not
+(one agreeing and one not before anything is heard, so that the count can begin); a run is begun on a miss by the same
+count. Crossed effect ; right way round ; bits an octet, beside exact pointing and unconditional holding:
+
+| Test | Exact pointing | Held, misses fewer than half | Held where holding has come true |
+| --- | --- | --- | --- |
+| lines, new pairs (32) | +2.76 ; 32 ; 0.351 | +3.09 ; 32 ; 0.368 | +3.02 ; 32 ; 0.349 |
+| two gifts (64) | +2.70 ; 64 ; 0.434 | +2.66 ; 63 ; 0.449 | +2.69 ; 64 ; 0.430 |
+| code (32) | +11.11 ; 32 ; 0.492 | +9.51 ; 32 ; 0.506 | +11.24 ; 32 ; 0.489 |
+| sight, as heard (32) | +24.28 ; 32 ; 2.588 | +20.60 ; 30 ; 2.645 | +23.10 ; 32 ; 2.598 |
+| sound, as heard (32) | +38.66 ; 32 ; 3.423 | +36.25 ; 32 ; 3.474 | +38.70 ; 32 ; 3.437 |
+| sight, returned changed (32) | +0.31 ; 16 ; 3.006 | +13.14 ; 32 ; 2.961 | +5.74 ; 30 ; 2.966 |
+| sound, returned changed (32) | +0.14 ; 18 ; 3.897 | +18.95 ; 32 ; 3.718 | +10.64 ; 32 ; 3.773 |
+
+With founding by saving and tolerance by count every test is crossed the right way (sight returned changed in 30 of
+32) and the code length on text, two gifts and code is at or below that of exact pointing alone: the cost of section
+18 is recovered. What is given up is part of the crossed effect on the changed returns, where holding is learned
+from fewer records than unconditional holding assumes.
