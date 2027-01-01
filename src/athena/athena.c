@@ -375,6 +375,9 @@ void athena_hear_begin(Athena *a, HearSession *hs, const unsigned char *buf, siz
     if (attach_membrane && a->card && a->membrane.chart.levels && !a->membrane.card) membrane_attach_card(&a->membrane, a->card);
     athena_mem_snap_begin(a);
     (void)defer_shape, hs->defer_eye = a->eye && defer_eye, hs->defer_shape = false, hs->seeing = NULL;
+    /* Beside the places the figures raise and lower their own mark of a turn awaiting its successor as they go. The places
+     * must not read it there: what they did would follow how far the figures had come. They read the turn as it stood. */
+    if (a->eye && h->turn_read == &rings->reading) a->turn_was = rings->reading, h->turn_read = &a->turn_was;
     if (!a->eye) rings_in_order(&hs->seen);
     else if (!hs->defer_eye) hs->seeing = aside_begin(a->crew, rings_in_order, &hs->seen);
     hs->t1 = now_ms(a);
@@ -398,6 +401,7 @@ void athena_hear_end(Athena *a, HearSession *hs, size_t bulk, size_t moments, si
     Holarchy *h = &a->h; Rings *rings = &a->rings;
     a->spent = spent, a->counted = counted, a->bulk = bulk, a->moments = moments;
     aside_end(hs->seeing), athena_mem_snap_end(a);
+    if (h->turn_read == &a->turn_was) h->turn_read = &rings->reading; /* the figures are joined: their mark is the turn again */
     for (size_t e = hs->mem_ep0; e < a->membrane.episodes; e++) resonance_record_deposit(&a->h, MILL_ARCH_MEMBRANE);
     if (rings->deferred && !a->dropped && !rings->card_only) rings_restore(rings);
     if (h->n_knowers) memcpy(h->knower, hs->was, h->n_knowers * sizeof *hs->was);

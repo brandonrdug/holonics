@@ -43,6 +43,8 @@ typedef struct Athena {
     Steps st;                 /* where a sum stands, a place each */
     Simplex mouth;            /* the rings' remainder */
     Rings rings;              /* the figures of a turn: sight and sound laid as rasters */
+    bool turn_was;            /* whether a turn awaited its successor when the figures began seeing beside the places: the
+                               * places read this, and not the figures' own mark, until the figures have been joined */
     Registers reg;            /* the binder */
     Bracketing bk;
     Crew *crew;               /* the cores */
