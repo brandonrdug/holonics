@@ -79,7 +79,7 @@ class Model:
                  priced=False, anchors_by=None, sure_runs=False, window=False, twofold=False, speak_by_saving=False,
                  ways_kept=False, copy_by_start=False, knowers_by_kind=False, by_distance=False, horizon=False,
                  hold_by_agreement=False, hold_backoff=False, hold_levels=False, self_account=False, offreach=False,
-                 crossed=False):
+                 crossed=False, no_half=False):
         self.seps, self.point = seps, point
         self.near = near              # by octet, its pool (research/periodic_table.py), or None: octets alike by counts
         self.size = None if near is None else collections.Counter(near)
@@ -116,6 +116,7 @@ class Model:
         self.hold_backoff = hold_backoff   # ... read only once counted twice, else the record of where it began
         self.hold_levels = hold_levels     # records at every level, read at the finest counted twice (hlevels)
         self.crossed = crossed        # returns crossed backward: found, pointed to, and followed down
+        self.no_half = no_half        # a run past half misses is kept while its own account holds it
         self.becho = None             # the return crossed backward going on: [where it began, its first octet's source,
         self.bcopies = []             # length]; runs crossed backward: (where the next octet is, followed, missed, where
                                       # it began, what it has saved)
@@ -531,8 +532,8 @@ class Model:
                     m2 = miss + 1                       # held through a miss, while misses are fewer than half
                 else:
                     continue
-                if 2 * m2 > j + 1:
-                    continue
+                if 2 * m2 > j + 1 and not (self.no_half and self.self_account and cs > 0.0):
+                    continue                            # misses past half, unless its own account still holds it
                 old = nxt.get(at + 1)
                 if old is None or old[0] < j + 1:
                     nxt[at + 1] = (j + 1, m2, fr, cs, pk, sv)
@@ -572,7 +573,7 @@ class Model:
                         m2 = miss + 1
                     else:
                         continue
-                    if 2 * m2 > j + 1 or at < 1:
+                    if (2 * m2 > j + 1 and not (self.no_half and self.self_account and cs2 > 0.0)) or at < 1:
                         continue
                     if at - 1 not in bn or bn[at - 1][0] < j + 1:
                         bn[at - 1] = (j + 1, m2, fr, cs2)
@@ -1305,7 +1306,7 @@ def test_senses(data, kind, changed=False, reversed_=False):
         sample one level up or down."""
         out = bytearray(g)
         for j in range(len(out)):
-            if (j + o) % 3 == 0:
+            if ((j + o) % 3 == 0) if changed != 2 else ((j + o) % 3 != 0):   # heavily: two octets of three
                 v = out[j]
                 if kind == "sight":
                     out[j] = 16 + ((v - 16) ^ (1 << ((j + o) % 4)))
@@ -1335,7 +1336,8 @@ def test_senses(data, kind, changed=False, reversed_=False):
     for i in range(min(32, len(fresh) // 2)):
         a, c = fresh[2 * i], fresh[2 * i + 1]
         if changed:
-            probes.append((f"{kind}: runs never heard, returned changed", a + b"\xff" + c + b"\xfe",
+            probes.append((f"{kind}: runs never heard, returned changed" + (" in two of three" if changed == 2 else ""),
+                           a + b"\xff" + c + b"\xfe",
                            {"first": change(a, (i + 1) % 3) + b"\xfd", "last": change(c, (i + 1) % 3) + b"\xfd"}))
         elif reversed_:
             probes.append((f"{kind}: runs never heard, returned reversed", a + b"\xff" + c + b"\xfe",
@@ -1393,7 +1395,7 @@ def test_mixed(tests):
     laid in turn into one stream, so that one learner hears text, code, drawings and voices together and is asked
     every test's probes."""
     ends = {"lines": b"\n", "two": b"\n", "code": b"\n", "naming": b"\n", "python": b"\n", "words": b"\n",
-            "far": b"\n"}
+            "far": b"\n", "naming-sound": b"\n", "naming-color": b"\n"}
     streams, probes = {}, []
     for arm in ("first", "last"):
         pieces = []
@@ -1455,25 +1457,26 @@ def run(job):
               by_pointer=mode == 15,
               agreed_first=mode in (16, 17) or mode >= 19, deepest=mode in (17, 18, 19),
               deep_hold_only=mode == 19,
-              kinds=mode in (20, 21, 23, 24, 25, 26, 28) or 30 <= mode <= 39 or 41 <= mode <= 62, hold_by_saving=mode >= 21,
+              kinds=mode in (20, 21, 23, 24, 25, 26, 28) or 30 <= mode <= 39 or 41 <= mode <= 63, hold_by_saving=mode >= 21,
               door_by={23: "kind", 24: "frame", 25: "frame", 26: "frame", 28: "frame", 30: "frame", 31: "frame",
                        32: "frame", 33: "frame", 34: "frame", 35: "frame", 36: "frame", 37: "frame", 38: "frame",
                        39: "frame", 41: "frame", 42: "frame", 43: "frame", 44: "frame", 45: "frame", 46: "frame",
                        47: "frame", 48: "frame", 49: "frame", 50: "frame", 51: "frame", 52: "frame", 53: "frame",
-                       54: "frame", 55: "frame", 56: "frame", 57: "frame", 58: "frame", 59: "frame", 60: "frame", 61: "frame", 62: "frame"}.get(mode),
+                       54: "frame", 55: "frame", 56: "frame", 57: "frame", 58: "frame", 59: "frame", 60: "frame", 61: "frame", 62: "frame", 63: "frame"}.get(mode),
               return_kind=mode == 25,
               priced={26: True, 27: True, 28: "anchors", 29: "anchors", 30: "count", 31: "count-anchors",
                       39: True, 40: True, 41: True, 42: True, 43: True, 44: True, 45: True, 46: True,
                       47: True, 48: True, 49: True, 50: True, 51: True, 52: True, 53: True, 54: True, 55: True,
-                      56: True, 57: True, 58: True, 59: True, 60: True, 61: True, 62: True}.get(mode, False),
+                      56: True, 57: True, 58: True, 59: True, 60: True, 61: True, 62: True, 63: True}.get(mode, False),
               anchors_by={32: "both", 33: "only", 34: "sure", 35: "only", 36: "sure", 38: "sure"}.get(mode),
-              sure_runs=mode in (35, 36, 38), window=mode in (37, 38), twofold=mode in (39, 40) or 41 <= mode <= 62,
-              speak_by_saving={41: 1, 43: 3}.get(mode, 0), ways_kept=mode in (42, 44) or 45 <= mode <= 62,
-              copy_by_start=44 <= mode <= 62,
+              sure_runs=mode in (35, 36, 38), window=mode in (37, 38), twofold=mode in (39, 40) or 41 <= mode <= 63,
+              speak_by_saving={41: 1, 43: 3}.get(mode, 0), ways_kept=mode in (42, 44) or 45 <= mode <= 63,
+              copy_by_start=44 <= mode <= 63,
               knowers_by_kind=mode in (45, 47, 49, 51, 54, 56),
-              by_distance=mode in (46, 47), horizon=mode in (48, 49) or 50 <= mode <= 62,
-              hold_by_agreement=mode in (50, 51, 52, 57), hold_backoff=mode in (52, 57), self_account=mode in (57, 58, 59, 60, 61, 62), offreach={59: True, 60: "from-reach", 61: "came", 62: "came"}.get(mode, False),
-              crossed=mode == 62,
+              by_distance=mode in (46, 47), horizon=mode in (48, 49) or 50 <= mode <= 63,
+              hold_by_agreement=mode in (50, 51, 52, 57), hold_backoff=mode in (52, 57), self_account=mode in (57, 58, 59, 60, 61, 62, 63),
+              offreach={59: True, 60: "from-reach", 61: "came", 62: "came", 63: "came"}.get(mode, False),
+              crossed=mode in (62, 63), no_half=mode == 63,
               hold_levels={53: True, 54: True, 55: "agreed", 56: "agreed"}.get(mode, False))
     for b in raw:
         m.step(b, True)
@@ -1511,6 +1514,10 @@ def main():
     ap.add_argument("--modes", default="", help="the hearings to run, by number, in place of those the flags give")
     ap.add_argument("--mixed", action="store_true", help="the chosen tests laid into one stream for each arm")
     ap.add_argument("--frames", type=int, default=FRAMES, help="the longest frame a way of pointing is counted at")
+    ap.add_argument("--senses-named", dest="senses_named", action="store_true", help="with --data, names set "
+                    "beside spoken digits and photographs, asked by the sound or the photograph")
+    ap.add_argument("--heavy", action="store_true", help="with --data, drawings and sounds returned with two octets "
+                    "of three moved one step")
     ap.add_argument("--reversed", action="store_true", help="with --data, drawings and sounds returned back to front")
     ap.add_argument("--far", action="store_true", help="also far gifts: each thing described at length before its "
                     "receiver")
@@ -1537,6 +1544,12 @@ def main():
             tests["words"] = test_world(words, 1 << 18)
     if args.far:                                # gifts whose receivers lie far past the thing
         tests["far"] = test_far(args.arms)
+    if args.data and args.senses_named:         # names set beside sounds and photographs
+        tests["naming-sound"] = test_naming(args.arms, args.data, "sound")
+        tests["naming-color"] = test_naming(args.arms, args.data, "color")
+    if args.data and args.heavy:                # drawings and sounds returned with two octets of three moved
+        tests["sight-changed2"] = test_senses(args.data, "sight", changed=2)
+        tests["sound-changed2"] = test_senses(args.data, "sound", changed=2)
     if args.data and args.reversed:             # drawings and sounds returned back to front
         tests["sight-reversed"] = test_senses(args.data, "sight", reversed_=True)
         tests["sound-reversed"] = test_senses(args.data, "sound", reversed_=True)
@@ -1642,7 +1655,10 @@ def main():
                      "the reach from an anchor as far as it came",
                  62: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
                      "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account, "
-                     "the reach from an anchor as far as it came, returns crossed backward"}
+                     "the reach from an anchor as far as it came, returns crossed backward",
+                 63: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
+                     "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account, "
+                     "the reach from an anchor as far as it came, returns crossed backward, kept past half on its own account"}
         rep.append(f"\n## {name}\n\nSeparators found: {bytes(a['seps'])!r}. Bits an octet " +
                    "; ".join(f"{label[md]} pointing: first-arm {by[(name, 'first', md)]['bits']:.3f}, last-arm "
                              f"{by[(name, 'last', md)]['bits']:.3f}" for md in modes) + ". " +

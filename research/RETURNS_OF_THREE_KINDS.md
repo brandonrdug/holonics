@@ -1166,3 +1166,29 @@ stream, and every other test holds; code length is 1.4% higher there, and 1 to 2
 larger in the fifteen-kind stream than in the thirteen: the reversed tests add drawings and sounds to what is heard.) A
 direction, in the bounds of the machine, is which way a path is crossed; here the instrument learns to cross a return
 either way, and learns where each way pays.
+
+## 32. Nineteen kinds: names beside sounds and photographs, and returns changed in two octets of three
+
+`--senses-named`, `--heavy`, mode 63. **Names beside sounds and photographs:** naming (section 26) with spoken digits
+(sixteen samples, octets in the range of letters) or photographs in place of drawings. **Heavily changed returns:**
+drawings and sounds returned with two octets of every three moved one step.
+
+| Each test alone | Naming by sound (32) | Naming by photograph (32) | Sight changed in two of three (32) | Sound changed in two of three (32) |
+| --- | --- | --- | --- | --- |
+| the reach as far as the anchor came (mode 61) | 31 (+19.6) | 31 (+9.6) | | |
+| the same, returns crossed backward (mode 62) | 31 (+19.5) | 31 (+9.6) | 17 (+0.6) | 14 (-0.3) |
+| the same, a run kept past half misses on its own account (mode 63) | | | 18 (+0.3) | 14 (-0.4) |
+
+Kept past half misses on its own account, the ordinary changed returns lose (sight 31 of 32 at +11.3 from +14.8, sound
+30 at +13.6 from +18.9) and the heavily changed do not come back. The half rule is not what stops them: nothing in them
+comes back three octets alike, and agreement over a span of one octet in three never pays, so no return is found to
+learn a way from. Following what is near but not the same (one step of a point or a level) is a step the instrument
+does not have; it is left open.
+
+| Nineteen kinds, one stream (mode 62) | Lines (32) | Two gifts (64) | Code (32) | Sight (32) | Sound (32) | Sight changed (32) | Sound changed (32) | Naming (32) | Photographs (32) | Photographs changed (32) | Far gifts (64) | Naming by sound (32) | Naming by photograph (32) | Sight reversed (32) | Sound reversed (32) | Sight changed in two of three (32) | Sound changed in two of three (32) | Bits an octet |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: |
+| | 30 (+3.4) | 62 (+3.0) | 32 (+14.8) | 32 (+30.8) | 32 (+48.6) | 30 (+19.3) | 28 (+21.2) | 31 (+17.1) | 32 (+47.5) | 32 (+26.6) | 62 (+2.9) | 31 (+18.9) | 32 (+18.9) | 32 (+43.1) | 31 (+32.1) | 14 (+1.0) | 17 (+0.8) | 0.599 |
+
+With nineteen kinds laid into one stream, every kind the instrument can follow alone comes out the right way round in
+28 or more of its probes (62 of 64 for the two kinds of gifts), words bound to drawings, to voices and to photographs
+among them; the two heavily changed kinds stay at chance, as alone.
