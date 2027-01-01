@@ -490,3 +490,21 @@ the unit before adds 0.2% to 1.2%. Named by its ports the unit before does bette
 streams, by 0.2% to 0.9% of the code length, and with it at the door the spelling adds at most 0.2% more. A unit too rare
 to have a name of its own still says something through its first and last octets, and its spelling says nothing
 until it has been heard again.
+
+**The rule run as it would run** (`cell_depth.py --self`). At each doubling of the octets heard the economy notes
+every cell's silence; at the next it reads which silences were less likely than not to end (a cell dissolved and
+founded again counts as heard), and dissolves at the shortest such silence until the doubling after. Mean cells
+alive ; bits an octet, beside everything kept:
+
+| Stream | Ratios it chose, from 2048 octets on | Setting its own ratio | Everything kept |
+| --- | --- | --- | --- |
+| speech | none at every doubling | 49569 ; 2.209 | 49569 ; 2.209 |
+| prose | none ×3, a half ×2, none ×3, a half | 31580 ; 2.533 | 32878 ; 2.526 |
+| mathematics | none, a half, a quarter, none ×3, a half ×3 | 34567 ; 2.177 | 39985 ; 2.153 |
+| Python | none ×3, an eighth, a half, none ×3, a half | 60111 ; 1.836 | 69747 ; 1.804 |
+| C | a half ×2, none ×4, a quarter, an eighth, none | 29818 ; 1.854 | 60938 ; 1.811 |
+| Lean | none, a half, none ×5, a half, a quarter | 41918 ; 1.837 | 67361 ; 1.821 |
+
+It dissolves nothing on speech. On C and Lean it frees a half and two fifths of the cells for 2.4% and 0.9% of the
+code length, and at that number of cells it is shorter than cells founded dear and kept by 2.7% and 2.8%; on Lean
+it is also shorter than the flat probe. The ratio it chooses moves from one doubling to the next.

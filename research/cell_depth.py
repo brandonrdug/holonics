@@ -195,7 +195,8 @@ def economy(x, cap=None, shared=False, turnover=False, chain=False, shift=0, sec
 
 
 def turning(x, cap=16, found_bits=None, found_shift=0, weigh=None, first=6, budget=None, policy="saving",
-            clock=None, horizon=None, budget_shift=None, gaps=False, memory=None, snap=False, state=False):
+            clock=None, horizon=None, budget_shift=None, gaps=False, memory=None, snap=False, state=False,
+            self_rate=False):
     """The economy with dissolution. A candidate keeps its counts and is founded when what it would have saved
     passes `found_bits` bits (or the price, shifted down by `found_shift` places, when that is None).
 
@@ -222,6 +223,12 @@ def turning(x, cap=16, found_bits=None, found_shift=0, weigh=None, first=6, budg
     the horizon. From its first return it also keeps the counts heard since its last return, and its memory is
     what its whole counts saved over what those fresh counts alone would have. A cell whose memory is above
     `memory` bits is not dissolved for silence: what it remembers still holds when it returns.
+
+    self_rate: the economy sets its own ratio. Each time the octets heard double it notes every cell's silence
+    (more than a half of the octets heard, a quarter to a half, ...). At the next doubling it reads, for each of
+    those silences, the share of cells heard again (a cell dissolved and founded again counts). The ratio for the
+    coming doubling is the shortest silence such that it and every longer one were less likely than not to be
+    heard again; if cells silent for more than a half were as likely as not to return, nothing is dissolved.
 
     snap: at half the stream, note each cell's silence; at the end, say by that silence (as a share of the octets
     heard then) how many cells were heard again before the stream doubled, and what they saved after.
@@ -252,8 +259,50 @@ def turning(x, cap=16, found_bits=None, found_shift=0, weigh=None, first=6, budg
         policy = "stale"
     half = n // 2
     snapped = None
+    mark = 1024
+    noted = None
+    regained = set()
+    own_k = None
+    chosen = []
+    sweep_every = 0
     for t in range(1, n):
         b = x[t]
+        if self_rate and t == mark:
+            if noted is not None:
+                cells_k = [0] * 8
+                again_k = [0] * 8
+                for c, (k, at) in noted.items():
+                    cells_k[k] += 1
+                    nd_ = nodes.get(c)
+                    if (nd_ is not None and nd_[5] > at) or c in regained:
+                        again_k[k] += 1
+                own_k = None
+                for k in range(1, 7):
+                    if cells_k[k] >= 16 and 2 * again_k[k] < cells_k[k]:
+                        own_k = k
+                    else:
+                        break
+                chosen.append(own_k or 0)
+            noted = {}
+            for c, nd_ in nodes.items():
+                sil = t - nd_[5]
+                k = 1
+                while k < 7 and sil <= (t >> k):
+                    k += 1
+                noted[c] = (k, t)
+            regained = set()
+            sweep_every = max(1, t >> ((own_k or 1) + 3))
+            mark *= 2
+        if self_rate and own_k is not None and t % sweep_every == 0:
+            reach = t >> own_k
+            gone = [c for c, nd_ in nodes.items() if nd_[4] == 0 and t - nd_[5] > reach]
+            for c in sorted(gone, key=len, reverse=True):
+                del nodes[c]
+                dissolved += 1
+                if len(c) > 1:
+                    par = nodes.get(c[1:])
+                    if par is not None:
+                        par[4] -= 1
         if snap and t == half:
             snapped = {c: (nd_[5], nd_[12]) for c, nd_ in nodes.items()}
         if budget_shift is not None:
@@ -357,6 +406,8 @@ def turning(x, cap=16, found_bits=None, found_shift=0, weigh=None, first=6, budg
                 if path:
                     path[-1][4] += 1
                 founded += 1
+                if self_rate and noted is not None and ctx in noted:
+                    regained.add(ctx)
                 if ctx in ever:
                     refounded += 1
                 else:
@@ -458,6 +509,8 @@ def turning(x, cap=16, found_bits=None, found_shift=0, weigh=None, first=6, budg
         out["returned_full"] = mem_full
         out["returned_fresh"] = mem_fresh
         out["spared"] = kept_law
+    if self_rate:
+        out["chosen"] = chosen
     if snapped is not None:
         cells = [0] * 8
         again = [0] * 8
@@ -634,6 +687,31 @@ RATES = (("kept, at one bit", {"found_bits": 1.0}), ("kept, at the price", {}),
          ("ratio a half", {"found_bits": 1.0, "horizon": 1}), ("a quarter", {"found_bits": 1.0, "horizon": 2}),
          ("an eighth", {"found_bits": 1.0, "horizon": 3}), ("a 16th", {"found_bits": 1.0, "horizon": 4}),
          ("a 32nd", {"found_bits": 1.0, "horizon": 5}), ("a 64th", {"found_bits": 1.0, "horizon": 6}))
+
+
+def one_self(job):
+    name, raw = job
+    return {"name": name, "self": turning(raw, found_bits=1.0, self_rate=True),
+            "kept": turning(raw, found_bits=1.0)}
+
+
+def self_report(args, S, names):
+    with Pool(args.jobs) as pool:
+        res = pool.map(one_self, [(nm, S[nm]) for nm in names])
+    words = {0: "none", 1: "a half", 2: "a quarter", 3: "an eighth", 4: "a 16th", 5: "a 32nd", 6: "a 64th"}
+    rep = [f"# The economy setting its own ratio\n\nStreams of at most {args.octets} octets. Founded at one bit saved. "
+           "At each doubling of the octets heard the economy reads which silences were less likely than not to end "
+           "before the stream doubled, and dissolves at the shortest such silence until the next doubling.",
+           "\n| Stream | Ratio chosen at each doubling, from 2048 octets on | Mean cells alive ; bits an octet | "
+           "Everything kept | Dissolved | Founded again |\n| --- | --- | --- | --- | ---: | ---: |"]
+    for r in res:
+        e, kp = r["self"], r["kept"]
+        rep.append(f"| {r['name']} | " + ", ".join(words[k] for k in e["chosen"]) +
+                   f" | {e['mean_cells']:.0f} ; {e['bits']:.3f} | {kp['mean_cells']:.0f} ; {kp['bits']:.3f} | "
+                   f"{e['dissolved']} | {e['refounded']} |")
+    (args.out / "self.md").write_text("\n".join(rep) + "\n", encoding="utf-8")
+    (args.out / "self.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    print("\n".join(rep))
 
 
 def one_rate(job):
@@ -851,6 +929,7 @@ def main():
     ap.add_argument("--horizon", action="store_true", help="only: dissolution by one ratio")
     ap.add_argument("--why", action="store_true", help="only: why the rules without a cap lose where they lose")
     ap.add_argument("--rate", action="store_true", help="only: a rate for the growth of cells, not by code length")
+    ap.add_argument("--self", dest="self_", action="store_true", help="only: the economy setting its own ratio")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     S = P.streams(args.data, args.octets)
@@ -869,6 +948,9 @@ def main():
         return
     if args.rate:
         rate_report(args, S, names)
+        return
+    if args.self_:
+        self_report(args, S, names)
         return
     with Pool(args.jobs) as pool:
         res = pool.map(one, [(nm, S[nm]) for nm in names])
