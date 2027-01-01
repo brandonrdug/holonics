@@ -53,8 +53,8 @@ the square of one place.
 **The crossed response is a two-leg volume.** With the rows of `A` as `n` placements and a motion `Z` acting on a
 row, moving one row and summing multiplies `det A` by `tr Z`; moving all rows multiplies it by `det(1 + uZ)`
 (`sum_det_moveLeg`, `det_allLegs`). These are the series' simultaneous Hecke equations in finite form. The crossed
-response of [CrossedReturn](../lean/HolonicsResearch/HNN/CrossedReturn.lean) is the case of two legs; a law of rank
-`n` needs `n`.
+response of a history with an arrangement (the mixed second difference `a − b − c + d`) is the case of two legs; a
+law of rank `n` needs `n`.
 
 **A multiplicity is a count.** `m (m − 1) ⋯ (m − k + 1) ≥ 0` for every `k` exactly when `m` is a natural number
 (`falling_nonneg_all_iff`): every alternating power must have a rank.
