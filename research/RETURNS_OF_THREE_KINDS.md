@@ -153,3 +153,38 @@ steps down, so part of the return is coarseness, and whether such a name predict
 tested.
 
 Read together: below the word the law is in neighbours; above it the law is in what is held across a span.
+
+## 8. A hold over episodes, as an instrument
+
+[`hold_episodes.py`](hold_episodes.py). Each stream is heard once and in order and each octet is priced before it is
+learned. The law is counts of pairs over everything heard. The hold is the same counts since its episode began,
+speaking over the law; its evidence is what it saves against the law alone, and when that sum has fallen from its
+peak by more than the price of naming a cut (the binary places of the octets heard) it is released and the next
+begins from what was heard since the peak. The twin is the same counts over the last `W` octets.
+
+Bits an octet, one mebibyte:
+
+| Stream | The law | Hold, in the law's own way | Hold, heard by count | Best window, heard by count | xz | bzip2 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| speech | 3.370 | 3.716 | 3.349 | 3.345 (4096) | 2.436 | 2.253 |
+| prose | 3.986 | 4.174 | 3.860 | 3.848 (4096) | 2.611 | 2.449 |
+| mathematics | 3.528 | 3.378 | 3.390 | 3.241 (256) | 2.193 | 2.072 |
+| Python | 4.009 | 3.813 | 3.610 | 3.665 (256) | 1.554 | 1.650 |
+| C | 3.653 | 3.271 | 3.280 | 3.207 (256) | 1.632 | 1.667 |
+| Lean | 3.893 | 3.673 | 3.513 | 3.552 (256) | 1.635 | 1.662 |
+
+The law is pairs of octets and no compressor; the comparison is along a row.
+
+In the law's own way (an unseen successor keeps the share of the kinds seen) a hold's first count is heard at one
+half; its say at one count came true at 0.11 to 0.31, and it is overconfident by 0.44 to 0.97 bits an octet. Heard
+by count (for each binary place of the count it speaks from, the credit its say has earned over the times it spoke)
+it is calibrated to within 0.12 bits and shorter than the law on all six. Against a window heard the same way it
+wins on two streams, is within 0.4% on two and loses on two: the gain is in the hearing, not yet in the cut.
+
+**Centred surprise.** `z` = the code length of the octet heard, less the entropy of the share dealt before it. For
+a knower whose shares come true at their rates, `z` has mean nought given the past, so its sums over spans of `L`
+have variance `L var z`. The inflation above that is law left to learn at that span; it needs no labels. At 4096
+octets, the law against the law with its hold: speech 6.3 and 3.9, prose 58.5 and 28.1, mathematics 4.4 and 4.3,
+Python 35.0 and 33.9, C 40.8 and 17.7, Lean 23.3 and 19.7. The variance grows as `L^1.22` to `L^1.55` under the law
+and `L^1.16` to `L^1.45` with the hold. One level of hold over pairs carries part of the long memory and not all;
+holds inside holds, and a class kept at release that returns with its material, are not tested.
