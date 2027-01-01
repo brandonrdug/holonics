@@ -108,3 +108,48 @@ leg at a time. In each the product is a mixed second difference. On two sites th
 multiplies ranks and a share adds them: sum and product are operations on laws, with the whole numbers as their
 ranks. On log odds a pure product is additive, so a test for a learned product must say whether it reads masses or
 odds.
+
+## 6. A return carries a transport, and a level is a section
+
+A return map `f` of a finite set of occurrences, carrying a transport `ρ x` across each step, has a transfer operator
+whose powers are read on holonomies: the trace of its n-th power is the sum, over the returns of n steps, of the
+trace of what each carried round (`ReturnHolonomy.trace_twisted_pow`). A step out and a step back are one return at
+twice the period (`det_two_step`); return counts multiply under a tilt (`trace_pow_kronecker`) and add under a share
+(`CascadeKernels.trace_extension_pow`); the lengths of runs are a second difference (`blocks_of_length`).
+
+A level of units is the first-return map of the stream to its unit boundaries. The first return times to a section
+that every orbit meets add up to the whole (`sum_returnTime`, Kac's lemma in finite form), so the clock of a level is
+the reciprocal of its section's measure. A primitive cycle that meets the section stays primitive on the level, and
+the count of its returns is kept when each unit carries its duration; a unit without one loses them.
+
+The column that says which filler a frame took does not enter any return count (`trace_extension_pow`): a binding is
+an extension class, read on open paths from the frame to the filler, and two of them add.
+
+## 7. Three measurements
+
+[`founding_tests.py`](founding_tests.py) and [`level_ports.py`](level_ports.py), on six streams of one mebibyte,
+instruments beside Athena.
+
+**Founding on what placements share.** A stream is dealt into eight placements; pairs of adjacent octets are founded
+on seven by the present law; each has a law fraction `shared / own` of its seven counts. Return on the eighth, law
+fraction at least one half against less, in the middle third by pooled count: Python 0.472 against 0.263, C 0.527
+against 0.263, Lean 0.500 against 0.254, prose 0.196 against 0.200; speech and mathematics have almost no pairs below
+one half. The eighth continues the seventh, so an episodic pair can return there.
+
+**The temperature of a choice held over a span.** Two streams are two classes; a stretch of `L` octets is scored by
+the difference of its code lengths under the two pair laws, and dealt by the logistic function of that over `T`. The
+`T` under which held-out labels are likeliest grows as `L^0.38` (prose, mathematics), `L^0.55` (Python, C) and
+`L^0.68` (prose, Lean), and stays near one for speech against mathematics. The variance of the evidence between
+stretches of one class grows as `L^1.33` to `L^1.63` on all four, where independent octets give `L`. At `T = 1` and
+`L = 256` the mean log share of the true class is −6.40 bits for prose against Lean; at the calibrating `T` it is
+−0.37. The variance over twice the mean, the Gaussian form, is the right order on the three and wrong on the fourth.
+
+**A unit known by its ports.** In the stack of section 3 a unit that has paid its level's price keeps its name, and
+one that has not is named by the names of its first and last parts, read further down while that pair has not paid.
+The share of units heard once at level two falls from 0.54–0.74 to 0.001–0.015, and at level three from 0.83–0.95
+to 0.03–0.06. Founded pairs of adjacent names: 393 to 1000 at level one, 8 to 76 at level two. The names return,
+and the neighbours of a name at level two carry almost no law. About seven units in ten at level two are named two
+steps down, so part of the return is coarseness, and whether such a name predicts as well as a spelling is not
+tested.
+
+Read together: below the word the law is in neighbours; above it the law is in what is held across a span.
