@@ -69,12 +69,13 @@ import morpheme_table as M
 
 CAP, FRAMES, MARKS, REACH, NEAR, COPIES, SPAN, PAIRS = 16, 3, 3, 32, 64, 4, 8, 8
 KEEP_PRICE = math.log2(COPIES)          # the price of naming one run among those kept
+KIND_SEED = 64                          # the last octets from which a new kind is founded
 
 
 class Model:
     def __init__(self, seps, point=True, near=None, gap=False, hold=None, span=False, saving=False, keep=None,
                  begin_missed=True, learned=False, backoff=False, by_pointer=False, agreed_first=False, deepest=False,
-                 deep_hold_only=False):
+                 deep_hold_only=False, kinds=False):
         self.seps, self.point = seps, point
         self.near = near              # by octet, its pool (research/periodic_table.py), or None: octets alike by counts
         self.size = None if near is None else collections.Counter(near)
@@ -88,6 +89,12 @@ class Model:
         self.by_pointer = by_pointer  # ... kept by how sure the pointing that began the run was, not where it began
         self.agreed_first = agreed_first   # ... counted only of runs that have agreed at least once
         self.deep_hold_only = deep_hold_only   # ... but every frame speaks: only the record of holding deepens
+        self.kinds_on = kinds         # kinds: classes of stretches founded by the octets they use, one held at a time
+        self.kinds = []               # each kind's counts of octets, and their total
+        self.kind = None              # the kind held
+        self.kev = {}                 # evidence since the last change, for each other kind, and for a new one (-1)
+        self.recent = bytearray()     # the last octets heard, from which a new kind is founded
+        self.rcount = {}              # ... and their counts
         self.deepest = deepest        # frames deepen: only the deepest with a speaking way speaks, and a run's record
                                       # of holding is kept at the longest frame stood at twice
         self.keep_by_saving = saving if keep is None else keep   # a run kept by what it has saved
@@ -286,6 +293,8 @@ class Model:
                     self.tries[f] = self.tries.get(f, 0) + 1
                     for idx in range(1, min(n_live, 2) + 1):
                         self.tries[(f, idx)] = self.tries.get((f, idx), 0) + 1
+        if self.kinds_on:
+            self.kind_step(b, learn)
         # the place moves on, learned or not; a probe's moves are undone after it
         log = self.undo
         if self.point:
@@ -451,10 +460,52 @@ class Model:
                 out.extend((f, key) for key in mine)
         return out
 
+    def kind_step(self, b, learn):
+        """The kind held. Each kind speaks its share of the octet (its counts, half an octet's count added to each),
+        and a new kind would speak as the last KIND_SEED octets do. The evidence for every other kind, and for a new
+        one, against the kind held is summed since the last change, and never taken below nought (what is not yet
+        for another kind is not against it). Another kind is taken up when its evidence passes the price of naming one
+        kind among those founded; a new one is founded from the last KIND_SEED octets when its evidence passes the
+        price of founding, the binary places of the octets heard. Only the kind held learns."""
+        log2 = math.log2
+        if self.kind is None:
+            self.kinds.append([[0] * 256, 0])
+            self.kind, self.kev = 0, {}
+        c0, n0 = self.kinds[self.kind]
+        here = log2((c0[b] + 0.5) / (n0 + 128.0))
+        for i in range(len(self.kinds)):
+            if i != self.kind:
+                c, n = self.kinds[i]
+                self.kev[i] = max(0.0, self.kev.get(i, 0.0) + log2((c[b] + 0.5) / (n + 128.0)) - here)
+        rc = self.rcount
+        new = log2((rc.get(b, 0) + 0.5) / (len(self.recent) + 128.0))
+        self.kev[-1] = max(0.0, self.kev.get(-1, 0.0) + new - here)
+        price = max(1.0, log2(len(self.kinds)))
+        best = max((i for i in self.kev if i >= 0), key=lambda i: self.kev[i], default=None)
+        if best is not None and self.kev[best] > price:
+            self.kind, self.kev = best, {}
+        elif self.kev[-1] > max(1, len(self.S).bit_length()):
+            c = [0] * 256
+            for x in self.recent:
+                c[x] += 1
+            self.kinds.append([c, len(self.recent)])
+            self.kind, self.kev = len(self.kinds) - 1, {}
+        if learn:
+            c = self.kinds[self.kind]
+            c[0][b] += 1
+            c[1] += 1
+        self.recent.append(b)
+        rc[b] = rc.get(b, 0) + 1
+        if len(self.recent) > KIND_SEED:
+            x = self.recent.pop(0)
+            rc[x] -= 1
+
     def begun_at(self, t):
         """The place a run begins, named for its record of holding: the two octets before it, or (deepening) the
-        longest frame before it, of up to FRAMES octets, that has been stood at twice."""
+        longest frame before it, of up to FRAMES octets, that has been stood at twice; with kinds, and the kind held."""
         S = self.S
+        if self.kinds_on and not self.deepest:
+            return (self.kind, bytes(S[t - 2:t]))
         if not self.deepest:
             return bytes(S[t - 2:t])
         best = bytes(S[t - 1:t])
@@ -535,19 +586,21 @@ class Model:
     def read(self, prompt, answers):
         """The share dealt to each answer after the prompt, nothing learned, and the place put back."""
         mark = (len(self.S), bytes(self.cur), self.prev_name, [list(e) for e in self.echoes], list(self.copies),
-                [list(e) for e in self.gechoes], [list(c) for c in self.trials])
+                [list(e) for e in self.gechoes], [list(c) for c in self.trials],
+                (self.kind, dict(self.kev), bytes(self.recent), dict(self.rcount)))
         self.undo = []
         for b in prompt:
             self.step(b, False)
         out = []
         for ans in answers:
             inner = (len(self.S), bytes(self.cur), self.prev_name, [list(e) for e in self.echoes], list(self.copies),
-                     [list(e) for e in self.gechoes], [list(c) for c in self.trials], len(self.undo))
+                     [list(e) for e in self.gechoes], [list(c) for c in self.trials],
+                     (self.kind, dict(self.kev), bytes(self.recent), dict(self.rcount)), len(self.undo))
             p = 1.0
             for b in ans:
                 p *= self.step(b, False)
             out.append(p)
-            self.back(inner[:7], inner[7])
+            self.back(inner[:8], inner[8])
         self.back(mark, 0)
         self.undo = None
         return out
@@ -564,6 +617,9 @@ class Model:
         self.echoes, self.copies = [list(e) for e in mark[3]], list(mark[4])
         self.gechoes = [list(e) for e in mark[5]]
         self.trials = [list(c) for c in mark[6]]
+        if len(mark) > 7:
+            self.kind, self.kev, self.recent = mark[7][0], dict(mark[7][1]), bytearray(mark[7][2])
+            self.rcount = dict(mark[7][3])
 
 
 # ---------------------------------------------------------------- the crossed tests
@@ -825,11 +881,12 @@ def run(job):
                 for x in mem:
                     near[x] = mem[0]
     m = Model(seps, point, near, gap=mode in (3, 4, 5), hold=False if mode in (5, 10, 12) else None,
-              span=mode in (6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19),
-              saving=mode in (7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19),
+              span=mode in (6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20),
+              saving=mode in (7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20),
               keep={7: True, 9: True}.get(mode, False), begin_missed=mode not in (11, 12),
-              learned=mode in (13, 14, 15, 16, 17, 19), backoff=mode == 14, by_pointer=mode == 15,
-              agreed_first=mode in (16, 17, 19), deepest=mode in (17, 18, 19), deep_hold_only=mode == 19)
+              learned=mode in (13, 14, 15, 16, 17, 19, 20), backoff=mode == 14, by_pointer=mode == 15,
+              agreed_first=mode in (16, 17, 19, 20), deepest=mode in (17, 18, 19), deep_hold_only=mode == 19,
+              kinds=mode == 20)
     for b in raw:
         m.step(b, True)
     rows = []
@@ -901,7 +958,8 @@ def main():
                  16: "with, founded by saving, held where holding has come true, counting runs that agreed",
                  17: "with, deepening frames, held where holding has come true",
                  18: "with, deepening frames, held while misses are fewer than half",
-                 19: "with, every frame speaking, held where holding has come true at the deepest frame"}
+                 19: "with, every frame speaking, held where holding has come true at the deepest frame",
+                 20: "with, held where holding has come true within the kind held"}
         rep.append(f"\n## {name}\n\nSeparators found: {bytes(a['seps'])!r}. Bits an octet " +
                    "; ".join(f"{label[md]} pointing: first-arm {by[(name, 'first', md)]['bits']:.3f}, last-arm "
                              f"{by[(name, 'last', md)]['bits']:.3f}" for md in modes) + ". " +

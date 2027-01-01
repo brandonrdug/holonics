@@ -769,3 +769,33 @@ brings back the cost on text (0.380 against 0.351 alone) and loses code in the o
 kept does not remove the trade: every rule that holds more often pays on text and code, and every rule that holds
 less loses the changed returns. What the learner lacks is word, before a run returns, of whether things of this kind
 return changed; a count that separates the kinds by their frames is not enough when the kinds share frames.
+
+## 22. Kind as a founded, held class
+
+Mode 20. A kind is a class of stretches founded from the stream by the octets they use. Each kind speaks its share of
+the octet (its counts, half an octet's count added to each), and a new kind would speak as the last 64 octets do. The
+evidence for every other kind, and for a new one, against the kind held is summed since the last change and never
+taken below nought. Another kind is taken up when its evidence passes the price of naming one kind among those
+founded; a new one is founded from the last 64 octets when its evidence passes the price of founding, the binary
+places of the octets heard. Only the kind held learns. The record of holding (section 19) is kept within the kind held.
+
+On the one stream of section 20 it founds ten kinds. The drawings get one of their own (93% of their octets); text
+splits among six; the voices are spread over six, two of them text's, since their octets overlap letters.
+
+| | Frames | Lines (32) | Two gifts (64) | Code (32) | Sight returned changed (32) | Sound returned changed (32) | Bits an octet |
+| --- | ---: | --- | --- | --- | --- | --- | ---: |
+| one learner, tolerance by count | 3 | 30 (+1.9) | 62 (+1.7) | 18 (+0.6) | 25 (+7.5) | 26 (+5.6) | 0.376 |
+| the same, within the kind held | 3 | 30 (+2.0) | 62 (+1.8) | 18 (+0.6) | 23 (+5.7) | 30 (+22.6) | 0.379 |
+| one learner, tolerance by count | 8 | 32 (+2.4) | 61 (+2.1) | 26 (+4.2) | 25 (+6.8) | 26 (+4.7) | 0.395 |
+| the same, within the kind held | 8 | 32 (+2.5) | 61 (+2.1) | 21 (+3.4) | 25 (+6.8) | 29 (+21.6) | 0.398 |
+
+Each test alone, the kind changes nothing beyond 1% of code length (lines 0.355 against 0.351; sound returned changed
+31 of 32 either way).
+
+Keeping the record of holding within the kind held brings sound returned changed back in the one learner (30 of 32,
++22.6 against +5.6) at under 1% of code length: held runs of text no longer switch holding off for the voices. It does
+nothing for the two others. Drawings that return as heard and drawings that return changed use the same octets, so
+they are one kind, and in that kind a miss at the start of an answer means a wrong run in the one and a changed
+return in the other: the record holds both and decides neither. And code's question is drowned among lines of its
+own kind. A kind founded by the octets a stretch uses separates what differs in its octets, and nothing else; what a
+return does (come back as heard or changed) is not in the octets of the stretch.
