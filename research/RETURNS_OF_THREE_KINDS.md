@@ -507,4 +507,4 @@ alive ; bits an octet, beside everything kept:
 
 It dissolves nothing on speech. On C and Lean it frees a half and two fifths of the cells for 2.4% and 0.9% of the
 code length, and at that number of cells it is shorter than cells founded dear and kept by 2.7% and 2.8%; on Lean
-it is also shorter than the flat probe. The ratio it chooses moves from one doubling to the next.
+it is about level with the flat probe. The ratio it chooses moves from one doubling to the next.
