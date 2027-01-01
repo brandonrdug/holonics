@@ -75,7 +75,8 @@ KIND_SEED = 64                          # the last octets from which a new kind 
 class Model:
     def __init__(self, seps, point=True, near=None, gap=False, hold=None, span=False, saving=False, keep=None,
                  begin_missed=True, learned=False, backoff=False, by_pointer=False, agreed_first=False, deepest=False,
-                 deep_hold_only=False, kinds=False, hold_by_saving=False, door_by=None, return_kind=False):
+                 deep_hold_only=False, kinds=False, hold_by_saving=False, door_by=None, return_kind=False,
+                 priced=False, anchors_by=None, sure_runs=False, window=False, twofold=False):
         self.seps, self.point = seps, point
         self.near = near              # by octet, its pool (research/periodic_table.py), or None: octets alike by counts
         self.size = None if near is None else collections.Counter(near)
@@ -93,6 +94,19 @@ class Model:
         self.door_by = door_by        # the door's rate for pointing learned within the kind held, or at each frame
         self.rk_on = return_kind      # a kind of return held: 0, returns come back as heard; 1, they come back changed,
         self.rk, self.rkev = 0, 0.0   # changed when what held runs save gives a bit of evidence for the other
+        self.priced = priced          # an echo is one only when the octets it returns cost the knowers alone (without
+                                      # ("anchors": only to be pointed from; every return still teaches the ways)
+        self.pend = None              # pointing or runs) more than naming its source among the places heard since
+        self.tri_n = {}               # ("count": back at least twice as soon as its three octets come back on the whole)
+        self.anchors_by = anchors_by  # anchors named by where they began ("the thing named after `(`"), not by how lately:
+        self.began = {}               # one to three octets -> where the last echo begun after them began
+        self.sure_runs = sure_runs    # a run is heard by how sure the pointing that began it was
+        self.window = window          # the echoes pointed from: every one ended within reach, not the last six
+        self.twofold = twofold        # two lists pointed from: every return, and the returns that carry information
+        self.pechoes = []
+        self.elen = {}                # where an echo began -> (its source, its length), for those ended lately
+        self.cost = []                # (log2 of how far back it lies); the echo on trial: [where it began, its source,
+                                      # length, octets' cost, its ways]
         self.kinds_on = kinds         # kinds: classes of stretches founded by the octets they use, one held at a time
         self.kinds = []               # each kind's counts of octets, and their total
         self.kind = None              # the kind held
@@ -128,18 +142,56 @@ class Model:
                                       # octets missed)
         self.undo = None
         self.bits, self.heard = 0.0, 0
+        self.trace = None             # for reading only: each step's sayers, pointings and live echoes, when a list
 
     def rate(self, key):
         return (self.R.get(key, 0.0) + 1.0) / (self.N.get(key, 0.0) + 2.0)
 
-    def since(self, f, t):
+    def since(self, f, t, echoes=None):
         """The echoes that ended lately and whose sources lie after the place this frame was last stood at."""
         e = self.last.get(f)
         hz = (e[1] or 0) if e and e[0] == t else 0
-        return [x for x in self.echoes if x[0] + x[2] <= t and t - (x[0] + x[2]) <= NEAR and x[1] >= hz]
+        return [x for x in (self.echoes if echoes is None else echoes)
+                if x[0] + x[2] <= t and t - (x[0] + x[2]) <= NEAR and x[1] >= hz]
 
-    def pointed(self, key, t, live):
+    def standings(self, f, key):
+        """The times stood at the frame with something for this way to point from."""
+        if key[0] in ("m", "gm"):
+            return self.tries.get(f, 0)
+        if key[0] == "pe":
+            return self.tries.get((f, "p", key[1]), 0)
+        if key[0] in ("a", "ga"):
+            return self.tries.get((f, "a", key[1]), 0)
+        return self.tries.get((f, key[1]), 0)
+
+    def alive(self, f, t):
+        """The echoes that ended lately, whose sources lie after the place this frame was last stood at, each with
+        the octets before it that name it (it is the last echo begun after them)."""
+        e = self.last.get(f)
+        hz = (e[1] or 0) if e and e[0] == t else 0
+        S, out = self.S, []
+        for te, (q, L) in self.elen.items():
+            if te + L <= t and t - (te + L) <= NEAR and q >= hz:
+                for d in range(1, MARKS + 1):
+                    if te >= d:
+                        g = bytes(S[te - d:te])
+                        if self.began.get(g) == te:
+                            out.append((g, te, q, L))
+        return out
+
+    def pointed(self, key, t, live, f=None):
         """Where a way of pointing points now, or None."""
+        if key[0] in ("a", "ga"):
+            te = self.began.get(key[1])
+            if te is None or te not in self.elen:
+                return None
+            q, L = self.elen[te]
+            e = self.last.get(f)
+            hz = (e[1] or 0) if e and e[0] == t else 0
+            if not (te + L <= t and t - (te + L) <= NEAR and q >= hz):
+                return None
+            at = (q if key[2] == "s" else q + L) + key[3]
+            return at if 0 <= at < t else None
         if key[0] in ("m", "gm"):
             e = self.last.get(key[1])
             if not e:
@@ -147,6 +199,8 @@ class Model:
             at = e[0] if e[0] < t else e[1]          # where it last ended before now
             return at if at is not None and at < t else None
         _, idx, kind, off = key
+        if key[0] == "pe":                              # from the returns that carry information
+            live = self.since(f, t, self.pechoes)
         if len(live) < idx:
             return None
         e = live[-idx]
@@ -166,6 +220,7 @@ class Model:
             d += 1
         deepest = d - 1
         says = []
+        plain = None
         dd = 0
         for node in path:
             dd += 1
@@ -186,12 +241,16 @@ class Model:
         said = []
         begun = {}                                      # where a run begins -> the eighths of the best pointing there
         lives = []
+        plives = []
         points = []
+        pdetail = []
         if self.point:
             spoken = False                               # deepest first: only the deepest frame with a way that speaks
             for f in (frames[::-1] if self.deepest and not self.deep_hold_only else frames):
                 live = self.since(f, t)
                 lives.append((f, len(live)))
+                if self.twofold:
+                    plives.append((f, len(self.since(f, t, self.pechoes))))
                 sp = self.speak.get(f)
                 if spoken:
                     continue
@@ -203,15 +262,17 @@ class Model:
                 best = {}                               # one say for each place pointed to: its best-counted way
                 for key in list(sp):
                     hcount = ways[key]
-                    tr = self.tries.get(f, 0) if key[0] in ("m", "gm") else self.tries.get((f, key[1]), 0)
+                    tr = self.standings(f, key)
                     if tr < hcount:
                         tr = hcount
                     if hcount * 8 < tr:
                         sp.pop(key, None)
                         continue
-                    at = self.pointed(key, t, live)
+                    at = self.pointed(key, t, live, f)
                     if at is None:
                         continue
+                    if self.trace is not None:
+                        pdetail.append((f, key, hcount, tr, at, S[at]))
                     r = hcount / (tr + 1.0)
                     g = key[0] in ("gm", "ge")
                     if best.get((at, g), 0.0) < r:
@@ -234,9 +295,12 @@ class Model:
                     elif self.span and self.begin_missed:
                         missed.append(at + 1)           # begun on a miss: agreement over the span will tell
                         begun[at + 1] = max(begun.get(at + 1, 0), int(r * 8))
-            for (at, j, miss, fr, cs, pk) in self.copies:
+            plain = len(says)
+            for (at, j, miss, fr, cs, pk, sv) in self.copies:
                 if at < t:                              # a run held through a miss is heard by where it began
                     dk = ("copy", min(j, 8), min(miss, 3), fr if miss else None)
+                    if self.sure_runs:                  # ... and by how sure the pointing that began it was
+                        dk = dk + (sv,)
                     says.append((dk, self.rate(dk), 1.0 if S[at] == b else 0.0))
                     said.append((at, len(says) - 1))
                     if self.near is not None:
@@ -249,6 +313,13 @@ class Model:
         total = r0 + sum(r for _, r, _ in says) + sum(w for _, w, _ in pts)
         g = self.U[b] / self.tot
         p = (r0 * g + sum(r * own for _, r, own in says) + sum(w * own for _, w, own in pts)) / total
+        if self.priced:                                 # what the octet costs the knowers alone, without pointing or runs
+            ps = says if plain is None else says[:plain]
+            pp = (r0 * g + sum(r * own for _, r, own in ps)) / (r0 + sum(r for _, r, _ in ps))
+        if self.trace is not None:
+            self.trace.append({"b": b, "p": p, "r0": r0, "g": g, "total": total, "says": says, "pts": pts,
+                               "lives": lives, "pdetail": pdetail,
+                               "echoes": [list(e) for e in self.echoes], "copies": list(self.copies)})
         csav = {}
         if self.keep_by_saving or self.hold_by_saving or self.rk_on:   # what each run saved here: with it over without
             for at, i in said:
@@ -301,13 +372,21 @@ class Model:
                     self.tries[f] = self.tries.get(f, 0) + 1
                     for idx in range(1, min(n_live, 2) + 1):
                         self.tries[(f, idx)] = self.tries.get((f, idx), 0) + 1
+                    if self.twofold:
+                        for pf, pn in plives:
+                            if pf == f:
+                                for idx in range(1, min(pn, 2) + 1):
+                                    self.tries[(f, "p", idx)] = self.tries.get((f, "p", idx), 0) + 1
+                    if self.anchors_by in ("both", "only"):
+                        for g, _, _, _ in self.alive(f, t):
+                            self.tries[(f, "a", g)] = self.tries.get((f, "a", g), 0) + 1
         if self.kinds_on:
             self.kind_step(b, learn)
         # the place moves on, learned or not; a probe's moves are undone after it
         log = self.undo
         if self.point:
             nxt = {}
-            for (at, j, miss, fr, cs, pk) in self.copies:
+            for (at, j, miss, fr, cs, pk, sv) in self.copies:
                 if at >= t:
                     continue
                 if self.keep_by_saving:                 # released when what it has saved falls from its peak by more
@@ -317,7 +396,7 @@ class Model:
                         continue
                     old = nxt.get(at + 1)
                     if old is None or old[0] < j + 1:
-                        nxt[at + 1] = (j + 1, miss + (S[at] != b), fr, cs2, pk2)
+                        nxt[at + 1] = (j + 1, miss + (S[at] != b), fr, cs2, pk2, sv)
                     continue
                 if self.rk_on and miss and (j > miss or not self.agreed_first):
                     x = csav.get(at, 0.0)               # what a held run saved: for returns that come back changed
@@ -352,15 +431,17 @@ class Model:
                     continue
                 old = nxt.get(at + 1)
                 if old is None or old[0] < j + 1:
-                    nxt[at + 1] = (j + 1, m2, fr, cs, pk)
+                    nxt[at + 1] = (j + 1, m2, fr, cs, pk, sv)
             fresh = [at for at in starts if at not in nxt]
+            if self.anchors_by:                         # the runs begun by the surest pointing first
+                fresh.sort(key=lambda a: -begun.get(a, 0))
             for at in fresh:                            # what began it: the two octets before it, or how sure the
                 fr = ("by", begun.get(at, 0)) if self.by_pointer else self.begun_at(t)   # pointing was
-                nxt[at] = (1, 0, fr, 0.0, 0.0)
+                nxt[at] = (1, 0, fr, 0.0, 0.0, begun.get(at, 0))
             for at in missed:
                 fr = ("by", begun.get(at, 0)) if self.by_pointer else self.begun_at(t)
                 if at not in nxt and (not self.learned or self.tolerated(fr, 1)):
-                    nxt[at] = (1, 1, fr, 0.0, 0.0)
+                    nxt[at] = (1, 1, fr, 0.0, 0.0, begun.get(at, 0))
                     fresh.append(at)
             if len(nxt) > COPIES:                       # runs pointing has just begun are kept; then those missed least,
                 keep = fresh[:COPIES]                   # then the longest (by saving, those that saved most)
@@ -370,7 +451,7 @@ class Model:
                     rest = sorted((a for a in nxt if a not in keep), key=lambda a: (2 * nxt[a][1] > nxt[a][0] // 2,
                                                                                     nxt[a][1], -nxt[a][0]))
                 nxt = {a: nxt[a] for a in keep + rest[:COPIES - len(keep)]}
-            self.copies = [(at, j, m, fr, cs, pk) for at, (j, m, fr, cs, pk) in nxt.items()]
+            self.copies = [(at, j, m, fr, cs, pk, sv) for at, (j, m, fr, cs, pk, sv) in nxt.items()]
         if b in self.seps:
             if self.cur:
                 w = bytes(self.cur)
@@ -383,6 +464,8 @@ class Model:
         else:
             self.cur.append(b)
         S.append(b)
+        if self.priced:
+            self.cost.append(-math.log2(pp))
         t += 1
         if self.point:
             for d in range(1, MARKS + 1):
@@ -398,6 +481,9 @@ class Model:
                 if log is not None:
                     log.append((self.tri, g3, q))
                 self.tri[g3] = t - 3
+                n3 = self.tri_n.get(g3, 0)              # the times these three octets were heard before
+                if learn and self.priced:
+                    self.tri_n[g3] = n3 + 1
                 te = t - 3
                 if self.near is not None:
                     n3 = (0,) + tuple(self.near[x] for x in S[t - 3:])
@@ -432,15 +518,83 @@ class Model:
                     self.agree(t, learn, log, p)
                 if q is not None:
                     e = self.echoes[-1] if self.echoes else None
+                    pe = self.pend
                     if e is not None and e[0] - e[1] == te - q and e[0] + e[2] >= te - 1:
                         e[2] = max(e[2], t - e[0])      # the echo goes on
+                        if self.anchors_by in ("both", "only") and e[0] in self.elen:
+                            self.note(self.elen, e[0], (e[1], e[2]), log)
+                    elif self.priced and not self.twofold:   # on trial until what it returns pays for naming its source
+                        by_count = self.priced in ("count", "count-anchors")
+                        anchors_only = self.priced in ("anchors", "count-anchors")
+                        if pe is not None and pe[0] - pe[1] == te - q and pe[0] + pe[2] >= te - 1:
+                            pe = [pe[0], pe[1], t - pe[0],
+                                  min(pe[3], n3) if by_count else pe[3] + sum(self.cost[pe[0] + pe[2]:t]), pe[4]]
+                        else:
+                            pe = [te, q, 3, n3 if by_count else sum(self.cost[te:t]),
+                                  self.ways_for(te, q) if learn else None]
+                            if learn and anchors_only:  # every return teaches how pointing goes
+                                self.add_ways(pe[4])
+                        if by_count:                    # back at least twice as soon as its rarest three octets
+                            paid = 2 * (pe[0] - pe[1]) * pe[3] <= t     # come back on the whole
+                        else:
+                            paid = pe[3] >= math.log2(pe[0] - pe[1])
+                        if paid:
+                            if learn and not anchors_only:
+                                self.add_ways(pe[4])
+                            self.echoes.append(pe[:3])
+                            self.trim_echoes(t)
+                            self.found(pe[0], pe[1], pe[2], t, log)
+                            pe = None
+                        self.pend = pe
                     else:
                         if learn:
                             self.count_ways(te, q)
                         self.echoes.append([te, q, 3])
-                        if len(self.echoes) > 6:
-                            del self.echoes[0]
+                        self.trim_echoes(t)
+                        self.found(te, q, 3, t, log)
+                    if self.twofold:                    # beside them, the returns that carry information: on trial
+                        pe = self.pend                  # until what they return costs the knowers more than naming
+                        f0 = self.pechoes[-1] if self.pechoes else None   # their source among the places since
+                        if f0 is not None and f0[0] - f0[1] == te - q and f0[0] + f0[2] >= te - 1:
+                            f0[2] = max(f0[2], t - f0[0])
+                        else:
+                            if pe is not None and pe[0] - pe[1] == te - q and pe[0] + pe[2] >= te - 1:
+                                pe = [pe[0], pe[1], t - pe[0], pe[3] + sum(self.cost[pe[0] + pe[2]:t]), None]
+                            else:
+                                pe = [te, q, 3, sum(self.cost[te:t]), None]
+                            if pe[3] >= math.log2(pe[0] - pe[1]):
+                                self.pechoes.append(pe[:3])
+                                if len(self.pechoes) > 6:
+                                    del self.pechoes[0]
+                                pe = None
+                            self.pend = pe
         return p
+
+    def trim_echoes(self, t):
+        """The last six echoes; or, in a window, every echo that ended within the reach of pointing."""
+        if self.window:
+            while self.echoes and self.echoes[0][0] + self.echoes[0][2] < t - NEAR and len(self.echoes) > 1:
+                del self.echoes[0]
+        elif len(self.echoes) > 6:
+            del self.echoes[0]
+
+    def note(self, table, key, val, log):
+        if log is not None:
+            log.append((table, key, table.get(key)))
+        table[key] = val
+
+    def found(self, te, q, L, t, log):
+        """An echo founded: named by the octets before it, and kept while it is recent."""
+        if self.anchors_by not in ("both", "only"):
+            return
+        self.note(self.elen, te, (q, L), log)
+        for d in range(1, MARKS + 1):
+            if te >= d:
+                self.note(self.began, bytes(self.S[te - d:te]), te, log)
+        for k in [k for k, (_, L2) in self.elen.items() if k + L2 < t - NEAR]:
+            if log is not None:
+                log.append((self.elen, k, self.elen[k]))
+            del self.elen[k]
 
     def count_ways(self, te, q, tag=""):
         self.add_ways(self.ways_for(te, q, tag))
@@ -449,7 +603,7 @@ class Model:
         for f, key in pairs:
             ways = self.ways.setdefault(f, {})
             h = ways[key] = ways.get(key, 0) + 1
-            tr = self.tries.get(f, 0) if key[0] in ("m", "gm") else self.tries.get((f, key[1]), 0)
+            tr = self.standings(f, key)
             if h >= 2 and h * 8 >= tr:
                 self.speak.setdefault(f, {})[key] = True
 
@@ -471,7 +625,22 @@ class Model:
                 hz = (lf[1] or 0) if lf and lf[0] == te else 0
                 live = [x for x in self.echoes if x[0] + x[2] <= te and te - (x[0] + x[2]) <= NEAR and x[1] >= hz]
                 mine = list(found)
-                for idx in (1, 2):
+                if self.anchors_by in ("both", "only"):   # from the echo last begun after these octets
+                    for g, ae, aq, aL in self.alive(f, te):
+                        for kind, base in (("s", aq), ("e", aq + aL)):
+                            off = q - base
+                            if -REACH <= off <= REACH:
+                                mine.append((tag + "a", g, kind, off))
+                if self.twofold:
+                    plive = [x for x in self.pechoes if x[0] + x[2] <= te and te - (x[0] + x[2]) <= NEAR and x[1] >= hz]
+                    for idx in (1, 2):
+                        if len(plive) >= idx:
+                            e = plive[-idx]
+                            for kind, base in (("s", e[1]), ("e", e[1] + e[2])):
+                                off = q - base
+                                if -REACH <= off <= REACH:
+                                    mine.append(("pe", idx, kind, off))
+                for idx in (1, 2) if self.anchors_by != "only" else ():
                     if len(live) >= idx:
                         e = live[-idx]
                         for kind, base in (("s", e[1]), ("e", e[1] + e[2])):
@@ -616,7 +785,8 @@ class Model:
         """The share dealt to each answer after the prompt, nothing learned, and the place put back."""
         mark = (len(self.S), bytes(self.cur), self.prev_name, [list(e) for e in self.echoes], list(self.copies),
                 [list(e) for e in self.gechoes], [list(c) for c in self.trials],
-                (self.kind, dict(self.kev), bytes(self.recent), dict(self.rcount), self.rk, self.rkev))
+                (self.kind, dict(self.kev), bytes(self.recent), dict(self.rcount), self.rk, self.rkev, self.pend,
+                 [list(e) for e in self.pechoes]))
         self.undo = []
         for b in prompt:
             self.step(b, False)
@@ -624,7 +794,8 @@ class Model:
         for ans in answers:
             inner = (len(self.S), bytes(self.cur), self.prev_name, [list(e) for e in self.echoes], list(self.copies),
                      [list(e) for e in self.gechoes], [list(c) for c in self.trials],
-                     (self.kind, dict(self.kev), bytes(self.recent), dict(self.rcount), self.rk, self.rkev), len(self.undo))
+                     (self.kind, dict(self.kev), bytes(self.recent), dict(self.rcount), self.rk, self.rkev, self.pend,
+                      [list(e) for e in self.pechoes]), len(self.undo))
             p = 1.0
             for b in ans:
                 p *= self.step(b, False)
@@ -642,6 +813,7 @@ class Model:
             else:
                 table[key] = old
         del self.S[mark[0]:]
+        del self.cost[mark[0]:]
         self.cur, self.prev_name = bytearray(mark[1]), mark[2]
         self.echoes, self.copies = [list(e) for e in mark[3]], list(mark[4])
         self.gechoes = [list(e) for e in mark[5]]
@@ -650,6 +822,10 @@ class Model:
             self.kind, self.kev, self.recent = mark[7][0], dict(mark[7][1]), bytearray(mark[7][2])
             self.rcount = dict(mark[7][3])
             self.rk, self.rkev = mark[7][4], mark[7][5]
+            if len(mark[7]) > 6:
+                self.pend = mark[7][6]
+            if len(mark[7]) > 7:
+                self.pechoes = [list(e) for e in mark[7][7]]
 
 
 # ---------------------------------------------------------------- the crossed tests
@@ -923,13 +1099,21 @@ def run(job):
                 for x in mem:
                     near[x] = mem[0]
     m = Model(seps, point, near, gap=mode in (3, 4, 5), hold=False if mode in (5, 10, 12) else None,
-              span=mode in (6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25),
-              saving=mode in (7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25),
+              span=mode >= 6, saving=mode >= 7 and mode != 9,
               keep={7: True, 9: True}.get(mode, False), begin_missed=mode not in (11, 12),
-              learned=mode in (13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25), backoff=mode == 14, by_pointer=mode == 15,
-              agreed_first=mode in (16, 17, 19, 20, 21, 22, 23, 24, 25), deepest=mode in (17, 18, 19), deep_hold_only=mode == 19,
-              kinds=mode in (20, 21, 23, 24, 25), hold_by_saving=mode in (21, 22, 23, 24, 25),
-              door_by={23: "kind", 24: "frame", 25: "frame"}.get(mode), return_kind=mode == 25)
+              learned=mode in (13, 14, 15, 16, 17) or mode >= 19, backoff=mode == 14,
+              by_pointer=mode == 15,
+              agreed_first=mode in (16, 17) or mode >= 19, deepest=mode in (17, 18, 19),
+              deep_hold_only=mode == 19,
+              kinds=mode in (20, 21, 23, 24, 25, 26, 28) or 30 <= mode <= 39, hold_by_saving=mode >= 21,
+              door_by={23: "kind", 24: "frame", 25: "frame", 26: "frame", 28: "frame", 30: "frame", 31: "frame",
+                       32: "frame", 33: "frame", 34: "frame", 35: "frame", 36: "frame", 37: "frame", 38: "frame",
+                       39: "frame"}.get(mode),
+              return_kind=mode == 25,
+              priced={26: True, 27: True, 28: "anchors", 29: "anchors", 30: "count", 31: "count-anchors",
+                      39: True, 40: True}.get(mode, False),
+              anchors_by={32: "both", 33: "only", 34: "sure", 35: "only", 36: "sure", 38: "sure"}.get(mode),
+              sure_runs=mode in (35, 36, 38), window=mode in (37, 38), twofold=mode in (39, 40))
     for b in raw:
         m.step(b, True)
     rows = []
@@ -1013,7 +1197,22 @@ def main():
                  22: "with, held where holding has saved",
                  23: "with, held where holding has saved, the door's pointing by kind",
                  24: "with, held where holding has saved, the door's pointing by frame",
-                 25: "with, held where holding has saved, the door's pointing by frame, within the kind of return held"}
+                 25: "with, held where holding has saved, the door's pointing by frame, within the kind of return held",
+                 26: "with, held where holding has saved, the door's pointing by frame, echoes priced",
+                 27: "with, held where holding has saved, echoes priced",
+                 28: "with, held where holding has saved, the door's pointing by frame, anchors priced",
+                 29: "with, held where holding has saved, anchors priced",
+                 30: "with, held where holding has saved, the door's pointing by frame, echoes priced by count",
+                 31: "with, held where holding has saved, the door's pointing by frame, anchors priced by count",
+                 32: "with, held where holding has saved, the door's pointing by frame, anchors also named by where they began",
+                 33: "with, held where holding has saved, the door's pointing by frame, anchors named by where they began",
+                 34: "with, held where holding has saved, the door's pointing by frame, surest runs kept first",
+                 35: "with, held where holding has saved, the door's pointing by frame, anchors named, runs heard by their pointing",
+                 36: "with, held where holding has saved, the door's pointing by frame, runs heard by their pointing",
+                 37: "with, held where holding has saved, the door's pointing by frame, echoes pointed from within reach",
+                 38: "with, held where holding has saved, the door's pointing by frame, echoes within reach, runs by pointing",
+                 39: "with, held where holding has saved, the door's pointing by frame, anchors twofold",
+                 40: "with, held where holding has saved, anchors twofold"}
         rep.append(f"\n## {name}\n\nSeparators found: {bytes(a['seps'])!r}. Bits an octet " +
                    "; ".join(f"{label[md]} pointing: first-arm {by[(name, 'first', md)]['bits']:.3f}, last-arm "
                              f"{by[(name, 'last', md)]['bits']:.3f}" for md in modes) + ". " +

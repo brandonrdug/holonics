@@ -862,3 +862,52 @@ Hearing the lines before a question does not tell the drawings apart, and costs 
 32, against 32 without): the primer's runs give the pointing places to go that are not the question's. The kind of
 return held adds nothing. Both failures stand: code's question in the one learner, and drawings that return changed
 among drawings that return as heard.
+
+## 25. What tells code's question apart: returns that carry information
+
+Modes 26 to 40. **The lines that share the question's frame.** Read whole, the code stream's background holds calls
+that share the question's frame, `add(3,2) -> 5`, `sub5(1,2) -> 4`, thirteen of them for each `pick` line. A way of
+pointing counts its chances at a frame only where there is something to point from (an echo ended lately whose source
+lies after the place the frame was last stood at); in those calls there always is (`add(` and a digit come back from
+the line before), so the chances at ` ->` swell, and in the one learner, where the calls of three streams stand at the
+frame, the way that points from the question's names falls below the eighth it needs to speak. Traced, the echoes
+pointed from were also crowded: they were the last six heard, and three-octet coincidences with far places (a name's
+letters heard in other names; in the one learner, sound heard as letters) took the places of the first argument's
+return.
+
+**What tells them apart.** The question's returns carry information: its names came back from its own lets a few
+dozen octets before, and their octets cost the plain knowers (the cells and units, without pointing or runs) more than
+naming their source among the places heard since, log2 of how far back it lies. The calls' returns carry almost none:
+what comes back in them is what the knowers already say.
+
+| One learner, frames of three octets | Lines (32) | Two gifts (64) | Code (32) | Sight (32) | Sound (32) | Sight returned changed (32) | Sound returned changed (32) | Bits an octet |
+| --- | --- | --- | --- | --- | --- | --- | --- | ---: |
+| the door's rate at each frame (section 24) | 32 (+4.1) | 64 (+3.8) | 20 (+0.8) | 32 (+20.2) | 32 (+35.8) | 29 (+8.9) | 32 (+28.0) | 0.374 |
+| every echo priced by information | 16 (+0.0) | 30 (-0.1) | 32 (+15.1) | 32 (+25.6) | 32 (+41.4) | 29 (+8.9) | 31 (+27.8) | 0.344 |
+| only the echoes pointed from priced by information | 28 (+1.2) | 45 (+0.5) | 31 (+12.0) | 32 (+23.1) | 32 (+36.6) | 29 (+7.6) | 32 (+26.4) | 0.366 |
+| echoes priced by count (back twice as soon as their three octets come back on the whole) | 32 (+3.9) | 63 (+3.6) | 20 (+1.0) | 32 (+19.4) | 32 (+34.5) | 28 (+8.2) | 32 (+26.4) | 0.372 |
+| every echo ended within reach pointed from, not the last six | 32 (+4.1) | 64 (+3.8) | 18 (+0.9) | 32 (+20.3) | 32 (+35.5) | 29 (+9.2) | 32 (+27.5) | 0.374 |
+| both: every return, and the returns that carry information, each with its own chances | 32 (+4.1) | 63 (+3.8) | 31 (+9.5) | 31 (+19.0) | 32 (+34.8) | 29 (+7.6) | 31 (+25.5) | 0.376 |
+
+Pricing every echo brings code back (32 of 32) and cuts code length by 8% on every kind, but lines and two gifts fall
+to chance: their answers and their anchors are familiar words (a giver's name, the thing asked for), whose returns
+cost the knowers less than naming where they were heard, so they stop teaching the ways. Pricing only what is pointed
+from keeps lines nearly and loses two gifts in the one learner, whose anchor is the thing asked for. Pricing by count,
+and clearing the crowding without a price, leave code at chance: the crowding was not the fault that mattered, the
+swollen chances were. Naming an anchor by the octets before it ("the thing named after `(`") learned the right way
+(90 of 91 standings) but began runs at both values, and code alone fell to 21 to 25 of 32; it is set aside.
+
+Both lists at once, every return and the returns that carry information, each counting its own chances at each frame,
+let the counts decide which speaks: the question's way speaks from the returns that carry information, two gifts'
+from every return. In the one learner every test comes out the right way round in 29 to 32 of its probes, code 31 of
+32, at a code length 0.5% above section 24's. Each test alone:
+
+| Each test alone | Lines (32) | Two gifts (64) | Code (32) | Sight (32) | Sound (32) | Sight returned changed (32) | Sound returned changed (32) | Bits an octet on lines |
+| --- | --- | --- | --- | --- | --- | --- | --- | ---: |
+| held where holding has saved (section 23) | 32 (+3.0) | 64 (+2.7) | 32 (+10.9) | 32 (+23.1) | 32 (+39.0) | 32 (+11.8) | 32 (+20.1) | 0.348 |
+| every echo priced by information | 16 (+0.0) | 31 (+0.1) | 32 (+15.8) | 32 (+25.5) | 32 (+38.5) | 32 (+6.7) | 32 (+21.1) | 0.319 |
+| both, the door's rate at each frame | 32 (+5.3) | 64 (+4.4) | 32 (+10.6) | 31 (+22.6) | 32 (+37.9) | 32 (+12.3) | 32 (+19.4) | 0.356 |
+
+Alone, both lists keep every test but one probe of sight, at 1 to 2% more code length on text and the senses than
+section 23's rule. The price of a return is one more place where counting saves: a return is worth pointing from when
+it says more than where it came from.
