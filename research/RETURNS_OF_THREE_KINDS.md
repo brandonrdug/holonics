@@ -461,6 +461,6 @@ dealt, a fixed sequence with no draw and no seed. Share of written words that we
 
 No more than 6% of any write lies inside a verbatim copy of 24 octets or more, and 1% inside a repeat. What is
 written agrees with the code length: more cells write more words, a ratio of a half is within 0.03 of keeping
-everything, and cells founded dear and kept write worst of the economies with many cells. It does not set a rate
-of its own. Speech, kept at one bit, begins: `PLERE GO TOWHE DID HE WOOF OTHIS I WAS TREMBLINKS THAN BY HOUSTACHER
+everything, and cells founded dear and kept (five to nine thousand of them) write about as the ratio of a 32nd
+does with as many. It does not set a rate of its own. Speech, kept at one bit, begins: `PLERE GO TOWHE DID HE WOOF OTHIS I WAS TREMBLINKS THAN BY HOUSTACHER
 HER HER BEDROOPETT I WASSIS OF PASSING THE RUN DOWN`.
