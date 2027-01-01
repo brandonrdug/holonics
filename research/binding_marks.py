@@ -109,7 +109,8 @@ class Model:
         self.tri = {}                 # three octets -> where they last began
         self.tries = {}               # a frame -> the times stood at it
         self.ways = {}                # a frame -> {a way of pointing: its count}
-        self.speak = {}               # a frame -> the ways counted twice or more and an eighth of its standings
+        self.speak = {}               # a frame -> the ways counted twice or more and an eighth of its standings (a dict,
+                                      # so that they are heard in the order they were founded and every run repeats)
         self.echoes = []              # the last echoes: [where it began, where its source began, its length]
         self.gechoes = []             # the last echoes that passed over a place, kept apart
         self.copies = []              # runs begun again: (where the next octet of the source is, octets followed,
@@ -195,7 +196,7 @@ class Model:
                     if tr < hcount:
                         tr = hcount
                     if hcount * 8 < tr:
-                        sp.discard(key)
+                        sp.pop(key, None)
                         continue
                     at = self.pointed(key, t, live)
                     if at is None:
@@ -420,7 +421,7 @@ class Model:
             h = ways[key] = ways.get(key, 0) + 1
             tr = self.tries.get(f, 0) if key[0] in ("m", "gm") else self.tries.get((f, key[1]), 0)
             if h >= 2 and h * 8 >= tr:
-                self.speak.setdefault(f, set()).add(key)
+                self.speak.setdefault(f, {})[key] = True
 
     def ways_for(self, te, q, tag=""):
         """An echo began at te whose source began at q: count each way it could have been pointed to. Ways learned
@@ -887,7 +888,7 @@ def main():
            "answer: the first of two things, or the last. Each is heard once, then read with nothing more learned."]
     num = {}
     for name in tests:
-        a = by[(name, "first", 1)]
+        a = by[(name, "first", next(md for md in modes if md > 0) if any(md > 0 for md in modes) else modes[0])]
         label = {0: "without", 1: "with", 2: "with, by pools", 3: "with, passing over one in four",
                  4: "with, by pools and passing over", 5: "with, passing over, runs not held",
                  6: "with, by agreement over a span", 7: "with, by saving over a span",
@@ -926,7 +927,8 @@ def main():
                            f"{j:+.2f} | {sum(1 for x, y in zip(of, ol) if x > y)} | {topf} | {topl} |")
                 num[f"{name}.{grp}.{point}"] = [n, sum(of) / n, sum(ol) / n, j, topf, topl]
         for arm in ("first", "last"):
-            w = sorted(by[(name, arm, 1)]["ways"], key=lambda x: -x[0] / max(1, x[1]))[:4]
+            w = sorted(a["ways"] if arm == "first" else by[(name, arm, next((md for md in modes if md > 0), 0))]["ways"],
+                       key=lambda x: -x[0] / max(1, x[1]))[:4]
             rep.append(f"\nWhere the question ends, the ways of pointing she counted most often in the {arm}-arm "
                        "(count of standings at the frame: frame, way): " +
                        "; ".join(f"{h} of {tr}: {f} {k}" for h, tr, f, k in w) + ".")

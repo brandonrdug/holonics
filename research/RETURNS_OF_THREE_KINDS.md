@@ -749,13 +749,18 @@ pay were tried. Probes crossed the right way round (crossed effect), and bits an
 
 | | Frames | Lines (32) | Two gifts (64) | Code (32) | Sight returned changed (32) | Sound returned changed (32) | Bits an octet |
 | --- | ---: | --- | --- | --- | --- | --- | ---: |
-| one learner, tolerance by count | 3 | 30 (+1.9) | 62 (+1.7) | 17 (+0.6) | 25 (+7.4) | 26 (+5.6) | 0.376 |
-| the same, frames to eight, all speaking | 8 | 32 (+2.4) | 61 (+2.1) | 26 (+4.2) | 25 (+6.7) | 26 (+4.8) | 0.395 |
-| only the deepest frame with a speaking way speaks | 8 | 28 (+1.5) | 48 (+1.1) | 25 (+2.4) | 30 (+19.7) | 31 (+15.8) | 0.430 |
-| all frames speak, the record of holding at the longest frame stood at twice | 3 | 30 (+2.1) | 61 (+1.9) | 19 (+0.5) | 29 (+21.3) | 31 (+15.8) | 0.400 |
-| the same | 8 | 32 (+3.1) | 62 (+2.6) | 19 (+0.5) | 29 (+18.6) | 30 (+14.6) | 0.437 |
-| each test alone, tolerance by count | 3 | 32 (+3.1) | 64 (+2.7) | 32 (+11.1) | 31 (+8.0) | 31 (+10.8) | 0.351 on lines |
-| each test alone, the record at the longest frame | 3 | 32 (+3.4) | 64 (+2.7) | 31 (+9.8) | 32 (+11.6) | 31 (+12.1) | 0.380 on lines |
+| one learner, tolerance by count | 3 | 30 (+1.9) | 62 (+1.7) | 18 (+0.6) | 25 (+7.5) | 26 (+5.6) | 0.376 |
+| the same, frames to eight, all speaking | 8 | 32 (+2.4) | 61 (+2.1) | 26 (+4.2) | 25 (+6.8) | 26 (+4.7) | 0.395 |
+| only the deepest frame with a speaking way speaks | 8 | 28 (+1.5) | 49 (+1.1) | 26 (+2.2) | 30 (+19.4) | 31 (+15.8) | 0.430 |
+| all frames speak, the record of holding at the longest frame stood at twice | 3 | 30 (+2.1) | 60 (+1.9) | 19 (+0.5) | 29 (+22.0) | 31 (+16.1) | 0.400 |
+| the same | 8 | 32 (+3.2) | 62 (+2.7) | 19 (+0.5) | 30 (+19.4) | 31 (+14.7) | 0.437 |
+| each test alone, tolerance by count | 3 | 32 (+3.1) | 64 (+2.7) | 32 (+11.2) | 31 (+8.0) | 31 (+10.8) | 0.351 on lines |
+| each test alone, the record at the longest frame | 3 | 32 (+3.2) | 64 (+2.8) | 31 (+9.8) | 32 (+11.6) | 31 (+12.1) | 0.380 on lines |
+
+The ways that speak at a frame were first kept as a set, whose order follows the hashing of its members and so
+changed from run to run, and with it a probe or two; they are now kept in the order they were founded, and two runs
+under different hash seeds agree exactly. The table above is from after the fix; figures of sections 17 to 20 are
+from before it and may differ from a rerun by a probe or two.
 
 Frames up to eight octets bring code back in the one learner (26 of 32) at 5% of code length. Letting only the
 deepest frame speak is worse: ways founded at deep frames on two counts point wrongly. Keeping the record of holding
