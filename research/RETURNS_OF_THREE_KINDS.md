@@ -1287,3 +1287,30 @@ of the stream, at the lowest code length yet there (2.915). Among nineteen kinds
 back, and both cost the reversed returns part of their effect. Sound shares its kinds with text a third of the time, and
 the place a run began is too fine to gather the counts; what carries closeness in the small stream does not yet carry
 it among many, and the next step is to trace a heavily changed probe there and see whether its runs are begun at all.
+
+## 36. What the trace of a heavily changed sound shows
+
+Mode 72. Traced octet by octet with closeness counted within the kind held (mode 70): in the stream of light and heavy
+changed returns three kinds are founded, the probe is heard in the kind where 41 one-step pairs of sound passed the
+gate, and a run begun by pointing on the (changed) first octet follows to the last, spoken as its close octets. Among
+nineteen kinds twenty kinds are founded, the one-step pairs of sound were learned scattered over a dozen of them (two
+to sixteen each), and the probes are heard in a kind holding almost none: on one, one run follows without speaking
+close octets; on the next, no run is begun at all. The kind held is not steady enough to carry closeness. Counted
+instead by the octet before where a run began (for a returned drawing or sound, the mark before it), whatever kind is
+held:
+
+| | Sound changed in two of three (32) | Sight changed in two of three (32) | Sight reversed (32) | Sound reversed (32) | Bits an octet |
+| --- | --- | --- | --- | --- | ---: |
+| changed-returns stream, within the kind held (mode 70) | 32 (+21.8) | 21 (+3.1) | | | 2.915 |
+| changed-returns stream, after the octet before the run | 29 (+15.5) | 15 (+0.8) | | | 2.962 |
+| nineteen kinds, no closeness (section 32) | 17 (+0.8) | 14 (+1.0) | 32 (+43.1) | 31 (+32.1) | 0.599 |
+| nineteen kinds, after the octet before the run | 19 (+3.2) | 13 (+1.1) | 29 (+11.0) | 29 (+10.7) | 0.601 |
+
+Every other kind holds among nineteen (lines 30, two gifts and far gifts 62 of 64, code 32, the three namings 30 to
+32, the lightly changed 28 to 31); alone every test holds as in section 35.
+
+It lifts heavily changed sound among nineteen kinds only a little (19 of 32), and, like every form of closeness tried,
+costs the reversed returns most of their effect. Closeness is found and can be carried where changed returns are most
+of what is heard; among many kinds the octet alone, the kind held and the place a run began each fail to say where a
+close pair belongs, and following close octets disturbs the runs crossed backward. This line is left here: what is
+needed first is a steadier sense of which stretch of the stream a run belongs to than the kinds give.
