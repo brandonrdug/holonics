@@ -68,6 +68,7 @@ from pathlib import Path
 import morpheme_table as M
 
 CAP, FRAMES, MARKS, REACH, NEAR, COPIES, SPAN, PAIRS = 16, 3, 3, 32, 64, 4, 8, 8
+FILT = 3                                # the levels of the filtration: a half, a quarter, an eighth
 KEEP_PRICE = math.log2(COPIES)          # the price of naming one run among those kept
 KIND_SEED = 64                          # the last octets from which a new kind is founded
 
@@ -80,7 +81,7 @@ class Model:
                  ways_kept=False, copy_by_start=False, knowers_by_kind=False, by_distance=False, horizon=False,
                  hold_by_agreement=False, hold_backoff=False, hold_levels=False, self_account=False, offreach=False,
                  crossed=False, no_half=False, close=False, close_speak=False, close_by_kind=False, close_gate=False,
-                 kinds_at_seps=False):
+                 kinds_at_seps=False, filt=False, filt_levels=False):
         self.seps, self.point = seps, point
         self.near = near              # by octet, its pool (research/periodic_table.py), or None: octets alike by counts
         self.size = None if near is None else collections.Counter(near)
@@ -142,6 +143,11 @@ class Model:
                                       # length, octets' cost, its ways]
         self.kinds_on = kinds         # kinds: classes of stretches founded by the octets they use, one held at a time
         self.kinds_at_seps = kinds_at_seps   # ... changed only at a separator
+        self.filt = filt              # closeness as a learned filtration of nested classes of octets (rebuild)
+        self.filt_levels = filt_levels   # ... followed at a level only where following at that level has paid
+        self.cls = [list(range(256)) for _ in range(FILT + 1)]
+        self.next_rebuild = 1 << 12   # rebuilt each time what has been heard doubles
+        self.cechoes = []             # returns of one class at a coarser level: [where it began, its source, length]
         self.kinds = []               # each kind's counts of octets, and their total
         self.kind = None              # the kind held
         self.kev = {}                 # evidence since the last change, for each other kind, and for a new one (-1)
@@ -190,7 +196,7 @@ class Model:
 
     def standings(self, f, key):
         """The times stood at the frame with something for this way to point from."""
-        if key[0] in ("m", "gm", "rm"):
+        if key[0] in ("m", "gm", "rm", "cm"):
             return self.tries.get(f, 0)
         if key[0] == "pe":
             return self.tries.get((f, "p", key[1]) + tuple(key[4:]), 0)
@@ -237,7 +243,7 @@ class Model:
                 return None
             at = (q if key[2] == "s" else q + L) + key[3]
             return at if 0 <= at < t else None
-        if key[0] in ("m", "gm"):
+        if key[0] in ("m", "gm", "cm"):
             e = self.last.get(key[1])
             if not e:
                 return None
@@ -354,7 +360,7 @@ class Model:
                     if self.trace is not None:
                         pdetail.append((f, key, hcount, tr, at, S[at]))
                     r = hcount / (tr + 1.0)
-                    g = "r" if key[0] == "rm" else key[0] in ("gm", "ge")
+                    g = "r" if key[0] == "rm" else "c" if key[0] in ("cm", "ce") else key[0] in ("gm", "ge")
                     if best.get((at, g), 0.0) < r:
                         best[(at, g)] = r
                         bestk[(at, g)] = (f, key)
@@ -368,7 +374,8 @@ class Model:
                     points.append((dk, r, 1.0 if tgt == b else 0.0, bestk[(at, g)]))
                     alike = (self.near is not None and self.near[tgt] == self.near[b]) or \
                         (self.close_on and tgt != b and self.close(tgt, b, self.begun_at(t)) and
-                         (not self.close_gate or self.close_paid(self.begun_at(t))))
+                         (not self.close_gate or self.close_paid((self.begun_at(t), self.level(tgt, b)) if self.filt_levels
+                                                                 else self.begun_at(t))))
                     if self.near is not None:           # and, apart, any octet of the pointed octet's pool
                         c = self.near[tgt]
                         points.append((("pnear", int(r * 8)), r, 1.0 / self.size[c] if alike else 0.0, None))
@@ -540,13 +547,19 @@ class Model:
                 if self.close_on and learn and S[at] != b and j > miss:   # what came where this run's octet was
                     self.note_subst(S[at], b, fr)       # expected, in a run that has agreed
                 if self.close_gate and learn and pk > 0:   # what runs that followed a close octet go on to save,
-                    rec = self.crec.setdefault(fr, [0.0, 0])   # summed where they began
+                    rec = self.crec.setdefault((fr, int(pk)) if self.filt_levels else fr, [0.0, 0])   # summed where
+                                                        # they began (and, by levels, at the coarsest level they used)
                     rec[0] += csav.get(at, 0.0)
                     rec[1] += 1
                 closed = False
                 if S[at] == b or (self.near is not None and self.near[S[at]] == self.near[b]):
                     m2 = miss                           # followed: the same octet, or one of its pool
-                elif self.close_on and self.close(S[at], b, fr) and (not self.close_gate or self.close_paid(fr)):
+                elif self.filt_levels and S[at] != b and self.level(S[at], b) is not None and \
+                        self.close_paid((fr, max(int(pk), self.level(S[at], b)))):
+                    m2 = miss                           # ... or one of its class at a level that has paid here
+                    closed = self.level(S[at], b)
+                elif self.close_on and not self.filt_levels and self.close(S[at], b, fr) and \
+                        (not self.close_gate or self.close_paid(fr)):
                     m2 = miss                           # ... or a close one, where following close ones has paid
                     closed = True
                 elif self.hold and (not self.learned or self.tolerated(fr, miss + 1, j - miss)
@@ -558,7 +571,8 @@ class Model:
                     continue                            # misses past half, unless its own account still holds it
                 old = nxt.get(at + 1)
                 if old is None or old[0] < j + 1:       # (with the gate, pk counts the close octets followed)
-                    nxt[at + 1] = (j + 1, m2, fr, cs, pk + 1 if closed and self.close_gate else pk, sv)
+                    npk = (max(pk, closed) if self.filt_levels else pk + 1) if closed and self.close_gate else pk
+                    nxt[at + 1] = (j + 1, m2, fr, cs, npk, sv)
             fresh = [at for at in starts if at not in nxt]
             if self.anchors_by:                         # the runs begun by the surest pointing first
                 fresh.sort(key=lambda a: -begun.get(a, 0))
@@ -640,6 +654,30 @@ class Model:
                 if log is not None:
                     log.append((self.tri, g3, q))
                 self.tri[g3] = t - 3
+                if self.filt:                           # returns of one class at a coarser level, as heard before
+                    if learn and t >= self.next_rebuild:
+                        self.rebuild()
+                        self.next_rebuild *= 2
+                    qc = None
+                    for lv in range(1, FILT + 1):
+                        c = self.cls[lv]
+                        ck = ("c", lv, c[S[t - 3]], c[S[t - 2]], c[S[t - 1]])
+                        qq = self.tri.get(ck)
+                        if log is not None:
+                            log.append((self.tri, ck, qq))
+                        self.tri[ck] = t - 3
+                        if qc is None and qq is not None and q is None:
+                            qc = qq
+                    if qc is not None:
+                        ce = self.cechoes[-1] if self.cechoes else None
+                        if ce is not None and ce[0] - ce[1] == (t - 3) - qc and ce[0] + ce[2] >= t - 4:
+                            ce[2] = max(ce[2], t - ce[0])
+                        else:
+                            if learn:
+                                self.count_ways(t - 3, qc, "c")
+                            self.cechoes.append([t - 3, qc, 3])
+                            if len(self.cechoes) > 6:
+                                del self.cechoes[0]
                 n3 = self.tri_n.get(g3, 0)              # the times these three octets were heard before
                 if learn and self.priced:
                     self.tri_n[g3] = n3 + 1
@@ -784,9 +822,38 @@ class Model:
             return (self.hit_n.get(kx, 0) + 1) / (n + 1)
         return self.subst.get((kx, self.ckey(b, fr)), 0) / (n + 1) if self.close(x, b, fr) else 0.0
 
+    def rebuild(self):
+        """The filtration: at each level, octets joined where one has taken at least a half (level one), a quarter
+        (two) or an eighth (three) of the other's substitutions, twice or more; a level's classes are the joins
+        connected, so each is a true class and each coarser level holds the finer."""
+        for lv in range(1, FILT + 1):
+            up = list(range(256))
+
+            def root(a):
+                while up[a] != a:
+                    up[a] = up[up[a]]
+                    a = up[a]
+                return a
+            for (x, y), n in self.subst.items():
+                if isinstance(x, int) and n >= 2 and (1 << lv) * n >= self.subst_n.get(x, 0):
+                    ra, rb = root(x), root(y)
+                    if ra != rb:
+                        up[max(ra, rb)] = min(ra, rb)
+            self.cls[lv] = [root(a) for a in range(256)]
+
+    def level(self, x, y):
+        """The finest level of the filtration at which x and y are of one class, or None."""
+        for lv in range(1, FILT + 1):
+            if self.cls[lv][x] == self.cls[lv][y]:
+                return lv
+        return None
+
     def close(self, x, y, fr=None):
         """Whether y is close to x: put where x was expected, in runs that had agreed, twice or more and at least an
-        eighth of the times x was missed (counts only); by kind, within the kind held; by place, where the run began."""
+        eighth of the times x was missed (counts only); by kind, within the kind held; by place, where the run began;
+        by the filtration, of one class at some level."""
+        if self.filt:
+            return x != y and self.level(x, y) is not None
         x, y = self.ckey(x, fr), self.ckey(y, fr)
         n = self.subst.get((x, y), 0)
         return n >= 2 and 8 * n >= self.subst_n.get(x, 0)
@@ -1097,7 +1164,7 @@ class Model:
         mark = (len(self.S), bytes(self.cur), self.prev_name, [list(e) for e in self.echoes], list(self.copies),
                 [list(e) for e in self.gechoes], [list(c) for c in self.trials],
                 (self.kind, dict(self.kev), bytes(self.recent), dict(self.rcount), self.rk, self.rkev, self.pend,
-                 [list(e) for e in self.pechoes], self.becho, list(self.bcopies)))
+                 [list(e) for e in self.pechoes], self.becho, list(self.bcopies), [list(e) for e in self.cechoes]))
         self.undo = []
         for b in prompt:
             self.step(b, False)
@@ -1106,7 +1173,8 @@ class Model:
             inner = (len(self.S), bytes(self.cur), self.prev_name, [list(e) for e in self.echoes], list(self.copies),
                      [list(e) for e in self.gechoes], [list(c) for c in self.trials],
                      (self.kind, dict(self.kev), bytes(self.recent), dict(self.rcount), self.rk, self.rkev, self.pend,
-                      [list(e) for e in self.pechoes], self.becho, list(self.bcopies)), len(self.undo))
+                      [list(e) for e in self.pechoes], self.becho, list(self.bcopies), [list(e) for e in self.cechoes]),
+                     len(self.undo))
             p = 1.0
             for b in ans:
                 p *= self.step(b, False)
@@ -1139,6 +1207,8 @@ class Model:
                 self.pechoes = [list(e) for e in mark[7][7]]
             if len(mark[7]) > 9:
                 self.becho, self.bcopies = mark[7][8], list(mark[7][9])
+            if len(mark[7]) > 10:
+                self.cechoes = [list(e) for e in mark[7][10]]
 
 
 # ---------------------------------------------------------------- the crossed tests
@@ -1530,32 +1600,33 @@ def run(job):
               by_pointer=mode == 15,
               agreed_first=mode in (16, 17) or mode >= 19, deepest=mode in (17, 18, 19),
               deep_hold_only=mode == 19,
-              kinds=mode in (20, 21, 23, 24, 25, 26, 28) or 30 <= mode <= 39 or 41 <= mode <= 73, hold_by_saving=mode >= 21,
+              kinds=mode in (20, 21, 23, 24, 25, 26, 28) or 30 <= mode <= 39 or 41 <= mode <= 75, hold_by_saving=mode >= 21,
               door_by={23: "kind", 24: "frame", 25: "frame", 26: "frame", 28: "frame", 30: "frame", 31: "frame",
                        32: "frame", 33: "frame", 34: "frame", 35: "frame", 36: "frame", 37: "frame", 38: "frame",
                        39: "frame", 41: "frame", 42: "frame", 43: "frame", 44: "frame", 45: "frame", 46: "frame",
                        47: "frame", 48: "frame", 49: "frame", 50: "frame", 51: "frame", 52: "frame", 53: "frame",
                        54: "frame", 55: "frame", 56: "frame", 57: "frame", 58: "frame", 59: "frame", 60: "frame", 61: "frame", 62: "frame", 63: "frame", 64: "frame", 65: "frame", 66: "frame", 67: "frame", 68: "frame", 69: "frame",
-                       70: "frame", 71: "frame", 72: "frame", 73: "frame"}.get(mode),
+                       70: "frame", 71: "frame", 72: "frame", 73: "frame", 74: "frame", 75: "frame"}.get(mode),
               return_kind=mode == 25,
               priced={26: True, 27: True, 28: "anchors", 29: "anchors", 30: "count", 31: "count-anchors",
                       39: True, 40: True, 41: True, 42: True, 43: True, 44: True, 45: True, 46: True,
                       47: True, 48: True, 49: True, 50: True, 51: True, 52: True, 53: True, 54: True, 55: True,
-                      56: True, 57: True, 58: True, 59: True, 60: True, 61: True, 62: True, 63: True, 64: True, 65: True, 66: True, 67: True, 68: True, 69: True, 70: True, 71: True, 72: True, 73: True}.get(mode, False),
+                      56: True, 57: True, 58: True, 59: True, 60: True, 61: True, 62: True, 63: True, 64: True, 65: True, 66: True, 67: True, 68: True, 69: True, 70: True, 71: True, 72: True, 73: True, 74: True, 75: True}.get(mode, False),
               anchors_by={32: "both", 33: "only", 34: "sure", 35: "only", 36: "sure", 38: "sure"}.get(mode),
-              sure_runs=mode in (35, 36, 38), window=mode in (37, 38), twofold=mode in (39, 40) or 41 <= mode <= 73,
-              speak_by_saving={41: 1, 43: 3}.get(mode, 0), ways_kept=mode in (42, 44) or 45 <= mode <= 73,
-              copy_by_start=44 <= mode <= 73,
+              sure_runs=mode in (35, 36, 38), window=mode in (37, 38), twofold=mode in (39, 40) or 41 <= mode <= 75,
+              speak_by_saving={41: 1, 43: 3}.get(mode, 0), ways_kept=mode in (42, 44) or 45 <= mode <= 75,
+              copy_by_start=44 <= mode <= 75,
               knowers_by_kind=mode in (45, 47, 49, 51, 54, 56),
-              by_distance=mode in (46, 47), horizon=mode in (48, 49) or 50 <= mode <= 73,
-              hold_by_agreement=mode in (50, 51, 52, 57), hold_backoff=mode in (52, 57), self_account=57 <= mode <= 73,
+              by_distance=mode in (46, 47), horizon=mode in (48, 49) or 50 <= mode <= 75,
+              hold_by_agreement=mode in (50, 51, 52, 57), hold_backoff=mode in (52, 57), self_account=57 <= mode <= 75,
               offreach={59: True, 60: "from-reach", 61: "came", 62: "came", 63: "came", 64: "came", 65: "came",
                         66: "came", 67: "came", 68: "came", 69: "came", 70: "came", 71: "came", 72: "came",
-                        73: "came"}.get(mode, False),
-              crossed=62 <= mode <= 73, no_half=mode == 63, close=64 <= mode <= 73,
-              close_speak=mode in (65, 69, 70, 71, 72, 73),
+                        73: "came", 74: "came", 75: "came"}.get(mode, False),
+              crossed=62 <= mode <= 75, no_half=mode == 63, close=64 <= mode <= 75,
+              close_speak=mode in (65, 69, 70, 71, 72, 73, 74, 75),
               close_by_kind={66: True, 68: True, 70: True, 71: "place", 72: "mark", 73: True}.get(mode, False),
-              close_gate=mode in (67, 68, 69, 70, 71, 72, 73), kinds_at_seps=mode == 73,
+              close_gate=mode in (67, 68, 69, 70, 71, 72, 73, 74, 75), kinds_at_seps=mode == 73, filt=mode in (74, 75),
+              filt_levels=mode == 75,
               hold_levels={53: True, 54: True, 55: "agreed", 56: "agreed"}.get(mode, False))
     for b in raw:
         m.step(b, True)
@@ -1773,7 +1844,15 @@ def main():
                  73: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
                      "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account, "
                      "the reach from an anchor as far as it came, returns crossed backward, close octets where they have paid, "
-                     "spoken by runs that met one, learned within the kind, kinds changed at separators"}
+                     "spoken by runs that met one, learned within the kind, kinds changed at separators",
+                 74: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
+                     "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account, "
+                     "the reach from an anchor as far as it came, returns crossed backward, close octets where they have paid, "
+                     "spoken by runs that met one, closeness a learned filtration with returns of one class",
+                 75: "with, held where holding has saved, the door's pointing by frame, anchors twofold, ways kept by saving, "
+                     "runs trusted by where they began, anchors within the frame's horizon, or by the run's own account, "
+                     "the reach from an anchor as far as it came, returns crossed backward, close octets where they have paid, "
+                     "spoken by runs that met one, closeness a learned filtration with returns of one class, each level paid"}
         rep.append(f"\n## {name}\n\nSeparators found: {bytes(a['seps'])!r}. Bits an octet " +
                    "; ".join(f"{label[md]} pointing: first-arm {by[(name, 'first', md)]['bits']:.3f}, last-arm "
                              f"{by[(name, 'last', md)]['bits']:.3f}" for md in modes) + ". " +

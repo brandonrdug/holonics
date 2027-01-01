@@ -1327,3 +1327,41 @@ kinds (drawings 34% in the main one). The kinds, classes of stretches founded fr
 summed evidence, are not steady enough to say which stretch a run belongs to once many kinds share the octets; a
 steadier sense of the stretch is a question for the design of kinds themselves, which the machine gave up at
 d44798f71, and is left for that.
+
+## 38. Closeness as a learned filtration
+
+Modes 74 and 75; FILT = 3. After Brandon's question (January 1): kinds are valid in themselves, a matter of groups and
+categories, as in the I-adic topology of the number theory. The close pairs of sections 33 to 36 were not transitive,
+so no class could be formed to find returns by; an I-adic filtration gives nested equivalences (agreement modulo I, I²,
+and so on: an ultrametric, each level's balls true classes). **The filtration learned.** At level one, octets are
+joined where one has taken at least half of the other's substitutions in runs that had agreed (twice or more); at level
+two a quarter; at level three an eighth; a level's classes are the joins connected, so each is a true class and each
+coarser level holds the finer. It is rebuilt each time what has been heard doubles. **Returns of one class:** where
+three octets are not heard before as they are, but are of one class with three heard before at some level (the finest
+first), a return is founded and its ways counted apart. **Followed:** a run follows an octet of the expected octet's
+class at the finest level they share (mode 74); or only where following at that level has paid for runs begun where
+this one began (mode 75).
+
+| Light and heavy changed returns, one stream | Sight changed (32) | Sound changed (32) | Sight changed in two of three (32) | Sound changed in two of three (32) | Bits an octet |
+| --- | --- | --- | --- | --- | ---: |
+| close pairs, paid and spoken (section 34) | 32 (+14.6) | 31 (+28.1) | 22 (+2.8) | 31 (+17.8) | 2.943 |
+| the filtration, any level | 32 (+14.9) | 31 (+15.5) | 21 (+1.7) | 23 (+7.3) | 2.990 |
+| the filtration, each level where it has paid | 32 (+12.9) | 31 (+18.4) | 27 (+5.7) | 27 (+11.2) | 2.986 |
+
+| Nineteen kinds, one stream | Sight changed (32) | Sound changed (32) | Photographs changed (32) | Sight in two of three (32) | Sound in two of three (32) | Sight reversed (32) | Sound reversed (32) | Bits an octet |
+| --- | --- | --- | --- | --- | --- | --- | --- | ---: |
+| no closeness (section 32) | 30 (+19.3) | 28 (+21.2) | 32 (+26.6) | 14 (+1.0) | 17 (+0.8) | 32 (+43.1) | 31 (+32.1) | 0.599 |
+| close pairs by the octet before the run (section 36) | 29 (+19.8) | 28 (+24.3) | 31 (+33.0) | 13 (+1.1) | 19 (+3.2) | 29 (+11.0) | 29 (+10.7) | 0.601 |
+| the filtration, any level | 31 (+20.1) | 31 (+24.7) | 29 (+20.2) | 19 (+5.3) | 23 (+5.9) | 32 (+26.0) | 31 (+26.5) | 0.603 |
+| the filtration, each level where it has paid | 29 (+17.6) | 30 (+26.0) | 30 (+20.4) | 22 (+5.5) | 23 (+5.8) | 32 (+25.0) | 31 (+25.2) | 0.603 |
+
+Every other kind holds among nineteen (lines 31, two gifts and far gifts 62 of 64, code 32, the three namings 30 or 31,
+sight, sound and photographs as heard 32). Alone, each level where it has paid, the lightly changed returns lose (sight
+27 of 32 at +5.4, sound 27 at +7.8, photographs +12.1) and text costs 3% more.
+
+The filtration is the first form of closeness that carries among nineteen kinds: the heavily changed drawings and sounds
+move off chance (22 and 23 of 32, at five times the effect), the lightly changed ones hold, and the reversed returns
+keep more of their effect than under any close pairs. Drawings gain most, as the ultrametric predicts: their one step
+is any of four points turned, no single pair carries it, but the class does. What it costs is the lightly changed
+returns alone, where classes joined from few substitutions let runs follow too much; the filtration's coarse levels
+want the same earning the pairs needed.
