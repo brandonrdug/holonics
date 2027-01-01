@@ -640,9 +640,10 @@ misses, and a pointing begins a run even where its first octet misses.
 | sound, returned as heard | 32 | +37.55 ; 32 | +37.06 ; 32 | 3.423, 3.472 |
 | lines, new pairs (both lags) | 32 | +3.29 ; 30 | +3.03 ; 32 | 0.351, 0.372 |
 | two gifts (both questions) | 64 | +2.82 ; 63 | +2.71 ; 64 | 0.434, 0.453 |
-| code (both orders) | 32 | +8.78 ; 32 | +9.06 ; 31 | 0.492, 0.512 |
+| code (both orders) | 32 | +8.73 ; 32 | +9.09 ; 31 | 0.492, 0.512 |
 
-(Crossed effect on odds ; probes crossed the right way. Bits an octet are meaned over the two arms.) With agreement
+(Crossed effect on odds, meaned over the probes ; probes crossed the right way. Bits an octet are meaned over the
+two arms.) With agreement
 over a span every test is crossed the right way in 30 to 32 probes of 32 and 64 of 64, and code in 31 of 32; the
 returns that come back changed have the shortest code of any hearing tried. It costs 4% to 6% of code length on text
 and code, and 2% on the returns as heard.
