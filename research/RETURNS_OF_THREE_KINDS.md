@@ -1447,3 +1447,35 @@ returned and reversed), and there are not too many of them. What is unsteady is 
 a voice's octets, one at a time, look like letters, and the evidence summed octet by octet leaves the voice for a text
 kind and back. A steadier stretch needs the kind held to be chosen on more than the octet heard; joining does not give
 it.
+
+## 42. The kind held chosen by pairs of octets
+
+Modes 87 and 88. Each kind now speaks an octet by the octet before it as well: its count of the pair, falling back to
+its counts of octets as often as the octet before has been followed by an octet new after it in this kind (counts
+only, in the manner of Witten and Bell). A new kind is seeded with the pairs of the last octets as well as the octets.
+
+Measured on the kinds alone over the nineteen-kind stream, first arm:
+
+| | Kinds founded | Code | Written Python | Word problems | Sound | Naming by sound | Drawings | Photographs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| by octets | 20 | 22% | 27% | 25% | 36% | 21% | 99% | 49% |
+| by pairs | 11 | 37% | 56% | 50% | 51% | 36% | 61% | 73% |
+
+(the share of each part held in its most held kind). By pairs the kinds are fewer and each part is held far more purely
+in one, except the drawings, which now share a kind with sound a third of the time.
+
+| Nineteen kinds, one stream | Sight changed (32) | Sound changed (32) | Sight in two of three (32) | Sound in two of three (32) | Sight reversed (32) | Sound reversed (32) | Bits an octet |
+| --- | --- | --- | --- | --- | --- | --- | ---: |
+| filtration not spoken, kinds by octets (mode 80) | 32 (+21.6) | 30 (+27.3) | 18 (+3.2) | 22 (+5.2) | 32 (+43.2) | 31 (+34.2) | 0.606 |
+| the same, kinds by pairs (mode 87) | 30 (+18.9) | 27 (+20.8) | 18 (+2.9) | 21 (+4.0) | 32 (+42.9) | 31 (+35.3) | 0.607 |
+| close pairs within the kind held, kinds by pairs (mode 88) | 29 (+17.2) | 27 (+18.3) | 16 (+2.2) | 18 (+0.9) | 32 (+30.4) | 28 (+17.3) | 0.599 |
+
+Every other kind holds in each row (lines 30, two gifts and far gifts 62 of 64, code 32, the namings 29 to 32, the
+senses as heard 32). Alone, kinds by pairs keep every test as mode 80 does; close pairs within the kind held on them
+lose the changed sound (27 of 32) and most of the reversed returns' effect (+9.1 and +5.3).
+
+Steadier kinds do not by themselves bring the heavily changed back: the filtration does not consult the kind, and close
+pairs counted within the kind held, though the kinds are now held far more steadily, still do not carry among nineteen
+kinds and cost the reversed returns. The kinds are now a better account of the stretches (fewer, and each stretch held
+in one), but what closeness needs from them is not yet found; for the tests here, the filtration followed and not
+spoken, with the kinds as they were, remains the best form of closeness.
