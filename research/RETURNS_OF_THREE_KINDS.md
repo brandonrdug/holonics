@@ -1058,3 +1058,42 @@ Backing off keeps everything of section 27 and brings changed drawings to 29 of 
 sound and photographs only as before. The record of holding is where exact and changed returns of one kind meet, and
 telling them apart there by the run's own agreement is half of it; what the rest needs is a record that is fine where
 it has been counted and coarse where it has not, at every level, not only two.
+
+## 29. Records at every level, and a run's own account
+
+Modes 53 to 58. **Records fine where counted and coarse where not.** A held run's record kept at five levels, coarse
+to fine: by its misses alone; with the kind held; with the octet before where it began; with the two (where it began,
+as before); and with how often it has agreed (by binary places). A run is held or dropped by the finest record counted
+twice, and held where there is none. Reordered, the run's own agreement is kept at every level and only where it
+began backs off.
+
+**A run's own account.** Beside the record of where it began, a run is also held through a miss while what it has
+saved (the share dealt with it over the share without it, summed over its octets, this miss included) is above
+nothing.
+
+| Twelve kinds, one stream | Code (32) | Naming (32) | Sight (32) | Sound (32) | Sight changed (32) | Sound changed (32) | Photographs (32) | Photographs changed (32) | Bits an octet |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: |
+| a reach that grows (section 27) | 32 (+16.6) | 30 (+14.4) | 30 (+16.9) | 32 (+29.9) | 26 (+5.7) | 28 (+11.5) | 32 (+26.2) | 25 (+9.6) | 0.788 |
+| records at every level | 32 (+16.7) | 30 (+14.4) | 30 (+18.2) | 32 (+31.8) | 22 (+3.4) | 25 (+5.5) | 32 (+27.1) | 23 (+5.2) | 0.778 |
+| the same, knowers trusted within the kind held | 32 (+17.2) | 30 (+14.1) | 30 (+15.6) | 32 (+31.3) | 24 (+3.8) | 25 (+5.6) | 32 (+22.0) | 22 (+4.4) | 0.770 |
+| records at every level, agreement kept at each | 32 (+12.2) | 29 (+12.0) | 30 (+15.6) | 32 (+27.7) | 23 (+5.5) | 30 (+8.4) | 32 (+23.7) | 22 (+8.5) | 0.802 |
+| the run's own account | 32 (+15.6) | 30 (+14.0) | 31 (+17.5) | 32 (+29.5) | 30 (+12.9) | 29 (+14.0) | 32 (+26.3) | 28 (+12.4) | 0.797 |
+| the same, with agreement backing off (section 28) | 32 (+15.5) | 30 (+14.2) | 31 (+17.1) | 32 (+30.0) | 28 (+12.5) | 30 (+15.3) | 32 (+26.1) | 28 (+13.2) | 0.798 |
+
+Lines are 32 of 32 and two gifts 64 of 64 in every row.
+
+| Each test alone | Code (32) | Sight (32) | Sight changed (32) | Sound changed (32) | Photographs (32) | Photographs changed (32) | Bits on lines | on sound |
+| --- | --- | --- | --- | --- | --- | --- | ---: | ---: |
+| a reach that grows (section 27) | 32 (+19.3) | 31 (+25.5) | 32 (+12.3) | 32 (+19.6) | 32 (+33.1) | 32 (+19.2) | 0.333 | 3.511 |
+| records at every level | 32 (+19.5) | 32 (+26.4) | 25 (+2.7) | 32 (+10.5) | 32 (+33.4) | 24 (+3.1) | 0.329 | 3.466 |
+| records at every level, agreement kept at each | 32 (+17.9) | 30 (+22.7) | 31 (+6.8) | 32 (+11.9) | 32 (+32.0) | 31 (+7.5) | 0.341 | 3.524 |
+| the run's own account | 32 (+19.3) | 31 (+25.2) | 32 (+15.2) | 31 (+19.1) | 32 (+33.6) | 32 (+19.4) | 0.340 | 3.535 |
+
+Records at every level lower code length everywhere (0.770 in the wide stream with the knowers by kind; sound alone
+3.466) and strengthen returns as heard, but changed returns fall even alone. The records were not too thin: held runs
+are mostly wrong ones (the other drawing's run, a coincidence begun again), so every coarse record is ruled by them,
+and a changed return beginning somewhere new was better held on no evidence than judged by the wrong runs of every
+kind. What tells a changed return is its own account: having agreed twice in three, it has saved more than one miss
+costs. Held on its own account as well, every test in the twelve-kind stream comes out the right way round in 28 or
+more of its probes (changed drawings 30, changed sound 29, changed photographs 28, each at one and a half to two
+times the effect), at 1% more code length there and 1 to 2% more alone.
