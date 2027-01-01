@@ -188,3 +188,57 @@ octets, the law against the law with its hold: speech 6.3 and 3.9, prose 58.5 an
 Python 35.0 and 33.9, C 40.8 and 17.7, Lean 23.3 and 19.7. The variance grows as `L^1.22` to `L^1.55` under the law
 and `L^1.16` to `L^1.45` with the hold. One level of hold over pairs carries part of the long memory and not all;
 holds inside holds, and a class kept at release that returns with its material, are not tested.
+
+## 9. Holds inside holds, classes that return, and turnover at every place
+
+[`hold_nested.py`](hold_nested.py), one mebibyte, heard once and in order. (The prose stream is this repository's
+own documents, this note among them, so its figures move in the third place between runs.)
+
+**A chain of holds.** The second hold speaks over the first and the third over the second, each heard by count,
+each released when its saving against the chain below has fallen from its peak by the price of naming a cut inside
+its parent's episode. **The fair twin** is a chain of three fixed windows (65536, 4096 and 256 octets) heard the
+same way. Bits an octet, over the pair law:
+
+| Stream | The law | One hold | Three holds | Three windows | Every place, at one door |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| speech | 3.370 | 3.349 | 3.348 | 3.345 | 3.344 |
+| prose | 3.985 | 3.859 | 3.809 | 3.802 | 3.806 |
+| mathematics | 3.528 | 3.390 | 3.291 | 3.254 | 3.255 |
+| Python | 4.009 | 3.610 | 3.553 | 3.555 | 3.541 |
+| C | 3.653 | 3.280 | 3.141 | 3.119 | 3.093 |
+| Lean | 3.893 | 3.513 | 3.448 | 3.436 | 3.440 |
+
+and over the law of triples (the successors of the last two octets, speaking over the pair law):
+
+| Stream | The law | Three holds | Three windows | Every second place, at one door | xz | bzip2 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| speech | 2.763 | 2.782 | 2.755 | 2.743 | 2.436 | 2.253 |
+| prose | 3.159 | 3.041 | 3.014 | 3.013 | 2.611 | 2.449 |
+| mathematics | 2.772 | 2.394 | 2.424 | 2.402 | 2.193 | 2.072 |
+| Python | 2.931 | 2.407 | 2.378 | 2.380 | 1.554 | 1.650 |
+| C | 2.547 | 2.032 | 1.982 | 1.992 | 1.632 | 1.667 |
+| Lean | 2.853 | 2.387 | 2.301 | 2.329 | 1.635 | 1.662 |
+
+Each added hold shortens the code. Three fixed windows match or beat three holds on five streams of six, over pairs
+and over triples: where a hold's cut falls earns nothing over a fixed period of turnover.
+
+**Classes that return.** A hold whose peak saving passed the price keeps its counts as a class, and the next episode
+takes the best kept class up again when it saves more on what was heard since the peak than the price of naming it.
+One hold with such classes is longer than one hold without on all six (Python 3.714 against 3.610, C 3.454 against
+3.280), with six to eight octets in ten heard under a class taken up again; inside a second hold it is level.
+
+**Tempered decisions.** Dividing a hold's fall, its peak saving and a class's score by the inflation of the hold's
+own summed evidence at that span (the temperature of section 7) leaves 3 to 15 episodes in a mebibyte and a code
+length equal to the law's (Python 4.008, prose 3.985): a hold that is not released is a second copy of the law. The
+saving was in the turning over.
+
+**Every binary place.** The counts of the last `2^j` octets for every `j`, no span chosen. One over another they are
+overconfident by 0.20 to 0.48 bits of mean centred surprise and longer than three windows on all six. At one door
+(each say heard in proportion to the rate its credit has earned, by the binary place of the count it speaks from,
+the law's by how many others speak) they are within 0.1% of three chosen windows on every stream, shorter on three,
+and shorter than three holds on all six, with mean centred surprise from −0.14 to +0.02.
+
+**The long memory stays.** The variance of summed centred surprise grows as the span to the 1.23 to 1.55 under the
+pair law, 1.31 to 1.53 under the law of triples, and 1.15 to 1.43 under turnover at every place. A stronger law
+below raises the inflation at 4096 octets on five streams of six (Lean 23 to 48): what is left is not structure
+inside words.
