@@ -1225,3 +1225,36 @@ sound's one-step swaps, so sound's close pairs rarely pass the gate; kept within
 (20 of 32 each), but runs that follow close letters through text cost it 6 to 14%. Closeness is real and learnable from
 the stream, but following through it needs to be earned where it is used, not granted everywhere it was once seen; that
 is left open.
+
+## 34. Close octets followed only where following them has paid
+
+Modes 67 to 69. **The gate.** A run that follows through a close octet carries a mark; what runs so marked go on to
+save (the share with them over the share without, at each octet after) is summed where they began, and a close octet is
+followed, or a run begun on one, only where that sum is at least nothing, or where there is no record yet. **Spoken by
+runs that met one.** A run that has followed a close octet also deals to each close octet its count out of the times
+runs expecting its octet were heard; runs that have not speak only the octet they expect, as before.
+
+| Light and heavy changed returns, one stream | Sight changed (32) | Sound changed (32) | Sight changed in two of three (32) | Sound changed in two of three (32) | Bits an octet |
+| --- | --- | --- | --- | --- | ---: |
+| returns crossed backward (section 31) | 25 (+5.2) | 24 (+9.5) | 18 (+0.4) | 15 (-0.3) | 2.971 |
+| close octets followed (section 33) | 31 (+11.8) | 30 (+15.4) | 20 (+1.8) | 26 (+4.3) | 3.093 |
+| close octets followed where they have paid | 27 (+6.6) | 27 (+9.7) | 17 (+0.8) | 20 (+2.5) | 2.961 |
+| the same, spoken by runs that met one | 32 (+14.6) | 31 (+28.1) | 22 (+2.8) | 31 (+17.8) | 2.943 |
+
+| Nineteen kinds, one stream | Sight changed (32) | Sound changed (32) | Sight changed in two of three (32) | Sound changed in two of three (32) | Sight reversed (32) | Sound reversed (32) | Every other kind | Bits an octet |
+| --- | --- | --- | --- | --- | --- | --- | --- | ---: |
+| returns crossed backward (section 32) | 30 (+19.3) | 28 (+21.2) | 14 (+1.0) | 17 (+0.8) | 32 (+43.1) | 31 (+32.1) | 30 to 32 (62 of 64) | 0.599 |
+| close octets followed where they have paid | 28 (+19.4) | 26 (+19.8) | 15 (+1.1) | 17 (+0.8) | 32 (+43.6) | 31 (+32.3) | 30 to 32 (62 of 64) | 0.601 |
+| the same, spoken by runs that met one | 28 (+18.9) | 27 (+20.7) | 15 (+1.1) | 18 (+0.9) | 32 (+32.8) | 31 (+26.6) | 30 to 32 (62 of 64) | 0.603 |
+
+Each test alone, spoken where paid keeps every test (the heavily changed at chance, as they must be) at 1 to 2% more
+code length on text, but the lightly changed sound falls to 28 of 32 (+11.3).
+
+The gate takes away what following close octets cost (the nineteen-kind stream 0.601 against 0.599; alone lines
+0.350), but with it, at first, the gain: a run following close octets still speaks the octet it expected, wrong two
+times in three on a heavily changed return, so following there never paid. Spoken by the runs that met a close octet,
+it pays: where changed returns are most of the stream, heavily changed sound comes back in 31 of 32 (+17.8) and the
+light ones in 32 and 31, at a code length below the stream's without closeness (2.943 against 2.971). Among nineteen
+kinds the heavily changed still do not come back: closeness for sound is not learned there, because the swaps runs meet
+in text outnumber sound's one-step swaps at the gate; the close pairs must be learned where they occur before they can
+be followed where they pay.
