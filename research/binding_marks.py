@@ -1,0 +1,596 @@
+#!/usr/bin/env python3
+"""Binding with nothing told: she points by the landmarks she finds and by what she has just echoed.
+
+An exterior instrument beside Athena (research/RETURNS_OF_THREE_KINDS.md, sections 16 and 17), after
+research/binding_paths.py, which was told where a line ends. Here nothing is told. It is a context model of the
+classical kind with pointing added, for finding which counts bind; it is not a design.
+
+The base: the cell economy (cells founded the second time they are heard, with their counts) and two unit knowers
+(the unit begun, the unit before by its ports), at one door. Units are runs between the separators found.
+
+Pointing. An echo is a run of three or more octets that repeats an earlier run; its source is where that earlier
+run began. When an echo begins, the model looks back at where it came from and counts, for the frame it began at
+(the last one, two or three octets before it), each way it could have been pointed to:
+
+  a landmark   the source is where the last occurrence of a short context (one to three octets) ended:
+               "what followed the last newline", "what followed the last `to `";
+  an anchor    the source lies a fixed number of octets from the start or the end of the source of one of the two
+               echoes before it, among those whose own sources lie after the place this frame was last stood at:
+               "what stood four octets after the thing just named". An anchor's count is weighed against the times
+               the model stood at the frame with such an echo to point from.
+
+A way of pointing counted at least twice at a frame, and at an eighth or more of the times the model stood at
+that frame, says, when the model stands there again, the octet it points to. It is heard at its own rate there (its
+count over its standings) times what the door has learned to give pointing of that rate. A run once begun again says each next octet of itself.
+Nothing says which frame points where, nor what a line is: the counts do.
+
+    python3 research/binding_marks.py OUT --arms DIR [--data DATA] [--jobs J]
+
+Four crossed tests, each two streams alike but for what one kind of line is taught to answer, each heard once and
+in order, then read with nothing more learned by the share dealt to each candidate answer:
+
+  lines     the crossed-convention streams of DIR (first.bin, last.bin): the giver or the receiver.
+  two       two gifts in one line and a question about one of them, laid into the same background.
+  code      two variables set, then a call naming them in either order: the first argument's value or the second's;
+            the probes use variables and values never heard.
+  sight     (with --data) two runs of rows of drawn digits, a mark, then one of them again: the first or the
+            second; the probes use drawings never heard.
+  sound     (with --data) the same with runs of samples of spoken digits.
+Logarithms are read in floating point, for reading only.
+"""
+import argparse
+import json
+import math
+import re
+from multiprocessing import Pool
+from pathlib import Path
+
+import morpheme_table as M
+
+CAP, FRAMES, MARKS, REACH, NEAR, COPIES = 16, 3, 3, 32, 64, 4
+
+
+class Model:
+    def __init__(self, seps, point=True):
+        self.seps, self.point = seps, point
+        self.U, self.tot = [1] * 256, 256
+        self.nodes, self.root = {}, {}
+        self.R, self.N = {}, {}
+        self.tabs = {"begun": {}, "ported": {}}
+        self.cands = {"begun": {}, "ported": {}}
+        self.counts, self.words = {}, 0
+        self.S = bytearray()          # all that was heard, and a probe's octets after it
+        self.cur = bytearray()
+        self.prev_name = b""
+        self.last = {}                # a short context -> (where it last ended, where it ended before that)
+        self.tri = {}                 # three octets -> where they last began
+        self.tries = {}               # a frame -> the times stood at it
+        self.ways = {}                # a frame -> {a way of pointing: its count}
+        self.speak = {}               # a frame -> the ways counted twice or more and an eighth of its standings
+        self.echoes = []              # the last echoes: [where it began, where its source began, its length]
+        self.copies = []              # runs begun again: (where the next octet of the source is, octets matched)
+        self.undo = None
+        self.bits, self.heard = 0.0, 0
+
+    def rate(self, key):
+        return (self.R.get(key, 0.0) + 1.0) / (self.N.get(key, 0.0) + 2.0)
+
+    def since(self, f, t):
+        """The echoes that ended lately and whose sources lie after the place this frame was last stood at."""
+        e = self.last.get(f)
+        hz = (e[1] or 0) if e and e[0] == t else 0
+        return [x for x in self.echoes if x[0] + x[2] <= t and t - (x[0] + x[2]) <= NEAR and x[1] >= hz]
+
+    def pointed(self, key, t, live):
+        """Where a way of pointing points now, or None."""
+        if key[0] == "m":
+            e = self.last.get(key[1])
+            if not e:
+                return None
+            at = e[0] if e[0] < t else e[1]          # where it last ended before now
+            return at if at is not None and at < t else None
+        _, idx, kind, off = key
+        if len(live) < idx:
+            return None
+        e = live[-idx]
+        at = (e[1] if kind == "s" else e[1] + e[2]) + off
+        return at if 0 <= at < t else None
+
+    def step(self, b, learn):
+        S = self.S
+        t = len(S)
+        path = []
+        d = 1
+        while d <= t and d <= CAP:
+            node = self.nodes.get(bytes(S[t - d:]))
+            if node is None:
+                break
+            path.append(node)
+            d += 1
+        deepest = d - 1
+        says = []
+        dd = 0
+        for node in path:
+            dd += 1
+            nn = node[0]
+            if nn:
+                key = (dd, nn.bit_length())
+                says.append((key, self.rate(key), node[1].get(b, 0) / nn))
+        pre = bytes(self.cur)
+        ukeys = {"begun": pre, "ported": (self.prev_name, pre)}
+        for u, k in ukeys.items():
+            ent = self.tabs[u].get(k)
+            if ent is not None:
+                key = (u, ent[0].bit_length())
+                says.append((key, self.rate(key), ent[1].get(b, 0) / ent[0]))
+        frames = [bytes(S[t - d:]) for d in range(1, FRAMES + 1) if t >= d]
+        starts = []
+        lives = []
+        points = []
+        if self.point:
+            for f in frames:
+                live = self.since(f, t)
+                lives.append((f, len(live)))
+                sp = self.speak.get(f)
+                if not sp:
+                    continue
+                ways = self.ways[f]
+                best = {}                               # one say for each place pointed to: its best-counted way
+                for key in list(sp):
+                    hcount = ways[key]
+                    tr = self.tries.get(f, 0) if key[0] == "m" else self.tries.get((f, key[1]), 0)
+                    if tr < hcount:
+                        tr = hcount
+                    if hcount * 8 < tr:
+                        sp.discard(key)
+                        continue
+                    at = self.pointed(key, t, live)
+                    if at is None:
+                        continue
+                    r = hcount / (tr + 1.0)
+                    if best.get(at, 0.0) < r:
+                        best[at] = r
+                for at, r in best.items():              # its own rate here, times what the door gives such pointing
+                    dk = ("point", int(r * 8))
+                    points.append((dk, r, 1.0 if S[at] == b else 0.0))
+                    if S[at] == b:
+                        starts.append(at + 1)
+            for (at, j) in self.copies:
+                if at < t:
+                    dk = ("copy", j if j < 8 else 8)
+                    says.append((dk, self.rate(dk), 1.0 if S[at] == b else 0.0))
+        kb = (0, len(says))
+        r0 = self.rate(kb)
+        pts = [(dk, 2.0 * self.rate(dk) * r, own) for dk, r, own in points]
+        total = r0 + sum(r for _, r, _ in says) + sum(w for _, w, _ in pts)
+        g = self.U[b] / self.tot
+        p = (r0 * g + sum(r * own for _, r, own in says) + sum(w * own for _, w, own in pts)) / total
+        if learn:
+            self.bits -= math.log2(p)
+            self.heard += 1
+            self.R[kb] = self.R.get(kb, 0.0) + r0 * g / (total * p)
+            self.N[kb] = self.N.get(kb, 0.0) + 1.0
+            for key, r, own in says:
+                self.R[key] = self.R.get(key, 0.0) + r * own / (total * p)
+                self.N[key] = self.N.get(key, 0.0) + 1.0
+            for dk, w, own in pts:                      # what pointing of this standing earned, and the times it spoke
+                self.R[dk] = self.R.get(dk, 0.0) + w * own / (total * p)
+                self.N[dk] = self.N.get(dk, 0.0) + 1.0
+            for node in path:
+                node[0] += 1
+                node[1][b] = node[1].get(b, 0) + 1
+            self.U[b] += 1
+            self.tot += 1
+            nd = deepest + 1
+            if t - nd >= 0 and nd <= CAP:
+                cd = path[-1][2] if path else self.root
+                key = S[t - nd]
+                ent = cd.get(key)
+                if ent is None:
+                    ent = cd[key] = [0, {}]
+                ent[0] += 1
+                ent[1][b] = ent[1].get(b, 0) + 1
+                if ent[0] > 1:
+                    self.nodes[bytes(S[t - nd:])] = [ent[0], ent[1], {}]
+                    del cd[key]
+            for u, k in ukeys.items():
+                ent = self.tabs[u].get(k)
+                if ent is None:
+                    c = self.cands[u].get(k)
+                    if c is None:
+                        self.cands[u][k] = {b: 1}
+                    else:
+                        c[b] = c.get(b, 0) + 1
+                        self.tabs[u][k] = [2, c]
+                        del self.cands[u][k]
+                else:
+                    ent[0] += 1
+                    ent[1][b] = ent[1].get(b, 0) + 1
+            if self.point:
+                for f, n_live in lives:                 # stood at the frame; and with one, or two, echoes to point from
+                    self.tries[f] = self.tries.get(f, 0) + 1
+                    for idx in range(1, min(n_live, 2) + 1):
+                        self.tries[(f, idx)] = self.tries.get((f, idx), 0) + 1
+        # the place moves on, learned or not; a probe's moves are undone after it
+        log = self.undo
+        if self.point:
+            nxt = {}
+            for (at, j) in self.copies:
+                if at < t and S[at] == b and nxt.get(at + 1, 0) < j + 1:
+                    nxt[at + 1] = j + 1
+            for at in starts:
+                nxt.setdefault(at, 1)
+            if len(nxt) > COPIES:                       # the longest runs begun again are kept
+                nxt = dict(sorted(nxt.items(), key=lambda kv: -kv[1])[:COPIES])
+            self.copies = list(nxt.items())
+        if b in self.seps:
+            if self.cur:
+                w = bytes(self.cur)
+                if learn:
+                    self.counts[w] = self.counts.get(w, 0) + 1
+                    self.words += 1
+                c = self.counts.get(w, 0)
+                self.prev_name = w if c > self.words.bit_length() else (w[:1], w[-1:])
+                self.cur = bytearray()
+        else:
+            self.cur.append(b)
+        S.append(b)
+        t += 1
+        if self.point:
+            for d in range(1, MARKS + 1):
+                if t >= d:
+                    c = bytes(S[t - d:])
+                    old = self.last.get(c)
+                    if log is not None:
+                        log.append((self.last, c, old))
+                    self.last[c] = (t, old[0] if old else None)
+            if t >= 3:
+                g3 = bytes(S[t - 3:])
+                q = self.tri.get(g3)
+                if log is not None:
+                    log.append((self.tri, g3, q))
+                self.tri[g3] = t - 3
+                if q is not None:
+                    te = t - 3
+                    e = self.echoes[-1] if self.echoes else None
+                    if e is not None and e[0] + e[2] == t - 1 and e[1] + e[2] == q + 2:
+                        e[2] += 1                       # the echo goes on
+                    else:
+                        if learn:
+                            self.count_ways(te, q)
+                        self.echoes.append([te, q, 3])
+                        if len(self.echoes) > 6:
+                            del self.echoes[0]
+        return p
+
+    def count_ways(self, te, q):
+        """An echo began at te whose source began at q: count each way it could have been pointed to."""
+        S = self.S
+        found = []
+        for d in range(1, MARKS + 1):
+            if q >= d:
+                c = bytes(S[q - d:q])
+                e = self.last.get(c)
+                if e is not None and (e[0] if e[0] < te else e[1]) == q:
+                    found.append(("m", c))
+        for d in range(1, FRAMES + 1):
+            if te >= d:
+                f = bytes(S[te - d:te])
+                lf = self.last.get(f)
+                hz = (lf[1] or 0) if lf and lf[0] == te else 0
+                live = [x for x in self.echoes if x[0] + x[2] <= te and te - (x[0] + x[2]) <= NEAR and x[1] >= hz]
+                mine = list(found)
+                for idx in (1, 2):
+                    if len(live) >= idx:
+                        e = live[-idx]
+                        for kind, base in (("s", e[1]), ("e", e[1] + e[2])):
+                            off = q - base
+                            if -REACH <= off <= REACH:
+                                mine.append(("e", idx, kind, off))
+                ways = self.ways.setdefault(f, {})
+                for key in mine:
+                    h = ways[key] = ways.get(key, 0) + 1
+                    tr = self.tries.get(f, 0) if key[0] == "m" else self.tries.get((f, key[1]), 0)
+                    if h >= 2 and h * 8 >= tr:
+                        self.speak.setdefault(f, set()).add(key)
+
+    def read(self, prompt, answers):
+        """The share dealt to each answer after the prompt, nothing learned, and the place put back."""
+        mark = (len(self.S), bytes(self.cur), self.prev_name, [list(e) for e in self.echoes], list(self.copies))
+        self.undo = []
+        for b in prompt:
+            self.step(b, False)
+        out = []
+        for ans in answers:
+            inner = (len(self.S), bytes(self.cur), self.prev_name, [list(e) for e in self.echoes], list(self.copies),
+                     len(self.undo))
+            p = 1.0
+            for b in ans:
+                p *= self.step(b, False)
+            out.append(p)
+            self.back(inner[:5], inner[5])
+        self.back(mark, 0)
+        self.undo = None
+        return out
+
+    def back(self, mark, upto):
+        while len(self.undo) > upto:
+            table, key, old = self.undo.pop()
+            if old is None:
+                table.pop(key, None)
+            else:
+                table[key] = old
+        del self.S[mark[0]:]
+        self.cur, self.prev_name = bytearray(mark[1]), mark[2]
+        self.echoes, self.copies = [list(e) for e in mark[3]], list(mark[4])
+
+
+# ---------------------------------------------------------------- the crossed tests
+
+PATTERN = re.compile(rb"^(\w+) gave the (\w+) to (\w+)\. (.+) holder\(\2\)=(\w+)\n$")
+
+
+def parts(raw):
+    lines = raw.splitlines(keepends=True)
+    taught = [m for line in lines if (m := PATTERN.fullmatch(line))]
+    names = sorted({m[1] for m in taught} | {m[3] for m in taught})
+    things = sorted({m[2] for m in taught})
+    fillers = sorted({w for m in taught for w in m[4].split()})
+    return lines, taught, names, things, fillers
+
+
+def test_lines(arms):
+    """The crossed-convention streams as they are."""
+    a, b = (Path(arms) / "first.bin").read_bytes(), (Path(arms) / "last.bin").read_bytes()
+    _, taught, names, things, fillers = parts(a)
+    probes = []
+    for m in taught:
+        line = m[0]
+        probes.append(("taught", line[:line.rindex(b"=") + 1], {"first": m[1] + b"\n", "last": m[3] + b"\n"}))
+    for lag in (1, 63):
+        for i, s in enumerate(names):
+            r = names[(i + 1) % len(names)]
+            thing = things[i % len(things)]
+            tail = b" ".join(fillers[(i + j + 3) % len(fillers)] for j in range(lag))
+            for g_, r_ in ((s, r), (r, s)):
+                p = g_ + b" gave the " + thing + b" to " + r_ + b". " + tail + b" holder(" + thing + b")="
+                if p not in a and p.split(b". ")[0] not in a:
+                    probes.append((f"new, {lag} between", p, {"first": g_ + b"\n", "last": r_ + b"\n"}))
+    return {"first": a, "last": b}, probes, ("first", "last")
+
+
+def background(arms):
+    raw = (Path(arms) / "first.bin").read_bytes()
+    lines, taught, names, things, fillers = parts(raw)
+    return [l for l in lines if not PATTERN.fullmatch(l)], names, things, fillers
+
+
+def laid(bg, rows):
+    """The rows laid into the background at even steps."""
+    step = max(1, len(bg) // (len(rows) + 1))
+    out = []
+    k = 0
+    for i, line in enumerate(bg):
+        out.append(line)
+        if i % step == step - 1 and k < len(rows):
+            out.append(rows[k])
+            k += 1
+    out.extend(rows[k:])
+    return b"".join(out)
+
+
+def test_two(arms):
+    """Two gifts in one line, and a question about one of them."""
+    bg, names, things, fillers = background(arms)
+
+    def line(i, asked):
+        n = len(names)
+        g1, r1, g2, r2 = names[i % n], names[(i + 3) % n], names[(i + 5) % n], names[(i + 6) % n]
+        x, y = things[i % len(things)], things[(i + 2) % len(things)]
+        tail = b" ".join(fillers[(i + j) % len(fillers)] for j in range(1 + i % 5))
+        p = (g1 + b" gave the " + x + b" to " + r1 + b". " + g2 + b" gave the " + y + b" to " + r2 + b". " + tail +
+             b" holder(" + (x if asked == 0 else y) + b")=")
+        return p, ((g1, r1), (g2, r2))
+
+    rows = {"first": [], "last": []}
+    for i in range(112):
+        asked = i % 2
+        p, pairs = line(i, asked)
+        rows["first"].append(p + pairs[asked][0] + b"\n")
+        rows["last"].append(p + pairs[asked][1] + b"\n")
+    streams = {arm: laid(bg, rows[arm]) for arm in rows}
+    probes = []
+    for i in range(200, 232):
+        for asked in (0, 1):
+            p, pairs = line(i * 7 + 1, asked)
+            if p in streams["first"]:
+                continue
+            probes.append((f"asked of the {'first' if asked == 0 else 'second'} gift", p,
+                           {"first": pairs[asked][0] + b"\n", "last": pairs[asked][1] + b"\n",
+                            "other first": pairs[1 - asked][0] + b"\n", "other last": pairs[1 - asked][1] + b"\n"}))
+    return streams, probes, ("first", "last")
+
+
+LETTERS = b"bcdfghjklmnpqrstvwxz"
+VOWELS = b"aeiou"
+
+
+def word(i):
+    """A made name of four letters, the i-th of one well-mixed pool of ten thousand."""
+    j = (i * 7919 + 104729) % 10000
+    return bytes([LETTERS[j % 20], VOWELS[(j // 20) % 5], LETTERS[(j // 100) % 20], VOWELS[(j // 2000) % 5]])
+
+
+def test_code(arms):
+    """Two variables set and a call naming them in either order: the first argument's value or the second's."""
+    bg, _, _, _ = background(arms)
+
+    def line(i, salt):
+        u, v, a, c = (word(salt * 1000 + 4 * i + k) for k in range(4))
+        swap = (i // 2) % 2 == 1
+        x, y = ((v, c), (u, a)) if swap else ((u, a), (v, c))
+        p = b"let " + u + b" = " + a + b"; let " + v + b" = " + c + b"; pick(" + x[0] + b", " + y[0] + b") -> "
+        return p, x[1], y[1], swap
+
+    rows = {"first": [], "last": []}
+    for i in range(112):
+        p, fa, la, _ = line(i, 1)
+        rows["first"].append(p + fa + b"\n")
+        rows["last"].append(p + la + b"\n")
+    streams = {arm: laid(bg, rows[arm]) for arm in rows}
+    probes = []
+    i = 500
+    while len(probes) < 32 and i < 5000:
+        p, fa, la, swap = line(i, 9)
+        i += 1
+        made = (p[4:8], p[p.index(b"; let ") + 6:p.index(b"; let ") + 10], fa, la)
+        if len(set(made)) < 4 or any(w in streams["first"] for w in made):
+            continue                       # every name and value of a probe is one never heard
+        probes.append(("named in the order set" if not swap else "named in the other order", p,
+                       {"first": fa + b"\n", "last": la + b"\n"}))
+    return streams, probes, ("first", "last")
+
+
+def test_senses(data, kind):
+    """Two runs from the senses, a mark, then one of them again. Sight: four rows of a drawn digit, each row's middle
+    sixteen points as four octets of four. Sound: sixteen samples at a spoken digit's loudest place, cut to six bits."""
+    import wave
+
+    import numpy as np
+
+    import periodic_table as P
+    if kind == "sight":
+        ink, _ = P.mnist(Path(data) / "mnist", 6000)
+        count = 6000
+
+        def glyph(k):
+            out = bytearray()
+            for r in ink[k][10:14]:
+                for j in range(8, 24, 4):
+                    out.append(16 + int(r[j]) * 8 + int(r[j + 1]) * 4 + int(r[j + 2]) * 2 + int(r[j + 3]))
+            return bytes(out)
+    else:
+        files = sorted((Path(data) / "fsdd/src/free-spoken-digit-dataset-master/recordings").glob("*.wav"))
+        count = min(900, len(files))
+
+        def glyph(k):
+            w = wave.open(str(files[k]))
+            x = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.int64)
+            i = int(np.argmax(np.abs(x[:len(x) - 16])))
+            return bytes(int(64 + ((v >> 10) + 32)) & 127 | 64 for v in x[i:i + 16])
+
+    glyphs = [glyph(k) for k in range(count)]
+    seen, pool = set(), []
+    for g in glyphs:                      # one of each, and no two beginning alike
+        if g[:3] not in seen:
+            seen.add(g[:3])
+            pool.append(g)
+    third = len(pool) // 3
+    taught, fresh, bg = pool[:third], pool[third:2 * third], pool[2 * third:]
+    rows = {"first": [], "last": []}
+    for i in range(min(112, len(taught) // 2)):
+        a, c = taught[2 * i], taught[2 * i + 1]
+        p = a + b"\xff" + c + b"\xfe"
+        rows["first"].append(p + a + b"\xfd")
+        rows["last"].append(p + c + b"\xfd")
+    streams = {}
+    for arm in rows:
+        out = []
+        for k, r in enumerate(rows[arm]):
+            out.append(r)
+            out.extend(bg[(3 * k + j) % len(bg)] + b"\xfb" for j in range(3))
+        streams[arm] = b"".join(out)
+    probes = []
+    for i in range(min(32, len(fresh) // 2)):
+        a, c = fresh[2 * i], fresh[2 * i + 1]
+        probes.append((f"{kind}: runs never heard", a + b"\xff" + c + b"\xfe",
+                       {"first": a + b"\xfd", "last": c + b"\xfd"}))
+    return streams, probes, ("first", "last")
+
+
+def run(job):
+    name, arm, raw, probes, point = job
+    head = raw[:1 << 18]
+    try:
+        groups, _ = M.octet_groups(head, len(head).bit_length())
+        seps = set(M.separators(head, groups, len(head).bit_length()))
+    except Exception:
+        seps = set()
+    m = Model(seps, point)
+    for b in raw:
+        m.step(b, True)
+    rows = []
+    for group, prompt, answers in probes:
+        keys = list(answers)
+        rows.append((group, dict(zip(keys, m.read(prompt, [answers[k] for k in keys])))))
+    ways = []
+    if point:                              # the ways counted at the frames where the first probe's question ends
+        end = probes[0][1]
+        for d in range(1, FRAMES + 1):
+            f = end[-d:]
+            tr = m.tries.get(f, 0)
+            for key, h in sorted(m.ways.get(f, {}).items(), key=lambda kv: -kv[1])[:3]:
+                ways.append((h, tr, repr(f), repr(key)))
+    return {"test": name, "arm": arm, "point": point, "bits": m.bits / m.heard, "seps": sorted(seps), "rows": rows,
+            "ways": ways}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("out", type=Path)
+    ap.add_argument("--arms", type=Path, required=True)
+    ap.add_argument("--data", type=Path)
+    ap.add_argument("--jobs", type=int, default=8)
+    ap.add_argument("--only", default="")
+    args = ap.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    tests = {"lines": test_lines(args.arms), "two": test_two(args.arms), "code": test_code(args.arms)}
+    if args.data:
+        tests["sight"] = test_senses(args.data, "sight")
+        tests["sound"] = test_senses(args.data, "sound")
+    if args.only:
+        tests = {k: v for k, v in tests.items() if k in args.only.split(",")}
+    jobs = [(name, arm, streams[arm], probes, point) for name, (streams, probes, _) in tests.items()
+            for arm in ("first", "last") for point in (False, True)]
+    with Pool(args.jobs) as pool:
+        res = pool.map(run, jobs)
+    by = {(r["test"], r["arm"], r["point"]): r for r in res}
+    rep = ["# Binding with nothing told\n\nEach test is two streams alike but for what one kind of line is taught to "
+           "answer: the first of two things, or the last. Each is heard once, then read with nothing more learned."]
+    num = {}
+    for name in tests:
+        a = by[(name, "first", True)]
+        rep.append(f"\n## {name}\n\nSeparators found: {bytes(a['seps'])!r}. Bits an octet, without pointing and "
+                   f"with: first-arm {by[(name, 'first', False)]['bits']:.3f} and {a['bits']:.3f}; last-arm "
+                   f"{by[(name, 'last', False)]['bits']:.3f} and {by[(name, 'last', True)]['bits']:.3f}.\n\n"
+                   "The odds are the binary logarithm of the share dealt to the first answer over the share dealt "
+                   "to the last, meaned; the crossed effect is half the difference of the two arms' odds.\n\n"
+                   "| Probes | Count | Pointing | Odds, first-arm | last-arm | Crossed effect | Probes crossed the "
+                   "right way | Taught answer has the largest share: first-arm | last-arm |\n"
+                   "| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |")
+        groups = list(dict.fromkeys(g for g, _ in a["rows"]))
+        for point in (False, True):
+            for grp in groups:
+                f = [s for g, s in by[(name, "first", point)]["rows"] if g == grp]
+                l = [s for g, s in by[(name, "last", point)]["rows"] if g == grp]
+                n = len(f)
+                of = [math.log2(s["first"] / s["last"]) for s in f]
+                ol = [math.log2(s["first"] / s["last"]) for s in l]
+                j = sum(x - y for x, y in zip(of, ol)) / (2 * n)
+                topf = sum(1 for s in f if max(s, key=s.get) == "first")
+                topl = sum(1 for s in l if max(s, key=s.get) == "last")
+                rep.append(f"| {grp} | {n} | {'with' if point else 'without'} | {sum(of) / n:+.2f} | {sum(ol) / n:+.2f} | "
+                           f"{j:+.2f} | {sum(1 for x, y in zip(of, ol) if x > y)} | {topf} | {topl} |")
+                num[f"{name}.{grp}.{point}"] = [n, sum(of) / n, sum(ol) / n, j, topf, topl]
+        for arm in ("first", "last"):
+            w = sorted(by[(name, arm, True)]["ways"], key=lambda x: -x[0] / max(1, x[1]))[:4]
+            rep.append(f"\nWhere the question ends, the ways of pointing she counted most often in the {arm}-arm "
+                       "(count of standings at the frame: frame, way): " +
+                       "; ".join(f"{h} of {tr}: {f} {k}" for h, tr, f, k in w) + ".")
+    (args.out / "report.md").write_text("\n".join(rep) + "\n", encoding="utf-8")
+    (args.out / "numbers.json").write_text(json.dumps(num, indent=1), encoding="utf-8")
+    print("\n".join(rep))
+
+
+if __name__ == "__main__":
+    main()

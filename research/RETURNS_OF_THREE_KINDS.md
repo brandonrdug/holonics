@@ -542,3 +542,45 @@ one word between or 63: the place is counted from the line's start, so the dista
 The code length rises from 0.331 to 0.339 bits an octet, since most paths counted say nothing of use. Where the
 thing asked about was answered in a taught line, that remembered answer still takes the largest share in both arms.
 Not tested: two bindings in one line, and finding the line's end.
+
+## 17. Binding with nothing told, in lines, code and the senses
+
+[`binding_marks.py`](binding_marks.py). The instrument of section 16 was told where a line ends. This one is told
+nothing. An echo is a run of three or more octets that repeats an earlier run, and its source is where that earlier
+run began. When an echo begins, the model looks back at where it came from and counts, for the frame it began at (the
+last one to three octets), each way it could have been pointed to: by a landmark (the source is where the last
+occurrence of a context of one to three octets ended), or by an anchor (the source lies a fixed number of octets
+from the source of one of the last two echoes, among those echoed since the frame was last stood at). A way counted
+twice or more, and at an eighth of its standings, says the octet it points to when the model stands at that frame
+again, heard at its own rate there times what the door has learned to give pointing of that rate.
+
+Five crossed tests, each two streams alike but for what one kind of line is taught to answer, the first of two
+things or the last; each heard once, then read with nothing more learned. The crossed effect is half the difference
+of the two arms' odds (the binary logarithm of the share of the first answer over the last), on probes never heard.
+
+| Test | Probes | Without pointing: crossed effect | crossed the right way | With pointing: crossed effect | crossed the right way | Bits an octet, without and with |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| lines: new pairs, one word between | 16 | 0.00 | 8 | +2.74 | 16 | 0.331, 0.346 |
+| lines: new pairs, 63 words between | 16 | 0.00 | 8 | +2.75 | 16 | |
+| two gifts in a line, asked of the first | 30 | −0.94 | 14 | +4.55 | 14 | 0.405, 0.417 |
+| two gifts in a line, asked of the second | 29 | −1.32 | 13 | +3.78 | 14 | |
+| code: variables named in the order set | 16 | +0.05 | 7 | +4.27 | 14 | 0.438, 0.443 |
+| code: named in the other order | 16 | +1.29 | 15 | +7.06 | 16 | |
+| sight: rows of drawings never heard | 32 | −0.68 | 11 | +24.59 | 32 | 2.741, 2.595 |
+| sound: samples of voices never heard | 32 | −0.01 | 16 | +38.66 | 32 | 3.773, 3.426 |
+
+What she counted where the question ends: in the lines, taught the giver, "what followed the last newline" (8 of 8
+standings); taught the receiver, "what followed the last `to `" (8 of 8). She found the start of a line, and the
+word that marks the receiver, from the counts. With two gifts, taught the giver, "what stood fourteen octets before
+the source of the thing just named" (112 of 173); taught the receiver, "four octets after its end" (112 of 173). In
+sound, "what followed the last mark before the two runs" (66 of 68) against "what followed the mark between them"
+(68 of 68).
+
+In the lines, in code and in the senses every probe, or all but two, is crossed the right way, on names, variables,
+drawings and voices never heard. With two gifts in a line the crossed effect is well above nought on the mean and
+about half the probes are crossed the right way: the frame where that question ends is shared with 61 lines of the
+background that answer another way, and their pointing is heard too. With each way heard at its own rate alone, 22
+of 30 are right, at half as much code length again on text. The code test's made names let a plain knower show an
+effect in one of its two groups; the crossed effect with pointing is three to five bits above it.
+
+An echo here is exact. Drawings and voices that return changed, and not octet for octet, are not tested.
